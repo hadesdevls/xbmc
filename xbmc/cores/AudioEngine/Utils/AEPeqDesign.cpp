@@ -18,15 +18,30 @@ namespace
 using Reason = DesignError::Reason;
 using Complex = std::complex<long double>;
 
-Biquad Peak(const Band& band, unsigned int rate)
+// From the Audio EQ Cookbook by Robert Bristow-Johnson. A shelf has half its
+// gain, in dB, at the frequency of the filter.
+Biquad Section(const Band& band, unsigned int rate)
 {
   const double a = std::pow(10., band.db / 40.);
   const double angle = 2. * std::numbers::pi * band.frequency / rate;
   const double alpha = std::sin(angle) / (2. * band.q);
-  const double scale = 1. / (1. + alpha / a);
-  const double middle = -2. * std::cos(angle) * scale;
-  return {(1. + alpha * a) * scale, middle, (1. - alpha * a) * scale, middle,
-          (1. - alpha / a) * scale};
+  if (band.shape == Shape::PEAK)
+  {
+    const double scale = 1. / (1. + alpha / a);
+    const double middle = -2. * std::cos(angle) * scale;
+    return {(1. + alpha * a) * scale, middle, (1. - alpha * a) * scale, middle,
+            (1. - alpha / a) * scale};
+  }
+  // A high shelf is a low shelf with the spectrum reversed.
+  const double sign = band.shape == Shape::LOW_SHELF ? 1. : -1.;
+  const double cosine = sign * std::cos(angle);
+  const double slope = 2. * std::sqrt(a) * alpha;
+  const double sum = (a + 1.) + (a - 1.) * cosine;
+  const double difference = (a + 1.) - (a - 1.) * cosine;
+  const double scale = 1. / (sum + slope);
+  return {a * (difference + slope) * scale, sign * 2. * a * ((a - 1.) - (a + 1.) * cosine) * scale,
+          a * (difference - slope) * scale, sign * -2. * ((a - 1.) + (a + 1.) * cosine) * scale,
+          (sum - slope) * scale};
 }
 
 bool Stable(const Biquad& b)
@@ -142,16 +157,20 @@ Estimate Check(const Path& path, std::stop_token stop, size_t& budget)
 DesignResult Prepare(std::string_view text,
                      std::span<const AEChannel> layout,
                      unsigned int sampleRate,
-                     const Limits& limits,
                      std::stop_token stop)
 {
   if (stop.stop_requested())
     return DesignError{Reason::CANCELLED, AE_CH_NULL, 0};
-  auto read = Read(text, layout, sampleRate, limits, Syntax::EQUALIZER_APO);
+  const auto read = Read(text);
   if (auto* error = std::get_if<Failure>(&read))
     return *error;
 
-  Preview result{std::get<Profile>(std::move(read)), {}};
+  Preview result;
+  for (const auto speaker : layout)
+  {
+    result.profile.channels.push_back(std::get<Profile>(read).For(speaker));
+    result.profile.channels.back().speaker = speaker;
+  }
   result.paths.reserve(layout.size());
   size_t budget = 1u << 25; // Total section evaluations across all speakers.
   for (const auto& channel : result.profile.channels)
@@ -167,7 +186,9 @@ DesignResult Prepare(std::string_view text,
     {
       if (!band.on || band.db == 0)
         continue;
-      const auto section = Peak(band, sampleRate);
+      if (band.frequency >= sampleRate * 0.5)
+        return Failure{Code::FREQUENCY, band.line};
+      const auto section = Section(band, sampleRate);
       if (!Stable(section))
         return DesignError{Reason::UNSTABLE, channel.speaker, band.line};
       if (!first)

@@ -10,6 +10,7 @@
 
 #include "AEPeqText.h"
 
+#include <span>
 #include <stop_token>
 
 namespace AE::PEQ
@@ -30,8 +31,8 @@ struct Path
 
 struct Preview
 {
-  Profile profile;
-  std::vector<Path> paths; // Same order as the speaker layout in profile.
+  Profile profile; // Only the speakers of the output, in their order.
+  std::vector<Path> paths;
 };
 
 struct DesignError
@@ -55,6 +56,5 @@ using DesignResult = std::variant<Failure, DesignError, Preview>;
 [[nodiscard]] DesignResult Prepare(std::string_view text,
                                    std::span<const AEChannel> layout,
                                    unsigned int sampleRate,
-                                   const Limits& limits,
                                    std::stop_token stop = {});
 } // namespace AE::PEQ

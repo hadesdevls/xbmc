@@ -31,7 +31,6 @@
 namespace
 {
 using namespace AE::PEQ;
-constexpr Limits LIMITS{6, 20, 0.1, 20, 18, -60, 0};
 const Output OUTPUT{0, 11, 48000, {AE_CH_FL, AE_CH_FR}};
 const std::string FIRST = "Channel: R\nPreamp: -10 dB";
 
@@ -47,7 +46,7 @@ TEST(TestAEPeqImport, RequiresTheWholeFileIncludingTheLastByte)
   selection.Bind(OUTPUT);
   auto read = [&](uint64_t length) {
     std::istringstream file(FIRST);
-    return selection.Begin(LIMITS)->Load(file, length);
+    return selection.Begin()->Load(file, length);
   };
   EXPECT_EQ(InputError::EXTRA_DATA, std::get<InputError>(read(FIRST.size() - 1)));
   EXPECT_EQ(InputError::SHORT_READ, std::get<InputError>(read(FIRST.size() + 1)));
@@ -55,14 +54,14 @@ TEST(TestAEPeqImport, RequiresTheWholeFileIncludingTheLastByte)
   std::istringstream bad(FIRST);
   bad.setstate(std::ios::badbit);
   EXPECT_EQ(InputError::UNREADABLE,
-            std::get<InputError>(selection.Begin(LIMITS)->Load(bad, FIRST.size())));
+            std::get<InputError>(selection.Begin()->Load(bad, FIRST.size())));
   const auto limit = std::string(MAX_BYTES - FIRST.size(), '\n') + FIRST;
   std::istringstream extra(limit + "x");
   EXPECT_EQ(InputError::EXTRA_DATA,
-            std::get<InputError>(selection.Begin(LIMITS)->Load(extra, MAX_BYTES)));
+            std::get<InputError>(selection.Begin()->Load(extra, MAX_BYTES)));
   std::istringstream exact(limit);
   exact.exceptions(std::ios::badbit | std::ios::failbit);
-  const auto ticket = selection.Begin(LIMITS);
+  const auto ticket = selection.Begin();
   const auto valid = ticket->Load(exact, MAX_BYTES);
   ASSERT_TRUE(std::holds_alternative<Import::Candidate>(valid));
   EXPECT_EQ(InputError::ALREADY_READ, std::get<InputError>(Load(ticket, FIRST)));
@@ -76,18 +75,18 @@ TEST(TestAEPeqImport, RequiresTheWholeFileIncludingTheLastByte)
 TEST(TestAEPeqImport, RejectedOrCancelledEditsKeepTheActiveProfileAndUndo)
 {
   Selection selection;
-  EXPECT_FALSE(selection.Begin(LIMITS));
+  EXPECT_FALSE(selection.Begin());
   selection.Bind(OUTPUT);
-  auto first = Load(selection.Begin(LIMITS), FIRST);
+  auto first = Load(selection.Begin(), FIRST);
   ASSERT_TRUE(selection.Confirm(std::get<Import::Candidate>(first)));
   EXPECT_FALSE(selection.Confirm(std::get<Import::Candidate>(first)));
   const auto initial = selection.Current();
   ASSERT_TRUE(initial);
-  auto broken = Load(selection.Begin(LIMITS), FIRST + "\nUnknown: 1");
+  auto broken = Load(selection.Begin(), FIRST + "\nUnknown: 1");
   EXPECT_EQ(3u, std::get<Failure>(broken).line);
-  auto loud = Load(selection.Begin(LIMITS), "Filter: ON PK Fc 1000 Hz Gain 12 dB Q 1");
+  auto loud = Load(selection.Begin(), "Filter: ON PK Fc 1000 Hz Gain 12 dB Q 1");
   EXPECT_EQ(DesignError::Reason::INSUFFICIENT_HEADROOM, std::get<DesignError>(loud).reason);
-  const auto edit = selection.Begin(LIMITS);
+  const auto edit = selection.Begin();
   auto candidate = Load(edit, "Preamp: -30 dB");
   EXPECT_TRUE(selection.Cancel(edit));
   EXPECT_FALSE(selection.Confirm(std::get<Import::Candidate>(candidate)));
@@ -102,10 +101,10 @@ TEST(TestAEPeqImport, APreviewBelongsOnlyToItsOriginalRequest)
   Selection first, second;
   first.Bind(OUTPUT);
   second.Bind(OUTPUT);
-  const auto old = first.Begin(LIMITS);
+  const auto old = first.Begin();
   const auto stale = Load(old, FIRST);
-  const auto current = first.Begin(LIMITS);
-  ASSERT_TRUE(second.Begin(LIMITS));
+  const auto current = first.Begin();
+  ASSERT_TRUE(second.Begin());
   EXPECT_FALSE(first.Cancel(old));
   EXPECT_FALSE(first.Confirm(std::get<Import::Candidate>(stale)));
   EXPECT_FALSE(second.Confirm(std::get<Import::Candidate>(stale)));
@@ -114,7 +113,7 @@ TEST(TestAEPeqImport, APreviewBelongsOnlyToItsOriginalRequest)
   const auto ready = Load(current, "Preamp: -3 dB");
   ASSERT_TRUE(first.Confirm(std::get<Import::Candidate>(ready)));
   const auto previous = first.Current();
-  const auto other = Load(first.Begin(LIMITS), FIRST);
+  const auto other = Load(first.Begin(), FIRST);
   ASSERT_TRUE(first.Confirm(std::get<Import::Candidate>(other)));
   EXPECT_NE(previous, first.Current());
   EXPECT_TRUE(first.Undo());
@@ -134,24 +133,24 @@ TEST(TestAEPeqImport, ChangingTheDestinationDropsThePreviewAndBothSelections)
   {
     Selection selection;
     selection.Bind(OUTPUT);
-    const auto ready = Load(selection.Begin(LIMITS), FIRST);
+    const auto ready = Load(selection.Begin(), FIRST);
     ASSERT_TRUE(selection.Confirm(std::get<Import::Candidate>(ready)));
     ASSERT_TRUE(selection.Disable());
-    const auto pending = selection.Begin(LIMITS);
+    const auto pending = selection.Begin();
     const auto early = Load(pending, FIRST);
     selection.Bind(target);
     EXPECT_FALSE(selection.Pending(pending));
     EXPECT_FALSE(selection.Undo());
     selection.Bind(OUTPUT);
     EXPECT_FALSE(selection.Current());
-    ASSERT_TRUE(selection.Begin(LIMITS));
+    ASSERT_TRUE(selection.Begin());
     EXPECT_FALSE(selection.Confirm(std::get<Import::Candidate>(early)));
   }
   Selection selection;
   selection.Bind(Output{0, 0, 48000, OUTPUT.layout});
-  EXPECT_FALSE(selection.Begin(LIMITS));
+  EXPECT_FALSE(selection.Begin());
   selection.Bind(Output{-1, 11, 48000, OUTPUT.layout});
-  EXPECT_FALSE(selection.Begin(LIMITS));
+  EXPECT_FALSE(selection.Begin());
 }
 
 TEST(TestAEPeqImport, AWorkerCanOutliveTheDialogWithoutPublishingItsResult)
@@ -161,7 +160,7 @@ TEST(TestAEPeqImport, AWorkerCanOutliveTheDialogWithoutPublishingItsResult)
   {
     Selection selection;
     selection.Bind(OUTPUT);
-    const auto request = selection.Begin(LIMITS);
+    const auto request = selection.Begin();
     future = std::async(std::launch::async, [request, gate = start.get_future()] {
       gate.wait();
       return Load(request, FIRST);
@@ -219,7 +218,7 @@ protected:
 
 TEST_F(TestAEPeqLocal, AWorkerReturnsOnlyAPreviewAndConsumesOneAttempt)
 {
-  const auto ticket = selection.Begin(LIMITS);
+  const auto ticket = selection.Begin();
   auto worker = std::async(std::launch::async, [ticket, name = path] {
     return LoadLocal(*ticket, name);
   });
@@ -235,12 +234,12 @@ TEST_F(TestAEPeqLocal, AWorkerReturnsOnlyAPreviewAndConsumesOneAttempt)
   ASSERT_TRUE(selection.Confirm(candidate));
   EXPECT_FALSE(selection.Confirm(candidate));
   const auto active = selection.Current();
-  const auto next = selection.Begin(LIMITS);
+  const auto next = selection.Begin();
   ASSERT_TRUE(std::holds_alternative<Import::Candidate>(Load(next, FIRST)));
   EXPECT_TRUE(Rejected(InputError::ALREADY_READ, LoadLocal(*next, path)));
-  const auto stale = LoadLocal(*selection.Begin(LIMITS), path);
+  const auto stale = LoadLocal(*selection.Begin(), path);
   ASSERT_TRUE(std::holds_alternative<Import::Candidate>(stale));
-  ASSERT_TRUE(selection.Begin(LIMITS));
+  ASSERT_TRUE(selection.Begin());
   EXPECT_FALSE(selection.Confirm(std::get<Import::Candidate>(stale)));
   EXPECT_EQ(active, selection.Current());
   EXPECT_TRUE(selection.Undo());
@@ -254,13 +253,13 @@ TEST_F(TestAEPeqLocal, OnlyAFreshSelectionReadsAnEditedFile)
   KODI::UTILS::POSIX::CFileHandle watch(inotify_init1(IN_NONBLOCK | IN_CLOEXEC));
   ASSERT_TRUE(watch);
   ASSERT_GE(inotify_add_watch(watch, path.c_str(), IN_OPEN), 0);
-  const auto oversized = selection.Begin(LIMITS);
+  const auto oversized = selection.Begin();
   EXPECT_TRUE(Rejected(InputError::TOO_LARGE, LoadLocal(*oversized, path)));
   char events[4096];
   EXPECT_TRUE(read(watch, events, sizeof(events)) == -1 && errno == EAGAIN);
   ASSERT_TRUE(Write(limit));
   EXPECT_TRUE(Rejected(InputError::ALREADY_READ, LoadLocal(*oversized, path)));
-  auto load = [&] { return LoadLocal(*selection.Begin(LIMITS), path); };
+  auto load = [&] { return LoadLocal(*selection.Begin(), path); };
   const auto exact = load();
   ASSERT_TRUE(std::holds_alternative<Import::Candidate>(exact));
   ASSERT_TRUE(selection.Confirm(std::get<Import::Candidate>(exact)));
@@ -300,7 +299,7 @@ TEST_F(TestAEPeqLocal, DoesNotOpenRedirectedOrCancelledSelections)
   ASSERT_GE(inotify_add_watch(watch, path.c_str(), IN_OPEN), 0);
   ASSERT_GE(inotify_add_watch(watch, fifo.c_str(), IN_OPEN), 0);
 
-  const auto cancelled = selection.Begin(LIMITS);
+  const auto cancelled = selection.Begin();
   ASSERT_TRUE(selection.Cancel(cancelled));
   const auto stopped = LoadLocal(*cancelled, path);
   EXPECT_EQ(DesignError::Reason::CANCELLED, std::get<DesignError>(stopped).reason);
@@ -314,7 +313,7 @@ TEST_F(TestAEPeqLocal, DoesNotOpenRedirectedOrCancelledSelections)
   for (const auto& name : rejected)
   {
     SCOPED_TRACE(name.size());
-    const auto ticket = selection.Begin(LIMITS);
+    const auto ticket = selection.Begin();
     const auto result = LoadLocal(*ticket, name);
     ASSERT_TRUE(std::holds_alternative<InputError>(result));
     EXPECT_EQ(InputError::UNREADABLE, std::get<InputError>(result));
@@ -322,7 +321,7 @@ TEST_F(TestAEPeqLocal, DoesNotOpenRedirectedOrCancelledSelections)
   }
   char events[4096];
   EXPECT_TRUE(read(watch, events, sizeof(events)) == -1 && errno == EAGAIN);
-  const auto accepted = LoadLocal(*selection.Begin(LIMITS), path);
+  const auto accepted = LoadLocal(*selection.Begin(), path);
   EXPECT_TRUE(std::holds_alternative<Import::Candidate>(accepted));
   EXPECT_GT(read(watch, events, sizeof(events)), 0);
 }

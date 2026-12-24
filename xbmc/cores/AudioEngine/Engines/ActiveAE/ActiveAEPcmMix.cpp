@@ -334,9 +334,9 @@ bool CPcmControl::Matches(int account) const
          m_route == m_bound && m_sink.MatchesPcmOpening(m_output->opening);
 }
 
-CPcmControl::Ticket CPcmControl::Begin(int account, const AE::PEQ::Limits& limits)
+CPcmControl::Ticket CPcmControl::Begin(int account)
 {
-  return Matches(account) ? m_choice.Begin(limits) : Ticket{};
+  return Matches(account) ? m_choice.Begin() : Ticket{};
 }
 
 bool CPcmControl::Queue(const Selection& next)

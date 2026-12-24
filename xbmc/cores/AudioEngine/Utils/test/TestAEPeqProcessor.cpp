@@ -19,7 +19,6 @@
 namespace
 {
 using namespace AE::PEQ;
-constexpr Limits LIMITS{6, 20, 0.1, 20, 18, -60, 0};
 const Output OUTPUT{0, 17, 48000, {AE_CH_FR, AE_CH_FL}};
 const std::string FILTER = "Channel: R\nPreamp: -12 dB\nFilter: ON PK Fc 1500 Hz Gain 3 dB Q 1";
 
@@ -28,7 +27,7 @@ std::unique_ptr<Processor> Start(const std::string& text = FILTER)
   Selection selection;
   selection.Bind(OUTPUT);
   std::istringstream input(text);
-  const auto loaded = selection.Begin(LIMITS)->Load(input, text.size());
+  const auto loaded = selection.Begin()->Load(input, text.size());
   if (!selection.Confirm(std::get<Import::Candidate>(loaded)))
     return {};
   return Processor::Create(selection);

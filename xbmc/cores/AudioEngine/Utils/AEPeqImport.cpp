@@ -147,7 +147,7 @@ bool Unchanged(const struct stat& before, const struct stat& after)
 #endif
 } // namespace
 
-Import::Import(Output output, const Limits& limits) : m_output(std::move(output)), m_limits(limits)
+Import::Import(Output output) : m_output(std::move(output))
 {
 }
 
@@ -220,7 +220,7 @@ Import::Result LoadLocal(const Import& request, const std::string& path)
 Import::Result Import::MakePreview(std::string_view text) const
 {
   const auto stop = m_cancel.get_token();
-  auto result = Prepare(text, m_output.layout, m_output.sampleRate, m_limits, stop);
+  auto result = Prepare(text, m_output.layout, m_output.sampleRate, stop);
   if (auto* failure = std::get_if<Failure>(&result))
     return *failure;
   if (auto* failure = std::get_if<DesignError>(&result))
@@ -242,12 +242,12 @@ void Selection::Bind(std::optional<Output> output)
   m_canUndo = false;
 }
 
-Selection::Ticket Selection::Begin(const Limits& limits)
+Selection::Ticket Selection::Begin()
 {
   Cancel();
   if (!m_output)
     return {};
-  m_pending.reset(new Import(*m_output, limits));
+  m_pending.reset(new Import(*m_output));
   return m_pending;
 }
 

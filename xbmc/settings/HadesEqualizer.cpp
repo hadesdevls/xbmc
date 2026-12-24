@@ -215,9 +215,10 @@ struct Dialog
       const auto& channel = preview.profile.channels[selected];
       std::vector<std::string> bands;
       for (const auto& band : channel.effects)
-        bands.emplace_back(StringUtils::Format("{}   {:g} Hz   {:+g} dB   Q {:g}",
-                                               Label(band.on ? 16041 : 351), band.frequency,
-                                               band.db, band.q));
+        bands.emplace_back(StringUtils::Format(
+            "{}   {}{:g} Hz   {:+g} dB   Q {:g}", Label(band.on ? 16041 : 351),
+            band.shape == Shape::PEAK ? "" : band.shape == Shape::LOW_SHELF ? "LSC " : "HSC ",
+            band.frequency, band.db, band.q));
       if (bands.empty())
         bands.push_back(Label(231));
       Select(rows[selected], bands);

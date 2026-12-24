@@ -93,7 +93,7 @@ public:
   {
     return m_output && *m_output == output && Matches(output.account);
   }
-  Ticket Begin(int account, const AE::PEQ::Limits& limits);
+  Ticket Begin(int account);
   bool Cancel(const Ticket& ticket) { return m_choice.Cancel(ticket); }
   bool Confirm(int account, const Ticket& ticket, const AE::PEQ::Import::Candidate& candidate);
   bool Disable(int account);

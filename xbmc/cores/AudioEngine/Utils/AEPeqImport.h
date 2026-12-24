@@ -70,11 +70,10 @@ private:
 #if defined(TARGET_LINUX)
   friend Result LoadLocal(const Import& request, const std::string& path);
 #endif
-  Import(Output output, const Limits& limits);
+  explicit Import(Output output);
   std::optional<Result> Claim() const;
   Result MakePreview(std::string_view text) const;
   Output m_output;
-  Limits m_limits;
   std::stop_source m_cancel;
   mutable std::atomic_flag m_started{};
 };
@@ -99,7 +98,7 @@ public:
   ~Selection() { Cancel(); }
 
   void Bind(std::optional<Output> output);
-  [[nodiscard]] Ticket Begin(const Limits& limits);
+  [[nodiscard]] Ticket Begin();
   bool Pending(const Ticket& ticket) const;
   bool Cancel(const Ticket& ticket);
   // The owner may need to reserve an output stage. Leave both the current

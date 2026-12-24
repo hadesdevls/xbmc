@@ -18,7 +18,6 @@ namespace
 {
 using namespace AE::PEQ;
 using Reason = DesignError::Reason;
-constexpr Limits LIMITS{6, 20, 0.1, 20, 18, -60, 0};
 constexpr AEChannel LAYOUT[]{AE_CH_FR, AE_CH_FL, AE_CH_LFE};
 
 // Independent evaluation of the transfer function on the unit circle.
@@ -41,7 +40,7 @@ TEST(TestAEPeqDesign, ImportsPerSpeakerOffsetsAndRepeatedPeaksInFileOrder)
                         "Filter 1: ON PEQ Fc 1000 Hz Gain -2 dB Q 3\n"
                         "Channel: LFE\n"
                         "Preamp: -1.5 dB";
-  const auto result = Prepare(text, LAYOUT, 48000, LIMITS);
+  const auto result = Prepare(text, LAYOUT, 48000);
   const auto* preview = std::get_if<Preview>(&result);
   ASSERT_NE(nullptr, preview);
   ASSERT_EQ(3u, preview->paths.size());
@@ -54,12 +53,62 @@ TEST(TestAEPeqDesign, ImportsPerSpeakerOffsetsAndRepeatedPeaksInFileOrder)
   EXPECT_EQ(preview->paths[0].sections.front(), preview->paths[1].sections.front());
 }
 
+// The values at both ends, at the frequency of the filter and, for this Q, at
+// the points an octave away are the definition of a shelf.
+TEST(TestAEPeqDesign, AShelfHasHalfItsGainAtItsFrequency)
+{
+  for (const unsigned rate : {44100u, 48000u, 192000u})
+    for (const double gain : {6., -6.})
+    {
+      const auto text = [&](const char* type) {
+        return "Preamp: -20 dB\nFilter: ON " + std::string(type) + " Fc 1000 Hz Gain " +
+               std::to_string(gain) + " dB Q 0.5\n";
+      };
+      const auto low = Prepare(text("LSC"), LAYOUT, rate);
+      const auto high = Prepare(text("HSC"), LAYOUT, rate);
+      ASSERT_TRUE(std::holds_alternative<Preview>(low) && std::holds_alternative<Preview>(high));
+      const auto& bass = std::get<Preview>(low).paths.front();
+      const auto& treble = std::get<Preview>(high).paths.front();
+      EXPECT_NEAR(gain - 20, Gain(bass, 0, rate), 1.e-9);
+      EXPECT_NEAR(gain / 2 - 20, Gain(bass, 1000, rate), 1.e-9);
+      EXPECT_NEAR(-20, Gain(bass, rate / 2., rate), 1.e-9);
+      EXPECT_NEAR(-20, Gain(treble, 0, rate), 1.e-9);
+      EXPECT_NEAR(gain / 2 - 20, Gain(treble, 1000, rate), 1.e-9);
+      EXPECT_NEAR(gain - 20, Gain(treble, rate / 2., rate), 1.e-9);
+      // The analog shelf with a slope of one, sampled well below half the rate.
+      const double a = std::pow(10., gain / 40);
+      for (const double frequency : {250., 500., 2000.})
+      {
+        const double w = std::tan(std::numbers::pi * frequency / rate) /
+                         std::tan(std::numbers::pi * 1000 / rate);
+        const std::complex<double> s(0, w);
+        const auto h = a * (s * s + std::sqrt(a) / 0.5 * s + a) /
+                       (a * s * s + std::sqrt(a) / 0.5 * s + 1.);
+        EXPECT_NEAR(20 * std::log10(std::abs(h)) - 20, Gain(bass, frequency, rate), 1.e-9);
+      }
+    }
+}
+
+// The same file serves every rate. A filter above the highest frequency of an
+// output cannot be made there, and leaving it out would not be the same sound.
+TEST(TestAEPeqDesign, RefusesAFilterThatThisRateCannotCarry)
+{
+  constexpr auto text = "Preamp: -20 dB\nFilter: OFF PK Fc 23000 Hz Gain 3 dB Q 1\n"
+                        "Channel: R\nFilter: ON PK Fc 22050 Hz Gain 3 dB Q 1";
+  EXPECT_TRUE(std::holds_alternative<Preview>(Prepare(text, LAYOUT, 48000)));
+  const auto result = Prepare(text, LAYOUT, 44100);
+  const auto* error = std::get_if<Failure>(&result);
+  ASSERT_NE(nullptr, error);
+  EXPECT_EQ(Code::FREQUENCY, error->code);
+  EXPECT_EQ(4u, error->line);
+}
+
 TEST(TestAEPeqDesign, RejectsExcessiveCombinedGainOnOnlyOneSpeaker)
 {
   const auto result = Prepare("Preamp: -14 dB\n"
                               "Filter 1: ON PK Fc 1000 Hz Gain 3 dB Q 2\n"
                               "Channel: L\nPreamp: 13 dB",
-                              LAYOUT, 48000, LIMITS);
+                              LAYOUT, 48000);
   const auto* error = std::get_if<DesignError>(&result);
   ASSERT_NE(nullptr, error);
   EXPECT_EQ(Reason::INSUFFICIENT_HEADROOM, error->reason);
@@ -74,7 +123,7 @@ TEST(TestAEPeqDesign, PreservesTheFullPreviewAndOnlyBuildsActiveStages)
                               "Filter 3: ON PK Fc 1000 Hz Gain -2 dB Q 3\n"
                               "Channel: R\nFilter: ON PK Fc 100 Hz Gain 0 dB Q 4\n"
                               "Channel: SUB\nPreamp: -6 dB",
-                              LAYOUT, 48000, LIMITS);
+                              LAYOUT, 48000);
   const auto* preview = std::get_if<Preview>(&result);
   ASSERT_NE(nullptr, preview);
   ASSERT_EQ(3u, preview->paths.size());
@@ -98,7 +147,7 @@ TEST(TestAEPeqDesign, BoundsTheImpulseIncludingTheDecayOfNarrowSections)
   for (unsigned rate : {44100u, 48000u, 96000u, 192000u, 384000u})
   {
     const auto r = Prepare("Preamp: -40 dB\nFilter: ON PK Fc 20 Hz Gain 18 dB Q 20",
-                           LAYOUT, rate, LIMITS);
+                           LAYOUT, rate);
     const auto* preview = std::get_if<Preview>(&r);
     ASSERT_NE(nullptr, preview) << rate;
     ASSERT_EQ(3u, preview->paths.size());
@@ -129,8 +178,8 @@ TEST(TestAEPeqDesign, ChecksTheCombinedResponseEvenWhenEachStageFits)
 {
   const std::string tone = "Filter: ON PK Fc 1000 Hz Gain 6 dB Q 1\n";
   const std::string text = "Channel: R\nPreamp: -9 dB\nChannel: L\nPreamp: -9 dB\n";
-  ASSERT_TRUE(std::holds_alternative<Preview>(Prepare(text + tone, LAYOUT, 48000, LIMITS)));
-  const auto result = Prepare(text + tone + tone, LAYOUT, 48000, LIMITS);
+  ASSERT_TRUE(std::holds_alternative<Preview>(Prepare(text + tone, LAYOUT, 48000)));
+  const auto result = Prepare(text + tone + tone, LAYOUT, 48000);
   const auto* failure = std::get_if<DesignError>(&result);
   ASSERT_NE(nullptr, failure);
   EXPECT_EQ(Reason::INSUFFICIENT_HEADROOM, failure->reason);
@@ -143,7 +192,7 @@ TEST(TestAEPeqDesign, RejectsBoostThatOnlyExceedsUnityAfterTheFirstBatch)
   // The center gain is +12 dB after the preamp. At 192 kHz the first
   // 128 samples cover less than 1/70 of one cycle of this 20 Hz tone.
   const auto r = Prepare("Preamp: -6 dB\nFilter: ON PK Fc 20 Hz Gain 18 dB Q 20",
-                         LAYOUT, 192000, LIMITS);
+                         LAYOUT, 192000);
   const auto* failure = std::get_if<DesignError>(&r);
   ASSERT_NE(nullptr, failure);
   EXPECT_EQ(Reason::INSUFFICIENT_HEADROOM, failure->reason);
@@ -154,7 +203,7 @@ TEST(TestAEPeqDesign, DoesNotConfuseIdenticalBandsWithIdenticalHeadroom)
 {
   constexpr auto text = "Channel: R\nPreamp: -15 dB\nChannel: ALL\n"
                         "Filter: ON PK Fc 900 Hz Gain 3 dB Q 1";
-  const auto r = Prepare(text, LAYOUT, 48000, LIMITS);
+  const auto r = Prepare(text, LAYOUT, 48000);
   const auto* failure = std::get_if<DesignError>(&r);
   ASSERT_NE(nullptr, failure);
   EXPECT_EQ(AE_CH_FL, failure->speaker);
@@ -164,16 +213,16 @@ TEST(TestAEPeqDesign, DoesNotConfuseIdenticalBandsWithIdenticalHeadroom)
 
 TEST(TestAEPeqDesign, ReturnsNoPartialPlanForBadInputCancellationOrUnstableFilters)
 {
-  const auto bad = Prepare("Preamp: -5 dB\nInclude: foo", LAYOUT, 48000, LIMITS);
+  const auto bad = Prepare("Preamp: -5 dB\nInclude: foo", LAYOUT, 48000);
   ASSERT_TRUE(std::holds_alternative<Failure>(bad));
   EXPECT_EQ(Code::UNKNOWN_DIRECTIVE, std::get<Failure>(bad).code);
   std::stop_source cancel;
   cancel.request_stop();
-  const auto stopped = Prepare("Preamp: -5 dB", LAYOUT, 48000, LIMITS, cancel.get_token());
+  const auto stopped = Prepare("Preamp: -5 dB", LAYOUT, 48000, cancel.get_token());
   ASSERT_TRUE(std::holds_alternative<DesignError>(stopped));
   EXPECT_EQ(Reason::CANCELLED, std::get<DesignError>(stopped).reason);
   const auto edge = Prepare("Preamp: -60 dB\nFilter: ON PK Fc 23999.999999999996 Hz Gain 6 dB Q 20",
-                            LAYOUT, 48000, LIMITS);
+                            LAYOUT, 48000);
   const auto* failure = std::get_if<DesignError>(&edge);
   ASSERT_NE(nullptr, failure);
   EXPECT_EQ(Reason::UNSTABLE, failure->reason);

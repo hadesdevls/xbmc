@@ -17,10 +17,6 @@
 
 namespace AE::PEQ::EDITOR
 {
-// Individual peaking filters. The designer also checks the complete cascade
-// for every output, including the part after the end of its test impulse.
-constexpr Limits BOUNDS{16, 10, 0.1, 20, 18, -60, 0};
-
 enum class Action
 {
   IMPORT,
@@ -76,7 +72,7 @@ void Edit(Dialog& dialog, const Output& output)
     return;
   if (dialog.Current(output) != owner)
     return dialog.Changed();
-  auto ticket = owner->Begin(output.account, BOUNDS);
+  auto ticket = owner->Begin(output.account);
   if (!ticket)
     return dialog.Changed();
 
