@@ -1401,12 +1401,6 @@ static bool sdr_tone_mastering_space(const struct pl_color_space *csp, pl_matrix
     return true;
 }
 
-/* (libplacebo's pl_signal_black(), private to it: a black at the sentinel of an infinite contrast is 0) */
-static float sdr_tone_black(float min)
-{
-    return min <= pl_hdr_rescale(PL_HDR_NITS, PL_HDR_PQ, PL_COLOR_HDR_BLACK) ? 0.0f : min;
-}
-
 struct dvbridge_sdr_tone *dvbridge_sdr_tone_new(float max_luma, float max_cll, float max_fall, const float *source_xy)
 {
     /* the mapping of the SDR output to the reference (dvbridge_sdr_mapping()), with the parameters the renderer
@@ -1426,31 +1420,8 @@ struct dvbridge_sdr_tone *dvbridge_sdr_tone_new(float max_luma, float max_cll, f
 
     /* the curve as pl_shader_color_map_ex() sets it up for a picture without dynamic metadata, without a
      * dynamic target (the renderer does not ask for one) and without inverse tone mapping */
-    struct pl_tone_map_params tone = {
-        .function = params.tone_mapping_function ? params.tone_mapping_function : &pl_tone_map_clip,
-        .constants = params.tone_constants,
-        .input_scaling = PL_HDR_PQ,
-        .output_scaling = PL_HDR_PQ,
-        .lut_size = params.lut_size ? params.lut_size : pl_color_map_default_params.lut_size,
-        .hdr = source.hdr,
-    };
-    pl_color_space_nominal_luma_ex(pl_nominal_luma_params(.color = &source, .metadata = params.metadata,
-                                                          .scaling = tone.input_scaling,
-                                                          .out_min = &tone.input_min,
-                                                          .out_max = &tone.input_max,
-                                                          .out_avg = &tone.input_avg));
-    pl_color_space_nominal_luma_ex(pl_nominal_luma_params(.color = &target, .metadata = PL_HDR_METADATA_HDR10,
-                                                          .scaling = tone.output_scaling,
-                                                          .out_min = &tone.output_min,
-                                                          .out_max = &tone.output_max));
-    pl_tone_map_params_infer(&tone);
-    if (fabsf(tone.input_max - tone.output_max) < 1e-6f)
-        tone.output_max = tone.input_max;
-    if (fabsf(tone.input_min - tone.output_min) < 1e-6f)
-        tone.output_min = tone.input_min;
-    tone.input_min = sdr_tone_black(tone.input_min);
-    tone.output_min = sdr_tone_black(tone.output_min);
-    tone.input_max = fmaxf(tone.input_max, tone.output_max);
+    struct pl_tone_map_params tone;
+    dvbridge_tone_params(&source, &target, &params, &tone);
     if (!(tone.lut_size > 1) || tone.input_max <= tone.input_min)
         return NULL;
 

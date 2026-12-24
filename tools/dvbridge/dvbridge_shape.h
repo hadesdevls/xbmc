@@ -41,6 +41,7 @@
 
 struct pl_color_space;
 struct pl_color_map_params;
+struct pl_tone_map_params;
 
 #define DVBRIDGE_SHAPE_POINTS 16
 enum {
@@ -74,5 +75,21 @@ void dvbridge_shape_apply(const struct dvbridge_shape *shape, struct pl_color_sp
 double dvbridge_shape_before(const struct dvbridge_shape *shape, double x, double most);
 double dvbridge_shape_at(const struct dvbridge_shape *shape, double x, double base, double most, double black,
                          double peak);
+
+/* The curve that libplacebo is asked for by the parameters of a colour mapping (pl_shader_color_map_ex(), of the
+ * libplacebo that this is built with), once pl_color_space_infer_map() went over the source and the target: the
+ * parameters of its table, in PQ. \return what the light that comes out of it is multiplied by: 1, but for a dynamic
+ * target and a gain (pl_color_map_params::dynamic_target and target_gain) */
+float dvbridge_tone_params(const struct pl_color_space *source, const struct pl_color_space *target,
+                           const struct pl_color_map_params *params, struct pl_tone_map_params *tone);
+
+/* What a mapping makes of the greys of a film, with a shape over its curve (NULL: none), in cd/m2: the light that each
+ * has in the film, and the one that it has on the display, whose black is lifted to black (0: it is not). It is worked
+ * out as the picture is drawn, from the same tables, and changes nothing of it. brightest (or NULL): the most that the
+ * scene, or the film, is said to have; film_peak (or NULL): the peak that a film of HLG is taken for. false: it cannot
+ * be made, and nothing is written. */
+bool dvbridge_shape_curve(const struct dvbridge_shape *shape, const struct pl_color_space *source,
+                          const struct pl_color_space *target, const struct pl_color_map_params *params, float black,
+                          const float *film, float *shown, int count, float *brightest, float *film_peak);
 
 #endif

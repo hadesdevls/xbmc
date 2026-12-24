@@ -183,6 +183,14 @@ struct dvbridge_renderer {
     pl_tex hdr10[2];
     int hdr10_shown;
     struct dvbridge_picture_info picture_info[2];
+    /* Hades: what the last picture that was mapped to a display was mapped from (dvbridge_render_curve()) */
+    struct mapped_from {
+        bool set, leveled, plain, trims;
+        struct dvbridge_hdr10_mapping mapping;
+        struct pl_color_space source;
+        struct dvbridge_level1 level1;
+        struct dvbridge_plain picture; /* its HDR10+ metadata and its scene; of a plain picture, all of it */
+    } from;
     bool hdr10_ready, hdr10_whole;
     /* Hades: the pictures are kept as 10-bit codes (dvbridge_render_hdr10_store()) */
     bool hdr10_codes;
@@ -1096,6 +1104,7 @@ void dvbridge_renderer_reset(struct dvbridge_renderer *r)
     /* Hades: (a new stream: no HDR10+ metadata until they are given, and the curve is tried again) */
     r->ll_hdr10plus = (struct dvbridge_plain_hdr10plus){0};
     r->ll_curve_failed = false;
+    r->from.set = false;
 }
 
 void dvbridge_render_set_frame_period(struct dvbridge_renderer *r, double period)
@@ -2578,16 +2587,22 @@ static bool render(struct dvbridge_renderer *r, const struct pl_frame *source,
          * metadata,
          * measured for the display of 1000 cd/m2, is not used to guide a mapping that has nothing
          * to map. */
-        map_to_display(r, &r->ll_mapping, &image.color, &target.color, &ll_color,
-                       r->base_transfer == DVBRIDGE_BASE_HLG_TO_PQ
-                           ? NULL
-                           : level1_noted(r, &r->ll_mapping, metadata, bytes, &level1));
+        const bool leveled = r->base_transfer != DVBRIDGE_BASE_HLG_TO_PQ &&
+                             level1_noted(r, &r->ll_mapping, metadata, bytes, &level1);
+        const struct pl_color_space unmapped = image.color;
+        map_to_display(r, &r->ll_mapping, &image.color, &target.color, &ll_color, leveled ? &level1 : NULL);
         /* Hades: HDR10+ sent as Dolby Vision: a picture whose HDR10+ metadata carry a tone curve that can be used
          * is mapped by it, as an HDR10+ picture adapted to the display is (dvbridge_render_set_hdr10plus()); its
          * level 1, made from the same metadata, is then not what the curve maps from. Anything else as before. */
         const bool curve = ll_curve_usable(r);
         r->ll_curve_tried = curve && !r->ll_curve_failed;
         r->ll_curve_held = curve && r->ll_curve_failed;
+        r->from = (struct mapped_from){.set = true, .leveled = leveled, .mapping = r->ll_mapping, .source = unmapped,
+                                       .picture = {.hlg = unmapped.transfer == PL_COLOR_TRC_HLG}};
+        if (leveled)
+            r->from.level1 = level1;
+        if (r->ll_curve_tried)
+            r->from.picture.hdr10plus = r->ll_hdr10plus;
         if (r->ll_curve_tried)
             map_hdr10plus(r, &r->ll_mapping, &image.color, &ll_color, &r->ll_hdr10plus, true);
         dvbridge_shape_apply(&r->ll_mapping.shape, &image.color, &target.color, &ll_color);
@@ -2599,7 +2614,7 @@ static bool render(struct dvbridge_renderer *r, const struct pl_frame *source,
                          ? pl_hdr_rescale(PL_HDR_NITS, PL_HDR_PQ, r->ll_mapping.black) / mask.peak
                          : 0.0f;
         mask.pattern = r->ll_pattern;
-        trim_prepare(r, &r->ll_mapping, metadata, bytes, &trim);
+        r->from.trims = trim_prepare(r, &r->ll_mapping, metadata, bytes, &trim);
     }
     /* Hades: the 3D LUT of the display (dvbridge_render_set_lut()): Low-Latency only, the picture that is mapped
      * to the display; never the pictures that the display maps itself (the tunnel of Dolby Vision is bit-exact),
@@ -3519,7 +3534,8 @@ bool dvbridge_render_gamut_made(const struct dvbridge_renderer *r, struct dvbrid
  * again only where the metadata change, once a scene, not for each frame (pl_tone_map_params_equal()); the gamut
  * table does not depend on them. Hades: the same for a picture of Dolby Vision Low-Latency made from its HDR10+
  * metadata (low_latency: the notes say so), where the caller asks for it (one with a tone curve that can be used:
- * ll_curve_usable()); the source is then the picture that its identity mapping reconstructs, BT.2020 PQ. */
+ * ll_curve_usable()); the source is then the picture that its identity mapping reconstructs, BT.2020 PQ. r NULL: no
+ * picture is drawn with it, and there is nothing to note (dvbridge_render_curve()). */
 static void map_hdr10plus(struct dvbridge_renderer *r, const struct dvbridge_hdr10_mapping *m,
                           struct pl_color_space *source, struct pl_color_map_params *params,
                           const struct dvbridge_plain_hdr10plus *h, bool low_latency)
@@ -3544,7 +3560,8 @@ static void map_hdr10plus(struct dvbridge_renderer *r, const struct dvbridge_hdr
     params->metadata = PL_HDR_METADATA_HDR10PLUS;
     const bool curve = h->curve && h->anchors >= 1 && h->anchors <= DVBRIDGE_HDR10PLUS_ANCHORS_MAX;
     /* Hades: (whether libplacebo maps by it is read from its passes: pass_info()) */
-    r->curve_given = r->curve_given || curve;
+    if (r)
+        r->curve_given = r->curve_given || curve;
     if (curve) {
         source->hdr.ootf = (struct pl_hdr_bezier){
             .target_luma = h->target, .knee_x = h->knee_x, .knee_y = h->knee_y,
@@ -3562,7 +3579,7 @@ static void map_hdr10plus(struct dvbridge_renderer *r, const struct dvbridge_hdr
          * the mean 0.01 to 0.02 either way. The table is made once a scene; a frame costs the same. */
         params->lut_size = 1024;
     }
-    if (note(r, curve ? NOTE_HDR10PLUS_CURVE : NOTE_HDR10PLUS_STATISTICS)) {
+    if (r && note(r, curve ? NOTE_HDR10PLUS_CURVE : NOTE_HDR10PLUS_STATISTICS)) {
         r->notes.hdr10plus = *h;
         r->notes.hdr10plus.curve = curve;
         r->notes.hdr10plus_peak = m->peak;
@@ -3643,6 +3660,50 @@ static void map_trades(const struct dvbridge_hdr10_mapping *m, const struct dvbr
     }
     if (m->highlight_detail > 0.0f && m->highlight_detail <= DVBRIDGE_HDR10_DETAIL_MAX)
         params->contrast_recovery = m->highlight_detail;
+}
+
+bool dvbridge_render_curve(const struct dvbridge_renderer *r, const struct dvbridge_hdr10_mapping *mapping,
+                           float of_peak, const float *film, float *shown, int count, struct dvbridge_curve *told)
+{
+    if (!r || !r->from.set || !film || !shown || count < 1)
+        return false;
+    const struct mapped_from *from = &r->from;
+    const struct dvbridge_hdr10_mapping *m = mapping ? mapping : &from->mapping;
+    if (!m->enabled || !dvbridge_hdr10_mapping_valid(m))
+        return false;
+    /* the same steps as render_hdr10() and, for Low-Latency, render() */
+    struct pl_color_space source = from->source, target;
+    struct pl_color_map_params params;
+    struct dvbridge_plain picture = from->picture;
+    const bool as_film = of_peak > 0.0f && !picture.hlg;
+    if (as_film) {
+        source.hdr = (struct pl_hdr_metadata){.min_luma = source.hdr.min_luma, .max_luma = of_peak,
+                                              .prim = source.hdr.prim};
+        picture.hdr10plus.present = false;
+        picture.scene.present = false;
+    }
+    dvbridge_display_mapping(m, GAMUT_STANDARD, &source, &target, &params,
+                             from->leveled && !as_film ? &from->level1 : NULL);
+    if (!picture.hlg) {
+        map_hdr10plus(NULL, m, &source, &params, &picture.hdr10plus, false);
+        if (from->plain && !picture.hdr10plus.present)
+            map_scene(&source, &picture, &params);
+        if (from->plain)
+            map_trades(m, &picture, &source, &params);
+    }
+    const bool sdr = m->target == DVBRIDGE_HDR10_TARGET_SDR;
+    const float black = sdr ? 0.0f : m->black;
+    float brightest = 0.0f, film_peak = 0.0f;
+    if (!dvbridge_shape_curve(&m->shape, &source, &target, &params, black, film, shown, count, &brightest, &film_peak))
+        return false;
+    if (told)
+        *told = (struct dvbridge_curve){
+            .peak = m->peak, .black = black, .sdr = sdr, .hlg = picture.hlg, .brightest = brightest,
+            .film_peak = film_peak, .trims = from->trims,
+            .scene = (from->leveled && !as_film) || picture.hdr10plus.present ||
+                     (from->plain && picture.scene.present && !picture.scene.at_peak),
+            .own_curve = params.tone_mapping_function == &pl_tone_map_st2094_40};
+    return true;
 }
 
 void dvbridge_render_set_upscaler(struct dvbridge_renderer *r, const struct dvbridge_upscaler *u)
@@ -4368,8 +4429,16 @@ static bool render_hdr10(struct dvbridge_renderer *r, const struct pl_frame *sou
     struct trim_pass trim = {0};
     if (r->hdr10_mapping.enabled) {
         struct dvbridge_level1 level1;
-        map_to_display(r, &r->hdr10_mapping, &image.color, &target.color, &mapping,
-                       level1_noted(r, &r->hdr10_mapping, metadata, bytes, &level1));
+        const bool leveled = level1_noted(r, &r->hdr10_mapping, metadata, bytes, &level1);
+        r->from = (struct mapped_from){.set = true, .leveled = leveled, .plain = plain != NULL,
+                                       .mapping = r->hdr10_mapping, .source = image.color};
+        if (leveled)
+            r->from.level1 = level1;
+        if (plain)
+            r->from.picture = *plain;
+        else
+            r->from.picture.hlg = image.color.transfer == PL_COLOR_TRC_HLG;
+        map_to_display(r, &r->hdr10_mapping, &image.color, &target.color, &mapping, leveled ? &level1 : NULL);
         /* Hades: a plain PQ picture with HDR10+ metadata: guided by them (dvbridge_hdr10plus_map.h) */
         if (plain && !plain->hlg)
             map_hdr10plus(r, &r->hdr10_mapping, &image.color, &mapping, &plain->hdr10plus, false);
@@ -4384,7 +4453,7 @@ static bool render_hdr10(struct dvbridge_renderer *r, const struct pl_frame *sou
         dvbridge_shape_apply(&r->hdr10_mapping.shape, &image.color, &target.color, &mapping);
         params.color_map_params = &mapping;
         if (!plain)
-            trim_prepare(r, &r->hdr10_mapping, metadata, bytes, &trim);
+            r->from.trims = trim_prepare(r, &r->hdr10_mapping, metadata, bytes, &trim);
     }
     if (peak_hook) {
         to_display.peak = pl_hdr_rescale(PL_HDR_NITS, PL_HDR_PQ, r->hdr10_mapping.peak);

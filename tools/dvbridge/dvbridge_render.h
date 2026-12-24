@@ -257,6 +257,26 @@ struct dvbridge_picture_info {
     float sdr_white, sdr_gamma;
 };
 const struct dvbridge_picture_info *dvbridge_render_picture_info(const struct dvbridge_renderer *renderer);
+/* Hades: the tone curve that the last picture mapped to a display was mapped with, in numbers, for whoever sets it by
+ * hand to see it. Every picture that is mapped leaves what it was mapped from (its colour, its level 1, its HDR10+
+ * metadata or its scene as measured), and this makes the mapping again as the renderer does, on the CPU. */
+struct dvbridge_curve {
+    float peak, black;   /* of the display, cd/m2 (SDR: its white) */
+    bool sdr;
+    bool hlg;
+    float brightest;     /* the most that the scene of that picture, or else the film, is said to have, cd/m2 */
+    float film_peak;     /* the display that a picture of HLG is taken to be made for, cd/m2 */
+    bool scene;          /* it changes with each scene: brightest is of this one */
+    bool own_curve;      /* it is that of the HDR10+ metadata */
+    bool trims;          /* the picture has a trim pass of its metadata after it */
+};
+struct dvbridge_hdr10_mapping;
+/* mapping: NULL, the one that it was mapped with; else another one of the same display. of_peak: 0, the picture as it
+ * is; else, cd/m2, as one of a film whose HDR10 metadata say that peak, and nothing of its scenes. film: the light of
+ * count greys, cd/m2; shown: the one that each has on the display. told: or NULL. false: nothing was mapped. */
+#define DVBRIDGE_RENDER_CURVE 1
+bool dvbridge_render_curve(const struct dvbridge_renderer *renderer, const struct dvbridge_hdr10_mapping *mapping,
+                           float of_peak, const float *film, float *shown, int count, struct dvbridge_curve *told);
 /* Hades: a render with the upscaler's shaders failed on this GPU (libplacebo turned one of them off, or the render
  * failed with them and drew without them): the pictures are drawn without them until another upscaler is set */
 bool dvbridge_render_upscaler_failed(const struct dvbridge_renderer *renderer);

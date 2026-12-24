@@ -200,6 +200,18 @@ static void shaped_inverse(float *lut, const struct pl_tone_map_params *params)
     shaped_run(lut, params, true);
 }
 
+static struct shaped shaped_make(const struct pl_tone_map_function *under, bool whole, const struct dvbridge_shape *shape)
+{
+    return (struct shaped){.function = {.name = "hades-by-hand",
+                                        .description = "The curve by hand (LibreELEC Hades)",
+                                        .scaling = under->scaling,
+                                        .map = shaped_map,
+                                        .map_inverse = under->map_inverse ? shaped_inverse : NULL},
+                           .under = under,
+                           .whole = whole,
+                           .shape = *shape};
+}
+
 static const struct pl_tone_map_function *shaped_of(const struct pl_tone_map_function *under, bool whole,
                                                     const struct dvbridge_shape *shape)
 {
@@ -210,14 +222,7 @@ static const struct pl_tone_map_function *shaped_of(const struct pl_tone_map_fun
             found = &kept[i];
     if (!found) {
         struct shaped *e = &kept[kept_next++ % KEPT];
-        *e = (struct shaped){.function = {.name = "hades-by-hand",
-                                          .description = "The curve by hand (LibreELEC Hades)",
-                                          .scaling = under->scaling,
-                                          .map = shaped_map,
-                                          .map_inverse = under->map_inverse ? shaped_inverse : NULL},
-                             .under = under,
-                             .whole = whole,
-                             .shape = *shape};
+        *e = shaped_make(under, whole, shape);
         found = e;
     }
     pthread_mutex_unlock(&kept_lock);
@@ -231,8 +236,9 @@ static float past_of(float nits)
     return nits + 0.02f + 2e-4f * nits;
 }
 
-void dvbridge_shape_apply(const struct dvbridge_shape *shape, struct pl_color_space *source,
-                          struct pl_color_space *target, struct pl_color_map_params *params)
+/* own: the place for the function of a curve that is not for a renderer (NULL: one of those kept) */
+static void shape_apply(const struct dvbridge_shape *shape, struct pl_color_space *source,
+                        struct pl_color_space *target, struct pl_color_map_params *params, struct shaped *own)
 {
     if (dvbridge_shape_neutral(shape) || !dvbridge_shape_valid(shape))
         return;
@@ -279,7 +285,132 @@ void dvbridge_shape_apply(const struct dvbridge_shape *shape, struct pl_color_sp
         source->hdr.avg_pq_y = params->tone_constants.knee_default * source->hdr.max_pq_y;
         params->metadata = PL_HDR_METADATA_CIE_Y;
     }
-    params->tone_mapping_function = shaped_of(under, whole, &s);
+    if (own)
+        *own = shaped_make(under, whole, &s);
+    params->tone_mapping_function = own ? &own->function : shaped_of(under, whole, &s);
     /* (four times libplacebo's table: the bumps bend more than its own curves near the black) */
     params->lut_size = 1024;
+}
+
+void dvbridge_shape_apply(const struct dvbridge_shape *shape, struct pl_color_space *source,
+                          struct pl_color_space *target, struct pl_color_map_params *params)
+{
+    shape_apply(shape, source, target, params, NULL);
+}
+
+/* (libplacebo's pl_signal_black(), private to it: a black at the sentinel of an infinite contrast is 0) */
+static float signal_black(float min)
+{
+    return min <= pl_hdr_rescale(PL_HDR_NITS, PL_HDR_PQ, PL_COLOR_HDR_BLACK) ? 0.0f : min;
+}
+
+static float greatest(const float v[3])
+{
+    return fmaxf(v[0], fmaxf(v[1], v[2]));
+}
+
+float dvbridge_tone_params(const struct pl_color_space *source, const struct pl_color_space *target,
+                           const struct pl_color_map_params *params, struct pl_tone_map_params *tone)
+{
+    *tone = (struct pl_tone_map_params){
+        .function = params->tone_mapping_function ? params->tone_mapping_function : &pl_tone_map_clip,
+        .constants = params->tone_constants,
+        .input_scaling = PL_HDR_PQ,
+        .output_scaling = PL_HDR_PQ,
+        .lut_size = params->lut_size ? params->lut_size : pl_color_map_default_params.lut_size,
+        .hdr = source->hdr,
+    };
+    pl_color_space_nominal_luma_ex(pl_nominal_luma_params(.color = source, .metadata = params->metadata,
+                                                          .scaling = tone->input_scaling,
+                                                          .out_min = &tone->input_min,
+                                                          .out_max = &tone->input_max,
+                                                          .out_avg = &tone->input_avg));
+    pl_color_space_nominal_luma_ex(pl_nominal_luma_params(.color = target, .metadata = PL_HDR_METADATA_HDR10,
+                                                          .scaling = tone->output_scaling,
+                                                          .out_min = &tone->output_min,
+                                                          .out_max = &tone->output_max));
+    pl_tone_map_params_infer(tone);
+    if (fabsf(tone->input_max - tone->output_max) < 1e-6f)
+        tone->output_max = tone->input_max;
+    if (fabsf(tone->input_min - tone->output_min) < 1e-6f)
+        tone->output_min = tone->input_min;
+    tone->input_min = signal_black(tone->input_min);
+    tone->output_min = signal_black(tone->output_min);
+    if (params->inverse_tone_mapping)
+        return 1.0f;
+    const float scene = greatest(source->hdr.scene_max);
+    float own = tone->input_max;
+    if (scene > 0.0f)
+        own = fmaxf(own, pl_hdr_rescale(PL_HDR_NITS, PL_HDR_PQ, scene));
+    tone->input_max = fmaxf(own, tone->output_max);
+    /* the dynamic target: a scene brighter than the display on average is mapped to a peak between both, and all of it
+     * is then taken down by what that is past the display's */
+    float exposure = 1.0f;
+    float average = source->hdr.scene_avg;
+    if (!(average > 0.0f) && source->hdr.avg_pq_y > 0.0f)
+        average = pl_hdr_rescale(PL_HDR_PQ, PL_HDR_NITS, source->hdr.avg_pq_y);
+    if (params->dynamic_target && average > 0.0f && tone->input_max > tone->output_max + 1e-4f) {
+        const float to = tone->output_max, below = pl_hdr_rescale(PL_HDR_NITS, PL_HDR_PQ, average) - 0.09f;
+        const float into = fminf(fmaxf(0.5f * (to + below) + hypotf(0.5f * (to - below), 0.04f), to), tone->input_max);
+        if (into > to + 1e-4f && into < tone->input_max - 1e-4f) {
+            exposure = pl_hdr_rescale(PL_HDR_PQ, PL_HDR_NITS, to) / pl_hdr_rescale(PL_HDR_PQ, PL_HDR_NITS, into);
+            tone->output_max = into;
+            tone->output_min = pl_hdr_rescale(PL_HDR_NITS, PL_HDR_PQ,
+                                              pl_hdr_rescale(PL_HDR_PQ, PL_HDR_NITS, tone->output_min) / exposure);
+        }
+    }
+    /* the gain: mapped to the peak divided by it, and raised by it */
+    if (params->target_gain > 1.0f && params->target_gain < 100.0f) {
+        const float gain = params->target_gain;
+        tone->output_max = pl_hdr_rescale(PL_HDR_NITS, PL_HDR_PQ,
+                                          pl_hdr_rescale(PL_HDR_PQ, PL_HDR_NITS, tone->output_max) / gain);
+        tone->output_min = pl_hdr_rescale(PL_HDR_NITS, PL_HDR_PQ,
+                                          pl_hdr_rescale(PL_HDR_PQ, PL_HDR_NITS, tone->output_min) / gain);
+        tone->input_max = fmaxf(own, tone->output_max);
+        exposure *= gain;
+    }
+    return exposure;
+}
+
+bool dvbridge_shape_curve(const struct dvbridge_shape *shape, const struct pl_color_space *source,
+                          const struct pl_color_space *target, const struct pl_color_map_params *params, float black,
+                          const float *film, float *shown, int count, float *brightest, float *film_peak)
+{
+    struct pl_color_space from = *source, to = *target;
+    struct pl_color_map_params how = *params;
+    struct shaped own;
+    pl_color_space_infer_map(&from, &to);
+    float most = 0.0f;
+    pl_color_space_nominal_luma_ex(pl_nominal_luma_params(.color = &from, .metadata = params->metadata,
+                                                          .scaling = PL_HDR_NITS, .out_max = &most));
+    const float said = fmaxf(most, greatest(from.hdr.scene_max)), taken_for = from.hdr.max_luma;
+    from = *source;
+    to = *target;
+    shape_apply(shape, &from, &to, &how, &own);
+    pl_color_space_infer_map(&from, &to);
+    struct pl_tone_map_params tone;
+    const float exposure = dvbridge_tone_params(&from, &to, &how, &tone);
+    if (!(tone.input_max > tone.input_min))
+        return false;
+    const bool maps = !pl_tone_map_params_noop(&tone) || exposure != 1.0f;
+    const float peak = target->hdr.max_luma, top = pl_hdr_rescale(PL_HDR_NITS, PL_HDR_PQ, peak);
+    const float lift = pl_hdr_rescale(PL_HDR_NITS, PL_HDR_PQ, black) / top;
+    for (int i = 0; i < count; ++i) {
+        float out = film[i];
+        if (maps)
+            out = pl_hdr_rescale(PL_HDR_PQ, PL_HDR_NITS,
+                                 pl_tone_map_sample(pl_hdr_rescale(PL_HDR_NITS, PL_HDR_PQ, film[i]), &tone)) * exposure;
+        out = fminf(out, peak);
+        if (black > 0.0f) {
+            /* (as the picture has it: DISPLAY_BLACK_LIFT, dvbridge_render.c) */
+            const float e = pl_hdr_rescale(PL_HDR_NITS, PL_HDR_PQ, out) / top, f = 1.0f - e;
+            out = pl_hdr_rescale(PL_HDR_PQ, PL_HDR_NITS, (e + lift * powf(f, lift > 0.25f ? 1.0f / lift : 4.0f)) * top);
+        }
+        shown[i] = out;
+    }
+    if (brightest)
+        *brightest = said;
+    if (film_peak)
+        *film_peak = taken_for;
+    return true;
 }
