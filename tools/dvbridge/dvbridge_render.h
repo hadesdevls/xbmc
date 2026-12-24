@@ -19,6 +19,10 @@
 struct dvbridge_renderer;
 /* log: where libplacebo reports why a render or a GPU object failed (may be NULL). */
 struct dvbridge_renderer *dvbridge_renderer_create(pl_gpu gpu, pl_log log);
+/* Hades: a renderer whose source transport packs the pixels drawn over without quad operations
+ * (dvbridge_source_packer_create_plain(): the same bytes), to measure on hardware what they save */
+#define DVBRIDGE_RENDERER_CREATE_PLAIN 1
+struct dvbridge_renderer *dvbridge_renderer_create_plain(pl_gpu gpu, pl_log log);
 void dvbridge_renderer_destroy(struct dvbridge_renderer *renderer);
 /* A new stream: what recover does, and the metadata serializer starts again (the next frame
  * refreshes the scene; dvbridge_reset()). */
@@ -589,6 +593,11 @@ bool dvbridge_render_ipt(const struct dvbridge_renderer *renderer);
 #define DVBRIDGE_RENDER_COMPUTE_ROWS 1
 void dvbridge_render_use_compute_rows(struct dvbridge_renderer *renderer, bool use);
 bool dvbridge_render_compute_rows_usable(const struct dvbridge_renderer *renderer);
+/* Hades: which forms of pass 4 of the source transport take the even pixel's codes of a pair drawn
+ * over from the invocation next to it (dvbridge_source_quad(): bit 0 the composited picture, bit 1
+ * the GUI read in place); 0 without quad operations, and in the reference of a check of the bytes */
+#define DVBRIDGE_RENDER_SOURCE_QUAD 1
+unsigned dvbridge_render_source_quad(const struct dvbridge_renderer *renderer);
 bool dvbridge_render_rows_computed(const struct dvbridge_renderer *renderer);
 /* Hades: whether the display is sent the trims of the metadata (dvbridge_set_trims()); true by
  * default */

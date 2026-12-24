@@ -146,6 +146,16 @@ bool dvbridge_source_scale_covers(int source_width, int source_height, const flo
 
 struct dvbridge_source_packer;
 struct dvbridge_source_packer *dvbridge_source_packer_create(void);
+/* Hades: a packer whose pass 4 never takes the even pixel of a pair from the invocation next to it
+ * (PAIR_CODES in dvbridge_source.c), as it was before: the reference of a check of the bytes
+ * (dvbridge_render_reference()), and a renderer made to measure on hardware what that saves
+ * (dvbridge_renderer_create_plain()). dvbridge_source_quad(): which forms of pass 4 this packer made
+ * with quad operations (bit 0: PACK, the picture of pass 3 with what was composited over it; bit 1:
+ * PACK_GUI, the GUI read in place); 0 where fragment shaders have none (dvbridge_gl_fragment_quad()),
+ * for a plain packer, and for none. The same bytes either way. */
+#define DVBRIDGE_SOURCE_PACKER_PLAIN 1
+struct dvbridge_source_packer *dvbridge_source_packer_create_plain(void);
+unsigned dvbridge_source_quad(const struct dvbridge_source_packer *packer);
 void dvbridge_source_packer_destroy(struct dvbridge_source_packer *packer);
 
 /* The composed planes are GL textures that hold h / 2^bits: luma (one float component) of the
