@@ -72,6 +72,14 @@ pl_tex dvbridge_render_hdr10_last(const struct dvbridge_renderer *renderer);
 /* Hades: a renderer for dvbridge_render_hdr10() alone, without the 3840x2160 picture that the
  * transport is packed from (132 MB that such a renderer never uses). */
 struct dvbridge_renderer *dvbridge_renderer_create_hdr10(pl_gpu gpu, pl_log log);
+/* Hades: the mapping of the following dvbridge_render_hdr10() pictures to the display
+ * (struct dvbridge_hdr10_mapping, dvbridge_placebo.h). A renderer starts with it off, which draws
+ * the picture as it always has. NULL turns it off. A mapping that is not valid is not taken: it
+ * turns it off, and the call returns false. */
+#define DVBRIDGE_HDR10_MAPPING 1
+struct dvbridge_hdr10_mapping;
+bool dvbridge_render_hdr10_mapping(struct dvbridge_renderer *renderer,
+                                   const struct dvbridge_hdr10_mapping *mapping);
 /* Optional full-raster, overlay-free fast path. The caller owns an exact RGBA8
  * linear target; all other layouts keep the separate full-precision path. */
 bool dvbridge_render_packed(struct dvbridge_renderer *renderer, const struct pl_frame *source,
