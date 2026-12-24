@@ -193,6 +193,56 @@ TEST(TestAERoomDesign, NoFrequencyGetsLouder)
   EXPECT_NEAR(6.1, MissingDb(room), 1.e-9);
 }
 
+// What people see of it.
+TEST(TestAERoomDesign, TheCurveOfASpeaker)
+{
+  const std::vector<double> points{20, 100, 1000, 10000, 20000};
+  const auto curve = [&](const Room& room, size_t speaker = 0)
+  { return Response(*Listen(room, STEREO, 48000), speaker, points); };
+  const auto flat = [&](double db, const std::vector<double>& levels)
+  {
+    ASSERT_EQ(points.size(), levels.size());
+    for (const double level : levels)
+      EXPECT_NEAR(db, level, 0.01);
+  };
+  flat(0, curve(One(48000, {Beat(9, 1)}, {{AE_CH_NULL, AE_CH_NULL, 0}})));
+  // At its level, upside down or not, and at any rate.
+  flat(-6.02, curve(One(48000, {Beat(9, 1)}, {{AE_CH_FL, AE_CH_FL, 0, -0.5}})));
+  flat(-6.02, curve(One(192000, {Beat(9, 1, 0.5f)}, {{AE_CH_NULL, AE_CH_NULL, 0}})));
+  flat(SILENCE_DB, curve(One(48000, {Beat(9, 1, 1.e-9f)}, {{AE_CH_NULL, AE_CH_NULL, 0}})));
+  // It has none.
+  EXPECT_TRUE(curve(One(48000, {Beat(9, 1)}, {{AE_CH_FL, AE_CH_FL, 0}}), 1).empty());
+
+  // Of its own sound, whatever else comes out of it. Or of the first one, if it has none.
+  const std::vector<std::vector<float>> beats{Beat(9, 1), Beat(9, 1, 0.5f), Beat(9, 1, 0.25f)};
+  const auto mixed = One(48000, beats,
+                         {{AE_CH_FR, AE_CH_FL, 0}, {AE_CH_FL, AE_CH_FL, 1},
+                          {AE_CH_FL, AE_CH_FR, 1}, {AE_CH_FL, AE_CH_FR, 2}});
+  flat(-6.02, curve(mixed));
+  flat(20 * std::log10(0.75), curve(mixed, 1));
+
+  // Two parts of one sound that come together, and two that are half a wave of 1 kHz apart.
+  const auto two = [&](double delay)
+  {
+    return curve(One(48000, {Beat(9, 1, 0.5f)},
+                     {{AE_CH_FL, AE_CH_FL, 0}, {AE_CH_FL, AE_CH_FL, 0, 1, delay}}));
+  };
+  flat(0, two(0));
+  const auto apart = two(0.5);
+  EXPECT_NEAR(0, apart[0], 0.05);
+  EXPECT_LT(apart[2], -20);
+
+  // A narrow hole is as deep as it is heard: with what is around it.
+  std::vector<float> comb(4801);
+  comb[0] = comb[4800] = 0.5; // 100 ms: a hole every 10 Hz.
+  const auto echo = curve(One(48000, {comb}, {{AE_CH_NULL, AE_CH_NULL, 0}}));
+  EXPECT_NEAR(-3.01, echo[3], 0.05);
+  // Above what its file has there is nothing.
+  const auto low = curve(One(16000, {Beat(9, 1)}, {{AE_CH_NULL, AE_CH_NULL, 0}}));
+  EXPECT_NEAR(0, low[2], 0.01);
+  EXPECT_EQ(SILENCE_DB, low[3]);
+}
+
 TEST(TestAERoomDesign, AnotherRateSoundsTheSame)
 {
   // An echo makes a comb: what it does at each frequency is known.

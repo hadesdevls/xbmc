@@ -17,6 +17,7 @@
 #include <span>
 #include <string>
 #include <string_view>
+#include <vector>
 
 namespace AE::ROOM
 {
@@ -36,6 +37,14 @@ struct Heard
 [[nodiscard]] std::optional<Heard> Listen(const Room& room,
                                           std::span<const AEChannel> speakers,
                                           unsigned int sampleRate);
+
+// What a speaker of those makes of its own sound at some frequencies, for a drawing: in dB, each
+// one with a twelfth of an octave around it. One that has only the sound of others: of the
+// first of these. Not for the GUI thread. Empty: it has no filter.
+constexpr double SILENCE_DB = -60; // And nothing less.
+[[nodiscard]] std::vector<double> Response(const Heard& heard,
+                                           size_t speaker,
+                                           std::span<const double> hertz);
 
 // How far the volume has to go down, in steps of 0.1 dB, so that no speaker gets louder
 // at any frequency.

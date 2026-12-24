@@ -15,6 +15,17 @@
 
 namespace AE::ROOM
 {
+// What an output would do with a correction. It takes a while: not for the GUI thread.
+struct Look
+{
+  bool known{false}; // It is for the speakers of this output.
+  bool refused{false};
+  double delayMs{0};
+};
+[[nodiscard]] Look LookAt(const Room& room, const SOUND::Output& output);
+// What plays now, or what a film would.
+[[nodiscard]] SOUND::Output OutputOf(const Control::State& state);
+
 /*!
  * As those of HadesEqualizer.h, without the menu. A correction is always of one output, the one with this name: false,
  * and nothing changes, if the sound goes to another one by now. LoadRoom() reads one; a choice without one takes it away.

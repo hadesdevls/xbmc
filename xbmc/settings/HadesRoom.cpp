@@ -29,21 +29,6 @@ std::string KiloHertz(unsigned int rate)
   return StringUtils::Format("{:g}", rate / 1000.);
 }
 
-// What an output would do with it. It takes a while: not for the GUI thread.
-struct Look
-{
-  bool known{false};
-  bool refused{false};
-  double delayMs{0};
-};
-Look LookAt(const Room& room, const SOUND::Output& output)
-{
-  if (!Listen(room, output.speakers, output.sampleRate))
-    return {};
-  const auto processor = Correction::Make(&room, output);
-  return {true, processor->Refused(), 1000. * processor->Needs() / output.sampleRate};
-}
-
 std::string Explain(const Problem& problem)
 {
   switch (problem.code)
@@ -85,12 +70,6 @@ struct Dialog
   static std::string Name(const Control::State& state)
   {
     return StringUtils::Format("{} ({})", Label(66560), state.place.name);
-  }
-
-  // What plays now, or what a film would.
-  static SOUND::Output OutputOf(const Control::State& state)
-  {
-    return state.output.value_or(SOUND::Output{48000, SpeakersOf({})});
   }
 
   std::optional<Action> Choose(const std::vector<Action>& actions, const Control::State& state)
@@ -243,6 +222,19 @@ struct Dialog
   }
 };
 } // namespace
+
+Look LookAt(const Room& room, const SOUND::Output& output)
+{
+  if (!Listen(room, output.speakers, output.sampleRate))
+    return {};
+  const auto processor = Correction::Make(&room, output);
+  return {true, processor->Refused(), 1000. * processor->Needs() / output.sampleRate};
+}
+
+SOUND::Output OutputOf(const Control::State& state)
+{
+  return state.output.value_or(SOUND::Output{48000, SpeakersOf({})});
+}
 
 std::optional<Control::State> StateNow()
 {

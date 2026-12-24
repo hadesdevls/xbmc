@@ -114,14 +114,11 @@ std::vector<float> Resample(const std::vector<float>& filter, unsigned int from,
   return made;
 }
 
-// How loud a filter makes each frequency, on top of what `levels` has: the first half of a
-// transform of `length` points. FFmpeg has no fast way for more than PART of them, so that a
+// What a filter makes of each frequency: the first `count` of a transform of `length` points,
+// one after another in groups. FFmpeg has no fast way for more than PART of them, so that a
 // longer one is made of several.
 constexpr int PART = 65536;
-bool AddLevels(const std::vector<float>& filter,
-               double gain,
-               int length,
-               std::vector<double>& levels)
+bool Transform(const std::vector<float>& filter, int length, size_t count, const auto& use)
 {
   const int part = std::min(length, PART);
   const int parts = length / part;
@@ -145,8 +142,8 @@ bool AddLevels(const std::vector<float>& filter,
       now *= turn;
     }
     run(context, bins.data(), time.data(), sizeof(std::complex<double>));
-    for (int i = 0; i < part && i * parts + first < static_cast<int>(levels.size()); ++i)
-      levels[i * parts + first] += gain * std::abs(bins[i]);
+    for (int i = 0; i < part && i * parts + first < static_cast<int>(count); ++i)
+      use(i * parts + first, bins[i]);
   }
   av_tx_uninit(&context);
   return true;
@@ -163,7 +160,9 @@ double Loudest(const Version& version, const std::vector<const Route*>& routes)
     length *= 2;
   std::vector<double> levels(length / 2 + 1);
   for (const auto* route : routes)
-    if (!AddLevels(version.filters[route->filter], std::abs(route->level), length, levels))
+    if (!Transform(version.filters[route->filter], length, levels.size(),
+                   [&](int i, std::complex<double> value)
+                   { levels[i] += std::abs(route->level) * std::abs(value); }))
       return 1;
 
   const auto top = std::max_element(levels.begin(), levels.end());
@@ -300,6 +299,49 @@ std::optional<Plan> Prepare(const Room& room,
     plan.length = std::max<size_t>(plan.length, taps.rend() - last);
   }
   return plan;
+}
+
+std::vector<double> Response(const Heard& heard, size_t speaker, std::span<const double> hertz)
+{
+  const auto& all = heard.speakers[speaker];
+  if (all.empty())
+    return {};
+  const auto own = [](const Route* route)
+  { return route->from == AE_CH_NULL || route->from == route->to; };
+  const auto first = std::find_if(all.begin(), all.end(), own);
+  const auto* one = first == all.end() ? all.front() : *first;
+
+  const double rate = heard.version->sampleRate;
+  int length = PART;
+  while (length < rate)
+    length *= 2;
+  std::vector<std::complex<double>> sum(length / 2 + 1);
+  for (const auto* route : all)
+  {
+    if (route != one && !(own(one) ? own(route) : route->from == one->from))
+      continue;
+    const double turn = -2 * std::numbers::pi * route->delayMs / 1000 * rate / length;
+    if (!Transform(heard.version->filters[route->filter], length, sum.size(),
+                   [&](int i, std::complex<double> value)
+                   { sum[i] += route->level * std::polar(1., turn * i) * value; }))
+      return {};
+  }
+
+  std::vector<double> levels;
+  const double half = std::exp2(1. / 24);
+  for (const double frequency : hertz)
+  {
+    const double place = frequency * length / rate;
+    const auto last = std::min<int64_t>(std::llround(place * half), length / 2);
+    double power = 0;
+    int64_t count = 0;
+    for (auto i = std::llround(place / half); i <= last; ++i, ++count)
+      power += std::norm(sum[i]);
+    levels.push_back(count == 0 || power == 0
+                         ? SILENCE_DB
+                         : std::max(SILENCE_DB, 10 * std::log10(power / count)));
+  }
+  return levels;
 }
 
 double MissingDb(const Room& room)
