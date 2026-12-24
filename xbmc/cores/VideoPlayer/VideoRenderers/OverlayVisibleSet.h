@@ -44,6 +44,10 @@ public:
   //! Text subtitles gave images for this frame
   void Text() { m_text = true; }
 
+  //! Whether anything is on screen in this frame (Hades: the depth of the subtitles,
+  //! CRenderer::GetSubtitleEvent()); to be asked before Changed()
+  bool Visible() const { return m_text || !m_now.empty(); }
+
   //! Whether the set of this frame is not the one of the frame before; it becomes the one before
   bool Changed()
   {

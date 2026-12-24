@@ -15,6 +15,7 @@
 #include "cores/VideoPlayer/VideoRenderers/ActiveAreaZoom.h"
 #include "cores/VideoPlayer/VideoRenderers/BaseRenderer.h"
 #include "cores/VideoPlayer/VideoRenderers/OverlayRenderer.h"
+#include "cores/VideoPlayer/VideoRenderers/StereoDepthMeter.h"
 #include "cores/VideoPlayer/VideoRenderers/VsyncPhase.h"
 #include "cores/VideoSettings.h"
 #include "threads/CriticalSection.h"
@@ -231,12 +232,19 @@ protected:
   //! Video-only tap: serve VIDEO capture requests from the just-presented frame.
   void ServiceVideoCaptures();
 
+  //! Hades: the depth of the subtitles and of the interface over a 3D video for the frame about
+  //! to be drawn (CStereoDepthMeter), once a frame
+  void StereoDepthFrame();
+
   void UpdateLatencyTweak();
   void CheckEnableClockSync();
 
   CBaseRenderer *m_pRenderer = nullptr;
   //! Owns the video tap's private FBO; render-thread only, reset in UnInit
   std::unique_ptr<KODI::RENDERING::CAPTURE::CCaptureBlit> m_captureBlit;
+  //! Hades: the depth measured from a 3D video's two pictures; render thread only, its graphics
+  //! freed in UnInit
+  KODI::STEREODEPTH::CStereoDepthMeter m_stereoDepth;
   OVERLAY::CRenderer m_overlays;
   CDebugRenderer m_debugRenderer;
   mutable CCriticalSection m_statelock;

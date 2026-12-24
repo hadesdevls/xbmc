@@ -305,6 +305,27 @@ std::vector<CRenderer::SRenderItem> CRenderer::ResolveRenderItems(int idx, bool 
 
   RepositionBitmapSubtitles(items);
 
+  // Hades: where the subtitles are, for the depth measured around them (the place drawn for the
+  // left eye, or for the one picture: the right eye's is the same, shifted by the depth)
+  if (stereoView != RenderStereoView::RIGHT)
+  {
+    std::optional<CRect> area;
+    for (const auto& item : items)
+    {
+      if (item.overlay->m_isDiscMenu)
+        continue;
+      const CRect content = GetContentRect(*item.overlay, item.state);
+      if (content.IsEmpty())
+        continue;
+      if (area)
+        area->Union(content);
+      else
+        area = content;
+    }
+    if (area)
+      m_subtitleArea = area;
+  }
+
   return items;
 }
 
@@ -423,10 +444,14 @@ float CRenderer::SubtitleDepth(const COverlay& o) const
   // graphics is a sequence of their own, named by a part of the playlist's stereoscopic table
   // whose layout is not public (neither libbluray nor tsMuxer reads it), so it is not read; the
   // one of the subtitles is not lent to them.
-  if (!m_subtitlePlaneOffset || o.m_isDiscMenu)
+  //
+  // Hades: where the disc gives the subtitles no depth (a 3D video of another kind, a disc's
+  // stream that follows no offset sequence), the one measured from the picture, where it is
+  // measured (CStereoDepthMeter); the disc's offsets come first, and its menus keep the setting.
+  if (o.m_isDiscMenu || (!m_subtitlePlaneOffset && !m_measuredDepth))
     return static_cast<float>(GetStereoscopicDepth());
 
-  if (*m_subtitlePlaneOffset == 0 || m_rs.Width() <= 0.0f)
+  if (m_subtitlePlaneOffset && (*m_subtitlePlaneOffset == 0 || m_rs.Width() <= 0.0f))
     return 0.0f;
 
   // Hades: no depth where the video is shown as one picture, as GetStereoscopicDepth() has it
@@ -440,13 +465,25 @@ float CRenderer::SubtitleDepth(const COverlay& o) const
       mode == RenderStereoMode::OFF)
     return 0.0f;
 
+  const float sign{view == RenderStereoView::LEFT ? 1.0f : -1.0f};
+
+  // Hades: a depth measured is a disparity between the eyes, a share of the picture as drawn:
+  // half of it to each eye
+  if (!m_subtitlePlaneOffset)
+    return sign * 0.5f * *m_measuredDepth * m_rd.Width();
+
   // The plane is drawn over the video and the offset is in the video's pixels, so the two
   // scale alike. Shifting the left eye's copy right and the right eye's left is what puts
   // the subtitle in front of the screen.
   const float scale{m_rd.Width() / m_rs.Width()};
 
-  return (view == RenderStereoView::LEFT ? 1.0f : -1.0f) *
-         static_cast<float>(*m_subtitlePlaneOffset) * scale;
+  return sign * static_cast<float>(*m_subtitlePlaneOffset) * scale;
+}
+
+CRenderer::SubtitleEvent CRenderer::GetSubtitleEvent() const
+{
+  std::unique_lock lock(m_section);
+  return {m_subtitleVisible, m_subtitleEventCount, m_subtitleArea};
 }
 
 void CRenderer::NoteBitmapContentHeight(const COverlay& o, float height) const
@@ -907,6 +944,7 @@ void CRenderer::PrepareOverlays(int idx)
   UpdateSubtitlePosition(resolution);
 
   bool doMarkDirty = false;
+  bool newSubtitle = false;
   m_visible.Begin();
   for (auto& e : m_buffers[idx])
   {
@@ -957,6 +995,9 @@ void CRenderer::PrepareOverlays(int idx)
       ovAss.m_pendingChange = currentChange;
       doMarkDirty = true;
     }
+    // Hades: libass says 2 where what it draws is another text, not only moved: another subtitle
+    if (e.renderedImages && currentChange == 2)
+      newSubtitle = true;
   }
 
   // PGS/DVB/SPU disappearance: arrival is caught by m_textureid==0 in
@@ -965,8 +1006,16 @@ void CRenderer::PrepareOverlays(int idx)
   // Hades: ... as does one of several that ends, or text subtitles that are turned off: the set of
   // the subtitles on screen is not that of the frame before (the GUI pass that is left out where
   // nothing is dirty relies on it, CDVGuiReuse)
+  const bool visible = m_visible.Visible();
   if (m_visible.Changed())
+  {
     doMarkDirty = true;
+    newSubtitle = true;
+  }
+  // Hades: a subtitle that appears or changes is another one, for its depth (GetSubtitleEvent())
+  if (newSubtitle && visible)
+    ++m_subtitleEventCount;
+  m_subtitleVisible = visible;
 
   if (doMarkDirty)
     MarkDirty();

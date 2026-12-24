@@ -186,6 +186,9 @@ public:
   //! Hades: subtitles in the black bars under the picture (VideoRenderers/SubtitleBars.h)
   static constexpr auto SETTING_SUBTITLES_HADESINBARS = "subtitles.hadesinbars";
   static constexpr auto SETTING_SUBTITLES_STEREOSCOPICDEPTH = "subtitles.stereoscopicdepth";
+  //! Hades: the depth of subtitles and of the interface over a 3D video that carries none of its
+  //! own: measured from the picture (HADES_STEREO_DEPTH_AUTOMATIC) or the setting above alone
+  static constexpr auto SETTING_SUBTITLES_HADESSTEREODEPTH = "subtitles.hadesstereodepth";
   static constexpr auto SETTING_SUBTITLES_FONTNAME = "subtitles.fontname";
   static constexpr auto SETTING_SUBTITLES_FONTSIZE = "subtitles.fontsize";
   static constexpr auto SETTING_SUBTITLES_STYLE = "subtitles.style";
@@ -749,6 +752,10 @@ public:
   static constexpr int SETTING_AUTOPLAYNEXT_EPISODES = 2;
   static constexpr int SETTING_AUTOPLAYNEXT_MOVIES = 3;
   static constexpr int SETTING_AUTOPLAYNEXT_UNCATEGORIZED = 4;
+
+  //! Hades: the values of SETTING_SUBTITLES_HADESSTEREODEPTH
+  static constexpr int HADES_STEREO_DEPTH_AUTOMATIC = 0;
+  static constexpr int HADES_STEREO_DEPTH_FIXED = 1;
 
   // values for SETTING_VIDEOPLAYER_ALLOWEDHDRFORMATS
   static const int VIDEOPLAYER_ALLOWED_HDR_TYPE_DOLBY_VISION = 0;
