@@ -349,6 +349,10 @@ inline constexpr std::array RULES{
     Rule{Op::START_CLEAN, Level::ADMINISTER, Arg::NUMBER, Needs::NOTHING, 0, 1},
 };
 
+// A permission that is left out would be 0, which every phone has: each order says one, and once
+static_assert(std::ranges::all_of(RULES, [](const Rule& r) { return r.level >= Level::GUEST && r.level <= Level::ADMINISTER; }));
+static_assert(std::ranges::all_of(RULES, [](const Rule& r) { return std::ranges::count(RULES, r.op, &Rule::op) == 1; }));
+
 inline const Rule* FindRule(uint8_t op)
 {
   const auto rule = std::ranges::find_if(RULES, [op](const Rule& r) { return static_cast<uint8_t>(r.op) == op; });
