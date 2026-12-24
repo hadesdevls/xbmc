@@ -171,10 +171,45 @@ TEST(TestBlurayOffsetMetadata, StoreFindsTheFrameAtATime)
   // Close enough to a frame is that frame; the presented time need not be exact.
   EXPECT_EQ(store.GetOffset(6100.0, 0), 2);
 
-  // Outside what the block describes, and for a sequence it does not carry.
-  EXPECT_EQ(store.GetOffset(4000.0, 0), 0);
-  EXPECT_EQ(store.GetOffset(8000.0, 0), 0);
-  EXPECT_EQ(store.GetOffset(5000.0, 5), 0);
+  // Outside what the block describes, and for a sequence it does not carry: no answer (Hades:
+  // the title says nothing about that frame, and the setting places its subtitles).
+  EXPECT_FALSE(store.GetOffset(4000.0, 0));
+  EXPECT_FALSE(store.GetOffset(8000.0, 0));
+  EXPECT_FALSE(store.GetOffset(5000.0, 5));
+}
+
+TEST(TestBlurayOffsetMetadata, StoreAnswersTheZeroOfABlock)
+{
+  // Hades: an offset of 0 that the title gives (as 0x00 or as 0x80, either direction) is an
+  // answer, unlike a frame that nothing describes.
+  OffsetMetadata metadata;
+  ASSERT_TRUE(Parse(AccessUnit({0x40}, 1, 2, {0x00, 0x80}), metadata));
+
+  COffsetMetadataStore store;
+  store.Add(0.0, FRAME, std::move(metadata));
+
+  ASSERT_TRUE(store.GetOffset(0.0, 0).has_value());
+  EXPECT_EQ(*store.GetOffset(0.0, 0), 0);
+  ASSERT_TRUE(store.GetOffset(FRAME, 0).has_value());
+  EXPECT_EQ(*store.GetOffset(FRAME, 0), 0);
+  EXPECT_FALSE(store.GetOffset(2 * FRAME, 0));
+}
+
+TEST(TestBlurayOffsetMetadata, StoreLetsTheNewestBlockDecide)
+{
+  // Hades: two blocks for the same time (a loop): the newer one, which carries one sequence,
+  // answers for its sequence and says nothing for the second one, which only the older block has.
+  OffsetMetadata older;
+  ASSERT_TRUE(Parse(AccessUnit({0x40}, 2, 1, {3, 7}), older));
+  OffsetMetadata newer;
+  ASSERT_TRUE(Parse(AccessUnit({0x40}, 1, 1, {5}), newer));
+
+  COffsetMetadataStore store;
+  store.Add(0.0, FRAME, std::move(older));
+  store.Add(0.0, FRAME, std::move(newer));
+
+  EXPECT_EQ(store.GetOffset(0.0, 0), 5);
+  EXPECT_FALSE(store.GetOffset(0.0, 1));
 }
 
 TEST(TestBlurayOffsetMetadata, StoreStartsAnOpenGopAtItsFirstShownFrame)
@@ -207,7 +242,7 @@ TEST(TestBlurayOffsetMetadata, StoreIgnoresAFrameFarBeforeTheNewestBlock)
   // Too far back for a leading frame: a loop or a timestamp jump.
   store.NoteFrame(20000.0);
   EXPECT_EQ(store.GetOffset(50000.0, 0), 1);
-  EXPECT_EQ(store.GetOffset(20000.0, 0), 0);
+  EXPECT_FALSE(store.GetOffset(20000.0, 0));
 }
 
 TEST(TestBlurayOffsetMetadata, StoreForgetsWhatItIsToldTo)
@@ -220,7 +255,7 @@ TEST(TestBlurayOffsetMetadata, StoreForgetsWhatItIsToldTo)
   EXPECT_EQ(store.GetOffset(0.0, 0), 4);
 
   store.Flush();
-  EXPECT_EQ(store.GetOffset(0.0, 0), 0);
+  EXPECT_FALSE(store.GetOffset(0.0, 0));
 }
 
 TEST(TestBlurayOffsetMetadata, StoreKeepsTheMostRecentBlocks)
@@ -236,7 +271,7 @@ TEST(TestBlurayOffsetMetadata, StoreKeepsTheMostRecentBlocks)
   }
 
   EXPECT_EQ(store.GetOffset(99 * FRAME, 0), 1 + 99 % 9);
-  EXPECT_EQ(store.GetOffset(0.0, 0), 0);
+  EXPECT_FALSE(store.GetOffset(0.0, 0));
 }
 
 TEST(TestBlurayOffsetMetadata, ReadsTheSequenceARemuxTagNames)
