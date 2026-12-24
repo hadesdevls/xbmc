@@ -1338,6 +1338,9 @@ std::vector<unsigned int> CGUIFontTTF::FacesOf(std::span<const character_t> text
 
 float CGUIFontTTF::Advance(const Glyph& glyph, const Character& c)
 {
+  // (a character that is not shown, such as a joiner, is shaped as a space of no width)
+  if (glyph.m_glyphPosition.x_advance == 0 && c.m_left == c.m_right)
+    return 0.0f;
   // (c.m_glyphIndex carries the face, as the glyph index of ShapeRuns(); 0 for a glyph that could not be drawn)
   if (!(c.m_glyphIndex >> FALLBACK_FACE_SHIFT))
     return c.m_advance;
