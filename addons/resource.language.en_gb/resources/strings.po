@@ -25361,10 +25361,11 @@ msgid "Move now"
 msgstr ""
 
 #. Hades: question when a display is connected that Kodi would rather show itself on; {0} is the
-#. output, {1} the seconds after which Kodi moves by itself; translated in Estuary (#31705)
+#. output, {1} the seconds after which Kodi moves by itself when nobody answers and nothing plays;
+#. translated in Estuary (#31705)
 #: xbmc/windowing/gbm/drm/DRMDisplayWatch.cpp
 msgctxt "#39984"
-msgid "A display was connected to {0}. Kodi restarts in {1} seconds to show itself there."
+msgid "A display was connected to {0}. With no answer, Kodi restarts in {1} seconds to show itself there."
 msgstr ""
 
 #. Hades: heading of the question #39984; translated in Estuary (#31704)

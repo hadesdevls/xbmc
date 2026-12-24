@@ -68,6 +68,12 @@ bool CGUIDialogBoxBase::HasHeading() const
   return !m_strHeading.empty();
 }
 
+std::string CGUIDialogBoxBase::GetHeading() const
+{
+  std::unique_lock lock(m_section);
+  return m_strHeading;
+}
+
 void CGUIDialogBoxBase::SetLine(unsigned int iLine, const CVariant& line)
 {
   std::string label = GetLocalized(line);

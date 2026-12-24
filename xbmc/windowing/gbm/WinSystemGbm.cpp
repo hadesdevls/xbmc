@@ -12,8 +12,6 @@
 #include "OptionalsReg.h"
 #include "ServiceBroker.h"
 #include "VideoSyncGbm.h"
-#include "application/ApplicationComponents.h"
-#include "application/ApplicationPlayer.h"
 #include "cores/VideoPlayer/VideoReferenceClock.h"
 #include "dialogs/GUIDialogKaiToast.h"
 #include "drm/DRMAtomic.h"
@@ -291,10 +289,14 @@ bool CWinSystemGbm::InitWindowSystem()
 
   SetHDR(nullptr);
 
-  // From here on, a display that is connected later is followed.
+  // From here on, a display that is connected later is followed. (Whether the display in use
+  // takes Dolby Vision was read above: it is not read again for this.)
+  DRMOutput inUse = m_DRM->OutputInUse();
+  inUse.dolbyVision = inUse.type == "HDMI-A" && !inUse.nonDesktop && m_info &&
+                      m_info->SupportsStandardDolbyVision();
   m_displayWatch = std::make_unique<CDRMDisplayWatch>(
-      m_DRM->OutputInUse(), settings->GetString(CSettings::SETTING_VIDEOSCREEN_MONITOR),
-      m_DRM->OutputsAtStart());
+      inUse, m_DRM->GetNode(), settings->GetString(CSettings::SETTING_VIDEOSCREEN_MONITOR),
+      m_DRM->LookAtStart());
 
   CLog::Log(LOGDEBUG, "CWinSystemGbm::{} - initialized DRM", __FUNCTION__);
   return CWinSystemBase::InitWindowSystem();
@@ -903,46 +905,6 @@ void CWinSystemGbm::NotifyLimitedInput()
                                         CGUIUtils::GetHadesString(39995, 31693), 20000);
 }
 
-void CWinSystemGbm::FollowDisplays()
-{
-  if (!m_displayWatch)
-    return;
-
-  const bool notice = m_displayWatch->NoticeDue();
-  if (!notice && !m_displayWatch->Asking())
-    return;
-
-  // (nothing is told before the skin and its language files are loaded)
-  const auto gui = CServiceBroker::GetGUI();
-  const bool interfaceUp = gui && gui->GetSkinInfo();
-
-  if (notice && interfaceUp)
-  {
-    const std::vector<std::string> outputs = m_displayWatch->TakeNotice();
-    if (!outputs.empty())
-    {
-      std::string text = CGUIUtils::GetHadesString(39981, 31708);
-      StringUtils::Replace(text, "{0}", StringUtils::Join(outputs, ", "));
-      CGUIDialogKaiToast::QueueNotification(
-          CGUIDialogKaiToast::Info,
-          CServiceBroker::GetResourcesComponent().GetLocalizeStrings().Get(246), text, 15000);
-    }
-  }
-
-  if (!m_displayWatch->Asking())
-    return;
-
-  const auto player = CServiceBroker::GetAppComponents().GetComponent<CApplicationPlayer>();
-  const bool playingVideo = player && player->IsPlayingVideo();
-
-  std::string asked = "Default";
-  const auto settingsComponent = CServiceBroker::GetSettingsComponent();
-  if (settingsComponent && settingsComponent->GetSettings())
-    asked = settingsComponent->GetSettings()->GetString(CSettings::SETTING_VIDEOSCREEN_MONITOR);
-
-  m_displayWatch->Tell(interfaceUp, playingVideo, asked);
-}
-
 void CWinSystemGbm::FlipPage(bool rendered, bool videoLayer, bool async)
 {
   if (m_videoLayerBridge && !videoLayer)
@@ -1074,13 +1036,16 @@ void CWinSystemGbm::MoveToScreen(unsigned int /*screenIdx*/)
   // and its texts are there.
   const auto gui = CServiceBroker::GetGUI();
   const auto settingsComponent = CServiceBroker::GetSettingsComponent();
-  if (!gui || !gui->GetSkinInfo() || !settingsComponent || !settingsComponent->GetSettings() ||
-      !m_DRM)
+  if (!settingsComponent || !settingsComponent->GetSettings())
     return;
 
   const std::string asked =
       settingsComponent->GetSettings()->GetString(CSettings::SETTING_VIDEOSCREEN_MONITOR);
-  if (!m_DRM->WouldUseAnotherOutput(asked))
+  // (what follows the displays that are connected later asks nothing of Kodi by itself)
+  if (m_displayWatch)
+    m_displayWatch->SetAsked(asked);
+
+  if (!gui || !gui->GetSkinInfo() || !m_DRM || !m_DRM->WouldUseAnotherOutput(asked))
     return;
 
   CLog::Log(LOGINFO, "The monitor in the settings is now \"{}\": used when Kodi is started again",
@@ -1093,6 +1058,9 @@ void CWinSystemGbm::MoveToScreen(unsigned int /*screenIdx*/)
 
 bool CWinSystemGbm::SetVideoOutput(const VideoPicture* videoPicture)
 {
+  if (m_displayWatch)
+    m_displayWatch->VideoSeen();
+
   // Base: flip the gui/video plane role for the single shared output
   // plane on GBM. videoPicture set means a video is starting and the
   // output plane should be tracked as the video plane; nullptr means
@@ -1170,6 +1138,9 @@ void CWinSystemGbm::SetColorimetry(const VideoPicture* videoPicture)
 
 bool CWinSystemGbm::SetHDR(const VideoPicture* videoPicture)
 {
+  if (m_displayWatch)
+    m_displayWatch->VideoSeen();
+
   auto settingsComponent = CServiceBroker::GetSettingsComponent();
   if (!settingsComponent)
     return false;

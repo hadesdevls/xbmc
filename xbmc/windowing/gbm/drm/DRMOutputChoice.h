@@ -52,6 +52,8 @@ struct DRMOutput
   bool usable{false};
   bool nonDesktop{false}; //!< a head-mounted display
   bool dolbyVision{false}; //!< its display says that it takes Dolby Vision Standard
+
+  bool operator==(const DRMOutput&) const = default;
 };
 
 inline constexpr int OUTPUT_RANK_NONE = 0; //!< cannot be used
@@ -185,14 +187,85 @@ inline bool WouldChooseAnother(std::vector<std::vector<DRMOutput>> devices,
 }
 
 /*!
+ * \brief The outputs of every graphics device at one moment (CDRMUtils::LookAtOutputs())
+ */
+struct DRMLook
+{
+  std::vector<std::string> nodes; //!< the node of each device: "/dev/dri/card0"
+  //! the outputs of each; none for a device that Kodi cannot show itself with
+  std::vector<std::vector<DRMOutput>> outputs;
+  //! whether each device could be asked this time: one that could not be opened, or whose
+  //! outputs could not be read, tells nothing of what is connected to it
+  std::vector<bool> read;
+
+  bool Empty() const { return nodes.empty(); }
+};
+
+/*!
+ * \brief Whether two looks are at the same devices, in the same order: only then can what the
+ * one found be compared with what the other found
+ */
+inline bool SameDevices(const DRMLook& a, const DRMLook& b)
+{
+  return !a.Empty() && a.nodes == b.nodes && a.outputs.size() == a.nodes.size() &&
+         b.outputs.size() == b.nodes.size() && a.read.size() == a.nodes.size() &&
+         b.read.size() == b.nodes.size();
+}
+
+/*!
+ * \brief A look, with what was last known of the devices that could not be asked this time
+ * \param before the look before, at the same devices (else \p now is given as it is)
+ *
+ * A device that could not be asked has no outputs in the look: taken as it is, everything
+ * connected to it would be new the next time it can be asked.
+ */
+inline DRMLook KeepWhatWasNotRead(const DRMLook& before, DRMLook now)
+{
+  if (!SameDevices(before, now))
+    return now;
+
+  for (std::size_t i = 0; i < now.nodes.size(); ++i)
+  {
+    if (!now.read[i])
+    {
+      now.outputs[i] = before.outputs[i];
+      now.read[i] = before.read[i];
+    }
+  }
+  return now;
+}
+
+/*!
+ * \brief The output in use, with its device named as a look names it
+ * \param look a look at the devices
+ * \param node the node of the device in use
+ *
+ * What tells a device from the others in a name depends on the other devices (DeviceNames()),
+ * and the device in use is not always opened as one of several (see CDRMUtils::OpenDrm()): its
+ * output is found by the node of its device, and takes the name that the look gives the device.
+ */
+inline DRMOutput LabelInUse(const DRMLook& look, const std::string& node, DRMOutput inUse)
+{
+  for (std::size_t i = 0; i < look.nodes.size() && i < look.outputs.size(); ++i)
+  {
+    if (look.nodes[i] != node)
+      continue;
+    for (const DRMOutput& output : look.outputs[i])
+    {
+      if (output.name == inUse.name)
+        inUse.device = output.device;
+    }
+  }
+  return inUse;
+}
+
+/*!
  * \brief The highest rank that an output other than the one in use can have
  * \param inUse the output that Kodi shows itself on
  * \param asked the output that the settings name now
  *
  * The rank of the one named in the settings, when that is another output than the one in use;
- * else that of an HDMI output whose display takes Dolby Vision Standard. Where the output in use
- * ranks that high already, no display that is connected later can be a reason to move, and
- * nothing has to be looked at to know it.
+ * else that of an HDMI output whose display takes Dolby Vision Standard.
  */
 inline int BestRankOfAnother(const DRMOutput& inUse, const std::string& asked)
 {
@@ -202,13 +275,31 @@ inline int BestRankOfAnother(const DRMOutput& inUse, const std::string& asked)
 }
 
 /*!
- * \brief A display that was connected since the outputs were last looked at, and that Kodi
- * would show itself on rather than where it is
- * \param before the outputs of each device as they were, and \param now as they are: the same
- * devices in the same order (with another number of devices there is nothing to compare, and
- * nothing is told)
+ * \brief Whether a display that is connected later could be a reason to move
  * \param inUse the output that Kodi shows itself on; one without a name when it shows itself
  * on none
+ *
+ * Not where the output in use ranks as high as another one can: an HDMI output whose display
+ * takes Dolby Vision, or the output named in the settings. Nothing has to be looked at then.
+ */
+inline bool CanDoBetter(const DRMOutput& inUse, const std::string& asked)
+{
+  if (inUse.name.empty())
+    return true;
+
+  // (it is the output in use, whatever it reports of itself)
+  DRMOutput used = inUse;
+  used.usable = true;
+  return RankOutput(used, asked) < BestRankOfAnother(inUse, asked);
+}
+
+/*!
+ * \brief A display that was connected since the outputs were last looked at, and that Kodi
+ * would show itself on rather than where it is
+ * \param before the outputs as they were, and \param now as they are: looks at the same
+ * devices (SameDevices(); else there is nothing to compare, and nothing is told)
+ * \param inUse the output that Kodi shows itself on, named as the looks name it (LabelInUse());
+ * one without a name when it shows itself on none
  * \param asked the output that the settings name now
  * \param declined the outputs (QualifiedOutputName()) for which the user said to stay
  * \return the output, as it will be once Kodi has started again (see WouldChooseAnother());
@@ -217,17 +308,18 @@ inline int BestRankOfAnother(const DRMOutput& inUse, const std::string& asked)
  * Only a display that was not there before, and only on an output that ranks above the one in
  * use. A display that was there when Kodi started and was not chosen is never a reason to move;
  * nor is one of the same rank as the output in use, whichever of the two comes first in the
- * order of the devices; nor is what happens to the output in use itself. So a start of Kodi that
- * follows this cannot lead back here: by then the display is one that was there at the start.
+ * order of the devices; nor is what happens to the output in use itself; nor is anything on a
+ * device that could not be asked one of the two times. So a start of Kodi that follows this
+ * cannot lead back here: by then the display is one that was there at the start.
  */
-inline DRMOutput BetterNewOutput(const std::vector<std::vector<DRMOutput>>& before,
-                                 const std::vector<std::vector<DRMOutput>>& now,
+inline DRMOutput BetterNewOutput(const DRMLook& before,
+                                 const DRMLook& now,
                                  const DRMOutput& inUse,
                                  const std::string& asked,
                                  const std::vector<std::string>& declined)
 {
   DRMOutput best;
-  if (before.size() != now.size())
+  if (!SameDevices(before, now))
     return best;
 
   int bestRank = OUTPUT_RANK_NONE;
@@ -239,9 +331,12 @@ inline DRMOutput BetterNewOutput(const std::vector<std::vector<DRMOutput>>& befo
     bestRank = RankOutput(used, asked);
   }
 
-  for (std::size_t i = 0; i < now.size(); ++i)
+  for (std::size_t i = 0; i < now.outputs.size(); ++i)
   {
-    for (DRMOutput output : now[i])
+    if (!before.read[i] || !now.read[i])
+      continue;
+
+    for (DRMOutput output : now.outputs[i])
     {
       if (!output.connected)
         continue;
@@ -249,7 +344,7 @@ inline DRMOutput BetterNewOutput(const std::vector<std::vector<DRMOutput>>& befo
       if (!inUse.name.empty() && QualifiedOutputName(output) == QualifiedOutputName(inUse))
         continue;
 
-      if (std::ranges::any_of(before[i], [&output](const DRMOutput& old)
+      if (std::ranges::any_of(before.outputs[i], [&output](const DRMOutput& old)
                               { return old.connected && old.name == output.name; }))
         continue;
 
@@ -266,6 +361,30 @@ inline DRMOutput BetterNewOutput(const std::vector<std::vector<DRMOutput>>& befo
     }
   }
   return best;
+}
+
+/*!
+ * \brief Forgets the outputs for which the user said to stay and whose display has gone since
+ *
+ * Staying is said of the display that was offered. One that is unplugged and plugged in again
+ * is plugged in on purpose, and is offered again.
+ */
+inline void ForgetGone(std::vector<std::string>& declined, const DRMLook& now)
+{
+  std::erase_if(declined, [&now](const std::string& name)
+  {
+    for (std::size_t i = 0; i < now.outputs.size() && i < now.read.size(); ++i)
+    {
+      if (!now.read[i])
+        continue;
+      for (const DRMOutput& output : now.outputs[i])
+      {
+        if (!output.connected && QualifiedOutputName(output) == name)
+          return true;
+      }
+    }
+    return false;
+  });
 }
 
 /*!

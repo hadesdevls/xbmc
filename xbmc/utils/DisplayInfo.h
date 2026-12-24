@@ -69,7 +69,8 @@ struct DolbyVideoBlock
 class CDisplayInfo
 {
 public:
-  static std::unique_ptr<CDisplayInfo> Create(const std::vector<uint8_t>& edid);
+  //! \param log whether what was read is written to the log
+  static std::unique_ptr<CDisplayInfo> Create(const std::vector<uint8_t>& edid, bool log = true);
 
   ~CDisplayInfo();
 
