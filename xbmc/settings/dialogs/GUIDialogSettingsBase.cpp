@@ -1006,6 +1006,10 @@ std::string CGUIDialogSettingsBase::GetLocalizedString(uint32_t labelId) const
   // second and the folder of animation: labels, help (the same numbers in Estuary)
   if (labelId >= 60000 && labelId <= 60004)
     return CGUIUtils::GetHadesString(labelId, labelId);
+  // ... and (2.0) HDR in 4:2:2 at 12 bits in every mode (System > HDR): label, help (the same
+  // numbers in Estuary)
+  if (labelId == 60490 || labelId == 60491)
+    return CGUIUtils::GetHadesString(labelId, labelId);
   // SDR videos of BT.2020 sent as they are (System > Display): label, help
   if (labelId == 62120 || labelId == 62121)
     return CGUIUtils::GetHadesString(labelId, 54120 + (labelId - 62120));

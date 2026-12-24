@@ -29828,3 +29828,15 @@ msgstr ""
 msgctxt "#65706"
 msgid "It could not be deleted. kodi.log says why."
 msgstr ""
+
+#. Hades (2.0): label of setting "videoscreen.hadeshdr10tunnelall"; translated in Estuary (#60490)
+#: system/settings/settings.xml
+msgctxt "#60490"
+msgid "HDR in 4:2:2 at 12 bits in every mode"
+msgstr ""
+
+#. Hades (2.0): help of setting "videoscreen.hadeshdr10tunnelall"; translated in Estuary (#60491)
+#: system/settings/settings.xml
+msgctxt "#60491"
+msgid "For experts. In the modes where HDMI carries RGB at 10 bits (3840x2160 at 24, 25 or 30 Hz, 1080p and the rest), HDR goes out as RGB at 10 bits: each pixel is rounded to 10 bits after the YCbCr of the video is turned into RGB. Measured against 10-bit films, that rounding stays below the smallest colour difference a person can see. On: those modes also send HDR10, HLG and HDR10+ over the tunnel as YCbCr 4:2:2 at 12 bits, which carries a 10-bit video exactly where the graphics card passes the pixels through unchanged; the colour of what Hades draws over the video (subtitles, the on-screen display) then has half the horizontal detail of RGB, as at 50 and 60 Hz, and the colour of the video itself loses nothing. Only with \"HDR in 4:2:2 at 12 bits over HDMI 2.0\" on, and where that is used (Intel and AMD graphics). It applies with the next video. Off (the default): those modes send RGB at 10 bits, as before."
+msgstr ""
