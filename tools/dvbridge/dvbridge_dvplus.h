@@ -54,14 +54,16 @@ extern "C" {
 #define DVBRIDGE_DVPLUS_BINS 4096
 /* The nine places of the distribution of maxRGB, as the InfoFrame carries them (KODI::UTILS::HDR10PLUS::
  * VSIF_PERCENTAGES): 1, 5, 10, 25, 50, 75, 90, 95 and 99 percent, the last one made at 99.98 percent (ST 2094-40
- * 8.5.3, as dvbridge_hdr10plus.h reads it). In application version 1 the entries at 5 and 10 percent are no
- * percentiles: they carry 0 and 0.00255 (ST 2094-40 8.5.4, as dvbridge_hdr10plus.h reads it; the fork of CroqueMr
- * reads it the same way). Not verified: the specification is not read, and the HDR10+ metadata that FFmpeg's FATE
- * and hdr10plus_tool test with carry 255 (FATE) or other values at 10 percent and a value close to the peak at 5. */
+ * 8.5.3, as dvbridge_hdr10plus.h reads it). Every place carries its percentile, measured, in application version 1
+ * as in 0: what a licensed player sends with films of version 1 (cinema-ONE, three films measured on its HDMI
+ * output: a distribution that never decreases, 78 to 100 in the place of 10 percent, which in version 1 goes as it
+ * is coded: KODI::UTILS::HDR10PLUS::MakeVsif()). Until 1.0 RC4 Hades put 0 and 0.00255 in the places of 5 and 10
+ * percent of version 1, its reading of ST 2094-40 8.5.4 (as the fork of CroqueMr reads it); no source at hand
+ * confirms it (the specification is not here), and no HDR10+ metadata seen carry it: FFmpeg's FATE has 2940 and
+ * 255, hdr10plus_tool's samples 14024 and 43, 6080 and 92 (a value near the peak at 5 percent, a small one at
+ * 10), the licensed player's films percentiles. */
 #define DVBRIDGE_DVPLUS_PLACES 9
 extern const uint8_t dvbridge_dvplus_percentages[DVBRIDGE_DVPLUS_PLACES];
-#define DVBRIDGE_DVPLUS_AT_5 0     /* 1/100000 */
-#define DVBRIDGE_DVPLUS_AT_10 255  /* 1/100000 */
 
 /* What is measured of one picture: the maxRGB of each of its samples */
 struct dvbridge_dvplus_picture {
@@ -74,7 +76,7 @@ struct dvbridge_dvplus_picture {
 /* The luminance parameters sent with a picture, in the units of ST 2094-40 (1/100000 of 10000 cd/m2: 0.1 cd/m2) */
 struct dvbridge_dvplus_stats {
     unsigned average;                             /* average_maxrgb */
-    unsigned percentiles[DVBRIDGE_DVPLUS_PLACES]; /* at dvbridge_dvplus_percentages (5 and 10: see above) */
+    unsigned percentiles[DVBRIDGE_DVPLUS_PLACES]; /* at dvbridge_dvplus_percentages, each measured */
     unsigned maxrgb; /* the highest maxRGB sampled; the InfoFrame does not carry MaxSCL, this is for the log */
 };
 
@@ -149,6 +151,18 @@ bool dvbridge_dvplus_sent(const struct dvbridge_dvplus *m, struct dvbridge_dvplu
  * 0 (not measured; nor carried) */
 struct AVDynamicHDRPlus;
 void dvbridge_dvplus_metadata(const struct dvbridge_dvplus_stats *stats, struct AVDynamicHDRPlus *out);
+/* ... of application version 0 or 1 (another is taken as 1): the one a display of version 0 takes, 1 for one of
+ * version 1 or later (CWinSystemGbm::HDR10PlusOutputVersion()). The statistics are the same in both: every place a
+ * percentile; what differs is how the InfoFrame codes the place of 10 percent (MakeVsif()). */
+void dvbridge_dvplus_metadata_version(const struct dvbridge_dvplus_stats *stats, int version,
+                                      struct AVDynamicHDRPlus *out);
+
+/* Provisional statistics of a picture not measured yet, from the level 1 block of its RPU alone (false without one):
+ * the quantile function linear in PQ from min_pq through avg_pq at the median to max_pq, the average of maxRGB of
+ * that function, its peak max_pq. Far from what the picture holds (29 codes of the InfoFrame on average against 2.9
+ * measured, in the bench of RC4), so used only where HDR10+ must be in a commit before any measurement can be
+ * (CWinSystemGbmGLESContext::DVPlusModeStart(): i915 at 2160p24, 25 and 30), and replaced by the first measurement. */
+bool dvbridge_dvplus_provisional(const struct dvbridge_dvplus_rpu *rpu, struct dvbridge_dvplus_stats *stats);
 
 /* The statistics of a histogram, as the module makes them (for the tests): hist of bins entries over [0, 1] in PQ,
  * count samples, sum of their maxRGB in cd/m2 */
