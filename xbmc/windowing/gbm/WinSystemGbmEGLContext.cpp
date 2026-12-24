@@ -239,16 +239,24 @@ bool CWinSystemGbmEGLContext::CreateNewWindow(const std::string& name,
 
   uint32_t format = m_eglContext.GetConfigAttrib(EGL_NATIVE_VISUAL_ID);
 
-  // Hades: a frame-packed mode of nvidia-drm gets a window of 8 bits (issue #33): a 3D video
-  // (MVC, H.264) has 8 bits, and the driver's frame packing was never seen with a deeper buffer.
-  // The window of the mode after it has the depth of the video again (SetVideoOutput()).
+  // Hades: a frame-packed mode of nvidia-drm gets a window of 8 bits (issue #33): the EGL of the
+  // driver has no window of 10 bits, and the driver was seen to refuse its window's buffer in that
+  // mode (FramePackedOwn.h). (1.3) A video of more bits goes out in Kodi's own buffers of 10 bits
+  // where the driver takes them (FramePackedDeepStart()), else in those of 8 bits, as before. The
+  // window of the mode after it has the depth of the video again (SetVideoOutput()).
+  m_framePackedDepth = 0;
   if (int width = res.iWidth;
-      m_DRM->FramePackedBufferDemands(format, width) && FormatBits(format) > 8 &&
-      ChooseEGLConfig(m_renderableType, 8))
+      m_DRM->FramePackedBufferDemands(format, width) && FormatBits(format) > 8)
   {
-    CLog::LogF(LOGINFO, "3D output: the window of the frame-packed mode is made of 8 bits, not {}",
-               FormatBits(format));
-    format = m_eglContext.GetConfigAttrib(EGL_NATIVE_VISUAL_ID);
+    m_framePackedDepth = FormatBits(format);
+    if (ChooseEGLConfig(m_renderableType, 8))
+    {
+      CLog::LogF(LOGINFO,
+                 "3D output: the window of the frame-packed mode is made of 8 bits, not {}: the "
+                 "video goes out in Kodi's own buffers of 10 bits where the driver takes them",
+                 m_framePackedDepth);
+      format = m_eglContext.GetConfigAttrib(EGL_NATIVE_VISUAL_ID);
+    }
   }
 
   std::vector<uint64_t> fallbackModifiers = {DRM_FORMAT_MOD_LINEAR};
@@ -496,6 +504,12 @@ void CWinSystemGbmEGLContext::CheckFloatOutput(bool rendered)
                    "3D output: the driver refused a commit of the frame-packed mode with "
                    "Kodi's own buffers, which it took in the test (the kernel log may say "
                    "why, in its lines \"Hades: HDMI 3D frame packing refused\")");
+      // (Hades, 1.3: those of 10 bits are not asked again in this mode on this display; the next
+      // time, the frame goes out in those of 8 bits, FramePackedDeepStart())
+      if (refused && m_ownBits > 8 && m_ownFailedKeys.insert(FramePackedDeepKey()).second)
+        CLog::LogF(LOGWARNING,
+                   "3D output: Kodi's own buffers of 10 bits are not asked again in this "
+                   "frame-packed mode on this display: those of 8 bits the next time");
       return;
     }
     if (!refused)
@@ -1128,12 +1142,148 @@ std::vector<uint64_t> CWinSystemGbmEGLContext::PlaneModifiersOf(uint32_t format)
   return {};
 }
 
+bool CWinSystemGbmEGLContext::FramePackedOwnUse(const std::shared_ptr<COwnScanout>& own)
+{
+#if defined(HAS_GLES)
+  CDRMPlane* plane = m_DRM->GetGuiPlane() ? m_DRM->GetGuiPlane() : m_DRM->GetVideoPlane();
+  if (!plane || !own)
+    return false;
+  m_DRM->SetReflectY(false);
+  m_ownWindowFormat = plane->GetFormat();
+  m_ownWindowModifier = plane->GetModifier();
+  m_GBM->GetDevice().GetSurface().SetOwnBuffers(own);
+  m_ownScanout = own;
+  m_ownFramePacked = true;
+  m_ownFramePackedRefused = false;
+  // (1.3: buffers of more than 8 bits say so, as those of a video of more than 8 bits in a 2D mode:
+  // the depth of the link is that of the buffer, CurrentLinkContent() and OutputBufferDeep())
+  m_ownFloat = false;
+  m_ownBits = own->OutputBits() > 8 ? own->OutputBits() : 0;
+  plane->SetFormat(own->Format());
+  plane->SetModifier(own->Modifier());
+  BindOwnBack();
+  return OwnScanoutOn();
+#else
+  return false;
+#endif
+}
+
+std::string CWinSystemGbmEGLContext::FramePackedDeepKey() const
+{
+  return StringUtils::Format("frame-packed-10 {}x{}@{:.3f} display {}", m_nWidth, m_nHeight,
+                             m_fRefreshRate, m_displayChanges.load());
+}
+
+// Hades (1.3, issue #33): a video of more than 8 bits in a frame-packed mode of nvidia-drm. Its
+// window has 8 bits (CreateNewWindow()), and so had Kodi's own buffers in its place: a video of HDR10
+// went out at 8 bits in PQ, which can band in slow gradients, and the depth of the link changed twice
+// (8 bits with the mode, the depth of the video with its first picture). Kodi's own block-linear
+// buffers of 10 bits are made and checked as those of 8 bits are (values of 10 bits written and read
+// back, both eyes put by the GPU and read back from each buffer), and asked in a test commit of the
+// mode one by one, in each format of 10 bits that the plane takes; where none is taken, the frame goes
+// out as before (FramePackedOwnStart(): the window's buffer, or Kodi's own of 8 bits).
+bool CWinSystemGbmEGLContext::FramePackedDeepStart(struct gbm_bo* window)
+{
+#if defined(HAS_GLES)
+  const int depth = m_framePackedDepth;
+  if (!m_DRM || !m_GBM || !window)
+    return false;
+  const std::string key = FramePackedDeepKey();
+  const bool refusedBefore = m_ownFailedKeys.contains(key);
+  if (!FP_OWN::TryDeep(m_DRM->FramePackedByOffsets(), m_renderableType != EGL_OPENGL_BIT, depth,
+                       refusedBefore))
+  {
+    if (depth > 8 && refusedBefore && m_ownFailedKeys.insert(key + " told").second)
+      CLog::LogF(LOGINFO, "3D output: the driver refused a commit of this frame-packed mode with "
+                          "Kodi's own buffers of 10 bits before: the video goes out at 8 bits");
+    return false;
+  }
+
+  CDRMPlane* plane = m_DRM->GetGuiPlane() ? m_DRM->GetGuiPlane() : m_DRM->GetVideoPlane();
+  const STEREO::Mode mode = m_DRM->GetSelectedStereoMode();
+  // (the size of the window's buffer: as wide as the second eye needs, which is the same for any
+  // format of 4 bytes a pixel, CDRMUtils::FramePackedBufferDemands())
+  const int width = static_cast<int>(gbm_bo_get_width(window));
+  const int height = static_cast<int>(gbm_bo_get_height(window));
+  if (!plane || !FP_OWN::HoldsFrame(mode, width, height))
+    return false;
+
+  std::vector<uint32_t> active;
+  for (const auto& format : m_DRM->GetOutputFormats())
+    if (format.active)
+      active.push_back(format.drm);
+  std::string tried;
+  for (const uint32_t format : FP_OWN::DeepEyesFormats(active))
+  {
+    std::string failed, refusal;
+    auto own = COwnScanout::Create(m_GBM->GetDevice().Get(), m_eglContext.GetEGLDisplay(), width,
+                                   height, format, PlaneModifiersOf(format), true, false, failed,
+                                   COwnScanout::Memory::GBM_EYES, -1, &mode);
+    FP_OWN::Asked taken = own ? FP_OWN::Asked::TAKEN : FP_OWN::Asked::NOT_ASKED;
+    for (unsigned int i = 0; own && i < COwnScanout::BUFFERS && taken == FP_OWN::Asked::TAKEN; ++i)
+    {
+      std::string wrong;
+      if (!m_DRM->FramePackedBufferUsable(own->BufferAt(i), wrong))
+      {
+        failed =
+            "a buffer that Kodi made is not one that the driver takes for frame packing: " + wrong;
+        taken = FP_OWN::Asked::NOT_ASKED;
+        break;
+      }
+      taken = FP_OWN::AskedOf(m_DRM->TestFramePacked(own->BufferAt(i), refusal));
+    }
+    if (own && taken == FP_OWN::Asked::TAKEN)
+    {
+      if (!FramePackedOwnUse(own))
+      {
+        OwnScanoutStop("they could not be bound", false);
+        return false;
+      }
+      const COwnScanout::EyeRows& at = own->Eyes();
+      CLog::LogF(
+          LOGINFO,
+          "3D output: a video of {} bits in the frame-packed mode goes out at 10 bits in {} "
+          "block-linear buffers of {} that Kodi allocates itself in video memory, for scanout "
+          "and rendering, each {}; the GPU draws the frame: drawn upright and put by the GPU, "
+          "each eye flipped where the buffer holds it, when each frame is swapped, nothing "
+          "read back: the left eye in lines 0-{} of the buffer, the right eye in lines {}-{} "
+          "(lines {}-{} of the frame drawn); checked before use (10-bit values written and "
+          "read back, both eyes put by the GPU and read back from each buffer, a test commit "
+          "of the mode with each buffer)",
+          depth, COwnScanout::BUFFERS, DRMHELPERS::FourCCToString(format),
+          m_DRM->DescribeFramePackedBuffer(own->FirstBuffer()), at.eye - 1, at.bufferRight,
+          at.bufferRight + at.eye - 1, at.frameRight, at.frameRight + at.eye - 1);
+      return true;
+    }
+    tried += (tried.empty() ? "" : "; ") + DRMHELPERS::FourCCToString(format) + ": " +
+             (!failed.empty()                   ? failed
+              : taken == FP_OWN::Asked::REFUSED ? "the driver refused them (" + refusal + ")"
+                                                : std::string("they could not be asked in a test "
+                                                              "commit (the output is off, or not "
+                                                              "atomic)"));
+  }
+  if (m_ownFailedKeys.insert(key + " none").second)
+    CLog::LogF(LOGINFO,
+               "3D output: a video of {} bits in the frame-packed mode: {}: it goes out at 8 bits, "
+               "as before",
+               depth,
+               tried.empty() ? std::string("the plane takes no buffer of 10 bits")
+                             : "no buffer of 10 bits was taken (" + tried + ")");
+  return false;
+#else
+  return false;
+#endif
+}
+
 void CWinSystemGbmEGLContext::FramePackedOwnStart(struct gbm_bo* window)
 {
   // (every other mode, and every other driver: nothing, not even a test)
   if (!m_DRM || !m_DRM->FramePackedByOffsets())
     return;
 #if defined(HAS_GLES)
+  // Hades (1.3): a video of more than 8 bits, in Kodi's own buffers of 10 bits first
+  if (FramePackedDeepStart(window))
+    return;
   std::string why;
   const FP_OWN::Asked asked = FP_OWN::AskedOf(m_DRM->TestFramePacked(window, why));
   if (!FP_OWN::MakeOwn(m_DRM->FramePackedByOffsets(), m_renderableType != EGL_OPENGL_BIT, asked))
@@ -1269,17 +1419,7 @@ void CWinSystemGbmEGLContext::FramePackedOwnStart(struct gbm_bo* window)
   }
 
   // In place of the window's buffers, which stay, unswapped, for the next mode
-  m_DRM->SetReflectY(false);
-  m_ownWindowFormat = plane->GetFormat();
-  m_ownWindowModifier = plane->GetModifier();
-  m_GBM->GetDevice().GetSurface().SetOwnBuffers(own);
-  m_ownScanout = own;
-  m_ownFramePacked = true;
-  m_ownFramePackedRefused = false;
-  plane->SetFormat(own->Format());
-  plane->SetModifier(own->Modifier());
-  BindOwnBack();
-  if (!OwnScanoutOn())
+  if (!FramePackedOwnUse(own))
     return;
   const auto rows = FP_OWN::RowsOf(mode);
   const bool dumb = own->MemoryKind() == COwnScanout::Memory::DUMB;
@@ -1385,6 +1525,11 @@ std::string CWinSystemGbmEGLContext::FramePackingCheck()
   answer["eyeswhy"] = "";
   answer["buffers"] = "";
   answer["copyms"] = 0.0;
+  // (Hades, 1.3: Kodi's own block-linear buffers of 10 bits, in which a video of more than 8 bits
+  // goes out where the driver takes them, FramePackedDeepStart())
+  answer["deep"] = Name(Answer::NONE);
+  answer["deepformat"] = "";
+  answer["deepwhy"] = "";
   const auto finish = [&answer]()
   {
     std::string text;
@@ -1515,6 +1660,31 @@ std::string CWinSystemGbmEGLContext::FramePackingCheck()
     }
     answer["eyes"] = Name(eyes);
     answer["eyeswhy"] = eyesWhy;
+    // (1.3: of 10 bits, in the first format of 10 bits that the plane takes)
+    {
+      std::vector<uint32_t> active;
+      for (const auto& fmt : m_DRM->GetOutputFormats())
+        if (fmt.active)
+          active.push_back(fmt.drm);
+      const std::vector<uint32_t> deepFormats = FP_OWN::DeepEyesFormats(active);
+      Answer deep = Answer::NOT_MADE;
+      std::string deepWhy;
+      if (deepFormats.empty())
+        deepWhy = "the plane takes no format of 10 bits";
+      else
+      {
+        answer["deepformat"] = DRMHELPERS::FourCCToString(deepFormats.front());
+        auto buffers =
+            COwnScanout::Create(m_GBM->GetDevice().Get(), m_eglContext.GetEGLDisplay(), width,
+                                height, deepFormats.front(), PlaneModifiersOf(deepFormats.front()),
+                                true, false, deepWhy, COwnScanout::Memory::GBM_EYES, -1, &mode);
+        if (buffers)
+          deep = askEach(buffers, deepWhy);
+        // (black and never shown: they go here, as nothing holds them)
+      }
+      answer["deep"] = Name(deep);
+      answer["deepwhy"] = deepWhy;
+    }
     if (eyes == Answer::TAKEN)
     {
       own = Answer::TAKEN;

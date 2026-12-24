@@ -204,6 +204,17 @@ constexpr LinkContent LinkContentOfVideo(bool nativeDV, bool hdr, bool deep)
   return deep ? LinkContent::SDR_DEEP : LinkContent::SDR;
 }
 
+//! (Hades, 1.3, issue #33) What a change of mode carries where it is not the one that a video that
+//! opens asked for: what the picture of the video that plays asked for last (\p picture,
+//! CWinSystemGbm::QueuePictureLinkDepth()), which its next picture asks for again; without a video,
+//! what the output carries now (\p current). A change of mode during a video (into a 3D layout above
+//! all) was set at the depth of the window's buffer, 8 bits, and changed again with the next picture
+//! of a video of HDR or of more than 8 bits: two changes of mode where one does.
+constexpr LinkContent ModeChangeContent(std::optional<LinkContent> picture, LinkContent current)
+{
+  return picture.value_or(current);
+}
+
 //! A request of SetHDR() sets the head again anyway: it turns the HDR signalling on or off, or a
 //! change of mode goes in it (the mode selected is not the one on the output)
 constexpr bool HDRRequestSetsHead(bool signalledBefore, bool signalledAfter, bool modePending)
