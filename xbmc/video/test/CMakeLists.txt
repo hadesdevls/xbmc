@@ -1,4 +1,5 @@
 set(SOURCES TestBookmark.cpp
+            TestDiscImageProbe.cpp
             TestFilenameAttributes.cpp
             TestGUIWindowVideoBase.cpp
             TestPlayerControllerActions.cpp

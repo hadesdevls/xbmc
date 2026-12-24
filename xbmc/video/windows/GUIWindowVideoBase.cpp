@@ -52,7 +52,6 @@
 #include "settings/dialogs/GUIDialogContentSettings.h"
 #include "storage/MediaManager.h"
 #include "utils/ArtUtils.h"
-#include "utils/DiscsUtils.h"
 #include "utils/FileExtensionProvider.h"
 #include "utils/FileUtils.h"
 #include "utils/GroupUtils.h"
@@ -61,6 +60,7 @@
 #include "utils/Variant.h"
 #include "utils/guilib/GUIContentUtils.h"
 #include "utils/log.h"
+#include "video/DiscImageProbe.h"
 #include "video/VideoDatabase.h"
 #include "video/VideoFileItemClassify.h"
 #include "video/VideoInfoScanner.h"
@@ -1321,7 +1321,8 @@ void CGUIWindowVideoBase::GetContextButtons(int itemNumber, CContextButtons &but
       // Either a resolved bluray:// playlist, or a disc (BDMV folder or ISO) for which a
       // playlist has not been chosen yet
       if (!item->IsFolder() && (URIUtils::IsBlurayPath(item->GetDynPath()) ||
-                                VIDEO::IsBDFile(*item) || ::UTILS::DISCS::IsBlurayDiscImage(*item)))
+                                VIDEO::IsBDFile(*item) ||
+                                VIDEO::CDiscImageProbe::GetInstance().IsBluray(*item)))
       {
         buttons.Add(CONTEXT_BUTTON_CHOOSE_PLAYLIST,
                     VIDEO::UTILS::CanSaveDiscPlaylist(*item) ? 13484 : 13424);

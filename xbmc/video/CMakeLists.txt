@@ -1,5 +1,6 @@
 set(SOURCES Bookmark.cpp
             ContextMenus.cpp
+            DiscImageProbe.cpp
             FilenameAttributes.cpp
             GUIViewStateVideo.cpp
             PlayerController.cpp
@@ -27,6 +28,7 @@ set(SOURCES Bookmark.cpp
 
 set(HEADERS Bookmark.h
             ContextMenus.h
+            DiscImageProbe.h
             Episode.h
             FilenameAttributes.h
             GUIViewStateVideo.h
