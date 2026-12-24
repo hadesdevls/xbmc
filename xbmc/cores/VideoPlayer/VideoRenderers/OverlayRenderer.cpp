@@ -309,8 +309,15 @@ float CRenderer::SubtitleDepth() const
   if (*m_subtitlePlaneOffset == 0 || m_rs.Width() <= 0.0f)
     return 0.0f;
 
-  const RenderStereoView view{CServiceBroker::GetWinSystem()->GetGfxContext().GetStereoView()};
-  if (view == RenderStereoView::OFF)
+  // Hades: no depth where the video is shown as one picture, as GetStereoscopicDepth() has it
+  // for the setting: without 3D output, and in the mono view of a 3D video, which draws the left
+  // eye's view alone (CApplication::Render()) and would otherwise shift the subtitle by that
+  // eye's offset on a flat picture.
+  CGraphicContext& context{CServiceBroker::GetWinSystem()->GetGfxContext()};
+  const RenderStereoMode mode{context.GetStereoMode()};
+  const RenderStereoView view{context.GetStereoView()};
+  if (view == RenderStereoView::OFF || mode == RenderStereoMode::MONO ||
+      mode == RenderStereoMode::OFF)
     return 0.0f;
 
   // The plane is drawn over the video and the offset is in the video's pixels, so the two
