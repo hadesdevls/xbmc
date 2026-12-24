@@ -1260,8 +1260,11 @@ ACTIVEAREA::Decision CRenderManager::ActiveAreaOf(const VideoPicture& picture)
     int area[4] = {};
     unsigned int offsets[4] = {};
     bool cut = false;
+    // (read as the serializer reads them: as offsets of the picture where the measurement of native
+    // output found its pictures so, dvbridge_l5check.h)
     p.noArea = dvbridge_l5_area(picture.doviMetadata.Data(), picture.doviMetadata.Size(), p.width,
-                                p.height, area, &cut, offsets);
+                                p.height, CDVBridgeGLES::L5OfPicture(picture.doviVideo), area, &cut,
+                                offsets);
     p.sceneCut = cut;
     p.area = {area[0], area[1], area[2], area[3]};
     // (offsets that the measurement of native output found picture across, dvbridge_l5check.h: what

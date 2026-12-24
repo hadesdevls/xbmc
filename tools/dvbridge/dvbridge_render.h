@@ -660,6 +660,9 @@ void dvbridge_render_set_cm40(struct dvbridge_renderer *renderer, int mode, unsi
 /* Hades: these level 5 offsets of video left aside from its next frame on, or taken again (dvbridge_ignore_l5()) */
 void dvbridge_render_ignore_l5(struct dvbridge_renderer *renderer, unsigned video, const unsigned offsets[4],
                                const char *why);
+/* Hades: the level 5 offsets of video read as offsets of its picture from its next frame on, or as before
+ * (dvbridge_l5_of_picture()) */
+void dvbridge_render_l5_of_picture(struct dvbridge_renderer *renderer, unsigned video, bool on);
 /* Hades: the video of the frames prepared from now on, and the decision kept for it (dvbridge_set_cm40_video()); and
  * the decision of the renderer (dvbridge_get_cm40_decision()) */
 struct dvbridge_cm40_decision;

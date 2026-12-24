@@ -128,10 +128,6 @@ public:
   }
   //! The prepared frame was drawn with the residual of its enhancement layer
   bool PreparedResidual() const { return m_pendingDetail.fel; }
-  //! Hades: the bars inside the picture that the level 5 offsets of the frame prepared make (in samples of the
-  //! picture: dvbridge_candidate_picture_bars()); false where there is no such frame, it is drawn through a
-  //! view, or its offsets are left aside; offsets: its level 5 offsets as the RPU gives them
-  bool PreparedPictureBars(unsigned int bars[4], unsigned int offsets[4]) const;
   //! Hades: these level 5 offsets of the video of the picture (Layer::video) are left aside while they come,
   //! also by a renderer made again within it (Cm40Video()); why: a fixed text; nullptr: taken again
   void IgnoreL5(unsigned int picture, const unsigned int offsets[4], const char* why);
@@ -139,6 +135,15 @@ public:
   //! aside by the last decision of IgnoreL5() (a measurement found picture across the bars they make): for the zoom
   //! to the active area (ActiveAreaZoom.h), which reads it on the player thread. Any thread.
   static bool L5LeftAside(unsigned int video, const unsigned int offsets[4]);
+  //! Hades: the level 5 offsets of the video of the picture (Layer::video) are read as offsets of its picture from
+  //! its next frame on (on), where they fit it, also by a renderer made again within it (Cm40Video()); or as before,
+  //! the smaller of the two readings (off). A measurement decides (dvbridge_l5check.h, the band between the readings):
+  //! dvbridge_l5_of_picture()
+  void ReadL5OfPicture(unsigned int picture, bool on);
+  //! Hades: the level 5 offsets of the video (Layer::video, VideoPicture::doviVideo, DVBRIDGE::VideoNumber()) are
+  //! read as offsets of its picture by the last decision of ReadL5OfPicture(): for the zoom to the active area and the
+  //! player information, which read the offsets as the serializer does (dvbridge_l5_area()). Any thread.
+  static bool L5OfPicture(unsigned int video);
   //! Hades: the fidelity step-down level of the frames prepared from now on (see
   //! dvbridge_render_set_step()). 0, the faithful picture, until it is set; Reset() keeps it
   void SetStepLevel(int level) { dvbridge_render_set_step(m_renderer, level); }
@@ -744,6 +749,9 @@ private:
   unsigned int m_l5Video = 0;
   unsigned int m_l5Offsets[4] = {};
   const char* m_l5Why = nullptr;
+  //! Hades: the video whose level 5 offsets are read as offsets of its picture (ReadL5OfPicture())
+  unsigned int m_l5PictureVideo = 0;
+  bool m_l5Picture = false;
   bool m_conversion = false; //!< set up by InitializeConversion()
   dvbridge_gl_copier* m_copier = nullptr;
   dvbridge_gl_eos* m_eos = nullptr; //!< Hades: see DrawEndOfStream()
