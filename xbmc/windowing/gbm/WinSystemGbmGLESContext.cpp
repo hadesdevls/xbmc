@@ -600,6 +600,8 @@ void CWinSystemGbmGLESContext::PresentRender(bool rendered, bool videoLayer)
   // Hades: ... and whether the display locked onto HDR of more than 8 bits that the parameters of
   // nvidia-modeset made (HdrMoreBits.h)
   LookForHdrLock();
+  // Hades: ... and onto deep colour above 340 MHz on i915 or xe (DeepColourLock.h)
+  LookForDeepLock();
 
 #ifdef HAVE_DVBRIDGE
   // Hades: the frame that the render manager chose for this pass, if it chose one (CPresentLag)
@@ -1869,22 +1871,70 @@ private:
 // and an I2C transfer for the display): its EDID first (that the port is the connector's: the
 // bytes that nvidia-drm has), then TMDS_Config and Config_1 (FRL_Rate), and for the log
 // Scrambler_Status and Status_Flags_0. Only reads; only that bus.
+HOTPLUG_RELINK::ScdcRead ReadScdcThrough(int adapter,
+                                         std::string named,
+                                         std::vector<uint8_t> edid,
+                                         HOTPLUG_RELINK::Link link);
+
 HOTPLUG_RELINK::ScdcRead ReadScdcOf(std::string device,
                                     unsigned int port,
                                     std::vector<uint8_t> edid,
                                     HOTPLUG_RELINK::Link link)
 {
   using namespace HOTPLUG_RELINK;
-  ScdcRead read;
-  const char* const unknown = "so whether the display lost the setup is not known";
   const int adapter = NvidiaI2cAdapter(device, port);
   if (adapter < 0)
   {
+    ScdcRead read;
     read.said = StringUtils::Format("its SCDC could not be read: the NVIDIA kernel module has no "
-                                    "single i2c adapter for the DDC port {} of the connector, {}",
-                                    port, unknown);
+                                    "single i2c adapter for the DDC port {} of the connector, so "
+                                    "whether the display lost the setup is not known",
+                                    port);
     return read;
   }
+  return ReadScdcThrough(adapter, StringUtils::Format("the DDC port {} of the connector", port),
+                         std::move(edid), link);
+}
+
+// Hades: the i2c adapter of the DDC of a connector of a DRM device, as the kernel names it in sysfs
+// (cardN-<connector>/ddc, drm_sysfs_connector_add() where the driver gives the connector its DDC:
+// i915, xe, amdgpu): its number, the N of /dev/i2c-N; -1 where there is none. Only names are read.
+int ConnectorDdcAdapter(int drmFd, const std::string& connectorName)
+{
+  struct stat st = {};
+  if (connectorName.empty() || fstat(drmFd, &st) != 0 || !S_ISCHR(st.st_mode))
+    return -1;
+  const std::string card =
+      StringUtils::Format("/sys/dev/char/{}:{}", major(st.st_rdev), minor(st.st_rdev));
+  char* real = realpath(card.c_str(), nullptr);
+  if (!real)
+    return -1;
+  const std::string cardPath = real;
+  free(real);
+  const std::string base = cardPath.substr(cardPath.rfind('/') + 1);
+  const std::string ddc = cardPath + "/" + base + "-" + connectorName + "/ddc";
+  char* target = realpath(ddc.c_str(), nullptr);
+  if (!target)
+    return -1;
+  const std::string adapterPath = target;
+  free(target);
+  int number = -1;
+  char tail = 0;
+  if (std::sscanf(adapterPath.substr(adapterPath.rfind('/') + 1).c_str(), "i2c-%d%c", &number,
+                  &tail) != 1 ||
+      number < 0)
+    return -1;
+  return number;
+}
+
+HOTPLUG_RELINK::ScdcRead ReadScdcThrough(int adapter,
+                                         std::string named,
+                                         std::vector<uint8_t> edid,
+                                         HOTPLUG_RELINK::Link link)
+{
+  using namespace HOTPLUG_RELINK;
+  ScdcRead read;
+  const char* const unknown = "so whether the display lost the setup is not known";
   CI2cRead i2c(adapter);
   std::vector<uint8_t> bytes(128);
   bool got = true;
@@ -1899,9 +1949,9 @@ HOTPLUG_RELINK::ScdcRead ReadScdcOf(std::string device,
   }
   if (AdapterOfEdid({{adapter, bytes}}, edid) != adapter)
   {
-    read.said = StringUtils::Format("its SCDC was not read: i2c-{} (the DDC port {} that "
-                                    "nvidia-drm names) gives another EDID than the connector's, {}",
-                                    adapter, port, unknown);
+    read.said = StringUtils::Format("its SCDC was not read: i2c-{} ({}) gives another EDID than "
+                                    "the connector's, {}",
+                                    adapter, named, unknown);
     return read;
   }
   uint8_t config = 0;
@@ -1925,9 +1975,9 @@ HOTPLUG_RELINK::ScdcRead ReadScdcOf(std::string device,
               : std::string("not read");
   };
   read.said = StringUtils::Format(
-      "SCDC of the display, read through i2c-{} (the DDC port {} of the connector), the link {}: "
+      "SCDC of the display, read through i2c-{} ({}), the link {}: "
       "TMDS_Config {}, Config_1 {}, Scrambler_Status {}, Status_Flags_0 {}: the display {}",
-      adapter, port, Name(link), hex(configRead, config), hex(frlRead, frl), hex(more, status),
+      adapter, named, Name(link), hex(configRead, config), hex(frlRead, frl), hex(more, status),
       hex(more, flags),
       read.sink == Sink::KEPT   ? "has the setup of the link"
       : read.sink == Sink::LOST ? "lost the setup of the link"
@@ -2219,6 +2269,129 @@ void CWinSystemGbmGLESContext::HdrMoreBitsWentOut(std::optional<uint64_t> link, 
   m_hdrLockLink = HOTPLUG_RELINK::LinkOf(link);
   m_hdrLockArmed = m_hdrOnOutput != Made::NOTHING;
   m_hdrLockAt = std::chrono::steady_clock::now();
+}
+
+// Hades: a link of deep colour above 340 MHz on an HDMI connector of i915 or xe (QueueLinkDepth()),
+// and whether the display locked onto it: its SCDC, read CHECK_AFTER_MS after the mode set, through
+// the DDC adapter of the connector that the kernel names (ConnectorDdcAdapter()), on a thread of its
+// own. Not locked: 8 bits for this mode for the rest of the session, and the output turned off and
+// on so that the driver sets it so now; the log says it, and what the display said either way.
+// DeepColourLock.h.
+void CWinSystemGbmGLESContext::LookForDeepLock()
+{
+  using namespace DEEP_LOCK;
+  if (!m_deepLockArmed && !m_deepLockRead.valid())
+    return;
+  const auto drm = std::dynamic_pointer_cast<CDRMAtomic>(m_DRM);
+  CDRMConnector* connector = drm ? drm->GetConnector() : nullptr;
+  Check check;
+  check.armed = m_deepLockArmed && OutputModeKey() == m_deepLockKey;
+  check.sinceMs = std::chrono::duration_cast<std::chrono::milliseconds>(
+                      std::chrono::steady_clock::now() - m_deepLockAt)
+                      .count();
+  check.outputOn = connector && drm->IsActive() && drm->GetCrtc() &&
+                   drm->GetCrtc()->ReadPropertyValue("ACTIVE").value_or(0) != 0;
+  check.readInFlight = m_relinkRead.valid() || m_hdrLockRead.valid() || m_deepLockRead.valid();
+  std::string said;
+  if (m_deepLockRead.valid())
+  {
+    if (m_deepLockRead.wait_for(std::chrono::seconds(0)) != std::future_status::ready)
+      return;
+    const HOTPLUG_RELINK::ScdcRead read = m_deepLockRead.get();
+    if (!check.armed)
+      return; // (the output changed while it was read)
+    check.readInFlight = false;
+    check.lock = HDR_MORE_BITS::LockOf(read.flags, read.config, true);
+    said = read.said;
+  }
+  const Step step = Next(check);
+  if (step == Step::WAIT)
+    return;
+  const std::string where = m_deepLockKey;
+  if (step == Step::DROP || !connector)
+  {
+    m_deepLockArmed = false;
+    return;
+  }
+  if (step == Step::READ)
+  {
+    const int fd = drm->GetFileDescriptor();
+    const int adapter = ConnectorDdcAdapter(fd, connector->GetName());
+    const auto outputs = OutputsOfDevice(fd, false);
+    const auto own = outputs.find(*connector->GetConnectorId());
+    std::string why;
+    if (adapter < 0)
+      why = StringUtils::Format("the kernel names no DDC adapter of {} in sysfs",
+                                connector->GetName());
+    else if (own == outputs.end() || own->second.second.empty())
+      why = "the EDID of the connector could not be read";
+    else
+    {
+      try
+      {
+        m_deepLockRead = std::async(std::launch::async, ReadScdcThrough, adapter,
+                                    StringUtils::Format("the DDC of {}", connector->GetName()),
+                                    own->second.second, HOTPLUG_RELINK::Link::TMDS_SCRAMBLED);
+        return;
+      }
+      catch (const std::system_error& error)
+      {
+        why = StringUtils::Format("no thread could be started for it ({})", error.what());
+      }
+    }
+    CLog::Log(LOGINFO,
+              "Output depth: whether the display locked onto deep colour above 340 MHz (\"max "
+              "bpc\" {}) in {} is not known: its SCDC could not be read ({}); it stays so",
+              m_deepLockBpc, where, why);
+    m_deepLockArmed = false;
+    return;
+  }
+  if (step == Step::KEEP || step == Step::UNKNOWN)
+  {
+    CLog::Log(LOGINFO, "Output depth: deep colour above 340 MHz (\"max bpc\" {}) in {} ({}){}",
+              m_deepLockBpc, where, said,
+              step == Step::KEEP ? ": the display locked onto it"
+                                 : ": what the display locked onto cannot be told from it; it "
+                                   "stays so");
+    m_deepLockArmed = false;
+    return;
+  }
+
+  // Step::STEP_DOWN
+  m_deepCapped.insert(where);
+  CLog::Log(LOGWARNING,
+            "Output depth: the display did not lock onto deep colour above 340 MHz (\"max bpc\" "
+            "{}) in {} ({}): for the rest of the session this mode goes out at 8 bits, which the "
+            "port and the display take below 340 MHz, and the output is turned off and on so that "
+            "the driver sets it so now (DeepColourLock.h)",
+            m_deepLockBpc, where, said);
+  m_deepLockArmed = false;
+  // (the request that turns the output on again carries the depth asked for last,
+  // RequeueOutputProperties(): 8 now)
+  m_linkBpc = 8;
+  // (as LookForHdrLock() does: the display's answer to it is taken as an echo of it)
+  m_relinkDone = true;
+  m_relinkAt = std::chrono::steady_clock::now();
+  const auto active = [&drm]
+  { return drm->GetCrtc() && drm->GetCrtc()->ReadPropertyValue("ACTIVE").value_or(0) != 0; };
+  Hide();
+  const bool off = !drm->LastCommitRefused() && !active();
+  Show(true);
+  // (the depth is asked again, and what goes out now looked at again)
+  ResetOutputDepth();
+  if (!off)
+  {
+    CLog::Log(LOGWARNING, "Output depth: turning the output off was refused: 8 bits go out with "
+                          "the next change of mode");
+    return;
+  }
+  if (!active())
+  {
+    CLog::Log(LOGERROR, "Output depth: the output could not be turned on again: it is asked to "
+                        "again, after 1 s and then less often");
+    drm->AllowModeset();
+    OutputLeftOff();
+  }
 }
 
 // Hades: HDR of more than 8 bits that the parameters of nvidia-modeset made, and whether the display

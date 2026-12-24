@@ -696,6 +696,9 @@ private:
   //! PresentRender(), after LookForRelink()); a mode that it did not lock onto steps down a level
   void HdrMoreBitsWentOut(std::optional<uint64_t> link, unsigned int bpc);
   void LookForHdrLock();
+  //! Hades: whether the display locked onto deep colour above 340 MHz (DeepColourLock.h)
+  void LookForDeepLock();
+  std::future<HOTPLUG_RELINK::ScdcRead> m_deepLockRead;
   HDR_MORE_BITS::Made m_hdrOnOutput{HDR_MORE_BITS::Made::NOTHING};
   bool m_hdrLockArmed{false};
   std::string m_hdrLockKey;
