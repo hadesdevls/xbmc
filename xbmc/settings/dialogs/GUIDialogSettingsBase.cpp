@@ -685,6 +685,10 @@ std::string CGUIDialogSettingsBase::GetLocalizedString(uint32_t labelId) const
   // Hades: the trim pass where Hades maps Dolby Vision to the display itself: label, help
   if (labelId == 41461 || labelId == 41462)
     return CGUIUtils::GetHadesString(labelId, 33461 + (labelId - 41461));
+  // Hades: the variety of a language that goes first (castellano or latino...): label, help,
+  // options
+  if (labelId >= 42040 && labelId <= 42050)
+    return CGUIUtils::GetHadesString(labelId, 34040 + (labelId - 42040));
   // Hades: the graphics card kept at full speed while HD audio plays through: label, help
   if (labelId == 41850 || labelId == 41851)
     return CGUIUtils::GetHadesString(labelId, 32950 + (labelId - 41850));
