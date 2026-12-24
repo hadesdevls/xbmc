@@ -400,6 +400,7 @@ protected:
   void UnconfigureSink();
   void Dispose();
   void LoadSettings();
+  void ApplyOutputSettings();
   //! Hades: for each device setting that the user has not chosen (INTERNAL::ChosenByUser()), the
   //! output of the display that Kodi uses, put in the setting when there is one; logged when what
   //! is found changes
@@ -649,6 +650,8 @@ protected:
   CTimer m_extDeviceChangeTimer{[this] { DeviceChangeWakeUp(); }};
   //! Hades: the device change events that came while the engine drained to reconfigure
   INTERNAL::CKeptDeviceChanges m_extReconfigureDeviceChanges;
+  //! Settings changed while the engine was draining or its output was suspended.
+  bool m_reloadSettings{false};
   bool m_extSuspended = false;
   bool m_isWinSysReg = false;
 
