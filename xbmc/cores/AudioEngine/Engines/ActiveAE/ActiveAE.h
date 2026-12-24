@@ -545,7 +545,12 @@ protected:
 
   bool RunStages();
   bool HasWork();
-  CSampleBuffer* SyncStream(CActiveAEStream* stream);
+  struct SyncResult
+  {
+    CSampleBuffer* replacement{nullptr};
+    bool silence{false};
+  };
+  SyncResult SyncStream(CActiveAEStream* stream);
   bool IsTrueHDPassthrough() const;
   //! Hades: whether the sync of a stream that plays is being measured (SYNC_START, SYNC_MUTE)
   bool IsSyncMeasuring() const;
