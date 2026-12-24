@@ -2012,3 +2012,45 @@ msgstr ""
 msgctxt "#31869"
 msgid "the driver chooses"
 msgstr ""
+
+#: addons/skin.estuary/xml/Variables.xml
+#. Reason on the Dolby Vision page of the player information: the TV is on a DisplayPort output (an LSPCON on the board, or a DisplayPort or USB-C adapter), not a native HDMI one
+msgctxt "#31890"
+msgid "the TV is on a DisplayPort output or converter"
+msgstr ""
+
+#: addons/skin.estuary/xml/Variables.xml
+#. Reason on the Dolby Vision page: the graphics driver drives the TV as DVI or the TV takes no HDMI InfoFrames
+msgctxt "#31891"
+msgid "the TV is driven as DVI (no HDMI InfoFrames)"
+msgstr ""
+
+#: addons/skin.estuary/xml/Variables.xml
+#. Reason on the Dolby Vision page: the HDMI link runs in FRL mode, and native Dolby Vision needs TMDS
+msgctxt "#31892"
+msgid "the HDMI link runs in FRL mode; it needs TMDS"
+msgstr ""
+
+#: addons/skin.estuary/xml/Variables.xml
+#. Reason on the Dolby Vision page: the HDMI link (port, cable, adapter or TV input) cannot carry the mode in RGB at 8 bits
+msgctxt "#31893"
+msgid "the link cannot carry this mode in 8-bit RGB"
+msgstr ""
+
+#: addons/skin.estuary/xml/Variables.xml
+#. Reason on the Dolby Vision page: the graphics driver does not take the Dolby Vision block of the TV's EDID
+msgctxt "#31894"
+msgid "the graphics driver rejects this TV's DV block"
+msgstr ""
+
+#: addons/skin.estuary/xml/Variables.xml
+#. Reason on the Dolby Vision page: the graphics driver refused native output for what Kodi asked; the kernel log says why
+msgctxt "#31895"
+msgid "refused by the driver (see the kernel log)"
+msgstr ""
+
+#: addons/skin.estuary/xml/Variables.xml
+#. Reason on the Dolby Vision page: the output offers no 3840x2160 mode at 24 to 60 Hz
+msgctxt "#31896"
+msgid "this output has no 3840x2160 mode at 24–60 Hz"
+msgstr ""

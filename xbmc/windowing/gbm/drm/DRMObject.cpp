@@ -187,6 +187,57 @@ bool CDRMObject::SetProperty(std::string_view name, uint64_t value)
   return false;
 }
 
+std::optional<uint64_t> CDRMObject::ReadPropertyValue(std::string_view name) const
+{
+  const uint32_t propertyId = GetPropertyId(name);
+  if (!propertyId || !m_id)
+    return {};
+
+  std::unique_ptr<drmModeObjectProperties, DrmModeObjectPropertiesDeleter> props(
+      drmModeObjectGetProperties(m_fd, m_id, m_type));
+  if (!props)
+    return {};
+
+  for (uint32_t i = 0; i < props->count_props; i++)
+  {
+    if (props->props[i] == propertyId)
+      return props->prop_values[i];
+  }
+  return {};
+}
+
+std::vector<std::string> CDRMObject::GetPropertyBitmaskNames(std::string_view name,
+                                                             uint64_t value) const
+{
+  std::vector<std::string> names;
+  auto property =
+      std::ranges::find_if(m_propsInfo, [&name](const auto& prop) { return prop->name == name; });
+
+  if (property == m_propsInfo.end())
+    return names;
+
+  auto prop = property->get();
+
+  if (!static_cast<bool>(drm_property_type_is(prop, DRM_MODE_PROP_BITMASK)))
+    return names;
+
+  // The value of an enum of a bitmask property is the number of its bit.
+  for (uint64_t bit = 0; bit < 64; bit++)
+  {
+    if (!(value & (uint64_t{1} << bit)))
+      continue;
+    for (int j = 0; j < prop->count_enums; j++)
+    {
+      if (prop->enums[j].value == bit)
+      {
+        names.emplace_back(prop->enums[j].name);
+        break;
+      }
+    }
+  }
+  return names;
+}
+
 std::optional<bool> CDRMObject::IsPropertyImmutable(std::string_view name) const
 {
   auto property =

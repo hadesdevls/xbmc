@@ -17,8 +17,11 @@
 #include <deque>
 #include <map>
 #include <memory>
+#include <mutex>
 #include <optional>
+#include <string>
 #include <utility>
+#include <vector>
 
 namespace KODI
 {
@@ -61,6 +64,27 @@ public:
   // connector required. Used to decide atomic-vs-legacy before falling back.
   static bool SupportsAtomicModesetting();
 
+  /*!
+   * \brief Hades: what the driver said of the refusal of a request of native Dolby Vision output
+   *        or of the HDR10 depth guard: the names of the bits of the connector's read-only
+   *        property DVBRIDGE_REFUSED, read now (empty when it has no such property, or names
+   *        nothing)
+   */
+  std::vector<std::string> ReadRefused() const;
+  //! ... what it said at the last refusal of a transport commit (of native Dolby Vision output)
+  //! since the output was captured for native output (ClearDVRefused()) or since one was
+  //! accepted; empty otherwise (any thread)
+  std::vector<std::string> DVRefused() const
+  {
+    std::unique_lock lock(m_dvRefusedLock);
+    return m_dvRefused;
+  }
+  void ClearDVRefused()
+  {
+    std::unique_lock lock(m_dvRefusedLock);
+    m_dvRefused.clear();
+  }
+
 private:
   bool DrmAtomicCommit(int fb_id, int flags, bool rendered, bool videoLayer,
                        bool strict = false);
@@ -68,8 +92,12 @@ private:
   //! \return whether there was an output to turn off: the commit then carries that too
   bool DisableOtherOutputs(int& flags);
   void LogDVFailure(const char* stage, int error);
+  //! A transport commit was refused: what the driver said of it is kept for DVRefused()
+  void KeepDVRefused();
   DVBRIDGE::DiagnosticFailures m_dvFailures;
   bool m_dvCommitReported{false};
+  mutable std::mutex m_dvRefusedLock;
+  std::vector<std::string> m_dvRefused; //!< see DVRefused()
 
   bool m_need_modeset{true};
   bool m_active = true;
