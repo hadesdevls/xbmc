@@ -148,6 +148,14 @@ struct dvbridge_lut *dvbridge_lut_parse(const void *bytes, size_t size, const ch
                                         struct dvbridge_lut_range range, char *why, size_t why_size);
 void dvbridge_lut_free(struct dvbridge_lut **lut);
 
+/* Hades: what a signal in full range, within [0, 1], comes out as: what the shader draws of it, worked out here */
+void dvbridge_lut_at(const struct dvbridge_lut *lut, const float in[3], float out[3]);
+
+/* Hades: whether a picture is still seen through it: white comes out clearly brighter than black, and a grey somewhere
+ * between the two. One of zeros, of one value or upside down is a file gone wrong, and would leave the screen black:
+ * false, and why. */
+bool dvbridge_lut_shows(const struct dvbridge_lut *lut, char *why, size_t why_size);
+
 /* The name of a format and of a signal, for the log */
 const char *dvbridge_lut_format_name(enum dvbridge_lut_format format);
 const char *dvbridge_lut_signal_name(enum dvbridge_lut_signal signal);

@@ -963,6 +963,73 @@ void dvbridge_lut_point(const struct dvbridge_lut *lut, int r, int g, int b, flo
     rgb[2] = lut->data[at + 2];
 }
 
+void dvbridge_lut_at(const struct dvbridge_lut *lut, const float in[3], float out[3])
+{
+    const float last = (float)(lut->size - 1);
+    float f[3];
+    int i[3], order[3] = {0, 1, 2};
+    for (int c = 0; c < 3; c++) {
+        float v = (lut->in.lo + in[c] * (lut->in.hi - lut->in.lo)) / 255.0f;
+        v = fminf(fmaxf(v, 0.0f), 1.0f);
+        if (lut->shaper_two) {
+            const float knee = lut->shaper_knee, steps = last - 1.0f;
+            v = (v > knee ? steps + (v - knee) / (1.0f - knee) : v * steps / knee) / last;
+        }
+        if (lut->curve && lut->curve_size >= 2) {
+            const float at = v * (float)(lut->curve_size - 1);
+            const int k = (int)fminf(at, (float)(lut->curve_size - 2));
+            const float a = lut->curve[3 * k + c], b = lut->curve[3 * k + 3 + c];
+            v = fminf(fmaxf(a + (b - a) * (at - (float)k), 0.0f), 1.0f);
+        }
+        v *= last;
+        i[c] = (int)fminf(v, last - 1.0f);
+        f[c] = v - (float)i[c];
+    }
+    /* the tetrahedron of the cell: from its first point to its last one, the axis that is furthest first */
+    for (int a = 0; a < 2; a++)
+        for (int b = 0; b < 2 - a; b++)
+            if (f[order[b]] < f[order[b + 1]]) {
+                const int t = order[b];
+                order[b] = order[b + 1];
+                order[b + 1] = t;
+            }
+    float before = 1.0f, point[3];
+    out[0] = out[1] = out[2] = 0.0f;
+    for (int a = 0; a <= 3; a++) {
+        const float here = a < 3 ? f[order[a]] : 0.0f;
+        dvbridge_lut_point(lut, i[0], i[1], i[2], point);
+        for (int c = 0; c < 3; c++)
+            out[c] += (before - here) * point[c];
+        before = here;
+        if (a < 3)
+            i[order[a]]++;
+    }
+    for (int c = 0; c < 3; c++)
+        out[c] = fminf(fmaxf((out[c] * 255.0f - lut->out.lo) / (lut->out.hi - lut->out.lo), 0.0f), 1.0f);
+}
+
+/* The luma (BT.709's weights) that a grey of the signal in full range comes out with */
+static float grey_out(const struct dvbridge_lut *lut, float v)
+{
+    float out[3];
+    dvbridge_lut_at(lut, (const float[3]){v, v, v}, out);
+    return 0.2126f * out[0] + 0.7152f * out[1] + 0.0722f * out[2];
+}
+
+bool dvbridge_lut_shows(const struct dvbridge_lut *lut, char *why, size_t why_size)
+{
+    if (!lut || !lut->data)
+        return false;
+    /* (black, a grey of 60 % and white. Far under what any calibration does: a display as dim as a projector in HDR keeps
+     * half of the signal for its white) */
+    const float black = grey_out(lut, 0.0f), grey = grey_out(lut, 0.6f), white = grey_out(lut, 1.0f);
+    if (white - black >= 0.2f && grey - black >= 0.05f && white - grey > -0.02f)
+        return true;
+    say(why, why_size, "no picture would be seen through it: black comes out at %.0f %%, a grey of 60 %% at %.0f %% and "
+        "white at %.0f %%", 100.0 * (double)black, 100.0 * (double)grey, 100.0 * (double)white);
+    return false;
+}
+
 /* ---------------------------------------------------------------------------------------------- shader */
 
 static bool full(struct dvbridge_lut_range r)

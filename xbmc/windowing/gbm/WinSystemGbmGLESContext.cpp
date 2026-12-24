@@ -7773,6 +7773,9 @@ std::shared_ptr<dvbridge_lut> CWinSystemGbmGLESContext::ReadLutFile(const std::s
     char said[256] = {};
     const dvbridge_lut_range values = range == 1 ? dvbridge_lut_range{16.0f, 235.0f} : dvbridge_lut_range{0.0f, 255.0f};
     lut = dvbridge_lut_parse(data.data(), data.size(), path.c_str(), values, said, sizeof(said));
+    // (nor one that would leave no picture to be seen, whatever it was made for)
+    if (lut && !dvbridge_lut_shows(lut, said, sizeof(said)))
+      dvbridge_lut_free(&lut);
     if (!lut)
       why = said;
   }
