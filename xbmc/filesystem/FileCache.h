@@ -143,6 +143,11 @@ public:
     //! the cache thread gave up on the source before the end of the file: a read that finds
     //! nothing more fails (an error), it is not the end of the file
     std::atomic<bool> m_sourceFailed{false};
+    //! Hades: what the cache thread took from the source, the microseconds that its reads and seeks
+    //! of it took, and its seeks of it, since the cache was opened (SCacheStatus::sourceBytes)
+    std::atomic<uint64_t> m_sourceBytes{0};
+    std::atomic<uint64_t> m_sourceWaitUs{0};
+    std::atomic<uint32_t> m_sourceSeeks{0};
     //! the cache thread's: when the source last gave data, and the lines of a stall
     std::chrono::steady_clock::time_point m_lastSourceData;
     std::chrono::steady_clock::time_point m_lastStallLog;

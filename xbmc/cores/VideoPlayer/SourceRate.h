@@ -25,10 +25,18 @@
  * played at a third of its speed: its source sent less than the film takes.
  *
  * So, while the player buffers, the level is how far it got to playing on (Progress()), and what
- * the source sends is measured from where the input is and what the cache holds ahead of it, from
- * the first pass of the buffering to its end: kodi.log says it once the buffering ends, and where
- * the source sent less than the video takes on average (its length over its duration) for
- * TELL_AFTER_MS, the user is told once a file that the source is slower than the video.
+ * the source sends is measured from the first pass of the buffering to its end: kodi.log says it
+ * once the buffering ends, and where the source sent less than the video takes on average (its
+ * length over its duration) for TELL_AFTER_MS, the user is told once a file that the source is
+ * slower than the video.
+ *
+ * What the source sent is what the cache took from it (XFILE::SCacheStatus::sourceBytes), with how
+ * long the cache waited for the source's reads and seeks meanwhile and how many seeks of the source
+ * there were. 1.2.2 measured it from where the input was and what the cache held ahead of it, which
+ * a seek or a demuxer that reads far apart in the file turns into the length of the jump: an MP4
+ * whose index is at its end gave 50998.7 MB in 4 s. The source is what the player waits for only
+ * where the cache waited for it most of the time (SourceLimited()); kodi.log says the seeks, which
+ * a demuxer that reads the sound and the picture of a file far apart makes on every pass.
  */
 namespace SOURCE_RATE
 {
@@ -54,6 +62,15 @@ constexpr double Progress(double level, double time, double queueSeconds)
 
 //! A buffering that lasts this long, with a source slower than the video, is told to the user
 constexpr int64_t TELL_AFTER_MS = 3000;
+
+/*!
+ * \brief Whether the source is what a buffering waited for: the cache waited for its reads and
+ *        seeks 80 % of the time or more (sourceWaitMs; < 0: not known, taken as yes)
+ */
+constexpr bool SourceLimited(int64_t elapsedMs, int64_t sourceWaitMs)
+{
+  return sourceWaitMs < 0 || sourceWaitMs * 10 >= elapsedMs * 8;
+}
 
 /*!
  * \brief The source sent less than the video takes, over a buffering long enough to tell it
