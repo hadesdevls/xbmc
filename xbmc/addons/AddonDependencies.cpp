@@ -53,6 +53,17 @@ bool CAddonDependencies::FindFor(const std::string& addonId,
       continue;
     }
 
+    // Hades: one that is only optional, and that somebody has turned off, stays off and as it is,
+    // unless another add-on can't do without it. One that was never turned on (its reason is
+    // NONE) comes with the add-on, as before.
+    if (dependency.optional &&
+        manager.GetDisabledReason(dependency.id) == AddonDisabledReason::USER)
+    {
+      CLog::Log(LOGINFO, "Add-on '{}' can use '{}', which is turned off and stays so", addonId,
+                dependency.id);
+      continue;
+    }
+
     // what is installed, and not an instance that runs: that one may be of the version before
     const AddonInfoPtr installed = manager.GetAddonInfo(dependency.id, AddonType::UNKNOWN);
     if (installed ? installed->MeetsVersion(dependency.versionMin, dependency.version)
