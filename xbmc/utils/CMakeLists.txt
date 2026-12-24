@@ -172,6 +172,7 @@ set(HEADERS ActorProtocol.h
             RssManager.h
             RssReader.h
             SaveFileStateJob.h
+            SampledValues.h
             ScopeGuard.h
             ScraperParser.h
             ScraperUrl.h

@@ -10,6 +10,7 @@
 
 #include "guilib/guiinfo/GUIInfoProvider.h"
 #include "utils/EventStream.h"
+#include "utils/SampledValues.h"
 #include "utils/TimeFormat.h"
 
 #include <atomic>
@@ -94,6 +95,8 @@ private:
   const std::shared_ptr<CApplicationPlayer> m_appPlayer;
   const std::shared_ptr<CApplicationVolumeHandling> m_appVolume;
   CEventSource<PlayerShowInfoChangedEvent> m_events;
+  //! Hades: the values of the player information that move with every packet, read twice a second
+  mutable KODI::UTILS::CSampledValues m_sampled;
 };
 
 } // namespace KODI::GUILIB::GUIINFO

@@ -8848,7 +8848,8 @@ void CWinSystemGbmGLESContext::PublishPlayerInfo()
       {"hades.audio.bits", ""},    {"hades.audio.srcrate", ""}, {"hades.audio.srcbits", ""},
       {"hades.audio.why", ""},
       {"hades.audio.bitrate", ""}, {"hades.video.size", ""},    {"hades.video.bitrate", ""},
-      {"hades.sys.cpu", ""},       {"hades.sys.memory", ""},    {"hades.sys.gpu", ""},
+      {"hades.sys.cpu", ""},       {"hades.sys.memory", ""},    {"hades.sys.memorypct", ""},
+      {"hades.sys.gpu", ""},
       {"hades.sys.gputemp", ""},   {"hades.sys.gpuread", ""},
       // (Hades: HDR10+, the video's and what the display is sent of it)
       {"hades.video.hdr10plus", ""}, {"hades.out.hdr10plus", ""},
@@ -9105,9 +9106,18 @@ void CWinSystemGbmGLESContext::PublishPlayerInfo()
     KODI::MEMORY::MemoryStatus memory{};
     KODI::MEMORY::GetMemoryStatus(&memory);
     if (memory.totalPhys)
+    {
       info["hades.sys.memory"] = StringUtils::Format(
           "{} / {}", static_cast<unsigned int>((memory.totalPhys - memory.availPhys) / MB),
           static_cast<unsigned int>(memory.totalPhys / MB));
+      // the share in use, rounded as System.Memory(used.percent) rounds it. The page shows this
+      // property and not that label: the label reads and parses /proc/meminfo each time it is
+      // drawn, that is, on every frame while the page is open, for a number that moves slowly.
+      info["hades.sys.memorypct"] = StringUtils::Format(
+          "{}", static_cast<int>(100.0f * (memory.totalPhys - memory.availPhys) /
+                                     memory.totalPhys +
+                                 0.5f));
+    }
 
     // The use and the temperature of the GPU that draws, as its driver gives them (GPUSENSORS):
     // read by a thread of their own, which this one asks and never waits for; what is shown is
