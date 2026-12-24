@@ -256,10 +256,13 @@ static struct dvbridge_lut *parse_cube(const char *bytes, size_t size, struct dv
     size_t values = 0, want = 0, want1 = 0;
     struct dvbridge_lut *lut = NULL;
     char title[128] = "";
-    bool data = false;
+    bool data = false, says_full = false;
     while (next_line(&t, &line, &number_of_line)) {
-        if (line.at == line.end || *line.at == '#')
+        if (line.at == line.end || *line.at == '#') {
+            const size_t len = (size_t)(line.end - line.at);
+            says_full = says_full || (len == sizeof(DVBRIDGE_LUT_FULL_RANGE) - 1 && !memcmp(line.at, DVBRIDGE_LUT_FULL_RANGE, len));
             continue;
+        }
         if (starts_alpha(&line)) {
             if (data) {
                 say(why, ws, "a keyword after the values (line %d)", number_of_line);
@@ -392,7 +395,8 @@ static struct dvbridge_lut *parse_cube(const char *bytes, size_t size, struct dv
             say(why, ws, "%zu lines of values where LUT_3D_SIZE %d says %zu", values, n, want);
         goto fail;
     }
-    lut->in = lut->out = range;
+    lut->in = lut->out = says_full ? (struct dvbridge_lut_range){0.0f, 255.0f} : range;
+    lut->range_declared = says_full;
     snprintf(lut->title, sizeof(lut->title), "%s", title);
     finish(lut, bytes, size);
     return lut;

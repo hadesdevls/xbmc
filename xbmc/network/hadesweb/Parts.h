@@ -137,6 +137,14 @@ void StopPc();
 void Projector(const Order& order, const CAnswer& answer);
 void TellProjector(const Tell& tell);
 
+// ---- the calibration of the display, made with a meter: its files, for each kind of film (WebCalibration.cpp)
+void Calibration(const Order& order, const CAnswer& answer);
+void TellCalibration(const Tell& tell);
+void StopCalibration();
+//! In History(), which ones were in use before and after
+constexpr const char* CALIBRATION_CHANGED = "videoscreen.hadeslut3dfiles";
+Result CalibrationAgain(const std::string& text);
+
 // ---- several values at once, by hand or at an hour (WebMoments.cpp)
 void StartMoments();
 void Moments(const Order& order, const CAnswer& answer);

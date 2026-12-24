@@ -148,6 +148,13 @@ enum class Op : uint8_t
   PROJECTOR_DO = 170, //!< "memory" n, "lens" a step, "unlock" the lens by hand, "power" 1 or 0
   PROJECTOR_KIND = 171, //!< what goes with a kind of film: "hdr10.light", and the value; none: it is left as it is
 
+  // the calibration of the display: a file made with a meter (windowing/gbm/DisplayLut.h)
+  CALIBRATION = 172, //!< the files that there are, the one of each kind of film, and what became of it
+  CALIBRATION_ADD = 173, //!< a file, that is looked at before it is kept: what it is, its name; it takes what was uploaded
+  CALIBRATION_USE = 174, //!< "sdr" or "hdr", and one of the files; none: without one
+  CALIBRATION_OUT = 175,
+  CALIBRATION_HALF = 180, //!< the left half of the picture without it: 1, again every few seconds; 0
+
   // several values at once
   MOMENTS = 176,
   MOMENT = 177,
@@ -294,6 +301,12 @@ inline constexpr std::array RULES{
     Rule{Op::PROJECTOR_DO, Level::PICTURE, Arg::NAMED, Needs::NOTHING},
     Rule{Op::PROJECTOR_KIND, Level::PICTURE, Arg::NAMED, Needs::NOTHING},
 
+    Rule{Op::CALIBRATION, Level::PICTURE, Arg::NONE, Needs::NOTHING},
+    Rule{Op::CALIBRATION_ADD, Level::PICTURE, Arg::NAMED, Needs::NOTHING, 0, 0, MOST_LUT},
+    Rule{Op::CALIBRATION_USE, Level::PICTURE, Arg::NAMED, Needs::NOTHING},
+    Rule{Op::CALIBRATION_OUT, Level::PICTURE, Arg::WORDS, Needs::NOTHING},
+    Rule{Op::CALIBRATION_HALF, Level::PICTURE, Arg::NUMBER, Needs::NOTHING, 0, 1},
+
     Rule{Op::MOMENTS, Level::PICTURE, Arg::NONE, Needs::NOTHING},
     Rule{Op::MOMENT, Level::PICTURE, Arg::NUMBER, Needs::NOTHING, 1, INT32_MAX},
     Rule{Op::MOMENT_SAVE, Level::PICTURE, Arg::NAMED, Needs::NOTHING, 0, 0, MOST_FILE},
@@ -426,7 +439,7 @@ inline bool OnlyLooks(Op op)
                              Op::CARD,   Op::FIND,   Op::CARD_ART,     Op::METERS,        Op::LOOK, Op::PROFILES,
                              Op::SIGNAL, Op::PAST,   Op::PROFILES_OUT, Op::EQUALIZER,     Op::PC,   Op::LOG,
                              Op::REPORT, Op::PHONES, Op::REPORT_PART,  Op::MOMENTS,
-                             Op::KEYS,   Op::PROJECTOR};
+                             Op::KEYS,   Op::PROJECTOR, Op::CALIBRATION, Op::CALIBRATION_HALF};
   return std::ranges::find(LOOKS, op) != LOOKS.end();
 }
 

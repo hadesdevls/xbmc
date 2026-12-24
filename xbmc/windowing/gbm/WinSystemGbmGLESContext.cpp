@@ -8064,6 +8064,12 @@ bool CWinSystemGbmGLESContext::LutHalf() const
   return until && std::chrono::steady_clock::now().time_since_epoch().count() < until;
 }
 
+CWinSystemGbmGLESContext::LutTold CWinSystemGbmGLESContext::LutNow() const
+{
+  std::unique_lock lock(m_lutLock);
+  return {m_lutNow.made, DISPLAY_LUT::TakeOf(m_lutNow.output).kind, m_lutNow.why, m_lutNow.path, m_lutNow.detail};
+}
+
 std::string CWinSystemGbmGLESContext::LutLine()
 {
   using namespace DISPLAY_LUT;

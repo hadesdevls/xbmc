@@ -378,6 +378,9 @@ public:
   std::string DisplayLutPath(KODI::WINDOWING::GBM::DISPLAY_LUT::Kind kind, const std::string& setting);
   //! Hades: ... the key of the display in use (empty: not known by its EDID)
   std::string DisplayLutKey() const;
+  //! Hades: ... the files of all the displays that were seen, and one that was deleted, taken from all of them (any thread)
+  std::vector<std::string> DisplayLutPaths();
+  void ForgetDisplayLut(const std::string& path);
   float VideoRefreshOverride() const override { return m_vrrRefresh.load(); }
   //! Hades: the times of the flips of a video at its own rate, where Kodi times them
   //! (VRR_VIDEO::Pacing FLIP_TIME and TIMER): slot n is at first + n * period ns of CLOCK_MONOTONIC.

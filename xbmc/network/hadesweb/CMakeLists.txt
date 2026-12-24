@@ -4,6 +4,7 @@ set(SOURCES Channel.cpp
             Parts.cpp
             Phones.cpp
             Service.cpp
+            WebCalibration.cpp
             WebFilm.cpp
             WebLibrary.cpp
             WebMoments.cpp
@@ -14,6 +15,7 @@ set(SOURCES Channel.cpp
             WebSound.cpp)
 
 set(HEADERS Actions.h
+            CalibrationFiles.h
             Channel.h
             HadesWeb.h
             History.h
@@ -29,3 +31,8 @@ set(HEADERS Actions.h
             Windows.h)
 
 core_add_library(network_hadesweb)
+
+# (a calibration is looked at before it is kept: WebCalibration.cpp)
+if(ENABLE_DVBRIDGE)
+  target_link_libraries(${CORE_LIBRARY} PRIVATE dvbridge_core)
+endif()

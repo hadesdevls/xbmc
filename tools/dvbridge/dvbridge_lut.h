@@ -16,6 +16,8 @@
  *   - .cube (Adobe / Resolve): LUT_3D_SIZE, LUT_1D_SIZE, TITLE, DOMAIN_MIN 0 0 0, DOMAIN_MAX 1 1 1,
  *     LUT_3D_INPUT_RANGE 0 1, LUT_1D_INPUT_RANGE 0 1; red fastest. A 1D LUT alone (three curves) is applied as it
  *     is; a file with both sizes is Resolve's: its 1D LUT (the values first) is a shaper applied before its 3D LUT.
+ *     It has no word for the range of its values, which the caller says, except of one that Hades makes itself
+ *     (DVBRIDGE_LUT_FULL_RANGE).
  *     Another domain or input range, or any other keyword is refused: libplacebo's pl_lut_parse_cube() passes
  *     unknown keywords over with a warning, reads a file with both a 1D and a 3D size as one of them, scales the
  *     output values by the domain and takes a first data line that starts with a space for a header line; the
@@ -95,6 +97,9 @@ struct dvbridge_lut_range {
  * texels a row of the texture that holds it (its points in rows of at most this many, so that it fits any GPU) */
 #define DVBRIDGE_LUT_MAX_CURVE 65536
 #define DVBRIDGE_LUT_CURVE_ROW 4096
+/* the line by which a .cube that Hades makes itself says that its values are in full range, whatever the caller says of
+ * the files that do not (the format has no word for it: to any other program it is a comment) */
+#define DVBRIDGE_LUT_FULL_RANGE "# LibreELEC Hades: full range"
 
 struct dvbridge_lut {
     /* the LUT as libplacebo takes it: size (N, N, N), data (N^3 RGB floats, red fastest), signature (of the
@@ -104,7 +109,7 @@ struct dvbridge_lut {
     enum dvbridge_lut_format format;
     int size;
     struct dvbridge_lut_range in, out;
-    /* the range was said by the file (madVR's parameters), not taken from the caller */
+    /* the range was said by the file (madVR's parameters, or DVBRIDGE_LUT_FULL_RANGE), not taken from the caller */
     bool range_declared;
     /* a .3dl of Nuke's shaper: the grid's last interval is shorter; the code where it starts (shaper_knee, of
      * [0, 1] of the input) */

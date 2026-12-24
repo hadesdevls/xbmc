@@ -590,6 +590,16 @@ public:
   //! again (any thread)
   void ShowLutHalf(std::chrono::milliseconds lasts);
   bool LutHalf() const;
+  //! Hades: ... what became of it in the video that plays (any thread). made: a renderer has decided
+  struct LutTold
+  {
+    bool made = false;
+    DISPLAY_LUT::Kind kind = DISPLAY_LUT::Kind::SDR;
+    DISPLAY_LUT::Reason why = DISPLAY_LUT::Reason::NONE;
+    std::string path;
+    std::string detail; //!< OTHER_KIND, UNREADABLE, GPU_FAILED: why, in English
+  };
+  LutTold LutNow() const;
   //! Hades: HDR10 mapped by its own scene, measured (videoscreen.hadeshdr10scenes,
   //! dvbridge_scene_map.h), as the setting was when the video started (any thread)
   bool SceneMappingWanted() const { return m_sceneWanted.load(std::memory_order_relaxed); }

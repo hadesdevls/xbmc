@@ -273,6 +273,21 @@ public:
     return true;
   }
 
+  //! Takes a file that was deleted from every display that had it; whether any had
+  bool Forget(const std::string& path)
+  {
+    return std::erase_if(m_luts, [&path](const auto& e) { return std::get<2>(e) == path; }) > 0;
+  }
+
+  //! The files of all the displays, one after another
+  std::vector<std::string> Paths() const
+  {
+    std::vector<std::string> paths;
+    for (const auto& e : m_luts)
+      paths.push_back(std::get<2>(e));
+    return paths;
+  }
+
 private:
   void Put(const std::string& key, Kind kind, const std::string& path)
   {

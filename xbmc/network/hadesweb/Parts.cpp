@@ -152,6 +152,8 @@ void Step(int way, const CAnswer& answer)
     return answer(TryAgain(to.front().first, to.front().second));
   if (to.front().first == PROFILES_CHANGED)
     return answer(ProfilesAgain(to.front().second));
+  if (to.front().first == CALIBRATION_CHANGED)
+    return answer(CalibrationAgain(to.front().second));
   const Result can = CheckSettings(to);
   answer(can);
   if (can == Result::DONE)

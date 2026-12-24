@@ -6163,6 +6163,21 @@ std::string CWinSystemGbm::DisplayLutKey() const
   return DisplayModeKey();
 }
 
+std::vector<std::string> CWinSystemGbm::DisplayLutPaths()
+{
+  std::unique_lock lock(m_displayLutsLock);
+  ReadDisplayLuts();
+  return m_displayLuts.Paths();
+}
+
+void CWinSystemGbm::ForgetDisplayLut(const std::string& path)
+{
+  std::unique_lock lock(m_displayLutsLock);
+  ReadDisplayLuts();
+  if (m_displayLuts.Forget(path))
+    WriteDisplayLuts();
+}
+
 void CWinSystemGbm::DisplayLutsFollow(const std::string& key)
 {
   if (key.empty())
