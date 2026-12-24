@@ -40,38 +40,51 @@ inline std::string IntelFamily(const std::string& glRenderer)
   return end == std::string::npos ? "" : glRenderer.substr(open + 1, end - open - 1);
 }
 
+//! radeonsi with its compiler ACO, every generation of GPU that it drives
+inline bool RadeonsiAco(const std::string& glRenderer)
+{
+  return glRenderer.find("(radeonsi, ") != std::string::npos &&
+         glRenderer.find(", ACO, ") != std::string::npos;
+}
+
+//! iris, which drives Gen8 (Broadwell) and later; not crocus, which drives what came before
+inline bool Iris(const std::string& glVendor, const std::string& glRenderer)
+{
+  if (glVendor != "Intel" || glRenderer.rfind("Mesa Intel", 0) != 0)
+    return false;
+  const std::string family = IntelFamily(glRenderer);
+  static const char* const BEFORE_GEN8[] = {"HSW", "IVB", "BYT", "SNB", "ILK",
+                                            "ELK", "CTG", "BW",  "CL"};
+  for (const char* old : BEFORE_GEN8)
+    if (family == old)
+      return false;
+  return !family.empty();
+}
+
 /*!
  * \brief Whether the compiler of this GPU's driver makes the composer's program with the table
  * lighter than the one that computes every term
  *
  * Read from the compilers themselves, on Mesa 26.3 with its drivers' shims (no GPU), for the
  * composer's chroma pass of a profile 7 stream with MMR of order 3 on its chroma:
- *  - radeonsi with ACO, every generation read (GCN 3 to RDNA 4): about a fifth fewer
- *    instructions, fewer vector registers (96 to 72 on RDNA 2, 128 to 84 on GCN), and so more waves
- *    at once on each SIMD (5 to 7 on RDNA 1 and 2 and Phoenix, 8 to 9 on RDNA 3 and 4, 2 to 3 on
- *    GCN), for 6 more reads of a texture out of 24;
- *  - iris from Gen9 (Skylake, Kaby Lake, Gemini Lake) to Xe-HPG (DG2, Meteor Lake): about a fifth
- *    fewer instructions, and the program then also fits 16 pixels at once (SIMD16), which without the
- *    table only took 8;
- *  - not Broadwell (Gen8), where both fit 16 pixels at once and the estimated cycles were the same,
- *    nor the generations of crocus (Haswell and before), of which nothing was read.
+ *  - radeonsi with ACO: 229 operations in place of 620, with the table's arithmetic in integers
+ *    (IntegersHere()), for 6 more reads of a texture;
+ *  - iris: from Gen9 (Skylake) on, about 400 instructions for 16 pixels at once in place of 560 to
+ *    660 for 8, a third of the work; on Broadwell (Gen8) 418 in place of 571, both for 16.
  * Nothing could be read of NVIDIA's compiler (dvpasstimes measures it on the GPU), nor of other
  * drivers: there it is not chosen.
  */
 inline bool LighterHere(const std::string& glVendor, const std::string& glRenderer)
 {
-  if (glRenderer.find("(radeonsi, ") != std::string::npos &&
-      glRenderer.find(", ACO, ") != std::string::npos)
-    return true;
-  if (glVendor != "Intel" || glRenderer.rfind("Mesa Intel", 0) != 0)
-    return false;
-  const std::string family = IntelFamily(glRenderer);
-  static const char* const BEFORE_GEN9[] = {"BDW", "CHV", "BSW", "HSW", "IVB", "BYT",
-                                            "SNB", "ILK", "ELK", "CTG", "BW",  "CL"};
-  for (const char* old : BEFORE_GEN9)
-    if (family == old)
-      return false;
-  return !family.empty();
+  return RadeonsiAco(glRenderer) || Iris(glVendor, glRenderer);
+}
+
+//! Whether that table's arithmetic is the lighter one in integers (dvbridge_render_use_mmr_integers():
+//! the same planes): ACO knows which products fit the GPU's multiplier of 24 bits, as fast as that of
+//! floats (229 operations in place of 358); the others multiply integers in several instructions
+inline bool IntegersHere(const std::string& glRenderer)
+{
+  return RadeonsiAco(glRenderer);
 }
 
 //! The choice: what advancedsettings.xml says where it says something (asked), else the table

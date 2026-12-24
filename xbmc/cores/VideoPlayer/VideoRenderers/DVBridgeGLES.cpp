@@ -2543,11 +2543,11 @@ void CDVBridgeGLES::UseGamutSetting()
 // Hades: the composer maps the chroma by MMR with a table for each of its three samples
 // (dvbridge_render_use_mmr_table()): the same pictures, bit for bit. As advancedsettings.xml says
 // (<video><dvmmrtable>true</dvmmrtable></video>, or false), else where the compiler of this GPU's
-// driver makes the table's program the lighter one (DVMmrTableChoice.h: radeonsi, and iris from
-// Gen9 on); elsewhere every term is computed, as before. With dvpasstimes the composer's chroma pass
-// is timed apart ("DV composer: chroma (CCM 001 5.4, MMR table)"); with dvverify the frames are
-// checked against the composer that computes every term (the reference of the check never takes the
-// table).
+// driver makes the table's program the lighter one (DVMmrTableChoice.h: radeonsi, where its
+// arithmetic is of integers, and iris); elsewhere every term is computed, as before. With dvpasstimes
+// the composer's chroma pass is timed apart ("DV composer: chroma (CCM 001 5.4, MMR table)"); with
+// dvverify the frames are checked against the composer that computes every term (the reference of the
+// check never takes the table).
 void CDVBridgeGLES::UseMmrTableSetting()
 {
   const auto settings = CServiceBroker::GetSettingsComponent();
@@ -2558,6 +2558,7 @@ void CDVBridgeGLES::UseMmrTableSetting()
   const TABLE::Why why = TABLE::Choose(advanced->m_videoDVMmrTableAsked, advanced->m_videoDVMmrTable,
                                       GLText(GL_VENDOR), GLText(GL_RENDERER));
   dvbridge_render_use_mmr_table(m_renderer, TABLE::Used(why));
+  dvbridge_render_use_mmr_integers(m_renderer, TABLE::IntegersHere(GLText(GL_RENDERER)));
   if (why == TABLE::Why::NOT_MEASURED)
     return;
   if (why == TABLE::Why::ASKED_OFF)

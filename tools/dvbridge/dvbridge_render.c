@@ -278,7 +278,7 @@ struct dvbridge_renderer {
      * (dvbridge_render_use_ccm_composer()) */
     bool legacy_composer;
     /* Hades: the MMR of the chroma with a table per axis (dvbridge_render_use_mmr_table()) */
-    bool mmr_table;
+    bool mmr_table, mmr_integers;
     /* Hades: the transfer of the base layer (dvbridge_render_set_base_transfer(), DVBRIDGE_BASE_*); the
      * last render of a picture whose base layer is not in PQ was not composed (base_refused: its
      * transfer, else DVBRIDGE_BASE_PQ) */
@@ -1424,6 +1424,9 @@ static struct pl_render_params base_params(const struct dvbridge_renderer *r, bo
     params.dovi_ccm_bl_transfer = base_transfer(r);
 #ifdef PL_DOVI_CCM_MMR_TABLE
     params.dovi_ccm_mmr_table = r->mmr_table;
+#if PL_DOVI_CCM_MMR_TABLE >= 2
+    params.dovi_ccm_mmr_ints = r->mmr_integers;
+#endif
 #endif
     params.dovi_ccm_composed = composed;
     step_down(&params, level);
@@ -5392,6 +5395,12 @@ void dvbridge_render_use_mmr_table(struct dvbridge_renderer *r, bool use)
         r->mmr_table = use;
 }
 
+void dvbridge_render_use_mmr_integers(struct dvbridge_renderer *r, bool use)
+{
+    if (r)
+        r->mmr_integers = use;
+}
+
 bool dvbridge_render_mmr_table(const struct dvbridge_renderer *r)
 {
 #ifdef PL_DOVI_CCM_MMR_TABLE
@@ -5539,6 +5548,7 @@ bool dvbridge_render_aside(struct dvbridge_renderer *aside, const struct dvbridg
     aside->step = main->step;
     aside->legacy_composer = main->legacy_composer;
     aside->mmr_table = main->mmr_table;
+    aside->mmr_integers = main->mmr_integers;
     aside->gamut_asked = main->gamut_asked;
     aside->gamut_fine_failed = main->gamut_fine_failed;
     aside->low_latency = false;

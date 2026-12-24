@@ -677,6 +677,11 @@ void dvbridge_render_use_ccm_composer(struct dvbridge_renderer *renderer, bool u
  * Without libplacebo's switch it does nothing. */
 void dvbridge_render_use_mmr_table(struct dvbridge_renderer *renderer, bool use);
 bool dvbridge_render_mmr_table(const struct dvbridge_renderer *renderer);
+/* Hades: ... with the arithmetic of that table in integers of up to 24 bits instead of in floats
+ * (pl_render_params.dovi_ccm_mmr_ints): the same planes, by the lighter program for a GPU that multiplies
+ * such integers as fast as floats. False by default; nothing without the table. */
+#define DVBRIDGE_RENDER_MMR_INTEGERS 1
+void dvbridge_render_use_mmr_integers(struct dvbridge_renderer *renderer, bool use);
 /* Hades: how the picture of the last render was composed, which is not always what was asked for
  * (dvbridge_render_use_ccm_composer()): DVBRIDGE_COMPOSED_CCM as the composer of ETSI GS CCM 001
  * composes it; DVBRIDGE_COMPOSED_RESHAPING by libplacebo's own reshaping, which the setting asks for,
