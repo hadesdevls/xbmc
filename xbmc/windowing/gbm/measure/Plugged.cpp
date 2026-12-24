@@ -27,8 +27,9 @@ struct Model
 };
 
 // Those of hades-meter (LibreELEC's packages/mediacenter/hades-meter, meters.c)
-constexpr std::array<Model, 8> MODELS{{
+constexpr std::array<Model, 9> MODELS{{
     {"0765:5020", "i1Display, ColorChecker Display, ColorMunki Display"},
+    {"085c:0300", "Spyder3"},
     {"085c:0400", "Spyder4"},
     {"085c:0500", "Spyder5"},
     {"085c:0a00", "SpyderX"},

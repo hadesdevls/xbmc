@@ -184,6 +184,7 @@ struct State
   std::vector<std::string> plugged;
   bool codes = false; //!< there are codes kept, for the meters that ask for them
   std::string meter; //!< the name of the one that is open
+  bool alike = false; //!< it reads every display in the same way (CMeterLink::Meter::alike)
   bool must = false; //!< it is covered first
   double light = -1.0; //!< AIM: what it reads, cd/m2
   bool steady = false;
@@ -213,6 +214,9 @@ struct State
   bool advanced = false; //!< AMOUNT: what few people change is seen
   bool readings = false; //!< there is something to say in a report
   std::string report; //!< the name of the file that was written; "-": it could not be
+
+  //! The greys alone are corrected, to the white that the display has (Wanted::ownWhite)
+  bool Own() const { return alike && kind != "file"; }
 };
 
 class CGuide
@@ -233,7 +237,7 @@ public:
   //! The colours that are compared, half and half
   static const std::vector<Vec>& Compared(bool hdr);
   //! Readings that a measurement takes, more or less: for the time that is left
-  static int Readings(Amount amount, bool hdr, int colours);
+  static int Readings(Amount amount, bool hdr, int colours, bool own = false);
 
 private:
   friend class CGuideBench;

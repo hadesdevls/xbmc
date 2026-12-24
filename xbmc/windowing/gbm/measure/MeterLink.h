@@ -47,6 +47,9 @@ public:
     bool ambient = false; //!< it reads the light of the room
     //! it can be told the light of a display (a .ccss), not only a matrix for one (a .ccmx)
     bool lights = false;
+    //! it reads every display in the same way, and can be told of none (a Spyder3): what it says of a
+    //! colour may be far off, but with a matrix (Wanted::ownWhite)
+    bool alike = false;
   };
   struct Type
   {

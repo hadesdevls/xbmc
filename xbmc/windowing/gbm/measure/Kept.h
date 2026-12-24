@@ -58,6 +58,9 @@ struct Keeping
   bool colours = false;
 };
 
+//! ... of a result, but for the paths of its corrections. \param hasHdr the display takes HDR: its colours are those of HDR
+Keeping KeepingOf(const Result& result, const Wanted& wanted, bool adapts, bool hasHdr);
+
 //! The settings of it: those that are written, and nothing else is
 Values SettingsOf(const Keeping& keeping);
 //! ... all those that it may write, for a kind of picture

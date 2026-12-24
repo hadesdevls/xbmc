@@ -410,14 +410,7 @@ public:
 
   std::string Keep(const Result& result, const Wanted& wanted, bool adapts, const std::string& kind) override
   {
-    Keeping keeping;
-    keeping.hdr = wanted.transfer == Transfer::PQ;
-    keeping.facts = result.facts;
-    keeping.white = result.white;
-    keeping.transfer = wanted.transfer;
-    keeping.corrected = result.Better();
-    keeping.adapts = adapts;
-    keeping.colours = keeping.hdr || !Display().hdr.empty();
+    Keeping keeping = KeepingOf(result, wanted, adapts, Display().hdr.empty());
 
     const std::string name = StringUtils::Format("{} {} {}", Display().name, keeping.hdr ? "HDR" : "SDR", Date());
     std::vector<std::string> written;

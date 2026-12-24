@@ -330,6 +330,7 @@ std::string CMeterLink::Greet(bool codes)
     {
       if (m_chosen.empty())
         m_chosen = m_types[number].word;
+      m_meter.alike = !m_meter.lights && m_types.size() == 1 && m_types.front().word == "any";
       return {};
     }
     const std::string_view word = Word(rest);

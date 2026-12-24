@@ -4664,6 +4664,38 @@ msgctxt "#67280"
 msgid "Measure your display with a colour meter, correct it with a 3D LUT or by hand, see test patterns, adjust films to your taste, and tell Hades the shape of your screen."
 msgstr "Mide tu pantalla con un medidor de color, corrígela con una 3D LUT o a mano, mira patrones de prueba, ajusta las películas a tu gusto y dile a Hades qué forma tiene tu pantalla."
 
+msgctxt "#67281"
+msgid "What this meter corrects"
+msgstr "Qué corrige este medidor"
+
+msgctxt "#67282"
+msgid "It sees whether all the greys have the same tint, and how bright each one is: that is what it corrects. Which white and which colours your display has, it cannot say: the white hardly changes, and the colours stay as they are."
+msgstr "Ve si todos los grises tienen el mismo tinte, y cuánto brilla cada uno: eso es lo que corrige. Qué blanco y qué colores tiene tu pantalla no lo sabe decir: el blanco casi no cambia, y los colores se quedan como están."
+
+msgctxt "#67283"
+msgid "With a correction file (.ccmx) made for this meter and a display like yours, it corrects all of it. You can give it to Hades from its page in a browser."
+msgstr "Con un archivo de corrección (.ccmx) hecho para este medidor y una pantalla como la tuya, corrige todo. Se lo puedes dar a Hades desde su página en un navegador."
+
+msgctxt "#67284"
+msgid "It corrects greys and brightness, and takes longer than others."
+msgstr "Corrige los grises y el brillo, y tarda más que otros."
+
+msgctxt "#67285"
+msgid "Writes down the brightness and the black of your display. It corrects nothing."
+msgstr "Anota el brillo y el negro de tu pantalla. No corrige nada."
+
+msgctxt "#67286"
+msgid "The greys take the tint of your display's white, and shadows and lights go where they should."
+msgstr "Los grises toman el tinte del blanco de tu pantalla, y las sombras y las luces van a su sitio."
+
+msgctxt "#67287"
+msgid "Against your display's own white. Its colours are not corrected."
+msgstr "Frente al blanco de tu pantalla. Sus colores no se corrigen."
+
+msgctxt "#67288"
+msgid "That file does not go with this meter. Choose another one, or go on without it."
+msgstr "Ese archivo no va con este medidor. Elige otro, o sigue sin él."
+
 msgctxt "#67411"
 msgid "equalizer"
 msgstr "ecualizador"

@@ -98,8 +98,9 @@ unsigned int WhyNot(const std::string& word)
 
 std::string Models()
 {
-  return "i1Display Pro, i1Display Pro Plus, ColorMunki Display, Calibrite Display (Pro HL, Plus HL, SL), Spyder4, "
-         "Spyder5, SpyderX, SpyderX2, Spyder 2024, ColorHug, ColorHug2";
+  return "i1Display Pro, i1Display Pro Plus, ColorMunki Display, Calibrite Display (Pro HL, Plus "
+         "HL, SL), "
+         "Spyder 3, 4, 5, X, X2, 2024, ColorHug, ColorHug2";
 }
 
 Sheet SheetOf(const State& s, const Words& w, char mark)
@@ -123,8 +124,13 @@ Sheet SheetOf(const State& s, const Words& w, char mark)
       else
       {
         // (a Spyder4 or a Spyder5 has other filters: tools/regress/hades-meter/lights_check.py measures it)
-        const bool less = s.plugged.front() == "Spyder4" || s.plugged.front() == "Spyder5";
-        out.text = Put(w(67043), s.plugged.front()) + (less ? "\n" + w(67199) : "") + "\n\n" + w(67042);
+        const bool less = s.plugged.front() == "Spyder4" || s.plugged.front() == "Spyder5",
+                   alike = s.plugged.front() == "Spyder3";
+        out.text = Put(w(67043), s.plugged.front()) +
+                   (less    ? "\n" + w(67199)
+                    : alike ? "\n" + w(67284)
+                            : "") +
+                   "\n\n" + w(67042);
         add(Press::NEXT, w(START));
       }
       for (const int which : {0, 1})
@@ -195,14 +201,18 @@ Sheet SheetOf(const State& s, const Words& w, char mark)
       break;
     case Step::KIND:
     {
-      out.title = w(67066);
-      out.text = w(67067);
-      for (size_t i = 0; i < CMeterLink::KINDS.size(); ++i)
+      out.title = w(s.alike ? 67281 : 67066);
+      out.text = w(s.alike ? 67282 : 67067);
+      if (s.alike)
+        out.note = w(67283);
+      for (size_t i = 0; !s.alike && i < CMeterLink::KINDS.size(); ++i)
       {
         const std::string name = w(67068 + static_cast<unsigned int>(i));
         add(Press::PICK, name.substr(0, name.find(" (")), static_cast<int>(i), InBrackets(name)).is = s.kind == CMeterLink::KINDS[i];
       }
-      add(Press::PICK, w(67079), static_cast<int>(CMeterLink::KINDS.size()), w(67080)).is = s.kind == "any";
+      add(Press::PICK, w(s.alike ? NEXT : 67079), static_cast<int>(CMeterLink::KINDS.size()),
+          s.alike ? "" : w(67080))
+          .is = s.kind == "any";
       for (const std::string& name : s.files)
       {
         Choice& one = add(Press::FILE, name, 0, w(67081));
@@ -235,8 +245,10 @@ Sheet SheetOf(const State& s, const Words& w, char mark)
     {
       out.title = w(67090);
       static constexpr std::array NAMES{67092U, 67094U, 67096U};
-      for (unsigned int i = 0; i < 3; ++i)
-        add(Press::PICK, w(NAMES[i]), static_cast<int>(i), w(NAMES[i] + 1) + ' ' + Put(w(67091), Minutes(s.minutes[i])));
+      static constexpr std::array OWN{67285U, 67286U};
+      for (unsigned int i = 0; i < (s.Own() ? 2 : 3); ++i)
+        add(Press::PICK, w(NAMES[i]), static_cast<int>(i),
+            w(s.Own() ? OWN[i] : NAMES[i] + 1) + ' ' + Put(w(67091), Minutes(s.minutes[i])));
       out.first = static_cast<size_t>(s.amount);
       if (!s.advanced)
         add(Press::ADVANCED, w(ADVANCED));
@@ -248,7 +260,9 @@ Sheet SheetOf(const State& s, const Words& w, char mark)
           return at == all.end() || at + 1 == all.end() ? *all.begin() : *(at + 1);
         };
         out.first = out.choices.size();
-        add(Press::COLOURS, w(67098), next(s.colours, {60, 120, 240})).value = std::to_string(s.colours);
+        if (!s.Own())
+          add(Press::COLOURS, w(67098), next(s.colours, {60, 120, 240})).value =
+              std::to_string(s.colours);
         add(Press::WINDOW, w(67099), next(s.window, {5, 10, 18})).value = std::to_string(s.window) + " %";
         if (!s.hdr)
           add(Press::GAMMA, w(GAMMA), next(s.gamma, {0, 1, 2})).value = s.gamma == 0 ? "BT.1886" : s.gamma == 1 ? "2.2" : "2.4";
@@ -277,14 +291,15 @@ Sheet SheetOf(const State& s, const Words& w, char mark)
       break;
     case Step::RESULT:
     {
-      const bool looked = s.amount == Amount::LOOK, better = s.result.Better();
-      // (one that no correction made better is not right for that)
-      out.title = w(better ? 67159 : looked || s.result.before.mean > RIGHT ? 67162 : 67160);
-      out.text = looked || better ? "" : w(67161);
+      const bool looked = s.amount == Amount::LOOK, better = s.result.Better(), own = s.Own();
+      // (one that no correction made better is not right for that; and nor is one whose colours nobody can say)
+      out.title = w(better ? 67159 : looked || own || s.result.before.mean > RIGHT ? 67162 : 67160);
+      out.text = looked || better ? own ? w(67287) : "" : w(67161);
       const auto far = [&](unsigned int name, const Error& before, const Error& after)
       { out.numbers.push_back({w(name), figure(before.mean, 1), better ? figure(after.mean, 1) : ""}); };
-      far(67163, s.result.before, s.result.after);
-      if (!looked)
+      if (!own)
+        far(67163, s.result.before, s.result.after);
+      if (!looked || own)
         far(67164, s.result.greysBefore, s.result.greysAfter);
       out.numbers.push_back({w(67166), light(s.facts.white) + " cd/m²", better ? light(s.result.white) + " cd/m²" : ""});
       out.numbers.push_back({w(BLACK), light(s.facts.black[1]) + " cd/m²", ""});
@@ -326,7 +341,7 @@ Sheet SheetOf(const State& s, const Words& w, char mark)
       break;
     case Step::TROUBLE:
       out.title = w(67180);
-      out.text = w(WhatOf(s.trouble));
+      out.text = w(s.alike && s.trouble == "file" ? 67288 : WhatOf(s.trouble));
       add(Press::AGAIN, w(AGAIN));
       add(Press::BACK, w(PREVIOUS));
       if (s.readings && report)

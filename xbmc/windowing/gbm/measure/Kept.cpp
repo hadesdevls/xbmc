@@ -91,6 +91,20 @@ const std::vector<std::string_view>& SettingsFor(bool hdr)
   return hdr ? high : sdr;
 }
 
+Keeping KeepingOf(const Result& result, const Wanted& wanted, bool adapts, bool hasHdr)
+{
+  Keeping keeping;
+  keeping.hdr = wanted.transfer == Transfer::PQ;
+  keeping.facts = result.facts;
+  keeping.white = result.white;
+  keeping.transfer = wanted.transfer;
+  keeping.corrected = result.Better();
+  keeping.adapts = adapts;
+  // (a meter that cannot say which colours they are is no reason to change what there is)
+  keeping.colours = !wanted.ownWhite && (keeping.hdr || !hasHdr);
+  return keeping;
+}
+
 Values SettingsOf(const Keeping& k)
 {
   Values out;

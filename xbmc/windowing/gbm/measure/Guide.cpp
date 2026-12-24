@@ -432,6 +432,7 @@ Step CGuide::Connect()
       {
         state.meter = meter.name;
         state.must = meter.black == CMeterLink::Meter::Black::MUST;
+        state.alike = meter.alike;
         state.kind.clear();
         state.file.clear();
       });
@@ -575,6 +576,7 @@ Step CGuide::Kind()
       return Step::CLOSED;
     if (pressed.what == Press::BACK)
       return Step::AIMED;
+    const int unknown = static_cast<int>(CMeterLink::KINDS.size());
     std::string word, kind, file;
     if (pressed.what == Press::FILE)
     {
@@ -586,9 +588,9 @@ Step CGuide::Kind()
       Enter(Step::BUSY);
       word = m_world.File(file, data) ? m_meter.Correct(data) : "file";
     }
-    else if (pressed.number >= 0 && pressed.number <= static_cast<int>(CMeterLink::KINDS.size()))
+    else if (pressed.number >= (Now().alike ? unknown : 0) && pressed.number <= unknown)
     {
-      kind = pressed.number == static_cast<int>(CMeterLink::KINDS.size())
+      kind = pressed.number == unknown
                  ? "any"
                  : std::string(CMeterLink::KINDS[static_cast<size_t>(pressed.number)]);
       Enter(Step::BUSY);
@@ -613,6 +615,8 @@ Step CGuide::Kind()
         {
           state.kind = kind;
           state.file = file;
+          if (state.alike)
+            state.amount = state.Own() ? Amount::GREYS : Amount::ALL;
         });
     return Step::SIGNAL;
   }
@@ -653,11 +657,13 @@ Step CGuide::Mode()
   return what == Press::NEXT ? Step::AMOUNT : what == Press::BACK ? Step::SIGNAL : Step::CLOSED;
 }
 
-int CGuide::Readings(Amount amount, bool hdr, int colours)
+int CGuide::Readings(Amount amount, bool hdr, int colours, bool own)
 {
   // (of displays that are not there: hades-meter in tools/regress of LibreELEC)
   if (amount == Amount::LOOK)
     return 55;
+  if (own)
+    return hdr ? 240 : 230;
   const int greys = hdr ? 170 : 160;
   return amount == Amount::GREYS ? greys : greys + 40 + colours * 11 / 10;
 }
@@ -673,8 +679,14 @@ Step CGuide::HowMuch()
           // (a reading waits for the display, and the dark ones take longer: by how much, the check has seen)
           const Facts& facts = state.facts;
           const double each = 0.1 + 0.9 * m_bright + 0.09 * facts.seconds + 0.55 * facts.rise + 0.5 * facts.fade;
+          // (one that corrects to the white of the display leaves the darkest ones out: CCalibration)
           for (size_t i = 0; i < state.minutes.size(); ++i)
-            state.minutes[i] = Readings(static_cast<Amount>(i), state.hdr, state.colours) * each * (i ? 1.0 : 1.2) / 60.0;
+            state.minutes[i] =
+                Readings(static_cast<Amount>(i), state.hdr, state.colours, state.Own()) * each *
+                (i == 0        ? 1.2
+                 : state.Own() ? 0.85
+                               : 1.0) /
+                60.0;
         });
     const Pressed pressed = Wait({Press::PICK, Press::BACK, Press::COLOURS, Press::WINDOW, Press::GAMMA, Press::ADVANCED});
     if (pressed.what == Press::CLOSE)
@@ -682,7 +694,8 @@ Step CGuide::HowMuch()
     // (from what few people change, to the list as it was, with what was changed)
     if (pressed.what == Press::BACK && !Now().advanced)
       return Step::MODE;
-    if (pressed.what == Press::PICK && IsOneOf(pressed.number, {0, 1, 2}))
+    if (pressed.what == Press::PICK && IsOneOf(pressed.number, {0, 1, 2}) &&
+        !(pressed.number == 2 && Now().Own()))
     {
       Set([&pressed](State& state) { state.amount = static_cast<Amount>(pressed.number); });
       return Step::READY;
@@ -720,6 +733,7 @@ Wanted CGuide::WantedNow() const
   wanted.gamut = now.hdr ? BT2020 : BT709;
   wanted.colours = now.amount == Amount::ALL ? now.colours : 0;
   wanted.window = now.window / 100.0;
+  wanted.ownWhite = now.Own();
   return wanted;
 }
 
@@ -746,7 +760,7 @@ Step CGuide::Measure()
   Enter(Step::MEASURING);
   m_world.Take({});
   {
-    CGuideBench bench(*this, Step::MEASURING, Readings(now.amount, now.hdr, now.colours),
+    CGuideBench bench(*this, Step::MEASURING, Readings(now.amount, now.hdr, now.colours, now.Own()),
                       now.minutes[static_cast<size_t>(now.amount)] * 60.0);
     CCalibration calibration(bench);
     m_result = now.amount == Amount::LOOK ? calibration.Look(m_wanted) : calibration.Calibrate(m_wanted);
