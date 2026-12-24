@@ -30734,3 +30734,8 @@ msgstr ""
 msgctxt "#60802"
 msgid "None (each setting as it is)"
 msgstr ""
+
+#. Hades: display settings and playback information
+msgctxt "#60713"
+msgid "Test interrupted. The previous result is unchanged."
+msgstr ""

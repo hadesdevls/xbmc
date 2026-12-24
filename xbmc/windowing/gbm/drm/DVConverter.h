@@ -440,6 +440,45 @@ inline const char* TestRefused(const std::optional<uint64_t>& verdict,
   return "";
 }
 
+//! Snapshot before the first dialog. Even a return to the same sink is a different trial.
+struct TestLink
+{
+  uint32_t connector;
+  unsigned int hotplugs;
+  uint64_t changes;
+  std::string converter;
+  std::string display;
+
+  bool Matches(uint32_t port, unsigned int events, uint64_t generation,
+               std::string_view key, std::string_view edid) const
+  {
+    return connector == port && hotplugs == events && changes == generation &&
+           !converter.empty() && converter == key && !display.empty() && display == edid;
+  }
+};
+
+//! The shared dialog may have been replaced or closed while the display was changing.
+inline bool TestAnswer(bool sameDialog, int64_t elapsedMs, bool yes, bool no, bool timedOut)
+{
+  return sameDialog && elapsedMs >= 500 && (timedOut ? !yes : yes != no);
+}
+
+inline const char* TestUnavailable(bool property, const std::optional<uint64_t>& verdict,
+                                    bool identityProperty, bool identified)
+{
+  if (!property)
+    return "the driver does not expose DVBRIDGE_DV_CONVERTER on this output";
+  if (!verdict || *verdict > 3)
+    return "the driver did not return a recognized converter status";
+  if (!*verdict)
+    return "the driver did not identify an eligible active converter on this output";
+  if (!identityProperty)
+    return "the driver does not expose DVBRIDGE_DV_CONVERTER_ID on this output";
+  if (!identified)
+    return "the converter identity is missing or unreadable";
+  return nullptr;
+}
+
 //! The answer of the test: only an explicit Yes, given while native output was on, is a Yes
 inline bool TestConfirmed(bool nativeSeen, bool answeredYes, bool canceled)
 {

@@ -1170,6 +1170,7 @@ protected:
   std::string m_dvConverterText; //!< hades.tv.converter
   std::string m_dvConverterUseText; //!< hades.tv.converterdv
   std::string m_dvConverterSaid; //!< the state that the log said last
+  uint64_t m_dvConverterChanges{0}; //!< output, converter, display or loss of native video, under the lock
   std::atomic<bool> m_dvConverterTrial{false}; //!< the test runs
   std::atomic<bool> m_dvConverterTrialNative{false}; //!< ... and native output went out
   std::string m_dvConverterTrialReason; //!< ... or why not, last (under m_dvConverterLock)
