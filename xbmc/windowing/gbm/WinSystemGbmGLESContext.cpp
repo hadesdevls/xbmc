@@ -1647,8 +1647,8 @@ void CWinSystemGbmGLESContext::PublishDVInfo(bool force)
       const auto sent = CountLevels(d.sent, static_cast<unsigned int>(d.sentCount));
       info["hades.dv.sent"] = DescribeLevels(sent);
       // what of the RPU the display is not sent, the one against the other (the serializer
-      // leaves out L6, the static fallback, and L255, the encoder's own data); "none" when it
-      // is sent all of it
+      // leaves out L6, the static fallback, L255, the encoder's own data, and the blocks of the
+      // levels that CCM 001 reserves, which a display ignores); "none" when it is sent all of it
       std::map<unsigned int, unsigned int> held;
       for (const auto& [level, count] : rpu)
       {

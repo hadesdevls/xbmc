@@ -248,6 +248,12 @@ protected:
     //! Hades: tells the picture in this buffer from every other one, also from one of the same
     //! time (never 0): the same picture is drawn at every refresh, and while paused
     unsigned int doviSerial = 0;
+#ifdef HAVE_DVBRIDGE
+    //! Hades: the duration of a frame of the stream (VideoPicture::iDuration, in the units of
+    //! doviPts); 0 when not known. A gap between presented Dolby Vision frames that is longer
+    //! than 1.5 of it refreshes the scene (dvbridge_set_frame_period()).
+    double doviDuration = 0.0;
+#endif
   };
 
   // YUV decoder textures

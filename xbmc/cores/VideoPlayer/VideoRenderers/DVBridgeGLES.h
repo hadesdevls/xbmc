@@ -27,6 +27,9 @@ public:
     int height;
     dvbridge_gl_plane planes[3];
     double pts;
+    //! Hades: the duration of a frame of the stream, in the units of pts; 0 when not known
+    //! (dvbridge_set_frame_period())
+    double duration;
   };
 
   CDVBridgeGLES() = default;
@@ -148,6 +151,9 @@ public:
 private:
   bool Fail(const char* stage);
   void LogEarlyMask(bool packed);
+  //! Hades: what the renderer noticed of the stream (its level 5 offsets read as those of a
+  //! master, reserved levels left out), once each
+  void LogNotes();
   //! Take the OpenGL errors that earlier drawing left in the context, before libplacebo runs
   //! \param before what runs next, for the log
   void TakeStaleGLErrors(const char* before);

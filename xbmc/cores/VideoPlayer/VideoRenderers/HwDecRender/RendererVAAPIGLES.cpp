@@ -357,6 +357,7 @@ bool CRendererVAAPIGLES::RenderDVBridge(int idx)
   layer.width = m_sourceWidth;
   layer.height = m_sourceHeight;
   layer.pts = buffer.doviPts;
+  layer.duration = buffer.doviDuration;
   for (int p = 0; p < 2; ++p)
   {
     const auto& plane = buffer.fields[FIELD_FULL][p];
