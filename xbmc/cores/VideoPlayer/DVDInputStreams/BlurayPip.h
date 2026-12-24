@@ -605,6 +605,11 @@ struct Choice
   unsigned int audio{0}; //!< from 1
   unsigned int size{0}; //!< see Window()
   Rect part; //!< the part of the picture that a Java program shows, in its pixels; empty: all of it
+  //! What a Java program does with one that has a clock of its own: how many times it started it,
+  //! which is from its beginning, and whether it stopped it or makes it wait where it is
+  unsigned int starts{0};
+  bool stopped{false};
+  bool waits{false};
   float filmGain{1.0f}; //!< what a Java program sets of the mix, as amplitudes
   float commentaryGain{1.0f};
 

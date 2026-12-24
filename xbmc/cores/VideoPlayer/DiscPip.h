@@ -146,6 +146,8 @@ private:
   void Give(File& file, double until, const Film& film);
   //! The time of the player for one of the title
   double PlayerTime(double title, double read) const;
+  //! Now and then, to the disc: where the one with a clock of its own is
+  void TellTime();
 
   CDVDClock& m_clock;
   CDVDOverlayContainer& m_overlays;
@@ -175,6 +177,7 @@ private:
   double m_title{0.0}; //!< the time of the title that was read last
   KODI::DISCPIP::COwnClock m_own;
   bool m_ownAgain{false}; //!< those with a clock of their own are to be read from where it is
+  std::optional<double> m_timeTold; //!< to the disc
   double m_now{0.0}; //!< the player's clock at the last Look()
   bool m_failedTold{false};
 };

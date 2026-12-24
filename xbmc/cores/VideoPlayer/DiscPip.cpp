@@ -45,6 +45,8 @@ constexpr size_t MOST_KEPT{20000};
 constexpr double WITH_FILM{0.5 * DVD_TIME_BASE};
 //! ... and, with a clock of its own, this much before it is due
 constexpr double BEFORE_DUE{2.0 * DVD_TIME_BASE};
+//! The disc is told where that one is no more often than this
+constexpr double TELL{0.25 * DVD_TIME_BASE};
 
 double FromPlaylistTime(int64_t time)
 {
@@ -134,6 +136,13 @@ void CDiscPip::Choose(const State& state)
 
   if (!before.videoOn || before.video != choice.video)
     m_fell = false;
+  if (before.starts != choice.starts)
+  {
+    m_own.Start();
+    OwnAgain(false);
+  }
+  else if (before.waits != choice.waits)
+    OwnAgain(true);
   if (!Offered(m_state, StreamType::VIDEO))
     m_window.reset();
   else if (!m_fell)
@@ -308,7 +317,8 @@ void CDiscPip::OwnAgain(bool held)
 std::vector<CDiscPip::File> CDiscPip::FilesOf(size_t item, Clock clock) const
 {
   std::vector<File> files;
-  if (!m_state.playlist || item >= m_state.playlist->items.size())
+  if (!m_state.playlist || item >= m_state.playlist->items.size() ||
+      (clock == Clock::OWN && m_state.choice.stopped))
     return files;
   const Playlist& playlist{*m_state.playlist};
   const Item& now{playlist.items[item]};
@@ -491,12 +501,17 @@ void CDiscPip::FollowOwn(const Film& film)
     }
   }
   if (!HasFiles(Clock::OWN))
+  {
+    TellTime();
     return;
+  }
 
   bool ready{true};
   for (const File& file : m_files)
     ready &= file.clock != Clock::OWN || (!m_ownAgain && file.reader->Ready());
-  if (!m_own.Look(now, film.inSync && m_normal && m_speed != DVD_PLAYSPEED_PAUSE, ready))
+  const bool goes{film.inSync && m_normal && m_speed != DVD_PLAYSPEED_PAUSE &&
+                  !m_state.choice.waits};
+  if (!m_own.Look(now, goes, ready))
     OwnAgain(true);
   for (File& file : m_files)
   {
@@ -508,6 +523,22 @@ void CDiscPip::FollowOwn(const Film& film)
       Give(file, m_own.Path() + BEFORE_DUE, film);
   }
   m_ownAgain = false;
+  TellTime();
+}
+
+void CDiscPip::TellTime()
+{
+  const bool over{std::ranges::none_of(
+      m_files,
+      [&](const File& file)
+      {
+        return file.clock == Clock::OWN &&
+               (file.repeat || m_own.Path() < FromPlaylistTime(file.segments.back().End()));
+      })};
+  if (over ? !m_timeTold : m_timeTold && std::abs(m_own.Path() - *m_timeTold) < TELL)
+    return;
+  m_timeTold = over ? std::nullopt : std::optional<double>(m_own.Path());
+  m_disc.tell(m_timeTold);
 }
 
 void CDiscPip::Look(const Film& film)

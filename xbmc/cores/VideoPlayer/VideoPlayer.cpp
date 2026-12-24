@@ -3186,10 +3186,12 @@ KODI::DISCPIP::Disc DiscPipDisc(const CDVDInputStream* input)
 #if defined(HAVE_LIBBLURAY)
   if (const auto* disc{dynamic_cast<const CDVDInputStreamBluray*>(input)})
     return {.open = [disc](const std::string& clip) { return disc->OpenPipClip(clip); },
-            .index = [disc](const std::string& clip) { return disc->ReadPipClipInfo(clip); }};
+            .index = [disc](const std::string& clip) { return disc->ReadPipClipInfo(clip); },
+            .tell = [disc](std::optional<double> time) { disc->TellPipTime(time); }};
 #endif
   return {.open = [](const std::string&) { return nullptr; },
-          .index = [](const std::string&) { return std::vector<uint8_t>{}; }};
+          .index = [](const std::string&) { return std::vector<uint8_t>{}; },
+          .tell = [](std::optional<double>) {}};
 }
 } // unnamed namespace
 

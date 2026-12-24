@@ -155,6 +155,8 @@ public:
    */
   std::shared_ptr<CDVDInputStream> OpenPipClip(const std::string& clip) const;
   std::vector<uint8_t> ReadPipClipInfo(const std::string& clip) const;
+  //! Hades: ... and where it is, from its beginning, for a program of the disc; nothing: it is over
+  void TellPipTime(std::optional<double> time) const;
   bool MouseMove(const CPoint &point);
   bool MouseClick(const CPoint &point);
 

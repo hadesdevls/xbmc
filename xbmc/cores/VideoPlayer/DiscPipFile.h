@@ -38,6 +38,8 @@ struct Disc
   std::function<std::shared_ptr<CDVDInputStream>(const std::string& clip)> open;
   //! The bytes of its CLIPINF/nnnnn.clpi
   std::function<std::vector<uint8_t>(const std::string& clip)> index;
+  //! Where a commentary with a clock of its own is, from its beginning; nothing: it does not play
+  std::function<void(std::optional<double>)> tell;
 };
 } // namespace KODI::DISCPIP
 

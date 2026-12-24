@@ -1180,6 +1180,7 @@ void CDVDInputStreamBluray::ProcessEvent() {
   case BD_EVENT_SECONDARY_VIDEO_CLIP_POSITION:
   case BD_EVENT_SECONDARY_VIDEO_CLIP_SIZE:
   case BD_EVENT_AUDIO_GAIN:
+  case BD_EVENT_SECONDARY_VIDEO_CONTROL:
 #endif
     if (m_pipWanted)
       UpdatePip(m_event);
@@ -2433,6 +2434,7 @@ void CDVDInputStreamBluray::ReadPip()
   m_pip.playlist.reset();
   m_pip.tail.reset();
   m_pip.item = 0;
+  m_pip.choice.stopped = m_pip.choice.waits = false;
   m_pipTail.reset();
   const std::string path{StringUtils::Format("BDMV/PLAYLIST/{:05}.mpls", m_playlist)};
   void* data{nullptr};
@@ -2495,6 +2497,13 @@ std::shared_ptr<CDVDInputStream> CDVDInputStreamBluray::OpenPipClip(const std::s
   return stream;
 }
 
+void CDVDInputStreamBluray::TellPipTime(std::optional<double> time) const
+{
+#if defined(BLURAY_GAIN_OVERALL)
+  bd_set_secondary_video_time(m_bd, time ? std::llround(*time * 90000.0 / DVD_TIME_BASE) : -1);
+#endif
+}
+
 std::vector<uint8_t> CDVDInputStreamBluray::ReadPipClipInfo(const std::string& clip) const
 {
   std::vector<uint8_t> info;
@@ -2543,6 +2552,11 @@ void CDVDInputStreamBluray::UpdatePip(const BD_EVENT& event)
       choice.part = {static_cast<int>(m_pipClipPosition >> 16),
                      static_cast<int>(m_pipClipPosition & 0xFFFF),
                      static_cast<int>(event.param >> 16), static_cast<int>(event.param & 0xFFFF)};
+      break;
+    case BD_EVENT_SECONDARY_VIDEO_CONTROL:
+      choice.starts += event.param == BLURAY_PIP_START ? 1 : 0;
+      choice.stopped = event.param == BLURAY_PIP_STOP;
+      choice.waits = event.param == BLURAY_PIP_PAUSE;
       break;
     case BD_EVENT_AUDIO_GAIN:
     {
