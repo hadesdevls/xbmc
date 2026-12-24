@@ -534,20 +534,22 @@ bool CDisplayInfo::IsValid() const
   if (!m_info)
     return false;
 
+  // Hades: what libdisplay-info says of an EDID that does not follow CTA-861 or HDMI is a quirk of
+  // the device's EDID (a deprecated bit set, a flag that contradicts another), which it reads as the
+  // standard says and parsing goes on: no fault of the display, of its link or of Kodi, so not a
+  // warning. (An EDID that cannot be read at all gives no m_info, above.)
   const char* error = di_info_get_failure_msg(m_info.get());
   if (error)
   {
-    CLog::Log(LOGWARNING, "[display-info] EDID parser warnings:");
-    CLog::Log(LOGWARNING, "[display-info] ----------------------------------------------");
-
+    CLog::Log(LOGINFO, "[display-info] quirks of this device's EDID, where it does not follow CTA-861 "
+                       "or HDMI; each is read as the standard says, and none is a fault:");
     std::vector<std::string> lines = StringUtils::Split(error, "\n");
 
     for (const auto& line : lines)
     {
-      CLog::Log(LOGWARNING, "[display-info] {}", line);
+      if (!line.empty())
+        CLog::Log(LOGINFO, "[display-info]   {}", line);
     }
-
-    CLog::Log(LOGWARNING, "[display-info] ----------------------------------------------");
   }
 
   return true;
