@@ -67,6 +67,15 @@ inline bool Reaches(Route route, std::string_view setting)
         return true;
     return false;
   };
+  // (3.0) the picture by hand: the film's own colour wherever Hades has the picture in its hands (of what it draws as it
+  // is, SDR alone: whoever asks for a film knows which); the shape of the curve wherever it maps; the times of the scenes
+  // and the peak of the film where it maps HDR10
+  if (setting.starts_with("hadessat") || setting.starts_with("hadeshue"))
+    return route != Route::HDR_TUNNEL && route != Route::DV_STANDARD;
+  if (setting.starts_with("hadesmap") || setting == "hadescurve")
+    return route != Route::HDR_TUNNEL && route != Route::DV_STANDARD && route != Route::AS_IT_IS;
+  if (setting.starts_with("hadesscene") || setting == "hadesfilmpeak")
+    return route == Route::UNKNOWN || route == Route::HDR10_ADAPTED || route == Route::HDR_AS_SDR;
   switch (route)
   {
     case Route::UNKNOWN:

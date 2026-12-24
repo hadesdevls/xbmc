@@ -37,6 +37,8 @@
 #include "settings/SettingsComponent.h"
 #include "settings/dialogs/GUIDialogSettingsBase.h"
 #include "settings/lib/Setting.h"
+#include "settings/lib/SettingDefinitions.h"
+#include "settings/windows/GUIControlSettings.h"
 #include "storage/MediaManager.h"
 #include "utils/Digest.h"
 #include "utils/DisplayIdentity.h"
@@ -168,6 +170,20 @@ std::optional<int> CurrentOf(const CSettings& settings, const std::string& id)
   return std::nullopt;
 }
 
+//! (3.0) The values of a setting whose options are made as they are asked for (the curves that the user drew, times); empty:
+//! not one of those. Of a copy: asking for them can change the one that is asked
+std::vector<std::pair<std::string, int>> DynamicOptions(const CSettingInt& setting)
+{
+  std::vector<std::pair<std::string, int>> out;
+  if (setting.GetOptionsType() != SettingOptionsType::Dynamic)
+    return out;
+  const auto copy = std::static_pointer_cast<CSettingInt>(setting.Clone(setting.GetId()));
+  copy->SetCallback(nullptr);
+  for (const auto& option : copy->UpdateDynamicOptions())
+    out.emplace_back(option.label, option.value);
+  return out;
+}
+
 //! Whether a value is one that the setting offers: its options, or its minimum and maximum on its step
 //! (as the settings window steps through them); a boolean takes 0 and 1
 bool ValidFor(const CSettings& settings, const std::string& id, int value)
@@ -182,6 +198,12 @@ bool ValidFor(const CSettings& settings, const std::string& id, int value)
   const auto si = std::static_pointer_cast<CSettingInt>(s);
   if (!si->CheckValidity(value))
     return false;
+  // (3.0: one whose values are made as they are asked for: within what it can be, also where it is not offered now, such
+  // as a curve that was deleted, which the picture goes without)
+  if (si->GetOptionsType() == SettingOptionsType::Dynamic)
+    return id == CSettings::SETTING_VIDEOSCREEN_HADESCURVE      ? value >= 0 && value <= 999
+           : id == CSettings::SETTING_VIDEOSCREEN_HADESFILMPEAK ? value == 0 || (value >= 100 && value <= 10000)
+                                                                : value >= 0 && value <= 100;
   return !si->GetTranslatableOptions().empty() || si->GetStep() <= 1 ||
          (value - si->GetMinimum()) % si->GetStep() == 0;
 }
@@ -693,6 +715,15 @@ std::string ValueName(const CSettings& settings, const std::string& id, int valu
          std::static_pointer_cast<CSettingInt>(s)->GetTranslatableOptions())
       if (o.value == value)
         return Label(o.label);
+    for (const auto& [name, offered] : DynamicOptions(*std::static_pointer_cast<const CSettingInt>(s)))
+      if (offered == value)
+        return name;
+    // (3.0: a slider, as the settings window writes it)
+    if (std::dynamic_pointer_cast<const CSettingControlSlider>(s->GetControl()))
+    {
+      const auto si = std::static_pointer_cast<const CSettingInt>(s);
+      return CGUIControlSliderSetting::GetText(s, value, si->GetMinimum(), si->GetStep(), si->GetMaximum(), nullptr);
+    }
     const auto spinner = std::dynamic_pointer_cast<const CSettingControlSpinner>(s->GetControl());
     if (spinner && spinner->GetFormatLabel() > -1)
       return StringUtils::Format(Label(spinner->GetFormatLabel()), value);
@@ -1000,12 +1031,26 @@ std::optional<int> ChooseValue(const CSettings& settings, const std::string& id,
     const int chosen = Choose(SettingName(settings, id), items, selected);
     return chosen < 0 ? std::nullopt : std::optional<int>(options[static_cast<size_t>(chosen)].value);
   }
+  if (const auto offered = DynamicOptions(*si); !offered.empty())
+  {
+    std::vector<std::string> items;
+    int selected = 0;
+    for (const auto& [name, v] : offered)
+    {
+      if (v == now)
+        selected = static_cast<int>(items.size());
+      items.push_back(name);
+    }
+    const int chosen = Choose(SettingName(settings, id), items, selected);
+    return chosen < 0 ? std::nullopt : std::optional<int>(offered[static_cast<size_t>(chosen)].second);
+  }
   // (a number from its minimum to its maximum, on its step: a list where it has a few of them, as the
   // settings window steps through them, such as where brighter than mastered starts and how much of
   // its rise it gives; else typed, such as the black lifted)
   const int step = std::max(si->GetStep(), 1);
   const int count = (si->GetMaximum() - si->GetMinimum()) / step + 1;
-  if (step > 1 && count >= 2 && count <= STEPPED_LIST)
+  // (3.0: and always where it can be under zero, which cannot be typed on a remote)
+  if ((step > 1 && count >= 2 && count <= STEPPED_LIST) || si->GetMinimum() < 0)
   {
     std::vector<std::string> items;
     int selected = 0;

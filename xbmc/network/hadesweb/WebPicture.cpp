@@ -109,6 +109,12 @@ bool ReachesFilm(COMPARE::Route route, const std::string& id, Kind kind)
     return true;
   if (id == CSettings::SETTING_VIDEOSCREEN_HADESDEBAND)
     return kind == Kind::SDR;
+  // (3.0: what Hades draws as it is and is not SDR goes out as it is; and HDR10+ and HLG say the light of each scene, or
+  // have none of the film)
+  if (id.starts_with("videoscreen.hadessat") || id.starts_with("videoscreen.hadeshue"))
+    return kind == Kind::SDR || route != COMPARE::Route::AS_IT_IS;
+  if (id.starts_with("videoscreen.hadesscene") || id == CSettings::SETTING_VIDEOSCREEN_HADESFILMPEAK)
+    return kind == Kind::HDR10;
   const CVideoSettings own = Player()->GetVideoSettings();
   if (id == CSettings::SETTING_VIDEOSCREEN_HADESSHARPNESS)
     return !(own.m_Sharpness > 0.0f);

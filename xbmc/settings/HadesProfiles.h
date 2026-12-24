@@ -45,9 +45,9 @@ constexpr std::string_view VERSION = "v1";
 constexpr std::string_view PICTURE_VERSION = "v2";
 //! At most this many profiles, settings in a profile, bytes of a name and bytes of the text
 constexpr size_t MAX_PROFILES = 16;
-constexpr size_t MAX_SETTINGS = 24; // (every one of Settings(), once)
+constexpr size_t MAX_SETTINGS = 47; // (every one of Settings(), once)
 constexpr size_t MAX_NAME = 40;
-constexpr size_t MAX_TEXT = 16384;
+constexpr size_t MAX_TEXT = 49152; // (3.0: 16384 before it; sixteen profiles with every setting are some 40000)
 //! Decide(): no profile for the video, chosen for it by hand ("None" in the video settings of the
 //! player)
 constexpr int NO_PROFILE = -2;
@@ -67,7 +67,9 @@ constexpr int NO_PROFILE = -2;
  * only here), and how a 4:3 one fills the screen, more stretched at its sides among others. And how it is made
  * larger: the upscaler of each kind of video (VideoRenderers/UpscalerChoice.h), and from how much larger on Kodi's
  * own good scalers take it. What carries the picture is not of a profile (the transport of HDR, its depth, the menus
- * and SDR videos in Dolby Vision): it changes how a video goes out, not how it looks. The list only grows, at its
+ * and SDR videos in Dolby Vision): it changes how a video goes out, not how it looks. (3.0) And the picture by hand
+ * (windowing/gbm/PictureByHand.h): the shape of the curve, the times of the scenes, the peak of the film, a curve that the
+ * user drew (by its number) and the colour. The list only grows, at its
  * end: every profile that was kept is still read.
  */
 inline const std::vector<std::string>& Settings()
@@ -85,6 +87,29 @@ inline const std::vector<std::string>& Settings()
       "videoplayer.stretch43",             "videoplayer.hadesupscalerhd",
       "videoplayer.hadesupscalersd",       "videoplayer.hadesupscalerfast",
       "videoplayer.hadesupscaleranime",    "videoplayer.hqscalers",
+      "videoscreen.hadesmapstart",
+      "videoscreen.hadesmapshoulder",
+      "videoscreen.hadesmapmidtones",
+      "videoscreen.hadesmapshadows",
+      "videoscreen.hadesmapcolour",
+      "videoscreen.hadesscenerise",
+      "videoscreen.hadesscenefall",
+      "videoscreen.hadesfilmpeak",
+      "videoscreen.hadescurve",
+      "videoscreen.hadessaturation",
+      "videoscreen.hadeshue",
+      "videoscreen.hadessatred",
+      "videoscreen.hadessatyellow",
+      "videoscreen.hadessatgreen",
+      "videoscreen.hadessatcyan",
+      "videoscreen.hadessatblue",
+      "videoscreen.hadessatmagenta",
+      "videoscreen.hadeshuered",
+      "videoscreen.hadeshueyellow",
+      "videoscreen.hadeshuegreen",
+      "videoscreen.hadeshuecyan",
+      "videoscreen.hadeshueblue",
+      "videoscreen.hadeshuemagenta",
   };
   return settings;
 }
