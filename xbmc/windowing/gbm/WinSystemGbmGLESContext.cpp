@@ -233,6 +233,27 @@ void CWinSystemGbmGLESContext::PresentRender(bool rendered, bool videoLayer)
     }
     else
     {
+      // The output is still captured but no renderer draws natively any more: its restoration
+      // failed (a commit refused while the display was off, for example). Try again once a
+      // second, so that the GUI comes back instead of staying behind the last Dolby Vision frame.
+      if (!m_dvRendererNative)
+      {
+        const auto now = std::chrono::steady_clock::now();
+        if (now - m_dvRestoreRetry >= std::chrono::seconds(1))
+        {
+          m_dvRestoreRetry = now;
+          const unsigned int failures = m_dvRestoreFailures;
+          if (EndDVBridge())
+          {
+            CLog::Log(LOGINFO, "DVBridge: ordinary output restored after {} failed attempts",
+                      failures);
+            // A renderer configured meanwhile set its output state before this restoration.
+            ++m_dvOutputRestores;
+            SendDisplayReset();
+            return;
+          }
+        }
+      }
       // Nothing was prepared this pass (before the first frame, after a flush): no buffer swap
       // paces the loop, so wait as the ordinary path does when nothing is rendered.
       KODI::TIME::Sleep(10ms);
@@ -798,10 +819,15 @@ bool CWinSystemGbmGLESContext::EndDVBridge()
     glFinish();
     if (!m_eglContext.TrySwapBuffers() || !FlipDVBridgePage(m_dvState, true))
     {
-      CLog::Log(LOGERROR, "DVBridge: output restoration failed; retaining scanout state");
+      // Retried once a second while the display refuses it (switched off): logged sparingly.
+      if (++m_dvRestoreFailures <= 3 || m_dvRestoreFailures % 60 == 0)
+        CLog::Log(LOGERROR,
+                  "DVBridge: output restoration failed; retaining scanout state ({} in a row)",
+                  m_dvRestoreFailures);
       glEnable(GL_SCISSOR_TEST);
       return false;
     }
+    m_dvRestoreFailures = 0;
     // The next back buffer can still hold a packed transport frame: the ordinary output starts
     // from black, never from tunnel pixels. Kodi's GUI relies on the scissor test staying on
     // (only ResetRenderSystem() and ApplyStateBlock() turn it on again).

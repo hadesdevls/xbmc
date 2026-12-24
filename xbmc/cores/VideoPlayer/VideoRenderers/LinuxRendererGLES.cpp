@@ -216,7 +216,10 @@ bool CLinuxRendererGLES::Configure(const VideoPicture &picture, float fps, unsig
   auto* dvWindow = dynamic_cast<KODI::WINDOWING::GBM::CWinSystemGbmGLESContext*>(
       CServiceBroker::GetWinSystem());
   if (dvWindow)
+  {
+    m_dvOutputRestores = dvWindow->DVOutputRestores();
     dvWindow->SetDVBridgeRendererNative(WantsDVBridge(picture));
+  }
 #endif
 
   if (!CServiceBroker::GetWinSystem()->SetVideoOutput(&picture))
@@ -227,6 +230,8 @@ bool CLinuxRendererGLES::Configure(const VideoPicture &picture, float fps, unsig
     if (dvWindow && WantsDVBridge(picture))
     {
       dvWindow->DisableNativeDVOutput("the Dolby Vision output mode could not be set");
+      // No renderer draws natively: a captured output is restored by the window system.
+      dvWindow->SetDVBridgeRendererNative(false);
       if (!CServiceBroker::GetWinSystem()->SetVideoOutput(&picture))
         CLog::Log(LOGWARNING, "LinuxRendererGLES::Configure: SetVideoOutput failed");
     }
@@ -249,7 +254,10 @@ bool CLinuxRendererGLES::Configure(const VideoPicture &picture, float fps, unsig
     // unconfigured, which froze the picture while the audio went on.
     CLog::Log(LOGERROR, "DVBridge: native output initialization rejected; using the ordinary output");
     if (window)
+    {
       window->DisableNativeDVOutput("native output initialization was rejected");
+      window->SetDVBridgeRendererNative(false);
+    }
     m_dvRequested = false;
     m_hdrFboActive = false;
     // Replace the 8-bit transport configuration with the ordinary one.
@@ -303,10 +311,14 @@ bool CLinuxRendererGLES::DVBridgeConfigChanged(const VideoPicture& picture) cons
   // moves a stream whose metadata stays missing to the ordinary output by changing its hdrType.
   // The conditions change only with the mode, the view settings or a failure (which disables
   // native output for the session), so this cannot alternate from picture to picture.
-  if (!m_dvRequested)
-    return WantsDVBridge(picture);
   const auto* window =
       dynamic_cast<KODI::WINDOWING::GBM::CWinSystemGbmGLESContext*>(CServiceBroker::GetWinSystem());
+  // The output was restored after an earlier failure, over the output state that this renderer
+  // had set (HDR signalling, GUI compositing, output depth): it is configured again.
+  if (window && window->DVOutputRestores() != m_dvOutputRestores)
+    return true;
+  if (!m_dvRequested)
+    return WantsDVBridge(picture);
   return !window || !window->SupportsNativeDVOutput() || !CanRenderDVBridge(picture);
 }
 #endif
@@ -1159,7 +1171,9 @@ void CLinuxRendererGLES::UnInit()
         CServiceBroker::GetWinSystem());
     if (window && !window->EndDVBridge())
     {
+      // The window system retries the restoration once no renderer draws natively.
       CLog::Log(LOGERROR, "DVBridge: cannot restore output during renderer teardown");
+      window->SetDVBridgeRendererNative(false);
       return;
     }
     m_dvRequested = false;
