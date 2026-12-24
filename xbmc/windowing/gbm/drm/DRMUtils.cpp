@@ -23,6 +23,7 @@
 #include "utils/StringUtils.h"
 #include "utils/log.h"
 #include "windowing/GraphicContext.h"
+#include "windowing/gbm/ModeListRefresh.h"
 
 #include <algorithm>
 #include <cmath>
@@ -590,8 +591,8 @@ bool CDRMUtils::FindPreferredMode()
       m_mode = current_mode;
       // Hades: told without debug logging too, as the mode of the output where it was on is
       // (FindCrtc()): the mode Kodi starts in
-      CLog::LogF(LOGINFO, "{} is off: Kodi starts in the mode its display prefers, {}x{}{} @ {} Hz "
-                          "({} kHz)",
+      CLog::LogF(LOGINFO, "{} is off, or in a mode Kodi does not start in: Kodi starts in the mode "
+                          "its display prefers, {}x{}{} @ {} Hz ({} kHz)",
                  m_connector->GetName(), m_mode->hdisplay, m_mode->vdisplay,
                  m_mode->flags & DRM_MODE_FLAG_INTERLACE ? "i" : "", m_mode->vrefresh,
                  m_mode->clock);
@@ -1279,6 +1280,20 @@ bool CDRMUtils::FindCrtc()
     {
       CLog::LogF(LOGINFO, "the output was left in a 3D mode: Kodi starts in the preferred mode");
     }
+    // Hades: ... nor one that is on in a mode that the display does not list (a console that could
+    // not read its EDID: AR glasses switched to 3D, lit in 640x480): no resolution would be the
+    // desktop one (MODELIST::StartsInConsoleMode())
+    else if (m_orig_crtc->GetModeValid() && !ConsoleModeListed(*m_orig_crtc->GetMode()))
+    {
+      const drmModeModeInfo* console = m_orig_crtc->GetMode();
+      CLog::LogF(LOGINFO,
+                 "{} is on (CRTC {}) in {}x{}{} @ {} Hz ({} kHz), a mode that its display does not "
+                 "list (the console may not have read its EDID): Kodi starts in the mode the "
+                 "display prefers",
+                 m_connector->GetName(), m_crtc->GetCrtcId(), console->hdisplay, console->vdisplay,
+                 console->flags & DRM_MODE_FLAG_INTERLACE ? "i" : "", console->vrefresh,
+                 console->clock);
+    }
     else if (m_orig_crtc->GetModeValid())
     {
       m_mode = m_orig_crtc->GetMode();
@@ -1296,6 +1311,17 @@ bool CDRMUtils::FindCrtc()
   }
 
   return false;
+}
+
+bool CDRMUtils::ConsoleModeListed(const drmModeModeInfo& console)
+{
+  std::vector<drmModeModeInfo> modes;
+  modes.reserve(m_connector->GetModesCount());
+  for (int i = 0; i < m_connector->GetModesCount(); ++i)
+    modes.push_back(*m_connector->GetModeForIndex(i));
+  return MODELIST::StartsInConsoleMode(console, modes,
+                                       [this](drmModeModeInfo mode)
+                                       { return GetResolutionInfo(&mode); });
 }
 
 CDRMUtils::OrigFb CDRMUtils::DescribeFb(uint32_t id) const
