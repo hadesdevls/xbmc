@@ -187,6 +187,7 @@ void CGUIWindowVideoBase::ApplyVideoUpdates(CGUIMessage* first)
   // Updating the playlist can dispatch another message, replace the list or
   // switch profiles. Consume each entry before calling into the window.
   const auto id = m_videoUpdates->id;
+  m_videoUpdates->applying = true;
   while (m_videoUpdates && m_videoUpdates->id == id)
   {
     if (g_application.IsStopping() || m_videoUpdates->profile != m_profileGeneration)
@@ -267,7 +268,10 @@ bool CGUIWindowVideoBase::OnMessage(CGUIMessage& message)
     if (!system || g_application.IsStopping())
       return true;
     std::unique_lock lock(system->GetGfxContext());
-    if (m_videoUpdates && m_videoUpdates->id == message.GetParam1AsI64())
+    // A lookup can finish between reserving the list and checking it. A nested
+    // dispatch must not release the reservation while the first update uses it.
+    if (m_videoUpdates && !m_videoUpdates->applying &&
+        m_videoUpdates->id == message.GetParam1AsI64())
       ApplyVideoUpdates();
     return true;
   }

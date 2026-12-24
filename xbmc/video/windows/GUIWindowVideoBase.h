@@ -163,6 +163,7 @@ private:
     const unsigned int profile;
     CBackgroundInfoLoader::CListHold hold;
     std::list<CGUIMessage> messages;
+    bool applying{false};
   };
 
   void UpdateVideoItem(CGUIMessage& message);
