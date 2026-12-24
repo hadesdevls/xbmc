@@ -1659,6 +1659,17 @@ void CDRMUtils::ReconsiderSoundOutputs()
   std::erase_if(m_soundDropped, [this](const std::string& node) { return node != m_node; });
 }
 
+bool CDRMUtils::CanReflectY(CDRMPlane* plane)
+{
+  return plane && plane->SupportsPropertyBit("rotation", "rotate-0") &&
+         plane->SupportsPropertyBit("rotation", "reflect-y");
+}
+
+uint64_t CDRMUtils::PlaneRotation() const
+{
+  return DRM_MODE_ROTATE_0 | (m_reflectY ? DRM_MODE_REFLECT_Y : 0);
+}
+
 bool CDRMUtils::TakeOwnSoundDropped()
 {
   return m_soundDropped.erase(m_node) != 0;

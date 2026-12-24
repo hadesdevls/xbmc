@@ -76,6 +76,18 @@ public:
   //! \brief Whether the driver takes this buffer on the output plane, asked without showing it.
   //! An output that cannot ask says no.
   virtual bool TestFramebuffer(struct gbm_bo* bo) { return false; }
+  //! Hades: Kodi's own buffers of more than 8 bits (COwnScanout) hold a frame upside down for the
+  //! display, as OpenGL draws into a framebuffer object (its first row is the bottom one of the
+  //! picture): the plane that scans them out reflects them from top to bottom (rotation,
+  //! reflect-y). Once that has been asked, every frame says the rotation of its plane, so that the
+  //! window of EGL goes out upright after them.
+  void SetReflectY(bool on)
+  {
+    m_reflectY = on;
+    m_reflectSaid = m_reflectSaid || on;
+  }
+  //! Hades: whether a plane can reflect what it scans out from top to bottom (SetReflectY())
+  static bool CanReflectY(CDRMPlane* plane);
   //! \brief Whether the driver refused a commit of the ordinary output since this was last
   //! asked: it then showed the buffer with the state of the commit before, or nothing at all.
   //! Not told: a commit made while the output is meant to be off, which shows nothing, and the
@@ -300,6 +312,11 @@ public:
   }
 
 protected:
+  //! Hades: the rotation of the output plane, as SetReflectY() asks
+  uint64_t PlaneRotation() const;
+  bool m_reflectY{false}; //!< (Hades) SetReflectY()
+  bool m_reflectSaid{false}; //!< (Hades) the frames say the rotation of their plane
+
   //! \param atomic it is opened for atomic modesetting: of several graphics devices, one that
   //! does not have it is not the one that is used
   bool OpenDrm(bool needConnector, bool atomic = false);
