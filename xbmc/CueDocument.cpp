@@ -46,7 +46,6 @@
 #include "FileItemList.h"
 #include "ServiceBroker.h"
 #include "Util.h"
-#include "filesystem/Directory.h"
 #include "filesystem/File.h"
 #include "music/tags/MusicInfoTag.h"
 #include "settings/AdvancedSettings.h"
@@ -385,9 +384,10 @@ bool CCueDocument::Parse(CueReader& reader, const std::string& strFile)
 
       strCurrentFile = ExtractInfo(strLine.substr(4));
 
-      // Resolve absolute paths (if needed).
+      // The file is in the folder of the sheet, whatever path it had when the sheet was made
       if (!strFile.empty() && !strCurrentFile.empty())
-        ResolvePath(strCurrentFile, strFile);
+        strCurrentFile = URIUtils::AddFileToFolder(URIUtils::GetDirectory(strFile),
+                                                   URIUtils::GetFileName(strCurrentFile));
     }
     else if (StringUtils::StartsWithNoCase(strLine, "REM DATE"))
     {
@@ -493,33 +493,6 @@ int CCueDocument::ExtractNumericInfo(const std::string &info)
   if (number.empty() || !StringUtils::isasciidigit(number[0]))
     return -1;
   return atoi(number.c_str());
-}
-
-////////////////////////////////////////////////////////////////////////////////////
-// Function: ResolvePath()
-// Determines whether strPath is a relative path or not, and if so, converts it to an
-// absolute path using the path information in strBase
-////////////////////////////////////////////////////////////////////////////////////
-bool CCueDocument::ResolvePath(std::string &strPath, const std::string &strBase)
-{
-  std::string strDirectory = URIUtils::GetDirectory(strBase);
-  std::string strFilename = URIUtils::GetFileName(strPath);
-
-  strPath = URIUtils::AddFileToFolder(strDirectory, strFilename);
-
-  if (!CFile::Exists(strPath))
-  {
-    CFileItemList items;
-    CDirectory::GetDirectory(strDirectory, items, "", DIR_FLAG_DEFAULTS);
-    const auto it =
-        std::ranges::find_if(items, [&strPath](const auto& item) { return item->IsPath(strPath); });
-    if (it == items.end())
-      CLog::Log(LOGERROR, "Could not find '{}' referenced in cue, case sensitivity issue?",
-                strPath);
-    return it != items.end();
-  }
-
-  return true;
 }
 
 KODI::UTILS::AUDIO_TIME::CueIndices CCueDocument::GetTrackIndices(const CFileItem& file)

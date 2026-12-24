@@ -78,5 +78,4 @@ private:
   std::string ExtractInfo(const std::string &line);
   static int ExtractTimeFromIndex(std::string_view index, int& tick);
   int ExtractNumericInfo(const std::string &info);
-  bool ResolvePath(std::string &strPath, const std::string &strBase);
 };
