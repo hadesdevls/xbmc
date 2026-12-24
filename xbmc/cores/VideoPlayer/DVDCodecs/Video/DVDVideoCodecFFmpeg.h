@@ -102,6 +102,7 @@ protected:
   unsigned int m_dvResyncs{0}; //!< enhancement layer resynchronizations of this stream
   bool m_dvLayerEnded{false}; //!< the enhancement layer ended before the base layer
   bool m_dvOrderLogged{false};
+  unsigned int m_dvLatePlaces{0}; //!< Hades: dvbridge_fel_late(): the places it knew when logged
   bool m_dvOrdinary{false}; //!< RPU missing: ordinary output until the metadata is back
   unsigned int m_dvMissingRpu{0}; //!< consecutive DV pictures without their RPU
   bool m_dvRpuRead{false}; //!< Hades: an RPU was read since the stream opened (BaseLayerNeverShown())

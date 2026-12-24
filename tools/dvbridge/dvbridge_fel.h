@@ -208,6 +208,15 @@ unsigned dvbridge_fel_own_rpus(const struct dvbridge_fel *fel);
  * reorders its pictures, or the two layers do not have theirs in the same packets with the same
  * picture order count). */
 unsigned dvbridge_fel_ranked(const struct dvbridge_fel *fel);
+/* Hades, for the log: a stream of one track, paired by picture order, whose layer comes some packets after the base
+ * pictures of its numbers from a place on (fewer than 0: before them): a file that joined two clips whose layers had
+ * not the same number of pictures. The packets it is late by at the last such place; 0 for a stream without one. */
+struct dvbridge_fel_lateness {
+    unsigned places;   /* where that changes, as far as the stream was played */
+    unsigned repeated; /* access units of the layer that repeated a picture, and were passed over */
+    int64_t first_pts, last_pts; /* the times of the packets of the first place and of the last one */
+};
+int dvbridge_fel_late(const struct dvbridge_fel *fel, struct dvbridge_fel_lateness *out);
 /* Hades, for the log: what the layer met since it last started to wait for a picture to start at (since the last
  * dvbridge_fel_reset(), with dvbridge_fel_preroll_packets()) */
 struct dvbridge_fel_wait {

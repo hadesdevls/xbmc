@@ -1496,6 +1496,7 @@ void CDVDVideoCodecFFmpeg::Dispose()
   m_dvResyncs = 0;
   m_dvLayerEnded = false;
   m_dvOrderLogged = false;
+  m_dvLatePlaces = 0;
   m_dvOrdinary = false;
   m_dvMissingRpu = 0;
   m_dvRpuRead = false;
@@ -1847,6 +1848,18 @@ bool CDVDVideoCodecFFmpeg::SendPacket(AVPacket* avpkt, const CDrainRestart::Info
   // enhancement picture); a packet that Kodi sends again is submitted then.
   if (!sendAgain && m_dvFel && !m_dvSoftware && !dvbridge_fel_submit(m_dvFel.get(), avpkt))
     m_dvFailed = true;
+  // Hades: (where a file joined two clips whose layers had not the same number of pictures)
+  if (dvbridge_fel_lateness late{};
+      m_dvFel && (dvbridge_fel_late(m_dvFel.get(), &late), late.places != m_dvLatePlaces))
+  {
+    m_dvLatePlaces = late.places;
+    CLog::Log(LOGINFO,
+              "DV FEL: from {:.3f} s on, the enhancement layer of this stream comes {} packets "
+              "after the base pictures it belongs to ({} of its access units repeated a picture); "
+              "each one is paired with its own, by picture order count",
+              static_cast<double>(late.last_pts) / AV_TIME_BASE,
+              dvbridge_fel_late(m_dvFel.get(), nullptr), late.repeated);
+  }
 #endif
 
   // Hades: what the decoder took is kept from its last random-access point on, with the time that
