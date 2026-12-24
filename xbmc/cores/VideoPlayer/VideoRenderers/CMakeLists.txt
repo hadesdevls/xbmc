@@ -1,4 +1,5 @@
-set(SOURCES BaseRenderer.cpp
+set(SOURCES ActiveAreaZoom.cpp
+            BaseRenderer.cpp
             ColorManager.cpp
             OverlayRenderer.cpp
             OverlayRendererUtil.cpp
@@ -7,7 +8,8 @@ set(SOURCES BaseRenderer.cpp
             RenderManager.cpp
             DebugRenderer.cpp)
 
-set(HEADERS BaseRenderer.h
+set(HEADERS ActiveAreaZoom.h
+            BaseRenderer.h
             ColorManager.h
             DebugInfo.h
             OverlayRenderer.h

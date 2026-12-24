@@ -12,6 +12,7 @@
 #include "DebugRenderer.h"
 #include "cores/VideoPlayer/DVDCodecs/Video/DVDVideoCodec.h"
 #include "cores/VideoPlayer/SeekTrace.h"
+#include "cores/VideoPlayer/VideoRenderers/ActiveAreaZoom.h"
 #include "cores/VideoPlayer/VideoRenderers/BaseRenderer.h"
 #include "cores/VideoPlayer/VideoRenderers/OverlayRenderer.h"
 #include "cores/VideoPlayer/VideoRenderers/VsyncPhase.h"
@@ -306,7 +307,13 @@ protected:
     uint64_t serial; //!< Hades: the number it was added with (CSeekTrace)
     //! Hades: the payloads of the picture for Player.Process(video.sidedata); null unless read
     std::shared_ptr<const KODI::UTILS::SIDEDATA::Snapshot> sideData;
+    //! Hades: what the picture is zoomed to (ActiveAreaZoom.h)
+    ACTIVEAREA::Decision zoom;
   } m_Queue[NUM_BUFFERS]{};
+  //! Hades: the zoom to the active area of the pictures as they are added (m_presentlock), and what
+  //! a picture is zoomed to (AddVideoPicture())
+  ACTIVEAREA::CAreaHysteresis m_activeArea;
+  ACTIVEAREA::Decision ActiveAreaOf(const VideoPicture& picture);
   //! Hades: the frames added so far, and the seeks whose first frame is to come (m_presentlock)
   uint64_t m_addSerial = 0;
   CSeekTrace m_seekTrace;

@@ -8,6 +8,7 @@
 
 #pragma once
 
+#include "ActiveAreaZoom.h"
 #include "DebugInfo.h"
 #include "RenderInfo.h"
 #include "VideoShaders/ShaderFormats.h"
@@ -123,6 +124,18 @@ public:
 
   void SetVideoSettings(const CVideoSettings &settings);
 
+  /*!
+   * \brief Hades: what the picture about to be presented is zoomed to (ActiveAreaZoom.h), before
+   *        it is presented (render thread); menu: a disc menu is shown over it
+   */
+  void SetActiveAreaZoom(const ACTIVEAREA::Decision& zoom, bool menu)
+  {
+    m_activeArea = zoom;
+    m_activeAreaMenu = menu;
+  }
+  //! Hades: the last place computed (ManageRenderArea()) is the zoom to the active area
+  bool ActiveAreaZoomed() const { return m_activeAreaOn; }
+
   // Gets debug info from render buffer
   virtual DEBUG_INFO_VIDEO GetDebugInfo(int idx) { return {}; }
 
@@ -137,6 +150,13 @@ protected:
                     CRect& destRect);
   void CalcNormalRenderRect(float offsetX, float offsetY, float width, float height,
                             float inputFrameRatio, float zoomAmount, float verticalShift);
+  //! the destination cut to the view where Kodi cuts it (and the source with it), then the points
+  //! drawn; the second half of CalcNormalRenderRect()
+  void ClipRenderRect(float offsetX, float offsetY, float width, float height);
+  //! Hades: the place of the zoom to the active area (ActiveAreaZoom.h), where it is asked and
+  //! drawn: true with m_destRect set; false where Kodi's own place is to be computed. Logs its
+  //! changes.
+  bool ZoomToActiveArea(unsigned int stereoMode, float inputFrameRatio);
   void CalculateFrameAspectRatio(unsigned int desired_width, unsigned int desired_height);
   virtual void ManageRenderArea();
   virtual void ReorderDrawPoints();
@@ -173,4 +193,17 @@ protected:
 
 private:
   bool m_alwaysClip = false;
+  //! Hades: the zoom to the active area (SetActiveAreaZoom()), whether the last place is it, and
+  //! what the log said last (a line only when it changes)
+  ACTIVEAREA::Decision m_activeArea;
+  bool m_activeAreaMenu = false;
+  bool m_activeAreaOn = false;
+  struct
+  {
+    bool said = false;
+    bool on = false;
+    ACTIVEAREA::Area area;
+    CRect dest;
+    const char* off = nullptr;
+  } m_activeAreaLogged;
 };

@@ -9,6 +9,7 @@
 
 #include "OverlayRenderer.h"
 
+#include "ActiveAreaZoom.h"
 #include "OverlayRendererUtil.h"
 #include "ServiceBroker.h"
 #include "application/ApplicationComponents.h"
@@ -479,7 +480,8 @@ CRect CRenderer::GetContentRect(const COverlay& o, const SRenderState& state)
 
 void CRenderer::RepositionBitmapSubtitles(std::vector<SRenderItem>& items) const
 {
-  if (!m_bitmapPosition)
+  // (Hades: or, while the video is zoomed to its active area, kept on the screen only)
+  if (!m_bitmapPosition && !m_bitmapsInView)
     return;
 
   std::vector<std::pair<size_t, CRect>> subs;
@@ -552,6 +554,20 @@ void CRenderer::RepositionBitmapSubtitles(std::vector<SRenderItem>& items) const
       groups.push_back({first, last, group, topPosition || !lowerHalf});
 
     first = last + 1;
+  }
+
+  // Hades: kept on the screen only (the zoom to the active area draws the picture's bars beyond
+  // it, ActiveAreaZoom.h): a line of text that reaches beyond the screen is moved back onto it, no
+  // further; one that is on it stays where the disc put it, and one taller than the screen as it is
+  if (!m_bitmapPosition)
+  {
+    for (const SGroup& g : groups)
+    {
+      const float offset = ACTIVEAREA::KeptInViewOffset(g.rect.y1, g.rect.y2, m_rv.y1, m_rv.y2);
+      for (size_t i = g.first; i <= g.last; ++i)
+        items[subs[i].first].state.y += offset;
+    }
+    return;
   }
 
   // Blocks bound for the same edge are stacked in authored order rather than overlaid
