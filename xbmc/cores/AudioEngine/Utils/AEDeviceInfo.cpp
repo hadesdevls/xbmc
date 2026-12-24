@@ -8,6 +8,7 @@
 
 #include "AEDeviceInfo.h"
 
+#include "AEPcmChannels.h"
 #include "AEUtil.h"
 
 #include <sstream>
@@ -24,6 +25,10 @@ CAEDeviceInfo::operator std::string()
   ss << "m_channels        : " << (std::string)m_channels << '\n';
   if (m_maxPcmChannels > 0)
     ss << "m_maxPcmChannels  : " << m_maxPcmChannels << " (the display's audio data)" << '\n';
+  if (m_maxPcmBits > 0)
+    ss << "m_maxPcmBits      : " << m_maxPcmBits << " (the display's audio data"
+       << (AE::PCM::PcmIn16Bits(m_maxPcmBits) ? ": no format of more than 16 bits is offered" : "")
+       << ")" << '\n';
   if (m_maxAc3Channels > 0 || m_maxEac3Channels > 0)
     ss << "m_maxDolby        : AC-3 " << m_maxAc3Channels << ", E-AC-3 " << m_maxEac3Channels
        << " channels (the display's audio data)" << '\n';

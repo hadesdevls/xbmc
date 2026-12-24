@@ -63,6 +63,9 @@ public:
   //! Hades: the most channels of Dolby Digital and of Dolby Digital Plus that it declares; 0, none
   unsigned int m_maxAc3Channels{0};
   unsigned int m_maxEac3Channels{0};
+  //! Hades: the most bits per sample of linear PCM that it declares (AE::PCM::MaxBitsOfSads()); 0
+  //! when not known
+  unsigned int m_maxPcmBits{0};
   //! Hades: who the display of an HDMI or DisplayPort output is, by its audio data (ELD:
   //! KODI::UTILS::IdentityOfEld()); maker 0 when not known
   KODI::UTILS::DisplayIdentity m_displayIdentity;
