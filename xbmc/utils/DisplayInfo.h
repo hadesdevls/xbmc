@@ -59,7 +59,24 @@ enum class Colorimetry
 //! The Dolby vendor-specific video data block (VSVDB) of an EDID, read from its raw bytes.
 struct DolbyVideoBlock
 {
-  bool valid = false; //!< valid EDID blocks with exactly one Dolby VSVDB
+  //! exactly one Dolby VSVDB in the EDID blocks that are read (identical copies of it count as
+  //! one), of 5 bytes of payload or more
+  bool valid = false;
+  //! Hades: a Dolby VSVDB was seen, taken or not (in a block that is skipped, several different
+  //! ones, one too short): what tells "a block that is not read" from "no block"
+  bool seen = false;
+  //! Hades: the extension blocks that are skipped, of which nothing is taken: a wrong checksum, a
+  //! CTA block whose data blocks end out of it (byte 2), or a data block that runs past them. The
+  //! kernel takes out blocks with a wrong checksum before user space sees the EDID (amdgpu, i915);
+  //! NVIDIA's driver passes on those that it does not check (past the extension count of the base
+  //! block). A skipped block used to make the whole EDID refused.
+  unsigned int skippedBlocks = 0;
+  //! Hades: copies of the Dolby VSVDB after the first, byte for byte the same, which count as one
+  //! (an EDID read with a block twice, as when a read of its E-DDC segments gives the first again)
+  unsigned int dolbyCopies = 0;
+  //! Hades: a video capability data block with QS in the blocks that are read (all of them, past
+  //! the extension count of the base block too), as the kernel reads it (drm_dvbridge.h)
+  bool qs = false;
   unsigned int version = 0;
   unsigned int length = 0; //!< of the block's payload: 11 for the 12-byte form
   unsigned int dmVersion = 0; //!< display management version (version 1 and 2 blocks)
@@ -163,8 +180,17 @@ public:
     return m_dolbyVideo.standard ? m_dolbyVideo.dmVersion : 0;
   }
   //! The EDID has a Dolby Vision block that the rule above does not read: in an EDID block that is
-  //! not valid, or with several Dolby Vision blocks.
+  //! skipped (not valid), several different Dolby Vision blocks, or one too short.
   bool DolbyVisionBlockInvalid() const { return m_dolbyVision && !m_dolbyVideo.valid; }
+  //! Hades: the first extension block that is byte for byte block 0 (0: none). A display's EDID is
+  //! read in segments of two blocks (E-DDC); a read that ignores the segment gives blocks 0 and 1
+  //! again for 2 and 3, and the blocks of the display that are there are not read. Kodi probes the
+  //! output once more when a video starts (CWinSystemGbm::CheckDisplayChange()).
+  unsigned int BaseBlockCopy() const { return m_baseBlockCopy; }
+  //! Hades: the shape of the EDID, for the log where Dolby Vision is not taken from it: its size,
+  //! its blocks and how each was read, the HDMI Forum EEODB, where the Dolby OUI is in its bytes
+  //! and the Dolby VSVDBs (EdidShapeOf())
+  const std::string& EdidShape() const { return m_edidShape; }
   //! Dolby Vision Standard at 2160p above 30 Hz: always with a version 2 block, with a version 1
   //! block only when it advertises 2160p60.
   bool SupportsStandardDolbyVision2160p60() const
@@ -260,7 +286,17 @@ private:
   DolbyVideoBlock m_dolbyVideo; //!< read from the raw EDID, see the constructor
   bool m_uhd420Only = false; //!< read from the raw EDID, see UhdLimitedToHdmi14()
   bool m_rgbQuantizationSelectable = false;
+  unsigned int m_baseBlockCopy = 0; //!< Hades: see BaseBlockCopy()
+  std::string m_edidShape; //!< Hades: see EdidShape()
 };
+
+//! Hades: the shape of an EDID (CDisplayInfo::EdidShape()), one line: its bytes and blocks, the
+//! extension count of the base block, the HDMI Forum EEODB, the tag and the validity of each block
+//! (up to 16 of them), every place of the Dolby OUI (46 d0 00) in its bytes (up to 8) and the bytes
+//! of each Dolby VSVDB (up to 4)
+std::string EdidShapeOf(const std::vector<uint8_t>& edid);
+//! Hades: the first extension block of the EDID that is byte for byte its block 0; 0 for none
+unsigned int EdidBaseBlockCopy(const std::vector<uint8_t>& edid);
 
 } // namespace UTILS
 } // namespace KODI
