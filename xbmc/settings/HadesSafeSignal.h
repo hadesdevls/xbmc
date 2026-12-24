@@ -22,7 +22,9 @@
  *
  * It is some settings with a value of their own for a while. What they had is kept beside the settings of the profile
  * (Text()), and there it is until somebody goes back to it, or says that the safe picture stays: a start of Kodi does
- * not end it. The output that Kodi uses stays: it is another screen, not another picture.
+ * not end it. The output that Kodi uses stays: it is another screen, not another picture. And so does "Dolby Vision on
+ * this Radeon": it is a word of the boot menus, for the next start, whose change is written there and asks whether to
+ * restart, and with native Dolby Vision off, and HDR over its transport, nothing goes out that way.
  *
  * Nothing of Kodi is here: a test on the host runs it, and looks there that every setting that may leave the screen
  * black (SettingsList.h) is in VALUES, with a value that settings.xml has for it.
@@ -46,7 +48,6 @@ inline constexpr std::array VALUES{
     Value{"videoscreen.hadesdvlowlatency", "false"},
     Value{"videoscreen.hadesdvhdmi14b", "false"},
     Value{"videoscreen.hadesdvconverter", "0"},
-    Value{"videoscreen.hadesdvdce", "false"},
     Value{"videoscreen.hadesdvtransport", "2"},
     Value{"videoscreen.hadesdvavibt2020", "false"},
     Value{"videoscreen.hadesdv1080", "false"},
@@ -91,6 +92,7 @@ inline constexpr std::array VALUES{
 inline constexpr std::array NOT_TOUCHED{
     std::string_view{"videoscreen.monitor"},
     std::string_view{"videoscreen.screen"},
+    std::string_view{"videoscreen.hadesdvdce"},
 };
 
 inline const Value* Find(std::string_view id)
