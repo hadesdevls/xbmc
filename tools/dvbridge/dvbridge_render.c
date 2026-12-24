@@ -190,6 +190,7 @@ struct dvbridge_renderer {
     uint64_t picture;
     uint64_t tunnel_picture; /* the caller's identity of the last HDR tunnel picture */
     bool hdr10_holds[2];
+    bool hdr10_held_ccm[2]; /* The result belongs to the texture, not its lookup key. */
     struct hdr10_held hdr10_held[2];
     void *hdr10_held_meta[2];
     size_t hdr10_held_bytes[2];
@@ -2221,6 +2222,7 @@ static bool render(struct dvbridge_renderer *r, const struct pl_frame *source,
     r->early_mask = false;
     r->residual_omitted = false;
     r->residual_drawn = false;
+    r->composed = DVBRIDGE_COMPOSED_NONE;
     r->packed = packed != NULL;
     r->gui_drawn = 0;
     r->ll_gui = 0; /* (Hades: set by dvbridge_render_rgb() for the picture it draws) */
@@ -3855,6 +3857,7 @@ static void hdr10_hold(struct dvbridge_renderer *r, int i, const struct hdr10_he
     }
     memcpy(r->hdr10_held_meta[i], blob, bytes);
     r->hdr10_held[i] = *k;
+    r->hdr10_held_ccm[i] = r->composed == DVBRIDGE_COMPOSED_CCM;
     r->hdr10_holds[i] = true;
 }
 
@@ -3934,6 +3937,7 @@ static bool render_hdr10(struct dvbridge_renderer *r, const struct pl_frame *sou
     r->refused = NULL;
     r->not_drawn = NULL;
     r->curve_given = r->curve_noted = r->curve_fits = false; /* (Hades: dvbridge_render_hdr10plus_fits()) */
+    r->composed = DVBRIDGE_COMPOSED_NONE;
     /* (Hades: it may draw into rgb: nothing of render() is taken after it; a picture over the tunnel takes
      * what its render before left where it draws the same one, below) */
     const int left = r->reuse_kind;
@@ -4268,6 +4272,7 @@ static bool render_hdr10(struct dvbridge_renderer *r, const struct pl_frame *sou
     if (reused) {
         /* (what the hooks of that render found, which it succeeded with) */
         rendered = true;
+        ccm_composed = kept >= 0 ? r->hdr10_held_ccm[kept] : r->reuse_ccm;
         to_display.called = clamped.called = true;
         signal_clamped = plain != NULL;
         trim.called = trim.on;
@@ -4337,6 +4342,7 @@ static bool render_hdr10(struct dvbridge_renderer *r, const struct pl_frame *sou
             r->rgb_drawn = false;
             r->reused = reused;
             r->tunnel_picture = r->picture;
+            r->reuse_ccm = ccm_composed;
             reuse_leave(r, REUSE_TUNNEL, key, blob, blob_bytes);
         }
     } else if (ok) {
