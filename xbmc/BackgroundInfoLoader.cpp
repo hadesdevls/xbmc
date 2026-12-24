@@ -22,6 +22,7 @@
 #include <algorithm>
 #include <chrono>
 #include <mutex>
+#include <utility>
 
 using namespace std::chrono_literals;
 
@@ -297,8 +298,9 @@ CBackgroundInfoLoader::ItemState CBackgroundInfoLoader::BeginItem(const CFileIte
   std::unique_lock lock(m_itemLock);
   const auto isHeld{[this, item]
                     { return std::ranges::find(m_heldItems, item) != m_heldItems.end(); }};
-  if (waitWhileHeld)
-    m_itemChanged.wait(lock, [this, &isHeld] { return m_bStop || !isHeld(); });
+  if (waitWhileHeld || m_listHolds)
+    m_itemChanged.wait(lock, [this, &isHeld, waitWhileHeld]
+                       { return m_bStop || (!m_listHolds && (!waitWhileHeld || !isHeld())); });
 
   if (m_bStop)
     return ItemState::STOPPED;
@@ -316,6 +318,56 @@ void CBackgroundInfoLoader::EndItem()
   m_currentItem = nullptr;
   m_currentName.clear();
   m_itemChanged.notifyAll();
+  if (m_afterItem.empty())
+    return;
+
+  auto callbacks = std::exchange(m_afterItem, {});
+  lock.unlock();
+  for (const auto& ready : callbacks)
+  {
+    try
+    {
+      ready();
+    }
+    catch (...)
+    {
+      // EndItem runs in the scope guard, including during exception handling.
+      CLog::Log(LOGERROR, "Could not notify the window that the item is ready");
+      StopAsync();
+    }
+  }
+}
+
+CBackgroundInfoLoader::CListHold::CListHold(CBackgroundInfoLoader& loader,
+                                           std::function<void()> ready)
+  : m_loader(loader)
+{
+  std::unique_lock lock(m_loader.m_itemLock);
+  if (m_loader.m_currentItem)
+    m_loader.m_afterItem.emplace_back(std::move(ready));
+  ++m_loader.m_listHolds;
+}
+
+CBackgroundInfoLoader::CListHold::~CListHold()
+{
+  std::unique_lock lock(m_loader.m_itemLock);
+  if (--m_loader.m_listHolds == 0)
+  {
+    m_loader.m_afterItem.clear();
+    m_loader.m_itemChanged.notifyAll();
+  }
+}
+
+bool CBackgroundInfoLoader::CListHold::Ready() const
+{
+  std::unique_lock lock(m_loader.m_itemLock);
+  return !m_loader.m_currentItem;
+}
+
+bool CBackgroundInfoLoader::CListHold::IsReading(const CFileItem* item) const
+{
+  std::unique_lock lock(m_loader.m_itemLock);
+  return m_loader.m_currentItem == item;
 }
 
 CBackgroundInfoLoader::CItemHold::CItemHold(CBackgroundInfoLoader& loader, const CFileItem* item)

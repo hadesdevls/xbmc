@@ -15,6 +15,7 @@
 #include "threads/IRunnable.h"
 
 #include <atomic>
+#include <functional>
 #include <memory>
 #include <string>
 #include <vector>
@@ -80,6 +81,28 @@ public:
     const CFileItem* m_item{nullptr};
   };
 
+  /*!
+   \brief Reserve the gap between items without waiting for a lookup on the GUI thread.
+   The current item and its observer finish first. If there is one, the loader calls
+   ready once, outside its lock. The notification can outlive the hold. Do not capture
+   the window or the item. The loader must outlive the hold.
+   */
+  class CListHold
+  {
+  public:
+    CListHold(CBackgroundInfoLoader& loader, std::function<void()> ready);
+    ~CListHold();
+
+    CListHold(const CListHold&) = delete;
+    CListHold& operator=(const CListHold&) = delete;
+
+    bool Ready() const;
+    bool IsReading(const CFileItem* item) const;
+
+  private:
+    CBackgroundInfoLoader& m_loader;
+  };
+
 protected:
   virtual void OnLoaderStart() {}
   virtual void OnLoaderFinish() {}
@@ -134,6 +157,8 @@ private:
   CEvent m_finished{true, true};
 
   CCriticalSection m_itemLock;
+  unsigned int m_listHolds{0};
+  std::vector<std::function<void()>> m_afterItem;
   XbmcThreads::ConditionVariable m_itemChanged;
   const CFileItem* m_currentItem{nullptr}; //!< item the loader thread is working on
   std::string m_currentName; //!< Hades: its path, redacted, for the log (guarded by m_itemLock)

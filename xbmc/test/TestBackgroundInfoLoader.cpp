@@ -114,6 +114,72 @@ TEST(TestBackgroundInfoLoader, HoldWaitsOnlyForItemInProgress)
   EXPECT_TRUE(held);
 }
 
+TEST(TestBackgroundInfoLoader, ListUpdateWaitsForObserverWithoutBlockingCaller)
+{
+  class CLoader : public CBackgroundInfoLoader, public IBackgroundLoaderObserver
+  {
+  public:
+    ~CLoader() override { StopThread(); }
+
+    bool LoadItemLookup(CFileItem*) override { return ++lookups == 1; }
+    void OnItemLoaded(CFileItem*) override
+    {
+      entered.Set();
+      timedOut = !released.Wait(5s);
+    }
+
+    CEvent entered;
+    CEvent released;
+    std::atomic<bool> timedOut{false};
+    std::atomic<int> lookups{0};
+  };
+
+  CFileItemList items;
+  AddItems(items);
+  CEvent ready;
+  CLoader loader;
+  loader.SetObserver(&loader);
+  loader.Load(items);
+  ASSERT_TRUE(loader.entered.Wait(5s));
+  {
+    const CBackgroundInfoLoader::CListHold hold(loader, [&ready] { ready.Set(); });
+    EXPECT_TRUE(hold.IsReading(items[0].get()));
+    EXPECT_FALSE(hold.IsReading(items[1].get()));
+    EXPECT_FALSE(hold.Ready());
+    loader.released.Set();
+    EXPECT_TRUE(ready.Wait(5s));
+    EXPECT_TRUE(hold.Ready());
+    EXPECT_EQ(loader.lookups.load(), 1);
+  }
+  ASSERT_TRUE(ConditionPoll::poll([&loader] { return !loader.IsLoading(); }));
+  EXPECT_FALSE(loader.timedOut);
+  EXPECT_EQ(loader.lookups.load(), 2);
+}
+
+TEST(TestBackgroundInfoLoader, StoppingReleasesTheWorkerWhileTheListIsReserved)
+{
+  class CLoader : public CRecordingLoader
+  {
+  public:
+    ~CLoader() override { StopThread(); }
+    void OnLoaderStart() override { started.Set(); }
+    CEvent started;
+  };
+
+  CFileItemList items;
+  AddItems(items);
+  CEvent ready;
+  CLoader loader;
+  const CBackgroundInfoLoader::CListHold hold(loader, [&ready] { ready.Set(); });
+  EXPECT_TRUE(hold.Ready());
+  loader.Load(items);
+  ASSERT_TRUE(loader.started.Wait(5s));
+  loader.StopAsync();
+  EXPECT_TRUE(ConditionPoll::poll(2000, [&loader] { return !loader.IsLoading(); }));
+  EXPECT_TRUE(loader.Calls().empty());
+  EXPECT_FALSE(ready.Wait(0ms));
+}
+
 TEST(TestBackgroundInfoLoader, StopWakesWaitForHeldItem)
 {
   CFileItemList items;
