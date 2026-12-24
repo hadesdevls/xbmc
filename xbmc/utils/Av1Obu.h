@@ -136,6 +136,42 @@ inline bool IsHdr10PlusT35(const uint8_t* t35, size_t size)
          t35[4] == 0x01 && t35[5] == 4 && t35[6] <= 1;
 }
 
+//! Bytes inside the data given
+struct Payload
+{
+  const uint8_t* data = nullptr;
+  size_t size = 0;
+};
+
+/*!
+ * \brief The RPU of Dolby Vision of a temporal unit, in its container: the payload of its first
+ *        ITU-T T.35 metadata of Dolby with the provider oriented code 0x00000800, after that code
+ *        and without trailing bits (T35Size()), as FFmpeg's AV1 decoders give it to
+ *        ff_dovi_rpu_parse() (ff_itut_t35_parse_buffer()); none (nullptr) where there is no such
+ *        metadata
+ */
+inline Payload DolbyVisionRpuPayload(const uint8_t* data, size_t size)
+{
+  Payload found;
+  ForEachObu(data, size,
+             [&found](const Obu& obu)
+             {
+               uint64_t type = 0;
+               size_t offset = 0;
+               if (!ReadMetadata(obu, type, offset) || type != METADATA_TYPE_ITUT_T35)
+                 return true;
+               const uint8_t* t35 = obu.payload + offset;
+               const size_t t35Size = T35Size(t35, obu.size - offset);
+               if (t35Size < 7 || !IsDolbyT35(t35, t35Size) || t35[3] != 0x00 || t35[4] != 0x00 ||
+                   t35[5] != 0x08 || t35[6] != 0x00)
+                 return true;
+               found.data = t35 + 7;
+               found.size = t35Size - 7;
+               return false;
+             });
+  return found;
+}
+
 //! What a temporal unit says of its picture and its HDR metadata before it is decoded
 struct TemporalUnit
 {
