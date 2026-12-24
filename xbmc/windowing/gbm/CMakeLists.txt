@@ -35,6 +35,7 @@ if(TARGET ${APP_NAME_LC}::OpenGLES)
                       StereoRowInterleave.h
                       WholeBuffer.h
                       DeepColourLock.h
+                      LinkBpc.h
                       AviUnderscan.h
                       Hdr10Menus.h
                       EdidReturn.h

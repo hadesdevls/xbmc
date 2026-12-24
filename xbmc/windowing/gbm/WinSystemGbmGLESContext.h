@@ -117,6 +117,10 @@ namespace GPUPOWER
 {
 class CGPUPowerProfile;
 }
+namespace LINK_BPC
+{
+class CReader;
+}
 
 class CWinSystemGbmGLESContext : public CWinSystemGbmEGLContext, public CRenderSystemGLES
 {
@@ -1078,6 +1082,11 @@ private:
   //! dialog closes)
   std::unique_ptr<GPUSENSORS::CSampler> m_gpuSensors;
   std::string m_gpuSensorsHow; //!< where the values came from, as last written to the log
+  //! Hades: the bits per component that amdgpu, i915 or xe sends now, SDR too (LinkBpc.h): asked
+  //! with each publication of what goes out, read on another thread; 0: not known. Render thread.
+  unsigned int OutputBpcSaid(bool again);
+  std::unique_ptr<LINK_BPC::CReader> m_linkBpcReader;
+  unsigned int m_linkBpcSaid{0}; //!< as last written to the log
   //! Hades: amdgpu's power profile while the Dolby Vision bridge draws, and its clock for the log
   //! (GPUPOWER::CGPUPowerProfile: made with the window system, for the GPU that Kodi draws with)
   std::unique_ptr<GPUPOWER::CGPUPowerProfile> m_gpuPower;

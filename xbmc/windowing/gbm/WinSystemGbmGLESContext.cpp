@@ -15,6 +15,7 @@
 #include "GPUSensors.h"
 #include "HDR10Tunnel.h"
 #include "LangInfo.h"
+#include "LinkBpc.h"
 #include "LinkDither.h"
 #include "OptionalsReg.h"
 #include "OutputCheckVerdict.h"
@@ -60,6 +61,7 @@
 #include "guilib/GUIWindow.h"
 #include "guilib/GUIWindowManager.h"
 #include "guilib/WindowIDs.h"
+#include "jobs/JobManager.h"
 #include "messaging/ApplicationMessenger.h"
 #include "messaging/helpers/DialogHelper.h"
 #include "network/ProjectorControl.h"
@@ -13928,6 +13930,9 @@ void CWinSystemGbmGLESContext::PublishDVInfo(bool force)
   }
   // Hades: ... and what the display declares, for every skin (hades.tv.*)
   PublishDisplayDeclares();
+  // Hades: ... and the depth of the output is asked as soon as it is another one, so that it is
+  // known when the page opens and when the playback summary is worked out
+  OutputBpcSaid(false);
 
   // Every key is always set, empty when it does not apply, so that stale values are cleared.
   // (Hades: HDR over the tunnel is the HDR10 or HLG it carries, not Dolby Vision)
@@ -17168,6 +17173,52 @@ void CWinSystemGbmGLESContext::PublishDisplayDeclares()
   m_declaresPublishedDisplay = std::move(display);
 }
 
+unsigned int CWinSystemGbmGLESContext::OutputBpcSaid(bool again)
+{
+  namespace LB = KODI::WINDOWING::GBM::LINK_BPC;
+  const auto drm = std::dynamic_pointer_cast<CDRMAtomic>(m_DRM);
+  const CDRMConnector* connector = drm ? drm->GetConnector() : nullptr;
+  const CDRMCrtc* crtc = drm ? drm->GetCrtc() : nullptr;
+  const drmModeModeInfo* mode = drm ? drm->GetSelectedMode() : nullptr;
+  // (a mode that waits for its commit: the output still has the depth of the one before)
+  if (!connector || !crtc || !mode || !drm->SelectedModeOnOutput())
+    return 0;
+  const std::string driver = drm->DriverName();
+  struct stat node = {};
+  std::string file;
+  if (fstat(drm->GetFileDescriptor(), &node) == 0 && S_ISCHR(node.st_mode))
+    file = LB::FileOf(driver, minor(node.st_rdev), crtc->GetOffset());
+  // (nvidia-drm says it in a property of its own, NV_OUTPUT_BPC)
+  if (file.empty())
+    return 0;
+#ifdef HAVE_DVBRIDGE
+  const bool transport = m_outputHandover.HoldsOutput();
+#else
+  const bool transport = false;
+#endif
+  // Everything the drivers look at for the depth: the display (which another EDID makes another
+  // one), the mode, the limit, whether HDR is signalled, the colour format and the tunnel
+  const auto value = [connector](const char* name)
+  { return connector->GetPropertyValue(name).value_or(0); };
+  const std::string output = StringUtils::Format(
+      "{}/{}/{}: {} {} {}x{} {}x{} {:x}, {} {} {} {} {}", *connector->GetConnectorId(),
+      crtc->GetCrtcId(), m_displayDeclaresGen.load(std::memory_order_acquire), driver, mode->clock,
+      mode->hdisplay, mode->vdisplay, mode->htotal, mode->vtotal, mode->flags, value("max bpc"),
+      value("HDR_OUTPUT_METADATA") != 0, value("Colorspace"), value("color format"), transport);
+  if (!m_linkBpcReader)
+    m_linkBpcReader = std::make_unique<LB::CReader>(
+        [](std::function<void()> task)
+        { CServiceBroker::GetJobManager()->Submit([task = std::move(task)]() { task(); }); });
+  const unsigned int bpc = m_linkBpcReader->Of(output, file, again);
+  if (bpc && bpc != m_linkBpcSaid)
+  {
+    m_linkBpcSaid = bpc;
+    CLog::Log(LOGINFO, "Output: {} bits per component in {}x{} at a clock of {} kHz, as {} says ({})",
+              bpc, mode->hdisplay, mode->vdisplay, mode->clock, driver, file);
+  }
+  return bpc;
+}
+
 void CWinSystemGbmGLESContext::PublishPlayerInfo(bool summary, std::optional<bool> visible)
 {
   auto* gui = CServiceBroker::GetGUI();
@@ -17526,11 +17577,11 @@ void CWinSystemGbmGLESContext::PublishPlayerInfo(bool summary, std::optional<boo
       if (const auto colorspace = value("Colorspace"))
         info["hades.out.colorspace"] =
             connector->GetPropertyEnumName("Colorspace", *colorspace).value_or("");
-      // The bits per colour on the link are not reported by any of the drivers: what is known is
-      // what they may choose from. "max bpc" is an upper limit on amdgpu, i915 and xe, which
-      // choose the most that the display and the link take up to it. On nvidia-drm (Hades' own
-      // property, nvidia-open-kernel-modules-9000) a value below 10 drives the output at exactly
-      // 8 bpc, and 10 or more leaves it to NVKMS, at most nvidia-modeset's
+      // The bits per colour on the link. "max bpc" is an upper limit on amdgpu, i915 and xe, which
+      // choose the most that the display and the link take up to it, and say in debugfs what they
+      // chose (OutputBpcSaid()); where that cannot be read, the limit is what is known. On
+      // nvidia-drm (Hades' own property, nvidia-open-kernel-modules-9000) a value below 10 drives
+      // the output at exactly 8 bpc, and 10 or more leaves it to NVKMS, at most nvidia-modeset's
       // max_output_color_depth (10 unless set; 8 on HDMI without hdmi_deepcolor).
       const auto bpc = value("max bpc");
       if (m_playerInfoDriver == "nvidia-drm")
@@ -17554,6 +17605,11 @@ void CWinSystemGbmGLESContext::PublishPlayerInfo(bool summary, std::optional<boo
         }
         else
           info["hades.out.depthkind"] = "driver";
+      }
+      else if (const unsigned int said = OutputBpcSaid(publishing.values))
+      {
+        info["hades.out.depthkind"] = "reported";
+        info["hades.out.depth"] = std::to_string(said);
       }
       else if (bpc)
       {
