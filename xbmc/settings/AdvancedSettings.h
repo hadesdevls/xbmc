@@ -215,6 +215,11 @@ class CAdvancedSettings : public ISettingCallback, public ISettingsHandler
     //! made ready before its first frame (video/dvwarmup; dvbridge_render_warm()). Off to have each
     //! made when a frame first needs it, as before
     bool m_videoDVWarmup;
+    //! Hades: on a dual-mode DisplayPort connector that nvidia-drm drives as HDMI, a change of mode
+    //! goes out with the output turned off and on, so that the link starts from scratch in the new
+    //! mode (video/dualmoderestart; NVIDIA_DUAL_MODE::ModeChangeRestarts()). On, the default; off to
+    //! have the mode change in place on a running output there, as before (a comparison)
+    bool m_videoDualModeRestart;
     bool m_videoSmoothPercentToTimeSeeking;
     int m_videoTimeSeekForward;
     int m_videoTimeSeekBackward;
