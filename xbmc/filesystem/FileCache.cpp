@@ -374,6 +374,9 @@ void CFileCache::Process()
   // Hades: how much each read asks for
   CReadSize readSize;
   readSize.Set(m_chunkSize, m_longChunkSize);
+  // Hades: how fast the source sends while it is read, over its last reads (SetSourceRate())
+  double sentBytes = 0;
+  double sentSeconds = 0;
 
   // Hades: by turns, the source goes to the end of the zone filled next (#51). false where it stops or
   // fails: then the turns end and, as after a seek that failed, the reader reads what is left where it
@@ -621,7 +624,16 @@ void CFileCache::Process()
               .count()));
       if (iRead > 0)
         m_sourceBytes.fetch_add(static_cast<uint64_t>(iRead));
-      readSize.Took(iRead, std::chrono::steady_clock::now() - readStart);
+      const auto readTime = std::chrono::steady_clock::now() - readStart;
+      readSize.Took(iRead, readTime);
+      if (m_zones && iRead > 0)
+      {
+        // (each read counts for less as more follow: half after some eleven)
+        sentBytes = sentBytes * 0.94 + static_cast<double>(iRead);
+        sentSeconds = sentSeconds * 0.94 + std::chrono::duration<double>(readTime).count();
+        if (sentSeconds > 0)
+          m_zones->SetSourceRate(sentBytes / sentSeconds);
+      }
     }
     if (iRead <= 0)
     {

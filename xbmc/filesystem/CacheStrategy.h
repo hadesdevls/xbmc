@@ -182,6 +182,12 @@ public:
   void FreeMoves(bool free) { m_freeMoves = free; }
   //! the bytes per second at which the stream is read (CFileCache's m_writeRate; 0: not known)
   void SetStreamRate(uint32_t rate) { m_streamRate = rate; }
+  /*!
+   * Hades: the bytes per second that the source sends while it is read (0: not known). Where a move is
+   * free, it says how much a zone gets before the source goes where the reader waits: what comes in
+   * MOVE_SECONDS, at most TURN_WORTH.
+   */
+  void SetSourceRate(double rate) { m_sourceRate = rate; }
   bool InTurns() const { return m_turns; }
   //! by turns, what the zones hold for the reader (STurnPlan); false without the turns
   bool TurnForward(int64_t& forward, int64_t& maxForward) const
@@ -263,10 +269,12 @@ protected:
   bool m_shareRefused = false; // the zones cannot share it (a cache on disk)
   int64_t m_minForward = 0;
   // the part of the file that each of the last zones given to another place held (start, end), the
-  // latest first; and how many misses in a row were in one of them
+  // latest first; and how many misses in a row were in one of them (by turns, how many lately, and
+  // what the reader had read in all at the last)
   std::array<std::pair<int64_t, int64_t>, 3> m_dropped{
       {{-1, -1}, {-1, -1}, {-1, -1}}};
   int m_missesInDropped = 0;
+  uint64_t m_droppedAt = 0;
 
   // Hades: the turns. The zone the reader reads (m_pCache is the one written: the same one until the
   // turns begin, and again once they end) and its slot; with the turns, the reader changes it
@@ -302,7 +310,7 @@ protected:
     size_t leader = 0; // the place at last
     size_t next = MAX_ZONES; // the zone that holds its end with data after it (MAX_ZONES: none)
     size_t run = MAX_ZONES; // the last zone of its run: the zones that go on one into the other
-    uint64_t used = 0; // when the reader left the last of the places that read it, plus one (0: none)
+    uint64_t used = 0; // the reader's last visit to the places that read it (SPlace::visit; 0: none)
   };
   void TurnZones(std::array<SZoneTurn, MAX_ZONES>& zones, size_t& places) const;
   static int64_t Behind(const SZoneTurn& zone);
@@ -316,6 +324,7 @@ protected:
   size_t m_writeSlot = 0; // (the cache thread)
   size_t m_backSlot = MAX_ZONES; // (the cache thread) the zone written before it
   bool m_freeMoves = false; // (FreeMoves())
+  double m_sourceRate = 0; // (the cache thread; SetSourceRate())
   // (the cache thread) the zone it filled at the last PlanTurn(), and where that turn began in it
   size_t m_turnSlot = MAX_ZONES;
   int64_t m_turnFrom = 0;
@@ -349,12 +358,14 @@ protected:
     int64_t cursor = 0;
     int64_t entry = 0; // where the reader last went to in it
     uint64_t left = 0;
+    uint64_t visit = 0; // which of the reader's visits was its last there, of all of them
     uint64_t base = 0;
     double rate = 0;
   };
   std::array<SPlace, MAX_PLACES> m_places{};
   std::array<std::atomic<uint64_t>, MAX_PLACES> m_placeAdvance{};
   std::atomic<size_t> m_place{0};
+  uint64_t m_visits = 0; // (under m_turnsLock) the visits of the reader to its places, counted
   std::chrono::steady_clock::time_point m_rateStamp;
   // what the zones held for the reader at the last PlanTurn() (STurnPlan), for the player
   std::atomic<int64_t> m_turnForward{0};

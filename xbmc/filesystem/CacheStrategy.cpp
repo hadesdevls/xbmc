@@ -56,6 +56,9 @@ constexpr uint64_t QUICK_SECONDS = 2;
 constexpr int QUICK_RETURNS = 6;
 constexpr int64_t RETURN_BEHIND = 1 << 20;
 constexpr uint64_t QUICK_READS_IN_TURN = 4;
+// by turns, how long (in seconds of the stream) a miss in what a zone held counts towards a third
+// place (Reset()): the subtitles of an MP4 are read every few seconds, each time where no zone was
+constexpr uint64_t DROPPED_SECONDS = 60;
 // how fast the reader of a zone goes through it: what it reads there and its skips forward of up to
 // SKIP_GONE_THROUGH (the samples of other tracks between those of its own), a second, averaged over
 // RATE_SECONDS, measured at most every RATE_STEP seconds, RATE_FLOOR at least. Until measured, the
@@ -72,8 +75,13 @@ constexpr double TURN_SAFE = 6.0;
 constexpr double TURN_FULL = 30.0;
 // where a move of the source is free (FreeMoves()), what a zone gets at least before the source goes
 // to the one the reader waits in: a server with a hard disk moves its heads at each, some 15 ms, in
-// which a fast network sends less than that
+// which a fast network sends less than that. On a slower one that much takes far longer than the heads,
+// and it is taken from the zone where the reader waits: of a video whose tracks lie apart, the sound and
+// the subtitles each got 2 MiB of the file for a sample of a few KB, and after a jump the video ran dry
+// again and again on a source three times as fast as the file (#51). There a zone gets what the source
+// sends in MOVE_SECONDS.
 constexpr int64_t TURN_WORTH = 2 << 20;
+constexpr double MOVE_SECONDS = 0.025;
 // how far past the end of its data a CCircularCache waits for the data at a seek (Seek())
 constexpr int64_t NEAR_END = 100000;
 // when the reader left a zone: never, for a zone that holds no place of the file it read
@@ -382,6 +390,7 @@ void CDoubleCache::Close()
   m_maxZones = 2;
   m_dropped.fill({-1, -1});
   m_missesInDropped = 0;
+  m_droppedAt = 0;
   // (Hades: and no turns)
   m_turns = false;
   cache->SetHold(-1);
@@ -401,6 +410,7 @@ void CDoubleCache::Close()
   }
   m_places.fill(SPlace{});
   m_place = 0;
+  m_visits = 0;
   m_readAtChange = 0;
   m_quickReturns = 0;
   m_turnForward = 0;
@@ -660,11 +670,13 @@ void CDoubleCache::BeginTurns()
     place.cursor = Cursor(zone);
     place.entry = m_slotEntry[slot];
     place.left = slot == m_readSlot ? read : m_slotLeft[slot].load();
+    place.visit = m_visits + m_count - i; // (m_order: the latest first)
     place.base = m_placeAdvance[count];
     if (slot == m_readSlot)
       m_place = count;
     ++count;
   }
+  m_visits += m_count;
   const uint32_t rate = m_streamRate;
   for (size_t i = 0; i < count; ++i)
     m_places[i].rate = (rate > 0 ? rate : UNKNOWN_RATE) / static_cast<double>(count);
@@ -769,7 +781,7 @@ size_t CDoubleCache::NewPlace(int64_t position)
     if (i == m_place && place.slot < MAX_ZONES)
       continue;
     if (chosen == MAX_PLACES || (m_places[chosen].slot < MAX_ZONES &&
-                                 (place.slot >= MAX_ZONES || place.left < m_places[chosen].left)))
+                                 (place.slot >= MAX_ZONES || place.visit < m_places[chosen].visit)))
       chosen = i;
   }
   const uint32_t stream = m_streamRate;
@@ -778,6 +790,7 @@ size_t CDoubleCache::NewPlace(int64_t position)
   place.cursor = position;
   place.entry = position;
   place.left = m_readTotal;
+  place.visit = ++m_visits;
   place.base = m_placeAdvance[chosen];
   place.rate = count > 0 ? rates / static_cast<double>(count)
                          : (stream > 0 ? stream : UNKNOWN_RATE) / static_cast<double>(m_count);
@@ -792,6 +805,7 @@ void CDoubleCache::LeavePlace()
     return;
   place.cursor = Cursor(Reading());
   place.left = m_readTotal;
+  place.visit = ++m_visits;
 }
 
 // Hades: (the cache thread, under m_turnsLock) by turns, the reader is at the position in the zone it
@@ -907,7 +921,8 @@ bool CDoubleCache::Reset(int64_t iSourcePosition)
   }
   if (found < m_count)
   {
-    m_missesInDropped = 0; // (Hades: a zone had it)
+    if (!m_turns)
+      m_missesInDropped = 0; // (Hades: a zone had it)
     CCacheStrategy* back = Zone(m_order[found]);
     bool begin = false;
     if (back != Reading())
@@ -944,7 +959,26 @@ bool CDoubleCache::Reset(int64_t iSourcePosition)
   bool inDropped = false;
   for (const auto& [start, end] : m_dropped)
     inDropped = inDropped || (start >= 0 && iSourcePosition >= start && iSourcePosition <= end);
-  m_missesInDropped = inDropped ? m_missesInDropped + 1 : 0;
+  // By turns, the reader finds what the zones hold without coming here, and the third place may be one
+  // read now and then that goes on far from where it was: the subtitles of an MP4, a sample every few
+  // seconds. Each of its reads misses, in no zone that was dropped, and takes the zone of the video or
+  // of the sound, which misses next: the misses in what was dropped are counted over DROPPED_SECONDS of
+  // the stream, whatever comes in between (#51).
+  if (m_turns)
+  {
+    uint64_t stream = m_streamRate;
+    if (stream == 0)
+      stream = static_cast<uint64_t>(UNKNOWN_RATE);
+    if (read - m_droppedAt > DROPPED_SECONDS * stream)
+      m_missesInDropped = 0;
+    if (inDropped)
+    {
+      ++m_missesInDropped;
+      m_droppedAt = read;
+    }
+  }
+  else
+    m_missesInDropped = inDropped ? m_missesInDropped + 1 : 0;
   if (!m_shared && !m_shareRefused && m_missesInDropped >= 3)
     m_shareRefused = !ShareAmongMoreZones();
 
@@ -983,10 +1017,10 @@ bool CDoubleCache::Reset(int64_t iSourcePosition)
     {
       // (Hades: by turns, one that holds neither a place the reader reads nor what one of them reads
       // next; else the one whose places the reader left longest ago; never the one it reads. Its
-      // places go with what it held. On a tie, the one used longest ago, the last in m_order: after a
-      // jump of the user, a reader that takes ahead counts as gone on nowhere at first (Where()) and
-      // all zones tie. With the one used last, the new places took each other's zone at every visit,
-      // for as long as the places before the jump kept theirs: the source moved 100 times a second)
+      // places go with what it held. Longest ago by the visits of the reader, not by what it read: a
+      // reader that takes ahead counts as gone on nowhere at first (Where()), and all the places it
+      // went to meanwhile tie. Of the zones with no place, the one used longest ago, the last in
+      // m_order)
       std::unique_lock lock(m_turnsLock);
       std::array<SZoneTurn, MAX_ZONES> zones;
       size_t places = 0;
@@ -1113,8 +1147,9 @@ int64_t CDoubleCache::GetForwardSize()
 // reader is about to need is not left short; but where the reader waits in the zone written before,
 // the source goes back to it at once, as without turns (CCurlFile still has the connection it left
 // there, where the host allows two: no new request); and where a move is no request at all
-// (FreeMoves()), it goes to any zone the reader waits in, once the one filled got TURN_WORTH. Then
-// the shortest one of those under half of their time (or short), or none until one is.
+// (FreeMoves()), it goes to any zone the reader waits in, once the one filled got enough for a move
+// (TURN_WORTH). Then the shortest one of those under half of their time (or short), or none until one
+// is.
 CDoubleCache::STurnPlan CDoubleCache::PlanTurns(const std::vector<STurnZone>& zones, int64_t chunk)
 {
   STurnPlan plan;
@@ -1216,7 +1251,7 @@ void CDoubleCache::TurnZones(std::array<SZoneTurn, MAX_ZONES>& zones, size_t& pl
       zone.last = at;
       zone.leader = p;
     }
-    zone.used = std::max(zone.used, (own ? read : place.left) + 1);
+    zone.used = std::max(zone.used, own ? std::numeric_limits<uint64_t>::max() : place.visit);
   }
   for (size_t pass = 0; pass < MAX_ZONES; ++pass)
   {
@@ -1395,6 +1430,9 @@ CDoubleCache::STurn CDoubleCache::PlanTurn(size_t chunk, int64_t fileSize)
     m_turnFrom = zones[m_writeSlot].end;
   }
 
+  const int64_t worth =
+      m_sourceRate > 0 ? std::min(static_cast<int64_t>(m_sourceRate * MOVE_SECONDS), TURN_WORTH)
+                       : TURN_WORTH;
   std::vector<STurnZone> runs;
   std::vector<size_t> slots;
   const size_t reading = m_places[m_place].slot < MAX_ZONES ? zones[m_places[m_place].slot].run
@@ -1420,7 +1458,7 @@ CDoubleCache::STurn CDoubleCache::PlanTurn(size_t chunk, int64_t fileSize)
     z.waiting = z.reading && m_readerWaits;
     // (where a move is free, going back is one like any other: each has to be worth it)
     z.back = !m_freeMoves && w == m_backSlot;
-    z.worth = m_freeMoves && z.writing && zones[w].end - m_turnFrom >= TURN_WORTH;
+    z.worth = m_freeMoves && z.writing && zones[w].end - m_turnFrom >= worth;
     runs.push_back(z);
     slots.push_back(w);
   }
