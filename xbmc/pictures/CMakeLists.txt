@@ -31,6 +31,7 @@ set(HEADERS interfaces/ISlideShowDelegate.h
             PictureFolderImageFileLoader.h
             PictureInfoLoader.h
             PictureInfoTag.h
+            PictureMosaic.h
             PictureScalingAlgorithm.h
             PictureThumbLoader.h
             SlideShowDelegator.h

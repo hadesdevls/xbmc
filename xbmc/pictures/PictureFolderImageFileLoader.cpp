@@ -61,5 +61,5 @@ std::unique_ptr<CTexture> CPictureFolderImageFileLoader::Load(
     imagesToTile.push_back(imagesInFolder[thumb]->GetPath());
   }
 
-  return CPicture::CreateTiledThumb(imagesToTile);
+  return CPicture::CreateMosaicThumb(imagesToTile);
 }

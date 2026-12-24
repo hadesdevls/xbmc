@@ -40,6 +40,13 @@ public:
 
   static std::unique_ptr<CTexture> CreateTiledThumb(const std::vector<std::string>& files);
 
+  /*! \brief Hades: the picture of a folder of photos: each photo fills its place, cut around its middle
+   (PictureMosaic.h). CreateTiledThumb() shows each picture whole, as the logos of channels need it
+   \param files the photos; one that can't be read leaves its place to the others
+   \return the picture, without pixels if none of them could be read
+   */
+  static std::unique_ptr<CTexture> CreateMosaicThumb(const std::vector<std::string>& files);
+
   static bool ResizeTexture(
       const std::string& image,
       CTexture* texture,

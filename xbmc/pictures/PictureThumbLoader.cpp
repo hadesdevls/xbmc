@@ -199,8 +199,9 @@ void CPictureThumbLoader::ProcessFoldersAndArchives(CFileItem *pItem)
       // randomize them
       items.Randomize();
 
-      if (items.Size() < 4 || pItem->IsCBR() || pItem->IsCBZ())
-      { // less than 4 items, so just grab the first thumb
+      // (Hades: three photos fill a mosaic too, KODI::PICTURES::MOSAIC::Places())
+      if (items.Size() < 3 || pItem->IsCBR() || pItem->IsCBZ())
+      { // less than 3 items, so just grab the first thumb
         items.Sort(SortBy::LABEL, SortOrder::ASCENDING);
         std::string thumb = IMAGE_FILES::URLFromFile(items[0]->GetPath());
         db.SetTextureForPath(pItem->GetPath(), "thumb", thumb);

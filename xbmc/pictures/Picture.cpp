@@ -14,6 +14,7 @@
 #include "filesystem/File.h"
 #include "guilib/Texture.h"
 #include "guilib/imagefactory.h"
+#include "pictures/PictureMosaic.h"
 #include "settings/AdvancedSettings.h"
 #include "settings/Settings.h"
 #include "settings/SettingsComponent.h"
@@ -352,6 +353,78 @@ std::unique_ptr<CTexture> CPicture::CreateTiledThumb(const std::vector<std::stri
     result->LoadFromMemory(imageRes, imageRes, imageRes * 4, XB_FMT_A8R8G8B8, true,
                            reinterpret_cast<unsigned char*>(buffer.get()));
 
+  return result;
+}
+
+std::unique_ptr<CTexture> CPicture::CreateMosaicThumb(const std::vector<std::string>& files)
+{
+  namespace MOSAIC = KODI::PICTURES::MOSAIC;
+
+  const auto advancedSettings = CServiceBroker::GetSettingsComponent()->GetAdvancedSettings();
+  const unsigned int size = advancedSettings->m_imageRes;
+  const unsigned int gap = std::max(2u, size / 180);
+
+  std::unique_ptr<CTexture> result = CTexture::CreateTexture();
+
+  // A photo is asked for at the size that is needed, and no larger: it is decoded at a fraction of
+  // its own. One of up to twice as long as wide fills its place with this side.
+  unsigned int side = 0;
+  for (const auto& place : MOSAIC::Places(files.size(), size, gap))
+    side = std::max({side, 2 * place.width, 2 * place.height});
+
+  std::vector<std::unique_ptr<CTexture>> photos;
+  for (const auto& file : files)
+  {
+    auto photo = CTexture::LoadFromFile(file, side, side);
+    if (photo && photo->GetWidth() && photo->GetHeight())
+    {
+      // (a longer one, once more at the size that its short side needs)
+      const unsigned int shorter = std::min(photo->GetWidth(), photo->GetHeight());
+      const unsigned int longer = std::max(photo->GetWidth(), photo->GetHeight());
+      if (2 * shorter < side && photo->GetOriginalWidth() > photo->GetWidth())
+      {
+        const unsigned int needed =
+            static_cast<unsigned int>(static_cast<uint64_t>(side) * longer / (2 * shorter)) + 1;
+        auto finer = CTexture::LoadFromFile(file, needed, needed);
+        if (finer && finer->GetWidth() && finer->GetHeight())
+          photo = std::move(finer);
+      }
+      photos.emplace_back(std::move(photo));
+    }
+  }
+
+  const auto places = MOSAIC::Places(photos.size(), size, gap);
+  auto buffer = std::make_unique<uint32_t[]>(static_cast<size_t>(size) * size);
+  bool success = false;
+  for (size_t i = 0; i < photos.size(); ++i)
+  {
+    const CTexture& photo = *photos[i];
+    const int orientation = photo.GetOrientation();
+    // (the place as it is before the photo is turned)
+    unsigned int width = places[i].width;
+    unsigned int height = places[i].height;
+    if (MOSAIC::IsOnItsSide(orientation))
+      std::swap(width, height);
+
+    const auto seen = MOSAIC::Middle(photo.GetWidth(), photo.GetHeight(), width, height);
+    unsigned int stride = (width + 15) & ~0x0fu; // (as in ResizeTexture(): what swscale asks for)
+    auto pixels = std::make_unique<uint32_t[]>(static_cast<size_t>(stride) * height + 4);
+    if (!ScaleImage(photo.GetPixels() + static_cast<size_t>(seen.y) * photo.GetPitch() + seen.x * 4,
+                    seen.width, seen.height, photo.GetPitch(), AV_PIX_FMT_BGRA,
+                    reinterpret_cast<uint8_t*>(pixels.get()), width, height, stride * 4,
+                    AV_PIX_FMT_BGRA, advancedSettings->m_imageScalingAlgorithm) ||
+        (orientation && !OrientateImage(pixels, width, height, orientation, stride)))
+      continue;
+
+    success = true;
+    for (unsigned int row = 0; row < height; ++row)
+      std::copy_n(pixels.get() + static_cast<size_t>(row) * stride, width,
+                  buffer.get() + static_cast<size_t>(places[i].y + row) * size + places[i].x);
+  }
+
+  if (success)
+    result->LoadFromMemory(size, size, size * 4, XB_FMT_A8R8G8B8, true,
+                           reinterpret_cast<unsigned char*>(buffer.get()));
   return result;
 }
 
