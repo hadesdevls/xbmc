@@ -496,6 +496,28 @@ void CWinSystemGbm::MakeResolutions(const RESOLUTION_INFO* desktop)
   }
   CLog::Log(LOGINFO, "3D output: the display {} that it takes stereoscopic 3D",
             stereoDisplay ? "says" : "does not say");
+  // Hades: ... and where it does, on a DisplayPort output, what is behind it (DV_DUAL_MODE)
+  if (const char* why = stereoDisplay ? StereoAdaptorReason() : nullptr)
+    CLog::Log(LOGINFO, "3D output: no 3D mode on {}: {}", m_DRM->GetConnector()->GetName(), why);
+}
+
+// Hades: why a display that takes 3D gets no 3D mode on this output, where it is a DisplayPort one
+// and what is behind it is the reason (DV_DUAL_MODE::WhyNoStereo()); nothing otherwise
+const char* CWinSystemGbm::StereoAdaptorReason() const
+{
+  CDRMConnector* connector = m_DRM ? m_DRM->GetConnector() : nullptr;
+  if (!connector || connector->GetType() != "DP")
+    return nullptr;
+  {
+    std::unique_lock lock(m_infoLock);
+    if (!m_stereoDisplay)
+      return nullptr;
+  }
+  const std::optional<uint64_t> nvidia =
+      connector->SupportsProperty(NVIDIA_DUAL_MODE::PROPERTY)
+          ? connector->ReadPropertyValue(NVIDIA_DUAL_MODE::PROPERTY)
+          : std::nullopt;
+  return DV_DUAL_MODE::WhyNoStereo(COutputHandover::DualModeVerdict(*connector), nvidia);
 }
 
 void CWinSystemGbm::OnSettingChanged(const std::shared_ptr<const CSetting>& setting)
@@ -956,9 +978,14 @@ bool CWinSystemGbm::GetStereoOutputMode(RESOLUTION res,
   {
     choice = STEREO::Choose(offers, base, ArrangementOf(mode), allowed);
     if (choice.layout == STEREO::Layout::NONE)
+    {
       reason = allowed.framePacking && allowed.halfModes && allowed.infoFrame
                    ? "the display has no 3D mode for it at this refresh rate"
                    : "the driver did not take what the display has for it";
+      // Hades: ... or, on a DisplayPort output, what is behind it (issue 26: an active converter)
+      if (const char* adaptor = StereoAdaptorReason())
+        reason = adaptor;
+    }
     else
       reason = "its modes cannot be read";
   }
