@@ -1635,8 +1635,8 @@ msgstr "Desentrelazado"
 #: /xml/DialogPlayerProcessInfo.xml
 #. Row: the bitrate read, during playback
 msgctxt "#51812"
-msgid "Bitrate"
-msgstr "Tasa de bits"
+msgid "Bitrate now"
+msgstr "Tasa de bits actual"
 
 #: /xml/DialogPlayerProcessInfo.xml
 #. Row: the number of channels of the audio
