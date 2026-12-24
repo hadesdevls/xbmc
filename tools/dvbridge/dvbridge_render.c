@@ -205,6 +205,10 @@ struct dvbridge_renderer {
      * mapped), and packed with no metadata; tunnel_frame: the last of them was drawn whole and is
      * that frame */
     bool tunnel, tunnel_frame;
+    /* Hades (3.0): the target that the picture of now is drawn and packed into at once, and its rows
+     * (dvbridge_render_plain_packed()); NULL: drawn into rgb */
+    pl_tex tunnel_into;
+    bool tunnel_flip;
     /* Hades: the black lifted in the pixels of standard output (dvbridge_render_set_black_lift()) */
     unsigned black_lift;
     /* Hades: more brightness and its shape (dvbridge_render_set_brighter(), dvbridge_render_set_brighter_shape()) and
@@ -2900,6 +2904,18 @@ bool dvbridge_render_rgb(struct dvbridge_renderer *r, const struct pl_frame *sou
     return ok;
 }
 
+/* A target that the transport can be written into as it is: 3840x2160, renderable, of four channels of 8 bits */
+static bool direct_target(pl_tex target)
+{
+    if (!target || target->params.w != 3840 || target->params.h != 2160 || !target->params.renderable ||
+        target->params.format->type != PL_FMT_UNORM || target->params.format->num_components != 4)
+        return false;
+    for (int c = 0; c < 4; ++c)
+        if (target->params.format->component_depth[c] != 8)
+            return false;
+    return true;
+}
+
 bool dvbridge_render_packed(struct dvbridge_renderer *r, const struct pl_frame *source,
                            const void *metadata, size_t bytes, double pts, double el_pts,
                            struct dvbridge_geometry geometry, pl_tex target, bool flip)
@@ -2919,20 +2935,12 @@ bool dvbridge_render_packed(struct dvbridge_renderer *r, const struct pl_frame *
     /* (Hades: the converted transport's direct way also needs quad operations and a picture that
      * fills the raster, which render() checks: the source transport packs a picture drawn at its own
      * size anywhere, without them) */
-    if (!r || !source || !target ||
-        target->params.w != 3840 || target->params.h != 2160 ||
-        !target->params.renderable || target->params.format->type != PL_FMT_UNORM ||
-        target->params.format->num_components != 4 ||
+    if (!r || !source || !direct_target(target) ||
         source->num_overlays || (source->enhancement_layer && source->enhancement_layer->num_overlays)) {
         if (r)
             r->not_drawn = WHY_DIRECT_TARGET;
         return false;
     }
-    for (int c = 0; c < 4; ++c)
-        if (target->params.format->component_depth[c] != 8) {
-            r->not_drawn = WHY_DIRECT_TARGET;
-            return false;
-        }
     // Transport bytes must not inherit GUI blending, dithering or write masks (saved_gl_state).
     // Errors left by earlier, unrelated GL work are not ours: clear them, so that the check
     // after rendering sees only what this pass raised (bounded: one flag per error kind).
@@ -4218,6 +4226,8 @@ static bool render_hdr10(struct dvbridge_renderer *r, const struct pl_frame *sou
      * is the raster of the output: nothing else (fail closed). Never as 10-bit codes: the packer
      * reads floats. */
     const bool tunnel = r->tunnel;
+    /* Hades (3.0): ... or packed as it is drawn, into the output itself */
+    const pl_tex at_once = tunnel ? r->tunnel_into : NULL;
     if (tunnel && (!r->rgb || width != 3840 || height != 2160)) {
         r->not_drawn = "HDR over the tunnel is drawn into the 3840x2160 picture of the transport, and the "
                        "output is not that";
@@ -4270,7 +4280,8 @@ static bool render_hdr10(struct dvbridge_renderer *r, const struct pl_frame *sou
      * is mapped to the display, below). */
     struct pl_frame target = {
         .num_planes = 1,
-        .planes = {{.texture = tunnel ? r->rgb : r->hdr10[into], .components = 4,
+        .planes = {{.texture = at_once ? at_once : tunnel ? r->rgb : r->hdr10[into],
+                    .flipped = at_once && r->tunnel_flip, .components = 4,
                     .component_mapping = {0, 1, 2, 3}}},
         .repr = pl_color_repr_rgb,
         .color = mapped.color,
@@ -4397,6 +4408,21 @@ static bool render_hdr10(struct dvbridge_renderer *r, const struct pl_frame *sou
         params.hooks = plain_hooks;
         params.num_hooks = 2;
     }
+    /* Hades (3.0): packed as it is drawn: the packing of the converted transport after the hooks of the output, in
+     * the same shader, with no metadata; what is outside the place of the picture is written below */
+    static const uint32_t no_packets[512];
+    struct active_mask packing = {.rect = {0.0f, 0.0f, 3840.0f, 2160.0f}, .packets = no_packets,
+                                  .flip = r->tunnel_flip};
+    const struct pl_hook pack_hook = {
+        .stages = PL_HOOK_OUTPUT, .input = PL_HOOK_SIG_COLOR, .priv = &packing, .hook = pack_active_area,
+        .signature = 0x445642544e4c0001ULL};
+    const struct pl_hook *pack_hooks[4];
+    if (at_once) {
+        for (int i = 0; i < params.num_hooks; ++i)
+            pack_hooks[i] = params.hooks[i];
+        pack_hooks[params.num_hooks++] = &pack_hook;
+        params.hooks = pack_hooks;
+    }
     /* from here on the texture drawn into may hold a part of this picture over an earlier one: the
      * one shown keeps its picture unless it is that texture */
     if (!tunnel && into == r->hdr10_shown)
@@ -4420,7 +4446,7 @@ static bool render_hdr10(struct dvbridge_renderer *r, const struct pl_frame *sou
     const size_t blob_bytes = plain ? sizeof(*plain) : bytes;
     struct reuse_key key_store;
     struct reuse_key *key = NULL;
-    if (tunnel && !r->reuse_off &&
+    if (tunnel && !at_once && !r->reuse_off &&
         reuse_key_of(r, source, blob_bytes, pts, el_pts,
                      (struct dvbridge_geometry){.source_width = (int)source->crop.x1,
                                                 .source_height = (int)source->crop.y1, .x = place.x,
@@ -4459,7 +4485,10 @@ static bool render_hdr10(struct dvbridge_renderer *r, const struct pl_frame *sou
         r->scaled_source = false;
         r->gui_drawn = 0;
         dvbridge_source_forget(r->source_packer);
-        if (!reused && !fills && (!r->rgb_clean || !same_place(r->clean_place, place))) {
+        /* Hades (3.0): (black as it is packed: luma code 256, chroma code 2048, the same two pixels all over) */
+        if (at_once && !fills)
+            pl_tex_clear(r->gpu, at_once, (float[4]){128.0f / 255.0f, 16.0f / 255.0f, 0.0f, 1.0f});
+        if (!at_once && !reused && !fills && (!r->rgb_clean || !same_place(r->clean_place, place))) {
             pl_tex_clear(r->gpu, r->rgb, (float[4]){0, 0, 0, 2});
             r->rgb_clean = true;
             r->clean_place[0] = place.x;
@@ -4510,7 +4539,8 @@ static bool render_hdr10(struct dvbridge_renderer *r, const struct pl_frame *sou
     if (uncomposed)
         r->upscale_uncomposed = true;
     bool ok = rendered && !uncomposed && (peak_hook ? to_display.called : clamped.called) &&
-              (!plain || signal_clamped) && (!trim.on || trim.called);
+              (!plain || signal_clamped) && (!trim.on || trim.called) &&
+              (!at_once || (packing.called && !packing.failed));
     struct pl_render_errors errors = pl_renderer_get_errors(r->renderer);
     /* (Hades: a picture that a texture holds was drawn without any: those are of another render) */
     const bool clean =
@@ -4540,13 +4570,14 @@ static bool render_hdr10(struct dvbridge_renderer *r, const struct pl_frame *sou
     if (tunnel) {
         /* (a frame that is drawn whole, or that failed, leaves what is outside a place not known)
             */
-        if (fills || !ok)
+        if (!at_once && (fills || !ok))
             r->rgb_clean = false;
         r->ready = ok;
         r->tunnel_frame = ok;
+        r->packed = ok && at_once;
         /* Hades: what it leaves for the next picture (above): a copy of rgb made by the first render of
          * the same picture again into which the caller had drawn, kept until the stream ends */
-        if (ok) {
+        if (ok && !at_once) {
             if (repeat && !reused) {
                 if (!r->rgb_kept)
                     r->rgb_kept = pl_tex_create(r->gpu, pl_tex_params(.w = r->rgb->params.w,
@@ -4688,6 +4719,46 @@ bool dvbridge_render_plain(struct dvbridge_renderer *r, const struct pl_frame *s
             r->hdr10_ready = false;
         return drawn;
     }
+}
+
+bool dvbridge_render_plain_packs(const struct dvbridge_renderer *r, struct dvbridge_view view)
+{
+    /* (at its own size: a scaled picture is sampled a hair apart in the two ways, and up to one of its bytes in a
+     * thousand comes out different; and the pairs of pixels that share their chroma whole inside its place: the quad
+     * swap of the packing takes the even one of each) */
+    const float sx = view.src_x0, sy = view.src_y0;
+    if (view.src_x1 - sx != (float)view.dst_width || view.src_y1 - sy != (float)view.dst_height || sx != floorf(sx) ||
+        sy != floorf(sy))
+        return false;
+    return r && r->tunnel && r->fragment_quad && view.dst_x >= 0 && view.dst_y >= 0 && view.dst_width > 0 &&
+           view.dst_height > 0 && !(view.dst_x & 1) && !(view.dst_width & 1) &&
+           view.dst_x <= 3840 - view.dst_width && view.dst_y <= 2160 - view.dst_height;
+}
+
+bool dvbridge_render_plain_packed(struct dvbridge_renderer *r, const struct pl_frame *source,
+                                  const struct dvbridge_plain *plain, struct dvbridge_view view,
+                                  pl_tex target, bool flip)
+{
+    if (!r)
+        return false;
+    if (!source || !plain || !direct_target(target) || !dvbridge_render_plain_packs(r, view)) {
+        r->ready = false;
+        r->tunnel_frame = false;
+        r->refused = NULL;
+        r->not_drawn = "a picture of HDR over the tunnel is packed as it is drawn only into the output of the "
+                       "tunnel, at its own size and an even column, on a GPU with quad operations";
+        return false;
+    }
+    r->tunnel_into = target;
+    r->tunnel_flip = flip;
+    const bool drawn = dvbridge_render_plain(r, source, plain, view, 3840, 2160);
+    r->tunnel_into = NULL;
+    if (drawn && glGetError() != GL_NO_ERROR) {
+        r->ready = false;
+        r->tunnel_frame = false;
+        r->not_drawn = WHY_DIRECT_GL;
+    }
+    return drawn && r->ready;
 }
 
 pl_tex dvbridge_render_hdr10_texture(const struct dvbridge_renderer *r)

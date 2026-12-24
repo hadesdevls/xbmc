@@ -460,6 +460,18 @@ bool dvbridge_render_hdr10plus_fits(const struct dvbridge_renderer *renderer);
 #define DVBRIDGE_RENDER_TUNNEL 1
 bool dvbridge_render_set_tunnel(struct dvbridge_renderer *renderer, bool tunnel);
 bool dvbridge_render_tunnel(const struct dvbridge_renderer *renderer);
+/* Hades (3.0): a picture of dvbridge_render_plain() for the tunnel, drawn into the output and packed at once: the
+ * bytes that dvbridge_render_pack() makes of it, without the 3840x2160 picture of 32-bit floats between the two
+ * (127 MB written and read again for every picture). For a frame that nothing is drawn over: there is no picture to
+ * draw on (dvbridge_render_texture() gives none), and nothing is kept for the same picture drawn again, which costs
+ * less the other way (dvbridge_render_reused()). target: as for dvbridge_render_packed(). False, with nothing to
+ * present, where it cannot be: dvbridge_render_plain_packs() says so before (the tunnel set, quad operations in
+ * fragment shaders, and the picture at its own size, at an even column and of an even width). */
+#define DVBRIDGE_RENDER_PLAIN_PACKED 1
+bool dvbridge_render_plain_packs(const struct dvbridge_renderer *renderer, struct dvbridge_view view);
+bool dvbridge_render_plain_packed(struct dvbridge_renderer *renderer, const struct pl_frame *source,
+                                  const struct dvbridge_plain *plain, struct dvbridge_view view, pl_tex target,
+                                  bool flip_y);
 /* Hades: with Low-Latency on, a test pattern instead of the picture, for the first look at a display
  * (the tunnel's layout as the display reads its Low-Latency input): from the top, in quarters of the
  * raster, eight BT.709 bars at 100 cd/m2 (white, yellow, cyan, green, magenta, red, blue, black) in
