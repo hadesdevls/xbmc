@@ -58,6 +58,9 @@
 #include "cores/playercorefactory/PlayerCoreFactory.h"
 #include "dialogs/GUIDialogBusy.h"
 #include "dialogs/GUIDialogCache.h"
+#ifdef HAVE_DVBRIDGE
+#include "dialogs/GUIDialogHadesCompare.h"
+#endif
 #include "dialogs/GUIDialogKaiToast.h"
 #include "events/EventLog.h"
 #include "events/NotificationEvent.h"
@@ -1110,6 +1113,12 @@ bool CApplication::OnAction(const CAction &action)
       !CServiceBroker::GetGUI()->GetWindowManager().HasModalDialog(true) &&
       CServiceBroker::GetWinSystem()->EndDisplayWait())
     return true;
+
+#ifdef HAVE_DVBRIDGE
+  // Hades: while two picture profiles are compared, OK goes from one to the other and Back ends it
+  if (CGUIDialogHadesCompare::OnPlayerAction(action))
+    return true;
+#endif
 
   // The action PLAYPAUSE behaves as ACTION_PAUSE if we are currently
   // playing or ACTION_PLAYER_PLAY if we are seeking (FF/RW) or not playing.

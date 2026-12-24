@@ -10626,3 +10626,39 @@ msgstr "Shfaq distinktivët kur fillon një video"
 msgctxt "#65911"
 msgid "The formats of the picture and sound that really go out, such as Dolby Vision FEL or Dolby Atmos, in the upper left corner for a few seconds. A format that is not known for certain is not shown."
 msgstr "Formatet e figurës dhe të zërit që dalin vërtet, si Dolby Vision FEL ose Dolby Atmos, për disa sekonda në këndin e sipërm majtas. Një format që nuk dihet me siguri nuk shfaqet."
+
+msgctxt "#65930"
+msgid "Compare two picture profiles"
+msgstr "Krahaso dy profile figure"
+
+msgctxt "#65931"
+msgid "First profile (A)"
+msgstr "Profili i parë (A)"
+
+msgctxt "#65932"
+msgid "Second profile (B)"
+msgstr "Profili i dytë (B)"
+
+msgctxt "#65933"
+msgid "OK: switch · Back: finish"
+msgstr "OK: ndërro · Prapa: mbaro"
+
+msgctxt "#65934"
+msgid "Leave the video as it was"
+msgstr "Lëre videon siç ishte"
+
+msgctxt "#65935"
+msgid "Keep {0:s}"
+msgstr "Mbaj {0:s}"
+
+msgctxt "#65936"
+msgid "Go on comparing"
+msgstr "Vazhdo krahasimin"
+
+msgctxt "#65937"
+msgid "Both give the same picture with this video."
+msgstr "Të dy japin të njëjtën figurë me këtë video."
+
+msgctxt "#65938"
+msgid "The video is as it was before."
+msgstr "Videoja është si më parë."

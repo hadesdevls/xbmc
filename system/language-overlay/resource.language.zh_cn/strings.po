@@ -226,3 +226,39 @@ msgstr "视频开始时显示标识"
 msgctxt "#65911"
 msgid "The formats of the picture and sound that really go out, such as Dolby Vision FEL or Dolby Atmos, in the upper left corner for a few seconds. A format that is not known for certain is not shown."
 msgstr "在左上角显示几秒实际输出的画面和声音格式，例如 Dolby Vision FEL 或 Dolby Atmos。无法确定的格式不会显示。"
+
+msgctxt "#65930"
+msgid "Compare two picture profiles"
+msgstr "比较两个画面配置文件"
+
+msgctxt "#65931"
+msgid "First profile (A)"
+msgstr "第一个配置文件 (A)"
+
+msgctxt "#65932"
+msgid "Second profile (B)"
+msgstr "第二个配置文件 (B)"
+
+msgctxt "#65933"
+msgid "OK: switch · Back: finish"
+msgstr "OK：切换 · 返回：结束"
+
+msgctxt "#65934"
+msgid "Leave the video as it was"
+msgstr "让视频保持原样"
+
+msgctxt "#65935"
+msgid "Keep {0:s}"
+msgstr "保留 {0:s}"
+
+msgctxt "#65936"
+msgid "Go on comparing"
+msgstr "继续比较"
+
+msgctxt "#65937"
+msgid "Both give the same picture with this video."
+msgstr "对此视频，两者的画面相同。"
+
+msgctxt "#65938"
+msgid "The video is as it was before."
+msgstr "视频已恢复原样。"

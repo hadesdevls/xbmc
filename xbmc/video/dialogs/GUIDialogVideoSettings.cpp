@@ -38,6 +38,7 @@
 #include "cores/DataCacheCore.h"
 #include "cores/VideoPlayer/DVDCodecs/Video/DVPlaybackPolicy.h"
 #include "cores/VideoPlayer/VideoRenderers/UpscalerChoice.h"
+#include "dialogs/GUIDialogHadesCompare.h"
 #include "dialogs/GUIDialogKaiToast.h"
 #include "dialogs/GUIDialogSelect.h"
 #include "guilib/GUIUtils.h"
@@ -82,6 +83,8 @@
 // Hades: the picture profile of the video that plays (settings/HadesProfilesKodi.h)
 #define SETTING_VIDEO_HADES_PICTURE_PROFILE "video.hadespictureprofile"
 #define SETTING_VIDEO_HADES_FOLDER_PROFILE "video.hadesfolderprofile"
+// Hades: two of the picture profiles, one and then the other over the video (dialogs/GUIDialogHadesCompare.h)
+#define SETTING_VIDEO_HADES_COMPARE_PROFILES "video.hadescompareprofiles"
 #endif
 
 CGUIDialogVideoSettings::CGUIDialogVideoSettings()
@@ -261,6 +264,14 @@ void CGUIDialogVideoSettings::OnSettingAction(const std::shared_ptr<const CSetti
   const std::string &settingId = setting->GetId();
   if (settingId == SETTING_VIDEO_HADES_SAVE_FRAME)
     CScreenShot::TakeVideoFrame();
+#ifdef HAVE_DVBRIDGE
+  else if (settingId == SETTING_VIDEO_HADES_COMPARE_PROFILES)
+  {
+    // (the video alone, without the menus that this one was opened from)
+    if (CGUIDialogHadesCompare::Ask())
+      CServiceBroker::GetGUI()->GetWindowManager().CloseDialogs();
+  }
+#endif
   else if (settingId == SETTING_VIDEO_CALIBRATION)
   {
     const std::shared_ptr<CProfileManager> profileManager = CServiceBroker::GetSettingsComponent()->GetProfileManager();
@@ -703,6 +714,8 @@ void CGUIDialogVideoSettings::AddPictureProfile(const std::shared_ptr<CSettingGr
     AddList(group, SETTING_VIDEO_HADES_FOLDER_PROFILE, 60803, SettingLevel::Basic, *m_folderProfile,
             list, 60803);
   }
+  if (CGUIDialogHadesCompare::Offered())
+    AddButton(group, SETTING_VIDEO_HADES_COMPARE_PROFILES, 65930, SettingLevel::Basic);
 }
 
 void CGUIDialogVideoSettings::ChoosePictureProfile(int value, KODI::SETTINGS::PROFILES::Scope scope)

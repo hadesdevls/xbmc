@@ -15678,3 +15678,39 @@ msgstr "वीडियो शुरू होने पर बैज दिख�
 msgctxt "#65911"
 msgid "The formats of the picture and sound that really go out, such as Dolby Vision FEL or Dolby Atmos, in the upper left corner for a few seconds. A format that is not known for certain is not shown."
 msgstr "चित्र और ध्वनि के वे फ़ॉर्मैट जो वास्तव में बाहर जाते हैं, जैसे Dolby Vision FEL या Dolby Atmos, कुछ सेकंड के लिए ऊपरी बाएँ कोने में। जो फ़ॉर्मैट पक्का ज्ञात न हो, वह नहीं दिखाया जाता।"
+
+msgctxt "#65930"
+msgid "Compare two picture profiles"
+msgstr "दो पिक्चर प्रोफ़ाइलों की तुलना करें"
+
+msgctxt "#65931"
+msgid "First profile (A)"
+msgstr "पहली प्रोफ़ाइल (A)"
+
+msgctxt "#65932"
+msgid "Second profile (B)"
+msgstr "दूसरी प्रोफ़ाइल (B)"
+
+msgctxt "#65933"
+msgid "OK: switch · Back: finish"
+msgstr "OK: बदलें · वापस: समाप्त"
+
+msgctxt "#65934"
+msgid "Leave the video as it was"
+msgstr "वीडियो को जैसा था वैसा रहने दें"
+
+msgctxt "#65935"
+msgid "Keep {0:s}"
+msgstr "{0:s} रखें"
+
+msgctxt "#65936"
+msgid "Go on comparing"
+msgstr "तुलना जारी रखें"
+
+msgctxt "#65937"
+msgid "Both give the same picture with this video."
+msgstr "इस वीडियो में दोनों एक ही चित्र देती हैं।"
+
+msgctxt "#65938"
+msgid "The video is as it was before."
+msgstr "वीडियो पहले जैसा है।"

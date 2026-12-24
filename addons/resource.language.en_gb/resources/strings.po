@@ -31144,6 +31144,60 @@ msgctxt "#65911"
 msgid "The formats of the picture and sound that really go out, such as Dolby Vision FEL or Dolby Atmos, in the upper left corner for a few seconds. A format that is not known for certain is not shown."
 msgstr ""
 
+#. Hades: two picture profiles compared over the video: the row of the video settings that starts it, and the heading of its messages
+#: xbmc/video/dialogs/GUIDialogVideoSettings.cpp
+msgctxt "#65930"
+msgid "Compare two picture profiles"
+msgstr ""
+
+#. Hades: the heading of the list of picture profiles to compare: the first
+#: xbmc/dialogs/GUIDialogHadesCompare.cpp
+msgctxt "#65931"
+msgid "First profile (A)"
+msgstr ""
+
+#. Hades: the heading of the list of picture profiles to compare: the second
+#: xbmc/dialogs/GUIDialogHadesCompare.cpp
+msgctxt "#65932"
+msgid "Second profile (B)"
+msgstr ""
+
+#. Hades: under the names of the two picture profiles compared, over the video: OK and Back are keys of the remote control
+#: system/hades/overlays/DialogHadesCompare.xml
+msgctxt "#65933"
+msgid "OK: switch · Back: finish"
+msgstr ""
+
+#. Hades: the end of the comparison of two picture profiles: the video as it was
+#: xbmc/dialogs/GUIDialogHadesCompare.cpp
+msgctxt "#65934"
+msgid "Leave the video as it was"
+msgstr ""
+
+#. Hades: the end of the comparison of two picture profiles: one of the two stays ({0:s}: its name)
+#: xbmc/dialogs/GUIDialogHadesCompare.cpp
+msgctxt "#65935"
+msgid "Keep {0:s}"
+msgstr ""
+
+#. Hades: the end of the comparison of two picture profiles: it does not end yet
+#: xbmc/dialogs/GUIDialogHadesCompare.cpp
+msgctxt "#65936"
+msgid "Go on comparing"
+msgstr ""
+
+#. Hades: two picture profiles chosen to compare that change nothing of this video
+#: xbmc/dialogs/GUIDialogHadesCompare.cpp
+msgctxt "#65937"
+msgid "Both give the same picture with this video."
+msgstr ""
+
+#. Hades: the notice where the comparison of two picture profiles ended by itself (a pause)
+#: xbmc/dialogs/GUIDialogHadesCompare.cpp
+msgctxt "#65938"
+msgid "The video is as it was before."
+msgstr ""
+
 #. Hades: Context menu of a folder of a video add-on. Puts it on the Home screen.
 #: xbmc/ContextMenus.cpp
 msgctxt "#66000"

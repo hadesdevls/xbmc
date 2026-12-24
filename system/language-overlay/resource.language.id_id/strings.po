@@ -1046,3 +1046,39 @@ msgstr "Tampilkan lencana saat video dimulai"
 msgctxt "#65911"
 msgid "The formats of the picture and sound that really go out, such as Dolby Vision FEL or Dolby Atmos, in the upper left corner for a few seconds. A format that is not known for certain is not shown."
 msgstr "Format gambar dan suara yang benar-benar keluar, seperti Dolby Vision FEL atau Dolby Atmos, di sudut kiri atas selama beberapa detik. Format yang tidak diketahui pasti tidak ditampilkan."
+
+msgctxt "#65930"
+msgid "Compare two picture profiles"
+msgstr "Bandingkan dua profil gambar"
+
+msgctxt "#65931"
+msgid "First profile (A)"
+msgstr "Profil pertama (A)"
+
+msgctxt "#65932"
+msgid "Second profile (B)"
+msgstr "Profil kedua (B)"
+
+msgctxt "#65933"
+msgid "OK: switch · Back: finish"
+msgstr "OK: ganti · Kembali: selesai"
+
+msgctxt "#65934"
+msgid "Leave the video as it was"
+msgstr "Biarkan video seperti semula"
+
+msgctxt "#65935"
+msgid "Keep {0:s}"
+msgstr "Pertahankan {0:s}"
+
+msgctxt "#65936"
+msgid "Go on comparing"
+msgstr "Terus membandingkan"
+
+msgctxt "#65937"
+msgid "Both give the same picture with this video."
+msgstr "Keduanya memberi gambar yang sama pada video ini."
+
+msgctxt "#65938"
+msgid "The video is as it was before."
+msgstr "Video seperti sebelumnya."

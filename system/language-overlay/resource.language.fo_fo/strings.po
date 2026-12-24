@@ -12042,3 +12042,39 @@ msgstr "Vís merki, tá ein video byrjar"
 msgctxt "#65911"
 msgid "The formats of the picture and sound that really go out, such as Dolby Vision FEL or Dolby Atmos, in the upper left corner for a few seconds. A format that is not known for certain is not shown."
 msgstr "Mynda- og ljóðformatini, sum veruliga fara út, sum Dolby Vision FEL ella Dolby Atmos, í ovara vinstra horni í nøkur sekund. Eitt format, sum ikki er kent við vissu, verður ikki víst."
+
+msgctxt "#65930"
+msgid "Compare two picture profiles"
+msgstr "Samanber tveir mynda-profilar"
+
+msgctxt "#65931"
+msgid "First profile (A)"
+msgstr "Fyrsti profilur (A)"
+
+msgctxt "#65932"
+msgid "Second profile (B)"
+msgstr "Annar profilur (B)"
+
+msgctxt "#65933"
+msgid "OK: switch · Back: finish"
+msgstr "OK: skift · Aftur: enda"
+
+msgctxt "#65934"
+msgid "Leave the video as it was"
+msgstr "Lat videoina vera, sum hon var"
+
+msgctxt "#65935"
+msgid "Keep {0:s}"
+msgstr "Varðveit {0:s}"
+
+msgctxt "#65936"
+msgid "Go on comparing"
+msgstr "Samanber víðari"
+
+msgctxt "#65937"
+msgid "Both give the same picture with this video."
+msgstr "Báðir geva somu mynd við hesi videoini."
+
+msgctxt "#65938"
+msgid "The video is as it was before."
+msgstr "Videoin er sum áður."

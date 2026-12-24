@@ -1554,3 +1554,39 @@ msgstr "Badges tonen als een video begint"
 msgctxt "#65911"
 msgid "The formats of the picture and sound that really go out, such as Dolby Vision FEL or Dolby Atmos, in the upper left corner for a few seconds. A format that is not known for certain is not shown."
 msgstr "De beeld- en geluidsformaten die er werkelijk uitgaan, zoals Dolby Vision FEL of Dolby Atmos, enkele seconden linksboven. Een formaat dat niet met zekerheid bekend is, wordt niet getoond."
+
+msgctxt "#65930"
+msgid "Compare two picture profiles"
+msgstr "Twee beeldprofielen vergelijken"
+
+msgctxt "#65931"
+msgid "First profile (A)"
+msgstr "Eerste profiel (A)"
+
+msgctxt "#65932"
+msgid "Second profile (B)"
+msgstr "Tweede profiel (B)"
+
+msgctxt "#65933"
+msgid "OK: switch · Back: finish"
+msgstr "OK: wisselen · Terug: stoppen"
+
+msgctxt "#65934"
+msgid "Leave the video as it was"
+msgstr "De video laten zoals hij was"
+
+msgctxt "#65935"
+msgid "Keep {0:s}"
+msgstr "{0:s} houden"
+
+msgctxt "#65936"
+msgid "Go on comparing"
+msgstr "Verder vergelijken"
+
+msgctxt "#65937"
+msgid "Both give the same picture with this video."
+msgstr "Beide geven hetzelfde beeld bij deze video."
+
+msgctxt "#65938"
+msgid "The video is as it was before."
+msgstr "De video is weer zoals ervoor."

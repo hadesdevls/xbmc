@@ -8322,3 +8322,39 @@ msgstr "Прикажи значки кога почнува видео"
 msgctxt "#65911"
 msgid "The formats of the picture and sound that really go out, such as Dolby Vision FEL or Dolby Atmos, in the upper left corner for a few seconds. A format that is not known for certain is not shown."
 msgstr "Форматите на сликата и звукот што навистина излегуваат, како Dolby Vision FEL или Dolby Atmos, во горниот лев агол неколку секунди. Формат што не е сигурно познат не се прикажува."
+
+msgctxt "#65930"
+msgid "Compare two picture profiles"
+msgstr "Спореди два профила на слика"
+
+msgctxt "#65931"
+msgid "First profile (A)"
+msgstr "Прв профил (A)"
+
+msgctxt "#65932"
+msgid "Second profile (B)"
+msgstr "Втор профил (B)"
+
+msgctxt "#65933"
+msgid "OK: switch · Back: finish"
+msgstr "OK: смени · Назад: заврши"
+
+msgctxt "#65934"
+msgid "Leave the video as it was"
+msgstr "Остави го видеото како што беше"
+
+msgctxt "#65935"
+msgid "Keep {0:s}"
+msgstr "Задржи {0:s}"
+
+msgctxt "#65936"
+msgid "Go on comparing"
+msgstr "Продолжи со споредување"
+
+msgctxt "#65937"
+msgid "Both give the same picture with this video."
+msgstr "Двата даваат иста слика со ова видео."
+
+msgctxt "#65938"
+msgid "The video is as it was before."
+msgstr "Видеото е како претходно."

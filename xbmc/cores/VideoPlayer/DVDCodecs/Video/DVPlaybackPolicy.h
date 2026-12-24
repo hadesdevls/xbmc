@@ -14,6 +14,11 @@
 class CDVDStreamInfo;
 class VideoPicture;
 
+namespace KODI::SETTINGS::PROFILES::COMPARE
+{
+enum class Route;
+}
+
 namespace DVBRIDGE
 {
 // Keep software metadata probes and ordinary HDR/SDR playback on Kodi's path.
@@ -471,6 +476,9 @@ bool RequestSdrAction(unsigned int video, SdrAction action);
 //! content mapping v4.0) is read again with its next frame, and so are the mappings that Hades made with the
 //! video (any thread)
 void PictureProfileChanged();
+//! Hades: how the picture of the video of now goes out, for which settings of a picture profile reach it (the
+//! application thread)
+KODI::SETTINGS::PROFILES::COMPARE::Route PictureProfileRoute();
 //! The video opened (its input and demuxer): after a failure, it counts towards trying native
 //! output again.
 void VideoOpened();

@@ -17714,3 +17714,39 @@ msgstr "نشان دادن نشان‌ها هنگام شروع ویدیو"
 msgctxt "#65911"
 msgid "The formats of the picture and sound that really go out, such as Dolby Vision FEL or Dolby Atmos, in the upper left corner for a few seconds. A format that is not known for certain is not shown."
 msgstr "فارمت‌های تصویر و صدا که واقعاً خارج می‌شوند، مانند Dolby Vision FEL یا Dolby Atmos، چند ثانیه در گوشه بالا سمت چپ. فارمتی که با اطمینان معلوم نباشد نشان داده نمی‌شود."
+
+msgctxt "#65930"
+msgid "Compare two picture profiles"
+msgstr "مقایسه دو پروفایل تصویر"
+
+msgctxt "#65931"
+msgid "First profile (A)"
+msgstr "پروفایل اول (A)"
+
+msgctxt "#65932"
+msgid "Second profile (B)"
+msgstr "پروفایل دوم (B)"
+
+msgctxt "#65933"
+msgid "OK: switch · Back: finish"
+msgstr "OK: تغییر · برگشت: پایان"
+
+msgctxt "#65934"
+msgid "Leave the video as it was"
+msgstr "ویدیو همان‌گونه که بود بماند"
+
+msgctxt "#65935"
+msgid "Keep {0:s}"
+msgstr "نگه داشتن {0:s}"
+
+msgctxt "#65936"
+msgid "Go on comparing"
+msgstr "ادامه مقایسه"
+
+msgctxt "#65937"
+msgid "Both give the same picture with this video."
+msgstr "هر دو با این ویدیو همان تصویر را می‌دهند."
+
+msgctxt "#65938"
+msgid "The video is as it was before."
+msgstr "ویدیو مانند پیش است."

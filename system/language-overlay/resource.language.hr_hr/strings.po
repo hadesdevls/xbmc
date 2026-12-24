@@ -1046,3 +1046,39 @@ msgstr "Prikaži oznake kada video počne"
 msgctxt "#65911"
 msgid "The formats of the picture and sound that really go out, such as Dolby Vision FEL or Dolby Atmos, in the upper left corner for a few seconds. A format that is not known for certain is not shown."
 msgstr "Formati slike i zvuka koji doista izlaze, kao Dolby Vision FEL ili Dolby Atmos, u gornjem lijevom kutu nekoliko sekundi. Format koji nije sigurno poznat ne prikazuje se."
+
+msgctxt "#65930"
+msgid "Compare two picture profiles"
+msgstr "Usporedi dva profila slike"
+
+msgctxt "#65931"
+msgid "First profile (A)"
+msgstr "Prvi profil (A)"
+
+msgctxt "#65932"
+msgid "Second profile (B)"
+msgstr "Drugi profil (B)"
+
+msgctxt "#65933"
+msgid "OK: switch · Back: finish"
+msgstr "OK: promijeni · Natrag: završi"
+
+msgctxt "#65934"
+msgid "Leave the video as it was"
+msgstr "Ostavi video kakav je bio"
+
+msgctxt "#65935"
+msgid "Keep {0:s}"
+msgstr "Zadrži {0:s}"
+
+msgctxt "#65936"
+msgid "Go on comparing"
+msgstr "Nastavi uspoređivati"
+
+msgctxt "#65937"
+msgid "Both give the same picture with this video."
+msgstr "Oba daju istu sliku s ovim videom."
+
+msgctxt "#65938"
+msgid "The video is as it was before."
+msgstr "Video je kao prije."

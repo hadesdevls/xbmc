@@ -9858,3 +9858,39 @@ msgstr "Нишон додани нишонҳо ҳангоми оғози вид�
 msgctxt "#65911"
 msgid "The formats of the picture and sound that really go out, such as Dolby Vision FEL or Dolby Atmos, in the upper left corner for a few seconds. A format that is not known for certain is not shown."
 msgstr "Форматҳои тасвир ва садо, ки воқеан мебароянд, ба мисли Dolby Vision FEL ё Dolby Atmos, чанд сония дар кунҷи болоии чап. Формате, ки аниқ маълум нест, нишон дода намешавад."
+
+msgctxt "#65930"
+msgid "Compare two picture profiles"
+msgstr "Муқоисаи ду профили тасвир"
+
+msgctxt "#65931"
+msgid "First profile (A)"
+msgstr "Профили якум (A)"
+
+msgctxt "#65932"
+msgid "Second profile (B)"
+msgstr "Профили дуюм (B)"
+
+msgctxt "#65933"
+msgid "OK: switch · Back: finish"
+msgstr "OK: иваз кардан · Бозгашт: анҷом"
+
+msgctxt "#65934"
+msgid "Leave the video as it was"
+msgstr "Видео ҳамон тавр ки буд, монад"
+
+msgctxt "#65935"
+msgid "Keep {0:s}"
+msgstr "Нигоҳ доштани {0:s}"
+
+msgctxt "#65936"
+msgid "Go on comparing"
+msgstr "Идомаи муқоиса"
+
+msgctxt "#65937"
+msgid "Both give the same picture with this video."
+msgstr "Ҳарду бо ин видео як хел тасвир медиҳанд."
+
+msgctxt "#65938"
+msgid "The video is as it was before."
+msgstr "Видео мисли пештара аст."

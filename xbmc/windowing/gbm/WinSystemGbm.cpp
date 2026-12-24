@@ -43,6 +43,7 @@
 #include "drm/DVBridgeRefused.h"
 #include "drm/DVConverter.h"
 #include "drm/OutputHandover.h"
+#include "settings/HadesProfilesKodi.h"
 #endif
 #include "drm/DRMLegacy.h"
 #include "drm/NvidiaDualMode.h"
@@ -3398,6 +3399,7 @@ bool CWinSystemGbm::CheckDisplayChange(bool& another)
   {
     if (!m_displayGone.exchange(true))
       CLog::Log(LOGINFO, "DVBridge: the display is disconnected");
+    KODI::SETTINGS::PROFILES::COMPARE::End("the display was disconnected");
     return false;
   }
   const bool back = m_displayGone.exchange(false);
@@ -5037,6 +5039,7 @@ bool CWinSystemGbm::Hide()
   // Hades: the menus in Dolby Vision end first: the display goes to sleep on the ordinary output
   DVMenusStop("the display is put to sleep");
   m_displayAsleep = true;
+  KODI::SETTINGS::PROFILES::COMPARE::End("the display was put to sleep");
   WaitDVBridgeFlip();
   // Hades: this commit carries what a hold of the output kept back (CModeChangeHold), and a change
   // of mode that was held is told with it

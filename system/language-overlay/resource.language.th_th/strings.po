@@ -5358,3 +5358,39 @@ msgstr "แสดงป้ายเมื่อวิดีโอเริ่ม
 msgctxt "#65911"
 msgid "The formats of the picture and sound that really go out, such as Dolby Vision FEL or Dolby Atmos, in the upper left corner for a few seconds. A format that is not known for certain is not shown."
 msgstr "รูปแบบภาพและเสียงที่ส่งออกจริง เช่น Dolby Vision FEL หรือ Dolby Atmos ที่มุมซ้ายบนไม่กี่วินาที รูปแบบที่ไม่ทราบแน่ชัดจะไม่แสดง"
+
+msgctxt "#65930"
+msgid "Compare two picture profiles"
+msgstr "เปรียบเทียบโปรไฟล์ภาพสองแบบ"
+
+msgctxt "#65931"
+msgid "First profile (A)"
+msgstr "โปรไฟล์แรก (A)"
+
+msgctxt "#65932"
+msgid "Second profile (B)"
+msgstr "โปรไฟล์ที่สอง (B)"
+
+msgctxt "#65933"
+msgid "OK: switch · Back: finish"
+msgstr "OK: สลับ · กลับ: จบ"
+
+msgctxt "#65934"
+msgid "Leave the video as it was"
+msgstr "ปล่อยวิดีโอไว้ตามเดิม"
+
+msgctxt "#65935"
+msgid "Keep {0:s}"
+msgstr "ใช้ {0:s} ต่อไป"
+
+msgctxt "#65936"
+msgid "Go on comparing"
+msgstr "เปรียบเทียบต่อ"
+
+msgctxt "#65937"
+msgid "Both give the same picture with this video."
+msgstr "ทั้งสองให้ภาพเหมือนกันกับวิดีโอนี้"
+
+msgctxt "#65938"
+msgid "The video is as it was before."
+msgstr "วิดีโอเป็นเหมือนก่อนหน้านี้"

@@ -226,3 +226,39 @@ msgstr "Показувати значки на початку відео"
 msgctxt "#65911"
 msgid "The formats of the picture and sound that really go out, such as Dolby Vision FEL or Dolby Atmos, in the upper left corner for a few seconds. A format that is not known for certain is not shown."
 msgstr "Формати зображення та звуку, які справді виводяться, як-от Dolby Vision FEL чи Dolby Atmos, кілька секунд у лівому верхньому куті. Формат, який точно не відомий, не показується."
+
+msgctxt "#65930"
+msgid "Compare two picture profiles"
+msgstr "Порівняти два профілі зображення"
+
+msgctxt "#65931"
+msgid "First profile (A)"
+msgstr "Перший профіль (A)"
+
+msgctxt "#65932"
+msgid "Second profile (B)"
+msgstr "Другий профіль (B)"
+
+msgctxt "#65933"
+msgid "OK: switch · Back: finish"
+msgstr "OK: перемкнути · Назад: завершити"
+
+msgctxt "#65934"
+msgid "Leave the video as it was"
+msgstr "Залишити відео як було"
+
+msgctxt "#65935"
+msgid "Keep {0:s}"
+msgstr "Залишити {0:s}"
+
+msgctxt "#65936"
+msgid "Go on comparing"
+msgstr "Порівнювати далі"
+
+msgctxt "#65937"
+msgid "Both give the same picture with this video."
+msgstr "Обидва дають однакове зображення з цим відео."
+
+msgctxt "#65938"
+msgid "The video is as it was before."
+msgstr "Відео таке саме, як раніше."

@@ -1398,3 +1398,39 @@ msgstr "Afișează insigne când începe un videoclip"
 msgctxt "#65911"
 msgid "The formats of the picture and sound that really go out, such as Dolby Vision FEL or Dolby Atmos, in the upper left corner for a few seconds. A format that is not known for certain is not shown."
 msgstr "Formatele de imagine și sunet care ies cu adevărat, precum Dolby Vision FEL sau Dolby Atmos, câteva secunde în colțul din stânga sus. Un format care nu este cunoscut cu siguranță nu este afișat."
+
+msgctxt "#65930"
+msgid "Compare two picture profiles"
+msgstr "Compară două profiluri de imagine"
+
+msgctxt "#65931"
+msgid "First profile (A)"
+msgstr "Primul profil (A)"
+
+msgctxt "#65932"
+msgid "Second profile (B)"
+msgstr "Al doilea profil (B)"
+
+msgctxt "#65933"
+msgid "OK: switch · Back: finish"
+msgstr "OK: schimbă · Înapoi: încheie"
+
+msgctxt "#65934"
+msgid "Leave the video as it was"
+msgstr "Lasă videoclipul cum era"
+
+msgctxt "#65935"
+msgid "Keep {0:s}"
+msgstr "Păstrează {0:s}"
+
+msgctxt "#65936"
+msgid "Go on comparing"
+msgstr "Continuă comparația"
+
+msgctxt "#65937"
+msgid "Both give the same picture with this video."
+msgstr "Ambele dau aceeași imagine cu acest videoclip."
+
+msgctxt "#65938"
+msgid "The video is as it was before."
+msgstr "Videoclipul este ca înainte."

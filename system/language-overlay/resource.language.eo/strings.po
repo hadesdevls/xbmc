@@ -5394,3 +5394,39 @@ msgstr "Montri insignojn kiam videaĵo komenciĝas"
 msgctxt "#65911"
 msgid "The formats of the picture and sound that really go out, such as Dolby Vision FEL or Dolby Atmos, in the upper left corner for a few seconds. A format that is not known for certain is not shown."
 msgstr "La formatoj de bildo kaj sono, kiuj vere eliras, kiel Dolby Vision FEL aŭ Dolby Atmos, dum kelkaj sekundoj en la supra maldekstra angulo. Formato, kiu ne estas certe konata, ne montriĝas."
+
+msgctxt "#65930"
+msgid "Compare two picture profiles"
+msgstr "Kompari du bildajn profilojn"
+
+msgctxt "#65931"
+msgid "First profile (A)"
+msgstr "Unua profilo (A)"
+
+msgctxt "#65932"
+msgid "Second profile (B)"
+msgstr "Dua profilo (B)"
+
+msgctxt "#65933"
+msgid "OK: switch · Back: finish"
+msgstr "OK: ŝanĝi · Reen: fini"
+
+msgctxt "#65934"
+msgid "Leave the video as it was"
+msgstr "Lasi la videaĵon kiel ĝi estis"
+
+msgctxt "#65935"
+msgid "Keep {0:s}"
+msgstr "Konservi {0:s}"
+
+msgctxt "#65936"
+msgid "Go on comparing"
+msgstr "Daŭrigi la komparon"
+
+msgctxt "#65937"
+msgid "Both give the same picture with this video."
+msgstr "Ambaŭ donas la saman bildon ĉe ĉi tiu videaĵo."
+
+msgctxt "#65938"
+msgid "The video is as it was before."
+msgstr "La videaĵo estas kiel antaŭe."

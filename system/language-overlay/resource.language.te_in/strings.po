@@ -17222,3 +17222,39 @@ msgstr "వీడియో ప్రారంభమైనప్పుడు బ�
 msgctxt "#65911"
 msgid "The formats of the picture and sound that really go out, such as Dolby Vision FEL or Dolby Atmos, in the upper left corner for a few seconds. A format that is not known for certain is not shown."
 msgstr "Dolby Vision FEL లేదా Dolby Atmos వంటి, నిజంగా బయటకు వెళ్లే చిత్రం మరియు ధ్వని ఫార్మాట్లు, కొన్ని సెకన్లపాటు పై ఎడమ మూలలో. కచ్చితంగా తెలియని ఫార్మాట్ చూపబడదు."
+
+msgctxt "#65930"
+msgid "Compare two picture profiles"
+msgstr "రెండు చిత్ర ప్రొఫైళ్లను పోల్చు"
+
+msgctxt "#65931"
+msgid "First profile (A)"
+msgstr "మొదటి ప్రొఫైల్ (A)"
+
+msgctxt "#65932"
+msgid "Second profile (B)"
+msgstr "రెండవ ప్రొఫైల్ (B)"
+
+msgctxt "#65933"
+msgid "OK: switch · Back: finish"
+msgstr "OK: మార్చు · వెనుకకు: ముగించు"
+
+msgctxt "#65934"
+msgid "Leave the video as it was"
+msgstr "వీడియోను ఉన్నట్లే వదిలేయి"
+
+msgctxt "#65935"
+msgid "Keep {0:s}"
+msgstr "{0:s} ఉంచు"
+
+msgctxt "#65936"
+msgid "Go on comparing"
+msgstr "పోల్చడం కొనసాగించు"
+
+msgctxt "#65937"
+msgid "Both give the same picture with this video."
+msgstr "ఈ వీడియోతో రెండూ ఒకే చిత్రాన్ని ఇస్తాయి."
+
+msgctxt "#65938"
+msgid "The video is as it was before."
+msgstr "వీడియో మునుపటిలాగే ఉంది."

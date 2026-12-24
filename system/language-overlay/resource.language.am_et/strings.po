@@ -10914,3 +10914,39 @@ msgstr "ቪዲዮ ሲጀምር ባጆችን አሳይ"
 msgctxt "#65911"
 msgid "The formats of the picture and sound that really go out, such as Dolby Vision FEL or Dolby Atmos, in the upper left corner for a few seconds. A format that is not known for certain is not shown."
 msgstr "በእውነት የሚወጡት የምስልና የድምፅ ቅርጸቶች፣ እንደ Dolby Vision FEL ወይም Dolby Atmos፣ በላይኛው ግራ ጥግ ለጥቂት ሰከንዶች። በእርግጠኝነት የማይታወቅ ቅርጸት አይታይም።"
+
+msgctxt "#65930"
+msgid "Compare two picture profiles"
+msgstr "ሁለት የምስል መገለጫዎችን አወዳድር"
+
+msgctxt "#65931"
+msgid "First profile (A)"
+msgstr "የመጀመሪያ መገለጫ (A)"
+
+msgctxt "#65932"
+msgid "Second profile (B)"
+msgstr "ሁለተኛ መገለጫ (B)"
+
+msgctxt "#65933"
+msgid "OK: switch · Back: finish"
+msgstr "OK፦ ቀይር · ተመለስ፦ ጨርስ"
+
+msgctxt "#65934"
+msgid "Leave the video as it was"
+msgstr "ቪዲዮውን እንደነበረ ተው"
+
+msgctxt "#65935"
+msgid "Keep {0:s}"
+msgstr "{0:s}ን አቆይ"
+
+msgctxt "#65936"
+msgid "Go on comparing"
+msgstr "ማወዳደር ቀጥል"
+
+msgctxt "#65937"
+msgid "Both give the same picture with this video."
+msgstr "ሁለቱም በዚህ ቪዲዮ ላይ ተመሳሳይ ምስል ይሰጣሉ።"
+
+msgctxt "#65938"
+msgid "The video is as it was before."
+msgstr "ቪዲዮው እንደበፊቱ ነው።"

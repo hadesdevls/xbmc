@@ -1502,3 +1502,39 @@ msgstr "Video başlarken rozetleri göster"
 msgctxt "#65911"
 msgid "The formats of the picture and sound that really go out, such as Dolby Vision FEL or Dolby Atmos, in the upper left corner for a few seconds. A format that is not known for certain is not shown."
 msgstr "Dolby Vision FEL veya Dolby Atmos gibi gerçekten çıkan görüntü ve ses biçimleri, birkaç saniye sol üst köşede. Kesin olarak bilinmeyen bir biçim gösterilmez."
+
+msgctxt "#65930"
+msgid "Compare two picture profiles"
+msgstr "İki görüntü profilini karşılaştır"
+
+msgctxt "#65931"
+msgid "First profile (A)"
+msgstr "Birinci profil (A)"
+
+msgctxt "#65932"
+msgid "Second profile (B)"
+msgstr "İkinci profil (B)"
+
+msgctxt "#65933"
+msgid "OK: switch · Back: finish"
+msgstr "OK: değiştir · Geri: bitir"
+
+msgctxt "#65934"
+msgid "Leave the video as it was"
+msgstr "Videoyu olduğu gibi bırak"
+
+msgctxt "#65935"
+msgid "Keep {0:s}"
+msgstr "{0:s} kalsın"
+
+msgctxt "#65936"
+msgid "Go on comparing"
+msgstr "Karşılaştırmaya devam et"
+
+msgctxt "#65937"
+msgid "Both give the same picture with this video."
+msgstr "İkisi de bu videoda aynı görüntüyü veriyor."
+
+msgctxt "#65938"
+msgid "The video is as it was before."
+msgstr "Video önceki gibi."

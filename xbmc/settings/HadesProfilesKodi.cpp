@@ -10,6 +10,9 @@
 
 #include "ServiceBroker.h"
 #include "XBDateTime.h"
+#ifdef HAVE_DVBRIDGE
+#include "cores/VideoPlayer/DVDCodecs/Video/DVPlaybackPolicy.h"
+#endif
 #include "cores/VideoPlayer/FilmChoiceFile.h"
 #include "dialogs/GUIDialogFileBrowser.h"
 #include "dialogs/GUIDialogNumeric.h"
@@ -25,6 +28,7 @@
 #include "messaging/helpers/DialogOKHelper.h"
 #include "resources/LocalizeStrings.h"
 #include "resources/ResourcesComponent.h"
+#include "settings/HadesProfileCompare.h"
 #include "settings/HadesProfilesFile.h"
 #include "settings/PictureDefaultsSetting.h"
 #include "settings/SettingControl.h"
@@ -40,6 +44,7 @@
 #include "utils/log.h"
 
 #include <algorithm>
+#include <atomic>
 #include <mutex>
 #include <string>
 #include <utility>
@@ -74,6 +79,41 @@ std::optional<Chosen> g_chosen;
 std::optional<Chosen> g_chosenFolder;
 uint64_t g_chosenGeneration = 0; //!< counts what is chosen by hand (DecideFor() takes the last)
 bool g_fileDecided = false; //!< a video of the file that plays was decided (g_kept[0] is of it)
+
+// (under g_lock) two profiles compared (settings/HadesProfileCompare.h): the decision of the one that is on is in
+// g_kept[0] in place of the video's own. Whatever changes that place, the file, its choice or the rules ends the
+// comparison first (Withdraw).
+COMPARE::CComparison g_compare;
+std::atomic<bool> g_comparing{false}; //!< for whoever looks at every key and every frame
+
+//! A change of the video's own decision while it plays, for the window system to read it again: told once g_lock is
+//! released, so declared before it is taken
+struct Withdraw
+{
+  bool changed = false;
+
+  //! (under g_lock) the comparison, if there is one, ends with the video as it was
+  bool End()
+  {
+    if (!g_compare.Active())
+      return false;
+    if (auto before = g_compare.End(g_kept[0].decision))
+    {
+      g_kept[0].decision = std::move(before);
+      changed = true;
+    }
+    g_comparing = false;
+    return true;
+  }
+
+  ~Withdraw()
+  {
+#ifdef HAVE_DVBRIDGE
+    if (changed)
+      DVBRIDGE::PictureProfileChanged();
+#endif
+  }
+};
 
 std::string ChosenText(const std::optional<Chosen>& chosen)
 {
@@ -139,6 +179,7 @@ static void DecideProfile(unsigned int video,
                           const Facts& facts,
                           std::optional<uint64_t> expectedChoice)
 {
+  Withdraw compared;
   const auto directory = CSpecialProtocol::ProfileDirectory();
   const auto settings = SettingsNow();
   if (!settings)
@@ -188,6 +229,7 @@ static void DecideProfile(unsigned int video,
     // A delayed first picture must not publish a decision made with another user's settings.
     if (directory != CSpecialProtocol::ProfileDirectory())
       return;
+    compared.End();
     // (a video decided again, for a profile chosen for it by hand: in its place)
     if (g_kept[1].decision && g_kept[1].video == video)
       g_kept[1] = {video, decision, facts};
@@ -226,6 +268,7 @@ void FileOpened(const std::string& path,
   }
 
   std::optional<Chosen> chosen, folderChoice;
+  Withdraw compared;
   {
     std::unique_lock memoryLock(g_memoryLock);
     g_chosenMemory.Open(directory);
@@ -242,6 +285,7 @@ void FileOpened(const std::string& path,
     }
 
     std::unique_lock lock(g_lock);
+    compared.End();
     g_fileKey = key;
     g_folderKey = std::move(folderKey);
     g_chosenFolder = std::move(folderChoice);
@@ -283,6 +327,7 @@ bool ChooseForFile(const std::optional<Chosen>& chosen, uint64_t& generation, Sc
   unsigned int video = 0;
   Facts facts;
   bool again = false;
+  Withdraw compared;
   {
     std::unique_lock memoryLock(g_memoryLock);
     if (!g_chosenMemory.Current())
@@ -294,6 +339,7 @@ bool ChooseForFile(const std::optional<Chosen>& chosen, uint64_t& generation, Sc
         return false;
       if (forFolder && (g_folderKey.empty() || !g_folderMemory.Ready()))
         return false;
+      compared.End();
       key = forFolder ? g_folderKey : g_fileKey;
       (forFolder ? g_chosenFolder : g_chosen) = chosen;
       generation = ++g_chosenGeneration;
@@ -338,6 +384,162 @@ std::vector<Chosen> ChoicesInUse(int& current, uint64_t& generation, std::option
   return ManualChoices(Saved(*settings, nullptr), chosen.video, VariantOf, current, chosen.folder,
                        folderRow ? &*folderRow : nullptr);
 }
+
+namespace COMPARE
+{
+bool Active()
+{
+  return g_comparing.load(std::memory_order_relaxed);
+}
+
+bool Second()
+{
+  std::unique_lock lock(g_lock);
+  return g_compare.Second();
+}
+
+bool WasBefore(bool second)
+{
+  std::unique_lock lock(g_lock);
+  return g_compare.WasBefore(second);
+}
+
+//! (under g_lock) the video of now was decided, for this account
+static bool Decided()
+{
+  return g_fileDecided && g_kept[0].decision && g_kept[0].decision->on && !g_fileKey.empty() &&
+         g_fileDirectory == CSpecialProtocol::ProfileDirectory();
+}
+
+std::vector<Chosen> Choices(size_t& now, uint64_t& generation)
+{
+  int current = -1;
+  std::optional<int> folder;
+  std::vector<Chosen> choices = ChoicesInUse(current, generation, folder);
+  std::shared_ptr<const Decision> decision;
+  {
+    std::unique_lock lock(g_lock);
+    if (Decided() && generation == g_chosenGeneration)
+      decision = g_kept[0].decision;
+  }
+  const auto settings = SettingsNow();
+  if (choices.empty() || !decision || !settings)
+    return {};
+  // the one that the video has now, chosen by hand or by the conditions; none is the last of the list
+  now = choices.size();
+  const std::vector<Profile> profiles = Saved(*settings, nullptr);
+  const auto index = static_cast<size_t>(decision->profile);
+  if (decision->profile >= 0 && index < profiles.size())
+    for (size_t i = 0; i < choices.size() && now == choices.size(); ++i)
+      // (a copy of a rule has the entry of the first)
+      if (const int at = ForcedOf(choices[i], profiles, nullptr, VariantOf);
+          at >= 0 && profiles[static_cast<size_t>(at)] == profiles[index])
+        now = i;
+  choices.push_back(Chosen{true, {}});
+  return choices;
+}
+
+Begun Begin(const Chosen& a, const Chosen& b, uint64_t generation, Route route)
+{
+  const auto settings = SettingsNow();
+  if (!settings || !settings->GetSetting(SETTING_ON) || !settings->GetBool(SETTING_ON))
+    return Begun::NO;
+  unsigned int video = 0;
+  Facts facts;
+  std::shared_ptr<const Decision> before;
+  {
+    std::unique_lock lock(g_lock);
+    if (!Decided() || generation != g_chosenGeneration)
+      return Begun::NO;
+    video = g_kept[0].video;
+    facts = g_kept[0].facts;
+    before = g_kept[0].decision;
+  }
+  const std::vector<Profile> profiles = Saved(*settings, nullptr);
+  const auto current = [&settings](const std::string& id) { return CurrentOf(*settings, id); };
+  const auto side = [&](const Chosen& chosen) -> Side
+  {
+    const int forced = ForcedOf(chosen, profiles, nullptr, VariantOf);
+    if (forced == -1)
+      return {};
+    return {std::make_shared<const Decision>(Decide(
+                facts, profiles, true, [&settings](const std::string& id, int value)
+                { return ValidFor(*settings, id, value); }, current, forced)),
+            chosen};
+  };
+  Side first = side(a), second = side(b);
+  if (!first.decision || !second.decision)
+    return Begun::NO;
+  if (SamePicture(route, *first.decision, *second.decision, current))
+    return Begun::SAME;
+  const std::string text = ChosenText(first.chosen) + " and " + ChosenText(second.chosen);
+  {
+    Withdraw compared;
+    std::unique_lock lock(g_lock);
+    // (another film, choice or edit of the rules meanwhile)
+    if (!Decided() || generation != g_chosenGeneration || g_kept[0].decision != before)
+      return Begun::NO;
+    auto shown = g_compare.Begin(video, before, std::move(first), std::move(second));
+    if (!shown)
+      return Begun::NO;
+    g_kept[0].decision = std::move(shown);
+    g_comparing = true;
+    compared.changed = true;
+  }
+  CLog::Log(LOGINFO, "Picture profiles: {} are compared in this video", text);
+  return Begun::YES;
+}
+
+void Switch()
+{
+  Withdraw compared;
+  std::unique_lock lock(g_lock);
+  if (auto shown = g_compare.Switch())
+  {
+    g_kept[0].decision = std::move(shown);
+    compared.changed = true;
+  }
+}
+
+void End(const char* why)
+{
+  if (!Active())
+    return;
+  bool ended = false;
+  {
+    Withdraw compared;
+    std::unique_lock lock(g_lock);
+    ended = compared.End();
+  }
+  if (ended)
+    CLog::Log(LOGINFO,
+              "Picture profiles: the comparison ended ({}): the video has the profile that it had",
+              why);
+}
+
+bool Keep(bool second)
+{
+  Chosen chosen;
+  uint64_t generation = 0;
+  {
+    std::unique_lock lock(g_lock);
+    if (!g_compare.Active())
+      return false;
+    chosen = g_compare.Of(second).chosen;
+    generation = g_chosenGeneration;
+  }
+  // (this ends the comparison, and decides the video again with the one chosen, before a picture is drawn)
+  if (!ChooseForFile(chosen, generation))
+  {
+    End("the one chosen could not be kept");
+    return false;
+  }
+#ifdef HAVE_DVBRIDGE
+  DVBRIDGE::PictureProfileChanged();
+#endif
+  return true;
+}
+} // namespace COMPARE
 
 std::shared_ptr<const Decision> DecisionOf(unsigned int video)
 {
@@ -1305,6 +1507,12 @@ bool CProfilesSettings::OnSettingChanging(const std::shared_ptr<const CSetting>&
   CLog::Log(LOGWARNING, "Picture profiles: a text that is not read was refused ({}); the profiles "
                         "before are kept", why);
   return false;
+}
+
+void CProfilesSettings::OnSettingChanged(const std::shared_ptr<const CSetting>& setting)
+{
+  if (setting && (setting->GetId() == SETTING_ON || setting->GetId() == SETTING_TEXT))
+    COMPARE::End("the profiles were changed");
 }
 
 void CProfilesSettings::OnSettingAction(const std::shared_ptr<const CSetting>& setting)

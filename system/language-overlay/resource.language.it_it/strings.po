@@ -226,3 +226,39 @@ msgstr "Mostra i badge all'inizio di un video"
 msgctxt "#65911"
 msgid "The formats of the picture and sound that really go out, such as Dolby Vision FEL or Dolby Atmos, in the upper left corner for a few seconds. A format that is not known for certain is not shown."
 msgstr "I formati di immagine e suono che escono davvero, come Dolby Vision FEL o Dolby Atmos, per qualche secondo nell'angolo in alto a sinistra. Un formato non noto con certezza non viene mostrato."
+
+msgctxt "#65930"
+msgid "Compare two picture profiles"
+msgstr "Confronta due profili immagine"
+
+msgctxt "#65931"
+msgid "First profile (A)"
+msgstr "Primo profilo (A)"
+
+msgctxt "#65932"
+msgid "Second profile (B)"
+msgstr "Secondo profilo (B)"
+
+msgctxt "#65933"
+msgid "OK: switch · Back: finish"
+msgstr "OK: cambia · Indietro: fine"
+
+msgctxt "#65934"
+msgid "Leave the video as it was"
+msgstr "Lascia il video com'era"
+
+msgctxt "#65935"
+msgid "Keep {0:s}"
+msgstr "Mantieni {0:s}"
+
+msgctxt "#65936"
+msgid "Go on comparing"
+msgstr "Continua il confronto"
+
+msgctxt "#65937"
+msgid "Both give the same picture with this video."
+msgstr "Entrambi danno la stessa immagine con questo video."
+
+msgctxt "#65938"
+msgid "The video is as it was before."
+msgstr "Il video è come prima."

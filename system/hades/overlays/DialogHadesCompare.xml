@@ -1,0 +1,109 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Two picture profiles compared over the video (CGUIDialogHadesCompare), for every skin that has no
+  DialogHadesCompare.xml of its own, in the coordinates of 1080p: the names of the two, the one that is on filled,
+  and the two keys of the comparison, in the upper left corner, away from the subtitles and from the notifications.
+  hades.compare.a and .b, properties of the dialog, are the names, and hades.compare.on says which one is on (a or b).
+  Written for Hades: Copyright (C) 2026 Hades. SPDX-License-Identifier: GPL-2.0-or-later
+-->
+<window>
+	<controls>
+		<control type="grouplist">
+			<left>60</left>
+			<top>60</top>
+			<width>1300</width>
+			<height>60</height>
+			<orientation>horizontal</orientation>
+			<itemgap>16</itemgap>
+			<animation effect="fade" time="200">WindowOpen</animation>
+			<animation effect="fade" time="200">WindowClose</animation>
+			<!-- inside the picture of a scope film (hades.osd.insetsteps, docs/skins.md) -->
+			<animation effect="slide" end="0,4" time="0" condition="String.Contains(Window(Home).Property(hades.osd.insetsteps),_4_)">Conditional</animation>
+			<animation effect="slide" end="0,8" time="0" condition="String.Contains(Window(Home).Property(hades.osd.insetsteps),_8_)">Conditional</animation>
+			<animation effect="slide" end="0,16" time="0" condition="String.Contains(Window(Home).Property(hades.osd.insetsteps),_16_)">Conditional</animation>
+			<animation effect="slide" end="0,32" time="0" condition="String.Contains(Window(Home).Property(hades.osd.insetsteps),_32_)">Conditional</animation>
+			<animation effect="slide" end="0,64" time="0" condition="String.Contains(Window(Home).Property(hades.osd.insetsteps),_64_)">Conditional</animation>
+			<animation effect="slide" end="0,128" time="0" condition="String.Contains(Window(Home).Property(hades.osd.insetsteps),_128_)">Conditional</animation>
+			<control type="button">
+				<width min="120" max="620">auto</width>
+				<height>60</height>
+				<label>A  $INFO[Window.Property(hades.compare.a)]</label>
+				<font>font13</font>
+				<textcolor>FF0D0E12</textcolor>
+				<textoffsetx>26</textoffsetx>
+				<align>center</align>
+				<aligny>center</aligny>
+				<texturefocus border="20" colordiffuse="FFF5D6A9">special://xbmc/system/hades/overlays/plate.png</texturefocus>
+				<texturenofocus border="20" colordiffuse="FFF5D6A9">special://xbmc/system/hades/overlays/plate.png</texturenofocus>
+				<visible>String.IsEqual(Window.Property(hades.compare.on),a)</visible>
+			</control>
+			<control type="button">
+				<width min="120" max="620">auto</width>
+				<height>60</height>
+				<label>A  $INFO[Window.Property(hades.compare.a)]</label>
+				<font>font13</font>
+				<textcolor>FFB9BCC8</textcolor>
+				<textoffsetx>26</textoffsetx>
+				<align>center</align>
+				<aligny>center</aligny>
+				<texturefocus border="20" colordiffuse="E60D0E12">special://xbmc/system/hades/overlays/plate.png</texturefocus>
+				<texturenofocus border="20" colordiffuse="E60D0E12">special://xbmc/system/hades/overlays/plate.png</texturenofocus>
+				<visible>String.IsEqual(Window.Property(hades.compare.on),b)</visible>
+			</control>
+			<control type="button">
+				<width min="120" max="620">auto</width>
+				<height>60</height>
+				<label>B  $INFO[Window.Property(hades.compare.b)]</label>
+				<font>font13</font>
+				<textcolor>FF0D0E12</textcolor>
+				<textoffsetx>26</textoffsetx>
+				<align>center</align>
+				<aligny>center</aligny>
+				<texturefocus border="20" colordiffuse="FFF5D6A9">special://xbmc/system/hades/overlays/plate.png</texturefocus>
+				<texturenofocus border="20" colordiffuse="FFF5D6A9">special://xbmc/system/hades/overlays/plate.png</texturenofocus>
+				<visible>String.IsEqual(Window.Property(hades.compare.on),b)</visible>
+			</control>
+			<control type="button">
+				<width min="120" max="620">auto</width>
+				<height>60</height>
+				<label>B  $INFO[Window.Property(hades.compare.b)]</label>
+				<font>font13</font>
+				<textcolor>FFB9BCC8</textcolor>
+				<textoffsetx>26</textoffsetx>
+				<align>center</align>
+				<aligny>center</aligny>
+				<texturefocus border="20" colordiffuse="E60D0E12">special://xbmc/system/hades/overlays/plate.png</texturefocus>
+				<texturenofocus border="20" colordiffuse="E60D0E12">special://xbmc/system/hades/overlays/plate.png</texturenofocus>
+				<visible>String.IsEqual(Window.Property(hades.compare.on),a)</visible>
+			</control>
+		</control>
+		<control type="grouplist">
+			<left>60</left>
+			<top>132</top>
+			<width>1300</width>
+			<height>44</height>
+			<orientation>horizontal</orientation>
+			<animation effect="fade" time="200">WindowOpen</animation>
+			<animation effect="fade" time="200">WindowClose</animation>
+			<!-- inside the picture of a scope film (hades.osd.insetsteps, docs/skins.md) -->
+			<animation effect="slide" end="0,4" time="0" condition="String.Contains(Window(Home).Property(hades.osd.insetsteps),_4_)">Conditional</animation>
+			<animation effect="slide" end="0,8" time="0" condition="String.Contains(Window(Home).Property(hades.osd.insetsteps),_8_)">Conditional</animation>
+			<animation effect="slide" end="0,16" time="0" condition="String.Contains(Window(Home).Property(hades.osd.insetsteps),_16_)">Conditional</animation>
+			<animation effect="slide" end="0,32" time="0" condition="String.Contains(Window(Home).Property(hades.osd.insetsteps),_32_)">Conditional</animation>
+			<animation effect="slide" end="0,64" time="0" condition="String.Contains(Window(Home).Property(hades.osd.insetsteps),_64_)">Conditional</animation>
+			<animation effect="slide" end="0,128" time="0" condition="String.Contains(Window(Home).Property(hades.osd.insetsteps),_128_)">Conditional</animation>
+			<control type="button">
+				<width min="120" max="1300">auto</width>
+				<height>44</height>
+				<label>$LOCALIZE[65933]</label>
+				<font>font12</font>
+				<textcolor>FFF5F6FB</textcolor>
+				<textoffsetx>26</textoffsetx>
+				<align>center</align>
+				<aligny>center</aligny>
+				<texturefocus border="20" colordiffuse="E60D0E12">special://xbmc/system/hades/overlays/plate.png</texturefocus>
+				<texturenofocus border="20" colordiffuse="E60D0E12">special://xbmc/system/hades/overlays/plate.png</texturenofocus>
+			</control>
+		</control>
+	</controls>
+</window>

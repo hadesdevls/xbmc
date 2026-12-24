@@ -9766,3 +9766,39 @@ msgstr "காணொளி தொடங்கும்போது அடைய�
 msgctxt "#65911"
 msgid "The formats of the picture and sound that really go out, such as Dolby Vision FEL or Dolby Atmos, in the upper left corner for a few seconds. A format that is not known for certain is not shown."
 msgstr "Dolby Vision FEL அல்லது Dolby Atmos போன்று உண்மையில் வெளியேறும் படம் மற்றும் ஒலியின் வடிவங்கள், சில வினாடிகள் மேல் இடது மூலையில். உறுதியாகத் தெரியாத வடிவம் காட்டப்படாது."
+
+msgctxt "#65930"
+msgid "Compare two picture profiles"
+msgstr "இரண்டு பட சுயவிவரங்களை ஒப்பிடு"
+
+msgctxt "#65931"
+msgid "First profile (A)"
+msgstr "முதல் சுயவிவரம் (A)"
+
+msgctxt "#65932"
+msgid "Second profile (B)"
+msgstr "இரண்டாம் சுயவிவரம் (B)"
+
+msgctxt "#65933"
+msgid "OK: switch · Back: finish"
+msgstr "OK: மாற்று · பின்: முடி"
+
+msgctxt "#65934"
+msgid "Leave the video as it was"
+msgstr "காணொளியை இருந்தபடியே விடு"
+
+msgctxt "#65935"
+msgid "Keep {0:s}"
+msgstr "{0:s} வைத்துக்கொள்"
+
+msgctxt "#65936"
+msgid "Go on comparing"
+msgstr "தொடர்ந்து ஒப்பிடு"
+
+msgctxt "#65937"
+msgid "Both give the same picture with this video."
+msgstr "இந்தக் காணொளியில் இரண்டும் ஒரே படத்தைத் தருகின்றன."
+
+msgctxt "#65938"
+msgid "The video is as it was before."
+msgstr "காணொளி முன்பு இருந்தபடியே உள்ளது."

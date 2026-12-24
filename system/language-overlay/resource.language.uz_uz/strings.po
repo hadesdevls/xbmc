@@ -14950,3 +14950,39 @@ msgstr "Video boshlanganda belgilarni ko'rsatish"
 msgctxt "#65911"
 msgid "The formats of the picture and sound that really go out, such as Dolby Vision FEL or Dolby Atmos, in the upper left corner for a few seconds. A format that is not known for certain is not shown."
 msgstr "Haqiqatda chiqayotgan tasvir va ovoz formatlari, masalan Dolby Vision FEL yoki Dolby Atmos, bir necha soniya yuqori chap burchakda. Aniq ma'lum bo'lmagan format ko'rsatilmaydi."
+
+msgctxt "#65930"
+msgid "Compare two picture profiles"
+msgstr "Ikki tasvir profilini solishtirish"
+
+msgctxt "#65931"
+msgid "First profile (A)"
+msgstr "Birinchi profil (A)"
+
+msgctxt "#65932"
+msgid "Second profile (B)"
+msgstr "Ikkinchi profil (B)"
+
+msgctxt "#65933"
+msgid "OK: switch · Back: finish"
+msgstr "OK: almashtirish · Orqaga: tugatish"
+
+msgctxt "#65934"
+msgid "Leave the video as it was"
+msgstr "Videoni avvalgidek qoldirish"
+
+msgctxt "#65935"
+msgid "Keep {0:s}"
+msgstr "{0:s} qolsin"
+
+msgctxt "#65936"
+msgid "Go on comparing"
+msgstr "Solishtirishni davom ettirish"
+
+msgctxt "#65937"
+msgid "Both give the same picture with this video."
+msgstr "Bu videoda ikkalasi ham bir xil tasvir beradi."
+
+msgctxt "#65938"
+msgid "The video is as it was before."
+msgstr "Video avvalgidek."

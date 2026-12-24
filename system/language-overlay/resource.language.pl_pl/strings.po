@@ -226,3 +226,39 @@ msgstr "Pokazuj oznaczenia na początku wideo"
 msgctxt "#65911"
 msgid "The formats of the picture and sound that really go out, such as Dolby Vision FEL or Dolby Atmos, in the upper left corner for a few seconds. A format that is not known for certain is not shown."
 msgstr "Formaty obrazu i dźwięku, które rzeczywiście wychodzą, np. Dolby Vision FEL lub Dolby Atmos, przez kilka sekund w lewym górnym rogu. Format, którego nie znamy na pewno, nie jest pokazywany."
+
+msgctxt "#65930"
+msgid "Compare two picture profiles"
+msgstr "Porównaj dwa profile obrazu"
+
+msgctxt "#65931"
+msgid "First profile (A)"
+msgstr "Pierwszy profil (A)"
+
+msgctxt "#65932"
+msgid "Second profile (B)"
+msgstr "Drugi profil (B)"
+
+msgctxt "#65933"
+msgid "OK: switch · Back: finish"
+msgstr "OK: przełącz · Wstecz: zakończ"
+
+msgctxt "#65934"
+msgid "Leave the video as it was"
+msgstr "Zostaw wideo tak, jak było"
+
+msgctxt "#65935"
+msgid "Keep {0:s}"
+msgstr "Zachowaj {0:s}"
+
+msgctxt "#65936"
+msgid "Go on comparing"
+msgstr "Porównuj dalej"
+
+msgctxt "#65937"
+msgid "Both give the same picture with this video."
+msgstr "Oba dają z tym wideo ten sam obraz."
+
+msgctxt "#65938"
+msgid "The video is as it was before."
+msgstr "Wideo jest takie jak wcześniej."

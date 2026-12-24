@@ -13850,3 +13850,39 @@ msgstr "වීඩියෝවක් ආරම්භ වන විට ලාං�
 msgctxt "#65911"
 msgid "The formats of the picture and sound that really go out, such as Dolby Vision FEL or Dolby Atmos, in the upper left corner for a few seconds. A format that is not known for certain is not shown."
 msgstr "Dolby Vision FEL හෝ Dolby Atmos වැනි, සැබවින්ම පිටවන රූප සහ ශබ්ද ආකෘති තත්පර කිහිපයක් ඉහළ වම් කෙළවරේ. නිසැකව නොදන්නා ආකෘතියක් නොපෙන්වයි."
+
+msgctxt "#65930"
+msgid "Compare two picture profiles"
+msgstr "රූප පැතිකඩ දෙකක් සසඳන්න"
+
+msgctxt "#65931"
+msgid "First profile (A)"
+msgstr "පළමු පැතිකඩ (A)"
+
+msgctxt "#65932"
+msgid "Second profile (B)"
+msgstr "දෙවන පැතිකඩ (B)"
+
+msgctxt "#65933"
+msgid "OK: switch · Back: finish"
+msgstr "OK: මාරු කරන්න · ආපසු: අවසන් කරන්න"
+
+msgctxt "#65934"
+msgid "Leave the video as it was"
+msgstr "වීඩියෝව තිබූ ලෙසම තබන්න"
+
+msgctxt "#65935"
+msgid "Keep {0:s}"
+msgstr "{0:s} තබාගන්න"
+
+msgctxt "#65936"
+msgid "Go on comparing"
+msgstr "තවදුරටත් සසඳන්න"
+
+msgctxt "#65937"
+msgid "Both give the same picture with this video."
+msgstr "මෙම වීඩියෝව සමඟ දෙකම එකම රූපය දෙයි."
+
+msgctxt "#65938"
+msgid "The video is as it was before."
+msgstr "වීඩියෝව පෙර පරිදිම ය."

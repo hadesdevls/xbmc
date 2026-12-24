@@ -33,7 +33,8 @@ bool CGUIDialogHadesOverlay::VideoIsFree()
   const auto& windows = CServiceBroker::GetGUI()->GetWindowManager();
   constexpr int OVER[] = {WINDOW_DIALOG_VIDEO_OSD,       WINDOW_DIALOG_SEEK_BAR,
                           WINDOW_DIALOG_FULLSCREEN_INFO, WINDOW_DIALOG_PLAYER_PROCESS_INFO,
-                          WINDOW_DIALOG_HADES_SCOPES,    WINDOW_DIALOG_HADES_PLAYER_INFO};
+                          WINDOW_DIALOG_HADES_SCOPES,    WINDOW_DIALOG_HADES_PLAYER_INFO,
+                          WINDOW_DIALOG_HADES_COMPARE};
   return windows.GetActiveWindow() == WINDOW_FULLSCREEN_VIDEO && !windows.HasModalDialog(true) &&
          std::ranges::none_of(OVER, [&windows](int id) { return windows.IsWindowActive(id); });
 }

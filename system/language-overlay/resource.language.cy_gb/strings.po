@@ -7422,3 +7422,39 @@ msgstr "Dangos bathodynnau pan fydd fideo'n dechrau"
 msgctxt "#65911"
 msgid "The formats of the picture and sound that really go out, such as Dolby Vision FEL or Dolby Atmos, in the upper left corner for a few seconds. A format that is not known for certain is not shown."
 msgstr "Fformatau'r llun a'r sain sy'n mynd allan go iawn, fel Dolby Vision FEL neu Dolby Atmos, yn y gornel chwith uchaf am ychydig eiliadau. Ni ddangosir fformat nad yw'n hysbys yn sicr."
+
+msgctxt "#65930"
+msgid "Compare two picture profiles"
+msgstr "Cymharu dau broffil llun"
+
+msgctxt "#65931"
+msgid "First profile (A)"
+msgstr "Proffil cyntaf (A)"
+
+msgctxt "#65932"
+msgid "Second profile (B)"
+msgstr "Ail broffil (B)"
+
+msgctxt "#65933"
+msgid "OK: switch · Back: finish"
+msgstr "OK: newid · Yn ôl: gorffen"
+
+msgctxt "#65934"
+msgid "Leave the video as it was"
+msgstr "Gadael y fideo fel yr oedd"
+
+msgctxt "#65935"
+msgid "Keep {0:s}"
+msgstr "Cadw {0:s}"
+
+msgctxt "#65936"
+msgid "Go on comparing"
+msgstr "Dal i gymharu"
+
+msgctxt "#65937"
+msgid "Both give the same picture with this video."
+msgstr "Mae'r ddau'n rhoi'r un llun gyda'r fideo hwn."
+
+msgctxt "#65938"
+msgid "The video is as it was before."
+msgstr "Mae'r fideo fel yr oedd o'r blaen."

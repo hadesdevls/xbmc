@@ -226,3 +226,39 @@ msgstr "Zobrazit odznaky na začátku videa"
 msgctxt "#65911"
 msgid "The formats of the picture and sound that really go out, such as Dolby Vision FEL or Dolby Atmos, in the upper left corner for a few seconds. A format that is not known for certain is not shown."
 msgstr "Formáty obrazu a zvuku, které skutečně vycházejí, například Dolby Vision FEL nebo Dolby Atmos, na pár sekund v levém horním rohu. Formát, který není jistě znám, se nezobrazí."
+
+msgctxt "#65930"
+msgid "Compare two picture profiles"
+msgstr "Porovnat dva profily obrazu"
+
+msgctxt "#65931"
+msgid "First profile (A)"
+msgstr "První profil (A)"
+
+msgctxt "#65932"
+msgid "Second profile (B)"
+msgstr "Druhý profil (B)"
+
+msgctxt "#65933"
+msgid "OK: switch · Back: finish"
+msgstr "OK: přepnout · Zpět: ukončit"
+
+msgctxt "#65934"
+msgid "Leave the video as it was"
+msgstr "Nechat video, jak bylo"
+
+msgctxt "#65935"
+msgid "Keep {0:s}"
+msgstr "Ponechat {0:s}"
+
+msgctxt "#65936"
+msgid "Go on comparing"
+msgstr "Porovnávat dál"
+
+msgctxt "#65937"
+msgid "Both give the same picture with this video."
+msgstr "Oba dávají u tohoto videa stejný obraz."
+
+msgctxt "#65938"
+msgid "The video is as it was before."
+msgstr "Video je jako předtím."

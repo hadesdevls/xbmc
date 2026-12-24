@@ -90,6 +90,47 @@ std::optional<int> Override(const char* setting, unsigned int video);
 std::optional<PICTURE::Value> EffectiveValueOf(const CSetting& setting, unsigned int video);
 
 /*!
+ * Two profiles compared in the video that plays (settings/HadesProfileCompare.h, dialogs/GUIDialogHadesCompare.h).
+ * Nothing of it is saved. The video has its own profile again as soon as the comparison ends, unless one of the two
+ * is kept for it: another file or another choice for this one, an edit of the profiles, or End().
+ */
+namespace COMPARE
+{
+enum class Route;
+
+enum class Begun
+{
+  NO, //!< the video, its choice or the profiles changed meanwhile, or there are not two
+  SAME, //!< both give this video the same picture as it goes out now
+  YES
+};
+
+//! A comparison is on (any thread, without a lock: for every key and every frame)
+bool Active();
+//! The one that is on is the second
+bool Second();
+//! This one is what the video had before the comparison
+bool WasBefore(bool second);
+
+/*!
+ * \brief What can be compared: the profiles, and none, the last; empty where the video has no decision yet or the
+ *        profiles are off
+ * \param now the entry of what the video has now
+ * \param generation as ChoicesInUse() gives it, for Begin()
+ */
+std::vector<Chosen> Choices(size_t& now, uint64_t& generation);
+
+//! Begins with the first of the two on. \param route how the video goes out (DVBRIDGE::PictureProfileRoute())
+Begun Begin(const Chosen& a, const Chosen& b, uint64_t generation, Route route);
+//! The other one, from the next picture
+void Switch();
+//! The video as it was before (any thread). \param why for kodi.log
+void End(const char* why);
+//! The video keeps this one, as chosen for it by hand (ChooseForFile()). \return false: it is as it was
+bool Keep(bool second);
+} // namespace COMPARE
+
+/*!
  * \brief The settings of the profiles: the text is refused where it is not read whole (Kodi keeps the
  *        one before), and the editor opens from its action
  */
@@ -99,6 +140,7 @@ public:
   static CProfilesSettings& GetInstance();
 
   bool OnSettingChanging(const std::shared_ptr<const CSetting>& setting) override;
+  void OnSettingChanged(const std::shared_ptr<const CSetting>& setting) override;
   void OnSettingAction(const std::shared_ptr<const CSetting>& setting) override;
 
 private:

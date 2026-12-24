@@ -4934,3 +4934,39 @@ msgstr "Hiện huy hiệu khi video bắt đầu"
 msgctxt "#65911"
 msgid "The formats of the picture and sound that really go out, such as Dolby Vision FEL or Dolby Atmos, in the upper left corner for a few seconds. A format that is not known for certain is not shown."
 msgstr "Định dạng hình ảnh và âm thanh thực sự được xuất ra, như Dolby Vision FEL hoặc Dolby Atmos, trong vài giây ở góc trên bên trái. Định dạng không biết chắc sẽ không hiện."
+
+msgctxt "#65930"
+msgid "Compare two picture profiles"
+msgstr "So sánh hai hồ sơ hình ảnh"
+
+msgctxt "#65931"
+msgid "First profile (A)"
+msgstr "Hồ sơ thứ nhất (A)"
+
+msgctxt "#65932"
+msgid "Second profile (B)"
+msgstr "Hồ sơ thứ hai (B)"
+
+msgctxt "#65933"
+msgid "OK: switch · Back: finish"
+msgstr "OK: chuyển · Quay lại: kết thúc"
+
+msgctxt "#65934"
+msgid "Leave the video as it was"
+msgstr "Để video như cũ"
+
+msgctxt "#65935"
+msgid "Keep {0:s}"
+msgstr "Giữ {0:s}"
+
+msgctxt "#65936"
+msgid "Go on comparing"
+msgstr "So sánh tiếp"
+
+msgctxt "#65937"
+msgid "Both give the same picture with this video."
+msgstr "Cả hai cho cùng một hình ảnh với video này."
+
+msgctxt "#65938"
+msgid "The video is as it was before."
+msgstr "Video như trước đây."

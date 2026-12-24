@@ -70,6 +70,7 @@
 #include "resources/LocalizeStrings.h"
 #include "resources/ResourcesComponent.h"
 #include "settings/AdvancedSettings.h"
+#include "settings/HadesProfileCompare.h"
 #include "settings/HadesProfilesKodi.h"
 #include "settings/Settings.h"
 #include "settings/SettingsComponent.h"
@@ -4167,6 +4168,12 @@ void DVBRIDGE::PictureProfileChanged()
 {
   if (auto* window = dynamic_cast<CWinSystemGbmGLESContext*>(CServiceBroker::GetWinSystem()))
     window->DVProfileChanged();
+}
+
+KODI::SETTINGS::PROFILES::COMPARE::Route DVBRIDGE::PictureProfileRoute()
+{
+  const auto* window = dynamic_cast<CWinSystemGbmGLESContext*>(CServiceBroker::GetWinSystem());
+  return window ? window->PictureProfileRoute() : KODI::SETTINGS::PROFILES::COMPARE::Route::UNKNOWN;
 }
 
 void DVBRIDGE::NewVideo()
@@ -9358,6 +9365,29 @@ void CWinSystemGbmGLESContext::DVProfileChanged()
 {
   m_dvProfileChanged = true;
   m_profileMappingsChanged = true;
+}
+
+KODI::SETTINGS::PROFILES::COMPARE::Route CWinSystemGbmGLESContext::PictureProfileRoute() const
+{
+  using KODI::SETTINGS::PROFILES::COMPARE::Route;
+  if (m_playSummary.GetState() != KODI::UTILS::PLAYBACK_SUMMARY::State::READY)
+    return Route::UNKNOWN;
+  if (m_outputHandover.HeldHdr10Tunnel())
+    return Route::AS_IT_IS;
+  if (m_dvSignalling && !m_dvMenus)
+    return m_outputHandover.HeldLowLatency() ? Route::DV_LOW_LATENCY : Route::DV_STANDARD;
+  // (the bridge that draws into the window ends with its renderer: without it, Kodi draws the pictures)
+  if (!m_dvConvertBridge)
+    return Route::AS_IT_IS;
+  const auto* picture = m_conversionCopied ? m_dvConvertBridge->DrawnPictureInfo() : nullptr;
+  if (!picture)
+    return Route::UNKNOWN;
+  if (!picture->mapped)
+    return Route::AS_IT_IS;
+  const bool sdr = m_dvConvertMapping.target == DVBRIDGE_HDR10_TARGET_SDR;
+  if (m_dvConvertMappingPlain)
+    return sdr ? Route::HDR_AS_SDR : Route::HDR10_ADAPTED;
+  return sdr ? Route::DV_AS_SDR : Route::DV_AS_HDR10;
 }
 
 void CWinSystemGbmGLESContext::ProfileMappingsReread()

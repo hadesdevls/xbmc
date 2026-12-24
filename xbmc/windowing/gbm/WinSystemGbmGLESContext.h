@@ -1785,6 +1785,8 @@ public:
   //! Hades: a picture profile was chosen by hand for the video of now (DVBRIDGE::PictureProfileChanged(),
   //! any thread): what native output read of it when it started is read again with its next frame
   void DVProfileChanged();
+  //! Hades: how the picture of the video goes out now (DVBRIDGE::PictureProfileRoute())
+  KODI::SETTINGS::PROFILES::COMPARE::Route PictureProfileRoute() const;
 
 private:
   //! Hades: ... that reading, on the render thread (BeginDVBridge()), and the one for a video that

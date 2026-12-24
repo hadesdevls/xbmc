@@ -17938,3 +17938,39 @@ msgstr "വീഡിയോ തുടങ്ങുമ്പോൾ ബാഡ്ജ�
 msgctxt "#65911"
 msgid "The formats of the picture and sound that really go out, such as Dolby Vision FEL or Dolby Atmos, in the upper left corner for a few seconds. A format that is not known for certain is not shown."
 msgstr "Dolby Vision FEL അല്ലെങ്കിൽ Dolby Atmos പോലെ യഥാർഥത്തിൽ പുറത്തേക്കു പോകുന്ന ചിത്രത്തിന്റെയും ശബ്ദത്തിന്റെയും ഫോർമാറ്റുകൾ ഏതാനും സെക്കൻഡ് മുകളിൽ ഇടതു മൂലയിൽ. ഉറപ്പായി അറിയാത്ത ഫോർമാറ്റ് കാണിക്കില്ല."
+
+msgctxt "#65930"
+msgid "Compare two picture profiles"
+msgstr "രണ്ടു ചിത്ര പ്രൊഫൈലുകൾ താരതമ്യം ചെയ്യുക"
+
+msgctxt "#65931"
+msgid "First profile (A)"
+msgstr "ഒന്നാം പ്രൊഫൈൽ (A)"
+
+msgctxt "#65932"
+msgid "Second profile (B)"
+msgstr "രണ്ടാം പ്രൊഫൈൽ (B)"
+
+msgctxt "#65933"
+msgid "OK: switch · Back: finish"
+msgstr "OK: മാറ്റുക · തിരികെ: അവസാനിപ്പിക്കുക"
+
+msgctxt "#65934"
+msgid "Leave the video as it was"
+msgstr "വീഡിയോ മുമ്പത്തെപ്പോലെ വിടുക"
+
+msgctxt "#65935"
+msgid "Keep {0:s}"
+msgstr "{0:s} നിലനിർത്തുക"
+
+msgctxt "#65936"
+msgid "Go on comparing"
+msgstr "താരതമ്യം തുടരുക"
+
+msgctxt "#65937"
+msgid "Both give the same picture with this video."
+msgstr "ഈ വീഡിയോയിൽ രണ്ടും ഒരേ ചിത്രം നൽകുന്നു."
+
+msgctxt "#65938"
+msgid "The video is as it was before."
+msgstr "വീഡിയോ മുമ്പത്തെപ്പോലെയാണ്."

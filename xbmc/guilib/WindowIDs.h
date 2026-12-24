@@ -71,6 +71,8 @@
 #define WINDOW_DIALOG_HADES_BADGES 10195
 //! Hades: one search in several add-ons (CGUIWindowHadesSearch); an id that Kodi does not use
 #define WINDOW_HADES_SEARCH 10196
+//! Hades: two picture profiles compared over the video (CGUIDialogHadesCompare)
+#define WINDOW_DIALOG_HADES_COMPARE 10197
 #define WINDOW_DIALOG_MUSIC_OSD           10120
 #define WINDOW_DIALOG_VIS_SETTINGS        10121
 #define WINDOW_DIALOG_VIS_PRESET_LIST     10122

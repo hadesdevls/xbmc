@@ -10078,3 +10078,39 @@ msgstr "Whakaatu tohu ina tīmata te ataata"
 msgctxt "#65911"
 msgid "The formats of the picture and sound that really go out, such as Dolby Vision FEL or Dolby Atmos, in the upper left corner for a few seconds. A format that is not known for certain is not shown."
 msgstr "Ko ngā hōputu pikitia, oro hoki e puta pono ana, pērā i a Dolby Vision FEL, i a Dolby Atmos rānei, mō ētahi hēkona i te kokonga mauī o runga. Kāore e whakaaturia te hōputu kāore i te tino mōhiotia."
+
+msgctxt "#65930"
+msgid "Compare two picture profiles"
+msgstr "Whakatauritea ngā profile pikitia e rua"
+
+msgctxt "#65931"
+msgid "First profile (A)"
+msgstr "Profile tuatahi (A)"
+
+msgctxt "#65932"
+msgid "Second profile (B)"
+msgstr "Profile tuarua (B)"
+
+msgctxt "#65933"
+msgid "OK: switch · Back: finish"
+msgstr "OK: huri · Hoki: mutu"
+
+msgctxt "#65934"
+msgid "Leave the video as it was"
+msgstr "Waiho te ataata kia pērā tonu"
+
+msgctxt "#65935"
+msgid "Keep {0:s}"
+msgstr "Puritia {0:s}"
+
+msgctxt "#65936"
+msgid "Go on comparing"
+msgstr "Haere tonu te whakataurite"
+
+msgctxt "#65937"
+msgid "Both give the same picture with this video."
+msgstr "He rite te pikitia o ngā mea e rua i tēnei ataata."
+
+msgctxt "#65938"
+msgid "The video is as it was before."
+msgstr "Kei te rite te ataata ki mua."

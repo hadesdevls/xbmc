@@ -3242,3 +3242,39 @@ msgstr "Amosar insignias ao comezar un vídeo"
 msgctxt "#65911"
 msgid "The formats of the picture and sound that really go out, such as Dolby Vision FEL or Dolby Atmos, in the upper left corner for a few seconds. A format that is not known for certain is not shown."
 msgstr "Os formatos de imaxe e son que de verdade saen, como Dolby Vision FEL ou Dolby Atmos, uns segundos na esquina superior esquerda. Un formato que non se sabe con certeza non se amosa."
+
+msgctxt "#65930"
+msgid "Compare two picture profiles"
+msgstr "Comparar dous perfís de imaxe"
+
+msgctxt "#65931"
+msgid "First profile (A)"
+msgstr "Primeiro perfil (A)"
+
+msgctxt "#65932"
+msgid "Second profile (B)"
+msgstr "Segundo perfil (B)"
+
+msgctxt "#65933"
+msgid "OK: switch · Back: finish"
+msgstr "OK: cambiar · Atrás: rematar"
+
+msgctxt "#65934"
+msgid "Leave the video as it was"
+msgstr "Deixar o vídeo como estaba"
+
+msgctxt "#65935"
+msgid "Keep {0:s}"
+msgstr "Quedar con {0:s}"
+
+msgctxt "#65936"
+msgid "Go on comparing"
+msgstr "Seguir comparando"
+
+msgctxt "#65937"
+msgid "Both give the same picture with this video."
+msgstr "Os dous dan a mesma imaxe con este vídeo."
+
+msgctxt "#65938"
+msgid "The video is as it was before."
+msgstr "O vídeo está como antes."

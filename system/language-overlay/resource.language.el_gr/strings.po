@@ -5726,3 +5726,39 @@ msgstr "Εμφάνιση σημάτων όταν αρχίζει ένα βίντ�
 msgctxt "#65911"
 msgid "The formats of the picture and sound that really go out, such as Dolby Vision FEL or Dolby Atmos, in the upper left corner for a few seconds. A format that is not known for certain is not shown."
 msgstr "Οι μορφές εικόνας και ήχου που πραγματικά εξέρχονται, όπως Dolby Vision FEL ή Dolby Atmos, για λίγα δευτερόλεπτα στην επάνω αριστερή γωνία. Μια μορφή που δεν είναι γνωστή με βεβαιότητα δεν εμφανίζεται."
+
+msgctxt "#65930"
+msgid "Compare two picture profiles"
+msgstr "Σύγκριση δύο προφίλ εικόνας"
+
+msgctxt "#65931"
+msgid "First profile (A)"
+msgstr "Πρώτο προφίλ (A)"
+
+msgctxt "#65932"
+msgid "Second profile (B)"
+msgstr "Δεύτερο προφίλ (B)"
+
+msgctxt "#65933"
+msgid "OK: switch · Back: finish"
+msgstr "OK: εναλλαγή · Πίσω: τέλος"
+
+msgctxt "#65934"
+msgid "Leave the video as it was"
+msgstr "Το βίντεο να μείνει όπως ήταν"
+
+msgctxt "#65935"
+msgid "Keep {0:s}"
+msgstr "Διατήρηση του {0:s}"
+
+msgctxt "#65936"
+msgid "Go on comparing"
+msgstr "Συνέχεια της σύγκρισης"
+
+msgctxt "#65937"
+msgid "Both give the same picture with this video."
+msgstr "Και τα δύο δίνουν την ίδια εικόνα με αυτό το βίντεο."
+
+msgctxt "#65938"
+msgid "The video is as it was before."
+msgstr "Το βίντεο είναι όπως πριν."
