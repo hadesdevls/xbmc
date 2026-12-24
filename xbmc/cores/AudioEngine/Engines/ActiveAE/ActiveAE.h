@@ -418,7 +418,7 @@ public:
   bool IsSettingVisible(const std::string &settingId) override;
   void KeepConfiguration(unsigned int millis) override;
   void DeviceChange() override;
-  void EldChange(bool asListed) override;
+  void EldChange(bool asListed, bool away) override;
   void DefaultDeviceChange() override;
   void DeviceCountChange(const std::string& driver) override;
   bool GetCurrentSinkFormat(AEAudioFormat &SinkFormat) override;
@@ -548,6 +548,11 @@ protected:
   bool KeepDeviceChangeForLater(std::chrono::steady_clock::time_point now);
   //! Hades: the wake-up of the device change events kept: a device change event of its own
   void DeviceChangeWakeUp();
+  //! Hades: a device change event while configured: whether it is acted on now, and whether by a
+  //! listing of the outputs or by opening the output again alone (CEldAway)
+  INTERNAL::CEldAway::Then EldThen(const Message& msg, std::chrono::steady_clock::time_point now);
+  //! Hades: the wake-up of a wait for an ELD: a device change event of its own
+  void EldAwayWakeUp();
   //! Hades: a device change event while the engine drains to reconfigure, kept (CKeptDeviceChanges)
   void KeepDeviceChangeWhileReconfiguring(int signal, const Message* msg);
   //! Hades: ... and sent again, once the engine is configured or in error
@@ -767,6 +772,10 @@ protected:
   //! once when the bound allows (ActiveAEDeviceChangePace.h), with the wake-up for them
   INTERNAL::CDeviceChangePace m_extDeviceChangePace;
   CTimer m_extDeviceChangeTimer{[this] { DeviceChangeWakeUp(); }};
+  //! Hades (3.0.1): configured, an ELD went away with no word of a lost display: it is waited for
+  //! (ActiveAESuspendedChanges.h), with the wake-up for the end of the wait
+  INTERNAL::CEldAway m_extEldAway;
+  CTimer m_extEldAwayTimer{[this] { EldAwayWakeUp(); }};
   //! Hades: the device change events that came while the engine drained to reconfigure
   INTERNAL::CKeptDeviceChanges m_extReconfigureDeviceChanges;
   //! Settings changed while the engine was draining or its output was suspended.

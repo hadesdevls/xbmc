@@ -96,6 +96,9 @@ constexpr std::chrono::milliseconds DISPLAY_LOST_RETRY{10000};
 constexpr uint8_t DEVICE_CHANGE_WAKE_UP = 1;
 constexpr uint8_t DEVICE_CHANGE_ELD_AS_LISTED = 2;
 constexpr uint8_t DEVICE_CHANGE_ELD_CHANGED = 3;
+// (3.0.1: one whose ELD has no bytes now, and the end of the wait for it)
+constexpr uint8_t DEVICE_CHANGE_ELD_AWAY = 4;
+constexpr uint8_t DEVICE_CHANGE_ELD_WAIT_OVER = 5;
 
 // The protocol copies pointer values into a byte buffer.
 CActiveAESound* SoundFromMessage(const Actor::Message& message)
@@ -858,6 +861,7 @@ void CActiveAE::Dispose()
 
   // (Hades: no wake-up of the device change events kept comes after this)
   m_extDeviceChangeTimer.Stop(true);
+  m_extEldAwayTimer.Stop(true);
   m_bStop = true;
   m_outMsgEvent.Set();
   StopThread();
@@ -1410,6 +1414,10 @@ void CActiveAE::StateMachine(int signal, Protocol *port, Message *msg)
           if (m_sink.GetDeviceType(m_mode == MODE_PCM ? m_settings.device : m_settings.passthroughdevice) == AE_DEVTYPE_HDMI)
           {
             m_reloadSettings = false;
+            // Hades: (an ELD that was being waited for is away still: known when the display is back)
+            if (m_extEldAway.Waiting())
+              m_extSuspendedChanges.Eld(false);
+            m_extEldAway.End();
             UnconfigureSink();
             m_stats.SetSuspended(true);
             m_state = AE_TOP_CONFIGURED_SUSPEND;
@@ -1424,6 +1432,14 @@ void CActiveAE::StateMachine(int signal, Protocol *port, Message *msg)
           // (CDeviceChangePace); the wake-up for that comes back here, marked
           const auto changeStart = std::chrono::steady_clock::now();
           const bool wakeUp = msg->data && msg->data[0] == DEVICE_CHANGE_WAKE_UP;
+          // Hades (3.0.1): an ELD that is away is waited for a moment, and one that is back as it was
+          // listed needs no listing (CEldAway); not so where an event is kept for one
+          const auto then = EldThen(*msg, changeStart);
+          if (then != INTERNAL::CEldAway::Then::LIST_AGAIN &&
+              then != INTERNAL::CEldAway::Then::OPEN_AGAIN)
+            return;
+          const bool list =
+              then == INTERNAL::CEldAway::Then::LIST_AGAIN || m_extDeviceChangePace.Due();
           switch (m_extDeviceChangePace.Event(changeStart, wakeUp))
           {
             case INTERNAL::CDeviceChangePace::Action::NOTHING:
@@ -1439,14 +1455,18 @@ void CActiveAE::StateMachine(int signal, Protocol *port, Message *msg)
           // Hades: told without debug logging, with how long the output was closed (a cut in the
           // sound of whatever plays)
           CLog::Log(LOGINFO,
-                    "CActiveAE - device change event{}: the output is closed, the outputs are "
-                    "listed again and it is opened again",
-                    wakeUp ? " (for the events kept over the bound of a second)" : "");
+                    "CActiveAE - device change event{}: the output is closed, {} opened again",
+                    wakeUp ? " (for the events kept over the bound of a second)" : "",
+                    list ? "the outputs are listed again and it is"
+                         : "and with every ELD as the outputs were listed it is");
           UnconfigureSink();
-          m_controlPort.PurgeOut(CActiveAEControlProtocol::DEVICECHANGE);
-          m_sink.EnumerateSinkList(true, "");
-          LoadSettings();
-          ValidateOutputDevices(false);
+          if (list)
+          {
+            m_controlPort.PurgeOut(CActiveAEControlProtocol::DEVICECHANGE);
+            m_sink.EnumerateSinkList(true, "");
+            LoadSettings();
+            ValidateOutputDevices(false);
+          }
           m_extErrorRetries = 0;
           m_extError = false;
           Configure();
@@ -1728,9 +1748,14 @@ void CActiveAE::StateMachine(int signal, Protocol *port, Message *msg)
           // the audio data were away then stayed (the TV of 2026-10-21 got 5.1 PCM for a film).
           // An ELD event says whether every ELD is as the last listing read it: the last one
           // stands for all (ActiveAESuspendedChanges.h)
+          // (3.0.1: the end of a wait that began before is of no use here: DISPLAYLOST)
+          if (signal == CActiveAEControlProtocol::DEVICECHANGE && msg->data &&
+              msg->data[0] == DEVICE_CHANGE_ELD_WAIT_OVER)
+            return;
           if (signal == CActiveAEControlProtocol::DEVICECHANGE && msg->data &&
               (msg->data[0] == DEVICE_CHANGE_ELD_AS_LISTED ||
-               msg->data[0] == DEVICE_CHANGE_ELD_CHANGED))
+               msg->data[0] == DEVICE_CHANGE_ELD_CHANGED ||
+               msg->data[0] == DEVICE_CHANGE_ELD_AWAY))
             m_extSuspendedChanges.Eld(msg->data[0] == DEVICE_CHANGE_ELD_AS_LISTED);
           else
             m_extSuspendedChanges.Device();
@@ -7681,11 +7706,13 @@ void CActiveAE::DeviceChange()
   m_controlPort.SendOutMessage(CActiveAEControlProtocol::DEVICECHANGE);
 }
 
-void CActiveAE::EldChange(bool asListed)
+void CActiveAE::EldChange(bool asListed, bool away)
 {
   // (Hades: on the thread of ALSA's control events: a message, as DeviceChange() sends, marked; where
-  // the engine is not suspended for a lost display it is any device change event)
-  const uint8_t mark = asListed ? DEVICE_CHANGE_ELD_AS_LISTED : DEVICE_CHANGE_ELD_CHANGED;
+  // the engine is neither suspended for a lost display nor configured it is any device change event)
+  const uint8_t mark = asListed ? DEVICE_CHANGE_ELD_AS_LISTED
+                       : away   ? DEVICE_CHANGE_ELD_AWAY
+                                : DEVICE_CHANGE_ELD_CHANGED;
   m_controlPort.SendOutMessage(CActiveAEControlProtocol::DEVICECHANGE, &mark, sizeof(mark));
 }
 
@@ -7694,6 +7721,52 @@ void CActiveAE::DeviceChangeWakeUp()
   // (on the thread of the timer: a message, as DeviceChange() sends)
   m_controlPort.SendOutMessage(CActiveAEControlProtocol::DEVICECHANGE, &DEVICE_CHANGE_WAKE_UP,
                                sizeof(DEVICE_CHANGE_WAKE_UP));
+}
+
+void CActiveAE::EldAwayWakeUp()
+{
+  // (on the thread of the timer)
+  m_controlPort.SendOutMessage(CActiveAEControlProtocol::DEVICECHANGE, &DEVICE_CHANGE_ELD_WAIT_OVER,
+                               sizeof(DEVICE_CHANGE_ELD_WAIT_OVER));
+}
+
+INTERNAL::CEldAway::Then CActiveAE::EldThen(const Message& msg,
+                                            std::chrono::steady_clock::time_point now)
+{
+  using Event = INTERNAL::CEldAway::Event;
+  using Then = INTERNAL::CEldAway::Then;
+  Event event = Event::OTHER;
+  switch (msg.data ? msg.data[0] : 0)
+  {
+    case DEVICE_CHANGE_ELD_AS_LISTED:
+      event = Event::AS_LISTED;
+      break;
+    case DEVICE_CHANGE_ELD_AWAY:
+      event = Event::AWAY;
+      break;
+    case DEVICE_CHANGE_ELD_WAIT_OVER:
+      event = Event::OVER;
+      break;
+    default:
+      break;
+  }
+  Then then = m_extEldAway.Take(event, now);
+  if (then == Then::WAIT_FROM_NOW)
+  {
+    // (one wake-up at a time: one set for a wait that ended before its time goes)
+    m_extEldAwayTimer.Stop(true);
+    if (m_extEldAwayTimer.Start(INTERNAL::CEldAway::WAIT))
+      CLog::Log(LOGINFO,
+                "CActiveAE - an ELD went away and no display was lost: it is waited for up to {} ms, "
+                "with the output as it is",
+                INTERNAL::CEldAway::WAIT.count());
+    else
+    {
+      m_extEldAway.End();
+      then = Then::LIST_AGAIN;
+    }
+  }
+  return then;
 }
 
 void CActiveAE::KeepDeviceChangeWhileReconfiguring(int signal, const Message* msg)

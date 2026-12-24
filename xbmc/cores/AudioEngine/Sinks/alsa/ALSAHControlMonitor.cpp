@@ -153,7 +153,10 @@ int CALSAHControlMonitor::HCTLCallback(snd_hctl_elem_t *elem, unsigned int mask)
                                 : std::to_string(bytes.size()) + " bytes",
                 asListed ? "every ELD is as the outputs were listed"
                          : "an ELD is not as the outputs were listed");
-      CServiceBroker::GetActiveAE()->EldChange(asListed);
+      // Hades: (none while Kodi stops: the engine is let go before these monitors are, and a display turned
+      // off with the PC says so just then)
+      if (IAE* engine = CServiceBroker::GetActiveAE())
+        engine->EldChange(asListed, !asListed && read && bytes.empty());
       return 0;
     }
     CLog::Log(LOGINFO,
@@ -165,7 +168,8 @@ int CALSAHControlMonitor::HCTLCallback(snd_hctl_elem_t *elem, unsigned int mask)
      * Currently we just re-enumerate on any change.
      * Custom callbacks for handling other control monitoring may be implemented when needed.
      */
-    CServiceBroker::GetActiveAE()->DeviceChange();
+    if (IAE* engine = CServiceBroker::GetActiveAE())
+      engine->DeviceChange();
   }
 
   return 0;

@@ -304,10 +304,11 @@ public:
 
   /*!
    * \brief Hades: an ELD changed (what a display says of its audio); asListed: every ELD that the
-   *        last listing of the outputs read is now as it was read, by its bytes. An engine that does
-   *        not tell them apart takes it as any device change.
+   *        last listing of the outputs read is now as it was read, by its bytes; away: it is not, and
+   *        the one that changed has no bytes now. An engine that does not tell them apart takes it as
+   *        any device change.
    */
-  virtual void EldChange(bool /*asListed*/) { DeviceChange(); }
+  virtual void EldChange(bool /*asListed*/, bool /*away*/) { DeviceChange(); }
 
   /*!
    * \brief Notify AE that the system default output device changed

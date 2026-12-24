@@ -8,6 +8,9 @@
 
 #pragma once
 
+#include <chrono>
+#include <optional>
+
 namespace ActiveAE::INTERNAL
 {
 
@@ -70,6 +73,81 @@ private:
   bool m_device = false;
   bool m_eld = false;
   bool m_eldAsListed = false;
+};
+
+/*!
+ * \brief Hades (3.0.1): the ELD of an output that goes away while the display was not said to be
+ *        lost, and comes back as it was
+ *
+ * Not every change of the signal is a change of mode for Kodi. i915 and xe send the first HDR
+ * metadata, and the last, with a mode set of their own (intel_display.c: the infoframes that are on
+ * are compared, and a difference is no fast one), which takes the audio of the HDMI output away and
+ * brings it back as any other. Nobody had told the engine of a lost display: each of the two events
+ * closed the output, listed every output again (about half a second) and opened it again, the first
+ * of them on a listing read without the ELD. The sound of a video that began in HDR at the rate that
+ * was there already was cut twice.
+ *
+ * An ELD gone is now waited for, with the output as it is, for WAIT at most. Back as it was listed,
+ * the output is opened again on that listing, once: the driver forgot which speaker is which and the
+ * packets of audio in bitstream with the rest. Not back, the outputs are listed again, as before. Any
+ * other change, and an ELD with other bytes, is acted on when it comes.
+ */
+class CEldAway
+{
+public:
+  using Clock = std::chrono::steady_clock;
+  //! (a change of the signal brings it back in 0.1 to 0.6 s; a display that is off, never)
+  static constexpr std::chrono::milliseconds WAIT{1500};
+
+  enum class Event
+  {
+    AWAY, //!< an ELD that the last listing read has no bytes now
+    AS_LISTED, //!< every ELD is as the last listing read it
+    OTHER, //!< anything else
+    OVER, //!< the wake-up of a wait
+  };
+  enum class Then
+  {
+    WAIT_FROM_NOW, //!< a wake-up is set for WAIT from now
+    WAIT_ON, //!< the wake-up that is set covers it
+    OPEN_AGAIN, //!< the output is opened again on what was listed
+    LIST_AGAIN, //!< the outputs are listed again
+    NOTHING, //!< a wake-up whose wait ended before
+  };
+
+  Then Take(Event event, Clock::time_point now)
+  {
+    switch (event)
+    {
+      case Event::AWAY:
+        if (!m_since)
+        {
+          m_since = now;
+          return Then::WAIT_FROM_NOW;
+        }
+        if (now - *m_since < WAIT)
+          return Then::WAIT_ON;
+        break;
+      case Event::AS_LISTED:
+        m_since.reset();
+        return Then::OPEN_AGAIN;
+      case Event::OVER:
+        if (!m_since)
+          return Then::NOTHING;
+        break;
+      case Event::OTHER:
+        break;
+    }
+    m_since.reset();
+    return Then::LIST_AGAIN;
+  }
+
+  bool Waiting() const { return m_since.has_value(); }
+  //! Somebody else sees to it from now on
+  void End() { m_since.reset(); }
+
+private:
+  std::optional<Clock::time_point> m_since;
 };
 
 } // namespace ActiveAE::INTERNAL

@@ -124,6 +124,8 @@ void CALSADeviceMonitor::FDEventCallback(int id, int fd, short revents, void *da
 
   if (audioDevicesChanged)
   {
-    CServiceBroker::GetActiveAE()->DeviceChange();
+    // Hades: (none while Kodi stops, as in CALSAHControlMonitor)
+    if (IAE* engine = CServiceBroker::GetActiveAE())
+      engine->DeviceChange();
   }
 }
