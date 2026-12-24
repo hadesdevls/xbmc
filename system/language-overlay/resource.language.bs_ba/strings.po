@@ -71,6 +71,18 @@ msgctxt "#13483"
 msgid "8 bit"
 msgstr "8 bita"
 
+msgctxt "#13484"
+msgid "Choose playlist ..."
+msgstr "Odaberi listu za reprodukciju ..."
+
+msgctxt "#13485"
+msgid "and Save"
+msgstr "i sačuvaj"
+
+msgctxt "#13486"
+msgid "and Play"
+msgstr "i reprodukuj"
+
 msgctxt "#13558"
 msgid "Maximum smooth fast-forward speed"
 msgstr "Maksimalna brzina glatkog brzog premotavanja unaprijed"
@@ -807,6 +819,34 @@ msgctxt "#40051"
 msgid "This playlist is still in use by another movie version and could not be reassigned."
 msgstr "Ovaj popis još koristi druga verzija filma i nije se mogao ponovo dodijeliti."
 
+msgctxt "#40052"
+msgid "Assign a playlist to this extra?"
+msgstr "Dodijeliti listu za reprodukciju ovom dodatnom sadržaju?"
+
+msgctxt "#40053"
+msgid "Add an extra from this disc?"
+msgstr "Dodati dodatni sadržaj s ovog diska?"
+
+msgctxt "#40054"
+msgid "Choose a playlist from this disc?"
+msgstr "Odabrati listu za reprodukciju s ovog diska?"
+
+msgctxt "#40055"
+msgid "This playlist already belongs to this movie."
+msgstr "Ova lista za reprodukciju već pripada ovom filmu."
+
+msgctxt "#40056"
+msgid "The selected playlist is already assigned to another extra. Reassign it?"
+msgstr "Odabrana lista za reprodukciju već je dodijeljena drugom dodatnom sadržaju. Dodijeliti je ponovo?"
+
+msgctxt "#40057"
+msgid "Manage extras"
+msgstr "Uredi dodatni sadržaj"
+
+msgctxt "#40058"
+msgid "Add another extra from this disc?"
+msgstr "Dodati još jedan dodatni sadržaj s ovog diska?"
+
 msgctxt "#40203"
 msgid "Select the scanner action for different versions of a video.[CR][Off] Add versions of a video to the library as separate entries.[CR][Ask] Prompt if different versions should be added separately or grouped with the original.[CR][Auto] Automatically create and group the additional versions with the original."
 msgstr "Izaberite radnju skenera za različite verzije videa.[CR][Isklj.] Dodaj verzije videa u biblioteku kao zasebne unose.[CR][Pitajte] Pitaj da li verzije treba dodati zasebno ili grupirati s originalom.[CR][Automatski] Automatski napravi dodatne verzije i grupiraj ih s originalom."
@@ -850,6 +890,78 @@ msgstr "Poravnaj verzije filmova"
 msgctxt "#40230"
 msgid "Turn on to show individual versions in the movies view, turn off to group them"
 msgstr "Uključite da se pojedinačne verzije prikazuju u prikazu filmova, isključite da se grupiraju"
+
+msgctxt "#40500"
+msgid "Deleted scenes"
+msgstr "Izbrisane scene"
+
+msgctxt "#40501"
+msgid "Music videos"
+msgstr "Muzički spotovi"
+
+msgctxt "#40502"
+msgid "Sing-alongs"
+msgstr "Pjevanje uz tekst"
+
+msgctxt "#40503"
+msgid "Trailers"
+msgstr "Najave"
+
+msgctxt "#40504"
+msgid "Commercials"
+msgstr "Reklame"
+
+msgctxt "#40505"
+msgid "Promos"
+msgstr "Promo snimci"
+
+msgctxt "#40506"
+msgid "Behind the scenes"
+msgstr "Iza kulisa"
+
+msgctxt "#40507"
+msgid "Cast"
+msgstr "Glumačka postava"
+
+msgctxt "#40508"
+msgid "Play all"
+msgstr "Reprodukuj sve"
+
+msgctxt "#40700"
+msgid "Deleted scene: {0:s}"
+msgstr "Izbrisana scena: {0:s}"
+
+msgctxt "#40701"
+msgid "Music video: {0:s}"
+msgstr "Muzički spot: {0:s}"
+
+msgctxt "#40702"
+msgid "Sing-along: {0:s}"
+msgstr "Pjevanje uz tekst: {0:s}"
+
+msgctxt "#40703"
+msgid "Trailer: {0:s}"
+msgstr "Najava: {0:s}"
+
+msgctxt "#40704"
+msgid "Commercial: {0:s}"
+msgstr "Reklama: {0:s}"
+
+msgctxt "#40705"
+msgid "Promo: {0:s}"
+msgstr "Promo snimak: {0:s}"
+
+msgctxt "#40706"
+msgid "Behind the scenes: {0:s}"
+msgstr "Iza kulisa: {0:s}"
+
+msgctxt "#40707"
+msgid "Cast: {0:s}"
+msgstr "Glumačka postava: {0:s}"
+
+msgctxt "#40708"
+msgid "{0:s} (play all)"
+msgstr "{0:s} (reprodukuj sve)"
 
 msgctxt "#40803"
 msgid "Monitor change may require restart."
@@ -1070,6 +1182,106 @@ msgstr "Oba daju istu sliku s ovim videom."
 msgctxt "#65938"
 msgid "The video is as it was before."
 msgstr "Video je kao prije."
+
+msgctxt "#66000"
+msgid "Show on Home"
+msgstr "Prikaži na Početnoj"
+
+msgctxt "#66001"
+msgid "Remove from Home"
+msgstr "Ukloni s Početne"
+
+msgctxt "#66002"
+msgid "Use in Hades search"
+msgstr "Koristi u Hades pretrazi"
+
+msgctxt "#66003"
+msgid "Stop using in Hades search"
+msgstr "Prestani koristiti u Hades pretrazi"
+
+msgctxt "#66004"
+msgid "Use this folder"
+msgstr "Koristi ovaj folder"
+
+msgctxt "#66005"
+msgid "Show a folder of an add-on on Home"
+msgstr "Prikaži folder dodatka na Početnoj"
+
+msgctxt "#66006"
+msgid "Use an add-on in Hades search"
+msgstr "Koristi dodatak u Hades pretrazi"
+
+msgctxt "#66007"
+msgid "Row of titles"
+msgstr "Red naslova"
+
+msgctxt "#66008"
+msgid "Shortcut"
+msgstr "Prečica"
+
+msgctxt "#66009"
+msgid "The add-on is taking longer than usual"
+msgstr "Dodatku treba duže nego inače"
+
+msgctxt "#66010"
+msgid "The add-on did not answer"
+msgstr "Dodatak nije odgovorio"
+
+msgctxt "#66011"
+msgid "There is nothing here now"
+msgstr "Trenutno ovdje nema ničega"
+
+msgctxt "#66012"
+msgid "Removed"
+msgstr "Uklonjeno"
+
+msgctxt "#66013"
+msgid "Search in the add-on"
+msgstr "Traži u dodatku"
+
+msgctxt "#66014"
+msgid "See all"
+msgstr "Prikaži sve"
+
+msgctxt "#66015"
+msgid "Try again"
+msgstr "Pokušaj ponovo"
+
+msgctxt "#66016"
+msgid "The first search opens in the add-on. The next ones show their results here."
+msgstr "Prva pretraga otvara se u dodatku. Sljedeće prikazuju rezultate ovdje."
+
+msgctxt "#66017"
+msgid "This folder has no search box. It only opens."
+msgstr "Ovaj folder nema polje za pretragu. Samo se otvara."
+
+msgctxt "#66018"
+msgid "This folder asks what to search. Add it to Hades search instead."
+msgstr "Ovaj folder pita šta tražiti. Umjesto toga, dodajte ga u Hades pretragu."
+
+msgctxt "#66019"
+msgid "Choose the entry that asks what to search"
+msgstr "Odaberite stavku koja pita šta tražiti"
+
+msgctxt "#66020"
+msgid "It could not be saved"
+msgstr "Nije se moglo sačuvati"
+
+msgctxt "#66021"
+msgid "Added to Home"
+msgstr "Dodano na Početnu"
+
+msgctxt "#66022"
+msgid "Added to Hades search"
+msgstr "Dodano u Hades pretragu"
+
+msgctxt "#66050"
+msgid "Play the clip of moving photos"
+msgstr "Reprodukuj isječak pokretnih fotografija"
+
+msgctxt "#66051"
+msgid "Many phones save a clip of a few seconds with a photo (Live Photo, Motion Photo). When you look at your photos one by one, the clip plays once, with its sound. A slideshow shows the photo only. When disabled, the clip never plays, and the video of a Live Photo is listed beside its photo."
+msgstr "Mnogi telefoni uz fotografiju sačuvaju isječak od nekoliko sekundi (Live Photo, Motion Photo). Kada fotografije gledate jednu po jednu, isječak se reprodukuje jednom, sa zvukom. Slajdšou prikazuje samo fotografiju. Kada je isključeno, isječak se nikad ne reprodukuje, a video Live Photo fotografije navodi se pored nje."
 
 msgctxt "#66100"
 msgid "This device"
@@ -1351,6 +1563,3006 @@ msgctxt "#66262"
 msgid "Which system? Hades stays in {0} s"
 msgstr "Koji sistem? Hades ostaje za {0} s"
 
+msgctxt "#66300"
+msgid "Hades in your browser"
+msgstr "Hades u vašem pregledniku"
+
+msgctxt "#66301"
+msgid "Controls this TV from a phone, a tablet or a computer with its browser, without installing anything. Nobody gets in until you let them in here. While it is on, this system answers on port 8420 of your home network; while it is off, nothing does. With the firewall set to Public, no phone can reach it."
+msgstr "Upravlja ovim TV-om s telefona, tableta ili računara putem preglednika, bez instaliranja ičega. Niko ne ulazi dok ga ovdje ne pustite. Dok je uključeno, ovaj sistem odgovara na portu 8420 vaše kućne mreže; dok je isključeno, ništa ne odgovara. Ako je zaštitni zid postavljen na Javno, nijedan telefon ne može doprijeti do njega."
+
+msgctxt "#66302"
+msgid "Let a phone in"
+msgstr "Pusti telefon"
+
+msgctxt "#66303"
+msgid "Shows a code for the phone's camera, and then asks here what that phone may do. You can take the permission away at any time."
+msgstr "Prikazuje kôd za kameru telefona, a zatim ovdje pita šta taj telefon smije raditi. Dozvolu možete oduzeti u bilo kojem trenutku."
+
+msgctxt "#66304"
+msgid "Phones that can control this TV"
+msgstr "Telefoni koji mogu upravljati ovim TV-om"
+
+msgctxt "#66305"
+msgid "What each phone may do, its name and when it was last used. One that you remove can do nothing from that moment."
+msgstr "Šta svaki telefon smije raditi, njegovo ime i kada je zadnji put korišten. Onaj koji uklonite od tog trenutka ne može ništa."
+
+msgctxt "#66306"
+msgid "Hades in your browser could not be turned on"
+msgstr "Hades u vašem pregledniku nije se mogao uključiti"
+
+msgctxt "#66307"
+msgid "The part of the system that answers phones did not start. Restart the system and try again; the log of Kodi says why."
+msgstr "Dio sistema koji odgovara telefonima nije se pokrenuo. Ponovo pokrenite sistem i pokušajte opet; Kodijev zapisnik kaže zašto."
+
+msgctxt "#66308"
+msgid "Point the camera of your phone at the code"
+msgstr "Usmjerite kameru telefona na kôd"
+
+msgctxt "#66309"
+msgid "Or write this address in its browser:"
+msgstr "Ili upišite ovu adresu u njegov preglednik:"
+
+msgctxt "#66310"
+msgid "Time left:"
+msgstr "Preostalo vrijeme:"
+
+msgctxt "#66311"
+msgid "This PC has no network. Connect it to the one of your phone first."
+msgstr "Ovaj računar nema mrežu. Prvo ga spojite na mrežu na kojoj je vaš telefon."
+
+msgctxt "#66312"
+msgid "Guest"
+msgstr "Gost"
+
+msgctxt "#66313"
+msgid "Remote control"
+msgstr "Daljinski upravljač"
+
+msgctxt "#66314"
+msgid "Picture and sound"
+msgstr "Slika i zvuk"
+
+msgctxt "#66315"
+msgid "Administer"
+msgstr "Administriranje"
+
+msgctxt "#66316"
+msgid "Only for today. Sees what is playing, pauses it, changes the volume and proposes a film."
+msgstr "Samo za danas. Vidi šta se reprodukuje, pauzira to, mijenja jačinu zvuka i predlaže film."
+
+msgctxt "#66317"
+msgid "Uses the whole TV: moves around it, plays, searches and writes. It does not get into the settings or set up add-ons."
+msgstr "Koristi cijeli TV: kreće se po njemu, reprodukuje, traži i piše. Ne ulazi u postavke i ne postavlja dodatke."
+
+msgctxt "#66318"
+msgid "The same as the remote control, and it also adjusts the picture and the sound."
+msgstr "Isto kao daljinski upravljač, a uz to podešava sliku i zvuk."
+
+msgctxt "#66319"
+msgid "All of it, and also the settings, the add-ons and the files. Only for your own phone."
+msgstr "Sve to, a i postavke, dodaci i datoteke. Samo za vaš vlastiti telefon."
+
+msgctxt "#66320"
+msgid "{0:s} wants to control this TV"
+msgstr "{0:s} želi upravljati ovim TV-om"
+
+msgctxt "#66321"
+msgid "A phone"
+msgstr "Telefon"
+
+msgctxt "#66322"
+msgid "The phone has to show this same number. If it does not, say no."
+msgstr "Telefon mora prikazivati isti ovaj broj. Ako ga ne prikazuje, recite ne."
+
+msgctxt "#66323"
+msgid "No, do not let it in"
+msgstr "Ne, ne puštaj ga"
+
+msgctxt "#66324"
+msgid "{0:s} can now control this TV"
+msgstr "{0:s} sada može upravljati ovim TV-om"
+
+msgctxt "#66325"
+msgid "To change what it may do, or to take it away: Settings > Services > Control > Phones that can control this TV"
+msgstr "Da promijenite šta smije raditi ili da to oduzmete: Postavke > Usluge > Kontrola > Telefoni koji mogu upravljati ovim TV-om"
+
+msgctxt "#66326"
+msgid "No phone got in: the time ran out, or the phone went away"
+msgstr "Nijedan telefon nije ušao: vrijeme je isteklo ili je telefon otišao"
+
+msgctxt "#66327"
+msgid "Another code"
+msgstr "Drugi kôd"
+
+msgctxt "#66328"
+msgid "This phone wrote the address instead of reading the code: compare the number well."
+msgstr "Ovaj telefon je upisao adresu umjesto da očita kôd: dobro uporedite broj."
+
+msgctxt "#66329"
+msgid "No phone can control this TV yet"
+msgstr "Još nijedan telefon ne može upravljati ovim TV-om"
+
+msgctxt "#66330"
+msgid "What it may do"
+msgstr "Šta smije raditi"
+
+msgctxt "#66332"
+msgid "Remove this phone"
+msgstr "Ukloni ovaj telefon"
+
+msgctxt "#66333"
+msgid "Remove all of them"
+msgstr "Ukloni sve"
+
+msgctxt "#66334"
+msgid "last used {0:s}"
+msgstr "zadnji put korišten {0:s}"
+
+msgctxt "#66336"
+msgid "until {0:s}"
+msgstr "do {0:s}"
+
+msgctxt "#66337"
+msgid "It can do nothing until you let it in again"
+msgstr "Ne može ništa dok ga ponovo ne pustite"
+
+msgctxt "#66338"
+msgid "None of them will be able to control this TV until you let them in again."
+msgstr "Nijedan od njih neće moći upravljati ovim TV-om dok ih ponovo ne pustite."
+
+msgctxt "#66339"
+msgid "Nothing changes, and that phone cannot do anything."
+msgstr "Ništa se ne mijenja, a taj telefon ne može ništa."
+
+msgctxt "#66340"
+msgid "This phone may not install or set up add-ons"
+msgstr "Ovaj telefon ne smije instalirati ni postavljati dodatke"
+
+msgctxt "#66341"
+msgid "That permission can only be given on the TV, with its remote control"
+msgstr "Ta se dozvola može dati samo na TV-u, njegovim daljinskim upravljačem"
+
+msgctxt "#66342"
+msgid "Does the picture look right?"
+msgstr "Izgleda li slika kako treba?"
+
+msgctxt "#66343"
+msgid "If nobody says so in 15 seconds, it goes back to how it was."
+msgstr "Ako niko to ne potvrdi za 15 sekundi, vraća se na prethodno."
+
+msgctxt "#66344"
+msgid "It looks right"
+msgstr "Izgleda dobro"
+
+msgctxt "#66345"
+msgid "Go back"
+msgstr "Nazad"
+
+msgctxt "#66346"
+msgid "The PC goes to sleep in a minute. To keep watching, press any key of the remote control."
+msgstr "Računar ide na spavanje za minutu. Da nastavite gledati, pritisnite bilo koju tipku na daljinskom upravljaču."
+
+msgctxt "#66347"
+msgid "It stays on"
+msgstr "Ostaje uključen"
+
+msgctxt "#66348"
+msgid "Continue watching"
+msgstr "Nastavite gledati"
+
+msgctxt "#66349"
+msgid "{0:s} proposes"
+msgstr "{0:s} predlaže"
+
+msgctxt "#66350"
+msgid "Being tried from Hades in your browser"
+msgstr "Isprobava se iz Hadesa u vašem pregledniku"
+
+msgctxt "#66351"
+msgid "{1:s} asks that {0:s} may administer this TV: the settings, the add-ons and the files too. Do you allow it?"
+msgstr "{1:s} traži da {0:s} smije administrirati ovaj TV: postavke, dodatke i datoteke. Dozvoljavate li?"
+
+msgctxt "#66352"
+msgid "{0:s} asks to install LibreELEC Hades {1:s}. It is downloaded, and then the PC restarts. Install it now?"
+msgstr "{0:s} traži instalaciju LibreELEC Hades {1:s}. Preuzima se, a zatim se računar ponovo pokreće. Instalirati sada?"
+
+msgctxt "#66353"
+msgid "{0:s} asks for a key for home automation, {1:s}. Whoever has it can do the few things chosen on that phone, and nothing else. Do you allow it?"
+msgstr "{0:s} traži ključ za kućnu automatizaciju, {1:s}. Ko ga ima, može raditi ono malo stvari odabranih na tom telefonu i ništa drugo. Dozvoljavate li?"
+
+msgctxt "#66354"
+msgid "{0:s} is on"
+msgstr "{0:s} je uključeno"
+
+msgctxt "#66355"
+msgid "A key for home automation"
+msgstr "Ključ za kućnu automatizaciju"
+
+msgctxt "#66356"
+msgid "Remove {0:s}? What uses it will not be able to do anything on this TV."
+msgstr "Ukloniti {0:s}? Ono što ga koristi neće moći ništa raditi na ovom TV-u."
+
+msgctxt "#66357"
+msgid "They can do nothing until you let them in again"
+msgstr "Ne mogu ništa dok ih ponovo ne pustite"
+
+msgctxt "#66358"
+msgid "Picture mode"
+msgstr "Način slike"
+
+msgctxt "#66359"
+msgid "Light output"
+msgstr "Izlaz svjetla"
+
+msgctxt "#66360"
+msgid "Laser power, by number"
+msgstr "Snaga lasera, po broju"
+
+msgctxt "#66361"
+msgid "Dynamic light control"
+msgstr "Dinamička kontrola svjetla"
+
+msgctxt "#66362"
+msgid "Automatic aperture"
+msgstr "Automatski otvor blende"
+
+msgctxt "#66363"
+msgid "Deep Black"
+msgstr "Deep Black"
+
+msgctxt "#66364"
+msgid "Clear Black"
+msgstr "Clear Black"
+
+msgctxt "#66365"
+msgid "Gamma"
+msgstr "Gama"
+
+msgctxt "#66366"
+msgid "Gamma correction"
+msgstr "Korekcija game"
+
+msgctxt "#66367"
+msgid "Colour temperature"
+msgstr "Temperatura boje"
+
+msgctxt "#66368"
+msgid "Colour profile"
+msgstr "Profil boje"
+
+msgctxt "#66369"
+msgid "HDR level"
+msgstr "HDR nivo"
+
+msgctxt "#66370"
+msgid "HDR processing"
+msgstr "HDR obrada"
+
+msgctxt "#66371"
+msgid "Type of content"
+msgstr "Vrsta sadržaja"
+
+msgctxt "#66372"
+msgid "Auto Tone Mapping"
+msgstr "Auto Tone Mapping"
+
+msgctxt "#66373"
+msgid "Theater Optimizer"
+msgstr "Theater Optimizer"
+
+msgctxt "#66374"
+msgid "Theater Optimizer, level"
+msgstr "Theater Optimizer, nivo"
+
+msgctxt "#66375"
+msgid "e-shift (more pixels)"
+msgstr "e-shift (više piksela)"
+
+msgctxt "#66376"
+msgid "Graphic Mode"
+msgstr "Graphic Mode"
+
+msgctxt "#66377"
+msgid "Clear Motion Drive"
+msgstr "Clear Motion Drive"
+
+msgctxt "#66378"
+msgid "Low latency"
+msgstr "Mala latencija"
+
+msgctxt "#66379"
+msgid "Input level"
+msgstr "Ulazni nivo"
+
+msgctxt "#66380"
+msgid "Mask the edges"
+msgstr "Maskiranje ivica"
+
+msgctxt "#66381"
+msgid "Anamorphic mode"
+msgstr "Anamorfni način"
+
+msgctxt "#66382"
+msgid "Lens lock"
+msgstr "Zaključavanje objektiva"
+
+msgctxt "#66383"
+msgid "Lens test pattern"
+msgstr "Testni uzorak objektiva"
+
+msgctxt "#66384"
+msgid "Hours of its light"
+msgstr "Sati rada izvora svjetla"
+
+msgctxt "#66385"
+msgid "Position of the aperture"
+msgstr "Položaj blende"
+
+msgctxt "#66386"
+msgid "On"
+msgstr "Uključeno"
+
+msgctxt "#66387"
+msgid "Low"
+msgstr "Nisko"
+
+msgctxt "#66388"
+msgid "Medium"
+msgstr "Srednje"
+
+msgctxt "#66389"
+msgid "High"
+msgstr "Visoko"
+
+msgctxt "#66390"
+msgid "Normal"
+msgstr "Normalno"
+
+msgctxt "#66391"
+msgid "Automatic"
+msgstr "Automatski"
+
+msgctxt "#66392"
+msgid "Balanced"
+msgstr "Uravnoteženo"
+
+msgctxt "#66393"
+msgid "Standard"
+msgstr "Standardno"
+
+msgctxt "#66394"
+msgid "Fixed"
+msgstr "Fiksno"
+
+msgctxt "#66395"
+msgid "Frame by frame"
+msgstr "Kadar po kadar"
+
+msgctxt "#66396"
+msgid "Scene by scene"
+msgstr "Scena po scena"
+
+msgctxt "#66397"
+msgid "Menus"
+msgstr "Meniji"
+
+msgctxt "#66398"
+msgid "This projector does not have that."
+msgstr "Ovaj projektor to nema."
+
+msgctxt "#66399"
+msgid "The lens is locked here. Unlock it first."
+msgstr "Objektiv je ovdje zaključan. Prvo ga otključajte."
+
+msgctxt "#66400"
+msgid "The projector is off."
+msgstr "Projektor je isključen."
+
+msgctxt "#66401"
+msgid "The projector is warming up or cooling down. It takes this once it is done."
+msgstr "Projektor se zagrijava ili hladi. Prihvatit će ovo kada to završi."
+
+msgctxt "#66402"
+msgid "The projector is still busy with what you asked before."
+msgstr "Projektor je još zauzet onim što ste ranije tražili."
+
+msgctxt "#66403"
+msgid "The projector did not take it. It may not be available with this picture mode, or somebody has its menu open."
+msgstr "Projektor to nije prihvatio. Možda to nije dostupno s ovim načinom slike ili je neko otvorio njegov meni."
+
+msgctxt "#66404"
+msgid "The projector did not answer."
+msgstr "Projektor nije odgovorio."
+
+msgctxt "#66405"
+msgid "Projector controls"
+msgstr "Kontrole projektora"
+
+msgctxt "#66406"
+msgid "Its light, aperture, gamma, colour, lens memories, the hours of its light and the signal that it says it receives, and which of these settings go with each kind of film. Only what your projector answers to is shown. These change the projector itself, not the picture of Hades."
+msgstr "Njegovo svjetlo, blenda, gama, boja, memorije objektiva, sati rada izvora svjetla i signal za koji kaže da ga prima, te koje od ovih postavki idu uz koju vrstu filma. Prikazuje se samo ono na šta vaš projektor odgovara. Ovo mijenja sam projektor, a ne sliku Hadesa."
+
+msgctxt "#66407"
+msgid "By kind of film"
+msgstr "Po vrsti filma"
+
+msgctxt "#66408"
+msgid "Leave it as it is"
+msgstr "Ostavi kako jeste"
+
+msgctxt "#66409"
+msgid "Lens memories"
+msgstr "Memorije objektiva"
+
+msgctxt "#66410"
+msgid "Turn on the projector"
+msgstr "Uključi projektor"
+
+msgctxt "#66411"
+msgid "Turn off the projector"
+msgstr "Isključi projektor"
+
+msgctxt "#66412"
+msgid "Turn it off now? It cools down for a while, and can be turned on again once it has."
+msgstr "Isključiti ga sada? Neko vrijeme se hladi, a kada se ohladi, može se ponovo uključiti."
+
+msgctxt "#66413"
+msgid "Asking the projector..."
+msgstr "Pitam projektor..."
+
+msgctxt "#66414"
+msgid "Signal it receives"
+msgstr "Signal koji prima"
+
+msgctxt "#66415"
+msgid "Turn off the projector too? Hades did not turn it on. It stays on if you say nothing."
+msgstr "Isključiti i projektor? Hades ga nije uključio. Ostaje uključen ako ništa ne kažete."
+
+msgctxt "#66416"
+msgid "{0} h"
+msgstr "{0} h"
+
+msgctxt "#66417"
+msgid "Its light has {0} hours."
+msgstr "Njegov izvor svjetla ima {0} sati rada."
+
+msgctxt "#66418"
+msgid "Its light has {0} hours, close to the {1} that you entered."
+msgstr "Njegov izvor svjetla ima {0} sati rada, blizu granice od {1} koju ste unijeli."
+
+msgctxt "#66419"
+msgid "Its light has {0} hours: it has reached the {1} that you entered."
+msgstr "Njegov izvor svjetla ima {0} sati rada: dostigao je granicu od {1} koju ste unijeli."
+
+msgctxt "#66420"
+msgid "Turn it on with the PC"
+msgstr "Uključi ga zajedno s računarom"
+
+msgctxt "#66421"
+msgid "Turns on the projector when Hades starts, or wakes from sleep. One that is on already is left as it is. The projector must answer to the network in standby: many have a setting for it."
+msgstr "Uključuje projektor kada se Hades pokrene ili probudi iz spavanja. Onaj koji je već uključen ostavlja se kakav jest. Projektor mora u pripravnosti odgovarati preko mreže: mnogi imaju postavku za to."
+
+msgctxt "#66422"
+msgid "Turn it off with the PC"
+msgstr "Isključi ga zajedno s računarom"
+
+msgctxt "#66423"
+msgid "Turns off the projector when you turn off the PC from Hades, or put it to sleep; not when you restart it. If it was not Hades that turned the projector on, it asks at the TV first, and without an answer the projector stays on. The PC waits some seconds for it, and turns off anyway."
+msgstr "Isključuje projektor kada iz Hadesa isključite računar ili ga stavite na spavanje, ali ne kada ga ponovo pokrenete. Ako projektor nije uključio Hades, prvo pita na TV-u, a bez odgovora projektor ostaje uključen. Računar ga čeka nekoliko sekundi i svakako se isključuje."
+
+msgctxt "#66424"
+msgid "Notices of the hours of its light"
+msgstr "Obavijesti o satima rada izvora svjetla"
+
+msgctxt "#66425"
+msgid "Asks the projector for the hours of its lamp or laser now and then, while no video plays, and says so every 500 hours, and near the limit below if you write one."
+msgstr "S vremena na vrijeme, dok se ne reprodukuje video, pita projektor koliko sati rada ima njegova lampa ili laser, i to javlja svakih 500 sati te pri približavanju granici ispod, ako je upišete."
+
+msgctxt "#66426"
+msgid "Limit of hours"
+msgstr "Granica sati"
+
+msgctxt "#66427"
+msgid "The hours at which you want to be told that it is time for a new lamp, as the manual of your projector says. Hades does not know them: enter them here. It tells you 100 hours before, and again when it gets there."
+msgstr "Broj sati pri kojem želite da vas se obavijesti da je vrijeme za novu lampu, kako piše u priručniku vašeg projektora. Hades to ne zna: unesite ovdje. Javlja vam 100 sati prije, a zatim opet kada se to dostigne."
+
+msgctxt "#66428"
+msgid "{0} projector: {1}"
+msgstr "{0} projektor: {1}"
+
+msgctxt "#66429"
+msgid "It does not say"
+msgstr "Ne kaže"
+
+msgctxt "#66430"
+msgid "{0} (not with this picture mode)"
+msgstr "{0} (ne s ovim načinom slike)"
+
+msgctxt "#66431"
+msgid "Light"
+msgstr "Svjetlo"
+
+msgctxt "#66432"
+msgid "Picture"
+msgstr "Slika"
+
+msgctxt "#66433"
+msgid "Lens"
+msgstr "Objektiv"
+
+msgctxt "#66434"
+msgid "On and off"
+msgstr "Paljenje i gašenje"
+
+msgctxt "#66435"
+msgid "Change it with the shape of the film"
+msgstr "Mijenjaj prema formatu filma"
+
+msgctxt "#66436"
+msgid "Hades sets the lens memory that you chose for each shape in Settings > System > Projector."
+msgstr "Hades postavlja memoriju objektiva koju ste za svaki format odabrali u Postavke > Sistem > Projektor."
+
+msgctxt "#66437"
+msgid "Move it by hand"
+msgstr "Pomjeraj ga ručno"
+
+msgctxt "#66438"
+msgid "Locked until you turn this on, so that nobody moves the lens by accident. It locks itself again two minutes after the last step."
+msgstr "Zaključano dok ovo ne uključite, da niko slučajno ne pomjeri objektiv. Sam se ponovo zaključava dvije minute nakon posljednjeg koraka."
+
+msgctxt "#66439"
+msgid "A film is playing, and the picture will move on the screen. Your lens memories stay as they are until you save them in the projector. Unlock the lens?"
+msgstr "Film se reprodukuje i slika će se pomicati po platnu. Vaše memorije objektiva ostaju kakve jesu dok ih ne sačuvate u projektoru. Otključati objektiv?"
+
+msgctxt "#66440"
+msgid "Focus"
+msgstr "Fokus"
+
+msgctxt "#66441"
+msgid "Nearer or farther"
+msgstr "Bliže ili dalje"
+
+msgctxt "#66442"
+msgid "Size of the picture"
+msgstr "Veličina slike"
+
+msgctxt "#66443"
+msgid "Smaller or larger"
+msgstr "Manje ili veće"
+
+msgctxt "#66444"
+msgid "Vertical position"
+msgstr "Okomiti položaj"
+
+msgctxt "#66445"
+msgid "Down or up"
+msgstr "Dolje ili gore"
+
+msgctxt "#66446"
+msgid "Horizontal position"
+msgstr "Vodoravni položaj"
+
+msgctxt "#66447"
+msgid "Left or right"
+msgstr "Lijevo ili desno"
+
+msgctxt "#66448"
+msgid "Left and right move the lens one step at once. Hold the button and it goes on."
+msgstr "Lijevo i desno pomjeraju objektiv jedan po jedan korak. Držite tipku i pomjeranje se nastavlja."
+
+msgctxt "#66449"
+msgid "Hades sets it by itself when a film of this kind begins. What says «Leave it as it is» stays as the projector has it."
+msgstr "Hades to sam postavlja kada počne film ove vrste. Ono gdje piše „Ostavi kako jeste“ ostaje kako ga projektor ima."
+
+msgctxt "#66480"
+msgid "Configure how interface sounds are handled, such as menu navigation and important notifications. The sounds that a Blu-ray disc has for its own menu are played with the disc, unless this is \"Never\" or the audio of the disc goes out in passthrough, which nothing can be mixed into."
+msgstr "Podesite kako se postupa sa zvukovima interfejsa, kao što su kretanje po menijima i važne obavijesti. Zvukovi koje Blu-ray disk ima za vlastiti meni reprodukuju se s diskom, osim ako je ovo postavljeno na „Nikad“ ili zvuk diska izlazi u passthroughu, u koji se ništa ne može umiksati."
+
+msgctxt "#66481"
+msgid "Show on {0}"
+msgstr "Prikaži na {0}"
+
+msgctxt "#66482"
+msgid "Switch display"
+msgstr "Promijeni ekran"
+
+msgctxt "#66483"
+msgid "The picture is on {0} now. Do you see it well? Without an answer it goes back to {1} in {2} seconds."
+msgstr "Slika je sada na {0}. Vidite li je dobro? Bez odgovora se vraća na {1} za {2} sekundi."
+
+msgctxt "#66484"
+msgid "No other display is connected to the graphics card in use."
+msgstr "Na grafičku karticu u upotrebi nije spojen nijedan drugi ekran."
+
+msgctxt "#66485"
+msgid "{0} did not take the picture. It stays on {1}."
+msgstr "{0} nije prihvatio sliku. Ostaje na {1}."
+
+msgctxt "#66486"
+msgid "Nobody answered on {0}, so the picture is back on {1}."
+msgstr "Niko nije odgovorio na {0}, pa je slika ponovo na {1}."
+
+msgctxt "#66487"
+msgid "What is on the screen now stays on this display. A film can switch while it plays, once it has left the menu of its disc."
+msgstr "Ono što je sada na ekranu ostaje na ovom ekranu. Film se može prebaciti dok se reprodukuje, kada izađe iz menija svog diska."
+
+msgctxt "#66488"
+msgid "A video in 3D stays on its display. Turn 3D off first, then switch."
+msgstr "Video u 3D ostaje na svom ekranu. Prvo isključite 3D, a zatim prebacite."
+
+msgctxt "#66520"
+msgid "Smooth the bands of 8-bit SDR videos"
+msgstr "Ublaži trake u 8-bitnim SDR videima"
+
+msgctxt "#66521"
+msgid "Skies, fog and dark walls of SDR videos often show steps of colour: 8 bits have few values, and compression loses some more. Automatic: Hades finds the flat areas with steps and fills in the values between them, never more than half a step away from what the video carries, so detail and grain stay as they are. It works where the screen receives 10 bits, or 8 bits with dither, and it stops by itself if the graphics cannot keep up. HDR videos and native Dolby Vision are never touched."
+msgstr "Nebo, magla i tamni zidovi u SDR videima često pokazuju stepenice boje: 8 bita ima malo vrijednosti, a kompresija izgubi još neke. Automatski: Hades pronalazi ravne površine sa stepenicama i popunjava vrijednosti između njih, nikad više od pola koraka od onoga što video nosi, tako da detalji i zrno ostaju kakvi jesu. Radi gdje ekran prima 10 bita ili 8 bita s ditherom i sam prestaje ako grafika ne može pratiti. HDR videi i izvorni Dolby Vision nikad se ne diraju."
+
+msgctxt "#66522"
+msgid "Cleaner colour edges"
+msgstr "Čistije ivice boje"
+
+msgctxt "#66523"
+msgid "Most videos store their colour at half the size of the picture, and enlarging it can leave a faint line of another colour along the edge of saturated objects and text. On: that line is taken out, and nothing else changes; fabrics, textures and thin coloured lines stay as sharp. Dolby Vision is not touched: its specification says how its colour is enlarged. Turn it off only to compare."
+msgstr "Većina videa pohranjuje boju u polovini veličine slike, a pri njenom uvećavanju može ostati tanka linija druge boje uz ivicu zasićenih objekata i teksta. Uključeno: ta se linija uklanja i ništa drugo se ne mijenja; tkanine, teksture i tanke obojene linije ostaju jednako oštre. Dolby Vision se ne dira: njegova specifikacija propisuje kako se boja uvećava. Isključite samo radi poređenja."
+
+msgctxt "#66524"
+msgid "Sharpness"
+msgstr "Oštrina"
+
+msgctxt "#66525"
+msgid "Strengthens the fine detail once the picture has the size of the screen. 0 is the picture as the video has it; with a video of the same size as the screen, any other value moves away from the original. It puts no halos around edges, and it does nothing in native Dolby Vision. It stops by itself if the graphics cannot keep up."
+msgstr "Pojačava sitne detalje kada slika dobije veličinu ekrana. 0 je slika kakvu video ima; kod videa iste veličine kao ekran svaka druga vrijednost udaljava od originala. Ne stvara oreole oko ivica i ne radi ništa u izvornom Dolby Visionu. Sam prestaje ako grafika ne može pratiti."
+
+msgctxt "#66526"
+msgid "With a picture stretched to fill the screen, the middle keeps a more natural shape and the sides stretch more. Not for native Dolby Vision, nor for videos whose tones Hades maps to the display."
+msgstr "Kod slike rastegnute preko cijelog ekrana sredina zadržava prirodniji oblik, a strane se rastežu više. Nije za izvorni Dolby Vision ni za videe čije tonove Hades mapira na ekran."
+
+msgctxt "#66527"
+msgid "SDR"
+msgstr "SDR"
+
+msgctxt "#66528"
+msgid "Bands"
+msgstr "Trake"
+
+msgctxt "#66529"
+msgid "Colour edges"
+msgstr "Ivice boje"
+
+msgctxt "#66530"
+msgid "Stretch"
+msgstr "Rastezanje"
+
+msgctxt "#66531"
+msgid "Smoothed"
+msgstr "Ublaženo"
+
+msgctxt "#66532"
+msgid "As they are: 8 bits, no dither"
+msgstr "Kakve jesu: 8 bita, bez dithera"
+
+msgctxt "#66533"
+msgid "Off: slow graphics"
+msgstr "Isključeno: spora grafika"
+
+msgctxt "#66534"
+msgid "Not on this GPU"
+msgstr "Ne na ovom GPU-u"
+
+msgctxt "#66535"
+msgid "As they are: interlaced"
+msgstr "Kakve jesu: isprepleteno"
+
+msgctxt "#66536"
+msgid "Cleaned"
+msgstr "Očišćeno"
+
+msgctxt "#66537"
+msgid "More at the sides"
+msgstr "Više na stranama"
+
+msgctxt "#66538"
+msgid "Not in native Dolby Vision"
+msgstr "Ne u izvornom Dolby Visionu"
+
+msgctxt "#66539"
+msgid "Steps of colour in skies and dark walls. An 8-bit video has too few values for them; Hades fills in the ones between, never more than half a step away from the video."
+msgstr "Stepenice boje na nebu i tamnim zidovima. 8-bitni video ima premalo vrijednosti za njih; Hades popunjava one između, nikad više od pola koraka od videa."
+
+msgctxt "#66540"
+msgid "Most videos carry their colour at half the size. Enlarging it can leave a faint line along strong edges; here it is taken out, and the detail stays."
+msgstr "Većina videa nosi boju u polovini veličine. Njenim uvećavanjem može ostati tanka linija uz jake ivice; ovdje se uklanja, a detalj ostaje."
+
+msgctxt "#66541"
+msgid "How much the fine detail is strengthened after the picture is enlarged. 0 is the picture as the video has it."
+msgstr "Koliko se sitni detalji pojačavaju nakon uvećavanja slike. 0 je slika kakvu video ima."
+
+msgctxt "#66560"
+msgid "Room correction"
+msgstr "Korekcija prostorije"
+
+msgctxt "#66561"
+msgid "Makes up for what your room does to the sound, with a file made with a microphone."
+msgstr "Nadoknađuje ono što vaša prostorija radi zvuku, pomoću datoteke napravljene mikrofonom."
+
+msgctxt "#66562"
+msgid "Load a correction from a file"
+msgstr "Učitaj korekciju iz datoteke"
+
+msgctxt "#66563"
+msgid "A WAV file from REW, or a text file for Convolver"
+msgstr "WAV datoteka iz REW-a ili tekstualna datoteka za Convolver"
+
+msgctxt "#66564"
+msgid "Turn on room correction"
+msgstr "Uključi korekciju prostorije"
+
+msgctxt "#66565"
+msgid "Turn off room correction"
+msgstr "Isključi korekciju prostorije"
+
+msgctxt "#66566"
+msgid "View the current correction"
+msgstr "Prikaži trenutnu korekciju"
+
+msgctxt "#66567"
+msgid "Remove the correction"
+msgstr "Ukloni korekciju"
+
+msgctxt "#66568"
+msgid "What do I need to make one?"
+msgstr "Šta mi treba da je napravim?"
+
+msgctxt "#66569"
+msgid "A measurement microphone and REW, a free program for your computer. REW measures your room, makes the filters and exports them as a WAV file. Copy it to a USB drive and load it here. To go back, turn the correction off or remove it, and the sound is as before."
+msgstr "Mjerni mikrofon i REW, besplatan program za vaš računar. REW mjeri vašu prostoriju, pravi filtere i izvozi ih kao WAV datoteku. Kopirajte je na USB uređaj i učitajte ovdje. Za povratak isključite korekciju ili je uklonite i zvuk je kao prije."
+
+msgctxt "#66570"
+msgid "Use this correction"
+msgstr "Koristi ovu korekciju"
+
+msgctxt "#66571"
+msgid "Everything plays {0} dB lower, so that nothing gets louder than before."
+msgstr "Sve se reprodukuje za {0} dB tiše, da ništa ne postane glasnije nego prije."
+
+msgctxt "#66572"
+msgid "Filter of {0} points at {1} kHz"
+msgstr "Filter od {0} tačaka na {1} kHz"
+
+msgctxt "#66573"
+msgid "Plays as it is"
+msgstr "Reprodukuje se kakav jest"
+
+msgctxt "#66574"
+msgid "Adds {0} ms of delay"
+msgstr "Dodaje {0} ms kašnjenja"
+
+msgctxt "#66575"
+msgid "Made for {0}"
+msgstr "Napravljeno za {0}"
+
+msgctxt "#66576"
+msgid "This file cannot be read. Choose one on a local drive, up to 64 MB."
+msgstr "Ovu datoteku nije moguće pročitati. Odaberite neku na lokalnom disku, do 64 MB."
+
+msgctxt "#66577"
+msgid "The filters are longer than {0} seconds. Export shorter ones."
+msgstr "Filteri su duži od {0} sekundi. Izvezite kraće."
+
+msgctxt "#66578"
+msgid "This kind of WAV file cannot be used. Export it from REW as 32-bit float."
+msgstr "Ova vrsta WAV datoteke ne može se koristiti. Izvezite je iz REW-a kao 32-bitnu s pomičnim zarezom."
+
+msgctxt "#66579"
+msgid "The file is incomplete or damaged. Export it again."
+msgstr "Datoteka je nepotpuna ili oštećena. Izvezite je ponovo."
+
+msgctxt "#66580"
+msgid "This file is silent: there is no filter in it."
+msgstr "Ova datoteka je tiha: u njoj nema filtera."
+
+msgctxt "#66581"
+msgid "It is not clear which speaker each channel is for. Use a WAV file with 1, 2, 6 or 8 channels."
+msgstr "Nije jasno za koji je zvučnik koji kanal. Koristite WAV datoteku s 1, 2, 6 ili 8 kanala."
+
+msgctxt "#66582"
+msgid "Check line {0} of the file."
+msgstr "Provjerite red {0} datoteke."
+
+msgctxt "#66583"
+msgid "The file {0}, named on line {1}, is missing or cannot be used. Keep it in the same folder."
+msgstr "Datoteka {0}, navedena u redu {1}, nedostaje ili se ne može koristiti. Držite je u istom folderu."
+
+msgctxt "#66584"
+msgid "This file has no filter for the speakers of this output."
+msgstr "Ova datoteka nema filter za zvučnike ovog izlaza."
+
+msgctxt "#66585"
+msgid "At {0} kHz it needs more than this PC can give, so the sound plays without it. Try a shorter filter."
+msgstr "Na {0} kHz treba joj više nego što ovaj računar može dati, pa se zvuk reprodukuje bez nje. Pokušajte s kraćim filterom."
+
+msgctxt "#66586"
+msgid "It is now off, because this PC could not keep up with it. Try a shorter filter."
+msgstr "Sada je isključena jer ovaj računar nije mogao pratiti. Pokušajte s kraćim filterom."
+
+msgctxt "#66587"
+msgid "The sound stays in step with the picture"
+msgstr "Zvuk ostaje usklađen sa slikom"
+
+msgctxt "#66588"
+msgid "Other sample rates are converted from these"
+msgstr "Ostale frekvencije uzorkovanja pretvaraju se iz ovih"
+
+msgctxt "#66589"
+msgid "With the sound of: {0}"
+msgstr "Sa zvukom od: {0}"
+
+msgctxt "#66590"
+msgid "Dolby Vision at 1080p"
+msgstr "Dolby Vision na 1080p"
+
+msgctxt "#66591"
+msgid "For a display or a connection that has Dolby Vision but no 4K mode at the rate of the video: the video goes out as Dolby Vision at 1920x1080. Where there is a 4K mode, it is used, as always. When you turn this on, a test pattern plays for a few seconds and you are asked whether you see it well. If the screen stays dark, do nothing: everything goes back by itself and this stays off. Your Yes is kept for this display only. It has not been tried on a real display yet."
+msgstr "Za ekran ili vezu koji imaju Dolby Vision, ali nemaju 4K način na frekvenciji videa: video izlazi kao Dolby Vision na 1920x1080. Gdje postoji 4K način, koristi se on, kao i uvijek. Kada ovo uključite, nekoliko sekundi se reprodukuje testni uzorak i pita vas se vidite li ga dobro. Ako ekran ostane taman, ne radite ništa: sve se samo vraća i ovo ostaje isključeno. Vaše Da čuva se samo za ovaj ekran. Još nije isprobano na stvarnom ekranu."
+
+msgctxt "#66592"
+msgid "A Dolby Vision test pattern will play at 1080p for a few seconds.[CR][CR]If you see it with its colours right, choose Yes when asked. If the screen stays dark or the colours look wrong, do nothing: everything goes back by itself."
+msgstr "Dolby Vision testni uzorak reprodukovat će se na 1080p nekoliko sekundi.[CR][CR]Ako ga vidite s ispravnim bojama, odaberite Da kada vas se pita. Ako ekran ostane taman ili boje izgledaju pogrešno, ne radite ništa: sve se samo vraća."
+
+msgctxt "#66593"
+msgid "Setting up Dolby Vision at 1080p. The screen may go dark for a moment: the picture comes back by itself."
+msgstr "Postavljanje Dolby Visiona na 1080p. Ekran može nakratko potamniti: slika se sama vraća."
+
+msgctxt "#66594"
+msgid "Do you see the test pattern, with its colours right?[CR]Yes keeps Dolby Vision at 1080p on for this display. Without an answer, everything goes back in 15 seconds."
+msgstr "Vidite li testni uzorak s ispravnim bojama?[CR]Da zadržava Dolby Vision na 1080p uključen za ovaj ekran. Bez odgovora sve se vraća za 15 sekundi."
+
+msgctxt "#66595"
+msgid "Dolby Vision at 1080p is on for this display"
+msgstr "Dolby Vision na 1080p uključen je za ovaj ekran"
+
+msgctxt "#66596"
+msgid "It stays off, and everything is as before"
+msgstr "Ostaje isključeno i sve je kao prije"
+
+msgctxt "#66597"
+msgid "This TV input is not offering standard Dolby Vision now, which is the kind that goes out at 1080p. On many TVs it comes back when the input leaves its game mode. Then turn this on again."
+msgstr "Ovaj ulaz TV-a trenutno ne nudi standardni Dolby Vision, a to je vrsta koja izlazi na 1080p. Na mnogim TV-ima vraća se kada ulaz izađe iz igraćeg načina. Zatim ovo ponovo uključite."
+
+msgctxt "#66598"
+msgid "There is no 1080p mode to use now. If the whitelist (Settings > System > Display) has modes chosen, add the 1080p ones to it and turn this on again."
+msgstr "Trenutno nema načina 1080p koji bi se mogao koristiti. Ako bijela lista (Postavke > Sistem > Ekran) ima odabrane načine, dodajte joj 1080p načine i ponovo uključite ovo."
+
+msgctxt "#66599"
+msgid "Dolby Vision at 1080p did not go out this time (the player information says: {0}). Everything is as before, and the log says more."
+msgstr "Dolby Vision na 1080p ovaj put nije izašao (informacije o reprodukciji kažu: {0}). Sve je kao prije, a zapisnik kaže više."
+
+msgctxt "#66600"
+msgid "HDR10+ over DisplayPort"
+msgstr "HDR10+ preko DisplayPorta"
+
+msgctxt "#66601"
+msgid "For a TV that takes HDR10+ and is connected through an adapter, a USB-C hub or the HDMI port of a mini PC: HDR10+ videos go out with their metadata for each scene. Without this they go out as HDR10, as always. When you turn this on, a test pattern plays for a few seconds and you are asked whether you see it well. If the screen stays dark, do nothing: everything goes back by itself and this stays off. Your Yes is kept for this display only. It has not been tried on a real display yet."
+msgstr "Za TV koji prihvata HDR10+ i spojen je preko adaptera, USB-C huba ili HDMI porta mini računara: HDR10+ videi izlaze sa svojim metapodacima za svaku scenu. Bez ovoga izlaze kao HDR10, kao i uvijek. Kada ovo uključite, nekoliko sekundi se reprodukuje testni uzorak i pita vas se vidite li ga dobro. Ako ekran ostane taman, ne radite ništa: sve se samo vraća i ovo ostaje isključeno. Vaše Da čuva se samo za ovaj ekran. Još nije isprobano na stvarnom ekranu."
+
+msgctxt "#66602"
+msgid "An HDR10+ test pattern will play for a few seconds.[CR][CR]If you see it with its colours right, choose Yes when asked. If the screen stays dark or the colours look wrong, do nothing: everything goes back by itself."
+msgstr "HDR10+ testni uzorak reprodukovat će se nekoliko sekundi.[CR][CR]Ako ga vidite s ispravnim bojama, odaberite Da kada vas se pita. Ako ekran ostane taman ili boje izgledaju pogrešno, ne radite ništa: sve se samo vraća."
+
+msgctxt "#66603"
+msgid "Setting up HDR10+. The screen may go dark for a moment: the picture comes back by itself."
+msgstr "Postavljanje HDR10+. Ekran može nakratko potamniti: slika se sama vraća."
+
+msgctxt "#66604"
+msgid "Do you see the test pattern, with its colours right? If your TV shows the kind of signal, it should say HDR10+.[CR]Yes keeps HDR10+ on for this display. Without an answer, everything goes back in 15 seconds."
+msgstr "Vidite li testni uzorak s ispravnim bojama? Ako vaš TV prikazuje vrstu signala, trebao bi pisati HDR10+.[CR]Da zadržava HDR10+ uključen za ovaj ekran. Bez odgovora sve se vraća za 15 sekundi."
+
+msgctxt "#66605"
+msgid "HDR10+ is on for this display"
+msgstr "HDR10+ je uključen za ovaj ekran"
+
+msgctxt "#66606"
+msgid "The test pattern went out as HDR10, without HDR10+, so there was nothing to judge. This stays off and your HDR videos look as before. Reason, for a report: {:s}"
+msgstr "Testni uzorak izašao je kao HDR10, bez HDR10+, pa nije bilo šta procijeniti. Ovo ostaje isključeno, a vaši HDR videi izgledaju kao prije. Razlog, za prijavu: {:s}"
+
+msgctxt "#66607"
+msgid "This connection sends HDR10+ by itself, or the display does not say now that it takes it. Your HDR videos go on as they are."
+msgstr "Ova veza sama šalje HDR10+ ili ekran trenutno ne kaže da ga prihvata. Vaši HDR videi ostaju kakvi jesu."
+
+msgctxt "#66608"
+msgid "Try Dolby Vision on this display"
+msgstr "Isprobaj Dolby Vision na ovom ekranu"
+
+msgctxt "#66609"
+msgid "Your display says that it has Dolby Vision, in a form that LibreELEC Hades does not know yet. This sends it the standard form, which it may well show. When you turn this on, a test pattern plays for a few seconds and you are asked whether you see it well. If the screen stays dark, do nothing: everything goes back by itself and this stays off. Your Yes is kept for this display only, and Dolby Vision videos then go out as Dolby Vision, up to 4K at 30 Hz. It has not been tried on a real display yet."
+msgstr "Vaš ekran kaže da ima Dolby Vision, u obliku koji LibreELEC Hades još ne poznaje. Ovo mu šalje standardni oblik, koji on vrlo vjerovatno može prikazati. Kada ovo uključite, nekoliko sekundi se reprodukuje testni uzorak i pita vas se vidite li ga dobro. Ako ekran ostane taman, ne radite ništa: sve se samo vraća i ovo ostaje isključeno. Vaše Da čuva se samo za ovaj ekran, a Dolby Vision videi tada izlaze kao Dolby Vision, do 4K na 30 Hz. Još nije isprobano na stvarnom ekranu."
+
+msgctxt "#66610"
+msgid "A Dolby Vision test pattern will play on this display for a few seconds.[CR][CR]If you see it with its colours right, choose Yes when asked. If the screen stays dark or the colours look wrong, do nothing: everything goes back by itself."
+msgstr "Dolby Vision testni uzorak reprodukovat će se na ovom ekranu nekoliko sekundi.[CR][CR]Ako ga vidite s ispravnim bojama, odaberite Da kada vas se pita. Ako ekran ostane taman ili boje izgledaju pogrešno, ne radite ništa: sve se samo vraća."
+
+msgctxt "#66611"
+msgid "Setting up Dolby Vision. The screen may go dark for a moment: the picture comes back by itself."
+msgstr "Postavljanje Dolby Visiona. Ekran može nakratko potamniti: slika se sama vraća."
+
+msgctxt "#66612"
+msgid "Do you see the test pattern, with its colours right? If your TV shows the kind of signal, it should say Dolby Vision.[CR]Yes keeps Dolby Vision on for this display. Without an answer, everything goes back in 15 seconds."
+msgstr "Vidite li testni uzorak s ispravnim bojama? Ako vaš TV prikazuje vrstu signala, trebao bi pisati Dolby Vision.[CR]Da zadržava Dolby Vision uključen za ovaj ekran. Bez odgovora sve se vraća za 15 sekundi."
+
+msgctxt "#66613"
+msgid "Dolby Vision is on for this display"
+msgstr "Dolby Vision je uključen za ovaj ekran"
+
+msgctxt "#66614"
+msgid "Dolby Vision did not go out this time (the player information says: {0}). Everything is as before, and the log says more."
+msgstr "Dolby Vision ovaj put nije izašao (informacije o reprodukciji kažu: {0}). Sve je kao prije, a zapisnik kaže više."
+
+msgctxt "#66615"
+msgid "There is nothing to try now: this display already gets the Dolby Vision that it says it takes, or native Dolby Vision output is off. Your videos go on as they are."
+msgstr "Sada se nema šta isprobati: ovaj ekran već dobiva Dolby Vision za koji kaže da ga prihvata ili je izvorni Dolby Vision izlaz isključen. Vaši videi ostaju kakvi jesu."
+
+msgctxt "#66616"
+msgid "It works. Do you want to save a short report, so that a later version of LibreELEC Hades can know displays like yours by itself?[CR][CR]It says the maker and the model of the display, what the display declares of Dolby Vision, your graphics driver and that you saw the pattern. It has no serial number and nothing about you. Nothing is sent: it is a file that you see next, and you decide whether to share it."
+msgstr "Radi. Želite li sačuvati kratak izvještaj, kako bi neka kasnija verzija LibreELEC Hades mogla sama prepoznati ekrane poput vašeg?[CR][CR]U njemu su proizvođač i model ekrana, šta ekran navodi o Dolby Visionu, vaš grafički drajver i da ste vidjeli uzorak. Nema serijskog broja ni ičega o vama. Ništa se ne šalje: to je datoteka koju ćete sada vidjeti, a vi odlučujete hoćete li je podijeliti."
+
 msgctxt "#66630"
 msgid "It is still in use and was not removed"
 msgstr "Još se koristi i nije uklonjeno"
+
+msgctxt "#66631"
+msgid "There is room for {0:d} folders on Home and in Hades search. Remove one to add another."
+msgstr "Na Početnoj i u Hades pretrazi ima mjesta za {0:d} foldera. Uklonite jedan da biste dodali drugi."
+
+msgctxt "#66634"
+msgid "HDR10, not HDR10+"
+msgstr "HDR10, ne HDR10+"
+
+msgctxt "#66635"
+msgid "This display has no HDR10+, so it gets the HDR10 picture that the film also carries."
+msgstr "Ovaj ekran nema HDR10+, pa dobiva HDR10 sliku koju film također nosi."
+
+msgctxt "#66636"
+msgid "This output of the PC does not send HDR10+, so the display gets the HDR10 picture that the film also carries."
+msgstr "Ovaj izlaz računara ne šalje HDR10+, pa ekran dobiva HDR10 sliku koju film također nosi."
+
+msgctxt "#66637"
+msgid "HDR10+ is off on DisplayPort outputs, the one behind the HDMI port of many mini PCs included: the display gets HDR10."
+msgstr "HDR10+ je isključen na DisplayPort izlazima, uključujući onaj iza HDMI porta mnogih mini računara: ekran dobiva HDR10."
+
+msgctxt "#66638"
+msgid "NVIDIA graphics do not send HDR10+ with a 3D picture, so the display gets the HDR10 picture that the film also carries."
+msgstr "NVIDIA grafika ne šalje HDR10+ uz 3D sliku, pa ekran dobiva HDR10 sliku koju film također nosi."
+
+msgctxt "#66639"
+msgid "This film has a later version of HDR10+ than this display, which gets the HDR10 picture that the film also carries."
+msgstr "Ovaj film ima noviju verziju HDR10+ od one koju ima ovaj ekran, pa on dobiva HDR10 sliku koju film također nosi."
+
+msgctxt "#66640"
+msgid "This display takes Dolby Vision, which can carry the brightness data of each scene: \"Play HDR10+ videos as Dolby Vision\"."
+msgstr "Ovaj ekran prihvata Dolby Vision, koji može nositi podatke o svjetlini svake scene: „Reproduciraj HDR10+ videe kao Dolby Vision“."
+
+msgctxt "#66641"
+msgid "You can try it: \"HDR10+ over DisplayPort\" in Settings > System > Display (Expert level)."
+msgstr "Možete isprobati: „HDR10+ preko DisplayPorta“ u Postavke > Sistem > Ekran (nivo Stručnjak)."
+
+msgctxt "#66650"
+msgid "Equalizer for {0}"
+msgstr "Ekvilajzer za {0}"
+
+msgctxt "#66651"
+msgid "General equalizer"
+msgstr "Opći ekvilajzer"
+
+msgctxt "#66652"
+msgid "Use a separate equalizer for {0}"
+msgstr "Koristi zaseban ekvilajzer za {0}"
+
+msgctxt "#66653"
+msgid "Go back to the general equalizer"
+msgstr "Vrati se na opći ekvilajzer"
+
+msgctxt "#66654"
+msgid "{0} will use the general equalizer again. Its separate one will be deleted."
+msgstr "{0} će ponovo koristiti opći ekvilajzer. Njegov zaseban bit će izbrisan."
+
+msgctxt "#66655"
+msgid "Use these filters"
+msgstr "Koristi ove filtere"
+
+msgctxt "#66656"
+msgid "Import filters for {0}"
+msgstr "Uvezi filtere za {0}"
+
+msgctxt "#66657"
+msgid "Filters: {0}   Preamp: {1} dB"
+msgstr "Filteri: {0}   Pretpojačalo: {1} dB"
+
+msgctxt "#66658"
+msgid "The subwoofer channel plays 10 dB louder (the usual way)"
+msgstr "Kanal subwoofera reprodukuje se 10 dB glasnije (uobičajeni način)"
+
+msgctxt "#66659"
+msgid "This output has no subwoofer, so every speaker keeps its bass."
+msgstr "Ovaj izlaz nema subwoofer, pa svaki zvučnik zadržava svoj bas."
+
+msgctxt "#66660"
+msgid "Show picture-in-picture commentary"
+msgstr "Prikaži komentar slika u slici"
+
+msgctxt "#66661"
+msgid "Some Blu-ray discs have a commentary with video: a small window over the film, with its own sound. You turn it on in the menu of the disc, or with the commentary button of the video controls. When off, the film plays without it. The change applies to the next disc that you play."
+msgstr "Neki Blu-ray diskovi imaju komentar s videom: mali prozor preko filma, s vlastitim zvukom. Uključujete ga u meniju diska ili tipkom za komentar na kontrolama videa. Kada je isključeno, film se reprodukuje bez njega. Promjena se primjenjuje na sljedeći disk koji reprodukujete."
+
+msgctxt "#66662"
+msgid "Decode the film's sound to hear the commentary"
+msgstr "Dekodiraj zvuk filma da čujete komentar"
+
+msgctxt "#66663"
+msgid "For receivers and sound bars that get the film's sound untouched (passthrough). When on, that sound is decoded here while a commentary is on, so that you hear both, and it goes untouched again when the commentary ends. When off, it always goes untouched, and only the window of the commentary is shown."
+msgstr "Za risivere i soundbarove koji dobivaju netaknut zvuk filma (passthrough). Kada je uključeno, taj zvuk se dekodira ovdje dok je komentar uključen, tako da čujete oboje, a kada komentar završi, ponovo ide netaknut. Kada je isključeno, uvijek ide netaknut i prikazuje se samo prozor komentara."
+
+msgctxt "#66664"
+msgid "Commentary"
+msgstr "Komentar"
+
+msgctxt "#66665"
+msgid "To hear it: Settings > Player > Discs"
+msgstr "Da ga čujete: Postavke > Pokretač > Diskovi"
+
+msgctxt "#66666"
+msgid "Commentary: no sound"
+msgstr "Komentar: bez zvuka"
+
+msgctxt "#66667"
+msgid "Picture-in-picture commentary"
+msgstr "Komentar slika u slici"
+
+msgctxt "#66668"
+msgid "{0:d} of {1:d}"
+msgstr "{0:d} od {1:d}"
+
+msgctxt "#66669"
+msgid "Window and sound"
+msgstr "Prozor i zvuk"
+
+msgctxt "#66670"
+msgid "Window"
+msgstr "Prozor"
+
+msgctxt "#66671"
+msgid "Sound"
+msgstr "Zvuk"
+
+msgctxt "#66672"
+msgid "Window, no sound (passthrough)"
+msgstr "Prozor, bez zvuka (passthrough)"
+
+msgctxt "#66673"
+msgid "Sound only (to keep the film smooth)"
+msgstr "Samo zvuk (da film ostane gladak)"
+
+msgctxt "#66674"
+msgid "There is none at this point of the disc"
+msgstr "Na ovom mjestu diska nema komentara"
+
+msgctxt "#66675"
+msgid "Not allowed at this point of the disc"
+msgstr "Nije dozvoljeno na ovom mjestu diska"
+
+msgctxt "#66676"
+msgid "Turn it on: Settings > Player > Discs"
+msgstr "Uključite ga: Postavke > Pokretač > Diskovi"
+
+msgctxt "#66677"
+msgid "It could not be read from the disc"
+msgstr "Nije se mogao pročitati s diska"
+
+msgctxt "#66700"
+msgid "Equalizer, room and speakers"
+msgstr "Ekvilajzer, prostorija i zvučnici"
+
+msgctxt "#66701"
+msgid "Tune the sound to your speakers and your room: filters, room correction, and the size, level and distance of each speaker. It works on the sound that this PC decodes. Passthrough audio reaches your receiver unchanged."
+msgstr "Podesite zvuk svojim zvučnicima i prostoriji: filteri, korekcija prostorije te veličina, nivo i udaljenost svakog zvučnika. Djeluje na zvuk koji ovaj računar dekodira. Passthrough zvuk dolazi do vašeg risivera nepromijenjen."
+
+msgctxt "#66702"
+msgid "Filters for each speaker, from a text file"
+msgstr "Filteri za svaki zvučnik, iz tekstualne datoteke"
+
+msgctxt "#66703"
+msgid "Speakers"
+msgstr "Zvučnici"
+
+msgctxt "#66704"
+msgid "Size, level and distance of each one, for when no receiver takes care of it"
+msgstr "Veličina, nivo i udaljenost svakog, za slučaj kada se o tome ne brine nijedan risiver"
+
+msgctxt "#66705"
+msgid "When does this work?"
+msgstr "Kada ovo radi?"
+
+msgctxt "#66706"
+msgid "It works on the sound that this PC decodes: music, TV, and films too when passthrough is off. Dolby and DTS sound in passthrough goes to your receiver as it is. To use this with every film, turn off \"{0}\" in these settings. Dolby Atmos and DTS:X then play as surround sound, without their height effects."
+msgstr "Radi na zvuk koji ovaj računar dekodira: muziku, TV, a i filmove kada je passthrough isključen. Dolby i DTS zvuk u passthroughu ide do vašeg risivera kakav jest. Da biste ovo koristili uz svaki film, isključite „{0}“ u ovim postavkama. Dolby Atmos i DTS:X tada se reprodukuju kao surround zvuk, bez visinskih efekata."
+
+msgctxt "#66707"
+msgid "What plays now is in passthrough, so none of this changes it."
+msgstr "Ono što se sada reprodukuje je u passthroughu, pa ništa od ovoga ne mijenja ga."
+
+msgctxt "#66708"
+msgid "Use these speaker settings"
+msgstr "Koristi ove postavke zvučnika"
+
+msgctxt "#66709"
+msgid "The saved speaker settings cannot be read. Set them again."
+msgstr "Sačuvane postavke zvučnika ne mogu se pročitati. Postavite ih ponovo."
+
+msgctxt "#66710"
+msgid "Large: it plays all of its bass"
+msgstr "Veliki: reprodukuje sav svoj bas"
+
+msgctxt "#66711"
+msgid "Small: the subwoofer plays below {0} Hz"
+msgstr "Mali: ispod {0} Hz reprodukuje subwoofer"
+
+msgctxt "#66712"
+msgid "Front speakers"
+msgstr "Prednji zvučnici"
+
+msgctxt "#66713"
+msgid "Centre speaker"
+msgstr "Centralni zvučnik"
+
+msgctxt "#66714"
+msgid "Side speakers"
+msgstr "Bočni zvučnici"
+
+msgctxt "#66715"
+msgid "Rear speakers"
+msgstr "Stražnji zvučnici"
+
+msgctxt "#66716"
+msgid "Level"
+msgstr "Nivo"
+
+msgctxt "#66717"
+msgid "Distance to your seat"
+msgstr "Udaljenost do vašeg sjedišta"
+
+msgctxt "#66718"
+msgid "Test sound"
+msgstr "Probni zvuk"
+
+msgctxt "#66719"
+msgid "Test every speaker, one after another"
+msgstr "Isprobaj svaki zvučnik, jedan za drugim"
+
+msgctxt "#66720"
+msgid "Stop what is playing to hear the test sound."
+msgstr "Zaustavite ono što se reprodukuje da biste čuli probni zvuk."
+
+msgctxt "#66721"
+msgid "Set all speakers back to normal"
+msgstr "Vrati sve zvučnike na uobičajeno"
+
+msgctxt "#66722"
+msgid "Front left"
+msgstr "Prednji lijevi"
+
+msgctxt "#66723"
+msgid "Front right"
+msgstr "Prednji desni"
+
+msgctxt "#66724"
+msgid "Centre"
+msgstr "Centar"
+
+msgctxt "#66725"
+msgid "Subwoofer"
+msgstr "Subwoofer"
+
+msgctxt "#66726"
+msgid "Side left"
+msgstr "Bočni lijevi"
+
+msgctxt "#66727"
+msgid "Side right"
+msgstr "Bočni desni"
+
+msgctxt "#66728"
+msgid "Rear left"
+msgstr "Stražnji lijevi"
+
+msgctxt "#66729"
+msgid "Rear right"
+msgstr "Stražnji desni"
+
+msgctxt "#66730"
+msgid "The picture is SDR but goes out inside HDR: what is set for the SDR of your display is not used"
+msgstr "Slika je SDR, ali izlazi unutar HDR-a: ono što je postavljeno za SDR vašeg ekrana ne koristi se"
+
+msgctxt "#66731"
+msgid "Your display, by hand"
+msgstr "Vaš ekran, ručno"
+
+msgctxt "#66732"
+msgid "Fine adjustment for SDR"
+msgstr "Fino podešavanje za SDR"
+
+msgctxt "#66733"
+msgid "Black, white, gamma, red, green, blue, temperature and tint, in finer steps than those of a TV, for the SDR that goes out: SDR films, and HDR ones on a display without HDR. It is kept for each display and is the same for every film. With all of it at 0 the picture is as Hades makes it."
+msgstr "Crna, bijela, gama, crvena, zelena, plava, temperatura i nijansa, u sitnijim koracima od onih na TV-u, za SDR koji izlazi: SDR filmove i HDR filmove na ekranu bez HDR-a. Čuva se za svaki ekran i isto je za svaki film. Kada je sve na 0, slika je onakva kakvu je pravi Hades."
+
+msgctxt "#66734"
+msgid "Fine adjustment for HDR"
+msgstr "Fino podešavanje za HDR"
+
+msgctxt "#66735"
+msgid "The same for the HDR that Hades maps to your display: a display has another mode for it, and what is right for one is not for the other. It is kept for each display. It does not act on Dolby Vision that goes out natively, nor on HDR that the TV adapts by itself: there the TV makes the picture."
+msgstr "Isto za HDR koji Hades mapira na vaš ekran: ekran za njega ima drugi način, a ono što je ispravno za jedno nije za drugo. Čuva se za svaki ekran. Ne djeluje na Dolby Vision koji izlazi izvorno, ni na HDR koji TV sam prilagođava: tu sliku pravi TV."
+
+msgctxt "#66736"
+msgid "Table of greys for SDR"
+msgstr "Tabela sivih za SDR"
+
+msgctxt "#66737"
+msgid "A file with a curve for red, another for green and another for blue, as a calibration program makes it with a meter: .cal, a one-dimensional .cube or a .clf. It goes after the 3D LUT, and both can be used at once. It is kept for each display."
+msgstr "Datoteka s krivuljom za crvenu, drugom za zelenu i drugom za plavu, kakvu kalibracijski program napravi mjernim uređajem: .cal, jednodimenzionalni .cube ili .clf. Dolazi nakon 3D LUT-a i oboje se mogu koristiti istovremeno. Čuva se za svaki ekran."
+
+msgctxt "#66738"
+msgid "Table of greys for HDR"
+msgstr "Tabela sivih za HDR"
+
+msgctxt "#66739"
+msgid "The colours of your display, measured"
+msgstr "Boje vašeg ekrana, izmjerene"
+
+msgctxt "#66740"
+msgid "For a display that was measured: the x and the y of its red, green, blue and white. Where Hades maps a film, no colour then goes past what your display can show. Left empty, Hades uses the colours that its settings or the display itself give. It is kept for each display."
+msgstr "Za ekran koji je izmjeren: x i y njegove crvene, zelene, plave i bijele. Tamo gdje Hades mapira film, nijedna boja tada ne prelazi ono što vaš ekran može prikazati. Ako se ostavi prazno, Hades koristi boje koje daju njegove postavke ili sam ekran. Čuva se za svaki ekran."
+
+msgctxt "#66741"
+msgid "The film, to your taste"
+msgstr "Film, po vašem ukusu"
+
+msgctxt "#66742"
+msgid "Where the highlights start to be compressed"
+msgstr "Gdje počinje kompresija svijetlih mjesta"
+
+msgctxt "#66743"
+msgid "A film brighter than your display has to be compressed. Lower: earlier, with more detail left in the highlights and a dimmer picture. Higher: later, with the picture as bright as it was mastered up to further up, and less detail in the highlights. A scene that fits in your display is not touched."
+msgstr "Film svjetliji od vašeg ekrana mora se komprimirati. Niže: ranije, s više detalja u svijetlim mjestima i tamnijom slikom. Više: kasnije, sa slikom svijetlom kako je masterisana sve do više vrijednosti i s manje detalja u svijetlim mjestima. Scena koja stane u vaš ekran ne dira se."
+
+msgctxt "#66744"
+msgid "Highlights"
+msgstr "Svijetla mjesta"
+
+msgctxt "#66745"
+msgid "The light just under the maximum. Lower: the highlights are further apart from each other, with more detail. Higher: they are brighter. The maximum does not move."
+msgstr "Svjetlo tik ispod maksimuma. Niže: svijetla mjesta su međusobno razdvojenija, s više detalja. Više: svjetlija su. Maksimum se ne pomiče."
+
+msgctxt "#66746"
+msgid "Midtones"
+msgstr "Srednji tonovi"
+
+msgctxt "#66747"
+msgid "The light of faces and rooms, darker or brighter. Black and the maximum do not move."
+msgstr "Svjetlo lica i prostorija, tamnije ili svjetlije. Crna i maksimum se ne pomiču."
+
+msgctxt "#66748"
+msgid "Shadows"
+msgstr "Sjene"
+
+msgctxt "#66749"
+msgid "What is almost black, more hidden or easier to see. Black itself stays black."
+msgstr "Ono što je gotovo crno, skrivenije ili lakše vidljivo. Sama crna ostaje crna."
+
+msgctxt "#66750"
+msgid "Colour of the highlights"
+msgstr "Boja svijetlih mjesta"
+
+msgctxt "#66751"
+msgid "Lower: the brightest lights go to white, as film does. Higher: they keep more of their own colour. It acts only in the scenes that do not fit in your display."
+msgstr "Niže: najsvjetlija svjetla idu u bijelu, kao na filmu. Više: zadržavaju više vlastite boje. Djeluje samo u scenama koje ne stanu u vaš ekran."
+
+msgctxt "#66752"
+msgid "Time to follow a brighter scene"
+msgstr "Vrijeme za praćenje svjetlije scene"
+
+msgctxt "#66753"
+msgid "Within a scene of HDR10 that is measured, how long the picture takes to settle when something brighter appears. At once is the most faithful; a cut to another scene is always followed at once."
+msgstr "Unutar scene HDR10 koja se mjeri, koliko slici treba da se smiri kada se pojavi nešto svjetlije. Odmah je najvjernije; rez na drugu scenu uvijek se prati odmah."
+
+msgctxt "#66754"
+msgid "Time to follow a dimmer scene"
+msgstr "Vrijeme za praćenje tamnije scene"
+
+msgctxt "#66755"
+msgid "How long it takes to open up again when that light goes away within the same scene. As Hades does it, it waits for the next scene, so that nothing is seen to move."
+msgstr "Koliko treba da se slika ponovo otvori kada to svjetlo nestane unutar iste scene. Kako Hades to radi, čeka sljedeću scenu, da se ne vidi nikakvo pomicanje."
+
+msgctxt "#66756"
+msgid "Maximum light of the film"
+msgstr "Maksimalno svjetlo filma"
+
+msgctxt "#66757"
+msgid "For an HDR10 film whose data say less or more than it has. By default, what the film says, or what is measured in each scene. If less is typed than the film has, what passes it is lost."
+msgstr "Za HDR10 film čiji podaci kažu manje ili više nego što ima. Zadano je ono što film kaže ili ono što se izmjeri u svakoj sceni. Ako se unese manje od onoga što film ima, ono što to prelazi gubi se."
+
+msgctxt "#66758"
+msgid "Your curve"
+msgstr "Vaša krivulja"
+
+msgctxt "#66759"
+msgid "One of the curves drawn on the Hades page of your phone or computer. Some correct the automatic curve of each scene and others replace it. Black, the maximum of your display and the order of the lights are always kept."
+msgstr "Jedna od krivulja nacrtanih na Hades stranici vašeg telefona ili računara. Neke ispravljaju automatsku krivulju svake scene, a druge je zamjenjuju. Crna, maksimum vašeg ekrana i redoslijed svjetala uvijek se zadržavaju."
+
+msgctxt "#66760"
+msgid "The automatic one"
+msgstr "Automatska"
+
+msgctxt "#66761"
+msgid "What the film says"
+msgstr "Što kaže film"
+
+msgctxt "#66762"
+msgid "At once"
+msgstr "Odmah"
+
+msgctxt "#66763"
+msgid "Not until the next scene"
+msgstr "Tek na sljedećoj sceni"
+
+msgctxt "#66764"
+msgid "{0:.1f} s"
+msgstr "{0:.1f} s"
+
+msgctxt "#66765"
+msgid "{0:+d} %"
+msgstr "{0:+d} %"
+
+msgctxt "#66766"
+msgid "{0:+d}°"
+msgstr "{0:+d}°"
+
+msgctxt "#66767"
+msgid "Saturation"
+msgstr "Zasićenost"
+
+msgctxt "#66768"
+msgid "How strong the colours of the film are, greys and whites aside: those never change. At the lowest the film is in black and white. No colour goes past what your display can show."
+msgstr "Koliko su jake boje filma, osim sivih i bijelih: one se nikad ne mijenjaju. Na najnižoj vrijednosti film je crno-bijel. Nijedna boja ne prelazi ono što vaš ekran može prikazati."
+
+msgctxt "#66769"
+msgid "Hue"
+msgstr "Nijansa"
+
+msgctxt "#66770"
+msgid "It turns all the colours at once: reds towards orange and greens towards blue, or the other way round. Greys and whites do not change."
+msgstr "Okreće sve boje odjednom: crvene prema narandžastoj, a zelene prema plavoj, ili obrnuto. Sive i bijele se ne mijenjaju."
+
+msgctxt "#66771"
+msgid "Saturation of the reds"
+msgstr "Zasićenost crvenih"
+
+msgctxt "#66772"
+msgid "Saturation of the yellows"
+msgstr "Zasićenost žutih"
+
+msgctxt "#66773"
+msgid "Saturation of the greens"
+msgstr "Zasićenost zelenih"
+
+msgctxt "#66774"
+msgid "Saturation of the cyans"
+msgstr "Zasićenost cijan boja"
+
+msgctxt "#66775"
+msgid "Saturation of the blues"
+msgstr "Zasićenost plavih"
+
+msgctxt "#66776"
+msgid "Saturation of the magentas"
+msgstr "Zasićenost magenta boja"
+
+msgctxt "#66777"
+msgid "Only of that colour, with the ones beside it joined smoothly. Greys and whites do not change."
+msgstr "Samo te boje, uz glatko spajanje sa susjednima. Sive i bijele se ne mijenjaju."
+
+msgctxt "#66778"
+msgid "Hue of the reds"
+msgstr "Nijansa crvenih"
+
+msgctxt "#66779"
+msgid "Hue of the yellows"
+msgstr "Nijansa žutih"
+
+msgctxt "#66780"
+msgid "Hue of the greens"
+msgstr "Nijansa zelenih"
+
+msgctxt "#66781"
+msgid "Hue of the cyans"
+msgstr "Nijansa cijan boja"
+
+msgctxt "#66782"
+msgid "Hue of the blues"
+msgstr "Nijansa plavih"
+
+msgctxt "#66783"
+msgid "Hue of the magentas"
+msgstr "Nijansa magenta boja"
+
+msgctxt "#66784"
+msgid "It takes that colour towards the ones beside it, and leaves the rest as they are."
+msgstr "Pomjera tu boju prema susjednima, a ostale ostavlja kakve jesu."
+
+msgctxt "#66785"
+msgid "Black"
+msgstr "Crna"
+
+msgctxt "#66786"
+msgid "White"
+msgstr "Bijela"
+
+msgctxt "#66787"
+msgid "Gamma"
+msgstr "Gama"
+
+msgctxt "#66788"
+msgid "Red, in the light"
+msgstr "Crvena, u svijetlom"
+
+msgctxt "#66789"
+msgid "Green, in the light"
+msgstr "Zelena, u svijetlom"
+
+msgctxt "#66790"
+msgid "Blue, in the light"
+msgstr "Plava, u svijetlom"
+
+msgctxt "#66791"
+msgid "Red, in the dark"
+msgstr "Crvena, u tamnom"
+
+msgctxt "#66792"
+msgid "Green, in the dark"
+msgstr "Zelena, u tamnom"
+
+msgctxt "#66793"
+msgid "Blue, in the dark"
+msgstr "Plava, u tamnom"
+
+msgctxt "#66794"
+msgid "Temperature of the white"
+msgstr "Temperatura bijele"
+
+msgctxt "#66795"
+msgid "Tint of the white"
+msgstr "Nijansa bijele"
+
+msgctxt "#66796"
+msgid "It lifts or lowers what is almost black, for a display that hides the shadows or shows its black grey."
+msgstr "Podiže ili spušta ono što je gotovo crno, za ekran koji skriva sjene ili crnu prikazuje sivom."
+
+msgctxt "#66797"
+msgid "How much of the maximum light is taken away. There is no more than the maximum of your display to give."
+msgstr "Koliko se oduzima od maksimalnog svjetla. Više od maksimuma vašeg ekrana ne može se dati."
+
+msgctxt "#66798"
+msgid "Higher: darker midtones, as on a display with a higher gamma. Black and white do not move."
+msgstr "Više: tamniji srednji tonovi, kao na ekranu s višom gamom. Crna i bijela se ne pomiču."
+
+msgctxt "#66799"
+msgid "How much of this colour there is in the bright part of the picture. More of one is less of the other two: nothing goes past the maximum."
+msgstr "Koliko je ove boje u svijetlom dijelu slike. Više jedne znači manje druge dvije: ništa ne prelazi maksimum."
+
+msgctxt "#66800"
+msgid "How much of this colour there is next to black. It fades towards white, where it does nothing."
+msgstr "Koliko je ove boje uz crnu. Blijedi prema bijeloj, gdje ne radi ništa."
+
+msgctxt "#66801"
+msgid "Lower: a warmer white. Higher: a bluer one. The white of films is 6500 K."
+msgstr "Niže: toplija bijela. Više: plavičastija. Bijela u filmovima je 6500 K."
+
+msgctxt "#66802"
+msgid "The white, greener or more magenta."
+msgstr "Bijela, zelenija ili više magenta."
+
+msgctxt "#66803"
+msgid "Back to normal"
+msgstr "Vrati na uobičajeno"
+
+msgctxt "#66804"
+msgid "Everything in this window goes back to its centre."
+msgstr "Sve u ovom prozoru vraća se na sredinu."
+
+msgctxt "#66805"
+msgid "Compare: the left half without it"
+msgstr "Uporedi: lijeva polovina bez toga"
+
+msgctxt "#66806"
+msgid "For 15 seconds, the left half of the film goes without the adjustments of your display. This window steps aside meanwhile: OK brings it back."
+msgstr "Na 15 sekundi lijeva polovina filma ide bez podešavanja vašeg ekrana. Ovaj se prozor u međuvremenu sklanja: OK ga vraća."
+
+msgctxt "#66807"
+msgid "Red, x"
+msgstr "Crvena, x"
+
+msgctxt "#66808"
+msgid "Red, y"
+msgstr "Crvena, y"
+
+msgctxt "#66809"
+msgid "Green, x"
+msgstr "Zelena, x"
+
+msgctxt "#66810"
+msgid "Green, y"
+msgstr "Zelena, y"
+
+msgctxt "#66811"
+msgid "Blue, x"
+msgstr "Plava, x"
+
+msgctxt "#66812"
+msgid "Blue, y"
+msgstr "Plava, y"
+
+msgctxt "#66813"
+msgid "White, x"
+msgstr "Bijela, x"
+
+msgctxt "#66814"
+msgid "White, y"
+msgstr "Bijela, y"
+
+msgctxt "#66815"
+msgid "As a meter gives it. The white of films is 0.3127 and 0.3290."
+msgstr "Kako ga daje mjerni uređaj. Bijela u filmovima je 0.3127 i 0.3290."
+
+msgctxt "#66816"
+msgid "They cannot be the colours of a display, and are not used"
+msgstr "To ne mogu biti boje ekrana, pa se ne koriste"
+
+msgctxt "#66817"
+msgid "The film, by hand"
+msgstr "Film, ručno"
+
+msgctxt "#66818"
+msgid "Your display, by hand"
+msgstr "Vaš ekran, ručno"
+
+msgctxt "#66819"
+msgid "The picture profile of this film sets it: it is changed in the profile."
+msgstr "Postavlja ga profil slike ovog filma: mijenja se u profilu."
+
+msgctxt "#66820"
+msgid "Nothing is set"
+msgstr "Ništa nije postavljeno"
+
+msgctxt "#66821"
+msgid "In use"
+msgstr "U upotrebi"
+
+msgctxt "#66822"
+msgid "The TV makes this picture"
+msgstr "Ovu sliku pravi TV"
+
+msgctxt "#66823"
+msgid "This video is drawn without shaders (DRM PRIME)"
+msgstr "Ovaj video se crta bez shadera (DRM PRIME)"
+
+msgctxt "#66824"
+msgid "This picture is not mapped to the display"
+msgstr "Ova se slika ne mapira na ekran"
+
+msgctxt "#66825"
+msgid "The scenes of this film are not being measured"
+msgstr "Scene ovog filma se ne mjere"
+
+msgctxt "#66826"
+msgid "This film says it scene by scene"
+msgstr "Ovaj film to navodi scenu po scenu"
+
+msgctxt "#66827"
+msgid "It cannot be used"
+msgstr "Ne može se koristiti"
+
+msgctxt "#66828"
+msgid "It is being read"
+msgstr "Čita se"
+
+msgctxt "#66829"
+msgid "It could not be drawn, so the picture goes without it"
+msgstr "Nije se moglo nacrtati, pa slika ide bez toga"
+
+msgctxt "#66830"
+msgid "No video is playing"
+msgstr "Nijedan video se ne reprodukuje"
+
+msgctxt "#66831"
+msgid "The shape of your screen"
+msgstr "Oblik vašeg platna"
+
+msgctxt "#66832"
+msgid "Screen shape"
+msgstr "Format platna"
+
+msgctxt "#66833"
+msgid "For a projector screen wider than 16:9, or a screen whose edges are hidden. The film is fitted whole in it, as large as it can be and without the black bars it carries, and the menus, the subtitles and the photographs go inside too. It is kept for each display. Native Dolby Vision goes in too where nothing of the film is lost by it. A film that only goes in made smaller stays where it is, unless you turn on \"Make native Dolby Vision smaller\" (Expert level)."
+msgstr "Za projekciono platno šire od 16:9 ili ekran čije su ivice sakrivene. Film se cijeli uklapa u njega, što veći može i bez crnih traka koje nosi, a unutra idu i meniji, titlovi i fotografije. Čuva se za svaki ekran. Izvorni Dolby Vision također ulazi tamo gdje se time ništa od filma ne gubi. Film koji ulazi samo umanjen ostaje gdje jest, osim ako ne uključite „Umanji izvorni Dolby Vision“ (nivo Stručnjak)."
+
+msgctxt "#66834"
+msgid "The whole picture"
+msgstr "Cijela slika"
+
+msgctxt "#66836"
+msgid "Its place"
+msgstr "Njegov položaj"
+
+msgctxt "#66837"
+msgid "In the middle"
+msgstr "U sredini"
+
+msgctxt "#66838"
+msgid "At the top"
+msgstr "Na vrhu"
+
+msgctxt "#66839"
+msgid "curve by hand"
+msgstr "ručna krivulja"
+
+msgctxt "#66840"
+msgid "colour by hand"
+msgstr "ručne boje"
+
+msgctxt "#66841"
+msgid "scenes slowed by hand"
+msgstr "ručno usporene scene"
+
+msgctxt "#66842"
+msgid "film light typed"
+msgstr "unesena svjetlina filma"
+
+msgctxt "#66843"
+msgid "By hand"
+msgstr "Ručno"
+
+msgctxt "#66844"
+msgid "fine adjustment"
+msgstr "fino podešavanje"
+
+msgctxt "#66845"
+msgid "greys"
+msgstr "sive"
+
+msgctxt "#66846"
+msgid "colours"
+msgstr "boje"
+
+msgctxt "#66847"
+msgid "by hand"
+msgstr "ručno"
+
+msgctxt "#66848"
+msgid "not applied: SDR sent as HDR"
+msgstr "nije primijenjeno: SDR poslan kao HDR"
+
+msgctxt "#66849"
+msgid "Off for this video, so that it plays smoothly"
+msgstr "Isključeno za ovaj video, da se glatko reprodukuje"
+
+msgctxt "#66850"
+msgid "At the bottom"
+msgstr "Na dnu"
+
+msgctxt "#66851"
+msgid "Where your screen is within the picture that the projector sends, when that picture is taller than the screen."
+msgstr "Gdje je vaše platno unutar slike koju šalje projektor, kada je ta slika viša od platna."
+
+msgctxt "#66852"
+msgid "Hidden at the top"
+msgstr "Sakriveno na vrhu"
+
+msgctxt "#66853"
+msgid "Hidden at the bottom"
+msgstr "Sakriveno na dnu"
+
+msgctxt "#66854"
+msgid "Hidden at the left"
+msgstr "Sakriveno lijevo"
+
+msgctxt "#66855"
+msgid "Hidden at the right"
+msgstr "Sakriveno desno"
+
+msgctxt "#66856"
+msgid "How much of the picture is not seen at this edge of your screen. Nothing is drawn there: the film becomes a little smaller and stays whole."
+msgstr "Koliko slike se ne vidi na ovoj ivici vašeg platna. Tamo se ništa ne crta: film postaje malo manji i ostaje cijeli."
+
+msgctxt "#66858"
+msgid "Another shape"
+msgstr "Drugi format"
+
+msgctxt "#66859"
+msgid "The width of your screen divided by its height, such as 2.37. From 1 to 4."
+msgstr "Širina vašeg platna podijeljena s visinom, npr. 2.37. Od 1 do 4."
+
+msgctxt "#66860"
+msgid "Type a number from 1 to 4, such as 2.37"
+msgstr "Unesite broj od 1 do 4, npr. 2.37"
+
+msgctxt "#66861"
+msgid "Adjust it over the picture"
+msgstr "Podesi preko slike"
+
+msgctxt "#66862"
+msgid "The same values in a small window. With a film behind it, you see it move as you change them."
+msgstr "Iste vrijednosti u malom prozoru. S filmom iza njega vidite kako se pomiče dok ih mijenjate."
+
+msgctxt "#66863"
+msgid "Native Dolby Vision: this film only goes in made smaller, so it stays where it is. The menus and subtitles go inside"
+msgstr "Izvorni Dolby Vision: ovaj film ulazi samo umanjen, pa ostaje gdje jest. Meniji i titlovi idu unutra"
+
+msgctxt "#66864"
+msgid "Not used: native Dolby Vision would have to be made smaller"
+msgstr "Ne koristi se: izvorni Dolby Vision bi se morao umanjiti"
+
+msgctxt "#66865"
+msgid "No black bars seen yet"
+msgstr "Još nisu viđene crne trake"
+
+msgctxt "#66866"
+msgid "The film is being watched to learn its black. Nothing changes yet"
+msgstr "Film se gleda da bi se naučila njegova crna. Još se ništa ne mijenja"
+
+msgctxt "#66867"
+msgid "This film has a true black: there is nothing to take out"
+msgstr "Ovaj film ima pravu crnu: nema šta vaditi"
+
+msgctxt "#66868"
+msgid "Leave it as it is"
+msgstr "Ostavi kako jeste"
+
+msgctxt "#66869"
+msgid "Learn its black and lower it"
+msgstr "Nauči njegovu crnu i spusti je"
+
+msgctxt "#66870"
+msgid "A film whose black is grey"
+msgstr "Film čija je crna siva"
+
+msgctxt "#66871"
+msgid "For a film made with its black too light, where no scene is ever truly dark. Its black is learned over several minutes and many scenes, never from one scene, so a scene in fog stays as it is. It then changes at a cut, and it goes back at once if a darker picture appears. It works on the HDR10 films whose scenes are measured and on the Dolby Vision films that go out as HDR10 or SDR."
+msgstr "Za film napravljen s presvijetlom crnom, gdje nijedna scena nikad nije zaista tamna. Njegova crna uči se kroz nekoliko minuta i mnogo scena, nikad iz jedne scene, tako da scena u magli ostaje kakva jest. Zatim se mijenja na rezu i odmah se vraća ako se pojavi tamnija slika. Radi na HDR10 filmovima čije se scene mjere i na Dolby Vision filmovima koji izlaze kao HDR10 ili SDR."
+
+msgctxt "#66872"
+msgid "HDR10 scenes: leave out burnt-in subtitles"
+msgstr "HDR10 scene: izostavi upečene titlove"
+
+msgctxt "#66873"
+msgid "When a subtitle that is part of the picture is the brightest thing in a scene, the scene is mapped by the film and not by the letters, so the picture does not change when a line comes and goes. The black bars do not count for the light of the scene either. It changes nothing else."
+msgstr "Kada je titl koji je dio slike najsvjetlija stvar u sceni, scena se mapira prema filmu, a ne prema slovima, pa se slika ne mijenja kada se red pojavi i nestane. Ni crne trake se ne računaju u svjetlinu scene. Ništa drugo se ne mijenja."
+
+msgctxt "#66874"
+msgid "film black lowered"
+msgstr "spuštena crna filma"
+
+msgctxt "#66875"
+msgid "burnt-in subtitles counted"
+msgstr "upečeni titlovi uračunati"
+
+msgctxt "#66876"
+msgid "Make native Dolby Vision smaller"
+msgstr "Umanji izvorni Dolby Vision"
+
+msgctxt "#66877"
+msgid "For a film in native Dolby Vision that does not fit in your screen at its own size, such as one of 16:9 on a screen of 2.35:1. On, it is made smaller to go in whole, still in Dolby Vision. Some of its finest detail is lost, as it is when it goes out in HDR10. Off, it stays where it is, with every detail, and part of it falls outside your screen. A film that fits without losing anything goes in by itself."
+msgstr "Za film u izvornom Dolby Visionu koji u svojoj veličini ne stane na vaše platno, kao film 16:9 na platnu 2.35:1. Uključeno: umanjuje se da cijeli stane, i dalje u Dolby Visionu. Gubi se dio najsitnijih detalja, kao i kada izlazi u HDR10. Isključeno: ostaje gdje jest, sa svim detaljima, a dio pada izvan vašeg platna. Film koji stane bez gubitaka ulazi sam."
+
+msgctxt "#66878"
+msgid "Native Dolby Vision, made smaller to go in whole: some of its finest detail is lost"
+msgstr "Izvorni Dolby Vision, umanjen da cijeli stane: gubi se dio najsitnijih detalja"
+
+msgctxt "#66879"
+msgid "Native Dolby Vision, back in its place: made smaller, it did not play smoothly"
+msgstr "Izvorni Dolby Vision, ponovo na svom mjestu: umanjen se nije glatko reprodukovao"
+
+msgctxt "#66880"
+msgid "On: native Dolby Vision, moved into your screen at its own size"
+msgstr "Uključeno: izvorni Dolby Vision, premješten na vaše platno u svojoj veličini"
+
+msgctxt "#66900"
+msgid "Each picture mode of the projector keeps its own light, gamma and colours: with another one, those change too."
+msgstr "Svaki način slike projektora čuva vlastito svjetlo, gamu i boje: s drugim se i oni mijenjaju."
+
+msgctxt "#66901"
+msgid "How strong its light is. With more, its fan is louder and its lamp or laser wears out sooner."
+msgstr "Koliko je jako njegovo svjetlo. S jačim je ventilator glasniji, a lampa ili laser se brže troše."
+
+msgctxt "#66902"
+msgid "The same light, in small steps."
+msgstr "Isto svjetlo, u malim koracima."
+
+msgctxt "#66903"
+msgid "It lowers its light by itself in dark scenes, for a deeper black, and raises it again in bright ones."
+msgstr "Sam smanjuje svjetlo u tamnim scenama, za dublju crnu, a u svijetlim ga ponovo pojačava."
+
+msgctxt "#66904"
+msgid "It closes its aperture by itself in dark scenes, for a deeper black."
+msgstr "Sam zatvara blendu u tamnim scenama, za dublju crnu."
+
+msgctxt "#66905"
+msgid "The projector's own control for a deeper black."
+msgstr "Projektorova vlastita kontrola za dublju crnu."
+
+msgctxt "#66906"
+msgid "The projector's own control of the contrast of dark scenes."
+msgstr "Projektorova vlastita kontrola kontrasta tamnih scena."
+
+msgctxt "#66907"
+msgid "How the light goes from black to white. For SDR films in a dark room, 2.4 is the usual one."
+msgstr "Kako svjetlo ide od crne do bijele. Za SDR filmove u tamnoj sobi uobičajeno je 2.4."
+
+msgctxt "#66908"
+msgid "The curve that a gamma of your own begins from."
+msgstr "Krivulja od koje kreće vaša vlastita gama."
+
+msgctxt "#66909"
+msgid "The tint of white: a lower number is warmer. Films are made for 6500 K."
+msgstr "Nijansa bijele: manji broj je toplije. Filmovi se prave za 6500 K."
+
+msgctxt "#66910"
+msgid "The colours that the projector expects in the signal. With one that is not that of the film, they look dull or too strong."
+msgstr "Boje koje projektor očekuje u signalu. S profilom koji nije onaj filma izgledaju mutno ili prejako."
+
+msgctxt "#66911"
+msgid "How bright HDR looks as a whole."
+msgstr "Koliko HDR u cjelini izgleda svijetlo."
+
+msgctxt "#66912"
+msgid "Whether it fits HDR to its light once for the whole film, scene by scene or frame by frame."
+msgstr "Da li HDR svom svjetlu prilagođava jednom za cijeli film, scenu po scenu ili kadar po kadar."
+
+msgctxt "#66913"
+msgid "What kind of video the projector takes the signal for. On Automatic, the signal says it."
+msgstr "Za kakvu vrstu videa projektor smatra signal. Na Automatski to kaže signal."
+
+msgctxt "#66914"
+msgid "It sets the brightness of HDR by itself, from what the film says of its own light."
+msgstr "Sam postavlja svjetlinu HDR-a prema onome što film kaže o vlastitom svjetlu."
+
+msgctxt "#66915"
+msgid "It fits HDR to your screen, whose size and gain are written in the projector's own menu."
+msgstr "Prilagođava HDR vašem platnu, čija su veličina i pojačanje upisani u vlastitom meniju projektora."
+
+msgctxt "#66916"
+msgid "How bright HDR looks with the Theater Optimizer."
+msgstr "Koliko HDR izgleda svijetlo s Theater Optimizerom."
+
+msgctxt "#66917"
+msgid "It shows more pixels than its panels have, by moving each one very fast."
+msgstr "Prikazuje više piksela nego što imaju njegovi paneli, tako što svaki vrlo brzo pomjera."
+
+msgctxt "#66918"
+msgid "How it treats fine detail and edges."
+msgstr "Kako postupa sa sitnim detaljima i ivicama."
+
+msgctxt "#66919"
+msgid "It makes up frames between those of the film, for a smoother movement. Off, the film stays as it was shot."
+msgstr "Pravi kadrove između kadrova filma, za glatkije kretanje. Isključeno: film ostaje kako je snimljen."
+
+msgctxt "#66920"
+msgid "Less delay between what you press and what you see, for games. A film does not need it."
+msgstr "Manje kašnjenje između onoga što pritisnete i onoga što vidite, za igre. Filmu nije potrebno."
+
+msgctxt "#66921"
+msgid "The range from black to white that the projector expects. Automatic suits nearly every signal."
+msgstr "Raspon od crne do bijele koji projektor očekuje. Automatski odgovara gotovo svakom signalu."
+
+msgctxt "#66922"
+msgid "It hides the edges of the picture."
+msgstr "Sakriva ivice slike."
+
+msgctxt "#66923"
+msgid "It stretches the picture for an anamorphic lens in front of the projector. Without one, leave it off."
+msgstr "Rasteže sliku za anamorfni objektiv ispred projektora. Bez njega ostavite isključeno."
+
+msgctxt "#66924"
+msgid "The lock of the lens that the projector itself has."
+msgstr "Zaključavanje objektiva koje ima sam projektor."
+
+msgctxt "#66925"
+msgid "It shows the projector's own pattern to focus by, instead of the film."
+msgstr "Prikazuje projektorov vlastiti uzorak za fokusiranje umjesto filma."
+
+msgctxt "#66926"
+msgid "The places of the lens that you saved in the projector. It takes some seconds to get to one."
+msgstr "Položaji objektiva koje ste sačuvali u projektoru. Potrebno je nekoliko sekundi da stigne do jednog."
+
+msgctxt "#66927"
+msgid "The signal that reaches the projector, as the projector itself says: a way to know whether something in between changes what Hades sends."
+msgstr "Signal koji stiže do projektora, kako kaže sam projektor: način da se sazna mijenja li nešto između ono što Hades šalje."
+
+msgctxt "#66928"
+msgid "How long its lamp or laser has been lit, as the projector counts it."
+msgstr "Koliko je dugo njegova lampa ili laser bila upaljena, kako broji projektor."
+
+msgctxt "#66929"
+msgid "Once off, it cools down for a while before it can be turned on again."
+msgstr "Kada se isključi, neko vrijeme se hladi prije nego što se može ponovo uključiti."
+
+msgctxt "#66930"
+msgid "What few people change: it is there from the beginning where your settings are at the level Advanced or Expert."
+msgstr "Ono što malo ko mijenja: dostupno je od samog početka tamo gdje su vaše postavke na nivou Napredno ili Stručnjak."
+
+msgctxt "#66931"
+msgid "A curve that is not saved yet"
+msgstr "Krivulja koja još nije sačuvana"
+
+msgctxt "#66932"
+msgid "Curve {}"
+msgstr "Krivulja {}"
+
+msgctxt "#66933"
+msgid "Recent searches"
+msgstr "Nedavne pretrage"
+
+msgctxt "#66934"
+msgid "Clear recent searches"
+msgstr "Očisti nedavne pretrage"
+
+msgctxt "#66935"
+msgid "Searches in"
+msgstr "Pretražuje u"
+
+msgctxt "#66950"
+msgid "Raise the clock of the graphics card when a video falls behind"
+msgstr "Povećaj takt grafičke kartice kada video zaostaje"
+
+msgctxt "#66951"
+msgid "Only for AMD graphics. Some of them, above all those that are part of the processor, stay at a low clock while a demanding video plays, and pictures are lost. When Hades measures that, it raises the clock for that video, checks that it helps, and undoes it if it does not. The clock goes back to what it was when the video ends or is paused. The pictures are the same; the PC uses more power meanwhile. Nothing changes for a video that plays well."
+msgstr "Samo za AMD grafiku. Neke od njih, prije svega one koje su dio procesora, ostaju na niskom taktu dok se reprodukuje zahtjevan video i slike se gube. Kada Hades to izmjeri, povećava takt za taj video, provjerava pomaže li i poništava ako ne pomaže. Takt se vraća na prethodni kada video završi ili se pauzira. Slike su iste; računar u međuvremenu troši više energije. Za video koji se dobro reprodukuje ništa se ne mijenja."
+
+msgctxt "#66952"
+msgid "The graphics card does not draw all the pictures of this 3D video in time. Both views are shown."
+msgstr "Grafička kartica ne crta sve slike ovog 3D videa na vrijeme. Prikazuju se oba prikaza."
+
+msgctxt "#66953"
+msgid "Copying the pictures of the two views of this 3D video takes longer than there is time for. Both views are shown."
+msgstr "Kopiranje slika dvaju prikaza ovog 3D videa traje duže nego što ima vremena. Prikazuju se oba prikaza."
+
+msgctxt "#66954"
+msgid "This 3D video is shown with fewer pictures a second, at even distances: the graphics card does not draw them all in time."
+msgstr "Ovaj 3D video prikazuje se s manje slika u sekundi, na jednakim razmacima: grafička kartica ih ne stiže sve nacrtati."
+
+msgctxt "#66955"
+msgid "The video is shown in a 48 Hz mode that the display does not announce. Keep it only if the whole picture is steady and its colours are right, in the video and in this window: some displays show nothing, and others a picture broken into lines or with wrong colours. Without an answer, Kodi goes back to its own choice in {0} seconds. The answer is kept for this display."
+msgstr "Video se prikazuje u načinu od 48 Hz koji ekran ne najavljuje. Zadržite ga samo ako je cijela slika mirna i boje ispravne, u videu i u ovom prozoru: neki ekrani ne prikažu ništa, a drugi sliku razlomljenu na linije ili s pogrešnim bojama. Bez odgovora Kodi se za {0} sekundi vraća na vlastiti izbor. Odgovor se čuva za ovaj ekran."
+
+msgctxt "#66956"
+msgid "Kodi is back in its own choice. The next video of 48 fps tries another form of 48 Hz on this display."
+msgstr "Kodi se vratio na vlastiti izbor. Sljedeći video od 48 fps isprobava drugi oblik 48 Hz na ovom ekranu."
+
+msgctxt "#66957"
+msgid "Off (the default): a video of 47.952 or 48 fps plays in the mode that Kodi chooses among those that the display announces. On: where the display announces no 48 Hz mode at that size, such a video gets one made of a mode of the display's own, for that video only. Two forms are tried, one after the other: the display's 60 Hz mode at four fifths of its speed, which needs the least of the cable and the display, only where the display's own description allows it; and, with the next such video, its 24 Hz mode at twice its speed. The first time on a display, at a size and for SDR or HDR, Kodi asks whether the picture is right, and goes back to its own choice by itself after 15 seconds without an answer; the answer is kept for that display. Turning the setting off forgets every answer: turned on again, it asks again. A 3D video gets it only where the display is switched to 3D with its remote: with Switch the display to 3D (HDMI) at Automatic, keep 2160p or Off, unless the display takes that 3D by itself. Not where Kodi's choice already shows each picture the same number of times, nor with a refresh rate override of advancedsettings.xml, nor where Video at its own rate with VRR plays the video; with a whitelist, only where it has the 60 or 24 Hz mode of that size. Native Dolby Vision is not sent at 48 Hz (as in any 48 Hz mode). Risk: in a mode that it does not announce, the display may show no picture, or a wrong one: wait 15 seconds, or press Back."
+msgstr "Isključeno (zadano): video od 47.952 ili 48 fps reprodukuje se u načinu koji Kodi odabere među onima koje ekran najavljuje. Uključeno: gdje ekran pri toj veličini ne najavljuje način 48 Hz, takav video dobiva način napravljen iz vlastitog načina ekrana, samo za taj video. Isprobavaju se dva oblika, jedan za drugim: 60 Hz način ekrana na četiri petine brzine, što najmanje traži od kabla i ekrana, samo gdje to dopušta vlastiti opis ekrana; a kod sljedećeg takvog videa njegov 24 Hz način na dvostrukoj brzini. Prvi put na ekranu, pri nekoj veličini i za SDR ili HDR, Kodi pita je li slika ispravna, a bez odgovora se za 15 sekundi sam vraća na vlastiti izbor; odgovor se čuva za taj ekran. Isključivanjem postavke zaboravljaju se svi odgovori: kada se ponovo uključi, ponovo pita. 3D video dobiva ga samo gdje se ekran prebacuje na 3D njegovim daljinskim: s „Prebaci ekran na 3D (HDMI)“ na Automatski, zadrži 2160p ili Isključeno, osim ako ekran taj 3D prihvata sam. Ne gdje Kodijev izbor već prikazuje svaku sliku isti broj puta, ni uz zamjenu frekvencije osvježavanja iz advancedsettings.xml, ni gdje video reprodukuje „Video na vlastitoj frekvenciji s VRR“; s bijelom listom samo gdje ona ima 60 ili 24 Hz način te veličine. Izvorni Dolby Vision ne šalje se na 48 Hz (kao ni u bilo kojem 48 Hz načinu). Rizik: u načinu koji ne najavljuje, ekran možda ne prikaže nikakvu sliku ili pogrešnu: sačekajte 15 sekundi ili pritisnite Nazad."
+
+msgctxt "#66958"
+msgid "Swap the eyes (until Kodi is closed)"
+msgstr "Zamijeni oči (dok se Kodi ne zatvori)"
+
+msgctxt "#66959"
+msgid "For glasses that show each eye the picture of the other one. Some active glasses (DLP-Link) do it at random each time they are turned on: depth looks wrong, and what is near seems far, in every film and in the menus too. Everything goes to the other eye: the film, the subtitles and the menus. It lasts until Kodi is closed and is not kept with the film. Also with Ctrl+Shift+E on a keyboard or the blue key of a remote held down, while the video is on the screen, and as the action StereoSwapEyes for any other key."
+msgstr "Za naočare koje svakom oku prikazuju sliku drugog. Neke aktivne naočare (DLP-Link) to rade nasumično svaki put kada se uključe: dubina izgleda pogrešno, a ono što je blizu čini se daleko, u svakom filmu i u menijima. Sve ide drugom oku: film, titlovi i meniji. Traje dok se Kodi ne zatvori i ne čuva se uz film. Također s Ctrl+Shift+E na tastaturi ili držanjem plave tipke daljinskog upravljača dok je video na ekranu, te kao radnja StereoSwapEyes za bilo koju drugu tipku."
+
+msgctxt "#66960"
+msgid "For a film whose own two pictures are the wrong way round: depth looks wrong in this film, and right in the menus and in others. Only the film changes, and it is kept with it. Where every film and the menus look wrong, the glasses are the cause: use \"Swap the eyes\"."
+msgstr "Za film čije su vlastite dvije slike obrnute: dubina izgleda pogrešno u tom filmu, a ispravno u menijima i drugim filmovima. Mijenja se samo film i to se čuva uz njega. Ako svi filmovi i meniji izgledaju pogrešno, uzrok su naočare: koristite „Zamijeni oči“."
+
+msgctxt "#66961"
+msgid "Eyes swapped, until Kodi is closed"
+msgstr "Oči zamijenjene, dok se Kodi ne zatvori"
+
+msgctxt "#66962"
+msgid "Eyes no longer swapped"
+msgstr "Oči više nisu zamijenjene"
+
+msgctxt "#66963"
+msgid "Nothing is shown in 3D now: the eyes stay as they are"
+msgstr "Trenutno se ništa ne prikazuje u 3D: oči ostaju kakve jesu"
+
+msgctxt "#66964"
+msgid "Depth of the whole 3D picture"
+msgstr "Dubina cijele 3D slike"
+
+msgctxt "#66965"
+msgid "Moves the whole picture of 3D videos nearer or farther: each step moves the pictures of the two eyes apart by a thousandth of the width, half to each eye. 0 (the default) leaves the film as it was made. Above 0 everything comes towards you; below 0 everything moves back, behind the screen, which helps where things leave the screen too much or the edges of the screen cut them. Subtitles and menus go with it. It changes where everything stands, not how much depth there is between things. Where nothing of the film would be left for one of the eyes, a thin black strip is shown at both sides, a hundredth of the width at most: nothing is made up and the picture is not enlarged. On a large screen use small steps: your eyes must never have to turn outwards. It is seen as it changes in the 3D menu and the video settings of the player, and applies to every 3D video until it is changed."
+msgstr "Pomjera cijelu sliku 3D videa bliže ili dalje: svaki korak razmiče slike dvaju očiju za hiljaditi dio širine, po pola na svako oko. 0 (zadano) ostavlja film kako je napravljen. Iznad 0 sve dolazi prema vama; ispod 0 sve se povlači iza ekrana, što pomaže gdje stvari previše izlaze iz ekrana ili ih ivice ekrana sijeku. Titlovi i meniji idu s tim. Mijenja gdje sve stoji, a ne koliko ima dubine među stvarima. Gdje za jedno oko ne bi ostalo ništa od filma, s obje strane prikazuje se tanka crna traka, najviše stoti dio širine: ništa se ne izmišlja i slika se ne uvećava. Na velikom ekranu koristite male korake: vaše oči nikada se ne smiju morati okretati prema van. Vidi se kako se mijenja u 3D meniju i video postavkama pokretača, a primjenjuje se na svaki 3D video dok se ne promijeni."
+
+msgctxt "#66966"
+msgid "Nothing is shown in 3D now: there is no depth to change"
+msgstr "Trenutno se ništa ne prikazuje u 3D: nema dubine za mijenjanje"
+
+msgctxt "#66967"
+msgid "3D: a whole picture for each eye"
+msgstr "3D: cijela slika za svako oko"
+
+msgctxt "#66968"
+msgid "Which eye sees what, how much leaks from one eye to the other, fine lines, depth, black, white and greys. 1920x1080 for each eye, as on a 3D Blu-ray."
+msgstr "Koje oko vidi šta, koliko prodire s jednog oka na drugo, tanke linije, dubina, crna, bijela i sive. 1920x1080 za svako oko, kao na 3D Blu-rayu."
+
+msgctxt "#66969"
+msgid "3D: side by side, half"
+msgstr "3D: jedan pored drugog, pola"
+
+msgctxt "#66970"
+msgid "The same test pictures as in the films with both eyes side by side in one picture: half the width for each eye."
+msgstr "Iste probne slike kao u filmovima s oba oka jedno pored drugog u jednoj slici: pola širine za svako oko."
+
+msgctxt "#66971"
+msgid "3D: top and bottom, half"
+msgstr "3D: iznad / ispod, pola"
+
+msgctxt "#66972"
+msgid "The same cards as in the films with one eye above the other in one picture: half the height for each eye."
+msgstr "Iste karte kao u filmovima s jednim okom iznad drugog u jednoj slici: pola visine za svako oko."
+
+msgctxt "#66973"
+msgid "Which eye sees what"
+msgstr "Koje oko vidi šta"
+
+msgctxt "#66974"
+msgid "Close your right eye: only an arrow to the left and an L must be left. Close the left one: only an arrow to the right and an R. If it is the other way round, the eyes are swapped: press Ctrl+Shift+E, or hold down the blue key of the remote."
+msgstr "Zatvorite desno oko: smiju ostati samo strelica ulijevo i L. Zatvorite lijevo: samo strelica udesno i R. Ako je obrnuto, oči su zamijenjene: pritisnite Ctrl+Shift+E ili držite plavu tipku daljinskog upravljača."
+
+msgctxt "#66975"
+msgid "What leaks from one eye to the other"
+msgstr "Šta prodire s jednog oka na drugo"
+
+msgctxt "#66976"
+msgid "Close one eye, then the other: the left eye must see pure red, and the right eye pure green. What each one sees of the other colour is light that leaks."
+msgstr "Zatvorite jedno oko, a zatim drugo: lijevo oko mora vidjeti čistu crvenu, a desno čistu zelenu. Ono što svako vidi od druge boje je svjetlo koje prodire."
+
+msgctxt "#66977"
+msgid "How much leaks"
+msgstr "Koliko prodire"
+
+msgctxt "#66978"
+msgid "Close your left eye and look at the top; then the right one, and look at the bottom. The big rectangle beside the numbers must be black. If it is grey, the patch that looks like it says how many per cent of the light leaks."
+msgstr "Zatvorite lijevo oko i gledajte gornji dio; zatim desno i gledajte donji dio. Veliki pravougaonik pored brojeva mora biti crn. Ako je siv, polje koje liči na njega kaže koliko posto svjetla prodire."
+
+msgctxt "#66979"
+msgid "Detail of each eye"
+msgstr "Detalj svakog oka"
+
+msgctxt "#66980"
+msgid "Lines 1, 2 and 4 pixels thick: upright above, lying below. Where they look like the even grey on the right, that detail is lost: above, part of the width; below, part of the height."
+msgstr "Linije debele 1, 2 i 4 piksela: gore uspravne, dolje položene. Gdje izgledaju kao ravnomjerna siva desno, taj je detalj izgubljen: gore dio širine; dolje dio visine."
+
+msgctxt "#66981"
+msgid "Depth"
+msgstr "Dubina"
+
+msgctxt "#66982"
+msgid "The boxes must come closer from 1 to 5: 1 is the farthest, 3 is on the screen and 5 is the nearest. If they move away instead, the eyes are swapped."
+msgstr "Kutije se moraju približavati od 1 do 5: 1 je najdalja, 3 je na ekranu, a 5 najbliža. Ako se umjesto toga udaljavaju, oči su zamijenjene."
+
+msgctxt "#66983"
+msgid "Black in 3D"
+msgstr "Crna u 3D"
+
+msgctxt "#66984"
+msgid "With the glasses on, the bars in the middle and on the right must just show; the one on the left must not."
+msgstr "S naočarama, trake u sredini i desno moraju se jedva nazirati; ona lijevo ne smije."
+
+msgctxt "#66985"
+msgid "White in 3D"
+msgstr "Bijela u 3D"
+
+msgctxt "#66986"
+msgid "The six bars on the left, up to white, must be told apart from one another. If they are all alike, the picture has been made brighter than it can show."
+msgstr "Šest traka lijevo, do bijele, moraju se razlikovati jedna od druge. Ako su sve iste, slika je posvijetljena više nego što može prikazati."
+
+msgctxt "#66987"
+msgid "Greys in 3D"
+msgstr "Sive u 3D"
+
+msgctxt "#66988"
+msgid "The ramp must be even and without colour, and each step below it must be told from the next one."
+msgstr "Prijelaz mora biti ravnomjeran i bez boje, a svaka stepenica ispod njega mora se razlikovati od sljedeće."
+
+msgctxt "#66989"
+msgid "Shown in"
+msgstr "Prikazano u"
+
+msgctxt "#66990"
+msgid "Brighter in 3D"
+msgstr "Svjetlije u 3D"
+
+msgctxt "#66991"
+msgid "3D glasses take away more than half of the light. This raises the midtones of what is shown in 3D, for both eyes alike. Black and the brightest white stay where they are, and nothing changes in 2D. It has no effect on Dolby Vision or HDR that your display adapts by itself."
+msgstr "3D naočare oduzimaju više od polovine svjetla. Ovo podiže srednje tonove onoga što se prikazuje u 3D, jednako za oba oka. Crna i najsvjetlija bijela ostaju gdje jesu, a u 2D se ništa ne mijenja. Nema učinka na Dolby Vision ni HDR koji vaš ekran sam prilagođava."
+
+msgctxt "#66992"
+msgid "This display takes 3D only up to {0}: it goes out there, and the display switches to 3D by itself. Each eye has {1}.[CR]At {2} each eye would have {3}. {4}"
+msgstr "Ovaj ekran prihvata 3D samo do {0}: tako izlazi, a ekran se sam prebacuje na 3D. Svako oko ima {1}.[CR]Na {2} svako oko imalo bi {3}. {4}"
+
+msgctxt "#66993"
+msgid "You then switch the display to 3D yourself, with its remote control, at the start and at the end of each film."
+msgstr "Tada sami prebacujete ekran na 3D njegovim daljinskim upravljačem, na početku i na kraju svakog filma."
+
+msgctxt "#66994"
+msgid "Hades then switches the projector to 3D over the network, and back at the end of the film."
+msgstr "Hades tada prebacuje projektor na 3D preko mreže, a na kraju filma vraća."
+
+msgctxt "#66995"
+msgid "Keep {0}"
+msgstr "Zadrži {0}"
+
+msgctxt "#66996"
+msgid "Stay at {0}"
+msgstr "Ostani na {0}"
+
+msgctxt "#66997"
+msgid "Switch the projector to 3D"
+msgstr "Prebaci projektor na 3D"
+
+msgctxt "#66998"
+msgid "Some 3D goes out without telling the projector, which then shows the two halves side by side: 3D at 2160p on a projector that takes 3D only up to 1080p, or at a 48 Hz it does not announce. With this on, Hades sets the projector's own 3D setting as such a film starts, and puts back what it had when it ends. Only on the JVC models that have this command; on the others nothing is sent."
+msgstr "Neki 3D izlazi bez obavještavanja projektora, koji tada prikazuje dvije polovine jednu pored druge: 3D na 2160p na projektoru koji prihvata 3D samo do 1080p, ili na 48 Hz koji ne najavljuje. Kada je ovo uključeno, Hades postavlja vlastitu 3D postavku projektora kada takav film počne, a kada završi vraća prethodnu. Samo na JVC modelima koji imaju ovu naredbu; na ostalima se ništa ne šalje."
+
+msgctxt "#67000"
+msgid "Safe picture"
+msgstr "Sigurna slika"
+
+msgctxt "#67001"
+msgid "A phone asked for the simplest picture there is, 1080p at 60 Hz without HDR. What you had before is kept. What do you want to do with it?"
+msgstr "Telefon je zatražio najjednostavniju sliku koja postoji, 1080p na 60 Hz bez HDR-a. Ono što ste imali prije sačuvano je. Šta želite učiniti s njom?"
+
+msgctxt "#67002"
+msgid "Back to mine"
+msgstr "Nazad na moju"
+
+msgctxt "#67003"
+msgid "Keep this one"
+msgstr "Zadrži ovu"
+
+msgctxt "#67004"
+msgid "Decide later"
+msgstr "Odlučit ću kasnije"
+
+msgctxt "#67005"
+msgid "Key for one phone"
+msgstr "Ključ za jedan telefon"
+
+msgctxt "#67006"
+msgid "This phone came in with the key that was in the boot partition: {0:s}. It can see why the TV shows nothing, take the report and ask for the safe picture, and nothing else. It ends by itself within a day. Do you want to keep it until then?"
+msgstr "Ovaj je telefon ušao ključem koji je bio na particiji za pokretanje: {0:s}. Može vidjeti zašto TV ne prikazuje ništa, preuzeti izvještaj i tražiti sigurnu sliku, i ništa drugo. Sam prestaje vrijediti u roku od jednog dana. Želite li ga zadržati do tada?"
+
+msgctxt "#67007"
+msgid "Keep it"
+msgstr "Zadrži ga"
+
+msgctxt "#67008"
+msgid "Take it away"
+msgstr "Oduzmi ga"
+
+msgctxt "#67009"
+msgid "It was in the boot partition. No phone has come in with it yet."
+msgstr "Bio je na particiji za pokretanje. Još nijedan telefon nije ušao s njim."
+
+msgctxt "#67010"
+msgid "Only for a TV that shows nothing"
+msgstr "Samo za TV koji ne prikazuje ništa"
+
+msgctxt "#67011"
+msgid "Remove this key? Nobody gets in with it any more, and nothing else changes."
+msgstr "Ukloniti ovaj ključ? Niko više ne ulazi s njim i ništa drugo se ne mijenja."
+
+msgctxt "#67040"
+msgid "Calibrate with a colour meter"
+msgstr "Kalibriraj mjeračem boja"
+
+msgctxt "#67041"
+msgid "A colour meter is a small USB device that looks at the screen and reads its light. With one plugged in, Hades shows some colours, reads what the display really gives and corrects the rest, step by step and in plain words. Nothing changes until you keep the result, and one button puts back what there was. Without a meter it says which ones work."
+msgstr "Mjerač boja je mali USB uređaj koji gleda ekran i očitava njegovo svjetlo. Kada je priključen, Hades prikazuje neke boje, očitava šta ekran zaista daje i ispravlja ostalo, korak po korak i jednostavnim riječima. Ništa se ne mijenja dok ne zadržite rezultat, a jedna tipka vraća ono što je bilo. Bez mjerača kaže koji rade."
+
+msgctxt "#67042"
+msgid "The meter reads what this display really shows, and Hades corrects the rest. Nothing changes until you keep the result, and one button puts back what there was."
+msgstr "Mjerač očitava šta ovaj ekran zaista prikazuje, a Hades ispravlja ostalo. Ništa se ne mijenja dok ne zadržite rezultat, a jedna tipka vraća ono što je bilo."
+
+msgctxt "#67043"
+msgid "Meter: {0:s}"
+msgstr "Mjerač: {0:s}"
+
+msgctxt "#67044"
+msgid "No colour meter is plugged in: a small USB device that reads the light of a screen. These work: {0:s}. Plug one in and this goes on."
+msgstr "Nije priključen nijedan mjerač boja: mali USB uređaj koji očitava svjetlo ekrana. Ovi rade: {0:s}. Priključite jedan i ovo se nastavlja."
+
+msgctxt "#67045"
+msgid "It corrects SDR, and the HDR and Dolby Vision that Hades adapts to this display. Native Dolby Vision stays as it is: there the TV makes the picture."
+msgstr "Ispravlja SDR te HDR i Dolby Vision koje Hades prilagođava ovom ekranu. Izvorni Dolby Vision ostaje kakav jest: tu sliku pravi TV."
+
+msgctxt "#67046"
+msgid "Put back what there was ({0:s})"
+msgstr "Vrati ono što je bilo ({0:s})"
+
+msgctxt "#67047"
+msgid "Something is playing, and it has to stop while the display is measured. You can go on with it afterwards. Stop it?"
+msgstr "Nešto se reprodukuje i mora se zaustaviti dok se ekran mjeri. Poslije možete nastaviti. Zaustaviti?"
+
+msgctxt "#67048"
+msgid "This meter needs some codes"
+msgstr "Ovom mjeraču trebaju neki kodovi"
+
+msgctxt "#67049"
+msgid "They come with ArgyllCMS, a free program. Download them now from Debian, which publishes it? It is a download of 7 MB, only this once, and only the codes are kept."
+msgstr "Dolaze s ArgyllCMS-om, besplatnim programom. Preuzeti ih sada s Debiana, koji ga objavljuje? Preuzimanje je od 7 MB, samo ovaj put, i čuvaju se samo kodovi."
+
+msgctxt "#67050"
+msgid "Without the internet, that same file can be given to Hades from its page in a browser."
+msgstr "Bez interneta se ista datoteka može dati Hadesu s njegove stranice u pregledniku."
+
+msgctxt "#67051"
+msgid "Downloading the codes…"
+msgstr "Preuzimanje kodova…"
+
+msgctxt "#67052"
+msgid "One moment…"
+msgstr "Samo trenutak…"
+
+msgctxt "#67053"
+msgid "Cover the meter"
+msgstr "Pokrijte mjerač"
+
+msgctxt "#67054"
+msgid "This meter reads its own dark first. Put its cap on, or lay it face down on a table, and go on."
+msgstr "Ovaj mjerač najprije očitava vlastiti mrak. Stavite mu poklopac ili ga položite licem prema dolje na sto, pa nastavite."
+
+msgctxt "#67055"
+msgid "Put the meter on the square"
+msgstr "Postavite mjerač na kvadrat"
+
+msgctxt "#67056"
+msgid "Hang it over the top of the screen, with its lens flat against the grey square, and leave it still. With a projector, stand it facing the square. Turn the lights down."
+msgstr "Objesite ga preko vrha ekrana, s objektivom ravno uz sivi kvadrat, i ostavite da miruje. Kod projektora ga postavite okrenutog prema kvadratu. Prigušite svjetla."
+
+msgctxt "#67057"
+msgid "It reads {0:s} cd/m²"
+msgstr "Očitava {0:s} cd/m²"
+
+msgctxt "#67058"
+msgid "Its readings agree: you can go on."
+msgstr "Očitanja se slažu: možete nastaviti."
+
+msgctxt "#67059"
+msgid "Waiting for its readings to agree…"
+msgstr "Čeka se da se očitanja slože…"
+
+msgctxt "#67060"
+msgid "Check the meter"
+msgstr "Provjeri mjerač"
+
+msgctxt "#67061"
+msgid "Measuring. There are only colours on the screen now; any button makes a pause."
+msgstr "Mjerenje. Na ekranu su sada samo boje; bilo koja tipka pravi pauzu."
+
+msgctxt "#67062"
+msgid "The meter reads this display well"
+msgstr "Mjerač dobro očitava ovaj ekran"
+
+msgctxt "#67063"
+msgid "Its readings repeat to within {0:s} %."
+msgstr "Očitanja se ponavljaju s odstupanjem do {0:s} %."
+
+msgctxt "#67064"
+msgid "The room is dark enough."
+msgstr "Prostorija je dovoljno tamna."
+
+msgctxt "#67065"
+msgid "Some light of the room, or of the display itself, is in its black ({0:s} cd/m²). With less light in the room the dark tones come out better."
+msgstr "Nešto svjetla iz prostorije ili samog ekrana nalazi se u njegovoj crnoj ({0:s} cd/m²). S manje svjetla u prostoriji tamni tonovi izlaze bolje."
+
+msgctxt "#67066"
+msgid "What kind of display is it?"
+msgstr "Kakav je to ekran?"
+
+msgctxt "#67067"
+msgid "Each kind makes its light in its own way, and the meter reads better when it knows. It is on the box, or on the page of the shop."
+msgstr "Svaka vrsta pravi svjetlo na svoj način, a mjerač bolje očitava kada to zna. Piše na kutiji ili na stranici trgovine."
+
+msgctxt "#67068"
+msgid "LED or LCD TV (the usual kind, neither QLED nor OLED)"
+msgstr "LED ili LCD TV (uobičajena vrsta, ni QLED ni OLED)"
+
+msgctxt "#67069"
+msgid "Wide-colour LED or LCD (its box says wide colour, or DCI-P3)"
+msgstr "LED ili LCD sa širokim rasponom boja (na kutiji piše wide colour ili DCI-P3)"
+
+msgctxt "#67070"
+msgid "QLED or quantum dots (QNED, ULED, NanoCell)"
+msgstr "QLED ili kvantne tačke (QNED, ULED, NanoCell)"
+
+msgctxt "#67071"
+msgid "Wide-colour monitor (its box says GB-LED)"
+msgstr "Monitor sa širokim rasponom boja (na kutiji piše GB-LED)"
+
+msgctxt "#67072"
+msgid "Older LCD with a lamp (CCFL)"
+msgstr "Stariji LCD s lampom (CCFL)"
+
+msgctxt "#67073"
+msgid "Mini-LED (Neo QLED, QD-Mini LED)"
+msgstr "Mini-LED (Neo QLED, QD-Mini LED)"
+
+msgctxt "#67074"
+msgid "OLED (LG, Sony, Panasonic, Philips)"
+msgstr "OLED (LG, Sony, Panasonic, Philips)"
+
+msgctxt "#67075"
+msgid "QD-OLED (Samsung, Sony, and many monitors)"
+msgstr "QD-OLED (Samsung, Sony i mnogi monitori)"
+
+msgctxt "#67076"
+msgid "Laser of three colours (projector or TV: RGB, Triple Laser)"
+msgstr "Laser u tri boje (projektor ili TV: RGB, Triple Laser)"
+
+msgctxt "#67077"
+msgid "Laser and phosphor projector (the usual laser, a blue one)"
+msgstr "Laserski projektor s fosforom (uobičajeni laser, plavi)"
+
+msgctxt "#67078"
+msgid "Projector with a lamp or LEDs"
+msgstr "Projektor s lampom ili LED diodama"
+
+msgctxt "#67079"
+msgid "I do not know"
+msgstr "Ne znam"
+
+msgctxt "#67080"
+msgid "It goes on just the same. The colours may come out a little less exact."
+msgstr "Nastavlja se isto tako. Boje mogu biti nešto manje tačne."
+
+msgctxt "#67081"
+msgid "Your own file"
+msgstr "Vaša datoteka"
+
+msgctxt "#67082"
+msgid "What shall we measure?"
+msgstr "Šta ćemo mjeriti?"
+
+msgctxt "#67083"
+msgid "Most of TV, and films in HD."
+msgstr "Većina TV programa i filmovi u HD-u."
+
+msgctxt "#67084"
+msgid "HDR10, HLG and Dolby Vision, where Hades adapts them to this display."
+msgstr "HDR10, HLG i Dolby Vision, gdje ih Hades prilagođava ovom ekranu."
+
+msgctxt "#67085"
+msgid "With your settings SDR goes out inside HDR, so it is corrected with HDR."
+msgstr "Uz vaše postavke SDR izlazi unutar HDR-a, pa se ispravlja zajedno s HDR-om."
+
+msgctxt "#67086"
+msgid "Now this display does not say that it takes HDR. On many TVs it is turned on in the settings of its HDMI input."
+msgstr "Ovaj ekran trenutno ne kaže da prihvata HDR. Na mnogim TV-ima uključuje se u postavkama HDMI ulaza."
+
+msgctxt "#67087"
+msgid "With this graphics card the picture goes out in a way that cannot be corrected."
+msgstr "S ovom grafičkom karticom slika izlazi na način koji se ne može ispraviti."
+
+msgctxt "#67088"
+msgid "The TV's own picture mode"
+msgstr "Vlastiti način slike TV-a"
+
+msgctxt "#67089"
+msgid "Choose in the TV the picture mode that you watch films with, usually Cinema or Filmmaker, and turn off what changes the brightness by itself. The correction is made for that mode: if you change it, measure again."
+msgstr "U TV-u odaberite način slike s kojim gledate filmove, obično Cinema ili Filmmaker, i isključite ono što samo mijenja svjetlinu. Korekcija se pravi za taj način: ako ga promijenite, mjerite ponovo."
+
+msgctxt "#67090"
+msgid "How much?"
+msgstr "Koliko?"
+
+msgctxt "#67091"
+msgid "About {0:s} min."
+msgstr "Oko {0:s} min."
+
+msgctxt "#67092"
+msgid "Only measure"
+msgstr "Samo izmjeri"
+
+msgctxt "#67093"
+msgid "Writes down the real brightness, black and colours of your display. It corrects nothing."
+msgstr "Zapisuje stvarnu svjetlinu, crnu i boje vašeg ekrana. Ne ispravlja ništa."
+
+msgctxt "#67094"
+msgid "Measure and correct the greys"
+msgstr "Izmjeri i ispravi sive"
+
+msgctxt "#67095"
+msgid "Whites and greys lose their tint, and shadows and lights go where they should."
+msgstr "Bijela i sive gube nijansu, a sjene i svjetla idu gdje trebaju."
+
+msgctxt "#67096"
+msgid "All of it"
+msgstr "Sve"
+
+msgctxt "#67097"
+msgid "The greys, and the colours too."
+msgstr "Sive, a i boje."
+
+msgctxt "#67098"
+msgid "Colours that are measured"
+msgstr "Boje koje se mjere"
+
+msgctxt "#67099"
+msgid "Size of the square"
+msgstr "Veličina kvadrata"
+
+msgctxt "#67100"
+msgid "Dolby Vision for 3D films shown in 2D"
+msgstr "Dolby Vision za 3D filmove prikazane u 2D"
+
+msgctxt "#67101"
+msgid "Some 3D films are made in Dolby Vision, those for the Vision Pro for example. When one of them plays in 2D, LibreELEC Hades sends it as HDR10, rebuilt with its Dolby Vision, or as HLG where the film is made over HLG. With this on, it goes out as Dolby Vision, as any other film does. When you turn this on, a test pattern plays for a few seconds and you are asked whether you see it well. If the screen stays dark, do nothing: everything goes back by itself and this stays off. Your Yes is kept for this display only. In 3D nothing changes. It has not been tried on a real display yet."
+msgstr "Neki 3D filmovi napravljeni su u Dolby Visionu, na primjer oni za Vision Pro. Kada se jedan od njih reprodukuje u 2D, LibreELEC Hades šalje ga kao HDR10, iznova izgrađen s njegovim Dolby Visionom, ili kao HLG gdje je film napravljen preko HLG-a. Kada je ovo uključeno, izlazi kao Dolby Vision, kao svaki drugi film. Kada ovo uključite, nekoliko sekundi se reprodukuje testni uzorak i pita vas se vidite li ga dobro. Ako ekran ostane taman, ne radite ništa: sve se samo vraća i ovo ostaje isključeno. Vaše Da čuva se samo za ovaj ekran. U 3D se ništa ne mijenja. Još nije isprobano na stvarnom ekranu."
+
+msgctxt "#67102"
+msgid "A test pattern will play for a few seconds in Dolby Vision, coded as these films are.[CR][CR]If you see it with its colours right, choose Yes when asked. If the screen stays dark or the colours look wrong, do nothing: everything goes back by itself."
+msgstr "Testni uzorak reprodukovat će se nekoliko sekundi u Dolby Visionu, kodiran kao ovi filmovi.[CR][CR]Ako ga vidite s ispravnim bojama, odaberite Da kada vas se pita. Ako ekran ostane taman ili boje izgledaju pogrešno, ne radite ništa: sve se samo vraća."
+
+msgctxt "#67103"
+msgid "Do you see the test pattern, with its colours right? If your TV shows the kind of signal, it should say Dolby Vision.[CR]Yes sends 3D films shown in 2D as Dolby Vision to this display. Without an answer, everything goes back in 15 seconds."
+msgstr "Vidite li testni uzorak s ispravnim bojama? Ako vaš TV prikazuje vrstu signala, trebao bi pisati Dolby Vision.[CR]Da šalje 3D filmove prikazane u 2D kao Dolby Vision na ovaj ekran. Bez odgovora sve se vraća za 15 sekundi."
+
+msgctxt "#67104"
+msgid "3D films shown in 2D go out as Dolby Vision to this display"
+msgstr "3D filmovi prikazani u 2D izlaze kao Dolby Vision na ovaj ekran"
+
+msgctxt "#67105"
+msgid "This input of the TV is not offering Dolby Vision now, or native Dolby Vision output is off. On many TVs it comes back when the input leaves its game mode. Then turn this on again. Until then these films go out as before."
+msgstr "Ovaj ulaz TV-a trenutno ne nudi Dolby Vision ili je izvorni Dolby Vision izlaz isključen. Na mnogim TV-ima vraća se kada ulaz izađe iz igraćeg načina. Zatim ovo ponovo uključite. Do tada ovi filmovi izlaze kao prije."
+
+msgctxt "#67106"
+msgid "The data that this Dolby Vision video makes its colours with is missing from this part of the file. The colours are approximate until it comes back."
+msgstr "Podaci kojima ovaj Dolby Vision video pravi boje nedostaju u ovom dijelu datoteke. Boje su približne dok se ne vrate."
+
+msgctxt "#67107"
+msgid "\"Dolby Vision for 3D films shown in 2D\" is off"
+msgstr "„Dolby Vision za 3D filmove prikazane u 2D“ je isključeno"
+
+msgctxt "#67108"
+msgid "this part of the file has no Dolby Vision data"
+msgstr "ovaj dio datoteke nema Dolby Vision podatke"
+
+msgctxt "#67150"
+msgid "Ready to measure"
+msgstr "Spremno za mjerenje"
+
+msgctxt "#67151"
+msgid "There will be only colours on the screen. Leave the meter where it is and the room dark. Any button makes a pause, and nothing changes until you keep the result."
+msgstr "Na ekranu će biti samo boje. Ostavite mjerač gdje jest i prostoriju u mraku. Bilo koja tipka pravi pauzu i ništa se ne mijenja dok ne zadržite rezultat."
+
+msgctxt "#67152"
+msgid "Pause"
+msgstr "Pauza"
+
+msgctxt "#67153"
+msgid "About {0:s} min left. Nothing has changed."
+msgstr "Preostalo oko {0:s} min. Ništa se nije promijenilo."
+
+msgctxt "#67154"
+msgid "Nothing has changed."
+msgstr "Ništa se nije promijenilo."
+
+msgctxt "#67155"
+msgid "Stop measuring"
+msgstr "Zaustavi mjerenje"
+
+msgctxt "#67156"
+msgid "Plug the meter in again"
+msgstr "Ponovo priključite mjerač"
+
+msgctxt "#67157"
+msgid "It goes on where it was: nothing of what was read is lost."
+msgstr "Nastavlja se gdje je stalo: ništa od očitanog nije izgubljeno."
+
+msgctxt "#67158"
+msgid "This is another meter. Plug in the one that it began with."
+msgstr "Ovo je drugi mjerač. Priključite onaj s kojim je počelo."
+
+msgctxt "#67159"
+msgid "It is better with the correction"
+msgstr "S korekcijom je bolje"
+
+msgctxt "#67160"
+msgid "This display was right already"
+msgstr "Ovaj ekran je već bio ispravan"
+
+msgctxt "#67161"
+msgid "No correction made it better, so there is none."
+msgstr "Nijedna korekcija ga nije poboljšala, pa je nema."
+
+msgctxt "#67162"
+msgid "This is what your display gives"
+msgstr "Ovo daje vaš ekran"
+
+msgctxt "#67163"
+msgid "Colours: how far off they are"
+msgstr "Boje: koliko odstupaju"
+
+msgctxt "#67164"
+msgid "Greys: how far off they are"
+msgstr "Sive: koliko odstupaju"
+
+msgctxt "#67165"
+msgid "Around 1, the eye hardly sees the difference; the lower the better."
+msgstr "Oko 1 oko jedva vidi razliku; što manje, to bolje."
+
+msgctxt "#67166"
+msgid "Its brightest white"
+msgstr "Njegova najsvjetlija bijela"
+
+msgctxt "#67167"
+msgid "See it, half and half"
+msgstr "Pogledaj, pola-pola"
+
+msgctxt "#67168"
+msgid "Leave it as it was"
+msgstr "Ostavi kako je bilo"
+
+msgctxt "#67169"
+msgid "Save a report"
+msgstr "Sačuvaj izvještaj"
+
+msgctxt "#67170"
+msgid "Saved as {0:s}, with the other files of calibration."
+msgstr "Sačuvano kao {0:s}, s ostalim datotekama kalibracije."
+
+msgctxt "#67171"
+msgid "Let Hades adapt HDR to this display"
+msgstr "Neka Hades prilagodi HDR ovom ekranu"
+
+msgctxt "#67172"
+msgid "With what was measured. Turned off, the display does it in its own way."
+msgstr "Prema izmjerenom. Kada je isključeno, ekran to radi na svoj način."
+
+msgctxt "#67173"
+msgid "Left: as it was. Right: corrected."
+msgstr "Lijevo: kako je bilo. Desno: ispravljeno."
+
+msgctxt "#67174"
+msgid "Another colour"
+msgstr "Druga boja"
+
+msgctxt "#67175"
+msgid "Saved"
+msgstr "Sačuvano"
+
+msgctxt "#67176"
+msgid "This display is corrected from now on, with the picture mode that it has. What you had set by hand for it waits, and comes back if you undo this."
+msgstr "Ovaj ekran se od sada ispravlja, s načinom slike koji ima. Ono što ste za njega ručno postavili čeka i vraća se ako ovo poništite."
+
+msgctxt "#67177"
+msgid "What your display gives is written down in Your display, by hand."
+msgstr "Ono što vaš ekran daje zapisano je u Vaš ekran, ručno."
+
+msgctxt "#67178"
+msgid "As it was before"
+msgstr "Kao što je bilo prije"
+
+msgctxt "#67179"
+msgid "The picture is the one that there was before the calibration."
+msgstr "Slika je ona koja je bila prije kalibracije."
+
+msgctxt "#67180"
+msgid "It stopped here"
+msgstr "Ovdje je stalo"
+
+msgctxt "#67181"
+msgid "The meter does not see the screen change. Check that its lens is against the square, with nothing in between."
+msgstr "Mjerač ne vidi da se ekran mijenja. Provjerite je li mu objektiv uz kvadrat i da nema ničega između."
+
+msgctxt "#67182"
+msgid "The readings of one same colour do not repeat. Leave the meter still, and turn off in the TV what changes the brightness by itself."
+msgstr "Očitanja iste boje ne ponavljaju se. Ostavite mjerač da miruje i u TV-u isključite ono što samo mijenja svjetlinu."
+
+msgctxt "#67183"
+msgid "There is light where the screen is black. Turn the lights down, and put the meter flat against the screen."
+msgstr "Ima svjetla tamo gdje je ekran crn. Prigušite svjetla i postavite mjerač ravno uz ekran."
+
+msgctxt "#67184"
+msgid "The light changed on the way: the meter moved, or the brightness of the display did. Put the meter back in its place and try again."
+msgstr "Svjetlo se promijenilo usput: pomjerio se mjerač ili se promijenila svjetlina ekrana. Vratite mjerač na njegovo mjesto i pokušajte ponovo."
+
+msgctxt "#67185"
+msgid "The display changes the picture by itself. Turn off in the TV its dynamic contrast and its colour enhancers, and try again."
+msgstr "Ekran sam mijenja sliku. U TV-u isključite njegov dinamički kontrast i pojačivače boja, pa pokušajte ponovo."
+
+msgctxt "#67186"
+msgid "The colours could not be shown on the screen. Try again; if it is the same, start the computer again."
+msgstr "Boje se nisu mogle prikazati na ekranu. Pokušajte ponovo; ako je isto, ponovo pokrenite računar."
+
+msgctxt "#67187"
+msgid "The meter does not answer. Unplug it, plug it in again and try once more, in another USB port if you can."
+msgstr "Mjerač ne odgovara. Isključite ga, ponovo ga priključite i pokušajte još jednom, na drugom USB portu ako možete."
+
+msgctxt "#67188"
+msgid "Hades does not know the code that this meter asks for. Any other of the meters that it knows will do, and nothing of your display has changed."
+msgstr "Hades ne poznaje kôd koji ovaj mjerač traži. Poslužit će bilo koji drugi mjerač koji poznaje, a ništa na vašem ekranu nije promijenjeno."
+
+msgctxt "#67189"
+msgid "Some light still gets to the lens. Cover it whole and try again."
+msgstr "Nešto svjetla još dolazi do objektiva. Pokrijte ga cijelog i pokušajte ponovo."
+
+msgctxt "#67190"
+msgid "The white cover of the meter is over its lens. Turn it aside and try again."
+msgstr "Bijeli poklopac mjerača je preko objektiva. Okrenite ga u stranu i pokušajte ponovo."
+
+msgctxt "#67191"
+msgid "There is more light than this meter can read. Lower the brightness of the display, or choose a smaller square in Advanced."
+msgstr "Ima više svjetla nego što ovaj mjerač može očitati. Smanjite svjetlinu ekrana ili odaberite manji kvadrat u Napredno."
+
+msgctxt "#67192"
+msgid "That file does not go with this meter. Choose another one, or the kind of your display."
+msgstr "Ta datoteka ne ide uz ovaj mjerač. Odaberite drugu ili vrstu vašeg ekrana."
+
+msgctxt "#67193"
+msgid "It could not be written. The picture is still the one that was there. Check that there is free space, and try again."
+msgstr "Nije se moglo zapisati. Slika je i dalje ona koja je bila. Provjerite ima li slobodnog prostora i pokušajte ponovo."
+
+msgctxt "#67194"
+msgid "The file could not be downloaded. Check that there is internet and try again, or give it to Hades from its page in a browser."
+msgstr "Datoteka se nije mogla preuzeti. Provjerite ima li interneta i pokušajte ponovo ili je dajte Hadesu s njegove stranice u pregledniku."
+
+msgctxt "#67195"
+msgid "What came is not the file that it should be, so nothing of it was used. Try again later."
+msgstr "Ono što je stiglo nije datoteka koja treba biti, pa ništa od toga nije korišteno. Pokušajte ponovo kasnije."
+
+msgctxt "#67196"
+msgid "Calibrate your display with it in {0:s}"
+msgstr "Kalibrirajte ekran s njim u {0:s}"
+
+msgctxt "#67197"
+msgid "Remove the codes of the meters"
+msgstr "Ukloni kodove mjerača"
+
+msgctxt "#67198"
+msgid "They are only on this computer, and can be downloaded again."
+msgstr "Nalaze se samo na ovom računaru i mogu se ponovo preuzeti."
+
+msgctxt "#67199"
+msgid "It takes longer than others, and its brightness is a little less exact."
+msgstr "Traje duže od ostalih, a svjetlina mu je nešto manje tačna."
+
+msgctxt "#67200"
+msgid "Light"
+msgstr "Svjetlo"
+
+msgctxt "#67201"
+msgid "Waveform"
+msgstr "Talas"
+
+msgctxt "#67202"
+msgid "Colours"
+msgstr "Boje"
+
+msgctxt "#67203"
+msgid "Film"
+msgstr "Film"
+
+msgctxt "#67204"
+msgid "All"
+msgstr "Sve"
+
+msgctxt "#67205"
+msgid "The light of this scene"
+msgstr "Svjetlo ove scene"
+
+msgctxt "#67206"
+msgid "The light, by areas"
+msgstr "Svjetlo, po područjima"
+
+msgctxt "#67207"
+msgid "From left to right, as the picture. Higher is brighter."
+msgstr "Slijeva nadesno, kao slika. Više je svjetlije."
+
+msgctxt "#67208"
+msgid "The colours of this scene"
+msgstr "Boje ove scene"
+
+msgctxt "#67209"
+msgid "The light of the whole film"
+msgstr "Svjetlo cijelog filma"
+
+msgctxt "#67210"
+msgid "In the film"
+msgstr "U filmu"
+
+msgctxt "#67211"
+msgid "On your screen"
+msgstr "Na vašem ekranu"
+
+msgctxt "#67212"
+msgid "Brightest"
+msgstr "Najsvjetlije"
+
+msgctxt "#67213"
+msgid "Average"
+msgstr "Prosjek"
+
+msgctxt "#67214"
+msgid "Your screen reaches here"
+msgstr "Vaš ekran doseže dovde"
+
+msgctxt "#67215"
+msgid "At the limit: {0} % of the picture"
+msgstr "Na granici: {0} % slike"
+
+msgctxt "#67216"
+msgid "{0} % loses detail"
+msgstr "{0} % gubi detalje"
+
+msgctxt "#67217"
+msgid "Hades lowers what is above {0}. The rest goes out as in the film."
+msgstr "Hades spušta ono iznad {0}. Ostalo izlazi kao u filmu."
+
+msgctxt "#67218"
+msgid "It goes out as in the film."
+msgstr "Izlazi kao u filmu."
+
+msgctxt "#67219"
+msgid "Hades lowers all of the light."
+msgstr "Hades spušta svo svjetlo."
+
+msgctxt "#67220"
+msgid "Hades raises all of the light."
+msgstr "Hades podiže svo svjetlo."
+
+msgctxt "#67221"
+msgid "Hades raises what is below {0}. The rest goes out as in the film."
+msgstr "Hades podiže ono ispod {0}. Ostalo izlazi kao u filmu."
+
+msgctxt "#67222"
+msgid "Hades lowers what is below {0}. The rest goes out as in the film."
+msgstr "Hades spušta ono ispod {0}. Ostalo izlazi kao u filmu."
+
+msgctxt "#67223"
+msgid "Hades raises what is above {0}. The rest goes out as in the film."
+msgstr "Hades podiže ono iznad {0}. Ostalo izlazi kao u filmu."
+
+msgctxt "#67224"
+msgid "Hades raises some of the light and lowers some."
+msgstr "Hades dio svjetla podiže, a dio spušta."
+
+msgctxt "#67225"
+msgid "Dolby Vision: your TV adapts the light. This is the film, as it is sent to it."
+msgstr "Dolby Vision: svjetlo prilagođava vaš TV. Ovo je film, kako mu se šalje."
+
+msgctxt "#67226"
+msgid "This is the light that goes out. That of the film cannot be measured in this video."
+msgstr "Ovo je svjetlo koje izlazi. Svjetlo filma ne može se izmjeriti u ovom videu."
+
+msgctxt "#67227"
+msgid "The whole film, as far as you have seen it"
+msgstr "Cijeli film, onoliko koliko ste ga vidjeli"
+
+msgctxt "#67228"
+msgid "not seen yet"
+msgstr "još nije viđeno"
+
+msgctxt "#67229"
+msgid "Shadows {0} %  ·  Midtones {1} %  ·  Highlights {2} %"
+msgstr "Sjene {0} %  ·  Srednji tonovi {1} %  ·  Svijetla mjesta {2} %"
+
+msgctxt "#67230"
+msgid "Shadows below {0}, highlights above {1}"
+msgstr "Sjene ispod {0}, svijetla mjesta iznad {1}"
+
+msgctxt "#67231"
+msgid "Each point is a colour of the picture. A screen can show those inside its triangle."
+msgstr "Svaka tačka je boja iz slike. Ekran može prikazati one unutar svog trougla."
+
+msgctxt "#67232"
+msgid "Inside {0}: {1} %"
+msgstr "Unutar {0}: {1} %"
+
+msgctxt "#67233"
+msgid "Left, right: view  ·  Up, down: size  ·  OK: mark the limits  ·  Back: close"
+msgstr "Lijevo, desno: prikaz  ·  Gore, dolje: veličina  ·  OK: označi granice  ·  Nazad: zatvori"
+
+msgctxt "#67234"
+msgid "without the profile: {0}"
+msgstr "bez profila: {0}"
+
+msgctxt "#67235"
+msgid "It goes out as in the film. Your TV adapts by itself what is above {0}."
+msgstr "Izlazi kao u filmu. Vaš TV sam prilagođava ono iznad {0}."
+
+msgctxt "#67236"
+msgid "95, 99 and 99.9 % of the picture below:"
+msgstr "95, 99 i 99.9 % slike ispod:"
+
+msgctxt "#67237"
+msgid "Scene with L3 applied"
+msgstr "Scena s primijenjenim L3"
+
+msgctxt "#67238"
+msgid "Red"
+msgstr "Crvena"
+
+msgctxt "#67239"
+msgid "Green"
+msgstr "Zelena"
+
+msgctxt "#67240"
+msgid "Blue"
+msgstr "Plava"
+
+msgctxt "#67241"
+msgid "Analyser: corner when small"
+msgstr "Analizator: ugao kada je mali"
+
+msgctxt "#67242"
+msgid "Where the video analyser goes when it is small. The key \"down\" moves it to the next corner too."
+msgstr "Gdje video analizator ide kada je mali. Tipka „dolje“ također ga premješta u sljedeći ugao."
+
+msgctxt "#67243"
+msgid "Analyser: scale of the light"
+msgstr "Analizator: skala svjetla"
+
+msgctxt "#67244"
+msgid "How far the graphs of the video analyser go. As the scene: up to what the scene has, so that a dark one is seen large too; it grows at once and shrinks slowly. Always whole: up to 10,000 nits, to compare one scene with another. An SDR video always goes from 0 to 100 %."
+msgstr "Dokle idu grafikoni video analizatora. Kao scena: do onoga što scena ima, tako da se i tamna vidi velika; odmah raste, a polako se smanjuje. Uvijek cijela: do 10,000 nits, za poređenje jedne scene s drugom. SDR video uvijek ide od 0 do 100 %."
+
+msgctxt "#67245"
+msgid "As the scene"
+msgstr "Kao scena"
+
+msgctxt "#67246"
+msgid "Always whole"
+msgstr "Uvijek cijela"
+
+msgctxt "#67247"
+msgid "100 % of your screen"
+msgstr "100 % vašeg ekrana"
+
+msgctxt "#67248"
+msgid "Sent to your TV"
+msgstr "Poslano na vaš TV"
+
+msgctxt "#67249"
+msgid "Shows, over the video that plays, the light of the film and that of your screen: where each brightness goes, how it is spread over the picture, its colours and how the light of the whole film has been so far. Left and right change the view, up and down the size, OK marks where the picture is at a limit, and Back closes it. It is opened with Shift+V on a keyboard, with its button in the bar of the video in Estuary and LibreELEC Hades, or from the player information (key O), which offers it even with this off. It never changes the picture nor the Dolby Vision signal, and it stops by itself where it would cost frames. Closed, it does nothing."
+msgstr "Prikazuje, preko videa koji se reprodukuje, svjetlo filma i svjetlo vašeg ekrana: kuda ide svaka svjetlina, kako je raspoređena po slici, njene boje i kakvo je dosad bilo svjetlo cijelog filma. Lijevo i desno mijenjaju prikaz, gore i dolje veličinu, OK označava gdje je slika na granici, a Nazad ga zatvara. Otvara se s Shift+V na tastaturi, svojom tipkom na traci videa u Estuaryju i LibreELEC Hades, ili iz informacija o reprodukciji (tipka O), koje ga nude i kada je ovo isključeno. Nikad ne mijenja sliku ni Dolby Vision signal i sam prestaje tamo gdje bi koštao kadrova. Zatvoren ne radi ništa."
+
+msgctxt "#67250"
+msgid "Hades lowers some of the light."
+msgstr "Hades spušta dio svjetla."
+
+msgctxt "#67251"
+msgid "Hades raises some of the light."
+msgstr "Hades podiže dio svjetla."
+
+msgctxt "#67280"
+msgid "Measure your display with a colour meter, correct it with a 3D LUT or by hand, see test patterns, adjust films to your taste, and tell Hades the shape of your screen."
+msgstr "Izmjerite ekran mjeračem boja, ispravite ga 3D LUT-om ili ručno, pogledajte testne uzorke, prilagodite filmove svom ukusu i recite Hadesu oblik vašeg platna."
+
+msgctxt "#67281"
+msgid "What this meter corrects"
+msgstr "Šta ovaj mjerač ispravlja"
+
+msgctxt "#67282"
+msgid "It sees whether all the greys have the same tint, and how bright each one is: that is what it corrects. Which white and which colours your display has, it cannot say: the white hardly changes, and the colours stay as they are."
+msgstr "Vidi imaju li sve sive istu nijansu i koliko je svaka svijetla: to i ispravlja. Koju bijelu i koje boje vaš ekran ima, ne može reći: bijela se jedva mijenja, a boje ostaju kakve jesu."
+
+msgctxt "#67283"
+msgid "With a correction file (.ccmx) made for this meter and a display like yours, it corrects all of it. You can give it to Hades from its page in a browser."
+msgstr "S datotekom za korekciju (.ccmx) napravljenom za ovaj mjerač i ekran poput vašeg, ispravlja sve. Možete je dati Hadesu s njegove stranice u pregledniku."
+
+msgctxt "#67284"
+msgid "It corrects greys and brightness, and takes longer than others."
+msgstr "Ispravlja sive i svjetlinu i traje duže od ostalih."
+
+msgctxt "#67285"
+msgid "Writes down the brightness and the black of your display. It corrects nothing."
+msgstr "Zapisuje svjetlinu i crnu vašeg ekrana. Ne ispravlja ništa."
+
+msgctxt "#67286"
+msgid "The greys take the tint of your display's white, and shadows and lights go where they should."
+msgstr "Sive preuzimaju nijansu bijele vašeg ekrana, a sjene i svjetla idu gdje trebaju."
+
+msgctxt "#67287"
+msgid "Against your display's own white. Its colours are not corrected."
+msgstr "Prema vlastitoj bijeloj vašeg ekrana. Njegove boje se ne ispravljaju."
+
+msgctxt "#67288"
+msgid "That file does not go with this meter. Choose another one, or go on without it."
+msgstr "Ta datoteka ne ide uz ovaj mjerač. Odaberite drugu ili nastavite bez nje."
+
+msgctxt "#67289"
+msgid "You can go on: two minutes, first with a black screen."
+msgstr "Možete nastaviti: dvije minute, najprije s crnim ekranom."
+
+msgctxt "#67401"
+msgid "Light of this scene"
+msgstr "Svjetlo ove scene"
+
+msgctxt "#67403"
+msgid "Dropped / skipped, in all"
+msgstr "Odbačeno / preskočeno, ukupno"
+
+msgctxt "#67404"
+msgid "See every value (L1 to L255, RPU)"
+msgstr "Prikaži sve vrijednosti (L1 do L255, RPU)"
+
+msgctxt "#67407"
+msgid "Your sound"
+msgstr "Vaš zvuk"
+
+msgctxt "#67408"
+msgid ", as far as it has played"
+msgstr ", dokle je reprodukovano"
+
+msgctxt "#67409"
+msgid "Pictures lost"
+msgstr "Izgubljene slike"
+
+msgctxt "#67410"
+msgid "Ceiling"
+msgstr "Strop"
+
+msgctxt "#67411"
+msgid "equalizer"
+msgstr "ekvilajzer"
+
+msgctxt "#67412"
+msgid "room correction"
+msgstr "korekcija prostorije"
+
+msgctxt "#67413"
+msgid "speakers set by hand"
+msgstr "zvučnici postavljeni ručno"
+
+msgctxt "#67414"
+msgid "volume {0:s}"
+msgstr "jačina zvuka {0:s}"
+
+msgctxt "#67415"
+msgid "centre {0:s}"
+msgstr "centar {0:s}"
+
+msgctxt "#67416"
+msgid "centre not at the track's level"
+msgstr "centar nije na nivou zapisa"
+
+msgctxt "#67417"
+msgid "compression {0:s}"
+msgstr "kompresija {0:s}"
+
+msgctxt "#67418"
+msgid "LFE added at {0:s}"
+msgstr "LFE dodan na {0:s}"
+
+msgctxt "#67419"
+msgid "stereo on every speaker"
+msgstr "stereo na svakom zvučniku"
+
+msgctxt "#67420"
+msgid "dialogue at 0 dB"
+msgstr "dijalog na 0 dB"
+
+msgctxt "#67421"
+msgid "sound {0:s} s later"
+msgstr "zvuk {0:s} s kasnije"
+
+msgctxt "#67422"
+msgid "sound {0:s} s earlier"
+msgstr "zvuk {0:s} s ranije"
+
+msgctxt "#67423"
+msgid "Draws the light of a Dolby Vision film on the Dolby Vision page of the player information (key O): the brightest frame and the average light of each moment, from the metadata of every frame. A film on a disk of this device is drawn whole: it is read once in the background, at the lowest priority and at a bounded rate, and the result is kept for the next time. One from your network or from the internet is drawn as it plays, and nothing more is read for it."
+msgstr "Crta svjetlo Dolby Vision filma na Dolby Vision stranici informacija o reprodukciji (tipka O): najsvjetliji kadar i prosječno svjetlo svakog trenutka, iz metapodataka svakog kadra. Film na disku ovog uređaja crta se cijeli: čita se jednom u pozadini, s najnižim prioritetom i ograničenom brzinom, a rezultat se čuva za sljedeći put. Onaj s vaše mreže ili s interneta crta se dok se reprodukuje i ne čita se ništa dodatno za to."

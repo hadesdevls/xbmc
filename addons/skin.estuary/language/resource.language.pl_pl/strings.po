@@ -5332,6 +5332,12 @@ msgid "Speakers"
 msgstr "Głośniki"
 
 #: addons/skin.estuary/xml/DialogPlayerProcessInfo.xml
+#. Hades, note where there are none
+msgctxt "#52815"
+msgid "The levels are shown while Hades uses the Dolby Vision of the video."
+msgstr "Poziomy są pokazywane, gdy Hades używa Dolby Vision wideo."
+
+#: addons/skin.estuary/xml/DialogPlayerProcessInfo.xml
 #. Hades, value: the video is decoded by the graphics card, then its interface in brackets
 msgctxt "#52817"
 msgid "Graphics card"
@@ -7566,7 +7572,7 @@ msgstr "Obiekty (amplituner)"
 #. Hades, player information: legend: a speaker declared that gets nothing
 msgctxt "#54951"
 msgid "Declared only"
-msgstr "Tylko zadeklarowane"
+msgstr "Tylko zgłoszone"
 
 #: system/settings/settings.xml
 #. Hades: value of setting "videoscreen.hades3doutput" (#62873): as Automatic, but a half 3D layout keeps the lines of a 2160p mode

@@ -63,6 +63,18 @@ msgctxt "#13483"
 msgid "8 bit"
 msgstr "8 bitov"
 
+msgctxt "#13484"
+msgid "Choose playlist ..."
+msgstr "Vybrať zoznam stôp ..."
+
+msgctxt "#13485"
+msgid "and Save"
+msgstr "a uložiť"
+
+msgctxt "#13486"
+msgid "and Play"
+msgstr "a prehrať"
+
 msgctxt "#13558"
 msgid "Maximum smooth fast-forward speed"
 msgstr "Maximálna rýchlosť plynulého pretáčania dopredu"
@@ -811,6 +823,34 @@ msgctxt "#40051"
 msgid "This playlist is still in use by another movie version and could not be reassigned."
 msgstr "Tento zoznam stôp stále používa iná verzia filmu a nepodarilo sa ho priradiť znova."
 
+msgctxt "#40052"
+msgid "Assign a playlist to this extra?"
+msgstr "Priradiť k tomuto extra zoznam stôp?"
+
+msgctxt "#40053"
+msgid "Add an extra from this disc?"
+msgstr "Pridať extra z tohto disku?"
+
+msgctxt "#40054"
+msgid "Choose a playlist from this disc?"
+msgstr "Vybrať zoznam stôp z tohto disku?"
+
+msgctxt "#40055"
+msgid "This playlist already belongs to this movie."
+msgstr "Tento zoznam stôp už patrí tomuto filmu."
+
+msgctxt "#40056"
+msgid "The selected playlist is already assigned to another extra. Reassign it?"
+msgstr "Vybraný zoznam stôp je už priradený inému extra. Priradiť ho znova?"
+
+msgctxt "#40057"
+msgid "Manage extras"
+msgstr "Spravovať extras"
+
+msgctxt "#40058"
+msgid "Add another extra from this disc?"
+msgstr "Pridať ďalšie extra z tohto disku?"
+
 msgctxt "#40203"
 msgid "Select the scanner action for different versions of a video.[CR][Off] Add versions of a video to the library as separate entries.[CR][Ask] Prompt if different versions should be added separately or grouped with the original.[CR][Auto] Automatically create and group the additional versions with the original."
 msgstr "Vyberte akciu skenera pre rôzne verzie videa.[CR][Vypnuté] Pridať verzie videa do knižnice ako samostatné položky.[CR][Opýtať sa] Opýtať sa, či sa majú verzie pridať samostatne alebo zoskupiť s originálom.[CR][Automaticky] Automaticky vytvoriť ďalšie verzie a zoskupiť ich s originálom."
@@ -858,6 +898,78 @@ msgstr "Ploché zobrazenie verzií filmov"
 msgctxt "#40230"
 msgid "Turn on to show individual versions in the movies view, turn off to group them"
 msgstr "Zapnite, ak sa majú v zobrazení filmov zobrazovať jednotlivé verzie, vypnite, ak sa majú zoskupiť"
+
+msgctxt "#40500"
+msgid "Deleted scenes"
+msgstr "Vymazané scény"
+
+msgctxt "#40501"
+msgid "Music videos"
+msgstr "Hudobné videá"
+
+msgctxt "#40502"
+msgid "Sing-alongs"
+msgstr "Spievanie s filmom"
+
+msgctxt "#40503"
+msgid "Trailers"
+msgstr "Trailery"
+
+msgctxt "#40504"
+msgid "Commercials"
+msgstr "Reklamy"
+
+msgctxt "#40505"
+msgid "Promos"
+msgstr "Upútavky"
+
+msgctxt "#40506"
+msgid "Behind the scenes"
+msgstr "Zo zákulisia"
+
+msgctxt "#40507"
+msgid "Cast"
+msgstr "Herci"
+
+msgctxt "#40508"
+msgid "Play all"
+msgstr "Prehrať všetko"
+
+msgctxt "#40700"
+msgid "Deleted scene: {0:s}"
+msgstr "Vymazaná scéna: {0:s}"
+
+msgctxt "#40701"
+msgid "Music video: {0:s}"
+msgstr "Hudobné video: {0:s}"
+
+msgctxt "#40702"
+msgid "Sing-along: {0:s}"
+msgstr "Spievanie s filmom: {0:s}"
+
+msgctxt "#40703"
+msgid "Trailer: {0:s}"
+msgstr "Trailer: {0:s}"
+
+msgctxt "#40704"
+msgid "Commercial: {0:s}"
+msgstr "Reklama: {0:s}"
+
+msgctxt "#40705"
+msgid "Promo: {0:s}"
+msgstr "Upútavka: {0:s}"
+
+msgctxt "#40706"
+msgid "Behind the scenes: {0:s}"
+msgstr "Zo zákulisia: {0:s}"
+
+msgctxt "#40707"
+msgid "Cast: {0:s}"
+msgstr "Herci: {0:s}"
+
+msgctxt "#40708"
+msgid "{0:s} (play all)"
+msgstr "{0:s} (prehrať všetko)"
 
 msgctxt "#40803"
 msgid "Monitor change may require restart."
@@ -1078,6 +1190,106 @@ msgstr "Oba dávajú pri tomto videu rovnaký obraz."
 msgctxt "#65938"
 msgid "The video is as it was before."
 msgstr "Video je ako predtým."
+
+msgctxt "#66000"
+msgid "Show on Home"
+msgstr "Zobraziť na Domove"
+
+msgctxt "#66001"
+msgid "Remove from Home"
+msgstr "Odstrániť z Domova"
+
+msgctxt "#66002"
+msgid "Use in Hades search"
+msgstr "Použiť vo vyhľadávaní Hades"
+
+msgctxt "#66003"
+msgid "Stop using in Hades search"
+msgstr "Nepoužívať vo vyhľadávaní Hades"
+
+msgctxt "#66004"
+msgid "Use this folder"
+msgstr "Použiť tento priečinok"
+
+msgctxt "#66005"
+msgid "Show a folder of an add-on on Home"
+msgstr "Zobraziť priečinok doplnku na Domove"
+
+msgctxt "#66006"
+msgid "Use an add-on in Hades search"
+msgstr "Použiť doplnok vo vyhľadávaní Hades"
+
+msgctxt "#66007"
+msgid "Row of titles"
+msgstr "Rad titulov"
+
+msgctxt "#66008"
+msgid "Shortcut"
+msgstr "Skratka"
+
+msgctxt "#66009"
+msgid "The add-on is taking longer than usual"
+msgstr "Doplnku to trvá dlhšie ako zvyčajne"
+
+msgctxt "#66010"
+msgid "The add-on did not answer"
+msgstr "Doplnok neodpovedal"
+
+msgctxt "#66011"
+msgid "There is nothing here now"
+msgstr "Teraz tu nič nie je"
+
+msgctxt "#66012"
+msgid "Removed"
+msgstr "Odstránené"
+
+msgctxt "#66013"
+msgid "Search in the add-on"
+msgstr "Hľadať v doplnku"
+
+msgctxt "#66014"
+msgid "See all"
+msgstr "Zobraziť všetko"
+
+msgctxt "#66015"
+msgid "Try again"
+msgstr "Skúsiť znova"
+
+msgctxt "#66016"
+msgid "The first search opens in the add-on. The next ones show their results here."
+msgstr "Prvé vyhľadávanie sa otvorí v doplnku. Výsledky tých ďalších sa zobrazia tu."
+
+msgctxt "#66017"
+msgid "This folder has no search box. It only opens."
+msgstr "Tento priečinok nemá vyhľadávacie pole. Iba sa otvorí."
+
+msgctxt "#66018"
+msgid "This folder asks what to search. Add it to Hades search instead."
+msgstr "Tento priečinok sa pýta, čo hľadať. Pridajte ho radšej do vyhľadávania Hades."
+
+msgctxt "#66019"
+msgid "Choose the entry that asks what to search"
+msgstr "Vyberte položku, ktorá sa pýta, čo hľadať"
+
+msgctxt "#66020"
+msgid "It could not be saved"
+msgstr "Nepodarilo sa to uložiť"
+
+msgctxt "#66021"
+msgid "Added to Home"
+msgstr "Pridané na Domov"
+
+msgctxt "#66022"
+msgid "Added to Hades search"
+msgstr "Pridané do vyhľadávania Hades"
+
+msgctxt "#66050"
+msgid "Play the clip of moving photos"
+msgstr "Prehrávať klip pohyblivých fotografií"
+
+msgctxt "#66051"
+msgid "Many phones save a clip of a few seconds with a photo (Live Photo, Motion Photo). When you look at your photos one by one, the clip plays once, with its sound. A slideshow shows the photo only. When disabled, the clip never plays, and the video of a Live Photo is listed beside its photo."
+msgstr "Mnohé telefóny ukladajú s fotografiou klip dlhý niekoľko sekúnd (Live Photo, Motion Photo). Keď si fotografie prezeráte jednu po druhej, klip sa prehrá raz, aj so zvukom. Prezentácia zobrazí iba fotografiu. Keď je voľba vypnutá, klip sa nikdy neprehrá a video k Live Photo sa zobrazuje vedľa jeho fotografie."
 
 msgctxt "#66100"
 msgid "This device"
@@ -1359,6 +1571,3006 @@ msgctxt "#66262"
 msgid "Which system? Hades stays in {0} s"
 msgstr "Ktorý systém? Hades zostane o {0} s"
 
+msgctxt "#66300"
+msgid "Hades in your browser"
+msgstr "Hades v prehliadači"
+
+msgctxt "#66301"
+msgid "Controls this TV from a phone, a tablet or a computer with its browser, without installing anything. Nobody gets in until you let them in here. While it is on, this system answers on port 8420 of your home network; while it is off, nothing does. With the firewall set to Public, no phone can reach it."
+msgstr "Ovládanie tohto televízora z telefónu, tabletu alebo počítača cez prehliadač, bez inštalácie. Nikto sa nedostane dnu, kým ho sem nepustíte. Kým je voľba zapnutá, tento systém odpovedá na porte 8420 vašej domácej siete; kým je vypnutá, neodpovedá nič. Ak je firewall nastavený na Verejné, nedosiahne ho žiadny telefón."
+
+msgctxt "#66302"
+msgid "Let a phone in"
+msgstr "Pustiť telefón"
+
+msgctxt "#66303"
+msgid "Shows a code for the phone's camera, and then asks here what that phone may do. You can take the permission away at any time."
+msgstr "Zobrazí kód pre fotoaparát telefónu a potom sa tu opýta, čo ten telefón smie. Povolenie môžete kedykoľvek odobrať."
+
+msgctxt "#66304"
+msgid "Phones that can control this TV"
+msgstr "Telefóny, ktoré môžu ovládať tento televízor"
+
+msgctxt "#66305"
+msgid "What each phone may do, its name and when it was last used. One that you remove can do nothing from that moment."
+msgstr "Čo každý telefón smie, ako sa volá a kedy sa naposledy použil. Ten, ktorý odstránite, už od tej chvíle nemôže nič."
+
+msgctxt "#66306"
+msgid "Hades in your browser could not be turned on"
+msgstr "Hades v prehliadači sa nepodarilo zapnúť"
+
+msgctxt "#66307"
+msgid "The part of the system that answers phones did not start. Restart the system and try again; the log of Kodi says why."
+msgstr "Časť systému, ktorá odpovedá telefónom, sa nespustila. Reštartujte systém a skúste to znova; dôvod nájdete v protokole Kodi."
+
+msgctxt "#66308"
+msgid "Point the camera of your phone at the code"
+msgstr "Namierte fotoaparát telefónu na kód"
+
+msgctxt "#66309"
+msgid "Or write this address in its browser:"
+msgstr "Alebo do jeho prehliadača napíšte túto adresu:"
+
+msgctxt "#66310"
+msgid "Time left:"
+msgstr "Zostávajúci čas:"
+
+msgctxt "#66311"
+msgid "This PC has no network. Connect it to the one of your phone first."
+msgstr "Tento počítač nemá sieť. Najprv ho pripojte do siete svojho telefónu."
+
+msgctxt "#66312"
+msgid "Guest"
+msgstr "Hosť"
+
+msgctxt "#66313"
+msgid "Remote control"
+msgstr "Diaľkové ovládanie"
+
+msgctxt "#66314"
+msgid "Picture and sound"
+msgstr "Obraz a zvuk"
+
+msgctxt "#66315"
+msgid "Administer"
+msgstr "Správa"
+
+msgctxt "#66316"
+msgid "Only for today. Sees what is playing, pauses it, changes the volume and proposes a film."
+msgstr "Iba na dnes. Vidí, čo sa prehráva, pozastaví to, mení hlasitosť a navrhne film."
+
+msgctxt "#66317"
+msgid "Uses the whole TV: moves around it, plays, searches and writes. It does not get into the settings or set up add-ons."
+msgstr "Používa celý televízor: pohybuje sa po ňom, prehráva, vyhľadáva a píše. Do nastavení sa nedostane a doplnky nenastavuje."
+
+msgctxt "#66318"
+msgid "The same as the remote control, and it also adjusts the picture and the sound."
+msgstr "To isté ako diaľkové ovládanie a navyše upravuje obraz a zvuk."
+
+msgctxt "#66319"
+msgid "All of it, and also the settings, the add-ons and the files. Only for your own phone."
+msgstr "Všetko, vrátane nastavení, doplnkov a súborov. Iba pre váš vlastný telefón."
+
+msgctxt "#66320"
+msgid "{0:s} wants to control this TV"
+msgstr "{0:s} chce ovládať tento televízor"
+
+msgctxt "#66321"
+msgid "A phone"
+msgstr "Telefón"
+
+msgctxt "#66322"
+msgid "The phone has to show this same number. If it does not, say no."
+msgstr "Telefón musí zobrazovať rovnaké číslo. Ak ho nezobrazuje, odmietnite."
+
+msgctxt "#66323"
+msgid "No, do not let it in"
+msgstr "Nie, nepúšťať"
+
+msgctxt "#66324"
+msgid "{0:s} can now control this TV"
+msgstr "{0:s} teraz môže ovládať tento televízor"
+
+msgctxt "#66325"
+msgid "To change what it may do, or to take it away: Settings > Services > Control > Phones that can control this TV"
+msgstr "Ak chcete zmeniť, čo smie, alebo mu to odobrať: Nastavenia > Služby > Ovládanie > Telefóny, ktoré môžu ovládať tento televízor"
+
+msgctxt "#66326"
+msgid "No phone got in: the time ran out, or the phone went away"
+msgstr "Žiadny telefón sa nepripojil: čas vypršal alebo telefón odišiel"
+
+msgctxt "#66327"
+msgid "Another code"
+msgstr "Ďalší kód"
+
+msgctxt "#66328"
+msgid "This phone wrote the address instead of reading the code: compare the number well."
+msgstr "Tento telefón adresu napísal, namiesto aby prečítal kód: číslo porovnajte pozorne."
+
+msgctxt "#66329"
+msgid "No phone can control this TV yet"
+msgstr "Tento televízor zatiaľ nemôže ovládať žiadny telefón"
+
+msgctxt "#66330"
+msgid "What it may do"
+msgstr "Čo smie"
+
+msgctxt "#66332"
+msgid "Remove this phone"
+msgstr "Odstrániť tento telefón"
+
+msgctxt "#66333"
+msgid "Remove all of them"
+msgstr "Odstrániť všetky"
+
+msgctxt "#66334"
+msgid "last used {0:s}"
+msgstr "naposledy použité {0:s}"
+
+msgctxt "#66336"
+msgid "until {0:s}"
+msgstr "do {0:s}"
+
+msgctxt "#66337"
+msgid "It can do nothing until you let it in again"
+msgstr "Nemôže nič, kým ho znova nepustíte"
+
+msgctxt "#66338"
+msgid "None of them will be able to control this TV until you let them in again."
+msgstr "Žiadny z nich nebude môcť ovládať tento televízor, kým ich znova nepustíte."
+
+msgctxt "#66339"
+msgid "Nothing changes, and that phone cannot do anything."
+msgstr "Nič sa nezmení a ten telefón nemôže nič robiť."
+
+msgctxt "#66340"
+msgid "This phone may not install or set up add-ons"
+msgstr "Tento telefón nesmie inštalovať ani nastavovať doplnky"
+
+msgctxt "#66341"
+msgid "That permission can only be given on the TV, with its remote control"
+msgstr "Toto povolenie sa dá udeliť iba na televízore, jeho diaľkovým ovládačom"
+
+msgctxt "#66342"
+msgid "Does the picture look right?"
+msgstr "Vyzerá obraz správne?"
+
+msgctxt "#66343"
+msgid "If nobody says so in 15 seconds, it goes back to how it was."
+msgstr "Ak to do 15 sekúnd nikto nepotvrdí, vráti sa do pôvodného stavu."
+
+msgctxt "#66344"
+msgid "It looks right"
+msgstr "Vyzerá správne"
+
+msgctxt "#66345"
+msgid "Go back"
+msgstr "Späť"
+
+msgctxt "#66346"
+msgid "The PC goes to sleep in a minute. To keep watching, press any key of the remote control."
+msgstr "Počítač o minútu prejde do režimu spánku. Ak chcete pozerať ďalej, stlačte ľubovoľné tlačidlo diaľkového ovládača."
+
+msgctxt "#66347"
+msgid "It stays on"
+msgstr "Zostáva zapnutý"
+
+msgctxt "#66348"
+msgid "Continue watching"
+msgstr "Pokračovať v pozeraní"
+
+msgctxt "#66349"
+msgid "{0:s} proposes"
+msgstr "{0:s} navrhuje"
+
+msgctxt "#66350"
+msgid "Being tried from Hades in your browser"
+msgstr "Skúša sa z Hades v prehliadači"
+
+msgctxt "#66351"
+msgid "{1:s} asks that {0:s} may administer this TV: the settings, the add-ons and the files too. Do you allow it?"
+msgstr "{1:s} žiada, aby {0:s} mohol spravovať tento televízor: aj nastavenia, doplnky a súbory. Povoľujete to?"
+
+msgctxt "#66352"
+msgid "{0:s} asks to install LibreELEC Hades {1:s}. It is downloaded, and then the PC restarts. Install it now?"
+msgstr "{0:s} žiada o inštaláciu LibreELEC Hades {1:s}. Stiahne sa a potom sa počítač reštartuje. Nainštalovať teraz?"
+
+msgctxt "#66353"
+msgid "{0:s} asks for a key for home automation, {1:s}. Whoever has it can do the few things chosen on that phone, and nothing else. Do you allow it?"
+msgstr "{0:s} žiada kľúč pre domácu automatizáciu, {1:s}. Kto ho má, môže robiť tých pár vecí, ktoré sa vyberú na tom telefóne, a nič iné. Povoľujete to?"
+
+msgctxt "#66354"
+msgid "{0:s} is on"
+msgstr "{0:s} je zapnuté"
+
+msgctxt "#66355"
+msgid "A key for home automation"
+msgstr "Kľúč pre domácu automatizáciu"
+
+msgctxt "#66356"
+msgid "Remove {0:s}? What uses it will not be able to do anything on this TV."
+msgstr "Odstrániť {0:s}? To, čo ho používa, na tomto televízore už nič neurobí."
+
+msgctxt "#66357"
+msgid "They can do nothing until you let them in again"
+msgstr "Nemôžu nič, kým ich znova nepustíte"
+
+msgctxt "#66358"
+msgid "Picture mode"
+msgstr "Režim obrazu"
+
+msgctxt "#66359"
+msgid "Light output"
+msgstr "Svetelný výkon"
+
+msgctxt "#66360"
+msgid "Laser power, by number"
+msgstr "Výkon lasera, číslom"
+
+msgctxt "#66361"
+msgid "Dynamic light control"
+msgstr "Dynamické riadenie svetla"
+
+msgctxt "#66362"
+msgid "Automatic aperture"
+msgstr "Automatická clona"
+
+msgctxt "#66363"
+msgid "Deep Black"
+msgstr "Deep Black"
+
+msgctxt "#66364"
+msgid "Clear Black"
+msgstr "Clear Black"
+
+msgctxt "#66365"
+msgid "Gamma"
+msgstr "Gama"
+
+msgctxt "#66366"
+msgid "Gamma correction"
+msgstr "Korekcia gama"
+
+msgctxt "#66367"
+msgid "Colour temperature"
+msgstr "Teplota farieb"
+
+msgctxt "#66368"
+msgid "Colour profile"
+msgstr "Farebný profil"
+
+msgctxt "#66369"
+msgid "HDR level"
+msgstr "Úroveň HDR"
+
+msgctxt "#66370"
+msgid "HDR processing"
+msgstr "Spracovanie HDR"
+
+msgctxt "#66371"
+msgid "Type of content"
+msgstr "Typ obsahu"
+
+msgctxt "#66372"
+msgid "Auto Tone Mapping"
+msgstr "Auto Tone Mapping"
+
+msgctxt "#66373"
+msgid "Theater Optimizer"
+msgstr "Theater Optimizer"
+
+msgctxt "#66374"
+msgid "Theater Optimizer, level"
+msgstr "Theater Optimizer, úroveň"
+
+msgctxt "#66375"
+msgid "e-shift (more pixels)"
+msgstr "e-shift (viac pixelov)"
+
+msgctxt "#66376"
+msgid "Graphic Mode"
+msgstr "Graphic Mode"
+
+msgctxt "#66377"
+msgid "Clear Motion Drive"
+msgstr "Clear Motion Drive"
+
+msgctxt "#66378"
+msgid "Low latency"
+msgstr "Nízka latencia"
+
+msgctxt "#66379"
+msgid "Input level"
+msgstr "Úroveň vstupu"
+
+msgctxt "#66380"
+msgid "Mask the edges"
+msgstr "Zamaskovanie okrajov"
+
+msgctxt "#66381"
+msgid "Anamorphic mode"
+msgstr "Anamorfný režim"
+
+msgctxt "#66382"
+msgid "Lens lock"
+msgstr "Zámok objektívu"
+
+msgctxt "#66383"
+msgid "Lens test pattern"
+msgstr "Testovací obrazec objektívu"
+
+msgctxt "#66384"
+msgid "Hours of its light"
+msgstr "Hodiny jeho svetla"
+
+msgctxt "#66385"
+msgid "Position of the aperture"
+msgstr "Poloha clony"
+
+msgctxt "#66386"
+msgid "On"
+msgstr "Zapnuté"
+
+msgctxt "#66387"
+msgid "Low"
+msgstr "Nízke"
+
+msgctxt "#66388"
+msgid "Medium"
+msgstr "Stredné"
+
+msgctxt "#66389"
+msgid "High"
+msgstr "Vysoké"
+
+msgctxt "#66390"
+msgid "Normal"
+msgstr "Normálny"
+
+msgctxt "#66391"
+msgid "Automatic"
+msgstr "Automaticky"
+
+msgctxt "#66392"
+msgid "Balanced"
+msgstr "Vyvážené"
+
+msgctxt "#66393"
+msgid "Standard"
+msgstr "Štandard"
+
+msgctxt "#66394"
+msgid "Fixed"
+msgstr "Pevná"
+
+msgctxt "#66395"
+msgid "Frame by frame"
+msgstr "Po snímkach"
+
+msgctxt "#66396"
+msgid "Scene by scene"
+msgstr "Po scénach"
+
+msgctxt "#66397"
+msgid "Menus"
+msgstr "Ponuky"
+
+msgctxt "#66398"
+msgid "This projector does not have that."
+msgstr "Tento projektor to nemá."
+
+msgctxt "#66399"
+msgid "The lens is locked here. Unlock it first."
+msgstr "Objektív je tu uzamknutý. Najprv ho odomknite."
+
+msgctxt "#66400"
+msgid "The projector is off."
+msgstr "Projektor je vypnutý."
+
+msgctxt "#66401"
+msgid "The projector is warming up or cooling down. It takes this once it is done."
+msgstr "Projektor sa zahrieva alebo chladí. Prijme to, keď skončí."
+
+msgctxt "#66402"
+msgid "The projector is still busy with what you asked before."
+msgstr "Projektor ešte pracuje na tom, čo ste žiadali predtým."
+
+msgctxt "#66403"
+msgid "The projector did not take it. It may not be available with this picture mode, or somebody has its menu open."
+msgstr "Projektor to neprijal. Možno to v tomto režime obrazu nie je k dispozícii alebo má niekto otvorenú jeho ponuku."
+
+msgctxt "#66404"
+msgid "The projector did not answer."
+msgstr "Projektor neodpovedal."
+
+msgctxt "#66405"
+msgid "Projector controls"
+msgstr "Ovládanie projektora"
+
+msgctxt "#66406"
+msgid "Its light, aperture, gamma, colour, lens memories, the hours of its light and the signal that it says it receives, and which of these settings go with each kind of film. Only what your projector answers to is shown. These change the projector itself, not the picture of Hades."
+msgstr "Jeho svetlo, clona, gama, farby, pamäte objektívu, hodiny jeho svetla a signál, ktorý podľa neho prijíma, a ktoré z týchto nastavení patria ku ktorému druhu filmu. Zobrazuje sa iba to, na čo váš projektor odpovedá. Mení sa nimi samotný projektor, nie obraz Hades."
+
+msgctxt "#66407"
+msgid "By kind of film"
+msgstr "Podľa druhu filmu"
+
+msgctxt "#66408"
+msgid "Leave it as it is"
+msgstr "Ponechať ako je"
+
+msgctxt "#66409"
+msgid "Lens memories"
+msgstr "Pamäte objektívu"
+
+msgctxt "#66410"
+msgid "Turn on the projector"
+msgstr "Zapnúť projektor"
+
+msgctxt "#66411"
+msgid "Turn off the projector"
+msgstr "Vypnúť projektor"
+
+msgctxt "#66412"
+msgid "Turn it off now? It cools down for a while, and can be turned on again once it has."
+msgstr "Vypnúť ho teraz? Chvíľu sa bude chladiť a potom sa dá znova zapnúť."
+
+msgctxt "#66413"
+msgid "Asking the projector..."
+msgstr "Zisťuje sa od projektora..."
+
+msgctxt "#66414"
+msgid "Signal it receives"
+msgstr "Prijímaný signál"
+
+msgctxt "#66415"
+msgid "Turn off the projector too? Hades did not turn it on. It stays on if you say nothing."
+msgstr "Vypnúť aj projektor? Hades ho nezapol. Ak neodpoviete, zostane zapnutý."
+
+msgctxt "#66416"
+msgid "{0} h"
+msgstr "{0} h"
+
+msgctxt "#66417"
+msgid "Its light has {0} hours."
+msgstr "Jeho svetlo má {0} hodín."
+
+msgctxt "#66418"
+msgid "Its light has {0} hours, close to the {1} that you entered."
+msgstr "Jeho svetlo má {0} hodín, blízko hranice {1}, ktorú ste zadali."
+
+msgctxt "#66419"
+msgid "Its light has {0} hours: it has reached the {1} that you entered."
+msgstr "Jeho svetlo má {0} hodín: dosiahlo hranicu {1}, ktorú ste zadali."
+
+msgctxt "#66420"
+msgid "Turn it on with the PC"
+msgstr "Zapínať s počítačom"
+
+msgctxt "#66421"
+msgid "Turns on the projector when Hades starts, or wakes from sleep. One that is on already is left as it is. The projector must answer to the network in standby: many have a setting for it."
+msgstr "Zapne projektor, keď sa spustí Hades alebo keď sa prebudí zo spánku. Už zapnutý projektor zostane tak, ako je. Projektor musí v pohotovostnom režime odpovedať po sieti: mnohé na to majú nastavenie."
+
+msgctxt "#66422"
+msgid "Turn it off with the PC"
+msgstr "Vypínať s počítačom"
+
+msgctxt "#66423"
+msgid "Turns off the projector when you turn off the PC from Hades, or put it to sleep; not when you restart it. If it was not Hades that turned the projector on, it asks at the TV first, and without an answer the projector stays on. The PC waits some seconds for it, and turns off anyway."
+msgstr "Vypne projektor, keď počítač vypnete z Hades alebo ho uspíte; nie keď ho reštartujete. Ak projektor nezapol Hades, najprv sa to opýta na televízore a bez odpovede zostane projektor zapnutý. Počítač naň pár sekúnd počká a potom sa vypne aj tak."
+
+msgctxt "#66424"
+msgid "Notices of the hours of its light"
+msgstr "Upozornenia na hodiny jeho svetla"
+
+msgctxt "#66425"
+msgid "Asks the projector for the hours of its lamp or laser now and then, while no video plays, and says so every 500 hours, and near the limit below if you write one."
+msgstr "Občas, keď sa neprehráva video, zistí od projektora hodiny lampy alebo lasera a oznámi ich každých 500 hodín a pri hranici nižšie, ak nejakú zadáte."
+
+msgctxt "#66426"
+msgid "Limit of hours"
+msgstr "Hranica hodín"
+
+msgctxt "#66427"
+msgid "The hours at which you want to be told that it is time for a new lamp, as the manual of your projector says. Hades does not know them: enter them here. It tells you 100 hours before, and again when it gets there."
+msgstr "Počet hodín, pri ktorom chcete dostať upozornenie, že je čas na novú lampu, ako uvádza príručka vášho projektora. Hades ho nepozná: zadajte ho sem. Upozorní vás 100 hodín vopred a potom znova, keď sa dosiahne."
+
+msgctxt "#66428"
+msgid "{0} projector: {1}"
+msgstr "Projektor {0}: {1}"
+
+msgctxt "#66429"
+msgid "It does not say"
+msgstr "Neuvádza"
+
+msgctxt "#66430"
+msgid "{0} (not with this picture mode)"
+msgstr "{0} (nie v tomto režime obrazu)"
+
+msgctxt "#66431"
+msgid "Light"
+msgstr "Svetlo"
+
+msgctxt "#66432"
+msgid "Picture"
+msgstr "Obraz"
+
+msgctxt "#66433"
+msgid "Lens"
+msgstr "Objektív"
+
+msgctxt "#66434"
+msgid "On and off"
+msgstr "Zapnutie a vypnutie"
+
+msgctxt "#66435"
+msgid "Change it with the shape of the film"
+msgstr "Meniť podľa tvaru filmu"
+
+msgctxt "#66436"
+msgid "Hades sets the lens memory that you chose for each shape in Settings > System > Projector."
+msgstr "Hades nastaví pamäť objektívu, ktorú ste pre každý tvar vybrali v Nastavenia > Systém > Projektor."
+
+msgctxt "#66437"
+msgid "Move it by hand"
+msgstr "Posúvať ručne"
+
+msgctxt "#66438"
+msgid "Locked until you turn this on, so that nobody moves the lens by accident. It locks itself again two minutes after the last step."
+msgstr "Uzamknuté, kým to nezapnete, aby objektív nikto nepohol omylom. Dve minúty po poslednom kroku sa znova uzamkne."
+
+msgctxt "#66439"
+msgid "A film is playing, and the picture will move on the screen. Your lens memories stay as they are until you save them in the projector. Unlock the lens?"
+msgstr "Prehráva sa film a obraz sa na plátne pohne. Vaše pamäte objektívu zostanú tak, ako sú, kým ich v projektore neuložíte. Odomknúť objektív?"
+
+msgctxt "#66440"
+msgid "Focus"
+msgstr "Zaostrenie"
+
+msgctxt "#66441"
+msgid "Nearer or farther"
+msgstr "Bližšie alebo ďalej"
+
+msgctxt "#66442"
+msgid "Size of the picture"
+msgstr "Veľkosť obrazu"
+
+msgctxt "#66443"
+msgid "Smaller or larger"
+msgstr "Menší alebo väčší"
+
+msgctxt "#66444"
+msgid "Vertical position"
+msgstr "Zvislá poloha"
+
+msgctxt "#66445"
+msgid "Down or up"
+msgstr "Nadol alebo nahor"
+
+msgctxt "#66446"
+msgid "Horizontal position"
+msgstr "Vodorovná poloha"
+
+msgctxt "#66447"
+msgid "Left or right"
+msgstr "Doľava alebo doprava"
+
+msgctxt "#66448"
+msgid "Left and right move the lens one step at once. Hold the button and it goes on."
+msgstr "Vľavo a vpravo posunú objektív vždy o jeden krok. Ak tlačidlo podržíte, posúva sa ďalej."
+
+msgctxt "#66449"
+msgid "Hades sets it by itself when a film of this kind begins. What says «Leave it as it is» stays as the projector has it."
+msgstr "Hades to nastaví sám, keď sa začne film tohto druhu. To, kde je „Nechať tak, ako je“, zostane tak, ako to má projektor."
+
+msgctxt "#66480"
+msgid "Configure how interface sounds are handled, such as menu navigation and important notifications. The sounds that a Blu-ray disc has for its own menu are played with the disc, unless this is \"Never\" or the audio of the disc goes out in passthrough, which nothing can be mixed into."
+msgstr "Nastavenie spracovania zvukov rozhrania, napríklad pri pohybe v ponukách a dôležitých upozorneniach. Zvuky, ktoré má disk Blu-ray pre vlastnú ponuku, sa prehrávajú s diskom, ak toto nie je nastavené na „Nikdy“ a zvuk disku nejde cez passthrough, do ktorého sa nič nedá primiešať."
+
+msgctxt "#66481"
+msgid "Show on {0}"
+msgstr "Zobraziť na {0}"
+
+msgctxt "#66482"
+msgid "Switch display"
+msgstr "Prepnúť displej"
+
+msgctxt "#66483"
+msgid "The picture is on {0} now. Do you see it well? Without an answer it goes back to {1} in {2} seconds."
+msgstr "Obraz je teraz na {0}. Vidíte ho dobre? Bez odpovede sa o {2} s vráti na {1}."
+
+msgctxt "#66484"
+msgid "No other display is connected to the graphics card in use."
+msgstr "K používanej grafickej karte nie je pripojený žiadny ďalší displej."
+
+msgctxt "#66485"
+msgid "{0} did not take the picture. It stays on {1}."
+msgstr "{0} obraz neprijal. Zostáva na {1}."
+
+msgctxt "#66486"
+msgid "Nobody answered on {0}, so the picture is back on {1}."
+msgstr "Na {0} nikto neodpovedal, takže obraz je znova na {1}."
+
+msgctxt "#66487"
+msgid "What is on the screen now stays on this display. A film can switch while it plays, once it has left the menu of its disc."
+msgstr "To, čo je teraz na obrazovke, zostáva na tomto displeji. Film sa dá prepnúť počas prehrávania, keď už opustil ponuku svojho disku."
+
+msgctxt "#66488"
+msgid "A video in 3D stays on its display. Turn 3D off first, then switch."
+msgstr "Video v 3D zostáva na svojom displeji. Najprv vypnite 3D a potom prepnite."
+
+msgctxt "#66520"
+msgid "Smooth the bands of 8-bit SDR videos"
+msgstr "Vyhladzovať pruhy 8-bitových videí SDR"
+
+msgctxt "#66521"
+msgid "Skies, fog and dark walls of SDR videos often show steps of colour: 8 bits have few values, and compression loses some more. Automatic: Hades finds the flat areas with steps and fills in the values between them, never more than half a step away from what the video carries, so detail and grain stay as they are. It works where the screen receives 10 bits, or 8 bits with dither, and it stops by itself if the graphics cannot keep up. HDR videos and native Dolby Vision are never touched."
+msgstr "Obloha, hmla a tmavé steny vo videách SDR často ukazujú farebné stupne: 8 bitov má málo hodnôt a kompresia ďalšie uberie. Automaticky: Hades nájde hladké plochy so stupňami a doplní hodnoty medzi nimi, nikdy viac ako o pol kroku od toho, čo nesie video, takže detaily a zrno zostávajú, ako sú. Funguje tam, kde obrazovka dostáva 10 bitov alebo 8 bitov s ditheringom, a sama sa zastaví, ak grafika nestíha. Videí HDR a natívneho Dolby Vision sa nikdy nedotýka."
+
+msgctxt "#66522"
+msgid "Cleaner colour edges"
+msgstr "Čistejšie farebné hrany"
+
+msgctxt "#66523"
+msgid "Most videos store their colour at half the size of the picture, and enlarging it can leave a faint line of another colour along the edge of saturated objects and text. On: that line is taken out, and nothing else changes; fabrics, textures and thin coloured lines stay as sharp. Dolby Vision is not touched: its specification says how its colour is enlarged. Turn it off only to compare."
+msgstr "Väčšina videí ukladá farbu v polovičnej veľkosti obrazu a jej zväčšenie môže pozdĺž okraja sýtych predmetov a textu zanechať slabú linku inej farby. Zapnuté: táto linka sa odstráni a nič iné sa nemení; látky, textúry a tenké farebné čiary zostávajú rovnako ostré. Dolby Vision sa nedotýka: jeho špecifikácia určuje, ako sa jeho farba zväčšuje. Vypínajte iba na porovnanie."
+
+msgctxt "#66524"
+msgid "Sharpness"
+msgstr "Ostrosť"
+
+msgctxt "#66525"
+msgid "Strengthens the fine detail once the picture has the size of the screen. 0 is the picture as the video has it; with a video of the same size as the screen, any other value moves away from the original. It puts no halos around edges, and it does nothing in native Dolby Vision. It stops by itself if the graphics cannot keep up."
+msgstr "Zosilní jemné detaily, keď už má obraz veľkosť obrazovky. 0 je obraz taký, aký je vo videu; pri videu rovnakej veľkosti ako obrazovka sa každá iná hodnota vzďaľuje od originálu. Nevytvára okolo hrán svetelné lemy a pri natívnom Dolby Vision nerobí nič. Sama sa zastaví, ak grafika nestíha."
+
+msgctxt "#66526"
+msgid "With a picture stretched to fill the screen, the middle keeps a more natural shape and the sides stretch more. Not for native Dolby Vision, nor for videos whose tones Hades maps to the display."
+msgstr "Pri obraze roztiahnutom na celú obrazovku si stred zachová prirodzenejší tvar a boky sa roztiahnu viac. Neplatí pre natívne Dolby Vision ani pre videá, ktorých tóny Hades mapuje na displej."
+
+msgctxt "#66527"
+msgid "SDR"
+msgstr "SDR"
+
+msgctxt "#66528"
+msgid "Bands"
+msgstr "Pruhy"
+
+msgctxt "#66529"
+msgid "Colour edges"
+msgstr "Farebné hrany"
+
+msgctxt "#66530"
+msgid "Stretch"
+msgstr "Roztiahnutie"
+
+msgctxt "#66531"
+msgid "Smoothed"
+msgstr "Vyhladené"
+
+msgctxt "#66532"
+msgid "As they are: 8 bits, no dither"
+msgstr "Bez zmeny: 8 bitov, bez ditheringu"
+
+msgctxt "#66533"
+msgid "Off: slow graphics"
+msgstr "Vypnuté: pomalá grafika"
+
+msgctxt "#66534"
+msgid "Not on this GPU"
+msgstr "Na tomto GPU nie"
+
+msgctxt "#66535"
+msgid "As they are: interlaced"
+msgstr "Bez zmeny: prekladané"
+
+msgctxt "#66536"
+msgid "Cleaned"
+msgstr "Vyčistené"
+
+msgctxt "#66537"
+msgid "More at the sides"
+msgstr "Viac na bokoch"
+
+msgctxt "#66538"
+msgid "Not in native Dolby Vision"
+msgstr "Nie v natívnom Dolby Vision"
+
+msgctxt "#66539"
+msgid "Steps of colour in skies and dark walls. An 8-bit video has too few values for them; Hades fills in the ones between, never more than half a step away from the video."
+msgstr "Farebné stupne na oblohe a tmavých stenách. 8-bitové video má pre ne príliš málo hodnôt; Hades doplní tie medzi nimi, nikdy viac ako o pol kroku od videa."
+
+msgctxt "#66540"
+msgid "Most videos carry their colour at half the size. Enlarging it can leave a faint line along strong edges; here it is taken out, and the detail stays."
+msgstr "Väčšina videí nesie farbu v polovičnej veľkosti. Jej zväčšenie môže pozdĺž výrazných hrán zanechať slabú linku; tu sa odstráni a detaily zostanú."
+
+msgctxt "#66541"
+msgid "How much the fine detail is strengthened after the picture is enlarged. 0 is the picture as the video has it."
+msgstr "Nakoľko sa zosilnia jemné detaily po zväčšení obrazu. 0 je obraz taký, aký je vo videu."
+
+msgctxt "#66560"
+msgid "Room correction"
+msgstr "Korekcia miestnosti"
+
+msgctxt "#66561"
+msgid "Makes up for what your room does to the sound, with a file made with a microphone."
+msgstr "Vyrovnáva to, čo vaša miestnosť robí so zvukom, pomocou súboru vytvoreného s mikrofónom."
+
+msgctxt "#66562"
+msgid "Load a correction from a file"
+msgstr "Načítať korekciu zo súboru"
+
+msgctxt "#66563"
+msgid "A WAV file from REW, or a text file for Convolver"
+msgstr "Súbor WAV z REW alebo textový súbor pre Convolver"
+
+msgctxt "#66564"
+msgid "Turn on room correction"
+msgstr "Zapnúť korekciu miestnosti"
+
+msgctxt "#66565"
+msgid "Turn off room correction"
+msgstr "Vypnúť korekciu miestnosti"
+
+msgctxt "#66566"
+msgid "View the current correction"
+msgstr "Zobraziť aktuálnu korekciu"
+
+msgctxt "#66567"
+msgid "Remove the correction"
+msgstr "Odstrániť korekciu"
+
+msgctxt "#66568"
+msgid "What do I need to make one?"
+msgstr "Čo potrebujem na jej vytvorenie?"
+
+msgctxt "#66569"
+msgid "A measurement microphone and REW, a free program for your computer. REW measures your room, makes the filters and exports them as a WAV file. Copy it to a USB drive and load it here. To go back, turn the correction off or remove it, and the sound is as before."
+msgstr "Merací mikrofón a REW, bezplatný program pre váš počítač. REW zmeria miestnosť, vytvorí filtre a exportuje ich ako súbor WAV. Skopírujte ho na USB disk a načítajte ho tu. Ak sa chcete vrátiť, korekciu vypnite alebo odstráňte a zvuk bude ako predtým."
+
+msgctxt "#66570"
+msgid "Use this correction"
+msgstr "Použiť túto korekciu"
+
+msgctxt "#66571"
+msgid "Everything plays {0} dB lower, so that nothing gets louder than before."
+msgstr "Všetko hrá o {0} dB tichšie, aby nič neznelo hlasnejšie ako predtým."
+
+msgctxt "#66572"
+msgid "Filter of {0} points at {1} kHz"
+msgstr "Filter s {0} bodmi pri {1} kHz"
+
+msgctxt "#66573"
+msgid "Plays as it is"
+msgstr "Hrá tak, ako je"
+
+msgctxt "#66574"
+msgid "Adds {0} ms of delay"
+msgstr "Pridáva oneskorenie {0} ms"
+
+msgctxt "#66575"
+msgid "Made for {0}"
+msgstr "Vytvorené pre {0}"
+
+msgctxt "#66576"
+msgid "This file cannot be read. Choose one on a local drive, up to 64 MB."
+msgstr "Tento súbor sa nedá prečítať. Vyberte súbor na miestnom disku, najviac 64 MB."
+
+msgctxt "#66577"
+msgid "The filters are longer than {0} seconds. Export shorter ones."
+msgstr "Filtre sú dlhšie ako {0} sekúnd. Exportujte kratšie."
+
+msgctxt "#66578"
+msgid "This kind of WAV file cannot be used. Export it from REW as 32-bit float."
+msgstr "Tento druh súboru WAV sa nedá použiť. Exportujte ho z REW ako 32-bit float."
+
+msgctxt "#66579"
+msgid "The file is incomplete or damaged. Export it again."
+msgstr "Súbor je neúplný alebo poškodený. Exportujte ho znova."
+
+msgctxt "#66580"
+msgid "This file is silent: there is no filter in it."
+msgstr "Tento súbor je tichý: nie je v ňom žiadny filter."
+
+msgctxt "#66581"
+msgid "It is not clear which speaker each channel is for. Use a WAV file with 1, 2, 6 or 8 channels."
+msgstr "Nie je jasné, pre ktorý reproduktor je ktorý kanál. Použite súbor WAV s 1, 2, 6 alebo 8 kanálmi."
+
+msgctxt "#66582"
+msgid "Check line {0} of the file."
+msgstr "Skontrolujte riadok {0} súboru."
+
+msgctxt "#66583"
+msgid "The file {0}, named on line {1}, is missing or cannot be used. Keep it in the same folder."
+msgstr "Súbor {0}, uvedený v riadku {1}, chýba alebo sa nedá použiť. Majte ho v rovnakom priečinku."
+
+msgctxt "#66584"
+msgid "This file has no filter for the speakers of this output."
+msgstr "Tento súbor nemá filter pre reproduktory tohto výstupu."
+
+msgctxt "#66585"
+msgid "At {0} kHz it needs more than this PC can give, so the sound plays without it. Try a shorter filter."
+msgstr "Pri {0} kHz potrebuje viac, ako tento počítač dokáže, takže zvuk hrá bez nej. Skúste kratší filter."
+
+msgctxt "#66586"
+msgid "It is now off, because this PC could not keep up with it. Try a shorter filter."
+msgstr "Teraz je vypnutá, pretože tento počítač s ňou nestíhal. Skúste kratší filter."
+
+msgctxt "#66587"
+msgid "The sound stays in step with the picture"
+msgstr "Zvuk zostáva v súlade s obrazom"
+
+msgctxt "#66588"
+msgid "Other sample rates are converted from these"
+msgstr "Ostatné vzorkovacie frekvencie sa prevádzajú z týchto"
+
+msgctxt "#66589"
+msgid "With the sound of: {0}"
+msgstr "So zvukom: {0}"
+
+msgctxt "#66590"
+msgid "Dolby Vision at 1080p"
+msgstr "Dolby Vision v 1080p"
+
+msgctxt "#66591"
+msgid "For a display or a connection that has Dolby Vision but no 4K mode at the rate of the video: the video goes out as Dolby Vision at 1920x1080. Where there is a 4K mode, it is used, as always. When you turn this on, a test pattern plays for a few seconds and you are asked whether you see it well. If the screen stays dark, do nothing: everything goes back by itself and this stays off. Your Yes is kept for this display only. It has not been tried on a real display yet."
+msgstr "Pre displej alebo pripojenie, ktoré má Dolby Vision, ale nemá režim 4K pri frekvencii videa: video ide ako Dolby Vision v 1920x1080. Kde režim 4K existuje, použije sa ako vždy. Po zapnutí sa na pár sekúnd prehrá testovací obrazec a systém sa opýta, či ho vidíte dobre. Ak obrazovka zostane tmavá, nerobte nič: všetko sa samo vráti a voľba zostane vypnutá. Vaše Áno sa uchová iba pre tento displej. Na skutočnom displeji to ešte nebolo vyskúšané."
+
+msgctxt "#66592"
+msgid "A Dolby Vision test pattern will play at 1080p for a few seconds.[CR][CR]If you see it with its colours right, choose Yes when asked. If the screen stays dark or the colours look wrong, do nothing: everything goes back by itself."
+msgstr "Na pár sekúnd sa prehrá testovací obrazec Dolby Vision v 1080p.[CR][CR]Ak ho vidíte so správnymi farbami, po otázke vyberte Áno. Ak obrazovka zostane tmavá alebo farby vyzerajú zle, nerobte nič: všetko sa samo vráti."
+
+msgctxt "#66593"
+msgid "Setting up Dolby Vision at 1080p. The screen may go dark for a moment: the picture comes back by itself."
+msgstr "Nastavuje sa Dolby Vision v 1080p. Obrazovka môže na chvíľu zhasnúť: obraz sa vráti sám."
+
+msgctxt "#66594"
+msgid "Do you see the test pattern, with its colours right?[CR]Yes keeps Dolby Vision at 1080p on for this display. Without an answer, everything goes back in 15 seconds."
+msgstr "Vidíte testovací obrazec so správnymi farbami?[CR]Áno ponechá Dolby Vision v 1080p zapnuté pre tento displej. Bez odpovede sa o 15 sekúnd všetko vráti."
+
+msgctxt "#66595"
+msgid "Dolby Vision at 1080p is on for this display"
+msgstr "Dolby Vision v 1080p je pre tento displej zapnuté"
+
+msgctxt "#66596"
+msgid "It stays off, and everything is as before"
+msgstr "Zostáva vypnuté a všetko je ako predtým"
+
+msgctxt "#66597"
+msgid "This TV input is not offering standard Dolby Vision now, which is the kind that goes out at 1080p. On many TVs it comes back when the input leaves its game mode. Then turn this on again."
+msgstr "Tento vstup televízora teraz neponúka štandardné Dolby Vision, čo je druh, ktorý ide v 1080p. Na mnohých televízoroch sa vráti, keď vstup opustí herný režim. Potom to znova zapnite."
+
+msgctxt "#66598"
+msgid "There is no 1080p mode to use now. If the whitelist (Settings > System > Display) has modes chosen, add the 1080p ones to it and turn this on again."
+msgstr "Teraz nie je k dispozícii žiadny režim 1080p. Ak sú v zozname povolených režimov (Nastavenia > Systém > Displej) vybrané režimy, pridajte doň režimy 1080p a zapnite to znova."
+
+msgctxt "#66599"
+msgid "Dolby Vision at 1080p did not go out this time (the player information says: {0}). Everything is as before, and the log says more."
+msgstr "Dolby Vision v 1080p tentoraz nevyšlo (informácie o prehrávači uvádzajú: {0}). Všetko je ako predtým a viac je v protokole."
+
+msgctxt "#66600"
+msgid "HDR10+ over DisplayPort"
+msgstr "HDR10+ cez DisplayPort"
+
+msgctxt "#66601"
+msgid "For a TV that takes HDR10+ and is connected through an adapter, a USB-C hub or the HDMI port of a mini PC: HDR10+ videos go out with their metadata for each scene. Without this they go out as HDR10, as always. When you turn this on, a test pattern plays for a few seconds and you are asked whether you see it well. If the screen stays dark, do nothing: everything goes back by itself and this stays off. Your Yes is kept for this display only. It has not been tried on a real display yet."
+msgstr "Pre televízor, ktorý prijíma HDR10+ a je pripojený cez adaptér, rozbočovač USB-C alebo port HDMI mini počítača: videá HDR10+ idú s metadátami pre každú scénu. Bez toho idú ako HDR10, ako vždy. Po zapnutí sa na pár sekúnd prehrá testovací obrazec a systém sa opýta, či ho vidíte dobre. Ak obrazovka zostane tmavá, nerobte nič: všetko sa samo vráti a voľba zostane vypnutá. Vaše Áno sa uchová iba pre tento displej. Na skutočnom displeji to ešte nebolo vyskúšané."
+
+msgctxt "#66602"
+msgid "An HDR10+ test pattern will play for a few seconds.[CR][CR]If you see it with its colours right, choose Yes when asked. If the screen stays dark or the colours look wrong, do nothing: everything goes back by itself."
+msgstr "Na pár sekúnd sa prehrá testovací obrazec HDR10+.[CR][CR]Ak ho vidíte so správnymi farbami, po otázke vyberte Áno. Ak obrazovka zostane tmavá alebo farby vyzerajú zle, nerobte nič: všetko sa samo vráti."
+
+msgctxt "#66603"
+msgid "Setting up HDR10+. The screen may go dark for a moment: the picture comes back by itself."
+msgstr "Nastavuje sa HDR10+. Obrazovka môže na chvíľu zhasnúť: obraz sa vráti sám."
+
+msgctxt "#66604"
+msgid "Do you see the test pattern, with its colours right? If your TV shows the kind of signal, it should say HDR10+.[CR]Yes keeps HDR10+ on for this display. Without an answer, everything goes back in 15 seconds."
+msgstr "Vidíte testovací obrazec so správnymi farbami? Ak váš televízor zobrazuje druh signálu, mal by uvádzať HDR10+.[CR]Áno ponechá HDR10+ zapnuté pre tento displej. Bez odpovede sa o 15 sekúnd všetko vráti."
+
+msgctxt "#66605"
+msgid "HDR10+ is on for this display"
+msgstr "HDR10+ je pre tento displej zapnuté"
+
+msgctxt "#66606"
+msgid "The test pattern went out as HDR10, without HDR10+, so there was nothing to judge. This stays off and your HDR videos look as before. Reason, for a report: {:s}"
+msgstr "Testovací obrazec išiel ako HDR10, bez HDR10+, takže nebolo čo posúdiť. Voľba zostáva vypnutá a videá HDR vyzerajú ako predtým. Dôvod pre hlásenie: {:s}"
+
+msgctxt "#66607"
+msgid "This connection sends HDR10+ by itself, or the display does not say now that it takes it. Your HDR videos go on as they are."
+msgstr "Toto pripojenie posiela HDR10+ samo alebo displej teraz neuvádza, že ho prijíma. Videá HDR idú ďalej tak, ako sú."
+
+msgctxt "#66608"
+msgid "Try Dolby Vision on this display"
+msgstr "Vyskúšať Dolby Vision na tomto displeji"
+
+msgctxt "#66609"
+msgid "Your display says that it has Dolby Vision, in a form that LibreELEC Hades does not know yet. This sends it the standard form, which it may well show. When you turn this on, a test pattern plays for a few seconds and you are asked whether you see it well. If the screen stays dark, do nothing: everything goes back by itself and this stays off. Your Yes is kept for this display only, and Dolby Vision videos then go out as Dolby Vision, up to 4K at 30 Hz. It has not been tried on a real display yet."
+msgstr "Váš displej uvádza, že má Dolby Vision v podobe, ktorú LibreELEC Hades zatiaľ nepozná. Táto voľba mu pošle štandardnú podobu, ktorú možno zobrazí. Po zapnutí sa na pár sekúnd prehrá testovací obrazec a systém sa opýta, či ho vidíte dobre. Ak obrazovka zostane tmavá, nerobte nič: všetko sa samo vráti a voľba zostane vypnutá. Vaše Áno sa uchová iba pre tento displej a videá Dolby Vision potom pôjdu ako Dolby Vision, do 4K pri 30 Hz. Na skutočnom displeji to ešte nebolo vyskúšané."
+
+msgctxt "#66610"
+msgid "A Dolby Vision test pattern will play on this display for a few seconds.[CR][CR]If you see it with its colours right, choose Yes when asked. If the screen stays dark or the colours look wrong, do nothing: everything goes back by itself."
+msgstr "Na tomto displeji sa na pár sekúnd prehrá testovací obrazec Dolby Vision.[CR][CR]Ak ho vidíte so správnymi farbami, po otázke vyberte Áno. Ak obrazovka zostane tmavá alebo farby vyzerajú zle, nerobte nič: všetko sa samo vráti."
+
+msgctxt "#66611"
+msgid "Setting up Dolby Vision. The screen may go dark for a moment: the picture comes back by itself."
+msgstr "Nastavuje sa Dolby Vision. Obrazovka môže na chvíľu zhasnúť: obraz sa vráti sám."
+
+msgctxt "#66612"
+msgid "Do you see the test pattern, with its colours right? If your TV shows the kind of signal, it should say Dolby Vision.[CR]Yes keeps Dolby Vision on for this display. Without an answer, everything goes back in 15 seconds."
+msgstr "Vidíte testovací obrazec so správnymi farbami? Ak váš televízor zobrazuje druh signálu, mal by uvádzať Dolby Vision.[CR]Áno ponechá Dolby Vision zapnuté pre tento displej. Bez odpovede sa o 15 sekúnd všetko vráti."
+
+msgctxt "#66613"
+msgid "Dolby Vision is on for this display"
+msgstr "Dolby Vision je pre tento displej zapnuté"
+
+msgctxt "#66614"
+msgid "Dolby Vision did not go out this time (the player information says: {0}). Everything is as before, and the log says more."
+msgstr "Dolby Vision tentoraz nevyšlo (informácie o prehrávači uvádzajú: {0}). Všetko je ako predtým a viac je v protokole."
+
+msgctxt "#66615"
+msgid "There is nothing to try now: this display already gets the Dolby Vision that it says it takes, or native Dolby Vision output is off. Your videos go on as they are."
+msgstr "Teraz nie je čo skúšať: tento displej už dostáva Dolby Vision, o ktorom uvádza, že ho prijíma, alebo je natívny výstup Dolby Vision vypnutý. Videá idú ďalej tak, ako sú."
+
+msgctxt "#66616"
+msgid "It works. Do you want to save a short report, so that a later version of LibreELEC Hades can know displays like yours by itself?[CR][CR]It says the maker and the model of the display, what the display declares of Dolby Vision, your graphics driver and that you saw the pattern. It has no serial number and nothing about you. Nothing is sent: it is a file that you see next, and you decide whether to share it."
+msgstr "Funguje to. Chcete uložiť krátke hlásenie, aby neskoršia verzia LibreELEC Hades vedela sama rozpoznať displeje ako váš?[CR][CR]Uvádza výrobcu a model displeja, čo displej deklaruje o Dolby Vision, váš grafický ovládač a to, že ste videli obrazec. Neobsahuje sériové číslo ani nič o vás. Nič sa neodosiela: je to súbor, ktorý uvidíte hneď potom, a sami sa rozhodnete, či ho budete zdieľať."
+
 msgctxt "#66630"
 msgid "It is still in use and was not removed"
 msgstr "Stále sa používa a nebolo odobraté"
+
+msgctxt "#66631"
+msgid "There is room for {0:d} folders on Home and in Hades search. Remove one to add another."
+msgstr "Na Domove a vo vyhľadávaní Hades je miesto pre {0:d} priečinkov. Ak chcete pridať ďalší, jeden odstráňte."
+
+msgctxt "#66634"
+msgid "HDR10, not HDR10+"
+msgstr "HDR10, nie HDR10+"
+
+msgctxt "#66635"
+msgid "This display has no HDR10+, so it gets the HDR10 picture that the film also carries."
+msgstr "Tento displej nemá HDR10+, takže dostáva obraz HDR10, ktorý film tiež obsahuje."
+
+msgctxt "#66636"
+msgid "This output of the PC does not send HDR10+, so the display gets the HDR10 picture that the film also carries."
+msgstr "Tento výstup počítača neposiela HDR10+, takže displej dostáva obraz HDR10, ktorý film tiež obsahuje."
+
+msgctxt "#66637"
+msgid "HDR10+ is off on DisplayPort outputs, the one behind the HDMI port of many mini PCs included: the display gets HDR10."
+msgstr "HDR10+ je na výstupoch DisplayPort vypnuté, vrátane toho za portom HDMI mnohých mini počítačov: displej dostáva HDR10."
+
+msgctxt "#66638"
+msgid "NVIDIA graphics do not send HDR10+ with a 3D picture, so the display gets the HDR10 picture that the film also carries."
+msgstr "Grafiky NVIDIA neposielajú HDR10+ s 3D obrazom, takže displej dostáva obraz HDR10, ktorý film tiež obsahuje."
+
+msgctxt "#66639"
+msgid "This film has a later version of HDR10+ than this display, which gets the HDR10 picture that the film also carries."
+msgstr "Tento film má novšiu verziu HDR10+ ako tento displej, ktorý dostáva obraz HDR10, ktorý film tiež obsahuje."
+
+msgctxt "#66640"
+msgid "This display takes Dolby Vision, which can carry the brightness data of each scene: \"Play HDR10+ videos as Dolby Vision\"."
+msgstr "Tento displej prijíma Dolby Vision, ktoré dokáže niesť údaje o jase každej scény: „Prehrávať videá HDR10+ ako Dolby Vision“."
+
+msgctxt "#66641"
+msgid "You can try it: \"HDR10+ over DisplayPort\" in Settings > System > Display (Expert level)."
+msgstr "Môžete to skúsiť: „HDR10+ cez DisplayPort“ v Nastavenia > Systém > Displej (úroveň Expert)."
+
+msgctxt "#66650"
+msgid "Equalizer for {0}"
+msgstr "Ekvalizér pre {0}"
+
+msgctxt "#66651"
+msgid "General equalizer"
+msgstr "Všeobecný ekvalizér"
+
+msgctxt "#66652"
+msgid "Use a separate equalizer for {0}"
+msgstr "Použiť samostatný ekvalizér pre {0}"
+
+msgctxt "#66653"
+msgid "Go back to the general equalizer"
+msgstr "Vrátiť sa k všeobecnému ekvalizéru"
+
+msgctxt "#66654"
+msgid "{0} will use the general equalizer again. Its separate one will be deleted."
+msgstr "{0} bude znova používať všeobecný ekvalizér. Jeho samostatný sa odstráni."
+
+msgctxt "#66655"
+msgid "Use these filters"
+msgstr "Použiť tieto filtre"
+
+msgctxt "#66656"
+msgid "Import filters for {0}"
+msgstr "Importovať filtre pre {0}"
+
+msgctxt "#66657"
+msgid "Filters: {0}   Preamp: {1} dB"
+msgstr "Filtre: {0}   Predzosilnenie: {1} dB"
+
+msgctxt "#66658"
+msgid "The subwoofer channel plays 10 dB louder (the usual way)"
+msgstr "Kanál subwoofera hrá o 10 dB hlasnejšie (bežný spôsob)"
+
+msgctxt "#66659"
+msgid "This output has no subwoofer, so every speaker keeps its bass."
+msgstr "Tento výstup nemá subwoofer, takže každý reproduktor si ponecháva svoje basy."
+
+msgctxt "#66660"
+msgid "Show picture-in-picture commentary"
+msgstr "Zobrazovať komentár v obraze v obraze"
+
+msgctxt "#66661"
+msgid "Some Blu-ray discs have a commentary with video: a small window over the film, with its own sound. You turn it on in the menu of the disc, or with the commentary button of the video controls. When off, the film plays without it. The change applies to the next disc that you play."
+msgstr "Niektoré disky Blu-ray majú komentár s videom: malé okno cez film s vlastným zvukom. Zapína sa v ponuke disku alebo tlačidlom komentára v ovládaní videa. Keď je voľba vypnutá, film sa prehráva bez neho. Zmena sa prejaví pri ďalšom disku, ktorý prehráte."
+
+msgctxt "#66662"
+msgid "Decode the film's sound to hear the commentary"
+msgstr "Dekódovať zvuk filmu, aby bolo počuť komentár"
+
+msgctxt "#66663"
+msgid "For receivers and sound bars that get the film's sound untouched (passthrough). When on, that sound is decoded here while a commentary is on, so that you hear both, and it goes untouched again when the commentary ends. When off, it always goes untouched, and only the window of the commentary is shown."
+msgstr "Pre receivery a soundbary, ktoré dostávajú zvuk filmu nedotknutý (passthrough). Keď je voľba zapnutá, tento zvuk sa počas komentára dekóduje tu, takže počujete oboje, a po skončení komentára ide znova nedotknutý. Keď je vypnutá, vždy ide nedotknutý a zobrazí sa iba okno komentára."
+
+msgctxt "#66664"
+msgid "Commentary"
+msgstr "Komentár"
+
+msgctxt "#66665"
+msgid "To hear it: Settings > Player > Discs"
+msgstr "Ak ho chcete počuť: Nastavenia > Prehrávač > Disky"
+
+msgctxt "#66666"
+msgid "Commentary: no sound"
+msgstr "Komentár: bez zvuku"
+
+msgctxt "#66667"
+msgid "Picture-in-picture commentary"
+msgstr "Komentár v obraze v obraze"
+
+msgctxt "#66668"
+msgid "{0:d} of {1:d}"
+msgstr "{0:d} z {1:d}"
+
+msgctxt "#66669"
+msgid "Window and sound"
+msgstr "Okno a zvuk"
+
+msgctxt "#66670"
+msgid "Window"
+msgstr "Okno"
+
+msgctxt "#66671"
+msgid "Sound"
+msgstr "Zvuk"
+
+msgctxt "#66672"
+msgid "Window, no sound (passthrough)"
+msgstr "Okno, bez zvuku (passthrough)"
+
+msgctxt "#66673"
+msgid "Sound only (to keep the film smooth)"
+msgstr "Iba zvuk (aby film zostal plynulý)"
+
+msgctxt "#66674"
+msgid "There is none at this point of the disc"
+msgstr "V tomto mieste disku žiadny nie je"
+
+msgctxt "#66675"
+msgid "Not allowed at this point of the disc"
+msgstr "V tomto mieste disku nie je povolený"
+
+msgctxt "#66676"
+msgid "Turn it on: Settings > Player > Discs"
+msgstr "Zapnite ho: Nastavenia > Prehrávač > Disky"
+
+msgctxt "#66677"
+msgid "It could not be read from the disc"
+msgstr "Nepodarilo sa ho prečítať z disku"
+
+msgctxt "#66700"
+msgid "Equalizer, room and speakers"
+msgstr "Ekvalizér, miestnosť a reproduktory"
+
+msgctxt "#66701"
+msgid "Tune the sound to your speakers and your room: filters, room correction, and the size, level and distance of each speaker. It works on the sound that this PC decodes. Passthrough audio reaches your receiver unchanged."
+msgstr "Prispôsobte zvuk svojim reproduktorom a miestnosti: filtre, korekcia miestnosti a veľkosť, úroveň a vzdialenosť každého reproduktora. Pôsobí na zvuk, ktorý dekóduje tento počítač. Zvuk cez passthrough sa dostane do receivera nezmenený."
+
+msgctxt "#66702"
+msgid "Filters for each speaker, from a text file"
+msgstr "Filtre pre každý reproduktor z textového súboru"
+
+msgctxt "#66703"
+msgid "Speakers"
+msgstr "Reproduktory"
+
+msgctxt "#66704"
+msgid "Size, level and distance of each one, for when no receiver takes care of it"
+msgstr "Veľkosť, úroveň a vzdialenosť každého z nich, keď sa o to nestará receiver"
+
+msgctxt "#66705"
+msgid "When does this work?"
+msgstr "Kedy to funguje?"
+
+msgctxt "#66706"
+msgid "It works on the sound that this PC decodes: music, TV, and films too when passthrough is off. Dolby and DTS sound in passthrough goes to your receiver as it is. To use this with every film, turn off \"{0}\" in these settings. Dolby Atmos and DTS:X then play as surround sound, without their height effects."
+msgstr "Pôsobí na zvuk, ktorý dekóduje tento počítač: hudbu, televíziu a tiež filmy, keď je passthrough vypnutý. Zvuk Dolby a DTS cez passthrough ide do receivera tak, ako je. Ak to chcete používať pri každom filme, vypnite v týchto nastaveniach „{0}“. Dolby Atmos a DTS:X potom hrajú ako priestorový zvuk, bez výškových efektov."
+
+msgctxt "#66707"
+msgid "What plays now is in passthrough, so none of this changes it."
+msgstr "To, čo teraz hrá, ide cez passthrough, takže nič z toho ho nemení."
+
+msgctxt "#66708"
+msgid "Use these speaker settings"
+msgstr "Použiť tieto nastavenia reproduktorov"
+
+msgctxt "#66709"
+msgid "The saved speaker settings cannot be read. Set them again."
+msgstr "Uložené nastavenia reproduktorov sa nedajú prečítať. Nastavte ich znova."
+
+msgctxt "#66710"
+msgid "Large: it plays all of its bass"
+msgstr "Veľký: hrá všetky svoje basy"
+
+msgctxt "#66711"
+msgid "Small: the subwoofer plays below {0} Hz"
+msgstr "Malý: subwoofer hrá pod {0} Hz"
+
+msgctxt "#66712"
+msgid "Front speakers"
+msgstr "Predné reproduktory"
+
+msgctxt "#66713"
+msgid "Centre speaker"
+msgstr "Stredný reproduktor"
+
+msgctxt "#66714"
+msgid "Side speakers"
+msgstr "Bočné reproduktory"
+
+msgctxt "#66715"
+msgid "Rear speakers"
+msgstr "Zadné reproduktory"
+
+msgctxt "#66716"
+msgid "Level"
+msgstr "Úroveň"
+
+msgctxt "#66717"
+msgid "Distance to your seat"
+msgstr "Vzdialenosť od vášho miesta"
+
+msgctxt "#66718"
+msgid "Test sound"
+msgstr "Testovací zvuk"
+
+msgctxt "#66719"
+msgid "Test every speaker, one after another"
+msgstr "Otestovať všetky reproduktory jeden po druhom"
+
+msgctxt "#66720"
+msgid "Stop what is playing to hear the test sound."
+msgstr "Ak chcete počuť testovací zvuk, zastavte prehrávanie."
+
+msgctxt "#66721"
+msgid "Set all speakers back to normal"
+msgstr "Vrátiť všetky reproduktory do normálu"
+
+msgctxt "#66722"
+msgid "Front left"
+msgstr "Predný ľavý"
+
+msgctxt "#66723"
+msgid "Front right"
+msgstr "Predný pravý"
+
+msgctxt "#66724"
+msgid "Centre"
+msgstr "Stredný"
+
+msgctxt "#66725"
+msgid "Subwoofer"
+msgstr "Subwoofer"
+
+msgctxt "#66726"
+msgid "Side left"
+msgstr "Bočný ľavý"
+
+msgctxt "#66727"
+msgid "Side right"
+msgstr "Bočný pravý"
+
+msgctxt "#66728"
+msgid "Rear left"
+msgstr "Zadný ľavý"
+
+msgctxt "#66729"
+msgid "Rear right"
+msgstr "Zadný pravý"
+
+msgctxt "#66730"
+msgid "The picture is SDR but goes out inside HDR: what is set for the SDR of your display is not used"
+msgstr "Obraz je SDR, ale vychádza v HDR: nepoužíva sa to, čo je nastavené pre SDR vášho displeja"
+
+msgctxt "#66731"
+msgid "Your display, by hand"
+msgstr "Váš displej, ručne"
+
+msgctxt "#66732"
+msgid "Fine adjustment for SDR"
+msgstr "Jemné doladenie pre SDR"
+
+msgctxt "#66733"
+msgid "Black, white, gamma, red, green, blue, temperature and tint, in finer steps than those of a TV, for the SDR that goes out: SDR films, and HDR ones on a display without HDR. It is kept for each display and is the same for every film. With all of it at 0 the picture is as Hades makes it."
+msgstr "Čierna, biela, gama, červená, zelená, modrá, teplota a odtieň, v jemnejších krokoch ako na televízore, pre SDR, ktoré vychádza von: filmy SDR a filmy HDR na displeji bez HDR. Uchováva sa pre každý displej a platí rovnako pre každý film. Keď je všetko na 0, obraz je taký, ako ho vytvára Hades."
+
+msgctxt "#66734"
+msgid "Fine adjustment for HDR"
+msgstr "Jemné doladenie pre HDR"
+
+msgctxt "#66735"
+msgid "The same for the HDR that Hades maps to your display: a display has another mode for it, and what is right for one is not for the other. It is kept for each display. It does not act on Dolby Vision that goes out natively, nor on HDR that the TV adapts by itself: there the TV makes the picture."
+msgstr "To isté pre HDR, ktoré Hades mapuje na váš displej: displej má preň iný režim a čo je správne pre jeden, nie je správne pre druhý. Uchováva sa pre každý displej. Nepôsobí na Dolby Vision, ktoré ide natívne, ani na HDR, ktoré si prispôsobuje televízor sám: tam obraz tvorí televízor."
+
+msgctxt "#66736"
+msgid "Table of greys for SDR"
+msgstr "Tabuľka odtieňov sivej pre SDR"
+
+msgctxt "#66737"
+msgid "A file with a curve for red, another for green and another for blue, as a calibration program makes it with a meter: .cal, a one-dimensional .cube or a .clf. It goes after the 3D LUT, and both can be used at once. It is kept for each display."
+msgstr "Súbor s krivkou pre červenú, ďalšou pre zelenú a ďalšou pre modrú, ako ho vytvára kalibračný program s meracím prístrojom: .cal, jednorozmerný .cube alebo .clf. Použije sa po 3D LUT a obe sa dajú používať naraz. Uchováva sa pre každý displej."
+
+msgctxt "#66738"
+msgid "Table of greys for HDR"
+msgstr "Tabuľka odtieňov sivej pre HDR"
+
+msgctxt "#66739"
+msgid "The colours of your display, measured"
+msgstr "Farby vášho displeja, zmerané"
+
+msgctxt "#66740"
+msgid "For a display that was measured: the x and the y of its red, green, blue and white. Where Hades maps a film, no colour then goes past what your display can show. Left empty, Hades uses the colours that its settings or the display itself give. It is kept for each display."
+msgstr "Pre zmeraný displej: x a y jeho červenej, zelenej, modrej a bielej. Tam, kde Hades mapuje film, potom žiadna farba nepresiahne to, čo váš displej dokáže zobraziť. Ak zostane prázdne, Hades použije farby, ktoré udávajú jeho nastavenia alebo samotný displej. Uchováva sa pre každý displej."
+
+msgctxt "#66741"
+msgid "The film, to your taste"
+msgstr "Film podľa vášho vkusu"
+
+msgctxt "#66742"
+msgid "Where the highlights start to be compressed"
+msgstr "Kde sa začnú stláčať svetlá"
+
+msgctxt "#66743"
+msgid "A film brighter than your display has to be compressed. Lower: earlier, with more detail left in the highlights and a dimmer picture. Higher: later, with the picture as bright as it was mastered up to further up, and less detail in the highlights. A scene that fits in your display is not touched."
+msgstr "Film jasnejší ako váš displej sa musí stlačiť. Nižšie: skôr, s viac detailmi vo svetlách a tmavším obrazom. Vyššie: neskôr, s obrazom jasným tak, ako bol vytvorený, až po vyššie úrovne, a s menej detailmi vo svetlách. Scény, ktoré sa do displeja zmestia, sa nemenia."
+
+msgctxt "#66744"
+msgid "Highlights"
+msgstr "Svetlá"
+
+msgctxt "#66745"
+msgid "The light just under the maximum. Lower: the highlights are further apart from each other, with more detail. Higher: they are brighter. The maximum does not move."
+msgstr "Svetlo tesne pod maximom. Nižšie: svetlá sú od seba viac odlíšené, s viac detailmi. Vyššie: sú jasnejšie. Maximum sa nemení."
+
+msgctxt "#66746"
+msgid "Midtones"
+msgstr "Stredné tóny"
+
+msgctxt "#66747"
+msgid "The light of faces and rooms, darker or brighter. Black and the maximum do not move."
+msgstr "Svetlo tvárí a miestností, tmavšie alebo jasnejšie. Čierna a maximum sa nemenia."
+
+msgctxt "#66748"
+msgid "Shadows"
+msgstr "Tiene"
+
+msgctxt "#66749"
+msgid "What is almost black, more hidden or easier to see. Black itself stays black."
+msgstr "To, čo je takmer čierne, viac skryté alebo lepšie viditeľné. Samotná čierna zostáva čierna."
+
+msgctxt "#66750"
+msgid "Colour of the highlights"
+msgstr "Farba svetiel"
+
+msgctxt "#66751"
+msgid "Lower: the brightest lights go to white, as film does. Higher: they keep more of their own colour. It acts only in the scenes that do not fit in your display."
+msgstr "Nižšie: najjasnejšie svetlá prechádzajú do bielej, ako na filmovom páse. Vyššie: zachovávajú si viac vlastnej farby. Pôsobí iba v scénach, ktoré sa na váš displej nezmestia."
+
+msgctxt "#66752"
+msgid "Time to follow a brighter scene"
+msgstr "Čas prispôsobenia jasnejšej scéne"
+
+msgctxt "#66753"
+msgid "Within a scene of HDR10 that is measured, how long the picture takes to settle when something brighter appears. At once is the most faithful; a cut to another scene is always followed at once."
+msgstr "Koľko trvá, kým sa obraz ustáli v meranej scéne HDR10, keď sa objaví niečo jasnejšie. Ihneď je najvernejšie; na strih do inej scény sa vždy reaguje ihneď."
+
+msgctxt "#66754"
+msgid "Time to follow a dimmer scene"
+msgstr "Čas prispôsobenia tmavšej scéne"
+
+msgctxt "#66755"
+msgid "How long it takes to open up again when that light goes away within the same scene. As Hades does it, it waits for the next scene, so that nothing is seen to move."
+msgstr "Koľko trvá, kým sa obraz znova otvorí, keď to svetlo v tej istej scéne zmizne. Tak, ako to robí Hades, čaká sa na ďalšiu scénu, aby nebolo vidieť, že sa niečo hýbe."
+
+msgctxt "#66756"
+msgid "Maximum light of the film"
+msgstr "Maximálne svetlo filmu"
+
+msgctxt "#66757"
+msgid "For an HDR10 film whose data say less or more than it has. By default, what the film says, or what is measured in each scene. If less is typed than the film has, what passes it is lost."
+msgstr "Pre film HDR10, ktorého údaje uvádzajú menej alebo viac, ako má. Predvolene to, čo uvádza film, alebo to, čo sa nameria v každej scéne. Ak zadáte menej, ako film má, to, čo to presahuje, sa stratí."
+
+msgctxt "#66758"
+msgid "Your curve"
+msgstr "Vaša krivka"
+
+msgctxt "#66759"
+msgid "One of the curves drawn on the Hades page of your phone or computer. Some correct the automatic curve of each scene and others replace it. Black, the maximum of your display and the order of the lights are always kept."
+msgstr "Jedna z kriviek nakreslených na stránke Hades vo vašom telefóne alebo počítači. Niektoré upravujú automatickú krivku každej scény, iné ju nahrádzajú. Čierna, maximum displeja a poradie jasov sa vždy zachovajú."
+
+msgctxt "#66760"
+msgid "The automatic one"
+msgstr "Automatická"
+
+msgctxt "#66761"
+msgid "What the film says"
+msgstr "To, čo uvádza film"
+
+msgctxt "#66762"
+msgid "At once"
+msgstr "Ihneď"
+
+msgctxt "#66763"
+msgid "Not until the next scene"
+msgstr "Až pri ďalšej scéne"
+
+msgctxt "#66764"
+msgid "{0:.1f} s"
+msgstr "{0:.1f} s"
+
+msgctxt "#66765"
+msgid "{0:+d} %"
+msgstr "{0:+d} %"
+
+msgctxt "#66766"
+msgid "{0:+d}°"
+msgstr "{0:+d}°"
+
+msgctxt "#66767"
+msgid "Saturation"
+msgstr "Sýtosť"
+
+msgctxt "#66768"
+msgid "How strong the colours of the film are, greys and whites aside: those never change. At the lowest the film is in black and white. No colour goes past what your display can show."
+msgstr "Sila farieb filmu okrem sivej a bielej: tie sa nikdy nemenia. Na najnižšej hodnote je film čiernobiely. Žiadna farba nepresiahne to, čo váš displej dokáže zobraziť."
+
+msgctxt "#66769"
+msgid "Hue"
+msgstr "Odtieň farieb"
+
+msgctxt "#66770"
+msgid "It turns all the colours at once: reds towards orange and greens towards blue, or the other way round. Greys and whites do not change."
+msgstr "Otočí všetky farby naraz: červené smerom k oranžovej a zelené k modrej, alebo naopak. Sivá a biela sa nemenia."
+
+msgctxt "#66771"
+msgid "Saturation of the reds"
+msgstr "Sýtosť červených"
+
+msgctxt "#66772"
+msgid "Saturation of the yellows"
+msgstr "Sýtosť žltých"
+
+msgctxt "#66773"
+msgid "Saturation of the greens"
+msgstr "Sýtosť zelených"
+
+msgctxt "#66774"
+msgid "Saturation of the cyans"
+msgstr "Sýtosť azúrových"
+
+msgctxt "#66775"
+msgid "Saturation of the blues"
+msgstr "Sýtosť modrých"
+
+msgctxt "#66776"
+msgid "Saturation of the magentas"
+msgstr "Sýtosť purpurových"
+
+msgctxt "#66777"
+msgid "Only of that colour, with the ones beside it joined smoothly. Greys and whites do not change."
+msgstr "Iba danej farby, s plynulým napojením na susedné. Sivá a biela sa nemenia."
+
+msgctxt "#66778"
+msgid "Hue of the reds"
+msgstr "Odtieň červených"
+
+msgctxt "#66779"
+msgid "Hue of the yellows"
+msgstr "Odtieň žltých"
+
+msgctxt "#66780"
+msgid "Hue of the greens"
+msgstr "Odtieň zelených"
+
+msgctxt "#66781"
+msgid "Hue of the cyans"
+msgstr "Odtieň azúrových"
+
+msgctxt "#66782"
+msgid "Hue of the blues"
+msgstr "Odtieň modrých"
+
+msgctxt "#66783"
+msgid "Hue of the magentas"
+msgstr "Odtieň purpurových"
+
+msgctxt "#66784"
+msgid "It takes that colour towards the ones beside it, and leaves the rest as they are."
+msgstr "Posunie túto farbu k susedným a ostatné nechá tak, ako sú."
+
+msgctxt "#66785"
+msgid "Black"
+msgstr "Čierna"
+
+msgctxt "#66786"
+msgid "White"
+msgstr "Biela"
+
+msgctxt "#66787"
+msgid "Gamma"
+msgstr "Gama"
+
+msgctxt "#66788"
+msgid "Red, in the light"
+msgstr "Červená vo svetlách"
+
+msgctxt "#66789"
+msgid "Green, in the light"
+msgstr "Zelená vo svetlách"
+
+msgctxt "#66790"
+msgid "Blue, in the light"
+msgstr "Modrá vo svetlách"
+
+msgctxt "#66791"
+msgid "Red, in the dark"
+msgstr "Červená v tmách"
+
+msgctxt "#66792"
+msgid "Green, in the dark"
+msgstr "Zelená v tmách"
+
+msgctxt "#66793"
+msgid "Blue, in the dark"
+msgstr "Modrá v tmách"
+
+msgctxt "#66794"
+msgid "Temperature of the white"
+msgstr "Teplota bielej"
+
+msgctxt "#66795"
+msgid "Tint of the white"
+msgstr "Tónovanie bielej"
+
+msgctxt "#66796"
+msgid "It lifts or lowers what is almost black, for a display that hides the shadows or shows its black grey."
+msgstr "Zdvihne alebo zníži to, čo je takmer čierne, pre displej, ktorý skrýva tiene alebo zobrazuje čiernu ako sivú."
+
+msgctxt "#66797"
+msgid "How much of the maximum light is taken away. There is no more than the maximum of your display to give."
+msgstr "Koľko z maximálneho svetla sa uberie. Viac ako maximum vášho displeja sa dať nedá."
+
+msgctxt "#66798"
+msgid "Higher: darker midtones, as on a display with a higher gamma. Black and white do not move."
+msgstr "Vyššie: tmavšie stredné tóny, ako na displeji s vyššou gamou. Čierna a biela sa nemenia."
+
+msgctxt "#66799"
+msgid "How much of this colour there is in the bright part of the picture. More of one is less of the other two: nothing goes past the maximum."
+msgstr "Koľko tejto farby je v jasnej časti obrazu. Viac jednej znamená menej ostatných dvoch: nič nepresiahne maximum."
+
+msgctxt "#66800"
+msgid "How much of this colour there is next to black. It fades towards white, where it does nothing."
+msgstr "Koľko tejto farby je hneď vedľa čiernej. Smerom k bielej sa vytráca, tam nerobí nič."
+
+msgctxt "#66801"
+msgid "Lower: a warmer white. Higher: a bluer one. The white of films is 6500 K."
+msgstr "Nižšie: teplejšia biela. Vyššie: modrejšia. Biela filmov je 6500 K."
+
+msgctxt "#66802"
+msgid "The white, greener or more magenta."
+msgstr "Biela, zelenšia alebo purpurovejšia."
+
+msgctxt "#66803"
+msgid "Back to normal"
+msgstr "Späť do normálu"
+
+msgctxt "#66804"
+msgid "Everything in this window goes back to its centre."
+msgstr "Všetko v tomto okne sa vráti do stredu."
+
+msgctxt "#66805"
+msgid "Compare: the left half without it"
+msgstr "Porovnať: ľavá polovica bez úprav"
+
+msgctxt "#66806"
+msgid "For 15 seconds, the left half of the film goes without the adjustments of your display. This window steps aside meanwhile: OK brings it back."
+msgstr "Na 15 sekúnd je ľavá polovica filmu bez úprav vášho displeja. Toto okno sa medzitým odsunie: tlačidlo OK ho vráti."
+
+msgctxt "#66807"
+msgid "Red, x"
+msgstr "Červená, x"
+
+msgctxt "#66808"
+msgid "Red, y"
+msgstr "Červená, y"
+
+msgctxt "#66809"
+msgid "Green, x"
+msgstr "Zelená, x"
+
+msgctxt "#66810"
+msgid "Green, y"
+msgstr "Zelená, y"
+
+msgctxt "#66811"
+msgid "Blue, x"
+msgstr "Modrá, x"
+
+msgctxt "#66812"
+msgid "Blue, y"
+msgstr "Modrá, y"
+
+msgctxt "#66813"
+msgid "White, x"
+msgstr "Biela, x"
+
+msgctxt "#66814"
+msgid "White, y"
+msgstr "Biela, y"
+
+msgctxt "#66815"
+msgid "As a meter gives it. The white of films is 0.3127 and 0.3290."
+msgstr "Ako udáva merací prístroj. Biela filmov je 0,3127 a 0,3290."
+
+msgctxt "#66816"
+msgid "They cannot be the colours of a display, and are not used"
+msgstr "Nemôžu to byť farby displeja a nepoužívajú sa"
+
+msgctxt "#66817"
+msgid "The film, by hand"
+msgstr "Film, ručne"
+
+msgctxt "#66818"
+msgid "Your display, by hand"
+msgstr "Váš displej, ručne"
+
+msgctxt "#66819"
+msgid "The picture profile of this film sets it: it is changed in the profile."
+msgstr "Určuje to profil obrazu tohto filmu: mení sa v profile."
+
+msgctxt "#66820"
+msgid "Nothing is set"
+msgstr "Nič nie je nastavené"
+
+msgctxt "#66821"
+msgid "In use"
+msgstr "Používa sa"
+
+msgctxt "#66822"
+msgid "The TV makes this picture"
+msgstr "Tento obraz tvorí televízor"
+
+msgctxt "#66823"
+msgid "This video is drawn without shaders (DRM PRIME)"
+msgstr "Toto video sa vykresľuje bez shaderov (DRM PRIME)"
+
+msgctxt "#66824"
+msgid "This picture is not mapped to the display"
+msgstr "Tento obraz sa nemapuje na displej"
+
+msgctxt "#66825"
+msgid "The scenes of this film are not being measured"
+msgstr "Scény tohto filmu sa nemerajú"
+
+msgctxt "#66826"
+msgid "This film says it scene by scene"
+msgstr "Tento film to uvádza scénu po scéne"
+
+msgctxt "#66827"
+msgid "It cannot be used"
+msgstr "Nedá sa použiť"
+
+msgctxt "#66828"
+msgid "It is being read"
+msgstr "Číta sa"
+
+msgctxt "#66829"
+msgid "It could not be drawn, so the picture goes without it"
+msgstr "Nepodarilo sa to vykresliť, takže obraz ide bez toho"
+
+msgctxt "#66830"
+msgid "No video is playing"
+msgstr "Neprehráva sa žiadne video"
+
+msgctxt "#66831"
+msgid "The shape of your screen"
+msgstr "Tvar vašej obrazovky"
+
+msgctxt "#66832"
+msgid "Screen shape"
+msgstr "Tvar plátna"
+
+msgctxt "#66833"
+msgid "For a projector screen wider than 16:9, or a screen whose edges are hidden. The film is fitted whole in it, as large as it can be and without the black bars it carries, and the menus, the subtitles and the photographs go inside too. It is kept for each display. Native Dolby Vision goes in too where nothing of the film is lost by it. A film that only goes in made smaller stays where it is, unless you turn on \"Make native Dolby Vision smaller\" (Expert level)."
+msgstr "Pre projekčné plátno širšie ako 16:9 alebo obrazovku so skrytými okrajmi. Film sa doň zmestí celý, čo najväčší a bez čiernych pruhov, ktoré nesie, a dovnútra idú aj ponuky, titulky a fotografie. Uchováva sa pre každý displej. Natívne Dolby Vision ide dovnútra tiež, ak sa tým z filmu nič nestratí. Film, ktorý sa dovnútra zmestí iba zmenšený, zostane tam, kde je, ak nezapnete „Zmenšiť natívne Dolby Vision“ (úroveň Expert)."
+
+msgctxt "#66834"
+msgid "The whole picture"
+msgstr "Celý obraz"
+
+msgctxt "#66836"
+msgid "Its place"
+msgstr "Jeho umiestnenie"
+
+msgctxt "#66837"
+msgid "In the middle"
+msgstr "V strede"
+
+msgctxt "#66838"
+msgid "At the top"
+msgstr "Hore"
+
+msgctxt "#66839"
+msgid "curve by hand"
+msgstr "ručná krivka"
+
+msgctxt "#66840"
+msgid "colour by hand"
+msgstr "ručné farby"
+
+msgctxt "#66841"
+msgid "scenes slowed by hand"
+msgstr "ručne spomalené scény"
+
+msgctxt "#66842"
+msgid "film light typed"
+msgstr "zadané svetlo filmu"
+
+msgctxt "#66843"
+msgid "By hand"
+msgstr "Ručne"
+
+msgctxt "#66844"
+msgid "fine adjustment"
+msgstr "jemné doladenie"
+
+msgctxt "#66845"
+msgid "greys"
+msgstr "sivé"
+
+msgctxt "#66846"
+msgid "colours"
+msgstr "farby"
+
+msgctxt "#66847"
+msgid "by hand"
+msgstr "ručne"
+
+msgctxt "#66848"
+msgid "not applied: SDR sent as HDR"
+msgstr "nepoužité: SDR ide ako HDR"
+
+msgctxt "#66849"
+msgid "Off for this video, so that it plays smoothly"
+msgstr "Pri tomto videu vypnuté, aby sa prehrávalo plynulo"
+
+msgctxt "#66850"
+msgid "At the bottom"
+msgstr "Dole"
+
+msgctxt "#66851"
+msgid "Where your screen is within the picture that the projector sends, when that picture is taller than the screen."
+msgstr "Kde sa vaše plátno nachádza v obraze, ktorý posiela projektor, keď je ten obraz vyšší ako plátno."
+
+msgctxt "#66852"
+msgid "Hidden at the top"
+msgstr "Skryté hore"
+
+msgctxt "#66853"
+msgid "Hidden at the bottom"
+msgstr "Skryté dole"
+
+msgctxt "#66854"
+msgid "Hidden at the left"
+msgstr "Skryté vľavo"
+
+msgctxt "#66855"
+msgid "Hidden at the right"
+msgstr "Skryté vpravo"
+
+msgctxt "#66856"
+msgid "How much of the picture is not seen at this edge of your screen. Nothing is drawn there: the film becomes a little smaller and stays whole."
+msgstr "Koľko z obrazu nie je na tomto okraji obrazovky vidieť. Nič sa tam nevykresľuje: film sa trochu zmenší a zostane celý."
+
+msgctxt "#66858"
+msgid "Another shape"
+msgstr "Iný tvar"
+
+msgctxt "#66859"
+msgid "The width of your screen divided by its height, such as 2.37. From 1 to 4."
+msgstr "Šírka vašej obrazovky vydelená výškou, napríklad 2.37. Od 1 do 4."
+
+msgctxt "#66860"
+msgid "Type a number from 1 to 4, such as 2.37"
+msgstr "Zadajte číslo od 1 do 4, napríklad 2.37"
+
+msgctxt "#66861"
+msgid "Adjust it over the picture"
+msgstr "Nastaviť nad obrazom"
+
+msgctxt "#66862"
+msgid "The same values in a small window. With a film behind it, you see it move as you change them."
+msgstr "Tie isté hodnoty v malom okne. S filmom za ním vidíte, ako sa pri zmene posúva."
+
+msgctxt "#66863"
+msgid "Native Dolby Vision: this film only goes in made smaller, so it stays where it is. The menus and subtitles go inside"
+msgstr "Natívne Dolby Vision: tento film sa dovnútra zmestí iba zmenšený, preto zostáva tam, kde je. Ponuky a titulky idú dovnútra"
+
+msgctxt "#66864"
+msgid "Not used: native Dolby Vision would have to be made smaller"
+msgstr "Nepoužité: natívne Dolby Vision by sa muselo zmenšiť"
+
+msgctxt "#66865"
+msgid "No black bars seen yet"
+msgstr "Zatiaľ nevidno čierne pruhy"
+
+msgctxt "#66866"
+msgid "The film is being watched to learn its black. Nothing changes yet"
+msgstr "Film sa sleduje, aby sa zistila jeho čierna. Zatiaľ sa nič nemení"
+
+msgctxt "#66867"
+msgid "This film has a true black: there is nothing to take out"
+msgstr "Tento film má skutočnú čiernu: nie je čo odstraňovať"
+
+msgctxt "#66868"
+msgid "Leave it as it is"
+msgstr "Ponechať ako je"
+
+msgctxt "#66869"
+msgid "Learn its black and lower it"
+msgstr "Zistiť jeho čiernu a znížiť ju"
+
+msgctxt "#66870"
+msgid "A film whose black is grey"
+msgstr "Film, ktorého čierna je sivá"
+
+msgctxt "#66871"
+msgid "For a film made with its black too light, where no scene is ever truly dark. Its black is learned over several minutes and many scenes, never from one scene, so a scene in fog stays as it is. It then changes at a cut, and it goes back at once if a darker picture appears. It works on the HDR10 films whose scenes are measured and on the Dolby Vision films that go out as HDR10 or SDR."
+msgstr "Pre film s príliš svetlou čiernou, v ktorom žiadna scéna nie je naozaj tmavá. Jeho čierna sa zisťuje niekoľko minút a z mnohých scén, nikdy z jednej, takže scéna v hmle zostane, ako je. Potom sa zmení pri strihu a ak sa objaví tmavší obraz, hneď sa vráti. Funguje pri filmoch HDR10, ktorých scény sa merajú, a pri filmoch Dolby Vision, ktoré idú ako HDR10 alebo SDR."
+
+msgctxt "#66872"
+msgid "HDR10 scenes: leave out burnt-in subtitles"
+msgstr "Scény HDR10: vynechať vpálené titulky"
+
+msgctxt "#66873"
+msgid "When a subtitle that is part of the picture is the brightest thing in a scene, the scene is mapped by the film and not by the letters, so the picture does not change when a line comes and goes. The black bars do not count for the light of the scene either. It changes nothing else."
+msgstr "Keď sú titulky, ktoré sú súčasťou obrazu, to najjasnejšie v scéne, scéna sa mapuje podľa filmu a nie podľa písmen, takže obraz sa pri objavení a zmiznutí riadku nemení. Ani čierne pruhy sa nezapočítavajú do svetla scény. Nič iné sa tým nemení."
+
+msgctxt "#66874"
+msgid "film black lowered"
+msgstr "čierna filmu znížená"
+
+msgctxt "#66875"
+msgid "burnt-in subtitles counted"
+msgstr "vpálené titulky započítané"
+
+msgctxt "#66876"
+msgid "Make native Dolby Vision smaller"
+msgstr "Zmenšiť natívne Dolby Vision"
+
+msgctxt "#66877"
+msgid "For a film in native Dolby Vision that does not fit in your screen at its own size, such as one of 16:9 on a screen of 2.35:1. On, it is made smaller to go in whole, still in Dolby Vision. Some of its finest detail is lost, as it is when it goes out in HDR10. Off, it stays where it is, with every detail, and part of it falls outside your screen. A film that fits without losing anything goes in by itself."
+msgstr "Pre film v natívnom Dolby Vision, ktorý sa do vašej obrazovky vo vlastnej veľkosti nezmestí, napríklad film 16:9 na plátne 2.35:1. Zapnuté: zmenší sa tak, aby sa zmestil celý, stále v Dolby Vision. Časť najjemnejších detailov sa stratí, rovnako ako keď ide v HDR10. Vypnuté: zostane tam, kde je, so všetkými detailmi, a časť presiahne vašu obrazovku. Film, ktorý sa zmestí bez straty, ide dovnútra sám."
+
+msgctxt "#66878"
+msgid "Native Dolby Vision, made smaller to go in whole: some of its finest detail is lost"
+msgstr "Natívne Dolby Vision, zmenšené, aby sa zmestilo celé: časť najjemnejších detailov sa stráca"
+
+msgctxt "#66879"
+msgid "Native Dolby Vision, back in its place: made smaller, it did not play smoothly"
+msgstr "Natívne Dolby Vision, vrátené na svoje miesto: zmenšené sa neprehrávalo plynulo"
+
+msgctxt "#66880"
+msgid "On: native Dolby Vision, moved into your screen at its own size"
+msgstr "Zapnuté: natívne Dolby Vision, posunuté do vašej obrazovky vo vlastnej veľkosti"
+
+msgctxt "#66900"
+msgid "Each picture mode of the projector keeps its own light, gamma and colours: with another one, those change too."
+msgstr "Každý režim obrazu projektora si pamätá vlastné svetlo, gamu a farby: s iným sa zmenia aj tie."
+
+msgctxt "#66901"
+msgid "How strong its light is. With more, its fan is louder and its lamp or laser wears out sooner."
+msgstr "Aké silné je jeho svetlo. Pri väčšom je ventilátor hlučnejší a lampa alebo laser sa skôr opotrebuje."
+
+msgctxt "#66902"
+msgid "The same light, in small steps."
+msgstr "To isté svetlo, po malých krokoch."
+
+msgctxt "#66903"
+msgid "It lowers its light by itself in dark scenes, for a deeper black, and raises it again in bright ones."
+msgstr "V tmavých scénach si sám stlmí svetlo pre hlbšiu čiernu a v jasných ho znova zvýši."
+
+msgctxt "#66904"
+msgid "It closes its aperture by itself in dark scenes, for a deeper black."
+msgstr "V tmavých scénach si sám privrie clonu pre hlbšiu čiernu."
+
+msgctxt "#66905"
+msgid "The projector's own control for a deeper black."
+msgstr "Vlastné ovládanie projektora pre hlbšiu čiernu."
+
+msgctxt "#66906"
+msgid "The projector's own control of the contrast of dark scenes."
+msgstr "Vlastné ovládanie projektora pre kontrast tmavých scén."
+
+msgctxt "#66907"
+msgid "How the light goes from black to white. For SDR films in a dark room, 2.4 is the usual one."
+msgstr "Ako svetlo prechádza od čiernej k bielej. Pre filmy SDR v tmavej miestnosti je obvyklá hodnota 2,4."
+
+msgctxt "#66908"
+msgid "The curve that a gamma of your own begins from."
+msgstr "Krivka, z ktorej vychádza vaša vlastná gama."
+
+msgctxt "#66909"
+msgid "The tint of white: a lower number is warmer. Films are made for 6500 K."
+msgstr "Tónovanie bielej: nižšie číslo je teplejšie. Filmy sa robia pre 6500 K."
+
+msgctxt "#66910"
+msgid "The colours that the projector expects in the signal. With one that is not that of the film, they look dull or too strong."
+msgstr "Farby, ktoré projektor očakáva v signáli. Ak nezodpovedajú filmu, vyzerajú mdlo alebo príliš sýto."
+
+msgctxt "#66911"
+msgid "How bright HDR looks as a whole."
+msgstr "Ako jasne vyzerá HDR ako celok."
+
+msgctxt "#66912"
+msgid "Whether it fits HDR to its light once for the whole film, scene by scene or frame by frame."
+msgstr "Či prispôsobuje HDR svojmu svetlu raz pre celý film, po scénach alebo po snímkach."
+
+msgctxt "#66913"
+msgid "What kind of video the projector takes the signal for. On Automatic, the signal says it."
+msgstr "Za aký druh videa projektor signál považuje. Pri Automaticky to povie signál."
+
+msgctxt "#66914"
+msgid "It sets the brightness of HDR by itself, from what the film says of its own light."
+msgstr "Sám nastaví jas HDR podľa toho, čo film uvádza o svojom svetle."
+
+msgctxt "#66915"
+msgid "It fits HDR to your screen, whose size and gain are written in the projector's own menu."
+msgstr "Prispôsobí HDR vášmu plátnu, ktorého veľkosť a zisk sa zapisujú v ponuke projektora."
+
+msgctxt "#66916"
+msgid "How bright HDR looks with the Theater Optimizer."
+msgstr "Ako jasne vyzerá HDR s Theater Optimizer."
+
+msgctxt "#66917"
+msgid "It shows more pixels than its panels have, by moving each one very fast."
+msgstr "Zobrazuje viac pixelov, ako majú jeho panely, tak, že každý veľmi rýchlo posúva."
+
+msgctxt "#66918"
+msgid "How it treats fine detail and edges."
+msgstr "Ako zaobchádza s jemnými detailmi a hranami."
+
+msgctxt "#66919"
+msgid "It makes up frames between those of the film, for a smoother movement. Off, the film stays as it was shot."
+msgstr "Vytvára snímky medzi snímkami filmu pre plynulejší pohyb. Vypnuté: film zostane taký, ako bol natočený."
+
+msgctxt "#66920"
+msgid "Less delay between what you press and what you see, for games. A film does not need it."
+msgstr "Menšie oneskorenie medzi stlačením a tým, čo vidíte, pre hry. Film ho nepotrebuje."
+
+msgctxt "#66921"
+msgid "The range from black to white that the projector expects. Automatic suits nearly every signal."
+msgstr "Rozsah od čiernej po bielu, ktorý projektor očakáva. Automaticky vyhovuje takmer každému signálu."
+
+msgctxt "#66922"
+msgid "It hides the edges of the picture."
+msgstr "Skryje okraje obrazu."
+
+msgctxt "#66923"
+msgid "It stretches the picture for an anamorphic lens in front of the projector. Without one, leave it off."
+msgstr "Roztiahne obraz pre anamorfný objektív pred projektorom. Bez neho nechajte vypnuté."
+
+msgctxt "#66924"
+msgid "The lock of the lens that the projector itself has."
+msgstr "Zámok objektívu, ktorý má samotný projektor."
+
+msgctxt "#66925"
+msgid "It shows the projector's own pattern to focus by, instead of the film."
+msgstr "Zobrazí vlastný obrazec projektora na zaostrenie namiesto filmu."
+
+msgctxt "#66926"
+msgid "The places of the lens that you saved in the projector. It takes some seconds to get to one."
+msgstr "Polohy objektívu, ktoré ste uložili v projektore. Dostať sa na jednu trvá niekoľko sekúnd."
+
+msgctxt "#66927"
+msgid "The signal that reaches the projector, as the projector itself says: a way to know whether something in between changes what Hades sends."
+msgstr "Signál, ktorý dorazí do projektora, tak ako ho uvádza samotný projektor: spôsob, ako zistiť, či niečo cestou nemení to, čo Hades posiela."
+
+msgctxt "#66928"
+msgid "How long its lamp or laser has been lit, as the projector counts it."
+msgstr "Ako dlho už svieti jeho lampa alebo laser, ako to počíta projektor."
+
+msgctxt "#66929"
+msgid "Once off, it cools down for a while before it can be turned on again."
+msgstr "Po vypnutí sa chvíľu chladí, kým sa dá znova zapnúť."
+
+msgctxt "#66930"
+msgid "What few people change: it is there from the beginning where your settings are at the level Advanced or Expert."
+msgstr "To, čo mení málokto: ak máte úroveň nastavení Pokročilá alebo Expert, je to zobrazené od začiatku."
+
+msgctxt "#66931"
+msgid "A curve that is not saved yet"
+msgstr "Zatiaľ neuložená krivka"
+
+msgctxt "#66932"
+msgid "Curve {}"
+msgstr "Krivka {}"
+
+msgctxt "#66933"
+msgid "Recent searches"
+msgstr "Nedávne vyhľadávania"
+
+msgctxt "#66934"
+msgid "Clear recent searches"
+msgstr "Vymazať nedávne vyhľadávania"
+
+msgctxt "#66935"
+msgid "Searches in"
+msgstr "Hľadá sa v"
+
+msgctxt "#66950"
+msgid "Raise the clock of the graphics card when a video falls behind"
+msgstr "Zvýšiť takt grafickej karty, keď video zaostáva"
+
+msgctxt "#66951"
+msgid "Only for AMD graphics. Some of them, above all those that are part of the processor, stay at a low clock while a demanding video plays, and pictures are lost. When Hades measures that, it raises the clock for that video, checks that it helps, and undoes it if it does not. The clock goes back to what it was when the video ends or is paused. The pictures are the same; the PC uses more power meanwhile. Nothing changes for a video that plays well."
+msgstr "Iba pre grafiky AMD. Niektoré z nich, najmä tie, ktoré sú súčasťou procesora, zostávajú pri náročnom videu na nízkom takte a snímky sa strácajú. Keď to Hades zistí, pre dané video zvýši takt, overí, či to pomáha, a ak nie, vráti to späť. Takt sa po skončení alebo pozastavení videa vráti na pôvodnú hodnotu. Obraz je rovnaký; počítač medzitým spotrebuje viac energie. Pri videu, ktoré sa prehráva dobre, sa nič nemení."
+
+msgctxt "#66952"
+msgid "The graphics card does not draw all the pictures of this 3D video in time. Both views are shown."
+msgstr "Grafická karta nestíha vykresliť všetky snímky tohto 3D videa včas. Zobrazujú sa oba pohľady."
+
+msgctxt "#66953"
+msgid "Copying the pictures of the two views of this 3D video takes longer than there is time for. Both views are shown."
+msgstr "Kopírovanie snímok oboch pohľadov tohto 3D videa trvá dlhšie, ako je času. Zobrazujú sa oba pohľady."
+
+msgctxt "#66954"
+msgid "This 3D video is shown with fewer pictures a second, at even distances: the graphics card does not draw them all in time."
+msgstr "Toto 3D video sa zobrazuje s menším počtom snímok za sekundu, v rovnomerných odstupoch: grafická karta ich nestíha vykresliť všetky včas."
+
+msgctxt "#66955"
+msgid "The video is shown in a 48 Hz mode that the display does not announce. Keep it only if the whole picture is steady and its colours are right, in the video and in this window: some displays show nothing, and others a picture broken into lines or with wrong colours. Without an answer, Kodi goes back to its own choice in {0} seconds. The answer is kept for this display."
+msgstr "Video sa zobrazuje v režime 48 Hz, ktorý displej neohlasuje. Ponechajte ho iba vtedy, ak je celý obraz stabilný a farby sú správne vo videu aj v tomto okne: niektoré displeje neukážu nič a iné obraz rozbitý na čiary alebo so zlými farbami. Bez odpovede sa Kodi o {0} s vráti k svojej vlastnej voľbe. Odpoveď sa uchová pre tento displej."
+
+msgctxt "#66956"
+msgid "Kodi is back in its own choice. The next video of 48 fps tries another form of 48 Hz on this display."
+msgstr "Kodi sa vrátilo k svojej vlastnej voľbe. Ďalšie video s 48 fps vyskúša na tomto displeji inú podobu 48 Hz."
+
+msgctxt "#66957"
+msgid "Off (the default): a video of 47.952 or 48 fps plays in the mode that Kodi chooses among those that the display announces. On: where the display announces no 48 Hz mode at that size, such a video gets one made of a mode of the display's own, for that video only. Two forms are tried, one after the other: the display's 60 Hz mode at four fifths of its speed, which needs the least of the cable and the display, only where the display's own description allows it; and, with the next such video, its 24 Hz mode at twice its speed. The first time on a display, at a size and for SDR or HDR, Kodi asks whether the picture is right, and goes back to its own choice by itself after 15 seconds without an answer; the answer is kept for that display. Turning the setting off forgets every answer: turned on again, it asks again. A 3D video gets it only where the display is switched to 3D with its remote: with Switch the display to 3D (HDMI) at Automatic, keep 2160p or Off, unless the display takes that 3D by itself. Not where Kodi's choice already shows each picture the same number of times, nor with a refresh rate override of advancedsettings.xml, nor where Video at its own rate with VRR plays the video; with a whitelist, only where it has the 60 or 24 Hz mode of that size. Native Dolby Vision is not sent at 48 Hz (as in any 48 Hz mode). Risk: in a mode that it does not announce, the display may show no picture, or a wrong one: wait 15 seconds, or press Back."
+msgstr "Vypnuté (predvolené): video s 47.952 alebo 48 fps sa prehráva v režime, ktorý Kodi vyberie spomedzi tých, čo displej ohlasuje. Zapnuté: ak displej pri danej veľkosti neohlasuje žiadny režim 48 Hz, takéto video dostane režim vytvorený z vlastného režimu displeja, iba pre to video. Skúšajú sa dve podoby, jedna po druhej: režim 60 Hz displeja na štyroch pätinách rýchlosti, ktorý na kábel a displej kladie najmenšie nároky, iba tam, kde to dovoľuje vlastný popis displeja; a pri ďalšom takom videu jeho režim 24 Hz na dvojnásobnej rýchlosti. Pri prvom použití na displeji, pri danej veľkosti a pre SDR alebo HDR sa Kodi opýta, či je obraz v poriadku, a ak do 15 sekúnd neodpoviete, samo sa vráti k svojej voľbe; odpoveď sa pre ten displej uchová. Vypnutím nastavenia sa zabudne každá odpoveď: po opätovnom zapnutí sa znova pýta. 3D video ho dostane iba tam, kde sa displej prepína do 3D jeho ovládačom: nastavte Prepnúť displej na 3D (HDMI) na Automaticky, ponechať 2160p alebo na Vypnuté, ak displej toto 3D neprijíma sám. Neplatí tam, kde už voľba Kodi zobrazuje každý snímok rovnaký počet ráz, ani pri prepísaní obnovovacej frekvencie v advancedsettings.xml, ani tam, kde video prehráva Video vlastnou frekvenciou s VRR; s bielou listinou iba vtedy, ak obsahuje režim 60 alebo 24 Hz danej veľkosti. Natívne Dolby Vision sa pri 48 Hz neposiela (ako v žiadnom režime 48 Hz). Riziko: v režime, ktorý displej neohlasuje, nemusí ukázať žiadny obraz alebo zlý: počkajte 15 sekúnd alebo stlačte Späť."
+
+msgctxt "#66958"
+msgid "Swap the eyes (until Kodi is closed)"
+msgstr "Vymeniť oči (do zatvorenia Kodi)"
+
+msgctxt "#66959"
+msgid "For glasses that show each eye the picture of the other one. Some active glasses (DLP-Link) do it at random each time they are turned on: depth looks wrong, and what is near seems far, in every film and in the menus too. Everything goes to the other eye: the film, the subtitles and the menus. It lasts until Kodi is closed and is not kept with the film. Also with Ctrl+Shift+E on a keyboard or the blue key of a remote held down, while the video is on the screen, and as the action StereoSwapEyes for any other key."
+msgstr "Pre okuliare, ktoré každému oku ukazujú obraz toho druhého. Niektoré aktívne okuliare (DLP-Link) to robia náhodne pri každom zapnutí: hĺbka vyzerá zle a blízke sa zdá vzdialené, v každom filme aj v ponukách. Všetko sa presunie do druhého oka: film, titulky aj ponuky. Platí, kým nezatvoríte Kodi, a neukladá sa k filmu. Tiež klávesmi Ctrl+Shift+E na klávesnici alebo podržaním modrého tlačidla ovládača, kým je video na obrazovke, a ako akcia StereoSwapEyes pre ľubovoľné iné tlačidlo."
+
+msgctxt "#66960"
+msgid "For a film whose own two pictures are the wrong way round: depth looks wrong in this film, and right in the menus and in others. Only the film changes, and it is kept with it. Where every film and the menus look wrong, the glasses are the cause: use \"Swap the eyes\"."
+msgstr "Pre film, ktorého vlastné dva obrazy sú naopak: hĺbka vyzerá zle v tomto filme, ale dobre v ponukách a iných filmoch. Mení sa iba film a zmena sa k nemu uloží. Ak zle vyzerá každý film aj ponuky, príčinou sú okuliare: použite „Vymeniť oči“."
+
+msgctxt "#66961"
+msgid "Eyes swapped, until Kodi is closed"
+msgstr "Oči vymenené do zatvorenia Kodi"
+
+msgctxt "#66962"
+msgid "Eyes no longer swapped"
+msgstr "Oči už nie sú vymenené"
+
+msgctxt "#66963"
+msgid "Nothing is shown in 3D now: the eyes stay as they are"
+msgstr "Teraz sa nič nezobrazuje v 3D: oči zostávajú tak, ako sú"
+
+msgctxt "#66964"
+msgid "Depth of the whole 3D picture"
+msgstr "Hĺbka celého 3D obrazu"
+
+msgctxt "#66965"
+msgid "Moves the whole picture of 3D videos nearer or farther: each step moves the pictures of the two eyes apart by a thousandth of the width, half to each eye. 0 (the default) leaves the film as it was made. Above 0 everything comes towards you; below 0 everything moves back, behind the screen, which helps where things leave the screen too much or the edges of the screen cut them. Subtitles and menus go with it. It changes where everything stands, not how much depth there is between things. Where nothing of the film would be left for one of the eyes, a thin black strip is shown at both sides, a hundredth of the width at most: nothing is made up and the picture is not enlarged. On a large screen use small steps: your eyes must never have to turn outwards. It is seen as it changes in the 3D menu and the video settings of the player, and applies to every 3D video until it is changed."
+msgstr "Posunie celý obraz 3D videí bližšie alebo ďalej: každý krok posunie obrazy oboch očí od seba o tisícinu šírky, každému oku o polovicu. 0 (predvolené) nechá film tak, ako bol vytvorený. Nad 0 všetko vystupuje k vám; pod 0 sa všetko posunie dozadu, za plátno, čo pomáha, keď veci príliš vystupujú z plátna alebo ich orezávajú jeho okraje. Titulky a ponuky sa posúvajú s ním. Mení sa tým, kde všetko stojí, nie množstvo hĺbky medzi vecami. Tam, kde by pre niektoré oko z filmu nič nezostalo, zobrazí sa na oboch stranách tenký čierny pásik, najviac stotina šírky: nič sa nevymýšľa a obraz sa nezväčšuje. Na veľkom plátne používajte malé kroky: vaše oči sa nikdy nesmú musieť vytáčať von. Zmena je vidieť priamo v ponuke 3D a v nastaveniach videa v prehrávači a platí pre každé 3D video, kým ju nezmeníte."
+
+msgctxt "#66966"
+msgid "Nothing is shown in 3D now: there is no depth to change"
+msgstr "Teraz sa nič nezobrazuje v 3D: nie je akú hĺbku meniť"
+
+msgctxt "#66967"
+msgid "3D: a whole picture for each eye"
+msgstr "3D: celý obraz pre každé oko"
+
+msgctxt "#66968"
+msgid "Which eye sees what, how much leaks from one eye to the other, fine lines, depth, black, white and greys. 1920x1080 for each eye, as on a 3D Blu-ray."
+msgstr "Ktoré oko čo vidí, koľko presakuje z jedného oka do druhého, jemné čiary, hĺbka, čierna, biela a sivé. 1920x1080 pre každé oko, ako na disku 3D Blu-ray."
+
+msgctxt "#66969"
+msgid "3D: side by side, half"
+msgstr "3D: vedľa seba, polovičné"
+
+msgctxt "#66970"
+msgid "The same test pictures as in the films with both eyes side by side in one picture: half the width for each eye."
+msgstr "Rovnaké testovacie obrazy ako vo filmoch s oboma očami vedľa seba v jednom obraze: polovičná šírka pre každé oko."
+
+msgctxt "#66971"
+msgid "3D: top and bottom, half"
+msgstr "3D: hore a dole, polovičné"
+
+msgctxt "#66972"
+msgid "The same cards as in the films with one eye above the other in one picture: half the height for each eye."
+msgstr "Rovnaké karty ako vo filmoch s jedným okom nad druhým v jednom obraze: polovičná výška pre každé oko."
+
+msgctxt "#66973"
+msgid "Which eye sees what"
+msgstr "Ktoré oko čo vidí"
+
+msgctxt "#66974"
+msgid "Close your right eye: only an arrow to the left and an L must be left. Close the left one: only an arrow to the right and an R. If it is the other way round, the eyes are swapped: press Ctrl+Shift+E, or hold down the blue key of the remote."
+msgstr "Zatvorte pravé oko: musí zostať iba šípka doľava a L. Zatvorte ľavé: iba šípka doprava a R. Ak je to naopak, oči sú vymenené: stlačte Ctrl+Shift+E alebo podržte modré tlačidlo ovládača."
+
+msgctxt "#66975"
+msgid "What leaks from one eye to the other"
+msgstr "Čo presakuje z jedného oka do druhého"
+
+msgctxt "#66976"
+msgid "Close one eye, then the other: the left eye must see pure red, and the right eye pure green. What each one sees of the other colour is light that leaks."
+msgstr "Zatvorte jedno oko a potom druhé: ľavé musí vidieť čistú červenú a pravé čistú zelenú. To, čo každé vidí z druhej farby, je presakujúce svetlo."
+
+msgctxt "#66977"
+msgid "How much leaks"
+msgstr "Koľko presakuje"
+
+msgctxt "#66978"
+msgid "Close your left eye and look at the top; then the right one, and look at the bottom. The big rectangle beside the numbers must be black. If it is grey, the patch that looks like it says how many per cent of the light leaks."
+msgstr "Zatvorte ľavé oko a pozrite sa hore; potom pravé a pozrite sa dole. Veľký obdĺžnik vedľa čísel musí byť čierny. Ak je sivý, políčko, ktoré mu je podobné, udáva, koľko percent svetla presakuje."
+
+msgctxt "#66979"
+msgid "Detail of each eye"
+msgstr "Detaily každého oka"
+
+msgctxt "#66980"
+msgid "Lines 1, 2 and 4 pixels thick: upright above, lying below. Where they look like the even grey on the right, that detail is lost: above, part of the width; below, part of the height."
+msgstr "Čiary hrubé 1, 2 a 4 pixely: hore zvislé, dole vodorovné. Kde vyzerajú ako rovnomerná sivá vpravo, ten detail sa stráca: hore časť šírky, dole časť výšky."
+
+msgctxt "#66981"
+msgid "Depth"
+msgstr "Hĺbka"
+
+msgctxt "#66982"
+msgid "The boxes must come closer from 1 to 5: 1 is the farthest, 3 is on the screen and 5 is the nearest. If they move away instead, the eyes are swapped."
+msgstr "Kocky sa musia od 1 po 5 približovať: 1 je najďalej, 3 je na plátne a 5 najbližšie. Ak sa namiesto toho vzďaľujú, oči sú vymenené."
+
+msgctxt "#66983"
+msgid "Black in 3D"
+msgstr "Čierna v 3D"
+
+msgctxt "#66984"
+msgid "With the glasses on, the bars in the middle and on the right must just show; the one on the left must not."
+msgstr "S nasadenými okuliarmi musia byť pruhy v strede a vpravo tesne vidieť; ľavý nie."
+
+msgctxt "#66985"
+msgid "White in 3D"
+msgstr "Biela v 3D"
+
+msgctxt "#66986"
+msgid "The six bars on the left, up to white, must be told apart from one another. If they are all alike, the picture has been made brighter than it can show."
+msgstr "Šesť pruhov vľavo, až po bielu, sa musí navzájom dať rozlíšiť. Ak vyzerajú rovnako, obraz je zosvetlený viac, ako dokáže zobraziť."
+
+msgctxt "#66987"
+msgid "Greys in 3D"
+msgstr "Sivé v 3D"
+
+msgctxt "#66988"
+msgid "The ramp must be even and without colour, and each step below it must be told from the next one."
+msgstr "Prechod musí byť rovnomerný a bez farby a každý stupeň pod ním sa musí dať odlíšiť od ďalšieho."
+
+msgctxt "#66989"
+msgid "Shown in"
+msgstr "Zobrazené v"
+
+msgctxt "#66990"
+msgid "Brighter in 3D"
+msgstr "Jasnejšie v 3D"
+
+msgctxt "#66991"
+msgid "3D glasses take away more than half of the light. This raises the midtones of what is shown in 3D, for both eyes alike. Black and the brightest white stay where they are, and nothing changes in 2D. It has no effect on Dolby Vision or HDR that your display adapts by itself."
+msgstr "Okuliare 3D uberú viac ako polovicu svetla. Táto voľba zdvihne stredné tóny toho, čo sa zobrazuje v 3D, pre obe oči rovnako. Čierna a najjasnejšia biela zostávajú na mieste a v 2D sa nič nemení. Nemá vplyv na Dolby Vision ani HDR, ktoré si displej prispôsobuje sám."
+
+msgctxt "#66992"
+msgid "This display takes 3D only up to {0}: it goes out there, and the display switches to 3D by itself. Each eye has {1}.[CR]At {2} each eye would have {3}. {4}"
+msgstr "Tento displej prijíma 3D iba do {0}: tak ide von a displej sa prepne do 3D sám. Každé oko má {1}.[CR]Pri {2} by každé oko malo {3}. {4}"
+
+msgctxt "#66993"
+msgid "You then switch the display to 3D yourself, with its remote control, at the start and at the end of each film."
+msgstr "Displej potom do 3D prepínate sami jeho diaľkovým ovládačom, na začiatku a na konci každého filmu."
+
+msgctxt "#66994"
+msgid "Hades then switches the projector to 3D over the network, and back at the end of the film."
+msgstr "Hades potom prepne projektor do 3D cez sieť a na konci filmu späť."
+
+msgctxt "#66995"
+msgid "Keep {0}"
+msgstr "Ponechať {0}"
+
+msgctxt "#66996"
+msgid "Stay at {0}"
+msgstr "Zostať pri {0}"
+
+msgctxt "#66997"
+msgid "Switch the projector to 3D"
+msgstr "Prepnúť projektor do 3D"
+
+msgctxt "#66998"
+msgid "Some 3D goes out without telling the projector, which then shows the two halves side by side: 3D at 2160p on a projector that takes 3D only up to 1080p, or at a 48 Hz it does not announce. With this on, Hades sets the projector's own 3D setting as such a film starts, and puts back what it had when it ends. Only on the JVC models that have this command; on the others nothing is sent."
+msgstr "Niektoré 3D ide von bez toho, aby to projektor vedel, a ten potom zobrazuje dve polovice vedľa seba: 3D v 2160p na projektore, ktorý prijíma 3D iba do 1080p, alebo pri 48 Hz, ktoré neohlasuje. Keď je voľba zapnutá, Hades pri začiatku takého filmu nastaví vlastné nastavenie 3D projektora a po skončení vráti pôvodné. Iba na modeloch JVC, ktoré tento príkaz majú; ostatným sa nič neposiela."
+
+msgctxt "#67000"
+msgid "Safe picture"
+msgstr "Bezpečný obraz"
+
+msgctxt "#67001"
+msgid "A phone asked for the simplest picture there is, 1080p at 60 Hz without HDR. What you had before is kept. What do you want to do with it?"
+msgstr "Telefón požiadal o najjednoduchší obraz, aký existuje, 1080p pri 60 Hz bez HDR. To, čo ste mali predtým, je uchované. Čo s tým chcete urobiť?"
+
+msgctxt "#67002"
+msgid "Back to mine"
+msgstr "Späť na môj"
+
+msgctxt "#67003"
+msgid "Keep this one"
+msgstr "Nechať tento"
+
+msgctxt "#67004"
+msgid "Decide later"
+msgstr "Rozhodnúť neskôr"
+
+msgctxt "#67005"
+msgid "Key for one phone"
+msgstr "Kľúč pre jeden telefón"
+
+msgctxt "#67006"
+msgid "This phone came in with the key that was in the boot partition: {0:s}. It can see why the TV shows nothing, take the report and ask for the safe picture, and nothing else. It ends by itself within a day. Do you want to keep it until then?"
+msgstr "Tento telefón sa pripojil kľúčom, ktorý bol na zavádzacej partícii: {0:s}. Môže zistiť, prečo televízor nič nezobrazuje, vziať hlásenie a požiadať o bezpečný obraz, a nič iné. Do jedného dňa sa skončí sám. Chcete ho dovtedy ponechať?"
+
+msgctxt "#67007"
+msgid "Keep it"
+msgstr "Ponechať"
+
+msgctxt "#67008"
+msgid "Take it away"
+msgstr "Odobrať"
+
+msgctxt "#67009"
+msgid "It was in the boot partition. No phone has come in with it yet."
+msgstr "Bol na zavádzacej partícii. Zatiaľ sa ním nepripojil žiadny telefón."
+
+msgctxt "#67010"
+msgid "Only for a TV that shows nothing"
+msgstr "Iba pre televízor, ktorý nič nezobrazuje"
+
+msgctxt "#67011"
+msgid "Remove this key? Nobody gets in with it any more, and nothing else changes."
+msgstr "Odstrániť tento kľúč? Nikto sa s ním už nepripojí a nič iné sa nezmení."
+
+msgctxt "#67040"
+msgid "Calibrate with a colour meter"
+msgstr "Kalibrovať meračom farieb"
+
+msgctxt "#67041"
+msgid "A colour meter is a small USB device that looks at the screen and reads its light. With one plugged in, Hades shows some colours, reads what the display really gives and corrects the rest, step by step and in plain words. Nothing changes until you keep the result, and one button puts back what there was. Without a meter it says which ones work."
+msgstr "Merač farieb je malé zariadenie USB, ktoré sa pozerá na obrazovku a číta jej svetlo. S pripojeným meračom Hades zobrazí niekoľko farieb, odčíta, čo displej naozaj dáva, a ostatné opraví, krok za krokom a jednoduchými slovami. Nič sa nezmení, kým si výsledok neponecháte, a jedno tlačidlo vráti pôvodný stav. Bez merača povie, ktoré fungujú."
+
+msgctxt "#67042"
+msgid "The meter reads what this display really shows, and Hades corrects the rest. Nothing changes until you keep the result, and one button puts back what there was."
+msgstr "Merač odčíta, čo tento displej naozaj zobrazuje, a Hades opraví ostatné. Nič sa nezmení, kým si výsledok neponecháte, a jedno tlačidlo vráti pôvodný stav."
+
+msgctxt "#67043"
+msgid "Meter: {0:s}"
+msgstr "Merač: {0:s}"
+
+msgctxt "#67044"
+msgid "No colour meter is plugged in: a small USB device that reads the light of a screen. These work: {0:s}. Plug one in and this goes on."
+msgstr "Nie je pripojený žiadny merač farieb: malé zariadenie USB, ktoré číta svetlo obrazovky. Fungujú tieto: {0:s}. Jeden pripojte a bude sa pokračovať."
+
+msgctxt "#67045"
+msgid "It corrects SDR, and the HDR and Dolby Vision that Hades adapts to this display. Native Dolby Vision stays as it is: there the TV makes the picture."
+msgstr "Opraví SDR a tiež HDR a Dolby Vision, ktoré Hades prispôsobuje tomuto displeju. Natívne Dolby Vision zostáva, ako je: tam obraz tvorí televízor."
+
+msgctxt "#67046"
+msgid "Put back what there was ({0:s})"
+msgstr "Vrátiť pôvodný stav ({0:s})"
+
+msgctxt "#67047"
+msgid "Something is playing, and it has to stop while the display is measured. You can go on with it afterwards. Stop it?"
+msgstr "Niečo sa prehráva a počas merania displeja sa to musí zastaviť. Potom v tom môžete pokračovať. Zastaviť?"
+
+msgctxt "#67048"
+msgid "This meter needs some codes"
+msgstr "Tento merač potrebuje nejaké kódy"
+
+msgctxt "#67049"
+msgid "They come with ArgyllCMS, a free program. Download them now from Debian, which publishes it? It is a download of 7 MB, only this once, and only the codes are kept."
+msgstr "Sú súčasťou bezplatného programu ArgyllCMS. Stiahnuť ich teraz z Debianu, ktorý ho vydáva? Sťahuje sa 7 MB, iba raz, a uchovajú sa iba kódy."
+
+msgctxt "#67050"
+msgid "Without the internet, that same file can be given to Hades from its page in a browser."
+msgstr "Bez internetu možno ten istý súbor odovzdať Hades cez jeho stránku v prehliadači."
+
+msgctxt "#67051"
+msgid "Downloading the codes…"
+msgstr "Sťahujú sa kódy…"
+
+msgctxt "#67052"
+msgid "One moment…"
+msgstr "Chvíľu strpenia…"
+
+msgctxt "#67053"
+msgid "Cover the meter"
+msgstr "Zakryte merač"
+
+msgctxt "#67054"
+msgid "This meter reads its own dark first. Put its cap on, or lay it face down on a table, and go on."
+msgstr "Tento merač najprv odčíta svoju vlastnú tmu. Nasaďte naň krytku alebo ho položte lícom dole na stôl a pokračujte."
+
+msgctxt "#67055"
+msgid "Put the meter on the square"
+msgstr "Priložte merač na štvorec"
+
+msgctxt "#67056"
+msgid "Hang it over the top of the screen, with its lens flat against the grey square, and leave it still. With a projector, stand it facing the square. Turn the lights down."
+msgstr "Zaveste ho cez horný okraj obrazovky šošovkou naplocho k sivému štvorcu a nechajte ho v pokoji. Pri projektore ho postavte oproti štvorcu. Stlmte svetlá."
+
+msgctxt "#67057"
+msgid "It reads {0:s} cd/m²"
+msgstr "Číta {0:s} cd/m²"
+
+msgctxt "#67058"
+msgid "Its readings agree: you can go on."
+msgstr "Jeho odčítania sa zhodujú: môžete pokračovať."
+
+msgctxt "#67059"
+msgid "Waiting for its readings to agree…"
+msgstr "Čaká sa, kým sa jeho odčítania zhodnú…"
+
+msgctxt "#67060"
+msgid "Check the meter"
+msgstr "Skontrolovať merač"
+
+msgctxt "#67061"
+msgid "Measuring. There are only colours on the screen now; any button makes a pause."
+msgstr "Meria sa. Na obrazovke sú teraz iba farby; ľubovoľné tlačidlo urobí prestávku."
+
+msgctxt "#67062"
+msgid "The meter reads this display well"
+msgstr "Merač tento displej číta dobre"
+
+msgctxt "#67063"
+msgid "Its readings repeat to within {0:s} %."
+msgstr "Jeho odčítania sa opakujú s presnosťou na {0:s} %."
+
+msgctxt "#67064"
+msgid "The room is dark enough."
+msgstr "V miestnosti je dosť tma."
+
+msgctxt "#67065"
+msgid "Some light of the room, or of the display itself, is in its black ({0:s} cd/m²). With less light in the room the dark tones come out better."
+msgstr "V jeho čiernej je trochu svetla z miestnosti alebo samotného displeja ({0:s} cd/m²). S menším svetlom v miestnosti vyjdú tmavé tóny lepšie."
+
+msgctxt "#67066"
+msgid "What kind of display is it?"
+msgstr "Aký druh displeja to je?"
+
+msgctxt "#67067"
+msgid "Each kind makes its light in its own way, and the meter reads better when it knows. It is on the box, or on the page of the shop."
+msgstr "Každý druh vytvára svetlo po svojom a merač číta lepšie, keď to vie. Býva to napísané na krabici alebo na stránke obchodu."
+
+msgctxt "#67068"
+msgid "LED or LCD TV (the usual kind, neither QLED nor OLED)"
+msgstr "Televízor LED alebo LCD (bežný druh, ani QLED, ani OLED)"
+
+msgctxt "#67069"
+msgid "Wide-colour LED or LCD (its box says wide colour, or DCI-P3)"
+msgstr "LED alebo LCD so širokým gamutom (na krabici je „wide colour“ alebo DCI-P3)"
+
+msgctxt "#67070"
+msgid "QLED or quantum dots (QNED, ULED, NanoCell)"
+msgstr "QLED alebo kvantové bodky (QNED, ULED, NanoCell)"
+
+msgctxt "#67071"
+msgid "Wide-colour monitor (its box says GB-LED)"
+msgstr "Monitor so širokým gamutom (na krabici je GB-LED)"
+
+msgctxt "#67072"
+msgid "Older LCD with a lamp (CCFL)"
+msgstr "Starší LCD so žiarivkou (CCFL)"
+
+msgctxt "#67073"
+msgid "Mini-LED (Neo QLED, QD-Mini LED)"
+msgstr "Mini-LED (Neo QLED, QD-Mini LED)"
+
+msgctxt "#67074"
+msgid "OLED (LG, Sony, Panasonic, Philips)"
+msgstr "OLED (LG, Sony, Panasonic, Philips)"
+
+msgctxt "#67075"
+msgid "QD-OLED (Samsung, Sony, and many monitors)"
+msgstr "QD-OLED (Samsung, Sony a mnohé monitory)"
+
+msgctxt "#67076"
+msgid "Laser of three colours (projector or TV: RGB, Triple Laser)"
+msgstr "Laser troch farieb (projektor alebo televízor: RGB, Triple Laser)"
+
+msgctxt "#67077"
+msgid "Laser and phosphor projector (the usual laser, a blue one)"
+msgstr "Laserový projektor s fosforom (bežný laser, modrý)"
+
+msgctxt "#67078"
+msgid "Projector with a lamp or LEDs"
+msgstr "Projektor s lampou alebo LED"
+
+msgctxt "#67079"
+msgid "I do not know"
+msgstr "Neviem"
+
+msgctxt "#67080"
+msgid "It goes on just the same. The colours may come out a little less exact."
+msgstr "Pokračuje sa rovnako. Farby môžu vyjsť o niečo menej presne."
+
+msgctxt "#67081"
+msgid "Your own file"
+msgstr "Vlastný súbor"
+
+msgctxt "#67082"
+msgid "What shall we measure?"
+msgstr "Čo budeme merať?"
+
+msgctxt "#67083"
+msgid "Most of TV, and films in HD."
+msgstr "Väčšina televízie a filmy v HD."
+
+msgctxt "#67084"
+msgid "HDR10, HLG and Dolby Vision, where Hades adapts them to this display."
+msgstr "HDR10, HLG a Dolby Vision tam, kde ich Hades prispôsobuje tomuto displeju."
+
+msgctxt "#67085"
+msgid "With your settings SDR goes out inside HDR, so it is corrected with HDR."
+msgstr "S vašimi nastaveniami ide SDR vnútri HDR, preto sa opravuje spolu s HDR."
+
+msgctxt "#67086"
+msgid "Now this display does not say that it takes HDR. On many TVs it is turned on in the settings of its HDMI input."
+msgstr "Tento displej teraz neuvádza, že prijíma HDR. Na mnohých televízoroch sa to zapína v nastaveniach vstupu HDMI."
+
+msgctxt "#67087"
+msgid "With this graphics card the picture goes out in a way that cannot be corrected."
+msgstr "S touto grafickou kartou ide obraz von spôsobom, ktorý sa nedá opraviť."
+
+msgctxt "#67088"
+msgid "The TV's own picture mode"
+msgstr "Vlastný režim obrazu televízora"
+
+msgctxt "#67089"
+msgid "Choose in the TV the picture mode that you watch films with, usually Cinema or Filmmaker, and turn off what changes the brightness by itself. The correction is made for that mode: if you change it, measure again."
+msgstr "V televízore vyberte režim obrazu, v ktorom sledujete filmy, zvyčajne Cinema alebo Filmmaker, a vypnite to, čo samo mení jas. Oprava sa robí pre tento režim: ak ho zmeníte, merajte znova."
+
+msgctxt "#67090"
+msgid "How much?"
+msgstr "Koľko?"
+
+msgctxt "#67091"
+msgid "About {0:s} min."
+msgstr "Približne {0:s} min."
+
+msgctxt "#67092"
+msgid "Only measure"
+msgstr "Iba merať"
+
+msgctxt "#67093"
+msgid "Writes down the real brightness, black and colours of your display. It corrects nothing."
+msgstr "Zapíše skutočný jas, čiernu a farby vášho displeja. Nič neopravuje."
+
+msgctxt "#67094"
+msgid "Measure and correct the greys"
+msgstr "Zmerať a opraviť sivé"
+
+msgctxt "#67095"
+msgid "Whites and greys lose their tint, and shadows and lights go where they should."
+msgstr "Biela a sivé stratia svoj nádych a tiene a svetlá budú tam, kde majú byť."
+
+msgctxt "#67096"
+msgid "All of it"
+msgstr "Všetko"
+
+msgctxt "#67097"
+msgid "The greys, and the colours too."
+msgstr "Sivé aj farby."
+
+msgctxt "#67098"
+msgid "Colours that are measured"
+msgstr "Merané farby"
+
+msgctxt "#67099"
+msgid "Size of the square"
+msgstr "Veľkosť štvorca"
+
+msgctxt "#67100"
+msgid "Dolby Vision for 3D films shown in 2D"
+msgstr "Dolby Vision pre 3D filmy zobrazené v 2D"
+
+msgctxt "#67101"
+msgid "Some 3D films are made in Dolby Vision, those for the Vision Pro for example. When one of them plays in 2D, LibreELEC Hades sends it as HDR10, rebuilt with its Dolby Vision, or as HLG where the film is made over HLG. With this on, it goes out as Dolby Vision, as any other film does. When you turn this on, a test pattern plays for a few seconds and you are asked whether you see it well. If the screen stays dark, do nothing: everything goes back by itself and this stays off. Your Yes is kept for this display only. In 3D nothing changes. It has not been tried on a real display yet."
+msgstr "Niektoré 3D filmy sú vytvorené v Dolby Vision, napríklad tie pre Vision Pro. Keď sa taký film prehráva v 2D, LibreELEC Hades ho posiela ako HDR10 prestavané pomocou jeho Dolby Vision, alebo ako HLG, ak je film vytvorený nad HLG. Keď je voľba zapnutá, ide von ako Dolby Vision, ako každý iný film. Po zapnutí sa na pár sekúnd prehrá testovací obrazec a systém sa opýta, či ho vidíte dobre. Ak obrazovka zostane tmavá, nerobte nič: všetko sa samo vráti a voľba zostane vypnutá. Vaše Áno sa uchová iba pre tento displej. V 3D sa nič nemení. Na skutočnom displeji to ešte nebolo vyskúšané."
+
+msgctxt "#67102"
+msgid "A test pattern will play for a few seconds in Dolby Vision, coded as these films are.[CR][CR]If you see it with its colours right, choose Yes when asked. If the screen stays dark or the colours look wrong, do nothing: everything goes back by itself."
+msgstr "Na pár sekúnd sa prehrá testovací obrazec v Dolby Vision, kódovaný tak ako tieto filmy.[CR][CR]Ak ho vidíte so správnymi farbami, po otázke vyberte Áno. Ak obrazovka zostane tmavá alebo farby vyzerajú zle, nerobte nič: všetko sa samo vráti."
+
+msgctxt "#67103"
+msgid "Do you see the test pattern, with its colours right? If your TV shows the kind of signal, it should say Dolby Vision.[CR]Yes sends 3D films shown in 2D as Dolby Vision to this display. Without an answer, everything goes back in 15 seconds."
+msgstr "Vidíte testovací obrazec so správnymi farbami? Ak váš televízor zobrazuje druh signálu, mal by uvádzať Dolby Vision.[CR]Áno bude posielať 3D filmy zobrazené v 2D na tento displej ako Dolby Vision. Bez odpovede sa o 15 sekúnd všetko vráti."
+
+msgctxt "#67104"
+msgid "3D films shown in 2D go out as Dolby Vision to this display"
+msgstr "3D filmy zobrazené v 2D idú na tento displej ako Dolby Vision"
+
+msgctxt "#67105"
+msgid "This input of the TV is not offering Dolby Vision now, or native Dolby Vision output is off. On many TVs it comes back when the input leaves its game mode. Then turn this on again. Until then these films go out as before."
+msgstr "Tento vstup televízora teraz neponúka Dolby Vision alebo je natívny výstup Dolby Vision vypnutý. Na mnohých televízoroch sa vráti, keď vstup opustí herný režim. Potom to znova zapnite. Dovtedy tieto filmy idú ako predtým."
+
+msgctxt "#67106"
+msgid "The data that this Dolby Vision video makes its colours with is missing from this part of the file. The colours are approximate until it comes back."
+msgstr "V tejto časti súboru chýbajú údaje, podľa ktorých toto video Dolby Vision vytvára farby. Farby sú približné, kým sa nevrátia."
+
+msgctxt "#67107"
+msgid "\"Dolby Vision for 3D films shown in 2D\" is off"
+msgstr "„Dolby Vision pre 3D filmy zobrazené v 2D“ je vypnuté"
+
+msgctxt "#67108"
+msgid "this part of the file has no Dolby Vision data"
+msgstr "táto časť súboru nemá údaje Dolby Vision"
+
+msgctxt "#67150"
+msgid "Ready to measure"
+msgstr "Pripravené na meranie"
+
+msgctxt "#67151"
+msgid "There will be only colours on the screen. Leave the meter where it is and the room dark. Any button makes a pause, and nothing changes until you keep the result."
+msgstr "Na obrazovke budú iba farby. Merač nechajte, kde je, a miestnosť tmavú. Ľubovoľné tlačidlo urobí prestávku a nič sa nezmení, kým si výsledok neponecháte."
+
+msgctxt "#67152"
+msgid "Pause"
+msgstr "Prestávka"
+
+msgctxt "#67153"
+msgid "About {0:s} min left. Nothing has changed."
+msgstr "Zostáva približne {0:s} min. Nič sa nezmenilo."
+
+msgctxt "#67154"
+msgid "Nothing has changed."
+msgstr "Nič sa nezmenilo."
+
+msgctxt "#67155"
+msgid "Stop measuring"
+msgstr "Ukončiť meranie"
+
+msgctxt "#67156"
+msgid "Plug the meter in again"
+msgstr "Znova pripojte merač"
+
+msgctxt "#67157"
+msgid "It goes on where it was: nothing of what was read is lost."
+msgstr "Pokračuje sa tam, kde sa prestalo: nič z odčítaného sa nestratilo."
+
+msgctxt "#67158"
+msgid "This is another meter. Plug in the one that it began with."
+msgstr "Toto je iný merač. Pripojte ten, s ktorým sa začalo."
+
+msgctxt "#67159"
+msgid "It is better with the correction"
+msgstr "S opravou je to lepšie"
+
+msgctxt "#67160"
+msgid "This display was right already"
+msgstr "Tento displej bol už v poriadku"
+
+msgctxt "#67161"
+msgid "No correction made it better, so there is none."
+msgstr "Žiadna oprava to nezlepšila, preto žiadna nie je."
+
+msgctxt "#67162"
+msgid "This is what your display gives"
+msgstr "Toto dáva váš displej"
+
+msgctxt "#67163"
+msgid "Colours: how far off they are"
+msgstr "Farby: ako veľmi sa líšia"
+
+msgctxt "#67164"
+msgid "Greys: how far off they are"
+msgstr "Sivé: ako veľmi sa líšia"
+
+msgctxt "#67165"
+msgid "Around 1, the eye hardly sees the difference; the lower the better."
+msgstr "Okolo 1 oko rozdiel takmer nevidí; čím nižšie, tým lepšie."
+
+msgctxt "#67166"
+msgid "Its brightest white"
+msgstr "Jeho najjasnejšia biela"
+
+msgctxt "#67167"
+msgid "See it, half and half"
+msgstr "Pozrieť pol na pol"
+
+msgctxt "#67168"
+msgid "Leave it as it was"
+msgstr "Nechať ako predtým"
+
+msgctxt "#67169"
+msgid "Save a report"
+msgstr "Uložiť hlásenie"
+
+msgctxt "#67170"
+msgid "Saved as {0:s}, with the other files of calibration."
+msgstr "Uložené ako {0:s} medzi ostatnými súbormi kalibrácie."
+
+msgctxt "#67171"
+msgid "Let Hades adapt HDR to this display"
+msgstr "Nechať Hades prispôsobiť HDR tomuto displeju"
+
+msgctxt "#67172"
+msgid "With what was measured. Turned off, the display does it in its own way."
+msgstr "Podľa nameraných hodnôt. Ak je vypnuté, robí to displej po svojom."
+
+msgctxt "#67173"
+msgid "Left: as it was. Right: corrected."
+msgstr "Vľavo: ako bolo. Vpravo: opravené."
+
+msgctxt "#67174"
+msgid "Another colour"
+msgstr "Iná farba"
+
+msgctxt "#67175"
+msgid "Saved"
+msgstr "Uložené"
+
+msgctxt "#67176"
+msgid "This display is corrected from now on, with the picture mode that it has. What you had set by hand for it waits, and comes back if you undo this."
+msgstr "Od teraz sa tento displej opravuje v režime obrazu, ktorý má nastavený. To, čo ste preň nastavili ručne, čaká a vráti sa, ak toto vrátite späť."
+
+msgctxt "#67177"
+msgid "What your display gives is written down in Your display, by hand."
+msgstr "To, čo dáva váš displej, je zapísané v časti Váš displej, ručne."
+
+msgctxt "#67178"
+msgid "As it was before"
+msgstr "Ako predtým"
+
+msgctxt "#67179"
+msgid "The picture is the one that there was before the calibration."
+msgstr "Obraz je taký, aký bol pred kalibráciou."
+
+msgctxt "#67180"
+msgid "It stopped here"
+msgstr "Tu sa to zastavilo"
+
+msgctxt "#67181"
+msgid "The meter does not see the screen change. Check that its lens is against the square, with nothing in between."
+msgstr "Merač nevidí, že sa obrazovka mení. Skontrolujte, či je jeho šošovka priložená na štvorec a nič nie je medzi nimi."
+
+msgctxt "#67182"
+msgid "The readings of one same colour do not repeat. Leave the meter still, and turn off in the TV what changes the brightness by itself."
+msgstr "Odčítania tej istej farby sa neopakujú. Merač nechajte v pokoji a v televízore vypnite to, čo samo mení jas."
+
+msgctxt "#67183"
+msgid "There is light where the screen is black. Turn the lights down, and put the meter flat against the screen."
+msgstr "Tam, kde je obrazovka čierna, je svetlo. Stlmte svetlá a priložte merač naplocho k obrazovke."
+
+msgctxt "#67184"
+msgid "The light changed on the way: the meter moved, or the brightness of the display did. Put the meter back in its place and try again."
+msgstr "Svetlo sa cestou zmenilo: pohol sa merač alebo sa zmenil jas displeja. Merač vráťte na miesto a skúste to znova."
+
+msgctxt "#67185"
+msgid "The display changes the picture by itself. Turn off in the TV its dynamic contrast and its colour enhancers, and try again."
+msgstr "Displej si sám mení obraz. V televízore vypnite dynamický kontrast a vylepšovanie farieb a skúste to znova."
+
+msgctxt "#67186"
+msgid "The colours could not be shown on the screen. Try again; if it is the same, start the computer again."
+msgstr "Farby sa nepodarilo zobraziť na obrazovke. Skúste to znova; ak sa to zopakuje, znova spustite počítač."
+
+msgctxt "#67187"
+msgid "The meter does not answer. Unplug it, plug it in again and try once more, in another USB port if you can."
+msgstr "Merač neodpovedá. Odpojte ho, znova pripojte a skúste to ešte raz, ak sa dá, v inom porte USB."
+
+msgctxt "#67188"
+msgid "Hades does not know the code that this meter asks for. Any other of the meters that it knows will do, and nothing of your display has changed."
+msgstr "Hades nepozná kód, ktorý tento merač žiada. Poslúži ktorýkoľvek iný z meračov, ktoré pozná, a na vašom displeji sa nič nezmenilo."
+
+msgctxt "#67189"
+msgid "Some light still gets to the lens. Cover it whole and try again."
+msgstr "K šošovke sa stále dostáva trochu svetla. Zakryte ju úplne a skúste to znova."
+
+msgctxt "#67190"
+msgid "The white cover of the meter is over its lens. Turn it aside and try again."
+msgstr "Biely kryt merača je cez šošovku. Odtočte ho nabok a skúste to znova."
+
+msgctxt "#67191"
+msgid "There is more light than this meter can read. Lower the brightness of the display, or choose a smaller square in Advanced."
+msgstr "Svetla je viac, ako tento merač dokáže odčítať. Znížte jas displeja alebo v časti Pokročilé vyberte menší štvorec."
+
+msgctxt "#67192"
+msgid "That file does not go with this meter. Choose another one, or the kind of your display."
+msgstr "Tento súbor k tomuto meraču nepatrí. Vyberte iný alebo druh svojho displeja."
+
+msgctxt "#67193"
+msgid "It could not be written. The picture is still the one that was there. Check that there is free space, and try again."
+msgstr "Nepodarilo sa to zapísať. Obraz je stále ten, ktorý bol. Skontrolujte, či je voľné miesto, a skúste to znova."
+
+msgctxt "#67194"
+msgid "The file could not be downloaded. Check that there is internet and try again, or give it to Hades from its page in a browser."
+msgstr "Súbor sa nepodarilo stiahnuť. Skontrolujte pripojenie na internet a skúste to znova, alebo ho odovzdajte Hades cez jeho stránku v prehliadači."
+
+msgctxt "#67195"
+msgid "What came is not the file that it should be, so nothing of it was used. Try again later."
+msgstr "To, čo prišlo, nie je súbor, ktorý to má byť, preto sa z neho nič nepoužilo. Skúste to neskôr."
+
+msgctxt "#67196"
+msgid "Calibrate your display with it in {0:s}"
+msgstr "Kalibrujte s ním svoj displej v {0:s}"
+
+msgctxt "#67197"
+msgid "Remove the codes of the meters"
+msgstr "Odstrániť kódy meračov"
+
+msgctxt "#67198"
+msgid "They are only on this computer, and can be downloaded again."
+msgstr "Sú iba v tomto počítači a dajú sa znova stiahnuť."
+
+msgctxt "#67199"
+msgid "It takes longer than others, and its brightness is a little less exact."
+msgstr "Trvá dlhšie ako iné a jeho jas je o niečo menej presný."
+
+msgctxt "#67200"
+msgid "Light"
+msgstr "Svetlo"
+
+msgctxt "#67201"
+msgid "Waveform"
+msgstr "Krivka"
+
+msgctxt "#67202"
+msgid "Colours"
+msgstr "Farby"
+
+msgctxt "#67203"
+msgid "Film"
+msgstr "Film"
+
+msgctxt "#67204"
+msgid "All"
+msgstr "Všetko"
+
+msgctxt "#67205"
+msgid "The light of this scene"
+msgstr "Svetlo tejto scény"
+
+msgctxt "#67206"
+msgid "The light, by areas"
+msgstr "Svetlo po oblastiach"
+
+msgctxt "#67207"
+msgid "From left to right, as the picture. Higher is brighter."
+msgstr "Zľava doprava ako obraz. Vyššie znamená jasnejšie."
+
+msgctxt "#67208"
+msgid "The colours of this scene"
+msgstr "Farby tejto scény"
+
+msgctxt "#67209"
+msgid "The light of the whole film"
+msgstr "Svetlo celého filmu"
+
+msgctxt "#67210"
+msgid "In the film"
+msgstr "Vo filme"
+
+msgctxt "#67211"
+msgid "On your screen"
+msgstr "Na vašej obrazovke"
+
+msgctxt "#67212"
+msgid "Brightest"
+msgstr "Najjasnejšie"
+
+msgctxt "#67213"
+msgid "Average"
+msgstr "Priemer"
+
+msgctxt "#67214"
+msgid "Your screen reaches here"
+msgstr "Vaša obrazovka siaha sem"
+
+msgctxt "#67215"
+msgid "At the limit: {0} % of the picture"
+msgstr "Na hranici: {0} % obrazu"
+
+msgctxt "#67216"
+msgid "{0} % loses detail"
+msgstr "{0} % stráca detaily"
+
+msgctxt "#67217"
+msgid "Hades lowers what is above {0}. The rest goes out as in the film."
+msgstr "Hades znižuje to, čo je nad {0}. Zvyšok ide ako vo filme."
+
+msgctxt "#67218"
+msgid "It goes out as in the film."
+msgstr "Ide tak ako vo filme."
+
+msgctxt "#67219"
+msgid "Hades lowers all of the light."
+msgstr "Hades znižuje všetko svetlo."
+
+msgctxt "#67220"
+msgid "Hades raises all of the light."
+msgstr "Hades zvyšuje všetko svetlo."
+
+msgctxt "#67221"
+msgid "Hades raises what is below {0}. The rest goes out as in the film."
+msgstr "Hades zvyšuje to, čo je pod {0}. Zvyšok ide ako vo filme."
+
+msgctxt "#67222"
+msgid "Hades lowers what is below {0}. The rest goes out as in the film."
+msgstr "Hades znižuje to, čo je pod {0}. Zvyšok ide ako vo filme."
+
+msgctxt "#67223"
+msgid "Hades raises what is above {0}. The rest goes out as in the film."
+msgstr "Hades zvyšuje to, čo je nad {0}. Zvyšok ide ako vo filme."
+
+msgctxt "#67224"
+msgid "Hades raises some of the light and lowers some."
+msgstr "Hades časť svetla zvyšuje a časť znižuje."
+
+msgctxt "#67225"
+msgid "Dolby Vision: your TV adapts the light. This is the film, as it is sent to it."
+msgstr "Dolby Vision: svetlo prispôsobuje váš televízor. Toto je film tak, ako sa mu posiela."
+
+msgctxt "#67226"
+msgid "This is the light that goes out. That of the film cannot be measured in this video."
+msgstr "Toto je svetlo, ktoré ide von. Svetlo filmu sa pri tomto videu nedá zmerať."
+
+msgctxt "#67227"
+msgid "The whole film, as far as you have seen it"
+msgstr "Celý film, pokiaľ ste ho videli"
+
+msgctxt "#67228"
+msgid "not seen yet"
+msgstr "zatiaľ nevidené"
+
+msgctxt "#67229"
+msgid "Shadows {0} %  ·  Midtones {1} %  ·  Highlights {2} %"
+msgstr "Tiene {0} %  ·  Stredné tóny {1} %  ·  Svetlá {2} %"
+
+msgctxt "#67230"
+msgid "Shadows below {0}, highlights above {1}"
+msgstr "Tiene pod {0}, svetlá nad {1}"
+
+msgctxt "#67231"
+msgid "Each point is a colour of the picture. A screen can show those inside its triangle."
+msgstr "Každý bod je farba obrazu. Obrazovka dokáže zobraziť tie vnútri svojho trojuholníka."
+
+msgctxt "#67232"
+msgid "Inside {0}: {1} %"
+msgstr "Vnútri {0}: {1} %"
+
+msgctxt "#67233"
+msgid "Left, right: view  ·  Up, down: size  ·  OK: mark the limits  ·  Back: close"
+msgstr "Vľavo, vpravo: zobrazenie  ·  Hore, dole: veľkosť  ·  OK: označiť limity  ·  Späť: zavrieť"
+
+msgctxt "#67234"
+msgid "without the profile: {0}"
+msgstr "bez profilu: {0}"
+
+msgctxt "#67235"
+msgid "It goes out as in the film. Your TV adapts by itself what is above {0}."
+msgstr "Ide tak ako vo filme. Váš televízor si sám prispôsobí to, čo je nad {0}."
+
+msgctxt "#67236"
+msgid "95, 99 and 99.9 % of the picture below:"
+msgstr "95, 99 a 99,9 % obrazu je pod:"
+
+msgctxt "#67237"
+msgid "Scene with L3 applied"
+msgstr "Scéna s použitým L3"
+
+msgctxt "#67238"
+msgid "Red"
+msgstr "Červená"
+
+msgctxt "#67239"
+msgid "Green"
+msgstr "Zelená"
+
+msgctxt "#67240"
+msgid "Blue"
+msgstr "Modrá"
+
+msgctxt "#67241"
+msgid "Analyser: corner when small"
+msgstr "Analyzátor: roh pri malej veľkosti"
+
+msgctxt "#67242"
+msgid "Where the video analyser goes when it is small. The key \"down\" moves it to the next corner too."
+msgstr "Kam ide analyzátor videa, keď je malý. Tlačidlo „dole“ ho tiež posunie do ďalšieho rohu."
+
+msgctxt "#67243"
+msgid "Analyser: scale of the light"
+msgstr "Analyzátor: mierka svetla"
+
+msgctxt "#67244"
+msgid "How far the graphs of the video analyser go. As the scene: up to what the scene has, so that a dark one is seen large too; it grows at once and shrinks slowly. Always whole: up to 10,000 nits, to compare one scene with another. An SDR video always goes from 0 to 100 %."
+msgstr "Pokiaľ siahajú grafy analyzátora videa. Podľa scény: po to, čo má scéna, aby bola aj tmavá veľká; rastie ihneď a zmenšuje sa pomaly. Vždy celá: po 10 000 nitov, na porovnávanie scén. Video SDR ide vždy od 0 do 100 %."
+
+msgctxt "#67245"
+msgid "As the scene"
+msgstr "Podľa scény"
+
+msgctxt "#67246"
+msgid "Always whole"
+msgstr "Vždy celá"
+
+msgctxt "#67247"
+msgid "100 % of your screen"
+msgstr "100 % vašej obrazovky"
+
+msgctxt "#67248"
+msgid "Sent to your TV"
+msgstr "Posielané do televízora"
+
+msgctxt "#67249"
+msgid "Shows, over the video that plays, the light of the film and that of your screen: where each brightness goes, how it is spread over the picture, its colours and how the light of the whole film has been so far. Left and right change the view, up and down the size, OK marks where the picture is at a limit, and Back closes it. It is opened with Shift+V on a keyboard, with its button in the bar of the video in Estuary and LibreELEC Hades, or from the player information (key O), which offers it even with this off. It never changes the picture nor the Dolby Vision signal, and it stops by itself where it would cost frames. Closed, it does nothing."
+msgstr "Zobrazí cez prehrávané video svetlo filmu a svetlo vašej obrazovky: kam ide každý jas, ako je rozložený po obraze, jeho farby a aké bolo doteraz svetlo celého filmu. Vľavo a vpravo mení zobrazenie, hore a dole veľkosť, OK označí, kde je obraz na limite, a Späť ho zavrie. Otvára sa klávesmi Shift+V na klávesnici, tlačidlom na lište videa v Estuary a LibreELEC Hades alebo z informácií o prehrávači (kláves O), ktoré ho ponúkajú, aj keď je toto vypnuté. Nikdy nemení obraz ani signál Dolby Vision a sám sa zastaví tam, kde by stál snímky. Zavretý nerobí nič."
+
+msgctxt "#67250"
+msgid "Hades lowers some of the light."
+msgstr "Hades časť svetla znižuje."
+
+msgctxt "#67251"
+msgid "Hades raises some of the light."
+msgstr "Hades časť svetla zvyšuje."
+
+msgctxt "#67280"
+msgid "Measure your display with a colour meter, correct it with a 3D LUT or by hand, see test patterns, adjust films to your taste, and tell Hades the shape of your screen."
+msgstr "Zmerajte displej meračom farieb, opravte ho pomocou 3D LUT alebo ručne, pozrite si testovacie obrazy, upravte filmy podľa svojho vkusu a povedzte Hades tvar svojej obrazovky."
+
+msgctxt "#67281"
+msgid "What this meter corrects"
+msgstr "Čo tento merač opravuje"
+
+msgctxt "#67282"
+msgid "It sees whether all the greys have the same tint, and how bright each one is: that is what it corrects. Which white and which colours your display has, it cannot say: the white hardly changes, and the colours stay as they are."
+msgstr "Zistí, či majú všetky sivé rovnaký nádych a aký je každý jas: to opravuje. Akú bielu a aké farby má váš displej, povedať nevie: biela sa takmer nemení a farby zostávajú, aké sú."
+
+msgctxt "#67283"
+msgid "With a correction file (.ccmx) made for this meter and a display like yours, it corrects all of it. You can give it to Hades from its page in a browser."
+msgstr "So súborom opravy (.ccmx) vytvoreným pre tento merač a displej ako váš opraví všetko. Môžete ho odovzdať Hades cez jeho stránku v prehliadači."
+
+msgctxt "#67284"
+msgid "It corrects greys and brightness, and takes longer than others."
+msgstr "Opravuje sivé a jas a trvá dlhšie ako iné."
+
+msgctxt "#67285"
+msgid "Writes down the brightness and the black of your display. It corrects nothing."
+msgstr "Zapíše jas a čiernu vášho displeja. Nič neopravuje."
+
+msgctxt "#67286"
+msgid "The greys take the tint of your display's white, and shadows and lights go where they should."
+msgstr "Sivé prevezmú nádych bielej vášho displeja a tiene a svetlá budú tam, kde majú byť."
+
+msgctxt "#67287"
+msgid "Against your display's own white. Its colours are not corrected."
+msgstr "Voči vlastnej bielej vášho displeja. Jeho farby sa neopravujú."
+
+msgctxt "#67288"
+msgid "That file does not go with this meter. Choose another one, or go on without it."
+msgstr "Tento súbor k tomuto meraču nepatrí. Vyberte iný alebo pokračujte bez neho."
+
+msgctxt "#67289"
+msgid "You can go on: two minutes, first with a black screen."
+msgstr "Môžete pokračovať: dve minúty, najprv s čiernou obrazovkou."
+
+msgctxt "#67401"
+msgid "Light of this scene"
+msgstr "Svetlo tejto scény"
+
+msgctxt "#67403"
+msgid "Dropped / skipped, in all"
+msgstr "Zahodené / preskočené celkom"
+
+msgctxt "#67404"
+msgid "See every value (L1 to L255, RPU)"
+msgstr "Zobraziť všetky hodnoty (L1 až L255, RPU)"
+
+msgctxt "#67407"
+msgid "Your sound"
+msgstr "Váš zvuk"
+
+msgctxt "#67408"
+msgid ", as far as it has played"
+msgstr ", pokiaľ sa prehralo"
+
+msgctxt "#67409"
+msgid "Pictures lost"
+msgstr "Stratené snímky"
+
+msgctxt "#67410"
+msgid "Ceiling"
+msgstr "Strop"
+
+msgctxt "#67411"
+msgid "equalizer"
+msgstr "ekvalizér"
+
+msgctxt "#67412"
+msgid "room correction"
+msgstr "korekcia miestnosti"
+
+msgctxt "#67413"
+msgid "speakers set by hand"
+msgstr "reproduktory nastavené ručne"
+
+msgctxt "#67414"
+msgid "volume {0:s}"
+msgstr "hlasitosť {0:s}"
+
+msgctxt "#67415"
+msgid "centre {0:s}"
+msgstr "stredný {0:s}"
+
+msgctxt "#67416"
+msgid "centre not at the track's level"
+msgstr "stredný nie na úrovni stopy"
+
+msgctxt "#67417"
+msgid "compression {0:s}"
+msgstr "kompresia {0:s}"
+
+msgctxt "#67418"
+msgid "LFE added at {0:s}"
+msgstr "LFE pridané na {0:s}"
+
+msgctxt "#67419"
+msgid "stereo on every speaker"
+msgstr "stereo na všetkých reproduktoroch"
+
+msgctxt "#67420"
+msgid "dialogue at 0 dB"
+msgstr "dialógy na 0 dB"
+
+msgctxt "#67421"
+msgid "sound {0:s} s later"
+msgstr "zvuk o {0:s} s neskôr"
+
+msgctxt "#67422"
+msgid "sound {0:s} s earlier"
+msgstr "zvuk o {0:s} s skôr"
+
+msgctxt "#67423"
+msgid "Draws the light of a Dolby Vision film on the Dolby Vision page of the player information (key O): the brightest frame and the average light of each moment, from the metadata of every frame. A film on a disk of this device is drawn whole: it is read once in the background, at the lowest priority and at a bounded rate, and the result is kept for the next time. One from your network or from the internet is drawn as it plays, and nothing more is read for it."
+msgstr "Na stránke Dolby Vision v informáciách o prehrávači (kláves O) vykreslí svetlo filmu Dolby Vision: najjasnejší snímok a priemerné svetlo každého okamihu z metadát každej snímky. Film na disku v tomto zariadení sa vykreslí celý: raz sa prečíta na pozadí s najnižšou prioritou a obmedzenou rýchlosťou a výsledok sa uchová na nabudúce. Film zo siete alebo z internetu sa vykresľuje počas prehrávania a nič ďalšie sa preň nečíta."

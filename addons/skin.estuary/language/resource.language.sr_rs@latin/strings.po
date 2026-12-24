@@ -5332,6 +5332,12 @@ msgid "Speakers"
 msgstr "Zvučnici"
 
 #: addons/skin.estuary/xml/DialogPlayerProcessInfo.xml
+#. Hades, note where there are none
+msgctxt "#52815"
+msgid "The levels are shown while Hades uses the Dolby Vision of the video."
+msgstr "Nivoi se prikazuju dok Hades koristi Dolby Vision videa."
+
+#: addons/skin.estuary/xml/DialogPlayerProcessInfo.xml
 #. Hades, value: the video is decoded by the graphics card, then its interface in brackets
 msgctxt "#52817"
 msgid "Graphics card"
@@ -7680,7 +7686,7 @@ msgstr "Poslato kao Dolby Vision, kako traži „Puštaj HDR10+ videe kao Dolby 
 #. Hades, what to do about the sentence of #54969: the video's own HDR10+ is the more faithful picture on that display; the setting's value of #54968 sends it
 msgctxt "#54970"
 msgid "Its own HDR10+ is more faithful here: choose \"Where the display has no HDR10+\" in \"Play HDR10+ videos as Dolby Vision\"."
-msgstr "Sopstveni HDR10+ je ovde vernija: izaberite „Gde ekran nema HDR10+“ u „Puštaj HDR10+ videe kao Dolby Vision“."
+msgstr "Sopstveni HDR10+ je ovde verniji: izaberite „Gde ekran nema HDR10+“ u „Puštaj HDR10+ videe kao Dolby Vision“."
 
 #. Hades, label of the category "dolbyvision" (System) (core #63700)
 msgctxt "#55700"
