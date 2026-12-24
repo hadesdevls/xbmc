@@ -20,6 +20,7 @@
 
 #include <atomic>
 #include <chrono>
+#include <deque>
 #include <functional>
 #include <map>
 #include <memory>
@@ -295,6 +296,11 @@ protected:
 
   //! \brief av_read_frame(), with the two tracks of a Dolby Vision stream joined
   int ReadFrame(AVPacket* packet);
+  //! Hades: packets read ahead at Open() to tell soft telecine in the MPEG-2 video of a file
+  //! (PrefetchForSoftTelecine()); ReadFrame() gives them first, as if they had not been read
+  std::deque<AVPacket*> m_prefetched;
+  void PrefetchForSoftTelecine();
+  void ClearPrefetched();
   //! Hades: says that the source of the file stopped delivering data (ReadInternal())
   void LogReadTimeout() const;
 #ifdef HAVE_DVBRIDGE

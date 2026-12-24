@@ -63,6 +63,7 @@ public:
   int fpsscale; // scale of 1001 and a rate of 60000 will result in 59.94 fps
   int fpsrate;
   bool interlaced;
+  bool softTelecine; //!< Hades: see CDemuxStreamVideo::softTelecine
   //! FFmpeg's decoder never marks a picture of the stream as interlaced (PROGRESSIVE_VIDEO::Check()):
   //! a mode at its own frame rate may be chosen for it, 25 Hz for 25 fps. Not compared: it follows
   //! from codec, extradata and interlaced.

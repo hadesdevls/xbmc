@@ -51,6 +51,7 @@ void CDVDStreamInfo::Clear()
   fpsscale = 0;
   fpsrate  = 0;
   interlaced = false;
+  softTelecine = false;
   progressive = false;
   progressiveReason = {};
   height   = 0;
@@ -114,6 +115,7 @@ bool CDVDStreamInfo::Equal(const CDVDStreamInfo& right, int compare)
   if (fpsscale != right.fpsscale
   || fpsrate != right.fpsrate
   || interlaced != right.interlaced
+  || softTelecine != right.softTelecine
   || height != right.height
   || width != right.width
   || stills != right.stills
@@ -237,6 +239,7 @@ void CDVDStreamInfo::Assign(const CDVDStreamInfo& right, bool withextradata)
   fpsscale = right.fpsscale;
   fpsrate  = right.fpsrate;
   interlaced = right.interlaced;
+  softTelecine = right.softTelecine;
   progressive = right.progressive;
   progressiveReason = right.progressiveReason;
   height   = right.height;
@@ -321,6 +324,7 @@ void CDVDStreamInfo::Assign(const CDemuxStream& right, bool withextradata)
     fpsscale  = stream->iFpsScale;
     fpsrate   = stream->iFpsRate;
     interlaced = stream->interlaced;
+    softTelecine = stream->softTelecine;
     // from the demuxer's extradata even when it is not copied: the value describes the stream
     if (interlaced)
     {
