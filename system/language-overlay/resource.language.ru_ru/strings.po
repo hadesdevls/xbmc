@@ -142,3 +142,7 @@ msgstr "Прогрессивная"
 msgctxt "#65836"
 msgid "Interlaced"
 msgstr "Чересстрочная"
+
+msgctxt "#65837"
+msgid "The previous profiles could not be restored. Check your profiles before playing."
+msgstr "Не удалось восстановить прежние профили. Проверьте профили перед воспроизведением."

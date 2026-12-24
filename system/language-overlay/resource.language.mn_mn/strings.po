@@ -15546,3 +15546,7 @@ msgstr "Дараалсан"
 msgctxt "#65836"
 msgid "Interlaced"
 msgstr "Салаавчилсан"
+
+msgctxt "#65837"
+msgid "The previous profiles could not be restored. Check your profiles before playing."
+msgstr "Өмнөх профайлуудыг сэргээж чадсангүй. Тоглуулахын өмнө профайлуудаа шалгана уу."

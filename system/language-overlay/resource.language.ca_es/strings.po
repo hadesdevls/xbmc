@@ -2470,3 +2470,7 @@ msgstr "Progressiu"
 msgctxt "#65836"
 msgid "Interlaced"
 msgstr "Entrellaçat"
+
+msgctxt "#65837"
+msgid "The previous profiles could not be restored. Check your profiles before playing."
+msgstr "No s'han pogut restaurar els perfils anteriors. Reviseu els perfils abans de reproduir el vídeo."

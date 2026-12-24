@@ -7338,3 +7338,7 @@ msgstr "Blaengar"
 msgctxt "#65836"
 msgid "Interlaced"
 msgstr "Rhyngblethedig"
+
+msgctxt "#65837"
+msgid "The previous profiles could not be restored. Check your profiles before playing."
+msgstr "Methu adfer y proffiliau blaenorol. Gwiriwch eich proffiliau cyn chwarae."

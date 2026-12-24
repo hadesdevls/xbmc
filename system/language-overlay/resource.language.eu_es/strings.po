@@ -3346,3 +3346,7 @@ msgstr "Progresiboa"
 msgctxt "#65836"
 msgid "Interlaced"
 msgstr "Lerroartekatua"
+
+msgctxt "#65837"
+msgid "The previous profiles could not be restored. Check your profiles before playing."
+msgstr "Ezin izan dira aurreko profilak leheneratu. Egiaztatu profilak bideoa erreproduzitu aurretik."

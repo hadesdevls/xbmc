@@ -142,3 +142,7 @@ msgstr "Progresszív"
 msgctxt "#65836"
 msgid "Interlaced"
 msgstr "Váltottsoros"
+
+msgctxt "#65837"
+msgid "The previous profiles could not be restored. Check your profiles before playing."
+msgstr "Nem sikerült visszaállítani a korábbi profilokat. Lejátszás előtt ellenőrizze a profiljait."

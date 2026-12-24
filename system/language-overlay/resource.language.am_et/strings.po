@@ -10830,3 +10830,7 @@ msgstr "ፕሮግሬሲቭ"
 msgctxt "#65836"
 msgid "Interlaced"
 msgstr "ኢንተርሌስድ"
+
+msgctxt "#65837"
+msgid "The previous profiles could not be restored. Check your profiles before playing."
+msgstr "የቀድሞ ፕሮፋይሎችን መመለስ አልተቻለም። ከማጫወትዎ በፊት ፕሮፋይሎችዎን ያረጋግጡ።"

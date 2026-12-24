@@ -1418,3 +1418,7 @@ msgstr "Aşamalı"
 msgctxt "#65836"
 msgid "Interlaced"
 msgstr "Geçmeli"
+
+msgctxt "#65837"
+msgid "The previous profiles could not be restored. Check your profiles before playing."
+msgstr "Önceki profiller geri yüklenemedi. Oynatmadan önce profillerinizi kontrol edin."

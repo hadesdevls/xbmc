@@ -962,3 +962,7 @@ msgstr "프로그레시브"
 msgctxt "#65836"
 msgid "Interlaced"
 msgstr "인터레이스"
+
+msgctxt "#65837"
+msgid "The previous profiles could not be restored. Check your profiles before playing."
+msgstr "이전 프로파일을 복원할 수 없습니다. 재생 전에 프로파일을 확인하세요."

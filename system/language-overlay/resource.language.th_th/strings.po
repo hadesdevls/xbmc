@@ -5274,3 +5274,7 @@ msgstr "โปรเกรสซีฟ"
 msgctxt "#65836"
 msgid "Interlaced"
 msgstr "อินเทอร์เลซ"
+
+msgctxt "#65837"
+msgid "The previous profiles could not be restored. Check your profiles before playing."
+msgstr "ไม่สามารถคืนค่าโปรไฟล์ก่อนหน้าได้ โปรดตรวจสอบโปรไฟล์ของคุณก่อนเล่น"

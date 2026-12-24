@@ -3166,3 +3166,7 @@ msgstr "Progressif"
 msgctxt "#65836"
 msgid "Interlaced"
 msgstr "Entrelacé"
+
+msgctxt "#65837"
+msgid "The previous profiles could not be restored. Check your profiles before playing."
+msgstr "Impossible de restaurer les profils précédents. Vérifiez vos profils avant la lecture."

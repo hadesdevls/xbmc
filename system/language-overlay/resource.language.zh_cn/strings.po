@@ -142,3 +142,7 @@ msgstr "逐行"
 msgctxt "#65836"
 msgid "Interlaced"
 msgstr "隔行"
+
+msgctxt "#65837"
+msgid "The previous profiles could not be restored. Check your profiles before playing."
+msgstr "无法恢复之前的配置文件。请在播放前检查您的配置文件。"

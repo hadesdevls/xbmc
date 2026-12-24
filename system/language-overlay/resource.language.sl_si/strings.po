@@ -1318,3 +1318,7 @@ msgstr "Progresivno"
 msgctxt "#65836"
 msgid "Interlaced"
 msgstr "Prepleteno"
+
+msgctxt "#65837"
+msgid "The previous profiles could not be restored. Check your profiles before playing."
+msgstr "Prejšnjih profilov ni bilo mogoče obnoviti. Pred predvajanjem preverite svoje profile."

@@ -3230,3 +3230,7 @@ msgstr "Progresif"
 msgctxt "#65836"
 msgid "Interlaced"
 msgstr "Berjalin"
+
+msgctxt "#65837"
+msgid "The previous profiles could not be restored. Check your profiles before playing."
+msgstr "Profil terdahulu tidak dapat dipulihkan. Semak profil anda sebelum memainkan video."

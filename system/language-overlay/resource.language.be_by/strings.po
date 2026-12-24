@@ -1898,3 +1898,7 @@ msgstr "Прагрэсіўная"
 msgctxt "#65836"
 msgid "Interlaced"
 msgstr "Празрадковая"
+
+msgctxt "#65837"
+msgid "The previous profiles could not be restored. Check your profiles before playing."
+msgstr "Не ўдалося аднавіць папярэднія профілі. Праверце свае профілі перад прайграваннем."

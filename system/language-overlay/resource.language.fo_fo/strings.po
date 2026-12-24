@@ -11958,3 +11958,7 @@ msgstr "Framstigandi"
 msgctxt "#65836"
 msgid "Interlaced"
 msgstr "Fléttað"
+
+msgctxt "#65837"
+msgid "The previous profiles could not be restored. Check your profiles before playing."
+msgstr "Tað bar ikki til at endurstovna undanfarnu profilarnar. Kanna profilarnar áðrenn avspæling."

@@ -13622,3 +13622,7 @@ msgstr "ပရိုဂရက်စစ်"
 msgctxt "#65836"
 msgid "Interlaced"
 msgstr "အင်တာလေ့စ်"
+
+msgctxt "#65837"
+msgid "The previous profiles could not be restored. Check your profiles before playing."
+msgstr "ယခင် ပရိုဖိုင်များကို ပြန်မယူနိုင်ပါ။ မဖွင့်မီ ပရိုဖိုင်များကို စစ်ဆေးပါ။"

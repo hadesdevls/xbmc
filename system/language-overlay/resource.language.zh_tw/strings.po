@@ -686,3 +686,7 @@ msgstr "循序掃描"
 msgctxt "#65836"
 msgid "Interlaced"
 msgstr "交錯掃描"
+
+msgctxt "#65837"
+msgid "The previous profiles could not be restored. Check your profiles before playing."
+msgstr "無法還原先前的設定檔。請在播放前檢查您的設定檔。"

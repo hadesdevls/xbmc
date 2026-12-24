@@ -10542,3 +10542,7 @@ msgstr "Progresiv"
 msgctxt "#65836"
 msgid "Interlaced"
 msgstr "I ndërthurur"
+
+msgctxt "#65837"
+msgid "The previous profiles could not be restored. Check your profiles before playing."
+msgstr "Profilet e mëparshme nuk mund të riktheheshin. Kontrolloni profilet tuaja para riprodhimit."

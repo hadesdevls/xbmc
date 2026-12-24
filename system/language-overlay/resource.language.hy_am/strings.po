@@ -16278,3 +16278,7 @@ msgstr "Առաջադիմական"
 msgctxt "#65836"
 msgid "Interlaced"
 msgstr "Միջտողային"
+
+msgctxt "#65837"
+msgid "The previous profiles could not be restored. Check your profiles before playing."
+msgstr "Չհաջողվեց վերականգնել նախորդ պրոֆիլները։ Նվագարկումից առաջ ստուգեք ձեր պրոֆիլները։"

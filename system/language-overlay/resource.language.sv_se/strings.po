@@ -150,3 +150,7 @@ msgstr "Progressiv"
 msgctxt "#65836"
 msgid "Interlaced"
 msgstr "Sammanflätad"
+
+msgctxt "#65837"
+msgid "The previous profiles could not be restored. Check your profiles before playing."
+msgstr "Det gick inte att återställa de tidigare profilerna. Kontrollera dina profiler före uppspelning."

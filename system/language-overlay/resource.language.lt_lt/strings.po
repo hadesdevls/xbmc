@@ -2194,3 +2194,7 @@ msgstr "Progresinė"
 msgctxt "#65836"
 msgid "Interlaced"
 msgstr "Pakaitinė"
+
+msgctxt "#65837"
+msgid "The previous profiles could not be restored. Check your profiles before playing."
+msgstr "Nepavyko atkurti ankstesnių profilių. Prieš atkurdami vaizdą patikrinkite savo profilius."

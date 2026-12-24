@@ -142,3 +142,7 @@ msgstr "Progresivní"
 msgctxt "#65836"
 msgid "Interlaced"
 msgstr "Prokládané"
+
+msgctxt "#65837"
+msgid "The previous profiles could not be restored. Check your profiles before playing."
+msgstr "Předchozí profily se nepodařilo obnovit. Před přehráváním zkontrolujte své profily."

@@ -955,7 +955,11 @@ void ImportProfiles(CSettings& settings, std::vector<Profile>& profiles)
           names += (names.empty() ? "" : ", ") + p.name;
         return AskYesNo(StringUtils::Format(FileText(60795), before, read.size(), names));
       },
-      [&settings](const std::vector<Profile>& read) { return Save(settings, read); });
+      [&settings](const std::vector<Profile>& read) { return Save(settings, read); },
+      [&settings](const std::string& previous)
+      {
+        return settings.SetString(SETTING_TEXT, previous) && settings.GetString(SETTING_TEXT) == previous;
+      });
   switch (result.outcome)
   {
     case FILES::Outcome::REFUSED:
@@ -975,6 +979,15 @@ void ImportProfiles(CSettings& settings, std::vector<Profile>& profiles)
       Tell(FileText(60796));
       break;
     case FILES::Outcome::FAILED:
+      if (result.restorationFailed)
+      {
+        profiles = Saved(settings, nullptr);
+        CLog::Log(LOGERROR, "Picture profiles: failed to install Undo and restore the previous profiles. "
+                            "Recovery copy: {}",
+                  result.path.empty() ? "unavailable" : result.path);
+        Tell(VideoLabel(65837));
+        break;
+      }
       CLog::Log(LOGWARNING, "Picture profiles: the profiles of {} could not be taken; nothing changed",
                 local);
       if (!result.notSaved)

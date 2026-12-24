@@ -14866,3 +14866,7 @@ msgstr "Progressiv"
 msgctxt "#65836"
 msgid "Interlaced"
 msgstr "Satrlararo"
+
+msgctxt "#65837"
+msgid "The previous profiles could not be restored. Check your profiles before playing."
+msgstr "Avvalgi profillarni tiklab boʻlmadi. Videoni ijro etishdan oldin profillaringizni tekshiring."

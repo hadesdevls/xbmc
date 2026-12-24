@@ -17854,3 +17854,7 @@ msgstr "പ്രോഗ്രസീവ്"
 msgctxt "#65836"
 msgid "Interlaced"
 msgstr "ഇന്റർലേസ്ഡ്"
+
+msgctxt "#65837"
+msgid "The previous profiles could not be restored. Check your profiles before playing."
+msgstr "മുമ്പത്തെ പ്രൊഫൈലുകൾ പുനഃസ്ഥാപിക്കാനായില്ല. വീഡിയോ പ്ലേ ചെയ്യുന്നതിന് മുമ്പ് പ്രൊഫൈലുകൾ പരിശോധിക്കുക."

@@ -1018,3 +1018,7 @@ msgstr "Progressief"
 msgctxt "#65836"
 msgid "Interlaced"
 msgstr "Ineengevleg"
+
+msgctxt "#65837"
+msgid "The previous profiles could not be restored. Check your profiles before playing."
+msgstr "Die vorige profiele kon nie herstel word nie. Gaan jou profiele na voor terugspeel."

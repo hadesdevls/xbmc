@@ -4850,3 +4850,7 @@ msgstr "Quét liên tục"
 msgctxt "#65836"
 msgid "Interlaced"
 msgstr "Quét xen kẽ"
+
+msgctxt "#65837"
+msgid "The previous profiles could not be restored. Check your profiles before playing."
+msgstr "Không thể khôi phục các hồ sơ trước đó. Hãy kiểm tra hồ sơ của bạn trước khi phát."

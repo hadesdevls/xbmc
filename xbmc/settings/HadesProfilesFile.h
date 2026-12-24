@@ -196,14 +196,17 @@ inline bool WriteAll(int fd, std::string_view text)
  * \brief A new local file with the text: never one that is there (nor through a link), and read back
  * \return false where it was not made, or does not read back the same (it is then removed)
  */
-inline bool CreateLocal(const std::string& path, std::string_view text, bool* there = nullptr)
+inline bool CreateLocal(const std::string& path,
+                        std::string_view text,
+                        bool* there = nullptr,
+                        mode_t mode = 0644)
 {
   if (there)
     *there = false;
   if (path.empty() || path.front() != '/')
     return false;
   const int fd = open(path.c_str(), O_WRONLY | O_CREAT | O_EXCL | O_NOFOLLOW | O_CLOEXEC | O_NOCTTY,
-                      0644);
+                      mode & 0644);
   if (fd < 0)
   {
     if (there)
@@ -232,15 +235,16 @@ enum class Outcome
   REFUSED, //!< the file is not used (Read::refusal)
   DECLINED, //!< the answer was not yes: nothing changed
   DONE,
-  FAILED //!< it could not be written: nothing changed
+  FAILED //!< the operation failed (see restorationFailed for an incomplete rollback)
 };
 
 struct Result
 {
   Outcome outcome = Outcome::FAILED;
   Read read;
-  std::string path; //!< the file written (export)
+  std::string path; //!< the file exported, or a recovery copy after an incomplete rollback
   bool notSaved = false; //!< FAILED where `save` said no (it says why itself)
+  bool restorationFailed = false; //!< FAILED after the new profiles were saved but rollback failed
 };
 
 //! Whether a value is one that its setting offers (HadesProfilesKodi.cpp: ValidFor())
@@ -298,13 +302,16 @@ inline Result Export(const std::string& folder,
  *        (with the profiles read), kept for Undo, then saved
  * \param ask the question; only Answer::YES goes on
  * \param save the profiles kept in the settings; false: not kept
+ * \param restore restore the exact setting on failure, including a noncanonical spelling of an
+ *        empty list. Without a separate callback, save the previous profiles again.
  */
 inline Result Import(const std::string& path,
                      const std::string& backup,
-                     const std::string& current,
+                     std::string current,
                      const Valid& valid,
                      const std::function<Answer(const std::vector<Profile>&)>& ask,
-                     const std::function<bool(const std::vector<Profile>&)>& save)
+                     const std::function<bool(const std::vector<Profile>&)>& save,
+                     const std::function<bool(const std::string&)>& restore = {})
 {
   Result result;
   result.read = ReadLocal(path);
@@ -321,9 +328,44 @@ inline Result Import(const std::string& path,
   }
   // the profiles there are, kept before anything is replaced: beside the copy, which takes its place
   // only once the profiles of the file are saved (a copy from an import before is kept until then)
-  const std::string next = backup + ".import";
-  unlink(next.c_str());
-  if (!CreateLocal(next, current.empty() ? std::string() : current + "\n"))
+  const auto previous = Parse(current);
+  if (!previous || backup.empty() || backup.front() != '/')
+    return result;
+  struct stat existing{};
+  mode_t mode = 0644;
+  if (lstat(backup.c_str(), &existing) == 0)
+  {
+    if (!S_ISREG(existing.st_mode) && !S_ISLNK(existing.st_mode))
+      return result;
+    if (S_ISREG(existing.st_mode))
+      mode &= existing.st_mode;
+  }
+  else if (errno != ENOENT)
+    return result;
+
+  // Never discard a recovery copy from a previous failure. A link in the old temporary
+  // slot can be removed without touching its target. A directory must be left alone.
+  const std::string text = current.empty() ? std::string() : current + "\n";
+  std::string next;
+  for (int copy = 1; copy <= 20; ++copy)
+  {
+    const std::string slot = backup + ".import" + (copy == 1 ? "" : "-" + std::to_string(copy));
+    struct stat entry{};
+    if (lstat(slot.c_str(), &entry) == 0)
+    {
+      if (S_ISREG(entry.st_mode))
+        continue;
+      if (!S_ISLNK(entry.st_mode) || unlink(slot.c_str()) != 0)
+        return result;
+    }
+    else if (errno != ENOENT)
+      return result;
+    if (!CreateLocal(slot, text, nullptr, mode))
+      return result;
+    next = slot;
+    break;
+  }
+  if (next.empty())
     return result;
   if (!save(result.read.profiles))
   {
@@ -331,8 +373,21 @@ inline Result Import(const std::string& path,
     result.notSaved = true;
     return result;
   }
-  if (rename(next.c_str(), backup.c_str()) != 0)
-    unlink(next.c_str());
+  // The previous Undo is still in place. Publish the new one only after the save succeeds.
+  // If the file went away or cannot be installed, go back to the old setting. If even that
+  // fails, keep the copy for recovery and let the caller reload the actual setting.
+  const Read kept = ReadLocal(next, true);
+  const bool available = kept.refusal == Refusal::NONE && kept.bytes == text;
+  if (!available || rename(next.c_str(), backup.c_str()) != 0)
+  {
+    const bool restored = restore ? restore(current) : save(*previous);
+    result.restorationFailed = !restored;
+    if (available && restored)
+      unlink(next.c_str());
+    else if (available)
+      result.path = next;
+    return result;
+  }
   result.outcome = Outcome::DONE;
   return result;
 }

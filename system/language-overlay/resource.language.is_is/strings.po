@@ -990,3 +990,7 @@ msgstr "Framsækið"
 msgctxt "#65836"
 msgid "Interlaced"
 msgstr "Fléttað"
+
+msgctxt "#65837"
+msgid "The previous profiles could not be restored. Check your profiles before playing."
+msgstr "Ekki tókst að endurheimta fyrri snið. Athugaðu sniðin þín fyrir spilun."

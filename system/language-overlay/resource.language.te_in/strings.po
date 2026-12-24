@@ -17138,3 +17138,7 @@ msgstr "ప్రోగ్రెసివ్"
 msgctxt "#65836"
 msgid "Interlaced"
 msgstr "ఇంటర్లేస్డ్"
+
+msgctxt "#65837"
+msgid "The previous profiles could not be restored. Check your profiles before playing."
+msgstr "మునుపటి ప్రొఫైల్‌లను పునరుద్ధరించలేకపోయాం. వీడియోను ప్లే చేసే ముందు మీ ప్రొఫైల్‌లను తనిఖీ చేయండి."

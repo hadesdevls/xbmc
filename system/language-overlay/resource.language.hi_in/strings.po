@@ -15594,3 +15594,7 @@ msgstr "प्रोग्रेसिव"
 msgctxt "#65836"
 msgid "Interlaced"
 msgstr "इंटरलेस्ड"
+
+msgctxt "#65837"
+msgid "The previous profiles could not be restored. Check your profiles before playing."
+msgstr "पिछली प्रोफ़ाइलें बहाल नहीं की जा सकीं। वीडियो चलाने से पहले अपनी प्रोफ़ाइलें जाँचें।"

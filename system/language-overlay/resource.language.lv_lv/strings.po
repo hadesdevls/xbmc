@@ -4606,3 +4606,7 @@ msgstr "Progresīvā"
 msgctxt "#65836"
 msgid "Interlaced"
 msgstr "Ar rindpārleci"
+
+msgctxt "#65837"
+msgid "The previous profiles could not be restored. Check your profiles before playing."
+msgstr "Neizdevās atjaunot iepriekšējos profilus. Pirms atskaņošanas pārbaudiet savus profilus."

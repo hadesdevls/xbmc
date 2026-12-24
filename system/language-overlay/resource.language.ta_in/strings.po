@@ -9682,3 +9682,7 @@ msgstr "முற்போக்கு"
 msgctxt "#65836"
 msgid "Interlaced"
 msgstr "இடைப்பின்னியது"
+
+msgctxt "#65837"
+msgid "The previous profiles could not be restored. Check your profiles before playing."
+msgstr "முந்தைய சுயவிவரங்களை மீட்டெடுக்க முடியவில்லை. இயக்குவதற்கு முன் உங்கள் சுயவிவரங்களைச் சரிபார்க்கவும்."

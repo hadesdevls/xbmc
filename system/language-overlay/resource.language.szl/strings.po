@@ -5350,3 +5350,7 @@ msgstr "Bez przeplotu"
 msgctxt "#65836"
 msgid "Interlaced"
 msgstr "Z przeplotym"
+
+msgctxt "#65837"
+msgid "The previous profiles could not be restored. Check your profiles before playing."
+msgstr "Niy szło wrōcić poprzednich profilōw. Sprŏwdź swoje profile przed ôdgrōwaniym."
