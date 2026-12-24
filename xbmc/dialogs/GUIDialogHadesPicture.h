@@ -47,6 +47,9 @@ public:
   static bool ShowOf(const std::string& setting);
 
   //! The values of the settings that offer more than an XML can say: the curves that the user drew, times and light
+  static void BlacksFiller(const std::shared_ptr<const CSetting>& setting,
+                           std::vector<IntegerSettingOption>& list,
+                           int& current);
   static void ShapesFiller(const std::shared_ptr<const CSetting>& setting,
                            std::vector<IntegerSettingOption>& list,
                            int& current);

@@ -542,6 +542,7 @@ constexpr std::string_view HADES_RESET[] = {
     "videoscreen.hadeshuecyan",
     "videoscreen.hadeshueblue",
     "videoscreen.hadeshuemagenta",
+    "videoscreen.hadesraisedblack",
     "videoscreen.hadesburntsubs",
     // ... and the shape of the screen
     "videoscreen.hadesscreenshape",

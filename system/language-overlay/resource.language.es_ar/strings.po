@@ -7803,6 +7803,30 @@ msgctxt "#66865"
 msgid "No black bars seen yet"
 msgstr "Aún no se han visto franjas negras"
 
+msgctxt "#66866"
+msgid "The film is being watched to learn its black. Nothing changes yet"
+msgstr "Se está mirando la película para aprender su negro. Aún no cambia nada"
+
+msgctxt "#66867"
+msgid "This film has a true black: there is nothing to take out"
+msgstr "Esta película tiene un negro de verdad: no hay nada que quitar"
+
+msgctxt "#66868"
+msgid "Leave it as it is"
+msgstr "Dejarla como está"
+
+msgctxt "#66869"
+msgid "Learn its black and lower it"
+msgstr "Aprender su negro y bajarlo"
+
+msgctxt "#66870"
+msgid "A film whose black is grey"
+msgstr "Película con el negro gris"
+
+msgctxt "#66871"
+msgid "For a film made with its black too light, where no scene is ever truly dark. Its black is learned over several minutes and many scenes, never from one scene, so a scene in fog stays as it is. It then changes at a cut, and it goes back at once if a darker picture appears. It works on the HDR10 films whose scenes are measured and on the Dolby Vision films that go out as HDR10 or SDR."
+msgstr "Para una película hecha con el negro demasiado claro, en la que ninguna escena es oscura de verdad. Su negro se aprende durante varios minutos y muchas escenas, nunca de una sola, así que una escena con niebla se queda como está. Cambia en un corte, y vuelve atrás al momento si aparece una imagen más oscura. Actúa en las películas HDR10 cuyas escenas se miden y en las de Dolby Vision que salen como HDR10 o SDR."
+
 msgctxt "#66872"
 msgid "HDR10 scenes: leave out burnt-in subtitles"
 msgstr "Escenas de HDR10: sin contar los subtítulos incrustados"
@@ -7810,6 +7834,10 @@ msgstr "Escenas de HDR10: sin contar los subtítulos incrustados"
 msgctxt "#66873"
 msgid "When a subtitle that is part of the picture is the brightest thing in a scene, the scene is mapped by the film and not by the letters, so the picture does not change when a line comes and goes. The black bars do not count for the light of the scene either. It changes nothing else."
 msgstr "Cuando un subtítulo que forma parte de la imagen es lo más brillante de una escena, la escena se adapta por la película y no por las letras, así la imagen no cambia cuando aparece y desaparece una línea. Las franjas negras tampoco cuentan para la luz de la escena. No cambia nada más."
+
+msgctxt "#66874"
+msgid "film black lowered"
+msgstr "negro bajado"
 
 msgctxt "#66875"
 msgid "burnt-in subtitles counted"

@@ -56,7 +56,10 @@ struct dvbridge_measured_picture {
     float grid[DVBRIDGE_MEASURED_GRID]; /* the mean maxRGB of each cell of the active area (PQ) */
     int active[4]; /* its own rows [0], [1) and columns [2], [3) with blocks above the black level */
     int blocks_w, blocks_h;
-    /* Hades (3.0): the rows [0], [1) of a text that was left out (params.leave_burnt; none: both 0) */
+    /* Hades (3.0): the darkest that is more than a few of its places (DVBRIDGE_MEASURED_DARK of them), PQ, for the black
+     * of the film (dvbridge_film_black.h); and the rows [0], [1) of a text that was left out (params.leave_burnt; none:
+     * both 0) */
+    float dark;
     int burnt[2];
 };
 
@@ -88,8 +91,8 @@ struct dvbridge_measured_params {
     float leave_out;
     /* Hades (3.0): what is laid over the film, or beside it, does not count (videoscreen.hadesburntsubs, for a mapping by
      * its own scene): a line of text burnt into the picture that is its brightest thing (a white of one level, as wide as
-     * a line, in the lower or the upper part: burnt_text() in dvbridge_measured.c) is left out of the brightest and
-     * the average; and the black bars of a picture that has them, where others of its stream have not (scenes
+     * a line, in the lower or the upper part: burnt_text() in dvbridge_measured.c) is left out of the brightest, the
+     * average and the darkest; and the black bars of a picture that has them, where others of its stream have not (scenes
      * of another shape), are left out of the average. false (the default, and for metadata that are sent): all of the
      * active area counts, as level 1 defines it. The grid that cuts are told by takes all of it always. */
     bool leave_burnt;
@@ -99,6 +102,8 @@ struct dvbridge_measured_params {
 /* Hades: the share left out where the user asks for it (videoscreen.hadeshdr10specks): 0.1 %, at 3840x2160 the 17
  * brightest of the 17280 places (1080 rows of blocks, 16 bands), at 1920x1080 the 8 brightest of 8640 */
 #define DVBRIDGE_MEASURED_SPECKS 0.001f
+/* Hades (3.0): the share of the places that struct dvbridge_measured_picture's dark leaves out: at 3840x2160 8 of 17280 */
+#define DVBRIDGE_MEASURED_DARK 0.0005f
 
 /* What a picture is sent with */
 struct dvbridge_measured_l1 {
@@ -124,7 +129,9 @@ struct dvbridge_measured_l1 {
     /* Hades: the brightest of the picture taken alone, clamped as max_pq; 0: a black one, or one that was not measured
      * in time. Not in the metadata: for a mapping that the user lets fall within a scene (dvbridge_scene_map.h). */
     unsigned own_max_pq;
-    /* Hades (3.0): whether a text was left out of the picture taken. Not in the metadata. */
+    /* Hades (3.0): the darkest of the picture taken alone (struct dvbridge_measured_picture), PQ; under 0: a black one,
+     * or one that was not measured in time. And whether a text was left out of it. Not in the metadata. */
+    float own_dark;
     bool own_burnt;
 };
 

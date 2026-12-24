@@ -98,7 +98,7 @@ constexpr std::array<FineWords, 11> FINE_WORDS{{{66785, 66796, "{:+.1f} %"},
                                                 {66795, 66802, "{:+.1f}"}}};
 
 //! The settings of the film, in the order of the window
-constexpr std::array<const char*, 23> FILM{
+constexpr std::array<const char*, 24> FILM{
     CSettings::SETTING_VIDEOSCREEN_HADESMAPMIDTONES, CSettings::SETTING_VIDEOSCREEN_HADESMAPSHADOWS,
     CSettings::SETTING_VIDEOSCREEN_HADESMAPSHOULDER, CSettings::SETTING_VIDEOSCREEN_HADESMAPSTART,
     CSettings::SETTING_VIDEOSCREEN_HADESMAPCOLOUR,   CSettings::SETTING_VIDEOSCREEN_HADESCURVE,
@@ -110,7 +110,7 @@ constexpr std::array<const char*, 23> FILM{
     CSettings::SETTING_VIDEOSCREEN_HADESSATMAGENTA,  CSettings::SETTING_VIDEOSCREEN_HADESHUERED,
     CSettings::SETTING_VIDEOSCREEN_HADESHUEYELLOW,   CSettings::SETTING_VIDEOSCREEN_HADESHUEGREEN,
     CSettings::SETTING_VIDEOSCREEN_HADESHUECYAN,     CSettings::SETTING_VIDEOSCREEN_HADESHUEBLUE,
-    CSettings::SETTING_VIDEOSCREEN_HADESHUEMAGENTA};
+    CSettings::SETTING_VIDEOSCREEN_HADESHUEMAGENTA,  CSettings::SETTING_VIDEOSCREEN_HADESRAISEDBLACK};
 
 using Filler = void (*)(const std::shared_ptr<const CSetting>&, std::vector<IntegerSettingOption>&, int&);
 Filler FillerOf(const std::string& id)
@@ -119,6 +119,7 @@ Filler FillerOf(const std::string& id)
          : id == CSettings::SETTING_VIDEOSCREEN_HADESSCENERISE ? &CGUIDialogHadesPicture::RisesFiller
          : id == CSettings::SETTING_VIDEOSCREEN_HADESSCENEFALL ? &CGUIDialogHadesPicture::FallsFiller
          : id == CSettings::SETTING_VIDEOSCREEN_HADESFILMPEAK  ? &CGUIDialogHadesPicture::PeaksFiller
+         : id == CSettings::SETTING_VIDEOSCREEN_HADESRAISEDBLACK ? &CGUIDialogHadesPicture::BlacksFiller
                                                                : nullptr;
 }
 
@@ -439,7 +440,8 @@ std::string CGUIDialogHadesPicture::StateText(const CSetting& setting) const
       return {};
     part = id == CSettings::SETTING_VIDEOSCREEN_HADESSCENERISE || id == CSettings::SETTING_VIDEOSCREEN_HADESSCENEFALL
                ? Part::SPEED
-           : id == CSettings::SETTING_VIDEOSCREEN_HADESFILMPEAK ? Part::PEAK
+           : id == CSettings::SETTING_VIDEOSCREEN_HADESFILMPEAK    ? Part::PEAK
+           : id == CSettings::SETTING_VIDEOSCREEN_HADESRAISEDBLACK ? Part::BLACK
            : id == CSettings::SETTING_VIDEOSCREEN_HADESCURVE || id.starts_with("videoscreen.hadesmap") ? Part::CURVE
                                                                                                         : Part::COLOUR;
   }
@@ -593,6 +595,14 @@ bool CGUIDialogHadesPicture::Save()
       CGUIDialogKaiToast::QueueNotification(CGUIDialogKaiToast::Warning, Strings().Get(66739), Strings().Get(66816));
   settings->Save();
   return true;
+}
+
+void CGUIDialogHadesPicture::BlacksFiller(const std::shared_ptr<const CSetting>& /*setting*/,
+                                          std::vector<IntegerSettingOption>& list,
+                                          int& /*current*/)
+{
+  list.emplace_back(Strings().Get(66868), 0);
+  list.emplace_back(Strings().Get(66869), 1);
 }
 
 void CGUIDialogHadesPicture::ShapesFiller(const std::shared_ptr<const CSetting>& /*setting*/,

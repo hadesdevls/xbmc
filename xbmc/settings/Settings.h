@@ -514,6 +514,7 @@ public:
   static constexpr auto SETTING_VIDEOSCREEN_HADESGREYHDR = "videoscreen.hadesgreyhdr";
   static constexpr auto SETTING_VIDEOSCREEN_HADESDISPLAYCOLOURS = "videoscreen.hadesdisplaycolours";
   // ... and the shape of the screen that its picture falls on, and what its edges hide (windowing/ScreenShape.h)
+  static constexpr auto SETTING_VIDEOSCREEN_HADESRAISEDBLACK = "videoscreen.hadesraisedblack";
   static constexpr auto SETTING_VIDEOSCREEN_HADESBURNTSUBS = "videoscreen.hadesburntsubs";
   static constexpr auto SETTING_VIDEOSCREEN_HADESSCREENSHAPE = "videoscreen.hadesscreenshape";
   static constexpr auto SETTING_VIDEOSCREEN_HADESSCREENAT = "videoscreen.hadesscreenat";

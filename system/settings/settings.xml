@@ -7434,6 +7434,25 @@
           <formatlabel>66766</formatlabel>
         </control>
       </setting>
+      <!-- Hades (3.0): the black of a film whose black is grey, learned over the whole film and taken out of the mapping
+           (dvbridge_film_black.h): off by default: whether it was raised by mistake or on purpose, only who watches knows -->
+      <setting id="videoscreen.hadesraisedblack" type="integer" label="66870" help="66871">
+        <requirement>
+          <and>
+            <condition>HAVE_GBM</condition>
+            <condition>HAS_GLES</condition>
+          </and>
+        </requirement>
+        <level>2</level>
+        <default>0</default>
+        <constraints>
+          <options>
+            <option label="66868">0</option> <!-- left as it is -->
+            <option label="66869">1</option> <!-- learned and taken out -->
+          </options>
+        </constraints>
+        <control type="list" format="string" />
+      </setting>
       <!-- (the curves that were drawn, as text: hidden, the page of Hades writes them) -->
       <setting id="videoscreen.hadescurves" type="string">
         <requirement>

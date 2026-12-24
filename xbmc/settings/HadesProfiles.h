@@ -45,7 +45,7 @@ constexpr std::string_view VERSION = "v1";
 constexpr std::string_view PICTURE_VERSION = "v2";
 //! At most this many profiles, settings in a profile, bytes of a name and bytes of the text
 constexpr size_t MAX_PROFILES = 16;
-constexpr size_t MAX_SETTINGS = 48; // (every one of Settings(), once)
+constexpr size_t MAX_SETTINGS = 49; // (every one of Settings(), once)
 constexpr size_t MAX_NAME = 40;
 constexpr size_t MAX_TEXT = 49152; // (3.0: 16384 before it; sixteen profiles with every setting are some 40000)
 //! Decide(): no profile for the video, chosen for it by hand ("None" in the video settings of the
@@ -110,6 +110,7 @@ inline const std::vector<std::string>& Settings()
       "videoscreen.hadeshuecyan",
       "videoscreen.hadeshueblue",
       "videoscreen.hadeshuemagenta",
+      "videoscreen.hadesraisedblack",
       "videoscreen.hadesburntsubs",
   };
   return settings;

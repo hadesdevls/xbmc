@@ -199,7 +199,7 @@ bool IsPictureByHand(std::string_view id)
     return false;
   id.remove_prefix(section.size());
   for (const std::string_view of : {"fine", "grey", "displaycolours", "map", "scenerise", "scenefall", "filmpeak", "curve",
-                                    "sat", "hue", "burntsubs"})
+                                    "sat", "hue", "raisedblack", "burntsubs"})
     if (id.starts_with(of))
       return true;
   return false;

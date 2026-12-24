@@ -165,6 +165,11 @@ Speeds SceneSpeeds(unsigned int video)
   return {of(CSettings::SETTING_VIDEOSCREEN_HADESSCENERISE), of(CSettings::SETTING_VIDEOSCREEN_HADESSCENEFALL)};
 }
 
+bool RaisedBlack(unsigned int video)
+{
+  return OfFilm(Settings(), CSettings::SETTING_VIDEOSCREEN_HADESRAISEDBLACK, video, nullptr) == 1;
+}
+
 bool LeaveBurnt(unsigned int video)
 {
   const char* id = CSettings::SETTING_VIDEOSCREEN_HADESBURNTSUBS;

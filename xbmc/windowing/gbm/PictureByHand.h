@@ -331,8 +331,9 @@ enum class Part
   PEAK, //!< the peak of the film, typed
   COLOUR, //!< the saturation and the hue
   SCREEN, //!< the shape of the screen (windowing/ScreenShape.h)
+  BLACK, //!< the black of the film, learned and taken out (dvbridge_film_black.h)
 };
-constexpr int PARTS = 9;
+constexpr int PARTS = 10;
 
 enum class State
 {
@@ -350,6 +351,8 @@ enum class State
   GPU_FAILED, //!< this GPU could not draw it
   TOO_SLOW, //!< it draws it, and does not keep up with the video
   STAYS, //!< native Dolby Vision stays where it is; the menus and the subtitles go into the shape of the screen
+  LEARNING, //!< the black of the film is not known yet
+  TRUE_BLACK, //!< ... and it is a true one
 };
 
 //! The names that the page and kodi.log use
@@ -357,14 +360,14 @@ inline const char* StateId(State state)
 {
   static constexpr const char* ids[] = {"centre", "applied", "novideo", "tv", "prime", "asitis", "inhdr",
                                         "notmeasured", "metadata", "bad", "loading", "gpu", "slow",
-                                        "stays"};
+                                        "stays", "learning", "trueblack"};
   return ids[static_cast<int>(state)];
 }
 
 inline const char* PartId(Part part)
 {
   static constexpr const char* ids[] = {"fine", "file", "greys", "colours", "curve", "speed", "peak", "colour",
-                                        "screen"};
+                                        "screen", "black"};
   return ids[static_cast<int>(part)];
 }
 
@@ -372,7 +375,7 @@ inline const char* PartId(Part part)
 inline int StateWord(State state)
 {
   static constexpr int words[] = {66820, 66821, 66830, 66822, 66823, 66824, 66730, 66825, 66826, 66827, 66828, 66829, 66849,
-                                  66863};
+                                  66863, 66866, 66867};
   return words[static_cast<int>(state)];
 }
 
@@ -385,6 +388,15 @@ enum class Way
   AS_IT_IS, //!< in its own light: an SDR video
   SDR_IN_HDR, //!< an SDR one inside HDR
   MAPPED, //!< mapped to the display by Hades
+};
+
+//! What is known of the black of the film
+enum class FilmBlack
+{
+  NOT_MEASURED, //!< nothing says how dark its pictures are
+  LEARNING,
+  TAKEN_OUT,
+  TRUE_BLACK,
 };
 
 //! What the state of each part comes from
@@ -404,6 +416,7 @@ struct Facts
   bool hdr10 = false; //!< an HDR10 picture: its light is that of its static metadata, or is measured
   bool measured = false; //!< ... its scenes are measured
   bool native = false; //!< native Dolby Vision, whose picture goes out as it is
+  FilmBlack black = FilmBlack::NOT_MEASURED;
 };
 
 inline State StateOf(Part part, const Facts& facts)
@@ -450,6 +463,12 @@ inline State StateOf(Part part, const Facts& facts)
              : !facts.hdr10                           ? State::FROM_METADATA
              : part == Part::SPEED && !facts.measured ? State::NOT_MEASURED
                                                       : State::APPLIED;
+    case Part::BLACK:
+      return !mapped                                      ? State::NOTHING_TO_MAP
+             : facts.black == FilmBlack::NOT_MEASURED     ? State::NOT_MEASURED
+             : facts.black == FilmBlack::LEARNING         ? State::LEARNING
+             : facts.black == FilmBlack::TRUE_BLACK       ? State::TRUE_BLACK
+                                                          : State::APPLIED;
     case Part::SCREEN:
       break;
   }

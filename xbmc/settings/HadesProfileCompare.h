@@ -72,7 +72,7 @@ inline bool Reaches(Route route, std::string_view setting)
   // and the peak of the film where it maps HDR10
   if (setting.starts_with("hadessat") || setting.starts_with("hadeshue"))
     return route != Route::HDR_TUNNEL && route != Route::DV_STANDARD;
-  if (setting.starts_with("hadesmap") || setting == "hadescurve")
+  if (setting.starts_with("hadesmap") || setting == "hadescurve" || setting == "hadesraisedblack")
     return route != Route::HDR_TUNNEL && route != Route::DV_STANDARD && route != Route::AS_IT_IS;
   if (setting.starts_with("hadesscene") || setting == "hadesfilmpeak" || setting == "hadesburntsubs")
     return route == Route::UNKNOWN || route == Route::HDR10_ADAPTED || route == Route::HDR_AS_SDR;

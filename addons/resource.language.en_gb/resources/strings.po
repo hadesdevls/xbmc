@@ -34417,6 +34417,36 @@ msgctxt "#66865"
 msgid "No black bars seen yet"
 msgstr ""
 
+#. Hades (3.0): the state of 66870 in the film that plays
+msgctxt "#66866"
+msgid "The film is being watched to learn its black. Nothing changes yet"
+msgstr ""
+
+#. Hades (3.0): the state of 66870 in the film that plays
+msgctxt "#66867"
+msgid "This film has a true black: there is nothing to take out"
+msgstr ""
+
+#. Hades (3.0): a value of 66870
+msgctxt "#66868"
+msgid "Leave it as it is"
+msgstr ""
+
+#. Hades (3.0): a value of 66870
+msgctxt "#66869"
+msgid "Learn its black and lower it"
+msgstr ""
+
+#. Hades (3.0): a list
+msgctxt "#66870"
+msgid "A film whose black is grey"
+msgstr ""
+
+#. Hades (3.0): help of 66870
+msgctxt "#66871"
+msgid "For a film made with its black too light, where no scene is ever truly dark. Its black is learned over several minutes and many scenes, never from one scene, so a scene in fog stays as it is. It then changes at a cut, and it goes back at once if a darker picture appears. It works on the HDR10 films whose scenes are measured and on the Dolby Vision films that go out as HDR10 or SDR."
+msgstr ""
+
 #. Hades (3.0): a switch: 60988 measures the scenes of HDR10
 msgctxt "#66872"
 msgid "HDR10 scenes: leave out burnt-in subtitles"
@@ -34425,6 +34455,11 @@ msgstr ""
 #. Hades (3.0): help of 66872
 msgctxt "#66873"
 msgid "When a subtitle that is part of the picture is the brightest thing in a scene, the scene is mapped by the film and not by the letters, so the picture does not change when a line comes and goes. The black bars do not count for the light of the scene either. It changes nothing else."
+msgstr ""
+
+#. Hades (3.0): the player information, one or two words: 66870 is on
+msgctxt "#66874"
+msgid "film black lowered"
 msgstr ""
 
 #. Hades (3.0): the player information, one or two words: 66872 is off

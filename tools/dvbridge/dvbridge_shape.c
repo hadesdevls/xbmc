@@ -8,6 +8,7 @@
 #include "dvbridge_shape.h"
 
 #include "dvbridge_colorimetry.h"
+#include "dvbridge_film_black.h"
 
 #include <libplacebo/colorspace.h>
 #include <libplacebo/shaders/colorspace.h>
@@ -35,12 +36,13 @@ static bool one(float v)
 bool dvbridge_shape_neutral(const struct dvbridge_shape *s)
 {
     return !s || (s->start == 0.0f && s->shoulder == 0.0f && s->midtones == 0.0f && s->shadows == 0.0f &&
-                  s->colour == 0.0f && s->curve == DVBRIDGE_SHAPE_NO_CURVE);
+                  s->colour == 0.0f && s->curve == DVBRIDGE_SHAPE_NO_CURVE && s->film_black == 0.0f);
 }
 
 bool dvbridge_shape_valid(const struct dvbridge_shape *s)
 {
-    if (!one(s->start) || !one(s->shoulder) || !one(s->midtones) || !one(s->shadows) || !one(s->colour))
+    if (!one(s->start) || !one(s->shoulder) || !one(s->midtones) || !one(s->shadows) || !one(s->colour) ||
+        !(s->film_black >= 0.0f && s->film_black <= DVBRIDGE_FILM_BLACK_MOST))
         return false;
     if (s->curve == DVBRIDGE_SHAPE_NO_CURVE)
         return true;
@@ -171,6 +173,10 @@ static void shaped_run(float *lut, const struct pl_tone_map_params *params, bool
         under.lut_size = params->lut_size - at < PART ? params->lut_size - at : PART;
         for (size_t i = 0; i < under.lut_size; ++i) {
             in[i] = pl_hdr_rescale(sc, PL_HDR_PQ, out[i]);
+            if (e.shape.film_black > 0.0f) {
+                in[i] = (float)dvbridge_film_black_out((double)e.shape.film_black, (double)in[i]);
+                out[i] = pl_hdr_rescale(PL_HDR_PQ, sc, in[i]);
+            }
             if (e.shape.curve == DVBRIDGE_SHAPE_OVER)
                 out[i] = pl_hdr_rescale(PL_HDR_PQ, sc, (float)dvbridge_shape_before(&e.shape, (double)in[i], most));
         }

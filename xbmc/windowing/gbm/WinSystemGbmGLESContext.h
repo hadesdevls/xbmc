@@ -73,6 +73,7 @@
 #include "cores/VideoPlayer/VideoRenderers/UpscalerChoice.h"
 #include "drm/DVBridgeLink.h"
 #include "drm/OutputHandover.h"
+#include "dvbridge_film_black.h"
 #include "dvbridge_scene_map.h"
 #include "utils/DVBridgeDiagnosticState.h"
 #include "utils/HadesPlayerInfo.h"
@@ -1559,10 +1560,24 @@ private:
     unsigned int video = 0;
     KODI::WINDOWING::GBM::BY_HAND::Speeds speeds;
     float peak = 0.0f;
+    bool raisedBlack = false;
     bool leaveBurnt = true;
   };
   const FilmByHand& FilmNow(unsigned int video);
   FilmByHand m_film;
+  /*!
+   * \brief Hades (3.0): a picture of a film that Hades maps, before it is drawn, for the black of that film, which is
+   *        learned over the whole of it whether it is asked for or not (dvbridge_film_black.h): its darkest in PQ (under 0: not
+   *        known) and whether it starts a scene
+   */
+  void FilmBlackSeen(unsigned int video, double pts, float dark, bool cut);
+  //! ... and the mapping of now with it, where the user asked for it (videoscreen.hadesraisedblack)
+  dvbridge_hdr10_mapping WithFilmBlack(const dvbridge_hdr10_mapping& mapping, unsigned int video);
+  dvbridge_film_black m_filmBlack{};
+  unsigned int m_filmBlackVideo = 0;
+  double m_filmBlackPts = DVD_NOPTS_VALUE;
+  float m_filmBlackTold = 0.0f;
+  std::atomic<KODI::WINDOWING::GBM::BY_HAND::FilmBlack> m_filmBlackNow{};
   //! Hades (3.0): what a mapping has of the picture by hand, to kodi.log
   static void HandTell(const char* what, const dvbridge_hdr10_mapping& mapping);
   dvbridge_scene_map m_sceneMap{};

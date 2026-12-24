@@ -30,6 +30,8 @@
  *              DVBRIDGE_SHAPE_FIXED: the display shows the second, whatever the scene: the automatic curve is out, and
  *              so is start. A display dimmer than the one that it was drawn for rolls its end off to its own peak, and
  *              the black of a display that has one is added as BT.2390 does.
+ *   film_black: the black of a film whose black is grey (dvbridge_film_black.h), in PQ: it is taken out of the picture before
+ *              the curve, so that it comes out as the black of the display.
  *
  * The curve always rises, and never passes the display's peak. With all of it in the centre, nothing is changed: the
  * mapping's own function is used, not a copy of it (dvbridge_shape_apply()).
@@ -54,6 +56,7 @@ struct dvbridge_shape {
     int points;
     float made_for;                                   /* the peak of the display that a fixed curve was drawn for */
     float point[DVBRIDGE_SHAPE_POINTS][2];
+    float film_black; /* PQ, 0: none */
 };
 
 bool dvbridge_shape_neutral(const struct dvbridge_shape *shape);

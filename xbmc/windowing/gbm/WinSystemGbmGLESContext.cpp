@@ -6832,6 +6832,22 @@ bool CWinSystemGbmGLESContext::DVPlusModeStart(const CDVBridgeGLES::Layer& layer
   return true;
 }
 
+namespace
+{
+bool Level1Of(const CDVMetadataBuffer& metadata, unsigned int l1[3]);
+
+// Hades (3.0): the darkest of a picture of Dolby Vision, as its level 1 says it (PQ; under 0: it says none, or the picture is
+// black), and whether it starts a scene
+std::pair<float, bool> DarkestOf(const CDVMetadataBuffer& metadata)
+{
+  unsigned int l1[3];
+  if (!Level1Of(metadata, l1) || l1[1] <= 82)
+    return {-1.0f, false};
+  const auto* dovi = reinterpret_cast<const AVDOVIMetadata*>(metadata.Data());
+  return {static_cast<float>(l1[0]) / 4095.0f, av_dovi_get_color(dovi)->scene_refresh_flag != 0};
+}
+} // namespace
+
 int CWinSystemGbmGLESContext::RenderDVConversion(const CDVBridgeGLES::Layer& layer,
                                                  const AVFrame* enhancement,
                                                  const CDVMetadataBuffer& metadata,
@@ -6914,7 +6930,9 @@ int CWinSystemGbmGLESContext::RenderDVConversion(const CDVBridgeGLES::Layer& lay
   // profile chosen since then, from the first view of a 3D picture)
   if (KODI::UTILS::STEREO3D::TimerBegins(m_stereoRole))
     ProfileMappingsReread();
-  m_dvConvertBridge->SetConversionMapping(m_dvConvertMapping);
+  const auto [dark, cut] = DarkestOf(metadata);
+  FilmBlackSeen(layer.video, layer.pts, dark, cut);
+  m_dvConvertBridge->SetConversionMapping(WithFilmBlack(m_dvConvertMapping, layer.video));
   // Hades: sharpened as it is copied, where that is asked for (not where the step-down lowered its fidelity by itself:
   // the graphics have nothing left for it)
   const bool sharpened = BridgeExtras(false, m_stereoLevel > 0 && m_convStep.Forced() < 0,
@@ -7266,7 +7284,7 @@ int CWinSystemGbmGLESContext::RenderPlainMapping(const CDVBridgeGLES::Layer& lay
   // (Hades: with the picture profile chosen since the video started, as RenderDVConversion())
   if (KODI::UTILS::STEREO3D::TimerBegins(m_stereoRole))
     ProfileMappingsReread();
-  m_dvConvertBridge->SetConversionMapping(m_dvConvertMapping);
+  m_dvConvertBridge->SetConversionMapping(WithFilmBlack(m_dvConvertMapping, layer.video));
   // Hades: sharpened as it is copied, where that is asked for (PictureSharpness()); and the colour set by hand (3.0)
   const bool extras = BridgeExtras(false, false, ConversionPrimaries(), true);
   m_dvConvertBridge->SetConversionTarget(KODI::RENDERING::OutputFramebuffer(), UseLimitedColor(),
@@ -8060,6 +8078,7 @@ BY_HAND::Facts CWinSystemGbmGLESContext::HandFacts(const LutDecision& file,
   of(Part::CURVE) = {missing || !dvbridge_shape_neutral(&shape), missing, false};
   const Speeds speeds = SceneSpeeds(video);
   of(Part::SPEED).set = speeds.rise > 0.0f || speeds.fall > 0.0f;
+  of(Part::BLACK).set = RaisedBlack(video);
   facts.native = hand.output == Output::DV_TV_LED;
   of(Part::PEAK).set = FilmPeak(video) > 0.0f;
   of(Part::COLOUR).set = hand.colour;
@@ -8124,6 +8143,7 @@ std::array<CWinSystemGbmGLESContext::HandTold, BY_HAND::PARTS> CWinSystemGbmGLES
   // (what changes with no change of the settings of the picture)
   facts.parts[static_cast<size_t>(Part::SCREEN)].set =
       CServiceBroker::GetWinSystem()->GetGfxContext().GetScreenShape().Any();
+  facts.black = m_filmBlackNow.load(std::memory_order_relaxed);
   for (int part = 0; part < PARTS; ++part)
   {
     const State state = StateOf(static_cast<Part>(part), facts);
@@ -8717,6 +8737,7 @@ void CWinSystemGbmGLESContext::SceneOf(const CDVBridgeGLES::Layer& layer, dvbrid
   now.static_peak = plain.max_luma > 0.0f ? plain.max_luma : plain.max_cll;
   // Hades (3.0): and how long it takes to rise and to fall within a scene, where the user asked for it
   m_handMeasured = layer.video;
+  FilmBlackSeen(layer.video, layer.pts, l1.own_dark, l1.refresh);
   if (l1.own_burnt && !std::exchange(m_sceneBurntTold, true))
     CLog::Log(LOGINFO, "DVBridge: HDR10 mapped by its own scene: a text burnt into the picture is left out of what is "
                        "measured of it (videoscreen.hadesburntsubs); said once for this video");
@@ -9364,12 +9385,15 @@ bool CWinSystemGbmGLESContext::BeginDVBridge(bool hdr10Tunnel, int guiTransfer)
     // Low-Latency read when it started), not by that of what had the output before it; given to
     // the bridge once, where it is another one. Fail closed: without one, or with one that the
     // bridge does not take, its frames are not shown, and native output ends after them.
-    if (!hdr10Tunnel && m_outputHandover.HeldLowLatency() &&
-        !m_dvBridge->LowLatencyMappingIs(m_dvLowLatencyMapping))
+    // (3.0: and with the black of the film, once it is learned: WithFilmBlack())
+    const bool heldLowLatency = !hdr10Tunnel && m_outputHandover.HeldLowLatency();
+    const dvbridge_hdr10_mapping lowLatencyMapping =
+        heldLowLatency ? WithFilmBlack(m_dvLowLatencyMapping, DVBRIDGE::VideoNumber()) : dvbridge_hdr10_mapping{};
+    if (heldLowLatency && !m_dvBridge->LowLatencyMappingIs(lowLatencyMapping))
     {
-      if (!m_dvLowLatencyMapping.enabled)
+      if (!lowLatencyMapping.enabled)
         return DVBridgeBeginRejected("low-latency-mapping");
-      if (!m_dvBridge->SetLowLatency(&m_dvLowLatencyMapping))
+      if (!m_dvBridge->SetLowLatency(&lowLatencyMapping))
         return DVBridgeBeginRejected("low-latency-renderer");
       CLog::Log(LOGINFO, "DVBridge: Dolby Vision Low-Latency goes on with the mapping of this "
                          "video as it is now (the lines above)");
@@ -9889,6 +9913,7 @@ const CWinSystemGbmGLESContext::FilmByHand& CWinSystemGbmGLESContext::FilmNow(un
   film.video = video;
   film.speeds = KODI::WINDOWING::GBM::BY_HAND::SceneSpeeds(video);
   film.peak = KODI::WINDOWING::GBM::BY_HAND::FilmPeak(video);
+  film.raisedBlack = KODI::WINDOWING::GBM::BY_HAND::RaisedBlack(video);
   film.leaveBurnt = KODI::WINDOWING::GBM::BY_HAND::LeaveBurnt(video);
   if (film.peak != m_film.peak && (film.peak > 0.0f || video == m_film.video))
     CLog::Log(LOGINFO, "Picture by hand: the peak of the film is {}",
@@ -9907,6 +9932,45 @@ const CWinSystemGbmGLESContext::FilmByHand& CWinSystemGbmGLESContext::FilmNow(un
   if (m_dvConvertBridge)
     m_dvConvertBridge->DrawAgain();
   return m_film;
+}
+
+void CWinSystemGbmGLESContext::FilmBlackSeen(unsigned int video, double pts, float dark, bool cut)
+{
+  using KODI::WINDOWING::GBM::BY_HAND::FilmBlack;
+  if (video != m_filmBlackVideo)
+  {
+    m_filmBlack = {};
+    m_filmBlackVideo = video;
+    m_filmBlackPts = DVD_NOPTS_VALUE;
+    m_filmBlackTold = 0.0f;
+  }
+  // (a picture drawn again, or the other view of a 3D one)
+  if (pts == m_filmBlackPts || pts == DVD_NOPTS_VALUE)
+    return;
+  const double since = m_filmBlackPts == DVD_NOPTS_VALUE ? -1.0 : (pts - m_filmBlackPts) / DVD_TIME_BASE;
+  const bool jump = since < 0.0 || since > 1.0;
+  m_filmBlackPts = pts;
+  const float black = dvbridge_film_black_next(&m_filmBlack, dark, cut || jump, jump ? 0.0f : static_cast<float>(since));
+  m_filmBlackNow = black > 0.0f ? FilmBlack::TAKEN_OUT
+                   : !m_filmBlack.any || m_filmBlack.darkest >= DVBRIDGE_FILM_BLACK_LEAST ? FilmBlack::LEARNING
+                                                                                         : FilmBlack::TRUE_BLACK;
+  if (black != m_filmBlackTold && FilmNow(video).raisedBlack)
+  {
+    m_filmBlackTold = black;
+    CLog::Log(LOGINFO,
+              "Picture by hand: the black of the film is {} (videoscreen.hadesraisedblack): the darkest of its {} scenes "
+              "and {:.0f} minutes is {:.5f} cd/m2",
+              black > 0.0f ? "taken out from here on" : "left as it is again: a picture has a darker one", m_filmBlack.scenes,
+              m_filmBlack.seconds / 60.0f, PqToNits(static_cast<double>(m_filmBlack.darkest)));
+  }
+}
+
+dvbridge_hdr10_mapping CWinSystemGbmGLESContext::WithFilmBlack(const dvbridge_hdr10_mapping& mapping, unsigned int video)
+{
+  dvbridge_hdr10_mapping made = mapping;
+  if (made.enabled && video == m_filmBlackVideo && m_filmBlack.black > 0.0f && FilmNow(video).raisedBlack)
+    made.shape.film_black = m_filmBlack.black;
+  return made;
 }
 
 void CWinSystemGbmGLESContext::FilmPeakInto(unsigned int video, dvbridge_plain& plain)
@@ -10654,6 +10718,8 @@ void CWinSystemGbmGLESContext::DVMeasuredMetadata(const CDVBridgeGLES::Layer& la
   ++m_dvMeasureFrames;
   m_dvMeasureLate += !measured;
   m_dvMeasureCuts += measured && l1.refresh;
+  if (NativeDVLowLatency())
+    FilmBlackSeen(DVBRIDGE::VideoNumber(), layer.pts, l1.own_dark, l1.refresh);
   if (m_dvMeasureFrames % 240 == 0)
     CLog::Log(LOGINFO,
               "DVBridge: HDR10 measured as Dolby Vision: {} of the last 240 pictures not measured in "
@@ -10867,6 +10933,12 @@ bool CWinSystemGbmGLESContext::RenderDVBridge(const CDVBridgeGLES::Layer& layer,
   m_dvStepFrame = {};
   m_dvGpuTimerFrame = -1;
   m_dvDrawnOver = false; // (Hades: nothing drawn over this frame's picture yet)
+  // Hades (3.0): the black of a film that Hades maps itself, as its own level 1 says it
+  if (!hdr10Plus && !measuredPicture && NativeDVLowLatency())
+  {
+    const auto [dark, cut] = DarkestOf(metadata);
+    FilmBlackSeen(DVBRIDGE::VideoNumber(), layer.pts, dark, cut);
+  }
   // (Hades: not while native output is left for a display that lost the link: CNativeRelink)
   if (m_dvNativeRelink.Holds(SteadyNowNs() / 1000000, m_dispReset) || !BeginDVBridge())
   {

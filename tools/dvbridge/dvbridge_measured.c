@@ -331,6 +331,28 @@ bool dvbridge_measured_reduce(struct dvbridge_measured *m, const struct dvbridge
             }
         }
     }
+    /* Hades (3.0): the darkest without a few places (a ringing of the encoder), for the black of the film */
+    if (out->content) {
+        memset(m->places, 0, sizeof(m->places));
+        unsigned n = 0;
+        for (int r = own_rows[0]; r < own_rows[1]; ++r)
+            for (int b = 0; b < DVBRIDGE_MEASURED_BANDS; ++b)
+                if (per_band[b] &&
+                    !(r >= text_rows[0] && r < text_rows[1] && b >= text_bands[0] && b < text_bands[1])) {
+                    const float v = raw->rows[(r * DVBRIDGE_MEASURED_BANDS + b) * 4 + 2];
+                    m->places[(unsigned)floorf(fminf(fmaxf(v, 0.0f), 1.0f) * 4095.0f + 0.5f)]++;
+                    ++n;
+                }
+        const unsigned few = (unsigned)((float)n * DVBRIDGE_MEASURED_DARK);
+        unsigned under = 0;
+        for (int c = 0; c < 4096; ++c) {
+            under += m->places[c];
+            if (under > few) {
+                out->dark = (float)c / 4095.0f;
+                break;
+            }
+        }
+    }
     out->max = mx;
     out->min = mn > 1 ? 0 : mn;
     out->avg = (float)(sum / count);
@@ -479,6 +501,7 @@ static bool step(struct dvbridge_measured *m, unsigned i)
     if (own.n)
         codes(&own, m->p.avg_floor, alone);
     m->sent.own_max_pq = alone[1];
+    m->sent.own_dark = p->content ? p->dark : -1.0f;
     m->sent.own_burnt = p->burnt[1] > p->burnt[0];
     /* what the scene is known to be: so far, and the pictures measured after this one that are of it */
     struct scene known = m->scene;
@@ -560,6 +583,7 @@ bool dvbridge_measured_take(struct dvbridge_measured *m, double pts, struct dvbr
         l1->ahead_n = 0;
         l1->ahead_cut = false;
         l1->own_max_pq = 0;
+        l1->own_dark = -1.0f;
         l1->own_burnt = false;
     }
     l1->refresh = m->sent.measured && (cut || m->late_cut);
