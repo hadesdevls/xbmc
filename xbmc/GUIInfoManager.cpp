@@ -1846,6 +1846,20 @@ constexpr std::array<InfoMap, 10> weather = {{
 ///     there is one, and says "Restart into another system" where there are several (LibreELEC Hades).
 ///     <p>
 ///   }
+///   \table_row3{   <b>`System.CanSwitchDisplay`</b>,
+///                  \anchor System_CanSwitchDisplay
+///                  _boolean_,
+///     @return **True** if another display is connected to the graphics card in use, which the picture can go to with the
+///     action switchdisplay (LibreELEC Hades).
+///     <p>
+///   }
+///   \table_row3{   <b>`System.SwitchDisplayLabel`</b>,
+///                  \anchor System_SwitchDisplayLabel
+///                  _string_,
+///     @return The label of the entry of the power menu for the action switchdisplay: it names the display that the
+///     picture goes to; empty where no other display is connected (LibreELEC Hades).
+///     <p>
+///   }
 ///   \table_row3{   <b>`System.ScreenSaverActive`</b>,
 ///                  \anchor System_ScreenSaverActive
 ///                  _boolean_,
@@ -2297,7 +2311,7 @@ constexpr std::array<InfoMap, 10> weather = {{
 ///     <p>
 ///   }
 // clang-format off
-constexpr std::array<InfoMap, 78> system_labels = {{
+constexpr std::array<InfoMap, 80> system_labels = {{
     {"hasnetwork",              SYSTEM_ETHERNET_LINK_ACTIVE},
     {"hasmediadvd",             SYSTEM_MEDIA_DVD},
     {"hasmediaaudiocd",         SYSTEM_MEDIA_AUDIO_CD},
@@ -2320,6 +2334,7 @@ constexpr std::array<InfoMap, 78> system_labels = {{
     {"canreboot",               SYSTEM_CAN_REBOOT},
     {"canreboottowindows",      SYSTEM_CAN_REBOOT_TO_WINDOWS}, // Hades
     {"canreboottoothersystem",  SYSTEM_CAN_REBOOT_TO_OTHER}, // Hades
+    {"canswitchdisplay",        SYSTEM_CAN_SWITCH_DISPLAY}, // Hades
     {"screensaveractive",       SYSTEM_SCREENSAVER_ACTIVE},
     {"dpmsactive",              SYSTEM_DPMS_ACTIVE},
     {"cputemperature",          SYSTEM_CPU_TEMPERATURE}, // labels from here
@@ -2376,6 +2391,7 @@ constexpr std::array<InfoMap, 78> system_labels = {{
     {"supportedhdrtypes",       SYSTEM_SUPPORTED_HDR_TYPES},
     {"isscreensaverinhibited",  SYSTEM_IS_SCREENSAVER_INHIBITED},
     {"reboottoothersystemlabel", SYSTEM_REBOOT_TO_OTHER_LABEL}, // Hades
+    {"switchdisplaylabel",      SYSTEM_SWITCH_DISPLAY_LABEL}, // Hades
 }};
 // clang-format on
 

@@ -5481,6 +5481,8 @@ DRMLiveMove CWinSystemGbm::MoveForDisplayWatch(const std::string& output,
     why = "the display of Kodi sleeps";
   else if (!gui || !gui->GetSkinInfo())
     why = "the interface is not up";
+  else if (m_displaySwitch.Active())
+    why = "the user has it on its way to another display";
   else if (player && player->IsPlayingVideo())
     why = "a video plays";
   else if (player && player->IsPlaying() && !asked)

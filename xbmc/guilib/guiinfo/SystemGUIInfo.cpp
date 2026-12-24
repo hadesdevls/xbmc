@@ -457,6 +457,13 @@ bool CSystemGUIInfo::GetLabel(std::string& value,
       value = g_langInfo.GetRegionLocale();
       return true;
     }
+    case SYSTEM_SWITCH_DISPLAY_LABEL:
+    {
+      // Hades: the entry of the power menu for the action switchdisplay
+      const CGUIInfoWindowsLock windowsLock;
+      value = CServiceBroker::GetWinSystem()->SwitchDisplayLabel();
+      return true;
+    }
     case SYSTEM_REBOOT_TO_OTHER_LABEL:
     {
       // Hades: the entry of the power menu for the builtin RebootToOtherSystem
@@ -661,6 +668,13 @@ bool CSystemGUIInfo::GetBool(bool& value,
       value = false;
 #endif
       return true;
+    case SYSTEM_CAN_SWITCH_DISPLAY:
+    {
+      // Hades: another display that the picture can go to
+      const CGUIInfoWindowsLock windowsLock;
+      value = !CServiceBroker::GetWinSystem()->SwitchDisplayLabel().empty();
+      return true;
+    }
     case SYSTEM_CAN_REBOOT_TO_OTHER:
       // Hades: the entry of another system in the power menu
 #if defined(TARGET_LINUX)

@@ -220,6 +220,9 @@ constexpr auto ActionMappings = make_map<ActionName, ActionID>({
     // HDR display support
     {"hdrtoggle", ACTION_HDR_TOGGLE},
 
+    // Hades: the picture on the next display (a TV and a projector on one PC)
+    {"switchdisplay", ACTION_SWITCH_DISPLAY},
+
     // Tone mapping
     {"cycletonemapmethod", ACTION_CYCLE_TONEMAP_METHOD},
 

@@ -1186,6 +1186,12 @@ bool CApplication::OnAction(const CAction &action)
     }
     return true;
   }
+  // Hades: the picture on the next display, with what plays
+  if (action.GetID() == ACTION_SWITCH_DISPLAY)
+  {
+    CServiceBroker::GetWinSystem()->SwitchDisplay();
+    return true;
+  }
   // Tone Mapping : switch to next tone map method
   if (action.GetID() == ACTION_CYCLE_TONEMAP_METHOD)
   {

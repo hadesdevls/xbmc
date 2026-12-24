@@ -44,6 +44,7 @@
 #include "windowing/WinSystem.h"
 #include "windowing/gbm/DisplayLut.h"
 #include "windowing/gbm/DisplayModeMemory.h"
+#include "windowing/gbm/DisplaySwitch.h"
 #include "windowing/gbm/DisplayWait.h"
 #include "windowing/gbm/VrrVideo.h"
 
@@ -450,6 +451,13 @@ public:
    *        a notification that says so.
    */
   ScreenChange ChangeScreen(const std::string& screen, bool reverting) override;
+  //! Hades: the picture goes to the next display of the graphics card in use, for this run of Kodi:
+  //! the Monitor setting stays as it is (DisplaySwitch.h, WinSystemGbmDisplaySwitch.cpp)
+  void SwitchDisplay() override;
+  std::string SwitchDisplayLabel() override;
+  //! ... the next step of it, once for each frame, while there is one: posted to the application
+  //! thread, which makes it between two frames. Called by the thread that draws.
+  void TickDisplaySwitch();
 
   // Hades: stereoscopic 3D over HDMI (see drm/DRMStereo.h)
   bool GetStereoOutputMode(RESOLUTION res, RenderStereoMode mode, RESOLUTION_INFO& info) override;
@@ -995,6 +1003,9 @@ protected:
   //! Hades: HDR10 for the menus (CWinSystemGbmGLESContext, CHdr10Menus) leaves the output, for a move to another
   //! one (OutputMoveBlockedForMove()), on the render thread
   virtual void Hdr10MenusLeave(const char* why) {}
+  //! Hades: the picture is on its way to another display (SwitchDisplay()): the menus take neither
+  //! Dolby Vision nor HDR10 nor BT.2020 again until it is over
+  bool DisplaySwitching() const { return m_displaySwitch.Active(); }
   //! ... the display is asleep (Hide() until Show()), and when the system last woke
   std::atomic<bool> m_displayAsleep{false};
   std::chrono::steady_clock::time_point m_wokeAt{};
@@ -1347,6 +1358,30 @@ private:
    * \param output the name of the output, \param asked the user said to move
    */
   DRMLiveMove MoveForDisplayWatch(const std::string& output, bool asked, std::string& why);
+  //! Hades: SwitchDisplay() (all of it on the application thread, but for the label)
+  void StepDisplaySwitch();
+  void DoDisplaySwitch(KODI::WINDOWING::GBM::DISPLAY_SWITCH::Do what);
+  void AskDisplaySwitch();
+  //! ... the outputs of the graphics card in use, with what is connected to them now, and the one in use
+  std::vector<DRMOutput> SwitchOutputs(int& inUse);
+  //! ... and the place of the one that the picture would go to; -1: none
+  int NextDisplay(std::vector<DRMOutput>& outputs, int& inUse);
+  //! ... whether somebody said that the display in use shows Kodi (remember: it is noted down)
+  bool DisplaySeen(bool remember);
+  KODI::WINDOWING::GBM::DISPLAY_SWITCH::CDisplaySwitch m_displaySwitch;
+  bool m_displaySwitchQueued{false}; //!< a step is posted
+  CDRMConnector* m_switchFrom{nullptr};
+  CDRMConnector* m_switchTo{nullptr};
+  std::string m_switchFromName; //!< for the user
+  std::string m_switchToName;
+  std::string m_switchAsked; //!< m_monitorSetting on the new display
+  std::string m_switchAskedBefore; //!< ... and as it was
+  bool m_switchUnanswered{false}; //!< nobody answered the question, or that display went
+  KODI::WINDOWING::GBM::DISPLAY_MODES::CDisplayModeMemory m_displaysSeen;
+  bool m_displaysSeenRead{false};
+  std::mutex m_switchLabelLock;
+  std::string m_switchLabel;
+  std::chrono::steady_clock::time_point m_switchLabelNext{};
   //! ... what Kodi knows of its output becomes what it knows of this one, as at a start
   //! (InitWindowSystem()): the information of its display, its 3D, its HDR choices; the
   //! colorimetry and the HDR signalling of the interface are queued for it
@@ -1402,7 +1437,7 @@ private:
   //! \return whether the user said yes
   bool AskRestart(const std::string& monitor, uint32_t coreText, uint32_t estuaryText);
   //! ... the value of the Monitor setting as ChangeScreen() was last given it (as the start read it
-  //! before): the value before a change
+  //! before): the value before a change. After SwitchDisplay(), the output that it went to.
   std::string m_monitorSetting;
   //! ... the value of the Monitor setting that Kodi shows itself with: the one this start used, or
   //! that of a move made while Kodi runs and kept, or that of a decision on a monitor to be kept

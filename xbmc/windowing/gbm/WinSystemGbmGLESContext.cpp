@@ -703,6 +703,8 @@ void CWinSystemGbmGLESContext::PresentRender(bool rendered, bool videoLayer)
   LookForWake();
   // Hades: the modes of the display, where a hot-plug event of the device came (nothing otherwise)
   LookAtModes();
+  // Hades: ... and the picture on its way to another display (SwitchDisplay(); nothing otherwise)
+  TickDisplaySwitch();
   // Hades: ... and its link, where the kernel marks it Bad (link-status; nothing otherwise); where
   // the driver refused to set up native output again, the ordinary output now, as for frames whose
   // flips do not come (DVPresentStalled())
@@ -11646,7 +11648,7 @@ CDVMenus::State CWinSystemGbmGLESContext::DVMenusState(bool forStart, bool forSd
   s.busy = (hdr10Menus ? m_modeHold.Holding() != CModeChangeHold::Kind::NONE || NativeDVOutputInUse()
                        : CWinSystemGbm::OutputMoveBlocked()) ||
            m_dvEndDeferred || m_dvMovePending || m_dvHandOver || m_dvStartWaits || m_flipOutputOff ||
-           (m_guiCompositing && !hdr10Menus);
+           (m_guiCompositing && !hdr10Menus) || DisplaySwitching();
   s.looked = DVMenusDisplayLooked();
   s.window = m_nWidth == DVBRIDGE::TRANSPORT_WIDTH && m_nHeight == DVBRIDGE::TRANSPORT_HEIGHT &&
              GetOutputBitDepth() == 8 && m_renderableType == EGL_OPENGL_ES3_BIT;
@@ -12776,7 +12778,8 @@ CHdr10Menus::State CWinSystemGbmGLESContext::Hdr10MenusState(bool forStart)
   // (what is left of a video on the output: HDR signalling, HDR10+, a change of mode held, native output, the
   // composite of its GUI, an output that a flip which did not come turned off: OutputMoveBlocked(); and a look at
   // the modes of the display that is due, which their composite would stand in the way of)
-  s.busy = OutputMoveBlocked() || m_outputHandover.HoldsOutput() || m_dvMenus || ModesLookDue();
+  s.busy = OutputMoveBlocked() || m_outputHandover.HoldsOutput() || m_dvMenus || ModesLookDue() ||
+           DisplaySwitching();
   s.settled = now - m_hdr10MenusHotplugAt >= std::chrono::milliseconds(CHdr10Menus::SETTLE_MS);
   s.display = Hdr10MenusDisplay();
   return s;
@@ -12905,7 +12908,7 @@ void CWinSystemGbmGLESContext::SdrMenusTry(unsigned int hotplugs)
   if (m_sdrMenus)
     return SdrMenusKeepStep();
   if (m_sdrMenusFailed == hotplugs || m_hdr10Menus || m_displayAsleep || OutputMoveBlocked() ||
-      ModesLookDue() || DisplayDisconnected() || DVMenusPartialRedraws() ||
+      DisplaySwitching() || ModesLookDue() || DisplayDisconnected() || DVMenusPartialRedraws() ||
       GetGfxContext().GetStereoMode() != RenderStereoMode::OFF)
     return;
   const auto now = std::chrono::steady_clock::now();

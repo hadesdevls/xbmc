@@ -368,6 +368,13 @@ public:
   {
     return ScreenChange::AS_ALWAYS;
   }
+  /*!
+   * \brief Hades: the picture goes to the next display connected to the graphics card, with what
+   *        plays (ACTION_SWITCH_DISPLAY; on the thread that draws)
+   */
+  virtual void SwitchDisplay() {}
+  //! Hades: the entry of the power menu for it, which names that display; empty where there is none
+  virtual std::string SwitchDisplayLabel() { return {}; }
 
   // OS System screensaver
   /*!

@@ -486,6 +486,10 @@ constexpr const int ACTION_DIALOG_SELECT_AUDIO = 271;
 //! Open the dialog window to select a subtitle stream
 constexpr const int ACTION_DIALOG_SELECT_SUBTITLE = 272;
 
+//! Hades: the picture goes to the next display connected to the graphics card, with what plays
+//! (away from the numbers that Kodi gives next)
+constexpr const int ACTION_SWITCH_DISPLAY = 299;
+
 // Voice actions
 constexpr const int ACTION_VOICE_RECOGNIZE = 300;
 

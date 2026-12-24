@@ -32195,6 +32195,54 @@ msgctxt "#66480"
 msgid "Configure how interface sounds are handled, such as menu navigation and important notifications. The sounds that a Blu-ray disc has for its own menu are played with the disc, unless this is \"Never\" or the audio of the disc goes out in passthrough, which nothing can be mixed into."
 msgstr ""
 
+#. Hades: entry of the power menu that puts the picture on another display connected to the same graphics card (System.SwitchDisplayLabel); {0} is the name of that display, such as LG TV
+#: xbmc/windowing/gbm/WinSystemGbmDisplaySwitch.cpp
+msgctxt "#66481"
+msgid "Show on {0}"
+msgstr ""
+
+#. Hades: heading of the question and of the notices of the key that puts the picture on another display
+#: xbmc/windowing/gbm/WinSystemGbmDisplaySwitch.cpp
+msgctxt "#66482"
+msgid "Switch display"
+msgstr ""
+
+#. Hades: question on the display that the picture went to, the first time on it, with the buttons "Go back" (63206) and "Stay here" (59982); {0} is that display, {1} the one before, {2} the seconds
+#: xbmc/windowing/gbm/WinSystemGbmDisplaySwitch.cpp
+msgctxt "#66483"
+msgid "The picture is on {0} now. Do you see it well? Without an answer it goes back to {1} in {2} seconds."
+msgstr ""
+
+#. Hades: notice of the key that puts the picture on another display
+#: xbmc/windowing/gbm/WinSystemGbmDisplaySwitch.cpp
+msgctxt "#66484"
+msgid "No other display is connected to the graphics card in use."
+msgstr ""
+
+#. Hades: notice of the key that puts the picture on another display; {0} is the display asked for, {1} the one in use
+#: xbmc/windowing/gbm/WinSystemGbmDisplaySwitch.cpp
+msgctxt "#66485"
+msgid "{0} did not take the picture. It stays on {1}."
+msgstr ""
+
+#. Hades: notice after nobody answered the question 66483, or after that display went; {0} is the display asked for, {1} the one the picture is on again
+#: xbmc/windowing/gbm/WinSystemGbmDisplaySwitch.cpp
+msgctxt "#66486"
+msgid "Nobody answered on {0}, so the picture is back on {1}."
+msgstr ""
+
+#. Hades: notice of the key that puts the picture on another display, for the menu of a disc, a game, a photo or a test pattern
+#: xbmc/windowing/gbm/WinSystemGbmDisplaySwitch.cpp
+msgctxt "#66487"
+msgid "What is on the screen now stays on this display. A film can switch while it plays, once it has left the menu of its disc."
+msgstr ""
+
+#. Hades: notice of the key that puts the picture on another display, for a video that is shown in 3D
+#: xbmc/windowing/gbm/WinSystemGbmDisplaySwitch.cpp
+msgctxt "#66488"
+msgid "A video in 3D stays on its display. Turn 3D off first, then switch."
+msgstr ""
+
 #. Hades: Notice after "Remove safely" (#13420) on a removable drive, when it could not be unmounted. The name of the drive is above.
 #: xbmc/storage/MediaManager.cpp
 msgctxt "#66630"
