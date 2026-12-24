@@ -71,9 +71,10 @@ struct AudioSettings
   int silenceTimeoutMinutes;
   float mixSubLevel;
   bool lowLatencyMode;
-  //! Hades: passthrough (AC-3, E-AC-3, DTS, TrueHD) is placed at its start with one measure,
-  //! without muting packets to average it (audiooutput.hadesplacestart, off by default)
-  bool placeRawStart{false};
+  //! Hades: passthrough (AC-3, E-AC-3, DTS, TrueHD) and decoded sound (PCM) are placed at their
+  //! start, measured as they go out, without averaging it first (audiooutput.hadesplacestart, off
+  //! by default)
+  bool placeStart{false};
   //! Hades: what decoded multichannel sound is encoded to for a display of stereo PCM
   //! (CActiveAE::DolbyForDisplay()); STREAM_TYPE_NULL, none
   CAEStreamInfo::DataType dolbyForDisplay{CAEStreamInfo::STREAM_TYPE_NULL};
@@ -505,11 +506,14 @@ protected:
   bool IsTrueHDPassthrough() const;
   //! Hades: whether the sync of a stream that plays is being measured (SYNC_START, SYNC_MUTE)
   bool IsSyncMeasuring() const;
-  //! Hades: whether a passthrough stream that starts is placed at once (SyncStream())
-  bool PlacesRawStart(const CActiveAEStream* stream) const;
-  //! Hades: the error of the packet that a passthrough stream is about to send, measured now (ms;
+  //! Hades: whether a stream that starts is placed at once (SyncStream())
+  bool PlacesStart(const CActiveAEStream* stream) const;
+  //! Hades: decoded sound (PCM) placed at its start (SyncStream()): what goes out in place of the
+  //! stream's next buffer (a pause), or nullptr
+  CSampleBuffer* PlacePcmStart(CActiveAEStream* stream);
+  //! Hades: the error of the packet or buffer that a stream is about to send, measured now (ms;
   //! positive, the sound ahead); none without a time
-  std::optional<double> RawStartError(CActiveAEStream* stream);
+  std::optional<double> StartError(CActiveAEStream* stream);
 
   void ResampleSounds();
   bool ResampleSound(CActiveAESound *sound);
