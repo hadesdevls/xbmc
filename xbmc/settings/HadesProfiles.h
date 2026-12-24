@@ -848,7 +848,7 @@ inline std::string ProfileReason(const Decision& d, const Word& word)
 
   const std::string mode = d.forced ? word(413, "Manual") : word(52116, "Automatic");
   if (d.profile < 0)
-    return mode + " · " + word(54740, "None");
+    return mode + " · " + word(60802, "None (each setting as it is)");
 
   std::string text = std::to_string(d.profile + 1) + "/" + std::to_string(d.count) + " · " + mode;
   if (d.forced)
