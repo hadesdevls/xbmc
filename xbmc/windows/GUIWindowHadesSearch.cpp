@@ -13,7 +13,6 @@
 #include "guilib/GUIWindowManager.h"
 #include "guilib/WindowIDs.h"
 #include "input/actions/Action.h"
-#include "interfaces/generic/ScriptText.h"
 #include "utils/Variant.h"
 
 #include <algorithm>
@@ -155,8 +154,7 @@ void CGUIWindowHadesSearch::Start(size_t index)
   const auto& source = result.source;
   result.started = true;
   if (source.answer == Note::SAME)
-    result.row.Start(*list, GetID(), source.url, {}, true,
-                     std::make_shared<CScriptText>(m_words, Row::LIMIT));
+    result.row.Start(*list, GetID(), source.url, {}, true, m_words);
   else
     result.row.Start(*list, GetID(), FillAnswer(source.answer, m_words), {}, true);
 }
@@ -187,7 +185,9 @@ void CGUIWindowHadesSearch::Update()
       ++loading;
     }
 
-    const auto state = result.row.GetState();
+    auto state = result.row.GetState();
+    if (state == Row::State::ASKS)
+      state = Row::State::EMPTY; // It is a search already.
     std::string name(StateName(state));
     std::string message = StateText(state);
     int action = 0;

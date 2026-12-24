@@ -540,7 +540,7 @@ void Row::Start(CGUIBaseContainer& list,
                 const std::string& url,
                 const Answer& shown,
                 bool ask,
-                std::shared_ptr<CScriptText> text)
+                std::optional<std::string> words)
 {
   if (m_active)
     Stop(&list, window);
@@ -551,7 +551,8 @@ void Row::Start(CGUIBaseContainer& list,
   {
     m_request = std::make_shared<CPluginRequest>();
     m_request->deadline = m_start + LIMIT;
-    m_request->text = std::move(text);
+    m_request->text = std::make_shared<CScriptText>(std::move(words), LIMIT,
+                                                    CScriptText::Run::BACKGROUND);
   }
   list.SetListProvider(std::make_unique<CDirectoryProvider>(
       url, window, m_request,
@@ -563,8 +564,7 @@ void Row::Stop(CGUIBaseContainer* list, int window)
   if (m_request)
   {
     m_request->wanted = false;
-    if (m_request->text)
-      m_request->text->End();
+    m_request->text->Leave();
     m_request.reset();
   }
   m_active = m_shown = m_taken = false;
@@ -589,12 +589,14 @@ Row::State Row::GetState() const
   if (!m_request)
     return State::READY;
   const auto now = Clock::now();
+  const auto& text = *m_request->text;
+  const bool asks = text.Asked() && !text.HasText();
   switch (m_request->state.load())
   {
     case CPluginRequest::State::READY:
       return State::READY;
     case CPluginRequest::State::EMPTY:
-      return State::EMPTY;
+      return asks ? State::ASKS : State::EMPTY;
     case CPluginRequest::State::LOADING:
       if (now < m_request->deadline)
         return m_shown ? State::READY : (now - m_start < SLOW ? State::LOADING : State::SLOW);
@@ -603,7 +605,7 @@ Row::State Row::GetState() const
       break;
   }
   // The earlier answer is still there.
-  return m_shown ? State::READY : State::FAILED;
+  return m_shown ? State::READY : (asks ? State::ASKS : State::FAILED);
 }
 
 bool Row::Loading() const
@@ -630,6 +632,7 @@ std::string_view StateName(Row::State state)
     case Row::State::READY:
       return "ready";
     case Row::State::EMPTY:
+    case Row::State::ASKS:
       return "empty";
     case Row::State::FAILED:
       return "failed";
@@ -647,6 +650,8 @@ std::string StateText(Row::State state)
       return Text(66009);
     case Row::State::EMPTY:
       return Text(66011);
+    case Row::State::ASKS:
+      return Text(66018);
     case Row::State::FAILED:
       return Text(66010);
     default:
@@ -831,7 +836,7 @@ void CGUIWindowHome::UpdateRow()
   const auto state = m_row.GetState();
   if (auto answer = m_row.TakeAnswer())
     m_answers.insert_or_assign(m_sourceKey, Answer{std::move(answer), Row::Clock::now()});
-  else if (state == Row::State::EMPTY)
+  else if (state == Row::State::EMPTY || state == Row::State::ASKS)
     m_answers.erase(m_sourceKey);
   if (state == m_rowState)
     return;

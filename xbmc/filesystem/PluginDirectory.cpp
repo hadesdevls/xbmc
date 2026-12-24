@@ -28,7 +28,9 @@
 #include "utils/log.h"
 #include "video/VideoInfoTag.h"
 
+#include <memory>
 #include <mutex>
+#include <optional>
 #include <utility>
 
 using namespace XFILE;
@@ -133,6 +135,8 @@ bool CPluginDirectory::StartScript(const CURL& url, bool resume)
 
   // run the script, with the text that the user already gave for it, if any
   m_text = m_request ? m_request->text : CScriptText::Take(path);
+  if (m_request && !m_text)
+    m_text = std::make_shared<CScriptText>(std::nullopt, 60s, CScriptText::Run::BACKGROUND);
   CScriptText::Starting(addon->ID(), m_text);
   const bool success = RunScript(this, addon, url, resume);
   if (m_text)

@@ -26,8 +26,8 @@ std::vector<std::shared_ptr<CScriptText>> running;
 
 std::atomic_int CScriptText::m_waiting{0};
 
-CScriptText::CScriptText(std::optional<std::string> text, std::chrono::seconds limit)
-  : m_text(std::move(text)), m_end(Clock::now() + limit)
+CScriptText::CScriptText(std::optional<std::string> text, std::chrono::seconds limit, Run run)
+  : m_text(std::move(text)), m_end(Clock::now() + limit), m_background(run == Run::BACKGROUND)
 {
 }
 
@@ -59,12 +59,20 @@ void CScriptText::Drop(const CScriptText* text)
 void CScriptText::Starting(const std::string& addonId, const std::shared_ptr<CScriptText>& text)
 {
   std::lock_guard guard(lock);
-  std::erase_if(running, [&addonId](const auto& item)
-                { return item->m_addonId == addonId || item->Expired(); });
-  if (text && !text->m_asked && !text->Expired())
+  std::erase_if(running,
+                [&addonId](const auto& item)
+                {
+                  const bool same = item->m_addonId == addonId;
+                  if (!item->m_background || item->m_over)
+                    return same || item->Expired();
+                  item->m_followed |= same;
+                  return false;
+                });
+  if (text && (text->m_background || (!text->m_used && !text->Expired())))
   {
     text->m_addonId = addonId;
     text->m_scriptId.reset();
+    text->m_over = text->m_followed = false;
     running.push_back(text);
   }
   m_waiting = static_cast<int>(running.size());
@@ -83,9 +91,22 @@ void CScriptText::Started(int scriptId)
 void CScriptText::End()
 {
   std::lock_guard guard(lock);
+  if (std::ranges::none_of(running, [this](const auto& item) { return item.get() == this; }))
+    return;
+  // The script can go on after its folder is done, and ask then. Its id stays its own until the
+  // add-on runs again.
+  if (m_background && !m_followed)
+    m_over = true;
+  else
+    Drop(this);
+}
+
+void CScriptText::Leave()
+{
+  std::lock_guard guard(lock);
   if (offered.second.get() == this)
     offered = {};
-  Drop(this);
+  m_background = m_used = true;
 }
 
 CScriptText::Reply CScriptText::Answer(std::string_view addonId,
@@ -94,28 +115,44 @@ CScriptText::Reply CScriptText::Answer(std::string_view addonId,
                                        std::string& text)
 {
   std::unique_lock guard(lock);
-  const auto find = [addonId]() -> std::shared_ptr<CScriptText>
-  {
-    const auto it = std::ranges::find(running, addonId, &CScriptText::m_addonId);
-    return it == running.end() ? nullptr : *it;
-  };
+  std::shared_ptr<CScriptText> item;
   started.wait_for(guard, START_LIMIT,
-                   [&find]
+                   [&]
                    {
-                     const auto item = find();
-                     return !item || item->m_scriptId.has_value();
+                     bool starting = false;
+                     for (const auto& other : running)
+                     {
+                       if (other->m_addonId != addonId)
+                         continue;
+                       if (other->m_scriptId == scriptId)
+                         item = other;
+                       starting |= !other->m_scriptId;
+                     }
+                     return item || !starting;
                    });
-
-  const auto item = find();
-  if (!item || !item->m_scriptId || *item->m_scriptId != scriptId)
+  if (!item)
     return Reply::KEYBOARD;
 
-  // The first request ends it, whatever comes of it.
-  Drop(item.get());
-  if (hidden || item->Expired())
-    return Reply::KEYBOARD;
+  // The words are for the first request, whatever comes of it.
+  const bool first = !std::exchange(item->m_used, true) && !item->Expired();
+  if (!item->m_background)
+  {
+    if (hidden || !first)
+    {
+      Drop(item.get());
+      return Reply::KEYBOARD;
+    }
+    // The user is there for whatever else a run with words asks for. One that was only made to
+    // find out has nothing else to ask the user.
+    if (item->m_text)
+      Drop(item.get());
+    else
+      item->m_background = true;
+  }
+  if (hidden)
+    return Reply::DECLINED;
   item->m_asked = true;
-  if (!item->m_text)
+  if (!first || !item->m_text)
     return Reply::DECLINED;
   text = *item->m_text;
   return Reply::TEXT;

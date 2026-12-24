@@ -19,7 +19,6 @@
 
 class CFileItem;
 class CGUIBaseContainer;
-class CScriptText;
 struct CPluginRequest;
 
 /*!
@@ -130,6 +129,7 @@ public:
     SLOW,
     READY,
     EMPTY,
+    ASKS, //!< empty, as the add-on asked for text
     FAILED
   };
 
@@ -139,14 +139,14 @@ public:
    \brief Fill the list.
    \param shown an earlier answer, shown until there is another
    \param ask whether to ask the add-on, or only show that answer
-   \param text the words for the add-on, if it asks for them
+   \param words for the add-on, if it asks for them. No keyboard opens, with or without them.
    */
   void Start(CGUIBaseContainer& list,
              int window,
              const std::string& url,
              const Answer& shown,
              bool ask,
-             std::shared_ptr<CScriptText> text = {});
+             std::optional<std::string> words = {});
   //! \brief Empty the list, and leave the add-on without waiting for it.
   void Stop(CGUIBaseContainer* list, int window);
 

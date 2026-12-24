@@ -561,7 +561,7 @@ bool CDirectoryProvider::Update(bool forceRefresh)
     m_currentTargetLabel = "videos";
     m_currentLimit = 15;
     // The full list of a search asks for its text again: the window that has the text opens it.
-    if (m_request && m_request->text)
+    if (m_request && m_request->text && m_request->text->HasText())
       m_currentBrowse = BrowseMode::NEVER;
     fireJob = m_request != nullptr;
   }
@@ -650,7 +650,7 @@ void CDirectoryProvider::Reset()
     {
       m_request->wanted = false;
       if (m_request->text)
-        m_request->text->End();
+        m_request->text->Leave();
       m_request.reset();
     }
     m_ask = true;

@@ -71,7 +71,7 @@ std::shared_ptr<Listing> List(const std::string& url)
           BUSY_DELAY, true))
   {
     request.wanted = false;
-    request.text->End();
+    request.text->Leave();
     return {};
   }
   return listing;
