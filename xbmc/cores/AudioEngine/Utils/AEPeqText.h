@@ -16,6 +16,7 @@
 #include <cmath>
 #include <cstddef>
 #include <optional>
+#include <span>
 #include <string_view>
 #include <system_error>
 #include <utility>
@@ -77,6 +78,25 @@ struct Profile
       return channel.speaker == speaker;
     });
     return found == channels.end() ? channels.back() : *found;
+  }
+
+  // The same for a speaker of an output. With one pair of surrounds, some
+  // systems call it the back and others the side: a file that only names the
+  // other pair means this one.
+  const Channel& For(AEChannel speaker, std::span<const AEChannel> output) const
+  {
+    static constexpr std::pair<AEChannel, AEChannel> surrounds[]{{AE_CH_BL, AE_CH_SL},
+                                                                 {AE_CH_BR, AE_CH_SR}};
+    const auto& own = For(speaker);
+    for (const auto& [back, side] : surrounds)
+    {
+      if (own.named || (speaker != back && speaker != side))
+        continue;
+      const auto& other = For(speaker == back ? side : back);
+      if (other.named && std::find(output.begin(), output.end(), other.speaker) == output.end())
+        return other;
+    }
+    return own;
   }
 };
 

@@ -188,16 +188,22 @@ struct Dialog
       for (unsigned int i = 0; i < layout.Count(); ++i)
         speakers.push_back(layout[i]);
     }
+    std::vector<const Channel*> channels;
+    for (const auto speaker : speakers)
+      channels.push_back(&filters.profile.For(speaker, speakers));
     const size_t present = speakers.size();
     // The file can also name speakers that this output does not have.
     for (const auto& channel : filters.profile.channels)
-      if (channel.named && std::find(speakers.begin(), speakers.end(), channel.speaker) == speakers.end())
+      if (channel.named && std::find(channels.begin(), channels.end(), &channel) == channels.end())
+      {
         speakers.push_back(channel.speaker);
+        channels.push_back(&channel);
+      }
 
     std::vector<std::string> rows;
     for (size_t i = 0; i < speakers.size(); ++i)
     {
-      const auto& channel = filters.profile.For(speakers[i]);
+      const auto& channel = *channels[i];
       rows.push_back(StringUtils::Format(
           "{}   {:+g} dB   {} / {}", CAEChannelInfo::GetChName(speakers[i]), channel.preDb,
           std::count_if(channel.effects.begin(), channel.effects.end(),
@@ -224,7 +230,7 @@ struct Dialog
                HELPERS::DialogResponse::CHOICE_YES;
       }
       std::vector<std::string> bands;
-      for (const auto& band : filters.profile.For(speakers[selected]).effects)
+      for (const auto& band : channels[selected]->effects)
         bands.emplace_back(StringUtils::Format(
             "{}   {}{:g} Hz   {:+g} dB   Q {:g}", Label(band.on ? 16041 : 351),
             band.shape == Shape::PEAK ? "" : band.shape == Shape::LOW_SHELF ? "LSC " : "HSC ",

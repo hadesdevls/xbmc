@@ -132,7 +132,7 @@ std::vector<Path> Prepare(const Profile& profile,
   std::vector<Path> paths;
   paths.reserve(speakers.size());
   for (const auto speaker : speakers)
-    paths.push_back(Make(profile.For(speaker), loweredDb, sampleRate));
+    paths.push_back(Make(profile.For(speaker, speakers), loweredDb, sampleRate));
   return paths;
 }
 

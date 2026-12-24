@@ -128,6 +128,31 @@ TEST(TestAEPeqDesign, AFilterAboveWhatTheRateCarriesLeavesTheRest)
     EXPECT_NEAR(Gain(plain, frequency, 32000) + 6, Gain(shelf, frequency, 32000), 1.e-9);
 }
 
+// Windows calls the surrounds of 5.1 the side or the back, by the device.
+TEST(TestAEPeqDesign, OnePairOfSurroundsHasTwoNames)
+{
+  constexpr AEChannel back[]{AE_CH_FL, AE_CH_FR, AE_CH_BL, AE_CH_BR};
+  constexpr AEChannel side[]{AE_CH_FL, AE_CH_FR, AE_CH_SL, AE_CH_SR};
+  constexpr AEChannel both[]{AE_CH_BL, AE_CH_BR, AE_CH_SL, AE_CH_SR};
+  const auto levels = [](const std::string& text, std::span<const AEChannel> speakers)
+  {
+    std::vector<int> db;
+    for (const auto& path : Prepare(File(text), 0, speakers, 48000))
+      db.push_back(static_cast<int>(std::lround(Gain(path, 1000, 48000))));
+    return db;
+  };
+  const std::string all = "Preamp: -1 dB\n";
+  const std::string sides = all + "Channel: SL\nPreamp: -3 dB\nChannel: SR\nPreamp: -4 dB\n";
+  const std::string backs = all + "Channel: RL\nPreamp: -5 dB\nChannel: RR\nPreamp: -6 dB\n";
+  EXPECT_EQ((std::vector{-1, -1, -4, -5}), levels(sides, back));
+  EXPECT_EQ((std::vector{-1, -1, -4, -5}), levels(sides, side));
+  EXPECT_EQ((std::vector{-1, -1, -6, -7}), levels(backs, side));
+  // Each pair keeps its own name where there are two, in the output or the file.
+  EXPECT_EQ((std::vector{-1, -1, -4, -5}), levels(sides, both));
+  EXPECT_EQ((std::vector{-6, -7, -1, -1}), levels(backs, both));
+  EXPECT_EQ((std::vector{-1, -1, -6, -7}), levels(sides + "Channel: ALL\n" + backs.substr(all.size()), back));
+}
+
 TEST(TestAEPeqDesign, OnlyBuildsTheFiltersThatDoSomething)
 {
   const auto paths = Paths("Channel: L\nPreamp: -18 dB\n"
