@@ -93,7 +93,7 @@ public:
   static constexpr std::array<std::string_view, 11> KINDS{
       "lcd",  "lcd-wide", "lcd-qd", "lcd-gb",         "lcd-ccfl", "mini-led",
       "oled", "qd-oled",  "laser",  "laser-phosphor", "lamp"};
-  static constexpr size_t MOST_FILE = 256 * 1024; //!< of a correction (hades-meter's own)
+  static constexpr size_t MOST_FILE = 1024 * 1024; //!< of a correction (CORRECTION_MOST_BYTES of hades-meter)
 
 private:
   std::string Connect();
