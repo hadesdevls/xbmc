@@ -2013,6 +2013,12 @@ msgctxt "#31869"
 msgid "the driver chooses"
 msgstr ""
 
+#: /xml/Variables.xml
+#. GPU row: its use is not known (its temperature follows)
+msgctxt "#31870"
+msgid "use not known"
+msgstr ""
+
 #: addons/skin.estuary/xml/Variables.xml
 #. Reason on the Dolby Vision page of the player information: the TV is on a DisplayPort output (an LSPCON on the board, or a DisplayPort or USB-C adapter), not a native HDMI one
 msgctxt "#31890"

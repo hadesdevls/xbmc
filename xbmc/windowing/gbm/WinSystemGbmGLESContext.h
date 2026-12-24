@@ -44,12 +44,17 @@ namespace WINDOWING
 {
 namespace GBM
 {
+namespace GPUSENSORS
+{
+class CSampler;
+}
 
 class CWinSystemGbmGLESContext : public CWinSystemGbmEGLContext, public CRenderSystemGLES
 {
 public:
   CWinSystemGbmGLESContext();
-  ~CWinSystemGbmGLESContext() override = default;
+  // Hades: defined where GPUSENSORS::CSampler is whole (GPUSensors.h is not for every includer)
+  ~CWinSystemGbmGLESContext() override;
 
   static void Register();
   using CWinSystemGbm::Register;
@@ -246,6 +251,11 @@ private:
   std::chrono::steady_clock::time_point m_playerInfoTime{};
   std::map<std::string, std::string> m_playerInfoPublished;
   std::string m_playerInfoDriver; //!< the name of the DRM driver, asked once
+  //! Hades: the use and the temperature of the GPU that draws, read by a thread of their own
+  //! (GPUSENSORS::CSampler: made when the dialog is first shown; what it opens is let go when the
+  //! dialog closes)
+  std::unique_ptr<GPUSENSORS::CSampler> m_gpuSensors;
+  std::string m_gpuSensorsHow; //!< where the values came from, as last written to the log
 #ifdef HAVE_DVBRIDGE
   std::unique_ptr<CDVBridgeGLES> m_dvBridge;
   //! Hades: the bridge that reconstructs for output as HDR10. Apart from the one of native
