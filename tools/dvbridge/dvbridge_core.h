@@ -30,6 +30,13 @@ bool dvbridge_commit(struct dvbridge_context *context, const struct dvbridge_can
 const uint32_t *dvbridge_packets(const struct dvbridge_candidate *candidate, unsigned *count);
 /* Left, right, top, bottom blanking margins in the final 3840x2160 raster. */
 bool dvbridge_active_area(const struct dvbridge_candidate *candidate, unsigned margins[4]);
+/* Hades: the extension blocks of the display management metadata that the candidate carries,
+ * read back from the payload that the display is sent, for the player information: their levels
+ * in the order in which they are sent (the first max of them), and the four values of its level 5
+ * block, the active area as left, right, top and bottom offsets on the 3840x2160 raster. Returns
+ * how many blocks there are, or -1 when the payload does not read back as it is written. */
+int dvbridge_sent_blocks(const struct dvbridge_candidate *candidate, uint8_t *levels,
+                         unsigned max, unsigned l5[4]);
 
 #ifdef __cplusplus
 }
