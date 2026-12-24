@@ -63,6 +63,12 @@ bool CGUIWindowVisualisation::OnAction(const CAction &action)
     CServiceBroker::GetGUI()->GetWindowManager().ActivateWindow(WINDOW_DIALOG_MUSIC_OSD);
     return true;
 
+  case ACTION_PLAYER_PROCESS_INFO:
+    // Hades: the player information of the music playing, as of a video (key O): the music player
+    // does not take the key, which a video's player answers (a radio channel's comes to it first)
+    CServiceBroker::GetGUI()->GetWindowManager().ActivateWindow(WINDOW_DIALOG_PLAYER_PROCESS_INFO);
+    return true;
+
   case ACTION_SHOW_GUI:
     // save the settings
     CServiceBroker::GetSettingsComponent()->GetSettings()->Save();
