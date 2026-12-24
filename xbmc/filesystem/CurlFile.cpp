@@ -21,6 +21,7 @@
 #include "settings/SettingsComponent.h"
 #include "threads/SystemClock.h"
 #include "utils/Base64.h"
+#include "utils/LogPrivacy.h"
 #include "utils/Map.h"
 #include "utils/URIUtils.h"
 #include "utils/XTimeUtils.h"
@@ -1163,16 +1164,15 @@ void CCurlFile::ParseAndCorrectUrl(CURL &url2)
         }
         else
         {
-          // Hades: a header of this address only (COptionHeaders)
+          // Hades: a header of this address only (COptionHeaders); its value in the log only where
+          // it cannot be a secret (KODI::UTILS::LOG_PRIVACY: Authorization, a cookie, a key, a token
+          // and a name with '!' never)
           const std::string header =
               !name.empty() && name[0] == '!' ? it.first.substr(1) : it.first;
           m_optionHeaders.Set(m_requestheaders, header, value);
-          if (header != it.first || name == "authorization")
-            CLog::LogFC(LOGDEBUG, LOGCURL, "<{}> Adding custom header option '{}: ***********'",
-                        url2.GetRedacted(), header);
-          else
-            CLog::LogFC(LOGDEBUG, LOGCURL, "<{}> Adding custom header option '{}: {}'",
-                        url2.GetRedacted(), header, value);
+          CLog::LogFC(LOGDEBUG, LOGCURL, "<{}> Adding custom header option '{}: {}'",
+                      url2.GetRedacted(), header,
+                      KODI::UTILS::LOG_PRIVACY::ValueForLog(it.first, value));
         }
       }
     }
