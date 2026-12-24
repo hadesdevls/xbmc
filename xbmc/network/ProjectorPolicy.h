@@ -283,6 +283,17 @@ private:
 };
 
 /*!
+ * \brief Hades: how long the thread of the control waits for something to do, in ms: while the control is on, POLL_MS
+ *        (the shape of the picture and the signal are followed); while it is off, until a setting of the control or
+ *        the test of the connection wakes it (-1), so that a control that is off (the default) costs no wake-ups
+ */
+constexpr int POLL_MS = 250;
+inline int ControlWaitMs(bool on)
+{
+  return on ? POLL_MS : -1;
+}
+
+/*!
  * \brief How long to wait before the next try where the projector did not answer, or was off: 5 s,
  *        then twice as long each time, up to 5 minutes
  */
