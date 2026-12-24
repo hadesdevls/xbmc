@@ -1,0 +1,1620 @@
+# The translations of Kodi's core strings that LibreELEC Hades brings for this language, used only where the language
+# add-on has none made from the English of this build (system/language-overlay/README.txt)
+msgid ""
+msgstr ""
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Language: da_dk\n"
+
+msgctxt "#295"
+msgid "Low latency mode"
+msgstr "Tilstand med lav latenstid"
+
+msgctxt "#433"
+msgid "Would you really like to remove '{0:s}' from the library?"
+msgstr "Er du sikker på, at du vil fjerne '{0:s}' fra biblioteket?"
+
+msgctxt "#462"
+msgid "Subtitle stream"
+msgstr "Undertekststream"
+
+msgctxt "#641"
+msgid "Preamp for files with ReplayGain information"
+msgstr "Forforstærkning til filer med ReplayGain-information"
+
+msgctxt "#642"
+msgid "Preamp for files without ReplayGain information"
+msgstr "Forforstærkning til filer uden ReplayGain-information"
+
+msgctxt "#667"
+msgid "Enable Dolby Digital transcoding"
+msgstr "Aktiver Dolby Digital-transkodning"
+
+msgctxt "#688"
+msgid "Set the border size."
+msgstr "Angiv kantens størrelse."
+
+msgctxt "#689"
+msgid "Set the border colour."
+msgstr "Angiv kantens farve."
+
+msgctxt "#690"
+msgid "Set the blur."
+msgstr "Angiv sløringen."
+
+msgctxt "#691"
+msgid "Set the shadow colour."
+msgstr "Angiv skyggens farve."
+
+msgctxt "#692"
+msgid "Set the shadow opacity."
+msgstr "Angiv skyggens gennemsigtighed."
+
+msgctxt "#693"
+msgid "Set the shadow size."
+msgstr "Angiv skyggens størrelse."
+
+msgctxt "#853"
+msgid "Any channel from client \"{0:s}\""
+msgstr "Enhver kanal fra klienten \"{0:s}\""
+
+msgctxt "#854"
+msgid "Any channel from any client"
+msgstr "Enhver kanal fra enhver klient"
+
+msgctxt "#855"
+msgid "Recently added channels"
+msgstr "Senest tilføjede kanaler"
+
+msgctxt "#856"
+msgid "Client"
+msgstr "Klient"
+
+msgctxt "#857"
+msgid "System"
+msgstr "System"
+
+msgctxt "#858"
+msgid "User"
+msgstr "Bruger"
+
+msgctxt "#859"
+msgid "{0:s} [All channels]"
+msgstr "{0:s} [Alle kanaler]"
+
+msgctxt "#860"
+msgid "Delete after watching"
+msgstr "Slet efter visning"
+
+msgctxt "#861"
+msgid "Configure whether recordings should be deleted after watching."
+msgstr "Angiv, om optagelser skal slettes efter visning."
+
+msgctxt "#862"
+msgid "No"
+msgstr "Nej"
+
+msgctxt "#863"
+msgid "Ask"
+msgstr "Spørg"
+
+msgctxt "#864"
+msgid "Yes"
+msgstr "Ja"
+
+msgctxt "#865"
+msgid "Do you want to delete this recording?"
+msgstr "Vil du slette denne optagelse?"
+
+msgctxt "#866"
+msgid "Recording deleted: '{0:s}'"
+msgstr "Optagelse slettet: '{0:s}'"
+
+msgctxt "#1020"
+msgid "Enter path..."
+msgstr "Indtast sti..."
+
+msgctxt "#1451"
+msgid "Restart playback after waking up"
+msgstr "Genstart afspilning efter vækning"
+
+msgctxt "#12023"
+msgid "Resume from"
+msgstr "Genoptag fra"
+
+msgctxt "#12396"
+msgid "Thank you!"
+msgstr "Tak!"
+
+msgctxt "#12397"
+msgid "Kodi is brought to you with love from the Kodi Foundation, a 501(c)(3) nonprofit organization. Thank you for using our software!"
+msgstr "Kodi er bragt til dig med kærlighed fra Kodi Foundation, en nonprofitorganisation under 501(c)(3). Tak, fordi du bruger vores software!"
+
+msgctxt "#12398"
+msgid "kodi.tv/donate"
+msgstr "kodi.tv/donate"
+
+msgctxt "#13019"
+msgid "Mounted optical disc"
+msgstr "Tilsluttet optisk disk"
+
+msgctxt "#13202"
+msgid "Reload profile '{0:s}'?"
+msgstr "Genindlæs profilen '{0:s}'?"
+
+msgctxt "#13363"
+msgid "Refresh all content"
+msgstr "Opdater alt indhold"
+
+msgctxt "#13364"
+msgid "Stop refreshing"
+msgstr "Stop opdatering"
+
+msgctxt "#13392"
+msgid "Stream selection"
+msgstr "Valg af stream"
+
+msgctxt "#13424"
+msgid "Choose playlist"
+msgstr "Vælg playliste"
+
+msgctxt "#13458"
+msgid "Use Decoder filter"
+msgstr "Brug dekoderfilter"
+
+msgctxt "#13459"
+msgid "Enable/Disable the filter that blocks certain Android software decoders. This filter is configurable via the [userdata]/decoderfilter.xml file."
+msgstr "Aktiver/deaktiver filteret, der blokerer visse Android-softwaredekodere. Dette filter kan konfigureres via filen [userdata]/decoderfilter.xml."
+
+msgctxt "#13470"
+msgid "Use AVC VAAPI"
+msgstr "Brug AVC VAAPI"
+
+msgctxt "#13471"
+msgid "Enable this option to use hardware acceleration for the AVC codec. If disabled the CPU will be used instead."
+msgstr "Aktiver denne indstilling for at bruge hardwareacceleration til AVC-codec. Hvis den er deaktiveret, bruges CPU'en i stedet."
+
+msgctxt "#13472"
+msgid "HQ upscaler intermediate format"
+msgstr "Mellemformat for HQ-opskalering"
+
+msgctxt "#13473"
+msgid "Sets the precision of the intermediate scaling buffer used in the GPU rendering path. 16 bit precision likely demands more performance. If the hardware is unable to support the selected format, Kodi will fall back to the next best format."
+msgstr "Angiver præcisionen af den mellemliggende skaleringsbuffer, der bruges i GPU-gengivelsen. 16 bit præcision kræver sandsynligvis mere ydeevne. Hvis hardwaren ikke understøtter det valgte format, falder Kodi tilbage til det næstbedste format."
+
+msgctxt "#13474"
+msgid "8 bit per channel"
+msgstr "8 bit pr. kanal"
+
+msgctxt "#13475"
+msgid "10 bit per channel"
+msgstr "10 bit pr. kanal"
+
+msgctxt "#13476"
+msgid "16 bit per channel"
+msgstr "16 bit pr. kanal"
+
+msgctxt "#13477"
+msgid "2 bit"
+msgstr "2 bit"
+
+msgctxt "#13478"
+msgid "3 bit"
+msgstr "3 bit"
+
+msgctxt "#13479"
+msgid "4 bit"
+msgstr "4 bit"
+
+msgctxt "#13480"
+msgid "5 bit"
+msgstr "5 bit"
+
+msgctxt "#13481"
+msgid "6 bit"
+msgstr "6 bit"
+
+msgctxt "#13482"
+msgid "7 bit"
+msgstr "7 bit"
+
+msgctxt "#13483"
+msgid "8 bit"
+msgstr "8 bit"
+
+msgctxt "#13518"
+msgid "When the speed change exceeds this threshold, a pitch-correction filter will be applied. This avoids the \"chipmunk voices\" that normally result from speeding up a video"
+msgstr "Når hastighedsændringen overstiger denne grænseværdi, anvendes et filter til tonehøjdekorrektion. Det undgår de \"chipmunk-stemmer\", der normalt opstår, når en video afspilles hurtigere"
+
+msgctxt "#13558"
+msgid "Maximum smooth fast-forward speed"
+msgstr "Maksimal jævn hurtig fremspoling"
+
+msgctxt "#13559"
+msgid "{0:d}x"
+msgstr "{0:d}x"
+
+msgctxt "#14085"
+msgid "Video disc insert action"
+msgstr "Handling ved indsættelse af videodisk"
+
+msgctxt "#14187"
+msgid "Advanced"
+msgstr "Avanceret"
+
+msgctxt "#14188"
+msgid "Player audio/video queues"
+msgstr "Afspillerens lyd-/videokøer"
+
+msgctxt "#14280"
+msgid "Maintenance"
+msgstr "Vedligeholdelse"
+
+msgctxt "#14281"
+msgid "Clean image cache"
+msgstr "Ryd billedcache"
+
+msgctxt "#14282"
+msgid "Immediately remove unused images from the cache - images not associated with an item in the media library nor viewed recently. Kodi does this over time in the background."
+msgstr "Fjern straks ubrugte billeder fra cachen - billeder, der hverken er knyttet til et element i mediebiblioteket eller er blevet vist for nylig. Kodi gør dette løbende i baggrunden."
+
+msgctxt "#16298"
+msgid "Built-in"
+msgstr "Indbygget"
+
+msgctxt "#16315"
+msgid "Lanczos3 - Fast"
+msgstr "Lanczos3 - Hurtig"
+
+msgctxt "#16323"
+msgid "Spline36 - Fast"
+msgstr "Spline36 - Hurtig"
+
+msgctxt "#19035"
+msgid "{0:s} can't be played."
+msgstr "{0:s} kan ikke afspilles."
+
+msgctxt "#19036"
+msgid "This recording can't be played."
+msgstr "Denne optagelse kan ikke afspilles."
+
+msgctxt "#19044"
+msgid "Please check your configuration."
+msgstr "Kontroller din konfiguration."
+
+msgctxt "#19045"
+msgid "No PVR clients have been started yet. Wait for the PVR clients to start up."
+msgstr "Ingen PVR-klienter er startet endnu. Vent på, at PVR-klienterne starter."
+
+msgctxt "#19109"
+msgid "Could not save the timer."
+msgstr "Timeren kunne ikke gemmes."
+
+msgctxt "#19110"
+msgid "Could not delete the timer."
+msgstr "Timeren kunne ikke slettes."
+
+msgctxt "#19111"
+msgid "PVR backend error."
+msgstr "PVR backend-fejl."
+
+msgctxt "#19164"
+msgid "Could not start recording."
+msgstr "Optagelsen kunne ikke startes."
+
+msgctxt "#19170"
+msgid "Could not stop recording."
+msgstr "Optagelsen kunne ikke stoppes."
+
+msgctxt "#19193"
+msgid "The channel scan can't be started."
+msgstr "Kanalscanningen kan ikke startes."
+
+msgctxt "#19196"
+msgid "PVR client specific actions"
+msgstr "PVR-klientspecifikke handlinger"
+
+msgctxt "#19263"
+msgid "Could not update the timer."
+msgstr "Timeren kunne ikke opdateres."
+
+msgctxt "#19280"
+msgid "Client specific settings"
+msgstr "Klientspecifikke indstillinger"
+
+msgctxt "#19347"
+msgid "None of the active PVR clients provide client-specific settings."
+msgstr "Ingen af de aktive PVR-klienter har klientspecifikke indstillinger."
+
+msgctxt "#19351"
+msgid "Catchup / Video On Demand"
+msgstr "Genafspilning / Video on demand"
+
+msgctxt "#19352"
+msgid "Play next programme automatically"
+msgstr "Afspil næste program automatisk"
+
+msgctxt "#19353"
+msgid "Play programmes from here"
+msgstr "Afspil programmer herfra"
+
+msgctxt "#19354"
+msgid "Play only this programme"
+msgstr "Afspil kun dette program"
+
+msgctxt "#19355"
+msgid "Duplicate"
+msgstr "Dupliker"
+
+msgctxt "#19356"
+msgid "Copy of '{0:s}'"
+msgstr "Kopi af '{0:s}'"
+
+msgctxt "#19357"
+msgid "Delete recording"
+msgstr "Slet optagelse"
+
+msgctxt "#20475"
+msgid "Has multiple versions"
+msgstr "Har flere versioner"
+
+msgctxt "#20476"
+msgid "Has video extras"
+msgstr "Har videobonusmateriale"
+
+msgctxt "#20477"
+msgid "Do you want to create the new profile in a custom directory?"
+msgstr "Vil du oprette den nye profil i en brugerdefineret mappe?"
+
+msgctxt "#20478"
+msgid "DV profile"
+msgstr "DV-profil"
+
+msgctxt "#20479"
+msgid "Watched Mode"
+msgstr "Tilstand for set"
+
+msgctxt "#21348"
+msgid "Special {0:d} - {1:s}"
+msgstr "Special {0:d} - {1:s}"
+
+msgctxt "#21349"
+msgid "Episode {0:d} - {1:s}"
+msgstr "Afsnit {0:d} - {1:s}"
+
+msgctxt "#21350"
+msgid "Special"
+msgstr "Special"
+
+msgctxt "#21398"
+msgid "between"
+msgstr "mellem"
+
+msgctxt "#21486"
+msgid "Episode {0:d}"
+msgstr "Afsnit {0:d}"
+
+msgctxt "#21487"
+msgid "Episodes {0:d}-{1:d}"
+msgstr "Afsnit {0:d}-{1:d}"
+
+msgctxt "#21488"
+msgid "Season {0:d} Episode {1:d}"
+msgstr "Sæson {0:d} afsnit {1:d}"
+
+msgctxt "#21489"
+msgid "Season {0:d} Episodes {1:d}-{2:d}"
+msgstr "Sæson {0:d} afsnit {1:d}-{2:d}"
+
+msgctxt "#21490"
+msgid "Specials"
+msgstr "Specials"
+
+msgctxt "#24186"
+msgid "Connecting to database - please wait"
+msgstr "Opretter forbindelse til databasen - vent venligst"
+
+msgctxt "#24187"
+msgid "Failed to initialise databases - exiting in {} seconds."
+msgstr "Databaserne kunne ikke initialiseres - afslutter om {} sekunder."
+
+msgctxt "#25016"
+msgid "No valid movie playlist has been found."
+msgstr "Der blev ikke fundet nogen gyldig filmplayliste."
+
+msgctxt "#25017"
+msgid "No valid episode playlist has been found."
+msgstr "Der blev ikke fundet nogen gyldig afsnitsplayliste."
+
+msgctxt "#25018"
+msgid "Automatic menu selection"
+msgstr "Automatisk menuvalg"
+
+msgctxt "#25019"
+msgid "Kb/s"
+msgstr "Kb/s"
+
+msgctxt "#25020"
+msgid "Mb/s"
+msgstr "Mb/s"
+
+msgctxt "#25021"
+msgid "used by {0:s}"
+msgstr "bruges af {0:s}"
+
+msgctxt "#25022"
+msgid "used by movie"
+msgstr "bruges af film"
+
+msgctxt "#25023"
+msgid "used by extra"
+msgstr "bruges af bonusmateriale"
+
+msgctxt "#34008"
+msgid "When you need to enter some text, Kodi virtual keyboard will show up instead of the built-in tvOS keyboard"
+msgstr "Når du skal indtaste tekst, vises Kodis virtuelle tastatur i stedet for det indbyggede tvOS-tastatur"
+
+msgctxt "#34114"
+msgid "Include LFE when downmixing"
+msgstr "Medtag LFE ved nedmixning"
+
+msgctxt "#34115"
+msgid "If enabled, this setting will include lfe channel into the mixing when there is no dedicated LFE output channel available. This only makes sense for full range speakers."
+msgstr "Hvis aktiveret, medtager denne indstilling LFE-kanalen i mixet, når der ikke findes en dedikeret LFE-udgangskanal. Det giver kun mening for fuldtonehøjttalere."
+
+msgctxt "#34116"
+msgid "Off"
+msgstr "Fra"
+
+msgctxt "#34117"
+msgid "50%"
+msgstr "50%"
+
+msgctxt "#34118"
+msgid "100%"
+msgstr "100%"
+
+msgctxt "#35202"
+msgid "Run the game in step with the display when their rates are close, and resample its sound to match. This avoids repeated frames and lowers input lag."
+msgstr "Kør spillet i takt med skærmen, når deres frekvenser er tætte på hinanden, og resample spillets lyd, så den passer. Det undgår gentagne billeder og mindsker inputforsinkelse."
+
+msgctxt "#35217"
+msgid "The savestate can only be loaded with \"{0:s}\". Erase savestate and continue?"
+msgstr "Den gemte tilstand kan kun indlæses med \"{0:s}\". Slet den gemte tilstand og fortsæt?"
+
+msgctxt "#35218"
+msgid "Erase savestate"
+msgstr "Slet gemt tilstand"
+
+msgctxt "#35237"
+msgid "Square pixels"
+msgstr "Kvadratiske pixels"
+
+msgctxt "#35238"
+msgid "Integer"
+msgstr "Heltal"
+
+msgctxt "#35239"
+msgid "Integer (square pixels)"
+msgstr "Heltal (kvadratiske pixels)"
+
+msgctxt "#35240"
+msgid "The emulator \"{0:s}\" couldn't find {1:s}."
+msgstr "Emulatoren \"{0:s}\" kunne ikke finde {1:s}."
+
+msgctxt "#35241"
+msgid "The emulator \"{0:s}\" couldn't find files it needs, such as BIOS files."
+msgstr "Emulatoren \"{0:s}\" kunne ikke finde filer, den skal bruge, såsom BIOS-filer."
+
+msgctxt "#35242"
+msgid "Maximum speed change"
+msgstr "Maksimal hastighedsændring"
+
+msgctxt "#35243"
+msgid "How far a game's own rate may be from the display's and still run in step with it. Its speed and sound change by up to this much."
+msgstr "Hvor langt et spils egen frekvens må ligge fra skærmens og stadig køre i takt med den. Spillets hastighed og lyd ændres med op til dette beløb."
+
+msgctxt "#35272"
+msgid "Disc menu"
+msgstr "Diskmenu"
+
+msgctxt "#35273"
+msgid "Disc selection"
+msgstr "Diskvalg"
+
+msgctxt "#35274"
+msgid "No disc"
+msgstr "Intet medie"
+
+msgctxt "#35275"
+msgid "Eject"
+msgstr "Skub ud"
+
+msgctxt "#35276"
+msgid "Insert"
+msgstr "Indsæt"
+
+msgctxt "#35277"
+msgid "Resume game"
+msgstr "Genoptag spil"
+
+msgctxt "#35278"
+msgid "The disc can't be ejected right now."
+msgstr "Disken kan ikke skubbes ud lige nu."
+
+msgctxt "#35279"
+msgid "The disc can't be inserted right now."
+msgstr "Disken kan ikke indsættes lige nu."
+
+msgctxt "#35280"
+msgid "Select disc"
+msgstr "Vælg disk"
+
+msgctxt "#35281"
+msgid "Achievement Unlocked"
+msgstr "Præstation låst op"
+
+msgctxt "#35282"
+msgid "Game mastered"
+msgstr "Spil mestret"
+
+msgctxt "#35283"
+msgid "Game completed"
+msgstr "Spil gennemført"
+
+msgctxt "#35284"
+msgid "{0:d} of {1:d} achievements unlocked"
+msgstr "{0:d} af {1:d} præstationer låst op"
+
+msgctxt "#35285"
+msgid "Log in to RetroAchievements in Settings to use this feature."
+msgstr "Log ind på RetroAchievements under Indstillinger for at bruge denne funktion."
+
+msgctxt "#35286"
+msgid "This game doesn't support RetroAchievements"
+msgstr "Dette spil understøtter ikke RetroAchievements"
+
+msgctxt "#35287"
+msgid "Achievements"
+msgstr "Præstationer"
+
+msgctxt "#35288"
+msgid "{0:d}% complete"
+msgstr "{0:d}% gennemført"
+
+msgctxt "#35289"
+msgid "Unlocked {0:s}"
+msgstr "Låst op {0:s}"
+
+msgctxt "#35290"
+msgid "Common"
+msgstr "Almindelig"
+
+msgctxt "#35291"
+msgid "Uncommon"
+msgstr "Ualmindelig"
+
+msgctxt "#35292"
+msgid "Rare"
+msgstr "Sjælden"
+
+msgctxt "#35293"
+msgid "Ultra rare"
+msgstr "Ultrasjælden"
+
+msgctxt "#35294"
+msgid "{0:d} pts"
+msgstr "{0:d} pt."
+
+msgctxt "#35295"
+msgid "Logged in as {0:s}"
+msgstr "Logget ind som {0:s}"
+
+msgctxt "#35296"
+msgid "Unlocks will be submitted when the connection returns."
+msgstr "Oplåsninger indsendes, når forbindelsen er tilbage."
+
+msgctxt "#35297"
+msgid "Pending unlocks have been submitted."
+msgstr "Ventende oplåsninger er blevet indsendt."
+
+msgctxt "#35298"
+msgid "This savestate is compressed and can't be loaded by this version of Kodi."
+msgstr "Denne gemte tilstand er komprimeret og kan ikke indlæses af denne version af Kodi."
+
+msgctxt "#35299"
+msgid "Still looking this game up..."
+msgstr "Leder stadig efter dette spil..."
+
+msgctxt "#35300"
+msgid "Kodi couldn't initialize {0:s} rendering for this game. This display supports {1:s}."
+msgstr "Kodi kunne ikke initialisere {0:s}-gengivelse til dette spil. Denne skærm understøtter {1:s}."
+
+msgctxt "#35301"
+msgid "Kodi couldn't initialize {0:s} rendering for this game on this display."
+msgstr "Kodi kunne ikke initialisere {0:s}-gengivelse til dette spil på denne skærm."
+
+msgctxt "#35302"
+msgid "Earn achievements worth double points. Rewind, loading save states, slow motion and cheats are unavailable while this is on, and turning it on restarts the game."
+msgstr "Optjen præstationer, der er dobbelt så mange point værd. Tilbagespoling, indlæsning af gemte tilstande, slowmotion og snydekoder er ikke tilgængelige, mens dette er aktiveret, og aktivering genstarter spillet."
+
+msgctxt "#35303"
+msgid "Encore mode"
+msgstr "Gentagelsestilstand"
+
+msgctxt "#35304"
+msgid "Allow achievements you have already earned to be triggered again."
+msgstr "Tillad, at præstationer, du allerede har optjent, udløses igen."
+
+msgctxt "#35305"
+msgid "{0:s} is not available"
+msgstr "{0:s} er ikke tilgængelig"
+
+msgctxt "#35306"
+msgid "Hardcore mode turned off. Achievements will be earned in casual mode."
+msgstr "Hardcore-tilstand er slået fra. Præstationer optjenes i almindelig tilstand."
+
+msgctxt "#35307"
+msgid "Subset completed"
+msgstr "Delsæt gennemført"
+
+msgctxt "#35308"
+msgid "Loading save states"
+msgstr "Indlæsning af gemte tilstande"
+
+msgctxt "#35309"
+msgid "Rewind"
+msgstr "Spol tilbage"
+
+msgctxt "#35310"
+msgid "Manual"
+msgstr "Manual"
+
+msgctxt "#35320"
+msgid "Cheats"
+msgstr "Snydekoder"
+
+msgctxt "#35321"
+msgid "Cheats folder"
+msgstr "Mappe til snydekoder"
+
+msgctxt "#35322"
+msgid "Set a custom folder containing libretro cheats, or install cheats in the Add-on Manager."
+msgstr "Angiv en brugerdefineret mappe med libretro-snydekoder, eller installer snydekoder i Add-on-håndtering."
+
+msgctxt "#35323"
+msgid "No cheats found for this game"
+msgstr "Der blev ikke fundet snydekoder til dette spil"
+
+msgctxt "#35324"
+msgid "Cheat pack..."
+msgstr "Snydekodepakke..."
+
+msgctxt "#35325"
+msgid "Multiple cheat packs match this game. Choose one to load its cheats."
+msgstr "Flere snydekodepakker passer til dette spil. Vælg en for at indlæse dens snydekoder."
+
+msgctxt "#35326"
+msgid "1 cheat enabled"
+msgstr "1 snydekode aktiveret"
+
+msgctxt "#35327"
+msgid "{0:d} cheats enabled"
+msgstr "{0:d} snydekoder aktiveret"
+
+msgctxt "#35328"
+msgid "0 cheats available"
+msgstr "0 snydekoder tilgængelige"
+
+msgctxt "#35331"
+msgid "Leaderboards"
+msgstr "Rangliste"
+
+msgctxt "#35332"
+msgid "Leaderboards are read-only until this emulator is approved for hardcore mode"
+msgstr "Ranglister er skrivebeskyttede, indtil denne emulator er godkendt til hardcore-tilstand"
+
+msgctxt "#35333"
+msgid "Sign in to RetroAchievements to see leaderboards"
+msgstr "Log ind på RetroAchievements for at se ranglister"
+
+msgctxt "#35334"
+msgid "This game has no leaderboards"
+msgstr "Dette spil har ingen ranglister"
+
+msgctxt "#35335"
+msgid "Fastest time"
+msgstr "Hurtigste tid"
+
+msgctxt "#35336"
+msgid "Longest time"
+msgstr "Længste tid"
+
+msgctxt "#35337"
+msgid "Lowest score"
+msgstr "Laveste score"
+
+msgctxt "#35338"
+msgid "Highest score"
+msgstr "Højeste score"
+
+msgctxt "#35339"
+msgid "{0:d} entries"
+msgstr "{0:d} indlæg"
+
+msgctxt "#35340"
+msgid "Your rank: {0:d}"
+msgstr "Din placering: {0:d}"
+
+msgctxt "#35341"
+msgid "Not ranked"
+msgstr "Ikke placeret"
+
+msgctxt "#35342"
+msgid "Loading standings..."
+msgstr "Indlæser placeringer..."
+
+msgctxt "#35343"
+msgid "The standings could not be loaded"
+msgstr "Placeringerne kunne ikke indlæses"
+
+msgctxt "#35344"
+msgid "Rank"
+msgstr "Placering"
+
+msgctxt "#35345"
+msgid "Score"
+msgstr "Score"
+
+msgctxt "#35346"
+msgid "Yesterday"
+msgstr "I går"
+
+msgctxt "#35347"
+msgid "{0:d} days ago"
+msgstr "For {0:d} dage siden"
+
+msgctxt "#35348"
+msgid "{0:d} months ago"
+msgstr "For {0:d} måneder siden"
+
+msgctxt "#35349"
+msgid "{0:d} years ago"
+msgstr "For {0:d} år siden"
+
+msgctxt "#35350"
+msgid "Your best"
+msgstr "Din bedste"
+
+msgctxt "#35352"
+msgid "Last month"
+msgstr "Sidste måned"
+
+msgctxt "#35353"
+msgid "Last year"
+msgstr "Sidste år"
+
+msgctxt "#35354"
+msgid "Leaderboard attempt started"
+msgstr "Rangliseforsøg startet"
+
+msgctxt "#35355"
+msgid "Leaderboard attempt failed"
+msgstr "Rangliseforsøg mislykkedes"
+
+msgctxt "#35356"
+msgid "Leaderboard attempt submitted"
+msgstr "Rangliseforsøg indsendt"
+
+msgctxt "#35357"
+msgid "Your rank: {0:d} of {1:d}"
+msgstr "Din placering: {0:d} af {1:d}"
+
+msgctxt "#35358"
+msgid "Your best is still {0:s}"
+msgstr "Din bedste er stadig {0:s}"
+
+msgctxt "#35364"
+msgid "Challenge indicator"
+msgstr "Udfordringsindikator"
+
+msgctxt "#35365"
+msgid "Indicator"
+msgstr "Indikator"
+
+msgctxt "#35366"
+msgid "Show a challenge indicator in the corner of the screen while an achievement attempt is active."
+msgstr "Vis en udfordringsindikator i hjørnet af skærmen, mens et præstationsforsøg er aktivt."
+
+msgctxt "#35367"
+msgid "Scan to create a free RetroAchievements account"
+msgstr "Scan for at oprette en gratis RetroAchievements-konto"
+
+msgctxt "#35368"
+msgid "Earn achievements, track your progress and compare with other players."
+msgstr "Optjen præstationer, følg dine fremskridt og sammenlign dig med andre spillere."
+
+msgctxt "#35369"
+msgid "Nobody has submitted an entry to this leaderboard yet"
+msgstr "Ingen har endnu indsendt et indlæg til denne rangliste"
+
+msgctxt "#35370"
+msgid "The leaderboards could not be loaded"
+msgstr "Ranglisterne kunne ikke indlæses"
+
+msgctxt "#35371"
+msgid "Create a free account"
+msgstr "Opret en gratis konto"
+
+msgctxt "#35372"
+msgid "{0} entry"
+msgstr "{0} indlæg"
+
+msgctxt "#35373"
+msgid "{0} entries"
+msgstr "{0} indlæg"
+
+msgctxt "#35374"
+msgid "Your entry"
+msgstr "Dit indlæg"
+
+msgctxt "#35375"
+msgid "Submitted"
+msgstr "Indsendt"
+
+msgctxt "#35376"
+msgid "Not submitted"
+msgstr "Ikke indsendt"
+
+msgctxt "#35377"
+msgid "You:"
+msgstr "Dig:"
+
+msgctxt "#35510"
+msgid "Default emulator"
+msgstr "Standardemulator"
+
+msgctxt "#35511"
+msgid "Current"
+msgstr "Nuværende"
+
+msgctxt "#35700"
+msgid "Hardcore mode"
+msgstr "Hardcore-tilstand"
+
+msgctxt "#35701"
+msgid "Slow motion"
+msgstr "Slowmotion"
+
+msgctxt "#35702"
+msgid "Starting a hardcore session restarts the game. Any unsaved progress will be lost."
+msgstr "Start af en hardcore-session genstarter spillet. Alle ikke-gemte fremskridt går tabt."
+
+msgctxt "#35703"
+msgid "Hardcore mode: {0:d} of {1:d} achievements unlocked"
+msgstr "Hardcore-tilstand: {0:d} af {1:d} præstationer låst op"
+
+msgctxt "#35710"
+msgid "Missable"
+msgstr "Kan misses"
+
+msgctxt "#35711"
+msgid "Achievement set"
+msgstr "Præstationssæt"
+
+msgctxt "#35712"
+msgid "Beaten"
+msgstr "Gennemført"
+
+msgctxt "#35713"
+msgid "{0:d} of {1:d} to beat"
+msgstr "{0:d} af {1:d} for at gennemføre"
+
+msgctxt "#35714"
+msgid "Turned off"
+msgstr "Slået fra"
+
+msgctxt "#35715"
+msgid "Main Set"
+msgstr "Hovedsæt"
+
+msgctxt "#35718"
+msgid "Attempt active"
+msgstr "Forsøg aktivt"
+
+msgctxt "#35719"
+msgid "Applies the next time you load the game."
+msgstr "Gælder, næste gang du indlæser spillet."
+
+msgctxt "#36054"
+msgid "Remote button double press timeout (ms) (0 = off)"
+msgstr "Timeout for dobbelttryk på fjernbetjeningsknap (ms) (0 = fra)"
+
+msgctxt "#36055"
+msgid "Always"
+msgstr "Altid"
+
+msgctxt "#36056"
+msgid "Unless media is playing"
+msgstr "Medmindre medier afspilles"
+
+msgctxt "#36057"
+msgid "Send volume commands over CEC"
+msgstr "Send lydstyrkekommandoer via CEC"
+
+msgctxt "#36058"
+msgid "Automatic"
+msgstr "Automatisk"
+
+msgctxt "#36177"
+msgid "Toggle between [Choose], [Play] (default), [Show information] and [Queue item].[CR][Choose] will open a context menu to select an item, e.g. show information.[CR][Play] will play videos as defined by the setting 'Default play action'.[CR][Show information] will open the video's information dialog.[CR][Queue item] will append the video to the video playlist."
+msgstr "Skift mellem [Vælg], [Afspil] (standard), [Vis information] og [Føj til kø].[CR][Vælg] åbner en kontekstmenu til valg af et element, f.eks. vis information.[CR][Afspil] afspiller videoer som angivet i indstillingen 'Standard handling ved afspilning'.[CR][Vis information] åbner videoens informationsdialog.[CR][Føj til kø] føjer videoen til videoplaylisten."
+
+msgctxt "#36204"
+msgid "Toggle between [Ask if resumable] (default), [Resume] and [Play from beginning].[CR][Ask if resumable] will ask whether to play from beginning or to resume (if a resume point is present).[CR][Resume] will automatically resume playback from the last position that you were viewing them. If no resume point is set, playback will automatically start from the beginning.[CR][Play from beginning] will automatically start playback from beginning, ignoring any existing resume positions."
+msgstr "Skift mellem [Spørg hvis genoptagelse er mulig] (standard), [Fortsæt] og [Afspil fra start].[CR][Spørg hvis genoptagelse er mulig] spørger, om der skal afspilles fra start eller genoptages (hvis der findes et genoptagelsespunkt).[CR][Fortsæt] genoptager automatisk afspilningen fra den sidste position, du så dem på. Hvis der ikke er angivet et genoptagelsespunkt, starter afspilningen automatisk fra begyndelsen.[CR][Afspil fra start] starter automatisk afspilningen fra begyndelsen og ignorerer eventuelle eksisterende genoptagelsespositioner."
+
+msgctxt "#36230"
+msgid "Set the subtitle background opacity."
+msgstr "Angiv undertekstbaggrundens gennemsigtighed."
+
+msgctxt "#36252"
+msgid "This option will bring you to any specific settings for your PVR backend, if supported by the PVR add-on and backend."
+msgstr "Denne indstilling fører dig til eventuelle specifikke indstillinger for din PVR backend, hvis det understøttes af PVR-add-on'en og backenden."
+
+msgctxt "#36268"
+msgid "Preamplification level to use for files with encoded ReplayGain information."
+msgstr "Forforstærkningsniveau, der skal bruges til filer med indkodet ReplayGain-information."
+
+msgctxt "#36269"
+msgid "Preamplification level to use for files without encoded ReplayGain information."
+msgstr "Forforstærkningsniveau, der skal bruges til filer uden indkodet ReplayGain-information."
+
+msgctxt "#36295"
+msgid "Set the subtitle opacity."
+msgstr "Angiv undertekstens gennemsigtighed."
+
+msgctxt "#36299"
+msgid "Allow the HDR mode of the display to be changed to best match the media. When disabled, Kodi applies tonemapping if needed (and if supported on your hardware) to adapt the media to the current HDR mode of the display."
+msgstr "Tillad, at skærmens HDR-tilstand ændres, så den passer bedst til mediet. Når den er deaktiveret, anvender Kodi tone mapping om nødvendigt (og hvis din hardware understøtter det) for at tilpasse mediet til skærmens nuværende HDR-tilstand."
+
+msgctxt "#36416"
+msgid "Restarts playback of the last played file when woken up."
+msgstr "Genstarter afspilningen af den sidst afspillede fil ved vækning."
+
+msgctxt "#36418"
+msgid "Reduces audio processing latency. Improves playback start, unpause and seek (the audio returns sooner).\nYou can disable this setting if you experience audio issues."
+msgstr "Reducerer latenstiden i lydbehandlingen. Forbedrer afspilningsstart, fortsættelse efter pause og søgning (lyden vender hurtigere tilbage).\nDu kan deaktivere denne indstilling, hvis du oplever lydproblemer."
+
+msgctxt "#36429"
+msgid "Select this if the audio out connection only supports multichannel audio as Dolby Digital 5.1 (AC-3), such as a S/PDIF connection. When E-AC3 passthrough is also enabled, Dolby Digital Plus (E-AC3) is used for higher quality. If your system supports PCM multichannel audio via HDMI, leave this disabled."
+msgstr "Vælg dette, hvis lydudgangsforbindelsen kun understøtter flerkanalslyd som Dolby Digital 5.1 (AC-3), f.eks. en S/PDIF-forbindelse. Når E-AC3-passthrough også er aktiveret, bruges Dolby Digital Plus (E-AC3) for højere kvalitet. Hvis dit system understøtter PCM-flerkanalslyd via HDMI, skal du lade denne være deaktiveret."
+
+msgctxt "#36439"
+msgid "Enable automatic playback of the next programme when playing past programmes (catchup) or for Video On Demand (VOD) channels. Please note that catchup and VOD only work if supported by the channel provider."
+msgstr "Aktiver automatisk afspilning af det næste program, når der afspilles tidligere programmer (genafspilning) eller til Video on demand-kanaler (VOD). Bemærk, at genafspilning og VOD kun fungerer, hvis kanaludbyderen understøtter det."
+
+msgctxt "#36440"
+msgid "Action to take when a video disc is inserted."
+msgstr "Handling, der skal udføres, når en videodisk indsættes."
+
+msgctxt "#36441"
+msgid "Action to take when an audio CD is inserted."
+msgstr "Handling, der skal udføres, når en lyd-cd indsættes."
+
+msgctxt "#36446"
+msgid "Sorted"
+msgstr "Sorteret"
+
+msgctxt "#36447"
+msgid "Video file stream display order"
+msgstr "Visningsrækkefølge for videofilens streams"
+
+msgctxt "#36448"
+msgid "Video files only: display order in the stream selection dialogs. [Media] stream order in the media, [Sorted] sorted using the stream attributes[CR]"
+msgstr "Kun videofiler: visningsrækkefølge i dialogerne til valg af stream. [Medie] rækkefølgen af streams i mediet, [Sorteret] sorteret efter streamenes attributter[CR]"
+
+msgctxt "#36599"
+msgid "Video dithering output precision in bits. Auto enables dithering only when beneficial (limited- / full-range mismatch, bit depth reduction, downscaling, or HDR tone mapping) and uses 8- or 10-bit depth based on what the display supports. Lower settings are available for testing purposes only."
+msgstr "Videoens nuanceændrings uddataspræcision i bit. Auto aktiverer kun nuanceændring, når det er en fordel (uoverensstemmelse mellem begrænset og fuldt område, reduktion af bitdybde, nedskalering eller HDR-tone mapping) og bruger 8 eller 10 bits dybde afhængigt af, hvad skærmen understøtter. Lavere indstillinger er kun tilgængelige til testformål."
+
+msgctxt "#36629"
+msgid "Set the minimum SMB protocol version to negotiate when making connections. Forcing SMBv2 may be required to prevent SMBv1 use on some systems. Only SMBv2.1 and SMBv3 support Large MTU (chunk size > 64 KB)."
+msgstr "Angiv den mindste SMB-protokolversion, der skal forhandles ved oprettelse af forbindelser. Det kan være nødvendigt at gennemtvinge SMBv2 for at forhindre brug af SMBv1 på nogle systemer. Kun SMBv2.1 og SMBv3 understøtter stor MTU (blokstørrelse > 64 KB)."
+
+msgctxt "#36637"
+msgid "SMBv2 and Large MTU"
+msgstr "SMBv2 og stor MTU"
+
+msgctxt "#37107"
+msgid "Read Factor"
+msgstr "Læsefaktor"
+
+msgctxt "#37108"
+msgid "Determines cache fill rate in terms of avg. bitrate of stream x Read Factor. Increasing this multiple, cache fills faster. Large multiples may cause CPU spikes on some devices, saturate the connection and worsen performance.[CR][Adaptive] Uses dynamically calculated Read Factor based on cache level."
+msgstr "Bestemmer cachens fyldningshastighed ud fra streamens gennemsnitlige bitrate x læsefaktor. Når denne multiplikator øges, fyldes cachen hurtigere. Store multiplikatorer kan give CPU-spidsbelastninger på nogle enheder, mætte forbindelsen og forringe ydeevnen.[CR][Adaptiv] Bruger en dynamisk beregnet læsefaktor baseret på cacheniveauet."
+
+msgctxt "#37109"
+msgid "The data chunk size to use when a filesystem or protocol does not force the value, e.g. NFS will override this with its own value."
+msgstr "Den datablokstørrelse, der skal bruges, når et filsystem eller en protokol ikke gennemtvinger værdien, f.eks. tilsidesætter NFS denne med sin egen værdi."
+
+msgctxt "#37111"
+msgid "Only buffer true internet streams: HTTP, HTTPS, etc."
+msgstr "Buffer kun egentlige internetstreams: HTTP, HTTPS osv."
+
+msgctxt "#37112"
+msgid "Buffer all internet filesystems, including: FTP, WebDAV, etc."
+msgstr "Buffer alle internetfilsystemer, herunder: FTP, WebDAV osv."
+
+msgctxt "#37113"
+msgid "Buffer all network filesystems, including: SMB, NFS, etc."
+msgstr "Buffer alle netværksfilsystemer, herunder: SMB, NFS osv."
+
+msgctxt "#37114"
+msgid "Buffer all filesystems, including local files"
+msgstr "Buffer alle filsystemer, også lokale filer"
+
+msgctxt "#37115"
+msgid "Caches entire file on disk storage"
+msgstr "Cacher hele filen på disklageret"
+
+msgctxt "#37116"
+msgid "Adaptive"
+msgstr "Adaptiv"
+
+msgctxt "#37117"
+msgid "Cutoff of the analog fast-forward mode that shows every picture. Some hardware may not be able to keep up with the higher demand of the higher speeds."
+msgstr "Grænse for den analoge hurtige fremspoling, der viser hvert billede. Nogle hardwareenheder kan muligvis ikke følge med de større krav ved de højere hastigheder."
+
+msgctxt "#37128"
+msgid "{0:d} second"
+msgstr "{0:d} sekund"
+
+msgctxt "#37129"
+msgid "{0:d} seconds"
+msgstr "{0:d} sekunder"
+
+msgctxt "#37130"
+msgid "Audio/video queue time"
+msgstr "Køtid for lyd/video"
+
+msgctxt "#37131"
+msgid "Duration in seconds of audio/video queues. The duration determines the amount of data stored in memory."
+msgstr "Varighed i sekunder af lyd-/videokøer. Varigheden bestemmer mængden af data, der gemmes i hukommelsen."
+
+msgctxt "#37132"
+msgid "Video queue maximum size"
+msgstr "Maksimal størrelse på videokø"
+
+msgctxt "#37133"
+msgid "Limits the maximum memory usage for the video queue. The amount of memory used depends on the video bitrate and the length of the queue. If the memory limit is reached, the queue time is reduced as necessary."
+msgstr "Begrænser det maksimale hukommelsesforbrug for videokøen. Mængden af brugt hukommelse afhænger af videoens bitrate og køens længde. Hvis hukommelsesgrænsen nås, reduceres køtiden efter behov."
+
+msgctxt "#38113"
+msgid "This category contains the advanced settings for video playback"
+msgstr "Denne kategori indeholder de avancerede indstillinger for videoafspilning"
+
+msgctxt "#39126"
+msgid "Verbose logging for the [B]Bluray[/B] component"
+msgstr "Detaljeret logføring for komponenten [B]Bluray[/B]"
+
+msgctxt "#39194"
+msgid "Enables advanced DXVA upscaler using NVIDIA \"RTX Video Super Resolution\" or \"Intel Video Super Resolution\".[CR]Used when the video source is 2560x1440 or less and the source resolution is lower than the display resolution.[CR]Only available on specific hardware: NVIDIA RTX and Intel Arc."
+msgstr "Aktiverer avanceret DXVA-opskalering med NVIDIA \"RTX Video Super Resolution\" eller \"Intel Video Super Resolution\".[CR]Bruges, når videokilden er 2560x1440 eller mindre, og kildens opløsning er lavere end skærmens opløsning.[CR]Kun tilgængelig på specifik hardware: NVIDIA RTX og Intel Arc."
+
+msgctxt "#39196"
+msgid "Dolby Vision compatibility mode"
+msgstr "Dolby Vision-kompatibilitetstilstand"
+
+msgctxt "#39197"
+msgid "If enabled, Dolby Vision profile 7 will be converted to profile 8.1, which is more commonly supported by devices. Enable if your device supports Dolby Vision, but has issues with some videos."
+msgstr "Hvis aktiveret, konverteres Dolby Vision-profil 7 til profil 8.1, som understøttes af flere enheder. Aktiver, hvis din enhed understøtter Dolby Vision, men har problemer med nogle videoer."
+
+msgctxt "#39198"
+msgid "Allowed HDR dynamic metadata formats"
+msgstr "Tilladte dynamiske HDR-metadataformater"
+
+msgctxt "#39199"
+msgid "Alters the video bitstream to remove dynamic HDR metadata. Select the HDR formats your device and display supports."
+msgstr "Ændrer videobitstreamen for at fjerne dynamiske HDR-metadata. Vælg de HDR-formater, som din enhed og skærm understøtter."
+
+msgctxt "#39200"
+msgid "Dolby Vision"
+msgstr "Dolby Vision"
+
+msgctxt "#39201"
+msgid "HDR10+"
+msgstr "HDR10+"
+
+msgctxt "#39202"
+msgid "Line spacing"
+msgstr "Linjeafstand"
+
+msgctxt "#39203"
+msgid "Adjust the space between lines of text. Setting a value too low may cause boxes to overlap when the \"Background type\" setting is used."
+msgstr "Juster afstanden mellem tekstlinjer. En for lav værdi kan få felter til at overlappe, når indstillingen \"Baggrundstype\" bruges."
+
+msgctxt "#39204"
+msgid "Set CC subtitles only for the hearing impaired"
+msgstr "Angiv kun CC-undertekster til hørehæmmede"
+
+msgctxt "#39205"
+msgid "By enabling it, CC subtitles will be labeled for the hearing impaired; this will affect the automatic selection of subtitles, which unless otherwise specified will not be displayed by default."
+msgstr "Når dette aktiveres, markeres CC-undertekster som beregnet til hørehæmmede; det påvirker den automatiske valg af undertekster, som medmindre andet er angivet ikke vises som standard."
+
+msgctxt "#39206"
+msgid "CC"
+msgstr "CC"
+
+msgctxt "#39207"
+msgid "Use Starfish decoder"
+msgstr "Brug Starfish-dekoder"
+
+msgctxt "#39208"
+msgid "Starfish is the hardware video decoder for LG's webOS. Disable it for troubleshooting or testing."
+msgstr "Starfish er den hardwarebaserede videodekoder til LG's webOS. Deaktiver den ved fejlfinding eller test."
+
+msgctxt "#39209"
+msgid "Dolby Vision: Override level 5 metadata to zero"
+msgstr "Dolby Vision: Tilsidesæt niveau 5-metadata til nul"
+
+msgctxt "#39210"
+msgid "If enabled, Dolby Vision files will have level 5 (active area) metadata overridden to zero offsets. Enable if your display has issues with incorrectly cropped image in Dolby Vision playback."
+msgstr "Hvis aktiveret, får Dolby Vision-filer niveau 5-metadata (aktivt område) tilsidesat til nul-forskydninger. Aktiver, hvis din skærm har problemer med forkert beskåret billede ved Dolby Vision-afspilning."
+
+msgctxt "#39211"
+msgid "Don't show subtitles matching the audio language"
+msgstr "Vis ikke undertekster, der svarer til lydsproget"
+
+msgctxt "#39212"
+msgid "Do not turn on subtitles that are in the same language as the audio being played. Forced subtitles in that language are turned on instead, where the video has them."
+msgstr "Slå ikke undertekster til, der er på samme sprog som den lyd, der afspilles. Påtvungne undertekster på det sprog slås i stedet til, hvor videoen har dem."
+
+msgctxt "#39213"
+msgid "Language details to display"
+msgstr "Sprogoplysninger, der skal vises"
+
+msgctxt "#39214"
+msgid "Which audio stream the language, codec and channel count shown against an item describe.[CR][Player][Default] The language that will normally be played.[CR][Media default] The default language for the media. If not set, then the best audio stream is shown.[CR][Best] The best audio stream as determined by codec quality and channel count."
+msgstr "Hvilken lydstream de sprog-, codec- og kanaloplysninger, der vises ved et element, beskriver.[CR][Afspiller][Standard] Det sprog, der normalt afspilles.[CR][Mediets standard] Mediets standardsprog. Hvis det ikke er angivet, vises den bedste lydstream.[CR][Bedste] Den bedste lydstream bestemt ud fra codec-kvalitet og antal kanaler."
+
+msgctxt "#39215"
+msgid "Player"
+msgstr "Afspiller"
+
+msgctxt "#39216"
+msgid "Media default"
+msgstr "Mediets standard"
+
+msgctxt "#39217"
+msgid "Best"
+msgstr "Bedste"
+
+msgctxt "#39218"
+msgid "Use Dolby Vision extensions"
+msgstr "Brug Dolby Vision-udvidelser"
+
+msgctxt "#39219"
+msgid "Use the system Dolby Vision extensions to correctly display Dolby Vision profile 5, 7 (excludes FEL reconstruction), 8 and 10 video."
+msgstr "Brug systemets Dolby Vision-udvidelser til korrekt visning af video i Dolby Vision-profil 5, 7 (uden FEL-rekonstruktion), 8 og 10."
+
+msgctxt "#39900"
+msgid "{0} and {1}"
+msgstr "{0} og {1}"
+
+msgctxt "#39901"
+msgid "{0}, {1}"
+msgstr "{0}, {1}"
+
+msgctxt "#39902"
+msgid "{0}, {1}"
+msgstr "{0}, {1}"
+
+msgctxt "#39903"
+msgid "{0}, and {1}"
+msgstr "{0} og {1}"
+
+msgctxt "#39910"
+msgid "{0} or {1}"
+msgstr "{0} eller {1}"
+
+msgctxt "#39911"
+msgid "{0}, or {1}"
+msgstr "{0} eller {1}"
+
+msgctxt "#40001"
+msgid "Manage versions"
+msgstr "Administrer versioner"
+
+msgctxt "#40002"
+msgid "Add as version to..."
+msgstr "Tilføj som version til..."
+
+msgctxt "#40004"
+msgid "Choose type"
+msgstr "Vælg type"
+
+msgctxt "#40005"
+msgid "Operation not supported"
+msgstr "Handlingen understøttes ikke"
+
+msgctxt "#40006"
+msgid "The selected movie has multiple versions, preventing its conversion into a version of another movie. Remove the versions from the movie, rescan the libray and convert them individually."
+msgstr "Den valgte film har flere versioner, hvilket forhindrer konvertering til en version af en anden film. Fjern versionerne fra filmen, gennemsøg biblioteket igen, og konverter dem enkeltvis."
+
+msgctxt "#40007"
+msgid "The \"{0:s}\" version already exists!"
+msgstr "Versionen \"{0:s}\" findes allerede!"
+
+msgctxt "#40008"
+msgid "Different movie version found"
+msgstr "Fandt en anden filmversion"
+
+msgctxt "#40009"
+msgid "Found a different version of the movie \"{0:s}\": {1:s}. Would you like to convert it into an additional version of the original?"
+msgstr "Fandt en anden version af filmen \"{0:s}\": {1:s}. Vil du konvertere den til en ekstra version af originalen?"
+
+msgctxt "#40010"
+msgid "video version"
+msgstr "videoversion"
+
+msgctxt "#40011"
+msgid "video versions"
+msgstr "videoversioner"
+
+msgctxt "#40012"
+msgid "Video version"
+msgstr "Videoversion"
+
+msgctxt "#40013"
+msgid "Video versions"
+msgstr "Videoversioner"
+
+msgctxt "#40014"
+msgid "Add version"
+msgstr "Tilføj version"
+
+msgctxt "#40015"
+msgid "Add extra"
+msgstr "Tilføj bonusmateriale"
+
+msgctxt "#40016"
+msgid "The selected video already is the \"{0:s}\" version of the movie."
+msgstr "Den valgte video er allerede versionen \"{0:s}\" af filmen."
+
+msgctxt "#40017"
+msgid "The selected video is the \"{0:s}\" version of the movie \"{1:s}\". Would you like to move the version to this movie?"
+msgstr "Den valgte video er versionen \"{0:s}\" af filmen \"{1:s}\". Vil du flytte versionen til denne film?"
+
+msgctxt "#40018"
+msgid "Remove video version"
+msgstr "Fjern videoversion"
+
+msgctxt "#40019"
+msgid "The default version of a movie cannot be removed. Set a different default version and try again."
+msgstr "En films standardversion kan ikke fjernes. Vælg en anden standardversion, og prøv igen."
+
+msgctxt "#40020"
+msgid "Are you sure to remove version \"{0:s}\" from the library?"
+msgstr "Er du sikker på, at du vil fjerne versionen \"{0:s}\" fra biblioteket?"
+
+msgctxt "#40021"
+msgid "Would you really like to remove '{0:s}' and all its versions from the library?"
+msgstr "Er du sikker på, at du vil fjerne '{0:s}' og alle dens versioner fra biblioteket?"
+
+msgctxt "#40022"
+msgid "Manage {0:s}"
+msgstr "Administrer {0:s}"
+
+msgctxt "#40023"
+msgid "Set as default"
+msgstr "Vælg som standard"
+
+msgctxt "#40024"
+msgid "Versions Manager: {0:s}"
+msgstr "Versionsstyring: {0:s}"
+
+msgctxt "#40025"
+msgid "Extras Manager: {0:s}"
+msgstr "Styring af bonusmateriale: {0:s}"
+
+msgctxt "#40026"
+msgid "The selected video already is the \"{0:s}\" extra of the movie."
+msgstr "Den valgte video er allerede bonusmaterialet \"{0:s}\" til filmen."
+
+msgctxt "#40027"
+msgid "The selected video is the \"{0:s}\" extra of the movie \"{1:s}\". Would you like to move the extra to this movie?"
+msgstr "Den valgte video er bonusmaterialet \"{0:s}\" til filmen \"{1:s}\". Vil du flytte bonusmaterialet til denne film?"
+
+msgctxt "#40029"
+msgid "Browse library"
+msgstr "Gennemse bibliotek"
+
+msgctxt "#40030"
+msgid "Select movie to add as a version"
+msgstr "Vælg film, der skal tilføjes som version"
+
+msgctxt "#40031"
+msgid "No other movies found in the library."
+msgstr "Der blev ikke fundet andre film i biblioteket."
+
+msgctxt "#40032"
+msgid "No similar movies were found in the library."
+msgstr "Der blev ikke fundet lignende film i biblioteket."
+
+msgctxt "#40033"
+msgid "Add another version from this disc?"
+msgstr "Tilføj en anden version fra denne disk?"
+
+msgctxt "#40034"
+msgid "The default version of a movie with multiple versions cannot be added as an extra to another movie. Please move or remove the other versions first."
+msgstr "Standardversionen af en film med flere versioner kan ikke tilføjes som bonusmateriale til en anden film. Flyt eller fjern først de andre versioner."
+
+msgctxt "#40035"
+msgid "You are about to convert a movie extra into a movie version. Are you sure?"
+msgstr "Du er ved at konvertere bonusmateriale til en filmversion. Er du sikker?"
+
+msgctxt "#40036"
+msgid "You are about to convert a movie version into a movie extra. Are you sure?"
+msgstr "Du er ved at konvertere en filmversion til bonusmateriale. Er du sikker?"
+
+msgctxt "#40037"
+msgid "The movie to be added has multiple versions.[CR]The type of the default version will be selected in the next dialog. The other versions will keep their current type.[CR]Do you want to continue?"
+msgstr "Filmen, der skal tilføjes, har flere versioner.[CR]Typen af standardversionen vælges i den næste dialog. De andre versioner beholder deres nuværende type.[CR]Vil du fortsætte?"
+
+msgctxt "#40038"
+msgid "The default version of a movie with multiple versions cannot be added to another movie. Please move or remove the other versions first."
+msgstr "Standardversionen af en film med flere versioner kan ikke tilføjes til en anden film. Flyt eller fjern først de andre versioner."
+
+msgctxt "#40039"
+msgid "Remove video extra"
+msgstr "Fjern videobonusmateriale"
+
+msgctxt "#40040"
+msgid "Are you sure to remove the extra \"{0:s}\"?"
+msgstr "Er du sikker på, at du vil fjerne bonusmaterialet \"{0:s}\"?"
+
+msgctxt "#40041"
+msgid "Assign playlist to current movie version?"
+msgstr "Tildel playliste til den aktuelle filmversion?"
+
+msgctxt "#40042"
+msgid "Found a different version of the movie \"{0:s}\" in playlist {1:s} of {2:s} - length {3:s}. Would you like to convert it into an additional version of the original?"
+msgstr "Fandt en anden version af filmen \"{0:s}\" i playliste {1:s} af {2:s} - længde {3:s}. Vil du konvertere den til en ekstra version af originalen?"
+
+msgctxt "#40043"
+msgid "Ungroup video version"
+msgstr "Opdel videoversion"
+
+msgctxt "#40044"
+msgid "The default version of a movie cannot be ungrouped. Set a different default version and try again."
+msgstr "En films standardversion kan ikke opdeles. Vælg en anden standardversion, og prøv igen."
+
+msgctxt "#40045"
+msgid "Are you sure to ungroup version \"{0:s}\"?[CR]It will be turned into a library movie entry."
+msgstr "Er du sikker på, at du vil opdele versionen \"{0:s}\"?[CR]Den bliver til en filmpost i biblioteket."
+
+msgctxt "#40046"
+msgid "Ungroup"
+msgstr "Opdel"
+
+msgctxt "#40047"
+msgid "This playlist already belongs to another version of this movie."
+msgstr "Denne playliste tilhører allerede en anden version af denne film."
+
+msgctxt "#40048"
+msgid "The selected playlist is already assigned to another episode. Reassign it?"
+msgstr "Den valgte playliste er allerede tildelt et andet afsnit. Tildel den igen?"
+
+msgctxt "#40049"
+msgid "The selected playlist is already assigned to another movie version. Reassign it?"
+msgstr "Den valgte playliste er allerede tildelt en anden filmversion. Tildel den igen?"
+
+msgctxt "#40050"
+msgid "The selected playlist is shared by several episodes. Use it for this item as well?"
+msgstr "Den valgte playliste deles af flere afsnit. Skal den også bruges til dette element?"
+
+msgctxt "#40051"
+msgid "This playlist is still in use by another movie version and could not be reassigned."
+msgstr "Denne playliste bruges stadig af en anden filmversion og kunne ikke tildeles igen."
+
+msgctxt "#40202"
+msgid "Ignore different video versions on scan"
+msgstr "Ignorer forskellige videoversioner ved gennemsøgning"
+
+msgctxt "#40203"
+msgid "Select the scanner action for different versions of a video.[CR][Off] Add versions of a video to the library as separate entries.[CR][Ask] Prompt if different versions should be added separately or grouped with the original.[CR][Auto] Automatically create and group the additional versions with the original."
+msgstr "Vælg scannerens handling for forskellige versioner af en video.[CR][Fra] Tilføj versioner af en video til biblioteket som separate poster.[CR][Spørg] Spørg, om forskellige versioner skal tilføjes separat eller grupperes med originalen.[CR][Automatisk] Opret og gruppér automatisk de ekstra versioner med originalen."
+
+msgctxt "#40204"
+msgid "Ignore video extras on scan"
+msgstr "Ignorer videobonusmateriale ved gennemsøgning"
+
+msgctxt "#40205"
+msgid "Select scanner action for video extras in \"extras\" folder.[CR][Enabled] Scan video extras like regular videos.[CR][Disabled] Add video extras to library for associated video."
+msgstr "Vælg scannerens handling for videobonusmateriale i mappen \"extras\".[CR][Aktiveret] Gennemsøg videobonusmateriale som almindelige videoer.[CR][Deaktiveret] Føj videobonusmateriale til biblioteket for den tilhørende video."
+
+msgctxt "#40209"
+msgid "Assets"
+msgstr "Aktiver"
+
+msgctxt "#40211"
+msgid "Extras"
+msgstr "Bonusmateriale"
+
+msgctxt "#40212"
+msgid "Synchronize volume level to remote UPnP players"
+msgstr "Synkroniser lydstyrken til fjerne UPnP-afspillere"
+
+msgctxt "#40213"
+msgid "If selected the remote player volume level will be synchronized with the volume of this application.[CR]Warning: Global system volume level may be different than the application volume level - they are controlled independently.[CR]This may lead the remote player to be set to 100% volume level if the application has 100% volume level but the overall system volume level is smaller."
+msgstr "Hvis valgt, synkroniseres den fjerne afspillers lydstyrke med dette programs lydstyrke.[CR]Advarsel: Systemets globale lydstyrke kan afvige fra programmets lydstyrke - de styres uafhængigt af hinanden.[CR]Det kan medføre, at den fjerne afspiller sættes til 100 % lydstyrke, hvis programmet har 100 % lydstyrke, men systemets samlede lydstyrke er lavere."
+
+msgctxt "#40215"
+msgid "Choose version type"
+msgstr "Vælg versionstype"
+
+msgctxt "#40216"
+msgid "New type..."
+msgstr "Ny type..."
+
+msgctxt "#40217"
+msgid "New version type"
+msgstr "Ny versionstype"
+
+msgctxt "#40218"
+msgid "Choose extra name"
+msgstr "Vælg navn på bonusmateriale"
+
+msgctxt "#40219"
+msgid "New name..."
+msgstr "Nyt navn..."
+
+msgctxt "#40220"
+msgid "New extra name"
+msgstr "Nyt navn på bonusmateriale"
+
+msgctxt "#40222"
+msgid "Group the different versions of videos"
+msgstr "Gruppér de forskellige versioner af videoer"
+
+msgctxt "#40223"
+msgid "Make the most recent version the default version"
+msgstr "Gør den nyeste version til standardversionen"
+
+msgctxt "#40224"
+msgid "Make the most recently scanned version of a movie the movie's default version.[CR]Helps identify new movie versions as recently added and locate them when the \"Unwatched\" filter of the library is turned on."
+msgstr "Gør den senest gennemsøgte version af en film til filmens standardversion.[CR]Hjælper med at identificere nye filmversioner som senest tilføjede og finde dem, når bibliotekets filter \"Ikke set\" er slået til."
+
+msgctxt "#40225"
+msgid "Retrieve art"
+msgstr "Hent grafik"
+
+msgctxt "#40226"
+msgid "Determines whether art is retrieved synchronously during scrape or in the background afterwards.[CR][During scrape] Art is retrieved synchronously during scrape. This significantly extends time taken to scrape.[CR][After scrape][Default] Art is retrieved in the background after scrape. Actor thumbnails may take a while to appear."
+msgstr "Afgør, om grafik hentes synkront under scraping eller i baggrunden bagefter.[CR][Under scraping] Grafik hentes synkront under scraping. Det forlænger tiden, scraping tager, betydeligt.[CR][Efter scraping][Standard] Grafik hentes i baggrunden efter scraping. Skuespillerminiaturer kan tage et stykke tid om at dukke op."
+
+msgctxt "#40227"
+msgid "During scrape"
+msgstr "Under scraping"
+
+msgctxt "#40228"
+msgid "After scrape"
+msgstr "Efter scraping"
+
+msgctxt "#40229"
+msgid "Flatten movie versions"
+msgstr "Fladgør filmversioner"
+
+msgctxt "#40230"
+msgid "Turn on to show individual versions in the movies view, turn off to group them"
+msgstr "Slå til for at vise individuelle versioner i filmvisningen, slå fra for at gruppere dem"
+
+msgctxt "#40400"
+msgid "Standard Edition"
+msgstr "Standardudgave"
+
+msgctxt "#40401"
+msgid "Extended Edition"
+msgstr "Udvidet udgave"
+
+msgctxt "#40402"
+msgid "Unrated Version"
+msgstr "Uklassificeret version"
+
+msgctxt "#40403"
+msgid "Uncut Version"
+msgstr "Uklippet version"
+
+msgctxt "#40404"
+msgid "Remastered Version"
+msgstr "Remasteret version"
+
+msgctxt "#40406"
+msgid "Theatrical Cut"
+msgstr "Biograf-version"
+
+msgctxt "#40407"
+msgid "Director's Cut"
+msgstr "Instruktørens version"
+
+msgctxt "#40408"
+msgid "Special Edition"
+msgstr "Specialudgave"
+
+msgctxt "#40409"
+msgid "Limited Edition"
+msgstr "Limited edition"
+
+msgctxt "#40410"
+msgid "Complete Edition"
+msgstr "Komplet udgave"
+
+msgctxt "#40411"
+msgid "The Final Cut"
+msgstr "The Final Cut"
+
+msgctxt "#40412"
+msgid "Super Duper Cut"
+msgstr "Super Duper Cut"
+
+msgctxt "#40413"
+msgid "Collector's Edition"
+msgstr "Samlerudgave"
+
+msgctxt "#40414"
+msgid "Ultimate Collector's Edition"
+msgstr "Ultimativ samlerudgave"
+
+msgctxt "#40415"
+msgid "Criterion Collection Edition"
+msgstr "Criterion Collection-udgave"
+
+msgctxt "#40416"
+msgid "Fan Edit"
+msgstr "Fanedit"
+
+msgctxt "#40417"
+msgid "Black and White Edition"
+msgstr "Sort/hvid-udgave"
+
+msgctxt "#40431"
+msgid "10th Anniversary Edition"
+msgstr "10-års jubilæumsudgave"
+
+msgctxt "#40432"
+msgid "20th Anniversary Edition"
+msgstr "20-års jubilæumsudgave"
+
+msgctxt "#40433"
+msgid "25th Anniversary Edition"
+msgstr "25-års jubilæumsudgave"
+
+msgctxt "#40434"
+msgid "30th Anniversary Edition"
+msgstr "30-års jubilæumsudgave"
+
+msgctxt "#40435"
+msgid "40th Anniversary Edition"
+msgstr "40-års jubilæumsudgave"
+
+msgctxt "#40436"
+msgid "50th Anniversary Edition"
+msgstr "50-års jubilæumsudgave"
+
+msgctxt "#40801"
+msgid "Confirm file deletion"
+msgstr "Bekræft sletning af filer"
+
+msgctxt "#40802"
+msgid "If enabled, a confirmation dialog will be displayed when files shall be deleted. If disabled, files will be deleted without user confirmation."
+msgstr "Hvis aktiveret, vises en bekræftelsesdialog, når filer skal slettes. Hvis deaktiveret, slettes filer uden brugerbekræftelse."
+
+msgctxt "#40803"
+msgid "Monitor change may require restart."
+msgstr "Ændring af monitor kræver muligvis genstart."
+
+msgctxt "#40804"
+msgid "{0:.1f} dB"
+msgstr "{0:.1f} dB"
