@@ -7,6 +7,7 @@
 #include <cstdint>
 #include <cstdio>
 #include <initializer_list>
+#include <memory>
 #include <string>
 #include <vector>
 
@@ -1973,7 +1974,7 @@ OutputChoice ListedOutputChoice();
 //! Hades: a file is opened (VideoPlayer, after NewVideo(), before its input and streams open): the
 //! output chosen for it before, if any (DVOutputMemory.h), is the choice for it again, until its
 //! video stream says whether it still holds (KeptChoiceHolds(), in VideoStreamOpened())
-void FileOpened(const std::string& path);
+void FileOpened(const std::string& path, const std::shared_ptr<const std::string>& directory);
 //! Hades: the choice for the video that plays is kept for its file (AUTOMATIC forgets it): the
 //! video settings of the player, once the choice is taken
 void KeepOutputChoice();

@@ -162,6 +162,7 @@ extern "C"
 #include "DVLatency.h"
 #include "DVPassTimes.h"
 #include "cores/VideoPlayer/DVDCodecs/Video/DVOutputMemory.h"
+#include "cores/VideoPlayer/FilmChoiceFile.h"
 #include "cores/VideoPlayer/DVDCodecs/Video/DVPlaybackPolicy.h"
 #include "cores/VideoPlayer/DVDStreamInfo.h"
 #include "filesystem/File.h"
@@ -4009,13 +4010,9 @@ bool DVBRIDGE::DisplayTakesRate(double refresh)
 
 namespace
 {
-// Hades: the outputs chosen for files (DVOutputMemory.h), read once; the key of the file that
-// plays (DVBRIDGE::FileOpened()); whether the choice of the video that plays was kept for it and
-// still waits for its video stream to say whether it holds (DVBRIDGE::VideoStreamOpened())
-constexpr const char* DV_OUTPUT_MEMORY = "special://profile/hades-dv-output.txt";
+// A remembered output still has to match the stream when it opens.
 std::mutex g_dvMemoryLock;
-DVBRIDGE::CDVOutputMemory g_dvMemory;
-bool g_dvMemoryRead = false;
+KODI::FILMMEMORY::CFilmChoiceFile<DVBRIDGE::CDVOutputMemory> g_dvMemory{"hades-dv-output.txt"};
 std::string g_dvFileKey;
 std::atomic<bool> g_dvChoiceKept{false};
 // Hades: the demuxer found HDR10+ metadata in the video stream that plays (DVBRIDGE::Hdr10PlusFound())
@@ -4024,38 +4021,6 @@ std::atomic<bool> g_dvStreamHdr10Plus{false};
 std::atomic<bool> g_dvStreamPq{false};
 // Hades: ... or with the HLG transfer, or its HDR type is HLG (VideoStreamOpened())
 std::atomic<bool> g_dvStreamHlg{false};
-
-void ReadDVMemory()
-{
-  if (g_dvMemoryRead)
-    return;
-  g_dvMemoryRead = true;
-  XFILE::CFile file;
-  std::vector<uint8_t> data;
-  // (a file of LIMIT lines is 67 kB; anything much larger is not this file)
-  if (!XFILE::CFile::Exists(DV_OUTPUT_MEMORY, false) || file.LoadFile(DV_OUTPUT_MEMORY, data) < 0 ||
-      data.size() > 1024 * 1024)
-    return;
-  g_dvMemory.Parse(std::string(data.begin(), data.end()));
-}
-
-void WriteDVMemory()
-{
-  const std::string text = g_dvMemory.Text();
-  const std::string temporary = std::string(DV_OUTPUT_MEMORY) + ".new";
-  XFILE::CFile file;
-  if (!file.OpenForWrite(temporary, true) ||
-      file.Write(text.data(), text.size()) != static_cast<ssize_t>(text.size()))
-  {
-    CLog::Log(LOGWARNING, "DVBridge: the outputs chosen for files could not be written ({})",
-              DV_OUTPUT_MEMORY);
-    return;
-  }
-  file.Close();
-  if (!XFILE::CFile::Rename(temporary, DV_OUTPUT_MEMORY))
-    CLog::Log(LOGWARNING, "DVBridge: the outputs chosen for files could not be written ({})",
-              DV_OUTPUT_MEMORY);
-}
 
 const char* DVChoiceName(DVBRIDGE::OutputChoice choice)
 {
@@ -4189,39 +4154,36 @@ DVBRIDGE::OutputChoice DVBRIDGE::GetOutputChoice()
                                                          : OutputChoice::AUTOMATIC;
 }
 
-void DVBRIDGE::FileOpened(const std::string& path)
+void DVBRIDGE::FileOpened(const std::string& path,
+                          const std::shared_ptr<const std::string>& directory)
 {
-  if (path.empty())
-    return;
-  const std::string key =
-      KODI::UTILITY::CDigest::Calculate(KODI::UTILITY::CDigest::Type::SHA256, path);
-  int kept = -1;
+  const std::string key = path.empty() ? std::string{}
+                                       : KODI::UTILITY::CDigest::Calculate(
+                                             KODI::UTILITY::CDigest::Type::SHA256, path);
   {
     std::unique_lock lock(g_dvMemoryLock);
     g_dvFileKey = key;
-    ReadDVMemory();
-    kept = g_dvMemory.Find(key);
+    g_dvMemory.Open(directory);
+    if (key.empty() || !g_dvMemory.Current())
+      return;
+    const int kept = g_dvMemory.Find(key);
+    if (kept <= 0)
+      return;
+    g_dvOutputChoice = kept;
+    g_dvChoiceKept = true;
   }
-  if (kept <= 0)
-    return;
-  g_dvOutputChoice = kept;
-  g_dvChoiceKept = true;
   CLog::Log(LOGINFO,
-            "DVBridge: the output chosen for this file before is chosen again: {} (kept in {}; it "
-            "is checked when its video stream opens)",
-            DVChoiceName(GetOutputChoice()), DV_OUTPUT_MEMORY);
+            "DVBridge: the output chosen for this file before is chosen again: {} (it is checked "
+            "when its video stream opens)",
+            DVChoiceName(GetOutputChoice()));
 }
 
 void DVBRIDGE::KeepOutputChoice()
 {
-  const int choice = static_cast<int>(GetOutputChoice());
   std::unique_lock lock(g_dvMemoryLock);
-  if (g_dvFileKey.empty())
+  const int choice = static_cast<int>(GetOutputChoice());
+  if (g_dvFileKey.empty() || !g_dvMemory.Keep(g_dvFileKey, choice))
     return;
-  ReadDVMemory();
-  if (!g_dvMemory.Keep(g_dvFileKey, choice))
-    return;
-  WriteDVMemory();
   CLog::Log(LOGINFO, "DVBridge: {} for this file from now on ({} files kept)",
             choice == 0 ? "the output is chosen as the settings say"
                         : StringUtils::Format("the output chosen is kept: {}",

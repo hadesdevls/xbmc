@@ -41,8 +41,9 @@ constexpr const char* SETTING_TEXT = "videoscreen.hadesprofilestext";
  *        is chosen for it again (CChosenMemory)
  * \param path what the file is kept by: its path, or what it is for a film that keeps its settings by
  *        what it is (the same as the output chosen for it, DVBRIDGE::FileOpened())
+ * \param directory the profile selected when the player opened the file
  */
-void FileOpened(const std::string& path);
+void FileOpened(const std::string& path, const std::shared_ptr<const std::string>& directory);
 
 /*!
  * \brief The profile chosen by hand for the file that plays (none: by the conditions of the profiles)

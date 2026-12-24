@@ -55,6 +55,7 @@
 #include "cores/VideoPlayer/VideoRenderers/RenderManager.h"
 #include "dialogs/GUIDialogKaiToast.h"
 #include "filesystem/HttpSourceMemory.h"
+#include "filesystem/SpecialProtocol.h"
 #include "guilib/GUIComponent.h"
 #include "guilib/GUIUtils.h"
 #include "guilib/StereoscopicsManager.h"
@@ -2156,10 +2157,11 @@ void CVideoPlayer::Prepare()
   const std::string keptBy = m_film.identity ? KODI::FILMMEMORY::OutputMemoryKey(*m_film.identity)
                              : m_item.GetPath().empty() ? m_item.GetDynPath()
                                                         : m_item.GetPath();
-  DVBRIDGE::FileOpened(keptBy);
+  const auto directory = CSpecialProtocol::ProfileDirectory();
+  DVBRIDGE::FileOpened(keptBy, directory);
   // ... and the picture profile chosen for it by hand before, if any, by the same key
   // (settings/HadesProfilesKodi.h)
-  KODI::SETTINGS::PROFILES::FileOpened(keptBy);
+  KODI::SETTINGS::PROFILES::FileOpened(keptBy, directory);
   m_dvNewFile = true;
   // Hades: and whether it is animation, by its genres or by the folder of animation of the settings
   // (2.0), for the upscaler of animation (videoplayer.hadesupscaleranime, UpscalerChoice.h)

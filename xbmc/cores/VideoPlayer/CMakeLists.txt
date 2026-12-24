@@ -64,6 +64,7 @@ set(HEADERS AudioSinkAE.h
             MultiviewChoice.h
             MultiviewDisc.h
             FieldCadence.h
+            FilmChoiceFile.h
             FilmMemory.h
             FilmMemoryItem.h
             FilmTimer.h

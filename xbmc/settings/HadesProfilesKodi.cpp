@@ -10,6 +10,7 @@
 
 #include "ServiceBroker.h"
 #include "XBDateTime.h"
+#include "cores/VideoPlayer/FilmChoiceFile.h"
 #include "dialogs/GUIDialogFileBrowser.h"
 #include "dialogs/GUIDialogNumeric.h"
 #include "dialogs/GUIDialogSelect.h"
@@ -61,49 +62,15 @@ struct Kept
 };
 Kept g_kept[2];
 
-// The profiles chosen by hand for films (CChosenMemory), read once, under their own lock (their file is
-// read and written under it, never under g_lock, which the window system takes for each picture)
-constexpr const char* CHOSEN_MEMORY = "special://profile/hades-picture-profile.txt";
+// Serialize the two parts of a choice. No file operation holds the picture lock.
 std::mutex g_memoryLock;
-CChosenMemory g_chosenMemory;
-bool g_chosenRead = false;
+KODI::FILMMEMORY::CFilmChoiceFile<CChosenMemory> g_chosenMemory{"hades-picture-profile.txt"};
 // (under g_lock) the key of the file that plays, and what was chosen for it
 std::string g_fileKey;
+std::shared_ptr<const std::string> g_fileDirectory;
 std::optional<Chosen> g_chosen;
 unsigned int g_chosenGeneration = 0; //!< counts what is chosen by hand (DecideFor() takes the last)
 bool g_fileDecided = false; //!< a video of the file that plays was decided (g_kept[0] is of it)
-
-void ReadChosen()
-{
-  if (g_chosenRead)
-    return;
-  g_chosenRead = true;
-  XFILE::CFile file;
-  std::vector<uint8_t> data;
-  // (a file of LIMIT lines of the longest names is about 190 kB; anything much larger is not this file)
-  if (!XFILE::CFile::Exists(CHOSEN_MEMORY, false) || file.LoadFile(CHOSEN_MEMORY, data) < 0 ||
-      data.size() > 1024 * 1024)
-    return;
-  g_chosenMemory.Parse(std::string(data.begin(), data.end()));
-}
-
-void WriteChosen()
-{
-  const std::string text = g_chosenMemory.Text();
-  const std::string temporary = std::string(CHOSEN_MEMORY) + ".new";
-  XFILE::CFile file;
-  if (!file.OpenForWrite(temporary, true) ||
-      file.Write(text.data(), text.size()) != static_cast<ssize_t>(text.size()))
-  {
-    CLog::Log(LOGWARNING, "Picture profiles: the profiles chosen for films could not be written ({})",
-              CHOSEN_MEMORY);
-    return;
-  }
-  file.Close();
-  if (!XFILE::CFile::Rename(temporary, CHOSEN_MEMORY))
-    CLog::Log(LOGWARNING, "Picture profiles: the profiles chosen for films could not be written ({})",
-              CHOSEN_MEMORY);
-}
 
 std::string ChosenText(const std::optional<Chosen>& chosen)
 {
@@ -160,6 +127,7 @@ std::vector<Profile> Saved(const CSettings& settings, std::string* why)
 
 void DecideFor(unsigned int video, const Facts& facts)
 {
+  const auto directory = CSpecialProtocol::ProfileDirectory();
   const auto settings = SettingsNow();
   if (!settings)
     return;
@@ -176,6 +144,8 @@ void DecideFor(unsigned int video, const Facts& facts)
     unsigned int generation = 0;
     {
       std::unique_lock lock(g_lock);
+      if (g_fileDirectory && g_fileDirectory != directory)
+        return;
       chosen = g_chosen;
       generation = g_chosenGeneration;
     }
@@ -191,6 +161,9 @@ void DecideFor(unsigned int video, const Facts& facts)
     // (chosen by hand again meanwhile: decided again with it)
     if (generation != g_chosenGeneration)
       continue;
+    // A delayed first picture must not publish a decision made with another user's settings.
+    if (directory != CSpecialProtocol::ProfileDirectory())
+      return;
     // (a video decided again, for a profile chosen for it by hand: in its place)
     if (g_kept[1].decision && g_kept[1].video == video)
       g_kept[1] = {video, decision, facts};
@@ -208,34 +181,34 @@ void DecideFor(unsigned int video, const Facts& facts)
     CLog::Log(LOGINFO, "{}", LogLine(facts, *decision));
 }
 
-void FileOpened(const std::string& path)
+void FileOpened(const std::string& path, const std::shared_ptr<const std::string>& directory)
 {
-  if (path.empty())
-    return;
-  const std::string key =
-      KODI::UTILITY::CDigest::Calculate(KODI::UTILITY::CDigest::Type::SHA256, path);
+  const std::string key = path.empty() ? std::string{}
+                                       : KODI::UTILITY::CDigest::Calculate(
+                                             KODI::UTILITY::CDigest::Type::SHA256, path);
   std::optional<Chosen> chosen;
   {
-    std::unique_lock lock(g_memoryLock);
-    ReadChosen();
-    chosen = g_chosenMemory.Find(key);
-  }
-  {
+    std::unique_lock memoryLock(g_memoryLock);
+    g_chosenMemory.Open(directory);
+    if (!key.empty() && g_chosenMemory.Current())
+      chosen = g_chosenMemory.Find(key);
+
     std::unique_lock lock(g_lock);
     g_fileKey = key;
+    g_fileDirectory = directory;
     g_chosen = chosen;
     ++g_chosenGeneration;
     g_fileDecided = false;
   }
   if (chosen)
-    CLog::Log(LOGINFO, "Picture profiles: chosen for this file by hand before: {} (kept in {})",
-              ChosenText(chosen), CHOSEN_MEMORY);
+    CLog::Log(LOGINFO, "Picture profiles: chosen for this file by hand before: {}",
+              ChosenText(chosen));
 }
 
 std::optional<Chosen> ChosenForFile()
 {
   std::unique_lock lock(g_lock);
-  return g_chosen;
+  return g_fileDirectory == CSpecialProtocol::ProfileDirectory() ? g_chosen : std::nullopt;
 }
 
 void ChooseForFile(const std::optional<Chosen>& chosen)
@@ -243,27 +216,27 @@ void ChooseForFile(const std::optional<Chosen>& chosen)
   unsigned int video = 0;
   Facts facts;
   bool again = false;
-  std::string key;
   {
-    std::unique_lock lock(g_lock);
-    if (g_fileKey.empty())
+    std::unique_lock memoryLock(g_memoryLock);
+    if (!g_chosenMemory.Current())
       return;
-    key = g_fileKey;
-    g_chosen = chosen;
-    ++g_chosenGeneration;
-    // (only a video of this file: before its first picture, it is decided with it then)
-    if (g_fileDecided && g_kept[0].decision)
+    std::string key;
     {
-      video = g_kept[0].video;
-      facts = g_kept[0].facts;
-      again = true;
+      std::unique_lock lock(g_lock);
+      if (g_fileKey.empty())
+        return;
+      key = g_fileKey;
+      g_chosen = chosen;
+      ++g_chosenGeneration;
+      // The first picture already uses the choice if the video has not started yet.
+      if (g_fileDecided && g_kept[0].decision)
+      {
+        video = g_kept[0].video;
+        facts = g_kept[0].facts;
+        again = true;
+      }
     }
-  }
-  {
-    std::unique_lock lock(g_memoryLock);
-    ReadChosen();
-    if (g_chosenMemory.Keep(key, chosen))
-      WriteChosen();
+    g_chosenMemory.Keep(key, chosen);
   }
   CLog::Log(LOGINFO,
             "Picture profiles: the user chose for this file: {}; what is read for each picture takes it "

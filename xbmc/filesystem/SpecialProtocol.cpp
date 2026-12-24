@@ -20,6 +20,8 @@
 #include "windowing/GraphicContext.h"
 #include "windowing/WinSystem.h"
 
+#include <atomic>
+
 #include "PlatformDefs.h"
 #ifdef TARGET_POSIX
 #include <dirent.h>
@@ -33,14 +35,28 @@ void CSpecialProtocol::RegisterProfileManager(const CProfileManager &profileMana
   m_profileManager = &profileManager;
 }
 
+namespace
+{
+std::atomic<std::shared_ptr<const std::string>> g_profileDirectory;
+} // namespace
+
+std::shared_ptr<const std::string> CSpecialProtocol::ProfileDirectory()
+{
+  return g_profileDirectory.load();
+}
+
 void CSpecialProtocol::UnregisterProfileManager()
 {
+  g_profileDirectory.store(nullptr);
   m_profileManager = nullptr;
 }
 
 void CSpecialProtocol::SetProfilePath(const std::string &dir)
 {
   SetPath("profile", dir);
+  const std::string resolved = TranslatePath("special://profile/");
+  g_profileDirectory.store(resolved.empty() ? nullptr
+                                            : std::make_shared<const std::string>(resolved));
   CLog::Log(LOGINFO, "special://profile/ is mapped to: {}", GetPath("profile"));
 }
 

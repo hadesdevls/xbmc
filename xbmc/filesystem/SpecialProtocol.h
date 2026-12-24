@@ -9,6 +9,7 @@
 #pragma once
 
 #include <map>
+#include <memory>
 #include <string>
 
 class CProfileManager;
@@ -48,6 +49,8 @@ public:
   static void UnregisterProfileManager();
 
   static void SetProfilePath(const std::string &path);
+  //! One immutable directory per profile selection, also when returning to the same account.
+  static std::shared_ptr<const std::string> ProfileDirectory();
   static void SetXBMCPath(const std::string &path);
   static void SetXBMCBinPath(const std::string &path);
   static void SetXBMCBinAddonPath(const std::string &path);
