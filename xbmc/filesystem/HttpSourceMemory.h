@@ -23,7 +23,9 @@ namespace XFILE
  * connections to a file. Each connection is a file of its own in Kodi (CCurlFile), and the player
  * opens several: what one learns is kept here for the others.
  *  - Where an address redirected to: a CDN that later refuses the address it sent to (its token
- *    ran out) is asked again at the address it came from, which sends to a new one.
+ *    ran out) is asked again at the address it came from, which sends to a new one; and a disc
+ *    image, which Kodi opens again and again while it reads its volume, is read for a moment where
+ *    its address led, without asking the address (a resolver) each time (FindRecentRedirect()).
  *  - That a file is a disc image, when only the type the server gave it says so (an address
  *    without the extension of an image): Kodi takes an image by its extension everywhere.
  *  - That an address was reached as it is, without a redirect (a HEAD that asked its type): the
@@ -67,6 +69,10 @@ public:
   //! address itself), if that is not older than maxAge
   static std::optional<Redirect> FindByOrigin(const std::string& origin,
                                               std::chrono::steady_clock::duration maxAge);
+  //! The latest of what was learned of this address, if it is a redirect (not that the address
+  //! was reached as it is) and not older than maxAge; finding it does not make it newer
+  static std::optional<Redirect> FindRecentRedirect(const std::string& origin,
+                                                    std::chrono::steady_clock::duration maxAge);
 
   //! An address whose file is a disc image, though it has not the extension of one
   static void RememberDiscImage(const std::string& url);

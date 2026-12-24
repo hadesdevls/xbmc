@@ -88,6 +88,13 @@ bool RefusesAnotherConnection(long httpCode)
   return httpCode == 403 || httpCode == 429 || httpCode == 503;
 }
 
+/*!
+ * \brief Hades: how long the address that the address of a disc image redirected to is taken
+ *        without asking the address again (CCurlFile::TakeKnownRedirect()); the player's stream
+ *        factory takes a stream's for as long (DVDFactoryInputStream.cpp)
+ */
+constexpr auto KNOWN_REDIRECT_AGE = std::chrono::seconds(30);
+
 std::string HostOf(const std::string& url)
 {
   return CURL(url).GetHostName();
@@ -877,6 +884,22 @@ void CCurlFile::TakeCredentialsFor(const std::string& url)
   m_credentialsOrigin = origin;
 }
 
+bool CCurlFile::TakeKnownRedirect(const CURL& url)
+{
+  if (m_knownRedirectOff || !(url.IsProtocol("http") || url.IsProtocol("https")) ||
+      !url.IsDiscImage())
+    return false;
+  const auto known = CHttpSourceMemory::FindRecentRedirect(m_url, KNOWN_REDIRECT_AGE);
+  if (!known.has_value())
+    return false;
+  CLog::Log(LOGINFO,
+            "CCurlFile - {} led to {} a moment ago: the disc image is asked there, not at its "
+            "address again",
+            CHttpSourceMemory::ShortForLog(m_url), CHttpSourceMemory::ShortForLog(known->target));
+  m_url = known->target;
+  return true;
+}
+
 void CCurlFile::SetRequestHeaders(CReadState* state)
 {
   if(state->m_curlHeaderList)
@@ -1282,9 +1305,13 @@ bool CCurlFile::Open(const CURL& url)
 
   CURL url2(url);
   ParseAndCorrectUrl(url2);
+  // Hades: a disc image is asked where its address led a moment ago (TakeKnownRedirect()); the
+  // address stays the one a refusal of the file goes back to (m_origUrl)
+  const std::string original{m_url};
+  bool shortcut = TakeKnownRedirect(url2);
   // Hades: the address asked, before any redirect, and where it came from (CHttpSourceMemory)
-  const std::string asked{m_url};
-  m_origUrl.clear();
+  std::string asked{m_url};
+  m_origUrl = shortcut ? original : "";
 
   std::string redactPath = CURL::GetRedacted(m_url);
   CLog::Log(LOGDEBUG, "CurlFile::{} - <{}>", __FUNCTION__, redactPath);
@@ -1304,6 +1331,28 @@ bool CCurlFile::Open(const CURL& url)
   m_state->m_bRetry = m_allowRetry;
 
   m_httpresponse = m_state->Connect(m_bufferSize);
+
+  // Hades: where the address of a disc image led a moment ago did not give the file (its token
+  // ran out, or its server failed): the address itself is asked, and the rest goes as without
+  // TakeKnownRedirect()
+  if (shortcut && (m_httpresponse <= 0 || m_httpresponse >= 400))
+  {
+    CLog::Log(LOGINFO,
+              "CCurlFile::Open - {} answered HTTP {}: the disc image is asked at its address {}",
+              CHttpSourceMemory::ShortForLog(asked), m_httpresponse,
+              CHttpSourceMemory::ShortForLog(original));
+    m_state->Disconnect();
+    shortcut = false;
+    m_url = original;
+    asked = original;
+    m_origUrl.clear();
+    SetCommonOptions(m_state,
+                     m_failOnError && !CServiceBroker::GetLogging().CanLogComponent(LOGCURL));
+    SetRequestHeaders(m_state);
+    m_state->m_sendRange = m_seekable;
+    m_state->m_bRetry = m_allowRetry;
+    m_httpresponse = m_state->Connect(m_bufferSize);
+  }
 
   // Hades: an address that a redirect sent another file of Kodi to (the player opens the address
   // its stream factory resolved; an add-on's resolver sends to its CDN with a token), refused
@@ -1419,7 +1468,10 @@ bool CCurlFile::Open(const CURL& url)
       // Hades: kept, for a refusal of the address it sent to (Seek()), and for the other files
       if (m_origUrl.empty())
         m_origUrl = m_url;
-      CHttpSourceMemory::RememberRedirect(m_url, efurl, m_state->m_httpheader.GetMimeType());
+      // (not where TakeKnownRedirect() took the address: what was learned of the address itself
+      // stays as it was learned, and as old)
+      if (!shortcut)
+        CHttpSourceMemory::RememberRedirect(m_url, efurl, m_state->m_httpheader.GetMimeType());
     }
     m_url = efurl;
   }
@@ -1714,6 +1766,9 @@ bool CCurlFile::Exists(const CURL& url)
 
   CURL url2(url);
   ParseAndCorrectUrl(url2);
+  // Hades: a disc image is asked where its address led a moment ago (TakeKnownRedirect())
+  const std::string original{m_url};
+  const bool shortcut = TakeKnownRedirect(url2);
 
   assert(m_state->m_easyHandle == NULL);
   g_curlInterface.easy_acquire(url2.GetProtocol().c_str(),
@@ -1737,6 +1792,20 @@ bool CCurlFile::Exists(const CURL& url)
   }
 
   CURLcode result = PerformWithTransientRetries(m_state->m_easyHandle, url, __FUNCTION__);
+
+  // Hades: where the address led a moment ago did not answer: the address itself is asked, as
+  // without TakeKnownRedirect()
+  if (shortcut && result != CURLE_WRITE_ERROR && result != CURLE_OK)
+  {
+    g_curlInterface.easy_release(&m_state->m_easyHandle, NULL);
+    CLog::Log(LOGINFO, "CCurlFile::Exists - {}: {}: the disc image is asked at its address {}",
+              CHttpSourceMemory::ShortForLog(m_url), g_curlInterface.easy_strerror(result),
+              CHttpSourceMemory::ShortForLog(original));
+    m_knownRedirectOff = true;
+    const bool exists = Exists(url);
+    m_knownRedirectOff = false;
+    return exists;
+  }
 
   if (result == CURLE_WRITE_ERROR || result == CURLE_OK)
   {
@@ -1937,6 +2006,9 @@ int CCurlFile::Stat(const CURL& url, struct __stat64* buffer)
 
   CURL url2(url);
   ParseAndCorrectUrl(url2);
+  // Hades: a disc image is asked where its address led a moment ago (TakeKnownRedirect())
+  const std::string original{m_url};
+  const bool shortcut = TakeKnownRedirect(url2);
 
   assert(m_state->m_easyHandle == NULL);
   g_curlInterface.easy_acquire(url2.GetProtocol().c_str(),
@@ -1959,6 +2031,20 @@ int CCurlFile::Stat(const CURL& url, struct __stat64* buffer)
   }
 
   CURLcode result = PerformWithTransientRetries(m_state->m_easyHandle, url, __FUNCTION__);
+
+  // Hades: where the address led a moment ago did not answer: the address itself is asked, as
+  // without TakeKnownRedirect()
+  if (shortcut && result != CURLE_OK)
+  {
+    g_curlInterface.easy_release(&m_state->m_easyHandle, NULL);
+    CLog::Log(LOGINFO, "CCurlFile::Stat - {}: {}: the disc image is asked at its address {}",
+              CHttpSourceMemory::ShortForLog(m_url), g_curlInterface.easy_strerror(result),
+              CHttpSourceMemory::ShortForLog(original));
+    m_knownRedirectOff = true;
+    const int ret = Stat(url, buffer);
+    m_knownRedirectOff = false;
+    return ret;
+  }
 
   if(result == CURLE_HTTP_RETURNED_ERROR)
   {
@@ -2027,8 +2113,9 @@ int CCurlFile::Stat(const CURL& url, struct __stat64* buffer)
 
   // Hades: where the address led, for the stream factory of the player, which would otherwise
   // open the address once more to find it (CHttpSourceMemory); and that it led nowhere else, which
-  // spares that request too
-  if (url2.IsProtocol("http") || url2.IsProtocol("https"))
+  // spares that request too; not where TakeKnownRedirect() took the address (what was learned of
+  // the address itself stays as it was learned, and as old)
+  if (!shortcut && (url2.IsProtocol("http") || url2.IsProtocol("https")))
   {
     if (const std::string efurl = GetInfoString(CURLINFO_EFFECTIVE_URL); !efurl.empty())
     {
