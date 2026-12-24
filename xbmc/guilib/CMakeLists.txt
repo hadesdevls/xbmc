@@ -171,6 +171,7 @@ set(HEADERS AspectRatio.h
             TextureManager.h
             TextureScaling.h
             Tween.h
+            VideoAlone.h
             VisibleEffect.h
             WindowIDs.h
             XBTF.h

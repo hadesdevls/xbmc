@@ -18,6 +18,7 @@
 #include "cores/IPlayer.h"
 #include "guilib/GUIComponent.h"
 #include "guilib/GUIWindowManager.h"
+#include "guilib/VideoAlone.h"
 #include "input/actions/Action.h"
 #include "input/actions/ActionIDs.h"
 #include "input/mouse/MouseEvent.h"
@@ -426,6 +427,12 @@ void CGUIWindowFullScreen::Render()
     appPlayer->Render(clear, 255);
     CServiceBroker::GetWinSystem()->GetGfxContext().SetRenderingResolution(m_coordsRes,
                                                                            m_needsScaling);
+  }
+  // Hades: nothing over the video while a colour meter reads it (CVideoAlone)
+  if (KODI::GUILIB::CVideoAlone::Is())
+  {
+    CServiceBroker::GetWinSystem()->GetGfxContext().NoteGuiOverVideo(false);
+    return;
   }
   // Hades: what is drawn from here on in this eye's pass (the controls of this window, and the
   // dialogs over it) is over the video, and is placed in front of what a 3D video shows

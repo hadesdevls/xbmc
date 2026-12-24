@@ -91,6 +91,7 @@
 #include "guilib/GUIWindowManager.h"
 #include "guilib/StereoscopicsManager.h"
 #include "guilib/TextureManager.h"
+#include "guilib/VideoAlone.h"
 #include "input/InertialScrollingHandler.h"
 #include "input/InputManager.h"
 #include "input/actions/Action.h"
@@ -1749,7 +1750,8 @@ void CApplication::FrameMove(bool processEvents, bool processGUI)
       std::unique_lock lock(CServiceBroker::GetWinSystem()->GetGfxContext());
       // check if there are notifications to display
       CGUIDialogKaiToast *toast = CServiceBroker::GetGUI()->GetWindowManager().GetWindow<CGUIDialogKaiToast>(WINDOW_DIALOG_KAI_TOAST);
-      if (toast && toast->DoWork())
+      // (Hades: they wait while the video is alone on the screen: CVideoAlone)
+      if (toast && !KODI::GUILIB::CVideoAlone::Is() && toast->DoWork())
       {
         // also reopens the dialog if it is still running its close animation
         toast->Open();

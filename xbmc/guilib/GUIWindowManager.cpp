@@ -17,6 +17,7 @@
 #include "GUIProcessPass.h"
 #include "GUITexture.h"
 #include "ServiceBroker.h"
+#include "VideoAlone.h"
 #include "WindowIDs.h"
 #include "addons/Skin.h"
 #include "addons/gui/GUIWindowAddonBrowser.h"
@@ -1595,6 +1596,9 @@ void CGUIWindowManager::RenderPassSingle() const
     pWindow->ClearBackground();
     DrawWindow(pWindow);
   }
+  // Hades: nothing over the video while a colour meter reads it (CVideoAlone)
+  if (KODI::GUILIB::CVideoAlone::Is())
+    return;
 
   // we render the dialogs based on their render order.
   auto renderList = m_activeDialogs;
@@ -1614,6 +1618,9 @@ void CGUIWindowManager::RenderPassDual() const
     pWindow->ClearBackground();
 
   auto renderList = m_activeDialogs;
+  // Hades: nothing over the video while a colour meter reads it (CVideoAlone)
+  if (KODI::GUILIB::CVideoAlone::Is())
+    renderList.clear();
   stable_sort(renderList.begin(), renderList.end(), RenderOrderSortFunction);
 
   // Hades: over the full-screen video, the dialogs of the opaque pass are placed in depth as those
