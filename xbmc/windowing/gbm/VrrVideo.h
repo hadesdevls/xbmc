@@ -118,7 +118,10 @@ struct Query
   bool vrrCapable = false; //!< the connector's vrr_capable is 1
   bool crtcVrrEnabled = false; //!< the CRTC has VRR_ENABLED
   bool nvidia = false; //!< nvidia-drm: the mode of the menus has VRR only by NVKMS's rule
-  bool hdmiVrrAllowed = true; //!< videoscreen.hadeshdmivrr (NVIDIA: VRR in the mode sets)
+  bool hdmiVrrAllowed = true; //!< CHdmiVrrOff::Allowed() (NVIDIA: VRR in the mode sets)
+  //! NV_HDMI_VRR_OFF is 1 in the mode of the menus: it was set while VRR was not allowed, and
+  //! keeps a fixed refresh whatever the flips ask for until the next mode set
+  bool hdmiVrrOffInMode = false;
   bool flipTime = false; //!< the CRTC has NV_FLIP_TIME_RAW_NS
   bool media = false; //!< the CRTC has NV_VRR_MEDIA_TARGET, and NV_VRR_MEDIA is 1 in its mode
   int vrrMin = 0; //!< the display's VRR range, in Hz (0: not known)
@@ -177,6 +180,9 @@ inline Verdict Decide(const Query& q)
     v.why = "the mode of the menus is interlaced or 3D, or has no refresh rate";
   else if (q.nvidia && !q.hdmiVrrAllowed)
     v.why = "\"HDMI variable refresh rate (VRR)\" is off in System > Display";
+  else if (q.nvidia && q.hdmiVrrOffInMode)
+    v.why = "the mode of the menus was set with HDMI VRR off (before \"Video at its own rate with "
+            "VRR\" was turned on): the next change of mode allows it";
   else if (q.nvidia && (q.guiLines < NVIDIA_VRR_MIN_LINES ||
                         static_cast<double>(q.guiRefresh) < NVIDIA_VRR_MIN_REFRESH ||
                         static_cast<double>(q.guiRefresh) < NVIDIA_VRR_MIN_FACTOR * q.vrrMin))
