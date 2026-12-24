@@ -87,11 +87,11 @@ struct HadesFont
   int weight = 0;
 };
 constexpr const char* HADES_LETTER = "special://xbmc/addons/skin.hades/fonts/Jost-VariableFont_wght.ttf";
-constexpr std::array HADES_FONTS{HadesFont{"HadesPanel", 23, FONT_STYLE_NORMAL},
-                                 HadesFont{"HadesPanelValue", 25, FONT_STYLE_NORMAL},
-                                 HadesFont{"HadesPanelHead", 23, FONT_STYLE_BOLD},
-                                 HadesFont{"HadesPanelSmall", 18, FONT_STYLE_BOLD},
-                                 HadesFont{"HadesHeading", 33, FONT_STYLE_BOLD},
+constexpr std::array HADES_FONTS{HadesFont{"HadesPanel", 26, FONT_STYLE_NORMAL},
+                                 HadesFont{"HadesPanelValue", 27, FONT_STYLE_NORMAL},
+                                 HadesFont{"HadesPanelHead", 26, FONT_STYLE_BOLD},
+                                 HadesFont{"HadesPanelSmall", 20, FONT_STYLE_BOLD},
+                                 HadesFont{"HadesHeading", 35, FONT_STYLE_BOLD},
                                  // the video analyser (system/hades/scopes/DialogHadesScopes.xml)
                                  HadesFont{"HadesScopeTitle", 31, FONT_STYLE_NORMAL, 500},
                                  HadesFont{"HadesScopeBig", 54, FONT_STYLE_NORMAL, 500},
