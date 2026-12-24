@@ -625,7 +625,7 @@ void CApplicationSkinHandling::ReloadSkin(bool confirm)
       const auto candidate = gui->GetSkinInfo();
       m_previewOrigin = previous;
       const auto choice = HELPERS::ShowYesNoDialogText(CVariant{13123}, CVariant{13111},
-                                                       CVariant{""}, CVariant{""}, 10000);
+                                                       CVariant{""}, CVariant{""}, 30000);
       // Returning to the previous skin is queued. Do not keep its rejected
       // replacement's document alive until that message is delivered.
       if (candidate && (choice != HELPERS::DialogResponse::CHOICE_YES || !m_saveSkinOnUnloading))
