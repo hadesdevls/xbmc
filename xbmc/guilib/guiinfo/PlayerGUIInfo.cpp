@@ -204,11 +204,11 @@ bool CPlayerGUIInfo::InitCurrentItem(CFileItem* item)
   if (item && m_appPlayer->IsPlaying())
   {
     CLog::Log(LOGDEBUG, "CPlayerGUIInfo::InitCurrentItem({})", CURL::GetRedacted(item->GetPath()));
-    m_currentItem = std::make_unique<CFileItem>(*item);
+    m_currentItem.Set(std::make_shared<const CFileItem>(*item));
   }
   else
   {
-    m_currentItem.reset();
+    m_currentItem.Set(nullptr);
   }
   return false;
 }
@@ -849,18 +849,26 @@ bool CPlayerGUIInfo::GetBool(bool& value,
           // playing file path
           value = item->GetProperty("isplaying").asBoolean();
         }
-        else if (m_currentItem && !m_currentItem->GetPath().empty())
+        else if (m_currentItem.Read(
+                     [&](const CFileItem* currentItem)
+                     {
+                       if (!currentItem || currentItem->GetPath().empty())
+                         return false;
+
+                       if (!g_application.m_strPlayListFile.empty())
+                       {
+                         //playlist file that is currently playing or the playlistitem that is
+                         //currently playing.
+                         value = item->IsPath(g_application.m_strPlayListFile) ||
+                                 currentItem->IsSamePath(item);
+                       }
+                       else
+                       {
+                         value = currentItem->IsSamePath(item);
+                       }
+                       return true;
+                     }))
         {
-          if (!g_application.m_strPlayListFile.empty())
-          {
-            //playlist file that is currently playing or the playlistitem that is currently playing.
-            value =
-                item->IsPath(g_application.m_strPlayListFile) || m_currentItem->IsSamePath(item);
-          }
-          else
-          {
-            value = m_currentItem->IsSamePath(item);
-          }
           return true;
         }
       }

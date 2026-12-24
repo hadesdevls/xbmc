@@ -9,6 +9,7 @@
 #pragma once
 
 #include "guilib/guiinfo/GUIInfoProvider.h"
+#include "guilib/guiinfo/GUIInfoValue.h"
 #include "utils/EventStream.h"
 #include "utils/SampledValues.h"
 #include "utils/TimeFormat.h"
@@ -89,7 +90,8 @@ private:
   std::vector<std::pair<float, float>> GetBookmarks(const CDataCacheCore& data,
                                                     std::time_t duration) const;
 
-  std::unique_ptr<CFileItem> m_currentItem;
+  //! A copy of the playing item while the player plays (ListItem.IsPlaying, read by any thread)
+  CGUIInfoValue<CFileItem> m_currentItem;
   std::atomic_bool m_playerShowTime{false};
   std::atomic_bool m_playerShowInfo{false};
   const std::shared_ptr<CApplicationPlayer> m_appPlayer;
