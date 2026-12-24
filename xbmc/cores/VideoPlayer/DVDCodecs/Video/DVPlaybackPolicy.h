@@ -50,6 +50,18 @@ inline bool IsTransportMode(int width, int height, double refresh, bool interlac
   return false;
 }
 
+/*!
+ * \brief Hades: the refresh rate of the output mode is what keeps a video from native output: it
+ *        is not adjusted to the video (the user keeps the one set) and is none of the transport
+ *        (100, 119.88, 120 or 144 Hz, or 48 Hz). Dolby Vision never takes another refresh rate
+ *        than the one the video gets; the player information says why, and what to change.
+ * \param interlacedOr3D the mode is interlaced or a 3D output (no transport mode at any rate)
+ */
+inline bool RefreshRateKeepsOrdinary(bool refreshFixed, double modeRate, bool interlacedOr3D)
+{
+  return refreshFixed && !interlacedOr3D && !IsTransportMode(3840, 2160, modeRate, false);
+}
+
 // Above 30 Hz, the transport needs a display that takes Dolby Vision at 2160p60 (VICs 96 and 97):
 // every version 2 Dolby VSVDB, and the version 1 blocks that advertise it.
 inline bool TransportRateNeeds2160p60(double refresh)

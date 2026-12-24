@@ -1121,6 +1121,19 @@ bool IsDVTransportMode(const drmModeModeInfo& mode)
        (DRM_MODE_FLAG_INTERLACE | DRM_MODE_FLAG_DBLSCAN | DRM_MODE_FLAG_3D_MASK)) != 0);
 }
 
+// Hades: whether the output offers a mode that carries native output at all (none on an HDMI 1.4
+// port, cable, adapter or TV input at a lower clock than 3840x2160 needs, or behind a DisplayPort
+// dual-mode adapter of the first type)
+bool OffersDVTransportMode(const CDRMConnector& connector)
+{
+  for (int i = 0; i < connector.GetModesCount(); ++i)
+  {
+    if (IsDVTransportMode(*connector.GetModeForIndex(i)))
+      return true;
+  }
+  return false;
+}
+
 // The refresh rate is not adjusted to the video: the output keeps the current one.
 bool RefreshRateFixed()
 {
@@ -1239,16 +1252,29 @@ bool CWinSystemGbm::SupportsNativeDVOutput(bool anyMode) const
     reason = "the display takes Dolby Vision at 2160p up to 30 Hz only (its version 1 block does "
              "not advertise 2160p60)";
   }
+  else if (!anyMode && mode &&
+           DVBRIDGE::RefreshRateKeepsOrdinary(
+               RefreshRateFixed(), ModeRate(*mode),
+               (mode->flags &
+                (DRM_MODE_FLAG_INTERLACE | DRM_MODE_FLAG_DBLSCAN | DRM_MODE_FLAG_3D_MASK)) != 0) &&
+           OffersDVTransportMode(*connector))
+  {
+    // Hades: the refresh rate is kept where the user set it (it is not adjusted to the video), at
+    // one that native output does not go to; DV never takes another refresh rate than the one the
+    // video gets (the size alone changes, where that is what stands in the way). Only where the
+    // output offers a mode that carries native output: one that offers none says so ("nomode",
+    // below), which adjusting the refresh rate would not change.
+    code = "refresh";
+    reason = "the refresh rate is not adjusted to the video, and the one set is not 23.976 to 60 "
+             "Hz; turn on \"Adjust display refresh rate\" (Settings > Player > Videos)";
+  }
   else if (!anyMode && (!mode || !IsDVTransportMode(*mode)))
   {
     code = "mode";
     reason = "the output mode is not 3840x2160 progressive at 23.976 to 60 Hz";
     // Hades: ... and none that is, on this output (an HDMI 1.4 port, cable, adapter or TV input
     // at a lower clock than 3840x2160 needs, as a DisplayPort dual-mode adapter of the first type)
-    bool offered = false;
-    for (int i = 0; !offered && i < connector->GetModesCount(); ++i)
-      offered = IsDVTransportMode(*connector->GetModeForIndex(i));
-    if (!offered)
+    if (!OffersDVTransportMode(*connector))
     {
       code = "nomode";
       reason = "the output offers no 3840x2160 progressive mode at 23.976 to 60 Hz (an HDMI 1.4 "
