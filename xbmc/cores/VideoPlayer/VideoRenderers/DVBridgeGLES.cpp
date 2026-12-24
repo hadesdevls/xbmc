@@ -618,6 +618,19 @@ bool CDVBridgeGLES::Initialize(bool allowSoftware)
       CLog::Log(LOGINFO, "DVBridge: the GUI cache is checked, as advancedsettings.xml asks "
                          "(dvguicachecheck): the tiles copied are packed again and compared");
   }
+  // Hades: a frame with something drawn over it that draws the picture of the frame before it
+  // again, the same way (a pause with the OSD over it), takes what that frame made of the picture
+  // instead of composing and converting it again (the same bytes; dvbridge_render_allow_reuse()).
+  // advancedsettings.xml can turn it off, to measure what it saves:
+  // <video><dvreuse>false</dvreuse></video>
+  {
+    const auto settings = CServiceBroker::GetSettingsComponent();
+    const bool reuse = !settings || settings->GetAdvancedSettings()->m_videoDVReuse;
+    dvbridge_render_allow_reuse(m_renderer, reuse);
+    if (!reuse)
+      CLog::Log(LOGINFO, "DVBridge: a picture drawn again with something over it is composed and "
+                         "converted again at every frame, as advancedsettings.xml asks (dvreuse)");
+  }
   // Hades: the rows of 4:2:2 chroma of the source transport by a compute shader that reads the rows
   // of 4:2:0 of a tile once, where the GL makes it (OpenGL ES 3.1; the same bytes, fewer texture
   // fetches, the technique of YBLOD's pack). advancedsettings.xml can turn it off, to measure what it
@@ -731,6 +744,7 @@ void CDVBridgeGLES::Reset()
   m_l1Changes = 0;
   m_prepared = m_packed = false;
   m_direct = false;
+  m_reusedSaid = false;
   m_sourceWhyLogged = nullptr;
   m_refusalsCount = 0;
   // (resetting the renderer destroys what libplacebo had cached, and it checks for errors then)
@@ -835,6 +849,17 @@ bool CDVBridgeGLES::Prepare(const Layer& base, const Layer* enhancement,
                                                base.pts, elPts, geometry);
   if (!m_direct)
     LogEarlyMask(false);
+  // Hades: a picture drawn again with something over it, taken as its frame before made it (said
+  // once in a video)
+  if (Reused() && !m_reusedSaid)
+  {
+    m_reusedSaid = true;
+    CLog::Log(LOGINFO,
+              "DVBridge: a picture drawn again with something over it (a pause with the OSD, for "
+              "example) takes what its frame before made of it: its composition and conversion "
+              "are not made again (the same bytes; such frames are not measured as the cost of a "
+              "picture; video/dvreuse)");
+  }
   LogNotes();
   // Give the packed path up only when it fails on frames that the full-precision path draws: a
   // frame that neither path accepts (its metadata) says nothing about the packed path.

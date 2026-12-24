@@ -8716,6 +8716,11 @@ bool CWinSystemGbmGLESContext::RenderDVBridge(const CDVBridgeGLES::Layer& layer,
   // one that stands still, nor one whose metadata are made here: HDR10 measured, HDR10+ sent as it)
   DVCheckL5(layer, metadata, still || measuredPicture || hdr10Plus != 0);
   const bool measured = overlayFree && !still;
+  // Hades: a frame with something drawn over it that took the picture of its frame before as
+  // that one made it (CDVBridgeGLES::Reused(): a pause with the OSD over it, a picture shown for
+  // another refresh) costs less than a picture: like one that stands still, it is not measured,
+  // neither for the levels of the frames with GUI elements nor for presenting a frame ahead
+  const bool reused = m_dvFrame && m_dvBridge->Reused();
   // (Hades: and one of the two ways that the choice of the way compares)
   const bool pathMeasured = measured && !sourceWay;
   if (overlayFree && still)
@@ -8739,17 +8744,17 @@ bool CWinSystemGbmGLESContext::RenderDVBridge(const CDVBridgeGLES::Layer& layer,
     // residual, whose level 1 sends such frames converted), while the video plays, is one that the
     // decision of the level of the conversion under the GUI takes (CDVGuiLevel)
     const int guiTop = m_dvBridge->GuiTop();
-    const bool guiMeasured = guiFrame && !still && guiTop > 0;
+    const bool guiMeasured = guiFrame && !still && !reused && guiTop > 0;
     // Hades: ... and one whose ladder, as it was drawn, has a level below that of the frames without
     // GUI elements of its format, of the step-down level of the frames with GUI elements
     // (CDVGuiStep; not one that CDVGuiLevel measures: the two never share a frame)
     const bool guiStepMeasured =
-        guiFrame && !still && !guiMeasured && CDVGuiStep::Applies(m_dvStepBase, ladder);
+        guiFrame && !still && !reused && !guiMeasured && CDVGuiStep::Applies(m_dvStepBase, ladder);
     if (guiFrame && still)
       m_dvGuiStep.Interrupted();
-    DVGpuTimerTag(measured, pathMeasured, direct, m_dvBridge->Direct(), layered, load, !still,
-                  comparing, ladder, guiMeasured, guiTop, m_dvBridge->GuiConverts(),
-                  !guiElements && !still, guiStepMeasured);
+    DVGpuTimerTag(measured, pathMeasured, direct, m_dvBridge->Direct(), layered, load,
+                  !still && !reused, comparing, ladder, guiMeasured, guiTop,
+                  m_dvBridge->GuiConverts(), !guiElements && !still, guiStepMeasured);
     // what its presentation is told with (DVStepPresented())
     m_dvStepFrame.valid = true;
     m_dvStepFrame.layered = layered;
