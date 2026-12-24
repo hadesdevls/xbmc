@@ -83,10 +83,18 @@ public:
                                bool nativeDV = false, bool progressive = false);
   //! A new stream is for native Dolby Vision output: its display mode is a transport mode for
   //! the whole stream (see Configure()).
-  void SetNativeDVStream(bool nativeDV) { m_nativeDVRate = nativeDV; }
-  //! A new file starts (VideoPlayer, before its streams open; the next file of a playlist reuses the
-  //! video stream): its first stream or picture sets whether it is progressive again, and its first
+  void SetNativeDVStream(bool nativeDV)
+  {
+    m_nativeDVRate = nativeDV;
+    m_nativeDVIntent = nativeDV ? 1 : 0;
+  }
+  //! A new file starts (VideoPlayer, before its streams open; a file that is opened while another
+  //! still plays reuses the video stream): its first stream or picture sets whether it is
+  //! progressive again, and its first
   //! choice of display mode is free again (see UpdateProgressive() and UpdateResolution()).
+  //! Hades: the Dolby Vision intent of the file before is gone with it, and the one of this file
+  //! is not known until its video stream opens (SetNativeDVStream()): until then the size that
+  //! is chosen without the adjustment of the refresh rate is not chosen (UpdateResolution()).
   void NewFile();
   void SetViewMode(int iViewMode);
   void PreInit();
@@ -191,6 +199,10 @@ protected:
   CCriticalSection m_datalock;
   bool m_bTriggerUpdateResolution = false;
   std::atomic_bool m_nativeDVRate{false};
+  //! Hades: m_nativeDVRate as the stream of the current file said it (0 or 1), or -1 while it
+  //! has not: one value, read once, for the choice that must not be made with the intent of
+  //! the file before
+  std::atomic_int m_nativeDVIntent{-1};
   //! the stream may get a half refresh rate (see CResolutionUtils::ChooseBestResolution())
   std::atomic_bool m_progressive{false};
   //! m_progressive was set for the current file
