@@ -3,6 +3,7 @@
 
 #include "NvidiaDualMode.h"
 #include "windowing/gbm/HDR10PlusOutput.h"
+#include "windowing/gbm/HdmiVrrOff.h"
 #include "DRMAtomic.h"
 #include "DRMConnector.h"
 
@@ -320,6 +321,9 @@ bool CDVBridgeState::Capture(CDRMAtomic& drm, uint64_t ownVsif, bool lowLatency,
     // bpc, the default colorimetry and no HDR metadata)
     if ((lowLatency && !save(connector, "NV_HDMI_DV_LOW_LATENCY", 1, true, false)) ||
         (hdmi14b && !save(connector, "NV_HDMI_DV_HDMI14B", 1, true, false)) ||
+        // Hades: HDMI VRR left off while the transport is on, where nvidia-drm has the property
+        // (Turing and Ampere: CHdmiVrrOff); not required, and put back with the end of the transport
+        !save(connector, CHdmiVrrOff::PROPERTY, 1, false, false) ||
         !save(connector, "HDR_OUTPUT_METADATA", 0, true, true) ||
         !save(connector, "max bpc", 8, true, false) ||
         !save(connector, "dithering mode", 0, true, false, "off") ||
@@ -396,8 +400,16 @@ bool CDVBridgeState::Capture(CDRMAtomic& drm, uint64_t ownVsif, bool lowLatency,
   // Hades: what the driver said of an earlier native output is not about this one
   drm.ClearDVRefused();
   for (const auto& property : m_saved)
+  {
     CLog::Log(LOGDEBUG, "DVBridge: capture object={} property={} original={} transport={}",
               property.object->GetId(), property.name, property.original, property.transport);
+    if (property.name == CHdmiVrrOff::PROPERTY)
+      CLog::Log(LOGINFO,
+                "DVBridge: HDMI VRR is left off while Dolby Vision is on ({} 1, it had {}): the "
+                "display gets no EMP of HDMI VRR beside the Dolby InfoFrame; the end of native "
+                "output puts it back",
+                CHdmiVrrOff::PROPERTY, property.original);
+  }
   CLog::Log(LOGDEBUG,
             "DVBridge: output state captured connector={} crtc={} plane={} properties={} "
             "low_latency={} hdmi14b={}",
