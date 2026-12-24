@@ -27,7 +27,9 @@ namespace GBM
  *
  * The renderer of the bridge can trade some precision of the reconstruction for GPU time
  * (dvbridge_render_set_step()): from level 1 on, more of the planes that are scaled up to the size
- * of the picture are scaled up bilinearly instead of with Lanczos. Level 0 is the faithful picture.
+ * of the picture are scaled up bilinearly instead of with Lanczos (with the composer of ETSI GS
+ * CCM 001: the enhancement layer is resampled from two samples, then the composed chroma scaled up
+ * bilinearly). Level 0 is the faithful picture.
  * Which levels change anything depends on the renderer and the frame (the planes of an enhancement
  * layer are only scaled up that way when its residual is drawn and the renderer resamples it with
  * those upscalers): the renderer tells it as a ladder (dvbridge_render_step_levels()), and a level
