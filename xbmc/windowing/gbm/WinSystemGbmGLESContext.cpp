@@ -6325,6 +6325,18 @@ bool CWinSystemGbmGLESContext::BeginDVBridge(bool hdr10Tunnel, int guiTransfer)
                                               CSettings::SETTING_VIDEOSCREEN_HADESDVAVIBT2020,
                                               false));
   }
+  // Hades: ... and the content type of the AVI InfoFrame (ContentType.h): "No Data" for Dolby
+  // Vision that the TV processes (ITC 0, as licensed players send it), Cinema for Low-Latency
+  if (!m_outputHandover.HoldsOutput())
+  {
+    const char* const contentType = ContentTypeForTransport(lowLatency, hdr10Tunnel);
+    m_outputHandover.SetContentType(contentType);
+    if (contentType)
+      CLog::Log(LOGINFO,
+                "DVBridge: the AVI InfoFrame of the tunnel says the content type \"{}\" "
+                "(\"Content type\", System > Display)",
+                contentType);
+  }
   if (!m_outputHandover.HoldsOutput() &&
       !m_outputHandover.TakeOver(*drm, EndedStereoInfoFrame(), lowLatency, hdmi14b, hdr10Tunnel))
   {

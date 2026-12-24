@@ -9,6 +9,7 @@
 #pragma once
 
 #include "OutputState.h"
+#include "windowing/gbm/ContentType.h"
 #include "windowing/gbm/HdmiVrrOff.h"
 #include "windowing/gbm/OutputFormat.h"
 
@@ -51,6 +52,10 @@ struct Kind
   //! (COutputHandover::SetAviBt2020()); never with the three above
   bool aviBt2020{false};
   uint32_t signal{0}; //!< nvidia-drm: the blob of the vendor InfoFrame (made by the caller)
+  //! Hades: the value of "content type" in the transport (CONTENT_TYPE::ForTransport(): "No
+  //! Data" for Dolby Vision that the TV processes, which every driver of Hades sends as ITC 0;
+  //! Cinema for Low-Latency and HDR over the tunnel), or nullptr: not part of it
+  const char* contentType{nullptr};
 };
 
 /*!
@@ -140,6 +145,10 @@ inline std::vector<Spec> TransportSpecs(const Kind& kind)
     number(PLANE, "NV_PLANE_DEGAMMA_MULTIPLIER", NVIDIA_ONE, false);
     number(PLANE, "NV_PLANE_COLOR_PASSTHROUGH", 0, false);
   }
+  // Hades: the content type of the AVI InfoFrame (ContentType.h), for either driver, where the
+  // connector has it; only the InfoFrame changes, not a byte of the pixels
+  if (kind.contentType)
+    named(CONNECTOR, CONTENT_TYPE::PROPERTY, kind.contentType, false);
   // Neutral colour processing and an opaque, unrotated plane, for either driver
   number(CRTC, "CTM", 0, false);
   number(CRTC, "GAMMA_LUT", 0, false);

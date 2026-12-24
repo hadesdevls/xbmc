@@ -306,6 +306,7 @@ inline Part PartOf(Role role, std::string_view name)
       {Role::CONNECTOR, "dithering mode", Part::SETTING},
       {Role::CONNECTOR, "NV_HDMI_VRR_OFF", Part::SETTING},
       {Role::CONNECTOR, "NV_HDMI_FRL_KEEP", Part::SETTING},
+      {Role::CONNECTOR, "content type", Part::SETTING},
       {Role::CRTC, "CTM", Part::SETTING},
       {Role::CRTC, "GAMMA_LUT", Part::SETTING},
       {Role::CRTC, "DEGAMMA_LUT", Part::SETTING},

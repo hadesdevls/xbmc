@@ -20,6 +20,7 @@
 #include "utils/ModeChangeTime.h"
 #include "utils/StringUtils.h"
 #include "utils/log.h"
+#include "windowing/gbm/ContentType.h"
 #include "windowing/gbm/FrlKeep.h"
 #include "windowing/gbm/FrlModeChange.h"
 #include "windowing/gbm/HDR10PlusOutput.h"
@@ -216,6 +217,21 @@ bool CDRMAtomic::DrmAtomicCommit(int fb_id, int flags, bool rendered, bool video
     flags |= DRM_MODE_ATOMIC_ALLOW_MODESET;
     CLog::LogF(LOGINFO, "the commit changes {} on {}: it allows a mode set", CRgbRange::PROPERTY,
                m_connector->GetName());
+  }
+
+  // Hades: ... and so does one that changes "content type" (ContentType.h): i915, amdgpu and
+  // NVIDIA's driver of Hades set mode_changed for it. Kodi asks for it only in a commit that changes
+  // the mode anyway, or in the transport of native Dolby Vision and its end (mode sets): this is the
+  // guard for any other request that carries it, which the driver would refuse without it.
+  if (!(flags & DRM_MODE_ATOMIC_ALLOW_MODESET) && m_connector)
+  {
+    const auto asked = RequestValue(m_connector, CONTENT_TYPE::PROPERTY);
+    if (asked && m_connector->GetPropertyValue(CONTENT_TYPE::PROPERTY) != asked)
+    {
+      flags |= DRM_MODE_ATOMIC_ALLOW_MODESET;
+      CLog::LogF(LOGINFO, "the commit changes {} on {}: it allows a mode set",
+                 CONTENT_TYPE::PROPERTY, m_connector->GetName());
+    }
   }
 
   // Hades: in the commit of a move, the output that Kodi leaves stays on, black, on the CRTC it had,
