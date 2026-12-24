@@ -176,6 +176,9 @@ public:
   std::string GetDiscPath();
   void SetHasOpticalDrive(bool bstatus);
 
+  /*! \brief Unmount a drive so that it can be unplugged
+   * Waits for what is still to be written to it, with the busy dialog. For the application thread.
+   */
   bool Eject(const std::string& mountpath);
   /*! \brief Eject or close the tray of an optical drive
    * \param bEject True to eject the tray, false to close it
@@ -295,6 +298,9 @@ private:
 #endif
 #endif
 
+  /*! \brief Have the windows that show sources list them again */
+  static void SendSourcesUpdate();
+
   /*! \brief Drop the sources of a disc, leaving what is cached about it alone
    * \param share The source, as AddAutoSource() was given it
    */
@@ -362,8 +368,6 @@ private:
    * \param generation m_playlistStatusGeneration when it was asked for
    */
   void FillBlurayPlaylistStatus(const std::string& devicePath, uint64_t generation);
-  /*! \brief Have the windows that show sources list them again */
-  static void SendSourcesUpdate();
   uint64_t m_discChanges{0}; //!< guarded by m_discInfoSection, as the next three
   bool m_playlistStatusFilling{false};
   uint64_t m_playlistStatusGeneration{0};

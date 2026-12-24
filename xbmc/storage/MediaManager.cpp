@@ -19,6 +19,7 @@
 #include "application/Application.h"
 #include "application/ApplicationComponents.h"
 #include "application/ApplicationPlayer.h"
+#include "dialogs/GUIDialogBusy.h"
 #include "dialogs/GUIDialogKaiToast.h"
 #include "dialogs/GUIDialogPlayEject.h"
 #ifdef HAVE_LIBBLURAY
@@ -62,9 +63,11 @@
 #endif
 
 #include <algorithm>
+#include <atomic>
 #include <cctype>
 #include <chrono>
 #include <filesystem>
+#include <memory>
 #include <string>
 #include <system_error>
 #include <thread>
@@ -1355,6 +1358,7 @@ void CMediaManager::DiscArrived()
       },
       CJob::PRIORITY_HIGH);
 }
+#endif
 
 void CMediaManager::SendSourcesUpdate()
 {
@@ -1362,7 +1366,6 @@ void CMediaManager::SendSourcesUpdate()
   if (CGUIComponent* gui = CServiceBroker::GetGUI())
     gui->GetWindowManager().SendThreadMessage(msg);
 }
-#endif
 
 void CMediaManager::ResetBlurayPlaylistStatus()
 {
@@ -1416,16 +1419,29 @@ void CMediaManager::SetHasOpticalDrive(bool bstatus)
 
 bool CMediaManager::Eject(const std::string& mountpath)
 {
-  std::unique_lock lock(m_CritSecStorageProvider);
 #ifdef HAS_OPTICAL_DRIVE
   ResetBlurayPlaylistStatus();
 #endif
-  const bool ejected{m_platformStorage->Eject(mountpath)};
+  // Unmounting ends once all that was copied to the drive is written, which can take minutes. The
+  // interface goes on meanwhile, under the busy dialog.
+  constexpr unsigned int BUSY_DELAY{200};
+  const auto result{std::make_shared<std::atomic<bool>>(false)};
+  CGUIDialogBusy::WaitDetached(
+      [this, mountpath, result](const std::atomic<bool>&)
+      {
+        std::unique_lock lock(m_CritSecStorageProvider);
+        *result = m_platformStorage && m_platformStorage->Eject(mountpath);
+      },
+      BUSY_DELAY, false);
+  const bool ejected{*result};
 #ifdef HAS_OPTICAL_DRIVE
   if (ejected)
     BumpDiscGeneration(mountpath);
 #endif
   ResetDriveCaches(mountpath);
+
+  if (ejected)
+    SendSourcesUpdate();
   return ejected;
 }
 
