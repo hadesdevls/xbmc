@@ -1,0 +1,4504 @@
+# The translations of Kodi's core strings that LibreELEC Hades brings for this language, used only where the language
+# add-on has none made from the English of this build (system/language-overlay/README.txt)
+msgid ""
+msgstr ""
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Language: lv_lv\n"
+
+msgctxt "#295"
+msgid "Low latency mode"
+msgstr "Zemas latentuma režīms"
+
+msgctxt "#310"
+msgid "Virtual keyboard layouts"
+msgstr "Virtuālās tastatūras izkārtojumi"
+
+msgctxt "#407"
+msgid "Hardware keyboard layouts"
+msgstr "Aparatūras tastatūras izkārtojumi"
+
+msgctxt "#433"
+msgid "Would you really like to remove '{0:s}' from the library?"
+msgstr "Vai tiešām vēlaties noņemt '{0:s}' no bibliotēkas?"
+
+msgctxt "#436"
+msgid "This video is stored on an optical disc (e.g. DVD, Blu-ray) and cannot be played as your device does not have an appropriate drive."
+msgstr "Šis video ir saglabāts optiskajā diskā (piem., DVD, Blu-ray) un to nevar atskaņot, jo jūsu ierīcei nav piemērota diskdziņa."
+
+msgctxt "#462"
+msgid "Subtitle stream"
+msgstr "Subtitru plūsma"
+
+msgctxt "#641"
+msgid "Preamp for files with ReplayGain information"
+msgstr "Pirmspastiprinātājs failiem ar ReplayGain informāciju"
+
+msgctxt "#642"
+msgid "Preamp for files without ReplayGain information"
+msgstr "Pirmspastiprinātājs failiem bez ReplayGain informācijas"
+
+msgctxt "#667"
+msgid "Enable Dolby Digital transcoding"
+msgstr "Iespējot Dolby Digital transkodēšanu"
+
+msgctxt "#688"
+msgid "Set the border size."
+msgstr "Iestatiet apmales izmēru."
+
+msgctxt "#689"
+msgid "Set the border colour."
+msgstr "Iestatiet apmales krāsu."
+
+msgctxt "#690"
+msgid "Set the blur."
+msgstr "Iestatiet izplūdumu."
+
+msgctxt "#691"
+msgid "Set the shadow colour."
+msgstr "Iestatiet ēnas krāsu."
+
+msgctxt "#692"
+msgid "Set the shadow opacity."
+msgstr "Iestatiet ēnas caurredzamību."
+
+msgctxt "#693"
+msgid "Set the shadow size."
+msgstr "Iestatiet ēnas izmēru."
+
+msgctxt "#703"
+msgid "Can't clean up library while running background tasks"
+msgstr "Bibliotēku nevar iztīrīt, kamēr darbojas fona uzdevumi"
+
+msgctxt "#853"
+msgid "Any channel from client \"{0:s}\""
+msgstr "Jebkurš kanāls no klienta \"{0:s}\""
+
+msgctxt "#854"
+msgid "Any channel from any client"
+msgstr "Jebkurš kanāls no jebkura klienta"
+
+msgctxt "#855"
+msgid "Recently added channels"
+msgstr "Nesen pievienotie kanāli"
+
+msgctxt "#856"
+msgid "Client"
+msgstr "Klients"
+
+msgctxt "#857"
+msgid "System"
+msgstr "Sistēma"
+
+msgctxt "#858"
+msgid "User"
+msgstr "Lietotājs"
+
+msgctxt "#859"
+msgid "{0:s} [All channels]"
+msgstr "{0:s} [Visi kanāli]"
+
+msgctxt "#860"
+msgid "Delete after watching"
+msgstr "Dzēst pēc noskatīšanās"
+
+msgctxt "#861"
+msgid "Configure whether recordings should be deleted after watching."
+msgstr "Konfigurējiet, vai ieraksti jādzēš pēc noskatīšanās."
+
+msgctxt "#862"
+msgid "No"
+msgstr "Nē"
+
+msgctxt "#863"
+msgid "Ask"
+msgstr "Vaicāt"
+
+msgctxt "#864"
+msgid "Yes"
+msgstr "Jā"
+
+msgctxt "#865"
+msgid "Do you want to delete this recording?"
+msgstr "Vai vēlaties dzēst šo ierakstu?"
+
+msgctxt "#866"
+msgid "Recording deleted: '{0:s}'"
+msgstr "Ieraksts izdzēsts: '{0:s}'"
+
+msgctxt "#1020"
+msgid "Enter path..."
+msgstr "Ievadiet ceļu..."
+
+msgctxt "#1186"
+msgid "HTTPS"
+msgstr "HTTPS"
+
+msgctxt "#1201"
+msgid "NFS Client"
+msgstr "NFS klients"
+
+msgctxt "#1374"
+msgid "Breezy"
+msgstr "Brīzes"
+
+msgctxt "#1451"
+msgid "Restart playback after waking up"
+msgstr "Atsākt atskaņošanu pēc pamošanās"
+
+msgctxt "#2203"
+msgid "Use DTS Core"
+msgstr "Izmantot DTS kodolu"
+
+msgctxt "#2204"
+msgid "Select this option if you want to passthrough DTS-HD formats as DTS, otherwise, DTS-HD formats will be played via PCM"
+msgstr "Atlasiet šo opciju, ja vēlaties DTS-HD formātus caurlaist kā DTS, pretējā gadījumā DTS-HD formāti tiks atskaņoti ar PCM"
+
+msgctxt "#10009"
+msgid "Confirm add-on configuration removal"
+msgstr "Apstiprināt pielikuma konfigurācijas noņemšanu"
+
+msgctxt "#10010"
+msgid "Select add-on configuration to remove"
+msgstr "Atlasiet noņemamo pielikuma konfigurāciju"
+
+msgctxt "#10012"
+msgid "Add-on configurations and settings"
+msgstr "Pielikuma konfigurācijas un iestatījumi"
+
+msgctxt "#10013"
+msgid "Edit add-on settings"
+msgstr "Labot pielikuma iestatījumus"
+
+msgctxt "#10014"
+msgid "Add add-on configuration"
+msgstr "Pievienot pielikuma konfigurāciju"
+
+msgctxt "#10015"
+msgid "Remove add-on configuration"
+msgstr "Noņemt pielikuma konfigurāciju"
+
+msgctxt "#10017"
+msgid "Add-on configuration"
+msgstr "Pielikuma konfigurācija"
+
+msgctxt "#10019"
+msgid "Do you want to remove the add-on configuration \"{0:s}\"?"
+msgstr "Vai vēlaties noņemt pielikuma konfigurāciju \"{0:s}\"?"
+
+msgctxt "#10020"
+msgid "Edit \"{0:s}\" [{1:s}]"
+msgstr "Labot \"{0:s}\" [{1:s}]"
+
+msgctxt "#10820"
+msgid "Controller Configuration"
+msgstr "Kontrollera konfigurācija"
+
+msgctxt "#10822"
+msgid "Menu"
+msgstr "Izvēlne"
+
+msgctxt "#10823"
+msgid "Video Filter"
+msgstr "Video filtrs"
+
+msgctxt "#10824"
+msgid "Stretch Mode"
+msgstr "Stiepšanas režīms"
+
+msgctxt "#10825"
+msgid "Volume"
+msgstr "Skaļums"
+
+msgctxt "#10826"
+msgid "Advanced Settings"
+msgstr "Papildu iestatījumi"
+
+msgctxt "#10827"
+msgid "Video Rotation"
+msgstr "Video pagriešana"
+
+msgctxt "#10828"
+msgid "Port Setup"
+msgstr "Portu iestatīšana"
+
+msgctxt "#10829"
+msgid "Select Savestate"
+msgstr "Atlasīt saglabāto stāvokli"
+
+msgctxt "#10830"
+msgid "Select Savestate"
+msgstr "Atlasīt saglabāto stāvokli"
+
+msgctxt "#10831"
+msgid "Players"
+msgstr "Spēlētāji"
+
+msgctxt "#12023"
+msgid "Resume from"
+msgstr "Atsākt no"
+
+msgctxt "#12308"
+msgid "Show password"
+msgstr "Rādīt paroli"
+
+msgctxt "#12309"
+msgid "Hide password"
+msgstr "Slēpt paroli"
+
+msgctxt "#12396"
+msgid "Thank you!"
+msgstr "Paldies!"
+
+msgctxt "#12397"
+msgid "Kodi is brought to you with love from the Kodi Foundation, a 501(c)(3) nonprofit organization. Thank you for using our software!"
+msgstr "Kodi jums sniedz ar mīlestību Kodi Foundation, bezpeļņas organizācija 501(c)(3). Paldies, ka izmantojat mūsu programmatūru!"
+
+msgctxt "#12398"
+msgid "kodi.tv/donate"
+msgstr "kodi.tv/donate"
+
+msgctxt "#13019"
+msgid "Mounted optical disc"
+msgstr "Pievienots optiskais disks"
+
+msgctxt "#13202"
+msgid "Reload profile '{0:s}'?"
+msgstr "Vai pārlādēt profilu '{0:s}'?"
+
+msgctxt "#13298"
+msgid "Disconnected"
+msgstr "Atvienots"
+
+msgctxt "#13362"
+msgid "Continue watching"
+msgstr "Turpināt skatīties"
+
+msgctxt "#13363"
+msgid "Refresh all content"
+msgstr "Atsvaidzināt visu saturu"
+
+msgctxt "#13364"
+msgid "Stop refreshing"
+msgstr "Pārtraukt atsvaidzināšanu"
+
+msgctxt "#13392"
+msgid "Stream selection"
+msgstr "Plūsmas izvēle"
+
+msgctxt "#13417"
+msgid "Allow use DXVA Video Super Resolution"
+msgstr "Atļaut DXVA Video Super Resolution izmantošanu"
+
+msgctxt "#13418"
+msgid "Use high precision processing"
+msgstr "Izmantot augstas precizitātes apstrādi"
+
+msgctxt "#13424"
+msgid "Choose playlist"
+msgstr "Izvēlēties spēļsarakstu"
+
+msgctxt "#13430"
+msgid "Allow using DRM PRIME decoder"
+msgstr "Atļaut DRM PRIME dekodera izmantošanu"
+
+msgctxt "#13436"
+msgid "Adjust display HDR mode"
+msgstr "Pielāgot displeja HDR režīmu"
+
+msgctxt "#13438"
+msgid "Allow hardware acceleration with DRM PRIME"
+msgstr "Atļaut aparatūras paātrinājumu ar DRM PRIME"
+
+msgctxt "#13458"
+msgid "Use Decoder filter"
+msgstr "Izmantot dekoderu filtru"
+
+msgctxt "#13459"
+msgid "Enable/Disable the filter that blocks certain Android software decoders. This filter is configurable via the [userdata]/decoderfilter.xml file."
+msgstr "Iespējot/atspējot filtru, kas bloķē noteiktus Android programmatūras dekoderus. Šo filtru var konfigurēt ar failu [userdata]/decoderfilter.xml."
+
+msgctxt "#13470"
+msgid "Use AVC VAAPI"
+msgstr "Izmantot AVC VAAPI"
+
+msgctxt "#13471"
+msgid "Enable this option to use hardware acceleration for the AVC codec. If disabled the CPU will be used instead."
+msgstr "Iespējojiet šo opciju, lai AVC kodekam izmantotu aparatūras paātrinājumu. Ja tā ir izslēgta, tiks izmantots procesors."
+
+msgctxt "#13472"
+msgid "HQ upscaler intermediate format"
+msgstr "HQ palielinātāja starpformāts"
+
+msgctxt "#13473"
+msgid "Sets the precision of the intermediate scaling buffer used in the GPU rendering path. 16 bit precision likely demands more performance. If the hardware is unable to support the selected format, Kodi will fall back to the next best format."
+msgstr "Iestata starpposma mērogošanas bufera precizitāti GPU renderēšanas ceļā. 16 bitu precizitāte, visticamāk, prasa lielāku veiktspēju. Ja aparatūra neatbalsta atlasīto formātu, Kodi izmantos nākamo labāko formātu."
+
+msgctxt "#13474"
+msgid "8 bit per channel"
+msgstr "8 biti uz kanālu"
+
+msgctxt "#13475"
+msgid "10 bit per channel"
+msgstr "10 biti uz kanālu"
+
+msgctxt "#13476"
+msgid "16 bit per channel"
+msgstr "16 biti uz kanālu"
+
+msgctxt "#13477"
+msgid "2 bit"
+msgstr "2 biti"
+
+msgctxt "#13478"
+msgid "3 bit"
+msgstr "3 biti"
+
+msgctxt "#13479"
+msgid "4 bit"
+msgstr "4 biti"
+
+msgctxt "#13480"
+msgid "5 bit"
+msgstr "5 biti"
+
+msgctxt "#13481"
+msgid "6 bit"
+msgstr "6 biti"
+
+msgctxt "#13482"
+msgid "7 bit"
+msgstr "7 biti"
+
+msgctxt "#13483"
+msgid "8 bit"
+msgstr "8 biti"
+
+msgctxt "#13518"
+msgid "When the speed change exceeds this threshold, a pitch-correction filter will be applied. This avoids the \"chipmunk voices\" that normally result from speeding up a video"
+msgstr "Kad ātruma izmaiņa pārsniedz šo slieksni, tiks lietots augstuma korekcijas filtrs. Tas novērš \"burunduku balsis\", kas parasti rodas, paātrinot video"
+
+msgctxt "#13558"
+msgid "Maximum smooth fast-forward speed"
+msgstr "Maksimālais vienmērīgās ātrās patīšanas ātrums"
+
+msgctxt "#13559"
+msgid "{0:d}x"
+msgstr "{0:d}x"
+
+msgctxt "#13601"
+msgid "Apple TV"
+msgstr "Apple TV"
+
+msgctxt "#14085"
+msgid "Video disc insert action"
+msgstr "Video diska ievietošanas darbība"
+
+msgctxt "#14127"
+msgid "Allow 3:2 pulldown refresh rates"
+msgstr "Atļaut 3:2 pulldown atsvaidzes frekvences"
+
+msgctxt "#14128"
+msgid "Allow double refresh rates"
+msgstr "Atļaut dubultās atsvaidzes frekvences"
+
+msgctxt "#14187"
+msgid "Advanced"
+msgstr "Papildus"
+
+msgctxt "#14188"
+msgid "Player audio/video queues"
+msgstr "Atskaņotāja audio/video rindas"
+
+msgctxt "#14280"
+msgid "Maintenance"
+msgstr "Uzturēšana"
+
+msgctxt "#14281"
+msgid "Clean image cache"
+msgstr "Iztīrīt attēlu kešatmiņu"
+
+msgctxt "#14282"
+msgid "Immediately remove unused images from the cache - images not associated with an item in the media library nor viewed recently. Kodi does this over time in the background."
+msgstr "Nekavējoties noņemt neizmantotos attēlus no kešatmiņas - attēlus, kas nav saistīti ar vienumu multivides bibliotēkā un nav nesen skatīti. Kodi to dara fonā laika gaitā."
+
+msgctxt "#15217"
+msgid "Action"
+msgstr "Darbība"
+
+msgctxt "#15218"
+msgid "Play media"
+msgstr "Atskaņot mediju"
+
+msgctxt "#15219"
+msgid "Show picture"
+msgstr "Rādīt attēlu"
+
+msgctxt "#15220"
+msgid "Show content in \"{}\""
+msgstr "Rādīt saturu \"{}\""
+
+msgctxt "#15221"
+msgid "Execute script"
+msgstr "Izpildīt skriptu"
+
+msgctxt "#15222"
+msgid "Execute Android app"
+msgstr "Izpildīt Android lietotni"
+
+msgctxt "#15223"
+msgid "Execute add-on"
+msgstr "Izpildīt pielikumu"
+
+msgctxt "#15312"
+msgid "Achievements"
+msgstr "Sasniegumi"
+
+msgctxt "#15313"
+msgid "Login to RetroAchievements"
+msgstr "Pieteikties RetroAchievements"
+
+msgctxt "#15315"
+msgid "Save progress to a new save file"
+msgstr "Saglabāt progresu jaunā saglabāšanas failā"
+
+msgctxt "#15316"
+msgid "Autosave"
+msgstr "Automātiskā saglabāšana"
+
+msgctxt "#16298"
+msgid "Built-in"
+msgstr "Iebūvēti"
+
+msgctxt "#16303"
+msgid "Bicubic (B-Spline)"
+msgstr "Bikubiska (B-Spline)"
+
+msgctxt "#16314"
+msgid "Bicubic (Mitchell)"
+msgstr "Bikubiska (Mitchell)"
+
+msgctxt "#16315"
+msgid "Lanczos3 - Fast"
+msgstr "Lanczos3 - ātrs"
+
+msgctxt "#16321"
+msgid "Bicubic (Catmull-Rom)"
+msgstr "Bikubiska (Catmull-Rom)"
+
+msgctxt "#16323"
+msgid "Spline36 - Fast"
+msgstr "Spline36 - ātrs"
+
+msgctxt "#16326"
+msgid "Bicubic (0,0.75)"
+msgstr "Bikubiska (0,0.75)"
+
+msgctxt "#16330"
+msgid "Bicubic (0,1.)"
+msgstr "Bikubiska (0,1.)"
+
+msgctxt "#19035"
+msgid "{0:s} can't be played."
+msgstr "{0:s} nevar atskaņot."
+
+msgctxt "#19036"
+msgid "This recording can't be played."
+msgstr "Šo ierakstu nevar atskaņot."
+
+msgctxt "#19041"
+msgid "Refresh channel logos"
+msgstr "Atsvaidzināt kanālu logotipus"
+
+msgctxt "#19042"
+msgid "Channel Groups"
+msgstr "Kanālu grupas"
+
+msgctxt "#19044"
+msgid "Please check your configuration."
+msgstr "Lūdzu, pārbaudiet savu konfigurāciju."
+
+msgctxt "#19045"
+msgid "No PVR clients have been started yet. Wait for the PVR clients to start up."
+msgstr "Neviens PVR klients vēl nav startēts. Uzgaidiet, līdz PVR klienti startēs."
+
+msgctxt "#19072"
+msgid "In order to add/update a timer the end date and time must be greater than the start date and time."
+msgstr "Lai pievienotu/atjauninātu taimeri, beigu datumam un laikam jābūt lielākam nekā sākuma datumam un laikam."
+
+msgctxt "#19109"
+msgid "Could not save the timer."
+msgstr "Neizdevās saglabāt taimeri."
+
+msgctxt "#19110"
+msgid "Could not delete the timer."
+msgstr "Neizdevās dzēst taimeri."
+
+msgctxt "#19111"
+msgid "PVR backend error."
+msgstr "PVR galasistēmas kļūda."
+
+msgctxt "#19164"
+msgid "Could not start recording."
+msgstr "Neizdevās sākt ierakstu."
+
+msgctxt "#19170"
+msgid "Could not stop recording."
+msgstr "Neizdevās apturēt ierakstu."
+
+msgctxt "#19186"
+msgid "All selected data will be cleared. Some information cannot be restored from the clients afterwards. Proceed anyway?"
+msgstr "Visi atlasītie dati tiks izdzēsti. Dažu informāciju pēc tam nevarēs atjaunot no klientiem. Vai tomēr turpināt?"
+
+msgctxt "#19187"
+msgid "Clearing data."
+msgstr "Dzēš datus."
+
+msgctxt "#19188"
+msgid "All guide data will be cleared. Are you sure?"
+msgstr "Visi gida dati tiks izdzēsti. Vai tiešām vēlaties turpināt?"
+
+msgctxt "#19193"
+msgid "The channel scan can't be started."
+msgstr "Kanālu meklēšanu nevar sākt."
+
+msgctxt "#19196"
+msgid "PVR client specific actions"
+msgstr "PVR klienta īpašās darbības"
+
+msgctxt "#19239"
+msgid "Creating PVR clients"
+msgstr "Veido PVR klientus"
+
+msgctxt "#19263"
+msgid "Could not update the timer."
+msgstr "Neizdevās atjaunināt taimeri."
+
+msgctxt "#19272"
+msgid "To use PVR you need to install, enable and configure a PVR add-on. Please visit http://kodi.wiki/view/PVR to learn more."
+msgstr "Lai izmantotu PVR, jums jāinstalē, jāiespējo un jākonfigurē PVR pielikums. Lai uzzinātu vairāk, apmeklējiet http://kodi.wiki/view/PVR."
+
+msgctxt "#19280"
+msgid "Client specific settings"
+msgstr "Klienta īpašie iestatījumi"
+
+msgctxt "#19293"
+msgid "Remove all deleted recordings from trash? This operation cannot be reverted."
+msgstr "Vai noņemt visus izdzēstos ierakstus no atkritnes? Šo darbību nevar atsaukt."
+
+msgctxt "#19294"
+msgid "Remove this deleted recording from trash? This operation cannot be reverted."
+msgstr "Vai noņemt šo izdzēsto ierakstu no atkritnes? Šo darbību nevar atsaukt."
+
+msgctxt "#19300"
+msgid "Vertical channels, no group selector"
+msgstr "Vertikāli kanāli, bez grupas atlasītāja"
+
+msgctxt "#19301"
+msgid "Horizontal channels, no group selector"
+msgstr "Horizontāli kanāli, bez grupas atlasītāja"
+
+msgctxt "#19302"
+msgid "Do you want to record the selected programme or to switch to the current programme?"
+msgstr "Vai vēlaties ierakstīt atlasīto programmu vai pārslēgties uz pašreizējo programmu?"
+
+msgctxt "#19305"
+msgid "Deleted missed PVR reminder for '{0:s}' on channel '{1:s}' at '{2:s}'"
+msgstr "Izdzēsts nokavētais PVR atgādinājums '{0:s}' kanālā '{1:s}' plkst. '{2:s}'"
+
+msgctxt "#19306"
+msgid "Deleted missed PVR reminder for channel '{0:s}' at '{1:s}'"
+msgstr "Izdzēsts nokavētais PVR atgādinājums kanālā '{0:s}' plkst. '{1:s}'"
+
+msgctxt "#19307"
+msgid "Reminder for [B]{0:s}[/B] on channel [B]{1:s}[/B] at [B]{2:s}[/B]."
+msgstr "Atgādinājums par [B]{0:s}[/B] kanālā [B]{1:s}[/B] plkst. [B]{2:s}[/B]."
+
+msgctxt "#19308"
+msgid "Reminder for channel [B]{0:s}[/B] at [B]{1:s}[/B]."
+msgstr "Atgādinājums par kanālu [B]{0:s}[/B] plkst. [B]{1:s}[/B]."
+
+msgctxt "#19309"
+msgid "(Auto-close of this reminder will schedule a recording...)"
+msgstr "(Šim atgādinājumam automātiski aizveroties, tiks ieplānots ieraksts...)"
+
+msgctxt "#19310"
+msgid "Scheduled recording for auto-closed PVR reminder for '{0:s}' on channel '{1:s}' at '{2:s}'"
+msgstr "Ieplānots ieraksts automātiski aizvērtam PVR atgādinājumam '{0:s}' kanālā '{1:s}' plkst. '{2:s}'"
+
+msgctxt "#19311"
+msgid "Scheduled recording for auto-closed PVR reminder for channel '{0:s}' at '{1:s}'"
+msgstr "Ieplānots ieraksts automātiski aizvērtam PVR atgādinājumam kanālam '{0:s}' plkst. '{1:s}'"
+
+msgctxt "#19312"
+msgid "PVR reminder"
+msgstr "PVR atgādinājums"
+
+msgctxt "#19313"
+msgid "Automatically close reminder popup after"
+msgstr "Automātiski aizvērt atgādinājuma uznirstošo logu pēc"
+
+msgctxt "#19314"
+msgid "Schedule recording when auto-closing the reminder popup"
+msgstr "Ieplānot ierakstu, automātiski aizverot atgādinājuma uznirstošo logu"
+
+msgctxt "#19315"
+msgid "Backend order"
+msgstr "Galasistēmas kārtība"
+
+msgctxt "#19316"
+msgid "Start group channel numbers from 1"
+msgstr "Sākt grupas kanālu numurus no 1"
+
+msgctxt "#19317"
+msgid "12 hours back"
+msgstr "12 stundas atpakaļ"
+
+msgctxt "#19318"
+msgid "12 hours forward"
+msgstr "12 stundas uz priekšu"
+
+msgctxt "#19319"
+msgid "Previous group"
+msgstr "Iepriekšējā grupa"
+
+msgctxt "#19320"
+msgid "Next group"
+msgstr "Nākamā grupa"
+
+msgctxt "#19321"
+msgid "Group selector"
+msgstr "Grupas atlasītājs"
+
+msgctxt "#19322"
+msgid "First channel"
+msgstr "Pirmais kanāls"
+
+msgctxt "#19323"
+msgid "Playing channel"
+msgstr "Atskaņojamais kanāls"
+
+msgctxt "#19324"
+msgid "Last channel"
+msgstr "Pēdējais kanāls"
+
+msgctxt "#19325"
+msgid "Programme"
+msgstr "Programma"
+
+msgctxt "#19326"
+msgid "Navigate..."
+msgstr "Pārvietoties..."
+
+msgctxt "#19327"
+msgid "Delete watched"
+msgstr "Dzēst noskatītos"
+
+msgctxt "#19328"
+msgid "Delete all watched recordings in this folder?"
+msgstr "Vai dzēst visus šajā mapē esošos noskatītos ierakstus?"
+
+msgctxt "#19329"
+msgid "Allow backend channel numbers with more than one PVR add-on"
+msgstr "Atļaut galasistēmas kanālu numurus ar vairāk nekā vienu PVR pielikumu"
+
+msgctxt "#19330"
+msgid "Switch to channel when auto-closing the reminder popup"
+msgstr "Pārslēgties uz kanālu, automātiski aizverot atgādinājuma uznirstošo logu"
+
+msgctxt "#19331"
+msgid "(Auto-close of this reminder will switch to channel...)"
+msgstr "(Šim atgādinājumam automātiski aizveroties, tiks pārslēgts uz kanālu...)"
+
+msgctxt "#19332"
+msgid "Switched to channel for auto-closed PVR reminder for '{0:s}' on channel '{1:s}' at '{2:s}'"
+msgstr "Pārslēgts uz kanālu automātiski aizvērtam PVR atgādinājumam '{0:s}' kanālā '{1:s}' plkst. '{2:s}'"
+
+msgctxt "#19333"
+msgid "Switched to channel for auto-closed PVR reminder for channel '{0:s}' at '{1:s}'"
+msgstr "Pārslēgts uz kanālu automātiski aizvērtam PVR atgādinājumam kanālam '{0:s}' plkst. '{1:s}'"
+
+msgctxt "#19334"
+msgid "Providers"
+msgstr "Piegādātāji"
+
+msgctxt "#19335"
+msgid "New search..."
+msgstr "Jauna meklēšana..."
+
+msgctxt "#19336"
+msgid "Edit search..."
+msgstr "Labot meklēšanu..."
+
+msgctxt "#19337"
+msgid "Saved searches"
+msgstr "Saglabātās meklēšanas"
+
+msgctxt "#19338"
+msgid "Delete this saved search?"
+msgstr "Vai dzēst šo saglabāto meklēšanu?"
+
+msgctxt "#19339"
+msgid "Ignore finished broadcasts"
+msgstr "Ignorēt beigušās pārraides"
+
+msgctxt "#19340"
+msgid "Ignore future broadcasts"
+msgstr "Ignorēt turpmākās pārraides"
+
+msgctxt "#19341"
+msgid "Save the current search?"
+msgstr "Vai saglabāt pašreizējo meklēšanu?"
+
+msgctxt "#19342"
+msgid "[not saved]"
+msgstr "[nav saglabāta]"
+
+msgctxt "#19343"
+msgid "[saved]"
+msgstr "[saglabāta]"
+
+msgctxt "#19344"
+msgid "Do you want to set a reminder for the selected programme or to switch to the current programme?"
+msgstr "Vai vēlaties iestatīt atgādinājumu par atlasīto programmu vai pārslēgties uz pašreizējo programmu?"
+
+msgctxt "#19345"
+msgid "PVR client add-ons"
+msgstr "PVR klienta pielikumi"
+
+msgctxt "#19346"
+msgid "Display and manage available PVR client add-ons."
+msgstr "Rādīt un pārvaldīt pieejamos PVR klienta pielikumus."
+
+msgctxt "#19347"
+msgid "None of the active PVR clients provide client-specific settings."
+msgstr "Neviens no aktīvajiem PVR klientiem nesniedz klienta īpašos iestatījumus."
+
+msgctxt "#19349"
+msgid "User preference"
+msgstr "Lietotāja izvēle"
+
+msgctxt "#19350"
+msgid "Use channel group order from backend(s)"
+msgstr "Izmantot kanālu grupu kārtību no galasistēmas(-ām)"
+
+msgctxt "#19351"
+msgid "Catchup / Video On Demand"
+msgstr "Atkārtojumi / Video pēc pieprasījuma"
+
+msgctxt "#19352"
+msgid "Play next programme automatically"
+msgstr "Automātiski atskaņot nākamo programmu"
+
+msgctxt "#19353"
+msgid "Play programmes from here"
+msgstr "Atskaņot programmas no šejienes"
+
+msgctxt "#19354"
+msgid "Play only this programme"
+msgstr "Atskaņot tikai šo programmu"
+
+msgctxt "#19355"
+msgid "Duplicate"
+msgstr "Dublēt"
+
+msgctxt "#19356"
+msgid "Copy of '{0:s}'"
+msgstr "'{0:s}' kopija"
+
+msgctxt "#19357"
+msgid "Delete recording"
+msgstr "Dzēst ierakstu"
+
+msgctxt "#19584"
+msgid "Jazz"
+msgstr "Džezs"
+
+msgctxt "#19690"
+msgid "PVR has scheduled a reminder for '{0:s}' on channel '{1:s}' in {2:s}."
+msgstr "PVR ir ieplānojis atgādinājumu par '{0:s}' kanālā '{1:s}' pēc {2:s}."
+
+msgctxt "#20192"
+msgid "Fetch additional information during updates"
+msgstr "Atjaunināšanas laikā iegūt papildu informāciju"
+
+msgctxt "#20193"
+msgid "Default provider for album information"
+msgstr "Noklusējuma piegādātājs albumu informācijai"
+
+msgctxt "#20194"
+msgid "Default provider for artist information"
+msgstr "Noklusējuma piegādātājs informācijai par izpildītājiem"
+
+msgctxt "#20195"
+msgid "Change information provider"
+msgstr "Mainīt informācijas piegādātāju"
+
+msgctxt "#20199"
+msgid "Downloading artist information failed"
+msgstr "Neizdevās lejupielādēt informāciju par izpildītāju"
+
+msgctxt "#20220"
+msgid "Prefer online information"
+msgstr "Dot priekšroku tiešsaistes informācijai"
+
+msgctxt "#20222"
+msgid "Look for external subtitles"
+msgstr "Meklēt ārējos subtitrus"
+
+msgctxt "#20225"
+msgid "Where no local album cover exists, online art will be used. Where neither is available, cover images embedded in music files will be used"
+msgstr "Ja nav vietējā albuma vāka, tiks izmantots tiešsaistes attēls. Ja nav neviena, tiks izmantoti mūzikas failos iegultie vāku attēli"
+
+msgctxt "#20226"
+msgid "Movie set information folder"
+msgstr "Filmu kopuma informācijas mape"
+
+msgctxt "#20228"
+msgid "Use artist sortname when sorting by artist"
+msgstr "Kārtojot pēc izpildītāja, izmantot izpildītāja kārtošanas nosaukumu"
+
+msgctxt "#20326"
+msgid "Do you want reset the calibration to their defaults for \"{0:s}\" resolution?"
+msgstr "Vai vēlaties atiestatīt kalibrēšanu uz noklusējumu izšķirtspējai \"{0:s}\"?"
+
+msgctxt "#20327"
+msgid "Current value: {}"
+msgstr "Pašreizējā vērtība: {}"
+
+msgctxt "#20340"
+msgid "Do you want to remove all items within this path from your library?"
+msgstr "Vai vēlaties noņemt no bibliotēkas visus vienumus, kas atrodas šajā ceļā?"
+
+msgctxt "#20355"
+msgid "Loading information for episodes in directory"
+msgstr "Ielādē informāciju par sērijām direktorijā"
+
+msgctxt "#20402"
+msgid "Download actor thumbnails"
+msgstr "Lejupielādēt aktieru sīktēlus"
+
+msgctxt "#20407"
+msgid "Information provider settings"
+msgstr "Informācijas piegādātāju iestatījumi"
+
+msgctxt "#20426"
+msgid "Export to a single file or separate files per entry?"
+msgstr "Eksportēt vienā failā vai atsevišķos failos katram ierakstam?"
+
+msgctxt "#20433"
+msgid "Extract video information from files"
+msgstr "Izgūt video informāciju no failiem"
+
+msgctxt "#20444"
+msgid "Add to library"
+msgstr "Pievienot bibliotēkai"
+
+msgctxt "#20447"
+msgid "Do you want to add the media from this source to your library?"
+msgstr "Vai vēlaties pievienot šī avota medijus savai bibliotēkai?"
+
+msgctxt "#20456"
+msgid "Flatten hierarchy"
+msgstr "Saplacināt hierarhiju"
+
+msgctxt "#20458"
+msgid "Show movie sets"
+msgstr "Rādīt filmu kopumus"
+
+msgctxt "#20470"
+msgid "Include sets containing a single movie"
+msgstr "Iekļaut kopumus, kuros ir tikai viena filma"
+
+msgctxt "#20472"
+msgid "Show all performers for music videos"
+msgstr "Rādīt visus mūzikas video izpildītājus"
+
+msgctxt "#20473"
+msgid "Premiered"
+msgstr "Pirmizrāde"
+
+msgctxt "#20474"
+msgid "HDR type"
+msgstr "HDR veids"
+
+msgctxt "#20475"
+msgid "Has multiple versions"
+msgstr "Ir vairākas versijas"
+
+msgctxt "#20476"
+msgid "Has video extras"
+msgstr "Ir video papildmateriāli"
+
+msgctxt "#20477"
+msgid "Do you want to create the new profile in a custom directory?"
+msgstr "Vai vēlaties izveidot jauno profilu pielāgotā direktorijā?"
+
+msgctxt "#20478"
+msgid "DV profile"
+msgstr "DV profils"
+
+msgctxt "#20479"
+msgid "Watched Mode"
+msgstr "Skatīšanās režīms"
+
+msgctxt "#21331"
+msgid "New media detected"
+msgstr "Atklāts jauns medijs"
+
+msgctxt "#21332"
+msgid "Browse videos"
+msgstr "Pārlūkot video"
+
+msgctxt "#21333"
+msgid "Browse music"
+msgstr "Pārlūkot mūziku"
+
+msgctxt "#21334"
+msgid "Browse pictures"
+msgstr "Pārlūkot attēlus"
+
+msgctxt "#21335"
+msgid "Browse files"
+msgstr "Pārlūkot failus"
+
+msgctxt "#21340"
+msgid "Auto-update"
+msgstr "Automātiska atjaunināšana"
+
+msgctxt "#21341"
+msgid "No updates available"
+msgstr "Atjauninājumu nav"
+
+msgctxt "#21342"
+msgid "There are currently no versions available for this add-on."
+msgstr "Šobrīd šim pielikumam nav pieejamu versiju."
+
+msgctxt "#21343"
+msgid "Use video tags"
+msgstr "Izmantot video tagus"
+
+msgctxt "#21344"
+msgid "Enable to use embedded tags in mp4 or mkv files for library metadata. Will prevent scrapers from operating correctly."
+msgstr "Iespējojiet, lai bibliotēkas metadatiem izmantotu mp4 vai mkv failos iegultos tagus. Tas neļaus skrāperiem darboties pareizi."
+
+msgctxt "#21345"
+msgid "Uncategorized"
+msgstr "Bez kategorijas"
+
+msgctxt "#21346"
+msgid "Extension: \"{0:s}\""
+msgstr "Paplašinājums: \"{0:s}\""
+
+msgctxt "#21347"
+msgid "MIME type: \"{0:s}\""
+msgstr "MIME veids: \"{0:s}\""
+
+msgctxt "#21348"
+msgid "Special {0:d} - {1:s}"
+msgstr "Īpašais {0:d} - {1:s}"
+
+msgctxt "#21349"
+msgid "Episode {0:d} - {1:s}"
+msgstr "Sērija {0:d} - {1:s}"
+
+msgctxt "#21350"
+msgid "Special"
+msgstr "Īpašais"
+
+msgctxt "#21358"
+msgid "Enable UPnP support"
+msgstr "Iespējot UPnP atbalstu"
+
+msgctxt "#21360"
+msgid "Share my libraries"
+msgstr "Kopīgot manas bibliotēkas"
+
+msgctxt "#21363"
+msgid "Episode bookmark created"
+msgstr "Sērijas grāmatzīme izveidota"
+
+msgctxt "#21368"
+msgid "Override subtitles fonts"
+msgstr "Aizstāt subtitru fontus"
+
+msgctxt "#21382"
+msgid "Show \"Add source\" buttons"
+msgstr "Rādīt pogas \"Pievienot avotu\""
+
+msgctxt "#21398"
+msgid "between"
+msgstr "starp"
+
+msgctxt "#21412"
+msgid "Information providers"
+msgstr "Informācijas piegādātāji"
+
+msgctxt "#21413"
+msgid "Default provider for movie information"
+msgstr "Noklusējuma piegādātājs filmu informācijai"
+
+msgctxt "#21414"
+msgid "Default provider for TV show information"
+msgstr "Noklusējuma piegādātājs TV pārraižu informācijai"
+
+msgctxt "#21415"
+msgid "Default provider for music video information"
+msgstr "Noklusējuma piegādātājs mūzikas video informācijai"
+
+msgctxt "#21416"
+msgid "Select first unwatched TV show season / episode"
+msgstr "Atlasīt pirmo neskatīto TV pārraides sezonu / sēriju"
+
+msgctxt "#21419"
+msgid "No information providers present"
+msgstr "Nav informācijas piegādātāju"
+
+msgctxt "#21433"
+msgid "Playlist name"
+msgstr "Spēļsaraksta nosaukums"
+
+msgctxt "#21452"
+msgid "Get more..."
+msgstr "Iegūt vairāk..."
+
+msgctxt "#21454"
+msgid "Source too slow"
+msgstr "Avots ir pārāk lēns"
+
+msgctxt "#21460"
+msgid "Position on screen"
+msgstr "Novietojums ekrānā"
+
+msgctxt "#21463"
+msgid "Bottom of screen"
+msgstr "Ekrāna apakšā"
+
+msgctxt "#21465"
+msgid "Top of screen"
+msgstr "Ekrāna augšā"
+
+msgctxt "#21466"
+msgid "When entering a TV show season or episode view automatically select the first unwatched season or episode.[CR][On first entry] The first unwatched item will be selected only when a view is entered for the first time.[CR][Always] The first unwatched item will be selected every time a view is entered."
+msgstr "Atverot TV pārraides sezonas vai sērijas skatu, automātiski atlasīt pirmo neskatīto sezonu vai sēriju.[CR][Pirmajā ieejā] Pirmais neskatītais vienums tiks atlasīts tikai tad, kad skats tiek atvērts pirmo reizi.[CR][Vienmēr] Pirmais neskatītais vienums tiks atlasīts katru reizi, kad skats tiek atvērts."
+
+msgctxt "#21471"
+msgid "On first entry"
+msgstr "Pirmajā ieejā"
+
+msgctxt "#21472"
+msgid "Include \"All seasons\" and \"Specials\""
+msgstr "Iekļaut \"Visas sezonas\" un \"Īpašie\""
+
+msgctxt "#21473"
+msgid "Whether or not to consider the items from \"All seasons\" and \"Specials\" in the unwatched item selection."
+msgstr "Vai neskatītā vienuma atlasē ņemt vērā vienumus no \"Visas sezonas\" un \"Īpašie\"."
+
+msgctxt "#21474"
+msgid "Neither"
+msgstr "Neviens"
+
+msgctxt "#21475"
+msgid "Both"
+msgstr "Abi"
+
+msgctxt "#21476"
+msgid "Just \"All seasons\""
+msgstr "Tikai \"Visas sezonas\""
+
+msgctxt "#21477"
+msgid "Just \"Specials\""
+msgstr "Tikai \"Īpašie\""
+
+msgctxt "#21479"
+msgid "Run"
+msgstr "Palaist"
+
+msgctxt "#21480"
+msgid "Use"
+msgstr "Izmantot"
+
+msgctxt "#21484"
+msgid "Show support"
+msgstr "Rādīt atbalstu"
+
+msgctxt "#21485"
+msgid "Supported file extensions and media types"
+msgstr "Atbalstītie failu paplašinājumi un mediju veidi"
+
+msgctxt "#21486"
+msgid "Episode {0:d}"
+msgstr "Sērija {0:d}"
+
+msgctxt "#21487"
+msgid "Episodes {0:d}-{1:d}"
+msgstr "Sērijas {0:d}-{1:d}"
+
+msgctxt "#21488"
+msgid "Season {0:d} Episode {1:d}"
+msgstr "Sezona {0:d} Sērija {1:d}"
+
+msgctxt "#21489"
+msgid "Season {0:d} Episodes {1:d}-{2:d}"
+msgstr "Sezona {0:d} Sērijas {1:d}-{2:d}"
+
+msgctxt "#21490"
+msgid "Specials"
+msgstr "Īpašie"
+
+msgctxt "#21803"
+msgid "File date / time"
+msgstr "Faila datums / laiks"
+
+msgctxt "#21807"
+msgid "Colour / B&W"
+msgstr "Krāsains / melnbalts"
+
+msgctxt "#21820"
+msgid "Date / Time"
+msgstr "Datums / laiks"
+
+msgctxt "#21844"
+msgid "XP comment"
+msgstr "XP komentārs"
+
+msgctxt "#21845"
+msgid "Scan to library"
+msgstr "Skenēt bibliotēkā"
+
+msgctxt "#21876"
+msgid "Original TX reference"
+msgstr "Sākotnējā TX atsauce"
+
+msgctxt "#21900"
+msgid "Born / Formed"
+msgstr "Dzimis / Audzis"
+
+msgctxt "#22021"
+msgid "Minimise black bars"
+msgstr "Samazināt melnās joslas"
+
+msgctxt "#22076"
+msgid "Default play action"
+msgstr "Noklusējuma atskaņošanas darbība"
+
+msgctxt "#22077"
+msgid "Ask if resumable"
+msgstr "Vaicāt, ja var atsākt"
+
+msgctxt "#22078"
+msgid "Resume"
+msgstr "Atsākt"
+
+msgctxt "#23050"
+msgid "Activate teletext"
+msgstr "Aktivizēt teletekstu"
+
+msgctxt "#23055"
+msgid "Scale teletext to 4:3"
+msgstr "Mērogot teletekstu uz 4:3"
+
+msgctxt "#24004"
+msgid "Recently updated"
+msgstr "Nesen atjaunināti"
+
+msgctxt "#24006"
+msgid "GUI sounds"
+msgstr "GUI skaņas"
+
+msgctxt "#24025"
+msgid "Context menus"
+msgstr "Konteksta izvēlnes"
+
+msgctxt "#24033"
+msgid "Install from repository"
+msgstr "Instalēt no krātuves"
+
+msgctxt "#24035"
+msgid "Image collections"
+msgstr "Attēlu kolekcijas"
+
+msgctxt "#24043"
+msgid "Available updates"
+msgstr "Pieejamie atjauninājumi"
+
+msgctxt "#24049"
+msgid "Add-on has been marked deprecated in repository."
+msgstr "Pielikums krātuvē ir atzīmēts kā novecojis."
+
+msgctxt "#24054"
+msgid "What's new"
+msgstr "Kas jauns"
+
+msgctxt "#24058"
+msgid "Checking dependencies..."
+msgstr "Pārbauda atkarības..."
+
+msgctxt "#24069"
+msgid "Versions"
+msgstr "Versijas"
+
+msgctxt "#24079"
+msgid "Installing add-on dependencies..."
+msgstr "Instalē pielikuma atkarības..."
+
+msgctxt "#24081"
+msgid "Helper add-ons"
+msgstr "Palīgpielikumi"
+
+msgctxt "#24084"
+msgid "Add-on installed"
+msgstr "Pielikums instalēts"
+
+msgctxt "#24085"
+msgid "Failed to install a dependency"
+msgstr "Neizdevās instalēt atkarību"
+
+msgctxt "#24087"
+msgid "All repositories"
+msgstr "Visas krātuves"
+
+msgctxt "#24088"
+msgid "Failed to install repository"
+msgstr "Neizdevās instalēt krātuvi"
+
+msgctxt "#24090"
+msgid "Lock add-on manager"
+msgstr "Bloķēt pielikumu pārvaldnieku"
+
+msgctxt "#24091"
+msgid "This add-on can't be disabled"
+msgstr "Šo pielikumu nevar izslēgt"
+
+msgctxt "#24092"
+msgid "Checking for add-on updates"
+msgstr "Pārbauda pielikumu atjauninājumus"
+
+msgctxt "#24094"
+msgid "Add-on disabled due to being marked broken in repository."
+msgstr "Pielikums izslēgts, jo krātuvē tas ir atzīmēts kā bojāts."
+
+msgctxt "#24095"
+msgid "Local package cache"
+msgstr "Vietējā pakotņu kešatmiņa"
+
+msgctxt "#24096"
+msgid "Add-on has been marked broken in repository."
+msgstr "Pielikums krātuvē ir atzīmēts kā bojāts."
+
+msgctxt "#24100"
+msgid "To use this feature you must download an add-on:"
+msgstr "Lai izmantotu šo funkciju, jums jālejupielādē pielikums:"
+
+msgctxt "#24112"
+msgid "Set languages to use when searching for subtitles.[CR]Note: Not all subtitle services will use all languages."
+msgstr "Iestatiet valodas, kas jāizmanto, meklējot subtitrus.[CR]Piezīme: ne visi subtitru pakalpojumi izmantos visas valodas."
+
+msgctxt "#24117"
+msgid "Select the service that will be used as default to search for TV show subtitles."
+msgstr "Atlasiet pakalpojumu, kas pēc noklusējuma tiks izmantots TV pārraižu subtitru meklēšanai."
+
+msgctxt "#24118"
+msgid "Default movie service"
+msgstr "Noklusējuma filmu pakalpojums"
+
+msgctxt "#24119"
+msgid "Select the service that will be used as default to search for movie subtitles."
+msgstr "Atlasiet pakalpojumu, kas pēc noklusējuma tiks izmantots filmu subtitru meklēšanai."
+
+msgctxt "#24122"
+msgid "Install all updates"
+msgstr "Instalēt visus atjauninājumus"
+
+msgctxt "#24130"
+msgid "Enable parsing for closed captions"
+msgstr "Iespējot slēgto parakstu atpazīšanu"
+
+msgctxt "#24131"
+msgid "Enable to parse for CC in video stream. Puts slightly more load on the CPU"
+msgstr "Iespējojiet, lai video plūsmā atpazītu slēgtos parakstus (CC). Nedaudz palielina procesora slodzi"
+
+msgctxt "#24132"
+msgid "Would you like to switch to this language?"
+msgstr "Vai vēlaties pārslēgties uz šo valodu?"
+
+msgctxt "#24133"
+msgid "Subtitle settings"
+msgstr "Subtitru iestatījumi"
+
+msgctxt "#24134"
+msgid "Download subtitle..."
+msgstr "Lejupielādēt subtitrus..."
+
+msgctxt "#24135"
+msgid "To use this feature you must enable an add-on:"
+msgstr "Lai izmantotu šo funkciju, jums jāiespējo pielikums:"
+
+msgctxt "#24137"
+msgid "Install auto updates only"
+msgstr "Instalēt tikai automātiskos atjauninājumus"
+
+msgctxt "#24145"
+msgid "Video library scanner"
+msgstr "Video bibliotēkas skeneris"
+
+msgctxt "#24146"
+msgid "Music library scanner"
+msgstr "Mūzikas bibliotēkas skeneris"
+
+msgctxt "#24150"
+msgid "Database migration in progress - please wait"
+msgstr "Notiek datubāzes migrācija - lūdzu, gaidiet"
+
+msgctxt "#24152"
+msgid "The add-on is not compatible with this version of Kodi."
+msgstr "Pielikums nav saderīgs ar šo Kodi versiju."
+
+msgctxt "#24153"
+msgid "Enable to make the Siri remote match the normal Apple tvOS behavior"
+msgstr "Iespējojiet, lai Siri tālvadības pults darbotos kā parasti Apple tvOS"
+
+msgctxt "#24154"
+msgid "Consider Siri remote in idle state after N seconds"
+msgstr "Uzskatīt Siri tālvadības pulti par dīkstāvē pēc N sekundēm"
+
+msgctxt "#24155"
+msgid "Time to wait before considering the Siri remote in idle state"
+msgstr "Laiks, kas jāgaida, pirms Siri tālvadības pults tiek uzskatīta par dīkstāvē"
+
+msgctxt "#24156"
+msgid "30 Seconds"
+msgstr "30 sekundes"
+
+msgctxt "#24157"
+msgid "60 Seconds"
+msgstr "60 sekundes"
+
+msgctxt "#24158"
+msgid "90 Seconds"
+msgstr "90 sekundes"
+
+msgctxt "#24159"
+msgid "120 Seconds"
+msgstr "120 sekundes"
+
+msgctxt "#24160"
+msgid "Ignore first tap/swipe/pan of the Siri remote after a period of inactivity"
+msgstr "Ignorēt pirmo Siri tālvadības pults pieskārienu/pavilkšanu/panoramēšanu pēc dīkstāves perioda"
+
+msgctxt "#24161"
+msgid "This prevents you from accidental tap/swipe/pan action when you grab the remote in your hand"
+msgstr "Tas novērš nejaušu pieskāriena/pavilkšanas/panoramēšanas darbību, kad paņemat tālvadības pulti rokā"
+
+msgctxt "#24162"
+msgid "Use Kodi virtual keyboard"
+msgstr "Izmantot Kodi virtuālo tastatūru"
+
+msgctxt "#24163"
+msgid "The higher the value, the more sensitive the pan gesture"
+msgstr "Jo augstāka vērtība, jo jutīgāka panoramēšanas kustība"
+
+msgctxt "#24164"
+msgid "Add-on \"{0:s}\" broken"
+msgstr "Pielikums \"{0:s}\" bojāts"
+
+msgctxt "#24165"
+msgid "Add-on marked as broken with following note:[CR][B][I]{0:s}[/I][/B][CR][CR]Do you want to enable?"
+msgstr "Pielikums atzīmēts kā bojāts ar šādu piezīmi:[CR][B][I]{0:s}[/I][/B][CR][CR]Vai vēlaties to iespējot?"
+
+msgctxt "#24166"
+msgid "Add-on \"{0:s}\" deprecated"
+msgstr "Pielikums \"{0:s}\" novecojis"
+
+msgctxt "#24167"
+msgid "Add-on marked as deprecated with following note:[CR][B][I]{0:s}[/I][/B][CR][CR]Do you want to enable?"
+msgstr "Pielikums atzīmēts kā novecojis ar šādu piezīmi:[CR][B][I]{0:s}[/I][/B][CR][CR]Vai vēlaties to iespējot?"
+
+msgctxt "#24168"
+msgid "Deprecated: {0:s}"
+msgstr "Novecojis: {0:s}"
+
+msgctxt "#24170"
+msgid "Deprecated"
+msgstr "Novecojis"
+
+msgctxt "#24180"
+msgid "Minimum: {0:s}{3:s}"
+msgstr "Minimums: {0:s}{3:s}"
+
+msgctxt "#24181"
+msgid "Minimum: {0:s} => Install: {2:s}{3:s}"
+msgstr "Minimums: {0:s} => Instalēt: {2:s}{3:s}"
+
+msgctxt "#24182"
+msgid "Minimum: {0:s} / Installed: {1:s}{3:s}"
+msgstr "Minimums: {0:s} / Instalēts: {1:s}{3:s}"
+
+msgctxt "#24183"
+msgid "Minimum: {0:s} / Installed: {1:s} => Update to: {2:s}{3:s}"
+msgstr "Minimums: {0:s} / Instalēts: {1:s} => Atjaunināt uz: {2:s}{3:s}"
+
+msgctxt "#24184"
+msgid " (optional)"
+msgstr " (neobligāts)"
+
+msgctxt "#24185"
+msgid "Minimum: {0:s} / Not available{3:s}"
+msgstr "Minimums: {0:s} / Nav pieejams{3:s}"
+
+msgctxt "#24186"
+msgid "Connecting to database - please wait"
+msgstr "Savienojas ar datubāzi - lūdzu, gaidiet"
+
+msgctxt "#24187"
+msgid "Failed to initialise databases - exiting in {} seconds."
+msgstr "Neizdevās inicializēt datubāzes - aizvēršana pēc {} sekundēm."
+
+msgctxt "#24991"
+msgid "Could not connect to repository."
+msgstr "Nevarēja izveidot savienojumu ar krātuvi."
+
+msgctxt "#24993"
+msgid "Information providers"
+msgstr "Informācijas piegādātāji"
+
+msgctxt "#24995"
+msgid "Orphaned"
+msgstr "Bez vecāka"
+
+msgctxt "#24996"
+msgid "Manage dependencies"
+msgstr "Pārvaldīt atkarības"
+
+msgctxt "#24997"
+msgid "Look and feel"
+msgstr "Izskats un darbība"
+
+msgctxt "#25011"
+msgid "Commercial"
+msgstr "Reklāma"
+
+msgctxt "#25012"
+msgid "Auto-skip off"
+msgstr "Automātiskā izlaišana izslēgta"
+
+msgctxt "#25013"
+msgid "Auto-skip on"
+msgstr "Automātiskā izlaišana ieslēgta"
+
+msgctxt "#25016"
+msgid "No valid movie playlist has been found."
+msgstr "Nav atrasts derīgs filmas atskaņošanas saraksts."
+
+msgctxt "#25017"
+msgid "No valid episode playlist has been found."
+msgstr "Nav atrasts derīgs sērijas atskaņošanas saraksts."
+
+msgctxt "#25018"
+msgid "Automatic menu selection"
+msgstr "Automātiska izvēlnes atlase"
+
+msgctxt "#25019"
+msgid "Kb/s"
+msgstr "Kb/s"
+
+msgctxt "#25020"
+msgid "Mb/s"
+msgstr "Mb/s"
+
+msgctxt "#25021"
+msgid "used by {0:s}"
+msgstr "izmanto {0:s}"
+
+msgctxt "#25022"
+msgid "used by movie"
+msgstr "izmanto filma"
+
+msgctxt "#25023"
+msgid "used by extra"
+msgstr "izmanto papildmateriāls"
+
+msgctxt "#29802"
+msgid "Passthrough audio in use"
+msgstr "Tiek izmantots audio tranzīts"
+
+msgctxt "#29803"
+msgid "BD-J menu error"
+msgstr "BD-J izvēlnes kļūda"
+
+msgctxt "#29804"
+msgid "There was an error encountered loading Java, so BD-J menus will not be functional at this time. BD-J menus require the Java Runtime Environment so make sure this is installed and functioning on your system."
+msgstr "Ielādējot Java, radās kļūda, tāpēc BD-J izvēlnes šobrīd nedarbosies. BD-J izvēlnēm nepieciešama Java Runtime Environment, tāpēc pārliecinieties, ka tā ir instalēta un darbojas jūsu sistēmā."
+
+msgctxt "#29805"
+msgid "This Blu-ray disc (or file) is encrypted and can't be played."
+msgstr "Šis Blu-ray disks (vai fails) ir šifrēts, un to nevar atskaņot."
+
+msgctxt "#29900"
+msgid "RadioText Plus info"
+msgstr "RadioText Plus informācija"
+
+msgctxt "#29901"
+msgid "Band"
+msgstr "Grupa"
+
+msgctxt "#29903"
+msgid "Composer"
+msgstr "Komponists"
+
+msgctxt "#29905"
+msgid "Conductor"
+msgstr "Diriģents"
+
+msgctxt "#29906"
+msgid "Moderator"
+msgstr "Vadītājs"
+
+msgctxt "#29908"
+msgid "Program"
+msgstr "Pārraide"
+
+msgctxt "#29910"
+msgid "Phone"
+msgstr "Tālrunis"
+
+msgctxt "#29911"
+msgid "EMail"
+msgstr "E-pasts"
+
+msgctxt "#29912"
+msgid "SMS"
+msgstr "SMS"
+
+msgctxt "#29913"
+msgid "Hotline"
+msgstr "Uzziņu tālrunis"
+
+msgctxt "#29914"
+msgid "Website"
+msgstr "Vietne"
+
+msgctxt "#29916"
+msgid "News"
+msgstr "Ziņas"
+
+msgctxt "#29917"
+msgid "News local"
+msgstr "Vietējās ziņas"
+
+msgctxt "#29918"
+msgid "Sport"
+msgstr "Sports"
+
+msgctxt "#29919"
+msgid "Lottery"
+msgstr "Loterija"
+
+msgctxt "#29920"
+msgid "Stock"
+msgstr "Birža"
+
+msgctxt "#29921"
+msgid "Other"
+msgstr "Cits"
+
+msgctxt "#29922"
+msgid "Horoscope"
+msgstr "Horoskops"
+
+msgctxt "#29926"
+msgid "Adult hits"
+msgstr "Pieaugušo hiti"
+
+msgctxt "#29927"
+msgid "Spanish talk"
+msgstr "Spāņu valodas sarunas"
+
+msgctxt "#29928"
+msgid "Spanish music"
+msgstr "Spāņu mūzika"
+
+msgctxt "#29929"
+msgid "Hip hop"
+msgstr "Hiphops"
+
+msgctxt "#29930"
+msgid "Radio Traffic advisory message!"
+msgstr "Radio satiksmes brīdinājums!"
+
+msgctxt "#29931"
+msgid "Radio message"
+msgstr "Radio ziņojums"
+
+msgctxt "#29933"
+msgid "College"
+msgstr "Koledža"
+
+msgctxt "#29934"
+msgid "Personality"
+msgstr "Personība"
+
+msgctxt "#29935"
+msgid "Public"
+msgstr "Publisks"
+
+msgctxt "#29936"
+msgid "Soft music"
+msgstr "Maiga mūzika"
+
+msgctxt "#29937"
+msgid "Adult hits"
+msgstr "Pieaugušo hiti"
+
+msgctxt "#29938"
+msgid "Soft rock"
+msgstr "Maigais roks"
+
+msgctxt "#29939"
+msgid "Talk"
+msgstr "Sarunas"
+
+msgctxt "#29940"
+msgid "No programme type"
+msgstr "Nav programmas veida"
+
+msgctxt "#29941"
+msgid "News"
+msgstr "Ziņas"
+
+msgctxt "#29942"
+msgid "Current affairs"
+msgstr "Aktualitātes"
+
+msgctxt "#29944"
+msgid "Sport"
+msgstr "Sports"
+
+msgctxt "#29945"
+msgid "Education"
+msgstr "Izglītība"
+
+msgctxt "#29947"
+msgid "Culture"
+msgstr "Kultūra"
+
+msgctxt "#29948"
+msgid "Science"
+msgstr "Zinātne"
+
+msgctxt "#29949"
+msgid "Varied"
+msgstr "Dažādi"
+
+msgctxt "#29950"
+msgid "Pop music"
+msgstr "Popmūzika"
+
+msgctxt "#29951"
+msgid "Rock music"
+msgstr "Rokmūzika"
+
+msgctxt "#29952"
+msgid "Easy listening music"
+msgstr "Viegli klausāma mūzika"
+
+msgctxt "#29953"
+msgid "Light classical"
+msgstr "Vieglā klasika"
+
+msgctxt "#29954"
+msgid "Serious classical"
+msgstr "Nopietnā klasika"
+
+msgctxt "#29955"
+msgid "Other music"
+msgstr "Cita mūzika"
+
+msgctxt "#29957"
+msgid "Finance"
+msgstr "Finanses"
+
+msgctxt "#29958"
+msgid "Children's Programmes"
+msgstr "Bērnu programmas"
+
+msgctxt "#29959"
+msgid "Social Affairs"
+msgstr "Sabiedriskie jautājumi"
+
+msgctxt "#29961"
+msgid "Phone-in"
+msgstr "Zvani tiešraidē"
+
+msgctxt "#29962"
+msgid "Travel"
+msgstr "Ceļojumi"
+
+msgctxt "#29963"
+msgid "Leisure"
+msgstr "Atpūta"
+
+msgctxt "#29964"
+msgid "Jazz Music"
+msgstr "Džeza mūzika"
+
+msgctxt "#29965"
+msgid "Country Music"
+msgstr "Kantrimūzika"
+
+msgctxt "#29966"
+msgid "National Music"
+msgstr "Nacionālā mūzika"
+
+msgctxt "#29967"
+msgid "Oldies Music"
+msgstr "Senie hiti"
+
+msgctxt "#29968"
+msgid "Folk Music"
+msgstr "Tautas mūzika"
+
+msgctxt "#29970"
+msgid "Alarm Test"
+msgstr "Trauksmes tests"
+
+msgctxt "#29971"
+msgid "Alarm"
+msgstr "Trauksme"
+
+msgctxt "#29977"
+msgid "Classic rock music"
+msgstr "Klasiskā roka mūzika"
+
+msgctxt "#29978"
+msgid "Classical"
+msgstr "Klasika"
+
+msgctxt "#29979"
+msgid "Nostalgia"
+msgstr "Nostalģija"
+
+msgctxt "#29980"
+msgid "Enable RDS for radio channels"
+msgstr "Iespējot RDS radio kanāliem"
+
+msgctxt "#29981"
+msgid "RDS data can be used if present"
+msgstr "RDS datus var izmantot, ja tie ir pieejami"
+
+msgctxt "#29982"
+msgid "Message traffic advisory"
+msgstr "Satiksmes brīdinājuma ziņojums"
+
+msgctxt "#29983"
+msgid "RDS informs you about traffic advisory messages"
+msgstr "RDS informē jūs par satiksmes brīdinājuma ziņojumiem"
+
+msgctxt "#29984"
+msgid "Increase volume on traffic advisory"
+msgstr "Palielināt skaļumu satiksmes brīdinājuma laikā"
+
+msgctxt "#29985"
+msgid "If traffic advisory is send from RDS, volume is increased"
+msgstr "Ja RDS nosūta satiksmes brīdinājumu, skaļums tiek palielināts"
+
+msgctxt "#29987"
+msgid "Remixers"
+msgstr "Remiksētāji"
+
+msgctxt "#29988"
+msgid "Arrangers"
+msgstr "Aranžētāji"
+
+msgctxt "#29989"
+msgid "Composers"
+msgstr "Komponisti"
+
+msgctxt "#29990"
+msgid "Conductors"
+msgstr "Diriģenti"
+
+msgctxt "#29991"
+msgid "DJ Mixers"
+msgstr "DJ miksētāji"
+
+msgctxt "#29992"
+msgid "Lyricists"
+msgstr "Teksta autori"
+
+msgctxt "#29993"
+msgid "Orchestras"
+msgstr "Orķestri"
+
+msgctxt "#29994"
+msgid "Roles"
+msgstr "Lomas"
+
+msgctxt "#29995"
+msgid "{0:s} (Disc {1:s})"
+msgstr "{0:s} (Disks {1:s})"
+
+msgctxt "#33104"
+msgid "You have previously enabled the web interface without setting up a password. The web server has been disabled until you either explicitly allow this or set up authentication. Please review your settings."
+msgstr "Jūs iepriekš iespējojāt tīmekļa saskarni, neiestatot paroli. Tīmekļa serveris ir izslēgts, līdz jūs to skaidri atļausiet vai iestatīsiet autentifikāciju. Lūdzu, pārskatiet savus iestatījumus."
+
+msgctxt "#34008"
+msgid "When you need to enter some text, Kodi virtual keyboard will show up instead of the built-in tvOS keyboard"
+msgstr "Kad jums vajadzēs ievadīt tekstu, parādīsies Kodi virtuālā tastatūra, nevis iebūvētā tvOS tastatūra"
+
+msgctxt "#34009"
+msgid "Siri remote pan gesture horizontal sensitivity"
+msgstr "Siri tālvadības pults panoramēšanas žesta horizontālā jutība"
+
+msgctxt "#34010"
+msgid "Siri remote pan gesture vertical sensitivity"
+msgstr "Siri tālvadības pults panoramēšanas žesta vertikālā jutība"
+
+msgctxt "#34114"
+msgid "Include LFE when downmixing"
+msgstr "Iekļaut LFE, samazinot kanālu skaitu"
+
+msgctxt "#34115"
+msgid "If enabled, this setting will include lfe channel into the mixing when there is no dedicated LFE output channel available. This only makes sense for full range speakers."
+msgstr "Ja iespējots, šis iestatījums iekļaus LFE kanālu miksēšanā, ja nav pieejams īpašs LFE izvades kanāls. Tam ir jēga tikai pilna diapazona skaļruņiem."
+
+msgctxt "#34116"
+msgid "Off"
+msgstr "Izslēgts"
+
+msgctxt "#34117"
+msgid "50%"
+msgstr "50%"
+
+msgctxt "#34118"
+msgid "100%"
+msgstr "100%"
+
+msgctxt "#34220"
+msgid "HDR status"
+msgstr "HDR statuss"
+
+msgctxt "#34224"
+msgid "Tone mapping method"
+msgstr "Signāla kartēšanas metode"
+
+msgctxt "#34302"
+msgid "Failed to start AirPlay as it requires Zeroconf to be enabled."
+msgstr "Neizdevās startēt AirPlay, jo tam nepieciešams iespējots Zeroconf."
+
+msgctxt "#34303"
+msgid "Unable to stop Zeroconf. AirPlay and AirTunes depend on Zeroconf running."
+msgstr "Nevar apturēt Zeroconf. AirPlay un AirTunes ir atkarīgi no darbojoša Zeroconf."
+
+msgctxt "#35012"
+msgid "A new controller has been detected. Configuration can be done at any time in \"Settings -> System Settings -> Input\". Would you like to configure it now?"
+msgstr "Atklāts jauns kontrolieris. Konfigurēšanu var veikt jebkurā laikā sadaļā \"Iestatījumi -> Sistēmas iestatījumi -> Ievade\". Vai vēlaties to konfigurēt tagad?"
+
+msgctxt "#35017"
+msgid "Unable to configure controllers"
+msgstr "Nevar konfigurēt kontrolierus"
+
+msgctxt "#35018"
+msgid "Controller configuration depends on a disabled add-on. Would you like to enable it?"
+msgstr "Kontrolieru konfigurācija ir atkarīga no izslēgta pielikuma. Vai vēlaties to iespējot?"
+
+msgctxt "#35022"
+msgid "Nothing to map"
+msgstr "Nav ko piešķirt"
+
+msgctxt "#35048"
+msgid "View and configure peripheral add-ons."
+msgstr "Skatīt un konfigurēt perifērijas ierīču pielikumus."
+
+msgctxt "#35051"
+msgid "Test rumble"
+msgstr "Pārbaudīt vibrāciju"
+
+msgctxt "#35052"
+msgid "Activate the rumble motors of all controllers."
+msgstr "Aktivizēt visu kontrolieru vibrācijas motorus."
+
+msgctxt "#35053"
+msgid "Enable rumble for notifications"
+msgstr "Iespējot vibrāciju paziņojumiem"
+
+msgctxt "#35054"
+msgid "Activates controller rumble motors when a notification occurs."
+msgstr "Aktivizē kontrolieru vibrācijas motorus, kad parādās paziņojums."
+
+msgctxt "#35061"
+msgid "Would you like to reset this controller profile for all attached devices?"
+msgstr "Vai vēlaties atiestatīt šo kontroliera profilu visām pievienotajām ierīcēm?"
+
+msgctxt "#35062"
+msgid "All available controller profiles are installed."
+msgstr "Visi pieejamie kontrolieru profili ir instalēti."
+
+msgctxt "#35063"
+msgid "Configure attached controllers"
+msgstr "Konfigurēt pievienotos kontrolierus"
+
+msgctxt "#35064"
+msgid "Pair your controllers with the various input devices of different game systems."
+msgstr "Savienojiet savus kontrolierus ar dažādu spēļu sistēmu ievades ierīcēm."
+
+msgctxt "#35071"
+msgid "Racing wheel"
+msgstr "Stūre"
+
+msgctxt "#35072"
+msgid "Paddles"
+msgstr "Pedāļi"
+
+msgctxt "#35077"
+msgid "Analog sticks"
+msgstr "Analogie kursori"
+
+msgctxt "#35078"
+msgid "Left stick deadzone"
+msgstr "Kreisā kursora mirušā zona"
+
+msgctxt "#35079"
+msgid "Right stick deadzone"
+msgstr "Labā kursora mirušā zona"
+
+msgctxt "#35088"
+msgid "Power off controllers on exit"
+msgstr "Izejot izslēgt kontrolierus"
+
+msgctxt "#35089"
+msgid "Powers off any controller that supports it on exit."
+msgstr "Izejot izslēdz jebkuru kontrolieri, kas to atbalsta."
+
+msgctxt "#35100"
+msgid "Enable controller support"
+msgstr "Iespējot kontrolieru atbalstu"
+
+msgctxt "#35102"
+msgid "Disable controllers when this device is present"
+msgstr "Izslēgt kontrolierus, kad šī ierīce ir pieslēgta"
+
+msgctxt "#35106"
+msgid "Shoot offscreen"
+msgstr "Šaut ārpus ekrāna"
+
+msgctxt "#35107"
+msgid "Console switches"
+msgstr "Konsoles slēdži"
+
+msgctxt "#35109"
+msgid "Keypad"
+msgstr "Ciparu bloks"
+
+msgctxt "#35110"
+msgid "Ports"
+msgstr "Porti"
+
+msgctxt "#35111"
+msgid "Port Setup"
+msgstr "Portu iestatīšana"
+
+msgctxt "#35112"
+msgid "Port {0:s}"
+msgstr "Ports {0:s}"
+
+msgctxt "#35113"
+msgid "Select a Controller"
+msgstr "Atlasiet kontrolieri"
+
+msgctxt "#35114"
+msgid "Failed to change controller"
+msgstr "Neizdevās nomainīt kontrolieri"
+
+msgctxt "#35153"
+msgid "This allows the keyboard to emulate up to 8 game controllers. If disabled, the keyboard can still be used to control emulators like DOSBox which require a full keyboard."
+msgstr "Tas ļauj tastatūrai emulēt līdz 8 spēļu kontrolieriem. Ja izslēgts, tastatūru joprojām var izmantot tādu emulatoru kā DOSBox vadībai, kam nepieciešama pilna tastatūra."
+
+msgctxt "#35155"
+msgid "Set the number of players using the keyboard. This is intended for devices that use keyboard drivers, but you can also see how many people fit around a keyboard!"
+msgstr "Iestatiet tastatūru izmantojošo spēlētāju skaitu. Tas paredzēts ierīcēm, kas izmanto tastatūras draiverus, bet var arī paskatīties, cik cilvēku sēž ap tastatūru!"
+
+msgctxt "#35166"
+msgid "All keys"
+msgstr "Visi taustiņi"
+
+msgctxt "#35167"
+msgid "Single keys"
+msgstr "Atsevišķi taustiņi"
+
+msgctxt "#35168"
+msgid "Select key"
+msgstr "Atlasīt taustiņu"
+
+msgctxt "#35169"
+msgid "Press a key"
+msgstr "Nospiediet taustiņu"
+
+msgctxt "#35170"
+msgid "Press a key ({1:d})"
+msgstr "Nospiediet taustiņu ({1:d})"
+
+msgctxt "#35171"
+msgid "Mouse"
+msgstr "Pele"
+
+msgctxt "#35172"
+msgid "Players"
+msgstr "Spēlētāji"
+
+msgctxt "#35173"
+msgid "No controllers connected"
+msgstr "Nav pievienotu kontrolieru"
+
+msgctxt "#35200"
+msgid "ALL YOUR BASE ARE BELONG[CR]TO US"
+msgstr "ALL YOUR BASE ARE BELONG[CR]TO US"
+
+msgctxt "#35201"
+msgid "Gameplay"
+msgstr "Spēles gaita"
+
+msgctxt "#35202"
+msgid "Run the game in step with the display when their rates are close, and resample its sound to match. This avoids repeated frames and lowers input lag."
+msgstr "Palaist spēli sinhroni ar displeju, kad to frekvences ir tuvas, un pārveidot tās skaņas paraugu ņemšanas frekvenci. Tas novērš atkārtotus kadrus un samazina ievades aizkavi."
+
+msgctxt "#35203"
+msgid "Enable rewind (if supported)"
+msgstr "Iespējot attīšanu atpakaļ (ja atbalstīts)"
+
+msgctxt "#35207"
+msgid "Emulators"
+msgstr "Emulatori"
+
+msgctxt "#35208"
+msgid "Standalone games"
+msgstr "Atsevišķas spēles"
+
+msgctxt "#35209"
+msgid "Game resources"
+msgstr "Spēļu resursi"
+
+msgctxt "#35210"
+msgid "Failed to play game"
+msgstr "Neizdevās atskaņot spēli"
+
+msgctxt "#35212"
+msgid "This game isn't compatible with any available emulators."
+msgstr "Šī spēle nav saderīga ar nevienu pieejamu emulatoru."
+
+msgctxt "#35214"
+msgid "This game can only be played directly from a hard drive or partition. Compressed files must be extracted."
+msgstr "Šo spēli var spēlēt tikai tieši no cietā diska vai nodalījuma. Saspiestie faili jāizvelk."
+
+msgctxt "#35215"
+msgid "This game depends on a disabled add-on. Would you like to enable it?"
+msgstr "Šī spēle ir atkarīga no izslēgta pielikuma. Vai vēlaties to iespējot?"
+
+msgctxt "#35216"
+msgid "Support add-ons"
+msgstr "Atbalsta pielikumi"
+
+msgctxt "#35217"
+msgid "The savestate can only be loaded with \"{0:s}\". Erase savestate and continue?"
+msgstr "Saglabāto stāvokli var ielādēt tikai ar \"{0:s}\". Vai dzēst saglabāto stāvokli un turpināt?"
+
+msgctxt "#35218"
+msgid "Erase savestate"
+msgstr "Dzēst saglabāto stāvokli"
+
+msgctxt "#35219"
+msgid "The required files can't be found."
+msgstr "Nevar atrast nepieciešamos failus."
+
+msgctxt "#35220"
+msgid "Game providers"
+msgstr "Spēļu piegādātāji"
+
+msgctxt "#35224"
+msgid "Pause / Resume"
+msgstr "Pauze / Atsākt"
+
+msgctxt "#35225"
+msgid "Video filter"
+msgstr "Video filtrs"
+
+msgctxt "#35226"
+msgid "Advanced settings"
+msgstr "Papildu iestatījumi"
+
+msgctxt "#35227"
+msgid "Rotation"
+msgstr "Pagriešana"
+
+msgctxt "#35236"
+msgid "In this release, only controllers can be used to play games."
+msgstr "Šajā laidienā spēlēm var izmantot tikai kontrolierus."
+
+msgctxt "#35237"
+msgid "Square pixels"
+msgstr "Kvadrātveida pikseļi"
+
+msgctxt "#35238"
+msgid "Integer"
+msgstr "Vesels skaitlis"
+
+msgctxt "#35239"
+msgid "Integer (square pixels)"
+msgstr "Vesels skaitlis (kvadrātveida pikseļi)"
+
+msgctxt "#35240"
+msgid "The emulator \"{0:s}\" couldn't find {1:s}."
+msgstr "Emulators \"{0:s}\" nevarēja atrast {1:s}."
+
+msgctxt "#35241"
+msgid "The emulator \"{0:s}\" couldn't find files it needs, such as BIOS files."
+msgstr "Emulators \"{0:s}\" nevarēja atrast tam nepieciešamos failus, piemēram, BIOS failus."
+
+msgctxt "#35242"
+msgid "Maximum speed change"
+msgstr "Maksimālā ātruma izmaiņa"
+
+msgctxt "#35243"
+msgid "How far a game's own rate may be from the display's and still run in step with it. Its speed and sound change by up to this much."
+msgstr "Cik tālu spēles pašas frekvence drīkst atšķirties no displeja frekvences, lai tā joprojām darbotos sinhroni ar to. Tās ātrums un skaņa mainās ne vairāk kā par šo apmēru."
+
+msgctxt "#35249"
+msgid "Save / Load"
+msgstr "Saglabāt / Ielādēt"
+
+msgctxt "#35253"
+msgid "Enable autosave (if supported)"
+msgstr "Iespējot automātisko saglabāšanu (ja atbalstīts)"
+
+msgctxt "#35254"
+msgid "Save the game automatically during game play, if supported. Resume playing where you left off."
+msgstr "Automātiski saglabāt spēli spēles laikā, ja atbalstīts. Turpiniet spēlēt no vietas, kur apstājāties."
+
+msgctxt "#35256"
+msgid "Failed to install add-on."
+msgstr "Neizdevās instalēt pielikumu."
+
+msgctxt "#35260"
+msgid "Select savestate"
+msgstr "Atlasīt saglabāto stāvokli"
+
+msgctxt "#35262"
+msgid "Enter your RetroAchievements account username"
+msgstr "Ievadiet sava RetroAchievements konta lietotājvārdu"
+
+msgctxt "#35263"
+msgid "Enter your RetroAchievements account password"
+msgstr "Ievadiet sava RetroAchievements konta paroli"
+
+msgctxt "#35264"
+msgid "RetroAchievements"
+msgstr "RetroAchievements"
+
+msgctxt "#35265"
+msgid "Incorrect User/Password!"
+msgstr "Nepareizs lietotājvārds/parole!"
+
+msgctxt "#35266"
+msgid "Failed to contact server"
+msgstr "Neizdevās sazināties ar serveri"
+
+msgctxt "#35267"
+msgid "Invalid response from server"
+msgstr "Nederīga servera atbilde"
+
+msgctxt "#35268"
+msgid "Logged in"
+msgstr "Pieteicies"
+
+msgctxt "#35269"
+msgid "Toggle this setting to log in or out of RetroAchievements."
+msgstr "Pārslēdziet šo iestatījumu, lai pieteiktos RetroAchievements vai atteiktos no tā."
+
+msgctxt "#35270"
+msgid "Your account is not verified. Please check your email to complete your sign up."
+msgstr "Jūsu konts nav verificēts. Lūdzu, pārbaudiet savu e-pastu, lai pabeigtu reģistrāciju."
+
+msgctxt "#35272"
+msgid "Disc menu"
+msgstr "Diska izvēlne"
+
+msgctxt "#35273"
+msgid "Disc selection"
+msgstr "Diska izvēle"
+
+msgctxt "#35274"
+msgid "No disc"
+msgstr "Nav diska"
+
+msgctxt "#35275"
+msgid "Eject"
+msgstr "Izgrūst"
+
+msgctxt "#35276"
+msgid "Insert"
+msgstr "Ievietot"
+
+msgctxt "#35277"
+msgid "Resume game"
+msgstr "Atsākt spēli"
+
+msgctxt "#35278"
+msgid "The disc can't be ejected right now."
+msgstr "Disku pašlaik nevar izgrūst."
+
+msgctxt "#35279"
+msgid "The disc can't be inserted right now."
+msgstr "Disku pašlaik nevar ievietot."
+
+msgctxt "#35280"
+msgid "Select disc"
+msgstr "Atlasīt disku"
+
+msgctxt "#35281"
+msgid "Achievement Unlocked"
+msgstr "Sasniegums atbloķēts"
+
+msgctxt "#35282"
+msgid "Game mastered"
+msgstr "Spēle apgūta"
+
+msgctxt "#35283"
+msgid "Game completed"
+msgstr "Spēle pabeigta"
+
+msgctxt "#35284"
+msgid "{0:d} of {1:d} achievements unlocked"
+msgstr "Atbloķēti {0:d} no {1:d} sasniegumiem"
+
+msgctxt "#35285"
+msgid "Log in to RetroAchievements in Settings to use this feature."
+msgstr "Lai izmantotu šo funkciju, iestatījumos piesakieties RetroAchievements."
+
+msgctxt "#35286"
+msgid "This game doesn't support RetroAchievements"
+msgstr "Šī spēle neatbalsta RetroAchievements"
+
+msgctxt "#35287"
+msgid "Achievements"
+msgstr "Sasniegumi"
+
+msgctxt "#35288"
+msgid "{0:d}% complete"
+msgstr "{0:d}% pabeigts"
+
+msgctxt "#35289"
+msgid "Unlocked {0:s}"
+msgstr "Atbloķēts {0:s}"
+
+msgctxt "#35290"
+msgid "Common"
+msgstr "Parasts"
+
+msgctxt "#35291"
+msgid "Uncommon"
+msgstr "Neparasts"
+
+msgctxt "#35292"
+msgid "Rare"
+msgstr "Rets"
+
+msgctxt "#35293"
+msgid "Ultra rare"
+msgstr "Īpaši rets"
+
+msgctxt "#35294"
+msgid "{0:d} pts"
+msgstr "{0:d} p."
+
+msgctxt "#35295"
+msgid "Logged in as {0:s}"
+msgstr "Pieteicies kā {0:s}"
+
+msgctxt "#35296"
+msgid "Unlocks will be submitted when the connection returns."
+msgstr "Atbloķētie sasniegumi tiks iesniegti, kad savienojums atjaunosies."
+
+msgctxt "#35297"
+msgid "Pending unlocks have been submitted."
+msgstr "Gaidošie atbloķētie sasniegumi ir iesniegti."
+
+msgctxt "#35298"
+msgid "This savestate is compressed and can't be loaded by this version of Kodi."
+msgstr "Šis saglabātais stāvoklis ir saspiests, un šī Kodi versija to nevar ielādēt."
+
+msgctxt "#35299"
+msgid "Still looking this game up..."
+msgstr "Spēle joprojām tiek meklēta..."
+
+msgctxt "#35300"
+msgid "Kodi couldn't initialize {0:s} rendering for this game. This display supports {1:s}."
+msgstr "Kodi nevarēja inicializēt {0:s} renderēšanu šai spēlei. Šis displejs atbalsta {1:s}."
+
+msgctxt "#35301"
+msgid "Kodi couldn't initialize {0:s} rendering for this game on this display."
+msgstr "Kodi nevarēja inicializēt {0:s} renderēšanu šai spēlei šajā displejā."
+
+msgctxt "#35302"
+msgid "Earn achievements worth double points. Rewind, loading save states, slow motion and cheats are unavailable while this is on, and turning it on restarts the game."
+msgstr "Pelniet sasniegumus, kas vērti dubultpunktus. Kamēr šis ir ieslēgts, attīšana atpakaļ, saglabāto stāvokļu ielāde, palēninātā kustība un krāpšanās kodi nav pieejami, un tā ieslēgšana restartē spēli."
+
+msgctxt "#35303"
+msgid "Encore mode"
+msgstr "Atkārtotais režīms"
+
+msgctxt "#35304"
+msgid "Allow achievements you have already earned to be triggered again."
+msgstr "Ļaut atkārtoti aktivizēt jau pelnītos sasniegumus."
+
+msgctxt "#35305"
+msgid "{0:s} is not available"
+msgstr "{0:s} nav pieejams"
+
+msgctxt "#35306"
+msgid "Hardcore mode turned off. Achievements will be earned in casual mode."
+msgstr "Hardcore režīms izslēgts. Sasniegumi tiks pelnīti ierastajā režīmā."
+
+msgctxt "#35307"
+msgid "Subset completed"
+msgstr "Apakškopa pabeigta"
+
+msgctxt "#35308"
+msgid "Loading save states"
+msgstr "Saglabāto stāvokļu ielāde"
+
+msgctxt "#35309"
+msgid "Rewind"
+msgstr "Attīt atpakaļ"
+
+msgctxt "#35310"
+msgid "Manual"
+msgstr "Rokasgrāmata"
+
+msgctxt "#35320"
+msgid "Cheats"
+msgstr "Krāpšanās kodi"
+
+msgctxt "#35321"
+msgid "Cheats folder"
+msgstr "Krāpšanās kodu mape"
+
+msgctxt "#35322"
+msgid "Set a custom folder containing libretro cheats, or install cheats in the Add-on Manager."
+msgstr "Iestatiet pielāgotu mapi ar libretro krāpšanās kodiem vai instalējiet krāpšanās kodus pielikumu pārvaldniekā."
+
+msgctxt "#35323"
+msgid "No cheats found for this game"
+msgstr "Šai spēlei krāpšanās kodi nav atrasti"
+
+msgctxt "#35324"
+msgid "Cheat pack..."
+msgstr "Krāpšanās kodu pakotne..."
+
+msgctxt "#35325"
+msgid "Multiple cheat packs match this game. Choose one to load its cheats."
+msgstr "Šai spēlei atbilst vairākas krāpšanās kodu pakotnes. Izvēlieties vienu, lai ielādētu tās krāpšanās kodus."
+
+msgctxt "#35326"
+msgid "1 cheat enabled"
+msgstr "1 krāpšanās kods iespējots"
+
+msgctxt "#35327"
+msgid "{0:d} cheats enabled"
+msgstr "{0:d} krāpšanās kodi iespējoti"
+
+msgctxt "#35328"
+msgid "0 cheats available"
+msgstr "0 pieejamu krāpšanās kodu"
+
+msgctxt "#35331"
+msgid "Leaderboards"
+msgstr "Līderu saraksti"
+
+msgctxt "#35332"
+msgid "Leaderboards are read-only until this emulator is approved for hardcore mode"
+msgstr "Līderu saraksti ir tikai lasāmi, līdz šis emulators tiks apstiprināts hardcore režīmam"
+
+msgctxt "#35333"
+msgid "Sign in to RetroAchievements to see leaderboards"
+msgstr "Piesakieties RetroAchievements, lai redzētu līderu sarakstus"
+
+msgctxt "#35334"
+msgid "This game has no leaderboards"
+msgstr "Šai spēlei nav līderu sarakstu"
+
+msgctxt "#35335"
+msgid "Fastest time"
+msgstr "Ātrākais laiks"
+
+msgctxt "#35336"
+msgid "Longest time"
+msgstr "Ilgākais laiks"
+
+msgctxt "#35337"
+msgid "Lowest score"
+msgstr "Zemākais rezultāts"
+
+msgctxt "#35338"
+msgid "Highest score"
+msgstr "Augstākais rezultāts"
+
+msgctxt "#35339"
+msgid "{0:d} entries"
+msgstr "{0:d} ieraksti"
+
+msgctxt "#35340"
+msgid "Your rank: {0:d}"
+msgstr "Jūsu vieta: {0:d}"
+
+msgctxt "#35341"
+msgid "Not ranked"
+msgstr "Nav ierindots"
+
+msgctxt "#35342"
+msgid "Loading standings..."
+msgstr "Ielādē rezultātus..."
+
+msgctxt "#35343"
+msgid "The standings could not be loaded"
+msgstr "Rezultātus nevarēja ielādēt"
+
+msgctxt "#35344"
+msgid "Rank"
+msgstr "Vieta"
+
+msgctxt "#35345"
+msgid "Score"
+msgstr "Rezultāts"
+
+msgctxt "#35346"
+msgid "Yesterday"
+msgstr "Vakar"
+
+msgctxt "#35347"
+msgid "{0:d} days ago"
+msgstr "pirms {0:d} dienām"
+
+msgctxt "#35348"
+msgid "{0:d} months ago"
+msgstr "pirms {0:d} mēnešiem"
+
+msgctxt "#35349"
+msgid "{0:d} years ago"
+msgstr "pirms {0:d} gadiem"
+
+msgctxt "#35350"
+msgid "Your best"
+msgstr "Jūsu labākais"
+
+msgctxt "#35352"
+msgid "Last month"
+msgstr "Pagājušajā mēnesī"
+
+msgctxt "#35353"
+msgid "Last year"
+msgstr "Pagājušajā gadā"
+
+msgctxt "#35354"
+msgid "Leaderboard attempt started"
+msgstr "Līderu saraksta mēģinājums sākts"
+
+msgctxt "#35355"
+msgid "Leaderboard attempt failed"
+msgstr "Līderu saraksta mēģinājums neizdevās"
+
+msgctxt "#35356"
+msgid "Leaderboard attempt submitted"
+msgstr "Līderu saraksta mēģinājums iesniegts"
+
+msgctxt "#35357"
+msgid "Your rank: {0:d} of {1:d}"
+msgstr "Jūsu vieta: {0:d} no {1:d}"
+
+msgctxt "#35358"
+msgid "Your best is still {0:s}"
+msgstr "Jūsu labākais joprojām ir {0:s}"
+
+msgctxt "#35364"
+msgid "Challenge indicator"
+msgstr "Izaicinājuma indikators"
+
+msgctxt "#35365"
+msgid "Indicator"
+msgstr "Indikators"
+
+msgctxt "#35366"
+msgid "Show a challenge indicator in the corner of the screen while an achievement attempt is active."
+msgstr "Rādīt izaicinājuma indikatoru ekrāna stūrī, kamēr notiek sasnieguma mēģinājums."
+
+msgctxt "#35367"
+msgid "Scan to create a free RetroAchievements account"
+msgstr "Skenējiet, lai izveidotu bezmaksas RetroAchievements kontu"
+
+msgctxt "#35368"
+msgid "Earn achievements, track your progress and compare with other players."
+msgstr "Pelniet sasniegumus, sekojiet savam progresam un salīdziniet ar citiem spēlētājiem."
+
+msgctxt "#35369"
+msgid "Nobody has submitted an entry to this leaderboard yet"
+msgstr "Neviens vēl nav iesniedzis ierakstu šajā līderu sarakstā"
+
+msgctxt "#35370"
+msgid "The leaderboards could not be loaded"
+msgstr "Līderu sarakstus nevarēja ielādēt"
+
+msgctxt "#35371"
+msgid "Create a free account"
+msgstr "Izveidot bezmaksas kontu"
+
+msgctxt "#35372"
+msgid "{0} entry"
+msgstr "{0} ieraksts"
+
+msgctxt "#35373"
+msgid "{0} entries"
+msgstr "{0} ieraksti"
+
+msgctxt "#35374"
+msgid "Your entry"
+msgstr "Jūsu ieraksts"
+
+msgctxt "#35375"
+msgid "Submitted"
+msgstr "Iesniegts"
+
+msgctxt "#35376"
+msgid "Not submitted"
+msgstr "Nav iesniegts"
+
+msgctxt "#35377"
+msgid "You:"
+msgstr "Jūs:"
+
+msgctxt "#35505"
+msgid "Server is unreachable."
+msgstr "Serveris nav sasniedzams."
+
+msgctxt "#35506"
+msgid "Server does not respond properly."
+msgstr "Serveris neatbild pareizi."
+
+msgctxt "#35507"
+msgid "Server version is not compatible."
+msgstr "Servera versija nav saderīga."
+
+msgctxt "#35508"
+msgid "Access denied."
+msgstr "Piekļuve liegta."
+
+msgctxt "#35510"
+msgid "Default emulator"
+msgstr "Noklusējuma emulators"
+
+msgctxt "#35511"
+msgid "Current"
+msgstr "Pašreizējais"
+
+msgctxt "#35700"
+msgid "Hardcore mode"
+msgstr "Hardcore režīms"
+
+msgctxt "#35701"
+msgid "Slow motion"
+msgstr "Palēnināta kustība"
+
+msgctxt "#35702"
+msgid "Starting a hardcore session restarts the game. Any unsaved progress will be lost."
+msgstr "Hardcore sesijas sākšana restartē spēli. Nesaglabātais progress tiks zaudēts."
+
+msgctxt "#35703"
+msgid "Hardcore mode: {0:d} of {1:d} achievements unlocked"
+msgstr "Hardcore režīms: atbloķēti {0:d} no {1:d} sasniegumiem"
+
+msgctxt "#35710"
+msgid "Missable"
+msgstr "Var palaist garām"
+
+msgctxt "#35711"
+msgid "Achievement set"
+msgstr "Sasniegumu kopa"
+
+msgctxt "#35712"
+msgid "Beaten"
+msgstr "Pārvarēts"
+
+msgctxt "#35713"
+msgid "{0:d} of {1:d} to beat"
+msgstr "{0:d} no {1:d} līdz pārvarēšanai"
+
+msgctxt "#35714"
+msgid "Turned off"
+msgstr "Izslēgts"
+
+msgctxt "#35715"
+msgid "Main Set"
+msgstr "Galvenā kopa"
+
+msgctxt "#35718"
+msgid "Attempt active"
+msgstr "Mēģinājums aktīvs"
+
+msgctxt "#35719"
+msgid "Applies the next time you load the game."
+msgstr "Stājas spēkā nākamreiz, kad ielādēsiet spēli."
+
+msgctxt "#36000"
+msgid "Pulse-Eight CEC adapter"
+msgstr "Pulse-Eight CEC adapteris"
+
+msgctxt "#36007"
+msgid "Devices to power on during startup"
+msgstr "Ierīces, kas jāieslēdz startēšanas laikā"
+
+msgctxt "#36008"
+msgid "Devices to power off during shutdown"
+msgstr "Ierīces, kas jāizslēdz izslēgšanas laikā"
+
+msgctxt "#36009"
+msgid "Put devices in standby mode when activating the screensaver"
+msgstr "Pārslēgt ierīces gaidstāves režīmā, aktivizējot ekrānsaudzētāju"
+
+msgctxt "#36010"
+msgid "Wake devices when deactivating the screensaver"
+msgstr "Pamodināt ierīces, deaktivizējot ekrānsaudzētāju"
+
+msgctxt "#36013"
+msgid "CEC client device mode"
+msgstr "CEC klienta ierīces režīms"
+
+msgctxt "#36020"
+msgid "Switch source to this device on startup"
+msgstr "Startējot pārslēgt avotu uz šo ierīci"
+
+msgctxt "#36025"
+msgid "Send \"Inactive source\" command on shutdown"
+msgstr "Izslēdzot sūtīt komandu \"Inactive source\""
+
+msgctxt "#36026"
+msgid "Devices to also put in standby mode"
+msgstr "Ierīces, kuras arī jāpārslēdz gaidstāves režīmā"
+
+msgctxt "#36031"
+msgid "This user does not have permissions to open the CEC adapter"
+msgstr "Šim lietotājam nav atļaujas atvērt CEC adapteri"
+
+msgctxt "#36032"
+msgid "The port is busy. Only one program can access the CEC adapter"
+msgstr "Ports ir aizņemts. CEC adapterim vienlaikus var piekļūt tikai viena programma"
+
+msgctxt "#36033"
+msgid "Action when switching to another source"
+msgstr "Darbība, pārslēdzoties uz citu avotu"
+
+msgctxt "#36036"
+msgid "On start / stop"
+msgstr "Sākot / apturot"
+
+msgctxt "#36043"
+msgid "Number of buffers used by graphics driver"
+msgstr "Grafikas draivera izmantoto buferu skaits"
+
+msgctxt "#36046"
+msgid "Force AVR to wake up when Kodi is activated"
+msgstr "Piespiest AVR pamosties, kad Kodi tiek aktivizēts"
+
+msgctxt "#36050"
+msgid "On start"
+msgstr "Sākot"
+
+msgctxt "#36051"
+msgid "Recording Device"
+msgstr "Ierakstīšanas ierīce"
+
+msgctxt "#36052"
+msgid "Playback Device"
+msgstr "Atskaņošanas ierīce"
+
+msgctxt "#36053"
+msgid "Tuner Device"
+msgstr "Uztvērēja ierīce"
+
+msgctxt "#36054"
+msgid "Remote button double press timeout (ms) (0 = off)"
+msgstr "Tālvadības pults pogas dubultspiediena noildze (ms) (0 = izslēgts)"
+
+msgctxt "#36055"
+msgid "Always"
+msgstr "Vienmēr"
+
+msgctxt "#36056"
+msgid "Unless media is playing"
+msgstr "Ja netiek atskaņots medijs"
+
+msgctxt "#36057"
+msgid "Send volume commands over CEC"
+msgstr "Sūtīt skaļuma komandas pa CEC"
+
+msgctxt "#36058"
+msgid "Automatic"
+msgstr "Automātiski"
+
+msgctxt "#36096"
+msgid "Use system HDR/SDR brightness balance"
+msgstr "Izmantot sistēmas HDR/SDR spilgtuma līdzsvaru"
+
+msgctxt "#36097"
+msgid "GUI peak luminance in HDR PQ mode"
+msgstr "GUI maksimālā spilgtība HDR PQ režīmā"
+
+msgctxt "#36098"
+msgid "Use 10 bit for SDR"
+msgstr "Izmantot 10 bitus SDR"
+
+msgctxt "#36099"
+msgid "Dithering"
+msgstr "Dithering"
+
+msgctxt "#36100"
+msgid "Dither depth"
+msgstr "Dithering dziļums"
+
+msgctxt "#36102"
+msgid "This category contains all skin related settings."
+msgstr "Šajā kategorijā ir visi ar ādu saistītie iestatījumi."
+
+msgctxt "#36104"
+msgid "Select to change the skin specific settings. Which options are available for configuration depends on the features provided by the skin."
+msgstr "Atlasiet, lai mainītu ādas īpašos iestatījumus. Pieejamās konfigurēšanas opcijas ir atkarīgas no ādas piedāvātajām funkcijām."
+
+msgctxt "#36110"
+msgid "Select or disable the sounds used in the user interface."
+msgstr "Atlasiet vai izslēdziet lietotāja saskarnē izmantotās skaņas."
+
+msgctxt "#36113"
+msgid "This category contains all locale / regional settings."
+msgstr "Šajā kategorijā ir visi vietējie / reģionālie iestatījumi."
+
+msgctxt "#36119"
+msgid "Defaults to the selected audio language if more than one language is available."
+msgstr "Pēc noklusējuma tiek izmantota atlasītā audio valoda, ja ir pieejamas vairākas valodas."
+
+msgctxt "#36120"
+msgid "Defaults to the selected subtitle language if more than one language is available."
+msgstr "Pēc noklusējuma tiek izmantota atlasītā subtitru valoda, ja ir pieejamas vairākas valodas."
+
+msgctxt "#36121"
+msgid "This category contains the settings for how media lists are displayed."
+msgstr "Šajā kategorijā ir iestatījumi, kā tiek attēloti mediju saraksti."
+
+msgctxt "#36123"
+msgid "Show file extensions on media files, for example \"You Enjoy Myself\" would be shown as \"You Enjoy Myself.mp3\"."
+msgstr "Rādīt failu paplašinājumus mediju failiem, piemēram, \"You Enjoy Myself\" tiktu rādīts kā \"You Enjoy Myself.mp3\"."
+
+msgctxt "#36124"
+msgid "Ignore certain tokens, e.g. \"The\", during sort operations. \"The Simpsons\" would for example be sorted as \"Simpsons\"."
+msgstr "Kārtošanas laikā ignorēt noteiktus vārdus, piem., \"The\". \"The Simpsons\" tiktu kārtots kā \"Simpsons\"."
+
+msgctxt "#36125"
+msgid "Allow files to be deleted and renamed through the user interface, via the context menu, e.g. press \"C\" on a keyboard to bring up this menu."
+msgstr "Ļaut dzēst un pārdēvēt failus lietotāja saskarnē, izmantojot konteksta izvēlni, piem., nospiediet \"C\" uz tastatūras, lai atvērtu šo izvēlni."
+
+msgctxt "#36128"
+msgid "This category contains the settings for how the screensaver add-ons are handled."
+msgstr "Šajā kategorijā ir iestatījumi, kā tiek apstrādāti ekrānsaudzētāju pielikumi."
+
+msgctxt "#36129"
+msgid "Set the time to wait for any activity to occur before displaying the screensaver."
+msgstr "Iestatiet laiku, cik ilgi gaidīt kādu aktivitāti, pirms tiek rādīts ekrānsaudzētājs."
+
+msgctxt "#36131"
+msgid "Select to change the screensaver specific settings. Which options are available for configuration depends on the features provided by the screensaver add-on."
+msgstr "Atlasiet, lai mainītu ekrānsaudzētāja īpašos iestatījumus. Pieejamās konfigurēšanas opcijas ir atkarīgas no ekrānsaudzētāja pielikuma piedāvātajām funkcijām."
+
+msgctxt "#36139"
+msgid "This category contains the settings for how the video library is handled."
+msgstr "Šajā kategorijā ir iestatījumi, kā tiek apstrādāta video bibliotēka."
+
+msgctxt "#36140"
+msgid "Choose which temperature unit is used for displaying temperatures in the user interface."
+msgstr "Izvēlieties, kuru temperatūras vienību izmantot temperatūru rādīšanai lietotāja saskarnē."
+
+msgctxt "#36141"
+msgid "Show information for unwatched media in the video library or hide them if not selected to prevent spoilers. Available options are 'Movie plot', 'Episode plot' and 'Episode thumb'."
+msgstr "Rādīt informāciju par neskatītu saturu video bibliotēkā vai slēpt to, ja nav atlasīts, lai novērstu spoilerus. Pieejamās opcijas ir 'Filmas sižets', 'Sērijas sižets' un 'Sērijas sīktēls'."
+
+msgctxt "#36142"
+msgid "Choose which speed unit is used for displaying speeds in the user interface."
+msgstr "Izvēlieties, kuru ātruma vienību izmantot ātrumu rādīšanai lietotāja saskarnē."
+
+msgctxt "#36143"
+msgid "Downloads thumbnails for actors from online databases when adding media to the library."
+msgstr "Pievienojot medijus bibliotēkai, lejupielādē aktieru sīktēlus no tiešsaistes datubāzēm."
+
+msgctxt "#36144"
+msgid "Select in which cases you want to hide the season nodes of TV shows. If hidden, selecting a TV show will directly jump into the episodes view."
+msgstr "Atlasiet, kādos gadījumos slēpt TV pārraižu sezonu mezglus. Ja slēpti, atlasot TV pārraidi, tiks tieši atvērts sēriju skats."
+
+msgctxt "#36145"
+msgid "When enabled, movies belonging to a \"Movie set\" are grouped together under one entry for the set in the movie library, this entry can then be opened to display the individual movies. When disabled, each movie will have its own entry in the movie library even if it belongs to a set."
+msgstr "Ja iespējots, filmas, kas ietilpst kategorijā \"Filmu kopums\", filmu bibliotēkā tiek grupētas zem viena kopuma ieraksta; šo ierakstu var atvērt, lai redzētu atsevišķās filmas. Ja izslēgts, katrai filmai filmu bibliotēkā būs savs ieraksts, pat ja tā pieder kopumam."
+
+msgctxt "#36146"
+msgid "Check for new media files on startup."
+msgstr "Startējot pārbaudīt, vai ir jauni mediju faili."
+
+msgctxt "#36149"
+msgid "Export the video library database to XML files. This will optionally overwrite your current XML files."
+msgstr "Eksportēt video bibliotēkas datubāzi XML failos. Tas pēc izvēles pārrakstīs jūsu pašreizējos XML failus."
+
+msgctxt "#36150"
+msgid "Import an XML file into the video library database."
+msgstr "Importēt XML failu video bibliotēkas datubāzē."
+
+msgctxt "#36154"
+msgid "Use high quality scalers when upscaling a video by at least this percentage. A value below 5% makes little sense as video is processed with high GPU load without any visible picture quality improvements."
+msgstr "Izmantot augstas kvalitātes mērogotājus, palielinot video vismaz par šo procentu. Vērtībai zem 5% nav lielas jēgas, jo video tiek apstrādāts ar lielu GPU slodzi bez redzamiem attēla kvalitātes uzlabojumiem."
+
+msgctxt "#36157"
+msgid "When enabled, a \"Movie set\" entry is used even if the movie library contains only a single movie from that set. When disabled, a \"Movie set\" entry is used only if the movie library contains more than one movie from that set."
+msgstr "Ja iespējots, ieraksts \"Filmu kopums\" tiek izmantots pat tad, ja filmu bibliotēkā ir tikai viena filma no šī kopuma. Ja izslēgts, ieraksts \"Filmu kopums\" tiek izmantots tikai tad, ja filmu bibliotēkā ir vairāk nekā viena filma no šī kopuma."
+
+msgctxt "#36160"
+msgid "Enable VTB hardware decoding of video files."
+msgstr "Iespējot video failu VTB aparatūras dekodēšanu."
+
+msgctxt "#36161"
+msgid "Select an action Kodi will perform on startup."
+msgstr "Atlasiet darbību, ko Kodi veiks startējot."
+
+msgctxt "#36163"
+msgid "Show TV shows with no episodes when browsing the video library."
+msgstr "Rādīt TV pārraides bez sērijām, pārlūkojot video bibliotēku."
+
+msgctxt "#36167"
+msgid "Choose which time format is used for displaying the time in the user interface."
+msgstr "Izvēlieties, kādu laika formātu izmantot laika rādīšanai lietotāja saskarnē."
+
+msgctxt "#36168"
+msgid "Choose whether to use 12 or 24-hour format for displaying the time in the user interface."
+msgstr "Izvēlieties, vai laika rādīšanai lietotāja saskarnē izmantot 12 vai 24 stundu formātu."
+
+msgctxt "#36169"
+msgid "Select the quality of resampling for cases where the audio output needs to be at a different sampling rate from that used by the source.[CR][Low] Is fast and will have minimal impact on system resources such as the use of the CPU.[CR][Medium] & [High] Will use progressively more system resources."
+msgstr "Atlasiet pārveidošanas paraugu ņemšanas kvalitāti gadījumiem, kad audio izvadei jābūt citā paraugu ņemšanas frekvencē nekā avotam.[CR][Zems] ir ātrs un minimāli ietekmē sistēmas resursus, piemēram, procesora izmantošanu.[CR][Vidējs] un [Augsts] izmantos pakāpeniski vairāk sistēmas resursu."
+
+msgctxt "#36170"
+msgid "Stretch the video up to the set percentage in order to minimise black bars."
+msgstr "Izstiept video līdz iestatītajam procentam, lai samazinātu melnās joslas."
+
+msgctxt "#36172"
+msgid "Enable PRIME decoding of video files"
+msgstr "Iespējot video failu PRIME dekodēšanu"
+
+msgctxt "#36173"
+msgid "Choose which short date format is used for displaying the date in the user interface."
+msgstr "Izvēlieties, kādu īso datuma formātu izmantot datuma rādīšanai lietotāja saskarnē."
+
+msgctxt "#36174"
+msgid "Enable teletext when watching a live TV stream."
+msgstr "Iespējot teletekstu, skatoties tiešraides TV plūsmu."
+
+msgctxt "#36175"
+msgid "Scale teletext to 4:3 ratio."
+msgstr "Mērogot teletekstu uz 4:3 attiecību."
+
+msgctxt "#36176"
+msgid "This category contains the settings for how video file lists are handled."
+msgstr "Šajā kategorijā ir iestatījumi, kā tiek apstrādāti video failu saraksti."
+
+msgctxt "#36177"
+msgid "Toggle between [Choose], [Play] (default), [Show information] and [Queue item].[CR][Choose] will open a context menu to select an item, e.g. show information.[CR][Play] will play videos as defined by the setting 'Default play action'.[CR][Show information] will open the video's information dialog.[CR][Queue item] will append the video to the video playlist."
+msgstr "Pārslēdzieties starp [Izvēlēties], [Atskaņot] (noklusējums), [Rādīt informāciju] un [Ierindot ierakstu].[CR][Izvēlēties] atvērs konteksta izvēlni vienuma atlasei, piem., rādīt informāciju.[CR][Atskaņot] atskaņos video, kā noteikts iestatījumā 'Noklusējuma atskaņošanas darbība'.[CR][Rādīt informāciju] atvērs video informācijas dialogu.[CR][Ierindot ierakstu] pievienos video video spēļsarakstam."
+
+msgctxt "#36178"
+msgid "Extract metadata information such as codec and aspect ratio from videos."
+msgstr "Izgūt metadatu informāciju, piemēram, kodeku un attēla proporcijas, no video."
+
+msgctxt "#36180"
+msgid "Extract thumbnails to display in library mode."
+msgstr "Izgūt sīktēlus, ko rādīt bibliotēkas režīmā."
+
+msgctxt "#36182"
+msgid "Combines multi-part video files, DVD folders or movie folders, down to a single item in non-library views."
+msgstr "Apvieno vairākdaļu video failus, DVD mapes vai filmu mapes vienā vienumā skatos ārpus bibliotēkas."
+
+msgctxt "#36183"
+msgid "Removes the title, genre, etc. nodes from the library view. Selecting a category takes you straight to the title view."
+msgstr "Noņem bibliotēkas skatā nosaukuma, žanra u.c. mezglus. Atlasot kategoriju, tiek tieši atvērts nosaukumu skats."
+
+msgctxt "#36184"
+msgid "This category contains the settings for how subtitles are handled."
+msgstr "Šajā kategorijā ir iestatījumi, kā tiek apstrādāti subtitri."
+
+msgctxt "#36185"
+msgid "Set the font type to be used for subtitles."
+msgstr "Iestatiet subtitriem izmantojamo fonta veidu."
+
+msgctxt "#36190"
+msgid "Override subtitles fonts in subtitle formats such as ASS / SSA."
+msgstr "Aizstāt subtitru fontus tādos subtitru formātos kā ASS / SSA."
+
+msgctxt "#36192"
+msgid "Location of subtitles on the screen. [Bottom of video] / [Top of video] When possible the subtitles will be positioned within the video area (depends on video encoding). Please note that some forced positions in the subtitles cannot be changed."
+msgstr "Subtitru atrašanās vieta ekrānā. [Video apakšā] / [Video augšā] Ja iespējams, subtitri tiks novietoti video apgabalā (atkarīgs no video kodējuma). Ņemiet vērā, ka dažas subtitros iestatītās piespiedu pozīcijas nevar mainīt."
+
+msgctxt "#36193"
+msgid "This category contains the settings for how DVD's, Blu-ray, & CD's are handled."
+msgstr "Šajā kategorijā ir iestatījumi, kā tiek apstrādāti DVD, Blu-ray un CD."
+
+msgctxt "#36196"
+msgid "Attempt to skip \"unskippable\" introductions before DVD menu."
+msgstr "Mēģināt izlaist \"neizlaižamos\" ievadus pirms DVD izvēlnes."
+
+msgctxt "#36198"
+msgid "Select the default movie information source. See the add-ons manager for options."
+msgstr "Atlasiet noklusējuma filmu informācijas avotu. Opcijas skatiet pielikumu pārvaldniekā."
+
+msgctxt "#36199"
+msgid "Select the default TV show information source. See the add-ons manager for options."
+msgstr "Atlasiet noklusējuma TV pārraižu informācijas avotu. Opcijas skatiet pielikumu pārvaldniekā."
+
+msgctxt "#36200"
+msgid "Select the default music videos information source. See the add-ons manager for options."
+msgstr "Atlasiet noklusējuma mūzikas video informācijas avotu. Opcijas skatiet pielikumu pārvaldniekā."
+
+msgctxt "#36201"
+msgid "Settings for PVR & Live TV."
+msgstr "PVR un TV iestatījumi."
+
+msgctxt "#36202"
+msgid "This category contains the general settings for the PVR & Live TV."
+msgstr "Šajā kategorijā ir vispārīgie PVR un TV iestatījumi."
+
+msgctxt "#36203"
+msgid "Enables the \"Personal Video Recorder\" (PVR) features. This requires that at least one PVR add-on is installed."
+msgstr "Iespējo \"Personal Video Recorder\" (PVR) funkcijas. Tam jābūt instalētam vismaz vienam PVR pielikumam."
+
+msgctxt "#36204"
+msgid "Toggle between [Ask if resumable] (default), [Resume] and [Play from beginning].[CR][Ask if resumable] will ask whether to play from beginning or to resume (if a resume point is present).[CR][Resume] will automatically resume playback from the last position that you were viewing them. If no resume point is set, playback will automatically start from the beginning.[CR][Play from beginning] will automatically start playback from beginning, ignoring any existing resume positions."
+msgstr "Pārslēdzieties starp [Vaicāt, ja var atsākt] (noklusējums), [Atsākt] un [Atskaņot no sākuma].[CR][Vaicāt, ja var atsākt] vaicās, vai atskaņot no sākuma vai atsākt (ja ir atsākšanas punkts).[CR][Atsākt] automātiski atsāks atskaņošanu no pēdējās skatītās pozīcijas. Ja atsākšanas punkts nav iestatīts, atskaņošana automātiski sāksies no sākuma.[CR][Atskaņot no sākuma] automātiski sāks atskaņošanu no sākuma, ignorējot esošās atsākšanas pozīcijas."
+
+msgctxt "#36205"
+msgid "Sort the channels by channel number from the backend, but use local numbering for channels."
+msgstr "Kārtot kanālus pēc galasistēmas kanāla numura, bet kanāliem izmantot vietējo numerāciju."
+
+msgctxt "#36206"
+msgid "Use the channel numbering from the backend."
+msgstr "Izmantot galasistēmas kanālu numerāciju."
+
+msgctxt "#36209"
+msgid "Clear the databases for PVR data like channels, groups, reminders and guide. Please note that not all data can be restored from the backend afterwards."
+msgstr "Notīrīt PVR datu datubāzes, piemēram, kanālus, grupas, atgādinājumus un gidu. Ņemiet vērā, ka ne visus datus pēc tam var atjaunot no galasistēmas."
+
+msgctxt "#36210"
+msgid "Open the client priorities dialog which allows modifying the priority for enabled PVR clients according to your personal preferences, for instance to order channels client by client. Higher value means higher priority."
+msgstr "Atvērt klientu prioritāšu dialogu, kurā var mainīt iespējoto PVR klientu prioritāti pēc savām vēlmēm, piemēram, lai kārtotu kanālus pa klientiem. Augstāka vērtība nozīmē augstāku prioritāti."
+
+msgctxt "#36211"
+msgid "This category contains the settings for PVR channels and channel groups."
+msgstr "Šajā kategorijā ir iestatījumi PVR kanāliem un kanālu grupām."
+
+msgctxt "#36213"
+msgid "Open the group manager, which allows modification of groups and their respective channels"
+msgstr "Atvērt grupu pārvaldnieku, kas ļauj mainīt grupas un to attiecīgos kanālus"
+
+msgctxt "#36214"
+msgid "Preselect the playing channel in windows and dialogs containing channel lists. If enabled and there is a playing channel, the playing channel will be selected when opening a window or dialog containing a channel list. If disabled, the channel previously selected in a window or dialog will be selected when opening a window containing a channel list. "
+msgstr "Iepriekš atlasīt atskaņojamo kanālu logos un dialogos, kuros ir kanālu saraksti. Ja iespējots un ir atskaņojams kanāls, atverot logu vai dialogu ar kanālu sarakstu, tiks atlasīts atskaņojamais kanāls. Ja izslēgts, atverot logu ar kanālu sarakstu, tiks atlasīts kanāls, kas iepriekš bija atlasīts logā vai dialogā. "
+
+msgctxt "#36215"
+msgid "Choose which long date format is used for displaying the date in the user interface."
+msgstr "Izvēlieties, kādu garo datuma formātu izmantot datuma rādīšanai lietotāja saskarnē."
+
+msgctxt "#36219"
+msgid "Number of past days to show in the guide and to import from backends."
+msgstr "Pagājušo dienu skaits, ko rādīt gidā un importēt no galasistēmām."
+
+msgctxt "#36220"
+msgid "Number of future days to show in the guide and to import from backends."
+msgstr "Nākamo dienu skaits, ko rādīt gidā un importēt no galasistēmām."
+
+msgctxt "#36221"
+msgid "Time between imports of guide data from backends."
+msgstr "Laiks starp gida datu importiem no galasistēmām."
+
+msgctxt "#36222"
+msgid "Don't import the guide data while playing TV to minimise CPU usage."
+msgstr "Neimportēt gida datus TV atskaņošanas laikā, lai samazinātu procesora slodzi."
+
+msgctxt "#36223"
+msgid "Enable PRIME hardware decoding of video files, used if ffmpeg PRIME hwaccel is available."
+msgstr "Iespējot video failu PRIME aparatūras dekodēšanu, kas tiek izmantota, ja ir pieejams ffmpeg PRIME hwaccel."
+
+msgctxt "#36224"
+msgid "Hide \"No information available\" labels when no guide data is available for a channel."
+msgstr "Slēpt uzrakstus \"Informācija nav pieejama\", kad kanālam nav pieejami gida dati."
+
+msgctxt "#36225"
+msgid "Delete the cached guide data and reimport it from the backend."
+msgstr "Dzēst kešatmiņā saglabātos gida datus un importēt tos no galasistēmas atkārtoti."
+
+msgctxt "#36229"
+msgid "Display signal quality information in the codec information window (if supported by the add-on and backend)."
+msgstr "Rādīt signāla kvalitātes informāciju kodeka informācijas logā (ja to atbalsta pielikums un galasistēma)."
+
+msgctxt "#36230"
+msgid "Set the subtitle background opacity."
+msgstr "Iestatiet subtitru fona caurredzamību."
+
+msgctxt "#36231"
+msgid "When flipping through channels using channel up/down buttons, channel switches must be confirmed using the OK button."
+msgstr "Pārslēdzot kanālus ar kanālu augšup/lejup pogām, kanālu maiņa jāapstiprina ar pogu OK."
+
+msgctxt "#36233"
+msgid "This category contains settings for recordings."
+msgstr "Šajā kategorijā ir ierakstu iestatījumi."
+
+msgctxt "#36234"
+msgid "Duration of instant recordings when pressing the record button. This value will be taken into account if \"Instant recording action\" is set to \"Record for a fixed period of time\""
+msgstr "Tūlītējo ierakstu ilgums, nospiežot ierakstīšanas pogu. Šī vērtība tiks ņemta vērā, ja \"Tūlītējā ieraksta darbība\" ir iestatīta uz \"Ierakstīt noteiktu laiku\""
+
+msgctxt "#36236"
+msgid "If set to a value greater than zero last watched time of channels will be stored the given amount of time after start of channel playback. Otherwise the last watched time will be stored immediately at start of channel playback."
+msgstr "Ja iestatīta vērtība, kas lielāka par nulli, kanāla pēdējā skatīšanās laiks tiks saglabāts pēc norādītā laika no kanāla atskaņošanas sākuma. Pretējā gadījumā pēdējais skatīšanās laiks tiks saglabāts uzreiz kanāla atskaņošanas sākumā."
+
+msgctxt "#36237"
+msgid "Additional time to record before the scheduled start time to allow for minor broadcasting changes. Not supported by all add-ons and backends."
+msgstr "Papildu laiks ierakstīšanai pirms ieplānotā sākuma laika, lai ņemtu vērā nelielas pārraides izmaiņas. Neatbalsta visi pielikumi un galasistēmas."
+
+msgctxt "#36238"
+msgid "Additional time to record after the scheduled end time to allow for minor broadcasting changes. Not supported by all add-ons and backends."
+msgstr "Papildu laiks ierakstīšanai pēc ieplānotā beigu laika, lai ņemtu vērā nelielas pārraides izmaiņas. Neatbalsta visi pielikumi un galasistēmas."
+
+msgctxt "#36240"
+msgid "This category contains the PVR power management settings, such as when to wakeup the PVR backend server."
+msgstr "Šajā kategorijā ir PVR enerģijas pārvaldības iestatījumi, piemēram, kad pamodināt PVR galasistēmas serveri."
+
+msgctxt "#36241"
+msgid "Execute the wakeup command below when exiting this application or going into hibernation mode. The timestamp of the next scheduled recording is passed as parameter."
+msgstr "Izpildīt tālāk norādīto pamodināšanas komandu, izejot no šīs lietojumprogrammas vai pārejot hibernācijas režīmā. Nākamā ieplānotā ieraksta laika zīmogs tiek nodots kā parametrs."
+
+msgctxt "#36247"
+msgid "This category contains the parental control settings, if the PVR backend server supports parental controls."
+msgstr "Šajā kategorijā ir vecāku kontroles iestatījumi, ja PVR galasistēmas serveris atbalsta vecāku kontroli."
+
+msgctxt "#36251"
+msgid "This category contains the settings for your PVR backend specifically, if supported by the PVR add-on and backend."
+msgstr "Šajā kategorijā ir tieši jūsu PVR galasistēmas iestatījumi, ja to atbalsta PVR pielikums un galasistēma."
+
+msgctxt "#36252"
+msgid "This option will bring you to any specific settings for your PVR backend, if supported by the PVR add-on and backend."
+msgstr "Šī opcija atvērs jūsu PVR galasistēmas īpašos iestatījumus, ja tos atbalsta PVR pielikums un galasistēma."
+
+msgctxt "#36254"
+msgid "Action to perform when pressing the record button. [Record current show] will record the current show from \"now\" to the end of the show. If no TV guide data is currently available a fixed length recording starting \"now\", with the value set for \"Instant recording duration\" will be scheduled. [Record for a fixed period of time] will schedule a fixed length recording starting \"now\", with the value set for \"Instant recording duration\". [Ask what to do] will open a dialogue containing different recording actions to choose from, like \"Record current show\", \"Record next show\" and some fixed duration recordings."
+msgstr "Darbība, ko veikt, nospiežot ierakstīšanas pogu. [Ierakstīt pašreizējo pārraidi] ierakstīs pašreizējo pārraidi no \"tagad\" līdz pārraides beigām. Ja pašlaik nav pieejami TV gida dati, tiks ieplānots noteikta garuma ieraksts, sākot no \"tagad\", ar vērtību, kas iestatīta \"Tūlītējā ieraksta ilgums\". [Ierakstīt noteiktu laiku] ieplānos noteikta garuma ierakstu, sākot no \"tagad\", ar vērtību, kas iestatīta \"Tūlītējā ieraksta ilgums\". [Prasīt, ko darīt] atvērs dialogu ar dažādām ierakstīšanas darbībām, no kurām izvēlēties, piemēram, \"Ierakstīt pašreizējo pārraidi\", \"Ierakstīt nākamo pārraidi\" un daži noteikta ilguma ieraksti."
+
+msgctxt "#36255"
+msgid "When enabled, both song and album artists are shown. When disabled, only album artists are shown and artists that appear only on individual songs from an album are excluded."
+msgstr "Ja iespējots, tiek rādīti gan dziesmu, gan albumu izpildītāji. Ja izslēgts, tiek rādīti tikai albumu izpildītāji, un izpildītāji, kas parādās tikai atsevišķās albuma dziesmās, tiek izslēgti."
+
+msgctxt "#36256"
+msgid "Automatically fetch album and artist information from information providers when adding songs to the library."
+msgstr "Pievienojot dziesmas bibliotēkai, automātiski iegūt albuma un izpildītāja informāciju no informācijas piegādātājiem."
+
+msgctxt "#36257"
+msgid "Select the default album information provider."
+msgstr "Atlasiet noklusējuma albumu informācijas piegādātāju."
+
+msgctxt "#36258"
+msgid "Select the default artist information provider."
+msgstr "Atlasiet noklusējuma izpildītāju informācijas piegādātāju."
+
+msgctxt "#36259"
+msgid "Check for new and removed media files on startup."
+msgstr "Startējot pārbaudīt, vai ir jauni un noņemti mediju faili."
+
+msgctxt "#36261"
+msgid "If enabled, this framerate is used for streams we were not able to detect fps."
+msgstr "Ja iespējots, šis kadru ātrums tiek izmantots plūsmām, kurām nevarējām noteikt kadru ātrumu."
+
+msgctxt "#36262"
+msgid "Export parts of the music library to an XML file or NFO files. This will optionally overwrite your current NFO and artwork files."
+msgstr "Eksportēt mūzikas bibliotēkas daļas XML failā vai NFO failos. Tas pēc izvēles pārrakstīs jūsu pašreizējos NFO un mākslas darbu failus."
+
+msgctxt "#36263"
+msgid "Import an XML file into the music library database."
+msgstr "Importēt XML failu mūzikas bibliotēkas datubāzē."
+
+msgctxt "#36265"
+msgid "Automatically plays the next item in the current folder, for example in \"Files\" view after a track has been played, the next track in the same folder will automatically play."
+msgstr "Automātiski atskaņo nākamo vienumu pašreizējā mapē, piemēram, skatā \"Faili\" pēc celiņa atskaņošanas automātiski tiks atskaņots nākamais celiņš tajā pašā mapē."
+
+msgctxt "#36267"
+msgid "Read the ReplayGain information encoded in your audio files by a program such as MP3Gain and normalise the sound levels accordingly."
+msgstr "Nolasīt ReplayGain informāciju, ko jūsu audio failos ir kodējusi tāda programma kā MP3Gain, un attiecīgi normalizēt skaņas līmeņus."
+
+msgctxt "#36268"
+msgid "Preamplification level to use for files with encoded ReplayGain information."
+msgstr "Pirmspastiprinājuma līmenis, ko izmantot failiem ar kodētu ReplayGain informāciju."
+
+msgctxt "#36269"
+msgid "Preamplification level to use for files without encoded ReplayGain information."
+msgstr "Pirmspastiprinājuma līmenis, ko izmantot failiem bez kodētas ReplayGain informācijas."
+
+msgctxt "#36270"
+msgid "Play file at lower volume, if necessary, to avoid audio limiting clipping protection. Otherwise clipping protection will be provided by the audioengine in those parts that need it."
+msgstr "Ja nepieciešams, atskaņot failu ar zemāku skaļumu, lai izvairītos no audio ierobežošanas un kropļojumu aizsardzības. Pretējā gadījumā kropļojumu aizsardzību nodrošinās audio dzinējs tajās daļās, kur tas nepieciešams."
+
+msgctxt "#36274"
+msgid "When browsing music files in file view read the tags of those not in the music library as you go. This can make large directories slow to display, especially over a network."
+msgstr "Pārlūkojot mūzikas failus failu skatā, lasīt to failu tagus, kas nav mūzikas bibliotēkā. Tas var palēnināt lielu direktoriju attēlošanu, īpaši tīklā."
+
+msgctxt "#36282"
+msgid "This category contains the settings for how CDs are handled."
+msgstr "Šajā kategorijā ir iestatījumi, kā tiek apstrādāti CD."
+
+msgctxt "#36284"
+msgid "Read the information belonging to an audio CD, like song title and artist, from the Internet database gnudb.org."
+msgstr "Nolasīt audio CD informāciju, piemēram, dziesmas nosaukumu un izpildītāju, no interneta datubāzes gnudb.org."
+
+msgctxt "#36292"
+msgid "This category contains startup settings."
+msgstr "Šajā kategorijā ir uzsākšanas iestatījumi."
+
+msgctxt "#36293"
+msgid "Select the folder where artist information (nfo files and images) should be saved in."
+msgstr "Atlasiet mapi, kurā jāsaglabā izpildītāju informācija (nfo faili un attēli)."
+
+msgctxt "#36294"
+msgid "When sorting music items by artist use sortname e.g. Parton, Dolly rather than name."
+msgstr "Kārtojot mūzikas vienumus pēc izpildītāja, izmantot kārtošanas nosaukumu, piem., Parton, Dolly, nevis vārdu."
+
+msgctxt "#36295"
+msgid "Set the subtitle opacity."
+msgstr "Iestatiet subtitru caurredzamību."
+
+msgctxt "#36297"
+msgid "Choose a time in seconds after which PVR reminder popups will be automatically closed."
+msgstr "Izvēlieties laiku sekundēs, pēc kura PVR atgādinājumu uznirstošie logi tiks automātiski aizvērti."
+
+msgctxt "#36298"
+msgid "If enabled, a recording for the programme to remind will be scheduled when auto-closing the reminder popup, if supported by the PVR add-on and backend."
+msgstr "Ja iespējots, automātiski aizverot atgādinājuma uznirstošo logu, tiks ieplānots atgādinātās programmas ieraksts, ja to atbalsta PVR pielikums un galasistēma."
+
+msgctxt "#36299"
+msgid "Allow the HDR mode of the display to be changed to best match the media. When disabled, Kodi applies tonemapping if needed (and if supported on your hardware) to adapt the media to the current HDR mode of the display."
+msgstr "Ļaut mainīt displeja HDR režīmu, lai tas vislabāk atbilstu medijam. Ja izslēgts, Kodi pēc vajadzības (un ja jūsu aparatūra to atbalsta) lieto signāla kartēšanu, lai pielāgotu mediju displeja pašreizējam HDR režīmam."
+
+msgctxt "#36300"
+msgid "Select the folder where movie set information (images) are saved locally."
+msgstr "Atlasiet mapi, kurā vietēji tiek saglabāta filmu kopumu informācija (attēli)."
+
+msgctxt "#36301"
+msgid "No 'Movie set information folder' is configured to store movie set images so they will not be exported. Do you want to proceed?"
+msgstr "Nav konfigurēta 'Filmu kopuma informācijas mape' filmu kopumu attēlu glabāšanai, tāpēc tie netiks eksportēti. Vai vēlaties turpināt?"
+
+msgctxt "#36306"
+msgid "If not using backend channel numbers then start all groups channel numbers from 1."
+msgstr "Ja netiek izmantoti galasistēmas kanālu numuri, sākt visu grupu kanālu numurus no 1."
+
+msgctxt "#36308"
+msgid "When enabled, shows all performers in the artist list for music videos, not just the main artist"
+msgstr "Ja iespējots, mūzikas video izpildītāju sarakstā tiek rādīti visi izpildītāji, nevis tikai galvenais izpildītājs"
+
+msgctxt "#36311"
+msgid "This category contains the settings for how the picture slideshow is handled."
+msgstr "Šajā kategorijā ir iestatījumi, kā tiek apstrādāta attēlu slaidrāde."
+
+msgctxt "#36316"
+msgid "This category contains the settings for how the weather service is handled."
+msgstr "Šajā kategorijā ir iestatījumi, kā tiek apstrādāts laikapstākļu pakalpojums."
+
+msgctxt "#36318"
+msgid "Specify the default weather information source. See the add-ons manager for options."
+msgstr "Norādiet noklusējuma laikapstākļu informācijas avotu. Opcijas skatiet pielikumu pārvaldniekā."
+
+msgctxt "#36319"
+msgid "Section containing settings for how services are handled."
+msgstr "Sadaļa ar iestatījumiem, kā tiek apstrādāti pakalpojumi."
+
+msgctxt "#36320"
+msgid "This category contains the settings used for all services."
+msgstr "Šajā kategorijā ir iestatījumi, ko izmanto visi pakalpojumi."
+
+msgctxt "#36321"
+msgid "The name to display for this device when using various network services."
+msgstr "Nosaukums, ko rādīt šai ierīcei, izmantojot dažādus tīkla pakalpojumus."
+
+msgctxt "#36322"
+msgid "This category contains the settings for how the UPnP service is handled. UPnP is also called DLNA on most consumer electronics."
+msgstr "Šajā kategorijā ir iestatījumi, kā tiek apstrādāts UPnP pakalpojums. UPnP lielākajā daļā patēriņa elektronikas sauc arī par DLNA."
+
+msgctxt "#36323"
+msgid "Enables the UPnP server. This allows you to stream media in your libraries to a UPnP client."
+msgstr "Iespējo UPnP serveri. Tas ļauj straumēt jūsu bibliotēkās esošos medijus uz UPnP klientu."
+
+msgctxt "#36324"
+msgid "When a manual or automatic library update occurs, notify UPnP clients."
+msgstr "Kad notiek manuāls vai automātisks bibliotēkas atjauninājums, paziņot UPnP klientiem."
+
+msgctxt "#36327"
+msgid "This category contains the settings for how the web server service and the application control service is handled."
+msgstr "Šajā kategorijā ir iestatījumi, kā tiek apstrādāts tīmekļa servera pakalpojums un lietojumprogrammas vadības pakalpojums."
+
+msgctxt "#36328"
+msgid "Enable remote users to control this application through the built-in web server. Never expose the web server port to the Internet."
+msgstr "Ļaut attālinātiem lietotājiem vadīt šo lietojumprogrammu, izmantojot iebūvēto tīmekļa serveri. Nekad neatklājiet tīmekļa servera portu internetam."
+
+msgctxt "#36329"
+msgid "Define the web server port."
+msgstr "Definējiet tīmekļa servera portu."
+
+msgctxt "#36330"
+msgid "Define the web server username. Must be set when authentication is enabled."
+msgstr "Definējiet tīmekļa servera lietotājvārdu. Tas jāiestata, ja autentifikācija ir iespējota."
+
+msgctxt "#36331"
+msgid "Define the web server password. Must be set when authentication is enabled."
+msgstr "Definējiet tīmekļa servera paroli. Tā jāiestata, ja autentifikācija ir iespējota."
+
+msgctxt "#36332"
+msgid "Select between web interfaces installed via the add-on manager."
+msgstr "Izvēlieties starp tīmekļa saskarnēm, kas instalētas ar pielikumu pārvaldnieku."
+
+msgctxt "#36334"
+msgid "Allow programs on this device to control this application via the JSON-RPC over WebSocket, JSON-RPC over TCP, or EventServer protocol, without authentication."
+msgstr "Ļaut šīs ierīces programmām vadīt šo lietojumprogrammu, izmantojot JSON-RPC pār WebSocket, JSON-RPC pār TCP vai EventServer protokolu, bez autentifikācijas."
+
+msgctxt "#36338"
+msgid "Allow programs on the network to control this application via the JSON-RPC over WebSocket, JSON-RPC over TCP, or EventServer protocol, without authentication. It allows anyone with access to the network to completely control this application and, therefore, this device. Never expose these interfaces to the Internet."
+msgstr "Ļaut tīkla programmām vadīt šo lietojumprogrammu, izmantojot JSON-RPC pār WebSocket, JSON-RPC pār TCP vai EventServer protokolu, bez autentifikācijas. Tas ļauj ikvienam ar piekļuvi tīklam pilnībā vadīt šo lietojumprogrammu un tātad arī šo ierīci. Nekad neatklājiet šīs saskarnes internetam."
+
+msgctxt "#36341"
+msgid "This category contains the settings for how the Zeroconf network discovery service is handled, required for AirPlay."
+msgstr "Šajā kategorijā ir iestatījumi, kā tiek apstrādāts Zeroconf tīkla atklāšanas pakalpojums, kas nepieciešams AirPlay."
+
+msgctxt "#36342"
+msgid "Allows applications on the network to discover enabled services via Zeroconf."
+msgstr "Ļauj tīkla lietojumprogrammām atklāt iespējotos pakalpojumus ar Zeroconf."
+
+msgctxt "#36343"
+msgid "If enabled, the content from other AirPlay devices or applications can be received."
+msgstr "Ja iespējots, var saņemt saturu no citām AirPlay ierīcēm vai lietojumprogrammām."
+
+msgctxt "#36349"
+msgid "Section that contains the system related settings for the device this application is installed on."
+msgstr "Sadaļa ar sistēmas iestatījumiem ierīcei, kurā šī lietojumprogramma ir instalēta."
+
+msgctxt "#36351"
+msgid "Changes the way this application is displayed on the selected screen. Either in a window or fullscreen."
+msgstr "Maina veidu, kā šī lietojumprogramma tiek attēlota atlasītajā ekrānā: logā vai pilnekrānā."
+
+msgctxt "#36354"
+msgid "If enabled, fullscreen mode will be applied by using a window instead of a real fullscreen mode. The main benefit is for multi-screen configurations, so that other applications can be used in parallel more easily. This uses more resources so playback may be less smooth."
+msgstr "Ja iespējots, pilnekrāna režīms tiks lietots, izmantojot logu, nevis īstu pilnekrāna režīmu. Galvenā priekšrocība ir vairāku ekrānu konfigurācijām, lai citas lietojumprogrammas varētu vieglāk izmantot paralēli. Tas patērē vairāk resursu, tāpēc atskaņošana var būt mazāk gluda."
+
+msgctxt "#36355"
+msgid "In a multi-screen configuration, the screens not displaying this application are blacked out."
+msgstr "Vairāku ekrānu konfigurācijā ekrāni, kuros netiek rādīta šī lietojumprogramma, tiek aptumšoti."
+
+msgctxt "#36356"
+msgid "This category contains the settings for how the NFS client is handled."
+msgstr "Šajā kategorijā ir iestatījumi, kā tiek apstrādāts NFS klients."
+
+msgctxt "#36358"
+msgid "Allow using channel numbering from multiple backends. Note that the All channels group can contain multiple of the same channel number if using this option. This means that jump to channel number may not work correctly for the All channels group."
+msgstr "Atļaut izmantot kanālu numurus no vairākām galasistēmām. Ņemiet vērā, ka grupā Visi kanāli var būt vairāki vienādi kanālu numuri, ja izmantojat šo opciju. Tas nozīmē, ka pāreja uz kanāla numuru grupā Visi kanāli var nedarboties pareizi."
+
+msgctxt "#36368"
+msgid "Select to allow passthrough audio for playback of compressed audio such as Dolby Digital (AC3), DTS, etc. The Client of the AudioEngine, for example Videoplayer, might decide to decode the audio stream under certain conditions. In Videoplayer case, passthrough won't be used for live streams and when you sync playback to display."
+msgstr "Atlasiet, lai atļautu audio nepārkodēšanu saspiesta audio, piemēram, Dolby Digital (AC3), DTS u.c., atskaņošanai. AudioEngine klients, piemēram, Videoplayer, noteiktos apstākļos var nolemt dekodēt audio plūsmu. Videoplayer gadījumā nepārkodēšana netiks izmantota tiešraides plūsmām un tad, kad atskaņošana tiek sinhronizēta ar displeju."
+
+msgctxt "#36378"
+msgid "Use a game controller to control the interface."
+msgstr "Izmantot spēļu kontrolieri saskarnes vadīšanai."
+
+msgctxt "#36416"
+msgid "Restarts playback of the last played file when woken up."
+msgstr "Pamostoties atsāk pēdējā atskaņotā faila atskaņošanu."
+
+msgctxt "#36418"
+msgid "Reduces audio processing latency. Improves playback start, unpause and seek (the audio returns sooner).\nYou can disable this setting if you experience audio issues."
+msgstr "Samazina audio apstrādes aizkavi. Uzlabo atskaņošanas sākumu, pauzes atcelšanu un meklēšanu (audio atgriežas ātrāk).\nVarat izslēgt šo iestatījumu, ja rodas audio problēmas."
+
+msgctxt "#36422"
+msgid "Update official add-ons from"
+msgstr "Atjaunināt oficiālos pielikumus no"
+
+msgctxt "#36423"
+msgid "By default, add-ons from official repositories will be prevented from being auto-updated from private repositories. For cases such as updating from an add-ons beta repository this option can be switched to [Any repositories] (bear in mind this is a less secure option and enabling it could cause incompatibility and crashes)."
+msgstr "Pēc noklusējuma oficiālo krātuvju pielikumiem tiks liegta automātiska atjaunināšana no privātām krātuvēm. Tādos gadījumos kā atjaunināšana no pielikumu beta krātuves šo opciju var pārslēgt uz [Jebkuras krātuves] (ņemiet vērā, ka tā ir mazāk droša opcija, un tās iespējošana var izraisīt nesaderību un avārijas)."
+
+msgctxt "#36429"
+msgid "Select this if the audio out connection only supports multichannel audio as Dolby Digital 5.1 (AC-3), such as a S/PDIF connection. When E-AC3 passthrough is also enabled, Dolby Digital Plus (E-AC3) is used for higher quality. If your system supports PCM multichannel audio via HDMI, leave this disabled."
+msgstr "Atlasiet šo, ja audio izvades savienojums atbalsta daudzkanālu audio tikai kā Dolby Digital 5.1 (AC-3), piemēram, S/PDIF savienojums. Ja ir iespējota arī E-AC3 nepārkodēšana, augstākai kvalitātei tiek izmantots Dolby Digital Plus (E-AC3). Ja jūsu sistēma atbalsta PCM daudzkanālu audio pa HDMI, atstājiet to izslēgtu."
+
+msgctxt "#36434"
+msgid "If enabled, switch to the channel with the programme to remind when auto-closing the reminder popup."
+msgstr "Ja iespējots, automātiski aizverot atgādinājuma uznirstošo logu, pārslēgties uz kanālu ar atgādināmo programmu."
+
+msgctxt "#36435"
+msgid "Sort channel groups by the order supplied by the backend(s). If enabled, groups cannot be reordered in the Group manager"
+msgstr "Kārtot kanālu grupas pēc galasistēmas(-ēm) nodrošinātās kārtības. Ja iespējots, grupas nevar pārkārtot Grupu pārvaldniekā"
+
+msgctxt "#36436"
+msgid "Select hardware keyboard layout."
+msgstr "Atlasiet aparatūras tastatūras izkārtojumu."
+
+msgctxt "#36437"
+msgid "Official repositories only (default)"
+msgstr "Tikai oficiālās krātuves (noklusējums)"
+
+msgctxt "#36438"
+msgid "Any repositories"
+msgstr "Jebkuras krātuves"
+
+msgctxt "#36439"
+msgid "Enable automatic playback of the next programme when playing past programmes (catchup) or for Video On Demand (VOD) channels. Please note that catchup and VOD only work if supported by the channel provider."
+msgstr "Iespējot nākamās programmas automātisku atskaņošanu, atskaņojot pagājušas programmas (atkārtojumi) vai Video pēc pieprasījuma (VOD) kanālos. Ņemiet vērā, ka atkārtojumi un VOD darbojas tikai tad, ja to atbalsta kanāla piegādātājs."
+
+msgctxt "#36440"
+msgid "Action to take when a video disc is inserted."
+msgstr "Darbība, ko veikt, ievietojot video disku."
+
+msgctxt "#36441"
+msgid "Action to take when an audio CD is inserted."
+msgstr "Darbība, ko veikt, ievietojot audio CD."
+
+msgctxt "#36443"
+msgid "Whitelisted modes give the user the control to choose which display modes are allowed or not allowed to be used"
+msgstr "Baltais saraksts ļauj lietotājam izvēlēties, kurus displeja režīmus atļaut vai neatļaut izmantot"
+
+msgctxt "#36444"
+msgid "Select this option to allow using 3:2 pulldown refresh rates (playing 23.976 FPS video on a 59.94 Hz monitor or playing 24 FPS video on a 60 Hz monitor). You may want to use this option if your monitor doesn't have a 23.976 Hz or 24 Hz mode."
+msgstr "Atlasiet šo opciju, lai atļautu 3:2 pulldown atsvaidzes frekvences (23,976 kadri/s video atskaņošana uz 59,94 Hz monitora vai 24 kadri/s video atskaņošana uz 60 Hz monitora). Šī opcija var noderēt, ja jūsu monitoram nav 23,976 Hz vai 24 Hz režīma."
+
+msgctxt "#36445"
+msgid "Select this option to allow using double refresh rates (playing 29.97 FPS video on a 59.94 Hz monitor or playing 30 FPS video on a 60 Hz monitor). You may want to use this option if your monitor doesn't have a 29.97 Hz or 30 Hz mode."
+msgstr "Atlasiet šo opciju, lai atļautu dubultās atsvaidzes frekvences (29,97 kadri/s video atskaņošana uz 59,94 Hz monitora vai 30 kadri/s video atskaņošana uz 60 Hz monitora). Šī opcija var noderēt, ja jūsu monitoram nav 29,97 Hz vai 30 Hz režīma."
+
+msgctxt "#36446"
+msgid "Sorted"
+msgstr "Sakārtots"
+
+msgctxt "#36447"
+msgid "Video file stream display order"
+msgstr "Video failu plūsmu attēlošanas secība"
+
+msgctxt "#36448"
+msgid "Video files only: display order in the stream selection dialogs. [Media] stream order in the media, [Sorted] sorted using the stream attributes[CR]"
+msgstr "Tikai video failiem: attēlošanas secība plūsmu atlases dialogos. [Mediji] plūsmu secība medijā, [Sakārtots] sakārtots pēc plūsmu īpašībām[CR]"
+
+msgctxt "#36538"
+msgid "[Enabled] Switch GUI (and some TVs) back to 2D mode, between videos in a playlist or when playback ended.[CR][Disabled] GUI and TV will stay in stereoscopic 3D mode. For video playlists with mixed stereoscopic 3D and 2D content, then the GUI will also stay in stereoscopic 3D mode even when a non-stereoscopic 2D video is playing."
+msgstr "[Ieslēgts] Pārslēgt GUI (un dažus televizorus) atpakaļ 2D režīmā starp video atskaņošanas sarakstā vai kad atskaņošana ir beigusies.[CR][Izslēgts] GUI un televizors paliks stereoskopiskā 3D režīmā. Video atskaņošanas sarakstiem ar jauktu stereoskopisko 3D un 2D saturu GUI paliks stereoskopiskā 3D režīmā arī tad, kad tiek atskaņots nestereoskopisks 2D video."
+
+msgctxt "#36547"
+msgid "Sets the peak luminance level for GUI elements while the display is in HDR PQ mode. This affects all OSD, subtitles and graphics that are SDR in origin."
+msgstr "Iestata GUI elementu maksimālo spilgtuma līmeni, kamēr displejs ir HDR PQ režīmā. Tas ietekmē visus OSD, subtitrus un grafiku, kas pēc izcelsmes ir SDR."
+
+msgctxt "#36549"
+msgid "Enables support for receiving \"Videos\" and \"Pictures\" via AirPlay. This needs to be disabled when using iOS 9 or later clients to restore music streaming via AirPlay. \"Videos\" and \"Pictures\" are only supported for iOS clients using iOS 8.x and older."
+msgstr "Iespējo atbalstu \"Video\" un \"Attēli\" saņemšanai ar AirPlay. Tas jāizslēdz, izmantojot iOS 9 vai jaunākus klientus, lai atjaunotu mūzikas straumēšanu ar AirPlay. \"Video\" un \"Attēli\" tiek atbalstīti tikai iOS klientiem ar iOS 8.x un vecāku."
+
+msgctxt "#36551"
+msgid "Defines the strength of the stereoscopic 3D effect in the GUI. This is done by controlling the depth of perception within the GUI, so the higher the value, the more elements will pop out of the screen. [Zero] Disables the stereoscopic 3D effect of the GUI.[CR]For a good visual experience, the value should be higher for small screens and lower for large screens. Note: this is not supported by all skins."
+msgstr "Nosaka stereoskopiskā 3D efekta stiprumu GUI. To panāk, kontrolējot uztveres dziļumu GUI, tāpēc jo augstāka vērtība, jo vairāk elementu izvirzīsies no ekrāna. [Nulle] izslēdz GUI stereoskopisko 3D efektu.[CR]Lai nodrošinātu labu vizuālo pieredzi, mazākiem ekrāniem vērtībai jābūt augstākai, bet lielākiem ekrāniem zemākai. Piezīme: to neatbalsta visas ādas."
+
+msgctxt "#36552"
+msgid "Defines the number of presentation buffers used by the graphics driver. Select 2 if the driver uses double buffering or 3 for triple buffering."
+msgstr "Nosaka grafikas draivera izmantoto attēlošanas buferu skaitu. Atlasiet 2, ja draiveris izmanto dubulto buferizāciju, vai 3 trīskāršajai buferizācijai."
+
+msgctxt "#36557"
+msgid "ACES Filmic"
+msgstr "ACES Filmic"
+
+msgctxt "#36558"
+msgid "Hable"
+msgstr "Hable"
+
+msgctxt "#36561"
+msgid "Reproduce video colours accurately using a display profile or a 3D lookup table."
+msgstr "Precīzi atveidot video krāsas, izmantojot displeja profilu vai 3D uzmeklēšanas tabulu."
+
+msgctxt "#36563"
+msgid "Use a precalculated 3D lookup table for video colour correction, or calculate the transformation for each video from a profile of your display. A precalculated 3D lookup table is preferred as it allows you to take advantage of the advanced features and high precision in ArgyllCMS. Display profile based correction is useful for testing different parameters, or emulating display settings that you don't have a 3D LUT prepared for."
+msgstr "Izmantot iepriekš aprēķinātu 3D uzmeklēšanas tabulu video krāsu korekcijai vai aprēķināt pārveidojumu katram video no jūsu displeja profila. Priekšroka dodama iepriekš aprēķinātai 3D uzmeklēšanas tabulai, jo tā ļauj izmantot ArgyllCMS papildu funkcijas un augsto precizitāti. Uz displeja profilu balstīta korekcija ir noderīga dažādu parametru testēšanai vai displeja iestatījumu emulēšanai, kuriem nav sagatavotas 3D LUT."
+
+msgctxt "#36565"
+msgid "Select the 3DLUT file to be used by default. If you place multiple 3DLUT files in the same directory, then you can switch between them in the OSD menu during video playback. This allows for multiple display profiles to account for different viewing environments and source materials, for example gamma 2.2 for daytime viewing and 2.4 for nighttime."
+msgstr "Atlasiet 3DLUT failu, kas jāizmanto pēc noklusējuma. Ja ievietojat vairākus 3DLUT failus vienā direktorijā, video atskaņošanas laikā varat pārslēgties starp tiem OSD izvēlnē. Tas ļauj izmantot vairākus displeja profilus dažādām skatīšanās videi un avota materiāliem, piemēram, gamma 2,2 dienas skatīšanai un 2,4 nakts skatīšanai."
+
+msgctxt "#36567"
+msgid "By providing a display profile, you can modify video parameters such as gamma, color primaries and whitepoint during playback. An ICC source profile is created based on the parameters and linked with the display ICC profile set here. This support is experimental and lacks near black adjustment towards display native black (causing raised black level) and white level scaling when a different whitepoint from display native is selected (as a workaround, adjust video brightness down to avoid clipping)."
+msgstr "Norādot displeja profilu, atskaņošanas laikā varat mainīt video parametrus, piemēram, gammu, primārās krāsas un baltā punkta vērtību. Pamatojoties uz parametriem, tiek izveidots ICC avota profils un saistīts ar šeit iestatīto displeja ICC profilu. Šis atbalsts ir eksperimentāls, un tam trūkst korekcijas tuvu melnajam uz displeja dabisko melno (tāpēc melnais līmenis paceļas) un baltā līmeņa mērogošanas, ja atlasīts cits baltais punkts nekā displeja dabiskais (kā apiešana samaziniet video spilgtumu, lai izvairītos no apgriešanas)."
+
+msgctxt "#36573"
+msgid "Select the gamma curve formula. Use BT.1886 for gamma curve that accounts for display black and white levels and avoids perceptual clipping. Use input offset for a similar curve with a manually specified effective gamma. Output offset allows for perceptual clipping, but can be used to compensate for incorrect mastering monitor settings that lead to too bright dark details. Absolute gamma does not account for display black at all and will clip the lowest levels to display black on any display with higher than zero black level."
+msgstr "Atlasiet gamma līknes formulu. Izmantojiet BT.1886 gamma līknei, kas ņem vērā displeja melno un balto līmeni un izvairās no uztveres apgriešanas. Izmantojiet ievades nobīdi līdzīgai līknei ar manuāli norādītu efektīvo gammu. Izvades nobīde pieļauj uztveres apgriešanu, bet to var izmantot, lai kompensētu nepareizus mastering monitora iestatījumus, kas rada pārāk gaišas tumšās detaļas. Absolūtā gamma neņem vērā displeja melno un apgriezīs zemākos līmeņus līdz displeja melnajam jebkurā displejā ar augstāku par nulli melno līmeni."
+
+msgctxt "#36578"
+msgid "Improves video quality by using 10-bit video surfaces for Standard Dynamic Range (SDR) video.[CR][Auto detect] Enables 10 bit for SDR only if the connected display supports HDR.[CR][Always] Enables 10 bit for SDR even if the connected display doesn't support HDR.[CR][Never] Do not use 10 bit for SDR.[CR]HDR passthrough mode always uses 10-bit regardless of this setting."
+msgstr "Uzlabo video kvalitāti, standarta dinamiskā diapazona (SDR) video izmantojot 10 bitu video virsmas.[CR][Auto noteikšana] iespējo 10 bitus SDR tikai tad, ja pievienotais displejs atbalsta HDR.[CR][Vienmēr] iespējo 10 bitus SDR arī tad, ja pievienotais displejs neatbalsta HDR.[CR][Nekad] neizmanto 10 bitus SDR.[CR]HDR nepārkodēšanas režīms vienmēr izmanto 10 bitus neatkarīgi no šī iestatījuma."
+
+msgctxt "#36598"
+msgid "Eliminate banding caused by RGB level conversion or other processing by adding a small amount of noise to the picture. This can be disabled for slower systems, or when Kodi is set to limited range RGB output and no video processing is needed."
+msgstr "Novērst joslošanos, ko izraisa RGB līmeņu pārveidošana vai cita apstrāde, pievienojot attēlam nelielu trokšņa daudzumu. To var izslēgt lēnākām sistēmām vai kad Kodi ir iestatīts ierobežota diapazona RGB izvadei un video apstrāde nav nepieciešama."
+
+msgctxt "#36599"
+msgid "Video dithering output precision in bits. Auto enables dithering only when beneficial (limited- / full-range mismatch, bit depth reduction, downscaling, or HDR tone mapping) and uses 8- or 10-bit depth based on what the display supports. Lower settings are available for testing purposes only."
+msgstr "Video dithering izvades precizitāte bitos. Auto iespējo dithering tikai tad, kad tas ir lietderīgi (ierobežota/pilna diapazona neatbilstība, bitu dziļuma samazināšana, mērogošana uz leju vai HDR signāla kartēšana), un izmanto 8 vai 10 bitu dziļumu atkarībā no tā, ko atbalsta displejs. Zemākie iestatījumi ir pieejami tikai testēšanai."
+
+msgctxt "#36629"
+msgid "Set the minimum SMB protocol version to negotiate when making connections. Forcing SMBv2 may be required to prevent SMBv1 use on some systems. Only SMBv2.1 and SMBv3 support Large MTU (chunk size > 64 KB)."
+msgstr "Iestatiet minimālo SMB protokola versiju, par ko vienoties, veidojot savienojumus. Dažās sistēmās var būt jāpiespiež SMBv2, lai novērstu SMBv1 izmantošanu. Tikai SMBv2.1 un SMBv3 atbalsta lielu MTU (porciju izmērs > 64 KB)."
+
+msgctxt "#36632"
+msgid "Anyone who has access to the web interface will be able to completely control this application and, therefore, this device, so it should never be exposed on the Internet. A password should be set below. Proceed?"
+msgstr "Ikviens, kam ir piekļuve tīmekļa saskarnei, varēs pilnībā vadīt šo lietojumprogrammu un tātad arī šo ierīci, tāpēc tā nekad nedrīkst būt atklāta internetam. Zemāk jāiestata parole. Turpināt?"
+
+msgctxt "#36633"
+msgid "These services offer neither authentication nor encryption. Anyone who can connect to them will be able to completely control this application and, therefore, this device, so they should never be exposed to the Internet. Proceed?"
+msgstr "Šie pakalpojumi nenodrošina ne autentifikāciju, ne šifrēšanu. Ikviens, kas var tiem pieslēgties, varēs pilnībā vadīt šo lietojumprogrammu un tātad arī šo ierīci, tāpēc tie nekad nedrīkst būt atklāti internetam. Turpināt?"
+
+msgctxt "#36634"
+msgid "Anyone who has access to the web interface will be able to completely control this application and, therefore, this device, so it should be secured by a password. Are you sure you want to disable authentication?"
+msgstr "Ikviens, kam ir piekļuve tīmekļa saskarnei, varēs pilnībā vadīt šo lietojumprogrammu un tātad arī šo ierīci, tāpēc tai jābūt aizsargātai ar paroli. Vai tiešām vēlaties izslēgt autentifikāciju?"
+
+msgctxt "#36635"
+msgid "If web server authentication is enabled, a password must be entered as well."
+msgstr "Ja tīmekļa servera autentifikācija ir iespējota, jāievada arī parole."
+
+msgctxt "#36636"
+msgid "You must first enter a password before web server authentication can be enabled."
+msgstr "Pirms var iespējot tīmekļa servera autentifikāciju, vispirms jāievada parole."
+
+msgctxt "#36637"
+msgid "SMBv2 and Large MTU"
+msgstr "SMBv2 un liels MTU"
+
+msgctxt "#36638"
+msgid "Remove all orphaned add-ons"
+msgstr "Noņemt visus bezvecāku pielikumus"
+
+msgctxt "#36639"
+msgid "Remove all modules and support libraries that have been automatically installed and are in an orphaned state."
+msgstr "Noņemt visus moduļus un atbalsta bibliotēkas, kas ir automātiski instalētas un atrodas bezvecāka stāvoklī."
+
+msgctxt "#36640"
+msgid "Orphaned add-ons"
+msgstr "Bezvecāku pielikumi"
+
+msgctxt "#36641"
+msgid "The following orphaned add-ons were removed from your system: {0:s}."
+msgstr "No jūsu sistēmas tika noņemti šādi bezvecāku pielikumi: {0:s}."
+
+msgctxt "#36642"
+msgid "No orphaned add-ons to remove."
+msgstr "Nav bezvecāku pielikumu, ko noņemt."
+
+msgctxt "#37033"
+msgid "This category contains the settings for subtitles"
+msgstr "Šajā kategorijā ir subtitru iestatījumi"
+
+msgctxt "#37047"
+msgid "WS-Discovery"
+msgstr "WS-Discovery"
+
+msgctxt "#37048"
+msgid "Enable WS-Discovery Service"
+msgstr "Iespējot WS-Discovery pakalpojumu"
+
+msgctxt "#37049"
+msgid "Enable service to search for SMB services using the WS-Discovery protocol"
+msgstr "Iespējot pakalpojumu SMB pakalpojumu meklēšanai, izmantojot WS-Discovery protokolu"
+
+msgctxt "#37050"
+msgid "Verbose logging for the [B]WS-Discovery[/B] component"
+msgstr "Detalizēta reģistrēšana komponentam [B]WS-Discovery[/B]"
+
+msgctxt "#37051"
+msgid "NFS Protocol Version"
+msgstr "NFS protokola versija"
+
+msgctxt "#37052"
+msgid "NFS protocol version to use when establishing NFS connections"
+msgstr "NFS protokola versija, ko izmantot, izveidojot NFS savienojumus"
+
+msgctxt "#37053"
+msgid "Chunk Size"
+msgstr "Porcijas izmērs"
+
+msgctxt "#37054"
+msgid "NFS Chunk Size"
+msgstr "NFS porcijas izmērs"
+
+msgctxt "#37055"
+msgid "Data chunk size used on NFS connections"
+msgstr "Datu porcijas izmērs, ko izmanto NFS savienojumos"
+
+msgctxt "#37056"
+msgid "SMB Chunk Size"
+msgstr "SMB porcijas izmērs"
+
+msgctxt "#37057"
+msgid "Data chunk size used on SMB connections"
+msgstr "Datu porcijas izmērs, ko izmanto SMB savienojumos"
+
+msgctxt "#37101"
+msgid "Caching"
+msgstr "Kešošana"
+
+msgctxt "#37102"
+msgid "This category contains settings that configure caching of local and network files, and internet streams."
+msgstr "Šajā kategorijā ir iestatījumi, kas konfigurē vietējo un tīkla failu un interneta straumju kešošanu."
+
+msgctxt "#37103"
+msgid "Buffer Mode"
+msgstr "Buferizācijas režīms"
+
+msgctxt "#37104"
+msgid "Configure the media content to buffer."
+msgstr "Konfigurējiet buferizējamo mediju saturu."
+
+msgctxt "#37105"
+msgid "Memory Size"
+msgstr "Atmiņas izmērs"
+
+msgctxt "#37106"
+msgid "The size of the memory buffer in Mbytes. Setting zero (0) forces buffering to disk, which is not recommend on flash storage devices (eMMC, SD cards, SSD)."
+msgstr "Atmiņas bufera izmērs megabaitos. Iestatot nulli (0), buferizācija tiek piespiesta uz disku, kas nav ieteicams zibatmiņas ierīcēm (eMMC, SD kartes, SSD)."
+
+msgctxt "#37107"
+msgid "Read Factor"
+msgstr "Lasīšanas koeficients"
+
+msgctxt "#37108"
+msgid "Determines cache fill rate in terms of avg. bitrate of stream x Read Factor. Increasing this multiple, cache fills faster. Large multiples may cause CPU spikes on some devices, saturate the connection and worsen performance.[CR][Adaptive] Uses dynamically calculated Read Factor based on cache level."
+msgstr "Nosaka kešatmiņas piepildīšanas ātrumu kā plūsmas vidējo bitu ātrumu x lasīšanas koeficients. Palielinot šo reizinātāju, kešatmiņa piepildās ātrāk. Lieli reizinātāji dažās ierīcēs var izraisīt procesora slodzes lēcienus, piesātināt savienojumu un pasliktināt veiktspēju.[CR][Adaptīvs] izmanto dinamiski aprēķinātu lasīšanas koeficientu atkarībā no kešatmiņas līmeņa."
+
+msgctxt "#37109"
+msgid "The data chunk size to use when a filesystem or protocol does not force the value, e.g. NFS will override this with its own value."
+msgstr "Datu porcijas izmērs, ko izmantot, kad failu sistēma vai protokols neuzspiež vērtību, piem., NFS to aizstās ar savu vērtību."
+
+msgctxt "#37110"
+msgid "No buffer"
+msgstr "Nav bufera"
+
+msgctxt "#37111"
+msgid "Only buffer true internet streams: HTTP, HTTPS, etc."
+msgstr "Buferizēt tikai īstas interneta straumes: HTTP, HTTPS u.c."
+
+msgctxt "#37112"
+msgid "Buffer all internet filesystems, including: FTP, WebDAV, etc."
+msgstr "Buferizēt visas interneta failu sistēmas, tostarp: FTP, WebDAV u.c."
+
+msgctxt "#37113"
+msgid "Buffer all network filesystems, including: SMB, NFS, etc."
+msgstr "Buferizēt visas tīkla failu sistēmas, tostarp: SMB, NFS u.c."
+
+msgctxt "#37114"
+msgid "Buffer all filesystems, including local files"
+msgstr "Buferizēt visas failu sistēmas, tostarp vietējos failus"
+
+msgctxt "#37115"
+msgid "Caches entire file on disk storage"
+msgstr "Kešo visu failu diska krātuvē"
+
+msgctxt "#37116"
+msgid "Adaptive"
+msgstr "Adaptīvs"
+
+msgctxt "#37117"
+msgid "Cutoff of the analog fast-forward mode that shows every picture. Some hardware may not be able to keep up with the higher demand of the higher speeds."
+msgstr "Analogās ātrās patīšanas režīma robeža, kurā tiek rādīts katrs attēls. Dažām aparatūrām var neizdoties tikt līdzi lielākām prasībām pie augstākiem ātrumiem."
+
+msgctxt "#37120"
+msgid "{0:d} Byte"
+msgstr "{0:d} baits"
+
+msgctxt "#37121"
+msgid "{0:d} KB"
+msgstr "{0:d} KB"
+
+msgctxt "#37122"
+msgid "{0:d} MB"
+msgstr "{0:d} MB"
+
+msgctxt "#37123"
+msgid "{0:d} GB"
+msgstr "{0:d} GB"
+
+msgctxt "#37128"
+msgid "{0:d} second"
+msgstr "{0:d} sekunde"
+
+msgctxt "#37129"
+msgid "{0:d} seconds"
+msgstr "{0:d} sekundes"
+
+msgctxt "#37130"
+msgid "Audio/video queue time"
+msgstr "Audio/video rindas laiks"
+
+msgctxt "#37131"
+msgid "Duration in seconds of audio/video queues. The duration determines the amount of data stored in memory."
+msgstr "Audio/video rindu ilgums sekundēs. Ilgums nosaka atmiņā saglabāto datu apjomu."
+
+msgctxt "#37132"
+msgid "Video queue maximum size"
+msgstr "Video rindas maksimālais izmērs"
+
+msgctxt "#37133"
+msgid "Limits the maximum memory usage for the video queue. The amount of memory used depends on the video bitrate and the length of the queue. If the memory limit is reached, the queue time is reduced as necessary."
+msgstr "Ierobežo video rindas maksimālo atmiņas izmantošanu. Izmantotās atmiņas apjoms ir atkarīgs no video bitu ātruma un rindas garuma. Ja atmiņas ierobežojums tiek sasniegts, rindas laiks pēc vajadzības tiek samazināts."
+
+msgctxt "#38081"
+msgid "Release status"
+msgstr "Izdošanas statuss"
+
+msgctxt "#38082"
+msgid "Added to end of playlist"
+msgstr "Pievienots atskaņošanas saraksta beigās"
+
+msgctxt "#38083"
+msgid "Added to playlist to play next"
+msgstr "Pievienots nākamajam atskaņojumam"
+
+msgctxt "#38106"
+msgid "This category contains the settings for audio / subtitles language and accessibility"
+msgstr "Šajā kategorijā ir audio / subtitru valodas un pieejamības iestatījumi"
+
+msgctxt "#38113"
+msgid "This category contains the advanced settings for video playback"
+msgstr "Šajā kategorijā ir video atskaņošanas papildu iestatījumi"
+
+msgctxt "#38307"
+msgid "Include artwork such as thumbnails and fanart"
+msgstr "Iekļaut mākslas darbus, piemēram, sīktēlus un fanu mākslu"
+
+msgctxt "#38322"
+msgid "Artists exported to Artist Information Folder and albums to music folders"
+msgstr "Izpildītāji tiek eksportēti izpildītāju informācijas mapē, bet albumi - mūzikas mapēs"
+
+msgctxt "#39004"
+msgid "This category provides access to the windows for source management and library management facilities"
+msgstr "Šī kategorija nodrošina piekļuvi logiem avotu pārvaldībai un bibliotēkas pārvaldības iespējām"
+
+msgctxt "#39028"
+msgid "Add-on: {0:s}[CR]Origin: {1:s}[CR]Version: {2:s}[CR]- will be uninstalled and replaced. Would you like to proceed?"
+msgstr "Pielikums: {0:s}[CR]Izcelsme: {1:s}[CR]Versija: {2:s}[CR]- tiks atinstalēts un aizstāts. Vai vēlaties turpināt?"
+
+msgctxt "#39029"
+msgid "Manually installed"
+msgstr "Instalēts pašrocīgi"
+
+msgctxt "#39119"
+msgid "Last modified"
+msgstr "Pēdējo reizi mainīts"
+
+msgctxt "#39120"
+msgid "Skip filename matching for external audio tracks"
+msgstr "Izlaist faila nosaukuma saskaņošanu ārējiem audio celiņiem"
+
+msgctxt "#39121"
+msgid "Library Display and Navigation"
+msgstr "Bibliotēkas attēlošana un navigācija"
+
+msgctxt "#39122"
+msgid "Library Information Sources"
+msgstr "Bibliotēkas informācijas avoti"
+
+msgctxt "#39123"
+msgid "Artwork"
+msgstr "Mākslas darbi"
+
+msgctxt "#39124"
+msgid "Verbose logging for the [B]Add-ons[/B] component"
+msgstr "Detalizēta reģistrēšana komponentam [B]Pielikumi[/B]"
+
+msgctxt "#39125"
+msgid "Enable tag reading in file view"
+msgstr "Iespējot iezīmju lasīšanu failu skatā"
+
+msgctxt "#39126"
+msgid "Verbose logging for the [B]Bluray[/B] component"
+msgstr "Detalizēta reģistrēšana komponentam [B]Bluray[/B]"
+
+msgctxt "#39127"
+msgid "Use all local image files as artwork"
+msgstr "Izmantot visus vietējos attēlu failus kā mākslas darbus"
+
+msgctxt "#39128"
+msgid "All image files located alongside the media files are picked up as artwork during library scan, with the file name as the art type."
+msgstr "Bibliotēkas skenēšanas laikā visi attēlu faili, kas atrodas līdzās mediju failiem, tiek izmantoti kā mākslas darbi, ar faila nosaukumu kā mākslas darba veidu."
+
+msgctxt "#39129"
+msgid "Use all remote artwork fetched by scrapers"
+msgstr "Izmantot visus skrāperu iegūtos attālinātos mākslas darbus"
+
+msgctxt "#39130"
+msgid "Use the first of each art type of the remote artwork in scraper results to fill any missing art not populated with local art."
+msgstr "Izmantot katra mākslas darba veida pirmo no skrāpera rezultātos esošajiem attālinātajiem mākslas darbiem, lai aizpildītu trūkstošos mākslas darbus, kas nav iegūti no vietējiem."
+
+msgctxt "#39131"
+msgid "Artist art types whitelist"
+msgstr "Izpildītāju mākslas darbu veidu baltais saraksts"
+
+msgctxt "#39132"
+msgid "Limit the artist artwork fetched locally or applied from scraper remote art results to just those art types in the whitelist"
+msgstr "Ierobežot vietēji iegūtos vai no skrāpera attālināto mākslas darbu rezultātiem lietotos izpildītāju mākslas darbus tikai ar tiem veidiem, kas ir baltajā sarakstā"
+
+msgctxt "#39133"
+msgid "Album art types whitelist"
+msgstr "Albumu mākslas darbu veidu baltais saraksts"
+
+msgctxt "#39134"
+msgid "Limit the album artwork fetched locally or applied from scraper remote art results to just those art types in the whitelist"
+msgstr "Ierobežot vietēji iegūtos vai no skrāpera attālināto mākslas darbu rezultātiem lietotos albumu mākslas darbus tikai ar tiem veidiem, kas ir baltajā sarakstā"
+
+msgctxt "#39135"
+msgid "Thumbnail image files"
+msgstr "Sīktēlu attēlu faili"
+
+msgctxt "#39136"
+msgid "The names of files that contain primary artwork (thumbnails), generally square and used both full and in reduced size to visually identify a folder, artist, album or song"
+msgstr "Failu nosaukumi, kas satur primāros mākslas darbus (sīktēlus), parasti kvadrātveida un izmantotus gan pilnā, gan samazinātā izmērā, lai vizuāli identificētu mapi, izpildītāju, albumu vai dziesmu"
+
+msgctxt "#39137"
+msgid "Artwork level"
+msgstr "Mākslas darbu līmenis"
+
+msgctxt "#39138"
+msgid "The amount of artwork automatically selected - [Maximum] all local images and remote art; [Basic] save space on limited devices or when using a simple skin; [Custom] configured by user for detailed control; [None] no art"
+msgstr "Automātiski atlasīto mākslas darbu apjoms - [Maksimums] visi vietējie attēli un attālinātie mākslas darbi; [Pamata] ietaupa vietu ierobežotās ierīcēs vai izmantojot vienkāršu ādu; [Pielāgots] lietotāja konfigurēts detalizētai kontrolei; [Nav] bez mākslas darbiem"
+
+msgctxt "#39143"
+msgid "Movie art types whitelist"
+msgstr "Filmu mākslas darbu veidu baltais saraksts"
+
+msgctxt "#39144"
+msgid "Limit the movie and movie set artwork fetched locally or applied from scraper remote art results to just those art types in the whitelist"
+msgstr "Ierobežot vietēji iegūtos vai no skrāpera attālināto mākslas darbu rezultātiem lietotos filmu un filmu kopumu mākslas darbus tikai ar tiem veidiem, kas ir baltajā sarakstā"
+
+msgctxt "#39145"
+msgid "TV show art types whitelist"
+msgstr "TV pārraižu mākslas darbu veidu baltais saraksts"
+
+msgctxt "#39146"
+msgid "Limit the TV show and season artwork fetched locally or applied from scraper remote art results to just those art types in the whitelist"
+msgstr "Ierobežot vietēji iegūtos vai no skrāpera attālināto mākslas darbu rezultātiem lietotos TV pārraižu un sezonu mākslas darbus tikai ar tiem veidiem, kas ir baltajā sarakstā"
+
+msgctxt "#39147"
+msgid "Episode art types whitelist"
+msgstr "Sēriju mākslas darbu veidu baltais saraksts"
+
+msgctxt "#39148"
+msgid "Limit the episode artwork fetched locally or applied from scraper remote art results to just those art types in the whitelist"
+msgstr "Ierobežot vietēji iegūtos vai no skrāpera attālināto mākslas darbu rezultātiem lietotos sēriju mākslas darbus tikai ar tiem veidiem, kas ir baltajā sarakstā"
+
+msgctxt "#39149"
+msgid "Music video art types whitelist"
+msgstr "Mūzikas video mākslas darbu veidu baltais saraksts"
+
+msgctxt "#39150"
+msgid "Limit the music video artwork fetched locally or applied from scraper remote art results to just those art types in the whitelist"
+msgstr "Ierobežot vietēji iegūtos vai no skrāpera attālināto mākslas darbu rezultātiem lietotos mūzikas video mākslas darbus tikai ar tiem veidiem, kas ir baltajā sarakstā"
+
+msgctxt "#39153"
+msgid "Windowing system:"
+msgstr "Logu sistēma:"
+
+msgctxt "#39154"
+msgid "Override subtitles styles"
+msgstr "Aizstāt subtitru stilus"
+
+msgctxt "#39155"
+msgid "Some subtitle formats such as SSA / ASS / WebVTT can include metadata like font style, colors, size, alignments, positions, etc. you can override the styles with your customizations (please note that side effects may occur in some cases)."
+msgstr "Daži subtitru formāti, piemēram, SSA / ASS / WebVTT, var saturēt metadatus, piemēram, fonta stilu, krāsas, izmēru, līdzinājumu, pozīcijas u.c.; stilus varat aizstāt ar savām izvēlēm (ņemiet vērā, ka dažos gadījumos var rasties blakusefekti)."
+
+msgctxt "#39156"
+msgid "Positions"
+msgstr "Pozīcijas"
+
+msgctxt "#39158"
+msgid "Styles and positions"
+msgstr "Stili un pozīcijas"
+
+msgctxt "#39159"
+msgid "Border size"
+msgstr "Apmales izmērs"
+
+msgctxt "#39160"
+msgid "Border colour"
+msgstr "Apmales krāsa"
+
+msgctxt "#39161"
+msgid "Text alignment"
+msgstr "Teksta līdzinājums"
+
+msgctxt "#39163"
+msgid "Center"
+msgstr "Centrā"
+
+msgctxt "#39165"
+msgid "Background type"
+msgstr "Fona veids"
+
+msgctxt "#39166"
+msgid "Shadow"
+msgstr "Ēna"
+
+msgctxt "#39167"
+msgid "Box"
+msgstr "Lodziņš"
+
+msgctxt "#39168"
+msgid "Square box"
+msgstr "Kvadrātveida lodziņš"
+
+msgctxt "#39169"
+msgid "Type of background to apply to subtitles."
+msgstr "Subtitriem lietojamā fona veids."
+
+msgctxt "#39170"
+msgid "Shadow size"
+msgstr "Ēnas izmērs"
+
+msgctxt "#39171"
+msgid "Shadow colour"
+msgstr "Ēnas krāsa"
+
+msgctxt "#39172"
+msgid "Shadow opacity"
+msgstr "Ēnas caurredzamība"
+
+msgctxt "#39173"
+msgid "Blur"
+msgstr "Izplūdums"
+
+msgctxt "#39174"
+msgid "Display supported HDR types"
+msgstr "Displeja atbalstītie HDR veidi"
+
+msgctxt "#39175"
+msgid "Building font cache in progress - please wait"
+msgstr "Notiek fontu kešatmiņas veidošana - lūdzu, gaidiet"
+
+msgctxt "#39176"
+msgid "Relative volume for gui sounds"
+msgstr "GUI skaņu relatīvais skaļums"
+
+msgctxt "#39177"
+msgid "Speech to text"
+msgstr "Runa uz tekstu"
+
+msgctxt "#39178"
+msgid "Speech recognition service not available"
+msgstr "Runas atpazīšanas pakalpojums nav pieejams"
+
+msgctxt "#39179"
+msgid "Listening..."
+msgstr "Klausās..."
+
+msgctxt "#39180"
+msgid "No recognition result matched"
+msgstr "Neviens atpazīšanas rezultāts neatbilda"
+
+msgctxt "#39181"
+msgid "Speech recognition error"
+msgstr "Runas atpazīšanas kļūda"
+
+msgctxt "#39182"
+msgid "Vertical margin"
+msgstr "Vertikālā mala"
+
+msgctxt "#39183"
+msgid "Allows you to add a margin in top and bottom aligned text. Changing this setting will affect also subtitle position set with the Video calibration."
+msgstr "Ļauj pievienot malu augšā un apakšā līdzinātam tekstam. Šī iestatījuma maiņa ietekmēs arī subtitru pozīciju, kas iestatīta ar Video kalibrēšanu."
+
+msgctxt "#39184"
+msgid "Current value: {0:d} (with vertical margin: {1:d})"
+msgstr "Pašreizējā vērtība: {0:d} (ar vertikālo malu: {1:d})"
+
+msgctxt "#39185"
+msgid "Insufficient permissions for speech recognition"
+msgstr "Nepietiekamas atļaujas runas atpazīšanai"
+
+msgctxt "#39186"
+msgid "Styles for text based subtitles"
+msgstr "Teksta subtitru stili"
+
+msgctxt "#39187"
+msgid "Closed caption subtitles"
+msgstr "Slēgtie subtitri"
+
+msgctxt "#39188"
+msgid "No background"
+msgstr "Bez fona"
+
+msgctxt "#39189"
+msgid "Available only with manual subtitle position"
+msgstr "Pieejams tikai ar manuālu subtitru pozīciju"
+
+msgctxt "#39190"
+msgid "[ON] The brightness of the GUI in HDR mode follows the system's setting. This affects all OSD, subtitles and graphics that are SDR in origin.[CR][OFF] Set the max brightness manually."
+msgstr "[IESLĒGTS] GUI spilgtums HDR režīmā seko sistēmas iestatījumam. Tas ietekmē visus OSD, subtitrus un grafiku, kas pēc izcelsmes ir SDR.[CR][IZSLĒGTS] Iestatiet maksimālo spilgtumu pašrocīgi."
+
+msgctxt "#39191"
+msgid "HDR"
+msgstr "HDR"
+
+msgctxt "#39192"
+msgid "Disable screensaver when playing audio"
+msgstr "Izslēgt ekrānsaudzētāju, atskaņojot audio"
+
+msgctxt "#39193"
+msgid "If music is being played, the screensaver will never be activated"
+msgstr "Ja tiek atskaņota mūzika, ekrānsaudzētājs netiks aktivizēts"
+
+msgctxt "#39194"
+msgid "Enables advanced DXVA upscaler using NVIDIA \"RTX Video Super Resolution\" or \"Intel Video Super Resolution\".[CR]Used when the video source is 2560x1440 or less and the source resolution is lower than the display resolution.[CR]Only available on specific hardware: NVIDIA RTX and Intel Arc."
+msgstr "Iespējo uzlabotu DXVA palielinātāju, izmantojot NVIDIA \"RTX Video Super Resolution\" vai \"Intel Video Super Resolution\".[CR]Tiek izmantots, kad video avots ir 2560x1440 vai mazāks un avota izšķirtspēja ir zemāka par displeja izšķirtspēju.[CR]Pieejams tikai noteiktai aparatūrai: NVIDIA RTX un Intel Arc."
+
+msgctxt "#39195"
+msgid "Enable this option for the best picture quality. Disabling reduces the load on resource-limited systems."
+msgstr "Iespējojiet šo opciju, lai iegūtu vislabāko attēla kvalitāti. Izslēgšana samazina slodzi sistēmām ar ierobežotiem resursiem."
+
+msgctxt "#39196"
+msgid "Dolby Vision compatibility mode"
+msgstr "Dolby Vision saderības režīms"
+
+msgctxt "#39197"
+msgid "If enabled, Dolby Vision profile 7 will be converted to profile 8.1, which is more commonly supported by devices. Enable if your device supports Dolby Vision, but has issues with some videos."
+msgstr "Ja iespējots, Dolby Vision profils 7 tiks pārveidots uz profilu 8.1, ko ierīces atbalsta plašāk. Iespējojiet, ja jūsu ierīce atbalsta Dolby Vision, bet rodas problēmas ar dažiem video."
+
+msgctxt "#39198"
+msgid "Allowed HDR dynamic metadata formats"
+msgstr "Atļautie HDR dinamisko metadatu formāti"
+
+msgctxt "#39199"
+msgid "Alters the video bitstream to remove dynamic HDR metadata. Select the HDR formats your device and display supports."
+msgstr "Maina video bitu plūsmu, lai noņemtu dinamiskos HDR metadatus. Atlasiet HDR formātus, ko atbalsta jūsu ierīce un displejs."
+
+msgctxt "#39200"
+msgid "Dolby Vision"
+msgstr "Dolby Vision"
+
+msgctxt "#39201"
+msgid "HDR10+"
+msgstr "HDR10+"
+
+msgctxt "#39202"
+msgid "Line spacing"
+msgstr "Rindstarpa"
+
+msgctxt "#39203"
+msgid "Adjust the space between lines of text. Setting a value too low may cause boxes to overlap when the \"Background type\" setting is used."
+msgstr "Pielāgojiet atstarpi starp teksta rindām. Pārāk zemas vērtības iestatīšana var izraisīt lodziņu pārklāšanos, ja tiek izmantots iestatījums \"Fona veids\"."
+
+msgctxt "#39204"
+msgid "Set CC subtitles only for the hearing impaired"
+msgstr "Iestatīt CC subtitrus tikai vājdzirdīgajiem"
+
+msgctxt "#39205"
+msgid "By enabling it, CC subtitles will be labeled for the hearing impaired; this will affect the automatic selection of subtitles, which unless otherwise specified will not be displayed by default."
+msgstr "Iespējojot to, CC subtitri tiks atzīmēti kā paredzēti vājdzirdīgajiem; tas ietekmēs automātisko subtitru atlasi, un, ja nav norādīts citādi, tie pēc noklusējuma netiks rādīti."
+
+msgctxt "#39206"
+msgid "CC"
+msgstr "CC"
+
+msgctxt "#39207"
+msgid "Use Starfish decoder"
+msgstr "Izmantot Starfish dekoderi"
+
+msgctxt "#39208"
+msgid "Starfish is the hardware video decoder for LG's webOS. Disable it for troubleshooting or testing."
+msgstr "Starfish ir LG webOS aparatūras video dekoderis. Izslēdziet to problēmu novēršanai vai testēšanai."
+
+msgctxt "#39209"
+msgid "Dolby Vision: Override level 5 metadata to zero"
+msgstr "Dolby Vision: aizstāt 5. līmeņa metadatus ar nulli"
+
+msgctxt "#39210"
+msgid "If enabled, Dolby Vision files will have level 5 (active area) metadata overridden to zero offsets. Enable if your display has issues with incorrectly cropped image in Dolby Vision playback."
+msgstr "Ja iespējots, Dolby Vision failiem 5. līmeņa (aktīvā apgabala) metadatu nobīdes tiks aizstātas ar nulli. Iespējojiet, ja jūsu displejam ir problēmas ar nepareizi apgrieztu attēlu Dolby Vision atskaņošanā."
+
+msgctxt "#39211"
+msgid "Don't show subtitles matching the audio language"
+msgstr "Nerādīt subtitrus, kas atbilst audio valodai"
+
+msgctxt "#39212"
+msgid "Do not turn on subtitles that are in the same language as the audio being played. Forced subtitles in that language are turned on instead, where the video has them."
+msgstr "Neieslēgt subtitrus tajā pašā valodā, kādā tiek atskaņots audio. Tā vietā tiek ieslēgti piespiedu subtitri šajā valodā, ja video tādi ir."
+
+msgctxt "#39213"
+msgid "Language details to display"
+msgstr "Rādāmā valodas informācija"
+
+msgctxt "#39214"
+msgid "Which audio stream the language, codec and channel count shown against an item describe.[CR][Player][Default] The language that will normally be played.[CR][Media default] The default language for the media. If not set, then the best audio stream is shown.[CR][Best] The best audio stream as determined by codec quality and channel count."
+msgstr "Kuru audio plūsmu apraksta vienumam blakus rādītā valoda, kodeks un kanālu skaits.[CR][Atskaņotājs] [Noklusējums] Valoda, kas parasti tiks atskaņota.[CR][Mediju noklusējums] Medija noklusējuma valoda. Ja nav iestatīta, tiek rādīta labākā audio plūsma.[CR][Labākā] Labākā audio plūsma, ko nosaka pēc kodeka kvalitātes un kanālu skaita."
+
+msgctxt "#39215"
+msgid "Player"
+msgstr "Atskaņotājs"
+
+msgctxt "#39216"
+msgid "Media default"
+msgstr "Mediju noklusējums"
+
+msgctxt "#39217"
+msgid "Best"
+msgstr "Labākā"
+
+msgctxt "#39218"
+msgid "Use Dolby Vision extensions"
+msgstr "Izmantot Dolby Vision paplašinājumus"
+
+msgctxt "#39219"
+msgid "Use the system Dolby Vision extensions to correctly display Dolby Vision profile 5, 7 (excludes FEL reconstruction), 8 and 10 video."
+msgstr "Izmantot sistēmas Dolby Vision paplašinājumus, lai pareizi attēlotu Dolby Vision profila 5, 7 (neietver FEL rekonstrukciju), 8 un 10 video."
+
+msgctxt "#39900"
+msgid "{0} and {1}"
+msgstr "{0} un {1}"
+
+msgctxt "#39901"
+msgid "{0}, {1}"
+msgstr "{0}, {1}"
+
+msgctxt "#39902"
+msgid "{0}, {1}"
+msgstr "{0}, {1}"
+
+msgctxt "#39903"
+msgid "{0}, and {1}"
+msgstr "{0} un {1}"
+
+msgctxt "#39910"
+msgid "{0} or {1}"
+msgstr "{0} vai {1}"
+
+msgctxt "#39911"
+msgid "{0}, or {1}"
+msgstr "{0} vai {1}"
+
+msgctxt "#40000"
+msgid "Versions"
+msgstr "Versijas"
+
+msgctxt "#40001"
+msgid "Manage versions"
+msgstr "Pārvaldīt versijas"
+
+msgctxt "#40002"
+msgid "Add as version to..."
+msgstr "Pievienot kā versiju..."
+
+msgctxt "#40003"
+msgid "Version"
+msgstr "Versija"
+
+msgctxt "#40004"
+msgid "Choose type"
+msgstr "Izvēlēties veidu"
+
+msgctxt "#40005"
+msgid "Operation not supported"
+msgstr "Darbība netiek atbalstīta"
+
+msgctxt "#40006"
+msgid "The selected movie has multiple versions, preventing its conversion into a version of another movie. Remove the versions from the movie, rescan the libray and convert them individually."
+msgstr "Atlasītajai filmai ir vairākas versijas, kas neļauj to pārveidot par citas filmas versiju. Noņemiet filmai versijas, pārskenējiet bibliotēku un pārveidojiet tās atsevišķi."
+
+msgctxt "#40007"
+msgid "The \"{0:s}\" version already exists!"
+msgstr "Versija \"{0:s}\" jau pastāv!"
+
+msgctxt "#40008"
+msgid "Different movie version found"
+msgstr "Atrasta cita filmas versija"
+
+msgctxt "#40009"
+msgid "Found a different version of the movie \"{0:s}\": {1:s}. Would you like to convert it into an additional version of the original?"
+msgstr "Atrasta cita filmas \"{0:s}\" versija: {1:s}. Vai vēlaties to pārveidot par oriģināla papildu versiju?"
+
+msgctxt "#40010"
+msgid "video version"
+msgstr "video versija"
+
+msgctxt "#40011"
+msgid "video versions"
+msgstr "video versijas"
+
+msgctxt "#40012"
+msgid "Video version"
+msgstr "Video versija"
+
+msgctxt "#40013"
+msgid "Video versions"
+msgstr "Video versijas"
+
+msgctxt "#40014"
+msgid "Add version"
+msgstr "Pievienot versiju"
+
+msgctxt "#40015"
+msgid "Add extra"
+msgstr "Pievienot papildmateriālu"
+
+msgctxt "#40016"
+msgid "The selected video already is the \"{0:s}\" version of the movie."
+msgstr "Atlasītais video jau ir filmas versija \"{0:s}\"."
+
+msgctxt "#40017"
+msgid "The selected video is the \"{0:s}\" version of the movie \"{1:s}\". Would you like to move the version to this movie?"
+msgstr "Atlasītais video ir filmas \"{1:s}\" versija \"{0:s}\". Vai vēlaties pārvietot versiju uz šo filmu?"
+
+msgctxt "#40018"
+msgid "Remove video version"
+msgstr "Noņemt video versiju"
+
+msgctxt "#40019"
+msgid "The default version of a movie cannot be removed. Set a different default version and try again."
+msgstr "Filmas noklusējuma versiju nevar noņemt. Iestatiet citu noklusējuma versiju un mēģiniet vēlreiz."
+
+msgctxt "#40020"
+msgid "Are you sure to remove version \"{0:s}\" from the library?"
+msgstr "Vai tiešām noņemt versiju \"{0:s}\" no bibliotēkas?"
+
+msgctxt "#40021"
+msgid "Would you really like to remove '{0:s}' and all its versions from the library?"
+msgstr "Vai tiešām vēlaties noņemt '{0:s}' un visas tās versijas no bibliotēkas?"
+
+msgctxt "#40022"
+msgid "Manage {0:s}"
+msgstr "Pārvaldīt {0:s}"
+
+msgctxt "#40023"
+msgid "Set as default"
+msgstr "Iestatīt kā noklusējumu"
+
+msgctxt "#40024"
+msgid "Versions Manager: {0:s}"
+msgstr "Versiju pārvaldnieks: {0:s}"
+
+msgctxt "#40025"
+msgid "Extras Manager: {0:s}"
+msgstr "Papildmateriālu pārvaldnieks: {0:s}"
+
+msgctxt "#40026"
+msgid "The selected video already is the \"{0:s}\" extra of the movie."
+msgstr "Atlasītais video jau ir filmas papildmateriāls \"{0:s}\"."
+
+msgctxt "#40027"
+msgid "The selected video is the \"{0:s}\" extra of the movie \"{1:s}\". Would you like to move the extra to this movie?"
+msgstr "Atlasītais video ir filmas \"{1:s}\" papildmateriāls \"{0:s}\". Vai vēlaties pārvietot papildmateriālu uz šo filmu?"
+
+msgctxt "#40028"
+msgid "Browse files"
+msgstr "Pārlūkot failus"
+
+msgctxt "#40029"
+msgid "Browse library"
+msgstr "Pārlūkot bibliotēku"
+
+msgctxt "#40030"
+msgid "Select movie to add as a version"
+msgstr "Atlasiet filmu, ko pievienot kā versiju"
+
+msgctxt "#40031"
+msgid "No other movies found in the library."
+msgstr "Bibliotēkā nav atrasta neviena cita filma."
+
+msgctxt "#40032"
+msgid "No similar movies were found in the library."
+msgstr "Bibliotēkā nav atrasta neviena līdzīga filma."
+
+msgctxt "#40033"
+msgid "Add another version from this disc?"
+msgstr "Pievienot vēl vienu versiju no šī diska?"
+
+msgctxt "#40034"
+msgid "The default version of a movie with multiple versions cannot be added as an extra to another movie. Please move or remove the other versions first."
+msgstr "Filmas ar vairākām versijām noklusējuma versiju nevar pievienot kā citas filmas papildmateriālu. Lūdzu, vispirms pārvietojiet vai noņemiet pārējās versijas."
+
+msgctxt "#40035"
+msgid "You are about to convert a movie extra into a movie version. Are you sure?"
+msgstr "Jūs gatavojaties pārveidot filmas papildmateriālu par filmas versiju. Vai esat pārliecināts?"
+
+msgctxt "#40036"
+msgid "You are about to convert a movie version into a movie extra. Are you sure?"
+msgstr "Jūs gatavojaties pārveidot filmas versiju par filmas papildmateriālu. Vai esat pārliecināts?"
+
+msgctxt "#40037"
+msgid "The movie to be added has multiple versions.[CR]The type of the default version will be selected in the next dialog. The other versions will keep their current type.[CR]Do you want to continue?"
+msgstr "Pievienojamajai filmai ir vairākas versijas.[CR]Noklusējuma versijas veids tiks atlasīts nākamajā dialogā. Pārējās versijas saglabās savu pašreizējo veidu.[CR]Vai vēlaties turpināt?"
+
+msgctxt "#40038"
+msgid "The default version of a movie with multiple versions cannot be added to another movie. Please move or remove the other versions first."
+msgstr "Filmas ar vairākām versijām noklusējuma versiju nevar pievienot citai filmai. Lūdzu, vispirms pārvietojiet vai noņemiet pārējās versijas."
+
+msgctxt "#40039"
+msgid "Remove video extra"
+msgstr "Noņemt video papildmateriālu"
+
+msgctxt "#40040"
+msgid "Are you sure to remove the extra \"{0:s}\"?"
+msgstr "Vai tiešām noņemt papildmateriālu \"{0:s}\"?"
+
+msgctxt "#40041"
+msgid "Assign playlist to current movie version?"
+msgstr "Piešķirt atskaņošanas sarakstu pašreizējai filmas versijai?"
+
+msgctxt "#40042"
+msgid "Found a different version of the movie \"{0:s}\" in playlist {1:s} of {2:s} - length {3:s}. Would you like to convert it into an additional version of the original?"
+msgstr "Atrasta cita filmas \"{0:s}\" versija atskaņošanas sarakstā {1:s} no {2:s} - ilgums {3:s}. Vai vēlaties to pārveidot par oriģināla papildu versiju?"
+
+msgctxt "#40043"
+msgid "Ungroup video version"
+msgstr "Atgrupēt video versiju"
+
+msgctxt "#40044"
+msgid "The default version of a movie cannot be ungrouped. Set a different default version and try again."
+msgstr "Filmas noklusējuma versiju nevar atgrupēt. Iestatiet citu noklusējuma versiju un mēģiniet vēlreiz."
+
+msgctxt "#40045"
+msgid "Are you sure to ungroup version \"{0:s}\"?[CR]It will be turned into a library movie entry."
+msgstr "Vai tiešām atgrupēt versiju \"{0:s}\"?[CR]Tā tiks pārveidota par bibliotēkas filmas ierakstu."
+
+msgctxt "#40046"
+msgid "Ungroup"
+msgstr "Atgrupēt"
+
+msgctxt "#40047"
+msgid "This playlist already belongs to another version of this movie."
+msgstr "Šis atskaņošanas saraksts jau pieder citai šīs filmas versijai."
+
+msgctxt "#40048"
+msgid "The selected playlist is already assigned to another episode. Reassign it?"
+msgstr "Atlasītais atskaņošanas saraksts jau ir piešķirts citai sērijai. Vai piešķirt atkārtoti?"
+
+msgctxt "#40049"
+msgid "The selected playlist is already assigned to another movie version. Reassign it?"
+msgstr "Atlasītais atskaņošanas saraksts jau ir piešķirts citai filmas versijai. Vai piešķirt atkārtoti?"
+
+msgctxt "#40050"
+msgid "The selected playlist is shared by several episodes. Use it for this item as well?"
+msgstr "Atlasīto atskaņošanas sarakstu koplieto vairākas sērijas. Vai izmantot to arī šim vienumam?"
+
+msgctxt "#40051"
+msgid "This playlist is still in use by another movie version and could not be reassigned."
+msgstr "Šo atskaņošanas sarakstu joprojām izmanto cita filmas versija, un to nevarēja piešķirt atkārtoti."
+
+msgctxt "#40202"
+msgid "Ignore different video versions on scan"
+msgstr "Skenējot ignorēt dažādas video versijas"
+
+msgctxt "#40203"
+msgid "Select the scanner action for different versions of a video.[CR][Off] Add versions of a video to the library as separate entries.[CR][Ask] Prompt if different versions should be added separately or grouped with the original.[CR][Auto] Automatically create and group the additional versions with the original."
+msgstr "Atlasiet skenera darbību dažādām video versijām.[CR][Izslēgts] Pievienot video versijas bibliotēkai kā atsevišķus ierakstus.[CR][Vaicāt] Vaicāt, vai dažādas versijas pievienot atsevišķi vai grupēt ar oriģinālu.[CR][Auto] Automātiski izveidot papildu versijas un grupēt tās ar oriģinālu."
+
+msgctxt "#40204"
+msgid "Ignore video extras on scan"
+msgstr "Skenējot ignorēt video papildmateriālus"
+
+msgctxt "#40205"
+msgid "Select scanner action for video extras in \"extras\" folder.[CR][Enabled] Scan video extras like regular videos.[CR][Disabled] Add video extras to library for associated video."
+msgstr "Atlasiet skenera darbību video papildmateriāliem mapē \"extras\".[CR][Ieslēgts] Skenēt video papildmateriālus kā parastus video.[CR][Izslēgts] Pievienot video papildmateriālus bibliotēkai saistītajam video."
+
+msgctxt "#40209"
+msgid "Assets"
+msgstr "Resursi"
+
+msgctxt "#40210"
+msgid "Versions"
+msgstr "Versijas"
+
+msgctxt "#40211"
+msgid "Extras"
+msgstr "Papildmateriāli"
+
+msgctxt "#40212"
+msgid "Synchronize volume level to remote UPnP players"
+msgstr "Sinhronizēt skaļuma līmeni ar attālinātajiem UPnP atskaņotājiem"
+
+msgctxt "#40213"
+msgid "If selected the remote player volume level will be synchronized with the volume of this application.[CR]Warning: Global system volume level may be different than the application volume level - they are controlled independently.[CR]This may lead the remote player to be set to 100% volume level if the application has 100% volume level but the overall system volume level is smaller."
+msgstr "Ja atlasīts, attālinātā atskaņotāja skaļuma līmenis tiks sinhronizēts ar šīs lietojumprogrammas skaļumu.[CR]Brīdinājums: globālais sistēmas skaļuma līmenis var atšķirties no lietojumprogrammas skaļuma līmeņa - tie tiek kontrolēti neatkarīgi.[CR]Tas var izraisīt attālinātā atskaņotāja iestatīšanu uz 100% skaļumu, ja lietojumprogrammas skaļums ir 100%, bet kopējais sistēmas skaļums ir mazāks."
+
+msgctxt "#40215"
+msgid "Choose version type"
+msgstr "Izvēlieties versijas veidu"
+
+msgctxt "#40216"
+msgid "New type..."
+msgstr "Jauns veids..."
+
+msgctxt "#40217"
+msgid "New version type"
+msgstr "Jauns versijas veids"
+
+msgctxt "#40218"
+msgid "Choose extra name"
+msgstr "Izvēlieties papildmateriāla nosaukumu"
+
+msgctxt "#40219"
+msgid "New name..."
+msgstr "Jauns nosaukums..."
+
+msgctxt "#40220"
+msgid "New extra name"
+msgstr "Jauns papildmateriāla nosaukums"
+
+msgctxt "#40222"
+msgid "Group the different versions of videos"
+msgstr "Grupēt dažādas video versijas"
+
+msgctxt "#40223"
+msgid "Make the most recent version the default version"
+msgstr "Padarīt jaunāko versiju par noklusējuma versiju"
+
+msgctxt "#40224"
+msgid "Make the most recently scanned version of a movie the movie's default version.[CR]Helps identify new movie versions as recently added and locate them when the \"Unwatched\" filter of the library is turned on."
+msgstr "Padarīt filmas pēdējo skenēto versiju par filmas noklusējuma versiju.[CR]Palīdz atpazīt jaunās filmu versijas kā nesen pievienotas un atrast tās, kad ir ieslēgts bibliotēkas filtrs \"Neskatītie\"."
+
+msgctxt "#40225"
+msgid "Retrieve art"
+msgstr "Iegūt mākslas darbus"
+
+msgctxt "#40226"
+msgid "Determines whether art is retrieved synchronously during scrape or in the background afterwards.[CR][During scrape] Art is retrieved synchronously during scrape. This significantly extends time taken to scrape.[CR][After scrape][Default] Art is retrieved in the background after scrape. Actor thumbnails may take a while to appear."
+msgstr "Nosaka, vai mākslas darbi tiek iegūti sinhroni skrāpēšanas laikā vai fonā pēc tās.[CR][Skrāpēšanas laikā] Mākslas darbi tiek iegūti sinhroni skrāpēšanas laikā. Tas ievērojami pagarina skrāpēšanas laiku.[CR][Pēc skrāpēšanas][Noklusējums] Mākslas darbi tiek iegūti fonā pēc skrāpēšanas. Aktieru sīktēlu parādīšanās var aizņemt kādu laiku."
+
+msgctxt "#40227"
+msgid "During scrape"
+msgstr "Skrāpēšanas laikā"
+
+msgctxt "#40228"
+msgid "After scrape"
+msgstr "Pēc skrāpēšanas"
+
+msgctxt "#40229"
+msgid "Flatten movie versions"
+msgstr "Saplacināt filmu versijas"
+
+msgctxt "#40230"
+msgid "Turn on to show individual versions in the movies view, turn off to group them"
+msgstr "Ieslēdziet, lai filmu skatā rādītu atsevišķas versijas, izslēdziet, lai tās grupētu"
+
+msgctxt "#40400"
+msgid "Standard Edition"
+msgstr "Standarta izdevums"
+
+msgctxt "#40401"
+msgid "Extended Edition"
+msgstr "Paplašinātais izdevums"
+
+msgctxt "#40402"
+msgid "Unrated Version"
+msgstr "Nevērtēta versija"
+
+msgctxt "#40403"
+msgid "Uncut Version"
+msgstr "Neapgrieztā versija"
+
+msgctxt "#40404"
+msgid "Remastered Version"
+msgstr "Atjaunotā versija"
+
+msgctxt "#40406"
+msgid "Theatrical Cut"
+msgstr "Kinoteātru versija"
+
+msgctxt "#40407"
+msgid "Director's Cut"
+msgstr "Režisora versija"
+
+msgctxt "#40408"
+msgid "Special Edition"
+msgstr "Īpašais izdevums"
+
+msgctxt "#40409"
+msgid "Limited Edition"
+msgstr "Ierobežotais izdevums"
+
+msgctxt "#40410"
+msgid "Complete Edition"
+msgstr "Pilnais izdevums"
+
+msgctxt "#40411"
+msgid "The Final Cut"
+msgstr "Galīgā versija"
+
+msgctxt "#40412"
+msgid "Super Duper Cut"
+msgstr "Super Duper Cut"
+
+msgctxt "#40413"
+msgid "Collector's Edition"
+msgstr "Kolekcionāra izdevums"
+
+msgctxt "#40414"
+msgid "Ultimate Collector's Edition"
+msgstr "Galīgais kolekcionāra izdevums"
+
+msgctxt "#40415"
+msgid "Criterion Collection Edition"
+msgstr "Criterion Collection izdevums"
+
+msgctxt "#40416"
+msgid "Fan Edit"
+msgstr "Fanu montāža"
+
+msgctxt "#40417"
+msgid "Black and White Edition"
+msgstr "Melnbaltais izdevums"
+
+msgctxt "#40431"
+msgid "10th Anniversary Edition"
+msgstr "10. jubilejas izdevums"
+
+msgctxt "#40432"
+msgid "20th Anniversary Edition"
+msgstr "20. jubilejas izdevums"
+
+msgctxt "#40433"
+msgid "25th Anniversary Edition"
+msgstr "25. jubilejas izdevums"
+
+msgctxt "#40434"
+msgid "30th Anniversary Edition"
+msgstr "30. jubilejas izdevums"
+
+msgctxt "#40435"
+msgid "40th Anniversary Edition"
+msgstr "40. jubilejas izdevums"
+
+msgctxt "#40436"
+msgid "50th Anniversary Edition"
+msgstr "50. jubilejas izdevums"
+
+msgctxt "#40801"
+msgid "Confirm file deletion"
+msgstr "Apstiprināt failu dzēšanu"
+
+msgctxt "#40802"
+msgid "If enabled, a confirmation dialog will be displayed when files shall be deleted. If disabled, files will be deleted without user confirmation."
+msgstr "Ja iespējots, kad jādzēš faili, tiks parādīts apstiprinājuma dialogs. Ja izslēgts, faili tiks dzēsti bez lietotāja apstiprinājuma."
+
+msgctxt "#40803"
+msgid "Monitor change may require restart."
+msgstr "Monitora maiņai var būt nepieciešama pārstartēšana."
+
+msgctxt "#40804"
+msgid "{0:.1f} dB"
+msgstr "{0:.1f} dB"
