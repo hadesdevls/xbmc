@@ -3772,14 +3772,14 @@ msgstr "Որոշ սալիկներ գրաֆիկական միացքի և HDMI վա
 #: system/settings/settings.xml
 #. Setting value: Dolby Vision through the converter of the board (core #61302)
 msgctxt "#52902"
-msgid "Automatic (boards where it was seen working)"
-msgstr "Ավտոմատ (սալիկներ, որտեղ տեսել են, որ աշխատում է)"
+msgid "Automatic (converters seen working)"
+msgstr "Ավտոմատ (փոխարկիչներ, որոնք տեսել են, որ աշխատում են)"
 
 #: system/settings/settings.xml
 #. Setting value: Dolby Vision through the converter of the board (core #61303)
 msgctxt "#52903"
-msgid "On (try it on any board)"
-msgstr "Միացված (փորձեք ցանկացած սալիկի վրա)"
+msgid "On (try any converter)"
+msgstr "Միացված (փորձեք ցանկացած փոխարկիչ)"
 
 #: system/settings/settings.xml
 #. Setting value: Dolby Vision through the converter of the board (core #61304)

@@ -3766,14 +3766,14 @@ msgstr "አንዳንድ ቦርዶች በግራፊክስ ወደብና በ HDMI �
 #: system/settings/settings.xml
 #. Setting value: Dolby Vision through the converter of the board (core #61302)
 msgctxt "#52902"
-msgid "Automatic (boards where it was seen working)"
-msgstr "በራሱ (ሲሠራ በታየባቸው ቦርዶች)"
+msgid "Automatic (converters seen working)"
+msgstr "በራሱ (ሲሠሩ የታዩ መቀየሪያዎች)"
 
 #: system/settings/settings.xml
 #. Setting value: Dolby Vision through the converter of the board (core #61303)
 msgctxt "#52903"
-msgid "On (try it on any board)"
-msgstr "በርቷል (በማንኛውም ቦርድ ላይ ይሞክሩት)"
+msgid "On (try any converter)"
+msgstr "በርቷል (ማንኛውንም መቀየሪያ ይሞክሩ)"
 
 #: system/settings/settings.xml
 #. Setting value: Dolby Vision through the converter of the board (core #61304)

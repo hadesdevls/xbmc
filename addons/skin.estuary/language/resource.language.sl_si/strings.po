@@ -3769,14 +3769,14 @@ msgstr "Nekatere plošče imajo med grafičnim vrati in vtičnico HDMI pretvorni
 #: system/settings/settings.xml
 #. Setting value: Dolby Vision through the converter of the board (core #61302)
 msgctxt "#52902"
-msgid "Automatic (boards where it was seen working)"
-msgstr "Samodejno (plošče, kjer je bilo videno, da deluje)"
+msgid "Automatic (converters seen working)"
+msgstr "Samodejno (pretvorniki, pri katerih je bilo videno, da delujejo)"
 
 #: system/settings/settings.xml
 #. Setting value: Dolby Vision through the converter of the board (core #61303)
 msgctxt "#52903"
-msgid "On (try it on any board)"
-msgstr "Vklopljeno (poskusite na vsaki plošči)"
+msgid "On (try any converter)"
+msgstr "Vklopljeno (poskusite katerikoli pretvornik)"
 
 #: system/settings/settings.xml
 #. Setting value: Dolby Vision through the converter of the board (core #61304)

@@ -3760,14 +3760,14 @@ msgstr "Sum móðurborð hafa DisplayPort í HDMI breyti milli skjátengisins og
 #: system/settings/settings.xml
 #. Setting value: Dolby Vision through the converter of the board (core #61302)
 msgctxt "#52902"
-msgid "Automatic (boards where it was seen working)"
-msgstr "Sjálfvirkt (borð þar sem sést hefur að það virkar)"
+msgid "Automatic (converters seen working)"
+msgstr "Sjálfvirkt (breytar þar sem sést hefur að það virkar)"
 
 #: system/settings/settings.xml
 #. Setting value: Dolby Vision through the converter of the board (core #61303)
 msgctxt "#52903"
-msgid "On (try it on any board)"
-msgstr "Kveikt (reyna á hvaða borði sem er)"
+msgid "On (try any converter)"
+msgstr "Kveikt (reyna hvaða breyti sem er)"
 
 #: system/settings/settings.xml
 #. Setting value: Dolby Vision through the converter of the board (core #61304)

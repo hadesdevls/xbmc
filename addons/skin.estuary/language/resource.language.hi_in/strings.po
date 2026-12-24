@@ -3772,14 +3772,14 @@ msgstr "कुछ बोर्ड में ग्राफ़िक्स प�
 #: system/settings/settings.xml
 #. Setting value: Dolby Vision through the converter of the board (core #61302)
 msgctxt "#52902"
-msgid "Automatic (boards where it was seen working)"
-msgstr "स्वचालित (वे बोर्ड जहाँ काम करते देखा गया)"
+msgid "Automatic (converters seen working)"
+msgstr "स्वचालित (वे कन्वर्टर जिन्हें काम करते देखा गया)"
 
 #: system/settings/settings.xml
 #. Setting value: Dolby Vision through the converter of the board (core #61303)
 msgctxt "#52903"
-msgid "On (try it on any board)"
-msgstr "चालू (किसी भी बोर्ड पर आज़माएँ)"
+msgid "On (try any converter)"
+msgstr "चालू (कोई भी कन्वर्टर आज़माएँ)"
 
 #: system/settings/settings.xml
 #. Setting value: Dolby Vision through the converter of the board (core #61304)

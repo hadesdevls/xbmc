@@ -3760,14 +3760,14 @@ msgstr "Sesetengah papan mempunyai penukar DisplayPort ke HDMI di antara port gr
 #: system/settings/settings.xml
 #. Setting value: Dolby Vision through the converter of the board (core #61302)
 msgctxt "#52902"
-msgid "Automatic (boards where it was seen working)"
-msgstr "Automatik (papan yang pernah dilihat berfungsi)"
+msgid "Automatic (converters seen working)"
+msgstr "Automatik (penukar yang pernah dilihat berfungsi)"
 
 #: system/settings/settings.xml
 #. Setting value: Dolby Vision through the converter of the board (core #61303)
 msgctxt "#52903"
-msgid "On (try it on any board)"
-msgstr "Hidup (cuba pada mana-mana papan)"
+msgid "On (try any converter)"
+msgstr "Hidup (cuba mana-mana penukar)"
 
 #: system/settings/settings.xml
 #. Setting value: Dolby Vision through the converter of the board (core #61304)

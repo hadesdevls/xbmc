@@ -3764,14 +3764,14 @@ msgstr "Dažām plāksnēm starp grafikas portu un HDMI ligzdu ir DisplayPort uz
 #: system/settings/settings.xml
 #. Setting value: Dolby Vision through the converter of the board (core #61302)
 msgctxt "#52902"
-msgid "Automatic (boards where it was seen working)"
-msgstr "Automātiski (plāksnes, kurās redzēts, ka darbojas)"
+msgid "Automatic (converters seen working)"
+msgstr "Automātiski (pārveidotāji, kuriem redzēts, ka darbojas)"
 
 #: system/settings/settings.xml
 #. Setting value: Dolby Vision through the converter of the board (core #61303)
 msgctxt "#52903"
-msgid "On (try it on any board)"
-msgstr "Ieslēgts (izmēģināt jebkurā plāksnē)"
+msgid "On (try any converter)"
+msgstr "Ieslēgts (izmēģināt jebkuru pārveidotāju)"
 
 #: system/settings/settings.xml
 #. Setting value: Dolby Vision through the converter of the board (core #61304)
