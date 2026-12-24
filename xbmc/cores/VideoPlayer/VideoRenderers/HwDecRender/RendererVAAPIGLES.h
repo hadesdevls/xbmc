@@ -11,7 +11,12 @@
 #include "VaapiEGL.h"
 #include "cores/VideoPlayer/VideoRenderers/LinuxRendererGLES.h"
 #ifdef HAVE_DVBRIDGE
+#include "cores/VideoPlayer/VideoRenderers/DVBridgeGLES.h"
 #include "utils/DVBridgeDiagnosticState.h"
+extern "C"
+{
+#include "dvbridge_gl_widen.h"
+}
 #endif
 
 #include <array>
@@ -87,6 +92,15 @@ protected:
 #ifdef HAVE_DVBRIDGE
   bool DVFrameRejected(const char* stage);
   DVBRIDGE::DiagnosticFailures m_dvRejected;
+  //! Hades: an 8-bit picture (NV12) of HLG sent as Dolby Vision given to the bridge as the same
+  //! picture in P010, each code v as (v << 2) << 6 (dvbridge_gl_widen.h); \a layer, built from the
+  //! picture's planes, is changed to the widened ones. True where nothing is to be widened, or it
+  //! was; false where the pass failed (the picture is then not drawn by the bridge)
+  bool WidenForBridge(int idx, CDVBridgeGLES::Layer& layer);
+  dvbridge_gl_widen m_dvWiden{};
+  dvbridge_gl_widened m_dvWidened[NUM_BUFFERS]{};
+  bool m_dvWidenedNow[NUM_BUFFERS]{};
+  bool m_dvWidenTold = false;
 #endif
   VAAPI::CVaapiTexturePool m_texturePool;
   VAAPI::CVaapiTexture* m_vaapiTextures[NUM_BUFFERS]{};
