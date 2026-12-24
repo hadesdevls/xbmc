@@ -2431,8 +2431,10 @@ void CWinSystemGbm::ResetHDR10Plus()
 {
   auto drm = std::dynamic_pointer_cast<CDRMAtomic>(m_DRM);
   CDRMConnector* connector = drm ? drm->GetConnector() : nullptr;
-  if (m_hdr10Plus.Active() && connector &&
-      connector->SupportsProperty(CHDR10PlusOutput::PROPERTY))
+  // (also when the kernel has one that this did not queue: a commit before refused to clear it)
+  if (connector && connector->SupportsProperty(CHDR10PlusOutput::PROPERTY) &&
+      (m_hdr10Plus.Active() ||
+       connector->GetPropertyValue(CHDR10PlusOutput::PROPERTY).value_or(0) != 0))
     drm->AddProperty(connector, CHDR10PlusOutput::PROPERTY, 0);
   m_hdr10Plus.NewVideo();
   m_hdr10PlusTold = 0;

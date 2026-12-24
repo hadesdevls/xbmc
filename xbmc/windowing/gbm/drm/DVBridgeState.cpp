@@ -2,6 +2,7 @@
 #include "DVBridgeState.h"
 
 #include "NvidiaDualMode.h"
+#include "windowing/gbm/HDR10PlusOutput.h"
 #include "DRMAtomic.h"
 #include "DRMConnector.h"
 
@@ -61,6 +62,11 @@ void CDVBridgeState::ClearLeftover(CDRMAtomic& drm)
   auto* connector = drm.GetConnector();
   if (!connector)
     return;
+  // Hades: an HDR10+ InfoFrame of a previous session, whatever else is left (CHDR10PlusOutput)
+  if (CHDR10PlusOutput::ClearLeftover(drm, *connector))
+    CLog::Log(LOGWARNING, "HDR10+: {} of a previous session is still set on the connector; "
+                          "cleared with the first modeset",
+              CHDR10PlusOutput::PROPERTY);
   // Only when a transport signal proves it: otherwise nothing here is touched.
   // (Hades: and the Low-Latency of either, which goes with them)
   const bool kernel = connector->GetPropertyValue("DVBRIDGE_DV_STANDARD_LAB").value_or(0) != 0 ||
