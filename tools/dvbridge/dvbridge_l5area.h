@@ -35,6 +35,10 @@ extern "C" {
  * there is one block; else left as they are. */
 const char *dvbridge_l5_area(const void *metadata, size_t bytes, int width, int height, bool of_picture,
                              int area[4], bool *scene, unsigned offsets[4]);
+/* Hades: two of its reasons, which say that the video has no active area of its own in its metadata (for the player
+ * information; the others say that what the metadata give does not fit the picture) */
+extern const char dvbridge_l5_no_block[];   /* the metadata have no level 5 block */
+extern const char dvbridge_l5_unreadable[]; /* the metadata cannot be read */
 /* Hades: the same from the offsets themselves (left, right, top, bottom, as the RPU gives them) */
 const char *dvbridge_l5_offsets_area(int width, int height, const unsigned offsets[4], bool of_picture, int area[4]);
 

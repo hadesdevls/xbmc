@@ -1230,6 +1230,20 @@
 						<param name="ruletop" value="-2"/>
 						<param name="valuemax" value="65"/>
 					</include>
+					<!-- Hades: the zoom to the active area (videoplayer.hadesactiveareazoom), where the setting is on: what it does now, or why it does nothing (ACTIVEAREA::Shown, read by the window system) -->
+					<include content="HadesPanelRowText">
+						<param name="name" value="$ADDON[skin.estuary 54280]"/>
+						<param name="value" value="$INFO[Window(Home).Property(hades.video.zoom)]"/>
+						<param name="visible" value="!String.IsEmpty(Window(Home).Property(hades.video.zoom))"/>
+						<param name="flash" value="video.zoom"/>
+						<param name="width" value="530"/>
+						<param name="namewidth" value="230"/>
+						<param name="valuewidth" value="300"/>
+						<param name="rowheight" value="32"/>
+						<param name="valuetop" value="-1"/>
+						<param name="ruletop" value="-2"/>
+						<param name="valuemax" value="96"/>
+					</include>
 				</control>
 				<control type="grouplist">
 					<left>1186</left>
