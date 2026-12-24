@@ -338,7 +338,8 @@ bool ConvertAsSdrOutput(const CaptureResult& result,
   if (!tone)
     return false;
   // every pixel on its own, so the pixels are shared out among up to 8 threads (a 3840x2160
-  // capture is 8 million pixels, the mapping of one is some 30 powers); the same values either way
+  // capture is 8 million pixels, the mapping of one is some 30 powers), at most half of the cores:
+  // a screenshot taken during playback leaves the rest to the decoding; the same values either way
   const auto map = [&pq, tone](size_t first, size_t last)
   {
     for (size_t i = first * 4; i < last * 4; i += 4)
@@ -351,7 +352,7 @@ bool ConvertAsSdrOutput(const CaptureResult& result,
   };
   const size_t count = pq.size() / 4;
   const size_t workers =
-      count < 65536 ? 1 : std::clamp<size_t>(std::thread::hardware_concurrency(), 1, 8);
+      count < 65536 ? 1 : std::clamp<size_t>(std::thread::hardware_concurrency() / 2, 1, 8);
   const size_t share = (count + workers - 1) / workers;
   std::vector<std::thread> threads;
   for (size_t w = 1; w < workers && w * share < count; ++w)
