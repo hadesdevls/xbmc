@@ -784,7 +784,11 @@ void CDVDInputStreamBluray::ProcessEvent() {
       BeginClipSpan(false);
     }
     else if (!m_navmode)
+    {
       m_clipSpans.Begin(m_readPos, std::nullopt);
+      std::unique_lock lock(m_navTimelineLock);
+      m_presentationStarts.Begin(m_readPos, std::nullopt);
+    }
     // Hades: in navigation mode, on the timeline where a seamless join kept the streams, or on
     // the clock of its clip (KeepStreamsAtJoin())
     if (m_navmode)
@@ -1027,12 +1031,21 @@ void CDVDInputStreamBluray::BeginClipSpan(bool restart)
   }
 
   std::optional<KODI::BLURAYTIMELINE::ClipTime> time;
+  std::optional<uint64_t> inTime;
   if (m_clip)
+  {
     time = KODI::BLURAYTIMELINE::ClipTime{m_clip->in_time, m_clip->start_time};
+    inTime = m_clip->in_time;
+  }
   if (restart)
     m_clipSpans.Restart(m_readPos, time);
   else
     m_clipSpans.Begin(m_readPos, time);
+  std::unique_lock lock(m_navTimelineLock);
+  if (restart)
+    m_presentationStarts.Restart(m_readPos, inTime);
+  else
+    m_presentationStarts.Begin(m_readPos, inTime);
 }
 
 std::optional<KODI::BLURAYTIMELINE::ClipTime> CDVDInputStreamBluray::GetClipTime(
@@ -1044,6 +1057,12 @@ std::optional<KODI::BLURAYTIMELINE::ClipTime> CDVDInputStreamBluray::GetClipTime
     return m_clipSpans.At(readPos);
   }
   return m_clipSpans.At(readPos);
+}
+
+std::optional<uint64_t> CDVDInputStreamBluray::GetPresentationStart(uint64_t readPos) const
+{
+  std::unique_lock lock(m_navTimelineLock);
+  return m_presentationStarts.At(readPos);
 }
 
 bool CDVDInputStreamBluray::KeepStreamsAtJoin(int readBytes, bool fromRead)
@@ -1144,6 +1163,11 @@ bool CDVDInputStreamBluray::KeepStreamsAtJoin(int readBytes, bool fromRead)
 void CDVDInputStreamBluray::NavPlayItem(uint32_t item)
 {
   std::unique_lock lock(m_navTimelineLock);
+  // (the bytes from here on are of this play item, whatever the timeline does)
+  m_presentationStarts.Begin(m_readPos,
+                             m_titleInfo && item < m_titleInfo->clip_count
+                                 ? std::optional<uint64_t>(m_titleInfo->clips[item].in_time)
+                                 : std::nullopt);
   if (m_navKept)
   {
     // the bytes of this read are the first of the play item kept (counted after the event)
@@ -1169,10 +1193,16 @@ void CDVDInputStreamBluray::NavRestart()
   m_navKept.reset();
   const uint32_t item = m_playItem;
   if (m_titleInfo && item < m_titleInfo->clip_count)
+  {
     m_navAnchor = KODI::BLURAYTIMELINE::ClipTime{m_titleInfo->clips[item].in_time,
                                                  m_titleInfo->clips[item].start_time};
+    m_presentationStarts.Restart(m_readPos, m_titleInfo->clips[item].in_time);
+  }
   else
+  {
     m_navAnchor.reset();
+    m_presentationStarts.Restart(m_readPos, std::nullopt);
+  }
 }
 
 void CDVDInputStreamBluray::ReadConnections()
@@ -2360,6 +2390,16 @@ void CDVDInputStreamBluray::SetupPlayerSettings()
   CLog::Log(LOGINFO, "CDVDInputStreamBluray::Open - BD-Live: {}",
             bdLive ? "on: the Java of a disc may reach IPv4 addresses of the Internet only"
                    : "off: the Java of a disc has no network");
+#endif
+#ifdef BD_HAVE_VIDEO_PREROLL
+  // Hades: the primary video of a play item from the random-access picture at or before its IN
+  // time, so that its first pictures can be decoded; the demuxer marks the ones before IN, and the
+  // decoder does not present them (BlurayPreroll.h)
+  m_videoPreroll = bd_set_player_setting(m_bd, BLURAY_PLAYER_SETTING_VIDEO_PREROLL, 1) != 0;
+  CLog::Log(LOGINFO, "CDVDInputStreamBluray::Open - the video of a play item {}",
+            m_videoPreroll ? "comes from the random-access picture at or before its IN time; the "
+                             "pictures before IN are decoded and not presented"
+                           : "comes from its IN time (libbluray did not take the setting)");
 #endif
   bd_set_player_setting(m_bd, BLURAY_PLAYER_SETTING_PARENTAL, 99);
   bd_set_player_setting(m_bd, BLURAY_PLAYER_SETTING_3D_CAP, 0xffffffff);

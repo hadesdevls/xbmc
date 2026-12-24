@@ -45,6 +45,10 @@ extern "C"
     double m_ptsOffsetCorrection{0};
     //! @brief The sum of all the corrections applied to the PTS and DTS of this packet.
     double m_ptsOffset{0};
+    //! @brief Hades: the picture of this packet is decoded for the pictures that are predicted
+    //! from it, and not presented (a Blu-ray picture before the IN time of its play item:
+    //! DVDInputStreams/BlurayPreroll.h)
+    bool decodeOnly{false};
 
     //! @brief Empty packet replacing input the demuxer read and dropped.
     bool m_inputDropped{false};
