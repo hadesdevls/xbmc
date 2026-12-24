@@ -4258,7 +4258,9 @@ void CWinSystemGbmGLESContext::PublishPlayerInfo()
   if (!gui)
     return;
   auto& windows = gui->GetWindowManager();
-  const bool shown = windows.IsWindowVisible(WINDOW_DIALOG_PLAYER_PROCESS_INFO);
+  // (Hades: or its own dialog, for a skin without these pages: CGUIDialogHadesPlayerInfo)
+  const bool shown = windows.IsWindowVisible(WINDOW_DIALOG_PLAYER_PROCESS_INFO) ||
+                     windows.IsWindowVisible(WINDOW_DIALOG_HADES_PLAYER_INFO);
   if (!shown && !m_playerInfoShown)
     return;
   const auto now = std::chrono::steady_clock::now();

@@ -100,6 +100,7 @@ constexpr int MAX_BUFFER_AGE = 10;
 #include "dialogs/GUIDialogNumeric.h"
 #include "dialogs/GUIDialogOK.h"
 #include "dialogs/GUIDialogPlayerControls.h"
+#include "dialogs/GUIDialogHadesPlayerInfo.h"
 #include "dialogs/GUIDialogPlayerProcessInfo.h"
 #include "dialogs/GUIDialogProgress.h"
 #include "dialogs/GUIDialogSeekBar.h"
@@ -253,6 +254,7 @@ void CGUIWindowManager::CreateWindows()
   Add(new CGUIDialogButtonMenu);
   Add(new CGUIDialogPlayerControls);
   Add(new CGUIDialogPlayerProcessInfo);
+  Add(new CGUIDialogHadesPlayerInfo);
   Add(new CGUIDialogSlider);
   Add(new CGUIDialogMusicOSD);
   Add(new CGUIDialogVisualisationPresetList);
@@ -398,6 +400,7 @@ bool CGUIWindowManager::DestroyWindows()
     DestroyWindow(WINDOW_DIALOG_CONTEXT_MENU);
     DestroyWindow(WINDOW_DIALOG_PLAYER_CONTROLS);
     DestroyWindow(WINDOW_DIALOG_PLAYER_PROCESS_INFO);
+    DestroyWindow(WINDOW_DIALOG_HADES_PLAYER_INFO);
     DestroyWindow(WINDOW_DIALOG_MUSIC_OSD);
     DestroyWindow(WINDOW_DIALOG_VIS_PRESET_LIST);
     DestroyWindow(WINDOW_DIALOG_SELECT);
