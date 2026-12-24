@@ -46,6 +46,7 @@
 #include "drm/DVConverter.h"
 #include "drm/DVTrial.h"
 #include "drm/OutputHandover.h"
+#include "settings/HadesProfiles.h"
 #include "settings/HadesProfilesKodi.h"
 #endif
 #include "drm/DRMLegacy.h"
@@ -86,6 +87,9 @@
 #include "windowing/Mode48Trial.h"
 #include "windowing/gbm/DVPlusModeStart.h"
 #include "windowing/gbm/HdmiVrrOff.h"
+#ifdef HAVE_DVBRIDGE
+#include "windowing/gbm/PictureByHand.h"
+#endif
 #include "windowing/gbm/RgbRange.h"
 #include "windowing/gbm/drm/DRMCommittedMode.h"
 
@@ -94,6 +98,7 @@
 #include <cmath>
 #include <cstdlib>
 #include <mutex>
+#include <set>
 #include <string.h>
 #include <thread>
 #include <time.h>
@@ -182,6 +187,23 @@ KODI::UTILS::DrivenOutput DrivenOutputOf(const KODI::WINDOWING::GBM::CDRMUtils* 
 }
 } // namespace
 
+namespace
+{
+//! Hades (3.0): the settings of the picture by hand (PictureByHandKodi.h), which act on the picture that is on the screen
+bool IsPictureByHand(std::string_view id)
+{
+  constexpr std::string_view section = "videoscreen.hades";
+  if (!id.starts_with(section))
+    return false;
+  id.remove_prefix(section.size());
+  for (const std::string_view of : {"fine", "grey", "displaycolours", "map", "scenerise", "scenefall", "filmpeak", "curve",
+                                    "sat", "hue"})
+    if (id.starts_with(of))
+      return true;
+  return false;
+}
+} // namespace
+
 CWinSystemGbm::CWinSystemGbm()
   : m_DRM(nullptr),
     m_GBM(std::make_unique<CGBMUtils>()),
@@ -194,10 +216,18 @@ CWinSystemGbm::CWinSystemGbm()
   // which would otherwise unregister the callback that is doing the applying
   // Hades: and the 3D LUTs of the display in use (DisplayLut.h), and underscanned in the AVI
   // InfoFrame of every picture (AviUnderscan.h)
-  CServiceBroker::GetSettingsComponent()->GetSettings()->GetSettingsManager()->RegisterCallback(
-      this, {SETTING_VIDEOSCREEN_LIMITGUISIZE, CSettings::SETTING_VIDEOSCREEN_HADESLUT3DSDR,
-             CSettings::SETTING_VIDEOSCREEN_HADESLUT3DHDR,
-             CSettings::SETTING_VIDEOSCREEN_HADESDISPLAYWAIT, AVI_UNDERSCAN::SETTING});
+  // (3.0) and what the settings say of a display, kept for each one (DisplayValues.h), and the picture by hand
+  // (PictureByHand.h), which is seen as it is moved
+  SettingsContainer watched{SETTING_VIDEOSCREEN_LIMITGUISIZE, CSettings::SETTING_VIDEOSCREEN_HADESLUT3DSDR,
+                                CSettings::SETTING_VIDEOSCREEN_HADESLUT3DHDR,
+                                CSettings::SETTING_VIDEOSCREEN_HADESDISPLAYWAIT, AVI_UNDERSCAN::SETTING};
+  for (const auto& entry : DISPLAY_VALUES::Entries())
+    watched.insert(entry.setting);
+  for (const std::string& id : KODI::SETTINGS::PROFILES::Settings())
+    if (IsPictureByHand(id))
+      watched.insert(id);
+  watched.insert(CSettings::SETTING_VIDEOSCREEN_HADESCURVES);
+  CServiceBroker::GetSettingsComponent()->GetSettings()->GetSettingsManager()->RegisterCallback(this, watched);
   CServiceBroker::GetSettingsComponent()->GetSettings()->GetSettingsManager()->RegisterSettingsHandler(
       this);
 }
@@ -599,6 +629,25 @@ const char* CWinSystemGbm::StereoAdaptorReason() const
   return DV_DUAL_MODE::WhyNoStereo(COutputHandover::DualModeVerdict(*connector), nvidia);
 }
 
+bool CWinSystemGbm::OnSettingChanging(const std::shared_ptr<const CSetting>& setting)
+{
+#ifdef HAVE_DVBRIDGE
+  // Hades (3.0): a text of the picture by hand (PictureByHand.h) that cannot be read whole is not kept: whoever sent it is
+  // told, and what was there stays
+  const auto text = std::dynamic_pointer_cast<const CSettingString>(setting);
+  if (!text || text->GetValue().empty())
+    return true;
+  const std::string& id = text->GetId();
+  if (id == CSettings::SETTING_VIDEOSCREEN_HADESFINESDR || id == CSettings::SETTING_VIDEOSCREEN_HADESFINEHDR)
+    return BY_HAND::FineOf(text->GetValue()).has_value();
+  if (id == CSettings::SETTING_VIDEOSCREEN_HADESDISPLAYCOLOURS)
+    return BY_HAND::ColoursOf(text->GetValue()).has_value();
+  if (id == CSettings::SETTING_VIDEOSCREEN_HADESCURVES)
+    return BY_HAND::CurvesOf(text->GetValue()).has_value();
+#endif
+  return true;
+}
+
 void CWinSystemGbm::OnSettingChanged(const std::shared_ptr<const CSetting>& setting)
 {
   // Hades: underscanned in the AVI InfoFrame of every picture, as the setting now says: written to
@@ -629,6 +678,15 @@ void CWinSystemGbm::OnSettingChanged(const std::shared_ptr<const CSetting>& sett
                 path.empty() ? "none" : path);
     }
     m_displayLutsShown = key;
+    return;
+  }
+  // Hades (3.0): what the settings say of the display is that of the display in use (DisplayValues.h), and the picture by
+  // hand goes on the picture of now
+  if (setting && (DISPLAY_VALUES::EntryOf(setting->GetId()) || IsPictureByHand(setting->GetId())))
+  {
+    NoteDisplayValue(setting);
+    if (IsPictureByHand(setting->GetId()))
+      PictureByHandChanged();
     return;
   }
   // Hades: the wait chosen in the settings is that of the display in use, on its connection (DisplayWait.h); not
@@ -6090,6 +6148,7 @@ std::string CWinSystemGbm::ScreenModeFor(const std::string& setting)
   const std::string key = DisplayModeKey();
   // Hades: the settings show the 3D LUTs of this display (DisplayLut.h), and its wait (DisplayWait.h)
   DisplayLutsFollow(key);
+  DisplayValuesFollow(key);
   DisplayWaitFollow();
   if (key.empty())
     return setting;
@@ -6230,6 +6289,111 @@ void CWinSystemGbm::ShowDisplayLuts(void* userptr)
   std::unique_lock lock(winSystem->m_displayLutsLock);
   winSystem->m_displayLutsShowing = false;
   winSystem->m_displayLutsShown = key;
+}
+
+namespace
+{
+constexpr const char* DISPLAY_VALUES_FILE = "special://profile/hades-display-values.txt";
+} // namespace
+
+void CWinSystemGbm::ReadDisplayValues()
+{
+  if (std::exchange(m_displayValuesRead, true))
+    return;
+  m_displayValues.Parse(KODI::UTILS::ReadSmallFile(DISPLAY_VALUES_FILE, 256 * 1024));
+}
+
+void CWinSystemGbm::WriteDisplayValues()
+{
+  const std::string text = m_displayValues.Text();
+  const std::string temporary = std::string(DISPLAY_VALUES_FILE) + ".new";
+  XFILE::CFile file;
+  bool written = file.OpenForWrite(temporary, true) &&
+                 file.Write(text.data(), text.size()) == static_cast<ssize_t>(text.size());
+  file.Close();
+  written = written && XFILE::CFile::Rename(temporary, DISPLAY_VALUES_FILE);
+  if (!written)
+    CLog::Log(LOGWARNING, "Picture by hand: the values of each display could not be written ({})", DISPLAY_VALUES_FILE);
+}
+
+void CWinSystemGbm::NoteDisplayValue(const std::shared_ptr<const CSetting>& setting)
+{
+  if (!DISPLAY_VALUES::EntryOf(setting->GetId()))
+    return;
+  const std::string key = DisplayModeKey();
+  std::unique_lock lock(m_displayValuesLock);
+  // (while they are being shown those of another, or of a display that they do not show yet)
+  if (m_displayValuesShowing || key.empty() || key != m_displayValuesShown)
+    return;
+  ReadDisplayValues();
+  if (m_displayValues.Remember(key, setting->GetId(), setting->ToString()))
+    WriteDisplayValues();
+}
+
+void CWinSystemGbm::DisplayValuesFollow(const std::string& key)
+{
+  if (key.empty())
+    return;
+  {
+    std::unique_lock lock(m_displayValuesLock);
+    if (key == m_displayValuesShown || key == m_displayValuesNext)
+      return;
+    m_displayValuesNext = key;
+  }
+  // (posted, as for the 3D LUTs: DisplayLutsFollow())
+  CServiceBroker::GetAppMessenger()->PostMsg(TMSG_CALLBACK, -1, -1, &m_displayValuesCallback);
+}
+
+void CWinSystemGbm::ShowDisplayValues(void* userptr)
+{
+  auto* winSystem = static_cast<CWinSystemGbm*>(userptr);
+  const auto settings = CServiceBroker::GetSettingsComponent()->GetSettings();
+  DISPLAY_VALUES::Values now, defaults;
+  for (const auto& entry : DISPLAY_VALUES::Entries())
+    if (const auto setting = settings->GetSetting(entry.setting))
+    {
+      now[entry.setting] = setting->ToString();
+      const auto original = setting->Clone(setting->GetId());
+      original->SetCallback(nullptr);
+      original->Reset();
+      defaults[entry.setting] = original->ToString();
+    }
+  std::string key;
+  DISPLAY_VALUES::Values next;
+  {
+    std::unique_lock lock(winSystem->m_displayValuesLock);
+    key = std::exchange(winSystem->m_displayValuesNext, {});
+    if (key.empty() || key == winSystem->m_displayValuesShown)
+      return;
+    winSystem->ReadDisplayValues();
+    next = winSystem->m_displayValues.For(key, now, defaults);
+    winSystem->m_displayValuesShowing = true;
+  }
+  int changed = 0;
+  for (const auto& [id, value] : next)
+    if (value != now[id])
+      if (const auto setting = settings->GetSetting(id))
+      {
+        // (one that this build does not take is left as it is: a file of a later version)
+        if (!setting->FromString(value))
+          CLog::Log(LOGWARNING, "Picture by hand: {} of {} cannot be {}", id, key, value);
+        else
+          ++changed;
+      }
+  if (changed)
+  {
+    CLog::Log(LOGINFO, "Picture by hand: the settings show the values of {}: {} changed", key, changed);
+    settings->Save();
+  }
+  bool noted = false;
+  std::unique_lock lock(winSystem->m_displayValuesLock);
+  for (const auto& entry : DISPLAY_VALUES::Entries())
+    if (const auto setting = settings->GetSetting(entry.setting))
+      noted = winSystem->m_displayValues.Remember(key, entry.setting, setting->ToString()) || noted;
+  if (noted)
+    winSystem->WriteDisplayValues();
+  winSystem->m_displayValuesShowing = false;
+  winSystem->m_displayValuesShown = key;
 }
 
 namespace

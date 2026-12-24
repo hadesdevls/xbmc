@@ -47,6 +47,7 @@
 #include "windowing/gbm/DisplayLut.h"
 #include "windowing/gbm/DisplayModeMemory.h"
 #include "windowing/gbm/DisplaySwitch.h"
+#include "windowing/gbm/DisplayValues.h"
 #include "windowing/gbm/DisplayWait.h"
 #include "windowing/gbm/VrrVideo.h"
 
@@ -748,6 +749,21 @@ protected:
   //! The wait of the display in use, in ms (0: none)
   int DisplayWaitMs();
   void DisplayWaitFollow();
+  // Hades (3.0): what the settings say of a display, kept for each one (DisplayValues.h): the display whose values the
+  // settings show, the one that they are to show, and while they are set to them, during which nothing is noted
+  std::mutex m_displayValuesLock;
+  KODI::WINDOWING::GBM::DISPLAY_VALUES::CDisplayValues m_displayValues;
+  bool m_displayValuesRead = false;
+  std::string m_displayValuesShown;
+  std::string m_displayValuesNext;
+  bool m_displayValuesShowing = false;
+  void ReadDisplayValues(); //!< (with m_displayValuesLock)
+  void WriteDisplayValues(); //!< (with m_displayValuesLock)
+  bool OnSettingChanging(const std::shared_ptr<const CSetting>& setting) override;
+  void NoteDisplayValue(const std::shared_ptr<const CSetting>& setting);
+  void DisplayValuesFollow(const std::string& key);
+  static void ShowDisplayValues(void* userptr);
+  KODI::MESSAGING::ThreadMessageCallback m_displayValuesCallback{ShowDisplayValues, this};
   static void ShowDisplayWait(void* userptr);
   KODI::MESSAGING::ThreadMessageCallback m_displayWaitCallback{ShowDisplayWait, this};
   //! ... the one that is on (the thread that draws)
@@ -1127,6 +1143,8 @@ protected:
   //! Hades: the output could not be turned on again after it was turned off for a change of mode:
   //! asked to again with later frames (the GLES context, as after a flip that did not come)
   virtual void OutputLeftOff() {}
+  //! Hades (3.0): a value of the picture by hand changed (PictureByHand.h, any thread)
+  virtual void PictureByHandChanged() {}
   //! A display that offers Dolby Vision was seen in this session (at init, or by a later look): it
   //! is looked at again with each video even while its EDID offers no Dolby Vision (an input
   //! setting, a failed read), so that what it offers again is seen.
