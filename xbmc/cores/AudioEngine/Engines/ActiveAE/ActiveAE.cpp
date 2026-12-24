@@ -3339,14 +3339,14 @@ CSampleBuffer* CActiveAE::SyncStream(CActiveAEStream *stream)
 
   // Hades: the first average of a passthrough stream that resumed in sync from a pause
   // (ResumeRawStream()) is said, and held to the 30 ms that a correction lands in rather than to
-  // the threshold: a resume that the reckoning got wrong is put back once. Sound that is late is
-  // left to the player's clock where it follows the sound, as at a start.
+  // the threshold: a resume that the reckoning got wrong is put back once, late or ahead (the
+  // player's clock does not follow passthrough sound, see clockFollowsAudio above).
   bool resumeOff{false};
   if (newerror && stream->m_rawResumeCheck &&
       stream->m_syncState == CAESyncInfo::AESyncState::SYNC_INSYNC)
   {
     stream->m_rawResumeCheck = false;
-    resumeOff = fabs(error) >= 30 * scale && !(clockFollowsAudio && error < 0);
+    resumeOff = fabs(error) >= 30 * scale;
     CLog::Log(LOGINFO,
               "ActiveAE::SyncStream - the passthrough stream ({}) that resumed from a pause is "
               "{:.0f} ms {} the video{}",
