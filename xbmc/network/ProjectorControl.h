@@ -55,12 +55,15 @@
  * Hades: and what else the projector has (ProjectorCommands.h): its light, its aperture, its gamma... by hand
  * (ProjectorPanel.h: from the settings, or the browser of a phone), or with each kind of film; its power, with that of
  * the PC, where the user wants it; and the hours of its light. All of it on the same thread, after what the film needs.
+ *
+ * Hades: and it is switched to 3D, and back, for a 3D picture that the display is told nothing of (ProjectorStereo.h).
  */
 
 #include "ProjectorCommands.h"
 #include "ProjectorLink.h"
 #include "ProjectorPanel.h"
 #include "ProjectorPolicy.h"
+#include "ProjectorStereo.h"
 #include "settings/lib/ISettingCallback.h"
 #include "settings/lib/SettingDefinitions.h"
 #include "threads/CriticalSection.h"
@@ -127,6 +130,8 @@ public:
   bool HoldPower(int message);
   void Woke();
   void Restarts();
+  //! Whether it can be switched to 3D: asked of it where that is not known yet, and known in a moment
+  CanStereo AskStereo();
   //! Whether to turn off a projector that Hades did not turn on, asked at the TV
   void AskAtTheTv();
 
@@ -151,6 +156,7 @@ private:
     //! Hades: what else goes with each kind of signal (ReadKinds())
     std::string kindsText;
     KindExtras kinds;
+    bool stereo = false; //!< Hades: switched to 3D (ProjectorStereo.h)
     bool powerOn = false;
     bool powerOff = false;
     bool hours = false;
@@ -170,8 +176,24 @@ private:
   //! the test of the connection: what the settings show of it
   std::string RunTest(const Config& config);
   //! (memory 0: none; anamorphic NO_ANAMORPHIC: none; signal NONE: no picture mode)
-  void Send(
-      const Config& config, bool playing, int memory, int anamorphic, Signal signal, int mode);
+  //! (Hades: stereo, what m_stereo wants of it)
+  void Send(const Config& config,
+            bool playing,
+            int memory,
+            int anamorphic,
+            Signal signal,
+            int mode,
+            bool stereo);
+  //! Hades: what it had before Hades switched it to 3D, where that is still to be given back to this one; else ""
+  std::string StereoToGiveBack(const Config& config);
+  //! Hades: the projector switched to wanted (StereoCode()), or back. \param has it says that it has what it needs
+  Result TurnStereo(const Config& config, CSession& session, std::string_view wanted, bool& has);
+  //! Hades: ... in the talk that the film needs. \return false: the talk is over
+  bool SendStereo(const Config& config, CSession& session, bool playing, bool settling, bool& clean);
+  //! Hades: ... and back in a talk of its own, as Kodi ends or another projector is chosen: seconds at most
+  void GiveStereoBack(const Config& config);
+  //! Hades: until the projector lets the next talk in
+  void WaitForTurn();
   //! Hades: what of a talk goes to the log at its normal level; the rest to its debug level. Each one has those before
   enum class Written : uint8_t
   {
@@ -262,6 +284,11 @@ private:
   bool m_extrasLast = false; //!< ... after the lens, not before it
   //! what it did not take, with the kind of film: not tried again until the settings change
   std::set<std::tuple<Signal, Item, std::string>> m_refusedExtras;
+  // (Hades: ProjectorStereo.h)
+  CStereoFollow m_stereo;
+  std::atomic<CanStereo> m_canStereo{CanStereo::UNKNOWN};
+  std::atomic<bool> m_stereoAsked{false};
+  std::string m_stereoShown; //!< what it was switched to
   // (Hades: the talk of who looks at the projector: open while they do, as a JVC takes a second to let one in)
   const std::unique_ptr<CPanel> m_panel = std::make_unique<CPanel>();
   std::unique_ptr<CSession> m_talk;
@@ -296,6 +323,7 @@ private:
     bool mine = false; //!< it is Hades that turned it on
     bool restarts = false; //!< the PC was restarted, not turned off
     HoursSaid hours;
+    StereoHad stereo;
   };
   CCriticalSection m_memoryLock;
   Memory m_memory;
@@ -349,6 +377,9 @@ void UnlockLens(bool unlocked);
  * \return true: the projector is told first, and the message comes again, in a few seconds at most
  */
 bool HoldPower(int message);
+//! Whether the projector that is chosen can be switched to 3D by Hades (AskStereo()); NO where none is
+CanStereo CanSwitchToStereo();
+
 //! The PC is restarted: a projector that Hades turned on is still so afterwards
 void PcRestarts();
 void PcWoke();

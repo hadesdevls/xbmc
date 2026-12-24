@@ -38,6 +38,7 @@ struct
   bool pictureSeen = false;
   Signal signal = Signal::NONE;
   std::string mode; // (Hades) of the output
+  UntoldStereo untold = UntoldStereo::NONE;
   Clock::time_point signalAt{};
   bool signalSeen = false;
   int gamut = 0;
@@ -129,6 +130,12 @@ void FeedSignal(const std::string& source,
   g_fed.signalSeen = true;
 }
 
+void FeedUntoldStereo(UntoldStereo stereo)
+{
+  std::lock_guard lock(g_lock);
+  g_fed.untold = stereo;
+}
+
 void FeedGamut(int gamut)
 {
   // (at each picture presented: a store under the lock, as FeedPicture() makes)
@@ -148,6 +155,7 @@ Fed Read()
   fed.howKind = g_fed.howKind;
   fed.signal = g_fed.signal;
   fed.mode = g_fed.mode;
+  fed.untold = g_fed.untold;
   fed.gamut = g_fed.gamut;
   if (g_fed.gamutSeen)
     fed.gamutAge = std::chrono::duration<double>(now - g_fed.gamutAt).count();

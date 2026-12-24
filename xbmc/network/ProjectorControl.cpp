@@ -159,6 +159,7 @@ struct Status
   int anamorphic = NO_ANAMORPHIC;
   Signal signal = Signal::NONE;
   int code = -1;
+  std::string stereo; //!< Hades: what it was switched to
   Failure problem = Failure::NONE;
   bool off = false;
   bool blockedAddress = false;
@@ -200,6 +201,10 @@ constexpr Timeouts BY_HAND{3000, 5000, 10000, 60000, 150};
 //! ... and while the PC waits to go off
 constexpr Timeouts GOING{2000, 2000, 2000, 2000, 100};
 constexpr int GOING_MS = 6000;
+//! ... and to give a projector its 2D back as Kodi ends
+constexpr int BACK_MS = 4000;
+//! ... and one that is off or does not answer then is asked again this often
+constexpr double BACK_SECONDS = 30.0;
 //! ... and the question whether to turn it off, at most, with what the PC waits for all of it
 constexpr int64_t HELD_MS = 40000;
 } // namespace
@@ -283,6 +288,7 @@ CProjectorControl::Config CProjectorControl::ReadConfig()
   config.kindsText = settings->GetString(CSettings::SETTING_VIDEOSCREEN_HADESPROJECTORKINDS);
   if (!config.kindsText.empty())
     config.kinds = ReadKinds(config.kindsText);
+  config.stereo = config.brand == Brand::JVC && settings->GetBool(CSettings::SETTING_VIDEOSCREEN_HADESPROJECTORSTEREO);
   if (CanSwitch(config.brand))
   {
     config.powerOn = settings->GetBool(CSettings::SETTING_VIDEOSCREEN_HADESPROJECTORPOWERON);
@@ -335,6 +341,8 @@ void CProjectorControl::Process()
     Tick();
     WriteDiary();
   }
+  if (m_configRead)
+    GiveStereoBack(m_config);
   EndTalk();
   WriteDiary(true);
 }
@@ -380,7 +388,12 @@ void CProjectorControl::Tick()
   const Config config = ReadConfig();
   if (!m_configRead || !config.SameLink(m_config))
   {
+    if (m_configRead)
+      GiveStereoBack(m_config);
     // another projector, address or password: everything is asked again
+    m_stereo = {};
+    m_stereoShown.clear();
+    m_canStereo = CanStereo::UNKNOWN;
     m_sentMemory = 0;
     m_sentAnamorphic = ANAMORPHIC_UNKNOWN;
     m_sentSignal = Signal::NONE;
@@ -548,6 +561,17 @@ void CProjectorControl::Tick()
               name ? name : "left as it is");
   }
 
+  // (Hades: a 3D picture that the display is told nothing of)
+  if (m_stereo.Update(now, fed.signalAge < 2.0, config.stereo && playing ? fed.untold : UntoldStereo::NONE, fed.mode) &&
+      m_stereo.Taken() != UntoldStereo::NONE)
+    CLog::Log(LOGINFO, "Projector: a 3D picture that it is told nothing of: {}{}", StereoName(m_stereo.Taken()),
+              m_canStereo == CanStereo::NO ? ": it cannot be switched to it from here" : "");
+  if (m_stereo.Taken() != UntoldStereo::NONE && m_canStereo == CanStereo::NO)
+    m_stereo.Done();
+  const bool stereoDue =
+      m_stereo.Due(now, !StereoToGiveBack(config).empty(),
+                   m_stereoAsked && config.stereo && m_canStereo == CanStereo::UNKNOWN);
+
   const bool lensWaits = config.lens && lens.memory > 0 && lens.memory != m_sentMemory;
   const bool lensDue = lensWaits && now >= m_lensQuietUntil;
   // (Hades: the anamorphic mode after its lens memory, which recalls one of its own: not before it)
@@ -556,14 +580,14 @@ void CProjectorControl::Tick()
   const bool modeDue = m_modeSignal != Signal::NONE && m_modeCode >= 0 &&
                        !(m_modeSignal == m_sentSignal && m_modeCode == m_sentCode);
   // (Hades: and not before the least time after the last talk, TalkGapSeconds())
-  if ((lensDue || anamorphicDue || modeDue || !m_extras.empty()) && !m_blocked && now >= m_retryAt)
+  if ((lensDue || anamorphicDue || modeDue || stereoDue || !m_extras.empty()) && !m_blocked && now >= m_retryAt)
   {
     // (Hades: what the film needs before what somebody looks at: a JVC serves one connection at a time)
     EndTalk();
     if (now >= m_talkAfter)
       Send(config, playing, lensDue ? lens.memory : 0,
            anamorphicDue ? lens.anamorphic : NO_ANAMORPHIC, modeDue ? m_modeSignal : Signal::NONE,
-           modeDue ? m_modeCode : -1);
+           modeDue ? m_modeCode : -1, stereoDue);
   }
   else
   {
@@ -674,8 +698,13 @@ std::string CProjectorControl::RunTest(const Config& config)
   return text;
 }
 
-void CProjectorControl::Send(
-    const Config& config, bool playing, int memory, int anamorphic, Signal signal, int mode)
+void CProjectorControl::Send(const Config& config,
+                             bool playing,
+                             int memory,
+                             int anamorphic,
+                             Signal signal,
+                             int mode,
+                             bool stereo)
 {
   // Hades: the next talk not before TalkGapSeconds() after this one has ended (its session closed)
   const TalkEnd end(*this);
@@ -704,9 +733,14 @@ void CProjectorControl::Send(
     session->Close();
     m_off = true;
     m_failures++;
-    m_retryAt = Now() + RetryAfter(m_failures);
+    // (Hades: one that is still in 3D, and is turned on again: before the menus have to be read in it)
+    const double after =
+        StereoToGiveBack(config).empty() ? RetryAfter(m_failures) : std::min(RetryAfter(m_failures), BACK_SECONDS);
+    m_retryAt = Now() + after;
+    if (m_canStereo == CanStereo::UNKNOWN)
+      m_stereoAsked = false;
     CLog::Log(LevelOf(PowerName(power), LOGINFO), "Projector: it is {}: nothing sent; asked again in {:.0f} s",
-              PowerName(power), RetryAfter(m_failures));
+              PowerName(power), after);
     if (playing && !m_noticeGiven)
     {
       m_noticeGiven = true;
@@ -720,6 +754,9 @@ void CProjectorControl::Send(
   // one that it did not answer while the output settled, CommandRefused())
   const auto refused = [settling](const Result& r) { return CommandRefused(r.failure, settling); };
   bool clean = true;
+  // (Hades: 3D first: some picture modes of a JVC are only for it)
+  if (stereo && !SendStereo(config, *session, playing, settling, clean))
+    return;
   if (signal != Signal::NONE)
   {
     result = session->SetPictureMode(mode);
@@ -936,6 +973,153 @@ bool CProjectorControl::SendExtras(
   return false;
 }
 
+// ----------------------------------------------------- Hades: the projector switched to 3D (ProjectorStereo.h)
+
+std::string CProjectorControl::StereoToGiveBack(const Config& config)
+{
+  std::unique_lock lock(m_memoryLock);
+  return m_memory.stereo.address == config.address && config.brand == Brand::JVC ? m_memory.stereo.value : "";
+}
+
+Result CProjectorControl::TurnStereo(const Config& config, CSession& session, std::string_view wanted, bool& has)
+{
+  has = false;
+  Result result = KnowModel(session);
+  if (!result.Ok())
+    return result;
+  const uint16_t model = ModelOf(config.brand, m_model);
+  const Row* row = RowOf(Item::STEREO, model);
+  if (!row)
+    return {Failure::NOT_AVAILABLE, "its maker publishes no command for it"};
+  for (bool sent = false;; sent = true)
+  {
+    std::string value;
+    result = session.GetItem(*row, value, GOING.answerMs);
+    if (!result.Ok())
+      return result;
+    if (!Takes(*row, model, value))
+      return {Failure::PROTOCOL, "IS3D: " + Printable(value)};
+    const StereoStep step = NextStereoStep(wanted, value, StereoToGiveBack(config));
+    // (written before anything is sent: if the PC lost its power now, the next start gives it back)
+    {
+      std::unique_lock lock(m_memoryLock);
+      const StereoHad had{step.had, step.had.empty() ? "" : config.address};
+      // (what another projector had is that one's)
+      if (had != m_memory.stereo && (had.Any() || m_memory.stereo.address == config.address))
+      {
+        m_memory.stereo = had;
+        WriteMemory();
+      }
+    }
+    has = step.send.empty();
+    if (has || sent)
+    {
+      const Value* named = ValueOf(*row, model, value);
+      CLog::Log(LOGINFO, "Projector: 3D: it has {}{}", named ? named->name : value,
+                has ? "" : ", although it took the command");
+      m_stereoShown = ForcedStereo(value) && named ? named->name : "";
+      return result;
+    }
+    result = session.SetItem(*row, step.send);
+    CLog::Log(LOGINFO, "Projector: 3D={} (it had {}): {}{}{}", step.send, value, FailureName(result.failure),
+              result.detail.empty() ? "" : ": ", result.detail);
+    if (!result.Ok())
+      return result;
+  }
+}
+
+bool CProjectorControl::SendStereo(
+    const Config& config, CSession& session, bool playing, bool settling, bool& clean)
+{
+  const std::string_view wanted = StereoCode(m_stereo.Taken());
+  bool has = false;
+  const Result result = TurnStereo(config, session, wanted, has);
+  m_stereoAsked = false;
+  if (result.Ok())
+  {
+    m_canStereo = CanStereo::YES;
+    if (has)
+    {
+      m_stereo.Done();
+      return true;
+    }
+    if (m_stereo.Again(Now()))
+      return true;
+  }
+  else if (result.failure == Failure::NOT_AVAILABLE)
+  {
+    CLog::Log(LOGINFO, "Projector: 3D: the {} cannot be switched from here: {}",
+              m_model.empty() ? BrandName(config.brand) : m_model, result.detail);
+    m_canStereo = CanStereo::NO;
+    m_stereo.Done();
+    return true;
+  }
+  else if (result.failure == Failure::NO_ANSWER && settling)
+  {
+    // (asked again in a moment; what else the film needs does not wait for it)
+    m_stereo.Later(Now() + SETTLE_RETRY_SECONDS);
+    return session.IsOpen();
+  }
+  else if (!CommandRefused(result.failure, settling))
+  {
+    session.Close();
+    Failed(config, result, playing, "switching it to 3D", settling);
+    return false;
+  }
+  // (it does not take it, or takes it and does not do it)
+  m_panel->Changed();
+  if (wanted.empty())
+    m_stereo.Later(Now() + BACK_SECONDS);
+  else
+  {
+    if (m_canStereo == CanStereo::UNKNOWN)
+      m_canStereo = CanStereo::NO;
+    m_stereo.Done();
+    clean = false;
+    m_problem = Failure::REJECTED;
+    Notify(Fill(Text(62757), BrandName(config.brand),
+                ItemText(Item::STEREO) + ": " + std::string(StereoName(m_stereo.Taken()))));
+  }
+  return session.IsOpen();
+}
+
+void CProjectorControl::WaitForTurn()
+{
+  while (Now() < m_talkAfter)
+    std::this_thread::sleep_for(50ms);
+}
+
+void CProjectorControl::GiveStereoBack(const Config& config)
+{
+  if (StereoToGiveBack(config).empty() || !Allowed(config) || m_blocked)
+    return;
+  EndTalk();
+  WaitForTurn();
+  static const std::atomic<bool> never{false};
+  const TalkEnd end(*this);
+  auto session = MakeSession(config, &never, GOING, Written::CHANGES);
+  session->EndBy(SteadyMs() + BACK_MS);
+  Result result = session->Open();
+  Power power = Power::UNKNOWN;
+  if (result.Ok())
+    result = session->GetPower(power);
+  bool has = false;
+  if (result.Ok() && power == Power::ON)
+    result = TurnStereo(config, *session, "", has);
+  session->Close();
+  if (!has)
+    CLog::Log(LOGWARNING, "Projector: 3D: what it had could not be given back ({}): the next time that it answers",
+              result.Ok() ? PowerName(power) : FailureName(result.failure));
+}
+
+CanStereo CProjectorControl::AskStereo()
+{
+  const CanStereo can = m_allowed ? m_canStereo.load() : CanStereo::NO;
+  if (can == CanStereo::UNKNOWN && !m_stereoAsked.exchange(true))
+    m_wake.Set();
+  return can;
+}
+
 // ------------------------------------------------------------ Hades: the projector's own controls, by hand
 
 void CProjectorControl::EndTalk()
@@ -1053,7 +1237,7 @@ void CProjectorControl::ReadMemory()
   std::vector<uint8_t> read;
   if (XFILE::CFile::Exists(MEMORY_FILE) && file.LoadFile(CURL(MEMORY_FILE), read) > 0 && read.size() < 1000)
   {
-    // ("1 <start> <mine> <restarts> <hours said> <limit> <stage>")
+    // ("1 <start> <mine> <restarts> <hours said> <limit> <stage>", and " <3D that it had> <whose>" while there is one)
     const std::vector<std::string> parts =
         StringUtils::Split(Trimmed(std::string(read.begin(), read.end())), " ");
     const auto number = [&parts](size_t at)
@@ -1062,8 +1246,10 @@ void CProjectorControl::ReadMemory()
       std::from_chars(parts[at].data(), parts[at].data() + parts[at].size(), value);
       return value;
     };
-    if (parts.size() == 7 && parts[0] == "1")
-      memory = {parts[1], number(2) == 1, number(3) == 1, {number(4), number(5), number(6)}};
+    if ((parts.size() == 7 || parts.size() == 9) && parts[0] == "1")
+      memory = {parts[1], number(2) == 1, number(3) == 1, {number(4), number(5), number(6)}, {}};
+    if (parts.size() == 9 && ReadAddress(parts[8]).valid && !StereoWord(parts[7]).empty())
+      memory.stereo = {parts[7], parts[8]};
   }
   m_memory = memory;
   const std::string boot = BootId();
@@ -1082,9 +1268,10 @@ void CProjectorControl::ReadMemory()
 void CProjectorControl::WriteMemory()
 {
   const HoursSaid& hours = m_memory.hours;
-  const std::string text = StringUtils::Format("1 {} {} {} {} {} {}\n", m_memory.boot.empty() ? "-" : m_memory.boot,
+  const std::string stereo = m_memory.stereo.Any() ? " " + m_memory.stereo.value + " " + m_memory.stereo.address : "";
+  const std::string text = StringUtils::Format("1 {} {} {} {} {} {}{}\n", m_memory.boot.empty() ? "-" : m_memory.boot,
                                                m_memory.mine ? 1 : 0, m_memory.restarts ? 1 : 0, hours.hundreds,
-                                               hours.limit, hours.stage);
+                                               hours.limit, hours.stage, stereo);
   const std::string temporary = std::string(MEMORY_FILE) + ".new";
   XFILE::CFile file;
   bool written = file.OpenForWrite(temporary, true) &&
@@ -1184,6 +1371,19 @@ void CProjectorControl::TurnOff(int message)
     {
       std::unique_lock lock(m_memoryLock);
       mine = m_memory.mine;
+    }
+    // (3D first: one that is off answers nothing)
+    if (bool has; result.Ok() && power == Power::ON && !StereoToGiveBack(config).empty())
+    {
+      TurnStereo(config, *session, "", has);
+      if (!session->IsOpen())
+      {
+        m_talkAfter = Now() + TalkGapSeconds();
+        WaitForTurn();
+        session = MakeSession(config, nullptr, GOING);
+        session->EndBy(SteadyMs() + GOING_MS / 2);
+        result = session->Open();
+      }
     }
     if (result.Ok() && power == Power::ON && (mine || m_answer == 1))
     {
@@ -1315,6 +1515,7 @@ void CProjectorControl::Publish()
   status.anamorphic = m_sentAnamorphic >= 0 ? m_sentAnamorphic : NO_ANAMORPHIC;
   status.signal = m_sentSignal;
   status.code = m_sentCode;
+  status.stereo = m_stereoShown;
   status.problem = m_blocked || m_failures > 0 ? m_problem : Failure::NONE;
   status.off = m_off;
   status.blockedAddress = m_addressSaid;
@@ -1627,6 +1828,8 @@ std::string PlayerInfoText()
       shown.erase(at);
     parts.push_back(Fill(Word(54785, "mode {0}"), shown));
   }
+  if (!status.stereo.empty())
+    parts.push_back("3D: " + status.stereo);
   if (parts.empty())
     parts.push_back(Word(54790, "nothing sent yet"));
   std::string text = std::string(BrandName(status.brand)) + ": ";
@@ -1676,6 +1879,15 @@ bool HoldPower(int message)
 {
   std::lock_guard lock(g_controlLock);
   return g_control && g_control->HoldPower(message);
+}
+
+CanStereo CanSwitchToStereo()
+{
+  const auto settings = SettingsNow();
+  if (BrandSet() != Brand::JVC || !settings->GetBool(CSettings::SETTING_VIDEOSCREEN_HADESPROJECTORSTEREO))
+    return CanStereo::NO;
+  std::lock_guard lock(g_controlLock);
+  return g_control ? g_control->AskStereo() : CanStereo::NO;
 }
 
 void PcRestarts()

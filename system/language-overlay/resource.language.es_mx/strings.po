@@ -3813,6 +3813,16 @@ msgctxt "#66991"
 msgid "3D glasses take away more than half of the light. This raises the midtones of what is shown in 3D, for both eyes alike. Black and the brightest white stay where they are, and nothing changes in 2D. It has no effect on Dolby Vision or HDR that your display adapts by itself."
 msgstr "Los lentes 3D quitan más de la mitad de la luz. Esto sube los medios tonos de lo que se ve en 3D, igual en los dos ojos. El negro y el blanco más brillante no se mueven, y en 2D no cambia nada. No actúa en el Dolby Vision ni en el HDR que tu pantalla adapta por su cuenta."
 
+#. Hades: system/settings/settings.xml: videoscreen.hadesprojectorstereo
+msgctxt "#66997"
+msgid "Switch the projector to 3D"
+msgstr "Poner el proyector en 3D"
+
+#. Hades: system/settings/settings.xml: help of videoscreen.hadesprojectorstereo
+msgctxt "#66998"
+msgid "Some 3D goes out without telling the projector, which then shows the two halves side by side: 3D at 2160p on a projector that takes 3D only up to 1080p, or at a 48 Hz it does not announce. With this on, Hades sets the projector's own 3D setting as such a film starts, and puts back what it had when it ends. Only on the JVC models that have this command; on the others nothing is sent."
+msgstr "Hay 3D que sale sin que el proyector lo sepa, y entonces muestra las dos mitades una junto a otra: el 3D a 2160p en un proyector que solo lo acepta hasta 1080p, o a unos 48 Hz que no anuncia. Con esto activado, Hades cambia el ajuste de 3D del propio proyector al empezar una película así, y al terminar le devuelve el que tenía. Solo en los modelos de JVC que tienen ese comando; a los demás no se les envía nada."
+
 msgctxt "#67000"
 msgid "Safe picture"
 msgstr "Imagen segura"

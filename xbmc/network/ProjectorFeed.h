@@ -16,6 +16,7 @@
  */
 
 #include "ProjectorPolicy.h"
+#include "ProjectorStereo.h"
 
 #include <string>
 
@@ -44,6 +45,9 @@ void FeedSignal(const std::string& source,
                 const std::string& output,
                 bool stereo,
                 const std::string& mode = std::string());
+
+//! Hades: ... and how a 3D picture is drawn that the display is told nothing of (with FeedSignal())
+void FeedUntoldStereo(UntoldStereo stereo);
 
 //! Hades: the control wants the gamut of the SDR picture (while it is on): set by the control, read
 //! by the render thread
@@ -75,6 +79,8 @@ struct Fed
   Signal signal = Signal::NONE;
   //! Hades: the mode of the output (FeedSignal())
   std::string mode;
+  //! Hades: a 3D picture that the display is told nothing of (FeedUntoldStereo())
+  UntoldStereo untold = UntoldStereo::NONE;
   //! Hades: the gamut of the SDR picture (FeedGamut())
   int gamut = 0;
   //! seconds since the picture, the signal and the gamut were last told (a large value: never)

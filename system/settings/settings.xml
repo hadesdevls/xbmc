@@ -6780,6 +6780,16 @@
         </constraints>
         <control type="list" format="string" />
       </setting>
+      <!-- Hades: switched to 3D, and back, where it is told nothing of a 3D picture (network/ProjectorStereo.h): JVC -->
+      <setting id="videoscreen.hadesprojectorstereo" type="boolean" label="66997" help="66998">
+        <requirement>HAVE_GBM</requirement>
+        <dependencies>
+          <dependency type="visible" setting="videoscreen.hadesprojector">1</dependency>
+        </dependencies>
+        <level>2</level>
+        <default>true</default>
+        <control type="toggle" />
+      </setting>
       <!-- Hades: the player controls, the notices and the subtitles inside the picture of a scope film where the
            projector zooms or stretches the 16:9 frame beyond the screen (ProjectorPolicy.h, SafeBand()): by what the
            control above selects, or always (no projector control needed) -->

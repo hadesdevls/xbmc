@@ -141,6 +141,7 @@ enum class Item : uint8_t
   ANAMORPHIC,
   LENS_LOCK,
   PATTERN,
+  STEREO, //!< (3.0) what arrives, shown in 2D or in 3D: ProjectorStereo.h
   // what it only says
   HOURS,
   IRIS,
@@ -169,14 +170,14 @@ enum class Item : uint8_t
   NAME_10,
 };
 constexpr size_t ITEMS = static_cast<size_t>(Item::NAME_10) + 1;
-constexpr size_t SETTABLE = static_cast<size_t>(Item::PATTERN) + 1;
+constexpr size_t SETTABLE = static_cast<size_t>(Item::STEREO) + 1;
 
 //! What an item is called where it is kept and by a page: never changed, as settings hold them
 inline constexpr std::array<const char*, ITEMS> ITEM_IDS{
     "mode",      "light",   "laser",        "dynamic",   "aperture",  "black",          "clearblack", "gamma",
     "gammabase", "temperature", "profile",  "hdrlevel",  "hdrprocess", "content",       "tonemapping", "optimizer",
     "optimizerlevel", "eshift", "graphic",  "motion",    "latency",   "inputlevel",     "mask",       "anamorphic",
-    "lenslock",  "pattern", "hours",        "iris",      "source",    "width",          "height",     "rate",
+    "lenslock",  "pattern", "stereo",       "hours",        "iris",      "source",    "width",          "height",     "rate",
     "depth",     "space",   "colorimetry",  "hdr",       "link",      "maxcll",         "maxfall",    "version",
     "name1",     "name2",   "name3",        "name4",     "name5",     "name6",          "name7",      "name8",
     "name9",     "name10"};
@@ -512,6 +513,8 @@ inline constexpr Value HDR[] = {
 //! [C] p. 36, 3-65; [D] p. 44, 4-83
 inline constexpr Value LINK[] = {{"0", "TMDS"},      {"1", "FRL 3 x 3"}, {"3", "FRL 6 x 3"},
                                  {"4", "FRL 6 x 4"}, {"5", "FRL 8 x 4"}, {"6", "FRL 10 x 4"}};
+//! "HDMI 2D/3D": [A] p. 34, 4-36; [B] p. 35, 4-35; [D] p. 36, 4-46. Frame packing is Auto's: it has no value of its own
+inline constexpr Value STEREO[] = {{"0", "2D"}, {"1", "Auto", Term::AUTO}, {"3", "Side By Side"}, {"4", "Top and Bottom"}};
 //! [A] p. 38, 4-56; [B] p. 39, 4-53; [C] p. 35, 3-60; [D] p. 42, 4-77: only what is not a size, that the numbers of the
 //! signal do not say
 inline constexpr Value SOURCE[] = {{"0B", "No signal"}, {"0F", "Out of range"}};
@@ -558,6 +561,8 @@ inline constexpr Row ROWS[] = {
     // [A] p. 35, 4-42; [B] p. 36, 4-39; [C] p. 32, 3-44; [D] p. 38, 4-56
     {Item::LENS_LOCK, "INLL", MODEL::JVC, Form::LIST, VALUES::SWITCH},
     {Item::PATTERN, "INIP", MODEL::JVC, Form::LIST, VALUES::SWITCH},
+    // "HDMI 2D/3D switch": [A] p. 26, [B] p. 26, [D] p. 27; the list of [C] (p. 25) has none
+    {Item::STEREO, "IS3D", MODEL::OF_2015 | MODEL::OF_2018 | MODEL::OF_2025, Form::LIST, VALUES::STEREO},
 
     // "Lamp Time", "Light Source Time": a number, whose unit the documents do not say; its largest is 32767, and the
     // projector's own menu counts hours

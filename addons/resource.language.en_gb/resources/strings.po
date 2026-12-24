@@ -34875,6 +34875,16 @@ msgctxt "#66991"
 msgid "3D glasses take away more than half of the light. This raises the midtones of what is shown in 3D, for both eyes alike. Black and the brightest white stay where they are, and nothing changes in 2D. It has no effect on Dolby Vision or HDR that your display adapts by itself."
 msgstr ""
 
+#. Hades: system/settings/settings.xml: videoscreen.hadesprojectorstereo
+msgctxt "#66997"
+msgid "Switch the projector to 3D"
+msgstr ""
+
+#. Hades: system/settings/settings.xml: help of videoscreen.hadesprojectorstereo
+msgctxt "#66998"
+msgid "Some 3D goes out without telling the projector, which then shows the two halves side by side: 3D at 2160p on a projector that takes 3D only up to 1080p, or at a 48 Hz it does not announce. With this on, Hades sets the projector's own 3D setting as such a film starts, and puts back what it had when it ends. Only on the JVC models that have this command; on the others nothing is sent."
+msgstr ""
+
 #. Hades, the page for a phone: the heading of the question about the safe picture
 #: xbmc/network/hadesweb/WebScreen.cpp
 msgctxt "#67000"

@@ -15295,6 +15295,14 @@ void CWinSystemGbmGLESContext::PublishDVInfo(bool force)
     PROJECTOR::FeedSignal(info["hades.src.hdrtype"], output,
                           stereo != RenderStereoMode::OFF && stereo != RenderStereoMode::MONO,
                           StringUtils::Format("{}x{}@{:.3f}", m_nWidth, m_nHeight, m_fRefreshRate));
+    // (Hades: and a 3D picture that the display is told nothing of, for a projector that is switched to it: not one
+    // with each eye whole, which no projector takes for 3D)
+    const STEREO::Shown shown = StereoOutputShown();
+    PROJECTOR::FeedUntoldStereo(KODI::GUILIB::STEREO_OUTPUT::WholeEyesFrame(m_nWidth, m_nHeight)
+                                    ? PROJECTOR::UntoldStereo::NONE
+                                : shown == STEREO::Shown::SIDE_BY_SIDE_UNTOLD ? PROJECTOR::UntoldStereo::SIDE_BY_SIDE
+                                : shown == STEREO::Shown::OVER_UNDER_UNTOLD ? PROJECTOR::UntoldStereo::TOP_AND_BOTTOM
+                                                                            : PROJECTOR::UntoldStereo::NONE);
     m_outputSent = std::move(output);
   }
   AnnouncePlaybackMode(info);

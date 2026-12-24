@@ -35,6 +35,7 @@ set(HEADERS DNSNameCache.h
             ProjectorLink.h
             ProjectorPanel.h
             ProjectorPolicy.h
+            ProjectorStereo.h
             SocketOptions.h
             Socket.h
             TCPServer.h

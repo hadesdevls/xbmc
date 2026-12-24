@@ -522,6 +522,7 @@ constexpr std::string_view HADES_RESET[] = {
     "videoscreen.hadesprojectormodehlg",
     "videoscreen.hadesprojectormodedv",
     "videoscreen.hadesprojectormode3d",
+    "videoscreen.hadesprojectorstereo",
     "videoscreen.hadesprojectorosd",
     // ... what else goes with each kind of film, and the projector with the PC
     "videoscreen.hadesprojectorkinds",

@@ -45,6 +45,9 @@ std::string Number(int value)
 
 std::string ItemText(Item item)
 {
+  // (written the same in every language)
+  if (item == Item::STEREO)
+    return "3D";
   if (static_cast<size_t>(item) < SETTABLE)
     return Text(66358 + static_cast<uint32_t>(item));
   if (item == Item::HOURS)

@@ -826,6 +826,8 @@ public:
       "videoscreen.hadesprojectormodedv";
   static constexpr auto SETTING_VIDEOSCREEN_HADESPROJECTORMODE3D =
       "videoscreen.hadesprojectormode3d";
+  //! Hades: a projector switched to 3D where it is told nothing of it (network/ProjectorStereo.h)
+  static constexpr auto SETTING_VIDEOSCREEN_HADESPROJECTORSTEREO = "videoscreen.hadesprojectorstereo";
   //! Hades: the picture modes of the menus and of SDR in BT.2020 and DCI-P3 (-2: that of SDR video)
   static constexpr auto SETTING_VIDEOSCREEN_HADESPROJECTORMODEMENUS =
       "videoscreen.hadesprojectormodemenus";
