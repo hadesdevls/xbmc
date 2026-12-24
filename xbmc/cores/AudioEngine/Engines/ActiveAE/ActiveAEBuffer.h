@@ -166,6 +166,7 @@ protected:
   bool m_empty;
   bool m_drain;
   bool m_changeFilter;
+  bool m_filterFailed{false};
   float m_tempo;
   std::optional<double> m_lastSamplePts;
   bool m_fillPackets;

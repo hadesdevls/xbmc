@@ -7,6 +7,7 @@
  */
 
 #include "cores/AudioEngine/Engines/ActiveAE/ActiveAEBuffer.h"
+#include "cores/AudioEngine/Engines/ActiveAE/ActiveAEFilter.h"
 
 #include <algorithm>
 #include <cmath>
@@ -208,6 +209,51 @@ TEST(TestActiveAEBufferTimes, ThroughTheResampler)
     EXPECT_NEAR(times[i] - times[i - 1], 10.0, 0.05) << i;
 }
 
+TEST(TestActiveAEBufferTimes, UnavailableTempoKeepsTheInputAndCanRecover)
+{
+  class Pool final : public CActiveAEBufferPoolAtempo
+  {
+  public:
+    using CActiveAEBufferPoolAtempo::CActiveAEBufferPoolAtempo;
+    void Configure(int rate) { m_pTempoFilter->Init(AV_SAMPLE_FMT_FLT, rate, AV_CH_LAYOUT_STEREO); }
+    bool Active() const { return m_pTempoFilter->IsActive(); }
+  };
+
+  const AEAudioFormat format = Pcm(48000, 2400);
+  CActiveAEBufferPool input(format);
+  Pool pool(format);
+  ASSERT_TRUE(input.Create(100));
+  ASSERT_TRUE(pool.Create(100));
+  pool.Configure(0);
+  pool.SetTempo(0.96f);
+  CSampleBuffer* sample = Filled(input, 2400);
+  sample->timestamp = 234.5;
+  pool.m_inputSamples.push_back(sample);
+  ASSERT_TRUE(pool.ProcessBuffers());
+  ASSERT_FALSE(pool.Active());
+  EXPECT_FLOAT_EQ(pool.GetTempo(), 1.0f);
+  ASSERT_TRUE(pool.ProcessBuffers());
+  ASSERT_EQ(pool.m_outputSamples.size(), 1u);
+  EXPECT_EQ(pool.m_outputSamples.front(), sample);
+  EXPECT_DOUBLE_EQ(Ms(sample->timestamp), 234.5);
+  pool.m_outputSamples.pop_front();
+  sample->Return();
+  EXPECT_FLOAT_EQ(pool.GetDelay(), 0.0f);
+
+  // Do not retry on every packet. Reopening the stage can retry the request.
+  pool.Configure(48000);
+  pool.SetTempo(0.96f);
+  EXPECT_FALSE(pool.ProcessBuffers());
+  EXPECT_FALSE(pool.Active());
+  pool.Flush();
+  ASSERT_TRUE(pool.Active());
+  EXPECT_FLOAT_EQ(pool.GetTempo(), 0.96f);
+  pool.SetTempo(1.0f);
+  ASSERT_TRUE(pool.ProcessBuffers());
+  EXPECT_FALSE(pool.Active());
+  EXPECT_FLOAT_EQ(pool.GetTempo(), 1.0f);
+}
+
 // Through atempo (the sync by resampling at a ratio 2 % or more off, "Sync playback to display"
 // with 25 fps at 24 Hz): the time of each buffer is where its first frame is in the stream. Every
 // frame given carries its number (left channel, against 0.5 on the right: what atempo mixes of two
@@ -230,6 +276,7 @@ TEST(TestActiveAEBufferTimes, ThroughAtempo)
   ASSERT_TRUE(pool.Create(1000));
   pool.SetTempo(0.96f);
 
+  int produced = 0;
   const double start = 1000.25;
   int n = 0;
   size_t checked = 0;
@@ -255,6 +302,7 @@ TEST(TestActiveAEBufferTimes, ThroughAtempo)
     {
       CSampleBuffer* out = pool.m_outputSamples.front();
       pool.m_outputSamples.pop_front();
+      produced += out->pkt->nb_samples;
       const auto* frames = reinterpret_cast<const float*>(out->pkt->data[0]);
       // (past the start of the filter, which builds up from silence)
       if (k >= 8 && Has(out->timestamp) && out->pkt->nb_samples > 0 && frames[1] > 0.25f)
@@ -274,4 +322,6 @@ TEST(TestActiveAEBufferTimes, ThroughAtempo)
   printf("ThroughAtempo: %zu buffers, their time at worst %.3f ms off their first frame\n", checked,
          worst);
   EXPECT_GE(checked, 80u);
+  // Slowing the input must produce more frames even before the final drain.
+  EXPECT_GT(produced, n);
 }

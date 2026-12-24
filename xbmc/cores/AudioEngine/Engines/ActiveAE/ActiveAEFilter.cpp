@@ -42,37 +42,30 @@ void CActiveAEFilter::Init(AVSampleFormat fmt, int sampleRate, uint64_t channelL
   m_sampleFormat = fmt;
   m_sampleRate = sampleRate;
   m_channelLayout = channelLayout;
-  m_tempo = 1.0;
-  m_SamplesIn = 0;
-  m_SamplesOut = 0;
+  CloseFilter();
 }
 
 bool CActiveAEFilter::SetTempo(float tempo)
 {
-  m_tempo = tempo;
-  if (m_tempo == 1.0f)
-  {
-    CloseFilter();
+  CloseFilter();
+  if (tempo == 1.0f)
     return true;
-  }
 
-  if (!CreateFilterGraph())
-    return false;
-
-  if (!CreateAtempoFilter())
+  m_tempo = tempo;
+  if (!CreateFilterGraph() || !CreateAtempoFilter())
   {
     CloseFilter();
     return false;
   }
 
-  m_SamplesIn = 0;
-  m_SamplesOut = 0;
   return true;
 }
 
 bool CActiveAEFilter::CreateFilterGraph()
 {
-  CloseFilter();
+  const char* format = av_get_sample_fmt_name(m_sampleFormat);
+  if (!format || m_sampleRate <= 0)
+    return false;
 
   m_pFilterGraph = avfilter_graph_alloc();
   if (!m_pFilterGraph)
@@ -83,10 +76,12 @@ bool CActiveAEFilter::CreateFilterGraph()
 
   const AVFilter* srcFilter = avfilter_get_by_name("abuffer");
   const AVFilter* outFilter = avfilter_get_by_name("abuffersink");
+  if (!srcFilter || !outFilter)
+    return false;
 
   std::string args = StringUtils::Format(
       "time_base=1/{}:sample_rate={}:sample_fmt={}:channel_layout={}", m_sampleRate, m_sampleRate,
-      av_get_sample_fmt_name(m_sampleFormat), m_channelLayout);
+      format, m_channelLayout);
 
   int ret = avfilter_graph_create_filter(&m_pFilterCtxIn, srcFilter, "in", args.c_str(), NULL, m_pFilterGraph);
   if (ret < 0)
@@ -103,16 +98,19 @@ bool CActiveAEFilter::CreateFilterGraph()
   }
 
   m_pOutFrame = av_frame_alloc();
-
-  return true;
+  return m_pOutFrame != nullptr;
 }
 
 bool CActiveAEFilter::CreateAtempoFilter()
 {
-  const AVFilter *atempo;
+  const AVFilter* atempo = avfilter_get_by_name("atempo");
+  if (!atempo)
+    return false;
 
-  atempo = avfilter_get_by_name("atempo");
   m_pFilterCtxAtempo = avfilter_graph_alloc_filter(m_pFilterGraph, atempo, "atempo");
+  if (!m_pFilterCtxAtempo)
+    return false;
+
   std::string args = StringUtils::Format("tempo={:f}", m_tempo);
   int ret = avfilter_init_str(m_pFilterCtxAtempo, args.c_str());
 
@@ -149,6 +147,8 @@ bool CActiveAEFilter::CreateAtempoFilter()
     m_needConvert = true;
     m_pConvertCtx = swr_alloc();
     m_pConvertFrame = av_frame_alloc();
+    if (!m_pConvertCtx || !m_pConvertFrame)
+      return false;
   }
 
   m_hasData = false;
@@ -182,9 +182,14 @@ void CActiveAEFilter::CloseFilter()
   if (m_pConvertCtx)
     swr_free(&m_pConvertCtx);
 
+  m_pFilterCtxAtempo = nullptr;
   m_SamplesIn = 0;
   m_SamplesOut = 0;
-
+  m_tempo = 1.0f;
+  m_hasData = false;
+  m_filterEof = false;
+  m_needData = false;
+  m_started = false;
   m_ptsInitialized = false;
 }
 

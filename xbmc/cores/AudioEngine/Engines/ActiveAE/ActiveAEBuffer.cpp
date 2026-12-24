@@ -545,6 +545,8 @@ CActiveAEBufferPoolAtempo::CActiveAEBufferPoolAtempo(const AEAudioFormat& format
 
 CActiveAEBufferPoolAtempo::~CActiveAEBufferPoolAtempo()
 {
+  // Return pending buffers without opening a new graph during destruction.
+  m_tempo = 1.0f;
   Flush();
 }
 
@@ -561,7 +563,9 @@ bool CActiveAEBufferPoolAtempo::Create(unsigned int totaltime)
 
 void CActiveAEBufferPoolAtempo::ChangeFilter()
 {
-  m_pTempoFilter->SetTempo(m_tempo);
+  // Remember a failed request so repeating the same ratio on every packet
+  // cannot keep reopening the filter. Flush or a different request can retry.
+  m_filterFailed = !m_pTempoFilter->SetTempo(m_tempo);
   m_changeFilter = false;
 }
 
@@ -574,8 +578,7 @@ bool CActiveAEBufferPoolAtempo::ProcessBuffers()
   {
     if (m_changeFilter)
     {
-      if (m_changeFilter)
-        ChangeFilter();
+      ChangeFilter();
       return true;
     }
     while(!m_inputSamples.empty())
@@ -800,7 +803,7 @@ void CActiveAEBufferPoolAtempo::SetTempo(float tempo)
 
 float CActiveAEBufferPoolAtempo::GetTempo() const
 {
-  return m_tempo;
+  return m_filterFailed ? 1.0f : m_tempo;
 }
 
 void CActiveAEBufferPoolAtempo::FillBuffer()
