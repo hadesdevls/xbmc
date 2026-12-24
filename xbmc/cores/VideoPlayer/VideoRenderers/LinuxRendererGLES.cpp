@@ -606,6 +606,11 @@ bool CLinuxRendererGLES::Configure(const VideoPicture &picture, float fps, unsig
     dvWindow->NoteSourceColour(&picture);
   m_plainMap = plain;
   m_plainAdapt = plain && adapt;
+  // Hades: ... and mapped by its own scene, measured on the pictures queued for the display, as
+  // AddVideoPicture() measures them (GetRenderInfo(): the render manager queues more of them where
+  // the decoder keeps them, SceneAhead.h)
+  m_sceneMapped = plain && dvWindow->SceneMappingWanted() &&
+                  picture.color_transfer == AVCOL_TRC_SMPTE2084 && !picture.hdr10PlusDynamic;
   m_plainFailures = 0;
   m_plainFailedSerial = 0;
   // Hades: drawn as it is with the upscaler: an SDR picture, or an HDR one whose HDR goes out as HDR
@@ -4305,6 +4310,9 @@ CRenderInfo CLinuxRendererGLES::GetRenderInfo()
 {
   CRenderInfo info;
   info.max_buffer_size = NUM_BUFFERS;
+#ifdef HAVE_DVBRIDGE
+  info.scene_mapped = m_sceneMapped;
+#endif
 
   return info;
 }

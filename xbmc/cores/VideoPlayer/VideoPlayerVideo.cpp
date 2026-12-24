@@ -1171,14 +1171,14 @@ CVideoPlayerVideo::EOutputState CVideoPlayerVideo::OutputPicture(const VideoPict
 
   // A picture marked as interlaced, by any decoder, makes the stream not progressive: the render
   // manager keeps that for the rest of the file (Hades: but for a film put back together from its
-  // fields, which its stream says is progressive for the whole of it, FieldCadence.h)
-  if (!m_renderManager.Configure(*pPicture,
-                                static_cast<float>(config_framerate),
-                                orientation,
-                                m_pVideoCodec->GetAllowedReferences(),
-                                m_hints.progressive &&
-                                    (m_filmCadence || (!m_processInfo.GetVideoInterlaced() &&
-                                                       !(pPicture->iFlags & DVP_FLAG_INTERLACED)))))
+  // fields, which its stream says is progressive for the whole of it, FieldCadence.h). Hades: with
+  // the pictures the decoder keeps for HDR10 measured further ahead (SceneAhead.h)
+  if (!m_renderManager.Configure(*pPicture, static_cast<float>(config_framerate), orientation,
+                                 m_pVideoCodec->GetAllowedReferences(),
+                                 m_hints.progressive &&
+                                     (m_filmCadence || (!m_processInfo.GetVideoInterlaced() &&
+                                                        !(pPicture->iFlags & DVP_FLAG_INTERLACED))),
+                                 m_pVideoCodec->GetLookAheadReferences()))
   {
     CLog::Log(LOGERROR, "{} - failed to configure renderer", __FUNCTION__);
     return OUTPUT_ABORT;

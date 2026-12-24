@@ -4984,6 +4984,23 @@
         <default>false</default>
         <control type="toggle" />
       </setting>
+      <!-- Hades: HDR10 mapped by its own scene, measured further ahead with VA-API (SceneAhead.h): 4 pictures ahead of
+           the one shown instead of 2, 2 more surfaces of the decoder; off by default (the queue and the surfaces of
+           Kodi, as before) -->
+      <setting id="videoscreen.hadeshdr10lookahead" type="boolean" label="64865" help="64866">
+        <requirement>
+          <and>
+            <condition>HAVE_GBM</condition>
+            <condition>HAS_GLES</condition>
+          </and>
+        </requirement>
+        <dependencies>
+          <dependency type="enable" setting="videoscreen.hadeshdr10scenes">true</dependency>
+        </dependencies>
+        <level>3</level>
+        <default>false</default>
+        <control type="toggle" />
+      </setting>
       <!-- Hades: the luminance that the HDR10 InfoFrame tells the display, limited (a projector that maps less
            with smaller values): off by default; the picture is not changed -->
       <setting id="videoscreen.hadeshdr10limiton" type="boolean" label="60974" help="60975">
