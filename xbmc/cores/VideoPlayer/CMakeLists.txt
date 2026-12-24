@@ -7,6 +7,7 @@ set(SOURCES AudioSinkAE.cpp
             DVDOverlayContainer.cpp
             DVDStreamInfo.cpp
             DiscPip.cpp
+            DiscPipFile.cpp
             DiscPipSound.cpp
             DiscPipWindow.cpp
             Edl.cpp
@@ -49,7 +50,9 @@ set(HEADERS AudioSinkAE.h
             TimelineMap.h
             TimelineScan.h
             DiscPip.h
+            DiscPipClock.h
             DiscPipCope.h
+            DiscPipFile.h
             DiscPipFilm.h
             DiscPipLevels.h
             DiscPipSound.h

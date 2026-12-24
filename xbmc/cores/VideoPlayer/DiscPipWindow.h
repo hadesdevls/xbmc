@@ -19,6 +19,7 @@
 #include <cstdint>
 #include <deque>
 #include <memory>
+#include <optional>
 #include <vector>
 
 struct AVFilterContext;
@@ -88,6 +89,8 @@ public:
   void Add(KODI::DISCPIP::Packet packet, int filmWidth, int filmHeight);
   //! What was read is not to be shown: a seek, another playlist
   void Flush();
+  //! ... but the picture that is on the screen stays there until another one comes
+  void Hold(double now);
   //! \return whether what it was given is left out, as it is of the speed before
   bool SetSpeed(Speed speed);
   //! \param filmDropped the pictures that the film has lost so far
@@ -132,6 +135,7 @@ private:
   int m_pid{0};
   double m_pictureTime{41708.0}; //!< how long a picture lasts
   double m_shift{0.0}; //!< the title's time less the player's
+  std::optional<KODI::DISCPIP::Packet::Part> m_part; //!< that is decoded, where it has them
   unsigned int m_flushesSeen{0};
   bool m_wantKey{true};
   bool m_inTime{false}; //!< a picture was in time since it began, or began again

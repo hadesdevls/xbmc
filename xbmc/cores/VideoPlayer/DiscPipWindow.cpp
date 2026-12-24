@@ -217,6 +217,16 @@ void CDiscPipWindow::Flush()
   m_wake.Set();
 }
 
+void CDiscPipWindow::Hold(double now)
+{
+  {
+    std::unique_lock lock(m_section);
+    Restart();
+  }
+  m_overlays.HoldPip(now);
+  m_wake.Set();
+}
+
 bool CDiscPipWindow::SetSpeed(Speed speed)
 {
   if (m_speed.exchange(speed) == speed)
@@ -278,6 +288,7 @@ void CDiscPipWindow::Process()
         m_inTime = false;
         drained = true;
         lastPts = DVD_NOPTS_VALUE;
+        m_part.reset();
         m_filter.Close();
         if (m_decoder)
           avcodec_flush_buffers(m_decoder.get());
@@ -304,7 +315,17 @@ void CDiscPipWindow::Process()
       continue;
     }
 
-    if (m_speed == Speed::NONE || packet.data->iSize <= 0 || !Open(packet.hints))
+    if (m_speed == Speed::NONE || packet.data->iSize <= 0)
+      continue;
+    if (packet.part &&
+        (!m_part || std::abs(m_part->from - packet.part->from) > DVD_MSEC_TO_TIME(1)))
+    {
+      // each part begins with a key picture. What the one before still holds is of that one
+      if (m_part)
+        DecodePacket(nullptr);
+      m_part = packet.part;
+    }
+    if (!Open(packet.hints))
       continue;
     if (const double pts{packet.data->pts}; pts != DVD_NOPTS_VALUE)
       lastPts = lastPts == DVD_NOPTS_VALUE ? pts : std::max(lastPts, pts);
@@ -426,6 +447,9 @@ void CDiscPipWindow::Show(const AVFrame& picture)
 {
   const double pts{static_cast<double>(picture.pts)};
   const double time{picture.duration > 0 ? static_cast<double>(picture.duration) : m_pictureTime};
+  // (those before its part are there for others that need them, and so are those after it)
+  if (m_part && (pts + time / 2 < m_part->from || pts + time / 2 >= m_part->to))
+    return;
   if (!WaitUntilDue(pts))
     return;
   const bool late{pts + time < m_clock.GetClock()};
@@ -442,9 +466,15 @@ void CDiscPipWindow::Show(const AVFrame& picture)
   // the place it has at the middle of the picture, as the film takes its overlays
   const std::optional<At> at{AtTime(*m_state.playlist, ToPlaylistTime(pts + m_shift + time / 2))};
   const Block* block{at ? BlockOf(*m_state.playlist, at->item, m_state.choice.video) : nullptr};
-  const Place* place{block && block->timeline == TIMELINE_MAIN ? PlaceAt(*block, at->time)
-                                                               : nullptr};
-  if (!place || (m_speed == Speed::FORWARD && !block->inTrickPlay))
+  std::optional<uint32_t> ownTime;
+  if (m_part && m_part->clipShift)
+    ownTime = static_cast<uint32_t>(ToPlaylistTime(pts + *m_part->clipShift + time / 2));
+  const Place* place{block ? PlaceOf(*block, at->time, ownTime) : nullptr};
+  // (the whole screen needs no place)
+  constexpr Place NONE;
+  if (!place && at && m_state.choice.size == 0xF)
+    place = &NONE;
+  if (!place || (m_speed == Speed::FORWARD && !(block && block->inTrickPlay)))
     return;
   m_cope.Picture(Now(), late);
   if (!shown)
@@ -462,7 +492,7 @@ void CDiscPipWindow::Show(const AVFrame& picture)
   overlay->y = window->y;
   overlay->width = window->width;
   overlay->height = window->height;
-  overlay->lumaKey = block->lumaKey;
+  overlay->lumaKey = block ? block->lumaKey : std::nullopt;
   m_overlays.AddPip(overlay);
   m_lastShown = pts;
   ++m_shown;

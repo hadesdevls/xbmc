@@ -40,7 +40,8 @@ class CDVDInputStreamBlurayFile : public CDVDInputStream
 {
 public:
   CDVDInputStreamBlurayFile() = delete;
-  CDVDInputStreamBlurayFile(const CFileItem& fileitem, BD_FILE_H* file);
+  //! \param fill Hades: how much is read at a time, in units; what a dependent view wants
+  CDVDInputStreamBlurayFile(const CFileItem& fileitem, BD_FILE_H* file, size_t fill = 512);
   ~CDVDInputStreamBlurayFile() override;
 
   bool Open() override;
@@ -59,6 +60,7 @@ private:
 
   BD_FILE_H* m_file{nullptr};
 
+  const size_t m_fill; //!< Hades: units per refill
   std::vector<uint8_t> m_buffer;
   int64_t m_bufferStart{0}; //!< file offset of m_buffer[0], always unit aligned
   size_t m_bufferPos{0}; //!< read offset within m_buffer

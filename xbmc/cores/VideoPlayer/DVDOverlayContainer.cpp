@@ -199,6 +199,20 @@ void CDVDOverlayContainer::ClearPip()
   NewGeneration();
 }
 
+void CDVDOverlayContainer::HoldPip(double pts)
+{
+  std::unique_lock lock(*this);
+  std::erase_if(m_pip, [pts](const auto& picture)
+                { return picture->iPTSStartTime > pts || picture->iPTSStopTime <= pts; });
+  if (m_pip.empty())
+    return;
+  m_pip.erase(m_pip.begin(), std::prev(m_pip.end()));
+  // (the player's clock may go back: it is on the screen wherever that goes)
+  m_pip.back()->iPTSStartTime = std::numeric_limits<double>::lowest();
+  m_pip.back()->iPTSStopTime = std::numeric_limits<double>::max();
+  NewGeneration();
+}
+
 size_t CDVDOverlayContainer::GetSize()
 {
   return m_overlays.size();

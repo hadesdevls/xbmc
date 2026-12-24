@@ -7,6 +7,7 @@
  */
 
 #include "cores/VideoPlayer/DVDInputStreams/BlurayPipTail.h"
+#include "cores/VideoPlayer/DiscPipClock.h"
 #include "cores/VideoPlayer/DiscPipCope.h"
 #include "cores/VideoPlayer/DiscPipFilm.h"
 #include "cores/VideoPlayer/DiscPipLevels.h"
@@ -763,6 +764,78 @@ TEST(TestBlurayPipTail, WhatIsNoStream)
 
 namespace
 {
+namespace
+{
+constexpr double SECOND{DVD_TIME_BASE};
+}
+
+TEST(TestDiscPipClock, FromWhereItIsTurnedOn)
+{
+  COwnClock clock;
+  clock.Start();
+  // nothing to show yet, or the film waits: it does neither begin nor go on
+  EXPECT_TRUE(clock.Look(100 * SECOND, true, false));
+  EXPECT_TRUE(clock.Look(100.1 * SECOND, false, true));
+  EXPECT_FALSE(clock.Goes());
+  EXPECT_TRUE(clock.Look(100.2 * SECOND, true, true));
+  ASSERT_TRUE(clock.Goes());
+  EXPECT_DOUBLE_EQ(clock.Player(0.0), 100.2 * SECOND + COwnClock::LEAD);
+  EXPECT_DOUBLE_EQ(clock.Path(), 0.0);
+  EXPECT_TRUE(clock.Look(100.3 * SECOND, true, true));
+  EXPECT_DOUBLE_EQ(clock.Path(), 0.0); // its beginning is still to come
+  EXPECT_TRUE(clock.Look(101.2 * SECOND, true, true));
+  EXPECT_NEAR(clock.Path(), SECOND - COwnClock::LEAD, 1.0);
+  // the player's clock is corrected by a little: this one does not go back
+  EXPECT_TRUE(clock.Look(101.1 * SECOND, true, true));
+  EXPECT_NEAR(clock.Path(), SECOND - COwnClock::LEAD, 1.0);
+  EXPECT_TRUE(clock.Look(101.2 * SECOND, true, true));
+  // the clock of the player stands with the film: so does this one, and what was given stays good
+  EXPECT_TRUE(clock.Look(101.2 * SECOND, false, true));
+  EXPECT_TRUE(clock.Goes());
+  EXPECT_NEAR(clock.Path(), SECOND - COwnClock::LEAD, 1.0);
+}
+
+TEST(TestDiscPipClock, WhereThePlayerGoesElsewhere)
+{
+  for (const double to : {99.0, 500.0})
+  {
+    COwnClock clock;
+    clock.Start();
+    clock.Look(100 * SECOND, true, true);
+    for (int n = 1; n <= 50; ++n)
+      EXPECT_TRUE(clock.Look((100 + n * 0.1) * SECOND, true, true));
+    const double path{clock.Path()};
+    EXPECT_NEAR(path, 5 * SECOND - COwnClock::LEAD, 1.0);
+    EXPECT_FALSE(clock.Look(to * SECOND, true, true));
+    EXPECT_FALSE(clock.Goes());
+    EXPECT_DOUBLE_EQ(clock.Path(), path);
+    // it goes on from there
+    EXPECT_TRUE(clock.Look((to + 0.1) * SECOND, true, true));
+    ASSERT_TRUE(clock.Goes());
+    EXPECT_NEAR(clock.Player(path), (to + 0.1) * SECOND + COwnClock::LEAD, 1.0);
+    EXPECT_TRUE(clock.Look((to + 0.2) * SECOND, true, true));
+    EXPECT_DOUBLE_EQ(clock.Path(), path); // (and never back)
+    EXPECT_TRUE(clock.Look((to + 0.9) * SECOND, true, true));
+    EXPECT_NEAR(clock.Path(), path + 0.8 * SECOND - COwnClock::LEAD, 1.0);
+  }
+}
+
+TEST(TestDiscPipClock, WhereItIsHeld)
+{
+  COwnClock clock;
+  clock.Start(7 * SECOND);
+  EXPECT_DOUBLE_EQ(clock.Path(), 7 * SECOND);
+  clock.Look(10 * SECOND, true, true);
+  for (int n = 1; n <= 20; ++n)
+    clock.Look((10 + n * 0.1) * SECOND, true, true);
+  clock.Stand();
+  const double path{clock.Path()};
+  EXPECT_NEAR(path, 9 * SECOND - COwnClock::LEAD, 1.0);
+  EXPECT_TRUE(clock.Look(400 * SECOND, false, true)); // wherever the player goes meanwhile
+  EXPECT_DOUBLE_EQ(clock.Path(), path);
+  EXPECT_FALSE(clock.Goes());
+}
+
 using Verdict = CCope::Verdict;
 
 //! Seconds of film with the window over it. dropped and skipped: how many are lost each second
@@ -872,7 +945,8 @@ TEST(TestDiscPipCope, WhatIsNotOfTheWindow)
   EXPECT_FALSE(fits(0.0, false, 60.0));
 }
 
-// ------------------------------------------------------------- the player of the film's sound, and it
+// ------------------------------------------------------------- the player of the film's sound, and
+// it
 
 namespace
 {

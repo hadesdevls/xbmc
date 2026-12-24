@@ -18,6 +18,7 @@
 #include <cstdint>
 #include <deque>
 #include <memory>
+#include <optional>
 #include <vector>
 
 struct AVCodecContext;
@@ -40,6 +41,17 @@ struct Packet
   std::shared_ptr<const CDVDStreamInfo> hints; //!< the same object while the stream is the same
   int pid{0};
   double titleShift{0.0}; //!< the time of the title less that of the player
+
+  //! Of a commentary that is in a file of its own: the part of it that this is of. What is outside
+  //! is there only to decode the rest
+  struct Part
+  {
+    double from; //!< on the player's clock
+    double to;
+    //! Of one with a clock of its own: the time on the clock of its clip less that of the player
+    std::optional<double> clipShift;
+  };
+  std::optional<Part> part;
 };
 
 struct FreeDecoder

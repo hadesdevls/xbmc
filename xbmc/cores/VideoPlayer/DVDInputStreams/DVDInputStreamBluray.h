@@ -149,6 +149,12 @@ public:
   //! Hades: the next picture-in-picture commentary of the play item, or none after the last one,
   //! as a menu of the disc would choose it
   Commentary NextCommentary();
+  /*!
+   * \brief Hades: a clip that has a commentary, to be read beside the film, and what is in its
+   *        CLIPINF file. From any thread, while the disc is open
+   */
+  std::shared_ptr<CDVDInputStream> OpenPipClip(const std::string& clip) const;
+  std::vector<uint8_t> ReadPipClipInfo(const std::string& clip) const;
   bool MouseMove(const CPoint &point);
   bool MouseClick(const CPoint &point);
 

@@ -50,6 +50,8 @@ public:
   const VecOverlays& GetPip() const { return m_pip; }
   void CleanUpPip(double pts); //!< those over at pts
   void ClearPip();
+  //! The one at pts stays until the next one that is added, and the others go
+  void HoldPip(double pts);
   bool ContainsOverlayType(DVDOverlayType type);
 
   void Clear(); // clear the fifo and delete all overlays

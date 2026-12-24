@@ -18,16 +18,17 @@ namespace
 {
 // An aligned unit, and the only read size libbluray's descrambling reader accepts.
 constexpr int64_t UNIT_SIZE = 6144;
-
-// The base and dependent views sit far apart on the disc, so every refill costs a seek of
-// the whole image. Around 3 MiB is roughly a second of dependent view, which keeps the seek
-// rate low without adding a noticeable delay after a jump.
-constexpr size_t UNITS_PER_FILL = 512;
 } // namespace
 
-CDVDInputStreamBlurayFile::CDVDInputStreamBlurayFile(const CFileItem& fileitem, BD_FILE_H* file)
+// The base and dependent views sit far apart on the disc, so every refill costs a seek of
+// the whole image. Around 3 MiB (512 units) is roughly a second of dependent view, which keeps
+// the seek rate low without adding a noticeable delay after a jump.
+CDVDInputStreamBlurayFile::CDVDInputStreamBlurayFile(const CFileItem& fileitem,
+                                                     BD_FILE_H* file,
+                                                     size_t fill)
   : CDVDInputStream(DVDSTREAM_TYPE_FILE, fileitem),
-    m_file(file)
+    m_file(file),
+    m_fill(fill)
 {
   m_content = "video/x-mpegts";
 }
@@ -55,7 +56,7 @@ bool CDVDInputStreamBlurayFile::Open()
     return false;
   }
 
-  m_buffer.resize(UNITS_PER_FILL * UNIT_SIZE);
+  m_buffer.resize(m_fill * UNIT_SIZE);
   m_bufferStart = 0;
   m_bufferPos = 0;
   m_bufferLen = 0;

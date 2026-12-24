@@ -33429,6 +33429,11 @@ msgctxt "#66659"
 msgid "This output has no subwoofer, so every speaker keeps its bass."
 msgstr ""
 
+#. Hades: under "Commentary" (66664), where the file that a disc has it in cannot be opened
+msgctxt "#66677"
+msgid "It could not be read from the disc"
+msgstr ""
+
 #. Hades: setting and title of its menu: the equalizer (#65838), the room correction (#66560) and the speakers (#66703)
 #: system/settings/settings.xml
 msgctxt "#66700"

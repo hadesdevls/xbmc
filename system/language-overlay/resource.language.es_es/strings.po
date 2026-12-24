@@ -1715,6 +1715,10 @@ msgctxt "#66676"
 msgid "Turn it on: Settings > Player > Discs"
 msgstr "Actívalo en Ajustes > Reproductor > Discos"
 
+msgctxt "#66677"
+msgid "It could not be read from the disc"
+msgstr "No se pudo leer del disco"
+
 msgctxt "#66700"
 msgid "Equalizer, room and speakers"
 msgstr "Ecualizador, sala y altavoces"

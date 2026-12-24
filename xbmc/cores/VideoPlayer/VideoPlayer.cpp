@@ -1314,10 +1314,10 @@ void CVideoPlayer::OnStartup()
 bool CVideoPlayer::OpenInputStream()
 {
   SetInputForAbort(nullptr);
+  EndDiscPip(); // (Hades: that of the disc before, which may read its files, and what it told)
   if (m_pInputStream.use_count() > 1)
     throw std::runtime_error("m_pInputStream reference count is greater than 1");
   m_pInputStream.reset();
-  EndDiscPip(); // (Hades: that of the disc before, and what it told)
 
   // Flushes keep disc menu overlays, and the closed input stream can no longer remove them
   m_overlayContainer.Clear();
@@ -3177,6 +3177,22 @@ bool CVideoPlayer::GiveDiscPip(const CDemuxStream& stream, DemuxPacket* packet)
   return true;
 }
 
+namespace
+{
+//! Hades: what the commentary of a disc needs of it. The disc outlives them:
+//! CVideoPlayer::EndDiscPip() comes before it goes
+KODI::DISCPIP::Disc DiscPipDisc(const CDVDInputStream* input)
+{
+#if defined(HAVE_LIBBLURAY)
+  if (const auto* disc{dynamic_cast<const CDVDInputStreamBluray*>(input)})
+    return {.open = [disc](const std::string& clip) { return disc->OpenPipClip(clip); },
+            .index = [disc](const std::string& clip) { return disc->ReadPipClipInfo(clip); }};
+#endif
+  return {.open = [](const std::string&) { return nullptr; },
+          .index = [](const std::string&) { return std::vector<uint8_t>{}; }};
+}
+} // unnamed namespace
+
 void CVideoPlayer::UpdateDiscPip()
 {
   if (m_discPipTold.exchange(false))
@@ -3189,7 +3205,8 @@ void CVideoPlayer::UpdateDiscPip()
     // (from the start of a playlist that has one, on or not: it may be turned on at any time)
     if (!m_discPip && state.playlist && state.playlist->Any())
     {
-      m_discPip = std::make_unique<CDiscPip>(m_clock, m_overlayContainer, *m_VideoPlayerAudio);
+      m_discPip = std::make_unique<CDiscPip>(m_clock, m_overlayContainer, *m_VideoPlayerAudio,
+                                             m_titleShift, DiscPipDisc(m_pInputStream.get()));
       m_discPip->SetSpeed(m_playSpeed, m_processInfo->IsTempoAllowed(
                                            static_cast<float>(m_playSpeed) / DVD_PLAYSPEED_NORMAL));
     }
@@ -3202,7 +3219,16 @@ void CVideoPlayer::UpdateDiscPip()
     CServiceBroker::GetDataCacheCore().SetDiscCommentary(told);
   }
   if (m_discPip)
-    m_discPip->Look();
+  {
+    const auto plays{
+        [](const CCurrentStream& stream)
+        { return stream.id < 0 || stream.syncState == IDVDStreamPlayer::SYNC_INSYNC; }};
+    m_discPip->Look(
+        {.read = m_CurrentVideo.id < 0 ? DVD_NOPTS_VALUE : m_CurrentVideo.dts,
+         .inSync = m_caching == CACHESTATE_DONE && plays(m_CurrentVideo) && plays(m_CurrentAudio),
+         .width = m_CurrentVideo.hint.width,
+         .height = m_CurrentVideo.hint.height});
+  }
 }
 
 void CVideoPlayer::EndDiscPip()
@@ -5205,6 +5231,7 @@ void CVideoPlayer::HandleMessages()
       m_pSubtitleDemuxer.reset();
       m_subtitleDemuxerMap.clear();
       m_pCCDemuxer.reset();
+      EndDiscPip(); // (Hades: it may read the files of the disc)
       if (m_pInputStream.use_count() > 1)
         throw std::runtime_error("m_pInputStream reference count is greater than 1");
       m_pInputStream.reset();

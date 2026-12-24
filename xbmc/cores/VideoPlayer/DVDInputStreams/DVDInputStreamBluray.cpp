@@ -2448,6 +2448,7 @@ void CDVDInputStreamBluray::ReadPip()
   {
     size_t apart{0};
     size_t withFilm{0};
+    size_t lost{0};
     bool video{false};
     for (const auto& item : playlist->items)
     {
@@ -2456,19 +2457,56 @@ void CDVDInputStreamBluray::ReadPip()
         for (const auto& s : *streams)
         {
           ++(s.WithFilm() ? withFilm : apart);
+          lost += s.readable ? 0 : 1;
           video |= s.WithFilm() && streams == &item.video;
         }
       }
     }
     CLog::Log(LOGINFO,
               "CDVDInputStreamBluray - playlist {} has a picture-in-picture commentary: {} streams "
-              "with the film, {} in a file of their own (not shown), {} blocks of places",
-              m_playlist, withFilm, apart, playlist->blocks.size());
+              "with the film, {} in a file of their own{}, {} blocks of places",
+              m_playlist, withFilm, apart,
+              lost > 0 ? StringUtils::Format(" ({} of them with no file to read)", lost) : "",
+              playlist->blocks.size());
     m_pip.playlist = std::make_shared<const KODI::BLURAYPIP::Playlist>(std::move(*playlist));
     if (video)
       m_pip.tail = m_pipTail = std::make_shared<KODI::BLURAYPIP::CTail>();
   }
   TellPip();
+}
+
+std::shared_ptr<CDVDInputStream> CDVDInputStreamBluray::OpenPipClip(const std::string& clip) const
+{
+  if (!m_bd)
+    return nullptr;
+  // (the separator libbluray builds its own stream paths with, as OpenClipStream())
+#ifdef TARGET_WINDOWS
+  const std::string path{"BDMV\\STREAM\\" + clip + ".m2ts"};
+#else
+  const std::string path{"BDMV/STREAM/" + clip + ".m2ts"};
+#endif
+  BD_FILE_H* file{bd_open_file_dec(m_bd, path.c_str())};
+  if (!file)
+    return nullptr;
+  // 768 KiB at a time: a window has a fifth of the bytes of a film, or less
+  auto stream{std::make_shared<CDVDInputStreamBlurayFile>(m_item, file, 128)};
+  if (!stream->Open())
+    return nullptr;
+  return stream;
+}
+
+std::vector<uint8_t> CDVDInputStreamBluray::ReadPipClipInfo(const std::string& clip) const
+{
+  std::vector<uint8_t> info;
+  void* data{nullptr};
+  int64_t size{0};
+  if (m_bd && bd_read_file(m_bd, ("BDMV/CLIPINF/" + clip + ".clpi").c_str(), &data, &size) && data)
+  {
+    const uint8_t* bytes{static_cast<const uint8_t*>(data)};
+    info.assign(bytes, bytes + size);
+    std::free(data);
+  }
+  return info;
 }
 
 void CDVDInputStreamBluray::TellPip()
