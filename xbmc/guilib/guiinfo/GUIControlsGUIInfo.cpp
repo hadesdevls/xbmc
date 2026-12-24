@@ -37,6 +37,10 @@
 #include "view/GUIViewState.h"
 #include "windows/GUIMediaWindow.h"
 
+#include <charconv>
+#include <string>
+#include <system_error>
+
 using namespace KODI::GUILIB;
 using namespace KODI::GUILIB::GUIINFO;
 
@@ -531,6 +535,23 @@ bool CGUIControlsGUIInfo::GetInt(int& value,
               WINDOW_DIALOG_PROGRESS)};
       if (bar && bar->IsDialogRunning())
         value = bar->GetPercentage();
+      return true;
+    }
+    // Hades: a property that is a whole number, for a progress bar of a skin that shows it
+    case WINDOW_PROPERTY:
+    {
+      const CGUIWindow* window{
+          info.GetData1() ? CServiceBroker::GetGUI()->GetWindowManager().GetWindow(info.GetData1())
+                          : GUIINFO::GetWindow(contextWindow)};
+      if (!window)
+        break;
+      const std::string text = window->GetProperty(info.GetData3()).asString();
+      const char* end = text.data() + text.size();
+      int number = 0;
+      const auto read = std::from_chars(text.data(), end, number);
+      if (text.empty() || read.ec != std::errc() || read.ptr != end)
+        break;
+      value = number;
       return true;
     }
     default:
