@@ -176,6 +176,9 @@ void CGUIPanelContainer::Render()
       }
     }
 
+    if (m_heldSound.Pending() && !renderitems.empty())
+      m_heldSound.Draw(SoundPosition(), m_scroller.GetValue(), m_layout->Size(m_orientation));
+
     CServiceBroker::GetWinSystem()->GetGfxContext().RestoreClipRegion();
   }
   CGUIControl::Render();

@@ -394,6 +394,9 @@ void CGUIBaseContainer::Render()
       }
     }
 
+    if (m_heldSound.Pending() && !m_renderItems.empty())
+      m_heldSound.Draw(SoundPosition(), m_scroller.GetValue(), m_layout->Size(m_orientation));
+
     CServiceBroker::GetWinSystem()->GetGfxContext().RestoreClipRegion();
   }
 
@@ -1006,6 +1009,7 @@ void CGUIBaseContainer::SetFocus(bool bOnOff)
 {
   if (bOnOff != HasFocus())
   {
+    m_heldSound.Cancel();
     SetInvalid();
     m_lastItem.reset();
   }
@@ -1384,6 +1388,7 @@ int CGUIBaseContainer::CorrectOffset(int offset, int cursor) const
 
 void CGUIBaseContainer::Reset()
 {
+  m_heldSound.Cancel();
   m_wasReset = true;
 
   // Static items are fetched again right away and must keep their layout state

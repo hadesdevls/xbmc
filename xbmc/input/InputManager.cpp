@@ -781,22 +781,25 @@ bool CInputManager::AlwaysProcess(const CAction& action)
 namespace
 {
 // Hades: what a held key can change that one sees (KODI::INPUT::GuiFocusState)
-KODI::INPUT::GuiFocusState GuiFocus(CGUIComponent& gui)
+// All three callers hold the graphics lock while inspecting the focused control.
+CGUIControl* FocusedControl(CGUIComponent& gui, int& id)
+{
+  const CGUIWindowManager& windows = gui.GetWindowManager();
+  id = windows.GetActiveWindowOrDialog();
+  const CGUIWindow* window = windows.GetWindow(id);
+  return window ? window->GetFocusedControl() : nullptr;
+}
+
+KODI::INPUT::GuiFocusState GuiFocus(CGUIComponent& gui, CGUIBaseContainer*& list)
 {
   KODI::INPUT::GuiFocusState state;
-  CWinSystemBase* winSystem = CServiceBroker::GetWinSystem();
-  if (!winSystem)
-    return state;
-  std::unique_lock<CCriticalSection> lock(winSystem->GetGfxContext());
-  const CGUIWindowManager& windows = gui.GetWindowManager();
-  state.window = windows.GetActiveWindowOrDialog();
-  const CGUIWindow* window = windows.GetWindow(state.window);
-  const CGUIControl* control = window ? window->GetFocusedControl() : nullptr;
+  CGUIControl* control = FocusedControl(gui, state.window);
   if (!control)
     return state;
   state.control = control;
   state.controlId = control->GetID();
-  if (const auto* list = dynamic_cast<const CGUIBaseContainer*>(control))
+  list = dynamic_cast<CGUIBaseContainer*>(control);
+  if (list)
     state.item = list->GetSelectedItem();
   else
     state.text = control->GetDescription();
@@ -815,20 +818,79 @@ bool CInputManager::ExecuteInputAction(const CAction& action)
   // (KODI::INPUT::HeldActionPlaysSound())
   if (action.GetHoldTime())
   {
-    const KODI::INPUT::GuiFocusState before =
-        gui ? GuiFocus(*gui) : KODI::INPUT::GuiFocusState{};
+    KODI::INPUT::GuiFocusState before;
+    KODI::INPUT::ListPosition origin{};
+    if (auto* winSystem = CServiceBroker::GetWinSystem(); gui && winSystem)
+    {
+      std::unique_lock<CCriticalSection> lock(winSystem->GetGfxContext());
+      CGUIBaseContainer* list{nullptr};
+      before = GuiFocus(*gui, list);
+      if (list)
+        origin = list->SoundPosition();
+    }
+
     bResult = g_application.OnAction(action);
-    if (gui && KODI::INPUT::HeldActionPlaysSound(bResult, before, GuiFocus(*gui)))
+    gui = CServiceBroker::GetGUI();
+    bool play{false};
+    if (auto* winSystem = CServiceBroker::GetWinSystem(); gui && winSystem)
+    {
+      std::unique_lock<CCriticalSection> lock(winSystem->GetGfxContext());
+      CGUIBaseContainer* list{nullptr};
+      const auto after = GuiFocus(*gui, list);
+      play = KODI::INPUT::HeldActionPlaysSound(bResult, before, after);
+      if (play && list && before.window == after.window && before.control == after.control &&
+          before.controlId == after.controlId && before.item != after.item)
+      {
+        const auto ticket = ++m_nextListSound;
+        list->HeldSound().Arm(m_pendingListSound.load(), ticket, action.GetID(), origin,
+                              list->SoundPosition());
+        m_pendingListSound = ticket;
+        play = false;
+      }
+      else if (play)
+        m_pendingListSound.store(0, std::memory_order_relaxed);
+    }
+    if (play)
       gui->GetAudioManager().PlayActionSound(action);
   }
   else
   {
+    m_pendingListSound.store(0, std::memory_order_relaxed);
     if (gui)
       gui->GetAudioManager().PlayActionSound(action);
 
     bResult = g_application.OnAction(action);
   }
   return bResult;
+}
+
+void CInputManager::OnGuiPresented()
+{
+  // No focus lookup, lock or sound lookup outside a pending held movement.
+  if (!m_pendingListSound.load(std::memory_order_relaxed))
+    return;
+
+  auto* gui = CServiceBroker::GetGUI();
+  auto* winSystem = CServiceBroker::GetWinSystem();
+  if (!gui || !winSystem)
+    return;
+
+  int action{0};
+  {
+    std::unique_lock<CCriticalSection> lock(winSystem->GetGfxContext());
+    int window;
+    auto* list = dynamic_cast<CGUIBaseContainer*>(FocusedControl(*gui, window));
+    if (list && list->IsVisible() && list->HasFocus())
+    {
+      action = list->HeldSound().Presented(m_pendingListSound.load());
+      if (!list->HeldSound().Pending())
+        m_pendingListSound.store(0, std::memory_order_relaxed);
+    }
+    else
+      m_pendingListSound.store(0, std::memory_order_relaxed);
+  }
+  if (action)
+    gui->GetAudioManager().PlayActionSound(CAction(action));
 }
 
 bool CInputManager::HasBuiltin(const std::string& command)

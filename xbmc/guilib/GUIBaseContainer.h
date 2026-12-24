@@ -15,6 +15,7 @@
 
 #include "GUIAction.h"
 #include "IGUIContainer.h"
+#include "input/HeldActionSound.h"
 #include "utils/Stopwatch.h"
 
 #include <list>
@@ -65,6 +66,8 @@ public:
   std::string GetDescription() const override;
   void SaveStates(std::vector<CControlState> &states) override;
   virtual int GetSelectedItem() const;
+  KODI::INPUT::ListPosition SoundPosition() const { return {GetOffset(), GetCursor()}; }
+  KODI::INPUT::HeldListSound& HeldSound() { return m_heldSound; }
 
   void DoProcess(unsigned int currentTime, CDirtyRegionList &dirtyregions) override;
   void Process(unsigned int currentTime, CDirtyRegionList &dirtyregions) override;
@@ -202,6 +205,7 @@ protected:
   void UpdateScrollOffset(unsigned int currentTime);
 
   CScroller m_scroller;
+  KODI::INPUT::HeldListSound m_heldSound;
 
   std::unique_ptr<IListProvider> m_listProvider;
 

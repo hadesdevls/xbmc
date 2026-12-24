@@ -1050,6 +1050,9 @@ void CApplication::Render()
   CServiceBroker::GetWinSystem()->GetGfxContext().Flip(hasRendered,
                                                        appPlayer->IsRenderingVideoLayer());
 
+  if (guiWillRender && hasRendered)
+    CServiceBroker::GetInputManager().OnGuiPresented();
+
   CTimeUtils::UpdateFrameTime(hasRendered);
 }
 

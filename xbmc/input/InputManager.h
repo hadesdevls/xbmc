@@ -19,6 +19,8 @@
 #include "utils/Observer.h"
 #include "windowing/XBMC_events.h"
 
+#include <atomic>
+#include <cstdint>
 #include <map>
 #include <memory>
 #include <string>
@@ -225,6 +227,9 @@ public:
    */
   void QueueAction(const CAction& action);
 
+  //! Deliver at most one pending list sound after both eyes and all dirty regions.
+  void OnGuiPresented();
+
   /*!
    * \brief Process CEC input
    */
@@ -304,6 +309,9 @@ private:
 
   std::map<std::string, std::map<int, float>> m_lastAxisMap;
 
+  // A pending click belongs to the control that holds this ticket.
+  std::atomic<uint64_t> m_pendingListSound{0};
+  uint64_t m_nextListSound{0};
   std::vector<CAction> m_queuedActions;
   CCriticalSection m_actionMutex;
 
