@@ -281,7 +281,8 @@ inline std::string LogLine(const std::string& kind, const std::vector<Changed>& 
   std::string line = "Picture settings: for this " + kind + " video " +
                      std::to_string(changed.size()) +
                      (changed.size() == 1 ? " setting changes" : " settings change") +
-                     " the picture from the film (Settings > System > Display, expert level):";
+                     " the picture from the film (Settings > System > Dolby Vision and HDR, most"
+                     " at the expert level):";
   for (size_t i = 0; i < changed.size(); ++i)
     line += (i ? "; " : " ") + changed[i].setting + "=" + std::to_string(changed[i].value) + " (" +
             changed[i].english + ")";

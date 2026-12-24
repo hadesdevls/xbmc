@@ -275,7 +275,7 @@ public:
       case Why::SETTING:
         return "the setting is off";
       case Why::NATIVE_OFF:
-        return "native Dolby Vision output is turned off (System > Display)";
+        return "native Dolby Vision output is turned off (System > Dolby Vision)";
       case Why::DISABLED:
         return "native Dolby Vision output is disabled after a failure of a video";
       case Why::SIGNAL:
