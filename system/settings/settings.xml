@@ -1194,8 +1194,8 @@
         <!-- Hades: subtitles from a file matched to the speech of the video
              (xbmc/cores/VideoPlayer/SubtitleSpeech/SubtitleSpeechSync.h) -->
         <setting id="subtitles.hadesspeechsync" type="boolean" label="63600" help="63601">
-          <level>0</level>
-          <default>true</default>
+          <level>2</level>
+          <default>false</default>
           <control type="toggle" />
         </setting>
         <setting id="subtitles.languages" type="list[string]" label="24111" help="24112">
