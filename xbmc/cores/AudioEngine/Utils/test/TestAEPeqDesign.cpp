@@ -1,0 +1,148 @@
+/*
+ *  Copyright (C) 2026 Hades
+ *  This file is part of LibreELEC Hades. It is not in Kodi as Team Kodi publishes it.
+ *
+ *  SPDX-License-Identifier: GPL-2.0-or-later
+ *  See LICENSES/README.md for more information.
+ */
+
+#include "cores/AudioEngine/Utils/AEPeqDesign.h"
+
+#include <complex>
+#include <numbers>
+#include <string>
+
+#include <gtest/gtest.h>
+
+namespace
+{
+using namespace AE::PEQ;
+using Reason = DesignError::Reason;
+constexpr Limits LIMITS{6, 20, 0.1, 20, 18, -60, 0};
+constexpr AEChannel LAYOUT[]{AE_CH_FR, AE_CH_FL, AE_CH_LFE};
+
+// Independent evaluation of the transfer function on the unit circle.
+double Gain(const Path& path, double frequency, unsigned int rate)
+{
+  const auto z = std::polar(1., -2. * std::numbers::pi * frequency / rate);
+  std::complex<double> value = path.gain;
+  for (const auto& stage : path.sections)
+    value *= (stage.b0 + stage.b1 * z + stage.b2 * z * z) /
+             (1. + stage.a1 * z + stage.a2 * z * z);
+  return 20 * std::log10(std::abs(value));
+}
+
+TEST(TestAEPeqDesign, PreservesTheFullPreviewAndOnlyBuildsActiveStages)
+{
+  const auto result = Prepare("Channel: L\nPreamp: -18 dB\n"
+                              "Filter 1: ON PK Fc 1000 Hz Gain 5 dB Q 2\n"
+                              "Filter 2: OFF PK Fc 1000 Hz Gain 18 dB Q 1\n"
+                              "Filter 3: ON PK Fc 1000 Hz Gain -2 dB Q 3\n"
+                              "Channel: R\nFilter: ON PK Fc 100 Hz Gain 0 dB Q 4\n"
+                              "Channel: SUB\nPreamp: -6 dB",
+                              LAYOUT, 48000, LIMITS);
+  const auto* preview = std::get_if<Preview>(&result);
+  ASSERT_NE(nullptr, preview);
+  ASSERT_EQ(3u, preview->paths.size());
+  EXPECT_TRUE(preview->paths[0].Neutral());
+  EXPECT_DOUBLE_EQ(1., preview->paths[0].peakBound);
+  EXPECT_EQ(AE_CH_FL, preview->profile.channels[1].speaker);
+  ASSERT_EQ(3u, preview->profile.channels[1].effects.size());
+  EXPECT_FALSE(preview->profile.channels[1].effects[1].on);
+  const auto& left = preview->paths[1];
+  ASSERT_EQ(2u, left.sections.size());
+  EXPECT_NEAR(-15., Gain(left, 1000., 48000), 1.e-9);
+  EXPECT_NEAR(-18., Gain(left, 0., 48000), 1.e-9);
+  EXPECT_GT(left.peakBound, left.gain);
+  EXPECT_LT(left.peakBound, 1.);
+  EXPECT_FALSE(preview->paths[2].Neutral());
+  EXPECT_NEAR(-6., Gain(preview->paths[2], 1000., 48000), 1.e-9);
+}
+
+TEST(TestAEPeqDesign, BoundsTheImpulseIncludingTheDecayOfNarrowSections)
+{
+  for (unsigned rate : {44100u, 48000u, 96000u, 192000u, 384000u})
+  {
+    const auto r = Prepare("Preamp: -40 dB\nFilter: ON PK Fc 20 Hz Gain 18 dB Q 20",
+                           LAYOUT, rate, LIMITS);
+    const auto* preview = std::get_if<Preview>(&r);
+    ASSERT_NE(nullptr, preview) << rate;
+    ASSERT_EQ(3u, preview->paths.size());
+    const auto& path = preview->paths.front();
+    ASSERT_EQ(1u, path.sections.size());
+    EXPECT_NEAR(-22., Gain(path, 20, rate), 1.e-5);
+    EXPECT_DOUBLE_EQ(path.peakBound, preview->paths.back().peakBound);
+    EXPECT_NE(path.sections.data(), preview->paths.back().sections.data());
+
+    // Direct form I. Matching the sign of the reversed impulse gives the
+    // largest possible output at the last sample for that finite history.
+    const auto& b = path.sections.front();
+    long double previous = 0, older = 0, absolute = 0;
+    for (size_t i = 0; i < 262144; ++i)
+    {
+      const long double feed = i == 0 ? b.b0 : i == 1 ? b.b1 : i == 2 ? b.b2 : 0.;
+      const long double sample = feed * path.gain - b.a1 * previous - b.a2 * older;
+      older = previous;
+      previous = sample;
+      absolute += std::abs(sample);
+    }
+    EXPECT_LE(absolute, path.peakBound + 1.e-9);
+    EXPECT_LT(path.peakBound, 1.);
+  }
+}
+
+TEST(TestAEPeqDesign, ChecksTheCombinedResponseEvenWhenEachStageFits)
+{
+  const std::string tone = "Filter: ON PK Fc 1000 Hz Gain 6 dB Q 1\n";
+  const std::string text = "Channel: R\nPreamp: -9 dB\nChannel: L\nPreamp: -9 dB\n";
+  ASSERT_TRUE(std::holds_alternative<Preview>(Prepare(text + tone, LAYOUT, 48000, LIMITS)));
+  const auto result = Prepare(text + tone + tone, LAYOUT, 48000, LIMITS);
+  const auto* failure = std::get_if<DesignError>(&result);
+  ASSERT_NE(nullptr, failure);
+  EXPECT_EQ(Reason::INSUFFICIENT_HEADROOM, failure->reason);
+  EXPECT_EQ(AE_CH_FL, failure->speaker);
+  EXPECT_EQ(4u, failure->line);
+}
+
+TEST(TestAEPeqDesign, RejectsBoostThatOnlyExceedsUnityAfterTheFirstBatch)
+{
+  // The center gain is +12 dB after the preamp. At 192 kHz the first
+  // 128 samples cover less than 1/70 of one cycle of this 20 Hz tone.
+  const auto r = Prepare("Preamp: -6 dB\nFilter: ON PK Fc 20 Hz Gain 18 dB Q 20",
+                         LAYOUT, 192000, LIMITS);
+  const auto* failure = std::get_if<DesignError>(&r);
+  ASSERT_NE(nullptr, failure);
+  EXPECT_EQ(Reason::INSUFFICIENT_HEADROOM, failure->reason);
+  EXPECT_EQ(AE_CH_FR, failure->speaker);
+}
+
+TEST(TestAEPeqDesign, DoesNotConfuseIdenticalBandsWithIdenticalHeadroom)
+{
+  constexpr auto text = "Channel: R\nPreamp: -15 dB\nChannel: ALL\n"
+                        "Filter: ON PK Fc 900 Hz Gain 3 dB Q 1";
+  const auto r = Prepare(text, LAYOUT, 48000, LIMITS);
+  const auto* failure = std::get_if<DesignError>(&r);
+  ASSERT_NE(nullptr, failure);
+  EXPECT_EQ(AE_CH_FL, failure->speaker);
+  EXPECT_EQ(4u, failure->line);
+  EXPECT_EQ(Reason::INSUFFICIENT_HEADROOM, failure->reason);
+}
+
+TEST(TestAEPeqDesign, ReturnsNoPartialPlanForBadInputCancellationOrUnstableFilters)
+{
+  const auto bad = Prepare("Preamp: -5 dB\nInclude: foo", LAYOUT, 48000, LIMITS);
+  ASSERT_TRUE(std::holds_alternative<Failure>(bad));
+  EXPECT_EQ(Code::UNKNOWN_DIRECTIVE, std::get<Failure>(bad).code);
+  std::stop_source cancel;
+  cancel.request_stop();
+  const auto stopped = Prepare("Preamp: -5 dB", LAYOUT, 48000, LIMITS, cancel.get_token());
+  ASSERT_TRUE(std::holds_alternative<DesignError>(stopped));
+  EXPECT_EQ(Reason::CANCELLED, std::get<DesignError>(stopped).reason);
+  const auto edge = Prepare("Preamp: -60 dB\nFilter: ON PK Fc 23999.999999999996 Hz Gain 6 dB Q 20",
+                            LAYOUT, 48000, LIMITS);
+  const auto* failure = std::get_if<DesignError>(&edge);
+  ASSERT_NE(nullptr, failure);
+  EXPECT_EQ(Reason::UNSTABLE, failure->reason);
+  EXPECT_EQ(2u, failure->line);
+}
+} // namespace

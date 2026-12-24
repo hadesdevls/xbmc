@@ -3,6 +3,7 @@ set(SOURCES TestAEBackCentre.cpp
             TestAEChannelLayout.cpp
             TestAEPackIEC61937.cpp
             TestAEPcmChannels.cpp
+            TestAEPeqDesign.cpp
             TestAEPeqText.cpp
             TestAESoftClamp.cpp
             TestAEStreamParser.cpp
