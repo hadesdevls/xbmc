@@ -32,24 +32,34 @@ CGUIDialogVideoOSD::CGUIDialogVideoOSD(void)
 
 CGUIDialogVideoOSD::~CGUIDialogVideoOSD(void) = default;
 
-void CGUIDialogVideoOSD::FrameMove()
+void CGUIDialogVideoOSD::UpdateVisibility()
 {
-  if (m_autoClosing)
+  // A mouse-opened bar must survive a picker even if the picker opens
+  // on the deadline. The dialog checks its timer before FrameMove().
+  if (m_autoClosing && m_active && !m_closing)
   {
-    // check for movement of mouse or a submenu open
-    if (CServiceBroker::GetInputManager().IsMouseActive()
-                           || CServiceBroker::GetGUI()->GetWindowManager().IsWindowActive(WINDOW_DIALOG_AUDIO_OSD_SETTINGS)
-                           || CServiceBroker::GetGUI()->GetWindowManager().IsWindowActive(WINDOW_DIALOG_SUBTITLE_OSD_SETTINGS)
-                           || CServiceBroker::GetGUI()->GetWindowManager().IsWindowActive(WINDOW_DIALOG_VIDEO_OSD_SETTINGS)
-                           || CServiceBroker::GetGUI()->GetWindowManager().IsWindowActive(WINDOW_DIALOG_CMS_OSD_SETTINGS)
-                           || CServiceBroker::GetGUI()->GetWindowManager().IsWindowActive(WINDOW_DIALOG_VIDEO_BOOKMARKS)
-                           || CServiceBroker::GetGUI()->GetWindowManager().IsWindowActive(WINDOW_DIALOG_PVR_OSD_CHANNELS)
-                           || CServiceBroker::GetGUI()->GetWindowManager().IsWindowActive(WINDOW_DIALOG_PVR_CHANNEL_GUIDE)
-                           || CServiceBroker::GetGUI()->GetWindowManager().IsWindowActive(WINDOW_DIALOG_OSD_TELETEXT))
-      // extend show time by original value
-      SetAutoClose(m_showDuration);
+    const auto& windows = CServiceBroker::GetGUI()->GetWindowManager();
+    if (CServiceBroker::GetInputManager().IsMouseActive() ||
+        windows.IsWindowActive(WINDOW_DIALOG_AUDIO_OSD_SETTINGS) ||
+        windows.IsWindowActive(WINDOW_DIALOG_SUBTITLE_OSD_SETTINGS) ||
+        windows.IsWindowActive(WINDOW_DIALOG_VIDEO_OSD_SETTINGS) ||
+        windows.IsWindowActive(WINDOW_DIALOG_CMS_OSD_SETTINGS) ||
+        windows.IsWindowActive(WINDOW_DIALOG_VIDEO_BOOKMARKS) ||
+        windows.IsWindowActive(WINDOW_DIALOG_PVR_OSD_CHANNELS) ||
+        windows.IsWindowActive(WINDOW_DIALOG_PVR_CHANNEL_GUIDE) ||
+        windows.IsWindowActive(WINDOW_DIALOG_OSD_TELETEXT) ||
+        (windows.GetTopmostModalDialog() != GetID() &&
+         (windows.IsWindowActive(WINDOW_DIALOG_SELECT_AUDIO_STREAM) ||
+          windows.IsWindowActive(WINDOW_DIALOG_SELECT_SUBTITLE_STREAM) ||
+          windows.IsWindowActive(WINDOW_DIALOG_SELECT_VIDEO_STREAM) ||
+          windows.IsWindowActive(WINDOW_DIALOG_PLAYER_PROCESS_INFO) ||
+          windows.IsWindowActive(WINDOW_DIALOG_HADES_PLAYER_INFO) ||
+          // Other skins may assign 1101 to an unrelated dialog.
+          (windows.IsWindowActive(WINDOW_HOME + 1101) &&
+           windows.IsWindowActive("Custom_1101_SettingsDialog.xml")))))
+      ResetAutoClose();
   }
-  CGUIDialog::FrameMove();
+  CGUIDialog::UpdateVisibility();
 }
 
 bool CGUIDialogVideoOSD::OnAction(const CAction &action)

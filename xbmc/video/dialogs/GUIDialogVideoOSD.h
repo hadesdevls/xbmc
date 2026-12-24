@@ -17,9 +17,11 @@ public:
   CGUIDialogVideoOSD(void);
   ~CGUIDialogVideoOSD(void) override;
 
-  void FrameMove() override;
   bool OnMessage(CGUIMessage& message) override;
   bool OnAction(const CAction &action) override;
+
 protected:
+  using CGUIDialog::UpdateVisibility;
+  void UpdateVisibility() override;
   EVENT_RESULT OnMouseEvent(const CPoint& point, const KODI::MOUSE::CMouseEvent& event) override;
 };
