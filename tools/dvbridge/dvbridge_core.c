@@ -295,6 +295,8 @@ bool dvbridge_candidate_reading(const struct dvbridge_candidate *candidate,
     memcpy(reading->margins, candidate->state.margins, sizeof(reading->margins));
     reading->l5_ignored = r->l5_ignored;
     reading->l5_none = r->l5_none;
+    reading->l1_none = r->l1_none;
+    reading->l1_made = r->l1_made;
     reading->skipped = r->skipped;
     reading->skipped_level = r->skipped_level;
     reading->cm40_left_out = r->cm40_left_out;

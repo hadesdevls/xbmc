@@ -1223,6 +1223,16 @@ void CDVBridgeGLES::LogNotes()
         "fills the 3840x2160 raster: the display is sent no level 5 block either, as the RPU "
         "has none (before, Hades sent one of the whole picture, which some displays take as a "
         "reason to apply the lift of the level 2 trims that they leave aside without it)");
+  // Hades: dvbridge_dv_inferred_l1()
+  if (notes.l1_none)
+    CLog::Log(
+        LOGINFO,
+        "DVBridge: the RPUs of this stream have no level 1 block (the range of each scene): the "
+        "display takes the range of the source display in its place, as ETSI GS CCM 001 6.2.2 has "
+        "it{}",
+        r.l1_made ? ", and a level 1 block of those values goes before the level 5 block, which "
+                    "may not come first"
+                  : "");
   if (notes.level_skipped)
     CLog::Log(LOGINFO,
               "DVBridge: extension blocks of a level that CCM 001 reserves are left out of the "
