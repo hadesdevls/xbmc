@@ -733,6 +733,13 @@ void CDirectoryProvider::OnTimeout()
 bool CDirectoryProvider::OnEventPublished(Topic topic /*= Topic::UNSPECIFIED*/)
 {
   std::unique_lock lock(m_section);
+
+  // The items tell what a list is about. An empty list of the library has none to tell it, and what
+  // has changed may be its first item, as the first film left half way is for "In progress".
+  if ((topic == Topic::VIDEO_LIBRARY || topic == Topic::AUDIO_LIBRARY) && m_itemTypes.empty() &&
+      URIUtils::IsLibraryContent(m_currentUrl))
+    return false;
+
   switch (topic)
   {
     case Topic::UNSPECIFIED:
