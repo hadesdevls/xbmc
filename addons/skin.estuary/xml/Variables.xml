@@ -947,7 +947,7 @@
 	     exactly that many in that format, as i915 and amdgpu said of HDR output, and at 8 bits why) -->
 	<variable name="HadesOutDepthVar">
 		<!-- Hades: native Dolby Vision, 8-bit RGB that carries its 12-bit picture (the Transport row) -->
-		<value condition="String.IsEqual(Window(Home).Property(hades.out.depthkind),dv)">$ADDON[skin.estuary 32428]</value>
+		<value condition="String.IsEqual(Window(Home).Property(hades.out.depthkind),dv)">$ADDON[skin.estuary 41887]</value>
 		<value condition="String.IsEqual(Window(Home).Property(hades.out.depthkind),link) + String.IsEqual(Window(Home).Property(hades.out.depthwhy),setting)">$INFO[Window(Home).Property(hades.out.depth)] bits, $INFO[Window(Home).Property(hades.out.linkformat)] ($LOCALIZE[31985])</value>
 		<value condition="String.IsEqual(Window(Home).Property(hades.out.depthkind),link) + String.IsEqual(Window(Home).Property(hades.out.depthwhy),link)">$INFO[Window(Home).Property(hades.out.depth)] bits, $INFO[Window(Home).Property(hades.out.linkformat)] ($LOCALIZE[31984])</value>
 		<value condition="String.IsEqual(Window(Home).Property(hades.out.depthkind),link)">$INFO[Window(Home).Property(hades.out.depth)] bits, $INFO[Window(Home).Property(hades.out.linkformat)] ($LOCALIZE[31986])</value>
@@ -1030,9 +1030,9 @@
 		<value>$LOCALIZE[31853]</value>
 	</variable>
 	<variable name="HadesAudioSignalVar">
-		<value condition="String.IsEqual(Window(Home).Property(hades.audio.path),bitstream)">IEC 61937 · $INFO[Window(Home).Property(hades.audio.channels)] × $INFO[Window(Home).Property(hades.audio.rate),, kHz]</value>
-		<value condition="String.IsEqual(Window(Home).Property(hades.audio.bits),float)">PCM · $INFO[Window(Home).Property(hades.audio.channels)] × $INFO[Window(Home).Property(hades.audio.rate),, kHz] · $LOCALIZE[31823]</value>
-		<value>PCM · $INFO[Window(Home).Property(hades.audio.channels)] × $INFO[Window(Home).Property(hades.audio.rate),, kHz]$INFO[Window(Home).Property(hades.audio.bits), · , bits]</value>
+		<value condition="String.IsEqual(Window(Home).Property(hades.audio.path),bitstream)">IEC 61937, $INFO[Window(Home).Property(hades.audio.channels)] × $INFO[Window(Home).Property(hades.audio.rate),, kHz]</value>
+		<value condition="String.IsEqual(Window(Home).Property(hades.audio.bits),float)">PCM, $INFO[Window(Home).Property(hades.audio.channels)] × $INFO[Window(Home).Property(hades.audio.rate),, kHz], $LOCALIZE[31823]</value>
+		<value>PCM, $INFO[Window(Home).Property(hades.audio.channels)] × $INFO[Window(Home).Property(hades.audio.rate),, kHz]$INFO[Window(Home).Property(hades.audio.bits),$COMMA , bits]</value>
 	</variable>
 	<variable name="HadesPlayerInfoSubVar">
 		<value condition="!String.IsEmpty(Window(Home).Property(hades.audio.path))">$INFO[Window(Home).Property(hades.out.mode),, · ]$VAR[HadesAudioOutVar]</value>
@@ -1066,7 +1066,7 @@
 	     faithful picture; and, while the frames with GUI elements of a profile 5 picture convert
 	     the pixels drawn over with the simplified rounding, hades.dv.guiround, that it does.
 	     Hades: hades.dv.step is the level of the frames without GUI elements; where the frames with
-	     them are drawn at another one, hades.dv.guistep, that one too: "level 0 · 2 with GUI") -->
+	     them are drawn at another one, hades.dv.guistep, that one too: "level 0, 2 with GUI") -->
 	<!-- Hades: Dolby Vision for the menus (hades.dv.menus): this video took the output from the menus in
 	     Dolby Vision (dv), they were in it and this video goes out in its own format (own), or they were not
 	     (sdr); nothing while the setting is off -->
@@ -1076,9 +1076,9 @@
 		<value condition="String.IsEqual(Window(Home).Property(hades.dv.menus),sdr)">$ADDON[skin.estuary 32195]</value>
 	</variable>
 	<variable name="HadesInfoDVStepVar">
-		<value condition="!String.IsEmpty(Window(Home).Property(hades.dv.step)) + !String.IsEmpty(Window(Home).Property(hades.dv.guistep))">$LOCALIZE[31866] $INFO[Window(Home).Property(hades.dv.step)] · $INFO[Window(Home).Property(hades.dv.guistep)] $LOCALIZE[31788]</value>
-		<value condition="String.IsEqual(Window(Home).Property(hades.dv.step),0) + !String.IsEmpty(Window(Home).Property(hades.dv.guiround))">$LOCALIZE[31865] · $LOCALIZE[31873]</value>
-		<value condition="!String.IsEmpty(Window(Home).Property(hades.dv.step)) + !String.IsEmpty(Window(Home).Property(hades.dv.guiround))">$LOCALIZE[31866] $INFO[Window(Home).Property(hades.dv.step)] · $LOCALIZE[31873]</value>
+		<value condition="!String.IsEmpty(Window(Home).Property(hades.dv.step)) + !String.IsEmpty(Window(Home).Property(hades.dv.guistep))">$LOCALIZE[31866] $INFO[Window(Home).Property(hades.dv.step)], $INFO[Window(Home).Property(hades.dv.guistep)] $LOCALIZE[31788]</value>
+		<value condition="String.IsEqual(Window(Home).Property(hades.dv.step),0) + !String.IsEmpty(Window(Home).Property(hades.dv.guiround))">$LOCALIZE[31865], $LOCALIZE[31873]</value>
+		<value condition="!String.IsEmpty(Window(Home).Property(hades.dv.step)) + !String.IsEmpty(Window(Home).Property(hades.dv.guiround))">$LOCALIZE[31866] $INFO[Window(Home).Property(hades.dv.step)], $LOCALIZE[31873]</value>
 		<value condition="String.IsEqual(Window(Home).Property(hades.dv.step),0)">$LOCALIZE[31865]</value>
 		<value condition="!String.IsEmpty(Window(Home).Property(hades.dv.step))">$LOCALIZE[31866] $INFO[Window(Home).Property(hades.dv.step)]</value>
 	</variable>
@@ -1087,18 +1087,18 @@
 	<!-- (Hades: the GPU in the strip of the overview: its use and temperature, the temperature alone where its use is
 	     not known; the system page says that it is not known, HadesSysGpuVar) -->
 	<variable name="HadesStripGpuVar">
-		<value condition="!String.IsEmpty(Window(Home).Property(hades.sys.gpu))">$INFO[Window(Home).Property(hades.sys.gpu),,%]$INFO[Window(Home).Property(hades.sys.gputemp), &#183; ,]</value>
+		<value condition="!String.IsEmpty(Window(Home).Property(hades.sys.gpu))">$INFO[Window(Home).Property(hades.sys.gpu),,%]$INFO[Window(Home).Property(hades.sys.gputemp),$COMMA ,]</value>
 		<value condition="!String.IsEmpty(Window(Home).Property(hades.sys.gputemp))">$INFO[Window(Home).Property(hades.sys.gputemp)]</value>
 		<value>$LOCALIZE[31853]</value>
 	</variable>
 	<variable name="HadesSysGpuVar">
-		<value condition="!String.IsEmpty(Window(Home).Property(hades.sys.gpu))">$INFO[Window(Home).Property(hades.sys.gpu),,%]$INFO[Window(Home).Property(hades.sys.gputemp), · ,]</value>
-		<value condition="!String.IsEmpty(Window(Home).Property(hades.sys.gputemp))">$LOCALIZE[31870] · $INFO[Window(Home).Property(hades.sys.gputemp)]</value>
+		<value condition="!String.IsEmpty(Window(Home).Property(hades.sys.gpu))">$INFO[Window(Home).Property(hades.sys.gpu),,%]$INFO[Window(Home).Property(hades.sys.gputemp),$COMMA ,]</value>
+		<value condition="!String.IsEmpty(Window(Home).Property(hades.sys.gputemp))">$LOCALIZE[31870], $INFO[Window(Home).Property(hades.sys.gputemp)]</value>
 		<value>$LOCALIZE[31853]</value>
 	</variable>
 	<variable name="HadesInfoSampleVar">
-		<value condition="!String.IsEmpty(Window(Home).Property(hades.audio.srcbits))">$INFO[Window(Home).Property(hades.audio.srcbits),, bits]$INFO[Window(Home).Property(hades.audio.srcrate), · , Hz]</value>
-		<value>$INFO[Window(Home).Property(hades.audio.srcrate),, Hz]</value>
+		<value condition="!String.IsEmpty(Window(Home).Property(hades.audio.srcbits))">$INFO[Window(Home).Property(hades.audio.srcbits),, bits]$INFO[Window(Home).Property(hades.audio.srcrate),$COMMA , kHz]</value>
+		<value>$INFO[Window(Home).Property(hades.audio.srcrate),, kHz]</value>
 	</variable>
 	<variable name="VideoHDRType1Var">
 		<value>$MAP[DefaultHdrMap, ListItem.Property(HdrType.1)]</value>
@@ -1376,7 +1376,7 @@
 		<value>$ADDON[skin.estuary 32784]</value>
 	</variable>
 	<variable name="HadesOvSubtitlesVar">
-		<value condition="VideoPlayer.HasSubtitles + VideoPlayer.SubtitlesEnabled">$INFO[VideoPlayer.SubtitlesLanguage]$VAR[SubtitleCodecVar, &#183; ,]</value>
+		<value condition="VideoPlayer.HasSubtitles + VideoPlayer.SubtitlesEnabled">$INFO[VideoPlayer.SubtitlesLanguage]$VAR[SubtitleCodecVar, (,)]</value>
 		<value>$ADDON[skin.estuary 32796]</value>
 	</variable>
 	<variable name="HadesOvSignalVar">
@@ -1418,7 +1418,7 @@
 		<value>$VAR[HadesOvDecodingVar]</value>
 	</variable>
 	<variable name="HadesPathHealthVar">
-		<value condition="!String.IsEmpty(Window(Home).Property(hades.dv.shown))">$LOCALIZE[31671]: $INFO[Window(Home).Property(hades.dv.shown),, $LOCALIZE[31672]]$INFO[Window(Home).Property(hades.dv.notshown), &#183; , $LOCALIZE[31673]]</value>
-		<value condition="!String.IsEmpty(Window(Home).Property(hades.play.dropped))">$ADDON[skin.estuary 32750] $INFO[Window(Home).Property(hades.play.dropped)] &#183; $ADDON[skin.estuary 32751] $INFO[Window(Home).Property(hades.play.skipped)]</value>
+		<value condition="!String.IsEmpty(Window(Home).Property(hades.dv.shown))">$LOCALIZE[31671]: $INFO[Window(Home).Property(hades.dv.shown),, $LOCALIZE[31672]]$INFO[Window(Home).Property(hades.dv.notshown),$COMMA , $LOCALIZE[31673]]</value>
+		<value condition="!String.IsEmpty(Window(Home).Property(hades.play.dropped))">$ADDON[skin.estuary 32750] $INFO[Window(Home).Property(hades.play.dropped)], $ADDON[skin.estuary 32751] $INFO[Window(Home).Property(hades.play.skipped)]</value>
 	</variable>
 </includes>

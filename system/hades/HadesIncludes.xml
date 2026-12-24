@@ -47,9 +47,9 @@
 		<value>$ADDON[skin.estuary 31853]</value>
 	</variable>
 	<variable name="HadesAudioSignalVar">
-		<value condition="String.IsEqual(Window(Home).Property(hades.audio.path),bitstream)">IEC 61937 · $INFO[Window(Home).Property(hades.audio.channels)] × $INFO[Window(Home).Property(hades.audio.rate),, kHz]</value>
-		<value condition="String.IsEqual(Window(Home).Property(hades.audio.bits),float)">PCM · $INFO[Window(Home).Property(hades.audio.channels)] × $INFO[Window(Home).Property(hades.audio.rate),, kHz] · $ADDON[skin.estuary 31823]</value>
-		<value>PCM · $INFO[Window(Home).Property(hades.audio.channels)] × $INFO[Window(Home).Property(hades.audio.rate),, kHz]$INFO[Window(Home).Property(hades.audio.bits), · , bits]</value>
+		<value condition="String.IsEqual(Window(Home).Property(hades.audio.path),bitstream)">IEC 61937, $INFO[Window(Home).Property(hades.audio.channels)] × $INFO[Window(Home).Property(hades.audio.rate),, kHz]</value>
+		<value condition="String.IsEqual(Window(Home).Property(hades.audio.bits),float)">PCM, $INFO[Window(Home).Property(hades.audio.channels)] × $INFO[Window(Home).Property(hades.audio.rate),, kHz], $ADDON[skin.estuary 31823]</value>
+		<value>PCM, $INFO[Window(Home).Property(hades.audio.channels)] × $INFO[Window(Home).Property(hades.audio.rate),, kHz]$INFO[Window(Home).Property(hades.audio.bits),$COMMA , bits]</value>
 	</variable>
 	<variable name="HadesAudioWhyVar">
 		<value condition="String.IsEqual(Window(Home).Property(hades.sum.arg),syncdisplay)">$ADDON[skin.estuary 32726]</value>
@@ -171,15 +171,15 @@
 		<value condition="String.IsEqual(Window(Home).Property(hades.dv.menus),sdr)">$ADDON[skin.estuary 32195]</value>
 	</variable>
 	<variable name="HadesInfoDVStepVar">
-		<value condition="!String.IsEmpty(Window(Home).Property(hades.dv.step)) + !String.IsEmpty(Window(Home).Property(hades.dv.guistep))">$ADDON[skin.estuary 31866] $INFO[Window(Home).Property(hades.dv.step)] · $INFO[Window(Home).Property(hades.dv.guistep)] $ADDON[skin.estuary 31788]</value>
-		<value condition="String.IsEqual(Window(Home).Property(hades.dv.step),0) + !String.IsEmpty(Window(Home).Property(hades.dv.guiround))">$ADDON[skin.estuary 31865] · $ADDON[skin.estuary 31873]</value>
-		<value condition="!String.IsEmpty(Window(Home).Property(hades.dv.step)) + !String.IsEmpty(Window(Home).Property(hades.dv.guiround))">$ADDON[skin.estuary 31866] $INFO[Window(Home).Property(hades.dv.step)] · $ADDON[skin.estuary 31873]</value>
+		<value condition="!String.IsEmpty(Window(Home).Property(hades.dv.step)) + !String.IsEmpty(Window(Home).Property(hades.dv.guistep))">$ADDON[skin.estuary 31866] $INFO[Window(Home).Property(hades.dv.step)], $INFO[Window(Home).Property(hades.dv.guistep)] $ADDON[skin.estuary 31788]</value>
+		<value condition="String.IsEqual(Window(Home).Property(hades.dv.step),0) + !String.IsEmpty(Window(Home).Property(hades.dv.guiround))">$ADDON[skin.estuary 31865], $ADDON[skin.estuary 31873]</value>
+		<value condition="!String.IsEmpty(Window(Home).Property(hades.dv.step)) + !String.IsEmpty(Window(Home).Property(hades.dv.guiround))">$ADDON[skin.estuary 31866] $INFO[Window(Home).Property(hades.dv.step)], $ADDON[skin.estuary 31873]</value>
 		<value condition="String.IsEqual(Window(Home).Property(hades.dv.step),0)">$ADDON[skin.estuary 31865]</value>
 		<value condition="!String.IsEmpty(Window(Home).Property(hades.dv.step))">$ADDON[skin.estuary 31866] $INFO[Window(Home).Property(hades.dv.step)]</value>
 	</variable>
 	<variable name="HadesInfoSampleVar">
-		<value condition="!String.IsEmpty(Window(Home).Property(hades.audio.srcbits))">$INFO[Window(Home).Property(hades.audio.srcbits),, bits]$INFO[Window(Home).Property(hades.audio.srcrate), · , Hz]</value>
-		<value>$INFO[Window(Home).Property(hades.audio.srcrate),, Hz]</value>
+		<value condition="!String.IsEmpty(Window(Home).Property(hades.audio.srcbits))">$INFO[Window(Home).Property(hades.audio.srcbits),, bits]$INFO[Window(Home).Property(hades.audio.srcrate),$COMMA , kHz]</value>
+		<value>$INFO[Window(Home).Property(hades.audio.srcrate),, kHz]</value>
 	</variable>
 	<variable name="HadesOutAdaptVar">
 		<value condition="String.IsEqual(Window(Home).Property(hades.out.adapt),brighter)">$ADDON[skin.estuary 32282]$INFO[Window(Home).Property(hades.out.adaptpeaks), (, nits)]</value>
@@ -200,7 +200,7 @@
 		<value>$ADDON[skin.estuary 31853]</value>
 	</variable>
 	<variable name="HadesOutDepthVar">
-		<value condition="String.IsEqual(Window(Home).Property(hades.out.depthkind),dv)">$ADDON[skin.estuary 32428]</value>
+		<value condition="String.IsEqual(Window(Home).Property(hades.out.depthkind),dv)">$ADDON[skin.estuary 41887]</value>
 		<value condition="String.IsEqual(Window(Home).Property(hades.out.depthkind),link) + String.IsEqual(Window(Home).Property(hades.out.depthwhy),setting)">$INFO[Window(Home).Property(hades.out.depth)] bits, $INFO[Window(Home).Property(hades.out.linkformat)] ($ADDON[skin.estuary 31985])</value>
 		<value condition="String.IsEqual(Window(Home).Property(hades.out.depthkind),link) + String.IsEqual(Window(Home).Property(hades.out.depthwhy),link)">$INFO[Window(Home).Property(hades.out.depth)] bits, $INFO[Window(Home).Property(hades.out.linkformat)] ($ADDON[skin.estuary 31984])</value>
 		<value condition="String.IsEqual(Window(Home).Property(hades.out.depthkind),link)">$INFO[Window(Home).Property(hades.out.depth)] bits, $INFO[Window(Home).Property(hades.out.linkformat)] ($ADDON[skin.estuary 31986])</value>
@@ -289,12 +289,12 @@
 		<value>$ADDON[skin.estuary 32793]</value>
 	</variable>
 	<variable name="HadesOvSubtitlesVar">
-		<value condition="VideoPlayer.HasSubtitles + VideoPlayer.SubtitlesEnabled">$INFO[VideoPlayer.SubtitlesLanguage]$VAR[HadesSubtitleCodecVar, · ,]</value>
+		<value condition="VideoPlayer.HasSubtitles + VideoPlayer.SubtitlesEnabled">$INFO[VideoPlayer.SubtitlesLanguage]$VAR[HadesSubtitleCodecVar, (,)]</value>
 		<value>$ADDON[skin.estuary 32796]</value>
 	</variable>
 	<variable name="HadesPathHealthVar">
-		<value condition="!String.IsEmpty(Window(Home).Property(hades.dv.shown))">$ADDON[skin.estuary 31671]: $INFO[Window(Home).Property(hades.dv.shown),, $ADDON[skin.estuary 31672]]$INFO[Window(Home).Property(hades.dv.notshown), · , $ADDON[skin.estuary 31673]]</value>
-		<value condition="!String.IsEmpty(Window(Home).Property(hades.play.dropped))">$ADDON[skin.estuary 32750] $INFO[Window(Home).Property(hades.play.dropped)] · $ADDON[skin.estuary 32751] $INFO[Window(Home).Property(hades.play.skipped)]</value>
+		<value condition="!String.IsEmpty(Window(Home).Property(hades.dv.shown))">$ADDON[skin.estuary 31671]: $INFO[Window(Home).Property(hades.dv.shown),, $ADDON[skin.estuary 31672]]$INFO[Window(Home).Property(hades.dv.notshown),$COMMA , $ADDON[skin.estuary 31673]]</value>
+		<value condition="!String.IsEmpty(Window(Home).Property(hades.play.dropped))">$ADDON[skin.estuary 32750] $INFO[Window(Home).Property(hades.play.dropped)], $ADDON[skin.estuary 32751] $INFO[Window(Home).Property(hades.play.skipped)]</value>
 	</variable>
 	<variable name="HadesPathPictureVar">
 		<value condition="String.IsEqual(VideoPlayer.HdrType,dolbyvision)">$VAR[HadesOvDVOutVar]</value>
@@ -313,7 +313,7 @@
 		<value>$INFO[Window(Home).Property(hades.src.cll)]</value>
 	</variable>
 	<variable name="HadesStripGpuVar">
-		<value condition="!String.IsEmpty(Window(Home).Property(hades.sys.gpu))">$INFO[Window(Home).Property(hades.sys.gpu),,%]$INFO[Window(Home).Property(hades.sys.gputemp), · ,]</value>
+		<value condition="!String.IsEmpty(Window(Home).Property(hades.sys.gpu))">$INFO[Window(Home).Property(hades.sys.gpu),,%]$INFO[Window(Home).Property(hades.sys.gputemp),$COMMA ,]</value>
 		<value condition="!String.IsEmpty(Window(Home).Property(hades.sys.gputemp))">$INFO[Window(Home).Property(hades.sys.gputemp)]</value>
 		<value>$ADDON[skin.estuary 31853]</value>
 	</variable>
@@ -362,8 +362,8 @@
 		<value condition="String.IsEqual(Window(Home).Property(hades.sum.todo),ratemode)">$ADDON[skin.estuary 32756]</value>
 	</variable>
 	<variable name="HadesSysGpuVar">
-		<value condition="!String.IsEmpty(Window(Home).Property(hades.sys.gpu))">$INFO[Window(Home).Property(hades.sys.gpu),,%]$INFO[Window(Home).Property(hades.sys.gputemp), · ,]</value>
-		<value condition="!String.IsEmpty(Window(Home).Property(hades.sys.gputemp))">$ADDON[skin.estuary 31870] · $INFO[Window(Home).Property(hades.sys.gputemp)]</value>
+		<value condition="!String.IsEmpty(Window(Home).Property(hades.sys.gpu))">$INFO[Window(Home).Property(hades.sys.gpu),,%]$INFO[Window(Home).Property(hades.sys.gputemp),$COMMA ,]</value>
+		<value condition="!String.IsEmpty(Window(Home).Property(hades.sys.gputemp))">$ADDON[skin.estuary 31870], $INFO[Window(Home).Property(hades.sys.gputemp)]</value>
 		<value>$ADDON[skin.estuary 31853]</value>
 	</variable>
 	<variable name="HadesVideoCodecVar">
@@ -720,50 +720,59 @@
 		<param name="flash" />
 		<param name="namewidth">170</param>
 		<param name="valuewidth">360</param>
-		<param name="height">66</param>
-		<param name="valueheight">62</param>
+		<param name="rowheight">32</param>
+		<param name="valuetop">-1</param>
+		<param name="ruletop">-2</param>
+		<param name="valuemax">96</param>
 		<definition>
-			<control type="group">
+			<control type="grouplist">
 				<width>$PARAM[width]</width>
-				<height>$PARAM[height]</height>
+				<height min="$PARAM[rowheight]" max="400">auto</height>
+				<orientation>vertical</orientation>
+				<itemgap>0</itemgap>
+				<usecontrolcoords>true</usecontrolcoords>
 				<visible>$PARAM[visible]</visible>
-				<control type="label">
+				<control type="group">
 					<left>0</left>
-					<top>2</top>
-					<width>$PARAM[namewidth]</width>
-					<height>$PARAM[valueheight]</height>
-					<font>font10</font>
-					<textcolor>FF8C93A1</textcolor>
-					<wrapmultiline>true</wrapmultiline>
-					<label>$PARAM[name]</label>
-				</control>
-				<control type="label">
-					<left>$PARAM[namewidth]</left>
 					<top>0</top>
+					<width>$PARAM[namewidth]</width>
+					<height>0</height>
+					<control type="label">
+						<left>0</left>
+						<top>0</top>
+						<width>$PARAM[namewidth]</width>
+						<height>$PARAM[rowheight]</height>
+						<aligny>center</aligny>
+						<font>font10</font>
+						<textcolor>FF8C93A1</textcolor>
+						<label>$PARAM[name]</label>
+					</control>
+				</control>
+				<control type="textbox">
+					<left>$PARAM[namewidth]</left>
+					<top>$PARAM[valuetop]</top>
 					<width>$PARAM[valuewidth]</width>
-					<height>$PARAM[valueheight]</height>
+					<height min="1" max="$PARAM[valuemax]">auto</height>
 					<align>right</align>
 					<font>$PARAM[font]</font>
 					<textcolor>FFEEF1F6</textcolor>
-					<wrapmultiline>true</wrapmultiline>
 					<label>$PARAM[value]</label>
 					<visible>!String.IsEqual(Window(Home).Property(hades.f.$PARAM[flash]),1)</visible>
 				</control>
-				<control type="label">
+				<control type="textbox">
 					<left>$PARAM[namewidth]</left>
-					<top>0</top>
+					<top>$PARAM[valuetop]</top>
 					<width>$PARAM[valuewidth]</width>
-					<height>$PARAM[valueheight]</height>
+					<height min="1" max="$PARAM[valuemax]">auto</height>
 					<align>right</align>
 					<font>$PARAM[font]</font>
 					<textcolor>FFFFDEB3</textcolor>
-					<wrapmultiline>true</wrapmultiline>
 					<label>$PARAM[value]</label>
 					<visible>String.IsEqual(Window(Home).Property(hades.f.$PARAM[flash]),1)</visible>
 				</control>
 				<control type="image">
 					<left>0</left>
-					<bottom>0</bottom>
+					<top>$PARAM[ruletop]</top>
 					<width>$PARAM[width]</width>
 					<height>1</height>
 					<texture colordiffuse="FF1E2128">special://xbmc/system/hades/colors-white.png</texture>
@@ -779,37 +788,47 @@
 		<param name="width">530</param>
 		<param name="namewidth">240</param>
 		<param name="valuewidth">290</param>
-		<param name="height">66</param>
-		<param name="valueheight">62</param>
+		<param name="rowheight">32</param>
+		<param name="valuetop">-2.5</param>
+		<param name="ruletop">-3.5</param>
+		<param name="valuemax">71</param>
 		<definition>
-			<control type="group">
+			<control type="grouplist">
 				<width>$PARAM[width]</width>
-				<height>$PARAM[height]</height>
+				<height min="$PARAM[rowheight]" max="400">auto</height>
+				<orientation>vertical</orientation>
+				<itemgap>0</itemgap>
+				<usecontrolcoords>true</usecontrolcoords>
 				<visible>$PARAM[visible]</visible>
-				<control type="label">
+				<control type="group">
 					<left>0</left>
-					<top>2</top>
-					<width>$PARAM[namewidth]</width>
-					<height>$PARAM[valueheight]</height>
-					<font>font10</font>
-					<textcolor>FF8C93A1</textcolor>
-					<wrapmultiline>true</wrapmultiline>
-					<label>$PARAM[name]</label>
-				</control>
-				<control type="label">
-					<left>$PARAM[namewidth]</left>
 					<top>0</top>
+					<width>$PARAM[namewidth]</width>
+					<height>0</height>
+					<control type="label">
+						<left>0</left>
+						<top>0</top>
+						<width>$PARAM[namewidth]</width>
+						<height>$PARAM[rowheight]</height>
+						<aligny>center</aligny>
+						<font>font10</font>
+						<textcolor>FF8C93A1</textcolor>
+						<label>$PARAM[name]</label>
+					</control>
+				</control>
+				<control type="textbox">
+					<left>$PARAM[namewidth]</left>
+					<top>$PARAM[valuetop]</top>
 					<width>$PARAM[valuewidth]</width>
-					<height>$PARAM[valueheight]</height>
+					<height min="1" max="$PARAM[valuemax]">auto</height>
 					<align>right</align>
 					<font>$PARAM[font]</font>
 					<textcolor>FFEEF1F6</textcolor>
-					<wrapmultiline>true</wrapmultiline>
 					<label>$PARAM[value]</label>
 				</control>
 				<control type="image">
 					<left>0</left>
-					<bottom>0</bottom>
+					<top>$PARAM[ruletop]</top>
 					<width>$PARAM[width]</width>
 					<height>1</height>
 					<texture colordiffuse="FF1E2128">special://xbmc/system/hades/colors-white.png</texture>
