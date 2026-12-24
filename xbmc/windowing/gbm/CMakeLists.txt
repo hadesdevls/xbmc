@@ -35,6 +35,7 @@ if(TARGET ${APP_NAME_LC}::OpenGLES)
                       StereoRowInterleave.h
                       WholeBuffer.h
                       DeepColourLock.h
+                      AviUnderscan.h
                       HdrMoreBits.h
                       DVEngineSettings.h
                       DVPathChoice.h)

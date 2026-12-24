@@ -5810,6 +5810,24 @@
         <default>false</default>
         <control type="toggle" />
       </setting>
+      <!-- Hades: "underscanned" in the AVI InfoFrame of every picture on NVIDIA graphics
+           (AviUnderscan.h, nvidia-modeset.hades_avi_underscan): the driver says nothing of the scan,
+           and a TV whose overscan is automatic may crop; with Dolby Vision it says underscanned in
+           any case. Off by default: an overscan set in Kodi for a TV that crops would leave a border -->
+      <setting id="videoscreen.hadesaviunderscan" type="boolean" label="63920" help="63921">
+        <requirement>
+          <and>
+            <condition>HAVE_GBM</condition>
+            <condition>HAS_GLES</condition>
+          </and>
+        </requirement>
+        <dependencies>
+          <dependency type="visible" on="property" name="supportsaviunderscan"/>
+        </dependencies>
+        <level>3</level>
+        <default>false</default>
+        <control type="toggle" />
+      </setting>
       <!-- Hades: HDR over the HDMI port of Intel graphics of display version 9 (i915.hdmi_hdr_gmp),
            a kernel option that the boot menus keep (windowing/gbm/BootOptions.h): shown where the
            connector names it; its value is the one of the boot menus, from the next start -->
