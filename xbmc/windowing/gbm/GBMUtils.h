@@ -9,6 +9,7 @@
 #pragma once
 
 #include <deque>
+#include <functional>
 #include <memory>
 
 #include <gbm.h>
@@ -199,6 +200,9 @@ public:
       //! stand for the window's; nullptr: the window's again. Buffers of the other kind that the
       //! queue holds are given back as the queue goes on (LockFrontBuffer()).
       void SetOwnBuffers(std::shared_ptr<IOwnBuffers> own) { m_own = std::move(own); }
+      //! Hades: each buffer of the window that Kodi holds locked (the queue, and those of the
+      //! transactional commits): the one that the screen shows is one of them
+      void ForEachWindowBuffer(const std::function<void(gbm_bo*)>& visit) const;
 
     private:
       gbm_surface* m_surface{nullptr};
@@ -220,6 +224,8 @@ public:
      * @return CGBMSurface* A pointer to the CGBMSurface object
      */
     CGBMDevice::CGBMSurface& GetSurface() const { return *m_surface; }
+    //! Hades: a surface was made (GetSurface() may be asked)
+    bool HasSurface() const { return m_surface != nullptr; }
 
   private:
     gbm_device* m_device{nullptr};

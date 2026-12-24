@@ -99,6 +99,20 @@ CGBMUtils::CGBMDevice::CGBMSurface::~CGBMSurface()
     gbm_surface_destroy(m_surface);
 }
 
+void CGBMUtils::CGBMDevice::CGBMSurface::ForEachWindowBuffer(
+    const std::function<void(gbm_bo*)>& visit) const
+{
+  const auto window = [&visit](const std::unique_ptr<CGBMSurfaceBuffer>& buffer)
+  {
+    if (buffer && !buffer->Own() && buffer->Get())
+      visit(buffer->Get());
+  };
+  std::ranges::for_each(m_buffers, window);
+  window(m_scanoutBuffer);
+  window(m_pendingBuffer);
+  window(m_retiredBuffer);
+}
+
 std::unique_ptr<CGBMUtils::CGBMDevice::CGBMSurface::CGBMSurfaceBuffer> CGBMUtils::CGBMDevice::
     CGBMSurface::MakeBuffer() const
 {

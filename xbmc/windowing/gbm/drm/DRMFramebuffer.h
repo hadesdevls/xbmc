@@ -12,6 +12,7 @@
 #include <optional>
 
 #include <gbm.h>
+#include <xf86drmMode.h>
 
 namespace KODI
 {
@@ -49,7 +50,42 @@ struct drm_fb
     uint64_t modifier{0};
   };
   std::optional<Own> own;
+
+  //! Hades: its buffer goes while a plane may still show it, as its surface is made again while
+  //! Kodi runs (KeepOnScreenWhenGone(), ReleaseFramebuffer())
+  bool keepOnScreen = false;
 };
+
+/*!
+ * \brief Hades: the framebuffer of a buffer of GBM stays on the screen when the buffer goes: it is
+ *        closed then, not removed (ReleaseFramebuffer()). For the buffers of a surface that is made
+ *        again while Kodi runs: EGL destroys every buffer of its surface with it, also the one that
+ *        the screen shows (Mesa's dri2_drm_destroy_surface(), NVIDIA's egl-gbm FreeSurface()).
+ *        Nothing for a buffer that has no framebuffer.
+ */
+inline void KeepOnScreenWhenGone(struct gbm_bo* bo)
+{
+  if (auto* fb = bo ? static_cast<drm_fb*>(gbm_bo_get_user_data(bo)) : nullptr)
+    fb->keepOnScreen = true;
+}
+
+/*!
+ * \brief Hades: a framebuffer whose buffer goes. Removed (drmModeRmFB()), the kernel turns off every
+ *        plane that shows it, until a commit gives it another one (drm_framebuffer_remove(); where
+ *        the driver cannot have its primary plane off, amdgpu, the CRTC goes off with it): the
+ *        screen is black for that time. One that may be on the screen (keepOnScreen) is closed
+ *        instead (DRM_IOCTL_MODE_CLOSEFB, Linux 6.8): its number goes, and the plane shows it until
+ *        the next commit puts another one in its place, which frees it. Where the kernel has no
+ *        such call, or refuses it, it is removed, as before.
+ */
+inline void ReleaseFramebuffer(int fd, uint32_t id, bool keepOnScreen)
+{
+  if (id == 0)
+    return;
+  if (keepOnScreen && drmModeCloseFB(fd, id) == 0)
+    return;
+  drmModeRmFB(fd, id);
+}
 
 //! \brief Hades: what the framebuffer of a buffer of GBM is made of, where that is not the buffer
 //!        itself (drm_fb::own); nothing for any other buffer, or one that has no framebuffer yet
