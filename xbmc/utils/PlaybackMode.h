@@ -84,6 +84,20 @@ inline std::string ModeText(uint32_t width,
   return text;
 }
 
+/*!
+ * \brief A mode whose refresh follows a video at its own rate with VRR, said with the rate of the
+ *        flips that the display gets and shows in its own information: "2560x1440 @ 71.928 Hz
+ *        (VRR)" in a mode of 359.999 Hz; empty without a rate
+ */
+inline std::string VrrModeText(uint32_t width, uint32_t height, double hz)
+{
+  if (!(hz > 0.0))
+    return {};
+  char text[64];
+  std::snprintf(text, sizeof(text), "%ux%u @ %.3f Hz (VRR)", width, height, hz);
+  return text;
+}
+
 //! \brief One line that says in which mode the video plays: "Dolby Vision, FEL, 3840x2160 @
 //!        23.976 Hz"; "Dolby Vision to HDR10" where a Dolby Vision video is sent as HDR10. Empty
 //!        while the output is not known. Plain characters, as the public texts of the project
