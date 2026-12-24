@@ -62,7 +62,7 @@ enum class Op : uint8_t
   VOLUME_BY = 32, //!< steps, signed
   VOLUME_TO = 33, //!< in hundredths
   MUTE = 34,
-  TEXT = 48, //!< what the text that the TV asks for is so far
+  TYPED = 48, //!< what the text that the TV asks for is so far
   TEXT_DONE = 49, //!< ... and it is whole
   COVER = 64, //!< the picture of what plays
 };
@@ -71,7 +71,7 @@ enum class Arg : uint8_t
 {
   NONE,
   NUMBER, //!< 4 bytes, little endian, signed
-  TEXT, //!< UTF-8 to the end of the message
+  WORDS, //!< UTF-8 to the end of the message
 };
 
 //! What has to be in front on the TV
@@ -114,8 +114,8 @@ inline constexpr std::array RULES{
     Rule{Op::VOLUME_BY, Level::GUEST, Arg::NUMBER, Needs::NOTHING, -20, 20},
     Rule{Op::VOLUME_TO, Level::GUEST, Arg::NUMBER, Needs::NOTHING, 0, 100},
     Rule{Op::MUTE, Level::GUEST, Arg::NONE, Needs::NOTHING},
-    Rule{Op::TEXT, Level::REMOTE, Arg::TEXT, Needs::KEYBOARD},
-    Rule{Op::TEXT_DONE, Level::REMOTE, Arg::TEXT, Needs::KEYBOARD},
+    Rule{Op::TYPED, Level::REMOTE, Arg::WORDS, Needs::KEYBOARD},
+    Rule{Op::TEXT_DONE, Level::REMOTE, Arg::WORDS, Needs::KEYBOARD},
     Rule{Op::COVER, Level::GUEST, Arg::NONE, Needs::NOTHING},
 };
 
@@ -182,7 +182,7 @@ inline std::optional<Order> ParseOrder(View message)
       if (order.number < rule->least || order.number > rule->most)
         return std::nullopt;
       break;
-    case Arg::TEXT:
+    case Arg::WORDS:
       if (rest.size() > MOST_TEXT)
         return std::nullopt;
       order.text.assign(rest.begin(), rest.end());

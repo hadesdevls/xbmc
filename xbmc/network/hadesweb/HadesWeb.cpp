@@ -587,7 +587,7 @@ void CHadesWeb::Perform(uint64_t ticket, Level level, const Order& order)
       // (nor can sound that goes out as it is in the file be made silent here)
       return !Receiver() && Player()->IsPassthrough() ? Done(ticket, Result::NOTHING)
                                                       : act(true, CAction(ACTION_MUTE));
-    case Op::TEXT:
+    case Op::TYPED:
     case Op::TEXT_DONE:
       CInputLevel::Next(level);
       CInputLevel::Taken();
