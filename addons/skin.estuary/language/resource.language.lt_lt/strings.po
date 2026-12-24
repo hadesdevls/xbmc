@@ -3889,6 +3889,18 @@ msgctxt "#57803"
 msgid "AMD graphics through a passive DisplayPort to HDMI adaptor (DP++) only. Off (the default): a video of more than 8 bits per colour goes out at 8 bits, with the dithering of the driver, as the menus and 8-bit videos do: deep colour through such adaptors left some displays without a picture. On: it goes out at the deepest colour that the display and the adaptor declare. HDR is not changed. Where \"Maximum bit depth\" has a value, that value decides. Applies with the next change of mode or the next video."
 msgstr "Tik AMD vaizdo plokštėms per pasyvų DisplayPort į HDMI adapterį (DP++). Išjungta (numatyta): vaizdo įrašas, turintis daugiau nei 8 bitus vienai spalvai, siunčiamas 8 bitų su tvarkyklės dithering, kaip meniu ir 8 bitų vaizdo įrašai: gilios spalvos per tokius adapterius kai kuriuos ekranus paliko be vaizdo. Įjungta: siunčiama giliausiomis spalvomis, kurias deklaruoja ekranas ir adapteris. HDR nekeičiamas. Kur „Didžiausias bitų gylis“ turi reikšmę, sprendžia ta reikšmė. Taikoma kitą kartą keičiant režimą arba kitam vaizdo įrašui."
 
+#: system/settings/settings.xml
+#. Hades, label of setting "network.hadesminimaluseragent"; the core string #63154
+msgctxt "#57804"
+msgid "Minimal user agent"
+msgstr "Minimalus naudotojo agentas"
+
+#: system/settings/settings.xml
+#. Hades, help of setting "network.hadesminimaluseragent"; the core string #63155
+msgctxt "#57805"
+msgid "Off (the default): a request that does not set its own user agent tells the server, as always, Kodi and its version, the platform, the name and version of the system and the exact version of this build. On: only Kodi, its version and the platform, so that servers learn less about this system. Add-ons that ask Kodi for its user agent get the same; those that send their own keep it. If a server stops answering, turn it off. A change applies from the next request."
+msgstr "Išjungta (numatyta): užklausa, kuri nenustato savo naudotojo agento, serveriui, kaip visada, praneša Kodi ir jo versiją, platformą, sistemos pavadinimą ir versiją bei tikslią šio darinio versiją. Įjungta: tik Kodi, jo versiją ir platformą, kad serveriai mažiau sužinotų apie šią sistemą. Priedai, kurie prašo Kodi jo naudotojo agento, gauna tą patį; tie, kurie siunčia savo, jį pasilieka. Jei serveris nustoja atsakyti, išjunkite šią parinktį. Pakeitimas taikomas nuo kitos užklausos."
+
 #: xbmc/dialogs/GUIDialogHadesScopes.cpp
 #. Hades (2.0): the analyser: the input of Dolby Vision that Hades maps, the picture as composed (before its mapping) (core #63250)
 msgctxt "#57840"

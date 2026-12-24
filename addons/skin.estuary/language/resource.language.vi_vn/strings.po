@@ -3889,6 +3889,18 @@ msgctxt "#57803"
 msgid "AMD graphics through a passive DisplayPort to HDMI adaptor (DP++) only. Off (the default): a video of more than 8 bits per colour goes out at 8 bits, with the dithering of the driver, as the menus and 8-bit videos do: deep colour through such adaptors left some displays without a picture. On: it goes out at the deepest colour that the display and the adaptor declare. HDR is not changed. Where \"Maximum bit depth\" has a value, that value decides. Applies with the next change of mode or the next video."
 msgstr "Chỉ cho card AMD qua bộ chuyển đổi DisplayPort sang HDMI thụ động (DP++). Tắt (mặc định): video trên 8 bit mỗi màu được xuất ở 8 bit, với dithering của trình điều khiển, như menu và video 8 bit: màu sâu qua các bộ chuyển đổi như vậy khiến một số màn hình không có hình. Bật: xuất ở độ sâu màu lớn nhất mà màn hình và bộ chuyển đổi khai báo. HDR không thay đổi. Khi \"Độ sâu bit tối đa\" có giá trị, giá trị đó quyết định. Áp dụng ở lần đổi chế độ hoặc video kế tiếp."
 
+#: system/settings/settings.xml
+#. Hades, label of setting "network.hadesminimaluseragent"; the core string #63154
+msgctxt "#57804"
+msgid "Minimal user agent"
+msgstr "Tác nhân người dùng tối giản"
+
+#: system/settings/settings.xml
+#. Hades, help of setting "network.hadesminimaluseragent"; the core string #63155
+msgctxt "#57805"
+msgid "Off (the default): a request that does not set its own user agent tells the server, as always, Kodi and its version, the platform, the name and version of the system and the exact version of this build. On: only Kodi, its version and the platform, so that servers learn less about this system. Add-ons that ask Kodi for its user agent get the same; those that send their own keep it. If a server stops answering, turn it off. A change applies from the next request."
+msgstr "Tắt (mặc định): một yêu cầu không tự đặt tác nhân người dùng sẽ cho máy chủ biết, như mọi khi, Kodi và phiên bản của nó, nền tảng, tên và phiên bản của hệ thống, cùng phiên bản chính xác của bản dựng này. Bật: chỉ Kodi, phiên bản của nó và nền tảng, để máy chủ biết ít hơn về hệ thống này. Tiện ích hỏi Kodi về tác nhân người dùng của nó sẽ nhận cùng giá trị; tiện ích gửi tác nhân riêng vẫn giữ nguyên. Nếu một máy chủ ngừng trả lời, hãy tắt tùy chọn này. Thay đổi áp dụng từ yêu cầu tiếp theo."
+
 #: xbmc/dialogs/GUIDialogHadesScopes.cpp
 #. Hades (2.0): the analyser: the input of Dolby Vision that Hades maps, the picture as composed (before its mapping) (core #63250)
 msgctxt "#57840"

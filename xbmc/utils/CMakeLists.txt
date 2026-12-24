@@ -207,6 +207,7 @@ set(HEADERS ActorProtocol.h
             TransformMatrix.h
             URIUtils.h
             UrlOptions.h
+            UserAgent.h
             Utf8Utils.h
             Variant.h
             VC1BitstreamParser.h

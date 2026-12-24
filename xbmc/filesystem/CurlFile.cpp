@@ -23,6 +23,7 @@
 #include "utils/Base64.h"
 #include "utils/LogPrivacy.h"
 #include "utils/Map.h"
+#include "utils/SystemInfo.h"
 #include "utils/URIUtils.h"
 #include "utils/XTimeUtils.h"
 
@@ -771,7 +772,8 @@ void CCurlFile::SetCommonOptions(CReadState* state, bool failOnError /* = true *
   if (!m_userAgent.empty())
     g_curlInterface.easy_setopt(h, CURLOPT_USERAGENT, m_userAgent.c_str());
   else /* set some default agent as shoutcast doesn't return proper stuff otherwise */
-    g_curlInterface.easy_setopt(h, CURLOPT_USERAGENT, CServiceBroker::GetSettingsComponent()->GetAdvancedSettings()->m_userAgent.c_str());
+    // Hades: Kodi's, in full or minimal as the user chose it (libcurl keeps a copy)
+    g_curlInterface.easy_setopt(h, CURLOPT_USERAGENT, CSysInfo::GetUserAgent().c_str());
 
   if (CServiceBroker::GetSettingsComponent()->GetAdvancedSettings()->m_curlDisableIPV6)
     g_curlInterface.easy_setopt(h, CURLOPT_IPRESOLVE, CURL_IPRESOLVE_V4);

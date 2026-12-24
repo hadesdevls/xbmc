@@ -3889,6 +3889,18 @@ msgctxt "#57803"
 msgid "AMD graphics through a passive DisplayPort to HDMI adaptor (DP++) only. Off (the default): a video of more than 8 bits per colour goes out at 8 bits, with the dithering of the driver, as the menus and 8-bit videos do: deep colour through such adaptors left some displays without a picture. On: it goes out at the deepest colour that the display and the adaptor declare. HDR is not changed. Where \"Maximum bit depth\" has a value, that value decides. Applies with the next change of mode or the next video."
 msgstr "仅适用于通过无源 DisplayPort 转 HDMI 适配器（DP++）的 AMD 显卡。关闭（默认）：每种颜色超过 8 位的视频以 8 位输出，并使用驱动程序的抖动，与菜单和 8 位视频相同：通过这类适配器使用深色曾让一些显示设备没有画面。开启：以显示设备和适配器所声明的最深色输出。HDR 不变。“最大位深”有值时，由该值决定。下次更改模式或下一个视频时生效。"
 
+#: system/settings/settings.xml
+#. Hades, label of setting "network.hadesminimaluseragent"; the core string #63154
+msgctxt "#57804"
+msgid "Minimal user agent"
+msgstr "精简用户代理"
+
+#: system/settings/settings.xml
+#. Hades, help of setting "network.hadesminimaluseragent"; the core string #63155
+msgctxt "#57805"
+msgid "Off (the default): a request that does not set its own user agent tells the server, as always, Kodi and its version, the platform, the name and version of the system and the exact version of this build. On: only Kodi, its version and the platform, so that servers learn less about this system. Add-ons that ask Kodi for its user agent get the same; those that send their own keep it. If a server stops answering, turn it off. A change applies from the next request."
+msgstr "关闭（默认）：未自行设置用户代理的请求，会像往常一样告诉服务器 Kodi 及其版本、平台、系统名称和版本，以及此构建的确切版本。开启：只告诉 Kodi、其版本和平台，让服务器对此系统了解得更少。向 Kodi 获取用户代理的插件得到相同的内容；自行发送用户代理的插件保持不变。如果某个服务器不再响应，请关闭此选项。更改从下一个请求开始生效。"
+
 #: xbmc/dialogs/GUIDialogHadesScopes.cpp
 #. Hades (2.0): the analyser: the input of Dolby Vision that Hades maps, the picture as composed (before its mapping) (core #63250)
 msgctxt "#57840"

@@ -3901,6 +3901,18 @@ msgctxt "#57803"
 msgid "AMD graphics through a passive DisplayPort to HDMI adaptor (DP++) only. Off (the default): a video of more than 8 bits per colour goes out at 8 bits, with the dithering of the driver, as the menus and 8-bit videos do: deep colour through such adaptors left some displays without a picture. On: it goes out at the deepest colour that the display and the adaptor declare. HDR is not changed. Where \"Maximum bit depth\" has a value, that value decides. Applies with the next change of mode or the next video."
 msgstr "Միայն AMD գրաֆիկա՝ պասիվ DisplayPort-ից HDMI ադապտերի (DP++) միջոցով։ Անջատված (նախնական). մեկ գույնի համար 8 բիթից ավելի վիդեոն դուրս է գալիս 8 բիթով՝ դրայվերի dithering-ով, ինչպես ցանկերն ու 8 բիթանոց վիդեոները. նման ադապտերներով խորը գույնը որոշ էկրաններ թողել էր առանց պատկերի։ Միացված. այն դուրս է գալիս այն ամենախորը գույնով, որ հայտարարում են էկրանը և ադապտերը։ HDR-ը չի փոխվում։ Որտեղ «Առավելագույն բիթային խորություն»-ը արժեք ունի, այդ արժեքն է որոշում։ Կիրառվում է էկրանի ռեժիմի հաջորդ փոփոխության կամ հաջորդ տեսանյութի հետ։"
 
+#: system/settings/settings.xml
+#. Hades, label of setting "network.hadesminimaluseragent"; the core string #63154
+msgctxt "#57804"
+msgid "Minimal user agent"
+msgstr "Նվազագույն User-Agent"
+
+#: system/settings/settings.xml
+#. Hades, help of setting "network.hadesminimaluseragent"; the core string #63155
+msgctxt "#57805"
+msgid "Off (the default): a request that does not set its own user agent tells the server, as always, Kodi and its version, the platform, the name and version of the system and the exact version of this build. On: only Kodi, its version and the platform, so that servers learn less about this system. Add-ons that ask Kodi for its user agent get the same; those that send their own keep it. If a server stops answering, turn it off. A change applies from the next request."
+msgstr "Անջատված (նախնական). սեփական User-Agent չսահմանող հարցումը, ինչպես միշտ, սերվերին հայտնում է Kodi-ն և դրա տարբերակը, հարթակը, համակարգի անունն ու տարբերակը և այս կառուցման ճշգրիտ տարբերակը։ Միացված. միայն Kodi-ն, դրա տարբերակը և հարթակը, որպեսզի սերվերներն այս համակարգի մասին ավելի քիչ իմանան։ Այն ավելացումները, որոնք Kodi-ից խնդրում են դրա User-Agent-ը, ստանում են նույնը, իսկ իրենցն ուղարկողները պահում են այն։ Եթե սերվերը դադարում է պատասխանել, անջատեք այս ընտրանքը։ Փոփոխությունը կիրառվում է հաջորդ հարցումից։"
+
 #: xbmc/dialogs/GUIDialogHadesScopes.cpp
 #. Hades (2.0): the analyser: the input of Dolby Vision that Hades maps, the picture as composed (before its mapping) (core #63250)
 msgctxt "#57840"

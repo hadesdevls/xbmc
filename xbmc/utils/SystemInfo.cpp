@@ -28,6 +28,7 @@
 #include "settings/Settings.h"
 #include "settings/SettingsComponent.h"
 #include "utils/CPUInfo.h"
+#include "utils/UserAgent.h"
 #include "utils/log.h"
 
 #ifdef TARGET_WINDOWS
@@ -1202,6 +1203,21 @@ std::string CSysInfo::GetHddSpaceInfo(int& percent, int drive, bool shortText)
 }
 
 std::string CSysInfo::GetUserAgent()
+{
+  // Hades: without the system and the detailed versions where the user chose it
+  // (network.hadesminimaluseragent; KODI::UTILS::USER_AGENT), read for each request so that a
+  // change applies to the next one; before the settings are loaded (the advanced settings take it
+  // at start), and with the setting off, the full one, as always
+  bool minimal = false;
+  if (const auto component = CServiceBroker::GetSettingsComponent(); component)
+  {
+    if (const auto settings = component->GetSettings(); settings && settings->IsLoaded())
+      minimal = settings->GetBool(CSettings::SETTING_NETWORK_HADESMINIMALUSERAGENT);
+  }
+  return KODI::UTILS::USER_AGENT::Choose(GetFullUserAgent(), minimal);
+}
+
+std::string CSysInfo::GetFullUserAgent()
 {
   static std::string result;
   if (!result.empty())

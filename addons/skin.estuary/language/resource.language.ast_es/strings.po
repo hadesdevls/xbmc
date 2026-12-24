@@ -3901,6 +3901,18 @@ msgctxt "#57803"
 msgid "AMD graphics through a passive DisplayPort to HDMI adaptor (DP++) only. Off (the default): a video of more than 8 bits per colour goes out at 8 bits, with the dithering of the driver, as the menus and 8-bit videos do: deep colour through such adaptors left some displays without a picture. On: it goes out at the deepest colour that the display and the adaptor declare. HDR is not changed. Where \"Maximum bit depth\" has a value, that value decides. Applies with the next change of mode or the next video."
 msgstr "Solo gráfiques AMD per un adautador DisplayPort a HDMI pasivu (DP++). Desactiváu (por defeutu): un videu de más de 8 bits per color sal a 8 bits, col dithering del controlador, como los menús y los vídeos de 8 bits: el color fondu per tales adautadores dexaba dalgunes pantalles ensin imaxe. Activáu: sal col color más fondu que declaren la pantalla y l'adautador. L'HDR nun cambia. Onde \"Fondura máxima de bits\" tenga un valor, esi valor decide. Aplícase col siguiente cambéu de mou o col videu siguiente."
 
+#: system/settings/settings.xml
+#. Hades, label of setting "network.hadesminimaluseragent"; the core string #63154
+msgctxt "#57804"
+msgid "Minimal user agent"
+msgstr "Axente d'usuariu mínimu"
+
+#: system/settings/settings.xml
+#. Hades, help of setting "network.hadesminimaluseragent"; the core string #63155
+msgctxt "#57805"
+msgid "Off (the default): a request that does not set its own user agent tells the server, as always, Kodi and its version, the platform, the name and version of the system and the exact version of this build. On: only Kodi, its version and the platform, so that servers learn less about this system. Add-ons that ask Kodi for its user agent get the same; those that send their own keep it. If a server stops answering, turn it off. A change applies from the next request."
+msgstr "Desactiváu (por defeutu): una solicitú que nun fixa'l so propiu axente d'usuariu diz al sirvidor, como siempre, Kodi y la so versión, la plataforma, el nome y la versión del sistema y la versión exacta d'esta compilación. Activáu: namái Kodi, la so versión y la plataforma, pa que los sirvidores sepan menos d'esti sistema. Los complementos que-y piden a Kodi'l so axente d'usuariu reciben lo mesmo; los qu'unvien el so caltiénenlu. Si un sirvidor dexa de responder, desactiva esta opción. Un cambéu aplícase dende la solicitú siguiente."
+
 #: xbmc/dialogs/GUIDialogHadesScopes.cpp
 #. Hades (2.0): the analyser: the input of Dolby Vision that Hades maps, the picture as composed (before its mapping) (core #63250)
 msgctxt "#57840"

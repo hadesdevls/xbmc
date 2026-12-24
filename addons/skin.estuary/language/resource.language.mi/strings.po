@@ -3901,6 +3901,18 @@ msgctxt "#57803"
 msgid "AMD graphics through a passive DisplayPort to HDMI adaptor (DP++) only. Off (the default): a video of more than 8 bits per colour goes out at 8 bits, with the dithering of the driver, as the menus and 8-bit videos do: deep colour through such adaptors left some displays without a picture. On: it goes out at the deepest colour that the display and the adaptor declare. HDR is not changed. Where \"Maximum bit depth\" has a value, that value decides. Applies with the next change of mode or the next video."
 msgstr "Mō te whakaahua AMD mā tētahi kaiwhakawhiti DisplayPort ki HDMI passive (DP++) anake. Weto (te taunoa): ka puta tētahi ataata neke atu i te 8 paita mō ia tae i te 8 paita, me te dithering a te kaitaraiwa, pērā i ngā tahua me ngā ataata 8-paita: ko te tae hōhonu mā aua kaiwhakawhiti i waiho ai ētahi whakaatu kāore he pikitia. Kua kā: ka puta i te tae hōhonu rawa e kī ai te whakaatu me te kaiwhakawhiti. Kāore te HDR e rerekē. Ki hea he uara tō \"Hōhonu paita nui rawa\", mā taua uara e whakatau. Ka whai kaha i te panoni aratau e whai ake nei, i te ataata e whai ake nei rānei."
 
+#: system/settings/settings.xml
+#. Hades, label of setting "network.hadesminimaluseragent"; the core string #63154
+msgctxt "#57804"
+msgid "Minimal user agent"
+msgstr "User-Agent iti rawa"
+
+#: system/settings/settings.xml
+#. Hades, help of setting "network.hadesminimaluseragent"; the core string #63155
+msgctxt "#57805"
+msgid "Off (the default): a request that does not set its own user agent tells the server, as always, Kodi and its version, the platform, the name and version of the system and the exact version of this build. On: only Kodi, its version and the platform, so that servers learn less about this system. Add-ons that ask Kodi for its user agent get the same; those that send their own keep it. If a server stops answering, turn it off. A change applies from the next request."
+msgstr "Weto (te taunoa): ko tētahi tono kāore e tautuhi i tōna ake User-Agent ka kōrero ki te tūmau, pērā i ngā wā katoa, i a Kodi me tōna putanga, te pūhara, te ingoa me te putanga o te pūnaha, me te tino putanga o tēnei hanga. Kua whakahohea: ko Kodi anake, tōna putanga me te pūhara, kia iti iho ai tā ngā tūmau e mōhio ai mō tēnei pūnaha. Ko ngā tāpiri-ake e tono ana ki a Kodi mō tōna User-Agent ka whiwhi i te mea kotahi; ko ērā e tuku ana i tō rātou ake ka pupuri i taua mea. Mēnā ka mutu te whakautu a tētahi tūmau, whakawetoa tēnei kōwhiringa. Ka whai kaha te panoni mai i te tono e whai ake nei."
+
 #: xbmc/dialogs/GUIDialogHadesScopes.cpp
 #. Hades (2.0): the analyser: the input of Dolby Vision that Hades maps, the picture as composed (before its mapping) (core #63250)
 msgctxt "#57840"
