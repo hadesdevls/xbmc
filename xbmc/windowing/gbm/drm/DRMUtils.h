@@ -120,9 +120,10 @@ public:
   DRMOutput OutputInUse();
   //! The node of the device that is open ("/dev/dri/card1"); empty when none is
   const std::string& GetNode() const { return m_node; }
-  //! The outputs of every graphics device as this start saw them, when it chose its own: what
-  //! a later look is compared with. Empty where the start did not look at every device (no
-  //! output was looked for, or the first of several devices that has a display was taken).
+  //! The outputs of every graphics device as this start saw them, when it chose its own or
+  //! found none that it could use: what a later look is compared with. Empty where the start
+  //! did not look at every device (no output was looked for, or the first of several devices
+  //! that has a display was taken).
   const DRMLook& LookAtStart() const { return m_lookAtStart; }
   //! The outputs of every graphics device as they are now, in the order in which the devices
   //! are looked at when Kodi starts; those of a device that Kodi cannot show itself with are
