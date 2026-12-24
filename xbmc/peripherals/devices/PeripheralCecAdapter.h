@@ -41,6 +41,7 @@ public:
 
 #else
 
+#include "PeripheralCecPicture.h"
 #include "PeripheralHID.h"
 #include "XBDateTime.h"
 #include "input/cec/ICecInputProvider.h"
@@ -157,6 +158,11 @@ private:
   void ProcessActivateSource(void);
   void ProcessStandbyDevices(void);
   void ProcessVolumeChange(void);
+  //! Hades: whether the adapter is on the output with Kodi's picture (CEC_PICTURE::Decide()), with
+  //! a line in the log when that changes
+  CEC_PICTURE::Verdict JudgePicture(void);
+  //! Hades: the configuration made again when Kodi's picture moves to another output
+  void ProcessPictureChange(void);
 
   void PushCecKeypress(const CEC::cec_keypress& key);
   void PushCecKeypress(const CecButtonPress& key);
@@ -234,6 +240,13 @@ private:
   bool m_bUseTVMenuLanguage;
   bool m_bSendInactiveSource;
   bool m_bShutdownOnStandby;
+  //! Hades: whether the adapter is on the output with Kodi's picture, as its configuration was made
+  //! (JudgePicture()); the generation of KODI::UTILS::CDrivenOutput it was judged at; what the
+  //! user's settings say of what it changes, which the settings keep; what the log said last
+  std::atomic<CEC_PICTURE::Verdict> m_picture{CEC_PICTURE::Verdict::UNKNOWN};
+  uint64_t m_pictureGeneration{0};
+  CEC_PICTURE::TvInput m_userTvInput;
+  std::string m_pictureTold;
 };
 
 class CPeripheralCecAdapterUpdateThread : public CThread
