@@ -2177,6 +2177,7 @@ void CWinSystemGbmGLESContext::DVPlusEnd()
   m_dvPlusFrames = 0;
   m_dvPlusStartPts = DVD_NOPTS_VALUE;
   m_dvPlusStartsWaited = m_dvPlusStartsLate = m_dvPlusStartsNoTime = 0;
+  m_dvPlusStartsModeChange = 0;
   m_dvPlusStartsByVBlank = m_dvPlusStartsByFlip = 0;
   m_dvPlusStartsTooClose = 0;
   m_dvPlusNoVBlankTold = false;
@@ -2334,15 +2335,12 @@ std::optional<std::array<uint8_t, 27>> CWinSystemGbmGLESContext::DVConversionHDR
               "DVBridge: Dolby Vision sent as HDR10+: so far {} pictures with HDR10+ and {} without, "
               "{} scenes ({} first pictures with their own measurement, {} timed by the vblank "
               "and {} by the last flip; {} not measured by the next refresh, {} too close to it "
-              "to wait, {} with nothing to time it by), {} changes within a scene, {} pictures "
-              "measured, {} dropped; now {}",
+              "to wait, {} with nothing to time it by, {} while the output changed mode), {} "
+              "changes within a scene, {} pictures measured, {} dropped; now {}",
               c.sent, c.unsent, c.scenes, m_dvPlusStartsWaited, m_dvPlusStartsByVBlank,
               m_dvPlusStartsByFlip, m_dvPlusStartsLate, m_dvPlusStartsTooClose,
-              m_dvPlusStartsNoTime, c.changes,
-              c.measured, c.dropped,
-              send ? StringUtils::Format("maxRGB average {:.1f}, 99.98 % {:.1f} cd/m2",
-                                         stats.average / 10.0, stats.percentiles[8] / 10.0)
-                   : std::string("nothing (the frames go out as HDR10)"));
+              m_dvPlusStartsNoTime, m_dvPlusStartsModeChange, c.changes, c.measured, c.dropped,
+              send ? DVPlusValues(stats) : std::string("nothing (the frames go out as HDR10)"));
   }
   if (!send)
   {
@@ -2435,6 +2433,33 @@ void CWinSystemGbmGLESContext::DVPlusMeasure(const CDVBridgeGLES::Layer& layer,
       dvbridge_dvplus_wait_budget(SteadyNowNs(), anchor, period, DVBRIDGE_DVPLUS_WAIT_MARGIN);
   if (budget <= 0)
   {
+    // Hades: while the output changes mode, the kernel keeps the vblank of its CRTC off with a
+    // reference held (drm_crtc_vblank_off(); drm_vblank_get() then gives -EINVAL to both ioctls),
+    // and no flip of the new mode is timed yet: the first picture of a video comes then, when its
+    // mode goes out with the commit of its first frame (CModeChangeHold). That is not an output
+    // whose refreshes cannot be timed, and it is counted and told as what it is.
+    const auto atomic = std::dynamic_pointer_cast<CDRMAtomic>(m_DRM);
+    const bool modeChange =
+        timedBy == CDVPlusClock::Source::NONE &&
+        ((atomic && atomic->ModesetPending()) || m_dispReset ||
+         (m_dvPlusFrames <= 1 && m_dvPlusVBlankSeqError == EINVAL &&
+          (m_dvPlusVBlankLegacyError == EINVAL || m_dvPlusVBlankLegacyError == 0)));
+    if (modeChange)
+    {
+      if (++m_dvPlusStartsModeChange == 1)
+      {
+        const CDRMCrtc* crtc = m_DRM ? m_DRM->GetCrtc() : nullptr;
+        CLog::Log(LOGINFO,
+                  "DVBridge: Dolby Vision sent as HDR10+: the first picture of a scene came while "
+                  "the output changed mode (the vblank of CRTC {} is off during a mode set: {} by "
+                  "CRTC_GET_SEQUENCE, {} by WAIT_VBLANK), so it did not wait for its own "
+                  "measurement and goes out with the metadata measured before; the scenes after "
+                  "it are timed as usual",
+                  crtc ? crtc->GetCrtcId() : 0, strerror(m_dvPlusVBlankSeqError),
+                  m_dvPlusVBlankLegacyError ? strerror(m_dvPlusVBlankLegacyError) : "not asked");
+      }
+      return;
+    }
     // (Hades: timed, but too close to the next refresh to wait for anything; or nothing to time it by)
     ++(timedBy == CDVPlusClock::Source::NONE ? m_dvPlusStartsNoTime : m_dvPlusStartsTooClose);
     if (timedBy == CDVPlusClock::Source::NONE && !m_dvPlusNoVBlankTold)
