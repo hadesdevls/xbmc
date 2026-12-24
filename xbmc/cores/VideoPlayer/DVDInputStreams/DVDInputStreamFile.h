@@ -27,6 +27,7 @@ public:
   int GetBlockSize() override;
   void SetReadRate(uint32_t rate) override;
   bool GetCacheStatus(XFILE::SCacheStatus *status) override;
+  KODI::VIDEOPLAYER::PLAY_FROM_PICTURE::Cached InCache(int64_t position) override;
   //! Hades: ends the wait of a read that is tried again (CPosixFile::SetReadRetry())
   void Abort() override;
   //! Hades: a player's reads wait for a source that stalls (IOControl::READ_WAIT)

@@ -186,6 +186,18 @@ bool CDVDInputStreamFile::GetCacheStatus(XFILE::SCacheStatus *status)
     return false;
 }
 
+KODI::VIDEOPLAYER::PLAY_FROM_PICTURE::Cached CDVDInputStreamFile::InCache(int64_t position)
+{
+  using enum KODI::VIDEOPLAYER::PLAY_FROM_PICTURE::Cached;
+  if (!m_pFile)
+    return UNKNOWN;
+  const int cached = m_pFile->IoControl(IOControl::CACHED_POSITION, &position);
+  if (cached >= 0)
+    return cached ? YES : NO;
+  // no cache: a file of a disk of this machine, or a source that is read as it is asked for
+  return URIUtils::IsHD(m_item.GetDynPath()) ? YES : UNKNOWN;
+}
+
 BitstreamStats CDVDInputStreamFile::GetBitstreamStats() const
 {
   if (!m_pFile)

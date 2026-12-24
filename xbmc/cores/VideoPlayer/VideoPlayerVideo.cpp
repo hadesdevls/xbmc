@@ -217,6 +217,7 @@ void CVideoPlayerVideo::OpenStream(CDVDStreamInfo& hint, std::unique_ptr<CDVDVid
 
   m_ptsTracker.ResetVFRDetection();
   ResetFrameRateCalc();
+  m_decodePace.Reset(); // (Hades: that of another video, or of another decoder)
   m_softTelecine = hint.softTelecine;
   // (Hades: a film put back together from its fields, FieldCadence.h: the decoder marks the
   // pictures it put back together, DVP_FLAG_FILM)
@@ -925,6 +926,7 @@ bool CVideoPlayerVideo::ProcessDecoderOutput(double &frametime, double &pts)
   if (decoderState == CDVDVideoCodec::VC_PICTURE)
   {
     bool hasTimestamp = true;
+    m_decodePace.Picture(std::chrono::steady_clock::now()); // (Hades)
 
     // Hades: a stream whose demuxer gave no frame rate takes the one it declares as soon as the
     // timestamps of its pictures confirm it (each with its own timestamp, not one made up below)

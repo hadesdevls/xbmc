@@ -3576,6 +3576,59 @@ bool CDVDDemuxFFmpeg::SeekTime(double time, bool backwards, double* startpts)
     return false;
 }
 
+bool CDVDDemuxFFmpeg::KeyFramesAround(double time,
+                                      KODI::VIDEOPLAYER::PLAY_FROM_PICTURE::KeyFrames& keys)
+{
+  std::unique_lock lock(m_critSection);
+  if (time < 0 || !m_pFormatContext || !m_pFormatContext->iformat || m_checkTransportStream)
+    return false;
+  const std::string_view format = m_pFormatContext->iformat->name;
+  const bool mp4 = format.starts_with("mov");
+  if (!mp4 && !format.starts_with("matroska"))
+    return false;
+  const int index =
+      m_seekStream >= 0 ? m_seekStream : av_find_default_stream_index(m_pFormatContext);
+  if (index < 0 || index >= static_cast<int>(m_pFormatContext->nb_streams))
+    return false;
+  AVStream* st = m_pFormatContext->streams[index];
+  if (st->codecpar->codec_type != AVMEDIA_TYPE_VIDEO || st->time_base.num <= 0)
+    return false;
+
+  // the time that SeekTime() gives av_seek_frame(), and what that makes of it
+  int64_t target = static_cast<int64_t>(time) * (AV_TIME_BASE / 1000);
+  if (m_pFormatContext->start_time != static_cast<int64_t>(AV_NOPTS_VALUE))
+    target += m_pFormatContext->start_time;
+  target =
+      av_rescale(target, st->time_base.den, AV_TIME_BASE * static_cast<int64_t>(st->time_base.num));
+  // The index of an MP4 has the times at which its pictures are decoded, and the seek takes from the
+  // target how much later they are shown, which the first one tells. That of a Matroska file has the
+  // times at which they are shown.
+  if (const AVIndexEntry* first = avformat_index_get_entry(st, 0);
+      mp4 && first && st->start_time != static_cast<int64_t>(AV_NOPTS_VALUE))
+    target -= std::max<int64_t>(0, st->start_time - first->timestamp);
+
+  const AVIndexEntry* before =
+      avformat_index_get_entry_from_timestamp(st, target, AVSEEK_FLAG_BACKWARD);
+  if (!before || before->timestamp > target)
+    return false;
+  keys = {};
+  keys.before = static_cast<double>(target - before->timestamp) * av_q2d(st->time_base);
+  double rate = m_pFormatContext->bit_rate / 8.0;
+  if (const AVIndexEntry* after = avformat_index_get_entry_from_timestamp(st, target, 0);
+      after && after->timestamp >= target)
+  {
+    keys.after = static_cast<double>(after->timestamp - target) * av_q2d(st->time_base);
+    keys.afterPos = after->pos;
+    if (after->pos > before->pos && after->timestamp > before->timestamp)
+      rate = static_cast<double>(after->pos - before->pos) / (keys.before + keys.after);
+  }
+  // The sound that goes with the picture is stored a little before it, and is read too: up to 1.5 s in
+  // an MP4, and the second layer or view of a Matroska file up to 0.2 s.
+  keys.beforePos = std::max<int64_t>(
+      0, before->pos - static_cast<int64_t>(std::max(0.0, rate) * (mp4 ? 2.0 : 0.25)));
+  return true;
+}
+
 // Hades: the parts of a file whose times start again share their times: a seek in time lands in any of them
 // (measured with FFmpeg: in a transport stream of two parts with the same times, a time of the first part was
 // found in the second). The player knows where the part it wants lies (KODI::VIDEOPLAYER::TIMELINE_MAP): this

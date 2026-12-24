@@ -96,6 +96,9 @@ enum class IOControl
   SOURCE_FAILED = 128, /**< returns 1 when the source of the file was given up on before the end of
                             the file (a read that found nothing more failed: it was no end of the
                             file), 0 otherwise (CFileCache) */
+  CACHED_POSITION = 256, /**< const int64_t*: returns 1 when the cache holds that place of the file
+                              and 0 when a seek there asks the source (CFileCache, asked by the
+                              thread that reads) */
 };
 
 enum class CURLOptionType

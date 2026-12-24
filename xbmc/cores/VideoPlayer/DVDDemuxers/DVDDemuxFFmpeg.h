@@ -17,6 +17,7 @@
 #include "cores/VideoPlayer/TimelineScan.h"
 #endif
 #include "cores/VideoPlayer/MultiviewChoice.h"
+#include "cores/VideoPlayer/PlayFromPicture.h"
 #include "threads/CriticalSection.h"
 #include "threads/SystemClock.h"
 
@@ -124,6 +125,9 @@ public:
   //! Hades: a seek in time within the bytes [first, end) of the file (end -1: to its end), for a file whose
   //! times start again (KODI::VIDEOPLAYER::TIMELINE_MAP); the time is the demuxer's, as SeekTime()
   bool SeekTimeWithin(double time, int64_t first, int64_t end, double* startpts);
+  //! Hades: the key frames around a time (as SeekTime()'s), from the index of a Matroska or MP4 file;
+  //! nothing is read or sought. False where it is not known
+  bool KeyFramesAround(double time, KODI::VIDEOPLAYER::PLAY_FROM_PICTURE::KeyFrames& keys);
   //! Hades: the position in the file of the last packet read, or -1
   int64_t LastPacketPosition() const { return m_lastPacketPos; }
   //! Hades: the jumps of the times of the file found when it was opened, in its order (ScanTimeline()),

@@ -20,6 +20,7 @@
 #include "IVideoPlayer.h"
 #include "LiveBitrateGap.h"
 #include "PTSTracker.h"
+#include "PlayFromPicture.h"
 #include "cores/VideoPlayer/VideoRenderers/RenderManager.h"
 #include "threads/Thread.h"
 #include "utils/BitstreamStats.h"
@@ -77,6 +78,7 @@ public:
   double GetCurrentPts() override;
   double GetOutputDelay() override; /* returns the expected delay, from that a packet is put in queue */
   std::string GetPlayerInfo() override;
+  double GetDecodePace() const override { return m_decodePace.Best(); }
   int GetVideoBitrate() override;
   void SetSpeed(int iSpeed) override;
 
@@ -160,6 +162,8 @@ protected:
   BitstreamStats m_videoStats;
   //! Hades: when the window of the bitrate "now" starts again (LiveBitrateGap.h)
   KODI::VIDEOPLAYER::CLiveBitrateGap m_liveBitrateGap;
+  //! Hades: for the way from fast forward to play (PlayFromPicture.h)
+  KODI::VIDEOPLAYER::PLAY_FROM_PICTURE::CPace m_decodePace;
 
   CDVDMessageQueue m_messageQueue;
   CDVDMessageQueue& m_messageParent;

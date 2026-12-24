@@ -1270,6 +1270,9 @@ int CFileCache::IoControl(IOControl request, void* param)
   if (request == IOControl::SOURCE_FAILED)
     return m_sourceFailed ? 1 : 0;
 
+  if (request == IOControl::CACHED_POSITION)
+    return m_pCache && m_pCache->IsCachedPosition(*static_cast<const int64_t*>(param)) ? 1 : 0;
+
   return -1;
 }
 

@@ -4166,6 +4166,39 @@ int64_t CVideoPlayer::LastPacketPosition() const
   return ffmpeg ? ffmpeg->LastPacketPosition() : -1;
 }
 
+// Hades: from fast forward to play: the playback goes on from the picture on screen where the wait for it
+// is short, and at the next key frame where it is not, or where it is not known (PlayFromPicture.h)
+bool CVideoPlayer::GoesOnFromPicture()
+{
+  namespace PFP = KODI::VIDEOPLAYER::PLAY_FROM_PICTURE;
+  auto* ffmpeg = dynamic_cast<CDVDDemuxFFmpeg*>(m_pDemuxer.get());
+  const double pts = m_VideoPlayerVideo->GetCurrentPts();
+  const CDVDStreamInfo& video = m_CurrentVideo.hint;
+  // (a video of fields can give two pictures for each one decoded: its pace is not known)
+  if (!ffmpeg || !m_pInputStream || m_pInputStream->GetIPosTime() || m_timeline.HasJumps() ||
+      pts == DVD_NOPTS_VALUE || video.fpsrate <= 0 || video.fpsscale <= 0 ||
+      m_processInfo->GetVideoInterlaced())
+    return false;
+
+  PFP::Case c;
+  if (!ffmpeg->KeyFramesAround(DVD_TIME_TO_MSEC(pts), c.keys))
+    return false;
+  c.fps = static_cast<double>(video.fpsrate) / video.fpsscale;
+  c.pace = m_VideoPlayerVideo->GetDecodePace();
+  c.before = m_pInputStream->InCache(c.keys.beforePos);
+  if (c.keys.afterPos >= 0)
+    c.after = m_pInputStream->InCache(c.keys.afterPos);
+  c.sourceRate = m_cacheReadRate;
+  const double wait = PFP::Wait(c);
+  const bool from = wait <= PFP::MAX_WAIT_S;
+  CLog::Log(LOGINFO,
+            "CVideoPlayer - from fast forward, the playback goes on {}: {:.2f} s after its key "
+            "frame, {:.0f} ms more to wait for it at {:.0f} pictures/s ({:.0f} at most)",
+            from ? "from the picture on screen" : "at the next key frame", c.keys.before,
+            wait * 1000.0, c.pace, PFP::MAX_WAIT_S * 1000.0);
+  return from;
+}
+
 // Hades: after a seek in time of a file with jumps: where the demuxer landed is checked against the bytes
 // of the part that holds the target, and sought again within them where it is another part with the same
 // times (a file whose times start again); the start goes on the player's time and the packets read from
@@ -5696,8 +5729,9 @@ void CVideoPlayer::HandleMessages()
         CDVDMsgPlayerSeek::CMode mode;
         mode.time = iTime;
         // Hades: a pause holds the picture on screen: read from the keyframe before it. Forward,
-        // the seek lands on the next one, seconds after the picture that was paused at
-        mode.backward = m_playSpeed < 0 || speed == DVD_PLAYSPEED_PAUSE;
+        // the seek lands on the next one, seconds after the picture that was paused at. Play goes on
+        // from the picture on screen too, where the wait for it is short (GoesOnFromPicture())
+        mode.backward = m_playSpeed < 0 || speed == DVD_PLAYSPEED_PAUSE || GoesOnFromPicture();
         mode.accurate = true;
         mode.trickplay = true;
         mode.sync = true;

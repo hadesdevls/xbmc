@@ -72,6 +72,7 @@ set(HEADERS AudioSinkAE.h
             OverlayFrameMatch.h
             OverlaySelection.h
             PTSTracker.h
+            PlayFromPicture.h
             RepeatedField.h
             SeekLeftOut.h
             SourceRate.h

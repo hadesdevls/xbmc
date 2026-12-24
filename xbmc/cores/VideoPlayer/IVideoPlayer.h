@@ -95,6 +95,8 @@ public:
   virtual double GetCurrentPts() = 0;
   virtual double GetOutputDelay() = 0;
   virtual std::string GetPlayerInfo() = 0;
+  //! Hades: the pictures a second that the decoder has given (PLAY_FROM_PICTURE::CPace; 0: not known)
+  virtual double GetDecodePace() const { return 0.0; }
   virtual int GetVideoBitrate() = 0;
   virtual void SetSpeed(int iSpeed) = 0;
   virtual bool IsEOS() { return false; }

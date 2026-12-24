@@ -11,6 +11,7 @@
 #include "FileItem.h"
 #include "URL.h"
 #include "cores/MenuType.h"
+#include "cores/VideoPlayer/PlayFromPicture.h"
 #include "filesystem/IFileTypes.h"
 #include "utils/BitstreamStats.h"
 #include "utils/Geometry.h"
@@ -199,6 +200,12 @@ public:
    \return true when cache status was successfully obtained
    */
   virtual bool GetCacheStatus(XFILE::SCacheStatus *status) { return false; }
+
+  //! Hades: whether a place of the file is read from memory, asked by the thread that reads
+  virtual KODI::VIDEOPLAYER::PLAY_FROM_PICTURE::Cached InCache(int64_t position)
+  {
+    return KODI::VIDEOPLAYER::PLAY_FROM_PICTURE::Cached::UNKNOWN;
+  }
 
   /*!
    * \brief Hades: around its reads of packets, a player gives the input a function to call while a

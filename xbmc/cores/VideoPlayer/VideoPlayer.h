@@ -650,6 +650,8 @@ protected:
   int64_t LastPacketPosition() const;
   double SeekIntoPart(double targetPlayer, double demuxMs, double start, double partOffset);
   bool SeekPartBytes(double targetPlayer, double demuxMs, double* start);
+  //! Hades: from fast forward to play, whether to go on from the picture on screen (PlayFromPicture.h)
+  bool GoesOnFromPicture();
   bool CheckSceneSkip(const CCurrentStream& current);
   std::chrono::milliseconds GetEdlTime(const CCurrentStream& current) const;
   std::chrono::milliseconds GetSourceStreamLength() const;
