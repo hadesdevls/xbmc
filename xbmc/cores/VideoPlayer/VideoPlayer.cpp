@@ -4730,6 +4730,10 @@ void CVideoPlayer::SendPlayerMessage(std::shared_ptr<CDVDMsg> pMsg, unsigned int
 
 bool CVideoPlayer::UpdateClosingItem(CFileItem& item, bool& closed)
 {
+  // Hades: another file was asked for before this one opened (Prepare())
+  if (!m_pInputStream)
+    return false;
+
   const bool openedOnPlaylist{IsBlurayPlaylist(item.GetDynPath())};
   UpdateFileItemStreamDetails(item, UpdateStreamDetails::UPDATE_IF_FLAGGED);
 
@@ -4928,10 +4932,12 @@ void CVideoPlayer::HandleMessages()
 
       IPlayerCallback *cb = &m_callback;
       CFileItem fileItem(m_item);
-      bool played{true};
+      // Hades: a file that another one replaced before it opened (Prepare()) keeps the settings it
+      // has: the ones here are still of the video before it
+      bool played{m_pInputStream != nullptr};
       // Leaving a playlist here isn't its end, eg. a seek into another part of a disc stack, so it
       // is saved as opened and not judged stopped or finished
-      if (!m_pInputStream || IsBlurayPlaylist(fileItem.GetDynPath()))
+      if (played && IsBlurayPlaylist(fileItem.GetDynPath()))
         UpdateFileItemStreamDetails(fileItem, UpdateStreamDetails::UPDATE_IF_FLAGGED);
       else
       {
