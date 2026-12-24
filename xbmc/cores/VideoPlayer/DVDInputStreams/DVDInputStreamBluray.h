@@ -192,6 +192,24 @@ public:
   bool GetVideoStreamRate(int pid, int& num, int& den) const;
 
   /*!
+   * \brief Hades: the format that the stream number table of the play item being played declares
+   *        for a video stream (BlurayAnalysis.h)
+   * \param pid The packet identifier of the stream; -1 for its main video
+   * \return libbluray's format (bd_video_format_e); 0 where the play item is not known or does not
+   *         list the stream
+   */
+  int GetVideoStreamFormat(int pid) const;
+
+  /*!
+   * \brief Hades: the first bytes of the clip of the play item being played, read apart from Read()
+   *        (bd_open_file_dec(), as OpenClipStream()), for what CDVDDemuxFFmpeg tells FFmpeg before
+   *        its analysis (BlurayAnalysis.h)
+   * \param size At most this many bytes
+   * \return Them; nothing where the play item is not known or its clip cannot be read
+   */
+  std::vector<uint8_t> ReadClipStart(size_t size);
+
+  /*!
    * \brief Hades: how many bytes Read() has returned since the disc was opened.
    */
   uint64_t GetReadPos() const { return m_readPos; }
