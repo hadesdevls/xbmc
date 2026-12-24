@@ -13,8 +13,10 @@
 #include <filesystem>
 #include <fstream>
 #include <limits>
+#include <map>
 #include <stdlib.h>
 #include <string>
+#include <utility>
 
 #include <gtest/gtest.h>
 
@@ -331,6 +333,133 @@ TEST(TestAERoomFile, InBytesAndBack)
         for (const auto& route : version.routes)
           ASSERT_LT(route.filter, version.filters.size());
     }
+}
+
+// Files that are in no folder, as those that come from somewhere else.
+struct Files
+{
+  std::map<std::string, std::string> files;
+  std::vector<std::string> asked{};
+  std::atomic<bool> stop{false};
+  auto Load(const std::string& name)
+  {
+    asked.clear();
+    return LoadRoom(
+        name,
+        [this](const std::string& file) -> std::variant<Problem, std::string>
+        {
+          asked.push_back(file);
+          const auto found = files.find(file);
+          if (found == files.end())
+            return Problem{Code::UNREADABLE};
+          return found->second;
+        },
+        stop);
+  }
+};
+
+TEST(TestAERoomFile, FilesFromAnywhere)
+{
+  Files room{{{"a.wav", Wav(48000, TWO)},
+              {"b 44.1.wav", Wav(44100, TWO)},
+              {"list.txt", "C:\\rooms\\room.cfg\n../../b 44.1.wav\n"},
+              {"room.cfg", "48000 2 2 0\n0 0\n0 0\n/etc/a.wav\n1\n0.0\n0.0\n"}}};
+  const auto read = room.Load("list.txt");
+  const auto* found = std::get_if<Room>(&read);
+  ASSERT_TRUE(found);
+  EXPECT_EQ("list.txt", found->name);
+  EXPECT_EQ(2U, found->versions.size());
+  // Whoever has the files is only asked for names.
+  EXPECT_EQ((std::vector<std::string>{"list.txt", "room.cfg", "a.wav", "b 44.1.wav"}), room.asked);
+
+  room.stop = true;
+  EXPECT_EQ(Code::CANCELLED, CodeOf(room.Load("list.txt")));
+  EXPECT_EQ(1U, room.asked.size());
+}
+
+// Whatever is written in them, they are read or they are not, and nothing else happens.
+TEST(TestAERoomFile, FilesThatSomebodyChanged)
+{
+  const std::string wave = Wav(48000, TWO, {false, 24, true, 3});
+  const std::string text = "48000 2 2 3\n0 2.5\n0 0\na.wav\n1\n0.0 1.5\n-1.0 0.0\n";
+  Files room{{{"a.wav", wave}, {"room.cfg", text}, {"list.txt", "a.wav\nroom.cfg\n"}}};
+  ASSERT_TRUE(std::holds_alternative<Room>(room.Load("room.cfg")));
+  ASSERT_TRUE(std::holds_alternative<Room>(room.Load("list.txt")));
+  size_t good = 0;
+  const auto look = [&](const std::string& bytes, const std::string& name)
+  {
+    const auto before = std::exchange(room.files[name], bytes);
+    for (const char* first : {"a.wav", "room.cfg", "list.txt"})
+    {
+      const auto read = room.Load(first);
+      const auto* found = std::get_if<Room>(&read);
+      good += found != nullptr;
+      for (const auto& version : found ? found->versions : std::vector<Version>{})
+      {
+        ASSERT_TRUE(version.sampleRate >= 8000 && version.sampleRate <= 384000);
+        ASSERT_FALSE(version.routes.empty());
+        for (const auto& route : version.routes)
+        {
+          ASSERT_LT(route.filter, version.filters.size());
+          ASSERT_TRUE(std::isfinite(route.level) && route.delayMs >= 0 && route.delayMs < 10000);
+        }
+        for (const auto& filter : version.filters)
+          for (const float value : filter)
+            ASSERT_TRUE(std::isfinite(value));
+      }
+    }
+    room.files[name] = before;
+  };
+  for (const auto& [name, whole] : {std::pair("a.wav", wave), std::pair("room.cfg", text)})
+    for (size_t at = 0; at < whole.size(); ++at)
+    {
+      SCOPED_TRACE(name + std::to_string(at));
+      look(whole.substr(0, at), name);
+      for (const char value : {'\0', '\x01', '\x7f', '\x80', '\xff', '9', '-', '\n'})
+      {
+        auto wrong = whole;
+        wrong[at] = value;
+        look(wrong, name);
+      }
+    }
+  EXPECT_GT(good, 0U);
+}
+
+TEST(TestAERoomFile, FilesThatAskForTooMuch)
+{
+  // As many names as there are bytes for: only the first ones count.
+  std::string names;
+  for (int i = 0; i < 100000; ++i)
+    names += "a.wav\n";
+  Files room{{{"a.wav", Wav(48000, TWO)}, {"list.txt", names}}};
+  const auto read = room.Load("list.txt");
+  ASSERT_TRUE(std::holds_alternative<Room>(read));
+  EXPECT_EQ(1 + MAX_FILES, room.asked.size());
+
+  // Something else with the name of a text is wrong from its first line, however long it is.
+  room.files["list.txt"] = std::string(MAX_TEXT * 4, '\n') + "a.wav\n";
+  EXPECT_EQ(Code::LINE, CodeOf(room.Load("list.txt")));
+  EXPECT_EQ(1U, room.asked.size());
+
+  // Large files of which it uses one channel each: they do not all stay open.
+  const std::string sound(384000 * 3, '\x40');
+  std::string wave = "WAVEfmt " + Bytes(16, 4) + Bytes(1, 2) + Bytes(8, 2) + Bytes(48000, 4) +
+                     Bytes(48000 * 16, 4) + Bytes(16, 2) + Bytes(16, 2) + "data" +
+                     Bytes(8 * 48000 * 16 / 8 * 3, 4);
+  while (wave.size() < 44 - 8 + 48000 * 16 * 3)
+    wave += sound;
+  wave.resize(44 - 8 + 48000 * 16 * 3);
+  std::string text = "48000 1 1 4\n0\n0\n";
+  room.files.clear();
+  for (size_t i = 0; i < MAX_ROUTES; ++i)
+  {
+    const auto name = std::to_string(i) + ".wav";
+    room.files[name] = "RIFF" + Bytes(wave.size(), 4) + wave;
+    text += name + "\n0\n0\n0\n";
+  }
+  room.files["room.cfg"] = text;
+  EXPECT_EQ(Code::TOO_LARGE, CodeOf(room.Load("room.cfg")));
+  EXPECT_LT(room.asked.size(), MAX_ROUTES);
 }
 
 #if defined(TARGET_LINUX)

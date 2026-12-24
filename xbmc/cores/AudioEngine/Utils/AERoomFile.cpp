@@ -32,6 +32,9 @@ T Little(std::string_view bytes, size_t at)
   return value;
 }
 
+// What the files that a text names may take at once. A text of eight filters at 192 kHz takes 18 MB.
+constexpr size_t MAX_HELD = 4 * MAX_BYTES;
+
 // The speakers in the order in which WAV files number them. Those above the head and
 // the ones that no output of Kodi has are missing.
 constexpr std::pair<unsigned int, AEChannel> PLACES[]{
@@ -315,8 +318,11 @@ std::vector<Listed> ReadList(std::string_view text)
 {
   Lines lines{WithoutMark(text)};
   std::vector<Listed> files;
-  while (const auto line = lines.Next())
+  while (files.size() < MAX_FILES)
   {
+    const auto line = lines.Next();
+    if (!line)
+      break;
     if (line->empty())
       continue;
     // The first line of any other text is of numbers.
@@ -507,28 +513,19 @@ std::optional<Room> Unpack(std::string_view bytes)
   return room;
 }
 
-#if defined(TARGET_LINUX)
 namespace
 {
-std::variant<Problem, std::string> Read(const std::string& path, const std::atomic<bool>& stop)
+size_t SizeOf(const std::vector<std::vector<float>>& all)
 {
-  auto read = PEQ::ReadLocal(path, MAX_BYTES, stop);
-  if (auto* bytes = std::get_if<std::string>(&read))
-    return std::move(*bytes);
-  switch (std::get<PEQ::InputError>(read))
-  {
-    case PEQ::InputError::TOO_LARGE:
-      return Problem{Code::TOO_LARGE};
-    case PEQ::InputError::CANCELLED:
-      return Problem{Code::CANCELLED};
-    default:
-      return Problem{Code::UNREADABLE};
-  }
+  size_t size = 0;
+  for (const auto& one : all)
+    size += one.size() * sizeof(float);
+  return size;
 }
 
-// The files that a text names are beside it.
-std::variant<Problem, Version> MakeVersion(const std::string& path,
+std::variant<Problem, Version> MakeVersion(const std::string& name,
                                            const std::string& bytes,
+                                           const ReadFile& read,
                                            const std::atomic<bool>& stop)
 {
   if (bytes.starts_with("RIFF"))
@@ -538,24 +535,27 @@ std::variant<Problem, Version> MakeVersion(const std::string& path,
       return *problem;
     return ForSpeakers(std::move(std::get<Wave>(wave)));
   }
-  const auto name = path.substr(path.rfind('.') + 1);
-  if (PEQ::detail::Is(name, "wav"))
+  if (PEQ::detail::Is(name.substr(name.rfind('.') + 1), "wav"))
     return Problem{Code::WAVE};
 
-  auto text = ReadRecipe(bytes);
+  // (something else, however large, is wrong from its first line)
+  auto text = ReadRecipe(std::string_view(bytes).substr(0, MAX_TEXT));
   if (const auto* problem = std::get_if<Problem>(&text))
     return *problem;
   auto& recipe = std::get<Recipe>(text);
   Version version{recipe.sampleRate, {}, {}};
   std::vector<std::pair<std::string, Wave>> waves;
   size_t size = 0;
+  size_t held = 0;
   for (auto& part : recipe.parts)
   {
     auto wave = std::find_if(waves.begin(), waves.end(),
                              [&](const auto& known) { return known.first == part.file; });
     if (wave == waves.end())
     {
-      auto file = Read(path.substr(0, path.rfind('/') + 1) + part.file, stop);
+      if (stop)
+        return Problem{Code::CANCELLED};
+      auto file = read(part.file);
       if (const auto* problem = std::get_if<Problem>(&file);
           problem && problem->code == Code::CANCELLED)
         return *problem;
@@ -565,6 +565,10 @@ std::variant<Problem, Version> MakeVersion(const std::string& path,
       auto one = ReadWave(std::get<std::string>(file));
       if (const auto* problem = std::get_if<Problem>(&one))
         return problem->code == Code::TOO_LONG ? *problem : missing;
+      // (of large files, a text uses little: they are not all kept for the last line)
+      held += SizeOf(std::get<Wave>(one).channels);
+      if (held > MAX_HELD)
+        return Problem{Code::TOO_LARGE};
       waves.emplace_back(part.file, std::move(std::get<Wave>(one)));
       wave = std::prev(waves.end());
       if (wave->second.sampleRate != recipe.sampleRate)
@@ -590,12 +594,16 @@ std::variant<Problem, Version> MakeVersion(const std::string& path,
   return version;
 }
 
-std::variant<Problem, Version> LoadVersion(const std::string& path, const std::atomic<bool>& stop)
+std::variant<Problem, Version> LoadVersion(const std::string& name,
+                                           const ReadFile& read,
+                                           const std::atomic<bool>& stop)
 {
-  auto read = Read(path, stop);
-  if (const auto* problem = std::get_if<Problem>(&read))
+  if (stop)
+    return Problem{Code::CANCELLED};
+  auto file = read(name);
+  if (const auto* problem = std::get_if<Problem>(&file))
     return *problem;
-  return MakeVersion(path, std::get<std::string>(read), stop);
+  return MakeVersion(name, std::get<std::string>(file), read, stop);
 }
 
 // The versions of one correction, one for each rate, as many as fit.
@@ -610,9 +618,7 @@ struct Versions
   }
   void Add(Version version)
   {
-    size_t more = 0;
-    for (const auto& filter : version.filters)
-      more += filter.size() * sizeof(float);
+    const size_t more = SizeOf(version.filters);
     if (Has(version.sampleRate) || size + more > MAX_BYTES)
       return;
     size += more;
@@ -621,23 +627,25 @@ struct Versions
 };
 } // namespace
 
-std::variant<Problem, Room> LoadRoom(const std::string& path, const std::atomic<bool>& stop)
+std::variant<Problem, Room> LoadRoom(const std::string& name,
+                                     const ReadFile& read,
+                                     const std::atomic<bool>& stop)
 {
-  const size_t name = path.rfind('/') + 1;
-  const auto folder = path.substr(0, name);
-  Room room{path.substr(name), {}, 0};
+  Room room{name, {}, 0};
   Versions versions;
 
-  auto read = Read(path, stop);
-  if (const auto* problem = std::get_if<Problem>(&read))
+  auto main = read(name);
+  if (const auto* problem = std::get_if<Problem>(&main))
     return *problem;
-  const auto& bytes = std::get<std::string>(read);
-  const auto files = bytes.starts_with("RIFF") ? std::vector<Listed>{} : ReadList(bytes);
+  const auto& bytes = std::get<std::string>(main);
+  const auto files = bytes.starts_with("RIFF")
+                         ? std::vector<Listed>{}
+                         : ReadList(std::string_view(bytes).substr(0, MAX_TEXT));
   if (!files.empty())
   {
     for (const auto& [file, line] : files)
     {
-      auto one = LoadVersion(folder + file, stop);
+      auto one = LoadVersion(file, read, stop);
       if (const auto* problem = std::get_if<Problem>(&one))
         return problem->code == Code::CANCELLED || problem->code == Code::TOO_LONG
                    ? *problem
@@ -648,7 +656,7 @@ std::variant<Problem, Room> LoadRoom(const std::string& path, const std::atomic<
   }
   else
   {
-    auto first = MakeVersion(path, bytes, stop);
+    auto first = MakeVersion(name, bytes, read, stop);
     if (const auto* problem = std::get_if<Problem>(&first))
       return *problem;
     const auto own = std::get<Version>(first).sampleRate;
@@ -660,7 +668,7 @@ std::variant<Problem, Room> LoadRoom(const std::string& path, const std::atomic<
       if (versions.Has(rate))
         continue;
       // One that is not there or is no good is made from another one.
-      auto other = LoadVersion(folder + file, stop);
+      auto other = LoadVersion(file, read, stop);
       if (auto* version = std::get_if<Version>(&other); version && version->sampleRate == rate)
         versions.Add(std::move(*version));
     }
@@ -670,6 +678,28 @@ std::variant<Problem, Room> LoadRoom(const std::string& path, const std::atomic<
             [](const Version& a, const Version& b) { return a.sampleRate < b.sampleRate; });
   room.loweredDb = MissingDb(room);
   return room;
+}
+
+#if defined(TARGET_LINUX)
+std::variant<Problem, Room> LoadRoom(const std::string& path, const std::atomic<bool>& stop)
+{
+  const size_t name = path.rfind('/') + 1;
+  const auto read = [&](const std::string& file) -> std::variant<Problem, std::string>
+  {
+    auto local = PEQ::ReadLocal(path.substr(0, name) + file, MAX_BYTES, stop);
+    if (auto* bytes = std::get_if<std::string>(&local))
+      return std::move(*bytes);
+    switch (std::get<PEQ::InputError>(local))
+    {
+      case PEQ::InputError::TOO_LARGE:
+        return Problem{Code::TOO_LARGE};
+      case PEQ::InputError::CANCELLED:
+        return Problem{Code::CANCELLED};
+      default:
+        return Problem{Code::UNREADABLE};
+    }
+  };
+  return LoadRoom(path.substr(name), read, stop);
 }
 #endif
 } // namespace AE::ROOM

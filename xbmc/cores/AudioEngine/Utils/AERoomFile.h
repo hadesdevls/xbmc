@@ -12,6 +12,7 @@
 
 #include <atomic>
 #include <cstddef>
+#include <functional>
 #include <optional>
 #include <span>
 #include <string>
@@ -26,6 +27,8 @@ namespace AE::ROOM
 constexpr double MAX_SECONDS = 3;
 constexpr size_t MAX_BYTES = 64 * 1024 * 1024; // Of each file, and of all the filters together.
 constexpr size_t MAX_ROUTES = 64;
+constexpr size_t MAX_TEXT = 256 * 1024; // Of a text. One of 64 filters does not reach 32 KB.
+constexpr size_t MAX_FILES = 64; // Those that a list names.
 constexpr unsigned int MIN_RATE = 8000;
 constexpr unsigned int MAX_RATE = 384000;
 
@@ -112,7 +115,7 @@ struct Recipe
 [[nodiscard]] std::variant<Problem, Recipe> ReadRecipe(std::string_view text);
 
 // The other text of Convolver: the names of the files to choose from, WAV or the text above,
-// one in each line. Empty: it is not one of these.
+// one in each line. Empty: it is not one of these. Those after MAX_FILES are left out.
 struct Listed
 {
   std::string file;
@@ -135,9 +138,16 @@ struct Named
 [[nodiscard]] std::string Pack(const Room& room);
 [[nodiscard]] std::optional<Room> Unpack(std::string_view bytes);
 
-#if defined(TARGET_LINUX)
+// The bytes of a file, by its name. The names that a text has come here without their folder.
+using ReadFile = std::function<std::variant<Problem, std::string>(const std::string& name)>;
+
 // A WAV file or a text, with those of the same name for other rates, or all those of a list. Not for the audio
 // or the GUI thread. Only what it needs is kept: the files can go away.
+[[nodiscard]] std::variant<Problem, Room> LoadRoom(const std::string& name,
+                                                   const ReadFile& read,
+                                                   const std::atomic<bool>& stop);
+#if defined(TARGET_LINUX)
+// ... from the folder where that one is.
 [[nodiscard]] std::variant<Problem, Room> LoadRoom(const std::string& path,
                                                    const std::atomic<bool>& stop);
 #endif
