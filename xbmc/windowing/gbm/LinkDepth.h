@@ -35,7 +35,15 @@ namespace KODI::WINDOWING::GBM
  *
  * Not amdgpu: its display core dithers an 8-bit stream by default (DITHER_OPTION_SPATIAL8) and
  * not a 12-bit one (resource_build_bit_depth_reduction_params()), so the GUI at 2160p24 goes out
- * at 12 bits with its codes as they are, and at 8 bits it would be dithered.
+ * at 12 bits with its codes as they are, and at 8 bits it would be dithered. Except through a
+ * passive DisplayPort dual-mode (DP++) adaptor (PassiveAdaptorSdrAt8()): there amdgpu sends the
+ * deepest colour that the display declares and the adaptor's TMDS clock carries
+ * (link_validate_mode_timing()), 12 bits at 1080p60 through a 300 MHz adaptor, while Windows and
+ * Intel graphics send SDR at 8 bits through the same adaptors; an A10-8730B (issue 26) had no
+ * picture at 1080p60 and in frame packing through one, with a display that the same adaptor
+ * shows at 8 bits from Intel graphics, and 4K30, which only fits at 8 bits, worked. There SDR of
+ * 8 bits goes out at 8 bits, with the dither of amdgpu, which the setting "Maximum bit depth"
+ * can still undo.
  *
  * A change of "max bpc" is a modeset in the kernel (drm_atomic_helper_check_modeset():
  * connectors_changed), and on nvidia-drm a modeset of NVKMS that sets the head again
@@ -79,6 +87,16 @@ struct LinkDepthOutput
   //! the first commit of Kodi on the output puts it back, as it is on a connector that none had.
   bool defaultsToMaximum = false;
 };
+
+/*!
+ * \brief Hades: SDR of 8 bits at 8 bits on an output of amdgpu on a DisplayPort connector (SST),
+ *        while a passive dual-mode adaptor is behind it (DVBRIDGE_DUAL_MODE 1, one that says HDMI,
+ *        or 2, any other); not without one, nor for a value this Kodi does not know
+ */
+constexpr bool PassiveAdaptorSdrAt8(bool amdgpuDisplayPort, std::optional<uint64_t> dualMode)
+{
+  return amdgpuDisplayPort && dualMode.has_value() && (*dualMode == 1 || *dualMode == 2);
+}
 
 //! "max bpc" holds the link at 8 bits (below 10: nvidia-drm asks NVKMS for 8 there and for
 //! nothing from 10 on, nv_drm_connector_requested_bpc(); Kodi sets only 8 or the maximum)
