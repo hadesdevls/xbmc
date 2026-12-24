@@ -701,11 +701,11 @@ void PAPlayer::PlayLoop()
   while(m_isPlaying && !m_bStop)
   {
     /* this needs to happen outside of any locks to prevent deadlocks */
-    if (m_signalSpeedChange)
-    {
+    // Take the notification before calling out. A speed change during
+    // the callback belongs to the next pass. Only write on a change.
+    if (m_signalSpeedChange.load(std::memory_order_relaxed) &&
+        m_signalSpeedChange.exchange(false, std::memory_order_acquire))
       m_callback.OnPlayBackSpeedChanged(m_playbackSpeed);
-      m_signalSpeedChange = false;
-    }
 
     double freeBufferTime = 0.0;
     ProcessStreams(freeBufferTime);
@@ -1209,7 +1209,7 @@ void PAPlayer::SetSpeed(float speed)
     m_fadingToPause = false;
     m_callback.OnPlayBackPaused();
   }
-  m_signalSpeedChange = true;
+  m_signalSpeedChange.store(true, std::memory_order_release);
 }
 
 int64_t PAPlayer::GetTimeInternal()

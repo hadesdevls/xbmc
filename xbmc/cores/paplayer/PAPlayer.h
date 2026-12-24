@@ -126,7 +126,7 @@ private:
   bool m_takingOpens = false; /* Hades: the thread plays a file that OpenFile() gives it */
   std::atomic<unsigned int> m_openId{0}; /* Hades: the open played (CPlayerOptions::openId) */
 
-  bool m_signalSpeedChange = false; /* true if OnPlaybackSpeedChange needs to be called */
+  std::atomic_bool m_signalSpeedChange{false};
   bool m_signalStarted = true;
   std::atomic_int m_playbackSpeed;           /* the playback speed (1 = normal) */
   /* Hades: a pause fades the streams out (SetSpeed(), SoftStop()): until they are paused, the
