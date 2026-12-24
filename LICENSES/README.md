@@ -12,9 +12,11 @@ licence, GPL-2.0-only. Existing files retain their original notices.
 
 The upscalers of LibreELEC Hades (`system/hades/upscalers`, read when a video is
 drawn with one of them; `SOURCES.md` there) are mpv shaders of other authors,
-kept as they publish them: LGPL-3.0-or-later, see
-**[LICENSES/LGPL-3.0-or-later](LGPL-3.0-or-later)**. They are separate files,
-not compiled into the program.
+kept as they publish them: RAVU and FSRCNNX LGPL-3.0-or-later, see
+**[LICENSES/LGPL-3.0-or-later](LGPL-3.0-or-later)**; AiUpscale GPL-3.0 (its
+repository names no later version), see
+**[LICENSES/GPL-3.0-or-later](GPL-3.0-or-later)**, the text of version 3. They
+are separate files, not compiled into the program.
 
 As LibreELEC builds it, the program is linked with the Samba client
 (GPL-3.0-or-later) and with FFmpeg built under version 3 of the GPL, so the

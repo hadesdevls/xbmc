@@ -215,7 +215,7 @@ void dvbridge_render_set_upscaler(struct dvbridge_renderer *renderer, const stru
 /* Hades: the last render of dvbridge_render_plain() drew its picture with the upscaler's shaders given to
  * libplacebo, and libplacebo turned none of them off (a shader has its own
  * conditions as well: RAVU runs only for a picture drawn more than 1.41 times its size in width and height,
- * FSRCNNX more than 1.3 times) */
+ * FSRCNNX more than 1.3 times, AiUpscale more than 1.4 times) */
 bool dvbridge_render_upscaled(const struct dvbridge_renderer *renderer);
 /* Hades: a render with the upscaler's shaders failed on this GPU (libplacebo turned one of them off, or the render
  * failed with them and drew without them): the pictures are drawn without them until another upscaler is set */
