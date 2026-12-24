@@ -1074,10 +1074,10 @@ msgid "the TV's Dolby Vision data is not valid"
 msgstr "los datos Dolby Vision de la TV no son válidos"
 
 #: xbmc/windowing/gbm/WinSystemGbm.cpp
-#. Notification: the TV input offers Dolby Vision only in its low-latency (game) mode
+#. Notification: the TV input offers Dolby Vision only in its low-latency form (game settings of the input, or a TV that has no other form)
 msgctxt "#31689"
-msgid "This TV input offers Dolby Vision only in low-latency (game) mode. For native Dolby Vision, turn off its game settings (LG: Quick Frame Transport)."
-msgstr "Esta entrada de la TV solo ofrece Dolby Vision de baja latencia (modo juego). Para Dolby Vision nativo, desactive sus ajustes de juego (LG: Quick Frame Transport)."
+msgid "This TV input offers Dolby Vision only in its low-latency form, so Dolby Vision plays as on a TV without it. If game settings on this input cause it (LG: Quick Frame Transport), turn them off for native Dolby Vision; some TVs offer no other form."
+msgstr "Esta entrada de la TV solo ofrece Dolby Vision en su forma de baja latencia, así que Dolby Vision se ve como en una TV sin él. Si se debe a los ajustes de juego de esta entrada (LG: Quick Frame Transport), desactívelos para tener Dolby Vision nativo; algunos televisores no ofrecen otra forma."
 
 #: system/settings/settings.xml
 #. Setting label: brightness of GUI white while the output is HDR (PQ, HLG, Dolby Vision)
