@@ -1542,6 +1542,11 @@ bool CGUIControlSliderSetting::FormatText(const std::string& formatString,
     return false;
   }
 
+  // Hades: nothing has no sign: "0 %", also where the others are "+5 %" and "-5 %"
+  if (formattedText.find_first_of("123456789") == std::string::npos &&
+      (formattedText.starts_with('+') || formattedText.starts_with('-')))
+    formattedText.erase(0, 1);
+
   return true;
 }
 
