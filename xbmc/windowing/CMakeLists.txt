@@ -4,7 +4,8 @@ set(SOURCES GraphicContext.cpp
             WindowSystemFactory.cpp
             WinSystem.cpp)
 
-set(HEADERS GraphicContext.h
+set(HEADERS ExactRateElsewhere.h
+            GraphicContext.h
             MonitorChoice.h
             OSScreenSaver.h
             Resolution.h

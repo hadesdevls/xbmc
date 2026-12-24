@@ -188,6 +188,18 @@ protected:
                                 bool noWhiteList,
                                 const std::vector<CVariant>& indexList,
                                 RESOLUTION resolution);
+  //! Hades: without a whitelist of the user, a mode at the frame rate (or twice it) at another size
+  //! of the display than the video's or the menus' (ExactRateElsewhere.h); kodi.log says what was
+  //! found and why nothing was looked for
+  static bool FindExactRateElsewhere(float fps,
+                                     int width,
+                                     int height,
+                                     bool is3D,
+                                     bool progressive,
+                                     bool nativeDV,
+                                     KODI::WINDOWING::WholeMultipleVideo video,
+                                     bool noWhiteList,
+                                     RESOLUTION& resolution);
   static bool FindResolutionFromOverride(float fps, int width, bool is3D, RESOLUTION &resolution, float& weight, bool fallback);
   static float RefreshWeight(float refresh, float fps);
 };
