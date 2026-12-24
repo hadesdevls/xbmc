@@ -312,13 +312,13 @@ bool ChooseForFile(const std::optional<Chosen>& chosen, uint64_t& generation, Sc
   }
   CLog::Log(LOGINFO,
             "Picture profiles: the user chose for this {}: {}; when applicable, each picture takes it "
-            "from the next one, and native Dolby Vision output reads again what it read when it started; a "
-            "mapping that Hades set up with the video (Dolby Vision as HDR10 or SDR, Low-Latency, HDR10 "
-            "adapted to the display: its curve, trim pass and brighter than mastered) takes it from the "
-            "next video",
+            "from the next one: native Dolby Vision output, and a mapping that Hades set up with the "
+            "video (Dolby Vision as HDR10 or SDR, Low-Latency, HDR10 adapted to the display), read it "
+            "again",
             forFolder ? "folder" : "file",
-            chosen ? ChosenText(chosen)
-                   : forFolder ? "by the conditions of the profiles" : "folder or automatic");
+            chosen      ? ChosenText(chosen)
+            : forFolder ? "by the conditions of the profiles"
+                        : "folder or automatic");
   // the video that plays, decided again with it
   if (again)
     DecideProfile(video, facts, generation);

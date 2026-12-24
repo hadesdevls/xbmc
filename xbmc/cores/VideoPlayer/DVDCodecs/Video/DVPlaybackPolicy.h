@@ -468,7 +468,8 @@ SdrAction SdrPanelAction(unsigned int video);
 bool RequestSdrAction(unsigned int video, SdrAction action);
 //! Hades: a picture profile was chosen by hand for the video of now (settings/HadesProfilesKodi.h): what
 //! native Dolby Vision output read of it when it started (the trims sent, the black lifted, the
-//! content mapping v4.0) is read again with its next frame (any thread)
+//! content mapping v4.0) is read again with its next frame, and so are the mappings that Hades made with the
+//! video (any thread)
 void PictureProfileChanged();
 //! The video opened (its input and demuxer): after a failure, it counts towards trying native
 //! output again.

@@ -1197,6 +1197,11 @@ private:
   };
   //! ... of m_dvConvertMapping (TakeDVConversionMapping(), TakeHdr10AdaptMapping())
   WithoutProfile m_dvConvertWithout;
+  //! Hades: a mapping made again as it was taken: as the picture profile of the video gives its settings now
+  //! (profiled: set where it gave any), or with the settings saved (saved). Kept with the mapping in use, for a
+  //! profile chosen while the video plays (ProfileMappingsReread()); render thread
+  using MakeMapping = std::function<dvbridge_hdr10_mapping(bool saved, bool* profiled)>;
+  MakeMapping m_dvConvertMake;
   bool m_dvConvertMappingPlain = false; //!< ... for a picture that is not reconstructed
   std::atomic<bool> m_plainDisabled{false}; //!< see SupportsPlainMapping()
   //! Hades: videoscreen.hadeshdrassdr as it was when the video started (DVBRIDGE::HdrAsSdr; NEVER
@@ -1485,6 +1490,7 @@ private:
   bool m_dvLowLatencyMappingSet = false;
   //! Hades: ... and as the settings saved give it, where the picture profile changed it (ScopesAside())
   WithoutProfile m_dvLowLatencyWithout;
+  MakeMapping m_dvLowLatencyMake; //!< ... and how it was made (m_dvConvertMake)
   /*!
    * Hades: the depth at which HDR (PQ or HLG) leaves, and such a picture with it, as the driver
    * answers a question about the output in use (ProbeOutputDepth()): its HDR10 depth guard
@@ -1785,6 +1791,11 @@ private:
   //! takes over native output which was already held (nextVideo, SetVideoOutput())
   void DVProfileReread(bool nextVideo = false);
   std::atomic<bool> m_dvProfileChanged{false};
+  //! Hades: ... and the mappings that Hades made with the video (Dolby Vision as HDR10 or SDR, Low-Latency, a
+  //! plain HDR picture), before the next picture that they map: the values that a profile gives, never what
+  //! the display was told (MappingWithProfile())
+  void ProfileMappingsReread();
+  std::atomic<bool> m_profileMappingsChanged{false};
   void DVNativeOutputEnds(bool restored);
   //! Hades: a change of mode for the video that opens (VideoPlayer) is held for the output of that
   //! video (CModeChangeHold, START): it is the one that VideoPlayer told of, and res is that change

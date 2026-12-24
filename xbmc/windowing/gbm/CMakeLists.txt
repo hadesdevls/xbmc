@@ -40,7 +40,8 @@ if(TARGET ${APP_NAME_LC}::OpenGLES)
                       EdidReturn.h
                       HdrMoreBits.h
                       DVEngineSettings.h
-                      DVPathChoice.h)
+                      DVPathChoice.h
+                      ProfileMapping.h)
 endif()
 
 core_add_library(windowing_gbm)

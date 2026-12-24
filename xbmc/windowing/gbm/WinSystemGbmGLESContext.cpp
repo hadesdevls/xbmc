@@ -40,6 +40,7 @@
 #include "cores/VideoPlayer/VideoRenderers/HwDecRender/RendererDRMPRIME.h"
 #include "cores/VideoSettings.h"
 #ifdef HAVE_DVBRIDGE
+#include "ProfileMapping.h"
 #include "cores/VideoPlayer/VideoRenderers/ActiveAreaZoom.h"
 #include "cores/VideoPlayer/VideoRenderers/HadesScopesInput.h"
 #include "cores/VideoPlayer/VideoRenderers/HadesScopesService.h"
@@ -5303,15 +5304,20 @@ dvbridge_hdr10_mapping CWinSystemGbmGLESContext::TakeHdr10AdaptMapping(const Vid
       m_hdr10Adapt.Get([&] { return Hdr10AdaptDecide(picture, peakSet); }, &published);
   if (published)
     Hdr10AdaptTell(s, peakSet, picture.hdr10PlusVsif.has_value());
-  const auto settings = SettingsNow();
   // Hades: made as the picture profile of the video gives its settings or, saved, with the settings saved (the
-  // video analyser's comparison where the profile changed it: m_dvConvertWithout)
-  const auto make = [&](bool saved, bool* profiled)
+  // video analyser's comparison where the profile changed it: m_dvConvertWithout); kept, for a profile chosen
+  // while the video plays (ProfileMappingsReread())
+  const auto kept = std::make_shared<VideoPicture>();
+  kept->SetParams(picture);
+  MakeMapping make =
+      [this, kept, peak = static_cast<float>(s.decision.displayPeak)](bool saved, bool* profiled)
   {
+    const VideoPicture& picture = *kept;
+    const auto settings = SettingsNow();
     dvbridge_hdr10_mapping mapping{};
     mapping.enabled = true;
     mapping.target = DVBRIDGE_HDR10_TARGET_HDR10;
-    mapping.peak = static_cast<float>(s.decision.displayPeak);
+    mapping.peak = peak;
     mapping.gamut = DVBRIDGE_HDR10_GAMUT_BT2020;
     mapping.curve = DVBRIDGE_HDR10_CURVE_BT2390;
     // (the gamut and the curve of the mapping to the display where that is on: the same display)
@@ -5378,6 +5384,7 @@ dvbridge_hdr10_mapping CWinSystemGbmGLESContext::TakeHdr10AdaptMapping(const Vid
                                    : "BT.2020 (its mastering display is not known)",
               BlackText(mapping.black));
   m_dvConvertMapping = mapping;
+  m_dvConvertMake = std::move(make);
   m_dvConvertMappingSet = true;
   m_dvConvertMappingPlain = true;
   m_curveFromPlayer = false;
@@ -6764,7 +6771,10 @@ int CWinSystemGbmGLESContext::RenderDVConversion(const CDVBridgeGLES::Layer& lay
   // times of the GPU are to be trusted, which no other timer reads in this way of drawing
   ConversionPassTimes(false);
   ConversionTimesDisjoint();
-  // mapped to the display as the output was told when the renderer was configured
+  // mapped to the display as the output was told when the renderer was configured (Hades: with the picture
+  // profile chosen since then, from the first view of a 3D picture)
+  if (KODI::UTILS::STEREO3D::TimerBegins(m_stereoRole))
+    ProfileMappingsReread();
   m_dvConvertBridge->SetConversionMapping(m_dvConvertMapping);
   // Hades: kept in the form that the copy into the window needs (dvbridge_render_hdr10_store())
   m_dvConvertBridge->SetConversionTarget(KODI::RENDERING::OutputFramebuffer(), UseLimitedColor(),
@@ -7102,6 +7112,9 @@ int CWinSystemGbmGLESContext::RenderPlainMapping(const CDVBridgeGLES::Layer& lay
     HADES_SCOPES::TapInput(layer, plain, place.srcX0, place.srcY0, place.srcX1, place.srcY1);
   if (!ConversionBridge(false))
     return -1;
+  // (Hades: with the picture profile chosen since the video started, as RenderDVConversion())
+  if (KODI::UTILS::STEREO3D::TimerBegins(m_stereoRole))
+    ProfileMappingsReread();
   m_dvConvertBridge->SetConversionMapping(m_dvConvertMapping);
   m_dvConvertBridge->SetConversionTarget(KODI::RENDERING::OutputFramebuffer(), UseLimitedColor(),
                                          GetOutputCodeBits());
@@ -8407,13 +8420,17 @@ dvbridge_hdr10_mapping CWinSystemGbmGLESContext::TakeDVConversionMapping(
 {
   // Hades: and, where the picture profile of the video changed it, the mapping of the settings saved,
   // for the video analyser's comparison (m_dvConvertWithout; nothing of the picture changes)
+  const auto kept = std::make_shared<VideoPicture>();
+  kept->SetParams(picture);
+  m_dvConvertMake =
+      [this, kept, sdr, plain, libplaceboKnee, sdrContainer](bool saved, bool* profiled)
+  {
+    return DVConversionMappingOf(*kept, sdr, plain, libplaceboKnee, sdrContainer, saved, profiled);
+  };
   bool profiled = false;
-  const dvbridge_hdr10_mapping mapping = DVConversionMappingOf(
-      picture, sdr, plain, libplaceboKnee, sdrContainer, false, &profiled);
+  const dvbridge_hdr10_mapping mapping = m_dvConvertMake(false, &profiled);
   m_dvConvertWithout.profiled = profiled;
-  m_dvConvertWithout.mapping =
-      profiled ? DVConversionMappingOf(picture, sdr, plain, libplaceboKnee, sdrContainer, true, nullptr)
-               : dvbridge_hdr10_mapping{};
+  m_dvConvertWithout.mapping = profiled ? m_dvConvertMake(true, nullptr) : dvbridge_hdr10_mapping{};
   // (Hades: told where it changed: dvbridge_hdr10_mapping_same(), every value of it)
   if (!m_dvConvertMappingSet || !dvbridge_hdr10_mapping_same(&mapping, &m_dvConvertMapping) ||
       plain != m_dvConvertMappingPlain)
@@ -8697,17 +8714,18 @@ dvbridge_hdr10_mapping CWinSystemGbmGLESContext::TakeDVLowLatencyMapping(
   // Hades: and, where the picture profile of the video changed it, the target of the settings saved with
   // the same source, for the video analyser's comparison (m_dvLowLatencyWithout; nothing of the picture
   // changes)
-  m_dvLowLatencyWithout.profiled = profiled && mapping.enabled;
-  m_dvLowLatencyWithout.mapping = dvbridge_hdr10_mapping{};
-  if (m_dvLowLatencyWithout.profiled)
+  m_dvLowLatencyMake = [this, dv, mapping](bool saved, bool* gave)
   {
     bool ignored = false;
-    dvbridge_hdr10_mapping saved = DVLowLatencyTarget(dv, ignored, true, nullptr);
-    saved.source_known = mapping.source_known;
-    std::copy(std::begin(mapping.source_xy), std::end(mapping.source_xy), std::begin(saved.source_xy));
-    if (saved.enabled && dvbridge_hdr10_mapping_valid(&saved))
-      m_dvLowLatencyWithout.mapping = saved;
-  }
+    dvbridge_hdr10_mapping made = DVLowLatencyTarget(dv, ignored, saved, gave);
+    made.source_known = mapping.source_known;
+    std::copy(std::begin(mapping.source_xy), std::end(mapping.source_xy),
+              std::begin(made.source_xy));
+    return made.enabled && dvbridge_hdr10_mapping_valid(&made) ? made : dvbridge_hdr10_mapping{};
+  };
+  m_dvLowLatencyWithout.profiled = profiled && mapping.enabled;
+  m_dvLowLatencyWithout.mapping =
+      m_dvLowLatencyWithout.profiled ? m_dvLowLatencyMake(true, nullptr) : dvbridge_hdr10_mapping{};
   if (mapping.enabled &&
       (!m_dvLowLatencyMappingSet || !dvbridge_hdr10_mapping_same(&mapping, &m_dvLowLatencyMapping)))
     CLog::Log(
@@ -8840,7 +8858,9 @@ bool CWinSystemGbmGLESContext::BeginDVBridge(bool hdr10Tunnel, int guiTransfer)
     // when it started is read again, with this frame
     if (m_dvProfileChanged.exchange(false))
       DVProfileReread();
-    // Hades: Low-Latency that goes on from the video before or from the menus
+    ProfileMappingsReread();
+    // Hades: Low-Latency that goes on from the video before or from the menus, or whose picture profile
+    // changed just now
     // (CDVModeMove::HandsOver()): this video's pictures are mapped by its own mapping
     // (TakeDVLowLatencyMapping(): the gamut of its mastering display, and the settings of
     // Low-Latency read when it started), not by that of what had the output before it; given to
@@ -8854,7 +8874,7 @@ bool CWinSystemGbmGLESContext::BeginDVBridge(bool hdr10Tunnel, int guiTransfer)
       if (!m_dvBridge->SetLowLatency(&m_dvLowLatencyMapping))
         return DVBridgeBeginRejected("low-latency-renderer");
       CLog::Log(LOGINFO, "DVBridge: Dolby Vision Low-Latency goes on with the mapping of this "
-                         "video (the line of its mapping above)");
+                         "video as it is now (the lines above)");
     }
     return true;
   }
@@ -9337,6 +9357,43 @@ void CWinSystemGbmGLESContext::DVNativeOutputBegins()
 void CWinSystemGbmGLESContext::DVProfileChanged()
 {
   m_dvProfileChanged = true;
+  m_profileMappingsChanged = true;
+}
+
+void CWinSystemGbmGLESContext::ProfileMappingsReread()
+{
+  if (!m_profileMappingsChanged.exchange(false))
+    return;
+  const auto reread = [](const char* what, const MakeMapping& make, dvbridge_hdr10_mapping& inUse,
+                         WithoutProfile& without)
+  {
+    if (!make || !inUse.enabled)
+      return;
+    bool profiled = false;
+    const dvbridge_hdr10_mapping made =
+        KODI::WINDOWING::GBM::MappingWithProfile(inUse, make(false, &profiled));
+    without.profiled = profiled;
+    without.mapping = profiled
+                          ? KODI::WINDOWING::GBM::MappingWithProfile(inUse, make(true, nullptr))
+                          : dvbridge_hdr10_mapping{};
+    if (dvbridge_hdr10_mapping_same(&made, &inUse))
+      return;
+    inUse = made;
+    CLog::Log(
+        LOGINFO,
+        "DVBridge: {} follows the picture profile of this video from the next picture: the {} "
+        "curve, the trim pass {}, brighter than mastered {}{}, brightness {} and highlight "
+        "detail {:.2f} of a plain HDR10 picture",
+        what, dvbridge_hdr10_curve_name(made.curve), made.trims ? "on" : "off",
+        made.expand == DVBRIDGE_EXPAND_MIDTONES     ? "on the highlights and mid-tones"
+        : made.expand == DVBRIDGE_EXPAND_HIGHLIGHTS ? "on the highlights"
+                                                    : "off",
+        DVBrighterShapeText(made.expand_start, made.expand_held), made.brightness,
+        made.highlight_detail);
+  };
+  reread("the mapping to the display", m_dvConvertMake, m_dvConvertMapping, m_dvConvertWithout);
+  reread("the mapping of Low-Latency", m_dvLowLatencyMake, m_dvLowLatencyMapping,
+         m_dvLowLatencyWithout);
 }
 
 void CWinSystemGbmGLESContext::DVProfileReread(bool nextVideo)
@@ -9344,9 +9401,7 @@ void CWinSystemGbmGLESContext::DVProfileReread(bool nextVideo)
   // What native output reads of the picture profile of the video when it starts (DVEngineRead() and
   // DVContentMappingRead()), read again: the trims sent, the black lifted and brighter than mastered, as
   // CDVEngineSettings resolves them, and the content mapping v4.0. The rest of the engine is not of a
-  // profile. (The mapping of Low-Latency, which Hades makes, is set up with the video: its curve, trim
-  // pass and brighter than mastered follow a profile chosen by hand from the next video, and the log says
-  // so.)
+  // profile. (The mapping of Low-Latency, which Hades makes: ProfileMappingsReread().)
   CDVEngineSettings::Read read;
   // A paused picture of the same serial must be drawn again with the new settings.
   m_dvShown = {};
@@ -9366,18 +9421,14 @@ void CWinSystemGbmGLESContext::DVProfileReread(bool nextVideo)
   }
   DVContentMappingRead();
   CLog::Log(LOGINFO,
-            "DVBridge: {}, the trims {}, the black lifted by {} and brighter than mastered {}{}{}",
+            "DVBridge: {}, the trims {}, the black lifted by {} and brighter than mastered {}{}",
             nextVideo ? "the picture settings read for the video that takes native output over"
                       : "a picture profile was chosen for this video: read again",
             m_dvEngine.trims ? "sent" : "not sent", m_dvEngine.blackLift,
             m_dvEngine.brighter == 2   ? "on the highlights and mid-tones"
             : m_dvEngine.brighter == 1 ? "on the highlights"
                                        : "off",
-            DVBrighterShapeText(m_dvEngine.brighterStart, m_dvEngine.brighterHeld),
-            m_outputHandover.HeldLowLatency() && !nextVideo
-                ? "; the mapping of Low-Latency (its curve, trim pass and brighter than mastered) "
-                  "follows it from the next video"
-                : "");
+            DVBrighterShapeText(m_dvEngine.brighterStart, m_dvEngine.brighterHeld));
 }
 
 void CWinSystemGbmGLESContext::DVContentMappingRead()

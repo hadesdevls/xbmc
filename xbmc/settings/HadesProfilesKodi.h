@@ -52,8 +52,8 @@ void FileOpened(const std::string& path,
 /*!
  * \brief Choose for this video or its folder. A video inherits the folder choice when it has
  *        none of its own. If neither applies, the conditions decide as usual. What the window system reads for
- *        each picture takes it from the next one (DVBRIDGE::PictureProfileChanged() for what native
- *        Dolby Vision output reads when it starts)
+ *        each picture takes it from the next one (DVBRIDGE::PictureProfileChanged() for what is read with
+ *        the video: native Dolby Vision output and the mappings that Hades makes)
  * \param generation the revision shown in this dialog, advanced after an accepted edit
  * \return false if the dialog no longer belongs to the active film and profile
  */
