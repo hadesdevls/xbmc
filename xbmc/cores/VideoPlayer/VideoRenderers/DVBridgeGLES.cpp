@@ -385,6 +385,7 @@ CDVBridgeGLES::~CDVBridgeGLES()
   // Hades: the upscaler's shaders, of this GPU (after the renderer that drew with them)
   dvbridge_upscale_free(&m_upscaler);
   av_free(m_graphics);
+  ForgetOutputs();
   if (m_gl)
     pl_tex_destroy(m_gl->gpu, &m_scanout);
   pl_opengl_destroy(&m_gl);
@@ -2996,8 +2997,91 @@ void CDVBridgeGLES::RequestConversion(unsigned int video, ConversionPath path)
     m_convertVideo = number;
     m_convertSerial = 0;
     m_convertCopied = false;
+    m_convertWay.Restart();
   }
   m_convertRequest = path;
+}
+
+// Hades: a framebuffer that pictures are drawn into at once, as libplacebo draws into it: the window's own, or one of
+// the buffers that go out in turn (COwnScanout), each wrapped once
+pl_tex CDVBridgeGLES::WrapOutput(unsigned int framebuffer, int width, int height)
+{
+  for (const Output& output : m_outputs)
+    if (output.framebuffer == framebuffer && output.width == width && output.height == height &&
+        output.levels == m_convertWindowLevels)
+      return output.texture;
+  // (the buffers of an output that is gone: no window has more than these)
+  if (m_outputs.size() >= 6)
+    ForgetOutputs();
+  std::erase_if(m_outputs,
+                [&](Output& output)
+                {
+                  if (output.framebuffer != framebuffer)
+                    return false;
+                  pl_tex_destroy(m_gl->gpu, &output.texture);
+                  return true;
+                });
+  pl_opengl_wrap_params wrap{};
+  wrap.framebuffer = framebuffer;
+  wrap.width = width;
+  wrap.height = height;
+  const pl_tex texture = pl_opengl_wrap(m_gl->gpu, &wrap);
+  if (texture)
+    m_outputs.push_back({framebuffer, width, height, m_convertWindowLevels, texture});
+  return texture;
+}
+
+void CDVBridgeGLES::ForgetOutputs()
+{
+  for (Output& output : m_outputs)
+    pl_tex_destroy(m_gl->gpu, &output.texture);
+  m_outputs.clear();
+}
+
+// Hades: a picture drawn, at once into the window where that is how the next one goes (CConversionWay), or into its
+// texture. One that OpenGL or libplacebo could not draw at once is drawn into the texture in the same frame, over what
+// it left; one refused by its metadata has drawn nothing.
+bool CDVBridgeGLES::DrawConversion(bool again,
+                                   unsigned int serial,
+                                   int width,
+                                   int height,
+                                   const std::function<bool()>& draw)
+{
+  const bool formed = m_convertCodes == 2;
+  const bool direct =
+      formed && !again &&
+      m_convertWay.New(true, DVBRIDGE::RefusedAhead(m_convertRefused.load(std::memory_order_relaxed), serial));
+  m_convertAtOnce = false;
+  if (direct)
+  {
+    if (const pl_tex output = WrapOutput(m_convertFramebuffer, width, height))
+    {
+      dvbridge_render_set_direct(m_renderer, output);
+      if (draw())
+      {
+        m_convertAtOnce = true;
+        if (!m_convertedAtOnce++)
+          CLog::Log(LOGINFO, "DVBridge: pictures shown for one refresh are drawn at once into the window; one shown "
+                             "again is drawn into a texture (the same bytes)");
+        if (m_convertWay.Release())
+          if (const size_t bytes = dvbridge_render_hdr10_release(m_renderer))
+            CLog::Log(LOGDEBUG, "DVBridge: the textures of the pictures let go ({} MB)", bytes >> 20);
+        m_convertWay.Made();
+        return true;
+      }
+      if (dvbridge_render_refused(m_renderer))
+        return false;
+      LogWhy(NOT_DRAWN, dvbridge_render_not_drawn(m_renderer));
+      dvbridge_renderer_recover(m_renderer);
+    }
+    m_convertWay.Failed();
+  }
+  const bool drawn = draw();
+  if (formed && drawn && !direct)
+    m_convertWay.Made();
+  else if (formed && !drawn && !dvbridge_render_refused(m_renderer))
+    m_convertWay.Failed();
+  return drawn;
 }
 
 bool CDVBridgeGLES::PrepareConversion(const Layer& base,
@@ -3017,7 +3101,11 @@ bool CDVBridgeGLES::PrepareConversion(const Layer& base,
                      height == m_convertAskedHeight && SameView(view, m_convertAsked) &&
                      base.view == m_convertAskedEye;
   m_convertDrawnNow = false;
-  if (again && m_convertDrawn && m_convertPath == m_convertRequest)
+  // (Hades: one that was drawn at once into the window is drawn again, into the texture that shows it from then on)
+  const bool repeat = again && m_convertDrawn && m_convertPath == m_convertRequest;
+  if (repeat)
+    m_convertWay.Repeated();
+  if (repeat && !m_convertAtOnce)
     return true;
   // The base layer is still available. Without metadata there is no
   // reconstruction to retry or time on every refresh of a paused picture.
@@ -3098,10 +3186,17 @@ bool CDVBridgeGLES::PrepareConversion(const Layer& base,
   // textures is taken from there (the other eye's view of a 3D picture is drawn between the refreshes that show this
   // one again, so the test above does not find it)
   dvbridge_render_set_picture(m_renderer, serial);
-  const bool drawn = dvbridge_render_hdr10(m_renderer, &bl.frame, metadata.Data(), metadata.Size(),
-                                           base.pts, elPts, view, width, height);
+  const bool drawn = DrawConversion(again, serial, width, height,
+                                    [&]
+                                    {
+                                      return dvbridge_render_hdr10(m_renderer, &bl.frame, metadata.Data(),
+                                                                   metadata.Size(), base.pts, elPts, view, width,
+                                                                   height);
+                                    });
   LogNotes();
-  if (drawn)
+  if (repeat && drawn)
+    ++m_convertedForRepeat;
+  else if (drawn)
   {
     // FEL only when the mapping that the renderer used reconstructs residuals, as for native
     // output
@@ -3175,7 +3270,8 @@ bool CDVBridgeGLES::PrepareConversion(const Layer& base,
   m_convertPath = m_convertRequest;
   m_convertCopied = false;
   m_convertDrawn = true;
-  m_convertDrawnNow = !dvbridge_render_reused(m_renderer);
+  // (Hades: nor one drawn again to be shown again)
+  m_convertDrawnNow = !repeat && !dvbridge_render_reused(m_renderer);
   return true;
 }
 
@@ -3201,7 +3297,11 @@ bool CDVBridgeGLES::PreparePlain(const Layer& base,
                      height == m_convertAskedHeight && SameView(view, m_convertAsked) &&
                      base.view == m_convertAskedEye;
   m_convertDrawnNow = false;
-  if (again && m_convertDrawn && m_convertPath == m_convertRequest)
+  // (Hades: one that was drawn at once, as in PrepareConversion())
+  const bool repeat = again && m_convertDrawn && m_convertPath == m_convertRequest;
+  if (repeat)
+    m_convertWay.Repeated();
+  if (repeat && !m_convertAtOnce)
     return true;
   SamplePasses();
   m_convertSerial = serial;
@@ -3232,9 +3332,13 @@ bool CDVBridgeGLES::PreparePlain(const Layer& base,
   }
   // Hades: named by its serial, as in PrepareConversion()
   dvbridge_render_set_picture(m_renderer, serial);
-  const bool drawn = dvbridge_render_plain(m_renderer, &bl.frame, &plain, view, width, height);
+  const bool drawn =
+      DrawConversion(again, serial, width, height,
+                     [&] { return dvbridge_render_plain(m_renderer, &bl.frame, &plain, view, width, height); });
   LogNotes();
   dvbridge_gl_frame_release(&bl);
+  if (repeat && drawn)
+    ++m_convertedForRepeat;
   if (!drawn)
   {
     m_convertDrawn = false;
@@ -3248,6 +3352,8 @@ bool CDVBridgeGLES::PreparePlain(const Layer& base,
   m_convertHeight = height;
   // (nothing of Dolby Vision for the player information)
   m_convertInfo = 0;
+  if (repeat)
+    return true;
   if (!m_plainMapped++)
     CLog::Log(LOGINFO,
               "DVBridge: an {} picture mapped to {}: {}x{}, its mastering display {} to {} cd/m2, "
@@ -3459,6 +3565,15 @@ bool CDVBridgeGLES::CopyConversion(unsigned int framebuffer,
   // failed has no matching packet in the player and cannot stand in for a later one.
   if (m_convertPath != m_convertRequest || (!m_convertDrawn && !m_convertCopied))
     return false;
+  // Hades: or it was drawn into that framebuffer already, at its place (SetConversionTarget())
+  if (m_convertAtOnce)
+  {
+    if (!m_convertDrawn || framebuffer != m_convertFramebuffer || shiftX || shiftY)
+      return false;
+    m_convertCopied = true;
+    CDVPlaybackInfo::presented.store(m_convertInfo);
+    return true;
+  }
   const pl_tex picture = m_renderer ? dvbridge_render_hdr10_last(m_renderer) : nullptr;
   if (!picture || !m_copier || width != m_convertWidth || height != m_convertHeight)
     return false;
@@ -3470,8 +3585,14 @@ bool CDVBridgeGLES::CopyConversion(unsigned int framebuffer,
   const dvbridge_gl_rect moved{place.x + shiftX, place.y + shiftY, place.width, place.height};
   // Hades: sharpened, where it is asked for (SetSharpness()); of this copy alone
   dvbridge_gl_copier_sharpen(m_copier, m_sharpness, m_sharpnessLuma.data());
+  // Hades: one kept as the pixels of the window is put there as it is; its place in the frame is its own (moved, it is
+  // kept as values: SetConversionTarget())
   const bool copied =
-      texture && dvbridge_gl_copy_moved(m_copier, texture, framebuffer, width, height, &place,
+      texture && m_convertCodes == 2
+          ? !shiftX && !shiftY &&
+                dvbridge_gl_copier_put(m_copier, texture, framebuffer, width, height, &place, area ? area : &moved,
+                                       true, &m_convertForm)
+      : texture && dvbridge_gl_copy_moved(m_copier, texture, framebuffer, width, height, &place,
                                         area ? area : &moved, shiftX, shiftY, true, limited);
   dvbridge_gl_copier_sharpen(m_copier, 0.0f, nullptr);
   if (!copied)
@@ -3488,7 +3609,8 @@ bool CDVBridgeGLES::ConversionPicture(unsigned int& texture,
                                       dvbridge_view& place) const
 {
   const pl_tex picture = m_renderer ? dvbridge_render_hdr10_last(m_renderer) : nullptr;
-  if (!picture || !m_gl)
+  // (Hades: not one kept as the pixels of the window: its values are not in it)
+  if (!picture || !m_gl || m_convertCodes == 2)
     return false;
   texture = pl_opengl_unwrap(m_gl->gpu, picture, nullptr, nullptr, nullptr);
   width = m_convertWidth;
@@ -3514,14 +3636,42 @@ void CDVBridgeGLES::LogConversion() const
                   ? "as SDR"
                   : "as HDR10",
               m_convertedFel, m_convertedReshaped, m_convertFailed);
+  if (m_convertedAtOnce)
+    CLog::Log(LOGINFO,
+              "DVBridge: {} of those pictures were drawn at once into the window, {} of them drawn again to be shown "
+              "again",
+              m_convertedAtOnce, m_convertedForRepeat);
 }
 
-void CDVBridgeGLES::SetConversionTarget(unsigned int framebuffer, bool limited, int codeBits)
+void CDVBridgeGLES::SetConversionTarget(unsigned int framebuffer, bool limited, int codeBits, bool form)
 {
   dvbridge_gl_copier_code_bits(m_copier, codeBits);
   if (!m_renderer)
     return;
   const int levels = dvbridge_gl_copy_levels(framebuffer);
+  m_convertFramebuffer = framebuffer;
+  // Hades: as the pixels of the window, where nothing needs their values (the sharpness, set before this, does), nor
+  // an upscaler's shaders draw them
+  dvbridge_gl_copy_form wanted{};
+  if (form && m_convertWay.Usable() && m_sharpness <= 0.0f && m_upscaler.method == DVBRIDGE_UPSCALE_OFF &&
+      dvbridge_gl_copier_form(m_copier, levels, limited, &wanted) &&
+      dvbridge_render_hdr10_form(m_renderer, &wanted, true))
+  {
+    if (m_convertCodes == 2 && wanted.levels == m_convertForm.levels && wanted.range == m_convertForm.range &&
+        wanted.noise == m_convertForm.noise)
+      return;
+    CLog::Log(LOGINFO, "DVBridge: pictures for output as HDR10 or SDR are made as the pixels of the window: {}, {} range{}",
+              levels > 0 ? std::to_string(levels + 1) + " levels" : std::string("floating point"),
+              limited ? "limited" : "full", wanted.noise ? ", dithered" : "");
+    m_convertForm = wanted;
+    m_convertWindowLevels = levels;
+    m_convertCodes = 2;
+    m_convertAtOnce = false;
+    m_convertWay.Restart();
+    m_convertSerial = 0;
+    return;
+  }
+  dvbridge_render_hdr10_form(m_renderer, nullptr, false);
   // (Hades: as values where the copy sharpens them: rounded once, after it)
   const int codes =
       dvbridge_render_hdr10_store(m_renderer, m_sharpness > 0.0f ? 0 : levels, limited) ? 1 : 0;
@@ -3536,6 +3686,7 @@ void CDVBridgeGLES::SetConversionTarget(unsigned int framebuffer, bool limited, 
                           : std::string("not one a picture is copied to"),
             limited ? "limited" : "full", m_sharpness > 0.0f ? "; sharpened as they are copied" : "");
   m_convertCodes = codes;
+  m_convertAtOnce = false;
   // a picture that is asked for again is drawn again, in this form
   m_convertSerial = 0;
 }

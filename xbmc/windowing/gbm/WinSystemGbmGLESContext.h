@@ -725,6 +725,14 @@ public:
   //! Hades: Dolby Vision may go out as HDR10+ in a video that starts now: the setting is on and the
   //! display takes HDR10+ (any thread): DVBRIDGE::ConversionEligibleForHDR10Plus()
   bool DVPlusPossible() const;
+  //! Hades: whether a picture of the conversion bridge may be made as the pixels of the window, or drawn at once into it
+  //! (DVConversionWay.h): not a view of a 3D picture nor one moved into the other eye, and with the same bytes
+  bool ConversionOfWindow(const CDVBridgeGLES::Layer& layer,
+                          const dvbridge_view& view,
+                          int shiftX,
+                          int shiftY) const;
+  //! Hades: whether the pictures of Dolby Vision rebuilt go out, or will, with HDR10+ measured from them
+  bool DVPlusMeasures() const;
   //! Hades: HDR10+ metadata can be sent to this display (its block, and the connector's HDR10PLUS_VSIF:
   //! HDR10PlusOutputVersion()), whatever the settings say; for a video with both Dolby Vision and HDR10+
   //! (DVBRIDGE::DualHdr10PlusFound())

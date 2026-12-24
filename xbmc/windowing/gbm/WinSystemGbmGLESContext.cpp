@@ -6337,6 +6337,28 @@ bool CWinSystemGbmGLESContext::DVPlusPossible() const
   return Hdr10PlusSettingOn(SettingsNow()) && HDR10PlusOutputVersion() >= 0;
 }
 
+bool CWinSystemGbmGLESContext::ConversionOfWindow(const CDVBridgeGLES::Layer& layer,
+                                                  const dvbridge_view& view,
+                                                  int shiftX,
+                                                  int shiftY) const
+{
+  return layer.stereo == 0 && m_stereoRole == KODI::UTILS::STEREO3D::Role::NONE && shiftX == 0 && shiftY == 0 &&
+         DVBRIDGE::DrawnAtOnceExact(view.src_x0, view.src_y0, view.src_x1, view.src_y1, view.dst_width,
+                                    view.dst_height);
+}
+
+bool CWinSystemGbmGLESContext::DVPlusMeasures() const
+{
+  if (m_dvConvertMapping.target == DVBRIDGE_HDR10_TARGET_SDR)
+    return false;
+  if (m_dvPlusOn >= 0 && !m_dvPlusRestart.load())
+    return m_dvPlusOn == 1;
+  // (the first picture of a video, before DVConversionHDR10Plus() decides it: the same decision)
+  return DVBRIDGE::RebuiltHdr10PlusSent(DVBRIDGE::RebuiltHdr10PlusOf(
+      DVBRIDGE::GetOutputChoice(), Hdr10PlusSettingOn(SettingsNow()), HDR10PlusOutputVersion() >= 0,
+      m_dvConvertMapping.enabled));
+}
+
 void CWinSystemGbmGLESContext::DVPlusEnd()
 {
   if (m_dvPlus && m_dvPlusOn == 1)
@@ -6950,9 +6972,6 @@ int CWinSystemGbmGLESContext::RenderDVConversion(const CDVBridgeGLES::Layer& lay
   // the graphics have nothing left for it)
   const bool sharpened = BridgeExtras(false, m_stereoLevel > 0 && m_convStep.Forced() < 0,
                                       ConversionPrimaries());
-  // Hades: kept in the form that the copy into the window needs (dvbridge_render_hdr10_store())
-  m_dvConvertBridge->SetConversionTarget(KODI::RENDERING::OutputFramebuffer(), UseLimitedColor(),
-                                         GetOutputCodeBits());
   // Hades: with the upscaler of the video, or none (BridgeUpscaler(): one that cannot be loaded is turned
   // off, and the picture is drawn without it; and none is left on the bridge from a video before). The
   // upscaler goes first where the GPU cannot keep up, never the fidelity of the picture: while it draws,
@@ -6961,6 +6980,10 @@ int CWinSystemGbmGLESContext::RenderDVConversion(const CDVBridgeGLES::Layer& lay
   // 85 % of a refresh or more), and the step-down begins again once it is off
   BridgeUpscaler();
   const bool upscaling = m_upscaleMethod.load(std::memory_order_relaxed) != 0;
+  // Hades: kept in the form that the copy into the window needs (dvbridge_render_hdr10_store()), or made as its
+  // pixels, or drawn at once into it (DVConversionWay.h): not one whose light is measured
+  m_dvConvertBridge->SetConversionTarget(KODI::RENDERING::OutputFramebuffer(), UseLimitedColor(), GetOutputCodeBits(),
+                                         ConversionOfWindow(layer, view, shiftX, shiftY) && !DVPlusMeasures());
   // Hades: ... and so with the sharpening, where the GPU has a timer (m_bridgeExtras)
   const bool apart = upscaling || (sharpened && GpuTimestampBits() > 0);
   if (m_convUpscaled && !apart)
@@ -7300,8 +7323,6 @@ int CWinSystemGbmGLESContext::RenderPlainMapping(const CDVBridgeGLES::Layer& lay
   m_dvConvertBridge->SetConversionMapping(WithFilmBlack(m_dvConvertMapping, layer.video));
   // Hades: sharpened as it is copied, where that is asked for (PictureSharpness()); and the colour set by hand (3.0)
   const bool extras = BridgeExtras(false, false, ConversionPrimaries(), true);
-  m_dvConvertBridge->SetConversionTarget(KODI::RENDERING::OutputFramebuffer(), UseLimitedColor(),
-                                         GetOutputCodeBits());
   // Hades: adapted to the display (an HDR10 target): what it costs, in the line of every 10 s
   const bool adapted = m_dvConvertMapping.enabled &&
                        m_dvConvertMapping.target == DVBRIDGE_HDR10_TARGET_HDR10;
@@ -7318,6 +7339,9 @@ int CWinSystemGbmGLESContext::RenderPlainMapping(const CDVBridgeGLES::Layer& lay
   }
   BridgeUpscaler();
   const bool upscaling = m_upscaleMethod.load(std::memory_order_relaxed) != 0;
+  // (Hades: at once into the window where it can be, as RenderDVConversion())
+  m_dvConvertBridge->SetConversionTarget(KODI::RENDERING::OutputFramebuffer(), UseLimitedColor(), GetOutputCodeBits(),
+                                         ConversionOfWindow(layer, view, shiftX, shiftY));
   // HDR10 adaptation and the upscaler draw the same picture. Share one timer
   // so a slow upscaler can be turned off without turning off the mapping.
   // (Hades: and the sharpening, which goes before the upscaler: m_bridgeExtras)

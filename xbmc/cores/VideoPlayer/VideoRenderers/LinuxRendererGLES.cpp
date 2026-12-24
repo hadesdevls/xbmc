@@ -2676,6 +2676,9 @@ void CLinuxRendererGLES::AddVideoPicture(const VideoPicture &picture, int index)
   if (serial == 0)
     serial = ++serials;
   buf.doviSerial = serial;
+  // Hades: one that cannot be rebuilt has the picture before it shown again: that one is then kept
+  if (m_dvConvert && dvbridge_map_color_refused(picture.doviMetadata.Data(), picture.doviMetadata.Size()))
+    CDVBridgeGLES::ConversionWillRefuse(serial);
   // (DVD_TIME_BASE units, which are those of doviSourcePts: microseconds)
   buf.doviDuration = picture.iDuration > 0 ? picture.iDuration : 0.0;
   buf.doviMeasured = picture.doviMeasured;

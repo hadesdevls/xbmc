@@ -10,6 +10,7 @@
  */
 #pragma once
 
+#include "DVConversionWay.h"
 #include "cores/VideoPlayer/DVDCodecs/Video/DVMetadataBuffer.h"
 #include "utils/DVBridgeDiagnosticState.h"
 
@@ -17,6 +18,7 @@
 #include <atomic>
 #include <cstddef>
 #include <cstdint>
+#include <functional>
 #include <string>
 #include <utility>
 #include <vector>
@@ -746,7 +748,13 @@ public:
   //! InitializeConversion(). Into a 10-bit window in full range the picture is kept as its codes. A
   //! picture that was drawn in the other form is drawn again. codeBits: the bits of the codes that
   //! a floating-point window becomes (CWinSystemBase::GetOutputCodeBits()), for its limited range.
-  void SetConversionTarget(unsigned int framebuffer, bool limited, int codeBits);
+  //! \param form whether the pictures may be kept as the pixels of that framebuffer, dithered and in its range, or
+  //!        drawn into it at once (DVConversionWay.h): not where something reads their values or shows them moved from
+  //!        their place, nor where the bytes would not be the same (DVBRIDGE::DrawnAtOnceExact())
+  void SetConversionTarget(unsigned int framebuffer, bool limited, int codeBits, bool form = false);
+  //! Hades: a picture given to the renderer, of that serial, whose Dolby Vision metadata refuse to be mapped or are
+  //! not there: the picture before it is shown again in its place, so it is kept (any thread)
+  static void ConversionWillRefuse(unsigned int serial) { m_convertRefused.store(serial, std::memory_order_relaxed); }
   //! The mapping to the display of the pictures that follow (dvbridge_render_hdr10_mapping()),
   //! after InitializeConversion(). A picture that was drawn with another one is drawn again.
   void SetConversionMapping(const dvbridge_hdr10_mapping& mapping);
@@ -1042,8 +1050,33 @@ private:
   unsigned int m_convertedReshaped = 0; //!< ... of them composed by libplacebo's reshaping
   dvbridge_hdr10_mapping m_convertMapping{}; //!< see SetConversionMapping()
   bool m_convertMappingSet = false;
-  //! Hades: the pictures are kept as 10-bit codes (SetConversionTarget()); -1 before it is told
+  //! Hades: the pictures are kept as 10-bit codes (SetConversionTarget()); -1 before it is told, 2 in the form of
+  //! the window (m_convertForm)
   int m_convertCodes = -1;
+  dvbridge_gl_copy_form m_convertForm{};
+  //! ... and drawn at once into it: how the next one is, that framebuffer, and whether the last one was, with the
+  //! pictures drawn so and those drawn again because they were shown again
+  bool DrawConversion(bool again,
+                      unsigned int serial,
+                      int width,
+                      int height,
+                      const std::function<bool()>& draw);
+  pl_tex WrapOutput(unsigned int framebuffer, int width, int height);
+  void ForgetOutputs();
+  DVBRIDGE::CConversionWay m_convertWay;
+  static inline std::atomic<unsigned int> m_convertRefused{0};
+  unsigned int m_convertFramebuffer = 0;
+  int m_convertWindowLevels = 0;
+  bool m_convertAtOnce = false;
+  unsigned int m_convertedAtOnce = 0;
+  unsigned int m_convertedForRepeat = 0;
+  struct Output
+  {
+    unsigned int framebuffer;
+    int width, height, levels;
+    pl_tex texture;
+  };
+  std::vector<Output> m_outputs;
   //! Hades: a mapping to SDR was asked for and the renderer did not take it: nothing is drawn
   bool m_convertSdrRefused = false;
   unsigned m_convertInfo = 0; //!< CDVPlaybackInfo of the last picture that was reconstructed
