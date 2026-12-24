@@ -87,6 +87,7 @@ set(HEADERS AspectRatio.h
             GUIAction.h
             GUIAudioManager.h
             GUIBaseContainer.h
+            GUIBarPlace.h
             GUIBorderedImage.h
             GUIButtonControl.h
             GUIColorButtonControl.h

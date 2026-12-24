@@ -82,6 +82,8 @@ public:
   void SetInfo(int iInfo);
   void SetPercentage(float iPercent, RangeSelector selector = RangeSelectorLower, bool updateCurrent = false);
   float GetPercentage(RangeSelector selector = RangeSelectorLower) const;
+  //! Hades: a percentage with a fraction, at the pixel nearest to it (GUIBarPlace.h)
+  void SetPlace(float percent);
   void SetIntValue(int iValue, RangeSelector selector = RangeSelectorLower, bool updateCurrent = false);
   int GetIntValue(RangeSelector selector = RangeSelectorLower) const;
   void SetFloatValue(float fValue, RangeSelector selector = RangeSelectorLower, bool updateCurrent = false);

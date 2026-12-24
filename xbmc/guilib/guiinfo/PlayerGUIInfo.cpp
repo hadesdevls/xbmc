@@ -44,6 +44,7 @@
 #include "video/dialogs/GUIDialogVideoSettings.h"
 #endif
 
+#include <algorithm>
 #include <charconv>
 #include <chrono>
 #include <cmath>
@@ -134,6 +135,29 @@ float CPlayerGUIInfo::GetSeekPercent() const
       fPercentPlayTime + fPercentPerSecond * m_appPlayer->GetSeekHandler().GetSeekSize();
   fPercent = std::max(0.0f, std::min(fPercent, 100.0f));
   return fPercent;
+}
+
+std::optional<float> CPlayerGUIInfo::GetPercent(int info) const
+{
+  switch (info)
+  {
+    case PLAYER_PROGRESS:
+      return g_application.GetPercentage();
+    case PLAYER_PROGRESS_CACHE:
+      return g_application.GetCachePercentage();
+    case PLAYER_SEEKBAR:
+    {
+      // where a seek that is still being chosen will go
+      const float percent = g_application.GetPercentage();
+      const int seek = m_appPlayer->GetSeekHandler().GetSeekSize();
+      const double total = g_application.GetTotalTime();
+      if (seek == 0 || total <= 0.0)
+        return percent;
+      return std::clamp(percent + static_cast<float>(100.0 * seek / total), 0.0f, 100.0f);
+    }
+    default:
+      return std::nullopt;
+  }
 }
 
 std::string CPlayerGUIInfo::GetCurrentPlayTime(TIME_FORMAT format) const

@@ -17,6 +17,7 @@
 #include <atomic>
 #include <ctime>
 #include <memory>
+#include <optional>
 #include <utility>
 #include <vector>
 
@@ -65,6 +66,13 @@ public:
   void SetShowInfo(bool showinfo);
   bool GetShowInfo() const { return m_playerShowInfo; }
   bool ToggleShowInfo();
+
+  /*!
+   * \brief Hades: a place of the playback in percent, not rounded to a whole one
+   * \param info PLAYER_PROGRESS, PLAYER_PROGRESS_CACHE or PLAYER_SEEKBAR
+   * \return nothing for any other
+   */
+  std::optional<float> GetPercent(int info) const;
 
 private:
   int GetTotalPlayTime() const;

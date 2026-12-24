@@ -15,6 +15,7 @@
 #include "application/ApplicationPlayer.h"
 #include "guilib/GUIComponent.h"
 #include "guilib/GUIMessage.h"
+#include "guilib/GUISliderControl.h"
 #include "guilib/guiinfo/GUIInfoLabels.h"
 
 #include <cmath>
@@ -65,9 +66,13 @@ void CGUIDialogSeekBar::FrameMove()
     return;
   }
 
-  int progress = GetProgress();
-  if (progress != m_lastProgress)
-    CONTROL_SELECT_ITEM(POPUP_SEEK_PROGRESS, m_lastProgress = progress);
+  // Hades: a slider goes on by pixels. A message carries whole percents, for any other control of a skin
+  const float progress =
+      CServiceBroker::GetGUI()->GetInfoManager().GetPlayerPercent(PLAYER_SEEKBAR).value_or(0.0f);
+  if (auto* slider = dynamic_cast<CGUISliderControl*>(GetControl(POPUP_SEEK_PROGRESS)))
+    slider->SetPlace(progress);
+  else if (const int percent = static_cast<int>(std::lrintf(progress)); percent != m_lastProgress)
+    CONTROL_SELECT_ITEM(POPUP_SEEK_PROGRESS, m_lastProgress = percent);
 
   int epgEventProgress = GetEpgEventProgress();
   if (epgEventProgress != m_lastEpgEventProgress)
@@ -78,22 +83,6 @@ void CGUIDialogSeekBar::FrameMove()
     CONTROL_SELECT_ITEM(POPUP_SEEK_TIMESHIFT_PROGRESS, m_lastTimeshiftProgress = timeshiftProgress);
 
   CGUIDialog::FrameMove();
-}
-
-int CGUIDialogSeekBar::GetProgress() const
-{
-  const CGUIInfoManager& infoMgr = CServiceBroker::GetGUI()->GetInfoManager();
-
-  int progress = 0;
-
-  const auto& components = CServiceBroker::GetAppComponents();
-  const auto appPlayer = components.GetComponent<CApplicationPlayer>();
-  if (appPlayer->GetSeekHandler().GetSeekSize() != 0)
-    infoMgr.GetInt(progress, PLAYER_SEEKBAR, INFO::DEFAULT_CONTEXT);
-  else
-    infoMgr.GetInt(progress, PLAYER_PROGRESS, INFO::DEFAULT_CONTEXT);
-
-  return progress;
 }
 
 int CGUIDialogSeekBar::GetEpgEventProgress() const

@@ -8,6 +8,7 @@
 
 #include "GUISliderControl.h"
 
+#include "GUIBarPlace.h"
 #include "GUIComponent.h"
 #include "GUIInfoManager.h"
 #include "GUIWindowManager.h"
@@ -24,7 +25,8 @@
 using namespace KODI;
 
 static const SliderAction actions[] = {
-    {"seek", "PlayerControl(SeekPercentage({:2f}))", PLAYER_PROGRESS, false},
+    // Hades: at once where the steps chosen so far will go, as the time beside it and the bar of a skin (401)
+    {"seek", "PlayerControl(SeekPercentage({:2f}))", PLAYER_SEEKBAR, false},
     {"pvr.seek", "PVR.SeekPercentage({:2f})", PVR_TIMESHIFT_PROGRESS_PLAY_POS, false},
     {"volume", "SetVolume({:2f})", PLAYER_VOLUME, true}};
 
@@ -113,13 +115,18 @@ void CGUISliderControl::Process(unsigned int currentTime, CDirtyRegionList &dirt
       !IsDisabled() ? m_guiBackground.get() : m_guiBackgroundDisabled.get();
 
   dirty |= guiBackground->SetPosition(m_posX, m_posY);
-  int infoCode = m_iInfoCode;
-  if (m_action && (!m_dragging || m_action->fireOnDrag))
-    infoCode = m_action->infoCode;
+  // Hades: while it is dragged, a slider that acts once it is let go stays where the pointer has it
+  int infoCode = m_action ? m_action->infoCode : m_iInfoCode;
+  if (m_dragging && m_action && !m_action->fireOnDrag)
+    infoCode = 0;
   if (infoCode)
   {
+    const CGUIInfoManager& infoManager = CServiceBroker::GetGUI()->GetInfoManager();
     int val;
-    if (CServiceBroker::GetGUI()->GetInfoManager().GetInt(val, infoCode, INFO::DEFAULT_CONTEXT))
+    if (const auto percent = infoManager.GetPlayerPercent(infoCode);
+        percent && m_iType == SLIDER_CONTROL_TYPE_PERCENTAGE)
+      SetPlace(*percent);
+    else if (infoManager.GetInt(val, infoCode, INFO::DEFAULT_CONTEXT))
       SetIntValue(val);
   }
 
@@ -458,6 +465,11 @@ void CGUISliderControl::SetPercentage(float percent, RangeSelector selector /* =
     MarkDirtyRegion();
 }
 
+void CGUISliderControl::SetPlace(float percent)
+{
+  SetPercentage(KODI::GUILIB::BarPlace(percent, m_orientation == HORIZONTAL ? m_width : m_height));
+}
+
 float CGUISliderControl::GetPercentage(RangeSelector selector /* = RangeSelectorLower */) const
 {
   return m_percentValues[selector];
@@ -611,6 +623,7 @@ void CGUISliderControl::DynamicResourceAlloc(bool bOnOff)
 
 void CGUISliderControl::AllocResources()
 {
+  m_dragging = false; // Hades: a window can close with the pointer still on it
   CGUIControl::AllocResources();
   m_guiBackground->AllocResources();
   m_guiBackgroundDisabled->AllocResources();

@@ -18,6 +18,7 @@
 #include <functional>
 #include <map>
 #include <memory>
+#include <optional>
 #include <set>
 #include <string>
 #include <string_view>
@@ -104,6 +105,11 @@ public:
   std::string GetImage(int info, int contextWindow, std::string* fallback = nullptr);
   bool GetInt(int& value, int info, int contextWindow, const CGUIListItem* item = nullptr) const;
   bool GetBool(int condition, int contextWindow, const CGUIListItem* item = nullptr);
+  /*! \brief Hades: a place of the playback for a bar, not rounded to a whole percent
+   \return nothing where the info is not one: GetInt() has it
+   \sa CPlayerGUIInfo::GetPercent
+   */
+  std::optional<float> GetPlayerPercent(int info) const;
 
   std::string GetItemLabel(const CFileItem* item,
                            int contextWindow,

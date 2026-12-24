@@ -129,6 +129,7 @@ public:
    * @return The player guiinfo provider.
    */
   CPlayerGUIInfo& GetPlayerInfoProvider() { return m_playerGUIInfo; }
+  const CPlayerGUIInfo& GetPlayerInfoProvider() const { return m_playerGUIInfo; }
 
   /*!
    * @brief Get the system guiinfo provider.

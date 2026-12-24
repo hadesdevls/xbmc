@@ -12394,6 +12394,11 @@ bool CGUIInfoManager::GetInt(int& value,
       { return m_infoProviders.GetInt(value, currentFile, contextWindow, CGUIInfo(info)); });
 }
 
+std::optional<float> CGUIInfoManager::GetPlayerPercent(int info) const
+{
+  return m_infoProviders.GetPlayerInfoProvider().GetPercent(info);
+}
+
 INFO::InfoPtr CGUIInfoManager::Register(const std::string& expression, int context)
 {
   std::string condition(CGUIInfoLabel::ReplaceLocalize(expression));

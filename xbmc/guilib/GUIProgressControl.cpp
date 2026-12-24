@@ -8,6 +8,7 @@
 
 #include "GUIProgressControl.h"
 
+#include "GUIBarPlace.h"
 #include "GUIInfoManager.h"
 #include "GUIListItem.h"
 #include "GUIMessage.h"
@@ -342,16 +343,21 @@ void CGUIProgressControl::UpdateInfo(const CGUIListItem *item)
 {
   if (!IsDisabled())
   {
-    if (m_iInfoCode)
+    const CGUIInfoManager& infoManager = CServiceBroker::GetGUI()->GetInfoManager();
+    if (const auto percent = infoManager.GetPlayerPercent(m_iInfoCode))
+      m_fPercent = KODI::GUILIB::BarPlace(*percent, m_width);
+    else if (m_iInfoCode)
     {
       int value;
-      if (CServiceBroker::GetGUI()->GetInfoManager().GetInt(value, m_iInfoCode, m_parentID, item))
+      if (infoManager.GetInt(value, m_iInfoCode, m_parentID, item))
         m_fPercent = std::max(0.0f, std::min(static_cast<float>(value), 100.0f));
     }
-    if (m_iInfoCode2)
+    if (const auto percent = infoManager.GetPlayerPercent(m_iInfoCode2))
+      m_fPercent2 = KODI::GUILIB::BarPlace(*percent, m_width);
+    else if (m_iInfoCode2)
     {
       int value;
-      if (CServiceBroker::GetGUI()->GetInfoManager().GetInt(value, m_iInfoCode2, m_parentID, item))
+      if (infoManager.GetInt(value, m_iInfoCode2, m_parentID, item))
         m_fPercent2 = std::max(0.0f, std::min(static_cast<float>(value), 100.0f));
     }
   }

@@ -18,7 +18,6 @@ public:
   bool OnMessage(CGUIMessage& message) override;
   void FrameMove() override;
 private:
-  int GetProgress() const;
   int GetEpgEventProgress() const;
   int GetTimeshiftProgress() const;
 
