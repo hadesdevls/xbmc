@@ -59,6 +59,8 @@ protected:
 #ifdef HAVE_DVBRIDGE
   bool RenderDVBridge(int idx) override;
   bool CanRenderDVBridge(const VideoPicture& picture) const override;
+  int RenderDVConversion(int idx) override;
+  bool CanConvertDV(const VideoPicture& picture) const override;
   //! Where the picture goes in the 3840x2160 transport raster; false when it cannot be drawn
   //! natively (zoom, stretch, a shift out of the raster). Render thread.
   bool DVGeometry(dvbridge_geometry& geometry) const;
