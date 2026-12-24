@@ -9,6 +9,7 @@
 #pragma once
 
 #include "ICodec.h"
+#include "PcmFrameConverter.h"
 #include "cores/VideoPlayer/DVDCodecs/Audio/DVDAudioCodec.h"
 #include "cores/VideoPlayer/DVDDemuxers/DVDDemux.h"
 #include "cores/VideoPlayer/DVDInputStreams/DVDInputStream.h"
@@ -96,10 +97,10 @@ private:
   bool m_bInited{false};
   bool m_bCanSeek{false};
 
-  std::unique_ptr<ActiveAE::IAEResample> m_pResampler;
+  //! \brief Hades: the frames of the stream as samples of m_format, each by its own format
+  CPcmFrameConverter m_converter;
   DVDAudioFrame m_audioFrame{};
-  int m_planes{0};
-  bool m_needConvert{false};
+  const uint8_t* m_decoded{nullptr}; //!< what is left to read of the frame: m_nDecodedLen bytes
   AEAudioFormat m_srcFormat{};
   int m_channels{0};
 
