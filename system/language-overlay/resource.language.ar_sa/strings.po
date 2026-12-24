@@ -219,6 +219,18 @@ msgctxt "#13483"
 msgid "8 bit"
 msgstr "8 بت"
 
+msgctxt "#13484"
+msgid "Choose playlist ..."
+msgstr "اختيار قائمة التشغيل ..."
+
+msgctxt "#13485"
+msgid "and Save"
+msgstr "وحفظها"
+
+msgctxt "#13486"
+msgid "and Play"
+msgstr "وتشغيلها"
+
 msgctxt "#13518"
 msgid "When the speed change exceeds this threshold, a pitch-correction filter will be applied. This avoids the \"chipmunk voices\" that normally result from speeding up a video"
 msgstr "عندما يتجاوز تغيّر السرعة هذا الحد، سيُطبَّق مرشح لتصحيح طبقة الصوت. وهذا يتجنب \"أصوات السناجب\" التي تنتج عادةً عن تسريع الفيديو"
@@ -1399,6 +1411,34 @@ msgctxt "#40051"
 msgid "This playlist is still in use by another movie version and could not be reassigned."
 msgstr "قائمة التشغيل هذه ما زالت قيد الاستخدام من إصدار فيلم آخر وتعذرت إعادة تعيينها."
 
+msgctxt "#40052"
+msgid "Assign a playlist to this extra?"
+msgstr "هل تريد تعيين قائمة تشغيل لهذا المحتوى الإضافي؟"
+
+msgctxt "#40053"
+msgid "Add an extra from this disc?"
+msgstr "هل تريد إضافة محتوى إضافي من هذا القرص؟"
+
+msgctxt "#40054"
+msgid "Choose a playlist from this disc?"
+msgstr "هل تريد اختيار قائمة تشغيل من هذا القرص؟"
+
+msgctxt "#40055"
+msgid "This playlist already belongs to this movie."
+msgstr "قائمة التشغيل هذه تابعة لهذا الفيلم بالفعل."
+
+msgctxt "#40056"
+msgid "The selected playlist is already assigned to another extra. Reassign it?"
+msgstr "قائمة التشغيل المحددة معيّنة بالفعل لمحتوى إضافي آخر. هل تريد إعادة تعيينها؟"
+
+msgctxt "#40057"
+msgid "Manage extras"
+msgstr "إدارة المحتوى الإضافي"
+
+msgctxt "#40058"
+msgid "Add another extra from this disc?"
+msgstr "هل تريد إضافة محتوى إضافي آخر من هذا القرص؟"
+
 msgctxt "#40202"
 msgid "Ignore different video versions on scan"
 msgstr "تجاهل الإصدارات المختلفة من الفيديو عند الفحص"
@@ -1582,6 +1622,78 @@ msgstr "إصدار الذكرى الأربعين"
 msgctxt "#40436"
 msgid "50th Anniversary Edition"
 msgstr "إصدار الذكرى الخمسين"
+
+msgctxt "#40500"
+msgid "Deleted scenes"
+msgstr "مشاهد محذوفة"
+
+msgctxt "#40501"
+msgid "Music videos"
+msgstr "فيديوهات موسيقية"
+
+msgctxt "#40502"
+msgid "Sing-alongs"
+msgstr "أغانٍ للترديد"
+
+msgctxt "#40503"
+msgid "Trailers"
+msgstr "مقاطع دعائية"
+
+msgctxt "#40504"
+msgid "Commercials"
+msgstr "إعلانات تجارية"
+
+msgctxt "#40505"
+msgid "Promos"
+msgstr "مواد ترويجية"
+
+msgctxt "#40506"
+msgid "Behind the scenes"
+msgstr "خلف الكواليس"
+
+msgctxt "#40507"
+msgid "Cast"
+msgstr "طاقم التمثيل"
+
+msgctxt "#40508"
+msgid "Play all"
+msgstr "تشغيل الكل"
+
+msgctxt "#40700"
+msgid "Deleted scene: {0:s}"
+msgstr "مشهد محذوف: {0:s}"
+
+msgctxt "#40701"
+msgid "Music video: {0:s}"
+msgstr "فيديو موسيقي: {0:s}"
+
+msgctxt "#40702"
+msgid "Sing-along: {0:s}"
+msgstr "أغنية للترديد: {0:s}"
+
+msgctxt "#40703"
+msgid "Trailer: {0:s}"
+msgstr "مقطع دعائي: {0:s}"
+
+msgctxt "#40704"
+msgid "Commercial: {0:s}"
+msgstr "إعلان تجاري: {0:s}"
+
+msgctxt "#40705"
+msgid "Promo: {0:s}"
+msgstr "مادة ترويجية: {0:s}"
+
+msgctxt "#40706"
+msgid "Behind the scenes: {0:s}"
+msgstr "خلف الكواليس: {0:s}"
+
+msgctxt "#40707"
+msgid "Cast: {0:s}"
+msgstr "طاقم التمثيل: {0:s}"
+
+msgctxt "#40708"
+msgid "{0:s} (play all)"
+msgstr "{0:s} (تشغيل الكل)"
 
 msgctxt "#40801"
 msgid "Confirm file deletion"
@@ -1810,6 +1922,106 @@ msgstr "كلاهما يعطي الصورة نفسها مع هذا الفيديو
 msgctxt "#65938"
 msgid "The video is as it was before."
 msgstr "الفيديو كما كان من قبل."
+
+msgctxt "#66000"
+msgid "Show on Home"
+msgstr "إظهار في الشاشة الرئيسية"
+
+msgctxt "#66001"
+msgid "Remove from Home"
+msgstr "إزالة من الشاشة الرئيسية"
+
+msgctxt "#66002"
+msgid "Use in Hades search"
+msgstr "استخدام في بحث Hades"
+
+msgctxt "#66003"
+msgid "Stop using in Hades search"
+msgstr "إيقاف استخدامه في بحث Hades"
+
+msgctxt "#66004"
+msgid "Use this folder"
+msgstr "استخدم هذا المجلد"
+
+msgctxt "#66005"
+msgid "Show a folder of an add-on on Home"
+msgstr "إظهار مجلد إضافة في الشاشة الرئيسية"
+
+msgctxt "#66006"
+msgid "Use an add-on in Hades search"
+msgstr "استخدام إضافة في بحث Hades"
+
+msgctxt "#66007"
+msgid "Row of titles"
+msgstr "صف من العناوين"
+
+msgctxt "#66008"
+msgid "Shortcut"
+msgstr "اختصار"
+
+msgctxt "#66009"
+msgid "The add-on is taking longer than usual"
+msgstr "تستغرق الإضافة وقتًا أطول من المعتاد"
+
+msgctxt "#66010"
+msgid "The add-on did not answer"
+msgstr "لم تستجب الإضافة"
+
+msgctxt "#66011"
+msgid "There is nothing here now"
+msgstr "لا يوجد شيء هنا الآن"
+
+msgctxt "#66012"
+msgid "Removed"
+msgstr "تمت الإزالة"
+
+msgctxt "#66013"
+msgid "Search in the add-on"
+msgstr "البحث في الإضافة"
+
+msgctxt "#66014"
+msgid "See all"
+msgstr "عرض الكل"
+
+msgctxt "#66015"
+msgid "Try again"
+msgstr "حاول مجددًا"
+
+msgctxt "#66016"
+msgid "The first search opens in the add-on. The next ones show their results here."
+msgstr "يُفتح البحث الأول في الإضافة. أما ما يليه فتظهر نتائجه هنا."
+
+msgctxt "#66017"
+msgid "This folder has no search box. It only opens."
+msgstr "ليس في هذا المجلد مربع بحث. إنه يُفتح فقط."
+
+msgctxt "#66018"
+msgid "This folder asks what to search. Add it to Hades search instead."
+msgstr "يسأل هذا المجلد عمّا تبحث عنه. أضفه إلى بحث Hades بدلًا من ذلك."
+
+msgctxt "#66019"
+msgid "Choose the entry that asks what to search"
+msgstr "اختر المدخل الذي يسأل عمّا تبحث عنه"
+
+msgctxt "#66020"
+msgid "It could not be saved"
+msgstr "تعذّر الحفظ"
+
+msgctxt "#66021"
+msgid "Added to Home"
+msgstr "أُضيف للرئيسية"
+
+msgctxt "#66022"
+msgid "Added to Hades search"
+msgstr "تمت الإضافة إلى بحث Hades"
+
+msgctxt "#66050"
+msgid "Play the clip of moving photos"
+msgstr "تشغيل مقطع الصور المتحركة"
+
+msgctxt "#66051"
+msgid "Many phones save a clip of a few seconds with a photo (Live Photo, Motion Photo). When you look at your photos one by one, the clip plays once, with its sound. A slideshow shows the photo only. When disabled, the clip never plays, and the video of a Live Photo is listed beside its photo."
+msgstr "تحفظ كثير من الهواتف مع الصورة مقطعًا من بضع ثوانٍ (Live Photo، Motion Photo). عند تصفح صورك واحدة تلو الأخرى يُشغَّل المقطع مرة واحدة بصوته. أما عرض الشرائح فيعرض الصورة فقط. عند التعطيل لا يُشغَّل المقطع أبدًا، ويُدرج فيديو Live Photo بجانب صورته."
 
 msgctxt "#66100"
 msgid "This device"
@@ -2091,6 +2303,3006 @@ msgctxt "#66262"
 msgid "Which system? Hades stays in {0} s"
 msgstr "أي نظام؟ يبقى Hades خلال {0} ث"
 
+msgctxt "#66300"
+msgid "Hades in your browser"
+msgstr "Hades في متصفحك"
+
+msgctxt "#66301"
+msgid "Controls this TV from a phone, a tablet or a computer with its browser, without installing anything. Nobody gets in until you let them in here. While it is on, this system answers on port 8420 of your home network; while it is off, nothing does. With the firewall set to Public, no phone can reach it."
+msgstr "يتحكم في هذا التلفزيون من هاتف أو جهاز لوحي أو حاسوب عبر متصفحه، دون تثبيت أي شيء. لا يدخل أحد قبل أن تسمح له هنا. أثناء تشغيله يستجيب هذا النظام على المنفذ 8420 في شبكتك المنزلية؛ وأثناء إيقافه لا يستجيب أي شيء. وعند ضبط جدار الحماية على 'عامة' لا يمكن لأي هاتف الوصول إليه."
+
+msgctxt "#66302"
+msgid "Let a phone in"
+msgstr "السماح لهاتف بالدخول"
+
+msgctxt "#66303"
+msgid "Shows a code for the phone's camera, and then asks here what that phone may do. You can take the permission away at any time."
+msgstr "يعرض رمزًا لكاميرا الهاتف، ثم يسأل هنا عمّا يُسمح لذلك الهاتف بفعله. يمكنك سحب الإذن في أي وقت."
+
+msgctxt "#66304"
+msgid "Phones that can control this TV"
+msgstr "الهواتف التي يمكنها التحكم في هذا التلفزيون"
+
+msgctxt "#66305"
+msgid "What each phone may do, its name and when it was last used. One that you remove can do nothing from that moment."
+msgstr "ما يُسمح لكل هاتف بفعله، واسمه، ووقت آخر استخدام له. الهاتف الذي تزيله لا يستطيع فعل شيء منذ تلك اللحظة."
+
+msgctxt "#66306"
+msgid "Hades in your browser could not be turned on"
+msgstr "تعذّر تشغيل 'Hades في متصفحك'"
+
+msgctxt "#66307"
+msgid "The part of the system that answers phones did not start. Restart the system and try again; the log of Kodi says why."
+msgstr "لم يبدأ الجزء من النظام الذي يستجيب للهواتف. أعد تشغيل النظام وحاول مجددًا؛ وسجل Kodi يذكر السبب."
+
+msgctxt "#66308"
+msgid "Point the camera of your phone at the code"
+msgstr "وجّه كاميرا هاتفك إلى الرمز"
+
+msgctxt "#66309"
+msgid "Or write this address in its browser:"
+msgstr "أو اكتب هذا العنوان في متصفحه:"
+
+msgctxt "#66310"
+msgid "Time left:"
+msgstr "الوقت المتبقي:"
+
+msgctxt "#66311"
+msgid "This PC has no network. Connect it to the one of your phone first."
+msgstr "ليس لهذا الحاسوب شبكة. صِله أولًا بالشبكة التي يتصل بها هاتفك."
+
+msgctxt "#66312"
+msgid "Guest"
+msgstr "ضيف"
+
+msgctxt "#66313"
+msgid "Remote control"
+msgstr "جهاز تحكم عن بُعد"
+
+msgctxt "#66314"
+msgid "Picture and sound"
+msgstr "الصورة والصوت"
+
+msgctxt "#66315"
+msgid "Administer"
+msgstr "إدارة"
+
+msgctxt "#66316"
+msgid "Only for today. Sees what is playing, pauses it, changes the volume and proposes a film."
+msgstr "لهذا اليوم فقط. يرى ما يُشغَّل، ويوقفه مؤقتًا، ويغيّر مستوى الصوت، ويقترح فيلمًا."
+
+msgctxt "#66317"
+msgid "Uses the whole TV: moves around it, plays, searches and writes. It does not get into the settings or set up add-ons."
+msgstr "يستخدم التلفزيون كله: يتنقل فيه ويشغّل ويبحث ويكتب. لا يدخل إلى الإعدادات ولا يهيئ الإضافات."
+
+msgctxt "#66318"
+msgid "The same as the remote control, and it also adjusts the picture and the sound."
+msgstr "مثل جهاز التحكم عن بُعد، ويضبط أيضًا الصورة والصوت."
+
+msgctxt "#66319"
+msgid "All of it, and also the settings, the add-ons and the files. Only for your own phone."
+msgstr "كل ذلك، وكذلك الإعدادات والإضافات والملفات. لهاتفك أنت فقط."
+
+msgctxt "#66320"
+msgid "{0:s} wants to control this TV"
+msgstr "{0:s} يريد التحكم في هذا التلفزيون"
+
+msgctxt "#66321"
+msgid "A phone"
+msgstr "هاتف"
+
+msgctxt "#66322"
+msgid "The phone has to show this same number. If it does not, say no."
+msgstr "يجب أن يعرض الهاتف هذا الرقم نفسه. إن لم يعرضه فأجب بالرفض."
+
+msgctxt "#66323"
+msgid "No, do not let it in"
+msgstr "لا، لا تسمح له بالدخول"
+
+msgctxt "#66324"
+msgid "{0:s} can now control this TV"
+msgstr "يمكن لـ {0:s} الآن التحكم في هذا التلفزيون"
+
+msgctxt "#66325"
+msgid "To change what it may do, or to take it away: Settings > Services > Control > Phones that can control this TV"
+msgstr "لتغيير ما يُسمح له بفعله، أو لسحب الإذن: الإعدادات > الخدمات > التحكم > الهواتف التي يمكنها التحكم في هذا التلفزيون"
+
+msgctxt "#66326"
+msgid "No phone got in: the time ran out, or the phone went away"
+msgstr "لم يدخل أي هاتف: انتهى الوقت، أو انصرف الهاتف"
+
+msgctxt "#66327"
+msgid "Another code"
+msgstr "رمز آخر"
+
+msgctxt "#66328"
+msgid "This phone wrote the address instead of reading the code: compare the number well."
+msgstr "كتب هذا الهاتف العنوان بدلًا من قراءة الرمز: قارن الرقم بدقة."
+
+msgctxt "#66329"
+msgid "No phone can control this TV yet"
+msgstr "لا يوجد بعد هاتف يمكنه التحكم في هذا التلفزيون"
+
+msgctxt "#66330"
+msgid "What it may do"
+msgstr "ما يُسمح له بفعله"
+
+msgctxt "#66332"
+msgid "Remove this phone"
+msgstr "إزالة هذا الهاتف"
+
+msgctxt "#66333"
+msgid "Remove all of them"
+msgstr "إزالتها كلها"
+
+msgctxt "#66334"
+msgid "last used {0:s}"
+msgstr "آخر استخدام {0:s}"
+
+msgctxt "#66336"
+msgid "until {0:s}"
+msgstr "حتى {0:s}"
+
+msgctxt "#66337"
+msgid "It can do nothing until you let it in again"
+msgstr "لن يستطيع فعل شيء حتى تسمح له بالدخول من جديد"
+
+msgctxt "#66338"
+msgid "None of them will be able to control this TV until you let them in again."
+msgstr "لن يتمكن أي منها من التحكم في هذا التلفزيون حتى تسمح له بالدخول من جديد."
+
+msgctxt "#66339"
+msgid "Nothing changes, and that phone cannot do anything."
+msgstr "لا يتغير شيء، ولا يستطيع ذلك الهاتف فعل أي شيء."
+
+msgctxt "#66340"
+msgid "This phone may not install or set up add-ons"
+msgstr "لا يجوز لهذا الهاتف تثبيت الإضافات أو تهيئتها"
+
+msgctxt "#66341"
+msgid "That permission can only be given on the TV, with its remote control"
+msgstr "لا يُمنح هذا الإذن إلا على التلفزيون، باستخدام جهاز التحكم عن بُعد الخاص به"
+
+msgctxt "#66342"
+msgid "Does the picture look right?"
+msgstr "هل تبدو الصورة سليمة؟"
+
+msgctxt "#66343"
+msgid "If nobody says so in 15 seconds, it goes back to how it was."
+msgstr "إن لم يقل أحد ذلك خلال 15 ثانية، فستعود إلى ما كانت عليه."
+
+msgctxt "#66344"
+msgid "It looks right"
+msgstr "تبدو سليمة"
+
+msgctxt "#66345"
+msgid "Go back"
+msgstr "رجوع"
+
+msgctxt "#66346"
+msgid "The PC goes to sleep in a minute. To keep watching, press any key of the remote control."
+msgstr "سيدخل الحاسوب في السكون بعد دقيقة. لمتابعة المشاهدة اضغط أي زر في جهاز التحكم عن بُعد."
+
+msgctxt "#66347"
+msgid "It stays on"
+msgstr "سيبقى قيد التشغيل"
+
+msgctxt "#66348"
+msgid "Continue watching"
+msgstr "متابعة المشاهدة"
+
+msgctxt "#66349"
+msgid "{0:s} proposes"
+msgstr "{0:s} يقترح"
+
+msgctxt "#66350"
+msgid "Being tried from Hades in your browser"
+msgstr "قيد التجربة من 'Hades في متصفحك'"
+
+msgctxt "#66351"
+msgid "{1:s} asks that {0:s} may administer this TV: the settings, the add-ons and the files too. Do you allow it?"
+msgstr "يطلب {1:s} أن يدير {0:s} هذا التلفزيون: الإعدادات والإضافات والملفات أيضًا. هل تسمح بذلك؟"
+
+msgctxt "#66352"
+msgid "{0:s} asks to install LibreELEC Hades {1:s}. It is downloaded, and then the PC restarts. Install it now?"
+msgstr "يطلب {0:s} تثبيت LibreELEC Hades {1:s}. سيُنزَّل ثم يعاد تشغيل الحاسوب. هل تريد تثبيته الآن؟"
+
+msgctxt "#66353"
+msgid "{0:s} asks for a key for home automation, {1:s}. Whoever has it can do the few things chosen on that phone, and nothing else. Do you allow it?"
+msgstr "يطلب {0:s} مفتاحًا لأتمتة المنزل، {1:s}. من يملكه يستطيع فعل الأشياء القليلة المختارة على ذلك الهاتف، ولا شيء غيرها. هل تسمح بذلك؟"
+
+msgctxt "#66354"
+msgid "{0:s} is on"
+msgstr "{0:s} مفعّل"
+
+msgctxt "#66355"
+msgid "A key for home automation"
+msgstr "مفتاح لأتمتة المنزل"
+
+msgctxt "#66356"
+msgid "Remove {0:s}? What uses it will not be able to do anything on this TV."
+msgstr "هل تريد إزالة {0:s}؟ لن يتمكن ما يستخدمه من فعل أي شيء على هذا التلفزيون."
+
+msgctxt "#66357"
+msgid "They can do nothing until you let them in again"
+msgstr "لن تستطيع فعل شيء حتى تسمح لها بالدخول من جديد"
+
+msgctxt "#66358"
+msgid "Picture mode"
+msgstr "وضع الصورة"
+
+msgctxt "#66359"
+msgid "Light output"
+msgstr "خرج الضوء"
+
+msgctxt "#66360"
+msgid "Laser power, by number"
+msgstr "قدرة الليزر، بالرقم"
+
+msgctxt "#66361"
+msgid "Dynamic light control"
+msgstr "التحكم الديناميكي بالضوء"
+
+msgctxt "#66362"
+msgid "Automatic aperture"
+msgstr "فتحة العدسة التلقائية"
+
+msgctxt "#66363"
+msgid "Deep Black"
+msgstr "Deep Black"
+
+msgctxt "#66364"
+msgid "Clear Black"
+msgstr "Clear Black"
+
+msgctxt "#66365"
+msgid "Gamma"
+msgstr "Gamma"
+
+msgctxt "#66366"
+msgid "Gamma correction"
+msgstr "تصحيح Gamma"
+
+msgctxt "#66367"
+msgid "Colour temperature"
+msgstr "درجة حرارة اللون"
+
+msgctxt "#66368"
+msgid "Colour profile"
+msgstr "ملف تعريف الألوان"
+
+msgctxt "#66369"
+msgid "HDR level"
+msgstr "مستوى HDR"
+
+msgctxt "#66370"
+msgid "HDR processing"
+msgstr "معالجة HDR"
+
+msgctxt "#66371"
+msgid "Type of content"
+msgstr "نوع المحتوى"
+
+msgctxt "#66372"
+msgid "Auto Tone Mapping"
+msgstr "Auto Tone Mapping"
+
+msgctxt "#66373"
+msgid "Theater Optimizer"
+msgstr "Theater Optimizer"
+
+msgctxt "#66374"
+msgid "Theater Optimizer, level"
+msgstr "Theater Optimizer، المستوى"
+
+msgctxt "#66375"
+msgid "e-shift (more pixels)"
+msgstr "e-shift (بكسلات أكثر)"
+
+msgctxt "#66376"
+msgid "Graphic Mode"
+msgstr "Graphic Mode"
+
+msgctxt "#66377"
+msgid "Clear Motion Drive"
+msgstr "Clear Motion Drive"
+
+msgctxt "#66378"
+msgid "Low latency"
+msgstr "زمن استجابة منخفض"
+
+msgctxt "#66379"
+msgid "Input level"
+msgstr "مستوى الدخل"
+
+msgctxt "#66380"
+msgid "Mask the edges"
+msgstr "حجب الحواف"
+
+msgctxt "#66381"
+msgid "Anamorphic mode"
+msgstr "الوضع الأنامورفي"
+
+msgctxt "#66382"
+msgid "Lens lock"
+msgstr "قفل العدسة"
+
+msgctxt "#66383"
+msgid "Lens test pattern"
+msgstr "نمط اختبار العدسة"
+
+msgctxt "#66384"
+msgid "Hours of its light"
+msgstr "ساعات استخدام مصدر الضوء"
+
+msgctxt "#66385"
+msgid "Position of the aperture"
+msgstr "موضع فتحة العدسة"
+
+msgctxt "#66386"
+msgid "On"
+msgstr "مفعّل"
+
+msgctxt "#66387"
+msgid "Low"
+msgstr "منخفض"
+
+msgctxt "#66388"
+msgid "Medium"
+msgstr "متوسط"
+
+msgctxt "#66389"
+msgid "High"
+msgstr "عالٍ"
+
+msgctxt "#66390"
+msgid "Normal"
+msgstr "عادي"
+
+msgctxt "#66391"
+msgid "Automatic"
+msgstr "تلقائي"
+
+msgctxt "#66392"
+msgid "Balanced"
+msgstr "متوازن"
+
+msgctxt "#66393"
+msgid "Standard"
+msgstr "قياسي"
+
+msgctxt "#66394"
+msgid "Fixed"
+msgstr "ثابت"
+
+msgctxt "#66395"
+msgid "Frame by frame"
+msgstr "إطارًا بإطار"
+
+msgctxt "#66396"
+msgid "Scene by scene"
+msgstr "مشهدًا بمشهد"
+
+msgctxt "#66397"
+msgid "Menus"
+msgstr "القوائم"
+
+msgctxt "#66398"
+msgid "This projector does not have that."
+msgstr "ليس في جهاز العرض هذا ذلك."
+
+msgctxt "#66399"
+msgid "The lens is locked here. Unlock it first."
+msgstr "العدسة مقفلة من هنا. افتح قفلها أولًا."
+
+msgctxt "#66400"
+msgid "The projector is off."
+msgstr "جهاز العرض متوقف."
+
+msgctxt "#66401"
+msgid "The projector is warming up or cooling down. It takes this once it is done."
+msgstr "جهاز العرض في طور الإحماء أو التبريد. سيقبل هذا بعد أن ينتهي."
+
+msgctxt "#66402"
+msgid "The projector is still busy with what you asked before."
+msgstr "لا يزال جهاز العرض مشغولًا بما طلبته قبل."
+
+msgctxt "#66403"
+msgid "The projector did not take it. It may not be available with this picture mode, or somebody has its menu open."
+msgstr "لم يقبل جهاز العرض ذلك. ربما لا يتوفر مع وضع الصورة هذا، أو أن أحدهم فتح قائمته."
+
+msgctxt "#66404"
+msgid "The projector did not answer."
+msgstr "لم يستجب جهاز العرض."
+
+msgctxt "#66405"
+msgid "Projector controls"
+msgstr "عناصر تحكم جهاز العرض"
+
+msgctxt "#66406"
+msgid "Its light, aperture, gamma, colour, lens memories, the hours of its light and the signal that it says it receives, and which of these settings go with each kind of film. Only what your projector answers to is shown. These change the projector itself, not the picture of Hades."
+msgstr "ضوؤه وفتحة عدسته وGamma ولونه وذاكرات العدسة وساعات مصدر ضوئه والإشارة التي يقول إنه يستقبلها، وأي هذه الإعدادات يرافق كل نوع من الأفلام. لا يظهر إلا ما يستجيب له جهاز العرض لديك. هذه تغيّر جهاز العرض نفسه، لا صورة Hades."
+
+msgctxt "#66407"
+msgid "By kind of film"
+msgstr "حسب نوع الفيلم"
+
+msgctxt "#66408"
+msgid "Leave it as it is"
+msgstr "اتركه كما هو"
+
+msgctxt "#66409"
+msgid "Lens memories"
+msgstr "ذاكرات العدسة"
+
+msgctxt "#66410"
+msgid "Turn on the projector"
+msgstr "تشغيل جهاز العرض"
+
+msgctxt "#66411"
+msgid "Turn off the projector"
+msgstr "إيقاف جهاز العرض"
+
+msgctxt "#66412"
+msgid "Turn it off now? It cools down for a while, and can be turned on again once it has."
+msgstr "هل تريد إيقافه الآن؟ سيبرد بعض الوقت، ويمكن تشغيله من جديد بعد أن يبرد."
+
+msgctxt "#66413"
+msgid "Asking the projector..."
+msgstr "جارٍ سؤال جهاز العرض..."
+
+msgctxt "#66414"
+msgid "Signal it receives"
+msgstr "الإشارة التي يستقبلها"
+
+msgctxt "#66415"
+msgid "Turn off the projector too? Hades did not turn it on. It stays on if you say nothing."
+msgstr "هل تريد إيقاف جهاز العرض أيضًا؟ لم يشغّله Hades. سيبقى يعمل إن لم تقل شيئًا."
+
+msgctxt "#66416"
+msgid "{0} h"
+msgstr "{0} ساعة"
+
+msgctxt "#66417"
+msgid "Its light has {0} hours."
+msgstr "مصدر ضوئه استُخدم {0} ساعة."
+
+msgctxt "#66418"
+msgid "Its light has {0} hours, close to the {1} that you entered."
+msgstr "مصدر ضوئه استُخدم {0} ساعة، وهو قريب من الحد {1} الذي أدخلته."
+
+msgctxt "#66419"
+msgid "Its light has {0} hours: it has reached the {1} that you entered."
+msgstr "مصدر ضوئه استُخدم {0} ساعة: لقد بلغ الحد {1} الذي أدخلته."
+
+msgctxt "#66420"
+msgid "Turn it on with the PC"
+msgstr "تشغيله مع الحاسوب"
+
+msgctxt "#66421"
+msgid "Turns on the projector when Hades starts, or wakes from sleep. One that is on already is left as it is. The projector must answer to the network in standby: many have a setting for it."
+msgstr "يشغّل جهاز العرض عند بدء Hades، أو عند استيقاظه من السكون. إن كان يعمل بالفعل فيُترك كما هو. يجب أن يستجيب جهاز العرض للشبكة وهو في وضع الاستعداد: كثير من الأجهزة فيها إعداد لذلك."
+
+msgctxt "#66422"
+msgid "Turn it off with the PC"
+msgstr "إيقافه مع الحاسوب"
+
+msgctxt "#66423"
+msgid "Turns off the projector when you turn off the PC from Hades, or put it to sleep; not when you restart it. If it was not Hades that turned the projector on, it asks at the TV first, and without an answer the projector stays on. The PC waits some seconds for it, and turns off anyway."
+msgstr "يوقف جهاز العرض عندما توقف الحاسوب من Hades أو تدخله في السكون؛ لا عند إعادة تشغيله. إن لم يكن Hades هو من شغّل جهاز العرض، فإنه يسأل على التلفزيون أولًا، ومن دون إجابة يبقى جهاز العرض يعمل. ينتظره الحاسوب بضع ثوانٍ، ثم يتوقف على أي حال."
+
+msgctxt "#66424"
+msgid "Notices of the hours of its light"
+msgstr "إشعارات بساعات مصدر ضوئه"
+
+msgctxt "#66425"
+msgid "Asks the projector for the hours of its lamp or laser now and then, while no video plays, and says so every 500 hours, and near the limit below if you write one."
+msgstr "يسأل جهاز العرض من وقت لآخر، حين لا يُشغَّل فيديو، عن ساعات مصباحه أو ليزره، ويخبرك بها كل 500 ساعة، وعند الاقتراب من الحد أدناه إن كتبت واحدًا."
+
+msgctxt "#66426"
+msgid "Limit of hours"
+msgstr "حد الساعات"
+
+msgctxt "#66427"
+msgid "The hours at which you want to be told that it is time for a new lamp, as the manual of your projector says. Hades does not know them: enter them here. It tells you 100 hours before, and again when it gets there."
+msgstr "عدد الساعات الذي تريد عنده أن يُقال لك إن الوقت حان لمصباح جديد، كما يذكر دليل جهاز العرض لديك. Hades لا يعرفه: أدخله هنا. يخبرك قبله بـ 100 ساعة، ومرة أخرى عند بلوغه."
+
+msgctxt "#66428"
+msgid "{0} projector: {1}"
+msgstr "جهاز عرض {0}: {1}"
+
+msgctxt "#66429"
+msgid "It does not say"
+msgstr "لا يذكر ذلك"
+
+msgctxt "#66430"
+msgid "{0} (not with this picture mode)"
+msgstr "{0} (لا يتوفر مع وضع الصورة هذا)"
+
+msgctxt "#66431"
+msgid "Light"
+msgstr "الضوء"
+
+msgctxt "#66432"
+msgid "Picture"
+msgstr "الصورة"
+
+msgctxt "#66433"
+msgid "Lens"
+msgstr "العدسة"
+
+msgctxt "#66434"
+msgid "On and off"
+msgstr "التشغيل والإيقاف"
+
+msgctxt "#66435"
+msgid "Change it with the shape of the film"
+msgstr "تغييرها مع شكل الفيلم"
+
+msgctxt "#66436"
+msgid "Hades sets the lens memory that you chose for each shape in Settings > System > Projector."
+msgstr "يضبط Hades ذاكرة العدسة التي اخترتها لكل شكل في الإعدادات > النظام > جهاز العرض."
+
+msgctxt "#66437"
+msgid "Move it by hand"
+msgstr "تحريكها يدويًا"
+
+msgctxt "#66438"
+msgid "Locked until you turn this on, so that nobody moves the lens by accident. It locks itself again two minutes after the last step."
+msgstr "مقفلة إلى أن تشغّل هذا، كي لا يحرّك أحد العدسة بالخطأ. تُقفل من جديد وحدها بعد دقيقتين من آخر خطوة."
+
+msgctxt "#66439"
+msgid "A film is playing, and the picture will move on the screen. Your lens memories stay as they are until you save them in the projector. Unlock the lens?"
+msgstr "يُعرض فيلم الآن، وستتحرك الصورة على الشاشة. تبقى ذاكرات العدسة كما هي حتى تحفظها في جهاز العرض. هل تريد فتح قفل العدسة؟"
+
+msgctxt "#66440"
+msgid "Focus"
+msgstr "التركيز البؤري"
+
+msgctxt "#66441"
+msgid "Nearer or farther"
+msgstr "أقرب أو أبعد"
+
+msgctxt "#66442"
+msgid "Size of the picture"
+msgstr "حجم الصورة"
+
+msgctxt "#66443"
+msgid "Smaller or larger"
+msgstr "أصغر أو أكبر"
+
+msgctxt "#66444"
+msgid "Vertical position"
+msgstr "الموضع الرأسي"
+
+msgctxt "#66445"
+msgid "Down or up"
+msgstr "للأسفل أو للأعلى"
+
+msgctxt "#66446"
+msgid "Horizontal position"
+msgstr "الموضع الأفقي"
+
+msgctxt "#66447"
+msgid "Left or right"
+msgstr "لليسار أو لليمين"
+
+msgctxt "#66448"
+msgid "Left and right move the lens one step at once. Hold the button and it goes on."
+msgstr "يحرّك اليسار واليمين العدسة خطوة واحدة في كل مرة. أبقِ الزر مضغوطًا فتستمر."
+
+msgctxt "#66449"
+msgid "Hades sets it by itself when a film of this kind begins. What says «Leave it as it is» stays as the projector has it."
+msgstr "يضبطه Hades وحده عند بدء فيلم من هذا النوع. ما يقول «اتركه كما هو» يبقى كما هو في جهاز العرض."
+
+msgctxt "#66480"
+msgid "Configure how interface sounds are handled, such as menu navigation and important notifications. The sounds that a Blu-ray disc has for its own menu are played with the disc, unless this is \"Never\" or the audio of the disc goes out in passthrough, which nothing can be mixed into."
+msgstr "اضبط كيفية التعامل مع أصوات الواجهة، مثل التنقل في القوائم والإشعارات المهمة. أصوات قرص Blu-ray الخاصة بقائمته تُشغَّل مع القرص، إلا إذا كان هذا الإعداد 'أبدًا' أو كان صوت القرص يخرج بالتمرير المباشر الذي لا يمكن مزج أي شيء فيه."
+
+msgctxt "#66481"
+msgid "Show on {0}"
+msgstr "العرض على {0}"
+
+msgctxt "#66482"
+msgid "Switch display"
+msgstr "تبديل الشاشة"
+
+msgctxt "#66483"
+msgid "The picture is on {0} now. Do you see it well? Without an answer it goes back to {1} in {2} seconds."
+msgstr "الصورة على {0} الآن. هل تراها جيدًا؟ من دون إجابة تعود إلى {1} خلال {2} ثانية."
+
+msgctxt "#66484"
+msgid "No other display is connected to the graphics card in use."
+msgstr "لا توجد شاشة أخرى موصولة ببطاقة الرسوميات المستخدمة."
+
+msgctxt "#66485"
+msgid "{0} did not take the picture. It stays on {1}."
+msgstr "لم تقبل {0} الصورة. ستبقى على {1}."
+
+msgctxt "#66486"
+msgid "Nobody answered on {0}, so the picture is back on {1}."
+msgstr "لم يجب أحد على {0}، فعادت الصورة إلى {1}."
+
+msgctxt "#66487"
+msgid "What is on the screen now stays on this display. A film can switch while it plays, once it has left the menu of its disc."
+msgstr "ما على الشاشة الآن يبقى على هذه الشاشة. يمكن للفيلم أن ينتقل أثناء تشغيله، بعد أن يخرج من قائمة قرصه."
+
+msgctxt "#66488"
+msgid "A video in 3D stays on its display. Turn 3D off first, then switch."
+msgstr "فيديو 3D يبقى على شاشته. أوقف 3D أولًا ثم بدّل."
+
+msgctxt "#66520"
+msgid "Smooth the bands of 8-bit SDR videos"
+msgstr "تنعيم تدرجات فيديوهات SDR بعمق 8 بت"
+
+msgctxt "#66521"
+msgid "Skies, fog and dark walls of SDR videos often show steps of colour: 8 bits have few values, and compression loses some more. Automatic: Hades finds the flat areas with steps and fills in the values between them, never more than half a step away from what the video carries, so detail and grain stay as they are. It works where the screen receives 10 bits, or 8 bits with dither, and it stops by itself if the graphics cannot keep up. HDR videos and native Dolby Vision are never touched."
+msgstr "كثيرًا ما تظهر في السماء والضباب والجدران الداكنة في فيديوهات SDR درجات لونية متقطعة: لـ 8 بت قيم قليلة، والضغط يُضيّع المزيد منها. تلقائي: يجد Hades المساحات المسطحة المتدرجة ويملأ القيم بينها، دون أن يبتعد أبدًا بأكثر من نصف خطوة عمّا يحمله الفيديو، فتبقى التفاصيل والحبيبات كما هي. يعمل حيث تستقبل الشاشة 10 بت، أو 8 بت مع dither، ويتوقف من تلقاء نفسه إن عجزت الرسوميات عن المواكبة. لا تُمَس فيديوهات HDR ولا Dolby Vision الأصلي أبدًا."
+
+msgctxt "#66522"
+msgid "Cleaner colour edges"
+msgstr "حواف ألوان أنظف"
+
+msgctxt "#66523"
+msgid "Most videos store their colour at half the size of the picture, and enlarging it can leave a faint line of another colour along the edge of saturated objects and text. On: that line is taken out, and nothing else changes; fabrics, textures and thin coloured lines stay as sharp. Dolby Vision is not touched: its specification says how its colour is enlarged. Turn it off only to compare."
+msgstr "تخزّن معظم الفيديوهات لونها بنصف حجم الصورة، وقد يترك تكبيره خطًا خافتًا بلون آخر على حافة الأجسام المشبعة والنص. مفعّل: يُزال ذلك الخط ولا يتغير شيء آخر؛ تبقى الأقمشة والنسيج والخطوط الملونة الرفيعة بالحدّة نفسها. لا يُمَس Dolby Vision: مواصفته تحدد كيف يُكبَّر لونه. أوقفه للمقارنة فقط."
+
+msgctxt "#66524"
+msgid "Sharpness"
+msgstr "الحدّة"
+
+msgctxt "#66525"
+msgid "Strengthens the fine detail once the picture has the size of the screen. 0 is the picture as the video has it; with a video of the same size as the screen, any other value moves away from the original. It puts no halos around edges, and it does nothing in native Dolby Vision. It stops by itself if the graphics cannot keep up."
+msgstr "يقوّي التفاصيل الدقيقة بعد أن تأخذ الصورة حجم الشاشة. 0 هي الصورة كما في الفيديو؛ ومع فيديو بحجم الشاشة نفسه، أي قيمة أخرى تبتعد عن الأصل. لا يضع هالات حول الحواف، ولا يفعل شيئًا في Dolby Vision الأصلي. يتوقف من تلقاء نفسه إن عجزت الرسوميات عن المواكبة."
+
+msgctxt "#66526"
+msgid "With a picture stretched to fill the screen, the middle keeps a more natural shape and the sides stretch more. Not for native Dolby Vision, nor for videos whose tones Hades maps to the display."
+msgstr "عند تمديد الصورة لملء الشاشة يحتفظ الوسط بشكل أقرب إلى الطبيعي وتتمدد الجوانب أكثر. لا ينطبق على Dolby Vision الأصلي، ولا على الفيديوهات التي يحوّل Hades درجاتها لتناسب الشاشة."
+
+msgctxt "#66527"
+msgid "SDR"
+msgstr "SDR"
+
+msgctxt "#66528"
+msgid "Bands"
+msgstr "التدرجات"
+
+msgctxt "#66529"
+msgid "Colour edges"
+msgstr "حواف الألوان"
+
+msgctxt "#66530"
+msgid "Stretch"
+msgstr "التمديد"
+
+msgctxt "#66531"
+msgid "Smoothed"
+msgstr "منعّمة"
+
+msgctxt "#66532"
+msgid "As they are: 8 bits, no dither"
+msgstr "كما هي: 8 بت، بلا dither"
+
+msgctxt "#66533"
+msgid "Off: slow graphics"
+msgstr "متوقف: الرسوميات بطيئة"
+
+msgctxt "#66534"
+msgid "Not on this GPU"
+msgstr "غير متاح على GPU هذا"
+
+msgctxt "#66535"
+msgid "As they are: interlaced"
+msgstr "كما هي: فيديو متداخل"
+
+msgctxt "#66536"
+msgid "Cleaned"
+msgstr "منظّفة"
+
+msgctxt "#66537"
+msgid "More at the sides"
+msgstr "أكثر عند الجانبين"
+
+msgctxt "#66538"
+msgid "Not in native Dolby Vision"
+msgstr "لا يُطبَّق في Dolby Vision الأصلي"
+
+msgctxt "#66539"
+msgid "Steps of colour in skies and dark walls. An 8-bit video has too few values for them; Hades fills in the ones between, never more than half a step away from the video."
+msgstr "درجات لونية متقطعة في السماء والجدران الداكنة. لفيديو 8 بت قيم أقل مما يلزمها؛ يملأ Hades ما بينها، دون أن يبتعد أبدًا بأكثر من نصف خطوة عن الفيديو."
+
+msgctxt "#66540"
+msgid "Most videos carry their colour at half the size. Enlarging it can leave a faint line along strong edges; here it is taken out, and the detail stays."
+msgstr "تحمل معظم الفيديوهات لونها بنصف الحجم. وقد يترك تكبيره خطًا خافتًا على الحواف القوية؛ هنا يُزال وتبقى التفاصيل."
+
+msgctxt "#66541"
+msgid "How much the fine detail is strengthened after the picture is enlarged. 0 is the picture as the video has it."
+msgstr "مقدار تقوية التفاصيل الدقيقة بعد تكبير الصورة. 0 هي الصورة كما في الفيديو."
+
+msgctxt "#66560"
+msgid "Room correction"
+msgstr "تصحيح الغرفة"
+
+msgctxt "#66561"
+msgid "Makes up for what your room does to the sound, with a file made with a microphone."
+msgstr "يعوّض ما تفعله غرفتك بالصوت، بملف أُعدّ بميكروفون."
+
+msgctxt "#66562"
+msgid "Load a correction from a file"
+msgstr "تحميل تصحيح من ملف"
+
+msgctxt "#66563"
+msgid "A WAV file from REW, or a text file for Convolver"
+msgstr "ملف WAV من REW، أو ملف نصي لـ Convolver"
+
+msgctxt "#66564"
+msgid "Turn on room correction"
+msgstr "تشغيل تصحيح الغرفة"
+
+msgctxt "#66565"
+msgid "Turn off room correction"
+msgstr "إيقاف تصحيح الغرفة"
+
+msgctxt "#66566"
+msgid "View the current correction"
+msgstr "عرض التصحيح الحالي"
+
+msgctxt "#66567"
+msgid "Remove the correction"
+msgstr "إزالة التصحيح"
+
+msgctxt "#66568"
+msgid "What do I need to make one?"
+msgstr "ما الذي أحتاجه لإعداد واحد؟"
+
+msgctxt "#66569"
+msgid "A measurement microphone and REW, a free program for your computer. REW measures your room, makes the filters and exports them as a WAV file. Copy it to a USB drive and load it here. To go back, turn the correction off or remove it, and the sound is as before."
+msgstr "ميكروفون قياس وREW، وهو برنامج مجاني لحاسوبك. يقيس REW غرفتك ويصنع المرشحات ويصدّرها كملف WAV. انسخه إلى محرك USB وحمّله هنا. للرجوع، أوقف التصحيح أو أزله، فيعود الصوت كما كان."
+
+msgctxt "#66570"
+msgid "Use this correction"
+msgstr "استخدم هذا التصحيح"
+
+msgctxt "#66571"
+msgid "Everything plays {0} dB lower, so that nothing gets louder than before."
+msgstr "يُشغَّل كل شيء بمستوى أقل بـ {0} dB، كي لا يعلو شيء على ما كان."
+
+msgctxt "#66572"
+msgid "Filter of {0} points at {1} kHz"
+msgstr "مرشح من {0} نقطة عند {1} kHz"
+
+msgctxt "#66573"
+msgid "Plays as it is"
+msgstr "يُشغَّل كما هو"
+
+msgctxt "#66574"
+msgid "Adds {0} ms of delay"
+msgstr "يضيف تأخيرًا قدره {0} ms"
+
+msgctxt "#66575"
+msgid "Made for {0}"
+msgstr "أُعدّ لـ {0}"
+
+msgctxt "#66576"
+msgid "This file cannot be read. Choose one on a local drive, up to 64 MB."
+msgstr "تعذّرت قراءة هذا الملف. اختر ملفًا على محرك محلي، حتى 64 MB."
+
+msgctxt "#66577"
+msgid "The filters are longer than {0} seconds. Export shorter ones."
+msgstr "المرشحات أطول من {0} ثانية. صدّر مرشحات أقصر."
+
+msgctxt "#66578"
+msgid "This kind of WAV file cannot be used. Export it from REW as 32-bit float."
+msgstr "لا يمكن استخدام ملف WAV من هذا النوع. صدّره من REW بصيغة 32-bit float."
+
+msgctxt "#66579"
+msgid "The file is incomplete or damaged. Export it again."
+msgstr "الملف ناقص أو تالف. صدّره من جديد."
+
+msgctxt "#66580"
+msgid "This file is silent: there is no filter in it."
+msgstr "هذا الملف صامت: لا يوجد فيه مرشح."
+
+msgctxt "#66581"
+msgid "It is not clear which speaker each channel is for. Use a WAV file with 1, 2, 6 or 8 channels."
+msgstr "ليس واضحًا أي سماعة يخص كل قناة. استخدم ملف WAV بقناة واحدة أو 2 أو 6 أو 8 قنوات."
+
+msgctxt "#66582"
+msgid "Check line {0} of the file."
+msgstr "تحقق من السطر {0} في الملف."
+
+msgctxt "#66583"
+msgid "The file {0}, named on line {1}, is missing or cannot be used. Keep it in the same folder."
+msgstr "الملف {0}، المذكور في السطر {1}، مفقود أو لا يمكن استخدامه. أبقِه في المجلد نفسه."
+
+msgctxt "#66584"
+msgid "This file has no filter for the speakers of this output."
+msgstr "لا يحتوي هذا الملف على مرشح لسماعات هذا الخرج."
+
+msgctxt "#66585"
+msgid "At {0} kHz it needs more than this PC can give, so the sound plays without it. Try a shorter filter."
+msgstr "عند {0} kHz يحتاج إلى أكثر مما يقدر عليه هذا الحاسوب، لذلك يُشغَّل الصوت من دونه. جرّب مرشحًا أقصر."
+
+msgctxt "#66586"
+msgid "It is now off, because this PC could not keep up with it. Try a shorter filter."
+msgstr "أصبح متوقفًا الآن، لأن هذا الحاسوب لم يستطع مواكبته. جرّب مرشحًا أقصر."
+
+msgctxt "#66587"
+msgid "The sound stays in step with the picture"
+msgstr "يبقى الصوت متزامنًا مع الصورة"
+
+msgctxt "#66588"
+msgid "Other sample rates are converted from these"
+msgstr "تُحوَّل معدلات العينات الأخرى من هذه"
+
+msgctxt "#66589"
+msgid "With the sound of: {0}"
+msgstr "مع صوت: {0}"
+
+msgctxt "#66590"
+msgid "Dolby Vision at 1080p"
+msgstr "Dolby Vision بدقة 1080p"
+
+msgctxt "#66591"
+msgid "For a display or a connection that has Dolby Vision but no 4K mode at the rate of the video: the video goes out as Dolby Vision at 1920x1080. Where there is a 4K mode, it is used, as always. When you turn this on, a test pattern plays for a few seconds and you are asked whether you see it well. If the screen stays dark, do nothing: everything goes back by itself and this stays off. Your Yes is kept for this display only. It has not been tried on a real display yet."
+msgstr "لشاشة أو اتصال فيه Dolby Vision لكن بلا وضع 4K بمعدل الفيديو: يخرج الفيديو بـ Dolby Vision بدقة 1920x1080. حيث يوجد وضع 4K يُستخدم كالمعتاد. عند تشغيل هذا، يُعرض نمط اختبار بضع ثوانٍ وتُسأل هل تراه جيدًا. إن بقيت الشاشة مظلمة فلا تفعل شيئًا: يعود كل شيء من تلقاء نفسه ويبقى هذا متوقفًا. تُحفظ إجابتك 'نعم' لهذه الشاشة فقط. لم يُجرَّب بعد على شاشة حقيقية."
+
+msgctxt "#66592"
+msgid "A Dolby Vision test pattern will play at 1080p for a few seconds.[CR][CR]If you see it with its colours right, choose Yes when asked. If the screen stays dark or the colours look wrong, do nothing: everything goes back by itself."
+msgstr "سيُعرض نمط اختبار Dolby Vision بدقة 1080p لبضع ثوانٍ.[CR][CR]إن رأيته بألوانه الصحيحة، فاختر 'نعم' حين تُسأل. إن بقيت الشاشة مظلمة أو بدت الألوان خاطئة فلا تفعل شيئًا: يعود كل شيء من تلقاء نفسه."
+
+msgctxt "#66593"
+msgid "Setting up Dolby Vision at 1080p. The screen may go dark for a moment: the picture comes back by itself."
+msgstr "جارٍ إعداد Dolby Vision بدقة 1080p. قد تُظلم الشاشة لحظة: تعود الصورة من تلقاء نفسها."
+
+msgctxt "#66594"
+msgid "Do you see the test pattern, with its colours right?[CR]Yes keeps Dolby Vision at 1080p on for this display. Without an answer, everything goes back in 15 seconds."
+msgstr "هل ترى نمط الاختبار بألوانه الصحيحة؟[CR]'نعم' يبقي Dolby Vision بدقة 1080p مفعّلًا لهذه الشاشة. من دون إجابة يعود كل شيء خلال 15 ثانية."
+
+msgctxt "#66595"
+msgid "Dolby Vision at 1080p is on for this display"
+msgstr "Dolby Vision بدقة 1080p مفعّل لهذه الشاشة"
+
+msgctxt "#66596"
+msgid "It stays off, and everything is as before"
+msgstr "يبقى متوقفًا، وكل شيء كما كان"
+
+msgctxt "#66597"
+msgid "This TV input is not offering standard Dolby Vision now, which is the kind that goes out at 1080p. On many TVs it comes back when the input leaves its game mode. Then turn this on again."
+msgstr "مدخل التلفزيون هذا لا يعرض الآن Dolby Vision القياسي، وهو النوع الذي يخرج بدقة 1080p. في كثير من التلفزيونات يعود حين يخرج المدخل من وضع الألعاب. ثم شغّل هذا من جديد."
+
+msgctxt "#66598"
+msgid "There is no 1080p mode to use now. If the whitelist (Settings > System > Display) has modes chosen, add the 1080p ones to it and turn this on again."
+msgstr "لا يوجد وضع 1080p يمكن استخدامه الآن. إن كانت في القائمة البيضاء (الإعدادات > النظام > الشاشة) أوضاع مختارة، فأضف إليها أوضاع 1080p وشغّل هذا من جديد."
+
+msgctxt "#66599"
+msgid "Dolby Vision at 1080p did not go out this time (the player information says: {0}). Everything is as before, and the log says more."
+msgstr "لم يخرج Dolby Vision بدقة 1080p هذه المرة (معلومات المشغل تقول: {0}). كل شيء كما كان، والسجل يذكر المزيد."
+
+msgctxt "#66600"
+msgid "HDR10+ over DisplayPort"
+msgstr "HDR10+ عبر DisplayPort"
+
+msgctxt "#66601"
+msgid "For a TV that takes HDR10+ and is connected through an adapter, a USB-C hub or the HDMI port of a mini PC: HDR10+ videos go out with their metadata for each scene. Without this they go out as HDR10, as always. When you turn this on, a test pattern plays for a few seconds and you are asked whether you see it well. If the screen stays dark, do nothing: everything goes back by itself and this stays off. Your Yes is kept for this display only. It has not been tried on a real display yet."
+msgstr "لتلفزيون يقبل HDR10+ وموصول عبر محوّل أو موزع USB-C أو منفذ HDMI في حاسوب صغير: تخرج فيديوهات HDR10+ ببياناتها الوصفية لكل مشهد. من دون هذا تخرج بـ HDR10 كالمعتاد. عند تشغيل هذا، يُعرض نمط اختبار بضع ثوانٍ وتُسأل هل تراه جيدًا. إن بقيت الشاشة مظلمة فلا تفعل شيئًا: يعود كل شيء من تلقاء نفسه ويبقى هذا متوقفًا. تُحفظ إجابتك 'نعم' لهذه الشاشة فقط. لم يُجرَّب بعد على شاشة حقيقية."
+
+msgctxt "#66602"
+msgid "An HDR10+ test pattern will play for a few seconds.[CR][CR]If you see it with its colours right, choose Yes when asked. If the screen stays dark or the colours look wrong, do nothing: everything goes back by itself."
+msgstr "سيُعرض نمط اختبار HDR10+ لبضع ثوانٍ.[CR][CR]إن رأيته بألوانه الصحيحة، فاختر 'نعم' حين تُسأل. إن بقيت الشاشة مظلمة أو بدت الألوان خاطئة فلا تفعل شيئًا: يعود كل شيء من تلقاء نفسه."
+
+msgctxt "#66603"
+msgid "Setting up HDR10+. The screen may go dark for a moment: the picture comes back by itself."
+msgstr "جارٍ إعداد HDR10+. قد تُظلم الشاشة لحظة: تعود الصورة من تلقاء نفسها."
+
+msgctxt "#66604"
+msgid "Do you see the test pattern, with its colours right? If your TV shows the kind of signal, it should say HDR10+.[CR]Yes keeps HDR10+ on for this display. Without an answer, everything goes back in 15 seconds."
+msgstr "هل ترى نمط الاختبار بألوانه الصحيحة؟ إن كان تلفزيونك يعرض نوع الإشارة، فينبغي أن يقول HDR10+.[CR]'نعم' يبقي HDR10+ مفعّلًا لهذه الشاشة. من دون إجابة يعود كل شيء خلال 15 ثانية."
+
+msgctxt "#66605"
+msgid "HDR10+ is on for this display"
+msgstr "HDR10+ مفعّل لهذه الشاشة"
+
+msgctxt "#66606"
+msgid "The test pattern went out as HDR10, without HDR10+, so there was nothing to judge. This stays off and your HDR videos look as before. Reason, for a report: {:s}"
+msgstr "خرج نمط الاختبار بـ HDR10 من دون HDR10+، فلم يكن هناك ما يُحكم عليه. يبقى هذا متوقفًا وتظهر فيديوهات HDR لديك كما كانت. السبب، لإرفاقه بتقرير: {:s}"
+
+msgctxt "#66607"
+msgid "This connection sends HDR10+ by itself, or the display does not say now that it takes it. Your HDR videos go on as they are."
+msgstr "هذا الاتصال يرسل HDR10+ من تلقاء نفسه، أو أن الشاشة لا تقول الآن إنها تقبله. تستمر فيديوهات HDR لديك كما هي."
+
+msgctxt "#66608"
+msgid "Try Dolby Vision on this display"
+msgstr "جرّب Dolby Vision على هذه الشاشة"
+
+msgctxt "#66609"
+msgid "Your display says that it has Dolby Vision, in a form that LibreELEC Hades does not know yet. This sends it the standard form, which it may well show. When you turn this on, a test pattern plays for a few seconds and you are asked whether you see it well. If the screen stays dark, do nothing: everything goes back by itself and this stays off. Your Yes is kept for this display only, and Dolby Vision videos then go out as Dolby Vision, up to 4K at 30 Hz. It has not been tried on a real display yet."
+msgstr "تقول شاشتك إن فيها Dolby Vision، بصيغة لا يعرفها LibreELEC Hades بعد. يرسل هذا إليها الصيغة القياسية، وقد تعرضها جيدًا. عند تشغيل هذا، يُعرض نمط اختبار بضع ثوانٍ وتُسأل هل تراه جيدًا. إن بقيت الشاشة مظلمة فلا تفعل شيئًا: يعود كل شيء من تلقاء نفسه ويبقى هذا متوقفًا. تُحفظ إجابتك 'نعم' لهذه الشاشة فقط، وتخرج فيديوهات Dolby Vision حينئذ بـ Dolby Vision، حتى 4K عند 30 Hz. لم يُجرَّب بعد على شاشة حقيقية."
+
+msgctxt "#66610"
+msgid "A Dolby Vision test pattern will play on this display for a few seconds.[CR][CR]If you see it with its colours right, choose Yes when asked. If the screen stays dark or the colours look wrong, do nothing: everything goes back by itself."
+msgstr "سيُعرض نمط اختبار Dolby Vision على هذه الشاشة لبضع ثوانٍ.[CR][CR]إن رأيته بألوانه الصحيحة، فاختر 'نعم' حين تُسأل. إن بقيت الشاشة مظلمة أو بدت الألوان خاطئة فلا تفعل شيئًا: يعود كل شيء من تلقاء نفسه."
+
+msgctxt "#66611"
+msgid "Setting up Dolby Vision. The screen may go dark for a moment: the picture comes back by itself."
+msgstr "جارٍ إعداد Dolby Vision. قد تُظلم الشاشة لحظة: تعود الصورة من تلقاء نفسها."
+
+msgctxt "#66612"
+msgid "Do you see the test pattern, with its colours right? If your TV shows the kind of signal, it should say Dolby Vision.[CR]Yes keeps Dolby Vision on for this display. Without an answer, everything goes back in 15 seconds."
+msgstr "هل ترى نمط الاختبار بألوانه الصحيحة؟ إن كان تلفزيونك يعرض نوع الإشارة، فينبغي أن يقول Dolby Vision.[CR]'نعم' يبقي Dolby Vision مفعّلًا لهذه الشاشة. من دون إجابة يعود كل شيء خلال 15 ثانية."
+
+msgctxt "#66613"
+msgid "Dolby Vision is on for this display"
+msgstr "Dolby Vision مفعّل لهذه الشاشة"
+
+msgctxt "#66614"
+msgid "Dolby Vision did not go out this time (the player information says: {0}). Everything is as before, and the log says more."
+msgstr "لم يخرج Dolby Vision هذه المرة (معلومات المشغل تقول: {0}). كل شيء كما كان، والسجل يذكر المزيد."
+
+msgctxt "#66615"
+msgid "There is nothing to try now: this display already gets the Dolby Vision that it says it takes, or native Dolby Vision output is off. Your videos go on as they are."
+msgstr "لا يوجد ما يُجرَّب الآن: تحصل هذه الشاشة بالفعل على Dolby Vision الذي تقول إنها تقبله، أو أن خرج Dolby Vision الأصلي متوقف. تستمر فيديوهاتك كما هي."
+
+msgctxt "#66616"
+msgid "It works. Do you want to save a short report, so that a later version of LibreELEC Hades can know displays like yours by itself?[CR][CR]It says the maker and the model of the display, what the display declares of Dolby Vision, your graphics driver and that you saw the pattern. It has no serial number and nothing about you. Nothing is sent: it is a file that you see next, and you decide whether to share it."
+msgstr "إنه يعمل. هل تريد حفظ تقرير قصير، كي يتمكن إصدار لاحق من LibreELEC Hades من التعرف على شاشات مثل شاشتك من تلقاء نفسه؟[CR][CR]يذكر الشركة المصنّعة وطراز الشاشة، وما تعلنه الشاشة عن Dolby Vision، وبرنامج تشغيل الرسوميات لديك، وأنك رأيت النمط. ليس فيه رقم تسلسلي ولا أي شيء عنك. لا يُرسَل شيء: إنه ملف ستراه بعد قليل، وأنت من يقرر هل تشاركه."
+
 msgctxt "#66630"
 msgid "It is still in use and was not removed"
 msgstr "ما زال قيد الاستخدام ولم تتم إزالته"
+
+msgctxt "#66631"
+msgid "There is room for {0:d} folders on Home and in Hades search. Remove one to add another."
+msgstr "هناك متسع لـ {0:d} من المجلدات في الشاشة الرئيسية وفي بحث Hades. أزل واحدًا لإضافة آخر."
+
+msgctxt "#66634"
+msgid "HDR10, not HDR10+"
+msgstr "HDR10 وليس HDR10+"
+
+msgctxt "#66635"
+msgid "This display has no HDR10+, so it gets the HDR10 picture that the film also carries."
+msgstr "ليس في هذه الشاشة HDR10+، لذلك تحصل على صورة HDR10 التي يحملها الفيلم أيضًا."
+
+msgctxt "#66636"
+msgid "This output of the PC does not send HDR10+, so the display gets the HDR10 picture that the film also carries."
+msgstr "خرج الحاسوب هذا لا يرسل HDR10+، لذلك تحصل الشاشة على صورة HDR10 التي يحملها الفيلم أيضًا."
+
+msgctxt "#66637"
+msgid "HDR10+ is off on DisplayPort outputs, the one behind the HDMI port of many mini PCs included: the display gets HDR10."
+msgstr "HDR10+ متوقف على مخارج DisplayPort، ومنها المخرج الموجود خلف منفذ HDMI في كثير من الحواسيب الصغيرة: تحصل الشاشة على HDR10."
+
+msgctxt "#66638"
+msgid "NVIDIA graphics do not send HDR10+ with a 3D picture, so the display gets the HDR10 picture that the film also carries."
+msgstr "لا ترسل رسوميات NVIDIA إشارة HDR10+ مع صورة 3D، لذلك تحصل الشاشة على صورة HDR10 التي يحملها الفيلم أيضًا."
+
+msgctxt "#66639"
+msgid "This film has a later version of HDR10+ than this display, which gets the HDR10 picture that the film also carries."
+msgstr "يحمل هذا الفيلم إصدارًا من HDR10+ أحدث مما في هذه الشاشة، فتحصل على صورة HDR10 التي يحملها الفيلم أيضًا."
+
+msgctxt "#66640"
+msgid "This display takes Dolby Vision, which can carry the brightness data of each scene: \"Play HDR10+ videos as Dolby Vision\"."
+msgstr "تقبل هذه الشاشة Dolby Vision، الذي يمكنه حمل بيانات سطوع كل مشهد: 'تشغيل فيديوهات HDR10+ كـ Dolby Vision'."
+
+msgctxt "#66641"
+msgid "You can try it: \"HDR10+ over DisplayPort\" in Settings > System > Display (Expert level)."
+msgstr "يمكنك تجربته: 'HDR10+ عبر DisplayPort' في الإعدادات > النظام > الشاشة (مستوى الخبير)."
+
+msgctxt "#66650"
+msgid "Equalizer for {0}"
+msgstr "معادل الصوت لـ {0}"
+
+msgctxt "#66651"
+msgid "General equalizer"
+msgstr "معادل الصوت العام"
+
+msgctxt "#66652"
+msgid "Use a separate equalizer for {0}"
+msgstr "استخدام معادل صوت منفصل لـ {0}"
+
+msgctxt "#66653"
+msgid "Go back to the general equalizer"
+msgstr "العودة إلى معادل الصوت العام"
+
+msgctxt "#66654"
+msgid "{0} will use the general equalizer again. Its separate one will be deleted."
+msgstr "ستستخدم {0} معادل الصوت العام من جديد. سيُحذف المعادل المنفصل الخاص بها."
+
+msgctxt "#66655"
+msgid "Use these filters"
+msgstr "استخدم هذه المرشحات"
+
+msgctxt "#66656"
+msgid "Import filters for {0}"
+msgstr "استيراد مرشحات لـ {0}"
+
+msgctxt "#66657"
+msgid "Filters: {0}   Preamp: {1} dB"
+msgstr "المرشحات: {0}   التضخيم المسبق: {1} dB"
+
+msgctxt "#66658"
+msgid "The subwoofer channel plays 10 dB louder (the usual way)"
+msgstr "قناة مضخم الجهير تُشغَّل أعلى بـ 10 dB (الطريقة المعتادة)"
+
+msgctxt "#66659"
+msgid "This output has no subwoofer, so every speaker keeps its bass."
+msgstr "ليس في هذا الخرج سماعة جهير، لذلك تحتفظ كل سماعة بترددات الجهير."
+
+msgctxt "#66660"
+msgid "Show picture-in-picture commentary"
+msgstr "إظهار تعليق صورة داخل صورة"
+
+msgctxt "#66661"
+msgid "Some Blu-ray discs have a commentary with video: a small window over the film, with its own sound. You turn it on in the menu of the disc, or with the commentary button of the video controls. When off, the film plays without it. The change applies to the next disc that you play."
+msgstr "في بعض أقراص Blu-ray تعليق مصحوب بفيديو: نافذة صغيرة فوق الفيلم بصوتها الخاص. تشغّله من قائمة القرص، أو بزر التعليق في عناصر تحكم الفيديو. عند الإيقاف يُشغَّل الفيلم من دونه. يسري التغيير على القرص التالي الذي تشغّله."
+
+msgctxt "#66662"
+msgid "Decode the film's sound to hear the commentary"
+msgstr "فك ترميز صوت الفيلم لسماع التعليق"
+
+msgctxt "#66663"
+msgid "For receivers and sound bars that get the film's sound untouched (passthrough). When on, that sound is decoded here while a commentary is on, so that you hear both, and it goes untouched again when the commentary ends. When off, it always goes untouched, and only the window of the commentary is shown."
+msgstr "لأجهزة الاستقبال وأشرطة الصوت التي تستلم صوت الفيلم دون مساس (التمرير المباشر). عند التشغيل يُفك ترميز ذلك الصوت هنا ما دام التعليق مشغّلًا، فتسمع الاثنين، ثم يعود ليخرج دون مساس عند انتهاء التعليق. عند الإيقاف يخرج دائمًا دون مساس، ولا تظهر إلا نافذة التعليق."
+
+msgctxt "#66664"
+msgid "Commentary"
+msgstr "التعليق"
+
+msgctxt "#66665"
+msgid "To hear it: Settings > Player > Discs"
+msgstr "لسماعه: الإعدادات > مشغل الوسائط > الأقراص"
+
+msgctxt "#66666"
+msgid "Commentary: no sound"
+msgstr "التعليق: بلا صوت"
+
+msgctxt "#66667"
+msgid "Picture-in-picture commentary"
+msgstr "تعليق صورة داخل صورة"
+
+msgctxt "#66668"
+msgid "{0:d} of {1:d}"
+msgstr "{0:d} من {1:d}"
+
+msgctxt "#66669"
+msgid "Window and sound"
+msgstr "النافذة والصوت"
+
+msgctxt "#66670"
+msgid "Window"
+msgstr "النافذة"
+
+msgctxt "#66671"
+msgid "Sound"
+msgstr "الصوت"
+
+msgctxt "#66672"
+msgid "Window, no sound (passthrough)"
+msgstr "النافذة، بلا صوت (تمرير مباشر)"
+
+msgctxt "#66673"
+msgid "Sound only (to keep the film smooth)"
+msgstr "الصوت فقط (للحفاظ على سلاسة الفيلم)"
+
+msgctxt "#66674"
+msgid "There is none at this point of the disc"
+msgstr "لا يوجد تعليق في هذا الموضع من القرص"
+
+msgctxt "#66675"
+msgid "Not allowed at this point of the disc"
+msgstr "غير مسموح في هذا الموضع من القرص"
+
+msgctxt "#66676"
+msgid "Turn it on: Settings > Player > Discs"
+msgstr "شغّله: الإعدادات > مشغل الوسائط > الأقراص"
+
+msgctxt "#66677"
+msgid "It could not be read from the disc"
+msgstr "تعذّرت قراءته من القرص"
+
+msgctxt "#66700"
+msgid "Equalizer, room and speakers"
+msgstr "معادل الصوت والغرفة والسماعات"
+
+msgctxt "#66701"
+msgid "Tune the sound to your speakers and your room: filters, room correction, and the size, level and distance of each speaker. It works on the sound that this PC decodes. Passthrough audio reaches your receiver unchanged."
+msgstr "اضبط الصوت على سماعاتك وغرفتك: المرشحات، وتصحيح الغرفة، وحجم كل سماعة ومستواها ومسافتها. يعمل على الصوت الذي يفك هذا الحاسوب ترميزه. أما صوت التمرير المباشر فيصل إلى جهاز الاستقبال دون تغيير."
+
+msgctxt "#66702"
+msgid "Filters for each speaker, from a text file"
+msgstr "مرشحات لكل سماعة، من ملف نصي"
+
+msgctxt "#66703"
+msgid "Speakers"
+msgstr "السماعات"
+
+msgctxt "#66704"
+msgid "Size, level and distance of each one, for when no receiver takes care of it"
+msgstr "حجم كل منها ومستواها ومسافتها، حين لا يتولى ذلك جهاز استقبال"
+
+msgctxt "#66705"
+msgid "When does this work?"
+msgstr "متى يعمل هذا؟"
+
+msgctxt "#66706"
+msgid "It works on the sound that this PC decodes: music, TV, and films too when passthrough is off. Dolby and DTS sound in passthrough goes to your receiver as it is. To use this with every film, turn off \"{0}\" in these settings. Dolby Atmos and DTS:X then play as surround sound, without their height effects."
+msgstr "يعمل على الصوت الذي يفك هذا الحاسوب ترميزه: الموسيقى، والتلفزيون، والأفلام أيضًا حين يكون التمرير المباشر متوقفًا. صوت Dolby وDTS في التمرير المباشر يذهب إلى جهاز الاستقبال كما هو. لاستخدام هذا مع كل فيلم أوقف \"{0}\" في هذه الإعدادات. حينئذ يُشغَّل Dolby Atmos وDTS:X كصوت محيطي، من دون مؤثرات الارتفاع."
+
+msgctxt "#66707"
+msgid "What plays now is in passthrough, so none of this changes it."
+msgstr "ما يُشغَّل الآن بالتمرير المباشر، فلا يغيّره شيء من هذا."
+
+msgctxt "#66708"
+msgid "Use these speaker settings"
+msgstr "استخدم إعدادات السماعات هذه"
+
+msgctxt "#66709"
+msgid "The saved speaker settings cannot be read. Set them again."
+msgstr "تعذّرت قراءة إعدادات السماعات المحفوظة. اضبطها من جديد."
+
+msgctxt "#66710"
+msgid "Large: it plays all of its bass"
+msgstr "كبيرة: تشغّل الجهير كله"
+
+msgctxt "#66711"
+msgid "Small: the subwoofer plays below {0} Hz"
+msgstr "صغيرة: سماعة الجهير تشغّل ما دون {0} Hz"
+
+msgctxt "#66712"
+msgid "Front speakers"
+msgstr "السماعتان الأماميتان"
+
+msgctxt "#66713"
+msgid "Centre speaker"
+msgstr "السماعة المركزية"
+
+msgctxt "#66714"
+msgid "Side speakers"
+msgstr "السماعتان الجانبيتان"
+
+msgctxt "#66715"
+msgid "Rear speakers"
+msgstr "السماعتان الخلفيتان"
+
+msgctxt "#66716"
+msgid "Level"
+msgstr "المستوى"
+
+msgctxt "#66717"
+msgid "Distance to your seat"
+msgstr "المسافة إلى مقعدك"
+
+msgctxt "#66718"
+msgid "Test sound"
+msgstr "صوت الاختبار"
+
+msgctxt "#66719"
+msgid "Test every speaker, one after another"
+msgstr "اختبار كل السماعات، واحدة تلو الأخرى"
+
+msgctxt "#66720"
+msgid "Stop what is playing to hear the test sound."
+msgstr "أوقف ما يُشغَّل لتسمع صوت الاختبار."
+
+msgctxt "#66721"
+msgid "Set all speakers back to normal"
+msgstr "إعادة كل السماعات إلى الوضع العادي"
+
+msgctxt "#66722"
+msgid "Front left"
+msgstr "الأمامية اليسرى"
+
+msgctxt "#66723"
+msgid "Front right"
+msgstr "الأمامية اليمنى"
+
+msgctxt "#66724"
+msgid "Centre"
+msgstr "المركزية"
+
+msgctxt "#66725"
+msgid "Subwoofer"
+msgstr "سماعة الجهير"
+
+msgctxt "#66726"
+msgid "Side left"
+msgstr "الجانبية اليسرى"
+
+msgctxt "#66727"
+msgid "Side right"
+msgstr "الجانبية اليمنى"
+
+msgctxt "#66728"
+msgid "Rear left"
+msgstr "الخلفية اليسرى"
+
+msgctxt "#66729"
+msgid "Rear right"
+msgstr "الخلفية اليمنى"
+
+msgctxt "#66730"
+msgid "The picture is SDR but goes out inside HDR: what is set for the SDR of your display is not used"
+msgstr "الصورة SDR لكنها تخرج داخل HDR: ما ضُبط لـ SDR شاشتك لا يُستخدم"
+
+msgctxt "#66731"
+msgid "Your display, by hand"
+msgstr "شاشتك، يدويًا"
+
+msgctxt "#66732"
+msgid "Fine adjustment for SDR"
+msgstr "ضبط دقيق لـ SDR"
+
+msgctxt "#66733"
+msgid "Black, white, gamma, red, green, blue, temperature and tint, in finer steps than those of a TV, for the SDR that goes out: SDR films, and HDR ones on a display without HDR. It is kept for each display and is the same for every film. With all of it at 0 the picture is as Hades makes it."
+msgstr "الأسود والأبيض وgamma والأحمر والأخضر والأزرق ودرجة الحرارة والصبغة، بخطوات أدق مما في التلفزيون، لإشارة SDR الخارجة: أفلام SDR، وأفلام HDR على شاشة بلا HDR. يُحفظ لكل شاشة وهو نفسه لكل فيلم. حين يكون كله على 0 تكون الصورة كما يصنعها Hades."
+
+msgctxt "#66734"
+msgid "Fine adjustment for HDR"
+msgstr "ضبط دقيق لـ HDR"
+
+msgctxt "#66735"
+msgid "The same for the HDR that Hades maps to your display: a display has another mode for it, and what is right for one is not for the other. It is kept for each display. It does not act on Dolby Vision that goes out natively, nor on HDR that the TV adapts by itself: there the TV makes the picture."
+msgstr "الشيء نفسه لإشارة HDR التي يحوّلها Hades لتناسب شاشتك: للشاشة وضع آخر لها، وما يصلح لأحدهما لا يصلح للآخر. يُحفظ لكل شاشة. لا يؤثر في Dolby Vision الخارج بصورته الأصلية، ولا في HDR الذي يكيّفه التلفزيون بنفسه: هناك يصنع التلفزيون الصورة."
+
+msgctxt "#66736"
+msgid "Table of greys for SDR"
+msgstr "جدول الرماديات لـ SDR"
+
+msgctxt "#66737"
+msgid "A file with a curve for red, another for green and another for blue, as a calibration program makes it with a meter: .cal, a one-dimensional .cube or a .clf. It goes after the 3D LUT, and both can be used at once. It is kept for each display."
+msgstr "ملف فيه منحنى للأحمر وآخر للأخضر وآخر للأزرق، كما يصنعه برنامج معايرة بمقياس: ‎.cal، أو ‎.cube أحادي البعد، أو ‎.clf. يُطبَّق بعد 3D LUT، ويمكن استخدام الاثنين معًا. يُحفظ لكل شاشة."
+
+msgctxt "#66738"
+msgid "Table of greys for HDR"
+msgstr "جدول الرماديات لـ HDR"
+
+msgctxt "#66739"
+msgid "The colours of your display, measured"
+msgstr "ألوان شاشتك، كما قيست"
+
+msgctxt "#66740"
+msgid "For a display that was measured: the x and the y of its red, green, blue and white. Where Hades maps a film, no colour then goes past what your display can show. Left empty, Hades uses the colours that its settings or the display itself give. It is kept for each display."
+msgstr "لشاشة قيست: x وy للأحمر والأخضر والأزرق والأبيض فيها. حين يحوّل Hades فيلمًا ليناسب الشاشة، لا يتجاوز أي لون ما تستطيع شاشتك عرضه. إن تُرك فارغًا استخدم Hades الألوان التي تعطيها إعداداته أو الشاشة نفسها. يُحفظ لكل شاشة."
+
+msgctxt "#66741"
+msgid "The film, to your taste"
+msgstr "الفيلم، حسب ذوقك"
+
+msgctxt "#66742"
+msgid "Where the highlights start to be compressed"
+msgstr "من أين يبدأ ضغط الإضاءات العالية"
+
+msgctxt "#66743"
+msgid "A film brighter than your display has to be compressed. Lower: earlier, with more detail left in the highlights and a dimmer picture. Higher: later, with the picture as bright as it was mastered up to further up, and less detail in the highlights. A scene that fits in your display is not touched."
+msgstr "الفيلم الأسطع من شاشتك لا بد من ضغطه. أقل: أبكر، مع تفاصيل أكثر في الإضاءات العالية وصورة أعتم. أعلى: أبعد، مع بقاء الصورة بالسطوع الذي أُنتجت به إلى مستوى أعلى، وتفاصيل أقل في الإضاءات العالية. المشهد الذي تتسع له شاشتك لا يُمَس."
+
+msgctxt "#66744"
+msgid "Highlights"
+msgstr "الإضاءات العالية"
+
+msgctxt "#66745"
+msgid "The light just under the maximum. Lower: the highlights are further apart from each other, with more detail. Higher: they are brighter. The maximum does not move."
+msgstr "الضوء الذي تحت الحد الأقصى مباشرة. أقل: تتباعد الإضاءات العالية بعضها عن بعض مع تفاصيل أكثر. أعلى: تكون أسطع. الحد الأقصى لا يتحرك."
+
+msgctxt "#66746"
+msgid "Midtones"
+msgstr "الدرجات المتوسطة"
+
+msgctxt "#66747"
+msgid "The light of faces and rooms, darker or brighter. Black and the maximum do not move."
+msgstr "ضوء الوجوه والغرف، أعتم أو أسطع. الأسود والحد الأقصى لا يتحركان."
+
+msgctxt "#66748"
+msgid "Shadows"
+msgstr "الظلال"
+
+msgctxt "#66749"
+msgid "What is almost black, more hidden or easier to see. Black itself stays black."
+msgstr "ما يكاد يكون أسود، أكثر خفاءً أو أسهل رؤية. أما الأسود نفسه فيبقى أسود."
+
+msgctxt "#66750"
+msgid "Colour of the highlights"
+msgstr "لون الإضاءات العالية"
+
+msgctxt "#66751"
+msgid "Lower: the brightest lights go to white, as film does. Higher: they keep more of their own colour. It acts only in the scenes that do not fit in your display."
+msgstr "أقل: أسطع الأضواء تميل إلى الأبيض، كما في أفلام السينما. أعلى: تحتفظ بقدر أكبر من لونها. يؤثر فقط في المشاهد التي لا تتسع لها شاشتك."
+
+msgctxt "#66752"
+msgid "Time to follow a brighter scene"
+msgstr "زمن متابعة مشهد أسطع"
+
+msgctxt "#66753"
+msgid "Within a scene of HDR10 that is measured, how long the picture takes to settle when something brighter appears. At once is the most faithful; a cut to another scene is always followed at once."
+msgstr "داخل مشهد HDR10 يجري قياسه، كم تستغرق الصورة لتستقر حين يظهر شيء أسطع. 'فورًا' هو الأكثر أمانةً للأصل؛ أما القطع إلى مشهد آخر فيُتابَع فورًا دائمًا."
+
+msgctxt "#66754"
+msgid "Time to follow a dimmer scene"
+msgstr "زمن متابعة مشهد أعتم"
+
+msgctxt "#66755"
+msgid "How long it takes to open up again when that light goes away within the same scene. As Hades does it, it waits for the next scene, so that nothing is seen to move."
+msgstr "كم يستغرق الانفتاح من جديد حين يزول ذلك الضوء داخل المشهد نفسه. كما يفعل Hades، ينتظر المشهد التالي كي لا يُرى شيء يتحرك."
+
+msgctxt "#66756"
+msgid "Maximum light of the film"
+msgstr "أقصى ضوء للفيلم"
+
+msgctxt "#66757"
+msgid "For an HDR10 film whose data say less or more than it has. By default, what the film says, or what is measured in each scene. If less is typed than the film has, what passes it is lost."
+msgstr "لفيلم HDR10 تقول بياناته أقل أو أكثر مما فيه. افتراضيًا: ما يقوله الفيلم، أو ما يُقاس في كل مشهد. إن كُتب أقل مما في الفيلم ضاع ما يتجاوزه."
+
+msgctxt "#66758"
+msgid "Your curve"
+msgstr "منحناك"
+
+msgctxt "#66759"
+msgid "One of the curves drawn on the Hades page of your phone or computer. Some correct the automatic curve of each scene and others replace it. Black, the maximum of your display and the order of the lights are always kept."
+msgstr "أحد المنحنيات المرسومة في صفحة Hades على هاتفك أو حاسوبك. بعضها يصحح المنحنى التلقائي لكل مشهد وبعضها يحل محله. يُحافَظ دائمًا على الأسود والحد الأقصى لشاشتك وترتيب الأضواء."
+
+msgctxt "#66760"
+msgid "The automatic one"
+msgstr "التلقائي"
+
+msgctxt "#66761"
+msgid "What the film says"
+msgstr "ما يقوله الفيلم"
+
+msgctxt "#66762"
+msgid "At once"
+msgstr "فورًا"
+
+msgctxt "#66763"
+msgid "Not until the next scene"
+msgstr "ليس قبل المشهد التالي"
+
+msgctxt "#66764"
+msgid "{0:.1f} s"
+msgstr "{0:.1f} ثانية"
+
+msgctxt "#66765"
+msgid "{0:+d} %"
+msgstr "{0:+d} %"
+
+msgctxt "#66766"
+msgid "{0:+d}°"
+msgstr "{0:+d}°"
+
+msgctxt "#66767"
+msgid "Saturation"
+msgstr "التشبع"
+
+msgctxt "#66768"
+msgid "How strong the colours of the film are, greys and whites aside: those never change. At the lowest the film is in black and white. No colour goes past what your display can show."
+msgstr "مدى قوة ألوان الفيلم، ما عدا الرماديات والأبيض: تلك لا تتغير أبدًا. عند أدنى قيمة يكون الفيلم بالأبيض والأسود. لا يتجاوز أي لون ما تستطيع شاشتك عرضه."
+
+msgctxt "#66769"
+msgid "Hue"
+msgstr "صبغة اللون"
+
+msgctxt "#66770"
+msgid "It turns all the colours at once: reds towards orange and greens towards blue, or the other way round. Greys and whites do not change."
+msgstr "يدير كل الألوان معًا: الأحمر نحو البرتقالي والأخضر نحو الأزرق، أو العكس. الرماديات والأبيض لا تتغير."
+
+msgctxt "#66771"
+msgid "Saturation of the reds"
+msgstr "تشبع الأحمر"
+
+msgctxt "#66772"
+msgid "Saturation of the yellows"
+msgstr "تشبع الأصفر"
+
+msgctxt "#66773"
+msgid "Saturation of the greens"
+msgstr "تشبع الأخضر"
+
+msgctxt "#66774"
+msgid "Saturation of the cyans"
+msgstr "تشبع السماوي"
+
+msgctxt "#66775"
+msgid "Saturation of the blues"
+msgstr "تشبع الأزرق"
+
+msgctxt "#66776"
+msgid "Saturation of the magentas"
+msgstr "تشبع الأرجواني"
+
+msgctxt "#66777"
+msgid "Only of that colour, with the ones beside it joined smoothly. Greys and whites do not change."
+msgstr "لذلك اللون فقط، مع وصل الألوان المجاورة له بسلاسة. الرماديات والأبيض لا تتغير."
+
+msgctxt "#66778"
+msgid "Hue of the reds"
+msgstr "صبغة الأحمر"
+
+msgctxt "#66779"
+msgid "Hue of the yellows"
+msgstr "صبغة الأصفر"
+
+msgctxt "#66780"
+msgid "Hue of the greens"
+msgstr "صبغة الأخضر"
+
+msgctxt "#66781"
+msgid "Hue of the cyans"
+msgstr "صبغة السماوي"
+
+msgctxt "#66782"
+msgid "Hue of the blues"
+msgstr "صبغة الأزرق"
+
+msgctxt "#66783"
+msgid "Hue of the magentas"
+msgstr "صبغة الأرجواني"
+
+msgctxt "#66784"
+msgid "It takes that colour towards the ones beside it, and leaves the rest as they are."
+msgstr "يقرّب ذلك اللون من الألوان المجاورة له، ويترك البقية كما هي."
+
+msgctxt "#66785"
+msgid "Black"
+msgstr "الأسود"
+
+msgctxt "#66786"
+msgid "White"
+msgstr "الأبيض"
+
+msgctxt "#66787"
+msgid "Gamma"
+msgstr "Gamma"
+
+msgctxt "#66788"
+msgid "Red, in the light"
+msgstr "الأحمر، في الساطع"
+
+msgctxt "#66789"
+msgid "Green, in the light"
+msgstr "الأخضر، في الساطع"
+
+msgctxt "#66790"
+msgid "Blue, in the light"
+msgstr "الأزرق، في الساطع"
+
+msgctxt "#66791"
+msgid "Red, in the dark"
+msgstr "الأحمر، في الداكن"
+
+msgctxt "#66792"
+msgid "Green, in the dark"
+msgstr "الأخضر، في الداكن"
+
+msgctxt "#66793"
+msgid "Blue, in the dark"
+msgstr "الأزرق، في الداكن"
+
+msgctxt "#66794"
+msgid "Temperature of the white"
+msgstr "درجة حرارة الأبيض"
+
+msgctxt "#66795"
+msgid "Tint of the white"
+msgstr "صبغة الأبيض"
+
+msgctxt "#66796"
+msgid "It lifts or lowers what is almost black, for a display that hides the shadows or shows its black grey."
+msgstr "يرفع ما يكاد يكون أسود أو يخفضه، لشاشة تخفي الظلال أو يظهر أسودها رماديًا."
+
+msgctxt "#66797"
+msgid "How much of the maximum light is taken away. There is no more than the maximum of your display to give."
+msgstr "مقدار ما يُقتطع من أقصى ضوء. لا يوجد ما يُعطى فوق الحد الأقصى لشاشتك."
+
+msgctxt "#66798"
+msgid "Higher: darker midtones, as on a display with a higher gamma. Black and white do not move."
+msgstr "أعلى: درجات متوسطة أعتم، كما في شاشة بقيمة gamma أعلى. الأسود والأبيض لا يتحركان."
+
+msgctxt "#66799"
+msgid "How much of this colour there is in the bright part of the picture. More of one is less of the other two: nothing goes past the maximum."
+msgstr "مقدار هذا اللون في الجزء الساطع من الصورة. زيادة أحدها تعني تقليل الاثنين الآخرين: لا شيء يتجاوز الحد الأقصى."
+
+msgctxt "#66800"
+msgid "How much of this colour there is next to black. It fades towards white, where it does nothing."
+msgstr "مقدار هذا اللون قرب الأسود. يتلاشى تدريجيًا نحو الأبيض، حيث لا يفعل شيئًا."
+
+msgctxt "#66801"
+msgid "Lower: a warmer white. Higher: a bluer one. The white of films is 6500 K."
+msgstr "أقل: أبيض أدفأ. أعلى: أبيض أميل إلى الزرقة. أبيض الأفلام 6500 K."
+
+msgctxt "#66802"
+msgid "The white, greener or more magenta."
+msgstr "الأبيض، أميل إلى الأخضر أو إلى الأرجواني."
+
+msgctxt "#66803"
+msgid "Back to normal"
+msgstr "العودة إلى الوضع العادي"
+
+msgctxt "#66804"
+msgid "Everything in this window goes back to its centre."
+msgstr "يعود كل ما في هذه النافذة إلى وسطه."
+
+msgctxt "#66805"
+msgid "Compare: the left half without it"
+msgstr "مقارنة: النصف الأيسر من دونه"
+
+msgctxt "#66806"
+msgid "For 15 seconds, the left half of the film goes without the adjustments of your display. This window steps aside meanwhile: OK brings it back."
+msgstr "لمدة 15 ثانية يُعرض النصف الأيسر من الفيلم من دون تعديلات شاشتك. تتنحى هذه النافذة أثناء ذلك: وزر OK يعيدها."
+
+msgctxt "#66807"
+msgid "Red, x"
+msgstr "الأحمر، x"
+
+msgctxt "#66808"
+msgid "Red, y"
+msgstr "الأحمر، y"
+
+msgctxt "#66809"
+msgid "Green, x"
+msgstr "الأخضر، x"
+
+msgctxt "#66810"
+msgid "Green, y"
+msgstr "الأخضر، y"
+
+msgctxt "#66811"
+msgid "Blue, x"
+msgstr "الأزرق، x"
+
+msgctxt "#66812"
+msgid "Blue, y"
+msgstr "الأزرق، y"
+
+msgctxt "#66813"
+msgid "White, x"
+msgstr "الأبيض، x"
+
+msgctxt "#66814"
+msgid "White, y"
+msgstr "الأبيض، y"
+
+msgctxt "#66815"
+msgid "As a meter gives it. The white of films is 0.3127 and 0.3290."
+msgstr "كما يعطيه المقياس. أبيض الأفلام 0.3127 و0.3290."
+
+msgctxt "#66816"
+msgid "They cannot be the colours of a display, and are not used"
+msgstr "لا يمكن أن تكون هذه ألوان شاشة، ولا تُستخدم"
+
+msgctxt "#66817"
+msgid "The film, by hand"
+msgstr "الفيلم، يدويًا"
+
+msgctxt "#66818"
+msgid "Your display, by hand"
+msgstr "شاشتك، يدويًا"
+
+msgctxt "#66819"
+msgid "The picture profile of this film sets it: it is changed in the profile."
+msgstr "يحدده ملف الصورة التعريفي لهذا الفيلم: يُغيَّر في ملف التعريف."
+
+msgctxt "#66820"
+msgid "Nothing is set"
+msgstr "لم يُضبط شيء"
+
+msgctxt "#66821"
+msgid "In use"
+msgstr "قيد الاستخدام"
+
+msgctxt "#66822"
+msgid "The TV makes this picture"
+msgstr "التلفزيون هو من يصنع هذه الصورة"
+
+msgctxt "#66823"
+msgid "This video is drawn without shaders (DRM PRIME)"
+msgstr "يُرسم هذا الفيديو من دون shaders (DRM PRIME)"
+
+msgctxt "#66824"
+msgid "This picture is not mapped to the display"
+msgstr "هذه الصورة لا تُحوَّل لتناسب الشاشة"
+
+msgctxt "#66825"
+msgid "The scenes of this film are not being measured"
+msgstr "لا تُقاس مشاهد هذا الفيلم"
+
+msgctxt "#66826"
+msgid "This film says it scene by scene"
+msgstr "هذا الفيلم يذكرها مشهدًا بمشهد"
+
+msgctxt "#66827"
+msgid "It cannot be used"
+msgstr "لا يمكن استخدامه"
+
+msgctxt "#66828"
+msgid "It is being read"
+msgstr "تجري قراءته"
+
+msgctxt "#66829"
+msgid "It could not be drawn, so the picture goes without it"
+msgstr "تعذّر رسمه، فتخرج الصورة من دونه"
+
+msgctxt "#66830"
+msgid "No video is playing"
+msgstr "لا يُشغَّل أي فيديو"
+
+msgctxt "#66831"
+msgid "The shape of your screen"
+msgstr "شكل شاشتك"
+
+msgctxt "#66832"
+msgid "Screen shape"
+msgstr "شكل الشاشة"
+
+msgctxt "#66833"
+msgid "For a projector screen wider than 16:9, or a screen whose edges are hidden. The film is fitted whole in it, as large as it can be and without the black bars it carries, and the menus, the subtitles and the photographs go inside too. It is kept for each display. Native Dolby Vision goes in too where nothing of the film is lost by it. A film that only goes in made smaller stays where it is, unless you turn on \"Make native Dolby Vision smaller\" (Expert level)."
+msgstr "لشاشة عرض ضوئي أعرض من 16:9، أو شاشة حوافها مخفية. يُلاءَم الفيلم كاملًا داخلها، بأكبر حجم ممكن ومن دون الأشرطة السوداء التي يحملها، وتدخل القوائم والترجمة والصور أيضًا. يُحفظ لكل شاشة. ويدخل Dolby Vision الأصلي أيضًا حيث لا يضيع بذلك شيء من الفيلم. الفيلم الذي لا يدخل إلا مصغّرًا يبقى في مكانه، ما لم تشغّل \"تصغير Dolby Vision الأصلي\" (مستوى الخبير)."
+
+msgctxt "#66834"
+msgid "The whole picture"
+msgstr "الصورة كاملة"
+
+msgctxt "#66836"
+msgid "Its place"
+msgstr "موضعها"
+
+msgctxt "#66837"
+msgid "In the middle"
+msgstr "في الوسط"
+
+msgctxt "#66838"
+msgid "At the top"
+msgstr "في الأعلى"
+
+msgctxt "#66839"
+msgid "curve by hand"
+msgstr "منحنى يدوي"
+
+msgctxt "#66840"
+msgid "colour by hand"
+msgstr "لون يدوي"
+
+msgctxt "#66841"
+msgid "scenes slowed by hand"
+msgstr "مشاهد مبطّأة يدويًا"
+
+msgctxt "#66842"
+msgid "film light typed"
+msgstr "ضوء فيلم مكتوب"
+
+msgctxt "#66843"
+msgid "By hand"
+msgstr "يدويًا"
+
+msgctxt "#66844"
+msgid "fine adjustment"
+msgstr "ضبط دقيق"
+
+msgctxt "#66845"
+msgid "greys"
+msgstr "رماديات"
+
+msgctxt "#66846"
+msgid "colours"
+msgstr "ألوان"
+
+msgctxt "#66847"
+msgid "by hand"
+msgstr "يدويًا"
+
+msgctxt "#66848"
+msgid "not applied: SDR sent as HDR"
+msgstr "غير مطبّق: يُرسل SDR كـ HDR"
+
+msgctxt "#66849"
+msgid "Off for this video, so that it plays smoothly"
+msgstr "متوقف لهذا الفيديو، كي يُشغَّل بسلاسة"
+
+msgctxt "#66850"
+msgid "At the bottom"
+msgstr "في الأسفل"
+
+msgctxt "#66851"
+msgid "Where your screen is within the picture that the projector sends, when that picture is taller than the screen."
+msgstr "موضع شاشتك داخل الصورة التي يرسلها جهاز العرض، حين تكون تلك الصورة أطول من الشاشة."
+
+msgctxt "#66852"
+msgid "Hidden at the top"
+msgstr "المخفي في الأعلى"
+
+msgctxt "#66853"
+msgid "Hidden at the bottom"
+msgstr "المخفي في الأسفل"
+
+msgctxt "#66854"
+msgid "Hidden at the left"
+msgstr "المخفي على اليسار"
+
+msgctxt "#66855"
+msgid "Hidden at the right"
+msgstr "المخفي على اليمين"
+
+msgctxt "#66856"
+msgid "How much of the picture is not seen at this edge of your screen. Nothing is drawn there: the film becomes a little smaller and stays whole."
+msgstr "مقدار ما لا يُرى من الصورة عند هذه الحافة من شاشتك. لا يُرسم شيء هناك: يصغر الفيلم قليلًا ويبقى كاملًا."
+
+msgctxt "#66858"
+msgid "Another shape"
+msgstr "شكل آخر"
+
+msgctxt "#66859"
+msgid "The width of your screen divided by its height, such as 2.37. From 1 to 4."
+msgstr "عرض شاشتك مقسومًا على ارتفاعها، مثل 2.37. من 1 إلى 4."
+
+msgctxt "#66860"
+msgid "Type a number from 1 to 4, such as 2.37"
+msgstr "اكتب رقمًا من 1 إلى 4، مثل 2.37"
+
+msgctxt "#66861"
+msgid "Adjust it over the picture"
+msgstr "ضبطه فوق الصورة"
+
+msgctxt "#66862"
+msgid "The same values in a small window. With a film behind it, you see it move as you change them."
+msgstr "القيم نفسها في نافذة صغيرة. ومع فيلم خلفها تراه يتحرك وأنت تغيّرها."
+
+msgctxt "#66863"
+msgid "Native Dolby Vision: this film only goes in made smaller, so it stays where it is. The menus and subtitles go inside"
+msgstr "Dolby Vision الأصلي: لا يدخل هذا الفيلم إلا مصغّرًا، فيبقى في مكانه. تدخل القوائم والترجمة"
+
+msgctxt "#66864"
+msgid "Not used: native Dolby Vision would have to be made smaller"
+msgstr "غير مستخدم: كان سيلزم تصغير Dolby Vision الأصلي"
+
+msgctxt "#66865"
+msgid "No black bars seen yet"
+msgstr "لم تُرَ أشرطة سوداء بعد"
+
+msgctxt "#66866"
+msgid "The film is being watched to learn its black. Nothing changes yet"
+msgstr "يجري رصد الفيلم لمعرفة درجة أسوده. لم يتغير شيء بعد"
+
+msgctxt "#66867"
+msgid "This film has a true black: there is nothing to take out"
+msgstr "في هذا الفيلم أسود حقيقي: لا يوجد ما يُزال"
+
+msgctxt "#66868"
+msgid "Leave it as it is"
+msgstr "اتركه كما هو"
+
+msgctxt "#66869"
+msgid "Learn its black and lower it"
+msgstr "معرفة أسوده وخفضه"
+
+msgctxt "#66870"
+msgid "A film whose black is grey"
+msgstr "فيلم أسوده رمادي"
+
+msgctxt "#66871"
+msgid "For a film made with its black too light, where no scene is ever truly dark. Its black is learned over several minutes and many scenes, never from one scene, so a scene in fog stays as it is. It then changes at a cut, and it goes back at once if a darker picture appears. It works on the HDR10 films whose scenes are measured and on the Dolby Vision films that go out as HDR10 or SDR."
+msgstr "لفيلم أُنتج بأسود أفتح مما ينبغي، لا يكون فيه مشهد مظلم حقًا قط. يُعرف أسوده على مدى عدة دقائق ومشاهد كثيرة، لا من مشهد واحد أبدًا، فيبقى مشهد الضباب كما هو. ثم يتغير عند قطع، ويعود فورًا إن ظهرت صورة أعتم. يعمل على أفلام HDR10 التي تُقاس مشاهدها وعلى أفلام Dolby Vision التي تخرج كـ HDR10 أو SDR."
+
+msgctxt "#66872"
+msgid "HDR10 scenes: leave out burnt-in subtitles"
+msgstr "مشاهد HDR10: استبعاد الترجمة المحروقة في الصورة"
+
+msgctxt "#66873"
+msgid "When a subtitle that is part of the picture is the brightest thing in a scene, the scene is mapped by the film and not by the letters, so the picture does not change when a line comes and goes. The black bars do not count for the light of the scene either. It changes nothing else."
+msgstr "حين تكون ترجمة هي جزء من الصورة أسطع ما في المشهد، يُحوَّل المشهد وفق الفيلم لا وفق الحروف، فلا تتغير الصورة حين يظهر سطر ويختفي. والأشرطة السوداء لا تُحسب أيضًا في ضوء المشهد. لا يغيّر شيئًا آخر."
+
+msgctxt "#66874"
+msgid "film black lowered"
+msgstr "أسود الفيلم مخفوض"
+
+msgctxt "#66875"
+msgid "burnt-in subtitles counted"
+msgstr "الترجمة المحروقة محسوبة"
+
+msgctxt "#66876"
+msgid "Make native Dolby Vision smaller"
+msgstr "تصغير Dolby Vision الأصلي"
+
+msgctxt "#66877"
+msgid "For a film in native Dolby Vision that does not fit in your screen at its own size, such as one of 16:9 on a screen of 2.35:1. On, it is made smaller to go in whole, still in Dolby Vision. Some of its finest detail is lost, as it is when it goes out in HDR10. Off, it stays where it is, with every detail, and part of it falls outside your screen. A film that fits without losing anything goes in by itself."
+msgstr "لفيلم بـ Dolby Vision الأصلي لا يتسع له حيز شاشتك بحجمه، مثل فيلم 16:9 على شاشة 2.35:1. مفعّل: يُصغَّر ليدخل كاملًا، ويبقى بـ Dolby Vision. يضيع بعض أدق تفاصيله، كما يحدث حين يخرج بـ HDR10. متوقف: يبقى في مكانه بكل تفاصيله، ويقع جزء منه خارج شاشتك. الفيلم الذي يتسع من دون أن يضيع منه شيء يدخل من تلقاء نفسه."
+
+msgctxt "#66878"
+msgid "Native Dolby Vision, made smaller to go in whole: some of its finest detail is lost"
+msgstr "Dolby Vision الأصلي، مصغّر ليدخل كاملًا: يضيع بعض أدق تفاصيله"
+
+msgctxt "#66879"
+msgid "Native Dolby Vision, back in its place: made smaller, it did not play smoothly"
+msgstr "Dolby Vision الأصلي، عاد إلى مكانه: لم يُشغَّل بسلاسة وهو مصغّر"
+
+msgctxt "#66880"
+msgid "On: native Dolby Vision, moved into your screen at its own size"
+msgstr "مفعّل: Dolby Vision الأصلي، منقول إلى داخل شاشتك بحجمه"
+
+msgctxt "#66900"
+msgid "Each picture mode of the projector keeps its own light, gamma and colours: with another one, those change too."
+msgstr "يحتفظ كل وضع صورة في جهاز العرض بضوئه وgamma وألوانه الخاصة: مع وضع آخر تتغير هذه أيضًا."
+
+msgctxt "#66901"
+msgid "How strong its light is. With more, its fan is louder and its lamp or laser wears out sooner."
+msgstr "مقدار قوة ضوئه. كلما زاد علا صوت مروحته واستُهلك مصباحه أو ليزره أسرع."
+
+msgctxt "#66902"
+msgid "The same light, in small steps."
+msgstr "الضوء نفسه، بخطوات صغيرة."
+
+msgctxt "#66903"
+msgid "It lowers its light by itself in dark scenes, for a deeper black, and raises it again in bright ones."
+msgstr "يخفض ضوءه من تلقاء نفسه في المشاهد المظلمة، لأسود أعمق، ويرفعه من جديد في الساطعة."
+
+msgctxt "#66904"
+msgid "It closes its aperture by itself in dark scenes, for a deeper black."
+msgstr "يغلق فتحة عدسته من تلقاء نفسه في المشاهد المظلمة، لأسود أعمق."
+
+msgctxt "#66905"
+msgid "The projector's own control for a deeper black."
+msgstr "تحكّم جهاز العرض الخاص للحصول على أسود أعمق."
+
+msgctxt "#66906"
+msgid "The projector's own control of the contrast of dark scenes."
+msgstr "تحكّم جهاز العرض الخاص في تباين المشاهد المظلمة."
+
+msgctxt "#66907"
+msgid "How the light goes from black to white. For SDR films in a dark room, 2.4 is the usual one."
+msgstr "كيف ينتقل الضوء من الأسود إلى الأبيض. لأفلام SDR في غرفة مظلمة، 2.4 هي المعتادة."
+
+msgctxt "#66908"
+msgid "The curve that a gamma of your own begins from."
+msgstr "المنحنى الذي تبدأ منه gamma خاصة بك."
+
+msgctxt "#66909"
+msgid "The tint of white: a lower number is warmer. Films are made for 6500 K."
+msgstr "صبغة الأبيض: الرقم الأقل أدفأ. تُنتج الأفلام على 6500 K."
+
+msgctxt "#66910"
+msgid "The colours that the projector expects in the signal. With one that is not that of the film, they look dull or too strong."
+msgstr "الألوان التي يتوقعها جهاز العرض في الإشارة. إن لم تكن ألوان الفيلم بدت باهتة أو قوية أكثر مما ينبغي."
+
+msgctxt "#66911"
+msgid "How bright HDR looks as a whole."
+msgstr "مدى سطوع HDR في مجمله."
+
+msgctxt "#66912"
+msgid "Whether it fits HDR to its light once for the whole film, scene by scene or frame by frame."
+msgstr "هل يلائم HDR مع ضوئه مرة واحدة للفيلم كله، أم مشهدًا بمشهد، أم إطارًا بإطار."
+
+msgctxt "#66913"
+msgid "What kind of video the projector takes the signal for. On Automatic, the signal says it."
+msgstr "نوع الفيديو الذي يعتبر جهاز العرض الإشارة منه. على 'تلقائي' تحدده الإشارة."
+
+msgctxt "#66914"
+msgid "It sets the brightness of HDR by itself, from what the film says of its own light."
+msgstr "يضبط سطوع HDR من تلقاء نفسه، مما يقوله الفيلم عن ضوئه."
+
+msgctxt "#66915"
+msgid "It fits HDR to your screen, whose size and gain are written in the projector's own menu."
+msgstr "يلائم HDR مع شاشة العرض لديك، التي يُكتب حجمها ومعامل كسبها في قائمة جهاز العرض نفسه."
+
+msgctxt "#66916"
+msgid "How bright HDR looks with the Theater Optimizer."
+msgstr "مدى سطوع HDR مع Theater Optimizer."
+
+msgctxt "#66917"
+msgid "It shows more pixels than its panels have, by moving each one very fast."
+msgstr "يعرض بكسلات أكثر مما في لوحاته، بتحريك كل منها بسرعة كبيرة."
+
+msgctxt "#66918"
+msgid "How it treats fine detail and edges."
+msgstr "كيف يعالج التفاصيل الدقيقة والحواف."
+
+msgctxt "#66919"
+msgid "It makes up frames between those of the film, for a smoother movement. Off, the film stays as it was shot."
+msgstr "يصنع إطارات بين إطارات الفيلم، لحركة أسلس. عند الإيقاف يبقى الفيلم كما صُوِّر."
+
+msgctxt "#66920"
+msgid "Less delay between what you press and what you see, for games. A film does not need it."
+msgstr "تأخير أقل بين ما تضغطه وما تراه، للألعاب. لا يحتاجه الفيلم."
+
+msgctxt "#66921"
+msgid "The range from black to white that the projector expects. Automatic suits nearly every signal."
+msgstr "المدى من الأسود إلى الأبيض الذي يتوقعه جهاز العرض. 'تلقائي' يناسب كل إشارة تقريبًا."
+
+msgctxt "#66922"
+msgid "It hides the edges of the picture."
+msgstr "يخفي حواف الصورة."
+
+msgctxt "#66923"
+msgid "It stretches the picture for an anamorphic lens in front of the projector. Without one, leave it off."
+msgstr "يمدد الصورة لعدسة أنامورفية أمام جهاز العرض. من دونها اتركه متوقفًا."
+
+msgctxt "#66924"
+msgid "The lock of the lens that the projector itself has."
+msgstr "قفل العدسة الموجود في جهاز العرض نفسه."
+
+msgctxt "#66925"
+msgid "It shows the projector's own pattern to focus by, instead of the film."
+msgstr "يعرض نمط جهاز العرض الخاص لضبط التركيز عليه، بدلًا من الفيلم."
+
+msgctxt "#66926"
+msgid "The places of the lens that you saved in the projector. It takes some seconds to get to one."
+msgstr "مواضع العدسة التي حفظتها في جهاز العرض. يستغرق الوصول إلى أحدها بضع ثوانٍ."
+
+msgctxt "#66927"
+msgid "The signal that reaches the projector, as the projector itself says: a way to know whether something in between changes what Hades sends."
+msgstr "الإشارة التي تصل إلى جهاز العرض، كما يقول هو: طريقة لمعرفة هل يغيّر شيء في الطريق ما يرسله Hades."
+
+msgctxt "#66928"
+msgid "How long its lamp or laser has been lit, as the projector counts it."
+msgstr "كم أُضيء مصباحه أو ليزره، حسب عدّ جهاز العرض."
+
+msgctxt "#66929"
+msgid "Once off, it cools down for a while before it can be turned on again."
+msgstr "بعد إيقافه يبرد بعض الوقت قبل أن يمكن تشغيله من جديد."
+
+msgctxt "#66930"
+msgid "What few people change: it is there from the beginning where your settings are at the level Advanced or Expert."
+msgstr "ما يغيّره قليلون: يظهر من البداية حين يكون مستوى إعداداتك متقدمًا أو خبيرًا."
+
+msgctxt "#66931"
+msgid "A curve that is not saved yet"
+msgstr "منحنى لم يُحفظ بعد"
+
+msgctxt "#66932"
+msgid "Curve {}"
+msgstr "المنحنى {}"
+
+msgctxt "#66933"
+msgid "Recent searches"
+msgstr "عمليات البحث الأخيرة"
+
+msgctxt "#66934"
+msgid "Clear recent searches"
+msgstr "مسح عمليات البحث الأخيرة"
+
+msgctxt "#66935"
+msgid "Searches in"
+msgstr "يبحث في"
+
+msgctxt "#66950"
+msgid "Raise the clock of the graphics card when a video falls behind"
+msgstr "رفع تردد بطاقة الرسوميات حين يتأخر الفيديو"
+
+msgctxt "#66951"
+msgid "Only for AMD graphics. Some of them, above all those that are part of the processor, stay at a low clock while a demanding video plays, and pictures are lost. When Hades measures that, it raises the clock for that video, checks that it helps, and undoes it if it does not. The clock goes back to what it was when the video ends or is paused. The pictures are the same; the PC uses more power meanwhile. Nothing changes for a video that plays well."
+msgstr "لرسوميات AMD فقط. بعضها، وخاصة المدمجة في المعالج، يبقى على تردد منخفض أثناء تشغيل فيديو متطلب، فتضيع صور. حين يقيس Hades ذلك يرفع التردد لذلك الفيديو، ويتحقق من أنه يفيد، ويلغيه إن لم يفد. يعود التردد إلى ما كان عند انتهاء الفيديو أو إيقافه مؤقتًا. الصور هي نفسها؛ ويستهلك الحاسوب طاقة أكثر خلال ذلك. لا يتغير شيء لفيديو يُشغَّل جيدًا."
+
+msgctxt "#66952"
+msgid "The graphics card does not draw all the pictures of this 3D video in time. Both views are shown."
+msgstr "لا ترسم بطاقة الرسوميات كل صور فيديو 3D هذا في الوقت المناسب. يُعرض المنظران كلاهما."
+
+msgctxt "#66953"
+msgid "Copying the pictures of the two views of this 3D video takes longer than there is time for. Both views are shown."
+msgstr "يستغرق نسخ صور منظري فيديو 3D هذا وقتًا أطول من المتاح. يُعرض المنظران كلاهما."
+
+msgctxt "#66954"
+msgid "This 3D video is shown with fewer pictures a second, at even distances: the graphics card does not draw them all in time."
+msgstr "يُعرض فيديو 3D هذا بعدد أقل من الصور في الثانية، على فترات متساوية: لا ترسمها بطاقة الرسوميات كلها في الوقت المناسب."
+
+msgctxt "#66955"
+msgid "The video is shown in a 48 Hz mode that the display does not announce. Keep it only if the whole picture is steady and its colours are right, in the video and in this window: some displays show nothing, and others a picture broken into lines or with wrong colours. Without an answer, Kodi goes back to its own choice in {0} seconds. The answer is kept for this display."
+msgstr "يُعرض الفيديو بوضع 48 Hz لا تعلنه الشاشة. أبقِه فقط إن كانت الصورة كلها ثابتة وألوانها صحيحة، في الفيديو وفي هذه النافذة: بعض الشاشات لا تعرض شيئًا، وبعضها يعرض صورة مقطعة إلى خطوط أو بألوان خاطئة. من دون إجابة يعود Kodi إلى اختياره خلال {0} ثانية. تُحفظ الإجابة لهذه الشاشة."
+
+msgctxt "#66956"
+msgid "Kodi is back in its own choice. The next video of 48 fps tries another form of 48 Hz on this display."
+msgstr "عاد Kodi إلى اختياره. سيجرّب الفيديو التالي بـ 48 fps صيغة أخرى من 48 Hz على هذه الشاشة."
+
+msgctxt "#66957"
+msgid "Off (the default): a video of 47.952 or 48 fps plays in the mode that Kodi chooses among those that the display announces. On: where the display announces no 48 Hz mode at that size, such a video gets one made of a mode of the display's own, for that video only. Two forms are tried, one after the other: the display's 60 Hz mode at four fifths of its speed, which needs the least of the cable and the display, only where the display's own description allows it; and, with the next such video, its 24 Hz mode at twice its speed. The first time on a display, at a size and for SDR or HDR, Kodi asks whether the picture is right, and goes back to its own choice by itself after 15 seconds without an answer; the answer is kept for that display. Turning the setting off forgets every answer: turned on again, it asks again. A 3D video gets it only where the display is switched to 3D with its remote: with Switch the display to 3D (HDMI) at Automatic, keep 2160p or Off, unless the display takes that 3D by itself. Not where Kodi's choice already shows each picture the same number of times, nor with a refresh rate override of advancedsettings.xml, nor where Video at its own rate with VRR plays the video; with a whitelist, only where it has the 60 or 24 Hz mode of that size. Native Dolby Vision is not sent at 48 Hz (as in any 48 Hz mode). Risk: in a mode that it does not announce, the display may show no picture, or a wrong one: wait 15 seconds, or press Back."
+msgstr "متوقف (الافتراضي): يُشغَّل فيديو 47.952 أو 48 fps بالوضع الذي يختاره Kodi من بين ما تعلنه الشاشة. مفعّل: حيث لا تعلن الشاشة وضع 48 Hz بذلك الحجم، يحصل مثل هذا الفيديو على وضع مصنوع من أحد أوضاع الشاشة، لذلك الفيديو فقط. تُجرَّب صيغتان، واحدة تلو الأخرى: وضع 60 Hz الخاص بالشاشة بأربعة أخماس سرعته، وهو أقل ما يتطلبه من الكابل والشاشة، وفقط حيث يسمح به وصف الشاشة نفسها؛ ومع فيديو كهذا تالٍ، وضع 24 Hz الخاص بها بضعف سرعته. في أول مرة على شاشة، بحجم ما ولـ SDR أو HDR، يسأل Kodi هل الصورة صحيحة، ويعود إلى اختياره من تلقاء نفسه بعد 15 ثانية من دون إجابة؛ وتُحفظ الإجابة لتلك الشاشة. إيقاف الإعداد ينسي كل إجابة: عند تشغيله من جديد يسأل من جديد. لا يحصل عليه فيديو 3D إلا حيث تُحوَّل الشاشة إلى 3D بجهاز التحكم عن بُعد الخاص بها: مع 'تحويل الشاشة إلى 3D (HDMI)' على 'تلقائي، مع إبقاء 2160p' أو 'إيقاف'، ما لم تقبل الشاشة ذلك 3D من تلقاء نفسها. ولا يحدث حيث يعرض اختيار Kodi كل صورة العدد نفسه من المرات أصلًا، ولا مع تجاوز لمعدل التحديث في advancedsettings.xml، ولا حيث يشغّل 'الفيديو بمعدله الخاص مع VRR' الفيديو؛ ومع قائمة بيضاء، فقط حيث تحتوي على وضع 60 أو 24 Hz بذلك الحجم. لا يُرسل Dolby Vision الأصلي عند 48 Hz (كما في أي وضع 48 Hz). المخاطرة: في وضع لا تعلنه، قد لا تعرض الشاشة أي صورة، أو صورة خاطئة: انتظر 15 ثانية، أو اضغط 'رجوع'."
+
+msgctxt "#66958"
+msgid "Swap the eyes (until Kodi is closed)"
+msgstr "تبديل العينين (حتى إغلاق Kodi)"
+
+msgctxt "#66959"
+msgid "For glasses that show each eye the picture of the other one. Some active glasses (DLP-Link) do it at random each time they are turned on: depth looks wrong, and what is near seems far, in every film and in the menus too. Everything goes to the other eye: the film, the subtitles and the menus. It lasts until Kodi is closed and is not kept with the film. Also with Ctrl+Shift+E on a keyboard or the blue key of a remote held down, while the video is on the screen, and as the action StereoSwapEyes for any other key."
+msgstr "لنظارات تُري كل عين صورة الأخرى. بعض النظارات النشطة (DLP-Link) تفعل ذلك عشوائيًا في كل مرة تُشغَّل: يبدو العمق خاطئًا، ويبدو القريب بعيدًا، في كل فيلم وفي القوائم أيضًا. ينتقل كل شيء إلى العين الأخرى: الفيلم والترجمة والقوائم. يبقى حتى يُغلق Kodi ولا يُحفظ مع الفيلم. ويمكن أيضًا بـ Ctrl+Shift+E على لوحة المفاتيح أو بإبقاء الزر الأزرق في جهاز التحكم عن بُعد مضغوطًا، أثناء ظهور الفيديو على الشاشة، وبالإجراء StereoSwapEyes لأي مفتاح آخر."
+
+msgctxt "#66960"
+msgid "For a film whose own two pictures are the wrong way round: depth looks wrong in this film, and right in the menus and in others. Only the film changes, and it is kept with it. Where every film and the menus look wrong, the glasses are the cause: use \"Swap the eyes\"."
+msgstr "لفيلم صورتاه معكوستان أصلًا: يبدو العمق خاطئًا في هذا الفيلم، وصحيحًا في القوائم وفي غيره. يتغير الفيلم فقط، ويُحفظ معه. حيث تبدو كل الأفلام والقوائم خاطئة فالسبب هو النظارات: استخدم \"تبديل العينين\"."
+
+msgctxt "#66961"
+msgid "Eyes swapped, until Kodi is closed"
+msgstr "العينان مبدّلتان، حتى إغلاق Kodi"
+
+msgctxt "#66962"
+msgid "Eyes no longer swapped"
+msgstr "لم تعد العينان مبدّلتين"
+
+msgctxt "#66963"
+msgid "Nothing is shown in 3D now: the eyes stay as they are"
+msgstr "لا يُعرض الآن شيء بـ 3D: تبقى العينان كما هما"
+
+msgctxt "#66964"
+msgid "Depth of the whole 3D picture"
+msgstr "عمق صورة 3D كلها"
+
+msgctxt "#66965"
+msgid "Moves the whole picture of 3D videos nearer or farther: each step moves the pictures of the two eyes apart by a thousandth of the width, half to each eye. 0 (the default) leaves the film as it was made. Above 0 everything comes towards you; below 0 everything moves back, behind the screen, which helps where things leave the screen too much or the edges of the screen cut them. Subtitles and menus go with it. It changes where everything stands, not how much depth there is between things. Where nothing of the film would be left for one of the eyes, a thin black strip is shown at both sides, a hundredth of the width at most: nothing is made up and the picture is not enlarged. On a large screen use small steps: your eyes must never have to turn outwards. It is seen as it changes in the 3D menu and the video settings of the player, and applies to every 3D video until it is changed."
+msgstr "يقرّب صورة فيديوهات 3D كلها أو يبعدها: كل خطوة تباعد صورتي العينين بجزء من ألف من العرض، نصفه لكل عين. 0 (الافتراضي) يترك الفيلم كما صُنع. فوق 0 يقترب كل شيء منك؛ تحت 0 يتراجع كل شيء خلف الشاشة، وهو يفيد حين تخرج الأشياء من الشاشة أكثر من اللازم أو تقطعها حواف الشاشة. تتحرك معه الترجمة والقوائم. يغيّر موضع كل شيء، لا مقدار العمق بين الأشياء. حيث لا يبقى شيء من الفيلم لإحدى العينين يظهر شريط أسود رفيع على الجانبين، بجزء من مئة من العرض على الأكثر: لا يُختلق شيء ولا تُكبَّر الصورة. على شاشة كبيرة استخدم خطوات صغيرة: يجب ألا تضطر عيناك أبدًا إلى الانحراف للخارج. يُرى وهو يتغير في قائمة 3D وإعدادات الفيديو في المشغل، ويسري على كل فيديو 3D حتى يُغيَّر."
+
+msgctxt "#66966"
+msgid "Nothing is shown in 3D now: there is no depth to change"
+msgstr "لا يُعرض الآن شيء بـ 3D: لا يوجد عمق لتغييره"
+
+msgctxt "#66967"
+msgid "3D: a whole picture for each eye"
+msgstr "3D: صورة كاملة لكل عين"
+
+msgctxt "#66968"
+msgid "Which eye sees what, how much leaks from one eye to the other, fine lines, depth, black, white and greys. 1920x1080 for each eye, as on a 3D Blu-ray."
+msgstr "أي عين ترى ماذا، ومقدار ما يتسرب من عين إلى أخرى، وخطوط دقيقة، وعمق، وأسود وأبيض ورماديات. 1920x1080 لكل عين، كما على قرص 3D Blu-ray."
+
+msgctxt "#66969"
+msgid "3D: side by side, half"
+msgstr "3D: جنبًا إلى جنب، نصف"
+
+msgctxt "#66970"
+msgid "The same test pictures as in the films with both eyes side by side in one picture: half the width for each eye."
+msgstr "صور الاختبار نفسها كما في الأفلام ذات العينين جنبًا إلى جنب في صورة واحدة: نصف العرض لكل عين."
+
+msgctxt "#66971"
+msgid "3D: top and bottom, half"
+msgstr "3D: فوق وتحت، نصف"
+
+msgctxt "#66972"
+msgid "The same cards as in the films with one eye above the other in one picture: half the height for each eye."
+msgstr "البطاقات نفسها كما في الأفلام ذات العين فوق الأخرى في صورة واحدة: نصف الارتفاع لكل عين."
+
+msgctxt "#66973"
+msgid "Which eye sees what"
+msgstr "أي عين ترى ماذا"
+
+msgctxt "#66974"
+msgid "Close your right eye: only an arrow to the left and an L must be left. Close the left one: only an arrow to the right and an R. If it is the other way round, the eyes are swapped: press Ctrl+Shift+E, or hold down the blue key of the remote."
+msgstr "أغمض عينك اليمنى: يجب أن يبقى سهم إلى اليسار وحرف L فقط. أغمض اليسرى: سهم إلى اليمين وحرف R فقط. إن كان العكس فالعينان مبدّلتان: اضغط Ctrl+Shift+E، أو أبقِ الزر الأزرق في جهاز التحكم عن بُعد مضغوطًا."
+
+msgctxt "#66975"
+msgid "What leaks from one eye to the other"
+msgstr "ما يتسرب من عين إلى أخرى"
+
+msgctxt "#66976"
+msgid "Close one eye, then the other: the left eye must see pure red, and the right eye pure green. What each one sees of the other colour is light that leaks."
+msgstr "أغمض عينًا ثم الأخرى: يجب أن ترى العين اليسرى أحمر خالصًا، واليمنى أخضر خالصًا. ما تراه كل منهما من اللون الآخر هو ضوء متسرب."
+
+msgctxt "#66977"
+msgid "How much leaks"
+msgstr "مقدار التسرب"
+
+msgctxt "#66978"
+msgid "Close your left eye and look at the top; then the right one, and look at the bottom. The big rectangle beside the numbers must be black. If it is grey, the patch that looks like it says how many per cent of the light leaks."
+msgstr "أغمض عينك اليسرى وانظر إلى الأعلى؛ ثم اليمنى وانظر إلى الأسفل. يجب أن يكون المستطيل الكبير بجانب الأرقام أسود. إن كان رماديًا فالرقعة التي تشبهه تقول كم بالمئة من الضوء يتسرب."
+
+msgctxt "#66979"
+msgid "Detail of each eye"
+msgstr "تفاصيل كل عين"
+
+msgctxt "#66980"
+msgid "Lines 1, 2 and 4 pixels thick: upright above, lying below. Where they look like the even grey on the right, that detail is lost: above, part of the width; below, part of the height."
+msgstr "خطوط بسمك 1 و2 و4 بكسل: قائمة في الأعلى، وممددة في الأسفل. حيث تبدو كالرمادي المستوي على اليمين تضيع تلك التفاصيل: في الأعلى جزء من العرض؛ وفي الأسفل جزء من الارتفاع."
+
+msgctxt "#66981"
+msgid "Depth"
+msgstr "العمق"
+
+msgctxt "#66982"
+msgid "The boxes must come closer from 1 to 5: 1 is the farthest, 3 is on the screen and 5 is the nearest. If they move away instead, the eyes are swapped."
+msgstr "يجب أن تقترب المربعات من 1 إلى 5: 1 الأبعد، و3 على الشاشة، و5 الأقرب. إن ابتعدت بدل ذلك فالعينان مبدّلتان."
+
+msgctxt "#66983"
+msgid "Black in 3D"
+msgstr "الأسود في 3D"
+
+msgctxt "#66984"
+msgid "With the glasses on, the bars in the middle and on the right must just show; the one on the left must not."
+msgstr "والنظارة على عينيك، يجب أن يظهر الشريطان في الوسط وعلى اليمين بالكاد؛ وألا يظهر الذي على اليسار."
+
+msgctxt "#66985"
+msgid "White in 3D"
+msgstr "الأبيض في 3D"
+
+msgctxt "#66986"
+msgid "The six bars on the left, up to white, must be told apart from one another. If they are all alike, the picture has been made brighter than it can show."
+msgstr "يجب أن تتميز الأشرطة الستة على اليسار، حتى الأبيض، بعضها عن بعض. إن بدت كلها متماثلة فقد رُفع سطوع الصورة أكثر مما يمكن عرضه."
+
+msgctxt "#66987"
+msgid "Greys in 3D"
+msgstr "الرماديات في 3D"
+
+msgctxt "#66988"
+msgid "The ramp must be even and without colour, and each step below it must be told from the next one."
+msgstr "يجب أن يكون التدرج مستويًا وبلا لون، وأن تتميز كل درجة تحته عن التي تليها."
+
+msgctxt "#66989"
+msgid "Shown in"
+msgstr "يُعرض بـ"
+
+msgctxt "#66990"
+msgid "Brighter in 3D"
+msgstr "أسطع في 3D"
+
+msgctxt "#66991"
+msgid "3D glasses take away more than half of the light. This raises the midtones of what is shown in 3D, for both eyes alike. Black and the brightest white stay where they are, and nothing changes in 2D. It has no effect on Dolby Vision or HDR that your display adapts by itself."
+msgstr "تحجب نظارات 3D أكثر من نصف الضوء. يرفع هذا الدرجات المتوسطة لما يُعرض بـ 3D، للعينين بالتساوي. يبقى الأسود وأسطع أبيض في مكانهما، ولا يتغير شيء في 2D. لا أثر له على Dolby Vision أو HDR الذي تكيّفه شاشتك بنفسها."
+
+msgctxt "#66992"
+msgid "This display takes 3D only up to {0}: it goes out there, and the display switches to 3D by itself. Each eye has {1}.[CR]At {2} each eye would have {3}. {4}"
+msgstr "تقبل هذه الشاشة 3D حتى {0} فقط: يخرج بها، وتتحول الشاشة إلى 3D من تلقاء نفسها. لكل عين {1}.[CR]عند {2} كان لكل عين {3}. {4}"
+
+msgctxt "#66993"
+msgid "You then switch the display to 3D yourself, with its remote control, at the start and at the end of each film."
+msgstr "حينئذ تحوّل الشاشة إلى 3D بنفسك، بجهاز التحكم عن بُعد الخاص بها، في بداية كل فيلم ونهايته."
+
+msgctxt "#66994"
+msgid "Hades then switches the projector to 3D over the network, and back at the end of the film."
+msgstr "حينئذ يحوّل Hades جهاز العرض إلى 3D عبر الشبكة، ويعيده عند نهاية الفيلم."
+
+msgctxt "#66995"
+msgid "Keep {0}"
+msgstr "إبقاء {0}"
+
+msgctxt "#66996"
+msgid "Stay at {0}"
+msgstr "البقاء على {0}"
+
+msgctxt "#66997"
+msgid "Switch the projector to 3D"
+msgstr "تحويل جهاز العرض إلى 3D"
+
+msgctxt "#66998"
+msgid "Some 3D goes out without telling the projector, which then shows the two halves side by side: 3D at 2160p on a projector that takes 3D only up to 1080p, or at a 48 Hz it does not announce. With this on, Hades sets the projector's own 3D setting as such a film starts, and puts back what it had when it ends. Only on the JVC models that have this command; on the others nothing is sent."
+msgstr "بعض 3D يخرج من دون إبلاغ جهاز العرض، فيعرض النصفين جنبًا إلى جنب: 3D بدقة 2160p على جهاز عرض لا يقبل 3D إلا حتى 1080p، أو عند 48 Hz لا يعلنها. مع تشغيل هذا يضبط Hades إعداد 3D الخاص بجهاز العرض عند بدء مثل هذا الفيلم، ويعيد ما كان عليه عند انتهائه. في طرازات JVC التي فيها هذا الأمر فقط؛ ولا يُرسل شيء إلى غيرها."
+
+msgctxt "#67000"
+msgid "Safe picture"
+msgstr "صورة آمنة"
+
+msgctxt "#67001"
+msgid "A phone asked for the simplest picture there is, 1080p at 60 Hz without HDR. What you had before is kept. What do you want to do with it?"
+msgstr "طلب هاتف أبسط صورة ممكنة، 1080p عند 60 Hz من دون HDR. ما كان لديك قبلها محفوظ. ماذا تريد أن تفعل بها؟"
+
+msgctxt "#67002"
+msgid "Back to mine"
+msgstr "العودة إلى صورتي"
+
+msgctxt "#67003"
+msgid "Keep this one"
+msgstr "إبقاء هذه"
+
+msgctxt "#67004"
+msgid "Decide later"
+msgstr "أقرر لاحقًا"
+
+msgctxt "#67005"
+msgid "Key for one phone"
+msgstr "مفتاح لهاتف واحد"
+
+msgctxt "#67006"
+msgid "This phone came in with the key that was in the boot partition: {0:s}. It can see why the TV shows nothing, take the report and ask for the safe picture, and nothing else. It ends by itself within a day. Do you want to keep it until then?"
+msgstr "دخل هذا الهاتف بالمفتاح الذي كان في قسم الإقلاع: {0:s}. يمكنه أن يرى سبب عدم ظهور شيء على التلفزيون، وأن يأخذ التقرير، وأن يطلب الصورة الآمنة، ولا شيء غير ذلك. ينتهي من تلقاء نفسه خلال يوم. هل تريد إبقاءه حتى ذلك؟"
+
+msgctxt "#67007"
+msgid "Keep it"
+msgstr "إبقاؤه"
+
+msgctxt "#67008"
+msgid "Take it away"
+msgstr "سحبه"
+
+msgctxt "#67009"
+msgid "It was in the boot partition. No phone has come in with it yet."
+msgstr "كان في قسم الإقلاع. لم يدخل به أي هاتف بعد."
+
+msgctxt "#67010"
+msgid "Only for a TV that shows nothing"
+msgstr "لتلفزيون لا يعرض شيئًا فقط"
+
+msgctxt "#67011"
+msgid "Remove this key? Nobody gets in with it any more, and nothing else changes."
+msgstr "هل تريد إزالة هذا المفتاح؟ لن يدخل به أحد بعد ذلك، ولا يتغير شيء آخر."
+
+msgctxt "#67040"
+msgid "Calibrate with a colour meter"
+msgstr "المعايرة بمقياس ألوان"
+
+msgctxt "#67041"
+msgid "A colour meter is a small USB device that looks at the screen and reads its light. With one plugged in, Hades shows some colours, reads what the display really gives and corrects the rest, step by step and in plain words. Nothing changes until you keep the result, and one button puts back what there was. Without a meter it says which ones work."
+msgstr "مقياس الألوان جهاز USB صغير ينظر إلى الشاشة ويقرأ ضوءها. مع توصيل واحد يعرض Hades بعض الألوان، ويقرأ ما تعطيه الشاشة حقًا ويصحح الباقي، خطوة بخطوة وبكلمات بسيطة. لا يتغير شيء حتى تُبقي النتيجة، وزر واحد يعيد ما كان. من دون مقياس يذكر أي المقاييس تعمل."
+
+msgctxt "#67042"
+msgid "The meter reads what this display really shows, and Hades corrects the rest. Nothing changes until you keep the result, and one button puts back what there was."
+msgstr "يقرأ المقياس ما تعرضه هذه الشاشة حقًا، ويصحح Hades الباقي. لا يتغير شيء حتى تُبقي النتيجة، وزر واحد يعيد ما كان."
+
+msgctxt "#67043"
+msgid "Meter: {0:s}"
+msgstr "المقياس: {0:s}"
+
+msgctxt "#67044"
+msgid "No colour meter is plugged in: a small USB device that reads the light of a screen. These work: {0:s}. Plug one in and this goes on."
+msgstr "لم يوصَّل أي مقياس ألوان: وهو جهاز USB صغير يقرأ ضوء الشاشة. هذه تعمل: {0:s}. وصّل واحدًا فتستمر العملية."
+
+msgctxt "#67045"
+msgid "It corrects SDR, and the HDR and Dolby Vision that Hades adapts to this display. Native Dolby Vision stays as it is: there the TV makes the picture."
+msgstr "يصحح SDR، وكذلك HDR وDolby Vision اللذين يكيّفهما Hades مع هذه الشاشة. أما Dolby Vision الأصلي فيبقى كما هو: هناك يصنع التلفزيون الصورة."
+
+msgctxt "#67046"
+msgid "Put back what there was ({0:s})"
+msgstr "إعادة ما كان ({0:s})"
+
+msgctxt "#67047"
+msgid "Something is playing, and it has to stop while the display is measured. You can go on with it afterwards. Stop it?"
+msgstr "هناك شيء قيد التشغيل، ويجب إيقافه أثناء قياس الشاشة. يمكنك متابعته بعدها. هل تريد إيقافه؟"
+
+msgctxt "#67048"
+msgid "This meter needs some codes"
+msgstr "يحتاج هذا المقياس إلى رموز"
+
+msgctxt "#67049"
+msgid "They come with ArgyllCMS, a free program. Download them now from Debian, which publishes it? It is a download of 7 MB, only this once, and only the codes are kept."
+msgstr "تأتي مع ArgyllCMS، وهو برنامج مجاني. هل تريد تنزيلها الآن من Debian التي تنشره؟ التنزيل 7 MB، هذه المرة فقط، ولا يُحتفظ إلا بالرموز."
+
+msgctxt "#67050"
+msgid "Without the internet, that same file can be given to Hades from its page in a browser."
+msgstr "من دون الإنترنت يمكن إعطاء ذلك الملف نفسه إلى Hades من صفحته في متصفح."
+
+msgctxt "#67051"
+msgid "Downloading the codes…"
+msgstr "جارٍ تنزيل الرموز…"
+
+msgctxt "#67052"
+msgid "One moment…"
+msgstr "لحظة…"
+
+msgctxt "#67053"
+msgid "Cover the meter"
+msgstr "غطِّ المقياس"
+
+msgctxt "#67054"
+msgid "This meter reads its own dark first. Put its cap on, or lay it face down on a table, and go on."
+msgstr "يقرأ هذا المقياس ظلامه الخاص أولًا. ضع غطاءه، أو ضعه على وجهه على طاولة، ثم تابع."
+
+msgctxt "#67055"
+msgid "Put the meter on the square"
+msgstr "ضع المقياس على المربع"
+
+msgctxt "#67056"
+msgid "Hang it over the top of the screen, with its lens flat against the grey square, and leave it still. With a projector, stand it facing the square. Turn the lights down."
+msgstr "علّقه من أعلى الشاشة، وعدسته ملاصقة للمربع الرمادي، واتركه ثابتًا. مع جهاز العرض، أوقفه مواجهًا للمربع. اخفض الأضواء."
+
+msgctxt "#67057"
+msgid "It reads {0:s} cd/m²"
+msgstr "يقرأ {0:s} cd/m²"
+
+msgctxt "#67058"
+msgid "Its readings agree: you can go on."
+msgstr "قراءاته متطابقة: يمكنك المتابعة."
+
+msgctxt "#67059"
+msgid "Waiting for its readings to agree…"
+msgstr "في انتظار تطابق قراءاته…"
+
+msgctxt "#67060"
+msgid "Check the meter"
+msgstr "فحص المقياس"
+
+msgctxt "#67061"
+msgid "Measuring. There are only colours on the screen now; any button makes a pause."
+msgstr "جارٍ القياس. ليس على الشاشة الآن إلا الألوان؛ أي زر يوقف مؤقتًا."
+
+msgctxt "#67062"
+msgid "The meter reads this display well"
+msgstr "يقرأ المقياس هذه الشاشة جيدًا"
+
+msgctxt "#67063"
+msgid "Its readings repeat to within {0:s} %."
+msgstr "تتكرر قراءاته بفارق لا يتجاوز {0:s} %."
+
+msgctxt "#67064"
+msgid "The room is dark enough."
+msgstr "الغرفة مظلمة بما يكفي."
+
+msgctxt "#67065"
+msgid "Some light of the room, or of the display itself, is in its black ({0:s} cd/m²). With less light in the room the dark tones come out better."
+msgstr "في أسودها بعض ضوء الغرفة أو الشاشة نفسها ({0:s} cd/m²). مع ضوء أقل في الغرفة تخرج الدرجات الداكنة أفضل."
+
+msgctxt "#67066"
+msgid "What kind of display is it?"
+msgstr "ما نوع الشاشة؟"
+
+msgctxt "#67067"
+msgid "Each kind makes its light in its own way, and the meter reads better when it knows. It is on the box, or on the page of the shop."
+msgstr "لكل نوع طريقته في صنع ضوئه، والمقياس يقرأ أفضل حين يعرفها. تجده على العلبة أو في صفحة المتجر."
+
+msgctxt "#67068"
+msgid "LED or LCD TV (the usual kind, neither QLED nor OLED)"
+msgstr "تلفزيون LED أو LCD (النوع المعتاد، ليس QLED ولا OLED)"
+
+msgctxt "#67069"
+msgid "Wide-colour LED or LCD (its box says wide colour, or DCI-P3)"
+msgstr "LED أو LCD بنطاق ألوان واسع (تذكر علبته نطاق ألوان واسعًا أو DCI-P3)"
+
+msgctxt "#67070"
+msgid "QLED or quantum dots (QNED, ULED, NanoCell)"
+msgstr "QLED أو النقاط الكمية (QNED، ULED، NanoCell)"
+
+msgctxt "#67071"
+msgid "Wide-colour monitor (its box says GB-LED)"
+msgstr "شاشة حاسوب بنطاق ألوان واسع (تذكر علبتها GB-LED)"
+
+msgctxt "#67072"
+msgid "Older LCD with a lamp (CCFL)"
+msgstr "LCD أقدم بمصباح (CCFL)"
+
+msgctxt "#67073"
+msgid "Mini-LED (Neo QLED, QD-Mini LED)"
+msgstr "Mini-LED (Neo QLED، QD-Mini LED)"
+
+msgctxt "#67074"
+msgid "OLED (LG, Sony, Panasonic, Philips)"
+msgstr "OLED (LG، Sony، Panasonic، Philips)"
+
+msgctxt "#67075"
+msgid "QD-OLED (Samsung, Sony, and many monitors)"
+msgstr "QD-OLED (Samsung، Sony، وكثير من شاشات الحاسوب)"
+
+msgctxt "#67076"
+msgid "Laser of three colours (projector or TV: RGB, Triple Laser)"
+msgstr "ليزر بثلاثة ألوان (جهاز عرض أو تلفزيون: RGB، Triple Laser)"
+
+msgctxt "#67077"
+msgid "Laser and phosphor projector (the usual laser, a blue one)"
+msgstr "جهاز عرض بليزر وفوسفور (الليزر المعتاد، الأزرق)"
+
+msgctxt "#67078"
+msgid "Projector with a lamp or LEDs"
+msgstr "جهاز عرض بمصباح أو LED"
+
+msgctxt "#67079"
+msgid "I do not know"
+msgstr "لا أعرف"
+
+msgctxt "#67080"
+msgid "It goes on just the same. The colours may come out a little less exact."
+msgstr "تستمر العملية بالطريقة نفسها. قد تخرج الألوان أقل دقة قليلًا."
+
+msgctxt "#67081"
+msgid "Your own file"
+msgstr "ملفك الخاص"
+
+msgctxt "#67082"
+msgid "What shall we measure?"
+msgstr "ماذا نقيس؟"
+
+msgctxt "#67083"
+msgid "Most of TV, and films in HD."
+msgstr "معظم التلفزيون، وأفلام HD."
+
+msgctxt "#67084"
+msgid "HDR10, HLG and Dolby Vision, where Hades adapts them to this display."
+msgstr "HDR10 وHLG وDolby Vision، حيث يكيّفها Hades مع هذه الشاشة."
+
+msgctxt "#67085"
+msgid "With your settings SDR goes out inside HDR, so it is corrected with HDR."
+msgstr "بإعداداتك يخرج SDR داخل HDR، فيُصحَّح مع HDR."
+
+msgctxt "#67086"
+msgid "Now this display does not say that it takes HDR. On many TVs it is turned on in the settings of its HDMI input."
+msgstr "لا تقول هذه الشاشة الآن إنها تقبل HDR. في كثير من التلفزيونات يُفعَّل من إعدادات مدخل HDMI الخاص به."
+
+msgctxt "#67087"
+msgid "With this graphics card the picture goes out in a way that cannot be corrected."
+msgstr "مع بطاقة الرسوميات هذه تخرج الصورة بطريقة لا يمكن تصحيحها."
+
+msgctxt "#67088"
+msgid "The TV's own picture mode"
+msgstr "وضع الصورة الخاص بالتلفزيون"
+
+msgctxt "#67089"
+msgid "Choose in the TV the picture mode that you watch films with, usually Cinema or Filmmaker, and turn off what changes the brightness by itself. The correction is made for that mode: if you change it, measure again."
+msgstr "اختر في التلفزيون وضع الصورة الذي تشاهد به الأفلام، وهو عادة Cinema أو Filmmaker، وأوقف ما يغيّر السطوع من تلقاء نفسه. يُصنع التصحيح لذلك الوضع: إن غيّرته فأعد القياس."
+
+msgctxt "#67090"
+msgid "How much?"
+msgstr "كم؟"
+
+msgctxt "#67091"
+msgid "About {0:s} min."
+msgstr "نحو {0:s} دقيقة."
+
+msgctxt "#67092"
+msgid "Only measure"
+msgstr "القياس فقط"
+
+msgctxt "#67093"
+msgid "Writes down the real brightness, black and colours of your display. It corrects nothing."
+msgstr "يدوّن السطوع والأسود والألوان الحقيقية لشاشتك. لا يصحح شيئًا."
+
+msgctxt "#67094"
+msgid "Measure and correct the greys"
+msgstr "قياس الرماديات وتصحيحها"
+
+msgctxt "#67095"
+msgid "Whites and greys lose their tint, and shadows and lights go where they should."
+msgstr "تفقد درجات الأبيض والرمادي صبغتها، وتذهب الظلال والأضواء إلى حيث ينبغي."
+
+msgctxt "#67096"
+msgid "All of it"
+msgstr "الكل"
+
+msgctxt "#67097"
+msgid "The greys, and the colours too."
+msgstr "الرماديات، والألوان أيضًا."
+
+msgctxt "#67098"
+msgid "Colours that are measured"
+msgstr "الألوان التي تُقاس"
+
+msgctxt "#67099"
+msgid "Size of the square"
+msgstr "حجم المربع"
+
+msgctxt "#67100"
+msgid "Dolby Vision for 3D films shown in 2D"
+msgstr "Dolby Vision لأفلام 3D المعروضة بـ 2D"
+
+msgctxt "#67101"
+msgid "Some 3D films are made in Dolby Vision, those for the Vision Pro for example. When one of them plays in 2D, LibreELEC Hades sends it as HDR10, rebuilt with its Dolby Vision, or as HLG where the film is made over HLG. With this on, it goes out as Dolby Vision, as any other film does. When you turn this on, a test pattern plays for a few seconds and you are asked whether you see it well. If the screen stays dark, do nothing: everything goes back by itself and this stays off. Your Yes is kept for this display only. In 3D nothing changes. It has not been tried on a real display yet."
+msgstr "بعض أفلام 3D مصنوعة بـ Dolby Vision، مثل أفلام Vision Pro. حين يُشغَّل أحدها بـ 2D يرسله LibreELEC Hades بـ HDR10، معاد البناء ببيانات Dolby Vision الخاصة به، أو بـ HLG حيث يكون الفيلم مصنوعًا على HLG. مع تشغيل هذا يخرج بـ Dolby Vision كأي فيلم آخر. عند تشغيل هذا، يُعرض نمط اختبار بضع ثوانٍ وتُسأل هل تراه جيدًا. إن بقيت الشاشة مظلمة فلا تفعل شيئًا: يعود كل شيء من تلقاء نفسه ويبقى هذا متوقفًا. تُحفظ إجابتك 'نعم' لهذه الشاشة فقط. في 3D لا يتغير شيء. لم يُجرَّب بعد على شاشة حقيقية."
+
+msgctxt "#67102"
+msgid "A test pattern will play for a few seconds in Dolby Vision, coded as these films are.[CR][CR]If you see it with its colours right, choose Yes when asked. If the screen stays dark or the colours look wrong, do nothing: everything goes back by itself."
+msgstr "سيُعرض نمط اختبار بضع ثوانٍ بـ Dolby Vision، مُرمَّزًا كما تُرمَّز هذه الأفلام.[CR][CR]إن رأيته بألوانه الصحيحة، فاختر 'نعم' حين تُسأل. إن بقيت الشاشة مظلمة أو بدت الألوان خاطئة فلا تفعل شيئًا: يعود كل شيء من تلقاء نفسه."
+
+msgctxt "#67103"
+msgid "Do you see the test pattern, with its colours right? If your TV shows the kind of signal, it should say Dolby Vision.[CR]Yes sends 3D films shown in 2D as Dolby Vision to this display. Without an answer, everything goes back in 15 seconds."
+msgstr "هل ترى نمط الاختبار بألوانه الصحيحة؟ إن كان تلفزيونك يعرض نوع الإشارة، فينبغي أن يقول Dolby Vision.[CR]'نعم' يرسل أفلام 3D المعروضة بـ 2D إلى هذه الشاشة بـ Dolby Vision. من دون إجابة يعود كل شيء خلال 15 ثانية."
+
+msgctxt "#67104"
+msgid "3D films shown in 2D go out as Dolby Vision to this display"
+msgstr "تخرج أفلام 3D المعروضة بـ 2D إلى هذه الشاشة بـ Dolby Vision"
+
+msgctxt "#67105"
+msgid "This input of the TV is not offering Dolby Vision now, or native Dolby Vision output is off. On many TVs it comes back when the input leaves its game mode. Then turn this on again. Until then these films go out as before."
+msgstr "مدخل التلفزيون هذا لا يعرض الآن Dolby Vision، أو أن خرج Dolby Vision الأصلي متوقف. في كثير من التلفزيونات يعود حين يخرج المدخل من وضع الألعاب. ثم شغّل هذا من جديد. وإلى ذلك الحين تخرج هذه الأفلام كما كانت."
+
+msgctxt "#67106"
+msgid "The data that this Dolby Vision video makes its colours with is missing from this part of the file. The colours are approximate until it comes back."
+msgstr "البيانات التي يصنع بها فيديو Dolby Vision هذا ألوانه مفقودة من هذا الجزء من الملف. الألوان تقريبية حتى تعود."
+
+msgctxt "#67107"
+msgid "\"Dolby Vision for 3D films shown in 2D\" is off"
+msgstr "\"Dolby Vision لأفلام 3D المعروضة بـ 2D\" متوقف"
+
+msgctxt "#67108"
+msgid "this part of the file has no Dolby Vision data"
+msgstr "لا توجد بيانات Dolby Vision في هذا الجزء من الملف"
+
+msgctxt "#67150"
+msgid "Ready to measure"
+msgstr "جاهز للقياس"
+
+msgctxt "#67151"
+msgid "There will be only colours on the screen. Leave the meter where it is and the room dark. Any button makes a pause, and nothing changes until you keep the result."
+msgstr "لن يكون على الشاشة إلا الألوان. أبقِ المقياس في مكانه والغرفة مظلمة. أي زر يوقف مؤقتًا، ولا يتغير شيء حتى تُبقي النتيجة."
+
+msgctxt "#67152"
+msgid "Pause"
+msgstr "إيقاف مؤقت"
+
+msgctxt "#67153"
+msgid "About {0:s} min left. Nothing has changed."
+msgstr "بقي نحو {0:s} دقيقة. لم يتغير شيء."
+
+msgctxt "#67154"
+msgid "Nothing has changed."
+msgstr "لم يتغير شيء."
+
+msgctxt "#67155"
+msgid "Stop measuring"
+msgstr "إيقاف القياس"
+
+msgctxt "#67156"
+msgid "Plug the meter in again"
+msgstr "وصّل المقياس من جديد"
+
+msgctxt "#67157"
+msgid "It goes on where it was: nothing of what was read is lost."
+msgstr "يستمر من حيث كان: لا يضيع شيء مما قُرئ."
+
+msgctxt "#67158"
+msgid "This is another meter. Plug in the one that it began with."
+msgstr "هذا مقياس آخر. وصّل الذي بدأت به."
+
+msgctxt "#67159"
+msgid "It is better with the correction"
+msgstr "الصورة أفضل مع التصحيح"
+
+msgctxt "#67160"
+msgid "This display was right already"
+msgstr "كانت هذه الشاشة سليمة أصلًا"
+
+msgctxt "#67161"
+msgid "No correction made it better, so there is none."
+msgstr "لم يحسّنها أي تصحيح، فلا يوجد تصحيح."
+
+msgctxt "#67162"
+msgid "This is what your display gives"
+msgstr "هذا ما تعطيه شاشتك"
+
+msgctxt "#67163"
+msgid "Colours: how far off they are"
+msgstr "الألوان: مقدار انحرافها"
+
+msgctxt "#67164"
+msgid "Greys: how far off they are"
+msgstr "الرماديات: مقدار انحرافها"
+
+msgctxt "#67165"
+msgid "Around 1, the eye hardly sees the difference; the lower the better."
+msgstr "حول 1 لا تكاد العين ترى الفرق؛ وكلما قلّ كان أفضل."
+
+msgctxt "#67166"
+msgid "Its brightest white"
+msgstr "أسطع أبيض فيها"
+
+msgctxt "#67167"
+msgid "See it, half and half"
+msgstr "رؤيته، نصف ونصف"
+
+msgctxt "#67168"
+msgid "Leave it as it was"
+msgstr "تركها كما كانت"
+
+msgctxt "#67169"
+msgid "Save a report"
+msgstr "حفظ تقرير"
+
+msgctxt "#67170"
+msgid "Saved as {0:s}, with the other files of calibration."
+msgstr "حُفظ باسم {0:s}، مع ملفات المعايرة الأخرى."
+
+msgctxt "#67171"
+msgid "Let Hades adapt HDR to this display"
+msgstr "دع Hades يكيّف HDR مع هذه الشاشة"
+
+msgctxt "#67172"
+msgid "With what was measured. Turned off, the display does it in its own way."
+msgstr "بما قيس. عند الإيقاف تفعل الشاشة ذلك بطريقتها."
+
+msgctxt "#67173"
+msgid "Left: as it was. Right: corrected."
+msgstr "اليسار: كما كانت. اليمين: مصححة."
+
+msgctxt "#67174"
+msgid "Another colour"
+msgstr "لون آخر"
+
+msgctxt "#67175"
+msgid "Saved"
+msgstr "تم الحفظ"
+
+msgctxt "#67176"
+msgid "This display is corrected from now on, with the picture mode that it has. What you had set by hand for it waits, and comes back if you undo this."
+msgstr "هذه الشاشة مصححة من الآن، بوضع الصورة الذي هي عليه. ما ضبطته لها يدويًا ينتظر، ويعود إن تراجعت عن هذا."
+
+msgctxt "#67177"
+msgid "What your display gives is written down in Your display, by hand."
+msgstr "ما تعطيه شاشتك مدوَّن في 'شاشتك، يدويًا'."
+
+msgctxt "#67178"
+msgid "As it was before"
+msgstr "كما كانت من قبل"
+
+msgctxt "#67179"
+msgid "The picture is the one that there was before the calibration."
+msgstr "الصورة هي التي كانت قبل المعايرة."
+
+msgctxt "#67180"
+msgid "It stopped here"
+msgstr "توقف هنا"
+
+msgctxt "#67181"
+msgid "The meter does not see the screen change. Check that its lens is against the square, with nothing in between."
+msgstr "المقياس لا يرى الشاشة تتغير. تحقق من أن عدسته على المربع، ولا شيء بينهما."
+
+msgctxt "#67182"
+msgid "The readings of one same colour do not repeat. Leave the meter still, and turn off in the TV what changes the brightness by itself."
+msgstr "قراءات اللون الواحد لا تتكرر. اترك المقياس ثابتًا، وأوقف في التلفزيون ما يغيّر السطوع من تلقاء نفسه."
+
+msgctxt "#67183"
+msgid "There is light where the screen is black. Turn the lights down, and put the meter flat against the screen."
+msgstr "هناك ضوء حيث الشاشة سوداء. اخفض الأضواء، وضع المقياس ملاصقًا للشاشة."
+
+msgctxt "#67184"
+msgid "The light changed on the way: the meter moved, or the brightness of the display did. Put the meter back in its place and try again."
+msgstr "تغير الضوء في الأثناء: تحرك المقياس، أو تغير سطوع الشاشة. أعد المقياس إلى مكانه وحاول مجددًا."
+
+msgctxt "#67185"
+msgid "The display changes the picture by itself. Turn off in the TV its dynamic contrast and its colour enhancers, and try again."
+msgstr "الشاشة تغيّر الصورة من تلقاء نفسها. أوقف في التلفزيون التباين الديناميكي ومحسّنات الألوان، وحاول مجددًا."
+
+msgctxt "#67186"
+msgid "The colours could not be shown on the screen. Try again; if it is the same, start the computer again."
+msgstr "تعذّر عرض الألوان على الشاشة. حاول مجددًا؛ وإن تكرر الأمر فأعد تشغيل الحاسوب."
+
+msgctxt "#67187"
+msgid "The meter does not answer. Unplug it, plug it in again and try once more, in another USB port if you can."
+msgstr "المقياس لا يستجيب. افصله ووصّله من جديد وحاول مرة أخرى، وفي منفذ USB آخر إن أمكن."
+
+msgctxt "#67188"
+msgid "Hades does not know the code that this meter asks for. Any other of the meters that it knows will do, and nothing of your display has changed."
+msgstr "لا يعرف Hades الرمز الذي يطلبه هذا المقياس. أي مقياس آخر من التي يعرفها يفي بالغرض، ولم يتغير شيء في شاشتك."
+
+msgctxt "#67189"
+msgid "Some light still gets to the lens. Cover it whole and try again."
+msgstr "لا يزال بعض الضوء يصل إلى العدسة. غطِّها كلها وحاول مجددًا."
+
+msgctxt "#67190"
+msgid "The white cover of the meter is over its lens. Turn it aside and try again."
+msgstr "غطاء المقياس الأبيض فوق عدسته. أدره جانبًا وحاول مجددًا."
+
+msgctxt "#67191"
+msgid "There is more light than this meter can read. Lower the brightness of the display, or choose a smaller square in Advanced."
+msgstr "هناك ضوء أكثر مما يقرؤه هذا المقياس. اخفض سطوع الشاشة، أو اختر مربعًا أصغر في 'متقدم'."
+
+msgctxt "#67192"
+msgid "That file does not go with this meter. Choose another one, or the kind of your display."
+msgstr "هذا الملف لا يناسب هذا المقياس. اختر ملفًا آخر، أو نوع شاشتك."
+
+msgctxt "#67193"
+msgid "It could not be written. The picture is still the one that was there. Check that there is free space, and try again."
+msgstr "تعذّرت الكتابة. لا تزال الصورة كما كانت. تحقق من وجود مساحة حرة وحاول مجددًا."
+
+msgctxt "#67194"
+msgid "The file could not be downloaded. Check that there is internet and try again, or give it to Hades from its page in a browser."
+msgstr "تعذّر تنزيل الملف. تحقق من وجود الإنترنت وحاول مجددًا، أو أعطه إلى Hades من صفحته في متصفح."
+
+msgctxt "#67195"
+msgid "What came is not the file that it should be, so nothing of it was used. Try again later."
+msgstr "ما وصل ليس الملف المفترض، فلم يُستخدم منه شيء. حاول لاحقًا."
+
+msgctxt "#67196"
+msgid "Calibrate your display with it in {0:s}"
+msgstr "عاير شاشتك به في {0:s}"
+
+msgctxt "#67197"
+msgid "Remove the codes of the meters"
+msgstr "إزالة رموز المقاييس"
+
+msgctxt "#67198"
+msgid "They are only on this computer, and can be downloaded again."
+msgstr "هي على هذا الحاسوب فقط، ويمكن تنزيلها من جديد."
+
+msgctxt "#67199"
+msgid "It takes longer than others, and its brightness is a little less exact."
+msgstr "يستغرق وقتًا أطول من غيره، وسطوعه أقل دقة قليلًا."
+
+msgctxt "#67200"
+msgid "Light"
+msgstr "الضوء"
+
+msgctxt "#67201"
+msgid "Waveform"
+msgstr "الموجة"
+
+msgctxt "#67202"
+msgid "Colours"
+msgstr "الألوان"
+
+msgctxt "#67203"
+msgid "Film"
+msgstr "الفيلم"
+
+msgctxt "#67204"
+msgid "All"
+msgstr "الكل"
+
+msgctxt "#67205"
+msgid "The light of this scene"
+msgstr "ضوء هذا المشهد"
+
+msgctxt "#67206"
+msgid "The light, by areas"
+msgstr "الضوء حسب المناطق"
+
+msgctxt "#67207"
+msgid "From left to right, as the picture. Higher is brighter."
+msgstr "من اليسار إلى اليمين كما في الصورة. الأعلى أسطع."
+
+msgctxt "#67208"
+msgid "The colours of this scene"
+msgstr "ألوان هذا المشهد"
+
+msgctxt "#67209"
+msgid "The light of the whole film"
+msgstr "ضوء الفيلم كله"
+
+msgctxt "#67210"
+msgid "In the film"
+msgstr "في الفيلم"
+
+msgctxt "#67211"
+msgid "On your screen"
+msgstr "على شاشتك"
+
+msgctxt "#67212"
+msgid "Brightest"
+msgstr "الأسطع"
+
+msgctxt "#67213"
+msgid "Average"
+msgstr "المتوسط"
+
+msgctxt "#67214"
+msgid "Your screen reaches here"
+msgstr "شاشتك تصل إلى هنا"
+
+msgctxt "#67215"
+msgid "At the limit: {0} % of the picture"
+msgstr "عند الحد: {0} % من الصورة"
+
+msgctxt "#67216"
+msgid "{0} % loses detail"
+msgstr "{0} % يفقد التفاصيل"
+
+msgctxt "#67217"
+msgid "Hades lowers what is above {0}. The rest goes out as in the film."
+msgstr "يخفض Hades ما فوق {0}. والباقي يخرج كما في الفيلم."
+
+msgctxt "#67218"
+msgid "It goes out as in the film."
+msgstr "يخرج كما في الفيلم."
+
+msgctxt "#67219"
+msgid "Hades lowers all of the light."
+msgstr "يخفض Hades الضوء كله."
+
+msgctxt "#67220"
+msgid "Hades raises all of the light."
+msgstr "يرفع Hades الضوء كله."
+
+msgctxt "#67221"
+msgid "Hades raises what is below {0}. The rest goes out as in the film."
+msgstr "يرفع Hades ما دون {0}. والباقي يخرج كما في الفيلم."
+
+msgctxt "#67222"
+msgid "Hades lowers what is below {0}. The rest goes out as in the film."
+msgstr "يخفض Hades ما دون {0}. والباقي يخرج كما في الفيلم."
+
+msgctxt "#67223"
+msgid "Hades raises what is above {0}. The rest goes out as in the film."
+msgstr "يرفع Hades ما فوق {0}. والباقي يخرج كما في الفيلم."
+
+msgctxt "#67224"
+msgid "Hades raises some of the light and lowers some."
+msgstr "يرفع Hades بعض الضوء ويخفض بعضه."
+
+msgctxt "#67225"
+msgid "Dolby Vision: your TV adapts the light. This is the film, as it is sent to it."
+msgstr "Dolby Vision: تلفزيونك يكيّف الضوء. هذا هو الفيلم كما يُرسل إليه."
+
+msgctxt "#67226"
+msgid "This is the light that goes out. That of the film cannot be measured in this video."
+msgstr "هذا هو الضوء الخارج. أما ضوء الفيلم فلا يمكن قياسه في هذا الفيديو."
+
+msgctxt "#67227"
+msgid "The whole film, as far as you have seen it"
+msgstr "الفيلم كله، بقدر ما شاهدت منه"
+
+msgctxt "#67228"
+msgid "not seen yet"
+msgstr "لم يُشاهَد بعد"
+
+msgctxt "#67229"
+msgid "Shadows {0} %  ·  Midtones {1} %  ·  Highlights {2} %"
+msgstr "الظلال {0} %  ·  الدرجات المتوسطة {1} %  ·  الإضاءات العالية {2} %"
+
+msgctxt "#67230"
+msgid "Shadows below {0}, highlights above {1}"
+msgstr "الظلال دون {0}، والإضاءات العالية فوق {1}"
+
+msgctxt "#67231"
+msgid "Each point is a colour of the picture. A screen can show those inside its triangle."
+msgstr "كل نقطة لون من ألوان الصورة. يمكن للشاشة عرض ما داخل مثلثها."
+
+msgctxt "#67232"
+msgid "Inside {0}: {1} %"
+msgstr "داخل {0}: {1} %"
+
+msgctxt "#67233"
+msgid "Left, right: view  ·  Up, down: size  ·  OK: mark the limits  ·  Back: close"
+msgstr "يسار، يمين: العرض  ·  أعلى، أسفل: الحجم  ·  OK: تعليم الحدود  ·  رجوع: إغلاق"
+
+msgctxt "#67234"
+msgid "without the profile: {0}"
+msgstr "من دون ملف التعريف: {0}"
+
+msgctxt "#67235"
+msgid "It goes out as in the film. Your TV adapts by itself what is above {0}."
+msgstr "يخرج كما في الفيلم. يكيّف تلفزيونك من تلقاء نفسه ما فوق {0}."
+
+msgctxt "#67236"
+msgid "95, 99 and 99.9 % of the picture below:"
+msgstr "95 و99 و99.9 % من الصورة دون:"
+
+msgctxt "#67237"
+msgid "Scene with L3 applied"
+msgstr "المشهد بعد تطبيق L3"
+
+msgctxt "#67238"
+msgid "Red"
+msgstr "الأحمر"
+
+msgctxt "#67239"
+msgid "Green"
+msgstr "الأخضر"
+
+msgctxt "#67240"
+msgid "Blue"
+msgstr "الأزرق"
+
+msgctxt "#67241"
+msgid "Analyser: corner when small"
+msgstr "المحلل: الزاوية حين يكون صغيرًا"
+
+msgctxt "#67242"
+msgid "Where the video analyser goes when it is small. The key \"down\" moves it to the next corner too."
+msgstr "أين يذهب محلل الفيديو حين يكون صغيرًا. وزر 'أسفل' ينقله أيضًا إلى الزاوية التالية."
+
+msgctxt "#67243"
+msgid "Analyser: scale of the light"
+msgstr "المحلل: مقياس الضوء"
+
+msgctxt "#67244"
+msgid "How far the graphs of the video analyser go. As the scene: up to what the scene has, so that a dark one is seen large too; it grows at once and shrinks slowly. Always whole: up to 10,000 nits, to compare one scene with another. An SDR video always goes from 0 to 100 %."
+msgstr "إلى أي حد تمتد رسوم محلل الفيديو. 'حسب المشهد': حتى ما في المشهد، فيُرى المشهد المظلم كبيرًا أيضًا؛ يكبر فورًا ويصغر ببطء. 'كامل دائمًا': حتى 10,000 nits، لمقارنة مشهد بآخر. فيديو SDR يمتد دائمًا من 0 إلى 100 %."
+
+msgctxt "#67245"
+msgid "As the scene"
+msgstr "حسب المشهد"
+
+msgctxt "#67246"
+msgid "Always whole"
+msgstr "كامل دائمًا"
+
+msgctxt "#67247"
+msgid "100 % of your screen"
+msgstr "100 % من شاشتك"
+
+msgctxt "#67248"
+msgid "Sent to your TV"
+msgstr "المرسل إلى تلفزيونك"
+
+msgctxt "#67249"
+msgid "Shows, over the video that plays, the light of the film and that of your screen: where each brightness goes, how it is spread over the picture, its colours and how the light of the whole film has been so far. Left and right change the view, up and down the size, OK marks where the picture is at a limit, and Back closes it. It is opened with Shift+V on a keyboard, with its button in the bar of the video in Estuary and LibreELEC Hades, or from the player information (key O), which offers it even with this off. It never changes the picture nor the Dolby Vision signal, and it stops by itself where it would cost frames. Closed, it does nothing."
+msgstr "يعرض، فوق الفيديو قيد التشغيل، ضوء الفيلم وضوء شاشتك: إلى أين يذهب كل سطوع، وكيف يتوزع على الصورة، وألوانها، وكيف كان ضوء الفيلم كله حتى الآن. يغيّر اليسار واليمين العرض، وأعلى وأسفل الحجم، ويعلّم OK أماكن بلوغ الصورة حدًا، ويغلقه 'رجوع'. يُفتح بـ Shift+V على لوحة المفاتيح، أو بزره في شريط الفيديو في Estuary وLibreELEC Hades، أو من معلومات المشغل (المفتاح O)، التي تعرضه حتى وهذا متوقف. لا يغيّر الصورة ولا إشارة Dolby Vision أبدًا، ويتوقف من تلقاء نفسه حيث يكلّف إطارات. وهو مغلق لا يفعل شيئًا."
+
+msgctxt "#67250"
+msgid "Hades lowers some of the light."
+msgstr "يخفض Hades بعض الضوء."
+
+msgctxt "#67251"
+msgid "Hades raises some of the light."
+msgstr "يرفع Hades بعض الضوء."
+
+msgctxt "#67280"
+msgid "Measure your display with a colour meter, correct it with a 3D LUT or by hand, see test patterns, adjust films to your taste, and tell Hades the shape of your screen."
+msgstr "قِس شاشتك بمقياس ألوان، وصححها بـ 3D LUT أو يدويًا، وشاهد أنماط الاختبار، واضبط الأفلام حسب ذوقك، وأخبر Hades بشكل شاشتك."
+
+msgctxt "#67281"
+msgid "What this meter corrects"
+msgstr "ما يصححه هذا المقياس"
+
+msgctxt "#67282"
+msgid "It sees whether all the greys have the same tint, and how bright each one is: that is what it corrects. Which white and which colours your display has, it cannot say: the white hardly changes, and the colours stay as they are."
+msgstr "يرى هل لكل الرماديات الصبغة نفسها، ومدى سطوع كل منها: هذا ما يصححه. أما أي أبيض وأي ألوان في شاشتك فلا يستطيع قوله: يكاد الأبيض لا يتغير، وتبقى الألوان كما هي."
+
+msgctxt "#67283"
+msgid "With a correction file (.ccmx) made for this meter and a display like yours, it corrects all of it. You can give it to Hades from its page in a browser."
+msgstr "بملف تصحيح (‎.ccmx) أُعد لهذا المقياس ولشاشة مثل شاشتك، يصحح كل ذلك. يمكنك إعطاؤه إلى Hades من صفحته في متصفح."
+
+msgctxt "#67284"
+msgid "It corrects greys and brightness, and takes longer than others."
+msgstr "يصحح الرماديات والسطوع، ويستغرق وقتًا أطول من غيره."
+
+msgctxt "#67285"
+msgid "Writes down the brightness and the black of your display. It corrects nothing."
+msgstr "يدوّن سطوع شاشتك وأسودها. لا يصحح شيئًا."
+
+msgctxt "#67286"
+msgid "The greys take the tint of your display's white, and shadows and lights go where they should."
+msgstr "تأخذ الرماديات صبغة أبيض شاشتك، وتذهب الظلال والأضواء إلى حيث ينبغي."
+
+msgctxt "#67287"
+msgid "Against your display's own white. Its colours are not corrected."
+msgstr "مقارنةً بأبيض شاشتك نفسها. لا تُصحَّح ألوانها."
+
+msgctxt "#67288"
+msgid "That file does not go with this meter. Choose another one, or go on without it."
+msgstr "هذا الملف لا يناسب هذا المقياس. اختر ملفًا آخر، أو تابع من دونه."
+
+msgctxt "#67289"
+msgid "You can go on: two minutes, first with a black screen."
+msgstr "يمكنك المتابعة: دقيقتان، أولًا بشاشة سوداء."
+
+msgctxt "#67401"
+msgid "Light of this scene"
+msgstr "ضوء هذا المشهد"
+
+msgctxt "#67403"
+msgid "Dropped / skipped, in all"
+msgstr "المُسقَطة / المتخطّاة، إجمالًا"
+
+msgctxt "#67404"
+msgid "See every value (L1 to L255, RPU)"
+msgstr "عرض كل القيم (L1 إلى L255، RPU)"
+
+msgctxt "#67407"
+msgid "Your sound"
+msgstr "صوتك"
+
+msgctxt "#67408"
+msgid ", as far as it has played"
+msgstr "، بقدر ما شُغّل"
+
+msgctxt "#67409"
+msgid "Pictures lost"
+msgstr "الصور الضائعة"
+
+msgctxt "#67410"
+msgid "Ceiling"
+msgstr "السقف"
+
+msgctxt "#67411"
+msgid "equalizer"
+msgstr "معادل الصوت"
+
+msgctxt "#67412"
+msgid "room correction"
+msgstr "تصحيح الغرفة"
+
+msgctxt "#67413"
+msgid "speakers set by hand"
+msgstr "سماعات مضبوطة يدويًا"
+
+msgctxt "#67414"
+msgid "volume {0:s}"
+msgstr "مستوى الصوت {0:s}"
+
+msgctxt "#67415"
+msgid "centre {0:s}"
+msgstr "المركزية {0:s}"
+
+msgctxt "#67416"
+msgid "centre not at the track's level"
+msgstr "المركزية ليست بمستوى المقطع الصوتي"
+
+msgctxt "#67417"
+msgid "compression {0:s}"
+msgstr "ضغط {0:s}"
+
+msgctxt "#67418"
+msgid "LFE added at {0:s}"
+msgstr "أُضيف LFE بمقدار {0:s}"
+
+msgctxt "#67419"
+msgid "stereo on every speaker"
+msgstr "ستيريو على كل السماعات"
+
+msgctxt "#67420"
+msgid "dialogue at 0 dB"
+msgstr "الحوار عند 0 dB"
+
+msgctxt "#67421"
+msgid "sound {0:s} s later"
+msgstr "الصوت متأخر {0:s} ثانية"
+
+msgctxt "#67422"
+msgid "sound {0:s} s earlier"
+msgstr "الصوت مبكر {0:s} ثانية"
+
+msgctxt "#67423"
+msgid "Draws the light of a Dolby Vision film on the Dolby Vision page of the player information (key O): the brightest frame and the average light of each moment, from the metadata of every frame. A film on a disk of this device is drawn whole: it is read once in the background, at the lowest priority and at a bounded rate, and the result is kept for the next time. One from your network or from the internet is drawn as it plays, and nothing more is read for it."
+msgstr "يرسم ضوء فيلم Dolby Vision في صفحة Dolby Vision من معلومات المشغل (المفتاح O): أسطع إطار ومتوسط الضوء لكل لحظة، من البيانات الوصفية لكل إطار. الفيلم الموجود على قرص في هذا الجهاز يُرسم كاملًا: يُقرأ مرة واحدة في الخلفية، بأدنى أولوية وبمعدل محدود، وتُحفظ النتيجة للمرة القادمة. أما الذي من شبكتك أو من الإنترنت فيُرسم أثناء تشغيله، ولا يُقرأ من أجله شيء أكثر."

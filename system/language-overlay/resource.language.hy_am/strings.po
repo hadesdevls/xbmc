@@ -3827,6 +3827,18 @@ msgctxt "#13483"
 msgid "8 bit"
 msgstr "8 բիթ"
 
+msgctxt "#13484"
+msgid "Choose playlist ..."
+msgstr "Ընտրել նվագացանկ..."
+
+msgctxt "#13485"
+msgid "and Save"
+msgstr "և հիշել"
+
+msgctxt "#13486"
+msgid "and Play"
+msgstr "և նվագարկել"
+
 msgctxt "#13505"
 msgid "Resample quality"
 msgstr "Վերանմուշառման որակ"
@@ -15971,6 +15983,34 @@ msgctxt "#40051"
 msgid "This playlist is still in use by another movie version and could not be reassigned."
 msgstr "Այս նվագացանկը դեռ օգտագործվում է ֆիլմի մեկ այլ տարբերակի կողմից և չի կարող վերանշանակվել։"
 
+msgctxt "#40052"
+msgid "Assign a playlist to this extra?"
+msgstr "Նշանակե՞լ նվագացանկ այս լրացուցիչ նյութին։"
+
+msgctxt "#40053"
+msgid "Add an extra from this disc?"
+msgstr "Ավելացնե՞լ լրացուցիչ նյութ այս սկավառակից։"
+
+msgctxt "#40054"
+msgid "Choose a playlist from this disc?"
+msgstr "Ընտրե՞լ նվագացանկ այս սկավառակից։"
+
+msgctxt "#40055"
+msgid "This playlist already belongs to this movie."
+msgstr "Այս նվագացանկն արդեն պատկանում է այս ֆիլմին։"
+
+msgctxt "#40056"
+msgid "The selected playlist is already assigned to another extra. Reassign it?"
+msgstr "Ընտրված նվագացանկն արդեն նշանակված է մեկ այլ լրացուցիչ նյութի։ Վերանշանակե՞լ այն։"
+
+msgctxt "#40057"
+msgid "Manage extras"
+msgstr "Կառավարել նյութերը"
+
+msgctxt "#40058"
+msgid "Add another extra from this disc?"
+msgstr "Ավելացնե՞լ ևս մեկ լրացուցիչ նյութ այս սկավառակից։"
+
 msgctxt "#40202"
 msgid "Ignore different video versions on scan"
 msgstr "Զննելիս անտեսել տեսանյութի տարբեր տարբերակները"
@@ -16158,6 +16198,78 @@ msgstr "40-ամյակի հրատարակություն"
 msgctxt "#40436"
 msgid "50th Anniversary Edition"
 msgstr "50-ամյակի հրատարակություն"
+
+msgctxt "#40500"
+msgid "Deleted scenes"
+msgstr "Հեռացված տեսարաններ"
+
+msgctxt "#40501"
+msgid "Music videos"
+msgstr "Տեսահոլովակներ"
+
+msgctxt "#40502"
+msgid "Sing-alongs"
+msgstr "Երգելու տարբերակներ"
+
+msgctxt "#40503"
+msgid "Trailers"
+msgstr "Թրեյլերներ"
+
+msgctxt "#40504"
+msgid "Commercials"
+msgstr "Գովազդներ"
+
+msgctxt "#40505"
+msgid "Promos"
+msgstr "Պրոմո հոլովակներ"
+
+msgctxt "#40506"
+msgid "Behind the scenes"
+msgstr "Կուլիսների հետևում"
+
+msgctxt "#40507"
+msgid "Cast"
+msgstr "Դերասանական կազմ"
+
+msgctxt "#40508"
+msgid "Play all"
+msgstr "Նվագարկել բոլորը"
+
+msgctxt "#40700"
+msgid "Deleted scene: {0:s}"
+msgstr "Հեռացված տեսարան՝ {0:s}"
+
+msgctxt "#40701"
+msgid "Music video: {0:s}"
+msgstr "Տեսահոլովակ՝ {0:s}"
+
+msgctxt "#40702"
+msgid "Sing-along: {0:s}"
+msgstr "Երգելու տարբերակ՝ {0:s}"
+
+msgctxt "#40703"
+msgid "Trailer: {0:s}"
+msgstr "Թրեյլեր՝ {0:s}"
+
+msgctxt "#40704"
+msgid "Commercial: {0:s}"
+msgstr "Գովազդ՝ {0:s}"
+
+msgctxt "#40705"
+msgid "Promo: {0:s}"
+msgstr "Պրոմո հոլովակ՝ {0:s}"
+
+msgctxt "#40706"
+msgid "Behind the scenes: {0:s}"
+msgstr "Կուլիսների հետևում՝ {0:s}"
+
+msgctxt "#40707"
+msgid "Cast: {0:s}"
+msgstr "Դերասանական կազմ՝ {0:s}"
+
+msgctxt "#40708"
+msgid "{0:s} (play all)"
+msgstr "{0:s} (նվագարկել բոլորը)"
 
 msgctxt "#40801"
 msgid "Confirm file deletion"
@@ -16387,6 +16499,106 @@ msgctxt "#65938"
 msgid "The video is as it was before."
 msgstr "Տեսանյութն առաջվա պես է։"
 
+msgctxt "#66000"
+msgid "Show on Home"
+msgstr "Ցուցադրել Տնայինում"
+
+msgctxt "#66001"
+msgid "Remove from Home"
+msgstr "Հեռացնել Տնայինից"
+
+msgctxt "#66002"
+msgid "Use in Hades search"
+msgstr "Օգտագործել Hades-ի որոնման մեջ"
+
+msgctxt "#66003"
+msgid "Stop using in Hades search"
+msgstr "Դադարեցնել օգտագործումը Hades-ի որոնման մեջ"
+
+msgctxt "#66004"
+msgid "Use this folder"
+msgstr "Օգտագործել այս պանակը"
+
+msgctxt "#66005"
+msgid "Show a folder of an add-on on Home"
+msgstr "Ցուցադրել ավելացման պանակը Տնայինում"
+
+msgctxt "#66006"
+msgid "Use an add-on in Hades search"
+msgstr "Օգտագործել ավելացումը Hades-ի որոնման մեջ"
+
+msgctxt "#66007"
+msgid "Row of titles"
+msgstr "Վերնագրերի շարք"
+
+msgctxt "#66008"
+msgid "Shortcut"
+msgstr "Դյուրանցում"
+
+msgctxt "#66009"
+msgid "The add-on is taking longer than usual"
+msgstr "Ավելացումը սովորականից ավելի երկար է պատասխանում"
+
+msgctxt "#66010"
+msgid "The add-on did not answer"
+msgstr "Ավելացումը չպատասխանեց"
+
+msgctxt "#66011"
+msgid "There is nothing here now"
+msgstr "Այստեղ հիմա ոչինչ չկա"
+
+msgctxt "#66012"
+msgid "Removed"
+msgstr "Հեռացված է"
+
+msgctxt "#66013"
+msgid "Search in the add-on"
+msgstr "Որոնել ավելացման մեջ"
+
+msgctxt "#66014"
+msgid "See all"
+msgstr "Տեսնել բոլորը"
+
+msgctxt "#66015"
+msgid "Try again"
+msgstr "Նորից փորձել"
+
+msgctxt "#66016"
+msgid "The first search opens in the add-on. The next ones show their results here."
+msgstr "Առաջին որոնումը բացվում է ավելացման մեջ։ Հաջորդները ցույց կտան իրենց արդյունքներն այստեղ։"
+
+msgctxt "#66017"
+msgid "This folder has no search box. It only opens."
+msgstr "Այս պանակը որոնման դաշտ չունի։ Այն միայն բացվում է։"
+
+msgctxt "#66018"
+msgid "This folder asks what to search. Add it to Hades search instead."
+msgstr "Այս պանակը հարցնում է, թե ինչ որոնել։ Փոխարենը ավելացրեք այն Hades-ի որոնմանը։"
+
+msgctxt "#66019"
+msgid "Choose the entry that asks what to search"
+msgstr "Ընտրեք այն տարրը, որը հարցնում է, թե ինչ որոնել"
+
+msgctxt "#66020"
+msgid "It could not be saved"
+msgstr "Հնարավոր չեղավ պահել"
+
+msgctxt "#66021"
+msgid "Added to Home"
+msgstr "Ավելացվեց Տնայինում"
+
+msgctxt "#66022"
+msgid "Added to Hades search"
+msgstr "Ավելացվեց Hades-ի որոնմանը"
+
+msgctxt "#66050"
+msgid "Play the clip of moving photos"
+msgstr "Նվագարկել շարժվող լուսանկարների հոլովակը"
+
+msgctxt "#66051"
+msgid "Many phones save a clip of a few seconds with a photo (Live Photo, Motion Photo). When you look at your photos one by one, the clip plays once, with its sound. A slideshow shows the photo only. When disabled, the clip never plays, and the video of a Live Photo is listed beside its photo."
+msgstr "Շատ հեռախոսներ լուսանկարի հետ պահում են մի քանի վայրկյանի հոլովակ (Live Photo, Motion Photo)։ Երբ լուսանկարները դիտում եք մեկ առ մեկ, հոլովակը նվագարկվում է մեկ անգամ՝ իր ձայնով։ Սլայդշոուն ցույց է տալիս միայն լուսանկարը։ Երբ անջատված է, հոլովակը երբեք չի նվագարկվում, իսկ Live Photo-ի վիդեոն ցուցակում երևում է իր լուսանկարի կողքին։"
+
 msgctxt "#66100"
 msgid "This device"
 msgstr "Այս սարքը"
@@ -16469,7 +16681,7 @@ msgstr "Սպասել է տվյալների"
 
 msgctxt "#66123"
 msgid "Sound and picture synchronised again"
-msgstr "Ձայնն ու պատկերը նորից համաժամեցվել են"
+msgstr "Ձայնն ու պատկերը համաժամեցվել են"
 
 msgctxt "#66124"
 msgid "Enhancement layer briefly missing"
@@ -16667,6 +16879,3006 @@ msgctxt "#66262"
 msgid "Which system? Hades stays in {0} s"
 msgstr "Ո՞ր համակարգը։ Hades-ը կմնա {0} վ հետո"
 
+msgctxt "#66300"
+msgid "Hades in your browser"
+msgstr "Hades-ը ձեր դիտարկիչում"
+
+msgctxt "#66301"
+msgid "Controls this TV from a phone, a tablet or a computer with its browser, without installing anything. Nobody gets in until you let them in here. While it is on, this system answers on port 8420 of your home network; while it is off, nothing does. With the firewall set to Public, no phone can reach it."
+msgstr "Կառավարում է այս TV-ն հեռախոսից, պլանշետից կամ համակարգչից՝ դրա դիտարկիչով, առանց որևէ բան տեղադրելու։ Ոչ ոք ներս չի մտնում, մինչև այստեղ չթույլատրեք։ Քանի դեռ միացված է, այս համակարգը պատասխանում է ձեր տնային ցանցի 8420 պորտում, իսկ անջատված վիճակում ոչինչ չի պատասխանում։ Երբ Firewall-ը դրված է Հանրային, ոչ մի հեռախոս չի կարող հասնել դրան։"
+
+msgctxt "#66302"
+msgid "Let a phone in"
+msgstr "Թույլատրել հեռախոսի մուտքը"
+
+msgctxt "#66303"
+msgid "Shows a code for the phone's camera, and then asks here what that phone may do. You can take the permission away at any time."
+msgstr "Ցույց է տալիս կոդ հեռախոսի տեսախցիկի համար, ապա այստեղ հարցնում, թե այդ հեռախոսին ինչ թույլատրել։ Թույլտվությունը կարող եք հետ վերցնել ցանկացած ժամանակ։"
+
+msgctxt "#66304"
+msgid "Phones that can control this TV"
+msgstr "Հեռախոսներ, որոնք կարող են կառավարել այս TV-ն"
+
+msgctxt "#66305"
+msgid "What each phone may do, its name and when it was last used. One that you remove can do nothing from that moment."
+msgstr "Ինչ կարող է անել յուրաքանչյուր հեռախոս, դրա անունը և երբ է վերջին անգամ օգտագործվել։ Հեռացրած հեռախոսն այդ պահից ոչինչ անել չի կարող։"
+
+msgctxt "#66306"
+msgid "Hades in your browser could not be turned on"
+msgstr "Չհաջողվեց միացնել «Hades-ը ձեր դիտարկիչում»"
+
+msgctxt "#66307"
+msgid "The part of the system that answers phones did not start. Restart the system and try again; the log of Kodi says why."
+msgstr "Համակարգի այն մասը, որը պատասխանում է հեռախոսներին, չգործարկվեց։ Վերագործարկեք համակարգը և փորձեք նորից. պատճառը գրված է Kodi-ի մատյանում։"
+
+msgctxt "#66308"
+msgid "Point the camera of your phone at the code"
+msgstr "Ուղղեք հեռախոսի տեսախցիկը կոդի վրա"
+
+msgctxt "#66309"
+msgid "Or write this address in its browser:"
+msgstr "Կամ գրեք այս հասցեն նրա դիտարկիչում՝"
+
+msgctxt "#66310"
+msgid "Time left:"
+msgstr "Մնացած ժամանակը՝"
+
+msgctxt "#66311"
+msgid "This PC has no network. Connect it to the one of your phone first."
+msgstr "Այս համակարգիչը ցանց չունի։ Նախ միացրեք այն ձեր հեռախոսի ցանցին։"
+
+msgctxt "#66312"
+msgid "Guest"
+msgstr "Հյուր"
+
+msgctxt "#66313"
+msgid "Remote control"
+msgstr "Հեռակառավարում"
+
+msgctxt "#66314"
+msgid "Picture and sound"
+msgstr "Պատկեր և ձայն"
+
+msgctxt "#66315"
+msgid "Administer"
+msgstr "Ադմինիստրատոր"
+
+msgctxt "#66316"
+msgid "Only for today. Sees what is playing, pauses it, changes the volume and proposes a film."
+msgstr "Միայն այսօրվա համար։ Տեսնում է, թե ինչ է նվագարկվում, դադարեցնում է, փոխում ձայնի ուժգնությունը և ֆիլմ առաջարկում։"
+
+msgctxt "#66317"
+msgid "Uses the whole TV: moves around it, plays, searches and writes. It does not get into the settings or set up add-ons."
+msgstr "Օգտագործում է ամբողջ TV-ն. շարժվում է նրա մեջ, նվագարկում, որոնում և գրում։ Կարգավորումներ չի մտնում և ավելացումներ չի կարգավորում։"
+
+msgctxt "#66318"
+msgid "The same as the remote control, and it also adjusts the picture and the sound."
+msgstr "Նույնը, ինչ հեռակառավարումը, բայց նաև կարգավորում է պատկերն ու ձայնը։"
+
+msgctxt "#66319"
+msgid "All of it, and also the settings, the add-ons and the files. Only for your own phone."
+msgstr "Ամեն ինչ, ներառյալ կարգավորումները, ավելացումներն ու ֆայլերը։ Միայն ձեր սեփական հեռախոսի համար։"
+
+msgctxt "#66320"
+msgid "{0:s} wants to control this TV"
+msgstr "{0:s}-ը ցանկանում է կառավարել այս TV-ն"
+
+msgctxt "#66321"
+msgid "A phone"
+msgstr "Հեռախոս"
+
+msgctxt "#66322"
+msgid "The phone has to show this same number. If it does not, say no."
+msgstr "Հեռախոսը պետք է ցույց տա այս նույն թիվը։ Եթե չի ցույց տալիս, պատասխանեք «ոչ»։"
+
+msgctxt "#66323"
+msgid "No, do not let it in"
+msgstr "Ոչ, մի թույլատրեք մուտքը"
+
+msgctxt "#66324"
+msgid "{0:s} can now control this TV"
+msgstr "{0:s}-ը այժմ կարող է կառավարել այս TV-ն"
+
+msgctxt "#66325"
+msgid "To change what it may do, or to take it away: Settings > Services > Control > Phones that can control this TV"
+msgstr "Փոխելու, թե ինչ կարող է անել, կամ հետ վերցնելու համար՝ Կարգավորումներ > Ծառայություններ > Կառավարում > Հեռախոսներ, որոնք կարող են կառավարել այս TV-ն"
+
+msgctxt "#66326"
+msgid "No phone got in: the time ran out, or the phone went away"
+msgstr "Ոչ մի հեռախոս ներս չմտավ. ժամանակը լրացավ կամ հեռախոսը հեռացավ"
+
+msgctxt "#66327"
+msgid "Another code"
+msgstr "Մեկ այլ կոդ"
+
+msgctxt "#66328"
+msgid "This phone wrote the address instead of reading the code: compare the number well."
+msgstr "Այս հեռախոսը հասցեն գրել է, ոչ թե կարդացել կոդը. ուշադիր համեմատեք թիվը։"
+
+msgctxt "#66329"
+msgid "No phone can control this TV yet"
+msgstr "Դեռ ոչ մի հեռախոս չի կարող կառավարել այս TV-ն"
+
+msgctxt "#66330"
+msgid "What it may do"
+msgstr "Ինչ կարող է անել"
+
+msgctxt "#66332"
+msgid "Remove this phone"
+msgstr "Հեռացնել այս հեռախոսը"
+
+msgctxt "#66333"
+msgid "Remove all of them"
+msgstr "Հեռացնել բոլորը"
+
+msgctxt "#66334"
+msgid "last used {0:s}"
+msgstr "վերջին օգտագործումը՝ {0:s}"
+
+msgctxt "#66336"
+msgid "until {0:s}"
+msgstr "մինչև {0:s}"
+
+msgctxt "#66337"
+msgid "It can do nothing until you let it in again"
+msgstr "Այն ոչինչ անել չի կարող, մինչև նորից չթույլատրեք մուտքը"
+
+msgctxt "#66338"
+msgid "None of them will be able to control this TV until you let them in again."
+msgstr "Դրանցից ոչ մեկը չի կարողանա կառավարել այս TV-ն, մինչև նորից չթույլատրեք մուտքը։"
+
+msgctxt "#66339"
+msgid "Nothing changes, and that phone cannot do anything."
+msgstr "Ոչինչ չի փոխվում, և այդ հեռախոսը ոչինչ անել չի կարող։"
+
+msgctxt "#66340"
+msgid "This phone may not install or set up add-ons"
+msgstr "Այս հեռախոսը չի կարող ավելացումներ տեղադրել կամ կարգավորել"
+
+msgctxt "#66341"
+msgid "That permission can only be given on the TV, with its remote control"
+msgstr "Այդ թույլտվությունը կարելի է տալ միայն TV-ի մոտ՝ դրա հեռակառավարման վահանակով"
+
+msgctxt "#66342"
+msgid "Does the picture look right?"
+msgstr "Պատկերը ճի՞շտ է երևում։"
+
+msgctxt "#66343"
+msgid "If nobody says so in 15 seconds, it goes back to how it was."
+msgstr "Եթե 15 վայրկյանում ոչ ոք չպատասխանի, այն կվերադառնա նախկին վիճակին։"
+
+msgctxt "#66344"
+msgid "It looks right"
+msgstr "Ճիշտ է երևում"
+
+msgctxt "#66345"
+msgid "Go back"
+msgstr "Հետ գնալ"
+
+msgctxt "#66346"
+msgid "The PC goes to sleep in a minute. To keep watching, press any key of the remote control."
+msgstr "Համակարգիչը մեկ րոպեից կանցնի քնի ռեժիմի։ Դիտումը շարունակելու համար սեղմեք հեռակառավարման ցանկացած կոճակ։"
+
+msgctxt "#66347"
+msgid "It stays on"
+msgstr "Մնում է միացված"
+
+msgctxt "#66348"
+msgid "Continue watching"
+msgstr "Շարունակել դիտումը"
+
+msgctxt "#66349"
+msgid "{0:s} proposes"
+msgstr "{0:s}-ը առաջարկում է"
+
+msgctxt "#66350"
+msgid "Being tried from Hades in your browser"
+msgstr "Փորձարկվում է «Hades-ը ձեր դիտարկիչում»-ից"
+
+msgctxt "#66351"
+msgid "{1:s} asks that {0:s} may administer this TV: the settings, the add-ons and the files too. Do you allow it?"
+msgstr "{1:s}-ը խնդրում է, որ {0:s}-ը կարողանա ադմինիստրատորի իրավունքով կառավարել այս TV-ն՝ կարգավորումները, ավելացումներն ու ֆայլերը նույնպես։ Թույլատրո՞ւմ եք։"
+
+msgctxt "#66352"
+msgid "{0:s} asks to install LibreELEC Hades {1:s}. It is downloaded, and then the PC restarts. Install it now?"
+msgstr "{0:s}-ը խնդրում է տեղադրել LibreELEC Hades {1:s}։ Այն ներբեռնվում է, ապա համակարգիչը վերագործարկվում է։ Տեղադրե՞լ հիմա։"
+
+msgctxt "#66353"
+msgid "{0:s} asks for a key for home automation, {1:s}. Whoever has it can do the few things chosen on that phone, and nothing else. Do you allow it?"
+msgstr "{0:s}-ը խնդրում է տան ավտոմատացման բանալի՝ {1:s}։ Այն ունեցողը կարող է անել միայն այդ հեռախոսի վրա ընտրված մի քանի բանը և ուրիշ ոչինչ։ Թույլատրո՞ւմ եք։"
+
+msgctxt "#66354"
+msgid "{0:s} is on"
+msgstr "{0:s}-ը միացված է"
+
+msgctxt "#66355"
+msgid "A key for home automation"
+msgstr "Տան ավտոմատացման բանալի"
+
+msgctxt "#66356"
+msgid "Remove {0:s}? What uses it will not be able to do anything on this TV."
+msgstr "Հեռացնե՞լ {0:s}-ը։ Այն օգտագործողը ոչինչ չի կարողանա անել այս TV-ի վրա։"
+
+msgctxt "#66357"
+msgid "They can do nothing until you let them in again"
+msgstr "Նրանք ոչինչ անել չեն կարող, մինչև նորից չթույլատրեք մուտքը"
+
+msgctxt "#66358"
+msgid "Picture mode"
+msgstr "Պատկերի ռեժիմ"
+
+msgctxt "#66359"
+msgid "Light output"
+msgstr "Լույսի ելք"
+
+msgctxt "#66360"
+msgid "Laser power, by number"
+msgstr "Լազերի հզորությունը՝ թվով"
+
+msgctxt "#66361"
+msgid "Dynamic light control"
+msgstr "Լույսի դինամիկ կառավարում"
+
+msgctxt "#66362"
+msgid "Automatic aperture"
+msgstr "Ավտոմատ դիաֆրագմա"
+
+msgctxt "#66363"
+msgid "Deep Black"
+msgstr "Խորը սև"
+
+msgctxt "#66364"
+msgid "Clear Black"
+msgstr "Մաքուր սև"
+
+msgctxt "#66365"
+msgid "Gamma"
+msgstr "Գամմա"
+
+msgctxt "#66366"
+msgid "Gamma correction"
+msgstr "Գամմայի ուղղում"
+
+msgctxt "#66367"
+msgid "Colour temperature"
+msgstr "Գույնի ջերմաստիճան"
+
+msgctxt "#66368"
+msgid "Colour profile"
+msgstr "Գունային պրոֆիլ"
+
+msgctxt "#66369"
+msgid "HDR level"
+msgstr "HDR մակարդակ"
+
+msgctxt "#66370"
+msgid "HDR processing"
+msgstr "HDR մշակում"
+
+msgctxt "#66371"
+msgid "Type of content"
+msgstr "Բովանդակության տիպ"
+
+msgctxt "#66372"
+msgid "Auto Tone Mapping"
+msgstr "Ավտոմատ տոնային քարտեզագրում"
+
+msgctxt "#66373"
+msgid "Theater Optimizer"
+msgstr "Theater Optimizer"
+
+msgctxt "#66374"
+msgid "Theater Optimizer, level"
+msgstr "Theater Optimizer-ի մակարդակ"
+
+msgctxt "#66375"
+msgid "e-shift (more pixels)"
+msgstr "e-shift (ավելի շատ պիքսելներ)"
+
+msgctxt "#66376"
+msgid "Graphic Mode"
+msgstr "Գրաֆիկական ռեժիմ"
+
+msgctxt "#66377"
+msgid "Clear Motion Drive"
+msgstr "Clear Motion Drive"
+
+msgctxt "#66378"
+msgid "Low latency"
+msgstr "Ցածր հապաղում"
+
+msgctxt "#66379"
+msgid "Input level"
+msgstr "Մուտքային մակարդակ"
+
+msgctxt "#66380"
+msgid "Mask the edges"
+msgstr "Քողարկել եզրերը"
+
+msgctxt "#66381"
+msgid "Anamorphic mode"
+msgstr "Անամորֆ ռեժիմ"
+
+msgctxt "#66382"
+msgid "Lens lock"
+msgstr "Օբյեկտիվի կողպում"
+
+msgctxt "#66383"
+msgid "Lens test pattern"
+msgstr "Օբյեկտիվի փորձապատկեր"
+
+msgctxt "#66384"
+msgid "Hours of its light"
+msgstr "Լույսի աշխատած ժամերը"
+
+msgctxt "#66385"
+msgid "Position of the aperture"
+msgstr "Դիաֆրագմայի դիրքը"
+
+msgctxt "#66386"
+msgid "On"
+msgstr "Միացված"
+
+msgctxt "#66387"
+msgid "Low"
+msgstr "Ցածր"
+
+msgctxt "#66388"
+msgid "Medium"
+msgstr "Միջին"
+
+msgctxt "#66389"
+msgid "High"
+msgstr "Բարձր"
+
+msgctxt "#66390"
+msgid "Normal"
+msgstr "Սովորական"
+
+msgctxt "#66391"
+msgid "Automatic"
+msgstr "Ավտոմատ"
+
+msgctxt "#66392"
+msgid "Balanced"
+msgstr "Հավասարակշռված"
+
+msgctxt "#66393"
+msgid "Standard"
+msgstr "Ստանդարտ"
+
+msgctxt "#66394"
+msgid "Fixed"
+msgstr "Ֆիքսված"
+
+msgctxt "#66395"
+msgid "Frame by frame"
+msgstr "Կադր առ կադր"
+
+msgctxt "#66396"
+msgid "Scene by scene"
+msgstr "Տեսարան առ տեսարան"
+
+msgctxt "#66397"
+msgid "Menus"
+msgstr "Ցանկեր"
+
+msgctxt "#66398"
+msgid "This projector does not have that."
+msgstr "Այս պրոյեկտորը դա չունի։"
+
+msgctxt "#66399"
+msgid "The lens is locked here. Unlock it first."
+msgstr "Օբյեկտիվը այստեղ կողպված է։ Նախ ապակողպեք այն։"
+
+msgctxt "#66400"
+msgid "The projector is off."
+msgstr "Պրոյեկտորն անջատված է։"
+
+msgctxt "#66401"
+msgid "The projector is warming up or cooling down. It takes this once it is done."
+msgstr "Պրոյեկտորը տաքանում է կամ սառչում է։ Կընդունի դա, երբ ավարտի։"
+
+msgctxt "#66402"
+msgid "The projector is still busy with what you asked before."
+msgstr "Պրոյեկտորը դեռ զբաղված է ձեր նախորդ խնդրանքով։"
+
+msgctxt "#66403"
+msgid "The projector did not take it. It may not be available with this picture mode, or somebody has its menu open."
+msgstr "Պրոյեկտորը չընդունեց դա։ Հնարավոր է՝ այս պատկերի ռեժիմում հասանելի չէ, կամ ինչ-որ մեկը բացել է դրա ցանկը։"
+
+msgctxt "#66404"
+msgid "The projector did not answer."
+msgstr "Պրոյեկտորը չպատասխանեց։"
+
+msgctxt "#66405"
+msgid "Projector controls"
+msgstr "Պրոյեկտորի կառավարում"
+
+msgctxt "#66406"
+msgid "Its light, aperture, gamma, colour, lens memories, the hours of its light and the signal that it says it receives, and which of these settings go with each kind of film. Only what your projector answers to is shown. These change the projector itself, not the picture of Hades."
+msgstr "Դրա լույսը, դիաֆրագման, գամման, գույնը, օբյեկտիվի հիշողությունները, լույսի աշխատած ժամերը, ստացած ազդանշանը և թե այս կարգավորումներից որոնք են համապատասխանում յուրաքանչյուր տեսակի ֆիլմին։ Ցուցադրվում է միայն այն, ինչին ձեր պրոյեկտորը պատասխանում է։ Սրանք փոխում են հենց պրոյեկտորը, ոչ թե Hades-ի պատկերը։"
+
+msgctxt "#66407"
+msgid "By kind of film"
+msgstr "Ըստ ֆիլմի տեսակի"
+
+msgctxt "#66408"
+msgid "Leave it as it is"
+msgstr "Թողնել ինչպես կա"
+
+msgctxt "#66409"
+msgid "Lens memories"
+msgstr "Օբյեկտիվի հիշողություններ"
+
+msgctxt "#66410"
+msgid "Turn on the projector"
+msgstr "Միացնել պրոյեկտորը"
+
+msgctxt "#66411"
+msgid "Turn off the projector"
+msgstr "Անջատել պրոյեկտորը"
+
+msgctxt "#66412"
+msgid "Turn it off now? It cools down for a while, and can be turned on again once it has."
+msgstr "Անջատե՞լ այն հիմա։ Այն որոշ ժամանակ սառչում է և դրանից հետո կարելի է նորից միացնել։"
+
+msgctxt "#66413"
+msgid "Asking the projector..."
+msgstr "Հարցում է արվում պրոյեկտորին..."
+
+msgctxt "#66414"
+msgid "Signal it receives"
+msgstr "Ստացվող ազդանշան"
+
+msgctxt "#66415"
+msgid "Turn off the projector too? Hades did not turn it on. It stays on if you say nothing."
+msgstr "Անջատե՞լ նաև պրոյեկտորը։ Hades-ը չի միացրել այն։ Եթե ոչինչ չպատասխանեք, այն կմնա միացված։"
+
+msgctxt "#66416"
+msgid "{0} h"
+msgstr "{0} ժ"
+
+msgctxt "#66417"
+msgid "Its light has {0} hours."
+msgstr "Դրա լույսն աշխատել է {0} ժամ։"
+
+msgctxt "#66418"
+msgid "Its light has {0} hours, close to the {1} that you entered."
+msgstr "Դրա լույսն աշխատել է {0} ժամ՝ մոտ ձեր մուտքագրած {1}-ին։"
+
+msgctxt "#66419"
+msgid "Its light has {0} hours: it has reached the {1} that you entered."
+msgstr "Դրա լույսն աշխատել է {0} ժամ. այն հասել է ձեր մուտքագրած {1}-ին։"
+
+msgctxt "#66420"
+msgid "Turn it on with the PC"
+msgstr "Միացնել համակարգչի հետ"
+
+msgctxt "#66421"
+msgid "Turns on the projector when Hades starts, or wakes from sleep. One that is on already is left as it is. The projector must answer to the network in standby: many have a setting for it."
+msgstr "Միացնում է պրոյեկտորը, երբ Hades-ը գործարկվում է կամ արթնանում քնից։ Արդեն միացվածը մնում է ինչպես կա։ Պրոյեկտորը պետք է սպասման ռեժիմում պատասխանի ցանցին. շատերն ունեն դրա կարգավորումը։"
+
+msgctxt "#66422"
+msgid "Turn it off with the PC"
+msgstr "Անջատել համակարգչի հետ"
+
+msgctxt "#66423"
+msgid "Turns off the projector when you turn off the PC from Hades, or put it to sleep; not when you restart it. If it was not Hades that turned the projector on, it asks at the TV first, and without an answer the projector stays on. The PC waits some seconds for it, and turns off anyway."
+msgstr "Անջատում է պրոյեկտորը, երբ համակարգիչն անջատում եք Hades-ից կամ քնեցնում, բայց ոչ վերագործարկելիս։ Եթե պրոյեկտորը Hades-ը չի միացրել, նախ TV-ի վրա հարցնում է, և առանց պատասխանի պրոյեկտորը մնում է միացված։ Համակարգիչը մի քանի վայրկյան սպասում է նրան և ամեն դեպքում անջատվում է։"
+
+msgctxt "#66424"
+msgid "Notices of the hours of its light"
+msgstr "Ծանուցումներ լույսի ժամերի մասին"
+
+msgctxt "#66425"
+msgid "Asks the projector for the hours of its lamp or laser now and then, while no video plays, and says so every 500 hours, and near the limit below if you write one."
+msgstr "Ժամանակ առ ժամանակ, երբ վիդեո չի նվագարկվում, պրոյեկտորից հարցնում է դրա լամպի կամ լազերի ժամերը և ասում դրանք ամեն 500 ժամը մեկ, ինչպես նաև ստորև նշված սահմանին մոտենալիս, եթե այն գրել եք։"
+
+msgctxt "#66426"
+msgid "Limit of hours"
+msgstr "Ժամերի սահման"
+
+msgctxt "#66427"
+msgid "The hours at which you want to be told that it is time for a new lamp, as the manual of your projector says. Hades does not know them: enter them here. It tells you 100 hours before, and again when it gets there."
+msgstr "Ժամերի այն քանակը, որի դեպքում ցանկանում եք իմանալ, որ նոր լամպի ժամանակն է, ինչպես ասում է ձեր պրոյեկտորի ձեռնարկը։ Hades-ը դրանք չգիտի. մուտքագրեք այստեղ։ Այն ձեզ կասի 100 ժամ շուտ և նորից, երբ հասնի դրան։"
+
+msgctxt "#66428"
+msgid "{0} projector: {1}"
+msgstr "{0} պրոյեկտոր՝ {1}"
+
+msgctxt "#66429"
+msgid "It does not say"
+msgstr "Չի ասում"
+
+msgctxt "#66430"
+msgid "{0} (not with this picture mode)"
+msgstr "{0} (այս պատկերի ռեժիմում՝ ոչ)"
+
+msgctxt "#66431"
+msgid "Light"
+msgstr "Լույս"
+
+msgctxt "#66432"
+msgid "Picture"
+msgstr "Պատկեր"
+
+msgctxt "#66433"
+msgid "Lens"
+msgstr "Օբյեկտիվ"
+
+msgctxt "#66434"
+msgid "On and off"
+msgstr "Միացում և անջատում"
+
+msgctxt "#66435"
+msgid "Change it with the shape of the film"
+msgstr "Փոխել ըստ ֆիլմի ձևաչափի"
+
+msgctxt "#66436"
+msgid "Hades sets the lens memory that you chose for each shape in Settings > System > Projector."
+msgstr "Hades-ը դնում է այն օբյեկտիվի հիշողությունը, որը յուրաքանչյուր ձևաչափի համար ընտրել եք Կարգավորումներ > Համակարգ > Պրոյեկտոր բաժնում։"
+
+msgctxt "#66437"
+msgid "Move it by hand"
+msgstr "Շարժել ձեռքով"
+
+msgctxt "#66438"
+msgid "Locked until you turn this on, so that nobody moves the lens by accident. It locks itself again two minutes after the last step."
+msgstr "Կողպված է, մինչև չմիացնեք սա, որպեսզի ոչ ոք պատահաբար չշարժի օբյեկտիվը։ Վերջին քայլից երկու րոպե անց ինքն իրեն նորից կողպվում է։"
+
+msgctxt "#66439"
+msgid "A film is playing, and the picture will move on the screen. Your lens memories stay as they are until you save them in the projector. Unlock the lens?"
+msgstr "Ֆիլմ է նվագարկվում, և պատկերը կշարժվի էկրանին։ Օբյեկտիվի հիշողությունները մնում են ինչպես կան, մինչև դրանք չպահեք պրոյեկտորում։ Ապակողպե՞լ օբյեկտիվը։"
+
+msgctxt "#66440"
+msgid "Focus"
+msgstr "Ֆոկուս"
+
+msgctxt "#66441"
+msgid "Nearer or farther"
+msgstr "Ավելի մոտ կամ հեռու"
+
+msgctxt "#66442"
+msgid "Size of the picture"
+msgstr "Պատկերի չափ"
+
+msgctxt "#66443"
+msgid "Smaller or larger"
+msgstr "Ավելի փոքր կամ մեծ"
+
+msgctxt "#66444"
+msgid "Vertical position"
+msgstr "Ուղղահայաց դիրք"
+
+msgctxt "#66445"
+msgid "Down or up"
+msgstr "Ներքև կամ վերև"
+
+msgctxt "#66446"
+msgid "Horizontal position"
+msgstr "Հորիզոնական դիրք"
+
+msgctxt "#66447"
+msgid "Left or right"
+msgstr "Ձախ կամ աջ"
+
+msgctxt "#66448"
+msgid "Left and right move the lens one step at once. Hold the button and it goes on."
+msgstr "Ձախ և աջ սլաքներն օբյեկտիվը շարժում են մեկ քայլով։ Պահեք կոճակը սեղմած, և այն կշարունակվի։"
+
+msgctxt "#66449"
+msgid "Hades sets it by itself when a film of this kind begins. What says «Leave it as it is» stays as the projector has it."
+msgstr "Hades-ը ինքն է դնում այն, երբ այս տեսակի ֆիլմ է սկսվում։ Այն, ինչ նշված է «Թողնել ինչպես կա», մնում է այնպես, ինչպես պրոյեկտորն ունի։"
+
+msgctxt "#66480"
+msgid "Configure how interface sounds are handled, such as menu navigation and important notifications. The sounds that a Blu-ray disc has for its own menu are played with the disc, unless this is \"Never\" or the audio of the disc goes out in passthrough, which nothing can be mixed into."
+msgstr "Կարգավորեք, թե ինչպես են մշակվում միջներեսի ձայները, ինչպես ցանկերի նավիգացիան և կարևոր ծանուցումները։ Blu-ray սկավառակի՝ իր ցանկի ձայները նվագարկվում են սկավառակի հետ, բացի եթե սա «Երբեք» է կամ սկավառակի աուդիոն դուրս է գալիս ուղիղ փոխանցմամբ, որին ոչինչ խառնել հնարավոր չէ։"
+
+msgctxt "#66481"
+msgid "Show on {0}"
+msgstr "Ցուցադրել {0}-ի վրա"
+
+msgctxt "#66482"
+msgid "Switch display"
+msgstr "Անցնել մեկ այլ էկրան"
+
+msgctxt "#66483"
+msgid "The picture is on {0} now. Do you see it well? Without an answer it goes back to {1} in {2} seconds."
+msgstr "Պատկերը հիմա {0}-ի վրա է։ Այն լա՞վ եք տեսնում։ Առանց պատասխանի այն կվերադառնա {1}՝ {2} վայրկյանից։"
+
+msgctxt "#66484"
+msgid "No other display is connected to the graphics card in use."
+msgstr "Օգտագործվող վիդեոքարտին ուրիշ էկրան միացված չէ։"
+
+msgctxt "#66485"
+msgid "{0} did not take the picture. It stays on {1}."
+msgstr "{0}-ը չընդունեց պատկերը։ Այն մնում է {1}-ի վրա։"
+
+msgctxt "#66486"
+msgid "Nobody answered on {0}, so the picture is back on {1}."
+msgstr "{0}-ի վրա ոչ ոք չպատասխանեց, ուստի պատկերը վերադարձել է {1}։"
+
+msgctxt "#66487"
+msgid "What is on the screen now stays on this display. A film can switch while it plays, once it has left the menu of its disc."
+msgstr "Այն, ինչ հիմա էկրանին է, մնում է այս էկրանի վրա։ Ֆիլմը կարող է տեղափոխվել նվագարկման ընթացքում, երբ դուրս գա իր սկավառակի ցանկից։"
+
+msgctxt "#66488"
+msgid "A video in 3D stays on its display. Turn 3D off first, then switch."
+msgstr "3D վիդեոն մնում է իր էկրանի վրա։ Նախ անջատեք 3D-ն, ապա անցեք։"
+
+msgctxt "#66520"
+msgid "Smooth the bands of 8-bit SDR videos"
+msgstr "Հարթեցնել 8-բիթանոց SDR վիդեոների շերտերը"
+
+msgctxt "#66521"
+msgid "Skies, fog and dark walls of SDR videos often show steps of colour: 8 bits have few values, and compression loses some more. Automatic: Hades finds the flat areas with steps and fills in the values between them, never more than half a step away from what the video carries, so detail and grain stay as they are. It works where the screen receives 10 bits, or 8 bits with dither, and it stops by itself if the graphics cannot keep up. HDR videos and native Dolby Vision are never touched."
+msgstr "SDR վիդեոների երկինքը, մառախուղն ու մուգ պատերը հաճախ գույնի աստիճաններ են ցույց տալիս. 8 բիթը քիչ արժեքներ ունի, իսկ սեղմումը ևս մի քիչ կորցնում է։ Ավտոմատ՝ Hades-ը գտնում է աստիճաններով հարթ հատվածները և լրացնում դրանց միջև եղած արժեքները՝ վիդեոյի կրածից երբեք ոչ ավելի, քան կես աստիճան շեղվելով, ուստի մանրամասներն ու հատիկավորությունը մնում են ինչպես կան։ Գործում է, երբ էկրանը ստանում է 10 բիթ կամ 8 բիթ dither-ով, և ինքնուրույն դադարում է, եթե գրաֆիկան չի հասցնում։ HDR վիդեոներն ու բնիկ Dolby Vision-ը երբեք չեն շոշափվում։"
+
+msgctxt "#66522"
+msgid "Cleaner colour edges"
+msgstr "Ավելի մաքուր գունային եզրեր"
+
+msgctxt "#66523"
+msgid "Most videos store their colour at half the size of the picture, and enlarging it can leave a faint line of another colour along the edge of saturated objects and text. On: that line is taken out, and nothing else changes; fabrics, textures and thin coloured lines stay as sharp. Dolby Vision is not touched: its specification says how its colour is enlarged. Turn it off only to compare."
+msgstr "Վիդեոների մեծ մասը գույնը պահում է պատկերի կես չափով, և այն մեծացնելիս հագեցած առարկաների ու տեքստի եզրին կարող է մնալ այլ գույնի բարակ գիծ։ Միացված՝ այդ գիծը հեռացվում է և ուրիշ ոչինչ չի փոխվում. գործվածքները, հյուսվածքներն ու բարակ գունավոր գծերը մնում են նույնքան սուր։ Dolby Vision-ը չի շոշափվում. նրա բնութագիրն է ասում, թե ինչպես է մեծացվում գույնը։ Անջատեք միայն համեմատելու համար։"
+
+msgctxt "#66524"
+msgid "Sharpness"
+msgstr "Սրություն"
+
+msgctxt "#66525"
+msgid "Strengthens the fine detail once the picture has the size of the screen. 0 is the picture as the video has it; with a video of the same size as the screen, any other value moves away from the original. It puts no halos around edges, and it does nothing in native Dolby Vision. It stops by itself if the graphics cannot keep up."
+msgstr "Ուժեղացնում է մանր մանրամասները, երբ պատկերն արդեն էկրանի չափի է։ 0-ն պատկերն է այնպես, ինչպես վիդեոն ունի. էկրանի չափի վիդեոյի դեպքում ցանկացած այլ արժեք հեռանում է բնօրինակից։ Եզրերի շուրջ լուսապսակ չի ստեղծում և բնիկ Dolby Vision-ում ոչինչ չի անում։ Ինքնուրույն դադարում է, եթե գրաֆիկան չի հասցնում։"
+
+msgctxt "#66526"
+msgid "With a picture stretched to fill the screen, the middle keeps a more natural shape and the sides stretch more. Not for native Dolby Vision, nor for videos whose tones Hades maps to the display."
+msgstr "Երբ պատկերը ձգվում է էկրանը լցնելու համար, մեջտեղը պահում է ավելի բնական ձև, իսկ կողքերն ավելի են ձգվում։ Ոչ բնիկ Dolby Vision-ի և ոչ այն վիդեոների համար, որոնց տոները Hades-ը հարմարեցնում է էկրանին։"
+
+msgctxt "#66527"
+msgid "SDR"
+msgstr "SDR"
+
+msgctxt "#66528"
+msgid "Bands"
+msgstr "Շերտեր"
+
+msgctxt "#66529"
+msgid "Colour edges"
+msgstr "Գունային եզրեր"
+
+msgctxt "#66530"
+msgid "Stretch"
+msgstr "Ձգում"
+
+msgctxt "#66531"
+msgid "Smoothed"
+msgstr "Հարթեցված"
+
+msgctxt "#66532"
+msgid "As they are: 8 bits, no dither"
+msgstr "Ինչպես կան՝ 8 բիթ, առանց dither-ի"
+
+msgctxt "#66533"
+msgid "Off: slow graphics"
+msgstr "Անջատված՝ դանդաղ գրաֆիկա"
+
+msgctxt "#66534"
+msgid "Not on this GPU"
+msgstr "Այս GPU-ի վրա՝ ոչ"
+
+msgctxt "#66535"
+msgid "As they are: interlaced"
+msgstr "Ինչպես կան՝ միջտողային"
+
+msgctxt "#66536"
+msgid "Cleaned"
+msgstr "Մաքրված"
+
+msgctxt "#66537"
+msgid "More at the sides"
+msgstr "Կողքերում ավելի շատ"
+
+msgctxt "#66538"
+msgid "Not in native Dolby Vision"
+msgstr "Բնիկ Dolby Vision-ում՝ ոչ"
+
+msgctxt "#66539"
+msgid "Steps of colour in skies and dark walls. An 8-bit video has too few values for them; Hades fills in the ones between, never more than half a step away from the video."
+msgstr "Գույնի աստիճաններ երկնքում և մուգ պատերին։ 8-բիթանոց վիդեոն դրանց համար քիչ արժեքներ ունի. Hades-ը լրացնում է միջանկյալները՝ վիդեոյից երբեք ոչ ավելի, քան կես աստիճան շեղվելով։"
+
+msgctxt "#66540"
+msgid "Most videos carry their colour at half the size. Enlarging it can leave a faint line along strong edges; here it is taken out, and the detail stays."
+msgstr "Վիդեոների մեծ մասը գույնը կրում է կես չափով։ Այն մեծացնելը կարող է ուժեղ եզրերի երկայնքով բարակ գիծ թողնել. այստեղ այն հեռացվում է, իսկ մանրամասները մնում են։"
+
+msgctxt "#66541"
+msgid "How much the fine detail is strengthened after the picture is enlarged. 0 is the picture as the video has it."
+msgstr "Որքան են ուժեղացվում մանր մանրամասները պատկերը մեծացնելուց հետո։ 0-ն պատկերն է այնպես, ինչպես վիդեոն ունի։"
+
+msgctxt "#66560"
+msgid "Room correction"
+msgstr "Սենյակի ուղղում"
+
+msgctxt "#66561"
+msgid "Makes up for what your room does to the sound, with a file made with a microphone."
+msgstr "Խոսափողով պատրաստված ֆայլի միջոցով փոխհատուցում է այն, ինչ ձեր սենյակն անում է ձայնի հետ։"
+
+msgctxt "#66562"
+msgid "Load a correction from a file"
+msgstr "Բեռնել ուղղում ֆայլից"
+
+msgctxt "#66563"
+msgid "A WAV file from REW, or a text file for Convolver"
+msgstr "WAV ֆայլ REW-ից կամ տեքստային ֆայլ Convolver-ի համար"
+
+msgctxt "#66564"
+msgid "Turn on room correction"
+msgstr "Միացնել սենյակի ուղղումը"
+
+msgctxt "#66565"
+msgid "Turn off room correction"
+msgstr "Անջատել սենյակի ուղղումը"
+
+msgctxt "#66566"
+msgid "View the current correction"
+msgstr "Դիտել ընթացիկ ուղղումը"
+
+msgctxt "#66567"
+msgid "Remove the correction"
+msgstr "Հեռացնել ուղղումը"
+
+msgctxt "#66568"
+msgid "What do I need to make one?"
+msgstr "Ի՞նչ է պետք այն պատրաստելու համար։"
+
+msgctxt "#66569"
+msgid "A measurement microphone and REW, a free program for your computer. REW measures your room, makes the filters and exports them as a WAV file. Copy it to a USB drive and load it here. To go back, turn the correction off or remove it, and the sound is as before."
+msgstr "Չափիչ խոսափող և REW՝ անվճար ծրագիր ձեր համակարգչի համար։ REW-ն չափում է ձեր սենյակը, պատրաստում զտիչներն ու արտահանում դրանք որպես WAV ֆայլ։ Պատճենեք այն USB կրիչի վրա և բեռնեք այստեղ։ Հետ վերադառնալու համար անջատեք կամ հեռացրեք ուղղումը, և ձայնը կլինի ինչպես նախկինում։"
+
+msgctxt "#66570"
+msgid "Use this correction"
+msgstr "Օգտագործել այս ուղղումը"
+
+msgctxt "#66571"
+msgid "Everything plays {0} dB lower, so that nothing gets louder than before."
+msgstr "Ամեն ինչ հնչում է {0} dB-ով ցածր, որպեսզի ոչինչ նախկինից բարձր չդառնա։"
+
+msgctxt "#66572"
+msgid "Filter of {0} points at {1} kHz"
+msgstr "{0} կետանոց զտիչ {1} kHz-ում"
+
+msgctxt "#66573"
+msgid "Plays as it is"
+msgstr "Հնչում է ինչպես կա"
+
+msgctxt "#66574"
+msgid "Adds {0} ms of delay"
+msgstr "Ավելացնում է {0} ms ուշացում"
+
+msgctxt "#66575"
+msgid "Made for {0}"
+msgstr "Պատրաստված է {0}-ի համար"
+
+msgctxt "#66576"
+msgid "This file cannot be read. Choose one on a local drive, up to 64 MB."
+msgstr "Այս ֆայլը հնարավոր չէ կարդալ։ Ընտրեք մեկը տեղային կրիչի վրա՝ մինչև 64 MB։"
+
+msgctxt "#66577"
+msgid "The filters are longer than {0} seconds. Export shorter ones."
+msgstr "Զտիչներն ավելի երկար են, քան {0} վայրկյանը։ Արտահանեք ավելի կարճերը։"
+
+msgctxt "#66578"
+msgid "This kind of WAV file cannot be used. Export it from REW as 32-bit float."
+msgstr "Այս տիպի WAV ֆայլը հնարավոր չէ օգտագործել։ Արտահանեք այն REW-ից որպես 32-բիթանոց float։"
+
+msgctxt "#66579"
+msgid "The file is incomplete or damaged. Export it again."
+msgstr "Ֆայլը թերի է կամ վնասված։ Նորից արտահանեք այն։"
+
+msgctxt "#66580"
+msgid "This file is silent: there is no filter in it."
+msgstr "Այս ֆայլը լուռ է. նրա մեջ զտիչ չկա։"
+
+msgctxt "#66581"
+msgid "It is not clear which speaker each channel is for. Use a WAV file with 1, 2, 6 or 8 channels."
+msgstr "Պարզ չէ, թե յուրաքանչյուր ալիքը որ բարձրախոսի համար է։ Օգտագործեք 1, 2, 6 կամ 8 ալիքով WAV ֆայլ։"
+
+msgctxt "#66582"
+msgid "Check line {0} of the file."
+msgstr "Ստուգեք ֆայլի {0}-րդ տողը։"
+
+msgctxt "#66583"
+msgid "The file {0}, named on line {1}, is missing or cannot be used. Keep it in the same folder."
+msgstr "{0} ֆայլը, որը նշված է {1}-ին տողում, բացակայում է կամ հնարավոր չէ օգտագործել։ Պահեք այն նույն պանակում։"
+
+msgctxt "#66584"
+msgid "This file has no filter for the speakers of this output."
+msgstr "Այս ֆայլում այս ելքի բարձրախոսների համար զտիչ չկա։"
+
+msgctxt "#66585"
+msgid "At {0} kHz it needs more than this PC can give, so the sound plays without it. Try a shorter filter."
+msgstr "{0} kHz-ում դրան ավելին է պետք, քան այս համակարգիչը կարող է տալ, ուստի ձայնը հնչում է առանց դրա։ Փորձեք ավելի կարճ զտիչ։"
+
+msgctxt "#66586"
+msgid "It is now off, because this PC could not keep up with it. Try a shorter filter."
+msgstr "Այժմ անջատված է, որովհետև այս համակարգիչը չէր հասցնում։ Փորձեք ավելի կարճ զտիչ։"
+
+msgctxt "#66587"
+msgid "The sound stays in step with the picture"
+msgstr "Ձայնը մնում է պատկերի հետ համաժամ"
+
+msgctxt "#66588"
+msgid "Other sample rates are converted from these"
+msgstr "Մյուս նմուշառման հաճախականությունները փոխարկվում են սրանցից"
+
+msgctxt "#66589"
+msgid "With the sound of: {0}"
+msgstr "Այս ձայնի հետ՝ {0}"
+
+msgctxt "#66590"
+msgid "Dolby Vision at 1080p"
+msgstr "Dolby Vision 1080p-ով"
+
+msgctxt "#66591"
+msgid "For a display or a connection that has Dolby Vision but no 4K mode at the rate of the video: the video goes out as Dolby Vision at 1920x1080. Where there is a 4K mode, it is used, as always. When you turn this on, a test pattern plays for a few seconds and you are asked whether you see it well. If the screen stays dark, do nothing: everything goes back by itself and this stays off. Your Yes is kept for this display only. It has not been tried on a real display yet."
+msgstr "Այն էկրանի կամ միացման համար, որն ունի Dolby Vision, բայց վիդեոյի հաճախականությամբ 4K ռեժիմ չունի. վիդեոն դուրս է գալիս որպես Dolby Vision 1920x1080-ով։ Որտեղ կա 4K ռեժիմ, այն օգտագործվում է, ինչպես միշտ։ Երբ սա միացնում եք, մի քանի վայրկյան նվագարկվում է փորձապատկեր, և ձեզ հարցնում են՝ լավ եք տեսնում, թե ոչ։ Եթե էկրանը մնում է սև, ոչինչ մի արեք. ամեն ինչ ինքնուրույն վերադառնում է, և սա մնում է անջատված։ Ձեր «Այո»-ն պահվում է միայն այս էկրանի համար։ Դեռ չի փորձարկվել իրական էկրանի վրա։"
+
+msgctxt "#66592"
+msgid "A Dolby Vision test pattern will play at 1080p for a few seconds.[CR][CR]If you see it with its colours right, choose Yes when asked. If the screen stays dark or the colours look wrong, do nothing: everything goes back by itself."
+msgstr "Dolby Vision փորձապատկերը մի քանի վայրկյան կնվագարկվի 1080p-ով։[CR][CR]Եթե այն տեսնում եք ճիշտ գույներով, ընտրեք «Այո», երբ հարցնեն։ Եթե էկրանը մնում է մուգ կամ գույները սխալ են, ոչինչ մի արեք. ամեն ինչ ինքնուրույն կվերադառնա։"
+
+msgctxt "#66593"
+msgid "Setting up Dolby Vision at 1080p. The screen may go dark for a moment: the picture comes back by itself."
+msgstr "Կարգավորվում է Dolby Vision-ը 1080p-ով։ Էկրանը կարող է մի պահ մթնել. պատկերն ինքնուրույն կվերադառնա։"
+
+msgctxt "#66594"
+msgid "Do you see the test pattern, with its colours right?[CR]Yes keeps Dolby Vision at 1080p on for this display. Without an answer, everything goes back in 15 seconds."
+msgstr "Փորձապատկերը տեսնո՞ւմ եք ճիշտ գույներով։[CR]«Այո»-ն այս էկրանի համար թողնում է 1080p-ով Dolby Vision-ը միացված։ Առանց պատասխանի ամեն ինչ կվերադառնա 15 վայրկյանից։"
+
+msgctxt "#66595"
+msgid "Dolby Vision at 1080p is on for this display"
+msgstr "1080p-ով Dolby Vision-ը միացված է այս էկրանի համար"
+
+msgctxt "#66596"
+msgid "It stays off, and everything is as before"
+msgstr "Մնում է անջատված, և ամեն ինչ նախկինի պես է"
+
+msgctxt "#66597"
+msgid "This TV input is not offering standard Dolby Vision now, which is the kind that goes out at 1080p. On many TVs it comes back when the input leaves its game mode. Then turn this on again."
+msgstr "Այս TV մուտքը հիմա չի առաջարկում ստանդարտ Dolby Vision, այսինքն այն տեսակը, որ դուրս է գալիս 1080p-ով։ Շատ TV-ների վրա այն վերադառնում է, երբ մուտքը դուրս է գալիս խաղային ռեժիմից։ Այդ ժամանակ նորից միացրեք սա։"
+
+msgctxt "#66598"
+msgid "There is no 1080p mode to use now. If the whitelist (Settings > System > Display) has modes chosen, add the 1080p ones to it and turn this on again."
+msgstr "Հիմա օգտագործելու 1080p ռեժիմ չկա։ Եթե սպիտակ ցուցակում (Կարգավորումներ > Համակարգ > Էկրան) ռեժիմներ են ընտրված, ավելացրեք դրանում 1080p-ները և նորից միացրեք սա։"
+
+msgctxt "#66599"
+msgid "Dolby Vision at 1080p did not go out this time (the player information says: {0}). Everything is as before, and the log says more."
+msgstr "1080p-ով Dolby Vision-ը այս անգամ դուրս չեկավ (նվագարկչի տվյալներում նշված է՝ {0})։ Ամեն ինչ նախկինի պես է, իսկ մատյանում ավելին է գրված։"
+
+msgctxt "#66600"
+msgid "HDR10+ over DisplayPort"
+msgstr "HDR10+ DisplayPort-ով"
+
+msgctxt "#66601"
+msgid "For a TV that takes HDR10+ and is connected through an adapter, a USB-C hub or the HDMI port of a mini PC: HDR10+ videos go out with their metadata for each scene. Without this they go out as HDR10, as always. When you turn this on, a test pattern plays for a few seconds and you are asked whether you see it well. If the screen stays dark, do nothing: everything goes back by itself and this stays off. Your Yes is kept for this display only. It has not been tried on a real display yet."
+msgstr "Այն TV-ի համար, որն ընդունում է HDR10+ և միացված է ադապտերով, USB-C հաբով կամ մինի PC-ի HDMI պորտով. HDR10+ վիդեոները դուրս են գալիս յուրաքանչյուր տեսարանի մետատվյալներով։ Առանց սրա դրանք դուրս են գալիս որպես HDR10, ինչպես միշտ։ Երբ սա միացնում եք, մի քանի վայրկյան նվագարկվում է փորձապատկեր, և ձեզ հարցնում են՝ լավ եք տեսնում, թե ոչ։ Եթե էկրանը մնում է սև, ոչինչ մի արեք. ամեն ինչ ինքնուրույն վերադառնում է, և սա մնում է անջատված։ Ձեր «Այո»-ն պահվում է միայն այս էկրանի համար։ Դեռ չի փորձարկվել իրական էկրանի վրա։"
+
+msgctxt "#66602"
+msgid "An HDR10+ test pattern will play for a few seconds.[CR][CR]If you see it with its colours right, choose Yes when asked. If the screen stays dark or the colours look wrong, do nothing: everything goes back by itself."
+msgstr "HDR10+ փորձապատկերը մի քանի վայրկյան կնվագարկվի։[CR][CR]Եթե այն տեսնում եք ճիշտ գույներով, ընտրեք «Այո», երբ հարցնեն։ Եթե էկրանը մնում է մուգ կամ գույները սխալ են, ոչինչ մի արեք. ամեն ինչ ինքնուրույն կվերադառնա։"
+
+msgctxt "#66603"
+msgid "Setting up HDR10+. The screen may go dark for a moment: the picture comes back by itself."
+msgstr "Կարգավորվում է HDR10+-ը։ Էկրանը կարող է մի պահ մթնել. պատկերն ինքնուրույն կվերադառնա։"
+
+msgctxt "#66604"
+msgid "Do you see the test pattern, with its colours right? If your TV shows the kind of signal, it should say HDR10+.[CR]Yes keeps HDR10+ on for this display. Without an answer, everything goes back in 15 seconds."
+msgstr "Փորձապատկերը տեսնո՞ւմ եք ճիշտ գույներով։ Եթե ձեր TV-ն ցույց է տալիս ազդանշանի տեսակը, այն պետք է ասի HDR10+։[CR]«Այո»-ն այս էկրանի համար թողնում է HDR10+-ը միացված։ Առանց պատասխանի ամեն ինչ կվերադառնա 15 վայրկյանից։"
+
+msgctxt "#66605"
+msgid "HDR10+ is on for this display"
+msgstr "HDR10+-ը միացված է այս էկրանի համար"
+
+msgctxt "#66606"
+msgid "The test pattern went out as HDR10, without HDR10+, so there was nothing to judge. This stays off and your HDR videos look as before. Reason, for a report: {:s}"
+msgstr "Փորձապատկերը դուրս եկավ որպես HDR10՝ առանց HDR10+-ի, ուստի դատելու բան չկար։ Սա մնում է անջատված, իսկ ձեր HDR վիդեոները երևում են նախկինի պես։ Պատճառը հաշվետվության համար՝ {:s}"
+
+msgctxt "#66607"
+msgid "This connection sends HDR10+ by itself, or the display does not say now that it takes it. Your HDR videos go on as they are."
+msgstr "Այս միացումը HDR10+ ուղարկում է ինքնուրույն, կամ էկրանը հիմա չի ասում, որ ընդունում է այն։ Ձեր HDR վիդեոները շարունակվում են ինչպես կան։"
+
+msgctxt "#66608"
+msgid "Try Dolby Vision on this display"
+msgstr "Փորձել Dolby Vision-ը այս էկրանի վրա"
+
+msgctxt "#66609"
+msgid "Your display says that it has Dolby Vision, in a form that LibreELEC Hades does not know yet. This sends it the standard form, which it may well show. When you turn this on, a test pattern plays for a few seconds and you are asked whether you see it well. If the screen stays dark, do nothing: everything goes back by itself and this stays off. Your Yes is kept for this display only, and Dolby Vision videos then go out as Dolby Vision, up to 4K at 30 Hz. It has not been tried on a real display yet."
+msgstr "Ձեր էկրանն ասում է, որ ունի Dolby Vision մի ձևով, որը LibreELEC Hades-ը դեռ չգիտի։ Սա նրան ուղարկում է ստանդարտ ձևը, որը նա կարող է շատ լավ ցույց տալ։ Երբ սա միացնում եք, մի քանի վայրկյան նվագարկվում է փորձապատկեր, և ձեզ հարցնում են՝ լավ եք տեսնում, թե ոչ։ Եթե էկրանը մնում է սև, ոչինչ մի արեք. ամեն ինչ ինքնուրույն վերադառնում է, և սա մնում է անջատված։ Ձեր «Այո»-ն պահվում է միայն այս էկրանի համար, և Dolby Vision վիդեոները հետո դուրս են գալիս որպես Dolby Vision՝ մինչև 4K 30 Hz-ով։ Դեռ չի փորձարկվել իրական էկրանի վրա։"
+
+msgctxt "#66610"
+msgid "A Dolby Vision test pattern will play on this display for a few seconds.[CR][CR]If you see it with its colours right, choose Yes when asked. If the screen stays dark or the colours look wrong, do nothing: everything goes back by itself."
+msgstr "Dolby Vision փորձապատկերը մի քանի վայրկյան կնվագարկվի այս էկրանի վրա։[CR][CR]Եթե այն տեսնում եք ճիշտ գույներով, ընտրեք «Այո», երբ հարցնեն։ Եթե էկրանը մնում է մուգ կամ գույները սխալ են, ոչինչ մի արեք. ամեն ինչ ինքնուրույն կվերադառնա։"
+
+msgctxt "#66611"
+msgid "Setting up Dolby Vision. The screen may go dark for a moment: the picture comes back by itself."
+msgstr "Կարգավորվում է Dolby Vision-ը։ Էկրանը կարող է մի պահ մթնել. պատկերն ինքնուրույն կվերադառնա։"
+
+msgctxt "#66612"
+msgid "Do you see the test pattern, with its colours right? If your TV shows the kind of signal, it should say Dolby Vision.[CR]Yes keeps Dolby Vision on for this display. Without an answer, everything goes back in 15 seconds."
+msgstr "Փորձապատկերը տեսնո՞ւմ եք ճիշտ գույներով։ Եթե ձեր TV-ն ցույց է տալիս ազդանշանի տեսակը, այն պետք է ասի Dolby Vision։[CR]«Այո»-ն այս էկրանի համար թողնում է Dolby Vision-ը միացված։ Առանց պատասխանի ամեն ինչ կվերադառնա 15 վայրկյանից։"
+
+msgctxt "#66613"
+msgid "Dolby Vision is on for this display"
+msgstr "Dolby Vision-ը միացված է այս էկրանի համար"
+
+msgctxt "#66614"
+msgid "Dolby Vision did not go out this time (the player information says: {0}). Everything is as before, and the log says more."
+msgstr "Dolby Vision-ը այս անգամ դուրս չեկավ (նվագարկչի տվյալներում նշված է՝ {0})։ Ամեն ինչ նախկինի պես է, իսկ մատյանում ավելին է գրված։"
+
+msgctxt "#66615"
+msgid "There is nothing to try now: this display already gets the Dolby Vision that it says it takes, or native Dolby Vision output is off. Your videos go on as they are."
+msgstr "Հիմա փորձելու բան չկա. այս էկրանն արդեն ստանում է այն Dolby Vision-ը, որն ասում է, որ ընդունում է, կամ բնիկ Dolby Vision ելքն անջատված է։ Ձեր վիդեոները շարունակվում են ինչպես կան։"
+
+msgctxt "#66616"
+msgid "It works. Do you want to save a short report, so that a later version of LibreELEC Hades can know displays like yours by itself?[CR][CR]It says the maker and the model of the display, what the display declares of Dolby Vision, your graphics driver and that you saw the pattern. It has no serial number and nothing about you. Nothing is sent: it is a file that you see next, and you decide whether to share it."
+msgstr "Աշխատում է։ Ցանկանո՞ւմ եք պահել կարճ հաշվետվություն, որպեսզի LibreELEC Hades-ի հետագա տարբերակը ինքնուրույն ճանաչի ձերի նման էկրանները։[CR][CR]Այնտեղ նշված են էկրանի արտադրողն ու մոդելը, ինչ է էկրանը հայտարարում Dolby Vision-ի մասին, ձեր գրաֆիկական դրայվերը և այն, որ տեսել եք փորձապատկերը։ Սերիական համար և ձեր մասին ոչինչ չկա։ Ոչինչ չի ուղարկվում. սա ֆայլ է, որը տեսնում եք հաջորդիվ, և դուք եք որոշում՝ կիսվե՞լ դրանով։"
+
 msgctxt "#66630"
 msgid "It is still in use and was not removed"
 msgstr "Դեռ օգտագործվում է և չի հեռացվել"
+
+msgctxt "#66631"
+msgid "There is room for {0:d} folders on Home and in Hades search. Remove one to add another."
+msgstr "Տնայինում և Hades-ի որոնման մեջ տեղ կա {0:d} պանակի համար։ Մեկը հեռացրեք, որպեսզի մեկ ուրիշն ավելացնեք։"
+
+msgctxt "#66634"
+msgid "HDR10, not HDR10+"
+msgstr "HDR10, ոչ թե HDR10+"
+
+msgctxt "#66635"
+msgid "This display has no HDR10+, so it gets the HDR10 picture that the film also carries."
+msgstr "Այս էկրանը HDR10+ չունի, ուստի ստանում է HDR10 պատկերը, որը ֆիլմը նույնպես կրում է։"
+
+msgctxt "#66636"
+msgid "This output of the PC does not send HDR10+, so the display gets the HDR10 picture that the film also carries."
+msgstr "Համակարգչի այս ելքը HDR10+ չի ուղարկում, ուստի էկրանը ստանում է HDR10 պատկերը, որը ֆիլմը նույնպես կրում է։"
+
+msgctxt "#66637"
+msgid "HDR10+ is off on DisplayPort outputs, the one behind the HDMI port of many mini PCs included: the display gets HDR10."
+msgstr "HDR10+-ն անջատված է DisplayPort ելքերի վրա, ներառյալ շատ մինի PC-ների HDMI պորտի հետևի ելքը. էկրանը ստանում է HDR10։"
+
+msgctxt "#66638"
+msgid "NVIDIA graphics do not send HDR10+ with a 3D picture, so the display gets the HDR10 picture that the film also carries."
+msgstr "NVIDIA գրաֆիկան HDR10+ չի ուղարկում 3D պատկերի հետ, ուստի էկրանը ստանում է HDR10 պատկերը, որը ֆիլմը նույնպես կրում է։"
+
+msgctxt "#66639"
+msgid "This film has a later version of HDR10+ than this display, which gets the HDR10 picture that the film also carries."
+msgstr "Այս ֆիլմն ունի HDR10+-ի ավելի ուշ տարբերակ, քան այս էկրանը, որը ստանում է HDR10 պատկերը, որը ֆիլմը նույնպես կրում է։"
+
+msgctxt "#66640"
+msgid "This display takes Dolby Vision, which can carry the brightness data of each scene: \"Play HDR10+ videos as Dolby Vision\"."
+msgstr "Այս էկրանն ընդունում է Dolby Vision, որը կարող է կրել յուրաքանչյուր տեսարանի պայծառության տվյալները. «Նվագարկել HDR10+ վիդեոները որպես Dolby Vision»։"
+
+msgctxt "#66641"
+msgid "You can try it: \"HDR10+ over DisplayPort\" in Settings > System > Display (Expert level)."
+msgstr "Կարող եք փորձել այն. «HDR10+ DisplayPort-ով»՝ Կարգավորումներ > Համակարգ > Էկրան (Փորձագետ մակարդակ)։"
+
+msgctxt "#66650"
+msgid "Equalizer for {0}"
+msgstr "Հավասարիչ՝ {0}"
+
+msgctxt "#66651"
+msgid "General equalizer"
+msgstr "Ընդհանուր հավասարիչ"
+
+msgctxt "#66652"
+msgid "Use a separate equalizer for {0}"
+msgstr "Օգտագործել առանձին հավասարիչ {0}-ի համար"
+
+msgctxt "#66653"
+msgid "Go back to the general equalizer"
+msgstr "Վերադառնալ ընդհանուր հավասարիչին"
+
+msgctxt "#66654"
+msgid "{0} will use the general equalizer again. Its separate one will be deleted."
+msgstr "{0}-ը նորից կօգտագործի ընդհանուր հավասարիչը։ Նրա առանձինը կջնջվի։"
+
+msgctxt "#66655"
+msgid "Use these filters"
+msgstr "Օգտագործել այս զտիչները"
+
+msgctxt "#66656"
+msgid "Import filters for {0}"
+msgstr "Ներմուծել զտիչներ {0}-ի համար"
+
+msgctxt "#66657"
+msgid "Filters: {0}   Preamp: {1} dB"
+msgstr "Զտիչներ՝ {0}   Նախաուժեղացում՝ {1} dB"
+
+msgctxt "#66658"
+msgid "The subwoofer channel plays 10 dB louder (the usual way)"
+msgstr "Subwoofer-ի ալիքը հնչում է 10 dB բարձր (սովորական եղանակը)"
+
+msgctxt "#66659"
+msgid "This output has no subwoofer, so every speaker keeps its bass."
+msgstr "Այս ելքը Subwoofer չունի, ուստի յուրաքանչյուր բարձրախոս պահում է իր բասը։"
+
+msgctxt "#66660"
+msgid "Show picture-in-picture commentary"
+msgstr "Ցուցադրել «նկարը նկարի մեջ» մեկնաբանությունը"
+
+msgctxt "#66661"
+msgid "Some Blu-ray discs have a commentary with video: a small window over the film, with its own sound. You turn it on in the menu of the disc, or with the commentary button of the video controls. When off, the film plays without it. The change applies to the next disc that you play."
+msgstr "Որոշ Blu-ray սկավառակներ ունեն վիդեոյով մեկնաբանություն. փոքր պատուհան ֆիլմի վրա՝ իր ձայնով։ Այն միացնում եք սկավառակի ցանկում կամ վիդեոյի կառավարման մեկնաբանության կոճակով։ Անջատված վիճակում ֆիլմը նվագարկվում է առանց դրա։ Փոփոխությունը գործում է հաջորդ նվագարկվող սկավառակից։"
+
+msgctxt "#66662"
+msgid "Decode the film's sound to hear the commentary"
+msgstr "Ապակոդավորել ֆիլմի ձայնը՝ մեկնաբանությունը լսելու համար"
+
+msgctxt "#66663"
+msgid "For receivers and sound bars that get the film's sound untouched (passthrough). When on, that sound is decoded here while a commentary is on, so that you hear both, and it goes untouched again when the commentary ends. When off, it always goes untouched, and only the window of the commentary is shown."
+msgstr "Այն ռեսիվերների և ձայնային վահանակների համար, որոնք ստանում են ֆիլմի ձայնը անփոփոխ (ուղիղ փոխանցում)։ Միացված վիճակում այդ ձայնն ապակոդավորվում է այստեղ, քանի մեկնաբանությունը միացած է, որպեսզի երկուսն էլ լսեք, և նորից գնում է անփոփոխ, երբ մեկնաբանությունն ավարտվում է։ Անջատված վիճակում այն միշտ գնում է անփոփոխ, և ցուցադրվում է միայն մեկնաբանության պատուհանը։"
+
+msgctxt "#66664"
+msgid "Commentary"
+msgstr "Մեկնաբանություն"
+
+msgctxt "#66665"
+msgid "To hear it: Settings > Player > Discs"
+msgstr "Լսելու համար՝ Կարգավորումներ > Նվագարկիչ > Սկավառակներ"
+
+msgctxt "#66666"
+msgid "Commentary: no sound"
+msgstr "Մեկնաբանություն՝ առանց ձայնի"
+
+msgctxt "#66667"
+msgid "Picture-in-picture commentary"
+msgstr "«Նկարը նկարի մեջ» մեկնաբանություն"
+
+msgctxt "#66668"
+msgid "{0:d} of {1:d}"
+msgstr "{0:d}՝ {1:d}-ից"
+
+msgctxt "#66669"
+msgid "Window and sound"
+msgstr "Պատուհան և ձայն"
+
+msgctxt "#66670"
+msgid "Window"
+msgstr "Պատուհան"
+
+msgctxt "#66671"
+msgid "Sound"
+msgstr "Ձայն"
+
+msgctxt "#66672"
+msgid "Window, no sound (passthrough)"
+msgstr "Պատուհան՝ առանց ձայնի (ուղիղ փոխանցում)"
+
+msgctxt "#66673"
+msgid "Sound only (to keep the film smooth)"
+msgstr "Միայն ձայն (որպեսզի ֆիլմը հարթ նվագարկվի)"
+
+msgctxt "#66674"
+msgid "There is none at this point of the disc"
+msgstr "Սկավառակի այս կետում մեկնաբանություն չկա"
+
+msgctxt "#66675"
+msgid "Not allowed at this point of the disc"
+msgstr "Սկավառակի այս կետում թույլատրված չէ"
+
+msgctxt "#66676"
+msgid "Turn it on: Settings > Player > Discs"
+msgstr "Միացնելու համար՝ Կարգավորումներ > Նվագարկիչ > Սկավառակներ"
+
+msgctxt "#66677"
+msgid "It could not be read from the disc"
+msgstr "Չհաջողվեց կարդալ սկավառակից"
+
+msgctxt "#66700"
+msgid "Equalizer, room and speakers"
+msgstr "Հավասարիչ, սենյակ և բարձրախոսներ"
+
+msgctxt "#66701"
+msgid "Tune the sound to your speakers and your room: filters, room correction, and the size, level and distance of each speaker. It works on the sound that this PC decodes. Passthrough audio reaches your receiver unchanged."
+msgstr "Հարմարեցրեք ձայնը ձեր բարձրախոսներին և սենյակին. զտիչներ, սենյակի ուղղում և յուրաքանչյուր բարձրախոսի չափը, մակարդակը և հեռավորությունը։ Գործում է այս համակարգչի ապակոդավորած ձայնի վրա։ Ուղիղ փոխանցվող աուդիոն հասնում է ձեր ռեսիվերին անփոփոխ։"
+
+msgctxt "#66702"
+msgid "Filters for each speaker, from a text file"
+msgstr "Յուրաքանչյուր բարձրախոսի զտիչներ՝ տեքստային ֆայլից"
+
+msgctxt "#66703"
+msgid "Speakers"
+msgstr "Բարձրախոսներ"
+
+msgctxt "#66704"
+msgid "Size, level and distance of each one, for when no receiver takes care of it"
+msgstr "Յուրաքանչյուրի չափը, մակարդակը և հեռավորությունը, երբ դրանով ոչ մի ռեսիվեր չի զբաղվում"
+
+msgctxt "#66705"
+msgid "When does this work?"
+msgstr "Ե՞րբ է սա գործում։"
+
+msgctxt "#66706"
+msgid "It works on the sound that this PC decodes: music, TV, and films too when passthrough is off. Dolby and DTS sound in passthrough goes to your receiver as it is. To use this with every film, turn off \"{0}\" in these settings. Dolby Atmos and DTS:X then play as surround sound, without their height effects."
+msgstr "Գործում է այս համակարգչի ապակոդավորած ձայնի վրա. երաժշտություն, TV, նաև ֆիլմեր, երբ ուղիղ փոխանցումն անջատված է։ Dolby և DTS ձայնը ուղիղ փոխանցմամբ հասնում է ձեր ռեսիվերին ինչպես կա։ Սա յուրաքանչյուր ֆիլմի հետ օգտագործելու համար անջատեք «{0}»-ը այս կարգավորումներում։ Այդ դեպքում Dolby Atmos-ն ու DTS:X-ը նվագարկվում են որպես surround ձայն՝ առանց բարձրության էֆեկտների։"
+
+msgctxt "#66707"
+msgid "What plays now is in passthrough, so none of this changes it."
+msgstr "Հիմա նվագարկվողը ուղիղ փոխանցմամբ է, ուստի սրանցից ոչ մեկը չի փոխում այն։"
+
+msgctxt "#66708"
+msgid "Use these speaker settings"
+msgstr "Օգտագործել բարձրախոսների այս կարգավորումները"
+
+msgctxt "#66709"
+msgid "The saved speaker settings cannot be read. Set them again."
+msgstr "Բարձրախոսների պահված կարգավորումները հնարավոր չէ կարդալ։ Նորից սահմանեք դրանք։"
+
+msgctxt "#66710"
+msgid "Large: it plays all of its bass"
+msgstr "Մեծ՝ նվագարկում է իր ամբողջ բասը"
+
+msgctxt "#66711"
+msgid "Small: the subwoofer plays below {0} Hz"
+msgstr "Փոքր՝ Subwoofer-ը նվագարկում է {0} Hz-ից ցածրը"
+
+msgctxt "#66712"
+msgid "Front speakers"
+msgstr "Առջևի բարձրախոսներ"
+
+msgctxt "#66713"
+msgid "Centre speaker"
+msgstr "Կենտրոնական բարձրախոս"
+
+msgctxt "#66714"
+msgid "Side speakers"
+msgstr "Կողային բարձրախոսներ"
+
+msgctxt "#66715"
+msgid "Rear speakers"
+msgstr "Հետևի բարձրախոսներ"
+
+msgctxt "#66716"
+msgid "Level"
+msgstr "Մակարդակ"
+
+msgctxt "#66717"
+msgid "Distance to your seat"
+msgstr "Հեռավորությունը ձեր նստատեղից"
+
+msgctxt "#66718"
+msgid "Test sound"
+msgstr "Փորձնական ձայն"
+
+msgctxt "#66719"
+msgid "Test every speaker, one after another"
+msgstr "Փորձարկել բոլոր բարձրախոսները հերթով"
+
+msgctxt "#66720"
+msgid "Stop what is playing to hear the test sound."
+msgstr "Փորձնական ձայնը լսելու համար կանգնեցրեք նվագարկվողը։"
+
+msgctxt "#66721"
+msgid "Set all speakers back to normal"
+msgstr "Վերադարձնել բոլոր բարձրախոսները սովորական վիճակի"
+
+msgctxt "#66722"
+msgid "Front left"
+msgstr "Առջևի ձախ"
+
+msgctxt "#66723"
+msgid "Front right"
+msgstr "Առջևի աջ"
+
+msgctxt "#66724"
+msgid "Centre"
+msgstr "Կենտրոն"
+
+msgctxt "#66725"
+msgid "Subwoofer"
+msgstr "Subwoofer"
+
+msgctxt "#66726"
+msgid "Side left"
+msgstr "Կողային ձախ"
+
+msgctxt "#66727"
+msgid "Side right"
+msgstr "Կողային աջ"
+
+msgctxt "#66728"
+msgid "Rear left"
+msgstr "Հետևի ձախ"
+
+msgctxt "#66729"
+msgid "Rear right"
+msgstr "Հետևի աջ"
+
+msgctxt "#66730"
+msgid "The picture is SDR but goes out inside HDR: what is set for the SDR of your display is not used"
+msgstr "Պատկերը SDR է, բայց դուրս է գալիս HDR-ի մեջ. ձեր էկրանի SDR-ի համար սահմանվածը չի օգտագործվում"
+
+msgctxt "#66731"
+msgid "Your display, by hand"
+msgstr "Ձեր էկրանը՝ ձեռքով"
+
+msgctxt "#66732"
+msgid "Fine adjustment for SDR"
+msgstr "Նուրբ կարգավորում SDR-ի համար"
+
+msgctxt "#66733"
+msgid "Black, white, gamma, red, green, blue, temperature and tint, in finer steps than those of a TV, for the SDR that goes out: SDR films, and HDR ones on a display without HDR. It is kept for each display and is the same for every film. With all of it at 0 the picture is as Hades makes it."
+msgstr "Սև, սպիտակ, գամմա, կարմիր, կանաչ, կապույտ, ջերմաստիճան և երանգ՝ TV-ինից ավելի մանր քայլերով, դուրս եկող SDR-ի համար՝ SDR ֆիլմեր և HDR ֆիլմեր առանց HDR-ի էկրանի վրա։ Պահվում է յուրաքանչյուր էկրանի համար և նույնն է բոլոր ֆիլմերի համար։ Երբ ամեն ինչ 0 է, պատկերն այնպիսին է, ինչպիսին Hades-ն է պատրաստում։"
+
+msgctxt "#66734"
+msgid "Fine adjustment for HDR"
+msgstr "Նուրբ կարգավորում HDR-ի համար"
+
+msgctxt "#66735"
+msgid "The same for the HDR that Hades maps to your display: a display has another mode for it, and what is right for one is not for the other. It is kept for each display. It does not act on Dolby Vision that goes out natively, nor on HDR that the TV adapts by itself: there the TV makes the picture."
+msgstr "Նույնը այն HDR-ի համար, որը Hades-ը հարմարեցնում է ձեր էկրանին. էկրանը դրա համար այլ ռեժիմ ունի, և մեկի համար ճիշտը մյուսի համար ճիշտ չէ։ Պահվում է յուրաքանչյուր էկրանի համար։ Չի գործում բնիկ կերպով դուրս եկող Dolby Vision-ի վրա, ոչ էլ այն HDR-ի, որը TV-ն ինքն է հարմարեցնում. այնտեղ պատկերը TV-ն է ստեղծում։"
+
+msgctxt "#66736"
+msgid "Table of greys for SDR"
+msgstr "Մոխրագույնների աղյուսակ SDR-ի համար"
+
+msgctxt "#66737"
+msgid "A file with a curve for red, another for green and another for blue, as a calibration program makes it with a meter: .cal, a one-dimensional .cube or a .clf. It goes after the 3D LUT, and both can be used at once. It is kept for each display."
+msgstr "Ֆայլ՝ կարմիրի, կանաչի և կապույտի առանձին կորերով, ինչպես չափիչով կալիբրացնող ծրագիրն է պատրաստում. .cal, միաչափ .cube կամ .clf։ Այն կիրառվում է 3D LUT-ից հետո, և երկուսը կարելի է օգտագործել միաժամանակ։ Պահվում է յուրաքանչյուր էկրանի համար։"
+
+msgctxt "#66738"
+msgid "Table of greys for HDR"
+msgstr "Մոխրագույնների աղյուսակ HDR-ի համար"
+
+msgctxt "#66739"
+msgid "The colours of your display, measured"
+msgstr "Ձեր էկրանի չափված գույները"
+
+msgctxt "#66740"
+msgid "For a display that was measured: the x and the y of its red, green, blue and white. Where Hades maps a film, no colour then goes past what your display can show. Left empty, Hades uses the colours that its settings or the display itself give. It is kept for each display."
+msgstr "Չափված էկրանի համար՝ նրա կարմիրի, կանաչի, կապույտի և սպիտակի x-ը և y-ը։ Երբ Hades-ը հարմարեցնում է ֆիլմը, այդ դեպքում ոչ մի գույն չի անցնում այն սահմանը, որ ձեր էկրանը կարող է ցույց տալ։ Դատարկ թողնելիս Hades-ը օգտագործում է իր կարգավորումների կամ հենց էկրանի տված գույները։ Պահվում է յուրաքանչյուր էկրանի համար։"
+
+msgctxt "#66741"
+msgid "The film, to your taste"
+msgstr "Ֆիլմը՝ ձեր ճաշակով"
+
+msgctxt "#66742"
+msgid "Where the highlights start to be compressed"
+msgstr "Որտեղից են սկսում սեղմվել ամենապայծառ հատվածները"
+
+msgctxt "#66743"
+msgid "A film brighter than your display has to be compressed. Lower: earlier, with more detail left in the highlights and a dimmer picture. Higher: later, with the picture as bright as it was mastered up to further up, and less detail in the highlights. A scene that fits in your display is not touched."
+msgstr "Ձեր էկրանից պայծառ ֆիլմը պետք է սեղմվի։ Ցածր՝ ավելի շուտ, պայծառ հատվածներում ավելի շատ մանրամասներով և ավելի մուգ պատկերով։ Բարձր՝ ավելի ուշ, պատկերը ավելի վերև մինչև մաստերացված պայծառությամբ և պայծառ հատվածներում ավելի քիչ մանրամասներով։ Ձեր էկրանում տեղավորվող տեսարանը չի շոշափվում։"
+
+msgctxt "#66744"
+msgid "Highlights"
+msgstr "Լույսեր"
+
+msgctxt "#66745"
+msgid "The light just under the maximum. Lower: the highlights are further apart from each other, with more detail. Higher: they are brighter. The maximum does not move."
+msgstr "Առավելագույնից անմիջապես ներքև եղած լույսը։ Ցածր՝ պայծառ հատվածները միմյանցից ավելի հեռու են, ավելի շատ մանրամասներով։ Բարձր՝ դրանք ավելի պայծառ են։ Առավելագույնը չի շարժվում։"
+
+msgctxt "#66746"
+msgid "Midtones"
+msgstr "Միջին տոներ"
+
+msgctxt "#66747"
+msgid "The light of faces and rooms, darker or brighter. Black and the maximum do not move."
+msgstr "Դեմքերի և սենյակների լույսը՝ ավելի մուգ կամ պայծառ։ Սևն ու առավելագույնը չեն շարժվում։"
+
+msgctxt "#66748"
+msgid "Shadows"
+msgstr "Ստվերներ"
+
+msgctxt "#66749"
+msgid "What is almost black, more hidden or easier to see. Black itself stays black."
+msgstr "Գրեթե սևը՝ ավելի թաքնված կամ ավելի տեսանելի։ Բուն սևը մնում է սև։"
+
+msgctxt "#66750"
+msgid "Colour of the highlights"
+msgstr "Պայծառ հատվածների գույնը"
+
+msgctxt "#66751"
+msgid "Lower: the brightest lights go to white, as film does. Higher: they keep more of their own colour. It acts only in the scenes that do not fit in your display."
+msgstr "Ցածր՝ ամենապայծառ լույսերը գնում են դեպի սպիտակ, ինչպես ժապավենում։ Բարձր՝ նրանք ավելի շատ են պահում իրենց գույնը։ Գործում է միայն այն տեսարաններում, որոնք ձեր էկրանում չեն տեղավորվում։"
+
+msgctxt "#66752"
+msgid "Time to follow a brighter scene"
+msgstr "Ավելի պայծառ տեսարանին հետևելու ժամանակը"
+
+msgctxt "#66753"
+msgid "Within a scene of HDR10 that is measured, how long the picture takes to settle when something brighter appears. At once is the most faithful; a cut to another scene is always followed at once."
+msgstr "HDR10-ի չափվող տեսարանի ներսում՝ որքան ժամանակ է պետք պատկերին կայունանալու, երբ ավելի պայծառ բան է հայտնվում։ «Անմիջապես»-ը ամենահարազատն է. կտրվածքին դեպի այլ տեսարան միշտ անմիջապես են հետևում։"
+
+msgctxt "#66754"
+msgid "Time to follow a dimmer scene"
+msgstr "Ավելի մուգ տեսարանին հետևելու ժամանակը"
+
+msgctxt "#66755"
+msgid "How long it takes to open up again when that light goes away within the same scene. As Hades does it, it waits for the next scene, so that nothing is seen to move."
+msgstr "Որքան ժամանակ է պետք նորից բացվելու համար, երբ այդ լույսը նույն տեսարանում անհետանում է։ Hades-ի անելով՝ սպասում է հաջորդ տեսարանին, որպեսզի ոչ մի շարժում չերևա։"
+
+msgctxt "#66756"
+msgid "Maximum light of the film"
+msgstr "Ֆիլմի առավելագույն լույսը"
+
+msgctxt "#66757"
+msgid "For an HDR10 film whose data say less or more than it has. By default, what the film says, or what is measured in each scene. If less is typed than the film has, what passes it is lost."
+msgstr "Այն HDR10 ֆիլմի համար, որի տվյալներն ասում են ավելի քիչ կամ ավելի շատ, քան նա ունի։ Նախնականով՝ ինչ ասում է ֆիլմը, կամ ինչ չափվում է յուրաքանչյուր տեսարանում։ Եթե մուտքագրվի ֆիլմի ունեցածից քիչ, դրան անցնողը կկորի։"
+
+msgctxt "#66758"
+msgid "Your curve"
+msgstr "Ձեր կորը"
+
+msgctxt "#66759"
+msgid "One of the curves drawn on the Hades page of your phone or computer. Some correct the automatic curve of each scene and others replace it. Black, the maximum of your display and the order of the lights are always kept."
+msgstr "Ձեր հեռախոսի կամ համակարգչի Hades էջում նկարած կորերից մեկը։ Որոշները ուղղում են յուրաքանչյուր տեսարանի ավտոմատ կորը, մյուսները փոխարինում են այն։ Սևը, ձեր էկրանի առավելագույնը և լույսերի հերթականությունը միշտ պահպանվում են։"
+
+msgctxt "#66760"
+msgid "The automatic one"
+msgstr "Ավտոմատը"
+
+msgctxt "#66761"
+msgid "What the film says"
+msgstr "Ինչ ասում է ֆիլմը"
+
+msgctxt "#66762"
+msgid "At once"
+msgstr "Անմիջապես"
+
+msgctxt "#66763"
+msgid "Not until the next scene"
+msgstr "Միայն հաջորդ տեսարանից"
+
+msgctxt "#66764"
+msgid "{0:.1f} s"
+msgstr "{0:.1f} վ"
+
+msgctxt "#66765"
+msgid "{0:+d} %"
+msgstr "{0:+d} %"
+
+msgctxt "#66766"
+msgid "{0:+d}°"
+msgstr "{0:+d}°"
+
+msgctxt "#66767"
+msgid "Saturation"
+msgstr "Հագեցվածություն"
+
+msgctxt "#66768"
+msgid "How strong the colours of the film are, greys and whites aside: those never change. At the lowest the film is in black and white. No colour goes past what your display can show."
+msgstr "Որքան ուժեղ են ֆիլմի գույները՝ մոխրագույններն ու սպիտակները չհաշված. դրանք երբեք չեն փոխվում։ Ամենացածր արժեքում ֆիլմը սև-սպիտակ է։ Ոչ մի գույն չի անցնում այն սահմանը, որ ձեր էկրանը կարող է ցույց տալ։"
+
+msgctxt "#66769"
+msgid "Hue"
+msgstr "Երանգ"
+
+msgctxt "#66770"
+msgid "It turns all the colours at once: reds towards orange and greens towards blue, or the other way round. Greys and whites do not change."
+msgstr "Միաժամանակ պտտում է բոլոր գույները. կարմիրները դեպի նարնջագույն, կանաչները դեպի կապույտ կամ հակառակը։ Մոխրագույններն ու սպիտակները չեն փոխվում։"
+
+msgctxt "#66771"
+msgid "Saturation of the reds"
+msgstr "Կարմիրների հագեցվածություն"
+
+msgctxt "#66772"
+msgid "Saturation of the yellows"
+msgstr "Դեղինների հագեցվածություն"
+
+msgctxt "#66773"
+msgid "Saturation of the greens"
+msgstr "Կանաչների հագեցվածություն"
+
+msgctxt "#66774"
+msgid "Saturation of the cyans"
+msgstr "Երկնագույն-կանաչների հագեցվածություն"
+
+msgctxt "#66775"
+msgid "Saturation of the blues"
+msgstr "Կապույտների հագեցվածություն"
+
+msgctxt "#66776"
+msgid "Saturation of the magentas"
+msgstr "Մանուշակագույն-կարմիրների հագեցվածություն"
+
+msgctxt "#66777"
+msgid "Only of that colour, with the ones beside it joined smoothly. Greys and whites do not change."
+msgstr "Միայն այդ գույնի՝ հարևանների հետ սահուն միացմամբ։ Մոխրագույններն ու սպիտակները չեն փոխվում։"
+
+msgctxt "#66778"
+msgid "Hue of the reds"
+msgstr "Կարմիրների երանգ"
+
+msgctxt "#66779"
+msgid "Hue of the yellows"
+msgstr "Դեղինների երանգ"
+
+msgctxt "#66780"
+msgid "Hue of the greens"
+msgstr "Կանաչների երանգ"
+
+msgctxt "#66781"
+msgid "Hue of the cyans"
+msgstr "Երկնագույն-կանաչների երանգ"
+
+msgctxt "#66782"
+msgid "Hue of the blues"
+msgstr "Կապույտների երանգ"
+
+msgctxt "#66783"
+msgid "Hue of the magentas"
+msgstr "Մանուշակագույն-կարմիրների երանգ"
+
+msgctxt "#66784"
+msgid "It takes that colour towards the ones beside it, and leaves the rest as they are."
+msgstr "Այդ գույնը տանում է դեպի իր հարևանները և մնացածը թողնում ինչպես կա։"
+
+msgctxt "#66785"
+msgid "Black"
+msgstr "Սև"
+
+msgctxt "#66786"
+msgid "White"
+msgstr "Սպիտակ"
+
+msgctxt "#66787"
+msgid "Gamma"
+msgstr "Գամմա"
+
+msgctxt "#66788"
+msgid "Red, in the light"
+msgstr "Կարմիր՝ լույսում"
+
+msgctxt "#66789"
+msgid "Green, in the light"
+msgstr "Կանաչ՝ լույսում"
+
+msgctxt "#66790"
+msgid "Blue, in the light"
+msgstr "Կապույտ՝ լույսում"
+
+msgctxt "#66791"
+msgid "Red, in the dark"
+msgstr "Կարմիր՝ մթության մեջ"
+
+msgctxt "#66792"
+msgid "Green, in the dark"
+msgstr "Կանաչ՝ մթության մեջ"
+
+msgctxt "#66793"
+msgid "Blue, in the dark"
+msgstr "Կապույտ՝ մթության մեջ"
+
+msgctxt "#66794"
+msgid "Temperature of the white"
+msgstr "Սպիտակի ջերմաստիճանը"
+
+msgctxt "#66795"
+msgid "Tint of the white"
+msgstr "Սպիտակի երանգը"
+
+msgctxt "#66796"
+msgid "It lifts or lowers what is almost black, for a display that hides the shadows or shows its black grey."
+msgstr "Բարձրացնում կամ իջեցնում է գրեթե սևը՝ այն էկրանի համար, որը թաքցնում է ստվերները կամ իր սևը ցույց է տալիս մոխրագույն։"
+
+msgctxt "#66797"
+msgid "How much of the maximum light is taken away. There is no more than the maximum of your display to give."
+msgstr "Առավելագույն լույսից որքան է հանվում։ Ձեր էկրանի առավելագույնից ավելին տալու բան չկա։"
+
+msgctxt "#66798"
+msgid "Higher: darker midtones, as on a display with a higher gamma. Black and white do not move."
+msgstr "Բարձր՝ ավելի մուգ միջին տոներ, ինչպես ավելի բարձր գամմայով էկրանի վրա։ Սևն ու սպիտակը չեն շարժվում։"
+
+msgctxt "#66799"
+msgid "How much of this colour there is in the bright part of the picture. More of one is less of the other two: nothing goes past the maximum."
+msgstr "Պատկերի պայծառ մասում այս գույնից որքան կա։ Մեկից շատը մյուս երկուսից քիչ է. ոչինչ չի անցնում առավելագույնը։"
+
+msgctxt "#66800"
+msgid "How much of this colour there is next to black. It fades towards white, where it does nothing."
+msgstr "Սևի կողքին այս գույնից որքան կա։ Դեպի սպիտակ այն մարում է, որտեղ ոչինչ չի անում։"
+
+msgctxt "#66801"
+msgid "Lower: a warmer white. Higher: a bluer one. The white of films is 6500 K."
+msgstr "Ցածր՝ ավելի տաք սպիտակ։ Բարձր՝ ավելի կապտավուն։ Ֆիլմերի սպիտակը 6500 K է։"
+
+msgctxt "#66802"
+msgid "The white, greener or more magenta."
+msgstr "Սպիտակը՝ ավելի կանաչավուն կամ մանուշակագույն-կարմրավուն։"
+
+msgctxt "#66803"
+msgid "Back to normal"
+msgstr "Վերադարձնել սովորական վիճակի"
+
+msgctxt "#66804"
+msgid "Everything in this window goes back to its centre."
+msgstr "Այս պատուհանի ամեն ինչ վերադառնում է իր կենտրոնին։"
+
+msgctxt "#66805"
+msgid "Compare: the left half without it"
+msgstr "Համեմատել՝ ձախ կեսը առանց դրա"
+
+msgctxt "#66806"
+msgid "For 15 seconds, the left half of the film goes without the adjustments of your display. This window steps aside meanwhile: OK brings it back."
+msgstr "15 վայրկյան ֆիլմի ձախ կեսը գնում է առանց ձեր էկրանի կարգավորումների։ Այդ ընթացքում այս պատուհանը հեռանում է. «OK»-ն այն հետ է բերում։"
+
+msgctxt "#66807"
+msgid "Red, x"
+msgstr "Կարմիր, x"
+
+msgctxt "#66808"
+msgid "Red, y"
+msgstr "Կարմիր, y"
+
+msgctxt "#66809"
+msgid "Green, x"
+msgstr "Կանաչ, x"
+
+msgctxt "#66810"
+msgid "Green, y"
+msgstr "Կանաչ, y"
+
+msgctxt "#66811"
+msgid "Blue, x"
+msgstr "Կապույտ, x"
+
+msgctxt "#66812"
+msgid "Blue, y"
+msgstr "Կապույտ, y"
+
+msgctxt "#66813"
+msgid "White, x"
+msgstr "Սպիտակ, x"
+
+msgctxt "#66814"
+msgid "White, y"
+msgstr "Սպիտակ, y"
+
+msgctxt "#66815"
+msgid "As a meter gives it. The white of films is 0.3127 and 0.3290."
+msgstr "Ինչպես տալիս է չափիչը։ Ֆիլմերի սպիտակը 0.3127 և 0.3290 է։"
+
+msgctxt "#66816"
+msgid "They cannot be the colours of a display, and are not used"
+msgstr "Դրանք չեն կարող լինել էկրանի գույներ և չեն օգտագործվում"
+
+msgctxt "#66817"
+msgid "The film, by hand"
+msgstr "Ֆիլմը՝ ձեռքով"
+
+msgctxt "#66818"
+msgid "Your display, by hand"
+msgstr "Ձեր էկրանը՝ ձեռքով"
+
+msgctxt "#66819"
+msgid "The picture profile of this film sets it: it is changed in the profile."
+msgstr "Այս ֆիլմի պատկերի պրոֆիլն է սահմանում սա. այն փոխվում է պրոֆիլում։"
+
+msgctxt "#66820"
+msgid "Nothing is set"
+msgstr "Ոչինչ սահմանված չէ"
+
+msgctxt "#66821"
+msgid "In use"
+msgstr "Օգտագործվում է"
+
+msgctxt "#66822"
+msgid "The TV makes this picture"
+msgstr "Այս պատկերը TV-ն է ստեղծում"
+
+msgctxt "#66823"
+msgid "This video is drawn without shaders (DRM PRIME)"
+msgstr "Այս վիդեոն նկարվում է առանց shader-ների (DRM PRIME)"
+
+msgctxt "#66824"
+msgid "This picture is not mapped to the display"
+msgstr "Այս պատկերը չի հարմարեցվում էկրանին"
+
+msgctxt "#66825"
+msgid "The scenes of this film are not being measured"
+msgstr "Այս ֆիլմի տեսարանները չեն չափվում"
+
+msgctxt "#66826"
+msgid "This film says it scene by scene"
+msgstr "Այս ֆիլմը դա ասում է տեսարան առ տեսարան"
+
+msgctxt "#66827"
+msgid "It cannot be used"
+msgstr "Հնարավոր չէ օգտագործել"
+
+msgctxt "#66828"
+msgid "It is being read"
+msgstr "Կարդացվում է"
+
+msgctxt "#66829"
+msgid "It could not be drawn, so the picture goes without it"
+msgstr "Հնարավոր չեղավ նկարել, ուստի պատկերը գնում է առանց դրա"
+
+msgctxt "#66830"
+msgid "No video is playing"
+msgstr "Վիդեո չի նվագարկվում"
+
+msgctxt "#66831"
+msgid "The shape of your screen"
+msgstr "Ձեր էկրանի ձևը"
+
+msgctxt "#66832"
+msgid "Screen shape"
+msgstr "Էկրանի ձև"
+
+msgctxt "#66833"
+msgid "For a projector screen wider than 16:9, or a screen whose edges are hidden. The film is fitted whole in it, as large as it can be and without the black bars it carries, and the menus, the subtitles and the photographs go inside too. It is kept for each display. Native Dolby Vision goes in too where nothing of the film is lost by it. A film that only goes in made smaller stays where it is, unless you turn on \"Make native Dolby Vision smaller\" (Expert level)."
+msgstr "16:9-ից լայն պրոյեկտորի էկրանի կամ եզրերը թաքցված էկրանի համար։ Ֆիլմն ամբողջությամբ տեղավորվում է նրա մեջ՝ որքան հնարավոր է մեծ և առանց իր կրած սև շերտերի, իսկ ցանկերը, ենթավերնագրերն ու լուսանկարները նույնպես ներս են գնում։ Պահվում է յուրաքանչյուր էկրանի համար։ Բնիկ Dolby Vision-ը նույնպես ներս է գնում, որտեղ ֆիլմից ոչինչ չի կորչում։ Ֆիլմը, որը ներս կարող է գնալ միայն փոքրացված, մնում է իր տեղում, բացի եթե միացնեք «Փոքրացնել բնիկ Dolby Vision-ը»-ն (Փորձագետ մակարդակ)։"
+
+msgctxt "#66834"
+msgid "The whole picture"
+msgstr "Ամբողջ պատկերը"
+
+msgctxt "#66836"
+msgid "Its place"
+msgstr "Դրա տեղը"
+
+msgctxt "#66837"
+msgid "In the middle"
+msgstr "Մեջտեղում"
+
+msgctxt "#66838"
+msgid "At the top"
+msgstr "Վերևում"
+
+msgctxt "#66839"
+msgid "curve by hand"
+msgstr "կորը ձեռքով"
+
+msgctxt "#66840"
+msgid "colour by hand"
+msgstr "գույնը ձեռքով"
+
+msgctxt "#66841"
+msgid "scenes slowed by hand"
+msgstr "տեսարանները ձեռքով դանդաղեցված"
+
+msgctxt "#66842"
+msgid "film light typed"
+msgstr "ֆիլմի լույսը մուտքագրված"
+
+msgctxt "#66843"
+msgid "By hand"
+msgstr "Ձեռքով"
+
+msgctxt "#66844"
+msgid "fine adjustment"
+msgstr "նուրբ կարգավորում"
+
+msgctxt "#66845"
+msgid "greys"
+msgstr "մոխրագույններ"
+
+msgctxt "#66846"
+msgid "colours"
+msgstr "գույներ"
+
+msgctxt "#66847"
+msgid "by hand"
+msgstr "ձեռքով"
+
+msgctxt "#66848"
+msgid "not applied: SDR sent as HDR"
+msgstr "չի կիրառվել՝ SDR-ն ուղարկվում է որպես HDR"
+
+msgctxt "#66849"
+msgid "Off for this video, so that it plays smoothly"
+msgstr "Այս վիդեոյի համար անջատված է, որպեսզի այն հարթ նվագարկվի"
+
+msgctxt "#66850"
+msgid "At the bottom"
+msgstr "Ներքևում"
+
+msgctxt "#66851"
+msgid "Where your screen is within the picture that the projector sends, when that picture is taller than the screen."
+msgstr "Որտեղ է ձեր էկրանը պրոյեկտորի ուղարկած պատկերի մեջ, երբ այդ պատկերն էկրանից բարձր է։"
+
+msgctxt "#66852"
+msgid "Hidden at the top"
+msgstr "Թաքցված վերևում"
+
+msgctxt "#66853"
+msgid "Hidden at the bottom"
+msgstr "Թաքցված ներքևում"
+
+msgctxt "#66854"
+msgid "Hidden at the left"
+msgstr "Թաքցված ձախում"
+
+msgctxt "#66855"
+msgid "Hidden at the right"
+msgstr "Թաքցված աջում"
+
+msgctxt "#66856"
+msgid "How much of the picture is not seen at this edge of your screen. Nothing is drawn there: the film becomes a little smaller and stays whole."
+msgstr "Ձեր էկրանի այս եզրում պատկերից որքան չի երևում։ Այնտեղ ոչինչ չի նկարվում. ֆիլմը մի փոքր փոքրանում է և մնում ամբողջական։"
+
+msgctxt "#66858"
+msgid "Another shape"
+msgstr "Այլ ձև"
+
+msgctxt "#66859"
+msgid "The width of your screen divided by its height, such as 2.37. From 1 to 4."
+msgstr "Ձեր էկրանի լայնությունը՝ բաժանած բարձրության վրա, օրինակ՝ 2.37։ 1-ից 4։"
+
+msgctxt "#66860"
+msgid "Type a number from 1 to 4, such as 2.37"
+msgstr "Մուտքագրեք 1-ից 4 թիվ, օրինակ՝ 2.37"
+
+msgctxt "#66861"
+msgid "Adjust it over the picture"
+msgstr "Կարգավորել պատկերի վրա"
+
+msgctxt "#66862"
+msgid "The same values in a small window. With a film behind it, you see it move as you change them."
+msgstr "Նույն արժեքները փոքր պատուհանում։ Ֆիլմը նրա հետևում ունենալիս տեսնում եք, թե ինչպես է այն շարժվում, երբ փոխում եք դրանք։"
+
+msgctxt "#66863"
+msgid "Native Dolby Vision: this film only goes in made smaller, so it stays where it is. The menus and subtitles go inside"
+msgstr "Բնիկ Dolby Vision. այս ֆիլմը ներս կարող է գնալ միայն փոքրացված, ուստի մնում է իր տեղում։ Ցանկերն ու ենթավերնագրերը ներս են գնում"
+
+msgctxt "#66864"
+msgid "Not used: native Dolby Vision would have to be made smaller"
+msgstr "Չի օգտագործվում. բնիկ Dolby Vision-ը պետք է փոքրացվեր"
+
+msgctxt "#66865"
+msgid "No black bars seen yet"
+msgstr "Սև շերտեր դեռ չեն նկատվել"
+
+msgctxt "#66866"
+msgid "The film is being watched to learn its black. Nothing changes yet"
+msgstr "Ֆիլմը դիտարկվում է՝ նրա սևը սովորելու համար։ Դեռ ոչինչ չի փոխվում"
+
+msgctxt "#66867"
+msgid "This film has a true black: there is nothing to take out"
+msgstr "Այս ֆիլմն իրական սև ունի. հանելու բան չկա"
+
+msgctxt "#66868"
+msgid "Leave it as it is"
+msgstr "Թողնել ինչպես կա"
+
+msgctxt "#66869"
+msgid "Learn its black and lower it"
+msgstr "Սովորել նրա սևը և իջեցնել"
+
+msgctxt "#66870"
+msgid "A film whose black is grey"
+msgstr "Ֆիլմ, որի սևը մոխրագույն է"
+
+msgctxt "#66871"
+msgid "For a film made with its black too light, where no scene is ever truly dark. Its black is learned over several minutes and many scenes, never from one scene, so a scene in fog stays as it is. It then changes at a cut, and it goes back at once if a darker picture appears. It works on the HDR10 films whose scenes are measured and on the Dolby Vision films that go out as HDR10 or SDR."
+msgstr "Այն ֆիլմի համար, որը պատրաստվել է չափազանց բաց սևով, և որտեղ ոչ մի տեսարան իսկապես մուգ չէ։ Նրա սևը սովորվում է մի քանի րոպեի և շատ տեսարանների ընթացքում, երբեք մեկ տեսարանից, ուստի մառախուղի տեսարանը մնում է ինչպես կա։ Հետո փոխվում է կտրվածքին և անմիջապես հետ է գնում, եթե ավելի մուգ պատկեր հայտնվի։ Գործում է այն HDR10 ֆիլմերի վրա, որոնց տեսարանները չափվում են, և այն Dolby Vision ֆիլմերի, որոնք դուրս են գալիս որպես HDR10 կամ SDR։"
+
+msgctxt "#66872"
+msgid "HDR10 scenes: leave out burnt-in subtitles"
+msgstr "HDR10 տեսարաններ. հաշվի չառնել պատկերին վառված ենթավերնագրերը"
+
+msgctxt "#66873"
+msgid "When a subtitle that is part of the picture is the brightest thing in a scene, the scene is mapped by the film and not by the letters, so the picture does not change when a line comes and goes. The black bars do not count for the light of the scene either. It changes nothing else."
+msgstr "Երբ պատկերի մաս կազմող ենթավերնագիրը տեսարանի ամենապայծառ բանն է, տեսարանը հարմարեցվում է ըստ ֆիլմի, ոչ թե տառերի, ուստի պատկերը չի փոխվում, երբ տողը հայտնվում և անհետանում է։ Սև շերտերն էլ չեն հաշվվում տեսարանի լույսի համար։ Ուրիշ ոչինչ չի փոխում։"
+
+msgctxt "#66874"
+msgid "film black lowered"
+msgstr "ֆիլմի սևն իջեցված"
+
+msgctxt "#66875"
+msgid "burnt-in subtitles counted"
+msgstr "վառված ենթավերնագրերը հաշված"
+
+msgctxt "#66876"
+msgid "Make native Dolby Vision smaller"
+msgstr "Փոքրացնել բնիկ Dolby Vision-ը"
+
+msgctxt "#66877"
+msgid "For a film in native Dolby Vision that does not fit in your screen at its own size, such as one of 16:9 on a screen of 2.35:1. On, it is made smaller to go in whole, still in Dolby Vision. Some of its finest detail is lost, as it is when it goes out in HDR10. Off, it stays where it is, with every detail, and part of it falls outside your screen. A film that fits without losing anything goes in by itself."
+msgstr "Այն բնիկ Dolby Vision ֆիլմի համար, որն իր չափով չի տեղավորվում ձեր էկրանում, ինչպես 16:9 ֆիլմը 2.35:1 էկրանի վրա։ Միացված՝ այն փոքրացվում է ամբողջությամբ ներս գնալու համար՝ մնալով Dolby Vision։ Նրա ամենամանր մանրամասների մի մասը կորում է, ինչպես կորում է, երբ դուրս է գալիս HDR10-ով։ Անջատված՝ այն մնում է իր տեղում՝ բոլոր մանրամասներով, և մի մասը դուրս է մնում ձեր էկրանից։ Առանց որևէ բան կորցնելու տեղավորվող ֆիլմն ինքն է ներս գնում։"
+
+msgctxt "#66878"
+msgid "Native Dolby Vision, made smaller to go in whole: some of its finest detail is lost"
+msgstr "Բնիկ Dolby Vision՝ փոքրացված, որ տեղավորվի. մանր մանրամասների մի մասը կորում է"
+
+msgctxt "#66879"
+msgid "Native Dolby Vision, back in its place: made smaller, it did not play smoothly"
+msgstr "Բնիկ Dolby Vision՝ իր տեղում. փոքրացված՝ հարթ չէր նվագարկվում"
+
+msgctxt "#66880"
+msgid "On: native Dolby Vision, moved into your screen at its own size"
+msgstr "Միացված. բնիկ Dolby Vision-ը տեղափոխված է ձեր էկրանի մեջ՝ իր չափով"
+
+msgctxt "#66900"
+msgid "Each picture mode of the projector keeps its own light, gamma and colours: with another one, those change too."
+msgstr "Պրոյեկտորի յուրաքանչյուր պատկերի ռեժիմ պահում է իր սեփական լույսը, գամման և գույները. այլ ռեժիմով դրանք նույնպես փոխվում են։"
+
+msgctxt "#66901"
+msgid "How strong its light is. With more, its fan is louder and its lamp or laser wears out sooner."
+msgstr "Որքան ուժեղ է դրա լույսը։ Ավելի շատի դեպքում օդափոխիչն ավելի բարձր է, իսկ լամպը կամ լազերը ավելի շուտ է մաշվում։"
+
+msgctxt "#66902"
+msgid "The same light, in small steps."
+msgstr "Նույն լույսը՝ մանր քայլերով։"
+
+msgctxt "#66903"
+msgid "It lowers its light by itself in dark scenes, for a deeper black, and raises it again in bright ones."
+msgstr "Մուգ տեսարաններում ինքնուրույն իջեցնում է լույսը՝ ավելի խորը սևի համար, իսկ պայծառներում նորից բարձրացնում։"
+
+msgctxt "#66904"
+msgid "It closes its aperture by itself in dark scenes, for a deeper black."
+msgstr "Մուգ տեսարաններում ինքնուրույն փակում է դիաֆրագման՝ ավելի խորը սևի համար։"
+
+msgctxt "#66905"
+msgid "The projector's own control for a deeper black."
+msgstr "Պրոյեկտորի սեփական կարգավորումը ավելի խորը սևի համար։"
+
+msgctxt "#66906"
+msgid "The projector's own control of the contrast of dark scenes."
+msgstr "Մուգ տեսարանների կոնտրաստի պրոյեկտորի սեփական կարգավորումը։"
+
+msgctxt "#66907"
+msgid "How the light goes from black to white. For SDR films in a dark room, 2.4 is the usual one."
+msgstr "Ինչպես է լույսը գնում սևից սպիտակ։ Մութ սենյակում SDR ֆիլմերի համար սովորականը 2.4-ն է։"
+
+msgctxt "#66908"
+msgid "The curve that a gamma of your own begins from."
+msgstr "Այն կորը, որից սկսվում է ձեր սեփական գամման։"
+
+msgctxt "#66909"
+msgid "The tint of white: a lower number is warmer. Films are made for 6500 K."
+msgstr "Սպիտակի երանգը. ավելի փոքր թիվը ավելի տաք է։ Ֆիլմերը արվում են 6500 K-ի համար։"
+
+msgctxt "#66910"
+msgid "The colours that the projector expects in the signal. With one that is not that of the film, they look dull or too strong."
+msgstr "Գույները, որ պրոյեկտորը սպասում է ազդանշանում։ Եթե ֆիլմինը չեն, դրանք խամրած կամ չափազանց ուժեղ են երևում։"
+
+msgctxt "#66911"
+msgid "How bright HDR looks as a whole."
+msgstr "Որքան պայծառ է ընդհանուր առմամբ HDR-ը։"
+
+msgctxt "#66912"
+msgid "Whether it fits HDR to its light once for the whole film, scene by scene or frame by frame."
+msgstr "HDR-ը իր լույսին հարմարեցնում է մեկ անգամ ամբողջ ֆիլմի համար, տեսարան առ տեսարան, թե կադր առ կադր։"
+
+msgctxt "#66913"
+msgid "What kind of video the projector takes the signal for. On Automatic, the signal says it."
+msgstr "Ինչ տեսակի վիդեո է պրոյեկտորը համարում ազդանշանը։ Ավտոմատի դեպքում այդ մասին ասում է ազդանշանը։"
+
+msgctxt "#66914"
+msgid "It sets the brightness of HDR by itself, from what the film says of its own light."
+msgstr "HDR-ի պայծառությունը սահմանում է ինքնուրույն՝ ըստ նրա, ինչ ֆիլմն ասում է իր լույսի մասին։"
+
+msgctxt "#66915"
+msgid "It fits HDR to your screen, whose size and gain are written in the projector's own menu."
+msgstr "HDR-ը հարմարեցնում է ձեր էկրանին, որի չափն ու ուժեղացումը գրված են պրոյեկտորի սեփական ցանկում։"
+
+msgctxt "#66916"
+msgid "How bright HDR looks with the Theater Optimizer."
+msgstr "Որքան պայծառ է HDR-ը Theater Optimizer-ով։"
+
+msgctxt "#66917"
+msgid "It shows more pixels than its panels have, by moving each one very fast."
+msgstr "Ցույց է տալիս ավելի շատ պիքսելներ, քան նրա վահանակներն ունեն՝ յուրաքանչյուրը շատ արագ շարժելով։"
+
+msgctxt "#66918"
+msgid "How it treats fine detail and edges."
+msgstr "Ինչպես է մշակում մանր մանրամասներն ու եզրերը։"
+
+msgctxt "#66919"
+msgid "It makes up frames between those of the film, for a smoother movement. Off, the film stays as it was shot."
+msgstr "Ֆիլմի կադրերի միջև ստեղծում է նոր կադրեր՝ ավելի հարթ շարժման համար։ Անջատված՝ ֆիլմը մնում է այնպես, ինչպես նկարահանվել է։"
+
+msgctxt "#66920"
+msgid "Less delay between what you press and what you see, for games. A film does not need it."
+msgstr "Ձեր սեղմածի և տեսածի միջև ավելի քիչ հապաղում՝ խաղերի համար։ Ֆիլմին դա պետք չէ։"
+
+msgctxt "#66921"
+msgid "The range from black to white that the projector expects. Automatic suits nearly every signal."
+msgstr "Սևից սպիտակ այն տիրույթը, որ պրոյեկտորն ակնկալում է։ Ավտոմատը հարմար է գրեթե ցանկացած ազդանշանի։"
+
+msgctxt "#66922"
+msgid "It hides the edges of the picture."
+msgstr "Թաքցնում է պատկերի եզրերը։"
+
+msgctxt "#66923"
+msgid "It stretches the picture for an anamorphic lens in front of the projector. Without one, leave it off."
+msgstr "Ձգում է պատկերը պրոյեկտորի առջևի անամորֆ օբյեկտիվի համար։ Առանց դրա թողեք անջատված։"
+
+msgctxt "#66924"
+msgid "The lock of the lens that the projector itself has."
+msgstr "Հենց պրոյեկտորի ունեցած օբյեկտիվի կողպեքը։"
+
+msgctxt "#66925"
+msgid "It shows the projector's own pattern to focus by, instead of the film."
+msgstr "Ֆիլմի փոխարեն ցույց է տալիս պրոյեկտորի սեփական նկարը՝ ֆոկուսի համար։"
+
+msgctxt "#66926"
+msgid "The places of the lens that you saved in the projector. It takes some seconds to get to one."
+msgstr "Օբյեկտիվի այն դիրքերը, որ պահել եք պրոյեկտորում։ Մեկին հասնելու համար մի քանի վայրկյան է պետք։"
+
+msgctxt "#66927"
+msgid "The signal that reaches the projector, as the projector itself says: a way to know whether something in between changes what Hades sends."
+msgstr "Պրոյեկտորին հասնող ազդանշանը, ինչպես ինքն է ասում. միջոց՝ իմանալու՝ արդյոք միջանկյալ որևէ բան փոխում է Hades-ի ուղարկածը։"
+
+msgctxt "#66928"
+msgid "How long its lamp or laser has been lit, as the projector counts it."
+msgstr "Որքան ժամանակ է վառ եղել դրա լամպը կամ լազերը՝ ըստ պրոյեկտորի հաշվարկի։"
+
+msgctxt "#66929"
+msgid "Once off, it cools down for a while before it can be turned on again."
+msgstr "Անջատելուց հետո որոշ ժամանակ սառչում է, մինչև նորից միացնել հնարավոր լինի։"
+
+msgctxt "#66930"
+msgid "What few people change: it is there from the beginning where your settings are at the level Advanced or Expert."
+msgstr "Այն, ինչ քչերն են փոխում. այն սկզբից այստեղ է, եթե ձեր կարգավորումները Ընդլայնված կամ Փորձագետ մակարդակում են։"
+
+msgctxt "#66931"
+msgid "A curve that is not saved yet"
+msgstr "Դեռ չպահված կոր"
+
+msgctxt "#66932"
+msgid "Curve {}"
+msgstr "Կոր {}"
+
+msgctxt "#66933"
+msgid "Recent searches"
+msgstr "Վերջին որոնումներ"
+
+msgctxt "#66934"
+msgid "Clear recent searches"
+msgstr "Մաքրել վերջին որոնումները"
+
+msgctxt "#66935"
+msgid "Searches in"
+msgstr "Որոնում է այստեղ"
+
+msgctxt "#66950"
+msgid "Raise the clock of the graphics card when a video falls behind"
+msgstr "Բարձրացնել վիդեոքարտի հաճախությունը, երբ վիդեոն հետ է մնում"
+
+msgctxt "#66951"
+msgid "Only for AMD graphics. Some of them, above all those that are part of the processor, stay at a low clock while a demanding video plays, and pictures are lost. When Hades measures that, it raises the clock for that video, checks that it helps, and undoes it if it does not. The clock goes back to what it was when the video ends or is paused. The pictures are the same; the PC uses more power meanwhile. Nothing changes for a video that plays well."
+msgstr "Միայն AMD գրաֆիկայի համար։ Դրանցից որոշները, առաջին հերթին պրոցեսորի մաս կազմողները, ծանր վիդեո նվագարկելիս մնում են ցածր հաճախության վրա, և կադրեր են կորում։ Երբ Hades-ը դա չափում է, այդ վիդեոյի համար բարձրացնում է հաճախությունը, ստուգում, որ դա օգնում է, և հետ է բերում, եթե չի օգնում։ Հաճախությունը վերադառնում է նախկինին, երբ վիդեոն ավարտվում կամ դադարեցվում է։ Կադրերը նույնն են. համակարգիչը այդ ընթացքում ավելի շատ հոսանք է ծախսում։ Լավ նվագարկվող վիդեոյի համար ոչինչ չի փոխվում։"
+
+msgctxt "#66952"
+msgid "The graphics card does not draw all the pictures of this 3D video in time. Both views are shown."
+msgstr "Վիդեոքարտը այս 3D վիդեոյի բոլոր կադրերը ժամանակին չի նկարում։ Երկու տեսանկյուններն էլ ցուցադրվում են։"
+
+msgctxt "#66953"
+msgid "Copying the pictures of the two views of this 3D video takes longer than there is time for. Both views are shown."
+msgstr "Այս 3D վիդեոյի երկու տեսանկյունների կադրերի պատճենումը ավելի երկար է տևում, քան կա ժամանակ։ Երկու տեսանկյուններն էլ ցուցադրվում են։"
+
+msgctxt "#66954"
+msgid "This 3D video is shown with fewer pictures a second, at even distances: the graphics card does not draw them all in time."
+msgstr "Այս 3D վիդեոն ցուցադրվում է վայրկյանում ավելի քիչ կադրերով՝ հավասար ընդմիջումներով. վիդեոքարտը բոլորը ժամանակին չի նկարում։"
+
+msgctxt "#66955"
+msgid "The video is shown in a 48 Hz mode that the display does not announce. Keep it only if the whole picture is steady and its colours are right, in the video and in this window: some displays show nothing, and others a picture broken into lines or with wrong colours. Without an answer, Kodi goes back to its own choice in {0} seconds. The answer is kept for this display."
+msgstr "Վիդեոն ցուցադրվում է 48 Hz ռեժիմով, որը էկրանը չի հայտարարում։ Պահեք այն միայն, եթե ամբողջ պատկերը կայուն է և գույները ճիշտ են՝ վիդեոյում և այս պատուհանում. որոշ էկրաններ ոչինչ ցույց չեն տալիս, մյուսները՝ գծերի բաժանված կամ սխալ գույներով պատկեր։ Առանց պատասխանի Kodi-ն {0} վայրկյանից վերադառնում է իր ընտրությանը։ Պատասխանը պահվում է այս էկրանի համար։"
+
+msgctxt "#66956"
+msgid "Kodi is back in its own choice. The next video of 48 fps tries another form of 48 Hz on this display."
+msgstr "Kodi-ն վերադարձել է իր ընտրությանը։ Հաջորդ 48 fps վիդեոն այս էկրանի վրա կփորձի 48 Hz-ի այլ ձև։"
+
+msgctxt "#66957"
+msgid "Off (the default): a video of 47.952 or 48 fps plays in the mode that Kodi chooses among those that the display announces. On: where the display announces no 48 Hz mode at that size, such a video gets one made of a mode of the display's own, for that video only. Two forms are tried, one after the other: the display's 60 Hz mode at four fifths of its speed, which needs the least of the cable and the display, only where the display's own description allows it; and, with the next such video, its 24 Hz mode at twice its speed. The first time on a display, at a size and for SDR or HDR, Kodi asks whether the picture is right, and goes back to its own choice by itself after 15 seconds without an answer; the answer is kept for that display. Turning the setting off forgets every answer: turned on again, it asks again. A 3D video gets it only where the display is switched to 3D with its remote: with Switch the display to 3D (HDMI) at Automatic, keep 2160p or Off, unless the display takes that 3D by itself. Not where Kodi's choice already shows each picture the same number of times, nor with a refresh rate override of advancedsettings.xml, nor where Video at its own rate with VRR plays the video; with a whitelist, only where it has the 60 or 24 Hz mode of that size. Native Dolby Vision is not sent at 48 Hz (as in any 48 Hz mode). Risk: in a mode that it does not announce, the display may show no picture, or a wrong one: wait 15 seconds, or press Back."
+msgstr "Անջատված (նախնական)՝ 47.952 կամ 48 fps վիդեոն նվագարկվում է այն ռեժիմով, որը Kodi-ն ընտրում է էկրանի հայտարարածների միջից։ Միացված՝ երբ էկրանն այդ չափի 48 Hz ռեժիմ չի հայտարարում, այդպիսի վիդեոն ստանում է էկրանի սեփական ռեժիմից պատրաստված մեկը՝ միայն այդ վիդեոյի համար։ Փորձվում է երկու ձև՝ մեկը մյուսից հետո. էկրանի 60 Hz ռեժիմը իր արագության չորս հինգերորդով, որը ամենաքիչն է պահանջում մալուխից և էկրանից, միայն եթե էկրանի սեփական նկարագրությունը թույլ է տալիս, և հաջորդ այդպիսի վիդեոյի դեպքում՝ 24 Hz ռեժիմը կրկնակի արագությամբ։ Էկրանի վրա առաջին անգամ, տվյալ չափի և SDR-ի կամ HDR-ի համար, Kodi-ն հարցնում է, արդյոք պատկերը ճիշտ է, և առանց պատասխանի 15 վայրկյանից ինքնուրույն վերադառնում է իր ընտրությանը. պատասխանը պահվում է այդ էկրանի համար։ Կարգավորումն անջատելը մոռանում է բոլոր պատասխանները. նորից միացնելիս նորից է հարցնում։ 3D վիդեոն այն ստանում է միայն այնտեղ, որտեղ էկրանը 3D-ի անցկացվում է իր հեռակառավարմամբ. «Էկրանը անցկացնել 3D-ի (HDMI)» կարգավորումը Ավտոմատ, պահել 2160p կամ Անջատված դիրքում, բացի եթե էկրանն այդ 3D-ն ընդունում է ինքնուրույն։ Ոչ այնտեղ, որտեղ Kodi-ի ընտրությունն արդեն ցույց է տալիս յուրաքանչյուր կադրը նույն քանակով, ոչ էլ advancedsettings.xml-ի թարմացման հաճախության վերագրմամբ, ոչ էլ այնտեղ, որտեղ վիդեոն իր հաճախությամբ VRR-ով է նվագարկվում. սպիտակ ցուցակի դեպքում՝ միայն եթե այն ունի այդ չափի 60 կամ 24 Hz ռեժիմը։ Բնիկ Dolby Vision-ը 48 Hz-ով չի ուղարկվում (ինչպես ցանկացած 48 Hz ռեժիմում)։ Ռիսկ. չհայտարարված ռեժիմում էկրանը կարող է պատկեր ցույց չտալ կամ սխալ ցույց տալ. սպասեք 15 վայրկյան կամ սեղմեք «Հետ»։"
+
+msgctxt "#66958"
+msgid "Swap the eyes (until Kodi is closed)"
+msgstr "Փոխել աչքերի տեղերը (մինչև Kodi-ն փակվի)"
+
+msgctxt "#66959"
+msgid "For glasses that show each eye the picture of the other one. Some active glasses (DLP-Link) do it at random each time they are turned on: depth looks wrong, and what is near seems far, in every film and in the menus too. Everything goes to the other eye: the film, the subtitles and the menus. It lasts until Kodi is closed and is not kept with the film. Also with Ctrl+Shift+E on a keyboard or the blue key of a remote held down, while the video is on the screen, and as the action StereoSwapEyes for any other key."
+msgstr "Այն ակնոցների համար, որոնք յուրաքանչյուր աչքին ցույց են տալիս մյուսի պատկերը։ Որոշ ակտիվ ակնոցներ (DLP-Link) դա պատահականորեն անում են ամեն միացնելիս. խորությունը սխալ է երևում, և մոտիկը թվում է հեռու՝ բոլոր ֆիլմերում և նաև ցանկերում։ Ամեն ինչ գնում է մյուս աչքին. ֆիլմը, ենթավերնագրերն ու ցանկերը։ Տևում է, մինչև Kodi-ն փակվի, և չի պահվում ֆիլմի հետ։ Նաև Ctrl+Shift+E-ով ստեղնաշարի վրա կամ հեռակառավարման կապույտ կոճակը պահելով, քանի վիդեոն էկրանին է, և որպես StereoSwapEyes գործողություն ցանկացած այլ ստեղնի համար։"
+
+msgctxt "#66960"
+msgid "For a film whose own two pictures are the wrong way round: depth looks wrong in this film, and right in the menus and in others. Only the film changes, and it is kept with it. Where every film and the menus look wrong, the glasses are the cause: use \"Swap the eyes\"."
+msgstr "Այն ֆիլմի համար, որի երկու պատկերները տեղերով խառնված են. խորությունը սխալ է երևում այս ֆիլմում, բայց ճիշտ՝ ցանկերում և այլ ֆիլմերում։ Փոխվում է միայն ֆիլմը, և դա պահվում է նրա հետ։ Երբ բոլոր ֆիլմերն ու ցանկերը սխալ են երևում, պատճառը ակնոցն է. օգտագործեք «Փոխել աչքերի տեղերը»։"
+
+msgctxt "#66961"
+msgid "Eyes swapped, until Kodi is closed"
+msgstr "Աչքերի տեղերը փոխված են մինչև Kodi-ի փակվելը"
+
+msgctxt "#66962"
+msgid "Eyes no longer swapped"
+msgstr "Աչքերի տեղերը այլևս փոխված չեն"
+
+msgctxt "#66963"
+msgid "Nothing is shown in 3D now: the eyes stay as they are"
+msgstr "Հիմա 3D-ով ոչինչ չի ցուցադրվում. աչքերը մնում են ինչպես կան"
+
+msgctxt "#66964"
+msgid "Depth of the whole 3D picture"
+msgstr "Ամբողջ 3D պատկերի խորությունը"
+
+msgctxt "#66965"
+msgid "Moves the whole picture of 3D videos nearer or farther: each step moves the pictures of the two eyes apart by a thousandth of the width, half to each eye. 0 (the default) leaves the film as it was made. Above 0 everything comes towards you; below 0 everything moves back, behind the screen, which helps where things leave the screen too much or the edges of the screen cut them. Subtitles and menus go with it. It changes where everything stands, not how much depth there is between things. Where nothing of the film would be left for one of the eyes, a thin black strip is shown at both sides, a hundredth of the width at most: nothing is made up and the picture is not enlarged. On a large screen use small steps: your eyes must never have to turn outwards. It is seen as it changes in the 3D menu and the video settings of the player, and applies to every 3D video until it is changed."
+msgstr "Տեղափոխում է 3D վիդեոների ամբողջ պատկերը ավելի մոտ կամ հեռու. յուրաքանչյուր քայլ երկու աչքերի պատկերները հեռացնում է լայնության մեկ հազարերորդով՝ կեսը յուրաքանչյուր աչքին։ 0 (նախնական)՝ ֆիլմը մնում է այնպես, ինչպես արվել է։ 0-ից բարձր ամեն ինչ գալիս է դեպի ձեզ. 0-ից ցածր ամեն ինչ գնում է հետ՝ էկրանի հետևը, ինչը օգնում է, երբ առարկաները չափազանց դուրս են գալիս էկրանից կամ էկրանի եզրերը կտրում են դրանք։ Ենթավերնագրերն ու ցանկերը գնում են նրա հետ։ Փոխում է, թե ամեն ինչ որտեղ է կանգնած, ոչ թե իրերի միջև եղած խորության չափը։ Որտեղ աչքերից մեկի համար ֆիլմից ոչինչ չէր մնա, երկու կողմերում ցուցադրվում է բարակ սև շերտ՝ առավելագույնը լայնության մեկ հարյուրերորդը. ոչինչ չի հորինվում և պատկերը չի մեծացվում։ Մեծ էկրանի վրա օգտագործեք փոքր քայլեր. ձեր աչքերը երբեք չպետք է ստիպված լինեն շրջվել դեպի դուրս։ Փոփոխությունը տեսնում եք 3D ցանկում և նվագարկչի վիդեոյի կարգավորումներում, և այն կիրառվում է բոլոր 3D վիդեոների վրա, մինչև փոխվի։"
+
+msgctxt "#66966"
+msgid "Nothing is shown in 3D now: there is no depth to change"
+msgstr "Հիմա 3D-ով ոչինչ չի ցուցադրվում. փոխելու խորություն չկա"
+
+msgctxt "#66967"
+msgid "3D: a whole picture for each eye"
+msgstr "3D. յուրաքանչյուր աչքի համար ամբողջական պատկեր"
+
+msgctxt "#66968"
+msgid "Which eye sees what, how much leaks from one eye to the other, fine lines, depth, black, white and greys. 1920x1080 for each eye, as on a 3D Blu-ray."
+msgstr "Թե որ աչքն ինչ է տեսնում, որքան է մի աչքից մյուսը թափանցում, բարակ գծեր, խորություն, սև, սպիտակ և մոխրագույններ։ Յուրաքանչյուր աչքի համար 1920x1080, ինչպես 3D Blu-ray-ում։"
+
+msgctxt "#66969"
+msgid "3D: side by side, half"
+msgstr "3D. կողք կողքի, կես"
+
+msgctxt "#66970"
+msgid "The same test pictures as in the films with both eyes side by side in one picture: half the width for each eye."
+msgstr "Նույն փորձապատկերները, ինչ այն ֆիլմերում, որոնցում երկու աչքերը կողք կողքի են մեկ պատկերում. յուրաքանչյուր աչքի համար լայնության կեսը։"
+
+msgctxt "#66971"
+msgid "3D: top and bottom, half"
+msgstr "3D. վերև և ներքև, կես"
+
+msgctxt "#66972"
+msgid "The same cards as in the films with one eye above the other in one picture: half the height for each eye."
+msgstr "Նույն քարտերը, ինչ այն ֆիլմերում, որոնցում մի աչքը մյուսի վերևում է մեկ պատկերում. յուրաքանչյուր աչքի համար բարձրության կեսը։"
+
+msgctxt "#66973"
+msgid "Which eye sees what"
+msgstr "Որ աչքն ինչ է տեսնում"
+
+msgctxt "#66974"
+msgid "Close your right eye: only an arrow to the left and an L must be left. Close the left one: only an arrow to the right and an R. If it is the other way round, the eyes are swapped: press Ctrl+Shift+E, or hold down the blue key of the remote."
+msgstr "Փակեք աջ աչքը. պետք է մնան միայն ձախ ուղղված սլաքը և L-ը։ Փակեք ձախը. միայն աջ ուղղված սլաքը և R-ը։ Եթե հակառակն է, աչքերը տեղերով խառնված են. սեղմեք Ctrl+Shift+E կամ պահեք հեռակառավարման կապույտ կոճակը։"
+
+msgctxt "#66975"
+msgid "What leaks from one eye to the other"
+msgstr "Ինչ է թափանցում մի աչքից մյուսը"
+
+msgctxt "#66976"
+msgid "Close one eye, then the other: the left eye must see pure red, and the right eye pure green. What each one sees of the other colour is light that leaks."
+msgstr "Փակեք մի աչքը, ապա մյուսը. ձախ աչքը պետք է տեսնի մաքուր կարմիր, աջը՝ մաքուր կանաչ։ Յուրաքանչյուրի տեսած մյուս գույնը թափանցող լույսն է։"
+
+msgctxt "#66977"
+msgid "How much leaks"
+msgstr "Որքան է թափանցում"
+
+msgctxt "#66978"
+msgid "Close your left eye and look at the top; then the right one, and look at the bottom. The big rectangle beside the numbers must be black. If it is grey, the patch that looks like it says how many per cent of the light leaks."
+msgstr "Փակեք ձախ աչքը և նայեք վերևը, ապա աջը և նայեք ներքևը։ Թվերի կողքի մեծ ուղղանկյունը պետք է սև լինի։ Եթե մոխրագույն է, նրան նման հատվածն ասում է, թե լույսի քանի տոկոսն է թափանցում։"
+
+msgctxt "#66979"
+msgid "Detail of each eye"
+msgstr "Աչքի մանրամասներ"
+
+msgctxt "#66980"
+msgid "Lines 1, 2 and 4 pixels thick: upright above, lying below. Where they look like the even grey on the right, that detail is lost: above, part of the width; below, part of the height."
+msgstr "1, 2 և 4 պիքսել հաստության գծեր՝ վերևում ուղղաձիգ, ներքևում պառկած։ Որտեղ դրանք երևում են որպես աջի հավասար մոխրագույն, այդ մանրամասը կորել է. վերևում՝ լայնության մի մասը, ներքևում՝ բարձրության։"
+
+msgctxt "#66981"
+msgid "Depth"
+msgstr "Խորություն"
+
+msgctxt "#66982"
+msgid "The boxes must come closer from 1 to 5: 1 is the farthest, 3 is on the screen and 5 is the nearest. If they move away instead, the eyes are swapped."
+msgstr "Վանդակները 1-ից 5 պետք է մոտենան. 1-ը ամենահեռուն է, 3-ը էկրանի վրա, 5-ը ամենամոտը։ Եթե դրանք հեռանում են, աչքերը տեղերով խառնված են։"
+
+msgctxt "#66983"
+msgid "Black in 3D"
+msgstr "Սևը 3D-ով"
+
+msgctxt "#66984"
+msgid "With the glasses on, the bars in the middle and on the right must just show; the one on the left must not."
+msgstr "Ակնոցը դրած՝ մեջտեղի և աջի ձողերը պետք է հազիվ երևան, ձախինը՝ ոչ։"
+
+msgctxt "#66985"
+msgid "White in 3D"
+msgstr "Սպիտակը 3D-ով"
+
+msgctxt "#66986"
+msgid "The six bars on the left, up to white, must be told apart from one another. If they are all alike, the picture has been made brighter than it can show."
+msgstr "Ձախի վեց ձողերը մինչև սպիտակ պետք է տարբերվեն իրարից։ Եթե բոլորը նման են, պատկերը պայծառացվել է ավելի, քան այն կարող է ցույց տալ։"
+
+msgctxt "#66987"
+msgid "Greys in 3D"
+msgstr "Մոխրագույնները 3D-ով"
+
+msgctxt "#66988"
+msgid "The ramp must be even and without colour, and each step below it must be told from the next one."
+msgstr "Անցումը պետք է լինի հավասարաչափ և անգույն, իսկ ներքևի յուրաքանչյուր աստիճան պետք է տարբերվի հաջորդից։"
+
+msgctxt "#66989"
+msgid "Shown in"
+msgstr "Ցուցադրվում է"
+
+msgctxt "#66990"
+msgid "Brighter in 3D"
+msgstr "Ավելի պայծառ 3D-ով"
+
+msgctxt "#66991"
+msgid "3D glasses take away more than half of the light. This raises the midtones of what is shown in 3D, for both eyes alike. Black and the brightest white stay where they are, and nothing changes in 2D. It has no effect on Dolby Vision or HDR that your display adapts by itself."
+msgstr "3D ակնոցները վերցնում են լույսի կեսից ավելին։ Սա բարձրացնում է 3D-ով ցուցադրվողի միջին տոները՝ երկու աչքերի համար հավասարապես։ Սևն ու ամենապայծառ սպիտակը մնում են տեղում, 2D-ում ոչինչ չի փոխվում։ Չի ազդում Dolby Vision-ի կամ այն HDR-ի վրա, որը ձեր էկրանն ինքն է հարմարեցնում։"
+
+msgctxt "#66992"
+msgid "This display takes 3D only up to {0}: it goes out there, and the display switches to 3D by itself. Each eye has {1}.[CR]At {2} each eye would have {3}. {4}"
+msgstr "Այս էկրանը 3D ընդունում է միայն մինչև {0}. այն դուրս է գալիս այդտեղ, և էկրանն ինքնուրույն անցնում է 3D-ի։ Յուրաքանչյուր աչք ունի {1}։[CR]{2}-ում յուրաքանչյուր աչք կունենար {3}։ {4}"
+
+msgctxt "#66993"
+msgid "You then switch the display to 3D yourself, with its remote control, at the start and at the end of each film."
+msgstr "Այդ դեպքում ֆիլմի սկզբում և վերջում էկրանը 3D-ի անցկացնում եք ինքներդ՝ դրա հեռակառավարմամբ։"
+
+msgctxt "#66994"
+msgid "Hades then switches the projector to 3D over the network, and back at the end of the film."
+msgstr "Այդ դեպքում Hades-ը պրոյեկտորը ցանցով անցկացնում է 3D-ի և ֆիլմի վերջում հետ է բերում։"
+
+msgctxt "#66995"
+msgid "Keep {0}"
+msgstr "Պահել {0}"
+
+msgctxt "#66996"
+msgid "Stay at {0}"
+msgstr "Մնալ {0}-ում"
+
+msgctxt "#66997"
+msgid "Switch the projector to 3D"
+msgstr "Պրոյեկտորը անցկացնել 3D-ի"
+
+msgctxt "#66998"
+msgid "Some 3D goes out without telling the projector, which then shows the two halves side by side: 3D at 2160p on a projector that takes 3D only up to 1080p, or at a 48 Hz it does not announce. With this on, Hades sets the projector's own 3D setting as such a film starts, and puts back what it had when it ends. Only on the JVC models that have this command; on the others nothing is sent."
+msgstr "Որոշ 3D դուրս է գալիս առանց պրոյեկտորին ասելու, և այն երկու կեսերը ցույց է տալիս կողք կողքի. 3D 2160p-ով այն պրոյեկտորի վրա, որը 3D ընդունում է միայն մինչև 1080p, կամ 48 Hz-ով, որը այն չի հայտարարում։ Միացված վիճակում Hades-ը այդպիսի ֆիլմ սկսելիս դնում է պրոյեկտորի սեփական 3D կարգավորումը և վերջում հետ է բերում եղածը։ Միայն JVC այն մոդելների վրա, որոնք ունեն այս հրամանը. մյուսներին ոչինչ չի ուղարկվում։"
+
+msgctxt "#67000"
+msgid "Safe picture"
+msgstr "Անվտանգ պատկեր"
+
+msgctxt "#67001"
+msgid "A phone asked for the simplest picture there is, 1080p at 60 Hz without HDR. What you had before is kept. What do you want to do with it?"
+msgstr "Հեռախոսը խնդրել է ամենապարզ պատկերը՝ 1080p, 60 Hz, առանց HDR-ի։ Նախկինում ունեցածը պահված է։ Ի՞նչ եք ուզում անել դրա հետ։"
+
+msgctxt "#67002"
+msgid "Back to mine"
+msgstr "Վերադառնալ իմին"
+
+msgctxt "#67003"
+msgid "Keep this one"
+msgstr "Պահել այս մեկը"
+
+msgctxt "#67004"
+msgid "Decide later"
+msgstr "Որոշել ավելի ուշ"
+
+msgctxt "#67005"
+msgid "Key for one phone"
+msgstr "Բանալի մեկ հեռախոսի համար"
+
+msgctxt "#67006"
+msgid "This phone came in with the key that was in the boot partition: {0:s}. It can see why the TV shows nothing, take the report and ask for the safe picture, and nothing else. It ends by itself within a day. Do you want to keep it until then?"
+msgstr "Այս հեռախոսը մտել է բեռնման բաժանմասում եղած բանալիով՝ {0:s}։ Այն կարող է տեսնել, թե ինչու TV-ն ոչինչ ցույց չի տալիս, վերցնել հաշվետվությունը և խնդրել անվտանգ պատկերը, և ուրիշ ոչինչ։ Մեկ օրվա ընթացքում ինքնուրույն դադարում է։ Ցանկանո՞ւմ եք պահել այն մինչ այդ։"
+
+msgctxt "#67007"
+msgid "Keep it"
+msgstr "Պահել այն"
+
+msgctxt "#67008"
+msgid "Take it away"
+msgstr "Հեռացնել այն"
+
+msgctxt "#67009"
+msgid "It was in the boot partition. No phone has come in with it yet."
+msgstr "Այն բեռնման բաժանմասում էր։ Դեռ ոչ մի հեռախոս դրանով չի մտել։"
+
+msgctxt "#67010"
+msgid "Only for a TV that shows nothing"
+msgstr "Միայն այն TV-ի համար, որը ոչինչ ցույց չի տալիս"
+
+msgctxt "#67011"
+msgid "Remove this key? Nobody gets in with it any more, and nothing else changes."
+msgstr "Հեռացնե՞լ այս բանալին։ Դրանով ոչ ոք այլևս չի մտնի, և ուրիշ ոչինչ չի փոխվի։"
+
+msgctxt "#67040"
+msgid "Calibrate with a colour meter"
+msgstr "Կալիբրացնել գունաչափով"
+
+msgctxt "#67041"
+msgid "A colour meter is a small USB device that looks at the screen and reads its light. With one plugged in, Hades shows some colours, reads what the display really gives and corrects the rest, step by step and in plain words. Nothing changes until you keep the result, and one button puts back what there was. Without a meter it says which ones work."
+msgstr "Գունաչափը USB փոքր սարք է, որը նայում է էկրանին և կարդում նրա լույսը։ Երբ այն միացված է, Hades-ը ցույց է տալիս որոշ գույներ, կարդում, թե էկրանն իրականում ինչ է տալիս, և ուղղում մնացածը՝ քայլ առ քայլ և պարզ բառերով։ Ոչինչ չի փոխվում, մինչև չպահեք արդյունքը, և մեկ կոճակը վերադարձնում է եղածը։ Առանց գունաչափի ասում է, թե որոնք են աշխատում։"
+
+msgctxt "#67042"
+msgid "The meter reads what this display really shows, and Hades corrects the rest. Nothing changes until you keep the result, and one button puts back what there was."
+msgstr "Գունաչափը կարդում է, թե այս էկրանն իրականում ինչ է ցույց տալիս, իսկ Hades-ը ուղղում է մնացածը։ Ոչինչ չի փոխվում, մինչև չպահեք արդյունքը, և մեկ կոճակը վերադարձնում է եղածը։"
+
+msgctxt "#67043"
+msgid "Meter: {0:s}"
+msgstr "Գունաչափ՝ {0:s}"
+
+msgctxt "#67044"
+msgid "No colour meter is plugged in: a small USB device that reads the light of a screen. These work: {0:s}. Plug one in and this goes on."
+msgstr "Գունաչափ միացված չէ. USB փոքր սարք, որը կարդում է էկրանի լույսը։ Աշխատում են՝ {0:s}։ Միացրեք մեկը, և սա կշարունակվի։"
+
+msgctxt "#67045"
+msgid "It corrects SDR, and the HDR and Dolby Vision that Hades adapts to this display. Native Dolby Vision stays as it is: there the TV makes the picture."
+msgstr "Ուղղում է SDR-ը և այն HDR-ն ու Dolby Vision-ը, որ Hades-ը հարմարեցնում է այս էկրանին։ Բնիկ Dolby Vision-ը մնում է ինչպես կա. այնտեղ պատկերը TV-ն է ստեղծում։"
+
+msgctxt "#67046"
+msgid "Put back what there was ({0:s})"
+msgstr "Վերադարձնել եղածը ({0:s})"
+
+msgctxt "#67047"
+msgid "Something is playing, and it has to stop while the display is measured. You can go on with it afterwards. Stop it?"
+msgstr "Ինչ-որ բան է նվագարկվում, և այն պետք է կանգ առնի, քանի էկրանը չափվում է։ Հետո կարող եք շարունակել։ Կանգնեցնե՞լ։"
+
+msgctxt "#67048"
+msgid "This meter needs some codes"
+msgstr "Այս գունաչափին որոշ կոդեր են պետք"
+
+msgctxt "#67049"
+msgid "They come with ArgyllCMS, a free program. Download them now from Debian, which publishes it? It is a download of 7 MB, only this once, and only the codes are kept."
+msgstr "Դրանք գալիս են ArgyllCMS անվճար ծրագրի հետ։ Ներբեռնե՞լ դրանք հիմա Debian-ից, որը հրապարակում է այն։ Դա 7 MB ներբեռնում է, միայն այս մեկ անգամ, և պահվում են միայն կոդերը։"
+
+msgctxt "#67050"
+msgid "Without the internet, that same file can be given to Hades from its page in a browser."
+msgstr "Առանց ինտերնետի՝ նույն ֆայլը կարելի է տալ Hades-ին նրա դիտարկիչի էջից։"
+
+msgctxt "#67051"
+msgid "Downloading the codes…"
+msgstr "Կոդերը ներբեռնվում են…"
+
+msgctxt "#67052"
+msgid "One moment…"
+msgstr "Մի պահ…"
+
+msgctxt "#67053"
+msgid "Cover the meter"
+msgstr "Ծածկեք գունաչափը"
+
+msgctxt "#67054"
+msgid "This meter reads its own dark first. Put its cap on, or lay it face down on a table, and go on."
+msgstr "Այս գունաչափը նախ կարդում է իր մթությունը։ Դրեք նրա կափարիչը կամ դրեք այն երեսով ներքև սեղանին և շարունակեք։"
+
+msgctxt "#67055"
+msgid "Put the meter on the square"
+msgstr "Դրեք գունաչափը քառակուսու վրա"
+
+msgctxt "#67056"
+msgid "Hang it over the top of the screen, with its lens flat against the grey square, and leave it still. With a projector, stand it facing the square. Turn the lights down."
+msgstr "Կախեք այն էկրանի վերևից՝ օբյեկտիվը մոխրագույն քառակուսուն հպված, և թողեք անշարժ։ Պրոյեկտորի դեպքում կանգնեցրեք այն դեմքով դեպի քառակուսին։ Մարեցրեք լույսերը։"
+
+msgctxt "#67057"
+msgid "It reads {0:s} cd/m²"
+msgstr "Կարդում է {0:s} cd/m²"
+
+msgctxt "#67058"
+msgid "Its readings agree: you can go on."
+msgstr "Ընթերցումները համընկնում են. կարող եք շարունակել։"
+
+msgctxt "#67059"
+msgid "Waiting for its readings to agree…"
+msgstr "Սպասվում է, որ ընթերցումները համընկնեն…"
+
+msgctxt "#67060"
+msgid "Check the meter"
+msgstr "Ստուգել գունաչափը"
+
+msgctxt "#67061"
+msgid "Measuring. There are only colours on the screen now; any button makes a pause."
+msgstr "Չափվում է։ Էկրանին հիմա միայն գույներ են. ցանկացած կոճակ դադար է դնում։"
+
+msgctxt "#67062"
+msgid "The meter reads this display well"
+msgstr "Գունաչափը լավ է կարդում այս էկրանը"
+
+msgctxt "#67063"
+msgid "Its readings repeat to within {0:s} %."
+msgstr "Ընթերցումները կրկնվում են {0:s} %-ի ճշգրտությամբ։"
+
+msgctxt "#67064"
+msgid "The room is dark enough."
+msgstr "Սենյակը բավական մութ է։"
+
+msgctxt "#67065"
+msgid "Some light of the room, or of the display itself, is in its black ({0:s} cd/m²). With less light in the room the dark tones come out better."
+msgstr "Սենյակի կամ հենց էկրանի որոշ լույս կա նրա սևի մեջ ({0:s} cd/m²)։ Սենյակում ավելի քիչ լույսի դեպքում մուգ տոներն ավելի լավ են ստացվում։"
+
+msgctxt "#67066"
+msgid "What kind of display is it?"
+msgstr "Ինչպիսի՞ էկրան է։"
+
+msgctxt "#67067"
+msgid "Each kind makes its light in its own way, and the meter reads better when it knows. It is on the box, or on the page of the shop."
+msgstr "Յուրաքանչյուր տեսակ իր լույսը ստեղծում է իր ձևով, և գունաչափն ավելի լավ է կարդում, երբ գիտի։ Այն գրված է տուփի վրա կամ խանութի էջում։"
+
+msgctxt "#67068"
+msgid "LED or LCD TV (the usual kind, neither QLED nor OLED)"
+msgstr "LED կամ LCD TV (սովորական տեսակը, ոչ QLED, ոչ OLED)"
+
+msgctxt "#67069"
+msgid "Wide-colour LED or LCD (its box says wide colour, or DCI-P3)"
+msgstr "Լայն գունաշարով LED կամ LCD (տուփին գրված է լայն գույներ կամ DCI-P3)"
+
+msgctxt "#67070"
+msgid "QLED or quantum dots (QNED, ULED, NanoCell)"
+msgstr "QLED կամ քվանտային կետեր (QNED, ULED, NanoCell)"
+
+msgctxt "#67071"
+msgid "Wide-colour monitor (its box says GB-LED)"
+msgstr "Լայն գունաշարով մոնիտոր (տուփին գրված է GB-LED)"
+
+msgctxt "#67072"
+msgid "Older LCD with a lamp (CCFL)"
+msgstr "Ավելի հին LCD լամպով (CCFL)"
+
+msgctxt "#67073"
+msgid "Mini-LED (Neo QLED, QD-Mini LED)"
+msgstr "Mini-LED (Neo QLED, QD-Mini LED)"
+
+msgctxt "#67074"
+msgid "OLED (LG, Sony, Panasonic, Philips)"
+msgstr "OLED (LG, Sony, Panasonic, Philips)"
+
+msgctxt "#67075"
+msgid "QD-OLED (Samsung, Sony, and many monitors)"
+msgstr "QD-OLED (Samsung, Sony և շատ մոնիտորներ)"
+
+msgctxt "#67076"
+msgid "Laser of three colours (projector or TV: RGB, Triple Laser)"
+msgstr "Եռագույն լազեր (պրոյեկտոր կամ TV. RGB, Triple Laser)"
+
+msgctxt "#67077"
+msgid "Laser and phosphor projector (the usual laser, a blue one)"
+msgstr "Լազերային և ֆոսֆորային պրոյեկտոր (սովորական լազերը՝ կապույտ)"
+
+msgctxt "#67078"
+msgid "Projector with a lamp or LEDs"
+msgstr "Լամպով կամ LED-երով պրոյեկտոր"
+
+msgctxt "#67079"
+msgid "I do not know"
+msgstr "Չգիտեմ"
+
+msgctxt "#67080"
+msgid "It goes on just the same. The colours may come out a little less exact."
+msgstr "Այն շարունակվում է նույն կերպ։ Գույները կարող են մի փոքր պակաս ճշգրիտ լինել։"
+
+msgctxt "#67081"
+msgid "Your own file"
+msgstr "Ձեր սեփական ֆայլը"
+
+msgctxt "#67082"
+msgid "What shall we measure?"
+msgstr "Ի՞նչ չափենք։"
+
+msgctxt "#67083"
+msgid "Most of TV, and films in HD."
+msgstr "TV-ի մեծ մասը և HD ֆիլմերը։"
+
+msgctxt "#67084"
+msgid "HDR10, HLG and Dolby Vision, where Hades adapts them to this display."
+msgstr "HDR10, HLG և Dolby Vision, որտեղ Hades-ը դրանք հարմարեցնում է այս էկրանին։"
+
+msgctxt "#67085"
+msgid "With your settings SDR goes out inside HDR, so it is corrected with HDR."
+msgstr "Ձեր կարգավորումներով SDR-ը դուրս է գալիս HDR-ի մեջ, ուստի այն ուղղվում է HDR-ի հետ։"
+
+msgctxt "#67086"
+msgid "Now this display does not say that it takes HDR. On many TVs it is turned on in the settings of its HDMI input."
+msgstr "Այս էկրանը հիմա չի ասում, որ ընդունում է HDR։ Շատ TV-ների վրա այն միացվում է նրա HDMI մուտքի կարգավորումներում։"
+
+msgctxt "#67087"
+msgid "With this graphics card the picture goes out in a way that cannot be corrected."
+msgstr "Այս վիդեոքարտով պատկերը դուրս է գալիս այնպես, որ ուղղել հնարավոր չէ։"
+
+msgctxt "#67088"
+msgid "The TV's own picture mode"
+msgstr "TV-ի սեփական պատկերի ռեժիմը"
+
+msgctxt "#67089"
+msgid "Choose in the TV the picture mode that you watch films with, usually Cinema or Filmmaker, and turn off what changes the brightness by itself. The correction is made for that mode: if you change it, measure again."
+msgstr "TV-ում ընտրեք այն պատկերի ռեժիմը, որով ֆիլմ եք դիտում, սովորաբար Cinema կամ Filmmaker, և անջատեք այն, ինչ ինքնուրույն փոխում է պայծառությունը։ Ուղղումն արվում է այդ ռեժիմի համար. եթե փոխեք այն, նորից չափեք։"
+
+msgctxt "#67090"
+msgid "How much?"
+msgstr "Որքա՞ն։"
+
+msgctxt "#67091"
+msgid "About {0:s} min."
+msgstr "Մոտ {0:s} ր։"
+
+msgctxt "#67092"
+msgid "Only measure"
+msgstr "Միայն չափել"
+
+msgctxt "#67093"
+msgid "Writes down the real brightness, black and colours of your display. It corrects nothing."
+msgstr "Գրի է առնում ձեր էկրանի իրական պայծառությունը, սևն ու գույները։ Ոչինչ չի ուղղում։"
+
+msgctxt "#67094"
+msgid "Measure and correct the greys"
+msgstr "Չափել և ուղղել մոխրագույնները"
+
+msgctxt "#67095"
+msgid "Whites and greys lose their tint, and shadows and lights go where they should."
+msgstr "Սպիտակներն ու մոխրագույնները կորցնում են իրենց երանգը, իսկ ստվերներն ու լույսերը գնում են իրենց տեղը։"
+
+msgctxt "#67096"
+msgid "All of it"
+msgstr "Ամբողջը"
+
+msgctxt "#67097"
+msgid "The greys, and the colours too."
+msgstr "Մոխրագույնները, ինչպես նաև գույները։"
+
+msgctxt "#67098"
+msgid "Colours that are measured"
+msgstr "Չափվող գույները"
+
+msgctxt "#67099"
+msgid "Size of the square"
+msgstr "Քառակուսու չափը"
+
+msgctxt "#67100"
+msgid "Dolby Vision for 3D films shown in 2D"
+msgstr "Dolby Vision 2D-ով ցուցադրվող 3D ֆիլմերի համար"
+
+msgctxt "#67101"
+msgid "Some 3D films are made in Dolby Vision, those for the Vision Pro for example. When one of them plays in 2D, LibreELEC Hades sends it as HDR10, rebuilt with its Dolby Vision, or as HLG where the film is made over HLG. With this on, it goes out as Dolby Vision, as any other film does. When you turn this on, a test pattern plays for a few seconds and you are asked whether you see it well. If the screen stays dark, do nothing: everything goes back by itself and this stays off. Your Yes is kept for this display only. In 3D nothing changes. It has not been tried on a real display yet."
+msgstr "Որոշ 3D ֆիլմեր արված են Dolby Vision-ով, օրինակ՝ Vision Pro-ի համար նախատեսվածները։ Երբ դրանցից մեկը նվագարկվում է 2D-ով, LibreELEC Hades-ը ուղարկում է այն որպես HDR10՝ վերակառուցված իր Dolby Vision-ով, կամ որպես HLG, եթե ֆիլմն արված է HLG-ի վրա։ Երբ սա միացված է, այն դուրս է գալիս որպես Dolby Vision, ինչպես ցանկացած այլ ֆիլմ։ Երբ սա միացնում եք, մի քանի վայրկյան նվագարկվում է փորձապատկեր, և ձեզ հարցնում են՝ լավ եք տեսնում, թե ոչ։ Եթե էկրանը մնում է սև, ոչինչ մի արեք. ամեն ինչ ինքնուրույն վերադառնում է, և սա մնում է անջատված։ Ձեր «Այո»-ն պահվում է միայն այս էկրանի համար։ 3D-ում ոչինչ չի փոխվում։ Դեռ չի փորձարկվել իրական էկրանի վրա։"
+
+msgctxt "#67102"
+msgid "A test pattern will play for a few seconds in Dolby Vision, coded as these films are.[CR][CR]If you see it with its colours right, choose Yes when asked. If the screen stays dark or the colours look wrong, do nothing: everything goes back by itself."
+msgstr "Մի քանի վայրկյան կնվագարկվի Dolby Vision փորձապատկեր՝ կոդավորված այս ֆիլմերի ձևով։[CR][CR]Եթե այն տեսնում եք ճիշտ գույներով, ընտրեք «Այո», երբ հարցնեն։ Եթե էկրանը մնում է մուգ կամ գույները սխալ են, ոչինչ մի արեք. ամեն ինչ ինքնուրույն կվերադառնա։"
+
+msgctxt "#67103"
+msgid "Do you see the test pattern, with its colours right? If your TV shows the kind of signal, it should say Dolby Vision.[CR]Yes sends 3D films shown in 2D as Dolby Vision to this display. Without an answer, everything goes back in 15 seconds."
+msgstr "Փորձապատկերը տեսնո՞ւմ եք ճիշտ գույներով։ Եթե ձեր TV-ն ցույց է տալիս ազդանշանի տեսակը, այն պետք է ասի Dolby Vision։[CR]«Այո»-ն 2D-ով ցուցադրվող 3D ֆիլմերը այս էկրանին ուղարկում է որպես Dolby Vision։ Առանց պատասխանի ամեն ինչ կվերադառնա 15 վայրկյանից։"
+
+msgctxt "#67104"
+msgid "3D films shown in 2D go out as Dolby Vision to this display"
+msgstr "2D-ով ցուցադրվող 3D ֆիլմերը այս էկրանին դուրս են գալիս որպես Dolby Vision"
+
+msgctxt "#67105"
+msgid "This input of the TV is not offering Dolby Vision now, or native Dolby Vision output is off. On many TVs it comes back when the input leaves its game mode. Then turn this on again. Until then these films go out as before."
+msgstr "Այս TV մուտքը հիմա չի առաջարկում Dolby Vision, կամ բնիկ Dolby Vision ելքն անջատված է։ Շատ TV-ների վրա այն վերադառնում է, երբ մուտքը դուրս է գալիս խաղային ռեժիմից։ Այդ ժամանակ նորից միացրեք սա։ Մինչ այդ այս ֆիլմերը դուրս են գալիս նախկինի պես։"
+
+msgctxt "#67106"
+msgid "The data that this Dolby Vision video makes its colours with is missing from this part of the file. The colours are approximate until it comes back."
+msgstr "Այն տվյալները, որոնցով այս Dolby Vision վիդեոն ստեղծում է իր գույները, բացակայում են ֆայլի այս հատվածից։ Գույները մոտավոր են, մինչև դրանք վերադառնան։"
+
+msgctxt "#67107"
+msgid "\"Dolby Vision for 3D films shown in 2D\" is off"
+msgstr "«Dolby Vision 2D-ով ցուցադրվող 3D ֆիլմերի համար»-ն անջատված է"
+
+msgctxt "#67108"
+msgid "this part of the file has no Dolby Vision data"
+msgstr "ֆայլի այս հատվածը Dolby Vision տվյալներ չունի"
+
+msgctxt "#67150"
+msgid "Ready to measure"
+msgstr "Պատրաստ է չափելու"
+
+msgctxt "#67151"
+msgid "There will be only colours on the screen. Leave the meter where it is and the room dark. Any button makes a pause, and nothing changes until you keep the result."
+msgstr "Էկրանին կլինեն միայն գույներ։ Թողեք գունաչափը տեղում, իսկ սենյակը՝ մութ։ Ցանկացած կոճակ դադար է դնում, և ոչինչ չի փոխվում, մինչև չպահեք արդյունքը։"
+
+msgctxt "#67152"
+msgid "Pause"
+msgstr "Դադար"
+
+msgctxt "#67153"
+msgid "About {0:s} min left. Nothing has changed."
+msgstr "Մնացել է մոտ {0:s} ր։ Ոչինչ չի փոխվել։"
+
+msgctxt "#67154"
+msgid "Nothing has changed."
+msgstr "Ոչինչ չի փոխվել։"
+
+msgctxt "#67155"
+msgid "Stop measuring"
+msgstr "Դադարեցնել չափումը"
+
+msgctxt "#67156"
+msgid "Plug the meter in again"
+msgstr "Նորից միացրեք գունաչափը"
+
+msgctxt "#67157"
+msgid "It goes on where it was: nothing of what was read is lost."
+msgstr "Շարունակվում է այնտեղից, որտեղ էր. կարդացածից ոչինչ չի կորել։"
+
+msgctxt "#67158"
+msgid "This is another meter. Plug in the one that it began with."
+msgstr "Սա այլ գունաչափ է։ Միացրեք այն, որով սկսվեց։"
+
+msgctxt "#67159"
+msgid "It is better with the correction"
+msgstr "Ուղղումով ավելի լավ է"
+
+msgctxt "#67160"
+msgid "This display was right already"
+msgstr "Այս էկրանն արդեն ճիշտ էր"
+
+msgctxt "#67161"
+msgid "No correction made it better, so there is none."
+msgstr "Ոչ մի ուղղում ավելի լավ չդարձրեց, ուստի ուղղում չկա։"
+
+msgctxt "#67162"
+msgid "This is what your display gives"
+msgstr "Ահա, թե ինչ է տալիս ձեր էկրանը"
+
+msgctxt "#67163"
+msgid "Colours: how far off they are"
+msgstr "Գույներ. որքան են շեղված"
+
+msgctxt "#67164"
+msgid "Greys: how far off they are"
+msgstr "Մոխրագույններ. որքան են շեղված"
+
+msgctxt "#67165"
+msgid "Around 1, the eye hardly sees the difference; the lower the better."
+msgstr "1-ի շուրջ աչքը հազիվ է նկատում տարբերությունը. որքան փոքր, այնքան լավ։"
+
+msgctxt "#67166"
+msgid "Its brightest white"
+msgstr "Նրա ամենապայծառ սպիտակը"
+
+msgctxt "#67167"
+msgid "See it, half and half"
+msgstr "Տեսնել՝ կես առ կես"
+
+msgctxt "#67168"
+msgid "Leave it as it was"
+msgstr "Թողնել ինչպես էր"
+
+msgctxt "#67169"
+msgid "Save a report"
+msgstr "Պահել հաշվետվությունը"
+
+msgctxt "#67170"
+msgid "Saved as {0:s}, with the other files of calibration."
+msgstr "Պահված է որպես {0:s}՝ կալիբրացիայի մյուս ֆայլերի հետ։"
+
+msgctxt "#67171"
+msgid "Let Hades adapt HDR to this display"
+msgstr "Թողնել, որ Hades-ը HDR-ը հարմարեցնի այս էկրանին"
+
+msgctxt "#67172"
+msgid "With what was measured. Turned off, the display does it in its own way."
+msgstr "Չափվածի համաձայն։ Անջատած դեպքում էկրանն անում է իր ձևով։"
+
+msgctxt "#67173"
+msgid "Left: as it was. Right: corrected."
+msgstr "Ձախ՝ ինչպես էր։ Աջ՝ ուղղված։"
+
+msgctxt "#67174"
+msgid "Another colour"
+msgstr "Այլ գույն"
+
+msgctxt "#67175"
+msgid "Saved"
+msgstr "Պահված"
+
+msgctxt "#67176"
+msgid "This display is corrected from now on, with the picture mode that it has. What you had set by hand for it waits, and comes back if you undo this."
+msgstr "Այս էկրանն այսուհետ ուղղվում է՝ իր ունեցած պատկերի ռեժիմով։ Ձեր ձեռքով դրածը սպասում է և կվերադառնա, եթե սա հետ շրջեք։"
+
+msgctxt "#67177"
+msgid "What your display gives is written down in Your display, by hand."
+msgstr "Ձեր էկրանի տվածը գրի է առնված «Ձեր էկրանը՝ ձեռքով» բաժնում։"
+
+msgctxt "#67178"
+msgid "As it was before"
+msgstr "Ինչպես նախկինում էր"
+
+msgctxt "#67179"
+msgid "The picture is the one that there was before the calibration."
+msgstr "Պատկերն այն է, ինչ կար մինչև կալիբրացիան։"
+
+msgctxt "#67180"
+msgid "It stopped here"
+msgstr "Այստեղ կանգ առավ"
+
+msgctxt "#67181"
+msgid "The meter does not see the screen change. Check that its lens is against the square, with nothing in between."
+msgstr "Գունաչափը չի տեսնում, որ էկրանը փոխվում է։ Ստուգեք, որ նրա օբյեկտիվը հպված է քառակուսուն և միջև ոչինչ չկա։"
+
+msgctxt "#67182"
+msgid "The readings of one same colour do not repeat. Leave the meter still, and turn off in the TV what changes the brightness by itself."
+msgstr "Նույն գույնի ընթերցումները չեն կրկնվում։ Գունաչափը թողեք անշարժ և TV-ում անջատեք այն, ինչ ինքնուրույն փոխում է պայծառությունը։"
+
+msgctxt "#67183"
+msgid "There is light where the screen is black. Turn the lights down, and put the meter flat against the screen."
+msgstr "Լույս կա այնտեղ, որտեղ էկրանը սև է։ Մարեցրեք լույսերը և գունաչափը հպեք էկրանին։"
+
+msgctxt "#67184"
+msgid "The light changed on the way: the meter moved, or the brightness of the display did. Put the meter back in its place and try again."
+msgstr "Լույսը փոխվեց ընթացքում. շարժվեց գունաչափը, կամ էկրանի պայծառությունը։ Գունաչափը վերադարձրեք իր տեղը և փորձեք նորից։"
+
+msgctxt "#67185"
+msgid "The display changes the picture by itself. Turn off in the TV its dynamic contrast and its colour enhancers, and try again."
+msgstr "Էկրանն ինքնուրույն փոխում է պատկերը։ TV-ում անջատեք դինամիկ կոնտրաստը և գույնի ուժեղացումները և փորձեք նորից։"
+
+msgctxt "#67186"
+msgid "The colours could not be shown on the screen. Try again; if it is the same, start the computer again."
+msgstr "Գույները չհաջողվեց ցույց տալ էկրանին։ Փորձեք նորից. եթե նույնն է, վերագործարկեք համակարգիչը։"
+
+msgctxt "#67187"
+msgid "The meter does not answer. Unplug it, plug it in again and try once more, in another USB port if you can."
+msgstr "Գունաչափը չի պատասխանում։ Անջատեք այն, նորից միացրեք և փորձեք ևս մեկ անգամ, հնարավորության դեպքում՝ այլ USB պորտում։"
+
+msgctxt "#67188"
+msgid "Hades does not know the code that this meter asks for. Any other of the meters that it knows will do, and nothing of your display has changed."
+msgstr "Hades-ը չգիտի այն կոդը, որ այս գունաչափը խնդրում է։ Նրա իմացած մյուս գունաչափերից ցանկացածը կաշխատի, իսկ ձեր էկրանի ոչինչ չի փոխվել։"
+
+msgctxt "#67189"
+msgid "Some light still gets to the lens. Cover it whole and try again."
+msgstr "Որոշ լույս դեռ հասնում է օբյեկտիվին։ Ծածկեք այն ամբողջությամբ և փորձեք նորից։"
+
+msgctxt "#67190"
+msgid "The white cover of the meter is over its lens. Turn it aside and try again."
+msgstr "Գունաչափի սպիտակ կափարիչը նրա օբյեկտիվի վրա է։ Շրջեք այն կողք և փորձեք նորից։"
+
+msgctxt "#67191"
+msgid "There is more light than this meter can read. Lower the brightness of the display, or choose a smaller square in Advanced."
+msgstr "Լույսն ավելին է, քան այս գունաչափը կարող է կարդալ։ Իջեցրեք էկրանի պայծառությունը կամ «Ընդլայնված»-ում ընտրեք ավելի փոքր քառակուսի։"
+
+msgctxt "#67192"
+msgid "That file does not go with this meter. Choose another one, or the kind of your display."
+msgstr "Այդ ֆայլը չի համապատասխանում այս գունաչափին։ Ընտրեք մեկ ուրիշը կամ ձեր էկրանի տեսակը։"
+
+msgctxt "#67193"
+msgid "It could not be written. The picture is still the one that was there. Check that there is free space, and try again."
+msgstr "Հնարավոր չեղավ գրել։ Պատկերը դեռ այն է, ինչ կար։ Ստուգեք, որ ազատ տեղ կա, և փորձեք նորից։"
+
+msgctxt "#67194"
+msgid "The file could not be downloaded. Check that there is internet and try again, or give it to Hades from its page in a browser."
+msgstr "Ֆայլը չհաջողվեց ներբեռնել։ Ստուգեք, որ ինտերնետ կա, և փորձեք նորից, կամ տվեք այն Hades-ին նրա դիտարկիչի էջից։"
+
+msgctxt "#67195"
+msgid "What came is not the file that it should be, so nothing of it was used. Try again later."
+msgstr "Եկածը այն ֆայլը չէ, ինչ պետք էր, ուստի դրանից ոչինչ չի օգտագործվել։ Փորձեք ավելի ուշ։"
+
+msgctxt "#67196"
+msgid "Calibrate your display with it in {0:s}"
+msgstr "Կալիբրացրեք ձեր էկրանը դրանով՝ {0:s}-ում"
+
+msgctxt "#67197"
+msgid "Remove the codes of the meters"
+msgstr "Հեռացնել գունաչափերի կոդերը"
+
+msgctxt "#67198"
+msgid "They are only on this computer, and can be downloaded again."
+msgstr "Դրանք միայն այս համակարգչում են և կարող են նորից ներբեռնվել։"
+
+msgctxt "#67199"
+msgid "It takes longer than others, and its brightness is a little less exact."
+msgstr "Այն մյուսներից ավելի երկար է տևում, և նրա պայծառությունը մի փոքր պակաս ճշգրիտ է։"
+
+msgctxt "#67200"
+msgid "Light"
+msgstr "Լույս"
+
+msgctxt "#67201"
+msgid "Waveform"
+msgstr "Ալիքաձև"
+
+msgctxt "#67202"
+msgid "Colours"
+msgstr "Գույներ"
+
+msgctxt "#67203"
+msgid "Film"
+msgstr "Ֆիլմ"
+
+msgctxt "#67204"
+msgid "All"
+msgstr "Բոլորը"
+
+msgctxt "#67205"
+msgid "The light of this scene"
+msgstr "Այս տեսարանի լույսը"
+
+msgctxt "#67206"
+msgid "The light, by areas"
+msgstr "Լույսը՝ ըստ հատվածների"
+
+msgctxt "#67207"
+msgid "From left to right, as the picture. Higher is brighter."
+msgstr "Ձախից աջ, ինչպես պատկերում։ Ավելի բարձրը ավելի պայծառ է։"
+
+msgctxt "#67208"
+msgid "The colours of this scene"
+msgstr "Այս տեսարանի գույները"
+
+msgctxt "#67209"
+msgid "The light of the whole film"
+msgstr "Ամբողջ ֆիլմի լույսը"
+
+msgctxt "#67210"
+msgid "In the film"
+msgstr "Ֆիլմում"
+
+msgctxt "#67211"
+msgid "On your screen"
+msgstr "Ձեր էկրանին"
+
+msgctxt "#67212"
+msgid "Brightest"
+msgstr "Ամենապայծառը"
+
+msgctxt "#67213"
+msgid "Average"
+msgstr "Միջինը"
+
+msgctxt "#67214"
+msgid "Your screen reaches here"
+msgstr "Ձեր էկրանը հասնում է այստեղ"
+
+msgctxt "#67215"
+msgid "At the limit: {0} % of the picture"
+msgstr "Սահմանում՝ պատկերի {0} %"
+
+msgctxt "#67216"
+msgid "{0} % loses detail"
+msgstr "{0} %-ը կորցնում է մանրամասներ"
+
+msgctxt "#67217"
+msgid "Hades lowers what is above {0}. The rest goes out as in the film."
+msgstr "Hades-ը իջեցնում է {0}-ից բարձրը։ Մնացածը դուրս է գալիս ինչպես ֆիլմում։"
+
+msgctxt "#67218"
+msgid "It goes out as in the film."
+msgstr "Դուրս է գալիս ինչպես ֆիլմում։"
+
+msgctxt "#67219"
+msgid "Hades lowers all of the light."
+msgstr "Hades-ը իջեցնում է ամբողջ լույսը։"
+
+msgctxt "#67220"
+msgid "Hades raises all of the light."
+msgstr "Hades-ը բարձրացնում է ամբողջ լույսը։"
+
+msgctxt "#67221"
+msgid "Hades raises what is below {0}. The rest goes out as in the film."
+msgstr "Hades-ը բարձրացնում է {0}-ից ցածրը։ Մնացածը դուրս է գալիս ինչպես ֆիլմում։"
+
+msgctxt "#67222"
+msgid "Hades lowers what is below {0}. The rest goes out as in the film."
+msgstr "Hades-ը իջեցնում է {0}-ից ցածրը։ Մնացածը դուրս է գալիս ինչպես ֆիլմում։"
+
+msgctxt "#67223"
+msgid "Hades raises what is above {0}. The rest goes out as in the film."
+msgstr "Hades-ը բարձրացնում է {0}-ից բարձրը։ Մնացածը դուրս է գալիս ինչպես ֆիլմում։"
+
+msgctxt "#67224"
+msgid "Hades raises some of the light and lowers some."
+msgstr "Hades-ը լույսի մի մասը բարձրացնում է, մյուսը՝ իջեցնում։"
+
+msgctxt "#67225"
+msgid "Dolby Vision: your TV adapts the light. This is the film, as it is sent to it."
+msgstr "Dolby Vision. լույսը հարմարեցնում է ձեր TV-ն։ Սա ֆիլմն է՝ ինչպես ուղարկվում է նրան։"
+
+msgctxt "#67226"
+msgid "This is the light that goes out. That of the film cannot be measured in this video."
+msgstr "Սա դուրս եկող լույսն է։ Այս վիդեոյում ֆիլմինը հնարավոր չէ չափել։"
+
+msgctxt "#67227"
+msgid "The whole film, as far as you have seen it"
+msgstr "Ամբողջ ֆիլմը՝ այնքանով, որքանով տեսել եք"
+
+msgctxt "#67228"
+msgid "not seen yet"
+msgstr "դեռ չի դիտվել"
+
+msgctxt "#67229"
+msgid "Shadows {0} %  ·  Midtones {1} %  ·  Highlights {2} %"
+msgstr "Ստվերներ՝ {0} %  ·  Միջին տոներ՝ {1} %  ·  Լույսեր՝ {2} %"
+
+msgctxt "#67230"
+msgid "Shadows below {0}, highlights above {1}"
+msgstr "Ստվերներ՝ {0}-ից ցածր, լույսեր՝ {1}-ից բարձր"
+
+msgctxt "#67231"
+msgid "Each point is a colour of the picture. A screen can show those inside its triangle."
+msgstr "Յուրաքանչյուր կետ պատկերի մի գույն է։ Էկրանը կարող է ցույց տալ իր եռանկյան ներսում եղածները։"
+
+msgctxt "#67232"
+msgid "Inside {0}: {1} %"
+msgstr "{0}-ի ներսում՝ {1} %"
+
+msgctxt "#67233"
+msgid "Left, right: view  ·  Up, down: size  ·  OK: mark the limits  ·  Back: close"
+msgstr "Ձախ, աջ՝ տեսք  ·  Վերև, ներքև՝ չափ  ·  OK՝ նշել սահմանները  ·  Հետ՝ փակել"
+
+msgctxt "#67234"
+msgid "without the profile: {0}"
+msgstr "առանց պրոֆիլի՝ {0}"
+
+msgctxt "#67235"
+msgid "It goes out as in the film. Your TV adapts by itself what is above {0}."
+msgstr "Դուրս է գալիս ինչպես ֆիլմում։ Ձեր TV-ն ինքն է հարմարեցնում {0}-ից բարձրը։"
+
+msgctxt "#67236"
+msgid "95, 99 and 99.9 % of the picture below:"
+msgstr "Պատկերի 95, 99 և 99.9 %-ը ցածր է՝"
+
+msgctxt "#67237"
+msgid "Scene with L3 applied"
+msgstr "Տեսարանը՝ L3-ը կիրառված"
+
+msgctxt "#67238"
+msgid "Red"
+msgstr "Կարմիր"
+
+msgctxt "#67239"
+msgid "Green"
+msgstr "Կանաչ"
+
+msgctxt "#67240"
+msgid "Blue"
+msgstr "Կապույտ"
+
+msgctxt "#67241"
+msgid "Analyser: corner when small"
+msgstr "Անալիզատոր. անկյունը, երբ փոքր է"
+
+msgctxt "#67242"
+msgid "Where the video analyser goes when it is small. The key \"down\" moves it to the next corner too."
+msgstr "Որտեղ է գնում վիդեո անալիզատորը, երբ փոքր է։ «Ներքև» ստեղնն էլ տեղափոխում է այն հաջորդ անկյուն։"
+
+msgctxt "#67243"
+msgid "Analyser: scale of the light"
+msgstr "Անալիզատոր. լույսի սանդղակ"
+
+msgctxt "#67244"
+msgid "How far the graphs of the video analyser go. As the scene: up to what the scene has, so that a dark one is seen large too; it grows at once and shrinks slowly. Always whole: up to 10,000 nits, to compare one scene with another. An SDR video always goes from 0 to 100 %."
+msgstr "Մինչև ուր են հասնում վիդեո անալիզատորի գրաֆիկները։ Ըստ տեսարանի՝ մինչև տեսարանի ունեցածը, որպեսզի մուգն էլ խոշոր երևա. այն միանգամից մեծանում է և դանդաղ փոքրանում։ Միշտ ամբողջ՝ մինչև 10,000 nits՝ մեկ տեսարանը մյուսի հետ համեմատելու համար։ SDR վիդեոն միշտ գնում է 0-ից 100 %։"
+
+msgctxt "#67245"
+msgid "As the scene"
+msgstr "Ըստ տեսարանի"
+
+msgctxt "#67246"
+msgid "Always whole"
+msgstr "Միշտ ամբողջ"
+
+msgctxt "#67247"
+msgid "100 % of your screen"
+msgstr "Ձեր էկրանի 100 %-ը"
+
+msgctxt "#67248"
+msgid "Sent to your TV"
+msgstr "Ուղարկված ձեր TV-ին"
+
+msgctxt "#67249"
+msgid "Shows, over the video that plays, the light of the film and that of your screen: where each brightness goes, how it is spread over the picture, its colours and how the light of the whole film has been so far. Left and right change the view, up and down the size, OK marks where the picture is at a limit, and Back closes it. It is opened with Shift+V on a keyboard, with its button in the bar of the video in Estuary and LibreELEC Hades, or from the player information (key O), which offers it even with this off. It never changes the picture nor the Dolby Vision signal, and it stops by itself where it would cost frames. Closed, it does nothing."
+msgstr "Նվագարկվող վիդեոյի վրա ցույց է տալիս ֆիլմի և ձեր էկրանի լույսը. ուր է գնում յուրաքանչյուր պայծառություն, ինչպես է այն բաշխված պատկերի վրա, նրա գույները և ինչպիսին է եղել մինչ այժմ ամբողջ ֆիլմի լույսը։ Ձախ և աջ սլաքները փոխում են տեսքը, վերև և ներքև՝ չափը, OK-ն նշում է, թե որտեղ է պատկերը սահմանում, իսկ «Հետ»-ը փակում է։ Բացվում է ստեղնաշարի Shift+V-ով, Estuary-ի և LibreELEC Hades-ի վիդեոյի վահանակի իր կոճակով կամ նվագարկչի տվյալներից (O ստեղն), որոնք առաջարկում են այն նույնիսկ այս անջատված լինելու դեպքում։ Երբեք չի փոխում ոչ պատկերը, ոչ էլ Dolby Vision ազդանշանը և ինքնուրույն դադարում է այնտեղ, որտեղ կադրեր կարժենար։ Փակ վիճակում ոչինչ չի անում։"
+
+msgctxt "#67250"
+msgid "Hades lowers some of the light."
+msgstr "Hades-ը իջեցնում է լույսի մի մասը։"
+
+msgctxt "#67251"
+msgid "Hades raises some of the light."
+msgstr "Hades-ը բարձրացնում է լույսի մի մասը։"
+
+msgctxt "#67280"
+msgid "Measure your display with a colour meter, correct it with a 3D LUT or by hand, see test patterns, adjust films to your taste, and tell Hades the shape of your screen."
+msgstr "Չափեք ձեր էկրանը գունաչափով, ուղղեք այն 3D LUT-ով կամ ձեռքով, տեսեք փորձապատկերներ, հարմարեցրեք ֆիլմերը ձեր ճաշակին և ասեք Hades-ին ձեր էկրանի ձևը։"
+
+msgctxt "#67281"
+msgid "What this meter corrects"
+msgstr "Ինչ է ուղղում այս գունաչափը"
+
+msgctxt "#67282"
+msgid "It sees whether all the greys have the same tint, and how bright each one is: that is what it corrects. Which white and which colours your display has, it cannot say: the white hardly changes, and the colours stay as they are."
+msgstr "Այն տեսնում է, թե արդյոք բոլոր մոխրագույններն ունեն նույն երանգը և որքան պայծառ է յուրաքանչյուրը. դա է ուղղում։ Թե ձեր էկրանն ինչ սպիտակ և գույներ ունի, չի կարող ասել. սպիտակը գրեթե չի փոխվում, իսկ գույները մնում են ինչպես կան։"
+
+msgctxt "#67283"
+msgid "With a correction file (.ccmx) made for this meter and a display like yours, it corrects all of it. You can give it to Hades from its page in a browser."
+msgstr "Այս գունաչափի և ձերի նման էկրանի համար արված ուղղման ֆայլով (.ccmx) այն ուղղում է ամեն ինչ։ Կարող եք այն տալ Hades-ին նրա դիտարկիչի էջից։"
+
+msgctxt "#67284"
+msgid "It corrects greys and brightness, and takes longer than others."
+msgstr "Ուղղում է մոխրագույններն ու պայծառությունը և մյուսներից ավելի երկար է տևում։"
+
+msgctxt "#67285"
+msgid "Writes down the brightness and the black of your display. It corrects nothing."
+msgstr "Գրի է առնում ձեր էկրանի պայծառությունը և սևը։ Ոչինչ չի ուղղում։"
+
+msgctxt "#67286"
+msgid "The greys take the tint of your display's white, and shadows and lights go where they should."
+msgstr "Մոխրագույնները ստանում են ձեր էկրանի սպիտակի երանգը, իսկ ստվերներն ու լույսերը գնում են իրենց տեղը։"
+
+msgctxt "#67287"
+msgid "Against your display's own white. Its colours are not corrected."
+msgstr "Ձեր էկրանի սեփական սպիտակի համեմատ։ Նրա գույները չեն ուղղվում։"
+
+msgctxt "#67288"
+msgid "That file does not go with this meter. Choose another one, or go on without it."
+msgstr "Այդ ֆայլը չի համապատասխանում այս գունաչափին։ Ընտրեք մեկ ուրիշը կամ շարունակեք առանց դրա։"
+
+msgctxt "#67289"
+msgid "You can go on: two minutes, first with a black screen."
+msgstr "Կարող եք շարունակել. երկու րոպե, նախ սև էկրանով։"
+
+msgctxt "#67401"
+msgid "Light of this scene"
+msgstr "Այս տեսարանի լույսը"
+
+msgctxt "#67403"
+msgid "Dropped / skipped, in all"
+msgstr "Դեն նետված / բաց թողնված, ընդամենը"
+
+msgctxt "#67404"
+msgid "See every value (L1 to L255, RPU)"
+msgstr "Տեսնել բոլոր արժեքները (L1-ից L255, RPU)"
+
+msgctxt "#67407"
+msgid "Your sound"
+msgstr "Ձեր ձայնը"
+
+msgctxt "#67408"
+msgid ", as far as it has played"
+msgstr ", որքան նվագարկվել է"
+
+msgctxt "#67409"
+msgid "Pictures lost"
+msgstr "Կորած կադրեր"
+
+msgctxt "#67410"
+msgid "Ceiling"
+msgstr "Առաստաղի"
+
+msgctxt "#67411"
+msgid "equalizer"
+msgstr "հավասարիչ"
+
+msgctxt "#67412"
+msgid "room correction"
+msgstr "սենյակի ուղղում"
+
+msgctxt "#67413"
+msgid "speakers set by hand"
+msgstr "բարձրախոսները դրված ձեռքով"
+
+msgctxt "#67414"
+msgid "volume {0:s}"
+msgstr "ձայն՝ {0:s}"
+
+msgctxt "#67415"
+msgid "centre {0:s}"
+msgstr "կենտրոն՝ {0:s}"
+
+msgctxt "#67416"
+msgid "centre not at the track's level"
+msgstr "կենտրոնը ոչ թրեքի մակարդակով"
+
+msgctxt "#67417"
+msgid "compression {0:s}"
+msgstr "սեղմում՝ {0:s}"
+
+msgctxt "#67418"
+msgid "LFE added at {0:s}"
+msgstr "LFE ավելացված {0:s}-ով"
+
+msgctxt "#67419"
+msgid "stereo on every speaker"
+msgstr "ստերեո՝ բոլոր բարձրախոսներով"
+
+msgctxt "#67420"
+msgid "dialogue at 0 dB"
+msgstr "երկխոսությունը 0 dB-ով"
+
+msgctxt "#67421"
+msgid "sound {0:s} s later"
+msgstr "ձայնը {0:s} վ ավելի ուշ"
+
+msgctxt "#67422"
+msgid "sound {0:s} s earlier"
+msgstr "ձայնը {0:s} վ ավելի շուտ"
+
+msgctxt "#67423"
+msgid "Draws the light of a Dolby Vision film on the Dolby Vision page of the player information (key O): the brightest frame and the average light of each moment, from the metadata of every frame. A film on a disk of this device is drawn whole: it is read once in the background, at the lowest priority and at a bounded rate, and the result is kept for the next time. One from your network or from the internet is drawn as it plays, and nothing more is read for it."
+msgstr "Նվագարկչի տվյալների Dolby Vision էջում (O ստեղն) նկարում է Dolby Vision ֆիլմի լույսը. յուրաքանչյուր պահի ամենապայծառ կադրը և միջին լույսը՝ ամեն կադրի մետատվյալներից։ Այս սարքի սկավառակի վրայի ֆիլմը նկարվում է ամբողջությամբ. այն մեկ անգամ կարդացվում է հետին պլանում՝ ամենացածր առաջնահերթությամբ և սահմանափակ արագությամբ, և արդյունքը պահվում է հաջորդ անգամվա համար։ Ձեր ցանցի կամ ինտերնետի ֆիլմը նկարվում է նվագարկման ընթացքում, և դրա համար հավելյալ ոչինչ չի կարդացվում։"

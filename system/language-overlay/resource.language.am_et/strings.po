@@ -1595,6 +1595,18 @@ msgctxt "#13483"
 msgid "8 bit"
 msgstr "8 ቢት"
 
+msgctxt "#13484"
+msgid "Choose playlist ..."
+msgstr "የማጫወቻ ዝርዝር ይምረጡ ..."
+
+msgctxt "#13485"
+msgid "and Save"
+msgstr "እና አስቀምጥ"
+
+msgctxt "#13486"
+msgid "and Play"
+msgstr "እና አጫውት"
+
 msgctxt "#13505"
 msgid "Resample quality"
 msgstr "የ ናሙና ማስተካከያ ጥራት"
@@ -10523,6 +10535,34 @@ msgctxt "#40051"
 msgid "This playlist is still in use by another movie version and could not be reassigned."
 msgstr "ይህ የሚጫወት ዝርዝር አሁንም በ ሌላ የ ሙቪ እትም ጥቅም ላይ ነው እና እንደገና ሊመደብ አልቻለም።"
 
+msgctxt "#40052"
+msgid "Assign a playlist to this extra?"
+msgstr "ለዚህ ተጨማሪ ይዘት የማጫወቻ ዝርዝር ይመደብ?"
+
+msgctxt "#40053"
+msgid "Add an extra from this disc?"
+msgstr "ከዚህ ዲስክ ተጨማሪ ይዘት ይታከል?"
+
+msgctxt "#40054"
+msgid "Choose a playlist from this disc?"
+msgstr "ከዚህ ዲስክ የማጫወቻ ዝርዝር ይመረጥ?"
+
+msgctxt "#40055"
+msgid "This playlist already belongs to this movie."
+msgstr "ይህ የማጫወቻ ዝርዝር አስቀድሞ የዚህ ፊልም ነው።"
+
+msgctxt "#40056"
+msgid "The selected playlist is already assigned to another extra. Reassign it?"
+msgstr "የተመረጠው የማጫወቻ ዝርዝር አስቀድሞ ለሌላ ተጨማሪ ይዘት ተመድቧል። እንደገና ይመደብ?"
+
+msgctxt "#40057"
+msgid "Manage extras"
+msgstr "ተጨማሪ ይዘቶችን አስተዳድር"
+
+msgctxt "#40058"
+msgid "Add another extra from this disc?"
+msgstr "ከዚህ ዲስክ ሌላ ተጨማሪ ይዘት ይታከል?"
+
 msgctxt "#40202"
 msgid "Ignore different video versions on scan"
 msgstr "በ ማሰስ ጊዜ የተለያዩ የ ቪዲዮ እትሞችን መተው"
@@ -10710,6 +10750,78 @@ msgstr "40ኛ ዓመት የ በዓል እትም"
 msgctxt "#40436"
 msgid "50th Anniversary Edition"
 msgstr "50ኛ ዓመት የ በዓል እትም"
+
+msgctxt "#40500"
+msgid "Deleted scenes"
+msgstr "የተሰረዙ ትዕይንቶች"
+
+msgctxt "#40501"
+msgid "Music videos"
+msgstr "የሙዚቃ ቪዲዮዎች"
+
+msgctxt "#40502"
+msgid "Sing-alongs"
+msgstr "አብረው የሚዘምሩባቸው"
+
+msgctxt "#40503"
+msgid "Trailers"
+msgstr "ትሬይለሮች"
+
+msgctxt "#40504"
+msgid "Commercials"
+msgstr "ማስታወቂያዎች"
+
+msgctxt "#40505"
+msgid "Promos"
+msgstr "ማስተዋወቂያዎች"
+
+msgctxt "#40506"
+msgid "Behind the scenes"
+msgstr "ከመድረክ ጀርባ"
+
+msgctxt "#40507"
+msgid "Cast"
+msgstr "ተዋናዮች"
+
+msgctxt "#40508"
+msgid "Play all"
+msgstr "ሁሉንም አጫውት"
+
+msgctxt "#40700"
+msgid "Deleted scene: {0:s}"
+msgstr "የተሰረዘ ትዕይንት፦ {0:s}"
+
+msgctxt "#40701"
+msgid "Music video: {0:s}"
+msgstr "የሙዚቃ ቪዲዮ፦ {0:s}"
+
+msgctxt "#40702"
+msgid "Sing-along: {0:s}"
+msgstr "አብሮ የሚዘመር፦ {0:s}"
+
+msgctxt "#40703"
+msgid "Trailer: {0:s}"
+msgstr "ትሬይለር፦ {0:s}"
+
+msgctxt "#40704"
+msgid "Commercial: {0:s}"
+msgstr "ማስታወቂያ፦ {0:s}"
+
+msgctxt "#40705"
+msgid "Promo: {0:s}"
+msgstr "ማስተዋወቂያ፦ {0:s}"
+
+msgctxt "#40706"
+msgid "Behind the scenes: {0:s}"
+msgstr "ከመድረክ ጀርባ፦ {0:s}"
+
+msgctxt "#40707"
+msgid "Cast: {0:s}"
+msgstr "ተዋናዮች፦ {0:s}"
+
+msgctxt "#40708"
+msgid "{0:s} (play all)"
+msgstr "{0:s} (ሁሉንም አጫውት)"
 
 msgctxt "#40801"
 msgid "Confirm file deletion"
@@ -10938,6 +11050,106 @@ msgstr "ሁለቱም በዚህ ቪዲዮ ላይ ተመሳሳይ ምስል ይሰ
 msgctxt "#65938"
 msgid "The video is as it was before."
 msgstr "ቪዲዮው እንደበፊቱ ነው።"
+
+msgctxt "#66000"
+msgid "Show on Home"
+msgstr "በመነሻ ማያ ላይ አሳይ"
+
+msgctxt "#66001"
+msgid "Remove from Home"
+msgstr "ከመነሻ ማያ አስወግድ"
+
+msgctxt "#66002"
+msgid "Use in Hades search"
+msgstr "በ Hades ፍለጋ ውስጥ ተጠቀም"
+
+msgctxt "#66003"
+msgid "Stop using in Hades search"
+msgstr "በ Hades ፍለጋ ውስጥ መጠቀም አቁም"
+
+msgctxt "#66004"
+msgid "Use this folder"
+msgstr "ይህን ፎልደር ተጠቀም"
+
+msgctxt "#66005"
+msgid "Show a folder of an add-on on Home"
+msgstr "የአንድ ተጨማሪን ፎልደር በመነሻ ማያ ላይ አሳይ"
+
+msgctxt "#66006"
+msgid "Use an add-on in Hades search"
+msgstr "አንድ ተጨማሪን በ Hades ፍለጋ ውስጥ ተጠቀም"
+
+msgctxt "#66007"
+msgid "Row of titles"
+msgstr "የርዕሶች ረድፍ"
+
+msgctxt "#66008"
+msgid "Shortcut"
+msgstr "አቋራጭ"
+
+msgctxt "#66009"
+msgid "The add-on is taking longer than usual"
+msgstr "ተጨማሪው ከተለመደው በላይ እየወሰደ ነው"
+
+msgctxt "#66010"
+msgid "The add-on did not answer"
+msgstr "ተጨማሪው ምላሽ አልሰጠም"
+
+msgctxt "#66011"
+msgid "There is nothing here now"
+msgstr "አሁን እዚህ ምንም የለም"
+
+msgctxt "#66012"
+msgid "Removed"
+msgstr "ተወግዷል"
+
+msgctxt "#66013"
+msgid "Search in the add-on"
+msgstr "በተጨማሪው ውስጥ ፈልግ"
+
+msgctxt "#66014"
+msgid "See all"
+msgstr "ሁሉንም ተመልከት"
+
+msgctxt "#66015"
+msgid "Try again"
+msgstr "እንደገና ሞክር"
+
+msgctxt "#66016"
+msgid "The first search opens in the add-on. The next ones show their results here."
+msgstr "የመጀመሪያው ፍለጋ በተጨማሪው ውስጥ ይከፈታል። ቀጣዮቹ ውጤታቸውን እዚህ ያሳያሉ።"
+
+msgctxt "#66017"
+msgid "This folder has no search box. It only opens."
+msgstr "ይህ ፎልደር የፍለጋ ሳጥን የለውም። የሚከፈት ብቻ ነው።"
+
+msgctxt "#66018"
+msgid "This folder asks what to search. Add it to Hades search instead."
+msgstr "ይህ ፎልደር ምን እንደሚፈለግ ይጠይቃል። ይልቁንስ ወደ Hades ፍለጋ ያክሉት።"
+
+msgctxt "#66019"
+msgid "Choose the entry that asks what to search"
+msgstr "ምን እንደሚፈለግ የሚጠይቀውን ግቤት ይምረጡ"
+
+msgctxt "#66020"
+msgid "It could not be saved"
+msgstr "ማስቀመጥ አልተቻለም"
+
+msgctxt "#66021"
+msgid "Added to Home"
+msgstr "ወደ መነሻ ማያ ታክሏል"
+
+msgctxt "#66022"
+msgid "Added to Hades search"
+msgstr "ወደ Hades ፍለጋ ታክሏል"
+
+msgctxt "#66050"
+msgid "Play the clip of moving photos"
+msgstr "የሚንቀሳቀሱ ፎቶዎችን አጭር ቪዲዮ አጫውት"
+
+msgctxt "#66051"
+msgid "Many phones save a clip of a few seconds with a photo (Live Photo, Motion Photo). When you look at your photos one by one, the clip plays once, with its sound. A slideshow shows the photo only. When disabled, the clip never plays, and the video of a Live Photo is listed beside its photo."
+msgstr "ብዙ ስልኮች ከፎቶ ጋር የጥቂት ሰከንዶች አጭር ቪዲዮ ያስቀምጣሉ (Live Photo፣ Motion Photo)። ፎቶዎችዎን አንድ በአንድ ሲመለከቱ፣ አጭሩ ቪዲዮ ከነድምፁ አንድ ጊዜ ይጫወታል። የስላይድ ትርዒት ፎቶውን ብቻ ያሳያል። ሲሰናከል፣ አጭሩ ቪዲዮ በፍጹም አይጫወትም፣ የ Live Photo ቪዲዮም ከፎቶው አጠገብ ይዘረዘራል።"
 
 msgctxt "#66100"
 msgid "This device"
@@ -11219,6 +11431,3006 @@ msgctxt "#66262"
 msgid "Which system? Hades stays in {0} s"
 msgstr "የትኛው ሥርዓት? Hades በ{0} ሰ ውስጥ ይቀጥላል"
 
+msgctxt "#66300"
+msgid "Hades in your browser"
+msgstr "Hades በአሳሽዎ ውስጥ"
+
+msgctxt "#66301"
+msgid "Controls this TV from a phone, a tablet or a computer with its browser, without installing anything. Nobody gets in until you let them in here. While it is on, this system answers on port 8420 of your home network; while it is off, nothing does. With the firewall set to Public, no phone can reach it."
+msgstr "ምንም ሳይጭኑ፣ ይህን ቲቪ ከስልክ፣ ከታብሌት ወይም ከኮምፒውተር በአሳሹ ይቆጣጠራል። እዚህ እርስዎ ካላስገቡት ማንም አይገባም። በርቶ ሳለ ይህ ሲስተም በቤት አውታረ መረብዎ ፖርት 8420 ላይ ምላሽ ይሰጣል፤ ጠፍቶ ሳለ ምንም ምላሽ አይሰጥም። ፋየርዎሉ ወደ ሕዝባዊ ከተሰናዳ ምንም ስልክ ሊደርስበት አይችልም።"
+
+msgctxt "#66302"
+msgid "Let a phone in"
+msgstr "ስልክ አስገባ"
+
+msgctxt "#66303"
+msgid "Shows a code for the phone's camera, and then asks here what that phone may do. You can take the permission away at any time."
+msgstr "ለስልኩ ካሜራ ኮድ ያሳያል፣ ከዚያም ያ ስልክ ምን ማድረግ እንደሚችል እዚህ ይጠይቃል። ፈቃዱን በማንኛውም ጊዜ መውሰድ ይችላሉ።"
+
+msgctxt "#66304"
+msgid "Phones that can control this TV"
+msgstr "ይህን ቲቪ መቆጣጠር የሚችሉ ስልኮች"
+
+msgctxt "#66305"
+msgid "What each phone may do, its name and when it was last used. One that you remove can do nothing from that moment."
+msgstr "እያንዳንዱ ስልክ ምን ማድረግ እንደሚችል፣ ስሙ እና መጨረሻ መቼ እንደተጠቀመ። ያስወገዱት ከዚያች ቅጽበት ጀምሮ ምንም ማድረግ አይችልም።"
+
+msgctxt "#66306"
+msgid "Hades in your browser could not be turned on"
+msgstr "Hades በአሳሽዎ ውስጥን ማብራት አልተቻለም"
+
+msgctxt "#66307"
+msgid "The part of the system that answers phones did not start. Restart the system and try again; the log of Kodi says why."
+msgstr "ስልኮችን የሚመልሰው የሲስተሙ ክፍል አልጀመረም። ሲስተሙን እንደገና ያስጀምሩና እንደገና ይሞክሩ፤ ምክንያቱ በ Kodi ምዝግብ ማስታወሻ ውስጥ አለ።"
+
+msgctxt "#66308"
+msgid "Point the camera of your phone at the code"
+msgstr "የስልክዎን ካሜራ ወደ ኮዱ ያነጣጥሩ"
+
+msgctxt "#66309"
+msgid "Or write this address in its browser:"
+msgstr "ወይም ይህን አድራሻ በአሳሹ ውስጥ ይጻፉ፦"
+
+msgctxt "#66310"
+msgid "Time left:"
+msgstr "የቀረው ጊዜ፦"
+
+msgctxt "#66311"
+msgid "This PC has no network. Connect it to the one of your phone first."
+msgstr "ይህ ፒሲ አውታረ መረብ የለውም። መጀመሪያ ስልክዎ ካለበት አውታረ መረብ ጋር ያገናኙት።"
+
+msgctxt "#66312"
+msgid "Guest"
+msgstr "እንግዳ"
+
+msgctxt "#66313"
+msgid "Remote control"
+msgstr "ሪሞት መቆጣጠሪያ"
+
+msgctxt "#66314"
+msgid "Picture and sound"
+msgstr "ምስል እና ድምፅ"
+
+msgctxt "#66315"
+msgid "Administer"
+msgstr "ማስተዳደር"
+
+msgctxt "#66316"
+msgid "Only for today. Sees what is playing, pauses it, changes the volume and proposes a film."
+msgstr "ለዛሬ ብቻ። እየተጫወተ ያለውን ያያል፣ ያቆማል፣ የድምፅ መጠኑን ይቀይራል፣ ፊልምም ይጠቁማል።"
+
+msgctxt "#66317"
+msgid "Uses the whole TV: moves around it, plays, searches and writes. It does not get into the settings or set up add-ons."
+msgstr "ሙሉ ቲቪውን ይጠቀማል፦ ይዘዋወራል፣ ያጫውታል፣ ይፈልጋል፣ ይጽፋል። ወደ ማሰናጃዎች አይገባም፣ ተጨማሪዎችንም አያሰናዳም።"
+
+msgctxt "#66318"
+msgid "The same as the remote control, and it also adjusts the picture and the sound."
+msgstr "እንደ ሪሞት መቆጣጠሪያው ሆኖ፣ ምስሉንና ድምፁንም ያስተካክላል።"
+
+msgctxt "#66319"
+msgid "All of it, and also the settings, the add-ons and the files. Only for your own phone."
+msgstr "ሁሉንም፣ ማሰናጃዎችን፣ ተጨማሪዎችንና ፋይሎችንም ጨምሮ። ለራስዎ ስልክ ብቻ።"
+
+msgctxt "#66320"
+msgid "{0:s} wants to control this TV"
+msgstr "{0:s} ይህን ቲቪ መቆጣጠር ይፈልጋል"
+
+msgctxt "#66321"
+msgid "A phone"
+msgstr "ስልክ"
+
+msgctxt "#66322"
+msgid "The phone has to show this same number. If it does not, say no."
+msgstr "ስልኩ ይህንኑ ቁጥር ማሳየት አለበት። ካላሳየ አይ ይበሉ።"
+
+msgctxt "#66323"
+msgid "No, do not let it in"
+msgstr "አይ፣ አታስገባው"
+
+msgctxt "#66324"
+msgid "{0:s} can now control this TV"
+msgstr "{0:s} አሁን ይህን ቲቪ መቆጣጠር ይችላል"
+
+msgctxt "#66325"
+msgid "To change what it may do, or to take it away: Settings > Services > Control > Phones that can control this TV"
+msgstr "ምን ማድረግ እንደሚችል ለመለወጥ ወይም ፈቃዱን ለመውሰድ፦ ማሰናጃዎች > ግልጋሎቶች > መቆጣጠሪያ > ይህን ቲቪ መቆጣጠር የሚችሉ ስልኮች"
+
+msgctxt "#66326"
+msgid "No phone got in: the time ran out, or the phone went away"
+msgstr "ምንም ስልክ አልገባም፦ ጊዜው አልቋል፣ ወይም ስልኩ ሄዷል"
+
+msgctxt "#66327"
+msgid "Another code"
+msgstr "ሌላ ኮድ"
+
+msgctxt "#66328"
+msgid "This phone wrote the address instead of reading the code: compare the number well."
+msgstr "ይህ ስልክ ኮዱን ከማንበብ ይልቅ አድራሻውን ጽፏል፦ ቁጥሩን በደንብ ያመሳክሩ።"
+
+msgctxt "#66329"
+msgid "No phone can control this TV yet"
+msgstr "እስካሁን ይህን ቲቪ መቆጣጠር የሚችል ስልክ የለም"
+
+msgctxt "#66330"
+msgid "What it may do"
+msgstr "ምን ማድረግ ይችላል"
+
+msgctxt "#66332"
+msgid "Remove this phone"
+msgstr "ይህን ስልክ አስወግድ"
+
+msgctxt "#66333"
+msgid "Remove all of them"
+msgstr "ሁሉንም አስወግድ"
+
+msgctxt "#66334"
+msgid "last used {0:s}"
+msgstr "መጨረሻ የተጠቀመው {0:s}"
+
+msgctxt "#66336"
+msgid "until {0:s}"
+msgstr "እስከ {0:s}"
+
+msgctxt "#66337"
+msgid "It can do nothing until you let it in again"
+msgstr "እንደገና እስኪያስገቡት ድረስ ምንም ማድረግ አይችልም"
+
+msgctxt "#66338"
+msgid "None of them will be able to control this TV until you let them in again."
+msgstr "እንደገና እስኪያስገቧቸው ድረስ አንዳቸውም ይህን ቲቪ መቆጣጠር አይችሉም።"
+
+msgctxt "#66339"
+msgid "Nothing changes, and that phone cannot do anything."
+msgstr "ምንም አይለወጥም፣ ያ ስልክም ምንም ማድረግ አይችልም።"
+
+msgctxt "#66340"
+msgid "This phone may not install or set up add-ons"
+msgstr "ይህ ስልክ ተጨማሪዎችን መጫን ወይም ማሰናዳት አይችልም"
+
+msgctxt "#66341"
+msgid "That permission can only be given on the TV, with its remote control"
+msgstr "ያ ፈቃድ ሊሰጥ የሚችለው በቲቪው ላይ፣ በሪሞት መቆጣጠሪያው ብቻ ነው"
+
+msgctxt "#66342"
+msgid "Does the picture look right?"
+msgstr "ምስሉ ትክክል ይመስላል?"
+
+msgctxt "#66343"
+msgid "If nobody says so in 15 seconds, it goes back to how it was."
+msgstr "በ15 ሰከንድ ውስጥ ማንም ካልተናገረ፣ ወደ ነበረበት ይመለሳል።"
+
+msgctxt "#66344"
+msgid "It looks right"
+msgstr "ትክክል ይመስላል"
+
+msgctxt "#66345"
+msgid "Go back"
+msgstr "ወደ ኋላ ተመለስ"
+
+msgctxt "#66346"
+msgid "The PC goes to sleep in a minute. To keep watching, press any key of the remote control."
+msgstr "ፒሲው በአንድ ደቂቃ ውስጥ ወደ እንቅልፍ ይሄዳል። መመልከቱን ለመቀጠል የሪሞት መቆጣጠሪያውን ማንኛውንም ቁልፍ ይጫኑ።"
+
+msgctxt "#66347"
+msgid "It stays on"
+msgstr "እንደበራ ይቆያል"
+
+msgctxt "#66348"
+msgid "Continue watching"
+msgstr "መመልከትን መቀጠያ"
+
+msgctxt "#66349"
+msgid "{0:s} proposes"
+msgstr "{0:s} ይጠቁማል"
+
+msgctxt "#66350"
+msgid "Being tried from Hades in your browser"
+msgstr "ከ Hades በአሳሽዎ ውስጥ እየተሞከረ ነው"
+
+msgctxt "#66351"
+msgid "{1:s} asks that {0:s} may administer this TV: the settings, the add-ons and the files too. Do you allow it?"
+msgstr "{1:s} {0:s} ይህን ቲቪ እንዲያስተዳድር፣ ማሰናጃዎችን፣ ተጨማሪዎችንና ፋይሎችንም ጨምሮ፣ ይጠይቃል። ይፈቅዳሉ?"
+
+msgctxt "#66352"
+msgid "{0:s} asks to install LibreELEC Hades {1:s}. It is downloaded, and then the PC restarts. Install it now?"
+msgstr "{0:s} LibreELEC Hades {1:s} እንዲጫን ይጠይቃል። ይወርዳል፣ ከዚያም ፒሲው እንደገና ይጀምራል። አሁን ይጫን?"
+
+msgctxt "#66353"
+msgid "{0:s} asks for a key for home automation, {1:s}. Whoever has it can do the few things chosen on that phone, and nothing else. Do you allow it?"
+msgstr "{0:s} ለቤት አውቶሜሽን ቁልፍ ይጠይቃል፣ {1:s}። ቁልፉን የያዘ በዚያ ስልክ ላይ የተመረጡትን ጥቂት ነገሮች ማድረግ ይችላል፣ ሌላ ምንም አይችልም። ይፈቅዳሉ?"
+
+msgctxt "#66354"
+msgid "{0:s} is on"
+msgstr "{0:s} በርቷል"
+
+msgctxt "#66355"
+msgid "A key for home automation"
+msgstr "ለቤት አውቶሜሽን ቁልፍ"
+
+msgctxt "#66356"
+msgid "Remove {0:s}? What uses it will not be able to do anything on this TV."
+msgstr "{0:s} ይወገድ? የሚጠቀምበት ማንኛውም ነገር በዚህ ቲቪ ላይ ምንም ማድረግ አይችልም።"
+
+msgctxt "#66357"
+msgid "They can do nothing until you let them in again"
+msgstr "እንደገና እስኪያስገቧቸው ድረስ ምንም ማድረግ አይችሉም"
+
+msgctxt "#66358"
+msgid "Picture mode"
+msgstr "የምስል ዘዴ"
+
+msgctxt "#66359"
+msgid "Light output"
+msgstr "የብርሃን ውጤት"
+
+msgctxt "#66360"
+msgid "Laser power, by number"
+msgstr "የሌዘር ኃይል፣ በቁጥር"
+
+msgctxt "#66361"
+msgid "Dynamic light control"
+msgstr "ተለዋዋጭ የብርሃን ቁጥጥር"
+
+msgctxt "#66362"
+msgid "Automatic aperture"
+msgstr "ራስ-ሰር አፐርቸር"
+
+msgctxt "#66363"
+msgid "Deep Black"
+msgstr "Deep Black"
+
+msgctxt "#66364"
+msgid "Clear Black"
+msgstr "Clear Black"
+
+msgctxt "#66365"
+msgid "Gamma"
+msgstr "ጋማ"
+
+msgctxt "#66366"
+msgid "Gamma correction"
+msgstr "የጋማ እርማት"
+
+msgctxt "#66367"
+msgid "Colour temperature"
+msgstr "የቀለም ሙቀት"
+
+msgctxt "#66368"
+msgid "Colour profile"
+msgstr "የቀለም ፕሮፋይል"
+
+msgctxt "#66369"
+msgid "HDR level"
+msgstr "የ HDR ደረጃ"
+
+msgctxt "#66370"
+msgid "HDR processing"
+msgstr "የ HDR ማቀነባበሪያ"
+
+msgctxt "#66371"
+msgid "Type of content"
+msgstr "የይዘት አይነት"
+
+msgctxt "#66372"
+msgid "Auto Tone Mapping"
+msgstr "Auto Tone Mapping"
+
+msgctxt "#66373"
+msgid "Theater Optimizer"
+msgstr "Theater Optimizer"
+
+msgctxt "#66374"
+msgid "Theater Optimizer, level"
+msgstr "Theater Optimizer፣ ደረጃ"
+
+msgctxt "#66375"
+msgid "e-shift (more pixels)"
+msgstr "e-shift (ተጨማሪ ፒክሰሎች)"
+
+msgctxt "#66376"
+msgid "Graphic Mode"
+msgstr "Graphic Mode"
+
+msgctxt "#66377"
+msgid "Clear Motion Drive"
+msgstr "Clear Motion Drive"
+
+msgctxt "#66378"
+msgid "Low latency"
+msgstr "ዝቅተኛ መዘግየት"
+
+msgctxt "#66379"
+msgid "Input level"
+msgstr "የግብዓት ደረጃ"
+
+msgctxt "#66380"
+msgid "Mask the edges"
+msgstr "ጠርዞቹን ሸፍን"
+
+msgctxt "#66381"
+msgid "Anamorphic mode"
+msgstr "አናሞርፊክ ዘዴ"
+
+msgctxt "#66382"
+msgid "Lens lock"
+msgstr "የሌንስ መቆለፊያ"
+
+msgctxt "#66383"
+msgid "Lens test pattern"
+msgstr "የሌንስ መሞከሪያ ንድፍ"
+
+msgctxt "#66384"
+msgid "Hours of its light"
+msgstr "የብርሃኑ ሰዓታት"
+
+msgctxt "#66385"
+msgid "Position of the aperture"
+msgstr "የአፐርቸር ቦታ"
+
+msgctxt "#66386"
+msgid "On"
+msgstr "በርቷል"
+
+msgctxt "#66387"
+msgid "Low"
+msgstr "ዝቅተኛ"
+
+msgctxt "#66388"
+msgid "Medium"
+msgstr "መካከለኛ"
+
+msgctxt "#66389"
+msgid "High"
+msgstr "ከፍተኛ"
+
+msgctxt "#66390"
+msgid "Normal"
+msgstr "መደበኛ"
+
+msgctxt "#66391"
+msgid "Automatic"
+msgstr "በራሱ"
+
+msgctxt "#66392"
+msgid "Balanced"
+msgstr "የተመጣጠነ"
+
+msgctxt "#66393"
+msgid "Standard"
+msgstr "ስታንዳርድ"
+
+msgctxt "#66394"
+msgid "Fixed"
+msgstr "ቋሚ"
+
+msgctxt "#66395"
+msgid "Frame by frame"
+msgstr "ፍሬም በፍሬም"
+
+msgctxt "#66396"
+msgid "Scene by scene"
+msgstr "ትዕይንት በትዕይንት"
+
+msgctxt "#66397"
+msgid "Menus"
+msgstr "ምናሌዎች"
+
+msgctxt "#66398"
+msgid "This projector does not have that."
+msgstr "ይህ ፕሮጀክተር ያ የለውም።"
+
+msgctxt "#66399"
+msgid "The lens is locked here. Unlock it first."
+msgstr "ሌንሱ እዚህ ተቆልፏል። መጀመሪያ ይክፈቱት።"
+
+msgctxt "#66400"
+msgid "The projector is off."
+msgstr "ፕሮጀክተሩ ጠፍቷል።"
+
+msgctxt "#66401"
+msgid "The projector is warming up or cooling down. It takes this once it is done."
+msgstr "ፕሮጀክተሩ እየሞቀ ወይም እየቀዘቀዘ ነው። ሲጨርስ ይህን ይቀበላል።"
+
+msgctxt "#66402"
+msgid "The projector is still busy with what you asked before."
+msgstr "ፕሮጀክተሩ ቀደም ብለው በጠየቁት ነገር አሁንም ተጠምዷል።"
+
+msgctxt "#66403"
+msgid "The projector did not take it. It may not be available with this picture mode, or somebody has its menu open."
+msgstr "ፕሮጀክተሩ አልተቀበለውም። በዚህ የምስል ዘዴ ላይገኝ ይችላል፣ ወይም የሆነ ሰው የእሱን ምናሌ ከፍቶታል።"
+
+msgctxt "#66404"
+msgid "The projector did not answer."
+msgstr "ፕሮጀክተሩ ምላሽ አልሰጠም።"
+
+msgctxt "#66405"
+msgid "Projector controls"
+msgstr "የፕሮጀክተር መቆጣጠሪያዎች"
+
+msgctxt "#66406"
+msgid "Its light, aperture, gamma, colour, lens memories, the hours of its light and the signal that it says it receives, and which of these settings go with each kind of film. Only what your projector answers to is shown. These change the projector itself, not the picture of Hades."
+msgstr "ብርሃኑ፣ አፐርቸሩ፣ ጋማው፣ ቀለሙ፣ የሌንስ ማህደረ ትውስታዎቹ፣ የብርሃኑ ሰዓታት እና እቀበለዋለሁ የሚለው ምልክት፣ እንዲሁም ከእነዚህ ማሰናጃዎች የትኞቹ ከእያንዳንዱ የፊልም አይነት ጋር እንደሚሄዱ። ፕሮጀክተርዎ የሚመልሰው ብቻ ይታያል። እነዚህ የሚለውጡት ፕሮጀክተሩን ራሱን እንጂ የ Hades ምስልን አይደለም።"
+
+msgctxt "#66407"
+msgid "By kind of film"
+msgstr "በፊልም አይነት"
+
+msgctxt "#66408"
+msgid "Leave it as it is"
+msgstr "እንዳለ ተወው"
+
+msgctxt "#66409"
+msgid "Lens memories"
+msgstr "የሌንስ ማህደረ ትውስታዎች"
+
+msgctxt "#66410"
+msgid "Turn on the projector"
+msgstr "ፕሮጀክተሩን አብራ"
+
+msgctxt "#66411"
+msgid "Turn off the projector"
+msgstr "ፕሮጀክተሩን አጥፋ"
+
+msgctxt "#66412"
+msgid "Turn it off now? It cools down for a while, and can be turned on again once it has."
+msgstr "አሁን ይጥፋ? ለተወሰነ ጊዜ ይቀዘቅዛል፣ ከቀዘቀዘ በኋላም እንደገና ማብራት ይቻላል።"
+
+msgctxt "#66413"
+msgid "Asking the projector..."
+msgstr "ፕሮጀክተሩን በመጠየቅ ላይ..."
+
+msgctxt "#66414"
+msgid "Signal it receives"
+msgstr "የሚቀበለው ምልክት"
+
+msgctxt "#66415"
+msgid "Turn off the projector too? Hades did not turn it on. It stays on if you say nothing."
+msgstr "ፕሮጀክተሩም ይጥፋ? ያበራው Hades አይደለም። ምንም ካላሉ እንደበራ ይቆያል።"
+
+msgctxt "#66416"
+msgid "{0} h"
+msgstr "{0} ሰ"
+
+msgctxt "#66417"
+msgid "Its light has {0} hours."
+msgstr "ብርሃኑ {0} ሰዓታት አሉት።"
+
+msgctxt "#66418"
+msgid "Its light has {0} hours, close to the {1} that you entered."
+msgstr "ብርሃኑ {0} ሰዓታት አሉት፣ እርስዎ ካስገቡት {1} ጋር ተቃርቧል።"
+
+msgctxt "#66419"
+msgid "Its light has {0} hours: it has reached the {1} that you entered."
+msgstr "ብርሃኑ {0} ሰዓታት አሉት፦ እርስዎ ያስገቡት {1} ላይ ደርሷል።"
+
+msgctxt "#66420"
+msgid "Turn it on with the PC"
+msgstr "ከፒሲው ጋር አብራው"
+
+msgctxt "#66421"
+msgid "Turns on the projector when Hades starts, or wakes from sleep. One that is on already is left as it is. The projector must answer to the network in standby: many have a setting for it."
+msgstr "Hades ሲጀምር ወይም ከእንቅልፍ ሲነቃ ፕሮጀክተሩን ያበራል። አስቀድሞ የበራ እንዳለ ይተዋል። ፕሮጀክተሩ በ standby ውስጥ ለአውታረ መረቡ ምላሽ መስጠት አለበት፦ ብዙዎቹ ለዚህ ማሰናጃ አላቸው።"
+
+msgctxt "#66422"
+msgid "Turn it off with the PC"
+msgstr "ከፒሲው ጋር አጥፋው"
+
+msgctxt "#66423"
+msgid "Turns off the projector when you turn off the PC from Hades, or put it to sleep; not when you restart it. If it was not Hades that turned the projector on, it asks at the TV first, and without an answer the projector stays on. The PC waits some seconds for it, and turns off anyway."
+msgstr "ፒሲውን ከ Hades ሲያጠፉ ወይም ሲያስተኙት ፕሮጀክተሩን ያጠፋል፤ እንደገና ሲያስጀምሩት ግን አያጠፋም። ፕሮጀክተሩን ያበራው Hades ካልሆነ መጀመሪያ በቲቪው ላይ ይጠይቃል፣ ምላሽ ከሌለም ፕሮጀክተሩ እንደበራ ይቆያል። ፒሲው ለጥቂት ሰከንዶች ይጠብቀዋል፣ ከዚያም ለማንኛውም ይጠፋል።"
+
+msgctxt "#66424"
+msgid "Notices of the hours of its light"
+msgstr "ስለ ብርሃኑ ሰዓታት ማሳወቂያዎች"
+
+msgctxt "#66425"
+msgid "Asks the projector for the hours of its lamp or laser now and then, while no video plays, and says so every 500 hours, and near the limit below if you write one."
+msgstr "ምንም ቪዲዮ በማይጫወትበት ጊዜ አልፎ አልፎ የፕሮጀክተሩን የመብራት ወይም የሌዘር ሰዓታት ይጠይቃል፣ በየ500 ሰዓቱም ይነግራል፣ ከታች ገደብ ከጻፉም ወደ ገደቡ ሲቃረብ።"
+
+msgctxt "#66426"
+msgid "Limit of hours"
+msgstr "የሰዓታት ገደብ"
+
+msgctxt "#66427"
+msgid "The hours at which you want to be told that it is time for a new lamp, as the manual of your projector says. Hades does not know them: enter them here. It tells you 100 hours before, and again when it gets there."
+msgstr "የፕሮጀክተርዎ መመሪያ መጽሐፍ እንደሚለው፣ አዲስ መብራት የሚያስፈልግበት ጊዜ መድረሱ እንዲነገርዎ የሚፈልጉበት የሰዓት ብዛት። Hades አያውቀውም፦ እዚህ ያስገቡት። 100 ሰዓት ሲቀር ይነግርዎታል፣ እዚያ ሲደርስም እንደገና።"
+
+msgctxt "#66428"
+msgid "{0} projector: {1}"
+msgstr "{0} ፕሮጀክተር፦ {1}"
+
+msgctxt "#66429"
+msgid "It does not say"
+msgstr "አይናገርም"
+
+msgctxt "#66430"
+msgid "{0} (not with this picture mode)"
+msgstr "{0} (በዚህ የምስል ዘዴ አይሆንም)"
+
+msgctxt "#66431"
+msgid "Light"
+msgstr "ብርሃን"
+
+msgctxt "#66432"
+msgid "Picture"
+msgstr "ምስል"
+
+msgctxt "#66433"
+msgid "Lens"
+msgstr "ሌንስ"
+
+msgctxt "#66434"
+msgid "On and off"
+msgstr "ማብራት እና ማጥፋት"
+
+msgctxt "#66435"
+msgid "Change it with the shape of the film"
+msgstr "ከፊልሙ ቅርጽ ጋር ቀይረው"
+
+msgctxt "#66436"
+msgid "Hades sets the lens memory that you chose for each shape in Settings > System > Projector."
+msgstr "Hades በማሰናጃዎች > ስርአት > ፕሮጀክተር ውስጥ ለእያንዳንዱ ቅርጽ የመረጡትን የሌንስ ማህደረ ትውስታ ያሰናዳል።"
+
+msgctxt "#66437"
+msgid "Move it by hand"
+msgstr "በእጅ አንቀሳቅሰው"
+
+msgctxt "#66438"
+msgid "Locked until you turn this on, so that nobody moves the lens by accident. It locks itself again two minutes after the last step."
+msgstr "ማንም ሌንሱን በስህተት እንዳያንቀሳቅስ ይህን እስኪያበሩ ድረስ ተቆልፏል። ከመጨረሻው እርምጃ ከሁለት ደቂቃ በኋላ ራሱን እንደገና ይቆልፋል።"
+
+msgctxt "#66439"
+msgid "A film is playing, and the picture will move on the screen. Your lens memories stay as they are until you save them in the projector. Unlock the lens?"
+msgstr "ፊልም እየተጫወተ ነው፣ ምስሉም በስክሪኑ ላይ ይንቀሳቀሳል። በፕሮጀክተሩ ውስጥ እስኪያስቀምጧቸው ድረስ የሌንስ ማህደረ ትውስታዎችዎ እንዳሉ ይቆያሉ። ሌንሱ ይከፈት?"
+
+msgctxt "#66440"
+msgid "Focus"
+msgstr "ትኩረት (focus)"
+
+msgctxt "#66441"
+msgid "Nearer or farther"
+msgstr "ቅርብ ወይም ሩቅ"
+
+msgctxt "#66442"
+msgid "Size of the picture"
+msgstr "የምስሉ መጠን"
+
+msgctxt "#66443"
+msgid "Smaller or larger"
+msgstr "አነስ ወይም ተለቅ"
+
+msgctxt "#66444"
+msgid "Vertical position"
+msgstr "ቀጥ ያለ ቦታ"
+
+msgctxt "#66445"
+msgid "Down or up"
+msgstr "ወደ ታች ወይም ወደ ላይ"
+
+msgctxt "#66446"
+msgid "Horizontal position"
+msgstr "አግድም ቦታ"
+
+msgctxt "#66447"
+msgid "Left or right"
+msgstr "ወደ ግራ ወይም ወደ ቀኝ"
+
+msgctxt "#66448"
+msgid "Left and right move the lens one step at once. Hold the button and it goes on."
+msgstr "ግራ እና ቀኝ ሌንሱን በአንድ ጊዜ አንድ እርምጃ ያንቀሳቅሳሉ። ቁልፉን ተጭነው ከያዙ ይቀጥላል።"
+
+msgctxt "#66449"
+msgid "Hades sets it by itself when a film of this kind begins. What says «Leave it as it is» stays as the projector has it."
+msgstr "የዚህ አይነት ፊልም ሲጀምር Hades ራሱ ያሰናዳዋል። «እንዳለ ተወው» የሚለው ፕሮጀክተሩ እንዳለው ይቆያል።"
+
+msgctxt "#66480"
+msgid "Configure how interface sounds are handled, such as menu navigation and important notifications. The sounds that a Blu-ray disc has for its own menu are played with the disc, unless this is \"Never\" or the audio of the disc goes out in passthrough, which nothing can be mixed into."
+msgstr "እንደ ምናሌ አሰሳ እና አስፈላጊ ማሳወቂያዎች ያሉ የገጽታ ድምጾች እንዴት እንደሚስተናገዱ ያዋቅሩ። የBlu-ray ዲስክ ለራሱ ምናሌ ያለው ድምፅ፣ ይህ «በፍጹም» ካልሆነ ወይም የዲስኩ ድምፅ በpassthrough ካልወጣ (ምንም ሊቀላቀልበት ስለማይችል) በስተቀር፣ ከዲስኩ ጋር ይጫወታል።"
+
+msgctxt "#66481"
+msgid "Show on {0}"
+msgstr "በ {0} ላይ አሳይ"
+
+msgctxt "#66482"
+msgid "Switch display"
+msgstr "ማሳያ ቀይር"
+
+msgctxt "#66483"
+msgid "The picture is on {0} now. Do you see it well? Without an answer it goes back to {1} in {2} seconds."
+msgstr "ምስሉ አሁን በ {0} ላይ ነው። በደንብ ይታይዎታል? ምላሽ ከሌለ በ{2} ሰከንድ ውስጥ ወደ {1} ይመለሳል።"
+
+msgctxt "#66484"
+msgid "No other display is connected to the graphics card in use."
+msgstr "ጥቅም ላይ ካለው ግራፊክስ ካርድ ጋር የተገናኘ ሌላ ማሳያ የለም።"
+
+msgctxt "#66485"
+msgid "{0} did not take the picture. It stays on {1}."
+msgstr "{0} ምስሉን አልተቀበለም። በ {1} ላይ ይቆያል።"
+
+msgctxt "#66486"
+msgid "Nobody answered on {0}, so the picture is back on {1}."
+msgstr "በ {0} ላይ ማንም አልመለሰም፣ ስለዚህ ምስሉ ወደ {1} ተመልሷል።"
+
+msgctxt "#66487"
+msgid "What is on the screen now stays on this display. A film can switch while it plays, once it has left the menu of its disc."
+msgstr "አሁን በስክሪኑ ላይ ያለው በዚህ ማሳያ ላይ ይቆያል። ፊልም ከዲስኩ ምናሌ ከወጣ በኋላ እየተጫወተ ሊቀየር ይችላል።"
+
+msgctxt "#66488"
+msgid "A video in 3D stays on its display. Turn 3D off first, then switch."
+msgstr "በ3D ያለ ቪዲዮ በማሳያው ላይ ይቆያል። መጀመሪያ 3Dን ያጥፉ፣ ከዚያ ይቀይሩ።"
+
+msgctxt "#66520"
+msgid "Smooth the bands of 8-bit SDR videos"
+msgstr "የ8-ቢት SDR ቪዲዮዎችን የቀለም መስመሮች አለስልስ"
+
+msgctxt "#66521"
+msgid "Skies, fog and dark walls of SDR videos often show steps of colour: 8 bits have few values, and compression loses some more. Automatic: Hades finds the flat areas with steps and fills in the values between them, never more than half a step away from what the video carries, so detail and grain stay as they are. It works where the screen receives 10 bits, or 8 bits with dither, and it stops by itself if the graphics cannot keep up. HDR videos and native Dolby Vision are never touched."
+msgstr "የSDR ቪዲዮዎች ሰማይ፣ ጉም እና ጨለማ ግድግዳዎች ብዙ ጊዜ የቀለም ደረጃዎችን ያሳያሉ፦ 8 ቢት ጥቂት እሴቶች ብቻ አሉት፣ መጭመቅ ደግሞ ጥቂት ተጨማሪ ያጠፋል። በራሱ፦ Hades ደረጃ ያላቸውን ለስላሳ ቦታዎች ያገኝና በመካከላቸው ያሉትን እሴቶች ይሞላል፣ ቪዲዮው ከያዘው ከግማሽ ደረጃ በላይ ሳይርቅ፣ ስለዚህ ዝርዝሩና ግሬኑ እንዳሉ ይቆያሉ። ስክሪኑ 10 ቢት ወይም 8 ቢት ከ dither ጋር በሚቀበልበት ይሠራል፣ ግራፊክሱ መከተል ካልቻለም ራሱን ያቆማል። የHDR ቪዲዮዎችና ቀጥተኛ Dolby Vision በፍጹም አይነኩም።"
+
+msgctxt "#66522"
+msgid "Cleaner colour edges"
+msgstr "ንጹህ የቀለም ጠርዞች"
+
+msgctxt "#66523"
+msgid "Most videos store their colour at half the size of the picture, and enlarging it can leave a faint line of another colour along the edge of saturated objects and text. On: that line is taken out, and nothing else changes; fabrics, textures and thin coloured lines stay as sharp. Dolby Vision is not touched: its specification says how its colour is enlarged. Turn it off only to compare."
+msgstr "አብዛኞቹ ቪዲዮዎች ቀለማቸውን በምስሉ ግማሽ መጠን ያስቀምጣሉ፣ እሱን ማስፋትም በደማቅ ቀለም ነገሮችና ጽሑፎች ጠርዝ ላይ የሌላ ቀለም ቀጭን መስመር ሊተው ይችላል። በርቶ ሳለ፦ ያ መስመር ይወገዳል፣ ሌላ ምንም አይለወጥም፤ ጨርቆች፣ ሸካራዎችና ቀጫጭን ባለቀለም መስመሮች እንደተሳሉ ይቆያሉ። Dolby Vision አይነካም፦ ዝርዝር መግለጫው ቀለሙ እንዴት እንደሚሰፋ ይናገራል። ለማነጻጸር ብቻ ያጥፉት።"
+
+msgctxt "#66524"
+msgid "Sharpness"
+msgstr "ሹልነት"
+
+msgctxt "#66525"
+msgid "Strengthens the fine detail once the picture has the size of the screen. 0 is the picture as the video has it; with a video of the same size as the screen, any other value moves away from the original. It puts no halos around edges, and it does nothing in native Dolby Vision. It stops by itself if the graphics cannot keep up."
+msgstr "ምስሉ የስክሪኑን መጠን ከያዘ በኋላ ጥቃቅን ዝርዝሮችን ያጠናክራል። 0 ቪዲዮው ያለው ምስል ነው፤ ከስክሪኑ ጋር እኩል መጠን ባለው ቪዲዮ፣ ሌላ ማንኛውም እሴት ከዋናው ያርቃል። በጠርዞች ዙሪያ የብርሃን ቀለበት አያኖርም፣ በቀጥተኛ Dolby Vision ውስጥም ምንም አያደርግም። ግራፊክሱ መከተል ካልቻለ ራሱን ያቆማል።"
+
+msgctxt "#66526"
+msgid "With a picture stretched to fill the screen, the middle keeps a more natural shape and the sides stretch more. Not for native Dolby Vision, nor for videos whose tones Hades maps to the display."
+msgstr "ምስሉ ስክሪኑን እንዲሞላ ሲወጠር፣ መሃሉ ይበልጥ ተፈጥሯዊ ቅርጽ ይይዛል፣ ጎኖቹ ደግሞ ይበልጥ ይወጠራሉ። ለቀጥተኛ Dolby Vision አይደለም፣ Hades ቶናቸውን ወደ ማሳያው ለሚያስማማቸው ቪዲዮዎችም አይደለም።"
+
+msgctxt "#66527"
+msgid "SDR"
+msgstr "SDR"
+
+msgctxt "#66528"
+msgid "Bands"
+msgstr "የቀለም መስመሮች"
+
+msgctxt "#66529"
+msgid "Colour edges"
+msgstr "የቀለም ጠርዞች"
+
+msgctxt "#66530"
+msgid "Stretch"
+msgstr "መወጠር"
+
+msgctxt "#66531"
+msgid "Smoothed"
+msgstr "ለስልሷል"
+
+msgctxt "#66532"
+msgid "As they are: 8 bits, no dither"
+msgstr "እንዳለ፦ 8 ቢት፣ ያለ dither"
+
+msgctxt "#66533"
+msgid "Off: slow graphics"
+msgstr "ጠፍቷል፦ ዝግ ያለ ግራፊክስ"
+
+msgctxt "#66534"
+msgid "Not on this GPU"
+msgstr "በዚህ GPU ላይ የለም"
+
+msgctxt "#66535"
+msgid "As they are: interlaced"
+msgstr "እንዳለ፦ ኢንተርሌስድ"
+
+msgctxt "#66536"
+msgid "Cleaned"
+msgstr "ጸድቷል"
+
+msgctxt "#66537"
+msgid "More at the sides"
+msgstr "በጎኖቹ የበለጠ"
+
+msgctxt "#66538"
+msgid "Not in native Dolby Vision"
+msgstr "በቀጥተኛ Dolby Vision ውስጥ የለም"
+
+msgctxt "#66539"
+msgid "Steps of colour in skies and dark walls. An 8-bit video has too few values for them; Hades fills in the ones between, never more than half a step away from the video."
+msgstr "በሰማይና በጨለማ ግድግዳዎች ላይ የቀለም ደረጃዎች። 8-ቢት ቪዲዮ ለእነሱ በጣም ጥቂት እሴቶች አሉት፤ Hades በመካከል ያሉትን ይሞላል፣ ከቪዲዮው ከግማሽ ደረጃ በላይ ሳይርቅ።"
+
+msgctxt "#66540"
+msgid "Most videos carry their colour at half the size. Enlarging it can leave a faint line along strong edges; here it is taken out, and the detail stays."
+msgstr "አብዛኞቹ ቪዲዮዎች ቀለማቸውን በግማሽ መጠን ይይዛሉ። እሱን ማስፋት በጠንካራ ጠርዞች ላይ ቀጭን መስመር ሊተው ይችላል፤ እዚህ ይወገዳል፣ ዝርዝሩም ይቀራል።"
+
+msgctxt "#66541"
+msgid "How much the fine detail is strengthened after the picture is enlarged. 0 is the picture as the video has it."
+msgstr "ምስሉ ከሰፋ በኋላ ጥቃቅን ዝርዝሮች ምን ያህል እንደሚጠናከሩ። 0 ቪዲዮው ያለው ምስል ነው።"
+
+msgctxt "#66560"
+msgid "Room correction"
+msgstr "የክፍል እርማት"
+
+msgctxt "#66561"
+msgid "Makes up for what your room does to the sound, with a file made with a microphone."
+msgstr "በማይክሮፎን በተሠራ ፋይል፣ ክፍልዎ በድምፁ ላይ የሚያደርገውን ያካክሳል።"
+
+msgctxt "#66562"
+msgid "Load a correction from a file"
+msgstr "እርማትን ከፋይል ጫን"
+
+msgctxt "#66563"
+msgid "A WAV file from REW, or a text file for Convolver"
+msgstr "ከREW የመጣ WAV ፋይል፣ ወይም ለConvolver የጽሑፍ ፋይል"
+
+msgctxt "#66564"
+msgid "Turn on room correction"
+msgstr "የክፍል እርማትን አብራ"
+
+msgctxt "#66565"
+msgid "Turn off room correction"
+msgstr "የክፍል እርማትን አጥፋ"
+
+msgctxt "#66566"
+msgid "View the current correction"
+msgstr "የአሁኑን እርማት ተመልከት"
+
+msgctxt "#66567"
+msgid "Remove the correction"
+msgstr "እርማቱን አስወግድ"
+
+msgctxt "#66568"
+msgid "What do I need to make one?"
+msgstr "አንድ ለመሥራት ምን ያስፈልገኛል?"
+
+msgctxt "#66569"
+msgid "A measurement microphone and REW, a free program for your computer. REW measures your room, makes the filters and exports them as a WAV file. Copy it to a USB drive and load it here. To go back, turn the correction off or remove it, and the sound is as before."
+msgstr "የመለኪያ ማይክሮፎን እና REW፣ ለኮምፒውተርዎ ነጻ ፕሮግራም። REW ክፍልዎን ይለካል፣ ማጣሪያዎቹን ይሠራና እንደ WAV ፋይል ይልካቸዋል። ወደ USB ድራይቭ ይቅዱትና እዚህ ይጫኑት። ለመመለስ እርማቱን ያጥፉት ወይም ያስወግዱት፣ ድምፁም እንደ ቀድሞው ይሆናል።"
+
+msgctxt "#66570"
+msgid "Use this correction"
+msgstr "ይህን እርማት ተጠቀም"
+
+msgctxt "#66571"
+msgid "Everything plays {0} dB lower, so that nothing gets louder than before."
+msgstr "ከበፊቱ የሚጮህ ነገር እንዳይኖር ሁሉም ነገር በ{0} dB ዝቅ ብሎ ይጫወታል።"
+
+msgctxt "#66572"
+msgid "Filter of {0} points at {1} kHz"
+msgstr "{0} ነጥቦች ያሉት ማጣሪያ በ{1} kHz"
+
+msgctxt "#66573"
+msgid "Plays as it is"
+msgstr "እንዳለ ይጫወታል"
+
+msgctxt "#66574"
+msgid "Adds {0} ms of delay"
+msgstr "{0} ms መዘግየት ይጨምራል"
+
+msgctxt "#66575"
+msgid "Made for {0}"
+msgstr "ለ{0} የተሠራ"
+
+msgctxt "#66576"
+msgid "This file cannot be read. Choose one on a local drive, up to 64 MB."
+msgstr "ይህ ፋይል ሊነበብ አይችልም። በአካባቢያዊ ድራይቭ ላይ ያለ እስከ 64 MB የሆነ ይምረጡ።"
+
+msgctxt "#66577"
+msgid "The filters are longer than {0} seconds. Export shorter ones."
+msgstr "ማጣሪያዎቹ ከ{0} ሰከንድ ይረዝማሉ። አጠር ያሉ ይላኩ።"
+
+msgctxt "#66578"
+msgid "This kind of WAV file cannot be used. Export it from REW as 32-bit float."
+msgstr "የዚህ አይነት WAV ፋይል ጥቅም ላይ ሊውል አይችልም። ከREW እንደ 32-ቢት float ይላኩት።"
+
+msgctxt "#66579"
+msgid "The file is incomplete or damaged. Export it again."
+msgstr "ፋይሉ ያልተሟላ ወይም የተበላሸ ነው። እንደገና ይላኩት።"
+
+msgctxt "#66580"
+msgid "This file is silent: there is no filter in it."
+msgstr "ይህ ፋይል ድምፅ የለውም፦ ውስጡ ማጣሪያ የለም።"
+
+msgctxt "#66581"
+msgid "It is not clear which speaker each channel is for. Use a WAV file with 1, 2, 6 or 8 channels."
+msgstr "እያንዳንዱ ቻናል ለየትኛው ድምፅ ማጉያ እንደሆነ ግልጽ አይደለም። 1፣ 2፣ 6 ወይም 8 ቻናሎች ያሉት WAV ፋይል ይጠቀሙ።"
+
+msgctxt "#66582"
+msgid "Check line {0} of the file."
+msgstr "የፋይሉን መስመር {0} ይፈትሹ።"
+
+msgctxt "#66583"
+msgid "The file {0}, named on line {1}, is missing or cannot be used. Keep it in the same folder."
+msgstr "በመስመር {1} ላይ የተጠቀሰው ፋይል {0} የለም ወይም ጥቅም ላይ ሊውል አይችልም። በዚያው ፎልደር ውስጥ ያቆዩት።"
+
+msgctxt "#66584"
+msgid "This file has no filter for the speakers of this output."
+msgstr "ይህ ፋይል ለዚህ ውጤት ድምፅ ማጉያዎች ማጣሪያ የለውም።"
+
+msgctxt "#66585"
+msgid "At {0} kHz it needs more than this PC can give, so the sound plays without it. Try a shorter filter."
+msgstr "በ{0} kHz ይህ ፒሲ ሊሰጥ ከሚችለው በላይ ይፈልጋል፣ ስለዚህ ድምፁ ያለ እሱ ይጫወታል። አጠር ያለ ማጣሪያ ይሞክሩ።"
+
+msgctxt "#66586"
+msgid "It is now off, because this PC could not keep up with it. Try a shorter filter."
+msgstr "ይህ ፒሲ ሊከተለው ስላልቻለ አሁን ጠፍቷል። አጠር ያለ ማጣሪያ ይሞክሩ።"
+
+msgctxt "#66587"
+msgid "The sound stays in step with the picture"
+msgstr "ድምፁ ከምስሉ ጋር እኩል ይሄዳል"
+
+msgctxt "#66588"
+msgid "Other sample rates are converted from these"
+msgstr "ሌሎች የናሙና ፍጥነቶች ከእነዚህ ይለወጣሉ"
+
+msgctxt "#66589"
+msgid "With the sound of: {0}"
+msgstr "ከ {0} ድምፅ ጋር"
+
+msgctxt "#66590"
+msgid "Dolby Vision at 1080p"
+msgstr "Dolby Vision በ1080p"
+
+msgctxt "#66591"
+msgid "For a display or a connection that has Dolby Vision but no 4K mode at the rate of the video: the video goes out as Dolby Vision at 1920x1080. Where there is a 4K mode, it is used, as always. When you turn this on, a test pattern plays for a few seconds and you are asked whether you see it well. If the screen stays dark, do nothing: everything goes back by itself and this stays off. Your Yes is kept for this display only. It has not been tried on a real display yet."
+msgstr "Dolby Vision ላለው ነገር ግን በቪዲዮው ፍጥነት 4K ሁነታ ለሌለው ማሳያ ወይም ግንኙነት፦ ቪዲዮው በ1920x1080 እንደ Dolby Vision ይወጣል። 4K ሁነታ ባለበት እንደ ሁልጊዜው ጥቅም ላይ ይውላል። ይህን ሲያበሩ የሙከራ ንድፍ ለጥቂት ሰከንዶች ይጫወታል፣ በደንብ ይታይዎት እንደሆነም ይጠየቃሉ። ስክሪኑ ጨለማ ከቆየ ምንም አያድርጉ፦ ሁሉም ነገር ራሱ ይመለሳል፣ ይህም ጠፍቶ ይቆያል። የእርስዎ አዎ የሚቀመጠው ለዚህ ማሳያ ብቻ ነው። እስካሁን በእውነተኛ ማሳያ ላይ አልተሞከረም።"
+
+msgctxt "#66592"
+msgid "A Dolby Vision test pattern will play at 1080p for a few seconds.[CR][CR]If you see it with its colours right, choose Yes when asked. If the screen stays dark or the colours look wrong, do nothing: everything goes back by itself."
+msgstr "የDolby Vision የሙከራ ንድፍ በ1080p ለጥቂት ሰከንዶች ይጫወታል።[CR][CR]ቀለሞቹ ትክክል ሆነው ካዩት፣ ሲጠየቁ አዎ ይምረጡ። ስክሪኑ ጨለማ ከቆየ ወይም ቀለሞቹ የተሳሳቱ ከመሰሉ ምንም አያድርጉ፦ ሁሉም ነገር ራሱ ይመለሳል።"
+
+msgctxt "#66593"
+msgid "Setting up Dolby Vision at 1080p. The screen may go dark for a moment: the picture comes back by itself."
+msgstr "Dolby Vision በ1080p በማሰናዳት ላይ። ስክሪኑ ለአፍታ ሊጨልም ይችላል፦ ምስሉ ራሱ ይመለሳል።"
+
+msgctxt "#66594"
+msgid "Do you see the test pattern, with its colours right?[CR]Yes keeps Dolby Vision at 1080p on for this display. Without an answer, everything goes back in 15 seconds."
+msgstr "የሙከራ ንድፉ ከትክክለኛ ቀለሞቹ ጋር ይታይዎታል?[CR]አዎ ካሉ Dolby Vision በ1080p ለዚህ ማሳያ በርቶ ይቆያል። ምላሽ ከሌለ በ15 ሰከንድ ውስጥ ሁሉም ነገር ይመለሳል።"
+
+msgctxt "#66595"
+msgid "Dolby Vision at 1080p is on for this display"
+msgstr "Dolby Vision በ1080p ለዚህ ማሳያ በርቷል"
+
+msgctxt "#66596"
+msgid "It stays off, and everything is as before"
+msgstr "ጠፍቶ ይቆያል፣ ሁሉም ነገርም እንደ ቀድሞው ነው"
+
+msgctxt "#66597"
+msgid "This TV input is not offering standard Dolby Vision now, which is the kind that goes out at 1080p. On many TVs it comes back when the input leaves its game mode. Then turn this on again."
+msgstr "ይህ የቲቪ ግብዓት አሁን በ1080p የሚወጣውን ስታንዳርድ Dolby Vision እያቀረበ አይደለም። በብዙ ቲቪዎች ግብዓቱ ከጨዋታ ሁነታ ሲወጣ ተመልሶ ይመጣል። ከዚያ ይህን እንደገና ያብሩ።"
+
+msgctxt "#66598"
+msgid "There is no 1080p mode to use now. If the whitelist (Settings > System > Display) has modes chosen, add the 1080p ones to it and turn this on again."
+msgstr "አሁን ጥቅም ላይ ሊውል የሚችል 1080p ሁነታ የለም። የተፈቀዱ ዝርዝር (ማሰናጃዎች > ስርአት > ማሳያ) የተመረጡ ሁነታዎች ካሉት የ1080p ያሉትን ይጨምሩበትና ይህን እንደገና ያብሩ።"
+
+msgctxt "#66599"
+msgid "Dolby Vision at 1080p did not go out this time (the player information says: {0}). Everything is as before, and the log says more."
+msgstr "በዚህ ጊዜ Dolby Vision በ1080p አልወጣም (የማጫወቻ መረጃው፦ {0})። ሁሉም ነገር እንደ ቀድሞው ነው፣ ምዝግብ ማስታወሻውም የበለጠ ይናገራል።"
+
+msgctxt "#66600"
+msgid "HDR10+ over DisplayPort"
+msgstr "HDR10+ በDisplayPort"
+
+msgctxt "#66601"
+msgid "For a TV that takes HDR10+ and is connected through an adapter, a USB-C hub or the HDMI port of a mini PC: HDR10+ videos go out with their metadata for each scene. Without this they go out as HDR10, as always. When you turn this on, a test pattern plays for a few seconds and you are asked whether you see it well. If the screen stays dark, do nothing: everything goes back by itself and this stays off. Your Yes is kept for this display only. It has not been tried on a real display yet."
+msgstr "HDR10+ ለሚቀበልና በአስማሚ፣ በUSB-C ሀብ ወይም በሚኒ ፒሲ HDMI ፖርት ለተገናኘ ቲቪ፦ የHDR10+ ቪዲዮዎች ለእያንዳንዱ ትዕይንት ካለው ሜታዳታ ጋር ይወጣሉ። ያለዚህ እንደ ሁልጊዜው እንደ HDR10 ይወጣሉ። ይህን ሲያበሩ የሙከራ ንድፍ ለጥቂት ሰከንዶች ይጫወታል፣ በደንብ ይታይዎት እንደሆነም ይጠየቃሉ። ስክሪኑ ጨለማ ከቆየ ምንም አያድርጉ፦ ሁሉም ነገር ራሱ ይመለሳል፣ ይህም ጠፍቶ ይቆያል። የእርስዎ አዎ የሚቀመጠው ለዚህ ማሳያ ብቻ ነው። እስካሁን በእውነተኛ ማሳያ ላይ አልተሞከረም።"
+
+msgctxt "#66602"
+msgid "An HDR10+ test pattern will play for a few seconds.[CR][CR]If you see it with its colours right, choose Yes when asked. If the screen stays dark or the colours look wrong, do nothing: everything goes back by itself."
+msgstr "የHDR10+ የሙከራ ንድፍ ለጥቂት ሰከንዶች ይጫወታል።[CR][CR]ቀለሞቹ ትክክል ሆነው ካዩት፣ ሲጠየቁ አዎ ይምረጡ። ስክሪኑ ጨለማ ከቆየ ወይም ቀለሞቹ የተሳሳቱ ከመሰሉ ምንም አያድርጉ፦ ሁሉም ነገር ራሱ ይመለሳል።"
+
+msgctxt "#66603"
+msgid "Setting up HDR10+. The screen may go dark for a moment: the picture comes back by itself."
+msgstr "HDR10+ በማሰናዳት ላይ። ስክሪኑ ለአፍታ ሊጨልም ይችላል፦ ምስሉ ራሱ ይመለሳል።"
+
+msgctxt "#66604"
+msgid "Do you see the test pattern, with its colours right? If your TV shows the kind of signal, it should say HDR10+.[CR]Yes keeps HDR10+ on for this display. Without an answer, everything goes back in 15 seconds."
+msgstr "የሙከራ ንድፉ ከትክክለኛ ቀለሞቹ ጋር ይታይዎታል? ቲቪዎ የምልክቱን አይነት የሚያሳይ ከሆነ HDR10+ ማለት አለበት።[CR]አዎ ካሉ HDR10+ ለዚህ ማሳያ በርቶ ይቆያል። ምላሽ ከሌለ በ15 ሰከንድ ውስጥ ሁሉም ነገር ይመለሳል።"
+
+msgctxt "#66605"
+msgid "HDR10+ is on for this display"
+msgstr "HDR10+ ለዚህ ማሳያ በርቷል"
+
+msgctxt "#66606"
+msgid "The test pattern went out as HDR10, without HDR10+, so there was nothing to judge. This stays off and your HDR videos look as before. Reason, for a report: {:s}"
+msgstr "የሙከራ ንድፉ ያለ HDR10+ እንደ HDR10 ወጥቷል፣ ስለዚህ የሚመዘን ነገር አልነበረም። ይህ ጠፍቶ ይቆያል፣ የHDR ቪዲዮዎችዎም እንደ ቀድሞው ይታያሉ። ለሪፖርት ምክንያቱ፦ {:s}"
+
+msgctxt "#66607"
+msgid "This connection sends HDR10+ by itself, or the display does not say now that it takes it. Your HDR videos go on as they are."
+msgstr "ይህ ግንኙነት HDR10+ን ራሱ ይልካል፣ ወይም ማሳያው አሁን እንደሚቀበለው አይናገርም። የHDR ቪዲዮዎችዎ እንዳሉ ይቀጥላሉ።"
+
+msgctxt "#66608"
+msgid "Try Dolby Vision on this display"
+msgstr "Dolby Visionን በዚህ ማሳያ ላይ ሞክር"
+
+msgctxt "#66609"
+msgid "Your display says that it has Dolby Vision, in a form that LibreELEC Hades does not know yet. This sends it the standard form, which it may well show. When you turn this on, a test pattern plays for a few seconds and you are asked whether you see it well. If the screen stays dark, do nothing: everything goes back by itself and this stays off. Your Yes is kept for this display only, and Dolby Vision videos then go out as Dolby Vision, up to 4K at 30 Hz. It has not been tried on a real display yet."
+msgstr "ማሳያዎ LibreELEC Hades እስካሁን በማያውቀው መልክ Dolby Vision አለኝ ይላል። ይህ ስታንዳርዱን መልክ ይልክለታል፣ እሱም ምናልባት በደንብ ያሳየዋል። ይህን ሲያበሩ የሙከራ ንድፍ ለጥቂት ሰከንዶች ይጫወታል፣ በደንብ ይታይዎት እንደሆነም ይጠየቃሉ። ስክሪኑ ጨለማ ከቆየ ምንም አያድርጉ፦ ሁሉም ነገር ራሱ ይመለሳል፣ ይህም ጠፍቶ ይቆያል። የእርስዎ አዎ የሚቀመጠው ለዚህ ማሳያ ብቻ ነው፣ ከዚያም የDolby Vision ቪዲዮዎች እስከ 4K በ30 Hz እንደ Dolby Vision ይወጣሉ። እስካሁን በእውነተኛ ማሳያ ላይ አልተሞከረም።"
+
+msgctxt "#66610"
+msgid "A Dolby Vision test pattern will play on this display for a few seconds.[CR][CR]If you see it with its colours right, choose Yes when asked. If the screen stays dark or the colours look wrong, do nothing: everything goes back by itself."
+msgstr "የDolby Vision የሙከራ ንድፍ በዚህ ማሳያ ላይ ለጥቂት ሰከንዶች ይጫወታል።[CR][CR]ቀለሞቹ ትክክል ሆነው ካዩት፣ ሲጠየቁ አዎ ይምረጡ። ስክሪኑ ጨለማ ከቆየ ወይም ቀለሞቹ የተሳሳቱ ከመሰሉ ምንም አያድርጉ፦ ሁሉም ነገር ራሱ ይመለሳል።"
+
+msgctxt "#66611"
+msgid "Setting up Dolby Vision. The screen may go dark for a moment: the picture comes back by itself."
+msgstr "Dolby Vision በማሰናዳት ላይ። ስክሪኑ ለአፍታ ሊጨልም ይችላል፦ ምስሉ ራሱ ይመለሳል።"
+
+msgctxt "#66612"
+msgid "Do you see the test pattern, with its colours right? If your TV shows the kind of signal, it should say Dolby Vision.[CR]Yes keeps Dolby Vision on for this display. Without an answer, everything goes back in 15 seconds."
+msgstr "የሙከራ ንድፉ ከትክክለኛ ቀለሞቹ ጋር ይታይዎታል? ቲቪዎ የምልክቱን አይነት የሚያሳይ ከሆነ Dolby Vision ማለት አለበት።[CR]አዎ ካሉ Dolby Vision ለዚህ ማሳያ በርቶ ይቆያል። ምላሽ ከሌለ በ15 ሰከንድ ውስጥ ሁሉም ነገር ይመለሳል።"
+
+msgctxt "#66613"
+msgid "Dolby Vision is on for this display"
+msgstr "Dolby Vision ለዚህ ማሳያ በርቷል"
+
+msgctxt "#66614"
+msgid "Dolby Vision did not go out this time (the player information says: {0}). Everything is as before, and the log says more."
+msgstr "በዚህ ጊዜ Dolby Vision አልወጣም (የማጫወቻ መረጃው፦ {0})። ሁሉም ነገር እንደ ቀድሞው ነው፣ ምዝግብ ማስታወሻውም የበለጠ ይናገራል።"
+
+msgctxt "#66615"
+msgid "There is nothing to try now: this display already gets the Dolby Vision that it says it takes, or native Dolby Vision output is off. Your videos go on as they are."
+msgstr "አሁን የሚሞከር ነገር የለም፦ ይህ ማሳያ እቀበላለሁ የሚለውን Dolby Vision አስቀድሞ ያገኛል፣ ወይም የቀጥተኛ Dolby Vision ውጤት ጠፍቷል። ቪዲዮዎችዎ እንዳሉ ይቀጥላሉ።"
+
+msgctxt "#66616"
+msgid "It works. Do you want to save a short report, so that a later version of LibreELEC Hades can know displays like yours by itself?[CR][CR]It says the maker and the model of the display, what the display declares of Dolby Vision, your graphics driver and that you saw the pattern. It has no serial number and nothing about you. Nothing is sent: it is a file that you see next, and you decide whether to share it."
+msgstr "ይሠራል። ወደፊት የሚመጣ የLibreELEC Hades ስሪት እንደ እርስዎ ያሉ ማሳያዎችን ራሱ እንዲያውቅ አጭር ሪፖርት ማስቀመጥ ይፈልጋሉ?[CR][CR]የማሳያውን አምራችና ሞዴል፣ ማሳያው ስለ Dolby Vision የሚያውጀውን፣ የግራፊክስ ድራይቨርዎን እና ንድፉን ማየትዎን ይናገራል። ተከታታይ ቁጥርም ሆነ ስለ እርስዎ ምንም የለውም። ምንም አይላክም፦ ቀጥሎ የሚያዩት ፋይል ነው፣ ለማጋራትም እርስዎ ይወስናሉ።"
+
 msgctxt "#66630"
 msgid "It is still in use and was not removed"
 msgstr "አሁንም በጥቅም ላይ ስለሆነ አልተወገደም"
+
+msgctxt "#66631"
+msgid "There is room for {0:d} folders on Home and in Hades search. Remove one to add another."
+msgstr "በመነሻ ማያ እና በ Hades ፍለጋ ላይ ለ{0:d} ፎልደሮች ቦታ አለ። ሌላ ለመጨመር አንዱን ያስወግዱ።"
+
+msgctxt "#66634"
+msgid "HDR10, not HDR10+"
+msgstr "HDR10 እንጂ HDR10+ አይደለም"
+
+msgctxt "#66635"
+msgid "This display has no HDR10+, so it gets the HDR10 picture that the film also carries."
+msgstr "ይህ ማሳያ HDR10+ የለውም፣ ስለዚህ ፊልሙ ከሚይዘው ጋር ያለውን የHDR10 ምስል ያገኛል።"
+
+msgctxt "#66636"
+msgid "This output of the PC does not send HDR10+, so the display gets the HDR10 picture that the film also carries."
+msgstr "የፒሲው ይህ ውጤት HDR10+ አይልክም፣ ስለዚህ ማሳያው ፊልሙ ከሚይዘው ጋር ያለውን የHDR10 ምስል ያገኛል።"
+
+msgctxt "#66637"
+msgid "HDR10+ is off on DisplayPort outputs, the one behind the HDMI port of many mini PCs included: the display gets HDR10."
+msgstr "በDisplayPort ውጤቶች ላይ፣ በብዙ ሚኒ ፒሲዎች HDMI ፖርት ጀርባ ያለውንም ጨምሮ፣ HDR10+ ጠፍቷል፦ ማሳያው HDR10 ያገኛል።"
+
+msgctxt "#66638"
+msgid "NVIDIA graphics do not send HDR10+ with a 3D picture, so the display gets the HDR10 picture that the film also carries."
+msgstr "የNVIDIA ግራፊክስ HDR10+ን ከ3D ምስል ጋር አይልክም፣ ስለዚህ ማሳያው ፊልሙ ከሚይዘው ጋር ያለውን የHDR10 ምስል ያገኛል።"
+
+msgctxt "#66639"
+msgid "This film has a later version of HDR10+ than this display, which gets the HDR10 picture that the film also carries."
+msgstr "ይህ ፊልም ከዚህ ማሳያ የኋለኛ የHDR10+ ስሪት አለው፣ ማሳያውም ፊልሙ ከሚይዘው ጋር ያለውን የHDR10 ምስል ያገኛል።"
+
+msgctxt "#66640"
+msgid "This display takes Dolby Vision, which can carry the brightness data of each scene: \"Play HDR10+ videos as Dolby Vision\"."
+msgstr "ይህ ማሳያ Dolby Visionን ይቀበላል፣ እሱም የእያንዳንዱን ትዕይንት የብሩህነት መረጃ መያዝ ይችላል፦ «HDR10+ ቪዲዮዎችን እንደ Dolby Vision አጫውት»።"
+
+msgctxt "#66641"
+msgid "You can try it: \"HDR10+ over DisplayPort\" in Settings > System > Display (Expert level)."
+msgstr "መሞከር ይችላሉ፦ በማሰናጃዎች > ስርአት > ማሳያ (የባለሙያ ደረጃ) ውስጥ «HDR10+ በDisplayPort»።"
+
+msgctxt "#66650"
+msgid "Equalizer for {0}"
+msgstr "ለ {0} ድምፅ ማመጣጠኛ"
+
+msgctxt "#66651"
+msgid "General equalizer"
+msgstr "አጠቃላይ ድምፅ ማመጣጠኛ"
+
+msgctxt "#66652"
+msgid "Use a separate equalizer for {0}"
+msgstr "ለ {0} የተለየ ድምፅ ማመጣጠኛ ተጠቀም"
+
+msgctxt "#66653"
+msgid "Go back to the general equalizer"
+msgstr "ወደ አጠቃላዩ ድምፅ ማመጣጠኛ ተመለስ"
+
+msgctxt "#66654"
+msgid "{0} will use the general equalizer again. Its separate one will be deleted."
+msgstr "{0} አጠቃላዩን ድምፅ ማመጣጠኛ እንደገና ይጠቀማል። የተለየው ይሰረዛል።"
+
+msgctxt "#66655"
+msgid "Use these filters"
+msgstr "እነዚህን ማጣሪያዎች ተጠቀም"
+
+msgctxt "#66656"
+msgid "Import filters for {0}"
+msgstr "ለ {0} ማጣሪያዎችን አስገባ"
+
+msgctxt "#66657"
+msgid "Filters: {0}   Preamp: {1} dB"
+msgstr "ማጣሪያዎች፦ {0}   Preamp፦ {1} dB"
+
+msgctxt "#66658"
+msgid "The subwoofer channel plays 10 dB louder (the usual way)"
+msgstr "የሰብዎፈር ቻናል 10 dB ጮክ ብሎ ይጫወታል (የተለመደው መንገድ)"
+
+msgctxt "#66659"
+msgid "This output has no subwoofer, so every speaker keeps its bass."
+msgstr "ይህ ውጤት ሰብዎፈር የለውም፣ ስለዚህ እያንዳንዱ ድምፅ ማጉያ ባሱን ይይዛል።"
+
+msgctxt "#66660"
+msgid "Show picture-in-picture commentary"
+msgstr "picture-in-picture ማብራሪያን አሳይ"
+
+msgctxt "#66661"
+msgid "Some Blu-ray discs have a commentary with video: a small window over the film, with its own sound. You turn it on in the menu of the disc, or with the commentary button of the video controls. When off, the film plays without it. The change applies to the next disc that you play."
+msgstr "አንዳንድ የBlu-ray ዲስኮች ቪዲዮ ያለው ማብራሪያ አላቸው፦ በፊልሙ ላይ ያለ ትንሽ መስኮት፣ የራሱ ድምፅ ያለው። በዲስኩ ምናሌ ወይም በቪዲዮ መቆጣጠሪያዎች የማብራሪያ ቁልፍ ያበሩታል። ሲጠፋ ፊልሙ ያለ እሱ ይጫወታል። ለውጡ ቀጥሎ በሚያጫውቱት ዲስክ ላይ ይሠራል።"
+
+msgctxt "#66662"
+msgid "Decode the film's sound to hear the commentary"
+msgstr "ማብራሪያውን ለመስማት የፊልሙን ድምፅ ዲኮድ አድርግ"
+
+msgctxt "#66663"
+msgid "For receivers and sound bars that get the film's sound untouched (passthrough). When on, that sound is decoded here while a commentary is on, so that you hear both, and it goes untouched again when the commentary ends. When off, it always goes untouched, and only the window of the commentary is shown."
+msgstr "የፊልሙን ድምፅ ሳይነካ (passthrough) ለሚቀበሉ ሪሲቨሮችና ሳውንድ ባሮች። ሲበራ፣ ማብራሪያ በሚበራበት ጊዜ ያ ድምፅ እዚህ ዲኮድ ይደረጋል፣ ስለዚህ ሁለቱንም ይሰማሉ፣ ማብራሪያው ሲያበቃም እንደገና ሳይነካ ይሄዳል። ሲጠፋ ሁልጊዜ ሳይነካ ይሄዳል፣ የማብራሪያው መስኮት ብቻ ይታያል።"
+
+msgctxt "#66664"
+msgid "Commentary"
+msgstr "ማብራሪያ"
+
+msgctxt "#66665"
+msgid "To hear it: Settings > Player > Discs"
+msgstr "ለመስማት፦ ማሰናጃዎች > ማጫወቻ > ዲስኮች"
+
+msgctxt "#66666"
+msgid "Commentary: no sound"
+msgstr "ማብራሪያ፦ ድምፅ የለም"
+
+msgctxt "#66667"
+msgid "Picture-in-picture commentary"
+msgstr "Picture-in-picture ማብራሪያ"
+
+msgctxt "#66668"
+msgid "{0:d} of {1:d}"
+msgstr "{0:d} ከ {1:d}"
+
+msgctxt "#66669"
+msgid "Window and sound"
+msgstr "መስኮት እና ድምፅ"
+
+msgctxt "#66670"
+msgid "Window"
+msgstr "መስኮት"
+
+msgctxt "#66671"
+msgid "Sound"
+msgstr "ድምፅ"
+
+msgctxt "#66672"
+msgid "Window, no sound (passthrough)"
+msgstr "መስኮት፣ ድምፅ የለም (passthrough)"
+
+msgctxt "#66673"
+msgid "Sound only (to keep the film smooth)"
+msgstr "ድምፅ ብቻ (ፊልሙ ለስላሳ እንዲሆን)"
+
+msgctxt "#66674"
+msgid "There is none at this point of the disc"
+msgstr "በዲስኩ በዚህ ቦታ ላይ ምንም የለም"
+
+msgctxt "#66675"
+msgid "Not allowed at this point of the disc"
+msgstr "በዲስኩ በዚህ ቦታ ላይ አይፈቀድም"
+
+msgctxt "#66676"
+msgid "Turn it on: Settings > Player > Discs"
+msgstr "አብራው፦ ማሰናጃዎች > ማጫወቻ > ዲስኮች"
+
+msgctxt "#66677"
+msgid "It could not be read from the disc"
+msgstr "ከዲስኩ ሊነበብ አልቻለም"
+
+msgctxt "#66700"
+msgid "Equalizer, room and speakers"
+msgstr "ድምፅ ማመጣጠኛ፣ ክፍል እና ድምፅ ማጉያዎች"
+
+msgctxt "#66701"
+msgid "Tune the sound to your speakers and your room: filters, room correction, and the size, level and distance of each speaker. It works on the sound that this PC decodes. Passthrough audio reaches your receiver unchanged."
+msgstr "ድምፁን ለድምፅ ማጉያዎችዎና ለክፍልዎ ያስተካክሉ፦ ማጣሪያዎች፣ የክፍል እርማት፣ የእያንዳንዱ ድምፅ ማጉያ መጠን፣ የድምፅ ደረጃ እና ርቀት። ይህ ፒሲ ዲኮድ በሚያደርገው ድምፅ ላይ ይሠራል። Passthrough ድምፅ ሳይለወጥ ወደ ሪሲቨርዎ ይደርሳል።"
+
+msgctxt "#66702"
+msgid "Filters for each speaker, from a text file"
+msgstr "ለእያንዳንዱ ድምፅ ማጉያ ማጣሪያዎች፣ ከጽሑፍ ፋይል"
+
+msgctxt "#66703"
+msgid "Speakers"
+msgstr "ድምፅ ማጉያዎች"
+
+msgctxt "#66704"
+msgid "Size, level and distance of each one, for when no receiver takes care of it"
+msgstr "የእያንዳንዱ መጠን፣ የድምፅ ደረጃ እና ርቀት፣ ሪሲቨር ለማይንከባከበው ጊዜ"
+
+msgctxt "#66705"
+msgid "When does this work?"
+msgstr "ይህ መቼ ይሠራል?"
+
+msgctxt "#66706"
+msgid "It works on the sound that this PC decodes: music, TV, and films too when passthrough is off. Dolby and DTS sound in passthrough goes to your receiver as it is. To use this with every film, turn off \"{0}\" in these settings. Dolby Atmos and DTS:X then play as surround sound, without their height effects."
+msgstr "ይህ ፒሲ ዲኮድ በሚያደርገው ድምፅ ላይ ይሠራል፦ ሙዚቃ፣ ቲቪ፣ እና passthrough ሲጠፋ ፊልሞችም። በpassthrough ያለ Dolby እና DTS ድምፅ እንዳለ ወደ ሪሲቨርዎ ይሄዳል። ይህን ከእያንዳንዱ ፊልም ጋር ለመጠቀም በእነዚህ ማሰናጃዎች «{0}»ን ያጥፉ። ያን ጊዜ Dolby Atmos እና DTS:X የከፍታ ውጤቶቻቸው ሳይኖሩ እንደ surround ድምፅ ይጫወታሉ።"
+
+msgctxt "#66707"
+msgid "What plays now is in passthrough, so none of this changes it."
+msgstr "አሁን የሚጫወተው በpassthrough ነው፣ ስለዚህ ከእነዚህ ምንም አይለውጠውም።"
+
+msgctxt "#66708"
+msgid "Use these speaker settings"
+msgstr "እነዚህን የድምፅ ማጉያ ማሰናጃዎች ተጠቀም"
+
+msgctxt "#66709"
+msgid "The saved speaker settings cannot be read. Set them again."
+msgstr "የተቀመጡት የድምፅ ማጉያ ማሰናጃዎች ሊነበቡ አይችሉም። እንደገና ያሰናዷቸው።"
+
+msgctxt "#66710"
+msgid "Large: it plays all of its bass"
+msgstr "ትልቅ፦ ሙሉ ባሱን ይጫወታል"
+
+msgctxt "#66711"
+msgid "Small: the subwoofer plays below {0} Hz"
+msgstr "ትንሽ፦ ከ{0} Hz በታች ሰብዎፈሩ ይጫወታል"
+
+msgctxt "#66712"
+msgid "Front speakers"
+msgstr "የፊት ድምፅ ማጉያዎች"
+
+msgctxt "#66713"
+msgid "Centre speaker"
+msgstr "የመሃል ድምፅ ማጉያ"
+
+msgctxt "#66714"
+msgid "Side speakers"
+msgstr "የጎን ድምፅ ማጉያዎች"
+
+msgctxt "#66715"
+msgid "Rear speakers"
+msgstr "የኋላ ድምፅ ማጉያዎች"
+
+msgctxt "#66716"
+msgid "Level"
+msgstr "የድምፅ ደረጃ"
+
+msgctxt "#66717"
+msgid "Distance to your seat"
+msgstr "እስከ መቀመጫዎ ያለ ርቀት"
+
+msgctxt "#66718"
+msgid "Test sound"
+msgstr "የሙከራ ድምፅ"
+
+msgctxt "#66719"
+msgid "Test every speaker, one after another"
+msgstr "እያንዳንዱን ድምፅ ማጉያ በተራ ሞክር"
+
+msgctxt "#66720"
+msgid "Stop what is playing to hear the test sound."
+msgstr "የሙከራ ድምፁን ለመስማት እየተጫወተ ያለውን ያቁሙ።"
+
+msgctxt "#66721"
+msgid "Set all speakers back to normal"
+msgstr "ሁሉንም ድምፅ ማጉያዎች ወደ መደበኛ መልስ"
+
+msgctxt "#66722"
+msgid "Front left"
+msgstr "ፊት ግራ"
+
+msgctxt "#66723"
+msgid "Front right"
+msgstr "ፊት ቀኝ"
+
+msgctxt "#66724"
+msgid "Centre"
+msgstr "መሃል"
+
+msgctxt "#66725"
+msgid "Subwoofer"
+msgstr "ሰብዎፈር"
+
+msgctxt "#66726"
+msgid "Side left"
+msgstr "ጎን ግራ"
+
+msgctxt "#66727"
+msgid "Side right"
+msgstr "ጎን ቀኝ"
+
+msgctxt "#66728"
+msgid "Rear left"
+msgstr "ኋላ ግራ"
+
+msgctxt "#66729"
+msgid "Rear right"
+msgstr "ኋላ ቀኝ"
+
+msgctxt "#66730"
+msgid "The picture is SDR but goes out inside HDR: what is set for the SDR of your display is not used"
+msgstr "ምስሉ SDR ነው ግን በHDR ውስጥ ይወጣል፦ ለማሳያዎ SDR የተሰናዳው ጥቅም ላይ አይውልም"
+
+msgctxt "#66731"
+msgid "Your display, by hand"
+msgstr "ማሳያዎ፣ በእጅ"
+
+msgctxt "#66732"
+msgid "Fine adjustment for SDR"
+msgstr "ለSDR ጥቃቅን ማስተካከያ"
+
+msgctxt "#66733"
+msgid "Black, white, gamma, red, green, blue, temperature and tint, in finer steps than those of a TV, for the SDR that goes out: SDR films, and HDR ones on a display without HDR. It is kept for each display and is the same for every film. With all of it at 0 the picture is as Hades makes it."
+msgstr "ለሚወጣው SDR፣ ከቲቪ ይልቅ ባነሱ እርምጃዎች፣ ጥቁር፣ ነጭ፣ ጋማ፣ ቀይ፣ አረንጓዴ፣ ሰማያዊ፣ የሙቀት መጠን እና ቲንት፦ የSDR ፊልሞች፣ እና HDR በሌለው ማሳያ ላይ የHDR ፊልሞች። ለእያንዳንዱ ማሳያ ይቀመጣል፣ ለሁሉም ፊልም አንድ ነው። ሁሉም 0 ሲሆን ምስሉ Hades እንደሚሠራው ነው።"
+
+msgctxt "#66734"
+msgid "Fine adjustment for HDR"
+msgstr "ለHDR ጥቃቅን ማስተካከያ"
+
+msgctxt "#66735"
+msgid "The same for the HDR that Hades maps to your display: a display has another mode for it, and what is right for one is not for the other. It is kept for each display. It does not act on Dolby Vision that goes out natively, nor on HDR that the TV adapts by itself: there the TV makes the picture."
+msgstr "Hades ወደ ማሳያዎ ለሚያስማማው HDR ተመሳሳዩ፦ ማሳያ ለእሱ ሌላ ሁነታ አለው፣ ለአንዱ ትክክል የሆነው ለሌላው አይደለም። ለእያንዳንዱ ማሳያ ይቀመጣል። በቀጥታ በሚወጣ Dolby Vision ላይም ሆነ ቲቪው ራሱ በሚያስማማው HDR ላይ አይሠራም፦ እዚያ ምስሉን የሚሠራው ቲቪው ነው።"
+
+msgctxt "#66736"
+msgid "Table of greys for SDR"
+msgstr "የSDR ግራጫ ሰንጠረዥ"
+
+msgctxt "#66737"
+msgid "A file with a curve for red, another for green and another for blue, as a calibration program makes it with a meter: .cal, a one-dimensional .cube or a .clf. It goes after the 3D LUT, and both can be used at once. It is kept for each display."
+msgstr "የመለኪያ መሳሪያ ያለው የካሊብሬሽን ፕሮግራም እንደሚሠራው፣ ለቀይ አንድ ኩርባ፣ ለአረንጓዴ ሌላ፣ ለሰማያዊ ሌላ የያዘ ፋይል፦ .cal፣ ባለ አንድ አቅጣጫ .cube ወይም .clf። ከ3D LUT በኋላ ይሠራል፣ ሁለቱንም በአንድ ጊዜ መጠቀም ይቻላል። ለእያንዳንዱ ማሳያ ይቀመጣል።"
+
+msgctxt "#66738"
+msgid "Table of greys for HDR"
+msgstr "የHDR ግራጫ ሰንጠረዥ"
+
+msgctxt "#66739"
+msgid "The colours of your display, measured"
+msgstr "የማሳያዎ ቀለሞች፣ የተለኩ"
+
+msgctxt "#66740"
+msgid "For a display that was measured: the x and the y of its red, green, blue and white. Where Hades maps a film, no colour then goes past what your display can show. Left empty, Hades uses the colours that its settings or the display itself give. It is kept for each display."
+msgstr "ለተለካ ማሳያ፦ የቀዩ፣ የአረንጓዴው፣ የሰማያዊውና የነጩ x እና y። Hades ፊልም በሚያስማማበት ቦታ ያን ጊዜ ምንም ቀለም ማሳያዎ ማሳየት ከሚችለው አያልፍም። ባዶ ከተተወ Hades ማሰናጃዎቹ ወይም ማሳያው ራሱ የሚሰጡትን ቀለሞች ይጠቀማል። ለእያንዳንዱ ማሳያ ይቀመጣል።"
+
+msgctxt "#66741"
+msgid "The film, to your taste"
+msgstr "ፊልሙ፣ እንደ ጣዕምዎ"
+
+msgctxt "#66742"
+msgid "Where the highlights start to be compressed"
+msgstr "ድምቀቶች መጨመቅ የሚጀምሩበት"
+
+msgctxt "#66743"
+msgid "A film brighter than your display has to be compressed. Lower: earlier, with more detail left in the highlights and a dimmer picture. Higher: later, with the picture as bright as it was mastered up to further up, and less detail in the highlights. A scene that fits in your display is not touched."
+msgstr "ከማሳያዎ የደመቀ ፊልም መጨመቅ አለበት። ዝቅ ሲል፦ ቀደም ብሎ፣ በድምቀቶች ውስጥ ብዙ ዝርዝር ይቀራል፣ ምስሉም ደብዘዝ ይላል። ከፍ ሲል፦ ዘግይቶ፣ ምስሉ እስከ ላይ ድረስ እንደተማመረው ብሩህ ይሆናል፣ በድምቀቶች ውስጥ ያለው ዝርዝር ግን ያንሳል። በማሳያዎ ውስጥ የሚገባ ትዕይንት አይነካም።"
+
+msgctxt "#66744"
+msgid "Highlights"
+msgstr "ድምቀቶች"
+
+msgctxt "#66745"
+msgid "The light just under the maximum. Lower: the highlights are further apart from each other, with more detail. Higher: they are brighter. The maximum does not move."
+msgstr "ከከፍተኛው በታች ያለው ብርሃን። ዝቅ ሲል፦ ድምቀቶቹ እርስ በርስ የበለጠ ይለያያሉ፣ ዝርዝርም ይጨምራል። ከፍ ሲል፦ የበለጠ ብሩህ ናቸው። ከፍተኛው አይንቀሳቀስም።"
+
+msgctxt "#66746"
+msgid "Midtones"
+msgstr "መካከለኛ ቶኖች"
+
+msgctxt "#66747"
+msgid "The light of faces and rooms, darker or brighter. Black and the maximum do not move."
+msgstr "የፊቶችና የክፍሎች ብርሃን፣ ጠቆር ወይም ደመቅ። ጥቁርና ከፍተኛው አይንቀሳቀሱም።"
+
+msgctxt "#66748"
+msgid "Shadows"
+msgstr "ጥላዎች"
+
+msgctxt "#66749"
+msgid "What is almost black, more hidden or easier to see. Black itself stays black."
+msgstr "ጥቁር ሊሆን የተቃረበው፣ የበለጠ የተደበቀ ወይም ለማየት ቀላል። ጥቁሩ ራሱ ጥቁር ሆኖ ይቆያል።"
+
+msgctxt "#66750"
+msgid "Colour of the highlights"
+msgstr "የድምቀቶች ቀለም"
+
+msgctxt "#66751"
+msgid "Lower: the brightest lights go to white, as film does. Higher: they keep more of their own colour. It acts only in the scenes that do not fit in your display."
+msgstr "ዝቅ ሲል፦ ደማቆቹ ብርሃኖች እንደ ፊልም ወደ ነጭ ይሄዳሉ። ከፍ ሲል፦ የራሳቸውን ቀለም የበለጠ ይይዛሉ። የሚሠራው በማሳያዎ ውስጥ በማይገቡ ትዕይንቶች ብቻ ነው።"
+
+msgctxt "#66752"
+msgid "Time to follow a brighter scene"
+msgstr "የደመቀ ትዕይንትን ለመከተል የሚፈጅ ጊዜ"
+
+msgctxt "#66753"
+msgid "Within a scene of HDR10 that is measured, how long the picture takes to settle when something brighter appears. At once is the most faithful; a cut to another scene is always followed at once."
+msgstr "በሚለካ የHDR10 ትዕይንት ውስጥ የደመቀ ነገር ሲታይ ምስሉ ለመረጋጋት ምን ያህል ጊዜ ይወስዳል። ወዲያውኑ ይበልጥ ታማኝ ነው፤ ወደ ሌላ ትዕይንት የሚደረግ ሽግግር ሁልጊዜ ወዲያውኑ ይከተላል።"
+
+msgctxt "#66754"
+msgid "Time to follow a dimmer scene"
+msgstr "የደበዘዘ ትዕይንትን ለመከተል የሚፈጅ ጊዜ"
+
+msgctxt "#66755"
+msgid "How long it takes to open up again when that light goes away within the same scene. As Hades does it, it waits for the next scene, so that nothing is seen to move."
+msgstr "ያ ብርሃን በዚያው ትዕይንት ውስጥ ሲሄድ እንደገና ለመከፈት ምን ያህል ጊዜ ይወስዳል። Hades እንደሚያደርገው፣ ምንም ሲንቀሳቀስ እንዳይታይ ቀጣዩን ትዕይንት ይጠብቃል።"
+
+msgctxt "#66756"
+msgid "Maximum light of the film"
+msgstr "የፊልሙ ከፍተኛ ብርሃን"
+
+msgctxt "#66757"
+msgid "For an HDR10 film whose data say less or more than it has. By default, what the film says, or what is measured in each scene. If less is typed than the film has, what passes it is lost."
+msgstr "መረጃው ካለው ያነሰ ወይም የበለጠ ለሚል የHDR10 ፊልም። በነባሪ፣ ፊልሙ የሚለው ወይም በእያንዳንዱ ትዕይንት የሚለካው። ፊልሙ ካለው ያነሰ ከተጻፈ፣ ከእሱ የሚያልፈው ይጠፋል።"
+
+msgctxt "#66758"
+msgid "Your curve"
+msgstr "የእርስዎ ኩርባ"
+
+msgctxt "#66759"
+msgid "One of the curves drawn on the Hades page of your phone or computer. Some correct the automatic curve of each scene and others replace it. Black, the maximum of your display and the order of the lights are always kept."
+msgstr "በስልክዎ ወይም በኮምፒውተርዎ Hades ገጽ ላይ ከተሳሉት ኩርባዎች አንዱ። አንዳንዶቹ የእያንዳንዱን ትዕይንት ራስ-ሰር ኩርባ ያርማሉ፣ ሌሎቹ ደግሞ ይተኩታል። ጥቁር፣ የማሳያዎ ከፍተኛ እና የብርሃኖች ቅደም ተከተል ሁልጊዜ ይጠበቃሉ።"
+
+msgctxt "#66760"
+msgid "The automatic one"
+msgstr "ራስ-ሰሩ"
+
+msgctxt "#66761"
+msgid "What the film says"
+msgstr "ፊልሙ የሚለው"
+
+msgctxt "#66762"
+msgid "At once"
+msgstr "ወዲያውኑ"
+
+msgctxt "#66763"
+msgid "Not until the next scene"
+msgstr "እስከ ቀጣዩ ትዕይንት አይደለም"
+
+msgctxt "#66764"
+msgid "{0:.1f} s"
+msgstr "{0:.1f} ሰ"
+
+msgctxt "#66765"
+msgid "{0:+d} %"
+msgstr "{0:+d} %"
+
+msgctxt "#66766"
+msgid "{0:+d}°"
+msgstr "{0:+d}°"
+
+msgctxt "#66767"
+msgid "Saturation"
+msgstr "የቀለም ሙላት"
+
+msgctxt "#66768"
+msgid "How strong the colours of the film are, greys and whites aside: those never change. At the lowest the film is in black and white. No colour goes past what your display can show."
+msgstr "የፊልሙ ቀለሞች ምን ያህል ደማቅ እንደሆኑ፣ ከግራጫዎችና ከነጮች በስተቀር፦ እነዚያ በፍጹም አይለወጡም። በዝቅተኛው ፊልሙ ጥቁርና ነጭ ነው። ምንም ቀለም ማሳያዎ ማሳየት ከሚችለው አያልፍም።"
+
+msgctxt "#66769"
+msgid "Hue"
+msgstr "የቀለም ዓይነት (hue)"
+
+msgctxt "#66770"
+msgid "It turns all the colours at once: reds towards orange and greens towards blue, or the other way round. Greys and whites do not change."
+msgstr "ሁሉንም ቀለሞች በአንድ ጊዜ ያዞራል፦ ቀዮችን ወደ ብርቱካናማ፣ አረንጓዴዎችን ወደ ሰማያዊ፣ ወይም በተቃራኒው። ግራጫዎችና ነጮች አይለወጡም።"
+
+msgctxt "#66771"
+msgid "Saturation of the reds"
+msgstr "የቀዮች ሙላት"
+
+msgctxt "#66772"
+msgid "Saturation of the yellows"
+msgstr "የቢጫዎች ሙላት"
+
+msgctxt "#66773"
+msgid "Saturation of the greens"
+msgstr "የአረንጓዴዎች ሙላት"
+
+msgctxt "#66774"
+msgid "Saturation of the cyans"
+msgstr "የሲያኖች ሙላት"
+
+msgctxt "#66775"
+msgid "Saturation of the blues"
+msgstr "የሰማያዊዎች ሙላት"
+
+msgctxt "#66776"
+msgid "Saturation of the magentas"
+msgstr "የማጀንታዎች ሙላት"
+
+msgctxt "#66777"
+msgid "Only of that colour, with the ones beside it joined smoothly. Greys and whites do not change."
+msgstr "የዚያ ቀለም ብቻ፣ አጠገቡ ያሉት በለስላሳ ተያይዘው። ግራጫዎችና ነጮች አይለወጡም።"
+
+msgctxt "#66778"
+msgid "Hue of the reds"
+msgstr "የቀዮች ዓይነት"
+
+msgctxt "#66779"
+msgid "Hue of the yellows"
+msgstr "የቢጫዎች ዓይነት"
+
+msgctxt "#66780"
+msgid "Hue of the greens"
+msgstr "የአረንጓዴዎች ዓይነት"
+
+msgctxt "#66781"
+msgid "Hue of the cyans"
+msgstr "የሲያኖች ዓይነት"
+
+msgctxt "#66782"
+msgid "Hue of the blues"
+msgstr "የሰማያዊዎች ዓይነት"
+
+msgctxt "#66783"
+msgid "Hue of the magentas"
+msgstr "የማጀንታዎች ዓይነት"
+
+msgctxt "#66784"
+msgid "It takes that colour towards the ones beside it, and leaves the rest as they are."
+msgstr "ያንን ቀለም ወደ አጠገቡ ወዳሉት ይወስዳል፣ የቀሩትን እንዳሉ ይተዋል።"
+
+msgctxt "#66785"
+msgid "Black"
+msgstr "ጥቁር"
+
+msgctxt "#66786"
+msgid "White"
+msgstr "ነጭ"
+
+msgctxt "#66787"
+msgid "Gamma"
+msgstr "ጋማ"
+
+msgctxt "#66788"
+msgid "Red, in the light"
+msgstr "ቀይ፣ በብርሃኑ"
+
+msgctxt "#66789"
+msgid "Green, in the light"
+msgstr "አረንጓዴ፣ በብርሃኑ"
+
+msgctxt "#66790"
+msgid "Blue, in the light"
+msgstr "ሰማያዊ፣ በብርሃኑ"
+
+msgctxt "#66791"
+msgid "Red, in the dark"
+msgstr "ቀይ፣ በጨለማው"
+
+msgctxt "#66792"
+msgid "Green, in the dark"
+msgstr "አረንጓዴ፣ በጨለማው"
+
+msgctxt "#66793"
+msgid "Blue, in the dark"
+msgstr "ሰማያዊ፣ በጨለማው"
+
+msgctxt "#66794"
+msgid "Temperature of the white"
+msgstr "የነጩ የሙቀት መጠን"
+
+msgctxt "#66795"
+msgid "Tint of the white"
+msgstr "የነጩ ቲንት"
+
+msgctxt "#66796"
+msgid "It lifts or lowers what is almost black, for a display that hides the shadows or shows its black grey."
+msgstr "ጥላዎችን ለሚደብቅ ወይም ጥቁሩን ግራጫ አድርጎ ለሚያሳይ ማሳያ፣ ጥቁር ሊሆን የተቃረበውን ከፍ ወይም ዝቅ ያደርጋል።"
+
+msgctxt "#66797"
+msgid "How much of the maximum light is taken away. There is no more than the maximum of your display to give."
+msgstr "ከከፍተኛው ብርሃን ምን ያህል እንደሚቀነስ። ከማሳያዎ ከፍተኛ የበለጠ መስጠት አይቻልም።"
+
+msgctxt "#66798"
+msgid "Higher: darker midtones, as on a display with a higher gamma. Black and white do not move."
+msgstr "ከፍ ሲል፦ ጠቆር ያሉ መካከለኛ ቶኖች፣ ከፍተኛ ጋማ ባለው ማሳያ ላይ እንደሚሆነው። ጥቁርና ነጭ አይንቀሳቀሱም።"
+
+msgctxt "#66799"
+msgid "How much of this colour there is in the bright part of the picture. More of one is less of the other two: nothing goes past the maximum."
+msgstr "በምስሉ ብሩህ ክፍል ውስጥ የዚህ ቀለም ምን ያህል እንዳለ። የአንዱ መብዛት የሌሎቹ ሁለት ማነስ ነው፦ ምንም ነገር ከከፍተኛው አያልፍም።"
+
+msgctxt "#66800"
+msgid "How much of this colour there is next to black. It fades towards white, where it does nothing."
+msgstr "ከጥቁር አጠገብ የዚህ ቀለም ምን ያህል እንዳለ። ወደ ነጭ ሲቃረብ ይደበዝዛል፣ እዚያም ምንም አያደርግም።"
+
+msgctxt "#66801"
+msgid "Lower: a warmer white. Higher: a bluer one. The white of films is 6500 K."
+msgstr "ዝቅ ሲል፦ ሞቅ ያለ ነጭ። ከፍ ሲል፦ ወደ ሰማያዊ ያደላ። የፊልሞች ነጭ 6500 K ነው።"
+
+msgctxt "#66802"
+msgid "The white, greener or more magenta."
+msgstr "ነጩ፣ ወደ አረንጓዴ ወይም ወደ ማጀንታ ያደላ።"
+
+msgctxt "#66803"
+msgid "Back to normal"
+msgstr "ወደ መደበኛ ተመለስ"
+
+msgctxt "#66804"
+msgid "Everything in this window goes back to its centre."
+msgstr "በዚህ መስኮት ውስጥ ያለው ሁሉ ወደ መሃሉ ይመለሳል።"
+
+msgctxt "#66805"
+msgid "Compare: the left half without it"
+msgstr "አነጻጽር፦ የግራ ግማሹ ያለ እሱ"
+
+msgctxt "#66806"
+msgid "For 15 seconds, the left half of the film goes without the adjustments of your display. This window steps aside meanwhile: OK brings it back."
+msgstr "ለ15 ሰከንድ የፊልሙ የግራ ግማሽ ያለ ማሳያዎ ማስተካከያዎች ይሄዳል። እስከዚያ ይህ መስኮት ወደ ጎን ይላል፦ OK ይመልሰዋል።"
+
+msgctxt "#66807"
+msgid "Red, x"
+msgstr "ቀይ፣ x"
+
+msgctxt "#66808"
+msgid "Red, y"
+msgstr "ቀይ፣ y"
+
+msgctxt "#66809"
+msgid "Green, x"
+msgstr "አረንጓዴ፣ x"
+
+msgctxt "#66810"
+msgid "Green, y"
+msgstr "አረንጓዴ፣ y"
+
+msgctxt "#66811"
+msgid "Blue, x"
+msgstr "ሰማያዊ፣ x"
+
+msgctxt "#66812"
+msgid "Blue, y"
+msgstr "ሰማያዊ፣ y"
+
+msgctxt "#66813"
+msgid "White, x"
+msgstr "ነጭ፣ x"
+
+msgctxt "#66814"
+msgid "White, y"
+msgstr "ነጭ፣ y"
+
+msgctxt "#66815"
+msgid "As a meter gives it. The white of films is 0.3127 and 0.3290."
+msgstr "የመለኪያ መሳሪያ እንደሚሰጠው። የፊልሞች ነጭ 0.3127 እና 0.3290 ነው።"
+
+msgctxt "#66816"
+msgid "They cannot be the colours of a display, and are not used"
+msgstr "የማሳያ ቀለሞች ሊሆኑ አይችሉም፣ ስለዚህ ጥቅም ላይ አይውሉም"
+
+msgctxt "#66817"
+msgid "The film, by hand"
+msgstr "ፊልሙ፣ በእጅ"
+
+msgctxt "#66818"
+msgid "Your display, by hand"
+msgstr "ማሳያዎ፣ በእጅ"
+
+msgctxt "#66819"
+msgid "The picture profile of this film sets it: it is changed in the profile."
+msgstr "የዚህ ፊልም የምስል ፕሮፋይል ያሰናዳዋል፦ የሚለወጠው በፕሮፋይሉ ውስጥ ነው።"
+
+msgctxt "#66820"
+msgid "Nothing is set"
+msgstr "ምንም አልተሰናዳም"
+
+msgctxt "#66821"
+msgid "In use"
+msgstr "ጥቅም ላይ ነው"
+
+msgctxt "#66822"
+msgid "The TV makes this picture"
+msgstr "ይህን ምስል የሚሠራው ቲቪው ነው"
+
+msgctxt "#66823"
+msgid "This video is drawn without shaders (DRM PRIME)"
+msgstr "ይህ ቪዲዮ ያለ shaders ይሳላል (DRM PRIME)"
+
+msgctxt "#66824"
+msgid "This picture is not mapped to the display"
+msgstr "ይህ ምስል ወደ ማሳያው አይስተካከልም"
+
+msgctxt "#66825"
+msgid "The scenes of this film are not being measured"
+msgstr "የዚህ ፊልም ትዕይንቶች አይለኩም"
+
+msgctxt "#66826"
+msgid "This film says it scene by scene"
+msgstr "ይህ ፊልም ትዕይንት በትዕይንት ይናገረዋል"
+
+msgctxt "#66827"
+msgid "It cannot be used"
+msgstr "ጥቅም ላይ ሊውል አይችልም"
+
+msgctxt "#66828"
+msgid "It is being read"
+msgstr "እየተነበበ ነው"
+
+msgctxt "#66829"
+msgid "It could not be drawn, so the picture goes without it"
+msgstr "ሊሳል አልቻለም፣ ስለዚህ ምስሉ ያለ እሱ ይሄዳል"
+
+msgctxt "#66830"
+msgid "No video is playing"
+msgstr "ምንም ቪዲዮ እየተጫወተ አይደለም"
+
+msgctxt "#66831"
+msgid "The shape of your screen"
+msgstr "የስክሪንዎ ቅርጽ"
+
+msgctxt "#66832"
+msgid "Screen shape"
+msgstr "የስክሪን ቅርጽ"
+
+msgctxt "#66833"
+msgid "For a projector screen wider than 16:9, or a screen whose edges are hidden. The film is fitted whole in it, as large as it can be and without the black bars it carries, and the menus, the subtitles and the photographs go inside too. It is kept for each display. Native Dolby Vision goes in too where nothing of the film is lost by it. A film that only goes in made smaller stays where it is, unless you turn on \"Make native Dolby Vision smaller\" (Expert level)."
+msgstr "ከ16:9 ለሚሰፋ የፕሮጀክተር ስክሪን፣ ወይም ጠርዞቹ ለተደበቁበት ስክሪን። ፊልሙ ሙሉ ሆኖ በውስጡ ይገጥማል፣ በተቻለ መጠን ትልቅና የሚይዛቸው ጥቁር ባሮች ሳይኖሩ፣ ምናሌዎች፣ ንዑስ አርእስቶችና ፎቶዎችም ወደ ውስጥ ይገባሉ። ለእያንዳንዱ ማሳያ ይቀመጣል። ቀጥተኛ Dolby Visionም በእሱ ምንም የፊልሙ ክፍል በማይጠፋበት ይገባል። በማሳነስ ብቻ የሚገባ ፊልም «ቀጥተኛ Dolby Visionን አሳንስ» (የባለሙያ ደረጃ) ካላበሩ በስተቀር ባለበት ይቆያል።"
+
+msgctxt "#66834"
+msgid "The whole picture"
+msgstr "ሙሉው ምስል"
+
+msgctxt "#66836"
+msgid "Its place"
+msgstr "ቦታው"
+
+msgctxt "#66837"
+msgid "In the middle"
+msgstr "መሃል ላይ"
+
+msgctxt "#66838"
+msgid "At the top"
+msgstr "ከላይ"
+
+msgctxt "#66839"
+msgid "curve by hand"
+msgstr "ኩርባ በእጅ"
+
+msgctxt "#66840"
+msgid "colour by hand"
+msgstr "ቀለም በእጅ"
+
+msgctxt "#66841"
+msgid "scenes slowed by hand"
+msgstr "ትዕይንቶች በእጅ ዘግይተዋል"
+
+msgctxt "#66842"
+msgid "film light typed"
+msgstr "የፊልም ብርሃን ተጽፏል"
+
+msgctxt "#66843"
+msgid "By hand"
+msgstr "በእጅ"
+
+msgctxt "#66844"
+msgid "fine adjustment"
+msgstr "ጥቃቅን ማስተካከያ"
+
+msgctxt "#66845"
+msgid "greys"
+msgstr "ግራጫዎች"
+
+msgctxt "#66846"
+msgid "colours"
+msgstr "ቀለሞች"
+
+msgctxt "#66847"
+msgid "by hand"
+msgstr "በእጅ"
+
+msgctxt "#66848"
+msgid "not applied: SDR sent as HDR"
+msgstr "አልተተገበረም፦ SDR እንደ HDR ተልኳል"
+
+msgctxt "#66849"
+msgid "Off for this video, so that it plays smoothly"
+msgstr "ለስላሳ እንዲጫወት ለዚህ ቪዲዮ ጠፍቷል"
+
+msgctxt "#66850"
+msgid "At the bottom"
+msgstr "ከታች"
+
+msgctxt "#66851"
+msgid "Where your screen is within the picture that the projector sends, when that picture is taller than the screen."
+msgstr "ፕሮጀክተሩ የሚልከው ምስል ከስክሪኑ ሲረዝም፣ ስክሪንዎ በዚያ ምስል ውስጥ ያለበት ቦታ።"
+
+msgctxt "#66852"
+msgid "Hidden at the top"
+msgstr "ከላይ የተደበቀ"
+
+msgctxt "#66853"
+msgid "Hidden at the bottom"
+msgstr "ከታች የተደበቀ"
+
+msgctxt "#66854"
+msgid "Hidden at the left"
+msgstr "በግራ የተደበቀ"
+
+msgctxt "#66855"
+msgid "Hidden at the right"
+msgstr "በቀኝ የተደበቀ"
+
+msgctxt "#66856"
+msgid "How much of the picture is not seen at this edge of your screen. Nothing is drawn there: the film becomes a little smaller and stays whole."
+msgstr "በዚህ የስክሪንዎ ጠርዝ ላይ ከምስሉ ምን ያህሉ እንደማይታይ። እዚያ ምንም አይሳልም፦ ፊልሙ ትንሽ ያንሳል፣ ሙሉም ሆኖ ይቆያል።"
+
+msgctxt "#66858"
+msgid "Another shape"
+msgstr "ሌላ ቅርጽ"
+
+msgctxt "#66859"
+msgid "The width of your screen divided by its height, such as 2.37. From 1 to 4."
+msgstr "የስክሪንዎ ስፋት ለከፍታው ሲካፈል፣ ለምሳሌ 2.37። ከ1 እስከ 4።"
+
+msgctxt "#66860"
+msgid "Type a number from 1 to 4, such as 2.37"
+msgstr "ከ1 እስከ 4 ያለ ቁጥር ይጻፉ፣ ለምሳሌ 2.37"
+
+msgctxt "#66861"
+msgid "Adjust it over the picture"
+msgstr "በምስሉ ላይ አስተካክል"
+
+msgctxt "#66862"
+msgid "The same values in a small window. With a film behind it, you see it move as you change them."
+msgstr "ተመሳሳዮቹ እሴቶች በትንሽ መስኮት። ከኋላው ፊልም ሲኖር ሲለውጧቸው ሲንቀሳቀስ ያያሉ።"
+
+msgctxt "#66863"
+msgid "Native Dolby Vision: this film only goes in made smaller, so it stays where it is. The menus and subtitles go inside"
+msgstr "ቀጥተኛ Dolby Vision፦ ይህ ፊልም የሚገባው በማሳነስ ብቻ ነው፣ ስለዚህ ባለበት ይቆያል። ምናሌዎችና ንዑስ አርእስቶች ወደ ውስጥ ይገባሉ"
+
+msgctxt "#66864"
+msgid "Not used: native Dolby Vision would have to be made smaller"
+msgstr "ጥቅም ላይ አልዋለም፦ ቀጥተኛ Dolby Vision መታነስ ነበረበት"
+
+msgctxt "#66865"
+msgid "No black bars seen yet"
+msgstr "እስካሁን ምንም ጥቁር ባር አልታየም"
+
+msgctxt "#66866"
+msgid "The film is being watched to learn its black. Nothing changes yet"
+msgstr "ጥቁሩን ለመማር ፊልሙ እየታየ ነው። እስካሁን ምንም አይለወጥም"
+
+msgctxt "#66867"
+msgid "This film has a true black: there is nothing to take out"
+msgstr "ይህ ፊልም እውነተኛ ጥቁር አለው፦ የሚወጣ ነገር የለም"
+
+msgctxt "#66868"
+msgid "Leave it as it is"
+msgstr "እንዳለ ተወው"
+
+msgctxt "#66869"
+msgid "Learn its black and lower it"
+msgstr "ጥቁሩን ተምረህ ዝቅ አድርገው"
+
+msgctxt "#66870"
+msgid "A film whose black is grey"
+msgstr "ጥቁሩ ግራጫ የሆነ ፊልም"
+
+msgctxt "#66871"
+msgid "For a film made with its black too light, where no scene is ever truly dark. Its black is learned over several minutes and many scenes, never from one scene, so a scene in fog stays as it is. It then changes at a cut, and it goes back at once if a darker picture appears. It works on the HDR10 films whose scenes are measured and on the Dolby Vision films that go out as HDR10 or SDR."
+msgstr "ጥቁሩ ከመጠን በላይ ደምቆ ለተሠራ፣ ምንም ትዕይንት በእውነት ጨለማ ላልሆነበት ፊልም። ጥቁሩ ከአንድ ትዕይንት ሳይሆን ከብዙ ደቂቃዎችና ብዙ ትዕይንቶች ይማራል፣ ስለዚህ ጉም ያለበት ትዕይንት እንዳለ ይቆያል። ከዚያም በትዕይንት ሽግግር ላይ ይለወጣል፣ ጠቆር ያለ ምስል ከታየም ወዲያውኑ ይመለሳል። ትዕይንቶቻቸው በሚለኩ የHDR10 ፊልሞች እና እንደ HDR10 ወይም SDR በሚወጡ Dolby Vision ፊልሞች ላይ ይሠራል።"
+
+msgctxt "#66872"
+msgid "HDR10 scenes: leave out burnt-in subtitles"
+msgstr "HDR10 ትዕይንቶች፦ የተቃጠሉ ንዑስ አርእስቶችን አትቁጠር"
+
+msgctxt "#66873"
+msgid "When a subtitle that is part of the picture is the brightest thing in a scene, the scene is mapped by the film and not by the letters, so the picture does not change when a line comes and goes. The black bars do not count for the light of the scene either. It changes nothing else."
+msgstr "የምስሉ አካል የሆነ ንዑስ አርእስት በትዕይንት ውስጥ ደማቁ ነገር ሲሆን፣ ትዕይንቱ በፊደሎቹ ሳይሆን በፊልሙ ይስተካከላል፣ ስለዚህ መስመር ሲመጣና ሲሄድ ምስሉ አይለወጥም። ጥቁር ባሮቹም ለትዕይንቱ ብርሃን አይቆጠሩም። ሌላ ምንም አይለውጥም።"
+
+msgctxt "#66874"
+msgid "film black lowered"
+msgstr "የፊልም ጥቁር ተቀንሷል"
+
+msgctxt "#66875"
+msgid "burnt-in subtitles counted"
+msgstr "የተቃጠሉ ንዑስ አርእስቶች ተቆጥረዋል"
+
+msgctxt "#66876"
+msgid "Make native Dolby Vision smaller"
+msgstr "ቀጥተኛ Dolby Visionን አሳንስ"
+
+msgctxt "#66877"
+msgid "For a film in native Dolby Vision that does not fit in your screen at its own size, such as one of 16:9 on a screen of 2.35:1. On, it is made smaller to go in whole, still in Dolby Vision. Some of its finest detail is lost, as it is when it goes out in HDR10. Off, it stays where it is, with every detail, and part of it falls outside your screen. A film that fits without losing anything goes in by itself."
+msgstr "በራሱ መጠን በስክሪንዎ ላይ ለማይገባ የቀጥተኛ Dolby Vision ፊልም፣ ለምሳሌ በ2.35:1 ስክሪን ላይ የ16:9 ፊልም። ሲበራ ሙሉ ለመግባት ያንሳል፣ አሁንም በDolby Vision። በHDR10 ሲወጣ እንደሚሆነው ከጥቃቅን ዝርዝሮቹ የተወሰነው ይጠፋል። ሲጠፋ ከሙሉ ዝርዝሩ ጋር ባለበት ይቆያል፣ ከፊሉም ከስክሪንዎ ውጭ ይወድቃል። ምንም ሳይጠፋበት የሚገባ ፊልም ራሱ ይገባል።"
+
+msgctxt "#66878"
+msgid "Native Dolby Vision, made smaller to go in whole: some of its finest detail is lost"
+msgstr "ቀጥተኛ Dolby Vision፣ ሙሉ ለመግባት አንሷል፦ ከጥቃቅን ዝርዝሮቹ የተወሰነው ይጠፋል"
+
+msgctxt "#66879"
+msgid "Native Dolby Vision, back in its place: made smaller, it did not play smoothly"
+msgstr "ቀጥተኛ Dolby Vision፣ ወደ ቦታው ተመልሷል፦ አንሶ ለስላሳ አልተጫወተም"
+
+msgctxt "#66880"
+msgid "On: native Dolby Vision, moved into your screen at its own size"
+msgstr "በርቷል፦ ቀጥተኛ Dolby Vision፣ በራሱ መጠን ወደ ስክሪንዎ ተንቀሳቅሷል"
+
+msgctxt "#66900"
+msgid "Each picture mode of the projector keeps its own light, gamma and colours: with another one, those change too."
+msgstr "የፕሮጀክተሩ እያንዳንዱ የምስል ዘዴ የራሱን ብርሃን፣ ጋማና ቀለም ይይዛል፦ በሌላ ዘዴ እነዚያም ይለወጣሉ።"
+
+msgctxt "#66901"
+msgid "How strong its light is. With more, its fan is louder and its lamp or laser wears out sooner."
+msgstr "ብርሃኑ ምን ያህል ጠንካራ እንደሆነ። ሲበዛ ማራገቢያው ይጮሃል፣ መብራቱ ወይም ሌዘሩም ቶሎ ያረጃል።"
+
+msgctxt "#66902"
+msgid "The same light, in small steps."
+msgstr "ተመሳሳዩ ብርሃን፣ በትናንሽ እርምጃዎች።"
+
+msgctxt "#66903"
+msgid "It lowers its light by itself in dark scenes, for a deeper black, and raises it again in bright ones."
+msgstr "ለጠለቀ ጥቁር በጨለማ ትዕይንቶች ብርሃኑን ራሱ ይቀንሳል፣ በብሩሆችም እንደገና ይጨምራል።"
+
+msgctxt "#66904"
+msgid "It closes its aperture by itself in dark scenes, for a deeper black."
+msgstr "ለጠለቀ ጥቁር በጨለማ ትዕይንቶች አፐርቸሩን ራሱ ይዘጋል።"
+
+msgctxt "#66905"
+msgid "The projector's own control for a deeper black."
+msgstr "ለጠለቀ ጥቁር የፕሮጀክተሩ የራሱ መቆጣጠሪያ።"
+
+msgctxt "#66906"
+msgid "The projector's own control of the contrast of dark scenes."
+msgstr "የጨለማ ትዕይንቶች ንጽጽርን የፕሮጀክተሩ የራሱ መቆጣጠሪያ።"
+
+msgctxt "#66907"
+msgid "How the light goes from black to white. For SDR films in a dark room, 2.4 is the usual one."
+msgstr "ብርሃኑ ከጥቁር ወደ ነጭ እንዴት እንደሚሄድ። በጨለማ ክፍል ውስጥ ለSDR ፊልሞች 2.4 የተለመደው ነው።"
+
+msgctxt "#66908"
+msgid "The curve that a gamma of your own begins from."
+msgstr "የራስዎ ጋማ የሚጀምርበት ኩርባ።"
+
+msgctxt "#66909"
+msgid "The tint of white: a lower number is warmer. Films are made for 6500 K."
+msgstr "የነጭ ቲንት፦ ዝቅተኛ ቁጥር ይበልጥ ሞቃት ነው። ፊልሞች የሚሠሩት ለ6500 K ነው።"
+
+msgctxt "#66910"
+msgid "The colours that the projector expects in the signal. With one that is not that of the film, they look dull or too strong."
+msgstr "ፕሮጀክተሩ በምልክቱ ውስጥ የሚጠብቃቸው ቀለሞች። ከፊልሙ የተለየ ከሆነ ቀለሞቹ ደብዛዛ ወይም ከመጠን በላይ ጠንካራ ይመስላሉ።"
+
+msgctxt "#66911"
+msgid "How bright HDR looks as a whole."
+msgstr "HDR በአጠቃላይ ምን ያህል ብሩህ እንደሚመስል።"
+
+msgctxt "#66912"
+msgid "Whether it fits HDR to its light once for the whole film, scene by scene or frame by frame."
+msgstr "HDRን ከብርሃኑ ጋር አንዴ ለፊልሙ በሙሉ፣ ትዕይንት በትዕይንት ወይም ፍሬም በፍሬም እንደሚያስማማ።"
+
+msgctxt "#66913"
+msgid "What kind of video the projector takes the signal for. On Automatic, the signal says it."
+msgstr "ፕሮጀክተሩ ምልክቱን እንደ ምን አይነት ቪዲዮ እንደሚወስደው። በራሱ ላይ ከሆነ ምልክቱ ይናገራል።"
+
+msgctxt "#66914"
+msgid "It sets the brightness of HDR by itself, from what the film says of its own light."
+msgstr "ፊልሙ ስለ ራሱ ብርሃን ከሚለው በመነሳት የHDR ብሩህነትን ራሱ ያሰናዳል።"
+
+msgctxt "#66915"
+msgid "It fits HDR to your screen, whose size and gain are written in the projector's own menu."
+msgstr "HDRን ከስክሪንዎ ጋር ያስማማል፤ የስክሪኑ መጠንና gain በፕሮጀክተሩ የራሱ ምናሌ ውስጥ ተጽፈዋል።"
+
+msgctxt "#66916"
+msgid "How bright HDR looks with the Theater Optimizer."
+msgstr "በTheater Optimizer HDR ምን ያህል ብሩህ እንደሚመስል።"
+
+msgctxt "#66917"
+msgid "It shows more pixels than its panels have, by moving each one very fast."
+msgstr "እያንዳንዱን ፒክሰል በጣም በፍጥነት በማንቀሳቀስ ፓነሎቹ ካላቸው በላይ ፒክሰሎች ያሳያል።"
+
+msgctxt "#66918"
+msgid "How it treats fine detail and edges."
+msgstr "ጥቃቅን ዝርዝሮችንና ጠርዞችን እንዴት እንደሚይዝ።"
+
+msgctxt "#66919"
+msgid "It makes up frames between those of the film, for a smoother movement. Off, the film stays as it was shot."
+msgstr "ለለስላሳ እንቅስቃሴ በፊልሙ ፍሬሞች መካከል ፍሬሞችን ይፈጥራል። ሲጠፋ ፊልሙ እንደተቀረጸ ይቆያል።"
+
+msgctxt "#66920"
+msgid "Less delay between what you press and what you see, for games. A film does not need it."
+msgstr "በሚጫኑት እና በሚያዩት መካከል ያነሰ መዘግየት፣ ለጨዋታዎች። ፊልም አያስፈልገውም።"
+
+msgctxt "#66921"
+msgid "The range from black to white that the projector expects. Automatic suits nearly every signal."
+msgstr "ፕሮጀክተሩ የሚጠብቀው ከጥቁር እስከ ነጭ ያለ ክልል። በራሱ ለሁሉም ምልክት ማለት ይቻላል ይስማማል።"
+
+msgctxt "#66922"
+msgid "It hides the edges of the picture."
+msgstr "የምስሉን ጠርዞች ይደብቃል።"
+
+msgctxt "#66923"
+msgid "It stretches the picture for an anamorphic lens in front of the projector. Without one, leave it off."
+msgstr "በፕሮጀክተሩ ፊት ላለ አናሞርፊክ ሌንስ ምስሉን ይወጥራል። ሌንሱ ከሌለ አጥፍተው ይተዉት።"
+
+msgctxt "#66924"
+msgid "The lock of the lens that the projector itself has."
+msgstr "ፕሮጀክተሩ ራሱ ያለው የሌንስ መቆለፊያ።"
+
+msgctxt "#66925"
+msgid "It shows the projector's own pattern to focus by, instead of the film."
+msgstr "ፊልሙን ሳይሆን፣ ትኩረት ለማስተካከል የፕሮጀክተሩን የራሱ ንድፍ ያሳያል።"
+
+msgctxt "#66926"
+msgid "The places of the lens that you saved in the projector. It takes some seconds to get to one."
+msgstr "በፕሮጀክተሩ ውስጥ ያስቀመጧቸው የሌንስ ቦታዎች። ወደ አንዱ ለመድረስ ጥቂት ሰከንዶች ይወስዳል።"
+
+msgctxt "#66927"
+msgid "The signal that reaches the projector, as the projector itself says: a way to know whether something in between changes what Hades sends."
+msgstr "ፕሮጀክተሩ ራሱ እንደሚለው ወደ እሱ የሚደርሰው ምልክት፦ በመካከል ያለ ነገር Hades የሚልከውን ይለውጥ እንደሆነ ለማወቅ።"
+
+msgctxt "#66928"
+msgid "How long its lamp or laser has been lit, as the projector counts it."
+msgstr "ፕሮጀክተሩ እንደሚቆጥረው መብራቱ ወይም ሌዘሩ ምን ያህል ጊዜ እንደበራ።"
+
+msgctxt "#66929"
+msgid "Once off, it cools down for a while before it can be turned on again."
+msgstr "አንዴ ከጠፋ፣ እንደገና ከመብራቱ በፊት ለተወሰነ ጊዜ ይቀዘቅዛል።"
+
+msgctxt "#66930"
+msgid "What few people change: it is there from the beginning where your settings are at the level Advanced or Expert."
+msgstr "ጥቂቶች የሚለውጡት፦ ማሰናጃዎችዎ በየረቀቀ ወይም በባለሙያ ደረጃ ላይ ከሆኑ ከመጀመሪያው ጀምሮ ይገኛል።"
+
+msgctxt "#66931"
+msgid "A curve that is not saved yet"
+msgstr "ገና ያልተቀመጠ ኩርባ"
+
+msgctxt "#66932"
+msgid "Curve {}"
+msgstr "ኩርባ {}"
+
+msgctxt "#66933"
+msgid "Recent searches"
+msgstr "የቅርብ ጊዜ ፍለጋዎች"
+
+msgctxt "#66934"
+msgid "Clear recent searches"
+msgstr "የቅርብ ጊዜ ፍለጋዎችን አጥራ"
+
+msgctxt "#66935"
+msgid "Searches in"
+msgstr "የሚፈልገው በ"
+
+msgctxt "#66950"
+msgid "Raise the clock of the graphics card when a video falls behind"
+msgstr "ቪዲዮ ወደ ኋላ ሲቀር የግራፊክስ ካርዱን ሰዓት (clock) ከፍ አድርግ"
+
+msgctxt "#66951"
+msgid "Only for AMD graphics. Some of them, above all those that are part of the processor, stay at a low clock while a demanding video plays, and pictures are lost. When Hades measures that, it raises the clock for that video, checks that it helps, and undoes it if it does not. The clock goes back to what it was when the video ends or is paused. The pictures are the same; the PC uses more power meanwhile. Nothing changes for a video that plays well."
+msgstr "ለAMD ግራፊክስ ብቻ። አንዳንዶቹ፣ ከሁሉም በላይ የፕሮሰሰሩ አካል የሆኑት፣ ከባድ ቪዲዮ ሲጫወት በዝቅተኛ ሰዓት ላይ ይቆያሉ፣ ምስሎችም ይጠፋሉ። Hades ይህን ሲለካ ለዚያ ቪዲዮ ሰዓቱን ከፍ ያደርጋል፣ መርዳቱን ያረጋግጣል፣ ካልረዳም ይመልሰዋል። ቪዲዮው ሲያበቃ ወይም ሲቆም ሰዓቱ ወደ ነበረበት ይመለሳል። ምስሎቹ ያው ናቸው፤ እስከዚያ ፒሲው የበለጠ ኃይል ይጠቀማል። በደንብ ለሚጫወት ቪዲዮ ምንም አይለወጥም።"
+
+msgctxt "#66952"
+msgid "The graphics card does not draw all the pictures of this 3D video in time. Both views are shown."
+msgstr "የግራፊክስ ካርዱ የዚህን 3D ቪዲዮ ምስሎች በሙሉ በጊዜ አይስልም። ሁለቱም እይታዎች ይታያሉ።"
+
+msgctxt "#66953"
+msgid "Copying the pictures of the two views of this 3D video takes longer than there is time for. Both views are shown."
+msgstr "የዚህን 3D ቪዲዮ የሁለቱን እይታዎች ምስሎች መቅዳት ካለው ጊዜ በላይ ይፈጃል። ሁለቱም እይታዎች ይታያሉ።"
+
+msgctxt "#66954"
+msgid "This 3D video is shown with fewer pictures a second, at even distances: the graphics card does not draw them all in time."
+msgstr "ይህ 3D ቪዲዮ በሰከንድ ባነሱ ምስሎች፣ በእኩል ክፍተቶች ይታያል፦ የግራፊክስ ካርዱ ሁሉንም በጊዜ አይስልም።"
+
+msgctxt "#66955"
+msgid "The video is shown in a 48 Hz mode that the display does not announce. Keep it only if the whole picture is steady and its colours are right, in the video and in this window: some displays show nothing, and others a picture broken into lines or with wrong colours. Without an answer, Kodi goes back to its own choice in {0} seconds. The answer is kept for this display."
+msgstr "ቪዲዮው ማሳያው በማያውጀው 48 Hz ሁነታ ይታያል። በቪዲዮውም በዚህ መስኮትም ምስሉ በሙሉ የተረጋጋና ቀለሞቹ ትክክል ከሆኑ ብቻ ያቆዩት፦ አንዳንድ ማሳያዎች ምንም አያሳዩም፣ ሌሎች ደግሞ በመስመሮች የተሰበረ ወይም የተሳሳተ ቀለም ያለው ምስል ያሳያሉ። ምላሽ ከሌለ Kodi በ{0} ሰከንድ ውስጥ ወደ ራሱ ምርጫ ይመለሳል። መልሱ ለዚህ ማሳያ ይቀመጣል።"
+
+msgctxt "#66956"
+msgid "Kodi is back in its own choice. The next video of 48 fps tries another form of 48 Hz on this display."
+msgstr "Kodi ወደ ራሱ ምርጫ ተመልሷል። ቀጣዩ የ48 fps ቪዲዮ በዚህ ማሳያ ላይ ሌላ የ48 Hz መልክ ይሞክራል።"
+
+msgctxt "#66957"
+msgid "Off (the default): a video of 47.952 or 48 fps plays in the mode that Kodi chooses among those that the display announces. On: where the display announces no 48 Hz mode at that size, such a video gets one made of a mode of the display's own, for that video only. Two forms are tried, one after the other: the display's 60 Hz mode at four fifths of its speed, which needs the least of the cable and the display, only where the display's own description allows it; and, with the next such video, its 24 Hz mode at twice its speed. The first time on a display, at a size and for SDR or HDR, Kodi asks whether the picture is right, and goes back to its own choice by itself after 15 seconds without an answer; the answer is kept for that display. Turning the setting off forgets every answer: turned on again, it asks again. A 3D video gets it only where the display is switched to 3D with its remote: with Switch the display to 3D (HDMI) at Automatic, keep 2160p or Off, unless the display takes that 3D by itself. Not where Kodi's choice already shows each picture the same number of times, nor with a refresh rate override of advancedsettings.xml, nor where Video at its own rate with VRR plays the video; with a whitelist, only where it has the 60 or 24 Hz mode of that size. Native Dolby Vision is not sent at 48 Hz (as in any 48 Hz mode). Risk: in a mode that it does not announce, the display may show no picture, or a wrong one: wait 15 seconds, or press Back."
+msgstr "ጠፍቷል (ነባሪው)፦ የ47.952 ወይም 48 fps ቪዲዮ ማሳያው ከሚያውጃቸው መካከል Kodi በሚመርጠው ሁነታ ይጫወታል። በርቷል፦ ማሳያው በዚያ መጠን 48 Hz ሁነታ ካላወጀ፣ እንዲህ ያለ ቪዲዮ ከማሳያው የራሱ ሁነታ የተሠራ አንድ ያገኛል፣ ለዚያ ቪዲዮ ብቻ። ሁለት መልኮች በተራ ይሞከራሉ፦ የማሳያው 60 Hz ሁነታ በአራት አምስተኛ ፍጥነቱ፣ ይህም ከኬብሉና ከማሳያው ትንሹን የሚጠይቅ፣ የማሳያው የራሱ መግለጫ በሚፈቅደው ብቻ፤ በቀጣዩ እንዲህ ያለ ቪዲዮ ደግሞ 24 Hz ሁነታው በሁለት እጥፍ ፍጥነት። በማሳያ ላይ ለመጀመሪያ ጊዜ፣ በአንድ መጠንና ለSDR ወይም HDR፣ Kodi ምስሉ ትክክል እንደሆነ ይጠይቃል፣ በ15 ሰከንድ ውስጥ ምላሽ ከሌለም ራሱ ወደ ራሱ ምርጫ ይመለሳል፤ መልሱ ለዚያ ማሳያ ይቀመጣል። ማሰናጃውን ማጥፋት ሁሉንም መልሶች ያስረሳል፦ እንደገና ሲበራ እንደገና ይጠይቃል። 3D ቪዲዮ የሚያገኘው ማሳያው በሪሞቱ ወደ 3D በሚቀየርበት ብቻ ነው፦ «ማሳያውን ወደ 3D ቀይር (HDMI)» በበራሱ፣ 2160p አቆይ ወይም ጠፍቷል ላይ ሲሆን፣ ማሳያው ያንን 3D ራሱ ካልተቀበለ በስተቀር። የKodi ምርጫ እያንዳንዱን ምስል አስቀድሞ እኩል ጊዜ በሚያሳይበት አይደለም፣ በadvancedsettings.xml የማደስ መጠን መሻር ካለም አይደለም፣ «ቪዲዮ በራሱ መጠን ከ VRR ጋር» ቪዲዮውን በሚያጫውትበትም አይደለም፤ የተፈቀዱ ዝርዝር ካለ የዚያ መጠን 60 ወይም 24 Hz ሁነታ በውስጡ ባለበት ብቻ። ቀጥተኛ Dolby Vision በ48 Hz አይላክም (እንደ ማንኛውም 48 Hz ሁነታ)። አደጋ፦ በማያውጀው ሁነታ ማሳያው ምንም ምስል ላያሳይ ወይም የተሳሳተ ሊያሳይ ይችላል፦ 15 ሰከንድ ይጠብቁ፣ ወይም Back ይጫኑ።"
+
+msgctxt "#66958"
+msgid "Swap the eyes (until Kodi is closed)"
+msgstr "ዓይኖችን ቀያይር (Kodi እስኪዘጋ)"
+
+msgctxt "#66959"
+msgid "For glasses that show each eye the picture of the other one. Some active glasses (DLP-Link) do it at random each time they are turned on: depth looks wrong, and what is near seems far, in every film and in the menus too. Everything goes to the other eye: the film, the subtitles and the menus. It lasts until Kodi is closed and is not kept with the film. Also with Ctrl+Shift+E on a keyboard or the blue key of a remote held down, while the video is on the screen, and as the action StereoSwapEyes for any other key."
+msgstr "ለእያንዳንዱ ዓይን የሌላውን ምስል ለሚያሳዩ መነጽሮች። አንዳንድ ንቁ መነጽሮች (DLP-Link) በበራ ቁጥር በዘፈቀደ ይህን ያደርጋሉ፦ ጥልቀቱ የተሳሳተ ይመስላል፣ ቅርብ የሆነውም ሩቅ ይመስላል፣ በሁሉም ፊልምና በምናሌዎችም። ሁሉም ነገር ወደ ሌላው ዓይን ይሄዳል፦ ፊልሙ፣ ንዑስ አርእስቶችና ምናሌዎች። Kodi እስኪዘጋ ይቆያል፣ ከፊልሙ ጋርም አይቀመጥም። ቪዲዮው በስክሪኑ ላይ እያለ በኪቦርድ Ctrl+Shift+E ወይም የሪሞቱን ሰማያዊ ቁልፍ ተጭኖ በመያዝ፣ ለሌላ ማንኛውም ቁልፍም እንደ StereoSwapEyes ተግባር።"
+
+msgctxt "#66960"
+msgid "For a film whose own two pictures are the wrong way round: depth looks wrong in this film, and right in the menus and in others. Only the film changes, and it is kept with it. Where every film and the menus look wrong, the glasses are the cause: use \"Swap the eyes\"."
+msgstr "የራሱ ሁለት ምስሎች ተገላቢጦሽ ለሆኑ ፊልም፦ በዚህ ፊልም ጥልቀቱ የተሳሳተ፣ በምናሌዎችና በሌሎች ደግሞ ትክክል ይመስላል። የሚለወጠው ፊልሙ ብቻ ነው፣ ከእሱ ጋርም ይቀመጣል። ሁሉም ፊልምና ምናሌዎች የተሳሳቱ ከመሰሉ ምክንያቱ መነጽሮቹ ናቸው፦ «ዓይኖችን ቀያይር»ን ይጠቀሙ።"
+
+msgctxt "#66961"
+msgid "Eyes swapped, until Kodi is closed"
+msgstr "ዓይኖች ተቀያይረዋል፣ Kodi እስኪዘጋ"
+
+msgctxt "#66962"
+msgid "Eyes no longer swapped"
+msgstr "ዓይኖች ከእንግዲህ አልተቀያየሩም"
+
+msgctxt "#66963"
+msgid "Nothing is shown in 3D now: the eyes stay as they are"
+msgstr "አሁን በ3D የሚታይ ነገር የለም፦ ዓይኖቹ እንዳሉ ይቆያሉ"
+
+msgctxt "#66964"
+msgid "Depth of the whole 3D picture"
+msgstr "የሙሉው 3D ምስል ጥልቀት"
+
+msgctxt "#66965"
+msgid "Moves the whole picture of 3D videos nearer or farther: each step moves the pictures of the two eyes apart by a thousandth of the width, half to each eye. 0 (the default) leaves the film as it was made. Above 0 everything comes towards you; below 0 everything moves back, behind the screen, which helps where things leave the screen too much or the edges of the screen cut them. Subtitles and menus go with it. It changes where everything stands, not how much depth there is between things. Where nothing of the film would be left for one of the eyes, a thin black strip is shown at both sides, a hundredth of the width at most: nothing is made up and the picture is not enlarged. On a large screen use small steps: your eyes must never have to turn outwards. It is seen as it changes in the 3D menu and the video settings of the player, and applies to every 3D video until it is changed."
+msgstr "የ3D ቪዲዮዎችን ሙሉ ምስል ወደ ቅርብ ወይም ሩቅ ያንቀሳቅሳል፦ እያንዳንዱ እርምጃ የሁለቱን ዓይኖች ምስሎች በስፋቱ አንድ ሺኛ ያራርቃል፣ ለእያንዳንዱ ዓይን ግማሽ። 0 (ነባሪው) ፊልሙን እንደተሠራ ይተዋል። ከ0 በላይ ሁሉም ነገር ወደ እርስዎ ይመጣል፤ ከ0 በታች ሁሉም ነገር ወደ ኋላ፣ ከስክሪኑ በስተጀርባ ይሄዳል፣ ይህም ነገሮች ከስክሪኑ በጣም ሲወጡ ወይም የስክሪኑ ጠርዞች ሲቆርጧቸው ይረዳል። ንዑስ አርእስቶችና ምናሌዎች አብረው ይሄዳሉ። ሁሉም ነገር የት እንደሚቆም ይለውጣል እንጂ በነገሮች መካከል ያለውን ጥልቀት አይደለም። ከፊልሙ ለአንዱ ዓይን ምንም በማይቀርበት፣ በሁለቱም ጎኖች ቀጭን ጥቁር ስትሪፕ ይታያል፣ ቢበዛ የስፋቱ አንድ መቶኛ፦ ምንም አይፈጠርም፣ ምስሉም አይሰፋም። በትልቅ ስክሪን ላይ ትናንሽ እርምጃዎች ይጠቀሙ፦ ዓይኖችዎ ወደ ውጭ መዞር በፍጹም የለባቸውም። በማጫወቻው 3D ምናሌና የቪዲዮ ማሰናጃዎች ውስጥ ሲለወጥ ይታያል፣ እስኪለወጥ ድረስ ለሁሉም 3D ቪዲዮ ይሠራል።"
+
+msgctxt "#66966"
+msgid "Nothing is shown in 3D now: there is no depth to change"
+msgstr "አሁን በ3D የሚታይ ነገር የለም፦ የሚለወጥ ጥልቀት የለም"
+
+msgctxt "#66967"
+msgid "3D: a whole picture for each eye"
+msgstr "3D፦ ለእያንዳንዱ ዓይን ሙሉ ምስል"
+
+msgctxt "#66968"
+msgid "Which eye sees what, how much leaks from one eye to the other, fine lines, depth, black, white and greys. 1920x1080 for each eye, as on a 3D Blu-ray."
+msgstr "የትኛው ዓይን ምን ያያል፣ ከአንዱ ዓይን ወደ ሌላው ምን ያህል ይፈሳል፣ ቀጫጭን መስመሮች፣ ጥልቀት፣ ጥቁር፣ ነጭና ግራጫዎች። ለእያንዳንዱ ዓይን 1920x1080፣ እንደ 3D Blu-ray።"
+
+msgctxt "#66969"
+msgid "3D: side by side, half"
+msgstr "3D፦ ጎን ለጎን፣ ግማሽ"
+
+msgctxt "#66970"
+msgid "The same test pictures as in the films with both eyes side by side in one picture: half the width for each eye."
+msgstr "ሁለቱ ዓይኖች በአንድ ምስል ውስጥ ጎን ለጎን በሆኑባቸው ፊልሞች ላይ ያሉት ተመሳሳይ የሙከራ ምስሎች፦ ለእያንዳንዱ ዓይን ግማሽ ስፋት።"
+
+msgctxt "#66971"
+msgid "3D: top and bottom, half"
+msgstr "3D፦ ላይ እና ታች፣ ግማሽ"
+
+msgctxt "#66972"
+msgid "The same cards as in the films with one eye above the other in one picture: half the height for each eye."
+msgstr "አንዱ ዓይን ከሌላው በላይ በአንድ ምስል ውስጥ ባለባቸው ፊልሞች ላይ ያሉት ተመሳሳይ ካርዶች፦ ለእያንዳንዱ ዓይን ግማሽ ከፍታ።"
+
+msgctxt "#66973"
+msgid "Which eye sees what"
+msgstr "የትኛው ዓይን ምን ያያል"
+
+msgctxt "#66974"
+msgid "Close your right eye: only an arrow to the left and an L must be left. Close the left one: only an arrow to the right and an R. If it is the other way round, the eyes are swapped: press Ctrl+Shift+E, or hold down the blue key of the remote."
+msgstr "ቀኝ ዓይንዎን ይዝጉ፦ ወደ ግራ የሚያመለክት ቀስትና L ብቻ መቅረት አለባቸው። ግራውን ይዝጉ፦ ወደ ቀኝ የሚያመለክት ቀስትና R ብቻ። ተገላቢጦሽ ከሆነ ዓይኖቹ ተቀያይረዋል፦ Ctrl+Shift+E ይጫኑ፣ ወይም የሪሞቱን ሰማያዊ ቁልፍ ተጭነው ይያዙ።"
+
+msgctxt "#66975"
+msgid "What leaks from one eye to the other"
+msgstr "ከአንዱ ዓይን ወደ ሌላው የሚፈሰው"
+
+msgctxt "#66976"
+msgid "Close one eye, then the other: the left eye must see pure red, and the right eye pure green. What each one sees of the other colour is light that leaks."
+msgstr "አንድ ዓይን ይዝጉ፣ ከዚያ ሌላውን፦ ግራው ዓይን ንጹህ ቀይ፣ ቀኙ ደግሞ ንጹህ አረንጓዴ ማየት አለበት። እያንዳንዱ ከሌላው ቀለም የሚያየው የሚፈስ ብርሃን ነው።"
+
+msgctxt "#66977"
+msgid "How much leaks"
+msgstr "ምን ያህል ይፈሳል"
+
+msgctxt "#66978"
+msgid "Close your left eye and look at the top; then the right one, and look at the bottom. The big rectangle beside the numbers must be black. If it is grey, the patch that looks like it says how many per cent of the light leaks."
+msgstr "ግራ ዓይንዎን ዘግተው ከላይ ይመልከቱ፤ ከዚያ ቀኙን ዘግተው ከታች ይመልከቱ። ከቁጥሮቹ አጠገብ ያለው ትልቅ አራት ማዕዘን ጥቁር መሆን አለበት። ግራጫ ከሆነ፣ እሱን የሚመስለው ትንሽ ክፍል ምን ያህል መቶኛ ብርሃን እንደሚፈስ ይናገራል።"
+
+msgctxt "#66979"
+msgid "Detail of each eye"
+msgstr "የእያንዳንዱ ዓይን ዝርዝር"
+
+msgctxt "#66980"
+msgid "Lines 1, 2 and 4 pixels thick: upright above, lying below. Where they look like the even grey on the right, that detail is lost: above, part of the width; below, part of the height."
+msgstr "1፣ 2 እና 4 ፒክሰል ውፍረት ያላቸው መስመሮች፦ ከላይ ቀጥ ያሉ፣ ከታች የተኙ። በቀኝ ያለውን ወጥ ግራጫ በሚመስሉበት ያ ዝርዝር ጠፍቷል፦ ከላይ የስፋቱ ከፊል፤ ከታች የከፍታው ከፊል።"
+
+msgctxt "#66981"
+msgid "Depth"
+msgstr "ጥልቀት"
+
+msgctxt "#66982"
+msgid "The boxes must come closer from 1 to 5: 1 is the farthest, 3 is on the screen and 5 is the nearest. If they move away instead, the eyes are swapped."
+msgstr "ሳጥኖቹ ከ1 እስከ 5 እየቀረቡ መምጣት አለባቸው፦ 1 በጣም ሩቅ፣ 3 በስክሪኑ ላይ፣ 5 ደግሞ በጣም ቅርብ። እየራቁ ከሄዱ ዓይኖቹ ተቀያይረዋል።"
+
+msgctxt "#66983"
+msgid "Black in 3D"
+msgstr "ጥቁር በ3D"
+
+msgctxt "#66984"
+msgid "With the glasses on, the bars in the middle and on the right must just show; the one on the left must not."
+msgstr "መነጽሮቹን አድርገው፣ መሃልና ቀኝ ያሉት ባሮች በጥቂቱ መታየት አለባቸው፤ የግራው መታየት የለበትም።"
+
+msgctxt "#66985"
+msgid "White in 3D"
+msgstr "ነጭ በ3D"
+
+msgctxt "#66986"
+msgid "The six bars on the left, up to white, must be told apart from one another. If they are all alike, the picture has been made brighter than it can show."
+msgstr "በግራ ያሉት እስከ ነጭ ያሉ ስድስት ባሮች እርስ በርስ መለየት አለባቸው። ሁሉም አንድ ከሆኑ ምስሉ ሊያሳይ ከሚችለው በላይ ደምቋል።"
+
+msgctxt "#66987"
+msgid "Greys in 3D"
+msgstr "ግራጫዎች በ3D"
+
+msgctxt "#66988"
+msgid "The ramp must be even and without colour, and each step below it must be told from the next one."
+msgstr "ተዳፋቱ እኩልና ቀለም የሌለው መሆን አለበት፣ ከእሱ በታች ያለ እያንዳንዱ ደረጃም ከቀጣዩ መለየት አለበት።"
+
+msgctxt "#66989"
+msgid "Shown in"
+msgstr "የሚታየው በ"
+
+msgctxt "#66990"
+msgid "Brighter in 3D"
+msgstr "በ3D የደመቀ"
+
+msgctxt "#66991"
+msgid "3D glasses take away more than half of the light. This raises the midtones of what is shown in 3D, for both eyes alike. Black and the brightest white stay where they are, and nothing changes in 2D. It has no effect on Dolby Vision or HDR that your display adapts by itself."
+msgstr "የ3D መነጽሮች ከብርሃኑ ከግማሽ በላይ ይወስዳሉ። ይህ በ3D የሚታየውን መካከለኛ ቶኖች ለሁለቱም ዓይኖች እኩል ከፍ ያደርጋል። ጥቁሩና ደማቁ ነጭ ባሉበት ይቆያሉ፣ በ2D ምንም አይለወጥም። Dolby Vision ወይም ማሳያዎ ራሱ በሚያስማማው HDR ላይ ውጤት የለውም።"
+
+msgctxt "#66992"
+msgid "This display takes 3D only up to {0}: it goes out there, and the display switches to 3D by itself. Each eye has {1}.[CR]At {2} each eye would have {3}. {4}"
+msgstr "ይህ ማሳያ 3Dን እስከ {0} ብቻ ይቀበላል፦ በዚያ ይወጣል፣ ማሳያውም ወደ 3D ራሱ ይቀየራል። እያንዳንዱ ዓይን {1} አለው።[CR]በ{2} እያንዳንዱ ዓይን {3} ይኖረው ነበር። {4}"
+
+msgctxt "#66993"
+msgid "You then switch the display to 3D yourself, with its remote control, at the start and at the end of each film."
+msgstr "ያን ጊዜ በእያንዳንዱ ፊልም መጀመሪያና መጨረሻ ማሳያውን በሪሞቱ እርስዎ ራስዎ ወደ 3D ይቀይራሉ።"
+
+msgctxt "#66994"
+msgid "Hades then switches the projector to 3D over the network, and back at the end of the film."
+msgstr "ያን ጊዜ Hades ፕሮጀክተሩን በኔትዎርክ ወደ 3D ይቀይራል፣ በፊልሙ መጨረሻም ይመልሳል።"
+
+msgctxt "#66995"
+msgid "Keep {0}"
+msgstr "{0} አቆይ"
+
+msgctxt "#66996"
+msgid "Stay at {0}"
+msgstr "በ{0} ላይ ቆይ"
+
+msgctxt "#66997"
+msgid "Switch the projector to 3D"
+msgstr "ፕሮጀክተሩን ወደ 3D ቀይር"
+
+msgctxt "#66998"
+msgid "Some 3D goes out without telling the projector, which then shows the two halves side by side: 3D at 2160p on a projector that takes 3D only up to 1080p, or at a 48 Hz it does not announce. With this on, Hades sets the projector's own 3D setting as such a film starts, and puts back what it had when it ends. Only on the JVC models that have this command; on the others nothing is sent."
+msgstr "አንዳንድ 3D ፕሮጀክተሩ ሳይነገረው ይወጣል፣ እሱም ያን ጊዜ ሁለቱን ግማሾች ጎን ለጎን ያሳያል፦ 3Dን እስከ 1080p ብቻ በሚቀበል ፕሮጀክተር ላይ በ2160p 3D፣ ወይም በማያውጀው 48 Hz። ይህ ሲበራ እንዲህ ያለ ፊልም ሲጀምር Hades የፕሮጀክተሩን የራሱን 3D ማሰናጃ ያሰናዳል፣ ሲያበቃም የነበረውን ይመልሳል። ይህ ትዕዛዝ ባላቸው የJVC ሞዴሎች ላይ ብቻ፤ በሌሎቹ ምንም አይላክም።"
+
+msgctxt "#67000"
+msgid "Safe picture"
+msgstr "ደህንነቱ የተጠበቀ ምስል"
+
+msgctxt "#67001"
+msgid "A phone asked for the simplest picture there is, 1080p at 60 Hz without HDR. What you had before is kept. What do you want to do with it?"
+msgstr "አንድ ስልክ ያለውን በጣም ቀላል ምስል ጠይቋል፣ 1080p በ60 Hz ያለ HDR። ቀድሞ የነበረዎት ተቀምጧል። ምን ማድረግ ይፈልጋሉ?"
+
+msgctxt "#67002"
+msgid "Back to mine"
+msgstr "ወደ እኔው ተመለስ"
+
+msgctxt "#67003"
+msgid "Keep this one"
+msgstr "ይህንን አቆይ"
+
+msgctxt "#67004"
+msgid "Decide later"
+msgstr "በኋላ እወስናለሁ"
+
+msgctxt "#67005"
+msgid "Key for one phone"
+msgstr "ለአንድ ስልክ ቁልፍ"
+
+msgctxt "#67006"
+msgid "This phone came in with the key that was in the boot partition: {0:s}. It can see why the TV shows nothing, take the report and ask for the safe picture, and nothing else. It ends by itself within a day. Do you want to keep it until then?"
+msgstr "ይህ ስልክ በቡት ክፍልፋይ ውስጥ በነበረው ቁልፍ ገብቷል፦ {0:s}። ቲቪው ምንም የማያሳየው ለምን እንደሆነ ማየት፣ ሪፖርቱን መውሰድ እና ደህንነቱ የተጠበቀ ምስል መጠየቅ ይችላል፣ ሌላ ምንም አይችልም። በአንድ ቀን ውስጥ ራሱ ያበቃል። እስከዚያ ማቆየት ይፈልጋሉ?"
+
+msgctxt "#67007"
+msgid "Keep it"
+msgstr "አቆየው"
+
+msgctxt "#67008"
+msgid "Take it away"
+msgstr "ውሰደው"
+
+msgctxt "#67009"
+msgid "It was in the boot partition. No phone has come in with it yet."
+msgstr "በቡት ክፍልፋይ ውስጥ ነበር። እስካሁን ምንም ስልክ በእሱ አልገባም።"
+
+msgctxt "#67010"
+msgid "Only for a TV that shows nothing"
+msgstr "ምንም ለማያሳይ ቲቪ ብቻ"
+
+msgctxt "#67011"
+msgid "Remove this key? Nobody gets in with it any more, and nothing else changes."
+msgstr "ይህ ቁልፍ ይወገድ? ከእንግዲህ ማንም በእሱ አይገባም፣ ሌላ ምንም አይለወጥም።"
+
+msgctxt "#67040"
+msgid "Calibrate with a colour meter"
+msgstr "በቀለም መለኪያ አስተካክል (calibrate)"
+
+msgctxt "#67041"
+msgid "A colour meter is a small USB device that looks at the screen and reads its light. With one plugged in, Hades shows some colours, reads what the display really gives and corrects the rest, step by step and in plain words. Nothing changes until you keep the result, and one button puts back what there was. Without a meter it says which ones work."
+msgstr "የቀለም መለኪያ ስክሪኑን የሚመለከትና ብርሃኑን የሚያነብ ትንሽ የUSB መሳሪያ ነው። አንዱ ሲሰካ Hades ጥቂት ቀለሞች ያሳያል፣ ማሳያው በእውነት የሚሰጠውን ያነባል፣ የቀረውንም ደረጃ በደረጃ በቀላል ቃላት ያርማል። ውጤቱን እስኪያቆዩ ምንም አይለወጥም፣ አንድ ቁልፍም የነበረውን ይመልሳል። መለኪያ ከሌለ የትኞቹ እንደሚሠሩ ይናገራል።"
+
+msgctxt "#67042"
+msgid "The meter reads what this display really shows, and Hades corrects the rest. Nothing changes until you keep the result, and one button puts back what there was."
+msgstr "መለኪያው ይህ ማሳያ በእውነት የሚያሳየውን ያነባል፣ Hades ደግሞ የቀረውን ያርማል። ውጤቱን እስኪያቆዩ ምንም አይለወጥም፣ አንድ ቁልፍም የነበረውን ይመልሳል።"
+
+msgctxt "#67043"
+msgid "Meter: {0:s}"
+msgstr "መለኪያ፦ {0:s}"
+
+msgctxt "#67044"
+msgid "No colour meter is plugged in: a small USB device that reads the light of a screen. These work: {0:s}. Plug one in and this goes on."
+msgstr "ምንም የቀለም መለኪያ አልተሰካም፦ የስክሪንን ብርሃን የሚያነብ ትንሽ የUSB መሳሪያ። እነዚህ ይሠራሉ፦ {0:s}። አንዱን ይሰኩና ይህ ይቀጥላል።"
+
+msgctxt "#67045"
+msgid "It corrects SDR, and the HDR and Dolby Vision that Hades adapts to this display. Native Dolby Vision stays as it is: there the TV makes the picture."
+msgstr "SDRን፣ እንዲሁም Hades ወደዚህ ማሳያ የሚያስማማውን HDR እና Dolby Vision ያርማል። ቀጥተኛ Dolby Vision እንዳለ ይቆያል፦ እዚያ ምስሉን የሚሠራው ቲቪው ነው።"
+
+msgctxt "#67046"
+msgid "Put back what there was ({0:s})"
+msgstr "የነበረውን መልስ ({0:s})"
+
+msgctxt "#67047"
+msgid "Something is playing, and it has to stop while the display is measured. You can go on with it afterwards. Stop it?"
+msgstr "የሆነ ነገር እየተጫወተ ነው፣ ማሳያው ሲለካ መቆም አለበት። በኋላ መቀጠል ይችላሉ። ይቁም?"
+
+msgctxt "#67048"
+msgid "This meter needs some codes"
+msgstr "ይህ መለኪያ አንዳንድ ኮዶች ያስፈልጉታል"
+
+msgctxt "#67049"
+msgid "They come with ArgyllCMS, a free program. Download them now from Debian, which publishes it? It is a download of 7 MB, only this once, and only the codes are kept."
+msgstr "ከArgyllCMS፣ ነጻ ፕሮግራም ጋር ይመጣሉ። የሚያትመው ከሆነው ከDebian አሁን ይውረዱ? የ7 MB ማውረድ ነው፣ ይህን ጊዜ ብቻ፣ የሚቀመጡትም ኮዶቹ ብቻ ናቸው።"
+
+msgctxt "#67050"
+msgid "Without the internet, that same file can be given to Hades from its page in a browser."
+msgstr "ያለ ኢንተርኔት፣ ያው ፋይል ከአሳሽ ገጹ ለHades ሊሰጥ ይችላል።"
+
+msgctxt "#67051"
+msgid "Downloading the codes…"
+msgstr "ኮዶቹን በማውረድ ላይ…"
+
+msgctxt "#67052"
+msgid "One moment…"
+msgstr "አንድ አፍታ…"
+
+msgctxt "#67053"
+msgid "Cover the meter"
+msgstr "መለኪያውን ይሸፍኑ"
+
+msgctxt "#67054"
+msgid "This meter reads its own dark first. Put its cap on, or lay it face down on a table, and go on."
+msgstr "ይህ መለኪያ መጀመሪያ የራሱን ጨለማ ያነባል። ክዳኑን ያድርጉበት፣ ወይም ፊቱን ወደ ታች አድርገው ጠረጴዛ ላይ ያስቀምጡትና ይቀጥሉ።"
+
+msgctxt "#67055"
+msgid "Put the meter on the square"
+msgstr "መለኪያውን በካሬው ላይ ያድርጉ"
+
+msgctxt "#67056"
+msgid "Hang it over the top of the screen, with its lens flat against the grey square, and leave it still. With a projector, stand it facing the square. Turn the lights down."
+msgstr "ሌንሱ በግራጫው ካሬ ላይ ጠፍጥፎ እንዲያርፍ አድርገው ከስክሪኑ ጫፍ ላይ ያንጠልጥሉትና አያንቀሳቅሱት። በፕሮጀክተር ከሆነ ካሬውን እንዲመለከት ያቁሙት። መብራቶቹን ይቀንሱ።"
+
+msgctxt "#67057"
+msgid "It reads {0:s} cd/m²"
+msgstr "{0:s} cd/m² ያነባል"
+
+msgctxt "#67058"
+msgid "Its readings agree: you can go on."
+msgstr "ንባቦቹ ይስማማሉ፦ መቀጠል ይችላሉ።"
+
+msgctxt "#67059"
+msgid "Waiting for its readings to agree…"
+msgstr "ንባቦቹ እስኪስማሙ በመጠበቅ ላይ…"
+
+msgctxt "#67060"
+msgid "Check the meter"
+msgstr "መለኪያውን ይፈትሹ"
+
+msgctxt "#67061"
+msgid "Measuring. There are only colours on the screen now; any button makes a pause."
+msgstr "በመለካት ላይ። አሁን በስክሪኑ ላይ ቀለሞች ብቻ ናቸው፤ ማንኛውም ቁልፍ ለአፍታ ያቆማል።"
+
+msgctxt "#67062"
+msgid "The meter reads this display well"
+msgstr "መለኪያው ይህን ማሳያ በደንብ ያነባል"
+
+msgctxt "#67063"
+msgid "Its readings repeat to within {0:s} %."
+msgstr "ንባቦቹ በ{0:s} % ውስጥ ይደጋገማሉ።"
+
+msgctxt "#67064"
+msgid "The room is dark enough."
+msgstr "ክፍሉ በቂ ጨለማ ነው።"
+
+msgctxt "#67065"
+msgid "Some light of the room, or of the display itself, is in its black ({0:s} cd/m²). With less light in the room the dark tones come out better."
+msgstr "የክፍሉ ወይም የማሳያው የራሱ ጥቂት ብርሃን በጥቁሩ ውስጥ አለ ({0:s} cd/m²)። በክፍሉ ውስጥ ብርሃን ሲቀንስ ጨለማዎቹ ቶኖች የተሻለ ይወጣሉ።"
+
+msgctxt "#67066"
+msgid "What kind of display is it?"
+msgstr "ምን ዓይነት ማሳያ ነው?"
+
+msgctxt "#67067"
+msgid "Each kind makes its light in its own way, and the meter reads better when it knows. It is on the box, or on the page of the shop."
+msgstr "እያንዳንዱ አይነት ብርሃኑን በራሱ መንገድ ይሠራል፣ መለኪያውም ሲያውቅ በተሻለ ያነባል። በሳጥኑ ላይ ወይም በሱቁ ገጽ ላይ ይገኛል።"
+
+msgctxt "#67068"
+msgid "LED or LCD TV (the usual kind, neither QLED nor OLED)"
+msgstr "LED ወይም LCD ቲቪ (የተለመደው አይነት፣ QLED ወይም OLED ያልሆነ)"
+
+msgctxt "#67069"
+msgid "Wide-colour LED or LCD (its box says wide colour, or DCI-P3)"
+msgstr "ሰፊ ቀለም LED ወይም LCD (ሳጥኑ wide colour ወይም DCI-P3 ይላል)"
+
+msgctxt "#67070"
+msgid "QLED or quantum dots (QNED, ULED, NanoCell)"
+msgstr "QLED ወይም quantum dots (QNED, ULED, NanoCell)"
+
+msgctxt "#67071"
+msgid "Wide-colour monitor (its box says GB-LED)"
+msgstr "ሰፊ ቀለም ሞኒተር (ሳጥኑ GB-LED ይላል)"
+
+msgctxt "#67072"
+msgid "Older LCD with a lamp (CCFL)"
+msgstr "መብራት ያለው የድሮ LCD (CCFL)"
+
+msgctxt "#67073"
+msgid "Mini-LED (Neo QLED, QD-Mini LED)"
+msgstr "Mini-LED (Neo QLED, QD-Mini LED)"
+
+msgctxt "#67074"
+msgid "OLED (LG, Sony, Panasonic, Philips)"
+msgstr "OLED (LG, Sony, Panasonic, Philips)"
+
+msgctxt "#67075"
+msgid "QD-OLED (Samsung, Sony, and many monitors)"
+msgstr "QD-OLED (Samsung, Sony እና ብዙ ሞኒተሮች)"
+
+msgctxt "#67076"
+msgid "Laser of three colours (projector or TV: RGB, Triple Laser)"
+msgstr "የሦስት ቀለሞች ሌዘር (ፕሮጀክተር ወይም ቲቪ፦ RGB, Triple Laser)"
+
+msgctxt "#67077"
+msgid "Laser and phosphor projector (the usual laser, a blue one)"
+msgstr "የሌዘርና ፎስፎር ፕሮጀክተር (የተለመደው ሌዘር፣ ሰማያዊ)"
+
+msgctxt "#67078"
+msgid "Projector with a lamp or LEDs"
+msgstr "መብራት ወይም LED ያለው ፕሮጀክተር"
+
+msgctxt "#67079"
+msgid "I do not know"
+msgstr "አላውቅም"
+
+msgctxt "#67080"
+msgid "It goes on just the same. The colours may come out a little less exact."
+msgstr "ለማንኛውም ይቀጥላል። ቀለሞቹ በትንሹ ያነሰ ትክክለኛ ሆነው ሊወጡ ይችላሉ።"
+
+msgctxt "#67081"
+msgid "Your own file"
+msgstr "የራስዎ ፋይል"
+
+msgctxt "#67082"
+msgid "What shall we measure?"
+msgstr "ምን እንለካ?"
+
+msgctxt "#67083"
+msgid "Most of TV, and films in HD."
+msgstr "አብዛኛው ቲቪ፣ እና በHD ያሉ ፊልሞች።"
+
+msgctxt "#67084"
+msgid "HDR10, HLG and Dolby Vision, where Hades adapts them to this display."
+msgstr "HDR10, HLG እና Dolby Vision፣ Hades ወደዚህ ማሳያ በሚያስማማቸው ቦታ።"
+
+msgctxt "#67085"
+msgid "With your settings SDR goes out inside HDR, so it is corrected with HDR."
+msgstr "በማሰናጃዎችዎ SDR በHDR ውስጥ ይወጣል፣ ስለዚህ ከHDR ጋር ይታረማል።"
+
+msgctxt "#67086"
+msgid "Now this display does not say that it takes HDR. On many TVs it is turned on in the settings of its HDMI input."
+msgstr "አሁን ይህ ማሳያ HDR እንደሚቀበል አይናገርም። በብዙ ቲቪዎች በHDMI ግብዓቱ ማሰናጃዎች ውስጥ ይበራል።"
+
+msgctxt "#67087"
+msgid "With this graphics card the picture goes out in a way that cannot be corrected."
+msgstr "በዚህ ግራፊክስ ካርድ ምስሉ ሊታረም በማይችል መንገድ ይወጣል።"
+
+msgctxt "#67088"
+msgid "The TV's own picture mode"
+msgstr "የቲቪው የራሱ የምስል ዘዴ"
+
+msgctxt "#67089"
+msgid "Choose in the TV the picture mode that you watch films with, usually Cinema or Filmmaker, and turn off what changes the brightness by itself. The correction is made for that mode: if you change it, measure again."
+msgstr "ፊልሞችን የሚመለከቱበትን የምስል ዘዴ በቲቪው ይምረጡ፣ ብዙውን ጊዜ Cinema ወይም Filmmaker፣ ብሩህነቱን ራሱ የሚቀይረውንም ያጥፉ። እርማቱ ለዚያ ዘዴ ይሠራል፦ ከቀየሩት እንደገና ይለኩ።"
+
+msgctxt "#67090"
+msgid "How much?"
+msgstr "ምን ያህል?"
+
+msgctxt "#67091"
+msgid "About {0:s} min."
+msgstr "{0:s} ደቂቃ ገደማ።"
+
+msgctxt "#67092"
+msgid "Only measure"
+msgstr "ለካ ብቻ"
+
+msgctxt "#67093"
+msgid "Writes down the real brightness, black and colours of your display. It corrects nothing."
+msgstr "የማሳያዎን እውነተኛ ብሩህነት፣ ጥቁርና ቀለሞች ይመዘግባል። ምንም አያርምም።"
+
+msgctxt "#67094"
+msgid "Measure and correct the greys"
+msgstr "ለካና ግራጫዎቹን አርም"
+
+msgctxt "#67095"
+msgid "Whites and greys lose their tint, and shadows and lights go where they should."
+msgstr "ነጮችና ግራጫዎች ቲንታቸውን ያጣሉ፣ ጥላዎችና ብርሃኖችም ወደ ትክክለኛ ቦታቸው ይሄዳሉ።"
+
+msgctxt "#67096"
+msgid "All of it"
+msgstr "ሁሉንም"
+
+msgctxt "#67097"
+msgid "The greys, and the colours too."
+msgstr "ግራጫዎቹንና ቀለሞቹንም።"
+
+msgctxt "#67098"
+msgid "Colours that are measured"
+msgstr "የሚለኩ ቀለሞች"
+
+msgctxt "#67099"
+msgid "Size of the square"
+msgstr "የካሬው መጠን"
+
+msgctxt "#67100"
+msgid "Dolby Vision for 3D films shown in 2D"
+msgstr "በ2D ለሚታዩ 3D ፊልሞች Dolby Vision"
+
+msgctxt "#67101"
+msgid "Some 3D films are made in Dolby Vision, those for the Vision Pro for example. When one of them plays in 2D, LibreELEC Hades sends it as HDR10, rebuilt with its Dolby Vision, or as HLG where the film is made over HLG. With this on, it goes out as Dolby Vision, as any other film does. When you turn this on, a test pattern plays for a few seconds and you are asked whether you see it well. If the screen stays dark, do nothing: everything goes back by itself and this stays off. Your Yes is kept for this display only. In 3D nothing changes. It has not been tried on a real display yet."
+msgstr "አንዳንድ 3D ፊልሞች በDolby Vision ይሠራሉ፣ ለምሳሌ ለVision Pro የሚሆኑት። አንዱ በ2D ሲጫወት LibreELEC Hades ከDolby Visionው ጋር መልሶ ሠርቶ እንደ HDR10፣ ወይም ፊልሙ በHLG ላይ በተሠራበት እንደ HLG ይልከዋል። ይህ ሲበራ እንደማንኛውም ሌላ ፊልም እንደ Dolby Vision ይወጣል። ይህን ሲያበሩ የሙከራ ንድፍ ለጥቂት ሰከንዶች ይጫወታል፣ በደንብ ይታይዎት እንደሆነም ይጠየቃሉ። ስክሪኑ ጨለማ ከቆየ ምንም አያድርጉ፦ ሁሉም ነገር ራሱ ይመለሳል፣ ይህም ጠፍቶ ይቆያል። የእርስዎ አዎ የሚቀመጠው ለዚህ ማሳያ ብቻ ነው። በ3D ምንም አይለወጥም። እስካሁን በእውነተኛ ማሳያ ላይ አልተሞከረም።"
+
+msgctxt "#67102"
+msgid "A test pattern will play for a few seconds in Dolby Vision, coded as these films are.[CR][CR]If you see it with its colours right, choose Yes when asked. If the screen stays dark or the colours look wrong, do nothing: everything goes back by itself."
+msgstr "እነዚህ ፊልሞች እንደተደረጉት የተመሰጠረ የሙከራ ንድፍ በDolby Vision ለጥቂት ሰከንዶች ይጫወታል።[CR][CR]ቀለሞቹ ትክክል ሆነው ካዩት፣ ሲጠየቁ አዎ ይምረጡ። ስክሪኑ ጨለማ ከቆየ ወይም ቀለሞቹ የተሳሳቱ ከመሰሉ ምንም አያድርጉ፦ ሁሉም ነገር ራሱ ይመለሳል።"
+
+msgctxt "#67103"
+msgid "Do you see the test pattern, with its colours right? If your TV shows the kind of signal, it should say Dolby Vision.[CR]Yes sends 3D films shown in 2D as Dolby Vision to this display. Without an answer, everything goes back in 15 seconds."
+msgstr "የሙከራ ንድፉ ከትክክለኛ ቀለሞቹ ጋር ይታይዎታል? ቲቪዎ የምልክቱን አይነት የሚያሳይ ከሆነ Dolby Vision ማለት አለበት።[CR]አዎ ካሉ በ2D የሚታዩ 3D ፊልሞች ወደዚህ ማሳያ እንደ Dolby Vision ይላካሉ። ምላሽ ከሌለ በ15 ሰከንድ ውስጥ ሁሉም ነገር ይመለሳል።"
+
+msgctxt "#67104"
+msgid "3D films shown in 2D go out as Dolby Vision to this display"
+msgstr "በ2D የሚታዩ 3D ፊልሞች ወደዚህ ማሳያ እንደ Dolby Vision ይወጣሉ"
+
+msgctxt "#67105"
+msgid "This input of the TV is not offering Dolby Vision now, or native Dolby Vision output is off. On many TVs it comes back when the input leaves its game mode. Then turn this on again. Until then these films go out as before."
+msgstr "ይህ የቲቪ ግብዓት አሁን Dolby Vision እያቀረበ አይደለም፣ ወይም የቀጥተኛ Dolby Vision ውጤት ጠፍቷል። በብዙ ቲቪዎች ግብዓቱ ከጨዋታ ሁነታ ሲወጣ ተመልሶ ይመጣል። ከዚያ ይህን እንደገና ያብሩ። እስከዚያ እነዚህ ፊልሞች እንደ ቀድሞው ይወጣሉ።"
+
+msgctxt "#67106"
+msgid "The data that this Dolby Vision video makes its colours with is missing from this part of the file. The colours are approximate until it comes back."
+msgstr "ይህ Dolby Vision ቪዲዮ ቀለሞቹን የሚሠራበት መረጃ ከፋይሉ ከዚህ ክፍል ጎድሏል። ተመልሶ እስኪመጣ ድረስ ቀለሞቹ ግምታዊ ናቸው።"
+
+msgctxt "#67107"
+msgid "\"Dolby Vision for 3D films shown in 2D\" is off"
+msgstr "«በ2D ለሚታዩ 3D ፊልሞች Dolby Vision» ጠፍቷል"
+
+msgctxt "#67108"
+msgid "this part of the file has no Dolby Vision data"
+msgstr "ይህ የፋይሉ ክፍል የDolby Vision መረጃ የለውም"
+
+msgctxt "#67150"
+msgid "Ready to measure"
+msgstr "ለመለካት ዝግጁ"
+
+msgctxt "#67151"
+msgid "There will be only colours on the screen. Leave the meter where it is and the room dark. Any button makes a pause, and nothing changes until you keep the result."
+msgstr "በስክሪኑ ላይ ቀለሞች ብቻ ይኖራሉ። መለኪያውን ባለበት ክፍሉንም ጨለማ እንደሆነ ይተዉት። ማንኛውም ቁልፍ ለአፍታ ያቆማል፣ ውጤቱን እስኪያቆዩም ምንም አይለወጥም።"
+
+msgctxt "#67152"
+msgid "Pause"
+msgstr "ለአፍታ ቆሟል"
+
+msgctxt "#67153"
+msgid "About {0:s} min left. Nothing has changed."
+msgstr "{0:s} ደቂቃ ገደማ ቀርቷል። ምንም አልተለወጠም።"
+
+msgctxt "#67154"
+msgid "Nothing has changed."
+msgstr "ምንም አልተለወጠም።"
+
+msgctxt "#67155"
+msgid "Stop measuring"
+msgstr "መለካት አቁም"
+
+msgctxt "#67156"
+msgid "Plug the meter in again"
+msgstr "መለኪያውን እንደገና ይሰኩ"
+
+msgctxt "#67157"
+msgid "It goes on where it was: nothing of what was read is lost."
+msgstr "ከነበረበት ይቀጥላል፦ ከተነበበው ምንም አይጠፋም።"
+
+msgctxt "#67158"
+msgid "This is another meter. Plug in the one that it began with."
+msgstr "ይህ ሌላ መለኪያ ነው። የጀመረበትን ይሰኩ።"
+
+msgctxt "#67159"
+msgid "It is better with the correction"
+msgstr "ከእርማቱ ጋር የተሻለ ነው"
+
+msgctxt "#67160"
+msgid "This display was right already"
+msgstr "ይህ ማሳያ አስቀድሞ ትክክል ነበር"
+
+msgctxt "#67161"
+msgid "No correction made it better, so there is none."
+msgstr "ምንም እርማት አላሻለውም፣ ስለዚህ የለም።"
+
+msgctxt "#67162"
+msgid "This is what your display gives"
+msgstr "ማሳያዎ የሚሰጠው ይህ ነው"
+
+msgctxt "#67163"
+msgid "Colours: how far off they are"
+msgstr "ቀለሞች፦ ምን ያህል እንደተሳሳቱ"
+
+msgctxt "#67164"
+msgid "Greys: how far off they are"
+msgstr "ግራጫዎች፦ ምን ያህል እንደተሳሳቱ"
+
+msgctxt "#67165"
+msgid "Around 1, the eye hardly sees the difference; the lower the better."
+msgstr "በ1 አካባቢ ዓይን ልዩነቱን እምብዛም አያይም፤ ዝቅተኛ ከሆነ የተሻለ ነው።"
+
+msgctxt "#67166"
+msgid "Its brightest white"
+msgstr "በጣም ደማቁ ነጩ"
+
+msgctxt "#67167"
+msgid "See it, half and half"
+msgstr "ግማሽ ግማሽ አድርገህ ተመልከተው"
+
+msgctxt "#67168"
+msgid "Leave it as it was"
+msgstr "እንደነበረ ተወው"
+
+msgctxt "#67169"
+msgid "Save a report"
+msgstr "ሪፖርት አስቀምጥ"
+
+msgctxt "#67170"
+msgid "Saved as {0:s}, with the other files of calibration."
+msgstr "እንደ {0:s} ከሌሎቹ የካሊብሬሽን ፋይሎች ጋር ተቀምጧል።"
+
+msgctxt "#67171"
+msgid "Let Hades adapt HDR to this display"
+msgstr "Hades HDRን ወደዚህ ማሳያ እንዲያስማማ ፍቀድ"
+
+msgctxt "#67172"
+msgid "With what was measured. Turned off, the display does it in its own way."
+msgstr "በተለካው። ሲጠፋ ማሳያው በራሱ መንገድ ያደርገዋል።"
+
+msgctxt "#67173"
+msgid "Left: as it was. Right: corrected."
+msgstr "ግራ፦ እንደነበረ። ቀኝ፦ የታረመ።"
+
+msgctxt "#67174"
+msgid "Another colour"
+msgstr "ሌላ ቀለም"
+
+msgctxt "#67175"
+msgid "Saved"
+msgstr "ተቀምጧል"
+
+msgctxt "#67176"
+msgid "This display is corrected from now on, with the picture mode that it has. What you had set by hand for it waits, and comes back if you undo this."
+msgstr "ከአሁን ጀምሮ ይህ ማሳያ ካለው የምስል ዘዴ ጋር ይታረማል። ለእሱ በእጅ ያሰናዱት ይጠብቃል፣ ይህን ከቀለበሱም ይመለሳል።"
+
+msgctxt "#67177"
+msgid "What your display gives is written down in Your display, by hand."
+msgstr "ማሳያዎ የሚሰጠው በ«ማሳያዎ፣ በእጅ» ውስጥ ተመዝግቧል።"
+
+msgctxt "#67178"
+msgid "As it was before"
+msgstr "እንደ ቀድሞው"
+
+msgctxt "#67179"
+msgid "The picture is the one that there was before the calibration."
+msgstr "ምስሉ ከካሊብሬሽኑ በፊት የነበረው ነው።"
+
+msgctxt "#67180"
+msgid "It stopped here"
+msgstr "እዚህ ቆሟል"
+
+msgctxt "#67181"
+msgid "The meter does not see the screen change. Check that its lens is against the square, with nothing in between."
+msgstr "መለኪያው ስክሪኑ ሲለወጥ አያይም። ሌንሱ በካሬው ላይ እንደሆነ፣ በመካከልም ምንም እንደሌለ ይፈትሹ።"
+
+msgctxt "#67182"
+msgid "The readings of one same colour do not repeat. Leave the meter still, and turn off in the TV what changes the brightness by itself."
+msgstr "የአንድ ዓይነት ቀለም ንባቦች አይደጋገሙም። መለኪያውን አያንቀሳቅሱት፣ ብሩህነቱን ራሱ የሚቀይረውንም በቲቪው ያጥፉ።"
+
+msgctxt "#67183"
+msgid "There is light where the screen is black. Turn the lights down, and put the meter flat against the screen."
+msgstr "ስክሪኑ ጥቁር በሆነበት ብርሃን አለ። መብራቶቹን ይቀንሱ፣ መለኪያውንም በስክሪኑ ላይ ጠፍጥፈው ያድርጉ።"
+
+msgctxt "#67184"
+msgid "The light changed on the way: the meter moved, or the brightness of the display did. Put the meter back in its place and try again."
+msgstr "ብርሃኑ በመንገድ ላይ ተለውጧል፦ መለኪያው ተንቀሳቅሷል፣ ወይም የማሳያው ብሩህነት። መለኪያውን ወደ ቦታው መልሰው እንደገና ይሞክሩ።"
+
+msgctxt "#67185"
+msgid "The display changes the picture by itself. Turn off in the TV its dynamic contrast and its colour enhancers, and try again."
+msgstr "ማሳያው ምስሉን ራሱ ይቀይራል። በቲቪው ተለዋዋጭ ንጽጽሩንና የቀለም ማሳደጊያዎቹን አጥፍተው እንደገና ይሞክሩ።"
+
+msgctxt "#67186"
+msgid "The colours could not be shown on the screen. Try again; if it is the same, start the computer again."
+msgstr "ቀለሞቹ በስክሪኑ ላይ ሊታዩ አልቻሉም። እንደገና ይሞክሩ፤ ተመሳሳይ ከሆነ ኮምፒውተሩን እንደገና ያስጀምሩ።"
+
+msgctxt "#67187"
+msgid "The meter does not answer. Unplug it, plug it in again and try once more, in another USB port if you can."
+msgstr "መለኪያው ምላሽ አይሰጥም። ነቅለው እንደገና ይሰኩትና አንዴ ይሞክሩ፣ ከቻሉ በሌላ የUSB ፖርት።"
+
+msgctxt "#67188"
+msgid "Hades does not know the code that this meter asks for. Any other of the meters that it knows will do, and nothing of your display has changed."
+msgstr "Hades ይህ መለኪያ የሚጠይቀውን ኮድ አያውቅም። ከሚያውቃቸው መለኪያዎች ሌላ ማንኛውም ይሆናል፣ የማሳያዎም ምንም አልተለወጠም።"
+
+msgctxt "#67189"
+msgid "Some light still gets to the lens. Cover it whole and try again."
+msgstr "ጥቂት ብርሃን አሁንም ወደ ሌንሱ ይደርሳል። ሙሉ በሙሉ ሸፍነው እንደገና ይሞክሩ።"
+
+msgctxt "#67190"
+msgid "The white cover of the meter is over its lens. Turn it aside and try again."
+msgstr "የመለኪያው ነጭ ሽፋን በሌንሱ ላይ ነው። ወደ ጎን ያዙሩትና እንደገና ይሞክሩ።"
+
+msgctxt "#67191"
+msgid "There is more light than this meter can read. Lower the brightness of the display, or choose a smaller square in Advanced."
+msgstr "ይህ መለኪያ ሊያነብ ከሚችለው በላይ ብርሃን አለ። የማሳያውን ብሩህነት ይቀንሱ፣ ወይም በየረቀቀ ውስጥ አነስ ያለ ካሬ ይምረጡ።"
+
+msgctxt "#67192"
+msgid "That file does not go with this meter. Choose another one, or the kind of your display."
+msgstr "ያ ፋይል ከዚህ መለኪያ ጋር አይሄድም። ሌላ፣ ወይም የማሳያዎን አይነት ይምረጡ።"
+
+msgctxt "#67193"
+msgid "It could not be written. The picture is still the one that was there. Check that there is free space, and try again."
+msgstr "ሊጻፍ አልቻለም። ምስሉ አሁንም የነበረው ነው። ነጻ ቦታ እንዳለ ይፈትሹና እንደገና ይሞክሩ።"
+
+msgctxt "#67194"
+msgid "The file could not be downloaded. Check that there is internet and try again, or give it to Hades from its page in a browser."
+msgstr "ፋይሉ ሊወርድ አልቻለም። ኢንተርኔት እንዳለ ይፈትሹና እንደገና ይሞክሩ፣ ወይም ከአሳሽ ገጹ ለHades ይስጡት።"
+
+msgctxt "#67195"
+msgid "What came is not the file that it should be, so nothing of it was used. Try again later."
+msgstr "የመጣው መሆን ያለበት ፋይል አይደለም፣ ስለዚህ ምንም አልተጠቀምንበትም። በኋላ እንደገና ይሞክሩ።"
+
+msgctxt "#67196"
+msgid "Calibrate your display with it in {0:s}"
+msgstr "ማሳያዎን በ{0:s} ውስጥ ከእሱ ጋር ያስተካክሉ"
+
+msgctxt "#67197"
+msgid "Remove the codes of the meters"
+msgstr "የመለኪያዎቹን ኮዶች አስወግድ"
+
+msgctxt "#67198"
+msgid "They are only on this computer, and can be downloaded again."
+msgstr "በዚህ ኮምፒውተር ላይ ብቻ ናቸው፣ እንደገናም ሊወርዱ ይችላሉ።"
+
+msgctxt "#67199"
+msgid "It takes longer than others, and its brightness is a little less exact."
+msgstr "ከሌሎቹ የበለጠ ጊዜ ይወስዳል፣ ብሩህነቱም በትንሹ ያነሰ ትክክለኛ ነው።"
+
+msgctxt "#67200"
+msgid "Light"
+msgstr "ብርሃን"
+
+msgctxt "#67201"
+msgid "Waveform"
+msgstr "ሞገድ"
+
+msgctxt "#67202"
+msgid "Colours"
+msgstr "ቀለሞች"
+
+msgctxt "#67203"
+msgid "Film"
+msgstr "ፊልም"
+
+msgctxt "#67204"
+msgid "All"
+msgstr "ሁሉም"
+
+msgctxt "#67205"
+msgid "The light of this scene"
+msgstr "የዚህ ትዕይንት ብርሃን"
+
+msgctxt "#67206"
+msgid "The light, by areas"
+msgstr "ብርሃኑ፣ በቦታዎች"
+
+msgctxt "#67207"
+msgid "From left to right, as the picture. Higher is brighter."
+msgstr "ከግራ ወደ ቀኝ፣ እንደ ምስሉ። ከፍ ያለ የበለጠ ብሩህ ነው።"
+
+msgctxt "#67208"
+msgid "The colours of this scene"
+msgstr "የዚህ ትዕይንት ቀለሞች"
+
+msgctxt "#67209"
+msgid "The light of the whole film"
+msgstr "የሙሉው ፊልም ብርሃን"
+
+msgctxt "#67210"
+msgid "In the film"
+msgstr "በፊልሙ"
+
+msgctxt "#67211"
+msgid "On your screen"
+msgstr "በስክሪንዎ"
+
+msgctxt "#67212"
+msgid "Brightest"
+msgstr "በጣም ደማቁ"
+
+msgctxt "#67213"
+msgid "Average"
+msgstr "አማካይ"
+
+msgctxt "#67214"
+msgid "Your screen reaches here"
+msgstr "ስክሪንዎ እዚህ ይደርሳል"
+
+msgctxt "#67215"
+msgid "At the limit: {0} % of the picture"
+msgstr "በገደቡ ላይ፦ የምስሉ {0} %"
+
+msgctxt "#67216"
+msgid "{0} % loses detail"
+msgstr "{0} % ዝርዝር ያጣል"
+
+msgctxt "#67217"
+msgid "Hades lowers what is above {0}. The rest goes out as in the film."
+msgstr "Hades ከ{0} በላይ ያለውን ይቀንሳል። የቀረው እንደ ፊልሙ ይወጣል።"
+
+msgctxt "#67218"
+msgid "It goes out as in the film."
+msgstr "እንደ ፊልሙ ይወጣል።"
+
+msgctxt "#67219"
+msgid "Hades lowers all of the light."
+msgstr "Hades ብርሃኑን በሙሉ ይቀንሳል።"
+
+msgctxt "#67220"
+msgid "Hades raises all of the light."
+msgstr "Hades ብርሃኑን በሙሉ ይጨምራል።"
+
+msgctxt "#67221"
+msgid "Hades raises what is below {0}. The rest goes out as in the film."
+msgstr "Hades ከ{0} በታች ያለውን ይጨምራል። የቀረው እንደ ፊልሙ ይወጣል።"
+
+msgctxt "#67222"
+msgid "Hades lowers what is below {0}. The rest goes out as in the film."
+msgstr "Hades ከ{0} በታች ያለውን ይቀንሳል። የቀረው እንደ ፊልሙ ይወጣል።"
+
+msgctxt "#67223"
+msgid "Hades raises what is above {0}. The rest goes out as in the film."
+msgstr "Hades ከ{0} በላይ ያለውን ይጨምራል። የቀረው እንደ ፊልሙ ይወጣል።"
+
+msgctxt "#67224"
+msgid "Hades raises some of the light and lowers some."
+msgstr "Hades ከብርሃኑ ጥቂቱን ይጨምራል፣ ጥቂቱን ይቀንሳል።"
+
+msgctxt "#67225"
+msgid "Dolby Vision: your TV adapts the light. This is the film, as it is sent to it."
+msgstr "Dolby Vision፦ ብርሃኑን ቲቪዎ ያስማማል። ይህ ወደ እሱ እንደሚላከው ፊልሙ ነው።"
+
+msgctxt "#67226"
+msgid "This is the light that goes out. That of the film cannot be measured in this video."
+msgstr "ይህ የሚወጣው ብርሃን ነው። በዚህ ቪዲዮ የፊልሙን ብርሃን መለካት አይቻልም።"
+
+msgctxt "#67227"
+msgid "The whole film, as far as you have seen it"
+msgstr "እስካሁን እስካዩት ድረስ ያለው ሙሉ ፊልም"
+
+msgctxt "#67228"
+msgid "not seen yet"
+msgstr "እስካሁን አልታየም"
+
+msgctxt "#67229"
+msgid "Shadows {0} %  ·  Midtones {1} %  ·  Highlights {2} %"
+msgstr "ጥላዎች {0} %  ·  መካከለኛ ቶኖች {1} %  ·  ድምቀቶች {2} %"
+
+msgctxt "#67230"
+msgid "Shadows below {0}, highlights above {1}"
+msgstr "ጥላዎች ከ{0} በታች፣ ድምቀቶች ከ{1} በላይ"
+
+msgctxt "#67231"
+msgid "Each point is a colour of the picture. A screen can show those inside its triangle."
+msgstr "እያንዳንዱ ነጥብ የምስሉ አንድ ቀለም ነው። ስክሪን በሦስት ማዕዘኑ ውስጥ ያሉትን ማሳየት ይችላል።"
+
+msgctxt "#67232"
+msgid "Inside {0}: {1} %"
+msgstr "በ{0} ውስጥ፦ {1} %"
+
+msgctxt "#67233"
+msgid "Left, right: view  ·  Up, down: size  ·  OK: mark the limits  ·  Back: close"
+msgstr "ግራ፣ ቀኝ፦ እይታ  ·  ላይ፣ ታች፦ መጠን  ·  OK፦ ገደቦቹን ምልክት አድርግ  ·  Back፦ ዝጋ"
+
+msgctxt "#67234"
+msgid "without the profile: {0}"
+msgstr "ያለ ፕሮፋይሉ፦ {0}"
+
+msgctxt "#67235"
+msgid "It goes out as in the film. Your TV adapts by itself what is above {0}."
+msgstr "እንደ ፊልሙ ይወጣል። ከ{0} በላይ ያለውን ቲቪዎ ራሱ ያስማማል።"
+
+msgctxt "#67236"
+msgid "95, 99 and 99.9 % of the picture below:"
+msgstr "የምስሉ 95፣ 99 እና 99.9 % ከእነዚህ በታች፦"
+
+msgctxt "#67237"
+msgid "Scene with L3 applied"
+msgstr "L3 የተተገበረበት ትዕይንት"
+
+msgctxt "#67238"
+msgid "Red"
+msgstr "ቀይ"
+
+msgctxt "#67239"
+msgid "Green"
+msgstr "አረንጓዴ"
+
+msgctxt "#67240"
+msgid "Blue"
+msgstr "ሰማያዊ"
+
+msgctxt "#67241"
+msgid "Analyser: corner when small"
+msgstr "ተንታኝ፦ ትንሽ ሲሆን ጥግ"
+
+msgctxt "#67242"
+msgid "Where the video analyser goes when it is small. The key \"down\" moves it to the next corner too."
+msgstr "የቪዲዮ ተንታኙ ትንሽ ሲሆን የሚሄድበት። የ«ታች» ቁልፍም ወደ ቀጣዩ ጥግ ያንቀሳቅሰዋል።"
+
+msgctxt "#67243"
+msgid "Analyser: scale of the light"
+msgstr "ተንታኝ፦ የብርሃኑ መለኪያ"
+
+msgctxt "#67244"
+msgid "How far the graphs of the video analyser go. As the scene: up to what the scene has, so that a dark one is seen large too; it grows at once and shrinks slowly. Always whole: up to 10,000 nits, to compare one scene with another. An SDR video always goes from 0 to 100 %."
+msgstr "የቪዲዮ ተንታኙ ግራፎች ምን ያህል እንደሚርቁ። እንደ ትዕይንቱ፦ እስከ ትዕይንቱ ያለው ድረስ፣ ጨለማውም ትልቅ ሆኖ እንዲታይ፤ ወዲያውኑ ያድጋል፣ በዝግታ ይቀንሳል። ሁልጊዜ ሙሉ፦ እስከ 10,000 nits፣ አንዱን ትዕይንት ከሌላው ለማነጻጸር። SDR ቪዲዮ ሁልጊዜ ከ0 እስከ 100 % ይሄዳል።"
+
+msgctxt "#67245"
+msgid "As the scene"
+msgstr "እንደ ትዕይንቱ"
+
+msgctxt "#67246"
+msgid "Always whole"
+msgstr "ሁልጊዜ ሙሉ"
+
+msgctxt "#67247"
+msgid "100 % of your screen"
+msgstr "የስክሪንዎ 100 %"
+
+msgctxt "#67248"
+msgid "Sent to your TV"
+msgstr "ወደ ቲቪዎ የተላከ"
+
+msgctxt "#67249"
+msgid "Shows, over the video that plays, the light of the film and that of your screen: where each brightness goes, how it is spread over the picture, its colours and how the light of the whole film has been so far. Left and right change the view, up and down the size, OK marks where the picture is at a limit, and Back closes it. It is opened with Shift+V on a keyboard, with its button in the bar of the video in Estuary and LibreELEC Hades, or from the player information (key O), which offers it even with this off. It never changes the picture nor the Dolby Vision signal, and it stops by itself where it would cost frames. Closed, it does nothing."
+msgstr "በሚጫወተው ቪዲዮ ላይ የፊልሙን ብርሃንና የስክሪንዎን ብርሃን ያሳያል፦ እያንዳንዱ ብሩህነት የት እንደሚሄድ፣ በምስሉ ላይ እንዴት እንደተዘረጋ፣ ቀለሞቹንና የሙሉው ፊልም ብርሃን እስካሁን እንዴት እንደነበረ። ግራና ቀኝ እይታውን፣ ላይና ታች መጠኑን ይቀይራሉ፣ OK ምስሉ በገደብ ላይ ያለበትን ምልክት ያደርጋል፣ Back ይዘጋዋል። የሚከፈተው በኪቦርድ Shift+V፣ በEstuary እና LibreELEC Hades የቪዲዮ ባር ውስጥ ባለው ቁልፍ፣ ወይም ከማጫወቻ መረጃ (ቁልፍ O) ሲሆን ይህ ጠፍቶም ያቀርበዋል። ምስሉንም ሆነ የDolby Vision ምልክቱን በፍጹም አይለውጥም፣ ፍሬሞችን የሚያስከፍልበት ቦታ ራሱ ይቆማል። ሲዘጋ ምንም አያደርግም።"
+
+msgctxt "#67250"
+msgid "Hades lowers some of the light."
+msgstr "Hades ከብርሃኑ ጥቂቱን ይቀንሳል።"
+
+msgctxt "#67251"
+msgid "Hades raises some of the light."
+msgstr "Hades ከብርሃኑ ጥቂቱን ይጨምራል።"
+
+msgctxt "#67280"
+msgid "Measure your display with a colour meter, correct it with a 3D LUT or by hand, see test patterns, adjust films to your taste, and tell Hades the shape of your screen."
+msgstr "ማሳያዎን በቀለም መለኪያ ይለኩ፣ በ3D LUT ወይም በእጅ ያርሙ፣ የሙከራ ንድፎችን ይመልከቱ፣ ፊልሞችን እንደ ጣዕምዎ ያስተካክሉ፣ የስክሪንዎንም ቅርጽ ለHades ይንገሩ።"
+
+msgctxt "#67281"
+msgid "What this meter corrects"
+msgstr "ይህ መለኪያ የሚያርመው"
+
+msgctxt "#67282"
+msgid "It sees whether all the greys have the same tint, and how bright each one is: that is what it corrects. Which white and which colours your display has, it cannot say: the white hardly changes, and the colours stay as they are."
+msgstr "ሁሉም ግራጫዎች አንድ ዓይነት ቲንት እንዳላቸውና እያንዳንዱ ምን ያህል ብሩህ እንደሆነ ያያል፦ የሚያርመው ያንን ነው። ማሳያዎ የትኛው ነጭና የትኞቹ ቀለሞች እንዳሉት መናገር አይችልም፦ ነጩ እምብዛም አይለወጥም፣ ቀለሞቹም እንዳሉ ይቆያሉ።"
+
+msgctxt "#67283"
+msgid "With a correction file (.ccmx) made for this meter and a display like yours, it corrects all of it. You can give it to Hades from its page in a browser."
+msgstr "ለዚህ መለኪያና እንደ እርስዎ ላለ ማሳያ የተሠራ የእርማት ፋይል (.ccmx) ካለ ሁሉንም ያርማል። ከአሳሽ ገጹ ለHades መስጠት ይችላሉ።"
+
+msgctxt "#67284"
+msgid "It corrects greys and brightness, and takes longer than others."
+msgstr "ግራጫዎችንና ብሩህነትን ያርማል፣ ከሌሎችም የበለጠ ጊዜ ይወስዳል።"
+
+msgctxt "#67285"
+msgid "Writes down the brightness and the black of your display. It corrects nothing."
+msgstr "የማሳያዎን ብሩህነትና ጥቁር ይመዘግባል። ምንም አያርምም።"
+
+msgctxt "#67286"
+msgid "The greys take the tint of your display's white, and shadows and lights go where they should."
+msgstr "ግራጫዎቹ የማሳያዎን ነጭ ቲንት ይይዛሉ፣ ጥላዎችና ብርሃኖችም ወደ ትክክለኛ ቦታቸው ይሄዳሉ።"
+
+msgctxt "#67287"
+msgid "Against your display's own white. Its colours are not corrected."
+msgstr "ከማሳያዎ የራሱ ነጭ አንጻር። ቀለሞቹ አይታረሙም።"
+
+msgctxt "#67288"
+msgid "That file does not go with this meter. Choose another one, or go on without it."
+msgstr "ያ ፋይል ከዚህ መለኪያ ጋር አይሄድም። ሌላ ይምረጡ፣ ወይም ያለ እሱ ይቀጥሉ።"
+
+msgctxt "#67289"
+msgid "You can go on: two minutes, first with a black screen."
+msgstr "መቀጠል ይችላሉ፦ ሁለት ደቂቃ፣ መጀመሪያ በጥቁር ስክሪን።"
+
+msgctxt "#67401"
+msgid "Light of this scene"
+msgstr "የዚህ ትዕይንት ብርሃን"
+
+msgctxt "#67403"
+msgid "Dropped / skipped, in all"
+msgstr "የተጣሉ / የተዘለሉ፣ በአጠቃላይ"
+
+msgctxt "#67404"
+msgid "See every value (L1 to L255, RPU)"
+msgstr "እያንዳንዱን እሴት ተመልከት (L1 እስከ L255, RPU)"
+
+msgctxt "#67407"
+msgid "Your sound"
+msgstr "ድምፅዎ"
+
+msgctxt "#67408"
+msgid ", as far as it has played"
+msgstr "፣ እስከተጫወተው ድረስ"
+
+msgctxt "#67409"
+msgid "Pictures lost"
+msgstr "የጠፉ ምስሎች"
+
+msgctxt "#67410"
+msgid "Ceiling"
+msgstr "ጣሪያ"
+
+msgctxt "#67411"
+msgid "equalizer"
+msgstr "ድምፅ ማመጣጠኛ"
+
+msgctxt "#67412"
+msgid "room correction"
+msgstr "የክፍል እርማት"
+
+msgctxt "#67413"
+msgid "speakers set by hand"
+msgstr "ድምፅ ማጉያዎች በእጅ ተሰናድተዋል"
+
+msgctxt "#67414"
+msgid "volume {0:s}"
+msgstr "የድምፅ መጠን {0:s}"
+
+msgctxt "#67415"
+msgid "centre {0:s}"
+msgstr "መሃል {0:s}"
+
+msgctxt "#67416"
+msgid "centre not at the track's level"
+msgstr "መሃሉ በትራኩ ደረጃ ላይ አይደለም"
+
+msgctxt "#67417"
+msgid "compression {0:s}"
+msgstr "መጭመቅ {0:s}"
+
+msgctxt "#67418"
+msgid "LFE added at {0:s}"
+msgstr "LFE በ{0:s} ተጨምሯል"
+
+msgctxt "#67419"
+msgid "stereo on every speaker"
+msgstr "ስቴሪዮ በሁሉም ድምፅ ማጉያ ላይ"
+
+msgctxt "#67420"
+msgid "dialogue at 0 dB"
+msgstr "ንግግር በ0 dB"
+
+msgctxt "#67421"
+msgid "sound {0:s} s later"
+msgstr "ድምፅ {0:s} ሰ ዘግይቶ"
+
+msgctxt "#67422"
+msgid "sound {0:s} s earlier"
+msgstr "ድምፅ {0:s} ሰ ቀድሞ"
+
+msgctxt "#67423"
+msgid "Draws the light of a Dolby Vision film on the Dolby Vision page of the player information (key O): the brightest frame and the average light of each moment, from the metadata of every frame. A film on a disk of this device is drawn whole: it is read once in the background, at the lowest priority and at a bounded rate, and the result is kept for the next time. One from your network or from the internet is drawn as it plays, and nothing more is read for it."
+msgstr "በማጫወቻ መረጃ (ቁልፍ O) የDolby Vision ገጽ ላይ የDolby Vision ፊልምን ብርሃን ይስላል፦ ከእያንዳንዱ ፍሬም ሜታዳታ የእያንዳንዱን አፍታ በጣም ብሩህ ፍሬምና አማካይ ብርሃን። በዚህ መሣሪያ ዲስክ ላይ ያለ ፊልም ሙሉ ይሳላል፦ በጀርባ፣ በዝቅተኛ ቅድሚያና በተገደበ ፍጥነት አንዴ ይነበባል፣ ውጤቱም ለሚቀጥለው ጊዜ ይቀመጣል። ከኔትዎርክዎ ወይም ከኢንተርኔት የሚመጣ እየተጫወተ ይሳላል፣ ለእሱ ተጨማሪ ምንም አይነበብም።"

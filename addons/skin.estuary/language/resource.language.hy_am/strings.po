@@ -4914,7 +4914,7 @@ msgstr "HDR-ն անջատված է էկրանի կարգավորումներու
 #. Hades, why the sound is decoded
 msgctxt "#52726"
 msgid "Sync playback to display is on"
-msgstr "«Համաժամացնել նվագարկումը էկրանի հետ» կարգավորումը միացված է"
+msgstr "«Համաժամեցնել նվագարկումը էկրանի հետ» կարգավորումը միացված է"
 
 #: addons/skin.estuary/xml/DialogPlayerProcessInfo.xml
 #. Hades, why the sound is decoded
@@ -4956,7 +4956,7 @@ msgstr "Ելքն այս վիդեոյի համար նորից ընտրեք ստո
 #. Hades, what to do
 msgctxt "#52733"
 msgid "Turn on Adjust display refresh rate in the player settings."
-msgstr "Նվագարկչի կարգավորումներում միացրեք «Կարգավորել էկրանի թարմացման հաճախականությունը»։"
+msgstr "Նվագարկչի կարգավորումներում միացրեք «Կարգավորել էկրանի թարմացման հաճախությունը»։"
 
 #: addons/skin.estuary/xml/DialogPlayerProcessInfo.xml
 #. Hades, what to do
@@ -4968,7 +4968,7 @@ msgstr "Ստուգեք հեռուստացույցի այս մուտքի HDR կա
 #. Hades, what to do
 msgctxt "#52735"
 msgid "Turn off Sync playback to display to send the sound untouched."
-msgstr "Ձայնն անփոփոխ ուղարկելու համար անջատեք «Համաժամացնել նվագարկումը էկրանի հետ»։"
+msgstr "Ձայնն անփոփոխ ուղարկելու համար անջատեք «Համաժամեցնել նվագարկումը էկրանի հետ»։"
 
 #: addons/skin.estuary/xml/DialogPlayerProcessInfo.xml
 #. Hades, what to do
@@ -4979,7 +4979,7 @@ msgstr "Տես Համակարգ էջը։"
 #. Hades, what to do
 msgctxt "#52756"
 msgid "Adjust display refresh rate is on, but the display has no mode at the rate of this video (or the whitelist of the display settings leaves it out)."
-msgstr "«Կարգավորել էկրանի թարմացման հաճախականությունը» միացված է, բայց էկրանը այս վիդեոյի հաճախականությամբ ռեժիմ չունի (կամ էկրանի կարգավորումների սպիտակ ցուցակը այն բաց է թողնում)։"
+msgstr "«Կարգավորել էկրանի թարմացման հաճախությունը» միացված է, բայց էկրանը այս վիդեոյի հաճախականությամբ ռեժիմ չունի (կամ էկրանի կարգավորումների սպիտակ ցուցակը այն բաց է թողնում)։"
 
 #: addons/skin.estuary/xml/DialogPlayerProcessInfo.xml
 #. Hades, after a number: 2 more notes
@@ -5342,6 +5342,12 @@ msgstr "սեփական"
 msgctxt "#52812"
 msgid "Speakers"
 msgstr "Բարձրախոսներ"
+
+#: addons/skin.estuary/xml/DialogPlayerProcessInfo.xml
+#. Hades, note where there are none
+msgctxt "#52815"
+msgid "The levels are shown while Hades uses the Dolby Vision of the video."
+msgstr "Մակարդակները ցուցադրվում են, քանի Hades-ը օգտագործում է վիդեոյի Dolby Vision-ը։"
 
 #: addons/skin.estuary/xml/DialogPlayerProcessInfo.xml
 #. Hades, value: the video is decoded by the graphics card, then its interface in brackets
@@ -7578,7 +7584,7 @@ msgstr "Օբյեկտներ (ընդունիչ)"
 #. Hades, player information: legend: a speaker declared that gets nothing
 msgctxt "#54951"
 msgid "Declared only"
-msgstr "Միայն հայտարարված"
+msgstr "Հայտարարված"
 
 #: system/settings/settings.xml
 #. Hades: value of setting "videoscreen.hades3doutput" (#62873): as Automatic, but a half 3D layout keeps the lines of a 2160p mode
@@ -7674,7 +7680,7 @@ msgstr "նրա բարձրախոսները:"
 #. Hades, player information, the speakers: the device declares no Room Configuration or Speaker Location Data Block: which speakers it really has is not known (SpeakerPlan.h)
 msgctxt "#54967"
 msgid "it does not say which speakers it has"
-msgstr "այն չի ասում, թե ինչ բարձրախոսներ ունի"
+msgstr "չի ասում, թե ինչ բարձրախոսներ ունի"
 
 #: system/settings/settings.xml
 #. Setting value: HDR10+ sent as Dolby Vision only where the display has no HDR10+ (core #62877)

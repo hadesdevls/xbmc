@@ -4375,6 +4375,18 @@ msgctxt "#13483"
 msgid "8 bit"
 msgstr "8 bit"
 
+msgctxt "#13484"
+msgid "Choose playlist ..."
+msgstr "İfa siyahısını seç ..."
+
+msgctxt "#13485"
+msgid "and Save"
+msgstr "və Saxla"
+
+msgctxt "#13486"
+msgid "and Play"
+msgstr "və İfa et"
+
 msgctxt "#13505"
 msgid "Resample quality"
 msgstr "Yenidən seçmə keyfiyyəti"
@@ -16531,6 +16543,34 @@ msgctxt "#40051"
 msgid "This playlist is still in use by another movie version and could not be reassigned."
 msgstr "Bu ifa siyahısı hələ də filmin başqa versiyası tərəfindən istifadə olunur və yenidən təyin edilə bilmədi."
 
+msgctxt "#40052"
+msgid "Assign a playlist to this extra?"
+msgstr "Bu əlavə materiala ifa siyahısı təyin edilsin?"
+
+msgctxt "#40053"
+msgid "Add an extra from this disc?"
+msgstr "Bu diskdən əlavə material əlavə edilsin?"
+
+msgctxt "#40054"
+msgid "Choose a playlist from this disc?"
+msgstr "Bu diskdən ifa siyahısı seçilsin?"
+
+msgctxt "#40055"
+msgid "This playlist already belongs to this movie."
+msgstr "Bu ifa siyahısı artıq bu filmə aiddir."
+
+msgctxt "#40056"
+msgid "The selected playlist is already assigned to another extra. Reassign it?"
+msgstr "Seçilmiş ifa siyahısı artıq başqa əlavə materiala təyin edilib. Yenidən təyin edilsin?"
+
+msgctxt "#40057"
+msgid "Manage extras"
+msgstr "Əlavə materialları idarə et"
+
+msgctxt "#40058"
+msgid "Add another extra from this disc?"
+msgstr "Bu diskdən daha bir əlavə material əlavə edilsin?"
+
 msgctxt "#40202"
 msgid "Ignore different video versions on scan"
 msgstr "Skan zamanı fərqli video versiyalarına məhəl qoyma"
@@ -16718,6 +16758,78 @@ msgstr "40-cı ildönümü nəşri"
 msgctxt "#40436"
 msgid "50th Anniversary Edition"
 msgstr "50-ci ildönümü nəşri"
+
+msgctxt "#40500"
+msgid "Deleted scenes"
+msgstr "Silinmiş səhnələr"
+
+msgctxt "#40501"
+msgid "Music videos"
+msgstr "Musiqi videoları"
+
+msgctxt "#40502"
+msgid "Sing-alongs"
+msgstr "Karaoke"
+
+msgctxt "#40503"
+msgid "Trailers"
+msgstr "Treylerlər"
+
+msgctxt "#40504"
+msgid "Commercials"
+msgstr "Reklam çarxları"
+
+msgctxt "#40505"
+msgid "Promos"
+msgstr "Tanıtım videoları"
+
+msgctxt "#40506"
+msgid "Behind the scenes"
+msgstr "Kadr arxası"
+
+msgctxt "#40507"
+msgid "Cast"
+msgstr "Aktyorlar"
+
+msgctxt "#40508"
+msgid "Play all"
+msgstr "Hamısını ifa et"
+
+msgctxt "#40700"
+msgid "Deleted scene: {0:s}"
+msgstr "Silinmiş səhnə: {0:s}"
+
+msgctxt "#40701"
+msgid "Music video: {0:s}"
+msgstr "Musiqi videosu: {0:s}"
+
+msgctxt "#40702"
+msgid "Sing-along: {0:s}"
+msgstr "Karaoke: {0:s}"
+
+msgctxt "#40703"
+msgid "Trailer: {0:s}"
+msgstr "Treyler: {0:s}"
+
+msgctxt "#40704"
+msgid "Commercial: {0:s}"
+msgstr "Reklam çarxı: {0:s}"
+
+msgctxt "#40705"
+msgid "Promo: {0:s}"
+msgstr "Tanıtım videosu: {0:s}"
+
+msgctxt "#40706"
+msgid "Behind the scenes: {0:s}"
+msgstr "Kadr arxası: {0:s}"
+
+msgctxt "#40707"
+msgid "Cast: {0:s}"
+msgstr "Aktyorlar: {0:s}"
+
+msgctxt "#40708"
+msgid "{0:s} (play all)"
+msgstr "{0:s} (hamısını ifa et)"
 
 msgctxt "#40801"
 msgid "Confirm file deletion"
@@ -16946,6 +17058,106 @@ msgstr "Hər ikisi bu videoda eyni şəkli verir."
 msgctxt "#65938"
 msgid "The video is as it was before."
 msgstr "Video əvvəlki kimidir."
+
+msgctxt "#66000"
+msgid "Show on Home"
+msgstr "Əsas ekranda göstər"
+
+msgctxt "#66001"
+msgid "Remove from Home"
+msgstr "Əsas ekrandan sil"
+
+msgctxt "#66002"
+msgid "Use in Hades search"
+msgstr "Hades axtarışında istifadə et"
+
+msgctxt "#66003"
+msgid "Stop using in Hades search"
+msgstr "Hades axtarışında istifadəni dayandır"
+
+msgctxt "#66004"
+msgid "Use this folder"
+msgstr "Bu qovluqdan istifadə et"
+
+msgctxt "#66005"
+msgid "Show a folder of an add-on on Home"
+msgstr "Əsas ekranda bir əlavənin qovluğunu göstər"
+
+msgctxt "#66006"
+msgid "Use an add-on in Hades search"
+msgstr "Hades axtarışında bir əlavədən istifadə et"
+
+msgctxt "#66007"
+msgid "Row of titles"
+msgstr "Başlıqlar sırası"
+
+msgctxt "#66008"
+msgid "Shortcut"
+msgstr "Qısayol"
+
+msgctxt "#66009"
+msgid "The add-on is taking longer than usual"
+msgstr "Əlavə həmişəkindən çox vaxt aparır"
+
+msgctxt "#66010"
+msgid "The add-on did not answer"
+msgstr "Əlavə cavab vermədi"
+
+msgctxt "#66011"
+msgid "There is nothing here now"
+msgstr "Hazırda burada heç nə yoxdur"
+
+msgctxt "#66012"
+msgid "Removed"
+msgstr "Silindi"
+
+msgctxt "#66013"
+msgid "Search in the add-on"
+msgstr "Əlavədə axtar"
+
+msgctxt "#66014"
+msgid "See all"
+msgstr "Hamısına bax"
+
+msgctxt "#66015"
+msgid "Try again"
+msgstr "Yenidən cəhd et"
+
+msgctxt "#66016"
+msgid "The first search opens in the add-on. The next ones show their results here."
+msgstr "İlk axtarış əlavənin özündə açılır. Sonrakılar nəticələrini burada göstərir."
+
+msgctxt "#66017"
+msgid "This folder has no search box. It only opens."
+msgstr "Bu qovluqda axtarış sahəsi yoxdur. O, yalnız açılır."
+
+msgctxt "#66018"
+msgid "This folder asks what to search. Add it to Hades search instead."
+msgstr "Bu qovluq nəyi axtarmalı olduğunu soruşur. Onu əvəzinə Hades axtarışına əlavə edin."
+
+msgctxt "#66019"
+msgid "Choose the entry that asks what to search"
+msgstr "Nəyi axtarmalı olduğunu soruşan bəndi seçin"
+
+msgctxt "#66020"
+msgid "It could not be saved"
+msgstr "Saxlamaq mümkün olmadı"
+
+msgctxt "#66021"
+msgid "Added to Home"
+msgstr "Əsas ekrana əlavə edildi"
+
+msgctxt "#66022"
+msgid "Added to Hades search"
+msgstr "Hades axtarışına əlavə edildi"
+
+msgctxt "#66050"
+msgid "Play the clip of moving photos"
+msgstr "Hərəkətli fotoların klipini oxut"
+
+msgctxt "#66051"
+msgid "Many phones save a clip of a few seconds with a photo (Live Photo, Motion Photo). When you look at your photos one by one, the clip plays once, with its sound. A slideshow shows the photo only. When disabled, the clip never plays, and the video of a Live Photo is listed beside its photo."
+msgstr "Bir çox telefon foto ilə birlikdə bir neçə saniyəlik klip saxlayır (Live Photo, Motion Photo). Fotolarınıza bir-bir baxanda klip bir dəfə, səsi ilə oxudulur. Slayd-şou yalnız fotonu göstərir. Söndürüləndə klip heç vaxt oxudulmur və Live Photo-nun videosu fotosunun yanında siyahıda göstərilir."
 
 msgctxt "#66100"
 msgid "This device"
@@ -17227,6 +17439,3006 @@ msgctxt "#66262"
 msgid "Which system? Hades stays in {0} s"
 msgstr "Hansı sistem? Hades {0} san sonra davam edir"
 
+msgctxt "#66300"
+msgid "Hades in your browser"
+msgstr "Brauzerinizdə Hades"
+
+msgctxt "#66301"
+msgid "Controls this TV from a phone, a tablet or a computer with its browser, without installing anything. Nobody gets in until you let them in here. While it is on, this system answers on port 8420 of your home network; while it is off, nothing does. With the firewall set to Public, no phone can reach it."
+msgstr "Heç nə quraşdırmadan bu TV-ni telefonun, planşetin və ya kompüterin brauzerindən idarə edir. Siz burada icazə verməyənə qədər heç kim daxil ola bilməz. Yandırılıb olanda bu sistem ev şəbəkənizin 8420 portunda cavab verir; söndürüləndə heç nə cavab vermir. Şəbəkə ekranı İctimai seçiləndə heç bir telefon ona çata bilmir."
+
+msgctxt "#66302"
+msgid "Let a phone in"
+msgstr "Telefona icazə ver"
+
+msgctxt "#66303"
+msgid "Shows a code for the phone's camera, and then asks here what that phone may do. You can take the permission away at any time."
+msgstr "Telefonun kamerası üçün kod göstərir, sonra o telefonun nə edə biləcəyini burada soruşur. İcazəni istənilən vaxt geri götürə bilərsiniz."
+
+msgctxt "#66304"
+msgid "Phones that can control this TV"
+msgstr "Bu TV-ni idarə edə bilən telefonlar"
+
+msgctxt "#66305"
+msgid "What each phone may do, its name and when it was last used. One that you remove can do nothing from that moment."
+msgstr "Hər telefonun nə edə biləcəyi, adı və sonuncu istifadə vaxtı. Sildiyiniz telefon həmin andan heç nə edə bilmir."
+
+msgctxt "#66306"
+msgid "Hades in your browser could not be turned on"
+msgstr "Brauzerinizdə Hades yandırıla bilmədi"
+
+msgctxt "#66307"
+msgid "The part of the system that answers phones did not start. Restart the system and try again; the log of Kodi says why."
+msgstr "Sistemin telefonlara cavab verən hissəsi başlamadı. Sistemi yenidən başladıb bir daha cəhd edin; səbəbi Kodi-nin jurnalında yazılıb."
+
+msgctxt "#66308"
+msgid "Point the camera of your phone at the code"
+msgstr "Telefonun kamerasını koda tuşlayın"
+
+msgctxt "#66309"
+msgid "Or write this address in its browser:"
+msgstr "Və ya bu ünvanı onun brauzerinə yazın:"
+
+msgctxt "#66310"
+msgid "Time left:"
+msgstr "Qalan vaxt:"
+
+msgctxt "#66311"
+msgid "This PC has no network. Connect it to the one of your phone first."
+msgstr "Bu PC-nin şəbəkəsi yoxdur. Əvvəlcə onu telefonunuzun qoşulduğu şəbəkəyə qoşun."
+
+msgctxt "#66312"
+msgid "Guest"
+msgstr "Qonaq"
+
+msgctxt "#66313"
+msgid "Remote control"
+msgstr "Uzaqdan idarəetmə"
+
+msgctxt "#66314"
+msgid "Picture and sound"
+msgstr "Şəkil və səs"
+
+msgctxt "#66315"
+msgid "Administer"
+msgstr "İnzibatçı"
+
+msgctxt "#66316"
+msgid "Only for today. Sees what is playing, pauses it, changes the volume and proposes a film."
+msgstr "Yalnız bu gün üçün. Nəyin oxudulduğunu görür, fasilə verir, səsi dəyişir və film təklif edir."
+
+msgctxt "#66317"
+msgid "Uses the whole TV: moves around it, plays, searches and writes. It does not get into the settings or set up add-ons."
+msgstr "Bütün TV-dən istifadə edir: menyularda gəzir, oxudur, axtarır və yazır. Parametrlərə girmir və əlavələri qurmur."
+
+msgctxt "#66318"
+msgid "The same as the remote control, and it also adjusts the picture and the sound."
+msgstr "Uzaqdan idarəetmə ilə eynidir, üstəlik şəkli və səsi də tənzimləyir."
+
+msgctxt "#66319"
+msgid "All of it, and also the settings, the add-ons and the files. Only for your own phone."
+msgstr "Hər şey, o cümlədən parametrlər, əlavələr və fayllar. Yalnız öz telefonunuz üçün."
+
+msgctxt "#66320"
+msgid "{0:s} wants to control this TV"
+msgstr "{0:s} bu TV-ni idarə etmək istəyir"
+
+msgctxt "#66321"
+msgid "A phone"
+msgstr "Telefon"
+
+msgctxt "#66322"
+msgid "The phone has to show this same number. If it does not, say no."
+msgstr "Telefon eyni nömrəni göstərməlidir. Göstərmirsə, xeyr deyin."
+
+msgctxt "#66323"
+msgid "No, do not let it in"
+msgstr "Xeyr, icazə vermə"
+
+msgctxt "#66324"
+msgid "{0:s} can now control this TV"
+msgstr "{0:s} indi bu TV-ni idarə edə bilər"
+
+msgctxt "#66325"
+msgid "To change what it may do, or to take it away: Settings > Services > Control > Phones that can control this TV"
+msgstr "Nə edə biləcəyini dəyişmək və ya icazəni geri götürmək üçün: Parametrlər > Xidmətlər > İdarəetmə > Bu TV-ni idarə edə bilən telefonlar"
+
+msgctxt "#66326"
+msgid "No phone got in: the time ran out, or the phone went away"
+msgstr "Heç bir telefon daxil olmadı: vaxt bitdi və ya telefon ayrıldı"
+
+msgctxt "#66327"
+msgid "Another code"
+msgstr "Başqa kod"
+
+msgctxt "#66328"
+msgid "This phone wrote the address instead of reading the code: compare the number well."
+msgstr "Bu telefon kodu oxumaq əvəzinə ünvanı yazıb: nömrəni diqqətlə müqayisə edin."
+
+msgctxt "#66329"
+msgid "No phone can control this TV yet"
+msgstr "Hələ heç bir telefon bu TV-ni idarə edə bilmir"
+
+msgctxt "#66330"
+msgid "What it may do"
+msgstr "Nə edə bilər"
+
+msgctxt "#66332"
+msgid "Remove this phone"
+msgstr "Bu telefonu sil"
+
+msgctxt "#66333"
+msgid "Remove all of them"
+msgstr "Hamısını sil"
+
+msgctxt "#66334"
+msgid "last used {0:s}"
+msgstr "sonuncu istifadə {0:s}"
+
+msgctxt "#66336"
+msgid "until {0:s}"
+msgstr "{0:s} tarixinədək"
+
+msgctxt "#66337"
+msgid "It can do nothing until you let it in again"
+msgstr "Siz yenidən icazə verməyənə qədər heç nə edə bilməyəcək"
+
+msgctxt "#66338"
+msgid "None of them will be able to control this TV until you let them in again."
+msgstr "Siz yenidən icazə verməyənə qədər onların heç biri bu TV-ni idarə edə bilməyəcək."
+
+msgctxt "#66339"
+msgid "Nothing changes, and that phone cannot do anything."
+msgstr "Heç nə dəyişmir və həmin telefon heç nə edə bilmir."
+
+msgctxt "#66340"
+msgid "This phone may not install or set up add-ons"
+msgstr "Bu telefon əlavələri quraşdıra və ya qura bilməz"
+
+msgctxt "#66341"
+msgid "That permission can only be given on the TV, with its remote control"
+msgstr "Bu icazə yalnız TV-də, onun pultu ilə verilə bilər"
+
+msgctxt "#66342"
+msgid "Does the picture look right?"
+msgstr "Şəkil düzgün görünür?"
+
+msgctxt "#66343"
+msgid "If nobody says so in 15 seconds, it goes back to how it was."
+msgstr "15 saniyə ərzində heç kim bunu deməsə, əvvəlki halına qayıdacaq."
+
+msgctxt "#66344"
+msgid "It looks right"
+msgstr "Düzgün görünür"
+
+msgctxt "#66345"
+msgid "Go back"
+msgstr "Geri qayıt"
+
+msgctxt "#66346"
+msgid "The PC goes to sleep in a minute. To keep watching, press any key of the remote control."
+msgstr "PC bir dəqiqəyə yuxu rejiminə keçəcək. Baxmağa davam etmək üçün pultun istənilən düyməsini basın."
+
+msgctxt "#66347"
+msgid "It stays on"
+msgstr "Yandırılmış qalır"
+
+msgctxt "#66348"
+msgid "Continue watching"
+msgstr "Baxmağa davam et"
+
+msgctxt "#66349"
+msgid "{0:s} proposes"
+msgstr "{0:s} təklif edir"
+
+msgctxt "#66350"
+msgid "Being tried from Hades in your browser"
+msgstr "Brauzerinizdə Hades-dən sınanır"
+
+msgctxt "#66351"
+msgid "{1:s} asks that {0:s} may administer this TV: the settings, the add-ons and the files too. Do you allow it?"
+msgstr "{1:s} soruşur ki, {0:s} bu TV-ni inzibatçı kimi idarə etsin: parametrləri, əlavələri və faylları da. İcazə verirsiniz?"
+
+msgctxt "#66352"
+msgid "{0:s} asks to install LibreELEC Hades {1:s}. It is downloaded, and then the PC restarts. Install it now?"
+msgstr "{0:s} LibreELEC Hades {1:s} quraşdırmaq istəyir. O endirilir, sonra PC yenidən başlayır. İndi quraşdırılsın?"
+
+msgctxt "#66353"
+msgid "{0:s} asks for a key for home automation, {1:s}. Whoever has it can do the few things chosen on that phone, and nothing else. Do you allow it?"
+msgstr "{0:s} ev avtomatlaşdırması üçün açar istəyir: {1:s}. Kimdə o açar olarsa, həmin telefonda seçilmiş bir neçə şeyi edə bilər, başqa heç nəyi. İcazə verirsiniz?"
+
+msgctxt "#66354"
+msgid "{0:s} is on"
+msgstr "{0:s} aktivdir"
+
+msgctxt "#66355"
+msgid "A key for home automation"
+msgstr "Ev avtomatlaşdırması üçün açar"
+
+msgctxt "#66356"
+msgid "Remove {0:s}? What uses it will not be able to do anything on this TV."
+msgstr "{0:s} silinsin? Onu istifadə edənlər bu TV-də heç nə edə bilməyəcək."
+
+msgctxt "#66357"
+msgid "They can do nothing until you let them in again"
+msgstr "Siz yenidən icazə verməyənə qədər onlar heç nə edə bilməyəcək"
+
+msgctxt "#66358"
+msgid "Picture mode"
+msgstr "Şəkil rejimi"
+
+msgctxt "#66359"
+msgid "Light output"
+msgstr "İşıq çıxışı"
+
+msgctxt "#66360"
+msgid "Laser power, by number"
+msgstr "Lazer gücü, nömrə ilə"
+
+msgctxt "#66361"
+msgid "Dynamic light control"
+msgstr "Dinamik işığa nəzarət"
+
+msgctxt "#66362"
+msgid "Automatic aperture"
+msgstr "Avtomatik diafraqma"
+
+msgctxt "#66363"
+msgid "Deep Black"
+msgstr "Deep Black"
+
+msgctxt "#66364"
+msgid "Clear Black"
+msgstr "Clear Black"
+
+msgctxt "#66365"
+msgid "Gamma"
+msgstr "Qamma"
+
+msgctxt "#66366"
+msgid "Gamma correction"
+msgstr "Qamma korreksiyası"
+
+msgctxt "#66367"
+msgid "Colour temperature"
+msgstr "Rəng temperaturu"
+
+msgctxt "#66368"
+msgid "Colour profile"
+msgstr "Rəng profili"
+
+msgctxt "#66369"
+msgid "HDR level"
+msgstr "HDR səviyyəsi"
+
+msgctxt "#66370"
+msgid "HDR processing"
+msgstr "HDR emalı"
+
+msgctxt "#66371"
+msgid "Type of content"
+msgstr "Kontentin növü"
+
+msgctxt "#66372"
+msgid "Auto Tone Mapping"
+msgstr "Auto Tone Mapping"
+
+msgctxt "#66373"
+msgid "Theater Optimizer"
+msgstr "Theater Optimizer"
+
+msgctxt "#66374"
+msgid "Theater Optimizer, level"
+msgstr "Theater Optimizer, səviyyə"
+
+msgctxt "#66375"
+msgid "e-shift (more pixels)"
+msgstr "e-shift (daha çox piksel)"
+
+msgctxt "#66376"
+msgid "Graphic Mode"
+msgstr "Graphic Mode"
+
+msgctxt "#66377"
+msgid "Clear Motion Drive"
+msgstr "Clear Motion Drive"
+
+msgctxt "#66378"
+msgid "Low latency"
+msgstr "Aşağı gecikmə"
+
+msgctxt "#66379"
+msgid "Input level"
+msgstr "Giriş səviyyəsi"
+
+msgctxt "#66380"
+msgid "Mask the edges"
+msgstr "Kənarları maskala"
+
+msgctxt "#66381"
+msgid "Anamorphic mode"
+msgstr "Anamorf rejim"
+
+msgctxt "#66382"
+msgid "Lens lock"
+msgstr "Obyektiv kilidi"
+
+msgctxt "#66383"
+msgid "Lens test pattern"
+msgstr "Obyektiv test şəkli"
+
+msgctxt "#66384"
+msgid "Hours of its light"
+msgstr "İşığının işləmə saatları"
+
+msgctxt "#66385"
+msgid "Position of the aperture"
+msgstr "Diafraqmanın vəziyyəti"
+
+msgctxt "#66386"
+msgid "On"
+msgstr "Yandırılıb"
+
+msgctxt "#66387"
+msgid "Low"
+msgstr "Aşağı"
+
+msgctxt "#66388"
+msgid "Medium"
+msgstr "Orta"
+
+msgctxt "#66389"
+msgid "High"
+msgstr "Yüksək"
+
+msgctxt "#66390"
+msgid "Normal"
+msgstr "Normal"
+
+msgctxt "#66391"
+msgid "Automatic"
+msgstr "Avtomatik"
+
+msgctxt "#66392"
+msgid "Balanced"
+msgstr "Balanslı"
+
+msgctxt "#66393"
+msgid "Standard"
+msgstr "Standart"
+
+msgctxt "#66394"
+msgid "Fixed"
+msgstr "Sabit"
+
+msgctxt "#66395"
+msgid "Frame by frame"
+msgstr "Kadr-kadr"
+
+msgctxt "#66396"
+msgid "Scene by scene"
+msgstr "Səhnə-səhnə"
+
+msgctxt "#66397"
+msgid "Menus"
+msgstr "Menyular"
+
+msgctxt "#66398"
+msgid "This projector does not have that."
+msgstr "Bu proyektorda o yoxdur."
+
+msgctxt "#66399"
+msgid "The lens is locked here. Unlock it first."
+msgstr "Obyektiv burada kilidlidir. Əvvəlcə onun kilidini açın."
+
+msgctxt "#66400"
+msgid "The projector is off."
+msgstr "Proyektor söndürülüb."
+
+msgctxt "#66401"
+msgid "The projector is warming up or cooling down. It takes this once it is done."
+msgstr "Proyektor qızır və ya soyuyur. Bunu bitirdikdən sonra qəbul edəcək."
+
+msgctxt "#66402"
+msgid "The projector is still busy with what you asked before."
+msgstr "Proyektor hələ də əvvəl istədiyinizlə məşğuldur."
+
+msgctxt "#66403"
+msgid "The projector did not take it. It may not be available with this picture mode, or somebody has its menu open."
+msgstr "Proyektor bunu qəbul etmədi. Ola bilsin ki, bu şəkil rejimində mövcud deyil və ya kimsə onun menyusunu açıb."
+
+msgctxt "#66404"
+msgid "The projector did not answer."
+msgstr "Proyektor cavab vermədi."
+
+msgctxt "#66405"
+msgid "Projector controls"
+msgstr "Proyektor idarəetməsi"
+
+msgctxt "#66406"
+msgid "Its light, aperture, gamma, colour, lens memories, the hours of its light and the signal that it says it receives, and which of these settings go with each kind of film. Only what your projector answers to is shown. These change the projector itself, not the picture of Hades."
+msgstr "Onun işığı, diafraqması, qamması, rəngi, obyektiv yaddaşları, işığının işləmə saatları, qəbul etdiyini dediyi siqnal və bu parametrlərdən hansının hər film növünə aid olması. Yalnız proyektorunuzun cavab verdikləri göstərilir. Bunlar Hades-in şəklini deyil, proyektorun özünü dəyişir."
+
+msgctxt "#66407"
+msgid "By kind of film"
+msgstr "Film növünə görə"
+
+msgctxt "#66408"
+msgid "Leave it as it is"
+msgstr "Olduğu kimi saxla"
+
+msgctxt "#66409"
+msgid "Lens memories"
+msgstr "Obyektiv yaddaşları"
+
+msgctxt "#66410"
+msgid "Turn on the projector"
+msgstr "Proyektoru yandır"
+
+msgctxt "#66411"
+msgid "Turn off the projector"
+msgstr "Proyektoru söndür"
+
+msgctxt "#66412"
+msgid "Turn it off now? It cools down for a while, and can be turned on again once it has."
+msgstr "İndi söndürülsün? O bir müddət soyuyur və bitirdikdən sonra yenidən yandırıla bilər."
+
+msgctxt "#66413"
+msgid "Asking the projector..."
+msgstr "Proyektordan soruşulur..."
+
+msgctxt "#66414"
+msgid "Signal it receives"
+msgstr "Qəbul etdiyi siqnal"
+
+msgctxt "#66415"
+msgid "Turn off the projector too? Hades did not turn it on. It stays on if you say nothing."
+msgstr "Proyektor da söndürülsün? Onu Hades yandırmayıb. Heç nə deməsəniz, yandırılmış qalacaq."
+
+msgctxt "#66416"
+msgid "{0} h"
+msgstr "{0} saat"
+
+msgctxt "#66417"
+msgid "Its light has {0} hours."
+msgstr "Onun işığının {0} saatı var."
+
+msgctxt "#66418"
+msgid "Its light has {0} hours, close to the {1} that you entered."
+msgstr "Onun işığının {0} saatı var, daxil etdiyiniz {1} saata yaxındır."
+
+msgctxt "#66419"
+msgid "Its light has {0} hours: it has reached the {1} that you entered."
+msgstr "Onun işığının {0} saatı var: daxil etdiyiniz {1} saata çatıb."
+
+msgctxt "#66420"
+msgid "Turn it on with the PC"
+msgstr "PC ilə birlikdə yandır"
+
+msgctxt "#66421"
+msgid "Turns on the projector when Hades starts, or wakes from sleep. One that is on already is left as it is. The projector must answer to the network in standby: many have a setting for it."
+msgstr "Hades başlayanda və ya yuxudan oyananda proyektoru yandırır. Artıq yandırılmış olan olduğu kimi saxlanılır. Proyektor gözləmə rejimində şəbəkəyə cavab verməlidir: bir çoxunda bunun üçün parametr var."
+
+msgctxt "#66422"
+msgid "Turn it off with the PC"
+msgstr "PC ilə birlikdə söndür"
+
+msgctxt "#66423"
+msgid "Turns off the projector when you turn off the PC from Hades, or put it to sleep; not when you restart it. If it was not Hades that turned the projector on, it asks at the TV first, and without an answer the projector stays on. The PC waits some seconds for it, and turns off anyway."
+msgstr "PC-ni Hades-dən söndürəndə və ya yuxu rejiminə keçirəndə proyektoru söndürür; yenidən başlatdıqda yox. Proyektoru Hades yandırmayıbsa, əvvəlcə TV-də soruşur və cavab verilməsə, proyektor yandırılmış qalır. PC onu bir neçə saniyə gözləyir və yenə də sönür."
+
+msgctxt "#66424"
+msgid "Notices of the hours of its light"
+msgstr "İşığının saatları barədə bildirişlər"
+
+msgctxt "#66425"
+msgid "Asks the projector for the hours of its lamp or laser now and then, while no video plays, and says so every 500 hours, and near the limit below if you write one."
+msgstr "Heç bir video oxudulmayanda vaxtaşırı proyektordan lampasının və ya lazerinin işləmə saatlarını soruşur və hər 500 saatdan bir, eləcə də aşağıda yazdığınız həddə yaxınlaşanda bunu bildirir."
+
+msgctxt "#66426"
+msgid "Limit of hours"
+msgstr "Saat həddi"
+
+msgctxt "#66427"
+msgid "The hours at which you want to be told that it is time for a new lamp, as the manual of your projector says. Hades does not know them: enter them here. It tells you 100 hours before, and again when it gets there."
+msgstr "Proyektorunuzun təlimatında yazıldığı kimi, yeni lampanın vaxtı çatdığının sizə bildirilməsini istədiyiniz saat sayı. Hades bunu bilmir: onu burada daxil edin. 100 saat əvvəl və ora çatanda yenidən xəbər verir."
+
+msgctxt "#66428"
+msgid "{0} projector: {1}"
+msgstr "{0} proyektoru: {1}"
+
+msgctxt "#66429"
+msgid "It does not say"
+msgstr "Demir"
+
+msgctxt "#66430"
+msgid "{0} (not with this picture mode)"
+msgstr "{0} (bu şəkil rejimində yox)"
+
+msgctxt "#66431"
+msgid "Light"
+msgstr "İşıq"
+
+msgctxt "#66432"
+msgid "Picture"
+msgstr "Şəkil"
+
+msgctxt "#66433"
+msgid "Lens"
+msgstr "Obyektiv"
+
+msgctxt "#66434"
+msgid "On and off"
+msgstr "Yandırma və söndürmə"
+
+msgctxt "#66435"
+msgid "Change it with the shape of the film"
+msgstr "Filmin formatı ilə dəyiş"
+
+msgctxt "#66436"
+msgid "Hades sets the lens memory that you chose for each shape in Settings > System > Projector."
+msgstr "Hades Parametrlər > Sistem > Proyektor bölməsində hər format üçün seçdiyiniz obyektiv yaddaşını təyin edir."
+
+msgctxt "#66437"
+msgid "Move it by hand"
+msgstr "Əl ilə hərəkət etdir"
+
+msgctxt "#66438"
+msgid "Locked until you turn this on, so that nobody moves the lens by accident. It locks itself again two minutes after the last step."
+msgstr "Bunu yandırana qədər kilidlidir ki, heç kim obyektivi təsadüfən tərpətməsin. Son addımdan iki dəqiqə sonra özü yenidən kilidlənir."
+
+msgctxt "#66439"
+msgid "A film is playing, and the picture will move on the screen. Your lens memories stay as they are until you save them in the projector. Unlock the lens?"
+msgstr "Film oxudulur və ekrandakı şəkil tərpənəcək. Proyektorda saxlayana qədər obyektiv yaddaşlarınız olduğu kimi qalır. Obyektivin kilidi açılsın?"
+
+msgctxt "#66440"
+msgid "Focus"
+msgstr "Fokus"
+
+msgctxt "#66441"
+msgid "Nearer or farther"
+msgstr "Daha yaxın və ya daha uzaq"
+
+msgctxt "#66442"
+msgid "Size of the picture"
+msgstr "Şəklin ölçüsü"
+
+msgctxt "#66443"
+msgid "Smaller or larger"
+msgstr "Daha kiçik və ya daha böyük"
+
+msgctxt "#66444"
+msgid "Vertical position"
+msgstr "Şaquli mövqe"
+
+msgctxt "#66445"
+msgid "Down or up"
+msgstr "Aşağı və ya yuxarı"
+
+msgctxt "#66446"
+msgid "Horizontal position"
+msgstr "Üfüqi mövqe"
+
+msgctxt "#66447"
+msgid "Left or right"
+msgstr "Sol və ya sağ"
+
+msgctxt "#66448"
+msgid "Left and right move the lens one step at once. Hold the button and it goes on."
+msgstr "Sol və sağ obyektivi bir addım tərpədir. Düyməni basılı saxlayın, davam edəcək."
+
+msgctxt "#66449"
+msgid "Hades sets it by itself when a film of this kind begins. What says «Leave it as it is» stays as the projector has it."
+msgstr "Hades bu növ film başlayanda onu özü təyin edir. «Olduğu kimi saxla» yazılanlar proyektorda olduğu kimi qalır."
+
+msgctxt "#66480"
+msgid "Configure how interface sounds are handled, such as menu navigation and important notifications. The sounds that a Blu-ray disc has for its own menu are played with the disc, unless this is \"Never\" or the audio of the disc goes out in passthrough, which nothing can be mixed into."
+msgstr "Menyu naviqasiyası və vacib bildirişlər kimi interfeys səslərinin necə işlənməsini konfiqurasiya edin. Blu-ray diskinin öz menyusu üçün olan səslər, bu \"Heç vaxt\" olmadıqca və ya diskin audiosu heç nə qarışdırıla bilməyən birbaşa ötürmə ilə göndərilmədikcə, disklə birlikdə oxudulur."
+
+msgctxt "#66481"
+msgid "Show on {0}"
+msgstr "{0} displeyində göstər"
+
+msgctxt "#66482"
+msgid "Switch display"
+msgstr "Displeyi dəyiş"
+
+msgctxt "#66483"
+msgid "The picture is on {0} now. Do you see it well? Without an answer it goes back to {1} in {2} seconds."
+msgstr "Şəkil indi {0} üzərindədir. Onu yaxşı görürsünüz? Cavab verilməsə, {2} saniyəyə {1} üzərinə qayıdır."
+
+msgctxt "#66484"
+msgid "No other display is connected to the graphics card in use."
+msgstr "İstifadə olunan video karta başqa displey qoşulmayıb."
+
+msgctxt "#66485"
+msgid "{0} did not take the picture. It stays on {1}."
+msgstr "{0} şəkli qəbul etmədi. O, {1} üzərində qalır."
+
+msgctxt "#66486"
+msgid "Nobody answered on {0}, so the picture is back on {1}."
+msgstr "{0} üzərində heç kim cavab vermədi, buna görə şəkil yenidən {1} üzərindədir."
+
+msgctxt "#66487"
+msgid "What is on the screen now stays on this display. A film can switch while it plays, once it has left the menu of its disc."
+msgstr "Hazırda ekranda olan bu displeydə qalır. Film oxudulanda diskinin menyusundan çıxdıqdan sonra keçə bilər."
+
+msgctxt "#66488"
+msgid "A video in 3D stays on its display. Turn 3D off first, then switch."
+msgstr "3D video öz displeyində qalır. Əvvəlcə 3D-ni söndürün, sonra keçin."
+
+msgctxt "#66520"
+msgid "Smooth the bands of 8-bit SDR videos"
+msgstr "8 bitlik SDR videoların zolaqlarını hamarlaşdır"
+
+msgctxt "#66521"
+msgid "Skies, fog and dark walls of SDR videos often show steps of colour: 8 bits have few values, and compression loses some more. Automatic: Hades finds the flat areas with steps and fills in the values between them, never more than half a step away from what the video carries, so detail and grain stay as they are. It works where the screen receives 10 bits, or 8 bits with dither, and it stops by itself if the graphics cannot keep up. HDR videos and native Dolby Vision are never touched."
+msgstr "SDR videoların səmasında, dumanında və qaranlıq divarlarında çox vaxt rəng pillələri görünür: 8 bitin qiyməti azdır və sıxılma bir qədər də itirir. Avtomatik: Hades pillələri olan düz sahələri tapır və aralarındakı qiymətləri doldurur, videonun daşıdığından heç vaxt yarım pillədən çox uzaqlaşmadan, buna görə təfərrüat və dənəvərlik olduğu kimi qalır. Bu, ekran 10 bit və ya dither ilə 8 bit qəbul edən yerdə işləyir və qrafika çatdıra bilməsə, özü dayanır. HDR videolara və doğma Dolby Vision-a heç vaxt toxunulmur."
+
+msgctxt "#66522"
+msgid "Cleaner colour edges"
+msgstr "Daha təmiz rəng kənarları"
+
+msgctxt "#66523"
+msgid "Most videos store their colour at half the size of the picture, and enlarging it can leave a faint line of another colour along the edge of saturated objects and text. On: that line is taken out, and nothing else changes; fabrics, textures and thin coloured lines stay as sharp. Dolby Vision is not touched: its specification says how its colour is enlarged. Turn it off only to compare."
+msgstr "Videoların əksəriyyəti rəngini şəklin yarı ölçüsündə saxlayır və onu böyüdəndə doymuş obyektlərin və mətnin kənarı boyunca başqa rəngli zəif xətt qala bilər. Aktiv: o xətt çıxarılır, başqa heç nə dəyişmir; parçalar, teksturalar və nazik rəngli xətlər eyni dərəcədə kəskin qalır. Dolby Vision-a toxunulmur: onun spesifikasiyası rənginin necə böyüdüldüyünü müəyyən edir. Yalnız müqayisə üçün söndürün."
+
+msgctxt "#66524"
+msgid "Sharpness"
+msgstr "Kəskinlik"
+
+msgctxt "#66525"
+msgid "Strengthens the fine detail once the picture has the size of the screen. 0 is the picture as the video has it; with a video of the same size as the screen, any other value moves away from the original. It puts no halos around edges, and it does nothing in native Dolby Vision. It stops by itself if the graphics cannot keep up."
+msgstr "Şəkil ekran ölçüsünə çatdıqdan sonra incə təfərrüatı gücləndirir. 0 videonun şəklidir; ekranla eyni ölçülü videoda istənilən başqa qiymət orijinaldan uzaqlaşır. Kənarların ətrafında halo yaratmır və doğma Dolby Vision-da heç nə etmir. Qrafika çatdıra bilməsə, özü dayanır."
+
+msgctxt "#66526"
+msgid "With a picture stretched to fill the screen, the middle keeps a more natural shape and the sides stretch more. Not for native Dolby Vision, nor for videos whose tones Hades maps to the display."
+msgstr "Şəkil ekranı doldurmaq üçün uzadılanda ortası daha təbii formasını saxlayır, yanları isə daha çox uzanır. Doğma Dolby Vision və Hades-in tonlarını displeyə uyğunlaşdırdığı videolar üçün deyil."
+
+msgctxt "#66527"
+msgid "SDR"
+msgstr "SDR"
+
+msgctxt "#66528"
+msgid "Bands"
+msgstr "Zolaqlar"
+
+msgctxt "#66529"
+msgid "Colour edges"
+msgstr "Rəng kənarları"
+
+msgctxt "#66530"
+msgid "Stretch"
+msgstr "Uzatma"
+
+msgctxt "#66531"
+msgid "Smoothed"
+msgstr "Hamarlaşdırılıb"
+
+msgctxt "#66532"
+msgid "As they are: 8 bits, no dither"
+msgstr "Olduğu kimi: 8 bit, dither yoxdur"
+
+msgctxt "#66533"
+msgid "Off: slow graphics"
+msgstr "Söndürülüb: zəif qrafika"
+
+msgctxt "#66534"
+msgid "Not on this GPU"
+msgstr "Bu GPU-da yox"
+
+msgctxt "#66535"
+msgid "As they are: interlaced"
+msgstr "Olduğu kimi: növbəli sətirli"
+
+msgctxt "#66536"
+msgid "Cleaned"
+msgstr "Təmizlənib"
+
+msgctxt "#66537"
+msgid "More at the sides"
+msgstr "Yanlarda daha çox"
+
+msgctxt "#66538"
+msgid "Not in native Dolby Vision"
+msgstr "Doğma Dolby Vision-da yox"
+
+msgctxt "#66539"
+msgid "Steps of colour in skies and dark walls. An 8-bit video has too few values for them; Hades fills in the ones between, never more than half a step away from the video."
+msgstr "Səmada və qaranlıq divarlarda rəng pillələri. 8 bitlik videonun bunlar üçün qiyməti azdır; Hades aradakıları doldurur, videodan heç vaxt yarım pillədən çox uzaqlaşmadan."
+
+msgctxt "#66540"
+msgid "Most videos carry their colour at half the size. Enlarging it can leave a faint line along strong edges; here it is taken out, and the detail stays."
+msgstr "Videoların əksəriyyəti rəngini yarı ölçüdə daşıyır. Onu böyütmək güclü kənarlar boyunca zəif xətt qoya bilər; burada o çıxarılır və təfərrüat qalır."
+
+msgctxt "#66541"
+msgid "How much the fine detail is strengthened after the picture is enlarged. 0 is the picture as the video has it."
+msgstr "Şəkil böyüdüldükdən sonra incə təfərrüatın nə qədər gücləndirildiyi. 0 videonun şəklidir."
+
+msgctxt "#66560"
+msgid "Room correction"
+msgstr "Otaq korreksiyası"
+
+msgctxt "#66561"
+msgid "Makes up for what your room does to the sound, with a file made with a microphone."
+msgstr "Mikrofonla hazırlanmış faylla otağınızın səsə etdiyini kompensasiya edir."
+
+msgctxt "#66562"
+msgid "Load a correction from a file"
+msgstr "Fayldan korreksiya yüklə"
+
+msgctxt "#66563"
+msgid "A WAV file from REW, or a text file for Convolver"
+msgstr "REW-dən WAV faylı və ya Convolver üçün mətn faylı"
+
+msgctxt "#66564"
+msgid "Turn on room correction"
+msgstr "Otaq korreksiyasını yandır"
+
+msgctxt "#66565"
+msgid "Turn off room correction"
+msgstr "Otaq korreksiyasını söndür"
+
+msgctxt "#66566"
+msgid "View the current correction"
+msgstr "Cari korreksiyaya bax"
+
+msgctxt "#66567"
+msgid "Remove the correction"
+msgstr "Korreksiyanı sil"
+
+msgctxt "#66568"
+msgid "What do I need to make one?"
+msgstr "Birini hazırlamaq üçün nə lazımdır?"
+
+msgctxt "#66569"
+msgid "A measurement microphone and REW, a free program for your computer. REW measures your room, makes the filters and exports them as a WAV file. Copy it to a USB drive and load it here. To go back, turn the correction off or remove it, and the sound is as before."
+msgstr "Ölçü mikrofonu və kompüteriniz üçün pulsuz proqram olan REW. REW otağınızı ölçür, filtrləri yaradır və onları WAV faylı kimi ixrac edir. Onu USB sürücüyə köçürüb burada yükləyin. Geri qayıtmaq üçün korreksiyanı söndürün və ya silin, səs əvvəlki kimi olacaq."
+
+msgctxt "#66570"
+msgid "Use this correction"
+msgstr "Bu korreksiyadan istifadə et"
+
+msgctxt "#66571"
+msgid "Everything plays {0} dB lower, so that nothing gets louder than before."
+msgstr "Hər şey {0} dB alçaq oxudulur ki, heç nə əvvəlkindən ucadan səslənməsin."
+
+msgctxt "#66572"
+msgid "Filter of {0} points at {1} kHz"
+msgstr "{1} kHz-də {0} nöqtəli filtr"
+
+msgctxt "#66573"
+msgid "Plays as it is"
+msgstr "Olduğu kimi oxudulur"
+
+msgctxt "#66574"
+msgid "Adds {0} ms of delay"
+msgstr "{0} ms gecikmə əlavə edir"
+
+msgctxt "#66575"
+msgid "Made for {0}"
+msgstr "{0} üçün hazırlanıb"
+
+msgctxt "#66576"
+msgid "This file cannot be read. Choose one on a local drive, up to 64 MB."
+msgstr "Bu fayl oxuna bilmir. Lokal sürücüdən 64 MB-a qədər birini seçin."
+
+msgctxt "#66577"
+msgid "The filters are longer than {0} seconds. Export shorter ones."
+msgstr "Filtrlər {0} saniyədən uzundur. Daha qısalarını ixrac edin."
+
+msgctxt "#66578"
+msgid "This kind of WAV file cannot be used. Export it from REW as 32-bit float."
+msgstr "Bu cür WAV faylından istifadə etmək olmur. Onu REW-dən 32 bit float kimi ixrac edin."
+
+msgctxt "#66579"
+msgid "The file is incomplete or damaged. Export it again."
+msgstr "Fayl natamam və ya zədələnib. Onu yenidən ixrac edin."
+
+msgctxt "#66580"
+msgid "This file is silent: there is no filter in it."
+msgstr "Bu fayl səssizdir: içində filtr yoxdur."
+
+msgctxt "#66581"
+msgid "It is not clear which speaker each channel is for. Use a WAV file with 1, 2, 6 or 8 channels."
+msgstr "Hər kanalın hansı dinamik üçün olduğu aydın deyil. 1, 2, 6 və ya 8 kanallı WAV faylından istifadə edin."
+
+msgctxt "#66582"
+msgid "Check line {0} of the file."
+msgstr "Faylın {0} sətrini yoxlayın."
+
+msgctxt "#66583"
+msgid "The file {0}, named on line {1}, is missing or cannot be used. Keep it in the same folder."
+msgstr "{1} sətrində adı çəkilən {0} faylı yoxdur və ya istifadə edilə bilmir. Onu eyni qovluqda saxlayın."
+
+msgctxt "#66584"
+msgid "This file has no filter for the speakers of this output."
+msgstr "Bu faylda bu çıxışın dinamikləri üçün filtr yoxdur."
+
+msgctxt "#66585"
+msgid "At {0} kHz it needs more than this PC can give, so the sound plays without it. Try a shorter filter."
+msgstr "{0} kHz-də bu PC-nin verə biləcəyindən çox güc tələb edir, buna görə səs onsuz oxudulur. Daha qısa filtr sınayın."
+
+msgctxt "#66586"
+msgid "It is now off, because this PC could not keep up with it. Try a shorter filter."
+msgstr "İndi söndürülüb, çünki bu PC onu çatdıra bilmədi. Daha qısa filtr sınayın."
+
+msgctxt "#66587"
+msgid "The sound stays in step with the picture"
+msgstr "Səs şəkillə sinxron qalır"
+
+msgctxt "#66588"
+msgid "Other sample rates are converted from these"
+msgstr "Digər diskretləşmə tezlikləri bunlardan çevrilir"
+
+msgctxt "#66589"
+msgid "With the sound of: {0}"
+msgstr "Bunun səsi ilə: {0}"
+
+msgctxt "#66590"
+msgid "Dolby Vision at 1080p"
+msgstr "1080p-də Dolby Vision"
+
+msgctxt "#66591"
+msgid "For a display or a connection that has Dolby Vision but no 4K mode at the rate of the video: the video goes out as Dolby Vision at 1920x1080. Where there is a 4K mode, it is used, as always. When you turn this on, a test pattern plays for a few seconds and you are asked whether you see it well. If the screen stays dark, do nothing: everything goes back by itself and this stays off. Your Yes is kept for this display only. It has not been tried on a real display yet."
+msgstr "Dolby Vision-u olan, lakin videonun tezliyində 4K rejimi olmayan displey və ya bağlantı üçün: video 1920x1080-də Dolby Vision kimi göndərilir. 4K rejimi olan yerdə həmişəki kimi o istifadə olunur. Bunu yandıranda bir neçə saniyəlik test şəkli oxudulur və onu yaxşı görüb-görmədiyiniz soruşulur. Ekran qaranlıq qalırsa, heç nə etməyin: hər şey özü geri qayıdır və bu söndürülmüş qalır. Hə cavabınız yalnız bu displey üçün saxlanılır. Hələ real displeydə sınanmayıb."
+
+msgctxt "#66592"
+msgid "A Dolby Vision test pattern will play at 1080p for a few seconds.[CR][CR]If you see it with its colours right, choose Yes when asked. If the screen stays dark or the colours look wrong, do nothing: everything goes back by itself."
+msgstr "1080p-də bir neçə saniyəlik Dolby Vision test şəkli oxudulacaq.[CR][CR]Onu rəngləri düzgün görürsünüzsə, soruşulanda Hə seçin. Ekran qaranlıq qalırsa və ya rənglər yanlış görünürsə, heç nə etməyin: hər şey özü geri qayıdır."
+
+msgctxt "#66593"
+msgid "Setting up Dolby Vision at 1080p. The screen may go dark for a moment: the picture comes back by itself."
+msgstr "1080p-də Dolby Vision qurulur. Ekran bir anlıq qara ola bilər: şəkil özü geri qayıdır."
+
+msgctxt "#66594"
+msgid "Do you see the test pattern, with its colours right?[CR]Yes keeps Dolby Vision at 1080p on for this display. Without an answer, everything goes back in 15 seconds."
+msgstr "Test şəklini rəngləri düzgün görürsünüzmü?[CR]Hə bu displey üçün 1080p-də Dolby Vision-u yandırılmış saxlayır. Cavab verilməsə, hər şey 15 saniyəyə geri qayıdır."
+
+msgctxt "#66595"
+msgid "Dolby Vision at 1080p is on for this display"
+msgstr "Bu displey üçün 1080p-də Dolby Vision yandırılıb"
+
+msgctxt "#66596"
+msgid "It stays off, and everything is as before"
+msgstr "Söndürülmüş qalır və hər şey əvvəlki kimidir"
+
+msgctxt "#66597"
+msgid "This TV input is not offering standard Dolby Vision now, which is the kind that goes out at 1080p. On many TVs it comes back when the input leaves its game mode. Then turn this on again."
+msgstr "Bu TV girişi hazırda 1080p-də göndərilən növ olan standart Dolby Vision təklif etmir. Bir çox TV-də giriş oyun rejimindən çıxanda o geri qayıdır. Sonra bunu yenidən yandırın."
+
+msgctxt "#66598"
+msgid "There is no 1080p mode to use now. If the whitelist (Settings > System > Display) has modes chosen, add the 1080p ones to it and turn this on again."
+msgstr "Hazırda istifadə ediləcək 1080p rejimi yoxdur. Ağ siyahıda (Parametrlər > Sistem > Displey) seçilmiş rejimlər varsa, ona 1080p olanları əlavə edib bunu yenidən yandırın."
+
+msgctxt "#66599"
+msgid "Dolby Vision at 1080p did not go out this time (the player information says: {0}). Everything is as before, and the log says more."
+msgstr "Bu dəfə 1080p-də Dolby Vision göndərilmədi (pleyer məlumatında yazılır: {0}). Hər şey əvvəlki kimidir və jurnalda daha çox məlumat var."
+
+msgctxt "#66600"
+msgid "HDR10+ over DisplayPort"
+msgstr "DisplayPort üzərindən HDR10+"
+
+msgctxt "#66601"
+msgid "For a TV that takes HDR10+ and is connected through an adapter, a USB-C hub or the HDMI port of a mini PC: HDR10+ videos go out with their metadata for each scene. Without this they go out as HDR10, as always. When you turn this on, a test pattern plays for a few seconds and you are asked whether you see it well. If the screen stays dark, do nothing: everything goes back by itself and this stays off. Your Yes is kept for this display only. It has not been tried on a real display yet."
+msgstr "HDR10+ qəbul edən və adapter, USB-C hub və ya mini PC-nin HDMI portu ilə qoşulmuş TV üçün: HDR10+ videoları hər səhnənin metadatası ilə göndərilir. Bu olmadan onlar həmişəki kimi HDR10 kimi göndərilir. Bunu yandıranda bir neçə saniyəlik test şəkli oxudulur və onu yaxşı görüb-görmədiyiniz soruşulur. Ekran qaranlıq qalırsa, heç nə etməyin: hər şey özü geri qayıdır və bu söndürülmüş qalır. Hə cavabınız yalnız bu displey üçün saxlanılır. Hələ real displeydə sınanmayıb."
+
+msgctxt "#66602"
+msgid "An HDR10+ test pattern will play for a few seconds.[CR][CR]If you see it with its colours right, choose Yes when asked. If the screen stays dark or the colours look wrong, do nothing: everything goes back by itself."
+msgstr "Bir neçə saniyəlik HDR10+ test şəkli oxudulacaq.[CR][CR]Onu rəngləri düzgün görürsünüzsə, soruşulanda Hə seçin. Ekran qaranlıq qalırsa və ya rənglər yanlış görünürsə, heç nə etməyin: hər şey özü geri qayıdır."
+
+msgctxt "#66603"
+msgid "Setting up HDR10+. The screen may go dark for a moment: the picture comes back by itself."
+msgstr "HDR10+ qurulur. Ekran bir anlıq qara ola bilər: şəkil özü geri qayıdır."
+
+msgctxt "#66604"
+msgid "Do you see the test pattern, with its colours right? If your TV shows the kind of signal, it should say HDR10+.[CR]Yes keeps HDR10+ on for this display. Without an answer, everything goes back in 15 seconds."
+msgstr "Test şəklini rəngləri düzgün görürsünüzmü? TV-niz siqnalın növünü göstərirsə, HDR10+ yazılmalıdır.[CR]Hə bu displey üçün HDR10+-ı yandırılmış saxlayır. Cavab verilməsə, hər şey 15 saniyəyə geri qayıdır."
+
+msgctxt "#66605"
+msgid "HDR10+ is on for this display"
+msgstr "Bu displey üçün HDR10+ yandırılıb"
+
+msgctxt "#66606"
+msgid "The test pattern went out as HDR10, without HDR10+, so there was nothing to judge. This stays off and your HDR videos look as before. Reason, for a report: {:s}"
+msgstr "Test şəkli HDR10+ olmadan HDR10 kimi göndərildi, buna görə qiymətləndiriləcək heç nə yox idi. Bu söndürülmüş qalır və HDR videolarınız əvvəlki kimi görünür. Hesabat üçün səbəb: {:s}"
+
+msgctxt "#66607"
+msgid "This connection sends HDR10+ by itself, or the display does not say now that it takes it. Your HDR videos go on as they are."
+msgstr "Bu bağlantı HDR10+-ı özü göndərir və ya displey hazırda onu qəbul etdiyini demir. HDR videolarınız olduğu kimi davam edir."
+
+msgctxt "#66608"
+msgid "Try Dolby Vision on this display"
+msgstr "Bu displeydə Dolby Vision-u sına"
+
+msgctxt "#66609"
+msgid "Your display says that it has Dolby Vision, in a form that LibreELEC Hades does not know yet. This sends it the standard form, which it may well show. When you turn this on, a test pattern plays for a few seconds and you are asked whether you see it well. If the screen stays dark, do nothing: everything goes back by itself and this stays off. Your Yes is kept for this display only, and Dolby Vision videos then go out as Dolby Vision, up to 4K at 30 Hz. It has not been tried on a real display yet."
+msgstr "Displeyiniz LibreELEC Hades-in hələ tanımadığı formada Dolby Vision olduğunu deyir. Bu ona standart formanı göndərir, onu yaxşı göstərə bilər. Bunu yandıranda bir neçə saniyəlik test şəkli oxudulur və onu yaxşı görüb-görmədiyiniz soruşulur. Ekran qaranlıq qalırsa, heç nə etməyin: hər şey özü geri qayıdır və bu söndürülmüş qalır. Hə cavabınız yalnız bu displey üçün saxlanılır və bundan sonra Dolby Vision videoları 30 Hz-də 4K-ya qədər Dolby Vision kimi göndərilir. Hələ real displeydə sınanmayıb."
+
+msgctxt "#66610"
+msgid "A Dolby Vision test pattern will play on this display for a few seconds.[CR][CR]If you see it with its colours right, choose Yes when asked. If the screen stays dark or the colours look wrong, do nothing: everything goes back by itself."
+msgstr "Bu displeydə bir neçə saniyəlik Dolby Vision test şəkli oxudulacaq.[CR][CR]Onu rəngləri düzgün görürsünüzsə, soruşulanda Hə seçin. Ekran qaranlıq qalırsa və ya rənglər yanlış görünürsə, heç nə etməyin: hər şey özü geri qayıdır."
+
+msgctxt "#66611"
+msgid "Setting up Dolby Vision. The screen may go dark for a moment: the picture comes back by itself."
+msgstr "Dolby Vision qurulur. Ekran bir anlıq qara ola bilər: şəkil özü geri qayıdır."
+
+msgctxt "#66612"
+msgid "Do you see the test pattern, with its colours right? If your TV shows the kind of signal, it should say Dolby Vision.[CR]Yes keeps Dolby Vision on for this display. Without an answer, everything goes back in 15 seconds."
+msgstr "Test şəklini rəngləri düzgün görürsünüzmü? TV-niz siqnalın növünü göstərirsə, Dolby Vision yazılmalıdır.[CR]Hə bu displey üçün Dolby Vision-u yandırılmış saxlayır. Cavab verilməsə, hər şey 15 saniyəyə geri qayıdır."
+
+msgctxt "#66613"
+msgid "Dolby Vision is on for this display"
+msgstr "Bu displey üçün Dolby Vision yandırılıb"
+
+msgctxt "#66614"
+msgid "Dolby Vision did not go out this time (the player information says: {0}). Everything is as before, and the log says more."
+msgstr "Bu dəfə Dolby Vision göndərilmədi (pleyer məlumatında yazılır: {0}). Hər şey əvvəlki kimidir və jurnalda daha çox məlumat var."
+
+msgctxt "#66615"
+msgid "There is nothing to try now: this display already gets the Dolby Vision that it says it takes, or native Dolby Vision output is off. Your videos go on as they are."
+msgstr "Hazırda sınayacaq bir şey yoxdur: bu displey qəbul etdiyini dediyi Dolby Vision-u artıq alır və ya doğma Dolby Vision çıxışı söndürülüb. Videolarınız olduğu kimi davam edir."
+
+msgctxt "#66616"
+msgid "It works. Do you want to save a short report, so that a later version of LibreELEC Hades can know displays like yours by itself?[CR][CR]It says the maker and the model of the display, what the display declares of Dolby Vision, your graphics driver and that you saw the pattern. It has no serial number and nothing about you. Nothing is sent: it is a file that you see next, and you decide whether to share it."
+msgstr "İşləyir. LibreELEC Hades-in gələcək versiyası sizinki kimi displeyləri özü tanıya bilsin deyə qısa hesabat saxlamaq istəyirsiniz?[CR][CR]Orada displeyin istehsalçısı və modeli, displeyin Dolby Vision barədə elan etdiyi, qrafik drayveriniz və şəkli gördüyünüz yazılır. Seriya nömrəsi və sizinlə bağlı heç nə yoxdur. Heç nə göndərilmir: bu, növbəti olaraq gördüyünüz fayldır və onu paylaşıb-paylaşmayacağınıza siz qərar verirsiniz."
+
 msgctxt "#66630"
 msgid "It is still in use and was not removed"
 msgstr "Hələ istifadə olunur və çıxarılmadı"
+
+msgctxt "#66631"
+msgid "There is room for {0:d} folders on Home and in Hades search. Remove one to add another."
+msgstr "Əsas ekranda və Hades axtarışında {0:d} qovluq üçün yer var. Başqasını əlavə etmək üçün birini silin."
+
+msgctxt "#66634"
+msgid "HDR10, not HDR10+"
+msgstr "HDR10+ deyil, HDR10"
+
+msgctxt "#66635"
+msgid "This display has no HDR10+, so it gets the HDR10 picture that the film also carries."
+msgstr "Bu displeydə HDR10+ yoxdur, buna görə filmin özündə daşıdığı HDR10 şəklini alır."
+
+msgctxt "#66636"
+msgid "This output of the PC does not send HDR10+, so the display gets the HDR10 picture that the film also carries."
+msgstr "PC-nin bu çıxışı HDR10+ göndərmir, buna görə displey filmin özündə daşıdığı HDR10 şəklini alır."
+
+msgctxt "#66637"
+msgid "HDR10+ is off on DisplayPort outputs, the one behind the HDMI port of many mini PCs included: the display gets HDR10."
+msgstr "DisplayPort çıxışlarında, o cümlədən bir çox mini PC-nin HDMI portunun arxasındakıda, HDR10+ söndürülüb: displey HDR10 alır."
+
+msgctxt "#66638"
+msgid "NVIDIA graphics do not send HDR10+ with a 3D picture, so the display gets the HDR10 picture that the film also carries."
+msgstr "NVIDIA qrafikası 3D şəkillə HDR10+ göndərmir, buna görə displey filmin özündə daşıdığı HDR10 şəklini alır."
+
+msgctxt "#66639"
+msgid "This film has a later version of HDR10+ than this display, which gets the HDR10 picture that the film also carries."
+msgstr "Bu filmdə HDR10+-ın bu displeydəkindən daha sonrakı versiyası var, buna görə displey filmin özündə daşıdığı HDR10 şəklini alır."
+
+msgctxt "#66640"
+msgid "This display takes Dolby Vision, which can carry the brightness data of each scene: \"Play HDR10+ videos as Dolby Vision\"."
+msgstr "Bu displey Dolby Vision qəbul edir, o, hər səhnənin parlaqlıq məlumatını daşıya bilir: \"HDR10+ videolarını Dolby Vision kimi oxut\"."
+
+msgctxt "#66641"
+msgid "You can try it: \"HDR10+ over DisplayPort\" in Settings > System > Display (Expert level)."
+msgstr "Sınaya bilərsiniz: Parametrlər > Sistem > Displey (Ekspert səviyyəsi) bölməsində \"DisplayPort üzərindən HDR10+\"."
+
+msgctxt "#66650"
+msgid "Equalizer for {0}"
+msgstr "{0} üçün ekvalayzer"
+
+msgctxt "#66651"
+msgid "General equalizer"
+msgstr "Ümumi ekvalayzer"
+
+msgctxt "#66652"
+msgid "Use a separate equalizer for {0}"
+msgstr "{0} üçün ayrıca ekvalayzer istifadə et"
+
+msgctxt "#66653"
+msgid "Go back to the general equalizer"
+msgstr "Ümumi ekvalayzerə qayıt"
+
+msgctxt "#66654"
+msgid "{0} will use the general equalizer again. Its separate one will be deleted."
+msgstr "{0} yenidən ümumi ekvalayzeri istifadə edəcək. Onun ayrıca ekvalayzeri silinəcək."
+
+msgctxt "#66655"
+msgid "Use these filters"
+msgstr "Bu filtrlərdən istifadə et"
+
+msgctxt "#66656"
+msgid "Import filters for {0}"
+msgstr "{0} üçün filtrləri idxal et"
+
+msgctxt "#66657"
+msgid "Filters: {0}   Preamp: {1} dB"
+msgstr "Filtrlər: {0}   Ön gücləndirmə: {1} dB"
+
+msgctxt "#66658"
+msgid "The subwoofer channel plays 10 dB louder (the usual way)"
+msgstr "Subwoofer kanalı 10 dB ucadan səslənir (adi qayda)"
+
+msgctxt "#66659"
+msgid "This output has no subwoofer, so every speaker keeps its bass."
+msgstr "Bu çıxışda subwoofer yoxdur, buna görə hər dinamik öz basını saxlayır."
+
+msgctxt "#66660"
+msgid "Show picture-in-picture commentary"
+msgstr "Şəkil içində şəkil şərhini göstər"
+
+msgctxt "#66661"
+msgid "Some Blu-ray discs have a commentary with video: a small window over the film, with its own sound. You turn it on in the menu of the disc, or with the commentary button of the video controls. When off, the film plays without it. The change applies to the next disc that you play."
+msgstr "Bəzi Blu-ray disklərində videolu şərh var: film üzərində öz səsi olan kiçik pəncərə. Onu diskin menyusunda və ya video idarəetməsinin şərh düyməsi ilə yandırırsınız. Söndürüləndə film onsuz oxudulur. Dəyişiklik növbəti oxudacağınız diskə tətbiq olunur."
+
+msgctxt "#66662"
+msgid "Decode the film's sound to hear the commentary"
+msgstr "Şərhi eşitmək üçün filmin səsini deşifrə et"
+
+msgctxt "#66663"
+msgid "For receivers and sound bars that get the film's sound untouched (passthrough). When on, that sound is decoded here while a commentary is on, so that you hear both, and it goes untouched again when the commentary ends. When off, it always goes untouched, and only the window of the commentary is shown."
+msgstr "Filmin səsini toxunulmadan (birbaşa ötürmə) alan resiverlər və soundbarlar üçün. Aktiv olanda şərh yandırılmış olarkən o səs burada deşifrə edilir ki, hər ikisini eşidəsiniz, şərh bitəndə yenidən toxunulmadan göndərilir. Söndürüləndə həmişə toxunulmadan gedir və şərhin yalnız pəncərəsi göstərilir."
+
+msgctxt "#66664"
+msgid "Commentary"
+msgstr "Şərh"
+
+msgctxt "#66665"
+msgid "To hear it: Settings > Player > Discs"
+msgstr "Onu eşitmək üçün: Parametrlər > Pleyer > Disklər"
+
+msgctxt "#66666"
+msgid "Commentary: no sound"
+msgstr "Şərh: səs yoxdur"
+
+msgctxt "#66667"
+msgid "Picture-in-picture commentary"
+msgstr "Şəkil içində şəkil şərhi"
+
+msgctxt "#66668"
+msgid "{0:d} of {1:d}"
+msgstr "{0:d} / {1:d}"
+
+msgctxt "#66669"
+msgid "Window and sound"
+msgstr "Pəncərə və səs"
+
+msgctxt "#66670"
+msgid "Window"
+msgstr "Pəncərə"
+
+msgctxt "#66671"
+msgid "Sound"
+msgstr "Səs"
+
+msgctxt "#66672"
+msgid "Window, no sound (passthrough)"
+msgstr "Pəncərə, səs yoxdur (birbaşa ötürmə)"
+
+msgctxt "#66673"
+msgid "Sound only (to keep the film smooth)"
+msgstr "Yalnız səs (film hamar qalsın deyə)"
+
+msgctxt "#66674"
+msgid "There is none at this point of the disc"
+msgstr "Diskin bu yerində şərh yoxdur"
+
+msgctxt "#66675"
+msgid "Not allowed at this point of the disc"
+msgstr "Diskin bu yerində icazə verilmir"
+
+msgctxt "#66676"
+msgid "Turn it on: Settings > Player > Discs"
+msgstr "Onu yandırın: Parametrlər > Pleyer > Disklər"
+
+msgctxt "#66677"
+msgid "It could not be read from the disc"
+msgstr "Onu diskdən oxumaq mümkün olmadı"
+
+msgctxt "#66700"
+msgid "Equalizer, room and speakers"
+msgstr "Ekvalayzer, otaq və dinamiklər"
+
+msgctxt "#66701"
+msgid "Tune the sound to your speakers and your room: filters, room correction, and the size, level and distance of each speaker. It works on the sound that this PC decodes. Passthrough audio reaches your receiver unchanged."
+msgstr "Səsi dinamiklərinizə və otağınıza uyğunlaşdırın: filtrlər, otaq korreksiyası və hər dinamikin ölçüsü, səviyyəsi və məsafəsi. Bu PC-nin deşifrə etdiyi səsə təsir edir. Birbaşa ötürülən audio resiverinizə dəyişmədən çatır."
+
+msgctxt "#66702"
+msgid "Filters for each speaker, from a text file"
+msgstr "Hər dinamik üçün filtrlər, mətn faylından"
+
+msgctxt "#66703"
+msgid "Speakers"
+msgstr "Dinamiklər"
+
+msgctxt "#66704"
+msgid "Size, level and distance of each one, for when no receiver takes care of it"
+msgstr "Hər birinin ölçüsü, səviyyəsi və məsafəsi, bununla resiver məşğul olmayanda"
+
+msgctxt "#66705"
+msgid "When does this work?"
+msgstr "Bu nə vaxt işləyir?"
+
+msgctxt "#66706"
+msgid "It works on the sound that this PC decodes: music, TV, and films too when passthrough is off. Dolby and DTS sound in passthrough goes to your receiver as it is. To use this with every film, turn off \"{0}\" in these settings. Dolby Atmos and DTS:X then play as surround sound, without their height effects."
+msgstr "Bu PC-nin deşifrə etdiyi səsə təsir edir: musiqiyə, TV-yə və birbaşa ötürmə söndürüləndə filmlərə də. Birbaşa ötürmədə Dolby və DTS səsi resiverinizə olduğu kimi gedir. Bunu hər filmdə istifadə etmək üçün bu parametrlərdə \"{0}\" söndürün. Dolby Atmos və DTS:X onda hündürlük effektləri olmadan həcmli səs kimi oxudulur."
+
+msgctxt "#66707"
+msgid "What plays now is in passthrough, so none of this changes it."
+msgstr "Hazırda oxudulan birbaşa ötürmədədir, buna görə bunların heç biri onu dəyişmir."
+
+msgctxt "#66708"
+msgid "Use these speaker settings"
+msgstr "Bu dinamik parametrlərindən istifadə et"
+
+msgctxt "#66709"
+msgid "The saved speaker settings cannot be read. Set them again."
+msgstr "Saxlanmış dinamik parametrləri oxuna bilmir. Onları yenidən təyin edin."
+
+msgctxt "#66710"
+msgid "Large: it plays all of its bass"
+msgstr "Böyük: bütün basını özü səsləndirir"
+
+msgctxt "#66711"
+msgid "Small: the subwoofer plays below {0} Hz"
+msgstr "Kiçik: subwoofer {0} Hz-dən aşağısını səsləndirir"
+
+msgctxt "#66712"
+msgid "Front speakers"
+msgstr "Ön dinamiklər"
+
+msgctxt "#66713"
+msgid "Centre speaker"
+msgstr "Mərkəz dinamiki"
+
+msgctxt "#66714"
+msgid "Side speakers"
+msgstr "Yan dinamiklər"
+
+msgctxt "#66715"
+msgid "Rear speakers"
+msgstr "Arxa dinamiklər"
+
+msgctxt "#66716"
+msgid "Level"
+msgstr "Səviyyə"
+
+msgctxt "#66717"
+msgid "Distance to your seat"
+msgstr "Oturduğunuz yerə məsafə"
+
+msgctxt "#66718"
+msgid "Test sound"
+msgstr "Test səsi"
+
+msgctxt "#66719"
+msgid "Test every speaker, one after another"
+msgstr "Bütün dinamikləri bir-bir sına"
+
+msgctxt "#66720"
+msgid "Stop what is playing to hear the test sound."
+msgstr "Test səsini eşitmək üçün oxudulanı dayandırın."
+
+msgctxt "#66721"
+msgid "Set all speakers back to normal"
+msgstr "Bütün dinamikləri normala qaytar"
+
+msgctxt "#66722"
+msgid "Front left"
+msgstr "Ön sol"
+
+msgctxt "#66723"
+msgid "Front right"
+msgstr "Ön sağ"
+
+msgctxt "#66724"
+msgid "Centre"
+msgstr "Mərkəz"
+
+msgctxt "#66725"
+msgid "Subwoofer"
+msgstr "Subwoofer"
+
+msgctxt "#66726"
+msgid "Side left"
+msgstr "Yan sol"
+
+msgctxt "#66727"
+msgid "Side right"
+msgstr "Yan sağ"
+
+msgctxt "#66728"
+msgid "Rear left"
+msgstr "Arxa sol"
+
+msgctxt "#66729"
+msgid "Rear right"
+msgstr "Arxa sağ"
+
+msgctxt "#66730"
+msgid "The picture is SDR but goes out inside HDR: what is set for the SDR of your display is not used"
+msgstr "Şəkil SDR-dir, lakin HDR içində göndərilir: displeyinizin SDR-i üçün təyin olunan istifadə edilmir"
+
+msgctxt "#66731"
+msgid "Your display, by hand"
+msgstr "Displeyiniz, əllə"
+
+msgctxt "#66732"
+msgid "Fine adjustment for SDR"
+msgstr "SDR üçün incə tənzimləmə"
+
+msgctxt "#66733"
+msgid "Black, white, gamma, red, green, blue, temperature and tint, in finer steps than those of a TV, for the SDR that goes out: SDR films, and HDR ones on a display without HDR. It is kept for each display and is the same for every film. With all of it at 0 the picture is as Hades makes it."
+msgstr "Göndərilən SDR üçün TV-dəkindən daha incə addımlarla qara, ağ, qamma, qırmızı, yaşıl, mavi, temperatur və çalar: SDR filmləri və HDR-siz displeydə HDR filmləri. Hər displey üçün saxlanılır və bütün filmlər üçün eynidir. Hamısı 0 olanda şəkil Hades-in hazırladığı kimidir."
+
+msgctxt "#66734"
+msgid "Fine adjustment for HDR"
+msgstr "HDR üçün incə tənzimləmə"
+
+msgctxt "#66735"
+msgid "The same for the HDR that Hades maps to your display: a display has another mode for it, and what is right for one is not for the other. It is kept for each display. It does not act on Dolby Vision that goes out natively, nor on HDR that the TV adapts by itself: there the TV makes the picture."
+msgstr "Hades-in displeyinizə uyğunlaşdırdığı HDR üçün eyni şey: displeyin bunun üçün ayrı rejimi var və biri üçün doğru olan digəri üçün doğru deyil. Hər displey üçün saxlanılır. Doğma göndərilən Dolby Vision-a və TV-nin özünün uyğunlaşdırdığı HDR-ə təsir etmir: orada şəkli TV yaradır."
+
+msgctxt "#66736"
+msgid "Table of greys for SDR"
+msgstr "SDR üçün boz cədvəli"
+
+msgctxt "#66737"
+msgid "A file with a curve for red, another for green and another for blue, as a calibration program makes it with a meter: .cal, a one-dimensional .cube or a .clf. It goes after the 3D LUT, and both can be used at once. It is kept for each display."
+msgstr "Qırmızı, yaşıl və mavi üçün ayrıca əyriləri olan fayl, kalibrləmə proqramının ölçü cihazı ilə yaratdığı kimi: .cal, birölçülü .cube və ya .clf. O, 3D LUT-dan sonra gəlir və hər ikisi eyni vaxtda istifadə oluna bilər. Hər displey üçün saxlanılır."
+
+msgctxt "#66738"
+msgid "Table of greys for HDR"
+msgstr "HDR üçün boz cədvəli"
+
+msgctxt "#66739"
+msgid "The colours of your display, measured"
+msgstr "Displeyinizin ölçülmüş rəngləri"
+
+msgctxt "#66740"
+msgid "For a display that was measured: the x and the y of its red, green, blue and white. Where Hades maps a film, no colour then goes past what your display can show. Left empty, Hades uses the colours that its settings or the display itself give. It is kept for each display."
+msgstr "Ölçülmüş displey üçün: onun qırmızı, yaşıl, mavi və ağının x və y qiymətləri. Hades filmi uyğunlaşdırdığı yerdə heç bir rəng displeyinizin göstərə biləcəyindən kənara çıxmır. Boş qoyulanda Hades parametrlərinin və ya displeyin özünün verdiyi rənglərdən istifadə edir. Hər displey üçün saxlanılır."
+
+msgctxt "#66741"
+msgid "The film, to your taste"
+msgstr "Film, zövqünüzə görə"
+
+msgctxt "#66742"
+msgid "Where the highlights start to be compressed"
+msgstr "Parlaq yerlərin sıxılmağa başladığı yer"
+
+msgctxt "#66743"
+msgid "A film brighter than your display has to be compressed. Lower: earlier, with more detail left in the highlights and a dimmer picture. Higher: later, with the picture as bright as it was mastered up to further up, and less detail in the highlights. A scene that fits in your display is not touched."
+msgstr "Displeyinizdən parlaq film sıxılmalıdır. Aşağı: daha erkən, parlaq yerlərdə daha çox təfərrüat qalır və şəkil bir az sönük olur. Yuxarı: daha gec, şəkil daha yuxarıya qədər master edildiyi qədər parlaq olur və parlaq yerlərdə təfərrüat az qalır. Displeyinizə sığan səhnəyə toxunulmur."
+
+msgctxt "#66744"
+msgid "Highlights"
+msgstr "Parlaq yerlər"
+
+msgctxt "#66745"
+msgid "The light just under the maximum. Lower: the highlights are further apart from each other, with more detail. Higher: they are brighter. The maximum does not move."
+msgstr "Maksimumdan bir az aşağıdakı işıq. Aşağı: parlaq yerlər bir-birindən daha uzaqdır, təfərrüat çoxdur. Yuxarı: onlar daha parlaqdır. Maksimum dəyişmir."
+
+msgctxt "#66746"
+msgid "Midtones"
+msgstr "Orta tonlar"
+
+msgctxt "#66747"
+msgid "The light of faces and rooms, darker or brighter. Black and the maximum do not move."
+msgstr "Üzlərin və otaqların işığı, daha qaranlıq və ya daha parlaq. Qara və maksimum dəyişmir."
+
+msgctxt "#66748"
+msgid "Shadows"
+msgstr "Kölgələr"
+
+msgctxt "#66749"
+msgid "What is almost black, more hidden or easier to see. Black itself stays black."
+msgstr "Demək olar qara olanı daha gizli və ya daha asan görünən edir. Qaranın özü qara qalır."
+
+msgctxt "#66750"
+msgid "Colour of the highlights"
+msgstr "Parlaq yerlərin rəngi"
+
+msgctxt "#66751"
+msgid "Lower: the brightest lights go to white, as film does. Higher: they keep more of their own colour. It acts only in the scenes that do not fit in your display."
+msgstr "Aşağı: ən parlaq işıqlar plyonkada olduğu kimi ağa keçir. Yuxarı: öz rəngini daha çox saxlayır. Yalnız displeyinizə sığmayan səhnələrdə təsir edir."
+
+msgctxt "#66752"
+msgid "Time to follow a brighter scene"
+msgstr "Daha parlaq səhnəni izləmə vaxtı"
+
+msgctxt "#66753"
+msgid "Within a scene of HDR10 that is measured, how long the picture takes to settle when something brighter appears. At once is the most faithful; a cut to another scene is always followed at once."
+msgstr "Ölçülən HDR10 səhnəsi daxilində daha parlaq bir şey görünəndə şəklin oturuşma müddəti. Dərhal ən dəqiqidir; başqa səhnəyə keçid həmişə dərhal izlənir."
+
+msgctxt "#66754"
+msgid "Time to follow a dimmer scene"
+msgstr "Daha sönük səhnəni izləmə vaxtı"
+
+msgctxt "#66755"
+msgid "How long it takes to open up again when that light goes away within the same scene. As Hades does it, it waits for the next scene, so that nothing is seen to move."
+msgstr "Eyni səhnədə o işıq yox olanda şəklin yenidən açılma müddəti. Hades bunu elə edir ki, növbəti səhnəni gözləyir və tərpənən heç nə görünmür."
+
+msgctxt "#66756"
+msgid "Maximum light of the film"
+msgstr "Filmin maksimum işığı"
+
+msgctxt "#66757"
+msgid "For an HDR10 film whose data say less or more than it has. By default, what the film says, or what is measured in each scene. If less is typed than the film has, what passes it is lost."
+msgstr "Məlumatı əslindən az və ya çox deyən HDR10 filmi üçün. Normal olaraq filmin dediyi və ya hər səhnədə ölçülən istifadə olunur. Filmdəkindən az yazılsa, onu aşan itir."
+
+msgctxt "#66758"
+msgid "Your curve"
+msgstr "Sizin əyriniz"
+
+msgctxt "#66759"
+msgid "One of the curves drawn on the Hades page of your phone or computer. Some correct the automatic curve of each scene and others replace it. Black, the maximum of your display and the order of the lights are always kept."
+msgstr "Telefonunuzun və ya kompüterinizin Hades səhifəsində çəkilmiş əyrilərdən biri. Bəziləri hər səhnənin avtomatik əyrisini düzəldir, bəziləri onu əvəz edir. Qara, displeyinizin maksimumu və işıqların sırası həmişə saxlanılır."
+
+msgctxt "#66760"
+msgid "The automatic one"
+msgstr "Avtomatik olan"
+
+msgctxt "#66761"
+msgid "What the film says"
+msgstr "Filmin dediyi"
+
+msgctxt "#66762"
+msgid "At once"
+msgstr "Dərhal"
+
+msgctxt "#66763"
+msgid "Not until the next scene"
+msgstr "Növbəti səhnəyə qədər yox"
+
+msgctxt "#66764"
+msgid "{0:.1f} s"
+msgstr "{0:.1f} s"
+
+msgctxt "#66765"
+msgid "{0:+d} %"
+msgstr "{0:+d} %"
+
+msgctxt "#66766"
+msgid "{0:+d}°"
+msgstr "{0:+d}°"
+
+msgctxt "#66767"
+msgid "Saturation"
+msgstr "Doyma"
+
+msgctxt "#66768"
+msgid "How strong the colours of the film are, greys and whites aside: those never change. At the lowest the film is in black and white. No colour goes past what your display can show."
+msgstr "Bozlar və ağlar istisna olmaqla filmin rənglərinin gücü: onlar heç vaxt dəyişmir. Ən aşağıda film qara-ağ olur. Heç bir rəng displeyinizin göstərə biləcəyindən kənara çıxmır."
+
+msgctxt "#66769"
+msgid "Hue"
+msgstr "Rəng çaları"
+
+msgctxt "#66770"
+msgid "It turns all the colours at once: reds towards orange and greens towards blue, or the other way round. Greys and whites do not change."
+msgstr "Bütün rəngləri birlikdə döndərir: qırmızıları narıncıya, yaşılları mavıya və ya əksinə. Bozlar və ağlar dəyişmir."
+
+msgctxt "#66771"
+msgid "Saturation of the reds"
+msgstr "Qırmızıların doyması"
+
+msgctxt "#66772"
+msgid "Saturation of the yellows"
+msgstr "Sarıların doyması"
+
+msgctxt "#66773"
+msgid "Saturation of the greens"
+msgstr "Yaşılların doyması"
+
+msgctxt "#66774"
+msgid "Saturation of the cyans"
+msgstr "Firuzəyi rənglərin doyması"
+
+msgctxt "#66775"
+msgid "Saturation of the blues"
+msgstr "Mavilərin doyması"
+
+msgctxt "#66776"
+msgid "Saturation of the magentas"
+msgstr "Bənövşəyi-qırmızıların doyması"
+
+msgctxt "#66777"
+msgid "Only of that colour, with the ones beside it joined smoothly. Greys and whites do not change."
+msgstr "Yalnız həmin rəngdə, yanındakılarla hamar birləşməklə. Bozlar və ağlar dəyişmir."
+
+msgctxt "#66778"
+msgid "Hue of the reds"
+msgstr "Qırmızıların çaları"
+
+msgctxt "#66779"
+msgid "Hue of the yellows"
+msgstr "Sarıların çaları"
+
+msgctxt "#66780"
+msgid "Hue of the greens"
+msgstr "Yaşılların çaları"
+
+msgctxt "#66781"
+msgid "Hue of the cyans"
+msgstr "Firuzəyi rənglərin çaları"
+
+msgctxt "#66782"
+msgid "Hue of the blues"
+msgstr "Mavilərin çaları"
+
+msgctxt "#66783"
+msgid "Hue of the magentas"
+msgstr "Bənövşəyi-qırmızıların çaları"
+
+msgctxt "#66784"
+msgid "It takes that colour towards the ones beside it, and leaves the rest as they are."
+msgstr "Həmin rəngi yanındakılara doğru aparır, qalanlarını olduğu kimi saxlayır."
+
+msgctxt "#66785"
+msgid "Black"
+msgstr "Qara"
+
+msgctxt "#66786"
+msgid "White"
+msgstr "Ağ"
+
+msgctxt "#66787"
+msgid "Gamma"
+msgstr "Qamma"
+
+msgctxt "#66788"
+msgid "Red, in the light"
+msgstr "Qırmızı, işıqlıda"
+
+msgctxt "#66789"
+msgid "Green, in the light"
+msgstr "Yaşıl, işıqlıda"
+
+msgctxt "#66790"
+msgid "Blue, in the light"
+msgstr "Mavi, işıqlıda"
+
+msgctxt "#66791"
+msgid "Red, in the dark"
+msgstr "Qırmızı, qaranlıqda"
+
+msgctxt "#66792"
+msgid "Green, in the dark"
+msgstr "Yaşıl, qaranlıqda"
+
+msgctxt "#66793"
+msgid "Blue, in the dark"
+msgstr "Mavi, qaranlıqda"
+
+msgctxt "#66794"
+msgid "Temperature of the white"
+msgstr "Ağın temperaturu"
+
+msgctxt "#66795"
+msgid "Tint of the white"
+msgstr "Ağın çaları"
+
+msgctxt "#66796"
+msgid "It lifts or lowers what is almost black, for a display that hides the shadows or shows its black grey."
+msgstr "Kölgələri gizlədən və ya qarasını boz göstərən displey üçün demək olar qara olanı qaldırır və ya endirir."
+
+msgctxt "#66797"
+msgid "How much of the maximum light is taken away. There is no more than the maximum of your display to give."
+msgstr "Maksimum işığın nə qədər azaldıldığı. Displeyinizin maksimumundan artığını vermək mümkün deyil."
+
+msgctxt "#66798"
+msgid "Higher: darker midtones, as on a display with a higher gamma. Black and white do not move."
+msgstr "Yuxarı: daha yüksək qammalı displeydə olduğu kimi daha qaranlıq orta tonlar. Qara və ağ dəyişmir."
+
+msgctxt "#66799"
+msgid "How much of this colour there is in the bright part of the picture. More of one is less of the other two: nothing goes past the maximum."
+msgstr "Şəklin parlaq hissəsində bu rəngdən nə qədər var. Birinin çox olması digər ikisinin az olması deməkdir: heç nə maksimumu keçmir."
+
+msgctxt "#66800"
+msgid "How much of this colour there is next to black. It fades towards white, where it does nothing."
+msgstr "Qaranın yanında bu rəngdən nə qədər var. Ağa doğru zəifləyir və orada heç nə etmir."
+
+msgctxt "#66801"
+msgid "Lower: a warmer white. Higher: a bluer one. The white of films is 6500 K."
+msgstr "Aşağı: daha isti ağ. Yuxarı: daha mavi ağ. Filmlərin ağı 6500 K-dir."
+
+msgctxt "#66802"
+msgid "The white, greener or more magenta."
+msgstr "Ağ, daha yaşıl və ya daha bənövşəyi-qırmızı."
+
+msgctxt "#66803"
+msgid "Back to normal"
+msgstr "Normala qaytar"
+
+msgctxt "#66804"
+msgid "Everything in this window goes back to its centre."
+msgstr "Bu pəncərədəki hər şey öz mərkəzinə qayıdır."
+
+msgctxt "#66805"
+msgid "Compare: the left half without it"
+msgstr "Müqayisə: sol yarı onsuz"
+
+msgctxt "#66806"
+msgid "For 15 seconds, the left half of the film goes without the adjustments of your display. This window steps aside meanwhile: OK brings it back."
+msgstr "15 saniyə ərzində filmin sol yarısı displeyinizin tənzimləmələri olmadan gedir. Bu pəncərə həmin müddətdə kənara çəkilir: OK onu geri qaytarır."
+
+msgctxt "#66807"
+msgid "Red, x"
+msgstr "Qırmızı, x"
+
+msgctxt "#66808"
+msgid "Red, y"
+msgstr "Qırmızı, y"
+
+msgctxt "#66809"
+msgid "Green, x"
+msgstr "Yaşıl, x"
+
+msgctxt "#66810"
+msgid "Green, y"
+msgstr "Yaşıl, y"
+
+msgctxt "#66811"
+msgid "Blue, x"
+msgstr "Mavi, x"
+
+msgctxt "#66812"
+msgid "Blue, y"
+msgstr "Mavi, y"
+
+msgctxt "#66813"
+msgid "White, x"
+msgstr "Ağ, x"
+
+msgctxt "#66814"
+msgid "White, y"
+msgstr "Ağ, y"
+
+msgctxt "#66815"
+msgid "As a meter gives it. The white of films is 0.3127 and 0.3290."
+msgstr "Ölçü cihazının verdiyi kimi. Filmlərin ağı 0.3127 və 0.3290-dır."
+
+msgctxt "#66816"
+msgid "They cannot be the colours of a display, and are not used"
+msgstr "Onlar displeyin rəngləri ola bilməz və istifadə edilmir"
+
+msgctxt "#66817"
+msgid "The film, by hand"
+msgstr "Film, əllə"
+
+msgctxt "#66818"
+msgid "Your display, by hand"
+msgstr "Displeyiniz, əllə"
+
+msgctxt "#66819"
+msgid "The picture profile of this film sets it: it is changed in the profile."
+msgstr "Bu filmin şəkil profili onu təyin edir: o, profildə dəyişdirilir."
+
+msgctxt "#66820"
+msgid "Nothing is set"
+msgstr "Heç nə təyin edilməyib"
+
+msgctxt "#66821"
+msgid "In use"
+msgstr "İstifadədədir"
+
+msgctxt "#66822"
+msgid "The TV makes this picture"
+msgstr "Bu şəkli TV yaradır"
+
+msgctxt "#66823"
+msgid "This video is drawn without shaders (DRM PRIME)"
+msgstr "Bu video şeyderlərsiz çəkilir (DRM PRIME)"
+
+msgctxt "#66824"
+msgid "This picture is not mapped to the display"
+msgstr "Bu şəkil displeyə uyğunlaşdırılmır"
+
+msgctxt "#66825"
+msgid "The scenes of this film are not being measured"
+msgstr "Bu filmin səhnələri ölçülmür"
+
+msgctxt "#66826"
+msgid "This film says it scene by scene"
+msgstr "Bu film onu səhnə-səhnə deyir"
+
+msgctxt "#66827"
+msgid "It cannot be used"
+msgstr "Ondan istifadə etmək olmur"
+
+msgctxt "#66828"
+msgid "It is being read"
+msgstr "Oxunur"
+
+msgctxt "#66829"
+msgid "It could not be drawn, so the picture goes without it"
+msgstr "Çəkmək mümkün olmadı, buna görə şəkil onsuz gedir"
+
+msgctxt "#66830"
+msgid "No video is playing"
+msgstr "Heç bir video oxudulmur"
+
+msgctxt "#66831"
+msgid "The shape of your screen"
+msgstr "Ekranınızın forması"
+
+msgctxt "#66832"
+msgid "Screen shape"
+msgstr "Ekran forması"
+
+msgctxt "#66833"
+msgid "For a projector screen wider than 16:9, or a screen whose edges are hidden. The film is fitted whole in it, as large as it can be and without the black bars it carries, and the menus, the subtitles and the photographs go inside too. It is kept for each display. Native Dolby Vision goes in too where nothing of the film is lost by it. A film that only goes in made smaller stays where it is, unless you turn on \"Make native Dolby Vision smaller\" (Expert level)."
+msgstr "16:9-dan enli proyektor ekranı və ya kənarları gizli olan ekran üçün. Film ora bütöv, mümkün qədər böyük və daşıdığı qara zolaqlar olmadan yerləşdirilir, menyular, subtitrlər və fotoşəkillər də içəri daxil olur. Hər displey üçün saxlanılır. Doğma Dolby Vision filmdən heç nə itməyən yerdə də içəri daxil olur. Yalnız kiçildiləndə sığan film olduğu yerdə qalır, \"Doğma Dolby Vision-u kiçilt\" (Ekspert səviyyəsi) yandırılmayınca."
+
+msgctxt "#66834"
+msgid "The whole picture"
+msgstr "Bütün şəkil"
+
+msgctxt "#66836"
+msgid "Its place"
+msgstr "Onun yeri"
+
+msgctxt "#66837"
+msgid "In the middle"
+msgstr "Ortada"
+
+msgctxt "#66838"
+msgid "At the top"
+msgstr "Yuxarıda"
+
+msgctxt "#66839"
+msgid "curve by hand"
+msgstr "əyri əllə"
+
+msgctxt "#66840"
+msgid "colour by hand"
+msgstr "rəng əllə"
+
+msgctxt "#66841"
+msgid "scenes slowed by hand"
+msgstr "səhnələr əllə yavaşladılıb"
+
+msgctxt "#66842"
+msgid "film light typed"
+msgstr "film işığı yazılıb"
+
+msgctxt "#66843"
+msgid "By hand"
+msgstr "Əllə"
+
+msgctxt "#66844"
+msgid "fine adjustment"
+msgstr "incə tənzimləmə"
+
+msgctxt "#66845"
+msgid "greys"
+msgstr "bozlar"
+
+msgctxt "#66846"
+msgid "colours"
+msgstr "rənglər"
+
+msgctxt "#66847"
+msgid "by hand"
+msgstr "əllə"
+
+msgctxt "#66848"
+msgid "not applied: SDR sent as HDR"
+msgstr "tətbiq edilməyib: SDR HDR kimi göndərilir"
+
+msgctxt "#66849"
+msgid "Off for this video, so that it plays smoothly"
+msgstr "Bu video üçün söndürülüb ki, hamar oxudulsun"
+
+msgctxt "#66850"
+msgid "At the bottom"
+msgstr "Aşağıda"
+
+msgctxt "#66851"
+msgid "Where your screen is within the picture that the projector sends, when that picture is taller than the screen."
+msgstr "Proyektorun göndərdiyi şəkil ekrandan hündür olanda ekranınızın həmin şəklin içində harada olduğu."
+
+msgctxt "#66852"
+msgid "Hidden at the top"
+msgstr "Yuxarıda gizli"
+
+msgctxt "#66853"
+msgid "Hidden at the bottom"
+msgstr "Aşağıda gizli"
+
+msgctxt "#66854"
+msgid "Hidden at the left"
+msgstr "Solda gizli"
+
+msgctxt "#66855"
+msgid "Hidden at the right"
+msgstr "Sağda gizli"
+
+msgctxt "#66856"
+msgid "How much of the picture is not seen at this edge of your screen. Nothing is drawn there: the film becomes a little smaller and stays whole."
+msgstr "Ekranınızın bu kənarında şəklin nə qədəri görünmür. Orada heç nə çəkilmir: film bir az kiçilir və bütöv qalır."
+
+msgctxt "#66858"
+msgid "Another shape"
+msgstr "Başqa forma"
+
+msgctxt "#66859"
+msgid "The width of your screen divided by its height, such as 2.37. From 1 to 4."
+msgstr "Ekranınızın eninin hündürlüyünə bölünməsi, məsələn 2.37. 1-dən 4-ə qədər."
+
+msgctxt "#66860"
+msgid "Type a number from 1 to 4, such as 2.37"
+msgstr "1-dən 4-ə qədər ədəd yazın, məsələn 2.37"
+
+msgctxt "#66861"
+msgid "Adjust it over the picture"
+msgstr "Şəklin üzərində tənzimlə"
+
+msgctxt "#66862"
+msgid "The same values in a small window. With a film behind it, you see it move as you change them."
+msgstr "Eyni qiymətlər kiçik pəncərədə. Arxasında film olanda dəyişdikcə onun hərəkətini görürsünüz."
+
+msgctxt "#66863"
+msgid "Native Dolby Vision: this film only goes in made smaller, so it stays where it is. The menus and subtitles go inside"
+msgstr "Doğma Dolby Vision: bu film yalnız kiçildilərək sığır, buna görə olduğu yerdə qalır. Menyular və subtitrlər içəri daxil olur"
+
+msgctxt "#66864"
+msgid "Not used: native Dolby Vision would have to be made smaller"
+msgstr "İstifadə edilmir: doğma Dolby Vision kiçildilməli olardı"
+
+msgctxt "#66865"
+msgid "No black bars seen yet"
+msgstr "Hələ qara zolaq görünməyib"
+
+msgctxt "#66866"
+msgid "The film is being watched to learn its black. Nothing changes yet"
+msgstr "Film qarasını öyrənmək üçün izlənilir. Hələ heç nə dəyişmir"
+
+msgctxt "#66867"
+msgid "This film has a true black: there is nothing to take out"
+msgstr "Bu filmin əsl qarası var: çıxarılacaq heç nə yoxdur"
+
+msgctxt "#66868"
+msgid "Leave it as it is"
+msgstr "Olduğu kimi saxla"
+
+msgctxt "#66869"
+msgid "Learn its black and lower it"
+msgstr "Qarasını öyrən və endir"
+
+msgctxt "#66870"
+msgid "A film whose black is grey"
+msgstr "Qarası boz olan film"
+
+msgctxt "#66871"
+msgid "For a film made with its black too light, where no scene is ever truly dark. Its black is learned over several minutes and many scenes, never from one scene, so a scene in fog stays as it is. It then changes at a cut, and it goes back at once if a darker picture appears. It works on the HDR10 films whose scenes are measured and on the Dolby Vision films that go out as HDR10 or SDR."
+msgstr "Qarası çox açıq edilmiş, heç bir səhnəsi əsl qaranlıq olmayan film üçün. Onun qarası bir neçə dəqiqə və bir çox səhnə ərzində öyrənilir, heç vaxt bir səhnədən yox, buna görə dumanlı səhnə olduğu kimi qalır. Sonra o, kəsikdə dəyişir və daha qaranlıq şəkil görünsə, dərhal geri qayıdır. Səhnələri ölçülən HDR10 filmlərində və HDR10 və ya SDR kimi göndərilən Dolby Vision filmlərində işləyir."
+
+msgctxt "#66872"
+msgid "HDR10 scenes: leave out burnt-in subtitles"
+msgstr "HDR10 səhnələri: şəklə yazılmış subtitrləri nəzərə alma"
+
+msgctxt "#66873"
+msgid "When a subtitle that is part of the picture is the brightest thing in a scene, the scene is mapped by the film and not by the letters, so the picture does not change when a line comes and goes. The black bars do not count for the light of the scene either. It changes nothing else."
+msgstr "Şəklin bir hissəsi olan subtitr səhnədə ən parlaq şey olanda səhnə hərflərə görə deyil, filmə görə uyğunlaşdırılır ki, sətir gəlib gedəndə şəkil dəyişməsin. Qara zolaqlar da səhnənin işığına sayılmır. Başqa heç nəyi dəyişmir."
+
+msgctxt "#66874"
+msgid "film black lowered"
+msgstr "film qarası endirilib"
+
+msgctxt "#66875"
+msgid "burnt-in subtitles counted"
+msgstr "şəklə yazılmış subtitrlər sayılır"
+
+msgctxt "#66876"
+msgid "Make native Dolby Vision smaller"
+msgstr "Doğma Dolby Vision-u kiçilt"
+
+msgctxt "#66877"
+msgid "For a film in native Dolby Vision that does not fit in your screen at its own size, such as one of 16:9 on a screen of 2.35:1. On, it is made smaller to go in whole, still in Dolby Vision. Some of its finest detail is lost, as it is when it goes out in HDR10. Off, it stays where it is, with every detail, and part of it falls outside your screen. A film that fits without losing anything goes in by itself."
+msgstr "Ekranınıza öz ölçüsündə sığmayan doğma Dolby Vision filmi üçün, məsələn 2.35:1 ekranda 16:9. Aktiv olanda bütöv sığmaq üçün kiçildilir, yenə də Dolby Vision-da. HDR10 kimi göndəriləndə olduğu kimi onun ən incə təfərrüatının bir hissəsi itir. Söndürüləndə olduğu yerdə, bütün təfərrüatla qalır və bir hissəsi ekranınızdan kənara düşür. Heç nə itirmədən sığan film özü içəri daxil olur."
+
+msgctxt "#66878"
+msgid "Native Dolby Vision, made smaller to go in whole: some of its finest detail is lost"
+msgstr "Doğma Dolby Vision, bütöv sığmaq üçün kiçildilib: ən incə təfərrüatın bir hissəsi itir"
+
+msgctxt "#66879"
+msgid "Native Dolby Vision, back in its place: made smaller, it did not play smoothly"
+msgstr "Doğma Dolby Vision, yenidən yerinə qaytarılıb: kiçildiləndə hamar oxudulmadı"
+
+msgctxt "#66880"
+msgid "On: native Dolby Vision, moved into your screen at its own size"
+msgstr "Aktiv: doğma Dolby Vision, öz ölçüsündə ekranınızın içinə köçürülüb"
+
+msgctxt "#66900"
+msgid "Each picture mode of the projector keeps its own light, gamma and colours: with another one, those change too."
+msgstr "Proyektorun hər şəkil rejimi öz işığını, qammasını və rənglərini saxlayır: başqası ilə bunlar da dəyişir."
+
+msgctxt "#66901"
+msgid "How strong its light is. With more, its fan is louder and its lamp or laser wears out sooner."
+msgstr "İşığının gücü. Çox olanda ventilyatoru daha səsli olur və lampası və ya lazeri daha tez köhnəlir."
+
+msgctxt "#66902"
+msgid "The same light, in small steps."
+msgstr "Eyni işıq, kiçik addımlarla."
+
+msgctxt "#66903"
+msgid "It lowers its light by itself in dark scenes, for a deeper black, and raises it again in bright ones."
+msgstr "Daha dərin qara üçün qaranlıq səhnələrdə işığını özü azaldır, parlaqlarda yenidən artırır."
+
+msgctxt "#66904"
+msgid "It closes its aperture by itself in dark scenes, for a deeper black."
+msgstr "Daha dərin qara üçün qaranlıq səhnələrdə diafraqmasını özü bağlayır."
+
+msgctxt "#66905"
+msgid "The projector's own control for a deeper black."
+msgstr "Daha dərin qara üçün proyektorun öz idarəetməsi."
+
+msgctxt "#66906"
+msgid "The projector's own control of the contrast of dark scenes."
+msgstr "Qaranlıq səhnələrin kontrastı üçün proyektorun öz idarəetməsi."
+
+msgctxt "#66907"
+msgid "How the light goes from black to white. For SDR films in a dark room, 2.4 is the usual one."
+msgstr "İşığın qaradan ağa necə keçdiyi. Qaranlıq otaqda SDR filmləri üçün adətən 2.4 istifadə olunur."
+
+msgctxt "#66908"
+msgid "The curve that a gamma of your own begins from."
+msgstr "Özünüzünkü olan qammanın başladığı əyri."
+
+msgctxt "#66909"
+msgid "The tint of white: a lower number is warmer. Films are made for 6500 K."
+msgstr "Ağın çaları: kiçik ədəd daha istidir. Filmlər 6500 K üçün hazırlanır."
+
+msgctxt "#66910"
+msgid "The colours that the projector expects in the signal. With one that is not that of the film, they look dull or too strong."
+msgstr "Proyektorun siqnalda gözlədiyi rənglər. Filmin rəngləri olmayanda onlar solğun və ya çox güclü görünür."
+
+msgctxt "#66911"
+msgid "How bright HDR looks as a whole."
+msgstr "HDR-in bütövlükdə nə qədər parlaq göründüyü."
+
+msgctxt "#66912"
+msgid "Whether it fits HDR to its light once for the whole film, scene by scene or frame by frame."
+msgstr "HDR-i öz işığına bir dəfə bütün film üçün, səhnə-səhnə, yoxsa kadr-kadr uyğunlaşdırması."
+
+msgctxt "#66913"
+msgid "What kind of video the projector takes the signal for. On Automatic, the signal says it."
+msgstr "Proyektorun siqnalı hansı növ video kimi qəbul etməsi. Avtomatikdə bunu siqnal deyir."
+
+msgctxt "#66914"
+msgid "It sets the brightness of HDR by itself, from what the film says of its own light."
+msgstr "Filmin öz işığı barədə dediyinə əsasən HDR-in parlaqlığını özü təyin edir."
+
+msgctxt "#66915"
+msgid "It fits HDR to your screen, whose size and gain are written in the projector's own menu."
+msgstr "HDR-i ölçüsü və gücləndirməsi proyektorun öz menyusunda yazılan ekranınıza uyğunlaşdırır."
+
+msgctxt "#66916"
+msgid "How bright HDR looks with the Theater Optimizer."
+msgstr "Theater Optimizer ilə HDR-in nə qədər parlaq göründüyü."
+
+msgctxt "#66917"
+msgid "It shows more pixels than its panels have, by moving each one very fast."
+msgstr "Panellərindəkindən daha çox piksel göstərir, hər birini çox sürətlə hərəkət etdirməklə."
+
+msgctxt "#66918"
+msgid "How it treats fine detail and edges."
+msgstr "İncə təfərrüat və kənarlarla necə davrandığı."
+
+msgctxt "#66919"
+msgid "It makes up frames between those of the film, for a smoother movement. Off, the film stays as it was shot."
+msgstr "Daha hamar hərəkət üçün filmin kadrları arasında kadrlar uydurur. Söndürüləndə film çəkildiyi kimi qalır."
+
+msgctxt "#66920"
+msgid "Less delay between what you press and what you see, for games. A film does not need it."
+msgstr "Oyunlar üçün basdığınız ilə gördüyünüz arasında daha az gecikmə. Filmə lazım deyil."
+
+msgctxt "#66921"
+msgid "The range from black to white that the projector expects. Automatic suits nearly every signal."
+msgstr "Proyektorun gözlədiyi qaradan ağa qədər diapazon. Avtomatik demək olar hər siqnala uyğundur."
+
+msgctxt "#66922"
+msgid "It hides the edges of the picture."
+msgstr "Şəklin kənarlarını gizlədir."
+
+msgctxt "#66923"
+msgid "It stretches the picture for an anamorphic lens in front of the projector. Without one, leave it off."
+msgstr "Proyektorun qarşısındakı anamorf obyektiv üçün şəkli uzadır. Onsuz söndürülmüş saxlayın."
+
+msgctxt "#66924"
+msgid "The lock of the lens that the projector itself has."
+msgstr "Proyektorun özündə olan obyektiv kilidi."
+
+msgctxt "#66925"
+msgid "It shows the projector's own pattern to focus by, instead of the film."
+msgstr "Filmin əvəzinə fokuslamaq üçün proyektorun öz şəklini göstərir."
+
+msgctxt "#66926"
+msgid "The places of the lens that you saved in the projector. It takes some seconds to get to one."
+msgstr "Obyektivin proyektorda saxladığınız mövqeləri. Birinə çatmaq bir neçə saniyə çəkir."
+
+msgctxt "#66927"
+msgid "The signal that reaches the projector, as the projector itself says: a way to know whether something in between changes what Hades sends."
+msgstr "Proyektorun özünün dediyi kimi ona çatan siqnal: aradakı bir şeyin Hades-in göndərdiyini dəyişib-dəyişmədiyini bilməyin yolu."
+
+msgctxt "#66928"
+msgid "How long its lamp or laser has been lit, as the projector counts it."
+msgstr "Proyektorun saydığı kimi lampasının və ya lazerinin nə qədər yandığı."
+
+msgctxt "#66929"
+msgid "Once off, it cools down for a while before it can be turned on again."
+msgstr "Söndürüləndən sonra yenidən yandırıla bilmək üçün bir müddət soyuyur."
+
+msgctxt "#66930"
+msgid "What few people change: it is there from the beginning where your settings are at the level Advanced or Expert."
+msgstr "Az adamın dəyişdiyi: parametrləriniz Qabaqcıl və ya Ekspert səviyyəsində olan yerdə əvvəldən oradadır."
+
+msgctxt "#66931"
+msgid "A curve that is not saved yet"
+msgstr "Hələ saxlanmamış əyri"
+
+msgctxt "#66932"
+msgid "Curve {}"
+msgstr "Əyri {}"
+
+msgctxt "#66933"
+msgid "Recent searches"
+msgstr "Son axtarışlar"
+
+msgctxt "#66934"
+msgid "Clear recent searches"
+msgstr "Son axtarışları təmizlə"
+
+msgctxt "#66935"
+msgid "Searches in"
+msgstr "Axtarış aparılır"
+
+msgctxt "#66950"
+msgid "Raise the clock of the graphics card when a video falls behind"
+msgstr "Video geri qalanda qrafik kartın saat tezliyini qaldır"
+
+msgctxt "#66951"
+msgid "Only for AMD graphics. Some of them, above all those that are part of the processor, stay at a low clock while a demanding video plays, and pictures are lost. When Hades measures that, it raises the clock for that video, checks that it helps, and undoes it if it does not. The clock goes back to what it was when the video ends or is paused. The pictures are the same; the PC uses more power meanwhile. Nothing changes for a video that plays well."
+msgstr "Yalnız AMD qrafikası üçün. Onların bəziləri, ilk növbədə prosessorun bir hissəsi olanlar, ağır video oxudulanda aşağı saat tezliyində qalır və şəkillər itir. Hades bunu ölçəndə həmin video üçün saat tezliyini qaldırır, kömək etdiyini yoxlayır və etməsə, geri qaytarır. Video bitəndə və ya fasilə veriləndə saat tezliyi əvvəlki halına qayıdır. Şəkillər eynidir; PC bu müddətdə daha çox enerji işlədir. Yaxşı oxudulan video üçün heç nə dəyişmir."
+
+msgctxt "#66952"
+msgid "The graphics card does not draw all the pictures of this 3D video in time. Both views are shown."
+msgstr "Qrafik kart bu 3D videonun bütün şəkillərini vaxtında çəkmir. Hər iki görünüş göstərilir."
+
+msgctxt "#66953"
+msgid "Copying the pictures of the two views of this 3D video takes longer than there is time for. Both views are shown."
+msgstr "Bu 3D videonun iki görünüşünün şəkillərini köçürmək ayrılan vaxtdan uzun çəkir. Hər iki görünüş göstərilir."
+
+msgctxt "#66954"
+msgid "This 3D video is shown with fewer pictures a second, at even distances: the graphics card does not draw them all in time."
+msgstr "Bu 3D video saniyədə daha az, bərabər aralıqlı şəkillərlə göstərilir: qrafik kart hamısını vaxtında çəkmir."
+
+msgctxt "#66955"
+msgid "The video is shown in a 48 Hz mode that the display does not announce. Keep it only if the whole picture is steady and its colours are right, in the video and in this window: some displays show nothing, and others a picture broken into lines or with wrong colours. Without an answer, Kodi goes back to its own choice in {0} seconds. The answer is kept for this display."
+msgstr "Video displeyin elan etmədiyi 48 Hz rejimində göstərilir. Yalnız həm videoda, həm də bu pəncərədə bütün şəkil sabit və rəngləri düzgün olarsa saxlayın: bəzi displeylər heç nə göstərmir, bəziləri isə sətirlərə parçalanmış və ya yanlış rəngli şəkil göstərir. Cavab verilməsə, Kodi {0} saniyəyə öz seçiminə qayıdır. Cavab bu displey üçün saxlanılır."
+
+msgctxt "#66956"
+msgid "Kodi is back in its own choice. The next video of 48 fps tries another form of 48 Hz on this display."
+msgstr "Kodi öz seçiminə qayıdıb. 48 fps-lik növbəti video bu displeydə 48 Hz-in başqa formasını sınayır."
+
+msgctxt "#66957"
+msgid "Off (the default): a video of 47.952 or 48 fps plays in the mode that Kodi chooses among those that the display announces. On: where the display announces no 48 Hz mode at that size, such a video gets one made of a mode of the display's own, for that video only. Two forms are tried, one after the other: the display's 60 Hz mode at four fifths of its speed, which needs the least of the cable and the display, only where the display's own description allows it; and, with the next such video, its 24 Hz mode at twice its speed. The first time on a display, at a size and for SDR or HDR, Kodi asks whether the picture is right, and goes back to its own choice by itself after 15 seconds without an answer; the answer is kept for that display. Turning the setting off forgets every answer: turned on again, it asks again. A 3D video gets it only where the display is switched to 3D with its remote: with Switch the display to 3D (HDMI) at Automatic, keep 2160p or Off, unless the display takes that 3D by itself. Not where Kodi's choice already shows each picture the same number of times, nor with a refresh rate override of advancedsettings.xml, nor where Video at its own rate with VRR plays the video; with a whitelist, only where it has the 60 or 24 Hz mode of that size. Native Dolby Vision is not sent at 48 Hz (as in any 48 Hz mode). Risk: in a mode that it does not announce, the display may show no picture, or a wrong one: wait 15 seconds, or press Back."
+msgstr "Söndürülüb (normal): 47.952 və ya 48 fps-lik video Kodi-nin displeyin elan etdikləri arasından seçdiyi rejimdə oxudulur. Aktiv: displey həmin ölçüdə heç bir 48 Hz rejimi elan etməyən yerdə belə video üçün, yalnız o video üçün, displeyin öz rejimindən bir rejim hazırlanır. İki forma bir-birinin ardınca sınanır: displeyin 60 Hz rejimi öz sürətinin beşdə dördündə, bu, kabeldən və displeydən ən az tələb edir, yalnız displeyin öz təsviri buna imkan verən yerdə; və növbəti belə videoda onun 24 Hz rejimi ikiqat sürətdə. Displeydə ilk dəfə, hər ölçüdə və SDR və ya HDR üçün Kodi şəklin düzgün olub-olmadığını soruşur və 15 saniyə cavab verilməsə, öz seçiminə özü qayıdır; cavab həmin displey üçün saxlanılır. Parametri söndürmək bütün cavabları unudur: yenidən yandıranda yenə soruşur. 3D video bunu yalnız displey öz pultu ilə 3D-yə keçirilən yerdə alır: \"Displeyi 3D-yə keçir (HDMI)\" Avtomatik, 2160p saxla və ya Söndürülüb olanda, displey həmin 3D-ni özü qəbul etmirsə. Kodi-nin seçimi onsuz da hər şəkli eyni sayda göstərən yerdə, advancedsettings.xml faylında təzələmə tezliyinin ləğvi olanda və VRR ilə videonu öz tezliyində oxudan yerdə yox; ağ siyahı olanda yalnız onda həmin ölçünün 60 və ya 24 Hz rejimi varsa. Doğma Dolby Vision 48 Hz-də göndərilmir (istənilən 48 Hz rejimində olduğu kimi). Risk: elan etmədiyi rejimdə displey heç bir şəkil və ya səhv şəkil göstərə bilər: 15 saniyə gözləyin və ya Geri düyməsini basın."
+
+msgctxt "#66958"
+msgid "Swap the eyes (until Kodi is closed)"
+msgstr "Gözləri dəyişdir (Kodi bağlanana qədər)"
+
+msgctxt "#66959"
+msgid "For glasses that show each eye the picture of the other one. Some active glasses (DLP-Link) do it at random each time they are turned on: depth looks wrong, and what is near seems far, in every film and in the menus too. Everything goes to the other eye: the film, the subtitles and the menus. It lasts until Kodi is closed and is not kept with the film. Also with Ctrl+Shift+E on a keyboard or the blue key of a remote held down, while the video is on the screen, and as the action StereoSwapEyes for any other key."
+msgstr "Hər gözə digərinin şəklini göstərən eynəklər üçün. Bəzi aktiv eynəklər (DLP-Link) bunu hər yandırılanda təsadüfi edir: dərinlik yanlış görünür və yaxın olan uzaq kimi görünür, hər filmdə və menyularda da. Hər şey digər gözə keçir: film, subtitrlər və menyular. Kodi bağlanana qədər davam edir və filmlə saxlanılmır. Video ekrandaykən klaviaturada Ctrl+Shift+E və ya pultun basılı saxlanılan mavi düyməsi ilə, istənilən başqa düymə üçün isə StereoSwapEyes əməliyyatı kimi də."
+
+msgctxt "#66960"
+msgid "For a film whose own two pictures are the wrong way round: depth looks wrong in this film, and right in the menus and in others. Only the film changes, and it is kept with it. Where every film and the menus look wrong, the glasses are the cause: use \"Swap the eyes\"."
+msgstr "Öz iki şəkli tərs olan film üçün: dərinlik bu filmdə yanlış, menyularda və digərlərində düzgün görünür. Yalnız film dəyişir və bu onunla saxlanılır. Hər film və menyular yanlış görünürsə, səbəb eynəklərdir: \"Gözləri dəyişdir\" seçin."
+
+msgctxt "#66961"
+msgid "Eyes swapped, until Kodi is closed"
+msgstr "Gözlər dəyişdirildi, Kodi bağlanana qədər"
+
+msgctxt "#66962"
+msgid "Eyes no longer swapped"
+msgstr "Gözlər artıq dəyişdirilmir"
+
+msgctxt "#66963"
+msgid "Nothing is shown in 3D now: the eyes stay as they are"
+msgstr "Hazırda 3D-də heç nə göstərilmir: gözlər olduğu kimi qalır"
+
+msgctxt "#66964"
+msgid "Depth of the whole 3D picture"
+msgstr "Bütün 3D şəklin dərinliyi"
+
+msgctxt "#66965"
+msgid "Moves the whole picture of 3D videos nearer or farther: each step moves the pictures of the two eyes apart by a thousandth of the width, half to each eye. 0 (the default) leaves the film as it was made. Above 0 everything comes towards you; below 0 everything moves back, behind the screen, which helps where things leave the screen too much or the edges of the screen cut them. Subtitles and menus go with it. It changes where everything stands, not how much depth there is between things. Where nothing of the film would be left for one of the eyes, a thin black strip is shown at both sides, a hundredth of the width at most: nothing is made up and the picture is not enlarged. On a large screen use small steps: your eyes must never have to turn outwards. It is seen as it changes in the 3D menu and the video settings of the player, and applies to every 3D video until it is changed."
+msgstr "3D videoların bütün şəklini daha yaxın və ya daha uzaq edir: hər addım iki gözün şəkillərini enin mində bir hissəsi qədər aralayır, hər gözə yarısı. 0 (normal) filmi hazırlandığı kimi saxlayır. 0-dan yuxarı hər şey sizə tərəf gəlir; 0-dan aşağı hər şey ekranın arxasına çəkilir, bu, əşyaların ekrandan həddən artıq çıxdığı və ya ekran kənarlarının onları kəsdiyi yerdə kömək edir. Subtitrlər və menyular da onunla gedir. Hər şeyin harada durduğunu dəyişir, əşyalar arasındakı dərinliyi yox. Gözlərdən biri üçün filmdən heç nə qalmayacağı yerdə hər iki tərəfdə nazik qara zolaq göstərilir, ən çoxu enin yüzdə biri: heç nə uydurulmur və şəkil böyüdülmür. Böyük ekranda kiçik addımlardan istifadə edin: gözləriniz heç vaxt kənara dönməli olmamalıdır. Pleyerin 3D menyusunda və video parametrlərində dəyişdikcə görünür və dəyişdirilənə qədər hər 3D videoya tətbiq olunur."
+
+msgctxt "#66966"
+msgid "Nothing is shown in 3D now: there is no depth to change"
+msgstr "Hazırda 3D-də heç nə göstərilmir: dəyişəcək dərinlik yoxdur"
+
+msgctxt "#66967"
+msgid "3D: a whole picture for each eye"
+msgstr "3D: hər göz üçün tam şəkil"
+
+msgctxt "#66968"
+msgid "Which eye sees what, how much leaks from one eye to the other, fine lines, depth, black, white and greys. 1920x1080 for each eye, as on a 3D Blu-ray."
+msgstr "Hansı gözün nəyi gördüyü, bir gözdən digərinə nə qədər sızdığı, nazik xətlər, dərinlik, qara, ağ və bozlar. 3D Blu-ray-da olduğu kimi hər göz üçün 1920x1080."
+
+msgctxt "#66969"
+msgid "3D: side by side, half"
+msgstr "3D: yan-yana, yarım"
+
+msgctxt "#66970"
+msgid "The same test pictures as in the films with both eyes side by side in one picture: half the width for each eye."
+msgstr "Hər iki göz bir şəkildə yan-yana olan filmlərdəki eyni test şəkilləri: hər göz üçün enin yarısı."
+
+msgctxt "#66971"
+msgid "3D: top and bottom, half"
+msgstr "3D: üst / alt, yarım"
+
+msgctxt "#66972"
+msgid "The same cards as in the films with one eye above the other in one picture: half the height for each eye."
+msgstr "Bir göz digərinin üstündə bir şəkildə olan filmlərdəki eyni kartlar: hər göz üçün hündürlüyün yarısı."
+
+msgctxt "#66973"
+msgid "Which eye sees what"
+msgstr "Hansı göz nəyi görür"
+
+msgctxt "#66974"
+msgid "Close your right eye: only an arrow to the left and an L must be left. Close the left one: only an arrow to the right and an R. If it is the other way round, the eyes are swapped: press Ctrl+Shift+E, or hold down the blue key of the remote."
+msgstr "Sağ gözünüzü yumun: yalnız sola yönəlmiş ox və L qalmalıdır. Sol gözü yumun: yalnız sağa yönəlmiş ox və R qalmalıdır. Əksinədirsə, gözlər dəyişib: Ctrl+Shift+E basın və ya pultun mavi düyməsini basılı saxlayın."
+
+msgctxt "#66975"
+msgid "What leaks from one eye to the other"
+msgstr "Bir gözdən digərinə nə sızır"
+
+msgctxt "#66976"
+msgid "Close one eye, then the other: the left eye must see pure red, and the right eye pure green. What each one sees of the other colour is light that leaks."
+msgstr "Bir gözü, sonra digərini yumun: sol göz təmiz qırmızı, sağ göz isə təmiz yaşıl görməlidir. Hər birinin digər rəngdən gördüyü sızan işıqdır."
+
+msgctxt "#66977"
+msgid "How much leaks"
+msgstr "Nə qədər sızır"
+
+msgctxt "#66978"
+msgid "Close your left eye and look at the top; then the right one, and look at the bottom. The big rectangle beside the numbers must be black. If it is grey, the patch that looks like it says how many per cent of the light leaks."
+msgstr "Sol gözünüzü yumub yuxarıya baxın; sonra sağı yumub aşağıya baxın. Rəqəmlərin yanındakı böyük düzbucaqlı qara olmalıdır. Bozdursa, ona oxşayan yamaq işığın neçə faizinin sızdığını deyir."
+
+msgctxt "#66979"
+msgid "Detail of each eye"
+msgstr "Hər gözün təfərrüatı"
+
+msgctxt "#66980"
+msgid "Lines 1, 2 and 4 pixels thick: upright above, lying below. Where they look like the even grey on the right, that detail is lost: above, part of the width; below, part of the height."
+msgstr "1, 2 və 4 piksel qalınlığında xətlər: yuxarıda dik, aşağıda üfüqi. Sağdakı bərabər boz kimi göründükləri yerdə həmin təfərrüat itib: yuxarıda enin bir hissəsi; aşağıda hündürlüyün bir hissəsi."
+
+msgctxt "#66981"
+msgid "Depth"
+msgstr "Dərinlik"
+
+msgctxt "#66982"
+msgid "The boxes must come closer from 1 to 5: 1 is the farthest, 3 is on the screen and 5 is the nearest. If they move away instead, the eyes are swapped."
+msgstr "Qutular 1-dən 5-ə qədər yaxınlaşmalıdır: 1 ən uzaqdır, 3 ekrandadır, 5 isə ən yaxındır. Əksinə uzaqlaşırsa, gözlər dəyişib."
+
+msgctxt "#66983"
+msgid "Black in 3D"
+msgstr "3D-də qara"
+
+msgctxt "#66984"
+msgid "With the glasses on, the bars in the middle and on the right must just show; the one on the left must not."
+msgstr "Eynəklər taxılmış halda ortadakı və sağdakı zolaqlar güclə görünməlidir; soldakı görünməməlidir."
+
+msgctxt "#66985"
+msgid "White in 3D"
+msgstr "3D-də ağ"
+
+msgctxt "#66986"
+msgid "The six bars on the left, up to white, must be told apart from one another. If they are all alike, the picture has been made brighter than it can show."
+msgstr "Soldakı ağa qədər altı zolaq bir-birindən fərqlənməlidir. Hamısı eynidirsə, şəkil göstərə biləcəyindən parlaq edilib."
+
+msgctxt "#66987"
+msgid "Greys in 3D"
+msgstr "3D-də bozlar"
+
+msgctxt "#66988"
+msgid "The ramp must be even and without colour, and each step below it must be told from the next one."
+msgstr "Keçid hamar və rəngsiz olmalıdır və altındakı hər pillə növbətisindən fərqlənməlidir."
+
+msgctxt "#66989"
+msgid "Shown in"
+msgstr "Göstərilir"
+
+msgctxt "#66990"
+msgid "Brighter in 3D"
+msgstr "3D-də daha parlaq"
+
+msgctxt "#66991"
+msgid "3D glasses take away more than half of the light. This raises the midtones of what is shown in 3D, for both eyes alike. Black and the brightest white stay where they are, and nothing changes in 2D. It has no effect on Dolby Vision or HDR that your display adapts by itself."
+msgstr "3D eynəkləri işığın yarıdan çoxunu aparır. Bu, 3D-də göstərilənin orta tonlarını hər iki göz üçün bərabər qaldırır. Qara və ən parlaq ağ olduqları yerdə qalır və 2D-də heç nə dəyişmir. Displeyinizin özünün uyğunlaşdırdığı Dolby Vision və ya HDR-ə təsir etmir."
+
+msgctxt "#66992"
+msgid "This display takes 3D only up to {0}: it goes out there, and the display switches to 3D by itself. Each eye has {1}.[CR]At {2} each eye would have {3}. {4}"
+msgstr "Bu displey 3D-ni yalnız {0}-ə qədər qəbul edir: ora göndərilir və displey özü 3D-yə keçir. Hər gözün {1} var.[CR]{2}-də hər gözün {3} olardı. {4}"
+
+msgctxt "#66993"
+msgid "You then switch the display to 3D yourself, with its remote control, at the start and at the end of each film."
+msgstr "Onda hər filmin əvvəlində və sonunda displeyi pultu ilə 3D-yə özünüz keçirirsiniz."
+
+msgctxt "#66994"
+msgid "Hades then switches the projector to 3D over the network, and back at the end of the film."
+msgstr "Onda Hades proyektoru şəbəkə üzərindən 3D-yə keçirir və filmin sonunda geri qaytarır."
+
+msgctxt "#66995"
+msgid "Keep {0}"
+msgstr "{0} saxla"
+
+msgctxt "#66996"
+msgid "Stay at {0}"
+msgstr "{0}-də qal"
+
+msgctxt "#66997"
+msgid "Switch the projector to 3D"
+msgstr "Proyektoru 3D-yə keçir"
+
+msgctxt "#66998"
+msgid "Some 3D goes out without telling the projector, which then shows the two halves side by side: 3D at 2160p on a projector that takes 3D only up to 1080p, or at a 48 Hz it does not announce. With this on, Hades sets the projector's own 3D setting as such a film starts, and puts back what it had when it ends. Only on the JVC models that have this command; on the others nothing is sent."
+msgstr "Bəzi 3D proyektora xəbər vermədən göndərilir və o, iki yarını yan-yana göstərir: 3D-ni yalnız 1080p-yə qədər qəbul edən proyektorda 2160p-də 3D və ya elan etmədiyi 48 Hz-də. Aktiv olanda Hades belə film başlayanda proyektorun öz 3D parametrini təyin edir və bitəndə əvvəlkini geri qoyur. Yalnız bu əmri olan JVC modellərində; digərlərinə heç nə göndərilmir."
+
+msgctxt "#67000"
+msgid "Safe picture"
+msgstr "Təhlükəsiz şəkil"
+
+msgctxt "#67001"
+msgid "A phone asked for the simplest picture there is, 1080p at 60 Hz without HDR. What you had before is kept. What do you want to do with it?"
+msgstr "Telefon ən sadə şəkli istədi: HDR-siz 1080p, 60 Hz. Əvvəlkiniz saxlanılır. Onunla nə etmək istəyirsiniz?"
+
+msgctxt "#67002"
+msgid "Back to mine"
+msgstr "Mənimkinə qayıt"
+
+msgctxt "#67003"
+msgid "Keep this one"
+msgstr "Bunu saxla"
+
+msgctxt "#67004"
+msgid "Decide later"
+msgstr "Sonra qərar ver"
+
+msgctxt "#67005"
+msgid "Key for one phone"
+msgstr "Bir telefon üçün açar"
+
+msgctxt "#67006"
+msgid "This phone came in with the key that was in the boot partition: {0:s}. It can see why the TV shows nothing, take the report and ask for the safe picture, and nothing else. It ends by itself within a day. Do you want to keep it until then?"
+msgstr "Bu telefon yükləmə bölməsindəki açarla daxil oldu: {0:s}. O, TV-nin niyə heç nə göstərmədiyini görə, hesabatı götürə və təhlükəsiz şəkil istəyə bilər, başqa heç nə. Bir gün ərzində özü bitir. O vaxta qədər saxlamaq istəyirsiniz?"
+
+msgctxt "#67007"
+msgid "Keep it"
+msgstr "Saxla"
+
+msgctxt "#67008"
+msgid "Take it away"
+msgstr "Götür"
+
+msgctxt "#67009"
+msgid "It was in the boot partition. No phone has come in with it yet."
+msgstr "O, yükləmə bölməsində idi. Hələ heç bir telefon onunla daxil olmayıb."
+
+msgctxt "#67010"
+msgid "Only for a TV that shows nothing"
+msgstr "Yalnız heç nə göstərməyən TV üçün"
+
+msgctxt "#67011"
+msgid "Remove this key? Nobody gets in with it any more, and nothing else changes."
+msgstr "Bu açar silinsin? Onunla artıq heç kim daxil olmayacaq və başqa heç nə dəyişmir."
+
+msgctxt "#67040"
+msgid "Calibrate with a colour meter"
+msgstr "Rəng ölçən cihazla kalibrləmə"
+
+msgctxt "#67041"
+msgid "A colour meter is a small USB device that looks at the screen and reads its light. With one plugged in, Hades shows some colours, reads what the display really gives and corrects the rest, step by step and in plain words. Nothing changes until you keep the result, and one button puts back what there was. Without a meter it says which ones work."
+msgstr "Rəng ölçən cihaz ekrana baxıb onun işığını oxuyan kiçik USB qurğusudur. Biri qoşulu olanda Hades bir neçə rəng göstərir, displeyin həqiqətən nə verdiyini oxuyur və qalanını sadə sözlərlə addım-addım düzəldir. Nəticəni saxlayana qədər heç nə dəyişmir və bir düymə əvvəlkini geri qoyur. Cihaz olmadan hansıların işlədiyini deyir."
+
+msgctxt "#67042"
+msgid "The meter reads what this display really shows, and Hades corrects the rest. Nothing changes until you keep the result, and one button puts back what there was."
+msgstr "Cihaz bu displeyin həqiqətən nə göstərdiyini oxuyur və Hades qalanını düzəldir. Nəticəni saxlayana qədər heç nə dəyişmir və bir düymə əvvəlkini geri qoyur."
+
+msgctxt "#67043"
+msgid "Meter: {0:s}"
+msgstr "Ölçü cihazı: {0:s}"
+
+msgctxt "#67044"
+msgid "No colour meter is plugged in: a small USB device that reads the light of a screen. These work: {0:s}. Plug one in and this goes on."
+msgstr "Rəng ölçən cihaz qoşulmayıb: ekranın işığını oxuyan kiçik USB qurğusu. Bunlar işləyir: {0:s}. Birini qoşun, bu davam edəcək."
+
+msgctxt "#67045"
+msgid "It corrects SDR, and the HDR and Dolby Vision that Hades adapts to this display. Native Dolby Vision stays as it is: there the TV makes the picture."
+msgstr "O, SDR-i və Hades-in bu displeyə uyğunlaşdırdığı HDR və Dolby Vision-u düzəldir. Doğma Dolby Vision olduğu kimi qalır: orada şəkli TV yaradır."
+
+msgctxt "#67046"
+msgid "Put back what there was ({0:s})"
+msgstr "Əvvəlkini geri qoy ({0:s})"
+
+msgctxt "#67047"
+msgid "Something is playing, and it has to stop while the display is measured. You can go on with it afterwards. Stop it?"
+msgstr "Nəsə oxudulur və displey ölçülərkən dayanmalıdır. Sonra davam edə bilərsiniz. Dayandırılsın?"
+
+msgctxt "#67048"
+msgid "This meter needs some codes"
+msgstr "Bu ölçü cihazına bəzi kodlar lazımdır"
+
+msgctxt "#67049"
+msgid "They come with ArgyllCMS, a free program. Download them now from Debian, which publishes it? It is a download of 7 MB, only this once, and only the codes are kept."
+msgstr "Onlar pulsuz proqram olan ArgyllCMS ilə gəlir. İndi onları onu dərc edən Debian-dan yükləyək? Bu, yalnız bir dəfə 7 MB-lıq yükləmədir və yalnız kodlar saxlanılır."
+
+msgctxt "#67050"
+msgid "Without the internet, that same file can be given to Hades from its page in a browser."
+msgstr "İnternet olmadan həmin faylı Hades-ə onun brauzer səhifəsindən vermək olar."
+
+msgctxt "#67051"
+msgid "Downloading the codes…"
+msgstr "Kodlar yüklənir…"
+
+msgctxt "#67052"
+msgid "One moment…"
+msgstr "Bir an…"
+
+msgctxt "#67053"
+msgid "Cover the meter"
+msgstr "Cihazı örtün"
+
+msgctxt "#67054"
+msgid "This meter reads its own dark first. Put its cap on, or lay it face down on a table, and go on."
+msgstr "Bu cihaz əvvəlcə öz qaranlığını oxuyur. Qapağını taxın və ya üzü aşağı masaya qoyun və davam edin."
+
+msgctxt "#67055"
+msgid "Put the meter on the square"
+msgstr "Cihazı kvadratın üstünə qoyun"
+
+msgctxt "#67056"
+msgid "Hang it over the top of the screen, with its lens flat against the grey square, and leave it still. With a projector, stand it facing the square. Turn the lights down."
+msgstr "Onu ekranın yuxarısından asın, linzası boz kvadrata yapışsın, və tərpətməyin. Proyektorda onu kvadrata baxan vəziyyətdə qoyun. İşıqları azaldın."
+
+msgctxt "#67057"
+msgid "It reads {0:s} cd/m²"
+msgstr "O, {0:s} cd/m² oxuyur"
+
+msgctxt "#67058"
+msgid "Its readings agree: you can go on."
+msgstr "Göstəriciləri uyğun gəlir: davam edə bilərsiniz."
+
+msgctxt "#67059"
+msgid "Waiting for its readings to agree…"
+msgstr "Göstəricilərinin uyğun gəlməsi gözlənilir…"
+
+msgctxt "#67060"
+msgid "Check the meter"
+msgstr "Cihazı yoxla"
+
+msgctxt "#67061"
+msgid "Measuring. There are only colours on the screen now; any button makes a pause."
+msgstr "Ölçülür. Ekranda indi yalnız rənglər var; istənilən düymə fasilə verir."
+
+msgctxt "#67062"
+msgid "The meter reads this display well"
+msgstr "Cihaz bu displeyi yaxşı oxuyur"
+
+msgctxt "#67063"
+msgid "Its readings repeat to within {0:s} %."
+msgstr "Göstəriciləri {0:s} % daxilində təkrarlanır."
+
+msgctxt "#67064"
+msgid "The room is dark enough."
+msgstr "Otaq kifayət qədər qaranlıqdır."
+
+msgctxt "#67065"
+msgid "Some light of the room, or of the display itself, is in its black ({0:s} cd/m²). With less light in the room the dark tones come out better."
+msgstr "Otağın və ya displeyin özünün bir qədər işığı onun qarasında görünür ({0:s} cd/m²). Otaqda işıq az olanda qaranlıq tonlar daha yaxşı çıxır."
+
+msgctxt "#67066"
+msgid "What kind of display is it?"
+msgstr "Bu hansı növ displeydir?"
+
+msgctxt "#67067"
+msgid "Each kind makes its light in its own way, and the meter reads better when it knows. It is on the box, or on the page of the shop."
+msgstr "Hər növ işığını öz qaydasında yaradır və cihaz bunu bildikdə daha yaxşı oxuyur. Bu, qutuda və ya mağazanın səhifəsində yazılır."
+
+msgctxt "#67068"
+msgid "LED or LCD TV (the usual kind, neither QLED nor OLED)"
+msgstr "LED və ya LCD TV (adi növ, nə QLED, nə də OLED)"
+
+msgctxt "#67069"
+msgid "Wide-colour LED or LCD (its box says wide colour, or DCI-P3)"
+msgstr "Geniş rəngli LED və ya LCD (qutusunda geniş rəng və ya DCI-P3 yazılır)"
+
+msgctxt "#67070"
+msgid "QLED or quantum dots (QNED, ULED, NanoCell)"
+msgstr "QLED və ya kvant nöqtələri (QNED, ULED, NanoCell)"
+
+msgctxt "#67071"
+msgid "Wide-colour monitor (its box says GB-LED)"
+msgstr "Geniş rəngli monitor (qutusunda GB-LED yazılır)"
+
+msgctxt "#67072"
+msgid "Older LCD with a lamp (CCFL)"
+msgstr "Lampalı köhnə LCD (CCFL)"
+
+msgctxt "#67073"
+msgid "Mini-LED (Neo QLED, QD-Mini LED)"
+msgstr "Mini-LED (Neo QLED, QD-Mini LED)"
+
+msgctxt "#67074"
+msgid "OLED (LG, Sony, Panasonic, Philips)"
+msgstr "OLED (LG, Sony, Panasonic, Philips)"
+
+msgctxt "#67075"
+msgid "QD-OLED (Samsung, Sony, and many monitors)"
+msgstr "QD-OLED (Samsung, Sony və bir çox monitor)"
+
+msgctxt "#67076"
+msgid "Laser of three colours (projector or TV: RGB, Triple Laser)"
+msgstr "Üç rəngli lazer (proyektor və ya TV: RGB, Triple Laser)"
+
+msgctxt "#67077"
+msgid "Laser and phosphor projector (the usual laser, a blue one)"
+msgstr "Lazer və fosfor proyektoru (adi lazer, mavi olan)"
+
+msgctxt "#67078"
+msgid "Projector with a lamp or LEDs"
+msgstr "Lampalı və ya LED-li proyektor"
+
+msgctxt "#67079"
+msgid "I do not know"
+msgstr "Bilmirəm"
+
+msgctxt "#67080"
+msgid "It goes on just the same. The colours may come out a little less exact."
+msgstr "Yenə də davam edir. Rənglər bir az az dəqiq çıxa bilər."
+
+msgctxt "#67081"
+msgid "Your own file"
+msgstr "Öz faylınız"
+
+msgctxt "#67082"
+msgid "What shall we measure?"
+msgstr "Nəyi ölçək?"
+
+msgctxt "#67083"
+msgid "Most of TV, and films in HD."
+msgstr "TV-nin çoxu və HD filmlər."
+
+msgctxt "#67084"
+msgid "HDR10, HLG and Dolby Vision, where Hades adapts them to this display."
+msgstr "Hades-in bu displeyə uyğunlaşdırdığı yerdə HDR10, HLG və Dolby Vision."
+
+msgctxt "#67085"
+msgid "With your settings SDR goes out inside HDR, so it is corrected with HDR."
+msgstr "Parametrlərinizlə SDR HDR içində göndərilir, buna görə HDR ilə birlikdə düzəldilir."
+
+msgctxt "#67086"
+msgid "Now this display does not say that it takes HDR. On many TVs it is turned on in the settings of its HDMI input."
+msgstr "Hazırda bu displey HDR qəbul etdiyini demir. Bir çox TV-də bu, HDMI girişinin parametrlərində yandırılır."
+
+msgctxt "#67087"
+msgid "With this graphics card the picture goes out in a way that cannot be corrected."
+msgstr "Bu qrafik kartla şəkil düzəldilə bilməyən üsulla göndərilir."
+
+msgctxt "#67088"
+msgid "The TV's own picture mode"
+msgstr "TV-nin öz şəkil rejimi"
+
+msgctxt "#67089"
+msgid "Choose in the TV the picture mode that you watch films with, usually Cinema or Filmmaker, and turn off what changes the brightness by itself. The correction is made for that mode: if you change it, measure again."
+msgstr "TV-də film izlədiyiniz şəkil rejimini seçin, adətən Cinema və ya Filmmaker, parlaqlığı özü dəyişənləri söndürün. Düzəliş həmin rejim üçün edilir: onu dəyişsəniz, yenidən ölçün."
+
+msgctxt "#67090"
+msgid "How much?"
+msgstr "Nə qədər?"
+
+msgctxt "#67091"
+msgid "About {0:s} min."
+msgstr "Təxminən {0:s} dəq."
+
+msgctxt "#67092"
+msgid "Only measure"
+msgstr "Yalnız ölç"
+
+msgctxt "#67093"
+msgid "Writes down the real brightness, black and colours of your display. It corrects nothing."
+msgstr "Displeyinizin əsl parlaqlığını, qarasını və rənglərini qeyd edir. Heç nəyi düzəltmir."
+
+msgctxt "#67094"
+msgid "Measure and correct the greys"
+msgstr "Bozları ölç və düzəlt"
+
+msgctxt "#67095"
+msgid "Whites and greys lose their tint, and shadows and lights go where they should."
+msgstr "Ağ və bozlar çalarını itirir, kölgələr və işıqlar lazım olan yerə gəlir."
+
+msgctxt "#67096"
+msgid "All of it"
+msgstr "Hamısı"
+
+msgctxt "#67097"
+msgid "The greys, and the colours too."
+msgstr "Bozlar, rənglər də."
+
+msgctxt "#67098"
+msgid "Colours that are measured"
+msgstr "Ölçülən rənglər"
+
+msgctxt "#67099"
+msgid "Size of the square"
+msgstr "Kvadratın ölçüsü"
+
+msgctxt "#67100"
+msgid "Dolby Vision for 3D films shown in 2D"
+msgstr "2D-də göstərilən 3D filmlər üçün Dolby Vision"
+
+msgctxt "#67101"
+msgid "Some 3D films are made in Dolby Vision, those for the Vision Pro for example. When one of them plays in 2D, LibreELEC Hades sends it as HDR10, rebuilt with its Dolby Vision, or as HLG where the film is made over HLG. With this on, it goes out as Dolby Vision, as any other film does. When you turn this on, a test pattern plays for a few seconds and you are asked whether you see it well. If the screen stays dark, do nothing: everything goes back by itself and this stays off. Your Yes is kept for this display only. In 3D nothing changes. It has not been tried on a real display yet."
+msgstr "Bəzi 3D filmlər Dolby Vision-da çəkilir, məsələn Vision Pro üçün olanlar. Onlardan biri 2D-də oxudulanda LibreELEC Hades onu Dolby Vision-u ilə yenidən qurulmuş HDR10 kimi, film HLG üzərində hazırlanıbsa isə HLG kimi göndərir. Bu aktiv olanda o, hər hansı digər film kimi Dolby Vision kimi göndərilir. Bunu yandıranda bir neçə saniyəlik test şəkli oxudulur və onu yaxşı görüb-görmədiyiniz soruşulur. Ekran qaranlıq qalırsa, heç nə etməyin: hər şey özü geri qayıdır və bu söndürülmüş qalır. Hə cavabınız yalnız bu displey üçün saxlanılır. 3D-də heç nə dəyişmir. Hələ real displeydə sınanmayıb."
+
+msgctxt "#67102"
+msgid "A test pattern will play for a few seconds in Dolby Vision, coded as these films are.[CR][CR]If you see it with its colours right, choose Yes when asked. If the screen stays dark or the colours look wrong, do nothing: everything goes back by itself."
+msgstr "Bu filmlərdəki kimi kodlaşdırılmış bir neçə saniyəlik Dolby Vision test şəkli oxudulacaq.[CR][CR]Onu rəngləri düzgün görürsünüzsə, soruşulanda Hə seçin. Ekran qaranlıq qalırsa və ya rənglər yanlış görünürsə, heç nə etməyin: hər şey özü geri qayıdır."
+
+msgctxt "#67103"
+msgid "Do you see the test pattern, with its colours right? If your TV shows the kind of signal, it should say Dolby Vision.[CR]Yes sends 3D films shown in 2D as Dolby Vision to this display. Without an answer, everything goes back in 15 seconds."
+msgstr "Test şəklini rəngləri düzgün görürsünüzmü? TV-niz siqnalın növünü göstərirsə, Dolby Vision yazılmalıdır.[CR]Hə 2D-də göstərilən 3D filmləri bu displeyə Dolby Vision kimi göndərir. Cavab verilməsə, hər şey 15 saniyəyə geri qayıdır."
+
+msgctxt "#67104"
+msgid "3D films shown in 2D go out as Dolby Vision to this display"
+msgstr "2D-də göstərilən 3D filmlər bu displeyə Dolby Vision kimi göndərilir"
+
+msgctxt "#67105"
+msgid "This input of the TV is not offering Dolby Vision now, or native Dolby Vision output is off. On many TVs it comes back when the input leaves its game mode. Then turn this on again. Until then these films go out as before."
+msgstr "TV-nin bu girişi hazırda Dolby Vision təklif etmir və ya doğma Dolby Vision çıxışı söndürülüb. Bir çox TV-də giriş oyun rejimindən çıxanda o geri qayıdır. Sonra bunu yenidən yandırın. O vaxta qədər bu filmlər əvvəlki kimi göndərilir."
+
+msgctxt "#67106"
+msgid "The data that this Dolby Vision video makes its colours with is missing from this part of the file. The colours are approximate until it comes back."
+msgstr "Bu Dolby Vision videosunun rənglərini hazırladığı məlumat faylın bu hissəsində yoxdur. O qayıdana qədər rənglər təxminidir."
+
+msgctxt "#67107"
+msgid "\"Dolby Vision for 3D films shown in 2D\" is off"
+msgstr "\"2D-də göstərilən 3D filmlər üçün Dolby Vision\" söndürülüb"
+
+msgctxt "#67108"
+msgid "this part of the file has no Dolby Vision data"
+msgstr "faylın bu hissəsində Dolby Vision məlumatı yoxdur"
+
+msgctxt "#67150"
+msgid "Ready to measure"
+msgstr "Ölçməyə hazırdır"
+
+msgctxt "#67151"
+msgid "There will be only colours on the screen. Leave the meter where it is and the room dark. Any button makes a pause, and nothing changes until you keep the result."
+msgstr "Ekranda yalnız rənglər olacaq. Cihazı olduğu yerdə, otağı isə qaranlıq saxlayın. İstənilən düymə fasilə verir və nəticəni saxlayana qədər heç nə dəyişmir."
+
+msgctxt "#67152"
+msgid "Pause"
+msgstr "Fasilə"
+
+msgctxt "#67153"
+msgid "About {0:s} min left. Nothing has changed."
+msgstr "Təxminən {0:s} dəq qalıb. Heç nə dəyişməyib."
+
+msgctxt "#67154"
+msgid "Nothing has changed."
+msgstr "Heç nə dəyişməyib."
+
+msgctxt "#67155"
+msgid "Stop measuring"
+msgstr "Ölçməni dayandır"
+
+msgctxt "#67156"
+msgid "Plug the meter in again"
+msgstr "Cihazı yenidən qoşun"
+
+msgctxt "#67157"
+msgid "It goes on where it was: nothing of what was read is lost."
+msgstr "Olduğu yerdən davam edir: oxunanlardan heç nə itmir."
+
+msgctxt "#67158"
+msgid "This is another meter. Plug in the one that it began with."
+msgstr "Bu başqa cihazdır. Başlandığı cihazı qoşun."
+
+msgctxt "#67159"
+msgid "It is better with the correction"
+msgstr "Düzəlişlə daha yaxşıdır"
+
+msgctxt "#67160"
+msgid "This display was right already"
+msgstr "Bu displey artıq düzgün idi"
+
+msgctxt "#67161"
+msgid "No correction made it better, so there is none."
+msgstr "Heç bir düzəliş onu yaxşılaşdırmadı, buna görə düzəliş yoxdur."
+
+msgctxt "#67162"
+msgid "This is what your display gives"
+msgstr "Displeyinizin verdiyi budur"
+
+msgctxt "#67163"
+msgid "Colours: how far off they are"
+msgstr "Rənglər: nə qədər kənardır"
+
+msgctxt "#67164"
+msgid "Greys: how far off they are"
+msgstr "Bozlar: nə qədər kənardır"
+
+msgctxt "#67165"
+msgid "Around 1, the eye hardly sees the difference; the lower the better."
+msgstr "1 ətrafında göz fərqi demək olar görmür; nə qədər aşağı olsa, bir o qədər yaxşıdır."
+
+msgctxt "#67166"
+msgid "Its brightest white"
+msgstr "Onun ən parlaq ağı"
+
+msgctxt "#67167"
+msgid "See it, half and half"
+msgstr "Yarı-yarı bax"
+
+msgctxt "#67168"
+msgid "Leave it as it was"
+msgstr "Əvvəlki kimi saxla"
+
+msgctxt "#67169"
+msgid "Save a report"
+msgstr "Hesabat saxla"
+
+msgctxt "#67170"
+msgid "Saved as {0:s}, with the other files of calibration."
+msgstr "Kalibrləmənin digər faylları ilə birlikdə {0:s} kimi saxlandı."
+
+msgctxt "#67171"
+msgid "Let Hades adapt HDR to this display"
+msgstr "Hades HDR-i bu displeyə uyğunlaşdırsın"
+
+msgctxt "#67172"
+msgid "With what was measured. Turned off, the display does it in its own way."
+msgstr "Ölçülənlə. Söndürüləndə displey bunu öz üsulu ilə edir."
+
+msgctxt "#67173"
+msgid "Left: as it was. Right: corrected."
+msgstr "Sol: əvvəlki kimi. Sağ: düzəldilmiş."
+
+msgctxt "#67174"
+msgid "Another colour"
+msgstr "Başqa rəng"
+
+msgctxt "#67175"
+msgid "Saved"
+msgstr "Saxlanılıb"
+
+msgctxt "#67176"
+msgid "This display is corrected from now on, with the picture mode that it has. What you had set by hand for it waits, and comes back if you undo this."
+msgstr "Bu displey bundan sonra olduğu şəkil rejimi ilə düzəldilir. Onun üçün əllə təyin etdikləriniz gözləyir və bunu geri alsanız qayıdır."
+
+msgctxt "#67177"
+msgid "What your display gives is written down in Your display, by hand."
+msgstr "Displeyinizin verdiyi \"Displeyiniz, əllə\" bölməsində qeyd olunub."
+
+msgctxt "#67178"
+msgid "As it was before"
+msgstr "Əvvəlki kimi"
+
+msgctxt "#67179"
+msgid "The picture is the one that there was before the calibration."
+msgstr "Şəkil kalibrləmədən əvvəlki şəkildir."
+
+msgctxt "#67180"
+msgid "It stopped here"
+msgstr "Burada dayandı"
+
+msgctxt "#67181"
+msgid "The meter does not see the screen change. Check that its lens is against the square, with nothing in between."
+msgstr "Cihaz ekranın dəyişdiyini görmür. Linzasının kvadrata yapışdığını və arada heç nə olmadığını yoxlayın."
+
+msgctxt "#67182"
+msgid "The readings of one same colour do not repeat. Leave the meter still, and turn off in the TV what changes the brightness by itself."
+msgstr "Eyni rəngin göstəriciləri təkrarlanmır. Cihazı tərpətməyin və TV-də parlaqlığı özü dəyişənləri söndürün."
+
+msgctxt "#67183"
+msgid "There is light where the screen is black. Turn the lights down, and put the meter flat against the screen."
+msgstr "Ekran qara olan yerdə işıq var. İşıqları azaldın və cihazı ekrana yapışdırın."
+
+msgctxt "#67184"
+msgid "The light changed on the way: the meter moved, or the brightness of the display did. Put the meter back in its place and try again."
+msgstr "Yolda işıq dəyişdi: cihaz tərpəndi və ya displeyin parlaqlığı dəyişdi. Cihazı yerinə qoyub yenidən cəhd edin."
+
+msgctxt "#67185"
+msgid "The display changes the picture by itself. Turn off in the TV its dynamic contrast and its colour enhancers, and try again."
+msgstr "Displey şəkli özü dəyişir. TV-də dinamik kontrastı və rəng gücləndiricilərini söndürüb yenidən cəhd edin."
+
+msgctxt "#67186"
+msgid "The colours could not be shown on the screen. Try again; if it is the same, start the computer again."
+msgstr "Rəngləri ekranda göstərmək mümkün olmadı. Yenidən cəhd edin; yenə belə olsa, kompüteri yenidən başladın."
+
+msgctxt "#67187"
+msgid "The meter does not answer. Unplug it, plug it in again and try once more, in another USB port if you can."
+msgstr "Cihaz cavab vermir. Onu çıxarın, yenidən taxın və bir daha cəhd edin, bacarırsınızsa, başqa USB portunda."
+
+msgctxt "#67188"
+msgid "Hades does not know the code that this meter asks for. Any other of the meters that it knows will do, and nothing of your display has changed."
+msgstr "Hades bu cihazın istədiyi kodu tanımır. Tanıdığı cihazlardan hər hansı digəri olar və displeyinizdə heç nə dəyişməyib."
+
+msgctxt "#67189"
+msgid "Some light still gets to the lens. Cover it whole and try again."
+msgstr "Linzaya hələ də bir qədər işıq düşür. Onu tam örtüb yenidən cəhd edin."
+
+msgctxt "#67190"
+msgid "The white cover of the meter is over its lens. Turn it aside and try again."
+msgstr "Cihazın ağ örtüyü linzasının üstündədir. Onu kənara çevirib yenidən cəhd edin."
+
+msgctxt "#67191"
+msgid "There is more light than this meter can read. Lower the brightness of the display, or choose a smaller square in Advanced."
+msgstr "Bu cihazın oxuya biləcəyindən çox işıq var. Displeyin parlaqlığını azaldın və ya Qabaqcıl bölməsində daha kiçik kvadrat seçin."
+
+msgctxt "#67192"
+msgid "That file does not go with this meter. Choose another one, or the kind of your display."
+msgstr "Həmin fayl bu cihaza uyğun deyil. Başqasını və ya displeyinizin növünü seçin."
+
+msgctxt "#67193"
+msgid "It could not be written. The picture is still the one that was there. Check that there is free space, and try again."
+msgstr "Yazmaq mümkün olmadı. Şəkil hələ də əvvəlkidir. Boş yer olduğunu yoxlayıb yenidən cəhd edin."
+
+msgctxt "#67194"
+msgid "The file could not be downloaded. Check that there is internet and try again, or give it to Hades from its page in a browser."
+msgstr "Faylı yükləmək mümkün olmadı. İnternet olduğunu yoxlayıb yenidən cəhd edin və ya onu Hades-ə brauzer səhifəsindən verin."
+
+msgctxt "#67195"
+msgid "What came is not the file that it should be, so nothing of it was used. Try again later."
+msgstr "Gələn olmalı olan fayl deyil, buna görə ondan heç nə istifadə edilmədi. Sonra yenidən cəhd edin."
+
+msgctxt "#67196"
+msgid "Calibrate your display with it in {0:s}"
+msgstr "Displeyinizi onunla {0:s} bölməsində kalibrləyin"
+
+msgctxt "#67197"
+msgid "Remove the codes of the meters"
+msgstr "Cihazların kodlarını sil"
+
+msgctxt "#67198"
+msgid "They are only on this computer, and can be downloaded again."
+msgstr "Onlar yalnız bu kompüterdədir və yenidən yüklənə bilər."
+
+msgctxt "#67199"
+msgid "It takes longer than others, and its brightness is a little less exact."
+msgstr "Başqalarından uzun çəkir və parlaqlığı bir az az dəqiqdir."
+
+msgctxt "#67200"
+msgid "Light"
+msgstr "İşıq"
+
+msgctxt "#67201"
+msgid "Waveform"
+msgstr "Dalğa"
+
+msgctxt "#67202"
+msgid "Colours"
+msgstr "Rənglər"
+
+msgctxt "#67203"
+msgid "Film"
+msgstr "Film"
+
+msgctxt "#67204"
+msgid "All"
+msgstr "Hamısı"
+
+msgctxt "#67205"
+msgid "The light of this scene"
+msgstr "Bu səhnənin işığı"
+
+msgctxt "#67206"
+msgid "The light, by areas"
+msgstr "İşıq, sahələr üzrə"
+
+msgctxt "#67207"
+msgid "From left to right, as the picture. Higher is brighter."
+msgstr "Soldan sağa, şəkildəki kimi. Yuxarı daha parlaqdır."
+
+msgctxt "#67208"
+msgid "The colours of this scene"
+msgstr "Bu səhnənin rəngləri"
+
+msgctxt "#67209"
+msgid "The light of the whole film"
+msgstr "Bütün filmin işığı"
+
+msgctxt "#67210"
+msgid "In the film"
+msgstr "Filmdə"
+
+msgctxt "#67211"
+msgid "On your screen"
+msgstr "Ekranınızda"
+
+msgctxt "#67212"
+msgid "Brightest"
+msgstr "Ən parlaq"
+
+msgctxt "#67213"
+msgid "Average"
+msgstr "Orta"
+
+msgctxt "#67214"
+msgid "Your screen reaches here"
+msgstr "Ekranınız buraya çatır"
+
+msgctxt "#67215"
+msgid "At the limit: {0} % of the picture"
+msgstr "Həddə: şəklin {0} % hissəsi"
+
+msgctxt "#67216"
+msgid "{0} % loses detail"
+msgstr "{0} % təfərrüat itirir"
+
+msgctxt "#67217"
+msgid "Hades lowers what is above {0}. The rest goes out as in the film."
+msgstr "Hades {0}-dən yuxarını azaldır. Qalanı filmdəki kimi göndərilir."
+
+msgctxt "#67218"
+msgid "It goes out as in the film."
+msgstr "Filmdəki kimi göndərilir."
+
+msgctxt "#67219"
+msgid "Hades lowers all of the light."
+msgstr "Hades bütün işığı azaldır."
+
+msgctxt "#67220"
+msgid "Hades raises all of the light."
+msgstr "Hades bütün işığı artırır."
+
+msgctxt "#67221"
+msgid "Hades raises what is below {0}. The rest goes out as in the film."
+msgstr "Hades {0}-dən aşağını artırır. Qalanı filmdəki kimi göndərilir."
+
+msgctxt "#67222"
+msgid "Hades lowers what is below {0}. The rest goes out as in the film."
+msgstr "Hades {0}-dən aşağını azaldır. Qalanı filmdəki kimi göndərilir."
+
+msgctxt "#67223"
+msgid "Hades raises what is above {0}. The rest goes out as in the film."
+msgstr "Hades {0}-dən yuxarını artırır. Qalanı filmdəki kimi göndərilir."
+
+msgctxt "#67224"
+msgid "Hades raises some of the light and lowers some."
+msgstr "Hades işığın bir qismini artırır, bir qismini azaldır."
+
+msgctxt "#67225"
+msgid "Dolby Vision: your TV adapts the light. This is the film, as it is sent to it."
+msgstr "Dolby Vision: işığı TV-niz uyğunlaşdırır. Bu, ona göndərildiyi kimi filmdir."
+
+msgctxt "#67226"
+msgid "This is the light that goes out. That of the film cannot be measured in this video."
+msgstr "Göndərilən işıq budur. Bu videoda filmin işığını ölçmək olmur."
+
+msgctxt "#67227"
+msgid "The whole film, as far as you have seen it"
+msgstr "Bütün film, gördüyünüz yerə qədər"
+
+msgctxt "#67228"
+msgid "not seen yet"
+msgstr "hələ görülməyib"
+
+msgctxt "#67229"
+msgid "Shadows {0} %  ·  Midtones {1} %  ·  Highlights {2} %"
+msgstr "Kölgələr {0} %  ·  Orta tonlar {1} %  ·  Parlaq yerlər {2} %"
+
+msgctxt "#67230"
+msgid "Shadows below {0}, highlights above {1}"
+msgstr "{0}-dən aşağı kölgələr, {1}-dən yuxarı parlaq yerlər"
+
+msgctxt "#67231"
+msgid "Each point is a colour of the picture. A screen can show those inside its triangle."
+msgstr "Hər nöqtə şəklin bir rəngidir. Ekran öz üçbucağının içindəkiləri göstərə bilir."
+
+msgctxt "#67232"
+msgid "Inside {0}: {1} %"
+msgstr "{0} daxilində: {1} %"
+
+msgctxt "#67233"
+msgid "Left, right: view  ·  Up, down: size  ·  OK: mark the limits  ·  Back: close"
+msgstr "Sol, sağ: görünüş  ·  Yuxarı, aşağı: ölçü  ·  OK: hədləri işarələ  ·  Geri: bağla"
+
+msgctxt "#67234"
+msgid "without the profile: {0}"
+msgstr "profilsiz: {0}"
+
+msgctxt "#67235"
+msgid "It goes out as in the film. Your TV adapts by itself what is above {0}."
+msgstr "Filmdəki kimi göndərilir. {0}-dən yuxarısını TV-niz özü uyğunlaşdırır."
+
+msgctxt "#67236"
+msgid "95, 99 and 99.9 % of the picture below:"
+msgstr "Şəklin 95, 99 və 99.9 % hissəsi bundan aşağıdadır:"
+
+msgctxt "#67237"
+msgid "Scene with L3 applied"
+msgstr "L3 tətbiq edilmiş səhnə"
+
+msgctxt "#67238"
+msgid "Red"
+msgstr "Qırmızı"
+
+msgctxt "#67239"
+msgid "Green"
+msgstr "Yaşıl"
+
+msgctxt "#67240"
+msgid "Blue"
+msgstr "Mavi"
+
+msgctxt "#67241"
+msgid "Analyser: corner when small"
+msgstr "Analizator: kiçik olanda künc"
+
+msgctxt "#67242"
+msgid "Where the video analyser goes when it is small. The key \"down\" moves it to the next corner too."
+msgstr "Video analizatorun kiçik olanda getdiyi yer. \"Aşağı\" düyməsi də onu növbəti küncə köçürür."
+
+msgctxt "#67243"
+msgid "Analyser: scale of the light"
+msgstr "Analizator: işığın şkalası"
+
+msgctxt "#67244"
+msgid "How far the graphs of the video analyser go. As the scene: up to what the scene has, so that a dark one is seen large too; it grows at once and shrinks slowly. Always whole: up to 10,000 nits, to compare one scene with another. An SDR video always goes from 0 to 100 %."
+msgstr "Video analizatorun qrafiklərinin hara qədər getdiyi. Səhnəyə görə: səhnədə olana qədər, belə ki, qaranlıq səhnə də böyük görünsün; dərhal böyüyür və yavaş kiçilir. Həmişə tam: bir səhnəni başqası ilə müqayisə etmək üçün 10 000 nitə qədər. SDR video həmişə 0-dan 100 %-ə gedir."
+
+msgctxt "#67245"
+msgid "As the scene"
+msgstr "Səhnəyə görə"
+
+msgctxt "#67246"
+msgid "Always whole"
+msgstr "Həmişə tam"
+
+msgctxt "#67247"
+msgid "100 % of your screen"
+msgstr "Ekranınızın 100 % səviyyəsi"
+
+msgctxt "#67248"
+msgid "Sent to your TV"
+msgstr "TV-nizə göndərilir"
+
+msgctxt "#67249"
+msgid "Shows, over the video that plays, the light of the film and that of your screen: where each brightness goes, how it is spread over the picture, its colours and how the light of the whole film has been so far. Left and right change the view, up and down the size, OK marks where the picture is at a limit, and Back closes it. It is opened with Shift+V on a keyboard, with its button in the bar of the video in Estuary and LibreELEC Hades, or from the player information (key O), which offers it even with this off. It never changes the picture nor the Dolby Vision signal, and it stops by itself where it would cost frames. Closed, it does nothing."
+msgstr "Oxudulan videonun üzərində filmin və ekranınızın işığını göstərir: hər parlaqlığın hara getdiyi, şəkil üzrə necə yayıldığı, rəngləri və indiyə qədər bütün filmin işığının necə olduğu. Sol və sağ görünüşü, yuxarı və aşağı ölçünü dəyişir, OK şəklin həddə olduğu yeri işarələyir, Geri isə onu bağlayır. Klaviaturada Shift+V ilə, Estuary və LibreELEC Hades-də videonun panelindəki düyməsi ilə və ya pleyer məlumatından (O düyməsi) açılır; bu sonuncu onu söndürülmüş olanda da təklif edir. Nə şəkli, nə də Dolby Vision siqnalını heç vaxt dəyişmir və kadr itirməyə səbəb olacağı yerdə özü dayanır. Bağlı olanda heç nə etmir."
+
+msgctxt "#67250"
+msgid "Hades lowers some of the light."
+msgstr "Hades işığın bir qismini azaldır."
+
+msgctxt "#67251"
+msgid "Hades raises some of the light."
+msgstr "Hades işığın bir qismini artırır."
+
+msgctxt "#67280"
+msgid "Measure your display with a colour meter, correct it with a 3D LUT or by hand, see test patterns, adjust films to your taste, and tell Hades the shape of your screen."
+msgstr "Displeyinizi rəng ölçən cihazla ölçün, onu 3D LUT ilə və ya əllə düzəldin, test şəkillərinə baxın, filmləri zövqünüzə görə tənzimləyin və Hades-ə ekranınızın formasını bildirin."
+
+msgctxt "#67281"
+msgid "What this meter corrects"
+msgstr "Bu cihaz nəyi düzəldir"
+
+msgctxt "#67282"
+msgid "It sees whether all the greys have the same tint, and how bright each one is: that is what it corrects. Which white and which colours your display has, it cannot say: the white hardly changes, and the colours stay as they are."
+msgstr "O, bütün bozların eyni çalarda olub-olmadığını və hər birinin parlaqlığını görür: düzəltdiyi budur. Displeyinizin ağının və rənglərinin hansı olduğunu deyə bilmir: ağ demək olar dəyişmir, rənglər isə olduğu kimi qalır."
+
+msgctxt "#67283"
+msgid "With a correction file (.ccmx) made for this meter and a display like yours, it corrects all of it. You can give it to Hades from its page in a browser."
+msgstr "Bu cihaz və sizinki kimi displey üçün hazırlanmış düzəliş faylı (.ccmx) ilə hamısını düzəldir. Onu Hades-ə brauzer səhifəsindən verə bilərsiniz."
+
+msgctxt "#67284"
+msgid "It corrects greys and brightness, and takes longer than others."
+msgstr "Bozları və parlaqlığı düzəldir və başqalarından uzun çəkir."
+
+msgctxt "#67285"
+msgid "Writes down the brightness and the black of your display. It corrects nothing."
+msgstr "Displeyinizin parlaqlığını və qarasını qeyd edir. Heç nəyi düzəltmir."
+
+msgctxt "#67286"
+msgid "The greys take the tint of your display's white, and shadows and lights go where they should."
+msgstr "Bozlar displeyinizin ağının çalarını alır, kölgələr və işıqlar lazım olan yerə gəlir."
+
+msgctxt "#67287"
+msgid "Against your display's own white. Its colours are not corrected."
+msgstr "Displeyinizin öz ağına qarşı. Rəngləri düzəldilmir."
+
+msgctxt "#67288"
+msgid "That file does not go with this meter. Choose another one, or go on without it."
+msgstr "Həmin fayl bu cihaza uyğun deyil. Başqasını seçin və ya onsuz davam edin."
+
+msgctxt "#67289"
+msgid "You can go on: two minutes, first with a black screen."
+msgstr "Davam edə bilərsiniz: iki dəqiqə, əvvəlcə qara ekranla."
+
+msgctxt "#67401"
+msgid "Light of this scene"
+msgstr "Bu səhnənin işığı"
+
+msgctxt "#67403"
+msgid "Dropped / skipped, in all"
+msgstr "Atılan / buraxılan, cəmi"
+
+msgctxt "#67404"
+msgid "See every value (L1 to L255, RPU)"
+msgstr "Bütün qiymətlərə bax (L1-dən L255-ə, RPU)"
+
+msgctxt "#67407"
+msgid "Your sound"
+msgstr "Sizin səs"
+
+msgctxt "#67408"
+msgid ", as far as it has played"
+msgstr ", oxudulduğu yerə qədər"
+
+msgctxt "#67409"
+msgid "Pictures lost"
+msgstr "İtən şəkillər"
+
+msgctxt "#67410"
+msgid "Ceiling"
+msgstr "Tavan"
+
+msgctxt "#67411"
+msgid "equalizer"
+msgstr "ekvalayzer"
+
+msgctxt "#67412"
+msgid "room correction"
+msgstr "otaq korreksiyası"
+
+msgctxt "#67413"
+msgid "speakers set by hand"
+msgstr "dinamiklər əllə təyin edilib"
+
+msgctxt "#67414"
+msgid "volume {0:s}"
+msgstr "səs səviyyəsi {0:s}"
+
+msgctxt "#67415"
+msgid "centre {0:s}"
+msgstr "mərkəz {0:s}"
+
+msgctxt "#67416"
+msgid "centre not at the track's level"
+msgstr "mərkəz trekin səviyyəsində deyil"
+
+msgctxt "#67417"
+msgid "compression {0:s}"
+msgstr "sıxılma {0:s}"
+
+msgctxt "#67418"
+msgid "LFE added at {0:s}"
+msgstr "LFE {0:s} ilə əlavə olunub"
+
+msgctxt "#67419"
+msgid "stereo on every speaker"
+msgstr "bütün dinamiklərdə stereo"
+
+msgctxt "#67420"
+msgid "dialogue at 0 dB"
+msgstr "dialoq 0 dB-də"
+
+msgctxt "#67421"
+msgid "sound {0:s} s later"
+msgstr "səs {0:s} s gec"
+
+msgctxt "#67422"
+msgid "sound {0:s} s earlier"
+msgstr "səs {0:s} s tez"
+
+msgctxt "#67423"
+msgid "Draws the light of a Dolby Vision film on the Dolby Vision page of the player information (key O): the brightest frame and the average light of each moment, from the metadata of every frame. A film on a disk of this device is drawn whole: it is read once in the background, at the lowest priority and at a bounded rate, and the result is kept for the next time. One from your network or from the internet is drawn as it plays, and nothing more is read for it."
+msgstr "Dolby Vision filminin işığını pleyer məlumatının (O düyməsi) Dolby Vision səhifəsində çəkir: hər anın ən parlaq kadrı və orta işığı, hər kadrın metadatasından. Bu cihazın diskindəki film bütöv çəkilir: o, arxa fonda bir dəfə, ən aşağı prioritetlə və məhdud sürətlə oxunur və nəticə növbəti dəfə üçün saxlanılır. Şəbəkənizdən və ya internetdən olan film oxuduldukca çəkilir və bunun üçün əlavə heç nə oxunmur."

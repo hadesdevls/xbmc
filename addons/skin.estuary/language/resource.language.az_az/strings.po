@@ -4079,7 +4079,7 @@ msgstr "48 Hz-i saxla"
 #. Reason on the Dolby Vision page of the player information (converteroff)
 msgctxt "#52905"
 msgid "the display converter is turned off in the settings"
-msgstr "displey çeviricisi parametrlərdə söndürülmüşb"
+msgstr "displey çeviricisi parametrlərdə söndürülmüş"
 
 #: addons/skin.estuary/xml/Variables.xml
 #. Reason on the Dolby Vision page of the player information (converterunlisted)
@@ -4234,7 +4234,7 @@ msgstr "HD audio birbaşa ötürülərkən qrafik kartı tam sürətdə saxla"
 #. Hades: help of setting "audiooutput.hadesgpuhold" (core #61851)
 msgctxt "#52951"
 msgid "For an NVIDIA graphics card that sends the sound to the TV or the receiver over HDMI. While Dolby TrueHD, DTS-HD or Dolby Digital Plus (E-AC-3) is sent as it is, without Hades decoding it (passthrough), the clocks of the card are held at their highest, and let go when the sound stops or Hades closes. Try it if the sound cuts out for a moment every few seconds, mostly on a laptop that is on its charger: the card changes speed and the audio loses a few samples (the kernel log then says 'dma error'). While it is on, the card draws more power and gets warmer, and a card that does not allow it is left as it was: kodi.log says what happened. It takes effect when the next sound starts. Off by default."
-msgstr "Səsi HDMI ilə TV-yə və ya resivere göndərən NVIDIA qrafik kartı üçün. Dolby TrueHD, DTS-HD və ya Dolby Digital Plus (E-AC-3) Hades onu deşifrə etmədən olduğu kimi göndərilərkən (passthrough) kartın tezlikləri ən yüksəkdə saxlanılır və səs dayananda və ya Hades bağlananda buraxılır. Səs bir neçə saniyədən bir bir anlıq kəsilirsə, əsasən şarj cihazındakı noutbukda bunu yoxlayın: kart sürətini dəyişir və audio bir neçə nümunəni itirir (onda nüvə jurnalı 'dma error' deyir). Yandırılıbsa, kart daha çox enerji çəkir və daha çox qızır, buna icazə verməyən kart olduğu kimi qalır: nə baş verdiyini kodi.log deyir. Növbəti səs başlayanda qüvvəyə minir. Normal olaraq söndürülmüşb."
+msgstr "Səsi HDMI ilə TV-yə və ya resivere göndərən NVIDIA qrafik kartı üçün. Dolby TrueHD, DTS-HD və ya Dolby Digital Plus (E-AC-3) Hades onu deşifrə etmədən olduğu kimi göndərilərkən (passthrough) kartın tezlikləri ən yüksəkdə saxlanılır və səs dayananda və ya Hades bağlananda buraxılır. Səs bir neçə saniyədən bir bir anlıq kəsilirsə, əsasən şarj cihazındakı noutbukda bunu yoxlayın: kart sürətini dəyişir və audio bir neçə nümunəni itirir (onda nüvə jurnalı 'dma error' deyir). Yandırılıbsa, kart daha çox enerji çəkir və daha çox qızır, buna icazə verməyən kart olduğu kimi qalır: nə baş verdiyini kodi.log deyir. Növbəti səs başlayanda qüvvəyə minir. Normal olaraq söndürülmüş."
 
 #: system/settings/settings.xml
 #. Hades: label of setting "audiooutput.hadeslightforsound" (core #61852)
@@ -4246,7 +4246,7 @@ msgstr "Audio çıxışının displeyini yandırılmış saxla"
 #. Hades: help of setting "audiooutput.hadeslightforsound" (core #61853)
 msgctxt "#52953"
 msgid "The audio output chosen above keeps its sound while its device is there, also on another output than the picture, such as an AV receiver on its own HDMI output: that output is kept on, black, for its sound. Otherwise Hades lights only the display that shows the picture (System > Display > Monitor), and the sound goes to the audio output of that display, whatever number that output has today. Turn this on to keep the chosen output, and its display on, also while its device is off or not there: if it was off, it comes on with the next video that changes the display mode. Off by default."
-msgstr "Yuxarıda seçilən audio çıxışı cihazı olduğu müddətdə səsini saxlayır, şəkildən başqa çıxışda da, məsələn öz HDMI çıxışındakı AV resiverdə: həmin çıxış səsi üçün qara halda yandırılmış saxlanılır. Əks halda Hades yalnız şəkli göstərən displeyi yandırır (Sistem > Displey > Monitor) və səs həmin displeyin audio çıxışına gedir, o çıxışın bu gün hansı nömrəsi olsa da. Seçilən çıxışı və onun displeyini cihazı söndürülmüş və ya olmayanda da yandırılmış saxlamaq üçün bunu yandırın: söndürülmüş idisə, displey rejimini dəyişən növbəti videoda yanır. Normal olaraq söndürülmüşb."
+msgstr "Yuxarıda seçilən audio çıxışı cihazı olduğu müddətdə səsini saxlayır, şəkildən başqa çıxışda da, məsələn öz HDMI çıxışındakı AV resiverdə: həmin çıxış səsi üçün qara halda yandırılmış saxlanılır. Əks halda Hades yalnız şəkli göstərən displeyi yandırır (Sistem > Displey > Monitor) və səs həmin displeyin audio çıxışına gedir, o çıxışın bu gün hansı nömrəsi olsa da. Seçilən çıxışı və onun displeyini cihazı söndürülmüş və ya olmayanda da yandırılmış saxlamaq üçün bunu yandırın: söndürülmüş idisə, displey rejimini dəyişən növbəti videoda yanır. Normal olaraq söndürülmüş."
 
 #: system/settings/settings.xml
 #. Hades: label of setting "videoscreen.hadeshdrgmp" (core #61090)
@@ -4258,7 +4258,7 @@ msgstr "Bu Intel qrafikasında HDMI üzərindən HDR"
 #. Hades: help of setting "videoscreen.hadeshdrgmp" (core #61091)
 msgctxt "#52971"
 msgid "For experts. The HDMI port of this Intel graphics (HD and UHD 6xx) has no packet of its own to tell the TV that a picture is HDR, so Hades sends HDR10 and HLG videos as Dolby Vision to a TV that has Dolby Vision, and in SDR to one that does not. On: they go to the TV as HDR10 and HLG, with the HDR information in another packet of the graphics chip. It has been tried on one TV (an LG OLED, from an HD 630 through a passive DisplayPort to HDMI adapter), where it worked: if HDR videos then look washed out or pale, your TV does not take it, and you turn this off again. Off by default. Takes effect from the next start: Hades asks whether to restart now."
-msgstr "Mütəxəssislər üçün. Bu Intel qrafikasının (HD və UHD 6xx) HDMI portunda TV-yə şəklin HDR olduğunu bildirmək üçün öz paketi yoxdur, buna görə Hades HDR10 və HLG videolarını Dolby Vision olan TV-yə Dolby Vision kimi, olmayana isə SDR-də göndərir. Yandırılıb: onlar TV-yə HDR10 və HLG kimi, HDR məlumatı qrafik çipin başqa paketində göndərilir. Bir TV-də (LG OLED, HD 630-dan passiv DisplayPort-dan HDMI-yə adapter vasitəsilə) sınaqdan keçirilib və işləyib: HDR videoları onda solğun və ya rəngsiz görünürsə, TV-niz bunu qəbul etmir və yenidən söndürürsünüz. Normal olaraq söndürülmüşb. Növbəti başlanğıcdan qüvvəyə minir: Hades indi yenidən başlamağı soruşur."
+msgstr "Mütəxəssislər üçün. Bu Intel qrafikasının (HD və UHD 6xx) HDMI portunda TV-yə şəklin HDR olduğunu bildirmək üçün öz paketi yoxdur, buna görə Hades HDR10 və HLG videolarını Dolby Vision olan TV-yə Dolby Vision kimi, olmayana isə SDR-də göndərir. Yandırılıb: onlar TV-yə HDR10 və HLG kimi, HDR məlumatı qrafik çipin başqa paketində göndərilir. Bir TV-də (LG OLED, HD 630-dan passiv DisplayPort-dan HDMI-yə adapter vasitəsilə) sınaqdan keçirilib və işləyib: HDR videoları onda solğun və ya rəngsiz görünürsə, TV-niz bunu qəbul etmir və yenidən söndürürsünüz. Normal olaraq söndürülmüş. Növbəti başlanğıcdan qüvvəyə minir: Hades indi yenidən başlamağı soruşur."
 
 #: system/settings/settings.xml
 #. Hades: label of setting "videoscreen.hadesdvdce" (core #61092)
@@ -4270,7 +4270,7 @@ msgstr "Bu Radeon-da Dolby Vision (eksperimental)"
 #. Hades: help of setting "videoscreen.hadesdvdce" (core #61093)
 msgctxt "#52973"
 msgid "For experts. Plays Dolby Vision as Dolby Vision on this Radeon (RX 400 and 500, Vega and Radeon VII: the older display hardware of AMD). Off by default, and then Dolby Vision plays as HDR10, which works. When it is on, the next start shows test pictures for a minute or two before the menus: Hades tries the ways this card can take the picture in and keeps one that it measures exact, and if none is, Dolby Vision goes on playing as HDR10. If the picture goes black, stop the video: the menus come back, and you can turn this off here. The button \"Check the Dolby Vision output\" (LibreELEC settings > System > Check this setup) measures again what the card sends. Takes effect from the next start: Hades asks whether to restart now."
-msgstr "Mütəxəssislər üçün. Dolby Vision-u bu Radeon-da (RX 400 və 500, Vega və Radeon VII: AMD-nin köhnə displey aparatı) Dolby Vision kimi oxudur. Normal olaraq söndürülmüşb və onda Dolby Vision işləyən HDR10 kimi oxudulur. Yandırılanda növbəti başlanğıc menyulardan əvvəl bir-iki dəqiqə test şəkilləri göstərir: Hades bu kartın şəkli qəbul edə biləcəyi yolları sınayır və dəqiq ölçdüyünü saxlayır, heç biri dəqiq deyilsə, Dolby Vision HDR10 kimi oxudulmağa davam edir. Şəkil qaralsa, videonu dayandırın: menyular qayıdır və bunu burada söndürə bilərsiniz. \"Dolby Vision çıxışını yoxla\" düyməsi (LibreELEC parametrləri > Sistem > Bu quruluşu yoxla) kartın göndərdiyini yenidən ölçür. Növbəti başlanğıcdan qüvvəyə minir: Hades indi yenidən başlamağı soruşur."
+msgstr "Mütəxəssislər üçün. Dolby Vision-u bu Radeon-da (RX 400 və 500, Vega və Radeon VII: AMD-nin köhnə displey aparatı) Dolby Vision kimi oxudur. Normal olaraq söndürülmüş və onda Dolby Vision işləyən HDR10 kimi oxudulur. Yandırılanda növbəti başlanğıc menyulardan əvvəl bir-iki dəqiqə test şəkilləri göstərir: Hades bu kartın şəkli qəbul edə biləcəyi yolları sınayır və dəqiq ölçdüyünü saxlayır, heç biri dəqiq deyilsə, Dolby Vision HDR10 kimi oxudulmağa davam edir. Şəkil qaralsa, videonu dayandırın: menyular qayıdır və bunu burada söndürə bilərsiniz. \"Dolby Vision çıxışını yoxla\" düyməsi (LibreELEC parametrləri > Sistem > Bu quruluşu yoxla) kartın göndərdiyini yenidən ölçür. Növbəti başlanğıcdan qüvvəyə minir: Hades indi yenidən başlamağı soruşur."
 
 #: xbmc/windowing/gbm/BootOptions.cpp
 #. Hades: question after a kernel option of the boot menus was changed (core #61094)
@@ -4306,7 +4306,7 @@ msgstr "Bu USB-C adapteri və ya hub vasitəsilə surround səs"
 #. Hades: help of setting "audiooutput.hadespconaudio" (core #62161)
 msgctxt "#52979"
 msgid "For experts. Some USB-C hubs and DisplayPort to HDMI adapters tell the computer that the TV takes stereo sound only, even when the TV or the sound bar behind them takes more. Surround sound is then mixed down to two channels, and Dolby TrueHD and Dolby Digital Plus cannot be sent as they are. On: Hades tells the sound driver that what is behind the adapter takes PCM in 8 channels, Dolby Digital, Dolby Digital Plus and Dolby TrueHD, formats that the adapter itself does not declare. Use it only if your TV or sound bar takes them: if it does not, a film plays without sound, and you turn this off again. It acts only where the adapter declares stereo sound and nothing else, and never on a DisplayPort monitor. Off by default. Takes effect from the next start: Hades asks whether to restart now."
-msgstr "Mütəxəssislər üçün. Bəzi USB-C hublar və DisplayPort-dan HDMI-yə adapterlər, onların arxasındakı TV və ya sound bar daha çoxunu qəbul etsə belə, kompüterə TV-nin yalnız stereo səs qəbul etdiyini bildirir. Onda surround səs iki kanala endirilir və Dolby TrueHD və Dolby Digital Plus olduğu kimi göndərilə bilmir. Yandırılıb: Hades səs drayverinə adapterin arxasındakının 8 kanallı PCM, Dolby Digital, Dolby Digital Plus və Dolby TrueHD qəbul etdiyini bildirir, adapterin özünün elan etmədiyi formatları. Bunu yalnız TV-niz və ya sound bar-ınız onları qəbul edirsə istifadə edin: qəbul etmirsə, film səssiz oxudulur və siz bunu yenidən söndürürsünüz. Yalnız adapterin stereo səs və başqa heç nə elan etmədiyi yerdə təsir edir və DisplayPort monitorunda heç vaxt. Normal olaraq söndürülmüşb. Növbəti başlanğıcdan qüvvəyə minir: Hades indi yenidən başlamağı soruşur."
+msgstr "Mütəxəssislər üçün. Bəzi USB-C hublar və DisplayPort-dan HDMI-yə adapterlər, onların arxasındakı TV və ya sound bar daha çoxunu qəbul etsə belə, kompüterə TV-nin yalnız stereo səs qəbul etdiyini bildirir. Onda surround səs iki kanala endirilir və Dolby TrueHD və Dolby Digital Plus olduğu kimi göndərilə bilmir. Yandırılıb: Hades səs drayverinə adapterin arxasındakının 8 kanallı PCM, Dolby Digital, Dolby Digital Plus və Dolby TrueHD qəbul etdiyini bildirir, adapterin özünün elan etmədiyi formatları. Bunu yalnız TV-niz və ya sound bar-ınız onları qəbul edirsə istifadə edin: qəbul etmirsə, film səssiz oxudulur və siz bunu yenidən söndürürsünüz. Yalnız adapterin stereo səs və başqa heç nə elan etmədiyi yerdə təsir edir və DisplayPort monitorunda heç vaxt. Normal olaraq söndürülmüş. Növbəti başlanğıcdan qüvvəyə minir: Hades indi yenidən başlamağı soruşur."
 
 #: xbmc/video/dialogs/GUIDialogVideoSettings.cpp
 #: system/settings/settings.xml
@@ -4914,7 +4914,7 @@ msgstr "HDR displey parametrlərində söndürülüb"
 #. Hades, why the sound is decoded
 msgctxt "#52726"
 msgid "Sync playback to display is on"
-msgstr "Oxutmanı displeyə sinxronlaşdır yandırılıb"
+msgstr "İfanı displeylə sinxronlaşdır yandırılıb"
 
 #: addons/skin.estuary/xml/DialogPlayerProcessInfo.xml
 #. Hades, why the sound is decoded
@@ -4956,7 +4956,7 @@ msgstr "Bu video üçün çıxışı aşağıdakı düymə ilə və ya pleyer pa
 #. Hades, what to do
 msgctxt "#52733"
 msgid "Turn on Adjust display refresh rate in the player settings."
-msgstr "Pleyer parametrlərində Displeyin yenilənmə tezliyini tənzimlə seçimini yandırın."
+msgstr "Pleyer parametrlərində Displeyin təzələmə tezliyini tənzimlə seçimini yandırın."
 
 #: addons/skin.estuary/xml/DialogPlayerProcessInfo.xml
 #. Hades, what to do
@@ -4968,7 +4968,7 @@ msgstr "Bu TV girişinin HDR parametrini və Hades-in displey parametrlərini yo
 #. Hades, what to do
 msgctxt "#52735"
 msgid "Turn off Sync playback to display to send the sound untouched."
-msgstr "Səsi toxunulmaz göndərmək üçün Oxutmanı displeyə sinxronlaşdır seçimini söndürün."
+msgstr "Səsi toxunulmaz göndərmək üçün İfanı displeylə sinxronlaşdır seçimini söndürün."
 
 #: addons/skin.estuary/xml/DialogPlayerProcessInfo.xml
 #. Hades, what to do
@@ -4979,7 +4979,7 @@ msgstr "Sistem səhifəsinə baxın."
 #. Hades, what to do
 msgctxt "#52756"
 msgid "Adjust display refresh rate is on, but the display has no mode at the rate of this video (or the whitelist of the display settings leaves it out)."
-msgstr "Displeyin yenilənmə tezliyini tənzimlə yandırılıb, lakin displeyin bu videonun tezliyində rejimi yoxdur (və ya displey parametrlərinin ağ siyahısı onu buraxır)."
+msgstr "Displeyin təzələmə tezliyini tənzimlə yandırılıb, lakin displeyin bu videonun tezliyində rejimi yoxdur (və ya displey parametrlərinin ağ siyahısı onu buraxır)."
 
 #: addons/skin.estuary/xml/DialogPlayerProcessInfo.xml
 #. Hades, after a number: 2 more notes
@@ -5342,6 +5342,12 @@ msgstr "fərdi"
 msgctxt "#52812"
 msgid "Speakers"
 msgstr "Dinamiklər"
+
+#: addons/skin.estuary/xml/DialogPlayerProcessInfo.xml
+#. Hades, note where there are none
+msgctxt "#52815"
+msgid "The levels are shown while Hades uses the Dolby Vision of the video."
+msgstr "Səviyyələr Hades videonun Dolby Vision-unu istifadə edərkən göstərilir."
 
 #: addons/skin.estuary/xml/DialogPlayerProcessInfo.xml
 #. Hades, value: the video is decoded by the graphics card, then its interface in brackets
