@@ -30,7 +30,8 @@ set(HEADERS Actions.h
             Service.h
             SettingsList.h
             SoundCurve.h
-            Windows.h)
+            Windows.h
+            rescue/Helper.h)
 
 core_add_library(network_hadesweb)
 

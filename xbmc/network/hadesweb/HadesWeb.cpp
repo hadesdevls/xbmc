@@ -42,6 +42,7 @@
 #include "platform/linux/DBusMessage.h"
 #include "platform/linux/DBusUtil.h"
 #include "pvr/channels/PVRChannel.h"
+#include "rescue/Helper.h"
 #include "settings/Settings.h"
 #include "settings/SettingsComponent.h"
 #include "threads/Event.h"
@@ -574,6 +575,18 @@ void CHadesWeb::Log(const std::string& line)
 
 void CHadesWeb::Carry(uint64_t ticket, Level level, const Order& order)
 {
+  // (here, and not on the application thread: it is for a Kodi that does not move either)
+  if (order.op == Op::RESTART_KODI || order.op == Op::START_CLEAN)
+  {
+    // Who may restart the PC may restart Kodi while it answers, as in the menu of the TV; the others, once it does not
+    if (!May(level, Op::RESTART))
+      return Done(ticket, Result::LEVEL);
+    CLog::Log(LOGINFO, "Hades in the browser: {} asked for from the phone \"{}\"",
+              order.op == Op::RESTART_KODI ? "Kodi started again," : order.number ? "a start with everything as it comes," : "the way back from it,",
+              order.by);
+    const bool clean = order.op == Op::START_CLEAN && order.number;
+    return Done(ticket, HELPER::Do(clean ? HELPER::CLEAN : HELPER::RESTART_KODI) ? Result::DONE : Result::NOTHING);
+  }
   OnApplication([this, ticket, level, order] { Perform(ticket, level, order); });
 }
 

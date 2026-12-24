@@ -166,12 +166,14 @@ enum class Op : uint8_t
   KEY_ADD = 185, //!< its name and what it may do: with a yes at the TV
   KEY_OUT = 186,
 
-  // a screen with no picture
+  // a screen with no picture, also from the program that answers when Kodi does not (rescue/Rescue.cpp)
   SCREEN = 187, //!< what there is to know of the screens, and what is sent to the one in use
   SCREEN_LAST = 188, //!< the signal that somebody saw last
   SCREEN_LINK = 189, //!< the output off and on again, as when the cable is taken out and put back
   SCREEN_OTHER = 190, //!< the picture on the other screen that is connected
   SCREEN_SEEN = 191, //!< whether the picture is seen: 1 yes, 0 no; it answers what the TV asks of that too
+  RESTART_KODI = 192, //!< Kodi alone, also when it does not answer
+  START_CLEAN = 193, //!< 1 the PC again, with Kodi as it comes and what there is kept aside; 0 back to it
 };
 
 enum class Arg : uint8_t
@@ -328,6 +330,8 @@ inline constexpr std::array RULES{
     Rule{Op::SCREEN_LINK, Level::REMOTE, Arg::NONE, Needs::NOTHING},
     Rule{Op::SCREEN_OTHER, Level::PICTURE, Arg::NONE, Needs::NOTHING},
     Rule{Op::SCREEN_SEEN, Level::PICTURE, Arg::NUMBER, Needs::NOTHING, 0, 1},
+    Rule{Op::RESTART_KODI, Level::REMOTE, Arg::NONE, Needs::NOTHING},
+    Rule{Op::START_CLEAN, Level::ADMINISTER, Arg::NUMBER, Needs::NOTHING, 0, 1},
 };
 
 inline const Rule* FindRule(uint8_t op)
