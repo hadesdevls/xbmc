@@ -4627,19 +4627,19 @@ dvbridge_hdr10_mapping CWinSystemGbmGLESContext::TakeDVConversionMapping(
     if (mapping.enabled && mapping.target == DVBRIDGE_HDR10_TARGET_SDR && plain)
       CLog::Log(LOGINFO,
                 "DVBridge: an HDR picture (HDR10 or HLG) is mapped to an output that takes no HDR: "
-                "to its SDR signal (BT.709, the BT.1886 EOTF, its white at {} cd/m2 of the "
-                "source), with the BT.2390 curve, guided by the stream's HDR10 metadata; the "
-                "colours of the source within {} (the tone mapping method of a reference display)",
-                mapping.peak,
+                "to its SDR signal (BT.709, {}, its white at {} cd/m2 of the source), with the "
+                "BT.2390 curve, guided by the stream's HDR10 metadata; the colours of the source "
+                "within {} (the tone mapping method of a reference display)",
+                mapping.gamma22 ? "a pure 2.2 power as its EOTF" : "the BT.1886 EOTF", mapping.peak,
                 mapping.source_known ? "the gamut of its mastering display"
                                      : "BT.2020 (its mastering display is not known)");
     else if (mapping.enabled && mapping.target == DVBRIDGE_HDR10_TARGET_SDR)
       CLog::Log(LOGINFO,
                 "DVBridge: Dolby Vision is rebuilt and mapped to an output that takes no HDR10: to "
-                "its SDR signal (BT.709, the BT.1886 EOTF, its white at {} cd/m2 of the source), "
-                "with the BT.2390 curve, guided by each scene's level 1 metadata; the colours of "
-                "the source within {}",
-                mapping.peak,
+                "its SDR signal (BT.709, {}, its white at {} cd/m2 of the source), with the "
+                "BT.2390 curve, guided by each scene's level 1 metadata; the colours of the source "
+                "within {}",
+                mapping.gamma22 ? "a pure 2.2 power as its EOTF" : "the BT.1886 EOTF", mapping.peak,
                 mapping.source_known ? "the gamut of its mastering display"
                                      : "BT.2020 (its mastering display is not known)");
     else if (mapping.enabled)
@@ -4651,12 +4651,17 @@ dvbridge_hdr10_mapping CWinSystemGbmGLESContext::TakeDVConversionMapping(
                 mapping.curve == DVBRIDGE_HDR10_CURVE_BT2390 ? "BT.2390" : "spline",
                 mapping.source_known ? "the gamut of its mastering display"
                                      : "BT.2020 (its mastering display is not known)");
-    if (mapping.enabled && mapping.trims)
-      CLog::Log(LOGINFO,
-                "DVBridge: the trim pass (level 2) of the metadata is applied to pictures mapped "
-                "to a display of {} cd/m2 where a block of its metadata is for that peak (SMPTE ST "
-                "2094-10, ETSI TS 103 572); videoscreen.hadesdvnotrims turns it off",
-                mapping.peak);
+    // (Hades: and the trim pass of the metadata of a picture of Dolby Vision that is mapped; the
+    // picture sent as mastered is told only where it is not mapped)
+    if (mapping.enabled)
+    {
+      if (mapping.trims && !plain)
+        CLog::Log(LOGINFO,
+                  "DVBridge: the trim pass (level 2) of the metadata is applied to pictures "
+                  "mapped to a display of {} cd/m2 where a block of its metadata is for that peak "
+                  "(SMPTE ST 2094-10, ETSI TS 103 572); videoscreen.hadesdvnotrims turns it off",
+                  mapping.peak);
+    }
     else if (m_dvConvertMappingSet)
       CLog::Log(LOGINFO, "DVBridge: Dolby Vision as HDR10 is sent as mastered, not mapped");
   }
