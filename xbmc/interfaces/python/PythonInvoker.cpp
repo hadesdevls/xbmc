@@ -18,6 +18,7 @@
 #include "addons/AddonManager.h"
 #include "addons/addoninfo/AddonInfo.h"
 #include "addons/addoninfo/AddonType.h"
+#include "application/FrameMoveGuardLock.h"
 #include "dialogs/GUIDialogKaiToast.h"
 #include "filesystem/SpecialProtocol.h"
 #include "guilib/GUIComponent.h"
@@ -502,8 +503,17 @@ bool CPythonInvoker::stop(bool abort)
       lock.unlock();
 
     XbmcThreads::EndTime<> timeout(PYTHON_SCRIPT_TIMEOUT);
+    // Hades: on the main thread, other threads get into the interface while it waits (only while
+    // it waits: it runs its messages below with the interface held again). A script that is
+    // waiting for the interface (XBMCAddonUtils::GuiLock, CFrameMoveGuardLock) gets in, returns,
+    // and sees the stop, rather than after the 5 s and then with SystemExit raised in it.
+    const auto stopped = [this]
+    {
+      const CFrameMoveGuardExit letOthersIn;
+      return m_stoppedEvent.Wait(15ms);
+    };
     // no script can stop without the GIL
-    while (!python.IsGilLost() && !m_stoppedEvent.Wait(15ms))
+    while (!python.IsGilLost() && !stopped())
     {
       if (timeout.IsTimePast())
       {
