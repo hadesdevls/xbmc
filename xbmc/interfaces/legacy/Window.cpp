@@ -8,6 +8,7 @@
 
 #include "Window.h"
 
+#include "AddonUtils.h"
 #include "CallbackHandler.h"
 #include "ServiceBroker.h"
 #include "WindowException.h"
@@ -241,29 +242,45 @@ namespace XBMCAddon
         iOldWindowId = ACTIVE_WINDOW;
     }
 
-    // Internal helper method
-    /* Searches for a control in Window->vecControls
-     * If we can't find any but the window has the controlId (in case of a not python window)
-     * we create a new control with basic functionality
-     */
-    Control* Window::GetControlById(int iControlId, CCriticalSection* gc)
+    Control* Window::GetControlById(std::optional<int> requestedId)
     {
       XBMC_TRACE;
 
-      // find in window vector first!!!
-      // this saves us from creating a complete new control
-      std::vector<AddonClass::Ref<Control> >::iterator it = vecControls.begin();
-      while (it != vecControls.end())
+      // A missing ID means the control with focus. Read the focus and the cache under
+      // the same lock, including when another thread filled the cache while we waited.
+      const auto controlId = [&]() -> int
       {
-        AddonClass::Ref<Control> control = (*it);
-        if (control->iControlId == iControlId)
+        if (requestedId)
+          return *requestedId;
+        const int id = ref(window)->GetFocusedControlID();
+        if (id == -1)
+          throw WindowException("No control in this window has focus");
+        return id;
+      };
+      const auto cached = [&](int id) -> Control*
+      {
+        for (const auto& control : vecControls)
         {
-          return control.get();
-        } else ++it;
+          if (control->iControlId == id)
+            return control.get();
+        }
+        return nullptr;
+      };
+
+      // A cache hit needs no frame move guard. Drop the graphics context before
+      // waiting for the guard: the application takes them in the opposite order.
+      {
+        SingleLockWithDelayGuard lock(CServiceBroker::GetWinSystem()->GetGfxContext(), languageHook);
+        if (Control* control = cached(controlId()))
+          return control;
       }
 
-      // lock xbmc GUI before accessing data from it
-      MaybeLock lock(gc);
+      // Wrapping a control can resolve skin defaults (including a list's spin
+      // control) and evaluate navigation conditions. Both may take the guard.
+      const XBMCAddonUtils::GuiLock lock(languageHook, false);
+      const int iControlId = controlId();
+      if (Control* control = cached(iControlId))
+        return control;
 
       // check if control exists
       CGUIControl* pGUIControl = ref(window)->GetControl(iControlId);
@@ -454,17 +471,17 @@ namespace XBMCAddon
         {
           int iControl=message.GetSenderId();
           AddonClass::Ref<Control> inf;
-          // find python control object with same iControl
-          std::vector<AddonClass::Ref<Control> >::iterator it = vecControls.begin();
-          while (it != vecControls.end())
+          // Keep the reference, but let go of the graphics context before the callback.
           {
-            AddonClass::Ref<Control> pControl = (*it);
-            if (pControl->iControlId == iControl)
+            std::unique_lock lock(CServiceBroker::GetWinSystem()->GetGfxContext());
+            for (const auto& control : vecControls)
             {
-              inf = pControl.get();
-              break;
+              if (control->iControlId == iControl)
+              {
+                inf = control;
+                break;
+              }
             }
-            ++it;
           }
 
           // did we find our control?
@@ -523,13 +540,7 @@ namespace XBMCAddon
     Control* Window::getFocus()
     {
       XBMC_TRACE;
-      SingleLockWithDelayGuard gslock(CServiceBroker::GetWinSystem()->GetGfxContext(),languageHook);
-
-      int iControlId = ref(window)->GetFocusedControlID();
-      if(iControlId == -1)
-        throw WindowException("No control in this window has focus");
-      // Since I'm already holding the lock there's no reason to give it to GetFocusedControlID
-      return GetControlById(iControlId,NULL);
+      return GetControlById(std::nullopt);
     }
 
     long Window::getFocusId()
@@ -546,10 +557,10 @@ namespace XBMCAddon
     {
       XBMC_TRACE;
       DelayedCallGuard dg(languageHook);
-      doRemoveControl(pControl,&CServiceBroker::GetWinSystem()->GetGfxContext(),true);
+      doRemoveControl(pControl, true);
     }
 
-    void Window::doRemoveControl(Control* pControl, CCriticalSection* gcontext, bool wait)
+    void Window::doRemoveControl(Control* pControl, bool wait)
     {
       XBMC_TRACE;
       // type checking, object should be of type Control
@@ -557,7 +568,7 @@ namespace XBMCAddon
         throw WindowException("Object should be of type Control");
 
       {
-        MaybeLock mlock(gcontext);
+        std::unique_lock lock(CServiceBroker::GetWinSystem()->GetGfxContext());
         if(!ref(window)->GetControl(pControl->iControlId))
           throw WindowException("Control does not exist in window");
       }
@@ -566,7 +577,8 @@ namespace XBMCAddon
       msg.SetPointer(pControl->pGUIControl);
       CServiceBroker::GetAppMessenger()->SendGUIMessage(msg, iWindowId, wait);
 
-      // delete control from vecControls in window object
+      // Protect the cache for single and batch removals, without holding it across a wait.
+      std::unique_lock lock(CServiceBroker::GetWinSystem()->GetGfxContext());
       std::vector<AddonClass::Ref<Control>>::iterator it = vecControls.begin();
       while (it != vecControls.end())
       {
@@ -593,7 +605,7 @@ namespace XBMCAddon
       DelayedCallGuard dg(languageHook);
       int count = 1; int size = pControls.size();
       for (std::vector<Control*>::iterator iter = pControls.begin(); iter != pControls.end(); count++, ++iter)
-        doRemoveControl(*iter,NULL, count == size);
+        doRemoveControl(*iter, count == size);
     }
 
     long Window::getHeight()
@@ -750,7 +762,10 @@ namespace XBMCAddon
       pControl->pGUIControl->SetAction(ACTION_MOVE_RIGHT, CGUIAction(pControl->iControlRight));
 
       // add control to list and allocate resources for the control
-      vecControls.emplace_back(pControl);
+      {
+        MaybeLock lock(gcontext);
+        vecControls.emplace_back(pControl);
+      }
       pControl->pGUIControl->AllocResources();
 
       // This calls the CGUIWindow parent class to do the final add
@@ -771,8 +786,7 @@ namespace XBMCAddon
     Control* Window::getControl(int iControlId)
     {
       XBMC_TRACE;
-      DelayedCallGuard dg(languageHook);
-      return GetControlById(iControlId,&CServiceBroker::GetWinSystem()->GetGfxContext());
+      return GetControlById(iControlId);
     }
 
     void Action::setFromCAction(const CAction& action)
