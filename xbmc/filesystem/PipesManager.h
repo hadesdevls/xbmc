@@ -15,6 +15,7 @@
 #include "threads/Event.h"
 #include "utils/RingBuffer.h"
 
+#include <atomic>
 #include <map>
 #include <string>
 #include <vector>
@@ -51,8 +52,14 @@ class Pipe
      *
      * In the case where nWaitMillis is provided block for that number
      * of milliseconds instead.
+     *
+     * Hades: a wait for data also ends, with -1, once abort is true (the reader's
+     * IOControl::READ_ABORT: a player that closes), as the writer may send nothing for long.
      */
-    int  Read(char *buf, int nMaxSize, int nWaitMillis = -1);
+    int Read(char* buf,
+             int nMaxSize,
+             int nWaitMillis = -1,
+             const std::atomic<bool>* abort = nullptr);
 
     /**
      * Write into the Pipe from the buffer the num of bytes asked for

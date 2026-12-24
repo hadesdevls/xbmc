@@ -90,9 +90,12 @@ bool CDVDInputStreamFile::Open()
   // Hades: for a player, a read or a seek that waits for data of the cache (a network source that
   // sends nothing) ends when the player closes (Abort()), instead of after up to 10 s, or for as
   // long as the source takes to seek. A file without a cache, or a cache-less source, ignores it.
+  // A player that does not retry its reads (PAPlayer) gives its own flag (SetReadAbort()).
   if (m_retryReads)
     m_pFile->IoControl(IOControl::READ_ABORT,
                        const_cast<std::atomic<bool>*>(m_retryAbort ? m_retryAbort : &m_aborted));
+  else if (m_readAbort)
+    m_pFile->IoControl(IOControl::READ_ABORT, const_cast<std::atomic<bool>*>(m_readAbort));
 
   if (m_pFile->GetImplementation() && (content.empty() || content == "application/octet-stream"))
     m_content = m_pFile->GetImplementation()->GetProperty(XFILE::FileProperty::CONTENT_TYPE);

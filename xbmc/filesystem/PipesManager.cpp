@@ -86,7 +86,7 @@ void Pipe::Flush()
   CheckStatus();
 }
 
-int  Pipe::Read(char *buf, int nMaxSize, int nWaitMillis)
+int Pipe::Read(char* buf, int nMaxSize, int nWaitMillis, const std::atomic<bool>* abort)
 {
   std::unique_lock lock(m_lock);
 
@@ -122,8 +122,18 @@ int  Pipe::Read(char *buf, int nMaxSize, int nWaitMillis)
     if (nMillisLeft < 0ms)
       nMillisLeft = 300000ms; // arbitrary. 5 min.
 
+    // Hades: the reader may stop waiting (abort): a player that closes while the writer sends
+    // nothing (an AirTunes session that has sent no audio yet, or has paused) would otherwise wait
+    // here for up to 5 minutes, and the application thread with it (PAPlayer::CloseFile()).
+    bool bAborted = false;
     do
     {
+      if (abort && abort->load())
+      {
+        bAborted = true;
+        break;
+      }
+
       for (size_t l=0; l<m_listeners.size(); l++)
         m_listeners[l]->OnPipeUnderFlow();
 
@@ -143,6 +153,8 @@ int  Pipe::Read(char *buf, int nMaxSize, int nWaitMillis)
       m_buffer.ReadData(buf, nToRead);
       nResult = nToRead;
     }
+    else if (bAborted)
+      nResult = -1; // not the end of the stream (0): the reader gave up
   }
 
   CheckStatus();

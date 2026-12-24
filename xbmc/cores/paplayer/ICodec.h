@@ -13,6 +13,7 @@
 #include "filesystem/File.h"
 #include "music/tags/MusicInfoTag.h"
 
+#include <atomic>
 #include <string>
 
 #define READ_EOF      -1
@@ -43,6 +44,13 @@ public:
   // 2.  Load the file (or at least attempt to load it)
   // 3.  Fill in the m_TotalTime, m_SampleRate, m_BitsPerSample and m_Channels parameters.
   virtual bool Init(const CFileItem &file, unsigned int filecache)=0;
+
+  /*!
+   * \brief Hades: called before Init() by a player. A read of the codec that waits for its source
+   *        ends when abort is true (IOControl::READ_ABORT): the player sets it when it closes. A
+   *        codec that does not read through such a file ignores it.
+   */
+  virtual void SetReadAbort([[maybe_unused]] const std::atomic<bool>* abort) {}
 
   virtual bool CanSeek() {return true;}
 
