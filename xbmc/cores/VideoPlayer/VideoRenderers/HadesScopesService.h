@@ -8,6 +8,7 @@
 
 #pragma once
 
+#include "HadesScopesFrames.h"
 #include "HadesScopesNumbers.h"
 
 #include <array>
@@ -131,9 +132,15 @@ bool IsOpenAfar();
 //! The next passes give the picture small too, for a few seconds
 void AskPicture();
 
+//! The light of each picture (HadesScopesFrames.h) is kept from now on, for a few seconds
+void AskLastPictures();
+//! Those of the last so many seconds, as CLastPictures::Coded() has them, and the time of the first; false: none
+bool TakeLastPictures(double last, double& from, std::vector<uint8_t>& coded);
+
 //! What is seen from afar
 struct Afar
 {
+  double seconds = -1.0; //!< the time in the video of the picture that was measured, or less than 0
   uint64_t generation = 0;
   //! what it is of, without the pictures of the graphs (Shown::histogram, waveform, chart, history, marks: empty)
   Shown shown;

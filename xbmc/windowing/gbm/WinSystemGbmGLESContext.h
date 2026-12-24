@@ -68,6 +68,7 @@
 #include "PresentLag.h"
 #include "cores/VideoPlayer/Interface/TimingConstants.h"
 #include "cores/VideoPlayer/VideoRenderers/DVBridgeGLES.h"
+#include "cores/VideoPlayer/VideoRenderers/HadesScopesFrames.h"
 #include "cores/VideoPlayer/VideoRenderers/PictureExtras.h"
 #include "cores/VideoPlayer/DVDCodecs/Video/DVPlaybackPolicy.h"
 #include "cores/VideoPlayer/VideoRenderers/UpscalerChoice.h"
@@ -654,6 +655,8 @@ public:
     std::vector<float> other; //!< as in a film of another peak
     std::vector<std::vector<float>> profiles; //!< with what each of them sets of the mapping; empty: it cannot be worked out
   };
+  //! What the curve had of the last picture that was mapped, once (HADES_SCOPES::CLastPictures); none: none is mapped
+  std::optional<HADES_SCOPES::CurveLight> LightOfCurve();
   //! \param film the greys; \param ofPeak 0, or the other peak; none: Hades maps no picture now
   std::optional<HandCurves> HandLines(const std::vector<float>& film, float ofPeak,
                                       const std::vector<KODI::SETTINGS::PROFILES::Profile>& profiles) const;
@@ -1548,6 +1551,7 @@ private:
   std::atomic<unsigned int> m_handChanges{1}; //!< PictureByHandChanged()
   std::atomic<bool> m_handColourOut{false}; //!< HandColourTooSlow(), until the renderer is configured again
   unsigned int m_handHdr10 = 0; //!< the video whose light is that of HDR10's static metadata (FilmPeakInto())
+  float m_sceneOwnLight = -1.0f; //!< the brightest of the picture presented now, PQ (SceneOf(), LightOfCurve())
   unsigned int m_handMeasured = 0; //!< ... and the one whose scenes are measured (SceneOf())
   std::atomic<int64_t> m_lutHalfUntil{0}; //!< ShowLutHalf(): the steady clock's
   std::string m_lutTold;

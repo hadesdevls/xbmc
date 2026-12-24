@@ -92,7 +92,7 @@ if(ENABLE_DVBRIDGE)
                       UpscalerChoice.h)
   # Hades: the video analyser (HadesScopesService.h), OpenGL ES 3.1 compute on the same platform
   list(APPEND SOURCES HadesScopesGL.cpp HadesScopesService.cpp)
-  list(APPEND HEADERS HadesScopes.h HadesScopesBars.h HadesScopesGL.h HadesScopesInput.h HadesScopesNumbers.h
+  list(APPEND HEADERS HadesScopes.h HadesScopesBars.h HadesScopesFrames.h HadesScopesGL.h HadesScopesInput.h HadesScopesNumbers.h
               HadesScopesService.h)
 endif()
 

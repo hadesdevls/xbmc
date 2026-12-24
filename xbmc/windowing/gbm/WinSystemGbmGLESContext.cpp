@@ -88,6 +88,7 @@ extern "C"
 #include <libavutil/pixfmt.h>
 #include <libswresample/swresample.h>
 #ifdef HAVE_DVBRIDGE
+#include "dvbridge_colorimetry.h"
 #include "dvbridge_dvplus.h"
 #include "dvbridge_dvplus_gl.h"
 #include "dvbridge_hdr10plus.h"
@@ -8189,6 +8190,28 @@ std::array<CWinSystemGbmGLESContext::HandTold, BY_HAND::PARTS> CWinSystemGbmGLES
   return told;
 }
 
+std::optional<HADES_SCOPES::CurveLight> CWinSystemGbmGLESContext::LightOfCurve()
+{
+  using KODI::SETTINGS::PROFILES::COMPARE::Route;
+  const float own = std::exchange(m_sceneOwnLight, -1.0f);
+  const Route route = PictureProfileRoute();
+  const bool plain = route == Route::HDR_AS_SDR || route == Route::HDR10_ADAPTED;
+  if (!plain && route != Route::DV_LOW_LATENCY && route != Route::DV_AS_SDR && route != Route::DV_AS_HDR10)
+    return {};
+  const auto* bridge = route == Route::DV_LOW_LATENCY ? m_dvBridge.get() : m_dvConvertBridge.get();
+  HADES_SCOPES::CurveLight light;
+  if (plain && own >= 0.0f)
+    light.film = static_cast<float>(dvbridge_pq_nits(static_cast<double>(own)));
+  dvbridge_curve of{};
+  std::vector<float> shown;
+  if (!bridge || !bridge->Curve(nullptr, 0.0f, {std::max(light.film, 0.0f)}, shown, &of))
+    return {};
+  if (light.film >= 0.0f)
+    light.shown = shown.front();
+  light.counted = of.brightest;
+  return light;
+}
+
 std::optional<CWinSystemGbmGLESContext::HandCurves> CWinSystemGbmGLESContext::HandLines(
     const std::vector<float>& film, float ofPeak, const std::vector<KODI::SETTINGS::PROFILES::Profile>& profiles) const
 {
@@ -8844,6 +8867,7 @@ void CWinSystemGbmGLESContext::SceneOf(const CDVBridgeGLES::Layer& layer, dvbrid
                        "measured of it (videoscreen.hadesburntsubs); said once for this video");
   const FilmByHand& film = FilmNow(layer.video);
   now.own_max_pq = l1.own_max_pq;
+  m_sceneOwnLight = l1.own_light;
   now.rise = film.speeds.rise;
   now.fall = film.speeds.fall;
   now.seconds = static_cast<float>(since / DVD_TIME_BASE);

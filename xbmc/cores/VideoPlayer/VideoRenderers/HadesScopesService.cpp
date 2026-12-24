@@ -326,7 +326,7 @@ private:
     s.videoY2 = c.y2;
     s.place = c.place;
     if (m_for & AFAR)
-      TellAfar(p, s, epoch);
+      TellAfar(p, s, c.seconds, epoch);
     if (!(m_for & DIALOG))
       return;
     const int limitCode = c.output.transfer == Transfer::PQ && c.limitNits > 0.0
@@ -362,10 +362,11 @@ private:
   }
 
   //! What somebody afar looks at: numbers, and the picture where this pass brought it
-  void TellAfar(const Pass& p, const Shown& s, uint64_t epoch)
+  void TellAfar(const Pass& p, const Shown& s, double seconds, uint64_t epoch)
   {
     Afar afar;
     afar.shown = s;
+    afar.seconds = seconds;
     const uint32_t* out = p.outputCounts.data();
     afar.numbers.wave = WaveNumbers(out, WAVE_PLANES);
     afar.numbers.histogram = HistogramNumbers(out);
@@ -411,6 +412,10 @@ struct Service
   std::atomic<int64_t> pictureAsked{INT64_MIN / 2}; //!< AskPicture(): when
   bool pictureLast = false; //!< the last pass gave it: one of two does, where the passes are for the dialog too
   bool pictureNow = false; //!< this frame's does
+  std::atomic<int64_t> lastAsked{INT64_MIN / 2}; //!< AskLastPictures(): when
+  std::mutex lastLock;
+  CLastPictures last; //!< (lastLock)
+  uint64_t lastSerial = 0; //!< of the last picture that went into it
   std::unique_ptr<CEngine> engine; //!< made on the render thread, at its first frame open
   bool failed = false;
   std::string why;
@@ -448,6 +453,11 @@ struct Service
     // from before this transition can supply a matching context.
     contexts.clear();
     drawer.Say(state, reason);
+    // (the light of the last pictures is not measured: it goes on while the measuring rests for the film's sake)
+    if (state == State::STOPPED)
+      return;
+    const std::lock_guard lock(lastLock);
+    last.Clear();
   }
 
   // A seek can leave the last picture on screen until a new frame is ready. Clear the
@@ -569,6 +579,22 @@ bool MeasureIn(Service& s, const InputSource& in, const Signal& signal, bool com
   const int density = std::min(s.cadence.Density(), MaxDensityFor(in.x1 - in.x0));
   return s.engine->MeasureInput(
       in, ParamsOf(signal, density, RowsFor(density, in.x1 - in.x0, in.y1 - in.y0), 0.0), compare);
+}
+
+//! The light of the picture that was just drawn, once each, while somebody looks at them one by one
+void KeepLight(Service& s, CWinSystemBase& ws, uint64_t serial, double seconds)
+{
+#ifdef HAVE_DVBRIDGE
+  if (NowUs() - s.lastAsked > PICTURE_ASKED_US || serial == s.lastSerial || seconds < 0.0)
+    return;
+  s.lastSerial = serial;
+  if (auto* gbm = dynamic_cast<KODI::WINDOWING::GBM::CWinSystemGbmGLESContext*>(&ws))
+    if (const auto light = gbm->LightOfCurve())
+    {
+      const std::lock_guard lock(s.lastLock);
+      s.last.Add(seconds, *light);
+    }
+#endif
 }
 
 Signal OutputSignal(CWinSystemBase& ws, double& limitNits)
@@ -693,6 +719,20 @@ void AskPicture()
   Get().pictureAsked = NowUs();
 }
 
+void AskLastPictures()
+{
+  Get().lastAsked = NowUs();
+}
+
+bool TakeLastPictures(double last, double& from, std::vector<uint8_t>& coded)
+{
+  Service& s = Get();
+  const std::lock_guard lock(s.lastLock);
+  from = s.last.From(last);
+  coded = s.last.Coded(last);
+  return !coded.empty();
+}
+
 bool TakeAfar(Afar& afar, uint64_t generation)
 {
   return Get().drawer.TakeAfar(afar, generation);
@@ -805,6 +845,7 @@ void TapOutput(CBaseRenderer& renderer, uint64_t serial, uint64_t boundary, doub
     EndFrame(s);
     return;
   }
+  KeepLight(s, *ws, serial, seconds);
   if (!Decide(s))
   {
     s.engine->Abandon();
