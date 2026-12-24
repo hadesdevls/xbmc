@@ -8506,6 +8506,26 @@ msgctxt "#60804"
 msgid "Use the folder setting or automatic selection"
 msgstr "Користи ја поставката на папката или автоматски избор"
 
+#: xbmc/settings/HadesProfilesKodi.cpp
+msgctxt "#60805"
+msgid "Copy peak brightness"
+msgstr "Копирај ја максималната осветленост"
+
+#: xbmc/settings/HadesProfilesKodi.cpp
+msgctxt "#60806"
+msgid "Copy peak brightness from"
+msgstr "Копирај ја максималната осветленост од"
+
+#: xbmc/settings/HadesProfilesKodi.cpp
+msgctxt "#60807"
+msgid "Copy peak brightness to"
+msgstr "Копирај ја максималната осветленост во"
+
+#: xbmc/settings/HadesProfilesKodi.cpp
+msgctxt "#60808"
+msgid "Change {0} from {1} to {2}? The output mode stays the same."
+msgstr "Да се смени {0} од {1} на {2}? Режимот на излез останува ист."
+
 #~ msgctxt "#31112"
 #~ msgid "Toggle audio stream"
 #~ msgstr "Промени аудио стрим"

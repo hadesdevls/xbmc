@@ -8513,6 +8513,26 @@ msgctxt "#60804"
 msgid "Use the folder setting or automatic selection"
 msgstr "استفاده از تنظیم پوشه یا انتخاب خودکار"
 
+#: xbmc/settings/HadesProfilesKodi.cpp
+msgctxt "#60805"
+msgid "Copy peak brightness"
+msgstr "کپی حداکثر روشنایی"
+
+#: xbmc/settings/HadesProfilesKodi.cpp
+msgctxt "#60806"
+msgid "Copy peak brightness from"
+msgstr "کپی حداکثر روشنایی از"
+
+#: xbmc/settings/HadesProfilesKodi.cpp
+msgctxt "#60807"
+msgid "Copy peak brightness to"
+msgstr "کپی حداکثر روشنایی به"
+
+#: xbmc/settings/HadesProfilesKodi.cpp
+msgctxt "#60808"
+msgid "Change {0} from {1} to {2}? The output mode stays the same."
+msgstr "آیا {0} از {1} به {2} تغییر کند؟ حالت خروجی تغییری نمی‌کند."
+
 #~ msgctxt "#31149"
 #~ msgid "Select genre fanart pack"
 #~ msgstr "گزینش بستهٔ هنر هواداری سبک"

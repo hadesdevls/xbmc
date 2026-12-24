@@ -8502,6 +8502,26 @@ msgctxt "#60804"
 msgid "Use the folder setting or automatic selection"
 msgstr "Bruk mappeinnstillingen eller automatisk valg"
 
+#: xbmc/settings/HadesProfilesKodi.cpp
+msgctxt "#60805"
+msgid "Copy peak brightness"
+msgstr "Kopier maksimal lysstyrke"
+
+#: xbmc/settings/HadesProfilesKodi.cpp
+msgctxt "#60806"
+msgid "Copy peak brightness from"
+msgstr "Kopier maksimal lysstyrke fra"
+
+#: xbmc/settings/HadesProfilesKodi.cpp
+msgctxt "#60807"
+msgid "Copy peak brightness to"
+msgstr "Kopier maksimal lysstyrke til"
+
+#: xbmc/settings/HadesProfilesKodi.cpp
+msgctxt "#60808"
+msgid "Change {0} from {1} to {2}? The output mode stays the same."
+msgstr "Vil du endre {0} fra {1} til {2}? Utgangsmodusen forblir den samme."
+
 #~ msgctxt "#31025"
 #~ msgid "No favourites found. You can add any item from media views to this list by using the context menu."
 #~ msgstr "Ingen favoritter funnet. Du kan legge til artikler fra medialisten til denne listen ved å bruke hurtigmenyen."

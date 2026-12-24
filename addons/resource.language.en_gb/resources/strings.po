@@ -30757,6 +30757,26 @@ msgctxt "#60804"
 msgid "Use the folder setting or automatic selection"
 msgstr ""
 
+#: xbmc/settings/HadesProfilesKodi.cpp
+msgctxt "#60805"
+msgid "Copy peak brightness"
+msgstr ""
+
+#: xbmc/settings/HadesProfilesKodi.cpp
+msgctxt "#60806"
+msgid "Copy peak brightness from"
+msgstr ""
+
+#: xbmc/settings/HadesProfilesKodi.cpp
+msgctxt "#60807"
+msgid "Copy peak brightness to"
+msgstr ""
+
+#: xbmc/settings/HadesProfilesKodi.cpp
+msgctxt "#60808"
+msgid "Change {0} from {1} to {2}? The output mode stays the same."
+msgstr ""
+
 #. Hades: display settings and playback information
 msgctxt "#60713"
 msgid "Test interrupted. The previous result is unchanged."

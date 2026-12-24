@@ -8508,6 +8508,26 @@ msgctxt "#60804"
 msgid "Use the folder setting or automatic selection"
 msgstr "የአቃፊውን ቅንብር ይጠቀሙ ወይም በራስ ሰር ይምረጡ"
 
+#: xbmc/settings/HadesProfilesKodi.cpp
+msgctxt "#60805"
+msgid "Copy peak brightness"
+msgstr "ከፍተኛውን ብሩህነት ቅዳ"
+
+#: xbmc/settings/HadesProfilesKodi.cpp
+msgctxt "#60806"
+msgid "Copy peak brightness from"
+msgstr "ከፍተኛው ብሩህነት የሚቀዳበት ምንጭ"
+
+#: xbmc/settings/HadesProfilesKodi.cpp
+msgctxt "#60807"
+msgid "Copy peak brightness to"
+msgstr "ከፍተኛው ብሩህነት የሚቀዳለት መድረሻ"
+
+#: xbmc/settings/HadesProfilesKodi.cpp
+msgctxt "#60808"
+msgid "Change {0} from {1} to {2}? The output mode stays the same."
+msgstr "{0} ከ{1} ወደ {2} ይቀየር? የውጤት ሁነታው አይቀየርም።"
+
 #~ msgctxt "#31137"
 #~ msgid "PVR info"
 #~ msgstr "የ PVR መረጃ"

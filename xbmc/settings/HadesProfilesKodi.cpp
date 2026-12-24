@@ -1147,6 +1147,102 @@ void UndoImport(const Editor& editor, std::vector<Profile>& profiles)
   }
 }
 
+// Only the three manual display peaks use the same scale. The HDR10 metadata limit,
+// SDR white and GUI brightness describe different things, even if the numbers fit.
+struct DisplayPeak
+{
+  std::string id;
+  int nits;
+};
+
+std::optional<int> SavedPeak(const CSettings& settings, const std::string& id)
+{
+  const auto setting = settings.GetSetting(id);
+  if (!setting || setting->GetId() != id || setting->GetType() != SettingType::Integer ||
+      !setting->MeetsRequirements() || !setting->IsVisible())
+    return std::nullopt;
+  const auto number = std::static_pointer_cast<CSettingInt>(setting);
+  const int value = number->GetValue();
+  if (number->GetMinimum() != 40 || number->GetMaximum() != 4000 || number->GetStep() != 10 ||
+      !number->GetTranslatableOptions().empty() || !ValidFor(settings, id, value))
+    return std::nullopt;
+  return value;
+}
+
+std::vector<DisplayPeak> PeaksToCopy(const CSettings& settings)
+{
+  std::vector<DisplayPeak> peaks;
+  for (const char* id : {CSettings::SETTING_VIDEOSCREEN_HADESDVLLPEAK,
+                         CSettings::SETTING_VIDEOSCREEN_HADESDVCM40PEAK,
+                         CSettings::SETTING_VIDEOSCREEN_HADESDVHDR10PEAK})
+  {
+    if (const auto value = SavedPeak(settings, id))
+      peaks.push_back({id, *value});
+  }
+  if (peaks.size() < 2 || std::all_of(peaks.begin(), peaks.end(), [&](const DisplayPeak& p)
+                                    { return p.nits == peaks.front().nits; }))
+    return {};
+  return peaks;
+}
+
+std::string PeakLabel(const CSettings& settings, const DisplayPeak& peak)
+{
+  // This value is also used for HDR10 and HDR10+ mapped to the display.
+  if (peak.id == CSettings::SETTING_VIDEOSCREEN_HADESDVHDR10PEAK)
+    return Label(59823) + " / " + Label(64553);
+  return SettingName(settings, peak.id);
+}
+
+void CopyPeak(const Editor& editor, const std::vector<DisplayPeak>& peaks)
+{
+  CSettings& settings = *editor.settings;
+  const auto choose = [&](const std::string& title, const DisplayPeak* from) -> const DisplayPeak*
+  {
+    std::vector<const DisplayPeak*> choices;
+    std::vector<std::string> items;
+    for (const auto& peak : peaks)
+    {
+      if (from && peak.nits == from->nits)
+        continue;
+      choices.push_back(&peak);
+      items.push_back(PeakLabel(settings, peak) + " (" + ValueName(settings, peak.id, peak.nits) + ")");
+    }
+    const int at = Choose(title, items);
+    return at >= 0 && static_cast<size_t>(at) < choices.size() && editor.Current()
+               ? choices[static_cast<size_t>(at)]
+               : nullptr;
+  };
+  const auto* source = choose(FileText(60806), nullptr);
+  if (!source)
+    return;
+  const auto* target = choose(FileText(60807), source);
+  if (!target)
+    return;
+
+  // Copy the saved cd/m², before any conversion to PQ. Leave each mode and its switches alone.
+  const auto unchanged = [&]
+  {
+    return SavedPeak(settings, source->id) == source->nits &&
+           SavedPeak(settings, target->id) == target->nits &&
+           ValidFor(settings, target->id, source->nits);
+  };
+  if (!unchanged())
+  {
+    Tell(Text(60653));
+    return;
+  }
+  const std::string message = StringUtils::Format(
+      FileText(60808), PeakLabel(settings, *target), ValueName(settings, target->id, target->nits),
+      ValueName(settings, target->id, source->nits));
+  const auto answer = HELPERS::ShowYesNoDialogText(CVariant{FileText(60805)}, CVariant{message},
+                                                    CVariant{VideoLabel(222)}, CVariant{VideoLabel(115)});
+  if (answer != HELPERS::DialogResponse::CHOICE_YES || !editor.Current())
+    return;
+  const bool saved = unchanged() && settings.SetInt(target->id, source->nits);
+  if (editor.Current() && (!saved || settings.GetInt(target->id) != source->nits))
+    Tell(Text(60653));
+}
+
 void Edit()
 {
   const Editor editor;
@@ -1168,6 +1264,10 @@ void Edit()
     const bool undo = FILES::HasBackup(BackupPath());
     if (undo)
       items.push_back(FileText(60783));
+    const auto peaks = PeaksToCopy(*editor.settings);
+    const size_t copyAt = items.size();
+    if (!peaks.empty())
+      items.push_back(FileText(60805));
     const int chosen = Choose(Text(60570), items);
     if (chosen < 0 || static_cast<size_t>(chosen) >= items.size() || !editor.Current())
       return;
@@ -1180,6 +1280,8 @@ void Edit()
       ExportProfiles(editor, profiles);
     else if (at == profiles.size() + 2)
       ImportProfiles(editor, profiles);
+    else if (at == copyAt)
+      CopyPeak(editor, peaks);
     else if (undo)
       UndoImport(editor, profiles);
   }

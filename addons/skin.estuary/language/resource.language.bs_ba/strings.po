@@ -8514,6 +8514,26 @@ msgctxt "#60804"
 msgid "Use the folder setting or automatic selection"
 msgstr "Koristi postavku mape ili automatski odabir"
 
+#: xbmc/settings/HadesProfilesKodi.cpp
+msgctxt "#60805"
+msgid "Copy peak brightness"
+msgstr "Kopiraj vršnu svjetlinu"
+
+#: xbmc/settings/HadesProfilesKodi.cpp
+msgctxt "#60806"
+msgid "Copy peak brightness from"
+msgstr "Kopiraj vršnu svjetlinu iz"
+
+#: xbmc/settings/HadesProfilesKodi.cpp
+msgctxt "#60807"
+msgid "Copy peak brightness to"
+msgstr "Kopiraj vršnu svjetlinu u"
+
+#: xbmc/settings/HadesProfilesKodi.cpp
+msgctxt "#60808"
+msgid "Change {0} from {1} to {2}? The output mode stays the same."
+msgstr "Promijeniti {0} sa {1} na {2}? Način izlaza ostaje isti."
+
 #~ msgctxt "#31025"
 #~ msgid "No favourites found. You can add any item from media views to this list by using the context menu."
 #~ msgstr "Nije pronađen nijedan favorit. Možete dodati bilo koju stavku iz medijskih prikaza na ovu listu pomoću kontekstnog menija."

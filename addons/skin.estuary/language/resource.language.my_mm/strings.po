@@ -8514,6 +8514,26 @@ msgctxt "#60804"
 msgid "Use the folder setting or automatic selection"
 msgstr "ဖိုင်တွဲ၏ သတ်မှတ်ချက်ကို သုံးပါ သို့မဟုတ် အလိုအလျောက် ရွေးပါ"
 
+#: xbmc/settings/HadesProfilesKodi.cpp
+msgctxt "#60805"
+msgid "Copy peak brightness"
+msgstr "အမြင့်ဆုံး တောက်ပမှုကို ကူးယူရန်"
+
+#: xbmc/settings/HadesProfilesKodi.cpp
+msgctxt "#60806"
+msgid "Copy peak brightness from"
+msgstr "အမြင့်ဆုံး တောက်ပမှုကို ကူးယူမည့် မူရင်း"
+
+#: xbmc/settings/HadesProfilesKodi.cpp
+msgctxt "#60807"
+msgid "Copy peak brightness to"
+msgstr "အမြင့်ဆုံး တောက်ပမှုကို ကူးထည့်မည့် နေရာ"
+
+#: xbmc/settings/HadesProfilesKodi.cpp
+msgctxt "#60808"
+msgid "Change {0} from {1} to {2}? The output mode stays the same."
+msgstr "{0} ကို {1} မှ {2} သို့ ပြောင်းမလား။ အထွက်မုဒ် မပြောင်းပါ။"
+
 msgctxt "#57713"
 msgid "Test interrupted. The previous result is unchanged."
 msgstr "စမ်းသပ်မှု ရပ်တန့်သွားပါသည်။ ယခင်ရလဒ် မပြောင်းလဲပါ။"

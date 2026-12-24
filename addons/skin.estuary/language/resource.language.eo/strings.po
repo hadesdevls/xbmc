@@ -8514,6 +8514,26 @@ msgctxt "#60804"
 msgid "Use the folder setting or automatic selection"
 msgstr "Uzi la agordon de la dosierujo aŭ aŭtomatan elekton"
 
+#: xbmc/settings/HadesProfilesKodi.cpp
+msgctxt "#60805"
+msgid "Copy peak brightness"
+msgstr "Kopii maksimuman brilon"
+
+#: xbmc/settings/HadesProfilesKodi.cpp
+msgctxt "#60806"
+msgid "Copy peak brightness from"
+msgstr "Kopii maksimuman brilon de"
+
+#: xbmc/settings/HadesProfilesKodi.cpp
+msgctxt "#60807"
+msgid "Copy peak brightness to"
+msgstr "Kopii maksimuman brilon al"
+
+#: xbmc/settings/HadesProfilesKodi.cpp
+msgctxt "#60808"
+msgid "Change {0} from {1} to {2}? The output mode stays the same."
+msgstr "Ĉu ŝanĝi {0} de {1} al {2}? La eligreĝimo restos sama."
+
 msgctxt "#57713"
 msgid "Test interrupted. The previous result is unchanged."
 msgstr "Testo interrompita. La antaŭa rezulto restas senŝanĝa."

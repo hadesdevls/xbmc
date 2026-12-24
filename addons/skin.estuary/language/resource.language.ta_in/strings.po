@@ -8514,6 +8514,26 @@ msgctxt "#60804"
 msgid "Use the folder setting or automatic selection"
 msgstr "கோப்புறையின் அமைப்பைப் பயன்படுத்தவும் அல்லது தானாகத் தேர்ந்தெடுக்கவும்"
 
+#: xbmc/settings/HadesProfilesKodi.cpp
+msgctxt "#60805"
+msgid "Copy peak brightness"
+msgstr "உச்ச ஒளிர்வை நகலெடு"
+
+#: xbmc/settings/HadesProfilesKodi.cpp
+msgctxt "#60806"
+msgid "Copy peak brightness from"
+msgstr "உச்ச ஒளிர்வை எங்கிருந்து நகலெடுக்க வேண்டும்?"
+
+#: xbmc/settings/HadesProfilesKodi.cpp
+msgctxt "#60807"
+msgid "Copy peak brightness to"
+msgstr "உச்ச ஒளிர்வை எங்கு நகலெடுக்க வேண்டும்?"
+
+#: xbmc/settings/HadesProfilesKodi.cpp
+msgctxt "#60808"
+msgid "Change {0} from {1} to {2}? The output mode stays the same."
+msgstr "{0} மதிப்பை {1} இலிருந்து {2} ஆக மாற்றவா? வெளியீட்டு முறை மாறாது."
+
 msgctxt "#57713"
 msgid "Test interrupted. The previous result is unchanged."
 msgstr "சோதனை இடையில் நின்றது. முந்தைய முடிவு மாறவில்லை."

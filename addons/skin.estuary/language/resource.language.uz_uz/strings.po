@@ -8514,6 +8514,26 @@ msgctxt "#60804"
 msgid "Use the folder setting or automatic selection"
 msgstr "Jild sozlamasidan foydalanish yoki avtomatik tanlash"
 
+#: xbmc/settings/HadesProfilesKodi.cpp
+msgctxt "#60805"
+msgid "Copy peak brightness"
+msgstr "Eng yuqori yorqinlikni nusxalash"
+
+#: xbmc/settings/HadesProfilesKodi.cpp
+msgctxt "#60806"
+msgid "Copy peak brightness from"
+msgstr "Eng yuqori yorqinlikni qayerdan nusxalash kerak?"
+
+#: xbmc/settings/HadesProfilesKodi.cpp
+msgctxt "#60807"
+msgid "Copy peak brightness to"
+msgstr "Eng yuqori yorqinlikni qayerga nusxalash kerak?"
+
+#: xbmc/settings/HadesProfilesKodi.cpp
+msgctxt "#60808"
+msgid "Change {0} from {1} to {2}? The output mode stays the same."
+msgstr "{0} qiymati {1} dan {2} ga oʻzgartirilsinmi? Chiqish rejimi oʻzgarmaydi."
+
 msgctxt "#57713"
 msgid "Test interrupted. The previous result is unchanged."
 msgstr "Sinov to‘xtatildi. Avvalgi natija o‘zgarmadi."

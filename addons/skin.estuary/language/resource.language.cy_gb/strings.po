@@ -8514,6 +8514,26 @@ msgctxt "#60804"
 msgid "Use the folder setting or automatic selection"
 msgstr "Defnyddio gosodiad y ffolder neu ddewis yn awtomatig"
 
+#: xbmc/settings/HadesProfilesKodi.cpp
+msgctxt "#60805"
+msgid "Copy peak brightness"
+msgstr "Copïo'r disgleirdeb brig"
+
+#: xbmc/settings/HadesProfilesKodi.cpp
+msgctxt "#60806"
+msgid "Copy peak brightness from"
+msgstr "Copïo'r disgleirdeb brig o"
+
+#: xbmc/settings/HadesProfilesKodi.cpp
+msgctxt "#60807"
+msgid "Copy peak brightness to"
+msgstr "Copïo'r disgleirdeb brig i"
+
+#: xbmc/settings/HadesProfilesKodi.cpp
+msgctxt "#60808"
+msgid "Change {0} from {1} to {2}? The output mode stays the same."
+msgstr "Newid {0} o {1} i {2}? Bydd y modd allbwn yn aros yr un fath."
+
 #~ msgctxt "#31137"
 #~ msgid "PVR info"
 #~ msgstr "Manylion y PVR"

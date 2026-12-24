@@ -8514,6 +8514,26 @@ msgctxt "#60804"
 msgid "Use the folder setting or automatic selection"
 msgstr "Qovluğun ayarından və ya avtomatik seçimdən istifadə et"
 
+#: xbmc/settings/HadesProfilesKodi.cpp
+msgctxt "#60805"
+msgid "Copy peak brightness"
+msgstr "Maksimal parlaqlığı köçür"
+
+#: xbmc/settings/HadesProfilesKodi.cpp
+msgctxt "#60806"
+msgid "Copy peak brightness from"
+msgstr "Maksimal parlaqlığın mənbəyi"
+
+#: xbmc/settings/HadesProfilesKodi.cpp
+msgctxt "#60807"
+msgid "Copy peak brightness to"
+msgstr "Maksimal parlaqlığın köçürüləcəyi yer"
+
+#: xbmc/settings/HadesProfilesKodi.cpp
+msgctxt "#60808"
+msgid "Change {0} from {1} to {2}? The output mode stays the same."
+msgstr "{0} dəyəri {1} əvəzinə {2} olsun? Çıxış rejimi dəyişməyəcək."
+
 msgctxt "#57713"
 msgid "Test interrupted. The previous result is unchanged."
 msgstr "Sınaq yarımçıq dayandırıldı. Əvvəlki nəticə dəyişməyib."

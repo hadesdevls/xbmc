@@ -8514,6 +8514,26 @@ msgctxt "#60804"
 msgid "Use the folder setting or automatic selection"
 msgstr "ఫోల్డర్ సెట్టింగ్‌ను ఉపయోగించండి లేదా ఆటోమేటిక్‌గా ఎంచుకోండి"
 
+#: xbmc/settings/HadesProfilesKodi.cpp
+msgctxt "#60805"
+msgid "Copy peak brightness"
+msgstr "గరిష్ఠ ప్రకాశాన్ని కాపీ చేయండి"
+
+#: xbmc/settings/HadesProfilesKodi.cpp
+msgctxt "#60806"
+msgid "Copy peak brightness from"
+msgstr "గరిష్ఠ ప్రకాశాన్ని ఎక్కడి నుంచి కాపీ చేయాలి?"
+
+#: xbmc/settings/HadesProfilesKodi.cpp
+msgctxt "#60807"
+msgid "Copy peak brightness to"
+msgstr "గరిష్ఠ ప్రకాశాన్ని ఎక్కడికి కాపీ చేయాలి?"
+
+#: xbmc/settings/HadesProfilesKodi.cpp
+msgctxt "#60808"
+msgid "Change {0} from {1} to {2}? The output mode stays the same."
+msgstr "{0} విలువను {1} నుంచి {2}కి మార్చాలా? అవుట్‌పుట్ మోడ్ మారదు."
+
 msgctxt "#57713"
 msgid "Test interrupted. The previous result is unchanged."
 msgstr "పరీక్ష మధ్యలో ఆగిపోయింది. మునుపటి ఫలితం మారలేదు."

@@ -8506,6 +8506,26 @@ msgctxt "#60804"
 msgid "Use the folder setting or automatic selection"
 msgstr "Izmantot mapes iestatījumu vai automātisko izvēli"
 
+#: xbmc/settings/HadesProfilesKodi.cpp
+msgctxt "#60805"
+msgid "Copy peak brightness"
+msgstr "Kopēt maksimālo spilgtumu"
+
+#: xbmc/settings/HadesProfilesKodi.cpp
+msgctxt "#60806"
+msgid "Copy peak brightness from"
+msgstr "Kopēt maksimālo spilgtumu no"
+
+#: xbmc/settings/HadesProfilesKodi.cpp
+msgctxt "#60807"
+msgid "Copy peak brightness to"
+msgstr "Kopēt maksimālo spilgtumu uz"
+
+#: xbmc/settings/HadesProfilesKodi.cpp
+msgctxt "#60808"
+msgid "Change {0} from {1} to {2}? The output mode stays the same."
+msgstr "Vai mainīt {0} no {1} uz {2}? Izvades režīms nemainīsies."
+
 #~ msgctxt "#31137"
 #~ msgid "PVR info"
 #~ msgstr "PVR info"

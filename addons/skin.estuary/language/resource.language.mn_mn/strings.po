@@ -8514,6 +8514,26 @@ msgctxt "#60804"
 msgid "Use the folder setting or automatic selection"
 msgstr "Хавтасны тохиргоог ашиглах эсвэл автоматаар сонгох"
 
+#: xbmc/settings/HadesProfilesKodi.cpp
+msgctxt "#60805"
+msgid "Copy peak brightness"
+msgstr "Гэрлийн дээд хэмжээг хуулах"
+
+#: xbmc/settings/HadesProfilesKodi.cpp
+msgctxt "#60806"
+msgid "Copy peak brightness from"
+msgstr "Гэрлийн дээд хэмжээг хаанаас хуулах вэ"
+
+#: xbmc/settings/HadesProfilesKodi.cpp
+msgctxt "#60807"
+msgid "Copy peak brightness to"
+msgstr "Гэрлийн дээд хэмжээг хаашаа хуулах вэ"
+
+#: xbmc/settings/HadesProfilesKodi.cpp
+msgctxt "#60808"
+msgid "Change {0} from {1} to {2}? The output mode stays the same."
+msgstr "{0} утгыг {1}-ээс {2} болгож өөрчлөх үү? Гаралтын горим хэвээр үлдэнэ."
+
 msgctxt "#57713"
 msgid "Test interrupted. The previous result is unchanged."
 msgstr "Туршилт тасалдлаа. Өмнөх үр дүн өөрчлөгдөөгүй."

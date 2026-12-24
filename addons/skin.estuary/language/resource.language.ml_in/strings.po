@@ -8514,6 +8514,26 @@ msgctxt "#60804"
 msgid "Use the folder setting or automatic selection"
 msgstr "ഫോൾഡറിന്റെ ക്രമീകരണം ഉപയോഗിക്കുക അല്ലെങ്കിൽ സ്വയമേവ തിരഞ്ഞെടുക്കുക"
 
+#: xbmc/settings/HadesProfilesKodi.cpp
+msgctxt "#60805"
+msgid "Copy peak brightness"
+msgstr "പരമാവധി തെളിച്ചം പകർത്തുക"
+
+#: xbmc/settings/HadesProfilesKodi.cpp
+msgctxt "#60806"
+msgid "Copy peak brightness from"
+msgstr "പരമാവധി തെളിച്ചം പകർത്തേണ്ട ഉറവിടം"
+
+#: xbmc/settings/HadesProfilesKodi.cpp
+msgctxt "#60807"
+msgid "Copy peak brightness to"
+msgstr "പരമാവധി തെളിച്ചം പകർത്തേണ്ട ലക്ഷ്യം"
+
+#: xbmc/settings/HadesProfilesKodi.cpp
+msgctxt "#60808"
+msgid "Change {0} from {1} to {2}? The output mode stays the same."
+msgstr "{0} എന്നതിന്റെ മൂല്യം {1} എന്നതിൽ നിന്ന് {2} ആക്കണോ? ഔട്ട്‌പുട്ട് മോഡ് മാറില്ല."
+
 msgctxt "#57713"
 msgid "Test interrupted. The previous result is unchanged."
 msgstr "പരിശോധന തടസ്സപ്പെട്ടു. മുമ്പത്തെ ഫലത്തിന് മാറ്റമില്ല."

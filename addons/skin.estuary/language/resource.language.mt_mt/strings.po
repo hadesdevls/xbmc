@@ -8513,6 +8513,26 @@ msgctxt "#60804"
 msgid "Use the folder setting or automatic selection"
 msgstr "Uża l-issettjar tal-fowlder jew l-għażla awtomatika"
 
+#: xbmc/settings/HadesProfilesKodi.cpp
+msgctxt "#60805"
+msgid "Copy peak brightness"
+msgstr "Ikkopja l-luminożità massima"
+
+#: xbmc/settings/HadesProfilesKodi.cpp
+msgctxt "#60806"
+msgid "Copy peak brightness from"
+msgstr "Ikkopja l-luminożità massima minn"
+
+#: xbmc/settings/HadesProfilesKodi.cpp
+msgctxt "#60807"
+msgid "Copy peak brightness to"
+msgstr "Ikkopja l-luminożità massima għal"
+
+#: xbmc/settings/HadesProfilesKodi.cpp
+msgctxt "#60808"
+msgid "Change {0} from {1} to {2}? The output mode stays the same."
+msgstr "Trid tibdel {0} minn {1} għal {2}? Il-modalità tal-ħruġ tibqa’ l-istess."
+
 msgctxt "#57713"
 msgid "Test interrupted. The previous result is unchanged."
 msgstr "It-test ġie interrott. Ir-riżultat ta’ qabel ma nbidilx."

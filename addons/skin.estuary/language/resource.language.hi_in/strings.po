@@ -8514,6 +8514,26 @@ msgctxt "#60804"
 msgid "Use the folder setting or automatic selection"
 msgstr "फ़ोल्डर की सेटिंग या स्वचालित चयन का उपयोग करें"
 
+#: xbmc/settings/HadesProfilesKodi.cpp
+msgctxt "#60805"
+msgid "Copy peak brightness"
+msgstr "अधिकतम चमक कॉपी करें"
+
+#: xbmc/settings/HadesProfilesKodi.cpp
+msgctxt "#60806"
+msgid "Copy peak brightness from"
+msgstr "अधिकतम चमक यहाँ से कॉपी करें"
+
+#: xbmc/settings/HadesProfilesKodi.cpp
+msgctxt "#60807"
+msgid "Copy peak brightness to"
+msgstr "अधिकतम चमक यहाँ कॉपी करें"
+
+#: xbmc/settings/HadesProfilesKodi.cpp
+msgctxt "#60808"
+msgid "Change {0} from {1} to {2}? The output mode stays the same."
+msgstr "क्या {0} को {1} से बदलकर {2} करें? आउटपुट मोड वही रहेगा।"
+
 msgctxt "#57713"
 msgid "Test interrupted. The previous result is unchanged."
 msgstr "जाँच बीच में रुक गई। पिछला नतीजा बरकरार है।"

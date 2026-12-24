@@ -8514,6 +8514,26 @@ msgctxt "#60804"
 msgid "Use the folder setting or automatic selection"
 msgstr "Օգտագործել պանակի կարգավորումը կամ ավտոմատ ընտրությունը"
 
+#: xbmc/settings/HadesProfilesKodi.cpp
+msgctxt "#60805"
+msgid "Copy peak brightness"
+msgstr "Պատճենել առավելագույն պայծառությունը"
+
+#: xbmc/settings/HadesProfilesKodi.cpp
+msgctxt "#60806"
+msgid "Copy peak brightness from"
+msgstr "Առավելագույն պայծառության աղբյուրը"
+
+#: xbmc/settings/HadesProfilesKodi.cpp
+msgctxt "#60807"
+msgid "Copy peak brightness to"
+msgstr "Առավելագույն պայծառության պատճենման վայրը"
+
+#: xbmc/settings/HadesProfilesKodi.cpp
+msgctxt "#60808"
+msgid "Change {0} from {1} to {2}? The output mode stays the same."
+msgstr "Փոխե՞լ {0} արժեքը {1}-ից {2}-ի։ Ելքի ռեժիմը կմնա նույնը։"
+
 msgctxt "#57713"
 msgid "Test interrupted. The previous result is unchanged."
 msgstr "Փորձարկումն ընդհատվեց։ Նախորդ արդյունքը չի փոխվել։"
