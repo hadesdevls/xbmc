@@ -39,6 +39,11 @@ public:
   CSmbContext(const CSmbContext&) = delete;
   CSmbContext& operator=(const CSmbContext&) = delete;
 
+  // Hades: they note since when a thread has held the context
+  void lock();
+  bool try_lock();
+  void unlock();
+
   SMBCCTX* Get() const { return m_context; }
   //! The server it is for, as CSmbContextPool knows it
   const std::string& GetKey() const { return m_key; }
@@ -50,9 +55,15 @@ public:
 private:
   friend class CSmbContextPool;
 
+  // Hades: a call on the context has waited for the server for longer than one that answers takes
+  bool IsStalled(std::chrono::steady_clock::time_point now) const;
+
   const std::string m_key;
   SMBCCTX* const m_context;
   const Free m_free;
+
+  int m_holds = 0; // Hades: of the thread that holds the context
+  std::atomic<std::chrono::steady_clock::rep> m_heldSince{0}; // Hades: 0 while no thread does
 
   // guarded by the pool's lock
   unsigned int m_users = 0;
@@ -182,8 +193,14 @@ public:
    */
   bool HasExpired(TimePoint now) const;
 
-  //! Hades: another thread holds one of the contexts, retired ones included
-  bool IsHeld() const;
+  /*!
+   \brief Hades: whether a call may have to wait: one is waiting for a server that doesn't answer, on
+   any context, retired ones included, or other threads hold every context of a server that gets
+   no more than it has, of maxContexts at most. It doesn't wait for the pool's lock, which a
+   checkout holds while it makes a context, and says yes while that is held, as a checkout would
+   wait for it.
+   */
+  bool WouldWait(unsigned int maxContexts) const;
 
 private:
   friend class CSmbContextLease;

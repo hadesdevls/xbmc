@@ -13,6 +13,14 @@
 #include <mutex>
 #include <utility>
 
+using namespace std::chrono_literals;
+
+namespace
+{
+// Hades: a call that takes longer waits for a server that doesn't answer
+constexpr auto STALLED_CALL_TIME = 200ms;
+} // namespace
+
 CSmbContext::CSmbContext(std::string key, SMBCCTX* context, Free free)
   : m_key(std::move(key)),
     m_context(context),
@@ -25,6 +33,36 @@ CSmbContext::~CSmbContext()
 {
   if (m_context && m_free)
     m_free(m_context);
+}
+
+void CSmbContext::lock()
+{
+  CCriticalSection::lock();
+  if (++m_holds == 1)
+    m_heldSince = std::chrono::steady_clock::now().time_since_epoch().count();
+}
+
+bool CSmbContext::try_lock()
+{
+  if (!CCriticalSection::try_lock())
+    return false;
+  if (++m_holds == 1)
+    m_heldSince = std::chrono::steady_clock::now().time_since_epoch().count();
+  return true;
+}
+
+void CSmbContext::unlock()
+{
+  if (--m_holds == 0)
+    m_heldSince = 0;
+  CCriticalSection::unlock();
+}
+
+bool CSmbContext::IsStalled(std::chrono::steady_clock::time_point now) const
+{
+  const auto since = m_heldSince.load();
+  return since != 0 && now.time_since_epoch() - std::chrono::steady_clock::duration(since) >
+                           STALLED_CALL_TIME;
 }
 
 CSmbContextLease::CSmbContextLease(CSmbContextPool& pool, std::shared_ptr<CSmbContext> context)
@@ -385,16 +423,32 @@ std::vector<std::shared_ptr<CSmbContext>> CSmbContextPool::TakeUnused(TimePoint 
   return unused;
 }
 
-bool CSmbContextPool::IsHeld() const
+bool CSmbContextPool::WouldWait(unsigned int maxContexts) const
 {
-  std::unique_lock lock(m_lock);
+  std::unique_lock lock(m_lock, std::try_to_lock);
+  if (!lock.owns_lock())
+    return true;
 
+  const auto stalled = [now = std::chrono::steady_clock::now()](const auto& context)
+  { return context->IsStalled(now); };
   const auto held = [](const std::shared_ptr<CSmbContext>& context)
   {
     std::unique_lock attempt(*context, std::try_to_lock);
     return !attempt.owns_lock();
   };
-  return std::ranges::any_of(m_contexts, [&held](const auto& entry)
-                             { return std::ranges::any_of(entry.second, held); }) ||
-         std::ranges::any_of(m_retired, held);
+  return std::ranges::any_of(m_contexts,
+                             [&](const auto& entry)
+                             {
+                               const auto& [key, contexts] = entry;
+                               if (std::ranges::any_of(contexts, stalled))
+                                 return true;
+
+                               const auto limit = m_limits.find(key);
+                               const unsigned int most =
+                                   limit == m_limits.end() ? maxContexts
+                                                           : std::min(maxContexts, limit->second);
+                               return !contexts.empty() && contexts.size() >= most &&
+                                      std::ranges::all_of(contexts, held);
+                             }) ||
+         std::ranges::any_of(m_retired, stalled);
 }

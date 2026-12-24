@@ -1649,10 +1649,10 @@ std::string CSMB::URLEncode(const std::string& value)
   return CURL::Encode(value);
 }
 
-// Hades: whether a call made now would wait for one of another thread
+// Hades: whether a call made now may wait for a server that doesn't answer, or for other calls
 bool CSMB::IsBusy()
 {
-  return m_pool.IsHeld();
+  return m_pool.WouldWait(MaxContextsPerServer());
 }
 
 CURL CSMB::GetResolvedUrl(const CURL& url)

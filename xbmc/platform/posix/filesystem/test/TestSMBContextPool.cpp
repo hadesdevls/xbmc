@@ -14,6 +14,8 @@
 #include <future>
 #include <map>
 #include <memory>
+#include <mutex>
+#include <optional>
 #include <string>
 #include <thread>
 #include <vector>
@@ -74,6 +76,33 @@ protected:
 
   CSmbContextPool m_pool;
   std::atomic<unsigned int> m_created{0};
+};
+
+// Hades: another thread's call on a context, until it is destroyed
+class CCallOf
+{
+public:
+  explicit CCallOf(CSmbContext& context)
+    : m_thread(
+          [this, &context]
+          {
+            const std::unique_lock lock(context);
+            m_begun.set_value();
+            m_ends.get_future().wait();
+          })
+  {
+    m_begun.get_future().wait();
+  }
+  ~CCallOf()
+  {
+    m_ends.set_value();
+    m_thread.join();
+  }
+
+private:
+  std::promise<void> m_begun;
+  std::promise<void> m_ends;
+  std::thread m_thread;
 };
 } // namespace
 
@@ -610,4 +639,92 @@ TEST_F(TestSmbContextPool, ARefusedContextLimitsOnlyItsServer)
   for (unsigned int i = 0; i < MAX_CONTEXTS; ++i)
     leases.push_back(Checkout("other"));
   EXPECT_EQ(MAX_CONTEXTS, CountUsers(leases).size());
+}
+
+// Hades: as a film that plays holds one most of the time
+TEST_F(TestSmbContextPool, ACallThatHasJustBegunKeepsNoOneWaitingWhereAnotherContextCanBeHad)
+{
+  EXPECT_FALSE(m_pool.WouldWait(MAX_CONTEXTS));
+  const CSmbContextLease first = Checkout();
+  EXPECT_FALSE(m_pool.WouldWait(1));
+
+  // one more can be made, and once made is free
+  std::optional<CCallOf> call{std::in_place, *first};
+  EXPECT_FALSE(m_pool.WouldWait(MAX_CONTEXTS));
+  EXPECT_TRUE(m_pool.WouldWait(1));
+  const CSmbContextLease second = Checkout(KEY, 2);
+  EXPECT_FALSE(m_pool.WouldWait(2));
+
+  const CCallOf other(*second);
+  EXPECT_TRUE(m_pool.WouldWait(2));
+  EXPECT_FALSE(m_pool.WouldWait(MAX_CONTEXTS));
+  call.reset();
+  EXPECT_FALSE(m_pool.WouldWait(2));
+}
+
+TEST_F(TestSmbContextPool, ACallWouldWaitWhereAServerThatTookNoMoreContextsHasNoneFree)
+{
+  const CSmbContextLease first = Checkout();
+  CSmbContextLease refused = Checkout();
+  m_pool.Refused(*refused);
+  refused.Reset();
+
+  const CCallOf call(*first);
+  EXPECT_TRUE(m_pool.WouldWait(MAX_CONTEXTS));
+}
+
+TEST_F(TestSmbContextPool, ACallWouldWaitWhileAServerDoesntAnswer)
+{
+  const CSmbContextLease first = Checkout();
+  const CSmbContextLease second = Checkout();
+  {
+    const CCallOf call(*first);
+    std::this_thread::sleep_for(400ms);
+    EXPECT_TRUE(m_pool.WouldWait(MAX_CONTEXTS));
+    // retired, it may still be waited for, as where every context is closed
+    m_pool.RetireAll();
+    EXPECT_TRUE(m_pool.WouldWait(MAX_CONTEXTS));
+  }
+  EXPECT_FALSE(m_pool.WouldWait(MAX_CONTEXTS));
+}
+
+// As a context is made once the calls of others are done, which one to a server that is gone holds up
+TEST_F(TestSmbContextPool, ItIsToldAtOnceThatACallWouldWaitWhileAContextIsMade)
+{
+  std::promise<void> making;
+  std::promise<void> made;
+  std::thread checkout(
+      [&]
+      {
+        m_pool.Checkout(KEY, MAX_CONTEXTS,
+                        [&]
+                        {
+                          making.set_value();
+                          made.get_future().wait();
+                          return std::make_shared<CSmbContext>(KEY, nullptr);
+                        });
+      });
+  making.get_future().wait();
+  auto wait =
+      std::async(std::launch::async, [this] { return m_pool.WouldWait(MAX_CONTEXTS); });
+  EXPECT_EQ(std::future_status::ready, wait.wait_for(5s));
+  made.set_value();
+  EXPECT_TRUE(wait.get());
+  checkout.join();
+  EXPECT_FALSE(m_pool.WouldWait(MAX_CONTEXTS));
+}
+
+TEST_F(TestSmbContextPool, TheLocksOfOneThreadOnAContextCountFromTheFirstToTheLast)
+{
+  const CSmbContextLease lease = Checkout();
+  {
+    const std::unique_lock outer(*lease);
+    std::this_thread::sleep_for(400ms);
+    {
+      const std::unique_lock inner(*lease);
+      EXPECT_TRUE(m_pool.WouldWait(MAX_CONTEXTS));
+    }
+    EXPECT_TRUE(m_pool.WouldWait(MAX_CONTEXTS));
+  }
+  EXPECT_FALSE(m_pool.WouldWait(MAX_CONTEXTS));
 }
