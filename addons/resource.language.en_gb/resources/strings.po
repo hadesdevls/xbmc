@@ -32255,6 +32255,12 @@ msgctxt "#66353"
 msgid "{0:s} asks for a key for home automation, {1:s}. Whoever has it can do the few things chosen on that phone, and nothing else. Do you allow it?"
 msgstr ""
 
+#. Hades: a notice: several values of the picture and the sound changed at an hour that somebody chose; {0:s} is the name that they gave it, such as Night
+#: xbmc/network/hadesweb/WebMoments.cpp
+msgctxt "#66354"
+msgid "{0:s} is on"
+msgstr ""
+
 #. Hades: in the list of phones, under the name of a key
 #: xbmc/dialogs/GUIDialogHadesPhone.cpp
 msgctxt "#66355"

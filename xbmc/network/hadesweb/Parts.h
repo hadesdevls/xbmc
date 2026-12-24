@@ -133,4 +133,10 @@ void Pc(const Order& order, const CAnswer& answer);
 void TellPc(const Tell& tell);
 void StopPc();
 
+// ---- several values at once, by hand or at an hour (WebMoments.cpp)
+void StartMoments();
+void Moments(const Order& order, const CAnswer& answer);
+void TellMoments(const Tell& tell);
+void StopMoments();
+
 } // namespace HADESWEB::PARTS

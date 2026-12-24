@@ -269,6 +269,7 @@ bool CHadesWeb::Start()
   }
   m_watching = Player()->IsPlaying() ? Time() : 0;
   CServiceBroker::GetAnnouncementManager()->AddAnnouncer(this, ANNOUNCEMENT::Player);
+  PARTS::StartMoments();
   CLog::Log(LOGINFO, "Hades in the browser: on, at {}", Address());
   return true;
 }
@@ -282,6 +283,7 @@ void CHadesWeb::Stop()
   Port(false);
   m_service.Stop();
   // (and nothing of what the phones had asked for stays: no notice, no timer, nothing measured)
+  PARTS::StopMoments();
   PARTS::StopPc();
   PARTS::StopSound();
   PARTS::StopPicture();
@@ -580,6 +582,8 @@ void CHadesWeb::Perform(uint64_t ticket, Level level, const Order& order)
     return PARTS::Pc(order, answer);
   if (in(Op::KEYS, Op::KEY_OUT))
     return PARTS::Pc(order, answer);
+  if (in(Op::MOMENTS, Op::MOMENT_OUT))
+    return PARTS::Moments(order, answer);
   const char* key = KeyOf(order.op);
   if (key || order.op == Op::HOME)
   {
@@ -869,6 +873,7 @@ void CHadesWeb::Gather()
   PARTS::TellPicture(tell);
   PARTS::TellSound(tell);
   PARTS::TellPc(tell);
+  PARTS::TellMoments(tell);
 
   m_service.Looked(
       [sections = std::move(sections)](CChannel& channel, int64_t)

@@ -6,6 +6,7 @@ set(SOURCES Channel.cpp
             Service.cpp
             WebFilm.cpp
             WebLibrary.cpp
+            WebMoments.cpp
             WebPc.cpp
             WebPicture.cpp
             WebSettings.cpp
@@ -16,6 +17,7 @@ set(HEADERS Actions.h
             HadesWeb.h
             History.h
             InputLevel.h
+            Moments.h
             Noise.h
             Orders.h
             Parts.h

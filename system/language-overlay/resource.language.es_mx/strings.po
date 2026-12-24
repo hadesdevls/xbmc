@@ -1799,6 +1799,10 @@ msgctxt "#66353"
 msgid "{0:s} asks for a key for home automation, {1:s}. Whoever has it can do the few things chosen on that phone, and nothing else. Do you allow it?"
 msgstr "{0:s} pide una llave para la domótica, {1:s}. Quien la tenga puede hacer las pocas cosas elegidas en ese celular, y nada más. ¿Lo permites?"
 
+msgctxt "#66354"
+msgid "{0:s} is on"
+msgstr "{0:s}, en marcha"
+
 msgctxt "#66355"
 msgid "A key for home automation"
 msgstr "Una llave para la domótica"
