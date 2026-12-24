@@ -21,6 +21,7 @@
 #include "utils/log.h"
 
 #include <algorithm>
+#include <cstdlib>
 #include <cstring>
 
 // This code follow W3C standard https://www.w3.org/TR/webvtt1/
@@ -196,6 +197,14 @@ void TranslateEscapeChars(std::string& text)
 constexpr int MICROS_PER_SECOND = 1000000;
 constexpr int MPEG_TIMESCALE = 90000;
 
+// A number of the file, which may have any number of digits (so not std::stoi() nor std::stod(),
+// that throw). The largest one is far beyond any time, and is still one as hours in ms
+double ToNumber(const std::string& digits)
+{
+  constexpr double largest = 1e12;
+  return std::clamp(std::strtod(digits.c_str(), nullptr), -largest, largest);
+}
+
 } // unnamed namespace
 
 bool CWebVTTHandler::Initialize()
@@ -316,7 +325,7 @@ void CWebVTTHandler::DecodeLine(std::string line, std::vector<subtitleData>* sub
         {
           tsLocalUs = GetTimeFromRegexTS(regLocal, 2);
           // Converts a 90 kHz clock timestamp to a timestamp in microseconds
-          tsMpegUs = std::stod(regMpegTs.GetMatch(1)) * MICROS_PER_SECOND / MPEG_TIMESCALE;
+          tsMpegUs = ToNumber(regMpegTs.GetMatch(1)) * MICROS_PER_SECOND / MPEG_TIMESCALE;
         }
         else
         {
@@ -621,7 +630,7 @@ void CWebVTTHandler::GetCueSettings(std::string& cueSettings)
   else
   {
     settings.position.isAuto = false;
-    settings.position.value = std::stod(cuePos.c_str());
+    settings.position.value = ToNumber(cuePos);
     if (settings.position.value > 100) // Not valid
       settings.position.value = 50;
   }
@@ -641,7 +650,7 @@ void CWebVTTHandler::GetCueSettings(std::string& cueSettings)
     settings.positionAlign = WebvttAlign::AUTO;
 
   const std::string cueSize = GetCueSettingValue("size", cueSettings, "100.00");
-  settings.size = std::stod(cueSize.c_str());
+  settings.size = ToNumber(cueSize);
   if (settings.size > 100.0) // Not valid
     settings.size = 100.0;
 
@@ -662,7 +671,7 @@ void CWebVTTHandler::GetCueSettings(std::string& cueSettings)
     if (cueLinePercPos != std::string::npos)
       cueLine.pop_back(); // Remove % at the end
   }
-  settings.line.value = std::stod(cueLine.c_str());
+  settings.line.value = ToNumber(cueLine);
 
   // The optional "alignment" property of "line" setting is not supported.
 
@@ -1175,10 +1184,10 @@ void CWebVTTHandler::LoadColors()
 
 double CWebVTTHandler::GetTimeFromRegexTS(CRegExp& regex, int indexStart /* = 1 */)
 {
-  int sHours = 0;
+  double sHours = 0;
   if (!regex.GetMatch(indexStart).empty())
-    sHours = std::stoi(regex.GetMatch(indexStart));
-  int sMinutes = std::stoi(regex.GetMatch(indexStart + 1));
-  double sSeconds = std::stod(regex.GetMatch(indexStart + 2));
-  return (static_cast<double>(sHours * 3600 + sMinutes * 60) + sSeconds) * DVD_TIME_BASE;
+    sHours = ToNumber(regex.GetMatch(indexStart));
+  const double sMinutes = ToNumber(regex.GetMatch(indexStart + 1));
+  const double sSeconds = ToNumber(regex.GetMatch(indexStart + 2));
+  return (sHours * 3600 + sMinutes * 60 + sSeconds) * DVD_TIME_BASE;
 }
