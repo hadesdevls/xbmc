@@ -11,6 +11,7 @@
 #include <algorithm>
 #include <cstdint>
 #include <string>
+#include <vector>
 
 /*!
  * \file
@@ -427,15 +428,50 @@ inline float GroupBottom(const Place& place, float groupHeight, float tallest, f
 
 /*!
  * \brief Hades: where a group of lines of a picture subtitle goes inside the picture (PlaceAbove() made for
- *        its height): its bottom at the bottom of the block, where it reaches below it (into the bar);
- *        nowhere (a negative value) where it is above it already, as the disc put it, or the place is not
- *        above
+ *        its height): its bottom at the bottom of the block, where it reaches into the bar (below the
+ *        bottom of the active picture); nowhere (a negative value) where it is inside the picture, as the
+ *        disc put it (even closer to the bar than the margin), or the place is not above
  */
 inline float GroupBottomAbove(const Place& place, float groupBottom)
 {
-  if (!place.above || groupBottom <= place.blockBottom)
+  if (!place.above || groupBottom <= place.pictureBottom)
     return -1.0f;
   return place.blockBottom;
+}
+
+//! The top and the bottom of a group of lines on the screen
+struct Span
+{
+  float y1 = 0, y2 = 0;
+};
+
+/*!
+ * \brief Hades: the groups of lines above one that GroupBottomAbove() raised (subtitles.hadesinpicture),
+ *        where Kodi stacks nothing (Settings > Player > Subtitles, the position of picture subtitles
+ *        off): each one that the raised group would now cover goes up just as much as clears it, a stack
+ *        gap above it, the ones above it in turn, and none beyond the top of the screen. A sign that the
+ *        disc put above the dialogue is not covered by the dialogue raised out of the bar.
+ * \param above the groups above the raised one, from the top down the screen (by their tops)
+ * \param top the top of the raised group, where it went
+ * \return what to move each group of above by (0: it stays)
+ */
+inline std::vector<float> ClearAbove(const std::vector<Span>& above,
+                                     float top,
+                                     float stackGap,
+                                     float viewTop)
+{
+  std::vector<float> offsets(above.size(), 0.0f);
+  float limit = top - stackGap;
+  for (size_t n = above.size(); n-- > 0;)
+  {
+    const Span& g = above[n];
+    if (g.y2 <= limit)
+      break;
+    const float offset = std::min(0.0f, std::max(limit - g.y2, viewTop - g.y1));
+    offsets[n] = offset;
+    limit = g.y1 + offset - stackGap;
+  }
+  return offsets;
 }
 
 } // namespace KODI::SUBTITLES::BARS
