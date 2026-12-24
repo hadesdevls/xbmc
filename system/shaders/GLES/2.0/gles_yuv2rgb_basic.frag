@@ -21,6 +21,11 @@
 #version 100
 
 precision mediump float;
+#if defined(KODI_CHROMA) && defined(GL_FRAGMENT_PRECISION_HIGH)
+// Hades: the samples that the chroma filter weighs, at full precision (a lowp or mediump sample may be
+// a 16-bit float, and the filter adds up to 36 of them, some with negative weights)
+precision highp sampler2D;
+#endif
 
 uniform sampler2D m_sampY;
 uniform sampler2D m_sampU;
@@ -41,13 +46,22 @@ uniform float m_toneP1;
 uniform float m_luminance;
 uniform vec3 m_coefsDst;
 uniform float m_alpha;
+#if defined(KODI_CHROMA)
+// Hades: the chroma of the 4:2:0 formats where the video places it, and resampled (gles_yuv2rgb_chroma.frag)
+#define KODI_CHROMA_TEXTURE texture2D
+#endif
 
 void main()
 {
   vec4 rgb;
   vec4 yuv;
 
-#if defined(XBMC_YV12) || defined(XBMC_NV12)
+#if defined(KODI_CHROMA)
+
+  // (BaseYUV2RGBGLSLShader defines it for the 4:2:0 formats only: YV12, NV12, YV12_HI, NV12_RRG)
+  yuv = vec4(texture2D(m_sampY, m_cordY).r, KodiChroma(m_cordU), 1.0);
+
+#elif defined(XBMC_YV12) || defined(XBMC_NV12)
 
   yuv = vec4(texture2D(m_sampY, m_cordY).r,
              texture2D(m_sampU, m_cordU).g,

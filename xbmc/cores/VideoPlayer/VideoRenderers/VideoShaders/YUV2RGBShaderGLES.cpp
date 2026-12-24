@@ -147,6 +147,8 @@ void BaseYUV2RGBGLSLShader::OnCompiledAndLinked()
   m_hToneP1 = glGetUniformLocation(ProgramHandle(), "m_toneP1");
   m_hLuminance = glGetUniformLocation(ProgramHandle(), "m_luminance");
   m_hRangeAfter = glGetUniformLocation(ProgramHandle(), "m_rangeAfter");
+  m_hChromaSize = glGetUniformLocation(ProgramHandle(), "m_chromaSize");
+  m_hChromaShift = glGetUniformLocation(ProgramHandle(), "m_chromaShift");
 
   if (m_dither)
   {
@@ -166,6 +168,12 @@ bool BaseYUV2RGBGLSLShader::OnEnabled()
   glUniform1i(m_hUTex, 1);
   glUniform1i(m_hVTex, 2);
   glUniform2f(m_hStep, 1.0 / m_width, 1.0 / m_height);
+  // Hades: the chroma textures and the siting of the video, where this shader takes them
+  if (m_hChromaSize >= 0)
+    glUniform4f(m_hChromaSize, static_cast<float>(m_chromaWidth),
+                static_cast<float>(m_chromaHeight), 1.0f / m_chromaWidth, 1.0f / m_chromaHeight);
+  if (m_hChromaShift >= 0)
+    glUniform2f(m_hChromaShift, m_chromaShift.x, m_chromaShift.y);
 
   // Hades: the conversion alone takes the signal in full range, and the limited range of the output
   // is applied after it (m_rangeAfter): applied before, as for the rest, its black of 16 went
@@ -284,6 +292,25 @@ void BaseYUV2RGBGLSLShader::Free()
 {
 }
 
+bool BaseYUV2RGBGLSLShader::AddChromaDefines(KODI::CHROMA::Filter filter)
+{
+  using KODI::CHROMA::Filter;
+  // (the formats whose chroma planes are 4:2:0: in one texture, NV12 and NV12_RRG, or two)
+  const bool planar420 = m_format == SHADER_YV12 || m_format == SHADER_NV12 ||
+                         m_format == SHADER_NV12_RRG || m_format == SHADER_YV12_9 ||
+                         m_format == SHADER_YV12_10 || m_format == SHADER_YV12_12 ||
+                         m_format == SHADER_YV12_14 || m_format == SHADER_YV12_16;
+  m_chromaFilter = planar420 ? filter : Filter::KODI;
+  if (m_chromaFilter == Filter::KODI)
+    return false;
+  m_defines += "#define KODI_CHROMA\n";
+  if (m_chromaFilter == Filter::LANCZOS3)
+    m_defines += "#define KODI_CHROMA_LANCZOS3\n";
+  else if (m_chromaFilter == Filter::SPLINE16)
+    m_defines += "#define KODI_CHROMA_SPLINE16\n";
+  return true;
+}
+
 void BaseYUV2RGBGLSLShader::SetColParams(AVColorSpace colSpace, int bits, bool limited,
                                         int textureBits)
 {
@@ -322,10 +349,16 @@ YUV2RGBProgressiveShader::YUV2RGBProgressiveShader(EShaderFormat format,
                                                    AVColorPrimaries srcPrimaries,
                                                    bool toneMap,
                                                    ETONEMAPMETHOD toneMapMethod,
-                                                   bool dither)
+                                                   bool dither,
+                                                   KODI::CHROMA::Filter chroma)
   : BaseYUV2RGBGLSLShader(format, dstPrimaries, srcPrimaries, toneMap, toneMapMethod, dither)
 {
+  // Hades: the chroma of a 4:2:0 picture (gles_yuv2rgb_chroma.frag; it has none of the places the
+  // inserts below look for)
+  const bool chromaOwn = AddChromaDefines(chroma);
   PixelShader()->LoadSource("gles_yuv2rgb_basic.frag", m_defines);
+  if (chromaOwn)
+    PixelShader()->InsertSource("gles_yuv2rgb_chroma.frag", "void main()");
   PixelShader()->InsertSource("gles_tonemap.frag", "void main()");
   PixelShader()->InsertSource("gles_dither_uniforms.frag", "void main()");
   PixelShader()->InsertSource("gles_dither_body.frag", "gl_FragColor");
@@ -381,12 +414,17 @@ YUV2RGBFilterShader::YUV2RGBFilterShader(EShaderFormat format,
                                          bool toneMap,
                                          ETONEMAPMETHOD toneMapMethod,
                                          ESCALINGMETHOD method,
-                                         bool dither)
+                                         bool dither,
+                                         KODI::CHROMA::Filter chroma)
   : BaseYUV2RGBGLSLShader(format, dstPrimaries, srcPrimaries, toneMap, toneMapMethod, dither)
 {
   m_scaling = method;
+  // Hades: the chroma of a 4:2:0 picture, as YUV2RGBProgressiveShader takes it
+  const bool chromaOwn = AddChromaDefines(chroma);
   PixelShader()->LoadSource("gles310_yuv2rgb_filter.frag", m_defines);
   VertexShader()->LoadSource("gles310_yuv2rgb.vert");
+  if (chromaOwn)
+    PixelShader()->InsertSource("gles_yuv2rgb_chroma.frag", "void main()");
   PixelShader()->InsertSource("gles_tonemap.frag", "void main()");
   PixelShader()->InsertSource("gles_dither_uniforms.frag", "void main()");
   PixelShader()->InsertSource("gles_dither_body.frag", "fragColor = rgb");
