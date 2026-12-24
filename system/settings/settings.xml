@@ -222,7 +222,7 @@
         <control type="spinner" format="string" />
       </setting>
       <!-- Hades: the video analyser over the video that plays (CGUIDialogHadesScopes,
-           PlayerControl(HadesScopes)): for experts, off by default -->
+           PlayerControl(HadesScopes)). It does nothing until it is opened, so it comes on: this takes it away -->
       <setting id="videoplayer.hadesscopes" type="boolean" label="60750" help="67249">
         <requirement>
           <and>
@@ -231,7 +231,7 @@
           </and>
         </requirement>
         <level>3</level>
-        <default>false</default>
+        <default>true</default>
         <control type="toggle" />
       </setting>
       <!-- ... the corner where it is small (also its key "down" there), and its scale -->

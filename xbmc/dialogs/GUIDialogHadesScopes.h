@@ -34,7 +34,7 @@ class CTexture;
  * Another window over the video has its place: beside the settings of the picture it goes on as a plate in a corner that is
  * free, so that what they change is seen, and under the player information it is not drawn. It is back as it was with them.
  *
- * An expert setting allows it, off by default (videoplayer.hadesscopes, Player > Videos); with it off nothing of it runs.
+ * An expert setting allows it, on by default (videoplayer.hadesscopes, Player > Videos); until it is opened nothing of it runs.
  * PlayerControl(HadesScopes) (Shift+V on a keyboard, a button of the video OSD) opens it and closes it, and the player
  * information (the key O) has a button for it. Where the setting is off, each asks whether to turn it on, and opens it.
  *
@@ -55,7 +55,7 @@ public:
 
   //! The dialog of system/hades, used where the skin has none
   static constexpr const char* FALLBACK_XML = "special://xbmc/system/hades/scopes/DialogHadesScopes.xml";
-  //! The setting that allows it (expert, off by default)
+  //! The setting that allows it (expert, on by default)
   static constexpr const char* SETTING = "videoplayer.hadesscopes";
 
   //! It may be open: the setting is on, or Ask() opened it, and OverVideo()

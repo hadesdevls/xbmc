@@ -320,7 +320,7 @@ static int PlayerControl(const std::vector<std::string>& params)
     CHadesPanelActions::MiniLine();
   else if (paramlow == "hadesshareplayback")
     CHadesPanelActions::Share();
-  // Hades: the video analyser (videoplayer.hadesscopes, an expert setting, off by default): opened as it
+  // Hades: the video analyser (videoplayer.hadesscopes, an expert setting, on by default): opened as it
   // was last, or closed (dialogs/GUIDialogHadesScopes.h); while the setting is off, it asks to turn it on
   else if (paramlow == "hadesscopes")
   {
