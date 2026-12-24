@@ -190,8 +190,8 @@ bool BaseYUV2RGBGLSLShader::OnEnabled()
     // Hades: the conversion alone with the same EOTF on both sides (ITU-R BT.2087 case #1: 2.40 for
     // BT.2020, which the display applies to the signal either way): grey stays grey. Kodi's 2.2 out
     // of a BT.2020 source at 2.4 made a grey of 128 one of 122
-    glUniform1f(m_hGammaDstInv, 1 / (m_conversionAlone ? m_convMatrix.GetGammaSrc()
-                                                       : m_convMatrix.GetGammaDst()));
+    glUniform1f(m_hGammaDstInv,
+                1 / (m_conversionAlone ? m_convMatrix.GetGammaSrc() : m_convMatrix.GetGammaDst()));
     // ... and the range of the output after it, as CConvertMatrix::GetYuvMat() applies it
     if (m_hRangeAfter >= 0)
       glUniform2f(m_hRangeAfter, limitedAfter ? (940.0f - 64.0f) / 1023.0f : 1.0f,

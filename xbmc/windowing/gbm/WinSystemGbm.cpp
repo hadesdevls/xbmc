@@ -39,21 +39,16 @@
 #endif
 #include "drm/DRMLegacy.h"
 #include "drm/NvidiaDualMode.h"
-#include "settings/AdvancedSettings.h"
 #include "drm/OffScreenModeSetting.h"
 #include "guilib/GUIComponent.h"
 #include "guilib/GUIUtils.h"
 #include "guilib/GUIWindowManager.h"
 #include "guilib/WindowIDs.h"
-#include "utils/HDR10PlusVsif.h"
-#include "utils/HadesPlayerInfo.h"
-#include "windowing/gbm/DVPlusModeStart.h"
-#include "windowing/gbm/HdmiVrrOff.h"
-#include "windowing/gbm/RgbRange.h"
 #include "messaging/ApplicationMessenger.h"
 #include "messaging/helpers/DialogHelper.h"
 #include "resources/LocalizeStrings.h"
 #include "resources/ResourcesComponent.h"
+#include "settings/AdvancedSettings.h"
 #include "settings/DisplaySettings.h"
 #include "settings/Settings.h"
 #include "settings/SettingsComponent.h"
@@ -62,22 +57,27 @@
 #include "utils/DRMHelpers.h"
 #include "utils/DisplayIdentity.h"
 #include "utils/DisplayInfo.h"
+#include "utils/HDR10PlusVsif.h"
 #include "utils/HDRUtils.h"
+#include "utils/HadesPlayerInfo.h"
 #include "utils/Map.h"
 #include "utils/StringUtils.h"
 #include "utils/log.h"
 #include "windowing/GraphicContext.h"
+#include "windowing/gbm/DVPlusModeStart.h"
+#include "windowing/gbm/HdmiVrrOff.h"
+#include "windowing/gbm/RgbRange.h"
 
 #include <algorithm>
-#include <mutex>
 #include <cmath>
 #include <cstdlib>
+#include <mutex>
 #include <string.h>
-#include <sys/stat.h>
 #include <time.h>
 #include <tuple>
 #include <utility>
 
+#include <sys/stat.h>
 #include <xf86drm.h>
 
 #ifndef HAVE_HDR_OUTPUT_METADATA
@@ -1692,7 +1692,8 @@ bool CWinSystemGbm::SupportsNativeDVOutput(bool anyMode, bool report) const
   // tunnel on this output (OutputCheckVerdict.h, RefusesNative(); the reason code stays "output", as
   // for the cards where the tunnel is not offered)
   else if (KODI::WINDOWING::GBM::OUTPUT_CHECK::RefusesNative(
-               backend == COutputHandover::Driver::KMS_PROPERTIES && OutputCheckNotExact(*connector),
+               backend == COutputHandover::Driver::KMS_PROPERTIES &&
+                   OutputCheckNotExact(*connector),
                backend == COutputHandover::Driver::KMS_PROPERTIES))
   {
     code = "output";
@@ -1709,10 +1710,9 @@ bool CWinSystemGbm::SupportsNativeDVOutput(bool anyMode, bool report) const
              "DVBRIDGE_DV_LOW_LATENCY_LAB or NV_HDMI_DV_LOW_LATENCY)";
   }
   else if (lowLatency && info &&
-           DV_DISPLAY::LowLatencyWayOf(info->SupportsStandardDolbyVision(), true, true,
-                                       DVLowLatencyAlways(),
-                                       [this] { return DVLowLatencyTargetUsable(); }) ==
-               DV_DISPLAY::LowLatencyWay::NO_TARGET)
+           DV_DISPLAY::LowLatencyWayOf(
+               info->SupportsStandardDolbyVision(), true, true, DVLowLatencyAlways(), [this]
+               { return DVLowLatencyTargetUsable(); }) == DV_DISPLAY::LowLatencyWay::NO_TARGET)
   {
     // Hades: a display of Low-Latency only (NativeDVLowLatencyOverStandard() takes Standard where
     // the display has it) whose target cannot be mapped to: no native output, and its Dolby Vision
@@ -1798,39 +1798,40 @@ bool CWinSystemGbm::SupportsNativeDVOutput(bool anyMode, bool report) const
           : std::string_view();
   // Log the verdict once per change, for diagnosing why Dolby Vision is (not) used.
   const std::string status =
-      reason ? std::string("unavailable: ") + reason
-             : std::string("available with the ") +
-                   (backend == COutputHandover::Driver::NVIDIA_DRM ? "NVIDIA" : "kernel property") +
-                   " backend" +
-                   // Hades: ... through the converter of the board (DV_CONVERTER::Way())
-                   (backend == COutputHandover::Driver::KMS_PROPERTIES
-                        ? DV_CONVERTER::Way(DV_CONVERTER::UseOf(DVConverterUse()),
-                                            COutputHandover::ConverterVerdict(*connector))
-                        : std::string()) +
-                   // Hades: ... through a passive dual-mode adaptor (DV_DUAL_MODE::Way())
-                   std::string(dualModeWay) +
-                   // Hades: the TMDS output of a dual-mode DP connector (NvidiaDualMode.h)
-                   (backend == COutputHandover::Driver::NVIDIA_DRM && connector->GetType() == "DP"
-                        ? ", on a dual-mode DisplayPort connector that the graphics card drives "
-                          "as HDMI (NV_DUAL_MODE_TMDS is 1)" +
-                              // Hades: ... and what is behind it (NV_DUAL_MODE_ADAPTOR)
-                              std::string(NVIDIA_DUAL_MODE::AdaptorWay(
-                                  COutputHandover::NvidiaAdaptorVerdict(*connector)))
-                        : std::string()) +
-                   // Hades: ... and why Low-Latency: the display offers no other, or the settings
-                   // ask for it where the display takes Standard too (it said "offers no other" for
-                   // both: issue #25)
-                   (!lowLatency ? ""
-                    : NativeDVLowLatencyOverStandard()
-                        ? ", as Dolby Vision Low-Latency, which the settings ask for also where the "
-                          "display takes Dolby Vision Standard (\"Low-Latency also where the TV takes "
-                          "Standard\" is on), the picture mapped to the display by LibreELEC Hades"
-                        : ", as Dolby Vision Low-Latency (the display offers no other), the picture "
-                          "mapped to the display by LibreELEC Hades") +
-                   (hdmi14b ? ", with the older signalling that the display asks for, the HDMI "
-                              "1.4b vendor InfoFrame (\"Dolby Vision with the older signalling "
-                              "(HDMI 1.4b)\", System > Display, is on)"
-                            : "");
+      reason
+          ? std::string("unavailable: ") + reason
+          : std::string("available with the ") +
+                (backend == COutputHandover::Driver::NVIDIA_DRM ? "NVIDIA" : "kernel property") +
+                " backend" +
+                // Hades: ... through the converter of the board (DV_CONVERTER::Way())
+                (backend == COutputHandover::Driver::KMS_PROPERTIES
+                     ? DV_CONVERTER::Way(DV_CONVERTER::UseOf(DVConverterUse()),
+                                         COutputHandover::ConverterVerdict(*connector))
+                     : std::string()) +
+                // Hades: ... through a passive dual-mode adaptor (DV_DUAL_MODE::Way())
+                std::string(dualModeWay) +
+                // Hades: the TMDS output of a dual-mode DP connector (NvidiaDualMode.h)
+                (backend == COutputHandover::Driver::NVIDIA_DRM && connector->GetType() == "DP"
+                     ? ", on a dual-mode DisplayPort connector that the graphics card drives "
+                       "as HDMI (NV_DUAL_MODE_TMDS is 1)" +
+                           // Hades: ... and what is behind it (NV_DUAL_MODE_ADAPTOR)
+                           std::string(NVIDIA_DUAL_MODE::AdaptorWay(
+                               COutputHandover::NvidiaAdaptorVerdict(*connector)))
+                     : std::string()) +
+                // Hades: ... and why Low-Latency: the display offers no other, or the settings
+                // ask for it where the display takes Standard too (it said "offers no other" for
+                // both: issue #25)
+                (!lowLatency ? ""
+                 : NativeDVLowLatencyOverStandard()
+                     ? ", as Dolby Vision Low-Latency, which the settings ask for also where the "
+                       "display takes Dolby Vision Standard (\"Low-Latency also where the TV takes "
+                       "Standard\" is on), the picture mapped to the display by LibreELEC Hades"
+                     : ", as Dolby Vision Low-Latency (the display offers no other), the picture "
+                       "mapped to the display by LibreELEC Hades") +
+                (hdmi14b ? ", with the older signalling that the display asks for, the HDMI "
+                           "1.4b vendor InfoFrame (\"Dolby Vision with the older signalling "
+                           "(HDMI 1.4b)\", System > Display, is on)"
+                         : "");
   {
     std::unique_lock lock(m_dvOutputStatusLock);
     m_dvOutputReason = code;
@@ -2024,11 +2025,12 @@ bool CWinSystemGbm::NativeDVLowLatencyOverStandard() const
   if (way != DV_DISPLAY::LowLatencyWay::STANDARD)
     return way == DV_DISPLAY::LowLatencyWay::LOW_LATENCY;
   if (!m_dvLlFellBackTold.exchange(true))
-    CLog::Log(LOGINFO,
-              "DVBridge: Dolby Vision Low-Latency is asked also where the display takes Standard "
-              "(videoscreen.hadesdvllalways), but the Low-Latency target of this display cannot be "
-              "used (the line before says why): this video goes out as Dolby Vision Standard, which "
-              "the display takes");
+    CLog::Log(
+        LOGINFO,
+        "DVBridge: Dolby Vision Low-Latency is asked also where the display takes Standard "
+        "(videoscreen.hadesdvllalways), but the Low-Latency target of this display cannot be "
+        "used (the line before says why): this video goes out as Dolby Vision Standard, which "
+        "the display takes");
   return false;
 }
 
@@ -2278,10 +2280,9 @@ void CWinSystemGbm::DVStreamWithoutNativeOutput()
                   "Dolby Vision page of the player information says why)"
                 : "; the driver of this output cannot send Dolby Vision Low-Latency",
             lowLatency ? ", or to turn Dolby Vision Low-Latency on" : "");
-  CGUIDialogKaiToast::QueueNotification(
-      CGUIDialogKaiToast::Warning, "Dolby Vision",
-      lowLatency ? CGUIUtils::GetHadesString(59872, 51922)
-                 : CGUIUtils::GetHadesString(59999, 51689));
+  CGUIDialogKaiToast::QueueNotification(CGUIDialogKaiToast::Warning, "Dolby Vision",
+                                        lowLatency ? CGUIUtils::GetHadesString(59872, 51922)
+                                                   : CGUIUtils::GetHadesString(59999, 51689));
 }
 
 bool CWinSystemGbm::CheckDisplayChange(bool& another)

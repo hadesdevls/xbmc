@@ -38,7 +38,7 @@ constexpr int W = 3840;
 constexpr int H = 2160;
 const Area WHOLE{0, 0, W, H};
 const Area SCOPE{0, 276, W, 1883}; // 2.39:1 in 16:9 (L5 0/0/276/277)
-const Area FLAT{0, 56, W, 2104};   // 1.90:1 IMAX in 16:9
+const Area FLAT{0, 56, W, 2104}; // 1.90:1 IMAX in 16:9
 
 Picture Pic(const Area* area, double t, bool cut = false, const char* noArea = nullptr)
 {
@@ -506,8 +506,9 @@ TEST(ActiveAreaL5, NoBlockTwoBlocksNoPicture)
   EXPECT_STREQ(why, "the level 5 offsets leave no picture");
   Meta torn = MakeMeta({{0, 0, 276, 277}});
   int a[4];
-  EXPECT_STREQ(dvbridge_l5_area(torn.bytes.data(), sizeof(AVDOVIMetadata) - 1, W, H, a, nullptr, nullptr),
-               "the Dolby Vision metadata cannot be read");
+  EXPECT_STREQ(
+      dvbridge_l5_area(torn.bytes.data(), sizeof(AVDOVIMetadata) - 1, W, H, a, nullptr, nullptr),
+      "the Dolby Vision metadata cannot be read");
   torn.m()->num_ext_blocks = 1000;
   EXPECT_STREQ(dvbridge_l5_area(torn.bytes.data(), torn.bytes.size(), W, H, a, nullptr, nullptr),
                "the Dolby Vision metadata cannot be read");

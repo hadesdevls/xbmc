@@ -124,15 +124,16 @@ bool CMediaSettings::Load(const TiXmlNode *settings)
     const int toneMapLoaded =
         HADES_TONEMAP::MethodLoaded(toneMapPresent, toneMapMethod, hadesToneMap);
     if (toneMapPresent && toneMapLoaded != toneMapMethod)
-      CLog::Log(LOGINFO,
-                "CMediaSettings: the default tone mapping method of this profile was {} (saved by "
-                "an earlier version, hadestonemap {}): it is Reference (BT.2390) from now on, once. "
-                "{}; a method chosen again stays",
-                toneMapMethod == VS_TONEMAPMETHOD_OFF ? "Off" : "Hable", hadesToneMap,
-                toneMapMethod == VS_TONEMAPMETHOD_OFF
-                    ? "Every profile got Off up to LibreELEC Hades 1.0 without a choice, which left "
-                      "HDR videos unmapped on a display without HDR"
-                    : "Hable was Kodi's default before Hades had a method of its own");
+      CLog::Log(
+          LOGINFO,
+          "CMediaSettings: the default tone mapping method of this profile was {} (saved by "
+          "an earlier version, hadestonemap {}): it is Reference (BT.2390) from now on, once. "
+          "{}; a method chosen again stays",
+          toneMapMethod == VS_TONEMAPMETHOD_OFF ? "Off" : "Hable", hadesToneMap,
+          toneMapMethod == VS_TONEMAPMETHOD_OFF
+              ? "Every profile got Off up to LibreELEC Hades 1.0 without a choice, which left "
+                "HDR videos unmapped on a display without HDR"
+              : "Hable was Kodi's default before Hades had a method of its own");
     m_defaultVideoSettings.m_ToneMapMethod = static_cast<ETONEMAPMETHOD>(toneMapLoaded);
     // ... and the video settings kept for files, once (ToneMapOfFilesOnce())
     int hadesToneMapFiles = 0;
@@ -341,8 +342,8 @@ void CMediaSettings::ToneMapOfFilesOnce(CVideoDatabase& db)
   if (!m_toneMapFilesPending.exchange(false))
     return;
   const int off = static_cast<int>(VS_TONEMAPMETHOD_OFF);
-  const int count =
-      db.GetSingleValueInt(db.PrepareSQL("SELECT COUNT(1) FROM settings WHERE TonemapMethod=%i", off));
+  const int count = db.GetSingleValueInt(
+      db.PrepareSQL("SELECT COUNT(1) FROM settings WHERE TonemapMethod=%i", off));
   if (count > 0 &&
       !db.ExecuteQuery(db.PrepareSQL("UPDATE settings SET TonemapMethod=%i WHERE TonemapMethod=%i",
                                      static_cast<int>(VS_TONEMAPMETHOD_BT2390), off)))
@@ -356,12 +357,13 @@ void CMediaSettings::ToneMapOfFilesOnce(CVideoDatabase& db)
               count);
     return;
   }
-  CLog::Log(LOGINFO,
-            "CMediaSettings: the video settings kept for files were looked at once for the tone "
-            "mapping method Off, which every profile had up to LibreELEC Hades 1.0 without a choice "
-            "(hadestonemapfiles): {} of them had it, and have Reference (BT.2390) from now on; a "
-            "method chosen again for a file stays",
-            count);
+  CLog::Log(
+      LOGINFO,
+      "CMediaSettings: the video settings kept for files were looked at once for the tone "
+      "mapping method Off, which every profile had up to LibreELEC Hades 1.0 without a choice "
+      "(hadestonemapfiles): {} of them had it, and have Reference (BT.2390) from now on; a "
+      "method chosen again for a file stays",
+      count);
 }
 
 void CMediaSettings::OnSettingAction(const std::shared_ptr<const CSetting>& setting)

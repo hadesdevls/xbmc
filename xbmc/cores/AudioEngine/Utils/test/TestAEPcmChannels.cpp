@@ -419,7 +419,8 @@ TEST(TestAEPcmChannels, TheBitsKeptWhileTheDisplayIsAway)
   KeepWhileAway(DisplayAudioOfEld(eld.data(), eld.size()), true, kept);
   EXPECT_TRUE(PcmIn16Bits(KeepWhileAway({}, false, kept).pcmBits));
   const std::vector<uint8_t> lg = Eld("LG TV SSCR2", LG_C5_32);
-  EXPECT_FALSE(PcmIn16Bits(KeepWhileAway(DisplayAudioOfEld(lg.data(), lg.size()), true, kept).pcmBits));
+  EXPECT_FALSE(
+      PcmIn16Bits(KeepWhileAway(DisplayAudioOfEld(lg.data(), lg.size()), true, kept).pcmBits));
 }
 
 TEST(TestAEPcmChannels, ChannelsOfTheLayouts)

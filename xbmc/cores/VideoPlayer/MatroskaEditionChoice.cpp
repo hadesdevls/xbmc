@@ -489,9 +489,10 @@ std::optional<CFileItem> AskBeforePlayback(const CFileItem& item)
   {
     const size_t i = offered[k];
     const Plan plan = PlanEdition(file, i, durationMs);
-    const std::string label = file.editions[i].name.empty()
-                                  ? StringUtils::Format(CGUIUtils::GetHadesString(59808, 52289), i + 1)
-                                  : file.editions[i].name;
+    const std::string label =
+        file.editions[i].name.empty()
+            ? StringUtils::Format(CGUIUtils::GetHadesString(59808, 52289), i + 1)
+            : file.editions[i].name;
     CFileItem entry(label);
     entry.SetLabel2(StringUtils::SecondsToTimeString(static_cast<long>(plan.durationMs / 1000)));
     dialog->Add(entry);

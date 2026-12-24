@@ -434,8 +434,7 @@ bool CBaseRenderer::ZoomToActiveArea(unsigned int stereoMode, float inputFrameRa
     }
     else if (said.said && said.on)
       CLog::Log(LOGINFO, "Active area zoom: off: {}{}{}", off,
-                zoom.asked && zoom.how ? ", taken " : "",
-                zoom.asked && zoom.how ? zoom.how : "");
+                zoom.asked && zoom.how ? ", taken " : "", zoom.asked && zoom.how ? zoom.how : "");
     else
       CLog::Log(LOGINFO, "Active area zoom: not used: {}", off);
     said.said = true;

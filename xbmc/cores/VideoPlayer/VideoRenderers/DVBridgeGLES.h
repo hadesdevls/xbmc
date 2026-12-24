@@ -23,13 +23,13 @@
 
 extern "C"
 {
+#include "dvbridge_dmabuf.h"
 #include "dvbridge_gl_frame.h"
 #include "dvbridge_gl_pack.h"
 #include "dvbridge_graphics.h"
 #include "dvbridge_placebo.h"
 #include "dvbridge_render.h"
 #include "dvbridge_upscale.h"
-#include "dvbridge_dmabuf.h"
 #include "dvbridge_verify.h"
 }
 

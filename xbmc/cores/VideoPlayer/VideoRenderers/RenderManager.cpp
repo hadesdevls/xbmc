@@ -39,12 +39,10 @@
 #include <mutex>
 #include <vector>
 #ifdef HAVE_DVBRIDGE
-#include "cores/VideoPlayer/DVDCodecs/Video/DVPlaybackPolicy.h"
-#include "windowing/gbm/WinSystemGbmGLESContext.h"
-
 #include "DVBridgeGLES.h"
-
+#include "cores/VideoPlayer/DVDCodecs/Video/DVPlaybackPolicy.h"
 #include "dvbridge_l5area.h"
+#include "windowing/gbm/WinSystemGbmGLESContext.h"
 #endif
 
 using namespace std::chrono_literals;
@@ -802,8 +800,7 @@ void CRenderManager::Render(bool clear, DWORD flags, DWORD alpha, bool gui)
       bool menu = false;
       if (zoom.Zoom())
       {
-        const auto player =
-            CServiceBroker::GetAppComponents().GetComponent<CApplicationPlayer>();
+        const auto player = CServiceBroker::GetAppComponents().GetComponent<CApplicationPlayer>();
         menu = player && player->IsInMenu();
       }
       m_pRenderer->SetActiveAreaZoom(zoom, menu);

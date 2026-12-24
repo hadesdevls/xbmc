@@ -93,8 +93,8 @@ inline std::vector<GraphicsDevice> KeptGraphicsOutputs(const CKeepOutputs& kept,
     output.identity = KODI::UTILS::IdentityOfEdid(edid);
     output.identity.output = name;
 
-    auto device = std::ranges::find_if(devices, [&node](const GraphicsDevice& d)
-                                       { return d.node == node; });
+    auto device =
+        std::ranges::find_if(devices, [&node](const GraphicsDevice& d) { return d.node == node; });
     if (device == devices.end())
     {
       GraphicsDevice d;

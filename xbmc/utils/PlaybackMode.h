@@ -101,8 +101,8 @@ inline std::string DescribePlaybackMode(const PlaybackModeInfo& info,
   std::string text = out;
   if (!src.empty() && src != out)
   {
-    const bool usable = between.find("{0}") != std::string::npos &&
-                        between.find("{1}") != std::string::npos;
+    const bool usable =
+        between.find("{0}") != std::string::npos && between.find("{1}") != std::string::npos;
     text = usable ? between : "{0} to {1}";
     const size_t first = text.find("{0}");
     text.replace(first, 3, src);
