@@ -977,7 +977,7 @@ msgstr "Frames"
 #. Frames that could not be shown
 msgctxt "#51673"
 msgid "failed"
-msgstr "fehlgeschlagen"
+msgstr "Fehler"
 
 #: /xml/DialogPlayerProcessInfo.xml
 #. Longest time between two frames shown
@@ -1037,7 +1037,7 @@ msgstr "Player-Prozessinformationen"
 #. The TV offers Dolby Vision Standard only with the older signalling (the HDMI 1.4b vendor InfoFrame)
 msgctxt "#51683"
 msgid "DV Standard, HDMI 1.4b signalling"
-msgstr "DV Standard, HDMI-1.4b-Signalisierung"
+msgstr "DV Standard, HDMI-1.4b-Signal"
 
 #: /xml/DialogPlayerProcessInfo.xml
 #. Reason: the display offers Dolby Vision only with the older signalling, which is not sent
@@ -1197,7 +1197,7 @@ msgstr "die Ansichtseinstellungen (Zoom, Dehnung oder Verschiebung)"
 
 msgctxt "#65200"
 msgid "the menus are in a 3D mode that splits the screen between the eyes"
-msgstr "die Menüs sind in einem 3D-Modus, der den Bildschirm zwischen den Augen aufteilt"
+msgstr "die Menüs sind in einem 3D-Modus, der den Bildschirm je Auge teilt"
 
 #: system/settings/settings.xml
 #. Setting label: a 3D display is told of the layout of a stereoscopic picture over HDMI
@@ -1640,7 +1640,7 @@ msgstr "Deinterlacing"
 #. Row: the bitrate read, during playback
 msgctxt "#51812"
 msgid "Bitrate now"
-msgstr "Aktuelle Bitrate"
+msgstr "Bitrate jetzt"
 
 #: /xml/DialogPlayerProcessInfo.xml
 #. Row: the number of channels of the audio
@@ -1772,7 +1772,7 @@ msgstr "Mastering-Display"
 #. A value that the metadata leaves unspecified (0)
 msgctxt "#51834"
 msgid "not given"
-msgstr "nicht angegeben"
+msgstr "keine Angabe"
 
 #: /xml/DialogPlayerProcessInfo.xml
 #. Row: FEL frames shown with the residual of the enhancement layer, of all FEL frames, in the last 10 s
@@ -1850,7 +1850,7 @@ msgstr "Frame im Voraus"
 #. Row: the fidelity step-down level of native Dolby Vision drawing (#51746 on the Dolby Vision page)
 msgctxt "#51851"
 msgid "Fidelity step-down"
-msgstr "Genauigkeitsabsenkung"
+msgstr "Genauigkeitsstufe"
 
 #: /xml/DialogPlayerProcessInfo.xml
 #. Row: the memory in use
@@ -1868,7 +1868,7 @@ msgstr "unbekannt"
 #. Note: an SDR video
 msgctxt "#51854"
 msgid "This video has no HDR or Dolby Vision metadata."
-msgstr "Dieses Video hat keine HDR- oder Dolby Vision-Metadaten."
+msgstr "Das Video hat keine HDR- oder DV-Metadaten."
 
 #: /xml/Variables.xml
 #. Primaries row: the mastering primaries are not P3-D65, BT.2020 or BT.709
@@ -1892,7 +1892,7 @@ msgstr "neu kodiert"
 #. Note: an HDR video whose output is SDR
 msgctxt "#51858"
 msgid "No HDR metadata is sent to the display."
-msgstr "Es werden keine HDR-Metadaten an das Display gesendet."
+msgstr "Es werden keine HDR-Metadaten gesendet."
 
 #: /xml/DialogPlayerProcessInfo.xml
 #. Row: the primaries of the mastering display (P3-D65, BT.2020, BT.709, other)
@@ -1970,7 +1970,7 @@ msgstr "Videoskalierungsmethode"
 #. Dolby Vision page, value of #51871: a picture that the Dolby Vision engine draws (natively, or rebuilt as HDR10) is not scaled with it
 msgctxt "#51872"
 msgid "not used for Dolby Vision"
-msgstr "für Dolby Vision nicht verwendet"
+msgstr "nicht bei Dolby Vision"
 
 #: /xml/Variables.xml
 #. Fidelity step-down row of the Dolby Vision page, after the level: where the frames with GUI elements of a profile 5 picture cannot keep up otherwise, the pixels that the GUI draws over it are converted back with a simplified rounding (at most 1 code apart, in values close to a half)
@@ -2342,7 +2342,7 @@ msgstr "8-Bit-RGB"
 #. Depth of HDR output, after "8 bits, RGB": the link to the display carries no more
 msgctxt "#51984"
 msgid "all the link carries"
-msgstr "Maximum der Verbindung"
+msgstr "Maximum des Links"
 
 #: addons/skin.estuary/xml/Variables.xml
 #. Depth of HDR output, after "8 bits, RGB": the user chose 8-bit RGB in the setting above
@@ -2390,7 +2390,7 @@ msgstr "Ersatzverfahren für dieses Video"
 #. Hades, row: the L5 active area sent to the display, taken out beyond the film's to what is drawn over its bars (the GUI, subtitles)
 msgctxt "#52005"
 msgid "L5 sent (with the overlays)"
-msgstr "L5 gesendet (mit den Overlays)"
+msgstr "L5 gesendet (mit Overlays)"
 
 #: system/settings/settings.xml
 #. Hades, value of setting "videoscreen.hadesdvtransport": the composer's picture in IPT-PQ-c2, as licensed players are reported to send it (an expert choice); also on the Dolby Vision page of the player information; the core string #59898
@@ -2615,7 +2615,7 @@ msgstr "Für das Format dieses Videos verlassen"
 #. Value of that row: the setting is on, and the menus were not in Dolby Vision before this video
 msgctxt "#52195"
 msgid "Not in use (kodi.log says why)"
-msgstr "Nicht in Verwendung (kodi.log nennt den Grund)"
+msgstr "Nicht genutzt (Grund: kodi.log)"
 
 #. Text of the question that follows turning on "Dolby Vision for the menus" ({0}: seconds)
 #: xbmc/windowing/gbm/WinSystemGbmGLESContext.cpp
@@ -2681,7 +2681,7 @@ msgstr "Für Fortgeschrittene, und nicht die originalgetreueste Wiedergabe: Es v
 #. Value of the row of Dolby Vision for the menus: an SDR video that goes out in Dolby Vision with them, expanded to HDR (SDR videos expanded to HDR)
 msgctxt "#60439"
 msgid "Yes: SDR to HDR (not the most faithful)"
-msgstr "Ja: SDR zu HDR (nicht die originalgetreueste Wiedergabe)"
+msgstr "Ja: SDR zu HDR (nicht das originalgetreueste)"
 
 #: xbmc/windowing/gbm/WinSystemGbmGLESContext.cpp
 #. Hades: text of the question when the menus go out in standard Dolby Vision for the first time since "Dolby Vision for the menus" was turned on (core #60440). {0}: the seconds before they leave it
@@ -2789,13 +2789,13 @@ msgstr "Nur Version 2.9"
 #: /xml/DialogPlayerProcessInfo.xml
 msgctxt "#52270"
 msgid "v2.9 + v4.0 added (the setting)"
-msgstr "v2.9 + v4.0 hinzugefügt (die Einstellung)"
+msgstr "v2.9 + v4.0 ergänzt (Einstellung)"
 
 #. Hades: the value of the row "Content mapping sent": the default v4.0 part added by the automatic choice of that setting (core #60964)
 #: /xml/DialogPlayerProcessInfo.xml
 msgctxt "#52271"
 msgid "v2.9 + v4.0 added (automatic: mastered brighter than the TV)"
-msgstr "v2.9 + v4.0 hinzugefügt (automatisch: heller gemastert als der Fernseher)"
+msgstr "v2.9 + v4.0 ergänzt (automatisch: heller gemastert als der TV)"
 
 #. Hades: the value of the row "Content mapping sent": the v4.0 part left out, as that setting asks (core #60965)
 #: /xml/DialogPlayerProcessInfo.xml
@@ -2939,7 +2939,7 @@ msgstr "Automatisch: v4.0 hinzufügen, wo es keine Trims gibt"
 #: /xml/DialogPlayerProcessInfo.xml
 msgctxt "#52275"
 msgid "v2.9 + v4.0 added (automatic 2: no trims in the video)"
-msgstr "v2.9 + v4.0 hinzugefügt (automatisch 2: keine Trims im Video)"
+msgstr "v2.9 + v4.0 ergänzt (automatisch 2: Video ohne Trims)"
 
 #: xbmc/video/dialogs/GUIDialogVideoSettings.cpp
 #. Value of the output of the HDR10+ video that plays: native Dolby Vision made from its HDR10+ metadata (core #59828)
@@ -3555,7 +3555,7 @@ msgstr "Für ein Display, das Dolby Vision unterstützt. Ein HLG-Video kann stat
 #. Hades, the value of the row "RPU" on the Dolby Vision page of the player information: the metadata sent are measured by Hades from the picture of an HLG video that is converted to PQ (the setting "HLG as Dolby Vision", #61150)
 msgctxt "#52632"
 msgid "converted from HLG, measured by Hades"
-msgstr "aus HLG umgewandelt, von Hades gemessen"
+msgstr "aus HLG gewandelt, von Hades gemessen"
 
 #: system/settings/settings.xml
 #. value of setting "videoscreen.hadeshlgasdv": automatic (core #61152)
@@ -4205,7 +4205,7 @@ msgstr "Ein Display wurde an {0} angeschlossen. Hades kann sich jetzt dort anzei
 #. Hades, the colour of the film in the player information: after primaries that the video does not state and Kodi chose by the size of the picture, in brackets: \"BT.709 (assumed)\"
 msgctxt "#52007"
 msgid "assumed"
-msgstr "angenommen"
+msgstr "vermutet"
 
 #: xbmc/windowing/gbm/WinSystemGbmGLESContext.cpp
 #. Hades, the colour of the film in the player information: its range, full (0-255 in 8 bits)
@@ -5249,7 +5249,7 @@ msgstr "Signalisierung"
 #. Hades, row: what the TV offers for Dolby Vision
 msgctxt "#52776"
 msgid "TV offers"
-msgstr "Fernseher bietet"
+msgstr "TV bietet"
 
 #: addons/skin.estuary/xml/DialogPlayerProcessInfo.xml
 #. Hades, row: the audio signal
@@ -5267,19 +5267,19 @@ msgstr "Nativ, TV-geführt"
 #. Hades, value
 msgctxt "#52781"
 msgid "Rebuilt, sent as HDR10"
-msgstr "Neu aufgebaut, als HDR10 gesendet"
+msgstr "Neu aufgebaut: HDR10"
 
 #: addons/skin.estuary/xml/DialogPlayerProcessInfo.xml
 #. Hades, value
 msgctxt "#52782"
 msgid "Rebuilt, sent as HDR10+"
-msgstr "Neu aufgebaut, als HDR10+ gesendet"
+msgstr "Neu aufgebaut: HDR10+"
 
 #: addons/skin.estuary/xml/DialogPlayerProcessInfo.xml
 #. Hades, value
 msgctxt "#52783"
 msgid "Rebuilt, mapped to SDR"
-msgstr "Neu aufgebaut, auf SDR abgebildet"
+msgstr "Neu aufgebaut: SDR"
 
 #: addons/skin.estuary/xml/DialogPlayerProcessInfo.xml
 #. Hades, value
@@ -5387,7 +5387,7 @@ msgstr "Von Hades verwendet"
 #. Hades, row of the table of levels
 msgctxt "#52800"
 msgid "Sent to the TV"
-msgstr "An den Fernseher gesendet"
+msgstr "An den TV gesendet"
 
 #: addons/skin.estuary/xml/DialogPlayerProcessInfo.xml
 #. Hades, heading of the table of levels
@@ -5674,13 +5674,13 @@ msgstr "Ausgabe dieses Videos"
 #. Hades, Dolby Vision page of the player information: what the rows of the table of the metadata levels mean (their dots: 41882, 41883)
 msgctxt "#61881"
 msgid "Used: Hades reads the level's values and acts on them. Sent: what the TV receives."
-msgstr "Verwendet: Hades liest die Werte der Ebene und handelt danach. Gesendet: was der Fernseher empfängt."
+msgstr "Verwendet: Hades liest die Werte und handelt danach. Gesendet: was der TV empfängt."
 
 #: addons/skin.estuary/xml/DialogPlayerProcessInfo.xml
 #. Hades, Dolby Vision page of the player information: what a full dot of the table of the levels says
 msgctxt "#61882"
 msgid "the level is there"
-msgstr "die Ebene ist vorhanden"
+msgstr "Ebene vorhanden"
 
 #: addons/skin.estuary/xml/DialogPlayerProcessInfo.xml
 #. Hades, Dolby Vision page of the player information: what a hollow dot of the table of the levels says
@@ -5722,7 +5722,7 @@ msgstr "Wiedergabe"
 #. Hades, player information, the row that says whether HDR10 and HDR10+ are adapted to the display (#52280, shorter, so that the name takes one line beside its value)
 msgctxt "#61889"
 msgid "Adapted to the TV"
-msgstr "An den Fernseher angepasst"
+msgstr "TV-Anpassung"
 
 #: addons/skin.estuary/xml/DialogPlayerProcessInfo.xml
 #. Hades, Dolby Vision page of the player information: Kodi's video scaling method (#51871, shorter)
@@ -5734,7 +5734,7 @@ msgstr "Skalierungsmethode"
 #. Hades, Dolby Vision page of the player information: the content mapping sent to the TV (#52050, shorter)
 msgctxt "#61891"
 msgid "Mapping sent"
-msgstr "Gesendetes Mapping"
+msgstr "Mapping an TV"
 
 #: addons/skin.estuary/xml/DialogPlayerProcessInfo.xml
 #. Hades, system page of the player information: Kodi's rendering speed, System.FPS (#31608, shorter)
@@ -5782,7 +5782,7 @@ msgstr "scrambled"
 #. Hades, system page of the player information: a value of the connection that the driver of the graphics card does not say
 msgctxt "#61899"
 msgid "not said by the driver"
-msgstr "vom Treiber nicht angegeben"
+msgstr "Treiber nennt es nicht"
 
 #: addons/skin.estuary/xml/DialogPlayerProcessInfo.xml
 #. Hades, system page of the player information: the pixel format of the output (RGB, YCbCr 4:2:2...)
@@ -5800,7 +5800,7 @@ msgstr "Ein"
 #. Hades, system page of the player information, VRR: the TV offers it and Kodi does not use it (it keeps the rate of the video)
 msgctxt "#61902"
 msgid "Offered by the TV, not used"
-msgstr "Vom Fernseher angeboten, nicht verwendet"
+msgstr "TV bietet es, nicht verwendet"
 
 #: addons/skin.estuary/xml/DialogPlayerProcessInfo.xml
 #. Hades, system page of the player information, VRR: the HDMI VRR of the NVIDIA driver held off for HDR10+ (Turing and Ampere, where its InfoFrame takes the slot of the VRR packet)
@@ -6046,7 +6046,7 @@ msgstr "{0} zu {1}"
 #. Hades, row of the video page: the zoom to the active area of a Dolby Vision video (videoplayer.hadesactiveareazoom), what it does now
 msgctxt "#54280"
 msgid "Active area zoom"
-msgstr "Zoom auf aktiven Bereich"
+msgstr "Bildbereich-Zoom"
 
 #: xbmc/windowing/gbm/WinSystemGbmGLESContext.cpp
 #. Hades, value of the row "Active area zoom": {0} the area, as "1920x804 (2.39:1)"; {1} how many times larger the picture is drawn, as "1.34"
@@ -6142,7 +6142,7 @@ msgstr "Nicht an: Der Modus folgt dem Video"
 #. Hades, system page of the player information, VRR of a video at its own rate: VRR did not come on, and the mode the video plays in has no whole multiple of its rate (a display without a mode at it); the row of the mode under it says the rate it plays at. One line of the row
 msgctxt "#54306"
 msgid "Not on: no mode at the video's rate"
-msgstr "Nicht an: kein Modus mit der Rate des Videos"
+msgstr "Nicht an: kein Modus mit Videorate"
 
 #: xbmc/windowing/gbm/WinSystemGbmGLESContext.cpp
 #. Hades: notice when the flips do not come back after a change of mode to HDMI FRL and the menus go to a mode over TMDS: {0} the mode that did not come back, {1} the mode of the menus now (core #62300)
@@ -7409,13 +7409,13 @@ msgstr "3D-LUT"
 #. Hades: the 3D LUT in the player information: why it is not applied (core #62814)
 msgctxt "#54814"
 msgid "not applied: TV-led Dolby Vision"
-msgstr "nicht angewendet: TV-geführtes Dolby Vision"
+msgstr "nicht angewendet: DV vom TV"
 
 #: system/settings/settings.xml
 #. Hades: the 3D LUT in the player information: why it is not applied (core #62815)
 msgctxt "#54815"
 msgid "not applied: the display maps it"
-msgstr "nicht angewendet: das Display bildet es ab"
+msgstr "nicht angewendet: Display bildet ab"
 
 #: system/settings/settings.xml
 #. Hades: the 3D LUT in the player information: why it is not applied (core #62816)
@@ -7433,13 +7433,13 @@ msgstr "nicht angewendet: für andere Bilder"
 #. Hades: the 3D LUT in the player information: why it is not applied (core #62818)
 msgctxt "#54818"
 msgid "not applied: file not readable"
-msgstr "nicht angewendet: Datei nicht lesbar"
+msgstr "nicht angewendet: Datei unlesbar"
 
 #: system/settings/settings.xml
 #. Hades: the 3D LUT in the player information: why it is not applied (core #62819)
 msgctxt "#54819"
 msgid "not applied: fails on this GPU"
-msgstr "nicht angewendet: scheitert auf dieser GPU"
+msgstr "nicht angewendet: GPU-Fehler"
 
 #: system/settings/settings.xml
 #. Hades: the 3D LUT: the question whether to turn the DRM PRIME decoder off (videoplayer.useprimedecoder), whose videos do not take it (core #62820)
@@ -7648,13 +7648,13 @@ msgstr "noch nicht bekannt"
 #. Hades, player information: ... it declares the format and speakers beyond the bed
 msgctxt "#54942"
 msgid "the receiver renders the objects there, heights included"
-msgstr "der Receiver gibt die Objekte dort wieder, Höhen eingeschlossen"
+msgstr "der Receiver gibt dort die Objekte wieder, auch Höhen"
 
 #: addons/skin.estuary/xml/Variables.xml
 #. Hades, player information: ... it declares the format and no speaker beyond the bed
 msgctxt "#54943"
 msgid "the receiver renders the objects; it declares no heights"
-msgstr "der Receiver gibt die Objekte wieder; er gibt keine Höhen an"
+msgstr "der Receiver gibt die Objekte wieder; ohne Angabe von Höhen"
 
 #: addons/skin.estuary/xml/Variables.xml
 #. Hades, player information: ... it does not declare the object format of the stream
@@ -7696,7 +7696,7 @@ msgstr "Objekte (Receiver)"
 #. Hades, player information: legend: a speaker declared that gets nothing
 msgctxt "#54951"
 msgid "Declared only"
-msgstr "Nur angegeben"
+msgstr "Angegeben"
 
 #: system/settings/settings.xml
 #. Hades: value of setting "videoscreen.hades3doutput" (#62873): as Automatic, but a half 3D layout keeps the lines of a 2160p mode
@@ -7792,7 +7792,7 @@ msgstr "seine Lautsprecher:"
 #. Hades, player information, the speakers: the device declares no Room Configuration or Speaker Location Data Block: which speakers it really has is not known (SpeakerPlan.h)
 msgctxt "#54967"
 msgid "it does not say which speakers it has"
-msgstr "es gibt nicht an, welche Lautsprecher es hat"
+msgstr "Lautsprecher nennt es nicht"
 
 #: system/settings/settings.xml
 #. Setting value: HDR10+ sent as Dolby Vision only where the display has no HDR10+ (core #62877)
@@ -7945,7 +7945,7 @@ msgstr "Wie ein 3D-Video an Ihr Display geht. Wie Film, der Standard, lässt Had
 #. Hades, in the row "Bitrate now" of the player information, after the bitrate now: the average bitrate of the whole file (its size over its length: the video, the sound and the rest), followed by its value in Mb/s ("24.0 Mb/s, file average 30.1 Mb/s")
 msgctxt "#55533"
 msgid "file average"
-msgstr "Dateidurchschnitt"
+msgstr "im Schnitt"
 
 #: system/settings/settings.xml
 #. Hades, label of setting "videoscreen.hadestwopictures" (#63533 of the core)
@@ -8630,7 +8630,7 @@ msgstr "Hades-Upscaler aus"
 
 msgctxt "#64567"
 msgid "Upscaler stopped (slow or failed)"
-msgstr "Upscaler gestoppt (zu langsam oder Fehler)"
+msgstr "Upscaler gestoppt (langsam oder Fehler)"
 
 msgctxt "#64568"
 msgid "Scaling"
@@ -8654,7 +8654,7 @@ msgstr "Warten auf Bilddaten"
 
 msgctxt "#64573"
 msgid "Tones mapped by TV (TV-led DV)"
-msgstr "Tonwertanpassung durch den TV (TV-led DV)"
+msgstr "Tonwerte passt der TV an (TV-led DV)"
 
 msgctxt "#64574"
 msgid "No Hades tone curve"
@@ -8666,7 +8666,7 @@ msgstr "HDR-Anpassung durch den Bildschirm"
 
 msgctxt "#64576"
 msgid "HDR10+ within display range"
-msgstr "HDR10+ im Anzeigebereich des Bildschirms"
+msgstr "HDR10+ im Bereich des Displays"
 
 msgctxt "#64577"
 msgid "Tone curve from HDR10+ metadata"
