@@ -23,6 +23,7 @@ namespace XBMCAddon
     void WindowDialogMixin::show()
     {
       XBMC_TRACE;
+      w->EnableCallbacks();
       CServiceBroker::GetAppMessenger()->SendMsg(TMSG_GUI_PYTHON_DIALOG, HACK_CUSTOM_ACTION_OPENING,
                                                  0, static_cast<void*>(w->window->get()));
     }

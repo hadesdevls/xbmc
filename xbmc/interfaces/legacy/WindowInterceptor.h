@@ -47,6 +47,13 @@ namespace XBMCAddon
        *  to the Addon API side.
        */
       static bool up() { bool ret = ((upcallTls) != NULL); upcallTls = NULL; return ret; }
+
+      // The manager can enumerate the new window before its subclass has
+      // finished construction. Only forward to the bridge after publication.
+      bool callbacksReady() const
+      {
+        return window.isNotNull() && window->CallbacksReady();
+      }
     public:
 
       virtual ~InterceptorBase() { if (window.isNotNull()) { window->interceptorClear(); } }
@@ -97,8 +104,8 @@ namespace XBMCAddon
      *  overloaded -> operator.
      */
 
-#define checkedb(methcall) ( window.isNotNull() ? window-> methcall : false )
-#define checkedv(methcall) { if (window.isNotNull()) window-> methcall ; }
+#define checkedb(methcall) ( callbacksReady() ? window-> methcall : false )
+#define checkedv(methcall) { if (callbacksReady()) window-> methcall ; }
 
     template <class P /* extends CGUIWindow*/> class Interceptor :
       public P, public InterceptorBase

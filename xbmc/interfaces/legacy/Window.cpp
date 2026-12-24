@@ -514,6 +514,7 @@ namespace XBMCAddon
     void Window::show()
     {
       XBMC_TRACE;
+      EnableCallbacks();
       DelayedCallGuard dcguard(languageHook);
       popActiveWindowId();
 
