@@ -199,7 +199,15 @@ int64_t CAudioDecoder::Seek(int64_t time)
     return 0;
   if (time < 0) time = 0;
   if (time > m_codec->m_TotalTime) time = m_codec->m_TotalTime;
-  return m_codec->Seek(time);
+  if (!m_codec->Seek(time))
+    return 0;
+
+  // The decoder can reach the end while the stream is still playing.
+  // A seek back must allow the next read on that same decoder.
+  m_eof = false;
+  if (m_status == STATUS_ENDING || m_status == STATUS_ENDED)
+    m_status = STATUS_PLAYING;
+  return 1;
 }
 
 void CAudioDecoder::SetTotalTime(int64_t time)
