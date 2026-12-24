@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 /* Import validated VAAPI DMA-BUF planes without copying decoded video to the CPU. */
 #include "dvbridge_dmabuf.h"
+#include "dvbridge_fel.h"
 #include <EGL/eglext.h>
 #include <GLES3/gl3.h>
 #include <GLES2/gl2ext.h>
@@ -192,7 +193,9 @@ struct surface_identity {
     int width, height;
 };
 
-#define CACHE_ENTRIES 32
+/* Hades: as many as the surfaces that the enhancement layer holds at most (dvbridge_fel.h), whose pool may grow as
+ * they are needed: the cache keeps the images of every one of them */
+#define CACHE_ENTRIES DVBRIDGE_FEL_SURFACES_MAX
 
 struct cache_entry {
     bool used;

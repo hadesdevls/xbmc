@@ -69,8 +69,14 @@ const char *dvbridge_fel_reason(const struct dvbridge_fel *fel);
  * with their base pictures (the renderer holds a few). A fixed pool whose surfaces are all held has none for the next
  * picture, which then cannot be decoded: the module says so (dvbridge_fel_reason(): "no free surface for the
  * enhancement layer: ..."), and the layer starts again as after any failure. The most surfaces any pool of the layer
- * may have (nvidia-vaapi-driver's limit for a decoder context). */
+ * may have (nvidia-vaapi-driver's limit for a decoder context).
+ * The pool is a fixed one of DVBRIDGE_FEL_SURFACES_MAX with nvidia-vaapi-driver, and one that grows as surfaces are
+ * needed with any other driver; either way an enhancement access unit is not decoded while the layer holds
+ * DVBRIDGE_FEL_SURFACES_MAX surfaces (DVBRIDGE_FEL_WAITS_FOR_SURFACES): it waits, as when the module's queue is full,
+ * until a picture gives one back. So the renderer's cache of the images of the layer's surfaces (dvbridge_dmabuf.c)
+ * has room for every surface of the layer. */
 #define DVBRIDGE_FEL_SURFACES_MAX 32
+#define DVBRIDGE_FEL_WAITS_FOR_SURFACES 1
 struct dvbridge_fel_surfaces {
     unsigned live;      /* held now */
     unsigned peak;      /* held at most at once, since the stream was opened */
@@ -78,6 +84,8 @@ struct dvbridge_fel_surfaces {
                            needed, or none yet */
     unsigned none_free; /* pictures of the layer that found no free surface */
     unsigned uncounted; /* pictures whose surface could not be counted (live and peak are low by as many) */
+    unsigned limit;     /* the most the layer holds: an access unit waits while it holds as many */
+    unsigned waits;     /* access units that waited for a surface to be given back */
 };
 void dvbridge_fel_surface_counts(const struct dvbridge_fel *fel, struct dvbridge_fel_surfaces *out);
 /* Enhancement packets discarded while waiting for a random-access point since the last reset. */
