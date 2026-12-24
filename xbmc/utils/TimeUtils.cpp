@@ -14,6 +14,7 @@
 #include "windowing/WinSystem.h"
 
 #include <algorithm>
+#include <atomic>
 #include <chrono>
 #include <cmath>
 #include <cstdint>
@@ -64,10 +65,12 @@ int64_t CurrentHostFrequency(void)
 #endif
 }
 
-unsigned int CTimeUtils::frameTime = 0;
-
 namespace
 {
+// Workers only need a snapshot of the whole milliseconds. The render
+// thread alone advances the clock and keeps its fractional part.
+std::atomic<unsigned int> frameTime{0};
+
 // the clock of the animations with the fractions of the refresh periods (frameTime is its whole ms),
 // and the time of its last update
 double exactFrameTime = 0.0;
@@ -103,12 +106,13 @@ void CTimeUtils::UpdateFrameTime(bool flip)
       1000.0 / static_cast<double>(CServiceBroker::GetWinSystem()->GetGfxContext().GetFPS()));
   lastUpdateTime = now;
   // (the whole ms wrap around after 49.7 days, as they did)
-  frameTime = static_cast<unsigned int>(static_cast<uint64_t>(exactFrameTime));
+  frameTime.store(static_cast<unsigned int>(static_cast<uint64_t>(exactFrameTime)),
+                  std::memory_order_relaxed);
 }
 
 unsigned int CTimeUtils::GetFrameTime()
 {
-  return frameTime;
+  return frameTime.load(std::memory_order_relaxed);
 }
 
 CDateTime CTimeUtils::GetLocalTime(time_t time)
