@@ -100,6 +100,71 @@ constexpr unsigned int MaxBitsOfSads(const uint8_t* sads, size_t count)
   return most;
 }
 
+//! The sample rates of a short audio descriptor, by the bits of its second byte (CTA-861: bit 0
+//! 32 kHz, bit 1 44.1, bit 2 48, bit 3 88.2, bit 4 96, bit 5 176.4, bit 6 192)
+constexpr unsigned int SAD_RATES[] = {32000, 44100, 48000, 88200, 96000, 176400, 192000};
+//! The rates of basic audio, which every display with audio takes in LPCM (CTA-861): 32, 44.1 and
+//! 48 kHz
+constexpr unsigned int BASIC_AUDIO_RATES = 0x07;
+
+/*!
+ * \brief The sample rates of linear PCM that short audio descriptors declare, as the HDA HDMI codec
+ * of Linux takes them for LPCM (snd_hdmi_eld_update_pcm_info(), sound/hda/codecs/hdmi/eld.c): those
+ * of basic audio, raised by the LPCM descriptors
+ * \return the rates, as the bits of SAD_RATES; 0 when there are no descriptors (not known)
+ */
+constexpr unsigned int PcmRatesOfSads(const uint8_t* sads, size_t count)
+{
+  if (!sads || count == 0)
+    return 0;
+
+  unsigned int rates = BASIC_AUDIO_RATES;
+  for (size_t i = 0; i < count; ++i)
+  {
+    if (((sads[3 * i] >> 3) & 0xF) == FORMAT_LPCM)
+      rates |= sads[3 * i + 1] & 0x7F;
+  }
+  return rates;
+}
+
+/*!
+ * \brief The sample rate at which PCM goes out to a display, by the rates of linear PCM that it
+ * declares (PcmRatesOfSads())
+ *
+ * The HDA HDMI codec offers a PCM device the rates of every format that the display declares, not
+ * only those of LPCM: a TV that declares LPCM at 48 kHz at most and TrueHD at 96 and 192 kHz is
+ * offered 96 and 192 kHz, and a track of 96 kHz went out as PCM at 96 kHz, which that display does
+ * not take. The rates of the link of E-AC-3, TrueHD and DTS-HD, 192 kHz (issue #39), are offered
+ * the same way. PCM is now asked for at a rate that the display declares for LPCM: its own where it
+ * declares it; else the nearest one that it declares (the lower of two as near), as the sink picked
+ * among the rates of LPCM before (snd_pcm_hw_params_set_rate_near()).
+ * \param rates from PcmRatesOfSads(); 0, not known: the rate as it is
+ */
+constexpr unsigned int PcmRateForDisplay(unsigned int rate, unsigned int rates)
+{
+  if (rates == 0 || rate == 0)
+    return rate;
+
+  unsigned int nearest = 0;
+  unsigned int distance = 0;
+  for (size_t i = 0; i < sizeof(SAD_RATES) / sizeof(SAD_RATES[0]); ++i)
+  {
+    if (!(rates & (1u << i)))
+      continue;
+    const unsigned int r = SAD_RATES[i];
+    if (r == rate)
+      return rate;
+    const unsigned int d = r > rate ? r - rate : rate - r;
+    // (the rates go up: of two as near, the lower is kept)
+    if (nearest == 0 || d < distance)
+    {
+      nearest = r;
+      distance = d;
+    }
+  }
+  return nearest > 0 ? nearest : rate;
+}
+
 /*!
  * \brief Whether decoded sound goes out as PCM of 16 bits to a display, by the most bits per sample
  * of linear PCM that it declares (MaxBitsOfSads())
@@ -203,6 +268,8 @@ struct DisplayAudio
   unsigned int eac3{0};
   //! the most bits per sample of linear PCM (MaxBitsOfSads()); 0, not known
   unsigned int pcmBits{0};
+  //! the sample rates of linear PCM (PcmRatesOfSads()); 0, not known
+  unsigned int pcmRates{0};
 
   constexpr bool operator==(const DisplayAudio&) const = default;
 };
@@ -219,6 +286,7 @@ constexpr DisplayAudio DisplayAudioOfEld(const uint8_t* eld, size_t length)
   audio.ac3 = MaxChannelsOfFormat(sads, count, FORMAT_AC3);
   audio.eac3 = MaxChannelsOfFormat(sads, count, FORMAT_EAC3);
   audio.pcmBits = MaxBitsOfSads(sads, count);
+  audio.pcmRates = PcmRatesOfSads(sads, count);
   return audio;
 }
 
