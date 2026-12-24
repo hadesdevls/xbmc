@@ -71,8 +71,9 @@ void PAPlayer::SoftStart(bool wait/* = false */)
     if (!si->m_started || si->m_fadeOutTriggered)
       continue;
 
-    si->m_stream->Resume();
+    // Queue the ramp first. The mixer can run as soon as it sees Resume.
     si->m_stream->FadeVolume(0.0f, 1.0f, FAST_XFADE_TIME);
+    si->m_stream->Resume();
   }
 
   if (wait)
@@ -111,7 +112,12 @@ void PAPlayer::SoftStop(bool wait/* = false */, bool close/* = true */)
     StreamInfo* si = *itt;
     // An unstarted stream is paused. Its fade could never finish.
     if (si->m_started && si->m_stream)
-      si->m_stream->FadeVolume(1.0f, 0.0f, FAST_XFADE_TIME);
+    {
+      if (close || si->m_fadeOutTriggered)
+        si->m_stream->FadeVolume(1.0f, 0.0f, FAST_XFADE_TIME);
+      else
+        si->m_stream->FadeOutForPause(FAST_XFADE_TIME);
+    }
 
     if (close)
     {

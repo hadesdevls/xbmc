@@ -274,5 +274,8 @@ public:
    * Slave a stream to resume when this stream has drained
    */
   virtual void RegisterSlave(IAEStream *stream) = 0;
+
+  //! Fade before a music pause. The next frame after the ramp belongs to the resume.
+  virtual void FadeOutForPause(unsigned int time) { FadeVolume(1.0f, 0.0f, time); }
 };
 

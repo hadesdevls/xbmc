@@ -295,10 +295,13 @@ public:
   void RegisterAudioCallback(IAudioCallback* pCallback) override;
   void UnRegisterAudioCallback() override;
   void FadeVolume(float from, float to, unsigned int time) override;
+  void FadeOutForPause(unsigned int time) override;
   bool IsFading() override;
   void RegisterSlave(IAEStream *stream) override;
 
 protected:
+
+  void StartFade(float from, float target, unsigned int time, bool pause);
 
   CActiveAE *m_activeAE;
   unsigned int m_id;
@@ -345,6 +348,7 @@ protected:
   float m_amplify;
   float m_bufferedTime;
   int m_fadingSamples;
+  bool m_fadeToPause{false};
   float m_fadingBase;
   float m_fadingTarget;
   int m_fadingTime;

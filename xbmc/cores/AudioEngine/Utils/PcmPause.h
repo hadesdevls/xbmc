@@ -44,9 +44,8 @@
 // One that faded itself out is not flushed either (PlaysOutAtPause(), CActiveAE::
 // PlaysOutPcmStream()). The flush threw away what the engine had mixed of it and the device had
 // not played, the fade-out with it: the sound stopped at once, and the resume went on from what
-// the stream still had, past all that was never heard. Now what was mixed plays out, the fade and
-// then the silence of the mix, and the resume goes on from the stream: what is lost is what the
-// engine mixed of it at no volume after the fade, less than a period of the output.
+// the stream still had, past all that was never heard. The mixed fade plays out. A music pause
+// keeps the part beyond the fade queued for the resume (CActiveAE::LimitPauseFade).
 //
 // Nothing of Kodi is included: tested on the host (TestPcmPause.cpp).
 

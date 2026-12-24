@@ -734,6 +734,7 @@ void CActiveAE::StateMachine(int signal, Protocol *port, Message *msg)
           fade->stream->m_fadingTarget = fade->target;
           fade->stream->m_fadingTime = fade->millis;
           fade->stream->m_fadingSamples = -1;
+          fade->stream->m_fadeToPause = fade->pause && !fade->stream->m_pClock;
           return;
         case CActiveAEControlProtocol::STOPSOUND:
           SStopSound(SoundFromMessage(*msg));
@@ -2227,6 +2228,7 @@ void CActiveAE::PauseWithOutput(CActiveAEStream* stream)
     if (m_mode == MODE_RAW && stream->m_syncState == CAESyncInfo::AESyncState::SYNC_START)
       m_sink.m_controlPort.SendOutMessage(CSinkControlProtocol::PLACEWAIT);
   }
+  stream->m_fadeToPause = false;
   stream->m_paused = true;
 }
 
@@ -2240,6 +2242,7 @@ void CActiveAE::ResumeWithOutput(CActiveAEStream* stream)
 void CActiveAE::PauseWithoutOutput(CActiveAEStream* stream)
 {
   // (nothing of it is in the sink. One held at an earlier pause stays held.)
+  stream->m_fadeToPause = false;
   stream->m_paused = true;
 }
 
@@ -2301,6 +2304,7 @@ void CActiveAE::SFlushStream(CActiveAEStream *stream)
     stream->m_processingBuffers->Flush();
   stream->m_streamPort->Purge();
   stream->m_bufferedTime = 0.0;
+  stream->m_fadeToPause = false;
   stream->m_paused = false;
   stream->m_syncState = CAESyncInfo::AESyncState::SYNC_START;
   stream->m_syncError.Flush();
@@ -3508,6 +3512,71 @@ void CActiveAE::UnconfigureSink()
 }
 
 
+// A music pause fades the stream before asking the engine to pause.
+// Keep the next source frame in the normal output queue, where a seek,
+// a new device or closing the stream will also release it.
+bool CActiveAE::LimitPauseFade(CActiveAEStream* stream)
+{
+  if (m_mode != MODE_PCM || stream->m_drain)
+    return true;
+
+  // Do not consume a second packet at zero gain while the player
+  // waits for the fade to end and sends the pause request.
+  if (stream->m_fadingSamples == 0)
+    return false;
+
+  auto& queue = stream->m_processingBuffers->m_outputSamples;
+  CSampleBuffer* current = queue.front();
+  CSoundPacket& packet = *current->pkt;
+  const int frames = stream->m_fadingSamples < 0
+                         ? static_cast<int>(m_internalFormat.m_sampleRate *
+                                            static_cast<float>(stream->m_fadingTime) / 1000.0f)
+                         : stream->m_fadingSamples;
+  if (frames <= 0 || frames >= packet.nb_samples)
+    return true;
+
+  // Simultaneously mixed streams must advance by the same amount.
+  // Prebuffered songs are paused and do not participate in the mix.
+  if (m_streams.size() > 1 && std::ranges::any_of(m_streams, [stream](const auto* other)
+                                                 { return other != stream && !other->m_paused; }))
+    return true;
+
+  // The sync pool already uses the internal format. Only the packet
+  // crossing the end of a pause fade needs a copy.
+  if (!m_silenceBuffers)
+    return true;
+  CSampleBuffer* tail = m_silenceBuffers->GetFreeBuffer();
+  if (!tail)
+    return false;
+
+  const int count = packet.nb_samples - frames;
+  if (tail->pkt->max_nb_samples < count || tail->pkt->planes != packet.planes ||
+      tail->pkt->config.channels != packet.config.channels ||
+      tail->pkt->config.sample_rate != packet.config.sample_rate ||
+      tail->pkt->bytes_per_sample != packet.bytes_per_sample)
+  {
+    tail->Return();
+    return true;
+  }
+
+  const int stride = packet.bytes_per_sample * packet.config.channels / packet.planes;
+  tail->pkt->nb_samples = count;
+  for (int plane = 0; plane < packet.planes; ++plane)
+    std::memcpy(tail->pkt->data[plane], packet.data[plane] + frames * stride,
+                tail->pkt->nb_samples * stride);
+  tail->centerMixLevel = current->centerMixLevel;
+  tail->surroundMixLevel = current->surroundMixLevel;
+  tail->timestamp = current->timestamp;
+  if (tail->timestamp)
+    *tail->timestamp += static_cast<double>(frames - current->pkt_start_offset) * 1000.0 /
+                        packet.config.sample_rate;
+  tail->pkt_start_offset = 0;
+  packet.nb_samples = frames;
+  queue.front() = tail;
+  queue.push_front(current);
+  return true;
+}
+
 bool CActiveAE::RunStages()
 {
   bool busy = false;
@@ -3731,6 +3800,8 @@ bool CActiveAE::RunStages()
           if ((*it)->m_rawSilenceWait)
             continue;
 
+          if ((*it)->m_fadeToPause && !LimitPauseFade(*it))
+            continue;
           (*it)->m_started = true;
 
           if (!out)
@@ -3779,8 +3850,11 @@ bool CActiveAE::RunStages()
             {
               if ((*it)->m_fadingSamples > 0)
               {
-                (*it)->m_volume += fadingStep;
                 (*it)->m_fadingSamples--;
+                if ((*it)->m_fadeToPause)
+                  (*it)->m_volume = -fadingStep * (*it)->m_fadingSamples;
+                else
+                  (*it)->m_volume += fadingStep;
 
                 if ((*it)->m_fadingSamples == 0)
                 {
@@ -3846,8 +3920,11 @@ bool CActiveAE::RunStages()
             {
               if ((*it)->m_fadingSamples > 0)
               {
-                (*it)->m_volume += fadingStep;
                 (*it)->m_fadingSamples--;
+                if ((*it)->m_fadeToPause)
+                  (*it)->m_volume = -fadingStep * (*it)->m_fadingSamples;
+                else
+                  (*it)->m_volume += fadingStep;
 
                 if ((*it)->m_fadingSamples == 0)
                 {
@@ -7160,13 +7237,18 @@ void CActiveAE::SetStreamFFmpegInfo(CActiveAEStream *stream, int profile, enum A
   m_controlPort.SendOutMessage(CActiveAEControlProtocol::STREAMFFMPEGINFO, &msg, sizeof(MsgStreamFFmpegInfo));
 }
 
-void CActiveAE::SetStreamFade(CActiveAEStream *stream, float from, float target, unsigned int millis)
+void CActiveAE::SetStreamFade(CActiveAEStream* stream,
+                              float from,
+                              float target,
+                              unsigned int millis,
+                              bool pause)
 {
   MsgStreamFade msg;
   msg.stream = stream;
   msg.from = from;
   msg.target = target;
   msg.millis = millis;
+  msg.pause = pause;
   m_controlPort.SendOutMessage(CActiveAEControlProtocol::STREAMFADE,
                                      &msg, sizeof(MsgStreamFade));
 }

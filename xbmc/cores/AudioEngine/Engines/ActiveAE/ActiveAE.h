@@ -200,6 +200,7 @@ struct MsgStreamFade
   float from;
   float target;
   unsigned int millis;
+  bool pause;
 };
 
 struct MsgStreamFFmpegInfo
@@ -387,7 +388,8 @@ protected:
   void SetStreamResampleRatio(CActiveAEStream *stream, double ratio);
   void SetStreamResampleMode(CActiveAEStream *stream, int mode);
   void SetStreamFFmpegInfo(CActiveAEStream *stream, int profile, enum AVMatrixEncoding matrix_encoding, enum AVAudioServiceType audio_service_type);
-  void SetStreamFade(CActiveAEStream *stream, float from, float target, unsigned int millis);
+  void SetStreamFade(CActiveAEStream* stream, float from, float target, unsigned int millis,
+                     bool pause);
 
 protected:
   void Process() override;
@@ -499,6 +501,7 @@ protected:
   void TakeStreamSample(const MsgStreamSample& msg);
   void SFlushStream(CActiveAEStream *stream);
   //! Hades: a pause or a resume of a stream, with an output that is configured or without one
+  bool LimitPauseFade(CActiveAEStream* stream);
   void PauseWithOutput(CActiveAEStream* stream);
   void ResumeWithOutput(CActiveAEStream* stream);
   void PauseWithoutOutput(CActiveAEStream* stream);

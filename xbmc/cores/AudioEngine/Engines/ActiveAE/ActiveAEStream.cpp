@@ -613,11 +613,24 @@ void CActiveAEStream::SetFFmpegInfo(int profile, enum AVMatrixEncoding matrix_en
 
 void CActiveAEStream::FadeVolume(float from, float target, unsigned int time)
 {
-  if (time == 0 || (m_format.m_dataFormat == AE_FMT_RAW))
+  StartFade(from, target, time, false);
+}
+
+void CActiveAEStream::FadeOutForPause(unsigned int time)
+{
+  StartFade(1.0f, 0.0f, time, true);
+}
+
+void CActiveAEStream::StartFade(float from, float target, unsigned int time, bool pause)
+{
+  if (time == 0 || m_format.m_dataFormat == AE_FMT_RAW)
     return;
 
-  m_streamFading = true;
-  m_activeAE->SetStreamFade(this, from, target, time);
+  {
+    std::unique_lock lock(m_streamLock);
+    m_streamFading = true;
+  }
+  m_activeAE->SetStreamFade(this, from, target, time, pause);
 }
 
 bool CActiveAEStream::IsFading()
