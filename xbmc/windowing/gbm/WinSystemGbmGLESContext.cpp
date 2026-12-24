@@ -15805,23 +15805,6 @@ const std::string& CWinSystemGbmGLESContext::LatencyMemory()
 double CWinSystemGbmGLESContext::MeasuredLatencyMs(bool clockSync)
 {
   const auto way = MeasuredWay();
-  if (!clockSync)
-  {
-    // (a frame rate whose multiple is not the refresh rate: Kodi chooses each frame for the
-    // refresh nearest its time, without the clock sync, and nothing is measured)
-    const std::string name = MeasuredName(way) + " unsynced";
-    if (name != m_latencyAppliedName)
-    {
-      m_latencyAppliedName = name;
-      m_latencyApplied = 0;
-      CLog::Log(LOGINFO,
-                "Video: Kodi's display latency of {:.1f} ms is taken as it is at {}: the refresh "
-                "rate is no whole multiple of the frame rate, so the render manager's clock sync "
-                "is off, and nothing is measured or corrected",
-                LagLatencyMs(), MeasuredWhere(way));
-    }
-    return 0.0;
-  }
   const double period = DVRefreshPeriodMs();
   const std::string name = MeasuredName(way);
   int periods = 0;
@@ -15837,6 +15820,18 @@ double CWinSystemGbmGLESContext::MeasuredLatencyMs(bool clockSync)
   const int applied = known ? CLatencyMemory::Taken(LatencyOn(), LatencyMemory(), name)
                       : from != CLatencyMemory::From::NOTHING && LatencyOn() ? provisional
                                                                              : 0;
+  // (a refresh rate that is no whole multiple of the frame rate: the render manager's clock sync is off,
+  // and the frames are put around their sound, CMeasuredLatency::Later(), where there is a measurement)
+  const bool around =
+      !clockSync && LatencyOn() && (known || from != CLatencyMemory::From::NOTHING);
+  if (around != m_latencyAround)
+  {
+    m_latencyAround = around;
+    if (around)
+      CLog::Log(LOGINFO, "Video: the refresh rate is no whole multiple of the frame rate: the frames are "
+                         "chosen half a refresh period sooner than what follows says, so that they start "
+                         "around their sound and not all after it");
+  }
   // (told when it changes: with each video, a mode, a way of presenting, or a seek that takes a
   // new measurement)
   if (!name.empty() && (name != m_latencyAppliedName || applied != m_latencyApplied))
@@ -15889,7 +15884,7 @@ double CWinSystemGbmGLESContext::MeasuredLatencyMs(bool clockSync)
                     : std::string("nothing is measured with this GPU, driver and build yet (the "
                                   "frames of this video are)"));
   }
-  return applied * period;
+  return clockSync || around ? CMeasuredLatency::Later(clockSync, applied) * period : 0.0;
 }
 
 void CWinSystemGbmGLESContext::MeasuredAdd(CMeasuredLatency::Way way,
@@ -16033,6 +16028,7 @@ void CWinSystemGbmGLESContext::VideoLatencyCommit(bool newVideo)
   m_measuredName = {};
   m_latencyTold.clear();
   m_latencyAppliedName.clear();
+  m_latencyAround = false;
 }
 
 double CWinSystemGbmGLESContext::LagLatencyMs()

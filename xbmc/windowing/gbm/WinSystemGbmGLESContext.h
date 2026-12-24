@@ -672,8 +672,8 @@ public:
   //! sound; 0: not known): the A/V offset of the frame (m_dvAv, m_videoAv)
   //! Hades: ... and modelNs, when it is played by Kodi's display latency alone, as the window
   //! system tells it (GetFrameLatencyAdjustment()): without the sound's own offset, the latency
-  //! tweak, the audio offset and the measured correction; 0 without the clock sync of the render
-  //! manager (CMeasuredLatency)
+  //! tweak, the audio offset and the measured correction (without the clock sync of the render
+  //! manager, the time of the choice and that latency after it: CMeasuredLatency)
   //! Hades: ... and settings, the audio offset and the video latency of advancedsettings.xml in
   //! effect for the frame (CPresentLag::AvSettings), told with the A/V offset
   void VideoFrameChosen(int64_t dueNs,
@@ -692,8 +692,11 @@ public:
   //! the render manager chooses the frames, in ms: with its clock sync on, as many whole refresh
   //! periods as were measured with this GPU, driver and build, display mode and way of presenting
   //! (CMeasuredLatency, CLatencyMemory), unless "Picture in step with its sound" is off; without
-  //! it, nothing. Told in the log once a video, and when it changes. Main thread.
+  //! the clock sync, half a period less (CMeasuredLatency::Later()). Nothing where nothing was
+  //! measured. Told in the log once a video, and when it changes. Main thread.
   double MeasuredLatencyMs(bool clockSync);
+  //! The display latency that Kodi takes now, in ms (as CRenderManager::PrepareNextRender())
+  double LagLatencyMs();
   //! Hades: the render manager configured a stream (newVideo) or flushed for a seek: what was
   //! measured of the display latency until now is kept, and taken from here on, as the setting
   //! "Picture in step with its sound" is then (never in the middle of what plays). Main thread.
@@ -2121,6 +2124,7 @@ private:
   bool LatencyOn();
   std::string m_latencyAppliedName; //!< what the correction taken last was for ...
   int m_latencyApplied = 0; //!< ... and how many periods
+  bool m_latencyAround = false; //!< ... without the clock sync: half a period less (told)
   //! ... and, for the render manager's call at every frame, the mode and way it last asked for and
   //! their name
   struct LatencyCache
@@ -2150,8 +2154,6 @@ private:
   CPresentLag m_videoLag; //!< ... of the ordinary output while a video plays, a line a minute
   int64_t m_videoLagPendingNs = 0; //!< ... of the frame of its last commit, whose flip is to come
   std::chrono::steady_clock::time_point m_videoLagSince;
-  //! The display latency that Kodi takes now, in ms (as CRenderManager::PrepareNextRender())
-  double LagLatencyMs();
   //! ... and the line of the ordinary output, once a minute while there is something to tell
   void VideoLagReport();
   //! Hades: the fidelity step-down level of the next native Dolby Vision frame (see

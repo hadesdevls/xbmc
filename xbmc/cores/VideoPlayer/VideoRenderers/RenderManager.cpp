@@ -2105,7 +2105,8 @@ void CRenderManager::PrepareNextRender()
 
   // Hades: with the clock sync on, the frames are chosen as many whole refresh periods later than
   // the display latency says as the window system measured them to reach the screen sooner
-  // (CMeasuredLatency): what is seen against what is heard is then what that latency means
+  // (CMeasuredLatency): what is seen against what is heard is then what that latency means. With it
+  // off, half a period sooner than that, so that they start around their sound
   double measuredMs = 0.0;
 #ifdef HAVE_DVBRIDGE
   auto* const gbmWindow =
@@ -2204,10 +2205,11 @@ void CRenderManager::PrepareNextRender()
       return;
     if (auto* dvWindow = gbmWindow)
     {
-      const int64_t dueNs = std::chrono::duration_cast<std::chrono::nanoseconds>(
+      const int64_t nowNs = std::chrono::duration_cast<std::chrono::nanoseconds>(
                                 std::chrono::steady_clock::now().time_since_epoch())
-                                .count() +
-                            static_cast<int64_t>((pts - frameOnScreen) / DVD_TIME_BASE * 1e9);
+                                .count();
+      const int64_t dueNs =
+          nowNs + static_cast<int64_t>((pts - frameOnScreen) / DVD_TIME_BASE * 1e9);
       // (Hades: the audio engine is to play the sound of pts when the clock with its adjustment to
       // the refreshes reaches it, CAudioSinkAE::GetClock(): that much sooner than dueNs; it plays
       // it sooner still by as much as it measured the sound ahead of that clock, which it leaves
@@ -2221,13 +2223,15 @@ void CRenderManager::PrepareNextRender()
                                   : 0;
       // (Hades: ... and, with the clock sync on, when it is played by the display latency alone:
       // without what the latency tweak, the audio offset and the measured correction move, which
-      // is what CMeasuredLatency measures)
+      // is what CMeasuredLatency measures. The clock sync moves the sound so that this is the time
+      // of the choice and that latency after it: which is what it is without the sync, where the
+      // sound stays, and each frame is chosen at another part of a refresh period from its own)
       const int64_t modelNs =
           m_clockSync.m_enabled
               ? clockSoundNs -
                     static_cast<int64_t>(
                         (m_latencyTweak - static_cast<double>(m_videoDelay) - measuredMs) * 1e6)
-              : 0;
+              : nowNs + static_cast<int64_t>(dvWindow->LagLatencyMs() * 1e6);
       // (Hades: ... with the settings of the user that the A/V offset has in it, the model not)
       dvWindow->VideoFrameChosen(dueNs, soundNs, modelNs,
                                  {static_cast<double>(m_videoDelay), m_latencyTweak});

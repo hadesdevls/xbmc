@@ -56,6 +56,13 @@ namespace GBM
  * Correcting changes nothing that is measured (a frame is chosen and flipped when it is; only which
  * frame moves), so the verdict cannot feed on itself.
  *
+ * Without the clock sync (24 frames a second on a display that stays at 60 Hz) the time from the choice of
+ * a frame to its flip is the same one, and what is measured with it on or off holds for both. But a frame
+ * keeps no offset from the refreshes there: it is chosen at the first of them that comes at its time less
+ * the latency or after it, anywhere in a period, and so half a period late on average. Later() has it
+ * chosen half a period sooner: the frames start around their sound, half a period from it at most, instead
+ * of up to one before it. Which frames are shown and the pattern of their refreshes stay as they are.
+ *
  * This class only counts; a test builds it on the host.
  */
 class CMeasuredLatency
@@ -114,6 +121,16 @@ public:
   }
   //! Frames added since Reset(), for the ones kept
   unsigned long long Added(Way way) const { return m_ways[static_cast<size_t>(way)].added; }
+
+  /*!
+   * \brief How many refresh periods later than Kodi's latency says the frames are chosen
+   * \param clockSync the clock sync of the render manager is on
+   * \param periods what was measured (Verdict::periods)
+   */
+  static constexpr double Later(bool clockSync, int periods)
+  {
+    return clockSync ? periods : periods - 0.5;
+  }
 
   Verdict Judge(Way way) const
   {
