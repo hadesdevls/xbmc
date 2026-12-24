@@ -19,7 +19,8 @@
  *   HDR10 depth guard (DVBRIDGE_HDR10_DEEP_COLOR, asked in a TEST_ONLY commit), one bit for the
  *   format of the configuration that was checked and one for its bits per component;
  * - DVBRIDGE_HDR_YCBCR420, an enum: "deep" (HDR in YCbCr 4:2:0 at 10 bits or more where RGB would
- *   carry fewer, the driver's default) or "never".
+ *   carry fewer, the driver's default), "never", or "converter" (as "deep", and also for an HDMI
+ *   sink behind a DisplayPort to HDMI converter, where "deep" leaves HDR in RGB: Hdr420Value()).
  * Pure: a test builds it on the host, with the names of the kernel header.
  */
 namespace DVBRIDGE::LINK
@@ -80,5 +81,19 @@ inline std::string DisplayName(std::string_view format)
   if (format == "ycbcr420")
     return "YCbCr 4:2:0";
   return "";
+}
+
+/*!
+ * The value of DVBRIDGE_HDR_YCBCR420 for HDR, from videoscreen.hadeshdr420 (0: YCbCr at 10 bits or
+ * more where RGB would carry fewer, the default; 1: 8-bit RGB; 2: as 0, and also through a
+ * DisplayPort to HDMI converter, where the graphics card cannot see what the converter makes of
+ * it) and a colour format that the user chose, which the rule of the driver steps aside for. A
+ * driver without "converter" has no rule through a converter: "deep" there.
+ */
+inline const char* Hdr420Value(int setting, bool formatChosen, bool converterOffered)
+{
+  if (setting == 1 || formatChosen)
+    return "never";
+  return setting == 2 && converterOffered ? "converter" : "deep";
 }
 } // namespace DVBRIDGE::LINK

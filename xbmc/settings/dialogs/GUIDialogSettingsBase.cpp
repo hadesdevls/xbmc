@@ -955,6 +955,9 @@ std::string CGUIDialogSettingsBase::GetLocalizedString(uint32_t labelId) const
   // HDR where RGB would be 8 bits: label, help, values
   if (labelId >= 59848 && labelId <= 59851)
     return CGUIUtils::GetHadesString(labelId, 51980 + (labelId - 59848));
+  // ... and its value that takes it through a DisplayPort to HDMI converter too
+  if (labelId == 63925)
+    return CGUIUtils::GetHadesString(63925, 57866);
   // Hades: HDR over the tunnel as YCbCr 4:2:2 at 12 bits: label, help
   if (labelId >= 61400 && labelId <= 61419)
     return CGUIUtils::GetHadesString(labelId, 53000 + (labelId - 61400));
