@@ -1401,7 +1401,7 @@ bool DVModeInterlacedOr3D(const drmModeModeInfo& mode)
 // 3840x2160 needs, or behind a DisplayPort dual-mode adapter of the first type; 24 to 30 Hz only on
 // an HDMI port of 300 MHz, as on Intel graphics of display version 9). The modes are the driver's,
 // which lists none that its link cannot carry.
-DVBRIDGE::TransportModes OfferedDVTransportModes(const CDRMConnector& connector, double refresh)
+std::vector<DVBRIDGE::ModeTraits> DVModesOf(const CDRMConnector& connector)
 {
   std::vector<DVBRIDGE::ModeTraits> modes;
   modes.reserve(connector.GetModesCount());
@@ -1410,7 +1410,18 @@ DVBRIDGE::TransportModes OfferedDVTransportModes(const CDRMConnector& connector,
     const auto& mode = *connector.GetModeForIndex(i);
     modes.push_back({mode.hdisplay, mode.vdisplay, ModeRate(mode), DVModeInterlacedOr3D(mode)});
   }
-  return DVBRIDGE::TransportModesOf(modes, refresh);
+  return modes;
+}
+
+DVBRIDGE::TransportModes OfferedDVTransportModes(const CDRMConnector& connector, double refresh)
+{
+  return DVBRIDGE::TransportModesOf(DVModesOf(connector), refresh);
+}
+
+// Hades: ... and the refresh rates at which they offer it (DVBRIDGE::TransportRatesOf())
+std::vector<double> OfferedDVTransportRates(const CDRMConnector& connector)
+{
+  return DVBRIDGE::TransportRatesOf(DVModesOf(connector));
 }
 
 // The refresh rate is not adjusted to the video: the output keeps the current one.
@@ -1460,6 +1471,8 @@ bool CWinSystemGbm::SupportsNativeDVOutput(bool anyMode, bool report) const
   auto backend = COutputHandover::Driver::NONE;
   // (Hades: the code of the failure, where the driver said why it refused)
   std::string failedCode;
+  // (Hades: a reason made for this output and its modes, as for "noratemode")
+  std::string reasonText;
   // Hades: Dolby Vision Low-Latency, where the display offers no other and it is turned on; or the
   // HDMI 1.4b signalling, where the display asks for it and it is turned on
   const DV_DISPLAY::Signal signal = NativeDVSignal();
@@ -1610,9 +1623,12 @@ bool CWinSystemGbm::SupportsNativeDVOutput(bool anyMode, bool report) const
       reason = "the refresh rate is not adjusted to the video, and the one set is not 23.976 to 60 "
                "Hz; turn on \"Adjust display refresh rate\" (Settings > Player > Videos)";
     else if (which == "noratemode")
-      reason = "the output offers no 3840x2160 mode at the refresh rate in use (an HDMI port of 300 "
-               "MHz, as on Intel graphics of display version 9, reaches 30 Hz at 3840x2160); Dolby "
-               "Vision does not take another refresh rate than the video gets";
+    {
+      // Hades: the rate in use and the rates at which the output has the transport, from the
+      // driver's own modes (DVBRIDGE::NoRateModeReason())
+      reasonText = DVBRIDGE::NoRateModeReason(ModeRate(*mode), OfferedDVTransportRates(*connector));
+      reason = reasonText.c_str();
+    }
     else
       reason = "the output mode is not 3840x2160 progressive at 23.976 to 60 Hz";
   }
