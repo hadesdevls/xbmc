@@ -56,7 +56,7 @@ struct dvbridge_measured {
     /* the grid differences of the last pictures (not of flashes), for the median that tells motion */
     float changes[12];
     unsigned changes_n, changes_at;
-    /* Hades: the places of a picture by the code of their brightest, for params.leave_out */
+    /* Hades: the places of a picture by the code of their brightest, for params.leave_out, and of their darkest */
     unsigned places[4096];
 };
 
@@ -107,6 +107,97 @@ void dvbridge_measured_window(const struct dvbridge_measured *m, int blocks_w, i
         window[0] = 0;
         window[1] = blocks_w;
     }
+}
+
+/* Hades (3.0): a line of text laid over the picture, or a few of them, and only where it is the brightest thing there (or
+ * it changes nothing). What tells one from a light of the film: it is of one level, the same in every letter; it is as
+ * wide as two bands or more (an eighth of the picture), all together and about its middle, and each row of a letter's
+ * height crosses it in most of them; it fills them in part, with the picture or its outline between the strokes; it ends
+ * at once above and below, without a halo; it is low, and in the lower 45 % of the picture or its upper 20 %. A light of
+ * one level that passes all of that by chance is a flat one: mapped as brighter than the brightest that counts, it goes
+ * to the display's peak, as it would have anyway, and has nothing in it to lose.
+ * rows: [0], [1) those of the text, with a margin; bands: [0], [1). false: none. */
+#define TEXT_LEVEL 0.012f /* PQ: strokes of one level, after the encoder */
+#define TEXT_AWAY (64.0f / 4095.0f) /* PQ: how much darker what is around it is, at least. Nearer than that, the scene without
+                                     * the text would be mapped as with it to within what can be seen (1 Delta E ITP) */
+#define TEXT_LINES 3
+static bool burnt_text(const struct dvbridge_measured_raw *raw, int ry0, int ry1, const int *per_band, int rows[2],
+                       int bands[2])
+{
+    enum { B = DVBRIDGE_MEASURED_BANDS };
+    const float *all = raw->rows;
+    const int bh = raw->blocks_h;
+    float top = 0;
+    for (int r = ry0; r < ry1; ++r)
+        for (int b = 0; b < B; ++b)
+            if (per_band[b])
+                top = fmaxf(top, all[(r * B + b) * 4]);
+    /* (under the brightest that a scene is mapped from at least, it counts for nothing: codes()) */
+    if (top * 4095.0f <= 2081.0f)
+        return false;
+    /* the places of that level: the rows and the bands they are in */
+    int y0 = -1, y1 = -1, b0 = B, b1 = 0;
+    for (int r = ry0; r < ry1; ++r) {
+        for (int b = 0; b < B; ++b) {
+            if (!per_band[b] || all[(r * B + b) * 4] < top - TEXT_LEVEL)
+                continue;
+            if (y0 < 0)
+                y0 = r;
+            y1 = r + 1;
+            b0 = b < b0 ? b : b0;
+            b1 = b + 1 > b1 ? b + 1 : b1;
+        }
+    }
+    const int high = y1 - y0, wide = b1 - b0;
+    /* (a letter is 1.5 % of the picture high or more: under it, specks of light) */
+    if (y0 < 0 || high * 200 < bh * 3 || high * 100 > bh * 18 || wide < 2 || wide > B - 2 || abs(b0 + b1 - B) > 4)
+        return false;
+    if (!(20 * y0 >= 11 * bh || 5 * y1 <= bh))
+        return false;
+    /* the lines: rows that cross letters in half of the bands or more, as high as a letter each, and little else */
+    int lines = 0, crossed = 0, run = 0;
+    for (int r = y0; r <= y1; ++r) {
+        int n = 0;
+        for (int b = b0; r < y1 && b < b1; ++b)
+            n += all[(r * B + b) * 4] >= top - TEXT_LEVEL;
+        if (r < y1 && 2 * n >= wide) {
+            ++run;
+            ++crossed;
+        } else {
+            lines += run * 100 >= bh;
+            run = 0;
+        }
+    }
+    if (lines < 1 || lines > TEXT_LINES + 1 || 5 * crossed < 2 * high)
+        return false;
+    /* the strokes fill the bands in part, and there is something darker between them */
+    double sum = 0;
+    long count = 0;
+    float low = 0;
+    long lows = 0;
+    for (int r = y0; r < y1; ++r)
+        for (int b = b0; b < b1; ++b) {
+            const float *v = &all[(r * B + b) * 4];
+            if (v[0] < top - TEXT_LEVEL)
+                continue;
+            sum += (double)v[1];
+            count += per_band[b];
+            low += v[2];
+            ++lows;
+        }
+    if (!count || sum / count > 0.8 * (double)top || low / lows > 0.75f * top)
+        return false;
+    /* above and below, nothing near its level, within a margin for what a scaler and an encoder leave around it */
+    const int margin = bh / 270 > 1 ? bh / 270 : 1;
+    const int a = y0 - margin > ry0 ? y0 - margin : ry0, z = y1 + margin < ry1 ? y1 + margin : ry1;
+    for (int b = b0; b < b1; ++b)
+        if ((a > ry0 && all[((a - 1) * B + b) * 4] > top - TEXT_AWAY) || (z < ry1 && all[(z * B + b) * 4] > top - TEXT_AWAY))
+            return false;
+    rows[0] = a;
+    rows[1] = z;
+    bands[0] = b0 > 0 ? b0 - 1 : 0;
+    bands[1] = b1 < B ? b1 + 1 : B;
+    return true;
 }
 
 bool dvbridge_measured_reduce(struct dvbridge_measured *m, const struct dvbridge_measured_raw *raw,
@@ -180,6 +271,18 @@ bool dvbridge_measured_reduce(struct dvbridge_measured *m, const struct dvbridge
         const int z = c1 < raw->window[1] ? c1 : raw->window[1];
         per_band[b] = z > a ? z - a : 0;
     }
+    /* Hades (3.0): without what is laid over the film (params.leave_burnt) */
+    int text_rows[2] = {0, 0}, text_bands[2] = {0, 0};
+    if (m->p.leave_burnt && burnt_text(raw, ry0, ry1, per_band, text_rows, text_bands)) {
+        out->burnt[0] = text_rows[0];
+        out->burnt[1] = text_rows[1];
+    }
+    /* ... nor the bars of a picture that has its own, for the average: bars[] are the rows of its picture */
+    int own_rows[2] = {ry0, ry1};
+    if (m->p.leave_burnt && bars && (y0 > ry0 || y1 < ry1)) {
+        own_rows[0] = y0;
+        own_rows[1] = y1;
+    }
     double sum = 0, grid_sum[DVBRIDGE_MEASURED_GRID] = {0};
     long count = 0, grid_count[DVBRIDGE_MEASURED_GRID] = {0};
     float mx = 0, mn = 2;
@@ -189,10 +292,15 @@ bool dvbridge_measured_reduce(struct dvbridge_measured *m, const struct dvbridge
             if (!per_band[b])
                 continue;
             const float *v = &raw->rows[(r * DVBRIDGE_MEASURED_BANDS + b) * 4];
-            mx = fmaxf(mx, v[0]);
-            mn = fminf(mn, v[2]);
-            sum += (double)v[1];
-            count += per_band[b];
+            const bool text = r >= text_rows[0] && r < text_rows[1] && b >= text_bands[0] && b < text_bands[1];
+            if (!text) {
+                mx = fmaxf(mx, v[0]);
+                mn = fminf(mn, v[2]);
+                if (r >= own_rows[0] && r < own_rows[1]) {
+                    sum += (double)v[1];
+                    count += per_band[b];
+                }
+            }
             grid_sum[gy * DVBRIDGE_MEASURED_BANDS + b] += (double)v[1];
             grid_count[gy * DVBRIDGE_MEASURED_BANDS + b] += per_band[b];
         }
@@ -206,7 +314,8 @@ bool dvbridge_measured_reduce(struct dvbridge_measured *m, const struct dvbridge
         unsigned n = 0;
         for (int r = ry0; r < ry1; ++r)
             for (int b = 0; b < DVBRIDGE_MEASURED_BANDS; ++b)
-                if (per_band[b]) {
+                if (per_band[b] &&
+                    !(r >= text_rows[0] && r < text_rows[1] && b >= text_bands[0] && b < text_bands[1])) {
                     const float v = raw->rows[(r * DVBRIDGE_MEASURED_BANDS + b) * 4];
                     const float c = floorf(fminf(fmaxf(v, 0.0f), 1.0f) * 4095.0f + 0.5f);
                     m->places[(unsigned)c]++;
@@ -370,6 +479,7 @@ static bool step(struct dvbridge_measured *m, unsigned i)
     if (own.n)
         codes(&own, m->p.avg_floor, alone);
     m->sent.own_max_pq = alone[1];
+    m->sent.own_burnt = p->burnt[1] > p->burnt[0];
     /* what the scene is known to be: so far, and the pictures measured after this one that are of it */
     struct scene known = m->scene;
     const float *before = flash ? m->last_grid : p->grid;
@@ -450,6 +560,7 @@ bool dvbridge_measured_take(struct dvbridge_measured *m, double pts, struct dvbr
         l1->ahead_n = 0;
         l1->ahead_cut = false;
         l1->own_max_pq = 0;
+        l1->own_burnt = false;
     }
     l1->refresh = m->sent.measured && (cut || m->late_cut);
     if (m->sent.measured)

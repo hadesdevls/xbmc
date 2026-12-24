@@ -113,7 +113,8 @@ bool ReachesFilm(COMPARE::Route route, const std::string& id, Kind kind)
   // have none of the film)
   if (id.starts_with("videoscreen.hadessat") || id.starts_with("videoscreen.hadeshue"))
     return kind == Kind::SDR || route != COMPARE::Route::AS_IT_IS;
-  if (id.starts_with("videoscreen.hadesscene") || id == CSettings::SETTING_VIDEOSCREEN_HADESFILMPEAK)
+  if (id.starts_with("videoscreen.hadesscene") || id == CSettings::SETTING_VIDEOSCREEN_HADESFILMPEAK ||
+      id == CSettings::SETTING_VIDEOSCREEN_HADESBURNTSUBS)
     return kind == Kind::HDR10;
   const CVideoSettings own = Player()->GetVideoSettings();
   if (id == CSettings::SETTING_VIDEOSCREEN_HADESSHARPNESS)

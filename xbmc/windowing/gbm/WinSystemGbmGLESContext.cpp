@@ -8611,7 +8611,12 @@ bool CWinSystemGbmGLESContext::SceneMeasureReady()
     // (made again where the share of specks it leaves out changed: videoscreen.hadeshdr10specks)
     if (m_sceneMeasured && m_sceneMeasuredLeaveOut != SceneLeaveOut())
       m_sceneMeasured.reset();
+    m_sceneBurntTold = false;
   }
+  // (what is laid over the film, left out or not, also where that is changed while it plays: its scene starts again)
+  const bool leaveBurnt = FilmNow(DVBRIDGE::VideoNumber()).leaveBurnt;
+  if (m_sceneMeasured && m_sceneMeasuredBurnt != leaveBurnt)
+    m_sceneMeasured.reset();
   if (!m_sceneMeasured)
   {
     // the average as measured: dovi_tool's floor is for the metadata of a Dolby Vision stream, not
@@ -8622,6 +8627,8 @@ bool CWinSystemGbmGLESContext::SceneMeasureReady()
     // (and, where the user asked for it, the brightest specks of each picture left out)
     params.leave_out = SceneLeaveOut();
     m_sceneMeasuredLeaveOut = params.leave_out;
+    // Hades (3.0): nor what is laid over the film: a subtitle burnt into it, and the bars of a scene that has them
+    params.leave_burnt = m_sceneMeasuredBurnt = leaveBurnt;
     m_sceneMeasured.reset(dvbridge_measured_create(&params));
     dvbridge_scene_map_reset(&m_sceneMap);
   }
@@ -8710,6 +8717,9 @@ void CWinSystemGbmGLESContext::SceneOf(const CDVBridgeGLES::Layer& layer, dvbrid
   now.static_peak = plain.max_luma > 0.0f ? plain.max_luma : plain.max_cll;
   // Hades (3.0): and how long it takes to rise and to fall within a scene, where the user asked for it
   m_handMeasured = layer.video;
+  if (l1.own_burnt && !std::exchange(m_sceneBurntTold, true))
+    CLog::Log(LOGINFO, "DVBridge: HDR10 mapped by its own scene: a text burnt into the picture is left out of what is "
+                       "measured of it (videoscreen.hadesburntsubs); said once for this video");
   const FilmByHand& film = FilmNow(layer.video);
   now.own_max_pq = l1.own_max_pq;
   now.rise = film.speeds.rise;
@@ -9879,6 +9889,7 @@ const CWinSystemGbmGLESContext::FilmByHand& CWinSystemGbmGLESContext::FilmNow(un
   film.video = video;
   film.speeds = KODI::WINDOWING::GBM::BY_HAND::SceneSpeeds(video);
   film.peak = KODI::WINDOWING::GBM::BY_HAND::FilmPeak(video);
+  film.leaveBurnt = KODI::WINDOWING::GBM::BY_HAND::LeaveBurnt(video);
   if (film.peak != m_film.peak && (film.peak > 0.0f || video == m_film.video))
     CLog::Log(LOGINFO, "Picture by hand: the peak of the film is {}",
               film.peak > 0.0f ? StringUtils::Format("{:.0f} cd/m2, as the user typed it, whatever its metadata say "

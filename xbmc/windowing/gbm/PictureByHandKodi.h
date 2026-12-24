@@ -65,6 +65,8 @@ struct Speeds
   float fall = 0.0f;
 };
 Speeds SceneSpeeds(unsigned int video);
+//! Whether what is laid over a film is left out of what is measured of its scenes (dvbridge_measured_params.leave_burnt)
+bool LeaveBurnt(unsigned int video);
 //! The peak of the film that the user typed, cd/m2; 0: none
 float FilmPeak(unsigned int video);
 

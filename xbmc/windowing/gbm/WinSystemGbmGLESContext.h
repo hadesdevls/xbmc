@@ -1541,6 +1541,8 @@ private:
   std::atomic<bool> m_sceneRestart{false};
   std::atomic<int> m_sceneBrightness{0}; //!< Hades: DVBRIDGE_HDR10_BRIGHTNESS_*
   std::atomic<int> m_sceneHighlights{0}; //!< Hades: 0 off, 1 low, 2 medium, 3 high
+  bool m_sceneMeasuredBurnt = true; //!< what m_sceneMeasured was made with: FilmByHand::leaveBurnt
+  bool m_sceneBurntTold = false;
   std::atomic<bool> m_sceneSpecks{false};
   float m_sceneMeasuredLeaveOut = 0.0f; //!< Hades: the share m_sceneMeasured was made to leave out
   std::unique_ptr<dvbridge_measure, DVMeasureFree> m_sceneMeasure;
@@ -1557,6 +1559,7 @@ private:
     unsigned int video = 0;
     KODI::WINDOWING::GBM::BY_HAND::Speeds speeds;
     float peak = 0.0f;
+    bool leaveBurnt = true;
   };
   const FilmByHand& FilmNow(unsigned int video);
   FilmByHand m_film;

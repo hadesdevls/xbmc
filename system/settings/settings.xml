@@ -5661,6 +5661,23 @@
         <default>false</default>
         <control type="toggle" />
       </setting>
+      <!-- Hades (3.0): HDR10 mapped by its own scene: a subtitle burnt into the picture, and the black bars of a scene that
+           has them, left out of what is measured of it (dvbridge_measured_params.leave_burnt): on by default: on the
+           pictures of real films nothing else is left out, and around a subtitle the picture is mapped as without it -->
+      <setting id="videoscreen.hadesburntsubs" type="boolean" label="66872" help="66873">
+        <requirement>
+          <and>
+            <condition>HAVE_GBM</condition>
+            <condition>HAS_GLES</condition>
+          </and>
+        </requirement>
+        <dependencies>
+          <dependency type="enable" setting="videoscreen.hadeshdr10scenes">true</dependency>
+        </dependencies>
+        <level>3</level>
+        <default>true</default>
+        <control type="toggle" />
+      </setting>
       <!-- Hades: HDR10 mapped by its own scene, measured further ahead with VA-API (SceneAhead.h): 4 pictures ahead of
            the one shown instead of 2, 2 more surfaces of the decoder; off by default (the queue and the surfaces of
            Kodi, as before) -->

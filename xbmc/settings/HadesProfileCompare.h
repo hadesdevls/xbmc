@@ -74,7 +74,7 @@ inline bool Reaches(Route route, std::string_view setting)
     return route != Route::HDR_TUNNEL && route != Route::DV_STANDARD;
   if (setting.starts_with("hadesmap") || setting == "hadescurve")
     return route != Route::HDR_TUNNEL && route != Route::DV_STANDARD && route != Route::AS_IT_IS;
-  if (setting.starts_with("hadesscene") || setting == "hadesfilmpeak")
+  if (setting.starts_with("hadesscene") || setting == "hadesfilmpeak" || setting == "hadesburntsubs")
     return route == Route::UNKNOWN || route == Route::HDR10_ADAPTED || route == Route::HDR_AS_SDR;
   switch (route)
   {

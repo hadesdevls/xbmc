@@ -129,6 +129,7 @@ inline const std::vector<Entry>& Entries()
       {"videoscreen.hadesscenerise", HDR10, ANY_VALUE, 66841, "scenes slowed by hand"},
       {"videoscreen.hadesscenefall", HDR10, ANY_VALUE, 66841, "scenes slowed by hand"},
       {"videoscreen.hadesfilmpeak", HDR10, ANY_VALUE, 66842, "film light typed"},
+      {"videoscreen.hadesburntsubs", HDR10, 0, 66875, "burnt subtitles counted"},
       {"videoscreen.hadessaturation", DV_HDR10 | HDR10 | HLG, ANY_VALUE, 66840, "colour by hand"},
       {"videoscreen.hadeshue", DV_HDR10 | HDR10 | HLG, ANY_VALUE, 66840, "colour by hand"},
       {"videoscreen.hadessatred", DV_HDR10 | HDR10 | HLG, ANY_VALUE, 66840, "colour by hand"},

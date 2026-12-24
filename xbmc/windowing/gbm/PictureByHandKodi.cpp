@@ -165,6 +165,15 @@ Speeds SceneSpeeds(unsigned int video)
   return {of(CSettings::SETTING_VIDEOSCREEN_HADESSCENERISE), of(CSettings::SETTING_VIDEOSCREEN_HADESSCENEFALL)};
 }
 
+bool LeaveBurnt(unsigned int video)
+{
+  const char* id = CSettings::SETTING_VIDEOSCREEN_HADESBURNTSUBS;
+  if (const std::optional<int> value = KODI::SETTINGS::PROFILES::Override(id, video))
+    return *value != 0;
+  const auto settings = Settings();
+  return !settings || !settings->GetSetting(id) || settings->GetBool(id);
+}
+
 float FilmPeak(unsigned int video)
 {
   const int peak = OfFilm(Settings(), CSettings::SETTING_VIDEOSCREEN_HADESFILMPEAK, video, nullptr);

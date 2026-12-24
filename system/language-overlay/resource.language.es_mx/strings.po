@@ -3419,6 +3419,17 @@ msgctxt "#66865"
 msgid "No black bars seen yet"
 msgstr "Aún no se han visto franjas negras"
 
+msgctxt "#66872"
+msgid "HDR10 scenes: leave out burnt-in subtitles"
+msgstr "Escenas de HDR10: sin contar los subtítulos incrustados"
+
+msgctxt "#66873"
+msgid "When a subtitle that is part of the picture is the brightest thing in a scene, the scene is mapped by the film and not by the letters, so the picture does not change when a line comes and goes. The black bars do not count for the light of the scene either. It changes nothing else."
+msgstr "Cuando un subtítulo que forma parte de la imagen es lo más brillante de una escena, la escena se adapta por la película y no por las letras, así la imagen no cambia cuando aparece y desaparece una línea. Las franjas negras tampoco cuentan para la luz de la escena. No cambia nada más."
+
+msgctxt "#66875"
+msgid "burnt-in subtitles counted"
+msgstr "subtítulos incrustados contados"
 
 msgctxt "#66900"
 msgid "Each picture mode of the projector keeps its own light, gamma and colours: with another one, those change too."
