@@ -467,7 +467,7 @@ msgstr "Aún no tienes add-ons instalados. Visita nuestro explorador de add-on p
 
 msgctxt "#31120"
 msgid "You did not set up a weather provider yet. In order to view weather information, choose a weather provider and set up your location."
-msgstr "Aún no has configurado un proveedor meteorológico. Para ver información meteorológica, elije un proveedor meteorológico y configura tu ubicación."
+msgstr "Aún no has configurado un proveedor meteorológico. Para ver información meteorológica, elige un proveedor meteorológico y configura tu ubicación."
 
 msgctxt "#31121"
 msgid "Set weather provider"
@@ -563,7 +563,7 @@ msgstr "Velocidad de reproducción"
 
 msgctxt "#31143"
 msgid "You did not set up PVR yet. In order to use PVR, choose a PVR client addon and configure it. Please visit http://kodi.wiki/view/PVR to learn more."
-msgstr "Aún no has configurado PVR. Para utilizar PVR, elije un complemento de cliente PVR y configuralo. Por favor, visita http://kodi.wiki/view/PVR para obtener más información."
+msgstr "Aún no has configurado PVR. Para utilizar PVR, elige un complemento de cliente PVR y configúralo. Por favor, visita http://kodi.wiki/view/PVR para obtener más información."
 
 msgctxt "#31144"
 msgid "Enter add-on browser"
