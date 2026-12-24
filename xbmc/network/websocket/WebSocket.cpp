@@ -98,7 +98,9 @@ CWebSocketFrame::CWebSocketFrame(const char* data, uint64_t length)
     offset = 8;
   }
 
-  if (m_lengthFrame < LENGTH_MIN + offset + m_length)
+  // All of it has to be there, the mask too. The sum of them all is not asked for: it could wrap around
+  const uint64_t head = LENGTH_MIN + offset + (m_masked ? sizeof(m_mask) : 0);
+  if (m_lengthFrame < head || m_length > m_lengthFrame - head)
   {
     CLog::Log(LOGINFO, "WebSocket: Frame with invalid length received");
     reset();
