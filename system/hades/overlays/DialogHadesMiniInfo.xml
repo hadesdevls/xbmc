@@ -14,13 +14,13 @@
 			<width min="80" max="1400">auto</width>
 			<height>40</height>
 			<label>$INFO[Window.Property(hades.mini.text)]</label>
-			<font>font12</font>
-			<textcolor>FFDCDEE6</textcolor>
+			<font>HadesPanelValue</font>
+			<textcolor>FFC6C9D0</textcolor>
 			<textoffsetx>20</textoffsetx>
 			<align>center</align>
 			<aligny>center</aligny>
-			<texturefocus border="20" colordiffuse="CC0D0E12">special://xbmc/system/hades/overlays/plate.png</texturefocus>
-			<texturenofocus border="20" colordiffuse="CC0D0E12">special://xbmc/system/hades/overlays/plate.png</texturenofocus>
+			<texturefocus border="20" colordiffuse="CC15171C">special://xbmc/system/hades/overlays/plate.png</texturefocus>
+			<texturenofocus border="20" colordiffuse="CC15171C">special://xbmc/system/hades/overlays/plate.png</texturenofocus>
 			<visible>String.IsEmpty(Window.Property(hades.mini.right))</visible>
 		</control>
 		<control type="grouplist">
@@ -35,13 +35,13 @@
 				<width min="80" max="1400">auto</width>
 				<height>40</height>
 				<label>$INFO[Window.Property(hades.mini.text)]</label>
-				<font>font12</font>
-				<textcolor>FFDCDEE6</textcolor>
+				<font>HadesPanelValue</font>
+				<textcolor>FFC6C9D0</textcolor>
 				<textoffsetx>20</textoffsetx>
 				<align>center</align>
 				<aligny>center</aligny>
-				<texturefocus border="20" colordiffuse="CC0D0E12">special://xbmc/system/hades/overlays/plate.png</texturefocus>
-				<texturenofocus border="20" colordiffuse="CC0D0E12">special://xbmc/system/hades/overlays/plate.png</texturenofocus>
+				<texturefocus border="20" colordiffuse="CC15171C">special://xbmc/system/hades/overlays/plate.png</texturefocus>
+				<texturenofocus border="20" colordiffuse="CC15171C">special://xbmc/system/hades/overlays/plate.png</texturenofocus>
 			</control>
 		</control>
 	</controls>

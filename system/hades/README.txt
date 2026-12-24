@@ -4,11 +4,8 @@ Estuary's files and run the script again.
 
 The images are Estuary's artwork, copied unchanged:
 
-  DefaultIconInfo.png         addons/skin.estuary/media/DefaultIconInfo.png
-  DefaultIconWarning.png      addons/skin.estuary/media/DefaultIconWarning.png
-  buttons-roundbutton-fo.png  addons/skin.estuary/media/buttons/roundbutton-fo.png
-  colors-white.png            addons/skin.estuary/media/colors/white.png
-  icons-menumarks-tick.png    addons/skin.estuary/media/icons/menumarks/tick.png
+  DefaultIconWarning.png  addons/skin.estuary/media/DefaultIconWarning.png
+  colors-white.png        addons/skin.estuary/media/colors/white.png
 
 Estuary by phil65 (Team Kodi). Estuary Artwork is licensed under the Creative Commons Attribution-ShareAlike 4.0
 licence (https://creativecommons.org/licenses/by-sa/4.0/), and so are these copies.
@@ -22,6 +19,10 @@ unmodified, with where they come from and their licences (upscalers/SOURCES.md).
 
 The folder scopes is not made by the script either: the window of the video analyser of Hades
 (CGUIDialogHadesScopes) for every skin, written for Hades: Copyright (C) 2026 Hades, GPL-2.0-or-later.
+
+Nor the folder shapes: the rounded plates, cards, bars and marks of these pages, which Estuary's own pages and the
+Hades skin show too. They are drawn by packages/mediacenter/kodi-theme-Hades/shapes.py and icons.py of LibreELEC
+Hades: Copyright (C) 2026 Hades, under the Creative Commons Attribution-ShareAlike 4.0 licence.
 
 Neither is the folder overlays: the windows that go over the video in every skin (CGUIDialogHadesOverlay,
 CGUIDialogHadesMiniInfo), written for Hades under the same licence.

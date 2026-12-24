@@ -1371,7 +1371,7 @@
 	<variable name="HadesConnColorVar">
 		<value condition="String.IsEqual(Window(Home).Property(hades.conn.code),short)">FFF2A23C</value>
 		<value condition="String.IsEqual(Window(Home).Property(hades.conn.code),tight)">FFFFDEB3</value>
-		<value>FFEEF1F6</value>
+		<value>FFF7F6F2</value>
 	</variable>
 	<!-- Hades: what a row of the player information means, in a sentence or two, while the focus is on it
 	     (HadesPanelTerm: Includes_HadesPlayerInfo.xml); the term of each row is in

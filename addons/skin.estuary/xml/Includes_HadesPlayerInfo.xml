@@ -5,14 +5,14 @@
      worked out here per frame (the sentence, the badges, the table of the levels and the speakers are
      decided by the window system and given as properties, hades.* of the Home window). A value that
      just changed is drawn again over itself in the warm light while hades.f.<key> is 1 (Flash rows).
-     The colours are those of the mark of LibreELEC Hades (packages/mediacenter/kodi/brand of
-     LibreELEC): the plate is the black of its tiles (0D0E12), the light of its rim is a cold silver
-     (DBE6FF) and the point where the light breaks through is warm (FFDEB3). The warm light marks only
-     what matters now: the focus, a level that Hades uses, a value that just changed, a lit speaker.
-     Names are grey (8C93A1), values white (EEF1F6), the rules between rows barely there (1E2128).
+     The colours are those of the Hades skin: a dark plate (15171C), the cards and buttons a step above it
+     (212328, 26282D), all of them with round corners (system/hades/shapes), white (F7F6F2) for what is read
+     first and for the focus, greys (C6C9D0, A3A8B2) for the rest, amber (F2A23C) for a warning. The warm light
+     of the mark (FFDEB3) marks only what matters now: a level that Hades uses, a value that just changed, a
+     lit speaker. Every page has them in every skin and in every colour theme of Estuary.
      The colours are written out because the panel must not be translucent over bright HDR video. -->
 <includes>
-	<!-- The heading of a column: its name in small bold capitals, in the silver of the light. (The
+	<!-- The heading of a column: its name in small bold letters. (The
 	     kicker, what the column is, is said by the name: The film, Hades, Your TV.) -->
 	<include name="HadesPanelHeading">
 		<param name="kicker"></param>
@@ -30,16 +30,16 @@
 					<width>$PARAM[width]</width>
 					<height>36</height>
 					<aligny>center</aligny>
-					<font>font20_title</font>
-					<textcolor>FFA9B6CC</textcolor>
-					<label>[UPPERCASE]$PARAM[label][/UPPERCASE]</label>
+					<font>HadesPanelHead</font>
+					<textcolor>FFA3A8B2</textcolor>
+					<label>$PARAM[label]</label>
 				</control>
 				<control type="image">
 					<left>0</left>
 					<top>40</top>
 					<width>$PARAM[width]</width>
 					<height>1</height>
-					<texture colordiffuse="FF2A2E37">colors/white.png</texture>
+					<texture colordiffuse="20FFFFFF">colors/white.png</texture>
 				</control>
 			</control>
 		</definition>
@@ -64,14 +64,14 @@
 				<top>0</top>
 				<width min="60" max="400">auto</width>
 				<height>$PARAM[height]</height>
-				<font>font10</font>
+				<font>HadesPanel</font>
 				<textoffsetx>8</textoffsetx>
 				<align>left</align>
 				<aligny>center</aligny>
 				<textcolor>00FFFFFF</textcolor>
-				<focusedcolor>FF0D0E12</focusedcolor>
+				<focusedcolor>FF0B0B0D</focusedcolor>
 				<label>$PARAM[name]</label>
-				<texturefocus colordiffuse="FFFFDEB3">colors/white.png</texturefocus>
+				<texturefocus border="14" colordiffuse="FFF7F6F2">special://xbmc/system/hades/shapes/r14.png</texturefocus>
 				<texturenofocus/>
 				<onfocus>SetProperty(HadesPanelTerm,$PARAM[term],Home)</onfocus>
 				<onup>$PARAM[up]</onup>
@@ -86,7 +86,7 @@
 		<param name="name"></param>
 		<param name="value"></param>
 		<param name="visible">true</param>
-		<param name="font">font12</param>
+		<param name="font">HadesPanelValue</param>
 		<param name="width">530</param>
 		<param name="namewidth">250</param>
 		<param name="valuewidth">280</param>
@@ -110,8 +110,8 @@
 					<width>$PARAM[namewidth]</width>
 					<height>$PARAM[height]</height>
 					<aligny>center</aligny>
-					<font>font10</font>
-					<textcolor>FF8C93A1</textcolor>
+					<font>HadesPanel</font>
+					<textcolor>FFA3A8B2</textcolor>
 					<label>$PARAM[name]</label>
 				</control>
 				<control type="label">
@@ -122,7 +122,7 @@
 					<align>right</align>
 					<aligny>center</aligny>
 					<font>$PARAM[font]</font>
-					<textcolor>FFEEF1F6</textcolor>
+					<textcolor>FFF7F6F2</textcolor>
 					<label>$PARAM[value]</label>
 					<scroll>$PARAM[scroll]</scroll>
 				</control>
@@ -152,7 +152,7 @@
 		<param name="name"></param>
 		<param name="value"></param>
 		<param name="visible">true</param>
-		<param name="font">font12</param>
+		<param name="font">HadesPanelValue</param>
 		<param name="width">530</param>
 		<param name="namewidth">250</param>
 		<param name="valuewidth">280</param>
@@ -177,8 +177,8 @@
 					<width>$PARAM[namewidth]</width>
 					<height>$PARAM[height]</height>
 					<aligny>center</aligny>
-					<font>font10</font>
-					<textcolor>FF8C93A1</textcolor>
+					<font>HadesPanel</font>
+					<textcolor>FFA3A8B2</textcolor>
 					<label>$PARAM[name]</label>
 				</control>
 				<control type="label">
@@ -189,7 +189,7 @@
 					<align>right</align>
 					<aligny>center</aligny>
 					<font>$PARAM[font]</font>
-					<textcolor>FFEEF1F6</textcolor>
+					<textcolor>FFF7F6F2</textcolor>
 					<label>$PARAM[value]</label>
 					<scroll>$PARAM[scroll]</scroll>
 					<visible>!String.IsEqual(Window(Home).Property(hades.f.$PARAM[flash]),1)</visible>
@@ -227,7 +227,7 @@
 			</control>
 		</definition>
 	</include>
-	<!-- A row whose value may take more than one line, in font12: its name on the left, on one line, and its value
+	<!-- A row whose value may take more than one line, in HadesPanelValue: its name on the left, on one line, and its value
 	     on the right, from the same line and in as many lines as it needs, so that a short value leaves no gap under
 	     it and a long one is not cut. The row is a list as high as what it holds (a grouplist of automatic height:
 	     CGUIControlGroupList::GetHeight()); the value a text box of automatic height (CGUITextBox::UpdateInfo(): as
@@ -235,19 +235,20 @@
 	     label in a group of no height, over the first line; the rule under the row a line of the list that ends it.
 	     A row of one line is rowheight high, as the rows of one line next to it, and its texts sit where theirs do:
 	     valuetop is (rowheight - the cell of the font) / 2, ruletop rowheight - valuetop - the cell - 1 (the cells of
-	     Estuary's Noto Sans in Kodi, GUIFontTTF: font10 34, font12 37, a line 31 and 34). valuemax: two lines of font12 (37 + 34) -->
+	     Jost, the letter of the Hades skin, the tallest here, in GUIFontTTF: HadesPanel 35, HadesPanelValue 37, a
+	     line 35 and 36). valuemax: two lines of HadesPanelValue (37 + 36) -->
 	<include name="HadesPanelRowWide">
 		<param name="name"></param>
 		<param name="value"></param>
 		<param name="visible">true</param>
-		<param name="font">font12</param>
+		<param name="font">HadesPanelValue</param>
 		<param name="width">530</param>
 		<param name="namewidth">240</param>
 		<param name="valuewidth">290</param>
 		<param name="rowheight">32</param>
 		<param name="valuetop">-2.5</param>
 		<param name="ruletop">-3.5</param>
-		<param name="valuemax">71</param>
+		<param name="valuemax">73</param>
 		<param name="explained">false</param>
 		<param name="id">0</param>
 		<param name="term"></param>
@@ -274,8 +275,8 @@
 						<width>$PARAM[namewidth]</width>
 						<height>$PARAM[rowheight]</height>
 						<aligny>center</aligny>
-						<font>font10</font>
-						<textcolor>FF8C93A1</textcolor>
+						<font>HadesPanel</font>
+						<textcolor>FFA3A8B2</textcolor>
 						<label>$PARAM[name]</label>
 					</control>
 					<include content="HadesPanelTerm" condition="$PARAM[explained]">
@@ -296,7 +297,7 @@
 					<height min="1" max="$PARAM[valuemax]">auto</height>
 					<align>right</align>
 					<font>$PARAM[font]</font>
-					<textcolor>FFEEF1F6</textcolor>
+					<textcolor>FFF7F6F2</textcolor>
 					<label>$PARAM[value]</label>
 				</control>
 				<control type="image">
@@ -309,7 +310,7 @@
 			</control>
 		</definition>
 	</include>
-	<!-- A row whose value may take more than one line, in font10, the value drawn again in the warm light while hades.f.<flash> is 1: its name on the left, on one line, and its value
+	<!-- A row whose value may take more than one line, in HadesPanel, the value drawn again in the warm light while hades.f.<flash> is 1: its name on the left, on one line, and its value
 	     on the right, from the same line and in as many lines as it needs, so that a short value leaves no gap under
 	     it and a long one is not cut. The row is a list as high as what it holds (a grouplist of automatic height:
 	     CGUIControlGroupList::GetHeight()); the value a text box of automatic height (CGUITextBox::UpdateInfo(): as
@@ -317,12 +318,13 @@
 	     label in a group of no height, over the first line; the rule under the row a line of the list that ends it.
 	     A row of one line is rowheight high, as the rows of one line next to it, and its texts sit where theirs do:
 	     valuetop is (rowheight - the cell of the font) / 2, ruletop rowheight - valuetop - the cell - 1 (the cells of
-	     Estuary's Noto Sans in Kodi, GUIFontTTF: font10 34, font12 37, a line 31 and 34). valuemax: three lines of font10 (34 + 31 + 31) -->
+	     Jost, the letter of the Hades skin, the tallest here, in GUIFontTTF: HadesPanel 35, HadesPanelValue 37, a
+	     line 35 and 36). valuemax: three lines of HadesPanel (35 + 35 + 35) -->
 	<include name="HadesPanelRowText">
 		<param name="name"></param>
 		<param name="value"></param>
 		<param name="visible">true</param>
-		<param name="font">font10</param>
+		<param name="font">HadesPanel</param>
 		<param name="width">530</param>
 		<param name="flash"></param>
 		<param name="namewidth">170</param>
@@ -330,7 +332,7 @@
 		<param name="rowheight">32</param>
 		<param name="valuetop">-1</param>
 		<param name="ruletop">-2</param>
-		<param name="valuemax">96</param>
+		<param name="valuemax">108</param>
 		<param name="explained">false</param>
 		<param name="id">0</param>
 		<param name="term"></param>
@@ -357,8 +359,8 @@
 						<width>$PARAM[namewidth]</width>
 						<height>$PARAM[rowheight]</height>
 						<aligny>center</aligny>
-						<font>font10</font>
-						<textcolor>FF8C93A1</textcolor>
+						<font>HadesPanel</font>
+						<textcolor>FFA3A8B2</textcolor>
 						<label>$PARAM[name]</label>
 					</control>
 					<include content="HadesPanelTerm" condition="$PARAM[explained]">
@@ -379,7 +381,7 @@
 					<height min="1" max="$PARAM[valuemax]">auto</height>
 					<align>right</align>
 					<font>$PARAM[font]</font>
-					<textcolor>FFEEF1F6</textcolor>
+					<textcolor>FFF7F6F2</textcolor>
 					<label>$PARAM[value]</label>
 					<visible>!String.IsEqual(Window(Home).Property(hades.f.$PARAM[flash]),1)</visible>
 				</control>
@@ -429,8 +431,8 @@
 						<width>94</width>
 						<height>36</height>
 						<aligny>center</aligny>
-						<font>font10</font>
-						<textcolor>FF8C93A1</textcolor>
+						<font>HadesPanel</font>
+						<textcolor>FFA3A8B2</textcolor>
 						<label>$PARAM[time]</label>
 					</control>
 				</control>
@@ -438,9 +440,9 @@
 					<left>94</left>
 					<top>1</top>
 					<width>436</width>
-					<height min="1" max="65">auto</height>
-					<font>font10</font>
-					<textcolor>FFEEF1F6</textcolor>
+					<height min="1" max="73">auto</height>
+					<font>HadesPanel</font>
+					<textcolor>FFF7F6F2</textcolor>
 					<label>$PARAM[text]</label>
 				</control>
 				<control type="image">
@@ -459,12 +461,12 @@
 		<param name="visible">true</param>
 		<param name="width">530</param>
 		<definition>
-			<control type="label">
+			<control type="textbox">
+				<top>4</top>
 				<width>$PARAM[width]</width>
-				<height>40</height>
-				<aligny>center</aligny>
-				<font>font10</font>
-				<textcolor>FF8C93A1</textcolor>
+				<height min="36" max="66">auto</height>
+				<font>HadesPanel</font>
+				<textcolor>FFA3A8B2</textcolor>
 				<label>$PARAM[label]</label>
 				<visible>$PARAM[visible]</visible>
 			</control>
@@ -475,11 +477,11 @@
 	<include name="HadesLevelCell">
 		<param name="left">0</param>
 		<param name="top">0</param>
-		<param name="color">FF8C93A1</param>
+		<param name="color">FFA3A8B2</param>
 		<param name="label"></param>
 		<param name="visible">true</param>
 		<param name="width">78</param>
-		<param name="font">font10</param>
+		<param name="font">HadesPanel</param>
 		<definition>
 			<control type="label">
 				<left>$PARAM[left]</left>
@@ -503,7 +505,7 @@
 		<param name="left">0</param>
 		<param name="top">0</param>
 		<param name="property"></param>
-		<param name="color">FFDBE6FF</param>
+		<param name="color">FFC6C9D0</param>
 		<param name="visible">true</param>
 		<param name="width">78</param>
 		<param name="dot">25.5</param>
@@ -520,7 +522,7 @@
 					<top>1.5</top>
 					<width>27</width>
 					<height>27</height>
-					<texture colordiffuse="$PARAM[color]">buttons/roundbutton-fo.png</texture>
+					<texture colordiffuse="$PARAM[color]">special://xbmc/system/hades/shapes/whole.png</texture>
 					<!-- (a "+" would be read as "and" in a condition: a level is there where its cell is neither
 					     empty nor "-") -->
 					<visible>!String.IsEmpty(Window(Home).Property($PARAM[property])) + !String.IsEqual(Window(Home).Property($PARAM[property]),-)</visible>
@@ -532,14 +534,14 @@
 						<top>1.5</top>
 						<width>27</width>
 						<height>27</height>
-						<texture colordiffuse="FF4A505C">buttons/roundbutton-fo.png</texture>
+						<texture colordiffuse="FF4A4E57">special://xbmc/system/hades/shapes/whole.png</texture>
 					</control>
 					<control type="image">
 						<left>$PARAM[ring]</left>
 						<top>4.5</top>
 						<width>21</width>
 						<height>21</height>
-						<texture colordiffuse="FF0D0E12">buttons/roundbutton-fo.png</texture>
+						<texture colordiffuse="FF15171C">special://xbmc/system/hades/shapes/whole.png</texture>
 					</control>
 				</control>
 			</control>
@@ -564,7 +566,7 @@
 		<param name="box">81</param>
 		<param name="inner">75</param>
 		<param name="size">54</param>
-		<param name="font">font10</param>
+		<param name="font">HadesPanel</param>
 		<param name="room">120</param>
 		<definition>
 			<control type="group">
@@ -579,7 +581,7 @@
 						<centertop>0</centertop>
 						<width>$PARAM[box]</width>
 						<height>$PARAM[box]</height>
-						<texture colordiffuse="FFFFDEB3">buttons/roundbutton-fo.png</texture>
+						<texture colordiffuse="FFFFDEB3">special://xbmc/system/hades/shapes/whole.png</texture>
 					</control>
 					<control type="label">
 						<centerleft>0</centerleft>
@@ -589,7 +591,7 @@
 						<align>center</align>
 						<aligny>center</aligny>
 						<font>$PARAM[font]</font>
-						<textcolor>FF0D0E12</textcolor>
+						<textcolor>FF15171C</textcolor>
 						<label>$PARAM[label]</label>
 					</control>
 				</control>
@@ -602,14 +604,14 @@
 						<centertop>0</centertop>
 						<width>$PARAM[box]</width>
 						<height>$PARAM[box]</height>
-						<texture colordiffuse="FFFFDEB3">buttons/roundbutton-fo.png</texture>
+						<texture colordiffuse="FFFFDEB3">special://xbmc/system/hades/shapes/whole.png</texture>
 					</control>
 					<control type="image">
 						<centerleft>0</centerleft>
 						<centertop>0</centertop>
 						<width>$PARAM[inner]</width>
 						<height>$PARAM[inner]</height>
-						<texture colordiffuse="FF0D0E12">buttons/roundbutton-fo.png</texture>
+						<texture colordiffuse="FF15171C">special://xbmc/system/hades/shapes/whole.png</texture>
 					</control>
 					<control type="label">
 						<centerleft>0</centerleft>
@@ -631,14 +633,14 @@
 						<centertop>0</centertop>
 						<width>$PARAM[box]</width>
 						<height>$PARAM[box]</height>
-						<texture colordiffuse="FF8C93A1">buttons/roundbutton-fo.png</texture>
+						<texture colordiffuse="FFA3A8B2">special://xbmc/system/hades/shapes/whole.png</texture>
 					</control>
 					<control type="image">
 						<centerleft>0</centerleft>
 						<centertop>0</centertop>
 						<width>$PARAM[inner]</width>
 						<height>$PARAM[inner]</height>
-						<texture colordiffuse="FF0D0E12">buttons/roundbutton-fo.png</texture>
+						<texture colordiffuse="FF15171C">special://xbmc/system/hades/shapes/whole.png</texture>
 					</control>
 					<control type="label">
 						<centerleft>0</centerleft>
@@ -659,14 +661,14 @@
 						<centertop>0</centertop>
 						<width>$PARAM[box]</width>
 						<height>$PARAM[box]</height>
-						<texture colordiffuse="FF3A3F4A">buttons/roundbutton-fo.png</texture>
+						<texture colordiffuse="FF3A3D45">special://xbmc/system/hades/shapes/whole.png</texture>
 					</control>
 					<control type="image">
 						<centerleft>0</centerleft>
 						<centertop>0</centertop>
 						<width>$PARAM[inner]</width>
 						<height>$PARAM[inner]</height>
-						<texture colordiffuse="FF0D0E12">buttons/roundbutton-fo.png</texture>
+						<texture colordiffuse="FF15171C">special://xbmc/system/hades/shapes/whole.png</texture>
 					</control>
 					<control type="label">
 						<centerleft>0</centerleft>

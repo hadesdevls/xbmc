@@ -26,27 +26,27 @@
 			<control type="button">
 				<width min="120" max="560">auto</width>
 				<height>60</height>
-				<label>$INFO[Window.Property(hades.badges.picture)]$INFO[Window.Property(hades.badges.picturedetail),  [COLOR FFF5D6A9],[/COLOR]]</label>
+				<label>$INFO[Window.Property(hades.badges.picture)]$INFO[Window.Property(hades.badges.picturedetail),  [COLOR FFFFDEB3],[/COLOR]]</label>
 				<font>font13</font>
-				<textcolor>FFF5F6FB</textcolor>
+				<textcolor>FFF7F6F2</textcolor>
 				<textoffsetx>26</textoffsetx>
 				<align>center</align>
 				<aligny>center</aligny>
-				<texturefocus border="20" colordiffuse="E60D0E12">special://xbmc/system/hades/overlays/plate.png</texturefocus>
-				<texturenofocus border="20" colordiffuse="E60D0E12">special://xbmc/system/hades/overlays/plate.png</texturenofocus>
+				<texturefocus border="22" colordiffuse="E615171C">special://xbmc/system/hades/shapes/r22.png</texturefocus>
+				<texturenofocus border="22" colordiffuse="E615171C">special://xbmc/system/hades/shapes/r22.png</texturenofocus>
 				<visible>!String.IsEmpty(Window.Property(hades.badges.picture))</visible>
 			</control>
 			<control type="button">
 				<width min="120" max="560">auto</width>
 				<height>60</height>
-				<label>$INFO[Window.Property(hades.badges.sound)]$INFO[Window.Property(hades.badges.sounddetail),  [COLOR FFF5D6A9],[/COLOR]]</label>
+				<label>$INFO[Window.Property(hades.badges.sound)]$INFO[Window.Property(hades.badges.sounddetail),  [COLOR FFFFDEB3],[/COLOR]]</label>
 				<font>font13</font>
-				<textcolor>FFF5F6FB</textcolor>
+				<textcolor>FFF7F6F2</textcolor>
 				<textoffsetx>26</textoffsetx>
 				<align>center</align>
 				<aligny>center</aligny>
-				<texturefocus border="20" colordiffuse="E60D0E12">special://xbmc/system/hades/overlays/plate.png</texturefocus>
-				<texturenofocus border="20" colordiffuse="E60D0E12">special://xbmc/system/hades/overlays/plate.png</texturenofocus>
+				<texturefocus border="22" colordiffuse="E615171C">special://xbmc/system/hades/shapes/r22.png</texturefocus>
+				<texturenofocus border="22" colordiffuse="E615171C">special://xbmc/system/hades/shapes/r22.png</texturenofocus>
 				<visible>!String.IsEmpty(Window.Property(hades.badges.sound))</visible>
 			</control>
 		</control>

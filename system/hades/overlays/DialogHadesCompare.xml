@@ -29,12 +29,12 @@
 				<height>60</height>
 				<label>A  $INFO[Window.Property(hades.compare.a)]</label>
 				<font>font13</font>
-				<textcolor>FF0D0E12</textcolor>
+				<textcolor>FF0B0B0D</textcolor>
 				<textoffsetx>26</textoffsetx>
 				<align>center</align>
 				<aligny>center</aligny>
-				<texturefocus border="20" colordiffuse="FFF5D6A9">special://xbmc/system/hades/overlays/plate.png</texturefocus>
-				<texturenofocus border="20" colordiffuse="FFF5D6A9">special://xbmc/system/hades/overlays/plate.png</texturenofocus>
+				<texturefocus border="22" colordiffuse="FFF7F6F2">special://xbmc/system/hades/shapes/r22.png</texturefocus>
+				<texturenofocus border="22" colordiffuse="FFF7F6F2">special://xbmc/system/hades/shapes/r22.png</texturenofocus>
 				<visible>String.IsEqual(Window.Property(hades.compare.on),a)</visible>
 			</control>
 			<control type="button">
@@ -42,12 +42,12 @@
 				<height>60</height>
 				<label>A  $INFO[Window.Property(hades.compare.a)]</label>
 				<font>font13</font>
-				<textcolor>FFB9BCC8</textcolor>
+				<textcolor>FFC6C9D0</textcolor>
 				<textoffsetx>26</textoffsetx>
 				<align>center</align>
 				<aligny>center</aligny>
-				<texturefocus border="20" colordiffuse="E60D0E12">special://xbmc/system/hades/overlays/plate.png</texturefocus>
-				<texturenofocus border="20" colordiffuse="E60D0E12">special://xbmc/system/hades/overlays/plate.png</texturenofocus>
+				<texturefocus border="22" colordiffuse="E615171C">special://xbmc/system/hades/shapes/r22.png</texturefocus>
+				<texturenofocus border="22" colordiffuse="E615171C">special://xbmc/system/hades/shapes/r22.png</texturenofocus>
 				<visible>String.IsEqual(Window.Property(hades.compare.on),b)</visible>
 			</control>
 			<control type="button">
@@ -55,12 +55,12 @@
 				<height>60</height>
 				<label>B  $INFO[Window.Property(hades.compare.b)]</label>
 				<font>font13</font>
-				<textcolor>FF0D0E12</textcolor>
+				<textcolor>FF0B0B0D</textcolor>
 				<textoffsetx>26</textoffsetx>
 				<align>center</align>
 				<aligny>center</aligny>
-				<texturefocus border="20" colordiffuse="FFF5D6A9">special://xbmc/system/hades/overlays/plate.png</texturefocus>
-				<texturenofocus border="20" colordiffuse="FFF5D6A9">special://xbmc/system/hades/overlays/plate.png</texturenofocus>
+				<texturefocus border="22" colordiffuse="FFF7F6F2">special://xbmc/system/hades/shapes/r22.png</texturefocus>
+				<texturenofocus border="22" colordiffuse="FFF7F6F2">special://xbmc/system/hades/shapes/r22.png</texturenofocus>
 				<visible>String.IsEqual(Window.Property(hades.compare.on),b)</visible>
 			</control>
 			<control type="button">
@@ -68,12 +68,12 @@
 				<height>60</height>
 				<label>B  $INFO[Window.Property(hades.compare.b)]</label>
 				<font>font13</font>
-				<textcolor>FFB9BCC8</textcolor>
+				<textcolor>FFC6C9D0</textcolor>
 				<textoffsetx>26</textoffsetx>
 				<align>center</align>
 				<aligny>center</aligny>
-				<texturefocus border="20" colordiffuse="E60D0E12">special://xbmc/system/hades/overlays/plate.png</texturefocus>
-				<texturenofocus border="20" colordiffuse="E60D0E12">special://xbmc/system/hades/overlays/plate.png</texturenofocus>
+				<texturefocus border="22" colordiffuse="E615171C">special://xbmc/system/hades/shapes/r22.png</texturefocus>
+				<texturenofocus border="22" colordiffuse="E615171C">special://xbmc/system/hades/shapes/r22.png</texturenofocus>
 				<visible>String.IsEqual(Window.Property(hades.compare.on),a)</visible>
 			</control>
 		</control>
@@ -96,13 +96,13 @@
 				<width min="120" max="1300">auto</width>
 				<height>44</height>
 				<label>$LOCALIZE[65933]</label>
-				<font>font12</font>
-				<textcolor>FFF5F6FB</textcolor>
+				<font>HadesPanelValue</font>
+				<textcolor>FFF7F6F2</textcolor>
 				<textoffsetx>26</textoffsetx>
 				<align>center</align>
 				<aligny>center</aligny>
-				<texturefocus border="20" colordiffuse="E60D0E12">special://xbmc/system/hades/overlays/plate.png</texturefocus>
-				<texturenofocus border="20" colordiffuse="E60D0E12">special://xbmc/system/hades/overlays/plate.png</texturenofocus>
+				<texturefocus border="22" colordiffuse="E615171C">special://xbmc/system/hades/shapes/r22.png</texturefocus>
+				<texturenofocus border="22" colordiffuse="E615171C">special://xbmc/system/hades/shapes/r22.png</texturenofocus>
 			</control>
 		</control>
 	</controls>

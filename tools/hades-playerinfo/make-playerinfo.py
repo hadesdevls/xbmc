@@ -20,6 +20,9 @@
 #                                           are not Estuary's (for_any_font());
 #   system/hades/*.png                      those textures, copied from Estuary's media;
 #   system/hades/README.txt                 where those textures come from, and the licences of what is here.
+#
+# The rounded shapes of the pages are not made here: they are in system/hades/shapes, and Estuary's own pages take
+# them from there too (special://xbmc/system/hades/shapes/...).
 # The XML files are made of Estuary's and go under the licence of Estuary's code (GPL version 2.0); the textures
 # are Estuary's artwork, under its licence (CC BY-SA 4.0): see addons/skin.estuary/LICENSE.txt.
 #
@@ -106,6 +109,8 @@ def colour(value):
 
 def texture(value):
     v = value.strip()
+    if v.startswith(MEDIA_URL) and not os.path.isfile(os.path.join(OUT, *v[len(MEDIA_URL):].split("/"))):
+        fail("%r is not in system/hades" % v)
     if not v or v.startswith("$") or v.startswith("special://") or "$INFO" in v or "$VAR" in v:
         return v
     src = os.path.join(SKIN, "media", v)
@@ -218,12 +223,12 @@ def expand_includes(e):
 
 
 def for_any_font(e):
-    """A skin without these pages may have none of Estuary's fonts (font10, font12, font20_title...): Kodi then
-    takes its font13 (GUIFontManager::GetFont()), of a size nobody here knows. So that no text of the dialog is cut
-    where it cannot be read, every label scrolls when its text is wider than it (Kodi moves a label only while its
-    text does not fit, CGUILabel::Process(): with fonts of Estuary's sizes nothing moves and nothing is drawn again
-    for it), and a label that wraps on two lines takes one line that scrolls (two lines of a larger font do not fit
-    its height). A button scrolls its text only while it has the focus (CGUIButtonControl::ProcessText()): one whose
+    """A skin without these pages has none of their fonts (HadesPanel, HadesHeading...): Kodi makes them of the letter
+    of that skin's font13 at the sizes of the pages (GUIFontManager::GetHadesFont()), and nobody here knows how wide
+    that letter is. So that no text of the dialog is cut where it cannot be read, every label scrolls when its text
+    is wider than it (Kodi moves a label only while its text does not fit, CGUILabel::Process(): with a letter as
+    narrow as Estuary's nothing moves and nothing is drawn again for it), and a label that wraps on two lines takes
+    one line that scrolls (a wider letter may need a third line, which would be cut). A button scrolls its text only while it has the focus (CGUIButtonControl::ProcessText()): one whose
     text does not change colour with the focus says it with a label over it that scrolls, and keeps none of its own.
     What Estuary says is kept as the attribute estuary="..." of <scroll>, <wrapmultiline> and a button's <label>,
     which Kodi does not read, for the tools that measure the pages as Estuary shows them."""
@@ -420,6 +425,10 @@ outputs["README.txt"] = (
     "The folder scopes is not made by the script either: the window of the video analyser of Hades\n"
     "(CGUIDialogHadesScopes) for every skin, written for Hades: Copyright (C) 2026 Hades, GPL-2.0-or-later.\n"
     "\n"
+    "Nor the folder shapes: the rounded plates, cards, bars and marks of these pages, which Estuary's own pages and the\n"
+    "Hades skin show too. They are drawn by packages/mediacenter/kodi-theme-Hades/shapes.py and icons.py of LibreELEC\n"
+    "Hades: Copyright (C) 2026 Hades, under the Creative Commons Attribution-ShareAlike 4.0 licence.\n"
+    "\n"
     "Neither is the folder overlays: the windows that go over the video in every skin (CGUIDialogHadesOverlay,\n"
     "CGUIDialogHadesMiniInfo), written for Hades under the same licence.\n")
 
@@ -440,8 +449,8 @@ for name, data in outputs.items():
                 f.write(data)
 # (folders of system/hades that another part of Hades puts there, which the script leaves alone: the mpv shaders of
 # the upscalers, tools/dvbridge/dvbridge_upscale.c; the window of the video analyser, CGUIDialogHadesScopes; the ones
-# that go over the video, CGUIDialogHadesOverlay and CGUIDialogHadesMiniInfo)
-OTHERS = {"upscalers", "scopes", "overlays"}
+# that go over the video, CGUIDialogHadesOverlay and CGUIDialogHadesMiniInfo; the shapes of the pages)
+OTHERS = {"upscalers", "scopes", "overlays", "shapes"}
 extra = sorted(set(os.listdir(OUT)) - set(outputs) - OTHERS) if os.path.isdir(OUT) else []
 print("make-playerinfo: %d variables, %d maps, %d includes, %d textures; %s" % (
     len(used_vars), len(maps_out), len(INCLUDES), len(TEXTURES),

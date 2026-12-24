@@ -95,7 +95,7 @@
 	<variable name="HadesConnColorVar">
 		<value condition="String.IsEqual(Window(Home).Property(hades.conn.code),short)">FFF2A23C</value>
 		<value condition="String.IsEqual(Window(Home).Property(hades.conn.code),tight)">FFFFDEB3</value>
-		<value>FFEEF1F6</value>
+		<value>FFF7F6F2</value>
 	</variable>
 	<variable name="HadesDVAheadVar">
 		<value condition="String.IsEqual(Window(Home).Property(hades.dv.ahead),yes)">$LOCALIZE[107]</value>
@@ -691,11 +691,11 @@
 	<include name="HadesLevelCell">
 		<param name="left">0</param>
 		<param name="top">0</param>
-		<param name="color">FF8C93A1</param>
+		<param name="color">FFA3A8B2</param>
 		<param name="label" />
 		<param name="visible">true</param>
 		<param name="width">78</param>
-		<param name="font">font10</param>
+		<param name="font">HadesPanel</param>
 		<definition>
 			<control type="label">
 				<left>$PARAM[left]</left>
@@ -715,7 +715,7 @@
 		<param name="left">0</param>
 		<param name="top">0</param>
 		<param name="property" />
-		<param name="color">FFDBE6FF</param>
+		<param name="color">FFC6C9D0</param>
 		<param name="visible">true</param>
 		<param name="width">78</param>
 		<param name="dot">25.5</param>
@@ -732,7 +732,7 @@
 					<top>1.5</top>
 					<width>27</width>
 					<height>27</height>
-					<texture colordiffuse="$PARAM[color]">special://xbmc/system/hades/buttons-roundbutton-fo.png</texture>
+					<texture colordiffuse="$PARAM[color]">special://xbmc/system/hades/shapes/whole.png</texture>
 					<visible>!String.IsEmpty(Window(Home).Property($PARAM[property])) + !String.IsEqual(Window(Home).Property($PARAM[property]),-)</visible>
 				</control>
 				<control type="group">
@@ -742,14 +742,14 @@
 						<top>1.5</top>
 						<width>27</width>
 						<height>27</height>
-						<texture colordiffuse="FF4A505C">special://xbmc/system/hades/buttons-roundbutton-fo.png</texture>
+						<texture colordiffuse="FF4A4E57">special://xbmc/system/hades/shapes/whole.png</texture>
 					</control>
 					<control type="image">
 						<left>$PARAM[ring]</left>
 						<top>4.5</top>
 						<width>21</width>
 						<height>21</height>
-						<texture colordiffuse="FF0D0E12">special://xbmc/system/hades/buttons-roundbutton-fo.png</texture>
+						<texture colordiffuse="FF15171C">special://xbmc/system/hades/shapes/whole.png</texture>
 					</control>
 				</control>
 			</control>
@@ -778,8 +778,8 @@
 						<width>94</width>
 						<height>36</height>
 						<aligny>center</aligny>
-						<font>font10</font>
-						<textcolor>FF8C93A1</textcolor>
+						<font>HadesPanel</font>
+						<textcolor>FFA3A8B2</textcolor>
 						<label>$PARAM[time]</label>
 					</control>
 				</control>
@@ -787,9 +787,9 @@
 					<left>94</left>
 					<top>1</top>
 					<width>436</width>
-					<height min="1" max="65">auto</height>
-					<font>font10</font>
-					<textcolor>FFEEF1F6</textcolor>
+					<height min="1" max="73">auto</height>
+					<font>HadesPanel</font>
+					<textcolor>FFF7F6F2</textcolor>
 					<label>$PARAM[text]</label>
 				</control>
 				<control type="image">
@@ -818,16 +818,16 @@
 					<width>$PARAM[width]</width>
 					<height>36</height>
 					<aligny>center</aligny>
-					<font>font20_title</font>
-					<textcolor>FFA9B6CC</textcolor>
-					<label>[UPPERCASE]$PARAM[label][/UPPERCASE]</label>
+					<font>HadesPanelHead</font>
+					<textcolor>FFA3A8B2</textcolor>
+					<label>$PARAM[label]</label>
 				</control>
 				<control type="image">
 					<left>0</left>
 					<top>40</top>
 					<width>$PARAM[width]</width>
 					<height>1</height>
-					<texture colordiffuse="FF2A2E37">special://xbmc/system/hades/colors-white.png</texture>
+					<texture colordiffuse="20FFFFFF">special://xbmc/system/hades/colors-white.png</texture>
 				</control>
 			</control>
 		</definition>
@@ -837,12 +837,12 @@
 		<param name="visible">true</param>
 		<param name="width">530</param>
 		<definition>
-			<control type="label">
+			<control type="textbox">
+				<top>4</top>
 				<width>$PARAM[width]</width>
-				<height>40</height>
-				<aligny>center</aligny>
-				<font>font10</font>
-				<textcolor>FF8C93A1</textcolor>
+				<height min="36" max="66">auto</height>
+				<font>HadesPanel</font>
+				<textcolor>FFA3A8B2</textcolor>
 				<label>$PARAM[label]</label>
 				<visible>$PARAM[visible]</visible>
 			</control>
@@ -852,7 +852,7 @@
 		<param name="name" />
 		<param name="value" />
 		<param name="visible">true</param>
-		<param name="font">font12</param>
+		<param name="font">HadesPanelValue</param>
 		<param name="width">530</param>
 		<param name="namewidth">250</param>
 		<param name="valuewidth">280</param>
@@ -876,8 +876,8 @@
 					<width>$PARAM[namewidth]</width>
 					<height>$PARAM[height]</height>
 					<aligny>center</aligny>
-					<font>font10</font>
-					<textcolor>FF8C93A1</textcolor>
+					<font>HadesPanel</font>
+					<textcolor>FFA3A8B2</textcolor>
 					<label>$PARAM[name]</label>
 				</control>
 				<control type="label">
@@ -888,7 +888,7 @@
 					<align>right</align>
 					<aligny>center</aligny>
 					<font>$PARAM[font]</font>
-					<textcolor>FFEEF1F6</textcolor>
+					<textcolor>FFF7F6F2</textcolor>
 					<label>$PARAM[value]</label>
 					<scroll>$PARAM[scroll]</scroll>
 				</control>
@@ -916,7 +916,7 @@
 		<param name="name" />
 		<param name="value" />
 		<param name="visible">true</param>
-		<param name="font">font12</param>
+		<param name="font">HadesPanelValue</param>
 		<param name="width">530</param>
 		<param name="namewidth">250</param>
 		<param name="valuewidth">280</param>
@@ -941,8 +941,8 @@
 					<width>$PARAM[namewidth]</width>
 					<height>$PARAM[height]</height>
 					<aligny>center</aligny>
-					<font>font10</font>
-					<textcolor>FF8C93A1</textcolor>
+					<font>HadesPanel</font>
+					<textcolor>FFA3A8B2</textcolor>
 					<label>$PARAM[name]</label>
 				</control>
 				<control type="label">
@@ -953,7 +953,7 @@
 					<align>right</align>
 					<aligny>center</aligny>
 					<font>$PARAM[font]</font>
-					<textcolor>FFEEF1F6</textcolor>
+					<textcolor>FFF7F6F2</textcolor>
 					<label>$PARAM[value]</label>
 					<scroll>$PARAM[scroll]</scroll>
 					<visible>!String.IsEqual(Window(Home).Property(hades.f.$PARAM[flash]),1)</visible>
@@ -995,7 +995,7 @@
 		<param name="name" />
 		<param name="value" />
 		<param name="visible">true</param>
-		<param name="font">font10</param>
+		<param name="font">HadesPanel</param>
 		<param name="width">530</param>
 		<param name="flash" />
 		<param name="namewidth">170</param>
@@ -1003,7 +1003,7 @@
 		<param name="rowheight">32</param>
 		<param name="valuetop">-1</param>
 		<param name="ruletop">-2</param>
-		<param name="valuemax">96</param>
+		<param name="valuemax">108</param>
 		<param name="explained">false</param>
 		<param name="id">0</param>
 		<param name="term" />
@@ -1030,8 +1030,8 @@
 						<width>$PARAM[namewidth]</width>
 						<height>$PARAM[rowheight]</height>
 						<aligny>center</aligny>
-						<font>font10</font>
-						<textcolor>FF8C93A1</textcolor>
+						<font>HadesPanel</font>
+						<textcolor>FFA3A8B2</textcolor>
 						<label>$PARAM[name]</label>
 					</control>
 					<include content="HadesPanelTerm" condition="$PARAM[explained]">
@@ -1052,7 +1052,7 @@
 					<height min="1" max="$PARAM[valuemax]">auto</height>
 					<align>right</align>
 					<font>$PARAM[font]</font>
-					<textcolor>FFEEF1F6</textcolor>
+					<textcolor>FFF7F6F2</textcolor>
 					<label>$PARAM[value]</label>
 					<visible>!String.IsEqual(Window(Home).Property(hades.f.$PARAM[flash]),1)</visible>
 				</control>
@@ -1081,14 +1081,14 @@
 		<param name="name" />
 		<param name="value" />
 		<param name="visible">true</param>
-		<param name="font">font12</param>
+		<param name="font">HadesPanelValue</param>
 		<param name="width">530</param>
 		<param name="namewidth">240</param>
 		<param name="valuewidth">290</param>
 		<param name="rowheight">32</param>
 		<param name="valuetop">-2.5</param>
 		<param name="ruletop">-3.5</param>
-		<param name="valuemax">71</param>
+		<param name="valuemax">73</param>
 		<param name="explained">false</param>
 		<param name="id">0</param>
 		<param name="term" />
@@ -1115,8 +1115,8 @@
 						<width>$PARAM[namewidth]</width>
 						<height>$PARAM[rowheight]</height>
 						<aligny>center</aligny>
-						<font>font10</font>
-						<textcolor>FF8C93A1</textcolor>
+						<font>HadesPanel</font>
+						<textcolor>FFA3A8B2</textcolor>
 						<label>$PARAM[name]</label>
 					</control>
 					<include content="HadesPanelTerm" condition="$PARAM[explained]">
@@ -1137,7 +1137,7 @@
 					<height min="1" max="$PARAM[valuemax]">auto</height>
 					<align>right</align>
 					<font>$PARAM[font]</font>
-					<textcolor>FFEEF1F6</textcolor>
+					<textcolor>FFF7F6F2</textcolor>
 					<label>$PARAM[value]</label>
 				</control>
 				<control type="image">
@@ -1165,14 +1165,14 @@
 				<top>0</top>
 				<width min="60" max="400">auto</width>
 				<height>$PARAM[height]</height>
-				<font>font10</font>
+				<font>HadesPanel</font>
 				<textoffsetx>8</textoffsetx>
 				<align>left</align>
 				<aligny>center</aligny>
 				<textcolor>00FFFFFF</textcolor>
-				<focusedcolor>FF0D0E12</focusedcolor>
+				<focusedcolor>FF0B0B0D</focusedcolor>
 				<label>$PARAM[name]</label>
-				<texturefocus colordiffuse="FFFFDEB3">special://xbmc/system/hades/colors-white.png</texturefocus>
+				<texturefocus border="14" colordiffuse="FFF7F6F2">special://xbmc/system/hades/shapes/r14.png</texturefocus>
 				<texturenofocus />
 				<onfocus>SetProperty(HadesPanelTerm,$PARAM[term],Home)</onfocus>
 				<onup>$PARAM[up]</onup>
@@ -1191,7 +1191,7 @@
 		<param name="box">81</param>
 		<param name="inner">75</param>
 		<param name="size">54</param>
-		<param name="font">font10</param>
+		<param name="font">HadesPanel</param>
 		<param name="room">120</param>
 		<definition>
 			<control type="group">
@@ -1206,7 +1206,7 @@
 						<centertop>0</centertop>
 						<width>$PARAM[box]</width>
 						<height>$PARAM[box]</height>
-						<texture colordiffuse="FFFFDEB3">special://xbmc/system/hades/buttons-roundbutton-fo.png</texture>
+						<texture colordiffuse="FFFFDEB3">special://xbmc/system/hades/shapes/whole.png</texture>
 					</control>
 					<control type="label">
 						<centerleft>0</centerleft>
@@ -1216,7 +1216,7 @@
 						<align>center</align>
 						<aligny>center</aligny>
 						<font>$PARAM[font]</font>
-						<textcolor>FF0D0E12</textcolor>
+						<textcolor>FF15171C</textcolor>
 						<label>$PARAM[label]</label>
 					</control>
 				</control>
@@ -1227,14 +1227,14 @@
 						<centertop>0</centertop>
 						<width>$PARAM[box]</width>
 						<height>$PARAM[box]</height>
-						<texture colordiffuse="FFFFDEB3">special://xbmc/system/hades/buttons-roundbutton-fo.png</texture>
+						<texture colordiffuse="FFFFDEB3">special://xbmc/system/hades/shapes/whole.png</texture>
 					</control>
 					<control type="image">
 						<centerleft>0</centerleft>
 						<centertop>0</centertop>
 						<width>$PARAM[inner]</width>
 						<height>$PARAM[inner]</height>
-						<texture colordiffuse="FF0D0E12">special://xbmc/system/hades/buttons-roundbutton-fo.png</texture>
+						<texture colordiffuse="FF15171C">special://xbmc/system/hades/shapes/whole.png</texture>
 					</control>
 					<control type="label">
 						<centerleft>0</centerleft>
@@ -1255,14 +1255,14 @@
 						<centertop>0</centertop>
 						<width>$PARAM[box]</width>
 						<height>$PARAM[box]</height>
-						<texture colordiffuse="FF8C93A1">special://xbmc/system/hades/buttons-roundbutton-fo.png</texture>
+						<texture colordiffuse="FFA3A8B2">special://xbmc/system/hades/shapes/whole.png</texture>
 					</control>
 					<control type="image">
 						<centerleft>0</centerleft>
 						<centertop>0</centertop>
 						<width>$PARAM[inner]</width>
 						<height>$PARAM[inner]</height>
-						<texture colordiffuse="FF0D0E12">special://xbmc/system/hades/buttons-roundbutton-fo.png</texture>
+						<texture colordiffuse="FF15171C">special://xbmc/system/hades/shapes/whole.png</texture>
 					</control>
 					<control type="label">
 						<centerleft>0</centerleft>
@@ -1283,14 +1283,14 @@
 						<centertop>0</centertop>
 						<width>$PARAM[box]</width>
 						<height>$PARAM[box]</height>
-						<texture colordiffuse="FF3A3F4A">special://xbmc/system/hades/buttons-roundbutton-fo.png</texture>
+						<texture colordiffuse="FF3A3D45">special://xbmc/system/hades/shapes/whole.png</texture>
 					</control>
 					<control type="image">
 						<centerleft>0</centerleft>
 						<centertop>0</centertop>
 						<width>$PARAM[inner]</width>
 						<height>$PARAM[inner]</height>
-						<texture colordiffuse="FF0D0E12">special://xbmc/system/hades/buttons-roundbutton-fo.png</texture>
+						<texture colordiffuse="FF15171C">special://xbmc/system/hades/shapes/whole.png</texture>
 					</control>
 					<control type="label">
 						<centerleft>0</centerleft>
