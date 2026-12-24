@@ -82,6 +82,7 @@ void AddDependentView(BlurayPlaylistInformation& info, const std::vector<unsigne
   {
     SubPlayItemInformation subPlayItem;
     subPlayItem.syncPlayItemId = i;
+    subPlayItem.subPathType = 8; // Hades: the stereoscopic video
     subPlayItem.clips.emplace_back(clips[i], "M2TS");
     info.extensionSubPlayItems.emplace_back(std::move(subPlayItem));
   }

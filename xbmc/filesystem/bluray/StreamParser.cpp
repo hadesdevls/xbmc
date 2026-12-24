@@ -8,6 +8,8 @@
 
 #include "StreamParser.h"
 
+#include "cores/VideoPlayer/MultiviewChoice.h"
+
 #include "M2TSParser.h"
 #include "PlaylistStructure.h"
 #include "filesystem/DiscDirectoryHelper.h"
@@ -416,7 +418,11 @@ void CStreamParser::ConvertBlurayPlaylistInformation(const BlurayPlaylistInforma
   p.dependentViewClips.reserve(b.extensionSubPlayItems.size());
   for (const SubPlayItemInformation& subPlayItem : b.extensionSubPlayItems)
   {
-    if (!subPlayItem.clips.empty())
+    // Hades: of the sub-paths of the extension data only the stereoscopic video is a second
+    // view. (The clip is that of the first angle: this tells presentations apart, it plays
+    // nothing.)
+    if (KODI::MULTIVIEW::IsSecondViewSubPath(subPlayItem.subPathType) &&
+        !subPlayItem.clips.empty())
       p.dependentViewClips.emplace_back(subPlayItem.clips.front().clip);
   }
   p.baseViewIsRightEye = b.baseViewIsRightEye;

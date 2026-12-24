@@ -170,6 +170,11 @@ struct SubPlayItemInformation
   std::chrono::milliseconds outTime{0ms};
   unsigned int syncPlayItemId{0};
   std::vector<ClipInformation> clips;
+
+  //! Hades: the type of the sub-path that the sub play item is of (BLURAY_SUBPATH_TYPE). The sub
+  //! play items of all sub-paths of a list are kept in one list, and only those of the
+  //! stereoscopic video name the second view of a 3D disc.
+  unsigned int subPathType{0};
 };
 
 struct SubPathInformation
