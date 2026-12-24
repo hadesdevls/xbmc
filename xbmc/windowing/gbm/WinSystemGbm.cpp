@@ -178,6 +178,11 @@ bool CWinSystemGbm::InitWindowSystem()
     }
   }
 
+#ifdef HAVE_DVBRIDGE
+  if (auto drm = std::dynamic_pointer_cast<CDRMAtomic>(m_DRM))
+    CDVBridgeState::ClearLeftover(*drm);
+#endif
+
   CDRMConnector* connector = m_DRM->GetConnector();
   if (connector)
   {
