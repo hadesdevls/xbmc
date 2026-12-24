@@ -5,7 +5,8 @@
 #include "dvbridge_core.h"
 
 struct dvbridge_renderer;
-struct dvbridge_renderer *dvbridge_renderer_create(pl_gpu gpu);
+/* log: where libplacebo reports why a render or a GPU object failed (may be NULL). */
+struct dvbridge_renderer *dvbridge_renderer_create(pl_gpu gpu, pl_log log);
 void dvbridge_renderer_destroy(struct dvbridge_renderer *renderer);
 void dvbridge_renderer_reset(struct dvbridge_renderer *renderer);
 
