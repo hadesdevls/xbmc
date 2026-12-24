@@ -3446,8 +3446,8 @@ msgstr "यह HDR वीडियो SDR के रूप में भेज�
 #: addons/skin.estuary/xml/DialogPlayerProcessInfo.xml
 #. Hades, what to do: the setting that sends an HDR video as SDR (#52590), and where it is
 msgctxt "#52597"
-msgid "To send it as HDR, set \"Play HDR videos as SDR\" to Never (Settings > System > Display, Advanced level)."
-msgstr "इसे HDR के रूप में भेजने के लिए, \"HDR वीडियो को SDR के रूप में चलाएँ\" को कभी नहीं पर तय करें (सेटिंग्स > प्रणाली > डिस्प्ले, उन्नत स्तर)।"
+msgid "To send it as HDR, set \"Play HDR videos as SDR\" to Never (Settings > System > HDR, Advanced level)."
+msgstr "इसे HDR के रूप में भेजने के लिए, \"HDR वीडियो को SDR के रूप में चलाएँ\" को कभी नहीं पर तय करें (सेटिंग्स > प्रणाली > HDR, उन्नत स्तर)।"
 
 #: system/settings/settings.xml
 #. setting label "videoscreen.hadesdvcm40manual" (core #61120)

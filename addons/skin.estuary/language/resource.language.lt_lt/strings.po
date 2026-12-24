@@ -3434,8 +3434,8 @@ msgstr "Šis HDR vaizdo įrašas siunčiamas kaip SDR, kaip prašo „Groti HDR 
 #: addons/skin.estuary/xml/DialogPlayerProcessInfo.xml
 #. Hades, what to do: the setting that sends an HDR video as SDR (#52590), and where it is
 msgctxt "#52597"
-msgid "To send it as HDR, set \"Play HDR videos as SDR\" to Never (Settings > System > Display, Advanced level)."
-msgstr "Kad jis būtų siunčiamas kaip HDR, nustatykite „Groti HDR vaizdo įrašus kaip SDR“ į Niekada (Nustatymai > Sistema > Ekranas, Papildomas lygis)."
+msgid "To send it as HDR, set \"Play HDR videos as SDR\" to Never (Settings > System > HDR, Advanced level)."
+msgstr "Kad jis būtų siunčiamas kaip HDR, nustatykite „Groti HDR vaizdo įrašus kaip SDR“ į Niekada (Nustatymai > Sistema > HDR, Papildomas lygis)."
 
 #: system/settings/settings.xml
 #. setting label "videoscreen.hadesdvcm40manual" (core #61120)

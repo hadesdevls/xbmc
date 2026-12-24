@@ -3445,8 +3445,8 @@ msgstr "Dan il-vidjo HDR jintbag침at b침ala SDR, kif titlob \"Daqq vidjos HDR b�
 #: addons/skin.estuary/xml/DialogPlayerProcessInfo.xml
 #. Hades, what to do: the setting that sends an HDR video as SDR (#52590), and where it is
 msgctxt "#52597"
-msgid "To send it as HDR, set \"Play HDR videos as SDR\" to Never (Settings > System > Display, Advanced level)."
-msgstr "Biex tibg침atu b침ala HDR, stabbilixxi \"Daqq vidjos HDR b침ala SDR\" fuq Qatt (Settings > Sistema > Skrin, livell Avvanzat)."
+msgid "To send it as HDR, set \"Play HDR videos as SDR\" to Never (Settings > System > HDR, Advanced level)."
+msgstr "Biex tibg침atu b침ala HDR, stabbilixxi \"Daqq vidjos HDR b침ala SDR\" fuq Qatt (Settings > Sistema > HDR, livell Avvanzat)."
 
 #: system/settings/settings.xml
 #. setting label "videoscreen.hadesdvcm40manual" (core #61120)
