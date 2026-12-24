@@ -1760,6 +1760,11 @@ void CWinSystemGbmGLESContext::ProbeOutputDepth()
     if (*bpc >= 10)
       CLog::Log(LOGINFO, "{}: {} goes out at {} bits in {}, as the driver says (NV_OUTPUT_BPC)",
                 prefix, what, *bpc, where);
+    else if (m_hdrDepthCapped)
+      CLog::Log(LOGINFO,
+                "{}: {} goes out at {} bits in {}, as the driver says (NV_OUTPUT_BPC), as the "
+                "setting \"HDR output depth\" asks",
+                prefix, what, *bpc, where);
     else
       CLog::Log(LOGWARNING,
                 "{}: {} goes out at {} bits in {}, as the driver says (NV_OUTPUT_BPC): it chose no "

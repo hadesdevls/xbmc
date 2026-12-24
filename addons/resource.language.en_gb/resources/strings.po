@@ -25472,6 +25472,30 @@ msgctxt "#39851"
 msgid "8-bit RGB"
 msgstr ""
 
+#. Hades: label of the setting of the depth of the link for HDR10 and HLG (NVIDIA)
+#: system/settings/settings.xml
+msgctxt "#39873"
+msgid "HDR output depth (NVIDIA)"
+msgstr ""
+
+#. Hades: help of the setting of the depth of the link for HDR10 and HLG (NVIDIA)
+#: system/settings/settings.xml
+msgctxt "#39874"
+msgid "How many bits per colour the graphics card sends for HDR10 and HLG. Automatic: as many as the TV and the mode take, 10 or 12. 8 bits: never more than 8. Some TVs with an 8-bit panel show less banding with 8 bits at their input than with 10 or 12. The picture is drawn as before, and the graphics card brings it down to 8 bits as it does where the link takes no more. SDR and native Dolby Vision are not affected. Applies from the next video."
+msgstr ""
+
+#. Hades: value of the setting of the depth of HDR: as many bits as the display and the mode take
+#: system/settings/settings.xml
+msgctxt "#39875"
+msgid "Automatic"
+msgstr ""
+
+#. Hades: value of the setting of the depth of HDR: never more than 8 bits
+#: system/settings/settings.xml
+msgctxt "#39876"
+msgid "8 bits"
+msgstr ""
+
 #. Hades: label of the monitor that the setting "videoscreen.monitor" names when it is not among the connected outputs ("{0}" is its name); translated in Estuary (#31723)
 #: xbmc/windowing/gbm/WinSystemGbm.cpp
 msgctxt "#39852"

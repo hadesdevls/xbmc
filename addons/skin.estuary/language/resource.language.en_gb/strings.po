@@ -2602,3 +2602,27 @@ msgstr ""
 msgctxt "#32113"
 msgid "When the display declares PCM in 2 channels only, and Dolby Digital Plus or Dolby Digital in more, a multichannel track that Kodi decodes (DTS where the display does not take it, or any track whose passthrough is off) is encoded to Dolby Digital Plus 5.1, or to Dolby Digital 5.1 where the display does not declare Dolby Digital Plus, its passthrough is off or the output does not take its rate (192 kHz), and passed through: the sound stays surround. The encoding is lossy (768 kb/s; 640 kb/s for Dolby Digital), and 7.1 is mixed to 5.1. Off, or where neither can be sent: it is mixed down to stereo PCM. Needs passthrough and Dolby Digital passthrough on."
 msgstr ""
+
+#: system/settings/settings.xml
+#. Setting label: the depth of the link for HDR10 and HLG on NVIDIA (core #39873)
+msgctxt "#32114"
+msgid "HDR output depth (NVIDIA)"
+msgstr ""
+
+#: system/settings/settings.xml
+#. Setting help: the depth of the link for HDR10 and HLG on NVIDIA (core #39874)
+msgctxt "#32115"
+msgid "How many bits per colour the graphics card sends for HDR10 and HLG. Automatic: as many as the TV and the mode take, 10 or 12. 8 bits: never more than 8. Some TVs with an 8-bit panel show less banding with 8 bits at their input than with 10 or 12. The picture is drawn as before, and the graphics card brings it down to 8 bits as it does where the link takes no more. SDR and native Dolby Vision are not affected. Applies from the next video."
+msgstr ""
+
+#: system/settings/settings.xml
+#. Setting value: the depth of HDR is the driver's choice, the default (core #39875)
+msgctxt "#32116"
+msgid "Automatic"
+msgstr ""
+
+#: system/settings/settings.xml
+#. Setting value: the depth of HDR is never more than 8 bits (core #39876)
+msgctxt "#32117"
+msgid "8 bits"
+msgstr ""
