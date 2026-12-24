@@ -43,8 +43,9 @@
 #include <unistd.h>
 #endif
 
-constexpr int CONTROL_TEXT_START = 2;
-constexpr int CONTROL_TEXT_END = 13; // 12 lines
+//! Hades: a skin that shows the pages in two columns has controls 202 to 213 for the values, and 2
+//! to 13 are then the names
+constexpr int CONTROL_VALUE_OFFSET = 200;
 
 #define CONTROL_TB_POLICY   30
 #define CONTROL_BT_STORAGE  94
@@ -114,6 +115,8 @@ bool CGUIWindowSystemInfo::OnMessage(CGUIMessage& message)
     case GUI_MSG_WINDOW_INIT:
     {
       CGUIWindow::OnMessage(message);
+      m_columns = GetControl(CONTROL_TEXT_START + CONTROL_VALUE_OFFSET) != nullptr;
+      m_shown = {};
       SET_CONTROL_LABEL(52, std::string(KODI::PRODUCT::NAME) + ", based on Kodi " +
                                 CSysInfo::GetVersion());
       SET_CONTROL_LABEL(53, CSysInfo::GetBuildDate());
@@ -186,17 +189,14 @@ void CGUIWindowSystemInfo::FrameMove()
     if (m_diskUsage.empty())
       m_diskUsage = CServiceBroker::GetMediaManager().GetDiskUsage();
 
-    for (size_t d = 0; d < m_diskUsage.size() && d <= CONTROL_TEXT_END - CONTROL_TEXT_START; ++d)
-    {
-      SET_CONTROL_LABEL(i++, m_diskUsage[d]);
-    }
+    SetDiskLabels(i);
   }
 
   else if (m_section == CONTROL_BT_NETWORK)
   {
     SET_CONTROL_LABEL(40, CServiceBroker::GetResourcesComponent().GetLocalizeStrings().Get(20158));
-    SET_CONTROL_LABEL(i++, CServiceBroker::GetGUI()->GetInfoManager().GetLabel(
-                               NETWORK_LINK_STATE, INFO::DEFAULT_CONTEXT));
+    SetLine(i++, CServiceBroker::GetGUI()->GetInfoManager().GetLabel(NETWORK_LINK_STATE,
+                                                                     INFO::DEFAULT_CONTEXT));
     SetControlLabel(i++, "{}: {}", 149, NETWORK_MAC_ADDRESS);
     SetControlLabel(i++, "{}: {}", 150, NETWORK_IP_ADDRESS);
     SetControlLabel(i++, "{}: {}", 13159, NETWORK_SUBNET_MASK);
@@ -208,8 +208,8 @@ void CGUIWindowSystemInfo::FrameMove()
   else if (m_section == CONTROL_BT_VIDEO)
   {
     SET_CONTROL_LABEL(40, CServiceBroker::GetResourcesComponent().GetLocalizeStrings().Get(20159));
-    SET_CONTROL_LABEL(i++, CServiceBroker::GetGUI()->GetInfoManager().GetLabel(
-                               SYSTEM_VIDEO_ENCODER_INFO, INFO::DEFAULT_CONTEXT));
+    SetLine(i++, CServiceBroker::GetGUI()->GetInfoManager().GetLabel(SYSTEM_VIDEO_ENCODER_INFO,
+                                                                     INFO::DEFAULT_CONTEXT));
     SetControlLabel(i++, "{} {}", 13287, SYSTEM_SCREEN_RESOLUTION);
 
     auto renderingSystem = CServiceBroker::GetRenderSystem();
@@ -217,11 +217,10 @@ void CGUIWindowSystemInfo::FrameMove()
     {
       static std::string vendor = renderingSystem->GetRenderVendor();
       if (!vendor.empty())
-        SET_CONTROL_LABEL(
-            i++,
-            StringUtils::Format(
-                "{} {}", CServiceBroker::GetResourcesComponent().GetLocalizeStrings().Get(22007),
-                vendor));
+        SetLine(i++, StringUtils::Format(
+                         "{} {}",
+                         CServiceBroker::GetResourcesComponent().GetLocalizeStrings().Get(22007),
+                         vendor));
 
 #if defined(HAS_DX)
       int renderVersionLabel = 22024;
@@ -230,11 +229,11 @@ void CGUIWindowSystemInfo::FrameMove()
 #endif
       static std::string version = renderingSystem->GetRenderVersionString();
       if (!version.empty())
-        SET_CONTROL_LABEL(i++, StringUtils::Format(
-                                   "{} {}",
-                                   CServiceBroker::GetResourcesComponent().GetLocalizeStrings().Get(
-                                       renderVersionLabel),
-                                   version));
+        SetLine(i++, StringUtils::Format(
+                         "{} {}",
+                         CServiceBroker::GetResourcesComponent().GetLocalizeStrings().Get(
+                             renderVersionLabel),
+                         version));
     }
 
     auto windowSystem = CServiceBroker::GetWinSystem();
@@ -242,23 +241,22 @@ void CGUIWindowSystemInfo::FrameMove()
     {
       const std::string platform = windowSystem->GetName();
       if (platform != "platform default")
-        SET_CONTROL_LABEL(
-            i++,
-            StringUtils::Format(
-                "{} {}", CServiceBroker::GetResourcesComponent().GetLocalizeStrings().Get(39153),
-                platform));
+        SetLine(i++, StringUtils::Format(
+                         "{} {}",
+                         CServiceBroker::GetResourcesComponent().GetLocalizeStrings().Get(39153),
+                         platform));
     }
 
     SetControlLabel(i++, "{} {}", 22010, SYSTEM_GPU_TEMPERATURE);
 
     const std::string hdrTypes = CServiceBroker::GetGUI()->GetInfoManager().GetLabel(
         SYSTEM_SUPPORTED_HDR_TYPES, INFO::DEFAULT_CONTEXT);
-    SET_CONTROL_LABEL(
-        i++,
-        StringUtils::Format(
-            "{}: {}", CServiceBroker::GetResourcesComponent().GetLocalizeStrings().Get(39174),
-            hdrTypes.empty() ? CServiceBroker::GetResourcesComponent().GetLocalizeStrings().Get(231)
-                             : hdrTypes));
+    SetLine(i++,
+            StringUtils::Format(
+                "{}: {}", CServiceBroker::GetResourcesComponent().GetLocalizeStrings().Get(39174),
+                hdrTypes.empty()
+                    ? CServiceBroker::GetResourcesComponent().GetLocalizeStrings().Get(231)
+                    : hdrTypes));
   }
 
   else if (m_section == CONTROL_BT_HARDWARE)
@@ -270,27 +268,27 @@ void CGUIWindowSystemInfo::FrameMove()
     {
       static std::string model = cpuInfo->GetCPUModel();
       if (!model.empty())
-        SET_CONTROL_LABEL(i++, "CPU: " + model);
+        SetLine(i++, "CPU: " + model);
 
       static std::string mips = cpuInfo->GetCPUBogoMips();
       if (!mips.empty())
-        SET_CONTROL_LABEL(i++, "BogoMips: " + mips);
+        SetLine(i++, "BogoMips: " + mips);
 
       static std::string soc = cpuInfo->GetCPUSoC();
       if (!soc.empty())
-        SET_CONTROL_LABEL(i++, "SoC: " + soc);
+        SetLine(i++, "SoC: " + soc);
 
       static std::string hardware = cpuInfo->GetCPUHardware();
       if (!hardware.empty())
-        SET_CONTROL_LABEL(i++, "Hardware: " + hardware);
+        SetLine(i++, "Hardware: " + hardware);
 
       static std::string revision = cpuInfo->GetCPURevision();
       if (!revision.empty())
-        SET_CONTROL_LABEL(i++, "Revision: " + revision);
+        SetLine(i++, "Revision: " + revision);
 
       static std::string serial = cpuInfo->GetCPUSerial();
       if (!serial.empty())
-        SET_CONTROL_LABEL(i++, "Serial: " + serial);
+        SetLine(i++, "Serial: " + serial);
 
       // temperature can't really be conditional because of localization units
       SetControlLabel(i++, "{} {}", 22011, SYSTEM_CPU_TEMPERATURE);
@@ -340,7 +338,7 @@ void CGUIWindowSystemInfo::ResetLabels()
 {
   for (int i = CONTROL_TEXT_START; i <= CONTROL_TEXT_END; ++i)
   {
-    SET_CONTROL_LABEL(i, "");
+    SetLine(i, "");
   }
 
   // Reset the multiimage to the beginning
@@ -353,30 +351,65 @@ void CGUIWindowSystemInfo::SetControlLabel(int id, const char *format, int label
   std::string tmpStr = StringUtils::Format(
       format, CServiceBroker::GetResourcesComponent().GetLocalizeStrings().Get(label),
       CServiceBroker::GetGUI()->GetInfoManager().GetLabel(info, INFO::DEFAULT_CONTEXT));
-  SET_CONTROL_LABEL(id, tmpStr);
+  SetLine(id, tmpStr);
+}
+
+void CGUIWindowSystemInfo::SetLine(int id, const std::string& text)
+{
+  if (!m_columns)
+  {
+    SET_CONTROL_LABEL(id, text);
+    return;
+  }
+  SetColumns(id, KODI::SYSTEMINFO::Split(text));
+}
+
+void CGUIWindowSystemInfo::SetColumns(int id, const KODI::SYSTEMINFO::Line& line)
+{
+  // This is asked in every frame, and a value may be in a text box, which lays out and draws again
+  // whatever it is given
+  auto& shown = m_shown[id - CONTROL_TEXT_START];
+  if (shown == line)
+    return;
+  shown = line;
+  SET_CONTROL_LABEL(id, line.name);
+  SET_CONTROL_LABEL(id + CONTROL_VALUE_OFFSET, line.value);
+}
+
+void CGUIWindowSystemInfo::SetDiskLabels(int id)
+{
+  for (const auto& usage : m_diskUsage)
+  {
+    if (id > CONTROL_TEXT_END)
+      break;
+    if (!m_columns)
+      SET_CONTROL_LABEL(id++, usage);
+    else if (const auto disk = KODI::SYSTEMINFO::Disk(usage))
+      SetColumns(id++, *disk);
+  }
 }
 
 void CGUIWindowSystemInfo::SetSensorLabels(int id)
 {
 #if defined(TARGET_LINUX)
   // Hades: the fans and temperatures of the PC (HwmonSensors.h), in the lines that are left, of
-  // which the skins show some 85 characters
+  // which the skins show some 85 characters, and some 60 in a column of its own
   const auto readings = m_sensors.Get(false);
   if (!readings)
     return;
   const auto lines = KODI::PLATFORM::LINUX::HWMON::Lines(
-      *readings, CServiceBroker::GetResourcesComponent().GetLocalizeStrings().Get(13300), 85,
-      [](double celsius)
+      *readings, CServiceBroker::GetResourcesComponent().GetLocalizeStrings().Get(13300),
+      m_columns ? 60 : 85, [](double celsius)
       { return g_langInfo.GetTemperatureAsString(CTemperature::CreateFromCelsius(celsius)); });
   for (const auto& line : lines)
   {
     if (id > CONTROL_TEXT_END)
       break;
-    SET_CONTROL_LABEL(id++, line);
+    SetLine(id++, line);
   }
   // (a sensor that was there and gives nothing now leaves no line behind)
   while (id <= CONTROL_TEXT_END)
-    SET_CONTROL_LABEL(id++, "");
+    SetLine(id++, "");
 #endif
 }
 

@@ -25,6 +25,7 @@ set(HEADERS GUIMediaWindow.h
             GUIWindowSplash.h
             GUIWindowStartup.h
             GUIWindowSystemInfo.h
+            SystemInfoLine.h
             HomeNotes.h
             HomePins.h
             HomeSources.h)
