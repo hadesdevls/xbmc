@@ -63,6 +63,9 @@ public:
   ~CGUIWindow(void) override;
 
   bool Initialize();  // loads the window
+  //! Hades: whether Initialize() would load the skin file now
+  //! (CGUIWindowManager::PreloadForVideo())
+  bool WouldLoad() const { return NeedLoad(); }
   bool Load(const std::string& strFileName, bool bContainsPath = false);
 
   void CenterWindow();
