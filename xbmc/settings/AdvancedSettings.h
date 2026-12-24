@@ -226,6 +226,10 @@ class CAdvancedSettings : public ISettingCallback, public ISettingsHandler
     //! video/dvcm40default; dvbridge_render_add_cm40_default()): a test of what a display of display
     //! management 4 does with it. Off, the default
     bool m_videoDVCm40Default;
+    //! Hades: HDR10 sent as Dolby Vision with metadata measured from the picture: the level 1 average is
+    //! sent as measured, without dovi_tool's floor of content mapping v2.9 (819 codes;
+    //! video/dvmeasurednoavgfloor; dvbridge_measured_params::avg_floor). Off, the default (with the floor)
+    bool m_videoDVMeasuredNoAvgFloor;
     //! Hades: the GPU programs of the ways a native Dolby Vision session can draw its frames are
     //! made ready before its first frame (video/dvwarmup; dvbridge_render_warm()). Off to have each
     //! made when a frame first needs it, as before

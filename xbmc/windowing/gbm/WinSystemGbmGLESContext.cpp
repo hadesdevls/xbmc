@@ -3200,7 +3200,23 @@ bool CWinSystemGbmGLESContext::DVMeasureReady()
     dvbridge_measured_reset(m_dvMeasured.get(), false);
   }
   if (!m_dvMeasured)
-    m_dvMeasured.reset(dvbridge_measured_create(nullptr));
+  {
+    // Hades: the level 1 average sent as measured, without dovi_tool's floor of content mapping v2.9
+    // (819 codes), where advancedsettings.xml asks for it (<video><dvmeasurednoavgfloor>true
+    // </dvmeasurednoavgfloor></video>): an expert switch, off by default, to judge on a display with
+    // dark scenes (Dolby's own analysis writes averages under that floor)
+    dvbridge_measured_params params = dvbridge_measured_default_params;
+    const auto component = CServiceBroker::GetSettingsComponent();
+    const auto advanced = component ? component->GetAdvancedSettings() : nullptr;
+    const bool noFloor = advanced && advanced->m_videoDVMeasuredNoAvgFloor;
+    if (noFloor)
+      params.avg_floor = 0;
+    m_dvMeasured.reset(dvbridge_measured_create(&params));
+    if (noFloor && m_dvMeasured)
+      CLog::Log(LOGINFO, "DVBridge: HDR10 sent as Dolby Vision measured from the picture: the level 1 "
+                         "average goes out as measured, without dovi_tool's floor of 819, as "
+                         "advancedsettings.xml asks (dvmeasurednoavgfloor)");
+  }
   if (!m_dvMeasure && !m_dvMeasureFailed)
   {
     m_dvMeasure.reset(dvbridge_measure_create());

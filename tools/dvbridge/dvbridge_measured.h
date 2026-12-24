@@ -67,13 +67,23 @@ struct dvbridge_measured_params {
     float cut, motion, step;
     unsigned avg_step, max_step, min_step; /* within a scene, the level 1 sent changes by more than these (codes) */
     unsigned avg_window; /* pictures, at most DVBRIDGE_MEASURED_AVG_WINDOW_MAX; 0: the whole scene */
+    /* Hades: the level 1 average sent is at least this (codes of 4095): dovi_tool's floor of content
+     * mapping v2.9, DVBRIDGE_MEASURED_AVG_FLOOR, by default; 0, none (an expert switch,
+     * video/dvmeasurednoavgfloor). The tops of the minimum (12) and the floor of the maximum (2081) stay. Why
+     * dovi_tool has that floor is not known: Dolby's own analysis writes averages of 0 to 812 (the XML of
+     * Cosmos Laundromat), and without it the average sent came nearer to that of the studio in Cosmos
+     * (296.5 to 169.0 codes from it on average, picture by picture) and in the shots of Sol Levante (182.6 to
+     * 173.8), but not picture by picture in Sol Levante (210.8 to 218.8). */
+    unsigned avg_floor;
 };
+#define DVBRIDGE_MEASURED_AVG_FLOOR 819
 
 /* What a picture is sent with */
 struct dvbridge_measured_l1 {
     bool measured; /* from measurements (else nothing was measured yet: none) */
     bool refresh;  /* the picture is the first of a scene */
-    unsigned min_pq, max_pq, avg_pq;  /* level 1, as a level 1 block carries it, clamped as dovi_tool clamps one */
+    unsigned min_pq, max_pq, avg_pq;  /* level 1, as a level 1 block carries it, clamped as dovi_tool clamps one
+                                       * (Hades: the floor of the average, params.avg_floor) */
     unsigned area[4]; /* level 5: the offsets left, right, top, bottom, in pixels of the picture */
 };
 
