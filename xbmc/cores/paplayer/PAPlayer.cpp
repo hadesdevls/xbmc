@@ -157,11 +157,24 @@ void PAPlayer::SoftStop(bool wait/* = false */, bool close/* = true */)
   }
 }
 
+void PAPlayer::ReleaseCurrentStream()
+{
+  // A read can start before the handoff, with no successor ready to take the
+  // ticket. A fading stream may still receive data but no longer owns playback.
+  if (m_currentStream && m_currentStream->m_outputTicket)
+  {
+    CServiceBroker::GetDataCacheCore().SetPlayerAudioStarted(m_currentStream->m_outputTicket, false);
+    m_currentStream->m_outputTicket = 0;
+  }
+  m_currentStream = nullptr;
+}
+
 void PAPlayer::CloseAllStreams(bool fade/* = true */)
 {
   if (!fade)
   {
     std::unique_lock lock(m_streamsLock);
+    ReleaseCurrentStream();
     while (!m_streams.empty())
     {
       StreamInfo* si = m_streams.front();
@@ -191,13 +204,12 @@ void PAPlayer::CloseAllStreams(bool fade/* = true */)
       si->m_decoder.Destroy();
       delete si;
     }
-    m_currentStream = nullptr;
   }
   else
   {
     SoftStop(false, true);
     std::unique_lock lock(m_streamsLock);
-    m_currentStream = NULL;
+    ReleaseCurrentStream();
   }
 }
 
@@ -640,21 +652,10 @@ void PAPlayer::PlayLoop()
       CThread::Sleep(10ms);
     }
 
-    if (m_newForcedPlayerTime != -1)
-    {
-      if (SetTimeInternal(m_newForcedPlayerTime))
-      {
-        m_newForcedPlayerTime = -1;
-      }
-    }
-
-    if (m_newForcedTotalTime != -1)
-    {
-      if (SetTotalTimeInternal(m_newForcedTotalTime))
-      {
-        m_newForcedTotalTime = -1;
-      }
-    }
+    if (m_newForcedPlayerTime.load(std::memory_order_relaxed) != -1)
+      ApplyPendingTime();
+    if (m_newForcedTotalTime.load(std::memory_order_relaxed) != -1)
+      ApplyPendingDuration();
 
     GetTimeInternal(); //update for GUI
   }
@@ -751,7 +752,7 @@ inline void PAPlayer::ProcessStreams(double &freeBufferTime)
             m_callback.OnQueueNextItem();
             si->m_prepareTriggered = true;
           }
-          m_currentStream = NULL;
+          ReleaseCurrentStream();
         }
         else
         {
@@ -797,7 +798,7 @@ inline void PAPlayer::ProcessStreams(double &freeBufferTime)
           si->m_stream->FadeVolume(1.0f, 0.0f, m_upcomingCrossfadeMS);
           si->m_fadeOutTriggered = true;
         }
-        m_currentStream = NULL;
+        ReleaseCurrentStream();
 
         /* unregister the audio callback */
         si->m_stream->UnRegisterAudioCallback();
@@ -1110,37 +1111,39 @@ int64_t PAPlayer::GetTimeInternal()
   return (int64_t)time;
 }
 
-bool PAPlayer::SetTotalTimeInternal(int64_t time)
+void PAPlayer::ApplyPendingDuration()
 {
   std::unique_lock lock(m_streamsLock);
   if (!m_currentStream)
-  {
-    return false;
-  }
+    return;
+
+  const int64_t time = m_newForcedTotalTime.exchange(-1, std::memory_order_relaxed);
+  if (time == -1)
+    return;
 
   m_currentStream->m_decoder.SetTotalTime(time);
-  UpdateGUIData(m_currentStream);
-
-  return true;
+  UpdateGUIData(m_currentStream, true);
 }
 
-bool PAPlayer::SetTimeInternal(int64_t time)
+void PAPlayer::ApplyPendingTime()
 {
   std::unique_lock lock(m_streamsLock);
   if (!m_currentStream)
-    return false;
+    return;
+
+  const int64_t time = m_newForcedPlayerTime.exchange(-1, std::memory_order_relaxed);
+  if (time == -1)
+    return;
 
   m_currentStream->m_framesSent = time / 1000 * m_currentStream->m_audioFormat.m_sampleRate;
 
   if (m_currentStream->m_stream)
     m_currentStream->m_framesSent += m_currentStream->m_stream->GetDelay() * m_currentStream->m_audioFormat.m_sampleRate;
-
-  return true;
 }
 
 void PAPlayer::SetTime(int64_t time)
 {
-  m_newForcedPlayerTime = time;
+  m_newForcedPlayerTime.store(time, std::memory_order_relaxed);
 }
 
 int64_t PAPlayer::GetTotalTime64()
@@ -1158,7 +1161,7 @@ int64_t PAPlayer::GetTotalTime64()
 
 void PAPlayer::SetTotalTime(int64_t time)
 {
-  m_newForcedTotalTime = time;
+  m_newForcedTotalTime.store(time, std::memory_order_relaxed);
 }
 
 int PAPlayer::GetCacheLevel() const
@@ -1278,7 +1281,7 @@ float PAPlayer::GetPercentage()
   return 0.0f;
 }
 
-void PAPlayer::UpdateGUIData(StreamInfo *si)
+void PAPlayer::UpdateGUIData(StreamInfo* si, bool sameStream)
 {
   /* Store data need by external threads in member
    * structure to prevent locking conflicts when
@@ -1309,7 +1312,10 @@ void PAPlayer::UpdateGUIData(StreamInfo *si)
   // objects. Of the bit rate, this player knows the file's average (MusicPlayer.BitRate); it has
   // no queue of packets to fill.
   CDataCacheCore& dataCache = CServiceBroker::GetDataCacheCore();
-  si->m_outputTicket = dataCache.BeginPlayerAudio();
+  // Updating a duration does not replace the track. A reader of the same audio
+  // throughout that update can keep its complete set of details.
+  if (!sameStream)
+    si->m_outputTicket = dataCache.BeginPlayerAudio();
   dataCache.SetAudioDecoderName(codec ? codec->m_CodecName : std::string());
   dataCache.SetAudioChannels(si->m_audioFormat.m_channelLayout);
   dataCache.SetAudioSampleRate(si->m_audioFormat.m_sampleRate);
@@ -1319,7 +1325,7 @@ void PAPlayer::UpdateGUIData(StreamInfo *si)
   dataCache.SetAudioQueueDataLevel(0);
   dataCache.SetAudioPresentation({});
   dataCache.SetAudioDialnormSent(std::nullopt);
-  if (si->m_started && si->m_outputAccepted)
+  if (!sameStream && si->m_started && si->m_outputAccepted)
     dataCache.SetPlayerAudioStarted(si->m_outputTicket, true);
 
   CServiceBroker::GetDataCacheCore().SignalAudioInfoChange();
@@ -1503,7 +1509,7 @@ void PAPlayer::DropStream(StreamInfo* si)
   // Nothing can be done with a StreamInfo that has no IAEStream
   m_streams.remove(si);
   if (m_currentStream == si)
-    m_currentStream = nullptr;
+    ReleaseCurrentStream();
 
   if (!si->m_prepareTriggered)
   {

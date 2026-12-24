@@ -150,8 +150,10 @@ private:
      AirTunes, a network cache) ends, and an open or a stream that fails because of it does not
      advance the playlist */
   std::atomic<bool> m_abortReads{false};
-  int64_t m_newForcedPlayerTime = -1;
-  int64_t m_newForcedTotalTime = -1;
+  // AirTunes may send times while the player applies the previous ones. Consume
+  // a value only with a current stream and leave the next one for the next pass.
+  std::atomic<int64_t> m_newForcedPlayerTime{-1};
+  std::atomic<int64_t> m_newForcedTotalTime{-1};
   std::unique_ptr<CProcessInfo> m_processInfo;
 
   bool QueueNextFileEx(const CFileItem &file, bool fadeIn);
@@ -165,10 +167,12 @@ private:
   int64_t GetTotalTime64();
   void UpdateCrossfadeTime(const CFileItem& file);
   void UpdateStreamInfoPlayNextAtFrame(StreamInfo *si, unsigned int crossFadingTime);
-  void UpdateGUIData(StreamInfo *si);
+  void UpdateGUIData(StreamInfo* si, bool sameStream = false);
+  //! Call under m_streamsLock, before the current stream is deleted.
+  void ReleaseCurrentStream();
   int64_t GetTimeInternal();
-  bool SetTimeInternal(int64_t time);
-  bool SetTotalTimeInternal(int64_t time);
+  void ApplyPendingTime();
+  void ApplyPendingDuration();
   void CloseFileCB(StreamInfo &si);
   void AdvancePlaylistOnError(CFileItem &fileItem);
 
