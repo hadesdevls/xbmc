@@ -219,6 +219,10 @@ class CAdvancedSettings : public ISettingCallback, public ISettingsHandler
     unsigned int m_maxPassthroughOffSyncDuration = 50; // when 50 ms off adjust
     bool m_AllowMultiChannelFloat = false; // Android only switch to be removed in v22
     bool m_superviseAudioDelay = false; // Android only to correct broken audio firmwares
+    //! Hades: PCM goes out in no more channels than the display of the output takes, as its audio
+    //! data (ELD) say (audio/pcmchannelsfromeld; CActiveAE::LimitChannelsToDisplay()). Off for a
+    //! display that takes more than it says
+    bool m_audioPcmChannelsFromEld = true;
 
     int   m_videoVDPAUScaling;
     float m_videoNonLinStretchRatio;
