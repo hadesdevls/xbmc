@@ -710,6 +710,7 @@ public:
   static constexpr double COSTLY = 0.10; //!< of a refresh period, that a pass should not take
   static constexpr int LATE_AFTER_PASS_FRAMES = 3; //!< a late frame this soon after a pass is its
   static constexpr int STOP_AFTER = 3; //!< late frames after the lightest, rarest passes that stop it
+  static constexpr int STOP_AFTER_AFAR = 2; //!< ... after any pass, where only somebody afar looks
 
   explicit Cadence(int maxDensity = MAX_DENSITY) { SetMaxDensity(maxDensity); }
 
@@ -719,11 +720,37 @@ public:
     m_density = std::min(m_density, m_maxDensity);
   }
 
-  //! \param least the time between two passes while the film plays is not less than this (somebody who looks from
-  //!        afar needs fewer). Every frame is told whatever it is: one that is not is taken for a late one
+  //! It was stopped before in this video for somebody afar: the first late frame after a pass is enough now
+  void Wary() { m_wary = true; }
+
+  //! The pictures before this frame were let go (a seek), or it is of another video. That it comes late is no pass's
+  //! doing, and what stopped the passes in one video says nothing of the next. \param told whether Frame() had this
+  //! frame already. \return whether that had stopped them, which is taken back
+  bool Cut(bool otherVideo, bool told)
+  {
+    const bool back = told && m_stoppedNow;
+    if (told && m_blamed)
+      m_latesAfterPass--;
+    if (back || otherVideo)
+      m_stopped = false;
+    if (otherVideo)
+    {
+      m_wary = false;
+      m_latesAfterPass = 0;
+    }
+    m_blamed = m_stoppedNow = false;
+    m_framesSincePass = -1;
+    m_lastFrame = -1;
+    return back;
+  }
+
+  //! \param least the time between two passes while the film plays is not less than this (0: the dialog is open; else
+  //!        only somebody afar looks, who needs fewer, and the film on the screen goes first: the second late frame
+  //!        right after a pass stops it). Every frame is told whatever it is: one that is not is taken for a late one
   Skip Frame(int64_t now, double periodUs, bool paused, bool busy, bool ready, int64_t least = 0)
   {
     m_frames++;
+    m_blamed = m_stoppedNow = false;
     // (in pause no frame of the video can come late: a GPU that has no time while it plays has it then)
     if (!paused && m_lastFrame >= 0 && periodUs > 0.0 &&
         static_cast<double>(now - m_lastFrame) > 1.5 * periodUs)
@@ -733,8 +760,13 @@ public:
       if (m_framesSincePass >= 0 && m_framesSincePass < LATE_AFTER_PASS_FRAMES)
       {
         m_latesAfterPass++;
-        if (m_density == 1 && m_interval >= MAX_US && m_latesAfterPass >= STOP_AFTER)
+        m_blamed = true;
+        if (least > 0 ? m_latesAfterPass >= (m_wary ? 1 : STOP_AFTER_AFAR)
+                      : m_density == 1 && m_interval >= MAX_US && m_latesAfterPass >= STOP_AFTER)
+        {
+          m_stoppedNow = !m_stopped;
           m_stopped = true;
+        }
       }
       Lighter(now);
     }
@@ -787,6 +819,7 @@ public:
   int Density() const { return m_density; }
   int64_t Interval() const { return m_interval; }
   bool Stopped() const { return m_stopped; }
+  bool StoppedNow() const { return m_stoppedNow; } //!< by the last frame told
   uint64_t Passes() const { return m_passes; }
   uint64_t Frames() const { return m_frames; }
   uint64_t Lates() const { return m_lates; }
@@ -827,6 +860,9 @@ private:
   int m_framesSincePass = -1;
   int m_latesAfterPass = 0;
   bool m_stopped = false;
+  bool m_wary = false;
+  bool m_blamed = false; //!< the last frame told: late right after a pass
+  bool m_stoppedNow = false; //!< ... and it stopped them
   bool m_paused = false;
   uint64_t m_passes = 0;
   uint64_t m_frames = 0;

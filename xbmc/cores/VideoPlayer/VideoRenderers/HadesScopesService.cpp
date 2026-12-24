@@ -32,6 +32,7 @@
 #include <map>
 #include <memory>
 #include <mutex>
+#include <optional>
 #include <thread>
 #include <utility>
 
@@ -561,6 +562,7 @@ struct Service
   bool failed = false;
   std::string why;
   Cadence cadence;
+  std::optional<unsigned int> stoppedIn; //!< the video where a late frame stopped it for somebody afar alone
   bool decided = false; //!< this frame asked the cadence
   bool saidLate = false; //!< the drawer was told that frames are late (CDrawer::Late())
   bool due = false;
@@ -611,6 +613,8 @@ struct Service
   {
     if (video != videoNumber || boundary != discardedThrough)
     {
+      if (cadence.Cut(video != videoNumber, decided))
+        stoppedIn.reset();
       videoNumber = video;
       discardedThrough = boundary;
       Unavailable(State::WAITING, "");
@@ -637,6 +641,16 @@ double PeriodUs()
   return fps > 1.0f ? 1e6 / static_cast<double>(fps) : 1e6 / 60.0;
 }
 
+//! The number of the video that plays
+unsigned int VideoNow()
+{
+#ifdef HAVE_DVBRIDGE
+  return DVBRIDGE::VideoNumber();
+#else
+  return 0;
+#endif
+}
+
 bool Paused()
 {
   const auto& components = CServiceBroker::GetAppComponents();
@@ -654,9 +668,12 @@ bool Decide(Service& s)
   if (!s.engine || s.failed)
     return false;
   const int64_t now = NowUs();
+  const bool afar = s.drawer.m_for == AFAR;
+  if (afar && s.stoppedIn == VideoNow())
+    s.cadence.Wary();
   // (only from afar: half as often as the dialog, whose time it is not)
   const Cadence::Skip skip = s.cadence.Frame(now, PeriodUs(), Paused(), s.engine->Busy(), s.engine->Ready(),
-                                             s.drawer.m_for == AFAR ? AFAR_EVERY_US : 0);
+                                             afar ? AFAR_EVERY_US : 0);
   if (!s.engine->Initialised())
   {
     // (a program that did not link: Ready() let everything go)
@@ -667,7 +684,11 @@ bool Decide(Service& s)
     return false;
   }
   if (skip == Cadence::Skip::STOPPED)
+  {
     s.Unavailable(State::STOPPED, "");
+    if (afar && s.cadence.StoppedNow())
+      s.stoppedIn = VideoNow();
+  }
   // frames late for more than a second: the dialog says that what it shows is from before them
   if (s.cadence.Late(now) != s.saidLate)
   {
@@ -990,11 +1011,7 @@ void TapOutput(CBaseRenderer& renderer, uint64_t serial, uint64_t boundary, doub
     if (lost)
       s.engine->TimesLost();
   }
-#ifdef HAVE_DVBRIDGE
-  const unsigned int video = DVBRIDGE::VideoNumber();
-#else
-  const unsigned int video = 0;
-#endif
+  const unsigned int video = VideoNow();
   const bool ownPlane = renderer.VideoBypassesFramebuffer();
   const bool current = !ownPlane && s.Current(video, serial, boundary);
   if (ownPlane)
