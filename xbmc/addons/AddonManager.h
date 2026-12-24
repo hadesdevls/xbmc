@@ -247,11 +247,13 @@ public:
      * @note: should only be called by AddonInstaller
      *
      * Returns true if the addon was successfully loaded and enabled; otherwise false.
+     * @param[out] loaded The version loaded. A binary add-on in use goes on with the version it had
+     *                    until it is let go, and GetAddon() returns that one meanwhile.
      */
   bool LoadAddon(const std::string& addonId,
                  const std::string& origin,
                  const CAddonVersion& addonVersion,
-                 AddonPtr* active = nullptr);
+                 AddonPtr* loaded = nullptr);
 
   /*! @note: should only be called by AddonInstaller
      *

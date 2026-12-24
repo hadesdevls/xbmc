@@ -12,6 +12,7 @@
 #include "addons/AddonEvents.h"
 #include "addons/AddonManager.h"
 #include "addons/addoninfo/AddonType.h"
+#include "games/addons/GameClient.h"
 
 #include <mutex>
 
@@ -119,6 +120,19 @@ void CBinaryAddonCache::Update()
   {
     VECADDONS addons;
     CServiceBroker::GetAddonMgr().GetInstalledAddons(addons, addonType);
+
+    // The windows shown over a game ask for its client here, so the one being played stays when an
+    // update of it is installed
+    if (addonType == AddonType::GAMEDLL)
+    {
+      for (auto& addon : addons)
+      {
+        const AddonPtr current = GetAddonInstance(addon->ID(), addonType);
+        if (current && std::static_pointer_cast<KODI::GAME::CGameClient>(current)->IsPlaying())
+          addon = current;
+      }
+    }
+
     addonmap.insert(AddonMap::value_type(addonType, addons));
   }
 

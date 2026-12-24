@@ -502,9 +502,10 @@ bool CAddonMgr::GetAddonsInternal(AddonType type,
     AddonPtr addon = CAddonBuilder::Generate(addonInfo, type);
     if (addon)
     {
-      // if the addon has a running instance, grab that
+      // if the addon has a running instance, grab that, unless an update has been installed since
+      // it was loaded: the list is of what is installed, and says which updates are missing
       const AddonPtr runningAddon = addon->GetRunningInstance();
-      if (runningAddon)
+      if (runningAddon && runningAddon->Version() == addon->Version())
         addon = runningAddon;
       addons.emplace_back(std::move(addon));
     }
@@ -712,15 +713,11 @@ bool CAddonMgr::RegisterAddon(const std::string& addonId,
     if (!m_changing.contains(addonId))
       return false;
     lock.unlock();
+    // Not its running instance: a binary add-on that something has loaded, as most file system and
+    // peripheral add-ons always are, keeps the version it loaded until it is let go.
     load->addon = CAddonBuilder::Generate(it->second, AddonType::UNKNOWN);
     if (!load->addon)
       return false;
-    if (auto running = load->addon->GetRunningInstance())
-    {
-      if (running->Version() != addonVersion)
-        return false;
-      load->addon = std::move(running);
-    }
     lock.lock();
   }
 
@@ -917,7 +914,7 @@ bool CAddonMgr::UnloadAddon(const std::string& addonId)
 bool CAddonMgr::LoadAddon(const std::string& addonId,
                           const std::string& origin,
                           const CAddonVersion& addonVersion,
-                          AddonPtr* active)
+                          AddonPtr* loaded)
 {
   PendingLoad load;
   if (!RegisterAddon(addonId, origin, addonVersion, &load))
@@ -934,11 +931,9 @@ bool CAddonMgr::LoadAddon(const std::string& addonId,
   // Do not undo a new disable request made while handling the load event.
   if (load.disabled)
     EnableAddon(addonId);
-  if (auto running = load.addon->GetRunningInstance())
-    load.addon = std::move(running);
 
   std::unique_lock lock(m_critSection);
-  if (m_disabled.contains(addonId) || load.addon->Version() != addonVersion)
+  if (m_disabled.contains(addonId))
   {
     m_installedAddons.erase(addonId);
     if (load.inserted)
@@ -954,8 +949,8 @@ bool CAddonMgr::LoadAddon(const std::string& addonId,
   FinishChange(addonId);
   lock.unlock();
 
-  if (active)
-    *active = std::move(load.addon);
+  if (loaded)
+    *loaded = std::move(load.addon);
   if (!load.disabled)
     m_events.Publish(AddonEvents::ReInstalled(addonId));
   CLog::Log(LOGDEBUG, "CAddonMgr: {} successfully loaded", addonId);
