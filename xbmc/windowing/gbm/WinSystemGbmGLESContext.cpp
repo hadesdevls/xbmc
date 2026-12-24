@@ -25,6 +25,7 @@
 #include "cores/VideoPlayer/DVDCodecs/Video/DVDVideoCodecDRMPRIME.h"
 #include "cores/VideoPlayer/Process/gbm/ProcessInfoGBM.h"
 #include "cores/VideoPlayer/VideoRenderers/HwDecRender/RendererDRMPRIME.h"
+#include "cores/VideoPlayer/VideoRenderers/HwDecRender/DVViewGeometry.h"
 #include "cores/VideoPlayer/VideoRenderers/HwDecRender/RendererDRMPRIMEGLES.h"
 #include "cores/VideoPlayer/VideoRenderers/LinuxRendererGLES.h"
 #include "cores/VideoPlayer/VideoRenderers/RenderFactory.h"
@@ -4735,11 +4736,9 @@ bool CWinSystemGbmGLESContext::DVKeepsPicture(const DVPicture& frame) const
   // same metadata id). Not when the next commit would carry more than a frame (properties that
   // Kodi has set since, a modeset), nor while the output is off.
   const auto drm = std::dynamic_pointer_cast<CDRMAtomic>(m_DRM);
+  // (Hades: and the part of the picture drawn: a zoom changed in a pause is another frame)
   const auto same = [](const dvbridge_geometry& a, const dvbridge_geometry& b)
-  {
-    return a.source_width == b.source_width && a.source_height == b.source_height &&
-           a.x == b.x && a.y == b.y && a.width == b.width && a.height == b.height;
-  };
+  { return DVBRIDGE::SameGeometry(a, b); };
   // (Hades: and only while something can pace it: CDVRepeatKeep)
   return m_dvKeepRepeats && m_dvKeep.Way(m_dvAheadShown) != CDVRepeatKeep::Pace::NONE &&
          frame.valid && frame.serial != 0 && frame.clean && m_dvShown.valid &&
