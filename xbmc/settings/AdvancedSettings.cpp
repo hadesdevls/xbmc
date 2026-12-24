@@ -118,12 +118,14 @@ void CAdvancedSettings::ApplyFileCacheDefaults() const
     return;
   KODI::MEMORY::MemoryStatus memory{};
   KODI::MEMORY::GetMemoryStatus(&memory);
-  const auto at = [](const std::optional<std::string>& text) { return text ? text->c_str() : nullptr; };
+  const auto at = [](const std::optional<std::string>& text)
+  { return text ? text->c_str() : nullptr; };
   const KODI::SETTINGS::FILECACHE::FromAdvanced taken = KODI::SETTINGS::FILECACHE::TakeAdvanced(
       at(m_cacheMemorySize), at(m_cacheBufferMode), at(m_cacheReadFactor), at(m_cacheChunkSize),
       memory.totalPhys);
   // each as the default of its setting: it holds unless the setting was set to something else in the settings
-  const auto take = [&settings](const char* id, const char* name, const std::optional<std::string>& text,
+  const auto take = [&settings](const char* id, const char* name,
+                                const std::optional<std::string>& text,
                                 const std::optional<int>& value)
   {
     if (!text)
@@ -131,26 +133,30 @@ void CAdvancedSettings::ApplyFileCacheDefaults() const
     const auto setting = std::static_pointer_cast<CSettingInt>(settings->GetSetting(id));
     if (!value || !setting)
     {
-      CLog::Log(LOGWARNING,
-                "advancedsettings.xml: <cache><{}>{}</{}> is not a value of {} (Settings > Services > "
-                "Caching): left out",
-                name, *text, name, id);
+      CLog::Log(
+          LOGWARNING,
+          "advancedsettings.xml: <cache><{}>{}</{}> is not a value of {} (Settings > Services > "
+          "Caching): left out",
+          name, *text, name, id);
       return;
     }
     const bool set = setting->GetValue() != setting->GetDefault();
     setting->SetDefault(*value);
     if (set)
       CLog::Log(LOGINFO,
-                "advancedsettings.xml: <cache><{}> is taken as the default of {} ({}), but the value set in "
+                "advancedsettings.xml: <cache><{}> is taken as the default of {} ({}), but the "
+                "value set in "
                 "Settings > Services > Caching ({}) is used",
                 name, id, *value, setting->GetValue());
     else
-      CLog::Log(LOGINFO, "advancedsettings.xml: <cache><{}> {} is taken as {} = {}", name, *text, id, *value);
+      CLog::Log(LOGINFO, "advancedsettings.xml: <cache><{}> {} is taken as {} = {}", name, *text,
+                id, *value);
   };
   take(CSettings::SETTING_FILECACHE_MEMORYSIZE, "memorysize", m_cacheMemorySize, taken.memorySize);
   if (taken.memoryBounded)
     CLog::Log(LOGWARNING,
-              "advancedsettings.xml: <cache><memorysize> is more than a quarter of the RAM ({} MiB): {} MB is taken",
+              "advancedsettings.xml: <cache><memorysize> is more than a quarter of the RAM ({} "
+              "MiB): {} MB is taken",
               memory.totalPhys / (1024 * 1024), *taken.memorySize);
   take(CSettings::SETTING_FILECACHE_BUFFERMODE, "buffermode", m_cacheBufferMode, taken.bufferMode);
   take(CSettings::SETTING_FILECACHE_READFACTOR, "readfactor", m_cacheReadFactor, taken.readFactor);

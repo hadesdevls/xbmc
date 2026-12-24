@@ -45,13 +45,15 @@ namespace SETTINGS
 namespace FILECACHE
 {
 //! the choices of filecache.memorysize, in MB (0, the cache on disk, besides), as CServicesSettings lists them
-inline constexpr int MEMORY_SIZES[] = {16, 20, 24, 32, 48, 64, 96, 128, 192, 256, 384, 512, 768, 1024, 2048};
+inline constexpr int MEMORY_SIZES[] = {16,  20,  24,  32,  48,  64,   96,  128,
+                                       192, 256, 384, 512, 768, 1024, 2048};
 //! ... of filecache.readfactor, x100 (0, adaptive, besides)
-inline constexpr int READ_FACTORS[] = {110, 125, 150, 175, 200, 250, 300, 400, 500, 700, 1000, 1500, 2000, 3000, 5000};
+inline constexpr int READ_FACTORS[] = {110, 125, 150,  175,  200,  250,  300, 400,
+                                       500, 700, 1000, 1500, 2000, 3000, 5000};
 //! ... of filecache.chunksize, in bytes
-inline constexpr int CHUNK_SIZES[] = {256,        512,         1024,       2 * 1024,   4 * 1024,
-                                      8 * 1024,   16 * 1024,   32 * 1024,  64 * 1024,  128 * 1024,
-                                      256 * 1024, 512 * 1024,  1024 * 1024};
+inline constexpr int CHUNK_SIZES[] = {256,        512,        1024,       2 * 1024,  4 * 1024,
+                                      8 * 1024,   16 * 1024,  32 * 1024,  64 * 1024, 128 * 1024,
+                                      256 * 1024, 512 * 1024, 1024 * 1024};
 //! ... of filecache.buffermode: CacheBufferMode, INTERNET (0) to NETWORK (4)
 inline constexpr int BUFFER_MODE_MAX = 4;
 
