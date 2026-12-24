@@ -24,6 +24,9 @@ constexpr const char* KERNEL_DV = "DVBRIDGE_DV_STANDARD_LAB";
 constexpr const char* KERNEL_LOW_LATENCY = "DVBRIDGE_DV_LOW_LATENCY_LAB";
 constexpr const char* KERNEL_HDMI14B = "DVBRIDGE_DV_HDMI14B_LAB";
 constexpr const char* KERNEL_HDR_TUNNEL = "DVBRIDGE_HDR10_TUNNEL_LAB";
+//! Hades: BT.2020 in the AVI InfoFrame of the Standard tunnel (i915/xe, amdgpu; a setting, not a
+//! signal: it says nothing of whether the tunnel is on)
+constexpr const char* KERNEL_AVI_BT2020 = "DVBRIDGE_DV_AVI_BT2020_LAB";
 constexpr const char* NVIDIA_VSIF = "NV_HDMI_VSIF_METADATA";
 constexpr const char* NVIDIA_LOW_LATENCY = "NV_HDMI_DV_LOW_LATENCY";
 constexpr const char* NVIDIA_HDMI14B = "NV_HDMI_DV_HDMI14B";
@@ -44,6 +47,9 @@ struct Kind
   bool lowLatency{false}; //!< Dolby Vision Low-Latency
   bool hdmi14b{false}; //!< the HDMI 1.4b signalling of Dolby Vision
   bool hdr10Tunnel{false}; //!< HDR over the tunnel (the kernel's backends only)
+  //! Hades: BT.2020 in the AVI InfoFrame of the Standard tunnel, as licensed players send it
+  //! (COutputHandover::SetAviBt2020()); never with the three above
+  bool aviBt2020{false};
   uint32_t signal{0}; //!< nvidia-drm: the blob of the vendor InfoFrame (made by the caller)
 };
 
@@ -83,6 +89,10 @@ inline std::vector<Spec> TransportSpecs(const Kind& kind)
     number(CONNECTOR, "max bpc", 8, true);
     named(CONNECTOR, "Broadcast RGB", "Full", true);
     named(CONNECTOR, "Colorspace", "Default", true);
+    // Hades: what the AVI InfoFrame of the tunnel says of colorimetry: BT.2020 where asked for, else
+    // none (a value that another program left goes back with the end); only the InfoFrame changes,
+    // not a byte of the pixels ("Colorspace" stays Default)
+    number(CONNECTOR, KERNEL_AVI_BT2020, kind.aviBt2020 ? 1 : 0, false);
     // The tunnel is RGB (amdgpu refuses another colour format than AUTO or RGB): AUTO with it; what
     // the user chose, or another program left, goes back with its end
     named(CONNECTOR, OUTPUT_FORMAT::PROPERTY, "AUTO", false);
@@ -114,7 +124,9 @@ inline std::vector<Spec> TransportSpecs(const Kind& kind)
     // bpc").
     named(CONNECTOR, OUTPUT_FORMAT::PROPERTY_NVIDIA, "auto", false);
     named(CONNECTOR, NVIDIA_OUTPUT_BPC, "auto", false);
-    named(CONNECTOR, "Colorspace", "Default", true);
+    // Hades: BT2020_RGB where the AVI InfoFrame is to say BT.2020 (kind.aviBt2020): NVKMS then sends
+    // its AVI InfoFrame with BT.2020 and drives the head as for RGB (COutputHandover::SetAviBt2020())
+    named(CONNECTOR, "Colorspace", kind.aviBt2020 ? "BT2020_RGB" : "Default", true);
     named(CRTC, "NV_CRTC_REGAMMA_TF", "Default", false);
     number(CRTC, "NV_CRTC_REGAMMA_LUT", 0, false);
     number(CRTC, "NV_CRTC_REGAMMA_DIVISOR", NVIDIA_ONE, false);
