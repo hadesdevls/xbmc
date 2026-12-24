@@ -2707,6 +2707,14 @@ msgctxt "#66124"
 msgid "Enhancement layer briefly missing"
 msgstr "Подобряващият слой липсваше за момент"
 
+msgctxt "#66135"
+msgid "Share this playback"
+msgstr "Споделяне на това възпроизвеждане"
+
+msgctxt "#66136"
+msgid "Saved in {0:s}"
+msgstr "Записано в {0:s}"
+
 msgctxt "#66142"
 msgid "Saved. What does not change at once applies from the next video"
 msgstr "Записано. Което не се промени веднага, важи от следващото видео"

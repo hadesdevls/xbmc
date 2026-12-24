@@ -1147,6 +1147,14 @@ msgctxt "#66124"
 msgid "Enhancement layer briefly missing"
 msgstr "Na okamih chýbala vylepšujúca vrstva"
 
+msgctxt "#66135"
+msgid "Share this playback"
+msgstr "Zdieľať toto prehrávanie"
+
+msgctxt "#66136"
+msgid "Saved in {0:s}"
+msgstr "Uložené do {0:s}"
+
 msgctxt "#66142"
 msgid "Saved. What does not change at once applies from the next video"
 msgstr "Uložené. Čo sa nezmení hneď, platí od ďalšieho videa"

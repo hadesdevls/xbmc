@@ -18086,6 +18086,11 @@ void CWinSystemGbmGLESContext::PublishPlayerInfo(bool summary, std::optional<boo
   if (publishing.values)
     home->FinishPlayerInfo(detailsEpoch, false);
 #endif
+#ifdef HAVE_DVBRIDGE
+  // Hades: (the text of the playback that a key asked for with the page closed)
+  if (publishing.values && page)
+    CHadesPanelActions::Published();
+#endif
   // Hades: what changed is lit (hades.f.<key without "hades.">: 1) and put out again
   const auto flash = [home](const std::string& key, bool lit) {
     if (key.compare(0, 6, "hades.") == 0)

@@ -311,10 +311,13 @@ static int PlayerControl(const std::vector<std::string>& params)
   {
     CGUIDialogVideoSettings::RestorePictureDefaults();
   }
-  // Hades: the button of the player information that opens, over the video, the setting that
-  // its overview names (dialogs/HadesPanelActions.h)
+  // Hades: the buttons of the player information that act over the video
+  // (dialogs/HadesPanelActions.h): the setting that its overview names, and the
+  // playback as text with its QR code
   else if (paramlow == "hadesremedy")
     CHadesPanelActions::Remedy();
+  else if (paramlow == "hadesshareplayback")
+    CHadesPanelActions::Share();
   // Hades: the video analyser (videoplayer.hadesscopes, an expert setting, off by default): it opens
   // with the waveform of the luminance, then shows RGB, the RGB parade, and closes
   // (dialogs/GUIDialogHadesScopes.h); nothing while the setting is off

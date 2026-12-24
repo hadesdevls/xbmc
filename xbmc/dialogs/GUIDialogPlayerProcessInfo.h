@@ -23,6 +23,10 @@ public:
   //! DialogPlayerProcessInfo.xml otherwise; a change of the file loads it again
   void AllocResources(bool forceLoad = false) override;
 
+  //! Hades: the window that shows the pages of Hades: this one where the skin has them in it, else
+  //! CGUIDialogHadesPlayerInfo
+  static int WindowOfHades();
+
   //! Hades: request System.CPUTemperature and System.GPUTemperature where used after resolving
   //! includes, so that they are read in the background while the dialog loads
   //! (ahead, in the idle menus: CWindowPreload) and its first open over a video shows them at once

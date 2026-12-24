@@ -9,15 +9,23 @@
 #include "GUIDialogHadesPlayerInfo.h"
 
 #include "GUIDialogPlayerProcessInfo.h"
+#include "ServiceBroker.h"
 #include "addons/Skin.h"
-#include "guilib/GUIMessage.h"
 #include "filesystem/SpecialProtocol.h"
+#include "guilib/GUIComponent.h"
+#include "guilib/GUIMessage.h"
+#include "guilib/GUIWindowManager.h"
 #include "guilib/WindowIDs.h"
 #include "input/actions/Action.h"
 #include "input/actions/ActionIDs.h"
 #include "utils/FileUtils.h"
+#include "utils/StringUtils.h"
+#include "utils/Variant.h"
 #include "utils/XBMCTinyXML.h"
 #include "utils/log.h"
+#ifdef HAVE_DVBRIDGE
+#include "dialogs/HadesPanelActions.h"
+#endif
 
 CGUIDialogHadesPlayerInfo::CGUIDialogHadesPlayerInfo()
   : CGUIDialog(WINDOW_DIALOG_HADES_PLAYER_INFO, "DialogHadesPlayerInfo.xml")
@@ -86,10 +94,22 @@ bool CGUIDialogHadesPlayerInfo::OnMessage(CGUIMessage& message)
   {
     m_refresh.Reset();
     m_moves = false;
+    // (the page it opens on, for its onload)
+    if (CGUIWindow* home = CServiceBroker::GetGUI()->GetWindowManager().GetWindow(WINDOW_HOME))
+      home->SetProperty(
+          "hades.info.open",
+          StringUtils::EqualsNoCase(message.GetStringParam(0), "playback") ? "playback" : "");
   }
-  else if (message.GetMessage() == GUI_MSG_WINDOW_DEINIT && m_refresh.Frames() > 0)
-    CLog::Log(LOGDEBUG, "Hades: the player information was processed in {} of the {} frames it was "
-                        "shown in (at most four times a second while nothing moved)",
-              m_refresh.Processed(), m_refresh.Frames());
+  else if (message.GetMessage() == GUI_MSG_WINDOW_DEINIT)
+  {
+#ifdef HAVE_DVBRIDGE
+    CHadesPanelActions::Closed();
+#endif
+    if (m_refresh.Frames() > 0)
+      CLog::Log(LOGDEBUG,
+                "Hades: the player information was processed in {} of the {} frames it was "
+                "shown in (at most four times a second while nothing moved)",
+                m_refresh.Processed(), m_refresh.Frames());
+  }
   return CGUIDialog::OnMessage(message);
 }

@@ -15723,6 +15723,14 @@ msgctxt "#66124"
 msgid "Enhancement layer briefly missing"
 msgstr "Сайжруулах давхарга түр алга болсон"
 
+msgctxt "#66135"
+msgid "Share this playback"
+msgstr "Энэ тоглуулалтыг хуваалцах"
+
+msgctxt "#66136"
+msgid "Saved in {0:s}"
+msgstr "{0:s}-д хадгалсан"
+
 msgctxt "#66142"
 msgid "Saved. What does not change at once applies from the next video"
 msgstr "Хадгалсан. Шууд өөрчлөгдөөгүй нь дараагийн видеоноос хэрэгжинэ"

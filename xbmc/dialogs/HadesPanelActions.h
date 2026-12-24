@@ -15,8 +15,8 @@
 /*!
  * \brief What the buttons of the player information do over the video, without leaving it
  *
- * Each is also a built-in function, for a key of a keymap: PlayerControl(HadesRemedy). The
- * application thread only.
+ * Each is also a built-in function, for a key of a keymap: PlayerControl(HadesRemedy)
+ * and PlayerControl(HadesSharePlayback). The application thread only.
  */
 class CHadesPanelActions
 {
@@ -33,4 +33,12 @@ public:
 
   //! The remedy that the overview says (hades.fix.*), in a dialog
   static void Remedy();
+  //! The playback as text, in a file and in a QR code that the page shows (hades.share.*); from a
+  //! key, with the player information closed, it opens first
+  static void Share();
+
+  //! The values of the page were published: a Share() that waited for them goes on
+  static void Published();
+  //! The page closed: the code goes with it
+  static void Closed();
 };

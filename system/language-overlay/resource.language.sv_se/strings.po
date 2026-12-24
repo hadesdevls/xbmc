@@ -327,6 +327,14 @@ msgctxt "#66124"
 msgid "Enhancement layer briefly missing"
 msgstr "Förbättringslagret saknades en stund"
 
+msgctxt "#66135"
+msgid "Share this playback"
+msgstr "Dela den här uppspelningen"
+
+msgctxt "#66136"
+msgid "Saved in {0:s}"
+msgstr "Sparat i {0:s}"
+
 msgctxt "#66142"
 msgid "Saved. What does not change at once applies from the next video"
 msgstr "Sparat. Det som inte ändras direkt gäller från nästa video"

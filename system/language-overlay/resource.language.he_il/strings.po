@@ -1995,6 +1995,14 @@ msgctxt "#66124"
 msgid "Enhancement layer briefly missing"
 msgstr "שכבת השיפור חסרה לרגע"
 
+msgctxt "#66135"
+msgid "Share this playback"
+msgstr "שתף את הניגון הזה"
+
+msgctxt "#66136"
+msgid "Saved in {0:s}"
+msgstr "נשמר ב-{0:s}"
+
 msgctxt "#66142"
 msgid "Saved. What does not change at once applies from the next video"
 msgstr "נשמר. מה שלא משתנה מיד יחול מהסרטון הבא"

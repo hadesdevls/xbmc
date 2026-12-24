@@ -1495,6 +1495,14 @@ msgctxt "#66124"
 msgid "Enhancement layer briefly missing"
 msgstr "Izboljševalna plast je za hip manjkala"
 
+msgctxt "#66135"
+msgid "Share this playback"
+msgstr "Deli to predvajanje"
+
+msgctxt "#66136"
+msgid "Saved in {0:s}"
+msgstr "Shranjeno v {0:s}"
+
 msgctxt "#66142"
 msgid "Saved. What does not change at once applies from the next video"
 msgstr "Shranjeno. Kar se ne spremeni takoj, velja od naslednjega videa"

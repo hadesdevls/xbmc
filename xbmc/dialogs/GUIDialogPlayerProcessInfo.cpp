@@ -30,6 +30,9 @@
 #include "utils/StringUtils.h"
 #include "utils/XBMCTinyXML.h"
 #include "utils/log.h"
+#ifdef HAVE_DVBRIDGE
+#include "dialogs/HadesPanelActions.h"
+#endif
 
 #include <array>
 #include <string_view>
@@ -68,6 +71,14 @@ bool CGUIDialogPlayerProcessInfo::OnAction(const CAction &action)
     return true;
   }
   return CGUIDialog::OnAction(action);
+}
+
+int CGUIDialogPlayerProcessInfo::WindowOfHades()
+{
+  auto* own = CServiceBroker::GetGUI()->GetWindowManager().GetWindow<CGUIDialogPlayerProcessInfo>(
+      WINDOW_DIALOG_PLAYER_PROCESS_INFO);
+  return own && own->Initialize() && own->m_showsHades ? WINDOW_DIALOG_PLAYER_PROCESS_INFO
+                                                       : WINDOW_DIALOG_HADES_PLAYER_INFO;
 }
 
 namespace
@@ -301,12 +312,21 @@ bool CGUIDialogPlayerProcessInfo::OnMessage(CGUIMessage& message)
     if (CGUIWindow* home = CServiceBroker::GetGUI()->GetWindowManager().GetWindow(WINDOW_HOME))
       home->SetProperty(
           "hades.info.open",
-          StringUtils::EqualsNoCase(message.GetStringParam(0), "dolbyvision") ? "dolbyvision" : "");
+          StringUtils::EqualsNoCase(message.GetStringParam(0), "dolbyvision") ? "dolbyvision"
+          : StringUtils::EqualsNoCase(message.GetStringParam(0), "playback")  ? "playback"
+                                                                              : "");
   }
-  else if (message.GetMessage() == GUI_MSG_WINDOW_DEINIT && m_refresh.Frames() > 0)
-    CLog::Log(LOGDEBUG, "Hades: the player information was processed in {} of the {} frames it was "
-                        "shown in (at most four times a second while nothing moved)",
-              m_refresh.Processed(), m_refresh.Frames());
+  else if (message.GetMessage() == GUI_MSG_WINDOW_DEINIT)
+  {
+#ifdef HAVE_DVBRIDGE
+    CHadesPanelActions::Closed();
+#endif
+    if (m_refresh.Frames() > 0)
+      CLog::Log(LOGDEBUG,
+                "Hades: the player information was processed in {} of the {} frames it was "
+                "shown in (at most four times a second while nothing moved)",
+                m_refresh.Processed(), m_refresh.Frames());
+  }
   return CGUIDialog::OnMessage(message);
 }
 

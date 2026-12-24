@@ -233,3 +233,26 @@ void CPlaybackWatch::Publish(Properties& info) const
     ++entry;
   }
 }
+
+std::vector<std::string> CPlaybackWatch::EventsInEnglish() const
+{
+  std::vector<std::string> lines;
+  for (const LEDGER::Entry& entry : m_ledger.Entries())
+  {
+    const std::string what = entry.what == What::LOST ? StringUtils::Format("lost {}", entry.count)
+                             : entry.what == What::OUT_OF_DATA ? "out of data"
+                             : entry.what == What::RESYNC      ? "sound resync"
+                             : entry.what == What::LAYER       ? "layer missing"
+                                                               : entry.text;
+    lines.push_back(Clock(entry.film / 1000.0) + " " + what);
+  }
+  return lines;
+}
+
+std::string CPlaybackWatch::OriginInEnglish() const
+{
+  return m_origin == Origin::DEVICE     ? "this device"
+         : m_origin == Origin::HOME     ? "home network"
+         : m_origin == Origin::INTERNET ? "internet"
+                                        : "";
+}

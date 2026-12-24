@@ -319,6 +319,14 @@ msgctxt "#66124"
 msgid "Enhancement layer briefly missing"
 msgstr "增强层短暂缺失"
 
+msgctxt "#66135"
+msgid "Share this playback"
+msgstr "分享本次播放"
+
+msgctxt "#66136"
+msgid "Saved in {0:s}"
+msgstr "已保存到 {0:s}"
+
 msgctxt "#66142"
 msgid "Saved. What does not change at once applies from the next video"
 msgstr "已保存。未立即改变的部分从下一个视频起生效"

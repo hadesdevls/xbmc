@@ -31425,6 +31425,18 @@ msgctxt "#66124"
 msgid "Enhancement layer briefly missing"
 msgstr ""
 
+#. Hades: the player information, page Playback, button: writes a text about the playback and shows it as a QR code
+#: addons/skin.estuary/xml/DialogPlayerProcessInfo.xml
+msgctxt "#66135"
+msgid "Share this playback"
+msgstr ""
+
+#. Hades: notice, {0:s} the path of the file
+#: xbmc/dialogs/HadesPanelActions.cpp
+msgctxt "#66136"
+msgid "Saved in {0:s}"
+msgstr ""
+
 #. Hades: notice after a setting is changed from the player information
 #: xbmc/dialogs/HadesPanelActions.cpp
 msgctxt "#66142"

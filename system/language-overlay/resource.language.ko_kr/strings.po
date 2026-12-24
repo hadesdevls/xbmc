@@ -1139,6 +1139,14 @@ msgctxt "#66124"
 msgid "Enhancement layer briefly missing"
 msgstr "향상 레이어가 잠시 없었음"
 
+msgctxt "#66135"
+msgid "Share this playback"
+msgstr "이 재생 공유"
+
+msgctxt "#66136"
+msgid "Saved in {0:s}"
+msgstr "{0:s}에 저장됨"
+
 msgctxt "#66142"
 msgid "Saved. What does not change at once applies from the next video"
 msgstr "저장됨. 바로 바뀌지 않는 것은 다음 동영상부터 적용됨"

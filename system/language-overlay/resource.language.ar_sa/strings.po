@@ -1879,6 +1879,14 @@ msgctxt "#66124"
 msgid "Enhancement layer briefly missing"
 msgstr "غابت طبقة التحسين للحظة"
 
+msgctxt "#66135"
+msgid "Share this playback"
+msgstr "مشاركة هذا التشغيل"
+
+msgctxt "#66136"
+msgid "Saved in {0:s}"
+msgstr "حُفظ في {0:s}"
+
 msgctxt "#66142"
 msgid "Saved. What does not change at once applies from the next video"
 msgstr "تم الحفظ. ما لا يتغير فورًا يسري من الفيديو التالي"

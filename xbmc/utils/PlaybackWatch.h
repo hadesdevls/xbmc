@@ -53,6 +53,9 @@ public:
 
   const CONNECTION::CMeter& Meter() const { return m_meter; }
   const LEDGER::CLedger& Ledger() const { return m_ledger; }
+  //! the events, one line each, in English: for a report that anyone reads
+  std::vector<std::string> EventsInEnglish() const;
+  std::string OriginInEnglish() const;
 
 private:
   CONNECTION::CMeter m_meter;

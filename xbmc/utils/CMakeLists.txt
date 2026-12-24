@@ -179,6 +179,7 @@ set(HEADERS ActorProtocol.h
             PlaybackLedger.h
             PlaybackMode.h
             PlaybackRemedy.h
+            PlaybackReport.h
             PlaybackSummary.h
             PlaybackWatch.h
             PlayerInfoPublishing.h
@@ -186,6 +187,7 @@ set(HEADERS ActorProtocol.h
             ProductName.h
             ProgressiveVideo.h
             ProgressJob.h
+            QrCode.h
             RecentlyAddedJob.h
             RegExp.h
             RetiredKept.h

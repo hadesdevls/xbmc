@@ -319,6 +319,14 @@ msgctxt "#66124"
 msgid "Enhancement layer briefly missing"
 msgstr "Przez chwilę brakowało warstwy rozszerzającej"
 
+msgctxt "#66135"
+msgid "Share this playback"
+msgstr "Udostępnij to odtwarzanie"
+
+msgctxt "#66136"
+msgid "Saved in {0:s}"
+msgstr "Zapisano w {0:s}"
+
 msgctxt "#66142"
 msgid "Saved. What does not change at once applies from the next video"
 msgstr "Zapisano. Co nie zmieni się od razu, zadziała od następnego filmu"
