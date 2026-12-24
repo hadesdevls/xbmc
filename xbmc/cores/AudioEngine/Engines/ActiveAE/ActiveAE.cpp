@@ -2096,8 +2096,10 @@ void CActiveAE::PauseWithOutput(CActiveAEStream* stream)
   if (!stream->m_paused && m_streams.size() == 1)
   {
     // (Hades: a passthrough stream keeps what the sink had not played, PassthroughPause.h, and a
-    // PCM stream of the video player, also what the device had not, PcmPause.h)
-    if (!HoldRawStream(stream) && !HoldPcmStream(stream))
+    // PCM stream of the video player, also what the device had not, PcmPause.h; one of the music
+    // player, which faded itself out, plays out what was mixed of it, its fade-out, and keeps what
+    // it has)
+    if (!HoldRawStream(stream) && !HoldPcmStream(stream) && !PlaysOutPcmStream(stream))
     {
       // A RAW AudioTrack would otherwise play its queued audio on resume, ahead of the sync
       // correction. Discarding it makes resume start on an empty sink, as after a seek. As
@@ -2696,6 +2698,16 @@ bool CActiveAE::SinkHoldPcm(SinkHeldPcm& held,
     msg->Release();
   }
   return ok;
+}
+
+bool CActiveAE::PlaysOutPcmStream(const CActiveAEStream* stream) const
+{
+  if (!PCMPAUSE::PlaysOutAtPause(m_mode == MODE_PCM, stream->m_pClock != nullptr,
+                                 stream->m_fadingSamples != 0, stream->m_volume))
+    return false;
+  CLog::Log(LOGINFO, "ActiveAE - the PCM stream faded itself out before its pause: what was mixed "
+                     "of it plays out, and none of it is flushed");
+  return true;
 }
 
 bool CActiveAE::HoldPcmStream(CActiveAEStream* stream)
