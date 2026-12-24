@@ -79,15 +79,12 @@ std::string CHttpSourceMemory::ShortForLog(std::string_view url)
   std::string path = hostEnd == std::string::npos ? std::string{} : key.substr(hostEnd);
   if (const std::size_t q = path.find_first_of("?#"); q != std::string::npos)
     path = path.substr(0, q);
-  std::string name;
-  if (const std::size_t slash = path.rfind('/'); slash != std::string::npos)
-    name = path.substr(slash + 1);
   // The last part of the path names the file, or is the key of a link that is only that. What is
   // between may be a token. The host may be a whole address: "udf://https%3a%2f%2f..."
   std::string out = key.substr(0, hostStart) + KODI::UTILS::LOG_PRIVACY::HostForLog(host);
-  if (!name.empty())
+  if (!path.empty() && path.back() != '/')
     out += (path.find('/') != path.rfind('/') ? "/.../" : "/") +
-           KODI::UTILS::LOG_PRIVACY::NameForLog(name);
+           KODI::UTILS::LOG_PRIVACY::LastPartForLog(path, host);
   return out;
 }
 

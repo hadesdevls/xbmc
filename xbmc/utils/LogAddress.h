@@ -170,6 +170,17 @@ inline bool IsSpoken(std::string_view letters)
                        odd <= letters.size() / 12));
 }
 
+//! Words of addresses whose letters don't follow each other as in other words
+inline bool IsWordOfAddresses(std::string_view word)
+{
+  constexpr std::string_view KNOWN[] = {
+      "bookmarks", "dashboard", "dolbyvision", "downloads", "github",    "graphql",    "hdr10",
+      "hdr10plus", "imdb",      "jsonrpc",     "netflix",   "nexus",     "thumbnail",  "thumbnails",
+      "tmdb",      "truehd",    "tvdb",        "tvshow",    "tvshows",   "uhdbluray",  "webdav",
+      "webdl",     "xmltv"};
+  return std::ranges::find(KNOWN, std::string_view(ToLower(word))) != std::end(KNOWN);
+}
+
 /*!
  * \brief Whether letters and digits without anything between them are a word, a number or what the
  * names of films have (1080p, x265, HDR10Plus, S01E02, tt0111161), and not a piece of a key
@@ -180,7 +191,7 @@ inline bool IsWord(std::string_view word)
     return true;
   if (word.size() > 40)
     return false;
-  if (IsEpisode(word))
+  if (IsEpisode(word) || IsWordOfAddresses(word))
     return true;
 
   std::string_view letters[3];
@@ -212,6 +223,183 @@ inline bool IsWord(std::string_view word)
     return digits <= 8;
   // "HDR10Plus", "BluRay1080p", "Top100Songs"
   return word.size() <= 12 && numbers[1] >= 2 && numbers[1] <= 4;
+}
+} // namespace DETAIL
+
+namespace DETAIL
+{
+/*!
+ * How often a letter follows another one in words and in the names of files and folders, the first
+ * letter a row and the second one a column: 5 is as often as if any could follow, each step up
+ * twice that and each step down half (tools/regress/kodi-host/netprivacy/letterpairs.py of LibreELEC
+ * Hades makes it, from texts in fourteen languages and the names of two source trees)
+ */
+constexpr std::string_view PAIRS[] = {
+    "34664261413667050657541051", // a
+    "73436331631652630655732432", // b
+    "62436217516531730547420032", // c
+    "63268231711532630543451211", // d
+    "54654542412557542876343431", // e
+    "73126620800440800554400030", // f
+    "64437144521634350663830020", // g
+    "80258200620222620536413020", // h
+    "65665440313657640566243302", // i
+    "70048210403216832060520002", // j
+    "74348434625443740465523020", // k
+    "74347232702632730066520030", // l
+    "75538230601442660243613030", // m
+    "62576672513345550367441031", // n
+    "44562361423657450765555220", // o
+    "61447334600723660745661030", // p
+    "00440000400530050345901000", // q
+    "73558342603453740466443052", // r
+    "52637225614432551268512241", // s
+    "72447334711442640656543141", // t
+    "55455440722656250767220401", // u
+    "63368321802022630633210000", // v
+    "71347324801344650562031040", // w
+    "57546433504260250458230340", // x
+    "56547444432656461575334220", // y
+    "72318010700034630203505064", // z
+};
+
+//! How closely letters have to follow each other as in words, in tenths of the scale of PAIRS. Of a
+//! hundred names of the files of Kodi, each takes about one for letters at random; of a hundred words
+//! of seven letters at random, the first takes thirteen for a word, and the second seven
+constexpr std::size_t READS = 46;
+constexpr std::size_t READS_WELL = 50;
+
+//! Whether letters follow each other as in a word. Three or less may be initials.
+inline bool Reads(std::string_view letters, std::size_t limit)
+{
+  if (letters.size() <= 3)
+    return true;
+  std::size_t sum = 0;
+  for (std::size_t i = 1; i < letters.size(); ++i)
+    sum += PAIRS[Lower(letters[i - 1]) - 'a'][Lower(letters[i]) - 'a'] - '0';
+  return sum * 10 >= limit * (letters.size() - 1);
+}
+
+//! ... or each of some words together, begun with a capital ("VideoPlayer", "TVShows", "iPlayer")
+inline bool AllRead(std::string_view letters, std::size_t limit)
+{
+  const std::size_t capitals = std::ranges::count_if(letters, IsUpper);
+  if (capitals == 0 || capitals == letters.size() || (capitals == 1 && IsUpper(letters[0])))
+    return Reads(letters, limit);
+  std::size_t start = 0;
+  for (std::size_t i = 1; i <= letters.size(); ++i)
+  {
+    if (i < letters.size() && !(IsUpper(letters[i]) && !IsUpper(letters[i - 1])))
+      continue;
+    const std::string_view word = letters.substr(start, i - start);
+    if (word.size() < (start == 0 ? 1U : 3U) || !Reads(word, limit))
+      return false;
+    start = i;
+  }
+  return true;
+}
+
+//! What a part of a path is among the others, for ShortKey()
+enum class Place
+{
+  AMONG_NAMES,
+  WHERE_KEYS_ARE, //!< after "/d/", "/file/"... or the whole path, as in the short links
+};
+
+//! Whether what comes after this part of a path is usually the key of a file
+inline bool LeadsToAKey(std::string_view part)
+{
+  constexpr std::string_view ROUTES[] = {"d",    "dl",    "download", "e",      "embed", "f",
+                                         "file", "files", "folder",   "get",    "link",  "s",
+                                         "sh",   "share", "stream",   "u",      "v",     "x"};
+  return std::ranges::find(ROUTES, std::string_view(ToLower(part))) != std::end(ROUTES);
+}
+
+/*!
+ * \brief Whether a part of the path of a server is one of the short keys that IsWord() takes for a
+ *        word ("aB3dX9k", "k7qzt2")
+ *
+ * Only a part without an extension, in one or two pieces joined by '-' or '_': the name of a file
+ * says what the address is of. Where the key of a file is expected, digits among letters are one;
+ * elsewhere they may be the name of a folder or of a version ("x265", "w500", "2160p"). A key made of
+ * nothing but digits is not told from the number of a page.
+ */
+inline bool ShortKey(std::string_view part, Place place)
+{
+  if (part.size() < 5 || part.size() > 24 || std::ranges::all_of(part, IsDigit) ||
+      !std::ranges::all_of(part, [](char c) { return IsAscii(c) && (IsAlnum(c) || c == '-' || c == '_'); }))
+    return false;
+  if (std::ranges::count_if(part, [](char c) { return !IsAlnum(c); }) > 2)
+    return false;
+
+  const bool open = place == Place::WHERE_KEYS_ARE;
+  const std::size_t limit = open ? READS_WELL : READS;
+  std::size_t read = 0;
+  std::size_t others = 0;
+  for (std::size_t i = 0; i < part.size();)
+  {
+    std::size_t end = i;
+    while (end < part.size() && IsAlnum(part[end]))
+      ++end;
+    const std::string_view piece = part.substr(i, end - i);
+    i = end + 1;
+
+    // letters, digits and letters, in this order, any of them empty
+    std::size_t first = 0;
+    while (first < piece.size() && !IsDigit(piece[first]))
+      ++first;
+    std::size_t last = first;
+    while (last < piece.size() && IsDigit(piece[last]))
+      ++last;
+    const std::string_view head = piece.substr(0, first);
+    const std::string_view tail = piece.substr(last);
+    const std::size_t digits = last - first;
+
+    bool reads = false;
+    if (digits == 0)
+      reads = AllRead(head, limit) || IsWordOfAddresses(head);
+    else if (IsEpisode(piece) || IsWordOfAddresses(piece) || (head.empty() && tail.empty()))
+      reads = true;
+    else if (tail.empty())
+      // "x265", "w1280", "season2", "segment00012", and in any place the number of a film in IMDb
+      reads = (digits >= 7 && ToLower(head) == "tt") ||
+              (!open && (digits <= 4 || (digits <= 6 && piece[first] == '0')) && AllRead(head, limit));
+    else if (head.empty())
+      // "2160p", "60fps", "1920x1080", "1080p60"
+      reads = (digits >= 3 && IsOneOf(Lower(tail[0]), "ipx") &&
+               std::ranges::all_of(tail.substr(1), IsDigit)) ||
+              (!open && digits <= 2 && tail.size() <= 4 && std::ranges::none_of(tail, IsDigit));
+    else
+      // "v1beta"
+      reads = !open && Lower(piece[0]) == 'v' && first == 1 && digits <= 2 && tail.size() >= 4 &&
+              std::ranges::none_of(tail, IsDigit) && Reads(tail, limit);
+    (reads ? read : others) += piece.size();
+  }
+  return others > 0 && others >= read;
+}
+
+//! Whether a server is on the network of the house, or this system: its paths are names of folders
+inline bool IsNearby(std::string_view host)
+{
+  std::string name = ToLower(host);
+  if (name.starts_with('['))
+  {
+    name = name.substr(1, name.find(']') - 1);
+    return name == "::1" || name.starts_with("fe8") || name.starts_with("fc") || name.starts_with("fd");
+  }
+  name = name.substr(0, name.find(':'));
+  constexpr std::string_view ENDS[] = {".lan", ".local", ".home", ".home.arpa", ".internal", ".localdomain"};
+  if (name.find('.') == std::string::npos ||
+      std::ranges::any_of(ENDS, [&name](std::string_view end) { return name.ends_with(end); }))
+    return true;
+  if (!std::ranges::all_of(name, [](char c) { return IsDigit(c) || c == '.'; }))
+    return false;
+  // 10/8, 127/8, 192.168/16, 169.254/16, 172.16/12
+  if (name.starts_with("10.") || name.starts_with("127.") || name.starts_with("192.168.") ||
+      name.starts_with("169.254."))
+    return true;
+  return name.starts_with("172.") && name.size() > 6 && name[6] == '.' &&
+         ((name[4] == '1' && name[5] >= '6') || name[4] == '2' || (name[4] == '3' && name[5] <= '1'));
 }
 } // namespace DETAIL
 
@@ -417,27 +605,50 @@ inline std::string Replace(std::string_view text, std::string_view what, std::st
 }
 } // namespace DETAIL
 
-//! A path of a server as the log writes it: each of its parts as NameForLog() writes it
-inline std::string PathForLog(std::string_view path, int depth = 0)
+/*!
+ * \brief A path of a server as the log writes it: each of its parts as NameForLog() writes it
+ * \param outside the server is not on the network of the house: the short keys of its links are left
+ *        out too (DETAIL::ShortKey()), which among the folders of a disk would be their names
+ */
+inline std::string PathForLog(std::string_view path, int depth = 0, bool outside = true)
 {
+  using DETAIL::Place;
+
   // "https://proxy/https://server/file"
   if (const std::size_t end = path.find("://"); end != std::string_view::npos)
   {
     const std::size_t start = DETAIL::SchemeStart(path, end);
-    return PathForLog(path.substr(0, start), depth) + AddressForLog(path.substr(start), depth + 1);
+    return PathForLog(path.substr(0, start), depth, outside) +
+           AddressForLog(path.substr(start), depth + 1);
   }
 
+  // a link that is only its key
+  Place place = path.find('/', 1) == std::string_view::npos ? Place::WHERE_KEYS_ARE
+                                                            : Place::AMONG_NAMES;
   std::string out;
   while (!path.empty())
   {
     const std::size_t end = path.find('/');
-    out += DETAIL::ValueInAddress(path.substr(0, end), depth);
+    const std::string_view part = path.substr(0, end);
+    if (outside && DETAIL::ShortKey(part, place))
+      out += NO_NAME;
+    else
+      out += DETAIL::ValueInAddress(part, depth);
     if (end == std::string_view::npos)
       break;
+    if (!part.empty())
+      place = DETAIL::LeadsToAKey(part) ? Place::WHERE_KEYS_ARE : Place::AMONG_NAMES;
     out += '/';
     path.remove_prefix(end + 1);
   }
   return out;
+}
+
+//! ... and only the last part of it, which names the file, or is the key of a link
+inline std::string LastPartForLog(std::string_view path, std::string_view host)
+{
+  const std::string all = PathForLog(path, 0, !DETAIL::IsNearby(host));
+  return all.substr(all.rfind('/') + 1);
 }
 
 //! The server of an address as the log writes it: itself, or the address that it is made of
@@ -494,7 +705,9 @@ inline std::string AddressForLog(std::string_view address, int depth)
   if (std::ranges::find(SERVERS, std::string_view(scheme)) != std::end(SERVERS))
   {
     const std::size_t query = rest.find_first_of("?#");
-    out += PathForLog(rest.substr(0, query), depth);
+    // (the path of an add-on has the names that the add-on gave its own pages)
+    const bool outside = scheme != "plugin" && scheme != "script" && !IsNearby(server);
+    out += PathForLog(rest.substr(0, query), depth, outside);
     if (query != std::string_view::npos)
     {
       out += rest[query];

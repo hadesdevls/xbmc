@@ -130,7 +130,7 @@ public:
   //! An address as it is kept: without the options Kodi adds after '|'
   static std::string Key(std::string_view url);
   //! An address for the log, without what may hold a token: "https://host/.../name", and
-  //! "https://host/.../***" where that is no name (LOG_PRIVACY::NameForLog())
+  //! "https://host/.../***" where that is no name (LOG_PRIVACY::LastPartForLog())
   static std::string ShortForLog(std::string_view url);
 
   //! For the tests
