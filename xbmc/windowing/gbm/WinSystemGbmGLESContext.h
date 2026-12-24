@@ -138,6 +138,10 @@ private:
   bool DVBridgeBeginRejected(const char* stage);
   DVBRIDGE::DiagnosticFailures m_dvBeginFailures;
   unsigned int m_dvFailedFrames = 0;
+  std::chrono::steady_clock::duration m_dvShownTime{}; //!< playback shown natively, see DVBridgeFrameShown
+  double m_dvLastShownPts = DVD_NOPTS_VALUE;
+  std::chrono::steady_clock::time_point m_dvLastShownAt;
+  bool m_dvWorked = false; //!< DVOutputWorked() reported for this native output
   double m_dvLastFailedPts = DVD_NOPTS_VALUE;
   std::chrono::steady_clock::time_point m_dvFirstFailedFrame;
   //! Presentation statistics of native Dolby Vision output, logged every 10 s and at the end.
