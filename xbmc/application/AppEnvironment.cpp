@@ -13,10 +13,17 @@
 #include "settings/SettingsComponent.h"
 #include "utils/log.h"
 
+#if defined(HAS_UDFREAD)
+#include "filesystem/UDFContext.h"
+#endif
+
 void CAppEnvironment::SetUp(const std::shared_ptr<CAppParams>& appParams)
 {
   CServiceBroker::RegisterAppParams(appParams);
   CServiceBroker::CreateLogging();
+#if defined(HAS_UDFREAD)
+  XFILE::CUDFContext::Start();
+#endif
   CServiceBroker::RegisterResourcesComponent(std::make_unique<CResourcesComponent>());
 
   const auto settingsComponent = std::make_shared<CSettingsComponent>();
@@ -26,6 +33,9 @@ void CAppEnvironment::SetUp(const std::shared_ptr<CAppParams>& appParams)
 
 void CAppEnvironment::TearDown()
 {
+#if defined(HAS_UDFREAD)
+  XFILE::CUDFContext::Shutdown();
+#endif
   CServiceBroker::GetLogging().UnregisterFromSettings();
   CServiceBroker::GetSettingsComponent()->Deinitialize();
   CServiceBroker::UnregisterSettingsComponent();

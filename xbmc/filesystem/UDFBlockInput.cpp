@@ -25,9 +25,13 @@ int CUDFBlockInput::Close(udfread_block_input* bi)
   auto m_bi = reinterpret_cast<UDF_BI*>(bi);
 
   std::unique_lock lock(m_bi->lock);
+  if (!m_bi->fp)
+    return 0;
+
   if (m_bi->open)
     m_bi->fp->Close();
   m_bi->open = false;
+  m_bi->fp.reset();
 
   // Hades: what the pieces kept did for this mount of the volume (ReadThroughPieces())
   if (!m_bi->pieces.empty() && m_bi->reads > 0)
@@ -126,6 +130,9 @@ int CUDFBlockInput::Read(
   auto m_bi = reinterpret_cast<UDF_BI*>(bi);
   std::unique_lock lock(m_bi->lock);
 
+  if (!m_bi->fp)
+    return -1;
+
   int64_t pos = static_cast<int64_t>(lba) * UDF_BLOCK_SIZE;
   ssize_t size = blocks * UDF_BLOCK_SIZE;
 
@@ -181,6 +188,13 @@ udfread_block_input* CUDFBlockInput::GetBlockInput(const std::string& file)
   }
 
   return nullptr;
+}
+
+void CUDFBlockInput::Shutdown()
+{
+  // A late libudfread close sees an empty file pointer and does nothing.
+  if (m_bi)
+    Close(&m_bi->bi);
 }
 
 void CUDFBlockInput::Suspend()

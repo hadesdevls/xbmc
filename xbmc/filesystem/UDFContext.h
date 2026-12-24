@@ -34,6 +34,11 @@ namespace XFILE
 class CUDFContext
 {
 public:
+  //! Admit mounts for this application session.
+  static void Start();
+  //! Stop new mounts and finish all input and logging before application services go away.
+  static void Shutdown();
+
   ~CUDFContext();
   CUDFContext(const CUDFContext&) = delete;
   CUDFContext& operator=(const CUDFContext&) = delete;
@@ -67,6 +72,7 @@ private:
   //! Hades: the image, and whether its volume is kept after its last holder (Release())
   std::string m_image;
   bool m_keepIdle{false};
+  bool m_detached{false};
   unsigned int m_reuses{0};
 };
 

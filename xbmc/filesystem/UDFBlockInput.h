@@ -38,6 +38,9 @@ public:
    */
   void Suspend();
 
+  //! Finish reads and close the image permanently, even if a file still holds the volume.
+  void Shutdown();
+
   /*!
    * \brief Hades: an image that is not on a local disk is read in pieces of this size, and the
    *        last PIECES_KEPT of them are kept (1 MiB): a read of fewer bytes is answered from them.

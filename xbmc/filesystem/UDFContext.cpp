@@ -15,8 +15,10 @@
 #include "utils/log.h"
 
 #include <chrono>
+#include <condition_variable>
 #include <map>
 #include <mutex>
+#include <vector>
 
 #include <udfread/udfread.h>
 
@@ -25,6 +27,10 @@ using namespace XFILE;
 namespace
 {
 CCriticalSection g_mountLock;
+bool g_accepting{false};
+// Include opens in progress and last releases whose weak pointers have already expired.
+size_t g_volumes{0};
+std::condition_variable_any g_drained;
 
 //! Volumes currently mounted, so that concurrent readers of one image share a single mount
 std::map<std::string, std::weak_ptr<CUDFContext>, std::less<>> g_mounts;
@@ -40,14 +46,58 @@ std::map<std::string, std::weak_ptr<CUDFContext>, std::less<>> g_mounts;
 constexpr auto KEEP_IDLE = std::chrono::seconds(60);
 
 std::unique_ptr<CUDFContext> g_idle;
-std::string g_idleImage;
 std::chrono::steady_clock::time_point g_idleSince;
 } // namespace
+
+void CUDFContext::Start()
+{
+  std::unique_lock lock(g_mountLock);
+  g_accepting = true;
+}
+
+void CUDFContext::Shutdown()
+{
+  std::unique_ptr<CUDFContext> idle;
+  std::vector<std::shared_ptr<CUDFContext>> readers;
+  {
+    std::unique_lock lock(g_mountLock);
+    g_accepting = false;
+    idle = std::move(g_idle);
+    for (auto& [image, volume] : g_mounts)
+    {
+      if (auto context = volume.lock())
+        readers.emplace_back(std::move(context));
+    }
+    g_mounts.clear();
+  }
+
+  // No global lock across file operations. A file can outlive the application.
+  // Keep its handle valid for libudfread to release, but retire its input now.
+  idle.reset();
+  for (const auto& context : readers)
+  {
+    context->m_blockInput.Shutdown();
+    context->m_detached = true;
+  }
+
+  // Only transient opens and releases can still be using application services.
+  // Do not wait for the owners of the files above to release their handles.
+  std::unique_lock lock(g_mountLock);
+  g_volumes -= readers.size();
+  g_drained.wait(lock, [] { return g_volumes == 0; });
+}
 
 CUDFContext::~CUDFContext()
 {
   if (m_udf)
     udfread_close(m_udf); // Closes the block input too
+
+  if (!m_detached)
+  {
+    std::unique_lock lock(g_mountLock);
+    if (--g_volumes == 0 && !g_accepting)
+      g_drained.notify_all();
+  }
 }
 
 bool CUDFContext::Mount(const std::string& image)
@@ -80,28 +130,30 @@ void CUDFContext::Release(CUDFContext* context)
   // Hades: (KEEP_IDLE) only the volume of an image that is not on a local disk is kept, with its
   // image closed; the one kept before goes. The images are closed outside the lock (closing one
   // over the network stops its cache).
-  if (!context->m_keepIdle)
-  {
-    delete context;
+  std::unique_ptr<CUDFContext> volume{context};
+  if (context->m_detached || !context->m_keepIdle)
     return;
-  }
+
   context->m_blockInput.Suspend();
-  std::unique_ptr<CUDFContext> previous;
-  {
-    std::unique_lock lock(g_mountLock);
-    previous = std::move(g_idle);
-    g_idle.reset(context);
-    g_idleImage = context->m_image;
-    g_idleSince = std::chrono::steady_clock::now();
-  }
+  std::unique_lock lock(g_mountLock);
+  if (!g_accepting)
+    return;
+
   CLog::LogF(LOGDEBUG, "UDF volume of {} kept for {} s, its image closed",
              CURL::GetRedacted(context->m_image), KEEP_IDLE.count());
+  g_idleSince = std::chrono::steady_clock::now();
+  g_idle.swap(volume); // Drop the previous volume after unlocking. Do not use context again.
 }
 
 std::shared_ptr<CUDFContext> CUDFContext::Get(const std::string& image)
 {
+  std::unique_ptr<CUDFContext> mounted;
+  std::unique_ptr<CUDFContext> expired;
   {
     std::unique_lock lock(g_mountLock);
+    if (!g_accepting)
+      return nullptr;
+
     if (const auto it{g_mounts.find(image)}; it != g_mounts.end())
     {
       if (std::shared_ptr<CUDFContext> context{it->second.lock()}; context)
@@ -113,8 +165,8 @@ std::shared_ptr<CUDFContext> CUDFContext::Get(const std::string& image)
     // Hades: the volume kept after its last reader, taken again (KEEP_IDLE); one that is too old,
     // or of another image, goes
     if (g_idle && std::chrono::steady_clock::now() - g_idleSince > KEEP_IDLE)
-      g_idle.reset();
-    if (g_idle && g_idleImage == image)
+      expired = std::move(g_idle);
+    if (g_idle && g_idle->m_image == image)
     {
       std::shared_ptr<CUDFContext> context{g_idle.release(), &CUDFContext::Release};
       context->m_reuses++;
@@ -127,18 +179,23 @@ std::shared_ptr<CUDFContext> CUDFContext::Get(const std::string& image)
       g_mounts[image] = context;
       return context;
     }
+
+    mounted.reset(new CUDFContext());
+    ++g_volumes;
   }
+  expired.reset();
 
   // Mounting reads the volume, which over a network takes long enough to hold up the mounts of
   // other images, so it is done without the lock.
-  // Cannot use make_shared as the constructor is private
-  std::unique_ptr<CUDFContext> mounted{new CUDFContext()};
   if (!mounted->Mount(image))
     return nullptr;
   mounted->m_image = image;
   mounted->m_keepIdle = !URIUtils::IsHD(image);
 
   std::unique_lock lock(g_mountLock);
+
+  if (!g_accepting)
+    return nullptr;
 
   // One mounted meanwhile is shared, and this one let go of (after the lock, as it is declared
   // before it)
