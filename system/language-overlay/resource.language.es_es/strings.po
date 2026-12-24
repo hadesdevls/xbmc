@@ -1677,7 +1677,7 @@ msgstr "Esta salida del PC no envía HDR10+, así que la pantalla recibe la imag
 
 msgctxt "#66637"
 msgid "HDR10+ is off on DisplayPort outputs, the one behind the HDMI port of many mini PCs included: the display gets HDR10."
-msgstr "HDR10+ está apagado en las salidas DisplayPort, también en la que hay detrás del puerto HDMI de muchos mini PC: la pantalla recibe HDR10."
+msgstr "HDR10+ está apagado en las salidas DisplayPort, también en la que hay tras el puerto HDMI de muchos mini PC: la pantalla recibe HDR10."
 
 msgctxt "#66638"
 msgid "NVIDIA graphics do not send HDR10+ with a 3D picture, so the display gets the HDR10 picture that the film also carries."
