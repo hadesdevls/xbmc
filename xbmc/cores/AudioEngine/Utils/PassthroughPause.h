@@ -187,15 +187,24 @@ inline std::optional<double> HeldSilenceWaitMs(double deviceMs, double cacheMs, 
 //! holds at a pause of E-AC-3 (HeldSilenceWaitMs()), enough that a thread held up does not let it run
 //! dry
 constexpr double LOW_SILENCE_MS = 100.0;
+//! and what it goes down to where the next sound has less time to it than that
+constexpr double LEAST_SILENCE_MS = 50.0;
 
 //! The silence that the device holds plays before the next sound of the stream. Where that sound
 //! has no time to it (the stream had run dry at the pause), all of that silence puts it late, and it
 //! is kept low: the sink writes its next piece once the device is down to LOW_SILENCE_MS (half of
-//! what it can hold, cacheMs, where that is less). For passthrough and for PCM (PcmPause.h).
-//! nullopt: write it now; else, ms to wait first.
-inline std::optional<double> LowSilenceWaitMs(double deviceMs, double cacheMs)
+//! what it can hold, cacheMs, where that is less). Where the sound has a place, placeMs from now (a
+//! pause overtook its resume), the piece, of pieceMs, ends before it, as long as that leaves the
+//! device LEAST_SILENCE_MS. For passthrough and for PCM (PcmPause.h). nullopt: write it now; else,
+//! ms to wait first.
+inline std::optional<double> LowSilenceWaitMs(double deviceMs,
+                                              double cacheMs,
+                                              std::optional<double> placeMs = std::nullopt,
+                                              double pieceMs = 0.0)
 {
-  const double least = std::min(LOW_SILENCE_MS, cacheMs / 2);
+  double least = std::min(LOW_SILENCE_MS, cacheMs / 2);
+  if (placeMs)
+    least = std::clamp(*placeMs - pieceMs, std::min(LEAST_SILENCE_MS, least), least);
   if (deviceMs <= least)
     return std::nullopt;
   return deviceMs - least;

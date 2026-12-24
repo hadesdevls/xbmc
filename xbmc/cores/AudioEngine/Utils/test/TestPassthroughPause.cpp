@@ -282,6 +282,16 @@ TEST(TestPassthroughPause, SilenceKeptLow)
   EXPECT_FALSE(LowSilenceWaitMs(30.0, 60.0));
   ASSERT_TRUE(LowSilenceWaitMs(40.0, 60.0));
   EXPECT_NEAR(10.0, *LowSilenceWaitMs(40.0, 60.0), 1e-9);
+  // the next sound has its place: the piece ends before it
+  EXPECT_FALSE(LowSilenceWaitMs(60.0, 200.0, 80.0, 20.0));
+  ASSERT_TRUE(LowSilenceWaitMs(90.0, 200.0, 80.0, 20.0));
+  EXPECT_NEAR(30.0, *LowSilenceWaitMs(90.0, 200.0, 80.0, 20.0), 1e-9);
+  // far enough, it changes nothing; too near, the device keeps 50 ms, or half of what it can hold
+  EXPECT_FALSE(LowSilenceWaitMs(100.0, 200.0, 180.0, 20.0));
+  EXPECT_FALSE(LowSilenceWaitMs(50.0, 200.0, 10.0, 20.0));
+  ASSERT_TRUE(LowSilenceWaitMs(60.0, 200.0, 10.0, 20.0));
+  EXPECT_NEAR(10.0, *LowSilenceWaitMs(60.0, 200.0, 10.0, 20.0), 1e-9);
+  EXPECT_FALSE(LowSilenceWaitMs(30.0, 60.0, 0.0, 20.0));
 }
 
 TEST(TestPassthroughPause, PauseBurstsWhileTheSoundIsKept)

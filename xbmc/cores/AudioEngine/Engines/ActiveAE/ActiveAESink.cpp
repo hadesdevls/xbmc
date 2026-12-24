@@ -434,6 +434,7 @@ void CActiveAESink::StateMachine(int signal, Protocol *port, Message *msg)
         {
           SinkHeldRaw held;
           held.gapPending = m_resumeGap.has_value();
+          m_heldPlaceMs = PlaceMs();
           m_resumeGap.reset();
           ReturnBuffers(true);
           if (!m_sink || m_requestedFormat.m_dataFormat != AE_FMT_RAW || !m_needIecPack)
@@ -443,7 +444,7 @@ void CActiveAESink::StateMachine(int signal, Protocol *port, Message *msg)
           }
           m_sink->GetDelay(held.device);
           held.ranDry = !held.gapPending && RanDry(held.device);
-          m_lowSilence = held.ranDry;
+          m_lowSilence = held.gapPending || held.ranDry;
           SetHeldPause();
           msg->Reply(CSinkControlProtocol::ACC, &held, sizeof(held));
           return;
@@ -463,6 +464,7 @@ void CActiveAESink::StateMachine(int signal, Protocol *port, Message *msg)
           {
             memcpy(&gap, msg->data, sizeof(gap));
             m_resumeGap = gap;
+            m_heldPlaceMs.reset();
             m_lowSilence = true;
           }
           return;
@@ -1904,6 +1906,15 @@ bool CActiveAESink::RanDry(const AEDelayStatus& device) const
   return m_streamWrote && (m_silenceAfter || device.GetDelay() <= 0);
 }
 
+std::optional<double> CActiveAESink::PlaceMs() const
+{
+  if (!m_resumeGap)
+    return m_heldPlaceMs;
+  const std::chrono::duration<double, std::milli> since =
+      std::chrono::steady_clock::now() - m_resumeGap->at;
+  return m_resumeGap->aheadMs - since.count();
+}
+
 std::optional<std::chrono::milliseconds> CActiveAESink::HeldSilenceWait()
 {
   // Hades: silence kept low (m_lowSilence)
@@ -1911,8 +1922,13 @@ std::optional<std::chrono::milliseconds> CActiveAESink::HeldSilenceWait()
   {
     AEDelayStatus status;
     m_sink->GetDelay(status);
-    const auto wait = AE::PTPAUSE::LowSilenceWaitMs(status.GetDelay() * 1000,
-                                                    m_sink->GetCacheTotal() * 1000);
+    double pieceMs{0.0};
+    if (m_requestedFormat.m_dataFormat == AE_FMT_RAW)
+      pieceMs = m_sampleOfSilence.pkt ? m_sampleOfSilence.pkt->pause_burst_ms : 0;
+    else if (m_sampleOfSilence.pkt && m_sinkFormat.m_sampleRate > 0)
+      pieceMs = 1000.0 * m_sampleOfSilence.pkt->nb_samples / m_sinkFormat.m_sampleRate;
+    const auto wait = AE::PTPAUSE::LowSilenceWaitMs(
+        status.GetDelay() * 1000, m_sink->GetCacheTotal() * 1000, PlaceMs(), pieceMs);
     if (!wait)
       return std::nullopt;
     return std::chrono::milliseconds(static_cast<int>(std::ceil(*wait)));
@@ -2038,6 +2054,7 @@ void CActiveAESink::WakeForOrder()
 void CActiveAESink::LetHeldPcmGo()
 {
   m_lowSilence = false;
+  m_heldPlaceMs.reset();
   m_streamWrote = false;
   m_unwrittenHead.clear();
   m_heldPcmMs.reset();
@@ -2053,6 +2070,7 @@ void CActiveAESink::HoldPcm(Message* msg)
 {
   SinkHeldPcm held;
   held.gapPending = m_resumeGap.has_value();
+  m_heldPlaceMs = PlaceMs();
   m_resumeGap.reset();
   m_holdWanted = false;
   m_orderWake.Reset();
@@ -2089,7 +2107,7 @@ void CActiveAESink::HoldPcm(Message* msg)
   held.frames = static_cast<unsigned int>(frames.size() / held.frameSize);
   // (what the device gave back of the sound goes on from there)
   held.ranDry &= frames.empty();
-  m_lowSilence = held.ranDry;
+  m_lowSilence = held.gapPending || held.ranDry;
 
   std::vector<uint8_t> reply(sizeof(held) + frames.size());
   memcpy(reply.data(), &held, sizeof(held));

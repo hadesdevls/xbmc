@@ -272,6 +272,9 @@ protected:
   //! long the silence that keeps the device alive waits before its next frame (PassthroughPause.h,
   //! HeldSilenceWaitMs() and LowSilenceWaitMs()); nullopt: now
   std::optional<std::chrono::milliseconds> HeldSilenceWait();
+  //! Hades: the time that the next sound of a resumed stream has to its place, ms (SinkResumeGap),
+  //! as it was at the pause that overtook the resume; nullopt: it has none
+  std::optional<double> PlaceMs() const;
   //! Hades: whether the stream that a pause holds had run dry (SinkHeldRaw::ranDry); device: what the
   //! device holds as the pause comes
   bool RanDry(const AEDelayStatus& device) const;
@@ -328,9 +331,11 @@ protected:
   //! Hades: it resumed: the pause to put before the next packet written (RESUMEGAP)
   std::optional<SinkResumeGap> m_resumeGap;
   //! Hades: the silence that keeps the device alive is kept low (PassthroughPause.h,
-  //! LowSilenceWaitMs()): at a pause that came with the stream run dry (SinkHeldRaw::ranDry), and
-  //! from a resume until its sound flows
+  //! LowSilenceWaitMs()): at a pause that came with the stream run dry (SinkHeldRaw::ranDry) or
+  //! before the gap of the last resume went out, and from a resume until its sound flows
   bool m_lowSilence{false};
+  //! Hades: at such a pause before the gap, the time that the next sound still had to its place, ms
+  std::optional<double> m_heldPlaceMs;
   //! Hades: a stream has written to the output since it was opened or flushed, and the silence of
   //! the sink has gone after it
   bool m_streamWrote{false};
