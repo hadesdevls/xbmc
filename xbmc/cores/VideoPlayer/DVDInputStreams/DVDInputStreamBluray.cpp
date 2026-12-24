@@ -608,6 +608,9 @@ void CDVDInputStreamBluray::ProcessEvent() {
   case BD_EVENT_ANGLE:
     CLog::Log(LOGDEBUG, "CDVDInputStreamBluray - BD_EVENT_ANGLE {}", m_event.param);
     m_angle = m_event.param;
+    // Hades: (for the clip of the second view of that angle)
+    if (KODI::MULTIVIEW::DiscSecondView(m_secondViewWanted, m_stereoscopicDisc, false))
+      m_playingAngle = bd_get_current_angle(m_bd);
 
     if (m_playlist <= MAX_PLAYLIST_ID)
     {
@@ -657,6 +660,8 @@ void CDVDInputStreamBluray::ProcessEvent() {
   case BD_EVENT_PLAYITEM:
     CLog::Log(LOGDEBUG, "CDVDInputStreamBluray - BD_EVENT_PLAYITEM {}", m_event.param);
     m_playItem = m_event.param;
+    if (KODI::MULTIVIEW::DiscSecondView(m_secondViewWanted, m_stereoscopicDisc, false))
+      m_playingAngle = bd_get_current_angle(m_bd);
     if (m_titleInfo && m_event.param < m_titleInfo->clip_count)
     {
       m_clip = &m_titleInfo->clips[m_event.param];
@@ -1290,16 +1295,31 @@ bool CDVDInputStreamBluray::IsDefaultStream(int pid) const
 
 void CDVDInputStreamBluray::UpdatePlaylistInformation()
 {
-  m_playlistInfoValid = false;
-  m_playlistInfo = {};
-
-  // Hades: only for a disc whose second view is to be read. Any other disc is not asked for
-  // anything that it was not asked for before.
+  // Hades: only for a disc whose second view is to be read. For any other disc nothing is
+  // read here, nothing is written and no lock is taken.
   if (!KODI::MULTIVIEW::DiscSecondView(m_secondViewWanted, m_stereoscopicDisc, false))
     return;
 
+  // Hades: what is known of the playlist is asked for by the thread that demuxes while the
+  // events of the disc are processed here, by that thread or by the one of the application.
+  // The playlist is read into a local and exchanged under the lock that the askers take.
+  {
+    std::unique_lock lock(m_playlistInfoLock);
+    m_playlistInfoValid = false;
+    m_playlistInfo = {};
+  }
+  m_playingAngle = bd_get_current_angle(m_bd);
+
   if (m_vfsRoot.empty() || m_playlist > MAX_PLAYLIST_ID)
+  {
+    CLog::Log(LOGINFO,
+              "CDVDInputStreamBluray - playlist {} is not read for 3D information ({}): its "
+              "base view plays alone",
+              m_playlist,
+              m_vfsRoot.empty() ? "there is no path by which Kodi's own parser could read it"
+                                : "it has no number of a playlist");
     return;
+  }
 
   // The stereoscopic sub-path lives in the playlist extension data. libbluray parses it
   // but keeps it private, so read the playlist ourselves. Playlists are never scrambled,
@@ -1309,7 +1329,8 @@ void CDVDInputStreamBluray::UpdatePlaylistInformation()
   url.SetHostName(m_vfsRoot);
 
   // Only the extension sub-paths are needed, so there is no reason to read the clips' .clpi.
-  if (!XFILE::CMPLSParser::ReadMPLS(url, m_playlist, m_playlistInfo, m_clipCache,
+  XFILE::BlurayPlaylistInformation playlistInfo;
+  if (!XFILE::CMPLSParser::ReadMPLS(url, m_playlist, playlistInfo, m_clipCache,
                                     XFILE::StreamDetails::DEFER))
   {
     CLog::Log(LOGINFO, "CDVDInputStreamBluray - could not read playlist {} for 3D information: "
@@ -1318,24 +1339,43 @@ void CDVDInputStreamBluray::UpdatePlaylistInformation()
     return;
   }
 
-  m_playlistInfoValid = true;
+  // Hades: only the sub-path of the stereoscopic video names the second view
+  const size_t all{playlistInfo.extensionSubPlayItems.size()};
+  const size_t secondView{static_cast<size_t>(
+      std::ranges::count_if(playlistInfo.extensionSubPlayItems,
+                            [](const XFILE::SubPlayItemInformation& item)
+                            { return KODI::MULTIVIEW::IsSecondViewSubPath(item.subPathType); }))};
+  const bool baseViewIsRightEye{playlistInfo.baseViewIsRightEye};
+
+  {
+    std::unique_lock lock(m_playlistInfoLock);
+    m_playlistInfo = std::move(playlistInfo);
+    m_playlistInfoValid = true;
+  }
 
   // Hades: one line for each playlist of such a disc, with the eye of the base view as Kodi
   // reads it from the playlist and as libbluray does
-  if (!m_playlistInfo.extensionSubPlayItems.empty())
+  if (secondView)
     CLog::Log(LOGINFO,
-              "CDVDInputStreamBluray - playlist {} has {} stereoscopic sub play item(s); "
-              "MVC_Base_view_R_flag {} (libbluray: {})",
-              m_playlist, m_playlistInfo.extensionSubPlayItems.size(),
-              m_playlistInfo.baseViewIsRightEye ? 1 : 0,
+              "CDVDInputStreamBluray - playlist {} has {} stereoscopic sub play item(s) (and {} "
+              "of other sub-paths of its extension data); MVC_Base_view_R_flag {} (libbluray: "
+              "{})",
+              m_playlist, secondView, all - secondView, baseViewIsRightEye ? 1 : 0,
               m_titleInfo ? (m_titleInfo->mvc_base_view_r_flag ? "1" : "0") : "no title");
   else
-    CLog::Log(LOGINFO, "CDVDInputStreamBluray - playlist {} names no second view", m_playlist);
+    CLog::Log(LOGINFO,
+              "CDVDInputStreamBluray - playlist {} names no second view ({} sub play item(s) of "
+              "other sub-paths of its extension data)",
+              m_playlist, all);
 }
 
 bool CDVDInputStreamBluray::IsStereoscopic() const
 {
-  return m_playlistInfoValid && !m_playlistInfo.extensionSubPlayItems.empty();
+  std::unique_lock lock(m_playlistInfoLock);
+  return m_playlistInfoValid &&
+         std::ranges::any_of(m_playlistInfo.extensionSubPlayItems,
+                             [](const XFILE::SubPlayItemInformation& item)
+                             { return KODI::MULTIVIEW::IsSecondViewSubPath(item.subPathType); });
 }
 
 bool CDVDInputStreamBluray::IsStereoscopicDisc() const
@@ -1345,29 +1385,64 @@ bool CDVDInputStreamBluray::IsStereoscopicDisc() const
 
 bool CDVDInputStreamBluray::GetStereoscopicClip(unsigned int& clip,
                                                 std::string& codec,
-                                                std::chrono::milliseconds& inTime) const
+                                                std::chrono::milliseconds& inTime,
+                                                unsigned int& playItem,
+                                                bool& baseViewIsRightEye,
+                                                const char*& why) const
 {
-  if (!IsStereoscopic())
-    return false;
+  playItem = m_playItem;
+  const unsigned int angle{m_playingAngle};
 
-  // There is one stereoscopic sub play item in sync with each play item of the main path.
-  const auto& items{m_playlistInfo.extensionSubPlayItems};
-  auto it{std::ranges::find_if(items, [this](const XFILE::SubPlayItemInformation& item)
-                               { return item.syncPlayItemId == m_playItem; })};
-  if (it == items.end())
+  std::unique_lock lock(m_playlistInfoLock);
+
+  if (!m_playlistInfoValid)
   {
-    // Not all discs fill in the sync id, so fall back to matching by position.
-    if (m_playItem >= items.size())
-      return false;
-    it = items.begin() + m_playItem;
+    why = "its playlist was not read";
+    return false;
   }
 
-  if (it->clips.empty())
+  // There is one stereoscopic sub play item in sync with each play item of the main path.
+  // Not all discs fill in the sync id, so fall back to matching by position.
+  // Hades: among the sub play items of the stereoscopic video, which are not the only ones
+  // that the extension data can hold.
+  const XFILE::SubPlayItemInformation* subPlayItem{nullptr};
+  const XFILE::SubPlayItemInformation* byPosition{nullptr};
+  unsigned int position{0};
+  for (const XFILE::SubPlayItemInformation& item : m_playlistInfo.extensionSubPlayItems)
+  {
+    if (!KODI::MULTIVIEW::IsSecondViewSubPath(item.subPathType))
+      continue;
+    if (!subPlayItem && item.syncPlayItemId == playItem)
+      subPlayItem = &item;
+    if (position++ == playItem)
+      byPosition = &item;
+  }
+  if (!subPlayItem)
+    subPlayItem = byPosition;
+  if (!subPlayItem)
+  {
+    why = position ? "its playlist names no second view for it"
+                   : "its playlist names no second view";
     return false;
+  }
 
-  clip = it->clips.front().clip;
-  codec = it->clips.front().codec;
-  inTime = it->inTime;
+  // Hades: the clip of the angle that plays
+  const size_t angles{playItem < m_playlistInfo.playItems.size()
+                          ? m_playlistInfo.playItems[playItem].angleClips.size()
+                          : 1};
+  const auto index{
+      KODI::MULTIVIEW::SecondViewClipOfAngle(angle, angles, subPlayItem->clips.size())};
+  if (!index)
+  {
+    why = "its playlist names no second view for the angle that plays";
+    return false;
+  }
+
+  clip = subPlayItem->clips[*index].clip;
+  codec = subPlayItem->clips[*index].codec;
+  inTime = subPlayItem->inTime;
+  baseViewIsRightEye = m_playlistInfo.baseViewIsRightEye;
+  why = nullptr;
 
   return true;
 }
