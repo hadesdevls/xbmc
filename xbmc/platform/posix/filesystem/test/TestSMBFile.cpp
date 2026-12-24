@@ -258,6 +258,133 @@ protected:
 };
 } // namespace
 
+TEST_F(TestSMBFileRecovery, CachedLengthDoesNotAcquireTheSharedSMBLock)
+{
+  class CCountingOperations final : public CFakeSMBFileOperations
+  {
+  public:
+    CCriticalSection& GetCriticalSection() override
+    {
+      ++lockRequests;
+      return CFakeSMBFileOperations::GetCriticalSection();
+    }
+    unsigned int lockRequests{0};
+  };
+
+  CCountingOperations operations;
+  TestSMBFile file{operations};
+  ASSERT_TRUE(file.Open(CURL{"smb://127.0.0.1/share/movie.mkv"}));
+  const auto requests = operations.lockRequests;
+  EXPECT_EQ(4096, file.GetLength());
+  EXPECT_EQ(requests, operations.lockRequests);
+
+  std::array<std::byte, 8> buffer{};
+  EXPECT_EQ(8, file.Read(buffer.data(), buffer.size()));
+  EXPECT_GT(operations.lockRequests, requests);
+}
+
+TEST_F(TestSMBFileRecovery, LengthTracksOpenStatCloseAndFailedOpen)
+{
+  CFakeSMBFileOperations operations;
+  TestSMBFile file{operations};
+  const CURL url{"smb://127.0.0.1/share/movie.mkv"};
+  EXPECT_EQ(-1, file.GetLength());
+  operations.SetFileSize(0);
+  ASSERT_TRUE(file.Open(url));
+  EXPECT_EQ(0, file.GetLength());
+  constexpr int64_t updatedSize = (int64_t{1} << 34) + 1;
+  operations.SetFileSize(updatedSize);
+  struct __stat64 info{};
+  ASSERT_EQ(0, file.Stat(&info));
+  EXPECT_EQ(updatedSize, file.GetLength());
+  file.Close();
+  EXPECT_EQ(-1, file.GetLength());
+
+  operations.FailNextAbsoluteSeek(EIO);
+  ASSERT_FALSE(file.Open(url));
+  EXPECT_EQ(-1, file.GetLength());
+  ASSERT_TRUE(file.OpenForWrite(url, true));
+  EXPECT_EQ(0, file.GetLength());
+  operations.FailNextOpen(EACCES);
+  ASSERT_FALSE(file.OpenForWrite(url, false));
+  EXPECT_EQ(-1, file.GetLength());
+}
+
+TEST_F(TestSMBFileRecovery, PendingReopenKeepsLengthUntilSuccessOrTerminalError)
+{
+  CFakeSMBFileOperations operations;
+  TestSMBFile file{operations};
+  ASSERT_TRUE(file.Open(CURL{"smb://127.0.0.1/share/movie.mkv"}));
+  bool retry = false;
+  ASSERT_EQ(0, file.IoControl(IOControl::SET_RETRY, &retry));
+  std::array<std::byte, 8> buffer{};
+  operations.FailNextRead(ECONNRESET);
+  ASSERT_EQ(-1, file.Read(buffer.data(), buffer.size()));
+  EXPECT_EQ(4096, file.GetLength());
+  operations.FailNextOpen(ETIMEDOUT);
+  ASSERT_EQ(-1, file.Read(buffer.data(), buffer.size()));
+  EXPECT_EQ(4096, file.GetLength());
+  operations.SetFileSize(2048);
+  ASSERT_EQ(8, file.Read(buffer.data(), buffer.size()));
+  EXPECT_EQ(2048, file.GetLength());
+  operations.FailNextRead(ECONNRESET);
+  ASSERT_EQ(-1, file.Read(buffer.data(), buffer.size()));
+  operations.FailNextOpen(EACCES);
+  ASSERT_EQ(-1, file.Read(buffer.data(), buffer.size()));
+  EXPECT_EQ(-1, file.GetLength());
+}
+
+TEST_F(TestSMBFileRecovery, FailedReopenSeekDoesNotPublishUnconfirmedSize)
+{
+  CFakeSMBFileOperations operations;
+  TestSMBFile file{operations};
+  ASSERT_TRUE(file.Open(CURL{"smb://127.0.0.1/share/movie.mkv"}));
+  ASSERT_EQ(3072, file.Seek(3072, SEEK_SET));
+  bool retry = false;
+  ASSERT_EQ(0, file.IoControl(IOControl::SET_RETRY, &retry));
+  std::array<std::byte, 8> buffer{};
+  operations.FailNextRead(ECONNRESET);
+  ASSERT_EQ(-1, file.Read(buffer.data(), buffer.size()));
+  operations.SetFileSize(2048);
+  operations.FailNextAbsoluteSeek(ETIMEDOUT);
+  EXPECT_EQ(-1, file.Read(buffer.data(), buffer.size()));
+  EXPECT_EQ(ETIMEDOUT, errno);
+  EXPECT_EQ(4096, file.GetLength());
+  operations.SetFileSize(8192);
+  ASSERT_EQ(8, file.Read(buffer.data(), buffer.size()));
+  EXPECT_EQ(8192, file.GetLength());
+  EXPECT_EQ(3080, file.GetPosition());
+}
+
+TEST_F(TestSMBFileRecovery, CloseDuringReopenDoesNotRestoreLength)
+{
+  using namespace std::chrono_literals;
+
+  CFakeSMBFileOperations operations;
+  TestSMBFile file{operations};
+  ASSERT_TRUE(file.Open(CURL{"smb://127.0.0.1/share/movie.mkv"}));
+  std::array<std::byte, 8> buffer{};
+  operations.PauseNextResolve();
+  operations.FailNextRead(ECONNRESET);
+  auto reader = std::async(std::launch::async,
+                           [&]()
+                           {
+                             const auto result = file.Read(buffer.data(), buffer.size());
+                             return std::pair{result, errno};
+                           });
+  const bool pending = operations.WaitForResolveEntry(5s);
+  EXPECT_EQ(4096, file.GetLength());
+  file.Close();
+  EXPECT_EQ(-1, file.GetLength());
+  operations.ResumeResolve();
+  ASSERT_TRUE(pending);
+  ASSERT_EQ(std::future_status::ready, reader.wait_for(5s));
+  const auto [result, error] = reader.get();
+  EXPECT_EQ(-1, result);
+  EXPECT_EQ(ECANCELED, error);
+  EXPECT_EQ(-1, file.GetLength());
+}
+
 TEST_F(TestSMBFileRecovery, NormalSeekReturnsExactLowLevelPosition)
 {
   CFakeSMBFileOperations operations;
@@ -334,6 +461,7 @@ TEST_F(TestSMBFileRecovery, FailedSeekEndValidationInvalidatesDescriptor)
   EXPECT_EQ(-1, file.Seek(0, SEEK_END));
   EXPECT_EQ(EACCES, errno);
   EXPECT_EQ(-1, file.GetPosition());
+  EXPECT_EQ(-1, file.GetLength());
 }
 
 TEST_F(TestSMBFileRecovery, WritableRelativeSeekKeepsPhysicalCursorSemantics)
@@ -420,6 +548,7 @@ TEST_F(TestSMBFileRecovery, WrongPositiveSeekResultIsFailure)
   EXPECT_EQ(-1, file.Seek(2048, SEEK_SET));
   EXPECT_EQ(EIO, errno);
   EXPECT_EQ(-1, file.GetPosition());
+  EXPECT_EQ(-1, file.GetLength());
 }
 
 TEST_F(TestSMBFileRecovery, SeekRetriesReconnectableReopenFailure)
@@ -597,6 +726,7 @@ TEST_F(TestSMBFileRecovery, FailedRecoveredSeekReturnsFailure)
   EXPECT_EQ(-1, file.Seek(2048, SEEK_SET));
   EXPECT_EQ(-1, file.GetPosition());
   EXPECT_EQ(2, operations.OpenCount());
+  EXPECT_EQ(-1, file.GetLength());
 }
 
 TEST_F(TestSMBFileRecovery, FailedReconnectReturnsPromptly)
@@ -668,6 +798,7 @@ TEST_F(TestSMBFileRecovery, DelegatedReadRecoveryIsBoundedWithoutProgress)
     EXPECT_EQ(-1, file.Read(buffer.data(), buffer.size()));
 
   EXPECT_EQ(4, operations.OpenCount());
+  EXPECT_EQ(-1, file.GetLength());
 }
 
 TEST_F(TestSMBFileRecovery, RecoveredSeeksDoNotRefreshRetryBudgetWithoutReadProgress)
@@ -691,6 +822,7 @@ TEST_F(TestSMBFileRecovery, RecoveredSeeksDoNotRefreshRetryBudgetWithoutReadProg
   ASSERT_EQ(-1, file.Read(buffer.data(), buffer.size()));
   EXPECT_EQ(-1, file.Seek(0, SEEK_SET));
   EXPECT_EQ(4, operations.OpenCount());
+  EXPECT_EQ(-1, file.GetLength());
 }
 
 TEST_F(TestSMBFileRecovery, ReconnectUsesRememberedCredentials)

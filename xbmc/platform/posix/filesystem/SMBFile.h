@@ -149,11 +149,11 @@ protected:
   CURL m_url;
   bool IsValidFile(const std::string& strFileName);
   std::string GetAuthenticatedPath(const CURL &url);
-  int64_t m_fileSize;
   int m_fd;
   bool m_allowRetry;
 
 private:
+  void ForgetFileLocked();
   bool CanAttemptRecoveryLocked();
   bool BeginRecoveryAttemptLocked();
   void ResetRecoveryStateLocked();
@@ -163,6 +163,9 @@ private:
                               int64_t& resolvedPosition);
 
   SMBFileRecovery::ISMBFileOperations& m_fileOperations;
+  // The cache asks for the length before each read or seek. Publish only the
+  // length, including -1 for a closed file. The descriptor stays under the SMB lock.
+  std::atomic<int64_t> m_fileSize{-1};
   bool m_reopenEnabled{false};
   bool m_reopenOnNextRead{false};
   int64_t m_readPosition{0};
