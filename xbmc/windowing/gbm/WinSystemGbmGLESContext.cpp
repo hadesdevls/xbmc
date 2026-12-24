@@ -7418,13 +7418,19 @@ dvbridge_hdr10_mapping CWinSystemGbmGLESContext::TakeDVConversionMapping(
     }
   }
   // Hades: the trim pass (level 2 or 8) of the metadata where it is for the display's peak
-  // (dvbridge_trims.h): only where it is asked for (videoscreen.hadesdvtrimpass, off by default)
-  // and the trims are not left out (videoscreen.hadesdvnotrims); where not, why, for the line of
-  // the log that says that a block for the peak is not applied
+  // (dvbridge_trims.h): where it is asked for (an HDR display: videoscreen.hadesdvtrimpasshdr, on
+  // by default; SDR: videoscreen.hadesdvtrimpass, off by default) and the trims are not left out
+  // (videoscreen.hadesdvnotrims); where not, why, for the line of the log that says that a block
+  // for the peak is not applied
   if (mapping.enabled)
     dvbridge_hdr10_mapping_set_trims(
-        &mapping, BoolSetting(settings, CSettings::SETTING_VIDEOSCREEN_HADESDVTRIMPASS, false),
-        BoolSetting(settings, CSettings::SETTING_VIDEOSCREEN_HADESDVNOTRIMS, false));
+        &mapping,
+        sdr ? BoolSetting(settings, CSettings::SETTING_VIDEOSCREEN_HADESDVTRIMPASS,
+                          DVBRIDGE_TRIM_PASS_SDR_DEFAULT)
+            : BoolSetting(settings, CSettings::SETTING_VIDEOSCREEN_HADESDVTRIMPASSHDR,
+                          DVBRIDGE_TRIM_PASS_HDR_DEFAULT),
+        BoolSetting(settings, CSettings::SETTING_VIDEOSCREEN_HADESDVNOTRIMS, false),
+        sdr ? DVBRIDGE_TRIM_PASS_SDR_DEFAULT : DVBRIDGE_TRIM_PASS_HDR_DEFAULT);
   // Hades: and, of a plain HDR10 picture, the trades of its mapping that the user asked for
   if (mapping.enabled && plain)
     SceneTrades(mapping);
@@ -7490,9 +7496,11 @@ dvbridge_hdr10_mapping CWinSystemGbmGLESContext::TakeDVConversionMapping(
         CLog::Log(LOGINFO,
                   "DVBridge: the trim pass (level 2 or 8) of the metadata is applied to pictures "
                   "mapped to a display of {} cd/m2 where a block of its metadata is for that peak "
-                  "(in PQ, as a licensed decoder applies it), as videoscreen.hadesdvtrimpass "
-                  "asks (off by default); videoscreen.hadesdvnotrims turns it off",
-                  mapping.peak);
+                  "(in PQ, as a licensed decoder applies it), as {}; videoscreen.hadesdvnotrims "
+                  "turns it off",
+                  mapping.peak,
+                  sdr ? "videoscreen.hadesdvtrimpass asks (off by default for SDR)"
+                      : "videoscreen.hadesdvtrimpasshdr has it (on by default for an HDR display)");
       if (mapping.expand != DVBRIDGE_EXPAND_OFF && !plain)
         CLog::Log(LOGINFO,
                   "DVBridge: brighter than mastered (videoscreen.hadesdvexpand, not the most "
@@ -7533,11 +7541,15 @@ dvbridge_hdr10_mapping CWinSystemGbmGLESContext::DVLowLatencyTarget(
     mapping.peak = static_cast<float>(dv.version == 2 ? UTILS::PqLevelToNits(dv.targetMaxPq)
                                                       : dv.targetMaxNits);
     mapping.gamut = DVBRIDGE_HDR10_GAMUT_CUSTOM;
-    // Hades: the trim pass (level 2 or 8) where a block is for this peak, only where it is asked
-    // for and the trims are not left out (dvbridge_hdr10_mapping_set_trims())
+    // Hades: the trim pass (level 2 or 8) where a block is for this peak, where it is asked for
+    // (videoscreen.hadesdvtrimpasshdr, on by default) and the trims are not left out
+    // (dvbridge_hdr10_mapping_set_trims())
     dvbridge_hdr10_mapping_set_trims(
-        &mapping, BoolSetting(now, CSettings::SETTING_VIDEOSCREEN_HADESDVTRIMPASS, false),
-        BoolSetting(now, CSettings::SETTING_VIDEOSCREEN_HADESDVNOTRIMS, false));
+        &mapping,
+        BoolSetting(now, CSettings::SETTING_VIDEOSCREEN_HADESDVTRIMPASSHDR,
+                    DVBRIDGE_TRIM_PASS_HDR_DEFAULT),
+        BoolSetting(now, CSettings::SETTING_VIDEOSCREEN_HADESDVNOTRIMS, false),
+        DVBRIDGE_TRIM_PASS_HDR_DEFAULT);
     // Hades: brighter than mastered (videoscreen.hadesdvexpand: 1 the highlights, 2 the mid-tones too), a choice
     // that is not the most faithful; off by default, as mastered
     mapping.expand = now && now->GetSetting(CSettings::SETTING_VIDEOSCREEN_HADESDVEXPAND)

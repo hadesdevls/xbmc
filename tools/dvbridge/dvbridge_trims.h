@@ -90,8 +90,10 @@
  * for the target, with no level 8 block, changed nothing at any of the three targets), and nor does this pass: there
  * only level 8 gives it. Elsewhere a level 2 block for the display goes first.
  *
- * Off by default (dvbridge_hdr10_mapping_set_trims(): drawn only where the user asks for it,
- * videoscreen.hadesdvtrimpass): the curve the trims are drawn on is the bridge's own, not the decoder's (the decoder's
+ * On by default where the picture is mapped to an HDR display, off where it is mapped to SDR
+ * (dvbridge_hdr10_mapping_set_trims(); DVBRIDGE_TRIM_PASS_HDR_DEFAULT and _SDR_DEFAULT, for
+ * videoscreen.hadesdvtrimpasshdr and videoscreen.hadesdvtrimpass, say why). The curve the trims are drawn on is the
+ * bridge's own, not the decoder's (the decoder's
  * keeps the mid-tones darker, the more so the brighter the scene's average), and a trim made for the one does not
  * do the same on the other. Measured against the grades that two studios made of their own films for a target (open
  * test films under CC BY 4.0: their 4000 cd/m2 masters with the Dolby Vision metadata of their colourists, and
@@ -99,8 +101,11 @@
  * slope, offset and power in PQ took one film's frames for 1000 cd/m2 from 10.73 to 9.91 on the curve of ST 2094-10
  * Annex B.2 (from 18.70 to 18.18 on BT.2390), and kept the SDR ones within 0.8 of no trim (25.55 to 25.76 and 15.04
  * to 15.21 on ST 2094-10, 33.94 to 33.17 and 27.18 to 27.94 on BT.2390); the same in linear light over the target
- * (Annex B.3), as this pass drew them before, took the first to 55.57. A stream with a block for the display's peak
- * says once that it is not applied (trim_off of dvbridge_render_notes).
+ * (Annex B.3), as this pass drew them before, took the first to 55.57. Measured again later over one frame of every
+ * shot: with libplacebo's spline, the curve by default for an HDR display since, they take the first film's frames for
+ * 1000 cd/m2 from 9.68 to 8.90, the closest of all; at 100 cd/m2 they take the shadows of both films, below 1 cd/m2,
+ * further from the SDR grades. A stream with a block for the display's peak says once that it is not applied
+ * (trim_off of dvbridge_render_notes).
  *
  * Header-only, no libplacebo or FFmpeg, so that the host tests include it; the metadata are read in
  * dvbridge_placebo.c (dvbridge_trim_select()), the pass is drawn in dvbridge_render.c.

@@ -110,7 +110,7 @@ inline const std::vector<Entry>& Entries()
       {"videoscreen.hadeshdr420", ANY_HDR, 1, 54437, "8-bit RGB"},
       // the tone mapping of Hades in place of the display's, and conversions
       {"videoscreen.hadesdvhdr10map", DV_HDR10, 1, 54438, "mapped to your peak"},
-      {"videoscreen.hadesdvtrimpass", DV_HDR10, 1, 54439, "trims in the mapping"},
+      {"videoscreen.hadesdvtrimpasshdr", DV_NATIVE | DV_HDR10, 0, 54439, "no trims in the mapping"},
       {"videoscreen.hadesdvexpand", DV_NATIVE | DV_HDR10, ANY_VALUE, 64211, "brighter than mastered"},
       {"videoscreen.hadeshdr10adapt", HDR10, ANY_VALUE, 54440, "adapted to your TV"},
       {"videoscreen.hadeshdr10scenes", HDR10, 0, 54441, "not scene by scene"},

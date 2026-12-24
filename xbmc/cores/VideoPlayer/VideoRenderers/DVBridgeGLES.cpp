@@ -1415,9 +1415,11 @@ void CDVBridgeGLES::LogNotes()
                 static_cast<double>(t.chroma), static_cast<double>(t.saturation),
                 notes.trim_off_why == DVBRIDGE_TRIMS_OFF_LEFT_OUT
                     ? "the trims are left out (videoscreen.hadesdvnotrims)"
-                    : "the trim pass is off by default (videoscreen.hadesdvtrimpass): the trims "
-                      "would be drawn on the player's own curve, not on that of the licensed "
-                      "decoder they are made for (dvbridge_trims.h)",
+                : notes.trim_off_why == DVBRIDGE_TRIMS_OFF_ASKED
+                    ? "the trim pass is turned off (videoscreen.hadesdvtrimpasshdr, on by default)"
+                    : "the trim pass is off by default for SDR (videoscreen.hadesdvtrimpass): "
+                      "measured against studios' own SDR grades, the trims took the shadows "
+                      "further from them (DVBRIDGE_TRIM_PASS_SDR_DEFAULT)",
                 targets);
   }
   if (notes.trim_failed)
