@@ -3519,6 +3519,7 @@ void CVideoPlayer::OnInputWait(std::chrono::milliseconds waited)
   {
     SetCaching(CACHESTATE_FULL);
     m_sourceRead.outOfData++; // (Hades)
+    m_buffering.refill.RanDry(); // (Hades)
     m_inputWait.paused = true;
     CLog::Log(LOGINFO,
               "VideoPlayer: the input waits for its source ({} ms so far) and the players ran "
@@ -3556,6 +3557,23 @@ void CVideoPlayer::InputWaitEnded()
   m_inputWait = InputWaitState{};
 }
 
+bool CVideoPlayer::FilledToPlay()
+{
+  if (!m_buffering.since)
+    return false;
+  const int audio = m_CurrentAudio.id >= 0 ? m_VideoPlayerAudio->GetLevel() : -1;
+  const int video = m_CurrentVideo.id >= 0 ? m_processInfo->GetLevelVQ() : -1;
+  const double level = m_messageQueueTimeSize / 100.0;
+  const double high = std::max({audio, video, 0}) * level;
+  const double low = audio < 0 || video < 0 ? high : std::min(audio, video) * level;
+  // (the rate that the cache was given is that of the video where its duration is known)
+  return m_buffering.refill.Pass(
+      low, high, m_buffering.sourceBytes, DemuxStreamLength() > 0 ? m_buffering.needed : 0,
+      std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::steady_clock::now() -
+                                                            *m_buffering.since)
+          .count());
+}
+
 void CVideoPlayer::WatchBuffering(bool ends)
 {
   // Hades: SourceRate.h. What came from the source: where the input is, and what the cache holds
@@ -3572,12 +3590,15 @@ void CVideoPlayer::WatchBuffering(bool ends)
   const bool counted = status.sourceCounted;
   const int64_t bytes = counted ? static_cast<int64_t>(status.sourceBytes)
                                 : position + static_cast<int64_t>(status.forward);
+  m_buffering.sourceBytes = counted ? bytes : -1;
+  m_buffering.needed = status.maxrate;
   const auto now = std::chrono::steady_clock::now();
   if (!m_buffering.since || m_buffering.counted != counted)
   {
     m_buffering.since.reset();
     if (!ends)
     {
+      m_buffering.refill.Begin(m_messageQueueTimeSize, m_buffering.sourceBytes);
       m_buffering.since = now;
       m_buffering.startBytes = bytes;
       m_buffering.startWaitMs = static_cast<int64_t>(status.sourceWaitMs);
@@ -3603,9 +3624,10 @@ void CVideoPlayer::WatchBuffering(bool ends)
     const uint32_t fills = counted ? status.sourceFillSeeks - m_buffering.startFillSeeks : 0;
     if (ms >= 1000 && sent >= 0)
       CLog::Log(LOGINFO,
-                "VideoPlayer: the player buffered for {} ms; its source sent {:.1f} MB meanwhile "
+                "VideoPlayer: the player buffered for {} ms (its queues hold {:.1f} s); its source "
+                "sent {:.1f} MB meanwhile "
                 "({:.1f} Mbit/s{}){}, and this video takes {:.1f} Mbit/s on average{}",
-                ms, static_cast<double>(sent) / 1e6, rate,
+                ms, m_messageQueueTimeSize, static_cast<double>(sent) / 1e6, rate,
                 counted ? StringUtils::Format(
                               "; the cache waited for the source {} ms of it, {:.1f} Mbit/s while it "
                               "did",
@@ -3652,6 +3674,7 @@ void CVideoPlayer::HandlePlaySpeed()
   {
     // Hades: what the source sends while the player buffers (SourceRate.h)
     WatchBuffering(false);
+    const bool filled = FilledToPlay();
     CacheInfo cache = GetCachingTimes();
     if (cache.valid)
     {
@@ -3664,6 +3687,10 @@ void CVideoPlayer::HandlePlaySpeed()
       // event after cache was full
       // Talk link: https://github.com/xbmc/xbmc/pull/23760
       if (cache.time > m_messageQueueTimeSize)
+        SetCaching(CACHESTATE_INIT);
+      // Hades: a source that fills the queues faster than they are played goes on doing it while the
+      // video plays: it does not wait for all of them (SourceRate.h)
+      else if (filled && !m_pInputStream->IsRealtime())
         SetCaching(CACHESTATE_INIT);
     }
     else
@@ -3758,6 +3785,7 @@ void CVideoPlayer::HandlePlaySpeed()
           {
             SetCaching(CACHESTATE_FULL);
             m_sourceRead.outOfData++; // (Hades)
+            m_buffering.refill.RanDry(); // (Hades)
           }
           else if (m_CurrentAudio.id >= 0 && m_CurrentAudio.inited &&
                    m_CurrentAudio.syncState == IDVDStreamPlayer::SYNC_INSYNC &&
@@ -9322,11 +9350,10 @@ void CVideoPlayer::UpdatePlayState(double timeout)
 
   if (cache.valid)
   {
-    // Hades: while the player buffers, how far it got to playing on; the read-ahead level of the
-    // cache alone stays at 0 while a slow source sends, and the skin showed nothing (SourceRate.h)
-    state.cache_level = state.caching
-                            ? SOURCE_RATE::Progress(cache.level, cache.time, m_messageQueueTimeSize)
-                            : std::max(0.0, std::min(1.0, cache.level));
+    // Hades: while the player buffers, how far it got to playing on (FilledToPlay()); the read-ahead
+    // level of the cache alone stays at 0 while a slow source sends, and the skin showed nothing
+    state.cache_level =
+        state.caching ? m_buffering.refill.Level() : std::max(0.0, std::min(1.0, cache.level));
     state.cache_offset = cache.offset;
     state.cache_time = cache.time;
   }

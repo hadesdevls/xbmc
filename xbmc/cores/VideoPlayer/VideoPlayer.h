@@ -1014,7 +1014,12 @@ protected:
     uint32_t startFillSeeks{0};
     bool counted{false};
     bool told{false}; // the user was told that the source is slower than the video (once a file)
+    int64_t sourceBytes{-1}; // what the cache took from its source, at the last pass (-1: not counted)
+    uint32_t needed{0}; // and the bytes a second that it was told that the video takes
+    SOURCE_RATE::CRefill refill; // when the video goes on, and what the skin shows until then
   } m_buffering;
+  //! Hades: the queues got what the video needs to go on, on each pass of a buffering (SourceRate.h)
+  bool FilledToPlay();
   //! Hades: on each pass of a buffering (ends: false), and as it ends (true)
   void WatchBuffering(bool ends);
   //! Hades: what the player information says of the source (CDataCacheCore::SSourceRead), with each
