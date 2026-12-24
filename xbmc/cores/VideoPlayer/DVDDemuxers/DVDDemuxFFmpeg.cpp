@@ -763,6 +763,24 @@ bool CDVDDemuxFFmpeg::Open(const std::shared_ptr<CDVDInputStream>& pInput, bool 
     m_pFormatContext->duration = duration;
   }
 
+  // Hades: the editions of a Matroska file (ffmpeg-9940), for the cuts of the one chosen before
+  // playback (VideoPlayer); kodi.log says what there is
+  m_mkvEditions = {};
+  AVDictionary* editions = nullptr;
+  if (av_opt_get_dict_val(m_pFormatContext, "editions", AV_OPT_SEARCH_CHILDREN, &editions) >= 0 &&
+      editions)
+  {
+    m_mkvEditions = MKV_EDITIONS::Parse(
+        [editions](const char* key) -> const char*
+        {
+          const AVDictionaryEntry* e = av_dict_get(editions, key, nullptr, AV_DICT_MATCH_CASE);
+          return e ? e->value : nullptr;
+        });
+    for (const std::string& line : MKV_EDITIONS::Describe(m_mkvEditions, GetStreamLength()))
+      CLog::Log(LOGINFO, "MKV editions: {}", line);
+  }
+  av_dict_free(&editions);
+
   return true;
 }
 
