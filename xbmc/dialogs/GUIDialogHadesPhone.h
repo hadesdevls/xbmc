@@ -36,11 +36,14 @@ protected:
 
 private:
   void Begin();
+  void LookAtTheNetwork();
   void Show();
   void Focus(int control);
   void RemoveCode();
 
   int m_serial{-1};
   int64_t m_left{-1};
+  int64_t m_looked{0}; //!< when the network was looked at last, on CHadesWeb::Clock()
+  std::string m_address; //!< of this PC, as the code has it
   std::string m_code; //!< the picture with it
 };

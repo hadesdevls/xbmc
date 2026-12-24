@@ -109,9 +109,30 @@ void CGUIDialogHadesPhone::Begin()
   m_serial = -1;
   m_left = -1;
   RemoveCode();
-  SetProperty("stage", CVariant{CHadesWeb::Address().empty() ? "nonet" : "wait"});
-  if (!CHadesWeb::Address().empty())
+  m_address = CHadesWeb::Address();
+  m_looked = CHadesWeb::Clock();
+  SetProperty("stage", CVariant{m_address.empty() ? "nonet" : "wait"});
+  if (m_address.empty())
+    CHadesWeb::Get().CloseWindow(); // (a code that was there is of an address that is gone)
+  else
     CHadesWeb::Get().OpenWindow();
+}
+
+/*!
+ * \brief The network may come while the window says that there is none, or change while its code is there to be read,
+ *        which is then of an address where nobody answers: looked at once a second, and only then
+ */
+void CGUIDialogHadesPhone::LookAtTheNetwork()
+{
+  const std::string stage = GetProperty("stage").asString();
+  if (stage != "nonet" && stage != "code")
+    return;
+  const int64_t now = CHadesWeb::Clock();
+  if (now - m_looked < 1000)
+    return;
+  m_looked = now;
+  if (CHadesWeb::Address() != m_address)
+    Begin();
 }
 
 void CGUIDialogHadesPhone::RemoveCode()
@@ -131,6 +152,7 @@ void CGUIDialogHadesPhone::Focus(int control)
 void CGUIDialogHadesPhone::FrameMove()
 {
   // (only while it is open)
+  LookAtTheNetwork();
   if (GetProperty("stage").asString() != "nonet")
     Show();
   CGUIDialogHadesOverlay::FrameMove();
@@ -166,7 +188,7 @@ void CGUIDialogHadesPhone::Show()
       RemoveCode();
       m_code = SaveCode(now.link);
       SetProperty("code", CVariant{m_code});
-      SetProperty("address", CVariant{CHadesWeb::Address().substr(7)});
+      SetProperty("address", CVariant{m_address.substr(7)});
       SetProperty("byname", CVariant{CHadesWeb::AddressByName().empty() ? "" : CHadesWeb::AddressByName().substr(7)});
       SetProperty("stage", CVariant{"code"});
       Focus(BUTTON_CLOSE);
