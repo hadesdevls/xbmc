@@ -46,6 +46,11 @@ public:
    \return whether one was kept
   */
   static bool Keep(const CFileItemList& items, const std::string& language);
+  //! ... for this video, of which part is what plays: for a thread that may not look at what the application plays
+  static bool Keep(const CFileItemList& items,
+                   const std::string& language,
+                   const CFileItem& video,
+                   const CFileItem& part);
 
 protected:
   void Process(unsigned int currentTime, CDirtyRegionList &dirtyregions) override;

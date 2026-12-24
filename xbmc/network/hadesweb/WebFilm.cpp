@@ -215,17 +215,30 @@ void TakeSubtitle(int which, const CAnswer& answer)
         CURL url(item->GetURL());
         if (url.GetOption("action").empty())
           url.SetOption("action", "download");
-        CFileItemList items;
-        XFILE::CDirectory::GetDirectory(url.Get(), items, "", XFILE::DIR_FLAG_DEFAULTS);
-        // (not for the next film, if this one ended meanwhile)
-        const bool good = !items.IsEmpty() && film == g_application.CurrentFileItem().GetPath() &&
-                          CGUIDialogSubtitles::Keep(items, item->GetLabel());
-        answer(good ? Result::DONE : Result::NOTHING);
+        const auto items = std::make_shared<CFileItemList>();
+        XFILE::CDirectory::GetDirectory(url.Get(), *items, "", XFILE::DIR_FLAG_DEFAULTS);
+        // (what plays is of the application: it may change while another thread reads what it is)
         OnApplication(
-            [serial]
+            [serial, items, item, answer, film]
             {
-              if (g_search.serial == serial)
-                g_search.taking = -1;
+              const auto done = [serial, answer](bool good)
+              {
+                answer(good ? Result::DONE : Result::NOTHING);
+                if (g_search.serial == serial)
+                  g_search.taking = -1;
+              };
+              // (not for the next film, if this one ended meanwhile)
+              if (items->IsEmpty() || film != g_application.CurrentFileItem().GetPath())
+                return done(false);
+              // (where it is kept may be in the network: the picture does not wait for that)
+              CServiceBroker::GetJobManager()->Submit(
+                  [items, item, done, video = std::make_shared<CFileItem>(g_application.CurrentFileItem()),
+                   part = std::make_shared<CFileItem>(g_application.CurrentUnstackedItem())]
+                  {
+                    const bool good = CGUIDialogSubtitles::Keep(*items, item->GetLabel(), *video, *part);
+                    OnApplication([done, good] { done(good); });
+                  },
+                  CJob::PRIORITY_NORMAL);
             });
       },
       CJob::PRIORITY_NORMAL);

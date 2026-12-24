@@ -564,11 +564,19 @@ void CGUIDialogSubtitles::OnDownloadComplete(const CFileItemList *items, const s
 
 bool CGUIDialogSubtitles::Keep(const CFileItemList& items, const std::string& language)
 {
+  return Keep(items, language, g_application.CurrentFileItem(), g_application.CurrentUnstackedItem());
+}
+
+bool CGUIDialogSubtitles::Keep(const CFileItemList& items,
+                               const std::string& language,
+                               const CFileItem& video,
+                               const CFileItem& part)
+{
   bool kept = false;
   SUBTITLE_STORAGEMODE storageMode = (SUBTITLE_STORAGEMODE) CServiceBroker::GetSettingsComponent()->GetSettings()->GetInt(CSettings::SETTING_SUBTITLES_STORAGEMODE);
 
   // Get (unstacked) path
-  std::string strCurrentFile = g_application.CurrentUnstackedItem().GetSubtitleAnchorPath();
+  std::string strCurrentFile = part.GetSubtitleAnchorPath();
 
   std::string strDownloadPath = "special://temp";
   std::string strDestPath;
@@ -597,9 +605,9 @@ bool CGUIDialogSubtitles::Keep(const CFileItemList& items, const std::string& la
       strCurrentFilePath = URIUtils::GetDirectory(strCurrentFile);
 
     // Handle stacks
-    if (g_application.CurrentFileItem().IsStack() && items.Size() > 1)
+    if (video.IsStack() && items.Size() > 1)
     {
-      CStackDirectory::GetPaths(g_application.CurrentFileItem().GetDynPath(), vecFiles);
+      CStackDirectory::GetPaths(video.GetDynPath(), vecFiles);
       // Make sure (stack) size is the same as the size of the items handed to us, else fallback to single item
       if (items.Size() != static_cast<int>(vecFiles.size()))
       {
