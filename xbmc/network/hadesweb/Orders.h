@@ -374,6 +374,14 @@ inline const Rule* FindRule(uint8_t op)
   return rule == RULES.end() ? nullptr : &*rule;
 }
 
+//! An address that a page may offer: https, with nothing in it that is not of an address
+constexpr bool IsHttps(std::string_view address)
+{
+  return address.starts_with("https://") && address.size() > 8 && address.size() <= 2048 &&
+         std::ranges::all_of(address, [](char c) { return c > ' ' && c < 0x7F; }) &&
+         address.find_first_of("\"<>\\") == std::string_view::npos;
+}
+
 //! UTF-8 as RFC 3629 has it: no overlong forms, no surrogates, nothing over U+10FFFF
 inline bool IsUtf8(std::string_view text)
 {

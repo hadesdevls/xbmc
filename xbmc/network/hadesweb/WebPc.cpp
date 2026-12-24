@@ -480,6 +480,9 @@ CVariant NewVersion()
     out["version"] = CleanName(said["version"].asString());
   if (said["why"].isString() && IsUtf8(said["why"].asString()))
     out["why"] = said["why"].asString();
+  // (what is new in it, as the manifest of the update channel says it, once its signature was checked: LibreELEC-settings-9965)
+  if (said["notes"].isString() && IsHttps(said["notes"].asString()))
+    out["notes"] = said["notes"].asString();
   return out;
 }
 
