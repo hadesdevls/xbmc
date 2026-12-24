@@ -49,6 +49,7 @@
 #include "dvbridge_upscale.h"
 #include "utils/HDR10PlusVsif.h"
 #include "windowing/gbm/DisplayLut.h"
+#include "windowing/gbm/LinkDither.h"
 #include "windowing/gbm/WinSystemGbmGLESContext.h"
 
 #include <algorithm>
@@ -2027,6 +2028,33 @@ void CLinuxRendererGLES::Lut3dDrawn()
   window->LutDrawn(true, applied, failed, m_lut3dPending);
 }
 
+void CLinuxRendererGLES::LinkDitherTake()
+{
+  namespace LD = KODI::WINDOWING::GBM::LINK_DITHER;
+  // a picture drawn elsewhere than into the window (a capture) changes nothing (Lut3dTake())
+  GLint target = 0;
+  glGetIntegerv(GL_DRAW_FRAMEBUFFER_BINDING, &target);
+  if (target != static_cast<GLint>(KODI::RENDERING::OutputFramebuffer()))
+    return;
+  auto* window =
+      dynamic_cast<KODI::WINDOWING::GBM::CWinSystemGbmGLESContext*>(CServiceBroker::GetWinSystem());
+  const bool says = window && window->LinkDitherTo8();
+  // (the depth of the window asked only where the rest holds)
+  GLint redBits = 0;
+  if (says && m_passthroughHDR)
+    glGetIntegerv(GL_RED_BITS, &redBits);
+  const bool want = LD::Renderer(says, m_passthroughHDR, redBits, m_useDithering, m_ditherDepth) &&
+                    LutDitherTexture();
+  if (want == m_linkDither)
+    return;
+  m_linkDither = want;
+  // the shaders made again with it or without it, the scaler of a second pass too (as for the LUT)
+  m_reloadShaders = true;
+  m_scalingMethodGui = VS_SCALINGMETHOD_MAX;
+  CLog::Log(LOGINFO, "GLES: the shaders are made again {} Kodi's dither into the 8 bits of the link",
+            want ? "with" : "without");
+}
+
 bool CLinuxRendererGLES::LutDitherTexture()
 {
   // the texture of Kodi's dither, as the constructor makes it where videoscreen.dither is on
@@ -2467,6 +2495,8 @@ void CLinuxRendererGLES::RenderUpdate(int index, int index2, bool clear, unsigne
   }
 
 #ifdef HAVE_DVBRIDGE
+  // Hades (2.0): Kodi's dither into the 8 bits that an Intel link carries of HDR (LinkDither.h)
+  LinkDitherTake();
   // Hades: an SDR picture that goes out in Dolby Vision with the menus: into the framebuffer under their GUI
   const CDVMenusSdrTarget sdrTarget(m_sdrInMenus && IsGuiLayer());
 #endif
@@ -2779,15 +2809,17 @@ void CLinuxRendererGLES::UpdateVideoFilter()
     // (Lut3dTake()); made again without it where the GPU does not make it with it
     const CLut3dGLES* lut3d = Lut3dShaders();
     // (and dithered into an 8-bit window where Kodi's own dither is off: m_lutDither, Lut3dTake())
-    useDither = m_useDithering || (m_lutDither && lut3d);
+    // (and into the 8 bits of an Intel link: m_linkDither, LinkDitherTake())
+    useDither = m_useDithering || (m_lutDither && lut3d) || m_linkDither;
     m_pVideoFilterShader = new ConvolutionFilterShader(m_scalingMethod, useDither, lut3d);
     bool filterMade = m_pVideoFilterShader->CompileAndLink();
     if (!filterMade && lut3d)
     {
       delete m_pVideoFilterShader;
-      m_pVideoFilterShader = new ConvolutionFilterShader(m_scalingMethod, m_useDithering);
+      m_pVideoFilterShader =
+          new ConvolutionFilterShader(m_scalingMethod, m_useDithering || m_linkDither);
       filterMade = m_pVideoFilterShader->CompileAndLink();
-      useDither = m_useDithering;
+      useDither = m_useDithering || m_linkDither;
       // (where it is made without the LUT, the LUT was why)
       if (filterMade)
         Lut3dShaderFailed("the scaler of the second pass");
@@ -2831,8 +2863,19 @@ void CLinuxRendererGLES::UpdateVideoFilter()
         ditherActive = ditherActive || m_pVideoFilterShader->HasLut3d();
 #endif
       }
+      float ditherQuant = 0.0f;
+#ifdef HAVE_DVBRIDGE
+      // Hades (2.0): into the 8 bits of an Intel link, in the scale of its pipe (LinkDither.h)
+      if (m_linkDither)
+      {
+        ditherActive = true;
+        effectiveDitherDepth = 8;
+        ditherQuant = KODI::WINDOWING::GBM::LINK_DITHER::Quant();
+      }
+#endif
       static_cast<ConvolutionFilterShader*>(m_pVideoFilterShader)
-          ->SetDitherUniforms(ditherActive, m_ditherTex, effectiveDitherDepth, dither_size);
+          ->SetDitherUniforms(ditherActive, m_ditherTex, effectiveDitherDepth, dither_size,
+                              ditherQuant);
     }
 
     CLog::Log(LOGINFO, "GLES: FBO intermediate format {:#x}",
@@ -2901,10 +2944,14 @@ void CLinuxRendererGLES::LoadShaders(int field)
           // Hades: the 3D LUT of the display where this pass applies it (UpdateVideoFilter() for a second pass), and
           // its dither into an 8-bit window where Kodi's own dither is off (m_lutDither, Lut3dTake())
           bool lutDithered = false;
+          // Hades (2.0): ... and Kodi's dither into the 8 bits of an Intel link where this pass writes the picture to
+          // the window (m_linkDither, LinkDitherTake(); a second pass has it in its own shader: UpdateVideoFilter())
+          bool linkDithered = false;
 #ifdef HAVE_DVBRIDGE
           lutDithered = m_renderQuality != RQ_MULTIPASS && Lut3dShaders() != nullptr;
+          linkDithered = m_linkDither && m_renderQuality != RQ_MULTIPASS;
 #endif
-          const bool useDither = m_useDithering || (m_lutDither && lutDithered);
+          const bool useDither = m_useDithering || (m_lutDither && lutDithered) || linkDithered;
           if (!m_useDithering)
             effectiveDitherDepth = 8;
           else if (m_ditherDepth == 0 && m_ditherTex)
@@ -2929,6 +2976,16 @@ void CLinuxRendererGLES::LoadShaders(int field)
                       ditherActive ? "on" : "off", effectiveDitherDepth, m_srcColorBits,
                       m_srcFullRange != m_fullRange, m_toneMap, downscaling, lutDithered);
           }
+          float ditherQuant = 0.0f;
+#ifdef HAVE_DVBRIDGE
+          // Hades (2.0): into the 8 bits of an Intel link, in the scale of its pipe (LinkDither.h)
+          if (linkDithered)
+          {
+            ditherActive = true;
+            effectiveDitherDepth = 8;
+            ditherQuant = KODI::WINDOWING::GBM::LINK_DITHER::Quant();
+          }
+#endif
 
           EShaderFormat shaderFormat = GetShaderFormat();
           m_toneMapMethod = m_videoSettings.m_ToneMapMethod;
@@ -2963,9 +3020,9 @@ void CLinuxRendererGLES::LoadShaders(int field)
             if (!filterMade && lut3d)
             {
               delete m_pYUVProgShader;
-              m_pYUVProgShader =
-                  new YUV2RGBFilterShader(shaderFormat, DrawnPrimaries(), m_srcPrimaries, m_toneMap,
-                                          m_toneMapMethod, m_scalingMethod, m_useDithering, chroma);
+              m_pYUVProgShader = new YUV2RGBFilterShader(
+                  shaderFormat, DrawnPrimaries(), m_srcPrimaries, m_toneMap, m_toneMapMethod,
+                  m_scalingMethod, m_useDithering || linkDithered, chroma);
               m_pYUVProgShader->SetConvertFullColorRange(m_fullRange);
               filterMade = m_pYUVProgShader->CompileAndLink();
               if (filterMade)
@@ -2977,9 +3034,9 @@ void CLinuxRendererGLES::LoadShaders(int field)
 #endif
             if (filterMade)
             {
-              if ((m_useDithering || (useDither && lut3d)) && m_ditherTex)
+              if ((m_useDithering || (useDither && lut3d) || linkDithered) && m_ditherTex)
                 m_pYUVProgShader->SetDitherUniforms(ditherActive, m_ditherTex, effectiveDitherDepth,
-                                                    dither_size);
+                                                    dither_size, ditherQuant);
               TellChroma(m_pYUVProgShader->ChromaFilter());
               m_renderMethod = RENDER_GLSL;
               UpdateVideoFilter();
@@ -3007,7 +3064,8 @@ void CLinuxRendererGLES::LoadShaders(int field)
             delete m_pYUVProgShader;
             m_pYUVProgShader =
                 new YUV2RGBProgressiveShader(shaderFormat, DrawnPrimaries(), m_srcPrimaries,
-                                             m_toneMap, m_toneMapMethod, m_useDithering, chroma);
+                                             m_toneMap, m_toneMapMethod,
+                                             m_useDithering || linkDithered, chroma);
             m_pYUVProgShader->SetConvertFullColorRange(m_fullRange);
             progressiveMade = m_pYUVProgShader->CompileAndLink();
             if (progressiveMade)
@@ -3054,8 +3112,9 @@ void CLinuxRendererGLES::LoadShaders(int field)
           if (progressiveMade && !bobMade && lut3d)
           {
             delete m_pYUVBobShader;
-            m_pYUVBobShader = new YUV2RGBBobShader(shaderFormat, DrawnPrimaries(), m_srcPrimaries,
-                                                   m_toneMap, m_toneMapMethod, m_useDithering);
+            m_pYUVBobShader =
+                new YUV2RGBBobShader(shaderFormat, DrawnPrimaries(), m_srcPrimaries, m_toneMap,
+                                     m_toneMapMethod, m_useDithering || linkDithered);
             m_pYUVBobShader->SetConvertFullColorRange(m_fullRange);
             bobMade = m_pYUVBobShader->CompileAndLink();
             if (bobMade)
@@ -3066,12 +3125,12 @@ void CLinuxRendererGLES::LoadShaders(int field)
           if (bobMade)
           {
             // (Hades: the dither of the LUT alone only in shaders that have the LUT; a shader made without it has none)
-            if ((m_useDithering || (useDither && lut3d)) && m_ditherTex)
+            if ((m_useDithering || (useDither && lut3d) || linkDithered) && m_ditherTex)
             {
               m_pYUVProgShader->SetDitherUniforms(ditherActive, m_ditherTex, effectiveDitherDepth,
-                                                  dither_size);
+                                                  dither_size, ditherQuant);
               m_pYUVBobShader->SetDitherUniforms(ditherActive, m_ditherTex, effectiveDitherDepth,
-                                                 dither_size);
+                                                 dither_size, ditherQuant);
             }
             m_renderMethod = RENDER_GLSL;
             UpdateVideoFilter();

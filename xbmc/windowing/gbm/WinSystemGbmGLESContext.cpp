@@ -15,6 +15,7 @@
 #include "GPUSensors.h"
 #include "HDR10Tunnel.h"
 #include "LangInfo.h"
+#include "LinkDither.h"
 #include "OptionalsReg.h"
 #include "OutputCheckVerdict.h"
 #include "ServiceBroker.h"
@@ -1374,6 +1375,9 @@ void CWinSystemGbmGLESContext::PresentRender(bool rendered, bool videoLayer)
     // Hades (2.0): ... given up where HDR is not what goes out (asked again with the next answer)
     if (!hdrOut)
       DeepRgbFollow(false, "no HDR goes out");
+    // Hades (2.0): ... and Kodi's dither into the 8 bits of an Intel link, for the renderer's
+    // next picture (LinkDither.h)
+    LinkDitherDecide(hdrOut);
 #endif
   }
   else
@@ -5464,6 +5468,42 @@ void CWinSystemGbmGLESContext::DeepRgbAsk()
             "(the window's buffer of 10 bits stays)",
             DR::WhyText(why));
   DeepRgbFollow(false, DR::WhyText(why));
+}
+
+void CWinSystemGbmGLESContext::LinkDitherDecide(bool hdrOut)
+{
+  namespace LD = KODI::WINDOWING::GBM::LINK_DITHER;
+  LD::Facts facts;
+  const std::string driver = m_DRM ? m_DRM->DriverName() : std::string();
+  facts.driver = driver;
+  facts.hdr = hdrOut;
+  // (the outputs that carry what was drawn bit for bit: native Dolby Vision, Standard or
+  // Low-Latency, and HDR over the tunnel)
+  facts.dv = NativeDVOutputInUse() || m_dvSignalling;
+  facts.tunnel = Hdr10TunnelOwnsOutput();
+  const auto drm = std::dynamic_pointer_cast<CDRMAtomic>(m_DRM);
+  const drmModeModeInfo* mode = drm ? drm->GetSelectedMode() : nullptr;
+  facts.framePacked = m_ownFramePacked || (mode && (mode->flags & DRM_MODE_FLAG_3D_MASK) ==
+                                                       DRM_MODE_FLAG_3D_FRAME_PACKING);
+  // (what the kernel said the link carries, with the last answer: nothing once the output changed,
+  // ResetOutputDepth())
+  std::string linkFormat;
+  {
+    std::unique_lock lock(m_outLinkLock);
+    linkFormat = m_outLink.format;
+    facts.linkBpc = m_outLink.bpc;
+  }
+  facts.linkFormat = linkFormat;
+  const LD::Why why = LD::Decide(facts);
+  m_linkDither = why == LD::Why::USE;
+  // a line where it starts, and where it stops
+  const int was = std::exchange(m_linkDitherWhy, static_cast<int>(why));
+  if (was == static_cast<int>(why))
+    return;
+  if (why == LD::Why::USE)
+    CLog::Log(LOGINFO, "HDR output: {} (LinkDither.h)", LD::WhyText(why));
+  else if (was == static_cast<int>(LD::Why::USE))
+    CLog::Log(LOGINFO, "HDR output: Kodi no longer dithers HDR into 8 bits: {}", LD::WhyText(why));
 }
 
 void CWinSystemGbmGLESContext::ResetOutputDepth()

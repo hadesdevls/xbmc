@@ -85,10 +85,13 @@ protected:
     bool GetTextureFilter(GLint& filter) override { filter = GL_NEAREST; return true; }
     bool HasLut3d() const override { return m_lut3d != nullptr; }
 
+    //! (Hades, 2.0: ditherQuant, where not 0, quantises in place of (1 << ditherDepth) - 1: the
+    //! codes of 8 bits in the scale of a pipe that drops bits, windowing/gbm/LinkDither.h)
     void SetDitherUniforms(bool enabled,
                            GLuint ditherTex,
                            unsigned int ditherDepth,
-                           int ditherSize);
+                           int ditherSize,
+                           float ditherQuant = 0.0f);
 
   protected:
     // kernel textures
@@ -110,6 +113,7 @@ protected:
     GLint m_hDitherSize = -1;
     GLuint m_ditherTex = 0;
     unsigned int m_ditherDepth = 0;
+    float m_ditherQuant = 0.0f;
     int m_ditherSize = 0;
 
     //! Hades: the 3D LUT of the display (the renderer's, kept while this shader is), nullptr: none
