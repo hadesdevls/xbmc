@@ -102,6 +102,23 @@ private:
   DVBRIDGE::DiagnosticFailures m_dvBeginFailures;
   unsigned int m_dvFailedFrames = 0;
   std::chrono::steady_clock::time_point m_dvFirstFailedFrame;
+  //! Presentation statistics of native Dolby Vision output, logged every 10 s and at the end.
+  struct DVStats
+  {
+    unsigned int shown = 0;
+    unsigned int notShown = 0;
+    unsigned int withGui = 0;
+    unsigned int prepared = 0;
+    double prepareSumMs = 0;
+    double prepareMaxMs = 0;
+    double presentSumMs = 0;
+    double presentMaxMs = 0;
+    double gapMaxMs = 0;
+    bool hasLastShown = false;
+    std::chrono::steady_clock::time_point start;
+    std::chrono::steady_clock::time_point lastShown;
+  } m_dvStats;
+  void LogDVStats(const char* period);
 #endif
 };
 
