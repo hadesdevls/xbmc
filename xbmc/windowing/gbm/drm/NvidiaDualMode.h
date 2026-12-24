@@ -10,6 +10,7 @@
 
 #include <cstdint>
 #include <optional>
+#include <string>
 #include <string_view>
 
 /*
@@ -35,6 +36,85 @@ inline bool DrivenAsHdmi(std::string_view type, std::optional<uint64_t> dualMode
   if (type == "HDMI-A")
     return true;
   return type == "DP" && dualModeTmds.has_value() && *dualModeTmds == 1;
+}
+
+/*
+ * Hades: the passive DisplayPort dual-mode adaptor (DP++) behind such a connector, as NVKMS has it
+ * from the resource manager of the driver (nvidia-open-kernel-modules-9073, nvidia-legacy-open-9077):
+ * NV_DUAL_MODE_ADAPTOR, read-only, which the kernel sets on detection where it sets
+ * NV_DUAL_MODE_TMDS. While the display is driven through the TMDS output: 0 no adaptor reported (the
+ * port has no means to see one, or saw none: the HDMI port of a laptop wired to such an output
+ * through a level shifter, as on the HP ZBook 17 G6, which the card drives as a native one), 1 or 2
+ * an adaptor of type 1 or 2 that identifies itself as an HDMI one, 3 one that does not (a DVI one,
+ * or one that does not answer at the I2C address of the dual-mode adaptors: NVIDIA's interface says
+ * that no HDMI should go through it), 255 where NVKMS did not say. 0 while the display is driven
+ * through the DisplayPort output, or there is none.
+ */
+constexpr const char* ADAPTOR_PROPERTY = "NV_DUAL_MODE_ADAPTOR";
+
+enum class Adaptor : uint64_t
+{
+  NONE = 0,
+  HDMI_TYPE1 = 1,
+  HDMI_TYPE2 = 2,
+  OTHER = 3,
+};
+
+/*!
+ * Hades: whether native Dolby Vision is kept off a connector for the adaptor behind it: a
+ * DisplayPort connector that the card drives as HDMI (DrivenAsHdmi()) through an adaptor that does
+ * not identify itself as an HDMI one (3), or of a value that this Kodi does not know (fail closed;
+ * 255: NVKMS did not say). NVKMS refuses the Dolby vendor InfoFrame there too. No adaptor reported,
+ * or an HDMI one, is as before (its clock is kept by the modes that the driver lists), and so is a
+ * driver without the property (adaptor nothing), an HDMI connector, and a DisplayPort connector
+ * driven through its DisplayPort output.
+ */
+inline bool AdaptorRefusesDV(std::string_view type,
+                             std::optional<uint64_t> dualModeTmds,
+                             std::optional<uint64_t> adaptor)
+{
+  if (type != "DP" || !DrivenAsHdmi(type, dualModeTmds) || !adaptor.has_value())
+    return false;
+  return *adaptor != static_cast<uint64_t>(Adaptor::NONE) &&
+         *adaptor != static_cast<uint64_t>(Adaptor::HDMI_TYPE1) &&
+         *adaptor != static_cast<uint64_t>(Adaptor::HDMI_TYPE2);
+}
+
+//! Hades: the reason of kodi.log where AdaptorRefusesDV() keeps native output off
+inline std::string AdaptorReason(uint64_t adaptor)
+{
+  const std::string value = std::to_string(adaptor);
+  if (adaptor == static_cast<uint64_t>(Adaptor::OTHER))
+    return "the display is on a DisplayPort port of the NVIDIA graphics behind a passive "
+           "dual-mode adaptor (DP++) that does not identify itself as an HDMI one (a DVI one, or "
+           "one that does not answer as such; NV_DUAL_MODE_ADAPTOR is " +
+           value +
+           "): the driver sends no Dolby Vision through it; an HDMI port, or a passive adaptor "
+           "that identifies itself as an HDMI one, carries it";
+  return "the display is on a DisplayPort port of the NVIDIA graphics, and the driver does not say "
+         "what is behind it (NV_DUAL_MODE_ADAPTOR is " +
+         value + "): native output is not tried there";
+}
+
+//! Hades: what kodi.log says of the adaptor in the status of native output on such a connector
+inline std::string_view AdaptorWay(std::optional<uint64_t> adaptor)
+{
+  if (!adaptor.has_value())
+    return {};
+  switch (*adaptor)
+  {
+    case static_cast<uint64_t>(Adaptor::NONE):
+      return ", with no passive dual-mode adaptor reported by the driver, as on an HDMI port of "
+             "the board (NV_DUAL_MODE_ADAPTOR is 0)";
+    case static_cast<uint64_t>(Adaptor::HDMI_TYPE1):
+      return ", through a passive dual-mode adaptor of type 1 that identifies itself as an HDMI "
+             "one (NV_DUAL_MODE_ADAPTOR is 1)";
+    case static_cast<uint64_t>(Adaptor::HDMI_TYPE2):
+      return ", through a passive dual-mode adaptor of type 2 that identifies itself as an HDMI "
+             "one (NV_DUAL_MODE_ADAPTOR is 2)";
+    default:
+      return {};
+  }
 }
 
 /*!

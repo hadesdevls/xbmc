@@ -65,6 +65,12 @@ public:
   static DV_DUAL_MODE::Offer DualModeOffer(CDRMConnector& connector);
   //! Hades: DVBRIDGE_DUAL_MODE of a DisplayPort connector that has it (nothing otherwise)
   static std::optional<uint64_t> DualModeVerdict(CDRMConnector& connector);
+  //! Hades: NV_DUAL_MODE_ADAPTOR of a DisplayPort connector of nvidia-drm that has it (nothing
+  //! otherwise): the passive dual-mode adaptor behind it (NvidiaDualMode.h)
+  static std::optional<uint64_t> NvidiaAdaptorVerdict(CDRMConnector& connector);
+  //! Hades: that value where it keeps native Dolby Vision off the connector
+  //! (NVIDIA_DUAL_MODE::AdaptorRefusesDV()), nothing otherwise
+  static std::optional<uint64_t> NvidiaAdaptorRefusal(CDRMConnector& connector);
   //! The driver of the connector can send Dolby Vision Low-Latency over its tunnel (the kernel:
   //! DVBRIDGE_DV_LOW_LATENCY_LAB, linux-9948 to 9950; nvidia-drm: NV_HDMI_DV_LOW_LATENCY,
   //! nvidia-open-kernel-modules-9030)

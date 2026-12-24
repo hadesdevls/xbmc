@@ -97,6 +97,21 @@ CDetectedProperty& KernelDualModeKept()
   static CDetectedProperty kept;
   return kept;
 }
+//! Hades: NV_DUAL_MODE_ADAPTOR of the connector in use, as nvidia-drm wrote it (NvidiaDualMode.h)
+CDetectedProperty& NvidiaAdaptorKept()
+{
+  static CDetectedProperty kept;
+  return kept;
+}
+//! NV_DUAL_MODE_TMDS of a DisplayPort connector that has it, as the kernel wrote it (nothing
+//! otherwise)
+std::optional<uint64_t> NvidiaDualModeTmds(CDRMConnector& connector)
+{
+  if (connector.GetType() != "DP" || !connector.SupportsProperty(NVIDIA_DUAL_MODE::PROPERTY))
+    return std::nullopt;
+  return DualModeKept().Get(connector.GetId(), [&connector]
+                            { return connector.ReadPropertyValue(NVIDIA_DUAL_MODE::PROPERTY); });
+}
 
 bool AnySet(CDRMConnector& connector, const char* const* names, size_t count)
 {
@@ -155,6 +170,27 @@ DV_DUAL_MODE::Offer COutputHandover::DualModeOffer(CDRMConnector& connector)
   return DV_DUAL_MODE::Decide(connector.GetType() == "DP", DualModeVerdict(connector));
 }
 
+std::optional<uint64_t> COutputHandover::NvidiaAdaptorVerdict(CDRMConnector& connector)
+{
+  if (connector.GetType() != "DP" ||
+      !connector.SupportsProperty(NVIDIA_DUAL_MODE::ADAPTOR_PROPERTY))
+    return std::nullopt;
+  // (the kernel writes it when it looks at the display, with NV_DUAL_MODE_TMDS: so from the kernel,
+  // once after each of those looks, CDetectedProperty)
+  return NvidiaAdaptorKept().Get(
+      connector.GetId(),
+      [&connector] { return connector.ReadPropertyValue(NVIDIA_DUAL_MODE::ADAPTOR_PROPERTY); });
+}
+
+std::optional<uint64_t> COutputHandover::NvidiaAdaptorRefusal(CDRMConnector& connector)
+{
+  const auto adaptor = NvidiaAdaptorVerdict(connector);
+  if (NVIDIA_DUAL_MODE::AdaptorRefusesDV(connector.GetType(), NvidiaDualModeTmds(connector),
+                                         adaptor))
+    return adaptor;
+  return std::nullopt;
+}
+
 COutputHandover::Driver COutputHandover::DriverOf(CDRMConnector& connector)
 {
   if (connector.SupportsProperty(KERNEL_DV))
@@ -177,6 +213,10 @@ COutputHandover::Driver COutputHandover::DriverOf(CDRMConnector& connector)
     dualMode = DualModeKept().Get(connector.GetId(), [&connector]
                                   { return connector.ReadPropertyValue(NVIDIA_DUAL_MODE::PROPERTY); });
   if (!NVIDIA_DUAL_MODE::DrivenAsHdmi(type, dualMode))
+    return Driver::NONE;
+  // Hades: ... and not through a passive dual-mode adaptor that does not identify itself as an
+  // HDMI one (NV_DUAL_MODE_ADAPTOR: NVKMS refuses Dolby Vision there; NvidiaDualMode.h)
+  if (NVIDIA_DUAL_MODE::AdaptorRefusesDV(type, dualMode, NvidiaAdaptorVerdict(connector)))
     return Driver::NONE;
   const bool complete = std::ranges::all_of(NVIDIA_NEEDS, [&connector](const char* name)
                                             { return connector.SupportsProperty(name); });

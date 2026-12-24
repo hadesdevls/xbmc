@@ -1618,6 +1618,15 @@ bool CWinSystemGbm::SupportsNativeDVOutput(bool anyMode, bool report) const
       code = dual.code;
       reason = dual.reason;
     }
+    // Hades: ... or (nvidia-drm) the card drives it as HDMI through a passive dual-mode adaptor
+    // that does not identify itself as an HDMI one (NV_DUAL_MODE_ADAPTOR, NvidiaDualMode.h; the
+    // code stays "converter", as for amdgpu's: the advice is an HDMI output)
+    else if (const auto adaptor = COutputHandover::NvidiaAdaptorRefusal(*connector))
+    {
+      code = "converter";
+      reasonText = NVIDIA_DUAL_MODE::AdaptorReason(*adaptor);
+      reason = reasonText.c_str();
+    }
     else
     {
       code = "converter";
@@ -1752,8 +1761,11 @@ bool CWinSystemGbm::SupportsNativeDVOutput(bool anyMode, bool report) const
                    // Hades: the TMDS output of a dual-mode DP connector (NvidiaDualMode.h)
                    (backend == COutputHandover::Driver::NVIDIA_DRM && connector->GetType() == "DP"
                         ? ", on a dual-mode DisplayPort connector that the graphics card drives "
-                          "as HDMI (NV_DUAL_MODE_TMDS is 1)"
-                        : "") +
+                          "as HDMI (NV_DUAL_MODE_TMDS is 1)" +
+                              // Hades: ... and what is behind it (NV_DUAL_MODE_ADAPTOR)
+                              std::string(NVIDIA_DUAL_MODE::AdaptorWay(
+                                  COutputHandover::NvidiaAdaptorVerdict(*connector)))
+                        : std::string()) +
                    // Hades: ... and why Low-Latency: the display offers no other, or the settings
                    // ask for it where the display takes Standard too (it said "offers no other" for
                    // both: issue #25)
