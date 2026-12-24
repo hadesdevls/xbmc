@@ -196,6 +196,13 @@ void CEngineStats::SinkStops(double primes)
   m_sinkStopped = true;
 }
 
+void CEngineStats::SinkPrimes(double primes)
+{
+  std::unique_lock lock(m_lock);
+  if (m_sinkStopped)
+    m_sinkPrimes = primes;
+}
+
 void CEngineStats::SinkStarts()
 {
   // (m_lock held)
