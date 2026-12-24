@@ -428,6 +428,10 @@ protected:
     /*! Hades: whether the second view of a 3D disc is wanted (see IsSecondViewWanted()). */
     bool m_secondViewWanted{false};
 
+    /*! Hades: whether a 3D disc is left to find the player and display of 3D
+        (KODI::MULTIVIEW::Persona3D(): the second view is wanted, or "Simulate a 3D display"). */
+    bool m_persona3D{false};
+
     /*! Index of the current play item, tracked so the matching stereoscopic sub-play item
         can be found. */
     std::atomic<uint32_t> m_playItem{0};

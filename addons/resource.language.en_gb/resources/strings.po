@@ -25801,7 +25801,17 @@ msgctxt "#39891"
 msgid "On: the sound of live TV and of live streams is passed through as that of any other video, Dolby Atmos included. Kodi follows the clock of a live source by slowing its own clock a little, and decoded sound with it, which it cannot do with sound that is passed through: when the clock of the source runs slower than that of this device, playback stops now and then for about a second to fill its buffer again. Off: the sound of live sources is decoded to PCM, as Kodi does it, without Atmos. Applies from the next video."
 msgstr ""
 
-#empty strings from id 39892 to 39893
+#. Hades: label of setting "bluray.hadessimulate3d"; translated in Estuary (#32340)
+#: system/settings/settings.xml
+msgctxt "#39892"
+msgid "Simulate a 3D display"
+msgstr ""
+
+#. Hades: help of setting "bluray.hadessimulate3d"; translated in Estuary (#32341)
+#: system/settings/settings.xml
+msgctxt "#39893"
+msgid "For Blu-ray 3D discs that do not start, or stay on a black screen, on a display without 3D. The disc is told that the player and the display show 3D, and plays in 2D (one eye), as a 3D film plays here on such a display. A disc that would choose its 2D version may then choose the 3D one, whose menus can look different. Off: every disc is told what the display says. Where both views of 3D Blu-ray video are decoded, a disc is told so already."
+msgstr ""
 
 #. Hades: label of setting "videoscreen.hadesdvtransport" (group "Dolby Vision engine"), also on the Dolby Vision page of the player information; translated in Estuary (#32000)
 #: system/settings/settings.xml
