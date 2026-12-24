@@ -13,6 +13,7 @@
 #include "ActiveAEFollowDisplay.h"
 #include "ActiveAEKeptOutputs.h"
 #include "ActiveAESettings.h"
+#include "ActiveAEPcmMix.h"
 #include "ActiveAESound.h"
 #include "ActiveAEStream.h"
 #include "ActiveAESyncLanding.h"
@@ -637,6 +638,16 @@ CActiveAE::~CActiveAE()
   m_settingsHandler.reset();
 
   Dispose();
+
+  // The output queue may still own both versions of a PCM packet. Release
+  // them while the source pool and any retired selection are still alive.
+  m_sinkBuffers.reset();
+  for (auto& pool : m_discardBufferPools)
+  {
+    auto* stage = dynamic_cast<CActiveAEBufferPoolResample*>(pool.get());
+    if (stage && (!stage->m_inputSamples.empty() || !stage->m_outputSamples.empty()))
+      stage->Flush();
+  }
 }
 
 void CActiveAE::Dispose()
@@ -2413,6 +2424,8 @@ void CActiveAE::SFlushStream(CActiveAEStream *stream)
 
 void CActiveAE::FlushEngine(bool discardOutput)
 {
+  if (m_pcmMix)
+    m_pcmMix->Discontinuity();
   if (m_sinkBuffers)
     m_sinkBuffers->Flush();
   if (m_vizBuffers)
@@ -3859,6 +3872,7 @@ bool CActiveAE::RunStages()
       }
 
       bool needClamp = false;
+      int programFrames = 0;
       for (it = m_streams.begin(); it != m_streams.end() && allStreamsReady; ++it)
       {
         if ((*it)->m_paused || !(*it)->m_processingBuffers)
@@ -3900,6 +3914,12 @@ bool CActiveAE::RunStages()
             const int stride = packet.bytes_per_sample * packet.config.channels / packet.planes;
             for (int plane = 0; plane < packet.planes; ++plane)
               std::memset(packet.data[plane], 0, frames * stride);
+          }
+          else if (m_pcmMix)
+          {
+            // Contributions start at frame zero. A real zero in a recording
+            // advances the filter. Padding for sync and GUI sounds do not.
+            programFrames = std::max(programFrames, queue.front()->pkt->nb_samples);
           }
 
           if (!out)
@@ -4150,10 +4170,22 @@ bool CActiveAE::RunStages()
             m_vizBuffers->Flush();
         }
 
-        // mix gui sounds
-        MixSounds(*(out->pkt));
+        CSoundPacket* alternate = nullptr;
+        if (m_pcmMix && m_mode == MODE_PCM)
+          alternate = m_pcmMix->Render(*out->pkt, std::min(programFrames, out->pkt->nb_samples),
+                                       m_internalFormat, m_sinkFormat);
+
+        // Consume each GUI sound once. Both versions include the same
+        // notifications, volume and mute, even when the output reopens.
+        MixSounds(*out->pkt, alternate);
         if (!m_sinkHasVolume || m_muted)
-          Deamplify(*(out->pkt));
+        {
+          Deamplify(*out->pkt);
+          if (alternate)
+            Deamplify(*alternate);
+        }
+        if (alternate)
+          m_pcmMix->Finish(*out);
 
         if (m_mode == MODE_TRANSCODE && m_encoder)
         {
@@ -4978,7 +5010,19 @@ CActiveAE::SyncResult CActiveAE::SyncStream(CActiveAEStream* stream)
   return sync;
 }
 
-void CActiveAE::MixSounds(CSoundPacket &dstSample)
+void CActiveAE::ReplacePcmMix(std::unique_ptr<CPcmMix> next)
+{
+  // Engine thread only. A sink can still have a reference to a queued
+  // version. It must stop using it before the pool can be collected.
+  if (m_pcmMix)
+  {
+    m_pcmMix->Revoke();
+    m_discardBufferPools.push_back(std::move(m_pcmMix));
+  }
+  m_pcmMix = std::move(next);
+}
+
+void CActiveAE::MixSounds(CSoundPacket& dstSample, CSoundPacket* alternate)
 {
   if (m_sounds_playing.empty())
     return;
@@ -5041,9 +5085,18 @@ void CActiveAE::MixSounds(CSoundPacket &dstSample)
       int nb_floats = mix_samples * dstSample.config.channels / dstSample.planes;
 #if defined(HAVE_SSE) && defined(__SSE__)
       CAEUtil::SSEMulAddArray(out, sample_buffer, volume, nb_floats);
+      if (alternate)
+        CAEUtil::SSEMulAddArray(reinterpret_cast<float*>(alternate->data[j]), sample_buffer,
+                                volume, nb_floats);
 #else
       for (int k = 0; k < nb_floats; ++k)
-        *out++ += *sample_buffer++ * volume;
+        out[k] += sample_buffer[k] * volume;
+      if (alternate)
+      {
+        auto* other = reinterpret_cast<float*>(alternate->data[j]);
+        for (int k = 0; k < nb_floats; ++k)
+          other[k] += sample_buffer[k] * volume;
+      }
 #endif
     }
 

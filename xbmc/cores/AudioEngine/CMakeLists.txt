@@ -3,6 +3,7 @@ set(SOURCES AEResampleFactory.cpp
             Encoders/AEEncoderFFmpeg.cpp
             Engines/ActiveAE/ActiveAE.cpp
             Engines/ActiveAE/ActiveAEBuffer.cpp
+            Engines/ActiveAE/ActiveAEPcmMix.cpp
             Engines/ActiveAE/ActiveAEFilter.cpp
             Engines/ActiveAE/ActiveAESink.cpp
             Engines/ActiveAE/ActiveAEStream.cpp
@@ -26,6 +27,7 @@ set(HEADERS AEResampleFactory.h
             Encoders/AEEncoderFFmpeg.h
             Engines/ActiveAE/ActiveAE.h
             Engines/ActiveAE/ActiveAEBuffer.h
+            Engines/ActiveAE/ActiveAEPcmMix.h
             Engines/ActiveAE/ActiveAEDeviceChange.h
             Engines/ActiveAE/ActiveAEFollowDisplay.h
             Engines/ActiveAE/ActiveAEKeptOutputs.h

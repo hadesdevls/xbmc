@@ -17,6 +17,7 @@
 #include "utils/log.h"
 
 #include <algorithm>
+#include <cassert>
 #include <memory>
 #include <string>
 
@@ -53,9 +54,42 @@ CSampleBuffer* CSampleBuffer::Acquire()
   return this;
 }
 
+void CSampleBuffer::PairPcm(CSampleBuffer& alternative)
+{
+  assert(!m_alternative && this != &alternative && !alternative.m_alternative);
+  m_alternative = &alternative;
+}
+
+void CSampleBuffer::TransferPcm(CSampleBuffer& to)
+{
+  assert(!to.m_alternative);
+  to.m_alternative = m_alternative;
+  m_alternative = nullptr;
+}
+
+CSoundPacket& CSampleBuffer::ForPcmWrite(uint64_t opening) const
+{
+  if (m_alternative && opening && m_alternative->pool->AllowsPcm(opening))
+  {
+    auto& other = *m_alternative->pkt;
+    if (pkt->nb_samples == other.nb_samples && pkt->planes == other.planes &&
+        pkt->config.fmt == other.config.fmt && pkt->config.sample_rate == other.config.sample_rate &&
+        pkt->config.channels == other.config.channels &&
+        pkt->config.channel_layout == other.config.channel_layout &&
+        pkt->config.bits_per_sample == other.config.bits_per_sample)
+      return other;
+  }
+  return *pkt;
+}
+
 void CSampleBuffer::Return()
 {
   refCount--;
+  if (refCount <= 0 && m_alternative)
+  {
+    m_alternative->Return();
+    m_alternative = nullptr;
+  }
   if (pool && refCount <= 0)
     pool->ReturnBuffer(this);
 }
@@ -375,6 +409,12 @@ bool CActiveAEBufferPoolResample::ResampleBuffers(std::optional<double> timestam
 
       // calculate pts for last sample in m_procSample
       int bufferedSamples = m_resampler->GetBufferedSamples();
+      // Only a one-to-one format conversion can carry the other version.
+      // Never pair across a delayed, partial, joined or rate-converted packet.
+      if (in && in->HasPcmPair() && !m_fillPackets && !bufferedSamples && start == 0 &&
+          m_resampleRatio == 1.0 && m_inputFormat.m_sampleRate == m_format.m_sampleRate &&
+          out_samples > 0 && out_samples == in->pkt->nb_samples)
+        in->TransferPcm(*m_procSample);
       m_procSample->pkt_start_offset = m_procSample->pkt->nb_samples;
       m_procSample->timestamp.reset();
       if (m_lastSamplePts)

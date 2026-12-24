@@ -54,6 +54,7 @@ public:
                                     std::span<const Plane> planes,
                                     size_t frames,
                                     size_t programFrames);
+  const Output& Destination() const { return m_output; }
   void Discontinuity();
 
 private:

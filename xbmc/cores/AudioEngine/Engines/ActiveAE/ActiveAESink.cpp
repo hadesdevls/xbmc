@@ -2253,7 +2253,14 @@ unsigned int CActiveAESink::OutputSamples(CSampleBuffer* samples)
       stopped = true;
       break;
     }
+    // A reopen may select a different output without notifying the mixer.
+    // Recheck after waiting for room, including retries and short writes.
+    uint8_t** const original = buffer;
+    if (samples->HasPcmPair() && m_requestedFormat.m_dataFormat != AE_FMT_RAW)
+      buffer = samples->ForPcmWrite(m_pcmGeneration.load(std::memory_order_acquire)).data;
     written = m_sink->AddPackets(buffer, maxFrames, totalFrames - frames);
+    // The pause history must never replay an effect on a different device.
+    buffer = original;
     if (written == 0)
     {
       CThread::Sleep(

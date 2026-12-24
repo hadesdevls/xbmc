@@ -43,6 +43,7 @@ namespace ActiveAE
 {
 
 class CActiveAESound;
+class CPcmMix;
 class CActiveAEStream;
 class CActiveAESettings;
 
@@ -565,7 +566,8 @@ protected:
 
   void ResampleSounds();
   bool ResampleSound(CActiveAESound *sound);
-  void MixSounds(CSoundPacket &dstSample);
+  void ReplacePcmMix(std::unique_ptr<CPcmMix> next);
+  void MixSounds(CSoundPacket& dstSample, CSoundPacket* alternate);
   void Deamplify(CSoundPacket &dstSample);
 
   bool CompareFormat(const AEAudioFormat& lhs, const AEAudioFormat& rhs);
@@ -683,6 +685,7 @@ protected:
 
   // buffers
   std::unique_ptr<CActiveAEBufferPoolResample> m_sinkBuffers;
+  std::unique_ptr<CPcmMix> m_pcmMix;
   std::unique_ptr<CActiveAEBufferPoolResample> m_vizBuffers;
   std::unique_ptr<CActiveAEBufferPool> m_vizBuffersInput;
   std::unique_ptr<CActiveAEBufferPool>

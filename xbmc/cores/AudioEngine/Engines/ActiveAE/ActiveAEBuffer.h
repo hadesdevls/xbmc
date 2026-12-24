@@ -52,6 +52,12 @@ class CSampleBuffer
 public:
   CSampleBuffer() = default;
   ~CSampleBuffer() = default;
+  // An optional second version, already in the device format. It travels
+  // with the original and is returned to its pool with the last reference.
+  void PairPcm(CSampleBuffer& alternative);
+  void TransferPcm(CSampleBuffer& to);
+  CSoundPacket& ForPcmWrite(uint64_t opening) const;
+  bool HasPcmPair() const { return m_alternative != nullptr; }
   CSampleBuffer *Acquire();
   void Return();
   std::unique_ptr<CSoundPacket> pkt;
@@ -64,6 +70,9 @@ public:
   bool mixTail{false}; //!< Unmixed PCM suffix at the head of a stream queue.
   double centerMixLevel;
   double surroundMixLevel; //!< Hades: of the surround channels in a downmix
+
+private:
+  CSampleBuffer* m_alternative{nullptr};
 };
 
 class CActiveAEBufferPool
@@ -80,6 +89,7 @@ public:
     return format.m_frames != 0 && HasPeriod(format);
   }
   virtual bool Create(unsigned int totaltime);
+  virtual bool AllowsPcm(uint64_t) const { return false; }
   CSampleBuffer *GetFreeBuffer();
   void ReturnBuffer(CSampleBuffer *buffer);
   AEAudioFormat m_format;
