@@ -712,6 +712,7 @@ private:
   //! two beats a second that publish them), from both publications
   KODI::UTILS::PLAYERINFO::CChangeFlash m_infoFlash;
   std::string m_playerInfoDriver; //!< the name of the DRM driver, asked once
+  std::string m_playerInfoDriverVersion; //!< its version (the NVIDIA driver's own), asked once
   //! Hades: the use and the temperature of the GPU that draws, read by a thread of their own
   //! (GPUSENSORS::CSampler: made when the dialog is first shown; what it opens is let go when the
   //! dialog closes)
