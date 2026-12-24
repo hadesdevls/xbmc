@@ -337,7 +337,20 @@ std::unique_lock<CCriticalSection> CSetting::LockForWrite()
 {
   if (m_settingsManager && m_settingsManager->IsLoadingOnCurrentThread())
     return std::unique_lock<CCriticalSection>(m_writeSection, std::defer_lock);
-  return std::unique_lock<CCriticalSection>(m_writeSection);
+  return LockWriter();
+}
+
+std::unique_lock<CCriticalSection> CSetting::LockWriter()
+{
+  std::unique_lock<CCriticalSection> lock(m_writeSection, std::try_to_lock);
+  if (!lock.owns_lock())
+  {
+    if (m_settingsManager)
+      m_settingsManager->WaitForWriter(lock);
+    else
+      lock.lock();
+  }
+  return lock;
 }
 
 template<class TSetting, typename TValue, typename TValidate>
@@ -440,7 +453,7 @@ void CSettingList::MergeDetails(const CSetting& other)
 
 bool CSettingList::Deserialize(const TiXmlNode *node, bool update /* = false */)
 {
-  std::unique_lock writer(m_writeSection);
+  const std::unique_lock writer{LockWriter()};
   std::unique_lock lock(m_critical);
 
   if (!m_definition)
@@ -1121,7 +1134,7 @@ SettingOptionsType CSettingInt::GetOptionsType() const
 
 IntegerSettingOptions CSettingInt::UpdateDynamicOptions()
 {
-  std::unique_lock writer(m_writeSection);
+  const std::unique_lock writer{LockWriter()};
   std::unique_lock lock(m_critical);
   IntegerSettingOptions options;
   if (!m_optionsFiller && (m_optionsFillerName.empty() || !m_settingsManager))
@@ -1587,7 +1600,7 @@ SettingOptionsType CSettingString::GetOptionsType() const
 
 StringSettingOptions CSettingString::UpdateDynamicOptions()
 {
-  std::unique_lock writer(m_writeSection);
+  const std::unique_lock writer{LockWriter()};
   std::unique_lock lock(m_critical);
   StringSettingOptions options;
   if (!m_optionsFiller && (m_optionsFillerName.empty() || !m_settingsManager))
