@@ -9,7 +9,9 @@ struct dvbridge_fel;
 struct dvbridge_fel *dvbridge_fel_create(const AVCodecParameters *parameters, AVRational time_base);
 void dvbridge_fel_destroy(struct dvbridge_fel *fel);
 void dvbridge_fel_reset(struct dvbridge_fel *fel);
-bool dvbridge_fel_device(struct dvbridge_fel *fel, AVBufferRef *device);
+/* picture: the base layer produced a picture in this call (after a failed open, the decoder is
+ * opened again after a number of base pictures). */
+bool dvbridge_fel_device(struct dvbridge_fel *fel, AVBufferRef *device, bool picture);
 bool dvbridge_fel_submit(struct dvbridge_fel *fel, const AVPacket *packet);
 bool dvbridge_fel_drain(struct dvbridge_fel *fel);
 /* 1: exact pair, 0: need input, 2: discard preroll, -1: missing pair / failure. */

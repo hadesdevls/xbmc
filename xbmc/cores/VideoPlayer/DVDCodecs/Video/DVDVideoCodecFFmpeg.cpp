@@ -524,8 +524,11 @@ bool CDVDVideoCodecFFmpeg::Open(CDVDStreamInfo &hints, CDVDCodecOptions &options
     if (result >= 0)
       m_dvFel = {dvbridge_fel_create(parameters, AVRational{1, AV_TIME_BASE}), dvbridge_fel_destroy};
     avcodec_parameters_free(&parameters);
+    // The video still plays: its base layer with the RPU, FEL pictures drawn without the residual
+    // and counted.
     if (!m_dvFel)
-      return false;
+      CLog::Log(LOGERROR, "DV FEL: the enhancement layer of this stream cannot be decoded (its "
+                          "setup failed); the base layer plays without it");
   }
 #endif
   return true;
@@ -544,6 +547,9 @@ void CDVDVideoCodecFFmpeg::Dispose()
   m_dvOrdinary = false;
   m_dvMissingRpu = 0;
   m_dvPresentRpu = 0;
+  m_dvLate = 0;
+  m_dvLateInRow = 0;
+  m_dvSoftware = false;
   m_dvNativeOutput = false;
 #endif
   av_frame_free(&m_pFrame);
@@ -700,9 +706,29 @@ bool CDVDVideoCodecFFmpeg::AddData(const DemuxPacket &packet)
   }
 
   int ret = avcodec_send_packet(m_pCodecContext, avpkt);
+
+  // Whether Kodi sends this packet again (false below): on EAGAIN, and on a hardware decoder
+  // without free surfaces.
+  bool sendAgain = ret == AVERROR(EAGAIN);
+  // error
+  if (ret && !sendAgain)
+  {
+    // handle VC_NOBUFFER error for hw accel
+    if (m_pHardware)
+    {
+      int result = m_pHardware->Check(m_pCodecContext);
+      if (result == VC_NOBUFFER)
+      {
+        sendAgain = true;
+      }
+    }
+  }
+
 #ifdef HAVE_DVBRIDGE
-  // Submit once, only after BL accepted the packet (Kodi retries EAGAIN).
-  if (ret == 0 && m_dvFel && !dvbridge_fel_submit(m_dvFel.get(), avpkt))
+  // Submit the enhancement layer once for each base packet the decoder took, also when it
+  // reported an error for it (it may still output a picture, which then waits for its
+  // enhancement picture); a packet that Kodi sends again is submitted then.
+  if (!sendAgain && m_dvFel && !m_dvSoftware && !dvbridge_fel_submit(m_dvFel.get(), avpkt))
     m_dvFailed = true;
 #endif
 
@@ -713,22 +739,9 @@ bool CDVDVideoCodecFFmpeg::AddData(const DemuxPacket &packet)
   av_free(avpkt);
 
   // try again
-  if (ret == AVERROR(EAGAIN))
+  if (sendAgain)
   {
     return false;
-  }
-  // error
-  else if (ret)
-  {
-    // handle VC_NOBUFFER error for hw accel
-    if (m_pHardware)
-    {
-      int result = m_pHardware->Check(m_pCodecContext);
-      if (result == VC_NOBUFFER)
-      {
-        return false;
-      }
-    }
   }
 
   m_iLastKeyframe++;
@@ -751,6 +764,15 @@ constexpr unsigned int DV_MISSING_RPU_MAX = 12;
 // Consecutive pictures with Dolby Vision metadata after which a stream that left native output
 // because the metadata was missing returns to it (2 s at 24 fps).
 constexpr unsigned int DV_RPU_BACK = 48;
+
+// Base pictures waiting for their enhancement pictures. Both layers are decoded side by side, so
+// the enhancement picture of the oldest one normally arrives within a few pictures; with this many
+// waiting it is late or missing. Each waiting picture holds a base-layer decoder surface (VAAPI
+// adds as many surfaces for dual-layer streams).
+constexpr size_t DV_EL_LATE_PENDING = 6;
+
+// Late or missing enhancement pictures in a row after which the layer is resynchronized.
+constexpr unsigned int DV_EL_LATE_RESYNC = 3;
 } // namespace
 
 void CDVDVideoCodecFFmpeg::ResyncDVEnhancement(const char* reason)
@@ -765,6 +787,7 @@ void CDVDVideoCodecFFmpeg::ResyncDVEnhancement(const char* reason)
               reason, m_dvResyncs);
   dvbridge_fel_reset(m_dvFel.get());
   m_dvFailed = false;
+  m_dvLateInRow = 0;
 }
 
 void CDVDVideoCodecFFmpeg::CheckNativeDVPicture(VideoPicture* picture)
@@ -831,16 +854,37 @@ CDVDVideoCodec::VCReturn CDVDVideoCodecFFmpeg::GetPairedPicture(VideoPicture* pV
   {
     if (m_dvFailed || dvbridge_fel_failed(m_dvFel.get()))
       ResyncDVEnhancement(dvbridge_fel_reason(m_dvFel.get()));
-    auto emit = [&]() -> VCReturn
+    // baseEnded: the base layer reached its end and the enhancement layer is drained, so nothing
+    // more can pair with a waiting base picture.
+    auto emit = [&](bool baseEnded) -> VCReturn
     {
       if (m_dvPending.empty())
         return VC_NONE;
       auto& base = m_dvPending.front();
-      if (base->doviSourcePts == AV_NOPTS_VALUE)
-        return VC_ERROR;
       AVFrame* enhancement = nullptr;
-      int result = dvbridge_fel_take(m_dvFel.get(), base->doviSourcePts,
-                                     &enhancement);
+      // A base picture without a timestamp cannot be paired, and a base layer decoded in
+      // software has no enhancement layer (it needs VAAPI): the picture goes out without it.
+      int result = m_dvSoftware || base->doviSourcePts == AV_NOPTS_VALUE
+                       ? 2
+                       : dvbridge_fel_take(m_dvFel.get(), base->doviSourcePts, &enhancement);
+      if (result == 0 && baseEnded)
+        result = 2;
+      else if (result == 0 && m_dvPending.size() >= DV_EL_LATE_PENDING)
+      {
+        // The enhancement picture of the oldest base picture is late or missing (a damaged or
+        // absent enhancement access unit, pictures that do not pair). The base picture goes out
+        // without it instead of holding decoder surfaces until the video stops; if that keeps
+        // happening, the layer is resynchronized.
+        ++m_dvLate;
+        if (++m_dvLateInRow >= DV_EL_LATE_RESYNC)
+          ResyncDVEnhancement("enhancement pictures are late or missing");
+        else if (m_dvLate <= 5 || m_dvLate % 100 == 0)
+          CLog::Log(LOGWARNING,
+                    "DV FEL: an enhancement picture is late or missing; its base picture is shown "
+                    "without it ({} so far)",
+                    m_dvLate);
+        result = 2;
+      }
       if (result < 0 && dvbridge_fel_exhausted(m_dvFel.get()))
       {
         // The enhancement layer ended before the base layer: its last pictures go out without it.
@@ -869,6 +913,7 @@ CDVDVideoCodec::VCReturn CDVDVideoCodecFFmpeg::GetPairedPicture(VideoPicture* pV
       }
       if (!result)
         return VC_NONE;
+      m_dvLateInRow = 0;
       if (m_dvWithoutLayer)
       {
         CLog::Log(LOGINFO,
@@ -891,30 +936,38 @@ CDVDVideoCodec::VCReturn CDVDVideoCodecFFmpeg::GetPairedPicture(VideoPicture* pV
       m_dvPending.pop_front();
       return VC_PICTURE;
     };
-    VCReturn paired = emit();
+    VCReturn paired = emit(false);
     if (paired != VC_NONE)
       return paired;
-    if (m_dvPending.size() >= 16)
-      return VC_ERROR;
     auto base = std::make_shared<VideoPicture>();
     base->Reset();
     VCReturn result = GetBasePicture(base.get());
-    if (m_pCodecContext->hw_frames_ctx)
+    if (result == VC_PICTURE)
+    {
+      if (!m_pCodecContext->hw_frames_ctx && !m_dvSoftware)
+      {
+        CLog::Log(LOGWARNING, "DV FEL: the base layer is decoded in software; the enhancement "
+                              "layer needs VAAPI and is not decoded");
+        m_dvSoftware = true;
+      }
+      m_dvPending.push_back(std::move(base));
+    }
+    // The base picture is kept whatever happens to the enhancement decoder: a failure only
+    // resynchronizes the layer.
+    if (m_pCodecContext->hw_frames_ctx && !m_dvSoftware)
     {
       auto* frames = reinterpret_cast<AVHWFramesContext*>(m_pCodecContext->hw_frames_ctx->data);
-      if (!dvbridge_fel_device(m_dvFel.get(), frames->device_ref))
-        return VC_ERROR;
+      if (!dvbridge_fel_device(m_dvFel.get(), frames->device_ref, result == VC_PICTURE))
+        ResyncDVEnhancement(dvbridge_fel_reason(m_dvFel.get()));
     }
-    if (result == VC_PICTURE)
-      m_dvPending.push_back(std::move(base));
     if (result == VC_EOF || (m_codecControlFlags & DVD_CODEC_CTRL_DRAIN))
-      if (!dvbridge_fel_drain(m_dvFel.get()))
-        return VC_ERROR;
-    paired = emit();
+      if (!m_dvSoftware && !dvbridge_fel_drain(m_dvFel.get()))
+        ResyncDVEnhancement(dvbridge_fel_reason(m_dvFel.get()));
+    // At the end of the base layer every waiting picture goes out, so VC_EOF only follows once
+    // none is left.
+    paired = emit(result == VC_EOF);
     if (paired != VC_NONE)
       return paired;
-    if (result == VC_EOF && !m_dvPending.empty())
-      return VC_ERROR;
     return result == VC_PICTURE ? VC_BUFFER : result;
   }
   return GetBasePicture(pVideoPicture);
@@ -1228,6 +1281,7 @@ void CDVDVideoCodecFFmpeg::Reset()
   m_dvLayerEnded = false;
   m_dvMissingRpu = 0;
   m_dvPresentRpu = 0;
+  m_dvLateInRow = 0;
 #endif
   m_started = false;
   m_startedInput = false;
