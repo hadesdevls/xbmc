@@ -369,9 +369,11 @@ const CWebSocketMessage* CWebSocket::Handle(const char* &buffer, size_t &length,
 
           delete frame;
 
-          if (msg != NULL)
-            send = true;
+          // Hades: there is nothing to say to a pong, and what came with it does not wait for more
+          if (msg == NULL)
+            continue;
 
+          send = true;
           return msg;
         }
 
