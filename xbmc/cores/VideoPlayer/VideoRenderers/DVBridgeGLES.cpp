@@ -597,7 +597,10 @@ bool CDVBridgeGLES::Initialize(bool allowSoftware)
     TimePasses(everyFrame);
   // Hades: the 3D LUT of the display, where one is set (SetLut(); Low-Latency only)
   if (m_renderer)
+  {
     dvbridge_render_set_lut(m_renderer, m_lut);
+    dvbridge_render_set_lut_half(m_renderer, m_lutHalf);
+  }
   // To measure on hardware what it saves, advancedsettings.xml can turn off the writing of the
   // bars before the reconstruction: <video><dvearlymask>false</dvearlymask></video>
   if (const auto settings = CServiceBroker::GetSettingsComponent();
@@ -2942,7 +2945,10 @@ bool CDVBridgeGLES::InitializeConversion(bool allowSoftware)
     TimePasses(everyFrame);
   // Hades: the 3D LUT of the display, where one is set (SetLut())
   if (m_renderer)
+  {
     dvbridge_render_set_lut(m_renderer, m_lut);
+    dvbridge_render_set_lut_half(m_renderer, m_lutHalf);
+  }
   if (m_renderer)
     dvbridge_render_set_chroma_edges(m_renderer, m_chromaEdges);
   UseGamutAheadSetting();
@@ -3332,13 +3338,18 @@ void CDVBridgeGLES::DropAside()
   }
 }
 
-void CDVBridgeGLES::SetLut(const dvbridge_lut* lut)
+void CDVBridgeGLES::SetLut(const dvbridge_lut* lut, bool half)
 {
-  if (lut == m_lut)
+  half = half && lut;
+  if (lut == m_lut && half == m_lutHalf)
     return;
   m_lut = lut;
+  m_lutHalf = half;
   if (m_renderer)
+  {
     dvbridge_render_set_lut(m_renderer, lut);
+    dvbridge_render_set_lut_half(m_renderer, half);
+  }
   // a picture that is asked for again is drawn again, with it or without it
   m_convertSerial = 0;
 }

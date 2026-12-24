@@ -1113,6 +1113,13 @@ bool dvbridge_lut_shader(pl_gpu gpu, pl_shader sh, const struct dvbridge_lut *lu
      * libplacebo's table takes. Nothing where the range is full and the grid uniform: the LUT alone. */
     char body[640];
     int at = 0;
+    /* Hades: the picture before the LUT, for the part of it that is drawn without it (split) */
+    const bool split = state->split > 0.0f;
+    if (split && !pl_shader_custom(sh, &(struct pl_custom_shader){
+                                           .input = PL_SHADER_SIG_COLOR, .output = PL_SHADER_SIG_COLOR,
+                                           .header = "vec4 dvbridge_no_lut;\n", .body = "dvbridge_no_lut = color;\n",
+                                           .description = "3D LUT: the picture without it"}))
+        return false;
     if (!full(lut->in))
         at += snprintf(body + at, sizeof(body) - (size_t)at,
                        "color.rgb = (vec3(%.9g) + vec3(%.9g) * color.rgb) * vec3(%.9g);\n", (double)lut->in.lo,
@@ -1144,7 +1151,16 @@ bool dvbridge_lut_shader(pl_gpu gpu, pl_shader sh, const struct dvbridge_lut *lu
                  "1.0);\n", (double)lut->out.lo, 1.0 / (double)(lut->out.hi - lut->out.lo));
     else
         snprintf(body, sizeof(body), "color.rgb = clamp(color.rgb, 0.0, 1.0);\n");
+    if (!pl_shader_custom(sh, &(struct pl_custom_shader){
+                                  .input = PL_SHADER_SIG_COLOR, .output = PL_SHADER_SIG_COLOR,
+                                  .body = body, .description = "3D LUT: its output"}))
+        return false;
+    if (!split)
+        return true;
+    struct pl_shader_var column = {.var = pl_var_float("dvbridge_lut_split"), .data = &state->split, .dynamic = true};
     return pl_shader_custom(sh, &(struct pl_custom_shader){
                                     .input = PL_SHADER_SIG_COLOR, .output = PL_SHADER_SIG_COLOR,
-                                    .body = body, .description = "3D LUT: its output"});
+                                    .body = "if(gl_FragCoord.x < dvbridge_lut_split) color = dvbridge_no_lut;\n",
+                                    .variables = &column, .num_variables = 1,
+                                    .description = "3D LUT: only on one side of the picture"});
 }

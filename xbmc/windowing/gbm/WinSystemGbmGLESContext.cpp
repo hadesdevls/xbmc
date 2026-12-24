@@ -6933,7 +6933,7 @@ int CWinSystemGbmGLESContext::RenderDVConversion(const CDVBridgeGLES::Layer& lay
   m_dvConvertBridge->SetStepLevel(stepLevel);
   // Hades: the 3D LUT of the display for what the picture goes out as (DisplayLut.h): mapped to SDR, the LUT for SDR;
   // mapped to the display as HDR10, the LUT for HDR; HDR10 not mapped (the display maps it), none
-  m_dvConvertBridge->SetLut(LutFor(ConversionLutOutput(), ConversionSdrGamut()));
+  m_dvConvertBridge->SetLut(LutFor(ConversionLutOutput(), ConversionSdrGamut()), LutHalf());
   // (Hades: the views of a 3D picture timed together, from the first to the last of the frame; with the
   // upscaler, by its own timers)
   if (KODI::UTILS::STEREO3D::TimerBegins(m_stereoRole))
@@ -7277,7 +7277,7 @@ int CWinSystemGbmGLESContext::RenderPlainMapping(const CDVBridgeGLES::Layer& lay
   else
     ConversionTimesDisjoint();
   // Hades: the 3D LUT of the display for what the picture goes out as (DisplayLut.h)
-  m_dvConvertBridge->SetLut(LutFor(ConversionLutOutput(), ConversionSdrGamut()));
+  m_dvConvertBridge->SetLut(LutFor(ConversionLutOutput(), ConversionSdrGamut()), LutHalf());
   const bool mapped =
       m_dvConvertBridge->PreparePlain(layer, plain, view, m_nWidth, m_nHeight, serial);
   LutDrawn(mapped, m_dvConvertBridge->LutApplied(), m_dvConvertBridge->LutFailed());
@@ -7683,7 +7683,8 @@ int CWinSystemGbmGLESContext::RenderUpscaled(const CDVBridgeGLES::Layer& layer,
           : LutFor(plain.sdr != DVBRIDGE_PLAIN_HDR ? DISPLAY_LUT::Output::SDR_AS_IS
                                                    : DISPLAY_LUT::Output::HDR_DISPLAY_MAPS,
                    plain.sdr_container == DVBRIDGE_PLAIN_PRIM_BT2020 ? DISPLAY_LUT::GAMUT_BT2020
-                                                                     : DISPLAY_LUT::GAMUT_BT709));
+                                                                     : DISPLAY_LUT::GAMUT_BT709),
+      LutHalf());
   const bool drawn =
       m_dvConvertBridge->PreparePlain(smoothed, plain, view, m_nWidth, m_nHeight, serial);
   LutDrawn(drawn, m_dvConvertBridge->LutApplied(), m_dvConvertBridge->LutFailed());
@@ -8050,6 +8051,17 @@ void CWinSystemGbmGLESContext::LutAskPrime()
   settings->Save();
   CLog::Log(LOGINFO, "3D LUT: the DRM PRIME decoder is turned off (videoplayer.useprimedecoder), as the user asked: "
                      "from the next video Kodi's renderer draws the videos and applies the LUT");
+}
+
+void CWinSystemGbmGLESContext::ShowLutHalf(std::chrono::milliseconds lasts)
+{
+  m_lutHalfUntil = lasts.count() > 0 ? (std::chrono::steady_clock::now() + lasts).time_since_epoch().count() : 0;
+}
+
+bool CWinSystemGbmGLESContext::LutHalf() const
+{
+  const int64_t until = m_lutHalfUntil;
+  return until && std::chrono::steady_clock::now().time_since_epoch().count() < until;
 }
 
 std::string CWinSystemGbmGLESContext::LutLine()
@@ -10819,7 +10831,8 @@ bool CWinSystemGbmGLESContext::RenderDVBridge(const CDVBridgeGLES::Layer& layer,
   // Hades: the 3D LUT of the display (DisplayLut.h): Low-Latency, which the bridge maps to the display, takes the
   // display's LUT for HDR; native Dolby Vision that the TV maps takes none (the bridge never applies one to it)
   m_dvBridge->SetLut(LutFor(m_dvBridge->LowLatency() ? DISPLAY_LUT::Output::DV_LOW_LATENCY
-                                                     : DISPLAY_LUT::Output::DV_TV_LED));
+                                                     : DISPLAY_LUT::Output::DV_TV_LED),
+                     LutHalf());
   // (Hades: a layer without residual is set aside by the bridge, which tells the log of it)
   m_dvFrame = m_dvBridge->PrepareHardware(layer, enhancement, metadata, geometry,
                                           overlayFree && direct, layerWithoutResidual,

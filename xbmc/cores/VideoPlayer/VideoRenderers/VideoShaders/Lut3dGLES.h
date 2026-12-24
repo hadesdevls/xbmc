@@ -85,6 +85,9 @@ public:
   //! picture (BaseYUV2RGBGLSLShader::CodeBits()), also where a second pass applies the LUT
   void SetCodeBits(int bits) { m_codeBits = bits; }
   bool Applied() const { return m_apply; }
+  //! To compare: the column of the window from which on it is applied, the picture left of it going without it; 0: all
+  void SetFrom(float column) { m_from = column; }
+  float From() const { return m_from; }
 
   //! Puts the shader files of the LUT into a pixel shader: its functions before main(), its call before marker (the
   //! place where the dither goes, which is put in after it); the functions of its 1D LUT first, where it has one
@@ -117,6 +120,7 @@ private:
   bool m_limited{false};
   int m_codeBits{10};
   bool m_apply{true};
+  float m_from{0.0f};
 };
 
 } // namespace GLES

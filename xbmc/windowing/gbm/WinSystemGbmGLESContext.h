@@ -586,6 +586,10 @@ public:
   //! that cannot be read, a LUT made for another kind of picture, a GPU that cannot draw it), once each. pending: the
   //! renderer is still putting its table on the GPU (Kodi's own renderer, a part in each frame): loading, not a failure
   void LutDrawn(bool drawn, bool applied, bool failed, bool pending = false);
+  //! Hades: ... to compare: the left half of the pictures goes without it for this long, and then all of them have it
+  //! again (any thread)
+  void ShowLutHalf(std::chrono::milliseconds lasts);
+  bool LutHalf() const;
   //! Hades: HDR10 mapped by its own scene, measured (videoscreen.hadeshdr10scenes,
   //! dvbridge_scene_map.h), as the setting was when the video started (any thread)
   bool SceneMappingWanted() const { return m_sceneWanted.load(std::memory_order_relaxed); }
@@ -1404,6 +1408,7 @@ private:
   };
   mutable std::mutex m_lutLock; //!< m_lutNow: decided on the render thread, read by the player information
   LutDecision m_lutNow;
+  std::atomic<int64_t> m_lutHalfUntil{0}; //!< ShowLutHalf(): the steady clock's
   std::string m_lutTold;
   std::set<std::string> m_lutNoticed;
   //! the user was asked to turn the DRM PRIME decoder off for the LUT, in this run of Kodi (LutAskPrime())

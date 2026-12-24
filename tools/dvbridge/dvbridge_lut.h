@@ -128,12 +128,14 @@ struct dvbridge_lut {
 /*
  * Hades: what the bridge keeps on the GPU for a LUT, the caller's (one for each renderer): the object of its 3D table
  * (libplacebo's), and the texture of its 1D LUT with the signature of the LUT it holds. All zero: none yet;
- * dvbridge_lut_state_destroy() lets them go.
+ * dvbridge_lut_state_destroy() lets them go. split: to compare, the pixels of the target left of this column (as
+ * gl_FragCoord.x has it) are drawn without the LUT; 0 (the default): none, and the shader is the one without it.
  */
 struct dvbridge_lut_state {
     pl_shader_obj table;
     pl_tex curve;
     uint64_t curve_signature;
+    float split;
 };
 void dvbridge_lut_state_destroy(pl_gpu gpu, struct dvbridge_lut_state *state);
 

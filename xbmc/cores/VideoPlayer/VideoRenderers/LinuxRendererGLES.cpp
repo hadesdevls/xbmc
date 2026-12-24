@@ -2123,6 +2123,7 @@ void CLinuxRendererGLES::Lut3dTake()
     CLog::Log(LOGDEBUG, "3D LUT: the shaders of Kodi's renderer are made again {} it", want ? "with" : "without");
   }
   m_lut3d.SetSignal(!m_fullRange, want);
+  m_lut3d.SetFrom(window->LutHalf() ? 0.5f * (m_destRect.x1 + m_destRect.x2) : 0.0f);
 }
 
 void CLinuxRendererGLES::Lut3dDrawn()
@@ -4340,7 +4341,7 @@ bool CLinuxRendererGLES::RepeatKeyOf(int index, KODI::REPEAT::RepeatKey& key)
   key.inputs.Add(m_fullRange).Add(m_toneMap).Add(m_passthroughHDR).Add(m_sdrWide);
   key.inputs.Add(static_cast<int>(m_intermediateFormat)).Add(m_fbo.fbo.Texture());
 #ifdef HAVE_DVBRIDGE
-  key.inputs.Add(m_lut3dOf).Add(m_lut3dSig).Add(m_lut3dShaders).Add(m_lut3d.Valid());
+  key.inputs.Add(m_lut3dOf).Add(m_lut3dSig).Add(m_lut3dShaders).Add(m_lut3d.Valid()).Add(m_lut3d.From());
   // Hades: ... and what it has besides (PictureExtras.h)
   key.inputs.Add(m_bandsOn).Add(m_sharpTarget).Add(m_sharpTarget ? m_sharpness : 0.0f).Add(m_sharpLink).Add(m_stretch);
 #endif

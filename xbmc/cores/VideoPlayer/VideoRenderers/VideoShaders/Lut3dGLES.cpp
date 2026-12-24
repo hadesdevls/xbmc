@@ -204,7 +204,7 @@ void CLut3dGLES::Bind(const Handles& handles) const
   // (the limited range of the output as CConvertMatrix::GetYuvMat() makes it)
   const KODI::UTILS::LIMITED_RANGE::Range range = m_limited ? KODI::UTILS::LIMITED_RANGE::Of(m_codeBits)
                                                             : KODI::UTILS::LIMITED_RANGE::Range{1.0f, 0.0f};
-  glUniform3f(handles.signal, range.scale, range.black, m_apply && Valid() ? 1.0f : 0.0f);
+  glUniform4f(handles.signal, range.scale, range.black, m_apply && Valid() ? 1.0f : 0.0f, m_from);
   if (handles.curveTable >= 0)
   {
     glActiveTexture(GL_TEXTURE0 + CURVE_UNIT);

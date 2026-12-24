@@ -285,6 +285,8 @@ void dvbridge_render_set_lut(struct dvbridge_renderer *renderer, const struct dv
 bool dvbridge_render_lut_applied(const struct dvbridge_renderer *renderer);
 /* ... a render with it failed on this GPU: the pictures are drawn without it */
 bool dvbridge_render_lut_failed(const struct dvbridge_renderer *renderer);
+/* ... to compare: the left half of each picture drawn without it. false (the default): all of it with the LUT */
+void dvbridge_render_set_lut_half(struct dvbridge_renderer *renderer, bool half);
 bool dvbridge_render_plain(struct dvbridge_renderer *renderer, const struct pl_frame *source,
                           const struct dvbridge_plain *plain, struct dvbridge_view view,
                           int width, int height);

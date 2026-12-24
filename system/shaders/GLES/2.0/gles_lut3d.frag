@@ -21,9 +21,10 @@ uniform highp vec2 m_lut3dIn;
 uniform highp vec4 m_lut3dShaper;
 // the output range of the LUT back to full: scale, offset
 uniform highp vec2 m_lut3dOut;
-// the range of the picture's signal (full: 1, 0; limited: utils/LimitedRange.h), and whether the LUT is applied
-// (0: a picture drawn elsewhere than into the window)
-uniform highp vec3 m_lut3dSignal;
+// the range of the picture's signal (full: 1, 0; limited: utils/LimitedRange.h), whether the LUT is applied
+// (0: a picture drawn elsewhere than into the window), and, to compare, the column of the window left of which it is
+// not (0: it is on all of the picture)
+uniform highp vec4 m_lut3dSignal;
 
 // the value of the LUT at grid point i (integers)
 highp vec3 KodiLut3dAt(highp vec3 i)
@@ -37,7 +38,7 @@ highp vec3 KodiLut3dAt(highp vec3 i)
 
 highp vec3 KodiLut3d(highp vec3 signal)
 {
-  if (m_lut3dSignal.z < 0.5)
+  if (m_lut3dSignal.z < 0.5 || gl_FragCoord.x < m_lut3dSignal.w)
     return signal;
   // the signal in full range within [0, 1], to the input range of the LUT; an output of limited range carries what is
   // below its black and above its white (to 0 and 1023 of 1023), which goes on beside the LUT, as far from its black and

@@ -115,7 +115,7 @@ struct reuse_key {
     int step, base_transfer, gui_level, gamut_asked;
     bool el_known, flip, early, legacy, mmr, identity_off, all_rows, ipt_wanted, source_wanted,
         compute, ipt_compute, serializer, tunnel, low_latency, ll_pattern, ll_curve_failed,
-        trim_failed, lut_failed, gamut_fine_failed;
+        trim_failed, lut_failed, lut_half, gamut_fine_failed;
     uintptr_t lut;
     uint64_t lut_signature;
     struct dvbridge_hdr10_mapping ll_mapping;
@@ -396,6 +396,7 @@ struct dvbridge_renderer {
     const struct dvbridge_lut *lut;
     struct dvbridge_lut_state lut_state;
     bool lut_tried, lut_applied, lut_failed;
+    bool lut_half; /* the left half of the picture without it (dvbridge_render_set_lut_half()) */
     /* Hades: the edges of the chroma cleaned (dvbridge_render_set_chroma_edges()), and the filter that does it */
     bool chroma_edges;
     struct pl_filter_config chroma_filter;
@@ -1865,6 +1866,7 @@ static bool reuse_key_of(const struct dvbridge_renderer *r, const struct pl_fram
     k->ll_curve_failed = r->ll_curve_failed;
     k->trim_failed = r->trim_failed;
     k->lut_failed = r->lut_failed;
+    k->lut_half = r->lut && r->lut_half;
     k->gamut_fine_failed = r->gamut_fine_failed;
     k->lut = (uintptr_t)r->lut;
     k->lut_signature = r->lut ? r->lut->pl.signature : 0;
@@ -2593,6 +2595,7 @@ static bool render(struct dvbridge_renderer *r, const struct pl_frame *source,
     r->lut_tried = mask.low_latency && r->lut && !r->lut_failed;
     mask.lut = r->lut_tried ? r->lut : NULL;
     mask.lut_state = &r->lut_state;
+    r->lut_state.split = r->lut_half ? (float)geometry.x + 0.5f * (float)geometry.width : 0.0f;
     /* Only a picture that is not scaled is one shader from its planes to the target. */
     mask.early_mask = early && !mask.pattern && dvbridge_geometry_whole(&geometry) &&
                       geometry.source_width == 3840 && geometry.source_height == 2160 &&
@@ -3899,6 +3902,12 @@ void dvbridge_render_set_chroma_edges(struct dvbridge_renderer *r, bool on)
     }
 }
 
+void dvbridge_render_set_lut_half(struct dvbridge_renderer *r, bool half)
+{
+    if (r)
+        r->lut_half = half;
+}
+
 bool dvbridge_render_lut_applied(const struct dvbridge_renderer *r)
 {
     return r && r->lut_applied;
@@ -4293,6 +4302,7 @@ static bool render_hdr10(struct dvbridge_renderer *r, const struct pl_frame *sou
     r->lut_tried = !tunnel && r->lut && !r->lut_failed;
     const struct dvbridge_lut *lut = r->lut_tried ? r->lut : NULL;
     const uint64_t lut_sig = lut ? 0x0000000000004c00ULL : 0;
+    r->lut_state.split = r->lut_half ? target.crop.x0 + 0.5f * (target.crop.x1 - target.crop.x0) : 0.0f;
     struct picture_clamp clamped = {.codes = codes, .levels = 1023.0f, .lut = lut, .lut_state = &r->lut_state};
     const struct pl_hook hook = {
         .stages = PL_HOOK_OUTPUT, .input = PL_HOOK_SIG_COLOR, .priv = &clamped,
@@ -4937,6 +4947,7 @@ bool dvbridge_render_reference(struct dvbridge_renderer *ref, const struct dvbri
     if (ref->lut != main->lut)
         dvbridge_render_set_lut(ref, main->lut);
     ref->lut_failed = main->lut_failed;
+    ref->lut_half = main->lut_half;
     /* (and the gamut table of its mapping, which changes the picture on purpose) */
     ref->gamut_asked = main->gamut_asked;
     ref->gamut_fine_failed = main->gamut_fine_failed;
