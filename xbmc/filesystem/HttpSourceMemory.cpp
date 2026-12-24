@@ -9,11 +9,15 @@
 #include "HttpSourceMemory.h"
 
 #include "HttpAddress.h"
+#include "utils/Digest.h"
 
 #include <algorithm>
+#include <atomic>
 #include <cctype>
 #include <deque>
+#include <exception>
 #include <mutex>
+#include <random>
 
 using namespace XFILE;
 
@@ -24,7 +28,13 @@ std::deque<CHttpSourceMemory::Redirect> g_redirects; // newest last
 std::deque<CHttpSourceMemory::Redirect> g_direct; // reached as they are, newest last
 std::deque<std::string> g_discImages;
 std::deque<std::string> g_oneConnection;
-std::deque<std::pair<std::string, std::string>> g_credentials; // address (Key()), it whole; newest last
+struct KeptCredentials
+{
+  std::string address; //!< as Key() keeps it
+  std::string fingerprint; //!< of its credentials (CHttpSourceMemory::Fingerprint())
+  std::string url; //!< it whole, with its credentials
+};
+std::deque<KeptCredentials> g_credentials; // newest last
 
 bool EqualsNoCase(std::string_view a, std::string_view b)
 {
@@ -80,7 +90,8 @@ std::string CHttpSourceMemory::ShortForLog(std::string_view url)
 
 void CHttpSourceMemory::RememberRedirect(const std::string& origin,
                                          const std::string& target,
-                                         const std::string& mimeType)
+                                         const std::string& mimeType,
+                                         const std::string& fingerprint)
 {
   if (origin.empty() || target.empty())
     return;
@@ -89,37 +100,58 @@ void CHttpSourceMemory::RememberRedirect(const std::string& origin,
   if (from == to)
     return;
   std::lock_guard lock(g_lock);
-  std::erase_if(g_redirects, [&](const Redirect& r) { return r.origin == from && r.target == to; });
-  g_redirects.push_back({from, to, mimeType, std::chrono::steady_clock::now()});
+  std::erase_if(g_redirects, [&](const Redirect& r)
+                { return r.origin == from && r.target == to && r.fingerprint == fingerprint; });
+  g_redirects.push_back({from, to, mimeType, fingerprint, std::chrono::steady_clock::now()});
   Bound(g_redirects, MAX_REDIRECTS);
 }
 
-void CHttpSourceMemory::RememberDirect(const std::string& url, const std::string& mimeType)
+void CHttpSourceMemory::RememberDirect(const std::string& url,
+                                       const std::string& mimeType,
+                                       const std::string& fingerprint)
 {
   if (url.empty())
     return;
   const std::string key = Key(url);
   std::lock_guard lock(g_lock);
-  std::erase_if(g_direct, [&](const Redirect& r) { return r.origin == key; });
-  g_direct.push_back({key, key, mimeType, std::chrono::steady_clock::now()});
+  std::erase_if(g_direct,
+                [&](const Redirect& r) { return r.origin == key && r.fingerprint == fingerprint; });
+  g_direct.push_back({key, key, mimeType, fingerprint, std::chrono::steady_clock::now()});
   Bound(g_direct, MAX_DIRECT);
 }
 
 std::optional<CHttpSourceMemory::Redirect> CHttpSourceMemory::FindByTarget(
-    const std::string& target)
+    const std::string& target, const std::string& fingerprint)
 {
   const std::string key = Key(target);
   std::lock_guard lock(g_lock);
+  const Redirect* latest = nullptr;
   for (auto it = g_redirects.rbegin(); it != g_redirects.rend(); ++it)
   {
-    if (it->target == key)
-      return *it;
+    if (it->target != key)
+      continue;
+    // a request with credentials: a redirect asked with the same
+    if (!fingerprint.empty())
+    {
+      if (it->fingerprint == fingerprint)
+        return *it;
+      continue;
+    }
+    // without: the latest, if no redirect asked with other credentials ended here too
+    if (!latest)
+      latest = &*it;
+    else if (it->fingerprint != latest->fingerprint)
+      return std::nullopt;
   }
-  return std::nullopt;
+  if (!latest)
+    return std::nullopt;
+  return *latest;
 }
 
 std::optional<CHttpSourceMemory::Redirect> CHttpSourceMemory::FindByOrigin(
-    const std::string& origin, std::chrono::steady_clock::duration maxAge)
+    const std::string& origin,
+    std::chrono::steady_clock::duration maxAge,
+    const std::string& fingerprint)
 {
   const std::string key = Key(origin);
   const auto now = std::chrono::steady_clock::now();
@@ -130,7 +162,7 @@ std::optional<CHttpSourceMemory::Redirect> CHttpSourceMemory::FindByOrigin(
   {
     for (auto it = list->rbegin(); it != list->rend(); ++it)
     {
-      if (it->origin == key)
+      if (it->origin == key && it->fingerprint == fingerprint)
       {
         if (!latest || it->at > latest->at)
           latest = &*it;
@@ -144,9 +176,11 @@ std::optional<CHttpSourceMemory::Redirect> CHttpSourceMemory::FindByOrigin(
 }
 
 std::optional<CHttpSourceMemory::Redirect> CHttpSourceMemory::FindRecentRedirect(
-    const std::string& origin, std::chrono::steady_clock::duration maxAge)
+    const std::string& origin,
+    std::chrono::steady_clock::duration maxAge,
+    const std::string& fingerprint)
 {
-  auto latest = FindByOrigin(origin, maxAge);
+  auto latest = FindByOrigin(origin, maxAge, fingerprint);
   // (an address reached as it is has itself as its target)
   if (latest.has_value() && latest->target == latest->origin)
     return std::nullopt;
@@ -229,26 +263,60 @@ bool CHttpSourceMemory::AllowsOneConnectionFor(const std::string& url)
   return !target.empty() && AllowsOneConnection(hostOf(target));
 }
 
-void CHttpSourceMemory::RememberCredentials(const std::string& address, const std::string& url)
+void CHttpSourceMemory::RememberCredentials(const std::string& address,
+                                            const std::string& fingerprint,
+                                            const std::string& url)
 {
-  if (address.empty() || url.empty())
+  if (address.empty() || fingerprint.empty() || url.empty())
     return;
   const std::string key = Key(address);
   std::lock_guard lock(g_lock);
-  std::erase_if(g_credentials, [&](const auto& kept) { return kept.first == key; });
-  g_credentials.emplace_back(key, url);
+  std::erase_if(g_credentials, [&](const KeptCredentials& kept)
+                { return kept.address == key && kept.fingerprint == fingerprint; });
+  g_credentials.push_back({key, fingerprint, url});
   Bound(g_credentials, MAX_CREDENTIALS);
 }
 
-std::optional<std::string> CHttpSourceMemory::FindCredentials(const std::string& address)
+std::optional<std::string> CHttpSourceMemory::FindCredentials(const std::string& address,
+                                                              const std::string& fingerprint)
 {
+  if (fingerprint.empty())
+    return std::nullopt;
   const std::string key = Key(address);
   std::lock_guard lock(g_lock);
   const auto kept =
-      std::ranges::find_if(g_credentials, [&](const auto& c) { return c.first == key; });
+      std::ranges::find_if(g_credentials, [&](const KeptCredentials& c)
+                           { return c.address == key && c.fingerprint == fingerprint; });
   if (kept == g_credentials.end())
     return std::nullopt;
-  return kept->second;
+  return kept->url;
+}
+
+std::string CHttpSourceMemory::Fingerprint(std::string_view credentials)
+{
+  if (credentials.empty())
+    return {};
+  try
+  {
+    // a key of this run of Kodi first: the fingerprint means nothing outside it
+    static const std::string key = []
+    {
+      std::random_device random;
+      std::string bytes(32, '\0');
+      for (char& byte : bytes)
+        byte = static_cast<char>(random() & 0xff);
+      return bytes;
+    }();
+    std::string data{key};
+    data += credentials;
+    return KODI::UTILITY::CDigest::Calculate(KODI::UTILITY::CDigest::Type::SHA256, data);
+  }
+  catch (const std::exception&)
+  {
+    // no key or no digest: a fingerprint no other request has, so that nothing is shared
+    static std::atomic<unsigned long> unique{0};
+    return "unique-" + std::to_string(++unique);
+  }
 }
 
 bool CHttpSourceMemory::IsDiscImageMimeType(std::string_view mimeType)
@@ -274,6 +342,7 @@ void CHttpSourceMemory::Clear()
 {
   std::lock_guard lock(g_lock);
   g_redirects.clear();
+  g_direct.clear();
   g_discImages.clear();
   g_oneConnection.clear();
   g_credentials.clear();
