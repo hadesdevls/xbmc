@@ -677,7 +677,7 @@
 					</include>
 					<include content="HadesPanelRowFlash">
 						<param name="name" value="$ADDON[skin.estuary 51807]"/>
-						<param name="value" value="$INFO[Window(Home).Property(hades.video.size)]$INFO[Player.Process(videoscantype)]$INFO[Player.Process(videofps),$COMMA , fps]$INFO[VideoPlayer.VideoResolution, (,$VAR[VideoResolutionTypeVar])]"/>
+						<param name="value" value="$INFO[Window(Home).Property(hades.video.size)]$INFO[Player.Process(videoscantype)]$INFO[Player.Process(videofps),$COMMA , fps]$INFO[VideoPlayer.VideoResolution, (]$VAR[VideoResolutionTypeVar, ,)]"/>
 						<param name="visible" value="!String.IsEmpty(Window(Home).Property(hades.video.size))"/>
 						<param name="flash" value="video.size"/>
 						<param name="font" value="HadesPanel"/>
@@ -2879,7 +2879,7 @@
 					</include>
 					<include content="HadesSpeaker">
 						<param name="x" value="58"/>
-						<param name="y" value="154"/>
+						<param name="y" value="164"/>
 						<param name="id" value="LFE"/>
 						<param name="label" value="LFE"/>
 					</include>
@@ -2916,7 +2916,7 @@
 					</include>
 					<include content="HadesSpeaker">
 						<param name="x" value="58"/>
-						<param name="y" value="230"/>
+						<param name="y" value="250"/>
 						<param name="id" value="SL"/>
 						<param name="label" value="SL"/>
 					</include>
@@ -2956,7 +2956,7 @@
 					</include>
 					<include content="HadesSpeaker">
 						<param name="x" value="502"/>
-						<param name="y" value="230"/>
+						<param name="y" value="250"/>
 						<param name="id" value="SR"/>
 						<param name="label" value="SR"/>
 					</include>
