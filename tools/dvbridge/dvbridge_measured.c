@@ -47,6 +47,7 @@ struct dvbridge_measured {
     struct scene scene;
     struct dvbridge_measured_l1 sent;
     bool late_cut; /* a cut among pictures not taken: the next picture taken refreshes the scene */
+    bool given_cut; /* the next picture that goes into a scene starts one (dvbridge_measured_take_cut()) */
     /* the grid differences of the last pictures (not of flashes), for the median that tells motion */
     float changes[12];
     unsigned changes_n, changes_at;
@@ -305,7 +306,10 @@ static bool step(struct dvbridge_measured *m, unsigned i)
 {
     const struct dvbridge_measured_picture *p = &m->kept[i];
     const struct dvbridge_measured_picture *next = i + 1 < m->count ? &m->kept[i + 1] : NULL;
-    bool cut = !m->started, flash = false;
+    /* (a cut given by the caller: the picture before may be of long ago, so its difference is no motion) */
+    const bool given = m->given_cut;
+    m->given_cut = false;
+    bool cut = !m->started || given, flash = false;
     float d = 0;
     if (!cut) {
         d = mad(p->grid, m->last_grid);
@@ -353,7 +357,7 @@ static bool step(struct dvbridge_measured *m, unsigned i)
     }
     if (!flash) {
         memcpy(m->last_grid, p->grid, sizeof(m->last_grid));
-        if (m->started) {
+        if (m->started && !given) {
             m->changes[m->changes_at] = d;
             m->changes_at = (m->changes_at + 1) % 12;
             if (m->changes_n < 12)
@@ -383,6 +387,17 @@ bool dvbridge_measured_take(struct dvbridge_measured *m, double pts, struct dvbr
     if (m->sent.measured)
         m->late_cut = false;
     return found && m->sent.measured;
+}
+
+bool dvbridge_measured_take_cut(struct dvbridge_measured *m, double pts, struct dvbridge_measured_l1 *l1)
+{
+    if (!m || !l1)
+        return false;
+    /* (the pictures before it go into the scene before, as dvbridge_measured_take() would put them) */
+    while (m->count && m->kept[0].pts < pts - 1e-6 * fabs(pts) - 1e-9)
+        m->late_cut = step(m, 0) || m->late_cut;
+    m->given_cut = true;
+    return dvbridge_measured_take(m, pts, l1);
 }
 
 static double pq(double nits)
@@ -435,6 +450,26 @@ bool dvbridge_measured_apply(struct AVDOVIMetadata *m, size_t size, const struct
     level5->l5.right_offset = (uint16_t)l1->area[1];
     level5->l5.top_offset = (uint16_t)l1->area[2];
     level5->l5.bottom_offset = (uint16_t)l1->area[3];
+    av_dovi_get_color(m)->scene_refresh_flag = l1->refresh;
+    return true;
+}
+
+bool dvbridge_measured_apply_level1(struct AVDOVIMetadata *m, size_t size, const struct dvbridge_measured_l1 *l1)
+{
+    if (!m || !l1 || size < sizeof(*m) || m->num_ext_blocks < 0 || m->num_ext_blocks > AV_DOVI_MAX_EXT_BLOCKS ||
+        (m->num_ext_blocks && m->ext_block_offset + (size_t)m->num_ext_blocks * m->ext_block_size > size) ||
+        m->color_offset + sizeof(AVDOVIColorMetadata) > size || l1->min_pq > l1->max_pq || l1->max_pq > 4095 ||
+        l1->avg_pq > 4095)
+        return false;
+    AVDOVIDmData *level1 = NULL;
+    for (int i = 0; i < m->num_ext_blocks && !level1; ++i)
+        if (av_dovi_get_ext(m, i)->level == 1)
+            level1 = av_dovi_get_ext(m, i);
+    if (!level1)
+        return false;
+    level1->l1.min_pq = (uint16_t)l1->min_pq;
+    level1->l1.max_pq = (uint16_t)l1->max_pq;
+    level1->l1.avg_pq = (uint16_t)l1->avg_pq;
     av_dovi_get_color(m)->scene_refresh_flag = l1->refresh;
     return true;
 }

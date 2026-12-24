@@ -105,6 +105,11 @@ void dvbridge_measured_add(struct dvbridge_measured *m, const struct dvbridge_me
  * them refreshes the scene on this picture (a cut found late). false: it was not measured; *l1 then holds what
  * was sent last (measured false when nothing was), with a refresh only for such a cut. */
 bool dvbridge_measured_take(struct dvbridge_measured *m, double pts, struct dvbridge_measured_l1 *l1);
+/* The same where the caller knows that the picture of pts starts a scene (HDR10+ sent as Dolby Vision, at a cut of
+ * its HDR10+ metadata or where the measurement takes over from them: CDVHdr10PlusFill): it starts one, whatever the
+ * measurement says, and the pictures given before it and not taken go into the scene before. Where it was not
+ * measured in time, the cut is the next picture's that goes into a scene (it, measured late, or the next one). */
+bool dvbridge_measured_take_cut(struct dvbridge_measured *m, double pts, struct dvbridge_measured_l1 *l1);
 /* The block columns that the next measurements are to be made over: those of the active area known now, all
  * of them before any is known */
 void dvbridge_measured_window(const struct dvbridge_measured *m, int blocks_w, int window[2]);
@@ -121,6 +126,11 @@ struct AVDOVIMetadata *dvbridge_measured_placeholder(const struct AVMasteringDis
 /* The metadata of a picture made from those, as it is presented: its level 1 block, its scene refresh and its level
  * 5 block (added, or replaced) from l1. false: they cannot take it (no level 1 block, no room). */
 bool dvbridge_measured_apply(struct AVDOVIMetadata *metadata, size_t size, const struct dvbridge_measured_l1 *l1);
+/* The same with the level 1 block and the scene refresh only: a level 5 block is left as the metadata have it, or
+ * none (HDR10+ sent as Dolby Vision, whose metadata of its own carry none: the active area does not change with the
+ * source of a scene's level 1) */
+bool dvbridge_measured_apply_level1(struct AVDOVIMetadata *metadata, size_t size,
+                                    const struct dvbridge_measured_l1 *l1);
 
 #ifdef __cplusplus
 }
