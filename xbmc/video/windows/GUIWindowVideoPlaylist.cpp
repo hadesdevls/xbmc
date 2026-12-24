@@ -306,6 +306,7 @@ bool CGUIWindowVideoPlaylist::MoveCurrentPlayListItem(int iItem,
 
 void CGUIWindowVideoPlaylist::ClearPlayList()
 {
+  DiscardVideoUpdates();
   ClearFileItems();
   CServiceBroker::GetPlaylistPlayer().ClearPlaylist(PLAYLIST::Id::TYPE_VIDEO);
   if (CServiceBroker::GetPlaylistPlayer().GetCurrentPlaylist() == PLAYLIST::Id::TYPE_VIDEO)

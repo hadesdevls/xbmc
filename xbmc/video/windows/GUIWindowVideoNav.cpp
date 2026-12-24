@@ -393,8 +393,7 @@ void CGUIWindowVideoNav::SelectDefaultItem()
 
 bool CGUIWindowVideoNav::GetDirectory(const std::string &strDirectory, CFileItemList &items)
 {
-  if (m_thumbLoader.IsLoading())
-    m_thumbLoader.StopThread();
+  StopVideoLoader();
 
   items.ClearArt();
   items.ClearProperties();

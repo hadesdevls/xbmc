@@ -155,3 +155,6 @@ constexpr const int GUI_MSG_PLAYBACK_SPEED_CHANGED = GUI_MSG_USER + 50;
 
 // Resume the video folder after the window has opened. Parameter 1 identifies this return.
 constexpr const int GUI_MSG_RETURN_TO_VIDEO_SHARE = GUI_MSG_USER + 51;
+
+// The video list can apply its pending updates. Parameter 1 identifies the batch.
+constexpr const int GUI_MSG_VIDEO_ITEMS_READY = GUI_MSG_USER + 52;

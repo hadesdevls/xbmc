@@ -8,11 +8,16 @@
 
 #pragma once
 
+#include "guilib/GUIMessage.h"
 #include "messaging/ApplicationMessenger.h"
 #include "playlists/PlayListTypes.h"
 #include "video/VideoDatabase.h"
 #include "video/VideoThumbLoader.h"
 #include "windows/GUIMediaWindow.h"
+
+#include <cstdint>
+#include <list>
+#include <optional>
 
 class CGUIWindowVideoBase : public CGUIMediaWindow, public IBackgroundLoaderObserver
 {
@@ -140,6 +145,9 @@ protected:
   CGUIDialogProgress* m_dlgProgress;
   CVideoDatabase m_database;
 
+  void StopVideoLoader();
+  void DiscardVideoUpdates();
+
   CVideoThumbLoader m_thumbLoader;
   bool m_restartThumbLoader{false}; //!< stopped for playback, restarted if the window stays active
   KODI::MESSAGING::ThreadMessageCallback m_restartThumbLoaderCallback{
@@ -147,6 +155,20 @@ protected:
   bool m_stackingAvailable;
 
 private:
+  struct VideoUpdates
+  {
+    VideoUpdates(CBackgroundInfoLoader& loader, int window, unsigned int profileGeneration);
+
+    const int64_t id;
+    const unsigned int profile;
+    CBackgroundInfoLoader::CListHold hold;
+    std::list<CGUIMessage> messages;
+  };
+
+  void UpdateVideoItem(CGUIMessage& message);
+  void ApplyVideoUpdates(CGUIMessage* first = nullptr);
+  std::optional<VideoUpdates> m_videoUpdates;
+
   void RestartThumbLoader();
 
   enum class ShowInfoResult
