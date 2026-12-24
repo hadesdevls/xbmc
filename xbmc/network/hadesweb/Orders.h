@@ -186,13 +186,15 @@ struct Rule
   Needs needs;
   int32_t least{0};
   int32_t most{0};
-  bool takes{false}; //!< what was uploaded before goes with it
+  uint32_t takes{0}; //!< what was uploaded before goes with it, of so many bytes at most; 0: nothing does
 };
 
 inline constexpr size_t MOST_TEXT = 2048;
 inline constexpr size_t MOST_NAME_OF = 80; //!< bytes of a name (Arg::NAMED)
 inline constexpr size_t MOST_PIECE = 32 * 1024;
-inline constexpr size_t MOST_UPLOAD = 2 * 1024 * 1024;
+inline constexpr uint32_t MOST_FILE = 2 * 1024 * 1024; //!< of the text of subtitles, profiles, filters...
+inline constexpr uint32_t MOST_LUT = 16 * 1024 * 1024; //!< ... of a calibration (a .cube of 65 points a side is of 7 to 11 MB)
+inline constexpr uint32_t MOST_UPLOAD = MOST_LUT; //!< ... of any file
 inline constexpr int32_t DAY = 24 * 60 * 60;
 inline constexpr int32_t MOST_DELAY = 60 * 1000; //!< ms, of the sound and of the subtitles
 
@@ -235,7 +237,7 @@ inline constexpr std::array RULES{
     Rule{Op::SUBTITLE_DELAY, Level::REMOTE, Arg::NUMBER, Needs::NOTHING, -MOST_DELAY, MOST_DELAY},
     Rule{Op::SUBTITLE_SEARCH, Level::REMOTE, Arg::NONE, Needs::NOTHING},
     Rule{Op::SUBTITLE_TAKE, Level::REMOTE, Arg::NUMBER, Needs::NOTHING, 0, 199},
-    Rule{Op::SUBTITLE_ADD, Level::PICTURE, Arg::NAMED, Needs::NOTHING, 0, 0, true},
+    Rule{Op::SUBTITLE_ADD, Level::PICTURE, Arg::NAMED, Needs::NOTHING, 0, 0, MOST_FILE},
     Rule{Op::SLEEP, Level::REMOTE, Arg::NUMBER, Needs::NOTHING, -2, 600},
     Rule{Op::REST, Level::REMOTE, Arg::NUMBER, Needs::NOTHING, 1, 2},
     Rule{Op::RESTART, Level::ADMINISTER, Arg::NUMBER, Needs::NOTHING, 1, 2},
@@ -264,7 +266,7 @@ inline constexpr std::array RULES{
     Rule{Op::PATTERN, Level::PICTURE, Arg::NUMBER, Needs::NOTHING, 0, 4},
     Rule{Op::PROFILES, Level::PICTURE, Arg::NONE, Needs::NOTHING},
     Rule{Op::PROFILES_OUT, Level::PICTURE, Arg::NONE, Needs::NOTHING},
-    Rule{Op::PROFILES_IN, Level::PICTURE, Arg::NONE, Needs::NOTHING, 0, 0, true},
+    Rule{Op::PROFILES_IN, Level::PICTURE, Arg::NONE, Needs::NOTHING, 0, 0, MOST_FILE},
     Rule{Op::RULE_MOVE, Level::PICTURE, Arg::NUMBER, Needs::NOTHING, -16, 16},
     Rule{Op::RULE_OUT, Level::PICTURE, Arg::NUMBER, Needs::NOTHING, 1, 16},
     Rule{Op::SIGNAL, Level::PICTURE, Arg::NONE, Needs::NOTHING},
@@ -273,7 +275,7 @@ inline constexpr std::array RULES{
 
     Rule{Op::EQUALIZER, Level::PICTURE, Arg::NONE, Needs::NOTHING},
     Rule{Op::EQUALIZER_ON, Level::PICTURE, Arg::NUMBER, Needs::NOTHING, 0, 1},
-    Rule{Op::EQUALIZER_IN, Level::PICTURE, Arg::NAMED, Needs::NOTHING, 0, 0, true},
+    Rule{Op::EQUALIZER_IN, Level::PICTURE, Arg::NAMED, Needs::NOTHING, 0, 0, MOST_FILE},
     Rule{Op::EQUALIZER_UNDO, Level::PICTURE, Arg::NONE, Needs::NOTHING},
     Rule{Op::EQUALIZER_OWN, Level::PICTURE, Arg::NAMED, Needs::NOTHING},
     Rule{Op::SPEAKER, Level::PICTURE, Arg::NUMBER, Needs::NOTHING, 0, 15},
@@ -294,7 +296,7 @@ inline constexpr std::array RULES{
 
     Rule{Op::MOMENTS, Level::PICTURE, Arg::NONE, Needs::NOTHING},
     Rule{Op::MOMENT, Level::PICTURE, Arg::NUMBER, Needs::NOTHING, 1, INT32_MAX},
-    Rule{Op::MOMENT_SAVE, Level::PICTURE, Arg::NAMED, Needs::NOTHING, 0, 0, true},
+    Rule{Op::MOMENT_SAVE, Level::PICTURE, Arg::NAMED, Needs::NOTHING, 0, 0, MOST_FILE},
     Rule{Op::MOMENT_OUT, Level::PICTURE, Arg::NUMBER, Needs::NOTHING, 1, INT32_MAX},
 
     Rule{Op::KEYS, Level::ADMINISTER, Arg::NONE, Needs::NOTHING},

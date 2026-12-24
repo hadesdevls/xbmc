@@ -413,16 +413,26 @@ void CChannel::Ordered(uint32_t exchange, View box, int64_t now)
     // (one file at a time, from its beginning: the first piece leaves the one before)
     const auto at = static_cast<size_t>(order->number);
     if (at == 0)
-      session->upload.clear();
+      session->upload = Bytes(); // (and its memory)
     if (at != session->upload.size() || at + order->file.size() > MOST_UPLOAD)
       return result(Result::NOT_THAT);
+    size_t kept = order->file.size();
+    for (const auto& s : m_sessions)
+      kept += s->upload.size();
+    if (kept > MOST_KEPT)
+      return result(Result::BUSY);
+    session->uploadAt = now;
     session->upload.insert(session->upload.end(), order->file.begin(), order->file.end());
     return result(Result::DONE);
   }
   if (session->waiting >= MOST_WAITING)
     return result(Result::BUSY);
-  if (FindRule(static_cast<uint8_t>(order->op))->takes)
+  if (const uint32_t most = FindRule(static_cast<uint8_t>(order->op))->takes)
+  {
     order->file = std::exchange(session->upload, {});
+    if (order->file.size() > most)
+      return result(Result::NOT_THAT);
+  }
   order->level = phone->level;
   order->from = phone->id;
   order->by = phone->name;
@@ -896,8 +906,13 @@ void CChannel::Tick(int64_t now)
   for (const PhoneId& id : ended)
     DropPhone(id, "ended");
   for (const auto& s : m_sessions)
+  {
+    // (a file that did not go on, and that no order took)
+    if (!s->upload.empty() && now - s->uploadAt >= UNUSED_MS)
+      s->upload = Bytes();
     if (now - s->said >= PULSE_MS)
       s->stranger ? Say(*s, "{}", now) : Update(*s, now);
+  }
 }
 
 std::optional<int64_t> CChannel::NextTick(int64_t now) const
