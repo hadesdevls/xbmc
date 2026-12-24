@@ -22,7 +22,9 @@
 #include "utils/ActorProtocol.h"
 
 #include <atomic>
+#include <chrono>
 #include <memory>
+#include <optional>
 #include <utility>
 #include <vector>
 
@@ -50,6 +52,16 @@ struct SinkReply
   bool hasVolume;
 };
 
+//! Hades: a passthrough stream held at its pause resumes (CActiveAE::ResumeRawStream(), RESUMEGAP):
+//! what the device played after the picture stopped, less what the picture moved before the engine
+//! heard of the resume, ms, and when it did. The sink puts what is left of it, less what the device
+//! holds, as a pause before the next packet it writes (PassthroughPause.h, GapMs()).
+struct SinkResumeGap
+{
+  double aheadMs{0};
+  std::chrono::steady_clock::time_point at;
+};
+
 class CSinkControlProtocol : public Protocol
 {
 public:
@@ -69,6 +81,15 @@ public:
     TIMEOUT,
     SETSILENCETIMEOUT,
     SETNOISETYPE,
+    //! Hades: a passthrough stream is paused with its sound kept (CActiveAE::HoldRawStream()):
+    //! the packets not written go back unwritten (RETURNUNWRITTEN), in order; the answer is what
+    //! the device holds (AEDelayStatus), and the silence of the pause goes out as pause bursts
+    HOLD,
+    //! Hades: it resumes: a pause goes before the next packet written (SinkResumeGap)
+    RESUMEGAP,
+    //! Hades: what the engine kept at the pause was let go (a seek, a stop, the output opened
+    //! again): the silence goes out as after a pause that keeps nothing
+    HOLDDROPPED,
   };
   enum InSignal
   {
@@ -94,6 +115,8 @@ public:
   {
     RETURNSAMPLE,
     ACC,
+    //! Hades: a packet given back without having been written, at a pause that keeps them (HOLD)
+    RETURNUNWRITTEN,
   };
 };
 
@@ -161,7 +184,15 @@ protected:
   void GetDeviceFriendlyName(const std::string& device);
   void OpenSink();
   void CloseSink(bool drain = true);
-  void ReturnBuffers();
+  //! \param unwritten (Hades) given back as RETURNUNWRITTEN, for a pause that keeps them (HOLD)
+  void ReturnBuffers(bool unwritten = false);
+  //! Hades: m_extStreaming, which ends a pause that keeps its packets (m_extHeldPause)
+  void SetStreaming(bool streaming);
+  //! Hades: the pause that goes before the first packet after a resume (m_resumeGap)
+  void OutputResumeGap();
+  //! Hades: while a pause keeps the sound, how long the silence that keeps the device alive waits
+  //! before its next frame (PassthroughPause.h, HeldSilenceWaitMs()); nullopt: now
+  std::optional<std::chrono::milliseconds> HeldSilenceWait();
   void SetSilenceTimer();
   bool NeedIECPacking();
 
@@ -180,6 +211,12 @@ protected:
   std::chrono::milliseconds m_extSilenceTimeout;
   bool m_extAppFocused;
   bool m_extStreaming;
+  //! Hades: a passthrough stream is paused with its packets kept (HOLD): the silence that keeps the
+  //! device alive goes out as pause bursts, which keep the receiver on the stream, until it streams
+  //! again (PassthroughPause.h, AsBursts())
+  bool m_extHeldPause{false};
+  //! Hades: it resumed: the pause to put before the next packet written (RESUMEGAP)
+  std::optional<SinkResumeGap> m_resumeGap;
   bool m_extReserved{false};
   std::chrono::duration<double> m_reservedCacheTotal{};
   std::chrono::duration<double> m_reservedLatency{};
