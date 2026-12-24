@@ -1564,7 +1564,7 @@ static void map_to_display(struct dvbridge_renderer *r, const struct dvbridge_hd
      * (PL_HDR_METADATA_CIE_Y: max_pq_y, avg_pq_y; it does not read the minimum) are those of level 1
      * with the offsets of level 3 where the metadata have them and ST 2094-10 6.1.9 allows them
      * (dvbridge_level1_effective()); without level 3 they stay as dvbridge_map_color() set them, so
-     * that such a picture is mapped as before, bit for bit. Measured on the software bridge (RC5): with
+     * that such a picture is mapped as before, bit for bit. Measured on the software bridge (1.0 RC5): with
      * the level 3 offsets of the streams at hand (the averages under the floors of content mapping v2.9,
      * and black shots) BT.2390, spline and SDR give the same bytes; an offset that a colourist sets
      * moves the mapping as it moves level 1. */
