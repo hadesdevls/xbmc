@@ -2185,8 +2185,8 @@ msgstr "Dolby Vision Low-Latency (mapeado por el reproductor)"
 #: system/settings/settings.xml
 #. Hades: help of setting "videoscreen.hadesdvlowlatency" (core #39871)
 msgctxt "#31921"
-msgid "On a TV input that offers Dolby Vision only as Low-Latency (its game mode, or a TV that has no other), sends Dolby Vision that way: LibreELEC Hades maps the picture to the display itself, as a player does for Low-Latency, with the BT.2390 curve guided by the level 1 metadata of each scene, to the peak and the colours that the display gives for it. The mapping is that of LibreELEC Hades, not that of Dolby. A display that takes Dolby Vision Standard keeps it, whatever this says. Applies from the next video."
-msgstr "En una entrada de la TV que solo ofrece Dolby Vision como Low-Latency (su modo de juego, o una TV que no tiene otro), envía así Dolby Vision: LibreELEC Hades mapea la imagen a la pantalla él mismo, como hace un reproductor en Low-Latency, con la curva BT.2390 guiada por los metadatos de nivel 1 de cada escena, al pico y a los colores que la pantalla da para ello. El mapeo es el de LibreELEC Hades, no el de Dolby. Una pantalla que acepta Dolby Vision Standard lo conserva, diga lo que diga este ajuste. Se aplica desde el siguiente video."
+msgid "On a TV input that offers Dolby Vision only as Low-Latency (its game mode, or a TV that has no other), sends Dolby Vision that way: LibreELEC Hades maps the picture to the display itself, as a player does for Low-Latency, with the BT.2390 curve guided by the level 1 metadata of each scene, to the peak and the colours that the display gives for it. The mapping is that of LibreELEC Hades, not that of Dolby. A display that takes Dolby Vision Standard keeps it, unless \"Low-Latency also where the TV takes Standard\" is on. Applies from the next video."
+msgstr "En una entrada de la TV que solo ofrece Dolby Vision como Low-Latency (su modo de juego, o una TV que no tiene otro), envía así Dolby Vision: LibreELEC Hades mapea la imagen a la pantalla él mismo, como hace un reproductor en Low-Latency, con la curva BT.2390 guiada por los metadatos de nivel 1 de cada escena, al pico y a los colores que la pantalla da para ello. El mapeo es el de LibreELEC Hades, no el de Dolby. Una pantalla que acepta Dolby Vision Standard lo conserva, salvo que \"Low-Latency también donde la TV acepta Standard\" esté activado. Se aplica desde el siguiente video."
 
 #: xbmc/windowing/gbm/WinSystemGbm.cpp
 #. Hades: notification for a Dolby Vision video on a display that offers Low-Latency only, where the output driver can send it; one sentence, the details are in the log (core #39872)
@@ -2553,28 +2553,28 @@ msgid "Dolby Vision measured from the HDR10 picture"
 msgstr "Dolby Vision medido de la imagen HDR10"
 
 #: xbmc/filesystem/BlurayJava.cpp
-#. Why Blu-ray Java (BD-J) menus cannot run: there is no Java runtime (core #39866)
+#. Why Blu-ray Java (BD-J) menus cannot run: the system has no BD-J service (core #39866)
 msgctxt "#32119"
-msgid "Blu-ray Java menus need a Java runtime: install \"JRE for BD-J menus\" from the LibreELEC Add-ons repository (Add-ons > Install from repository > LibreELEC Add-ons), then restart Kodi."
-msgstr "Los menús Java de los Blu-ray necesitan un entorno de ejecución de Java: instalá \"JRE for BD-J menus\" desde el repositorio LibreELEC Add-ons y reiniciá Kodi."
+msgid "This system does not have the BD-J service that runs the Java menus of Blu-ray discs, so they cannot run here."
+msgstr "Este sistema no tiene el servicio BD-J que ejecuta los menús Java de los Blu-ray, así que aquí no pueden funcionar."
 
 #: xbmc/filesystem/BlurayJava.cpp
-#. Why Blu-ray Java (BD-J) menus cannot run: the Java runtime add-on was installed after Kodi started (core #39867)
+#. Why Blu-ray Java (BD-J) menus cannot run: the BD-J service is installed and not running (core #39867)
 msgctxt "#32120"
-msgid "\"JRE for BD-J menus\" is installed, but Kodi was started before it: restart Kodi (or the system) so that Blu-ray Java menus can use it."
-msgstr "\"JRE for BD-J menus\" está instalado, pero Kodi se inició antes: reiniciá Kodi (o el sistema) para que los menús Java de los Blu-ray puedan usarlo."
+msgid "The BD-J service that runs the Java menus of Blu-ray discs is not running. Restarting the system starts it again."
+msgstr "El servicio BD-J que ejecuta los menús Java de los Blu-ray no está en marcha. Al reiniciar el sistema vuelve a arrancar."
 
 #: xbmc/filesystem/BlurayJava.cpp
-#. Why Blu-ray Java (BD-J) menus cannot run: no Java runtime loads; {0} is the folder it was loaded from (JAVA_HOME) (core #39868)
+#. Why Blu-ray Java (BD-J) menus cannot run: the BD-J service is there and libbluray cannot use it (core #39868)
 msgctxt "#32121"
-msgid "No Java runtime could be loaded from {0}: reinstall \"JRE for BD-J menus\" from the LibreELEC Add-ons repository, or correct JAVA_HOME."
-msgstr "No se pudo cargar ningún entorno de ejecución de Java desde {0}: volvé a instalar \"JRE for BD-J menus\" desde el repositorio LibreELEC Add-ons, o corregí JAVA_HOME."
+msgid "The BD-J service that runs the Java menus of Blu-ray discs could not be used. kodi.log says what libbluray reported."
+msgstr "No se pudo usar el servicio BD-J que ejecuta los menús Java de los Blu-ray. kodi.log dice lo que respondió libbluray."
 
 #: xbmc/filesystem/BlurayJava.cpp
-#. Why Blu-ray Java (BD-J) menus cannot run: Java is there, the Java part of this libbluray is not; {0} is the version of libbluray (core #39869)
+#. Why Blu-ray Java (BD-J) menus cannot run: the Java part of this libbluray is missing ("{0}" is the version of libbluray) (core #39869)
 msgctxt "#32122"
-msgid "Java is there, but not the Java part of libbluray {0} (libbluray-j2se-{0}.jar) that this system needs, so Blu-ray Java menus cannot run: the jar of another libbluray version cannot be used."
-msgstr "Java está, pero no la parte Java de libbluray {0} (libbluray-j2se-{0}.jar) que necesita este sistema, así que los menús Java de los Blu-ray no pueden funcionar: el jar de otra versión de libbluray no sirve."
+msgid "The Java part of libbluray {0} (libbluray-j2se-{0}.jar), which the Java menus of Blu-ray discs need, is missing from this system."
+msgstr "Falta en este sistema la parte Java de libbluray {0} (libbluray-j2se-{0}.jar), que necesitan los menús Java de los Blu-ray."
 
 #: addons/skin.estuary/xml/DialogPlayerProcessInfo.xml
 #. Player information: the tab of the second Dolby Vision page, the metadata of the pictures and how they are drawn and shown (skin only)
@@ -2660,17 +2660,13 @@ msgctxt "#32296"
 msgid "Dim picture-based subtitles such as PGS (Blu-ray) and VobSub. Their light itself is scaled, the same on an SDR, HDR10 or Dolby Vision output: 50% gives half the light. 100% leaves them exactly as authored. Disc menus are not changed."
 msgstr "Atenúa los subtítulos hechos de imágenes, como PGS (Blu-ray) y VobSub. Se escala su luz misma, igual en una salida SDR, HDR10 o Dolby Vision: 50 % da la mitad de la luz. 100 % los deja exactamente como se hicieron. Los menús de los discos no cambian."
 
-#: xbmc/filesystem/BlurayJava.cpp
-#. Hades: Notification: the Java runtime is Java 24 or later. {0}: its version, e.g. 25.0.4 (core #39884)
-msgctxt "#32297"
-msgid "Blu-ray Java menus cannot run with Java {0}: from Java 24 on, Java has no security manager, and libbluray does not run the Java code of a disc without one. \"JRE for BD-J menus\" from the LibreELEC Add-ons repository (Java 8) can run them."
-msgstr "Los menús Java de los Blu-ray no pueden funcionar con Java {0}: desde Java 24, Java no tiene gestor de seguridad, y libbluray no ejecuta el código Java de un disco sin él. «JRE for BD-J menus», del repositorio de complementos de LibreELEC (Java 8), sí puede."
+#empty string with id 32297
 
 #: xbmc/filesystem/BlurayJava.cpp
-#. Hades: Notification: Java and the jar were found, and the menus did not start. {0}: JAVA_HOME (core #39885)
+#. Hades: Notification: the BD-J service was given the disc, and its menus did not start (core #39885)
 msgctxt "#32298"
-msgid "The Java menus of this Blu-ray could not start with the Java runtime that is installed ({0}). kodi.log says what libbluray reported."
-msgstr "Los menús Java de este Blu-ray no han podido arrancar con el Java instalado ({0}). kodi.log dice lo que respondió libbluray."
+msgid "The Java menus of this Blu-ray could not start in the BD-J service. kodi.log says what libbluray reported."
+msgstr "Los menús Java de este Blu-ray no pudieron arrancar en el servicio BD-J. kodi.log dice lo que respondió libbluray."
 
 #: xbmc/video/dialogs/GUIDialogVideoSettings.cpp
 #. Value of the output of the HDR10+ video that plays: native Dolby Vision made from its HDR10+ metadata (core #39828)
@@ -2931,43 +2927,37 @@ msgid "Edition {0:d}"
 msgstr "Edición {0:d}"
 
 #: system/settings/settings.xml
-#. Hades: setting label: with Dolby Vision and HDR10+ in one video (core #40994)
-msgctxt "#32420"
-msgid "With Dolby Vision and HDR10+ in one video"
-msgstr "Con Dolby Vision y HDR10+ en un mismo video"
+#. Hades: label of setting "bluray.hadesbdlive" (core #39886)
+msgctxt "#32299"
+msgid "BD-Live: Internet for disc menus"
+msgstr "BD-Live: Internet para los menús del disco"
 
 #: system/settings/settings.xml
-#. Hades: setting help: with Dolby Vision and HDR10+ in one video (core #40995)
-msgctxt "#32421"
-msgid "For a video that has both Dolby Vision and HDR10+ metadata of its own, on a display that takes both. Dolby Vision (the default) plays it as before. HDR10+ sends its base layer, the HDR10 picture, with its own HDR10+ metadata, picture by picture; its Dolby Vision is left aside, the enhancement layer of a profile 7 video too. Only for videos whose base layer is HDR10 (profile 7 from a Blu-ray disc, and 8.1). On a display that does not take both, nothing changes. Applies from the next video; for one video, \"Dolby Vision output (this video)\" in its video settings can choose either."
-msgstr "Para un video que trae metadatos Dolby Vision y HDR10+ propios, en una pantalla que admite los dos. Dolby Vision (por defecto) lo reproduce como siempre. HDR10+ envía su capa base, la imagen HDR10, con sus propios metadatos HDR10+, imagen por imagen; su Dolby Vision queda aparte, también la capa de mejora de un video de perfil 7. Solo para videos cuya capa base es HDR10 (perfil 7 de un disco Blu-ray, y 8.1). En una pantalla que no admite los dos, no cambia nada. Se aplica desde el siguiente video; para un solo video, \"Salida Dolby Vision (este video)\" en sus ajustes de video puede elegir cualquiera de los dos."
+#. Hades: help of setting "bluray.hadesbdlive" (core #39887)
+msgctxt "#32300"
+msgid "Lets the Java menus of a Blu-ray reach the Internet, as BD-Live discs do for trailers, extras or updates. Only addresses of the Internet over IPv4: never this system, your home network, other local addresses or IPv6, and names are resolved by Kodi. The menus run apart from Kodi in either case. Off: the disc has no network at all. kodi.log lists each connection allowed or refused."
+msgstr "Deja que los menús Java de un Blu-ray lleguen a Internet, como hacen los discos BD-Live para tráileres, extras o actualizaciones. Solo direcciones de Internet por IPv4: nunca este sistema, tu red de casa, otras direcciones locales ni IPv6, y los nombres los resuelve Kodi. Los menús se ejecutan aparte de Kodi en cualquier caso. Apagado: el disco no tiene ninguna red. kodi.log dice cada conexión permitida o rechazada."
 
 #: system/settings/settings.xml
-#. Hades: setting value: Dolby Vision, as before (core #40996)
-msgctxt "#32422"
-msgid "Dolby Vision"
-msgstr "Dolby Vision"
+#. Hades: label of setting "bluray.hadessimulate3d" (core #39892)
+msgctxt "#32340"
+msgid "Simulate a 3D display"
+msgstr "Simular una pantalla 3D"
 
 #: system/settings/settings.xml
-#. Hades: setting value: HDR10+ (core #40997)
-msgctxt "#32423"
-msgid "HDR10+"
-msgstr "HDR10+"
+#. Hades: help of setting "bluray.hadessimulate3d" (core #39893)
+msgctxt "#32341"
+msgid "For Blu-ray 3D discs that do not start, or stay on a black screen, on a display without 3D. The disc is told that the player and the display show 3D, and plays in 2D (one eye), as a 3D film plays here on such a display. A disc that would choose its 2D version may then choose the 3D one, whose menus can look different. Off: every disc is told what the display says. Where both views of 3D Blu-ray video are decoded, a disc is told so already."
+msgstr "Para discos Blu-ray 3D que no arrancan, o se quedan en negro, en una pantalla sin 3D. Al disco se le dice que el reproductor y la pantalla muestran 3D, y se reproduce en 2D (un ojo), como se reproduce aquí una película 3D en una pantalla así. Un disco que elegiría su versión 2D puede elegir entonces la 3D, cuyos menús pueden verse distintos. Apagado: a cada disco se le dice lo que dice la pantalla. Donde se decodifican las dos vistas del vídeo Blu-ray 3D, al disco ya se le dice."
 
-#: xbmc/video/dialogs/GUIDialogVideoSettings.cpp
-#. Hades: a value of "Dolby Vision output (this video)", for a video with both Dolby Vision and HDR10+: its HDR10+ (core #40998)
-msgctxt "#32424"
-msgid "HDR10+: its own metadata (its Dolby Vision left aside)"
-msgstr "HDR10+: sus propios metadatos (sin su Dolby Vision)"
+#: system/settings/settings.xml
+#. Hades, label of setting "audiooutput.hadesdialnorm"; the core string #39760
+msgctxt "#32360"
+msgid "Dialogue normalisation at 0 dB in passthrough"
+msgstr "Normalización de diálogo a 0 dB en el paso directo"
 
-#: xbmc/video/dialogs/GUIDialogVideoSettings.cpp
-#. Hades: a value of "Dolby Vision output (this video)", for a video with both Dolby Vision and HDR10+: its Dolby Vision (core #40999)
-msgctxt "#32425"
-msgid "Dolby Vision: its own (its HDR10+ left aside)"
-msgstr "Dolby Vision: el suyo propio (sin su HDR10+)"
-
-#: addons/skin.estuary/xml/Variables.xml
-#. Reason on the Dolby Vision page of the player information: its own HDR10+ metadata were chosen over its Dolby Vision ("With Dolby Vision and HDR10+ in one video", or the output chosen for the video)
-msgctxt "#32426"
-msgid "its own HDR10+ was chosen over its Dolby Vision"
-msgstr "se eligió su propio HDR10+ en lugar de su Dolby Vision"
+#: system/settings/settings.xml
+#. Hades, help of setting "audiooutput.hadesdialnorm"; the core string #39761
+msgctxt "#32361"
+msgid "Off (as Kodi): the receiver lowers the sound by as much as the dialogue normalisation of the stream says (a Dolby stream at -27 dB plays 4 dB lower). On: in AC-3, E-AC-3 and DTS that are passed through, the dialogue normalisation says 0 dB, and the receiver does not lower the sound; nothing else of the sound changes. It is not what the stream asks for: the volume is set on the receiver. Left as the stream says: Dolby Atmos in E-AC-3 (changing its frames could break its objects), TrueHD (nothing public describes its dialogue normalisation), and DTS whose encoder version cannot say 0 dB. Applies at once; the log says what was changed."
+msgstr "Desactivado (como Kodi): el receptor baja el sonido lo que dice la normalización de diálogo de la pista (una pista Dolby a -27 dB suena 4 dB más baja). Activado: en el AC-3, el E-AC-3 y el DTS que pasan directo, la normalización de diálogo dice 0 dB y el receptor no baja el sonido; nada más del sonido cambia. No es lo que pide la pista: el volumen se ajusta en el receptor. Se dejan como dice la pista: Dolby Atmos en E-AC-3 (cambiar sus tramas podría romper sus objetos), TrueHD (nada público describe su normalización de diálogo) y el DTS cuya versión de codificador no puede decir 0 dB. Se aplica al momento; el registro dice qué se cambió."

@@ -2825,23 +2825,281 @@ msgctxt "#32296"
 msgid "Dim picture-based subtitles such as PGS (Blu-ray) and VobSub. Their light itself is scaled, the same on an SDR, HDR10 or Dolby Vision output: 50% gives half the light. 100% leaves them exactly as authored. Disc menus are not changed."
 msgstr ""
 
-#empty string with id 32287
+#empty string with id 32297
 
 #: xbmc/filesystem/BlurayJava.cpp
 #. Hades: Notification: the BD-J service was given the disc, and its menus did not start (core #39885)
-msgctxt "#32288"
+msgctxt "#32298"
 msgid "The Java menus of this Blu-ray could not start in the BD-J service. kodi.log says what libbluray reported."
+msgstr ""
+
+#. Hades: label of setting "videoscreen.hadesdvcm40" (core #40960)
+#: system/settings/settings.xml
+msgctxt "#32250"
+msgid "Dolby Vision content mapping v4.0"
+msgstr ""
+
+#. Hades: help of setting "videoscreen.hadesdvcm40" (core #40961)
+#: system/settings/settings.xml
+msgctxt "#32251"
+msgid "What the TV is sent of the content mapping in the metadata of each frame. As in the video: as the colourist made it, the default. Add v4.0 where the video has none: frames whose metadata carry only the version 2.9 part are sent with a neutral version 4.0 part (the one dovi_tool adds, with no trims of its own), so that a TV of display management 4 maps them with its newer mapping; that changes the picture the TV makes, which is no longer the one the master was graded for. Automatic: the same, decided once per video, only for a video that has no v4.0 part and was mastered brighter than the peak of the TV, which then has to compress it. Automatic 2: the same, decided once per video, only for a video whose metadata carry no trims of the colourist (no level 2 blocks), so that no trim is set aside. With either one, if the video later brings what it was decided without (a v4.0 part of its own, or with Automatic 2 trims), it goes on as it is from there. Version 2.9 only: the version 4.0 part is left out, for a TV that shows a black or wrong picture with it. Applies from the next video."
+msgstr ""
+
+#. Hades: value of setting "videoscreen.hadesdvcm40": the content mapping as the video has it (core #40962)
+#: system/settings/settings.xml
+msgctxt "#32252"
+msgid "As in the video"
+msgstr ""
+
+#. Hades: value of setting "videoscreen.hadesdvcm40": the default v4.0 part added where there is none (core #40963)
+#: system/settings/settings.xml
+msgctxt "#32253"
+msgid "Add v4.0 where the video has none"
+msgstr ""
+
+#. Hades: value of setting "videoscreen.hadesdvcm40": added where there is none and the master is brighter than the TV, decided once per video (core #40964)
+#: system/settings/settings.xml
+msgctxt "#32254"
+msgid "Automatic, once per video"
+msgstr ""
+
+#. Hades: value of setting "videoscreen.hadesdvcm40": the v4.0 part left out (core #40965)
+#: system/settings/settings.xml
+msgctxt "#32255"
+msgid "Version 2.9 only"
+msgstr ""
+
+#. Hades: the value of the row "Content mapping sent": the default v4.0 part added, as the setting "Dolby Vision content mapping v4.0" asks (core #40963)
+#: /xml/DialogPlayerProcessInfo.xml
+msgctxt "#32270"
+msgid "v2.9 + v4.0 added (the setting)"
+msgstr ""
+
+#. Hades: the value of the row "Content mapping sent": the default v4.0 part added by the automatic choice of that setting (core #40964)
+#: /xml/DialogPlayerProcessInfo.xml
+msgctxt "#32271"
+msgid "v2.9 + v4.0 added (automatic: mastered brighter than the TV)"
+msgstr ""
+
+#. Hades: the value of the row "Content mapping sent": the v4.0 part left out, as that setting asks (core #40965)
+#: /xml/DialogPlayerProcessInfo.xml
+msgctxt "#32272"
+msgid "v2.9 (the setting)"
+msgstr ""
+
+#. Hades: label of setting "videoscreen.hadesdvllalways" (core #40966)
+#: system/settings/settings.xml
+msgctxt "#32256"
+msgid "Low-Latency also where the TV takes Standard"
+msgstr ""
+
+#. Hades: help of setting "videoscreen.hadesdvllalways" (core #40967)
+#: system/settings/settings.xml
+msgctxt "#32257"
+msgid "Sends Dolby Vision Low-Latency (player-led) also to a TV input that takes Dolby Vision Standard (TV-led): LibreELEC Hades then maps the picture to the display itself, with the BT.2390 curve guided by the level 1 metadata of each scene, in place of the Dolby Vision mapping of the TV. For a projector, or a display whose own mapping is not wanted. The mapping of the TV is the one the master was made for: this changes the picture. Applies from the next video."
+msgstr ""
+
+#. Hades: label of setting "videoscreen.hadesdvllmanual" (core #40968)
+#: system/settings/settings.xml
+msgctxt "#32258"
+msgid "Low-Latency: peak and colours set here"
+msgstr ""
+
+#. Hades: help of setting "videoscreen.hadesdvllmanual" (core #40969)
+#: system/settings/settings.xml
+msgctxt "#32259"
+msgid "Maps Dolby Vision Low-Latency to the peak and the colours set below, in place of those that the display gives in its Dolby Vision block: for a display that says more or less than it does (a projector, a display measured). Applies from the next video."
+msgstr ""
+
+#. Hades: label of setting "videoscreen.hadesdvllpeak" (core #40970)
+#: system/settings/settings.xml
+msgctxt "#32260"
+msgid "Low-Latency: peak of the display"
+msgstr ""
+
+#. Hades: help of setting "videoscreen.hadesdvllpeak" (core #40971)
+#: system/settings/settings.xml
+msgctxt "#32261"
+msgid "The peak luminance that Dolby Vision Low-Latency is mapped to, in cd/m², as measured on the display. Applies from the next video."
+msgstr ""
+
+#. Hades: label of setting "videoscreen.hadesdvllgamut" (core #40972)
+#: system/settings/settings.xml
+msgctxt "#32262"
+msgid "Low-Latency: colours of the display"
+msgstr ""
+
+#. Hades: help of setting "videoscreen.hadesdvllgamut" (core #40973)
+#: system/settings/settings.xml
+msgctxt "#32263"
+msgid "The gamut that Dolby Vision Low-Latency is mapped into, inside BT.2020. Applies from the next video."
+msgstr ""
+
+#. Hades: the value of the row "RPU" on the Dolby Vision page of the player information: measured from the picture of an HDR10 video because this output cannot send HDR10 (its driver has no HDR metadata for it) and the display takes Dolby Vision
+#: /xml/DialogPlayerProcessInfo.xml
+msgctxt "#32273"
+msgid "measured by Hades from the picture (this output cannot send HDR10)"
+msgstr ""
+
+#. Hades: label of setting "videoscreen.hadeshdr10limiton" (core #40974)
+#: system/settings/settings.xml
+msgctxt "#32264"
+msgid "HDR10: limit the luminance told to the display"
+msgstr ""
+
+#. Hades: help of setting "videoscreen.hadeshdr10limiton" (core #40975)
+#: system/settings/settings.xml
+msgctxt "#32265"
+msgid "Tells the display at most the luminance set below as the peak of the mastering display, MaxCLL and MaxFALL of an HDR10 video, in place of those of the video: a projector, or a display that adapts its picture to those values, then maps less of it away. The picture sent does not change, only what is said of it; the dynamic metadata of HDR10+ go as they are. Off by default: the values of the video are what the master was made with. Applies from the next video."
+msgstr ""
+
+#. Hades: label of setting "videoscreen.hadeshdr10limit" (core #40976)
+#: system/settings/settings.xml
+msgctxt "#32266"
+msgid "HDR10: the luminance told at most"
+msgstr ""
+
+#. Hades: help of setting "videoscreen.hadeshdr10limit" (core #40977)
+#: system/settings/settings.xml
+msgctxt "#32267"
+msgid "The highest luminance, in cd/m², that the HDR10 InfoFrame tells the display (the peak of the display, measured, for a projector). Applies from the next video."
+msgstr ""
+
+#. Hades: label of setting "videoscreen.hadesdvllblack" (core #40980)
+#: system/settings/settings.xml
+msgctxt "#32276"
+msgid "Low-Latency: black of the display"
+msgstr ""
+
+#. Hades: help of setting "videoscreen.hadesdvllblack" (core #40981)
+#: system/settings/settings.xml
+msgctxt "#32277"
+msgid "The black that the display really has, in cd/m², measured on it: Dolby Vision Low-Latency then takes the black of the film to it, with the black level lift of ITU-R BT.2390, so that what is just above black does not sink into the black of the display. The darkest parts rise the most, the brighter ones less, and the peak not at all. Measured on a test film with 0.05 cd/m²: its darkest parts come out at 0.06 cd/m², a shadow of 0.27 cd/m² at 0.54, one of 2 cd/m² at 2.5, mid tones of 22 cd/m² at 23, and the highlights do not change; with 0.0005 cd/m² (an OLED) the darkest parts come out at 0.0017 cd/m² and the rest nearly as before. Too high a value greys the blacks. 0 keeps the black of the film, as before. Applies from the next video."
+msgstr ""
+
+#. Hades: label of setting "videoscreen.hadeshdr10adapt", and the row of the player information (core #40984)
+#: system/settings/settings.xml
+msgctxt "#32280"
+msgid "HDR10 and HDR10+ adapted to the display"
+msgstr ""
+
+#. Hades: help of setting "videoscreen.hadeshdr10adapt" (core #40985)
+#: system/settings/settings.xml
+msgctxt "#32281"
+msgid "Maps an HDR10 or HDR10+ video to the peak luminance of the display in the player, with the BT.2390 curve guided by its HDR10 metadata and the perceptual gamut mapping, and sends it as HDR10 told that peak: for a projector, or a display that maps less well than the player does. Never: the video as it was mastered, and the display maps it (the default). Always: every HDR10 and HDR10+ video that gives its peak. Automatic: only a video whose MaxCLL (where it gives none, the peak of its mastering display) is above the peak of the display, decided once per video. The peak of the display is the one set for the mapping of Dolby Vision to the display where that is on (with its gamut and its curve), else the one its EDID gives. The dynamic metadata of HDR10+ are not sent with a mapped picture. It costs GPU time: kodi.log gives it every 10 seconds. Applies from the next video."
+msgstr ""
+
+#. Hades: the value of the row "HDR10 and HDR10+ adapted to the display" of the player information: adapted, the video brighter than the display (automatic)
+#: /xml/DialogPlayerProcessInfo.xml
+msgctxt "#32282"
+msgid "Yes: the video is brighter than the display"
+msgstr ""
+
+#. Hades: the value of that row: adapted, as the setting says always
+#: /xml/DialogPlayerProcessInfo.xml
+msgctxt "#32283"
+msgid "Yes: always (the setting)"
+msgstr ""
+
+#. Hades: the value of that row: automatic, and the video is not brighter than the display
+#: /xml/DialogPlayerProcessInfo.xml
+msgctxt "#32284"
+msgid "No: the video is not brighter than the display"
+msgstr ""
+
+#. Hades: the value of that row: not adapted for another reason (no peak given, a renderer that cannot, a failure)
+#: /xml/DialogPlayerProcessInfo.xml
+msgctxt "#32285"
+msgid "No (kodi.log says why)"
+msgstr ""
+
+#. Hades: value of setting "videoscreen.hadesdvcm40": added where the video has neither a v4.0 part nor trims (level 2), decided once per video (core #40978)
+#: system/settings/settings.xml
+msgctxt "#32274"
+msgid "Automatic 2: no trims in the video"
+msgstr ""
+
+#. Hades: the value of the row "Content mapping sent": the default v4.0 part added by the automatic choice of a video without trims (core #40978)
+#: /xml/DialogPlayerProcessInfo.xml
+msgctxt "#32275"
+msgid "v2.9 + v4.0 added (automatic 2: no trims in the video)"
+msgstr ""
+
+#: xbmc/video/dialogs/GUIDialogVideoSettings.cpp
+#. Value of the output of the HDR10+ video that plays: native Dolby Vision made from its HDR10+ metadata (core #39828)
+msgctxt "#32240"
+msgid "Dolby Vision made from its HDR10+ metadata"
+msgstr ""
+
+#: /xml/DialogPlayerProcessInfo.xml
+#. Row on the overview page: the beds and the objects of the Dolby Atmos audio that plays, as its object audio metadata gives them (Player.Process(audio.object.count))
+msgctxt "#32241"
+msgid "Atmos"
+msgstr ""
+
+#: /xml/DialogPlayerProcessInfo.xml
+#. Word before the layout of the beds in that row: "bed 7.1.2 + 9 objects"
+msgctxt "#32242"
+msgid "bed"
+msgstr ""
+
+#: /xml/DialogPlayerProcessInfo.xml
+#. Word after the number of dynamic objects in that row: "bed 7.1.2 + 9 objects"
+msgctxt "#32243"
+msgid "objects"
+msgstr ""
+
+#: /xml/DialogPlayerProcessInfo.xml
+#. Row on the overview page: the dialogue level (dialnorm) that the audio stream says it has, as "-27 dB" (Player.Process(audio.dialnorm))
+msgctxt "#32244"
+msgid "Dialnorm"
+msgstr ""
+
+#: system/settings/settings.xml
+#. Setting label: a refresh rate that is a whole-number multiple of the frame rate of a video keeps the mode the display is in (core #39815)
+msgctxt "#32245"
+msgid "Allow whole-number multiples of the frame rate (e.g. 24 fps at 120 Hz)"
+msgstr ""
+
+#: system/settings/settings.xml
+#. Setting help of #32245 (core #39816)
+msgctxt "#32246"
+msgid "When the whitelist has no mode at the exact frame rate of a video, the display stays in the mode it is in if that mode is in the whitelist and its refresh rate is a whole-number multiple of the frame rate (23.976 fps at 119.88 Hz, 24 fps at 120 Hz, 25 fps at 100 Hz): each picture is shown the same number of times, without judder and without a change of mode. A whitelisted mode at the exact frame rate is still taken where there is one. Only for SDR and HDR10 video known to be progressive: never for Dolby Vision, HDR10+, HLG or interlaced video. HDR10 stays only where the graphics driver has said that the link carries 10 bits in that mode (most Intel and AMD graphics answer before the video; NVIDIA once HDR10 has gone out in that mode): otherwise the mode changes as without this setting."
+msgstr ""
+
+#: system/settings/settings.xml
+#. Hades: label of the setting "videoplayer.hadesmkveditions" (core #39805)
+msgctxt "#32286"
+msgid "Ask which edition when a file has several"
+msgstr ""
+
+#: system/settings/settings.xml
+#. Hades: help of the setting "videoplayer.hadesmkveditions" (core #39806)
+msgctxt "#32287"
+msgid "Some Matroska files hold several editions of the film, such as the theatrical cut and the extended cut. When a file has two or more that can be played, ask which one when it starts. An edition that leaves parts of the file out skips them with a jump, as an edit list does. Off, or if the question is closed without a choice, the file plays from start to end, as it is stored."
+msgstr ""
+
+#: xbmc/cores/VideoPlayer/MatroskaEditionChoice.cpp
+#. Hades: heading of the question which edition of a Matroska file to play (core #39807)
+msgctxt "#32288"
+msgid "Choose the edition"
+msgstr ""
+
+#: xbmc/cores/VideoPlayer/MatroskaEditionChoice.cpp
+#. Hades: name of an edition of a Matroska file that has none; {0:d} is its number in the file (core #39808)
+msgctxt "#32289"
+msgid "Edition {0:d}"
 msgstr ""
 
 #: system/settings/settings.xml
 #. Hades: label of setting "bluray.hadesbdlive" (core #39886)
-msgctxt "#32289"
+msgctxt "#32299"
 msgid "BD-Live: Internet for disc menus"
 msgstr ""
 
 #: system/settings/settings.xml
 #. Hades: help of setting "bluray.hadesbdlive" (core #39887)
-msgctxt "#32290"
+msgctxt "#32300"
 msgid "Lets the Java menus of a Blu-ray reach the Internet, as BD-Live discs do for trailers, extras or updates. Only addresses of the Internet over IPv4: never this system, your home network, other local addresses or IPv6, and names are resolved by Kodi. The menus run apart from Kodi in either case. Off: the disc has no network at all. kodi.log lists each connection allowed or refused."
 msgstr ""
 
@@ -2858,43 +3116,13 @@ msgid "For Blu-ray 3D discs that do not start, or stay on a black screen, on a d
 msgstr ""
 
 #: system/settings/settings.xml
-#. Hades: setting label: with Dolby Vision and HDR10+ in one video (core #40994)
-msgctxt "#32420"
-msgid "With Dolby Vision and HDR10+ in one video"
+#. Hades, label of setting "audiooutput.hadesdialnorm"; the core string #39760
+msgctxt "#32360"
+msgid "Dialogue normalisation at 0 dB in passthrough"
 msgstr ""
 
 #: system/settings/settings.xml
-#. Hades: setting help: with Dolby Vision and HDR10+ in one video (core #40995)
-msgctxt "#32421"
-msgid "For a video that has both Dolby Vision and HDR10+ metadata of its own, on a display that takes both. Dolby Vision (the default) plays it as before. HDR10+ sends its base layer, the HDR10 picture, with its own HDR10+ metadata, picture by picture; its Dolby Vision is left aside, the enhancement layer of a profile 7 video too. Only for videos whose base layer is HDR10 (profile 7 from a Blu-ray disc, and 8.1). On a display that does not take both, nothing changes. Applies from the next video; for one video, \"Dolby Vision output (this video)\" in its video settings can choose either."
-msgstr ""
-
-#: system/settings/settings.xml
-#. Hades: setting value: Dolby Vision, as before (core #40996)
-msgctxt "#32422"
-msgid "Dolby Vision"
-msgstr ""
-
-#: system/settings/settings.xml
-#. Hades: setting value: HDR10+ (core #40997)
-msgctxt "#32423"
-msgid "HDR10+"
-msgstr ""
-
-#: xbmc/video/dialogs/GUIDialogVideoSettings.cpp
-#. Hades: a value of "Dolby Vision output (this video)", for a video with both Dolby Vision and HDR10+: its HDR10+ (core #40998)
-msgctxt "#32424"
-msgid "HDR10+: its own metadata (its Dolby Vision left aside)"
-msgstr ""
-
-#: xbmc/video/dialogs/GUIDialogVideoSettings.cpp
-#. Hades: a value of "Dolby Vision output (this video)", for a video with both Dolby Vision and HDR10+: its Dolby Vision (core #40999)
-msgctxt "#32425"
-msgid "Dolby Vision: its own (its HDR10+ left aside)"
-msgstr ""
-
-#: addons/skin.estuary/xml/Variables.xml
-#. Reason on the Dolby Vision page of the player information: its own HDR10+ metadata were chosen over its Dolby Vision ("With Dolby Vision and HDR10+ in one video", or the output chosen for the video)
-msgctxt "#32426"
-msgid "its own HDR10+ was chosen over its Dolby Vision"
+#. Hades, help of setting "audiooutput.hadesdialnorm"; the core string #39761
+msgctxt "#32361"
+msgid "Off (as Kodi): the receiver lowers the sound by as much as the dialogue normalisation of the stream says (a Dolby stream at -27 dB plays 4 dB lower). On: in AC-3, E-AC-3 and DTS that are passed through, the dialogue normalisation says 0 dB, and the receiver does not lower the sound; nothing else of the sound changes. It is not what the stream asks for: the volume is set on the receiver. Left as the stream says: Dolby Atmos in E-AC-3 (changing its frames could break its objects), TrueHD (nothing public describes its dialogue normalisation), and DTS whose encoder version cannot say 0 dB. Applies at once; the log says what was changed."
 msgstr ""

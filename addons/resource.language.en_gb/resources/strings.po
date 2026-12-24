@@ -25344,7 +25344,21 @@ msgctxt "#39231"
 msgid "For experts. Where a picture is mapped to the display or to SDR (Dolby Vision or HDR10 on an SDR output, Dolby Vision as HDR10 mapped to the display, Low-Latency), the colours that the display cannot show are mapped through a table. On: a table about three times as fine in brightness and in saturation, closer to the mapping computed exactly (in test pictures the errors of 99.9 % of the pixels are about a third as large, the largest about half), which takes about 201 MB of the graphics card's memory instead of 25 MB and longer to make when a video starts (a third of a second on a fast processor, a few seconds on a slow one). Where it cannot be made, the standard one is used; the log says which one is in use. Applies from the next video."
 msgstr ""
 
-#empty strings from id 39232 to 39804
+#empty strings from id 39232 to 39759
+
+#. Hades: label of setting "audiooutput.hadesdialnorm"; translated in Estuary (#32360)
+#: system/settings/settings.xml
+msgctxt "#39760"
+msgid "Dialogue normalisation at 0 dB in passthrough"
+msgstr ""
+
+#. Hades: help of setting "audiooutput.hadesdialnorm"; translated in Estuary (#32361)
+#: system/settings/settings.xml
+msgctxt "#39761"
+msgid "Off (as Kodi): the receiver lowers the sound by as much as the dialogue normalisation of the stream says (a Dolby stream at -27 dB plays 4 dB lower). On: in AC-3, E-AC-3 and DTS that are passed through, the dialogue normalisation says 0 dB, and the receiver does not lower the sound; nothing else of the sound changes. It is not what the stream asks for: the volume is set on the receiver. Left as the stream says: Dolby Atmos in E-AC-3 (changing its frames could break its objects), TrueHD (nothing public describes its dialogue normalisation), and DTS whose encoder version cannot say 0 dB. Applies at once; the log says what was changed."
+msgstr ""
+
+#empty strings from id 39762 to 39804
 
 #. Hades: label of the setting that asks which edition of a Matroska file to play; translated in Estuary (#32286)
 #: system/settings/settings.xml
