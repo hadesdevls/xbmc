@@ -638,8 +638,9 @@ std::string CGUIDialogSettingsBase::GetLocalizedString(uint32_t labelId) const
     return CGUIUtils::GetHadesString(labelId, 32630 + (labelId - 41150));
   if (labelId >= 41152 && labelId <= 41154)
     return CGUIUtils::GetHadesString(labelId, 32633 + (labelId - 41152));
-  // the display that Dolby Vision mapped to SDR is made for (System > Display): label, help, values
-  if (labelId >= 41130 && labelId <= 41134)
+  // the display that HDR mapped to SDR is made for (System > Display): label, help, values, and the white
+  // and the gamma of a custom one: labels, help
+  if (labelId >= 41130 && labelId <= 41139)
     return CGUIUtils::GetHadesString(labelId, 32610 + (labelId - 41130));
   // the peak of the content mapping v4.0 set by hand (System > Display): labels, help
   if (labelId >= 41120 && labelId <= 41123)

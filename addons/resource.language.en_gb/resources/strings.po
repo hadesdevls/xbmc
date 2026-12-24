@@ -27258,16 +27258,16 @@ msgctxt "#41123"
 msgid "The peak brightness of the TV in cd/m², as measured or as its maker states it. Used only while \"Tone mapping v4.0: set the TV's peak by hand\" is on. Applies from the next video."
 msgstr ""
 
-#. Hades: setting label "videoscreen.hadesdvsdrtarget"
+#. Hades: setting label "videoscreen.hadesdvsdrtarget"; translated in Estuary (#32610)
 #: system/settings/settings.xml
 msgctxt "#41130"
-msgid "Dolby Vision to SDR: the display it is made for"
+msgid "HDR to SDR: the display it is made for"
 msgstr ""
 
-#. Hades: help of setting "videoscreen.hadesdvsdrtarget"
+#. Hades: help of setting "videoscreen.hadesdvsdrtarget"; translated in Estuary (#32611)
 #: system/settings/settings.xml
 msgctxt "#41131"
-msgid "On a display that takes no HDR, a Dolby Vision video is converted to ordinary SDR, and this says what kind of display that SDR is made for. Reference (the default): a display that shows white at 203 cd/m² with gamma 2.4, as the standards define for SDR made from HDR. Bright room: a display set brighter, white at 300 cd/m² with gamma 2.2, as many TVs in a lit living room: choose it if the picture looks too bright or washed out with Reference. Projector: a dimmer display, white at 100 cd/m²: choose it if the picture looks too dark with Reference. Nothing is clipped in any of them: what is brighter than the display's white is compressed. Applies from the next video."
+msgid "On a display that takes no HDR, an HDR video is converted to ordinary SDR (Dolby Vision always; HDR10, HDR10+ and HLG with the tone mapping method \"Reference (BT.2390)\", the default), and this says what kind of display that SDR is made for. Reference (the default): a display that shows white at 203 cd/m² with gamma 2.4, as the standards define for SDR made from HDR. Bright room: a display set brighter, white at 300 cd/m² with gamma 2.2, as many TVs in a lit living room: choose it if the picture looks too bright or washed out with Reference. Projector: a dimmer display, white at 100 cd/m²: choose it if the picture looks too dark with Reference. Custom: the white and the gamma that you set below. Nothing is clipped in any of them: what is brighter than the display's white is compressed. Applies from the next video."
 msgstr ""
 
 #. Hades: value of setting "videoscreen.hadesdvsdrtarget": reference
@@ -27286,6 +27286,36 @@ msgstr ""
 #: system/settings/settings.xml
 msgctxt "#41134"
 msgid "Projector"
+msgstr ""
+
+#. Hades: value of setting "videoscreen.hadesdvsdrtarget": custom (the white and the gamma below); translated in Estuary (#32615)
+#: system/settings/settings.xml
+msgctxt "#41135"
+msgid "Custom"
+msgstr ""
+
+#. Hades: label of setting "videoscreen.hadesdvsdrwhite"; translated in Estuary (#32616)
+#: system/settings/settings.xml
+msgctxt "#41136"
+msgid "Custom: white of the display"
+msgstr ""
+
+#. Hades: help of setting "videoscreen.hadesdvsdrwhite"; translated in Estuary (#32617)
+#: system/settings/settings.xml
+msgctxt "#41137"
+msgid "For \"Custom\": the white that your display shows in SDR, in nits (cd/m²), as measured or as its maker states it: about 100 for a projector or a display in a dark room, 200 to 300 for a TV in a lit room. The brighter the white, the lower the codes the picture is sent with, so that it keeps the brightness it was made for; the dimmer, the higher, and what is brighter than this white is compressed. 203 with gamma 2.4 is Reference, the same picture. Applies from the next video."
+msgstr ""
+
+#. Hades: label of setting "videoscreen.hadesdvsdrgamma"; translated in Estuary (#32618)
+#: system/settings/settings.xml
+msgctxt "#41138"
+msgid "Custom: gamma of the display"
+msgstr ""
+
+#. Hades: help of setting "videoscreen.hadesdvsdrgamma"; translated in Estuary (#32619)
+#: system/settings/settings.xml
+msgctxt "#41139"
+msgid "For \"Custom\": the gamma of your display in SDR, from 1.8 to 2.8: 2.4 for a reference display in a dark room (BT.1886), 2.2 for most TVs and monitors in a lit room. Set the one your display has: a lower value than your display's makes the mid-tones darker, a higher one lighter. 2.4 with white 203 is Reference, the same picture. Applies from the next video."
 msgstr ""
 
 #. Hades: added to the label of "Video scaling method" (video settings): the Dolby Vision output is scaled by Hades, not by this
