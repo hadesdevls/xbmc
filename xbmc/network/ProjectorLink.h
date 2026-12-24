@@ -146,6 +146,9 @@ struct Address
 };
 Address ReadAddress(const std::string& text);
 
+struct Row; //!< Hades: a command of ProjectorCommands.h
+enum class LensMove : uint8_t;
+
 using Log = std::function<void(const std::string& line)>;
 using Sha256Hex = std::function<std::string(const std::string& data)>;
 
@@ -202,6 +205,22 @@ public:
   Result SetPictureMode(int code);
   //! Hades: the anamorphic mode (0 to AnamorphicModesOf() less one); NOT_AVAILABLE elsewhere
   Result SetAnamorphic(int value);
+
+  // Hades: what else a projector has, by the commands of ProjectorCommands.h (JVC and Epson). A JVC says nothing to what
+  // it does not take, and its answers name only the two first letters of a command: after a silence, or an answer that
+  // is not the one awaited, these close the connection, so that one that comes late answers nothing else
+  //! turned on or off; done also where the projector says so only once it has warmed up or cooled down (Epson)
+  Result SetPower(bool on);
+  //! (what does not change the signal path is done sooner than a picture mode, and a value that is not taken is waited
+  //! for all of this)
+  static constexpr int ITEM_MS = 5000;
+  Result SetItem(const Row& row, const std::string& value);
+  Result GetItem(const Row& row, std::string& value, int timeoutMs);
+  Result MoveLens(LensMove move);
+  //! nothing waits beyond this moment of the steady clock, in ms (0: no such moment)
+  void EndBy(int64_t ms) { m_endByMs = ms; }
+  bool IsOpen() const { return m_open; }
+
   void Close();
 
   //! JVC: the hashed form of the password was the one let in (known for the next session)
@@ -225,7 +244,9 @@ private:
   // the protocols
   Result OpenJvc();
   Result JvcOperation(const std::string& code, const std::string& value, int timeoutMs);
-  Result JvcReference(const std::string& code, std::string& value);
+  Result JvcReference(const std::string& code, std::string& value, int timeoutMs = 0);
+  //! Hades: the connection closed where what comes next could be the answer to this
+  Result Settled(Result result);
   Result AdcpCommand(const std::string& command, int timeoutMs, std::string& answer);
   Result SdcpRequest(bool set, uint16_t item, uint16_t data, int timeoutMs, uint16_t& answer);
   Result OpenEpson();
@@ -245,6 +266,7 @@ private:
   bool m_hashed = false;
   bool m_preferHashed = false;
   int64_t m_nextSendMs = 0;
+  int64_t m_endByMs = 0; //!< Hades: EndBy()
 };
 
 //! bytes as they are said in the log: printable ASCII as it is, the rest as \xNN

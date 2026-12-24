@@ -25,6 +25,7 @@ set(HEADERS DNSNameCache.h
             Network.h
             NetworkFileItemClassify.h
             NetworkServices.h
+            ProjectorCommands.h
             ProjectorControl.h
             ProjectorFeed.h
             ProjectorLink.h

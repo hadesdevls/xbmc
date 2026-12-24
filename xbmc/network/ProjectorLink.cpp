@@ -8,6 +8,8 @@
 
 #include "ProjectorLink.h"
 
+#include "ProjectorCommands.h"
+
 #include <algorithm>
 #include <cerrno>
 #include <chrono>
@@ -477,7 +479,9 @@ void CSession::Disconnect()
 
 Result CSession::Wait(short events, int timeoutMs)
 {
-  const int64_t end = NowMs() + timeoutMs;
+  int64_t end = NowMs() + timeoutMs;
+  if (m_endByMs)
+    end = std::min(end, m_endByMs);
   while (true)
   {
     if (m_stop && *m_stop)
@@ -723,8 +727,10 @@ Result CSession::JvcOperation(const std::string& code, const std::string& value,
   return {};
 }
 
-Result CSession::JvcReference(const std::string& code, std::string& value)
+Result CSession::JvcReference(const std::string& code, std::string& value, int timeoutMs)
 {
+  if (timeoutMs <= 0)
+    timeoutMs = m_timeouts.answerMs;
   if (!m_open || m_fd < 0)
     return {Failure::UNREACHABLE, "not connected"};
   Gap();
@@ -733,7 +739,7 @@ Result CSession::JvcReference(const std::string& code, std::string& value)
   if (!result.Ok())
     return result;
   std::string ack;
-  result = ReadUntil("\n", 64, m_timeouts.answerMs, ack);
+  result = ReadUntil("\n", 64, timeoutMs, ack);
   if (result.Ok())
   {
     Say("received: " + Printable(ack));
@@ -742,7 +748,7 @@ Result CSession::JvcReference(const std::string& code, std::string& value)
   }
   std::string answer;
   if (result.Ok())
-    result = ReadUntil("\n", 128, m_timeouts.answerMs, answer);
+    result = ReadUntil("\n", 128, timeoutMs, answer);
   m_nextSendMs = NowMs() + 100;
   if (!result.Ok())
     return result;
@@ -1196,6 +1202,78 @@ Result CSession::SetAnamorphic(int value)
             "no anamorphic mode " + std::to_string(value) + " with " + BrandName(m_brand)};
   // (JVC: INVS, "0" off and "1" to "4" A to D; the only protocol here that has it)
   return JvcOperation("INVS", std::to_string(value), m_timeouts.modeMs);
+}
+
+// ------------------------------------------------------------------------- what else a projector has
+
+Result CSession::Settled(Result result)
+{
+  if (result.failure == Failure::NO_ANSWER || result.failure == Failure::PROTOCOL)
+    Close();
+  return result;
+}
+
+Result CSession::SetPower(bool on)
+{
+  if (m_brand == Brand::JVC)
+    // (Hades: "0" stands by, "1" turns on; the state that it is in already is ignored. ProjectorCommands.h: [A] p. 11,
+    // [B] p. 11, [C] p. 10, table 3-3, [D] p. 12)
+    return Settled(JvcOperation("PW", on ? "1" : "0", m_timeouts.answerMs));
+  if (m_brand == Brand::EPSON)
+  {
+    // (Hades: [E] pages 7 and 13. The projector answers once it has done it, 20 s to two minutes later: it took it
+    // unless it says that it did not)
+    std::string answer;
+    Result result = EpsonCommand(on ? "PWR ON" : "PWR OFF", m_timeouts.answerMs, answer);
+    if (result.failure == Failure::NO_ANSWER && m_buffer.empty())
+      result = {};
+    Close();
+    return result;
+  }
+  return {Failure::NOT_AVAILABLE, std::string("no turning on or off with ") + BrandName(m_brand)};
+}
+
+Result CSession::SetItem(const Row& row, const std::string& value)
+{
+  if (m_brand == Brand::JVC)
+    return Settled(JvcOperation(row.command, value, std::min(m_timeouts.modeMs, ITEM_MS)));
+  if (m_brand == Brand::EPSON)
+  {
+    std::string answer;
+    Result result =
+        EpsonCommand(std::string(row.command) + " " + value, std::min(m_timeouts.modeMs, ITEM_MS), answer);
+    if (result.Ok() && !answer.empty())
+      result = {Failure::PROTOCOL, Printable(answer)};
+    return Settled(result);
+  }
+  return {Failure::NOT_AVAILABLE, BrandName(m_brand)};
+}
+
+Result CSession::GetItem(const Row& row, std::string& value, int timeoutMs)
+{
+  value.clear();
+  if (m_brand == Brand::JVC)
+    return Settled(JvcReference(row.command, value, timeoutMs));
+  if (m_brand == Brand::EPSON)
+  {
+    // (Hades: "LAMP?" is answered by "LAMP=120")
+    const std::string head = std::string(row.command) + "=";
+    std::string answer;
+    Result result = EpsonCommand(std::string(row.command) + "?", timeoutMs, answer);
+    if (result.Ok() && (answer.size() <= head.size() || answer.compare(0, head.size(), head) != 0))
+      result = {Failure::PROTOCOL, Printable(answer)};
+    if (result.Ok())
+      value = answer.substr(head.size());
+    return Settled(result);
+  }
+  return {Failure::NOT_AVAILABLE, BrandName(m_brand)};
+}
+
+Result CSession::MoveLens(LensMove move)
+{
+  if (m_brand != Brand::JVC)
+    return {Failure::NOT_AVAILABLE, std::string("no moving of the lens with ") + BrandName(m_brand)};
+  return Settled(JvcOperation(LENS_COMMANDS[static_cast<size_t>(move)], "", m_timeouts.modeMs));
 }
 
 } // namespace PROJECTOR
