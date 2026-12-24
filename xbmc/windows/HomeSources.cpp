@@ -43,6 +43,7 @@
 #include "profiles/ProfileManager.h"
 #include "settings/MediaSourceSettings.h"
 #include "settings/SettingsComponent.h"
+#include "utils/CharsetConverter.h"
 #include "utils/Digest.h"
 #include "utils/SmallFile.h"
 #include "utils/StringUtils.h"
@@ -67,6 +68,8 @@ constexpr int ID_ROW = 28113;
 
 constexpr const char* NOTES_FILE = "special://profile/hades-home.txt";
 constexpr size_t MAX_NOTES_FILE = 1024 * 1024;
+constexpr const char* SEARCHES_FILE = "special://profile/hades-searches.txt";
+constexpr size_t MAX_SEARCHES_FILE = 16 * 1024;
 constexpr size_t MAX_LABEL = 120;
 
 // How long an answer of an add-on serves before going back to its row asks for another.
@@ -82,24 +85,50 @@ Notes ReadNotes()
   return Notes::Parse(KODI::UTILS::ReadSmallFile(NOTES_FILE, MAX_NOTES_FILE));
 }
 
-// A reader finds the old file or the new one, never half of one.
-bool WriteNotes(const Notes& notes)
+// A reader finds the old file or the new one, never half of one. Without anything to say there is no file.
+bool WriteSmallFile(const std::string& path, const std::string& data)
 {
-  const std::string data = notes.Save();
   if (data.empty())
-    return !XFILE::CFile::Exists(NOTES_FILE) || XFILE::CFile::Delete(NOTES_FILE);
+    return !XFILE::CFile::Exists(path) || XFILE::CFile::Delete(path);
 
-  const std::string part = std::string(NOTES_FILE) + ".new";
+  const std::string part = path + ".new";
   XFILE::CFile file;
   if (!file.OpenForWrite(part, true))
     return false;
   const bool written = file.Write(data.data(), data.size()) == static_cast<ssize_t>(data.size());
   file.Flush();
   file.Close();
-  if (written && XFILE::CFile::Rename(part, NOTES_FILE))
+  if (written && XFILE::CFile::Rename(part, path))
     return true;
   XFILE::CFile::Delete(part);
   return false;
+}
+
+// The same search whatever the case, also of letters with an accent and of other alphabets.
+bool SameWords(const std::string& a, const std::string& b)
+{
+  std::wstring wideA;
+  std::wstring wideB;
+  if (!g_charsetConverter.utf8ToW(a, wideA, false) || !g_charsetConverter.utf8ToW(b, wideB, false))
+    return a == b;
+  StringUtils::ToLower(wideA);
+  StringUtils::ToLower(wideB);
+  return wideA == wideB;
+}
+
+void KeepSearch(int profile, const std::string& words)
+{
+  if (words.empty() || profile < 0 || profile != ActiveProfile() || PlainText(words) != words)
+    return;
+  auto searches = RecentSearches(profile);
+  if (!searches.empty() && searches.front() == words)
+    return;
+  std::erase_if(searches, [&words](const std::string& other) { return SameWords(other, words); });
+  searches.insert(searches.begin(), words);
+  if (searches.size() > MAX_SEARCHES)
+    searches.resize(MAX_SEARCHES);
+  // Not to have it the next time is no reason to disturb this search.
+  WriteSmallFile(SEARCHES_FILE, StringUtils::Join(searches, "\n") + "\n");
 }
 
 std::string ItemKey(const std::shared_ptr<CGUIListItem>& item)
@@ -242,7 +271,8 @@ bool WriteConfig(int profile, const Config& before, Config after)
 
   after.notes.Keep([&after](const std::string& url)
                    { return after.pins.Find(Key(url)) < after.pins.Count(); });
-  if (after.notes.Save() != before.notes.Save() && !WriteNotes(after.notes))
+  const std::string notes = after.notes.Save();
+  if (notes != before.notes.Save() && !WriteSmallFile(NOTES_FILE, notes))
   {
     Notify(Text(257), Text(66020));
     return false;
@@ -405,6 +435,27 @@ void Notify(const std::string& title, const std::string& message)
   CGUIDialogKaiToast::QueueNotification(CGUIDialogKaiToast::Info, title, message);
 }
 
+std::vector<std::string> RecentSearches(int profile)
+{
+  std::vector<std::string> searches;
+  if (profile < 0 || profile != ActiveProfile())
+    return searches;
+  // An add-on can write there too: only what this could have written is taken.
+  for (auto& words :
+       StringUtils::Split(KODI::UTILS::ReadSmallFile(SEARCHES_FILE, MAX_SEARCHES_FILE), "\n"))
+    if (!words.empty() && searches.size() < MAX_SEARCHES && PlainText(words) == words &&
+        std::ranges::none_of(searches, [&words](const std::string& other)
+                             { return SameWords(other, words); }))
+      searches.push_back(std::move(words));
+  return searches;
+}
+
+void ForgetSearches(int profile)
+{
+  if (profile >= 0 && profile == ActiveProfile() && !WriteSmallFile(SEARCHES_FILE, {}))
+    Notify(Text(257), Text(66020));
+}
+
 void Search(int profile)
 {
   const auto pins = ReadPins(profile);
@@ -425,22 +476,24 @@ void Search(int profile, std::vector<Source> sources, std::string words)
   auto& manager = CServiceBroker::GetGUI()->GetWindowManager();
   const int window = manager.GetActiveWindow();
   const auto opens = [](const Source& source) { return source.answer == Note::OPENS; };
+  auto* page = manager.GetWindow<CGUIWindowHadesSearch>(WINDOW_HADES_SEARCH);
   if (words.empty() && !std::ranges::all_of(sources, opens))
   {
+    if (page && page->ShowSearches(profile, sources))
+      return;
     if (!AskWords(words))
       return;
     if (profile != ActiveProfile() || window != manager.GetActiveWindow())
       return;
   }
 
+  KeepSearch(profile, words);
+
   // An add-on that was never searched shows its results in its own folder, the first time.
   const bool one = sources.size() == 1;
-  if (!words.empty() && !(one && (sources[0].answer.empty() || opens(sources[0]))))
-  {
-    auto* page = manager.GetWindow<CGUIWindowHadesSearch>(WINDOW_HADES_SEARCH);
-    if (page && page->Show(profile, sources, words))
-      return;
-  }
+  if (!words.empty() && !(one && (sources[0].answer.empty() || opens(sources[0]))) && page &&
+      page->Show(profile, sources, words))
+    return;
 
   size_t choice = 0;
   if (!one)

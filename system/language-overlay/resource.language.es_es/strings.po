@@ -2807,6 +2807,18 @@ msgctxt "#66932"
 msgid "Curve {}"
 msgstr "Curva {}"
 
+msgctxt "#66933"
+msgid "Recent searches"
+msgstr "Búsquedas recientes"
+
+msgctxt "#66934"
+msgid "Clear recent searches"
+msgstr "Borrar las búsquedas recientes"
+
+msgctxt "#66935"
+msgid "Searches in"
+msgstr "Busca en"
+
 msgctxt "#66950"
 msgid "Raise the clock of the graphics card when a video falls behind"
 msgstr "Subir el reloj de la tarjeta gráfica cuando un vídeo se retrasa"

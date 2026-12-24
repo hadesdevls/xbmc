@@ -34576,6 +34576,24 @@ msgctxt "#66932"
 msgid "Curve {}"
 msgstr ""
 
+#. Hades, the page of the search in several add-ons, before there are words: over the last ones that were searched for
+#: skin.hades, HadesSearch.xml
+msgctxt "#66933"
+msgid "Recent searches"
+msgstr ""
+
+#. Hades, the page of the search in several add-ons: a button under the recent searches (66933)
+#: skin.hades, HadesSearch.xml
+msgctxt "#66934"
+msgid "Clear recent searches"
+msgstr ""
+
+#. Hades, the page of the search in several add-ons, before there are words: over the names of the add-ons where it searches
+#: skin.hades, HadesSearch.xml
+msgctxt "#66935"
+msgid "Searches in"
+msgstr ""
+
 #. Hades: label of setting "videoplayer.hadesgpuclock"
 #: system/settings/settings.xml
 msgctxt "#66950"

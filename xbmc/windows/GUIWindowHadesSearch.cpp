@@ -26,6 +26,8 @@ constexpr const char* SKIN_FILE = "HadesSearch.xml";
 constexpr int ID_WORDS = 28200;
 constexpr int ID_LIST = 28201;
 constexpr int ID_BUTTON = 28221;
+constexpr int ID_FORGET = 28260;
+constexpr int ID_SEARCH = 28261;
 
 constexpr size_t MAX_LOADING = 2;
 constexpr size_t ROWS_AHEAD = 2;
@@ -49,6 +51,18 @@ CGUIWindowHadesSearch::CGUIWindowHadesSearch() : CGUIWindow(WINDOW_HADES_SEARCH,
 }
 
 bool CGUIWindowHadesSearch::Show(int profile,
+                                 const std::vector<Source>& sources,
+                                 const std::string& words)
+{
+  return !words.empty() && Open(profile, sources, words);
+}
+
+bool CGUIWindowHadesSearch::ShowSearches(int profile, const std::vector<Source>& sources)
+{
+  return !RecentSearches(profile).empty() && Open(profile, sources, {});
+}
+
+bool CGUIWindowHadesSearch::Open(int profile,
                                  const std::vector<Source>& sources,
                                  const std::string& words)
 {
@@ -77,8 +91,28 @@ CGUIBaseContainer* CGUIWindowHadesSearch::List(size_t index)
   return dynamic_cast<CGUIBaseContainer*>(GetControl(ID_LIST + static_cast<int>(index)));
 }
 
+void CGUIWindowHadesSearch::FillSearches()
+{
+  m_searches = RecentSearches(m_profile);
+  SetProperty("Hades.Search.Start", "1");
+  for (size_t i = 0; i < MAX_SEARCHES; ++i)
+    SetProperty("Hades.Search.Last." + std::to_string(i + 1),
+                i < m_searches.size() ? m_searches[i] : "");
+  for (size_t i = 0; i < MAX_ROWS; ++i)
+  {
+    const bool there = i < m_sources.size();
+    SetProperty(Name(i, "In.Label"), there ? m_sources[i].label : "");
+    SetProperty(Name(i, "In.Icon"), there ? m_sources[i].icon : "");
+  }
+}
+
 void CGUIWindowHadesSearch::Fill()
 {
+  if (m_words.empty())
+  {
+    FillSearches();
+    return;
+  }
   SetProperty("Hades.Search.Text", m_words);
   SetProperty("Hades.Search.Count", std::to_string(std::min(m_sources.size(), MAX_ROWS)));
   for (const auto& source : m_sources)
@@ -103,6 +137,16 @@ void CGUIWindowHadesSearch::Clear()
     for (const char* property : {"Label", "Icon", "State", "Message", "Action"})
       SetProperty(Name(i, property), "");
   }
+  if (GetProperty("Hades.Search.Start").asString() == "1")
+  {
+    SetProperty("Hades.Search.Start", "");
+    for (size_t i = 0; i < MAX_SEARCHES; ++i)
+      SetProperty("Hades.Search.Last." + std::to_string(i + 1), "");
+    for (size_t i = 0; i < MAX_ROWS; ++i)
+      for (const char* property : {"In.Label", "In.Icon"})
+        SetProperty(Name(i, property), "");
+  }
+  m_searches.clear();
   m_results.clear();
   m_sources.clear();
   m_words.clear();
@@ -322,7 +366,11 @@ void CGUIWindowHadesSearch::OnInitWindow()
         Renew(i);
   }
   else if (!m_sources.empty())
+  {
+    if (m_words.empty())
+      Refresh();
     Fill();
+  }
   CGUIWindow::OnInitWindow();
 }
 
@@ -356,7 +404,23 @@ bool CGUIWindowHadesSearch::OnMessage(CGUIMessage& message)
       const int profile = m_profile;
       const auto sources = m_sources;
       if (profile >= 0 && AskWords(words) && profile == ActiveProfile() && IsActive())
-        Show(profile, sources, words);
+        Search(profile, sources, words);
+      return true;
+    }
+    if (id >= ID_SEARCH && id < ID_SEARCH + static_cast<int>(m_searches.size()))
+    {
+      Refresh();
+      const std::string words = m_searches[static_cast<size_t>(id - ID_SEARCH)];
+      const auto sources = m_sources; // the page is cleared to show them
+      Search(m_profile, sources, words);
+      return true;
+    }
+    if (id == ID_FORGET && !m_searches.empty())
+    {
+      // The buttons go: the focus is taken from them first.
+      SET_CONTROL_FOCUS(ID_WORDS, 0);
+      ForgetSearches(m_profile);
+      FillSearches();
       return true;
     }
     if (id >= ID_BUTTON && id < ID_BUTTON + static_cast<int>(MAX_ROWS))

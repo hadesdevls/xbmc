@@ -20,6 +20,11 @@
  MAX_ROWS, a list 28200 + N and a button 28220 + N. This window fills the lists, and does what the
  properties Hades.Search.N.State and .Action say when a button is pressed. The rows start in order,
  a few at a time, and only as the user gets near them.
+
+ Before there are words, Hades.Search.Start is 1 and the page has the last searches instead: a button
+ 28260 + N for each one from 1 to KODI::HOME::MAX_SEARCHES, with the property Hades.Search.Last.N, and the
+ button 28260, that forgets them all. The add-ons where it would search are Hades.Search.N.In.Label and
+ .In.Icon.
  */
 class CGUIWindowHadesSearch : public CGUIWindow
 {
@@ -30,6 +35,8 @@ public:
 
   //! \brief Open the page. False where the skin does not have it.
   bool Show(int profile, const std::vector<KODI::HOME::Source>& sources, const std::string& words);
+  //! \brief Open the page before there are words. False also where there are no last searches to offer.
+  bool ShowSearches(int profile, const std::vector<KODI::HOME::Source>& sources);
 
   bool OnMessage(CGUIMessage& message) override;
   bool OnAction(const CAction& action) override;
@@ -52,7 +59,9 @@ private:
     std::string state;
   };
 
+  bool Open(int profile, const std::vector<KODI::HOME::Source>& sources, const std::string& words);
   void Fill();
+  void FillSearches();
   void Clear();
   void Refresh();
   void Renew(size_t index);
@@ -67,6 +76,7 @@ private:
   std::vector<KODI::HOME::Source> m_sources;
   std::vector<Result> m_results;
   int m_profile{-1};
-  std::string m_words;
+  std::string m_words; //!< none while the page has the last searches
+  std::vector<std::string> m_searches;
   bool m_moved{false}; //!< the user has moved the focus
 };

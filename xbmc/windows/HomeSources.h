@@ -86,9 +86,22 @@ bool WindowMatches(int condition, int window);
 //! \brief Whether a window that closes for this one leaves to the video folders or the player.
 bool GoesToVideo(int nextWindow);
 
+/*!
+ \brief The last searches of the profile in use, the newest first: the words, exactly as they were given.
+
+ They are in a small file of the profile, and nothing else reads it. Words that are not plain text of one
+ line of the usual length are searched for, and not kept.
+ */
+constexpr size_t MAX_SEARCHES = 8;
+std::vector<std::string> RecentSearches(int profile);
+void ForgetSearches(int profile);
+
 //! \brief Ask for the words of a search. False where there are none.
 bool AskWords(std::string& words);
-//! \brief Search in every add-on chosen for it. The words are asked for once, if any needs them.
+/*!
+ \brief Search in every add-on chosen for it. The words are asked for once, if any needs them: on the page
+ of the search, next to the last ones, or with the keyboard at once where there are none yet.
+ */
 void Search(int profile);
 void Search(int profile, std::vector<Source> sources, std::string words = {});
 //! \brief Open a search in its add-on, which gets the words when it asks for them.
