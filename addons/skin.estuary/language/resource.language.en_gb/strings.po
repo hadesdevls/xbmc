@@ -1110,7 +1110,7 @@ msgstr ""
 #: /xml/DialogPlayerProcessInfo.xml
 #. Dolby Vision tunnelled in an 8-bit RGB signal
 msgctxt "#31666"
-msgid "RGB 8 bits without dithering (DV 4:2:2 12 bits)"
+msgid "RGB 8 bits, no dithering (DV 4:2:2 12 bits)"
 msgstr ""
 
 #: /xml/DialogPlayerProcessInfo.xml
@@ -2507,13 +2507,13 @@ msgstr ""
 #: addons/skin.estuary/xml/Variables.xml
 #. Depth of HDR output, after "8 bits, RGB": the link to the display carries no more
 msgctxt "#31984"
-msgid "the link carries no more"
+msgid "all the link carries"
 msgstr ""
 
 #: addons/skin.estuary/xml/Variables.xml
 #. Depth of HDR output, after "8 bits, RGB": the user chose 8-bit RGB in the setting above
 msgctxt "#31985"
-msgid "8-bit RGB set in the settings"
+msgid "8-bit RGB setting"
 msgstr ""
 
 #: addons/skin.estuary/xml/Variables.xml
@@ -2992,7 +2992,7 @@ msgstr ""
 #. Hades: the value of the row "HDR10 and HDR10+ adapted to the display" of the player information: adapted, the video brighter than the display (automatic)
 #: /xml/DialogPlayerProcessInfo.xml
 msgctxt "#32282"
-msgid "Yes: the video is brighter than the display"
+msgid "Yes: brighter than the display"
 msgstr ""
 
 #. Hades: the value of that row: adapted, as the setting says always
@@ -3004,7 +3004,7 @@ msgstr ""
 #. Hades: the value of that row: automatic, and the video is not brighter than the display
 #: /xml/DialogPlayerProcessInfo.xml
 msgctxt "#32284"
-msgid "No: the video is not brighter than the display"
+msgid "No: not brighter than the display"
 msgstr ""
 
 #. Hades: the value of that row: not adapted for another reason (no peak given, a renderer that cannot, a failure)
@@ -3160,7 +3160,7 @@ msgstr ""
 #: addons/skin.estuary/xml/Variables.xml
 #. Output depth during native Dolby Vision: the 8-bit RGB of its transport, which carries its 12-bit picture (the "Transport" row, #31828, says the format)
 msgctxt "#32428"
-msgid "8 bits: Dolby Vision carries its 12 bits in them"
+msgid "8 bits: Dolby Vision carries 12 bits in them"
 msgstr ""
 
 #: addons/skin.estuary/xml/Variables.xml

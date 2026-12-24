@@ -1078,6 +1078,13 @@
 	</variable>
 	<!-- Hades: the use of the GPU and its temperature, as the CPU row has them; a part that its
 	     driver does not give is not shown, or said not to be known when the use is not -->
+	<!-- (Hades: the GPU in the strip of the overview: its use and temperature, the temperature alone where its use is
+	     not known; the system page says that it is not known, HadesSysGpuVar) -->
+	<variable name="HadesStripGpuVar">
+		<value condition="!String.IsEmpty(Window(Home).Property(hades.sys.gpu))">$INFO[Window(Home).Property(hades.sys.gpu),,%]$INFO[Window(Home).Property(hades.sys.gputemp), &#183; ,]</value>
+		<value condition="!String.IsEmpty(Window(Home).Property(hades.sys.gputemp))">$INFO[Window(Home).Property(hades.sys.gputemp)]</value>
+		<value>$LOCALIZE[31853]</value>
+	</variable>
 	<variable name="HadesSysGpuVar">
 		<value condition="!String.IsEmpty(Window(Home).Property(hades.sys.gpu))">$INFO[Window(Home).Property(hades.sys.gpu),,%]$INFO[Window(Home).Property(hades.sys.gputemp), · ,]</value>
 		<value condition="!String.IsEmpty(Window(Home).Property(hades.sys.gputemp))">$LOCALIZE[31870] · $INFO[Window(Home).Property(hades.sys.gputemp)]</value>

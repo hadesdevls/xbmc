@@ -242,9 +242,9 @@
 							<font>font12</font>
 							<textcolor>FFEEF2F5</textcolor>
 							<label>$VAR[HadesOvFilmFormatVar]</label>
+							<scroll estuary="false">true</scroll>
 							<disabledcolor>40FFFFFF</disabledcolor>
 							<selectedcolor>FFFFB70F</selectedcolor>
-							<scroll estuary="false">true</scroll>
 							<scrollspeed>40</scrollspeed>
 						</control>
 						<control type="image">
@@ -285,9 +285,9 @@
 							<font>font12</font>
 							<textcolor>FFEEF2F5</textcolor>
 							<label>$INFO[Window(Home).Property(hades.video.size)]$INFO[Player.Process(videoscantype)]$INFO[Player.Process(videofps), · , fps]</label>
+							<scroll estuary="false">true</scroll>
 							<disabledcolor>40FFFFFF</disabledcolor>
 							<selectedcolor>FFFFB70F</selectedcolor>
-							<scroll estuary="false">true</scroll>
 							<scrollspeed>40</scrollspeed>
 						</control>
 						<control type="image">
@@ -328,9 +328,9 @@
 							<font>font12</font>
 							<textcolor>FFEEF2F5</textcolor>
 							<label>$INFO[Window(Home).Property(hades.video.area)]</label>
+							<scroll estuary="false">true</scroll>
 							<disabledcolor>40FFFFFF</disabledcolor>
 							<selectedcolor>FFFFB70F</selectedcolor>
-							<scroll estuary="false">true</scroll>
 							<scrollspeed>40</scrollspeed>
 						</control>
 						<control type="image">
@@ -431,9 +431,9 @@
 							<font>font12</font>
 							<textcolor>FFEEF2F5</textcolor>
 							<label>$INFO[Window(Home).Property(hades.dv.source),, nits]</label>
+							<scroll estuary="false">true</scroll>
 							<disabledcolor>40FFFFFF</disabledcolor>
 							<selectedcolor>FFFFB70F</selectedcolor>
-							<scroll estuary="false">true</scroll>
 							<scrollspeed>40</scrollspeed>
 						</control>
 						<control type="image">
@@ -474,9 +474,9 @@
 							<font>font12</font>
 							<textcolor>FFEEF2F5</textcolor>
 							<label>$INFO[Window(Home).Property(hades.src.mastering),, nits]</label>
+							<scroll estuary="false">true</scroll>
 							<disabledcolor>40FFFFFF</disabledcolor>
 							<selectedcolor>FFFFB70F</selectedcolor>
-							<scroll estuary="false">true</scroll>
 							<scrollspeed>40</scrollspeed>
 						</control>
 						<control type="image">
@@ -517,9 +517,9 @@
 							<font>font12</font>
 							<textcolor>FFEEF2F5</textcolor>
 							<label>$VAR[HadesVideoCodecVar]$INFO[Window(Home).Property(hades.video.bitrate), · , Mb/s]</label>
+							<scroll estuary="false">true</scroll>
 							<disabledcolor>40FFFFFF</disabledcolor>
 							<selectedcolor>FFFFB70F</selectedcolor>
-							<scroll estuary="false">true</scroll>
 							<scrollspeed>40</scrollspeed>
 						</control>
 						<control type="image">
@@ -560,9 +560,9 @@
 							<font>font10</font>
 							<textcolor>FFEEF2F5</textcolor>
 							<label>$VAR[HadesOvFilmSoundVar]</label>
+							<scroll estuary="false">true</scroll>
 							<disabledcolor>40FFFFFF</disabledcolor>
 							<selectedcolor>FFFFB70F</selectedcolor>
-							<scroll estuary="false">true</scroll>
 							<scrollspeed>40</scrollspeed>
 						</control>
 						<control type="image">
@@ -603,9 +603,9 @@
 							<font>font12</font>
 							<textcolor>FFEEF2F5</textcolor>
 							<label>$INFO[VideoPlayer.AudioLanguage]</label>
+							<scroll estuary="false">true</scroll>
 							<disabledcolor>40FFFFFF</disabledcolor>
 							<selectedcolor>FFFFB70F</selectedcolor>
-							<scroll estuary="false">true</scroll>
 							<scrollspeed>40</scrollspeed>
 						</control>
 						<control type="image">
@@ -706,9 +706,9 @@
 							<font>font12</font>
 							<textcolor>FFEEF2F5</textcolor>
 							<label>$VAR[HadesOvDecodingVar]</label>
+							<scroll estuary="false">true</scroll>
 							<disabledcolor>40FFFFFF</disabledcolor>
 							<selectedcolor>FFFFB70F</selectedcolor>
-							<scroll estuary="false">true</scroll>
 							<scrollspeed>40</scrollspeed>
 						</control>
 						<control type="image">
@@ -749,9 +749,9 @@
 							<font>font12</font>
 							<textcolor>FFEEF2F5</textcolor>
 							<label>$VAR[HadesOvDVOutVar]</label>
+							<scroll estuary="false">true</scroll>
 							<disabledcolor>40FFFFFF</disabledcolor>
 							<selectedcolor>FFFFB70F</selectedcolor>
-							<scroll estuary="false">true</scroll>
 							<scrollspeed>40</scrollspeed>
 						</control>
 						<control type="image">
@@ -835,9 +835,9 @@
 							<font>font10</font>
 							<textcolor>FFEEF2F5</textcolor>
 							<label>$VAR[HadesDVLayersShortVar]</label>
+							<scroll estuary="false">true</scroll>
 							<disabledcolor>40FFFFFF</disabledcolor>
 							<selectedcolor>FFFFB70F</selectedcolor>
-							<scroll estuary="false">true</scroll>
 							<scrollspeed>40</scrollspeed>
 						</control>
 						<control type="image">
@@ -878,9 +878,9 @@
 							<font>font10</font>
 							<textcolor>FFEEF2F5</textcolor>
 							<label>$INFO[Window(Home).Property(hades.dv.sent)]</label>
+							<scroll>true</scroll>
 							<disabledcolor>40FFFFFF</disabledcolor>
 							<selectedcolor>FFFFB70F</selectedcolor>
-							<scroll estuary="false">true</scroll>
 							<scrollspeed>40</scrollspeed>
 						</control>
 						<control type="image">
@@ -964,9 +964,9 @@
 							<font>font10</font>
 							<textcolor>FFEEF2F5</textcolor>
 							<label>$INFO[Window(Home).Property(hades.dv.gpu),, ms]$INFO[Window(Home).Property(hades.dv.headroom), · , ms $ADDON[skin.estuary 32795]]</label>
+							<scroll estuary="false">true</scroll>
 							<disabledcolor>40FFFFFF</disabledcolor>
 							<selectedcolor>FFFFB70F</selectedcolor>
-							<scroll estuary="false">true</scroll>
 							<scrollspeed>40</scrollspeed>
 						</control>
 						<control type="image">
@@ -985,7 +985,7 @@
 						<control type="label">
 							<left>0</left>
 							<top>0</top>
-							<width>210</width>
+							<width>190</width>
 							<height>44</height>
 							<aligny>center</aligny>
 							<font>font10</font>
@@ -998,18 +998,18 @@
 							<scrollspeed>40</scrollspeed>
 						</control>
 						<control type="label">
-							<left>210</left>
+							<left>190</left>
 							<top>0</top>
-							<width>330</width>
+							<width>350</width>
 							<height>44</height>
 							<align>right</align>
 							<aligny>center</aligny>
 							<font>font12</font>
 							<textcolor>FFEEF2F5</textcolor>
 							<label>$INFO[Window(Home).Property(hades.dv.shown),, $ADDON[skin.estuary 31672]]$INFO[Window(Home).Property(hades.dv.notshown), · , $ADDON[skin.estuary 31673]]</label>
+							<scroll estuary="false">true</scroll>
 							<disabledcolor>40FFFFFF</disabledcolor>
 							<selectedcolor>FFFFB70F</selectedcolor>
-							<scroll estuary="false">true</scroll>
 							<scrollspeed>40</scrollspeed>
 						</control>
 						<control type="image">
@@ -1050,9 +1050,9 @@
 							<font>font10</font>
 							<textcolor>FFEEF2F5</textcolor>
 							<label>$VAR[HadesOvAudioOutVar]</label>
+							<scroll estuary="false">true</scroll>
 							<disabledcolor>40FFFFFF</disabledcolor>
 							<selectedcolor>FFFFB70F</selectedcolor>
-							<scroll estuary="false">true</scroll>
 							<scrollspeed>40</scrollspeed>
 						</control>
 						<control type="image">
@@ -1093,9 +1093,9 @@
 							<font>font10</font>
 							<textcolor>FFEEF2F5</textcolor>
 							<label>$VAR[HadesOvSubtitlesVar]</label>
+							<scroll estuary="false">true</scroll>
 							<disabledcolor>40FFFFFF</disabledcolor>
 							<selectedcolor>FFFFB70F</selectedcolor>
-							<scroll estuary="false">true</scroll>
 							<scrollspeed>40</scrollspeed>
 						</control>
 						<control type="image">
@@ -1196,9 +1196,9 @@
 							<font>font12</font>
 							<textcolor>FFEEF2F5</textcolor>
 							<label>$VAR[HadesOvSignalVar]</label>
+							<scroll estuary="false">true</scroll>
 							<disabledcolor>40FFFFFF</disabledcolor>
 							<selectedcolor>FFFFB70F</selectedcolor>
-							<scroll estuary="false">true</scroll>
 							<scrollspeed>40</scrollspeed>
 						</control>
 						<control type="image">
@@ -1239,9 +1239,9 @@
 							<font>font12</font>
 							<textcolor>FFEEF2F5</textcolor>
 							<label>$VAR[HadesOvEotfVar]</label>
+							<scroll estuary="false">true</scroll>
 							<disabledcolor>40FFFFFF</disabledcolor>
 							<selectedcolor>FFFFB70F</selectedcolor>
-							<scroll estuary="false">true</scroll>
 							<scrollspeed>40</scrollspeed>
 						</control>
 						<control type="image">
@@ -1282,9 +1282,9 @@
 							<font>font12</font>
 							<textcolor>FFEEF2F5</textcolor>
 							<label>$INFO[Window(Home).Property(hades.out.mode)]</label>
+							<scroll estuary="false">true</scroll>
 							<disabledcolor>40FFFFFF</disabledcolor>
 							<selectedcolor>FFFFB70F</selectedcolor>
-							<scroll estuary="false">true</scroll>
 							<scrollspeed>40</scrollspeed>
 						</control>
 						<control type="image">
@@ -1325,9 +1325,9 @@
 							<font>font10</font>
 							<textcolor>FFEEF2F5</textcolor>
 							<label>$VAR[HadesOvLinkVar]</label>
+							<scroll estuary="false">true</scroll>
 							<disabledcolor>40FFFFFF</disabledcolor>
 							<selectedcolor>FFFFB70F</selectedcolor>
-							<scroll estuary="false">true</scroll>
 							<scrollspeed>40</scrollspeed>
 						</control>
 						<control type="image">
@@ -1368,9 +1368,9 @@
 							<font>font10</font>
 							<textcolor>FFEEF2F5</textcolor>
 							<label>$VAR[HadesOvSignallingVar]</label>
+							<scroll estuary="false">true</scroll>
 							<disabledcolor>40FFFFFF</disabledcolor>
 							<selectedcolor>FFFFB70F</selectedcolor>
-							<scroll estuary="false">true</scroll>
 							<scrollspeed>40</scrollspeed>
 						</control>
 						<control type="image">
@@ -1411,9 +1411,9 @@
 							<font>font12</font>
 							<textcolor>FFEEF2F5</textcolor>
 							<label>$VAR[HadesOutMasteringVar]</label>
+							<scroll estuary="false">true</scroll>
 							<disabledcolor>40FFFFFF</disabledcolor>
 							<selectedcolor>FFFFB70F</selectedcolor>
-							<scroll estuary="false">true</scroll>
 							<scrollspeed>40</scrollspeed>
 						</control>
 						<control type="image">
@@ -1454,9 +1454,9 @@
 							<font>font12</font>
 							<textcolor>FFEEF2F5</textcolor>
 							<label>$VAR[HadesOutCllVar]</label>
+							<scroll estuary="false">true</scroll>
 							<disabledcolor>40FFFFFF</disabledcolor>
 							<selectedcolor>FFFFB70F</selectedcolor>
-							<scroll estuary="false">true</scroll>
 							<scrollspeed>40</scrollspeed>
 						</control>
 						<control type="image">
@@ -1497,9 +1497,9 @@
 							<font>font10</font>
 							<textcolor>FFEEF2F5</textcolor>
 							<label>$VAR[HadesOutDisplayVar]</label>
+							<scroll estuary="false">true</scroll>
 							<disabledcolor>40FFFFFF</disabledcolor>
 							<selectedcolor>FFFFB70F</selectedcolor>
-							<scroll estuary="false">true</scroll>
 							<scrollspeed>40</scrollspeed>
 						</control>
 						<control type="image">
@@ -1583,9 +1583,9 @@
 							<font>font10</font>
 							<textcolor>FFEEF2F5</textcolor>
 							<label>$VAR[HadesAudioSignalVar]</label>
+							<scroll estuary="false">true</scroll>
 							<disabledcolor>40FFFFFF</disabledcolor>
 							<selectedcolor>FFFFB70F</selectedcolor>
-							<scroll estuary="false">true</scroll>
 							<scrollspeed>40</scrollspeed>
 						</control>
 						<control type="image">
@@ -1610,7 +1610,7 @@
 				<control type="grouplist">
 					<left>48</left>
 					<top>812</top>
-					<width>1050</width>
+					<width>1080</width>
 					<height>50</height>
 					<orientation>horizontal</orientation>
 					<itemgap>30</itemgap>
@@ -1635,7 +1635,7 @@
 						<aligny>center</aligny>
 						<font>font10</font>
 						<textcolor>FFA7B2BC</textcolor>
-						<label>$ADDON[skin.estuary 32747] $VAR[HadesSysGpuVar]</label>
+						<label>$ADDON[skin.estuary 32747] $VAR[HadesStripGpuVar]</label>
 						<visible>!String.IsEmpty(Window(Home).Property(hades.sys.gpuread))</visible>
 						<align>left</align>
 						<disabledcolor>40FFFFFF</disabledcolor>
@@ -1672,7 +1672,7 @@
 						<scrollspeed>40</scrollspeed>
 					</control>
 					<control type="label">
-						<width min="40" max="340">auto</width>
+						<width min="40" max="370">auto</width>
 						<height>50</height>
 						<aligny>center</aligny>
 						<font>font10</font>
@@ -1812,10 +1812,10 @@
 							<font>font10</font>
 							<textcolor>FFEEF2F5</textcolor>
 							<label>$VAR[HadesSourceFormatVar]$INFO[VideoPlayer.HdrDetail, P]</label>
+							<scroll estuary="false">true</scroll>
 							<visible>!String.IsEqual(Window(Home).Property(hades.f.src.hdrtype),1)</visible>
 							<disabledcolor>40FFFFFF</disabledcolor>
 							<selectedcolor>FFFFB70F</selectedcolor>
-							<scroll estuary="false">true</scroll>
 							<scrollspeed>40</scrollspeed>
 						</control>
 						<control type="label">
@@ -1828,10 +1828,10 @@
 							<font>font10</font>
 							<textcolor>FF5FC6E2</textcolor>
 							<label>$VAR[HadesSourceFormatVar]$INFO[VideoPlayer.HdrDetail, P]</label>
+							<scroll estuary="false">true</scroll>
 							<visible>String.IsEqual(Window(Home).Property(hades.f.src.hdrtype),1)</visible>
 							<disabledcolor>40FFFFFF</disabledcolor>
 							<selectedcolor>FFFFB70F</selectedcolor>
-							<scroll estuary="false">true</scroll>
 							<scrollspeed>40</scrollspeed>
 						</control>
 						<control type="image">
@@ -1872,9 +1872,9 @@
 							<font>font12</font>
 							<textcolor>FFEEF2F5</textcolor>
 							<label>$VAR[HadesVideoCodecVar]</label>
+							<scroll estuary="false">true</scroll>
 							<disabledcolor>40FFFFFF</disabledcolor>
 							<selectedcolor>FFFFB70F</selectedcolor>
-							<scroll estuary="false">true</scroll>
 							<scrollspeed>40</scrollspeed>
 						</control>
 						<control type="image">
@@ -1915,10 +1915,10 @@
 							<font>font10</font>
 							<textcolor>FFEEF2F5</textcolor>
 							<label>$INFO[Window(Home).Property(hades.video.size)]$INFO[Player.Process(videoscantype)]$INFO[Player.Process(videofps), · , fps]</label>
+							<scroll estuary="false">true</scroll>
 							<visible>!String.IsEqual(Window(Home).Property(hades.f.video.size),1)</visible>
 							<disabledcolor>40FFFFFF</disabledcolor>
 							<selectedcolor>FFFFB70F</selectedcolor>
-							<scroll estuary="false">true</scroll>
 							<scrollspeed>40</scrollspeed>
 						</control>
 						<control type="label">
@@ -1931,10 +1931,10 @@
 							<font>font10</font>
 							<textcolor>FF5FC6E2</textcolor>
 							<label>$INFO[Window(Home).Property(hades.video.size)]$INFO[Player.Process(videoscantype)]$INFO[Player.Process(videofps), · , fps]</label>
+							<scroll estuary="false">true</scroll>
 							<visible>String.IsEqual(Window(Home).Property(hades.f.video.size),1)</visible>
 							<disabledcolor>40FFFFFF</disabledcolor>
 							<selectedcolor>FFFFB70F</selectedcolor>
-							<scroll estuary="false">true</scroll>
 							<scrollspeed>40</scrollspeed>
 						</control>
 						<control type="image">
@@ -1975,9 +1975,9 @@
 							<font>font12</font>
 							<textcolor>FFEEF2F5</textcolor>
 							<label>$INFO[VideoPlayer.VideoResolution] $VAR[VideoResolutionTypeVar]</label>
+							<scroll estuary="false">true</scroll>
 							<disabledcolor>40FFFFFF</disabledcolor>
 							<selectedcolor>FFFFB70F</selectedcolor>
-							<scroll estuary="false">true</scroll>
 							<scrollspeed>40</scrollspeed>
 						</control>
 						<control type="image">
@@ -2018,9 +2018,9 @@
 							<font>font12</font>
 							<textcolor>FFEEF2F5</textcolor>
 							<label>$INFO[Player.Process(videodar),,:1]</label>
+							<scroll estuary="false">true</scroll>
 							<disabledcolor>40FFFFFF</disabledcolor>
 							<selectedcolor>FFFFB70F</selectedcolor>
-							<scroll estuary="false">true</scroll>
 							<scrollspeed>40</scrollspeed>
 						</control>
 						<control type="image">
@@ -2061,9 +2061,9 @@
 							<font>font12</font>
 							<textcolor>FFEEF2F5</textcolor>
 							<label>$INFO[VideoPlayer.VideoAspect,,:1]</label>
+							<scroll estuary="false">true</scroll>
 							<disabledcolor>40FFFFFF</disabledcolor>
 							<selectedcolor>FFFFB70F</selectedcolor>
-							<scroll estuary="false">true</scroll>
 							<scrollspeed>40</scrollspeed>
 						</control>
 						<control type="image">
@@ -2104,10 +2104,10 @@
 							<font>font12</font>
 							<textcolor>FFEEF2F5</textcolor>
 							<label>$INFO[Window(Home).Property(hades.video.area)]</label>
+							<scroll estuary="false">true</scroll>
 							<visible>!String.IsEqual(Window(Home).Property(hades.f.video.area),1)</visible>
 							<disabledcolor>40FFFFFF</disabledcolor>
 							<selectedcolor>FFFFB70F</selectedcolor>
-							<scroll estuary="false">true</scroll>
 							<scrollspeed>40</scrollspeed>
 						</control>
 						<control type="label">
@@ -2120,10 +2120,10 @@
 							<font>font12</font>
 							<textcolor>FF5FC6E2</textcolor>
 							<label>$INFO[Window(Home).Property(hades.video.area)]</label>
+							<scroll estuary="false">true</scroll>
 							<visible>String.IsEqual(Window(Home).Property(hades.f.video.area),1)</visible>
 							<disabledcolor>40FFFFFF</disabledcolor>
 							<selectedcolor>FFFFB70F</selectedcolor>
-							<scroll estuary="false">true</scroll>
 							<scrollspeed>40</scrollspeed>
 						</control>
 						<control type="image">
@@ -2137,13 +2137,13 @@
 					</control>
 					<control type="group">
 						<width>530</width>
-						<height>90</height>
+						<height>36</height>
 						<visible>!String.IsEmpty(Window(Home).Property(hades.video.color))</visible>
 						<control type="label">
 							<left>0</left>
 							<top>0</top>
-							<width>530</width>
-							<height>30</height>
+							<width>120</width>
+							<height>36</height>
 							<aligny>center</aligny>
 							<font>font10</font>
 							<textcolor>FF8C99A5</textcolor>
@@ -2155,35 +2155,35 @@
 							<scrollspeed>40</scrollspeed>
 						</control>
 						<control type="label">
-							<left>0</left>
-							<top>30</top>
-							<width>530</width>
-							<height>58</height>
+							<left>120</left>
+							<top>0</top>
+							<width>410</width>
+							<height>36</height>
 							<align>right</align>
+							<aligny>center</aligny>
 							<font>font10</font>
 							<textcolor>FFEEF2F5</textcolor>
-							<wrapmultiline estuary="true">false</wrapmultiline>
 							<label>$VAR[HadesVideoColorVar]</label>
+							<scroll>true</scroll>
 							<visible>!String.IsEqual(Window(Home).Property(hades.f.video.color),1)</visible>
 							<disabledcolor>40FFFFFF</disabledcolor>
 							<selectedcolor>FFFFB70F</selectedcolor>
-							<scroll estuary="false">true</scroll>
 							<scrollspeed>40</scrollspeed>
 						</control>
 						<control type="label">
-							<left>0</left>
-							<top>30</top>
-							<width>530</width>
-							<height>58</height>
+							<left>120</left>
+							<top>0</top>
+							<width>410</width>
+							<height>36</height>
 							<align>right</align>
+							<aligny>center</aligny>
 							<font>font10</font>
 							<textcolor>FF5FC6E2</textcolor>
-							<wrapmultiline estuary="true">false</wrapmultiline>
 							<label>$VAR[HadesVideoColorVar]</label>
+							<scroll>true</scroll>
 							<visible>String.IsEqual(Window(Home).Property(hades.f.video.color),1)</visible>
 							<disabledcolor>40FFFFFF</disabledcolor>
 							<selectedcolor>FFFFB70F</selectedcolor>
-							<scroll estuary="false">true</scroll>
 							<scrollspeed>40</scrollspeed>
 						</control>
 						<control type="image">
@@ -2224,10 +2224,10 @@
 							<font>font12</font>
 							<textcolor>FFEEF2F5</textcolor>
 							<label>$INFO[Window(Home).Property(hades.video.matrix)]</label>
+							<scroll estuary="false">true</scroll>
 							<visible>!String.IsEqual(Window(Home).Property(hades.f.video.matrix),1)</visible>
 							<disabledcolor>40FFFFFF</disabledcolor>
 							<selectedcolor>FFFFB70F</selectedcolor>
-							<scroll estuary="false">true</scroll>
 							<scrollspeed>40</scrollspeed>
 						</control>
 						<control type="label">
@@ -2240,10 +2240,10 @@
 							<font>font12</font>
 							<textcolor>FF5FC6E2</textcolor>
 							<label>$INFO[Window(Home).Property(hades.video.matrix)]</label>
+							<scroll estuary="false">true</scroll>
 							<visible>String.IsEqual(Window(Home).Property(hades.f.video.matrix),1)</visible>
 							<disabledcolor>40FFFFFF</disabledcolor>
 							<selectedcolor>FFFFB70F</selectedcolor>
-							<scroll estuary="false">true</scroll>
 							<scrollspeed>40</scrollspeed>
 						</control>
 						<control type="image">
@@ -2284,9 +2284,9 @@
 							<font>font12</font>
 							<textcolor>FFEEF2F5</textcolor>
 							<label>$INFO[Player.Process(pixformat)]</label>
+							<scroll estuary="false">true</scroll>
 							<disabledcolor>40FFFFFF</disabledcolor>
 							<selectedcolor>FFFFB70F</selectedcolor>
-							<scroll estuary="false">true</scroll>
 							<scrollspeed>40</scrollspeed>
 						</control>
 						<control type="image">
@@ -2327,9 +2327,9 @@
 							<font>font10</font>
 							<textcolor>FFEEF2F5</textcolor>
 							<label>$INFO[Player.Process(videodecoder)]$VAR[HadesVideoHWDecoderVar, (,)]</label>
+							<scroll estuary="false">true</scroll>
 							<disabledcolor>40FFFFFF</disabledcolor>
 							<selectedcolor>FFFFB70F</selectedcolor>
-							<scroll estuary="false">true</scroll>
 							<scrollspeed>40</scrollspeed>
 						</control>
 						<control type="image">
@@ -2370,9 +2370,9 @@
 							<font>font12</font>
 							<textcolor>FFEEF2F5</textcolor>
 							<label>$INFO[Player.Process(deintmethod)]</label>
+							<scroll estuary="false">true</scroll>
 							<disabledcolor>40FFFFFF</disabledcolor>
 							<selectedcolor>FFFFB70F</selectedcolor>
-							<scroll estuary="false">true</scroll>
 							<scrollspeed>40</scrollspeed>
 						</control>
 						<control type="image">
@@ -2413,9 +2413,9 @@
 							<font>font12</font>
 							<textcolor>FFEEF2F5</textcolor>
 							<label>$INFO[Window(Home).Property(hades.video.bitrate),, Mb/s]</label>
+							<scroll estuary="false">true</scroll>
 							<disabledcolor>40FFFFFF</disabledcolor>
 							<selectedcolor>FFFFB70F</selectedcolor>
-							<scroll estuary="false">true</scroll>
 							<scrollspeed>40</scrollspeed>
 						</control>
 						<control type="image">
@@ -2456,9 +2456,9 @@
 							<font>font12</font>
 							<textcolor>FFEEF2F5</textcolor>
 							<label>$INFO[VideoPlayer.VideoBitrate,, kb/s]</label>
+							<scroll estuary="false">true</scroll>
 							<disabledcolor>40FFFFFF</disabledcolor>
 							<selectedcolor>FFFFB70F</selectedcolor>
-							<scroll estuary="false">true</scroll>
 							<scrollspeed>40</scrollspeed>
 						</control>
 						<control type="image">
@@ -2499,10 +2499,10 @@
 							<font>font12</font>
 							<textcolor>FFEEF2F5</textcolor>
 							<label>$INFO[Window(Home).Property(hades.src.mastering),, nits]</label>
+							<scroll estuary="false">true</scroll>
 							<visible>!String.IsEqual(Window(Home).Property(hades.f.src.mastering),1)</visible>
 							<disabledcolor>40FFFFFF</disabledcolor>
 							<selectedcolor>FFFFB70F</selectedcolor>
-							<scroll estuary="false">true</scroll>
 							<scrollspeed>40</scrollspeed>
 						</control>
 						<control type="label">
@@ -2515,10 +2515,10 @@
 							<font>font12</font>
 							<textcolor>FF5FC6E2</textcolor>
 							<label>$INFO[Window(Home).Property(hades.src.mastering),, nits]</label>
+							<scroll estuary="false">true</scroll>
 							<visible>String.IsEqual(Window(Home).Property(hades.f.src.mastering),1)</visible>
 							<disabledcolor>40FFFFFF</disabledcolor>
 							<selectedcolor>FFFFB70F</selectedcolor>
-							<scroll estuary="false">true</scroll>
 							<scrollspeed>40</scrollspeed>
 						</control>
 						<control type="image">
@@ -2559,10 +2559,10 @@
 							<font>font12</font>
 							<textcolor>FFEEF2F5</textcolor>
 							<label>$VAR[HadesSrcCllVar]</label>
+							<scroll estuary="false">true</scroll>
 							<visible>!String.IsEqual(Window(Home).Property(hades.f.src.cll),1)</visible>
 							<disabledcolor>40FFFFFF</disabledcolor>
 							<selectedcolor>FFFFB70F</selectedcolor>
-							<scroll estuary="false">true</scroll>
 							<scrollspeed>40</scrollspeed>
 						</control>
 						<control type="label">
@@ -2575,10 +2575,10 @@
 							<font>font12</font>
 							<textcolor>FF5FC6E2</textcolor>
 							<label>$VAR[HadesSrcCllVar]</label>
+							<scroll estuary="false">true</scroll>
 							<visible>String.IsEqual(Window(Home).Property(hades.f.src.cll),1)</visible>
 							<disabledcolor>40FFFFFF</disabledcolor>
 							<selectedcolor>FFFFB70F</selectedcolor>
-							<scroll estuary="false">true</scroll>
 							<scrollspeed>40</scrollspeed>
 						</control>
 						<control type="image">
@@ -2619,9 +2619,9 @@
 							<font>font12</font>
 							<textcolor>FFEEF2F5</textcolor>
 							<label>$LOCALIZE[107]</label>
+							<scroll estuary="false">true</scroll>
 							<disabledcolor>40FFFFFF</disabledcolor>
 							<selectedcolor>FFFFB70F</selectedcolor>
-							<scroll estuary="false">true</scroll>
 							<scrollspeed>40</scrollspeed>
 						</control>
 						<control type="image">
@@ -2707,10 +2707,10 @@
 							<font>font12</font>
 							<textcolor>FFEEF2F5</textcolor>
 							<label>$VAR[HadesOvSignalVar]</label>
+							<scroll estuary="false">true</scroll>
 							<visible>!String.IsEqual(Window(Home).Property(hades.f.out.signal),1)</visible>
 							<disabledcolor>40FFFFFF</disabledcolor>
 							<selectedcolor>FFFFB70F</selectedcolor>
-							<scroll estuary="false">true</scroll>
 							<scrollspeed>40</scrollspeed>
 						</control>
 						<control type="label">
@@ -2723,10 +2723,10 @@
 							<font>font12</font>
 							<textcolor>FF5FC6E2</textcolor>
 							<label>$VAR[HadesOvSignalVar]</label>
+							<scroll estuary="false">true</scroll>
 							<visible>String.IsEqual(Window(Home).Property(hades.f.out.signal),1)</visible>
 							<disabledcolor>40FFFFFF</disabledcolor>
 							<selectedcolor>FFFFB70F</selectedcolor>
-							<scroll estuary="false">true</scroll>
 							<scrollspeed>40</scrollspeed>
 						</control>
 						<control type="image">
@@ -2767,10 +2767,10 @@
 							<font>font12</font>
 							<textcolor>FFEEF2F5</textcolor>
 							<label>$VAR[HadesOvEotfVar]</label>
+							<scroll estuary="false">true</scroll>
 							<visible>!String.IsEqual(Window(Home).Property(hades.f.out.signal),1)</visible>
 							<disabledcolor>40FFFFFF</disabledcolor>
 							<selectedcolor>FFFFB70F</selectedcolor>
-							<scroll estuary="false">true</scroll>
 							<scrollspeed>40</scrollspeed>
 						</control>
 						<control type="label">
@@ -2783,10 +2783,10 @@
 							<font>font12</font>
 							<textcolor>FF5FC6E2</textcolor>
 							<label>$VAR[HadesOvEotfVar]</label>
+							<scroll estuary="false">true</scroll>
 							<visible>String.IsEqual(Window(Home).Property(hades.f.out.signal),1)</visible>
 							<disabledcolor>40FFFFFF</disabledcolor>
 							<selectedcolor>FFFFB70F</selectedcolor>
-							<scroll estuary="false">true</scroll>
 							<scrollspeed>40</scrollspeed>
 						</control>
 						<control type="image">
@@ -2805,7 +2805,7 @@
 						<control type="label">
 							<left>0</left>
 							<top>0</top>
-							<width>250</width>
+							<width>150</width>
 							<height>36</height>
 							<aligny>center</aligny>
 							<font>font10</font>
@@ -2818,35 +2818,35 @@
 							<scrollspeed>40</scrollspeed>
 						</control>
 						<control type="label">
-							<left>250</left>
+							<left>150</left>
 							<top>0</top>
-							<width>280</width>
+							<width>380</width>
 							<height>36</height>
 							<align>right</align>
 							<aligny>center</aligny>
 							<font>font12</font>
 							<textcolor>FFEEF2F5</textcolor>
 							<label>$INFO[Window(Home).Property(hades.out.mode)]</label>
+							<scroll estuary="false">true</scroll>
 							<visible>!String.IsEqual(Window(Home).Property(hades.f.out.mode),1)</visible>
 							<disabledcolor>40FFFFFF</disabledcolor>
 							<selectedcolor>FFFFB70F</selectedcolor>
-							<scroll estuary="false">true</scroll>
 							<scrollspeed>40</scrollspeed>
 						</control>
 						<control type="label">
-							<left>250</left>
+							<left>150</left>
 							<top>0</top>
-							<width>280</width>
+							<width>380</width>
 							<height>36</height>
 							<align>right</align>
 							<aligny>center</aligny>
 							<font>font12</font>
 							<textcolor>FF5FC6E2</textcolor>
 							<label>$INFO[Window(Home).Property(hades.out.mode)]</label>
+							<scroll estuary="false">true</scroll>
 							<visible>String.IsEqual(Window(Home).Property(hades.f.out.mode),1)</visible>
 							<disabledcolor>40FFFFFF</disabledcolor>
 							<selectedcolor>FFFFB70F</selectedcolor>
-							<scroll estuary="false">true</scroll>
 							<scrollspeed>40</scrollspeed>
 						</control>
 						<control type="image">
@@ -2887,9 +2887,9 @@
 							<font>font10</font>
 							<textcolor>FFEEF2F5</textcolor>
 							<label>$VAR[HadesOutDisplayVar]</label>
+							<scroll estuary="false">true</scroll>
 							<disabledcolor>40FFFFFF</disabledcolor>
 							<selectedcolor>FFFFB70F</selectedcolor>
-							<scroll estuary="false">true</scroll>
 							<scrollspeed>40</scrollspeed>
 						</control>
 						<control type="image">
@@ -2930,9 +2930,9 @@
 							<font>font12</font>
 							<textcolor>FFEEF2F5</textcolor>
 							<label>$INFO[Window(Home).Property(hades.out.connector)]$INFO[Window(Home).Property(hades.out.driver), · ,]</label>
+							<scroll estuary="false">true</scroll>
 							<disabledcolor>40FFFFFF</disabledcolor>
 							<selectedcolor>FFFFB70F</selectedcolor>
-							<scroll estuary="false">true</scroll>
 							<scrollspeed>40</scrollspeed>
 						</control>
 						<control type="image">
@@ -2973,9 +2973,9 @@
 							<font>font12</font>
 							<textcolor>FFEEF2F5</textcolor>
 							<label>$VAR[HadesOutColorspaceVar]</label>
+							<scroll estuary="false">true</scroll>
 							<disabledcolor>40FFFFFF</disabledcolor>
 							<selectedcolor>FFFFB70F</selectedcolor>
-							<scroll estuary="false">true</scroll>
 							<scrollspeed>40</scrollspeed>
 						</control>
 						<control type="image">
@@ -3016,9 +3016,9 @@
 							<font>font10</font>
 							<textcolor>FFEEF2F5</textcolor>
 							<label>$ADDON[skin.estuary 31828]</label>
+							<scroll estuary="false">true</scroll>
 							<disabledcolor>40FFFFFF</disabledcolor>
 							<selectedcolor>FFFFB70F</selectedcolor>
-							<scroll estuary="false">true</scroll>
 							<scrollspeed>40</scrollspeed>
 						</control>
 						<control type="image">
@@ -3059,9 +3059,9 @@
 							<font>font10</font>
 							<textcolor>FFEEF2F5</textcolor>
 							<label>$VAR[HadesOvSignallingVar]</label>
+							<scroll estuary="false">true</scroll>
 							<disabledcolor>40FFFFFF</disabledcolor>
 							<selectedcolor>FFFFB70F</selectedcolor>
-							<scroll estuary="false">true</scroll>
 							<scrollspeed>40</scrollspeed>
 						</control>
 						<control type="image">
@@ -3102,9 +3102,9 @@
 							<font>font10</font>
 							<textcolor>FFEEF2F5</textcolor>
 							<label>$VAR[HadesOutFbVar]</label>
+							<scroll estuary="false">true</scroll>
 							<disabledcolor>40FFFFFF</disabledcolor>
 							<selectedcolor>FFFFB70F</selectedcolor>
-							<scroll estuary="false">true</scroll>
 							<scrollspeed>40</scrollspeed>
 						</control>
 						<control type="image">
@@ -3276,10 +3276,10 @@
 							<font>font12</font>
 							<textcolor>FFEEF2F5</textcolor>
 							<label>$VAR[HadesOutMasteringVar]</label>
+							<scroll estuary="false">true</scroll>
 							<visible>!String.IsEqual(Window(Home).Property(hades.f.out.mastering),1)</visible>
 							<disabledcolor>40FFFFFF</disabledcolor>
 							<selectedcolor>FFFFB70F</selectedcolor>
-							<scroll estuary="false">true</scroll>
 							<scrollspeed>40</scrollspeed>
 						</control>
 						<control type="label">
@@ -3292,10 +3292,10 @@
 							<font>font12</font>
 							<textcolor>FF5FC6E2</textcolor>
 							<label>$VAR[HadesOutMasteringVar]</label>
+							<scroll estuary="false">true</scroll>
 							<visible>String.IsEqual(Window(Home).Property(hades.f.out.mastering),1)</visible>
 							<disabledcolor>40FFFFFF</disabledcolor>
 							<selectedcolor>FFFFB70F</selectedcolor>
-							<scroll estuary="false">true</scroll>
 							<scrollspeed>40</scrollspeed>
 						</control>
 						<control type="image">
@@ -3336,9 +3336,9 @@
 							<font>font12</font>
 							<textcolor>FFEEF2F5</textcolor>
 							<label>$VAR[HadesOutPrimariesVar]</label>
+							<scroll estuary="false">true</scroll>
 							<disabledcolor>40FFFFFF</disabledcolor>
 							<selectedcolor>FFFFB70F</selectedcolor>
-							<scroll estuary="false">true</scroll>
 							<scrollspeed>40</scrollspeed>
 						</control>
 						<control type="image">
@@ -3379,10 +3379,10 @@
 							<font>font12</font>
 							<textcolor>FFEEF2F5</textcolor>
 							<label>$VAR[HadesOutCllVar]</label>
+							<scroll estuary="false">true</scroll>
 							<visible>!String.IsEqual(Window(Home).Property(hades.f.out.cll),1)</visible>
 							<disabledcolor>40FFFFFF</disabledcolor>
 							<selectedcolor>FFFFB70F</selectedcolor>
-							<scroll estuary="false">true</scroll>
 							<scrollspeed>40</scrollspeed>
 						</control>
 						<control type="label">
@@ -3395,10 +3395,10 @@
 							<font>font12</font>
 							<textcolor>FF5FC6E2</textcolor>
 							<label>$VAR[HadesOutCllVar]</label>
+							<scroll estuary="false">true</scroll>
 							<visible>String.IsEqual(Window(Home).Property(hades.f.out.cll),1)</visible>
 							<disabledcolor>40FFFFFF</disabledcolor>
 							<selectedcolor>FFFFB70F</selectedcolor>
-							<scroll estuary="false">true</scroll>
 							<scrollspeed>40</scrollspeed>
 						</control>
 						<control type="image">
@@ -3417,7 +3417,7 @@
 						<control type="label">
 							<left>0</left>
 							<top>0</top>
-							<width>330</width>
+							<width>260</width>
 							<height>36</height>
 							<aligny>center</aligny>
 							<font>font10</font>
@@ -3430,35 +3430,35 @@
 							<scrollspeed>40</scrollspeed>
 						</control>
 						<control type="label">
-							<left>330</left>
+							<left>260</left>
 							<top>0</top>
-							<width>200</width>
+							<width>270</width>
 							<height>36</height>
 							<align>right</align>
 							<aligny>center</aligny>
 							<font>font12</font>
 							<textcolor>FFEEF2F5</textcolor>
 							<label>$INFO[Window(Home).Property(hades.out.hdr10plus.average)] / $INFO[Window(Home).Property(hades.out.hdr10plus.p99),, nits]</label>
+							<scroll estuary="false">true</scroll>
 							<visible>!String.IsEqual(Window(Home).Property(hades.f.out.hdr10plus.average),1)</visible>
 							<disabledcolor>40FFFFFF</disabledcolor>
 							<selectedcolor>FFFFB70F</selectedcolor>
-							<scroll estuary="false">true</scroll>
 							<scrollspeed>40</scrollspeed>
 						</control>
 						<control type="label">
-							<left>330</left>
+							<left>260</left>
 							<top>0</top>
-							<width>200</width>
+							<width>270</width>
 							<height>36</height>
 							<align>right</align>
 							<aligny>center</aligny>
 							<font>font12</font>
 							<textcolor>FF5FC6E2</textcolor>
 							<label>$INFO[Window(Home).Property(hades.out.hdr10plus.average)] / $INFO[Window(Home).Property(hades.out.hdr10plus.p99),, nits]</label>
+							<scroll estuary="false">true</scroll>
 							<visible>String.IsEqual(Window(Home).Property(hades.f.out.hdr10plus.average),1)</visible>
 							<disabledcolor>40FFFFFF</disabledcolor>
 							<selectedcolor>FFFFB70F</selectedcolor>
-							<scroll estuary="false">true</scroll>
 							<scrollspeed>40</scrollspeed>
 						</control>
 						<control type="image">
@@ -3499,10 +3499,10 @@
 							<font>font12</font>
 							<textcolor>FFEEF2F5</textcolor>
 							<label>$VAR[HadesOutHdr10PlusTargetVar]</label>
+							<scroll estuary="false">true</scroll>
 							<visible>!String.IsEqual(Window(Home).Property(hades.f.out.hdr10plus.target),1)</visible>
 							<disabledcolor>40FFFFFF</disabledcolor>
 							<selectedcolor>FFFFB70F</selectedcolor>
-							<scroll estuary="false">true</scroll>
 							<scrollspeed>40</scrollspeed>
 						</control>
 						<control type="label">
@@ -3515,10 +3515,10 @@
 							<font>font12</font>
 							<textcolor>FF5FC6E2</textcolor>
 							<label>$VAR[HadesOutHdr10PlusTargetVar]</label>
+							<scroll estuary="false">true</scroll>
 							<visible>String.IsEqual(Window(Home).Property(hades.f.out.hdr10plus.target),1)</visible>
 							<disabledcolor>40FFFFFF</disabledcolor>
 							<selectedcolor>FFFFB70F</selectedcolor>
-							<scroll estuary="false">true</scroll>
 							<scrollspeed>40</scrollspeed>
 						</control>
 						<control type="image">
@@ -3559,10 +3559,10 @@
 							<font>font12</font>
 							<textcolor>FFEEF2F5</textcolor>
 							<label>$VAR[HadesOutHdr10PlusCurveVar]</label>
+							<scroll estuary="false">true</scroll>
 							<visible>!String.IsEqual(Window(Home).Property(hades.f.out.hdr10plus.anchors),1)</visible>
 							<disabledcolor>40FFFFFF</disabledcolor>
 							<selectedcolor>FFFFB70F</selectedcolor>
-							<scroll estuary="false">true</scroll>
 							<scrollspeed>40</scrollspeed>
 						</control>
 						<control type="label">
@@ -3575,10 +3575,10 @@
 							<font>font12</font>
 							<textcolor>FF5FC6E2</textcolor>
 							<label>$VAR[HadesOutHdr10PlusCurveVar]</label>
+							<scroll estuary="false">true</scroll>
 							<visible>String.IsEqual(Window(Home).Property(hades.f.out.hdr10plus.anchors),1)</visible>
 							<disabledcolor>40FFFFFF</disabledcolor>
 							<selectedcolor>FFFFB70F</selectedcolor>
-							<scroll estuary="false">true</scroll>
 							<scrollspeed>40</scrollspeed>
 						</control>
 						<control type="image">
@@ -4540,7 +4540,7 @@
 					<left>48</left>
 					<top>356</top>
 					<width>530</width>
-					<height>440</height>
+					<height>456</height>
 					<orientation>vertical</orientation>
 					<itemgap>0</itemgap>
 					<usecontrolcoords>true</usecontrolcoords>
@@ -4573,10 +4573,10 @@
 							<font>font12</font>
 							<textcolor>FFEEF2F5</textcolor>
 							<label>$VAR[HadesOvDVOutVar]</label>
+							<scroll estuary="false">true</scroll>
 							<visible>!String.IsEqual(Window(Home).Property(hades.f.dv.state),1)</visible>
 							<disabledcolor>40FFFFFF</disabledcolor>
 							<selectedcolor>FFFFB70F</selectedcolor>
-							<scroll estuary="false">true</scroll>
 							<scrollspeed>40</scrollspeed>
 						</control>
 						<control type="label">
@@ -4589,10 +4589,10 @@
 							<font>font12</font>
 							<textcolor>FF5FC6E2</textcolor>
 							<label>$VAR[HadesOvDVOutVar]</label>
+							<scroll estuary="false">true</scroll>
 							<visible>String.IsEqual(Window(Home).Property(hades.f.dv.state),1)</visible>
 							<disabledcolor>40FFFFFF</disabledcolor>
 							<selectedcolor>FFFFB70F</selectedcolor>
-							<scroll estuary="false">true</scroll>
 							<scrollspeed>40</scrollspeed>
 						</control>
 						<control type="image">
@@ -4676,9 +4676,9 @@
 							<font>font12</font>
 							<textcolor>FFEEF2F5</textcolor>
 							<label>$INFO[VideoPlayer.HdrDetail,P]</label>
+							<scroll estuary="false">true</scroll>
 							<disabledcolor>40FFFFFF</disabledcolor>
 							<selectedcolor>FFFFB70F</selectedcolor>
-							<scroll estuary="false">true</scroll>
 							<scrollspeed>40</scrollspeed>
 						</control>
 						<control type="image">
@@ -4719,10 +4719,10 @@
 							<font>font12</font>
 							<textcolor>FFEEF2F5</textcolor>
 							<label>$VAR[HadesDVLayersShortVar]</label>
+							<scroll estuary="false">true</scroll>
 							<visible>!String.IsEqual(Window(Home).Property(hades.f.dv.layers),1)</visible>
 							<disabledcolor>40FFFFFF</disabledcolor>
 							<selectedcolor>FFFFB70F</selectedcolor>
-							<scroll estuary="false">true</scroll>
 							<scrollspeed>40</scrollspeed>
 						</control>
 						<control type="label">
@@ -4735,10 +4735,10 @@
 							<font>font12</font>
 							<textcolor>FF5FC6E2</textcolor>
 							<label>$VAR[HadesDVLayersShortVar]</label>
+							<scroll estuary="false">true</scroll>
 							<visible>String.IsEqual(Window(Home).Property(hades.f.dv.layers),1)</visible>
 							<disabledcolor>40FFFFFF</disabledcolor>
 							<selectedcolor>FFFFB70F</selectedcolor>
-							<scroll estuary="false">true</scroll>
 							<scrollspeed>40</scrollspeed>
 						</control>
 						<control type="image">
@@ -4779,9 +4779,9 @@
 							<font>font12</font>
 							<textcolor>FFEEF2F5</textcolor>
 							<label>$INFO[Window(Home).Property(hades.dv.fel),, (10 s)]</label>
+							<scroll estuary="false">true</scroll>
 							<disabledcolor>40FFFFFF</disabledcolor>
 							<selectedcolor>FFFFB70F</selectedcolor>
-							<scroll estuary="false">true</scroll>
 							<scrollspeed>40</scrollspeed>
 						</control>
 						<control type="image">
@@ -4865,9 +4865,9 @@
 							<font>font10</font>
 							<textcolor>FFEEF2F5</textcolor>
 							<label>$VAR[HadesDVDisplayVar]</label>
+							<scroll estuary="false">true</scroll>
 							<disabledcolor>40FFFFFF</disabledcolor>
 							<selectedcolor>FFFFB70F</selectedcolor>
-							<scroll estuary="false">true</scroll>
 							<scrollspeed>40</scrollspeed>
 						</control>
 						<control type="image">
@@ -4924,13 +4924,13 @@
 					</control>
 					<control type="group">
 						<width>530</width>
-						<height>66</height>
+						<height>32</height>
 						<visible>String.IsEqual(Window(Home).Property(hades.dv.state),native)</visible>
 						<control type="label">
 							<left>0</left>
 							<top>0</top>
-							<width>530</width>
-							<height>30</height>
+							<width>70</width>
+							<height>32</height>
 							<aligny>center</aligny>
 							<font>font10</font>
 							<textcolor>FF8C99A5</textcolor>
@@ -4942,18 +4942,18 @@
 							<scrollspeed>40</scrollspeed>
 						</control>
 						<control type="label">
-							<left>0</left>
-							<top>28</top>
-							<width>530</width>
-							<height>36</height>
+							<left>70</left>
+							<top>0</top>
+							<width>460</width>
+							<height>32</height>
 							<align>right</align>
 							<aligny>center</aligny>
 							<font>font10</font>
 							<textcolor>FFEEF2F5</textcolor>
 							<label>$ADDON[skin.estuary 31666]</label>
+							<scroll estuary="false">true</scroll>
 							<disabledcolor>40FFFFFF</disabledcolor>
 							<selectedcolor>FFFFB70F</selectedcolor>
-							<scroll estuary="false">true</scroll>
 							<scrollspeed>40</scrollspeed>
 						</control>
 						<control type="image">
@@ -4994,9 +4994,9 @@
 							<font>font10</font>
 							<textcolor>FFEEF2F5</textcolor>
 							<label>$ADDON[skin.estuary 31929]</label>
+							<scroll estuary="false">true</scroll>
 							<disabledcolor>40FFFFFF</disabledcolor>
 							<selectedcolor>FFFFB70F</selectedcolor>
-							<scroll estuary="false">true</scroll>
 							<scrollspeed>40</scrollspeed>
 						</control>
 						<control type="image">
@@ -5080,9 +5080,9 @@
 							<font>font10</font>
 							<textcolor>FFEEF2F5</textcolor>
 							<label>$INFO[Window(Home).Property(hades.dv.passes)]</label>
+							<scroll>true</scroll>
 							<disabledcolor>40FFFFFF</disabledcolor>
 							<selectedcolor>FFFFB70F</selectedcolor>
-							<scroll estuary="false">true</scroll>
 							<scrollspeed>40</scrollspeed>
 						</control>
 						<control type="image">
@@ -5133,10 +5133,10 @@
 							<font>font12</font>
 							<textcolor>FFEEF2F5</textcolor>
 							<label>$INFO[Window(Home).Property(hades.dv.source),, nits]</label>
+							<scroll estuary="false">true</scroll>
 							<visible>!String.IsEqual(Window(Home).Property(hades.f.dv.source),1)</visible>
 							<disabledcolor>40FFFFFF</disabledcolor>
 							<selectedcolor>FFFFB70F</selectedcolor>
-							<scroll estuary="false">true</scroll>
 							<scrollspeed>40</scrollspeed>
 						</control>
 						<control type="label">
@@ -5149,10 +5149,10 @@
 							<font>font12</font>
 							<textcolor>FF5FC6E2</textcolor>
 							<label>$INFO[Window(Home).Property(hades.dv.source),, nits]</label>
+							<scroll estuary="false">true</scroll>
 							<visible>String.IsEqual(Window(Home).Property(hades.f.dv.source),1)</visible>
 							<disabledcolor>40FFFFFF</disabledcolor>
 							<selectedcolor>FFFFB70F</selectedcolor>
-							<scroll estuary="false">true</scroll>
 							<scrollspeed>40</scrollspeed>
 						</control>
 						<control type="image">
@@ -5193,10 +5193,10 @@
 							<font>font10</font>
 							<textcolor>FFEEF2F5</textcolor>
 							<label>$INFO[Window(Home).Property(hades.dv.l1),, nits]</label>
+							<scroll estuary="false">true</scroll>
 							<visible>!String.IsEqual(Window(Home).Property(hades.f.dv.l1),1)</visible>
 							<disabledcolor>40FFFFFF</disabledcolor>
 							<selectedcolor>FFFFB70F</selectedcolor>
-							<scroll estuary="false">true</scroll>
 							<scrollspeed>40</scrollspeed>
 						</control>
 						<control type="label">
@@ -5209,10 +5209,10 @@
 							<font>font10</font>
 							<textcolor>FF5FC6E2</textcolor>
 							<label>$INFO[Window(Home).Property(hades.dv.l1),, nits]</label>
+							<scroll estuary="false">true</scroll>
 							<visible>String.IsEqual(Window(Home).Property(hades.f.dv.l1),1)</visible>
 							<disabledcolor>40FFFFFF</disabledcolor>
 							<selectedcolor>FFFFB70F</selectedcolor>
-							<scroll estuary="false">true</scroll>
 							<scrollspeed>40</scrollspeed>
 						</control>
 						<control type="image">
@@ -5253,10 +5253,10 @@
 							<font>font12</font>
 							<textcolor>FFEEF2F5</textcolor>
 							<label>$INFO[Window(Home).Property(hades.dv.l1pq)]</label>
+							<scroll estuary="false">true</scroll>
 							<visible>!String.IsEqual(Window(Home).Property(hades.f.dv.l1pq),1)</visible>
 							<disabledcolor>40FFFFFF</disabledcolor>
 							<selectedcolor>FFFFB70F</selectedcolor>
-							<scroll estuary="false">true</scroll>
 							<scrollspeed>40</scrollspeed>
 						</control>
 						<control type="label">
@@ -5269,10 +5269,10 @@
 							<font>font12</font>
 							<textcolor>FF5FC6E2</textcolor>
 							<label>$INFO[Window(Home).Property(hades.dv.l1pq)]</label>
+							<scroll estuary="false">true</scroll>
 							<visible>String.IsEqual(Window(Home).Property(hades.f.dv.l1pq),1)</visible>
 							<disabledcolor>40FFFFFF</disabledcolor>
 							<selectedcolor>FFFFB70F</selectedcolor>
-							<scroll estuary="false">true</scroll>
 							<scrollspeed>40</scrollspeed>
 						</control>
 						<control type="image">
@@ -5291,7 +5291,7 @@
 						<control type="label">
 							<left>0</left>
 							<top>0</top>
-							<width>250</width>
+							<width>140</width>
 							<height>32</height>
 							<aligny>center</aligny>
 							<font>font10</font>
@@ -5304,35 +5304,35 @@
 							<scrollspeed>40</scrollspeed>
 						</control>
 						<control type="label">
-							<left>250</left>
+							<left>140</left>
 							<top>0</top>
-							<width>280</width>
+							<width>390</width>
 							<height>32</height>
 							<align>right</align>
 							<aligny>center</aligny>
 							<font>font10</font>
 							<textcolor>FFEEF2F5</textcolor>
 							<label>$VAR[HadesDVL2Var]</label>
+							<scroll estuary="false">true</scroll>
 							<visible>!String.IsEqual(Window(Home).Property(hades.f.dv.l2),1)</visible>
 							<disabledcolor>40FFFFFF</disabledcolor>
 							<selectedcolor>FFFFB70F</selectedcolor>
-							<scroll estuary="false">true</scroll>
 							<scrollspeed>40</scrollspeed>
 						</control>
 						<control type="label">
-							<left>250</left>
+							<left>140</left>
 							<top>0</top>
-							<width>280</width>
+							<width>390</width>
 							<height>32</height>
 							<align>right</align>
 							<aligny>center</aligny>
 							<font>font10</font>
 							<textcolor>FF5FC6E2</textcolor>
 							<label>$VAR[HadesDVL2Var]</label>
+							<scroll estuary="false">true</scroll>
 							<visible>String.IsEqual(Window(Home).Property(hades.f.dv.l2),1)</visible>
 							<disabledcolor>40FFFFFF</disabledcolor>
 							<selectedcolor>FFFFB70F</selectedcolor>
-							<scroll estuary="false">true</scroll>
 							<scrollspeed>40</scrollspeed>
 						</control>
 						<control type="image">
@@ -5373,10 +5373,10 @@
 							<font>font12</font>
 							<textcolor>FFEEF2F5</textcolor>
 							<label>$INFO[Window(Home).Property(hades.dv.l3)]</label>
+							<scroll estuary="false">true</scroll>
 							<visible>!String.IsEqual(Window(Home).Property(hades.f.dv.l3),1)</visible>
 							<disabledcolor>40FFFFFF</disabledcolor>
 							<selectedcolor>FFFFB70F</selectedcolor>
-							<scroll estuary="false">true</scroll>
 							<scrollspeed>40</scrollspeed>
 						</control>
 						<control type="label">
@@ -5389,10 +5389,10 @@
 							<font>font12</font>
 							<textcolor>FF5FC6E2</textcolor>
 							<label>$INFO[Window(Home).Property(hades.dv.l3)]</label>
+							<scroll estuary="false">true</scroll>
 							<visible>String.IsEqual(Window(Home).Property(hades.f.dv.l3),1)</visible>
 							<disabledcolor>40FFFFFF</disabledcolor>
 							<selectedcolor>FFFFB70F</selectedcolor>
-							<scroll estuary="false">true</scroll>
 							<scrollspeed>40</scrollspeed>
 						</control>
 						<control type="image">
@@ -5433,10 +5433,10 @@
 							<font>font12</font>
 							<textcolor>FFEEF2F5</textcolor>
 							<label>$INFO[Window(Home).Property(hades.dv.l4)]</label>
+							<scroll estuary="false">true</scroll>
 							<visible>!String.IsEqual(Window(Home).Property(hades.f.dv.l4),1)</visible>
 							<disabledcolor>40FFFFFF</disabledcolor>
 							<selectedcolor>FFFFB70F</selectedcolor>
-							<scroll estuary="false">true</scroll>
 							<scrollspeed>40</scrollspeed>
 						</control>
 						<control type="label">
@@ -5449,10 +5449,10 @@
 							<font>font12</font>
 							<textcolor>FF5FC6E2</textcolor>
 							<label>$INFO[Window(Home).Property(hades.dv.l4)]</label>
+							<scroll estuary="false">true</scroll>
 							<visible>String.IsEqual(Window(Home).Property(hades.f.dv.l4),1)</visible>
 							<disabledcolor>40FFFFFF</disabledcolor>
 							<selectedcolor>FFFFB70F</selectedcolor>
-							<scroll estuary="false">true</scroll>
 							<scrollspeed>40</scrollspeed>
 						</control>
 						<control type="image">
@@ -5493,10 +5493,10 @@
 							<font>font12</font>
 							<textcolor>FFEEF2F5</textcolor>
 							<label>$INFO[Window(Home).Property(hades.dv.l5)]</label>
+							<scroll estuary="false">true</scroll>
 							<visible>!String.IsEqual(Window(Home).Property(hades.f.dv.l5),1)</visible>
 							<disabledcolor>40FFFFFF</disabledcolor>
 							<selectedcolor>FFFFB70F</selectedcolor>
-							<scroll estuary="false">true</scroll>
 							<scrollspeed>40</scrollspeed>
 						</control>
 						<control type="label">
@@ -5509,10 +5509,10 @@
 							<font>font12</font>
 							<textcolor>FF5FC6E2</textcolor>
 							<label>$INFO[Window(Home).Property(hades.dv.l5)]</label>
+							<scroll estuary="false">true</scroll>
 							<visible>String.IsEqual(Window(Home).Property(hades.f.dv.l5),1)</visible>
 							<disabledcolor>40FFFFFF</disabledcolor>
 							<selectedcolor>FFFFB70F</selectedcolor>
-							<scroll estuary="false">true</scroll>
 							<scrollspeed>40</scrollspeed>
 						</control>
 						<control type="image">
@@ -5553,10 +5553,10 @@
 							<font>font12</font>
 							<textcolor>FFEEF2F5</textcolor>
 							<label>$INFO[Window(Home).Property(hades.dv.l5sent)]</label>
+							<scroll estuary="false">true</scroll>
 							<visible>!String.IsEqual(Window(Home).Property(hades.f.dv.l5sent),1)</visible>
 							<disabledcolor>40FFFFFF</disabledcolor>
 							<selectedcolor>FFFFB70F</selectedcolor>
-							<scroll estuary="false">true</scroll>
 							<scrollspeed>40</scrollspeed>
 						</control>
 						<control type="label">
@@ -5569,10 +5569,10 @@
 							<font>font12</font>
 							<textcolor>FF5FC6E2</textcolor>
 							<label>$INFO[Window(Home).Property(hades.dv.l5sent)]</label>
+							<scroll estuary="false">true</scroll>
 							<visible>String.IsEqual(Window(Home).Property(hades.f.dv.l5sent),1)</visible>
 							<disabledcolor>40FFFFFF</disabledcolor>
 							<selectedcolor>FFFFB70F</selectedcolor>
-							<scroll estuary="false">true</scroll>
 							<scrollspeed>40</scrollspeed>
 						</control>
 						<control type="image">
@@ -5613,10 +5613,10 @@
 							<font>font12</font>
 							<textcolor>FFEEF2F5</textcolor>
 							<label>$INFO[Window(Home).Property(hades.dv.l5sent)]</label>
+							<scroll estuary="false">true</scroll>
 							<visible>!String.IsEqual(Window(Home).Property(hades.f.dv.l5sent),1)</visible>
 							<disabledcolor>40FFFFFF</disabledcolor>
 							<selectedcolor>FFFFB70F</selectedcolor>
-							<scroll estuary="false">true</scroll>
 							<scrollspeed>40</scrollspeed>
 						</control>
 						<control type="label">
@@ -5629,10 +5629,10 @@
 							<font>font12</font>
 							<textcolor>FF5FC6E2</textcolor>
 							<label>$INFO[Window(Home).Property(hades.dv.l5sent)]</label>
+							<scroll estuary="false">true</scroll>
 							<visible>String.IsEqual(Window(Home).Property(hades.f.dv.l5sent),1)</visible>
 							<disabledcolor>40FFFFFF</disabledcolor>
 							<selectedcolor>FFFFB70F</selectedcolor>
-							<scroll estuary="false">true</scroll>
 							<scrollspeed>40</scrollspeed>
 						</control>
 						<control type="image">
@@ -5651,7 +5651,7 @@
 						<control type="label">
 							<left>0</left>
 							<top>0</top>
-							<width>340</width>
+							<width>310</width>
 							<height>32</height>
 							<aligny>center</aligny>
 							<font>font10</font>
@@ -5664,35 +5664,35 @@
 							<scrollspeed>40</scrollspeed>
 						</control>
 						<control type="label">
-							<left>340</left>
+							<left>310</left>
 							<top>0</top>
-							<width>190</width>
+							<width>220</width>
 							<height>32</height>
 							<align>right</align>
 							<aligny>center</aligny>
 							<font>font10</font>
 							<textcolor>FFEEF2F5</textcolor>
 							<label>$INFO[Window(Home).Property(hades.dv.l5sent)]</label>
+							<scroll estuary="false">true</scroll>
 							<visible>!String.IsEqual(Window(Home).Property(hades.f.dv.l5sent),1)</visible>
 							<disabledcolor>40FFFFFF</disabledcolor>
 							<selectedcolor>FFFFB70F</selectedcolor>
-							<scroll estuary="false">true</scroll>
 							<scrollspeed>40</scrollspeed>
 						</control>
 						<control type="label">
-							<left>340</left>
+							<left>310</left>
 							<top>0</top>
-							<width>190</width>
+							<width>220</width>
 							<height>32</height>
 							<align>right</align>
 							<aligny>center</aligny>
 							<font>font10</font>
 							<textcolor>FF5FC6E2</textcolor>
 							<label>$INFO[Window(Home).Property(hades.dv.l5sent)]</label>
+							<scroll estuary="false">true</scroll>
 							<visible>String.IsEqual(Window(Home).Property(hades.f.dv.l5sent),1)</visible>
 							<disabledcolor>40FFFFFF</disabledcolor>
 							<selectedcolor>FFFFB70F</selectedcolor>
-							<scroll estuary="false">true</scroll>
 							<scrollspeed>40</scrollspeed>
 						</control>
 						<control type="image">
@@ -5733,10 +5733,10 @@
 							<font>font12</font>
 							<textcolor>FFEEF2F5</textcolor>
 							<label>$VAR[HadesDVL6Var]</label>
+							<scroll estuary="false">true</scroll>
 							<visible>!String.IsEqual(Window(Home).Property(hades.f.dv.l6),1)</visible>
 							<disabledcolor>40FFFFFF</disabledcolor>
 							<selectedcolor>FFFFB70F</selectedcolor>
-							<scroll estuary="false">true</scroll>
 							<scrollspeed>40</scrollspeed>
 						</control>
 						<control type="label">
@@ -5749,10 +5749,10 @@
 							<font>font12</font>
 							<textcolor>FF5FC6E2</textcolor>
 							<label>$VAR[HadesDVL6Var]</label>
+							<scroll estuary="false">true</scroll>
 							<visible>String.IsEqual(Window(Home).Property(hades.f.dv.l6),1)</visible>
 							<disabledcolor>40FFFFFF</disabledcolor>
 							<selectedcolor>FFFFB70F</selectedcolor>
-							<scroll estuary="false">true</scroll>
 							<scrollspeed>40</scrollspeed>
 						</control>
 						<control type="image">
@@ -5793,10 +5793,10 @@
 							<font>font10</font>
 							<textcolor>FFEEF2F5</textcolor>
 							<label>$INFO[Window(Home).Property(hades.dv.l8)]</label>
+							<scroll estuary="false">true</scroll>
 							<visible>!String.IsEqual(Window(Home).Property(hades.f.dv.l8),1)</visible>
 							<disabledcolor>40FFFFFF</disabledcolor>
 							<selectedcolor>FFFFB70F</selectedcolor>
-							<scroll estuary="false">true</scroll>
 							<scrollspeed>40</scrollspeed>
 						</control>
 						<control type="label">
@@ -5809,10 +5809,10 @@
 							<font>font10</font>
 							<textcolor>FF5FC6E2</textcolor>
 							<label>$INFO[Window(Home).Property(hades.dv.l8)]</label>
+							<scroll estuary="false">true</scroll>
 							<visible>String.IsEqual(Window(Home).Property(hades.f.dv.l8),1)</visible>
 							<disabledcolor>40FFFFFF</disabledcolor>
 							<selectedcolor>FFFFB70F</selectedcolor>
-							<scroll estuary="false">true</scroll>
 							<scrollspeed>40</scrollspeed>
 						</control>
 						<control type="image">
@@ -5853,10 +5853,10 @@
 							<font>font12</font>
 							<textcolor>FFEEF2F5</textcolor>
 							<label>$VAR[HadesDVL9Var]</label>
+							<scroll estuary="false">true</scroll>
 							<visible>!String.IsEqual(Window(Home).Property(hades.f.dv.l9),1)</visible>
 							<disabledcolor>40FFFFFF</disabledcolor>
 							<selectedcolor>FFFFB70F</selectedcolor>
-							<scroll estuary="false">true</scroll>
 							<scrollspeed>40</scrollspeed>
 						</control>
 						<control type="label">
@@ -5869,10 +5869,10 @@
 							<font>font12</font>
 							<textcolor>FF5FC6E2</textcolor>
 							<label>$VAR[HadesDVL9Var]</label>
+							<scroll estuary="false">true</scroll>
 							<visible>String.IsEqual(Window(Home).Property(hades.f.dv.l9),1)</visible>
 							<disabledcolor>40FFFFFF</disabledcolor>
 							<selectedcolor>FFFFB70F</selectedcolor>
-							<scroll estuary="false">true</scroll>
 							<scrollspeed>40</scrollspeed>
 						</control>
 						<control type="image">
@@ -5923,10 +5923,10 @@
 							<font>font10</font>
 							<textcolor>FFEEF2F5</textcolor>
 							<label>$INFO[Window(Home).Property(hades.dv.l10)]</label>
+							<scroll estuary="false">true</scroll>
 							<visible>!String.IsEqual(Window(Home).Property(hades.f.dv.l10),1)</visible>
 							<disabledcolor>40FFFFFF</disabledcolor>
 							<selectedcolor>FFFFB70F</selectedcolor>
-							<scroll estuary="false">true</scroll>
 							<scrollspeed>40</scrollspeed>
 						</control>
 						<control type="label">
@@ -5939,10 +5939,10 @@
 							<font>font10</font>
 							<textcolor>FF5FC6E2</textcolor>
 							<label>$INFO[Window(Home).Property(hades.dv.l10)]</label>
+							<scroll estuary="false">true</scroll>
 							<visible>String.IsEqual(Window(Home).Property(hades.f.dv.l10),1)</visible>
 							<disabledcolor>40FFFFFF</disabledcolor>
 							<selectedcolor>FFFFB70F</selectedcolor>
-							<scroll estuary="false">true</scroll>
 							<scrollspeed>40</scrollspeed>
 						</control>
 						<control type="image">
@@ -5983,10 +5983,10 @@
 							<font>font10</font>
 							<textcolor>FFEEF2F5</textcolor>
 							<label>$INFO[Window(Home).Property(hades.dv.l11)]</label>
+							<scroll estuary="false">true</scroll>
 							<visible>!String.IsEqual(Window(Home).Property(hades.f.dv.l11),1)</visible>
 							<disabledcolor>40FFFFFF</disabledcolor>
 							<selectedcolor>FFFFB70F</selectedcolor>
-							<scroll estuary="false">true</scroll>
 							<scrollspeed>40</scrollspeed>
 						</control>
 						<control type="label">
@@ -5999,10 +5999,10 @@
 							<font>font10</font>
 							<textcolor>FF5FC6E2</textcolor>
 							<label>$INFO[Window(Home).Property(hades.dv.l11)]</label>
+							<scroll estuary="false">true</scroll>
 							<visible>String.IsEqual(Window(Home).Property(hades.f.dv.l11),1)</visible>
 							<disabledcolor>40FFFFFF</disabledcolor>
 							<selectedcolor>FFFFB70F</selectedcolor>
-							<scroll estuary="false">true</scroll>
 							<scrollspeed>40</scrollspeed>
 						</control>
 						<control type="image">
@@ -6043,10 +6043,10 @@
 							<font>font10</font>
 							<textcolor>FFEEF2F5</textcolor>
 							<label>$INFO[Window(Home).Property(hades.dv.l254)]</label>
+							<scroll estuary="false">true</scroll>
 							<visible>!String.IsEqual(Window(Home).Property(hades.f.dv.l254),1)</visible>
 							<disabledcolor>40FFFFFF</disabledcolor>
 							<selectedcolor>FFFFB70F</selectedcolor>
-							<scroll estuary="false">true</scroll>
 							<scrollspeed>40</scrollspeed>
 						</control>
 						<control type="label">
@@ -6059,10 +6059,10 @@
 							<font>font10</font>
 							<textcolor>FF5FC6E2</textcolor>
 							<label>$INFO[Window(Home).Property(hades.dv.l254)]</label>
+							<scroll estuary="false">true</scroll>
 							<visible>String.IsEqual(Window(Home).Property(hades.f.dv.l254),1)</visible>
 							<disabledcolor>40FFFFFF</disabledcolor>
 							<selectedcolor>FFFFB70F</selectedcolor>
-							<scroll estuary="false">true</scroll>
 							<scrollspeed>40</scrollspeed>
 						</control>
 						<control type="image">
@@ -6103,10 +6103,10 @@
 							<font>font10</font>
 							<textcolor>FFEEF2F5</textcolor>
 							<label>$INFO[Window(Home).Property(hades.dv.l255)]</label>
+							<scroll estuary="false">true</scroll>
 							<visible>!String.IsEqual(Window(Home).Property(hades.f.dv.l255),1)</visible>
 							<disabledcolor>40FFFFFF</disabledcolor>
 							<selectedcolor>FFFFB70F</selectedcolor>
-							<scroll estuary="false">true</scroll>
 							<scrollspeed>40</scrollspeed>
 						</control>
 						<control type="label">
@@ -6119,10 +6119,10 @@
 							<font>font10</font>
 							<textcolor>FF5FC6E2</textcolor>
 							<label>$INFO[Window(Home).Property(hades.dv.l255)]</label>
+							<scroll estuary="false">true</scroll>
 							<visible>String.IsEqual(Window(Home).Property(hades.f.dv.l255),1)</visible>
 							<disabledcolor>40FFFFFF</disabledcolor>
 							<selectedcolor>FFFFB70F</selectedcolor>
-							<scroll estuary="false">true</scroll>
 							<scrollspeed>40</scrollspeed>
 						</control>
 						<control type="image">
@@ -6206,9 +6206,9 @@
 							<font>font10</font>
 							<textcolor>FFEEF2F5</textcolor>
 							<label>$INFO[Window(Home).Property(hades.dv.sent)]</label>
+							<scroll>true</scroll>
 							<disabledcolor>40FFFFFF</disabledcolor>
 							<selectedcolor>FFFFB70F</selectedcolor>
-							<scroll estuary="false">true</scroll>
 							<scrollspeed>40</scrollspeed>
 						</control>
 						<control type="image">
@@ -6249,9 +6249,9 @@
 							<font>font10</font>
 							<textcolor>FFEEF2F5</textcolor>
 							<label>$VAR[HadesDVNotSentVar]</label>
+							<scroll estuary="false">true</scroll>
 							<disabledcolor>40FFFFFF</disabledcolor>
 							<selectedcolor>FFFFB70F</selectedcolor>
-							<scroll estuary="false">true</scroll>
 							<scrollspeed>40</scrollspeed>
 						</control>
 						<control type="image">
@@ -6352,9 +6352,9 @@
 							<font>font10</font>
 							<textcolor>FFEEF2F5</textcolor>
 							<label>$ADDON[skin.estuary 32091]</label>
+							<scroll estuary="false">true</scroll>
 							<disabledcolor>40FFFFFF</disabledcolor>
 							<selectedcolor>FFFFB70F</selectedcolor>
-							<scroll estuary="false">true</scroll>
 							<scrollspeed>40</scrollspeed>
 						</control>
 						<control type="image">
@@ -6395,9 +6395,9 @@
 							<font>font10</font>
 							<textcolor>FFEEF2F5</textcolor>
 							<label>$ADDON[skin.estuary 32092]</label>
+							<scroll estuary="false">true</scroll>
 							<disabledcolor>40FFFFFF</disabledcolor>
 							<selectedcolor>FFFFB70F</selectedcolor>
-							<scroll estuary="false">true</scroll>
 							<scrollspeed>40</scrollspeed>
 						</control>
 						<control type="image">
@@ -6438,9 +6438,9 @@
 							<font>font10</font>
 							<textcolor>FFEEF2F5</textcolor>
 							<label>$ADDON[skin.estuary 32093]</label>
+							<scroll estuary="false">true</scroll>
 							<disabledcolor>40FFFFFF</disabledcolor>
 							<selectedcolor>FFFFB70F</selectedcolor>
-							<scroll estuary="false">true</scroll>
 							<scrollspeed>40</scrollspeed>
 						</control>
 						<control type="image">
@@ -6481,9 +6481,9 @@
 							<font>font10</font>
 							<textcolor>FFEEF2F5</textcolor>
 							<label>$ADDON[skin.estuary 32273]</label>
+							<scroll estuary="false">true</scroll>
 							<disabledcolor>40FFFFFF</disabledcolor>
 							<selectedcolor>FFFFB70F</selectedcolor>
-							<scroll estuary="false">true</scroll>
 							<scrollspeed>40</scrollspeed>
 						</control>
 						<control type="image">
@@ -6524,9 +6524,9 @@
 							<font>font10</font>
 							<textcolor>FFEEF2F5</textcolor>
 							<label>$ADDON[skin.estuary 32632]</label>
+							<scroll estuary="false">true</scroll>
 							<disabledcolor>40FFFFFF</disabledcolor>
 							<selectedcolor>FFFFB70F</selectedcolor>
-							<scroll estuary="false">true</scroll>
 							<scrollspeed>40</scrollspeed>
 						</control>
 						<control type="image">
@@ -6688,10 +6688,10 @@
 							<font>font10</font>
 							<textcolor>FFEEF2F5</textcolor>
 							<label>$VAR[HadesAudioCodecVar]</label>
+							<scroll estuary="false">true</scroll>
 							<visible>!String.IsEqual(Window(Home).Property(hades.f.audio.format),1)</visible>
 							<disabledcolor>40FFFFFF</disabledcolor>
 							<selectedcolor>FFFFB70F</selectedcolor>
-							<scroll estuary="false">true</scroll>
 							<scrollspeed>40</scrollspeed>
 						</control>
 						<control type="label">
@@ -6704,10 +6704,10 @@
 							<font>font10</font>
 							<textcolor>FF5FC6E2</textcolor>
 							<label>$VAR[HadesAudioCodecVar]</label>
+							<scroll estuary="false">true</scroll>
 							<visible>String.IsEqual(Window(Home).Property(hades.f.audio.format),1)</visible>
 							<disabledcolor>40FFFFFF</disabledcolor>
 							<selectedcolor>FFFFB70F</selectedcolor>
-							<scroll estuary="false">true</scroll>
 							<scrollspeed>40</scrollspeed>
 						</control>
 						<control type="image">
@@ -6748,9 +6748,9 @@
 							<font>font12</font>
 							<textcolor>FFEEF2F5</textcolor>
 							<label>$INFO[VideoPlayer.AudioChannels]</label>
+							<scroll estuary="false">true</scroll>
 							<disabledcolor>40FFFFFF</disabledcolor>
 							<selectedcolor>FFFFB70F</selectedcolor>
-							<scroll estuary="false">true</scroll>
 							<scrollspeed>40</scrollspeed>
 						</control>
 						<control type="image">
@@ -6769,7 +6769,7 @@
 						<control type="label">
 							<left>0</left>
 							<top>0</top>
-							<width>250</width>
+							<width>200</width>
 							<height>36</height>
 							<aligny>center</aligny>
 							<font>font10</font>
@@ -6782,18 +6782,18 @@
 							<scrollspeed>40</scrollspeed>
 						</control>
 						<control type="label">
-							<left>250</left>
+							<left>200</left>
 							<top>0</top>
-							<width>280</width>
+							<width>330</width>
 							<height>36</height>
 							<align>right</align>
 							<aligny>center</aligny>
 							<font>font10</font>
 							<textcolor>FFEEF2F5</textcolor>
 							<label>$INFO[Player.Process(audiochannels)]</label>
+							<scroll estuary="false">true</scroll>
 							<disabledcolor>40FFFFFF</disabledcolor>
 							<selectedcolor>FFFFB70F</selectedcolor>
-							<scroll estuary="false">true</scroll>
 							<scrollspeed>40</scrollspeed>
 						</control>
 						<control type="image">
@@ -6812,7 +6812,7 @@
 						<control type="label">
 							<left>0</left>
 							<top>0</top>
-							<width>250</width>
+							<width>150</width>
 							<height>36</height>
 							<aligny>center</aligny>
 							<font>font10</font>
@@ -6825,18 +6825,18 @@
 							<scrollspeed>40</scrollspeed>
 						</control>
 						<control type="label">
-							<left>250</left>
+							<left>150</left>
 							<top>0</top>
-							<width>280</width>
+							<width>380</width>
 							<height>36</height>
 							<align>right</align>
 							<aligny>center</aligny>
 							<font>font12</font>
 							<textcolor>FFEEF2F5</textcolor>
 							<label>$VAR[HadesAudioObjectsVar]</label>
+							<scroll estuary="false">true</scroll>
 							<disabledcolor>40FFFFFF</disabledcolor>
 							<selectedcolor>FFFFB70F</selectedcolor>
-							<scroll estuary="false">true</scroll>
 							<scrollspeed>40</scrollspeed>
 						</control>
 						<control type="image">
@@ -6877,9 +6877,9 @@
 							<font>font10</font>
 							<textcolor>FFEEF2F5</textcolor>
 							<label>$INFO[Player.Process(audiodialoguelevel)]$INFO[Player.Process(audiodialnormsent), ($ADDON[skin.estuary 32365] ,)]</label>
+							<scroll estuary="false">true</scroll>
 							<disabledcolor>40FFFFFF</disabledcolor>
 							<selectedcolor>FFFFB70F</selectedcolor>
-							<scroll estuary="false">true</scroll>
 							<scrollspeed>40</scrollspeed>
 						</control>
 						<control type="image">
@@ -6920,9 +6920,9 @@
 							<font>font10</font>
 							<textcolor>FFEEF2F5</textcolor>
 							<label>$INFO[Player.Process(audiodialnormgain)]$INFO[Player.Process(audiodialnormsent), ($ADDON[skin.estuary 32365] ,)]</label>
+							<scroll estuary="false">true</scroll>
 							<disabledcolor>40FFFFFF</disabledcolor>
 							<selectedcolor>FFFFB70F</selectedcolor>
-							<scroll estuary="false">true</scroll>
 							<scrollspeed>40</scrollspeed>
 						</control>
 						<control type="image">
@@ -6963,9 +6963,9 @@
 							<font>font12</font>
 							<textcolor>FFEEF2F5</textcolor>
 							<label>$VAR[HadesInfoSampleVar]</label>
+							<scroll estuary="false">true</scroll>
 							<disabledcolor>40FFFFFF</disabledcolor>
 							<selectedcolor>FFFFB70F</selectedcolor>
-							<scroll estuary="false">true</scroll>
 							<scrollspeed>40</scrollspeed>
 						</control>
 						<control type="image">
@@ -7006,9 +7006,9 @@
 							<font>font12</font>
 							<textcolor>FFEEF2F5</textcolor>
 							<label>$INFO[VideoPlayer.AudioBitrate,, kb/s]</label>
+							<scroll estuary="false">true</scroll>
 							<disabledcolor>40FFFFFF</disabledcolor>
 							<selectedcolor>FFFFB70F</selectedcolor>
-							<scroll estuary="false">true</scroll>
 							<scrollspeed>40</scrollspeed>
 						</control>
 						<control type="image">
@@ -7049,9 +7049,9 @@
 							<font>font12</font>
 							<textcolor>FFEEF2F5</textcolor>
 							<label>$INFO[VideoPlayer.AudioLanguage]</label>
+							<scroll estuary="false">true</scroll>
 							<disabledcolor>40FFFFFF</disabledcolor>
 							<selectedcolor>FFFFB70F</selectedcolor>
-							<scroll estuary="false">true</scroll>
 							<scrollspeed>40</scrollspeed>
 						</control>
 						<control type="image">
@@ -7092,9 +7092,9 @@
 							<font>font10</font>
 							<textcolor>FFEEF2F5</textcolor>
 							<label>$INFO[VideoPlayer.SubtitlesLanguage]$VAR[HadesSubtitleCodecVar, · ,]</label>
+							<scroll estuary="false">true</scroll>
 							<disabledcolor>40FFFFFF</disabledcolor>
 							<selectedcolor>FFFFB70F</selectedcolor>
-							<scroll estuary="false">true</scroll>
 							<scrollspeed>40</scrollspeed>
 						</control>
 						<control type="image">
@@ -7132,12 +7132,12 @@
 							<height>36</height>
 							<align>right</align>
 							<aligny>center</aligny>
-							<font>font12</font>
+							<font>font10</font>
 							<textcolor>FFEEF2F5</textcolor>
 							<label>$INFO[Player.Process(subtitledecoder)]</label>
+							<scroll estuary="false">true</scroll>
 							<disabledcolor>40FFFFFF</disabledcolor>
 							<selectedcolor>FFFFB70F</selectedcolor>
-							<scroll estuary="false">true</scroll>
 							<scrollspeed>40</scrollspeed>
 						</control>
 						<control type="image">
@@ -7223,9 +7223,9 @@
 							<font>font10</font>
 							<textcolor>FFEEF2F5</textcolor>
 							<label>$INFO[Player.Process(audiodecoder)]</label>
+							<scroll estuary="false">true</scroll>
 							<disabledcolor>40FFFFFF</disabledcolor>
 							<selectedcolor>FFFFB70F</selectedcolor>
-							<scroll estuary="false">true</scroll>
 							<scrollspeed>40</scrollspeed>
 						</control>
 						<control type="image">
@@ -7239,7 +7239,7 @@
 					</control>
 					<control type="group">
 						<width>530</width>
-						<height>90</height>
+						<height>120</height>
 						<visible>!String.IsEmpty(VideoPlayer.AudioCodec)</visible>
 						<control type="label">
 							<left>0</left>
@@ -7260,7 +7260,7 @@
 							<left>0</left>
 							<top>30</top>
 							<width>530</width>
-							<height>58</height>
+							<height>88</height>
 							<align>right</align>
 							<font>font10</font>
 							<textcolor>FFEEF2F5</textcolor>
@@ -7276,7 +7276,7 @@
 							<left>0</left>
 							<top>30</top>
 							<width>530</width>
-							<height>58</height>
+							<height>88</height>
 							<align>right</align>
 							<font>font10</font>
 							<textcolor>FF5FC6E2</textcolor>
@@ -7347,7 +7347,7 @@
 						<control type="label">
 							<left>0</left>
 							<top>0</top>
-							<width>250</width>
+							<width>200</width>
 							<height>36</height>
 							<aligny>center</aligny>
 							<font>font10</font>
@@ -7360,18 +7360,18 @@
 							<scrollspeed>40</scrollspeed>
 						</control>
 						<control type="label">
-							<left>250</left>
+							<left>200</left>
 							<top>0</top>
-							<width>280</width>
+							<width>330</width>
 							<height>36</height>
 							<align>right</align>
 							<aligny>center</aligny>
 							<font>font10</font>
 							<textcolor>FFEEF2F5</textcolor>
 							<label>$INFO[Player.Process(audiochannels)]</label>
+							<scroll estuary="false">true</scroll>
 							<disabledcolor>40FFFFFF</disabledcolor>
 							<selectedcolor>FFFFB70F</selectedcolor>
-							<scroll estuary="false">true</scroll>
 							<scrollspeed>40</scrollspeed>
 						</control>
 						<control type="image">
@@ -7412,9 +7412,9 @@
 							<font>font12</font>
 							<textcolor>FFEEF2F5</textcolor>
 							<label>$INFO[Player.Process(audiobitspersample),, bits]$INFO[Player.Process(audiosamplerate), · , Hz]</label>
+							<scroll estuary="false">true</scroll>
 							<disabledcolor>40FFFFFF</disabledcolor>
 							<selectedcolor>FFFFB70F</selectedcolor>
-							<scroll estuary="false">true</scroll>
 							<scrollspeed>40</scrollspeed>
 						</control>
 						<control type="image">
@@ -7455,9 +7455,9 @@
 							<font>font12</font>
 							<textcolor>FFEEF2F5</textcolor>
 							<label>$INFO[Window(Home).Property(hades.audio.bitrate),, Kb/s]</label>
+							<scroll estuary="false">true</scroll>
 							<disabledcolor>40FFFFFF</disabledcolor>
 							<selectedcolor>FFFFB70F</selectedcolor>
-							<scroll estuary="false">true</scroll>
 							<scrollspeed>40</scrollspeed>
 						</control>
 						<control type="image">
@@ -7541,9 +7541,9 @@
 							<font>font10</font>
 							<textcolor>FFEEF2F5</textcolor>
 							<label>$ADDON[skin.estuary 32365]</label>
+							<scroll estuary="false">true</scroll>
 							<disabledcolor>40FFFFFF</disabledcolor>
 							<selectedcolor>FFFFB70F</selectedcolor>
-							<scroll estuary="false">true</scroll>
 							<scrollspeed>40</scrollspeed>
 						</control>
 						<control type="image">
@@ -8602,9 +8602,9 @@
 							<font>font12</font>
 							<textcolor>FFEEF2F5</textcolor>
 							<label>$INFO[Window(Home).Property(hades.dv.gpu),, ms]</label>
+							<scroll estuary="false">true</scroll>
 							<disabledcolor>40FFFFFF</disabledcolor>
 							<selectedcolor>FFFFB70F</selectedcolor>
-							<scroll estuary="false">true</scroll>
 							<scrollspeed>40</scrollspeed>
 						</control>
 						<control type="image">
@@ -8645,9 +8645,9 @@
 							<font>font12</font>
 							<textcolor>FFEEF2F5</textcolor>
 							<label>$INFO[Window(Home).Property(hades.dv.headroom),, ms]</label>
+							<scroll estuary="false">true</scroll>
 							<disabledcolor>40FFFFFF</disabledcolor>
 							<selectedcolor>FFFFB70F</selectedcolor>
-							<scroll estuary="false">true</scroll>
 							<scrollspeed>40</scrollspeed>
 						</control>
 						<control type="image">
@@ -8688,9 +8688,9 @@
 							<font>font12</font>
 							<textcolor>FFEEF2F5</textcolor>
 							<label>$VAR[HadesDVPathVar]</label>
+							<scroll estuary="false">true</scroll>
 							<disabledcolor>40FFFFFF</disabledcolor>
 							<selectedcolor>FFFFB70F</selectedcolor>
-							<scroll estuary="false">true</scroll>
 							<scrollspeed>40</scrollspeed>
 						</control>
 						<control type="image">
@@ -8731,9 +8731,9 @@
 							<font>font12</font>
 							<textcolor>FFEEF2F5</textcolor>
 							<label>$VAR[HadesDVAheadVar]</label>
+							<scroll estuary="false">true</scroll>
 							<disabledcolor>40FFFFFF</disabledcolor>
 							<selectedcolor>FFFFB70F</selectedcolor>
-							<scroll estuary="false">true</scroll>
 							<scrollspeed>40</scrollspeed>
 						</control>
 						<control type="image">
@@ -8877,9 +8877,9 @@
 							<font>font10</font>
 							<textcolor>FFEEF2F5</textcolor>
 							<label>$INFO[Window(Home).Property(hades.dv.shown),, $ADDON[skin.estuary 31672]]$INFO[Window(Home).Property(hades.dv.notshown), · , $ADDON[skin.estuary 31673]]</label>
+							<scroll estuary="false">true</scroll>
 							<disabledcolor>40FFFFFF</disabledcolor>
 							<selectedcolor>FFFFB70F</selectedcolor>
-							<scroll estuary="false">true</scroll>
 							<scrollspeed>40</scrollspeed>
 						</control>
 						<control type="image">
@@ -8920,9 +8920,9 @@
 							<font>font12</font>
 							<textcolor>FFEEF2F5</textcolor>
 							<label>$INFO[Window(Home).Property(hades.play.dropped)]</label>
+							<scroll estuary="false">true</scroll>
 							<disabledcolor>40FFFFFF</disabledcolor>
 							<selectedcolor>FFFFB70F</selectedcolor>
-							<scroll estuary="false">true</scroll>
 							<scrollspeed>40</scrollspeed>
 						</control>
 						<control type="image">
@@ -8963,9 +8963,9 @@
 							<font>font12</font>
 							<textcolor>FFEEF2F5</textcolor>
 							<label>$INFO[Window(Home).Property(hades.play.skipped)]</label>
+							<scroll estuary="false">true</scroll>
 							<disabledcolor>40FFFFFF</disabledcolor>
 							<selectedcolor>FFFFB70F</selectedcolor>
-							<scroll estuary="false">true</scroll>
 							<scrollspeed>40</scrollspeed>
 						</control>
 						<control type="image">
@@ -9051,9 +9051,9 @@
 							<font>font12</font>
 							<textcolor>FFEEF2F5</textcolor>
 							<label>$INFO[Window(Home).Property(hades.sys.cpu),,%]$INFO[System.CPUTemperature, · ,]</label>
+							<scroll estuary="false">true</scroll>
 							<disabledcolor>40FFFFFF</disabledcolor>
 							<selectedcolor>FFFFB70F</selectedcolor>
-							<scroll estuary="false">true</scroll>
 							<scrollspeed>40</scrollspeed>
 						</control>
 						<control type="image">
@@ -9094,9 +9094,9 @@
 							<font>font12</font>
 							<textcolor>FFEEF2F5</textcolor>
 							<label>$INFO[System.CPUTemperature]</label>
+							<scroll estuary="false">true</scroll>
 							<disabledcolor>40FFFFFF</disabledcolor>
 							<selectedcolor>FFFFB70F</selectedcolor>
-							<scroll estuary="false">true</scroll>
 							<scrollspeed>40</scrollspeed>
 						</control>
 						<control type="image">
@@ -9137,9 +9137,9 @@
 							<font>font10</font>
 							<textcolor>FFEEF2F5</textcolor>
 							<label>$VAR[HadesSysGpuVar]</label>
+							<scroll estuary="false">true</scroll>
 							<disabledcolor>40FFFFFF</disabledcolor>
 							<selectedcolor>FFFFB70F</selectedcolor>
-							<scroll estuary="false">true</scroll>
 							<scrollspeed>40</scrollspeed>
 						</control>
 						<control type="image">
@@ -9180,9 +9180,9 @@
 							<font>font10</font>
 							<textcolor>FFEEF2F5</textcolor>
 							<label>$INFO[Window(Home).Property(hades.sys.memorypct),,%]$INFO[Window(Home).Property(hades.sys.memory), · , MB]</label>
+							<scroll estuary="false">true</scroll>
 							<disabledcolor>40FFFFFF</disabledcolor>
 							<selectedcolor>FFFFB70F</selectedcolor>
-							<scroll estuary="false">true</scroll>
 							<scrollspeed>40</scrollspeed>
 						</control>
 						<control type="image">
@@ -9354,9 +9354,9 @@
 							<font>font12</font>
 							<textcolor>FFEEF2F5</textcolor>
 							<label>$INFO[Player.CacheLevel,,%]</label>
+							<scroll estuary="false">true</scroll>
 							<disabledcolor>40FFFFFF</disabledcolor>
 							<selectedcolor>FFFFB70F</selectedcolor>
-							<scroll estuary="false">true</scroll>
 							<scrollspeed>40</scrollspeed>
 						</control>
 						<control type="image">
@@ -9397,9 +9397,9 @@
 							<font>font10</font>
 							<textcolor>FFEEF2F5</textcolor>
 							<label>$INFO[Player.Process(videoqueuelevel),,%]$INFO[Player.Process(videoqueuedatalevel), · $ADDON[skin.estuary 31856] ,%]</label>
+							<scroll estuary="false">true</scroll>
 							<disabledcolor>40FFFFFF</disabledcolor>
 							<selectedcolor>FFFFB70F</selectedcolor>
-							<scroll estuary="false">true</scroll>
 							<scrollspeed>40</scrollspeed>
 						</control>
 						<control type="image">
@@ -9440,9 +9440,9 @@
 							<font>font10</font>
 							<textcolor>FFEEF2F5</textcolor>
 							<label>$INFO[Player.Process(audioqueuelevel),,%]$INFO[Player.Process(audioqueuedatalevel), · $ADDON[skin.estuary 31856] ,%]</label>
+							<scroll estuary="false">true</scroll>
 							<disabledcolor>40FFFFFF</disabledcolor>
 							<selectedcolor>FFFFB70F</selectedcolor>
-							<scroll estuary="false">true</scroll>
 							<scrollspeed>40</scrollspeed>
 						</control>
 						<control type="image">
