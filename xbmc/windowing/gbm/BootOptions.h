@@ -10,6 +10,7 @@
 
 #include "settings/lib/ISettingCallback.h"
 #include "windowing/gbm/drm/BootOption.h"
+#include "windowing/gbm/drm/HdrPacketAsk.h"
 
 #include <atomic>
 #include <memory>
@@ -52,6 +53,13 @@ public:
 
   void OnSettingChanged(const std::shared_ptr<const CSetting>& setting) override;
 
+  //! A video of the ordinary output ended: where there is something to ask about HDR over the HDMI
+  //! port of this Intel graphics (drm/HdrPacketAsk.h), the question is posted, for the menus
+  //! \param display the display, by its EDID; empty: not known
+  void VideoEnded(const HDR_PACKET::Film& film, const std::string& display);
+  //! ... and asked there (the application thread, between two frames)
+  void AskHdr(HDR_PACKET::Ask ask, const std::string& display);
+
   //! Runs a program of the system without a shell, in the C locale and with only its own PATH; its
   //! exit status (-1: it could not be run or did not end normally), and what it wrote on its output
   //! and on its errors
@@ -68,6 +76,7 @@ private:
 
   std::atomic<const BOOT_OPTION::Option*> m_offered{nullptr};
   std::atomic<bool> m_byItself{false};
+  std::string m_display; //!< the last display that VideoEnded() was told
   bool m_registered{false};
 };
 

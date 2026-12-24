@@ -8,9 +8,15 @@
 
 #include "BootOptions.h"
 
+#include "GUIPassword.h"
 #include "ServiceBroker.h"
+#include "application/Application.h"
+#include "application/ApplicationComponents.h"
+#include "application/ApplicationPlayer.h"
 #include "dialogs/GUIDialogBusy.h"
+#include "guilib/GUIComponent.h"
 #include "guilib/GUIUtils.h"
+#include "guilib/GUIWindowManager.h"
 #include "messaging/ApplicationMessenger.h"
 #include "messaging/helpers/DialogHelper.h"
 #include "messaging/helpers/DialogOKHelper.h"
@@ -21,6 +27,7 @@
 #include "threads/IRunnable.h"
 #include "utils/StringUtils.h"
 #include "utils/log.h"
+#include "windowing/gbm/WinSystemGbm.h"
 #include "windowing/gbm/drm/DRMConnector.h"
 #include "windowing/gbm/drm/DVDualMode.h"
 
@@ -54,6 +61,29 @@ std::string Text(uint32_t core)
   if (core >= 62160 && core <= 62161)
     return CGUIUtils::GetHadesString(core, 52978 + (core - 62160));
   return CGUIUtils::GetHadesString(core, 52970 + (core - 61090));
+}
+
+// The question about HDR over the HDMI port of Intel graphics, and what was answered (never shown)
+constexpr auto SETTING_HDR = CSettings::SETTING_VIDEOSCREEN_HADESHDRGMP;
+constexpr auto SETTING_HDR_ASKED = CSettings::SETTING_VIDEOSCREEN_HADESHDRGMPASKED;
+
+std::shared_ptr<CSettings> Settings()
+{
+  const auto component = CServiceBroker::GetSettingsComponent();
+  return component ? component->GetSettings() : nullptr;
+}
+
+void Remember(HDR_PACKET::Ask ask, const std::string& display)
+{
+  const auto settings = Settings();
+  if (!settings)
+    return;
+  const std::string before = settings->GetString(SETTING_HDR_ASKED);
+  const std::string now = HDR_PACKET::WithAnswer(before, ask, display);
+  if (now == before)
+    return;
+  settings->SetString(SETTING_HDR_ASKED, now);
+  settings->Save();
 }
 
 // What the running kernel has: /sys/module/<module>/parameters/<parameter>
@@ -216,7 +246,7 @@ void CBootOptions::Read(CDRMConnector& connector)
     if (const auto enumName = connector.GetPropertyEnumName(BO::DEFAULT_PROPERTY, *value))
       byItself = *enumName;
   m_byItself = BO::ByItself(byItself);
-  Show(*named, BO::ShownOn(state, m_byItself), m_byItself);
+  Show(*named, BO::ShownOn(state, m_byItself), m_byItself || named->fresh);
   m_offered = named;
   CLog::Log(LOGINFO,
             "BootOption: {} names {} ({}): the setting \"{}\" is offered; the boot menus start the "
@@ -253,6 +283,9 @@ void CBootOptions::OnSettingChanged(const std::shared_ptr<const CSetting>& setti
   const std::string heading = Text(option->label);
   if (outcome == BO::Outcome::DONE)
   {
+    // (set by hand, or by a yes to the question: it is not offered again for this display)
+    if (setting->GetId() == SETTING_HDR)
+      Remember(HDR_PACKET::Ask::OFFER, m_display);
     CLog::Log(LOGINFO, "BootOption: {} applies from the next start (the running kernel has it {})",
               option->kernel, Running(*option));
     if (HELPERS::ShowYesNoDialogText(heading, Text(BO::MessageOf(outcome))) ==
@@ -269,7 +302,77 @@ void CBootOptions::OnSettingChanged(const std::shared_ptr<const CSetting>& setti
   const BO::State state = Ask(*option, said);
   CLog::Log(LOGINFO, "BootOption: the boot menus now have {} {} ({})", option->kernel,
             BO::NameOf(state), said);
-  Show(*option, BO::ShownOn(state, m_byItself), m_byItself);
+  Show(*option, BO::ShownOn(state, m_byItself), m_byItself || option->fresh);
+}
+
+void CBootOptions::VideoEnded(const HDR_PACKET::Film& film, const std::string& display)
+{
+  m_display = display;
+  const BO::Option* option = BO::OfSetting(SETTING_HDR);
+  const auto settings = Settings();
+  if (!option || !settings || !Offers(SETTING_HDR) ||
+      settings->GetInt(CSettings::SETTING_VIDEOSCREEN_HADESHDRASSDR) != 0) // (SDR by choice)
+    return;
+  const HDR_PACKET::Option now{true, settings->GetBool(SETTING_HDR),
+                               std::string_view(Running(*option)) == "on"};
+  const HDR_PACKET::Ask ask =
+      HDR_PACKET::AskAfter(film, now, settings->GetString(SETTING_HDR_ASKED), display);
+  if (ask == HDR_PACKET::Ask::NOTHING)
+    return;
+  const auto messenger = CServiceBroker::GetAppMessenger();
+  if (!messenger)
+    return;
+  // (posted: the question blocks, and the end of a renderer is not the place for it; freed if Kodi
+  // stops before it is run)
+  struct Call
+  {
+    KODI::MESSAGING::ThreadMessageCallback message;
+    CBootOptions* options;
+    HDR_PACKET::Ask ask;
+    std::string display;
+  };
+  auto* call = new Call{{}, this, ask, display};
+  call->message.userptr = call;
+  call->message.discard = [](void* data) { delete static_cast<Call*>(data); };
+  call->message.callback = [](void* data)
+  {
+    const std::unique_ptr<Call> owned(static_cast<Call*>(data));
+    // (the window system of then may be another one)
+    const auto* gbm = dynamic_cast<CWinSystemGbm*>(CServiceBroker::GetWinSystem());
+    if (gbm && gbm->IsBootOptions(owned->options))
+      owned->options->AskHdr(owned->ask, owned->display);
+  };
+  messenger->PostMsg(TMSG_CALLBACK, -1, -1, &call->message);
+}
+
+void CBootOptions::AskHdr(HDR_PACKET::Ask ask, const std::string& display)
+{
+  const auto& components = CServiceBroker::GetAppComponents();
+  const auto player = components.GetComponent<CApplicationPlayer>();
+  const auto gui = CServiceBroker::GetGUI();
+  const auto settings = Settings();
+  // (another video already, or something else on the screen that waits for an answer: the end of the
+  // next HDR video asks)
+  if (g_application.IsStopping() || !settings || !gui || !player || player->IsPlaying() ||
+      gui->GetWindowManager().HasModalDialog(true))
+    return;
+  const bool offer = ask == HDR_PACKET::Ask::OFFER;
+  CLog::Log(LOGINFO, "BootOption: the user is asked whether to turn {} {} (display {})",
+            offer ? "on" : "off", SETTING_HDR, display);
+  // (the default button is "No", which changes nothing)
+  const auto answer = HELPERS::ShowYesNoDialogText(
+      Text(61090), CGUIUtils::GetHadesString(offer ? 64907 : 64908, offer ? 56907 : 56908));
+  if (g_application.IsStopping() || answer == HELPERS::DialogResponse::CHOICE_CANCELLED)
+    return;
+  Remember(ask, display);
+  const bool yes = answer == HELPERS::DialogResponse::CHOICE_YES;
+  CLog::Log(LOGINFO, "BootOption: the user said {}", yes ? "yes" : "no");
+  const auto setting = settings->GetSetting(SETTING_HDR);
+  if (!yes || !setting || !g_passwordManager.CheckSettingLevelLock(setting->GetLevel(), true))
+    return;
+  // (OnSettingChanged() writes the boot menus, and asks whether to restart)
+  settings->SetBool(SETTING_HDR, offer);
+  settings->Save();
 }
 
 int CBootOptions::Run(const std::vector<std::string>& arguments,

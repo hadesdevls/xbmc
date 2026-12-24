@@ -9131,6 +9131,9 @@ bool CWinSystemGbm::SetHDR(const VideoPicture* videoPicture)
   m_frameLight = {};
   NoteOutputHdrMetadata(nullptr, false);
   VideoSeen();
+  // Hades: a video that ends, before what it said of itself goes (GetSourceColour())
+  if (!videoPicture)
+    HdrFilmEnded();
   // Hades: what the video says of itself, for the player information
   NoteSourceColour(videoPicture);
   // Hades: HDR10+ starts again with what this asks for (SetHDR10Plus() sends it with each frame)
@@ -9347,6 +9350,19 @@ bool CWinSystemGbm::SetHDR(const VideoPicture* videoPicture)
   QueuePictureLinkDepth(videoPicture, outcome.Sent(), signalledBefore,
                         m_queuedHdrMetadata.value_or(0) != 0 && !SdrSignalQueued());
 
+  // Hades: ... and for the question at the end of it (HdrFilmEnded()). An HDR picture that is mapped
+  // to SDR is given here as the SDR one that it is by then: what the display declares is read for PQ
+  if (videoPicture)
+  {
+    const auto info = DisplayInfo();
+    m_hdrFilm.missing = !display.property;
+    m_hdrFilm.sent = outcome.Sent();
+    m_hdrFilm.declared = info && info->SupportsHDRStaticMetadataType1() &&
+                         info->SupportsEOTF(KODI::UTILS::Eotf::PQ);
+    if (!m_hdrFilmSince)
+      m_hdrFilmSince = std::chrono::steady_clock::now();
+  }
+
   // Hades: the metadata of the picture whose HDR this signals, for a capture mapped to SDR
   NoteOutputHdrMetadata(videoPicture, outcome.Sent());
   if (outcome.Sent())
@@ -9359,6 +9375,23 @@ bool CWinSystemGbm::SetHDR(const VideoPicture* videoPicture)
   }
 
   return outcome.Sent();
+}
+
+void CWinSystemGbm::HdrFilmEnded()
+{
+  if (!m_hdrFilmSince)
+    return;
+  m_hdrFilm.lasted = std::chrono::duration_cast<std::chrono::milliseconds>(
+      std::chrono::steady_clock::now() - *m_hdrFilmSince);
+  m_hdrFilmSince.reset();
+  const int transfer = GetSourceColour().transfer;
+  m_hdrFilm.hdr = transfer == AVCOL_TRC_SMPTE2084 || transfer == AVCOL_TRC_ARIB_STD_B67;
+  if (!m_hdrFilm.hdr || !m_bootOptions.Offers(CSettings::SETTING_VIDEOSCREEN_HADESHDRGMP))
+    return;
+  const auto drm = std::dynamic_pointer_cast<CDRMAtomic>(m_DRM);
+  const auto connector = drm ? drm->GetConnector() : nullptr;
+  if (connector)
+    m_bootOptions.VideoEnded(m_hdrFilm, DVConverterDisplayKey(connector->GetEDID()));
 }
 
 void CWinSystemGbm::SetHDRFrame(const KODI::WINDOWING::HDRFrame& frame)

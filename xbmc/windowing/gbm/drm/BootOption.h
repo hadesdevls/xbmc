@@ -52,10 +52,11 @@ struct Option
   const char* module; //!< /sys/module/<module>/parameters/<parameter>
   const char* parameter;
   uint32_t label; //!< core strings: label, then help
+  bool fresh = false; //!< a new installation has it on from its first start (fs-resize)
 };
 
 inline constexpr std::array<Option, 3> OPTIONS{{
-    {"i915.hdmi_hdr_gmp", "videoscreen.hadeshdrgmp", "i915", "hdmi_hdr_gmp", 61090},
+    {"i915.hdmi_hdr_gmp", "videoscreen.hadeshdrgmp", "i915", "hdmi_hdr_gmp", 61090, true},
     {"amdgpu.dvbridge_dce", "videoscreen.hadesdvdce", "amdgpu", "dvbridge_dce", 61092},
     // (named on a DisplayPort connector only where a DisplayPort to HDMI converter is behind it,
     // linux-9892; xe names xe.pcon_hd_audio, which has no setting: xe is not built into the kernel)

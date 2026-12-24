@@ -602,6 +602,8 @@ public:
   static constexpr auto SETTING_VIDEOSCREEN_HADESTRY48HZ = "videoscreen.hadestry48hz";
   //! Hades: the kernel options of the boot menus (windowing/gbm/drm/BootOption.h)
   static constexpr auto SETTING_VIDEOSCREEN_HADESHDRGMP = "videoscreen.hadeshdrgmp";
+  //! Hades: ... and the displays that its questions were answered for (never shown)
+  static constexpr auto SETTING_VIDEOSCREEN_HADESHDRGMPASKED = "videoscreen.hadeshdrgmpasked";
   static constexpr auto SETTING_VIDEOSCREEN_HADESDVDCE = "videoscreen.hadesdvdce";
   static constexpr auto SETTING_AUDIOOUTPUT_HADESPCONAUDIO = "audiooutput.hadespconaudio";
   //! Hades: native output as Dolby Vision Low-Latency where the display offers no other (its game

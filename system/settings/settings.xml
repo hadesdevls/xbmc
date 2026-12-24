@@ -6442,9 +6442,18 @@
         <dependencies>
           <dependency type="visible" on="property" name="offershdrgmp"/>
         </dependencies>
-        <level>3</level>
+        <level>2</level>
         <default>false</default>
         <control type="toggle" />
+      </setting>
+      <!-- Hades: the displays that the questions about it were answered for (never shown) -->
+      <setting id="videoscreen.hadeshdrgmpasked" type="string">
+        <requirement>HAVE_GBM</requirement>
+        <level>4</level>
+        <default></default>
+        <constraints>
+          <allowempty>true</allowempty>
+        </constraints>
       </setting>
       </group>
     </category>

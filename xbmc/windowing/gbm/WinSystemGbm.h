@@ -443,6 +443,8 @@ public:
   {
     return m_bootOptions.Offers(setting);
   }
+  //! Hades: these are the boot options of this window system (a question posted for them)
+  bool IsBootOptions(const CBootOptions* options) const { return options == &m_bootOptions; }
   //! Hades: the setting of Dolby Vision for the menus is shown: the display takes Dolby Vision Standard
   //! (as the Dolby Vision decisions read it) and the resolution of the GUI is 3840x2160
   bool SupportsDVMenusChoice() const override;
@@ -1740,6 +1742,11 @@ private:
   //! plus 1, or HDR_NOT_SENT_SETTING
   std::atomic<int> m_hdrNotSent{0};
   static constexpr int HDR_NOT_SENT_SETTING = 100;
+  //! Hades: the HDR of the video on the ordinary output, for the questions about the HDMI port of
+  //! Intel graphics (CBootOptions::VideoEnded()): since SetHDR() was first given a picture of it
+  void HdrFilmEnded();
+  HDR_PACKET::Film m_hdrFilm;
+  std::optional<std::chrono::steady_clock::time_point> m_hdrFilmSince;
   //! Hades: GetSourceColour()
   mutable std::mutex m_sourceColourLock;
   SourceColour m_sourceColour;

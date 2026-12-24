@@ -615,6 +615,8 @@ constexpr std::string_view HADES_RESET_KEPT[] = {
     "videoscreen.hadesprojectoraddress",
     "videoscreen.hadesprojectorpassword",
     "videoscreen.hadesprojectorconfirmed",
+    // the displays that the questions about HDR on Intel graphics were answered for
+    "videoscreen.hadeshdrgmpasked",
     // files of the user: the 3D LUTs
     "videoscreen.hadeslut3dsdr",
     "videoscreen.hadeslut3dhdr",
