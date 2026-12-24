@@ -16,11 +16,11 @@
 
 namespace KODI::WINDOWING
 {
-//! The display that a picture was mastered on, as HDR_OUTPUT_METADATA codes it (CTA-861.3): what a
-//! picture does not give, or gives out of the range of the field, is signaled as zero.
+//! The display that a picture was mastered on, in the units of HDR_OUTPUT_METADATA (CTA-861.3): what
+//! a picture does not give, or gives out of the range of the field, is signaled as zero.
 struct HDRMastering
 {
-  std::array<uint16_t, 8> xy{}; //!< x and y of the primaries and the white point, in 0.00002
+  std::array<uint16_t, 8> xy{}; //!< x and y of red, green, blue and the white point, in 0.00002
   uint16_t max{0}; //!< cd/m2
   uint16_t min{0}; //!< 0.0001 cd/m2
   bool primaries{false};
@@ -85,14 +85,18 @@ struct HDRLight
             {display.xy, std::min(display.max, limit), display.min, true, true}};
   }
 
-  //! The fields of hdr_metadata_infoframe that say it
+  //! The fields of hdr_metadata_infoframe that say it. The driver copies the three primaries to the
+  //! InfoFrame in the order given here. CTA-861 has the display tell them apart by their values, but
+  //! HEVC and SMPTE ST 2086 list them green, blue, red, and a display that expects that order is
+  //! given it.
   template<class InfoFrame>
   void Fill(InfoFrame& frame) const
   {
     for (int i = 0; i < 3; ++i)
     {
-      frame.display_primaries[i].x = display.xy[2 * i];
-      frame.display_primaries[i].y = display.xy[2 * i + 1];
+      const int primary = (i + 1) % 3;
+      frame.display_primaries[i].x = display.xy[2 * primary];
+      frame.display_primaries[i].y = display.xy[2 * primary + 1];
     }
     frame.white_point.x = display.xy[6];
     frame.white_point.y = display.xy[7];
