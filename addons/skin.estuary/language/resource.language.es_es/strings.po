@@ -4371,6 +4371,12 @@ msgctxt "#52818"
 msgid "Processor (software)"
 msgstr "Procesador (software)"
 
+#: addons/skin.estuary/xml/DialogPlayerProcessInfo.xml
+#. Hades, note: the plane of the speakers shows the usual layout of the stream's number of channels, as the player has not said its own
+msgctxt "#52819"
+msgid "Layout assumed from its channel count"
+msgstr "Disposición deducida de sus canales"
+
 #: addons/skin.estuary/xml/Variables.xml
 #. Hades, reason on the Dolby Vision page of the player information: the EDID of the TV input has no Dolby Vision block (a TV may leave it out in its 4K120 or VRR input mode)
 msgctxt "#61170"
