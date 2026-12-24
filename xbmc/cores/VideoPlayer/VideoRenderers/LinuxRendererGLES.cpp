@@ -2175,10 +2175,9 @@ void CLinuxRendererGLES::AddVideoPicture(const VideoPicture &picture, int index)
   buf.displayMetadata = picture.displayMetadata;
   buf.lightMetadata = picture.lightMetadata;
   buf.hdr10PlusVsif = picture.hdr10PlusVsif;
-  if (picture.hasLightMetadata && picture.lightMetadata.MaxCLL)
-  {
-    buf.hasLightMetadata = picture.hasLightMetadata;
-  }
+  // Hades: of this picture, also where it has none (the buffer may hold the flag of an earlier
+  // picture), as the Windows renderers take it (CRenderBuffer::AppendPicture())
+  buf.hasLightMetadata = picture.hasLightMetadata && picture.lightMetadata.MaxCLL;
 }
 
 void CLinuxRendererGLES::ReleaseBuffer(int idx)
