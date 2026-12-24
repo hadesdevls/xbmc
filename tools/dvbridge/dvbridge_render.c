@@ -68,7 +68,8 @@ struct active_mask {
  *  - packed: black with the metadata bit of the pixel, luma 256 and chroma 2048, whose bits
  *    have even parity, so the bit goes in as it is. That is what pack_active_area() makes of a
  *    pair of black pixels. A pair that the edge of the active picture divides is left to it:
- *    its chroma takes both pixels;
+ *    its two pixels exchange their values there (the chroma of the pair is that of its even
+ *    pixel, the luma of each pixel its own);
  *  - not packed: black, as mask_active_area() writes it.
  * The packed form is the "Opt1" change of the Intel Dolby Vision LibreELEC fork (commit
  * d5976b3338).
@@ -95,7 +96,7 @@ static struct pl_hook_res skip_inactive_area(struct active_mask *mask,
         .variables=vars, .num_variables=packed ? 4 : 1,
         .body=packed ?
         "ivec2 ep=ivec2(gl_FragCoord.xy); if(dv_flip!=0u) ep.y=2159-ep.y;\n"
-        // Keep boundary pairs together: their chroma also uses the active neighbor.
+        // Keep boundary pairs together: their pixels exchange values in pack_active_area().
         "int ex=ep.x&~1;\n"
         "if(float(ex+1)<early_area.x || float(ex)>=early_area.z || float(ep.y)<early_area.y || float(ep.y)>=early_area.w){\n"
         "uint ei=uint(ep.y*3840+ep.x), ek=ei/3072u, ev=0u;\n"
@@ -128,7 +129,8 @@ static bool bars_written_in_this_shader(const struct active_mask *mask,
 }
 
 /* Same arithmetic/packing as pack_gles300.frag. Subgroup exchange replaces
- * only the full-precision intermediate texture fetch of the adjacent pixel.
+ * only the full-precision intermediate texture fetch of the adjacent pixel
+ * (the even pixel of the pair, whose chroma the pair carries).
  * Adapted from the existing mpv_dvbridge_fused1.h implementation. */
 static struct pl_hook_res pack_active_area(void *priv, const struct pl_hook_params *p)
 {
@@ -161,11 +163,12 @@ static struct pl_hook_res pack_active_area(void *priv, const struct pl_hook_para
         "if(float(p.x)<active_area.x || float(p.x)>=active_area.z || float(p.y)<active_area.y || float(p.y)>=active_area.w) color=vec4(0,0,0,1);\n"
         "vec3 self_rgb=clamp(color.rgb,0.0,1.0);\n"
         "vec3 peer_rgb=subgroupQuadSwapHorizontal(self_rgb);\n"
-        "vec3 a=(p.x&1)==0?self_rgb:peer_rgb, b=(p.x&1)==0?peer_rgb:self_rgb;\n"
-        "float ya=dot(a,vec3(.2627,.6780,.0593)), yb=dot(b,vec3(.2627,.6780,.0593));\n"
-        "uint y=uint(floor(256.0+3504.0*((p.x&1)==0?ya:yb)+.5));\n"
-        "float cb=2048.0+3584.0*((a.b-ya)+(b.b-yb))/(2.0*1.8814);\n"
-        "float cr=2048.0+3584.0*((a.r-ya)+(b.r-yb))/(2.0*1.4746);\n"
+        /* Hades: the chroma of a pair is that of its even pixel, as in pack_gles300.frag */
+        "vec3 s=self_rgb, a=(p.x&1)==0?self_rgb:peer_rgb;\n"
+        "float ys=dot(s,vec3(.2627,.6780,.0593)), ya=dot(a,vec3(.2627,.6780,.0593));\n"
+        "uint y=uint(floor(256.0+3504.0*ys+.5));\n"
+        "float cb=2048.0+3584.0*(a.b-ya)/1.8814;\n"
+        "float cr=2048.0+3584.0*(a.r-ya)/1.4746;\n"
         "uint c=uint(floor(((p.x&1)==0?cb:cr)+.5));\n"
         "uint index=uint(p.y*3840+p.x), packet=index/3072u;\n"
         "if(packet<dv_count){ uint bit=index%1024u, word=packet*32u+bit/32u;\n"

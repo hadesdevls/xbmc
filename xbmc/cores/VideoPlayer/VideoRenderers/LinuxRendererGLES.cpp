@@ -414,6 +414,7 @@ void CLinuxRendererGLES::AddVideoPicture(const VideoPicture &picture, int index)
   buf.doviMetadata = picture.doviMetadata;
 #ifdef HAVE_DVBRIDGE
   buf.doviEnhancement = picture.doviEnhancement;
+  buf.doviChroma = picture.chroma_position;
 #endif
   buf.doviPts = picture.doviSourcePts == AV_NOPTS_VALUE ? DVD_NOPTS_VALUE :
                   static_cast<double>(picture.doviSourcePts);
