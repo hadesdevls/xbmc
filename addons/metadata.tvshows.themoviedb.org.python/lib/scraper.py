@@ -186,7 +186,8 @@ def _find(handle, api, params, _settings):
             handle=handle, url=str(show_id),
             listitem=li, isFolder=True,
         )
-    xbmcplugin.endOfDirectory(handle)
+    # Hades: Kodi tells a search that failed from one that found nothing
+    xbmcplugin.endOfDirectory(handle, succeeded=bool(results) or not api.failed)
 
 
 def _getdetails(handle, api, params, settings):

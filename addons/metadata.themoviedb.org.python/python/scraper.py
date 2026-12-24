@@ -40,19 +40,21 @@ def search_for_movie(title, year, handle, settings):
         if not search_results:
             search_results = scraper.search(title)
     if not search_results:
-        return
+        return True
 
     if 'error' in search_results:
         header = "The Movie Database Python error searching with web service TMDB"
         xbmcgui.Dialog().notification(header, search_results['error'], xbmcgui.NOTIFICATION_WARNING)
         log(header + ': ' + search_results['error'], xbmc.LOGWARNING)
-        return
+        # Hades: Kodi tells a search that failed from one that found nothing (see run())
+        return 'notfound' in search_results
 
     for movie in search_results:
         listitem = _searchresult_to_listitem(movie)
         uniqueids = {'tmdb': str(movie['id'])}
         xbmcplugin.addDirectoryItem(handle=handle, url=build_lookup_string(uniqueids),
             listitem=listitem, isFolder=True)
+    return True
 
 _articles = [prefix + article for prefix in (', ', ' ') for article in ("the", "a", "an")]
 def _strip_trailing_article(title):
@@ -202,12 +204,13 @@ def parse_lookup_string(uniqueids):
 def run():
     params = get_params(sys.argv[1:])
     enddir = True
+    succeeded = True
     if 'action' in params:
         settings = ADDON_SETTINGS if not params.get('pathSettings') else \
             PathSpecificSettings(json.loads(params['pathSettings']), lambda msg: log(msg, xbmc.LOGWARNING))
         action = params["action"]
         if action == 'find' and 'title' in params:
-            search_for_movie(params["title"], params.get("year"), params['handle'], settings)
+            succeeded = search_for_movie(params["title"], params.get("year"), params['handle'], settings)
         elif action == 'getdetails' and ('url' in params or 'uniqueIDs' in params):
             unique_ids = parse_lookup_string(params.get('uniqueIDs') or params.get('url'))
             enddir = not get_details(unique_ids, params['handle'], settings, fail_silently='uniqueIDs' in params)
@@ -218,7 +221,7 @@ def run():
     else:
         log("No action in 'params' to act on", xbmc.LOGWARNING)
     if enddir:
-        xbmcplugin.endOfDirectory(params['handle'])
+        xbmcplugin.endOfDirectory(params['handle'], succeeded=succeeded)
 
 if __name__ == '__main__':
     run()

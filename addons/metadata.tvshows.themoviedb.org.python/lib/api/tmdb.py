@@ -89,6 +89,8 @@ class TmdbApi:
         self._img_lang = '{},null'.format(img_lang) if img_lang == 'en' \
             else '{},en,null'.format(img_lang)
         self._is_english = self._lang.startswith('en')
+        # Hades: a request failed, rather than being answered with nothing
+        self.failed = False
 
     def search_shows(self, title, year=''):
         """Search results for a title, narrowed by first-air year if given."""
@@ -366,4 +368,5 @@ class TmdbApi:
                 log.info('TMDB GET {}: not found'.format(path))
             else:
                 log.error('TMDB GET {} failed: {}'.format(path, exc))
+                self.failed = True
             return None

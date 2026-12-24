@@ -76,6 +76,9 @@ def load_info(url, params=None, default=None, resp_type = 'json'):
             theerror = {'error': 'failed to reach the remote site\nReason: {}'.format(e.reason)}
         elif hasattr(e, 'code'):
             theerror = {'error': 'remote site unable to fulfill the request\nError code: {}'.format(e.code)}
+        # Hades: nothing under that id is an answer, and no failure of the search
+        if theerror and getattr(e, 'code', None) == 404:
+            theerror['notfound'] = True
         if default is not None:
             return default
         else:
