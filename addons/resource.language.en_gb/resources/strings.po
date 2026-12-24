@@ -25493,7 +25493,21 @@ msgctxt "#39872"
 msgid "This TV input offers Dolby Vision only in its low-latency form, so Dolby Vision plays as on a TV without it. Turning on Dolby Vision Low-Latency (Settings > System > Display) sends it in that form. If game settings on this input cause it (LG: Quick Frame Transport), turn them off for native Dolby Vision; some TVs offer no other form."
 msgstr ""
 
-#empty strings from id 39873 to 39889
+#empty strings from id 39873 to 39879
+
+#. Hades: label of setting "audiooutput.hadespcmlimit"; translated in Estuary (#32110)
+#: system/settings/settings.xml
+msgctxt "#39880"
+msgid "Limit PCM channels to what the display declares"
+msgstr ""
+
+#. Hades: help of setting "audiooutput.hadespcmlimit"; translated in Estuary (#32111)
+#: system/settings/settings.xml
+msgctxt "#39881"
+msgid "On: sound that Kodi decodes goes out in no more channels of PCM than the display says it takes in its audio data (from its EDID), whatever \"Number of channels\" says: a TV that declares PCM in 2 channels gets stereo, and one that declares 6 gets 5.1. Off: decoded sound follows \"Number of channels\" alone, for a display that takes more channels of PCM than it declares. A display that does not take them gives no sound with the multichannel tracks that Kodi decodes. Passthrough is not affected."
+msgstr ""
+
+#empty strings from id 39882 to 39889
 
 #. Hades: label of setting "audiooutput.hadeslivepassthrough"; translated in Estuary (#31960)
 #: system/settings/settings.xml

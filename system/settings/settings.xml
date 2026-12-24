@@ -3850,6 +3850,15 @@
           </constraints>
           <control type="list" format="string" />
         </setting>
+        <!-- Hades: the channels of PCM limited to what the display declares (CActiveAE::LimitChannelsToDisplay()) -->
+        <setting id="audiooutput.hadespcmlimit" type="boolean" label="39880" help="39881">
+          <level>3</level>
+          <default>true</default>
+          <dependencies>
+            <dependency type="visible" on="property" name="aesettingvisible" setting="audiooutput.audiodevice">audiooutput.channels</dependency>
+          </dependencies>
+          <control type="toggle" />
+        </setting>
         <setting id="audiooutput.config" type="integer" label="337" help="36361">
           <level>2</level>
           <default>2</default>
