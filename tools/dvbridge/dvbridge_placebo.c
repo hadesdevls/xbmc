@@ -5,8 +5,10 @@
 #include <libplacebo/utils/libav.h>
 
 bool dvbridge_map_color(struct dvbridge_color *out, const void *metadata,
-                       size_t bytes, bool enhancement_layer_paired)
+                       size_t bytes, bool enhancement_layer_paired, bool *residual_omitted)
 {
+    if (residual_omitted)
+        *residual_omitted = false;
     if (!out || !metadata || (uintptr_t)metadata % _Alignof(AVDOVIMetadata))
         return false;
     const AVDOVIMetadata *m = metadata;
@@ -49,8 +51,12 @@ bool dvbridge_map_color(struct dvbridge_color *out, const void *metadata,
             return false;
     struct dvbridge_color candidate = {0};
     pl_map_avdovi_metadata(&candidate.color, &candidate.repr, &candidate.dovi, m);
-    if (candidate.dovi.nlq_active && !enhancement_layer_paired)
-        return false;
+    if (candidate.dovi.nlq_active && !enhancement_layer_paired) {
+        if (!residual_omitted)
+            return false;
+        candidate.dovi.nlq_active = false;
+        *residual_omitted = true;
+    }
     *out = candidate;
     out->repr.dovi = &out->dovi;
     return true;

@@ -64,11 +64,14 @@ protected:
   std::shared_ptr<dvbridge_fel> m_dvFel;
   std::deque<std::shared_ptr<VideoPicture>> m_dvPending;
   bool m_dvFailed{false};
-  unsigned int m_dvPrerollDropped{0}; //!< base pictures dropped before a FEL random-access point
+  unsigned int m_dvWithoutLayer{0}; //!< base pictures gone out without the enhancement layer
+  unsigned int m_dvResyncs{0}; //!< enhancement layer resynchronizations of this stream
+  bool m_dvLayerEnded{false}; //!< the enhancement layer ended before the base layer
   bool m_dvOrderLogged{false};
-  bool m_dvOrdinary{false}; //!< this stream left native DV output: ordinary output until reopened
+  bool m_dvOrdinary{false}; //!< RPU missing: ordinary output until the metadata is back
   unsigned int m_dvMissingRpu{0}; //!< consecutive DV pictures without their RPU
-  void AbandonDVEnhancement(const char* reason);
+  unsigned int m_dvPresentRpu{0}; //!< consecutive DV pictures with their RPU, while ordinary
+  void ResyncDVEnhancement(const char* reason);
   CDVDVideoCodec::VCReturn GetPairedPicture(VideoPicture* picture);
   void CheckNativeDVPicture(VideoPicture* picture);
   bool m_dvNativeOutput{false};
