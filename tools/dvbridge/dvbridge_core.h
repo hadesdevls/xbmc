@@ -304,6 +304,8 @@ struct dvbridge_reading {
     int black_step;
     unsigned black_l2, black_l8, black_clamped;
     bool black_l2_added;
+    /* Hades: where it moved none and added none, why none was added (a fixed text; NULL otherwise) */
+    const char *black_l2_none;
     unsigned packets;     /* transport packets of the payload */
     bool scene_refresh;   /* the frame refreshes the scene */
     unsigned metadata_id;

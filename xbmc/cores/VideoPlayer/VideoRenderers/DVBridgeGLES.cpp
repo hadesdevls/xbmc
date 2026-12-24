@@ -1098,11 +1098,15 @@ bool CDVBridgeGLES::Prepare(const Layer& base, const Layer* enhancement,
               "; the black adjusted by {:+d} codes of the trim offset (the setting): {} level 2 and {} "
               "level 8 blocks of the video moved{}{}",
               reading.black_step, reading.black_l2, reading.black_l8,
-              reading.black_l2_added ? ", and a neutral level 2 block added for the display's peak "
-                                       "(the frame sends no trims)"
+              reading.black_l2_added
+                  ? std::string(", and a neutral level 2 block added for the display's peak, the one "
+                                "that the content mapping v4.0 is decided against (the frame sends no "
+                                "trims)")
               : reading.black_l2 || reading.black_l8
-                  ? ""
-                  : ", and none added: the frame sends no trims and the display's peak is not known",
+                  ? std::string()
+                  : StringUtils::Format(", and none added: the frame sends no trims and {}",
+                                        reading.black_l2_none ? reading.black_l2_none
+                                                              : "no level 2 block could be added"),
               reading.black_clamped ? StringUtils::Format(" ({} offsets held at the end of their range)",
                                                           reading.black_clamped)
                                     : std::string());
