@@ -139,6 +139,8 @@ public:
                        bool layerWithoutResidual = false, bool layerNotDecoded = false);
   unsigned int GetPQTexture() const;
   unsigned int GetPQFramebuffer();
+  //! Hades: that of the last frame that was composed, which one drawn directly leaves as it is; 0 where there was none
+  unsigned int KeptPQFramebuffer() const { return m_framebuffer; }
   //! The prepared frame is in the PQ texture (full-precision path), so it can take overlays;
   //! a directly packed frame has no PQ picture to draw into.
   bool Composable() const { return m_prepared && !m_direct; }

@@ -699,7 +699,8 @@ public:
     LATE, //!< a frame came late a moment ago
     BUSY, //!< the passes before have not come back
     NOT_READY, //!< the programs are being made
-    STOPPED //!< measuring would cost frames on this GPU
+    STOPPED, //!< measuring would cost frames on this GPU
+    NO_ROOM //!< the film leaves no time for one (FilmRoom)
   };
   static constexpr int64_t BASE_US = 250000;
   static constexpr int64_t PAUSED_US = 1000000;
@@ -747,7 +748,8 @@ public:
   //! \param least the time between two passes while the film plays is not less than this (0: the dialog is open; else
   //!        only somebody afar looks, who needs fewer, and the film on the screen goes first: the second late frame
   //!        right after a pass stops it). Every frame is told whatever it is: one that is not is taken for a late one
-  Skip Frame(int64_t now, double periodUs, bool paused, bool busy, bool ready, int64_t least = 0)
+  //! \param room whether a pass fits beside the film (in pause it does)
+  Skip Frame(int64_t now, double periodUs, bool paused, bool busy, bool ready, int64_t least = 0, bool room = true)
   {
     m_frames++;
     m_blamed = m_stoppedNow = false;
@@ -794,6 +796,8 @@ public:
       return Count(Skip::WAIT, now);
     if (busy)
       return Count(Skip::BUSY, now);
+    if (!paused && !room)
+      return Count(Skip::NO_ROOM, now);
     m_lateSince = -1;
     m_lastPass = now;
     m_framesSincePass = 0;
@@ -825,16 +829,16 @@ public:
   uint64_t Lates() const { return m_lates; }
   uint64_t Costly() const { return m_costly; }
   uint64_t Skipped(Skip why) const { return m_skipped[static_cast<int>(why)]; }
-  //! Whether late frames held off every pass from more than LATE_SAID_US before \p now (the time of
-  //! the last frame asked) to it
+  //! Whether late frames, or a film that leaves no time, held off every pass from more than LATE_SAID_US before \p now
+  //! (the time of the last frame asked) to it
   bool Late(int64_t now) const { return m_lateSince >= 0 && now - m_lateSince > LATE_SAID_US; }
 
 private:
   Skip Count(Skip why, int64_t now)
   {
     m_skipped[static_cast<int>(why)]++;
-    // (the first of the frames held off by late frames, one after the other)
-    if (why != Skip::LATE)
+    // (the first of the frames held off by late frames, or for want of time, one after the other)
+    if (why != Skip::LATE && why != Skip::NO_ROOM)
       m_lateSince = -1;
     else if (m_lateSince < 0)
       m_lateSince = now;
@@ -868,7 +872,7 @@ private:
   uint64_t m_frames = 0;
   uint64_t m_lates = 0;
   uint64_t m_costly = 0;
-  std::array<uint64_t, 6> m_skipped{};
+  std::array<uint64_t, 7> m_skipped{};
 };
 
 // The pictures of the graphs

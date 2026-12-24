@@ -543,6 +543,9 @@ private:
   AfarPicture m_picture;
 };
 
+//! What the frames of the film leave (render thread): known before anybody looks
+FilmRoom g_room;
+
 //! The render thread's side
 struct Service
 {
@@ -564,6 +567,7 @@ struct Service
   Cadence cadence;
   std::optional<unsigned int> stoppedIn; //!< the video where a late frame stopped it for somebody afar alone
   bool decided = false; //!< this frame asked the cadence
+  bool madeForIt = false; //!< it is made as a picture only for somebody afar (NeedsPicture())
   bool saidLate = false; //!< the drawer was told that frames are late (CDrawer::Late())
   bool due = false;
   bool inputMeasured = false;
@@ -582,6 +586,16 @@ struct Service
   //! lets go of what the window system keeps for TapAside() (its pictures drawn aside), with the engine
   std::function<void()> asideRelease;
   std::map<uint64_t, Context> contexts;
+  //! A picture made in the frame before this one for somebody afar, which this one reads (ReadKept())
+  struct Kept
+  {
+    Context context;
+    Params params;
+    OutputSource source;
+    std::optional<Small> small;
+    double cpuUs = 0.0;
+  };
+  std::optional<Kept> kept;
   CDrawer drawer;
   double gpuSum = 0.0;
   double cpuSum = 0.0;
@@ -597,6 +611,7 @@ struct Service
     // Fences can still return. Keep collecting their costs, but no picture
     // from before this transition can supply a matching context.
     contexts.clear();
+    kept.reset();
     drawer.Say(state, reason);
     // (the light of the last pictures is not measured: it goes on while the measuring rests for the film's sake)
     if (state == State::STOPPED)
@@ -615,6 +630,8 @@ struct Service
     {
       if (cadence.Cut(video != videoNumber, decided))
         stoppedIn.reset();
+      if (video != videoNumber)
+        g_room.Another();
       videoNumber = video;
       discardedThrough = boundary;
       Unavailable(State::WAITING, "");
@@ -634,6 +651,7 @@ Service& Get()
   static Service service;
   return service;
 }
+
 
 double PeriodUs()
 {
@@ -658,8 +676,9 @@ bool Paused()
   return player && player->IsPausedPlayback();
 }
 
-//! Asks the cadence once a frame: true where this frame measures
-bool Decide(Service& s)
+//! Asks the cadence once a frame: true where this frame measures. \param apart this frame would be made as a picture for
+//! it, and read in the next one (ReadKept())
+bool Decide(Service& s, bool apart = false)
 {
   if (s.decided)
     return s.due;
@@ -671,9 +690,12 @@ bool Decide(Service& s)
   const bool afar = s.drawer.m_for == AFAR;
   if (afar && s.stoppedIn == VideoNow())
     s.cadence.Wary();
-  // (only from afar: half as often as the dialog, whose time it is not)
+  // (only from afar: half as often as the dialog, whose time it is not, and only where the film leaves time for it)
+  const bool makesPicture = CServiceBroker::GetWinSystem()->HasCaptureFramebuffer();
+  const bool room =
+      !afar || g_room.Fits(PeriodUs() / 1000.0, makesPicture, apart, makesPicture && s.engine->Timed());
   const Cadence::Skip skip = s.cadence.Frame(now, PeriodUs(), Paused(), s.engine->Busy(), s.engine->Ready(),
-                                             afar ? AFAR_EVERY_US : 0);
+                                             afar ? AFAR_EVERY_US : 0, room);
   if (!s.engine->Initialised())
   {
     // (a program that did not link: Ready() let everything go)
@@ -716,6 +738,7 @@ bool Decide(Service& s)
 void EndFrame(Service& s)
 {
   s.decided = false;
+  s.madeForIt = false;
   s.due = false;
   s.inputMeasured = false;
   s.inputUs = 0.0;
@@ -733,12 +756,33 @@ void LetGo(Service& s)
     s.engine->Release();
   s.engine.reset();
   s.contexts.clear();
+  s.kept.reset();
   if (s.asideRelease)
   {
     s.asideRelease();
     s.asideRelease = nullptr;
   }
   g_active = false;
+}
+
+//! The pass of the picture that the frame before this one was made as, in this one: the two are more than the film leaves
+//! in one frame on some GPUs. False where this frame is made as a picture too, which took its place
+bool ReadKept(Service& s, [[maybe_unused]] CWinSystemBase& ws)
+{
+#ifdef HAVE_DVBRIDGE
+  const auto kept = std::exchange(s.kept, std::nullopt);
+  const auto* gbm = kept ? dynamic_cast<const KODI::WINDOWING::GBM::CWinSystemGbmGLESContext*>(&ws) : nullptr;
+  if (!gbm || gbm->KeptCaptureFramebuffer() != kept->source.framebuffer)
+    return false;
+  const int64_t start = NowUs();
+  if (kept->small)
+    s.engine->AskSmall(*kept->small, false);
+  if (!s.engine->MeasureOutput(kept->source, kept->params))
+    s.engine->Abandon();
+  else if (const uint64_t id = s.engine->Submit(static_cast<double>(NowUs() - start) + kept->cpuUs))
+    s.contexts[id] = kept->context;
+#endif
+  return true;
 }
 
 //! The input of this frame from its planes (or a picture drawn aside: compare, into the comparison's
@@ -837,12 +881,13 @@ void Log(Service& s, const char* when)
   const Cadence& c = s.cadence;
   CLog::Log(LOGINFO,
             "Hades: the video analyser {}: {} frames, {} passes ({} back), skipped: {} waiting, {} after "
-            "a late frame, {} busy, {} not ready, {} stopped; {} late frames, {} costly passes; a pass "
+            "a late frame, {} busy, {} not ready, {} stopped, {} without time; {} late frames, {} costly passes; a pass "
             "{:.2f} ms on the GPU ({} timed), {:.2f} ms on the render thread; {} columns a waveform "
             "column, one every {} ms",
             when, c.Frames(), c.Passes(), s.back, c.Skipped(Cadence::Skip::WAIT),
             c.Skipped(Cadence::Skip::LATE), c.Skipped(Cadence::Skip::BUSY),
-            c.Skipped(Cadence::Skip::NOT_READY), c.Skipped(Cadence::Skip::STOPPED), c.Lates(),
+            c.Skipped(Cadence::Skip::NOT_READY), c.Skipped(Cadence::Skip::STOPPED),
+            c.Skipped(Cadence::Skip::NO_ROOM), c.Lates(),
             c.Costly(), s.timed ? s.gpuSum / s.timed / 1000.0 : -1.0, s.timed,
             s.back ? s.cpuSum / s.back / 1000.0 : 0.0, c.Density(), c.Interval() / 1000);
 }
@@ -1026,6 +1071,7 @@ void TapOutput(CBaseRenderer& renderer, uint64_t serial, uint64_t boundary, doub
     {
       s.gpuSum += pass.gpuUs;
       s.timed++;
+      g_room.Pass(pass.gpuUs / 1000.0);
     }
     const double cost = std::max(pass.gpuUs, 0.0) + pass.cpuUs;
     // (a large picture that takes long is made smaller, before anything of what is measured is)
@@ -1051,6 +1097,9 @@ void TapOutput(CBaseRenderer& renderer, uint64_t serial, uint64_t boundary, doub
     EndFrame(s);
     return;
   }
+  // (a picture made for somebody afar, whose place that of this frame took: this one is read, where there is time)
+  if (s.kept && !ReadKept(s, *ws) && g_room.Fits(PeriodUs() / 1000.0, true, false, true))
+    s.decided = s.due = true;
   KeepLight(s, *ws, serial, seconds);
   // bars found or gone in this very frame: its input was measured with those of the one before
   const auto picture = PictureShown(renderer, gfx);
@@ -1106,33 +1155,37 @@ void TapOutput(CBaseRenderer& renderer, uint64_t serial, uint64_t boundary, doub
                 {dest.x1, dest.y1, dest.x2, dest.y2}, renderer.SubtitleBarsTop(), renderer.SubtitleBars());
   }
   const bool displayMaps = c.displayMaps;
+  std::optional<Small> small;
   if (s.pictureNow)
-    s.engine->AskSmall(SmallOf(c.output, x1 - x0, y1 - y0, SmallPeakOf(c.limitNits), s.sizeNow), false);
-  const bool measured = s.engine->MeasureOutput(
-      [&](OutputSource& out)
-      {
-        out.x0 = x0;
-        out.x1 = x1;
-        if (displayMaps)
-        {
-          // native Dolby Vision: the picture before it is packed, its first row the top (as
-          // CCaptureBlit reads it); a frame drawn without one gives nothing
-          int width = 0, height = 0;
-          out.framebuffer = ws->GetCaptureFramebuffer(width, height);
-          out.y0 = y0;
-          out.y1 = y1;
-          out.topFirst = true;
-          return out.framebuffer != 0 && height == fbHeight;
-        }
-        GLint draw = 0;
-        glGetIntegerv(GL_DRAW_FRAMEBUFFER_BINDING, &draw);
-        out.framebuffer = static_cast<unsigned int>(draw);
-        out.y0 = fbHeight - y1;
-        out.y1 = fbHeight - y0;
-        return true;
-      },
-      params);
-  if (!measured)
+    small = SmallOf(c.output, x1 - x0, y1 - y0, SmallPeakOf(c.limitNits), s.sizeNow);
+  const auto find = [&](OutputSource& out)
+  {
+    out.x0 = x0;
+    out.x1 = x1;
+    if (displayMaps)
+    {
+      // native Dolby Vision: the picture before it is packed, its first row the top (as
+      // CCaptureBlit reads it); a frame drawn without one gives nothing
+      int width = 0, height = 0;
+      out.framebuffer = ws->GetCaptureFramebuffer(width, height);
+      out.y0 = y0;
+      out.y1 = y1;
+      out.topFirst = true;
+      return out.framebuffer != 0 && height == fbHeight;
+    }
+    GLint draw = 0;
+    glGetIntegerv(GL_DRAW_FRAMEBUFFER_BINDING, &draw);
+    out.framebuffer = static_cast<unsigned int>(draw);
+    out.y0 = fbHeight - y1;
+    out.y1 = fbHeight - y0;
+    return true;
+  };
+  // (native Dolby Vision for somebody afar: this frame was made as a picture for it, which is work enough for one)
+  const bool later = displayMaps && s.madeForIt && !s.inputMeasured && !Paused();
+  OutputSource keptSource;
+  if (small && !later)
+    s.engine->AskSmall(*small, false);
+  if (later ? !find(keptSource) : !s.engine->MeasureOutput(find, params))
   {
     s.engine->Abandon();
     EndFrame(s);
@@ -1171,6 +1224,12 @@ void TapOutput(CBaseRenderer& renderer, uint64_t serial, uint64_t boundary, doub
     }
   }
 #endif
+  if (later)
+  {
+    s.kept = Service::Kept{c, params, keptSource, small, static_cast<double>(NowUs() - start)};
+    EndFrame(s);
+    return;
+  }
   const uint64_t id = s.engine->Submit(static_cast<double>(NowUs() - start) + s.inputUs);
   if (id)
     s.contexts[id] = c;
@@ -1275,7 +1334,22 @@ void TapInput(const CDVBridgeGLES::Layer& layer,
   s.inputUs = static_cast<double>(NowUs() - start);
 }
 
-bool NeedsPicture(bool afterInput)
+void FrameTimed(double ms, FilmFrame how, bool ahead)
+{
+  g_room.Frame(ms, how, ahead);
+}
+
+void FramesForgotten()
+{
+  g_room.Another();
+}
+
+bool ReadsPicture()
+{
+  return IsActive() && Get().kept.has_value();
+}
+
+bool NeedsPicture(bool afterInput, bool input)
 {
   if (!IsActive())
     return false;
@@ -1291,7 +1365,10 @@ bool NeedsPicture(bool afterInput)
     s.engine->Abandon();
     EndFrame(s);
   }
-  return Decide(s);
+  const bool apart = !afterInput && !input && s.drawer.m_for == AFAR;
+  const bool due = Decide(s, apart);
+  s.madeForIt = due && apart;
+  return due;
 }
 
 bool TapAside(const AsideAsk& ask,

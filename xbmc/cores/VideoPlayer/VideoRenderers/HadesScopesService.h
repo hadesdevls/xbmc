@@ -11,6 +11,7 @@
 #include "HadesScopesDraw.h"
 #include "HadesScopesFrames.h"
 #include "HadesScopesNumbers.h"
+#include "HadesScopesRoom.h"
 
 #include <array>
 #include <atomic>
@@ -36,6 +37,12 @@ class CBaseRenderer;
  */
 namespace HADES_SCOPES
 {
+
+//! The time that a frame of the film took on the GPU, once it is known, open or not (render thread): whoever looks from a
+//! phone gets a picture where it fits beside the film (FilmRoom). \param ahead it is presented a frame ahead
+void FrameTimed(double ms, FilmFrame how, bool ahead);
+//! ... what the frames took says nothing of those that come: another way out
+void FramesForgotten();
 
 //! Open, or closing with something of it still to let go on the render thread
 extern std::atomic<bool> g_active;

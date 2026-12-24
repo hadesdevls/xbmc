@@ -70,6 +70,7 @@
 #include "cores/VideoPlayer/Interface/TimingConstants.h"
 #include "cores/VideoPlayer/VideoRenderers/DVBridgeGLES.h"
 #include "cores/VideoPlayer/VideoRenderers/HadesScopesFrames.h"
+#include "cores/VideoPlayer/VideoRenderers/HadesScopesRoom.h"
 #include "cores/VideoPlayer/VideoRenderers/PictureExtras.h"
 #include "cores/VideoPlayer/DVDCodecs/Video/DVPlaybackPolicy.h"
 #include "cores/VideoPlayer/DVDDemuxers/DoviL1Seen.h"
@@ -303,6 +304,9 @@ public:
     return m_outputHandover.HoldsOutput() && !m_dvEndDeferred && !m_dvHandOver && !m_dvStartWaits;
   }
   unsigned int GetCaptureFramebuffer(int& width, int& height) override;
+  //! Hades: in a frame that was packed as it was drawn, the framebuffer that GetCaptureFramebuffer() gave in the last one
+  //! that was made as a picture, with that picture; 0 in any other frame (render thread)
+  unsigned int KeptCaptureFramebuffer() const;
   //! Hades: with native Dolby Vision, the metadata of the picture of that framebuffer: the one
   //! composed as the RPU says (its source display and its L6), or in Low-Latency the one mapped to
   //! the display (its peak); HDR over the tunnel and the ordinary output: the window system's
@@ -2321,8 +2325,13 @@ private:
     //! Hades (V11): the frame was drawn with the upscaler: its time is the upscaler's (m_upscaleStats), none
     //! of the step-down's
     bool upscaled = false;
+    //! Hades (3.0): how a frame of the film was drawn (HADES_SCOPES::FrameTimed()); none: its time says nothing of them
+    std::optional<HADES_SCOPES::FilmFrame> film;
   };
   std::array<DVGpuTimer, 4> m_dvGpuTimers{};
+  std::optional<HADES_SCOPES::FilmFrame> m_dvFilmFrame; //!< ... of the frame that is drawn (DVFilmFrame())
+  //! ... told before DVGpuTimerTag(). \param alone nothing is over the picture
+  void DVFilmFrame(bool plays, bool alone);
   //! The way to draw frames without GUI elements, for frames without (0) and with (1) an
   //! enhancement layer. Kept across videos: it depends on the GPU and on the kind of stream. (A
   //! native output whose settings make other work of its frames measures on a copy, see

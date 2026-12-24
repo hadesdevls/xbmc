@@ -10294,6 +10294,7 @@ int CWinSystemGbmGLESContext::RenderHdr10Tunnel(const CDVBridgeGLES::Layer& laye
   // costs less than a picture: the guard of the tunnel does not take its time
   const bool reused = m_dvFrame && m_dvBridge->Reused();
   // (nor that of one composed for the video analyser)
+  DVFilmFrame(!reused, alone);
   DVGpuTimerTag(false, false, false, false, false, 0, !reused && !analysed, false, 0, false, 0,
                 false, false, false);
   if (!m_dvFrame)
@@ -10888,6 +10889,12 @@ unsigned int CWinSystemGbmGLESContext::GetCaptureFramebuffer(int& width, int& he
   return m_dvBridge->GetPQFramebuffer();
 }
 
+unsigned int CWinSystemGbmGLESContext::KeptCaptureFramebuffer() const
+{
+  return HasCaptureFramebuffer() && m_dvFrame && m_dvBridge && m_dvBridge->Direct() ? m_dvBridge->KeptPQFramebuffer()
+                                                                                     : 0;
+}
+
 // Hades: HDR10 measured as Dolby Vision (videoscreen.hadesdvfromhdr10, dvbridge_measured.h). The
 // pictures are measured on the GPU, ahead of their presentation where the renderer has them queued
 // (DVMeasurePicture(), from CRenderManager::Render()), and read back when the GPU has finished them,
@@ -11430,7 +11437,7 @@ bool CWinSystemGbmGLESContext::RenderDVBridge(const CDVBridgeGLES::Layer& layer,
   const bool photographed = FrameCaptured();
   const bool alone = PictureAlone(photographed);
   const bool analyserAsked = alone && HADES_SCOPES::IsActive() && layer.stereo == 0;
-  const bool analysed = analyserAsked && HADES_SCOPES::NeedsPicture(false);
+  const bool analysed = analyserAsked && HADES_SCOPES::NeedsPicture(false, m_dvBridge && m_dvBridge->LowLatency());
   const bool captured = photographed || analysed;
   const bool overlayFree = alone && !analysed;
   // Hades: GUI elements over the picture (not subtitles alone, nor a capture): the frames whose
@@ -11800,8 +11807,10 @@ bool CWinSystemGbmGLESContext::RenderDVBridge(const CDVBridgeGLES::Layer& layer,
   // Hades: level 5 offsets that say bars where the picture has content: a few pictures measured (not
   // one that stands still, nor one whose metadata are made here: HDR10 measured, HDR10+ sent as it)
   DVCheckL5(layer, metadata, still || measuredPicture || hdr10Plus != 0);
-  // (Hades: nor one drawn with the upscaler, above)
-  const bool measured = overlayFree && !still && !upscaling;
+  // (Hades: nor one drawn with the upscaler, above; nor one in which the video analyser reads the picture that the one
+  // before it was made as: somebody who looks from a phone changes nothing of what is chosen for the film)
+  const bool analyserReads = HADES_SCOPES::ReadsPicture();
+  const bool measured = overlayFree && !still && !upscaling && !analyserReads;
   // Hades: a frame with something drawn over it that took the picture of its frame before as
   // that one made it (CDVBridgeGLES::Reused(): a pause with the OSD over it, a picture shown for
   // another refresh) costs less than a picture: like one that stands still, it is not measured,
@@ -11838,8 +11847,9 @@ bool CWinSystemGbmGLESContext::RenderDVBridge(const CDVBridgeGLES::Layer& layer,
         guiFrame && !still && !reused && !upscaling && !guiMeasured && CDVGuiStep::Applies(m_dvStepBase, ladder);
     if (guiFrame && still)
       m_dvGuiStep.Interrupted();
+    DVFilmFrame(!still && !reused && !analyserReads, alone);
     DVGpuTimerTag(measured, pathMeasured, direct, m_dvBridge->Direct(), layered, load,
-                  !still && !reused, comparing, ladder, guiMeasured, guiTop,
+                  !still && !reused && !analysed && !analyserReads, comparing, ladder, guiMeasured, guiTop,
                   m_dvBridge->GuiConverts(), !guiElements && !still, guiStepMeasured,
                   upscaling && m_dvFrame);
     // what its presentation is told with (DVStepPresented())
@@ -16537,9 +16547,10 @@ void CWinSystemGbmGLESContext::ConvTimerCollect()
     m_glGetQueryObjectui64vEXT(timer.end, GL_QUERY_RESULT_EXT, &finish);
     if (finish <= start)
       continue;
+    const double ms = static_cast<double>(finish - start) / 1e6;
+    HADES_SCOPES::FrameTimed(ms, HADES_SCOPES::FilmFrame::DIRECT, false);
     // (Hades: a higher clock of the GPU first, where it may help: GPUPOWER::CClockRaise)
-    const auto step = m_convStep.Timed(timer.frame, static_cast<double>(finish - start) / 1e6,
-                                       periodMs, m_gpuPower && m_gpuPower->MayHelp());
+    const auto step = m_convStep.Timed(timer.frame, ms, periodMs, m_gpuPower && m_gpuPower->MayHelp());
     GpuPowerPace(step);
     ConvStepReport(step, timer.frame.format);
   }
@@ -16554,6 +16565,7 @@ void CWinSystemGbmGLESContext::ConvTimersFree()
         m_glDeleteQueriesEXT(1, &timer.begin);
         m_glDeleteQueriesEXT(1, &timer.end);
       }
+  HADES_SCOPES::FramesForgotten();
   m_convTimers = {};
   m_convTimerIndex = 0;
   m_convTimersMade = false;
@@ -16753,6 +16765,16 @@ double CWinSystemGbmGLESContext::DVRefreshPeriodMs() const
                              : 0.0;
 }
 
+void CWinSystemGbmGLESContext::DVFilmFrame(bool plays, bool alone)
+{
+  using HADES_SCOPES::FilmFrame;
+  m_dvFilmFrame.reset();
+  if (plays && m_dvBridge)
+    m_dvFilmFrame = m_dvBridge->Direct() ? FilmFrame::DIRECT
+                    : alone              ? FilmFrame::PICTURE
+                                         : FilmFrame::COVERED;
+}
+
 void CWinSystemGbmGLESContext::DVGpuTimerTag(bool measured,
                                              bool path,
                                              bool asked,
@@ -16776,6 +16798,7 @@ void CWinSystemGbmGLESContext::DVGpuTimerTag(bool measured,
     timer.base = m_dvStepBase;
     timer.guiStep = guiStep;
     timer.upscaled = upscaled;
+    timer.film = m_dvFilmFrame;
     timer.top = top;
     timer.converts = converts;
     timer.drawn = 0; // (told once it is packed)
@@ -16993,6 +17016,9 @@ void CWinSystemGbmGLESContext::DVGpuTimerCollect()
     m_dvStats.stepLow =
         m_dvStats.stepLow < 0 ? timer.step : std::min(m_dvStats.stepLow, timer.step);
     m_dvStats.stepHigh = std::max(m_dvStats.stepHigh, timer.step);
+    // Hades (3.0): what the film leaves for whoever looks at it from a phone
+    if (timer.film)
+      HADES_SCOPES::FrameTimed(ms, *timer.film, m_dvAheadShown);
     // Whether frames call for being presented a frame ahead goes by all of them, with GUI
     // elements or without, while the video plays.
     if (timer.playing)
@@ -17123,6 +17149,7 @@ void CWinSystemGbmGLESContext::DVGpuTimerReset()
         m_glDeleteQueriesEXT(1, &timer.begin);
         m_glDeleteQueriesEXT(1, &timer.end);
       }
+  HADES_SCOPES::FramesForgotten();
   m_dvGpuTimers = {};
   m_dvGpuTimerIndex = 0;
   m_dvGpuTimerChecked = false; // queries are created again at the next DV frame

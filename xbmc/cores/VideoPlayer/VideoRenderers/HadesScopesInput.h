@@ -40,8 +40,14 @@ void TapInput(const CDVBridgeGLES::Layer& layer,
  *        exists as the transport only (GetCaptureFramebuffer()). It is composed as one that a screenshot waits
  *        for is: what is sent does not change with it. Nothing where the analyser is closed.
  * \param afterInput TapInput() was asked before, for the same picture in this frame
+ * \param input TapAside() measures the input of this frame
  */
-bool NeedsPicture(bool afterInput);
+bool NeedsPicture(bool afterInput, bool input = false);
+/*!
+ * \brief Whether this frame reads the picture that the one before it was made as (render thread): its time is not only
+ *        its own then
+ */
+bool ReadsPicture();
 
 //! What the pictures drawn aside are asked for (TapAside())
 struct AsideAsk
