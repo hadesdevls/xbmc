@@ -572,6 +572,9 @@ protected:
   std::optional<uint64_t> m_rgbRangeStaged;
   //! what came of Kodi's requests of the range on this output (refusals, Kodi's own "Full")
   CRgbRange::Requests m_rgbRange;
+  //! the setting that who compresses the range follows (UseLimitedColor()): the one that the
+  //! kernel has (CRgbRange::Settled()); -1 none yet (the setting itself), 0 off, 1 on
+  std::atomic<int> m_rgbRangeApplied{-1};
   std::optional<bool> m_rgbRangeSetting;
   std::string m_rgbRangeTold;
   std::string m_rgbRangeDriver;
