@@ -175,6 +175,16 @@ public:
   void SelectSubtitleStream(int pid, bool visible);
 
   /*!
+   * \brief Hades: the frame rate that the stream number table of the play item being played
+   *        declares for a video stream.
+   * \param pid The packet identifier of the stream
+   * \param num Filled in with the numerator of the rate
+   * \param den Filled in with the denominator of the rate
+   * \return False where the play item is not known, does not list the stream, or gives no rate
+   */
+  bool GetVideoStreamRate(int pid, int& num, int& den) const;
+
+  /*!
    * \brief Hades: how many bytes Read() has returned since the disc was opened.
    */
   uint64_t GetReadPos() const { return m_readPos; }

@@ -2029,6 +2029,49 @@ void CDVDInputStreamBluray::GetStreamInfo(int pid, std::string &language)
               pid);
 }
 
+bool CDVDInputStreamBluray::GetVideoStreamRate(int pid, int& num, int& den) const
+{
+  if (!m_titleInfo || !m_clip)
+    return false;
+
+  for (int i = 0; i < m_clip->video_stream_count; ++i)
+  {
+    const BLURAY_STREAM_INFO& stream{m_clip->video_streams[i]};
+    if (stream.pid != static_cast<uint16_t>(pid))
+      continue;
+    switch (stream.rate)
+    {
+      case BLURAY_VIDEO_RATE_24000_1001:
+        num = 24000;
+        den = 1001;
+        return true;
+      case BLURAY_VIDEO_RATE_24:
+        num = 24;
+        den = 1;
+        return true;
+      case BLURAY_VIDEO_RATE_25:
+        num = 25;
+        den = 1;
+        return true;
+      case BLURAY_VIDEO_RATE_30000_1001:
+        num = 30000;
+        den = 1001;
+        return true;
+      case BLURAY_VIDEO_RATE_50:
+        num = 50;
+        den = 1;
+        return true;
+      case BLURAY_VIDEO_RATE_60000_1001:
+        num = 60000;
+        den = 1001;
+        return true;
+      default:
+        return false;
+    }
+  }
+  return false;
+}
+
 bool CDVDInputStreamBluray::IsDefaultStream(int pid) const
 {
   if (!m_titleInfo || !m_clip)
