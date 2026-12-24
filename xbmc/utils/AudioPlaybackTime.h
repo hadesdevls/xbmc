@@ -49,6 +49,39 @@ constexpr int64_t TrackPosition(int64_t time, int64_t duration)
   return duration > 0 && time > duration ? duration : time;
 }
 
+// The track clock is in milliseconds. The configured steps are in seconds
+// and whole percentage points. On short tracks use the proportional step.
+constexpr int64_t RelativeSeek(int64_t time,
+                               int64_t duration,
+                               bool useTime,
+                               int largeStepSeconds,
+                               int seconds,
+                               int percent)
+{
+  if (duration <= 0)
+    return 0;
+
+  int64_t delta;
+  if (useTime && duration > 2000LL * largeStepSeconds)
+    delta = 1000LL * seconds;
+  else
+  {
+    if (percent < -100 || percent > 100)
+      return TrackPosition(time, duration);
+
+    // Truncate the final position to a whole millisecond. A backward step
+    // can have a negative remainder. Split the product to avoid overflow.
+    const int64_t fraction = duration % 100 * percent;
+    delta = duration / 100 * percent + fraction / 100 - (fraction % 100 < 0 ? 1 : 0);
+  }
+
+  if (delta > 0 && time >= duration - delta)
+    return duration;
+  if (delta < 0 && time <= -delta)
+    return 0;
+  return TrackPosition(time + delta, duration);
+}
+
 // Decoder offsets are absolute, while a requested percentage is relative to
 // the song. An unknown end only permits seeking to its start.
 inline int64_t CuePosition(int64_t start, int64_t end, double percent)

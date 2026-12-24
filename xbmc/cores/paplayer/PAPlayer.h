@@ -75,7 +75,6 @@ protected:
   void OnStartup() override {}
   void Process() override;
   void OnExit() override;
-  float GetPercentage();
 
 private:
   struct StreamInfo

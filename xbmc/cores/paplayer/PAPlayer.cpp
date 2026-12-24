@@ -1271,33 +1271,28 @@ bool PAPlayer::CanSeek() const
 
 void PAPlayer::Seek(bool bPlus, bool bLargeStep, bool bChapterOverride)
 {
-  if (!CanSeek()) return;
+  if (!CanSeek())
+    return;
 
-  long long seek;
-  const std::shared_ptr<CAdvancedSettings> advancedSettings = CServiceBroker::GetSettingsComponent()->GetAdvancedSettings();
-  // The position and duration belong to the same playing track. Keep that
-  // pair stable through a relative seek, including GetPercentage().
-  std::unique_lock lock(m_streamsLock);
-  if (advancedSettings->m_musicUseTimeSeeking && m_playerGUIData.m_totalTime > 2 * advancedSettings->m_musicTimeSeekForwardBig)
+  const auto settings = CServiceBroker::GetSettingsComponent()->GetAdvancedSettings();
+  int seconds;
+  int percent;
+  if (bLargeStep)
   {
-    if (bLargeStep)
-      seek = bPlus ? advancedSettings->m_musicTimeSeekForwardBig : advancedSettings->m_musicTimeSeekBackwardBig;
-    else
-      seek = bPlus ? advancedSettings->m_musicTimeSeekForward : advancedSettings->m_musicTimeSeekBackward;
-    seek *= 1000;
-    seek += m_playerGUIData.m_time;
+    seconds = bPlus ? settings->m_musicTimeSeekForwardBig : settings->m_musicTimeSeekBackwardBig;
+    percent = bPlus ? settings->m_musicPercentSeekForwardBig : settings->m_musicPercentSeekBackwardBig;
   }
   else
   {
-    float percent;
-    if (bLargeStep)
-      percent = bPlus ? static_cast<float>(advancedSettings->m_musicPercentSeekForwardBig) : static_cast<float>(advancedSettings->m_musicPercentSeekBackwardBig);
-    else
-      percent = bPlus ? static_cast<float>(advancedSettings->m_musicPercentSeekForward) : static_cast<float>(advancedSettings->m_musicPercentSeekBackward);
-    seek = static_cast<long long>(GetTotalTime64() * (GetPercentage() + percent) / 100);
+    seconds = bPlus ? settings->m_musicTimeSeekForward : settings->m_musicTimeSeekBackward;
+    percent = bPlus ? settings->m_musicPercentSeekForward : settings->m_musicPercentSeekBackward;
   }
 
-  SeekTime(seek);
+  // Read one track's position and duration and apply the seek to that track.
+  std::unique_lock lock(m_streamsLock);
+  SeekTime(AudioTime::RelativeSeek(m_playerGUIData.m_time, m_playerGUIData.m_totalTime,
+                                   settings->m_musicUseTimeSeeking,
+                                   settings->m_musicTimeSeekForwardBig, seconds, percent));
 }
 
 void PAPlayer::SeekTime(int64_t iTime /*=0*/)
@@ -1329,14 +1324,6 @@ void PAPlayer::SeekPercentage(float fPercent /*=0*/)
   if (fPercent < 0.0f  ) fPercent = 0.0f;
   if (fPercent > 100.0f) fPercent = 100.0f;
   SeekTime((int64_t)(fPercent * 0.01f * (float)GetTotalTime64()));
-}
-
-float PAPlayer::GetPercentage()
-{
-  if (m_playerGUIData.m_totalTime > 0)
-    return m_playerGUIData.m_time * 100.0f / m_playerGUIData.m_totalTime;
-
-  return 0.0f;
 }
 
 void PAPlayer::UpdateGUIData(StreamInfo* si, bool sameStream)
