@@ -29,6 +29,7 @@
 #include "resources/LocalizeStrings.h"
 #include "resources/ResourcesComponent.h"
 #include "settings/HadesProfileCompare.h"
+#include "settings/HadesProfileTrial.h"
 #include "settings/HadesProfilesFile.h"
 #include "settings/PictureDefaultsSetting.h"
 #include "settings/SettingControl.h"
@@ -88,6 +89,10 @@ bool g_fileDecided = false; //!< a video of the file that plays was decided (g_k
 COMPARE::CComparison g_compare;
 std::atomic<bool> g_comparing{false}; //!< for whoever looks at every key and every frame
 
+// (under g_lock) values only tried in the video (settings/HadesProfileTrial.h): what it has with them is in g_kept[0]
+// in place of its own decision, which the trial keeps
+TRIAL::CTrial g_trial;
+
 //! A change of the video's own decision while it plays, for the window system to read it again: told once g_lock is
 //! released, so declared before it is taken
 struct Withdraw
@@ -105,6 +110,19 @@ struct Withdraw
       changed = true;
     }
     g_comparing = false;
+    return true;
+  }
+
+  //! (under g_lock) the trial, if there is one, ends with the video as it was
+  bool EndTrial()
+  {
+    if (!g_trial.Shows())
+      return false;
+    if (auto own = g_trial.End())
+    {
+      g_kept[0].decision = std::move(own);
+      changed = true;
+    }
     return true;
   }
 
@@ -191,7 +209,7 @@ static void DecideProfile(unsigned int video,
   const std::vector<Profile> profiles = Saved(*settings, &why);
   if (!why.empty())
     CLog::Log(LOGWARNING, "Picture profiles: the profiles saved are not read ({}): none is used", why);
-  std::shared_ptr<const Decision> decision;
+  std::shared_ptr<const Decision> decision, tried;
   for (;;)
   {
     // the profile chosen by hand for the file that plays, if any (FileOpened(), ChooseForFile())
@@ -232,6 +250,14 @@ static void DecideProfile(unsigned int video,
     if (directory != CSpecialProtocol::ProfileDirectory())
       return;
     compared.End();
+    // (what is being tried in this file stays, over what was decided now)
+    const bool newest = !(g_kept[1].decision && g_kept[1].video == video);
+    if (newest && g_trial.Shows())
+    {
+      const auto shown = g_trial.Rebase(decision, [&settings](const std::string& id) { return CurrentOf(*settings, id); });
+      tried = shown ? shown : decision;
+      compared.changed = true;
+    }
     // (a video decided again, for a profile chosen for it by hand: in its place)
     if (g_kept[1].decision && g_kept[1].video == video)
       g_kept[1] = {video, decision, facts};
@@ -239,7 +265,7 @@ static void DecideProfile(unsigned int video,
     {
       if (!g_kept[0].decision || g_kept[0].video != video)
         g_kept[1] = std::move(g_kept[0]);
-      g_kept[0] = {video, decision, facts};
+      g_kept[0] = {video, tried ? tried : decision, facts};
     }
     g_fileDecided = true;
     break;
@@ -288,6 +314,7 @@ void FileOpened(const std::string& path,
 
     std::unique_lock lock(g_lock);
     compared.End();
+    compared.EndTrial();
     g_fileKey = key;
     g_folderKey = std::move(folderKey);
     g_chosenFolder = std::move(folderChoice);
@@ -457,6 +484,14 @@ Begun Begin(const Chosen& a, const Chosen& b, uint64_t generation, Route route)
     facts = g_kept[0].facts;
     before = g_kept[0].decision;
   }
+  // (two profiles are compared, not what was being tried over one)
+  TRIAL::End("two profiles are compared");
+  {
+    std::unique_lock lock(g_lock);
+    if (generation != g_chosenGeneration || g_kept[0].video != video)
+      return Begun::NO;
+    before = g_kept[0].decision;
+  }
   const std::vector<Profile> profiles = Saved(*settings, nullptr);
   const auto current = [&settings](const std::string& id) { return CurrentOf(*settings, id); };
   const auto side = [&](const Chosen& chosen) -> Side
@@ -554,9 +589,9 @@ std::shared_ptr<const Decision> DecisionOf(unsigned int video)
 
 std::optional<int> Override(const char* setting, unsigned int video)
 {
-  if (video == SETTINGS_SAVED)
-    return std::nullopt;
   std::unique_lock lock(g_lock);
+  if (video == SETTINGS_SAVED)
+    return g_trial.Shows() ? ValueFor(*g_trial.Base(), setting) : std::nullopt;
   for (const Kept& k : g_kept)
     if (k.decision && k.video == video)
       return ValueFor(*k.decision, setting);
@@ -1516,6 +1551,193 @@ CProfilesSettings& CProfilesSettings::GetInstance()
   static CProfilesSettings instance;
   return instance;
 }
+
+namespace TRIAL
+{
+namespace
+{
+//! (under g_lock) the video of now was decided, for this account, and nobody compares two profiles at the TV
+bool Can()
+{
+  return g_fileDecided && g_kept[0].decision && g_kept[0].video && !g_compare.Active() &&
+         g_fileDirectory == CSpecialProtocol::ProfileDirectory();
+}
+
+CTrial::Current Currently(const std::shared_ptr<CSettings>& settings)
+{
+  return [settings](const std::string& id) { return CurrentOf(*settings, id); };
+}
+
+//! The video decided again, with the profiles as they are now
+void DecideAgain()
+{
+  unsigned int video = 0;
+  Facts facts;
+  uint64_t generation = 0;
+  {
+    std::unique_lock lock(g_lock);
+    if (!Can())
+      return;
+    video = g_kept[0].video;
+    facts = g_kept[0].facts;
+    generation = g_chosenGeneration;
+  }
+  DecideProfile(video, facts, generation);
+#ifdef HAVE_DVBRIDGE
+  DVBRIDGE::PictureProfileChanged();
+#endif
+}
+} // namespace
+
+Now State()
+{
+  std::unique_lock lock(g_lock);
+  return {Can(), g_trial.Held(), g_trial.Values()};
+}
+
+std::optional<int> Own(const std::string& id)
+{
+  const auto settings = SettingsNow();
+  if (!settings || !IsProfileSetting(id))
+    return std::nullopt;
+  std::unique_lock lock(g_lock);
+  return CTrial::Own(g_trial.Shows() ? g_trial.Base() : Can() ? g_kept[0].decision : nullptr, id, Currently(settings));
+}
+
+bool Put(const std::vector<Set>& values)
+{
+  const auto settings = SettingsNow();
+  if (!settings || !std::ranges::all_of(values, [&](const Set& s)
+                                        { return IsProfileSetting(s.setting) && ValidFor(*settings, s.setting, s.value); }))
+    return false;
+  Withdraw changed;
+  std::unique_lock lock(g_lock);
+  if (!Can())
+    return false;
+  if (const auto shown = g_trial.Put(g_kept[0].decision, values, Currently(settings)))
+    g_kept[0].decision = shown;
+  changed.changed = true;
+  return true;
+}
+
+bool Hold(bool held)
+{
+  const auto settings = SettingsNow();
+  Withdraw changed;
+  std::unique_lock lock(g_lock);
+  if (!settings || !Can())
+    return false;
+  const auto shown = g_trial.Hold(held, g_kept[0].decision, Currently(settings));
+  if (!shown)
+    return g_trial.Held() == held && held;
+  g_kept[0].decision = shown;
+  changed.changed = true;
+  return true;
+}
+
+void End(const char* why)
+{
+  bool ended = false;
+  {
+    Withdraw changed;
+    std::unique_lock lock(g_lock);
+    ended = changed.EndTrial();
+  }
+  if (ended)
+    CLog::Log(LOGINFO, "Picture profiles: what was being tried in this video is over ({}): it has its own values", why);
+}
+
+Kept KeepInProfile()
+{
+  std::vector<Profile> profiles = LIST::All();
+  std::vector<Set> values;
+  size_t at = 0;
+  {
+    std::unique_lock lock(g_lock);
+    const auto base = g_trial.Base();
+    if (!g_trial.Active() || !base || base->profile < 0 || static_cast<size_t>(base->profile) >= profiles.size() ||
+        profiles[static_cast<size_t>(base->profile)].name != base->name)
+      return Kept::NO;
+    at = static_cast<size_t>(base->profile);
+    values = g_trial.Values();
+  }
+  auto& sets = profiles[at].sets;
+  for (const Set& value : values)
+    if (const auto it = std::ranges::find(sets, value.setting, &Set::setting); it != sets.end())
+      it->value = value.value;
+    else
+      sets.push_back(value);
+  if (sets.size() > MAX_SETTINGS || !LIST::Replace(profiles))
+    return Kept::FULL;
+  // (the profile gives them by itself then, and the trial ends where nothing of it is left)
+  DecideAgain();
+  End("kept in the profile");
+  return Kept::YES;
+}
+
+Kept KeepAsNew(const std::string& name)
+{
+  const auto settings = SettingsNow();
+  std::vector<Profile> profiles = LIST::All();
+  if (!settings || !ValidName(name) || !DETAIL::Decode(DETAIL::Encode(name)) ||
+      std::ranges::any_of(profiles, [&](const Profile& p) { return p.name == name; }))
+    return Kept::NAME;
+  if (profiles.size() >= MAX_PROFILES)
+    return Kept::FULL;
+  Profile made;
+  made.name = name;
+  uint64_t generation = 0;
+  {
+    std::unique_lock lock(g_lock);
+    if (!g_trial.Active() || !Can())
+      return Kept::NO;
+    // (what the profile of now gives stays too: the picture that is saved is the one that is seen)
+    for (const Applied& a : g_trial.Base()->applied)
+      made.sets.push_back({a.setting, a.value});
+    for (const Set& value : g_trial.Values())
+      if (const auto it = std::ranges::find(made.sets, value.setting, &Set::setting); it != made.sets.end())
+        it->value = value.value;
+      else
+        made.sets.push_back(value);
+    switch (g_kept[0].facts.kind)
+    {
+      case Kind::DV5:
+      case Kind::DV7:
+      case Kind::DV8:
+      case Kind::DV_OTHER:
+        made.format = Format::DV;
+        break;
+      case Kind::HDR10:
+        made.format = Format::HDR10;
+        break;
+      case Kind::HDR10PLUS:
+        made.format = Format::HDR10PLUS;
+        break;
+      case Kind::HLG:
+        made.format = Format::HLG;
+        break;
+      case Kind::SDR:
+        made.format = Format::SDR;
+        break;
+      default:
+        break;
+    }
+    generation = g_chosenGeneration;
+  }
+  profiles.push_back(made);
+  if (!LIST::Replace(profiles))
+    return Kept::FULL;
+  if (settings->GetSetting(SETTING_ON) && !settings->GetBool(SETTING_ON))
+    settings->SetBool(SETTING_ON, true);
+  if (!ChooseForFile(Chosen{false, name}, generation))
+    DecideAgain();
+  End("kept as a profile of its own");
+#ifdef HAVE_DVBRIDGE
+  DVBRIDGE::PictureProfileChanged();
+#endif
+  return Kept::YES;
+}
+} // namespace TRIAL
 
 namespace LIST
 {

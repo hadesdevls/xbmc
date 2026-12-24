@@ -6135,6 +6135,10 @@ msgctxt "#66341"
 msgid "That permission is only given with the remote control of the TV"
 msgstr "Ese permiso solo se da con el control remoto de la tele"
 
+msgctxt "#66350"
+msgid "Being tried from Hades in your browser"
+msgstr "Se está probando desde Hades en el navegador"
+
 msgctxt "#66520"
 msgid "Smooth the bands of 8-bit SDR videos"
 msgstr "Suavizar las bandas de los videos SDR de 8 bits"

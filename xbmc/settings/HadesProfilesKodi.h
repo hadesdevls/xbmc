@@ -80,7 +80,8 @@ std::shared_ptr<const Decision> DecisionOf(unsigned int video);
  * \brief The value that the profile of a video gives a setting, which the reader takes in place of the
  *        setting's own; nothing where no profile sets it (any thread)
  * \param video the number of the video, or SETTINGS_SAVED: nothing (the settings as they are saved, for
- *        the video analyser's comparison without the profile)
+ *        the video analyser's comparison without the profile); while something is tried (TRIAL), what the video has
+ *        without it
  */
 constexpr unsigned int SETTINGS_SAVED = std::numeric_limits<unsigned int>::max();
 std::optional<int> Override(const char* setting, unsigned int video);
@@ -131,6 +132,41 @@ void End(const char* why);
 //! The video keeps this one, as chosen for it by hand (ChooseForFile()). \return false: it is as it was
 bool Keep(bool second);
 } // namespace COMPARE
+
+/*!
+ * Values of the picture only tried in the video that plays (settings/HadesProfileTrial.h), with the profiles on or
+ * off. Nothing of it is saved until it is kept, and it ends with the file.
+ */
+namespace TRIAL
+{
+struct Now
+{
+  bool can = false; //!< a video was decided, and no comparison is on at the TV
+  bool held = false;
+  std::vector<Set> values;
+};
+Now State();
+//! What the video has without the trial; nothing: not a setting of a profile
+std::optional<int> Own(const std::string& id);
+//! From the next picture. \return false: one of them cannot be, and nothing changed
+bool Put(const std::vector<Set>& values);
+//! The video as it is without the trial (or, with none, without its profile) while it is held. \return it did
+bool Hold(bool held);
+//! \param why for kodi.log
+void End(const char* why);
+
+enum class Kept
+{
+  YES,
+  NO, //!< there is nothing to keep, or no profile that the video has now
+  FULL, //!< no room for more
+  NAME, //!< a name that a profile cannot have, or that one has already
+};
+//! In the profile that the video has now
+Kept KeepInProfile();
+//! In a profile of its own for videos of this format, the last of the list, chosen for this one
+Kept KeepAsNew(const std::string& name);
+} // namespace TRIAL
 
 //! The profiles for whoever edits them elsewhere than on the TV, with the words of the editor
 namespace LIST

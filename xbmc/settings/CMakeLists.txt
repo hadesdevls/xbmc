@@ -31,6 +31,7 @@ set(HEADERS AdvancedSettings.h
             HadesEqualizer.h
             HadesPcmEditor.h
             HadesProfileCompare.h
+            HadesProfileTrial.h
             HadesProfiles.h
             HadesProfilesFile.h
             HadesProfilesKodi.h

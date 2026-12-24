@@ -771,6 +771,7 @@ struct Decision
   Format format = Format::ANY_HDR;
   PeakRange peak;
   bool display = false; //!< the rule required a particular display
+  bool trial = false; //!< values of the picture only tried are over it (settings/HadesProfileTrial.h)
   std::vector<Applied> applied; //!< the settings it sets
   std::vector<std::string> notApplied; //!< those of its settings that it does not set, and why
 };
@@ -853,6 +854,8 @@ inline Decision Decide(const Facts& facts,
 template<typename Word>
 inline std::string ProfileReason(const Decision& d, const Word& word)
 {
+  if (d.trial)
+    return word(66350, "Being tried from Hades in your browser");
   if (!d.on || (!d.count && !d.forced))
     return {};
 
