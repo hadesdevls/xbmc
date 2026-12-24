@@ -166,6 +166,41 @@ bool CDVDAudioCodecFFmpeg::Open(CDVDStreamInfo &hints, CDVDCodecOptions &options
   return true;
 }
 
+bool CDVDAudioCodecFFmpeg::UpdateDecoderSettings()
+{
+  // Hades: FFmpeg's AC-3/E-AC-3 decoder reads drc_scale for every block it decodes (ac3dec.c,
+  // decode_audio_block()), on the thread that decodes: it has no threads of its own, and this is
+  // called on that thread, between two packets. Set here, it applies from the next frame, and no
+  // frame is lost, as one would be with a decoder opened again. FFmpeg 9.0.2 lets an option be set
+  // on a decoder that is open (libavcodec keeps no AV_CLASS_STATE_INITIALIZED); if a later one does
+  // not, the set fails, and the decoder is opened again as before.
+  if (!m_pCodecContext ||
+      (m_pCodecContext->codec_id != AV_CODEC_ID_AC3 && m_pCodecContext->codec_id != AV_CODEC_ID_EAC3))
+    return false;
+  // <applydrc> in advancedsettings.xml takes priority: the setting changes nothing
+  if (CServiceBroker::GetSettingsComponent()->GetAdvancedSettings()->m_audioApplyDrc >= 0.0f)
+    return true;
+  const int percent = CServiceBroker::GetSettingsComponent()->GetSettings()->GetInt(
+      CSettings::SETTING_AUDIOOUTPUT_HADESDRC);
+  const double scale = percent / 100.0;
+  double now = -1.0;
+  if (av_opt_set_double(m_pCodecContext, "drc_scale", scale, AV_OPT_SEARCH_CHILDREN) < 0 ||
+      av_opt_get_double(m_pCodecContext, "drc_scale", AV_OPT_SEARCH_CHILDREN, &now) < 0 ||
+      now < scale - 1e-6 || now > scale + 1e-6)
+  {
+    CLog::Log(LOGINFO,
+              "CDVDAudioCodecFFmpeg: dynamic range compression {} %: the decoder does not take it "
+              "while it decodes, and is opened again with it",
+              percent);
+    return false;
+  }
+  CLog::Log(LOGINFO,
+            "CDVDAudioCodecFFmpeg: dynamic range compression {} % of what the stream asks for "
+            "(setting \"{}\"), from the next frame, in the decoder that plays",
+            percent, CSettings::SETTING_AUDIOOUTPUT_HADESDRC);
+  return true;
+}
+
 void CDVDAudioCodecFFmpeg::Dispose()
 {
   av_frame_free(&m_pFrame);

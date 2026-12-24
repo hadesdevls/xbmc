@@ -118,6 +118,14 @@ public:
    */
   virtual int GetProfile() { return 0; }
 
+  /*!
+   * \brief Hades: takes, while it decodes, the settings of the decoder that may change during
+   * playback (the compression of AC-3 and E-AC-3, audiooutput.hadesdrc), from its next frame.
+   * Called on the thread that decodes, between two packets.
+   * \return false if it cannot: it is then opened again with them
+   */
+  virtual bool UpdateDecoderSettings() { return false; }
+
 protected:
   CProcessInfo &m_processInfo;
 };

@@ -25,9 +25,10 @@
 // - passthrough, its device's mode (audiooutput.config: fixed has none), each format's passthrough
 //   and the core of DTS-HD: whether the stream passes through, and which way (all of DTS-HD, or its
 //   core). Switching costs what a switch for a reset display costs: the sink opens again.
-// - the dynamic range compression of Dolby Digital (audiooutput.hadesdrc): a decoder of AC-3 or
-//   E-AC-3 that decodes the stream now is opened again with it (one frame of sound is lost: FFmpeg
-//   offers no way to change it while it decodes).
+// - the dynamic range compression of Dolby Digital (audiooutput.hadesdrc): the decoder of AC-3 or
+//   E-AC-3 that decodes the stream now takes it as it decodes, from its next frame, with no sound
+//   lost (CDVDAudioCodec::UpdateDecoderSettings()); one that cannot is opened again with it (one
+//   frame of sound is lost).
 // - the upmix of stereo and the LFE in a downmix: the engine's resampler of the stream is made
 //   again (CActiveAEBufferPoolResample::ConfigureResampler()), as it already was for the quality
 //   and the normalisation of levels.
