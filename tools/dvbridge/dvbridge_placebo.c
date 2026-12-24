@@ -11,8 +11,11 @@
 /* Validate parsed Dolby Vision metadata before handing reshaping parameters to libplacebo. */
 #include "dvbridge_placebo.h"
 #include "dvbridge_metadata.h"
+#include <libplacebo/shaders/colorspace.h>
+#include <libplacebo/tone_mapping.h>
 #include <libplacebo/utils/libav.h>
 #include <math.h>
+#include <stdlib.h>
 
 bool dvbridge_hdr10_static(struct dvbridge_hdr10_static *out, const void *metadata, size_t bytes)
 {
@@ -643,4 +646,258 @@ bool dvbridge_trim_select(const void *metadata, size_t bytes, float peak, struct
     for (int i = 0; i < 8; ++i)
         out->targets[i] = listed.targets[i];
     return true;
+}
+
+/* Hades: map_to_display() of dvbridge_render.c without the renderer (moved here from there
+ * unchanged, for dvbridge_sdr_tone_new()): the sizes of its gamut mapping table given (size).
+ * gamut_ahead_start() takes the same, so that the table it makes ahead is the one the mapping
+ * needs. */
+void dvbridge_display_mapping(const struct dvbridge_hdr10_mapping *m, const int *size,
+                              struct pl_color_space *source, struct pl_color_space *target,
+                              struct pl_color_map_params *params,
+                              const struct dvbridge_level1 *level1)
+{
+    /* Hades: the brightest and the average of the scene that libplacebo maps by
+     * (PL_HDR_METADATA_CIE_Y: max_pq_y, avg_pq_y; it does not read the minimum) are those of level 1
+     * with the offsets of level 3 where the metadata have them and ST 2094-10 6.1.9 allows them
+     * (dvbridge_level1_effective()); without level 3 they stay as dvbridge_map_color() set them, so
+     * that such a picture is mapped as before, bit for bit. Measured on the software bridge (1.0 RC5): with
+     * the level 3 offsets of the streams at hand (the averages under the floors of content mapping v2.9,
+     * and black shots) BT.2390, spline and SDR give the same bytes; an offset that a colourist sets
+     * moves the mapping as it moves level 1. */
+    if (level1 && level1->applied) {
+        source->hdr.max_pq_y = level1->max;
+        source->hdr.avg_pq_y = level1->avg;
+    }
+    if (m->source_known)
+        source->hdr.prim = (struct pl_raw_primaries){
+            .red = {m->source_xy[0], m->source_xy[1]}, .green = {m->source_xy[2], m->source_xy[3]},
+            .blue = {m->source_xy[4], m->source_xy[5]}, .white = {m->source_xy[6], m->source_xy[7]}};
+    source->hdr.min_luma = PL_COLOR_HDR_BLACK;
+    float xy[8];
+    /* Hades: or a display's own (DVBRIDGE_HDR10_GAMUT_CUSTOM: Low-Latency), inside BT.2020 */
+    if (m->gamut == DVBRIDGE_HDR10_GAMUT_CUSTOM)
+        dvbridge_hdr10_custom_xy(m, xy);
+    else
+        dvbridge_hdr10_gamut_xy(m->gamut, xy);
+    const bool sdr = m->target == DVBRIDGE_HDR10_TARGET_SDR;
+    *target = (struct pl_color_space){
+        .primaries = sdr ? dvbridge_sdr_primaries(m) : PL_COLOR_PRIM_BT_2020,
+        .transfer = sdr ? dvbridge_sdr_transfer(m) : PL_COLOR_TRC_PQ,
+        .hdr = {.min_luma = PL_COLOR_HDR_BLACK, .max_luma = m->peak,
+                .prim = {.red = {xy[0], xy[1]}, .green = {xy[2], xy[3]}, .blue = {xy[4], xy[5]},
+                         .white = {xy[6], xy[7]}}},
+    };
+    *params = pl_color_map_default_params;
+    params->tone_mapping_function =
+        m->curve == DVBRIDGE_HDR10_CURVE_BT2390 ||
+                m->curve == DVBRIDGE_HDR10_CURVE_BT2390_LIBPLACEBO
+            ? &pl_tone_map_bt2390
+            : &pl_tone_map_spline;
+    /* Hades: the BT.2390 curve with the knee of the EETF of ITU-R BT.2390, KS = 1.5 maxLum - 0.5
+     * (DVBRIDGE_BT2390_KNEE_OFFSET): up to that knee the picture goes out as mastered, and only what is above it
+     * is compressed. With libplacebo's default offset of 1.0 (KS = 2 maxLum - 1) the roll-off began far lower:
+     * a master of 1000 cd/m2 shown on an SDR output with its white at 203 cd/m2 was compressed from 36 cd/m2 up
+     * instead of from 88, its 100 cd/m2 came out at 86.7 instead of 99.3, and one of 4000 cd/m2 was compressed
+     * from 5.8 cd/m2 up instead of from 40. The spline does not read the offset, nor does the curve of an HDR10+
+     * picture's own metadata, which takes the place of this one (map_hdr10plus()); the gamut mapping table does
+     * not depend on it (pl_color_map_gamut_table() keys the table by the gamut mapping alone), so the one made
+     * ahead (gamut_ahead_start(), the same parameters) is still the one the mapping asks for.
+     * DVBRIDGE_HDR10_CURVE_BT2390_LIBPLACEBO, the user's choice, keeps libplacebo's knee: the
+     * parameters of the BT.2390 curve before the report's knee, bit for bit. */
+    if (m->curve == DVBRIDGE_HDR10_CURVE_BT2390)
+        params->tone_constants.knee_offset = DVBRIDGE_BT2390_KNEE_OFFSET;
+    params->gamut_mapping = &pl_gamut_map_perceptual;
+    params->metadata = PL_HDR_METADATA_ANY;
+    params->inverse_tone_mapping = false;
+    params->gamut_expansion = false;
+    /* Hades: the table of the gamut mapping at twice libplacebo's resolution in each dimension
+     * (96x64x512 entries of intensity, chroma and hue instead of 48x32x256). The GPU reads it with
+     * linear interpolation, and where the mapping folds a colour onto the edge of the target's gamut
+     * (a component at 0) an interpolated entry lands inside it: the dark component comes out lit,
+     * and the steep EOTF near black shows it. Against libplacebo's mapping computed exactly, a
+     * profile 5 chart mapped to SDR differed by at most 2.2 Delta E ITP (99.9 %: 1.3); now 1.1
+     * (0.5). The table is 24 MB instead of 3, is made once for a video (on one core of the build
+     * machine, 0.6 s instead of 0.08 s; its work is spread over the cores there is), and a picture
+     * costs as much to draw as with the smaller one. (Hades: GAMUT_STANDARD; the finer one where it
+     * is asked for, gamut_table_size().) */
+    params->lut3d_size[0] = size[0];
+    params->lut3d_size[1] = size[1];
+    params->lut3d_size[2] = size[2];
+}
+
+/* Hades: dvbridge_sdr_tone_new() and dvbridge_sdr_tone_pq(), the tone mapping step of libplacebo's colour
+ * mapping (pl_shader_color_map_ex(), src/shaders/colorspace.c of the libplacebo this is built with) on the CPU. */
+struct dvbridge_sdr_tone {
+    bool active;    /* whether the curve changes anything: a source brighter than the white */
+    bool mastering; /* mapped in the space of the mastering primaries, as libplacebo maps there */
+    pl_matrix3x3 to_mastering, from_mastering, rgb2lms, lms2rgb;
+    float input_min, input_range;
+    float knee_in, knee_gain, flare, film;
+    int lut_size;
+    float lut[];
+};
+
+/* libplacebo's use_mastering_space(), which it does not publish: the mastering primaries where they are valid,
+ * not the container's and inside it */
+static bool sdr_tone_mastering_space(const struct pl_color_space *csp, pl_matrix3x3 *to, pl_matrix3x3 *from)
+{
+    const struct pl_raw_primaries *cont = pl_raw_primaries_get(csp->primaries);
+    const struct pl_raw_primaries *mast = &csp->hdr.prim;
+    if (!pl_primaries_valid(mast) || pl_raw_primaries_equal(mast, cont))
+        return false;
+    const pl_matrix3x3 m2c = pl_get_color_mapping_matrix(mast, cont, PL_INTENT_RELATIVE_COLORIMETRIC);
+    for (int i = 0; i < 3; i++)
+        for (int j = 0; j < 3; j++)
+            if (m2c.m[i][j] < -0.01f)
+                return false;
+    *to = pl_get_color_mapping_matrix(cont, mast, PL_INTENT_RELATIVE_COLORIMETRIC);
+    *from = m2c;
+    return true;
+}
+
+/* (libplacebo's pl_signal_black(), private to it: a black at the sentinel of an infinite contrast is 0) */
+static float sdr_tone_black(float min)
+{
+    return min <= pl_hdr_rescale(PL_HDR_NITS, PL_HDR_PQ, PL_COLOR_HDR_BLACK) ? 0.0f : min;
+}
+
+struct dvbridge_sdr_tone *dvbridge_sdr_tone_new(float max_luma, float max_cll, float max_fall, const float *source_xy)
+{
+    /* the mapping of the SDR output to the reference (dvbridge_sdr_mapping()), with the parameters the renderer
+     * gives libplacebo for it */
+    const struct dvbridge_hdr10_mapping m = dvbridge_sdr_mapping(source_xy);
+    struct pl_color_space source = {
+        .primaries = PL_COLOR_PRIM_BT_2020,
+        .transfer = PL_COLOR_TRC_PQ,
+        .hdr = {.max_luma = max_luma > 0 ? max_luma : 0, .max_cll = max_cll > 0 ? max_cll : 0,
+                .max_fall = max_fall > 0 ? max_fall : 0},
+    };
+    struct pl_color_space target;
+    struct pl_color_map_params params;
+    static const int size[3] = {48, 32, 256}; /* (of a gamut mapping table, which is not made here) */
+    dvbridge_display_mapping(&m, size, &source, &target, &params, NULL);
+    pl_color_space_infer_map(&source, &target);
+
+    /* the curve as pl_shader_color_map_ex() sets it up for a picture without dynamic metadata, without a
+     * dynamic target (the renderer does not ask for one) and without inverse tone mapping */
+    struct pl_tone_map_params tone = {
+        .function = params.tone_mapping_function ? params.tone_mapping_function : &pl_tone_map_clip,
+        .constants = params.tone_constants,
+        .input_scaling = PL_HDR_PQ,
+        .output_scaling = PL_HDR_PQ,
+        .lut_size = params.lut_size ? params.lut_size : pl_color_map_default_params.lut_size,
+        .hdr = source.hdr,
+    };
+    pl_color_space_nominal_luma_ex(pl_nominal_luma_params(.color = &source, .metadata = params.metadata,
+                                                          .scaling = tone.input_scaling,
+                                                          .out_min = &tone.input_min,
+                                                          .out_max = &tone.input_max,
+                                                          .out_avg = &tone.input_avg));
+    pl_color_space_nominal_luma_ex(pl_nominal_luma_params(.color = &target, .metadata = PL_HDR_METADATA_HDR10,
+                                                          .scaling = tone.output_scaling,
+                                                          .out_min = &tone.output_min,
+                                                          .out_max = &tone.output_max));
+    pl_tone_map_params_infer(&tone);
+    if (fabsf(tone.input_max - tone.output_max) < 1e-6f)
+        tone.output_max = tone.input_max;
+    if (fabsf(tone.input_min - tone.output_min) < 1e-6f)
+        tone.output_min = tone.input_min;
+    tone.input_min = sdr_tone_black(tone.input_min);
+    tone.output_min = sdr_tone_black(tone.output_min);
+    tone.input_max = fmaxf(tone.input_max, tone.output_max);
+    if (!(tone.lut_size > 1) || tone.input_max <= tone.input_min)
+        return NULL;
+
+    struct dvbridge_sdr_tone *t = calloc(1, sizeof(*t) + (size_t)tone.lut_size * sizeof(float));
+    if (!t)
+        return NULL;
+    t->active = !pl_tone_map_params_noop(&tone);
+    t->mastering = sdr_tone_mastering_space(&source, &t->to_mastering, &t->from_mastering);
+    const struct pl_raw_primaries *space = t->mastering ? &source.hdr.prim : pl_raw_primaries_get(source.primaries);
+    t->rgb2lms = pl_ipt_rgb2lms(space);
+    t->lms2rgb = pl_ipt_lms2rgb(space);
+    t->input_min = tone.input_min;
+    t->input_range = tone.input_max - tone.input_min;
+    t->lut_size = tone.lut_size;
+    pl_tone_map_generate(t->lut, &tone);
+
+    /* the film response (shader: knee_in, knee_gain, flare_frac, film_str) */
+    const struct pl_tone_map_constants *tc = &tone.constants;
+    const float lo = tone.input_min, hi = tone.input_max;
+    float knee = tone.input_avg ? tone.input_avg : lo + (hi - lo) * tc->knee_default;
+    const float knee_lo = lo + (hi - lo) * tc->knee_minimum, knee_hi = lo + (hi - lo) * tc->knee_maximum;
+    knee = knee < knee_lo ? knee_lo : knee > knee_hi ? knee_hi : knee;
+    t->flare = pl_hdr_rescale(PL_HDR_PQ, PL_HDR_NITS, tone.output_min) / 10000.0f;
+    t->knee_in = pl_hdr_rescale(PL_HDR_PQ, PL_HDR_NITS, knee) / 10000.0f;
+    const float knee_out = pl_hdr_rescale(PL_HDR_PQ, PL_HDR_NITS, pl_tone_map_sample(knee, &tone)) / 10000.0f;
+    t->knee_gain = fmaxf(knee_out - t->flare, 1e-9f) / fmaxf(t->knee_in, 1e-9f);
+    t->film = params.film_strength < 0.0f ? 0.0f : params.film_strength > 2.0f ? 2.0f : params.film_strength;
+    return t;
+}
+
+/* the curve at x (PQ), as the shader reads its table: linearly between its entries */
+static float sdr_tone_curve(const struct dvbridge_sdr_tone *t, float x)
+{
+    float u = (x - t->input_min) / t->input_range;
+    u = u < 0.0f ? 0.0f : u > 1.0f ? 1.0f : u;
+    const float p = u * (float)(t->lut_size - 1);
+    const int i = (int)p;
+    if (i >= t->lut_size - 1)
+        return t->lut[t->lut_size - 1];
+    return t->lut[i] + (t->lut[i + 1] - t->lut[i]) * (p - (float)i);
+}
+
+static float sdr_tone_clamp1(float x)
+{
+    return x < 0.0f ? 0.0f : x > 1.0f ? 1.0f : x;
+}
+
+void dvbridge_sdr_tone_pq(const struct dvbridge_sdr_tone *t, float pq[3])
+{
+    if (!t || !t->active)
+        return;
+    const float white = PL_COLOR_SDR_WHITE / 10000.0f;
+    /* linear, 1 at the white (pl_shader_linearize()), in the space of the mapping */
+    float c[3];
+    for (int i = 0; i < 3; i++)
+        c[i] = pl_hdr_rescale(PL_HDR_PQ, PL_HDR_NORM, pq[i]);
+    if (t->mastering)
+        pl_matrix3x3_apply(&t->to_mastering, c);
+    /* the cones, and the curve on each of them (tm_o) */
+    float lms[3] = {c[0], c[1], c[2]};
+    pl_matrix3x3_apply(&t->rgb2lms, lms);
+    float o[3];
+    for (int i = 0; i < 3; i++) {
+        const float lmspq = pl_hdr_rescale(PL_HDR_NORM, PL_HDR_PQ, fmaxf(lms[i], 0.0f));
+        o[i] = pl_hdr_rescale(PL_HDR_PQ, PL_HDR_NITS, sdr_tone_curve(t, lmspq)) / 10000.0f;
+    }
+    /* the gain of the brightest channel (tm_lx, tm_ga) and the film response (tm_u, tm_s, tm_w) */
+    const float lx = sdr_tone_clamp1(white * fmaxf(c[0], fmaxf(c[1], c[2])));
+    const float vx = pl_hdr_rescale(PL_HDR_NITS, PL_HDR_PQ, lx * 10000.0f);
+    const float ox = pl_hdr_rescale(PL_HDR_PQ, PL_HDR_NITS, sdr_tone_curve(t, vx)) / 10000.0f;
+    const float ga = fmaxf(ox - t->flare, 0.0f) / fmaxf(lx, 1e-9f);
+    float u = lx > t->knee_in ? sdr_tone_clamp1(1.0f - ga / t->knee_gain) : 0.0f;
+    u *= u;
+    const float lmax = fmaxf(fmaxf(lms[0], fmaxf(lms[1], lms[2])), 1e-9f);
+    float r[3];
+    for (int i = 0; i < 3; i++) {
+        const float s = sdr_tone_clamp1(lms[i] / lmax);
+        const float w = t->film * (s + (1.0f - s) * u);
+        const float a = lms[i] * ga * white, b = o[i] - t->flare;
+        r[i] = t->flare + a + (b - a) * w;
+    }
+    pl_matrix3x3_apply(&t->lms2rgb, r);
+    for (int i = 0; i < 3; i++)
+        r[i] *= 10000.0f / PL_COLOR_SDR_WHITE;
+    /* back to the container, coded in PQ (what is below black is black) */
+    if (t->mastering)
+        pl_matrix3x3_apply(&t->from_mastering, r);
+    for (int i = 0; i < 3; i++)
+        pq[i] = pl_hdr_rescale(PL_HDR_NORM, PL_HDR_PQ, fmaxf(r[i], 0.0f));
+}
+
+void dvbridge_sdr_tone_free(struct dvbridge_sdr_tone *t)
+{
+    free(t);
 }
