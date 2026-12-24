@@ -205,6 +205,10 @@ protected:
                             const char* reason);
   int ReceiveMultiviewFrame(int result);
   CDVDVideoCodec::VCReturn LeaveMultiview();
+  //! Hades: a view that NVDEC decoded copied from the card into memory (m_pDecodedFrame)
+  bool DownloadView();
+  //! Hades: NVDEC given up for both views: they are decoded by the processor from then on
+  CDVDVideoCodec::VCReturn LeaveNvdec(const char* reason);
   //! Hades: the name of the decoder of both views of the stream, for the log
   const char* MultiviewDecoderName() const;
   static enum AVPixelFormat GetFormat(struct AVCodecContext * avctx, const AVPixelFormat * fmt);
@@ -285,6 +289,13 @@ protected:
   //! ... and that this decoder could not be had for the stream, or was given up: its base view
   //! is decoded as any other stream. It outlives Dispose(), as the state of the decoder does.
   bool m_multiviewFailed = false;
+  //! Hades: both views of MV-HEVC are decoded by NVIDIA's decoder (KODI::MULTIVIEW::Nvdec), the
+  //! views copied from the card (DownloadView(), m_viewDownload); FFmpeg no longer offered it
+  //! (GetFormat()); it failed for this stream, which outlives Dispose() as m_multiviewFailed does
+  bool m_multiviewNvdec = false;
+  bool m_multiviewNvdecLost = false;
+  bool m_multiviewNvdecFailed = false;
+  AVFrame* m_viewDownload = nullptr;
 
   struct CDropControl
   {
