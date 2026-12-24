@@ -18,9 +18,11 @@
 #include "favourites/FavouritesService.h"
 #include "filesystem/Directory.h"
 #include "filesystem/PluginDirectory.h"
+#include "filesystem/PluginRequest.h"
 #include "interfaces/AnnouncementManager.h"
 #include "interfaces/builtins/Builtins.h"
 #include "interfaces/IAnnouncer.h"
+#include "interfaces/generic/ScriptText.h"
 #include "jobs/JobManager.h"
 #include "music/MusicFileItemClassify.h"
 #include "music/MusicThumbLoader.h"
@@ -251,7 +253,7 @@ public:
                 int limit,
                 CDirectoryProvider::BrowseMode browse,
                 int parentID,
-                std::shared_ptr<const std::atomic_bool> videoRow)
+                std::shared_ptr<CPluginRequest> request)
     : m_url(url),
       m_targetKey(target),
       m_target(target),
@@ -259,7 +261,7 @@ public:
       m_limit(limit),
       m_browse(browse),
       m_parentID(parentID),
-      m_videoRow(std::move(videoRow))
+      m_request(std::move(request))
   {
   }
   ~CDirectoryJob() override = default;
@@ -271,7 +273,7 @@ public:
     {
       const auto* dirJob = dynamic_cast<const CDirectoryJob*>(job);
       // A repeated URL may now belong to another profile or another activation.
-      if (dirJob && dirJob->m_videoRow == m_videoRow && dirJob->m_url == m_url &&
+      if (dirJob && dirJob->m_request == m_request && dirJob->m_url == m_url &&
           dirJob->m_targetKey == m_targetKey &&
           dirJob->m_sort.sortBy == m_sort.sortBy && dirJob->m_sort.sortOrder == m_sort.sortOrder &&
           dirJob->m_sort.sortAttributes == m_sort.sortAttributes &&
@@ -288,9 +290,16 @@ public:
     CFileItemList items;
     // A profile's row must never use the global directory cache.
     const bool listed =
-        m_videoRow ? *m_videoRow && CPluginDirectory(m_videoRow).GetDirectory(CURL(m_url), items)
-                   : CDirectory::GetDirectory(m_url, items, "", DIR_FLAG_DEFAULTS);
-    if (listed && (!m_videoRow || *m_videoRow))
+        m_request ? CPluginDirectory(m_request).GetDirectory(CURL(m_url), items) &&
+                        m_request->Wanted()
+                  : CDirectory::GetDirectory(m_url, items, "", DIR_FLAG_DEFAULTS);
+    if (m_request && !listed)
+    {
+      // What the row shows stays: an earlier answer is better than none.
+      m_request->state = CPluginRequest::State::FAILED;
+      return false;
+    }
+    if (listed)
     {
       // sort the items if necessary
       if (m_sort.sortBy != SortBy::NONE)
@@ -305,10 +314,10 @@ public:
 
       for (int i = 0; i < limit; i++)
       {
-        if (m_videoRow && !*m_videoRow)
+        if (m_request && !m_request->wanted)
           return false;
         auto item{std::make_shared<CGUIStaticItem>(*items[i])};
-        if (m_videoRow)
+        if (m_request)
         {
           item->ClearProperty("node.target");
           item->ClearProperty("node.target_url");
@@ -322,7 +331,7 @@ public:
         m_items.emplace_back(std::move(item));
       }
 
-      if (!m_videoRow && items.HasProperty("node.target"))
+      if (!m_request && items.HasProperty("node.target"))
         m_target = items.GetProperty("node.target").asString();
 
       if ((m_browse == CDirectoryProvider::BrowseMode::ALWAYS && !items.IsEmpty()) ||
@@ -334,7 +343,7 @@ public:
         {
           CFileItem item(m_url, true);
           // A plug-in route need not end in a slash. Keep the same path as the row.
-          if (m_videoRow)
+          if (m_request)
             item.SetPath(m_url);
           item.SetLabel(
               CServiceBroker::GetResourcesComponent().GetLocalizeStrings().Get(22082)); // More...
@@ -347,6 +356,14 @@ public:
         else
           CLog::LogF(LOGWARNING, "Cannot add 'More...' item to list. No target window given.");
       }
+    }
+    if (m_request)
+    {
+      // A copy for the owner: the container and its layouts keep changing the others.
+      for (const auto& item : m_items)
+        m_request->items.push_back(std::make_shared<CFileItem>(*item));
+      m_request->state =
+          m_items.empty() ? CPluginRequest::State::EMPTY : CPluginRequest::State::READY;
     }
     return true;
   }
@@ -408,7 +425,7 @@ private:
   unsigned int m_limit{10};
   CDirectoryProvider::BrowseMode m_browse{CDirectoryProvider::BrowseMode::AUTO};
   int m_parentID;
-  const std::shared_ptr<const std::atomic_bool> m_videoRow;
+  const std::shared_ptr<CPluginRequest> m_request;
   std::vector<CGUIStaticItemPtr> m_items;
   std::map<InfoTagType, std::shared_ptr<CThumbLoader>> m_thumbloaders;
 };
@@ -444,9 +461,21 @@ CDirectoryProvider::CDirectoryProvider(const TiXmlElement* element, int parentID
   }
 }
 
-CDirectoryProvider::CDirectoryProvider(std::string videoFolder, int parentID)
-  : IListProvider(parentID), m_videoFolder(std::move(videoFolder))
+CDirectoryProvider::CDirectoryProvider(std::string videoFolder,
+                                       int parentID,
+                                       std::shared_ptr<CPluginRequest> request,
+                                       const std::vector<std::shared_ptr<const CFileItem>>& items)
+  : IListProvider(parentID),
+    m_videoFolder(std::move(videoFolder)),
+    m_request(std::move(request)),
+    m_ask(m_request != nullptr)
 {
+  if (items.empty())
+    return;
+  for (const auto& item : items)
+    m_newItems.push_back(std::make_shared<CGUIStaticItem>(*item));
+  m_hasNewItems = true;
+  m_updateState = UpdateState::DONE;
 }
 
 CDirectoryProvider::CDirectoryProvider(const CDirectoryProvider& other)
@@ -495,11 +524,11 @@ void CDirectoryProvider::StartDirectoryJob()
   m_jobPending = false;
   m_lastJobStartedAt = std::chrono::system_clock::now();
 
-  if (!m_videoRow)
+  if (m_videoFolder.empty())
     CLog::Log(LOGDEBUG, "CDirectoryProvider[{}]: refreshing...", m_currentUrl);
   m_jobID = CServiceBroker::GetJobManager()->AddJob(
       new CDirectoryJob(m_currentUrl, m_currentTargetLabel, m_currentSort, m_currentLimit,
-                        m_currentBrowse, GetParentId(), m_videoRow),
+                        m_currentBrowse, GetParentId(), m_request),
       this);
 }
 
@@ -524,13 +553,17 @@ bool CDirectoryProvider::Update(bool forceRefresh)
   std::vector<CGUIStaticItemPtr> conditionalItems;
 
   std::unique_lock lock(m_section);
-  if (!m_videoFolder.empty() && !m_videoRow)
+  if (!m_videoFolder.empty() && m_currentUrl.empty())
   {
-    m_videoRow = std::make_shared<std::atomic_bool>(true);
+    if (m_ask && !m_request)
+      m_request = std::make_shared<CPluginRequest>();
     m_currentUrl = m_videoFolder;
     m_currentTargetLabel = "videos";
     m_currentLimit = 15;
-    fireJob = true;
+    // The full list of a search asks for its text again: the window that has the text opens it.
+    if (m_request && m_request->text)
+      m_currentBrowse = BrowseMode::NEVER;
+    fireJob = m_request != nullptr;
   }
   fireJob &= !m_currentUrl.empty();
 
@@ -544,8 +577,9 @@ bool CDirectoryProvider::Update(bool forceRefresh)
                          [](const auto& item) { return item->HasVisibleCondition(); });
   }
 
+  // A request is made once: the window that made it decides whether to make another.
   if (m_updateState == UpdateState::INVALIDATED)
-    fireJob = true;
+    fireJob |= m_videoFolder.empty();
   else if (m_updateState == UpdateState::DONE)
     changed = true;
 
@@ -612,11 +646,14 @@ void CDirectoryProvider::Reset()
   unsigned int jobID;
   {
     std::unique_lock lock(m_section);
-    if (m_videoRow)
+    if (m_request)
     {
-      *m_videoRow = false;
-      m_videoRow.reset();
+      m_request->wanted = false;
+      if (m_request->text)
+        m_request->text->End();
+      m_request.reset();
     }
+    m_ask = true;
     jobID = std::exchange(m_jobID, 0);
     m_jobPending = false;
     m_lastJobStartedAt = {};

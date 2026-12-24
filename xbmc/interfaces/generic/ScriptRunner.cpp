@@ -155,8 +155,8 @@ bool CScriptRunner::WaitOnScriptResult(int scriptId,
            CScriptInvocationManager::GetInstance().IsRunning(scriptId) && !m_scriptDone.Wait(20ms))
       ;
 
-    // give the script 30 seconds to exit before we attempt to stop it
-    XbmcThreads::EndTime<> timer(30s);
+    // give the script time to exit before we attempt to stop it
+    XbmcThreads::EndTime<> timer(GetExitTime());
     while (!timer.IsTimePast() && !g_application.IsStopping() &&
            CScriptInvocationManager::GetInstance().IsRunning(scriptId) && !m_scriptDone.Wait(20ms))
       ;

@@ -12,6 +12,7 @@
 #include "addons/IAddon.h"
 #include "threads/Event.h"
 
+#include <chrono>
 #include <string>
 
 class CScriptRunner
@@ -25,6 +26,9 @@ protected:
 
   //! \brief The script of RunScript() has started with this id, or could not (a negative one).
   virtual void OnScriptStarted(int scriptId) {}
+
+  //! \brief How long a cancelled script may still take to end before it is stopped.
+  virtual std::chrono::seconds GetExitTime() const { return std::chrono::seconds(30); }
 
   ADDON::AddonPtr GetAddon() const;
 

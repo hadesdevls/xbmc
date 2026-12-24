@@ -22,6 +22,7 @@
 #include "dialogs/GUIDialogSelect.h"
 #include "favourites/FavouritesService.h"
 #include "favourites/FavouritesURL.h"
+#include "filesystem/PluginRequest.h"
 #include "guilib/GUIBaseContainer.h"
 #include "guilib/GUIComponent.h"
 #include "guilib/GUIListContainer.h"
@@ -562,7 +563,9 @@ void CGUIWindowHome::ShowSource(size_t position, bool focus, const SourceReturn*
   if (row && CurrentSource())
   {
     if (auto* list = dynamic_cast<CGUIBaseContainer*>(GetControl(ID_ROW)))
-      list->SetListProvider(std::make_unique<CDirectoryProvider>(source->url, GetID()));
+      list->SetListProvider(std::make_unique<CDirectoryProvider>(
+          source->url, GetID(), std::make_shared<CPluginRequest>(),
+          std::vector<std::shared_ptr<const CFileItem>>{}));
   }
 }
 

@@ -119,6 +119,7 @@ set(HEADERS AddonsDirectory.h
             PlaylistDirectory.h
             PlaylistFileDirectory.h
             PluginDirectory.h
+            PluginRequest.h
             PluginFile.h
             RSSDirectory.h
             ResourceDirectory.h

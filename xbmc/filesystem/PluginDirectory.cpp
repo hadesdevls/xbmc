@@ -10,6 +10,7 @@
 
 #include "FileItem.h"
 #include "FileItemList.h"
+#include "PluginRequest.h"
 #include "ServiceBroker.h"
 #include "SortFileItem.h"
 #include "URL.h"
@@ -33,6 +34,7 @@
 using namespace XFILE;
 using namespace ADDON;
 using namespace KODI::MESSAGING;
+using namespace std::chrono_literals;
 
 namespace
 {
@@ -62,14 +64,19 @@ CPluginDirectory::CPluginDirectory()
 {
 }
 
-CPluginDirectory::CPluginDirectory(std::shared_ptr<const std::atomic_bool> videoRow)
+CPluginDirectory::CPluginDirectory(std::shared_ptr<const CPluginRequest> request)
   : CPluginDirectory()
 {
-  m_videoRow = std::move(videoRow);
+  m_request = std::move(request);
 }
 
 CPluginDirectory::~CPluginDirectory(void)
 {
+}
+
+bool CPluginDirectory::IsCancelled() const
+{
+  return m_cancelled || (m_request && !m_request->Wanted());
 }
 
 void CPluginDirectory::OnScriptStarted(int scriptId)
@@ -78,14 +85,20 @@ void CPluginDirectory::OnScriptStarted(int scriptId)
     m_text->Started(scriptId);
 }
 
+std::chrono::seconds CPluginDirectory::GetExitTime() const
+{
+  // Nobody waits for a request that was given up, but its thread is one of a few.
+  return m_request ? 3s : CRunningScriptsHandler::GetExitTime();
+}
+
 bool CPluginDirectory::StartScript(const CURL& url, bool resume)
 {
   ADDON::AddonPtr addon;
-  if (m_videoRow)
+  if (m_request)
   {
-    // The plug-in may have disappeared since the user chose this row. Never
+    // The plug-in may have disappeared since the user chose this folder. Never
     // resolve another extension point or start an installation in the background.
-    if (!*m_videoRow || !url.IsProtocol("plugin") ||
+    if (!m_request->Wanted() || !url.IsProtocol("plugin") ||
         !CServiceBroker::GetAddonMgr().GetAddon(url.GetHostName(), addon, AddonType::PLUGIN,
                                                 OnlyEnabled::CHOICE_YES))
       return false;
@@ -115,11 +128,11 @@ bool CPluginDirectory::StartScript(const CURL& url, bool resume)
   m_success = false;
   m_totalItems = 0;
 
-  if (path.empty() || (m_videoRow && !*m_videoRow))
+  if (path.empty() || (m_request && !m_request->Wanted()))
     return false;
 
   // run the script, with the text that the user already gave for it, if any
-  m_text = CScriptText::Take(path);
+  m_text = m_request ? m_request->text : CScriptText::Take(path);
   CScriptText::Starting(addon->ID(), m_text);
   const bool success = RunScript(this, addon, url, resume);
   if (m_text)
@@ -201,7 +214,7 @@ bool CPluginDirectory::AddItem(int handle, const CFileItem *item, int totalItems
 {
   std::unique_lock lock(GetScriptsLock());
   CPluginDirectory* dir = GetScriptFromHandle(handle);
-  if (!dir || (dir->m_videoRow && dir->IsCancelled()))
+  if (!dir || (dir->m_request && dir->IsCancelled()))
     return false;
 
   CFileItemPtr pItem(new CFileItem(*item));
@@ -215,7 +228,7 @@ bool CPluginDirectory::AddItems(int handle, const CFileItemList *items, int tota
 {
   std::unique_lock lock(GetScriptsLock());
   CPluginDirectory* dir = GetScriptFromHandle(handle);
-  if (!dir || (dir->m_videoRow && dir->IsCancelled()))
+  if (!dir || (dir->m_request && dir->IsCancelled()))
     return false;
 
   CFileItemList pItemList;

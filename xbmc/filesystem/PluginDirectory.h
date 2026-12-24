@@ -12,6 +12,7 @@
 #include "interfaces/generic/RunningScriptsHandler.h"
 
 #include <atomic>
+#include <chrono>
 #include <memory>
 #include <string>
 
@@ -20,6 +21,7 @@ class CFileItem;
 class CFileItemList;
 class CScriptText;
 enum class SortMethod;
+struct CPluginRequest;
 
 namespace XFILE
 {
@@ -28,8 +30,8 @@ class CPluginDirectory : public IDirectory, public CRunningScriptsHandler<CPlugi
 {
 public:
   CPluginDirectory();
-  //! A Home row may only list enabled video plug-ins. Its owner cancels without waiting.
-  explicit CPluginDirectory(std::shared_ptr<const std::atomic_bool> videoRow);
+  //! A background request may only list enabled video plug-ins. Its owner cancels without waiting.
+  explicit CPluginDirectory(std::shared_ptr<const CPluginRequest> request);
   ~CPluginDirectory(void) override;
   bool GetDirectory(const CURL& url, CFileItemList& items) override;
   bool Resolve(CFileItem& item) const override;
@@ -80,8 +82,9 @@ public:
 protected:
   // implementations of CRunningScriptsHandler / CScriptRunner
   bool IsSuccessful() const override { return m_success; }
-  bool IsCancelled() const override { return m_cancelled || (m_videoRow && !*m_videoRow); }
+  bool IsCancelled() const override;
   void OnScriptStarted(int scriptId) override;
+  std::chrono::seconds GetExitTime() const override;
 
 private:
   bool StartScript(const CURL& url, bool resume);
@@ -89,7 +92,7 @@ private:
   std::unique_ptr<CFileItemList> m_listItems;
   std::unique_ptr<CFileItem> m_fileResult;
 
-  std::shared_ptr<const std::atomic_bool> m_videoRow;
+  std::shared_ptr<const CPluginRequest> m_request;
   std::shared_ptr<CScriptText> m_text; //!< of the run in progress
   std::atomic<bool> m_cancelled;
   bool m_success = false; // set by script in EndOfDirectory

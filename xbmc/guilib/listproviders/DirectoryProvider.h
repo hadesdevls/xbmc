@@ -24,6 +24,7 @@
 class CFileItem;
 class TiXmlElement;
 class CVariant;
+struct CPluginRequest;
 
 enum class InfoTagType
 {
@@ -77,8 +78,14 @@ public:
   };
 
   CDirectoryProvider(const TiXmlElement* element, int parentID);
-  //! Literal plug-in directory for a user-selected Home row, never a skin expression.
-  CDirectoryProvider(std::string videoFolder, int parentID);
+  /*! \brief Literal plug-in directory for a user-selected row, never a skin expression.
+   \param request asks the plug-in, and tells its owner how that goes. None shows only \p items.
+   \param items an earlier answer, shown until the plug-in gives another
+   */
+  CDirectoryProvider(std::string videoFolder,
+                     int parentID,
+                     std::shared_ptr<CPluginRequest> request,
+                     const std::vector<std::shared_ptr<const CFileItem>>& items);
   explicit CDirectoryProvider(const CDirectoryProvider& other);
   ~CDirectoryProvider() override;
 
@@ -135,7 +142,8 @@ private:
   KODI::GUILIB::GUIINFO::CGUIInfoLabel m_limit;
   KODI::GUILIB::GUIINFO::CGUIInfoLabel m_browse;
   const std::string m_videoFolder;
-  std::shared_ptr<std::atomic_bool> m_videoRow;
+  std::shared_ptr<CPluginRequest> m_request;
+  bool m_ask{true}; ///< \brief whether to list m_videoFolder, or only show the items given
   std::string m_currentUrl;
   std::string m_currentTargetLabel; ///< \brief value of m_target
   std::string m_currentTarget; ///< \brief node.target property on the list as a whole
