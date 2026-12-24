@@ -7,7 +7,8 @@ set(SOURCES Channel.cpp
             WebFilm.cpp
             WebLibrary.cpp
             WebPicture.cpp
-            WebSettings.cpp)
+            WebSettings.cpp
+            WebSound.cpp)
 
 set(HEADERS Actions.h
             Channel.h
@@ -20,6 +21,7 @@ set(HEADERS Actions.h
             Phones.h
             Service.h
             SettingsList.h
+            SoundCurve.h
             Windows.h)
 
 core_add_library(network_hadesweb)

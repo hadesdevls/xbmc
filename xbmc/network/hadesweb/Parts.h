@@ -123,4 +123,9 @@ Result ProfilesAgain(const std::string& text);
 //! The profile with that name for the video that plays; empty: as the rules say
 Result ChooseProfile(const std::string& name);
 
+// ---- the sound: the equalizer and the test of the speakers (WebSound.cpp)
+void Sound(const Order& order, const CAnswer& answer);
+void TellSound(const Tell& tell);
+void StopSound();
+
 } // namespace HADESWEB::PARTS
