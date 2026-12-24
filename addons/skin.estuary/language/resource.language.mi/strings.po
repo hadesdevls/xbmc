@@ -4513,119 +4513,11 @@ msgctxt "#60750"
 msgid "Video analyser"
 msgstr "Kaitātari ataata"
 
-#: system/settings/settings.xml
-#. Hades (2.0): help of setting "videoplayer.hadesscopes" (core #60751)
-msgctxt "#60751"
-msgid "For experts. A video analyser over the video that plays: a histogram of its brightness in cd/m² (HDR) or IRE (SDR), with its peak and the peak of your display; the waveform; its colours on the CIE 1931 chart, with the gamuts BT.709, P3 and BT.2020; its peak and average over time; the picture as it comes in against the picture as it goes out, where Hades maps it; where it is clipped, in red (highlights) and blue (shadows), over the picture; and the picture profile that applies. Shift+V on a keyboard, or its button in the video OSD of Estuary, opens it with the waveform of the brightness, then shows RGB, then the RGB parade, then closes it. It measures on the graphics card a few times a second, less often where a frame would be at risk, and never changes the picture or the Dolby Vision signal: it is drawn as the menus are. Off by default."
-msgstr "Mō ngā tohunga. He kaitātari ataata i runga i te ataata e purei ana: he histogram o tōna kanapa i te cd/m² (HDR) i te IRE rānei (SDR), me tōna tihi me te tihi o tō whakaatu; te waveform; ōna tae i runga i te tūtohi CIE 1931, me ngā gamut BT.709, P3 me BT.2020; tōna tihi me tōna toharite i te roanga o te wā; te pikitia pērā i tōna taenga mai ki te pikitia pērā i tōna puta atu, ki hea e mapi ai a Hades i a ia; ki hea e tapahia ai, he whero (ngā wāhi kanapa) he kahurangi (ngā atarangi), i runga i te pikitia; me te profile pikitia e pā ana. Mā Shift+V i te papapātuhi, mā tōna pātene rānei i te OSD ataata o Estuary e huaki me te waveform o te kanapa, kātahi ka whakaatu i te RGB, kātahi i te RGB parade, kātahi ka kati. Ka ine i runga i te kāri whakaahua i ētahi wā ia hēkona, he iti ake ki hea ka tūpato tētahi anga, ā, kāore rawa e whakarerekē i te pikitia, i te tohu Dolby Vision rānei: ka tuhia pērā i ngā tahua. Weto i te taunoa."
-
-#: xbmc/dialogs/GUIDialogHadesScopes.cpp
-#. Hades (2.0): the analyser: the title of the histogram of an HDR output (core #60752)
-msgctxt "#60752"
-msgid "Histogram (cd/m²)"
-msgstr "Histogram (cd/m²)"
-
-#: xbmc/dialogs/GUIDialogHadesScopes.cpp
-#. Hades (2.0): the analyser: the title of the histogram of an SDR output (core #60753)
-msgctxt "#60753"
-msgid "Histogram (IRE)"
-msgstr "Histogram (IRE)"
-
-#: xbmc/dialogs/GUIDialogHadesScopes.cpp
-#. Hades (2.0): the analyser: the title of the histogram with the input measured (core #60754)
-msgctxt "#60754"
-msgid "Histogram: the input above, the output below"
-msgstr "Histogram: te tāuru i runga, te huaputa i raro"
-
-#: xbmc/dialogs/GUIDialogHadesScopes.cpp
-#. Hades (2.0): the analyser: the title of the waveform of the brightness (core #60755)
-msgctxt "#60755"
-msgid "Waveform: brightness"
-msgstr "Waveform: kanapa"
-
-#: xbmc/dialogs/GUIDialogHadesScopes.cpp
-#. Hades (2.0): the analyser: the title of the RGB waveform (core #60756)
-msgctxt "#60756"
-msgid "Waveform: RGB"
-msgstr "Waveform: RGB"
-
-#: xbmc/dialogs/GUIDialogHadesScopes.cpp
-#. Hades (2.0): the analyser: the title of the RGB parade (core #60757)
-msgctxt "#60757"
-msgid "Waveform: RGB parade"
-msgstr "Ahua ngaru: RGB parēti"
-
-#: xbmc/dialogs/GUIDialogHadesScopes.cpp
-#. Hades (2.0): the analyser: the title of the chromaticity chart (core #60758)
-msgctxt "#60758"
-msgid "Chromaticity (CIE 1931)"
-msgstr "Chromaticity (CIE 1931)"
-
-#: xbmc/dialogs/GUIDialogHadesScopes.cpp
-#. Hades (2.0): the analyser: what the lines of the chart are, each name in their colour ({0} to {3} start a colour, {4} ends it) (core #60759)
-msgctxt "#60759"
-msgid "{0}BT.709{4} · {1}P3-D65{4} · {2}BT.2020{4} · {3}the input only{4}"
-msgstr "{0}BT.709{4} · {1}P3-D65{4} · {2}BT.2020{4} · {3}te tāuru anake{4}"
-
-#: xbmc/dialogs/GUIDialogHadesScopes.cpp
-#. Hades (2.0): the analyser: what the lines of the history are, each name in their colour ({0} to {2} start a colour, {3} ends it) (core #60760)
-msgctxt "#60760"
-msgid "Over time: {0}peak{3}, {1}average{3}, {2}the input{3}"
-msgstr "I te roanga o te wā: {0}tihi{3}, {1}toharite{3}, {2}te tāuru{3}"
-
-#: xbmc/dialogs/GUIDialogHadesScopes.cpp
-#. Hades (2.0): the analyser: the picture as it goes out (core #60761)
-msgctxt "#60761"
-msgid "Output"
-msgstr "Huaputa"
-
-#: xbmc/dialogs/GUIDialogHadesScopes.cpp
-#. Hades (2.0): the analyser: the picture as it comes in (core #60762)
-msgctxt "#60762"
-msgid "Input"
-msgstr "Tāuru"
-
-#: xbmc/dialogs/GUIDialogHadesScopes.cpp
-#. Hades (2.0): the analyser: the numbers of an HDR picture ({0} peak, {1} the level 99.9 % of it is below, {2} average) (core #60763)
-msgctxt "#60763"
-msgid "Peak {0} cd/m², 99.9 % below {1}, average {2}"
-msgstr "Tihi {0} cd/m², 99.9 % i raro i te {1}, toharite {2}"
-
-#: xbmc/dialogs/GUIDialogHadesScopes.cpp
-#. Hades (2.0): the analyser: the numbers of an SDR picture ({0} peak, {1} average) (core #60764)
-msgctxt "#60764"
-msgid "Peak {0} IRE, average {1} IRE"
-msgstr "Tihi {0} IRE, toharite {1} IRE"
-
-#: xbmc/dialogs/GUIDialogHadesScopes.cpp
-#. Hades (2.0): the analyser: the peak that the display declares (core #60765)
-msgctxt "#60765"
-msgid "Display peak {0} cd/m² (red line)"
-msgstr "Tihi whakaatu {0} cd/m² (rārangi whero)"
-
 #: xbmc/dialogs/GUIDialogHadesScopes.cpp
 #. Hades (2.0): the analyser: the part of the picture at the limit of its highlights and at black (core #60766)
 msgctxt "#60766"
 msgid "Clipped: highlights {0} %, shadows {1} %"
 msgstr "Kua tapahia: ngā wāhi kanapa {0} %, ngā atarangi {1} %"
-
-#: xbmc/dialogs/GUIDialogHadesScopes.cpp
-#. Hades (2.0): the analyser: what is measured with native Dolby Vision (core #60767)
-msgctxt "#60767"
-msgid "Native Dolby Vision: measured as it is sent; the display maps it"
-msgstr "Dolby Vision taketake: kua inea pērā i tōna tukunga; mā te whakaatu e mapi"
-
-#: xbmc/dialogs/GUIDialogHadesScopes.cpp
-#. Hades (2.0): the analyser: the input of a Dolby Vision video that Hades maps (core #60768)
-msgctxt "#60768"
-msgid "Input: Dolby Vision, not measured here"
-msgstr "Tāuru: Dolby Vision, kāore i inea i konei"
-
-#: xbmc/dialogs/GUIDialogHadesScopes.cpp
-#. Hades (2.0): the analyser: the input of a video that Kodi draws itself (core #60769)
-msgctxt "#60769"
-msgid "Input: measured where Hades maps the picture"
-msgstr "Tāuru: kua inea ki hea e mapi ai a Hades i te pikitia"
 
 #: xbmc/dialogs/GUIDialogHadesScopes.cpp
 #. Hades (2.0): the analyser: a video on a plane of its own (core #60770)

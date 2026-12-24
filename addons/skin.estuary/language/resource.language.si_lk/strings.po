@@ -4513,119 +4513,11 @@ msgctxt "#60750"
 msgid "Video analyser"
 msgstr "වීඩියෝ විශ්ලේෂකය"
 
-#: system/settings/settings.xml
-#. Hades (2.0): help of setting "videoplayer.hadesscopes" (core #60751)
-msgctxt "#60751"
-msgid "For experts. A video analyser over the video that plays: a histogram of its brightness in cd/m² (HDR) or IRE (SDR), with its peak and the peak of your display; the waveform; its colours on the CIE 1931 chart, with the gamuts BT.709, P3 and BT.2020; its peak and average over time; the picture as it comes in against the picture as it goes out, where Hades maps it; where it is clipped, in red (highlights) and blue (shadows), over the picture; and the picture profile that applies. Shift+V on a keyboard, or its button in the video OSD of Estuary, opens it with the waveform of the brightness, then shows RGB, then the RGB parade, then closes it. It measures on the graphics card a few times a second, less often where a frame would be at risk, and never changes the picture or the Dolby Vision signal: it is drawn as the menus are. Off by default."
-msgstr "ප්‍රවීණයන් සඳහා. වාදනය වන වීඩියෝව මත වීඩියෝ විශ්ලේෂකයක්: එහි දීප්තියේ හිස්ටෝග්‍රෑමයක් cd/m² (HDR) හෝ IRE (SDR) වලින්, එහි උච්චය සහ ඔබේ දර්ශන තිරයේ උච්චය සමඟ; තරංග ආකෘතිය; BT.709, P3 සහ BT.2020 වර්ණ පරාස සමඟ CIE 1931 සටහනේ එහි වර්ණ; කාලයත් සමඟ එහි උච්චය සහ සාමාන්‍යය; Hades එය සිතියම්ගත කරන තැන, ඇතුළට එන රූපය පිටවන රූපයට සාපේක්ෂව; එය කැපී ඇති තැන, රූපය මත රතු (ඉස්මතු කොටස්) සහ නිල් (සෙවනැලි) ලෙස; සහ යෙදෙන රූප පැතිකඩ. යතුරු පුවරුවේ Shift+V, හෝ Estuary හි වීඩියෝ OSD හි එහි බොත්තම, එය දීප්තියේ තරංග ආකෘතිය සමඟ විවෘත කරයි, ඉන්පසු RGB, ඉන්පසු RGB පෙරහැර පෙන්වා, ඉන්පසු වසයි. එය ග්‍රැෆික් කාඩ්පතේ තත්පරයට කිහිප වරක් මනින අතර, රාමුවකට අවදානමක් ඇති තැන අඩුවෙන්, සහ කිසි විටෙක රූපය හෝ Dolby Vision සංඥාව වෙනස් නොකරයි: එය මෙනු ඇඳෙන ලෙසම ඇඳේ. පෙරනිමියෙන් ක්‍රියා විරහිතයි."
-
-#: xbmc/dialogs/GUIDialogHadesScopes.cpp
-#. Hades (2.0): the analyser: the title of the histogram of an HDR output (core #60752)
-msgctxt "#60752"
-msgid "Histogram (cd/m²)"
-msgstr "හිස්ටෝග්‍රෑමය (cd/m²)"
-
-#: xbmc/dialogs/GUIDialogHadesScopes.cpp
-#. Hades (2.0): the analyser: the title of the histogram of an SDR output (core #60753)
-msgctxt "#60753"
-msgid "Histogram (IRE)"
-msgstr "හිස්ටෝග්‍රෑමය (IRE)"
-
-#: xbmc/dialogs/GUIDialogHadesScopes.cpp
-#. Hades (2.0): the analyser: the title of the histogram with the input measured (core #60754)
-msgctxt "#60754"
-msgid "Histogram: the input above, the output below"
-msgstr "හිස්ටෝග්‍රෑමය: ආදානය ඉහළින්, ප්‍රතිදානය පහළින්"
-
-#: xbmc/dialogs/GUIDialogHadesScopes.cpp
-#. Hades (2.0): the analyser: the title of the waveform of the brightness (core #60755)
-msgctxt "#60755"
-msgid "Waveform: brightness"
-msgstr "තරංග ආකෘතිය: දීප්තිය"
-
-#: xbmc/dialogs/GUIDialogHadesScopes.cpp
-#. Hades (2.0): the analyser: the title of the RGB waveform (core #60756)
-msgctxt "#60756"
-msgid "Waveform: RGB"
-msgstr "තරංග ආකෘතිය: RGB"
-
-#: xbmc/dialogs/GUIDialogHadesScopes.cpp
-#. Hades (2.0): the analyser: the title of the RGB parade (core #60757)
-msgctxt "#60757"
-msgid "Waveform: RGB parade"
-msgstr "තරංග ආකෘතිය: RGB පෙරහැර"
-
-#: xbmc/dialogs/GUIDialogHadesScopes.cpp
-#. Hades (2.0): the analyser: the title of the chromaticity chart (core #60758)
-msgctxt "#60758"
-msgid "Chromaticity (CIE 1931)"
-msgstr "වර්ණතාව (CIE 1931)"
-
-#: xbmc/dialogs/GUIDialogHadesScopes.cpp
-#. Hades (2.0): the analyser: what the lines of the chart are, each name in their colour ({0} to {3} start a colour, {4} ends it) (core #60759)
-msgctxt "#60759"
-msgid "{0}BT.709{4} · {1}P3-D65{4} · {2}BT.2020{4} · {3}the input only{4}"
-msgstr "{0}BT.709{4} · {1}P3-D65{4} · {2}BT.2020{4} · {3}ආදානය පමණි{4}"
-
-#: xbmc/dialogs/GUIDialogHadesScopes.cpp
-#. Hades (2.0): the analyser: what the lines of the history are, each name in their colour ({0} to {2} start a colour, {3} ends it) (core #60760)
-msgctxt "#60760"
-msgid "Over time: {0}peak{3}, {1}average{3}, {2}the input{3}"
-msgstr "කාලයත් සමඟ: {0}උච්චය{3}, {1}සාමාන්‍යය{3}, {2}ආදානය{3}"
-
-#: xbmc/dialogs/GUIDialogHadesScopes.cpp
-#. Hades (2.0): the analyser: the picture as it goes out (core #60761)
-msgctxt "#60761"
-msgid "Output"
-msgstr "ප්‍රතිදානය"
-
-#: xbmc/dialogs/GUIDialogHadesScopes.cpp
-#. Hades (2.0): the analyser: the picture as it comes in (core #60762)
-msgctxt "#60762"
-msgid "Input"
-msgstr "ආදානය"
-
-#: xbmc/dialogs/GUIDialogHadesScopes.cpp
-#. Hades (2.0): the analyser: the numbers of an HDR picture ({0} peak, {1} the level 99.9 % of it is below, {2} average) (core #60763)
-msgctxt "#60763"
-msgid "Peak {0} cd/m², 99.9 % below {1}, average {2}"
-msgstr "උච්චය {0} cd/m², 99.9 % {1} ට පහළින්, සාමාන්‍යය {2}"
-
-#: xbmc/dialogs/GUIDialogHadesScopes.cpp
-#. Hades (2.0): the analyser: the numbers of an SDR picture ({0} peak, {1} average) (core #60764)
-msgctxt "#60764"
-msgid "Peak {0} IRE, average {1} IRE"
-msgstr "උච්චය {0} IRE, සාමාන්‍යය {1} IRE"
-
-#: xbmc/dialogs/GUIDialogHadesScopes.cpp
-#. Hades (2.0): the analyser: the peak that the display declares (core #60765)
-msgctxt "#60765"
-msgid "Display peak {0} cd/m² (red line)"
-msgstr "දර්ශන තිරයේ උච්චය {0} cd/m² (රතු රේඛාව)"
-
 #: xbmc/dialogs/GUIDialogHadesScopes.cpp
 #. Hades (2.0): the analyser: the part of the picture at the limit of its highlights and at black (core #60766)
 msgctxt "#60766"
 msgid "Clipped: highlights {0} %, shadows {1} %"
 msgstr "කපා ඇත: ඉස්මතු කොටස් {0} %, සෙවනැලි {1} %"
-
-#: xbmc/dialogs/GUIDialogHadesScopes.cpp
-#. Hades (2.0): the analyser: what is measured with native Dolby Vision (core #60767)
-msgctxt "#60767"
-msgid "Native Dolby Vision: measured as it is sent; the display maps it"
-msgstr "සෘජු Dolby Vision: යවන ලෙසම මනී; දර්ශන තිරය එය සිතියම්ගත කරයි"
-
-#: xbmc/dialogs/GUIDialogHadesScopes.cpp
-#. Hades (2.0): the analyser: the input of a Dolby Vision video that Hades maps (core #60768)
-msgctxt "#60768"
-msgid "Input: Dolby Vision, not measured here"
-msgstr "ආදානය: Dolby Vision, මෙහි මනින්නේ නැත"
-
-#: xbmc/dialogs/GUIDialogHadesScopes.cpp
-#. Hades (2.0): the analyser: the input of a video that Kodi draws itself (core #60769)
-msgctxt "#60769"
-msgid "Input: measured where Hades maps the picture"
-msgstr "ආදානය: Hades රූපය සිතියම්ගත කරන තැන මනී"
 
 #: xbmc/dialogs/GUIDialogHadesScopes.cpp
 #. Hades (2.0): the analyser: a video on a plane of its own (core #60770)
