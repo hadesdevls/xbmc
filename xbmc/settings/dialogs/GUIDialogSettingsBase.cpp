@@ -37,6 +37,9 @@
 #include <set>
 #include <string>
 #include <vector>
+#ifdef HAVE_DVBRIDGE
+#include "cores/VideoPlayer/DVDCodecs/Video/DVPlaybackPolicy.h"
+#endif
 
 #if defined(TARGET_WINDOWS) // disable 4355: 'this' used in base member initializer list
 #pragma warning(push)
@@ -574,6 +577,16 @@ std::string CGUIDialogSettingsBase::GetLocalizedString(uint32_t labelId) const
     return CGUIUtils::GetHadesString(labelId, 31900 + (labelId - 39964));
   if (labelId == 39950)
     return CGUIUtils::GetHadesString(39950, 31914);
+#ifdef HAVE_DVBRIDGE
+  // Kodi's help of its decoders, with what they mean for Dolby Vision here after it (Kodi's own
+  // text, in the language of its own translations, first)
+  if (labelId == 36156)
+    return CServiceBroker::GetResourcesComponent().GetLocalizeStrings().Get(36156) + " " +
+           CGUIUtils::GetHadesString(39951, 31915);
+  if (labelId == 36172 && !DVBRIDGE::PrimeHardwareDecoders())
+    return CServiceBroker::GetResourcesComponent().GetLocalizeStrings().Get(36172) + " " +
+           CGUIUtils::GetHadesString(39952, 31916);
+#endif
   // native output, and Dolby Vision as HDR10 mapped to the display: labels, help, values
   if (labelId >= 39830 && labelId <= 39847)
     return CGUIUtils::GetHadesString(labelId, 31770 + (labelId - 39830));
