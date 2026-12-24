@@ -53,6 +53,11 @@ public:
   //! back to its base view), "dvipt" (Dolby Vision whose base layer is no picture by itself: one
   //! view is rebuilt), or empty
   void SetVideoSecondView(std::string why);
+  //! Hades: what holds back a 3D video whose two views are both decoded: "draw", "copy" or nothing
+  void SetVideoViewsHeldBy(std::string stage);
+  //! Hades: ... and that one of every so many of its pictures is shown (1: all of them)
+  void SetVideoViewsPace(int every);
+  //! Hades: with the two above, in one word (PLAYERINFO::ViewsWord())
   std::string GetVideoSecondView();
   void SetVideoDimensions(int width, int height);
   int GetVideoWidth();
@@ -326,6 +331,8 @@ protected:
     std::string pixFormat;
     std::string stereoMode;
     std::string secondView; //!< Hades: SetVideoSecondView()
+    std::string viewsHeldBy; //!< Hades: SetVideoViewsHeldBy()
+    int viewsPace{1}; //!< Hades: SetVideoViewsPace()
     int width;
     int height;
     float fps;

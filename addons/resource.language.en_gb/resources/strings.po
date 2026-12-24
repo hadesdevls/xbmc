@@ -34504,3 +34504,18 @@ msgstr ""
 msgctxt "#66951"
 msgid "Only for AMD graphics. Some of them, above all those that are part of the processor, stay at a low clock while a demanding video plays, and pictures are lost. When Hades measures that, it raises the clock for that video, checks that it helps, and undoes it if it does not. The clock goes back to what it was when the video ends or is paused. The pictures are the same; the PC uses more power meanwhile. Nothing changes for a video that plays well."
 msgstr ""
+
+#. Hades: the player information, a 3D video of two views (second_view, draw)
+msgctxt "#66952"
+msgid "The graphics card does not draw all the pictures of this 3D video in time. Both views are shown."
+msgstr ""
+
+#. Hades: the player information, a 3D video of two views (second_view, copy)
+msgctxt "#66953"
+msgid "Copying the pictures of the two views of this 3D video takes longer than there is time for. Both views are shown."
+msgstr ""
+
+#. Hades: the player information, a 3D video of two views (second_view, paced)
+msgctxt "#66954"
+msgid "This 3D video is shown with fewer pictures a second, at even distances: the graphics card does not draw them all in time."
+msgstr ""

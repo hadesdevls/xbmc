@@ -1128,6 +1128,12 @@ int CDVDVideoCodecFFmpeg::ReceiveMultiviewFrame(int result)
           (m_codecControlFlags & DVD_CODEC_CTRL_DROP_ANY) != 0,
           !(m_codecControlFlags & (DVD_CODEC_CTRL_NO_POSTPROC | DVD_CODEC_CTRL_DROP)), times,
           m_multiviewNvdec ? 0.0 : fps);
+      // ... and what it is, for the player information
+      if (const auto heldBy = m_multiview->HeldBack(); heldBy != m_multiviewHeldTold)
+      {
+        m_multiviewHeldTold = heldBy;
+        CServiceBroker::GetDataCacheCore().SetVideoViewsHeldBy(KODI::MULTIVIEW::HeldByWord(heldBy));
+      }
       return 0;
     }
     if (result == AVERROR_EOF)

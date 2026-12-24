@@ -7846,3 +7846,18 @@ msgstr "Subir el reloj de la tarjeta gráfica cuando un video se retrasa"
 msgctxt "#66951"
 msgid "Only for AMD graphics. Some of them, above all those that are part of the processor, stay at a low clock while a demanding video plays, and pictures are lost. When Hades measures that, it raises the clock for that video, checks that it helps, and undoes it if it does not. The clock goes back to what it was when the video ends or is paused. The pictures are the same; the PC uses more power meanwhile. Nothing changes for a video that plays well."
 msgstr "Solo para gráficas de AMD. Algunas, sobre todo las que forman parte del procesador, se quedan con el reloj bajo mientras se reproduce un video exigente, y se pierden imágenes. Cuando Hades lo mide, sube el reloj para ese video, comprueba que ayuda y lo deshace si no es así. El reloj vuelve a lo que era cuando el video termina o se pone en pausa. Las imágenes son las mismas; mientras tanto, el PC gasta más energía. Nada cambia para un video que se reproduce bien."
+
+#. Hades: the player information, a 3D video of two views (second_view, draw)
+msgctxt "#66952"
+msgid "The graphics card does not draw all the pictures of this 3D video in time. Both views are shown."
+msgstr "La tarjeta gráfica no dibuja a tiempo todas las imágenes de este video 3D. Se muestran las dos vistas."
+
+#. Hades: the player information, a 3D video of two views (second_view, copy)
+msgctxt "#66953"
+msgid "Copying the pictures of the two views of this 3D video takes longer than there is time for. Both views are shown."
+msgstr "Copiar las imágenes de las dos vistas de este video 3D lleva más tiempo del que hay. Se muestran las dos vistas."
+
+#. Hades: the player information, a 3D video of two views (second_view, paced)
+msgctxt "#66954"
+msgid "This 3D video is shown with fewer pictures a second, at even distances: the graphics card does not draw them all in time."
+msgstr "Este video 3D se muestra con menos imágenes por segundo, a distancias iguales: la tarjeta gráfica no las dibuja todas a tiempo."

@@ -107,10 +107,12 @@ struct SummaryInput
   //! then no setting to turn on, but a display without a mode at the video's rate that Kodi may use
   bool rateFollows = false;
   std::string audioWhy; //!< hades.audio.why: why the sound is decoded where it could be passed
-  //! Hades: why the second view of a 3D video of two views is not shown
-  //! (CDataCacheCore::SetVideoSecondView()): "slow" (the processor did not keep up with both, and
-  //! the video went back to 2D), "dvipt" (Dolby Vision profile 20 whose base layer is no picture by
-  //! itself: one view is rebuilt), or empty
+  //! Hades: what is worth saying of a 3D video of two views (ViewsWord()): that its second view is
+  //! not shown and why, "slow" (the processor did not keep up with both, and the video went back to
+  //! 2D) or "dvipt" (Dolby Vision profile 20 whose base layer is no picture by itself: one view is
+  //! rebuilt); that both are shown and what does not keep up, "draw" (the graphics card) or "copy"
+  //! (the copies of the pictures); "paced", that fewer of its pictures are shown, at even distances,
+  //! for the graphics card; or empty
   std::string secondView;
   //! Hades: why an HDR10+ video was not sent as Dolby Vision (DVBRIDGE::Hdr10PlusAsDolbyVisionWhy()):
   //! off, choice, nodv, hdr10plus, or empty (it was, or nothing was decided)
@@ -124,6 +126,19 @@ struct SummaryInput
   bool dvReachable = false; //!< Hades: with it: this display can be sent native Dolby Vision
   bool hdr10PlusDpOffered = false; //!< Hades: ... and "HDR10+ over DisplayPort" can be tried
 };
+
+/*!
+ * \brief Hades: SummaryInput::secondView
+ * \param notShown why the second view is not shown (CDataCacheCore::SetVideoSecondView())
+ * \param heldBy what holds the playback back with both views (SetVideoViewsHeldBy())
+ * \param every one of every so many pictures is shown (SetVideoViewsPace())
+ */
+inline std::string ViewsWord(const std::string& notShown, const std::string& heldBy, int every)
+{
+  if (!notShown.empty())
+    return notShown;
+  return every > 1 ? "paced" : heldBy;
+}
 
 //! One thing worth saying about the playback
 struct Note
@@ -345,7 +360,12 @@ inline std::vector<Note> Notes(const SummaryInput& in)
   // never a start, a seek, a pause, a new mode or a stream that buffers), named by its cause where
   // one can be seen: the graphics busy; a display rate that does not fit the video is said by
   // rate_mismatch, whose cadence skips frames by itself. Else how many, and what lost them.
-  if (in.lostSustained && (in.dropped > 0 || in.skipped > 0) && in.rateFit != "mismatch")
+  // Hades: ... and with a 3D video of two views, which of them it is was measured: it is said, and
+  // not a second time by the count of the frames
+  const bool views = in.secondView == "draw" || in.secondView == "copy" || in.secondView == "paced";
+  if (views)
+    warn.push_back({Severity::WARN, "second_view", in.secondView, "system"});
+  else if (in.lostSustained && (in.dropped > 0 || in.skipped > 0) && in.rateFit != "mismatch")
   {
     if (in.gpuBusy >= LOST_GPU_BUSY)
       warn.push_back({Severity::WARN, "frames_gpu", std::to_string(in.gpuBusy), "system"});

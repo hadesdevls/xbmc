@@ -10,6 +10,7 @@
 
 #include "ServiceBroker.h"
 #include "cores/EdlEdit.h"
+#include "utils/HadesPlayerInfo.h"
 
 #include <chrono>
 #include <mutex>
@@ -211,11 +212,26 @@ void CDataCacheCore::SetVideoSecondView(std::string why)
   m_playerVideoInfo.secondView = std::move(why);
 }
 
+void CDataCacheCore::SetVideoViewsHeldBy(std::string stage)
+{
+  std::unique_lock lock(m_videoPlayerSection);
+
+  m_playerVideoInfo.viewsHeldBy = std::move(stage);
+}
+
+void CDataCacheCore::SetVideoViewsPace(int every)
+{
+  std::unique_lock lock(m_videoPlayerSection);
+
+  m_playerVideoInfo.viewsPace = every;
+}
+
 std::string CDataCacheCore::GetVideoSecondView()
 {
   std::unique_lock lock(m_videoPlayerSection);
 
-  return m_playerVideoInfo.secondView;
+  return KODI::UTILS::PLAYERINFO::ViewsWord(
+      m_playerVideoInfo.secondView, m_playerVideoInfo.viewsHeldBy, m_playerVideoInfo.viewsPace);
 }
 
 void CDataCacheCore::SetVideoDimensions(int width, int height)

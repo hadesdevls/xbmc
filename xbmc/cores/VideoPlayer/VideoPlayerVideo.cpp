@@ -1185,7 +1185,10 @@ bool CVideoPlayerVideo::ShowPair()
   const int before = m_pairPace.Every();
   const bool show = m_pairPace.Show(SteadySeconds(), m_picture.pts / DVD_TIME_BASE, m_fFrameRate,
                                     m_renderManager.GetSkippedFrames(), queued);
-  if (const int every = m_pairPace.Every(); every > before)
+  const int every = m_pairPace.Every();
+  if (every != before)
+    CServiceBroker::GetDataCacheCore().SetVideoViewsPace(every);
+  if (every > before)
     CLog::Log(LOGWARNING,
               "CVideoPlayerVideo - 3D: {:.1f} of {:.1f} pictures of two views a second are drawn, "
               "and the others skipped: from now on one of every {} is shown, at even distances, and "

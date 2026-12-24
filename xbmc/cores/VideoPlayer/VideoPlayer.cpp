@@ -7220,6 +7220,8 @@ bool CVideoPlayer::OpenVideoStream(CDVDStreamInfo& hint, bool reset)
   // is no picture by itself says so in the player information (KODI::MULTIVIEW::KeptToOneView());
   // the decoder says it where the processor does not keep up with both views
   CServiceBroker::GetDataCacheCore().SetVideoSecondView(hint.multiviewKeptToOne ? "dvipt" : "");
+  CServiceBroker::GetDataCacheCore().SetVideoViewsHeldBy("");
+  CServiceBroker::GetDataCacheCore().SetVideoViewsPace(1);
 
   CLog::Log(LOGINFO, "CVideoPlayer::OpenVideoStream - {}: {}",
             hint.progressive ? "progressive" : "not known to be progressive",

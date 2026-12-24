@@ -89,7 +89,8 @@ inline Remedy For(std::string_view code,
     return {Kind::OUTPUT, {}};
   // (the graphics card is what holds the pictures back, and the upscaler is work that they can do
   // without)
-  if (upscaling && (code == "frames_gpu" || code == "step_down"))
+  if (upscaling && (code == "frames_gpu" || code == "step_down" ||
+                    (code == "second_view" && (reason == "draw" || reason == "paced"))))
     return {Kind::UPSCALER, {}};
   return {};
 }

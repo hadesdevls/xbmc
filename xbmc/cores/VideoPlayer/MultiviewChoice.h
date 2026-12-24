@@ -1786,6 +1786,13 @@ enum class HeldBy
   DRAW, //!< what comes after: the player waits for the pictures before to be uploaded and drawn
 };
 
+//! Hades: ... in the word of the player information (PLAYERINFO::ViewsWord()). A decoder that is
+//! slow is left, and that is said by what comes after it
+constexpr const char* HeldByWord(HeldBy heldBy)
+{
+  return heldBy == HeldBy::DRAW ? "draw" : heldBy == HeldBy::COPY ? "copy" : "";
+}
+
 /*!
  * \brief Hades: where the time from a picture of two views to the next one went, in the thread that
  *        asks the decoder for them (all of them 0: not measured)
