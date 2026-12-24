@@ -15,6 +15,10 @@ namespace AE::PEQ
 inline constexpr auto SETTING = "audiooutput.hadesequalizer";
 void ShowEqualizer();
 
+// Before a user signs out or another profile loads. The filters of this one
+// stop, and what a dialog or a file still being read brings later is refused.
+void LeaveProfile();
+
 class CEqualizerSettings final : public ISettingCallback
 {
 public:

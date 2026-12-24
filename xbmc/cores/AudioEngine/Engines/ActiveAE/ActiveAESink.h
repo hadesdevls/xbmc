@@ -24,11 +24,8 @@
 
 #include <atomic>
 #include <chrono>
-#include <cstdint>
 #include <memory>
 #include <optional>
-#include <string>
-#include <string_view>
 #include <utility>
 #include <vector>
 
@@ -77,49 +74,6 @@ struct SinkHeldPcm
   unsigned int frameSize{0};
   unsigned int tookBack{0}; //!< the frames that the device gave back, its own silence among them
   bool canTakeBack{false}; //!< whether it can give back (IAESink::TakeBack()); else it plays out
-};
-
-// A synchronous HOLDPCM request may time out. Keep the destination alive
-// until both ends have released it. No raw pointer to a pool crosses threads.
-struct SinkPcmReplay
-{
-  const std::shared_ptr<PcmHistory> history;
-  std::vector<uint8_t> bytes;
-};
-using SinkPcmRequest = CPayloadWrap<std::shared_ptr<SinkPcmReplay>>;
-
-//! One successful PCM opening. Neither device name proves the physical identity of a display
-//! or a sound card. Check that separately before binding a saved choice to this generation.
-class SinkPcmOpening
-{
-public:
-  SinkPcmOpening(uint64_t id,
-                 const std::string& listed,
-                 const std::string& opened,
-                 const AEAudioFormat& format,
-                 unsigned int rewind = 0)
-    : generation(id),
-      rewindFrames(rewind),
-      sampleRate(format.m_sampleRate),
-      channels(format.m_channelLayout),
-      m_listed(listed),
-      m_opened(opened)
-  {
-  }
-
-  bool MatchesRoute(std::string_view listed, std::string_view opened) const
-  {
-    return listed == m_listed && opened == m_opened;
-  }
-
-  const uint64_t generation;
-  const unsigned int rewindFrames;
-  const unsigned int sampleRate;
-  const CAEChannelInfo channels;
-
-private:
-  const std::string m_listed;
-  const std::string m_opened;
 };
 
 class CSinkControlProtocol : public Protocol
@@ -263,19 +217,6 @@ public:
   bool SupportsFormat(const std::string &device, AEAudioFormat &format);
   bool DeviceExist(std::string driver, const std::string& device);
   bool NeedIecPack() const { return m_needIecPack; }
-  //! For setup only. An autonomous reopen does not send another SinkReply.
-  std::shared_ptr<const SinkPcmOpening> PcmOpening() const
-  {
-    auto current = m_pcmOpening.load(std::memory_order_acquire);
-    if (!current || !MatchesPcmOpening(current->generation))
-      return {};
-    return current;
-  }
-  //! Check again on the sink thread before using queued audio prepared for this opening.
-  bool MatchesPcmOpening(uint64_t generation) const
-  {
-    return generation != 0 && generation == m_pcmGeneration.load(std::memory_order_acquire);
-  }
   //! Hades: the engine is about to pause a PCM stream with its sound kept (HOLDPCM): the sink stops
   //! waiting for room in the device, and writes nothing more of the engine's until then (any
   //! thread; PcmPause.h)
@@ -372,7 +313,6 @@ protected:
   AE::PCMPAUSE::CWrittenTail m_written;
   bool m_canTakeBack{false};
   std::vector<uint8_t> m_unwrittenHead;
-  std::shared_ptr<PcmHistory> m_pcmHistory;
   std::optional<double> m_heldPcmMs;
   //! Hades: set by the engine (WantHold(), WakeForOrder())
   std::atomic<bool> m_holdWanted{false};
@@ -409,9 +349,6 @@ protected:
       std::make_shared<const SinkInfoList>()};
   std::shared_ptr<const SinkInfoList> SinkInfo() const;
   std::unique_ptr<IAESink> m_sink;
-  std::atomic<std::shared_ptr<const SinkPcmOpening>> m_pcmOpening;
-  std::atomic<uint64_t> m_pcmGeneration{0};
-  void PublishPcmOpening(const std::string& opened);
   //! Hades: the clocks of an NVIDIA card held while HD audio plays through it (GpuClockHold.h);
   //! made when the setting is first on, on the thread of the sink, or by Start() before that thread
   //! is made, where a crash left a lock to let go

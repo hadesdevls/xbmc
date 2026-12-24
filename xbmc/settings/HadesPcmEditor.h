@@ -8,10 +8,12 @@
 
 #pragma once
 
-#include "cores/AudioEngine/Utils/AEPeqImport.h"
+#include "cores/AudioEngine/Utils/AEPeqControl.h"
 
 #include <algorithm>
+#include <memory>
 #include <optional>
+#include <string>
 #include <utility>
 #include <vector>
 
@@ -20,86 +22,66 @@ namespace AE::PEQ::EDITOR
 enum class Action
 {
   IMPORT,
-  INSPECT,
+  VIEW,
+  ENABLE,
   DISABLE,
   UNDO
 };
 
-// Only the ticket goes to the worker. Recheck the account and output after
-// every dialog, including a confirmation left open during a device change.
-// The owner and dialog are never captured by detached work.
+// One visit to the equalizer, from the menu to the change. Every dialog can stay
+// open while the user signs out or Kodi closes. Ask for the engine again after
+// each one, and let it refuse a change that belongs to an earlier session.
 template<class Dialog>
-void Edit(Dialog& dialog, const Output& output)
+void Edit(Dialog& dialog)
 {
-  auto* owner = dialog.Current(output);
-  if (!owner)
+  auto* control = dialog.Engine();
+  if (!control)
     return;
-  auto current = owner->Selected(output.account);
+  const auto state = control->Get();
+  if (state.unusable)
+    dialog.Unusable();
+
   std::vector<Action> actions{Action::IMPORT};
-  if (current)
+  if (state.choice.filters)
   {
-    actions.push_back(Action::INSPECT);
-    actions.push_back(Action::DISABLE);
+    actions.push_back(Action::VIEW);
+    actions.push_back(state.choice.on ? Action::DISABLE : Action::ENABLE);
   }
-  if (owner->CanUndo(output.account))
+  if (state.previous)
     actions.push_back(Action::UNDO);
-
-  const auto choice = dialog.Choose(actions, output, !!current);
-  if (!choice || std::find(actions.begin(), actions.end(), *choice) == actions.end())
+  const auto action = dialog.Choose(actions, state);
+  if (!action || std::find(actions.begin(), actions.end(), *action) == actions.end())
     return;
-  if (dialog.Current(output) != owner)
-    return dialog.Changed();
 
-  switch (*choice)
+  Choice next{state.choice.filters, *action == Action::ENABLE};
+  if (*action == Action::VIEW)
   {
-    case Action::INSPECT:
-      dialog.Review(output, *current, false);
+    dialog.Review(*next.filters, state, false);
+    return;
+  }
+  if (*action == Action::IMPORT)
+  {
+    const auto path = dialog.Pick();
+    if (path.empty())
       return;
-    case Action::DISABLE:
-      if (!owner->Disable(output.account))
-        dialog.Changed();
+    auto result = dialog.Load(path);
+    if (!result)
       return;
-    case Action::UNDO:
-      if (!owner->Undo(output.account))
-        dialog.Changed();
+    auto* filters = std::get_if<Filters>(&*result);
+    if (!filters)
+      return dialog.Report(*result);
+    if (!ChangesSound(filters->profile))
+      return dialog.Neutral();
+    if (!dialog.Review(*filters, state, true))
       return;
-    case Action::IMPORT:
-      break;
+    next = {std::make_shared<const Filters>(std::move(*filters)), true};
   }
 
-  const auto path = dialog.Pick();
-  if (path.empty())
+  control = dialog.Engine();
+  if (!control || !(*action == Action::UNDO ? control->Undo(state.session)
+                                            : control->Set(state.session, std::move(next))))
     return;
-  if (dialog.Current(output) != owner)
-    return dialog.Changed();
-  auto ticket = owner->Begin(output.account);
-  if (!ticket)
-    return dialog.Changed();
-
-  const auto result = dialog.Load(ticket, path);
-  bool changed = dialog.Current(output) != owner;
-  if (!changed && result)
-  {
-    if (const auto* candidate = std::get_if<Import::Candidate>(&*result))
-    {
-      if (!ChangesSound(candidate->Contents().profile))
-        dialog.Neutral();
-      else if (dialog.Review(output, candidate->Contents(), true))
-      {
-        changed = dialog.Current(output) != owner;
-        if (!changed && owner->Confirm(output.account, ticket, *candidate))
-          return;
-        changed = true;
-      }
-    }
-    else
-      dialog.Report(*result);
-  }
-  // A modal dialog can outlive the engine. Release the ticket only through
-  // the live owner. Cancel cannot revoke a later import.
-  if (dialog.SameOwner())
-    owner->Cancel(ticket);
-  if (changed)
-    dialog.Changed();
+  if (control->Get().unusable)
+    dialog.Unusable();
 }
 } // namespace AE::PEQ::EDITOR

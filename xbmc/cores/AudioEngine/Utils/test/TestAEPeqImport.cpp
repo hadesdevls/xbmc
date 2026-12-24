@@ -22,8 +22,7 @@
 #include <unistd.h>
 #endif
 
-#include <future>
-#include <sstream>
+#include <atomic>
 #include <string>
 
 #include <gtest/gtest.h>
@@ -31,144 +30,18 @@
 namespace
 {
 using namespace AE::PEQ;
-const Output OUTPUT{0, 11, 48000, {AE_CH_FL, AE_CH_FR}};
 const std::string FIRST = "Channel: R\nPreamp: -10 dB";
 
-Import::Result Load(const Selection::Ticket& ticket, const std::string& text)
+TEST(TestAEPeqImport, KeepsTheTextWithItsFilters)
 {
-  std::istringstream input(text);
-  return ticket->Load(input, text.size());
-}
-
-TEST(TestAEPeqImport, RequiresTheWholeFileIncludingTheLastByte)
-{
-  Selection selection;
-  selection.Bind(OUTPUT);
-  auto read = [&](uint64_t length) {
-    std::istringstream file(FIRST);
-    return selection.Begin()->Load(file, length);
-  };
-  EXPECT_EQ(InputError::EXTRA_DATA, std::get<InputError>(read(FIRST.size() - 1)));
-  EXPECT_EQ(InputError::SHORT_READ, std::get<InputError>(read(FIRST.size() + 1)));
-  EXPECT_EQ(InputError::TOO_LARGE, std::get<InputError>(read(UINT64_MAX)));
-  std::istringstream bad(FIRST);
-  bad.setstate(std::ios::badbit);
-  EXPECT_EQ(InputError::UNREADABLE,
-            std::get<InputError>(selection.Begin()->Load(bad, FIRST.size())));
-  const auto limit = std::string(MAX_BYTES - FIRST.size(), '\n') + FIRST;
-  std::istringstream extra(limit + "x");
-  EXPECT_EQ(InputError::EXTRA_DATA,
-            std::get<InputError>(selection.Begin()->Load(extra, MAX_BYTES)));
-  std::istringstream exact(limit);
-  exact.exceptions(std::ios::badbit | std::ios::failbit);
-  const auto ticket = selection.Begin();
-  const auto valid = ticket->Load(exact, MAX_BYTES);
-  ASSERT_TRUE(std::holds_alternative<Import::Candidate>(valid));
-  EXPECT_EQ(InputError::ALREADY_READ, std::get<InputError>(Load(ticket, FIRST)));
-  const auto& preview = std::get<Import::Candidate>(valid).Contents();
-  EXPECT_EQ(0, preview.profile.channels[0].preDb);
-  EXPECT_EQ(-10, preview.profile.channels[1].preDb);
-  EXPECT_FALSE(selection.Current());
-  EXPECT_FALSE(selection.CanUndo());
-}
-
-TEST(TestAEPeqImport, RejectedOrCancelledEditsKeepTheActiveProfileAndUndo)
-{
-  Selection selection;
-  EXPECT_FALSE(selection.Begin());
-  selection.Bind(OUTPUT);
-  auto first = Load(selection.Begin(), FIRST);
-  ASSERT_TRUE(selection.Confirm(std::get<Import::Candidate>(first)));
-  EXPECT_FALSE(selection.Confirm(std::get<Import::Candidate>(first)));
-  const auto initial = selection.Current();
-  ASSERT_TRUE(initial);
-  auto broken = Load(selection.Begin(), FIRST + "\nUnknown: 1");
-  EXPECT_EQ(3u, std::get<Failure>(broken).line);
-  auto loud = Load(selection.Begin(), "Filter: ON PK Fc 1000 Hz Gain 12 dB Q 1");
-  EXPECT_DOUBLE_EQ(12, std::get<Import::Candidate>(loud).Contents().loweredDb);
-  const auto edit = selection.Begin();
-  auto candidate = Load(edit, "Preamp: -30 dB");
-  EXPECT_TRUE(selection.Cancel(edit));
-  EXPECT_FALSE(selection.Confirm(std::get<Import::Candidate>(candidate)));
-  EXPECT_EQ(initial, selection.Current());
-  ASSERT_TRUE(selection.Undo());
-  EXPECT_FALSE(selection.Current());
-  EXPECT_FALSE(selection.Undo());
-}
-
-TEST(TestAEPeqImport, APreviewBelongsOnlyToItsOriginalRequest)
-{
-  Selection first, second;
-  first.Bind(OUTPUT);
-  second.Bind(OUTPUT);
-  const auto old = first.Begin();
-  const auto stale = Load(old, FIRST);
-  const auto current = first.Begin();
-  ASSERT_TRUE(second.Begin());
-  EXPECT_FALSE(first.Cancel(old));
-  EXPECT_FALSE(first.Confirm(std::get<Import::Candidate>(stale)));
-  EXPECT_FALSE(second.Confirm(std::get<Import::Candidate>(stale)));
-  first.Bind(OUTPUT);
-  EXPECT_TRUE(first.Pending(current));
-  const auto ready = Load(current, "Preamp: -3 dB");
-  ASSERT_TRUE(first.Confirm(std::get<Import::Candidate>(ready)));
-  const auto previous = first.Current();
-  const auto other = Load(first.Begin(), FIRST);
-  ASSERT_TRUE(first.Confirm(std::get<Import::Candidate>(other)));
-  EXPECT_NE(previous, first.Current());
-  EXPECT_TRUE(first.Undo());
-  EXPECT_EQ(previous, first.Current());
-  EXPECT_TRUE(first.Disable());
-  EXPECT_FALSE(first.Current());
-  EXPECT_TRUE(first.Undo());
-  EXPECT_EQ(previous, first.Current());
-}
-
-TEST(TestAEPeqImport, ChangingTheDestinationDropsThePreviewAndBothSelections)
-{
-  for (const Output& target : {Output{1, 11, 48000, OUTPUT.layout},
-                               Output{0, 12, 48000, OUTPUT.layout},
-                               Output{0, 11, 44100, OUTPUT.layout},
-                               Output{0, 11, 48000, {AE_CH_FR, AE_CH_FL}}})
-  {
-    Selection selection;
-    selection.Bind(OUTPUT);
-    const auto ready = Load(selection.Begin(), FIRST);
-    ASSERT_TRUE(selection.Confirm(std::get<Import::Candidate>(ready)));
-    ASSERT_TRUE(selection.Disable());
-    const auto pending = selection.Begin();
-    const auto early = Load(pending, FIRST);
-    selection.Bind(target);
-    EXPECT_FALSE(selection.Pending(pending));
-    EXPECT_FALSE(selection.Undo());
-    selection.Bind(OUTPUT);
-    EXPECT_FALSE(selection.Current());
-    ASSERT_TRUE(selection.Begin());
-    EXPECT_FALSE(selection.Confirm(std::get<Import::Candidate>(early)));
-  }
-  Selection selection;
-  selection.Bind(Output{0, 0, 48000, OUTPUT.layout});
-  EXPECT_FALSE(selection.Begin());
-  selection.Bind(Output{-1, 11, 48000, OUTPUT.layout});
-  EXPECT_FALSE(selection.Begin());
-}
-
-TEST(TestAEPeqImport, AWorkerCanOutliveTheDialogWithoutPublishingItsResult)
-{
-  std::future<Import::Result> future;
-  std::promise<void> start;
-  {
-    Selection selection;
-    selection.Bind(OUTPUT);
-    const auto request = selection.Begin();
-    future = std::async(std::launch::async, [request, gate = start.get_future()] {
-      gate.wait();
-      return Load(request, FIRST);
-    });
-  }
-  start.set_value();
-  const auto result = future.get();
-  EXPECT_EQ(InputError::CANCELLED, std::get<InputError>(result));
+  const std::string text = "Filter: ON PK Fc 1000 Hz Gain 12 dB Q 1\r\n# mine";
+  const auto result = Import(text);
+  ASSERT_TRUE(std::holds_alternative<Filters>(result));
+  const auto& filters = std::get<Filters>(result);
+  EXPECT_EQ(text, filters.text);
+  EXPECT_DOUBLE_EQ(12, filters.loweredDb);
+  EXPECT_EQ(1u, filters.profile.For(AE_CH_FL).effects.size());
+  EXPECT_EQ(3u, std::get<Failure>(Import(FIRST + "\nUnknown: 1")).line);
 }
 
 #if defined(TARGET_LINUX)
@@ -182,7 +55,6 @@ protected:
     folder = pattern;
     path = folder + "/Rear $5, left.txt";
     ASSERT_TRUE(Write(FIRST));
-    selection.Bind(OUTPUT);
   }
 
   void TearDown() override
@@ -205,79 +77,39 @@ protected:
     return file.good();
   }
 
-  static bool Rejected(InputError expected, const Import::Result& result)
+  static bool Rejected(InputError expected, const ImportResult& result)
   {
     const auto* error = std::get_if<InputError>(&result);
     return error && *error == expected;
   }
 
-  Selection selection;
+  std::atomic<bool> stop{false};
   std::string folder;
   std::string path;
 };
 
-TEST_F(TestAEPeqLocal, AWorkerReturnsOnlyAPreviewAndConsumesOneAttempt)
-{
-  const auto ticket = selection.Begin();
-  auto worker = std::async(std::launch::async, [ticket, name = path] {
-    return LoadLocal(*ticket, name);
-  });
-  const auto result = worker.get();
-  ASSERT_TRUE(std::holds_alternative<Import::Candidate>(result));
-  EXPECT_TRUE(selection.Pending(ticket));
-  EXPECT_FALSE(selection.Current());
-  EXPECT_FALSE(selection.CanUndo());
-  EXPECT_TRUE(Rejected(InputError::ALREADY_READ, Load(ticket, FIRST)));
-  EXPECT_TRUE(Rejected(InputError::ALREADY_READ, LoadLocal(*ticket, path)));
-  const auto& candidate = std::get<Import::Candidate>(result);
-  EXPECT_EQ(-10, candidate.Contents().profile.channels[1].preDb);
-  ASSERT_TRUE(selection.Confirm(candidate));
-  EXPECT_FALSE(selection.Confirm(candidate));
-  const auto active = selection.Current();
-  const auto next = selection.Begin();
-  ASSERT_TRUE(std::holds_alternative<Import::Candidate>(Load(next, FIRST)));
-  EXPECT_TRUE(Rejected(InputError::ALREADY_READ, LoadLocal(*next, path)));
-  const auto stale = LoadLocal(*selection.Begin(), path);
-  ASSERT_TRUE(std::holds_alternative<Import::Candidate>(stale));
-  ASSERT_TRUE(selection.Begin());
-  EXPECT_FALSE(selection.Confirm(std::get<Import::Candidate>(stale)));
-  EXPECT_EQ(active, selection.Current());
-  EXPECT_TRUE(selection.Undo());
-  EXPECT_FALSE(selection.Current());
-}
-
-TEST_F(TestAEPeqLocal, OnlyAFreshSelectionReadsAnEditedFile)
+TEST_F(TestAEPeqLocal, ReadsEveryByteOfTheFileAsItIsNow)
 {
   const std::string limit = std::string(MAX_BYTES - FIRST.size(), '\n') + FIRST;
   ASSERT_TRUE(Write(limit + "x"));
   KODI::UTILS::POSIX::CFileHandle watch(inotify_init1(IN_NONBLOCK | IN_CLOEXEC));
   ASSERT_TRUE(watch);
   ASSERT_GE(inotify_add_watch(watch, path.c_str(), IN_OPEN), 0);
-  const auto oversized = selection.Begin();
-  EXPECT_TRUE(Rejected(InputError::TOO_LARGE, LoadLocal(*oversized, path)));
+  EXPECT_TRUE(Rejected(InputError::TOO_LARGE, LoadLocal(path, stop)));
   char events[4096];
   EXPECT_TRUE(read(watch, events, sizeof(events)) == -1 && errno == EAGAIN);
+
   ASSERT_TRUE(Write(limit));
-  EXPECT_TRUE(Rejected(InputError::ALREADY_READ, LoadLocal(*oversized, path)));
-  auto load = [&] { return LoadLocal(*selection.Begin(), path); };
-  const auto exact = load();
-  ASSERT_TRUE(std::holds_alternative<Import::Candidate>(exact));
-  ASSERT_TRUE(selection.Confirm(std::get<Import::Candidate>(exact)));
-  const auto active = selection.Current();
+  const auto exact = LoadLocal(path, stop);
+  ASSERT_TRUE(std::holds_alternative<Filters>(exact));
+  EXPECT_EQ(limit, std::get<Filters>(exact).text);
+  EXPECT_EQ(-10, std::get<Filters>(exact).profile.For(AE_CH_FR).preDb);
+  EXPECT_EQ(0, std::get<Filters>(exact).profile.For(AE_CH_FL).preDb);
+
   ASSERT_TRUE(Write(FIRST + "\nUnknown: 1"));
-  const auto malformed = load();
+  const auto malformed = LoadLocal(path, stop);
   ASSERT_TRUE(std::holds_alternative<Failure>(malformed));
   EXPECT_EQ(3u, std::get<Failure>(malformed).line);
-  ASSERT_TRUE(Write("Filter: ON PK Fc 1000 Hz Gain 12 dB Q 1"));
-  const auto loud = load();
-  ASSERT_TRUE(std::holds_alternative<Import::Candidate>(loud));
-  EXPECT_DOUBLE_EQ(12, std::get<Import::Candidate>(loud).Contents().loweredDb);
-  ASSERT_TRUE(Write("Preamp: -20 dB"));
-  const auto changed = load();
-  ASSERT_TRUE(std::holds_alternative<Import::Candidate>(changed));
-  EXPECT_EQ(-20, std::get<Import::Candidate>(changed).Contents().profile.channels[0].preDb);
-  EXPECT_EQ(active, selection.Current());
-  EXPECT_TRUE(selection.CanUndo());
 }
 
 TEST_F(TestAEPeqLocal, DoesNotOpenRedirectedOrCancelledSelections)
@@ -299,10 +131,9 @@ TEST_F(TestAEPeqLocal, DoesNotOpenRedirectedOrCancelledSelections)
   ASSERT_GE(inotify_add_watch(watch, path.c_str(), IN_OPEN), 0);
   ASSERT_GE(inotify_add_watch(watch, fifo.c_str(), IN_OPEN), 0);
 
-  const auto cancelled = selection.Begin();
-  ASSERT_TRUE(selection.Cancel(cancelled));
-  const auto stopped = LoadLocal(*cancelled, path);
-  EXPECT_EQ(InputError::CANCELLED, std::get<InputError>(stopped));
+  stop = true;
+  EXPECT_TRUE(Rejected(InputError::CANCELLED, LoadLocal(path, stop)));
+  stop = false;
   const auto leaf = path.substr(folder.size());
   const auto parent = folder.substr(folder.rfind('/'));
   const std::vector<std::string> rejected{
@@ -313,16 +144,11 @@ TEST_F(TestAEPeqLocal, DoesNotOpenRedirectedOrCancelledSelections)
   for (const auto& name : rejected)
   {
     SCOPED_TRACE(name.size());
-    const auto ticket = selection.Begin();
-    const auto result = LoadLocal(*ticket, name);
-    ASSERT_TRUE(std::holds_alternative<InputError>(result));
-    EXPECT_EQ(InputError::UNREADABLE, std::get<InputError>(result));
-    EXPECT_EQ(InputError::ALREADY_READ, std::get<InputError>(LoadLocal(*ticket, path)));
+    EXPECT_TRUE(Rejected(InputError::UNREADABLE, LoadLocal(name, stop)));
   }
   char events[4096];
   EXPECT_TRUE(read(watch, events, sizeof(events)) == -1 && errno == EAGAIN);
-  const auto accepted = LoadLocal(*selection.Begin(), path);
-  EXPECT_TRUE(std::holds_alternative<Import::Candidate>(accepted));
+  EXPECT_TRUE(std::holds_alternative<Filters>(LoadLocal(path, stop)));
   EXPECT_GT(read(watch, events, sizeof(events)), 0);
 }
 #endif

@@ -24,7 +24,6 @@
 #include "application/Application.h" //! @todo Remove me
 #include "application/ApplicationPowerHandling.h"
 #include "application/ApplicationSkinHandling.h"
-#include "cores/AudioEngine/Utils/AEPeqProfile.h"
 #include "dialogs/GUIDialogKaiToast.h"
 #include "events/EventLog.h"
 #include "events/EventLogManager.h"
@@ -43,6 +42,7 @@
 #include "pvr/PVRManager.h" //! @todo Remove me
 #include "resources/LocalizeStrings.h"
 #include "resources/ResourcesComponent.h"
+#include "settings/HadesEqualizer.h"
 #include "settings/Settings.h"
 #include "settings/SettingsComponent.h"
 #include "settings/lib/SettingsManager.h"

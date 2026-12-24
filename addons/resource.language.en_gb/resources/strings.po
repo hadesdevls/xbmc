@@ -30995,7 +30995,7 @@ msgstr ""
 #. Hades: PCM equalizer
 #: xbmc/settings/HadesEqualizer.cpp
 msgctxt "#65839"
-msgid "Review the filters for each speaker. Changes last until the audio output closes or you sign out."
+msgid "Review the filters for each speaker. Changes last until you sign out. Passthrough audio stays unchanged."
 msgstr ""
 
 #. Hades: PCM equalizer
@@ -31031,7 +31031,7 @@ msgstr ""
 #. Hades: PCM equalizer
 #: xbmc/settings/HadesEqualizer.cpp
 msgctxt "#65845"
-msgid "Start PCM playback to use the equalizer. Passthrough audio stays unchanged."
+msgid "Turn on equalizer"
 msgstr ""
 
 #. Hades: PCM equalizer
@@ -31055,7 +31055,7 @@ msgstr ""
 #. Hades: PCM equalizer
 #: xbmc/settings/HadesEqualizer.cpp
 msgctxt "#65849"
-msgid "Audio output changed. Open the equalizer again."
+msgid "The filters do not work with this audio output. Sound plays without them."
 msgstr ""
 
 #. Hades: Confirm a picture profile on this TV

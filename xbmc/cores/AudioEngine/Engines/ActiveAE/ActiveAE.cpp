@@ -13,7 +13,6 @@
 #include "ActiveAEFollowDisplay.h"
 #include "ActiveAEKeptOutputs.h"
 #include "ActiveAESettings.h"
-#include "ActiveAEPcmMix.h"
 #include "ActiveAESound.h"
 #include "ActiveAEStream.h"
 #include "ActiveAESyncLanding.h"
@@ -22,7 +21,6 @@
 #include "cores/AudioEngine/Encoders/AEEncoderFFmpeg.h"
 #include "cores/AudioEngine/Interfaces/IAudioCallback.h"
 #include "cores/AudioEngine/Utils/AEChannelsBeyondEld.h"
-#include "cores/AudioEngine/Utils/AEPeqProfile.h"
 #include "cores/AudioEngine/Utils/AEPcmChannels.h"
 #include "cores/AudioEngine/Utils/AEStreamData.h"
 #include "cores/AudioEngine/Utils/AEStreamInfo.h"
@@ -50,12 +48,6 @@ using namespace AE;
 using namespace ActiveAE;
 
 using namespace std::chrono_literals;
-
-void AE::PEQ::LeaveProfile()
-{
-  if (auto* engine = dynamic_cast<CActiveAE*>(CServiceBroker::GetActiveAE()))
-    engine->PcmControl().LeaveProfile();
-}
 
 namespace
 {
@@ -622,8 +614,7 @@ CActiveAE::CActiveAE() :
   CThread("ActiveAE"),
   m_controlPort("OutputControlPort", &m_inMsgEvent, &m_outMsgEvent),
   m_dataPort("OutputDataPort", &m_inMsgEvent, &m_outMsgEvent),
-  m_sink(&m_outMsgEvent),
-  m_pcmControl(std::make_unique<CPcmControl>(m_sink))
+  m_sink(&m_outMsgEvent)
 {
   m_volume = 1.0;
   m_volumeScaled = 1.0;
@@ -646,21 +637,10 @@ CActiveAE::~CActiveAE()
   m_settingsHandler.reset();
 
   Dispose();
-
-  // The output queue may still own both versions of a PCM packet. Release
-  // them while the source pool and any retired selection are still alive.
-  m_sinkBuffers.reset();
-  for (auto& pool : m_discardBufferPools)
-  {
-    auto* stage = dynamic_cast<CActiveAEBufferPoolResample*>(pool.get());
-    if (stage && (!stage->m_inputSamples.empty() || !stage->m_outputSamples.empty()))
-      stage->Flush();
-  }
 }
 
 void CActiveAE::Dispose()
 {
-  m_pcmControl->Withdraw();
   if (m_isWinSysReg)
   {
     CWinSystemBase *winsystem = CServiceBroker::GetWinSystem();
@@ -2170,11 +2150,22 @@ void CActiveAE::Configure(AEAudioFormat *desiredFmt)
 
   // (Hades: every caller of Configure() goes to AE_TOP_ERROR on m_extError)
   ResamplerFailed();
+  ConfigureEqualizer();
+}
+
+// Hades: the filters that the user chose, made for the rate and the speakers of the output that has
+// just been set up, before it plays anything. None for passthrough nor for sound that is encoded.
+void CActiveAE::ConfigureEqualizer()
+{
+  std::optional<AE::PEQ::Output> output;
   if (m_mode == MODE_PCM && !m_extError)
-    m_pcmControl->Publish(m_internalFormat, m_sinkFormat, m_settings.resampleQuality,
-                          static_cast<unsigned int>(MAX_WATER_LEVEL * 1000));
-  else
-    m_pcmControl->Withdraw();
+  {
+    const auto& layout = m_internalFormat.m_channelLayout;
+    output.emplace(AE::PEQ::Output{m_internalFormat.m_sampleRate, {}});
+    for (unsigned int i = 0; i < layout.Count(); ++i)
+      output->speakers.push_back(layout[i]);
+  }
+  m_equalizer.Open(std::move(output), m_filters);
 }
 
 bool CActiveAE::ResamplerFailed()
@@ -2445,8 +2436,8 @@ void CActiveAE::SFlushStream(CActiveAEStream *stream)
 
 void CActiveAE::FlushEngine(bool discardOutput)
 {
-  if (m_pcmMix)
-    m_pcmMix->Discontinuity();
+  if (m_filters)
+    m_filters->Discontinuity();
   if (m_sinkBuffers)
     m_sinkBuffers->Flush();
   if (m_vizBuffers)
@@ -2883,19 +2874,13 @@ void CActiveAE::DropRawHold(CActiveAEStream* stream, const char* why)
 // Hades: a PCM stream of the video player paused with its sound kept (PcmPause.h)
 bool CActiveAE::SinkHoldPcm(SinkHeldPcm& held,
                             std::vector<uint8_t>& frames,
-                            std::vector<uint8_t>& processed,
                             std::deque<CSampleBuffer*>& unwritten)
 {
   Message* reply;
   bool ok = false;
   // (the sink stops waiting for room in the device, and writes nothing more of the engine's)
-  std::shared_ptr<SinkPcmReplay> replay;
-  if (m_pcmMix && m_pcmMix->AllowsPcm(m_pcmMix->Opening()))
-    replay = std::make_shared<SinkPcmReplay>(m_pcmMix->History());
   m_sink.WantHold();
-  if (m_sink.m_controlPort.SendOutMessageSync(
-          CSinkControlProtocol::HOLDPCM, &reply, 2s,
-          replay ? new SinkPcmRequest(replay) : nullptr))
+  if (m_sink.m_controlPort.SendOutMessageSync(CSinkControlProtocol::HOLDPCM, &reply, 2s))
   {
     ok = reply->signal == CSinkControlProtocol::ACC && reply->data;
     if (ok)
@@ -2903,8 +2888,6 @@ bool CActiveAE::SinkHoldPcm(SinkHeldPcm& held,
       memcpy(&held, reply->data, sizeof(held));
       const uint8_t* data = reply->data + sizeof(held);
       frames.assign(data, data + static_cast<size_t>(held.frames) * held.frameSize);
-      if (replay && replay->bytes.size() == frames.size())
-        processed = std::move(replay->bytes);
     }
     reply->Release();
   }
@@ -2994,8 +2977,7 @@ bool CActiveAE::HoldPcmStream(CActiveAEStream* stream)
   SinkHeldPcm held;
   std::vector<uint8_t> frames;
   std::deque<CSampleBuffer*> unwritten;
-  std::vector<uint8_t> processed;
-  const bool sinkHeld = SinkHoldPcm(held, frames, processed, unwritten);
+  const bool sinkHeld = SinkHoldPcm(held, frames, unwritten);
   const unsigned int frameSize = m_sinkFormat.m_frameSize;
   bool unknown = sinkHeld && held.frameSize != frameSize;
   const auto keep = [&](CSampleBuffer* buffer)
@@ -3008,18 +2990,8 @@ bool CActiveAE::HoldPcmStream(CActiveAEStream* stream)
           pkt.config.sample_rate != static_cast<int>(m_sinkFormat.m_sampleRate))
         unknown = true;
       else if (pkt.nb_samples > 0)
-      {
-        const size_t bytes = static_cast<size_t>(pkt.nb_samples) * frameSize;
-        if (m_pcmMix)
-        {
-          const auto& next = buffer->ForPcmWrite(m_pcmMix->Opening());
-          if (&next != &pkt && processed.empty())
-            processed = frames;
-          if (&next != &pkt || !processed.empty())
-            processed.insert(processed.end(), next.data[0], next.data[0] + bytes);
-        }
-        frames.insert(frames.end(), pkt.data[0], pkt.data[0] + bytes);
-      }
+        frames.insert(frames.end(), pkt.data[0],
+                      pkt.data[0] + static_cast<size_t>(pkt.nb_samples) * frameSize);
     }
     buffer->Return();
   };
@@ -3063,16 +3035,7 @@ bool CActiveAE::HoldPcmStream(CActiveAEStream* stream)
     const unsigned int per = m_sinkFormat.m_frames;
     const unsigned int count = (total + per - 1) / per;
     auto copies = std::make_unique<CActiveAEBufferPool>(m_sinkFormat);
-    const auto duration = count * (per * 1000 / m_sinkFormat.m_sampleRate);
-    copies->Create(duration);
-    std::unique_ptr<CPcmCopyPool> pairs;
-    if (m_pcmMix && processed.size() == frames.size() &&
-        m_pcmMix->AllowsPcm(m_pcmMix->Opening()))
-    {
-      pairs = std::make_unique<CPcmCopyPool>(m_sinkFormat, m_pcmMix->History());
-      if (!pairs->Create(duration) || pairs->m_freeSamples.size() < count)
-        pairs.reset();
-    }
+    copies->Create(count * (per * 1000 / m_sinkFormat.m_sampleRate));
     for (unsigned int done = 0; done < total;)
     {
       CSampleBuffer* copy = copies->GetFreeBuffer();
@@ -3081,20 +3044,10 @@ bool CActiveAE::HoldPcmStream(CActiveAEStream* stream)
              static_cast<size_t>(n) * frameSize);
       copy->pkt->nb_samples = static_cast<int>(n);
       copy->timestamp.reset();
-      if (pairs)
-      {
-        auto* pair = pairs->GetFreeBuffer();
-        memcpy(pair->pkt->data[0], processed.data() + static_cast<size_t>(done) * frameSize,
-               static_cast<size_t>(n) * frameSize);
-        pair->pkt->nb_samples = static_cast<int>(n);
-        copy->PairPcm(*pair);
-      }
       hold.packets.push_back(copy);
       done += n;
     }
     stream->m_rawCopyPools.push_back(std::move(copies));
-    if (pairs)
-      stream->m_rawCopyPools.push_back(std::move(pairs));
   }
   // (the pools of copies that all came back are let go)
   std::erase_if(stream->m_rawCopyPools, [](const auto& copies)
@@ -3635,7 +3588,7 @@ void CActiveAE::DrainSink()
 
 void CActiveAE::UnconfigureSink()
 {
-  m_pcmControl->Withdraw();
+  m_equalizer.Open({}, m_filters);
   // send message to sink
   Message *reply;
   if (m_sink.m_controlPort.SendOutMessageSync(CSinkControlProtocol::UNCONFIGURE, &reply, 2s))
@@ -3731,8 +3684,8 @@ bool CActiveAE::LimitPauseFade(CActiveAEStream* stream)
 
 bool CActiveAE::RunStages()
 {
-  if (m_pcmControl->Pending())
-    m_pcmControl->Transfer(m_pcmMix);
+  if (m_equalizer.Pending())
+    m_equalizer.Exchange(m_filters);
 
   bool busy = false;
 
@@ -3978,10 +3931,10 @@ bool CActiveAE::RunStages()
             for (int plane = 0; plane < packet.planes; ++plane)
               std::memset(packet.data[plane], 0, frames * stride);
           }
-          else if (m_pcmMix)
+          else
           {
             // Contributions start at frame zero. A real zero in a recording
-            // advances the filter. Padding for sync and GUI sounds do not.
+            // advances the filters. Padding for sync and GUI sounds do not.
             programFrames = std::max(programFrames, queue.front()->pkt->nb_samples);
           }
 
@@ -4233,22 +4186,17 @@ bool CActiveAE::RunStages()
             m_vizBuffers->Flush();
         }
 
-        CSoundPacket* alternate = nullptr;
-        if (m_pcmMix && m_mode == MODE_PCM)
-          alternate = m_pcmMix->Render(*out->pkt, std::min(programFrames, out->pkt->nb_samples),
-                                       m_internalFormat, m_sinkFormat);
+        // Hades: the filters of the user (none by default) are for the program alone
+        if (m_filters)
+          m_filters->Process({reinterpret_cast<float* const*>(out->pkt->data),
+                              static_cast<size_t>(out->pkt->planes)},
+                             out->pkt->config.channels,
+                             std::min(programFrames, out->pkt->nb_samples));
 
-        // Consume each GUI sound once. Both versions include the same
-        // notifications, volume and mute, even when the output reopens.
-        MixSounds(*out->pkt, alternate);
+        // mix gui sounds
+        MixSounds(*(out->pkt));
         if (!m_sinkHasVolume || m_muted)
-        {
-          Deamplify(*out->pkt);
-          if (alternate)
-            Deamplify(*alternate);
-        }
-        if (alternate)
-          m_pcmMix->Finish(*out);
+          Deamplify(*(out->pkt));
 
         if (m_mode == MODE_TRANSCODE && m_encoder)
         {
@@ -5073,19 +5021,7 @@ CActiveAE::SyncResult CActiveAE::SyncStream(CActiveAEStream* stream)
   return sync;
 }
 
-void CActiveAE::ReplacePcmMix(std::unique_ptr<CPcmMix> next)
-{
-  // Engine thread only. A sink can still have a reference to a queued
-  // version. It must stop using it before the pool can be collected.
-  if (m_pcmMix)
-  {
-    m_pcmMix->Revoke();
-    m_discardBufferPools.push_back(std::move(m_pcmMix));
-  }
-  m_pcmMix = std::move(next);
-}
-
-void CActiveAE::MixSounds(CSoundPacket& dstSample, CSoundPacket* alternate)
+void CActiveAE::MixSounds(CSoundPacket &dstSample)
 {
   if (m_sounds_playing.empty())
     return;
@@ -5148,18 +5084,9 @@ void CActiveAE::MixSounds(CSoundPacket& dstSample, CSoundPacket* alternate)
       int nb_floats = mix_samples * dstSample.config.channels / dstSample.planes;
 #if defined(HAVE_SSE) && defined(__SSE__)
       CAEUtil::SSEMulAddArray(out, sample_buffer, volume, nb_floats);
-      if (alternate)
-        CAEUtil::SSEMulAddArray(reinterpret_cast<float*>(alternate->data[j]), sample_buffer,
-                                volume, nb_floats);
 #else
       for (int k = 0; k < nb_floats; ++k)
-        out[k] += sample_buffer[k] * volume;
-      if (alternate)
-      {
-        auto* other = reinterpret_cast<float*>(alternate->data[j]);
-        for (int k = 0; k < nb_floats; ++k)
-          other[k] += sample_buffer[k] * volume;
-      }
+        *out++ += *sample_buffer++ * volume;
 #endif
     }
 

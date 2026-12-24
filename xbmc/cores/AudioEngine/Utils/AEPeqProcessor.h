@@ -8,53 +8,22 @@
 
 #pragma once
 
-#include "AEPeqImport.h"
+#include "AEPeqDesign.h"
 
 namespace AE::PEQ
 {
-// The owner holds both buffers until delivery. Always retain the original
-// in case the sink closes or reopens between mixing and the first write.
-struct Plane
-{
-  std::span<const float> original;
-  std::span<float> processed;
-};
-
-class Stamp
-{
-public:
-  Stamp() = default;
-  bool Matches(int account, uint64_t opening) const
-  {
-    return opening != 0 && account == m_account && opening == m_opening;
-  }
-
-private:
-  friend class Processor;
-  Stamp(int account, uint64_t opening) : m_account(account), m_opening(opening) {}
-  int m_account{-1};
-  uint64_t m_opening{};
-};
-
+// Filters the program in place, one block after another. It is made and
+// destroyed away from playback, and allocates nothing while it plays.
 class Processor
 {
 public:
-  // Build and retire on the owner thread, never while delivering audio.
-  static std::unique_ptr<Processor> Create(const Selection& selection);
-  Processor(const Processor&) = delete;
-  Processor& operator=(const Processor&) = delete;
+  // One path for each speaker.
+  explicit Processor(std::vector<Path> paths);
 
-  // One plane of interleaved floats, or one plane per speaker. All planes
-  // are disjoint. Supply only program audio before GUI sounds and volume.
-  // A default stamp means deliver the original, ignoring all scratch data.
-  [[nodiscard]] Stamp Render(const Output& current, std::span<const Plane> planes, size_t frames);
-  // Only the leading program frames belong to the filter clock. A pause
-  // inserted for sync is delivered as silence, without consuming history.
-  [[nodiscard]] Stamp RenderProgram(const Output& current,
-                                    std::span<const Plane> planes,
-                                    size_t frames,
-                                    size_t programFrames);
-  const Output& Destination() const { return m_output; }
+  // One plane of interleaved samples, or one plane for each speaker. Give it
+  // only what the program supplies, before notifications and volume.
+  void Process(std::span<float* const> planes, size_t speakers, size_t frames);
+  // The next block does not follow the last one.
   void Discontinuity();
 
 private:
@@ -62,10 +31,12 @@ private:
   {
     double x{}, y{};
   };
-  Processor(Output output, Selection::View profile);
-  const Output m_output;
-  const Selection::View m_profile;
-  std::vector<std::vector<State>> m_states;
-  bool m_retired{};
+  struct Speaker
+  {
+    Path path;
+    std::vector<State> states;
+    double Next(float sample);
+  };
+  std::vector<Speaker> m_speakers;
 };
 } // namespace AE::PEQ

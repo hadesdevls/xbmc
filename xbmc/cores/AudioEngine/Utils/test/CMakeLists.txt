@@ -3,6 +3,7 @@ set(SOURCES TestAEBackCentre.cpp
             TestAEChannelLayout.cpp
             TestAEPackIEC61937.cpp
             TestAEPcmChannels.cpp
+            TestAEPeqControl.cpp
             TestAEPeqDesign.cpp
             TestAEPeqImport.cpp
             TestAEPeqProcessor.cpp

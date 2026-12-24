@@ -3,7 +3,6 @@ set(SOURCES AEResampleFactory.cpp
             Encoders/AEEncoderFFmpeg.cpp
             Engines/ActiveAE/ActiveAE.cpp
             Engines/ActiveAE/ActiveAEBuffer.cpp
-            Engines/ActiveAE/ActiveAEPcmMix.cpp
             Engines/ActiveAE/ActiveAEFilter.cpp
             Engines/ActiveAE/ActiveAESink.cpp
             Engines/ActiveAE/ActiveAEStream.cpp
@@ -15,6 +14,7 @@ set(SOURCES AEResampleFactory.cpp
             Utils/AEDeviceInfo.cpp
             Utils/AELimiter.cpp
             Utils/AEPackIEC61937.cpp
+            Utils/AEPeqControl.cpp
             Utils/AEPeqDesign.cpp
             Utils/AEPeqImport.cpp
             Utils/AEPeqProcessor.cpp
@@ -27,7 +27,6 @@ set(HEADERS AEResampleFactory.h
             Encoders/AEEncoderFFmpeg.h
             Engines/ActiveAE/ActiveAE.h
             Engines/ActiveAE/ActiveAEBuffer.h
-            Engines/ActiveAE/ActiveAEPcmMix.h
             Engines/ActiveAE/ActiveAEDeviceChange.h
             Engines/ActiveAE/ActiveAEFollowDisplay.h
             Engines/ActiveAE/ActiveAEKeptOutputs.h
@@ -59,10 +58,10 @@ set(HEADERS AEResampleFactory.h
             Utils/AELimiter.h
             Utils/AEPackIEC61937.h
             Utils/AEPcmChannels.h
+            Utils/AEPeqControl.h
             Utils/AEPeqDesign.h
             Utils/AEPeqImport.h
             Utils/AEPeqProcessor.h
-            Utils/AEPeqProfile.h
             Utils/AEPeqText.h
             Utils/AERingBuffer.h
             Utils/AEStreamData.h

@@ -11,7 +11,6 @@
 #include "HadesPcmEditor.h"
 #include "ServiceBroker.h"
 #include "cores/AudioEngine/Engines/ActiveAE/ActiveAE.h"
-#include "cores/AudioEngine/Engines/ActiveAE/ActiveAEPcmMix.h"
 #include "dialogs/GUIDialogBusy.h"
 #include "dialogs/GUIDialogFileBrowser.h"
 #include "dialogs/GUIDialogSelect.h"
@@ -31,10 +30,11 @@
 #include "utils/StringUtils.h"
 #include "utils/Variant.h"
 
+#include <algorithm>
 #include <atomic>
-#include <exception>
 #include <memory>
 #include <string>
+#include <vector>
 
 namespace AE::PEQ
 {
@@ -81,31 +81,15 @@ int Select(const std::string& title, const std::vector<std::string>& items, int 
 
 struct Dialog
 {
-  ActiveAE::CActiveAE* engine;
   std::shared_ptr<const std::string> session;
-  std::shared_ptr<CProfileManager> profiles;
 
-  bool SameOwner() const { return engine == CServiceBroker::GetActiveAE(); }
-
-  ActiveAE::CPcmControl* Current(const Output& output) const
+  Control* Engine() const
   {
-    auto settings = CServiceBroker::GetSettingsComponent();
-    if (session != Session() || !settings || profiles != settings->GetProfileManager() ||
-        profiles->GetReadyProfileId() != output.account || !SameOwner())
-      return nullptr;
-    auto& control = engine->PcmControl();
-    return control.IsCurrent(output) ? &control : nullptr;
+    auto* engine = dynamic_cast<ActiveAE::CActiveAE*>(CServiceBroker::GetActiveAE());
+    return engine && session == Session() ? &engine->Equalizer() : nullptr;
   }
 
-  void Changed() const
-  {
-    if (session == Session())
-      Message(Label(65849));
-  }
-
-  std::optional<Action> Choose(const std::vector<Action>& actions,
-                               const Output& output,
-                               bool enabled) const
+  std::optional<Action> Choose(const std::vector<Action>& actions, const Control::State& state) const
   {
     std::vector<std::string> items;
     for (const auto action : actions)
@@ -115,8 +99,11 @@ struct Dialog
         case Action::IMPORT:
           items.emplace_back(Label(65840));
           break;
-        case Action::INSPECT:
+        case Action::VIEW:
           items.emplace_back(Label(65841));
+          break;
+        case Action::ENABLE:
+          items.emplace_back(Label(65845));
           break;
         case Action::DISABLE:
           items.emplace_back(Label(65842));
@@ -126,9 +113,8 @@ struct Dialog
           break;
       }
     }
-    const int index = Select(StringUtils::Format("{}   {} Hz   {}", Label(65838), output.sampleRate,
-                                                Label(enabled ? 16041 : 351)),
-                             items);
+    const int index = Select(
+        StringUtils::Format("{}   {}", Label(65838), Label(state.choice.on ? 16041 : 351)), items);
     return index < 0 ? std::nullopt : std::optional{actions[index]};
   }
 
@@ -143,79 +129,77 @@ struct Dialog
     return CSpecialProtocol::TranslatePath(path);
   }
 
-  std::optional<Import::Result> Load(Selection::Ticket ticket, const std::string& path) const
+  std::optional<ImportResult> Load(const std::string& path) const
   {
-    auto result = std::make_shared<Import::Result>(InputError::UNREADABLE);
+    auto result = std::make_shared<ImportResult>(InputError::UNREADABLE);
 #if defined(TARGET_LINUX)
-    if (!CGUIDialogBusy::WaitDetached(
-            [ticket, path, result](const std::atomic<bool>& stop)
-            {
-              if (!stop.load())
-              {
-                try
-                {
-                  *result = LoadLocal(*ticket, path);
-                }
-                catch (const std::exception&)
-                {
-                  *result = InputError::UNREADABLE;
-                }
-              }
-            },
-            100, true))
+    if (!CGUIDialogBusy::WaitDetached([path, result](const std::atomic<bool>& stop)
+                                      { *result = LoadLocal(path, stop); },
+                                      100, true))
       return {};
 #endif
     return std::move(*result);
   }
 
-  void Report(const Import::Result& result) const
+  void Report(const ImportResult& result) const
   {
-    if (const auto* error = std::get_if<InputError>(&result); error && *error == InputError::CANCELLED)
-      return;
-    if (const auto* failure = std::get_if<Failure>(&result); failure && failure->line)
-      return Message(StringUtils::Format(Label(65847), failure->line));
-    Message(Label(65846));
+    if (const auto* failure = std::get_if<Failure>(&result))
+      Message(StringUtils::Format(Label(65847), failure->line));
+    else if (std::get<InputError>(result) != InputError::CANCELLED)
+      Message(Label(65846));
   }
 
   void Neutral() const { Message(Label(65817)); }
+  void Unusable() const { Message(Label(65849)); }
 
-  bool Review(const Output& output, const Preview& preview, bool apply) const
+  bool Review(const Filters& filters, const Control::State& state, bool apply) const
   {
-    std::vector<std::string> rows;
-    for (const auto& channel : preview.profile.channels)
+    std::vector<AEChannel> speakers;
+    if (state.output)
+      speakers = state.output->speakers;
+    else
     {
-      const auto count = std::count_if(channel.effects.begin(), channel.effects.end(),
-                                       [](const Band& band) { return band.on; });
-      rows.push_back(StringUtils::Format("{}   {:+g} dB   {} / {}",
-                                         CAEChannelInfo::GetChName(channel.speaker), channel.preDb,
-                                         count, channel.effects.size()));
+      const CAEChannelInfo layout(AE_CH_LAYOUT_7_1);
+      for (unsigned int i = 0; i < layout.Count(); ++i)
+        speakers.push_back(layout[i]);
+    }
+    const size_t present = speakers.size();
+    // The file can also name speakers that this output does not have.
+    for (const auto& channel : filters.profile.channels)
+      if (channel.named && std::find(speakers.begin(), speakers.end(), channel.speaker) == speakers.end())
+        speakers.push_back(channel.speaker);
+
+    std::vector<std::string> rows;
+    for (size_t i = 0; i < speakers.size(); ++i)
+    {
+      const auto& channel = filters.profile.For(speakers[i]);
+      rows.push_back(StringUtils::Format(
+          "{}   {:+g} dB   {} / {}", CAEChannelInfo::GetChName(speakers[i]), channel.preDb,
+          std::count_if(channel.effects.begin(), channel.effects.end(),
+                        [](const Band& band) { return band.on; }),
+          channel.effects.size()));
+      if (i >= present)
+        rows.back() += "   " + Label(10005);
     }
     if (apply)
       rows.push_back(Label(65844));
     int selected = 0;
-    while (Current(output))
+    while (Engine())
     {
-      selected = Select(StringUtils::Format("{}   {} Hz", Label(1000), output.sampleRate), rows,
-                        selected);
-      if (selected < 0)
+      selected = Select(Label(1000), rows, selected);
+      if (selected < 0 || !Engine())
         return false;
-      if (!Current(output))
+      if (static_cast<size_t>(selected) == speakers.size())
       {
-        Changed();
-        return false;
-      }
-      if (static_cast<size_t>(selected) == preview.profile.channels.size())
-      {
-        const auto text = preview.loweredDb > 0
+        const auto text = filters.loweredDb > 0
                               ? StringUtils::Format(Label(65848),
-                                                    StringUtils::Format("{:.1f}", preview.loweredDb))
+                                                    StringUtils::Format("{:.1f}", filters.loweredDb))
                               : Label(65839);
-        return apply && HELPERS::ShowYesNoDialogText(CVariant{Label(65844)}, CVariant{text}) ==
-                            HELPERS::DialogResponse::CHOICE_YES;
+        return HELPERS::ShowYesNoDialogText(CVariant{Label(65844)}, CVariant{text}) ==
+               HELPERS::DialogResponse::CHOICE_YES;
       }
-      const auto& channel = preview.profile.channels[selected];
       std::vector<std::string> bands;
-      for (const auto& band : channel.effects)
+      for (const auto& band : filters.profile.For(speakers[selected]).effects)
         bands.emplace_back(StringUtils::Format(
             "{}   {}{:g} Hz   {:+g} dB   Q {:g}", Label(band.on ? 16041 : 351),
             band.shape == Shape::PEAK ? "" : band.shape == Shape::LOW_SHELF ? "LSC " : "HSC ",
@@ -224,7 +208,6 @@ struct Dialog
         bands.push_back(Label(231));
       Select(rows[selected], bands);
     }
-    Changed();
     return false;
   }
 };
@@ -259,20 +242,14 @@ void ShowEqualizer()
 
   const auto settings = CServiceBroker::GetSettingsComponent();
   const auto profiles = settings ? settings->GetProfileManager() : nullptr;
-  const auto session = Session();
-  const int account = profiles ? profiles->GetReadyProfileId() : -1;
-  if (!session || account < 0)
-    return;
+  Dialog dialog{Session()};
+  if (dialog.session && profiles && profiles->GetReadyProfileId() >= 0)
+    EDITOR::Edit(dialog);
+}
 
-  auto* engine = dynamic_cast<ActiveAE::CActiveAE*>(CServiceBroker::GetActiveAE());
-  if (engine)
-  {
-    if (const auto output = engine->PcmControl().Bind(account))
-    {
-      Dialog dialog{engine, session, profiles};
-      return EDITOR::Edit(dialog, *output);
-    }
-  }
-  Message(Label(65845));
+void LeaveProfile()
+{
+  if (auto* engine = dynamic_cast<ActiveAE::CActiveAE*>(CServiceBroker::GetActiveAE()))
+    engine->Equalizer().Leave();
 }
 } // namespace AE::PEQ

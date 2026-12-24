@@ -15,6 +15,7 @@
 #include "cores/AudioEngine/Interfaces/AESound.h"
 #include "cores/AudioEngine/Interfaces/AEStream.h"
 #include "cores/AudioEngine/Utils/AEBackCentre.h"
+#include "cores/AudioEngine/Utils/AEPeqControl.h"
 #include "guilib/DispResource.h"
 #include "threads/SystemClock.h"
 #include "threads/Thread.h"
@@ -43,8 +44,6 @@ namespace ActiveAE
 {
 
 class CActiveAESound;
-class CPcmMix;
-class CPcmControl;
 class CActiveAEStream;
 class CActiveAESettings;
 
@@ -327,7 +326,7 @@ public:
   bool YieldDevice() override;
   bool ReclaimDevice() override;
   void OnSettingsChange();
-  CPcmControl& PcmControl() { return *m_pcmControl; }
+  AE::PEQ::Control& Equalizer() { return m_equalizer; }
 
   float GetVolume() override;
   void SetVolume(const float volume) override;
@@ -497,6 +496,7 @@ protected:
                      const CAEChannelInfo& sent,
                      const std::string& device);
   void Configure(AEAudioFormat *desiredFmt = NULL);
+  void ConfigureEqualizer();
   AEAudioFormat GetInputFormat(AEAudioFormat *desiredFmt = NULL);
   CActiveAEStream* CreateStream(MsgStreamNew *streamMsg);
   void DiscardStream(CActiveAEStream *stream);
@@ -539,7 +539,6 @@ protected:
   //! (HOLDPCM), in order; false when it did not
   bool SinkHoldPcm(SinkHeldPcm& held,
                    std::vector<uint8_t>& frames,
-                   std::vector<uint8_t>& processed,
                    std::deque<CSampleBuffer*>& unwritten);
   void ClearDiscardedBuffers();
   void SStopSound(CActiveAESound *sound);
@@ -569,8 +568,7 @@ protected:
 
   void ResampleSounds();
   bool ResampleSound(CActiveAESound *sound);
-  void ReplacePcmMix(std::unique_ptr<CPcmMix> next);
-  void MixSounds(CSoundPacket& dstSample, CSoundPacket* alternate);
+  void MixSounds(CSoundPacket &dstSample);
   void Deamplify(CSoundPacket &dstSample);
 
   bool CompareFormat(const AEAudioFormat& lhs, const AEAudioFormat& rhs);
@@ -637,7 +635,7 @@ protected:
   mutable std::map<std::string, std::string> m_keptByUserTold;
   bool m_bStateMachineSelfTrigger;
   std::chrono::milliseconds m_extTimeout;
-  bool m_extError;
+  bool m_extError{false};
   //! The last InitSink() failed: the sink is opened again before anything is configured for
   //! m_sinkFormat.
   bool m_sinkInitFailed{false};
@@ -688,8 +686,8 @@ protected:
 
   // buffers
   std::unique_ptr<CActiveAEBufferPoolResample> m_sinkBuffers;
-  std::unique_ptr<CPcmMix> m_pcmMix;
-  std::unique_ptr<CPcmControl> m_pcmControl;
+  AE::PEQ::Control m_equalizer; //!< Hades: the filters that the user chose, and off by default
+  std::unique_ptr<AE::PEQ::Processor> m_filters; //!< those that play, of the engine thread
   std::unique_ptr<CActiveAEBufferPoolResample> m_vizBuffers;
   std::unique_ptr<CActiveAEBufferPool> m_vizBuffersInput;
   std::unique_ptr<CActiveAEBufferPool>

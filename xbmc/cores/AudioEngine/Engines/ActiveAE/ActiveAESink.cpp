@@ -10,7 +10,6 @@
 
 #include "ActiveAE.h"
 #include "ActiveAEFollowDisplay.h"
-#include "ActiveAEPcmMix.h"
 #include "ServiceBroker.h"
 #include "cores/AudioEngine/AEResampleFactory.h"
 #include "cores/AudioEngine/Sinks/AESinkNULL.h"
@@ -1723,50 +1722,12 @@ void CActiveAESink::OpenSink(bool drain)
             m_sinkFormat.m_frames);
   else
     m_written.Reset(0, 0);
-
-  // A carrier opened as PCM for IEC bursts still belongs to a raw stream.
-  if (!passthrough && !m_extReserved)
-    PublishPcmOpening(device);
-}
-
-void CActiveAESink::PublishPcmOpening(const std::string& opened)
-{
-  if (m_device.empty() || opened.empty() || !m_sinkFormat.m_sampleRate ||
-      !m_sinkFormat.m_channelLayout.Count() || m_sinkFormat.m_dataFormat == AE_FMT_RAW ||
-      m_sinkFormat.m_dataFormat == AE_FMT_INVALID)
-    return;
-
-  // A generation names one handle, even if the engine itself has been replaced.
-  static std::atomic<uint64_t> last{0};
-  uint64_t id = last.load(std::memory_order_relaxed);
-  do
-  {
-    if (id == UINT64_MAX)
-      return;
-  } while (!last.compare_exchange_weak(id, id + 1, std::memory_order_relaxed));
-
-  try
-  {
-    auto opening = std::make_shared<const SinkPcmOpening>(id + 1, m_device, opened, m_sinkFormat,
-                                                          m_written.Capacity());
-    m_pcmOpening.store(std::move(opening), std::memory_order_release);
-    m_pcmGeneration.store(id + 1, std::memory_order_release);
-  }
-  catch (const std::bad_alloc&)
-  {
-    // Keep ordinary playback available without identifying this opening.
-  }
 }
 
 void CActiveAESink::CloseSink(const bool drain)
 {
   if (!m_sink)
     return;
-
-  // Revoke before draining or releasing the handle, including on an idle timeout or a write error.
-  m_pcmGeneration.store(0, std::memory_order_release);
-  m_pcmOpening.store(nullptr, std::memory_order_release);
-  m_pcmHistory.reset();
 
   // Hades: played out only where it may hold a sound; the silence that the sink writes itself is
   // let go of at once (CSinkSound)
@@ -1991,8 +1952,6 @@ void CActiveAESink::WakeForOrder()
 void CActiveAESink::LetHeldPcmGo()
 {
   m_unwrittenHead.clear();
-  if (m_pcmHistory)
-    m_pcmHistory->interrupted.clear();
   m_heldPcmMs.reset();
 }
 
@@ -2012,8 +1971,6 @@ void CActiveAESink::HoldPcm(Message* msg)
       m_sinkFormat.m_sampleRate == 0 || !m_sampleOfSilence.pkt)
   {
     m_unwrittenHead.clear();
-    if (m_pcmHistory)
-      m_pcmHistory->interrupted.clear();
     msg->Reply(CSinkControlProtocol::ERR);
     return;
   }
@@ -2037,28 +1994,6 @@ void CActiveAESink::HoldPcm(Message* msg)
   }
   held.at = std::chrono::steady_clock::now();
   held.device = status;
-  if (m_pcmHistory)
-  {
-    // The original tail already removed the sink's own silence. Match its
-    // remaining frames, including a dry prefix from before the selection.
-    const auto count = static_cast<unsigned int>(frames.size() / held.frameSize);
-    auto tail = m_pcmHistory->tail.TakeBack(count);
-    auto* request = dynamic_cast<SinkPcmRequest*>(msg->payloadObj.get());
-    auto* replay = request ? request->GetPlayload()->get() : nullptr;
-    auto& pending = m_pcmHistory->interrupted;
-    if (replay && replay->history == m_pcmHistory && tail.size() <= frames.size() &&
-        MatchesPcmOpening(m_pcmHistory->opening) &&
-        m_pcmHistory->active->load(std::memory_order_acquire))
-    {
-      auto& bytes = replay->bytes;
-      bytes.reserve(frames.size() + m_unwrittenHead.size());
-      bytes.assign(frames.begin(), frames.end() - tail.size());
-      bytes.insert(bytes.end(), tail.begin(), tail.end());
-      const auto& head = pending.size() == m_unwrittenHead.size() ? pending : m_unwrittenHead;
-      bytes.insert(bytes.end(), head.begin(), head.end());
-    }
-    pending.clear();
-  }
   frames.insert(frames.end(), m_unwrittenHead.begin(), m_unwrittenHead.end());
   m_unwrittenHead.clear();
   held.frames = static_cast<unsigned int>(frames.size() / held.frameSize);
@@ -2275,34 +2210,14 @@ unsigned int CActiveAESink::OutputSamples(CSampleBuffer* samples)
     if (keeps && !WaitForRoom(maxFrames, own))
     {
       if (!own)
-      {
-        const size_t begin = static_cast<size_t>(totalFrames - frames) * m_sinkFormat.m_frameSize;
-        const size_t end = static_cast<size_t>(totalFrames) * m_sinkFormat.m_frameSize;
-        m_unwrittenHead.insert(m_unwrittenHead.end(), buffer[0] + begin, buffer[0] + end);
-        if (samples->HasPcmPair())
-        {
-          auto& next = samples->ForPcmWrite(m_pcmGeneration.load(std::memory_order_acquire),
-                                            &m_pcmHistory);
-          if (&next != samples->pkt.get() && m_pcmHistory)
-          {
-            auto& pending = m_pcmHistory->interrupted;
-            pending.insert(pending.end(), next.data[0] + begin, next.data[0] + end);
-          }
-        }
-      }
+        m_unwrittenHead.insert(
+            m_unwrittenHead.end(),
+            buffer[0] + static_cast<size_t>(totalFrames - frames) * m_sinkFormat.m_frameSize,
+            buffer[0] + static_cast<size_t>(totalFrames) * m_sinkFormat.m_frameSize);
       stopped = true;
       break;
     }
-    // A reopen may select a different output without notifying the mixer.
-    // Recheck after waiting for room, including retries and short writes.
-    uint8_t** const original = buffer;
-    if (samples->HasPcmPair() && m_requestedFormat.m_dataFormat != AE_FMT_RAW)
-      buffer = samples->ForPcmWrite(m_pcmGeneration.load(std::memory_order_acquire),
-                                    keeps ? &m_pcmHistory : nullptr).data;
     written = m_sink->AddPackets(buffer, maxFrames, totalFrames - frames);
-    uint8_t** const played = buffer;
-    // Always keep the original for a withdrawal or a different opening.
-    buffer = original;
     if (written == 0)
     {
       CThread::Sleep(
@@ -2332,17 +2247,9 @@ unsigned int CActiveAESink::OutputSamples(CSampleBuffer* samples)
       return 0;
     }
     if (keeps)
-    {
-      const size_t offset = static_cast<size_t>(totalFrames - frames) * m_sinkFormat.m_frameSize;
-      m_written.Add(buffer[0] + offset, written, own);
-      if (m_pcmHistory && !own)
-      {
-        if (m_pcmHistory->active->load(std::memory_order_acquire))
-          m_pcmHistory->tail.Add(played[0] + offset, written, false);
-        else
-          m_pcmHistory.reset();
-      }
-    }
+      m_written.Add(buffer[0] +
+                        static_cast<size_t>(totalFrames - frames) * m_sinkFormat.m_frameSize,
+                    written, own);
     frames -= written;
 
     m_sink->GetDelay(status);
