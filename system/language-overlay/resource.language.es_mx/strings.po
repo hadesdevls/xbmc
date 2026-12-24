@@ -1633,7 +1633,7 @@ msgstr "Tiempo que queda:"
 
 msgctxt "#66311"
 msgid "This PC has no network. Connect it to the one of your phone first."
-msgstr "Este PC no tiene red. Conéctalo antes a la misma que tu celular."
+msgstr "Esta PC no tiene red. Conéctala antes a la misma que tu celular."
 
 msgctxt "#66312"
 msgid "Guest"
@@ -2369,11 +2369,11 @@ msgstr "Este archivo no tiene filtros para las bocinas de esta salida."
 
 msgctxt "#66585"
 msgid "At {0} kHz it needs more than this PC can give, so the sound plays without it. Try a shorter filter."
-msgstr "A {0} kHz necesita más de lo que este PC puede dar, así que el sonido va sin ella. Prueba un filtro más corto."
+msgstr "A {0} kHz necesita más de lo que esta PC puede dar, así que el sonido va sin ella. Prueba un filtro más corto."
 
 msgctxt "#66586"
 msgid "It is now off, because this PC could not keep up with it. Try a shorter filter."
-msgstr "Se desactivó porque este PC no llegaba a tiempo. Prueba un filtro más corto."
+msgstr "Se desactivó porque esta PC no llegaba a tiempo. Prueba un filtro más corto."
 
 msgctxt "#66587"
 msgid "The sound stays in step with the picture"
@@ -2521,7 +2521,7 @@ msgstr "Esta pantalla no admite HDR10+, así que recibe la imagen HDR10 que la p
 
 msgctxt "#66636"
 msgid "This output of the PC does not send HDR10+, so the display gets the HDR10 picture that the film also carries."
-msgstr "Esta salida del PC no envía HDR10+, así que la pantalla recibe la imagen HDR10 que la película también lleva."
+msgstr "Esta salida de la PC no envía HDR10+, así que la pantalla recibe la imagen HDR10 que la película también lleva."
 
 msgctxt "#66637"
 msgid "HDR10+ is off on DisplayPort outputs, the one behind the HDMI port of many mini PCs included: the display gets HDR10."
@@ -2661,7 +2661,7 @@ msgstr "Ecualizador, sala y bocinas"
 
 msgctxt "#66701"
 msgid "Tune the sound to your speakers and your room: filters, room correction, and the size, level and distance of each speaker. It works on the sound that this PC decodes. Passthrough audio reaches your receiver unchanged."
-msgstr "Adapta el sonido a tus bocinas y a tu sala: filtros, corrección de sala, y el tamaño, el nivel y la distancia de cada bocina. Actúa sobre el sonido que decodifica este PC. El audio en paso directo llega a tu receptor sin cambios."
+msgstr "Adapta el sonido a tus bocinas y a tu sala: filtros, corrección de sala, y el tamaño, el nivel y la distancia de cada bocina. Actúa sobre el sonido que decodifica esta PC. El audio en paso directo llega a tu receptor sin cambios."
 
 msgctxt "#66702"
 msgid "Filters for each speaker, from a text file"
@@ -2681,7 +2681,7 @@ msgstr "¿Cuándo funciona esto?"
 
 msgctxt "#66706"
 msgid "It works on the sound that this PC decodes: music, TV, and films too when passthrough is off. Dolby and DTS sound in passthrough goes to your receiver as it is. To use this with every film, turn off \"{0}\" in these settings. Dolby Atmos and DTS:X then play as surround sound, without their height effects."
-msgstr "Actúa sobre el sonido que decodifica este PC: la música, la televisión, y también las películas cuando el paso directo está desactivado. El sonido Dolby y DTS en paso directo va a tu receptor tal cual. Para usar esto con todas las películas, desactiva «{0}» en estos ajustes. Dolby Atmos y DTS:X suenan entonces como sonido envolvente, sin sus efectos de altura."
+msgstr "Actúa sobre el sonido que decodifica esta PC: la música, la televisión, y también las películas cuando el paso directo está desactivado. El sonido Dolby y DTS en paso directo va a tu receptor tal cual. Para usar esto con todas las películas, desactiva «{0}» en estos ajustes. Dolby Atmos y DTS:X suenan entonces como sonido envolvente, sin sus efectos de altura."
 
 msgctxt "#66707"
 msgid "What plays now is in passthrough, so none of this changes it."
@@ -3621,7 +3621,7 @@ msgstr "Subir el reloj de la tarjeta gráfica cuando un video se retrasa"
 
 msgctxt "#66951"
 msgid "Only for AMD graphics. Some of them, above all those that are part of the processor, stay at a low clock while a demanding video plays, and pictures are lost. When Hades measures that, it raises the clock for that video, checks that it helps, and undoes it if it does not. The clock goes back to what it was when the video ends or is paused. The pictures are the same; the PC uses more power meanwhile. Nothing changes for a video that plays well."
-msgstr "Solo para gráficas de AMD. Algunas, sobre todo las que forman parte del procesador, se quedan con el reloj bajo mientras se reproduce un video exigente, y se pierden imágenes. Cuando Hades lo mide, sube el reloj para ese video, comprueba que ayuda y lo deshace si no es así. El reloj vuelve a lo que era cuando el video termina o se pone en pausa. Las imágenes son las mismas; mientras tanto, el PC gasta más energía. Nada cambia para un video que se reproduce bien."
+msgstr "Solo para gráficas de AMD. Algunas, sobre todo las que forman parte del procesador, se quedan con el reloj bajo mientras se reproduce un video exigente, y se pierden imágenes. Cuando Hades lo mide, sube el reloj para ese video, comprueba que ayuda y lo deshace si no es así. El reloj vuelve a lo que era cuando el video termina o se pone en pausa. Las imágenes son las mismas; mientras tanto, la PC gasta más energía. Nada cambia para un video que se reproduce bien."
 
 #. Hades: the player information, a 3D video of two views (second_view, draw)
 msgctxt "#66952"

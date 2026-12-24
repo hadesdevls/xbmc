@@ -6017,7 +6017,7 @@ msgstr "Tiempo que queda:"
 
 msgctxt "#66311"
 msgid "This PC has no network. Connect it to the one of your phone first."
-msgstr "Este PC no tiene red. Conectalo antes a la misma que tu celular."
+msgstr "Esta PC no tiene red. Conectala antes a la misma que tu celular."
 
 msgctxt "#66312"
 msgid "Guest"
@@ -6753,11 +6753,11 @@ msgstr "Este archivo no tiene filtros para los parlantes de esta salida."
 
 msgctxt "#66585"
 msgid "At {0} kHz it needs more than this PC can give, so the sound plays without it. Try a shorter filter."
-msgstr "A {0} kHz necesita más de lo que este PC puede dar, así que el sonido va sin ella. Probá un filtro más corto."
+msgstr "A {0} kHz necesita más de lo que esta PC puede dar, así que el sonido va sin ella. Probá un filtro más corto."
 
 msgctxt "#66586"
 msgid "It is now off, because this PC could not keep up with it. Try a shorter filter."
-msgstr "Se desactivó porque este PC no llegaba a tiempo. Probá un filtro más corto."
+msgstr "Se desactivó porque esta PC no llegaba a tiempo. Probá un filtro más corto."
 
 msgctxt "#66587"
 msgid "The sound stays in step with the picture"
@@ -6781,7 +6781,7 @@ msgstr "Para una pantalla o una conexión que tiene Dolby Vision pero ningún mo
 
 msgctxt "#66592"
 msgid "A Dolby Vision test pattern will play at 1080p for a few seconds.[CR][CR]If you see it with its colours right, choose Yes when asked. If the screen stays dark or the colours look wrong, do nothing: everything goes back by itself."
-msgstr "Se va a reproducir una carta de prueba en Dolby Vision a 1080p durante unos segundos.[CR][CR]Si la ves con sus colores bien, elige Sí cuando se te pregunte. Si la pantalla se queda oscura o los colores se ven mal, no hagas nada: todo vuelve solo."
+msgstr "Se va a reproducir una carta de prueba en Dolby Vision a 1080p durante unos segundos.[CR][CR]Si la ves con sus colores bien, elegí Sí cuando se te pregunte. Si la pantalla se queda oscura o los colores se ven mal, no hagas nada: todo vuelve solo."
 
 msgctxt "#66593"
 msgid "Setting up Dolby Vision at 1080p. The screen may go dark for a moment: the picture comes back by itself."
@@ -6805,7 +6805,7 @@ msgstr "Esta entrada de la tele no ofrece ahora Dolby Vision estándar, que es e
 
 msgctxt "#66598"
 msgid "There is no 1080p mode to use now. If the whitelist (Settings > System > Display) has modes chosen, add the 1080p ones to it and turn this on again."
-msgstr "Ahora no hay ningún modo 1080p que usar. Si la lista blanca (Ajustes > Sistema > Pantalla) tiene modos elegidos, agrega los de 1080p y activa esto otra vez."
+msgstr "Ahora no hay ningún modo 1080p que usar. Si la lista blanca (Ajustes > Sistema > Pantalla) tiene modos elegidos, agregá los de 1080p y activá esto otra vez."
 
 msgctxt "#66599"
 msgid "Dolby Vision at 1080p did not go out this time (the player information says: {0}). Everything is as before, and the log says more."
@@ -6821,7 +6821,7 @@ msgstr "Para una tele que admite HDR10+ y está conectada con un adaptador, un c
 
 msgctxt "#66602"
 msgid "An HDR10+ test pattern will play for a few seconds.[CR][CR]If you see it with its colours right, choose Yes when asked. If the screen stays dark or the colours look wrong, do nothing: everything goes back by itself."
-msgstr "Se va a reproducir una carta de prueba en HDR10+ durante unos segundos.[CR][CR]Si la ves con sus colores bien, elige Sí cuando se te pregunte. Si la pantalla se queda oscura o los colores se ven mal, no hagas nada: todo vuelve solo."
+msgstr "Se va a reproducir una carta de prueba en HDR10+ durante unos segundos.[CR][CR]Si la ves con sus colores bien, elegí Sí cuando se te pregunte. Si la pantalla se queda oscura o los colores se ven mal, no hagas nada: todo vuelve solo."
 
 msgctxt "#66603"
 msgid "Setting up HDR10+. The screen may go dark for a moment: the picture comes back by itself."
@@ -6853,7 +6853,7 @@ msgstr "Tu pantalla dice que tiene Dolby Vision, en una forma que LibreELEC Hade
 
 msgctxt "#66610"
 msgid "A Dolby Vision test pattern will play on this display for a few seconds.[CR][CR]If you see it with its colours right, choose Yes when asked. If the screen stays dark or the colours look wrong, do nothing: everything goes back by itself."
-msgstr "Se va a reproducir una carta de prueba en Dolby Vision en esta pantalla durante unos segundos.[CR][CR]Si la ves con sus colores bien, elige Sí cuando se te pregunte. Si la pantalla se queda oscura o los colores se ven mal, no hagas nada: todo vuelve solo."
+msgstr "Se va a reproducir una carta de prueba en Dolby Vision en esta pantalla durante unos segundos.[CR][CR]Si la ves con sus colores bien, elegí Sí cuando se te pregunte. Si la pantalla se queda oscura o los colores se ven mal, no hagas nada: todo vuelve solo."
 
 msgctxt "#66611"
 msgid "Setting up Dolby Vision. The screen may go dark for a moment: the picture comes back by itself."
@@ -6877,7 +6877,7 @@ msgstr "No hay nada que probar ahora: esta pantalla ya recibe el Dolby Vision qu
 
 msgctxt "#66616"
 msgid "It works. Do you want to save a short report, so that a later version of LibreELEC Hades can know displays like yours by itself?[CR][CR]It says the maker and the model of the display, what the display declares of Dolby Vision, your graphics driver and that you saw the pattern. It has no serial number and nothing about you. Nothing is sent: it is a file that you see next, and you decide whether to share it."
-msgstr "Funciona. ¿Quieres guardar un informe corto, para que una versión posterior de LibreELEC Hades conozca por sí sola las pantallas como la tuya?[CR][CR]Dice la marca y el modelo de la pantalla, lo que ella declara de Dolby Vision, tu controlador gráfico y que viste la carta. No lleva número de serie ni nada sobre ti. No se envía nada: es un archivo que ves a continuación, y tú decides si lo compartes."
+msgstr "Funciona. ¿Querés guardar un informe corto, para que una versión posterior de LibreELEC Hades conozca por sí sola las pantallas como la tuya?[CR][CR]Dice la marca y el modelo de la pantalla, lo que ella declara de Dolby Vision, tu controlador gráfico y que viste la carta. No lleva número de serie ni nada sobre vos. No se envía nada: es un archivo que ves a continuación, y vos decidís si lo compartes."
 
 msgctxt "#66630"
 msgid "It is still in use and was not removed"
@@ -6905,7 +6905,7 @@ msgstr "Esta pantalla no admite HDR10+, así que recibe la imagen HDR10 que la p
 
 msgctxt "#66636"
 msgid "This output of the PC does not send HDR10+, so the display gets the HDR10 picture that the film also carries."
-msgstr "Esta salida del PC no envía HDR10+, así que la pantalla recibe la imagen HDR10 que la película también lleva."
+msgstr "Esta salida de la PC no envía HDR10+, así que la pantalla recibe la imagen HDR10 que la película también lleva."
 
 msgctxt "#66637"
 msgid "HDR10+ is off on DisplayPort outputs, the one behind the HDMI port of many mini PCs included: the display gets HDR10."
@@ -7045,7 +7045,7 @@ msgstr "Ecualizador, sala y parlantes"
 
 msgctxt "#66701"
 msgid "Tune the sound to your speakers and your room: filters, room correction, and the size, level and distance of each speaker. It works on the sound that this PC decodes. Passthrough audio reaches your receiver unchanged."
-msgstr "Adaptá el sonido a tus parlantes y a tu sala: filtros, corrección de sala, y el tamaño, el nivel y la distancia de cada parlante. Actúa sobre el sonido que decodifica este PC. El audio en paso directo llega a tu receptor sin cambios."
+msgstr "Adaptá el sonido a tus parlantes y a tu sala: filtros, corrección de sala, y el tamaño, el nivel y la distancia de cada parlante. Actúa sobre el sonido que decodifica esta PC. El audio en paso directo llega a tu receptor sin cambios."
 
 msgctxt "#66702"
 msgid "Filters for each speaker, from a text file"
@@ -7065,7 +7065,7 @@ msgstr "¿Cuándo funciona esto?"
 
 msgctxt "#66706"
 msgid "It works on the sound that this PC decodes: music, TV, and films too when passthrough is off. Dolby and DTS sound in passthrough goes to your receiver as it is. To use this with every film, turn off \"{0}\" in these settings. Dolby Atmos and DTS:X then play as surround sound, without their height effects."
-msgstr "Actúa sobre el sonido que decodifica este PC: la música, la televisión, y también las películas cuando el paso directo está desactivado. El sonido Dolby y DTS en paso directo va a tu receptor tal cual. Para usar esto con todas las películas, desactivá «{0}» en estos ajustes. Dolby Atmos y DTS:X suenan entonces como sonido envolvente, sin sus efectos de altura."
+msgstr "Actúa sobre el sonido que decodifica esta PC: la música, la televisión, y también las películas cuando el paso directo está desactivado. El sonido Dolby y DTS en paso directo va a tu receptor tal cual. Para usar esto con todas las películas, desactivá «{0}» en estos ajustes. Dolby Atmos y DTS:X suenan entonces como sonido envolvente, sin sus efectos de altura."
 
 msgctxt "#66707"
 msgid "What plays now is in passthrough, so none of this changes it."
@@ -8005,7 +8005,7 @@ msgstr "Subir el reloj de la tarjeta gráfica cuando un video se retrasa"
 
 msgctxt "#66951"
 msgid "Only for AMD graphics. Some of them, above all those that are part of the processor, stay at a low clock while a demanding video plays, and pictures are lost. When Hades measures that, it raises the clock for that video, checks that it helps, and undoes it if it does not. The clock goes back to what it was when the video ends or is paused. The pictures are the same; the PC uses more power meanwhile. Nothing changes for a video that plays well."
-msgstr "Solo para gráficas de AMD. Algunas, sobre todo las que forman parte del procesador, se quedan con el reloj bajo mientras se reproduce un video exigente, y se pierden imágenes. Cuando Hades lo mide, sube el reloj para ese video, comprueba que ayuda y lo deshace si no es así. El reloj vuelve a lo que era cuando el video termina o se pone en pausa. Las imágenes son las mismas; mientras tanto, el PC gasta más energía. Nada cambia para un video que se reproduce bien."
+msgstr "Solo para gráficas de AMD. Algunas, sobre todo las que forman parte del procesador, se quedan con el reloj bajo mientras se reproduce un video exigente, y se pierden imágenes. Cuando Hades lo mide, sube el reloj para ese video, comprueba que ayuda y lo deshace si no es así. El reloj vuelve a lo que era cuando el video termina o se pone en pausa. Las imágenes son las mismas; mientras tanto, la PC gasta más energía. Nada cambia para un video que se reproduce bien."
 
 #. Hades: the player information, a 3D video of two views (second_view, draw)
 msgctxt "#66952"
@@ -8322,7 +8322,7 @@ msgstr "Algunas películas 3D están hechas en Dolby Vision, por ejemplo las de 
 
 msgctxt "#67102"
 msgid "A test pattern will play for a few seconds in Dolby Vision, coded as these films are.[CR][CR]If you see it with its colours right, choose Yes when asked. If the screen stays dark or the colours look wrong, do nothing: everything goes back by itself."
-msgstr "Se va a reproducir durante unos segundos una carta de prueba en Dolby Vision, codificada como estas películas.[CR][CR]Si la ves con sus colores bien, elige Sí cuando se te pregunte. Si la pantalla se queda oscura o los colores se ven mal, no hagas nada: todo vuelve solo."
+msgstr "Se va a reproducir durante unos segundos una carta de prueba en Dolby Vision, codificada como estas películas.[CR][CR]Si la ves con sus colores bien, elegí Sí cuando se te pregunte. Si la pantalla se queda oscura o los colores se ven mal, no hagas nada: todo vuelve solo."
 
 msgctxt "#67103"
 msgid "Do you see the test pattern, with its colours right? If your TV shows the kind of signal, it should say Dolby Vision.[CR]Yes sends 3D films shown in 2D as Dolby Vision to this display. Without an answer, everything goes back in 15 seconds."

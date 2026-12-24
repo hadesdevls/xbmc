@@ -3846,7 +3846,7 @@ msgstr "Color profundo a través de un adaptador DisplayPort pasivo"
 #. Hades, help of setting "videoscreen.hadespassivedeep"; the core string #63153
 msgctxt "#57803"
 msgid "AMD graphics through a passive DisplayPort to HDMI adaptor (DP++) only. Off (the default): a video of more than 8 bits per colour goes out at 8 bits, with the dithering of the driver, as the menus and 8-bit videos do: deep colour through such adaptors left some displays without a picture. On: it goes out at the deepest colour that the display and the adaptor declare. HDR is not changed. Where \"Maximum bit depth\" has a value, that value decides. Applies with the next change of mode or the next video."
-msgstr "Solo gráficos AMD a través de un adaptador pasivo de DisplayPort a HDMI (DP++). Desactivado (lo predeterminado): un vídeo de más de 8 bits por color sale a 8 bits, con el difuminado del controlador, como los menús y los vídeos de 8 bits: el color profundo a través de esos adaptadores dejó algunas pantallas sin imagen. Activado: sale con el color más profundo que declaran la pantalla y el adaptador. El HDR no cambia. Donde \"Profundidad máxima de bits\" tiene un valor, decide ese valor. Se aplica con el siguiente cambio de modo o el siguiente vídeo."
+msgstr "Solo gráficos AMD a través de un adaptador pasivo de DisplayPort a HDMI (DP++). Desactivado (lo predeterminado): un video de más de 8 bits por color sale a 8 bits, con el difuminado del controlador, como los menús y los videos de 8 bits: el color profundo a través de esos adaptadores dejó algunas pantallas sin imagen. Activado: sale con el color más profundo que declaran la pantalla y el adaptador. El HDR no cambia. Donde \"Profundidad máxima de bits\" tiene un valor, decide ese valor. Se aplica con el siguiente cambio de modo o el siguiente video."
 
 #: system/settings/settings.xml
 #. Hades, label of setting "network.hadesminimaluseragent"; the core string #63154
@@ -4193,7 +4193,7 @@ msgstr "Mantener encendida la pantalla de la salida de audio"
 #. Hades: help of setting "audiooutput.hadeslightforsound" (core #61853)
 msgctxt "#52953"
 msgid "The audio output chosen above keeps its sound while its device is there, also on another output than the picture, such as an AV receiver on its own HDMI output: that output is kept on, black, for its sound. Otherwise Hades lights only the display that shows the picture (System > Display > Monitor), and the sound goes to the audio output of that display, whatever number that output has today. Turn this on to keep the chosen output, and its display on, also while its device is off or not there: if it was off, it comes on with the next video that changes the display mode. Off by default."
-msgstr "La salida de audio elegida arriba conserva su sonido mientras su aparato esté conectado, también en una salida distinta de la de la imagen, como un receptor AV en su propia salida HDMI: esa salida se mantiene encendida, en negro, para su sonido. Si no, Hades enciende solo la pantalla que muestra la imagen (Sistema > Pantalla > Monitor), y el sonido va a la salida de audio de esa pantalla, tenga hoy el número que tenga. Actívalo para mantener la salida elegida, y su pantalla encendida, también mientras su aparato esté apagado o no esté conectado: si estaba apagada, se enciende con el siguiente vídeo que cambie el modo de pantalla. Desactivado por defecto."
+msgstr "La salida de audio elegida arriba conserva su sonido mientras su aparato esté conectado, también en una salida distinta de la de la imagen, como un receptor AV en su propia salida HDMI: esa salida se mantiene encendida, en negro, para su sonido. Si no, Hades enciende solo la pantalla que muestra la imagen (Sistema > Pantalla > Monitor), y el sonido va a la salida de audio de esa pantalla, tenga hoy el número que tenga. Actívalo para mantener la salida elegida, y su pantalla encendida, también mientras su aparato esté apagado o no esté conectado: si estaba apagada, se enciende con el siguiente video que cambie el modo de pantalla. Desactivado por defecto."
 
 #: system/settings/settings.xml
 #. Hades: label of setting "videoscreen.hadeshdrgmp" (core #61090)
@@ -8523,7 +8523,7 @@ msgstr "Menús SDR en BT.2020"
 #. Hades: display settings and playback information
 msgctxt "#64565"
 msgid "Use this if your display expects SDR in BT.2020. Hades converts the menu colors when the display and the driver support BT.2020 RGB. Turn off Dolby Vision and HDR10 for the menus first. Video and its controls keep their own settings."
-msgstr "Actívalo si la pantalla espera SDR en BT.2020. Hades convierte los colores del menú si la pantalla y el controlador admiten BT.2020 RGB. Desactiva primero Dolby Vision y HDR10 para los menús. El vídeo y sus controles mantienen sus propios ajustes."
+msgstr "Actívalo si la pantalla espera SDR en BT.2020. Hades convierte los colores del menú si la pantalla y el controlador admiten BT.2020 RGB. Desactiva primero Dolby Vision y HDR10 para los menús. El video y sus controles mantienen sus propios ajustes."
 
 #. Hades: display settings and playback information
 msgctxt "#64566"
@@ -8588,7 +8588,7 @@ msgstr "Curva de los metadatos HDR10+"
 #. Hades: display settings and playback information
 msgctxt "#64578"
 msgid "Curve (video)"
-msgstr "Curva (vídeo)"
+msgstr "Curva (video)"
 
 #. Hades: display settings and playback information
 msgctxt "#64579"
