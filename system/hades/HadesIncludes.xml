@@ -221,6 +221,10 @@
 		<value condition="!String.IsEmpty(Window(Home).Property(hades.audio.srcbits))">$INFO[Window(Home).Property(hades.audio.srcbits),, bits]$INFO[Window(Home).Property(hades.audio.srcrate),$COMMA , kHz]</value>
 		<value>$INFO[Window(Home).Property(hades.audio.srcrate),, kHz]</value>
 	</variable>
+	<variable name="HadesLiveBitrateVar">
+		<value condition="Player.HasVideo">$INFO[Player.Process(videolivebitrate),$LOCALIZE[291] ]$INFO[Player.Process(audiolivebitrate),  $LOCALIZE[292] ]</value>
+		<value>$INFO[Player.Process(audiolivebitrate),$LOCALIZE[292] ]</value>
+	</variable>
 	<variable name="HadesOutAdaptVar">
 		<value condition="String.IsEqual(Window(Home).Property(hades.out.adapt),brighter)">$ADDON[skin.estuary 52282]$INFO[Window(Home).Property(hades.out.adaptpeaks), (, nits)]</value>
 		<value condition="String.IsEqual(Window(Home).Property(hades.out.adapt),always)">$ADDON[skin.estuary 52283]$INFO[Window(Home).Property(hades.out.adaptpeaks), (, nits)]</value>

@@ -9473,7 +9473,7 @@
 						<orientation>vertical</orientation>
 						<itemgap>0</itemgap>
 						<usecontrolcoords>true</usecontrolcoords>
-						<visible>!String.IsEmpty(Player.Process(videolivebitrate))</visible>
+						<visible>[Player.HasVideo + !String.IsEmpty(Player.Process(videolivebitrate))] | [!Player.HasVideo + !String.IsEmpty(Player.Process(audiolivebitrate))]</visible>
 						<control type="group">
 							<left>0</left>
 							<top>0</top>
@@ -9503,7 +9503,7 @@
 							<align>right</align>
 							<font>font10</font>
 							<textcolor>FFEEF1F6</textcolor>
-							<label>$INFO[Player.Process(videolivebitrate),$LOCALIZE[291] ]$INFO[Player.Process(audiolivebitrate),  $LOCALIZE[292] ]</label>
+							<label>$VAR[HadesLiveBitrateVar]</label>
 						</control>
 						<control type="image">
 							<left>0</left>
