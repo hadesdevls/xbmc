@@ -137,6 +137,13 @@ public:
   {
     return m_req ? m_req->Value(object, name) : std::nullopt;
   }
+  //! Hades: the vendor InfoFrames that nvidia-drm refuses a mode of a 3D layout with, emptied by \p add
+  //! in the request it adds to where that request would carry one (STEREO::EmptiedWithMode()): with
+  //! the commit of \p mode (CWinSystemGbm::PrepareStereoInfoFrame()) and in its tests
+  //! (AskFramePacked()), by this one decision (issue #33). The names of those it emptied.
+  std::vector<const char*> AddLayoutModeInfoFramesOff(
+      const drmModeModeInfo& mode,
+      const std::function<bool(CDRMObject*, const char*, uint64_t)>& add) const;
   //! Hades: the last commit did not go out as it was asked: the driver refused it, or its test
   //! (the frame then went out with the request before it), or there was no framebuffer
   bool LastCommitRefused() const { return m_lastCommitRefused; }
