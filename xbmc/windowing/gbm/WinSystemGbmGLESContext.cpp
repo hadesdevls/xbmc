@@ -3920,12 +3920,12 @@ bool DVBRIDGE::WantsConversion(const VideoPicture* picture, int toneMapMethod)
   return window && picture && picture->doviConvert && !picture->doviBaseRefused &&
          picture->hdrType == StreamHdrType::HDR_TYPE_DOLBYVISION &&
          !(picture->iFlags & DVP_FLAG_INTERLACED) &&
-         (picture->stereoMode.empty() ||
+         (!KODI::UTILS::STEREO3D::IsStereo(picture->stereoMode) ||
           window->StereoPictureTaken(*picture, !picture->doviBaseIsPicture)) &&
          (picture->doviConvertSdr
               ? (window->SupportsDVConversionToSdr() ||
                  ((picture->hdrAsSdrChosen ||
-                   (!picture->stereoMode.empty() &&
+                   (KODI::UTILS::STEREO3D::IsStereo(picture->stereoMode) &&
                     KODI::UTILS::STEREO3D::ChoosesSdr(window->Stereo3DChoice()))) &&
                   window->DVConversionToSdrChosen())) &&
                     SdrConversionHolds(picture->doviBaseIsPicture,
@@ -3960,7 +3960,8 @@ bool DVBRIDGE::WantsPlainMapping(const VideoPicture* picture, int toneMapMethod)
       picture->color_primaries == AVCOL_PRI_BT2020, picture->color_space == AVCOL_SPC_BT2020_NCL,
       peak, (picture->iFlags & DVP_FLAG_INTERLACED) != 0,
       // (Hades: a picture of a 3D video where the bridge draws it a view at a time: StereoPictureTaken())
-      !picture->stereoMode.empty() && !window->StereoPictureTaken(*picture, false));
+      KODI::UTILS::STEREO3D::IsStereo(picture->stereoMode) &&
+          !window->StereoPictureTaken(*picture, false));
 }
 
 bool DVBRIDGE::WantsHdr10Adapt(const VideoPicture* picture)
@@ -4008,8 +4009,7 @@ bool CWinSystemGbmGLESContext::HdrAsSdr(const VideoPicture& picture) const
   const int setting = m_hdrAsSdr.load(std::memory_order_relaxed);
   // Hades: a picture of a 3D video, on an output that takes its HDR: as the choice for 3D video says
   // (videoscreen.hades3dcolour), over "Play HDR videos as SDR"; Automatic leaves it to that setting
-  if ((pq || hlg) && !picture.stereoMode.empty() && picture.stereoMode != "mono" &&
-      HdrAsSdrChoosable())
+  if ((pq || hlg) && KODI::UTILS::STEREO3D::IsStereo(picture.stereoMode) && HdrAsSdrChoosable())
   {
     namespace S = KODI::UTILS::STEREO3D;
     const S::Choice choice = Stereo3DChoice();
@@ -4070,7 +4070,7 @@ HDR10_ADAPT::CState::Snapshot CWinSystemGbmGLESContext::Hdr10AdaptDecide(const V
     p.bt2020 = picture.color_primaries == AVCOL_PRI_BT2020;
     p.ncl = picture.color_space == AVCOL_SPC_BT2020_NCL;
     p.interlaced = (picture.iFlags & DVP_FLAG_INTERLACED) != 0;
-    p.stereo = !picture.stereoMode.empty();
+    p.stereo = KODI::UTILS::STEREO3D::IsStereo(picture.stereoMode);
     p.mdl = picture.hasDisplayMetadata && picture.displayMetadata.has_luminance &&
                     picture.displayMetadata.max_luminance.den
                 ? av_q2d(picture.displayMetadata.max_luminance)
