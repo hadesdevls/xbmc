@@ -198,6 +198,44 @@ constexpr bool OfAFilm(Item item)
   return item > Item::MODE && item < Item::INPUT_LEVEL;
 }
 
+//! Where an item is among the controls, at the TV and in a page
+enum class Part : uint8_t
+{
+  LIGHT,
+  PICTURE,
+  MORE, //!< ... of the picture, for who looks for it: the advanced ones
+  LENS,
+  AID, //!< what only helps to place the lens: with the lens by hand
+};
+constexpr Part PartOf(Item item)
+{
+  switch (item)
+  {
+    case Item::LIGHT:
+    case Item::LASER:
+    case Item::DYNAMIC:
+    case Item::APERTURE:
+    case Item::BLACK:
+    case Item::CLEAR_BLACK:
+      return Part::LIGHT;
+    case Item::MODE:
+    case Item::GAMMA:
+    case Item::TEMPERATURE:
+    case Item::PROFILE:
+    case Item::HDR_LEVEL:
+    case Item::ESHIFT:
+      return Part::PICTURE;
+    case Item::MASK:
+    case Item::ANAMORPHIC:
+      return Part::LENS;
+    case Item::LENS_LOCK:
+    case Item::PATTERN:
+      return Part::AID;
+    default:
+      return Part::MORE;
+  }
+}
+
 //! The words of the lists that have a translation; the other names are the projector's own, as its menu shows them
 enum class Term : uint8_t
 {
@@ -582,6 +620,12 @@ inline const Value* ValueOf(const Row& row, uint16_t model, std::string_view cod
   return nullptr;
 }
 
+//! Off and on, and nothing else, in that order
+inline bool IsSwitch(const Row& row)
+{
+  return row.values.size() == 2 && row.values[0].term == Term::OFF && row.values[1].term == Term::ON;
+}
+
 //! The lens memories that the documents give the model: [A] p. 39, 4-59; [B] p. 41, 4-59; [C] p. 33, 3-49;
 //! [D] p. 38, 4-61
 inline int MemoriesOf(Brand brand, uint16_t model)
@@ -614,6 +658,12 @@ inline std::optional<int> NumberOf(Brand brand, std::string_view text)
     number = number * (hexadecimal ? 16 : 10) + digit;
   }
   return hexadecimal && number > 0x7FFF ? number - 0x10000 : number;
+}
+
+//! ... and a number as that brand writes it
+inline std::string NumberText(Brand brand, int number)
+{
+  return brand == Brand::JVC ? NumberText(number) : std::to_string(number);
 }
 
 //! Whether the item of that model can be set to it: what is not in its list goes to no projector

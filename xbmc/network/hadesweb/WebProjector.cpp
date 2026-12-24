@@ -51,6 +51,24 @@ const char* PowerId(Power power)
   return "";
 }
 
+const char* PartId(Part part)
+{
+  switch (part)
+  {
+    case Part::LIGHT:
+      return "light";
+    case Part::PICTURE:
+      return "picture";
+    case Part::LENS:
+      return "lens";
+    case Part::AID:
+      return "aid";
+    case Part::MORE:
+      break;
+  }
+  return "more";
+}
+
 CVariant Pair(CVariant first, CVariant second)
 {
   CVariant pair(CVariant::VariantTypeArray);
@@ -80,12 +98,13 @@ CVariant Values(Item item, const CPanel::Told& told)
   return values;
 }
 
-//! What there is of an item: its name, what it can be, or between which numbers
+//! What there is of an item: its name, where it goes, what it can be, or between which numbers
 CVariant ItemTold(Item item, const CPanel::Told& told)
 {
   CVariant one(CVariant::VariantTypeObject);
   one["id"] = IdOf(item);
   one["n"] = ItemText(item);
+  one["at"] = PartId(PartOf(item));
   const Row* row = item == Item::MODE ? nullptr : RowOf(item, told.is);
   if (row && row->form == Form::NUMBER)
   {
@@ -95,7 +114,7 @@ CVariant ItemTold(Item item, const CPanel::Told& told)
   else
     one["values"] = Values(item, told);
   // (off and on, and nothing else: which is which)
-  if (row && row->values.size() == 2 && row->values[0].term == Term::OFF && row->values[1].term == Term::ON)
+  if (row && IsSwitch(*row))
     one["sw"] = Pair(row->values[0].code, row->values[1].code);
   return one;
 }
@@ -254,7 +273,7 @@ std::string Coded(Item item, uint16_t model, Brand brand, const std::string& tex
   if (!row || row->form != Form::NUMBER || text.empty())
     return text;
   const int number = NumberIn(text);
-  return number < 0 ? "" : brand == Brand::JVC ? NumberText(number) : std::to_string(number);
+  return number < 0 ? "" : NumberText(brand, number);
 }
 
 void Put(const Ask& ask, const CAnswer& answer)
