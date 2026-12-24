@@ -840,9 +840,13 @@ void CGUIDialogHadesScopes::Words()
   Set("hades.scopes.limit", limit);
   Set("hades.scopes.lost", lost);
   Set("hades.scopes.painted", m_paint && measured && !limit.empty() ? "yes" : "");
-  Set("hades.scopes.pill", m_paint && measured ? (limit.empty()   ? Text(60780)
-                                                  : lost.empty() ? limit
-                                                                 : limit + "   [COLOR FFFFDEB3]·[/COLOR]   " + lost)
+  // (the views that have no room for the sentence: why nothing is measured, here)
+  const bool untold = (m_view == View::ALL || m_size == Size::SMALL) && (!measured || s.late);
+  Set("hades.scopes.pill", m_paint && measured
+                               ? (limit.empty()  ? Text(60780)
+                                  : lost.empty() ? limit
+                                                 : limit + "   [COLOR FFFFDEB3]·[/COLOR]   " + lost)
+                           : untold                               ? Sentence()
                            : m_hintUntil && m_size != Size::SMALL ? Text(67233)
                                                                   : std::string());
   std::string shares, cuts;
