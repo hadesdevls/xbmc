@@ -21,6 +21,8 @@
 
 class CFileItem; typedef std::shared_ptr<CFileItem> CFileItemPtr;
 
+#include <chrono>
+#include <cstdint>
 #include <limits.h>
 #include <map>
 #include <vector>
@@ -38,6 +40,12 @@ enum RenderOrder {
 class TiXmlElement;
 class CXBMCTinyXML;
 class CVariant;
+
+namespace KODI::UTILS::PLAYERINFO
+{
+class CReaders;
+struct ScopedRequest;
+}
 
 class COrigin
 {
@@ -192,6 +200,16 @@ public:
    */
   void ClearProperties();
 
+  //! Hades: independent requests for playback details on the Home window.
+  std::shared_ptr<const KODI::UTILS::PLAYERINFO::ScopedRequest> PlayerInfoLifetime() const;
+  std::shared_ptr<const KODI::UTILS::PLAYERINFO::ScopedRequest> AcquirePlayerInfo();
+  void SetPlayerInfoRequest(const std::string& key, bool enable);
+  std::string GetPlayerInfoRequest(const std::string& key);
+  bool PlayerInfoRequested(std::chrono::steady_clock::time_point now);
+  uint64_t PlayerInfoEpoch() const;
+  uint64_t BeginPlayerInfo();
+  void FinishPlayerInfo(uint64_t epoch);
+
   /*! \brief Retrieve names of all properties of this window
    \return the property names
    */
@@ -305,6 +323,7 @@ private:
   //! Hades: the passes of this window, which tell a control that it was not on screen in between
   KODI::GUILIB::CGUIProcessPass::CWindow m_passes;
   std::map<std::string, CVariant, icompare> m_mapProperties;
+  std::unique_ptr<KODI::UTILS::PLAYERINFO::CReaders> m_playerInfoReaders;
   std::map<INFO::InfoPtr, bool> m_xmlIncludeConditions; ///< \brief used to store conditions used to resolve includes for this window
 };
 

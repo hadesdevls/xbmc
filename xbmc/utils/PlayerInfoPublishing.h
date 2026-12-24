@@ -8,14 +8,150 @@
 
 #pragma once
 
+#include <atomic>
 #include <chrono>
+#include <cstdint>
+#include <map>
+#include <memory>
+#include <string>
+#include <string_view>
 
 namespace KODI::UTILS::PLAYERINFO
 {
 
-//! The property of the Home window that "Check this setup" (the LibreELEC settings add-on) sets to
-//! "1" while it plays its clips, and takes away when it is done
+//! The legacy request for playback details on the Home window.
 constexpr const char* CHECK_RUNNING_PROPERTY = "hades.check.running";
+
+//! The original check flag stays available for existing clients. A Python
+//! Window for Home can also hold a request for its own lifetime. Independent
+//! periodic clients renew their own name, normally once per second.
+constexpr const char* DETAIL_API = "hades.info.api";
+constexpr const char* SCOPED_REQUEST = "hades.info.request";
+constexpr const char* DETAIL_REVISION = "hades.info.revision";
+constexpr std::string_view DETAIL_PREFIX{"hades.info.request."};
+
+struct ScopedRequest
+{
+  mutable std::atomic<bool> valid{true};
+};
+
+//! Home owns the registry. The property lock protects its requests and revision.
+//! A proxy can still check its validity after Home has gone.
+class CReaders
+{
+public:
+  using Time = std::chrono::steady_clock::time_point;
+  static constexpr auto LIFETIME = std::chrono::seconds{3};
+  static constexpr std::size_t MAX_READERS = 16;
+  static constexpr std::size_t MAX_NAME = 64;
+
+  ~CReaders()
+  {
+    m_lifetime->valid = false;
+    Invalidate();
+  }
+
+  std::shared_ptr<const ScopedRequest> Lifetime() const { return m_lifetime; }
+
+  std::shared_ptr<const ScopedRequest> Acquire()
+  {
+    auto request = m_request.lock();
+    if (!request)
+    {
+      request = std::make_shared<const ScopedRequest>();
+      m_request = request;
+    }
+    return request;
+  }
+
+  void Set(const std::string& key, bool enable, Time now)
+  {
+    if (!Valid(key))
+      return;
+    if (!enable)
+    {
+      m_named.erase(key);
+      return;
+    }
+    Expire(now);
+    if (m_named.size() < MAX_READERS || m_named.contains(key))
+      m_named[key] = now + LIFETIME;
+  }
+
+  bool Requested(Time now)
+  {
+    Expire(now);
+    return !m_named.empty() || !m_request.expired();
+  }
+
+  std::string Read(const std::string& key, Time now) const
+  {
+    if (key == DETAIL_REVISION)
+      return m_revision ? std::to_string(m_revision) : "";
+    if (!Valid(key))
+      return {};
+    const auto it = m_named.find(key);
+    return it != m_named.end() && now < it->second ? "1" : "";
+  }
+
+  void Clear()
+  {
+    Invalidate();
+    m_request.reset();
+    m_named.clear();
+    m_revision = 0;
+    m_epoch.store(Next(), std::memory_order_release);
+  }
+
+  uint64_t Epoch() const { return m_epoch.load(std::memory_order_acquire); }
+
+  //! A reader can compare the revision before and after reading the detail
+  //! fields. A cleared or replaced Home cannot finish an older publication.
+  uint64_t Begin()
+  {
+    m_revision = 0;
+    return Epoch();
+  }
+
+  void Finish(uint64_t epoch)
+  {
+    if (epoch == Epoch())
+      m_revision = Next();
+  }
+
+private:
+  static uint64_t Next()
+  {
+    static std::atomic<uint64_t> serial{0};
+    return serial.fetch_add(1, std::memory_order_relaxed) + 1;
+  }
+
+  static bool Valid(std::string_view key)
+  {
+    if (!key.starts_with(DETAIL_PREFIX))
+      return false;
+    key.remove_prefix(DETAIL_PREFIX.size());
+    return !key.empty() && key.size() <= MAX_NAME &&
+           key.find_first_not_of("abcdefghijklmnopqrstuvwxyz0123456789._-") == std::string_view::npos;
+  }
+
+  void Invalidate()
+  {
+    if (const auto request = m_request.lock())
+      request->valid = false;
+  }
+
+  void Expire(Time now)
+  {
+    std::erase_if(m_named, [now](const auto& entry) { return entry.second <= now; });
+  }
+
+  const std::shared_ptr<const ScopedRequest> m_lifetime{std::make_shared<const ScopedRequest>()};
+  std::weak_ptr<const ScopedRequest> m_request;
+  std::map<std::string, Time> m_named;
+  std::atomic<uint64_t> m_epoch{Next()};
+  uint64_t m_revision{0};
+};
 
 //! What of the player information is published at a frame: its values (the hades.out.*,
 //! hades.audio.*, hades.video.*, hades.play.* and hades.sum.* properties of the Home window), the

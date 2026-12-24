@@ -15,9 +15,17 @@
 
 #include <atomic>
 #include <limits.h>
+#include <memory>
 #include <mutex>
 #include <optional>
 #include <vector>
+
+#ifndef SWIG
+namespace KODI::UTILS::PLAYERINFO
+{
+struct ScopedRequest;
+}
+#endif
 
 namespace XBMCAddon
 {
@@ -191,6 +199,8 @@ namespace XBMCAddon
       bool isDisposed = false;
 #ifndef SWIG
       std::atomic<bool> m_callbacksReady{false};
+      std::shared_ptr<const KODI::UTILS::PLAYERINFO::ScopedRequest> m_homeLifetime;
+      std::shared_ptr<const KODI::UTILS::PLAYERINFO::ScopedRequest> m_playerInfoRequest;
 #endif
 
       void doAddControl(Control* pControl, CCriticalSection* gcontext, bool wait);

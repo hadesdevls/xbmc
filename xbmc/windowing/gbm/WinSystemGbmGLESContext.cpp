@@ -13556,6 +13556,16 @@ void CWinSystemGbmGLESContext::PublishDVInfo(bool force)
   CGUIWindow* home = gui ? gui->GetWindowManager().GetWindow(WINDOW_HOME) : nullptr;
   if (!home)
     return;
+  // A new or cleared Home has none of the values remembered by the publishers.
+  const uint64_t epoch = home->PlayerInfoEpoch();
+  if (epoch != m_outputHomeEpoch)
+  {
+    m_outputHomeEpoch = epoch;
+    m_dvPublished.clear();
+    m_playIdPublished.clear();
+    m_playStatePublished.clear();
+    m_displayDeclaresGen.fetch_add(1, std::memory_order_relaxed);
+  }
   // Hades: ... and what the display declares, for every skin (hades.tv.*)
   PublishDisplayDeclares();
 
@@ -14072,7 +14082,11 @@ void CWinSystemGbmGLESContext::PublishPlaybackSummary(const std::map<std::string
   }
   const auto nowMs = static_cast<uint32_t>(
       std::chrono::duration_cast<std::chrono::milliseconds>(now.time_since_epoch()).count());
-  const SUM::Step step = m_playSummary.Update(nowMs, facts);
+  SUM::Step step = m_playSummary.Update(nowMs, facts);
+  if (step.clear || (step.state == SUM::State::CHANGING && m_playStatePublished == "ready"))
+    home->BeginPlayerInfo();
+  if (step.state == SUM::State::READY && m_playStatePublished.empty())
+    step.publish = true; // Restore the settled summary immediately after Home was cleared.
   // the values of a video that ended, or of the one before the video that began, go first
   if (step.clear)
     for (const std::string_view key : SUM::KEYS)
@@ -16677,23 +16691,22 @@ void CWinSystemGbmGLESContext::PublishPlayerInfo(bool summary)
   const bool page = windows.IsWindowVisible(WINDOW_DIALOG_PLAYER_PROCESS_INFO) ||
                     windows.IsWindowVisible(WINDOW_DIALOG_HADES_PLAYER_INFO);
   const auto now = std::chrono::steady_clock::now();
-  // Hades: ... or "Check this setup" of the LibreELEC settings plays one of its clips and reads
-  // what the page would say of it: it sets a property of the Home window for that time, looked at
-  // twice a second at most (CPolledFlag). It gets the values, not the readings of the GPU, and
-  // nothing is lit for it (PublishingFor()).
-  const bool checking = m_checkRunning.Get(now, [&windows] {
-    const CGUIWindow* window = windows.GetWindow(WINDOW_HOME);
-    return window &&
-           window->GetProperty(KODI::UTILS::PLAYERINFO::CHECK_RUNNING_PROPERTY).asString() == "1";
+  // Readers get the values, without the GPU sampler or the change indicators of a visible page.
+  const bool checking = m_checkRunning.Get(now, [&windows, now] {
+    CGUIWindow* window = windows.GetWindow(WINDOW_HOME);
+    return window && window->PlayerInfoRequested(now);
   });
   const KODI::UTILS::PLAYERINFO::Publishing publishing =
       KODI::UTILS::PLAYERINFO::PublishingFor(page, checking);
   // Hades: the values are worked out for the page (or the check), and once for the playback summary
   // (PublishPlaybackSummary()), the page closed or not
   const bool shown = publishing.values || summary;
-  m_playerInfoPage = page;
   if (!summary && !publishing.values && !m_playerInfoShown)
     return;
+  // Release the sampler when the page closes even if another reader keeps the details alive.
+  if (m_playerInfoPage && !page && m_gpuSensors)
+    m_gpuSensors->Release();
+  m_playerInfoPage = page;
   if (!summary && publishing.values && m_playerInfoShown &&
       now - m_playerInfoTime < std::chrono::milliseconds(500))
     return;
@@ -16711,6 +16724,9 @@ void CWinSystemGbmGLESContext::PublishPlayerInfo(bool summary)
   if (!home)
     return;
 
+#ifdef HAVE_DVBRIDGE
+  const unsigned int detailsVideo = publishing.values ? DVBRIDGE::VideoNumber() : 0;
+#endif
   // Every key is always set, empty when it does not apply or is not known; all of them once the
   // dialog closes.
   std::map<std::string, std::string> info{
@@ -16824,9 +16840,6 @@ void CWinSystemGbmGLESContext::PublishPlayerInfo(bool summary)
       {"hades.pic.ids", ""},
       {"hades.pic.profile", ""}};
   double modeHz = 0.0; // the refresh rate of the mode that is set
-  // Hades: what is open for the readings of the GPU is let go as soon as the dialog closes
-  if (!publishing.gpuReadings && m_gpuSensors)
-    m_gpuSensors->Release();
   if (shown)
   {
     // The display and the output: the mode that is set, and the properties of the connector as
@@ -17562,6 +17575,14 @@ void CWinSystemGbmGLESContext::PublishPlayerInfo(bool summary)
   // plays: where only the page closes they keep what they say (PublishPlaybackSummary() empties them
   // when the video ends), and a pass for the summary alone, the page closed, publishes them and
   // nothing else
+  // A complete set of details gets a revision. Publish none during the writes,
+  // when the last reader has left or while the video is changing.
+  const uint64_t detailsEpoch = home->BeginPlayerInfo();
+  if (detailsEpoch != m_detailsHomeEpoch)
+  {
+    m_detailsHomeEpoch = detailsEpoch;
+    m_playerInfoPublished.clear();
+  }
   const bool summaryKept =
       m_playSummary.GetState() != KODI::UTILS::PLAYBACK_SUMMARY::State::NONE;
   for (const auto& [key, value] : info)
@@ -17581,6 +17602,11 @@ void CWinSystemGbmGLESContext::PublishPlayerInfo(bool summary)
       published = value;
     }
   }
+#ifdef HAVE_DVBRIDGE
+  if (publishing.values && m_playSummary.ReadyFor(detailsVideo) &&
+      detailsVideo == DVBRIDGE::VideoNumber())
+    home->FinishPlayerInfo(detailsEpoch);
+#endif
   // Hades: what changed is lit (hades.f.<key without "hades.">: 1) and put out again
   const auto flash = [home](const std::string& key, bool lit) {
     if (key.compare(0, 6, "hades.") == 0)

@@ -1006,8 +1006,10 @@ private:
   std::string m_playIdPublished; //!< hades.play.id as published
   bool m_playerInfoShown{false}; //!< the values are published (the page, or the check)
   bool m_playerInfoPage{false}; //!< the page itself is shown (what changes on it is lit)
-  //! Hades: whether "Check this setup" plays one of its clips (the property of the Home window that
-  //! it sets, KODI::UTILS::PLAYERINFO::CHECK_RUNNING_PROPERTY), looked at twice a second at most
+  //! Home may be cleared or replaced between the two publishers' calls.
+  uint64_t m_outputHomeEpoch{0};
+  uint64_t m_detailsHomeEpoch{0};
+  //! Whether a reader wants details, checked at most twice a second.
   KODI::UTILS::PLAYERINFO::CPolledFlag m_checkRunning;
   std::chrono::steady_clock::time_point m_playerInfoTime{};
   std::map<std::string, std::string> m_playerInfoPublished;

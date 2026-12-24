@@ -22,6 +22,8 @@
 #include "input/actions/Action.h"
 #include "input/actions/ActionIDs.h"
 #include "messaging/ApplicationMessenger.h"
+#include "guilib/WindowIDs.h"
+#include "utils/PlayerInfoPublishing.h"
 #include "utils/StringUtils.h"
 #include "utils/Variant.h"
 #include "windowing/WinSystem.h"
@@ -215,6 +217,8 @@ namespace XBMCAddon
       XBMC_TRACE;
       window = _window;
       iWindowId = _window->get()->GetID();
+      if (iWindowId == WINDOW_HOME)
+        m_homeLifetime = _window->get()->PlayerInfoLifetime();
 
       if (!existingWindow)
         CServiceBroker::GetGUI()->GetWindowManager().Add(window->get());
@@ -632,6 +636,23 @@ namespace XBMCAddon
       std::string lowerKey = key;
       StringUtils::ToLower(lowerKey);
 
+      using namespace KODI::UTILS::PLAYERINFO;
+      if (iWindowId == WINDOW_HOME)
+      {
+        if (!m_homeLifetime || !m_homeLifetime->valid || lowerKey == DETAIL_API ||
+            lowerKey == DETAIL_REVISION)
+          return;
+        if (lowerKey == SCOPED_REQUEST)
+        {
+          m_playerInfoRequest = value == "1" ? ref(window)->AcquirePlayerInfo() : nullptr;
+          return;
+        }
+        if (lowerKey.starts_with(DETAIL_PREFIX))
+        {
+          ref(window)->SetPlayerInfoRequest(lowerKey, value == "1");
+          return;
+        }
+      }
       ref(window)->SetProperty(lowerKey, value);
     }
 
@@ -641,6 +662,18 @@ namespace XBMCAddon
       SingleLockWithDelayGuard gslock(CServiceBroker::GetWinSystem()->GetGfxContext(),languageHook);
       std::string lowerKey = key;
       StringUtils::ToLower(lowerKey);
+      using namespace KODI::UTILS::PLAYERINFO;
+      if (iWindowId == WINDOW_HOME && (!m_homeLifetime || !m_homeLifetime->valid))
+        return "";
+      if (iWindowId == WINDOW_HOME && lowerKey.starts_with("hades.info."))
+      {
+        if (lowerKey == DETAIL_API)
+          return "1";
+        if (lowerKey == SCOPED_REQUEST)
+          return m_playerInfoRequest && m_playerInfoRequest->valid ? "1" : "";
+        if (lowerKey == DETAIL_REVISION || lowerKey.starts_with(DETAIL_PREFIX))
+          return ref(window)->GetPlayerInfoRequest(lowerKey);
+      }
       std::string value = ref(window)->GetProperty(lowerKey).asString();
       return value;
     }
@@ -648,19 +681,16 @@ namespace XBMCAddon
     void Window::clearProperty(const char* key)
     {
       XBMC_TRACE;
-      if (!key) return;
-      SingleLockWithDelayGuard gslock(CServiceBroker::GetWinSystem()->GetGfxContext(),languageHook);
-
-      std::string lowerKey = key;
-      StringUtils::ToLower(lowerKey);
-      ref(window)->SetProperty(lowerKey, "");
+      if (key)
+        Window::setProperty(key, "");
     }
 
     void Window::clearProperties()
     {
       XBMC_TRACE;
       SingleLockWithDelayGuard gslock(CServiceBroker::GetWinSystem()->GetGfxContext(),languageHook);
-      ref(window)->ClearProperties();
+      if (iWindowId != WINDOW_HOME || (m_homeLifetime && m_homeLifetime->valid))
+        ref(window)->ClearProperties();
     }
 
     void Window::close()

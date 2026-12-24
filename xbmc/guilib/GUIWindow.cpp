@@ -27,6 +27,7 @@
 #include "settings/SettingsComponent.h"
 #include "threads/SingleLock.h"
 #include "utils/ColorUtils.h"
+#include "utils/PlayerInfoPublishing.h"
 #include "utils/StringUtils.h"
 #include "utils/Variant.h"
 #include "utils/XMLUtils.h"
@@ -88,6 +89,8 @@ bool CGUIWindow::icompare::operator()(const std::string &s1, const std::string &
 CGUIWindow::CGUIWindow(int id, const std::string &xmlFile)
 {
   CGUIWindow::SetID(id);
+  if (id == WINDOW_HOME)
+    m_playerInfoReaders = std::make_unique<KODI::UTILS::PLAYERINFO::CReaders>();
   SetProperty("xmlfile", xmlFile);
   m_lastControlID = 0;
   m_needsScaling = true;
@@ -1208,6 +1211,60 @@ void CGUIWindow::ClearProperties()
 {
   std::unique_lock<CCriticalSection> lock(*this);
   m_mapProperties.clear();
+  if (m_playerInfoReaders)
+    m_playerInfoReaders->Clear();
+}
+
+std::shared_ptr<const KODI::UTILS::PLAYERINFO::ScopedRequest> CGUIWindow::PlayerInfoLifetime() const
+{
+  return m_playerInfoReaders ? m_playerInfoReaders->Lifetime() : nullptr;
+}
+
+std::shared_ptr<const KODI::UTILS::PLAYERINFO::ScopedRequest> CGUIWindow::AcquirePlayerInfo()
+{
+  std::unique_lock<CCriticalSection> lock(*this);
+  return m_playerInfoReaders ? m_playerInfoReaders->Acquire() : nullptr;
+}
+
+void CGUIWindow::SetPlayerInfoRequest(const std::string& key, bool enable)
+{
+  std::unique_lock<CCriticalSection> lock(*this);
+  if (m_playerInfoReaders)
+    m_playerInfoReaders->Set(key, enable, std::chrono::steady_clock::now());
+}
+
+std::string CGUIWindow::GetPlayerInfoRequest(const std::string& key)
+{
+  std::unique_lock<CCriticalSection> lock(*this);
+  return m_playerInfoReaders ? m_playerInfoReaders->Read(key, std::chrono::steady_clock::now()) : "";
+}
+
+bool CGUIWindow::PlayerInfoRequested(std::chrono::steady_clock::time_point now)
+{
+  std::unique_lock<CCriticalSection> lock(*this);
+  if (m_playerInfoReaders && m_playerInfoReaders->Requested(now))
+    return true;
+  const auto flag = m_mapProperties.find(KODI::UTILS::PLAYERINFO::CHECK_RUNNING_PROPERTY);
+  return flag != m_mapProperties.end() && flag->second.asString() == "1";
+}
+
+uint64_t CGUIWindow::PlayerInfoEpoch() const
+{
+  // Home owns this registry for its whole lifetime. A clear only advances its epoch.
+  return m_playerInfoReaders ? m_playerInfoReaders->Epoch() : 0;
+}
+
+uint64_t CGUIWindow::BeginPlayerInfo()
+{
+  std::unique_lock<CCriticalSection> lock(*this);
+  return m_playerInfoReaders ? m_playerInfoReaders->Begin() : 0;
+}
+
+void CGUIWindow::FinishPlayerInfo(uint64_t epoch)
+{
+  std::unique_lock<CCriticalSection> lock(*this);
+  if (m_playerInfoReaders)
+    m_playerInfoReaders->Finish(epoch);
 }
 
 std::vector<std::string> CGUIWindow::GetPropertyNames() const
