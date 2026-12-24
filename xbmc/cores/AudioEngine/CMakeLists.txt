@@ -30,6 +30,7 @@ set(HEADERS AEResampleFactory.h
             Engines/ActiveAE/ActiveAESink.h
             Engines/ActiveAE/ActiveAESinkSound.h
             Engines/ActiveAE/ActiveAESound.h
+            Engines/ActiveAE/ActiveAESyncLanding.h
             Engines/ActiveAE/ActiveAEStream.h
             Engines/ActiveAE/ActiveAESettings.h
             Interfaces/AE.h
