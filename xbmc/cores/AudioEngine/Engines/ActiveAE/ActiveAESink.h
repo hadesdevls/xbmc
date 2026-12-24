@@ -102,13 +102,16 @@ public:
   std::string ValidateOuputDevice(const std::string& device, bool passthrough) const;
   /*!
    * \brief The device to use for a configured one: itself, or the only HDMI output with a display
-   * when it is an HDMI output without one, or the one that was followed to while no output has a
-   * display (see the definition).
+   * when it is an HDMI output without one or an HDMI output that is not there, or the one that was
+   * followed to while no output has a display (see the definition).
    * \param followed the output that this setting was following before, empty when none
+   * \param missing set, when not null, to whether the driver of the configured output has no such
+   *        output in this start
    */
   std::string FollowDisplay(const std::string& device,
                             const std::string& followed,
-                            bool passthrough) const;
+                            bool passthrough,
+                            bool* missing = nullptr) const;
   void Start();
   void Dispose();
   AEDeviceType GetDeviceType(const std::string &device);
