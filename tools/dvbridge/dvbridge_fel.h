@@ -60,13 +60,18 @@ int dvbridge_fel_take(struct dvbridge_fel *fel, int64_t pts, AVFrame **frame);
  * the same packet, which is another picture when the two layers are coded in different picture
  * order. The base picture takes it when the enhancement picture has an RPU of its own and that
  * is not the RPU the base picture came with (base_rpu, as coded; NULL when it had none of its
- * own). The same RPU changes nothing: that is every picture of a stream whose layers share
- * their picture order.
+ * own). This compares the coded RPUs. To choose the final reading, including
+ * mappings inherited from earlier packets, use dvbridge_fel_picture_metadata().
  * coded, parsed: the RPU of the enhancement picture as coded and as parsed, or NULL when it has
  * none of its own. */
 bool dvbridge_fel_layer_metadata(const AVFrame *enhancement, const uint8_t *base_rpu,
                                  size_t base_size, const AVFrameSideData **coded,
                                  const AVFrameSideData **parsed);
+/* The final choice also takes the base decoder's reading for this picture. */
+bool dvbridge_fel_picture_metadata(const struct dvbridge_fel *f, const AVFrame *enhancement,
+                                   const uint8_t *base_rpu, size_t base_size,
+                                   const uint8_t *base_metadata, size_t metadata_size,
+                                   const AVFrameSideData **coded, const AVFrameSideData **parsed);
 bool dvbridge_fel_failed(const struct dvbridge_fel *fel);
 /* Decoder reached EOF and no enhancement surface remains to pair. */
 bool dvbridge_fel_exhausted(const struct dvbridge_fel *fel);
@@ -154,10 +159,10 @@ void dvbridge_fel_layer_skip_counts(const struct dvbridge_fel *fel,
                                     struct dvbridge_fel_layer_skip *out);
 /* Hades: a base picture came out of the base decoder with this RPU (as coded: the side data
  * AV_FRAME_DATA_DOVI_RPU_BUFFER) and this metadata parsed from it (AV_FRAME_DATA_DOVI_METADATA):
- * kept for the pictures whose enhancement access unit brought the same RPU and was not decoded
- * (dvbridge_fel_take()). */
-void dvbridge_fel_base_metadata(struct dvbridge_fel *fel, const uint8_t *coded, size_t coded_size,
-                                const uint8_t *parsed, size_t parsed_size);
+ * carrier is the original PTS of the packet carrying that RPU. Its enhancement
+ * picture can be presented with a different base picture. */
+void dvbridge_fel_base_metadata(struct dvbridge_fel *fel, int64_t carrier, const uint8_t *coded,
+                                size_t coded_size, const uint8_t *parsed, size_t parsed_size);
 /* Hades: a base picture came out of the base decoder, at this time (each one, before
  * dvbridge_fel_base_metadata() for it): the base decoder gives its pictures in the order they are
  * presented, so the module knows which base pictures are still to come. */

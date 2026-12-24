@@ -87,6 +87,13 @@ struct dvbridge_fel_rpu {
     uint8_t *data;
     size_t size;
 };
+/* A decoded interpretation shared by one or more base pictures. */
+struct fel_reading {
+    AVBufferRef *parsed;
+    size_t size;
+    unsigned users;
+    uint8_t coded[];
+};
 /* the base pictures whose metadata is kept for a picture whose enhancement access unit is not
  * decoded (dvbridge_fel_base_metadata()): more than the base decoder holds back, and than the
  * pictures between an access unit and the base picture it is presented with */
@@ -239,9 +246,9 @@ struct dvbridge_fel {
     int base_length_size;
     struct dvbridge_rpu_nlq rpu;
     struct dvbridge_layer_need need;
-    struct { int64_t pts; uint8_t need; struct dvbridge_fel_rpu rpu; } skipped[MAP_MAX];
+    struct { int64_t pts, carrier; uint8_t need; struct dvbridge_fel_rpu rpu; } skipped[MAP_MAX];
     unsigned num_skipped;
-    struct { struct dvbridge_fel_rpu coded; AVBufferRef *parsed; } ring[RING_MAX];
+    struct { int64_t carrier; struct fel_reading *reading; } ring[RING_MAX];
     unsigned next_ring;
     /* fed: the decoder was given access units since it was opened or flushed; stopping: it was
      * given its end, so that it gives what it holds before the layer stops being decoded;
@@ -606,28 +613,68 @@ static enum AVPixelFormat hardware_format(AVCodecContext *ctx, const enum AVPixe
     return AV_PIX_FMT_VAAPI;
 }
 
-/* Hades: the metadata of the last base pictures, forgotten */
+/* Equal coded RPUs can still refer to different mappings. On ordinary streams
+ * the coded comparison suffices. The reader counts references and compression
+ * while examining each packet, before the corresponding picture can be paired. */
+bool dvbridge_fel_picture_metadata(const struct dvbridge_fel *f, const AVFrame *enhancement,
+                                   const uint8_t *base_rpu, size_t base_size,
+                                   const uint8_t *base_metadata, size_t metadata_size,
+                                   const AVFrameSideData **coded, const AVFrameSideData **parsed)
+{
+    if (dvbridge_fel_layer_metadata(enhancement, base_rpu, base_size, coded, parsed))
+        return true;
+    if (!*parsed || !f || (!f->rpu.use_prev && !f->rpu.compressed))
+        return false;
+    return !base_metadata || (*parsed)->size != metadata_size ||
+           memcmp((*parsed)->data, base_metadata, metadata_size) != 0;
+}
+
+/* Keep the reading alive until the last carrier using it leaves the window. */
+static void ring_release(struct dvbridge_fel *f, unsigned i)
+{
+    struct fel_reading *old = f->ring[i].reading;
+    if (old && !--old->users) {
+        av_buffer_unref(&old->parsed);
+        av_free(old);
+    }
+    f->ring[i].reading = NULL;
+}
+
 static void forget_ring(struct dvbridge_fel *f)
 {
-    for (unsigned i = 0; i < RING_MAX; ++i) {
-        av_freep(&f->ring[i].coded.data);
-        f->ring[i].coded.size = 0;
-        av_buffer_unref(&f->ring[i].parsed);
-    }
+    for (unsigned i = 0; i < RING_MAX; ++i)
+        ring_release(f, i);
     f->next_ring = 0;
 }
 
-/* Hades: what the base decoder made of an RPU, among the last base pictures it gave; NULL when none of them came
- * with it */
-static const AVBufferRef *ring_find(const struct dvbridge_fel *f, const struct dvbridge_fel_rpu *rpu)
+static bool ring_coded(const struct fel_reading *r, const uint8_t *coded, size_t size)
 {
-    for (unsigned k = 0; rpu->size && k < RING_MAX; ++k)
-        if (f->ring[k].parsed && f->ring[k].coded.size == rpu->size &&
-            !memcmp(f->ring[k].coded.data, rpu->data, rpu->size))
-            return f->ring[k].parsed;
-    return NULL;
+    return r && r->size == size && !memcmp(r->coded, coded, size);
 }
 
+/* carrier is the PTS copied from the original base packet, not the
+ * presentation time calculated for the enhancement picture. No rounding
+ * or search for a neighboring timestamp is appropriate here. */
+static const AVBufferRef *ring_find(const struct dvbridge_fel *f, const struct dvbridge_fel_rpu *rpu,
+                                    int64_t carrier)
+{
+    if (!rpu->size || carrier == AV_NOPTS_VALUE)
+        return NULL;
+    /* A demuxer may collapse several packets to its time zero. A dependent
+     * RPU with that timestamp no longer identifies a unique interpretation. */
+    if ((f->rpu.use_prev || f->rpu.compressed) && f->timed && f->zero_twice &&
+        same_time(carrier, f->zero, f->tolerance))
+        return NULL;
+    for (unsigned i = 0; i < RING_MAX; ++i) {
+        const unsigned k = (f->next_ring - i - 1) % RING_MAX;
+        if (f->ring[k].carrier != carrier)
+            continue;
+        const struct fel_reading *r = f->ring[k].reading;
+        if (r)
+            return ring_coded(r, rpu->data, rpu->size) ? r->parsed : NULL;
+    }
+    return NULL;
+}
 /* Hades: a frame without a picture that carries an RPU as coded and as parsed, as the enhancement decoder would
  * have attached them to its picture; NULL when it cannot be made */
 static AVFrame *metadata_frame(int64_t pts, const struct dvbridge_fel_rpu *rpu, const AVBufferRef *parsed)
@@ -1160,7 +1207,7 @@ static bool receive_frames(struct dvbridge_fel *f)
 }
 
 /* Hades: a mark of the time pts for an access unit that is not decoded, which takes its RPU */
-static void add_mark(struct dvbridge_fel *f, int64_t pts, uint8_t need,
+static void add_mark(struct dvbridge_fel *f, int64_t pts, int64_t carrier, uint8_t need,
                      struct dvbridge_fel_rpu *rpu)
 {
     if (f->num_skipped == MAP_MAX) {
@@ -1169,6 +1216,7 @@ static void add_mark(struct dvbridge_fel *f, int64_t pts, uint8_t need,
         memmove(f->skipped, f->skipped + 1, f->num_skipped * sizeof(*f->skipped));
     }
     f->skipped[f->num_skipped].pts = pts;
+    f->skipped[f->num_skipped].carrier = carrier;
     f->skipped[f->num_skipped].need = need;
     f->skipped[f->num_skipped++].rpu = *rpu;
     *rpu = (struct dvbridge_fel_rpu){0};
@@ -1232,7 +1280,7 @@ static bool pump(struct dvbridge_fel *f)
                 if (!f->stopped)
                     break; /* its pictures fill the queue: once they are taken */
             }
-            add_mark(f, pts, f->queue[0].need, &f->queue[0].rpu);
+            add_mark(f, pts, f->queue[0].carrier, f->queue[0].need, &f->queue[0].rpu);
             f->resume = true;
             f->marked = true;
             ++f->not_decoded;
@@ -1279,7 +1327,7 @@ static bool pump(struct dvbridge_fel *f)
                                                               f->queue[0].rpu.size),
                                                     f->queue[0].rpu.size};
                     if (copy.data)
-                        add_mark(f, pts, DVBRIDGE_LAYER_WANTED, &copy);
+                        add_mark(f, pts, f->queue[0].carrier, DVBRIDGE_LAYER_WANTED, &copy);
                 }
                 /* Hades: when its RPU can carry a residual, that residual is lost, and it would be
                  * again at every random-access picture the layer starts again at: the layer is
@@ -1457,6 +1505,10 @@ bool dvbridge_fel_submit(struct dvbridge_fel *f, const AVPacket *packet)
      * the stream has not given the time of an enhancement access unit yet: two packets of
      * time 0 before that leave it as little the time of one picture. */
     if (again && f->timed && !same_time(packet->pts, f->zero, f->tolerance)) {
+        /* A splice can reuse both the carrier PTS and the coded RPU. */
+        forget_ring(f);
+        own_forget(f);
+        f->last_base = AV_NOPTS_VALUE;
         f->reason = "a base packet has the time of an earlier one";
         goto fail;
     }
@@ -1737,10 +1789,12 @@ static int take_mark(struct dvbridge_fel *f, unsigned i, int64_t pts, AVFrame **
 {
     const bool wanted = f->skipped[i].need == DVBRIDGE_LAYER_WANTED;
     const struct dvbridge_fel_rpu *rpu = &f->skipped[i].rpu;
-    const AVBufferRef *parsed = ring_find(f, rpu);
-    if (rpu->size && !parsed)
+    const int64_t carrier = f->skipped[i].carrier;
+    const AVBufferRef *parsed = ring_find(f, rpu, carrier);
+    if (rpu->size && !parsed && carrier != AV_NOPTS_VALUE &&
+        (f->last_base == AV_NOPTS_VALUE || carrier > f->last_base))
         return 0;
-    /* (an access unit without an RPU of its own: a frame without side data) */
+    /* A missing or unreadable RPU cannot be supplied by a later, unrelated picture. */
     AVFrame *mark = parsed ? metadata_frame(pts, rpu, parsed) : av_frame_alloc();
     if (!mark)
         return -1;
@@ -1753,33 +1807,46 @@ static int take_mark(struct dvbridge_fel *f, unsigned i, int64_t pts, AVFrame **
     return wanted ? 4 : 3;
 }
 
-void dvbridge_fel_base_metadata(struct dvbridge_fel *f, const uint8_t *coded, size_t coded_size,
-                                const uint8_t *parsed, size_t parsed_size)
+void dvbridge_fel_base_metadata(struct dvbridge_fel *f, int64_t carrier, const uint8_t *coded,
+                                size_t coded_size, const uint8_t *parsed, size_t parsed_size)
 {
-    if (!f || !coded || !parsed || !parsed_size)
+    if (!f || carrier == AV_NOPTS_VALUE || !coded || !parsed || !parsed_size)
         return;
     const size_t size = rpu_length(coded, coded_size);
-    if (!size)
+    if (!size || size > SIZE_MAX - sizeof(struct fel_reading))
         return;
-    /* (the same RPU again: its metadata is there) */
-    if (ring_find(f, &(const struct dvbridge_fel_rpu){(uint8_t *)coded, size}))
-        return;
-    const unsigned k = f->next_ring++ % RING_MAX;
-    av_freep(&f->ring[k].coded.data);
-    av_buffer_unref(&f->ring[k].parsed);
-    f->ring[k].coded.size = 0;
-    uint8_t *copy = av_memdup(coded, size);
-    AVBufferRef *metadata = av_buffer_alloc(parsed_size);
-    if (!copy || !metadata) {
-        av_free(copy);
-        av_buffer_unref(&metadata);
-        return;
+    /* Equal bytes can refer to different earlier mappings. Share storage
+     * only for an identical reading and keep each carrier's own entry. */
+    struct fel_reading *r = NULL;
+    for (unsigned i = 0; i < RING_MAX; ++i) {
+        const unsigned j = (f->next_ring - i - 1) % RING_MAX;
+        struct fel_reading *p = f->ring[j].reading;
+        if (ring_coded(p, coded, size) && p->parsed->size == parsed_size &&
+            !memcmp(p->parsed->data, parsed, parsed_size)) {
+            r = p;
+            ++r->users;
+            break;
+        }
     }
-    memcpy(metadata->data, parsed, parsed_size);
-    f->ring[k].coded = (struct dvbridge_fel_rpu){copy, size};
-    f->ring[k].parsed = metadata;
+    if (!r) {
+        r = av_malloc(sizeof(*r) + size);
+        if (!r)
+            return;
+        r->parsed = av_buffer_alloc(parsed_size);
+        if (!r->parsed) {
+            av_free(r);
+            return;
+        }
+        r->users = 1;
+        r->size = size;
+        memcpy(r->coded, coded, size);
+        memcpy(r->parsed->data, parsed, parsed_size);
+    }
+    const unsigned k = f->next_ring++ % RING_MAX;
+    ring_release(f, k);
+    f->ring[k].carrier = carrier;
+    f->ring[k].reading = r;
 }
-
 void dvbridge_fel_base_picture(struct dvbridge_fel *f, int64_t pts)
 {
     if (f && pts != AV_NOPTS_VALUE && (f->last_base == AV_NOPTS_VALUE || pts > f->last_base))
@@ -1797,7 +1864,7 @@ static int without_layer(struct dvbridge_fel *f, int64_t pts, int64_t slack, boo
     if (i < 0)
         return may_come && packets_after(f, pts, slack) < OWN_WAIT_PACKETS ? 0 : 2;
     const struct dvbridge_fel_rpu *rpu = &f->own[i].rpu;
-    const AVBufferRef *parsed = rpu->size ? ring_find(f, rpu) : NULL;
+    const AVBufferRef *parsed = rpu->size ? ring_find(f, rpu, f->own[i].carrier) : NULL;
     if (rpu->size && !parsed && f->own[i].carrier != AV_NOPTS_VALUE &&
         f->last_base != AV_NOPTS_VALUE && f->own[i].carrier > f->last_base)
         return 0; /* the base picture that brought it is still to come */
@@ -1820,7 +1887,8 @@ static int without_layer(struct dvbridge_fel *f, int64_t pts, int64_t slack, boo
 static bool own_rpu_pending(const struct dvbridge_fel *f, const AVFrame *picture, int own)
 {
     const struct dvbridge_fel_rpu *rpu = &f->own[own].rpu;
-    return rpu->size && !av_frame_get_side_data(picture, AV_FRAME_DATA_DOVI_RPU_BUFFER) && !ring_find(f, rpu) &&
+    return rpu->size && !av_frame_get_side_data(picture, AV_FRAME_DATA_DOVI_RPU_BUFFER) &&
+           !ring_find(f, rpu, f->own[own].carrier) &&
            f->own[own].carrier != AV_NOPTS_VALUE && f->last_base != AV_NOPTS_VALUE &&
            f->own[own].carrier > f->last_base;
 }
@@ -1833,7 +1901,7 @@ static void own_metadata(struct dvbridge_fel *f, AVFrame *picture, int own)
     const struct dvbridge_fel_rpu *rpu = &f->own[own].rpu;
     if (!rpu->size)
         return; /* (an access unit without an RPU of its own: its picture keeps the one before) */
-    const AVBufferRef *parsed = ring_find(f, rpu);
+    const AVBufferRef *parsed = ring_find(f, rpu, f->own[own].carrier);
     const AVFrameSideData *coded = av_frame_get_side_data(picture, AV_FRAME_DATA_DOVI_RPU_BUFFER);
     const AVFrameSideData *read = av_frame_get_side_data(picture, AV_FRAME_DATA_DOVI_METADATA);
     if (coded && read) {
@@ -1912,7 +1980,7 @@ int dvbridge_fel_layer_rpu(struct dvbridge_fel *f, int64_t pts, AVFrame **frame)
         return 0;
     own_drop_before(f, pts, slack);
     const int i = own_find(f, pts, slack);
-    const AVBufferRef *parsed = i >= 0 ? ring_find(f, &f->own[i].rpu) : NULL;
+    const AVBufferRef *parsed = i >= 0 ? ring_find(f, &f->own[i].rpu, f->own[i].carrier) : NULL;
     AVFrame *made = parsed ? metadata_frame(pts, &f->own[i].rpu, parsed) : NULL;
     if (!made)
         return 0;
@@ -2066,7 +2134,8 @@ void dvbridge_fel_time_zero(struct dvbridge_fel *f, int64_t zero)
         return;
     f->zero = zero;
     forget_base_times(f, true);
-    /* Hades: the times of what is kept for the RPUs of the base pictures are on the scale before */
+    /* Both carriers and pending RPUs belong to the previous timeline. */
+    forget_ring(f);
     own_forget(f);
     f->last_base = AV_NOPTS_VALUE;
 }

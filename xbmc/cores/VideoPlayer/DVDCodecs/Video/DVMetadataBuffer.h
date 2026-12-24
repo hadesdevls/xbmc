@@ -14,7 +14,9 @@ extern "C"
 class CDVMetadataBuffer
 {
 public:
-  bool Assign(const uint8_t* data, size_t size)
+  // FFmpeg publishes a complete, independently owned metadata buffer per picture.
+  // Keep that immutable buffer alive. Unowned data and subranges still need a copy.
+  bool Assign(const uint8_t* data, size_t size, const AVBufferRef* owner = nullptr)
   {
     if (!data || size == 0 || size > MAX_PAYLOAD_SIZE)
     {
@@ -22,13 +24,28 @@ public:
       return false;
     }
 
-    AVBufferRef* buffer = av_buffer_alloc(size);
+    AVBufferRef* buffer = nullptr;
+    if (owner)
+    {
+      const auto offset = reinterpret_cast<uintptr_t>(data) - reinterpret_cast<uintptr_t>(owner->data);
+      if (!owner->data || size > owner->size || offset > owner->size - size)
+      {
+        Reset();
+        return false;
+      }
+      if (owner->buffer && size == owner->size)
+        buffer = av_buffer_ref(owner);
+    }
     if (!buffer)
     {
-      Reset();
-      return false;
+      buffer = av_buffer_alloc(size);
+      if (!buffer)
+      {
+        Reset();
+        return false;
+      }
+      std::memcpy(buffer->data, data, size);
     }
-    std::memcpy(buffer->data, data, size);
     m_buffer = std::shared_ptr<AVBufferRef>(buffer, [](AVBufferRef* ref) { av_buffer_unref(&ref); });
     return true;
   }

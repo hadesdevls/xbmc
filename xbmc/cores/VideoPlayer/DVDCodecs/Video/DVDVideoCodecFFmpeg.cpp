@@ -1856,15 +1856,17 @@ void CDVDVideoCodecFFmpeg::UseLayerDVMetadata(VideoPicture& base,
   // picture. FFmpeg's base-layer decoder attaches it to the base picture of the same packet,
   // which is another picture when the two layers are coded in different picture order: then the
   // metadata of this picture is the one its enhancement picture brings. The rule is
-  // dvbridge_fel_layer_metadata(), which a host test runs on a real stream.
+  // dvbridge_fel_picture_metadata(). Equal coded units need the same interpretation
+  // as well when an earlier packet supplies part of their metadata.
   // (Hades: also when that enhancement picture was not decoded, decoded false: the module gives
   // what it would have brought.)
   if (decoded)
     ++m_dvPaired;
   const AVFrameSideData* coded = nullptr;
   const AVFrameSideData* parsed = nullptr;
-  bool take = dvbridge_fel_layer_metadata(enhancement, base.doviRpu.Data(), base.doviRpu.Size(),
-                                          &coded, &parsed);
+  bool take = dvbridge_fel_picture_metadata(
+      m_dvFel.get(), enhancement, base.doviRpu.Data(), base.doviRpu.Size(),
+      base.doviMetadata.Data(), base.doviMetadata.Size(), &coded, &parsed);
   // (Hades: an RPU that FFmpeg did not read is none of the picture's own: its decoder attached the
   // metadata of the last one it read, DVBRIDGE::CodedRpuRead())
   if (coded && !DVBRIDGE::CodedRpuRead(coded->data, coded->size))
@@ -1886,7 +1888,7 @@ void CDVDVideoCodecFFmpeg::UseLayerDVMetadata(VideoPicture& base,
   if (!take)
     return;
   CDVMetadataBuffer metadata;
-  if (!metadata.Assign(parsed->data, parsed->size))
+  if (!metadata.Assign(parsed->data, parsed->size, parsed->buf))
     return;
   base.doviMetadata = metadata;
   base.doviRpu.Assign(coded->data, coded->size);
@@ -2387,13 +2389,18 @@ CDVDVideoCodec::VCReturn CDVDVideoCodecFFmpeg::GetPairedPicture(VideoPicture* pV
       // and its RPU and metadata, for a picture whose enhancement access unit brought the same RPU
       // and was not decoded (MEL), or whose enhancement picture does not come
       // (Hades: and whether it came with its coded RPU, which FFmpeg attaches only with an RPU it read)
-      if (base->doviSourceTimed && m_dvSoftware)
-        dvbridge_fel_base_picture(m_dvFel.get(), base->doviSourcePts);
-      else if (base->doviSourceTimed)
-        dvbridge_fel_base_picture_rpu(m_dvFel.get(), base->doviSourcePts, base->doviRpu.Size() > 0);
-      if (base->doviRpu.Size() && base->doviMetadata.Data())
-        dvbridge_fel_base_metadata(m_dvFel.get(), base->doviRpu.Data(), base->doviRpu.Size(),
-                                   base->doviMetadata.Data(), base->doviMetadata.Size());
+      if (base->doviSourceTimed &&
+          (!dvbridge_fel_timed(m_dvFel.get()) || base->doviSourceEpoch == m_dvEpoch))
+      {
+        if (m_dvSoftware)
+          dvbridge_fel_base_picture(m_dvFel.get(), base->doviSourcePts);
+        else
+          dvbridge_fel_base_picture_rpu(m_dvFel.get(), base->doviSourcePts, base->doviRpu.Size() > 0);
+        if (base->doviRpu.Size() && base->doviMetadata.Data())
+          dvbridge_fel_base_metadata(m_dvFel.get(), base->doviSourcePts, base->doviRpu.Data(),
+                                     base->doviRpu.Size(), base->doviMetadata.Data(),
+                                     base->doviMetadata.Size());
+      }
       m_dvPending.push_back(std::move(base));
     }
     // The base picture is kept whatever happens to the enhancement decoder: a failure only
@@ -3230,7 +3237,7 @@ bool CDVDVideoCodecFFmpeg::GetPictureCommon(VideoPicture* pVideoPicture)
 #endif
     if (sd)
     {
-      if (!pVideoPicture->doviMetadata.Assign(sd->data, sd->size))
+      if (!pVideoPicture->doviMetadata.Assign(sd->data, sd->size, sd->buf))
         CLog::Log(LOGWARNING, "Unable to retain Dolby Vision picture metadata");
 #ifdef HAVE_DVBRIDGE
       // FFmpeg's HEVC decoder attaches the last parsed RPU again to a picture whose access unit
