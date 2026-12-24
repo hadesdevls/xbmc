@@ -810,9 +810,51 @@ GLint CRenderSystemGLES::GUIShaderGetBrightness()
   return -1;
 }
 
+void CRenderSystemGLES::SetStereoMode(RenderStereoMode mode, RenderStereoView view)
+{
+  CRenderSystemBase::SetStereoMode(mode, view);
+
+  if (!m_bRenderCreated)
+    return;
+
+  // Anaglyph: each eye is drawn into its own colour channels of the one picture, as the OpenGL
+  // render system does it. In every other mode all the channels are written.
+  glColorMask(GL_TRUE, GL_TRUE, GL_TRUE, GL_TRUE);
+
+  if (m_stereoMode == RenderStereoMode::ANAGLYPH_RED_CYAN)
+  {
+    if (m_stereoView == RenderStereoView::LEFT)
+      glColorMask(GL_TRUE, GL_FALSE, GL_FALSE, GL_TRUE);
+    else if (m_stereoView == RenderStereoView::RIGHT)
+      glColorMask(GL_FALSE, GL_TRUE, GL_TRUE, GL_TRUE);
+  }
+  else if (m_stereoMode == RenderStereoMode::ANAGLYPH_GREEN_MAGENTA)
+  {
+    if (m_stereoView == RenderStereoView::LEFT)
+      glColorMask(GL_FALSE, GL_TRUE, GL_FALSE, GL_TRUE);
+    else if (m_stereoView == RenderStereoView::RIGHT)
+      glColorMask(GL_TRUE, GL_FALSE, GL_TRUE, GL_TRUE);
+  }
+  else if (m_stereoMode == RenderStereoMode::ANAGLYPH_YELLOW_BLUE)
+  {
+    if (m_stereoView == RenderStereoView::LEFT)
+      glColorMask(GL_TRUE, GL_TRUE, GL_FALSE, GL_TRUE);
+    else if (m_stereoView == RenderStereoView::RIGHT)
+      glColorMask(GL_FALSE, GL_FALSE, GL_TRUE, GL_TRUE);
+  }
+}
+
 bool CRenderSystemGLES::SupportsStereo(RenderStereoMode mode) const
 {
-  return CRenderSystemBase::SupportsStereo(mode);
+  switch (mode)
+  {
+    case RenderStereoMode::ANAGLYPH_RED_CYAN:
+    case RenderStereoMode::ANAGLYPH_GREEN_MAGENTA:
+    case RenderStereoMode::ANAGLYPH_YELLOW_BLUE:
+      return true;
+    default:
+      return CRenderSystemBase::SupportsStereo(mode);
+  }
 }
 
 GLint CRenderSystemGLES::GUIShaderGetModel()

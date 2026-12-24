@@ -119,6 +119,7 @@ public:
 
   void SetCameraPosition(const CPoint &camera, int screenWidth, int screenHeight, float stereoFactor = 0.0f) override;
 
+  void SetStereoMode(RenderStereoMode mode, RenderStereoView view) override;
   bool SupportsStereo(RenderStereoMode mode) const override;
 
   void Project(float &x, float &y, float &z) override;
