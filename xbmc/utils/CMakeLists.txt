@@ -107,6 +107,7 @@ set(HEADERS ActorProtocol.h
             DatabaseUtils.h
             Digest.h
             DiscsUtils.h
+            DisplayIdentity.h
             DolbyVisionRpu.h
             EndianSwap.h
             EpisodeUtils.h

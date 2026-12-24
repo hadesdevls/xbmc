@@ -10,6 +10,7 @@
 
 #include "cores/AudioEngine/Utils/AEChannelInfo.h"
 #include "cores/AudioEngine/Utils/AEStreamInfo.h"
+#include "utils/DisplayIdentity.h"
 
 #include <string>
 #include <vector>
@@ -62,6 +63,9 @@ public:
   //! Hades: the most channels of Dolby Digital and of Dolby Digital Plus that it declares; 0, none
   unsigned int m_maxAc3Channels{0};
   unsigned int m_maxEac3Channels{0};
+  //! Hades: who the display of an HDMI or DisplayPort output is, by its audio data (ELD:
+  //! KODI::UTILS::IdentityOfEld()); maker 0 when not known
+  KODI::UTILS::DisplayIdentity m_displayIdentity;
 
   operator std::string();
   static std::string DeviceTypeToString(enum AEDeviceType deviceType);
