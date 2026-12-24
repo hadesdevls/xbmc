@@ -455,6 +455,12 @@ public:
   //! Hades: the container of the SDR output of HDR mapped to SDR: 0 BT.709 (the default, as Kodi), 1 BT.2020,
   //! 2 DCI-P3 (D65) (KODI::UTILS::SDRWIDE::Container)
   static constexpr auto SETTING_VIDEOSCREEN_HADESSDRHDRGAMUT = "videoscreen.hadessdrhdrgamut";
+  // Hades: the 3D LUT of a display (windowing/gbm/DisplayLut.h)
+  static constexpr auto SETTING_VIDEOSCREEN_HADESLUT3D = "videoscreen.hadeslut3d";
+  static constexpr auto SETTING_VIDEOSCREEN_HADESLUT3DSDR = "videoscreen.hadeslut3dsdr";
+  static constexpr auto SETTING_VIDEOSCREEN_HADESLUT3DHDR = "videoscreen.hadeslut3dhdr";
+  static constexpr auto SETTING_VIDEOSCREEN_HADESLUT3DRANGE = "videoscreen.hadeslut3drange";
+  static constexpr auto SETTING_VIDEOSCREEN_HADESLUT3DSDRGAMUT = "videoscreen.hadeslut3dsdrgamut";
   //! Hades: HDR where RGB would be 8 bits: 0 in YCbCr 4:2:0 at 10 bits (the default), 1 in RGB
   //! at 8 bits (the connector property DVBRIDGE_HDR_YCBCR420 of i915 and amdgpu)
   static constexpr auto SETTING_VIDEOSCREEN_HADESHDR420 = "videoscreen.hadeshdr420";

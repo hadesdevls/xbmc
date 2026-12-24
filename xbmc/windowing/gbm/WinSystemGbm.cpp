@@ -172,8 +172,10 @@ CWinSystemGbm::CWinSystemGbm()
 
   // registered for the lifetime of the object: applying the setting cycles the window system,
   // which would otherwise unregister the callback that is doing the applying
+  // Hades: and the 3D LUTs of the display in use (DisplayLut.h)
   CServiceBroker::GetSettingsComponent()->GetSettings()->GetSettingsManager()->RegisterCallback(
-      this, {SETTING_VIDEOSCREEN_LIMITGUISIZE});
+      this, {SETTING_VIDEOSCREEN_LIMITGUISIZE, CSettings::SETTING_VIDEOSCREEN_HADESLUT3DSDR,
+             CSettings::SETTING_VIDEOSCREEN_HADESLUT3DHDR});
 }
 
 CWinSystemGbm::~CWinSystemGbm()
@@ -527,6 +529,29 @@ const char* CWinSystemGbm::StereoAdaptorReason() const
 
 void CWinSystemGbm::OnSettingChanged(const std::shared_ptr<const CSetting>& setting)
 {
+  // Hades: a 3D LUT chosen in the settings is that of the display in use (DisplayLut.h); not while the settings are
+  // set to the LUTs of another display (ShowDisplayLuts())
+  if (setting && (setting->GetId() == CSettings::SETTING_VIDEOSCREEN_HADESLUT3DSDR ||
+                  setting->GetId() == CSettings::SETTING_VIDEOSCREEN_HADESLUT3DHDR))
+  {
+    using KODI::WINDOWING::GBM::DISPLAY_LUT::Kind;
+    const Kind kind =
+        setting->GetId() == CSettings::SETTING_VIDEOSCREEN_HADESLUT3DSDR ? Kind::SDR : Kind::HDR;
+    const std::string path = std::static_pointer_cast<const CSettingString>(setting)->GetValue();
+    const std::string key = DisplayModeKey();
+    std::unique_lock lock(m_displayLutsLock);
+    if (m_displayLutsShowing || key.empty())
+      return;
+    ReadDisplayLuts();
+    if (m_displayLuts.Remember(key, kind, path))
+    {
+      WriteDisplayLuts();
+      CLog::Log(LOGINFO, "3D LUT: the LUT for {} of {}: {}", kind == Kind::SDR ? "SDR" : "HDR", key,
+                path.empty() ? "none" : path);
+    }
+    m_displayLutsShown = key;
+    return;
+  }
   if (!setting || setting->GetId() != SETTING_VIDEOSCREEN_LIMITGUISIZE)
     return;
 
@@ -4252,6 +4277,8 @@ void CWinSystemGbm::WriteDisplayModes()
 std::string CWinSystemGbm::ScreenModeFor(const std::string& setting)
 {
   const std::string key = DisplayModeKey();
+  // Hades: the settings show the 3D LUTs of this display (DisplayLut.h)
+  DisplayLutsFollow(key);
   if (key.empty())
     return setting;
   std::unique_lock lock(m_displayModesLock);
@@ -4283,6 +4310,107 @@ std::string CWinSystemGbm::ScreenModeFor(const std::string& setting)
               m_displayModes.Of(key) ? "the mode they had on it" : "it is new to Kodi", setting);
   }
   return mode;
+}
+
+namespace
+{
+constexpr const char* DISPLAY_LUTS_FILE = "special://profile/hades-display-luts.txt";
+} // namespace
+
+void CWinSystemGbm::ReadDisplayLuts()
+{
+  if (m_displayLutsRead)
+    return;
+  m_displayLutsRead = true;
+  XFILE::CFile file;
+  std::vector<uint8_t> data;
+  if (XFILE::CFile::Exists(DISPLAY_LUTS_FILE, false) && file.LoadFile(DISPLAY_LUTS_FILE, data) >= 0 &&
+      data.size() < 256 * 1024)
+    m_displayLuts.Parse(std::string(data.begin(), data.end()));
+}
+
+void CWinSystemGbm::WriteDisplayLuts()
+{
+  const std::string text = m_displayLuts.Text();
+  const std::string temporary = std::string(DISPLAY_LUTS_FILE) + ".new";
+  XFILE::CFile file;
+  if (!file.OpenForWrite(temporary, true) ||
+      file.Write(text.data(), text.size()) != static_cast<ssize_t>(text.size()))
+  {
+    CLog::Log(LOGWARNING, "3D LUT: the LUTs of each display could not be written ({})", DISPLAY_LUTS_FILE);
+    return;
+  }
+  file.Close();
+  if (!XFILE::CFile::Rename(temporary, DISPLAY_LUTS_FILE))
+    CLog::Log(LOGWARNING, "3D LUT: the LUTs of each display could not be written ({})", DISPLAY_LUTS_FILE);
+}
+
+std::string CWinSystemGbm::DisplayLutPath(KODI::WINDOWING::GBM::DISPLAY_LUT::Kind kind,
+                                          const std::string& setting)
+{
+  const std::string key = DisplayModeKey();
+  std::unique_lock lock(m_displayLutsLock);
+  ReadDisplayLuts();
+  return KODI::WINDOWING::GBM::DISPLAY_LUT::PathFor(m_displayLuts, key, kind, setting);
+}
+
+std::string CWinSystemGbm::DisplayLutKey() const
+{
+  return DisplayModeKey();
+}
+
+void CWinSystemGbm::DisplayLutsFollow(const std::string& key)
+{
+  if (key.empty())
+    return;
+  {
+    std::unique_lock lock(m_displayLutsLock);
+    if (key == m_displayLutsShown || key == m_displayLutsNext)
+      return;
+    m_displayLutsNext = key;
+  }
+  // (posted: this runs while the settings of the display are applied, whose lock setting a value needs)
+  CServiceBroker::GetAppMessenger()->PostMsg(TMSG_CALLBACK, -1, -1, &m_displayLutsCallback);
+}
+
+void CWinSystemGbm::ShowDisplayLuts(void* userptr)
+{
+  using KODI::WINDOWING::GBM::DISPLAY_LUT::Kind;
+  auto* winSystem = static_cast<CWinSystemGbm*>(userptr);
+  const auto settings = CServiceBroker::GetSettingsComponent()->GetSettings();
+  const std::string settingSdr = settings->GetString(CSettings::SETTING_VIDEOSCREEN_HADESLUT3DSDR);
+  const std::string settingHdr = settings->GetString(CSettings::SETTING_VIDEOSCREEN_HADESLUT3DHDR);
+  std::string key, sdr, hdr;
+  {
+    std::unique_lock lock(winSystem->m_displayLutsLock);
+    key = winSystem->m_displayLutsNext;
+    winSystem->m_displayLutsNext.clear();
+    if (key.empty() || key == winSystem->m_displayLutsShown)
+      return;
+    winSystem->ReadDisplayLuts();
+    // (nothing noted of any display yet: the LUTs of the settings are this display's, as a display takes the mode of
+    // the settings where Kodi has only ever shown on one, DisplayModeMemory.h)
+    if (winSystem->m_displayLuts.Text().empty())
+    {
+      const bool a = winSystem->m_displayLuts.Remember(key, Kind::SDR, settingSdr);
+      const bool b = winSystem->m_displayLuts.Remember(key, Kind::HDR, settingHdr);
+      if (a || b)
+        winSystem->WriteDisplayLuts();
+      winSystem->m_displayLutsShown = key;
+      return;
+    }
+    sdr = winSystem->m_displayLuts.Of(key, Kind::SDR);
+    hdr = winSystem->m_displayLuts.Of(key, Kind::HDR);
+    winSystem->m_displayLutsShowing = true;
+  }
+  if (sdr != settingSdr || hdr != settingHdr)
+    CLog::Log(LOGINFO, "3D LUT: the settings show the LUTs of {}: for SDR {}, for HDR {}", key,
+              sdr.empty() ? "none" : sdr, hdr.empty() ? "none" : hdr);
+  settings->SetString(CSettings::SETTING_VIDEOSCREEN_HADESLUT3DSDR, sdr);
+  settings->SetString(CSettings::SETTING_VIDEOSCREEN_HADESLUT3DHDR, hdr);
+  std::unique_lock lock(winSystem->m_displayLutsLock);
+  winSystem->m_displayLutsShowing = false;
+  winSystem->m_displayLutsShown = key;
 }
 
 void CWinSystemGbm::ScreenModeChosen(const std::string& mode)

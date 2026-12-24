@@ -36,6 +36,7 @@
 #include "utils/DisplayInfo.h"
 #include "windowing/WholeMultiple.h"
 #include "windowing/WinSystem.h"
+#include "windowing/gbm/DisplayLut.h"
 #include "windowing/gbm/DisplayModeMemory.h"
 #include "windowing/gbm/VrrVideo.h"
 
@@ -324,6 +325,11 @@ public:
   KODI::WINDOWING::VIDEO_SIZE::VrrLink VideoModeLink() const override;
   std::string ScreenModeFor(const std::string& setting) override;
   void ScreenModeChosen(const std::string& mode) override;
+  //! Hades: the 3D LUT of a kind of the display in use (DisplayLut.h): the one noted for it, or, where the display is
+  //! not known by its EDID, the setting's (given). Any thread.
+  std::string DisplayLutPath(KODI::WINDOWING::GBM::DISPLAY_LUT::Kind kind, const std::string& setting);
+  //! Hades: ... the key of the display in use (empty: not known by its EDID)
+  std::string DisplayLutKey() const;
   float VideoRefreshOverride() const override { return m_vrrRefresh.load(); }
   //! Hades: the times of the flips of a video at its own rate, where Kodi times them
   //! (VRR_VIDEO::Pacing FLIP_TIME and TIMER): slot n is at first + n * period ns of CLOCK_MONOTONIC.
@@ -612,6 +618,21 @@ protected:
   std::string m_displayModesTold;
   std::string DisplayModeKey() const;
   void WriteDisplayModes();
+  //! Hades: the 3D LUTs of each display (DisplayLut.h, videoscreen.hadeslut3dsdr and videoscreen.hadeslut3dhdr): read
+  //! once from special://profile/hades-display-luts.txt; a LUT chosen in the settings is noted for the display in use
+  //! (OnSettingChanged()); the settings show the LUTs of the display in use, set again on the main thread when Kodi
+  //! comes to another display (DisplayLutsFollow(), ShowDisplayLuts()), during which nothing is noted
+  std::mutex m_displayLutsLock;
+  KODI::WINDOWING::GBM::DISPLAY_LUT::CDisplayLutMemory m_displayLuts;
+  bool m_displayLutsRead = false;
+  std::string m_displayLutsShown; //!< the display whose LUTs the settings show (its key)
+  std::string m_displayLutsNext; //!< ... and the one they are to show (ShowDisplayLuts())
+  bool m_displayLutsShowing = false; //!< ShowDisplayLuts() sets the settings (main thread)
+  void ReadDisplayLuts(); //!< (with m_displayLutsLock)
+  void WriteDisplayLuts(); //!< (with m_displayLutsLock)
+  void DisplayLutsFollow(const std::string& key);
+  static void ShowDisplayLuts(void* userptr);
+  KODI::MESSAGING::ThreadMessageCallback m_displayLutsCallback{ShowDisplayLuts, this};
   //! Hades: the refresh rates of all the modes of the display, progressive and 2D
   std::vector<double> DisplayRefreshes() const;
   //! Hades: VRR_VIDEO::AutoForDisplay() of the display in use
