@@ -19,6 +19,7 @@
 #include "FilmTimer.h"
 #include "IVideoPlayer.h"
 #include "LiveBitrateGap.h"
+#include "MultiviewChoice.h"
 #include "PTSTracker.h"
 #include "PlayFromPicture.h"
 #include "cores/VideoPlayer/VideoRenderers/RenderManager.h"
@@ -158,6 +159,10 @@ protected:
   bool m_cropAspectSet{false};
   double m_seekDropBeforePts{DVD_NOPTS_VALUE};
   int m_seekDroppedPictures{0};
+  //! Hades: one of every so many pictures of two views, where the graphics do not draw them all;
+  //! whether the one that came is shown
+  bool ShowPair();
+  KODI::MULTIVIEW::CPairPace m_pairPace;
 
   BitstreamStats m_videoStats;
   //! Hades: when the window of the bitrate "now" starts again (LiveBitrateGap.h)

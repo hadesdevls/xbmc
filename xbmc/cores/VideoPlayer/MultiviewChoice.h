@@ -1918,6 +1918,158 @@ inline Pace PaceAfterFlush(const Pace& pace, bool behind)
 }
 
 /*!
+ * \brief Hades: which pictures of two views are shown when the graphics cannot draw them all
+ *
+ * A picture that comes too late for its refresh is skipped by the render manager: the two views of
+ * it together, before they are copied to the graphics card. That is how a playback that fell behind
+ * catches up, and it is enough for a moment. When it does not end, what is left of 48 pictures a
+ * second is 30 or so of them at uneven distances, which is seen as a stutter. Then every second
+ * picture, or every third, always at the same distance, is the better output, and the graphics card
+ * has the time to draw each: that is what is chosen here, after WINDOWS windows in a row of which a
+ * quarter of the pictures were skipped. (A higher clock of the graphics card and a lower fidelity of
+ * Dolby Vision are tried before, and take less than that.)
+ *
+ * Only where it is better: with fewer pictures than the graphics card draws, one of every N has to
+ * give FILM_FPS of them or most of those it draws. Only for the graphics card, never for a slow
+ * decoder: with it no picture waits to be drawn.
+ *
+ * It stays until the end of the video, but a break in it (a seek, a pause) is used to see whether
+ * all of them are drawn by now, as what held the graphics card back may be over: not within
+ * PATIENCE_S of the last time, which is twice as long each time that they are not.
+ */
+class CPairPace
+{
+public:
+  static constexpr double WINDOW_S = 2.0;
+  static constexpr double GAP_S = 1.0; //!< a longer time between two pictures is a break
+  static constexpr double SKIPPED_PART = 0.25; //!< of a window, from which it is behind
+  static constexpr double WAITING = 1.0; //!< the pictures that wait, on average: the decoder keeps up
+  static constexpr int WINDOWS = 8;
+  static constexpr int WINDOWS_AGAIN = 2; //!< ... where it was seen before in this video
+  static constexpr double SKIPPED_STILL = 0.1; //!< of one of every N, the part that may be skipped
+  static constexpr double FILM_FPS = 23.0;
+  static constexpr double MOST_OF_THEM = 0.75;
+  static constexpr int MOST = 12;
+  static constexpr double PATIENCE_S = 60.0;
+
+  /*!
+   * \brief A picture of two views came from the decoder, in steady playback at normal speed
+   * \param now a steady clock, in seconds
+   * \param pts its time, in seconds
+   * \param fps the pictures a second of the video
+   * \param skipped the pictures that the render manager skipped since the start of the video
+   * \param waiting the pictures that wait to be drawn
+   * \return whether it is shown; otherwise it is let go, both views of it
+   */
+  bool Show(double now, double pts, double fps, int skipped, int waiting)
+  {
+    if (!(fps > 0.0))
+      return true;
+    if (m_window.pictures && (now - m_last > GAP_S || now < m_last))
+      Break(now);
+    m_last = now;
+    if (m_window.pictures == 0)
+    {
+      m_window.start = now;
+      m_window.skipped = skipped;
+    }
+    else if (now - m_window.start >= WINDOW_S)
+    {
+      Judge(now, fps, skipped);
+      m_window = {now, 0, 0, skipped, 0};
+    }
+    // (by the time since the last one that was shown, so that a rate that is not quite the video's
+    // moves nothing with time)
+    const double since = pts - m_shown;
+    const bool show = m_every == 1 || since < 0.0 || since * fps > m_every - 0.5;
+    ++m_window.pictures;
+    m_window.waiting += waiting;
+    if (show)
+    {
+      ++m_window.shown;
+      m_shown = pts;
+    }
+    return show;
+  }
+
+  /*!
+   * \brief The pictures before are let go: a seek, or the sound that ran out as the picture was late
+   * \param now a steady clock, in seconds
+   */
+  void Flushed(double now) { Break(now); }
+
+  //! One of every so many is shown; 1: all of them
+  int Every() const { return m_every; }
+  //! ... and the pictures a second that were drawn when that was chosen
+  double Drawn() const { return m_drawn; }
+
+private:
+  struct Window
+  {
+    double start{0.0};
+    int pictures{0};
+    int shown{0};
+    int skipped{0}; //!< of the render manager at its start
+    long waiting{0};
+  };
+
+  void Break(double now)
+  {
+    // (a break of a playback that is behind is the sound that ran out: what was seen stands)
+    m_window = {};
+    if (m_every == 1 || m_row || now < m_retry)
+      return;
+    m_every = 1;
+    m_tried = true;
+  }
+
+  void Judge(double now, double fps, int skipped)
+  {
+    const int lost = skipped - m_window.skipped;
+    if (m_window.shown == 0 || lost < SKIPPED_PART * m_window.shown ||
+        m_window.waiting < WAITING * m_window.pictures)
+    {
+      m_row = 0;
+      m_rowSeconds = 0.0;
+      m_rowDrawn = 0;
+      return;
+    }
+    m_rowSeconds += now - m_window.start;
+    m_rowDrawn += std::max(0, m_window.shown - lost);
+    if (++m_row < (m_known && m_every == 1 ? WINDOWS_AGAIN : WINDOWS))
+      return;
+    const double drawn = m_rowDrawn / m_rowSeconds;
+    m_row = 0;
+    m_rowSeconds = 0.0;
+    m_rowDrawn = 0;
+    int every = m_every + 1;
+    while (every < MOST && drawn < fps / every * (1.0 - SKIPPED_STILL))
+      ++every;
+    if (every > MOST || (fps / every < FILM_FPS && fps / every < MOST_OF_THEM * drawn))
+      return;
+    m_patience = m_tried ? 2.0 * m_patience : m_patience;
+    m_tried = false;
+    m_retry = now + m_patience;
+    m_every = every;
+    m_drawn = drawn;
+    m_known = true;
+  }
+
+  Window m_window;
+  double m_last{0.0};
+  double m_shown{0.0}; //!< the time in the video of the last picture that was shown
+  int m_every{1};
+  double m_drawn{0.0};
+  bool m_known{false}; //!< they were not all drawn in this video
+  int m_row{0}; //!< windows in a row that are behind
+  double m_rowSeconds{0.0};
+  int m_rowDrawn{0};
+  bool m_tried{false}; //!< all of them are shown again since a break
+  double m_retry{0.0};
+  double m_patience{PATIENCE_S};
+};
+
+/*!
  * \brief Hades: the frame threads of the decoder of both views that the processor runs, at most
  *
  * With ffmpeg-9974 FFmpeg's HEVC decoder starts the next access unit of two layers as soon as the

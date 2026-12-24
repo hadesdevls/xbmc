@@ -48,6 +48,15 @@
 
 using namespace std::chrono_literals;
 
+namespace
+{
+//! Hades: the time of a steady clock, in seconds
+double SteadySeconds()
+{
+  return std::chrono::duration<double>(std::chrono::steady_clock::now().time_since_epoch()).count();
+}
+} // namespace
+
 class CDVDMsgVideoCodecChange : public CDVDMsg
 {
 public:
@@ -284,6 +293,7 @@ void CVideoPlayerVideo::OpenStream(CDVDStreamInfo& hint, std::unique_ptr<CDVDVid
   m_packets.clear();
   m_syncState = IDVDStreamPlayer::SYNC_STARTING;
   ResetSeekDrop();
+  m_pairPace = {}; // (Hades)
   m_renderManager.ShowVideo(false);
 }
 
@@ -588,6 +598,7 @@ void CVideoPlayerVideo::Process()
       pts = 0;
       m_rewindStalled = false;
       ResetSeekDrop();
+      m_pairPace.Flushed(SteadySeconds()); // (Hades)
 
       m_ptsTracker.Flush();
       m_filmTimer.Reset();
@@ -1086,6 +1097,11 @@ bool CVideoPlayerVideo::ProcessDecoderOutput(double &frametime, double &pts)
       }
     }
 
+    // Hades: ... and those of two views that the graphics do not come to draw, one of every so many
+    // at the same distance (KODI::MULTIVIEW::CPairPace)
+    if (m_hints.multiview && !(m_picture.iFlags & DVP_FLAG_DROPPED) && !ShowPair())
+      m_picture.iFlags |= DVP_FLAG_DROPPED;
+
     // Hades: the layer of a Dolby Vision profile 7 stream, for the details that are kept of it
     if (!m_picture.strDVELType.empty())
       m_processInfo.NoteVideoDVELType(m_picture.strDVELType);
@@ -1153,6 +1169,32 @@ bool CVideoPlayerVideo::ProcessDecoderOutput(double &frametime, double &pts)
   }
 
   return true;
+}
+
+bool CVideoPlayerVideo::ShowPair()
+{
+  if (m_speed != DVD_PLAYSPEED_NORMAL || m_syncState != IDVDStreamPlayer::SYNC_INSYNC ||
+      m_picture.pts == DVD_NOPTS_VALUE ||
+      m_picture.stereoMode == KODI::MULTIVIEW::BASE_ONLY_STEREO_MODE)
+    return true;
+  int late;
+  int queued;
+  int discard;
+  double renderPts;
+  m_renderManager.GetStats(late, renderPts, queued, discard);
+  const int before = m_pairPace.Every();
+  const bool show = m_pairPace.Show(SteadySeconds(), m_picture.pts / DVD_TIME_BASE, m_fFrameRate,
+                                    m_renderManager.GetSkippedFrames(), queued);
+  if (const int every = m_pairPace.Every(); every > before)
+    CLog::Log(LOGWARNING,
+              "CVideoPlayerVideo - 3D: {:.1f} of {:.1f} pictures of two views a second are drawn, "
+              "and the others skipped: from now on one of every {} is shown, at even distances, and "
+              "the others are let go, both views of them, before they are copied to the graphics card",
+              m_pairPace.Drawn(), m_fFrameRate, every);
+  else if (every < before)
+    CLog::Log(LOGINFO, "CVideoPlayerVideo - 3D: all the pictures are shown again, to see whether "
+                       "they are drawn in time now");
+  return show;
 }
 
 void CVideoPlayerVideo::OnExit()
