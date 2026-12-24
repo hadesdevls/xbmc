@@ -211,14 +211,21 @@ inline unsigned int DmVersion(const UTILS::CDisplayInfo& info, Signal signal)
 inline auto Capabilities(const UTILS::CDisplayInfo* info, bool hdmi14bOn)
 {
   const bool hdmi14b = hdmi14bOn && info && info->SupportsHdmi14bDolbyVision();
+  // (Hades: every value of the target that Low-Latency maps to, as DVLowLatencyTarget() of
+  // CWinSystemGbmGLESContext reads it: its peak, a 12-bit PQ level in a version 2 block and cd/m2
+  // in a version 1 one, its black, likewise, and its primaries. A display whose target is another
+  // one in any of them is another display: what failed on the one before is tried again.)
+  static const UTILS::DolbyVideoBlock none{};
+  const UTILS::DolbyVideoBlock& dv = info ? info->GetDolbyVideoBlock() : none;
   return std::make_tuple(info != nullptr, info && info->SupportsDolbyVision(),
                          info && info->SupportsStandardDolbyVision(),
                          info ? info->StandardDolbyVisionVersion() : 0u,
                          info && info->SupportsStandardDolbyVision2160p60(),
                          info && info->SupportsRGBQuantizationSelection(),
                          // Hades: Dolby Vision Low-Latency, and the display it maps to
-                         info && info->SupportsLowLatencyDolbyVisionOnly(),
-                         info ? info->GetDolbyVideoBlock().targetMaxPq : 0u,
+                         info && info->SupportsLowLatencyDolbyVisionOnly(), dv.targetMaxPq,
+                         dv.targetMaxNits, dv.targetMinPq, dv.targetMinNits, dv.redX, dv.redY,
+                         dv.greenX, dv.greenY, dv.blueX, dv.blueY,
                          // Hades: the HDMI 1.4b signalling
                          hdmi14b, hdmi14b && info->SupportsHdmi14bDolbyVision2160p60(),
                          hdmi14b ? info->Hdmi14bDolbyVisionDmVersion() : 0u);
