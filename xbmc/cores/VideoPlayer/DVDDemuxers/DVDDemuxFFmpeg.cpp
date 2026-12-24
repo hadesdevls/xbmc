@@ -2978,6 +2978,7 @@ DemuxPacket* CDVDDemuxFFmpeg::ReadInternal(bool keep)
           if (m_pkt.pkt.data)
             memcpy(pPacket->pData, m_pkt.pkt.data, pPacket->iSize);
 
+          m_lastPacketPos = m_pkt.pkt.pos; // (Hades: LastPacketPosition())
           pPacket->pts =
               ConvertTimestamp(m_pkt.pkt.pts, stream->time_base.den, stream->time_base.num);
           pPacket->dts =
@@ -3372,6 +3373,64 @@ bool CDVDDemuxFFmpeg::SeekTime(double time, bool backwards, double* startpts)
   }
   else
     return false;
+}
+
+// Hades: the parts of a file whose times start again share their times: a seek in time lands in any of them
+// (measured with FFmpeg: in a transport stream of two parts with the same times, a time of the first part was
+// found in the second). The player knows where the part it wants lies (KODI::VIDEOPLAYER::TIMELINE_MAP): this
+// finds the time there by halving the bytes, from the first timed packet after each position, and stops a
+// second before the time asked, so that the key picture it needs is read; an accurate seek drops what is before
+// it, as after any seek.
+bool CDVDDemuxFFmpeg::SeekTimeWithin(double time, int64_t first, int64_t end, double* startpts)
+{
+  if (!m_pInput || !m_pFormatContext || !m_pFormatContext->pb || m_pInput->GetIPosTime())
+    return false;
+  if (end < 0)
+    end = avio_size(m_pFormatContext->pb);
+  if (first < 0 || end <= first)
+    return false;
+
+  constexpr int64_t CLOSE_ENOUGH = 64 * 1024;
+  constexpr int MAX_STEPS = 48;
+  constexpr int MAX_PACKETS = 2000;
+  const double target = DVD_MSEC_TO_TIME(time) - DVD_SEC_TO_TIME(1);
+  const auto timeAt = [this](int64_t pos) -> double
+  {
+    if (!SeekByte(pos))
+      return DVD_NOPTS_VALUE;
+    for (int n = 0; n < MAX_PACKETS; ++n)
+    {
+      DemuxPacket* pkt = ReadInternal(true);
+      if (!pkt)
+        return DVD_NOPTS_VALUE;
+      const double dts = pkt->dts != DVD_NOPTS_VALUE ? pkt->dts : pkt->pts;
+      CDVDDemuxUtils::FreeDemuxPacket(pkt);
+      if (dts != DVD_NOPTS_VALUE)
+        return dts;
+    }
+    return DVD_NOPTS_VALUE;
+  };
+
+  ClearPrefetched();
+  int64_t lo = first, hi = end;
+  for (int step = 0; step < MAX_STEPS && hi - lo > CLOSE_ENOUGH; ++step)
+  {
+    const int64_t mid = lo + (hi - lo) / 2;
+    const double at = timeAt(mid);
+    if (at == DVD_NOPTS_VALUE || at > target)
+      hi = mid;
+    else
+      lo = mid;
+  }
+  if (!SeekByte(lo))
+    return false;
+  if (!(m_pFormatContext->iformat->flags & AVFMT_NOTIMESTAMPS))
+    m_seekToKeyFrame = true;
+  if (startpts)
+    *startpts = DVD_MSEC_TO_TIME(time);
+  CLog::Log(LOGDEBUG, "{} - {:.3f} s sought within bytes {} to {}: from byte {}", __FUNCTION__,
+            time / 1000, first, end, lo);
+  return true;
 }
 
 bool CDVDDemuxFFmpeg::SeekByte(int64_t pos)

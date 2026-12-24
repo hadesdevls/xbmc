@@ -874,6 +874,7 @@ CVideoPlayer::CVideoPlayer(IPlayerCallback& callback)
 
   m_bAbortRequest = false;
   m_offset_pts = 0.0;
+  m_timeline.Reset(); // (Hades)
   m_playSpeed = DVD_PLAYSPEED_NORMAL;
   m_streamPlayerSpeed = DVD_PLAYSPEED_NORMAL;
   m_caching = CACHESTATE_DONE;
@@ -1363,6 +1364,7 @@ bool CVideoPlayer::OpenDemuxStream()
     m_pInputStream->SetReadRate(static_cast<uint32_t>(len * 1000 / tim));
 
   m_offset_pts = 0;
+  m_timeline.Reset(); // (Hades)
 
   if (m_updateStreamDetails)
   {
@@ -2012,6 +2014,7 @@ void CVideoPlayer::Prepare()
   m_CurrentAudioID3.hint.Clear();
   m_SpeedState.Reset(DVD_NOPTS_VALUE);
   m_offset_pts = 0;
+  m_timeline.Reset(); // (Hades)
   m_CurrentAudio.lastdts = DVD_NOPTS_VALUE;
   m_CurrentVideo.lastdts = DVD_NOPTS_VALUE;
 
@@ -3717,6 +3720,54 @@ static void UpdateLimits(double& minimum, double& maximum, double dts)
   if(maximum == DVD_NOPTS_VALUE || maximum < dts) maximum = dts;
 }
 
+// Hades: the position in the file of the packet read last (TIMELINE_MAP)
+int64_t CVideoPlayer::LastPacketPosition() const
+{
+  const auto* ffmpeg = dynamic_cast<const CDVDDemuxFFmpeg*>(m_pDemuxer.get());
+  return ffmpeg ? ffmpeg->LastPacketPosition() : -1;
+}
+
+// Hades: after a seek in time of a file with jumps: where the demuxer landed is checked against the bytes
+// of the part that holds the target, and sought again within them where it is another part with the same
+// times (a file whose times start again); the start goes on the player's time and the packets read from
+// there take the offset of the part (KODI::VIDEOPLAYER::TIMELINE_MAP)
+double CVideoPlayer::SeekIntoPart(double targetPlayer,
+                                  double demuxMs,
+                                  double start,
+                                  double partOffset)
+{
+  const int64_t landed = LastPacketPosition();
+  const auto bytes = m_timeline.Locate(targetPlayer);
+  auto* ffmpeg = dynamic_cast<CDVDDemuxFFmpeg*>(m_pDemuxer.get());
+  if (bytes && ffmpeg && !m_pInputStream->IsRealtime() && landed >= 0 &&
+      (landed < bytes->first || (bytes->second >= 0 && landed >= bytes->second)))
+  {
+    double within = DVD_NOPTS_VALUE;
+    if (ffmpeg->SeekTimeWithin(demuxMs, bytes->first, bytes->second, &within))
+    {
+      CLog::Log(
+          LOGINFO,
+          "VideoPlayer: the seek to {:.3f} s landed in another part of the file with the same "
+          "times (at byte {}); sought again within its part (bytes {} to {})",
+          targetPlayer / DVD_TIME_BASE, landed, bytes->first, bytes->second);
+      if (within != DVD_NOPTS_VALUE)
+        start = within;
+    }
+    else
+      CLog::Log(
+          LOGWARNING,
+          "VideoPlayer: the seek to {:.3f} s landed in another part of the file with the same "
+          "times (at byte {}), and could not be made within its part",
+          targetPlayer / DVD_TIME_BASE, landed);
+  }
+  m_offset_pts = partOffset;
+  CLog::Log(
+      LOGDEBUG,
+      "VideoPlayer: seek in a file of {} parts: {:.3f} s of the player is {:.3f} s of the demuxer",
+      m_timeline.Parts(), targetPlayer / DVD_TIME_BASE, DVD_MSEC_TO_TIME(demuxMs) / DVD_TIME_BASE);
+  return start - partOffset;
+}
+
 bool CVideoPlayer::CheckContinuity(CCurrentStream& current, DemuxPacket* pPacket)
 {
   if (m_playSpeed < DVD_PLAYSPEED_PAUSE)
@@ -3772,6 +3823,13 @@ bool CVideoPlayer::CheckContinuity(CCurrentStream& current, DemuxPacket* pPacket
        current.lastdts == DVD_NOPTS_VALUE ||
        fabs(this_dts - that_dts) < DVD_MSEC_TO_TIME(1000))
     {
+      // Hades: the jump goes into the map of the file; one met again (after a seek back) keeps the
+      // offset it had, so that the times of the parts after it stay where they were
+      // (KODI::VIDEOPLAYER::TIMELINE_MAP)
+      if (!m_pInputStream->GetIPosTime())
+        correction = m_timeline.Found(pPacket->dts - correction, m_offset_pts + correction,
+                                      LastPacketPosition()) -
+                     m_offset_pts;
       m_offset_pts += correction;
       UpdateCorrection(pPacket, correction);
       lastdts = pPacket->dts;
@@ -4545,6 +4603,18 @@ void CVideoPlayer::HandleMessages()
       if (m_pInputStream->GetIPosTime() == nullptr)
         time -= m_State.time_offset/1000l;
 
+      // Hades: the target is a time of the player; in a file with jumps, the demuxer has it at that
+      // time plus the offset of the part that holds it, and the packets read from there take that
+      // offset (KODI::VIDEOPLAYER::TIMELINE_MAP). Without jumps the offset is 0: as before.
+      const double targetPlayer = DVD_MSEC_TO_TIME(time);
+      double partOffset = m_offset_pts;
+      const bool mapped = m_pInputStream->GetIPosTime() == nullptr && m_timeline.HasJumps();
+      if (mapped)
+      {
+        partOffset = m_timeline.At(targetPlayer).offset;
+        time += DVD_TIME_TO_MSEC(partOffset);
+      }
+
       CLog::Log(LOGDEBUG, "demuxer seek to: {:f}", time);
       if (m_pDemuxer && m_pDemuxer->SeekTime(time, backward, &start))
       {
@@ -4558,6 +4628,10 @@ void CVideoPlayer::HandleMessages()
         if (start == DVD_NOPTS_VALUE)
           start = DVD_MSEC_TO_TIME(time) - m_State.time_offset;
 
+        // Hades: in the part asked for, and on the player's time (KODI::VIDEOPLAYER::TIMELINE_MAP)
+        if (mapped)
+          start = SeekIntoPart(targetPlayer, time, start, partOffset);
+
         m_State.dts = start;
         m_State.lastSeek = m_clock.GetAbsoluteClock();
         trace.landedMs = DVD_TIME_TO_MSEC(start);
@@ -4570,6 +4644,11 @@ void CVideoPlayer::HandleMessages()
         // dts after successful seek
         if (start == DVD_NOPTS_VALUE)
           start = DVD_MSEC_TO_TIME(time) - m_State.time_offset;
+        if (mapped) // (Hades: on the player's time, TIMELINE_MAP)
+        {
+          start -= partOffset;
+          m_offset_pts = partOffset;
+        }
 
         m_State.dts = start;
 

@@ -19,6 +19,7 @@
 #include "SeekPending.h"
 #include "SourceRate.h"
 #include "SubtitleSeekSearch.h"
+#include "TimelineMap.h"
 #include "VideoOnlyReopen.h"
 #include "VideoPlayerAudioID3.h"
 #include "VideoPlayerRadioRDS.h"
@@ -594,6 +595,9 @@ protected:
   void MarkCommBreakSkipped(const EDL::Edit& edit, std::chrono::milliseconds seekTime);
   void CheckAutoSceneSkip();
   bool CheckContinuity(CCurrentStream& current, DemuxPacket* pPacket);
+  //! Hades: the position in the file of the packet read last, or -1 (TIMELINE_MAP)
+  int64_t LastPacketPosition() const;
+  double SeekIntoPart(double targetPlayer, double demuxMs, double start, double partOffset);
   bool CheckSceneSkip(const CCurrentStream& current);
   std::chrono::milliseconds GetEdlTime(const CCurrentStream& current) const;
   std::chrono::milliseconds GetSourceStreamLength() const;
@@ -805,6 +809,8 @@ protected:
   /*! What CheckContinuity() has taken off the demuxer's timestamps to keep the player
       clock monotonic. Read by the render thread (see GetSubtitlePlaneOffset), so atomic. */
   std::atomic<double> m_offset_pts{0.0};
+  //! Hades: the parts of the file between its jumps, and their offsets (KODI::VIDEOPLAYER::TIMELINE_MAP)
+  KODI::VIDEOPLAYER::TIMELINE_MAP::CTimelineMap m_timeline;
 
   CDVDMessageQueue m_messenger;
   std::unique_ptr<CJobQueue> m_outboundEvents;
