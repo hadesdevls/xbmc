@@ -15,13 +15,17 @@
 #include "utils/StringUtils.h"
 #include "utils/log.h"
 
+#include <algorithm>
 #include <array>
 #include <atomic>
 #include <memory>
 #include <mutex>
+#include <utility>
 
 #include <pulse/context.h>
 #include <pulse/introspect.h>
+#include <pulse/rtclock.h>
+#include <pulse/timeval.h>
 
 //-----------------------------------------------------------------------------
 //-----------------------------------------------------------------------------
@@ -219,19 +223,6 @@ static void StreamStateCallback(pa_stream *s, void *userdata)
   }
 }
 
-static void StreamRequestCallback(pa_stream *s, size_t length, void *userdata)
-{
-  CAESinkPULSE* p = static_cast<CAESinkPULSE*>(userdata);
-  if (!p)
-    return;
-
-  pa_threaded_mainloop* m = p->GetInternalMainLoop();
-  // pulse always tells us the total number of bytes
-  // we can add.
-  p->m_requestedBytes = static_cast<int>(length);
-  pa_threaded_mainloop_signal(m, 0);
-}
-
 static void StreamLatencyUpdateCallback(pa_stream *s, void *userdata)
 {
   pa_threaded_mainloop* m = static_cast<pa_threaded_mainloop*>(userdata);
@@ -314,82 +305,95 @@ static void SinkChangedCallback(pa_context *c, pa_subscription_event_type_t t, u
   }
 }
 
-struct ServerInfoStruct
+// Call with the mainloop locked. A request may return no records or be canceled,
+// and a paused stream need not generate another write or latency notification.
+static bool WaitForOperation(pa_operation* op, pa_threaded_mainloop* mainloop, const char* logEntry)
 {
-  pa_threaded_mainloop* m_mainloop;
-  bool m_isInfoSet{false};
-  std::string m_serverName;
-};
+  if (!op)
+    return false;
 
-static void ServerInfoCallback(pa_context* c, const pa_server_info* i, void* userdata)
+  pa_operation_set_state_callback(
+      op,
+      [](pa_operation*, void* data)
+      {
+        pa_threaded_mainloop_signal(static_cast<pa_threaded_mainloop*>(data), 0);
+      },
+      mainloop);
+  while (pa_operation_get_state(op) == PA_OPERATION_RUNNING)
+    pa_threaded_mainloop_wait(mainloop);
+
+  const bool done = pa_operation_get_state(op) == PA_OPERATION_DONE;
+  pa_operation_unref(op);
+  if (!done)
+    CLog::Log(LOGERROR, "PulseAudio: {} Operation failed", logEntry);
+  return done;
+}
+
+static bool WaitForContext(pa_context* context, pa_threaded_mainloop* mainloop)
 {
-  auto serverInfo = reinterpret_cast<ServerInfoStruct*>(userdata);
-  serverInfo->m_serverName = i->server_name;
-  serverInfo->m_isInfoSet = true;
-  pa_threaded_mainloop_signal(serverInfo->m_mainloop, 0);
+  auto state = pa_context_get_state(context);
+  while (PA_CONTEXT_IS_GOOD(state) && state != PA_CONTEXT_READY)
+  {
+    pa_threaded_mainloop_wait(mainloop);
+    state = pa_context_get_state(context);
+    CLog::Log(LOGDEBUG, "PulseAudio: Context {}", ContextStateToString(state));
+  }
+  return state == PA_CONTEXT_READY;
+}
+
+static bool WaitForStream(pa_stream* stream, pa_threaded_mainloop* mainloop)
+{
+  auto state = pa_stream_get_state(stream);
+  while (state == PA_STREAM_CREATING)
+  {
+    pa_threaded_mainloop_wait(mainloop);
+    state = pa_stream_get_state(stream);
+    CLog::Log(LOGDEBUG, "PulseAudio: Stream {}", StreamStateToString(state));
+  }
+  return state == PA_STREAM_READY;
+}
+
+static void ServerInfoCallback(pa_context*, const pa_server_info* info, void* userdata)
+{
+  if (info && info->server_name)
+    *static_cast<std::string*>(userdata) = info->server_name;
 }
 
 struct SinkInfoStruct
 {
-  AEDeviceInfoList *list;
-  bool isHWDevice;
-  bool isNWDevice;
-  bool isBTDevice;
-  bool device_found;
-  pa_threaded_mainloop *mainloop;
-  int samplerate;
-  pa_channel_map map;
-  SinkInfoStruct()
-  {
-    list = nullptr;
-    isHWDevice = false;
-    isNWDevice = false;
-    isBTDevice = false;
-    device_found = true;
-    mainloop = NULL; //called into C
-    samplerate = 0;
-    pa_channel_map_init(&map);
-  }
+  AEDeviceInfoList* list{nullptr};
+  unsigned int reported{0};
+  bool isHWDevice{false};
+  bool isNWDevice{false};
+  bool isBTDevice{false};
+  bool device_found{false};
+  int samplerate{0};
+  pa_channel_map map{};
+
+  SinkInfoStruct() { pa_channel_map_init(&map); }
 };
 
 struct ModuleInfoStruct
 {
-  pa_threaded_mainloop *mainloop;
-  bool hasAllowPT;
-  ModuleInfoStruct()
-  {
-    mainloop = NULL; //called into C
-    hasAllowPT = false;
-  }
+  bool hasAllowPT{false};
 };
 
-static void SinkInfoCallback(pa_context *c, const pa_sink_info *i, int eol, void *userdata)
+static void SinkInfoCallback(pa_context*, const pa_sink_info* i, int, void* userdata)
 {
-  SinkInfoStruct *sinkStruct = static_cast<SinkInfoStruct*>(userdata);
-  if (!sinkStruct)
+  auto* sink = static_cast<SinkInfoStruct*>(userdata);
+  if (!sink || !i || !i->name)
     return;
 
-  if(i)
-  {
-    if (i->flags)
-    {
-      if (i->flags & PA_SINK_HARDWARE)
-        sinkStruct->isHWDevice = true;
+  // A software sink can have no flags set.
+  sink->isHWDevice = (i->flags & PA_SINK_HARDWARE) != 0;
+  sink->isNWDevice = (i->flags & PA_SINK_NETWORK) != 0;
+  sink->isBTDevice = StringUtils::EndsWithNoCase(i->name, "a2dp_sink");
+  if (sink->isBTDevice)
+    CLog::Log(LOGINFO, "Found BT Device - will adjust buffers to larger values");
 
-      if (i->flags & PA_SINK_NETWORK)
-        sinkStruct->isNWDevice = true;
-
-      sinkStruct->isBTDevice =
-          StringUtils::EndsWithNoCase(std::string(i->name), std::string("a2dp_sink"));
-      if (sinkStruct->isBTDevice)
-        CLog::Log(LOGINFO, "Found BT Device - will adjust buffers to larger values");
-
-      sinkStruct->samplerate = i->sample_spec.rate;
-      sinkStruct->device_found = true;
-      sinkStruct->map = i->channel_map;
-    }
-  }
-  pa_threaded_mainloop_signal(sinkStruct->mainloop, 0);
+  sink->samplerate = i->sample_spec.rate;
+  sink->device_found = true;
+  sink->map = i->channel_map;
 }
 
 static AEChannel PAChannelToAEChannel(pa_channel_position_t channel)
@@ -490,19 +494,16 @@ static void ModuleInfoCallback(pa_context* c, const pa_module_info *i, int eol, 
     if (strcmp(i->name, "module-allow-passthrough") == 0)
       mis->hasAllowPT = true;
   }
-  pa_threaded_mainloop_signal(mis->mainloop, 0);
 }
 
-static void SinkInfoRequestCallback(pa_context *c, const pa_sink_info *i, int eol, void *userdata)
+static void SinkInfoRequestCallback(pa_context*, const pa_sink_info* i, int eol, void* userdata)
 {
-
-  SinkInfoStruct *sinkStruct = static_cast<SinkInfoStruct*>(userdata);
-  if (!sinkStruct)
+  auto* sinkStruct = static_cast<SinkInfoStruct*>(userdata);
+  if (!sinkStruct || !sinkStruct->list)
     return;
 
-  if(sinkStruct->list->empty())
+  if (sinkStruct->list->empty())
   {
-    //add a default device first
     CAEDeviceInfo defaultDevice;
     defaultDevice.m_deviceName = std::string("Default");
     defaultDevice.m_displayName = std::string("Default");
@@ -513,20 +514,29 @@ static void SinkInfoRequestCallback(pa_context *c, const pa_sink_info *i, int eo
     defaultDevice.m_sampleRates.assign(defaultSampleRates.begin(), defaultSampleRates.end());
     defaultDevice.m_deviceType = AE_DEVTYPE_PCM;
     defaultDevice.m_wantsIECPassthrough = true;
-    sinkStruct->list->push_back(defaultDevice);
-    // LE only wants the default device - so we are done here
+    sinkStruct->list->push_back(std::move(defaultDevice));
+  }
+
+  // The first record is a real sink, not a placeholder for Default. Keep the
+  // single-output list compact, but let users select any of several outputs.
+  if (eol != 0)
+  {
+    if (sinkStruct->reported == 1 && sinkStruct->list->size() == 2)
+      sinkStruct->list->pop_back();
     return;
   }
+
   if (i && i->name)
   {
+    ++sinkStruct->reported;
     CAEDeviceInfo device;
     bool valid = true;
     device.m_deviceName = std::string(i->name);
-    device.m_displayName = std::string(i->description);
+    device.m_displayName = i->description ? i->description : i->name;
     if (i->active_port && i->active_port->description)
       device.m_displayNameExtra = std::string((i->active_port->description)).append(" (PULSEAUDIO)");
     else
-      device.m_displayNameExtra = std::string((i->description)).append(" (PULSEAUDIO)");
+      device.m_displayNameExtra = device.m_displayName + " (PULSEAUDIO)";
     unsigned int device_type = AE_DEVTYPE_PCM; //0
 
     device.m_channels = PAChannelToAEChannelMap(i->channel_map);
@@ -579,7 +589,7 @@ static void SinkInfoRequestCallback(pa_context *c, const pa_sink_info *i, int eo
     {
       CLog::Log(LOGDEBUG, "PulseAudio: Found {} with devicestring {}", device.m_displayName,
                 device.m_deviceName);
-      sinkStruct->list->push_back(device);
+      sinkStruct->list->push_back(std::move(device));
     }
     else
     {
@@ -587,7 +597,6 @@ static void SinkInfoRequestCallback(pa_context *c, const pa_sink_info *i, int eo
                 device.m_deviceName);
     }
   }
-  pa_threaded_mainloop_signal(sinkStruct->mainloop, 0);
 }
 
 static bool SetupContext(const char* host,
@@ -623,16 +632,7 @@ static bool SetupContext(const char* host,
     return false;
   }
 
-  /* Wait until the context is ready */
-  do
-  {
-    pa_threaded_mainloop_wait(*mainloop);
-    CLog::Log(LOGDEBUG, "PulseAudio: Context {}",
-              ContextStateToString(pa_context_get_state(*context)));
-  } while (pa_context_get_state(*context) != PA_CONTEXT_READY &&
-           pa_context_get_state(*context) != PA_CONTEXT_FAILED);
-
-  if (pa_context_get_state(*context) == PA_CONTEXT_FAILED)
+  if (!WaitForContext(*context, *mainloop))
   {
     CLog::Log(LOGERROR, "PulseAudio: Waited for the Context but it failed");
     pa_threaded_mainloop_unlock(*mainloop);
@@ -646,25 +646,27 @@ static bool SetupContext(const char* host,
 //-----------------------------------------------------------------------------
 //-----------------------------------------------------------------------------
 
+static void CloseContext(pa_context*& context, pa_threaded_mainloop*& mainloop)
+{
+  if (mainloop)
+    pa_threaded_mainloop_stop(mainloop);
+  if (context)
+  {
+    pa_context_disconnect(context);
+    pa_context_unref(context);
+    context = nullptr;
+  }
+  if (mainloop)
+  {
+    pa_threaded_mainloop_free(mainloop);
+    mainloop = nullptr;
+  }
+}
+
 CDriverMonitor::~CDriverMonitor()
 {
   m_subscribed = false;
-
-  if (m_pMainLoop)
-    pa_threaded_mainloop_stop(m_pMainLoop);
-
-  if (m_pContext)
-  {
-    pa_context_disconnect(m_pContext);
-    pa_context_unref(m_pContext);
-    m_pContext = nullptr;
-  }
-
-  if (m_pMainLoop)
-  {
-    pa_threaded_mainloop_free(m_pMainLoop);
-    m_pMainLoop = nullptr;
-  }
+  CloseContext(m_pContext, m_pMainLoop);
 }
 
 bool CDriverMonitor::Start(bool allowPipeWireCompatServer)
@@ -677,13 +679,17 @@ bool CDriverMonitor::Start(bool allowPipeWireCompatServer)
 
   pa_threaded_mainloop_lock(m_pMainLoop);
 
-  ServerInfoStruct serverInfo;
-  serverInfo.m_mainloop = m_pMainLoop;
-  pa_context_get_server_info(m_pContext, ServerInfoCallback, &serverInfo);
-  while (!serverInfo.m_isInfoSet)
-    pa_threaded_mainloop_wait(m_pMainLoop);
+  std::string serverName;
+  if (!WaitForOperation(pa_context_get_server_info(m_pContext, ServerInfoCallback, &serverName),
+                        m_pMainLoop, "Get Server Info") ||
+      serverName.empty())
+  {
+    pa_threaded_mainloop_unlock(m_pMainLoop);
+    CLog::Log(LOGERROR, "PulseAudio: Could not get the server name");
+    return false;
+  }
 
-  CLog::Log(LOGINFO, "PulseAudio: Server name: {}", serverInfo.m_serverName);
+  CLog::Log(LOGINFO, "PulseAudio: Server name: {}", serverName);
 
 #ifdef HAS_PIPEWIRE
   // If Kodi is build with PipeWire support we prefer native PipeWire over the
@@ -692,7 +698,7 @@ bool CDriverMonitor::Start(bool allowPipeWireCompatServer)
   {
     // Check the PulseAudio server name. If it contains PipeWire in any form
     // it is the compatibility layer provided by PipeWire
-    if (StringUtils::Contains(serverInfo.m_serverName, "pipewire", true))
+    if (StringUtils::Contains(serverName, "pipewire", true))
     {
       CLog::Log(LOGINFO, "PulseAudio: Server is PipeWire, bail and use native PipeWire interface");
       pa_threaded_mainloop_unlock(m_pMainLoop);
@@ -834,17 +840,16 @@ bool CAESinkPULSE::Initialize(AEAudioFormat &format, std::string &device)
    }
   // store information about current sink
   SinkInfoStruct sinkStruct;
-  sinkStruct.mainloop = m_MainLoop;
-  sinkStruct.device_found = false;
 
   // get real sample rate of the device we want to open - to avoid resampling
   bool isDefaultDevice = false;
   if(StringUtils::EndsWithNoCase(device, std::string("default")))
     isDefaultDevice = true;
 
-  WaitForOperation(pa_context_get_sink_info_by_name(m_Context, isDefaultDevice ? NULL : device.c_str(), SinkInfoCallback, &sinkStruct), m_MainLoop, "Get Sink Info");
-  // only check if the device is existing - don't alter the sample rate
-  if (!sinkStruct.device_found)
+  if (!WaitForOperation(pa_context_get_sink_info_by_name(m_Context, isDefaultDevice ? nullptr : device.c_str(),
+                                                        SinkInfoCallback, &sinkStruct),
+                        m_MainLoop, "Get Sink Info") ||
+      !sinkStruct.device_found)
   {
     CLog::Log(LOGERROR, "PulseAudio: Sink {} not found", device);
     pa_threaded_mainloop_unlock(m_MainLoop);
@@ -971,16 +976,7 @@ bool CAESinkPULSE::Initialize(AEAudioFormat &format, std::string &device)
     return false;
   }
 
-  /* Wait until the stream is ready */
-  do
-  {
-    pa_threaded_mainloop_wait(m_MainLoop);
-    CLog::Log(LOGDEBUG, "PulseAudio: Stream {}",
-              StreamStateToString(pa_stream_get_state(m_Stream)));
-  }
-  while (pa_stream_get_state(m_Stream) != PA_STREAM_READY && pa_stream_get_state(m_Stream) != PA_STREAM_FAILED);
-
-  if (pa_stream_get_state(m_Stream) == PA_STREAM_FAILED)
+  if (!WaitForStream(m_Stream, m_MainLoop))
   {
     CLog::Log(LOGERROR, "PulseAudio: Waited for the stream but it failed");
     pa_threaded_mainloop_unlock(m_MainLoop);
@@ -1044,13 +1040,17 @@ void CAESinkPULSE::Deinitialize()
   m_IsAllocated = false;
   m_passthrough = false;
   m_periodSize = 0;
-  m_requestedBytes = 0;
   m_maxLatency = 0.0;
 
   if (m_Stream)
   {
     CSingleExit exit(m_sec);
     pa_threaded_mainloop_lock(m_MainLoop);
+    if (m_writeTimer)
+    {
+      pa_threaded_mainloop_get_api(m_MainLoop)->time_free(m_writeTimer);
+      m_writeTimer = nullptr;
+    }
     WaitForOperation(pa_stream_flush(m_Stream, NULL, NULL), m_MainLoop, "Flush");
     pa_threaded_mainloop_unlock(m_MainLoop);
   }
@@ -1061,6 +1061,7 @@ void CAESinkPULSE::Deinitialize()
       pa_threaded_mainloop_stop(m_MainLoop);
   }
 
+  m_requestedBytes = 0;
   if (m_Stream)
   {
     pa_stream_disconnect(m_Stream);
@@ -1111,56 +1112,78 @@ double CAESinkPULSE::GetCacheTotal()
   return m_maxLatency;
 }
 
-unsigned int CAESinkPULSE::AddPackets(uint8_t **data, unsigned int frames, unsigned int offset)
+// The caller holds the mainloop lock. A write request replaces the total
+// available space, so account for each write before releasing that lock.
+void CAESinkPULSE::StreamRequestCallback(pa_stream*, size_t length, void* userdata)
 {
-  if (!m_IsAllocated)
+  auto* sink = static_cast<CAESinkPULSE*>(userdata);
+  sink->m_requestedBytes = length;
+  pa_threaded_mainloop_signal(sink->m_MainLoop, 0);
+}
+
+bool CAESinkPULSE::WaitForWrite()
+{
+  if (pa_stream_get_state(m_Stream) != PA_STREAM_READY)
+    return false;
+  if (m_requestedBytes > 0)
+    return true;
+
+  // Checking a clock around mainloop_wait alone cannot wake a silent stream.
+  // Arm one reusable event only when the server has no room for another write.
+  const pa_usec_t duration =
+      (m_BufferSize * PA_USEC_PER_SEC + m_BytesPerSecond - 1) / m_BytesPerSecond;
+  const pa_usec_t deadline = pa_rtclock_now() + duration;
+  if (m_writeTimer)
+    pa_context_rttime_restart(m_Context, m_writeTimer, deadline);
+  else
+  {
+    m_writeTimer = pa_context_rttime_new(
+        m_Context, deadline,
+        [](pa_mainloop_api*, pa_time_event*, const timeval*, void* data)
+        {
+          pa_threaded_mainloop_signal(static_cast<pa_threaded_mainloop*>(data), 0);
+        },
+        m_MainLoop);
+    if (!m_writeTimer)
+      return false;
+  }
+
+  while (pa_rtclock_now() < deadline && pa_stream_get_state(m_Stream) == PA_STREAM_READY &&
+         m_requestedBytes == 0)
+    pa_threaded_mainloop_wait(m_MainLoop);
+
+  pa_context_rttime_restart(m_Context, m_writeTimer, PA_USEC_INVALID);
+  return m_requestedBytes > 0 && pa_stream_get_state(m_Stream) == PA_STREAM_READY;
+}
+
+unsigned int CAESinkPULSE::AddPackets(uint8_t** data, unsigned int frames, unsigned int offset)
+{
+  if (!m_IsAllocated || frames == 0)
     return 0;
 
   if (m_IsStreamPaused)
-  {
     Pause(false);
-  }
 
   pa_threaded_mainloop_lock(m_MainLoop);
-
-  unsigned int available = frames * m_format.m_frameSize;
-  unsigned int length = m_periodSize;
-  void *buffer = data[0]+offset*m_format.m_frameSize;
-  auto wait_time =
-      std::chrono::duration<double>(static_cast<double>(m_BufferSize) / m_BytesPerSecond);
-  XbmcThreads::EndTime<std::chrono::duration<double>> timer(wait_time);
-  // we don't want to block forever - if timer expires pa_stream_write will
-  // fail - therefore we don't care and just return 0;
-  while (!timer.IsTimePast())
+  if (!WaitForWrite())
   {
-    if (m_requestedBytes > 0)
-      break;
-    pa_threaded_mainloop_wait(m_MainLoop);
-  }
-
-  if (timer.IsTimePast())
-  {
-    CLog::Log(LOGERROR, "Sink Timer expired for more than buffer time: {}s", wait_time.count());
     pa_threaded_mainloop_unlock(m_MainLoop);
+    CLog::Log(LOGERROR, "PulseAudio: Stream unavailable or write timed out");
     return 0;
   }
 
-  length = std::min(length, available);
-  int error = pa_stream_write(m_Stream, buffer, length, NULL, 0, PA_SEEK_RELATIVE);
+  const auto length = std::min(m_periodSize, frames * m_format.m_frameSize);
+  const auto* buffer = data[0] + offset * m_format.m_frameSize;
+  const int error = pa_stream_write(m_Stream, buffer, length, nullptr, 0, PA_SEEK_RELATIVE);
+  if (!error)
+    m_requestedBytes -= std::min<size_t>(length, m_requestedBytes);
   pa_threaded_mainloop_unlock(m_MainLoop);
   if (error)
   {
     CLog::Log(LOGERROR, "CAESinkPULSE::AddPackets - pa_stream_write failed: {}", error);
     return 0;
   }
-
-  // subtract here, as we might come back earlier than our callback and there is
-  // still space in the buffer to write another time
-  m_requestedBytes -= length;
-
-  unsigned int res = length / m_format.m_frameSize;
-
-  return res;
+  return length / m_format.m_frameSize;
 }
 
 void CAESinkPULSE::Drain()
@@ -1180,13 +1203,6 @@ void CAESinkPULSE::Drain()
 pa_stream* CAESinkPULSE::GetInternalStream()
 {
   return m_Stream;
-}
-
-// This is a helper to use the internal mainloop from another thread, e.g. a RequestCallback
-// it is shipped via the userdata. Don't use it for other purposes than signalling
-pa_threaded_mainloop* CAESinkPULSE::GetInternalMainLoop()
-{
-  return m_MainLoop;
 }
 
 void CAESinkPULSE::UpdateInternalVolume(const pa_cvolume* nVol)
@@ -1246,11 +1262,12 @@ void CAESinkPULSE::SetVolume(float volume)
 
 void CAESinkPULSE::EnumerateDevicesEx(AEDeviceInfoList &list, bool force)
 {
-  pa_context *context;
-  pa_threaded_mainloop *mainloop;
+  pa_context* context = nullptr;
+  pa_threaded_mainloop* mainloop = nullptr;
 
   if (!SetupContext(NULL, "KodiSink", &context, &mainloop))
   {
+    CloseContext(context, mainloop);
     CLog::Log(LOGINFO, "PulseAudio might not be running. Context was not created.");
     return;
   }
@@ -1258,11 +1275,9 @@ void CAESinkPULSE::EnumerateDevicesEx(AEDeviceInfoList &list, bool force)
   pa_threaded_mainloop_lock(mainloop);
 
   SinkInfoStruct sinkStruct;
-  sinkStruct.mainloop = mainloop;
   sinkStruct.list = &list;
 
   ModuleInfoStruct mis;
-  mis.mainloop = mainloop;
 
   WaitForOperation(pa_context_get_module_info_list(context, ModuleInfoCallback, &mis), mainloop, "Check PA Modules");
   if (!mis.hasAllowPT)
@@ -1272,22 +1287,7 @@ void CAESinkPULSE::EnumerateDevicesEx(AEDeviceInfoList &list, bool force)
   WaitForOperation(pa_context_get_sink_info_list(context, SinkInfoRequestCallback, &sinkStruct), mainloop, "EnumerateAudioSinks");
 
   pa_threaded_mainloop_unlock(mainloop);
-
-  if (mainloop)
-    pa_threaded_mainloop_stop(mainloop);
-
-  if (context)
-  {
-    pa_context_disconnect(context);
-    pa_context_unref(context);
-    context = NULL;
-  }
-
-  if (mainloop)
-  {
-    pa_threaded_mainloop_free(mainloop);
-    mainloop = NULL;
-  }
+  CloseContext(context, mainloop);
 }
 
 bool CAESinkPULSE::IsInitialized()
@@ -1305,26 +1305,6 @@ void CAESinkPULSE::Pause(bool pause)
 
   m_IsStreamPaused = pause;
   pa_threaded_mainloop_unlock(m_MainLoop);
-}
-
-inline bool CAESinkPULSE::WaitForOperation(pa_operation *op, pa_threaded_mainloop *mainloop, const char *LogEntry = "")
-{
-  if (op == NULL)
-    return false;
-
-  bool success = true;
-
-  while (pa_operation_get_state(op) == PA_OPERATION_RUNNING)
-    pa_threaded_mainloop_wait(mainloop);
-
-  if (pa_operation_get_state(op) != PA_OPERATION_DONE)
-  {
-    CLog::Log(LOGERROR, "PulseAudio: {} Operation failed", LogEntry);
-    success = false;
-  }
-
-  pa_operation_unref(op);
-  return success;
 }
 
 void CAESinkPULSE::Cleanup()

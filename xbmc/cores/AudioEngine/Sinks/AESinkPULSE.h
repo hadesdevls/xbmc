@@ -15,7 +15,7 @@
 #include "threads/SystemClock.h"
 #include "threads/Thread.h"
 
-#include <atomic>
+#include <cstddef>
 #include <memory>
 
 #include <pulse/pulseaudio.h>
@@ -51,13 +51,12 @@ public:
   bool IsInitialized();
   void UpdateInternalVolume(const pa_cvolume* nVol);
   pa_stream* GetInternalStream();
-  pa_threaded_mainloop* GetInternalMainLoop();
   CCriticalSection m_sec;
-  std::atomic<int> m_requestedBytes = 0;
 
 private:
+  static void StreamRequestCallback(pa_stream* stream, size_t length, void* userdata);
+  bool WaitForWrite();
   void Pause(bool pause);
-  static inline bool WaitForOperation(pa_operation *op, pa_threaded_mainloop *mainloop, const char *LogEntry);
 
   bool m_IsAllocated;
   bool m_passthrough;
@@ -74,6 +73,9 @@ private:
   bool m_volume_needs_update;
   uint32_t m_periodSize;
 
+  // Protected by the PulseAudio mainloop lock while the loop is running.
+  size_t m_requestedBytes{0};
+  pa_time_event* m_writeTimer{nullptr};
   pa_context *m_Context;
   pa_threaded_mainloop *m_MainLoop;
 
