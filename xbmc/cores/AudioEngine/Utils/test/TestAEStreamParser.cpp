@@ -448,3 +448,46 @@ TEST(TestAEStreamParser, AFrameLargerThanTheParserIsNotWaitedFor)
   EXPECT_GE(frames, 8u);
   EXPECT_LT(backlog.size(), 2 * (CORE_SIZE + HD_SIZE));
 }
+
+namespace
+{
+//! A core frame whose AMODE (6 bits: the low nibble of byte 7, the two high bits of byte 8) is
+//! \p amode; the sample rate bits of byte 8 stay
+std::vector<uint8_t> CoreFrameWithAmode(unsigned int amode)
+{
+  std::vector<uint8_t> frame = CoreFrame();
+  frame[7] = static_cast<uint8_t>((frame[7] & 0xF0) | ((amode >> 2) & 0x0F));
+  frame[8] = static_cast<uint8_t>((frame[8] & 0x3F) | ((amode & 0x3) << 6));
+  return frame;
+}
+} // namespace
+
+//! Hades: AMODE 16 to 63 has no channel arrangement (user defined; DTSChannels[] has 16 entries):
+//! such a header is no DTS header. The number of channels was read from past the end of the table.
+TEST(TestAEStreamParser, ADtsHeaderWhoseAmodeHasNoArrangementIsNotTaken)
+{
+  for (const unsigned int amode : {16u, 37u, 63u})
+  {
+    std::vector<uint8_t> stream;
+    for (int i = 0; i < 4; ++i)
+      Append(stream, CoreFrameWithAmode(amode));
+
+    EXPECT_TRUE(Parse(stream).empty()) << "AMODE " << amode;
+  }
+}
+
+//! ... and the last one that has, 15 (eight channels), is taken as before
+TEST(TestAEStreamParser, ADtsHeaderWithTheLastArrangementIsTaken)
+{
+  std::vector<uint8_t> stream;
+  for (int i = 0; i < 4; ++i)
+    Append(stream, CoreFrameWithAmode(15));
+
+  CAEStreamParser parser;
+  uint8_t* out = nullptr;
+  unsigned int outSize = 0;
+  parser.AddData(stream.data(), static_cast<unsigned int>(stream.size()), &out, &outSize);
+  ASSERT_GT(outSize, 0u);
+  EXPECT_EQ(CAEStreamInfo::STREAM_TYPE_DTS_512, parser.GetDataType());
+  EXPECT_EQ(9u, parser.GetStreamInfo().m_channels); // 8 and the LFE
+}
