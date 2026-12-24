@@ -42,6 +42,9 @@ public:
   void ReloadSkin(bool confirm = false);
   bool LoadSkin(const std::string& skinID);
 
+private:
+  bool TryLoadSkin(const std::string& skinID, bool recoveringProfile);
+
 protected:
   bool LoadCustomWindows();
 

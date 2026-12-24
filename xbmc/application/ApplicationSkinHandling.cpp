@@ -66,6 +66,11 @@ CApplicationSkinHandling::CApplicationSkinHandling(IMsgTargetCallback* msgCb,
 
 bool CApplicationSkinHandling::LoadSkin(const std::string& skinID)
 {
+  return TryLoadSkin(skinID, false);
+}
+
+bool CApplicationSkinHandling::TryLoadSkin(const std::string& skinID, bool recoveringProfile)
+{
   std::shared_ptr<ADDON::CSkinInfo> skin;
   {
     ADDON::AddonPtr addon;
@@ -83,6 +88,29 @@ bool CApplicationSkinHandling::LoadSkin(const std::string& skinID)
   {
     CLog::Log(LOGERROR, "failed to load requested skin '{}'", skin->ID());
     return false;
+  }
+
+  if (recoveringProfile)
+  {
+    // Do not select an unavailable add-on or carry across the other profile's
+    // style. Apply defaults only after checking the replacement in this account.
+    const auto settings = CServiceBroker::GetSettingsComponent()->GetSettings();
+    m_ignoreSkinSettingChanges = true;
+    const bool selected = settings->SetString(CSettings::SETTING_LOOKANDFEEL_SKIN, skinID);
+    if (selected)
+    {
+      for (const auto id : {CSettings::SETTING_LOOKANDFEEL_SKINCOLORS,
+                            CSettings::SETTING_LOOKANDFEEL_SKINTHEME,
+                            CSettings::SETTING_LOOKANDFEEL_FONT})
+      {
+        auto item = settings->GetSetting(id);
+        if (item && !item->IsDefault())
+          item->Reset();
+      }
+    }
+    m_ignoreSkinSettingChanges = false;
+    if (!selected)
+      return false;
   }
 
   // store player and rendering state
@@ -528,7 +556,9 @@ void CApplicationSkinHandling::ReloadSkin(bool confirm)
       settings->SetString(CSettings::SETTING_LOOKANDFEEL_FONT, previous->font);
     }
     m_ignoreSkinSettingChanges = false;
-    if (restored && oldSkin != newSkin)
+    // A rejected file leaves the old instance on screen. Reloading it
+    // would pause and flush a playing video even though nothing changed.
+    if (restored && oldSkin != newSkin && gui->GetSkinInfo() != previous->from.lock())
     {
       m_returnQueued = true;
       CServiceBroker::GetAppMessenger()->PostMsg(TMSG_EXECUTE_BUILT_IN, -1, -1, nullptr,
@@ -555,6 +585,11 @@ void CApplicationSkinHandling::ReloadSkin(bool confirm)
       m_previewOrigin = previous;
       const auto choice = HELPERS::ShowYesNoDialogText(CVariant{13123}, CVariant{13111},
                                                        CVariant{""}, CVariant{""}, 10000);
+      // Returning to the previous skin is queued. Do not keep its rejected
+      // replacement's document alive until that message is delivered.
+      if (candidate && (choice != HELPERS::DialogResponse::CHOICE_YES || !m_saveSkinOnUnloading))
+        candidate->DiscardPreparedHome();
+
       // The dialog can process messages, including a login or another selection.
       if (gui->GetSkinInfo() == candidate && stillCurrent())
       {
@@ -599,8 +634,23 @@ void CApplicationSkinHandling::ReloadSkin(bool confirm)
       m_confirmSkinChange = false;
       setting->Reset();
     }
-    // If even the default is unavailable, keep the open interface and let
-    // the user know. Do not retry a missing default in a loop.
+    else if (!m_saveSkinOnUnloading)
+    {
+      // Login failed even with the default. Reopen the last accepted skin
+      // from this profile's own settings, never an unconfirmed preview.
+      const std::string fallback = m_previewOrigin ? m_previewOrigin->id : skin->ID();
+      m_previewOrigin.reset();
+      if (fallback != newSkin && TryLoadSkin(fallback, true))
+        CServiceBroker::GetAnnouncementManager()->Announce(ANNOUNCEMENT::GUI, "OnSkinLoaded");
+      else
+      {
+        // No usable replacement. Keep the visible controls and do not
+        // suppress confirmation for the next manual choice.
+        skin->DiscardPreparedHome();
+        m_saveSkinOnUnloading = true;
+      }
+    }
+    // Report the failure even if recovery succeeded. Never loop on a missing default.
     CGUIDialogKaiToast::QueueNotification(
         CGUIDialogKaiToast::Error,
         CServiceBroker::GetResourcesComponent().GetLocalizeStrings().Get(24102),
