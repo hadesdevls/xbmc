@@ -304,6 +304,8 @@ struct dvbridge_fel {
      * (dvbridge_fel_base_picture_rpu()) */
     unsigned layer_rpu_base, layer_rpu_none, layer_rpu_differ, rpu_lost;
     char reason_text[320]; /* a reason made for this failure (surface_reason()) */
+    /* Hades: access units of the layer that a drain passed over, their base packets not having come (pump()) */
+    unsigned drain_dropped;
 };
 
 /* Hades: whether two times are the same but for what a time may lose on its way here. */
@@ -1146,9 +1148,22 @@ static bool pump(struct dvbridge_fel *f)
         while (!timed && match < f->num_times && f->times[match].order != f->queue[0].order)
             ++match;
         if (!timed && match == f->num_times) {
+            /* Hades: while the layer is drained, the base packet of this access unit is not to come before the
+             * end (the video thread drains both decoders when the stream runs dry, and a stream that goes on
+             * after that starts both of them again: CDrainRestart). Its picture is not decoded, and the drain goes
+             * on with the access units after it, whose base pictures have come: those that refer to it do not
+             * come out of the decoder (FFmpeg's HEVC decoder makes no picture whose references are missing), and
+             * their base pictures go out without the layer; the others are paired. Before, the layer failed
+             * here, and the pictures it had decoded for the base pictures still to come out of their decoder were
+             * thrown away: every one of them went out without the layer. */
             if (f->draining) {
-                f->reason = "an enhancement picture has no base picture at the end of the stream";
-                goto fail;
+                ++f->drain_dropped;
+                f->packet_bytes -= packet->size;
+                av_packet_free(&f->queue[0].packet);
+                av_freep(&f->queue[0].rpu.data);
+                --f->num_packets;
+                memmove(f->queue, f->queue + 1, f->num_packets * sizeof(*f->queue));
+                continue;
             }
             break; /* A reference EL picture can precede its corresponding BL. */
         }
