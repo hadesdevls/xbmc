@@ -536,6 +536,10 @@ public:
   static constexpr auto SETTING_VIDEOSCREEN_HADESDVSDRTARGET = "videoscreen.hadesdvsdrtarget";
   static constexpr auto SETTING_VIDEOSCREEN_HADESDVSDRWHITE = "videoscreen.hadesdvsdrwhite";
   static constexpr auto SETTING_VIDEOSCREEN_HADESDVSDRGAMMA = "videoscreen.hadesdvsdrgamma";
+  //! Hades: the curve of Dolby Vision mapped to SDR (dvbridge_sdr_curve_of_setting(): 3 automatic, the
+  //! default, by the display's white and gamma; 1 BT.2390; 2 BT.2390 with libplacebo's knee; 0
+  //! libplacebo's spline; 4 SMPTE ST 2094-10)
+  static constexpr auto SETTING_VIDEOSCREEN_HADESDVSDRCURVE = "videoscreen.hadesdvsdrcurve";
   //! Hades: the peak that the content mapping v4.0 is decided against, set by hand (cd/m2)
   static constexpr auto SETTING_VIDEOSCREEN_HADESDVCM40MANUAL = "videoscreen.hadesdvcm40manual";
   static constexpr auto SETTING_VIDEOSCREEN_HADESDVCM40PEAK = "videoscreen.hadesdvcm40peak";
