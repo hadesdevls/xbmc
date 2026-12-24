@@ -29,10 +29,12 @@
 #include <algorithm>
 #include <climits>
 #include <cmath>
+#include <cstring>
 
 extern "C"
 {
 #include <libavcodec/defs.h>
+#include <libavutil/intreadwrite.h>
 }
 
 VideoPlayerCodec::VideoPlayerCodec() : m_processInfo(CProcessInfo::CreateInstance())
@@ -220,7 +222,7 @@ bool VideoPlayerCodec::InitFormatFromStream(CDemuxStreamAudio* stream, bool allo
   const int64_t demuxerId = stream->demuxerId;
   const int uniqueId = stream->uniqueId;
   const int bitsPerCodedSample = stream->iBitsPerSample;
-  m_flac = stream->codec == AV_CODEC_ID_FLAC;
+  m_seekCodec = stream->codec;
 
   // Reset format information
   m_srcFormat = {};
@@ -426,14 +428,34 @@ bool VideoPlayerCodec::PacketIsBeforeSeek(const DemuxPacket& packet)
   return true;
 }
 
-// FLAC has no encoder delay. Only trim a complete frame whose packet
-// starts on the sample clock and describes exactly that many samples.
-// A coarse container clock or a change of rate cannot establish this.
-static size_t FlacSeekPrefix(double target,
-                             double start,
-                             double duration,
-                             unsigned int rate,
-                             unsigned int samples)
+// WavPack may also carry DSD or hybrid data. For PCM require the first
+// block's own sample index and count to agree with the packet clock.
+// A container may supply a synthetic header with a zero block index.
+static bool IsWavPackPCM(const DemuxPacket& packet, double start, unsigned int rate)
+{
+  const auto* data = packet.pData;
+  if (!data || packet.iSize < 32 || std::memcmp(data, "wvpk", 4) != 0)
+    return false;
+
+  constexpr uint32_t initial = 1u << 11;
+  constexpr uint32_t hybrid = 1u << 3;
+  constexpr uint32_t dsd = 1u << 31;
+  const uint32_t flags = AV_RL32(data + 24);
+  if ((flags & (initial | hybrid | dsd)) != initial || data[10] != 0)
+    return false;
+
+  return std::round(start / DVD_TIME_BASE * rate) == AV_RL32(data + 16) &&
+         std::round(packet.duration / DVD_TIME_BASE * rate) == AV_RL32(data + 20);
+}
+
+// Only trim a complete frame whose packet starts on the sample clock
+// and describes exactly that many samples. A coarse container clock or
+// a change of rate cannot establish this.
+static size_t LosslessSeekPrefix(double target,
+                                 double start,
+                                 double duration,
+                                 unsigned int rate,
+                                 unsigned int samples)
 {
   if (!rate || !samples || !(start >= 0 && start < target && target <= DVD_MSEC_TO_TIME(INT_MAX)))
     return 0;
@@ -478,10 +500,16 @@ int VideoPlayerCodec::ReadPCM(uint8_t* pBuffer, size_t size, size_t* actualsize)
       m_skipDecodedOutput = PacketIsBeforeSeek(*pPacket);
       double start = DVD_NOPTS_VALUE;
       double duration = 0;
-      if (target != DVD_NOPTS_VALUE && m_flac && !m_skipDecodedOutput && !pPacket->iSideDataElems)
+      if (target != DVD_NOPTS_VALUE && !m_skipDecodedOutput && !pPacket->iSideDataElems)
       {
-        start = pPacket->pts != DVD_NOPTS_VALUE ? pPacket->pts : pPacket->dts;
-        duration = pPacket->duration;
+        const double pts = pPacket->pts != DVD_NOPTS_VALUE ? pPacket->pts : pPacket->dts;
+        if (m_seekCodec == AV_CODEC_ID_FLAC ||
+            (m_seekCodec == AV_CODEC_ID_WAVPACK &&
+             IsWavPackPCM(*pPacket, pts, m_format.m_sampleRate)))
+        {
+          start = pts;
+          duration = pPacket->duration;
+        }
       }
 
       pPacket->pts = DVD_NOPTS_VALUE;
@@ -498,8 +526,8 @@ int VideoPlayerCodec::ReadPCM(uint8_t* pBuffer, size_t size, size_t* actualsize)
       if (start != DVD_NOPTS_VALUE && m_audioFrame.nb_frames &&
           m_audioFrame.format.m_sampleRate == m_format.m_sampleRate)
       {
-        prefix = FlacSeekPrefix(target, start, duration, m_format.m_sampleRate,
-                                m_audioFrame.nb_frames);
+        prefix = LosslessSeekPrefix(target, start, duration, m_format.m_sampleRate,
+                                    m_audioFrame.nb_frames);
       }
     }
 

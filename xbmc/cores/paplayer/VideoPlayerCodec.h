@@ -88,7 +88,7 @@ private:
   std::string m_strFileName;
   int m_nAudioStream{-1};
   size_t m_nDecodedLen{0};
-  bool m_flac{false};
+  AVCodecID m_seekCodec{AV_CODEC_ID_NONE};
 
   //! \brief Time the last Seek() was asked for, until a packet covering it has been read
   double m_skipToPts{DVD_NOPTS_VALUE};
