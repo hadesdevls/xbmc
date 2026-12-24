@@ -276,6 +276,19 @@ void dvbridge_gl_copier_destroy(struct dvbridge_gl_copier *copier);
  * limited range of the copies that follow: 8, 10 (without this call) or 12. A fixed-point one has
  * the codes of its own depth. */
 void dvbridge_gl_copier_code_bits(struct dvbridge_gl_copier *copier, int bits);
+/* Hades: the copies that follow sharpen the picture, by strength (0: not, and the copy is the one without it,
+ * shader and all; 1 at most), its luma as luma[] weighs red, green and blue. Each pixel is taken away from the mean of
+ * the 3 x 3 around it, and stays within the lightest and the darkest of those: no line appears beside an edge. What is
+ * under the level of grain (1.5 of 255) is left as it is, more and more. The values are those of the picture (gamma, or
+ * PQ), before the range of the output. */
+void dvbridge_gl_copier_sharpen(struct dvbridge_gl_copier *copier, float strength, const float luma[3]);
+/* Hades: whether the next copy sharpens (a GPU that did not make the shader copies without it) */
+bool dvbridge_gl_copier_sharpens(const struct dvbridge_gl_copier *copier);
+/* Hades: the copies that follow write this many levels (the highest code) where the framebuffer has more, dithered as
+ * into one of 8 bits; 0: those of the framebuffer. For a picture that goes out with fewer bits than the framebuffer
+ * has: 1023 / 4 puts the codes of 8 bits in 10 for a pipe that drops the 2 lower ones (windowing/gbm/LinkDither.h).
+ * Not in a copy that makes the limited range. */
+void dvbridge_gl_copier_levels(struct dvbridge_gl_copier *copier, float levels);
 bool dvbridge_gl_copy(struct dvbridge_gl_copier *copier, unsigned texture, unsigned framebuffer,
                      int width, int height, int x, int y, int w, int h, bool flip_y,
                      bool limited);
