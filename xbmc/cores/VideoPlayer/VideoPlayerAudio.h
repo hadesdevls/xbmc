@@ -79,7 +79,7 @@ public:
     return m_info.pts;
   }
 
-  bool IsStalled() const override { return m_stalled;  }
+  bool IsStalled() const override { return m_stalled.load(std::memory_order_relaxed); }
   bool IsPassthrough() const override;
 
 protected:
@@ -147,7 +147,8 @@ protected:
 
   //! Close reads the speed while the audio thread handles speed changes.
   std::atomic<int> m_speed;
-  bool m_stalled;
+  //! The player checks for a stall while this thread drains its queue.
+  std::atomic_bool m_stalled;
   bool m_paused;
   IDVDStreamPlayer::ESyncState m_syncState;
   XbmcThreads::EndTime<> m_syncTimer;

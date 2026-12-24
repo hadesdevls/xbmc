@@ -138,7 +138,7 @@ CVideoPlayerAudio::CVideoPlayerAudio(CDVDClock* pClock,
   m_pClock = pClock;
   m_audioClock = 0;
   m_speed.store(DVD_PLAYSPEED_NORMAL, std::memory_order_relaxed);
-  m_stalled = true;
+  m_stalled.store(true, std::memory_order_relaxed);
   m_paused = false;
   m_syncState = IDVDStreamPlayer::SYNC_STARTING;
   m_synctype = SYNC_DISCON;
@@ -353,7 +353,8 @@ void CVideoPlayerAudio::OpenStream(CDVDStreamInfo& hints,
 
   m_audioClock = 0;
   m_hasAudioTimestamp = false;
-  m_stalled = m_messageQueue.GetPacketCount(CDVDMsg::DEMUXER_PACKET) == 0;
+  m_stalled.store(m_messageQueue.GetPacketCount(CDVDMsg::DEMUXER_PACKET) == 0,
+                  std::memory_order_relaxed);
   // a new stream: its output is judged from scratch
   m_outputFailed = false;
   m_outputAccepted = false;
@@ -582,13 +583,14 @@ void CVideoPlayerAudio::Process()
       // (an empty queue while there is no output is not a stall of the sound: the player must
       // not stop to fill its buffers for it)
       if (m_processInfo.IsTempoAllowed(static_cast<float>(m_speed)/DVD_PLAYSPEED_NORMAL) &&
-          !m_stalled && m_syncState == IDVDStreamPlayer::SYNC_INSYNC && !m_outputFailingSince)
+          !m_stalled.load(std::memory_order_relaxed) &&
+          m_syncState == IDVDStreamPlayer::SYNC_INSYNC && !m_outputFailingSince)
       {
         // while AE sync is active, we still have time to fill buffers
         if (m_syncTimer.IsTimePast())
         {
           CLog::Log(LOGINFO, "CVideoPlayerAudio::Process - stream stalled");
-          m_stalled = true;
+          m_stalled.store(true, std::memory_order_relaxed);
         }
       }
       if (timeout == 0ms)
@@ -632,7 +634,7 @@ void CVideoPlayerAudio::Process()
       if (m_pAudioCodec)
         m_pAudioCodec->Reset();
       m_audioSink.Flush();
-      m_stalled = true;
+      m_stalled.store(true, std::memory_order_relaxed);
       m_audioClock = 0;
       m_hasAudioTimestamp = false;
       audioframe.nb_frames = 0;
@@ -646,7 +648,7 @@ void CVideoPlayerAudio::Process()
       if (m_dtsFirstFrame)
         m_dtsFirstFrame->Reset();
       m_audioSink.Flush();
-      m_stalled = true;
+      m_stalled.store(true, std::memory_order_relaxed);
       m_audioClock = 0;
       m_hasAudioTimestamp = false;
       audioframe.nb_frames = 0;
@@ -683,7 +685,7 @@ void CVideoPlayerAudio::Process()
           if (m_syncState == IDVDStreamPlayer::SYNC_INSYNC)
           {
             m_audioSink.Resume();
-            m_stalled = false;
+            m_stalled.store(false, std::memory_order_relaxed);
           }
         }
       }
@@ -1066,7 +1068,7 @@ bool CVideoPlayerAudio::ProcessDecoderOutput(DVDAudioFrame &audioframe)
     if (cachetime >= cachetotal * 0.75)
     {
       m_syncState = IDVDStreamPlayer::SYNC_WAITSYNC;
-      m_stalled = false;
+      m_stalled.store(false, std::memory_order_relaxed);
       SStartMsg msg;
       msg.player = VideoPlayer_AUDIO;
       msg.cachetotal = m_audioSink.GetMaxDelay() * DVD_TIME_BASE;
