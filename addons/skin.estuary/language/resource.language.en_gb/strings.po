@@ -4537,3 +4537,21 @@ msgstr ""
 msgctxt "#41175"
 msgid "Hades lifts the darkest parts of the film to the black level that the display gives for Low-Latency in its Dolby Vision information, so that they are not crushed into its black: the darkest parts rise the most, brighter ones less, and the highlights not at all. Most OLED TVs give 0, and nothing changes; LCD TVs and projectors give about 0.005 to 0.27 cd/m². On a display whose real black is lower than the one it gives (some LCD TVs with local dimming), blacks then look grey: turn this off. Not used while 'Low-Latency: peak and colours set here' is on, which has its own black. Takes effect from the next video."
 msgstr ""
+
+#: xbmc/video/dialogs/GUIDialogVideoSettings.cpp
+#. Hades: value of "Dolby Vision output (this video)" (#39820) and "HDR output (this video)" (#41942): the video goes out as SDR, without HDR signalling, on a display that takes HDR (core #41940)
+msgctxt "#33940"
+msgid "As SDR (without HDR)"
+msgstr ""
+
+#: xbmc/video/dialogs/GUIDialogVideoSettings.cpp
+#. Hades: value of "Dolby Vision output (this video)" (#39820) for an HLG video: sent as Dolby Vision, converted to PQ and measured, whatever the setting "HLG as Dolby Vision" says (core #41941)
+msgctxt "#33941"
+msgid "HLG as Dolby Vision"
+msgstr ""
+
+#: xbmc/video/dialogs/GUIDialogVideoSettings.cpp
+#. Hades: name of the list of the output of the video that plays (and help of its button in the video OSD) for an HDR video that does not play as Dolby Vision: HDR10, HDR10+ or HLG (#39820 for one that does) (core #41942)
+msgctxt "#33942"
+msgid "HDR output (this video)"
+msgstr ""

@@ -573,8 +573,9 @@ void CGUIDialogVideoSettings::VideoStreamsOptionFiller(
 #ifdef HAVE_DVBRIDGE
 namespace
 {
-// Hades: a Dolby Vision video plays whose video stream can be opened again; or an HDR10 or HDR10+
-// one, where the display takes native Dolby Vision (DVBRIDGE::ChoiceSourceNow())
+// Hades: a Dolby Vision video plays whose video stream can be opened again; or an HDR10, HDR10+ or
+// HLG one, where the display takes native Dolby Vision or the video can be sent as SDR
+// (DVBRIDGE::ChoiceSourceNow(), OutputChoice::SDR: the output would send its HDR)
 bool DVOutputCanBeChosen()
 {
   auto& components = CServiceBroker::GetAppComponents();
@@ -587,8 +588,35 @@ bool DVOutputCanBeChosen()
     return true;
   const DVBRIDGE::ChoiceSource source = DVBRIDGE::ChoiceSourceNow();
   return (source == DVBRIDGE::ChoiceSource::HDR10 ||
-          source == DVBRIDGE::ChoiceSource::HDR10PLUS) &&
-         DVBRIDGE::NativeOutputAvailable();
+          source == DVBRIDGE::ChoiceSource::HDR10PLUS || source == DVBRIDGE::ChoiceSource::HLG) &&
+         (DVBRIDGE::NativeOutputAvailable() ||
+          DVBRIDGE::OutputChoiceAvailable(DVBRIDGE::OutputChoice::SDR));
+}
+
+// Hades: the name of the list: "Dolby Vision output (this video)" for a video that plays as Dolby
+// Vision (its own, or made so), "HDR output (this video)" for any other HDR video, by the HDR type of
+// its stream as the skin reads it (VideoPlayer.HdrType: the help of the button of the video OSD,
+// Variables.xml, says the same)
+bool DVOutputIsDolbyVision()
+{
+  auto& components = CServiceBroker::GetAppComponents();
+  const auto appPlayer = components.GetComponent<CApplicationPlayer>();
+  if (!appPlayer)
+    return false;
+  VideoStreamInfo info;
+  appPlayer->GetVideoStreamInfo(CURRENT_STREAM, info);
+  return info.hdrType == StreamHdrType::HDR_TYPE_DOLBYVISION;
+}
+
+std::string DVOutputHeading()
+{
+  return DVOutputIsDolbyVision() ? CGUIUtils::GetHadesString(39820, 31762)
+                                 : CGUIUtils::GetHadesString(41942, 33942);
+}
+
+int DVOutputLabel()
+{
+  return DVOutputIsDolbyVision() ? 39820 : 41942;
 }
 } // namespace
 
@@ -599,8 +627,9 @@ void CGUIDialogVideoSettings::AddDVOutput(const std::shared_ptr<CSettingGroup>& 
     return;
   // (Hades: as the list shows it: DVBRIDGE::ListedOutputChoice())
   m_dvOutput = static_cast<int>(DVBRIDGE::ListedOutputChoice());
-  AddList(group, SETTING_VIDEO_HADES_DV_OUTPUT, 39820, SettingLevel::Basic, m_dvOutput,
-          DVOutputFiller, 39820);
+  const int label = DVOutputLabel();
+  AddList(group, SETTING_VIDEO_HADES_DV_OUTPUT, label, SettingLevel::Basic, m_dvOutput,
+          DVOutputFiller, label);
 }
 
 void CGUIDialogVideoSettings::DVOutputFiller(const std::shared_ptr<const CSetting>& /*setting*/,
@@ -618,10 +647,12 @@ std::vector<IntegerSettingOption> CGUIDialogVideoSettings::DVOutputChoices()
   if (!DVOutputCanBeChosen())
     return list;
   // (the strings of Hades are translated in Estuary: CGUIUtils::GetHadesString())
-  // Hades: an HDR10 or HDR10+ video: as the settings say, as Dolby Vision (measured from the
-  // picture, or made from its HDR10+ metadata), or as Kodi plays it
+  // Hades: an HDR10, HDR10+ or HLG video: as the settings say, as Dolby Vision (measured from the
+  // picture, made from its HDR10+ metadata, or converted from HLG) or as Kodi plays it, where the
+  // display takes native Dolby Vision; and as SDR, where the output would send its HDR
   const DVBRIDGE::ChoiceSource source = DVBRIDGE::ChoiceSourceNow();
-  if (source == DVBRIDGE::ChoiceSource::HDR10 || source == DVBRIDGE::ChoiceSource::HDR10PLUS)
+  if (source == DVBRIDGE::ChoiceSource::HDR10 || source == DVBRIDGE::ChoiceSource::HDR10PLUS ||
+      source == DVBRIDGE::ChoiceSource::HLG)
   {
     list.emplace_back(CGUIUtils::GetHadesString(39822, 31764),
                       static_cast<int>(OutputChoice::AUTOMATIC));
@@ -633,7 +664,16 @@ std::vector<IntegerSettingOption> CGUIDialogVideoSettings::DVOutputChoices()
         DVBRIDGE::OutputChoiceAvailable(OutputChoice::DOLBY_VISION))
       list.emplace_back(CGUIUtils::GetHadesString(39828, 32240),
                         static_cast<int>(OutputChoice::DOLBY_VISION));
-    list.emplace_back(CGUIUtils::GetHadesString(39825, 31767), static_cast<int>(OutputChoice::KODI));
+    if (source == DVBRIDGE::ChoiceSource::HLG &&
+        DVBRIDGE::OutputChoiceAvailable(OutputChoice::DOLBY_VISION))
+      list.emplace_back(CGUIUtils::GetHadesString(41941, 33941),
+                        static_cast<int>(OutputChoice::DOLBY_VISION));
+    if (DVBRIDGE::OutputChoiceAvailable(OutputChoice::KODI))
+      list.emplace_back(CGUIUtils::GetHadesString(39825, 31767),
+                        static_cast<int>(OutputChoice::KODI));
+    if (DVBRIDGE::OutputChoiceAvailable(OutputChoice::SDR))
+      list.emplace_back(CGUIUtils::GetHadesString(41940, 33940),
+                        static_cast<int>(OutputChoice::SDR));
     return list;
   }
   // As the settings say: native output where the display takes it, which is then what it gives
@@ -679,6 +719,10 @@ std::vector<IntegerSettingOption> CGUIDialogVideoSettings::DVOutputChoices()
   // Not where the base layer is no picture by itself (profile 5): there it has the wrong colours
   if (DVBRIDGE::OutputChoiceAvailable(OutputChoice::KODI))
     list.emplace_back(CGUIUtils::GetHadesString(39825, 31767), static_cast<int>(OutputChoice::KODI));
+  // Hades: as SDR, where the output would send its HDR (rebuilt and mapped where it can be, as on a
+  // display without HDR)
+  if (DVBRIDGE::OutputChoiceAvailable(OutputChoice::SDR))
+    list.emplace_back(CGUIUtils::GetHadesString(41940, 33940), static_cast<int>(OutputChoice::SDR));
   return list;
 }
 
@@ -708,7 +752,7 @@ void CGUIDialogVideoSettings::SelectDVOutput()
     return;
   const int current = static_cast<int>(DVBRIDGE::ListedOutputChoice());
   dialog->Reset();
-  dialog->SetHeading(CVariant{CGUIUtils::GetHadesString(39820, 31762)});
+  dialog->SetHeading(CVariant{DVOutputHeading()});
   int selected = -1;
   for (size_t i = 0; i < list.size(); ++i)
   {
@@ -750,6 +794,7 @@ bool CGUIDialogVideoSettings::ApplyDVOutput(int value)
       : value == static_cast<int>(OutputChoice::HDR10PLUS)         ? OutputChoice::HDR10PLUS
       : value == static_cast<int>(OutputChoice::REBUILT_HDR10)     ? OutputChoice::REBUILT_HDR10
       : value == static_cast<int>(OutputChoice::REBUILT_HDR10PLUS) ? OutputChoice::REBUILT_HDR10PLUS
+      : value == static_cast<int>(OutputChoice::SDR)               ? OutputChoice::SDR
                                                                    : OutputChoice::AUTOMATIC;
   const int stream = appPlayer ? appPlayer->GetVideoStream() : -1;
   // Fail closed: what cannot be had now (the display does not take HDR10, the conversion failed

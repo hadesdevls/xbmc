@@ -507,6 +507,15 @@ enum class OutputChoice
   //! rebuilt picture, whatever that setting says: "Dolby Vision as HDR10+"; offered only where the
   //! display takes HDR10+ and the picture is not mapped to it (RebuiltHdr10PlusOffered())
   REBUILT_HDR10PLUS = 7,
+  //! Hades: "As SDR", for any HDR video (Dolby Vision, HDR10, HDR10+, HLG), on an output that would
+  //! send its HDR: never native, no HDR signalling, the picture mapped to SDR as on a display without
+  //! HDR (by the tone mapping method of the video: the bridge's mapping with the method of a
+  //! reference display, Kodi's with its own). Dolby Vision is reconstructed and mapped where that
+  //! is done on a display without HDR (SdrConversionEligible()); elsewhere its base layer is mapped.
+  //! For a display whose HDR looks worse than its SDR (a projector, a TV with a poor HDR mode).
+  //! Where the output takes no HDR, every video goes out as SDR already, and it is not offered.
+  //! The idea of SDR in the list of a video's output is YBLOD's (its kodi-9962), and CroqueMr's.
+  SDR = 8,
 };
 
 //! Native output may be had with this choice (Hades: HDR10PLUS leaves it aside only for a video
@@ -529,11 +538,13 @@ constexpr bool RebuiltChoice(OutputChoice choice)
 //! What decides whether a stream is reconstructed and sent as HDR10, with this choice (MEASURED:
 //! never; where native output is not to be had, its HDR10 base layer plays as Kodi plays it;
 //! DOLBY_VISION, a choice for an HDR10+ stream: as the settings say, as AUTOMATIC; Hades: every one
-//! with HDR10, REBUILT_HDR10 and REBUILT_HDR10PLUS, RebuiltChoice())
+//! with HDR10, REBUILT_HDR10 and REBUILT_HDR10PLUS, RebuiltChoice(); never with SDR, which sends no
+//! HDR)
 constexpr ConversionSetting ConversionSettingFor(ConversionSetting settings, OutputChoice choice)
 {
   return RebuiltChoice(choice) ? ConversionSetting::EVERY
-         : choice == OutputChoice::KODI || choice == OutputChoice::MEASURED
+         : choice == OutputChoice::KODI || choice == OutputChoice::MEASURED ||
+                 choice == OutputChoice::SDR
              ? ConversionSetting::NEVER
              : settings;
 }
@@ -541,10 +552,11 @@ constexpr ConversionSetting ConversionSettingFor(ConversionSetting settings, Out
 //! Hades: what the video that plays is, for the choice of its output (ChoiceSourceOf())
 enum class ChoiceSource
 {
-  NONE, //!< SDR, HLG, or not known: there is nothing to choose
+  NONE, //!< SDR, or not known: there is nothing to choose
   DOLBY_VISION, //!< the stream's own Dolby Vision
   HDR10, //!< HDR10 without HDR10+ (also once it is measured as Dolby Vision)
   HDR10PLUS, //!< HDR10+ (also once its HDR10+ metadata are sent as Dolby Vision)
+  HLG, //!< HLG (also once it is converted to PQ and sent as Dolby Vision)
 };
 
 /*!
@@ -552,20 +564,23 @@ enum class ChoiceSource
  * \param profile the Dolby Vision profile of its video stream (0: none)
  * \param origin what its Dolby Vision is made from where it is not its own: 1 its HDR10+ metadata,
  *        2 the picture, measured (CDVDStreamInfo::doviFromHdr10Plus, doviMeasured); Hades: 3 an HLG
- *        picture, converted to PQ and measured (CDVDStreamInfo::doviFromHlg): of no choice, an HLG
- *        video has none (HLG sent as Dolby Vision is the setting's alone)
+ *        picture, converted to PQ and measured (CDVDStreamInfo::doviFromHlg): an HLG video
  * \param pq the stream is coded with the PQ transfer, or its HDR type is HDR10 or HDR10+, as the
  *        demuxer says it when the stream opens
  * \param hdr10Plus HDR10+ metadata were found in its packets (CDVDDemuxFFmpeg::ProbeHdr10Plus())
+ * \param hlg Hades: the stream is coded with the HLG transfer, or its HDR type is HLG (up to 1.0 an
+ *        HLG video had no choice: HLG sent as Dolby Vision was the setting's alone)
  */
-constexpr ChoiceSource ChoiceSourceOf(int profile, int origin, bool pq, bool hdr10Plus)
+constexpr ChoiceSource ChoiceSourceOf(int profile, int origin, bool pq, bool hdr10Plus,
+                                      bool hlg = false)
 {
-  return origin == 3   ? ChoiceSource::NONE
+  return origin == 3   ? ChoiceSource::HLG
          : origin == 1 ? ChoiceSource::HDR10PLUS
          : origin == 2 ? (hdr10Plus ? ChoiceSource::HDR10PLUS : ChoiceSource::HDR10)
          : profile > 0 ? ChoiceSource::DOLBY_VISION
          : hdr10Plus   ? ChoiceSource::HDR10PLUS
          : pq          ? ChoiceSource::HDR10
+         : hlg         ? ChoiceSource::HLG
                        : ChoiceSource::NONE;
 }
 
@@ -604,13 +619,16 @@ enum class HlgMode
  *
  * ON: wherever native output is had. AUTO: only where HLG cannot be sent and native output is had,
  * which is the one way for the video to keep its HDR (Kodi maps it to SDR otherwise, as it does an
- * HDR10 video: Hdr10AsDolbyVision()). Both only where the user has chosen nothing else for the
- * video (AUTOMATIC: any other choice, Kodi's own output included, keeps the HLG as it is; an HLG
- * video has no choice of its own to make, ChoiceSourceOf(): NONE). OFF: never.
+ * HDR10 video: Hdr10AsDolbyVision()). OFF: never. All three only where the user has chosen nothing
+ * else for the video (AUTOMATIC). Hades: the user may choose for an HLG video (ChoiceSourceOf():
+ * HLG): DOLBY_VISION, "HLG as Dolby Vision", wherever native output is had, whatever the setting
+ * says (as ON); any other choice (Kodi's own output, SDR) keeps it from Dolby Vision.
  */
 constexpr bool HlgAsDolbyVisionFor(
     HlgMode mode, OutputChoice choice, bool native, bool hlgSendable, bool whenNeededAllowed = true)
 {
+  if (choice == OutputChoice::DOLBY_VISION)
+    return native;
   return native && choice == OutputChoice::AUTOMATIC &&
          (mode == HlgMode::ON || (mode == HlgMode::AUTO && !hlgSendable && whenNeededAllowed));
 }
@@ -724,8 +742,9 @@ constexpr bool OutputChoiceOffered(OutputChoice choice, int profile, int compati
  * Dolby Vision: as OutputChoiceOffered() says, and never DOLBY_VISION (it is Dolby Vision already).
  * HDR10: AUTOMATIC, MEASURED and KODI. HDR10+: AUTOMATIC, DOLBY_VISION and KODI (MEASURED would
  * leave its HDR10+ metadata aside, which the demuxer never does: its own metadata always win,
- * CDVHdr10Plus). Anything else: AUTOMATIC only. Whether the display takes what is chosen is for
- * the window system to say (DVBRIDGE::OutputChoiceAvailable()).
+ * CDVHdr10Plus). Hades: HLG: AUTOMATIC, DOLBY_VISION ("HLG as Dolby Vision", HlgAsDolbyVisionFor())
+ * and KODI (HLG as it is); and SDR for every one of them. Anything else: AUTOMATIC only. Whether the
+ * display takes what is chosen is for the window system to say (DVBRIDGE::OutputChoiceAvailable()).
  */
 //! Hades: dual, a Dolby Vision video with HDR10+ metadata of its own (DVBRIDGE::DualHdr10PlusFound()): for
 //! one whose base layer is HDR10, DOLBY_VISION (its own) and HDR10PLUS (its HDR10+) too
@@ -737,6 +756,8 @@ constexpr bool ChoiceOffered(OutputChoice choice,
 {
   if (choice == OutputChoice::AUTOMATIC)
     return true;
+  if (choice == OutputChoice::SDR)
+    return source != ChoiceSource::NONE;
   switch (source)
   {
     case ChoiceSource::DOLBY_VISION:
@@ -746,6 +767,7 @@ constexpr bool ChoiceOffered(OutputChoice choice,
     case ChoiceSource::HDR10:
       return choice == OutputChoice::MEASURED || choice == OutputChoice::KODI;
     case ChoiceSource::HDR10PLUS:
+    case ChoiceSource::HLG:
       return choice == OutputChoice::DOLBY_VISION || choice == OutputChoice::KODI;
     default:
       return false;
@@ -761,11 +783,13 @@ constexpr bool ChoiceOffered(OutputChoice choice,
 //! Hades: a Dolby Vision video is known to have HDR10+ of its own only from its packets too: a choice of
 //! its Dolby Vision or of its HDR10+ kept for it stays (where its HDR10+ is not found, either one plays
 //! it as AUTOMATIC does).
+//! Hades: SDR is kept for any HDR video, and an HLG video keeps what is offered for it.
 constexpr bool KeptChoiceHolds(OutputChoice choice, ChoiceSource source, int profile, int compatibility)
 {
   if (source == ChoiceSource::HDR10 || source == ChoiceSource::HDR10PLUS)
     return choice == OutputChoice::AUTOMATIC || choice == OutputChoice::MEASURED ||
-           choice == OutputChoice::DOLBY_VISION || choice == OutputChoice::KODI;
+           choice == OutputChoice::DOLBY_VISION || choice == OutputChoice::KODI ||
+           choice == OutputChoice::SDR;
   return ChoiceOffered(choice, source, profile, compatibility, source == ChoiceSource::DOLBY_VISION);
 }
 
@@ -1327,6 +1351,11 @@ constexpr ConversionTarget ConversionTargetOf(bool hdr10Output,
   if ((choice == OutputChoice::MEASURED && !BaseLayerIsHdr10(profile, compatibility)) ||
       choice == OutputChoice::DOLBY_VISION)
     choice = OutputChoice::AUTOMATIC;
+  // (Hades: SDR, the user's choice for the video, sends no HDR10 whatever the output takes: it is
+  // mapped to SDR as on an output that takes no HDR10, where sdrOutput says it can be, the caller
+  // asking that of an output that takes HDR10 too)
+  if (choice == OutputChoice::SDR)
+    hdr10Output = false;
   if (hdr10Output)
     return ConversionEligible(ConversionSettingFor(settings, choice), profile, compatibility,
                               enhancementLayer, softwareProbe, interlaced, stereo) ||
