@@ -30759,3 +30759,18 @@ msgstr ""
 msgctxt "#64582"
 msgid "Enter a value from {0} to {1} in steps of {2}."
 msgstr ""
+
+#. Hades: playback information, for the current video
+msgctxt "#64583"
+msgid "Use Dolby Vision for this video"
+msgstr ""
+
+#. Hades: playback information, for the current video
+msgctxt "#64584"
+msgid "Return to SDR for this video"
+msgstr ""
+
+#. Hades: playback information, for the current video
+msgctxt "#64585"
+msgid "Dolby Vision is unavailable for this video on the current display."
+msgstr ""

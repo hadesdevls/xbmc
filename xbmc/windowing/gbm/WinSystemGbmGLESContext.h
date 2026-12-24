@@ -47,6 +47,7 @@
 #include "DVHdr10PlusFill.h"
 #include "DVMenus.h"
 #include "DVMenusKeep.h"
+#include "DVSdrSelection.h"
 #include "Hdr10Menus.h"
 #include "DVModeMove.h"
 #include "DVPathChoice.h"
@@ -196,6 +197,10 @@ public:
   //! CDVMenus::CarriesSdr()): whether this picture would, as things are now (any thread: the renderer asks it
   //! as it is configured, and for each picture, ConfigChanged())
   bool SdrInDVMenus(const VideoPicture& picture) const;
+  DVBRIDGE::SdrAction SdrPanelAction(unsigned int video) const { return m_sdrSelection.Offered(video); }
+  bool RequestSdrAction(unsigned int video, DVBRIDGE::SdrAction action);
+  void PrepareSdrAction(const VideoPicture& picture);
+  void OfferSdrAction(const VideoPicture& picture, bool carried);
   //! ... the renderer configured now draws it under their GUI (into the framebuffer of
   //! BeginDVMenusSdrVideo()): told before its output transition, which takes it or ends them
   void AskDVMenusSdr(bool asked) { m_dvMenusSdrAsked = asked; }
@@ -1644,7 +1649,10 @@ private:
   //! HDR over the tunnel)
   int DVMenusHeldSignalBit() const;
   void DVMenusUpdate();
-  CDVMenus::State DVMenusState(bool forStart);
+  CDVMenus::State DVMenusState(bool forStart, bool forSdr = false);
+  CDVSdrSelection m_sdrSelection;
+  bool CanSelectSdrDV(unsigned int video);
+  bool DVMenusSdrPicture(const VideoPicture& picture) const;
   //! Hades: the mapping of Low-Latency for the menus: the display's target (DVLowLatencyTarget()), with the
   //! source of the signal (BT.2020, which the GUI's BT.709 is within); false where it cannot be used
   bool DVMenusLowLatencyMapping(dvbridge_hdr10_mapping* mapping, bool* manual = nullptr) const;

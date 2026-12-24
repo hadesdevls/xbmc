@@ -454,6 +454,17 @@ void NewVideo();
 //! Hades: the count of NewVideo() (any thread): the number of the video of now. A picture takes it with
 //! its stream (VideoPicture::doviVideo)
 unsigned int VideoNumber();
+
+// One direction offered for an SDR video. This never enters the saved
+// output choices of a file or the settings of the display.
+enum class SdrAction : uint8_t
+{
+  NONE,
+  TO_DV,
+  TO_SDR
+};
+SdrAction SdrPanelAction(unsigned int video);
+bool RequestSdrAction(unsigned int video, SdrAction action);
 //! Hades: a picture profile was chosen by hand for the video of now (settings/HadesProfilesKodi.h): what
 //! native Dolby Vision output read of it when it started (the trims sent, the black lifted, the
 //! content mapping v4.0) is read again with its next frame (any thread)
