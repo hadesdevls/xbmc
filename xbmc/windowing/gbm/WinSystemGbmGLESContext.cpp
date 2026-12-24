@@ -820,7 +820,12 @@ void CWinSystemGbmGLESContext::PresentRender(bool rendered, bool videoLayer)
         {
           flip.entryReady = m_outputHandover.TransportOn() || RequeueHdr10TunnelEntry();
           if (flip.entryReady)
+          {
             CWinSystemGbm::SetHDR10Plus(m_tunnelPacket);
+            // The mandatory HDR signal of the entry takes precedence over a light-only change.
+            if (m_tunnelLight && m_outputHandover.TransportOn())
+              SetHDRLight(*m_tunnelLight, true);
+          }
         }
         const auto atomic = std::dynamic_pointer_cast<CDRMAtomic>(m_DRM);
         plainFrame = m_outputHandover.TransportOn() && atomic && !atomic->HasPendingRequest();
@@ -9044,12 +9049,24 @@ bool CWinSystemGbmGLESContext::Hdr10TunnelWanted(const VideoPicture& picture)
   return why == T::Why::USE;
 }
 
+void CWinSystemGbmGLESContext::SetHDRFrame(const KODI::WINDOWING::HDRFrame& frame)
+{
+  if (m_outputHandover.HeldHdr10Tunnel())
+  {
+    m_tunnelPacket = frame.plus;
+    m_tunnelLight = frame.light;
+    return;
+  }
+  CWinSystemGbm::SetHDRFrame(frame);
+}
+
 void CWinSystemGbmGLESContext::SetHDR10Plus(const std::optional<std::array<uint8_t, 27>>& payload)
 {
   // A prepared tunnel picture may still fail to take the GUI, pack or swap. Until it has
   // succeeded, do not leave its packet in the request for the next frame or restoration.
   if (m_outputHandover.HeldHdr10Tunnel())
   {
+    m_tunnelLight.reset();
     m_tunnelPacket = payload;
     return;
   }
@@ -9064,6 +9081,7 @@ int CWinSystemGbmGLESContext::RenderHdr10Tunnel(const CDVBridgeGLES::Layer& laye
 {
   m_dvFrame = false;
   m_tunnelPacket.reset();
+  m_tunnelLight.reset();
   m_tunnelSerial = serial;
   m_dvRepeat = false;
   m_dvPrepared = {}; // (a picture of the tunnel is never kept on the screen in place of a new one)
@@ -13179,6 +13197,7 @@ bool CWinSystemGbmGLESContext::EndDVBridge(bool tellModeset, bool withMode)
   m_dvStartFirstFrame = false;
   m_dvFrame = false;
   m_tunnelPacket.reset();
+  m_tunnelLight.reset();
   m_tunnelSerial = 0;
   // Hades: the box of what was drawn over the picture is of this output, not of the next one
   // (DVCoverBox()); a mask still on its way is dropped when it comes

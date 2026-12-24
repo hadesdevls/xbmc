@@ -79,6 +79,10 @@ public:
    *        mode of a video). Cleared with each request: asked again with the next one.
    */
   bool AddSoftProperty(CDRMObject* object, const char* name, uint64_t value, uint64_t instead);
+  //! Optional content levels. Failure keeps the previous HDR signal on the same connector.
+  bool TryFrameLight(uint64_t value, uint64_t instead);
+  //! The caller must clear a previous packet if adding the new one failed.
+  bool TryHDR10Plus(uint64_t value);
   //! Hades: the soft properties whose refusal made a test pass, with the values asked for, since
   //! the last time this was asked: (property, value)
   std::vector<std::pair<std::string, uint64_t>> TakeSoftRefused()

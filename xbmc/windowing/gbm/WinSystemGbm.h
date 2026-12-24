@@ -514,6 +514,7 @@ protected:
   //! (CHDRSignal::Settle()): a commit that the driver refused left the output as it was. From the
   //! thread that draws.
   void SettleHDR();
+  void SetHDRLight(const KODI::WINDOWING::HDRLight& light, bool tunnel);
   //! \brief Hades: what the output signals as its transfer function, as the driver holds it: the
   //! EOTF of the blob of HDR_OUTPUT_METADATA, read once for each id of the blob (CHDROutputRead),
   //! not what Kodi asked for (GetEotf()). From the thread that draws.
@@ -538,6 +539,7 @@ protected:
 #ifdef HAVE_DVBRIDGE
   //! Retry the HDR metadata discarded with a rejected entry into the HDR tunnel.
   bool RequeueHdr10TunnelEntry();
+  void RetryHdr10TunnelLight();
 #endif
   //! \brief Hades, for the player information: why the display is not told that the HDR video that
   //! plays is HDR (CHDRSignal::Reason as a word: noprop, noedid, nostatic, noeotf, noblob,

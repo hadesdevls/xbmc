@@ -247,7 +247,8 @@ public:
                         const CRect& source,
                         const CRect& dest,
                         unsigned int serial);
-  //! The tunnel submits the packet only with the packed frame that can actually be flipped.
+  //! Only submit metadata with a packed tunnel picture ready for presentation.
+  void SetHDRFrame(const KODI::WINDOWING::HDRFrame& frame) override;
   void SetHDR10Plus(const std::optional<std::array<uint8_t, 27>>& payload) override;
   //! Hades: the reason code of the player information for the last BeginDVBridge() that was
   //! rejected, where it has one of its own ("capture": the output state could not be captured,
@@ -1777,6 +1778,7 @@ private:
   unsigned int m_tunnelSerial = 0; //!< nonzero for an identified HDR tunnel picture
   unsigned int m_tunnelLastFailed = 0;
   std::optional<std::array<uint8_t, 27>> m_tunnelPacket;
+  std::optional<KODI::WINDOWING::HDRLight> m_tunnelLight;
   bool m_dvOverlays = true;
   //! Hades: the debug information of the player was over the picture of the last frame drawn
   //! (SetGuiPassDebug()), taken to be until a frame says otherwise

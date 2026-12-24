@@ -2616,7 +2616,12 @@ void CLinuxRendererGLES::DrawFrame(unsigned int flags, int index, bool clear)
   if (m_dvConvert || (m_plainAdapt && !m_dvRequested))
     window->SetHDR10Plus(std::nullopt); // base fallback or a picture mapped for the display
   else if (m_dvRequested)
-    window->SetHDR10Plus(m_hdr10Tunnel && m_passthroughHDR ? frame.plus : std::nullopt);
+  {
+    if (m_hdr10Tunnel && m_passthroughHDR)
+      window->SetHDRFrame(frame);
+    else
+      window->SetHDR10Plus(std::nullopt);
+  }
   else if (m_hdrDraw == HDRDraw::SCALE_REPEAT)
   {
     if (m_passthroughHDR && m_scaledFrame)

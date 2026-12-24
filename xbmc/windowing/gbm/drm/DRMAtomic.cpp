@@ -430,7 +430,13 @@ bool CDRMAtomic::DrmAtomicCommit(int fb_id, int flags, bool rendered, bool video
   const bool modeset = (flags & DRM_MODE_ATOMIC_ALLOW_MODESET) != 0;
   const bool frame = strict && !modeset;
   int ret = 0;
-  if (m_dvFrameTest.Tests(strict, modeset))
+  // A tunnel frame with new levels changes more than its framebuffer.
+  const bool testLight = frame && std::any_of(m_soft.begin(), m_soft.end(), [this](const auto& p)
+  {
+    return p.object == m_connector && p.name == "HDR_OUTPUT_METADATA" &&
+           m_req->Value(m_connector, p.name.c_str()) == p.value;
+  });
+  if (m_dvFrameTest.Tests(strict, modeset) || testLight)
   {
     const auto testStart = std::chrono::steady_clock::now();
     ret = drmModeAtomicCommit(m_fd, m_req->Get(), flags | DRM_MODE_ATOMIC_TEST_ONLY, nullptr);
@@ -448,7 +454,7 @@ bool CDRMAtomic::DrmAtomicCommit(int fb_id, int flags, bool rendered, bool video
     m_dvFrameIoctls.untested++;
   // Test the same picture and dynamic packet with the previous content light levels
   // before blaming HDR10+. Some drivers require a modeset even for those two values.
-  if (ret < 0 && !strict && m_connector && !m_soft.empty())
+  if (ret < 0 && (!strict || testLight) && m_connector && !m_soft.empty())
     for (const auto& soft : m_soft)
       if (soft.name == "HDR_OUTPUT_METADATA" && soft.object == m_connector &&
           m_req->Value(m_connector, soft.name.c_str()) == soft.value &&
@@ -2055,6 +2061,27 @@ bool CDRMAtomic::SetActive(bool active)
   m_active = active;
 
   return true;
+}
+
+bool CDRMAtomic::TryFrameLight(uint64_t value, uint64_t instead)
+{
+  // Even a strict transport can keep the old levels. Do not set m_propertyFailure
+  // on a failed addition, and never replace a mandatory property of this request.
+  constexpr auto name = "HDR_OUTPUT_METADATA";
+  if (!m_connector || !m_req || !value || !instead || value == instead || !IsActive() ||
+      ModesetPending() || m_connector->GetPropertyValue(name) != instead ||
+      m_req->Value(m_connector, name) || !m_req->AddProperty(m_connector, name, value))
+    return false;
+  m_soft.push_back({m_connector, name, value, instead});
+  return true;
+}
+
+bool CDRMAtomic::TryHDR10Plus(uint64_t value)
+{
+  // The send is optional. Clearing a stale packet and restoring a fenced
+  // transaction still use AddProperty and retain their full failure semantics.
+  return m_connector && m_req && value &&
+         m_req->AddProperty(m_connector, CHDR10PlusOutput::PROPERTY, value);
 }
 
 bool CDRMAtomic::AddSoftProperty(CDRMObject* object,
