@@ -4914,7 +4914,7 @@ msgstr "HDR డిస్‌ప్లే అమరికలలో ఆఫ్ చ�
 #. Hades, why the sound is decoded
 msgctxt "#52726"
 msgid "Sync playback to display is on"
-msgstr "డిస్‌ప్లేతో ప్లేబ్యాక్‌ను సింక్ చేయి ఆన్‌లో ఉంది"
+msgstr "ప్లేబ్యాక్‌ను డిస్ప్లేకు సమకాలీకరించు ఆన్‌లో ఉంది"
 
 #: addons/skin.estuary/xml/DialogPlayerProcessInfo.xml
 #. Hades, why the sound is decoded
@@ -4956,7 +4956,7 @@ msgstr "కింది బటన్‌తో, లేదా ప్లేయర�
 #. Hades, what to do
 msgctxt "#52733"
 msgid "Turn on Adjust display refresh rate in the player settings."
-msgstr "ప్లేయర్ అమరికలలో డిస్‌ప్లే రిఫ్రెష్ రేట్‌ను సర్దుబాటు చేయి ఆన్ చేయండి."
+msgstr "ప్లేయర్ అమరికలలో డిస్ప్లే రిఫ్రెష్ రేట్‌ను సర్దుబాటు చేయి ఆన్ చేయండి."
 
 #: addons/skin.estuary/xml/DialogPlayerProcessInfo.xml
 #. Hades, what to do
@@ -4968,7 +4968,7 @@ msgstr "ఈ టీవీ ఇన్‌పుట్ యొక్క HDR అమర�
 #. Hades, what to do
 msgctxt "#52735"
 msgid "Turn off Sync playback to display to send the sound untouched."
-msgstr "శబ్దాన్ని ఏమీ మార్చకుండా పంపడానికి డిస్‌ప్లేతో ప్లేబ్యాక్‌ను సింక్ చేయి ఆఫ్ చేయండి."
+msgstr "శబ్దాన్ని ఏమీ మార్చకుండా పంపడానికి ప్లేబ్యాక్‌ను డిస్ప్లేకు సమకాలీకరించు ఆఫ్ చేయండి."
 
 #: addons/skin.estuary/xml/DialogPlayerProcessInfo.xml
 #. Hades, what to do
@@ -4979,7 +4979,7 @@ msgstr "సిస్టమ్ పేజీని చూడండి."
 #. Hades, what to do
 msgctxt "#52756"
 msgid "Adjust display refresh rate is on, but the display has no mode at the rate of this video (or the whitelist of the display settings leaves it out)."
-msgstr "డిస్‌ప్లే రిఫ్రెష్ రేట్‌ను సర్దుబాటు చేయి ఆన్‌లో ఉంది, కానీ డిస్‌ప్లేకు ఈ వీడియో రేట్ వద్ద మోడ్ లేదు (లేదా డిస్‌ప్లే అమరికల వైట్‌లిస్ట్ దాన్ని వదిలివేస్తుంది)."
+msgstr "డిస్ప్లే రిఫ్రెష్ రేట్‌ను సర్దుబాటు చేయి ఆన్‌లో ఉంది, కానీ డిస్‌ప్లేకు ఈ వీడియో రేట్ వద్ద మోడ్ లేదు (లేదా డిస్‌ప్లే అమరికల వైట్‌లిస్ట్ దాన్ని వదిలివేస్తుంది)."
 
 #: addons/skin.estuary/xml/DialogPlayerProcessInfo.xml
 #. Hades, after a number: 2 more notes
@@ -5342,6 +5342,12 @@ msgstr "కస్టమ్"
 msgctxt "#52812"
 msgid "Speakers"
 msgstr "స్పీకర్లు"
+
+#: addons/skin.estuary/xml/DialogPlayerProcessInfo.xml
+#. Hades, note where there are none
+msgctxt "#52815"
+msgid "The levels are shown while Hades uses the Dolby Vision of the video."
+msgstr "Hades వీడియో Dolby Visionను వాడుతున్నప్పుడు స్థాయిలు చూపబడతాయి."
 
 #: addons/skin.estuary/xml/DialogPlayerProcessInfo.xml
 #. Hades, value: the video is decoded by the graphics card, then its interface in brackets

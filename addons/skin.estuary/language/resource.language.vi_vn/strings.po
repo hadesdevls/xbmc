@@ -5332,6 +5332,12 @@ msgid "Speakers"
 msgstr "Loa"
 
 #: addons/skin.estuary/xml/DialogPlayerProcessInfo.xml
+#. Hades, note where there are none
+msgctxt "#52815"
+msgid "The levels are shown while Hades uses the Dolby Vision of the video."
+msgstr "Các cấp (level) được hiển thị khi Hades dùng Dolby Vision của video."
+
+#: addons/skin.estuary/xml/DialogPlayerProcessInfo.xml
 #. Hades, value: the video is decoded by the graphics card, then its interface in brackets
 msgctxt "#52817"
 msgid "Graphics card"

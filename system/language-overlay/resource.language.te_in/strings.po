@@ -4659,6 +4659,18 @@ msgctxt "#13483"
 msgid "8 bit"
 msgstr "8 బిట్"
 
+msgctxt "#13484"
+msgid "Choose playlist ..."
+msgstr "ప్లేజాబితాను ఎంచుకోండి ..."
+
+msgctxt "#13485"
+msgid "and Save"
+msgstr "మరియు భద్రపరచు"
+
+msgctxt "#13486"
+msgid "and Play"
+msgstr "మరియు ప్లే చేయి"
+
 msgctxt "#13505"
 msgid "Resample quality"
 msgstr "రీశాంపుల్ నాణ్యత"
@@ -16831,6 +16843,34 @@ msgctxt "#40051"
 msgid "This playlist is still in use by another movie version and could not be reassigned."
 msgstr "ఈ ప్లేలిస్ట్ ఇప్పటికీ మరొక సినిమా వెర్షన్ వాడుకలో ఉంది మరియు తిరిగి కేటాయించలేకపోయింది."
 
+msgctxt "#40052"
+msgid "Assign a playlist to this extra?"
+msgstr "ఈ ఎక్స్‌ట్రాకు ప్లేజాబితాను కేటాయించాలా?"
+
+msgctxt "#40053"
+msgid "Add an extra from this disc?"
+msgstr "ఈ డిస్క్ నుండి ఒక ఎక్స్‌ట్రాను జోడించాలా?"
+
+msgctxt "#40054"
+msgid "Choose a playlist from this disc?"
+msgstr "ఈ డిస్క్ నుండి ప్లేజాబితాను ఎంచుకోవాలా?"
+
+msgctxt "#40055"
+msgid "This playlist already belongs to this movie."
+msgstr "ఈ ప్లేజాబితా ఇప్పటికే ఈ చిత్రానికి చెందింది."
+
+msgctxt "#40056"
+msgid "The selected playlist is already assigned to another extra. Reassign it?"
+msgstr "ఎంచుకున్న ప్లేజాబితా ఇప్పటికే మరో ఎక్స్‌ట్రాకు కేటాయించబడింది. మళ్లీ కేటాయించాలా?"
+
+msgctxt "#40057"
+msgid "Manage extras"
+msgstr "ఎక్స్‌ట్రాలను నిర్వహించు"
+
+msgctxt "#40058"
+msgid "Add another extra from this disc?"
+msgstr "ఈ డిస్క్ నుండి మరో ఎక్స్‌ట్రాను జోడించాలా?"
+
 msgctxt "#40202"
 msgid "Ignore different video versions on scan"
 msgstr "స్కాన్ సమయంలో భిన్నమైన వీడియో వెర్షన్‌లను విస్మరించు"
@@ -17018,6 +17058,78 @@ msgstr "40వ వార్షికోత్సవ ఎడిషన్"
 msgctxt "#40436"
 msgid "50th Anniversary Edition"
 msgstr "50వ వార్షికోత్సవ ఎడిషన్"
+
+msgctxt "#40500"
+msgid "Deleted scenes"
+msgstr "తొలగించిన సన్నివేశాలు"
+
+msgctxt "#40501"
+msgid "Music videos"
+msgstr "సంగీత వీడియోలు"
+
+msgctxt "#40502"
+msgid "Sing-alongs"
+msgstr "కలిసి పాడేవి"
+
+msgctxt "#40503"
+msgid "Trailers"
+msgstr "ట్రైలర్‌లు"
+
+msgctxt "#40504"
+msgid "Commercials"
+msgstr "వాణిజ్య ప్రకటనలు"
+
+msgctxt "#40505"
+msgid "Promos"
+msgstr "ప్రోమోలు"
+
+msgctxt "#40506"
+msgid "Behind the scenes"
+msgstr "తెర వెనుక"
+
+msgctxt "#40507"
+msgid "Cast"
+msgstr "తారాగణం"
+
+msgctxt "#40508"
+msgid "Play all"
+msgstr "అన్నీ ప్లే చేయి"
+
+msgctxt "#40700"
+msgid "Deleted scene: {0:s}"
+msgstr "తొలగించిన సన్నివేశం: {0:s}"
+
+msgctxt "#40701"
+msgid "Music video: {0:s}"
+msgstr "సంగీత వీడియో: {0:s}"
+
+msgctxt "#40702"
+msgid "Sing-along: {0:s}"
+msgstr "కలిసి పాడేది: {0:s}"
+
+msgctxt "#40703"
+msgid "Trailer: {0:s}"
+msgstr "ట్రైలర్: {0:s}"
+
+msgctxt "#40704"
+msgid "Commercial: {0:s}"
+msgstr "వాణిజ్య ప్రకటన: {0:s}"
+
+msgctxt "#40705"
+msgid "Promo: {0:s}"
+msgstr "ప్రోమో: {0:s}"
+
+msgctxt "#40706"
+msgid "Behind the scenes: {0:s}"
+msgstr "తెర వెనుక: {0:s}"
+
+msgctxt "#40707"
+msgid "Cast: {0:s}"
+msgstr "తారాగణం: {0:s}"
+
+msgctxt "#40708"
+msgid "{0:s} (play all)"
+msgstr "{0:s} (అన్నీ ప్లే చేయి)"
 
 msgctxt "#40801"
 msgid "Confirm file deletion"
@@ -17246,6 +17358,106 @@ msgstr "ఈ వీడియోతో రెండూ ఒకే చిత్ర�
 msgctxt "#65938"
 msgid "The video is as it was before."
 msgstr "వీడియో మునుపటిలాగే ఉంది."
+
+msgctxt "#66000"
+msgid "Show on Home"
+msgstr "హోమ్‌లో చూపించు"
+
+msgctxt "#66001"
+msgid "Remove from Home"
+msgstr "హోమ్ నుండి తీసివేయి"
+
+msgctxt "#66002"
+msgid "Use in Hades search"
+msgstr "Hades శోధనలో వాడు"
+
+msgctxt "#66003"
+msgid "Stop using in Hades search"
+msgstr "Hades శోధనలో వాడటం ఆపు"
+
+msgctxt "#66004"
+msgid "Use this folder"
+msgstr "ఈ ఫోల్డర్‌ను వాడు"
+
+msgctxt "#66005"
+msgid "Show a folder of an add-on on Home"
+msgstr "యాడ్-ఆన్ ఫోల్డర్‌ను హోమ్‌లో చూపించు"
+
+msgctxt "#66006"
+msgid "Use an add-on in Hades search"
+msgstr "Hades శోధనలో ఒక యాడ్-ఆన్‌ను వాడు"
+
+msgctxt "#66007"
+msgid "Row of titles"
+msgstr "శీర్షికల వరుస"
+
+msgctxt "#66008"
+msgid "Shortcut"
+msgstr "షార్ట్‌కట్"
+
+msgctxt "#66009"
+msgid "The add-on is taking longer than usual"
+msgstr "యాడ్-ఆన్ మామూలు కంటే ఎక్కువ సమయం తీసుకుంటోంది"
+
+msgctxt "#66010"
+msgid "The add-on did not answer"
+msgstr "యాడ్-ఆన్ స్పందించలేదు"
+
+msgctxt "#66011"
+msgid "There is nothing here now"
+msgstr "ప్రస్తుతం ఇక్కడ ఏమీ లేదు"
+
+msgctxt "#66012"
+msgid "Removed"
+msgstr "తీసివేయబడింది"
+
+msgctxt "#66013"
+msgid "Search in the add-on"
+msgstr "యాడ్-ఆన్‌లో శోధించు"
+
+msgctxt "#66014"
+msgid "See all"
+msgstr "అన్నీ చూడు"
+
+msgctxt "#66015"
+msgid "Try again"
+msgstr "మళ్లీ ప్రయత్నించు"
+
+msgctxt "#66016"
+msgid "The first search opens in the add-on. The next ones show their results here."
+msgstr "మొదటి శోధన యాడ్-ఆన్‌లో తెరుచుకుంటుంది. తర్వాతివి వాటి ఫలితాలను ఇక్కడ చూపిస్తాయి."
+
+msgctxt "#66017"
+msgid "This folder has no search box. It only opens."
+msgstr "ఈ ఫోల్డర్‌లో శోధన పెట్టె లేదు. ఇది తెరుచుకుంటుంది అంతే."
+
+msgctxt "#66018"
+msgid "This folder asks what to search. Add it to Hades search instead."
+msgstr "ఈ ఫోల్డర్ ఏమి శోధించాలో అడుగుతుంది. బదులుగా దీన్ని Hades శోధనకు జోడించండి."
+
+msgctxt "#66019"
+msgid "Choose the entry that asks what to search"
+msgstr "ఏమి శోధించాలో అడిగే అంశాన్ని ఎంచుకోండి"
+
+msgctxt "#66020"
+msgid "It could not be saved"
+msgstr "దాన్ని భద్రపరచలేకపోయింది"
+
+msgctxt "#66021"
+msgid "Added to Home"
+msgstr "హోమ్‌కు జోడించబడింది"
+
+msgctxt "#66022"
+msgid "Added to Hades search"
+msgstr "Hades శోధనకు జోడించబడింది"
+
+msgctxt "#66050"
+msgid "Play the clip of moving photos"
+msgstr "కదిలే ఫోటోల క్లిప్‌ను ప్లే చేయి"
+
+msgctxt "#66051"
+msgid "Many phones save a clip of a few seconds with a photo (Live Photo, Motion Photo). When you look at your photos one by one, the clip plays once, with its sound. A slideshow shows the photo only. When disabled, the clip never plays, and the video of a Live Photo is listed beside its photo."
+msgstr "చాలా ఫోన్‌లు ఫోటోతో పాటు కొన్ని సెకన్ల క్లిప్‌ను భద్రపరుస్తాయి (Live Photo, Motion Photo). మీరు మీ ఫోటోలను ఒక్కొక్కటిగా చూసేటప్పుడు, ఆ క్లిప్ దాని శబ్దంతో ఒకసారి ప్లే అవుతుంది. స్లైడ్‌షో ఫోటోను మాత్రమే చూపిస్తుంది. నిలిపివేస్తే, క్లిప్ ఎప్పుడూ ప్లే కాదు, Live Photo వీడియో దాని ఫోటో పక్కన జాబితాలో కనిపిస్తుంది."
 
 msgctxt "#66100"
 msgid "This device"
@@ -17527,6 +17739,3006 @@ msgctxt "#66262"
 msgid "Which system? Hades stays in {0} s"
 msgstr "ఏ సిస్టమ్? {0} సెకన్లలో Hades కొనసాగుతుంది"
 
+msgctxt "#66300"
+msgid "Hades in your browser"
+msgstr "మీ బ్రౌజర్‌లో Hades"
+
+msgctxt "#66301"
+msgid "Controls this TV from a phone, a tablet or a computer with its browser, without installing anything. Nobody gets in until you let them in here. While it is on, this system answers on port 8420 of your home network; while it is off, nothing does. With the firewall set to Public, no phone can reach it."
+msgstr "ఏమీ ఇన్‌స్టాల్ చేయకుండానే, ఫోన్, టాబ్లెట్ లేదా కంప్యూటర్ బ్రౌజర్ నుండి ఈ టీవీని నియంత్రిస్తుంది. మీరు ఇక్కడ అనుమతించే వరకు ఎవరూ లోపలికి రాలేరు. ఇది ఆన్‌లో ఉన్నప్పుడు, ఈ సిస్టమ్ మీ ఇంటి నెట్‌వర్క్‌లోని 8420 పోర్ట్‌లో స్పందిస్తుంది; ఆఫ్‌లో ఉన్నప్పుడు ఏదీ స్పందించదు. ఫైర్‌వాల్‌ను పబ్లిక్‌కు సెట్ చేస్తే, ఏ ఫోన్ దీన్ని చేరుకోలేదు."
+
+msgctxt "#66302"
+msgid "Let a phone in"
+msgstr "ఒక ఫోన్‌ను అనుమతించు"
+
+msgctxt "#66303"
+msgid "Shows a code for the phone's camera, and then asks here what that phone may do. You can take the permission away at any time."
+msgstr "ఫోన్ కెమెరా కోసం ఒక కోడ్‌ను చూపిస్తుంది, ఆ తర్వాత ఆ ఫోన్ ఏమి చేయవచ్చో ఇక్కడ అడుగుతుంది. మీరు ఎప్పుడైనా అనుమతిని ఉపసంహరించవచ్చు."
+
+msgctxt "#66304"
+msgid "Phones that can control this TV"
+msgstr "ఈ టీవీని నియంత్రించగల ఫోన్‌లు"
+
+msgctxt "#66305"
+msgid "What each phone may do, its name and when it was last used. One that you remove can do nothing from that moment."
+msgstr "ప్రతి ఫోన్ ఏమి చేయవచ్చు, దాని పేరు, చివరిగా ఎప్పుడు వాడారు. మీరు తీసివేసిన ఫోన్ ఆ క్షణం నుండి ఏమీ చేయలేదు."
+
+msgctxt "#66306"
+msgid "Hades in your browser could not be turned on"
+msgstr "మీ బ్రౌజర్‌లో Hadesను ఆన్ చేయలేకపోయింది"
+
+msgctxt "#66307"
+msgid "The part of the system that answers phones did not start. Restart the system and try again; the log of Kodi says why."
+msgstr "ఫోన్‌లకు స్పందించే సిస్టమ్ భాగం ప్రారంభం కాలేదు. సిస్టమ్‌ను పునఃప్రారంభించి మళ్లీ ప్రయత్నించండి; కారణం Kodi లాగ్‌లో ఉంటుంది."
+
+msgctxt "#66308"
+msgid "Point the camera of your phone at the code"
+msgstr "మీ ఫోన్ కెమెరాను కోడ్ వైపు తిప్పండి"
+
+msgctxt "#66309"
+msgid "Or write this address in its browser:"
+msgstr "లేదా దాని బ్రౌజర్‌లో ఈ చిరునామాను రాయండి:"
+
+msgctxt "#66310"
+msgid "Time left:"
+msgstr "మిగిలిన సమయం:"
+
+msgctxt "#66311"
+msgid "This PC has no network. Connect it to the one of your phone first."
+msgstr "ఈ PCకి నెట్‌వర్క్ లేదు. ముందుగా దీన్ని మీ ఫోన్ ఉన్న నెట్‌వర్క్‌కు కనెక్ట్ చేయండి."
+
+msgctxt "#66312"
+msgid "Guest"
+msgstr "అతిథి"
+
+msgctxt "#66313"
+msgid "Remote control"
+msgstr "రిమోట్ కంట్రోల్"
+
+msgctxt "#66314"
+msgid "Picture and sound"
+msgstr "చిత్రం మరియు శబ్దం"
+
+msgctxt "#66315"
+msgid "Administer"
+msgstr "నిర్వాహణ"
+
+msgctxt "#66316"
+msgid "Only for today. Sees what is playing, pauses it, changes the volume and proposes a film."
+msgstr "నేటికి మాత్రమే. ఏమి ప్లే అవుతోందో చూస్తుంది, పాజ్ చేస్తుంది, వాల్యూమ్ మారుస్తుంది, ఒక సినిమాను సూచిస్తుంది."
+
+msgctxt "#66317"
+msgid "Uses the whole TV: moves around it, plays, searches and writes. It does not get into the settings or set up add-ons."
+msgstr "టీవీ మొత్తాన్ని వాడుతుంది: అంతటా తిరుగుతుంది, ప్లే చేస్తుంది, శోధిస్తుంది, రాస్తుంది. అమరికల్లోకి వెళ్లదు, యాడ్-ఆన్‌లను సెటప్ చేయదు."
+
+msgctxt "#66318"
+msgid "The same as the remote control, and it also adjusts the picture and the sound."
+msgstr "రిమోట్ కంట్రోల్ చేసేదంతా, అదనంగా చిత్రం, శబ్దం కూడా సర్దుబాటు చేస్తుంది."
+
+msgctxt "#66319"
+msgid "All of it, and also the settings, the add-ons and the files. Only for your own phone."
+msgstr "అన్నీ, అమరికలు, యాడ్-ఆన్‌లు, ఫైళ్లతో సహా. మీ సొంత ఫోన్‌కు మాత్రమే."
+
+msgctxt "#66320"
+msgid "{0:s} wants to control this TV"
+msgstr "{0:s} ఈ టీవీని నియంత్రించాలనుకుంటోంది"
+
+msgctxt "#66321"
+msgid "A phone"
+msgstr "ఒక ఫోన్"
+
+msgctxt "#66322"
+msgid "The phone has to show this same number. If it does not, say no."
+msgstr "ఫోన్ ఇదే సంఖ్యను చూపించాలి. చూపించకపోతే, వద్దు అనండి."
+
+msgctxt "#66323"
+msgid "No, do not let it in"
+msgstr "వద్దు, దాన్ని అనుమతించవద్దు"
+
+msgctxt "#66324"
+msgid "{0:s} can now control this TV"
+msgstr "{0:s} ఇప్పుడు ఈ టీవీని నియంత్రించగలదు"
+
+msgctxt "#66325"
+msgid "To change what it may do, or to take it away: Settings > Services > Control > Phones that can control this TV"
+msgstr "అది ఏమి చేయవచ్చో మార్చడానికి, లేదా తీసివేయడానికి: అమరికలు > సేవలు > నియంత్రణ > ఈ టీవీని నియంత్రించగల ఫోన్‌లు"
+
+msgctxt "#66326"
+msgid "No phone got in: the time ran out, or the phone went away"
+msgstr "ఏ ఫోనూ లోపలికి రాలేదు: సమయం అయిపోయింది, లేదా ఫోన్ వెళ్లిపోయింది"
+
+msgctxt "#66327"
+msgid "Another code"
+msgstr "మరో కోడ్"
+
+msgctxt "#66328"
+msgid "This phone wrote the address instead of reading the code: compare the number well."
+msgstr "ఈ ఫోన్ కోడ్ చదవకుండా చిరునామాను రాసింది: సంఖ్యను బాగా సరిపోల్చండి."
+
+msgctxt "#66329"
+msgid "No phone can control this TV yet"
+msgstr "ఇంకా ఏ ఫోనూ ఈ టీవీని నియంత్రించలేదు"
+
+msgctxt "#66330"
+msgid "What it may do"
+msgstr "ఇది ఏమి చేయవచ్చు"
+
+msgctxt "#66332"
+msgid "Remove this phone"
+msgstr "ఈ ఫోన్‌ను తీసివేయి"
+
+msgctxt "#66333"
+msgid "Remove all of them"
+msgstr "అన్నింటినీ తీసివేయి"
+
+msgctxt "#66334"
+msgid "last used {0:s}"
+msgstr "చివరిగా వాడినది {0:s}"
+
+msgctxt "#66336"
+msgid "until {0:s}"
+msgstr "{0:s} వరకు"
+
+msgctxt "#66337"
+msgid "It can do nothing until you let it in again"
+msgstr "మీరు మళ్లీ అనుమతించే వరకు అది ఏమీ చేయలేదు"
+
+msgctxt "#66338"
+msgid "None of them will be able to control this TV until you let them in again."
+msgstr "మీరు మళ్లీ అనుమతించే వరకు వాటిలో ఏదీ ఈ టీవీని నియంత్రించలేదు."
+
+msgctxt "#66339"
+msgid "Nothing changes, and that phone cannot do anything."
+msgstr "ఏమీ మారదు, ఆ ఫోన్ ఏమీ చేయలేదు."
+
+msgctxt "#66340"
+msgid "This phone may not install or set up add-ons"
+msgstr "ఈ ఫోన్ యాడ్-ఆన్‌లను ఇన్‌స్టాల్ లేదా సెటప్ చేయకూడదు"
+
+msgctxt "#66341"
+msgid "That permission can only be given on the TV, with its remote control"
+msgstr "ఆ అనుమతిని టీవీలోనే, దాని రిమోట్ కంట్రోల్‌తో మాత్రమే ఇవ్వగలరు"
+
+msgctxt "#66342"
+msgid "Does the picture look right?"
+msgstr "చిత్రం సరిగ్గా కనిపిస్తోందా?"
+
+msgctxt "#66343"
+msgid "If nobody says so in 15 seconds, it goes back to how it was."
+msgstr "15 సెకన్లలో ఎవరూ అలా చెప్పకపోతే, ఇది మునుపటి స్థితికి తిరిగి వెళ్తుంది."
+
+msgctxt "#66344"
+msgid "It looks right"
+msgstr "సరిగ్గా కనిపిస్తోంది"
+
+msgctxt "#66345"
+msgid "Go back"
+msgstr "వెనుకకు"
+
+msgctxt "#66346"
+msgid "The PC goes to sleep in a minute. To keep watching, press any key of the remote control."
+msgstr "PC ఒక నిమిషంలో స్లీప్‌లోకి వెళ్తుంది. చూడటం కొనసాగించడానికి, రిమోట్ కంట్రోల్‌లో ఏదైనా కీ నొక్కండి."
+
+msgctxt "#66347"
+msgid "It stays on"
+msgstr "ఇది ఆన్‌లోనే ఉంటుంది"
+
+msgctxt "#66348"
+msgid "Continue watching"
+msgstr "చూడటం కొనసాగించు"
+
+msgctxt "#66349"
+msgid "{0:s} proposes"
+msgstr "{0:s} సూచిస్తోంది"
+
+msgctxt "#66350"
+msgid "Being tried from Hades in your browser"
+msgstr "మీ బ్రౌజర్‌లో Hades నుండి ప్రయత్నిస్తున్నారు"
+
+msgctxt "#66351"
+msgid "{1:s} asks that {0:s} may administer this TV: the settings, the add-ons and the files too. Do you allow it?"
+msgstr "{0:s} ఈ టీవీని నిర్వహించవచ్చని {1:s} అడుగుతోంది: అమరికలు, యాడ్-ఆన్‌లు, ఫైళ్లు కూడా. మీరు అనుమతిస్తారా?"
+
+msgctxt "#66352"
+msgid "{0:s} asks to install LibreELEC Hades {1:s}. It is downloaded, and then the PC restarts. Install it now?"
+msgstr "{0:s} LibreELEC Hades {1:s}ను ఇన్‌స్టాల్ చేయమని అడుగుతోంది. అది డౌన్‌లోడ్ అవుతుంది, తర్వాత PC పునఃప్రారంభమవుతుంది. ఇప్పుడు ఇన్‌స్టాల్ చేయాలా?"
+
+msgctxt "#66353"
+msgid "{0:s} asks for a key for home automation, {1:s}. Whoever has it can do the few things chosen on that phone, and nothing else. Do you allow it?"
+msgstr "{0:s} హోమ్ ఆటోమేషన్ కోసం ఒక కీని అడుగుతోంది, {1:s}. అది ఎవరి దగ్గర ఉంటే వారు ఆ ఫోన్‌లో ఎంచుకున్న కొన్ని పనులు మాత్రమే చేయగలరు, మరేమీ కాదు. మీరు అనుమతిస్తారా?"
+
+msgctxt "#66354"
+msgid "{0:s} is on"
+msgstr "{0:s} ఆన్ అయింది"
+
+msgctxt "#66355"
+msgid "A key for home automation"
+msgstr "హోమ్ ఆటోమేషన్ కోసం ఒక కీ"
+
+msgctxt "#66356"
+msgid "Remove {0:s}? What uses it will not be able to do anything on this TV."
+msgstr "{0:s}ను తీసివేయాలా? దాన్ని వాడేది ఈ టీవీలో ఏమీ చేయలేదు."
+
+msgctxt "#66357"
+msgid "They can do nothing until you let them in again"
+msgstr "మీరు మళ్లీ అనుమతించే వరకు అవి ఏమీ చేయలేవు"
+
+msgctxt "#66358"
+msgid "Picture mode"
+msgstr "చిత్ర మోడ్"
+
+msgctxt "#66359"
+msgid "Light output"
+msgstr "కాంతి అవుట్‌పుట్"
+
+msgctxt "#66360"
+msgid "Laser power, by number"
+msgstr "లేజర్ పవర్, సంఖ్య ప్రకారం"
+
+msgctxt "#66361"
+msgid "Dynamic light control"
+msgstr "డైనమిక్ కాంతి నియంత్రణ"
+
+msgctxt "#66362"
+msgid "Automatic aperture"
+msgstr "ఆటోమేటిక్ అపెర్చర్"
+
+msgctxt "#66363"
+msgid "Deep Black"
+msgstr "Deep Black"
+
+msgctxt "#66364"
+msgid "Clear Black"
+msgstr "Clear Black"
+
+msgctxt "#66365"
+msgid "Gamma"
+msgstr "గామా"
+
+msgctxt "#66366"
+msgid "Gamma correction"
+msgstr "గామా దిద్దుబాటు"
+
+msgctxt "#66367"
+msgid "Colour temperature"
+msgstr "రంగు ఉష్ణోగ్రత"
+
+msgctxt "#66368"
+msgid "Colour profile"
+msgstr "రంగు ప్రొఫైల్"
+
+msgctxt "#66369"
+msgid "HDR level"
+msgstr "HDR స్థాయి"
+
+msgctxt "#66370"
+msgid "HDR processing"
+msgstr "HDR ప్రాసెసింగ్"
+
+msgctxt "#66371"
+msgid "Type of content"
+msgstr "కంటెంట్ రకం"
+
+msgctxt "#66372"
+msgid "Auto Tone Mapping"
+msgstr "Auto Tone Mapping"
+
+msgctxt "#66373"
+msgid "Theater Optimizer"
+msgstr "Theater Optimizer"
+
+msgctxt "#66374"
+msgid "Theater Optimizer, level"
+msgstr "Theater Optimizer, స్థాయి"
+
+msgctxt "#66375"
+msgid "e-shift (more pixels)"
+msgstr "e-shift (మరిన్ని పిక్సెల్‌లు)"
+
+msgctxt "#66376"
+msgid "Graphic Mode"
+msgstr "Graphic Mode"
+
+msgctxt "#66377"
+msgid "Clear Motion Drive"
+msgstr "Clear Motion Drive"
+
+msgctxt "#66378"
+msgid "Low latency"
+msgstr "తక్కువ జాప్యం"
+
+msgctxt "#66379"
+msgid "Input level"
+msgstr "ఇన్‌పుట్ స్థాయి"
+
+msgctxt "#66380"
+msgid "Mask the edges"
+msgstr "అంచులను మాస్క్ చేయి"
+
+msgctxt "#66381"
+msgid "Anamorphic mode"
+msgstr "అనమార్ఫిక్ మోడ్"
+
+msgctxt "#66382"
+msgid "Lens lock"
+msgstr "లెన్స్ లాక్"
+
+msgctxt "#66383"
+msgid "Lens test pattern"
+msgstr "లెన్స్ పరీక్షా నమూనా"
+
+msgctxt "#66384"
+msgid "Hours of its light"
+msgstr "దాని కాంతి వాడిన గంటలు"
+
+msgctxt "#66385"
+msgid "Position of the aperture"
+msgstr "అపెర్చర్ స్థానం"
+
+msgctxt "#66386"
+msgid "On"
+msgstr "ఆన్"
+
+msgctxt "#66387"
+msgid "Low"
+msgstr "తక్కువ"
+
+msgctxt "#66388"
+msgid "Medium"
+msgstr "మధ్యస్థ"
+
+msgctxt "#66389"
+msgid "High"
+msgstr "ఎక్కువ"
+
+msgctxt "#66390"
+msgid "Normal"
+msgstr "సాధారణం"
+
+msgctxt "#66391"
+msgid "Automatic"
+msgstr "ఆటోమేటిక్"
+
+msgctxt "#66392"
+msgid "Balanced"
+msgstr "సమతుల్యం"
+
+msgctxt "#66393"
+msgid "Standard"
+msgstr "ప్రామాణిక"
+
+msgctxt "#66394"
+msgid "Fixed"
+msgstr "స్థిరం"
+
+msgctxt "#66395"
+msgid "Frame by frame"
+msgstr "ఫ్రేమ్ వారీగా"
+
+msgctxt "#66396"
+msgid "Scene by scene"
+msgstr "సన్నివేశం వారీగా"
+
+msgctxt "#66397"
+msgid "Menus"
+msgstr "మెనూలు"
+
+msgctxt "#66398"
+msgid "This projector does not have that."
+msgstr "ఈ ప్రొజెక్టర్‌లో అది లేదు."
+
+msgctxt "#66399"
+msgid "The lens is locked here. Unlock it first."
+msgstr "లెన్స్ ఇక్కడ లాక్ చేయబడింది. ముందుగా దాన్ని అన్‌లాక్ చేయండి."
+
+msgctxt "#66400"
+msgid "The projector is off."
+msgstr "ప్రొజెక్టర్ ఆఫ్‌లో ఉంది."
+
+msgctxt "#66401"
+msgid "The projector is warming up or cooling down. It takes this once it is done."
+msgstr "ప్రొజెక్టర్ వేడెక్కుతోంది లేదా చల్లారుతోంది. అది పూర్తయ్యాక దీన్ని స్వీకరిస్తుంది."
+
+msgctxt "#66402"
+msgid "The projector is still busy with what you asked before."
+msgstr "మీరు ముందు అడిగిన పనిలో ప్రొజెక్టర్ ఇంకా నిమగ్నమై ఉంది."
+
+msgctxt "#66403"
+msgid "The projector did not take it. It may not be available with this picture mode, or somebody has its menu open."
+msgstr "ప్రొజెక్టర్ దీన్ని స్వీకరించలేదు. ఈ చిత్ర మోడ్‌లో ఇది అందుబాటులో ఉండకపోవచ్చు, లేదా ఎవరైనా దాని మెనూను తెరిచి ఉంచారు."
+
+msgctxt "#66404"
+msgid "The projector did not answer."
+msgstr "ప్రొజెక్టర్ స్పందించలేదు."
+
+msgctxt "#66405"
+msgid "Projector controls"
+msgstr "ప్రొజెక్టర్ నియంత్రణలు"
+
+msgctxt "#66406"
+msgid "Its light, aperture, gamma, colour, lens memories, the hours of its light and the signal that it says it receives, and which of these settings go with each kind of film. Only what your projector answers to is shown. These change the projector itself, not the picture of Hades."
+msgstr "దాని కాంతి, అపెర్చర్, గామా, రంగు, లెన్స్ మెమరీలు, దాని కాంతి వాడిన గంటలు, అది అందుకుంటున్నట్లు చెప్పే సిగ్నల్, మరియు ప్రతి రకం సినిమాకు ఈ అమరికల్లో ఏవి వర్తిస్తాయో. మీ ప్రొజెక్టర్ స్పందించేవి మాత్రమే చూపబడతాయి. ఇవి Hades చిత్రాన్ని కాదు, ప్రొజెక్టర్‌నే మారుస్తాయి."
+
+msgctxt "#66407"
+msgid "By kind of film"
+msgstr "సినిమా రకం ప్రకారం"
+
+msgctxt "#66408"
+msgid "Leave it as it is"
+msgstr "ఉన్నట్లే వదిలేయండి"
+
+msgctxt "#66409"
+msgid "Lens memories"
+msgstr "లెన్స్ మెమరీలు"
+
+msgctxt "#66410"
+msgid "Turn on the projector"
+msgstr "ప్రొజెక్టర్‌ను ఆన్ చేయి"
+
+msgctxt "#66411"
+msgid "Turn off the projector"
+msgstr "ప్రొజెక్టర్‌ను ఆఫ్ చేయి"
+
+msgctxt "#66412"
+msgid "Turn it off now? It cools down for a while, and can be turned on again once it has."
+msgstr "ఇప్పుడే దాన్ని ఆఫ్ చేయాలా? అది కాసేపు చల్లారుతుంది, ఆ తర్వాత మళ్లీ ఆన్ చేయవచ్చు."
+
+msgctxt "#66413"
+msgid "Asking the projector..."
+msgstr "ప్రొజెక్టర్‌ను అడుగుతోంది..."
+
+msgctxt "#66414"
+msgid "Signal it receives"
+msgstr "అది అందుకునే సిగ్నల్"
+
+msgctxt "#66415"
+msgid "Turn off the projector too? Hades did not turn it on. It stays on if you say nothing."
+msgstr "ప్రొజెక్టర్‌ను కూడా ఆఫ్ చేయాలా? దాన్ని Hades ఆన్ చేయలేదు. మీరు ఏమీ చెప్పకపోతే అది ఆన్‌లోనే ఉంటుంది."
+
+msgctxt "#66416"
+msgid "{0} h"
+msgstr "{0} గం"
+
+msgctxt "#66417"
+msgid "Its light has {0} hours."
+msgstr "దాని కాంతి {0} గంటలు వాడబడింది."
+
+msgctxt "#66418"
+msgid "Its light has {0} hours, close to the {1} that you entered."
+msgstr "దాని కాంతి {0} గంటలు వాడబడింది, మీరు నమోదు చేసిన {1}కు దగ్గరలో ఉంది."
+
+msgctxt "#66419"
+msgid "Its light has {0} hours: it has reached the {1} that you entered."
+msgstr "దాని కాంతి {0} గంటలు వాడబడింది: మీరు నమోదు చేసిన {1}కు చేరుకుంది."
+
+msgctxt "#66420"
+msgid "Turn it on with the PC"
+msgstr "PCతో పాటు దాన్ని ఆన్ చేయి"
+
+msgctxt "#66421"
+msgid "Turns on the projector when Hades starts, or wakes from sleep. One that is on already is left as it is. The projector must answer to the network in standby: many have a setting for it."
+msgstr "Hades ప్రారంభమైనప్పుడు, లేదా స్లీప్ నుండి మేల్కొన్నప్పుడు ప్రొజెక్టర్‌ను ఆన్ చేస్తుంది. ఇప్పటికే ఆన్‌లో ఉన్నదాన్ని అలాగే వదిలేస్తుంది. ప్రొజెక్టర్ స్టాండ్‌బైలో నెట్‌వర్క్‌కు స్పందించాలి: చాలా వాటిలో దీనికి ఒక అమరిక ఉంటుంది."
+
+msgctxt "#66422"
+msgid "Turn it off with the PC"
+msgstr "PCతో పాటు దాన్ని ఆఫ్ చేయి"
+
+msgctxt "#66423"
+msgid "Turns off the projector when you turn off the PC from Hades, or put it to sleep; not when you restart it. If it was not Hades that turned the projector on, it asks at the TV first, and without an answer the projector stays on. The PC waits some seconds for it, and turns off anyway."
+msgstr "మీరు Hades నుండి PCని ఆఫ్ చేసినప్పుడు, లేదా స్లీప్‌లోకి పంపినప్పుడు ప్రొజెక్టర్‌ను ఆఫ్ చేస్తుంది; పునఃప్రారంభించినప్పుడు కాదు. ప్రొజెక్టర్‌ను ఆన్ చేసింది Hades కాకపోతే, ముందుగా టీవీలో అడుగుతుంది, సమాధానం లేకపోతే ప్రొజెక్టర్ ఆన్‌లోనే ఉంటుంది. PC దాని కోసం కొన్ని సెకన్లు వేచి ఉంటుంది, ఆ తర్వాత ఎలాగైనా ఆఫ్ అవుతుంది."
+
+msgctxt "#66424"
+msgid "Notices of the hours of its light"
+msgstr "దాని కాంతి వాడిన గంటల నోటిఫికేషన్‌లు"
+
+msgctxt "#66425"
+msgid "Asks the projector for the hours of its lamp or laser now and then, while no video plays, and says so every 500 hours, and near the limit below if you write one."
+msgstr "వీడియో ఏదీ ప్లే కానప్పుడు అప్పుడప్పుడు ప్రొజెక్టర్‌ను దాని దీపం లేదా లేజర్ వాడిన గంటలు అడుగుతుంది, ప్రతి 500 గంటలకు, మరియు మీరు కింద పరిమితి రాస్తే దానికి దగ్గరలో తెలియజేస్తుంది."
+
+msgctxt "#66426"
+msgid "Limit of hours"
+msgstr "గంటల పరిమితి"
+
+msgctxt "#66427"
+msgid "The hours at which you want to be told that it is time for a new lamp, as the manual of your projector says. Hades does not know them: enter them here. It tells you 100 hours before, and again when it gets there."
+msgstr "మీ ప్రొజెక్టర్ మాన్యువల్ చెప్పినట్లు, కొత్త దీపం వేయాల్సిన సమయమైందని మీకు తెలియజేయాల్సిన గంటలు. అవి Hadesకు తెలియవు: ఇక్కడ నమోదు చేయండి. 100 గంటల ముందు, ఆ సంఖ్యకు చేరినప్పుడు మళ్లీ చెబుతుంది."
+
+msgctxt "#66428"
+msgid "{0} projector: {1}"
+msgstr "{0} ప్రొజెక్టర్: {1}"
+
+msgctxt "#66429"
+msgid "It does not say"
+msgstr "అది చెప్పదు"
+
+msgctxt "#66430"
+msgid "{0} (not with this picture mode)"
+msgstr "{0} (ఈ చిత్ర మోడ్‌లో లేదు)"
+
+msgctxt "#66431"
+msgid "Light"
+msgstr "కాంతి"
+
+msgctxt "#66432"
+msgid "Picture"
+msgstr "చిత్రం"
+
+msgctxt "#66433"
+msgid "Lens"
+msgstr "లెన్స్"
+
+msgctxt "#66434"
+msgid "On and off"
+msgstr "ఆన్ మరియు ఆఫ్"
+
+msgctxt "#66435"
+msgid "Change it with the shape of the film"
+msgstr "సినిమా ఆకారంతో పాటు దీన్ని మార్చు"
+
+msgctxt "#66436"
+msgid "Hades sets the lens memory that you chose for each shape in Settings > System > Projector."
+msgstr "అమరికలు > సిస్టమ్ > ప్రొజెక్టర్‌లో ప్రతి ఆకారానికి మీరు ఎంచుకున్న లెన్స్ మెమరీని Hades సెట్ చేస్తుంది."
+
+msgctxt "#66437"
+msgid "Move it by hand"
+msgstr "చేత్తో కదిలించు"
+
+msgctxt "#66438"
+msgid "Locked until you turn this on, so that nobody moves the lens by accident. It locks itself again two minutes after the last step."
+msgstr "ఎవరూ పొరపాటున లెన్స్‌ను కదిలించకుండా, మీరు దీన్ని ఆన్ చేసే వరకు లాక్ చేయబడి ఉంటుంది. చివరి అడుగు తర్వాత రెండు నిమిషాలకు మళ్లీ దానంతట అదే లాక్ అవుతుంది."
+
+msgctxt "#66439"
+msgid "A film is playing, and the picture will move on the screen. Your lens memories stay as they are until you save them in the projector. Unlock the lens?"
+msgstr "సినిమా ప్లే అవుతోంది, తెరపై చిత్రం కదులుతుంది. మీరు ప్రొజెక్టర్‌లో భద్రపరిచే వరకు మీ లెన్స్ మెమరీలు ఉన్నట్లే ఉంటాయి. లెన్స్‌ను అన్‌లాక్ చేయాలా?"
+
+msgctxt "#66440"
+msgid "Focus"
+msgstr "ఫోకస్"
+
+msgctxt "#66441"
+msgid "Nearer or farther"
+msgstr "దగ్గరగా లేదా దూరంగా"
+
+msgctxt "#66442"
+msgid "Size of the picture"
+msgstr "చిత్రం పరిమాణం"
+
+msgctxt "#66443"
+msgid "Smaller or larger"
+msgstr "చిన్నగా లేదా పెద్దగా"
+
+msgctxt "#66444"
+msgid "Vertical position"
+msgstr "నిలువు స్థానం"
+
+msgctxt "#66445"
+msgid "Down or up"
+msgstr "కిందకు లేదా పైకి"
+
+msgctxt "#66446"
+msgid "Horizontal position"
+msgstr "అడ్డ స్థానం"
+
+msgctxt "#66447"
+msgid "Left or right"
+msgstr "ఎడమకు లేదా కుడికి"
+
+msgctxt "#66448"
+msgid "Left and right move the lens one step at once. Hold the button and it goes on."
+msgstr "ఎడమ, కుడి బటన్‌లు లెన్స్‌ను ఒక్కో అడుగు కదిలిస్తాయి. బటన్‌ను నొక్కి పట్టుకుంటే కదులుతూనే ఉంటుంది."
+
+msgctxt "#66449"
+msgid "Hades sets it by itself when a film of this kind begins. What says «Leave it as it is» stays as the projector has it."
+msgstr "ఈ రకం సినిమా మొదలైనప్పుడు Hades దానంతట అదే దీన్ని సెట్ చేస్తుంది. «ఉన్నట్లే వదిలేయండి» అని ఉన్నది ప్రొజెక్టర్‌లో ఉన్నట్లే ఉంటుంది."
+
+msgctxt "#66480"
+msgid "Configure how interface sounds are handled, such as menu navigation and important notifications. The sounds that a Blu-ray disc has for its own menu are played with the disc, unless this is \"Never\" or the audio of the disc goes out in passthrough, which nothing can be mixed into."
+msgstr "మెనూ నావిగేషన్ మరియు ముఖ్యమైన నోటిఫికేషన్‌ల వంటి ఇంటర్‌ఫేస్ శబ్దాలను ఎలా నిర్వహించాలో కాన్ఫిగర్ చేయండి. Blu-ray డిస్క్ తన సొంత మెనూ కోసం కలిగి ఉన్న శబ్దాలు, ఇది \"ఎప్పుడూ కాదు\" అయితే లేదా డిస్క్ ఆడియో పాస్‌థ్రూలో (దానిలో ఏదీ కలపలేము) వెళ్తే తప్ప, డిస్క్‌తో పాటు ప్లే అవుతాయి."
+
+msgctxt "#66481"
+msgid "Show on {0}"
+msgstr "{0}లో చూపించు"
+
+msgctxt "#66482"
+msgid "Switch display"
+msgstr "డిస్‌ప్లే మార్చు"
+
+msgctxt "#66483"
+msgid "The picture is on {0} now. Do you see it well? Without an answer it goes back to {1} in {2} seconds."
+msgstr "ఇప్పుడు చిత్రం {0}లో ఉంది. మీకు బాగా కనిపిస్తోందా? సమాధానం లేకపోతే {2} సెకన్లలో {1}కు తిరిగి వెళ్తుంది."
+
+msgctxt "#66484"
+msgid "No other display is connected to the graphics card in use."
+msgstr "వాడుకలో ఉన్న గ్రాఫిక్స్ కార్డ్‌కు మరే డిస్‌ప్లే కనెక్ట్ కాలేదు."
+
+msgctxt "#66485"
+msgid "{0} did not take the picture. It stays on {1}."
+msgstr "{0} చిత్రాన్ని తీసుకోలేదు. అది {1}లోనే ఉంటుంది."
+
+msgctxt "#66486"
+msgid "Nobody answered on {0}, so the picture is back on {1}."
+msgstr "{0}లో ఎవరూ సమాధానం ఇవ్వలేదు, కాబట్టి చిత్రం {1}కు తిరిగి వచ్చింది."
+
+msgctxt "#66487"
+msgid "What is on the screen now stays on this display. A film can switch while it plays, once it has left the menu of its disc."
+msgstr "ఇప్పుడు తెరపై ఉన్నది ఈ డిస్‌ప్లేలోనే ఉంటుంది. సినిమా దాని డిస్క్ మెనూ నుండి బయటకు వచ్చాక, ప్లే అవుతుండగానే మారవచ్చు."
+
+msgctxt "#66488"
+msgid "A video in 3D stays on its display. Turn 3D off first, then switch."
+msgstr "3Dలో ఉన్న వీడియో దాని డిస్‌ప్లేలోనే ఉంటుంది. ముందుగా 3Dని ఆఫ్ చేసి, తర్వాత మార్చండి."
+
+msgctxt "#66520"
+msgid "Smooth the bands of 8-bit SDR videos"
+msgstr "8-బిట్ SDR వీడియోల పట్టీలను స్మూత్ చేయి"
+
+msgctxt "#66521"
+msgid "Skies, fog and dark walls of SDR videos often show steps of colour: 8 bits have few values, and compression loses some more. Automatic: Hades finds the flat areas with steps and fills in the values between them, never more than half a step away from what the video carries, so detail and grain stay as they are. It works where the screen receives 10 bits, or 8 bits with dither, and it stops by itself if the graphics cannot keep up. HDR videos and native Dolby Vision are never touched."
+msgstr "SDR వీడియోల్లో ఆకాశం, పొగమంచు, చీకటి గోడలు తరచుగా రంగు మెట్లను చూపిస్తాయి: 8 బిట్‌లలో విలువలు తక్కువ, కంప్రెషన్ మరికొన్ని కోల్పోయేలా చేస్తుంది. ఆటోమేటిక్: Hades మెట్లు ఉన్న సమతల ప్రాంతాలను కనుగొని, వాటి మధ్య విలువలను నింపుతుంది, వీడియోలో ఉన్న దాని నుండి ఎప్పుడూ సగం మెట్టుకు మించి దూరం వెళ్లదు, కాబట్టి వివరాలు, గ్రెయిన్ ఉన్నట్లే ఉంటాయి. తెర 10 బిట్‌లు, లేదా డిథర్‌తో 8 బిట్‌లు అందుకునే చోట ఇది పనిచేస్తుంది, గ్రాఫిక్స్ వేగాన్ని అందుకోలేకపోతే దానంతట అదే ఆగిపోతుంది. HDR వీడియోలను, స్థానిక Dolby Visionను ఎప్పుడూ తాకదు."
+
+msgctxt "#66522"
+msgid "Cleaner colour edges"
+msgstr "శుభ్రమైన రంగు అంచులు"
+
+msgctxt "#66523"
+msgid "Most videos store their colour at half the size of the picture, and enlarging it can leave a faint line of another colour along the edge of saturated objects and text. On: that line is taken out, and nothing else changes; fabrics, textures and thin coloured lines stay as sharp. Dolby Vision is not touched: its specification says how its colour is enlarged. Turn it off only to compare."
+msgstr "చాలా వీడియోలు తమ రంగును చిత్రం పరిమాణంలో సగంలో నిల్వ చేస్తాయి, దాన్ని పెద్దది చేస్తే గాఢమైన రంగుల వస్తువులు, అక్షరాల అంచుల వెంట మరో రంగు సన్నని గీత కనిపించవచ్చు. ఆన్: ఆ గీత తొలగించబడుతుంది, మరేమీ మారదు; బట్టలు, ఆకృతులు, సన్నని రంగు గీతలు అంతే పదునుగా ఉంటాయి. Dolby Visionను తాకదు: దాని రంగు ఎలా పెద్దది చేయాలో దాని స్పెసిఫికేషన్ చెబుతుంది. పోల్చి చూడటానికి మాత్రమే దీన్ని ఆఫ్ చేయండి."
+
+msgctxt "#66524"
+msgid "Sharpness"
+msgstr "పదును"
+
+msgctxt "#66525"
+msgid "Strengthens the fine detail once the picture has the size of the screen. 0 is the picture as the video has it; with a video of the same size as the screen, any other value moves away from the original. It puts no halos around edges, and it does nothing in native Dolby Vision. It stops by itself if the graphics cannot keep up."
+msgstr "చిత్రం తెర పరిమాణానికి వచ్చాక సూక్ష్మ వివరాలను బలపరుస్తుంది. 0 అంటే వీడియోలో ఉన్నట్లే చిత్రం; తెర పరిమాణంలోనే ఉన్న వీడియోలో, మరే విలువ అయినా అసలు నుండి దూరం చేస్తుంది. ఇది అంచుల చుట్టూ హేలోలు ఏర్పరచదు, స్థానిక Dolby Visionలో ఏమీ చేయదు. గ్రాఫిక్స్ వేగాన్ని అందుకోలేకపోతే దానంతట అదే ఆగిపోతుంది."
+
+msgctxt "#66526"
+msgid "With a picture stretched to fill the screen, the middle keeps a more natural shape and the sides stretch more. Not for native Dolby Vision, nor for videos whose tones Hades maps to the display."
+msgstr "తెరను నింపేలా చిత్రాన్ని సాగదీసినప్పుడు, మధ్య భాగం సహజమైన ఆకారాన్ని ఎక్కువగా నిలుపుకుంటుంది, పక్కలు ఎక్కువగా సాగుతాయి. స్థానిక Dolby Visionకు, లేదా Hades టోన్‌లను డిస్‌ప్లేకు మ్యాప్ చేసే వీడియోలకు ఇది కాదు."
+
+msgctxt "#66527"
+msgid "SDR"
+msgstr "SDR"
+
+msgctxt "#66528"
+msgid "Bands"
+msgstr "పట్టీలు"
+
+msgctxt "#66529"
+msgid "Colour edges"
+msgstr "రంగు అంచులు"
+
+msgctxt "#66530"
+msgid "Stretch"
+msgstr "సాగదీత"
+
+msgctxt "#66531"
+msgid "Smoothed"
+msgstr "స్మూత్ చేయబడింది"
+
+msgctxt "#66532"
+msgid "As they are: 8 bits, no dither"
+msgstr "ఉన్నట్లే: 8 బిట్‌లు, డిథర్ లేదు"
+
+msgctxt "#66533"
+msgid "Off: slow graphics"
+msgstr "ఆఫ్: నెమ్మదైన గ్రాఫిక్స్"
+
+msgctxt "#66534"
+msgid "Not on this GPU"
+msgstr "ఈ GPUలో లేదు"
+
+msgctxt "#66535"
+msgid "As they are: interlaced"
+msgstr "ఉన్నట్లే: ఇంటర్లేస్డ్"
+
+msgctxt "#66536"
+msgid "Cleaned"
+msgstr "శుభ్రం చేయబడింది"
+
+msgctxt "#66537"
+msgid "More at the sides"
+msgstr "పక్కల ఎక్కువ"
+
+msgctxt "#66538"
+msgid "Not in native Dolby Vision"
+msgstr "స్థానిక Dolby Visionలో లేదు"
+
+msgctxt "#66539"
+msgid "Steps of colour in skies and dark walls. An 8-bit video has too few values for them; Hades fills in the ones between, never more than half a step away from the video."
+msgstr "ఆకాశంలో, చీకటి గోడల్లో రంగు మెట్లు. 8-బిట్ వీడియోలో వాటికి విలువలు చాలవు; Hades మధ్యలోనివి నింపుతుంది, వీడియో నుండి ఎప్పుడూ సగం మెట్టుకు మించి దూరం వెళ్లదు."
+
+msgctxt "#66540"
+msgid "Most videos carry their colour at half the size. Enlarging it can leave a faint line along strong edges; here it is taken out, and the detail stays."
+msgstr "చాలా వీడియోలు తమ రంగును సగం పరిమాణంలో కలిగి ఉంటాయి. దాన్ని పెద్దది చేస్తే బలమైన అంచుల వెంట సన్నని గీత రావచ్చు; ఇక్కడ దాన్ని తొలగిస్తారు, వివరాలు ఉంటాయి."
+
+msgctxt "#66541"
+msgid "How much the fine detail is strengthened after the picture is enlarged. 0 is the picture as the video has it."
+msgstr "చిత్రాన్ని పెద్దది చేశాక సూక్ష్మ వివరాలను ఎంత బలపరుస్తారు. 0 అంటే వీడియోలో ఉన్నట్లే చిత్రం."
+
+msgctxt "#66560"
+msgid "Room correction"
+msgstr "గది దిద్దుబాటు"
+
+msgctxt "#66561"
+msgid "Makes up for what your room does to the sound, with a file made with a microphone."
+msgstr "మైక్రోఫోన్‌తో తయారుచేసిన ఫైల్ ద్వారా, మీ గది శబ్దంపై చూపే ప్రభావాన్ని సరిచేస్తుంది."
+
+msgctxt "#66562"
+msgid "Load a correction from a file"
+msgstr "ఫైల్ నుండి దిద్దుబాటును లోడ్ చేయి"
+
+msgctxt "#66563"
+msgid "A WAV file from REW, or a text file for Convolver"
+msgstr "REW నుండి WAV ఫైల్, లేదా Convolver కోసం టెక్స్ట్ ఫైల్"
+
+msgctxt "#66564"
+msgid "Turn on room correction"
+msgstr "గది దిద్దుబాటును ఆన్ చేయి"
+
+msgctxt "#66565"
+msgid "Turn off room correction"
+msgstr "గది దిద్దుబాటును ఆఫ్ చేయి"
+
+msgctxt "#66566"
+msgid "View the current correction"
+msgstr "ప్రస్తుత దిద్దుబాటును చూడు"
+
+msgctxt "#66567"
+msgid "Remove the correction"
+msgstr "దిద్దుబాటును తీసివేయి"
+
+msgctxt "#66568"
+msgid "What do I need to make one?"
+msgstr "ఒకటి తయారు చేయడానికి నాకు ఏమి కావాలి?"
+
+msgctxt "#66569"
+msgid "A measurement microphone and REW, a free program for your computer. REW measures your room, makes the filters and exports them as a WAV file. Copy it to a USB drive and load it here. To go back, turn the correction off or remove it, and the sound is as before."
+msgstr "కొలత మైక్రోఫోన్, మరియు మీ కంప్యూటర్ కోసం ఉచిత ప్రోగ్రామ్ అయిన REW. REW మీ గదిని కొలిచి, ఫిల్టర్‌లను తయారుచేసి, WAV ఫైల్‌గా ఎగుమతి చేస్తుంది. దాన్ని USB డ్రైవ్‌కు కాపీ చేసి ఇక్కడ లోడ్ చేయండి. వెనక్కి వెళ్లడానికి, దిద్దుబాటును ఆఫ్ చేయండి లేదా తీసివేయండి, శబ్దం మునుపటిలాగే ఉంటుంది."
+
+msgctxt "#66570"
+msgid "Use this correction"
+msgstr "ఈ దిద్దుబాటును వాడు"
+
+msgctxt "#66571"
+msgid "Everything plays {0} dB lower, so that nothing gets louder than before."
+msgstr "ముందు కంటే ఏదీ బిగ్గరగా కాకుండా, అంతా {0} dB తక్కువగా ప్లే అవుతుంది."
+
+msgctxt "#66572"
+msgid "Filter of {0} points at {1} kHz"
+msgstr "{1} kHz వద్ద {0} పాయింట్ల ఫిల్టర్"
+
+msgctxt "#66573"
+msgid "Plays as it is"
+msgstr "ఉన్నట్లే ప్లే అవుతుంది"
+
+msgctxt "#66574"
+msgid "Adds {0} ms of delay"
+msgstr "{0} ms ఆలస్యం జోడిస్తుంది"
+
+msgctxt "#66575"
+msgid "Made for {0}"
+msgstr "{0} కోసం తయారుచేయబడింది"
+
+msgctxt "#66576"
+msgid "This file cannot be read. Choose one on a local drive, up to 64 MB."
+msgstr "ఈ ఫైల్‌ను చదవలేము. 64 MB వరకు ఉన్న, స్థానిక డ్రైవ్‌లోని ఒకదాన్ని ఎంచుకోండి."
+
+msgctxt "#66577"
+msgid "The filters are longer than {0} seconds. Export shorter ones."
+msgstr "ఫిల్టర్‌లు {0} సెకన్ల కంటే పొడవుగా ఉన్నాయి. చిన్నవి ఎగుమతి చేయండి."
+
+msgctxt "#66578"
+msgid "This kind of WAV file cannot be used. Export it from REW as 32-bit float."
+msgstr "ఈ రకం WAV ఫైల్‌ను వాడలేము. REW నుండి 32-బిట్ ఫ్లోట్‌గా ఎగుమతి చేయండి."
+
+msgctxt "#66579"
+msgid "The file is incomplete or damaged. Export it again."
+msgstr "ఫైల్ అసంపూర్ణంగా లేదా పాడై ఉంది. మళ్లీ ఎగుమతి చేయండి."
+
+msgctxt "#66580"
+msgid "This file is silent: there is no filter in it."
+msgstr "ఈ ఫైల్ నిశ్శబ్దంగా ఉంది: దీనిలో ఫిల్టర్ లేదు."
+
+msgctxt "#66581"
+msgid "It is not clear which speaker each channel is for. Use a WAV file with 1, 2, 6 or 8 channels."
+msgstr "ఏ ఛానెల్ ఏ స్పీకర్ కోసమో స్పష్టంగా లేదు. 1, 2, 6 లేదా 8 ఛానెల్‌లు ఉన్న WAV ఫైల్‌ను వాడండి."
+
+msgctxt "#66582"
+msgid "Check line {0} of the file."
+msgstr "ఫైల్‌లోని {0}వ పంక్తిని తనిఖీ చేయండి."
+
+msgctxt "#66583"
+msgid "The file {0}, named on line {1}, is missing or cannot be used. Keep it in the same folder."
+msgstr "{1}వ పంక్తిలో పేర్కొన్న {0} ఫైల్ లేదు లేదా దాన్ని వాడలేము. దాన్ని అదే ఫోల్డర్‌లో ఉంచండి."
+
+msgctxt "#66584"
+msgid "This file has no filter for the speakers of this output."
+msgstr "ఈ అవుట్‌పుట్ స్పీకర్లకు ఈ ఫైల్‌లో ఫిల్టర్ లేదు."
+
+msgctxt "#66585"
+msgid "At {0} kHz it needs more than this PC can give, so the sound plays without it. Try a shorter filter."
+msgstr "{0} kHz వద్ద దీనికి ఈ PC ఇవ్వగలిగే దానికంటే ఎక్కువ అవసరం, కాబట్టి శబ్దం అది లేకుండా ప్లే అవుతుంది. చిన్న ఫిల్టర్‌ను ప్రయత్నించండి."
+
+msgctxt "#66586"
+msgid "It is now off, because this PC could not keep up with it. Try a shorter filter."
+msgstr "ఈ PC దాని వేగాన్ని అందుకోలేకపోయింది కాబట్టి ఇప్పుడు అది ఆఫ్‌లో ఉంది. చిన్న ఫిల్టర్‌ను ప్రయత్నించండి."
+
+msgctxt "#66587"
+msgid "The sound stays in step with the picture"
+msgstr "శబ్దం చిత్రంతో సరిగ్గా సమకాలికంగా ఉంటుంది"
+
+msgctxt "#66588"
+msgid "Other sample rates are converted from these"
+msgstr "ఇతర శాంపిల్ రేట్లు వీటి నుండి మార్చబడతాయి"
+
+msgctxt "#66589"
+msgid "With the sound of: {0}"
+msgstr "ఇవి శబ్దంతో సహా: {0}"
+
+msgctxt "#66590"
+msgid "Dolby Vision at 1080p"
+msgstr "1080p వద్ద Dolby Vision"
+
+msgctxt "#66591"
+msgid "For a display or a connection that has Dolby Vision but no 4K mode at the rate of the video: the video goes out as Dolby Vision at 1920x1080. Where there is a 4K mode, it is used, as always. When you turn this on, a test pattern plays for a few seconds and you are asked whether you see it well. If the screen stays dark, do nothing: everything goes back by itself and this stays off. Your Yes is kept for this display only. It has not been tried on a real display yet."
+msgstr "Dolby Vision ఉన్నా వీడియో రేటులో 4K మోడ్ లేని డిస్‌ప్లే లేదా కనెక్షన్ కోసం: వీడియో 1920x1080 వద్ద Dolby Visionగా వెళ్తుంది. 4K మోడ్ ఉన్న చోట, ఎప్పటిలాగే దాన్నే వాడతారు. మీరు దీన్ని ఆన్ చేసినప్పుడు, కొన్ని సెకన్ల పాటు పరీక్షా నమూనా ప్లే అవుతుంది, అది మీకు బాగా కనిపిస్తోందా అని అడుగుతుంది. తెర చీకటిగానే ఉంటే ఏమీ చేయకండి: అంతా దానంతట అదే వెనక్కి వెళ్తుంది, ఇది ఆఫ్‌లోనే ఉంటుంది. మీ అవును ఈ డిస్‌ప్లేకు మాత్రమే గుర్తుంచుకోబడుతుంది. దీన్ని ఇంకా నిజమైన డిస్‌ప్లేలో ప్రయత్నించలేదు."
+
+msgctxt "#66592"
+msgid "A Dolby Vision test pattern will play at 1080p for a few seconds.[CR][CR]If you see it with its colours right, choose Yes when asked. If the screen stays dark or the colours look wrong, do nothing: everything goes back by itself."
+msgstr "1080p వద్ద Dolby Vision పరీక్షా నమూనా కొన్ని సెకన్లు ప్లే అవుతుంది.[CR][CR]దాని రంగులు సరిగ్గా కనిపిస్తే, అడిగినప్పుడు అవును ఎంచుకోండి. తెర చీకటిగానే ఉంటే లేదా రంగులు తప్పుగా కనిపిస్తే, ఏమీ చేయకండి: అంతా దానంతట అదే వెనక్కి వెళ్తుంది."
+
+msgctxt "#66593"
+msgid "Setting up Dolby Vision at 1080p. The screen may go dark for a moment: the picture comes back by itself."
+msgstr "1080p వద్ద Dolby Visionను సెటప్ చేస్తోంది. తెర కొద్దిసేపు చీకటిగా మారవచ్చు: చిత్రం దానంతట అదే తిరిగి వస్తుంది."
+
+msgctxt "#66594"
+msgid "Do you see the test pattern, with its colours right?[CR]Yes keeps Dolby Vision at 1080p on for this display. Without an answer, everything goes back in 15 seconds."
+msgstr "మీకు పరీక్షా నమూనా దాని సరైన రంగులతో కనిపిస్తోందా?[CR]అవును అంటే ఈ డిస్‌ప్లేకు 1080p వద్ద Dolby Vision ఆన్‌లో ఉంటుంది. సమాధానం లేకపోతే, 15 సెకన్లలో అంతా వెనక్కి వెళ్తుంది."
+
+msgctxt "#66595"
+msgid "Dolby Vision at 1080p is on for this display"
+msgstr "ఈ డిస్‌ప్లేకు 1080p వద్ద Dolby Vision ఆన్ అయింది"
+
+msgctxt "#66596"
+msgid "It stays off, and everything is as before"
+msgstr "ఇది ఆఫ్‌లోనే ఉంటుంది, అంతా మునుపటిలాగే ఉంది"
+
+msgctxt "#66597"
+msgid "This TV input is not offering standard Dolby Vision now, which is the kind that goes out at 1080p. On many TVs it comes back when the input leaves its game mode. Then turn this on again."
+msgstr "ఈ టీవీ ఇన్‌పుట్ ఇప్పుడు ప్రామాణిక Dolby Visionను అందించడం లేదు; 1080p వద్ద వెళ్లేది అదే రకం. చాలా టీవీల్లో ఇన్‌పుట్ గేమ్ మోడ్ నుండి బయటకు వచ్చినప్పుడు అది తిరిగి వస్తుంది. అప్పుడు దీన్ని మళ్లీ ఆన్ చేయండి."
+
+msgctxt "#66598"
+msgid "There is no 1080p mode to use now. If the whitelist (Settings > System > Display) has modes chosen, add the 1080p ones to it and turn this on again."
+msgstr "ఇప్పుడు వాడటానికి 1080p మోడ్ లేదు. అనుమతి జాబితాలో (అమరికలు > సిస్టమ్ > డిస్‌ప్లే) మోడ్‌లు ఎంచుకుని ఉంటే, దానికి 1080p మోడ్‌లను జోడించి దీన్ని మళ్లీ ఆన్ చేయండి."
+
+msgctxt "#66599"
+msgid "Dolby Vision at 1080p did not go out this time (the player information says: {0}). Everything is as before, and the log says more."
+msgstr "ఈసారి 1080p వద్ద Dolby Vision వెళ్లలేదు (ప్లేయర్ సమాచారం చెబుతోంది: {0}). అంతా మునుపటిలాగే ఉంది, మరిన్ని వివరాలు లాగ్‌లో ఉన్నాయి."
+
+msgctxt "#66600"
+msgid "HDR10+ over DisplayPort"
+msgstr "DisplayPort ద్వారా HDR10+"
+
+msgctxt "#66601"
+msgid "For a TV that takes HDR10+ and is connected through an adapter, a USB-C hub or the HDMI port of a mini PC: HDR10+ videos go out with their metadata for each scene. Without this they go out as HDR10, as always. When you turn this on, a test pattern plays for a few seconds and you are asked whether you see it well. If the screen stays dark, do nothing: everything goes back by itself and this stays off. Your Yes is kept for this display only. It has not been tried on a real display yet."
+msgstr "HDR10+ను తీసుకునే, అడాప్టర్, USB-C హబ్ లేదా మినీ PC HDMI పోర్ట్ ద్వారా కనెక్ట్ చేసిన టీవీ కోసం: HDR10+ వీడియోలు ప్రతి సన్నివేశానికి వాటి మెటాడేటాతో వెళ్తాయి. ఇది లేకపోతే, ఎప్పటిలాగే HDR10గా వెళ్తాయి. మీరు దీన్ని ఆన్ చేసినప్పుడు, కొన్ని సెకన్ల పాటు పరీక్షా నమూనా ప్లే అవుతుంది, అది మీకు బాగా కనిపిస్తోందా అని అడుగుతుంది. తెర చీకటిగానే ఉంటే ఏమీ చేయకండి: అంతా దానంతట అదే వెనక్కి వెళ్తుంది, ఇది ఆఫ్‌లోనే ఉంటుంది. మీ అవును ఈ డిస్‌ప్లేకు మాత్రమే గుర్తుంచుకోబడుతుంది. దీన్ని ఇంకా నిజమైన డిస్‌ప్లేలో ప్రయత్నించలేదు."
+
+msgctxt "#66602"
+msgid "An HDR10+ test pattern will play for a few seconds.[CR][CR]If you see it with its colours right, choose Yes when asked. If the screen stays dark or the colours look wrong, do nothing: everything goes back by itself."
+msgstr "HDR10+ పరీక్షా నమూనా కొన్ని సెకన్లు ప్లే అవుతుంది.[CR][CR]దాని రంగులు సరిగ్గా కనిపిస్తే, అడిగినప్పుడు అవును ఎంచుకోండి. తెర చీకటిగానే ఉంటే లేదా రంగులు తప్పుగా కనిపిస్తే, ఏమీ చేయకండి: అంతా దానంతట అదే వెనక్కి వెళ్తుంది."
+
+msgctxt "#66603"
+msgid "Setting up HDR10+. The screen may go dark for a moment: the picture comes back by itself."
+msgstr "HDR10+ను సెటప్ చేస్తోంది. తెర కొద్దిసేపు చీకటిగా మారవచ్చు: చిత్రం దానంతట అదే తిరిగి వస్తుంది."
+
+msgctxt "#66604"
+msgid "Do you see the test pattern, with its colours right? If your TV shows the kind of signal, it should say HDR10+.[CR]Yes keeps HDR10+ on for this display. Without an answer, everything goes back in 15 seconds."
+msgstr "మీకు పరీక్షా నమూనా దాని సరైన రంగులతో కనిపిస్తోందా? మీ టీవీ సిగ్నల్ రకాన్ని చూపిస్తే, అది HDR10+ అని ఉండాలి.[CR]అవును అంటే ఈ డిస్‌ప్లేకు HDR10+ ఆన్‌లో ఉంటుంది. సమాధానం లేకపోతే, 15 సెకన్లలో అంతా వెనక్కి వెళ్తుంది."
+
+msgctxt "#66605"
+msgid "HDR10+ is on for this display"
+msgstr "ఈ డిస్‌ప్లేకు HDR10+ ఆన్ అయింది"
+
+msgctxt "#66606"
+msgid "The test pattern went out as HDR10, without HDR10+, so there was nothing to judge. This stays off and your HDR videos look as before. Reason, for a report: {:s}"
+msgstr "పరీక్షా నమూనా HDR10+ లేకుండా HDR10గా వెళ్లింది, కాబట్టి నిర్ణయించడానికి ఏమీ లేదు. ఇది ఆఫ్‌లోనే ఉంటుంది, మీ HDR వీడియోలు మునుపటిలాగే కనిపిస్తాయి. నివేదిక కోసం కారణం: {:s}"
+
+msgctxt "#66607"
+msgid "This connection sends HDR10+ by itself, or the display does not say now that it takes it. Your HDR videos go on as they are."
+msgstr "ఈ కనెక్షన్ దానంతట అదే HDR10+ను పంపుతుంది, లేదా డిస్‌ప్లే ఇప్పుడు దాన్ని తీసుకుంటానని చెప్పడం లేదు. మీ HDR వీడియోలు ఉన్నట్లే కొనసాగుతాయి."
+
+msgctxt "#66608"
+msgid "Try Dolby Vision on this display"
+msgstr "ఈ డిస్‌ప్లేలో Dolby Visionను ప్రయత్నించు"
+
+msgctxt "#66609"
+msgid "Your display says that it has Dolby Vision, in a form that LibreELEC Hades does not know yet. This sends it the standard form, which it may well show. When you turn this on, a test pattern plays for a few seconds and you are asked whether you see it well. If the screen stays dark, do nothing: everything goes back by itself and this stays off. Your Yes is kept for this display only, and Dolby Vision videos then go out as Dolby Vision, up to 4K at 30 Hz. It has not been tried on a real display yet."
+msgstr "LibreELEC Hadesకు ఇంకా తెలియని రూపంలో, తనకు Dolby Vision ఉందని మీ డిస్‌ప్లే చెబుతోంది. ఇది దానికి ప్రామాణిక రూపాన్ని పంపుతుంది, అది బాగా చూపించవచ్చు. మీరు దీన్ని ఆన్ చేసినప్పుడు, కొన్ని సెకన్ల పాటు పరీక్షా నమూనా ప్లే అవుతుంది, అది మీకు బాగా కనిపిస్తోందా అని అడుగుతుంది. తెర చీకటిగానే ఉంటే ఏమీ చేయకండి: అంతా దానంతట అదే వెనక్కి వెళ్తుంది, ఇది ఆఫ్‌లోనే ఉంటుంది. మీ అవును ఈ డిస్‌ప్లేకు మాత్రమే గుర్తుంచుకోబడుతుంది, ఆపై Dolby Vision వీడియోలు 4K 30 Hz వరకు Dolby Visionగా వెళ్తాయి. దీన్ని ఇంకా నిజమైన డిస్‌ప్లేలో ప్రయత్నించలేదు."
+
+msgctxt "#66610"
+msgid "A Dolby Vision test pattern will play on this display for a few seconds.[CR][CR]If you see it with its colours right, choose Yes when asked. If the screen stays dark or the colours look wrong, do nothing: everything goes back by itself."
+msgstr "ఈ డిస్‌ప్లేలో Dolby Vision పరీక్షా నమూనా కొన్ని సెకన్లు ప్లే అవుతుంది.[CR][CR]దాని రంగులు సరిగ్గా కనిపిస్తే, అడిగినప్పుడు అవును ఎంచుకోండి. తెర చీకటిగానే ఉంటే లేదా రంగులు తప్పుగా కనిపిస్తే, ఏమీ చేయకండి: అంతా దానంతట అదే వెనక్కి వెళ్తుంది."
+
+msgctxt "#66611"
+msgid "Setting up Dolby Vision. The screen may go dark for a moment: the picture comes back by itself."
+msgstr "Dolby Visionను సెటప్ చేస్తోంది. తెర కొద్దిసేపు చీకటిగా మారవచ్చు: చిత్రం దానంతట అదే తిరిగి వస్తుంది."
+
+msgctxt "#66612"
+msgid "Do you see the test pattern, with its colours right? If your TV shows the kind of signal, it should say Dolby Vision.[CR]Yes keeps Dolby Vision on for this display. Without an answer, everything goes back in 15 seconds."
+msgstr "మీకు పరీక్షా నమూనా దాని సరైన రంగులతో కనిపిస్తోందా? మీ టీవీ సిగ్నల్ రకాన్ని చూపిస్తే, అది Dolby Vision అని ఉండాలి.[CR]అవును అంటే ఈ డిస్‌ప్లేకు Dolby Vision ఆన్‌లో ఉంటుంది. సమాధానం లేకపోతే, 15 సెకన్లలో అంతా వెనక్కి వెళ్తుంది."
+
+msgctxt "#66613"
+msgid "Dolby Vision is on for this display"
+msgstr "ఈ డిస్‌ప్లేకు Dolby Vision ఆన్ అయింది"
+
+msgctxt "#66614"
+msgid "Dolby Vision did not go out this time (the player information says: {0}). Everything is as before, and the log says more."
+msgstr "ఈసారి Dolby Vision వెళ్లలేదు (ప్లేయర్ సమాచారం చెబుతోంది: {0}). అంతా మునుపటిలాగే ఉంది, మరిన్ని వివరాలు లాగ్‌లో ఉన్నాయి."
+
+msgctxt "#66615"
+msgid "There is nothing to try now: this display already gets the Dolby Vision that it says it takes, or native Dolby Vision output is off. Your videos go on as they are."
+msgstr "ఇప్పుడు ప్రయత్నించడానికి ఏమీ లేదు: ఈ డిస్‌ప్లే తాను తీసుకుంటానని చెప్పే Dolby Vision ఇప్పటికే అందుకుంటోంది, లేదా స్థానిక Dolby Vision అవుట్‌పుట్ ఆఫ్‌లో ఉంది. మీ వీడియోలు ఉన్నట్లే కొనసాగుతాయి."
+
+msgctxt "#66616"
+msgid "It works. Do you want to save a short report, so that a later version of LibreELEC Hades can know displays like yours by itself?[CR][CR]It says the maker and the model of the display, what the display declares of Dolby Vision, your graphics driver and that you saw the pattern. It has no serial number and nothing about you. Nothing is sent: it is a file that you see next, and you decide whether to share it."
+msgstr "ఇది పనిచేస్తోంది. భవిష్యత్ LibreELEC Hades వెర్షన్ మీవంటి డిస్‌ప్లేలను దానంతట అదే గుర్తించేలా చిన్న నివేదికను భద్రపరచాలనుకుంటున్నారా?[CR][CR]దీనిలో డిస్‌ప్లే తయారీదారు, మోడల్, డిస్‌ప్లే Dolby Vision గురించి ప్రకటించేది, మీ గ్రాఫిక్స్ డ్రైవర్, మీరు నమూనాను చూశారన్నది ఉంటాయి. దీనిలో సీరియల్ నంబర్ లేదు, మీ గురించి ఏమీ లేదు. ఏదీ పంపబడదు: ఇది మీరు తర్వాత చూసే ఫైల్, దాన్ని పంచుకోవాలా వద్దా అని మీరే నిర్ణయిస్తారు."
+
 msgctxt "#66630"
 msgid "It is still in use and was not removed"
 msgstr "ఇది ఇంకా వాడుకలో ఉంది, తొలగించబడలేదు"
+
+msgctxt "#66631"
+msgid "There is room for {0:d} folders on Home and in Hades search. Remove one to add another."
+msgstr "హోమ్‌లోనూ Hades శోధనలోనూ {0:d} ఫోల్డర్‌లకు చోటు ఉంది. మరొకటి జోడించడానికి ఒకదాన్ని తీసివేయండి."
+
+msgctxt "#66634"
+msgid "HDR10, not HDR10+"
+msgstr "HDR10, HDR10+ కాదు"
+
+msgctxt "#66635"
+msgid "This display has no HDR10+, so it gets the HDR10 picture that the film also carries."
+msgstr "ఈ డిస్‌ప్లేలో HDR10+ లేదు, కాబట్టి సినిమాలో ఉన్న HDR10 చిత్రాన్ని అందుకుంటుంది."
+
+msgctxt "#66636"
+msgid "This output of the PC does not send HDR10+, so the display gets the HDR10 picture that the film also carries."
+msgstr "PC యొక్క ఈ అవుట్‌పుట్ HDR10+ను పంపదు, కాబట్టి డిస్‌ప్లే సినిమాలో ఉన్న HDR10 చిత్రాన్ని అందుకుంటుంది."
+
+msgctxt "#66637"
+msgid "HDR10+ is off on DisplayPort outputs, the one behind the HDMI port of many mini PCs included: the display gets HDR10."
+msgstr "DisplayPort అవుట్‌పుట్‌లలో, చాలా మినీ PCల HDMI పోర్ట్ వెనుక ఉన్నదానితో సహా, HDR10+ ఆఫ్‌లో ఉంటుంది: డిస్‌ప్లే HDR10 అందుకుంటుంది."
+
+msgctxt "#66638"
+msgid "NVIDIA graphics do not send HDR10+ with a 3D picture, so the display gets the HDR10 picture that the film also carries."
+msgstr "NVIDIA గ్రాఫిక్స్ 3D చిత్రంతో HDR10+ను పంపవు, కాబట్టి డిస్‌ప్లే సినిమాలో ఉన్న HDR10 చిత్రాన్ని అందుకుంటుంది."
+
+msgctxt "#66639"
+msgid "This film has a later version of HDR10+ than this display, which gets the HDR10 picture that the film also carries."
+msgstr "ఈ సినిమాలో ఈ డిస్‌ప్లే కంటే తర్వాతి HDR10+ వెర్షన్ ఉంది, కాబట్టి డిస్‌ప్లే సినిమాలో ఉన్న HDR10 చిత్రాన్ని అందుకుంటుంది."
+
+msgctxt "#66640"
+msgid "This display takes Dolby Vision, which can carry the brightness data of each scene: \"Play HDR10+ videos as Dolby Vision\"."
+msgstr "ఈ డిస్‌ప్లే Dolby Visionను తీసుకుంటుంది, అది ప్రతి సన్నివేశం ప్రకాశ డేటాను మోయగలదు: \"HDR10+ వీడియోలను Dolby Visionగా ప్లే చేయి\"."
+
+msgctxt "#66641"
+msgid "You can try it: \"HDR10+ over DisplayPort\" in Settings > System > Display (Expert level)."
+msgstr "మీరు దీన్ని ప్రయత్నించవచ్చు: అమరికలు > సిస్టమ్ > డిస్‌ప్లేలో (నిపుణుడు స్థాయి) \"DisplayPort ద్వారా HDR10+\"."
+
+msgctxt "#66650"
+msgid "Equalizer for {0}"
+msgstr "{0} కోసం ఈక్వలైజర్"
+
+msgctxt "#66651"
+msgid "General equalizer"
+msgstr "సాధారణ ఈక్వలైజర్"
+
+msgctxt "#66652"
+msgid "Use a separate equalizer for {0}"
+msgstr "{0} కోసం వేరే ఈక్వలైజర్‌ను వాడు"
+
+msgctxt "#66653"
+msgid "Go back to the general equalizer"
+msgstr "సాధారణ ఈక్వలైజర్‌కు తిరిగి వెళ్లు"
+
+msgctxt "#66654"
+msgid "{0} will use the general equalizer again. Its separate one will be deleted."
+msgstr "{0} మళ్లీ సాధారణ ఈక్వలైజర్‌ను వాడుతుంది. దాని వేరే ఈక్వలైజర్ తొలగించబడుతుంది."
+
+msgctxt "#66655"
+msgid "Use these filters"
+msgstr "ఈ ఫిల్టర్‌లను వాడు"
+
+msgctxt "#66656"
+msgid "Import filters for {0}"
+msgstr "{0} కోసం ఫిల్టర్‌లను దిగుమతి చేయి"
+
+msgctxt "#66657"
+msgid "Filters: {0}   Preamp: {1} dB"
+msgstr "ఫిల్టర్‌లు: {0}   ప్రీయాంప్: {1} dB"
+
+msgctxt "#66658"
+msgid "The subwoofer channel plays 10 dB louder (the usual way)"
+msgstr "సబ్‌వూఫర్ ఛానెల్ 10 dB బిగ్గరగా ప్లే అవుతుంది (మామూలు పద్ధతి)"
+
+msgctxt "#66659"
+msgid "This output has no subwoofer, so every speaker keeps its bass."
+msgstr "ఈ అవుట్‌పుట్‌కు సబ్‌వూఫర్ లేదు, కాబట్టి ప్రతి స్పీకర్ తన బాస్‌ను ఉంచుకుంటుంది."
+
+msgctxt "#66660"
+msgid "Show picture-in-picture commentary"
+msgstr "పిక్చర్-ఇన్-పిక్చర్ వ్యాఖ్యానాన్ని చూపించు"
+
+msgctxt "#66661"
+msgid "Some Blu-ray discs have a commentary with video: a small window over the film, with its own sound. You turn it on in the menu of the disc, or with the commentary button of the video controls. When off, the film plays without it. The change applies to the next disc that you play."
+msgstr "కొన్ని Blu-ray డిస్క్‌ల్లో వీడియోతో కూడిన వ్యాఖ్యానం ఉంటుంది: సినిమాపై ఒక చిన్న విండో, దాని సొంత శబ్దంతో. దాన్ని డిస్క్ మెనూలో, లేదా వీడియో నియంత్రణల్లోని వ్యాఖ్యాన బటన్‌తో ఆన్ చేస్తారు. ఆఫ్‌లో ఉంటే, సినిమా అది లేకుండా ప్లే అవుతుంది. ఈ మార్పు మీరు తర్వాత ప్లే చేసే డిస్క్‌కు వర్తిస్తుంది."
+
+msgctxt "#66662"
+msgid "Decode the film's sound to hear the commentary"
+msgstr "వ్యాఖ్యానం వినడానికి సినిమా శబ్దాన్ని డీకోడ్ చేయి"
+
+msgctxt "#66663"
+msgid "For receivers and sound bars that get the film's sound untouched (passthrough). When on, that sound is decoded here while a commentary is on, so that you hear both, and it goes untouched again when the commentary ends. When off, it always goes untouched, and only the window of the commentary is shown."
+msgstr "సినిమా శబ్దాన్ని యథాతథంగా (పాస్‌థ్రూ) అందుకునే రిసీవర్‌లు, సౌండ్ బార్‌ల కోసం. ఆన్‌లో ఉంటే, వ్యాఖ్యానం ఆన్‌లో ఉన్నంతసేపు ఆ శబ్దం ఇక్కడ డీకోడ్ అవుతుంది, కాబట్టి మీకు రెండూ వినిపిస్తాయి, వ్యాఖ్యానం ముగిశాక మళ్లీ యథాతథంగా వెళ్తుంది. ఆఫ్‌లో ఉంటే, అది ఎప్పుడూ యథాతథంగా వెళ్తుంది, వ్యాఖ్యానం విండో మాత్రమే చూపబడుతుంది."
+
+msgctxt "#66664"
+msgid "Commentary"
+msgstr "వ్యాఖ్యానం"
+
+msgctxt "#66665"
+msgid "To hear it: Settings > Player > Discs"
+msgstr "వినడానికి: అమరికలు > ప్లేయర్ > డిస్క్‌లు"
+
+msgctxt "#66666"
+msgid "Commentary: no sound"
+msgstr "వ్యాఖ్యానం: శబ్దం లేదు"
+
+msgctxt "#66667"
+msgid "Picture-in-picture commentary"
+msgstr "పిక్చర్-ఇన్-పిక్చర్ వ్యాఖ్యానం"
+
+msgctxt "#66668"
+msgid "{0:d} of {1:d}"
+msgstr "{1:d}లో {0:d}"
+
+msgctxt "#66669"
+msgid "Window and sound"
+msgstr "విండో మరియు శబ్దం"
+
+msgctxt "#66670"
+msgid "Window"
+msgstr "విండో"
+
+msgctxt "#66671"
+msgid "Sound"
+msgstr "శబ్దం"
+
+msgctxt "#66672"
+msgid "Window, no sound (passthrough)"
+msgstr "విండో, శబ్దం లేదు (పాస్‌థ్రూ)"
+
+msgctxt "#66673"
+msgid "Sound only (to keep the film smooth)"
+msgstr "శబ్దం మాత్రమే (సినిమా సాఫీగా నడవడానికి)"
+
+msgctxt "#66674"
+msgid "There is none at this point of the disc"
+msgstr "డిస్క్‌లో ఈ చోట ఏదీ లేదు"
+
+msgctxt "#66675"
+msgid "Not allowed at this point of the disc"
+msgstr "డిస్క్‌లో ఈ చోట అనుమతి లేదు"
+
+msgctxt "#66676"
+msgid "Turn it on: Settings > Player > Discs"
+msgstr "దీన్ని ఆన్ చేయండి: అమరికలు > ప్లేయర్ > డిస్క్‌లు"
+
+msgctxt "#66677"
+msgid "It could not be read from the disc"
+msgstr "దాన్ని డిస్క్ నుండి చదవలేకపోయింది"
+
+msgctxt "#66700"
+msgid "Equalizer, room and speakers"
+msgstr "ఈక్వలైజర్, గది మరియు స్పీకర్లు"
+
+msgctxt "#66701"
+msgid "Tune the sound to your speakers and your room: filters, room correction, and the size, level and distance of each speaker. It works on the sound that this PC decodes. Passthrough audio reaches your receiver unchanged."
+msgstr "మీ స్పీకర్లకు, మీ గదికి శబ్దాన్ని సరిపోయేలా చేయండి: ఫిల్టర్‌లు, గది దిద్దుబాటు, ప్రతి స్పీకర్ పరిమాణం, స్థాయి, దూరం. ఇది ఈ PC డీకోడ్ చేసే శబ్దంపై పనిచేస్తుంది. పాస్‌థ్రూ ఆడియో మార్పు లేకుండా మీ రిసీవర్‌కు చేరుతుంది."
+
+msgctxt "#66702"
+msgid "Filters for each speaker, from a text file"
+msgstr "టెక్స్ట్ ఫైల్ నుండి, ప్రతి స్పీకర్‌కు ఫిల్టర్‌లు"
+
+msgctxt "#66703"
+msgid "Speakers"
+msgstr "స్పీకర్లు"
+
+msgctxt "#66704"
+msgid "Size, level and distance of each one, for when no receiver takes care of it"
+msgstr "ప్రతి దాని పరిమాణం, స్థాయి, దూరం, ఏ రిసీవర్ దీన్ని చూసుకోనప్పుడు"
+
+msgctxt "#66705"
+msgid "When does this work?"
+msgstr "ఇది ఎప్పుడు పనిచేస్తుంది?"
+
+msgctxt "#66706"
+msgid "It works on the sound that this PC decodes: music, TV, and films too when passthrough is off. Dolby and DTS sound in passthrough goes to your receiver as it is. To use this with every film, turn off \"{0}\" in these settings. Dolby Atmos and DTS:X then play as surround sound, without their height effects."
+msgstr "ఇది ఈ PC డీకోడ్ చేసే శబ్దంపై పనిచేస్తుంది: సంగీతం, టీవీ, మరియు పాస్‌థ్రూ ఆఫ్‌లో ఉన్నప్పుడు సినిమాలు కూడా. పాస్‌థ్రూలోని Dolby, DTS శబ్దం ఉన్నట్లే మీ రిసీవర్‌కు వెళ్తుంది. దీన్ని ప్రతి సినిమాతో వాడడానికి, ఈ అమరికల్లో \"{0}\"ను ఆఫ్ చేయండి. అప్పుడు Dolby Atmos, DTS:X వాటి ఎత్తు ఎఫెక్ట్‌లు లేకుండా సరౌండ్ శబ్దంగా ప్లే అవుతాయి."
+
+msgctxt "#66707"
+msgid "What plays now is in passthrough, so none of this changes it."
+msgstr "ఇప్పుడు ప్లే అవుతున్నది పాస్‌థ్రూలో ఉంది, కాబట్టి ఇవేవీ దాన్ని మార్చవు."
+
+msgctxt "#66708"
+msgid "Use these speaker settings"
+msgstr "ఈ స్పీకర్ అమరికలను వాడు"
+
+msgctxt "#66709"
+msgid "The saved speaker settings cannot be read. Set them again."
+msgstr "భద్రపరచిన స్పీకర్ అమరికలను చదవలేము. వాటిని మళ్లీ సెట్ చేయండి."
+
+msgctxt "#66710"
+msgid "Large: it plays all of its bass"
+msgstr "పెద్దది: దాని బాస్ అంతా అదే ప్లే చేస్తుంది"
+
+msgctxt "#66711"
+msgid "Small: the subwoofer plays below {0} Hz"
+msgstr "చిన్నది: {0} Hz కంటే దిగువన సబ్‌వూఫర్ ప్లే చేస్తుంది"
+
+msgctxt "#66712"
+msgid "Front speakers"
+msgstr "ముందు స్పీకర్లు"
+
+msgctxt "#66713"
+msgid "Centre speaker"
+msgstr "మధ్య స్పీకర్"
+
+msgctxt "#66714"
+msgid "Side speakers"
+msgstr "పక్క స్పీకర్లు"
+
+msgctxt "#66715"
+msgid "Rear speakers"
+msgstr "వెనుక స్పీకర్లు"
+
+msgctxt "#66716"
+msgid "Level"
+msgstr "స్థాయి"
+
+msgctxt "#66717"
+msgid "Distance to your seat"
+msgstr "మీ సీటుకు దూరం"
+
+msgctxt "#66718"
+msgid "Test sound"
+msgstr "పరీక్షా శబ్దం"
+
+msgctxt "#66719"
+msgid "Test every speaker, one after another"
+msgstr "ప్రతి స్పీకర్‌ను ఒకదాని తర్వాత ఒకటి పరీక్షించు"
+
+msgctxt "#66720"
+msgid "Stop what is playing to hear the test sound."
+msgstr "పరీక్షా శబ్దం వినడానికి ప్లే అవుతున్నదాన్ని ఆపండి."
+
+msgctxt "#66721"
+msgid "Set all speakers back to normal"
+msgstr "అన్ని స్పీకర్లను మామూలు స్థితికి తెచ్చు"
+
+msgctxt "#66722"
+msgid "Front left"
+msgstr "ముందు ఎడమ"
+
+msgctxt "#66723"
+msgid "Front right"
+msgstr "ముందు కుడి"
+
+msgctxt "#66724"
+msgid "Centre"
+msgstr "మధ్య"
+
+msgctxt "#66725"
+msgid "Subwoofer"
+msgstr "సబ్‌వూఫర్"
+
+msgctxt "#66726"
+msgid "Side left"
+msgstr "పక్క ఎడమ"
+
+msgctxt "#66727"
+msgid "Side right"
+msgstr "పక్క కుడి"
+
+msgctxt "#66728"
+msgid "Rear left"
+msgstr "వెనుక ఎడమ"
+
+msgctxt "#66729"
+msgid "Rear right"
+msgstr "వెనుక కుడి"
+
+msgctxt "#66730"
+msgid "The picture is SDR but goes out inside HDR: what is set for the SDR of your display is not used"
+msgstr "చిత్రం SDR, కానీ HDR లోపల వెళ్తోంది: మీ డిస్‌ప్లే SDR కోసం సెట్ చేసినది వాడబడదు"
+
+msgctxt "#66731"
+msgid "Your display, by hand"
+msgstr "మీ డిస్‌ప్లే, చేత్తో"
+
+msgctxt "#66732"
+msgid "Fine adjustment for SDR"
+msgstr "SDR కోసం సూక్ష్మ సర్దుబాటు"
+
+msgctxt "#66733"
+msgid "Black, white, gamma, red, green, blue, temperature and tint, in finer steps than those of a TV, for the SDR that goes out: SDR films, and HDR ones on a display without HDR. It is kept for each display and is the same for every film. With all of it at 0 the picture is as Hades makes it."
+msgstr "బయటకు వెళ్లే SDR కోసం, టీవీలో కంటే సూక్ష్మమైన అడుగుల్లో నలుపు, తెలుపు, గామా, ఎరుపు, ఆకుపచ్చ, నీలం, ఉష్ణోగ్రత, టింట్: SDR సినిమాలు, మరియు HDR లేని డిస్‌ప్లేలో HDR సినిమాలు. ప్రతి డిస్‌ప్లేకు విడిగా భద్రపరచబడుతుంది, ప్రతి సినిమాకు ఒకటే. అన్నీ 0 వద్ద ఉంటే చిత్రం Hades తయారుచేసినట్లే ఉంటుంది."
+
+msgctxt "#66734"
+msgid "Fine adjustment for HDR"
+msgstr "HDR కోసం సూక్ష్మ సర్దుబాటు"
+
+msgctxt "#66735"
+msgid "The same for the HDR that Hades maps to your display: a display has another mode for it, and what is right for one is not for the other. It is kept for each display. It does not act on Dolby Vision that goes out natively, nor on HDR that the TV adapts by itself: there the TV makes the picture."
+msgstr "Hades మీ డిస్‌ప్లేకు మ్యాప్ చేసే HDR కోసం అదే: డిస్‌ప్లేలో దానికి వేరే మోడ్ ఉంటుంది, ఒకదానికి సరైనది మరొకదానికి సరికాదు. ప్రతి డిస్‌ప్లేకు విడిగా భద్రపరచబడుతుంది. స్థానికంగా బయటకు వెళ్లే Dolby Visionపై, టీవీ స్వయంగా సర్దుబాటు చేసే HDRపై పనిచేయదు: అక్కడ చిత్రాన్ని టీవీ తయారుచేస్తుంది."
+
+msgctxt "#66736"
+msgid "Table of greys for SDR"
+msgstr "SDR కోసం గ్రే టేబుల్"
+
+msgctxt "#66737"
+msgid "A file with a curve for red, another for green and another for blue, as a calibration program makes it with a meter: .cal, a one-dimensional .cube or a .clf. It goes after the 3D LUT, and both can be used at once. It is kept for each display."
+msgstr "క్రమాంకన ప్రోగ్రామ్ మీటర్‌తో తయారుచేసినట్లు, ఎరుపుకు ఒక వక్రరేఖ, ఆకుపచ్చకు ఒకటి, నీలానికి ఒకటి ఉన్న ఫైల్: .cal, ఒక డైమెన్షన్ .cube లేదా .clf. ఇది 3D LUT తర్వాత వర్తిస్తుంది, రెండూ ఒకేసారి వాడవచ్చు. ప్రతి డిస్‌ప్లేకు విడిగా భద్రపరచబడుతుంది."
+
+msgctxt "#66738"
+msgid "Table of greys for HDR"
+msgstr "HDR కోసం గ్రే టేబుల్"
+
+msgctxt "#66739"
+msgid "The colours of your display, measured"
+msgstr "మీ డిస్‌ప్లే రంగులు, కొలిచినవి"
+
+msgctxt "#66740"
+msgid "For a display that was measured: the x and the y of its red, green, blue and white. Where Hades maps a film, no colour then goes past what your display can show. Left empty, Hades uses the colours that its settings or the display itself give. It is kept for each display."
+msgstr "కొలిచిన డిస్‌ప్లే కోసం: దాని ఎరుపు, ఆకుపచ్చ, నీలం, తెలుపుల x, y. Hades సినిమాను మ్యాప్ చేసే చోట, ఏ రంగూ మీ డిస్‌ప్లే చూపగలిగేదాన్ని మించదు. ఖాళీగా ఉంచితే, Hades అమరికలు లేదా డిస్‌ప్లే ఇచ్చే రంగులను వాడుతుంది. ప్రతి డిస్‌ప్లేకు విడిగా భద్రపరచబడుతుంది."
+
+msgctxt "#66741"
+msgid "The film, to your taste"
+msgstr "సినిమా, మీ అభిరుచికి"
+
+msgctxt "#66742"
+msgid "Where the highlights start to be compressed"
+msgstr "హైలైట్‌లను కుదించడం ఎక్కడ మొదలవుతుంది"
+
+msgctxt "#66743"
+msgid "A film brighter than your display has to be compressed. Lower: earlier, with more detail left in the highlights and a dimmer picture. Higher: later, with the picture as bright as it was mastered up to further up, and less detail in the highlights. A scene that fits in your display is not touched."
+msgstr "మీ డిస్‌ప్లే కంటే ప్రకాశవంతమైన సినిమాను కుదించాలి. తక్కువ: ముందుగానే, హైలైట్‌లలో ఎక్కువ వివరాలు, మసక చిత్రం. ఎక్కువ: ఆలస్యంగా, పై స్థాయిల వరకు మాస్టర్ చేసినంత ప్రకాశంతో చిత్రం, హైలైట్‌లలో తక్కువ వివరాలు. మీ డిస్‌ప్లేలో సరిపోయే సన్నివేశాన్ని తాకదు."
+
+msgctxt "#66744"
+msgid "Highlights"
+msgstr "హైలైట్‌లు"
+
+msgctxt "#66745"
+msgid "The light just under the maximum. Lower: the highlights are further apart from each other, with more detail. Higher: they are brighter. The maximum does not move."
+msgstr "గరిష్ఠానికి కొంచెం దిగువన ఉన్న కాంతి. తక్కువ: హైలైట్‌లు ఒకదానికొకటి మరింత దూరంగా, ఎక్కువ వివరాలతో. ఎక్కువ: అవి మరింత ప్రకాశవంతం. గరిష్ఠం కదలదు."
+
+msgctxt "#66746"
+msgid "Midtones"
+msgstr "మధ్య టోన్‌లు"
+
+msgctxt "#66747"
+msgid "The light of faces and rooms, darker or brighter. Black and the maximum do not move."
+msgstr "ముఖాలు, గదుల కాంతి, చీకటిగా లేదా ప్రకాశవంతంగా. నలుపు, గరిష్ఠం కదలవు."
+
+msgctxt "#66748"
+msgid "Shadows"
+msgstr "నీడలు"
+
+msgctxt "#66749"
+msgid "What is almost black, more hidden or easier to see. Black itself stays black."
+msgstr "దాదాపు నలుపుగా ఉన్నది, ఎక్కువ దాగి లేదా సులభంగా కనిపించేలా. నలుపు మాత్రం నలుపుగానే ఉంటుంది."
+
+msgctxt "#66750"
+msgid "Colour of the highlights"
+msgstr "హైలైట్‌ల రంగు"
+
+msgctxt "#66751"
+msgid "Lower: the brightest lights go to white, as film does. Higher: they keep more of their own colour. It acts only in the scenes that do not fit in your display."
+msgstr "తక్కువ: అత్యంత ప్రకాశవంతమైన కాంతులు ఫిల్మ్‌లోలా తెలుపుకు మారతాయి. ఎక్కువ: అవి తమ సొంత రంగును ఎక్కువగా నిలుపుకుంటాయి. మీ డిస్‌ప్లేలో సరిపోని సన్నివేశాల్లో మాత్రమే పనిచేస్తుంది."
+
+msgctxt "#66752"
+msgid "Time to follow a brighter scene"
+msgstr "ప్రకాశవంతమైన సన్నివేశాన్ని అనుసరించే సమయం"
+
+msgctxt "#66753"
+msgid "Within a scene of HDR10 that is measured, how long the picture takes to settle when something brighter appears. At once is the most faithful; a cut to another scene is always followed at once."
+msgstr "కొలిచే HDR10 సన్నివేశం లోపల, ప్రకాశవంతమైనది కనిపించినప్పుడు చిత్రం స్థిరపడటానికి పట్టే సమయం. వెంటనే అనేది అత్యంత నమ్మకమైనది; మరో సన్నివేశానికి కట్‌ను ఎప్పుడూ వెంటనే అనుసరిస్తారు."
+
+msgctxt "#66754"
+msgid "Time to follow a dimmer scene"
+msgstr "మసక సన్నివేశాన్ని అనుసరించే సమయం"
+
+msgctxt "#66755"
+msgid "How long it takes to open up again when that light goes away within the same scene. As Hades does it, it waits for the next scene, so that nothing is seen to move."
+msgstr "అదే సన్నివేశంలో ఆ కాంతి పోయినప్పుడు మళ్లీ తెరుచుకోవడానికి పట్టే సమయం. Hades చేసే పద్ధతిలో, ఏదీ కదిలినట్లు కనిపించకుండా తర్వాతి సన్నివేశం వరకు వేచి ఉంటుంది."
+
+msgctxt "#66756"
+msgid "Maximum light of the film"
+msgstr "సినిమా గరిష్ఠ కాంతి"
+
+msgctxt "#66757"
+msgid "For an HDR10 film whose data say less or more than it has. By default, what the film says, or what is measured in each scene. If less is typed than the film has, what passes it is lost."
+msgstr "డేటా దానిలో ఉన్నదానికంటే తక్కువ లేదా ఎక్కువ చెప్పే HDR10 సినిమా కోసం. డిఫాల్ట్‌గా, సినిమా చెప్పేది, లేదా ప్రతి సన్నివేశంలో కొలిచేది. సినిమాలో ఉన్నదానికంటే తక్కువ రాస్తే, దాన్ని మించేది పోతుంది."
+
+msgctxt "#66758"
+msgid "Your curve"
+msgstr "మీ వక్రరేఖ"
+
+msgctxt "#66759"
+msgid "One of the curves drawn on the Hades page of your phone or computer. Some correct the automatic curve of each scene and others replace it. Black, the maximum of your display and the order of the lights are always kept."
+msgstr "మీ ఫోన్ లేదా కంప్యూటర్‌లోని Hades పేజీలో గీసిన వక్రరేఖల్లో ఒకటి. కొన్ని ప్రతి సన్నివేశం ఆటోమేటిక్ వక్రరేఖను సరిచేస్తాయి, మరికొన్ని దాని స్థానంలో వస్తాయి. నలుపు, మీ డిస్‌ప్లే గరిష్ఠం, కాంతుల క్రమం ఎప్పుడూ నిలిచి ఉంటాయి."
+
+msgctxt "#66760"
+msgid "The automatic one"
+msgstr "ఆటోమేటిక్‌ది"
+
+msgctxt "#66761"
+msgid "What the film says"
+msgstr "సినిమా చెప్పేది"
+
+msgctxt "#66762"
+msgid "At once"
+msgstr "వెంటనే"
+
+msgctxt "#66763"
+msgid "Not until the next scene"
+msgstr "తర్వాతి సన్నివేశం వరకు కాదు"
+
+msgctxt "#66764"
+msgid "{0:.1f} s"
+msgstr "{0:.1f} సె"
+
+msgctxt "#66765"
+msgid "{0:+d} %"
+msgstr "{0:+d} %"
+
+msgctxt "#66766"
+msgid "{0:+d}°"
+msgstr "{0:+d}°"
+
+msgctxt "#66767"
+msgid "Saturation"
+msgstr "సాచురేషన్"
+
+msgctxt "#66768"
+msgid "How strong the colours of the film are, greys and whites aside: those never change. At the lowest the film is in black and white. No colour goes past what your display can show."
+msgstr "సినిమా రంగులు ఎంత బలంగా ఉన్నాయో, బూడిద, తెలుపు రంగులు మినహా: అవి ఎప్పుడూ మారవు. అత్యల్పం వద్ద సినిమా నలుపు-తెలుపులో ఉంటుంది. ఏ రంగూ మీ డిస్‌ప్లే చూపగలిగేదాన్ని మించదు."
+
+msgctxt "#66769"
+msgid "Hue"
+msgstr "వర్ణఛాయ"
+
+msgctxt "#66770"
+msgid "It turns all the colours at once: reds towards orange and greens towards blue, or the other way round. Greys and whites do not change."
+msgstr "అన్ని రంగులను ఒకేసారి తిప్పుతుంది: ఎరుపులు నారింజ వైపు, ఆకుపచ్చలు నీలం వైపు, లేదా దీనికి విరుద్ధంగా. బూడిద, తెలుపు రంగులు మారవు."
+
+msgctxt "#66771"
+msgid "Saturation of the reds"
+msgstr "ఎరుపుల సాచురేషన్"
+
+msgctxt "#66772"
+msgid "Saturation of the yellows"
+msgstr "పసుపుల సాచురేషన్"
+
+msgctxt "#66773"
+msgid "Saturation of the greens"
+msgstr "ఆకుపచ్చల సాచురేషన్"
+
+msgctxt "#66774"
+msgid "Saturation of the cyans"
+msgstr "సయాన్‌ల సాచురేషన్"
+
+msgctxt "#66775"
+msgid "Saturation of the blues"
+msgstr "నీలాల సాచురేషన్"
+
+msgctxt "#66776"
+msgid "Saturation of the magentas"
+msgstr "మెజెంటాల సాచురేషన్"
+
+msgctxt "#66777"
+msgid "Only of that colour, with the ones beside it joined smoothly. Greys and whites do not change."
+msgstr "ఆ రంగు మాత్రమే, పక్కన ఉన్నవి సాఫీగా కలుస్తాయి. బూడిద, తెలుపు రంగులు మారవు."
+
+msgctxt "#66778"
+msgid "Hue of the reds"
+msgstr "ఎరుపుల వర్ణఛాయ"
+
+msgctxt "#66779"
+msgid "Hue of the yellows"
+msgstr "పసుపుల వర్ణఛాయ"
+
+msgctxt "#66780"
+msgid "Hue of the greens"
+msgstr "ఆకుపచ్చల వర్ణఛాయ"
+
+msgctxt "#66781"
+msgid "Hue of the cyans"
+msgstr "సయాన్‌ల వర్ణఛాయ"
+
+msgctxt "#66782"
+msgid "Hue of the blues"
+msgstr "నీలాల వర్ణఛాయ"
+
+msgctxt "#66783"
+msgid "Hue of the magentas"
+msgstr "మెజెంటాల వర్ణఛాయ"
+
+msgctxt "#66784"
+msgid "It takes that colour towards the ones beside it, and leaves the rest as they are."
+msgstr "ఆ రంగును పక్కన ఉన్నవాటి వైపు తీసుకెళ్తుంది, మిగతావాటిని ఉన్నట్లే వదిలేస్తుంది."
+
+msgctxt "#66785"
+msgid "Black"
+msgstr "నలుపు"
+
+msgctxt "#66786"
+msgid "White"
+msgstr "తెలుపు"
+
+msgctxt "#66787"
+msgid "Gamma"
+msgstr "గామా"
+
+msgctxt "#66788"
+msgid "Red, in the light"
+msgstr "ఎరుపు, ప్రకాశంలో"
+
+msgctxt "#66789"
+msgid "Green, in the light"
+msgstr "ఆకుపచ్చ, ప్రకాశంలో"
+
+msgctxt "#66790"
+msgid "Blue, in the light"
+msgstr "నీలం, ప్రకాశంలో"
+
+msgctxt "#66791"
+msgid "Red, in the dark"
+msgstr "ఎరుపు, చీకటిలో"
+
+msgctxt "#66792"
+msgid "Green, in the dark"
+msgstr "ఆకుపచ్చ, చీకటిలో"
+
+msgctxt "#66793"
+msgid "Blue, in the dark"
+msgstr "నీలం, చీకటిలో"
+
+msgctxt "#66794"
+msgid "Temperature of the white"
+msgstr "తెలుపు ఉష్ణోగ్రత"
+
+msgctxt "#66795"
+msgid "Tint of the white"
+msgstr "తెలుపు టింట్"
+
+msgctxt "#66796"
+msgid "It lifts or lowers what is almost black, for a display that hides the shadows or shows its black grey."
+msgstr "నీడలను దాచే లేదా నలుపును బూడిదగా చూపే డిస్‌ప్లే కోసం, దాదాపు నలుపుగా ఉన్నదాన్ని పైకి లేదా కిందకు చేస్తుంది."
+
+msgctxt "#66797"
+msgid "How much of the maximum light is taken away. There is no more than the maximum of your display to give."
+msgstr "గరిష్ఠ కాంతిలో ఎంత తీసివేస్తారు. మీ డిస్‌ప్లే గరిష్ఠం కంటే ఎక్కువ ఇవ్వడానికి ఏమీ లేదు."
+
+msgctxt "#66798"
+msgid "Higher: darker midtones, as on a display with a higher gamma. Black and white do not move."
+msgstr "ఎక్కువ: అధిక గామా ఉన్న డిస్‌ప్లేలోలా మధ్య టోన్‌లు చీకటిగా ఉంటాయి. నలుపు, తెలుపు కదలవు."
+
+msgctxt "#66799"
+msgid "How much of this colour there is in the bright part of the picture. More of one is less of the other two: nothing goes past the maximum."
+msgstr "చిత్రంలోని ప్రకాశవంతమైన భాగంలో ఈ రంగు ఎంత ఉంది. ఒకటి ఎక్కువైతే మిగతా రెండూ తక్కువవుతాయి: ఏదీ గరిష్ఠాన్ని మించదు."
+
+msgctxt "#66800"
+msgid "How much of this colour there is next to black. It fades towards white, where it does nothing."
+msgstr "నలుపు పక్కన ఈ రంగు ఎంత ఉంది. తెలుపు వైపు వెళ్లే కొద్దీ తగ్గిపోతుంది, అక్కడ ఏమీ చేయదు."
+
+msgctxt "#66801"
+msgid "Lower: a warmer white. Higher: a bluer one. The white of films is 6500 K."
+msgstr "తక్కువ: వెచ్చని తెలుపు. ఎక్కువ: నీలపు తెలుపు. సినిమాల తెలుపు 6500 K."
+
+msgctxt "#66802"
+msgid "The white, greener or more magenta."
+msgstr "తెలుపు, మరింత ఆకుపచ్చగా లేదా మెజెంటాగా."
+
+msgctxt "#66803"
+msgid "Back to normal"
+msgstr "మామూలు స్థితికి"
+
+msgctxt "#66804"
+msgid "Everything in this window goes back to its centre."
+msgstr "ఈ విండోలోని ప్రతిదీ దాని మధ్యకు తిరిగి వెళ్తుంది."
+
+msgctxt "#66805"
+msgid "Compare: the left half without it"
+msgstr "పోల్చు: ఎడమ సగం ఇది లేకుండా"
+
+msgctxt "#66806"
+msgid "For 15 seconds, the left half of the film goes without the adjustments of your display. This window steps aside meanwhile: OK brings it back."
+msgstr "15 సెకన్ల పాటు, సినిమా ఎడమ సగం మీ డిస్‌ప్లే సర్దుబాట్లు లేకుండా ఉంటుంది. ఆ సమయంలో ఈ విండో పక్కకు తప్పుకుంటుంది: OK దాన్ని తిరిగి తెస్తుంది."
+
+msgctxt "#66807"
+msgid "Red, x"
+msgstr "ఎరుపు, x"
+
+msgctxt "#66808"
+msgid "Red, y"
+msgstr "ఎరుపు, y"
+
+msgctxt "#66809"
+msgid "Green, x"
+msgstr "ఆకుపచ్చ, x"
+
+msgctxt "#66810"
+msgid "Green, y"
+msgstr "ఆకుపచ్చ, y"
+
+msgctxt "#66811"
+msgid "Blue, x"
+msgstr "నీలం, x"
+
+msgctxt "#66812"
+msgid "Blue, y"
+msgstr "నీలం, y"
+
+msgctxt "#66813"
+msgid "White, x"
+msgstr "తెలుపు, x"
+
+msgctxt "#66814"
+msgid "White, y"
+msgstr "తెలుపు, y"
+
+msgctxt "#66815"
+msgid "As a meter gives it. The white of films is 0.3127 and 0.3290."
+msgstr "మీటర్ ఇచ్చినట్లు. సినిమాల తెలుపు 0.3127, 0.3290."
+
+msgctxt "#66816"
+msgid "They cannot be the colours of a display, and are not used"
+msgstr "అవి డిస్‌ప్లే రంగులు కాలేవు, కాబట్టి వాడబడవు"
+
+msgctxt "#66817"
+msgid "The film, by hand"
+msgstr "సినిమా, చేత్తో"
+
+msgctxt "#66818"
+msgid "Your display, by hand"
+msgstr "మీ డిస్‌ప్లే, చేత్తో"
+
+msgctxt "#66819"
+msgid "The picture profile of this film sets it: it is changed in the profile."
+msgstr "ఈ సినిమా చిత్ర ప్రొఫైల్ దీన్ని సెట్ చేస్తుంది: ప్రొఫైల్‌లో దీన్ని మారుస్తారు."
+
+msgctxt "#66820"
+msgid "Nothing is set"
+msgstr "ఏదీ సెట్ చేయలేదు"
+
+msgctxt "#66821"
+msgid "In use"
+msgstr "వాడుకలో ఉంది"
+
+msgctxt "#66822"
+msgid "The TV makes this picture"
+msgstr "ఈ చిత్రాన్ని టీవీ తయారుచేస్తుంది"
+
+msgctxt "#66823"
+msgid "This video is drawn without shaders (DRM PRIME)"
+msgstr "ఈ వీడియో షేడర్లు లేకుండా గీయబడుతుంది (DRM PRIME)"
+
+msgctxt "#66824"
+msgid "This picture is not mapped to the display"
+msgstr "ఈ చిత్రం డిస్‌ప్లేకు మ్యాప్ చేయబడదు"
+
+msgctxt "#66825"
+msgid "The scenes of this film are not being measured"
+msgstr "ఈ సినిమా సన్నివేశాలు కొలవబడటం లేదు"
+
+msgctxt "#66826"
+msgid "This film says it scene by scene"
+msgstr "ఈ సినిమా దీన్ని సన్నివేశం వారీగా చెబుతుంది"
+
+msgctxt "#66827"
+msgid "It cannot be used"
+msgstr "దీన్ని వాడలేము"
+
+msgctxt "#66828"
+msgid "It is being read"
+msgstr "దీన్ని చదువుతోంది"
+
+msgctxt "#66829"
+msgid "It could not be drawn, so the picture goes without it"
+msgstr "దీన్ని గీయలేకపోయింది, కాబట్టి చిత్రం ఇది లేకుండా వెళ్తుంది"
+
+msgctxt "#66830"
+msgid "No video is playing"
+msgstr "ఏ వీడియో ప్లే కావడం లేదు"
+
+msgctxt "#66831"
+msgid "The shape of your screen"
+msgstr "మీ తెర ఆకారం"
+
+msgctxt "#66832"
+msgid "Screen shape"
+msgstr "తెర ఆకారం"
+
+msgctxt "#66833"
+msgid "For a projector screen wider than 16:9, or a screen whose edges are hidden. The film is fitted whole in it, as large as it can be and without the black bars it carries, and the menus, the subtitles and the photographs go inside too. It is kept for each display. Native Dolby Vision goes in too where nothing of the film is lost by it. A film that only goes in made smaller stays where it is, unless you turn on \"Make native Dolby Vision smaller\" (Expert level)."
+msgstr "16:9 కంటే వెడల్పైన ప్రొజెక్టర్ తెర కోసం, లేదా అంచులు దాగి ఉన్న తెర కోసం. సినిమా దానిలో పూర్తిగా అమర్చబడుతుంది, వీలైనంత పెద్దగా, దానిలోని నల్ల పట్టీలు లేకుండా; మెనూలు, ఉపశీర్షికలు, ఛాయాచిత్రాలు కూడా లోపలే ఉంటాయి. ప్రతి డిస్‌ప్లేకు విడిగా భద్రపరచబడుతుంది. సినిమాలో ఏదీ కోల్పోని చోట స్థానిక Dolby Vision కూడా లోపలికి వస్తుంది. చిన్నది చేస్తేనే లోపలికి సరిపోయే సినిమా ఉన్నచోటే ఉంటుంది, మీరు \"స్థానిక Dolby Visionను చిన్నది చేయి\" (నిపుణుడు స్థాయి) ఆన్ చేస్తే తప్ప."
+
+msgctxt "#66834"
+msgid "The whole picture"
+msgstr "పూర్తి చిత్రం"
+
+msgctxt "#66836"
+msgid "Its place"
+msgstr "దాని స్థానం"
+
+msgctxt "#66837"
+msgid "In the middle"
+msgstr "మధ్యలో"
+
+msgctxt "#66838"
+msgid "At the top"
+msgstr "పైన"
+
+msgctxt "#66839"
+msgid "curve by hand"
+msgstr "చేత్తో వక్రరేఖ"
+
+msgctxt "#66840"
+msgid "colour by hand"
+msgstr "చేత్తో రంగు"
+
+msgctxt "#66841"
+msgid "scenes slowed by hand"
+msgstr "చేత్తో సన్నివేశాల నెమ్మది"
+
+msgctxt "#66842"
+msgid "film light typed"
+msgstr "సినిమా కాంతి రాసినది"
+
+msgctxt "#66843"
+msgid "By hand"
+msgstr "చేత్తో"
+
+msgctxt "#66844"
+msgid "fine adjustment"
+msgstr "సూక్ష్మ సర్దుబాటు"
+
+msgctxt "#66845"
+msgid "greys"
+msgstr "గ్రేలు"
+
+msgctxt "#66846"
+msgid "colours"
+msgstr "రంగులు"
+
+msgctxt "#66847"
+msgid "by hand"
+msgstr "చేత్తో"
+
+msgctxt "#66848"
+msgid "not applied: SDR sent as HDR"
+msgstr "వర్తించలేదు: SDR HDRగా పంపబడింది"
+
+msgctxt "#66849"
+msgid "Off for this video, so that it plays smoothly"
+msgstr "సాఫీగా ప్లే కావడానికి, ఈ వీడియోకు ఆఫ్"
+
+msgctxt "#66850"
+msgid "At the bottom"
+msgstr "కింద"
+
+msgctxt "#66851"
+msgid "Where your screen is within the picture that the projector sends, when that picture is taller than the screen."
+msgstr "ప్రొజెక్టర్ పంపే చిత్రం తెర కంటే పొడవుగా ఉన్నప్పుడు, ఆ చిత్రంలో మీ తెర ఎక్కడ ఉందో."
+
+msgctxt "#66852"
+msgid "Hidden at the top"
+msgstr "పైన దాగినది"
+
+msgctxt "#66853"
+msgid "Hidden at the bottom"
+msgstr "కింద దాగినది"
+
+msgctxt "#66854"
+msgid "Hidden at the left"
+msgstr "ఎడమన దాగినది"
+
+msgctxt "#66855"
+msgid "Hidden at the right"
+msgstr "కుడిన దాగినది"
+
+msgctxt "#66856"
+msgid "How much of the picture is not seen at this edge of your screen. Nothing is drawn there: the film becomes a little smaller and stays whole."
+msgstr "మీ తెర ఈ అంచు వద్ద చిత్రంలో ఎంత కనిపించదు. అక్కడ ఏదీ గీయబడదు: సినిమా కొద్దిగా చిన్నదవుతుంది, పూర్తిగా ఉంటుంది."
+
+msgctxt "#66858"
+msgid "Another shape"
+msgstr "మరో ఆకారం"
+
+msgctxt "#66859"
+msgid "The width of your screen divided by its height, such as 2.37. From 1 to 4."
+msgstr "మీ తెర వెడల్పును దాని ఎత్తుతో భాగించగా వచ్చేది, ఉదా. 2.37. 1 నుండి 4 వరకు."
+
+msgctxt "#66860"
+msgid "Type a number from 1 to 4, such as 2.37"
+msgstr "1 నుండి 4 వరకు ఒక సంఖ్య రాయండి, ఉదా. 2.37"
+
+msgctxt "#66861"
+msgid "Adjust it over the picture"
+msgstr "చిత్రంపై సర్దుబాటు చేయి"
+
+msgctxt "#66862"
+msgid "The same values in a small window. With a film behind it, you see it move as you change them."
+msgstr "చిన్న విండోలో అవే విలువలు. వెనుక సినిమా ఉంటే, మీరు మార్చే కొద్దీ అది కదులుతూ కనిపిస్తుంది."
+
+msgctxt "#66863"
+msgid "Native Dolby Vision: this film only goes in made smaller, so it stays where it is. The menus and subtitles go inside"
+msgstr "స్థానిక Dolby Vision: ఈ సినిమా చిన్నది చేస్తేనే లోపలికి సరిపోతుంది, కాబట్టి ఉన్నచోటే ఉంటుంది. మెనూలు, ఉపశీర్షికలు లోపలే ఉంటాయి"
+
+msgctxt "#66864"
+msgid "Not used: native Dolby Vision would have to be made smaller"
+msgstr "వాడలేదు: స్థానిక Dolby Visionను చిన్నది చేయాల్సి వచ్చేది"
+
+msgctxt "#66865"
+msgid "No black bars seen yet"
+msgstr "ఇంకా నల్ల పట్టీలు కనిపించలేదు"
+
+msgctxt "#66866"
+msgid "The film is being watched to learn its black. Nothing changes yet"
+msgstr "సినిమా నలుపును తెలుసుకోవడానికి దాన్ని గమనిస్తోంది. ఇంకా ఏమీ మారదు"
+
+msgctxt "#66867"
+msgid "This film has a true black: there is nothing to take out"
+msgstr "ఈ సినిమాలో నిజమైన నలుపు ఉంది: తీసివేయడానికి ఏమీ లేదు"
+
+msgctxt "#66868"
+msgid "Leave it as it is"
+msgstr "ఉన్నట్లే వదిలేయండి"
+
+msgctxt "#66869"
+msgid "Learn its black and lower it"
+msgstr "దాని నలుపును తెలుసుకుని తగ్గించు"
+
+msgctxt "#66870"
+msgid "A film whose black is grey"
+msgstr "నలుపు బూడిదగా ఉన్న సినిమా"
+
+msgctxt "#66871"
+msgid "For a film made with its black too light, where no scene is ever truly dark. Its black is learned over several minutes and many scenes, never from one scene, so a scene in fog stays as it is. It then changes at a cut, and it goes back at once if a darker picture appears. It works on the HDR10 films whose scenes are measured and on the Dolby Vision films that go out as HDR10 or SDR."
+msgstr "ఏ సన్నివేశం నిజంగా చీకటిగా లేని, నలుపు మరీ తేలికగా తయారైన సినిమా కోసం. దాని నలుపును ఒక్క సన్నివేశం నుండి ఎప్పుడూ కాకుండా, చాలా నిమిషాలు, చాలా సన్నివేశాల నుండి తెలుసుకుంటారు, కాబట్టి పొగమంచులోని సన్నివేశం ఉన్నట్లే ఉంటుంది. ఆపై అది ఒక కట్ వద్ద మారుతుంది, ముదురు చిత్రం కనిపిస్తే వెంటనే వెనక్కి వెళ్తుంది. సన్నివేశాలను కొలిచే HDR10 సినిమాలపై, HDR10 లేదా SDRగా వెళ్లే Dolby Vision సినిమాలపై పనిచేస్తుంది."
+
+msgctxt "#66872"
+msgid "HDR10 scenes: leave out burnt-in subtitles"
+msgstr "HDR10 సన్నివేశాలు: చిత్రంలో కలిసిన ఉపశీర్షికలను లెక్కించవద్దు"
+
+msgctxt "#66873"
+msgid "When a subtitle that is part of the picture is the brightest thing in a scene, the scene is mapped by the film and not by the letters, so the picture does not change when a line comes and goes. The black bars do not count for the light of the scene either. It changes nothing else."
+msgstr "చిత్రంలో భాగమైన ఉపశీర్షిక సన్నివేశంలో అత్యంత ప్రకాశవంతమైనదిగా ఉన్నప్పుడు, సన్నివేశం అక్షరాల ప్రకారం కాకుండా సినిమా ప్రకారం మ్యాప్ అవుతుంది, కాబట్టి ఒక పంక్తి వచ్చిపోయినప్పుడు చిత్రం మారదు. సన్నివేశం కాంతికి నల్ల పట్టీలను కూడా లెక్కించరు. ఇది మరేమీ మార్చదు."
+
+msgctxt "#66874"
+msgid "film black lowered"
+msgstr "సినిమా నలుపు తగ్గించబడింది"
+
+msgctxt "#66875"
+msgid "burnt-in subtitles counted"
+msgstr "చిత్రంలోని ఉపశీర్షికలు లెక్కలో"
+
+msgctxt "#66876"
+msgid "Make native Dolby Vision smaller"
+msgstr "స్థానిక Dolby Visionను చిన్నది చేయి"
+
+msgctxt "#66877"
+msgid "For a film in native Dolby Vision that does not fit in your screen at its own size, such as one of 16:9 on a screen of 2.35:1. On, it is made smaller to go in whole, still in Dolby Vision. Some of its finest detail is lost, as it is when it goes out in HDR10. Off, it stays where it is, with every detail, and part of it falls outside your screen. A film that fits without losing anything goes in by itself."
+msgstr "2.35:1 తెరపై 16:9 వంటి, దాని సొంత పరిమాణంలో మీ తెరకు సరిపోని స్థానిక Dolby Vision సినిమా కోసం. ఆన్‌లో ఉంటే, పూర్తిగా సరిపోయేలా చిన్నది అవుతుంది, ఇంకా Dolby Visionలోనే. HDR10లో వెళ్లినప్పటిలాగే, అత్యంత సూక్ష్మ వివరాల్లో కొన్ని పోతాయి. ఆఫ్‌లో ఉంటే, ప్రతి వివరంతో ఉన్నచోటే ఉంటుంది, దానిలో కొంత మీ తెర బయట పడుతుంది. ఏమీ కోల్పోకుండా సరిపోయే సినిమా దానంతట అదే లోపలికి వస్తుంది."
+
+msgctxt "#66878"
+msgid "Native Dolby Vision, made smaller to go in whole: some of its finest detail is lost"
+msgstr "స్థానిక Dolby Vision, పూర్తిగా సరిపోయేలా చిన్నది చేయబడింది: అత్యంత సూక్ష్మ వివరాల్లో కొన్ని పోతాయి"
+
+msgctxt "#66879"
+msgid "Native Dolby Vision, back in its place: made smaller, it did not play smoothly"
+msgstr "స్థానిక Dolby Vision, తిరిగి దాని స్థానంలో: చిన్నది చేస్తే అది సాఫీగా ప్లే కాలేదు"
+
+msgctxt "#66880"
+msgid "On: native Dolby Vision, moved into your screen at its own size"
+msgstr "ఆన్: స్థానిక Dolby Vision, దాని సొంత పరిమాణంలో మీ తెరలోకి జరపబడింది"
+
+msgctxt "#66900"
+msgid "Each picture mode of the projector keeps its own light, gamma and colours: with another one, those change too."
+msgstr "ప్రొజెక్టర్‌లోని ప్రతి చిత్ర మోడ్ తన సొంత కాంతి, గామా, రంగులను ఉంచుకుంటుంది: మరొక మోడ్‌తో అవి కూడా మారతాయి."
+
+msgctxt "#66901"
+msgid "How strong its light is. With more, its fan is louder and its lamp or laser wears out sooner."
+msgstr "దాని కాంతి ఎంత బలంగా ఉంటుందో. ఎక్కువ ఉంటే, దాని ఫ్యాన్ బిగ్గరగా ఉంటుంది, దాని దీపం లేదా లేజర్ త్వరగా అరిగిపోతుంది."
+
+msgctxt "#66902"
+msgid "The same light, in small steps."
+msgstr "అదే కాంతి, చిన్న అడుగుల్లో."
+
+msgctxt "#66903"
+msgid "It lowers its light by itself in dark scenes, for a deeper black, and raises it again in bright ones."
+msgstr "మరింత లోతైన నలుపు కోసం చీకటి సన్నివేశాల్లో దానంతట అదే కాంతిని తగ్గిస్తుంది, ప్రకాశవంతమైన వాటిలో మళ్లీ పెంచుతుంది."
+
+msgctxt "#66904"
+msgid "It closes its aperture by itself in dark scenes, for a deeper black."
+msgstr "మరింత లోతైన నలుపు కోసం చీకటి సన్నివేశాల్లో దానంతట అదే అపెర్చర్‌ను మూస్తుంది."
+
+msgctxt "#66905"
+msgid "The projector's own control for a deeper black."
+msgstr "మరింత లోతైన నలుపు కోసం ప్రొజెక్టర్ సొంత నియంత్రణ."
+
+msgctxt "#66906"
+msgid "The projector's own control of the contrast of dark scenes."
+msgstr "చీకటి సన్నివేశాల కాంట్రాస్ట్ కోసం ప్రొజెక్టర్ సొంత నియంత్రణ."
+
+msgctxt "#66907"
+msgid "How the light goes from black to white. For SDR films in a dark room, 2.4 is the usual one."
+msgstr "కాంతి నలుపు నుండి తెలుపుకు ఎలా వెళ్తుందో. చీకటి గదిలో SDR సినిమాలకు, 2.4 మామూలు విలువ."
+
+msgctxt "#66908"
+msgid "The curve that a gamma of your own begins from."
+msgstr "మీ సొంత గామా ఏ వక్రరేఖ నుండి మొదలవుతుందో."
+
+msgctxt "#66909"
+msgid "The tint of white: a lower number is warmer. Films are made for 6500 K."
+msgstr "తెలుపు టింట్: తక్కువ సంఖ్య వెచ్చగా ఉంటుంది. సినిమాలు 6500 K కోసం తయారవుతాయి."
+
+msgctxt "#66910"
+msgid "The colours that the projector expects in the signal. With one that is not that of the film, they look dull or too strong."
+msgstr "ప్రొజెక్టర్ సిగ్నల్‌లో ఆశించే రంగులు. సినిమాకు సరిపోనిది ఎంచుకుంటే, రంగులు మందంగా లేదా మరీ బలంగా కనిపిస్తాయి."
+
+msgctxt "#66911"
+msgid "How bright HDR looks as a whole."
+msgstr "HDR మొత్తంగా ఎంత ప్రకాశవంతంగా కనిపిస్తుందో."
+
+msgctxt "#66912"
+msgid "Whether it fits HDR to its light once for the whole film, scene by scene or frame by frame."
+msgstr "HDRను తన కాంతికి సినిమా మొత్తానికి ఒకసారి, సన్నివేశం వారీగా, లేదా ఫ్రేమ్ వారీగా సరిపోయేలా చేస్తుందా అని."
+
+msgctxt "#66913"
+msgid "What kind of video the projector takes the signal for. On Automatic, the signal says it."
+msgstr "ప్రొజెక్టర్ సిగ్నల్‌ను ఏ రకం వీడియోగా తీసుకుంటుందో. ఆటోమేటిక్‌లో, సిగ్నల్ చెబుతుంది."
+
+msgctxt "#66914"
+msgid "It sets the brightness of HDR by itself, from what the film says of its own light."
+msgstr "సినిమా తన కాంతి గురించి చెప్పేదాని నుండి, HDR ప్రకాశాన్ని దానంతట అదే సెట్ చేస్తుంది."
+
+msgctxt "#66915"
+msgid "It fits HDR to your screen, whose size and gain are written in the projector's own menu."
+msgstr "HDRను మీ తెరకు సరిపోయేలా చేస్తుంది, దాని పరిమాణం, గెయిన్ ప్రొజెక్టర్ సొంత మెనూలో రాయబడతాయి."
+
+msgctxt "#66916"
+msgid "How bright HDR looks with the Theater Optimizer."
+msgstr "Theater Optimizerతో HDR ఎంత ప్రకాశవంతంగా కనిపిస్తుందో."
+
+msgctxt "#66917"
+msgid "It shows more pixels than its panels have, by moving each one very fast."
+msgstr "ప్రతి పిక్సెల్‌ను చాలా వేగంగా కదిలించడం ద్వారా, దాని ప్యానెల్‌లలో ఉన్నదానికంటే ఎక్కువ పిక్సెల్‌లు చూపిస్తుంది."
+
+msgctxt "#66918"
+msgid "How it treats fine detail and edges."
+msgstr "సూక్ష్మ వివరాలు, అంచులను ఎలా చూసుకుంటుందో."
+
+msgctxt "#66919"
+msgid "It makes up frames between those of the film, for a smoother movement. Off, the film stays as it was shot."
+msgstr "మరింత సాఫీ కదలిక కోసం సినిమా ఫ్రేమ్‌ల మధ్య ఫ్రేమ్‌లు తయారుచేస్తుంది. ఆఫ్‌లో ఉంటే, సినిమా చిత్రీకరించినట్లే ఉంటుంది."
+
+msgctxt "#66920"
+msgid "Less delay between what you press and what you see, for games. A film does not need it."
+msgstr "మీరు నొక్కినదానికి, చూసేదానికి మధ్య తక్కువ ఆలస్యం, గేమ్‌ల కోసం. సినిమాకు ఇది అవసరం లేదు."
+
+msgctxt "#66921"
+msgid "The range from black to white that the projector expects. Automatic suits nearly every signal."
+msgstr "ప్రొజెక్టర్ ఆశించే నలుపు నుండి తెలుపు వరకు పరిధి. ఆటోమేటిక్ దాదాపు ప్రతి సిగ్నల్‌కు సరిపోతుంది."
+
+msgctxt "#66922"
+msgid "It hides the edges of the picture."
+msgstr "చిత్రం అంచులను దాస్తుంది."
+
+msgctxt "#66923"
+msgid "It stretches the picture for an anamorphic lens in front of the projector. Without one, leave it off."
+msgstr "ప్రొజెక్టర్ ముందు ఉన్న అనమార్ఫిక్ లెన్స్ కోసం చిత్రాన్ని సాగదీస్తుంది. అలాంటిది లేకపోతే ఆఫ్‌లోనే ఉంచండి."
+
+msgctxt "#66924"
+msgid "The lock of the lens that the projector itself has."
+msgstr "ప్రొజెక్టర్‌లోనే ఉన్న లెన్స్ లాక్."
+
+msgctxt "#66925"
+msgid "It shows the projector's own pattern to focus by, instead of the film."
+msgstr "సినిమా బదులు, ఫోకస్ చేయడానికి ప్రొజెక్టర్ సొంత నమూనాను చూపిస్తుంది."
+
+msgctxt "#66926"
+msgid "The places of the lens that you saved in the projector. It takes some seconds to get to one."
+msgstr "ప్రొజెక్టర్‌లో మీరు భద్రపరచిన లెన్స్ స్థానాలు. ఒకదానికి చేరడానికి కొన్ని సెకన్లు పడుతుంది."
+
+msgctxt "#66927"
+msgid "The signal that reaches the projector, as the projector itself says: a way to know whether something in between changes what Hades sends."
+msgstr "ప్రొజెక్టర్ స్వయంగా చెప్పే, దానికి చేరే సిగ్నల్: మధ్యలో ఏదైనా Hades పంపేదాన్ని మారుస్తోందా అని తెలుసుకునే మార్గం."
+
+msgctxt "#66928"
+msgid "How long its lamp or laser has been lit, as the projector counts it."
+msgstr "ప్రొజెక్టర్ లెక్క ప్రకారం, దాని దీపం లేదా లేజర్ ఎంతసేపు వెలిగిందో."
+
+msgctxt "#66929"
+msgid "Once off, it cools down for a while before it can be turned on again."
+msgstr "ఆఫ్ అయ్యాక, మళ్లీ ఆన్ చేయడానికి ముందు కాసేపు చల్లారుతుంది."
+
+msgctxt "#66930"
+msgid "What few people change: it is there from the beginning where your settings are at the level Advanced or Expert."
+msgstr "కొద్దిమంది మాత్రమే మార్చేవి: మీ అమరికలు అధునాతన లేదా నిపుణుడు స్థాయిలో ఉన్న చోట మొదటి నుండే ఉంటుంది."
+
+msgctxt "#66931"
+msgid "A curve that is not saved yet"
+msgstr "ఇంకా భద్రపరచని వక్రరేఖ"
+
+msgctxt "#66932"
+msgid "Curve {}"
+msgstr "వక్రరేఖ {}"
+
+msgctxt "#66933"
+msgid "Recent searches"
+msgstr "ఇటీవలి శోధనలు"
+
+msgctxt "#66934"
+msgid "Clear recent searches"
+msgstr "ఇటీవలి శోధనలను తుడిచివేయి"
+
+msgctxt "#66935"
+msgid "Searches in"
+msgstr "శోధించే చోట్లు"
+
+msgctxt "#66950"
+msgid "Raise the clock of the graphics card when a video falls behind"
+msgstr "వీడియో వెనుకబడినప్పుడు గ్రాఫిక్స్ కార్డ్ క్లాక్‌ను పెంచు"
+
+msgctxt "#66951"
+msgid "Only for AMD graphics. Some of them, above all those that are part of the processor, stay at a low clock while a demanding video plays, and pictures are lost. When Hades measures that, it raises the clock for that video, checks that it helps, and undoes it if it does not. The clock goes back to what it was when the video ends or is paused. The pictures are the same; the PC uses more power meanwhile. Nothing changes for a video that plays well."
+msgstr "AMD గ్రాఫిక్స్‌కు మాత్రమే. వాటిలో కొన్ని, ముఖ్యంగా ప్రాసెసర్‌లో భాగమైనవి, భారమైన వీడియో ప్లే అవుతున్నప్పుడు తక్కువ క్లాక్‌లోనే ఉంటాయి, చిత్రాలు పోతాయి. Hades దాన్ని గుర్తించినప్పుడు, ఆ వీడియో కోసం క్లాక్‌ను పెంచుతుంది, అది సహాయపడుతుందో తనిఖీ చేస్తుంది, పడకపోతే వెనక్కి తీసుకుంటుంది. వీడియో ముగిసినప్పుడు లేదా పాజ్ చేసినప్పుడు క్లాక్ మునుపటి స్థితికి వెళ్తుంది. చిత్రాలు అవే; ఆ సమయంలో PC ఎక్కువ విద్యుత్ వాడుతుంది. బాగా ప్లే అయ్యే వీడియోకు ఏమీ మారదు."
+
+msgctxt "#66952"
+msgid "The graphics card does not draw all the pictures of this 3D video in time. Both views are shown."
+msgstr "గ్రాఫిక్స్ కార్డ్ ఈ 3D వీడియో చిత్రాలన్నింటినీ సమయానికి గీయడం లేదు. రెండు వ్యూలూ చూపబడతాయి."
+
+msgctxt "#66953"
+msgid "Copying the pictures of the two views of this 3D video takes longer than there is time for. Both views are shown."
+msgstr "ఈ 3D వీడియో రెండు వ్యూల చిత్రాలను కాపీ చేయడానికి ఉన్న సమయం కంటే ఎక్కువ పడుతోంది. రెండు వ్యూలూ చూపబడతాయి."
+
+msgctxt "#66954"
+msgid "This 3D video is shown with fewer pictures a second, at even distances: the graphics card does not draw them all in time."
+msgstr "ఈ 3D వీడియో సెకనుకు తక్కువ చిత్రాలతో, సమాన దూరాల్లో చూపబడుతోంది: గ్రాఫిక్స్ కార్డ్ అన్నింటినీ సమయానికి గీయడం లేదు."
+
+msgctxt "#66955"
+msgid "The video is shown in a 48 Hz mode that the display does not announce. Keep it only if the whole picture is steady and its colours are right, in the video and in this window: some displays show nothing, and others a picture broken into lines or with wrong colours. Without an answer, Kodi goes back to its own choice in {0} seconds. The answer is kept for this display."
+msgstr "వీడియో డిస్‌ప్లే ప్రకటించని 48 Hz మోడ్‌లో చూపబడుతోంది. వీడియోలోనూ ఈ విండోలోనూ చిత్రం మొత్తం స్థిరంగా ఉండి, రంగులు సరిగ్గా ఉంటేనే దీన్ని ఉంచండి: కొన్ని డిస్‌ప్లేలు ఏమీ చూపవు, మరికొన్ని గీతలుగా విరిగిన లేదా తప్పు రంగుల చిత్రాన్ని చూపుతాయి. సమాధానం లేకపోతే, Kodi {0} సెకన్లలో తన సొంత ఎంపికకు తిరిగి వెళ్తుంది. సమాధానం ఈ డిస్‌ప్లేకు భద్రపరచబడుతుంది."
+
+msgctxt "#66956"
+msgid "Kodi is back in its own choice. The next video of 48 fps tries another form of 48 Hz on this display."
+msgstr "Kodi తన సొంత ఎంపికకు తిరిగి వచ్చింది. 48 fps తర్వాతి వీడియో ఈ డిస్‌ప్లేలో 48 Hz మరో రూపాన్ని ప్రయత్నిస్తుంది."
+
+msgctxt "#66957"
+msgid "Off (the default): a video of 47.952 or 48 fps plays in the mode that Kodi chooses among those that the display announces. On: where the display announces no 48 Hz mode at that size, such a video gets one made of a mode of the display's own, for that video only. Two forms are tried, one after the other: the display's 60 Hz mode at four fifths of its speed, which needs the least of the cable and the display, only where the display's own description allows it; and, with the next such video, its 24 Hz mode at twice its speed. The first time on a display, at a size and for SDR or HDR, Kodi asks whether the picture is right, and goes back to its own choice by itself after 15 seconds without an answer; the answer is kept for that display. Turning the setting off forgets every answer: turned on again, it asks again. A 3D video gets it only where the display is switched to 3D with its remote: with Switch the display to 3D (HDMI) at Automatic, keep 2160p or Off, unless the display takes that 3D by itself. Not where Kodi's choice already shows each picture the same number of times, nor with a refresh rate override of advancedsettings.xml, nor where Video at its own rate with VRR plays the video; with a whitelist, only where it has the 60 or 24 Hz mode of that size. Native Dolby Vision is not sent at 48 Hz (as in any 48 Hz mode). Risk: in a mode that it does not announce, the display may show no picture, or a wrong one: wait 15 seconds, or press Back."
+msgstr "ఆఫ్ (డిఫాల్ట్): 47.952 లేదా 48 fps వీడియో, డిస్‌ప్లే ప్రకటించిన వాటిలో Kodi ఎంచుకున్న మోడ్‌లో ప్లే అవుతుంది. ఆన్: ఆ పరిమాణంలో డిస్‌ప్లే 48 Hz మోడ్ ప్రకటించని చోట, అలాంటి వీడియోకు, ఆ వీడియోకు మాత్రమే, డిస్‌ప్లే సొంత మోడ్ నుండి తయారుచేసిన మోడ్ వస్తుంది. రెండు రూపాలను ఒకదాని తర్వాత ఒకటి ప్రయత్నిస్తారు: డిస్‌ప్లే 60 Hz మోడ్ దాని వేగంలో నాలుగు ఐదవ వంతుల వద్ద, దీనికి కేబుల్, డిస్‌ప్లే నుండి అతి తక్కువ అవసరం, డిస్‌ప్లే సొంత వివరణ అనుమతించే చోట మాత్రమే; మరియు, తర్వాతి అలాంటి వీడియోతో, దాని 24 Hz మోడ్ రెట్టింపు వేగంతో. ఒక డిస్‌ప్లేలో, ఒక పరిమాణంలో, SDR లేదా HDR కోసం మొదటిసారి, చిత్రం సరిగ్గా ఉందా అని Kodi అడుగుతుంది, 15 సెకన్లలో సమాధానం లేకపోతే దానంతట అదే తన సొంత ఎంపికకు వెళ్తుంది; సమాధానం ఆ డిస్‌ప్లేకు భద్రపరచబడుతుంది. అమరికను ఆఫ్ చేస్తే అన్ని సమాధానాలు మరచిపోతుంది: మళ్లీ ఆన్ చేస్తే మళ్లీ అడుగుతుంది. 3D వీడియోకు, డిస్‌ప్లేను రిమోట్‌తో 3Dకి మార్చే చోట మాత్రమే ఇది వస్తుంది: 'డిస్‌ప్లేను 3Dకి మార్చు (HDMI)' ఆటోమేటిక్, ఆటోమేటిక్ 2160p ఉంచు లేదా ఆఫ్‌లో ఉన్నప్పుడు, డిస్‌ప్లే ఆ 3Dని దానంతట అదే తీసుకుంటే తప్ప. Kodi ఎంపిక ఇప్పటికే ప్రతి చిత్రాన్ని సమాన సార్లు చూపే చోట రాదు, advancedsettings.xmlలోని రిఫ్రెష్ రేట్ ఓవర్‌రైడ్‌తో రాదు, 'VRRతో వీడియో దాని సొంత రేట్ వద్ద' వీడియోను ప్లే చేసే చోట రాదు; అనుమతి జాబితా ఉంటే, ఆ పరిమాణంలో 60 లేదా 24 Hz మోడ్ ఉన్న చోట మాత్రమే. స్థానిక Dolby Visionను 48 Hz వద్ద పంపరు (ఏ 48 Hz మోడ్‌లోనైనా అంతే). ప్రమాదం: తాను ప్రకటించని మోడ్‌లో, డిస్‌ప్లే ఏ చిత్రమూ చూపకపోవచ్చు, లేదా తప్పు చిత్రం చూపవచ్చు: 15 సెకన్లు వేచి ఉండండి, లేదా వెనుకకు నొక్కండి."
+
+msgctxt "#66958"
+msgid "Swap the eyes (until Kodi is closed)"
+msgstr "కళ్లను మార్చు (Kodi మూసే వరకు)"
+
+msgctxt "#66959"
+msgid "For glasses that show each eye the picture of the other one. Some active glasses (DLP-Link) do it at random each time they are turned on: depth looks wrong, and what is near seems far, in every film and in the menus too. Everything goes to the other eye: the film, the subtitles and the menus. It lasts until Kodi is closed and is not kept with the film. Also with Ctrl+Shift+E on a keyboard or the blue key of a remote held down, while the video is on the screen, and as the action StereoSwapEyes for any other key."
+msgstr "ప్రతి కంటికీ మరో కంటి చిత్రాన్ని చూపే అద్దాల కోసం. కొన్ని యాక్టివ్ అద్దాలు (DLP-Link) ఆన్ చేసిన ప్రతిసారీ యాదృచ్ఛికంగా అలా చేస్తాయి: ప్రతి సినిమాలో, మెనూల్లోనూ లోతు తప్పుగా కనిపిస్తుంది, దగ్గరది దూరంగా అనిపిస్తుంది. ప్రతిదీ మరో కంటికి వెళ్తుంది: సినిమా, ఉపశీర్షికలు, మెనూలు. Kodi మూసే వరకు ఉంటుంది, సినిమాతో భద్రపరచబడదు. వీడియో తెరపై ఉన్నప్పుడు కీబోర్డ్‌లో Ctrl+Shift+Eతో లేదా రిమోట్ నీలం కీని నొక్కి పట్టుకుని కూడా, మరే కీకైనా StereoSwapEyes చర్యగా కూడా."
+
+msgctxt "#66960"
+msgid "For a film whose own two pictures are the wrong way round: depth looks wrong in this film, and right in the menus and in others. Only the film changes, and it is kept with it. Where every film and the menus look wrong, the glasses are the cause: use \"Swap the eyes\"."
+msgstr "తన సొంత రెండు చిత్రాలు తారుమారుగా ఉన్న సినిమా కోసం: ఈ సినిమాలో లోతు తప్పుగా, మెనూల్లోనూ మిగతా వాటిలోనూ సరిగ్గా కనిపిస్తుంది. సినిమా మాత్రమే మారుతుంది, అది దానితో భద్రపరచబడుతుంది. ప్రతి సినిమా, మెనూలు తప్పుగా కనిపించే చోట, కారణం అద్దాలే: \"కళ్లను మార్చు\" వాడండి."
+
+msgctxt "#66961"
+msgid "Eyes swapped, until Kodi is closed"
+msgstr "Kodi మూసే వరకు కళ్లు మార్చబడ్డాయి"
+
+msgctxt "#66962"
+msgid "Eyes no longer swapped"
+msgstr "కళ్లు ఇక మార్చబడలేదు"
+
+msgctxt "#66963"
+msgid "Nothing is shown in 3D now: the eyes stay as they are"
+msgstr "ఇప్పుడు ఏదీ 3Dలో చూపబడటం లేదు: కళ్లు ఉన్నట్లే ఉంటాయి"
+
+msgctxt "#66964"
+msgid "Depth of the whole 3D picture"
+msgstr "3D చిత్రం మొత్తం లోతు"
+
+msgctxt "#66965"
+msgid "Moves the whole picture of 3D videos nearer or farther: each step moves the pictures of the two eyes apart by a thousandth of the width, half to each eye. 0 (the default) leaves the film as it was made. Above 0 everything comes towards you; below 0 everything moves back, behind the screen, which helps where things leave the screen too much or the edges of the screen cut them. Subtitles and menus go with it. It changes where everything stands, not how much depth there is between things. Where nothing of the film would be left for one of the eyes, a thin black strip is shown at both sides, a hundredth of the width at most: nothing is made up and the picture is not enlarged. On a large screen use small steps: your eyes must never have to turn outwards. It is seen as it changes in the 3D menu and the video settings of the player, and applies to every 3D video until it is changed."
+msgstr "3D వీడియోల చిత్రం మొత్తాన్ని దగ్గరకు లేదా దూరంగా జరుపుతుంది: ప్రతి అడుగు రెండు కళ్ల చిత్రాలను వెడల్పులో వెయ్యో వంతు దూరం జరుపుతుంది, ఒక్కో కంటికి సగం. 0 (డిఫాల్ట్) సినిమాను తయారుచేసినట్లే ఉంచుతుంది. 0 కంటే ఎక్కువ అయితే అంతా మీ వైపు వస్తుంది; 0 కంటే తక్కువ అయితే అంతా వెనక్కి, తెర వెనుకకు వెళ్తుంది, వస్తువులు తెర నుండి మరీ బయటకు వచ్చే లేదా తెర అంచులు వాటిని కత్తిరించే చోట ఇది సహాయపడుతుంది. ఉపశీర్షికలు, మెనూలు దానితో పాటే వెళ్తాయి. ఇది ప్రతిదీ ఎక్కడ నిలుస్తుందో మారుస్తుంది, వస్తువుల మధ్య లోతు ఎంతో కాదు. ఒక కంటికి సినిమాలో ఏమీ మిగలని చోట, రెండు పక్కల సన్నని నల్ల పట్టీ చూపబడుతుంది, గరిష్ఠంగా వెడల్పులో వందో వంతు: ఏదీ కల్పించబడదు, చిత్రం పెద్దది చేయబడదు. పెద్ద తెరపై చిన్న అడుగులు వాడండి: మీ కళ్లు ఎప్పుడూ బయటి వైపుకు తిరగాల్సి రాకూడదు. ప్లేయర్ 3D మెనూ, వీడియో అమరికల్లో మారుతుండగానే కనిపిస్తుంది, మార్చే వరకు ప్రతి 3D వీడియోకు వర్తిస్తుంది."
+
+msgctxt "#66966"
+msgid "Nothing is shown in 3D now: there is no depth to change"
+msgstr "ఇప్పుడు ఏదీ 3Dలో చూపబడటం లేదు: మార్చడానికి లోతు లేదు"
+
+msgctxt "#66967"
+msgid "3D: a whole picture for each eye"
+msgstr "3D: ప్రతి కంటికి పూర్తి చిత్రం"
+
+msgctxt "#66968"
+msgid "Which eye sees what, how much leaks from one eye to the other, fine lines, depth, black, white and greys. 1920x1080 for each eye, as on a 3D Blu-ray."
+msgstr "ఏ కన్ను ఏమి చూస్తుంది, ఒక కంటి నుండి మరో కంటికి ఎంత లీక్ అవుతుంది, సన్నని గీతలు, లోతు, నలుపు, తెలుపు, గ్రేలు. 3D Blu-rayలోలా ప్రతి కంటికి 1920x1080."
+
+msgctxt "#66969"
+msgid "3D: side by side, half"
+msgstr "3D: ప్రక్క ప్రక్కన, సగం"
+
+msgctxt "#66970"
+msgid "The same test pictures as in the films with both eyes side by side in one picture: half the width for each eye."
+msgstr "రెండు కళ్లు ఒకే చిత్రంలో ప్రక్క ప్రక్కన ఉన్న సినిమాల్లోని అవే పరీక్షా చిత్రాలు: ప్రతి కంటికి సగం వెడల్పు."
+
+msgctxt "#66971"
+msgid "3D: top and bottom, half"
+msgstr "3D: పైన / కింద, సగం"
+
+msgctxt "#66972"
+msgid "The same cards as in the films with one eye above the other in one picture: half the height for each eye."
+msgstr "ఒక కన్ను మరో కంటి పైన ఒకే చిత్రంలో ఉన్న సినిమాల్లోని అవే కార్డులు: ప్రతి కంటికి సగం ఎత్తు."
+
+msgctxt "#66973"
+msgid "Which eye sees what"
+msgstr "ఏ కన్ను ఏమి చూస్తుంది"
+
+msgctxt "#66974"
+msgid "Close your right eye: only an arrow to the left and an L must be left. Close the left one: only an arrow to the right and an R. If it is the other way round, the eyes are swapped: press Ctrl+Shift+E, or hold down the blue key of the remote."
+msgstr "మీ కుడి కన్ను మూయండి: ఎడమ వైపు బాణం, L మాత్రమే మిగలాలి. ఎడమది మూయండి: కుడి వైపు బాణం, R మాత్రమే. విరుద్ధంగా ఉంటే, కళ్లు తారుమారయ్యాయి: Ctrl+Shift+E నొక్కండి, లేదా రిమోట్ నీలం కీని నొక్కి పట్టుకోండి."
+
+msgctxt "#66975"
+msgid "What leaks from one eye to the other"
+msgstr "ఒక కంటి నుండి మరో కంటికి లీక్ అయ్యేది"
+
+msgctxt "#66976"
+msgid "Close one eye, then the other: the left eye must see pure red, and the right eye pure green. What each one sees of the other colour is light that leaks."
+msgstr "ఒక కన్ను, తర్వాత మరొకటి మూయండి: ఎడమ కన్ను స్వచ్ఛమైన ఎరుపు, కుడి కన్ను స్వచ్ఛమైన ఆకుపచ్చ చూడాలి. ఒక్కొక్కటి మరో రంగులో చూసేది లీక్ అయిన కాంతి."
+
+msgctxt "#66977"
+msgid "How much leaks"
+msgstr "ఎంత లీక్ అవుతుంది"
+
+msgctxt "#66978"
+msgid "Close your left eye and look at the top; then the right one, and look at the bottom. The big rectangle beside the numbers must be black. If it is grey, the patch that looks like it says how many per cent of the light leaks."
+msgstr "మీ ఎడమ కన్ను మూసి పైభాగాన్ని చూడండి; తర్వాత కుడిది మూసి కింది భాగాన్ని చూడండి. సంఖ్యల పక్కన ఉన్న పెద్ద దీర్ఘచతురస్రం నల్లగా ఉండాలి. బూడిదగా ఉంటే, దానిలా కనిపించే ముక్క ఎన్ని శాతం కాంతి లీక్ అవుతుందో చెబుతుంది."
+
+msgctxt "#66979"
+msgid "Detail of each eye"
+msgstr "ప్రతి కంటి వివరాలు"
+
+msgctxt "#66980"
+msgid "Lines 1, 2 and 4 pixels thick: upright above, lying below. Where they look like the even grey on the right, that detail is lost: above, part of the width; below, part of the height."
+msgstr "1, 2, 4 పిక్సెల్‌ల మందం గీతలు: పైన నిలువుగా, కింద అడ్డంగా. అవి కుడివైపు సమాన బూడిదలా కనిపించే చోట, ఆ వివరం పోయింది: పైన, వెడల్పులో కొంత; కింద, ఎత్తులో కొంత."
+
+msgctxt "#66981"
+msgid "Depth"
+msgstr "లోతు"
+
+msgctxt "#66982"
+msgid "The boxes must come closer from 1 to 5: 1 is the farthest, 3 is on the screen and 5 is the nearest. If they move away instead, the eyes are swapped."
+msgstr "పెట్టెలు 1 నుండి 5 వరకు దగ్గరవుతూ రావాలి: 1 అత్యంత దూరం, 3 తెరపై, 5 అత్యంత దగ్గర. అవి దూరమవుతూ ఉంటే, కళ్లు తారుమారయ్యాయి."
+
+msgctxt "#66983"
+msgid "Black in 3D"
+msgstr "3Dలో నలుపు"
+
+msgctxt "#66984"
+msgid "With the glasses on, the bars in the middle and on the right must just show; the one on the left must not."
+msgstr "అద్దాలు పెట్టుకుని, మధ్యలో, కుడివైపు ఉన్న పట్టీలు కొద్దిగా కనిపించాలి; ఎడమవైపుది కనిపించకూడదు."
+
+msgctxt "#66985"
+msgid "White in 3D"
+msgstr "3Dలో తెలుపు"
+
+msgctxt "#66986"
+msgid "The six bars on the left, up to white, must be told apart from one another. If they are all alike, the picture has been made brighter than it can show."
+msgstr "ఎడమవైపు ఉన్న ఆరు పట్టీలు, తెలుపు వరకు, ఒకదాని నుండి ఒకటి వేరుగా తెలియాలి. అన్నీ ఒకేలా ఉంటే, చిత్రం చూపగలిగేదానికంటే ప్రకాశవంతం చేయబడింది."
+
+msgctxt "#66987"
+msgid "Greys in 3D"
+msgstr "3Dలో గ్రేలు"
+
+msgctxt "#66988"
+msgid "The ramp must be even and without colour, and each step below it must be told from the next one."
+msgstr "ర్యాంప్ సమంగా, రంగు లేకుండా ఉండాలి, దాని కింద ప్రతి మెట్టు తర్వాతిదాని నుండి వేరుగా తెలియాలి."
+
+msgctxt "#66989"
+msgid "Shown in"
+msgstr "చూపే విధం"
+
+msgctxt "#66990"
+msgid "Brighter in 3D"
+msgstr "3Dలో మరింత ప్రకాశవంతం"
+
+msgctxt "#66991"
+msgid "3D glasses take away more than half of the light. This raises the midtones of what is shown in 3D, for both eyes alike. Black and the brightest white stay where they are, and nothing changes in 2D. It has no effect on Dolby Vision or HDR that your display adapts by itself."
+msgstr "3D అద్దాలు సగానికి పైగా కాంతిని తీసివేస్తాయి. ఇది 3Dలో చూపేవాటి మధ్య టోన్‌లను, రెండు కళ్లకూ సమానంగా పెంచుతుంది. నలుపు, అత్యంత ప్రకాశవంతమైన తెలుపు ఉన్నచోటే ఉంటాయి, 2Dలో ఏమీ మారదు. మీ డిస్‌ప్లే స్వయంగా సర్దుబాటు చేసే Dolby Vision లేదా HDRపై దీని ప్రభావం ఉండదు."
+
+msgctxt "#66992"
+msgid "This display takes 3D only up to {0}: it goes out there, and the display switches to 3D by itself. Each eye has {1}.[CR]At {2} each eye would have {3}. {4}"
+msgstr "ఈ డిస్‌ప్లే {0} వరకు మాత్రమే 3D తీసుకుంటుంది: అక్కడ అది వెళ్తుంది, డిస్‌ప్లే దానంతట అదే 3Dకి మారుతుంది. ప్రతి కంటికి {1} ఉంటుంది.[CR]{2} వద్ద ప్రతి కంటికి {3} ఉండేది. {4}"
+
+msgctxt "#66993"
+msgid "You then switch the display to 3D yourself, with its remote control, at the start and at the end of each film."
+msgstr "అప్పుడు ప్రతి సినిమా మొదట్లో, చివర్లో డిస్‌ప్లేను దాని రిమోట్ కంట్రోల్‌తో మీరే 3Dకి మార్చాలి."
+
+msgctxt "#66994"
+msgid "Hades then switches the projector to 3D over the network, and back at the end of the film."
+msgstr "అప్పుడు Hades ప్రొజెక్టర్‌ను నెట్‌వర్క్ ద్వారా 3Dకి మారుస్తుంది, సినిమా చివర్లో వెనక్కి మారుస్తుంది."
+
+msgctxt "#66995"
+msgid "Keep {0}"
+msgstr "{0} ఉంచు"
+
+msgctxt "#66996"
+msgid "Stay at {0}"
+msgstr "{0} వద్దే ఉండు"
+
+msgctxt "#66997"
+msgid "Switch the projector to 3D"
+msgstr "ప్రొజెక్టర్‌ను 3Dకి మార్చు"
+
+msgctxt "#66998"
+msgid "Some 3D goes out without telling the projector, which then shows the two halves side by side: 3D at 2160p on a projector that takes 3D only up to 1080p, or at a 48 Hz it does not announce. With this on, Hades sets the projector's own 3D setting as such a film starts, and puts back what it had when it ends. Only on the JVC models that have this command; on the others nothing is sent."
+msgstr "కొంత 3D ప్రొజెక్టర్‌కు చెప్పకుండానే వెళ్తుంది, అప్పుడు అది రెండు సగాలను ప్రక్క ప్రక్కన చూపుతుంది: 1080p వరకు మాత్రమే 3D తీసుకునే ప్రొజెక్టర్‌లో 2160p వద్ద 3D, లేదా అది ప్రకటించని 48 Hz వద్ద. ఇది ఆన్‌లో ఉంటే, అలాంటి సినిమా మొదలైనప్పుడు Hades ప్రొజెక్టర్ సొంత 3D అమరికను సెట్ చేస్తుంది, ముగిసినప్పుడు మునుపటిది తిరిగి పెడుతుంది. ఈ కమాండ్ ఉన్న JVC మోడళ్లలో మాత్రమే; మిగతా వాటికి ఏమీ పంపబడదు."
+
+msgctxt "#67000"
+msgid "Safe picture"
+msgstr "సురక్షిత చిత్రం"
+
+msgctxt "#67001"
+msgid "A phone asked for the simplest picture there is, 1080p at 60 Hz without HDR. What you had before is kept. What do you want to do with it?"
+msgstr "ఒక ఫోన్ అత్యంత సరళమైన చిత్రాన్ని, HDR లేకుండా 60 Hz వద్ద 1080p, అడిగింది. మీకు ముందు ఉన్నది భద్రపరచబడింది. దీన్ని ఏమి చేయాలనుకుంటున్నారు?"
+
+msgctxt "#67002"
+msgid "Back to mine"
+msgstr "నాదానికి తిరిగి"
+
+msgctxt "#67003"
+msgid "Keep this one"
+msgstr "దీన్నే ఉంచు"
+
+msgctxt "#67004"
+msgid "Decide later"
+msgstr "తర్వాత నిర్ణయిస్తాను"
+
+msgctxt "#67005"
+msgid "Key for one phone"
+msgstr "ఒక ఫోన్ కోసం కీ"
+
+msgctxt "#67006"
+msgid "This phone came in with the key that was in the boot partition: {0:s}. It can see why the TV shows nothing, take the report and ask for the safe picture, and nothing else. It ends by itself within a day. Do you want to keep it until then?"
+msgstr "బూట్ పార్టిషన్‌లో ఉన్న కీతో ఈ ఫోన్ లోపలికి వచ్చింది: {0:s}. టీవీలో ఏమీ ఎందుకు కనిపించడం లేదో ఇది చూడగలదు, నివేదిక తీసుకోగలదు, సురక్షిత చిత్రాన్ని అడగగలదు, మరేమీ చేయలేదు. ఒక రోజులోపు దానంతట అదే ముగుస్తుంది. అప్పటి వరకు దీన్ని ఉంచాలనుకుంటున్నారా?"
+
+msgctxt "#67007"
+msgid "Keep it"
+msgstr "ఉంచు"
+
+msgctxt "#67008"
+msgid "Take it away"
+msgstr "తీసివేయి"
+
+msgctxt "#67009"
+msgid "It was in the boot partition. No phone has come in with it yet."
+msgstr "ఇది బూట్ పార్టిషన్‌లో ఉంది. ఇంకా ఏ ఫోనూ దానితో లోపలికి రాలేదు."
+
+msgctxt "#67010"
+msgid "Only for a TV that shows nothing"
+msgstr "ఏమీ కనిపించని టీవీకి మాత్రమే"
+
+msgctxt "#67011"
+msgid "Remove this key? Nobody gets in with it any more, and nothing else changes."
+msgstr "ఈ కీని తీసివేయాలా? ఇక దీనితో ఎవరూ లోపలికి రాలేరు, మరేమీ మారదు."
+
+msgctxt "#67040"
+msgid "Calibrate with a colour meter"
+msgstr "రంగు మీటర్‌తో క్రమాంకనం చేయి"
+
+msgctxt "#67041"
+msgid "A colour meter is a small USB device that looks at the screen and reads its light. With one plugged in, Hades shows some colours, reads what the display really gives and corrects the rest, step by step and in plain words. Nothing changes until you keep the result, and one button puts back what there was. Without a meter it says which ones work."
+msgstr "రంగు మీటర్ అనేది తెరను చూసి దాని కాంతిని చదివే చిన్న USB పరికరం. ఒకటి ప్లగ్ చేసి ఉంటే, Hades కొన్ని రంగులను చూపి, డిస్‌ప్లే నిజంగా ఇస్తున్నదాన్ని చదివి, మిగతాదాన్ని సరిచేస్తుంది, అడుగు అడుగుగా, సరళమైన మాటలలో. మీరు ఫలితాన్ని ఉంచే వరకు ఏమీ మారదు, ఒక బటన్ ముందున్నది తిరిగి పెడుతుంది. మీటర్ లేకపోతే, ఏవి పనిచేస్తాయో చెబుతుంది."
+
+msgctxt "#67042"
+msgid "The meter reads what this display really shows, and Hades corrects the rest. Nothing changes until you keep the result, and one button puts back what there was."
+msgstr "ఈ డిస్‌ప్లే నిజంగా చూపేదాన్ని మీటర్ చదువుతుంది, మిగతాదాన్ని Hades సరిచేస్తుంది. మీరు ఫలితాన్ని ఉంచే వరకు ఏమీ మారదు, ఒక బటన్ ముందున్నది తిరిగి పెడుతుంది."
+
+msgctxt "#67043"
+msgid "Meter: {0:s}"
+msgstr "మీటర్: {0:s}"
+
+msgctxt "#67044"
+msgid "No colour meter is plugged in: a small USB device that reads the light of a screen. These work: {0:s}. Plug one in and this goes on."
+msgstr "రంగు మీటర్ ఏదీ ప్లగ్ చేయలేదు: తెర కాంతిని చదివే చిన్న USB పరికరం. ఇవి పనిచేస్తాయి: {0:s}. ఒకటి ప్లగ్ చేయండి, ఇది కొనసాగుతుంది."
+
+msgctxt "#67045"
+msgid "It corrects SDR, and the HDR and Dolby Vision that Hades adapts to this display. Native Dolby Vision stays as it is: there the TV makes the picture."
+msgstr "ఇది SDRను, Hades ఈ డిస్‌ప్లేకు సర్దుబాటు చేసే HDR, Dolby Visionలను సరిచేస్తుంది. స్థానిక Dolby Vision ఉన్నట్లే ఉంటుంది: అక్కడ చిత్రాన్ని టీవీ తయారుచేస్తుంది."
+
+msgctxt "#67046"
+msgid "Put back what there was ({0:s})"
+msgstr "ముందున్నది తిరిగి పెట్టు ({0:s})"
+
+msgctxt "#67047"
+msgid "Something is playing, and it has to stop while the display is measured. You can go on with it afterwards. Stop it?"
+msgstr "ఏదో ప్లే అవుతోంది, డిస్‌ప్లేను కొలుస్తున్నప్పుడు అది ఆగాలి. తర్వాత మీరు కొనసాగించవచ్చు. ఆపాలా?"
+
+msgctxt "#67048"
+msgid "This meter needs some codes"
+msgstr "ఈ మీటర్‌కు కొన్ని కోడ్‌లు కావాలి"
+
+msgctxt "#67049"
+msgid "They come with ArgyllCMS, a free program. Download them now from Debian, which publishes it? It is a download of 7 MB, only this once, and only the codes are kept."
+msgstr "అవి ArgyllCMS అనే ఉచిత ప్రోగ్రామ్‌తో వస్తాయి. దాన్ని ప్రచురించే Debian నుండి ఇప్పుడే డౌన్‌లోడ్ చేయాలా? 7 MB డౌన్‌లోడ్, ఈ ఒక్కసారే, కోడ్‌లు మాత్రమే ఉంచబడతాయి."
+
+msgctxt "#67050"
+msgid "Without the internet, that same file can be given to Hades from its page in a browser."
+msgstr "ఇంటర్నెట్ లేకుండా, అదే ఫైల్‌ను బ్రౌజర్‌లోని Hades పేజీ ద్వారా దానికి ఇవ్వవచ్చు."
+
+msgctxt "#67051"
+msgid "Downloading the codes…"
+msgstr "కోడ్‌లు డౌన్‌లోడ్ అవుతున్నాయి…"
+
+msgctxt "#67052"
+msgid "One moment…"
+msgstr "ఒక్క క్షణం…"
+
+msgctxt "#67053"
+msgid "Cover the meter"
+msgstr "మీటర్‌ను కప్పండి"
+
+msgctxt "#67054"
+msgid "This meter reads its own dark first. Put its cap on, or lay it face down on a table, and go on."
+msgstr "ఈ మీటర్ ముందుగా తన సొంత చీకటిని చదువుతుంది. దాని మూత పెట్టండి, లేదా బల్లపై బోర్లా ఉంచండి, ఆపై కొనసాగించండి."
+
+msgctxt "#67055"
+msgid "Put the meter on the square"
+msgstr "మీటర్‌ను చతురస్రంపై పెట్టండి"
+
+msgctxt "#67056"
+msgid "Hang it over the top of the screen, with its lens flat against the grey square, and leave it still. With a projector, stand it facing the square. Turn the lights down."
+msgstr "దాన్ని తెర పైభాగం మీదుగా వేలాడదీయండి, దాని లెన్స్ బూడిద చతురస్రానికి సమంగా ఆనేలా, కదలకుండా వదలండి. ప్రొజెక్టర్ అయితే, దాన్ని చతురస్రం వైపు తిప్పి నిలబెట్టండి. దీపాల వెలుతురు తగ్గించండి."
+
+msgctxt "#67057"
+msgid "It reads {0:s} cd/m²"
+msgstr "ఇది {0:s} cd/m² చదువుతోంది"
+
+msgctxt "#67058"
+msgid "Its readings agree: you can go on."
+msgstr "దీని రీడింగ్‌లు సరిపోలుతున్నాయి: మీరు కొనసాగించవచ్చు."
+
+msgctxt "#67059"
+msgid "Waiting for its readings to agree…"
+msgstr "రీడింగ్‌లు సరిపోలే వరకు వేచి ఉంది…"
+
+msgctxt "#67060"
+msgid "Check the meter"
+msgstr "మీటర్‌ను తనిఖీ చేయి"
+
+msgctxt "#67061"
+msgid "Measuring. There are only colours on the screen now; any button makes a pause."
+msgstr "కొలుస్తోంది. ఇప్పుడు తెరపై రంగులు మాత్రమే ఉంటాయి; ఏ బటన్ అయినా పాజ్ చేస్తుంది."
+
+msgctxt "#67062"
+msgid "The meter reads this display well"
+msgstr "మీటర్ ఈ డిస్‌ప్లేను బాగా చదువుతుంది"
+
+msgctxt "#67063"
+msgid "Its readings repeat to within {0:s} %."
+msgstr "దీని రీడింగ్‌లు {0:s} % లోపల పునరావృతమవుతున్నాయి."
+
+msgctxt "#67064"
+msgid "The room is dark enough."
+msgstr "గది తగినంత చీకటిగా ఉంది."
+
+msgctxt "#67065"
+msgid "Some light of the room, or of the display itself, is in its black ({0:s} cd/m²). With less light in the room the dark tones come out better."
+msgstr "గది కాంతి, లేదా డిస్‌ప్లే సొంత కాంతి కొంత దాని నలుపులో ఉంది ({0:s} cd/m²). గదిలో కాంతి తక్కువైతే ముదురు టోన్‌లు బాగా వస్తాయి."
+
+msgctxt "#67066"
+msgid "What kind of display is it?"
+msgstr "ఇది ఎలాంటి డిస్‌ప్లే?"
+
+msgctxt "#67067"
+msgid "Each kind makes its light in its own way, and the meter reads better when it knows. It is on the box, or on the page of the shop."
+msgstr "ప్రతి రకం తన పద్ధతిలో కాంతిని తయారుచేస్తుంది, అది తెలిస్తే మీటర్ బాగా చదువుతుంది. అది పెట్టెపై, లేదా దుకాణం పేజీలో ఉంటుంది."
+
+msgctxt "#67068"
+msgid "LED or LCD TV (the usual kind, neither QLED nor OLED)"
+msgstr "LED లేదా LCD టీవీ (మామూలు రకం, QLED కాదు, OLED కాదు)"
+
+msgctxt "#67069"
+msgid "Wide-colour LED or LCD (its box says wide colour, or DCI-P3)"
+msgstr "విస్తృత-రంగు LED లేదా LCD (దాని పెట్టెపై wide colour, లేదా DCI-P3 అని ఉంటుంది)"
+
+msgctxt "#67070"
+msgid "QLED or quantum dots (QNED, ULED, NanoCell)"
+msgstr "QLED లేదా క్వాంటమ్ డాట్‌లు (QNED, ULED, NanoCell)"
+
+msgctxt "#67071"
+msgid "Wide-colour monitor (its box says GB-LED)"
+msgstr "విస్తృత-రంగు మానిటర్ (దాని పెట్టెపై GB-LED అని ఉంటుంది)"
+
+msgctxt "#67072"
+msgid "Older LCD with a lamp (CCFL)"
+msgstr "దీపం ఉన్న పాత LCD (CCFL)"
+
+msgctxt "#67073"
+msgid "Mini-LED (Neo QLED, QD-Mini LED)"
+msgstr "Mini-LED (Neo QLED, QD-Mini LED)"
+
+msgctxt "#67074"
+msgid "OLED (LG, Sony, Panasonic, Philips)"
+msgstr "OLED (LG, Sony, Panasonic, Philips)"
+
+msgctxt "#67075"
+msgid "QD-OLED (Samsung, Sony, and many monitors)"
+msgstr "QD-OLED (Samsung, Sony, అనేక మానిటర్‌లు)"
+
+msgctxt "#67076"
+msgid "Laser of three colours (projector or TV: RGB, Triple Laser)"
+msgstr "మూడు రంగుల లేజర్ (ప్రొజెక్టర్ లేదా టీవీ: RGB, Triple Laser)"
+
+msgctxt "#67077"
+msgid "Laser and phosphor projector (the usual laser, a blue one)"
+msgstr "లేజర్, ఫాస్ఫర్ ప్రొజెక్టర్ (మామూలు లేజర్, నీలం రంగుది)"
+
+msgctxt "#67078"
+msgid "Projector with a lamp or LEDs"
+msgstr "దీపం లేదా LEDలు ఉన్న ప్రొజెక్టర్"
+
+msgctxt "#67079"
+msgid "I do not know"
+msgstr "నాకు తెలియదు"
+
+msgctxt "#67080"
+msgid "It goes on just the same. The colours may come out a little less exact."
+msgstr "ఇది అలాగే కొనసాగుతుంది. రంగులు కొంచెం తక్కువ ఖచ్చితంగా రావచ్చు."
+
+msgctxt "#67081"
+msgid "Your own file"
+msgstr "మీ సొంత ఫైల్"
+
+msgctxt "#67082"
+msgid "What shall we measure?"
+msgstr "ఏమి కొలుద్దాం?"
+
+msgctxt "#67083"
+msgid "Most of TV, and films in HD."
+msgstr "చాలా టీవీ కార్యక్రమాలు, HD సినిమాలు."
+
+msgctxt "#67084"
+msgid "HDR10, HLG and Dolby Vision, where Hades adapts them to this display."
+msgstr "HDR10, HLG, Dolby Vision, Hades వాటిని ఈ డిస్‌ప్లేకు సర్దుబాటు చేసే చోట."
+
+msgctxt "#67085"
+msgid "With your settings SDR goes out inside HDR, so it is corrected with HDR."
+msgstr "మీ అమరికలతో SDR HDR లోపల వెళ్తుంది, కాబట్టి దాన్ని HDRతో సరిచేస్తారు."
+
+msgctxt "#67086"
+msgid "Now this display does not say that it takes HDR. On many TVs it is turned on in the settings of its HDMI input."
+msgstr "ఇప్పుడు ఈ డిస్‌ప్లే HDR తీసుకుంటానని చెప్పడం లేదు. చాలా టీవీల్లో దాని HDMI ఇన్‌పుట్ అమరికల్లో దాన్ని ఆన్ చేస్తారు."
+
+msgctxt "#67087"
+msgid "With this graphics card the picture goes out in a way that cannot be corrected."
+msgstr "ఈ గ్రాఫిక్స్ కార్డ్‌తో చిత్రం సరిచేయలేని విధంగా వెళ్తుంది."
+
+msgctxt "#67088"
+msgid "The TV's own picture mode"
+msgstr "టీవీ సొంత చిత్ర మోడ్"
+
+msgctxt "#67089"
+msgid "Choose in the TV the picture mode that you watch films with, usually Cinema or Filmmaker, and turn off what changes the brightness by itself. The correction is made for that mode: if you change it, measure again."
+msgstr "మీరు సినిమాలు చూసే చిత్ర మోడ్‌ను టీవీలో ఎంచుకోండి, సాధారణంగా Cinema లేదా Filmmaker, ప్రకాశాన్ని దానంతట అదే మార్చేవాటిని ఆఫ్ చేయండి. దిద్దుబాటు ఆ మోడ్ కోసమే తయారవుతుంది: మోడ్ మారిస్తే, మళ్లీ కొలవండి."
+
+msgctxt "#67090"
+msgid "How much?"
+msgstr "ఎంత వరకు?"
+
+msgctxt "#67091"
+msgid "About {0:s} min."
+msgstr "సుమారు {0:s} నిమి."
+
+msgctxt "#67092"
+msgid "Only measure"
+msgstr "కొలవడం మాత్రమే"
+
+msgctxt "#67093"
+msgid "Writes down the real brightness, black and colours of your display. It corrects nothing."
+msgstr "మీ డిస్‌ప్లే నిజమైన ప్రకాశం, నలుపు, రంగులను రాసుకుంటుంది. ఏమీ సరిచేయదు."
+
+msgctxt "#67094"
+msgid "Measure and correct the greys"
+msgstr "గ్రేలను కొలిచి సరిచేయి"
+
+msgctxt "#67095"
+msgid "Whites and greys lose their tint, and shadows and lights go where they should."
+msgstr "తెలుపులు, గ్రేలు తమ టింట్‌ను కోల్పోతాయి, నీడలు, కాంతులు ఉండాల్సిన చోటికి వెళ్తాయి."
+
+msgctxt "#67096"
+msgid "All of it"
+msgstr "అన్నీ"
+
+msgctxt "#67097"
+msgid "The greys, and the colours too."
+msgstr "గ్రేలతో పాటు రంగులు కూడా."
+
+msgctxt "#67098"
+msgid "Colours that are measured"
+msgstr "కొలిచే రంగులు"
+
+msgctxt "#67099"
+msgid "Size of the square"
+msgstr "చతురస్రం పరిమాణం"
+
+msgctxt "#67100"
+msgid "Dolby Vision for 3D films shown in 2D"
+msgstr "2Dలో చూపే 3D సినిమాలకు Dolby Vision"
+
+msgctxt "#67101"
+msgid "Some 3D films are made in Dolby Vision, those for the Vision Pro for example. When one of them plays in 2D, LibreELEC Hades sends it as HDR10, rebuilt with its Dolby Vision, or as HLG where the film is made over HLG. With this on, it goes out as Dolby Vision, as any other film does. When you turn this on, a test pattern plays for a few seconds and you are asked whether you see it well. If the screen stays dark, do nothing: everything goes back by itself and this stays off. Your Yes is kept for this display only. In 3D nothing changes. It has not been tried on a real display yet."
+msgstr "కొన్ని 3D సినిమాలు Dolby Visionలో తయారవుతాయి, ఉదా. Vision Pro కోసం చేసినవి. వాటిలో ఒకటి 2Dలో ప్లే అయినప్పుడు, LibreELEC Hades దాన్ని దాని Dolby Visionతో తిరిగి నిర్మించి HDR10గా, లేదా సినిమా HLG ఆధారంగా చేసిన చోట HLGగా పంపుతుంది. ఇది ఆన్‌లో ఉంటే, మిగతా సినిమాల్లాగే Dolby Visionగా వెళ్తుంది. మీరు దీన్ని ఆన్ చేసినప్పుడు, కొన్ని సెకన్ల పాటు పరీక్షా నమూనా ప్లే అవుతుంది, అది మీకు బాగా కనిపిస్తోందా అని అడుగుతుంది. తెర చీకటిగానే ఉంటే ఏమీ చేయకండి: అంతా దానంతట అదే వెనక్కి వెళ్తుంది, ఇది ఆఫ్‌లోనే ఉంటుంది. మీ అవును ఈ డిస్‌ప్లేకు మాత్రమే గుర్తుంచుకోబడుతుంది. 3Dలో ఏమీ మారదు. దీన్ని ఇంకా నిజమైన డిస్‌ప్లేలో ప్రయత్నించలేదు."
+
+msgctxt "#67102"
+msgid "A test pattern will play for a few seconds in Dolby Vision, coded as these films are.[CR][CR]If you see it with its colours right, choose Yes when asked. If the screen stays dark or the colours look wrong, do nothing: everything goes back by itself."
+msgstr "ఈ సినిమాలు కోడ్ చేసిన విధంగానే, Dolby Visionలో పరీక్షా నమూనా కొన్ని సెకన్లు ప్లే అవుతుంది.[CR][CR]దాని రంగులు సరిగ్గా కనిపిస్తే, అడిగినప్పుడు అవును ఎంచుకోండి. తెర చీకటిగానే ఉంటే లేదా రంగులు తప్పుగా కనిపిస్తే, ఏమీ చేయకండి: అంతా దానంతట అదే వెనక్కి వెళ్తుంది."
+
+msgctxt "#67103"
+msgid "Do you see the test pattern, with its colours right? If your TV shows the kind of signal, it should say Dolby Vision.[CR]Yes sends 3D films shown in 2D as Dolby Vision to this display. Without an answer, everything goes back in 15 seconds."
+msgstr "మీకు పరీక్షా నమూనా దాని సరైన రంగులతో కనిపిస్తోందా? మీ టీవీ సిగ్నల్ రకాన్ని చూపిస్తే, అది Dolby Vision అని ఉండాలి.[CR]అవును అంటే, 2Dలో చూపే 3D సినిమాలు ఈ డిస్‌ప్లేకు Dolby Visionగా వెళ్తాయి. సమాధానం లేకపోతే, 15 సెకన్లలో అంతా వెనక్కి వెళ్తుంది."
+
+msgctxt "#67104"
+msgid "3D films shown in 2D go out as Dolby Vision to this display"
+msgstr "2Dలో చూపే 3D సినిమాలు ఈ డిస్‌ప్లేకు Dolby Visionగా వెళ్తాయి"
+
+msgctxt "#67105"
+msgid "This input of the TV is not offering Dolby Vision now, or native Dolby Vision output is off. On many TVs it comes back when the input leaves its game mode. Then turn this on again. Until then these films go out as before."
+msgstr "ఈ టీవీ ఇన్‌పుట్ ఇప్పుడు Dolby Visionను అందించడం లేదు, లేదా స్థానిక Dolby Vision అవుట్‌పుట్ ఆఫ్‌లో ఉంది. చాలా టీవీల్లో ఇన్‌పుట్ గేమ్ మోడ్ నుండి బయటకు వచ్చినప్పుడు అది తిరిగి వస్తుంది. అప్పుడు దీన్ని మళ్లీ ఆన్ చేయండి. అప్పటి వరకు ఈ సినిమాలు మునుపటిలాగే వెళ్తాయి."
+
+msgctxt "#67106"
+msgid "The data that this Dolby Vision video makes its colours with is missing from this part of the file. The colours are approximate until it comes back."
+msgstr "ఈ Dolby Vision వీడియో తన రంగులను తయారుచేసే డేటా ఫైల్‌లోని ఈ భాగంలో లేదు. అది తిరిగి వచ్చే వరకు రంగులు సుమారుగా ఉంటాయి."
+
+msgctxt "#67107"
+msgid "\"Dolby Vision for 3D films shown in 2D\" is off"
+msgstr "\"2Dలో చూపే 3D సినిమాలకు Dolby Vision\" ఆఫ్‌లో ఉంది"
+
+msgctxt "#67108"
+msgid "this part of the file has no Dolby Vision data"
+msgstr "ఫైల్‌లోని ఈ భాగంలో Dolby Vision డేటా లేదు"
+
+msgctxt "#67150"
+msgid "Ready to measure"
+msgstr "కొలవడానికి సిద్ధం"
+
+msgctxt "#67151"
+msgid "There will be only colours on the screen. Leave the meter where it is and the room dark. Any button makes a pause, and nothing changes until you keep the result."
+msgstr "తెరపై రంగులు మాత్రమే ఉంటాయి. మీటర్‌ను ఉన్నచోటే, గదిని చీకటిగా ఉంచండి. ఏ బటన్ అయినా పాజ్ చేస్తుంది, మీరు ఫలితాన్ని ఉంచే వరకు ఏమీ మారదు."
+
+msgctxt "#67152"
+msgid "Pause"
+msgstr "పాజ్"
+
+msgctxt "#67153"
+msgid "About {0:s} min left. Nothing has changed."
+msgstr "సుమారు {0:s} నిమి మిగిలింది. ఏమీ మారలేదు."
+
+msgctxt "#67154"
+msgid "Nothing has changed."
+msgstr "ఏమీ మారలేదు."
+
+msgctxt "#67155"
+msgid "Stop measuring"
+msgstr "కొలవడం ఆపు"
+
+msgctxt "#67156"
+msgid "Plug the meter in again"
+msgstr "మీటర్‌ను మళ్లీ ప్లగ్ చేయండి"
+
+msgctxt "#67157"
+msgid "It goes on where it was: nothing of what was read is lost."
+msgstr "ఉన్న చోట నుండే కొనసాగుతుంది: చదివినదేదీ పోదు."
+
+msgctxt "#67158"
+msgid "This is another meter. Plug in the one that it began with."
+msgstr "ఇది మరో మీటర్. మొదలుపెట్టినదాన్నే ప్లగ్ చేయండి."
+
+msgctxt "#67159"
+msgid "It is better with the correction"
+msgstr "దిద్దుబాటుతో ఇది మెరుగ్గా ఉంది"
+
+msgctxt "#67160"
+msgid "This display was right already"
+msgstr "ఈ డిస్‌ప్లే ఇప్పటికే సరిగ్గా ఉంది"
+
+msgctxt "#67161"
+msgid "No correction made it better, so there is none."
+msgstr "ఏ దిద్దుబాటూ దీన్ని మెరుగుపరచలేదు, కాబట్టి ఏదీ లేదు."
+
+msgctxt "#67162"
+msgid "This is what your display gives"
+msgstr "మీ డిస్‌ప్లే ఇచ్చేది ఇది"
+
+msgctxt "#67163"
+msgid "Colours: how far off they are"
+msgstr "రంగులు: ఎంత తేడాగా ఉన్నాయి"
+
+msgctxt "#67164"
+msgid "Greys: how far off they are"
+msgstr "గ్రేలు: ఎంత తేడాగా ఉన్నాయి"
+
+msgctxt "#67165"
+msgid "Around 1, the eye hardly sees the difference; the lower the better."
+msgstr "సుమారు 1 వద్ద కన్ను తేడాను దాదాపు చూడలేదు; ఎంత తక్కువైతే అంత మంచిది."
+
+msgctxt "#67166"
+msgid "Its brightest white"
+msgstr "దాని అత్యంత ప్రకాశవంతమైన తెలుపు"
+
+msgctxt "#67167"
+msgid "See it, half and half"
+msgstr "సగం సగంగా చూడు"
+
+msgctxt "#67168"
+msgid "Leave it as it was"
+msgstr "ఉన్నట్లే వదిలేయి"
+
+msgctxt "#67169"
+msgid "Save a report"
+msgstr "నివేదికను భద్రపరచు"
+
+msgctxt "#67170"
+msgid "Saved as {0:s}, with the other files of calibration."
+msgstr "క్రమాంకనం ఇతర ఫైళ్లతో పాటు {0:s}గా భద్రపరచబడింది."
+
+msgctxt "#67171"
+msgid "Let Hades adapt HDR to this display"
+msgstr "HDRను ఈ డిస్‌ప్లేకు సర్దుబాటు చేయడానికి Hadesను అనుమతించు"
+
+msgctxt "#67172"
+msgid "With what was measured. Turned off, the display does it in its own way."
+msgstr "కొలిచినదానితో. ఆఫ్ చేస్తే, డిస్‌ప్లే తన పద్ధతిలో చేస్తుంది."
+
+msgctxt "#67173"
+msgid "Left: as it was. Right: corrected."
+msgstr "ఎడమ: ముందున్నట్లు. కుడి: సరిచేసినది."
+
+msgctxt "#67174"
+msgid "Another colour"
+msgstr "మరో రంగు"
+
+msgctxt "#67175"
+msgid "Saved"
+msgstr "భద్రపరచబడింది"
+
+msgctxt "#67176"
+msgid "This display is corrected from now on, with the picture mode that it has. What you had set by hand for it waits, and comes back if you undo this."
+msgstr "ఇప్పటి నుండి ఈ డిస్‌ప్లే, దానికి ఉన్న చిత్ర మోడ్‌తో సరిచేయబడుతుంది. మీరు దీనికోసం చేత్తో సెట్ చేసినది వేచి ఉంటుంది, దీన్ని రద్దు చేస్తే తిరిగి వస్తుంది."
+
+msgctxt "#67177"
+msgid "What your display gives is written down in Your display, by hand."
+msgstr "మీ డిస్‌ప్లే ఇచ్చేది 'మీ డిస్‌ప్లే, చేత్తో'లో రాయబడింది."
+
+msgctxt "#67178"
+msgid "As it was before"
+msgstr "మునుపటిలాగే"
+
+msgctxt "#67179"
+msgid "The picture is the one that there was before the calibration."
+msgstr "క్రమాంకనానికి ముందు ఉన్న చిత్రమే ఇది."
+
+msgctxt "#67180"
+msgid "It stopped here"
+msgstr "ఇక్కడ ఆగింది"
+
+msgctxt "#67181"
+msgid "The meter does not see the screen change. Check that its lens is against the square, with nothing in between."
+msgstr "తెర మారడం మీటర్‌కు కనిపించడం లేదు. దాని లెన్స్ చతురస్రానికి ఆని, మధ్యలో ఏమీ లేకుండా ఉందో తనిఖీ చేయండి."
+
+msgctxt "#67182"
+msgid "The readings of one same colour do not repeat. Leave the meter still, and turn off in the TV what changes the brightness by itself."
+msgstr "ఒకే రంగు రీడింగ్‌లు పునరావృతం కావడం లేదు. మీటర్‌ను కదలకుండా ఉంచండి, ప్రకాశాన్ని దానంతట అదే మార్చేవాటిని టీవీలో ఆఫ్ చేయండి."
+
+msgctxt "#67183"
+msgid "There is light where the screen is black. Turn the lights down, and put the meter flat against the screen."
+msgstr "తెర నల్లగా ఉన్న చోట కాంతి ఉంది. దీపాల వెలుతురు తగ్గించి, మీటర్‌ను తెరకు సమంగా ఆనించండి."
+
+msgctxt "#67184"
+msgid "The light changed on the way: the meter moved, or the brightness of the display did. Put the meter back in its place and try again."
+msgstr "మధ్యలో కాంతి మారింది: మీటర్ కదిలింది, లేదా డిస్‌ప్లే ప్రకాశం మారింది. మీటర్‌ను దాని చోటులో తిరిగి పెట్టి మళ్లీ ప్రయత్నించండి."
+
+msgctxt "#67185"
+msgid "The display changes the picture by itself. Turn off in the TV its dynamic contrast and its colour enhancers, and try again."
+msgstr "డిస్‌ప్లే దానంతట అదే చిత్రాన్ని మారుస్తోంది. టీవీలో దాని డైనమిక్ కాంట్రాస్ట్, రంగు మెరుగుదలలను ఆఫ్ చేసి మళ్లీ ప్రయత్నించండి."
+
+msgctxt "#67186"
+msgid "The colours could not be shown on the screen. Try again; if it is the same, start the computer again."
+msgstr "తెరపై రంగులను చూపలేకపోయింది. మళ్లీ ప్రయత్నించండి; అలాగే ఉంటే, కంప్యూటర్‌ను మళ్లీ ప్రారంభించండి."
+
+msgctxt "#67187"
+msgid "The meter does not answer. Unplug it, plug it in again and try once more, in another USB port if you can."
+msgstr "మీటర్ స్పందించడం లేదు. దాన్ని తీసి, మళ్లీ ప్లగ్ చేసి, వీలైతే మరో USB పోర్ట్‌లో మరోసారి ప్రయత్నించండి."
+
+msgctxt "#67188"
+msgid "Hades does not know the code that this meter asks for. Any other of the meters that it knows will do, and nothing of your display has changed."
+msgstr "ఈ మీటర్ అడిగే కోడ్ Hadesకు తెలియదు. దానికి తెలిసిన మరే మీటర్ అయినా సరిపోతుంది, మీ డిస్‌ప్లేలో ఏమీ మారలేదు."
+
+msgctxt "#67189"
+msgid "Some light still gets to the lens. Cover it whole and try again."
+msgstr "ఇంకా కొంత కాంతి లెన్స్‌కు చేరుతోంది. దాన్ని పూర్తిగా కప్పి మళ్లీ ప్రయత్నించండి."
+
+msgctxt "#67190"
+msgid "The white cover of the meter is over its lens. Turn it aside and try again."
+msgstr "మీటర్ తెల్లని మూత దాని లెన్స్‌పై ఉంది. దాన్ని పక్కకు తిప్పి మళ్లీ ప్రయత్నించండి."
+
+msgctxt "#67191"
+msgid "There is more light than this meter can read. Lower the brightness of the display, or choose a smaller square in Advanced."
+msgstr "ఈ మీటర్ చదవగలిగేదానికంటే ఎక్కువ కాంతి ఉంది. డిస్‌ప్లే ప్రకాశం తగ్గించండి, లేదా అధునాతనలో చిన్న చతురస్రం ఎంచుకోండి."
+
+msgctxt "#67192"
+msgid "That file does not go with this meter. Choose another one, or the kind of your display."
+msgstr "ఆ ఫైల్ ఈ మీటర్‌కు సరిపోదు. మరొకటి, లేదా మీ డిస్‌ప్లే రకాన్ని ఎంచుకోండి."
+
+msgctxt "#67193"
+msgid "It could not be written. The picture is still the one that was there. Check that there is free space, and try again."
+msgstr "దాన్ని రాయలేకపోయింది. చిత్రం ముందున్నదే. ఖాళీ స్థలం ఉందో తనిఖీ చేసి మళ్లీ ప్రయత్నించండి."
+
+msgctxt "#67194"
+msgid "The file could not be downloaded. Check that there is internet and try again, or give it to Hades from its page in a browser."
+msgstr "ఫైల్‌ను డౌన్‌లోడ్ చేయలేకపోయింది. ఇంటర్నెట్ ఉందో తనిఖీ చేసి మళ్లీ ప్రయత్నించండి, లేదా బ్రౌజర్‌లోని Hades పేజీ ద్వారా దానికి ఇవ్వండి."
+
+msgctxt "#67195"
+msgid "What came is not the file that it should be, so nothing of it was used. Try again later."
+msgstr "వచ్చినది ఉండాల్సిన ఫైల్ కాదు, కాబట్టి దానిలో ఏదీ వాడలేదు. తర్వాత మళ్లీ ప్రయత్నించండి."
+
+msgctxt "#67196"
+msgid "Calibrate your display with it in {0:s}"
+msgstr "{0:s}లో దీనితో మీ డిస్‌ప్లేను క్రమాంకనం చేయండి"
+
+msgctxt "#67197"
+msgid "Remove the codes of the meters"
+msgstr "మీటర్‌ల కోడ్‌లను తీసివేయి"
+
+msgctxt "#67198"
+msgid "They are only on this computer, and can be downloaded again."
+msgstr "అవి ఈ కంప్యూటర్‌లో మాత్రమే ఉన్నాయి, మళ్లీ డౌన్‌లోడ్ చేయవచ్చు."
+
+msgctxt "#67199"
+msgid "It takes longer than others, and its brightness is a little less exact."
+msgstr "ఇది ఇతరాల కంటే ఎక్కువ సమయం తీసుకుంటుంది, దీని ప్రకాశం కొంచెం తక్కువ ఖచ్చితం."
+
+msgctxt "#67200"
+msgid "Light"
+msgstr "కాంతి"
+
+msgctxt "#67201"
+msgid "Waveform"
+msgstr "వేవ్‌ఫార్మ్"
+
+msgctxt "#67202"
+msgid "Colours"
+msgstr "రంగులు"
+
+msgctxt "#67203"
+msgid "Film"
+msgstr "సినిమా"
+
+msgctxt "#67204"
+msgid "All"
+msgstr "అన్నీ"
+
+msgctxt "#67205"
+msgid "The light of this scene"
+msgstr "ఈ సన్నివేశ కాంతి"
+
+msgctxt "#67206"
+msgid "The light, by areas"
+msgstr "ప్రాంతాల వారీగా కాంతి"
+
+msgctxt "#67207"
+msgid "From left to right, as the picture. Higher is brighter."
+msgstr "చిత్రంలోలా ఎడమ నుండి కుడికి. పైకి వెళ్తే ఎక్కువ ప్రకాశం."
+
+msgctxt "#67208"
+msgid "The colours of this scene"
+msgstr "ఈ సన్నివేశ రంగులు"
+
+msgctxt "#67209"
+msgid "The light of the whole film"
+msgstr "సినిమా మొత్తం కాంతి"
+
+msgctxt "#67210"
+msgid "In the film"
+msgstr "సినిమాలో"
+
+msgctxt "#67211"
+msgid "On your screen"
+msgstr "మీ తెరపై"
+
+msgctxt "#67212"
+msgid "Brightest"
+msgstr "అత్యంత ప్రకాశం"
+
+msgctxt "#67213"
+msgid "Average"
+msgstr "సగటు"
+
+msgctxt "#67214"
+msgid "Your screen reaches here"
+msgstr "మీ తెర ఇక్కడి వరకు చేరుతుంది"
+
+msgctxt "#67215"
+msgid "At the limit: {0} % of the picture"
+msgstr "పరిమితి వద్ద: చిత్రంలో {0} %"
+
+msgctxt "#67216"
+msgid "{0} % loses detail"
+msgstr "{0} % వివరాలు పోతాయి"
+
+msgctxt "#67217"
+msgid "Hades lowers what is above {0}. The rest goes out as in the film."
+msgstr "Hades {0} పైన ఉన్నదాన్ని తగ్గిస్తుంది. మిగతాది సినిమాలోలానే వెళ్తుంది."
+
+msgctxt "#67218"
+msgid "It goes out as in the film."
+msgstr "సినిమాలోలానే వెళ్తుంది."
+
+msgctxt "#67219"
+msgid "Hades lowers all of the light."
+msgstr "Hades మొత్తం కాంతిని తగ్గిస్తుంది."
+
+msgctxt "#67220"
+msgid "Hades raises all of the light."
+msgstr "Hades మొత్తం కాంతిని పెంచుతుంది."
+
+msgctxt "#67221"
+msgid "Hades raises what is below {0}. The rest goes out as in the film."
+msgstr "Hades {0} కింద ఉన్నదాన్ని పెంచుతుంది. మిగతాది సినిమాలోలానే వెళ్తుంది."
+
+msgctxt "#67222"
+msgid "Hades lowers what is below {0}. The rest goes out as in the film."
+msgstr "Hades {0} కింద ఉన్నదాన్ని తగ్గిస్తుంది. మిగతాది సినిమాలోలానే వెళ్తుంది."
+
+msgctxt "#67223"
+msgid "Hades raises what is above {0}. The rest goes out as in the film."
+msgstr "Hades {0} పైన ఉన్నదాన్ని పెంచుతుంది. మిగతాది సినిమాలోలానే వెళ్తుంది."
+
+msgctxt "#67224"
+msgid "Hades raises some of the light and lowers some."
+msgstr "Hades కొంత కాంతిని పెంచి, కొంతను తగ్గిస్తుంది."
+
+msgctxt "#67225"
+msgid "Dolby Vision: your TV adapts the light. This is the film, as it is sent to it."
+msgstr "Dolby Vision: కాంతిని మీ టీవీ సర్దుబాటు చేస్తుంది. ఇది దానికి పంపినట్లుగా సినిమా."
+
+msgctxt "#67226"
+msgid "This is the light that goes out. That of the film cannot be measured in this video."
+msgstr "బయటకు వెళ్లే కాంతి ఇది. ఈ వీడియోలో సినిమా కాంతిని కొలవలేము."
+
+msgctxt "#67227"
+msgid "The whole film, as far as you have seen it"
+msgstr "మీరు చూసినంత వరకు, సినిమా మొత్తం"
+
+msgctxt "#67228"
+msgid "not seen yet"
+msgstr "ఇంకా చూడలేదు"
+
+msgctxt "#67229"
+msgid "Shadows {0} %  ·  Midtones {1} %  ·  Highlights {2} %"
+msgstr "నీడలు {0} %  ·  మధ్య టోన్‌లు {1} %  ·  హైలైట్‌లు {2} %"
+
+msgctxt "#67230"
+msgid "Shadows below {0}, highlights above {1}"
+msgstr "{0} కంటే కింద నీడలు, {1} కంటే పైన హైలైట్‌లు"
+
+msgctxt "#67231"
+msgid "Each point is a colour of the picture. A screen can show those inside its triangle."
+msgstr "ప్రతి బిందువు చిత్రంలోని ఒక రంగు. తెర దాని త్రిభుజం లోపలివాటిని చూపగలదు."
+
+msgctxt "#67232"
+msgid "Inside {0}: {1} %"
+msgstr "{0} లోపల: {1} %"
+
+msgctxt "#67233"
+msgid "Left, right: view  ·  Up, down: size  ·  OK: mark the limits  ·  Back: close"
+msgstr "ఎడమ, కుడి: వ్యూ  ·  పైకి, కిందకు: పరిమాణం  ·  OK: పరిమితులు గుర్తించు  ·  వెనుకకు: మూసివేయి"
+
+msgctxt "#67234"
+msgid "without the profile: {0}"
+msgstr "ప్రొఫైల్ లేకుండా: {0}"
+
+msgctxt "#67235"
+msgid "It goes out as in the film. Your TV adapts by itself what is above {0}."
+msgstr "సినిమాలోలానే వెళ్తుంది. {0} పైన ఉన్నదాన్ని మీ టీవీ స్వయంగా సర్దుబాటు చేస్తుంది."
+
+msgctxt "#67236"
+msgid "95, 99 and 99.9 % of the picture below:"
+msgstr "చిత్రంలో 95, 99, 99.9 % దీని కింద:"
+
+msgctxt "#67237"
+msgid "Scene with L3 applied"
+msgstr "L3 వర్తింపజేసిన సన్నివేశం"
+
+msgctxt "#67238"
+msgid "Red"
+msgstr "ఎరుపు"
+
+msgctxt "#67239"
+msgid "Green"
+msgstr "ఆకుపచ్చ"
+
+msgctxt "#67240"
+msgid "Blue"
+msgstr "నీలం"
+
+msgctxt "#67241"
+msgid "Analyser: corner when small"
+msgstr "అనలైజర్: చిన్నగా ఉన్నప్పుడు మూల"
+
+msgctxt "#67242"
+msgid "Where the video analyser goes when it is small. The key \"down\" moves it to the next corner too."
+msgstr "వీడియో అనలైజర్ చిన్నగా ఉన్నప్పుడు ఎక్కడ ఉంటుందో. \"కిందకు\" కీ కూడా దాన్ని తర్వాతి మూలకు జరుపుతుంది."
+
+msgctxt "#67243"
+msgid "Analyser: scale of the light"
+msgstr "అనలైజర్: కాంతి స్కేల్"
+
+msgctxt "#67244"
+msgid "How far the graphs of the video analyser go. As the scene: up to what the scene has, so that a dark one is seen large too; it grows at once and shrinks slowly. Always whole: up to 10,000 nits, to compare one scene with another. An SDR video always goes from 0 to 100 %."
+msgstr "వీడియో అనలైజర్ గ్రాఫ్‌లు ఎంత దూరం వెళ్తాయో. సన్నివేశం ప్రకారం: సన్నివేశంలో ఉన్నంత వరకు, కాబట్టి చీకటిది కూడా పెద్దగా కనిపిస్తుంది; అది వెంటనే పెరిగి నెమ్మదిగా తగ్గుతుంది. ఎప్పుడూ పూర్తిగా: ఒక సన్నివేశాన్ని మరొకదానితో పోల్చడానికి 10,000 నిట్‌ల వరకు. SDR వీడియో ఎప్పుడూ 0 నుండి 100 % వరకే ఉంటుంది."
+
+msgctxt "#67245"
+msgid "As the scene"
+msgstr "సన్నివేశం ప్రకారం"
+
+msgctxt "#67246"
+msgid "Always whole"
+msgstr "ఎప్పుడూ పూర్తిగా"
+
+msgctxt "#67247"
+msgid "100 % of your screen"
+msgstr "మీ తెరలో 100 %"
+
+msgctxt "#67248"
+msgid "Sent to your TV"
+msgstr "మీ టీవీకి పంపినది"
+
+msgctxt "#67249"
+msgid "Shows, over the video that plays, the light of the film and that of your screen: where each brightness goes, how it is spread over the picture, its colours and how the light of the whole film has been so far. Left and right change the view, up and down the size, OK marks where the picture is at a limit, and Back closes it. It is opened with Shift+V on a keyboard, with its button in the bar of the video in Estuary and LibreELEC Hades, or from the player information (key O), which offers it even with this off. It never changes the picture nor the Dolby Vision signal, and it stops by itself where it would cost frames. Closed, it does nothing."
+msgstr "ప్లే అవుతున్న వీడియోపై, సినిమా కాంతిని, మీ తెర కాంతిని చూపిస్తుంది: ప్రతి ప్రకాశం ఎక్కడికి వెళ్తుంది, చిత్రంలో ఎలా విస్తరించి ఉంది, దాని రంగులు, సినిమా మొత్తం కాంతి ఇప్పటి వరకు ఎలా ఉంది. ఎడమ, కుడి వ్యూ మారుస్తాయి, పైకి, కిందకు పరిమాణం, OK చిత్రం పరిమితి వద్ద ఉన్న చోటును గుర్తిస్తుంది, వెనుకకు మూస్తుంది. కీబోర్డ్‌లో Shift+Vతో, Estuary, LibreELEC Hadesలలో వీడియో బార్‌లోని దాని బటన్‌తో, లేదా ప్లేయర్ సమాచారం (O కీ) నుండి తెరుస్తారు; ఇది ఆఫ్‌లో ఉన్నా అది దీన్ని అందిస్తుంది. ఇది చిత్రాన్ని గానీ Dolby Vision సిగ్నల్‌ను గానీ ఎప్పుడూ మార్చదు, ఫ్రేమ్‌లు పోయే చోట దానంతట అదే ఆగిపోతుంది. మూసి ఉంటే ఏమీ చేయదు."
+
+msgctxt "#67250"
+msgid "Hades lowers some of the light."
+msgstr "Hades కొంత కాంతిని తగ్గిస్తుంది."
+
+msgctxt "#67251"
+msgid "Hades raises some of the light."
+msgstr "Hades కొంత కాంతిని పెంచుతుంది."
+
+msgctxt "#67280"
+msgid "Measure your display with a colour meter, correct it with a 3D LUT or by hand, see test patterns, adjust films to your taste, and tell Hades the shape of your screen."
+msgstr "రంగు మీటర్‌తో మీ డిస్‌ప్లేను కొలవండి, 3D LUTతో లేదా చేత్తో సరిచేయండి, పరీక్షా నమూనాలు చూడండి, సినిమాలను మీ అభిరుచికి సర్దుబాటు చేయండి, మీ తెర ఆకారాన్ని Hadesకు చెప్పండి."
+
+msgctxt "#67281"
+msgid "What this meter corrects"
+msgstr "ఈ మీటర్ ఏమి సరిచేస్తుంది"
+
+msgctxt "#67282"
+msgid "It sees whether all the greys have the same tint, and how bright each one is: that is what it corrects. Which white and which colours your display has, it cannot say: the white hardly changes, and the colours stay as they are."
+msgstr "ఇది అన్ని గ్రేలకు ఒకే టింట్ ఉందా, ఒక్కొక్కటి ఎంత ప్రకాశవంతంగా ఉందో చూస్తుంది: అదే ఇది సరిచేసేది. మీ డిస్‌ప్లేకు ఏ తెలుపు, ఏ రంగులు ఉన్నాయో ఇది చెప్పలేదు: తెలుపు దాదాపు మారదు, రంగులు ఉన్నట్లే ఉంటాయి."
+
+msgctxt "#67283"
+msgid "With a correction file (.ccmx) made for this meter and a display like yours, it corrects all of it. You can give it to Hades from its page in a browser."
+msgstr "ఈ మీటర్‌కు, మీవంటి డిస్‌ప్లేకు తయారుచేసిన దిద్దుబాటు ఫైల్ (.ccmx)తో, ఇది అన్నీ సరిచేస్తుంది. దాన్ని బ్రౌజర్‌లోని Hades పేజీ ద్వారా దానికి ఇవ్వవచ్చు."
+
+msgctxt "#67284"
+msgid "It corrects greys and brightness, and takes longer than others."
+msgstr "ఇది గ్రేలను, ప్రకాశాన్ని సరిచేస్తుంది, ఇతరాల కంటే ఎక్కువ సమయం తీసుకుంటుంది."
+
+msgctxt "#67285"
+msgid "Writes down the brightness and the black of your display. It corrects nothing."
+msgstr "మీ డిస్‌ప్లే ప్రకాశం, నలుపు రాసుకుంటుంది. ఏమీ సరిచేయదు."
+
+msgctxt "#67286"
+msgid "The greys take the tint of your display's white, and shadows and lights go where they should."
+msgstr "గ్రేలు మీ డిస్‌ప్లే తెలుపు టింట్‌ను తీసుకుంటాయి, నీడలు, కాంతులు ఉండాల్సిన చోటికి వెళ్తాయి."
+
+msgctxt "#67287"
+msgid "Against your display's own white. Its colours are not corrected."
+msgstr "మీ డిస్‌ప్లే సొంత తెలుపుతో పోల్చి. దాని రంగులు సరిచేయబడవు."
+
+msgctxt "#67288"
+msgid "That file does not go with this meter. Choose another one, or go on without it."
+msgstr "ఆ ఫైల్ ఈ మీటర్‌కు సరిపోదు. మరొకటి ఎంచుకోండి, లేదా అది లేకుండా కొనసాగండి."
+
+msgctxt "#67289"
+msgid "You can go on: two minutes, first with a black screen."
+msgstr "మీరు కొనసాగించవచ్చు: రెండు నిమిషాలు, ముందుగా నల్ల తెరతో."
+
+msgctxt "#67401"
+msgid "Light of this scene"
+msgstr "ఈ సన్నివేశ కాంతి"
+
+msgctxt "#67403"
+msgid "Dropped / skipped, in all"
+msgstr "మొత్తం వదిలివేసినవి / దాటవేసినవి"
+
+msgctxt "#67404"
+msgid "See every value (L1 to L255, RPU)"
+msgstr "ప్రతి విలువను చూడు (L1 నుండి L255, RPU)"
+
+msgctxt "#67407"
+msgid "Your sound"
+msgstr "మీ శబ్దం"
+
+msgctxt "#67408"
+msgid ", as far as it has played"
+msgstr ", ప్లే అయినంత వరకు"
+
+msgctxt "#67409"
+msgid "Pictures lost"
+msgstr "పోయిన చిత్రాలు"
+
+msgctxt "#67410"
+msgid "Ceiling"
+msgstr "సీలింగ్"
+
+msgctxt "#67411"
+msgid "equalizer"
+msgstr "ఈక్వలైజర్"
+
+msgctxt "#67412"
+msgid "room correction"
+msgstr "గది దిద్దుబాటు"
+
+msgctxt "#67413"
+msgid "speakers set by hand"
+msgstr "చేత్తో సెట్ చేసిన స్పీకర్లు"
+
+msgctxt "#67414"
+msgid "volume {0:s}"
+msgstr "వాల్యూమ్ {0:s}"
+
+msgctxt "#67415"
+msgid "centre {0:s}"
+msgstr "మధ్య స్పీకర్ {0:s}"
+
+msgctxt "#67416"
+msgid "centre not at the track's level"
+msgstr "మధ్య స్పీకర్ ట్రాక్ స్థాయిలో లేదు"
+
+msgctxt "#67417"
+msgid "compression {0:s}"
+msgstr "కంప్రెషన్ {0:s}"
+
+msgctxt "#67418"
+msgid "LFE added at {0:s}"
+msgstr "LFE {0:s} వద్ద జోడించబడింది"
+
+msgctxt "#67419"
+msgid "stereo on every speaker"
+msgstr "ప్రతి స్పీకర్‌లో స్టీరియో"
+
+msgctxt "#67420"
+msgid "dialogue at 0 dB"
+msgstr "డైలాగ్ 0 dB వద్ద"
+
+msgctxt "#67421"
+msgid "sound {0:s} s later"
+msgstr "శబ్దం {0:s} సె ఆలస్యంగా"
+
+msgctxt "#67422"
+msgid "sound {0:s} s earlier"
+msgstr "శబ్దం {0:s} సె ముందుగా"
+
+msgctxt "#67423"
+msgid "Draws the light of a Dolby Vision film on the Dolby Vision page of the player information (key O): the brightest frame and the average light of each moment, from the metadata of every frame. A film on a disk of this device is drawn whole: it is read once in the background, at the lowest priority and at a bounded rate, and the result is kept for the next time. One from your network or from the internet is drawn as it plays, and nothing more is read for it."
+msgstr "ప్లేయర్ సమాచారం (O కీ) Dolby Vision పేజీలో Dolby Vision సినిమా కాంతిని గీస్తుంది: ప్రతి ఫ్రేమ్ మెటాడేటా నుండి, ప్రతి క్షణం అత్యంత ప్రకాశవంతమైన ఫ్రేమ్, సగటు వెలుగు. ఈ పరికరంలోని డిస్క్‌లో ఉన్న సినిమా పూర్తిగా గీయబడుతుంది: అది అత్యల్ప ప్రాధాన్యతతో, పరిమిత రేటులో నేపథ్యంలో ఒకసారి చదవబడుతుంది, ఫలితం తర్వాతిసారికి ఉంచబడుతుంది. మీ నెట్‌వర్క్ లేదా ఇంటర్నెట్ నుండి వచ్చేది ప్లే అవుతుండగానే గీయబడుతుంది, దానికోసం అదనంగా ఏమీ చదవబడదు."

@@ -71,6 +71,18 @@ msgctxt "#13483"
 msgid "8 bit"
 msgstr "8 bit"
 
+msgctxt "#13484"
+msgid "Choose playlist ..."
+msgstr "Pilih daftar putar ..."
+
+msgctxt "#13485"
+msgid "and Save"
+msgstr "dan Simpan"
+
+msgctxt "#13486"
+msgid "and Play"
+msgstr "dan Putar"
+
 msgctxt "#13558"
 msgid "Maximum smooth fast-forward speed"
 msgstr "Kecepatan maju cepat halus maksimum"
@@ -807,6 +819,34 @@ msgctxt "#40051"
 msgid "This playlist is still in use by another movie version and could not be reassigned."
 msgstr "Daftar putar ini masih digunakan oleh versi film lain dan tidak dapat ditetapkan ulang."
 
+msgctxt "#40052"
+msgid "Assign a playlist to this extra?"
+msgstr "Tetapkan daftar putar ke ekstra ini?"
+
+msgctxt "#40053"
+msgid "Add an extra from this disc?"
+msgstr "Tambahkan ekstra dari disk ini?"
+
+msgctxt "#40054"
+msgid "Choose a playlist from this disc?"
+msgstr "Pilih daftar putar dari disk ini?"
+
+msgctxt "#40055"
+msgid "This playlist already belongs to this movie."
+msgstr "Daftar putar ini sudah milik film ini."
+
+msgctxt "#40056"
+msgid "The selected playlist is already assigned to another extra. Reassign it?"
+msgstr "Daftar putar yang dipilih sudah ditetapkan ke ekstra lain. Tetapkan ulang?"
+
+msgctxt "#40057"
+msgid "Manage extras"
+msgstr "Kelola ekstra"
+
+msgctxt "#40058"
+msgid "Add another extra from this disc?"
+msgstr "Tambahkan ekstra lain dari disk ini?"
+
 msgctxt "#40203"
 msgid "Select the scanner action for different versions of a video.[CR][Off] Add versions of a video to the library as separate entries.[CR][Ask] Prompt if different versions should be added separately or grouped with the original.[CR][Auto] Automatically create and group the additional versions with the original."
 msgstr "Pilih tindakan pemindai untuk berbagai versi sebuah video.[CR][Mati] Tambahkan versi sebuah video ke pustaka sebagai entri terpisah.[CR][Tanya] Tanyakan apakah berbagai versi akan ditambahkan secara terpisah atau dikelompokkan dengan yang asli.[CR][Auto] Buat dan kelompokkan versi tambahan dengan yang asli secara otomatis."
@@ -850,6 +890,78 @@ msgstr "Ratakan versi film"
 msgctxt "#40230"
 msgid "Turn on to show individual versions in the movies view, turn off to group them"
 msgstr "Aktifkan untuk menampilkan tiap versi di tampilan film, nonaktifkan untuk mengelompokkannya"
+
+msgctxt "#40500"
+msgid "Deleted scenes"
+msgstr "Adegan yang dihapus"
+
+msgctxt "#40501"
+msgid "Music videos"
+msgstr "Video musik"
+
+msgctxt "#40502"
+msgid "Sing-alongs"
+msgstr "Versi karaoke"
+
+msgctxt "#40503"
+msgid "Trailers"
+msgstr "Trailer"
+
+msgctxt "#40504"
+msgid "Commercials"
+msgstr "Iklan"
+
+msgctxt "#40505"
+msgid "Promos"
+msgstr "Promo"
+
+msgctxt "#40506"
+msgid "Behind the scenes"
+msgstr "Di balik layar"
+
+msgctxt "#40507"
+msgid "Cast"
+msgstr "Pemeran"
+
+msgctxt "#40508"
+msgid "Play all"
+msgstr "Putar semua"
+
+msgctxt "#40700"
+msgid "Deleted scene: {0:s}"
+msgstr "Adegan yang dihapus: {0:s}"
+
+msgctxt "#40701"
+msgid "Music video: {0:s}"
+msgstr "Video musik: {0:s}"
+
+msgctxt "#40702"
+msgid "Sing-along: {0:s}"
+msgstr "Versi karaoke: {0:s}"
+
+msgctxt "#40703"
+msgid "Trailer: {0:s}"
+msgstr "Trailer: {0:s}"
+
+msgctxt "#40704"
+msgid "Commercial: {0:s}"
+msgstr "Iklan: {0:s}"
+
+msgctxt "#40705"
+msgid "Promo: {0:s}"
+msgstr "Promo: {0:s}"
+
+msgctxt "#40706"
+msgid "Behind the scenes: {0:s}"
+msgstr "Di balik layar: {0:s}"
+
+msgctxt "#40707"
+msgid "Cast: {0:s}"
+msgstr "Pemeran: {0:s}"
+
+msgctxt "#40708"
+msgid "{0:s} (play all)"
+msgstr "{0:s} (putar semua)"
 
 msgctxt "#40803"
 msgid "Monitor change may require restart."
@@ -1070,6 +1182,106 @@ msgstr "Keduanya memberi gambar yang sama pada video ini."
 msgctxt "#65938"
 msgid "The video is as it was before."
 msgstr "Video seperti sebelumnya."
+
+msgctxt "#66000"
+msgid "Show on Home"
+msgstr "Tampilkan di Rumah"
+
+msgctxt "#66001"
+msgid "Remove from Home"
+msgstr "Hapus dari Rumah"
+
+msgctxt "#66002"
+msgid "Use in Hades search"
+msgstr "Gunakan di pencarian Hades"
+
+msgctxt "#66003"
+msgid "Stop using in Hades search"
+msgstr "Berhenti gunakan di pencarian Hades"
+
+msgctxt "#66004"
+msgid "Use this folder"
+msgstr "Gunakan folder ini"
+
+msgctxt "#66005"
+msgid "Show a folder of an add-on on Home"
+msgstr "Tampilkan folder pengaya di Rumah"
+
+msgctxt "#66006"
+msgid "Use an add-on in Hades search"
+msgstr "Gunakan pengaya di pencarian Hades"
+
+msgctxt "#66007"
+msgid "Row of titles"
+msgstr "Baris judul"
+
+msgctxt "#66008"
+msgid "Shortcut"
+msgstr "Pintasan"
+
+msgctxt "#66009"
+msgid "The add-on is taking longer than usual"
+msgstr "Pengaya ini lebih lama dari biasanya"
+
+msgctxt "#66010"
+msgid "The add-on did not answer"
+msgstr "Pengaya tidak menjawab"
+
+msgctxt "#66011"
+msgid "There is nothing here now"
+msgstr "Saat ini tidak ada apa-apa di sini"
+
+msgctxt "#66012"
+msgid "Removed"
+msgstr "Dihapus"
+
+msgctxt "#66013"
+msgid "Search in the add-on"
+msgstr "Cari di pengaya"
+
+msgctxt "#66014"
+msgid "See all"
+msgstr "Lihat semua"
+
+msgctxt "#66015"
+msgid "Try again"
+msgstr "Coba lagi"
+
+msgctxt "#66016"
+msgid "The first search opens in the add-on. The next ones show their results here."
+msgstr "Pencarian pertama dibuka di pengaya. Pencarian berikutnya menampilkan hasilnya di sini."
+
+msgctxt "#66017"
+msgid "This folder has no search box. It only opens."
+msgstr "Folder ini tidak punya kotak pencarian. Folder ini hanya dibuka."
+
+msgctxt "#66018"
+msgid "This folder asks what to search. Add it to Hades search instead."
+msgstr "Folder ini menanyakan apa yang akan dicari. Tambahkan saja ke pencarian Hades."
+
+msgctxt "#66019"
+msgid "Choose the entry that asks what to search"
+msgstr "Pilih entri yang menanyakan apa yang akan dicari"
+
+msgctxt "#66020"
+msgid "It could not be saved"
+msgstr "Tidak dapat disimpan"
+
+msgctxt "#66021"
+msgid "Added to Home"
+msgstr "Ditambahkan ke Rumah"
+
+msgctxt "#66022"
+msgid "Added to Hades search"
+msgstr "Ditambahkan ke pencarian Hades"
+
+msgctxt "#66050"
+msgid "Play the clip of moving photos"
+msgstr "Putar klip foto bergerak"
+
+msgctxt "#66051"
+msgid "Many phones save a clip of a few seconds with a photo (Live Photo, Motion Photo). When you look at your photos one by one, the clip plays once, with its sound. A slideshow shows the photo only. When disabled, the clip never plays, and the video of a Live Photo is listed beside its photo."
+msgstr "Banyak ponsel menyimpan klip beberapa detik bersama foto (Live Photo, Motion Photo). Saat Anda melihat foto satu per satu, klipnya diputar sekali, dengan suaranya. Tayangan slide hanya menampilkan foto. Jika dinonaktifkan, klip tidak pernah diputar, dan video dari Live Photo tercantum di samping fotonya."
 
 msgctxt "#66100"
 msgid "This device"
@@ -1351,6 +1563,3006 @@ msgctxt "#66262"
 msgid "Which system? Hades stays in {0} s"
 msgstr "Sistem mana? Hades tetap berjalan dalam {0} dtk"
 
+msgctxt "#66300"
+msgid "Hades in your browser"
+msgstr "Hades di peramban Anda"
+
+msgctxt "#66301"
+msgid "Controls this TV from a phone, a tablet or a computer with its browser, without installing anything. Nobody gets in until you let them in here. While it is on, this system answers on port 8420 of your home network; while it is off, nothing does. With the firewall set to Public, no phone can reach it."
+msgstr "Mengendalikan TV ini dari ponsel, tablet, atau komputer lewat perambannya, tanpa memasang apa pun. Tidak ada yang bisa masuk sampai Anda mengizinkannya di sini. Selama aktif, sistem ini menjawab di port 8420 jaringan rumah Anda; selama mati, tidak ada yang menjawab. Jika firewall diatur ke Publik, tidak ada ponsel yang dapat menjangkaunya."
+
+msgctxt "#66302"
+msgid "Let a phone in"
+msgstr "Izinkan ponsel masuk"
+
+msgctxt "#66303"
+msgid "Shows a code for the phone's camera, and then asks here what that phone may do. You can take the permission away at any time."
+msgstr "Menampilkan kode untuk kamera ponsel, lalu menanyakan di sini apa yang boleh dilakukan ponsel itu. Anda dapat mencabut izinnya kapan saja."
+
+msgctxt "#66304"
+msgid "Phones that can control this TV"
+msgstr "Ponsel yang dapat mengendalikan TV ini"
+
+msgctxt "#66305"
+msgid "What each phone may do, its name and when it was last used. One that you remove can do nothing from that moment."
+msgstr "Apa yang boleh dilakukan tiap ponsel, namanya, dan kapan terakhir dipakai. Ponsel yang Anda hapus tidak dapat melakukan apa pun sejak saat itu."
+
+msgctxt "#66306"
+msgid "Hades in your browser could not be turned on"
+msgstr "Hades di peramban Anda tidak dapat diaktifkan"
+
+msgctxt "#66307"
+msgid "The part of the system that answers phones did not start. Restart the system and try again; the log of Kodi says why."
+msgstr "Bagian sistem yang menjawab ponsel tidak mulai. Mulai ulang sistem dan coba lagi; log Kodi menjelaskan penyebabnya."
+
+msgctxt "#66308"
+msgid "Point the camera of your phone at the code"
+msgstr "Arahkan kamera ponsel Anda ke kode"
+
+msgctxt "#66309"
+msgid "Or write this address in its browser:"
+msgstr "Atau tulis alamat ini di perambannya:"
+
+msgctxt "#66310"
+msgid "Time left:"
+msgstr "Sisa waktu:"
+
+msgctxt "#66311"
+msgid "This PC has no network. Connect it to the one of your phone first."
+msgstr "PC ini tidak punya jaringan. Sambungkan dulu ke jaringan yang sama dengan ponsel Anda."
+
+msgctxt "#66312"
+msgid "Guest"
+msgstr "Tamu"
+
+msgctxt "#66313"
+msgid "Remote control"
+msgstr "Remote"
+
+msgctxt "#66314"
+msgid "Picture and sound"
+msgstr "Gambar dan suara"
+
+msgctxt "#66315"
+msgid "Administer"
+msgstr "Kelola penuh"
+
+msgctxt "#66316"
+msgid "Only for today. Sees what is playing, pauses it, changes the volume and proposes a film."
+msgstr "Hanya untuk hari ini. Melihat apa yang sedang diputar, menjedanya, mengubah volume, dan mengusulkan film."
+
+msgctxt "#66317"
+msgid "Uses the whole TV: moves around it, plays, searches and writes. It does not get into the settings or set up add-ons."
+msgstr "Memakai seluruh TV: menjelajahinya, memutar, mencari, dan menulis. Tidak masuk ke pengaturan atau menyiapkan pengaya."
+
+msgctxt "#66318"
+msgid "The same as the remote control, and it also adjusts the picture and the sound."
+msgstr "Sama seperti remote, dan juga menyesuaikan gambar dan suara."
+
+msgctxt "#66319"
+msgid "All of it, and also the settings, the add-ons and the files. Only for your own phone."
+msgstr "Semuanya, termasuk pengaturan, pengaya, dan berkas. Hanya untuk ponsel Anda sendiri."
+
+msgctxt "#66320"
+msgid "{0:s} wants to control this TV"
+msgstr "{0:s} ingin mengendalikan TV ini"
+
+msgctxt "#66321"
+msgid "A phone"
+msgstr "Sebuah ponsel"
+
+msgctxt "#66322"
+msgid "The phone has to show this same number. If it does not, say no."
+msgstr "Ponsel harus menampilkan angka yang sama. Jika tidak, jawab tidak."
+
+msgctxt "#66323"
+msgid "No, do not let it in"
+msgstr "Tidak, jangan izinkan"
+
+msgctxt "#66324"
+msgid "{0:s} can now control this TV"
+msgstr "{0:s} sekarang dapat mengendalikan TV ini"
+
+msgctxt "#66325"
+msgid "To change what it may do, or to take it away: Settings > Services > Control > Phones that can control this TV"
+msgstr "Untuk mengubah apa yang boleh dilakukannya, atau mencabutnya: Pengaturan > Layanan > Kontrol > Ponsel yang dapat mengendalikan TV ini"
+
+msgctxt "#66326"
+msgid "No phone got in: the time ran out, or the phone went away"
+msgstr "Tidak ada ponsel yang masuk: waktunya habis, atau ponselnya pergi"
+
+msgctxt "#66327"
+msgid "Another code"
+msgstr "Kode lain"
+
+msgctxt "#66328"
+msgid "This phone wrote the address instead of reading the code: compare the number well."
+msgstr "Ponsel ini mengetik alamatnya, bukan membaca kode: bandingkan angkanya dengan teliti."
+
+msgctxt "#66329"
+msgid "No phone can control this TV yet"
+msgstr "Belum ada ponsel yang dapat mengendalikan TV ini"
+
+msgctxt "#66330"
+msgid "What it may do"
+msgstr "Yang boleh dilakukannya"
+
+msgctxt "#66332"
+msgid "Remove this phone"
+msgstr "Hapus ponsel ini"
+
+msgctxt "#66333"
+msgid "Remove all of them"
+msgstr "Hapus semuanya"
+
+msgctxt "#66334"
+msgid "last used {0:s}"
+msgstr "terakhir dipakai {0:s}"
+
+msgctxt "#66336"
+msgid "until {0:s}"
+msgstr "sampai {0:s}"
+
+msgctxt "#66337"
+msgid "It can do nothing until you let it in again"
+msgstr "Tidak dapat melakukan apa pun sampai Anda mengizinkannya lagi"
+
+msgctxt "#66338"
+msgid "None of them will be able to control this TV until you let them in again."
+msgstr "Tidak satu pun dapat mengendalikan TV ini sampai Anda mengizinkannya lagi."
+
+msgctxt "#66339"
+msgid "Nothing changes, and that phone cannot do anything."
+msgstr "Tidak ada yang berubah, dan ponsel itu tidak dapat melakukan apa pun."
+
+msgctxt "#66340"
+msgid "This phone may not install or set up add-ons"
+msgstr "Ponsel ini tidak boleh memasang atau menyiapkan pengaya"
+
+msgctxt "#66341"
+msgid "That permission can only be given on the TV, with its remote control"
+msgstr "Izin itu hanya dapat diberikan di TV, dengan remote-nya"
+
+msgctxt "#66342"
+msgid "Does the picture look right?"
+msgstr "Apakah gambarnya terlihat benar?"
+
+msgctxt "#66343"
+msgid "If nobody says so in 15 seconds, it goes back to how it was."
+msgstr "Jika tidak ada yang menjawab dalam 15 detik, gambar kembali seperti semula."
+
+msgctxt "#66344"
+msgid "It looks right"
+msgstr "Terlihat benar"
+
+msgctxt "#66345"
+msgid "Go back"
+msgstr "Kembali"
+
+msgctxt "#66346"
+msgid "The PC goes to sleep in a minute. To keep watching, press any key of the remote control."
+msgstr "PC akan tidur dalam satu menit. Untuk terus menonton, tekan tombol apa saja pada remote."
+
+msgctxt "#66347"
+msgid "It stays on"
+msgstr "Tetap menyala"
+
+msgctxt "#66348"
+msgid "Continue watching"
+msgstr "Lanjutkan menonton"
+
+msgctxt "#66349"
+msgid "{0:s} proposes"
+msgstr "{0:s} mengusulkan"
+
+msgctxt "#66350"
+msgid "Being tried from Hades in your browser"
+msgstr "Sedang dicoba dari Hades di peramban Anda"
+
+msgctxt "#66351"
+msgid "{1:s} asks that {0:s} may administer this TV: the settings, the add-ons and the files too. Do you allow it?"
+msgstr "{1:s} meminta agar {0:s} boleh mengelola TV ini: juga pengaturan, pengaya, dan berkas. Apakah Anda mengizinkannya?"
+
+msgctxt "#66352"
+msgid "{0:s} asks to install LibreELEC Hades {1:s}. It is downloaded, and then the PC restarts. Install it now?"
+msgstr "{0:s} meminta memasang LibreELEC Hades {1:s}. Versi itu diunduh, lalu PC dimulai ulang. Pasang sekarang?"
+
+msgctxt "#66353"
+msgid "{0:s} asks for a key for home automation, {1:s}. Whoever has it can do the few things chosen on that phone, and nothing else. Do you allow it?"
+msgstr "{0:s} meminta kunci untuk otomasi rumah, {1:s}. Siapa pun yang memilikinya hanya dapat melakukan beberapa hal yang dipilih di ponsel itu, tidak lebih. Apakah Anda mengizinkannya?"
+
+msgctxt "#66354"
+msgid "{0:s} is on"
+msgstr "{0:s} aktif"
+
+msgctxt "#66355"
+msgid "A key for home automation"
+msgstr "Kunci untuk otomasi rumah"
+
+msgctxt "#66356"
+msgid "Remove {0:s}? What uses it will not be able to do anything on this TV."
+msgstr "Hapus {0:s}? Yang memakainya tidak akan dapat melakukan apa pun di TV ini."
+
+msgctxt "#66357"
+msgid "They can do nothing until you let them in again"
+msgstr "Tidak dapat melakukan apa pun sampai Anda mengizinkannya lagi"
+
+msgctxt "#66358"
+msgid "Picture mode"
+msgstr "Mode gambar"
+
+msgctxt "#66359"
+msgid "Light output"
+msgstr "Keluaran cahaya"
+
+msgctxt "#66360"
+msgid "Laser power, by number"
+msgstr "Daya laser, menurut angka"
+
+msgctxt "#66361"
+msgid "Dynamic light control"
+msgstr "Kontrol cahaya dinamis"
+
+msgctxt "#66362"
+msgid "Automatic aperture"
+msgstr "Aperture otomatis"
+
+msgctxt "#66363"
+msgid "Deep Black"
+msgstr "Deep Black"
+
+msgctxt "#66364"
+msgid "Clear Black"
+msgstr "Clear Black"
+
+msgctxt "#66365"
+msgid "Gamma"
+msgstr "Gamma"
+
+msgctxt "#66366"
+msgid "Gamma correction"
+msgstr "Koreksi gamma"
+
+msgctxt "#66367"
+msgid "Colour temperature"
+msgstr "Suhu warna"
+
+msgctxt "#66368"
+msgid "Colour profile"
+msgstr "Profil warna"
+
+msgctxt "#66369"
+msgid "HDR level"
+msgstr "Level HDR"
+
+msgctxt "#66370"
+msgid "HDR processing"
+msgstr "Pemrosesan HDR"
+
+msgctxt "#66371"
+msgid "Type of content"
+msgstr "Jenis konten"
+
+msgctxt "#66372"
+msgid "Auto Tone Mapping"
+msgstr "Auto Tone Mapping"
+
+msgctxt "#66373"
+msgid "Theater Optimizer"
+msgstr "Theater Optimizer"
+
+msgctxt "#66374"
+msgid "Theater Optimizer, level"
+msgstr "Theater Optimizer, level"
+
+msgctxt "#66375"
+msgid "e-shift (more pixels)"
+msgstr "e-shift (lebih banyak piksel)"
+
+msgctxt "#66376"
+msgid "Graphic Mode"
+msgstr "Graphic Mode"
+
+msgctxt "#66377"
+msgid "Clear Motion Drive"
+msgstr "Clear Motion Drive"
+
+msgctxt "#66378"
+msgid "Low latency"
+msgstr "Latensi rendah"
+
+msgctxt "#66379"
+msgid "Input level"
+msgstr "Level input"
+
+msgctxt "#66380"
+msgid "Mask the edges"
+msgstr "Tutupi tepi"
+
+msgctxt "#66381"
+msgid "Anamorphic mode"
+msgstr "Mode anamorfik"
+
+msgctxt "#66382"
+msgid "Lens lock"
+msgstr "Kunci lensa"
+
+msgctxt "#66383"
+msgid "Lens test pattern"
+msgstr "Pola uji lensa"
+
+msgctxt "#66384"
+msgid "Hours of its light"
+msgstr "Jam pemakaian lampu"
+
+msgctxt "#66385"
+msgid "Position of the aperture"
+msgstr "Posisi aperture"
+
+msgctxt "#66386"
+msgid "On"
+msgstr "Aktif"
+
+msgctxt "#66387"
+msgid "Low"
+msgstr "Rendah"
+
+msgctxt "#66388"
+msgid "Medium"
+msgstr "Sedang"
+
+msgctxt "#66389"
+msgid "High"
+msgstr "Tinggi"
+
+msgctxt "#66390"
+msgid "Normal"
+msgstr "Normal"
+
+msgctxt "#66391"
+msgid "Automatic"
+msgstr "Otomatis"
+
+msgctxt "#66392"
+msgid "Balanced"
+msgstr "Seimbang"
+
+msgctxt "#66393"
+msgid "Standard"
+msgstr "Standar"
+
+msgctxt "#66394"
+msgid "Fixed"
+msgstr "Tetap"
+
+msgctxt "#66395"
+msgid "Frame by frame"
+msgstr "Bingkai demi bingkai"
+
+msgctxt "#66396"
+msgid "Scene by scene"
+msgstr "Adegan demi adegan"
+
+msgctxt "#66397"
+msgid "Menus"
+msgstr "Menu"
+
+msgctxt "#66398"
+msgid "This projector does not have that."
+msgstr "Proyektor ini tidak memilikinya."
+
+msgctxt "#66399"
+msgid "The lens is locked here. Unlock it first."
+msgstr "Lensa terkunci di sini. Buka kuncinya dulu."
+
+msgctxt "#66400"
+msgid "The projector is off."
+msgstr "Proyektor mati."
+
+msgctxt "#66401"
+msgid "The projector is warming up or cooling down. It takes this once it is done."
+msgstr "Proyektor sedang pemanasan atau pendinginan. Perintah ini diterima setelah selesai."
+
+msgctxt "#66402"
+msgid "The projector is still busy with what you asked before."
+msgstr "Proyektor masih sibuk dengan permintaan Anda sebelumnya."
+
+msgctxt "#66403"
+msgid "The projector did not take it. It may not be available with this picture mode, or somebody has its menu open."
+msgstr "Proyektor tidak menerimanya. Mungkin tidak tersedia pada mode gambar ini, atau seseorang sedang membuka menunya."
+
+msgctxt "#66404"
+msgid "The projector did not answer."
+msgstr "Proyektor tidak menjawab."
+
+msgctxt "#66405"
+msgid "Projector controls"
+msgstr "Kontrol proyektor"
+
+msgctxt "#66406"
+msgid "Its light, aperture, gamma, colour, lens memories, the hours of its light and the signal that it says it receives, and which of these settings go with each kind of film. Only what your projector answers to is shown. These change the projector itself, not the picture of Hades."
+msgstr "Cahaya, aperture, gamma, warna, memori lensa, jam pemakaian lampu, sinyal yang menurutnya diterima, dan pengaturan mana yang berlaku untuk tiap jenis film. Hanya yang ditanggapi proyektor Anda yang ditampilkan. Ini mengubah proyektor itu sendiri, bukan gambar Hades."
+
+msgctxt "#66407"
+msgid "By kind of film"
+msgstr "Menurut jenis film"
+
+msgctxt "#66408"
+msgid "Leave it as it is"
+msgstr "Biarkan apa adanya"
+
+msgctxt "#66409"
+msgid "Lens memories"
+msgstr "Memori lensa"
+
+msgctxt "#66410"
+msgid "Turn on the projector"
+msgstr "Nyalakan proyektor"
+
+msgctxt "#66411"
+msgid "Turn off the projector"
+msgstr "Matikan proyektor"
+
+msgctxt "#66412"
+msgid "Turn it off now? It cools down for a while, and can be turned on again once it has."
+msgstr "Matikan sekarang? Proyektor akan mendingin sebentar, dan bisa dinyalakan lagi setelah itu."
+
+msgctxt "#66413"
+msgid "Asking the projector..."
+msgstr "Menanyai proyektor..."
+
+msgctxt "#66414"
+msgid "Signal it receives"
+msgstr "Sinyal yang diterima"
+
+msgctxt "#66415"
+msgid "Turn off the projector too? Hades did not turn it on. It stays on if you say nothing."
+msgstr "Matikan proyektor juga? Bukan Hades yang menyalakannya. Jika Anda tidak menjawab, proyektor tetap menyala."
+
+msgctxt "#66416"
+msgid "{0} h"
+msgstr "{0} jam"
+
+msgctxt "#66417"
+msgid "Its light has {0} hours."
+msgstr "Lampunya sudah dipakai {0} jam."
+
+msgctxt "#66418"
+msgid "Its light has {0} hours, close to the {1} that you entered."
+msgstr "Lampunya sudah dipakai {0} jam, mendekati {1} yang Anda masukkan."
+
+msgctxt "#66419"
+msgid "Its light has {0} hours: it has reached the {1} that you entered."
+msgstr "Lampunya sudah dipakai {0} jam: sudah mencapai {1} yang Anda masukkan."
+
+msgctxt "#66420"
+msgid "Turn it on with the PC"
+msgstr "Nyalakan bersama PC"
+
+msgctxt "#66421"
+msgid "Turns on the projector when Hades starts, or wakes from sleep. One that is on already is left as it is. The projector must answer to the network in standby: many have a setting for it."
+msgstr "Menyalakan proyektor saat Hades mulai, atau bangun dari tidur. Proyektor yang sudah menyala dibiarkan apa adanya. Proyektor harus menjawab di jaringan saat siaga: banyak yang punya pengaturan untuk itu."
+
+msgctxt "#66422"
+msgid "Turn it off with the PC"
+msgstr "Matikan bersama PC"
+
+msgctxt "#66423"
+msgid "Turns off the projector when you turn off the PC from Hades, or put it to sleep; not when you restart it. If it was not Hades that turned the projector on, it asks at the TV first, and without an answer the projector stays on. The PC waits some seconds for it, and turns off anyway."
+msgstr "Mematikan proyektor saat Anda mematikan PC dari Hades, atau menidurkannya; tidak saat Anda memulai ulang. Jika bukan Hades yang menyalakan proyektor, ia bertanya dulu di TV, dan tanpa jawaban proyektor tetap menyala. PC menunggunya beberapa detik, lalu tetap mati."
+
+msgctxt "#66424"
+msgid "Notices of the hours of its light"
+msgstr "Pemberitahuan jam pemakaian lampu"
+
+msgctxt "#66425"
+msgid "Asks the projector for the hours of its lamp or laser now and then, while no video plays, and says so every 500 hours, and near the limit below if you write one."
+msgstr "Sesekali menanyakan jam pemakaian lampu atau laser ke proyektor, saat tidak ada video yang diputar, dan memberi tahu setiap 500 jam, serta saat mendekati batas di bawah jika Anda mengisinya."
+
+msgctxt "#66426"
+msgid "Limit of hours"
+msgstr "Batas jam"
+
+msgctxt "#66427"
+msgid "The hours at which you want to be told that it is time for a new lamp, as the manual of your projector says. Hades does not know them: enter them here. It tells you 100 hours before, and again when it gets there."
+msgstr "Jumlah jam saat Anda ingin diberi tahu bahwa sudah waktunya lampu baru, sesuai buku petunjuk proyektor. Hades tidak mengetahuinya: masukkan di sini. Ia memberi tahu 100 jam sebelumnya, dan sekali lagi saat tercapai."
+
+msgctxt "#66428"
+msgid "{0} projector: {1}"
+msgstr "Proyektor {0}: {1}"
+
+msgctxt "#66429"
+msgid "It does not say"
+msgstr "Tidak disebutkan"
+
+msgctxt "#66430"
+msgid "{0} (not with this picture mode)"
+msgstr "{0} (tidak dengan mode gambar ini)"
+
+msgctxt "#66431"
+msgid "Light"
+msgstr "Cahaya"
+
+msgctxt "#66432"
+msgid "Picture"
+msgstr "Gambar"
+
+msgctxt "#66433"
+msgid "Lens"
+msgstr "Lensa"
+
+msgctxt "#66434"
+msgid "On and off"
+msgstr "Hidup dan mati"
+
+msgctxt "#66435"
+msgid "Change it with the shape of the film"
+msgstr "Ubah sesuai bentuk film"
+
+msgctxt "#66436"
+msgid "Hades sets the lens memory that you chose for each shape in Settings > System > Projector."
+msgstr "Hades menyetel memori lensa yang Anda pilih untuk tiap bentuk di Pengaturan > Sistem > Proyektor."
+
+msgctxt "#66437"
+msgid "Move it by hand"
+msgstr "Gerakkan manual"
+
+msgctxt "#66438"
+msgid "Locked until you turn this on, so that nobody moves the lens by accident. It locks itself again two minutes after the last step."
+msgstr "Terkunci sampai Anda mengaktifkan ini, supaya tidak ada yang menggerakkan lensa secara tidak sengaja. Terkunci lagi sendiri dua menit setelah langkah terakhir."
+
+msgctxt "#66439"
+msgid "A film is playing, and the picture will move on the screen. Your lens memories stay as they are until you save them in the projector. Unlock the lens?"
+msgstr "Sebuah film sedang diputar, dan gambar akan bergerak di layar. Memori lensa Anda tidak berubah sampai Anda menyimpannya di proyektor. Buka kunci lensa?"
+
+msgctxt "#66440"
+msgid "Focus"
+msgstr "Fokus"
+
+msgctxt "#66441"
+msgid "Nearer or farther"
+msgstr "Lebih dekat atau lebih jauh"
+
+msgctxt "#66442"
+msgid "Size of the picture"
+msgstr "Ukuran gambar"
+
+msgctxt "#66443"
+msgid "Smaller or larger"
+msgstr "Lebih kecil atau lebih besar"
+
+msgctxt "#66444"
+msgid "Vertical position"
+msgstr "Posisi vertikal"
+
+msgctxt "#66445"
+msgid "Down or up"
+msgstr "Turun atau naik"
+
+msgctxt "#66446"
+msgid "Horizontal position"
+msgstr "Posisi horizontal"
+
+msgctxt "#66447"
+msgid "Left or right"
+msgstr "Kiri atau kanan"
+
+msgctxt "#66448"
+msgid "Left and right move the lens one step at once. Hold the button and it goes on."
+msgstr "Kiri dan kanan menggerakkan lensa satu langkah sekaligus. Tahan tombol untuk terus bergerak."
+
+msgctxt "#66449"
+msgid "Hades sets it by itself when a film of this kind begins. What says «Leave it as it is» stays as the projector has it."
+msgstr "Hades menyetelnya sendiri saat film jenis ini dimulai. Yang bertuliskan \"Biarkan apa adanya\" tetap seperti yang ada di proyektor."
+
+msgctxt "#66480"
+msgid "Configure how interface sounds are handled, such as menu navigation and important notifications. The sounds that a Blu-ray disc has for its own menu are played with the disc, unless this is \"Never\" or the audio of the disc goes out in passthrough, which nothing can be mixed into."
+msgstr "Atur cara suara antarmuka ditangani, seperti navigasi menu dan pemberitahuan penting. Suara yang dimiliki disk Blu-ray untuk menunya sendiri diputar bersama disk, kecuali ini diatur ke \"Tidak pernah\" atau audio disk keluar dalam passthrough, yang tidak bisa dicampuri apa pun."
+
+msgctxt "#66481"
+msgid "Show on {0}"
+msgstr "Tampilkan di {0}"
+
+msgctxt "#66482"
+msgid "Switch display"
+msgstr "Ganti layar"
+
+msgctxt "#66483"
+msgid "The picture is on {0} now. Do you see it well? Without an answer it goes back to {1} in {2} seconds."
+msgstr "Gambar sekarang ada di {0}. Apakah terlihat baik? Tanpa jawaban, gambar kembali ke {1} dalam {2} detik."
+
+msgctxt "#66484"
+msgid "No other display is connected to the graphics card in use."
+msgstr "Tidak ada layar lain yang tersambung ke kartu grafis yang dipakai."
+
+msgctxt "#66485"
+msgid "{0} did not take the picture. It stays on {1}."
+msgstr "{0} tidak menerima gambar. Gambar tetap di {1}."
+
+msgctxt "#66486"
+msgid "Nobody answered on {0}, so the picture is back on {1}."
+msgstr "Tidak ada yang menjawab di {0}, jadi gambar kembali ke {1}."
+
+msgctxt "#66487"
+msgid "What is on the screen now stays on this display. A film can switch while it plays, once it has left the menu of its disc."
+msgstr "Yang ada di layar sekarang tetap di layar ini. Film bisa pindah saat diputar, setelah keluar dari menu disknya."
+
+msgctxt "#66488"
+msgid "A video in 3D stays on its display. Turn 3D off first, then switch."
+msgstr "Video 3D tetap di layarnya. Matikan 3D dulu, lalu pindahkan."
+
+msgctxt "#66520"
+msgid "Smooth the bands of 8-bit SDR videos"
+msgstr "Haluskan pita warna pada video SDR 8 bit"
+
+msgctxt "#66521"
+msgid "Skies, fog and dark walls of SDR videos often show steps of colour: 8 bits have few values, and compression loses some more. Automatic: Hades finds the flat areas with steps and fills in the values between them, never more than half a step away from what the video carries, so detail and grain stay as they are. It works where the screen receives 10 bits, or 8 bits with dither, and it stops by itself if the graphics cannot keep up. HDR videos and native Dolby Vision are never touched."
+msgstr "Langit, kabut, dan dinding gelap pada video SDR sering menampilkan undakan warna: 8 bit punya sedikit nilai, dan kompresi menghilangkan lagi sebagian. Otomatis: Hades mencari area rata yang berundak dan mengisi nilai di antaranya, tidak pernah lebih dari setengah langkah dari isi video, sehingga detail dan grain tetap seperti semula. Ini bekerja jika layar menerima 10 bit, atau 8 bit dengan dither, dan berhenti sendiri jika grafis tidak sanggup. Video HDR dan Dolby Vision native tidak pernah disentuh."
+
+msgctxt "#66522"
+msgid "Cleaner colour edges"
+msgstr "Tepi warna lebih bersih"
+
+msgctxt "#66523"
+msgid "Most videos store their colour at half the size of the picture, and enlarging it can leave a faint line of another colour along the edge of saturated objects and text. On: that line is taken out, and nothing else changes; fabrics, textures and thin coloured lines stay as sharp. Dolby Vision is not touched: its specification says how its colour is enlarged. Turn it off only to compare."
+msgstr "Kebanyakan video menyimpan warnanya pada setengah ukuran gambar, dan memperbesarnya bisa menyisakan garis tipis warna lain di tepi objek dan teks berwarna pekat. Aktif: garis itu dihilangkan, dan tidak ada yang lain berubah; kain, tekstur, dan garis warna tipis tetap tajam. Dolby Vision tidak disentuh: spesifikasinya menentukan cara warnanya diperbesar. Matikan hanya untuk membandingkan."
+
+msgctxt "#66524"
+msgid "Sharpness"
+msgstr "Ketajaman"
+
+msgctxt "#66525"
+msgid "Strengthens the fine detail once the picture has the size of the screen. 0 is the picture as the video has it; with a video of the same size as the screen, any other value moves away from the original. It puts no halos around edges, and it does nothing in native Dolby Vision. It stops by itself if the graphics cannot keep up."
+msgstr "Menguatkan detail halus setelah gambar berukuran sebesar layar. 0 adalah gambar seperti yang dimiliki video; pada video berukuran sama dengan layar, nilai lain menjauhkan dari aslinya. Tidak menimbulkan halo di sekitar tepi, dan tidak melakukan apa pun pada Dolby Vision native. Berhenti sendiri jika grafis tidak sanggup."
+
+msgctxt "#66526"
+msgid "With a picture stretched to fill the screen, the middle keeps a more natural shape and the sides stretch more. Not for native Dolby Vision, nor for videos whose tones Hades maps to the display."
+msgstr "Pada gambar yang diregangkan untuk mengisi layar, bagian tengah mempertahankan bentuk yang lebih alami dan sisinya lebih meregang. Bukan untuk Dolby Vision native, atau video yang nadanya dipetakan Hades ke layar."
+
+msgctxt "#66527"
+msgid "SDR"
+msgstr "SDR"
+
+msgctxt "#66528"
+msgid "Bands"
+msgstr "Pita warna"
+
+msgctxt "#66529"
+msgid "Colour edges"
+msgstr "Tepi warna"
+
+msgctxt "#66530"
+msgid "Stretch"
+msgstr "Regang"
+
+msgctxt "#66531"
+msgid "Smoothed"
+msgstr "Dihaluskan"
+
+msgctxt "#66532"
+msgid "As they are: 8 bits, no dither"
+msgstr "Apa adanya: 8 bit, tanpa dither"
+
+msgctxt "#66533"
+msgid "Off: slow graphics"
+msgstr "Mati: grafis lambat"
+
+msgctxt "#66534"
+msgid "Not on this GPU"
+msgstr "Tidak di GPU ini"
+
+msgctxt "#66535"
+msgid "As they are: interlaced"
+msgstr "Apa adanya: interlaced"
+
+msgctxt "#66536"
+msgid "Cleaned"
+msgstr "Dibersihkan"
+
+msgctxt "#66537"
+msgid "More at the sides"
+msgstr "Lebih di bagian sisi"
+
+msgctxt "#66538"
+msgid "Not in native Dolby Vision"
+msgstr "Tidak di Dolby Vision native"
+
+msgctxt "#66539"
+msgid "Steps of colour in skies and dark walls. An 8-bit video has too few values for them; Hades fills in the ones between, never more than half a step away from the video."
+msgstr "Undakan warna di langit dan dinding gelap. Video 8 bit punya terlalu sedikit nilai untuknya; Hades mengisi nilai di antaranya, tidak pernah lebih dari setengah langkah dari video."
+
+msgctxt "#66540"
+msgid "Most videos carry their colour at half the size. Enlarging it can leave a faint line along strong edges; here it is taken out, and the detail stays."
+msgstr "Kebanyakan video membawa warnanya pada setengah ukuran. Memperbesarnya bisa menyisakan garis tipis di tepi yang tajam; di sini garis itu dihilangkan, dan detailnya tetap."
+
+msgctxt "#66541"
+msgid "How much the fine detail is strengthened after the picture is enlarged. 0 is the picture as the video has it."
+msgstr "Seberapa kuat detail halus ditonjolkan setelah gambar diperbesar. 0 adalah gambar seperti yang dimiliki video."
+
+msgctxt "#66560"
+msgid "Room correction"
+msgstr "Koreksi ruangan"
+
+msgctxt "#66561"
+msgid "Makes up for what your room does to the sound, with a file made with a microphone."
+msgstr "Mengimbangi pengaruh ruangan Anda terhadap suara, dengan berkas yang dibuat memakai mikrofon."
+
+msgctxt "#66562"
+msgid "Load a correction from a file"
+msgstr "Muat koreksi dari berkas"
+
+msgctxt "#66563"
+msgid "A WAV file from REW, or a text file for Convolver"
+msgstr "Berkas WAV dari REW, atau berkas teks untuk Convolver"
+
+msgctxt "#66564"
+msgid "Turn on room correction"
+msgstr "Aktifkan koreksi ruangan"
+
+msgctxt "#66565"
+msgid "Turn off room correction"
+msgstr "Matikan koreksi ruangan"
+
+msgctxt "#66566"
+msgid "View the current correction"
+msgstr "Lihat koreksi saat ini"
+
+msgctxt "#66567"
+msgid "Remove the correction"
+msgstr "Hapus koreksi"
+
+msgctxt "#66568"
+msgid "What do I need to make one?"
+msgstr "Apa yang saya perlukan untuk membuatnya?"
+
+msgctxt "#66569"
+msgid "A measurement microphone and REW, a free program for your computer. REW measures your room, makes the filters and exports them as a WAV file. Copy it to a USB drive and load it here. To go back, turn the correction off or remove it, and the sound is as before."
+msgstr "Mikrofon pengukur dan REW, program gratis untuk komputer Anda. REW mengukur ruangan Anda, membuat filter, dan mengekspornya sebagai berkas WAV. Salin ke drive USB dan muat di sini. Untuk kembali, matikan atau hapus koreksi, dan suara seperti semula."
+
+msgctxt "#66570"
+msgid "Use this correction"
+msgstr "Gunakan koreksi ini"
+
+msgctxt "#66571"
+msgid "Everything plays {0} dB lower, so that nothing gets louder than before."
+msgstr "Semuanya diputar {0} dB lebih pelan, supaya tidak ada yang menjadi lebih keras dari sebelumnya."
+
+msgctxt "#66572"
+msgid "Filter of {0} points at {1} kHz"
+msgstr "Filter {0} titik pada {1} kHz"
+
+msgctxt "#66573"
+msgid "Plays as it is"
+msgstr "Diputar apa adanya"
+
+msgctxt "#66574"
+msgid "Adds {0} ms of delay"
+msgstr "Menambah jeda {0} ms"
+
+msgctxt "#66575"
+msgid "Made for {0}"
+msgstr "Dibuat untuk {0}"
+
+msgctxt "#66576"
+msgid "This file cannot be read. Choose one on a local drive, up to 64 MB."
+msgstr "Berkas ini tidak dapat dibaca. Pilih berkas di drive lokal, maksimal 64 MB."
+
+msgctxt "#66577"
+msgid "The filters are longer than {0} seconds. Export shorter ones."
+msgstr "Filternya lebih panjang dari {0} detik. Ekspor yang lebih pendek."
+
+msgctxt "#66578"
+msgid "This kind of WAV file cannot be used. Export it from REW as 32-bit float."
+msgstr "Jenis berkas WAV ini tidak dapat digunakan. Ekspor dari REW sebagai float 32 bit."
+
+msgctxt "#66579"
+msgid "The file is incomplete or damaged. Export it again."
+msgstr "Berkasnya tidak lengkap atau rusak. Ekspor lagi."
+
+msgctxt "#66580"
+msgid "This file is silent: there is no filter in it."
+msgstr "Berkas ini kosong tanpa suara: tidak ada filter di dalamnya."
+
+msgctxt "#66581"
+msgid "It is not clear which speaker each channel is for. Use a WAV file with 1, 2, 6 or 8 channels."
+msgstr "Tidak jelas speaker mana untuk tiap saluran. Gunakan berkas WAV dengan 1, 2, 6, atau 8 saluran."
+
+msgctxt "#66582"
+msgid "Check line {0} of the file."
+msgstr "Periksa baris {0} pada berkas."
+
+msgctxt "#66583"
+msgid "The file {0}, named on line {1}, is missing or cannot be used. Keep it in the same folder."
+msgstr "Berkas {0}, yang disebut di baris {1}, tidak ada atau tidak dapat digunakan. Simpan di folder yang sama."
+
+msgctxt "#66584"
+msgid "This file has no filter for the speakers of this output."
+msgstr "Berkas ini tidak punya filter untuk speaker pada output ini."
+
+msgctxt "#66585"
+msgid "At {0} kHz it needs more than this PC can give, so the sound plays without it. Try a shorter filter."
+msgstr "Pada {0} kHz dibutuhkan lebih dari yang bisa diberikan PC ini, jadi suara diputar tanpanya. Coba filter yang lebih pendek."
+
+msgctxt "#66586"
+msgid "It is now off, because this PC could not keep up with it. Try a shorter filter."
+msgstr "Sekarang dimatikan, karena PC ini tidak sanggup mengimbanginya. Coba filter yang lebih pendek."
+
+msgctxt "#66587"
+msgid "The sound stays in step with the picture"
+msgstr "Suara tetap selaras dengan gambar"
+
+msgctxt "#66588"
+msgid "Other sample rates are converted from these"
+msgstr "Laju sampel lain dikonversi dari ini"
+
+msgctxt "#66589"
+msgid "With the sound of: {0}"
+msgstr "Bersama suara dari: {0}"
+
+msgctxt "#66590"
+msgid "Dolby Vision at 1080p"
+msgstr "Dolby Vision pada 1080p"
+
+msgctxt "#66591"
+msgid "For a display or a connection that has Dolby Vision but no 4K mode at the rate of the video: the video goes out as Dolby Vision at 1920x1080. Where there is a 4K mode, it is used, as always. When you turn this on, a test pattern plays for a few seconds and you are asked whether you see it well. If the screen stays dark, do nothing: everything goes back by itself and this stays off. Your Yes is kept for this display only. It has not been tried on a real display yet."
+msgstr "Untuk layar atau sambungan yang memiliki Dolby Vision tetapi tidak punya mode 4K pada laju video: video keluar sebagai Dolby Vision pada 1920x1080. Jika ada mode 4K, mode itu yang dipakai, seperti biasa. Saat Anda mengaktifkannya, pola uji diputar beberapa detik dan Anda ditanya apakah terlihat baik. Jika layar tetap gelap, jangan lakukan apa pun: semuanya kembali sendiri dan ini tetap mati. Jawaban Ya Anda disimpan hanya untuk layar ini. Belum dicoba di layar sungguhan."
+
+msgctxt "#66592"
+msgid "A Dolby Vision test pattern will play at 1080p for a few seconds.[CR][CR]If you see it with its colours right, choose Yes when asked. If the screen stays dark or the colours look wrong, do nothing: everything goes back by itself."
+msgstr "Pola uji Dolby Vision akan diputar pada 1080p beberapa detik.[CR][CR]Jika Anda melihatnya dengan warna yang benar, pilih Ya saat ditanya. Jika layar tetap gelap atau warnanya tampak salah, jangan lakukan apa pun: semuanya kembali sendiri."
+
+msgctxt "#66593"
+msgid "Setting up Dolby Vision at 1080p. The screen may go dark for a moment: the picture comes back by itself."
+msgstr "Menyiapkan Dolby Vision pada 1080p. Layar bisa gelap sesaat: gambar akan kembali sendiri."
+
+msgctxt "#66594"
+msgid "Do you see the test pattern, with its colours right?[CR]Yes keeps Dolby Vision at 1080p on for this display. Without an answer, everything goes back in 15 seconds."
+msgstr "Apakah Anda melihat pola uji, dengan warna yang benar?[CR]Ya membiarkan Dolby Vision pada 1080p aktif untuk layar ini. Tanpa jawaban, semuanya kembali dalam 15 detik."
+
+msgctxt "#66595"
+msgid "Dolby Vision at 1080p is on for this display"
+msgstr "Dolby Vision pada 1080p aktif untuk layar ini"
+
+msgctxt "#66596"
+msgid "It stays off, and everything is as before"
+msgstr "Tetap mati, dan semuanya seperti semula"
+
+msgctxt "#66597"
+msgid "This TV input is not offering standard Dolby Vision now, which is the kind that goes out at 1080p. On many TVs it comes back when the input leaves its game mode. Then turn this on again."
+msgstr "Input TV ini sekarang tidak menawarkan Dolby Vision standar, yaitu jenis yang keluar pada 1080p. Pada banyak TV, ini kembali saat input keluar dari mode game. Lalu aktifkan ini lagi."
+
+msgctxt "#66598"
+msgid "There is no 1080p mode to use now. If the whitelist (Settings > System > Display) has modes chosen, add the 1080p ones to it and turn this on again."
+msgstr "Sekarang tidak ada mode 1080p yang bisa dipakai. Jika daftar putih (Pengaturan > Sistem > Layar) memiliki mode pilihan, tambahkan mode 1080p ke dalamnya dan aktifkan ini lagi."
+
+msgctxt "#66599"
+msgid "Dolby Vision at 1080p did not go out this time (the player information says: {0}). Everything is as before, and the log says more."
+msgstr "Kali ini Dolby Vision pada 1080p tidak keluar (info pemutar menyebutkan: {0}). Semuanya seperti semula, dan log menjelaskan lebih lanjut."
+
+msgctxt "#66600"
+msgid "HDR10+ over DisplayPort"
+msgstr "HDR10+ lewat DisplayPort"
+
+msgctxt "#66601"
+msgid "For a TV that takes HDR10+ and is connected through an adapter, a USB-C hub or the HDMI port of a mini PC: HDR10+ videos go out with their metadata for each scene. Without this they go out as HDR10, as always. When you turn this on, a test pattern plays for a few seconds and you are asked whether you see it well. If the screen stays dark, do nothing: everything goes back by itself and this stays off. Your Yes is kept for this display only. It has not been tried on a real display yet."
+msgstr "Untuk TV yang menerima HDR10+ dan tersambung lewat adaptor, hub USB-C, atau port HDMI PC mini: video HDR10+ keluar dengan metadata tiap adegan. Tanpa ini video keluar sebagai HDR10, seperti biasa. Saat Anda mengaktifkannya, pola uji diputar beberapa detik dan Anda ditanya apakah terlihat baik. Jika layar tetap gelap, jangan lakukan apa pun: semuanya kembali sendiri dan ini tetap mati. Jawaban Ya Anda disimpan hanya untuk layar ini. Belum dicoba di layar sungguhan."
+
+msgctxt "#66602"
+msgid "An HDR10+ test pattern will play for a few seconds.[CR][CR]If you see it with its colours right, choose Yes when asked. If the screen stays dark or the colours look wrong, do nothing: everything goes back by itself."
+msgstr "Pola uji HDR10+ akan diputar beberapa detik.[CR][CR]Jika Anda melihatnya dengan warna yang benar, pilih Ya saat ditanya. Jika layar tetap gelap atau warnanya tampak salah, jangan lakukan apa pun: semuanya kembali sendiri."
+
+msgctxt "#66603"
+msgid "Setting up HDR10+. The screen may go dark for a moment: the picture comes back by itself."
+msgstr "Menyiapkan HDR10+. Layar bisa gelap sesaat: gambar akan kembali sendiri."
+
+msgctxt "#66604"
+msgid "Do you see the test pattern, with its colours right? If your TV shows the kind of signal, it should say HDR10+.[CR]Yes keeps HDR10+ on for this display. Without an answer, everything goes back in 15 seconds."
+msgstr "Apakah Anda melihat pola uji, dengan warna yang benar? Jika TV Anda menampilkan jenis sinyalnya, seharusnya tertulis HDR10+.[CR]Ya membiarkan HDR10+ aktif untuk layar ini. Tanpa jawaban, semuanya kembali dalam 15 detik."
+
+msgctxt "#66605"
+msgid "HDR10+ is on for this display"
+msgstr "HDR10+ aktif untuk layar ini"
+
+msgctxt "#66606"
+msgid "The test pattern went out as HDR10, without HDR10+, so there was nothing to judge. This stays off and your HDR videos look as before. Reason, for a report: {:s}"
+msgstr "Pola uji keluar sebagai HDR10, tanpa HDR10+, jadi tidak ada yang bisa dinilai. Ini tetap mati dan video HDR Anda terlihat seperti semula. Alasan, untuk laporan: {:s}"
+
+msgctxt "#66607"
+msgid "This connection sends HDR10+ by itself, or the display does not say now that it takes it. Your HDR videos go on as they are."
+msgstr "Sambungan ini mengirim HDR10+ dengan sendirinya, atau layar sekarang tidak menyatakan menerimanya. Video HDR Anda tetap seperti biasa."
+
+msgctxt "#66608"
+msgid "Try Dolby Vision on this display"
+msgstr "Coba Dolby Vision di layar ini"
+
+msgctxt "#66609"
+msgid "Your display says that it has Dolby Vision, in a form that LibreELEC Hades does not know yet. This sends it the standard form, which it may well show. When you turn this on, a test pattern plays for a few seconds and you are asked whether you see it well. If the screen stays dark, do nothing: everything goes back by itself and this stays off. Your Yes is kept for this display only, and Dolby Vision videos then go out as Dolby Vision, up to 4K at 30 Hz. It has not been tried on a real display yet."
+msgstr "Layar Anda menyatakan memiliki Dolby Vision, dalam bentuk yang belum dikenal LibreELEC Hades. Ini mengirim bentuk standar, yang mungkin bisa ditampilkannya. Saat Anda mengaktifkannya, pola uji diputar beberapa detik dan Anda ditanya apakah terlihat baik. Jika layar tetap gelap, jangan lakukan apa pun: semuanya kembali sendiri dan ini tetap mati. Jawaban Ya Anda disimpan hanya untuk layar ini, lalu video Dolby Vision keluar sebagai Dolby Vision, hingga 4K pada 30 Hz. Belum dicoba di layar sungguhan."
+
+msgctxt "#66610"
+msgid "A Dolby Vision test pattern will play on this display for a few seconds.[CR][CR]If you see it with its colours right, choose Yes when asked. If the screen stays dark or the colours look wrong, do nothing: everything goes back by itself."
+msgstr "Pola uji Dolby Vision akan diputar di layar ini beberapa detik.[CR][CR]Jika Anda melihatnya dengan warna yang benar, pilih Ya saat ditanya. Jika layar tetap gelap atau warnanya tampak salah, jangan lakukan apa pun: semuanya kembali sendiri."
+
+msgctxt "#66611"
+msgid "Setting up Dolby Vision. The screen may go dark for a moment: the picture comes back by itself."
+msgstr "Menyiapkan Dolby Vision. Layar bisa gelap sesaat: gambar akan kembali sendiri."
+
+msgctxt "#66612"
+msgid "Do you see the test pattern, with its colours right? If your TV shows the kind of signal, it should say Dolby Vision.[CR]Yes keeps Dolby Vision on for this display. Without an answer, everything goes back in 15 seconds."
+msgstr "Apakah Anda melihat pola uji, dengan warna yang benar? Jika TV Anda menampilkan jenis sinyalnya, seharusnya tertulis Dolby Vision.[CR]Ya membiarkan Dolby Vision aktif untuk layar ini. Tanpa jawaban, semuanya kembali dalam 15 detik."
+
+msgctxt "#66613"
+msgid "Dolby Vision is on for this display"
+msgstr "Dolby Vision aktif untuk layar ini"
+
+msgctxt "#66614"
+msgid "Dolby Vision did not go out this time (the player information says: {0}). Everything is as before, and the log says more."
+msgstr "Kali ini Dolby Vision tidak keluar (info pemutar menyebutkan: {0}). Semuanya seperti semula, dan log menjelaskan lebih lanjut."
+
+msgctxt "#66615"
+msgid "There is nothing to try now: this display already gets the Dolby Vision that it says it takes, or native Dolby Vision output is off. Your videos go on as they are."
+msgstr "Sekarang tidak ada yang perlu dicoba: layar ini sudah mendapat Dolby Vision yang menurutnya diterima, atau output Dolby Vision native mati. Video Anda tetap seperti biasa."
+
+msgctxt "#66616"
+msgid "It works. Do you want to save a short report, so that a later version of LibreELEC Hades can know displays like yours by itself?[CR][CR]It says the maker and the model of the display, what the display declares of Dolby Vision, your graphics driver and that you saw the pattern. It has no serial number and nothing about you. Nothing is sent: it is a file that you see next, and you decide whether to share it."
+msgstr "Berhasil. Apakah Anda ingin menyimpan laporan singkat, agar versi LibreELEC Hades selanjutnya bisa mengenali layar seperti milik Anda dengan sendirinya?[CR][CR]Isinya: pembuat dan model layar, apa yang dinyatakan layar tentang Dolby Vision, driver grafis Anda, dan bahwa Anda melihat polanya. Tidak ada nomor seri dan tidak ada apa pun tentang Anda. Tidak ada yang dikirim: ini berkas yang Anda lihat berikutnya, dan Anda yang memutuskan apakah akan membagikannya."
+
 msgctxt "#66630"
 msgid "It is still in use and was not removed"
 msgstr "Masih digunakan dan tidak dilepas"
+
+msgctxt "#66631"
+msgid "There is room for {0:d} folders on Home and in Hades search. Remove one to add another."
+msgstr "Ada tempat untuk {0:d} folder di Rumah dan di pencarian Hades. Hapus satu untuk menambah yang lain."
+
+msgctxt "#66634"
+msgid "HDR10, not HDR10+"
+msgstr "HDR10, bukan HDR10+"
+
+msgctxt "#66635"
+msgid "This display has no HDR10+, so it gets the HDR10 picture that the film also carries."
+msgstr "Layar ini tidak punya HDR10+, jadi ia mendapat gambar HDR10 yang juga dibawa film."
+
+msgctxt "#66636"
+msgid "This output of the PC does not send HDR10+, so the display gets the HDR10 picture that the film also carries."
+msgstr "Output PC ini tidak mengirim HDR10+, jadi layar mendapat gambar HDR10 yang juga dibawa film."
+
+msgctxt "#66637"
+msgid "HDR10+ is off on DisplayPort outputs, the one behind the HDMI port of many mini PCs included: the display gets HDR10."
+msgstr "HDR10+ mati pada output DisplayPort, termasuk yang ada di balik port HDMI banyak PC mini: layar mendapat HDR10."
+
+msgctxt "#66638"
+msgid "NVIDIA graphics do not send HDR10+ with a 3D picture, so the display gets the HDR10 picture that the film also carries."
+msgstr "Grafis NVIDIA tidak mengirim HDR10+ dengan gambar 3D, jadi layar mendapat gambar HDR10 yang juga dibawa film."
+
+msgctxt "#66639"
+msgid "This film has a later version of HDR10+ than this display, which gets the HDR10 picture that the film also carries."
+msgstr "Film ini memiliki versi HDR10+ yang lebih baru daripada layar ini, yang mendapat gambar HDR10 yang juga dibawa film."
+
+msgctxt "#66640"
+msgid "This display takes Dolby Vision, which can carry the brightness data of each scene: \"Play HDR10+ videos as Dolby Vision\"."
+msgstr "Layar ini menerima Dolby Vision, yang bisa membawa data kecerahan tiap adegan: \"Putar video HDR10+ sebagai Dolby Vision\"."
+
+msgctxt "#66641"
+msgid "You can try it: \"HDR10+ over DisplayPort\" in Settings > System > Display (Expert level)."
+msgstr "Anda bisa mencobanya: \"HDR10+ lewat DisplayPort\" di Pengaturan > Sistem > Layar (tingkat Mahir)."
+
+msgctxt "#66650"
+msgid "Equalizer for {0}"
+msgstr "Ekualiser untuk {0}"
+
+msgctxt "#66651"
+msgid "General equalizer"
+msgstr "Ekualiser umum"
+
+msgctxt "#66652"
+msgid "Use a separate equalizer for {0}"
+msgstr "Gunakan ekualiser terpisah untuk {0}"
+
+msgctxt "#66653"
+msgid "Go back to the general equalizer"
+msgstr "Kembali ke ekualiser umum"
+
+msgctxt "#66654"
+msgid "{0} will use the general equalizer again. Its separate one will be deleted."
+msgstr "{0} akan memakai ekualiser umum lagi. Ekualiser terpisahnya akan dihapus."
+
+msgctxt "#66655"
+msgid "Use these filters"
+msgstr "Gunakan filter ini"
+
+msgctxt "#66656"
+msgid "Import filters for {0}"
+msgstr "Impor filter untuk {0}"
+
+msgctxt "#66657"
+msgid "Filters: {0}   Preamp: {1} dB"
+msgstr "Filter: {0}   Preamp: {1} dB"
+
+msgctxt "#66658"
+msgid "The subwoofer channel plays 10 dB louder (the usual way)"
+msgstr "Saluran subwoofer diputar 10 dB lebih keras (cara biasa)"
+
+msgctxt "#66659"
+msgid "This output has no subwoofer, so every speaker keeps its bass."
+msgstr "Output ini tidak punya subwoofer, jadi setiap speaker memutar bass-nya."
+
+msgctxt "#66660"
+msgid "Show picture-in-picture commentary"
+msgstr "Tampilkan komentar gambar-dalam-gambar"
+
+msgctxt "#66661"
+msgid "Some Blu-ray discs have a commentary with video: a small window over the film, with its own sound. You turn it on in the menu of the disc, or with the commentary button of the video controls. When off, the film plays without it. The change applies to the next disc that you play."
+msgstr "Beberapa disk Blu-ray punya komentar bervideo: jendela kecil di atas film, dengan suaranya sendiri. Anda mengaktifkannya di menu disk, atau dengan tombol komentar pada kontrol video. Jika mati, film diputar tanpanya. Perubahan berlaku untuk disk berikutnya yang Anda putar."
+
+msgctxt "#66662"
+msgid "Decode the film's sound to hear the commentary"
+msgstr "Dekode suara film agar komentar terdengar"
+
+msgctxt "#66663"
+msgid "For receivers and sound bars that get the film's sound untouched (passthrough). When on, that sound is decoded here while a commentary is on, so that you hear both, and it goes untouched again when the commentary ends. When off, it always goes untouched, and only the window of the commentary is shown."
+msgstr "Untuk receiver dan soundbar yang menerima suara film tanpa diubah (passthrough). Jika aktif, suara itu didekode di sini selama komentar berjalan, sehingga Anda mendengar keduanya, dan kembali keluar tanpa diubah saat komentar selesai. Jika mati, suara selalu keluar tanpa diubah, dan hanya jendela komentar yang ditampilkan."
+
+msgctxt "#66664"
+msgid "Commentary"
+msgstr "Komentar"
+
+msgctxt "#66665"
+msgid "To hear it: Settings > Player > Discs"
+msgstr "Untuk mendengarnya: Pengaturan > Pemutar > Disk"
+
+msgctxt "#66666"
+msgid "Commentary: no sound"
+msgstr "Komentar: tanpa suara"
+
+msgctxt "#66667"
+msgid "Picture-in-picture commentary"
+msgstr "Komentar gambar-dalam-gambar"
+
+msgctxt "#66668"
+msgid "{0:d} of {1:d}"
+msgstr "{0:d} dari {1:d}"
+
+msgctxt "#66669"
+msgid "Window and sound"
+msgstr "Jendela dan suara"
+
+msgctxt "#66670"
+msgid "Window"
+msgstr "Jendela"
+
+msgctxt "#66671"
+msgid "Sound"
+msgstr "Suara"
+
+msgctxt "#66672"
+msgid "Window, no sound (passthrough)"
+msgstr "Jendela, tanpa suara (passthrough)"
+
+msgctxt "#66673"
+msgid "Sound only (to keep the film smooth)"
+msgstr "Hanya suara (agar film tetap lancar)"
+
+msgctxt "#66674"
+msgid "There is none at this point of the disc"
+msgstr "Tidak ada di titik disk ini"
+
+msgctxt "#66675"
+msgid "Not allowed at this point of the disc"
+msgstr "Tidak diizinkan di titik disk ini"
+
+msgctxt "#66676"
+msgid "Turn it on: Settings > Player > Discs"
+msgstr "Aktifkan: Pengaturan > Pemutar > Disk"
+
+msgctxt "#66677"
+msgid "It could not be read from the disc"
+msgstr "Tidak dapat dibaca dari disk"
+
+msgctxt "#66700"
+msgid "Equalizer, room and speakers"
+msgstr "Ekualiser, ruangan, dan speaker"
+
+msgctxt "#66701"
+msgid "Tune the sound to your speakers and your room: filters, room correction, and the size, level and distance of each speaker. It works on the sound that this PC decodes. Passthrough audio reaches your receiver unchanged."
+msgstr "Sesuaikan suara dengan speaker dan ruangan Anda: filter, koreksi ruangan, serta ukuran, level, dan jarak tiap speaker. Ini bekerja pada suara yang didekode PC ini. Audio passthrough sampai ke receiver Anda tanpa perubahan."
+
+msgctxt "#66702"
+msgid "Filters for each speaker, from a text file"
+msgstr "Filter untuk tiap speaker, dari berkas teks"
+
+msgctxt "#66703"
+msgid "Speakers"
+msgstr "Speaker"
+
+msgctxt "#66704"
+msgid "Size, level and distance of each one, for when no receiver takes care of it"
+msgstr "Ukuran, level, dan jarak masing-masing, jika tidak ada receiver yang mengurusnya"
+
+msgctxt "#66705"
+msgid "When does this work?"
+msgstr "Kapan ini berfungsi?"
+
+msgctxt "#66706"
+msgid "It works on the sound that this PC decodes: music, TV, and films too when passthrough is off. Dolby and DTS sound in passthrough goes to your receiver as it is. To use this with every film, turn off \"{0}\" in these settings. Dolby Atmos and DTS:X then play as surround sound, without their height effects."
+msgstr "Ini bekerja pada suara yang didekode PC ini: musik, TV, dan juga film jika passthrough mati. Suara Dolby dan DTS dalam passthrough diteruskan ke receiver Anda apa adanya. Untuk memakai ini pada setiap film, matikan \"{0}\" di pengaturan ini. Dolby Atmos dan DTS:X lalu diputar sebagai suara surround, tanpa efek ketinggiannya."
+
+msgctxt "#66707"
+msgid "What plays now is in passthrough, so none of this changes it."
+msgstr "Yang diputar sekarang dalam passthrough, jadi semua ini tidak mengubahnya."
+
+msgctxt "#66708"
+msgid "Use these speaker settings"
+msgstr "Gunakan pengaturan speaker ini"
+
+msgctxt "#66709"
+msgid "The saved speaker settings cannot be read. Set them again."
+msgstr "Pengaturan speaker yang disimpan tidak dapat dibaca. Atur lagi."
+
+msgctxt "#66710"
+msgid "Large: it plays all of its bass"
+msgstr "Besar: memutar seluruh bass-nya"
+
+msgctxt "#66711"
+msgid "Small: the subwoofer plays below {0} Hz"
+msgstr "Kecil: subwoofer memutar di bawah {0} Hz"
+
+msgctxt "#66712"
+msgid "Front speakers"
+msgstr "Speaker depan"
+
+msgctxt "#66713"
+msgid "Centre speaker"
+msgstr "Speaker tengah"
+
+msgctxt "#66714"
+msgid "Side speakers"
+msgstr "Speaker samping"
+
+msgctxt "#66715"
+msgid "Rear speakers"
+msgstr "Speaker belakang"
+
+msgctxt "#66716"
+msgid "Level"
+msgstr "Level"
+
+msgctxt "#66717"
+msgid "Distance to your seat"
+msgstr "Jarak ke tempat duduk Anda"
+
+msgctxt "#66718"
+msgid "Test sound"
+msgstr "Suara uji"
+
+msgctxt "#66719"
+msgid "Test every speaker, one after another"
+msgstr "Uji setiap speaker, satu per satu"
+
+msgctxt "#66720"
+msgid "Stop what is playing to hear the test sound."
+msgstr "Hentikan yang sedang diputar untuk mendengar suara uji."
+
+msgctxt "#66721"
+msgid "Set all speakers back to normal"
+msgstr "Kembalikan semua speaker ke normal"
+
+msgctxt "#66722"
+msgid "Front left"
+msgstr "Depan kiri"
+
+msgctxt "#66723"
+msgid "Front right"
+msgstr "Depan kanan"
+
+msgctxt "#66724"
+msgid "Centre"
+msgstr "Tengah"
+
+msgctxt "#66725"
+msgid "Subwoofer"
+msgstr "Subwoofer"
+
+msgctxt "#66726"
+msgid "Side left"
+msgstr "Samping kiri"
+
+msgctxt "#66727"
+msgid "Side right"
+msgstr "Samping kanan"
+
+msgctxt "#66728"
+msgid "Rear left"
+msgstr "Belakang kiri"
+
+msgctxt "#66729"
+msgid "Rear right"
+msgstr "Belakang kanan"
+
+msgctxt "#66730"
+msgid "The picture is SDR but goes out inside HDR: what is set for the SDR of your display is not used"
+msgstr "Gambarnya SDR tetapi keluar di dalam HDR: yang diatur untuk SDR layar Anda tidak dipakai"
+
+msgctxt "#66731"
+msgid "Your display, by hand"
+msgstr "Layar Anda, secara manual"
+
+msgctxt "#66732"
+msgid "Fine adjustment for SDR"
+msgstr "Penyesuaian halus untuk SDR"
+
+msgctxt "#66733"
+msgid "Black, white, gamma, red, green, blue, temperature and tint, in finer steps than those of a TV, for the SDR that goes out: SDR films, and HDR ones on a display without HDR. It is kept for each display and is the same for every film. With all of it at 0 the picture is as Hades makes it."
+msgstr "Hitam, putih, gamma, merah, hijau, biru, suhu, dan rona, dalam langkah lebih halus daripada yang ada di TV, untuk SDR yang keluar: film SDR, dan film HDR pada layar tanpa HDR. Disimpan untuk tiap layar dan sama untuk setiap film. Jika semuanya 0, gambar seperti yang dibuat Hades."
+
+msgctxt "#66734"
+msgid "Fine adjustment for HDR"
+msgstr "Penyesuaian halus untuk HDR"
+
+msgctxt "#66735"
+msgid "The same for the HDR that Hades maps to your display: a display has another mode for it, and what is right for one is not for the other. It is kept for each display. It does not act on Dolby Vision that goes out natively, nor on HDR that the TV adapts by itself: there the TV makes the picture."
+msgstr "Sama, untuk HDR yang dipetakan Hades ke layar Anda: layar punya mode lain untuk itu, dan yang pas untuk satu belum tentu pas untuk yang lain. Disimpan untuk tiap layar. Tidak berlaku pada Dolby Vision yang keluar secara native, atau HDR yang disesuaikan TV sendiri: di situ TV yang membentuk gambar."
+
+msgctxt "#66736"
+msgid "Table of greys for SDR"
+msgstr "Tabel abu-abu untuk SDR"
+
+msgctxt "#66737"
+msgid "A file with a curve for red, another for green and another for blue, as a calibration program makes it with a meter: .cal, a one-dimensional .cube or a .clf. It goes after the 3D LUT, and both can be used at once. It is kept for each display."
+msgstr "Berkas berisi kurva merah, hijau, dan biru, seperti yang dibuat program kalibrasi dengan alat ukur: .cal, .cube satu dimensi, atau .clf. Diterapkan setelah 3D LUT, dan keduanya dapat dipakai bersamaan. Disimpan untuk tiap layar."
+
+msgctxt "#66738"
+msgid "Table of greys for HDR"
+msgstr "Tabel abu-abu untuk HDR"
+
+msgctxt "#66739"
+msgid "The colours of your display, measured"
+msgstr "Warna layar Anda, hasil pengukuran"
+
+msgctxt "#66740"
+msgid "For a display that was measured: the x and the y of its red, green, blue and white. Where Hades maps a film, no colour then goes past what your display can show. Left empty, Hades uses the colours that its settings or the display itself give. It is kept for each display."
+msgstr "Untuk layar yang sudah diukur: x dan y dari merah, hijau, biru, dan putihnya. Saat Hades memetakan film, tidak ada warna yang melewati kemampuan layar Anda. Jika dikosongkan, Hades memakai warna dari pengaturannya atau dari layar itu sendiri. Disimpan untuk tiap layar."
+
+msgctxt "#66741"
+msgid "The film, to your taste"
+msgstr "Film, sesuai selera Anda"
+
+msgctxt "#66742"
+msgid "Where the highlights start to be compressed"
+msgstr "Tempat bagian terang mulai dikompresi"
+
+msgctxt "#66743"
+msgid "A film brighter than your display has to be compressed. Lower: earlier, with more detail left in the highlights and a dimmer picture. Higher: later, with the picture as bright as it was mastered up to further up, and less detail in the highlights. A scene that fits in your display is not touched."
+msgstr "Film yang lebih terang dari layar Anda harus dikompresi. Lebih rendah: lebih awal, dengan lebih banyak detail di bagian terang dan gambar lebih redup. Lebih tinggi: lebih lambat, dengan gambar seterang masternya sampai lebih tinggi, dan detail di bagian terang lebih sedikit. Adegan yang muat di layar Anda tidak disentuh."
+
+msgctxt "#66744"
+msgid "Highlights"
+msgstr "Bagian terang"
+
+msgctxt "#66745"
+msgid "The light just under the maximum. Lower: the highlights are further apart from each other, with more detail. Higher: they are brighter. The maximum does not move."
+msgstr "Cahaya sedikit di bawah maksimum. Lebih rendah: bagian terang lebih terpisah satu sama lain, dengan lebih banyak detail. Lebih tinggi: lebih terang. Maksimumnya tidak bergeser."
+
+msgctxt "#66746"
+msgid "Midtones"
+msgstr "Nada tengah"
+
+msgctxt "#66747"
+msgid "The light of faces and rooms, darker or brighter. Black and the maximum do not move."
+msgstr "Cahaya wajah dan ruangan, lebih gelap atau lebih terang. Hitam dan maksimum tidak bergeser."
+
+msgctxt "#66748"
+msgid "Shadows"
+msgstr "Bayangan"
+
+msgctxt "#66749"
+msgid "What is almost black, more hidden or easier to see. Black itself stays black."
+msgstr "Bagian yang nyaris hitam, lebih tersembunyi atau lebih mudah terlihat. Hitam sendiri tetap hitam."
+
+msgctxt "#66750"
+msgid "Colour of the highlights"
+msgstr "Warna bagian terang"
+
+msgctxt "#66751"
+msgid "Lower: the brightest lights go to white, as film does. Higher: they keep more of their own colour. It acts only in the scenes that do not fit in your display."
+msgstr "Lebih rendah: cahaya paling terang menuju putih, seperti film. Lebih tinggi: mempertahankan lebih banyak warnanya sendiri. Hanya berlaku pada adegan yang tidak muat di layar Anda."
+
+msgctxt "#66752"
+msgid "Time to follow a brighter scene"
+msgstr "Waktu mengikuti adegan lebih terang"
+
+msgctxt "#66753"
+msgid "Within a scene of HDR10 that is measured, how long the picture takes to settle when something brighter appears. At once is the most faithful; a cut to another scene is always followed at once."
+msgstr "Di dalam adegan HDR10 yang diukur, berapa lama gambar menyesuaikan diri saat muncul sesuatu yang lebih terang. Seketika adalah yang paling setia; potongan ke adegan lain selalu langsung diikuti."
+
+msgctxt "#66754"
+msgid "Time to follow a dimmer scene"
+msgstr "Waktu mengikuti adegan lebih redup"
+
+msgctxt "#66755"
+msgid "How long it takes to open up again when that light goes away within the same scene. As Hades does it, it waits for the next scene, so that nothing is seen to move."
+msgstr "Berapa lama untuk membuka lagi saat cahaya itu hilang dalam adegan yang sama. Cara Hades: menunggu adegan berikutnya, sehingga tidak ada yang terlihat bergeser."
+
+msgctxt "#66756"
+msgid "Maximum light of the film"
+msgstr "Cahaya maksimum film"
+
+msgctxt "#66757"
+msgid "For an HDR10 film whose data say less or more than it has. By default, what the film says, or what is measured in each scene. If less is typed than the film has, what passes it is lost."
+msgstr "Untuk film HDR10 yang datanya menyebut lebih sedikit atau lebih banyak daripada isinya. Secara bawaan, apa yang disebut film, atau yang diukur di tiap adegan. Jika yang diketik lebih kecil daripada isi film, yang melewatinya hilang."
+
+msgctxt "#66758"
+msgid "Your curve"
+msgstr "Kurva Anda"
+
+msgctxt "#66759"
+msgid "One of the curves drawn on the Hades page of your phone or computer. Some correct the automatic curve of each scene and others replace it. Black, the maximum of your display and the order of the lights are always kept."
+msgstr "Salah satu kurva yang digambar di halaman Hades pada ponsel atau komputer Anda. Ada yang mengoreksi kurva otomatis tiap adegan, ada yang menggantikannya. Hitam, maksimum layar Anda, dan urutan cahaya selalu dipertahankan."
+
+msgctxt "#66760"
+msgid "The automatic one"
+msgstr "Yang otomatis"
+
+msgctxt "#66761"
+msgid "What the film says"
+msgstr "Menurut film"
+
+msgctxt "#66762"
+msgid "At once"
+msgstr "Seketika"
+
+msgctxt "#66763"
+msgid "Not until the next scene"
+msgstr "Baru di adegan berikutnya"
+
+msgctxt "#66764"
+msgid "{0:.1f} s"
+msgstr "{0:.1f} dtk"
+
+msgctxt "#66765"
+msgid "{0:+d} %"
+msgstr "{0:+d} %"
+
+msgctxt "#66766"
+msgid "{0:+d}°"
+msgstr "{0:+d}°"
+
+msgctxt "#66767"
+msgid "Saturation"
+msgstr "Saturasi"
+
+msgctxt "#66768"
+msgid "How strong the colours of the film are, greys and whites aside: those never change. At the lowest the film is in black and white. No colour goes past what your display can show."
+msgstr "Seberapa kuat warna film, di luar abu-abu dan putih: yang itu tidak pernah berubah. Pada nilai terendah film menjadi hitam putih. Tidak ada warna yang melewati kemampuan layar Anda."
+
+msgctxt "#66769"
+msgid "Hue"
+msgstr "Corak"
+
+msgctxt "#66770"
+msgid "It turns all the colours at once: reds towards orange and greens towards blue, or the other way round. Greys and whites do not change."
+msgstr "Memutar semua warna sekaligus: merah ke arah jingga dan hijau ke arah biru, atau sebaliknya. Abu-abu dan putih tidak berubah."
+
+msgctxt "#66771"
+msgid "Saturation of the reds"
+msgstr "Saturasi merah"
+
+msgctxt "#66772"
+msgid "Saturation of the yellows"
+msgstr "Saturasi kuning"
+
+msgctxt "#66773"
+msgid "Saturation of the greens"
+msgstr "Saturasi hijau"
+
+msgctxt "#66774"
+msgid "Saturation of the cyans"
+msgstr "Saturasi sian"
+
+msgctxt "#66775"
+msgid "Saturation of the blues"
+msgstr "Saturasi biru"
+
+msgctxt "#66776"
+msgid "Saturation of the magentas"
+msgstr "Saturasi magenta"
+
+msgctxt "#66777"
+msgid "Only of that colour, with the ones beside it joined smoothly. Greys and whites do not change."
+msgstr "Hanya warna itu, dengan warna di sebelahnya digabung secara halus. Abu-abu dan putih tidak berubah."
+
+msgctxt "#66778"
+msgid "Hue of the reds"
+msgstr "Corak merah"
+
+msgctxt "#66779"
+msgid "Hue of the yellows"
+msgstr "Corak kuning"
+
+msgctxt "#66780"
+msgid "Hue of the greens"
+msgstr "Corak hijau"
+
+msgctxt "#66781"
+msgid "Hue of the cyans"
+msgstr "Corak sian"
+
+msgctxt "#66782"
+msgid "Hue of the blues"
+msgstr "Corak biru"
+
+msgctxt "#66783"
+msgid "Hue of the magentas"
+msgstr "Corak magenta"
+
+msgctxt "#66784"
+msgid "It takes that colour towards the ones beside it, and leaves the rest as they are."
+msgstr "Menggeser warna itu ke arah warna di sebelahnya, dan membiarkan sisanya."
+
+msgctxt "#66785"
+msgid "Black"
+msgstr "Hitam"
+
+msgctxt "#66786"
+msgid "White"
+msgstr "Putih"
+
+msgctxt "#66787"
+msgid "Gamma"
+msgstr "Gamma"
+
+msgctxt "#66788"
+msgid "Red, in the light"
+msgstr "Merah, di bagian terang"
+
+msgctxt "#66789"
+msgid "Green, in the light"
+msgstr "Hijau, di bagian terang"
+
+msgctxt "#66790"
+msgid "Blue, in the light"
+msgstr "Biru, di bagian terang"
+
+msgctxt "#66791"
+msgid "Red, in the dark"
+msgstr "Merah, di bagian gelap"
+
+msgctxt "#66792"
+msgid "Green, in the dark"
+msgstr "Hijau, di bagian gelap"
+
+msgctxt "#66793"
+msgid "Blue, in the dark"
+msgstr "Biru, di bagian gelap"
+
+msgctxt "#66794"
+msgid "Temperature of the white"
+msgstr "Suhu putih"
+
+msgctxt "#66795"
+msgid "Tint of the white"
+msgstr "Rona putih"
+
+msgctxt "#66796"
+msgid "It lifts or lowers what is almost black, for a display that hides the shadows or shows its black grey."
+msgstr "Mengangkat atau menurunkan bagian yang nyaris hitam, untuk layar yang menyembunyikan bayangan atau menampilkan hitamnya keabu-abuan."
+
+msgctxt "#66797"
+msgid "How much of the maximum light is taken away. There is no more than the maximum of your display to give."
+msgstr "Seberapa banyak cahaya maksimum dikurangi. Tidak ada yang bisa diberikan melebihi maksimum layar Anda."
+
+msgctxt "#66798"
+msgid "Higher: darker midtones, as on a display with a higher gamma. Black and white do not move."
+msgstr "Lebih tinggi: nada tengah lebih gelap, seperti layar dengan gamma lebih tinggi. Hitam dan putih tidak bergeser."
+
+msgctxt "#66799"
+msgid "How much of this colour there is in the bright part of the picture. More of one is less of the other two: nothing goes past the maximum."
+msgstr "Seberapa banyak warna ini ada di bagian terang gambar. Lebih banyak satu berarti lebih sedikit dua lainnya: tidak ada yang melewati maksimum."
+
+msgctxt "#66800"
+msgid "How much of this colour there is next to black. It fades towards white, where it does nothing."
+msgstr "Seberapa banyak warna ini ada di dekat hitam. Memudar ke arah putih, di mana ia tidak berpengaruh."
+
+msgctxt "#66801"
+msgid "Lower: a warmer white. Higher: a bluer one. The white of films is 6500 K."
+msgstr "Lebih rendah: putih lebih hangat. Lebih tinggi: lebih kebiruan. Putih film adalah 6500 K."
+
+msgctxt "#66802"
+msgid "The white, greener or more magenta."
+msgstr "Putih, lebih hijau atau lebih magenta."
+
+msgctxt "#66803"
+msgid "Back to normal"
+msgstr "Kembali ke normal"
+
+msgctxt "#66804"
+msgid "Everything in this window goes back to its centre."
+msgstr "Semua di jendela ini kembali ke tengah."
+
+msgctxt "#66805"
+msgid "Compare: the left half without it"
+msgstr "Bandingkan: paruh kiri tanpanya"
+
+msgctxt "#66806"
+msgid "For 15 seconds, the left half of the film goes without the adjustments of your display. This window steps aside meanwhile: OK brings it back."
+msgstr "Selama 15 detik, paruh kiri film tampil tanpa penyesuaian layar Anda. Jendela ini menyingkir sementara: OK memunculkannya lagi."
+
+msgctxt "#66807"
+msgid "Red, x"
+msgstr "Merah, x"
+
+msgctxt "#66808"
+msgid "Red, y"
+msgstr "Merah, y"
+
+msgctxt "#66809"
+msgid "Green, x"
+msgstr "Hijau, x"
+
+msgctxt "#66810"
+msgid "Green, y"
+msgstr "Hijau, y"
+
+msgctxt "#66811"
+msgid "Blue, x"
+msgstr "Biru, x"
+
+msgctxt "#66812"
+msgid "Blue, y"
+msgstr "Biru, y"
+
+msgctxt "#66813"
+msgid "White, x"
+msgstr "Putih, x"
+
+msgctxt "#66814"
+msgid "White, y"
+msgstr "Putih, y"
+
+msgctxt "#66815"
+msgid "As a meter gives it. The white of films is 0.3127 and 0.3290."
+msgstr "Seperti yang diberikan alat ukur. Putih film adalah 0.3127 dan 0.3290."
+
+msgctxt "#66816"
+msgid "They cannot be the colours of a display, and are not used"
+msgstr "Angka ini tidak mungkin warna sebuah layar, dan tidak dipakai"
+
+msgctxt "#66817"
+msgid "The film, by hand"
+msgstr "Film, secara manual"
+
+msgctxt "#66818"
+msgid "Your display, by hand"
+msgstr "Layar Anda, secara manual"
+
+msgctxt "#66819"
+msgid "The picture profile of this film sets it: it is changed in the profile."
+msgstr "Profil gambar film ini yang mengaturnya: diubah di profilnya."
+
+msgctxt "#66820"
+msgid "Nothing is set"
+msgstr "Tidak ada yang diatur"
+
+msgctxt "#66821"
+msgid "In use"
+msgstr "Sedang dipakai"
+
+msgctxt "#66822"
+msgid "The TV makes this picture"
+msgstr "TV yang membentuk gambar ini"
+
+msgctxt "#66823"
+msgid "This video is drawn without shaders (DRM PRIME)"
+msgstr "Video ini digambar tanpa shader (DRM PRIME)"
+
+msgctxt "#66824"
+msgid "This picture is not mapped to the display"
+msgstr "Gambar ini tidak dipetakan ke layar"
+
+msgctxt "#66825"
+msgid "The scenes of this film are not being measured"
+msgstr "Adegan film ini tidak sedang diukur"
+
+msgctxt "#66826"
+msgid "This film says it scene by scene"
+msgstr "Film ini menyatakannya adegan demi adegan"
+
+msgctxt "#66827"
+msgid "It cannot be used"
+msgstr "Tidak dapat digunakan"
+
+msgctxt "#66828"
+msgid "It is being read"
+msgstr "Sedang dibaca"
+
+msgctxt "#66829"
+msgid "It could not be drawn, so the picture goes without it"
+msgstr "Tidak dapat digambar, jadi gambar tampil tanpanya"
+
+msgctxt "#66830"
+msgid "No video is playing"
+msgstr "Tidak ada video yang diputar"
+
+msgctxt "#66831"
+msgid "The shape of your screen"
+msgstr "Bentuk layar Anda"
+
+msgctxt "#66832"
+msgid "Screen shape"
+msgstr "Bentuk layar"
+
+msgctxt "#66833"
+msgid "For a projector screen wider than 16:9, or a screen whose edges are hidden. The film is fitted whole in it, as large as it can be and without the black bars it carries, and the menus, the subtitles and the photographs go inside too. It is kept for each display. Native Dolby Vision goes in too where nothing of the film is lost by it. A film that only goes in made smaller stays where it is, unless you turn on \"Make native Dolby Vision smaller\" (Expert level)."
+msgstr "Untuk layar proyektor yang lebih lebar dari 16:9, atau layar yang tepinya tersembunyi. Film dipaskan utuh di dalamnya, sebesar mungkin dan tanpa bilah hitam bawaannya, dan menu, takarir, serta foto juga masuk di dalamnya. Disimpan untuk tiap layar. Dolby Vision native juga masuk jika tidak ada bagian film yang hilang karenanya. Film yang hanya muat jika diperkecil tetap di tempatnya, kecuali Anda mengaktifkan \"Perkecil Dolby Vision native\" (tingkat Mahir)."
+
+msgctxt "#66834"
+msgid "The whole picture"
+msgstr "Seluruh gambar"
+
+msgctxt "#66836"
+msgid "Its place"
+msgstr "Tempatnya"
+
+msgctxt "#66837"
+msgid "In the middle"
+msgstr "Di tengah"
+
+msgctxt "#66838"
+msgid "At the top"
+msgstr "Di atas"
+
+msgctxt "#66839"
+msgid "curve by hand"
+msgstr "kurva manual"
+
+msgctxt "#66840"
+msgid "colour by hand"
+msgstr "warna manual"
+
+msgctxt "#66841"
+msgid "scenes slowed by hand"
+msgstr "adegan diperlambat manual"
+
+msgctxt "#66842"
+msgid "film light typed"
+msgstr "cahaya film diketik"
+
+msgctxt "#66843"
+msgid "By hand"
+msgstr "Manual"
+
+msgctxt "#66844"
+msgid "fine adjustment"
+msgstr "penyesuaian halus"
+
+msgctxt "#66845"
+msgid "greys"
+msgstr "abu-abu"
+
+msgctxt "#66846"
+msgid "colours"
+msgstr "warna"
+
+msgctxt "#66847"
+msgid "by hand"
+msgstr "manual"
+
+msgctxt "#66848"
+msgid "not applied: SDR sent as HDR"
+msgstr "tidak diterapkan: SDR dikirim sebagai HDR"
+
+msgctxt "#66849"
+msgid "Off for this video, so that it plays smoothly"
+msgstr "Mati untuk video ini, agar diputar lancar"
+
+msgctxt "#66850"
+msgid "At the bottom"
+msgstr "Di bawah"
+
+msgctxt "#66851"
+msgid "Where your screen is within the picture that the projector sends, when that picture is taller than the screen."
+msgstr "Letak layar Anda di dalam gambar yang dikirim proyektor, saat gambar itu lebih tinggi daripada layar."
+
+msgctxt "#66852"
+msgid "Hidden at the top"
+msgstr "Tersembunyi di atas"
+
+msgctxt "#66853"
+msgid "Hidden at the bottom"
+msgstr "Tersembunyi di bawah"
+
+msgctxt "#66854"
+msgid "Hidden at the left"
+msgstr "Tersembunyi di kiri"
+
+msgctxt "#66855"
+msgid "Hidden at the right"
+msgstr "Tersembunyi di kanan"
+
+msgctxt "#66856"
+msgid "How much of the picture is not seen at this edge of your screen. Nothing is drawn there: the film becomes a little smaller and stays whole."
+msgstr "Seberapa banyak gambar yang tidak terlihat di tepi layar ini. Tidak ada yang digambar di situ: film menjadi sedikit lebih kecil dan tetap utuh."
+
+msgctxt "#66858"
+msgid "Another shape"
+msgstr "Bentuk lain"
+
+msgctxt "#66859"
+msgid "The width of your screen divided by its height, such as 2.37. From 1 to 4."
+msgstr "Lebar layar Anda dibagi tingginya, misalnya 2.37. Dari 1 sampai 4."
+
+msgctxt "#66860"
+msgid "Type a number from 1 to 4, such as 2.37"
+msgstr "Ketik angka dari 1 sampai 4, misalnya 2.37"
+
+msgctxt "#66861"
+msgid "Adjust it over the picture"
+msgstr "Sesuaikan di atas gambar"
+
+msgctxt "#66862"
+msgid "The same values in a small window. With a film behind it, you see it move as you change them."
+msgstr "Nilai yang sama di jendela kecil. Dengan film di belakangnya, Anda melihatnya bergerak saat mengubahnya."
+
+msgctxt "#66863"
+msgid "Native Dolby Vision: this film only goes in made smaller, so it stays where it is. The menus and subtitles go inside"
+msgstr "Dolby Vision native: film ini hanya muat jika diperkecil, jadi tetap di tempatnya. Menu dan takarir masuk di dalam"
+
+msgctxt "#66864"
+msgid "Not used: native Dolby Vision would have to be made smaller"
+msgstr "Tidak dipakai: Dolby Vision native harus diperkecil"
+
+msgctxt "#66865"
+msgid "No black bars seen yet"
+msgstr "Belum ada bilah hitam yang terlihat"
+
+msgctxt "#66866"
+msgid "The film is being watched to learn its black. Nothing changes yet"
+msgstr "Film sedang diamati untuk mempelajari hitamnya. Belum ada yang berubah"
+
+msgctxt "#66867"
+msgid "This film has a true black: there is nothing to take out"
+msgstr "Film ini punya hitam sejati: tidak ada yang perlu dibuang"
+
+msgctxt "#66868"
+msgid "Leave it as it is"
+msgstr "Biarkan apa adanya"
+
+msgctxt "#66869"
+msgid "Learn its black and lower it"
+msgstr "Pelajari hitamnya dan turunkan"
+
+msgctxt "#66870"
+msgid "A film whose black is grey"
+msgstr "Film yang hitamnya keabu-abuan"
+
+msgctxt "#66871"
+msgid "For a film made with its black too light, where no scene is ever truly dark. Its black is learned over several minutes and many scenes, never from one scene, so a scene in fog stays as it is. It then changes at a cut, and it goes back at once if a darker picture appears. It works on the HDR10 films whose scenes are measured and on the Dolby Vision films that go out as HDR10 or SDR."
+msgstr "Untuk film yang dibuat dengan hitam terlalu terang, tanpa adegan yang benar-benar gelap. Hitamnya dipelajari selama beberapa menit dan banyak adegan, tidak pernah dari satu adegan, sehingga adegan berkabut tetap seperti adanya. Lalu berubah pada potongan adegan, dan segera kembali jika muncul gambar yang lebih gelap. Ini bekerja pada film HDR10 yang adegannya diukur dan pada film Dolby Vision yang keluar sebagai HDR10 atau SDR."
+
+msgctxt "#66872"
+msgid "HDR10 scenes: leave out burnt-in subtitles"
+msgstr "Adegan HDR10: abaikan takarir yang menyatu"
+
+msgctxt "#66873"
+msgid "When a subtitle that is part of the picture is the brightest thing in a scene, the scene is mapped by the film and not by the letters, so the picture does not change when a line comes and goes. The black bars do not count for the light of the scene either. It changes nothing else."
+msgstr "Saat takarir yang menyatu dengan gambar adalah hal paling terang dalam suatu adegan, adegan dipetakan menurut film dan bukan menurut hurufnya, sehingga gambar tidak berubah saat baris muncul dan hilang. Bilah hitam juga tidak dihitung sebagai cahaya adegan. Tidak ada hal lain yang berubah."
+
+msgctxt "#66874"
+msgid "film black lowered"
+msgstr "hitam film diturunkan"
+
+msgctxt "#66875"
+msgid "burnt-in subtitles counted"
+msgstr "takarir menyatu dihitung"
+
+msgctxt "#66876"
+msgid "Make native Dolby Vision smaller"
+msgstr "Perkecil Dolby Vision native"
+
+msgctxt "#66877"
+msgid "For a film in native Dolby Vision that does not fit in your screen at its own size, such as one of 16:9 on a screen of 2.35:1. On, it is made smaller to go in whole, still in Dolby Vision. Some of its finest detail is lost, as it is when it goes out in HDR10. Off, it stays where it is, with every detail, and part of it falls outside your screen. A film that fits without losing anything goes in by itself."
+msgstr "Untuk film Dolby Vision native yang tidak muat di layar Anda pada ukurannya sendiri, misalnya film 16:9 pada layar 2.35:1. Aktif: diperkecil agar masuk utuh, tetap dalam Dolby Vision. Sebagian detail terhalusnya hilang, seperti saat keluar dalam HDR10. Mati: tetap di tempatnya, dengan semua detail, dan sebagian jatuh di luar layar Anda. Film yang muat tanpa kehilangan apa pun masuk dengan sendirinya."
+
+msgctxt "#66878"
+msgid "Native Dolby Vision, made smaller to go in whole: some of its finest detail is lost"
+msgstr "Dolby Vision native, diperkecil agar masuk utuh: sebagian detail terhalusnya hilang"
+
+msgctxt "#66879"
+msgid "Native Dolby Vision, back in its place: made smaller, it did not play smoothly"
+msgstr "Dolby Vision native, kembali ke tempatnya: setelah diperkecil, tidak diputar lancar"
+
+msgctxt "#66880"
+msgid "On: native Dolby Vision, moved into your screen at its own size"
+msgstr "Aktif: Dolby Vision native, dipindahkan ke dalam layar Anda pada ukurannya sendiri"
+
+msgctxt "#66900"
+msgid "Each picture mode of the projector keeps its own light, gamma and colours: with another one, those change too."
+msgstr "Tiap mode gambar proyektor menyimpan cahaya, gamma, dan warnanya sendiri: dengan mode lain, itu juga berubah."
+
+msgctxt "#66901"
+msgid "How strong its light is. With more, its fan is louder and its lamp or laser wears out sooner."
+msgstr "Seberapa kuat cahayanya. Semakin kuat, kipasnya semakin keras dan lampu atau lasernya lebih cepat aus."
+
+msgctxt "#66902"
+msgid "The same light, in small steps."
+msgstr "Cahaya yang sama, dalam langkah kecil."
+
+msgctxt "#66903"
+msgid "It lowers its light by itself in dark scenes, for a deeper black, and raises it again in bright ones."
+msgstr "Menurunkan cahayanya sendiri pada adegan gelap, demi hitam yang lebih pekat, dan menaikkannya lagi pada adegan terang."
+
+msgctxt "#66904"
+msgid "It closes its aperture by itself in dark scenes, for a deeper black."
+msgstr "Menutup aperture sendiri pada adegan gelap, demi hitam yang lebih pekat."
+
+msgctxt "#66905"
+msgid "The projector's own control for a deeper black."
+msgstr "Kontrol bawaan proyektor untuk hitam yang lebih pekat."
+
+msgctxt "#66906"
+msgid "The projector's own control of the contrast of dark scenes."
+msgstr "Kontrol bawaan proyektor untuk kontras adegan gelap."
+
+msgctxt "#66907"
+msgid "How the light goes from black to white. For SDR films in a dark room, 2.4 is the usual one."
+msgstr "Cara cahaya berjalan dari hitam ke putih. Untuk film SDR di ruangan gelap, 2.4 adalah yang biasa."
+
+msgctxt "#66908"
+msgid "The curve that a gamma of your own begins from."
+msgstr "Kurva awal untuk gamma buatan Anda sendiri."
+
+msgctxt "#66909"
+msgid "The tint of white: a lower number is warmer. Films are made for 6500 K."
+msgstr "Rona putih: angka lebih rendah lebih hangat. Film dibuat untuk 6500 K."
+
+msgctxt "#66910"
+msgid "The colours that the projector expects in the signal. With one that is not that of the film, they look dull or too strong."
+msgstr "Warna yang diharapkan proyektor dalam sinyal. Jika tidak sesuai dengan film, warna tampak kusam atau terlalu kuat."
+
+msgctxt "#66911"
+msgid "How bright HDR looks as a whole."
+msgstr "Seberapa terang HDR tampak secara keseluruhan."
+
+msgctxt "#66912"
+msgid "Whether it fits HDR to its light once for the whole film, scene by scene or frame by frame."
+msgstr "Apakah HDR disesuaikan dengan cahayanya sekali untuk seluruh film, adegan demi adegan, atau bingkai demi bingkai."
+
+msgctxt "#66913"
+msgid "What kind of video the projector takes the signal for. On Automatic, the signal says it."
+msgstr "Jenis video apa yang dianggap proyektor dari sinyalnya. Pada Otomatis, sinyal yang menyatakannya."
+
+msgctxt "#66914"
+msgid "It sets the brightness of HDR by itself, from what the film says of its own light."
+msgstr "Mengatur sendiri kecerahan HDR, dari apa yang dinyatakan film tentang cahayanya."
+
+msgctxt "#66915"
+msgid "It fits HDR to your screen, whose size and gain are written in the projector's own menu."
+msgstr "Menyesuaikan HDR dengan layar Anda, yang ukuran dan gain-nya diisikan di menu proyektor sendiri."
+
+msgctxt "#66916"
+msgid "How bright HDR looks with the Theater Optimizer."
+msgstr "Seberapa terang HDR tampak dengan Theater Optimizer."
+
+msgctxt "#66917"
+msgid "It shows more pixels than its panels have, by moving each one very fast."
+msgstr "Menampilkan lebih banyak piksel daripada yang dimiliki panelnya, dengan menggeser tiap piksel sangat cepat."
+
+msgctxt "#66918"
+msgid "How it treats fine detail and edges."
+msgstr "Cara memperlakukan detail halus dan tepi."
+
+msgctxt "#66919"
+msgid "It makes up frames between those of the film, for a smoother movement. Off, the film stays as it was shot."
+msgstr "Membuat bingkai di antara bingkai film, untuk gerakan yang lebih mulus. Mati: film tetap seperti saat direkam."
+
+msgctxt "#66920"
+msgid "Less delay between what you press and what you see, for games. A film does not need it."
+msgstr "Jeda lebih kecil antara yang Anda tekan dan yang Anda lihat, untuk game. Film tidak membutuhkannya."
+
+msgctxt "#66921"
+msgid "The range from black to white that the projector expects. Automatic suits nearly every signal."
+msgstr "Rentang hitam ke putih yang diharapkan proyektor. Otomatis cocok untuk hampir semua sinyal."
+
+msgctxt "#66922"
+msgid "It hides the edges of the picture."
+msgstr "Menyembunyikan tepi gambar."
+
+msgctxt "#66923"
+msgid "It stretches the picture for an anamorphic lens in front of the projector. Without one, leave it off."
+msgstr "Meregangkan gambar untuk lensa anamorfik di depan proyektor. Tanpa lensa itu, biarkan mati."
+
+msgctxt "#66924"
+msgid "The lock of the lens that the projector itself has."
+msgstr "Kunci lensa bawaan proyektor."
+
+msgctxt "#66925"
+msgid "It shows the projector's own pattern to focus by, instead of the film."
+msgstr "Menampilkan pola bawaan proyektor untuk memfokuskan, sebagai ganti film."
+
+msgctxt "#66926"
+msgid "The places of the lens that you saved in the projector. It takes some seconds to get to one."
+msgstr "Posisi lensa yang Anda simpan di proyektor. Perlu beberapa detik untuk menuju salah satunya."
+
+msgctxt "#66927"
+msgid "The signal that reaches the projector, as the projector itself says: a way to know whether something in between changes what Hades sends."
+msgstr "Sinyal yang sampai ke proyektor, menurut proyektor sendiri: cara untuk mengetahui apakah ada sesuatu di antaranya yang mengubah kiriman Hades."
+
+msgctxt "#66928"
+msgid "How long its lamp or laser has been lit, as the projector counts it."
+msgstr "Berapa lama lampu atau lasernya sudah menyala, menurut hitungan proyektor."
+
+msgctxt "#66929"
+msgid "Once off, it cools down for a while before it can be turned on again."
+msgstr "Setelah dimatikan, proyektor mendingin sebentar sebelum bisa dinyalakan lagi."
+
+msgctxt "#66930"
+msgid "What few people change: it is there from the beginning where your settings are at the level Advanced or Expert."
+msgstr "Yang jarang diubah orang: sudah tampil sejak awal jika pengaturan Anda pada tingkat Lanjutan atau Mahir."
+
+msgctxt "#66931"
+msgid "A curve that is not saved yet"
+msgstr "Kurva yang belum disimpan"
+
+msgctxt "#66932"
+msgid "Curve {}"
+msgstr "Kurva {}"
+
+msgctxt "#66933"
+msgid "Recent searches"
+msgstr "Pencarian terkini"
+
+msgctxt "#66934"
+msgid "Clear recent searches"
+msgstr "Hapus pencarian terkini"
+
+msgctxt "#66935"
+msgid "Searches in"
+msgstr "Mencari di"
+
+msgctxt "#66950"
+msgid "Raise the clock of the graphics card when a video falls behind"
+msgstr "Naikkan clock kartu grafis saat video tertinggal"
+
+msgctxt "#66951"
+msgid "Only for AMD graphics. Some of them, above all those that are part of the processor, stay at a low clock while a demanding video plays, and pictures are lost. When Hades measures that, it raises the clock for that video, checks that it helps, and undoes it if it does not. The clock goes back to what it was when the video ends or is paused. The pictures are the same; the PC uses more power meanwhile. Nothing changes for a video that plays well."
+msgstr "Hanya untuk grafis AMD. Sebagian, terutama yang menyatu dengan prosesor, tetap pada clock rendah saat video berat diputar, dan gambar hilang. Saat Hades mengukur hal itu, ia menaikkan clock untuk video tersebut, memeriksa bahwa itu membantu, dan membatalkannya jika tidak. Clock kembali seperti semula saat video berakhir atau dijeda. Gambarnya sama; PC memakai daya lebih besar selama itu. Tidak ada yang berubah untuk video yang diputar lancar."
+
+msgctxt "#66952"
+msgid "The graphics card does not draw all the pictures of this 3D video in time. Both views are shown."
+msgstr "Kartu grafis tidak menggambar semua gambar video 3D ini tepat waktu. Kedua tampilan ditampilkan."
+
+msgctxt "#66953"
+msgid "Copying the pictures of the two views of this 3D video takes longer than there is time for. Both views are shown."
+msgstr "Menyalin gambar kedua tampilan video 3D ini memakan waktu lebih lama daripada yang tersedia. Kedua tampilan ditampilkan."
+
+msgctxt "#66954"
+msgid "This 3D video is shown with fewer pictures a second, at even distances: the graphics card does not draw them all in time."
+msgstr "Video 3D ini ditampilkan dengan lebih sedikit gambar per detik, pada jarak waktu yang rata: kartu grafis tidak menggambar semuanya tepat waktu."
+
+msgctxt "#66955"
+msgid "The video is shown in a 48 Hz mode that the display does not announce. Keep it only if the whole picture is steady and its colours are right, in the video and in this window: some displays show nothing, and others a picture broken into lines or with wrong colours. Without an answer, Kodi goes back to its own choice in {0} seconds. The answer is kept for this display."
+msgstr "Video ditampilkan dalam mode 48 Hz yang tidak diumumkan layar. Pertahankan hanya jika seluruh gambar stabil dan warnanya benar, pada video dan di jendela ini: sebagian layar tidak menampilkan apa pun, dan yang lain menampilkan gambar terpecah menjadi garis atau dengan warna salah. Tanpa jawaban, Kodi kembali ke pilihannya sendiri dalam {0} detik. Jawaban disimpan untuk layar ini."
+
+msgctxt "#66956"
+msgid "Kodi is back in its own choice. The next video of 48 fps tries another form of 48 Hz on this display."
+msgstr "Kodi kembali ke pilihannya sendiri. Video 48 fps berikutnya akan mencoba bentuk 48 Hz lain di layar ini."
+
+msgctxt "#66957"
+msgid "Off (the default): a video of 47.952 or 48 fps plays in the mode that Kodi chooses among those that the display announces. On: where the display announces no 48 Hz mode at that size, such a video gets one made of a mode of the display's own, for that video only. Two forms are tried, one after the other: the display's 60 Hz mode at four fifths of its speed, which needs the least of the cable and the display, only where the display's own description allows it; and, with the next such video, its 24 Hz mode at twice its speed. The first time on a display, at a size and for SDR or HDR, Kodi asks whether the picture is right, and goes back to its own choice by itself after 15 seconds without an answer; the answer is kept for that display. Turning the setting off forgets every answer: turned on again, it asks again. A 3D video gets it only where the display is switched to 3D with its remote: with Switch the display to 3D (HDMI) at Automatic, keep 2160p or Off, unless the display takes that 3D by itself. Not where Kodi's choice already shows each picture the same number of times, nor with a refresh rate override of advancedsettings.xml, nor where Video at its own rate with VRR plays the video; with a whitelist, only where it has the 60 or 24 Hz mode of that size. Native Dolby Vision is not sent at 48 Hz (as in any 48 Hz mode). Risk: in a mode that it does not announce, the display may show no picture, or a wrong one: wait 15 seconds, or press Back."
+msgstr "Mati (bawaan): video 47,952 atau 48 fps diputar pada mode yang dipilih Kodi di antara mode yang diumumkan layar. Aktif: jika layar tidak mengumumkan mode 48 Hz pada ukuran itu, video semacam itu mendapat mode yang dibuat dari mode milik layar, hanya untuk video tersebut. Dua bentuk dicoba bergantian: mode 60 Hz milik layar pada empat perlima kecepatannya, yang paling sedikit menuntut kabel dan layar, hanya jika deskripsi layar sendiri mengizinkannya; dan, pada video berikutnya, mode 24 Hz pada dua kali kecepatannya. Pertama kali pada suatu layar, ukuran, dan untuk SDR atau HDR, Kodi menanyakan apakah gambarnya benar, dan kembali sendiri ke pilihannya setelah 15 detik tanpa jawaban; jawaban disimpan untuk layar itu. Mematikan pengaturan ini menghapus semua jawaban: saat diaktifkan lagi, ia bertanya lagi. Video 3D mendapatkannya hanya jika layar dialihkan ke 3D dengan remote-nya: dengan Alihkan layar ke 3D (HDMI) pada Otomatis, pertahankan 2160p atau Mati, kecuali layar menerima 3D itu sendiri. Tidak berlaku jika pilihan Kodi sudah menampilkan tiap gambar dengan jumlah yang sama, atau dengan penimpaan frekuensi penyegaran dari advancedsettings.xml, atau jika Video pada kecepatannya sendiri dengan VRR memutar video itu; dengan daftar putih, hanya jika daftar memuat mode 60 atau 24 Hz pada ukuran itu. Dolby Vision native tidak dikirim pada 48 Hz (seperti di mode 48 Hz mana pun). Risiko: pada mode yang tidak diumumkannya, layar mungkin tidak menampilkan gambar, atau gambar yang salah: tunggu 15 detik, atau tekan Kembali."
+
+msgctxt "#66958"
+msgid "Swap the eyes (until Kodi is closed)"
+msgstr "Tukar mata (sampai Kodi ditutup)"
+
+msgctxt "#66959"
+msgid "For glasses that show each eye the picture of the other one. Some active glasses (DLP-Link) do it at random each time they are turned on: depth looks wrong, and what is near seems far, in every film and in the menus too. Everything goes to the other eye: the film, the subtitles and the menus. It lasts until Kodi is closed and is not kept with the film. Also with Ctrl+Shift+E on a keyboard or the blue key of a remote held down, while the video is on the screen, and as the action StereoSwapEyes for any other key."
+msgstr "Untuk kacamata yang menampilkan gambar mata satu ke mata yang lain. Sebagian kacamata aktif (DLP-Link) melakukannya secara acak setiap kali dinyalakan: kedalaman tampak salah, dan yang dekat terlihat jauh, di setiap film dan juga di menu. Semuanya pindah ke mata lain: film, takarir, dan menu. Berlaku sampai Kodi ditutup dan tidak disimpan bersama film. Juga dengan Ctrl+Shift+E pada keyboard atau dengan menahan tombol biru remote, selama video ada di layar, dan sebagai aksi StereoSwapEyes untuk tombol lain."
+
+msgctxt "#66960"
+msgid "For a film whose own two pictures are the wrong way round: depth looks wrong in this film, and right in the menus and in others. Only the film changes, and it is kept with it. Where every film and the menus look wrong, the glasses are the cause: use \"Swap the eyes\"."
+msgstr "Untuk film yang dua gambarnya sendiri terbalik: kedalaman tampak salah di film ini, dan benar di menu dan film lain. Hanya film ini yang berubah, dan disimpan bersamanya. Jika setiap film dan menu tampak salah, penyebabnya kacamata: gunakan \"Tukar mata\"."
+
+msgctxt "#66961"
+msgid "Eyes swapped, until Kodi is closed"
+msgstr "Mata ditukar, sampai Kodi ditutup"
+
+msgctxt "#66962"
+msgid "Eyes no longer swapped"
+msgstr "Mata tidak lagi ditukar"
+
+msgctxt "#66963"
+msgid "Nothing is shown in 3D now: the eyes stay as they are"
+msgstr "Sekarang tidak ada yang ditampilkan dalam 3D: mata tetap seperti adanya"
+
+msgctxt "#66964"
+msgid "Depth of the whole 3D picture"
+msgstr "Kedalaman seluruh gambar 3D"
+
+msgctxt "#66965"
+msgid "Moves the whole picture of 3D videos nearer or farther: each step moves the pictures of the two eyes apart by a thousandth of the width, half to each eye. 0 (the default) leaves the film as it was made. Above 0 everything comes towards you; below 0 everything moves back, behind the screen, which helps where things leave the screen too much or the edges of the screen cut them. Subtitles and menus go with it. It changes where everything stands, not how much depth there is between things. Where nothing of the film would be left for one of the eyes, a thin black strip is shown at both sides, a hundredth of the width at most: nothing is made up and the picture is not enlarged. On a large screen use small steps: your eyes must never have to turn outwards. It is seen as it changes in the 3D menu and the video settings of the player, and applies to every 3D video until it is changed."
+msgstr "Menggeser seluruh gambar video 3D lebih dekat atau lebih jauh: tiap langkah memisahkan gambar kedua mata sebesar seperseribu lebar, separuh untuk tiap mata. 0 (bawaan) membiarkan film seperti saat dibuat. Di atas 0 semuanya mendekat ke arah Anda; di bawah 0 semuanya mundur, ke belakang layar, yang membantu jika benda terlalu keluar dari layar atau terpotong tepi layar. Takarir dan menu ikut bergerak. Ini mengubah posisi segalanya, bukan seberapa banyak kedalaman antar benda. Jika tidak ada bagian film yang tersisa untuk salah satu mata, strip hitam tipis ditampilkan di kedua sisi, paling banyak seperseratus lebar: tidak ada yang dikarang dan gambar tidak diperbesar. Pada layar besar gunakan langkah kecil: mata Anda tidak boleh harus berputar ke luar. Perubahannya terlihat di menu 3D dan pengaturan video pemutar, dan berlaku untuk setiap video 3D sampai diubah."
+
+msgctxt "#66966"
+msgid "Nothing is shown in 3D now: there is no depth to change"
+msgstr "Sekarang tidak ada yang ditampilkan dalam 3D: tidak ada kedalaman untuk diubah"
+
+msgctxt "#66967"
+msgid "3D: a whole picture for each eye"
+msgstr "3D: satu gambar utuh untuk tiap mata"
+
+msgctxt "#66968"
+msgid "Which eye sees what, how much leaks from one eye to the other, fine lines, depth, black, white and greys. 1920x1080 for each eye, as on a 3D Blu-ray."
+msgstr "Mata mana melihat apa, seberapa bocor dari satu mata ke mata lain, garis halus, kedalaman, hitam, putih, dan abu-abu. 1920x1080 untuk tiap mata, seperti pada Blu-ray 3D."
+
+msgctxt "#66969"
+msgid "3D: side by side, half"
+msgstr "3D: berdampingan, setengah"
+
+msgctxt "#66970"
+msgid "The same test pictures as in the films with both eyes side by side in one picture: half the width for each eye."
+msgstr "Gambar uji yang sama seperti pada film dengan kedua mata berdampingan dalam satu gambar: setengah lebar untuk tiap mata."
+
+msgctxt "#66971"
+msgid "3D: top and bottom, half"
+msgstr "3D: atas dan bawah, setengah"
+
+msgctxt "#66972"
+msgid "The same cards as in the films with one eye above the other in one picture: half the height for each eye."
+msgstr "Kartu yang sama seperti pada film dengan satu mata di atas yang lain dalam satu gambar: setengah tinggi untuk tiap mata."
+
+msgctxt "#66973"
+msgid "Which eye sees what"
+msgstr "Mata mana melihat apa"
+
+msgctxt "#66974"
+msgid "Close your right eye: only an arrow to the left and an L must be left. Close the left one: only an arrow to the right and an R. If it is the other way round, the eyes are swapped: press Ctrl+Shift+E, or hold down the blue key of the remote."
+msgstr "Tutup mata kanan: yang tersisa hanya panah ke kiri dan huruf L. Tutup mata kiri: hanya panah ke kanan dan huruf R. Jika sebaliknya, mata tertukar: tekan Ctrl+Shift+E, atau tahan tombol biru remote."
+
+msgctxt "#66975"
+msgid "What leaks from one eye to the other"
+msgstr "Yang bocor dari satu mata ke mata lain"
+
+msgctxt "#66976"
+msgid "Close one eye, then the other: the left eye must see pure red, and the right eye pure green. What each one sees of the other colour is light that leaks."
+msgstr "Tutup satu mata, lalu yang lain: mata kiri harus melihat merah murni, dan mata kanan hijau murni. Yang dilihat masing-masing dari warna lain adalah cahaya yang bocor."
+
+msgctxt "#66977"
+msgid "How much leaks"
+msgstr "Seberapa banyak yang bocor"
+
+msgctxt "#66978"
+msgid "Close your left eye and look at the top; then the right one, and look at the bottom. The big rectangle beside the numbers must be black. If it is grey, the patch that looks like it says how many per cent of the light leaks."
+msgstr "Tutup mata kiri dan lihat bagian atas; lalu mata kanan, dan lihat bagian bawah. Persegi panjang besar di samping angka harus hitam. Jika abu-abu, petak yang mirip dengannya menunjukkan berapa persen cahaya yang bocor."
+
+msgctxt "#66979"
+msgid "Detail of each eye"
+msgstr "Detail tiap mata"
+
+msgctxt "#66980"
+msgid "Lines 1, 2 and 4 pixels thick: upright above, lying below. Where they look like the even grey on the right, that detail is lost: above, part of the width; below, part of the height."
+msgstr "Garis setebal 1, 2, dan 4 piksel: tegak di atas, mendatar di bawah. Jika tampak seperti abu-abu rata di kanan, detail itu hilang: di atas, sebagian lebar; di bawah, sebagian tinggi."
+
+msgctxt "#66981"
+msgid "Depth"
+msgstr "Kedalaman"
+
+msgctxt "#66982"
+msgid "The boxes must come closer from 1 to 5: 1 is the farthest, 3 is on the screen and 5 is the nearest. If they move away instead, the eyes are swapped."
+msgstr "Kotak harus makin dekat dari 1 ke 5: 1 paling jauh, 3 di layar, dan 5 paling dekat. Jika malah menjauh, mata tertukar."
+
+msgctxt "#66983"
+msgid "Black in 3D"
+msgstr "Hitam dalam 3D"
+
+msgctxt "#66984"
+msgid "With the glasses on, the bars in the middle and on the right must just show; the one on the left must not."
+msgstr "Saat kacamata dipakai, bilah di tengah dan di kanan harus tipis terlihat; yang di kiri tidak boleh."
+
+msgctxt "#66985"
+msgid "White in 3D"
+msgstr "Putih dalam 3D"
+
+msgctxt "#66986"
+msgid "The six bars on the left, up to white, must be told apart from one another. If they are all alike, the picture has been made brighter than it can show."
+msgstr "Enam bilah di kiri, sampai putih, harus bisa dibedakan satu sama lain. Jika semuanya sama, gambar dibuat lebih terang daripada yang bisa ditampilkan."
+
+msgctxt "#66987"
+msgid "Greys in 3D"
+msgstr "Abu-abu dalam 3D"
+
+msgctxt "#66988"
+msgid "The ramp must be even and without colour, and each step below it must be told from the next one."
+msgstr "Gradasi harus rata dan tanpa warna, dan tiap anak tangga di bawahnya harus bisa dibedakan dari yang berikutnya."
+
+msgctxt "#66989"
+msgid "Shown in"
+msgstr "Ditampilkan dalam"
+
+msgctxt "#66990"
+msgid "Brighter in 3D"
+msgstr "Lebih terang dalam 3D"
+
+msgctxt "#66991"
+msgid "3D glasses take away more than half of the light. This raises the midtones of what is shown in 3D, for both eyes alike. Black and the brightest white stay where they are, and nothing changes in 2D. It has no effect on Dolby Vision or HDR that your display adapts by itself."
+msgstr "Kacamata 3D menghilangkan lebih dari setengah cahaya. Ini menaikkan nada tengah yang ditampilkan dalam 3D, untuk kedua mata sama rata. Hitam dan putih paling terang tetap di tempatnya, dan tidak ada yang berubah dalam 2D. Tidak berpengaruh pada Dolby Vision atau HDR yang disesuaikan layar Anda sendiri."
+
+msgctxt "#66992"
+msgid "This display takes 3D only up to {0}: it goes out there, and the display switches to 3D by itself. Each eye has {1}.[CR]At {2} each eye would have {3}. {4}"
+msgstr "Layar ini menerima 3D hanya sampai {0}: gambar keluar pada ukuran itu, dan layar beralih ke 3D sendiri. Tiap mata mendapat {1}.[CR]Pada {2} tiap mata akan mendapat {3}. {4}"
+
+msgctxt "#66993"
+msgid "You then switch the display to 3D yourself, with its remote control, at the start and at the end of each film."
+msgstr "Anda lalu mengalihkan layar ke 3D sendiri, dengan remote-nya, di awal dan akhir setiap film."
+
+msgctxt "#66994"
+msgid "Hades then switches the projector to 3D over the network, and back at the end of the film."
+msgstr "Hades lalu mengalihkan proyektor ke 3D lewat jaringan, dan kembali di akhir film."
+
+msgctxt "#66995"
+msgid "Keep {0}"
+msgstr "Pertahankan {0}"
+
+msgctxt "#66996"
+msgid "Stay at {0}"
+msgstr "Tetap di {0}"
+
+msgctxt "#66997"
+msgid "Switch the projector to 3D"
+msgstr "Alihkan proyektor ke 3D"
+
+msgctxt "#66998"
+msgid "Some 3D goes out without telling the projector, which then shows the two halves side by side: 3D at 2160p on a projector that takes 3D only up to 1080p, or at a 48 Hz it does not announce. With this on, Hades sets the projector's own 3D setting as such a film starts, and puts back what it had when it ends. Only on the JVC models that have this command; on the others nothing is sent."
+msgstr "Sebagian 3D keluar tanpa memberi tahu proyektor, sehingga proyektor menampilkan kedua paruh berdampingan: 3D pada 2160p di proyektor yang menerima 3D hanya sampai 1080p, atau pada 48 Hz yang tidak diumumkannya. Jika aktif, Hades mengatur pengaturan 3D milik proyektor saat film semacam itu mulai, dan mengembalikannya saat selesai. Hanya pada model JVC yang punya perintah ini; pada yang lain tidak ada yang dikirim."
+
+msgctxt "#67000"
+msgid "Safe picture"
+msgstr "Gambar aman"
+
+msgctxt "#67001"
+msgid "A phone asked for the simplest picture there is, 1080p at 60 Hz without HDR. What you had before is kept. What do you want to do with it?"
+msgstr "Sebuah ponsel meminta gambar paling sederhana, 1080p pada 60 Hz tanpa HDR. Yang Anda miliki sebelumnya disimpan. Apa yang ingin Anda lakukan?"
+
+msgctxt "#67002"
+msgid "Back to mine"
+msgstr "Kembali ke milik saya"
+
+msgctxt "#67003"
+msgid "Keep this one"
+msgstr "Pertahankan yang ini"
+
+msgctxt "#67004"
+msgid "Decide later"
+msgstr "Putuskan nanti"
+
+msgctxt "#67005"
+msgid "Key for one phone"
+msgstr "Kunci untuk satu ponsel"
+
+msgctxt "#67006"
+msgid "This phone came in with the key that was in the boot partition: {0:s}. It can see why the TV shows nothing, take the report and ask for the safe picture, and nothing else. It ends by itself within a day. Do you want to keep it until then?"
+msgstr "Ponsel ini masuk dengan kunci yang ada di partisi boot: {0:s}. Ia dapat melihat mengapa TV tidak menampilkan apa pun, mengambil laporan, dan meminta gambar aman, tidak lebih. Berakhir sendiri dalam sehari. Apakah Anda ingin mempertahankannya sampai saat itu?"
+
+msgctxt "#67007"
+msgid "Keep it"
+msgstr "Pertahankan"
+
+msgctxt "#67008"
+msgid "Take it away"
+msgstr "Cabut"
+
+msgctxt "#67009"
+msgid "It was in the boot partition. No phone has come in with it yet."
+msgstr "Ada di partisi boot. Belum ada ponsel yang masuk dengannya."
+
+msgctxt "#67010"
+msgid "Only for a TV that shows nothing"
+msgstr "Hanya untuk TV yang tidak menampilkan apa pun"
+
+msgctxt "#67011"
+msgid "Remove this key? Nobody gets in with it any more, and nothing else changes."
+msgstr "Hapus kunci ini? Tidak ada yang bisa masuk dengannya lagi, dan tidak ada yang lain berubah."
+
+msgctxt "#67040"
+msgid "Calibrate with a colour meter"
+msgstr "Kalibrasi dengan alat ukur warna"
+
+msgctxt "#67041"
+msgid "A colour meter is a small USB device that looks at the screen and reads its light. With one plugged in, Hades shows some colours, reads what the display really gives and corrects the rest, step by step and in plain words. Nothing changes until you keep the result, and one button puts back what there was. Without a meter it says which ones work."
+msgstr "Alat ukur warna adalah perangkat USB kecil yang melihat layar dan membaca cahayanya. Jika terpasang, Hades menampilkan beberapa warna, membaca apa yang sebenarnya diberikan layar, dan mengoreksi sisanya, langkah demi langkah dengan bahasa sederhana. Tidak ada yang berubah sampai Anda menyimpan hasilnya, dan satu tombol mengembalikan keadaan semula. Tanpa alat ukur, ia memberi tahu alat mana yang didukung."
+
+msgctxt "#67042"
+msgid "The meter reads what this display really shows, and Hades corrects the rest. Nothing changes until you keep the result, and one button puts back what there was."
+msgstr "Alat ukur membaca apa yang benar-benar ditampilkan layar ini, dan Hades mengoreksi sisanya. Tidak ada yang berubah sampai Anda menyimpan hasilnya, dan satu tombol mengembalikan keadaan semula."
+
+msgctxt "#67043"
+msgid "Meter: {0:s}"
+msgstr "Alat ukur: {0:s}"
+
+msgctxt "#67044"
+msgid "No colour meter is plugged in: a small USB device that reads the light of a screen. These work: {0:s}. Plug one in and this goes on."
+msgstr "Tidak ada alat ukur warna yang terpasang: perangkat USB kecil yang membaca cahaya layar. Alat ini didukung: {0:s}. Pasang salah satunya dan proses berlanjut."
+
+msgctxt "#67045"
+msgid "It corrects SDR, and the HDR and Dolby Vision that Hades adapts to this display. Native Dolby Vision stays as it is: there the TV makes the picture."
+msgstr "Ini mengoreksi SDR, serta HDR dan Dolby Vision yang disesuaikan Hades dengan layar ini. Dolby Vision native tetap seperti adanya: di situ TV yang membentuk gambar."
+
+msgctxt "#67046"
+msgid "Put back what there was ({0:s})"
+msgstr "Kembalikan keadaan semula ({0:s})"
+
+msgctxt "#67047"
+msgid "Something is playing, and it has to stop while the display is measured. You can go on with it afterwards. Stop it?"
+msgstr "Ada yang sedang diputar, dan harus berhenti selama layar diukur. Anda dapat melanjutkannya setelah itu. Hentikan?"
+
+msgctxt "#67048"
+msgid "This meter needs some codes"
+msgstr "Alat ukur ini memerlukan kode"
+
+msgctxt "#67049"
+msgid "They come with ArgyllCMS, a free program. Download them now from Debian, which publishes it? It is a download of 7 MB, only this once, and only the codes are kept."
+msgstr "Kode itu disertakan bersama ArgyllCMS, program gratis. Unduh sekarang dari Debian, yang menerbitkannya? Unduhan 7 MB, hanya sekali, dan hanya kodenya yang disimpan."
+
+msgctxt "#67050"
+msgid "Without the internet, that same file can be given to Hades from its page in a browser."
+msgstr "Tanpa internet, berkas yang sama bisa diberikan ke Hades dari halamannya di peramban."
+
+msgctxt "#67051"
+msgid "Downloading the codes…"
+msgstr "Mengunduh kode…"
+
+msgctxt "#67052"
+msgid "One moment…"
+msgstr "Tunggu sebentar…"
+
+msgctxt "#67053"
+msgid "Cover the meter"
+msgstr "Tutup alat ukur"
+
+msgctxt "#67054"
+msgid "This meter reads its own dark first. Put its cap on, or lay it face down on a table, and go on."
+msgstr "Alat ukur ini membaca kondisi gelapnya dulu. Pasang tutupnya, atau letakkan menghadap meja, lalu lanjutkan."
+
+msgctxt "#67055"
+msgid "Put the meter on the square"
+msgstr "Letakkan alat ukur pada kotak"
+
+msgctxt "#67056"
+msgid "Hang it over the top of the screen, with its lens flat against the grey square, and leave it still. With a projector, stand it facing the square. Turn the lights down."
+msgstr "Gantung dari bagian atas layar, dengan lensanya menempel rata pada kotak abu-abu, dan biarkan diam. Untuk proyektor, berdirikan menghadap kotak. Redupkan lampu."
+
+msgctxt "#67057"
+msgid "It reads {0:s} cd/m²"
+msgstr "Terbaca {0:s} cd/m²"
+
+msgctxt "#67058"
+msgid "Its readings agree: you can go on."
+msgstr "Bacaannya konsisten: Anda bisa melanjutkan."
+
+msgctxt "#67059"
+msgid "Waiting for its readings to agree…"
+msgstr "Menunggu bacaannya konsisten…"
+
+msgctxt "#67060"
+msgid "Check the meter"
+msgstr "Periksa alat ukur"
+
+msgctxt "#67061"
+msgid "Measuring. There are only colours on the screen now; any button makes a pause."
+msgstr "Mengukur. Sekarang hanya ada warna di layar; tombol apa saja menjeda."
+
+msgctxt "#67062"
+msgid "The meter reads this display well"
+msgstr "Alat ukur membaca layar ini dengan baik"
+
+msgctxt "#67063"
+msgid "Its readings repeat to within {0:s} %."
+msgstr "Bacaannya berulang dalam selisih {0:s} %."
+
+msgctxt "#67064"
+msgid "The room is dark enough."
+msgstr "Ruangan cukup gelap."
+
+msgctxt "#67065"
+msgid "Some light of the room, or of the display itself, is in its black ({0:s} cd/m²). With less light in the room the dark tones come out better."
+msgstr "Ada sebagian cahaya ruangan, atau dari layar sendiri, di hitamnya ({0:s} cd/m²). Dengan cahaya ruangan lebih sedikit, nada gelap akan lebih baik."
+
+msgctxt "#67066"
+msgid "What kind of display is it?"
+msgstr "Layar jenis apa ini?"
+
+msgctxt "#67067"
+msgid "Each kind makes its light in its own way, and the meter reads better when it knows. It is on the box, or on the page of the shop."
+msgstr "Tiap jenis menghasilkan cahaya dengan caranya sendiri, dan alat ukur membaca lebih baik jika tahu jenisnya. Tertulis di kotaknya, atau di halaman toko."
+
+msgctxt "#67068"
+msgid "LED or LCD TV (the usual kind, neither QLED nor OLED)"
+msgstr "TV LED atau LCD (jenis biasa, bukan QLED atau OLED)"
+
+msgctxt "#67069"
+msgid "Wide-colour LED or LCD (its box says wide colour, or DCI-P3)"
+msgstr "LED atau LCD warna luas (kotaknya menyebut warna luas, atau DCI-P3)"
+
+msgctxt "#67070"
+msgid "QLED or quantum dots (QNED, ULED, NanoCell)"
+msgstr "QLED atau quantum dot (QNED, ULED, NanoCell)"
+
+msgctxt "#67071"
+msgid "Wide-colour monitor (its box says GB-LED)"
+msgstr "Monitor warna luas (kotaknya menyebut GB-LED)"
+
+msgctxt "#67072"
+msgid "Older LCD with a lamp (CCFL)"
+msgstr "LCD lama dengan lampu (CCFL)"
+
+msgctxt "#67073"
+msgid "Mini-LED (Neo QLED, QD-Mini LED)"
+msgstr "Mini-LED (Neo QLED, QD-Mini LED)"
+
+msgctxt "#67074"
+msgid "OLED (LG, Sony, Panasonic, Philips)"
+msgstr "OLED (LG, Sony, Panasonic, Philips)"
+
+msgctxt "#67075"
+msgid "QD-OLED (Samsung, Sony, and many monitors)"
+msgstr "QD-OLED (Samsung, Sony, dan banyak monitor)"
+
+msgctxt "#67076"
+msgid "Laser of three colours (projector or TV: RGB, Triple Laser)"
+msgstr "Laser tiga warna (proyektor atau TV: RGB, Triple Laser)"
+
+msgctxt "#67077"
+msgid "Laser and phosphor projector (the usual laser, a blue one)"
+msgstr "Proyektor laser dan fosfor (laser biasa, biru)"
+
+msgctxt "#67078"
+msgid "Projector with a lamp or LEDs"
+msgstr "Proyektor dengan lampu atau LED"
+
+msgctxt "#67079"
+msgid "I do not know"
+msgstr "Saya tidak tahu"
+
+msgctxt "#67080"
+msgid "It goes on just the same. The colours may come out a little less exact."
+msgstr "Tetap bisa dilanjutkan. Warnanya mungkin sedikit kurang akurat."
+
+msgctxt "#67081"
+msgid "Your own file"
+msgstr "Berkas Anda sendiri"
+
+msgctxt "#67082"
+msgid "What shall we measure?"
+msgstr "Apa yang akan kita ukur?"
+
+msgctxt "#67083"
+msgid "Most of TV, and films in HD."
+msgstr "Sebagian besar TV, dan film HD."
+
+msgctxt "#67084"
+msgid "HDR10, HLG and Dolby Vision, where Hades adapts them to this display."
+msgstr "HDR10, HLG, dan Dolby Vision, jika Hades menyesuaikannya dengan layar ini."
+
+msgctxt "#67085"
+msgid "With your settings SDR goes out inside HDR, so it is corrected with HDR."
+msgstr "Dengan pengaturan Anda, SDR keluar di dalam HDR, jadi dikoreksi bersama HDR."
+
+msgctxt "#67086"
+msgid "Now this display does not say that it takes HDR. On many TVs it is turned on in the settings of its HDMI input."
+msgstr "Saat ini layar ini tidak menyatakan menerima HDR. Pada banyak TV, ini diaktifkan di pengaturan input HDMI-nya."
+
+msgctxt "#67087"
+msgid "With this graphics card the picture goes out in a way that cannot be corrected."
+msgstr "Dengan kartu grafis ini, gambar keluar dengan cara yang tidak bisa dikoreksi."
+
+msgctxt "#67088"
+msgid "The TV's own picture mode"
+msgstr "Mode gambar bawaan TV"
+
+msgctxt "#67089"
+msgid "Choose in the TV the picture mode that you watch films with, usually Cinema or Filmmaker, and turn off what changes the brightness by itself. The correction is made for that mode: if you change it, measure again."
+msgstr "Pilih di TV mode gambar yang Anda pakai untuk menonton film, biasanya Cinema atau Filmmaker, dan matikan yang mengubah kecerahan sendiri. Koreksi dibuat untuk mode itu: jika Anda menggantinya, ukur lagi."
+
+msgctxt "#67090"
+msgid "How much?"
+msgstr "Seberapa lengkap?"
+
+msgctxt "#67091"
+msgid "About {0:s} min."
+msgstr "Sekitar {0:s} mnt."
+
+msgctxt "#67092"
+msgid "Only measure"
+msgstr "Hanya ukur"
+
+msgctxt "#67093"
+msgid "Writes down the real brightness, black and colours of your display. It corrects nothing."
+msgstr "Mencatat kecerahan, hitam, dan warna nyata layar Anda. Tidak mengoreksi apa pun."
+
+msgctxt "#67094"
+msgid "Measure and correct the greys"
+msgstr "Ukur dan koreksi abu-abu"
+
+msgctxt "#67095"
+msgid "Whites and greys lose their tint, and shadows and lights go where they should."
+msgstr "Putih dan abu-abu kehilangan ronanya, dan bayangan serta bagian terang berada di tempat semestinya."
+
+msgctxt "#67096"
+msgid "All of it"
+msgstr "Semuanya"
+
+msgctxt "#67097"
+msgid "The greys, and the colours too."
+msgstr "Abu-abu, dan juga warnanya."
+
+msgctxt "#67098"
+msgid "Colours that are measured"
+msgstr "Warna yang diukur"
+
+msgctxt "#67099"
+msgid "Size of the square"
+msgstr "Ukuran kotak"
+
+msgctxt "#67100"
+msgid "Dolby Vision for 3D films shown in 2D"
+msgstr "Dolby Vision untuk film 3D yang ditampilkan dalam 2D"
+
+msgctxt "#67101"
+msgid "Some 3D films are made in Dolby Vision, those for the Vision Pro for example. When one of them plays in 2D, LibreELEC Hades sends it as HDR10, rebuilt with its Dolby Vision, or as HLG where the film is made over HLG. With this on, it goes out as Dolby Vision, as any other film does. When you turn this on, a test pattern plays for a few seconds and you are asked whether you see it well. If the screen stays dark, do nothing: everything goes back by itself and this stays off. Your Yes is kept for this display only. In 3D nothing changes. It has not been tried on a real display yet."
+msgstr "Sebagian film 3D dibuat dalam Dolby Vision, misalnya yang untuk Vision Pro. Saat salah satunya diputar dalam 2D, LibreELEC Hades mengirimnya sebagai HDR10, dibangun ulang dengan Dolby Vision-nya, atau sebagai HLG jika filmnya dibuat di atas HLG. Jika aktif, film itu keluar sebagai Dolby Vision, seperti film lain. Saat Anda mengaktifkannya, pola uji diputar beberapa detik dan Anda ditanya apakah terlihat baik. Jika layar tetap gelap, jangan lakukan apa pun: semuanya kembali sendiri dan ini tetap mati. Jawaban Ya Anda disimpan hanya untuk layar ini. Dalam 3D tidak ada yang berubah. Belum dicoba di layar sungguhan."
+
+msgctxt "#67102"
+msgid "A test pattern will play for a few seconds in Dolby Vision, coded as these films are.[CR][CR]If you see it with its colours right, choose Yes when asked. If the screen stays dark or the colours look wrong, do nothing: everything goes back by itself."
+msgstr "Pola uji akan diputar beberapa detik dalam Dolby Vision, dikodekan seperti film-film ini.[CR][CR]Jika Anda melihatnya dengan warna yang benar, pilih Ya saat ditanya. Jika layar tetap gelap atau warnanya tampak salah, jangan lakukan apa pun: semuanya kembali sendiri."
+
+msgctxt "#67103"
+msgid "Do you see the test pattern, with its colours right? If your TV shows the kind of signal, it should say Dolby Vision.[CR]Yes sends 3D films shown in 2D as Dolby Vision to this display. Without an answer, everything goes back in 15 seconds."
+msgstr "Apakah Anda melihat pola uji, dengan warna yang benar? Jika TV Anda menampilkan jenis sinyalnya, seharusnya tertulis Dolby Vision.[CR]Ya mengirim film 3D yang ditampilkan dalam 2D sebagai Dolby Vision ke layar ini. Tanpa jawaban, semuanya kembali dalam 15 detik."
+
+msgctxt "#67104"
+msgid "3D films shown in 2D go out as Dolby Vision to this display"
+msgstr "Film 3D yang ditampilkan dalam 2D keluar sebagai Dolby Vision ke layar ini"
+
+msgctxt "#67105"
+msgid "This input of the TV is not offering Dolby Vision now, or native Dolby Vision output is off. On many TVs it comes back when the input leaves its game mode. Then turn this on again. Until then these films go out as before."
+msgstr "Input TV ini sekarang tidak menawarkan Dolby Vision, atau output Dolby Vision native mati. Pada banyak TV, ini kembali saat input keluar dari mode game. Lalu aktifkan ini lagi. Sampai saat itu film-film ini keluar seperti sebelumnya."
+
+msgctxt "#67106"
+msgid "The data that this Dolby Vision video makes its colours with is missing from this part of the file. The colours are approximate until it comes back."
+msgstr "Data yang dipakai video Dolby Vision ini untuk membentuk warnanya tidak ada di bagian berkas ini. Warnanya hanya perkiraan sampai data itu kembali."
+
+msgctxt "#67107"
+msgid "\"Dolby Vision for 3D films shown in 2D\" is off"
+msgstr "\"Dolby Vision untuk film 3D yang ditampilkan dalam 2D\" mati"
+
+msgctxt "#67108"
+msgid "this part of the file has no Dolby Vision data"
+msgstr "bagian berkas ini tidak punya data Dolby Vision"
+
+msgctxt "#67150"
+msgid "Ready to measure"
+msgstr "Siap mengukur"
+
+msgctxt "#67151"
+msgid "There will be only colours on the screen. Leave the meter where it is and the room dark. Any button makes a pause, and nothing changes until you keep the result."
+msgstr "Hanya akan ada warna di layar. Biarkan alat ukur di tempatnya dan ruangan tetap gelap. Tombol apa saja menjeda, dan tidak ada yang berubah sampai Anda menyimpan hasilnya."
+
+msgctxt "#67152"
+msgid "Pause"
+msgstr "Jeda"
+
+msgctxt "#67153"
+msgid "About {0:s} min left. Nothing has changed."
+msgstr "Sisa sekitar {0:s} mnt. Belum ada yang berubah."
+
+msgctxt "#67154"
+msgid "Nothing has changed."
+msgstr "Belum ada yang berubah."
+
+msgctxt "#67155"
+msgid "Stop measuring"
+msgstr "Berhenti mengukur"
+
+msgctxt "#67156"
+msgid "Plug the meter in again"
+msgstr "Pasang kembali alat ukur"
+
+msgctxt "#67157"
+msgid "It goes on where it was: nothing of what was read is lost."
+msgstr "Proses berlanjut dari tempat terakhir: tidak ada bacaan yang hilang."
+
+msgctxt "#67158"
+msgid "This is another meter. Plug in the one that it began with."
+msgstr "Ini alat ukur lain. Pasang yang dipakai saat memulai."
+
+msgctxt "#67159"
+msgid "It is better with the correction"
+msgstr "Lebih baik dengan koreksi"
+
+msgctxt "#67160"
+msgid "This display was right already"
+msgstr "Layar ini sudah benar"
+
+msgctxt "#67161"
+msgid "No correction made it better, so there is none."
+msgstr "Tidak ada koreksi yang membuatnya lebih baik, jadi tidak ada."
+
+msgctxt "#67162"
+msgid "This is what your display gives"
+msgstr "Inilah yang diberikan layar Anda"
+
+msgctxt "#67163"
+msgid "Colours: how far off they are"
+msgstr "Warna: seberapa meleset"
+
+msgctxt "#67164"
+msgid "Greys: how far off they are"
+msgstr "Abu-abu: seberapa meleset"
+
+msgctxt "#67165"
+msgid "Around 1, the eye hardly sees the difference; the lower the better."
+msgstr "Di sekitar 1, mata nyaris tidak melihat bedanya; semakin rendah semakin baik."
+
+msgctxt "#67166"
+msgid "Its brightest white"
+msgstr "Putih paling terangnya"
+
+msgctxt "#67167"
+msgid "See it, half and half"
+msgstr "Lihat, separuh-separuh"
+
+msgctxt "#67168"
+msgid "Leave it as it was"
+msgstr "Biarkan seperti semula"
+
+msgctxt "#67169"
+msgid "Save a report"
+msgstr "Simpan laporan"
+
+msgctxt "#67170"
+msgid "Saved as {0:s}, with the other files of calibration."
+msgstr "Disimpan sebagai {0:s}, bersama berkas kalibrasi lainnya."
+
+msgctxt "#67171"
+msgid "Let Hades adapt HDR to this display"
+msgstr "Biarkan Hades menyesuaikan HDR dengan layar ini"
+
+msgctxt "#67172"
+msgid "With what was measured. Turned off, the display does it in its own way."
+msgstr "Dengan hasil pengukuran. Jika dimatikan, layar melakukannya dengan caranya sendiri."
+
+msgctxt "#67173"
+msgid "Left: as it was. Right: corrected."
+msgstr "Kiri: seperti semula. Kanan: terkoreksi."
+
+msgctxt "#67174"
+msgid "Another colour"
+msgstr "Warna lain"
+
+msgctxt "#67175"
+msgid "Saved"
+msgstr "Disimpan"
+
+msgctxt "#67176"
+msgid "This display is corrected from now on, with the picture mode that it has. What you had set by hand for it waits, and comes back if you undo this."
+msgstr "Mulai sekarang layar ini dikoreksi, dengan mode gambar yang dipakainya. Yang sebelumnya Anda atur manual untuknya menunggu, dan kembali jika Anda membatalkan ini."
+
+msgctxt "#67177"
+msgid "What your display gives is written down in Your display, by hand."
+msgstr "Apa yang diberikan layar Anda dicatat di Layar Anda, secara manual."
+
+msgctxt "#67178"
+msgid "As it was before"
+msgstr "Seperti sebelumnya"
+
+msgctxt "#67179"
+msgid "The picture is the one that there was before the calibration."
+msgstr "Gambarnya adalah yang ada sebelum kalibrasi."
+
+msgctxt "#67180"
+msgid "It stopped here"
+msgstr "Berhenti di sini"
+
+msgctxt "#67181"
+msgid "The meter does not see the screen change. Check that its lens is against the square, with nothing in between."
+msgstr "Alat ukur tidak melihat layar berubah. Periksa bahwa lensanya menempel pada kotak, tanpa ada apa pun di antaranya."
+
+msgctxt "#67182"
+msgid "The readings of one same colour do not repeat. Leave the meter still, and turn off in the TV what changes the brightness by itself."
+msgstr "Bacaan untuk satu warna yang sama tidak berulang. Biarkan alat ukur diam, dan matikan di TV yang mengubah kecerahan sendiri."
+
+msgctxt "#67183"
+msgid "There is light where the screen is black. Turn the lights down, and put the meter flat against the screen."
+msgstr "Ada cahaya di tempat layar berwarna hitam. Redupkan lampu, dan tempelkan alat ukur rata pada layar."
+
+msgctxt "#67184"
+msgid "The light changed on the way: the meter moved, or the brightness of the display did. Put the meter back in its place and try again."
+msgstr "Cahaya berubah di tengah jalan: alat ukur bergeser, atau kecerahan layar berubah. Kembalikan alat ukur ke tempatnya dan coba lagi."
+
+msgctxt "#67185"
+msgid "The display changes the picture by itself. Turn off in the TV its dynamic contrast and its colour enhancers, and try again."
+msgstr "Layar mengubah gambar dengan sendirinya. Matikan kontras dinamis dan penguat warna di TV, lalu coba lagi."
+
+msgctxt "#67186"
+msgid "The colours could not be shown on the screen. Try again; if it is the same, start the computer again."
+msgstr "Warna tidak dapat ditampilkan di layar. Coba lagi; jika tetap sama, mulai ulang komputer."
+
+msgctxt "#67187"
+msgid "The meter does not answer. Unplug it, plug it in again and try once more, in another USB port if you can."
+msgstr "Alat ukur tidak menjawab. Cabut, pasang lagi, dan coba sekali lagi, di port USB lain jika bisa."
+
+msgctxt "#67188"
+msgid "Hades does not know the code that this meter asks for. Any other of the meters that it knows will do, and nothing of your display has changed."
+msgstr "Hades tidak mengetahui kode yang diminta alat ukur ini. Alat ukur lain yang dikenalnya bisa dipakai, dan tidak ada yang berubah pada layar Anda."
+
+msgctxt "#67189"
+msgid "Some light still gets to the lens. Cover it whole and try again."
+msgstr "Masih ada cahaya yang sampai ke lensa. Tutup seluruhnya dan coba lagi."
+
+msgctxt "#67190"
+msgid "The white cover of the meter is over its lens. Turn it aside and try again."
+msgstr "Penutup putih alat ukur ada di atas lensanya. Putar ke samping dan coba lagi."
+
+msgctxt "#67191"
+msgid "There is more light than this meter can read. Lower the brightness of the display, or choose a smaller square in Advanced."
+msgstr "Cahayanya lebih terang daripada yang bisa dibaca alat ukur ini. Turunkan kecerahan layar, atau pilih kotak yang lebih kecil di Lanjutan."
+
+msgctxt "#67192"
+msgid "That file does not go with this meter. Choose another one, or the kind of your display."
+msgstr "Berkas itu tidak cocok dengan alat ukur ini. Pilih yang lain, atau jenis layar Anda."
+
+msgctxt "#67193"
+msgid "It could not be written. The picture is still the one that was there. Check that there is free space, and try again."
+msgstr "Tidak dapat ditulis. Gambarnya masih yang tadi. Periksa bahwa masih ada ruang kosong, dan coba lagi."
+
+msgctxt "#67194"
+msgid "The file could not be downloaded. Check that there is internet and try again, or give it to Hades from its page in a browser."
+msgstr "Berkas tidak dapat diunduh. Periksa bahwa ada internet dan coba lagi, atau berikan ke Hades dari halamannya di peramban."
+
+msgctxt "#67195"
+msgid "What came is not the file that it should be, so nothing of it was used. Try again later."
+msgstr "Yang datang bukan berkas yang seharusnya, jadi tidak ada yang dipakai. Coba lagi nanti."
+
+msgctxt "#67196"
+msgid "Calibrate your display with it in {0:s}"
+msgstr "Kalibrasi layar Anda dengannya di {0:s}"
+
+msgctxt "#67197"
+msgid "Remove the codes of the meters"
+msgstr "Hapus kode alat ukur"
+
+msgctxt "#67198"
+msgid "They are only on this computer, and can be downloaded again."
+msgstr "Kode itu hanya ada di komputer ini, dan bisa diunduh lagi."
+
+msgctxt "#67199"
+msgid "It takes longer than others, and its brightness is a little less exact."
+msgstr "Memakan waktu lebih lama daripada yang lain, dan kecerahannya sedikit kurang akurat."
+
+msgctxt "#67200"
+msgid "Light"
+msgstr "Cahaya"
+
+msgctxt "#67201"
+msgid "Waveform"
+msgstr "Waveform"
+
+msgctxt "#67202"
+msgid "Colours"
+msgstr "Warna"
+
+msgctxt "#67203"
+msgid "Film"
+msgstr "Film"
+
+msgctxt "#67204"
+msgid "All"
+msgstr "Semua"
+
+msgctxt "#67205"
+msgid "The light of this scene"
+msgstr "Cahaya adegan ini"
+
+msgctxt "#67206"
+msgid "The light, by areas"
+msgstr "Cahaya, menurut area"
+
+msgctxt "#67207"
+msgid "From left to right, as the picture. Higher is brighter."
+msgstr "Dari kiri ke kanan, seperti gambar. Makin tinggi makin terang."
+
+msgctxt "#67208"
+msgid "The colours of this scene"
+msgstr "Warna adegan ini"
+
+msgctxt "#67209"
+msgid "The light of the whole film"
+msgstr "Cahaya seluruh film"
+
+msgctxt "#67210"
+msgid "In the film"
+msgstr "Di film"
+
+msgctxt "#67211"
+msgid "On your screen"
+msgstr "Di layar Anda"
+
+msgctxt "#67212"
+msgid "Brightest"
+msgstr "Paling terang"
+
+msgctxt "#67213"
+msgid "Average"
+msgstr "Rata-rata"
+
+msgctxt "#67214"
+msgid "Your screen reaches here"
+msgstr "Layar Anda sampai di sini"
+
+msgctxt "#67215"
+msgid "At the limit: {0} % of the picture"
+msgstr "Di batas: {0} % gambar"
+
+msgctxt "#67216"
+msgid "{0} % loses detail"
+msgstr "{0} % kehilangan detail"
+
+msgctxt "#67217"
+msgid "Hades lowers what is above {0}. The rest goes out as in the film."
+msgstr "Hades menurunkan yang di atas {0}. Sisanya keluar seperti di film."
+
+msgctxt "#67218"
+msgid "It goes out as in the film."
+msgstr "Keluar seperti di film."
+
+msgctxt "#67219"
+msgid "Hades lowers all of the light."
+msgstr "Hades menurunkan semua cahaya."
+
+msgctxt "#67220"
+msgid "Hades raises all of the light."
+msgstr "Hades menaikkan semua cahaya."
+
+msgctxt "#67221"
+msgid "Hades raises what is below {0}. The rest goes out as in the film."
+msgstr "Hades menaikkan yang di bawah {0}. Sisanya keluar seperti di film."
+
+msgctxt "#67222"
+msgid "Hades lowers what is below {0}. The rest goes out as in the film."
+msgstr "Hades menurunkan yang di bawah {0}. Sisanya keluar seperti di film."
+
+msgctxt "#67223"
+msgid "Hades raises what is above {0}. The rest goes out as in the film."
+msgstr "Hades menaikkan yang di atas {0}. Sisanya keluar seperti di film."
+
+msgctxt "#67224"
+msgid "Hades raises some of the light and lowers some."
+msgstr "Hades menaikkan sebagian cahaya dan menurunkan sebagian."
+
+msgctxt "#67225"
+msgid "Dolby Vision: your TV adapts the light. This is the film, as it is sent to it."
+msgstr "Dolby Vision: TV Anda yang menyesuaikan cahaya. Ini filmnya, sebagaimana dikirim ke TV."
+
+msgctxt "#67226"
+msgid "This is the light that goes out. That of the film cannot be measured in this video."
+msgstr "Ini cahaya yang keluar. Cahaya film tidak dapat diukur pada video ini."
+
+msgctxt "#67227"
+msgid "The whole film, as far as you have seen it"
+msgstr "Seluruh film, sejauh yang sudah Anda lihat"
+
+msgctxt "#67228"
+msgid "not seen yet"
+msgstr "belum terlihat"
+
+msgctxt "#67229"
+msgid "Shadows {0} %  ·  Midtones {1} %  ·  Highlights {2} %"
+msgstr "Bayangan {0} %  ·  Nada tengah {1} %  ·  Bagian terang {2} %"
+
+msgctxt "#67230"
+msgid "Shadows below {0}, highlights above {1}"
+msgstr "Bayangan di bawah {0}, bagian terang di atas {1}"
+
+msgctxt "#67231"
+msgid "Each point is a colour of the picture. A screen can show those inside its triangle."
+msgstr "Tiap titik adalah satu warna gambar. Layar bisa menampilkan yang ada di dalam segitiganya."
+
+msgctxt "#67232"
+msgid "Inside {0}: {1} %"
+msgstr "Di dalam {0}: {1} %"
+
+msgctxt "#67233"
+msgid "Left, right: view  ·  Up, down: size  ·  OK: mark the limits  ·  Back: close"
+msgstr "Kiri, kanan: tampilan  ·  Atas, bawah: ukuran  ·  OK: tandai batas  ·  Kembali: tutup"
+
+msgctxt "#67234"
+msgid "without the profile: {0}"
+msgstr "tanpa profil: {0}"
+
+msgctxt "#67235"
+msgid "It goes out as in the film. Your TV adapts by itself what is above {0}."
+msgstr "Keluar seperti di film. TV Anda menyesuaikan sendiri yang di atas {0}."
+
+msgctxt "#67236"
+msgid "95, 99 and 99.9 % of the picture below:"
+msgstr "95, 99, dan 99,9 % gambar di bawah:"
+
+msgctxt "#67237"
+msgid "Scene with L3 applied"
+msgstr "Adegan dengan L3 diterapkan"
+
+msgctxt "#67238"
+msgid "Red"
+msgstr "Merah"
+
+msgctxt "#67239"
+msgid "Green"
+msgstr "Hijau"
+
+msgctxt "#67240"
+msgid "Blue"
+msgstr "Biru"
+
+msgctxt "#67241"
+msgid "Analyser: corner when small"
+msgstr "Penganalisis: sudut saat kecil"
+
+msgctxt "#67242"
+msgid "Where the video analyser goes when it is small. The key \"down\" moves it to the next corner too."
+msgstr "Tempat penganalisis video saat ukurannya kecil. Tombol \"bawah\" juga memindahkannya ke sudut berikutnya."
+
+msgctxt "#67243"
+msgid "Analyser: scale of the light"
+msgstr "Penganalisis: skala cahaya"
+
+msgctxt "#67244"
+msgid "How far the graphs of the video analyser go. As the scene: up to what the scene has, so that a dark one is seen large too; it grows at once and shrinks slowly. Always whole: up to 10,000 nits, to compare one scene with another. An SDR video always goes from 0 to 100 %."
+msgstr "Seberapa jauh grafik penganalisis video. Sesuai adegan: sampai yang dimiliki adegan, sehingga adegan gelap juga terlihat besar; membesar seketika dan menyusut perlahan. Selalu penuh: sampai 10.000 nit, untuk membandingkan satu adegan dengan lainnya. Video SDR selalu dari 0 sampai 100 %."
+
+msgctxt "#67245"
+msgid "As the scene"
+msgstr "Sesuai adegan"
+
+msgctxt "#67246"
+msgid "Always whole"
+msgstr "Selalu penuh"
+
+msgctxt "#67247"
+msgid "100 % of your screen"
+msgstr "100 % layar Anda"
+
+msgctxt "#67248"
+msgid "Sent to your TV"
+msgstr "Dikirim ke TV Anda"
+
+msgctxt "#67249"
+msgid "Shows, over the video that plays, the light of the film and that of your screen: where each brightness goes, how it is spread over the picture, its colours and how the light of the whole film has been so far. Left and right change the view, up and down the size, OK marks where the picture is at a limit, and Back closes it. It is opened with Shift+V on a keyboard, with its button in the bar of the video in Estuary and LibreELEC Hades, or from the player information (key O), which offers it even with this off. It never changes the picture nor the Dolby Vision signal, and it stops by itself where it would cost frames. Closed, it does nothing."
+msgstr "Menampilkan, di atas video yang diputar, cahaya film dan cahaya layar Anda: ke mana tiap kecerahan pergi, bagaimana sebarannya pada gambar, warnanya, dan bagaimana cahaya seluruh film sejauh ini. Kiri dan kanan mengganti tampilan, atas dan bawah ukurannya, OK menandai tempat gambar berada di batas, dan Kembali menutupnya. Dibuka dengan Shift+V pada keyboard, dengan tombolnya di bilah video pada Estuary dan LibreELEC Hades, atau dari info pemutar (tombol O), yang menawarkannya bahkan saat ini mati. Tidak pernah mengubah gambar atau sinyal Dolby Vision, dan berhenti sendiri jika akan mengorbankan frame. Saat ditutup, tidak melakukan apa pun."
+
+msgctxt "#67250"
+msgid "Hades lowers some of the light."
+msgstr "Hades menurunkan sebagian cahaya."
+
+msgctxt "#67251"
+msgid "Hades raises some of the light."
+msgstr "Hades menaikkan sebagian cahaya."
+
+msgctxt "#67280"
+msgid "Measure your display with a colour meter, correct it with a 3D LUT or by hand, see test patterns, adjust films to your taste, and tell Hades the shape of your screen."
+msgstr "Ukur layar Anda dengan alat ukur warna, koreksi dengan 3D LUT atau secara manual, lihat pola uji, sesuaikan film dengan selera Anda, dan beri tahu Hades bentuk layar Anda."
+
+msgctxt "#67281"
+msgid "What this meter corrects"
+msgstr "Yang dikoreksi alat ukur ini"
+
+msgctxt "#67282"
+msgid "It sees whether all the greys have the same tint, and how bright each one is: that is what it corrects. Which white and which colours your display has, it cannot say: the white hardly changes, and the colours stay as they are."
+msgstr "Ia melihat apakah semua abu-abu punya rona yang sama, dan seberapa terang masing-masing: itulah yang dikoreksinya. Putih dan warna mana yang dimiliki layar Anda, ia tidak bisa tahu: putih hampir tidak berubah, dan warna tetap seperti adanya."
+
+msgctxt "#67283"
+msgid "With a correction file (.ccmx) made for this meter and a display like yours, it corrects all of it. You can give it to Hades from its page in a browser."
+msgstr "Dengan berkas koreksi (.ccmx) yang dibuat untuk alat ukur ini dan layar seperti milik Anda, ia mengoreksi semuanya. Anda dapat memberikannya ke Hades dari halamannya di peramban."
+
+msgctxt "#67284"
+msgid "It corrects greys and brightness, and takes longer than others."
+msgstr "Mengoreksi abu-abu dan kecerahan, dan memakan waktu lebih lama daripada yang lain."
+
+msgctxt "#67285"
+msgid "Writes down the brightness and the black of your display. It corrects nothing."
+msgstr "Mencatat kecerahan dan hitam layar Anda. Tidak mengoreksi apa pun."
+
+msgctxt "#67286"
+msgid "The greys take the tint of your display's white, and shadows and lights go where they should."
+msgstr "Abu-abu mengikuti rona putih layar Anda, dan bayangan serta bagian terang berada di tempat semestinya."
+
+msgctxt "#67287"
+msgid "Against your display's own white. Its colours are not corrected."
+msgstr "Terhadap putih layar Anda sendiri. Warnanya tidak dikoreksi."
+
+msgctxt "#67288"
+msgid "That file does not go with this meter. Choose another one, or go on without it."
+msgstr "Berkas itu tidak cocok dengan alat ukur ini. Pilih yang lain, atau lanjutkan tanpanya."
+
+msgctxt "#67289"
+msgid "You can go on: two minutes, first with a black screen."
+msgstr "Anda bisa melanjutkan: dua menit, dimulai dengan layar hitam."
+
+msgctxt "#67401"
+msgid "Light of this scene"
+msgstr "Cahaya adegan ini"
+
+msgctxt "#67403"
+msgid "Dropped / skipped, in all"
+msgstr "Dibuang / dilewati, total"
+
+msgctxt "#67404"
+msgid "See every value (L1 to L255, RPU)"
+msgstr "Lihat semua nilai (L1 sampai L255, RPU)"
+
+msgctxt "#67407"
+msgid "Your sound"
+msgstr "Suara Anda"
+
+msgctxt "#67408"
+msgid ", as far as it has played"
+msgstr ", sejauh yang sudah diputar"
+
+msgctxt "#67409"
+msgid "Pictures lost"
+msgstr "Gambar hilang"
+
+msgctxt "#67410"
+msgid "Ceiling"
+msgstr "Langit-langit"
+
+msgctxt "#67411"
+msgid "equalizer"
+msgstr "ekualiser"
+
+msgctxt "#67412"
+msgid "room correction"
+msgstr "koreksi ruangan"
+
+msgctxt "#67413"
+msgid "speakers set by hand"
+msgstr "speaker diatur manual"
+
+msgctxt "#67414"
+msgid "volume {0:s}"
+msgstr "volume {0:s}"
+
+msgctxt "#67415"
+msgid "centre {0:s}"
+msgstr "tengah {0:s}"
+
+msgctxt "#67416"
+msgid "centre not at the track's level"
+msgstr "tengah tidak pada level trek"
+
+msgctxt "#67417"
+msgid "compression {0:s}"
+msgstr "kompresi {0:s}"
+
+msgctxt "#67418"
+msgid "LFE added at {0:s}"
+msgstr "LFE ditambahkan sebesar {0:s}"
+
+msgctxt "#67419"
+msgid "stereo on every speaker"
+msgstr "stereo di semua speaker"
+
+msgctxt "#67420"
+msgid "dialogue at 0 dB"
+msgstr "dialog pada 0 dB"
+
+msgctxt "#67421"
+msgid "sound {0:s} s later"
+msgstr "suara {0:s} dtk lebih lambat"
+
+msgctxt "#67422"
+msgid "sound {0:s} s earlier"
+msgstr "suara {0:s} dtk lebih awal"
+
+msgctxt "#67423"
+msgid "Draws the light of a Dolby Vision film on the Dolby Vision page of the player information (key O): the brightest frame and the average light of each moment, from the metadata of every frame. A film on a disk of this device is drawn whole: it is read once in the background, at the lowest priority and at a bounded rate, and the result is kept for the next time. One from your network or from the internet is drawn as it plays, and nothing more is read for it."
+msgstr "Menggambar cahaya film Dolby Vision di halaman Dolby Vision info pemutar (tombol O): frame paling terang dan cahaya rata-rata tiap saat, dari metadata setiap frame. Film di disk perangkat ini digambar utuh: dibaca sekali di latar belakang, pada prioritas terendah dan laju terbatas, dan hasilnya disimpan untuk berikutnya. Film dari jaringan Anda atau internet digambar saat diputar, dan tidak ada yang dibaca tambahan untuknya."

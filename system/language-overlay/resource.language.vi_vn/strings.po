@@ -543,6 +543,18 @@ msgctxt "#13483"
 msgid "8 bit"
 msgstr "8 bit"
 
+msgctxt "#13484"
+msgid "Choose playlist ..."
+msgstr "Chọn danh sách phát ..."
+
+msgctxt "#13485"
+msgid "and Save"
+msgstr "và Lưu"
+
+msgctxt "#13486"
+msgid "and Play"
+msgstr "và Phát"
+
 msgctxt "#13511"
 msgid "Choose art"
 msgstr "Chọn ảnh"
@@ -4547,6 +4559,34 @@ msgctxt "#40051"
 msgid "This playlist is still in use by another movie version and could not be reassigned."
 msgstr "Danh sách phát này vẫn đang được một phiên bản phim khác dùng nên không thể gán lại."
 
+msgctxt "#40052"
+msgid "Assign a playlist to this extra?"
+msgstr "Gán một danh sách phát cho video bổ sung này?"
+
+msgctxt "#40053"
+msgid "Add an extra from this disc?"
+msgstr "Thêm một video bổ sung từ đĩa này?"
+
+msgctxt "#40054"
+msgid "Choose a playlist from this disc?"
+msgstr "Chọn một danh sách phát từ đĩa này?"
+
+msgctxt "#40055"
+msgid "This playlist already belongs to this movie."
+msgstr "Danh sách phát này đã thuộc về phim này."
+
+msgctxt "#40056"
+msgid "The selected playlist is already assigned to another extra. Reassign it?"
+msgstr "Danh sách phát đã chọn đã được gán cho một video bổ sung khác. Gán lại?"
+
+msgctxt "#40057"
+msgid "Manage extras"
+msgstr "Quản lý video bổ sung"
+
+msgctxt "#40058"
+msgid "Add another extra from this disc?"
+msgstr "Thêm một video bổ sung khác từ đĩa này?"
+
 msgctxt "#40202"
 msgid "Ignore different video versions on scan"
 msgstr "Bỏ qua các phiên bản video khác khi quét"
@@ -4730,6 +4770,78 @@ msgstr "Bản kỷ niệm 40 năm"
 msgctxt "#40436"
 msgid "50th Anniversary Edition"
 msgstr "Bản kỷ niệm 50 năm"
+
+msgctxt "#40500"
+msgid "Deleted scenes"
+msgstr "Cảnh bị cắt"
+
+msgctxt "#40501"
+msgid "Music videos"
+msgstr "Video ca nhạc"
+
+msgctxt "#40502"
+msgid "Sing-alongs"
+msgstr "Video hát theo"
+
+msgctxt "#40503"
+msgid "Trailers"
+msgstr "Trailer"
+
+msgctxt "#40504"
+msgid "Commercials"
+msgstr "Quảng cáo"
+
+msgctxt "#40505"
+msgid "Promos"
+msgstr "Video quảng bá"
+
+msgctxt "#40506"
+msgid "Behind the scenes"
+msgstr "Hậu trường"
+
+msgctxt "#40507"
+msgid "Cast"
+msgstr "Diễn viên"
+
+msgctxt "#40508"
+msgid "Play all"
+msgstr "Phát tất cả"
+
+msgctxt "#40700"
+msgid "Deleted scene: {0:s}"
+msgstr "Cảnh bị cắt: {0:s}"
+
+msgctxt "#40701"
+msgid "Music video: {0:s}"
+msgstr "Video ca nhạc: {0:s}"
+
+msgctxt "#40702"
+msgid "Sing-along: {0:s}"
+msgstr "Video hát theo: {0:s}"
+
+msgctxt "#40703"
+msgid "Trailer: {0:s}"
+msgstr "Trailer: {0:s}"
+
+msgctxt "#40704"
+msgid "Commercial: {0:s}"
+msgstr "Quảng cáo: {0:s}"
+
+msgctxt "#40705"
+msgid "Promo: {0:s}"
+msgstr "Video quảng bá: {0:s}"
+
+msgctxt "#40706"
+msgid "Behind the scenes: {0:s}"
+msgstr "Hậu trường: {0:s}"
+
+msgctxt "#40707"
+msgid "Cast: {0:s}"
+msgstr "Diễn viên: {0:s}"
+
+msgctxt "#40708"
+msgid "{0:s} (play all)"
+msgstr "{0:s} (phát tất cả)"
 
 msgctxt "#40801"
 msgid "Confirm file deletion"
@@ -4958,6 +5070,106 @@ msgstr "Cả hai cho cùng một hình ảnh với video này."
 msgctxt "#65938"
 msgid "The video is as it was before."
 msgstr "Video như trước đây."
+
+msgctxt "#66000"
+msgid "Show on Home"
+msgstr "Hiển thị trên màn hình chính"
+
+msgctxt "#66001"
+msgid "Remove from Home"
+msgstr "Xóa khỏi màn hình chính"
+
+msgctxt "#66002"
+msgid "Use in Hades search"
+msgstr "Dùng trong tìm kiếm Hades"
+
+msgctxt "#66003"
+msgid "Stop using in Hades search"
+msgstr "Ngừng dùng trong tìm kiếm Hades"
+
+msgctxt "#66004"
+msgid "Use this folder"
+msgstr "Dùng thư mục này"
+
+msgctxt "#66005"
+msgid "Show a folder of an add-on on Home"
+msgstr "Hiển thị một thư mục của tiện ích trên màn hình chính"
+
+msgctxt "#66006"
+msgid "Use an add-on in Hades search"
+msgstr "Dùng một tiện ích trong tìm kiếm Hades"
+
+msgctxt "#66007"
+msgid "Row of titles"
+msgstr "Hàng tựa đề"
+
+msgctxt "#66008"
+msgid "Shortcut"
+msgstr "Lối tắt"
+
+msgctxt "#66009"
+msgid "The add-on is taking longer than usual"
+msgstr "Tiện ích đang mất nhiều thời gian hơn bình thường"
+
+msgctxt "#66010"
+msgid "The add-on did not answer"
+msgstr "Tiện ích không phản hồi"
+
+msgctxt "#66011"
+msgid "There is nothing here now"
+msgstr "Hiện không có gì ở đây"
+
+msgctxt "#66012"
+msgid "Removed"
+msgstr "Đã xóa"
+
+msgctxt "#66013"
+msgid "Search in the add-on"
+msgstr "Tìm trong tiện ích"
+
+msgctxt "#66014"
+msgid "See all"
+msgstr "Xem tất cả"
+
+msgctxt "#66015"
+msgid "Try again"
+msgstr "Thử lại"
+
+msgctxt "#66016"
+msgid "The first search opens in the add-on. The next ones show their results here."
+msgstr "Lần tìm đầu tiên mở trong tiện ích. Những lần sau sẽ hiện kết quả ở đây."
+
+msgctxt "#66017"
+msgid "This folder has no search box. It only opens."
+msgstr "Thư mục này không có ô tìm kiếm. Nó chỉ mở ra."
+
+msgctxt "#66018"
+msgid "This folder asks what to search. Add it to Hades search instead."
+msgstr "Thư mục này hỏi cần tìm gì. Hãy thêm nó vào tìm kiếm Hades."
+
+msgctxt "#66019"
+msgid "Choose the entry that asks what to search"
+msgstr "Chọn mục hỏi cần tìm gì"
+
+msgctxt "#66020"
+msgid "It could not be saved"
+msgstr "Không lưu được"
+
+msgctxt "#66021"
+msgid "Added to Home"
+msgstr "Đã thêm vào màn hình chính"
+
+msgctxt "#66022"
+msgid "Added to Hades search"
+msgstr "Đã thêm vào tìm kiếm Hades"
+
+msgctxt "#66050"
+msgid "Play the clip of moving photos"
+msgstr "Phát đoạn clip của ảnh động"
+
+msgctxt "#66051"
+msgid "Many phones save a clip of a few seconds with a photo (Live Photo, Motion Photo). When you look at your photos one by one, the clip plays once, with its sound. A slideshow shows the photo only. When disabled, the clip never plays, and the video of a Live Photo is listed beside its photo."
+msgstr "Nhiều điện thoại lưu kèm ảnh một đoạn clip dài vài giây (Live Photo, Motion Photo). Khi bạn xem từng ảnh một, đoạn clip được phát một lần, có tiếng. Trình chiếu chỉ hiển thị ảnh. Khi tắt, đoạn clip không bao giờ phát, và video của Live Photo được liệt kê bên cạnh ảnh của nó."
 
 msgctxt "#66100"
 msgid "This device"
@@ -5239,6 +5451,3006 @@ msgctxt "#66262"
 msgid "Which system? Hades stays in {0} s"
 msgstr "Hệ thống nào? Hades tiếp tục sau {0} giây"
 
+msgctxt "#66300"
+msgid "Hades in your browser"
+msgstr "Hades trên trình duyệt của bạn"
+
+msgctxt "#66301"
+msgid "Controls this TV from a phone, a tablet or a computer with its browser, without installing anything. Nobody gets in until you let them in here. While it is on, this system answers on port 8420 of your home network; while it is off, nothing does. With the firewall set to Public, no phone can reach it."
+msgstr "Điều khiển TV này từ điện thoại, máy tính bảng hoặc máy tính bằng trình duyệt của thiết bị, không cần cài đặt gì. Không ai vào được cho đến khi bạn cho phép ở đây. Khi bật, hệ thống này trả lời trên cổng 8420 của mạng gia đình; khi tắt, không có gì trả lời cả. Với tường lửa đặt ở Công cộng, không điện thoại nào kết nối tới được."
+
+msgctxt "#66302"
+msgid "Let a phone in"
+msgstr "Cho một điện thoại vào"
+
+msgctxt "#66303"
+msgid "Shows a code for the phone's camera, and then asks here what that phone may do. You can take the permission away at any time."
+msgstr "Hiện một mã cho camera của điện thoại, rồi hỏi ngay tại đây điện thoại đó được làm gì. Bạn có thể thu hồi quyền bất cứ lúc nào."
+
+msgctxt "#66304"
+msgid "Phones that can control this TV"
+msgstr "Điện thoại điều khiển được TV này"
+
+msgctxt "#66305"
+msgid "What each phone may do, its name and when it was last used. One that you remove can do nothing from that moment."
+msgstr "Mỗi điện thoại được làm gì, tên của nó và lần dùng gần nhất. Điện thoại bạn xóa đi sẽ không làm được gì kể từ lúc đó."
+
+msgctxt "#66306"
+msgid "Hades in your browser could not be turned on"
+msgstr "Không bật được Hades trên trình duyệt của bạn"
+
+msgctxt "#66307"
+msgid "The part of the system that answers phones did not start. Restart the system and try again; the log of Kodi says why."
+msgstr "Phần hệ thống trả lời điện thoại đã không khởi động. Hãy khởi động lại hệ thống rồi thử lại; nhật ký của Kodi cho biết lý do."
+
+msgctxt "#66308"
+msgid "Point the camera of your phone at the code"
+msgstr "Hướng camera điện thoại vào mã này"
+
+msgctxt "#66309"
+msgid "Or write this address in its browser:"
+msgstr "Hoặc nhập địa chỉ này vào trình duyệt của điện thoại:"
+
+msgctxt "#66310"
+msgid "Time left:"
+msgstr "Thời gian còn lại:"
+
+msgctxt "#66311"
+msgid "This PC has no network. Connect it to the one of your phone first."
+msgstr "PC này không có mạng. Trước tiên hãy kết nối nó vào mạng mà điện thoại của bạn đang dùng."
+
+msgctxt "#66312"
+msgid "Guest"
+msgstr "Khách"
+
+msgctxt "#66313"
+msgid "Remote control"
+msgstr "Điều khiển từ xa"
+
+msgctxt "#66314"
+msgid "Picture and sound"
+msgstr "Hình ảnh và âm thanh"
+
+msgctxt "#66315"
+msgid "Administer"
+msgstr "Quản trị"
+
+msgctxt "#66316"
+msgid "Only for today. Sees what is playing, pauses it, changes the volume and proposes a film."
+msgstr "Chỉ trong hôm nay. Xem nội dung đang phát, tạm dừng, đổi âm lượng và đề xuất một phim."
+
+msgctxt "#66317"
+msgid "Uses the whole TV: moves around it, plays, searches and writes. It does not get into the settings or set up add-ons."
+msgstr "Dùng toàn bộ TV: di chuyển khắp nơi, phát, tìm kiếm và gõ chữ. Không vào được cài đặt và không thiết lập được tiện ích."
+
+msgctxt "#66318"
+msgid "The same as the remote control, and it also adjusts the picture and the sound."
+msgstr "Giống điều khiển từ xa, và còn chỉnh được hình ảnh và âm thanh."
+
+msgctxt "#66319"
+msgid "All of it, and also the settings, the add-ons and the files. Only for your own phone."
+msgstr "Tất cả những điều trên, thêm cả cài đặt, tiện ích và tệp. Chỉ dành cho điện thoại của chính bạn."
+
+msgctxt "#66320"
+msgid "{0:s} wants to control this TV"
+msgstr "{0:s} muốn điều khiển TV này"
+
+msgctxt "#66321"
+msgid "A phone"
+msgstr "Một điện thoại"
+
+msgctxt "#66322"
+msgid "The phone has to show this same number. If it does not, say no."
+msgstr "Điện thoại phải hiển thị đúng con số này. Nếu không, hãy từ chối."
+
+msgctxt "#66323"
+msgid "No, do not let it in"
+msgstr "Không, đừng cho vào"
+
+msgctxt "#66324"
+msgid "{0:s} can now control this TV"
+msgstr "{0:s} giờ có thể điều khiển TV này"
+
+msgctxt "#66325"
+msgid "To change what it may do, or to take it away: Settings > Services > Control > Phones that can control this TV"
+msgstr "Để đổi quyền của nó, hoặc thu hồi quyền: Cài đặt > Dịch vụ > Điều khiển > Điện thoại điều khiển được TV này"
+
+msgctxt "#66326"
+msgid "No phone got in: the time ran out, or the phone went away"
+msgstr "Không điện thoại nào vào: đã hết thời gian, hoặc điện thoại đã rời đi"
+
+msgctxt "#66327"
+msgid "Another code"
+msgstr "Mã khác"
+
+msgctxt "#66328"
+msgid "This phone wrote the address instead of reading the code: compare the number well."
+msgstr "Điện thoại này đã gõ địa chỉ thay vì quét mã: hãy so con số thật kỹ."
+
+msgctxt "#66329"
+msgid "No phone can control this TV yet"
+msgstr "Chưa có điện thoại nào điều khiển được TV này"
+
+msgctxt "#66330"
+msgid "What it may do"
+msgstr "Nó được làm gì"
+
+msgctxt "#66332"
+msgid "Remove this phone"
+msgstr "Xóa điện thoại này"
+
+msgctxt "#66333"
+msgid "Remove all of them"
+msgstr "Xóa tất cả"
+
+msgctxt "#66334"
+msgid "last used {0:s}"
+msgstr "dùng lần cuối {0:s}"
+
+msgctxt "#66336"
+msgid "until {0:s}"
+msgstr "cho đến {0:s}"
+
+msgctxt "#66337"
+msgid "It can do nothing until you let it in again"
+msgstr "Nó không làm được gì cho đến khi bạn cho vào lại"
+
+msgctxt "#66338"
+msgid "None of them will be able to control this TV until you let them in again."
+msgstr "Không điện thoại nào trong số đó điều khiển được TV này cho đến khi bạn cho vào lại."
+
+msgctxt "#66339"
+msgid "Nothing changes, and that phone cannot do anything."
+msgstr "Không có gì thay đổi, và điện thoại đó không làm được gì."
+
+msgctxt "#66340"
+msgid "This phone may not install or set up add-ons"
+msgstr "Điện thoại này không được phép cài đặt hoặc thiết lập tiện ích"
+
+msgctxt "#66341"
+msgid "That permission can only be given on the TV, with its remote control"
+msgstr "Quyền đó chỉ cấp được trên TV, bằng điều khiển từ xa của TV"
+
+msgctxt "#66342"
+msgid "Does the picture look right?"
+msgstr "Hình ảnh trông có ổn không?"
+
+msgctxt "#66343"
+msgid "If nobody says so in 15 seconds, it goes back to how it was."
+msgstr "Nếu không ai xác nhận trong 15 giây, nó sẽ trở lại như trước."
+
+msgctxt "#66344"
+msgid "It looks right"
+msgstr "Trông ổn"
+
+msgctxt "#66345"
+msgid "Go back"
+msgstr "Quay lại"
+
+msgctxt "#66346"
+msgid "The PC goes to sleep in a minute. To keep watching, press any key of the remote control."
+msgstr "PC sẽ ngủ sau một phút. Để xem tiếp, hãy bấm phím bất kỳ trên điều khiển từ xa."
+
+msgctxt "#66347"
+msgid "It stays on"
+msgstr "Máy vẫn bật"
+
+msgctxt "#66348"
+msgid "Continue watching"
+msgstr "Tiếp tục xem"
+
+msgctxt "#66349"
+msgid "{0:s} proposes"
+msgstr "{0:s} đề xuất"
+
+msgctxt "#66350"
+msgid "Being tried from Hades in your browser"
+msgstr "Đang được thử từ Hades trên trình duyệt của bạn"
+
+msgctxt "#66351"
+msgid "{1:s} asks that {0:s} may administer this TV: the settings, the add-ons and the files too. Do you allow it?"
+msgstr "{1:s} đề nghị cho {0:s} được quản trị TV này: cả cài đặt, tiện ích và tệp. Bạn có cho phép không?"
+
+msgctxt "#66352"
+msgid "{0:s} asks to install LibreELEC Hades {1:s}. It is downloaded, and then the PC restarts. Install it now?"
+msgstr "{0:s} đề nghị cài đặt LibreELEC Hades {1:s}. Bản này được tải về, rồi PC khởi động lại. Cài đặt ngay?"
+
+msgctxt "#66353"
+msgid "{0:s} asks for a key for home automation, {1:s}. Whoever has it can do the few things chosen on that phone, and nothing else. Do you allow it?"
+msgstr "{0:s} đề nghị một khóa cho nhà thông minh, {1:s}. Ai có khóa này làm được vài việc đã chọn trên điện thoại đó, ngoài ra không làm được gì khác. Bạn có cho phép không?"
+
+msgctxt "#66354"
+msgid "{0:s} is on"
+msgstr "{0:s} đang bật"
+
+msgctxt "#66355"
+msgid "A key for home automation"
+msgstr "Khóa cho nhà thông minh"
+
+msgctxt "#66356"
+msgid "Remove {0:s}? What uses it will not be able to do anything on this TV."
+msgstr "Xóa {0:s}? Thứ đang dùng khóa này sẽ không làm được gì trên TV này nữa."
+
+msgctxt "#66357"
+msgid "They can do nothing until you let them in again"
+msgstr "Chúng không làm được gì cho đến khi bạn cho vào lại"
+
+msgctxt "#66358"
+msgid "Picture mode"
+msgstr "Chế độ hình ảnh"
+
+msgctxt "#66359"
+msgid "Light output"
+msgstr "Cường độ sáng"
+
+msgctxt "#66360"
+msgid "Laser power, by number"
+msgstr "Công suất laser, theo số"
+
+msgctxt "#66361"
+msgid "Dynamic light control"
+msgstr "Điều khiển đèn động"
+
+msgctxt "#66362"
+msgid "Automatic aperture"
+msgstr "Khẩu độ tự động"
+
+msgctxt "#66363"
+msgid "Deep Black"
+msgstr "Deep Black"
+
+msgctxt "#66364"
+msgid "Clear Black"
+msgstr "Clear Black"
+
+msgctxt "#66365"
+msgid "Gamma"
+msgstr "Gamma"
+
+msgctxt "#66366"
+msgid "Gamma correction"
+msgstr "Hiệu chỉnh gamma"
+
+msgctxt "#66367"
+msgid "Colour temperature"
+msgstr "Nhiệt độ màu"
+
+msgctxt "#66368"
+msgid "Colour profile"
+msgstr "Cấu hình màu"
+
+msgctxt "#66369"
+msgid "HDR level"
+msgstr "Mức HDR"
+
+msgctxt "#66370"
+msgid "HDR processing"
+msgstr "Xử lý HDR"
+
+msgctxt "#66371"
+msgid "Type of content"
+msgstr "Loại nội dung"
+
+msgctxt "#66372"
+msgid "Auto Tone Mapping"
+msgstr "Auto Tone Mapping"
+
+msgctxt "#66373"
+msgid "Theater Optimizer"
+msgstr "Theater Optimizer"
+
+msgctxt "#66374"
+msgid "Theater Optimizer, level"
+msgstr "Theater Optimizer, mức"
+
+msgctxt "#66375"
+msgid "e-shift (more pixels)"
+msgstr "e-shift (thêm điểm ảnh)"
+
+msgctxt "#66376"
+msgid "Graphic Mode"
+msgstr "Graphic Mode"
+
+msgctxt "#66377"
+msgid "Clear Motion Drive"
+msgstr "Clear Motion Drive"
+
+msgctxt "#66378"
+msgid "Low latency"
+msgstr "Độ trễ thấp"
+
+msgctxt "#66379"
+msgid "Input level"
+msgstr "Mức ngõ vào"
+
+msgctxt "#66380"
+msgid "Mask the edges"
+msgstr "Che các cạnh"
+
+msgctxt "#66381"
+msgid "Anamorphic mode"
+msgstr "Chế độ anamorphic"
+
+msgctxt "#66382"
+msgid "Lens lock"
+msgstr "Khóa ống kính"
+
+msgctxt "#66383"
+msgid "Lens test pattern"
+msgstr "Mẫu thử ống kính"
+
+msgctxt "#66384"
+msgid "Hours of its light"
+msgstr "Số giờ đèn đã dùng"
+
+msgctxt "#66385"
+msgid "Position of the aperture"
+msgstr "Vị trí khẩu độ"
+
+msgctxt "#66386"
+msgid "On"
+msgstr "Bật"
+
+msgctxt "#66387"
+msgid "Low"
+msgstr "Thấp"
+
+msgctxt "#66388"
+msgid "Medium"
+msgstr "Trung bình"
+
+msgctxt "#66389"
+msgid "High"
+msgstr "Cao"
+
+msgctxt "#66390"
+msgid "Normal"
+msgstr "Bình thường"
+
+msgctxt "#66391"
+msgid "Automatic"
+msgstr "Tự động"
+
+msgctxt "#66392"
+msgid "Balanced"
+msgstr "Cân bằng"
+
+msgctxt "#66393"
+msgid "Standard"
+msgstr "Tiêu chuẩn"
+
+msgctxt "#66394"
+msgid "Fixed"
+msgstr "Cố định"
+
+msgctxt "#66395"
+msgid "Frame by frame"
+msgstr "Từng khung hình"
+
+msgctxt "#66396"
+msgid "Scene by scene"
+msgstr "Từng cảnh"
+
+msgctxt "#66397"
+msgid "Menus"
+msgstr "Menu"
+
+msgctxt "#66398"
+msgid "This projector does not have that."
+msgstr "Máy chiếu này không có chức năng đó."
+
+msgctxt "#66399"
+msgid "The lens is locked here. Unlock it first."
+msgstr "Ống kính đang khóa ở đây. Hãy mở khóa trước."
+
+msgctxt "#66400"
+msgid "The projector is off."
+msgstr "Máy chiếu đang tắt."
+
+msgctxt "#66401"
+msgid "The projector is warming up or cooling down. It takes this once it is done."
+msgstr "Máy chiếu đang khởi động hoặc đang nguội. Nó sẽ nhận lệnh này khi xong."
+
+msgctxt "#66402"
+msgid "The projector is still busy with what you asked before."
+msgstr "Máy chiếu vẫn đang bận với yêu cầu trước đó của bạn."
+
+msgctxt "#66403"
+msgid "The projector did not take it. It may not be available with this picture mode, or somebody has its menu open."
+msgstr "Máy chiếu không nhận lệnh. Có thể chức năng này không dùng được ở chế độ hình ảnh hiện tại, hoặc ai đó đang mở menu của máy."
+
+msgctxt "#66404"
+msgid "The projector did not answer."
+msgstr "Máy chiếu không phản hồi."
+
+msgctxt "#66405"
+msgid "Projector controls"
+msgstr "Điều khiển máy chiếu"
+
+msgctxt "#66406"
+msgid "Its light, aperture, gamma, colour, lens memories, the hours of its light and the signal that it says it receives, and which of these settings go with each kind of film. Only what your projector answers to is shown. These change the projector itself, not the picture of Hades."
+msgstr "Đèn, khẩu độ, gamma, màu, bộ nhớ ống kính, số giờ đèn đã dùng và tín hiệu mà máy báo đang nhận, cùng những cài đặt nào đi với từng loại phim. Chỉ hiện những gì máy chiếu của bạn trả lời được. Chúng thay đổi chính máy chiếu, không thay đổi hình ảnh của Hades."
+
+msgctxt "#66407"
+msgid "By kind of film"
+msgstr "Theo loại phim"
+
+msgctxt "#66408"
+msgid "Leave it as it is"
+msgstr "Giữ nguyên"
+
+msgctxt "#66409"
+msgid "Lens memories"
+msgstr "Bộ nhớ ống kính"
+
+msgctxt "#66410"
+msgid "Turn on the projector"
+msgstr "Bật máy chiếu"
+
+msgctxt "#66411"
+msgid "Turn off the projector"
+msgstr "Tắt máy chiếu"
+
+msgctxt "#66412"
+msgid "Turn it off now? It cools down for a while, and can be turned on again once it has."
+msgstr "Tắt ngay bây giờ? Máy sẽ làm nguội một lúc, xong mới bật lại được."
+
+msgctxt "#66413"
+msgid "Asking the projector..."
+msgstr "Đang hỏi máy chiếu..."
+
+msgctxt "#66414"
+msgid "Signal it receives"
+msgstr "Tín hiệu nhận được"
+
+msgctxt "#66415"
+msgid "Turn off the projector too? Hades did not turn it on. It stays on if you say nothing."
+msgstr "Tắt cả máy chiếu? Hades không phải là bên đã bật nó. Nếu bạn không trả lời, máy vẫn bật."
+
+msgctxt "#66416"
+msgid "{0} h"
+msgstr "{0} giờ"
+
+msgctxt "#66417"
+msgid "Its light has {0} hours."
+msgstr "Đèn đã dùng {0} giờ."
+
+msgctxt "#66418"
+msgid "Its light has {0} hours, close to the {1} that you entered."
+msgstr "Đèn đã dùng {0} giờ, gần mức {1} giờ bạn đã nhập."
+
+msgctxt "#66419"
+msgid "Its light has {0} hours: it has reached the {1} that you entered."
+msgstr "Đèn đã dùng {0} giờ: đã đạt mức {1} giờ bạn đã nhập."
+
+msgctxt "#66420"
+msgid "Turn it on with the PC"
+msgstr "Bật cùng với PC"
+
+msgctxt "#66421"
+msgid "Turns on the projector when Hades starts, or wakes from sleep. One that is on already is left as it is. The projector must answer to the network in standby: many have a setting for it."
+msgstr "Bật máy chiếu khi Hades khởi động hoặc thức dậy sau khi ngủ. Máy đang bật sẵn thì được giữ nguyên. Máy chiếu phải trả lời qua mạng khi ở chế độ chờ: nhiều máy có cài đặt cho việc này."
+
+msgctxt "#66422"
+msgid "Turn it off with the PC"
+msgstr "Tắt cùng với PC"
+
+msgctxt "#66423"
+msgid "Turns off the projector when you turn off the PC from Hades, or put it to sleep; not when you restart it. If it was not Hades that turned the projector on, it asks at the TV first, and without an answer the projector stays on. The PC waits some seconds for it, and turns off anyway."
+msgstr "Tắt máy chiếu khi bạn tắt PC từ Hades, hoặc cho PC ngủ; không tắt khi bạn khởi động lại. Nếu không phải Hades đã bật máy chiếu, nó hỏi trên TV trước, và nếu không có trả lời thì máy chiếu vẫn bật. PC chờ máy chiếu vài giây, rồi vẫn tắt."
+
+msgctxt "#66424"
+msgid "Notices of the hours of its light"
+msgstr "Thông báo số giờ đèn đã dùng"
+
+msgctxt "#66425"
+msgid "Asks the projector for the hours of its lamp or laser now and then, while no video plays, and says so every 500 hours, and near the limit below if you write one."
+msgstr "Thỉnh thoảng hỏi máy chiếu số giờ của bóng đèn hoặc laser, khi không phát video, và thông báo sau mỗi 500 giờ, cũng như khi gần đến giới hạn bên dưới nếu bạn có nhập."
+
+msgctxt "#66426"
+msgid "Limit of hours"
+msgstr "Giới hạn số giờ"
+
+msgctxt "#66427"
+msgid "The hours at which you want to be told that it is time for a new lamp, as the manual of your projector says. Hades does not know them: enter them here. It tells you 100 hours before, and again when it gets there."
+msgstr "Số giờ mà bạn muốn được nhắc đã đến lúc thay đèn mới, theo sách hướng dẫn của máy chiếu. Hades không biết con số này: hãy nhập ở đây. Nó báo cho bạn trước 100 giờ, và báo lại khi đến mức đó."
+
+msgctxt "#66428"
+msgid "{0} projector: {1}"
+msgstr "Máy chiếu {0}: {1}"
+
+msgctxt "#66429"
+msgid "It does not say"
+msgstr "Máy không cho biết"
+
+msgctxt "#66430"
+msgid "{0} (not with this picture mode)"
+msgstr "{0} (không dùng với chế độ hình ảnh này)"
+
+msgctxt "#66431"
+msgid "Light"
+msgstr "Đèn"
+
+msgctxt "#66432"
+msgid "Picture"
+msgstr "Hình ảnh"
+
+msgctxt "#66433"
+msgid "Lens"
+msgstr "Ống kính"
+
+msgctxt "#66434"
+msgid "On and off"
+msgstr "Bật và tắt"
+
+msgctxt "#66435"
+msgid "Change it with the shape of the film"
+msgstr "Đổi theo dạng khung hình của phim"
+
+msgctxt "#66436"
+msgid "Hades sets the lens memory that you chose for each shape in Settings > System > Projector."
+msgstr "Hades đặt bộ nhớ ống kính mà bạn đã chọn cho từng dạng khung hình trong Cài đặt > Hệ thống > Máy chiếu."
+
+msgctxt "#66437"
+msgid "Move it by hand"
+msgstr "Chỉnh bằng tay"
+
+msgctxt "#66438"
+msgid "Locked until you turn this on, so that nobody moves the lens by accident. It locks itself again two minutes after the last step."
+msgstr "Bị khóa cho đến khi bạn bật tùy chọn này, để không ai lỡ tay dịch ống kính. Nó tự khóa lại hai phút sau lần chỉnh cuối."
+
+msgctxt "#66439"
+msgid "A film is playing, and the picture will move on the screen. Your lens memories stay as they are until you save them in the projector. Unlock the lens?"
+msgstr "Phim đang phát, và hình sẽ dịch chuyển trên màn chiếu. Bộ nhớ ống kính giữ nguyên cho đến khi bạn lưu chúng trong máy chiếu. Mở khóa ống kính?"
+
+msgctxt "#66440"
+msgid "Focus"
+msgstr "Lấy nét"
+
+msgctxt "#66441"
+msgid "Nearer or farther"
+msgstr "Gần hơn hoặc xa hơn"
+
+msgctxt "#66442"
+msgid "Size of the picture"
+msgstr "Cỡ hình"
+
+msgctxt "#66443"
+msgid "Smaller or larger"
+msgstr "Nhỏ hơn hoặc lớn hơn"
+
+msgctxt "#66444"
+msgid "Vertical position"
+msgstr "Vị trí dọc"
+
+msgctxt "#66445"
+msgid "Down or up"
+msgstr "Xuống hoặc lên"
+
+msgctxt "#66446"
+msgid "Horizontal position"
+msgstr "Vị trí ngang"
+
+msgctxt "#66447"
+msgid "Left or right"
+msgstr "Trái hoặc phải"
+
+msgctxt "#66448"
+msgid "Left and right move the lens one step at once. Hold the button and it goes on."
+msgstr "Trái và phải dịch ống kính từng nấc một. Giữ nút thì nó chạy tiếp."
+
+msgctxt "#66449"
+msgid "Hades sets it by itself when a film of this kind begins. What says «Leave it as it is» stays as the projector has it."
+msgstr "Hades tự đặt khi một phim thuộc loại này bắt đầu. Mục ghi «Giữ nguyên» sẽ giữ như máy chiếu đang đặt."
+
+msgctxt "#66480"
+msgid "Configure how interface sounds are handled, such as menu navigation and important notifications. The sounds that a Blu-ray disc has for its own menu are played with the disc, unless this is \"Never\" or the audio of the disc goes out in passthrough, which nothing can be mixed into."
+msgstr "Đặt cách xử lý âm thanh giao diện, như khi di chuyển trong menu và các thông báo quan trọng. Âm thanh mà đĩa Blu-ray có cho menu riêng được phát cùng đĩa, trừ khi mục này là \"Không bao giờ\" hoặc âm thanh của đĩa được xuất theo kiểu truyền thẳng, khi đó không thể trộn thêm gì vào."
+
+msgctxt "#66481"
+msgid "Show on {0}"
+msgstr "Hiển thị trên {0}"
+
+msgctxt "#66482"
+msgid "Switch display"
+msgstr "Chuyển màn hình"
+
+msgctxt "#66483"
+msgid "The picture is on {0} now. Do you see it well? Without an answer it goes back to {1} in {2} seconds."
+msgstr "Hình đang ở trên {0}. Bạn thấy rõ không? Nếu không trả lời, hình sẽ về lại {1} sau {2} giây."
+
+msgctxt "#66484"
+msgid "No other display is connected to the graphics card in use."
+msgstr "Không có màn hình nào khác nối với card đồ họa đang dùng."
+
+msgctxt "#66485"
+msgid "{0} did not take the picture. It stays on {1}."
+msgstr "{0} không nhận hình. Hình vẫn ở trên {1}."
+
+msgctxt "#66486"
+msgid "Nobody answered on {0}, so the picture is back on {1}."
+msgstr "Không ai trả lời trên {0}, nên hình đã về lại {1}."
+
+msgctxt "#66487"
+msgid "What is on the screen now stays on this display. A film can switch while it plays, once it has left the menu of its disc."
+msgstr "Nội dung đang trên màn hình vẫn ở lại màn hình này. Phim thì chuyển được ngay khi đang phát, sau khi đã rời menu của đĩa."
+
+msgctxt "#66488"
+msgid "A video in 3D stays on its display. Turn 3D off first, then switch."
+msgstr "Video 3D ở lại màn hình của nó. Hãy tắt 3D trước, rồi chuyển."
+
+msgctxt "#66520"
+msgid "Smooth the bands of 8-bit SDR videos"
+msgstr "Làm mượt dải màu của video SDR 8 bit"
+
+msgctxt "#66521"
+msgid "Skies, fog and dark walls of SDR videos often show steps of colour: 8 bits have few values, and compression loses some more. Automatic: Hades finds the flat areas with steps and fills in the values between them, never more than half a step away from what the video carries, so detail and grain stay as they are. It works where the screen receives 10 bits, or 8 bits with dither, and it stops by itself if the graphics cannot keep up. HDR videos and native Dolby Vision are never touched."
+msgstr "Bầu trời, sương mù và tường tối trong video SDR thường lộ các bậc màu: 8 bit có ít giá trị, và việc nén làm mất thêm một số. Tự động: Hades tìm các vùng phẳng có bậc và điền các giá trị vào giữa, không bao giờ lệch quá nửa bậc so với những gì video mang, nên chi tiết và hạt phim giữ nguyên. Nó hoạt động khi màn hình nhận 10 bit, hoặc 8 bit có dither, và tự ngừng nếu đồ họa không theo kịp. Video HDR và Dolby Vision gốc không bao giờ bị đụng đến."
+
+msgctxt "#66522"
+msgid "Cleaner colour edges"
+msgstr "Viền màu sạch hơn"
+
+msgctxt "#66523"
+msgid "Most videos store their colour at half the size of the picture, and enlarging it can leave a faint line of another colour along the edge of saturated objects and text. On: that line is taken out, and nothing else changes; fabrics, textures and thin coloured lines stay as sharp. Dolby Vision is not touched: its specification says how its colour is enlarged. Turn it off only to compare."
+msgstr "Đa số video lưu màu ở một nửa kích thước hình ảnh, và khi phóng to có thể để lại một đường mờ màu khác dọc viền của vật thể có màu đậm và của chữ. Bật: đường đó được loại bỏ, ngoài ra không gì thay đổi; vải, kết cấu và các đường màu mảnh vẫn sắc nét như cũ. Dolby Vision không bị đụng đến: đặc tả của nó quy định cách phóng to màu. Chỉ tắt để so sánh."
+
+msgctxt "#66524"
+msgid "Sharpness"
+msgstr "Độ sắc nét"
+
+msgctxt "#66525"
+msgid "Strengthens the fine detail once the picture has the size of the screen. 0 is the picture as the video has it; with a video of the same size as the screen, any other value moves away from the original. It puts no halos around edges, and it does nothing in native Dolby Vision. It stops by itself if the graphics cannot keep up."
+msgstr "Tăng cường chi tiết mịn sau khi hình đã có kích thước của màn hình. 0 là hình đúng như video; với video cùng kích thước màn hình, mọi giá trị khác đều làm hình xa bản gốc. Nó không tạo quầng sáng quanh viền, và không tác động gì ở Dolby Vision gốc. Nó tự ngừng nếu đồ họa không theo kịp."
+
+msgctxt "#66526"
+msgid "With a picture stretched to fill the screen, the middle keeps a more natural shape and the sides stretch more. Not for native Dolby Vision, nor for videos whose tones Hades maps to the display."
+msgstr "Khi hình được kéo giãn cho đầy màn hình, phần giữa giữ hình dạng tự nhiên hơn và hai bên giãn nhiều hơn. Không dùng cho Dolby Vision gốc, cũng như video được Hades ánh xạ tông màu theo màn hình."
+
+msgctxt "#66527"
+msgid "SDR"
+msgstr "SDR"
+
+msgctxt "#66528"
+msgid "Bands"
+msgstr "Dải màu"
+
+msgctxt "#66529"
+msgid "Colour edges"
+msgstr "Viền màu"
+
+msgctxt "#66530"
+msgid "Stretch"
+msgstr "Kéo giãn"
+
+msgctxt "#66531"
+msgid "Smoothed"
+msgstr "Đã làm mượt"
+
+msgctxt "#66532"
+msgid "As they are: 8 bits, no dither"
+msgstr "Giữ nguyên: 8 bit, không dither"
+
+msgctxt "#66533"
+msgid "Off: slow graphics"
+msgstr "Tắt: đồ họa chậm"
+
+msgctxt "#66534"
+msgid "Not on this GPU"
+msgstr "Không dùng được trên GPU này"
+
+msgctxt "#66535"
+msgid "As they are: interlaced"
+msgstr "Giữ nguyên: quét xen kẽ"
+
+msgctxt "#66536"
+msgid "Cleaned"
+msgstr "Đã làm sạch"
+
+msgctxt "#66537"
+msgid "More at the sides"
+msgstr "Giãn nhiều hơn ở hai bên"
+
+msgctxt "#66538"
+msgid "Not in native Dolby Vision"
+msgstr "Không áp dụng ở Dolby Vision gốc"
+
+msgctxt "#66539"
+msgid "Steps of colour in skies and dark walls. An 8-bit video has too few values for them; Hades fills in the ones between, never more than half a step away from the video."
+msgstr "Các bậc màu trên bầu trời và tường tối. Video 8 bit có quá ít giá trị cho chúng; Hades điền các giá trị ở giữa, không bao giờ lệch quá nửa bậc so với video."
+
+msgctxt "#66540"
+msgid "Most videos carry their colour at half the size. Enlarging it can leave a faint line along strong edges; here it is taken out, and the detail stays."
+msgstr "Đa số video mang màu ở một nửa kích thước. Phóng to có thể để lại một đường mờ dọc các viền đậm; ở đây nó được loại bỏ, còn chi tiết vẫn giữ."
+
+msgctxt "#66541"
+msgid "How much the fine detail is strengthened after the picture is enlarged. 0 is the picture as the video has it."
+msgstr "Chi tiết mịn được tăng cường bao nhiêu sau khi hình được phóng to. 0 là hình đúng như video."
+
+msgctxt "#66560"
+msgid "Room correction"
+msgstr "Hiệu chỉnh phòng"
+
+msgctxt "#66561"
+msgid "Makes up for what your room does to the sound, with a file made with a microphone."
+msgstr "Bù lại tác động của căn phòng lên âm thanh, bằng một tệp được tạo nhờ micro."
+
+msgctxt "#66562"
+msgid "Load a correction from a file"
+msgstr "Nạp hiệu chỉnh từ tệp"
+
+msgctxt "#66563"
+msgid "A WAV file from REW, or a text file for Convolver"
+msgstr "Tệp WAV từ REW, hoặc tệp văn bản cho Convolver"
+
+msgctxt "#66564"
+msgid "Turn on room correction"
+msgstr "Bật hiệu chỉnh phòng"
+
+msgctxt "#66565"
+msgid "Turn off room correction"
+msgstr "Tắt hiệu chỉnh phòng"
+
+msgctxt "#66566"
+msgid "View the current correction"
+msgstr "Xem hiệu chỉnh hiện tại"
+
+msgctxt "#66567"
+msgid "Remove the correction"
+msgstr "Xóa hiệu chỉnh"
+
+msgctxt "#66568"
+msgid "What do I need to make one?"
+msgstr "Cần gì để tạo một hiệu chỉnh?"
+
+msgctxt "#66569"
+msgid "A measurement microphone and REW, a free program for your computer. REW measures your room, makes the filters and exports them as a WAV file. Copy it to a USB drive and load it here. To go back, turn the correction off or remove it, and the sound is as before."
+msgstr "Một micro đo và REW, một chương trình miễn phí cho máy tính. REW đo căn phòng, tạo các bộ lọc và xuất chúng ra tệp WAV. Chép tệp vào ổ USB rồi nạp ở đây. Để trở lại như cũ, hãy tắt hoặc xóa hiệu chỉnh, âm thanh sẽ như trước."
+
+msgctxt "#66570"
+msgid "Use this correction"
+msgstr "Dùng hiệu chỉnh này"
+
+msgctxt "#66571"
+msgid "Everything plays {0} dB lower, so that nothing gets louder than before."
+msgstr "Mọi âm thanh phát nhỏ hơn {0} dB, để không có gì to hơn trước."
+
+msgctxt "#66572"
+msgid "Filter of {0} points at {1} kHz"
+msgstr "Bộ lọc {0} điểm ở {1} kHz"
+
+msgctxt "#66573"
+msgid "Plays as it is"
+msgstr "Phát nguyên trạng"
+
+msgctxt "#66574"
+msgid "Adds {0} ms of delay"
+msgstr "Thêm độ trễ {0} ms"
+
+msgctxt "#66575"
+msgid "Made for {0}"
+msgstr "Tạo cho {0}"
+
+msgctxt "#66576"
+msgid "This file cannot be read. Choose one on a local drive, up to 64 MB."
+msgstr "Không đọc được tệp này. Hãy chọn tệp trên ổ cục bộ, tối đa 64 MB."
+
+msgctxt "#66577"
+msgid "The filters are longer than {0} seconds. Export shorter ones."
+msgstr "Bộ lọc dài hơn {0} giây. Hãy xuất bộ lọc ngắn hơn."
+
+msgctxt "#66578"
+msgid "This kind of WAV file cannot be used. Export it from REW as 32-bit float."
+msgstr "Không dùng được loại tệp WAV này. Hãy xuất từ REW ở dạng 32-bit float."
+
+msgctxt "#66579"
+msgid "The file is incomplete or damaged. Export it again."
+msgstr "Tệp không đầy đủ hoặc bị hỏng. Hãy xuất lại."
+
+msgctxt "#66580"
+msgid "This file is silent: there is no filter in it."
+msgstr "Tệp này câm: trong đó không có bộ lọc."
+
+msgctxt "#66581"
+msgid "It is not clear which speaker each channel is for. Use a WAV file with 1, 2, 6 or 8 channels."
+msgstr "Không rõ mỗi kênh dành cho loa nào. Hãy dùng tệp WAV có 1, 2, 6 hoặc 8 kênh."
+
+msgctxt "#66582"
+msgid "Check line {0} of the file."
+msgstr "Hãy kiểm tra dòng {0} của tệp."
+
+msgctxt "#66583"
+msgid "The file {0}, named on line {1}, is missing or cannot be used. Keep it in the same folder."
+msgstr "Tệp {0}, được nêu ở dòng {1}, bị thiếu hoặc không dùng được. Hãy để nó trong cùng thư mục."
+
+msgctxt "#66584"
+msgid "This file has no filter for the speakers of this output."
+msgstr "Tệp này không có bộ lọc cho các loa của đầu ra này."
+
+msgctxt "#66585"
+msgid "At {0} kHz it needs more than this PC can give, so the sound plays without it. Try a shorter filter."
+msgstr "Ở {0} kHz, nó cần nhiều hơn khả năng của PC này, nên âm thanh phát không qua nó. Hãy thử bộ lọc ngắn hơn."
+
+msgctxt "#66586"
+msgid "It is now off, because this PC could not keep up with it. Try a shorter filter."
+msgstr "Nó đã được tắt, vì PC này không theo kịp. Hãy thử bộ lọc ngắn hơn."
+
+msgctxt "#66587"
+msgid "The sound stays in step with the picture"
+msgstr "Âm thanh vẫn khớp với hình ảnh"
+
+msgctxt "#66588"
+msgid "Other sample rates are converted from these"
+msgstr "Các tần số lấy mẫu khác được chuyển đổi từ các tần số này"
+
+msgctxt "#66589"
+msgid "With the sound of: {0}"
+msgstr "Có âm thanh của: {0}"
+
+msgctxt "#66590"
+msgid "Dolby Vision at 1080p"
+msgstr "Dolby Vision ở 1080p"
+
+msgctxt "#66591"
+msgid "For a display or a connection that has Dolby Vision but no 4K mode at the rate of the video: the video goes out as Dolby Vision at 1920x1080. Where there is a 4K mode, it is used, as always. When you turn this on, a test pattern plays for a few seconds and you are asked whether you see it well. If the screen stays dark, do nothing: everything goes back by itself and this stays off. Your Yes is kept for this display only. It has not been tried on a real display yet."
+msgstr "Dành cho màn hình hoặc kết nối có Dolby Vision nhưng không có chế độ 4K ở tần số của video: video được xuất dưới dạng Dolby Vision ở 1920x1080. Nơi nào có chế độ 4K thì vẫn dùng như mọi khi. Khi bạn bật tùy chọn này, một mẫu thử phát trong vài giây và bạn được hỏi có thấy rõ không. Nếu màn hình vẫn tối, đừng làm gì: mọi thứ tự trở lại và tùy chọn vẫn tắt. Câu trả lời Có của bạn chỉ được lưu cho màn hình này. Tính năng này chưa được thử trên màn hình thật."
+
+msgctxt "#66592"
+msgid "A Dolby Vision test pattern will play at 1080p for a few seconds.[CR][CR]If you see it with its colours right, choose Yes when asked. If the screen stays dark or the colours look wrong, do nothing: everything goes back by itself."
+msgstr "Một mẫu thử Dolby Vision sẽ phát ở 1080p trong vài giây.[CR][CR]Nếu bạn thấy nó đúng màu, hãy chọn Có khi được hỏi. Nếu màn hình vẫn tối hoặc màu sắc trông sai, đừng làm gì: mọi thứ tự trở lại."
+
+msgctxt "#66593"
+msgid "Setting up Dolby Vision at 1080p. The screen may go dark for a moment: the picture comes back by itself."
+msgstr "Đang thiết lập Dolby Vision ở 1080p. Màn hình có thể tối đi trong chốc lát: hình sẽ tự trở lại."
+
+msgctxt "#66594"
+msgid "Do you see the test pattern, with its colours right?[CR]Yes keeps Dolby Vision at 1080p on for this display. Without an answer, everything goes back in 15 seconds."
+msgstr "Bạn có thấy mẫu thử, với màu sắc đúng không?[CR]Chọn Có để giữ Dolby Vision ở 1080p cho màn hình này. Nếu không trả lời, mọi thứ trở lại sau 15 giây."
+
+msgctxt "#66595"
+msgid "Dolby Vision at 1080p is on for this display"
+msgstr "Dolby Vision ở 1080p đã bật cho màn hình này"
+
+msgctxt "#66596"
+msgid "It stays off, and everything is as before"
+msgstr "Vẫn tắt, và mọi thứ như trước"
+
+msgctxt "#66597"
+msgid "This TV input is not offering standard Dolby Vision now, which is the kind that goes out at 1080p. On many TVs it comes back when the input leaves its game mode. Then turn this on again."
+msgstr "Cổng vào TV này hiện không cung cấp Dolby Vision chuẩn, là loại được xuất ở 1080p. Trên nhiều TV, nó trở lại khi cổng vào thoát chế độ chơi game. Sau đó hãy bật lại tùy chọn này."
+
+msgctxt "#66598"
+msgid "There is no 1080p mode to use now. If the whitelist (Settings > System > Display) has modes chosen, add the 1080p ones to it and turn this on again."
+msgstr "Hiện không có chế độ 1080p nào để dùng. Nếu danh sách trắng (Cài đặt > Hệ thống > Màn hình) đã chọn các chế độ, hãy thêm các chế độ 1080p vào đó rồi bật lại tùy chọn này."
+
+msgctxt "#66599"
+msgid "Dolby Vision at 1080p did not go out this time (the player information says: {0}). Everything is as before, and the log says more."
+msgstr "Lần này Dolby Vision ở 1080p không được xuất ra (thông tin trình phát ghi: {0}). Mọi thứ như trước, và nhật ký cho biết thêm."
+
+msgctxt "#66600"
+msgid "HDR10+ over DisplayPort"
+msgstr "HDR10+ qua DisplayPort"
+
+msgctxt "#66601"
+msgid "For a TV that takes HDR10+ and is connected through an adapter, a USB-C hub or the HDMI port of a mini PC: HDR10+ videos go out with their metadata for each scene. Without this they go out as HDR10, as always. When you turn this on, a test pattern plays for a few seconds and you are asked whether you see it well. If the screen stays dark, do nothing: everything goes back by itself and this stays off. Your Yes is kept for this display only. It has not been tried on a real display yet."
+msgstr "Dành cho TV nhận HDR10+ và được nối qua bộ chuyển, hub USB-C hoặc cổng HDMI của mini PC: video HDR10+ được xuất kèm siêu dữ liệu cho từng cảnh. Không có tùy chọn này, chúng được xuất dưới dạng HDR10, như mọi khi. Khi bạn bật tùy chọn này, một mẫu thử phát trong vài giây và bạn được hỏi có thấy rõ không. Nếu màn hình vẫn tối, đừng làm gì: mọi thứ tự trở lại và tùy chọn vẫn tắt. Câu trả lời Có của bạn chỉ được lưu cho màn hình này. Tính năng này chưa được thử trên màn hình thật."
+
+msgctxt "#66602"
+msgid "An HDR10+ test pattern will play for a few seconds.[CR][CR]If you see it with its colours right, choose Yes when asked. If the screen stays dark or the colours look wrong, do nothing: everything goes back by itself."
+msgstr "Một mẫu thử HDR10+ sẽ phát trong vài giây.[CR][CR]Nếu bạn thấy nó đúng màu, hãy chọn Có khi được hỏi. Nếu màn hình vẫn tối hoặc màu sắc trông sai, đừng làm gì: mọi thứ tự trở lại."
+
+msgctxt "#66603"
+msgid "Setting up HDR10+. The screen may go dark for a moment: the picture comes back by itself."
+msgstr "Đang thiết lập HDR10+. Màn hình có thể tối đi trong chốc lát: hình sẽ tự trở lại."
+
+msgctxt "#66604"
+msgid "Do you see the test pattern, with its colours right? If your TV shows the kind of signal, it should say HDR10+.[CR]Yes keeps HDR10+ on for this display. Without an answer, everything goes back in 15 seconds."
+msgstr "Bạn có thấy mẫu thử, với màu sắc đúng không? Nếu TV của bạn hiển thị loại tín hiệu, nó phải ghi HDR10+.[CR]Chọn Có để giữ HDR10+ cho màn hình này. Nếu không trả lời, mọi thứ trở lại sau 15 giây."
+
+msgctxt "#66605"
+msgid "HDR10+ is on for this display"
+msgstr "HDR10+ đã bật cho màn hình này"
+
+msgctxt "#66606"
+msgid "The test pattern went out as HDR10, without HDR10+, so there was nothing to judge. This stays off and your HDR videos look as before. Reason, for a report: {:s}"
+msgstr "Mẫu thử được xuất dưới dạng HDR10, không có HDR10+, nên không có gì để đánh giá. Tùy chọn vẫn tắt và video HDR của bạn hiển thị như trước. Lý do, để báo lỗi: {:s}"
+
+msgctxt "#66607"
+msgid "This connection sends HDR10+ by itself, or the display does not say now that it takes it. Your HDR videos go on as they are."
+msgstr "Kết nối này tự gửi HDR10+, hoặc màn hình hiện không báo là nhận được nó. Video HDR của bạn vẫn như cũ."
+
+msgctxt "#66608"
+msgid "Try Dolby Vision on this display"
+msgstr "Thử Dolby Vision trên màn hình này"
+
+msgctxt "#66609"
+msgid "Your display says that it has Dolby Vision, in a form that LibreELEC Hades does not know yet. This sends it the standard form, which it may well show. When you turn this on, a test pattern plays for a few seconds and you are asked whether you see it well. If the screen stays dark, do nothing: everything goes back by itself and this stays off. Your Yes is kept for this display only, and Dolby Vision videos then go out as Dolby Vision, up to 4K at 30 Hz. It has not been tried on a real display yet."
+msgstr "Màn hình của bạn báo là có Dolby Vision, ở một dạng mà LibreELEC Hades chưa biết. Tùy chọn này gửi cho nó dạng chuẩn, và rất có thể nó hiển thị được. Khi bạn bật tùy chọn này, một mẫu thử phát trong vài giây và bạn được hỏi có thấy rõ không. Nếu màn hình vẫn tối, đừng làm gì: mọi thứ tự trở lại và tùy chọn vẫn tắt. Câu trả lời Có của bạn chỉ được lưu cho màn hình này, và khi đó video Dolby Vision được xuất dưới dạng Dolby Vision, tối đa 4K ở 30 Hz. Tính năng này chưa được thử trên màn hình thật."
+
+msgctxt "#66610"
+msgid "A Dolby Vision test pattern will play on this display for a few seconds.[CR][CR]If you see it with its colours right, choose Yes when asked. If the screen stays dark or the colours look wrong, do nothing: everything goes back by itself."
+msgstr "Một mẫu thử Dolby Vision sẽ phát trên màn hình này trong vài giây.[CR][CR]Nếu bạn thấy nó đúng màu, hãy chọn Có khi được hỏi. Nếu màn hình vẫn tối hoặc màu sắc trông sai, đừng làm gì: mọi thứ tự trở lại."
+
+msgctxt "#66611"
+msgid "Setting up Dolby Vision. The screen may go dark for a moment: the picture comes back by itself."
+msgstr "Đang thiết lập Dolby Vision. Màn hình có thể tối đi trong chốc lát: hình sẽ tự trở lại."
+
+msgctxt "#66612"
+msgid "Do you see the test pattern, with its colours right? If your TV shows the kind of signal, it should say Dolby Vision.[CR]Yes keeps Dolby Vision on for this display. Without an answer, everything goes back in 15 seconds."
+msgstr "Bạn có thấy mẫu thử, với màu sắc đúng không? Nếu TV của bạn hiển thị loại tín hiệu, nó phải ghi Dolby Vision.[CR]Chọn Có để giữ Dolby Vision cho màn hình này. Nếu không trả lời, mọi thứ trở lại sau 15 giây."
+
+msgctxt "#66613"
+msgid "Dolby Vision is on for this display"
+msgstr "Dolby Vision đã bật cho màn hình này"
+
+msgctxt "#66614"
+msgid "Dolby Vision did not go out this time (the player information says: {0}). Everything is as before, and the log says more."
+msgstr "Lần này Dolby Vision không được xuất ra (thông tin trình phát ghi: {0}). Mọi thứ như trước, và nhật ký cho biết thêm."
+
+msgctxt "#66615"
+msgid "There is nothing to try now: this display already gets the Dolby Vision that it says it takes, or native Dolby Vision output is off. Your videos go on as they are."
+msgstr "Hiện không có gì để thử: màn hình này đã nhận đúng loại Dolby Vision mà nó báo là nhận được, hoặc đầu ra Dolby Vision gốc đang tắt. Video của bạn vẫn như cũ."
+
+msgctxt "#66616"
+msgid "It works. Do you want to save a short report, so that a later version of LibreELEC Hades can know displays like yours by itself?[CR][CR]It says the maker and the model of the display, what the display declares of Dolby Vision, your graphics driver and that you saw the pattern. It has no serial number and nothing about you. Nothing is sent: it is a file that you see next, and you decide whether to share it."
+msgstr "Đã hoạt động. Bạn có muốn lưu một báo cáo ngắn, để phiên bản sau của LibreELEC Hades tự nhận ra những màn hình như của bạn?[CR][CR]Báo cáo ghi hãng và mẫu màn hình, những gì màn hình khai báo về Dolby Vision, trình điều khiển đồ họa của bạn và việc bạn đã thấy mẫu thử. Nó không có số sê-ri và không có gì về bạn. Không có gì được gửi đi: đó là một tệp bạn sẽ thấy ngay sau đây, và bạn quyết định có chia sẻ hay không."
+
 msgctxt "#66630"
 msgid "It is still in use and was not removed"
 msgstr "Vẫn đang được sử dụng nên chưa được tháo"
+
+msgctxt "#66631"
+msgid "There is room for {0:d} folders on Home and in Hades search. Remove one to add another."
+msgstr "Màn hình chính và tìm kiếm Hades có chỗ cho {0:d} thư mục. Hãy xóa một thư mục để thêm thư mục khác."
+
+msgctxt "#66634"
+msgid "HDR10, not HDR10+"
+msgstr "HDR10, không phải HDR10+"
+
+msgctxt "#66635"
+msgid "This display has no HDR10+, so it gets the HDR10 picture that the film also carries."
+msgstr "Màn hình này không có HDR10+, nên nó nhận hình HDR10 mà phim cũng mang theo."
+
+msgctxt "#66636"
+msgid "This output of the PC does not send HDR10+, so the display gets the HDR10 picture that the film also carries."
+msgstr "Đầu ra này của PC không gửi HDR10+, nên màn hình nhận hình HDR10 mà phim cũng mang theo."
+
+msgctxt "#66637"
+msgid "HDR10+ is off on DisplayPort outputs, the one behind the HDMI port of many mini PCs included: the display gets HDR10."
+msgstr "HDR10+ đang tắt trên các đầu ra DisplayPort, kể cả đầu ra nằm sau cổng HDMI của nhiều mini PC: màn hình nhận HDR10."
+
+msgctxt "#66638"
+msgid "NVIDIA graphics do not send HDR10+ with a 3D picture, so the display gets the HDR10 picture that the film also carries."
+msgstr "Đồ họa NVIDIA không gửi HDR10+ cùng hình 3D, nên màn hình nhận hình HDR10 mà phim cũng mang theo."
+
+msgctxt "#66639"
+msgid "This film has a later version of HDR10+ than this display, which gets the HDR10 picture that the film also carries."
+msgstr "Phim này dùng phiên bản HDR10+ mới hơn phiên bản của màn hình, nên màn hình nhận hình HDR10 mà phim cũng mang theo."
+
+msgctxt "#66640"
+msgid "This display takes Dolby Vision, which can carry the brightness data of each scene: \"Play HDR10+ videos as Dolby Vision\"."
+msgstr "Màn hình này nhận Dolby Vision, thứ có thể mang dữ liệu độ sáng của từng cảnh: \"Phát video HDR10+ dưới dạng Dolby Vision\"."
+
+msgctxt "#66641"
+msgid "You can try it: \"HDR10+ over DisplayPort\" in Settings > System > Display (Expert level)."
+msgstr "Bạn có thể thử: \"HDR10+ qua DisplayPort\" trong Cài đặt > Hệ thống > Màn hình (mức Chuyên sâu)."
+
+msgctxt "#66650"
+msgid "Equalizer for {0}"
+msgstr "Bộ chỉnh âm cho {0}"
+
+msgctxt "#66651"
+msgid "General equalizer"
+msgstr "Bộ chỉnh âm chung"
+
+msgctxt "#66652"
+msgid "Use a separate equalizer for {0}"
+msgstr "Dùng bộ chỉnh âm riêng cho {0}"
+
+msgctxt "#66653"
+msgid "Go back to the general equalizer"
+msgstr "Trở lại bộ chỉnh âm chung"
+
+msgctxt "#66654"
+msgid "{0} will use the general equalizer again. Its separate one will be deleted."
+msgstr "{0} sẽ lại dùng bộ chỉnh âm chung. Bộ riêng của nó sẽ bị xóa."
+
+msgctxt "#66655"
+msgid "Use these filters"
+msgstr "Dùng các bộ lọc này"
+
+msgctxt "#66656"
+msgid "Import filters for {0}"
+msgstr "Nhập bộ lọc cho {0}"
+
+msgctxt "#66657"
+msgid "Filters: {0}   Preamp: {1} dB"
+msgstr "Bộ lọc: {0}   Tiền khuếch đại: {1} dB"
+
+msgctxt "#66658"
+msgid "The subwoofer channel plays 10 dB louder (the usual way)"
+msgstr "Kênh loa trầm phát to hơn 10 dB (cách thông thường)"
+
+msgctxt "#66659"
+msgid "This output has no subwoofer, so every speaker keeps its bass."
+msgstr "Đầu ra này không có loa trầm, nên mỗi loa giữ nguyên âm trầm của mình."
+
+msgctxt "#66660"
+msgid "Show picture-in-picture commentary"
+msgstr "Hiện bình luận hình trong hình"
+
+msgctxt "#66661"
+msgid "Some Blu-ray discs have a commentary with video: a small window over the film, with its own sound. You turn it on in the menu of the disc, or with the commentary button of the video controls. When off, the film plays without it. The change applies to the next disc that you play."
+msgstr "Một số đĩa Blu-ray có bình luận kèm video: một cửa sổ nhỏ trên phim, có âm thanh riêng. Bạn bật nó trong menu của đĩa, hoặc bằng nút bình luận trong các nút điều khiển video. Khi tắt, phim phát không có nó. Thay đổi áp dụng cho đĩa phát tiếp theo."
+
+msgctxt "#66662"
+msgid "Decode the film's sound to hear the commentary"
+msgstr "Giải mã âm thanh phim để nghe bình luận"
+
+msgctxt "#66663"
+msgid "For receivers and sound bars that get the film's sound untouched (passthrough). When on, that sound is decoded here while a commentary is on, so that you hear both, and it goes untouched again when the commentary ends. When off, it always goes untouched, and only the window of the commentary is shown."
+msgstr "Dành cho bộ thu và loa thanh nhận âm thanh phim nguyên vẹn (truyền thẳng). Khi bật, âm thanh đó được giải mã tại đây trong lúc bình luận đang mở, để bạn nghe được cả hai, và lại đi nguyên vẹn khi bình luận kết thúc. Khi tắt, nó luôn đi nguyên vẹn, và chỉ cửa sổ bình luận được hiển thị."
+
+msgctxt "#66664"
+msgid "Commentary"
+msgstr "Bình luận"
+
+msgctxt "#66665"
+msgid "To hear it: Settings > Player > Discs"
+msgstr "Để nghe: Cài đặt > Trình phát > Đĩa"
+
+msgctxt "#66666"
+msgid "Commentary: no sound"
+msgstr "Bình luận: không có tiếng"
+
+msgctxt "#66667"
+msgid "Picture-in-picture commentary"
+msgstr "Bình luận hình trong hình"
+
+msgctxt "#66668"
+msgid "{0:d} of {1:d}"
+msgstr "{0:d} trên {1:d}"
+
+msgctxt "#66669"
+msgid "Window and sound"
+msgstr "Cửa sổ và âm thanh"
+
+msgctxt "#66670"
+msgid "Window"
+msgstr "Cửa sổ"
+
+msgctxt "#66671"
+msgid "Sound"
+msgstr "Âm thanh"
+
+msgctxt "#66672"
+msgid "Window, no sound (passthrough)"
+msgstr "Cửa sổ, không có tiếng (truyền thẳng)"
+
+msgctxt "#66673"
+msgid "Sound only (to keep the film smooth)"
+msgstr "Chỉ có tiếng (để phim vẫn mượt)"
+
+msgctxt "#66674"
+msgid "There is none at this point of the disc"
+msgstr "Đoạn này của đĩa không có"
+
+msgctxt "#66675"
+msgid "Not allowed at this point of the disc"
+msgstr "Không được phép ở đoạn này của đĩa"
+
+msgctxt "#66676"
+msgid "Turn it on: Settings > Player > Discs"
+msgstr "Hãy bật: Cài đặt > Trình phát > Đĩa"
+
+msgctxt "#66677"
+msgid "It could not be read from the disc"
+msgstr "Không đọc được từ đĩa"
+
+msgctxt "#66700"
+msgid "Equalizer, room and speakers"
+msgstr "Bộ chỉnh âm, phòng và loa"
+
+msgctxt "#66701"
+msgid "Tune the sound to your speakers and your room: filters, room correction, and the size, level and distance of each speaker. It works on the sound that this PC decodes. Passthrough audio reaches your receiver unchanged."
+msgstr "Chỉnh âm thanh theo loa và căn phòng của bạn: bộ lọc, hiệu chỉnh phòng, và cỡ, mức âm, khoảng cách của từng loa. Nó tác động lên âm thanh mà PC này giải mã. Âm thanh truyền thẳng đến bộ thu của bạn không thay đổi."
+
+msgctxt "#66702"
+msgid "Filters for each speaker, from a text file"
+msgstr "Bộ lọc cho từng loa, từ một tệp văn bản"
+
+msgctxt "#66703"
+msgid "Speakers"
+msgstr "Loa"
+
+msgctxt "#66704"
+msgid "Size, level and distance of each one, for when no receiver takes care of it"
+msgstr "Cỡ, mức âm và khoảng cách của từng loa, khi không có bộ thu nào lo việc đó"
+
+msgctxt "#66705"
+msgid "When does this work?"
+msgstr "Khi nào nó có tác dụng?"
+
+msgctxt "#66706"
+msgid "It works on the sound that this PC decodes: music, TV, and films too when passthrough is off. Dolby and DTS sound in passthrough goes to your receiver as it is. To use this with every film, turn off \"{0}\" in these settings. Dolby Atmos and DTS:X then play as surround sound, without their height effects."
+msgstr "Nó tác động lên âm thanh mà PC này giải mã: nhạc, TV, và cả phim khi tắt truyền thẳng. Âm thanh Dolby và DTS truyền thẳng đi nguyên đến bộ thu của bạn. Để dùng cho mọi phim, hãy tắt \"{0}\" trong các cài đặt này. Khi đó Dolby Atmos và DTS:X phát như âm thanh vòm, không có hiệu ứng trên cao."
+
+msgctxt "#66707"
+msgid "What plays now is in passthrough, so none of this changes it."
+msgstr "Nội dung đang phát đi theo kiểu truyền thẳng, nên không mục nào ở đây thay đổi nó."
+
+msgctxt "#66708"
+msgid "Use these speaker settings"
+msgstr "Dùng các cài đặt loa này"
+
+msgctxt "#66709"
+msgid "The saved speaker settings cannot be read. Set them again."
+msgstr "Không đọc được cài đặt loa đã lưu. Hãy đặt lại."
+
+msgctxt "#66710"
+msgid "Large: it plays all of its bass"
+msgstr "Lớn: phát toàn bộ âm trầm của nó"
+
+msgctxt "#66711"
+msgid "Small: the subwoofer plays below {0} Hz"
+msgstr "Nhỏ: loa trầm phát phần dưới {0} Hz"
+
+msgctxt "#66712"
+msgid "Front speakers"
+msgstr "Loa trước"
+
+msgctxt "#66713"
+msgid "Centre speaker"
+msgstr "Loa giữa"
+
+msgctxt "#66714"
+msgid "Side speakers"
+msgstr "Loa bên"
+
+msgctxt "#66715"
+msgid "Rear speakers"
+msgstr "Loa sau"
+
+msgctxt "#66716"
+msgid "Level"
+msgstr "Mức âm"
+
+msgctxt "#66717"
+msgid "Distance to your seat"
+msgstr "Khoảng cách đến chỗ ngồi"
+
+msgctxt "#66718"
+msgid "Test sound"
+msgstr "Âm thử"
+
+msgctxt "#66719"
+msgid "Test every speaker, one after another"
+msgstr "Thử từng loa, lần lượt"
+
+msgctxt "#66720"
+msgid "Stop what is playing to hear the test sound."
+msgstr "Hãy dừng nội dung đang phát để nghe âm thử."
+
+msgctxt "#66721"
+msgid "Set all speakers back to normal"
+msgstr "Đặt lại mọi loa về bình thường"
+
+msgctxt "#66722"
+msgid "Front left"
+msgstr "Trước trái"
+
+msgctxt "#66723"
+msgid "Front right"
+msgstr "Trước phải"
+
+msgctxt "#66724"
+msgid "Centre"
+msgstr "Giữa"
+
+msgctxt "#66725"
+msgid "Subwoofer"
+msgstr "Loa trầm"
+
+msgctxt "#66726"
+msgid "Side left"
+msgstr "Bên trái"
+
+msgctxt "#66727"
+msgid "Side right"
+msgstr "Bên phải"
+
+msgctxt "#66728"
+msgid "Rear left"
+msgstr "Sau trái"
+
+msgctxt "#66729"
+msgid "Rear right"
+msgstr "Sau phải"
+
+msgctxt "#66730"
+msgid "The picture is SDR but goes out inside HDR: what is set for the SDR of your display is not used"
+msgstr "Hình là SDR nhưng được xuất bên trong HDR: những gì đặt cho SDR của màn hình không được dùng"
+
+msgctxt "#66731"
+msgid "Your display, by hand"
+msgstr "Màn hình của bạn, chỉnh tay"
+
+msgctxt "#66732"
+msgid "Fine adjustment for SDR"
+msgstr "Tinh chỉnh cho SDR"
+
+msgctxt "#66733"
+msgid "Black, white, gamma, red, green, blue, temperature and tint, in finer steps than those of a TV, for the SDR that goes out: SDR films, and HDR ones on a display without HDR. It is kept for each display and is the same for every film. With all of it at 0 the picture is as Hades makes it."
+msgstr "Đen, trắng, gamma, đỏ, lục, lam, nhiệt độ màu và sắc thái, theo bước mịn hơn của TV, cho hình SDR được xuất ra: phim SDR, và phim HDR trên màn hình không có HDR. Được lưu cho từng màn hình và giống nhau cho mọi phim. Khi tất cả ở 0, hình đúng như Hades tạo ra."
+
+msgctxt "#66734"
+msgid "Fine adjustment for HDR"
+msgstr "Tinh chỉnh cho HDR"
+
+msgctxt "#66735"
+msgid "The same for the HDR that Hades maps to your display: a display has another mode for it, and what is right for one is not for the other. It is kept for each display. It does not act on Dolby Vision that goes out natively, nor on HDR that the TV adapts by itself: there the TV makes the picture."
+msgstr "Tương tự cho HDR mà Hades ánh xạ theo màn hình của bạn: màn hình có chế độ khác cho nó, và cái đúng với chế độ này không đúng với chế độ kia. Được lưu cho từng màn hình. Không tác động lên Dolby Vision xuất gốc, cũng không lên HDR mà TV tự điều chỉnh: ở đó TV tạo ra hình."
+
+msgctxt "#66736"
+msgid "Table of greys for SDR"
+msgstr "Bảng thang xám cho SDR"
+
+msgctxt "#66737"
+msgid "A file with a curve for red, another for green and another for blue, as a calibration program makes it with a meter: .cal, a one-dimensional .cube or a .clf. It goes after the 3D LUT, and both can be used at once. It is kept for each display."
+msgstr "Một tệp có một đường cong cho đỏ, một cho lục và một cho lam, do chương trình cân chỉnh tạo ra nhờ máy đo: .cal, .cube một chiều hoặc .clf. Nó được áp dụng sau 3D LUT, và có thể dùng cả hai cùng lúc. Được lưu cho từng màn hình."
+
+msgctxt "#66738"
+msgid "Table of greys for HDR"
+msgstr "Bảng thang xám cho HDR"
+
+msgctxt "#66739"
+msgid "The colours of your display, measured"
+msgstr "Màu của màn hình bạn, đã đo"
+
+msgctxt "#66740"
+msgid "For a display that was measured: the x and the y of its red, green, blue and white. Where Hades maps a film, no colour then goes past what your display can show. Left empty, Hades uses the colours that its settings or the display itself give. It is kept for each display."
+msgstr "Dành cho màn hình đã được đo: x và y của màu đỏ, lục, lam và trắng của nó. Ở nơi Hades ánh xạ phim, không màu nào vượt quá những gì màn hình hiển thị được. Nếu để trống, Hades dùng các màu do cài đặt của nó hoặc chính màn hình đưa ra. Được lưu cho từng màn hình."
+
+msgctxt "#66741"
+msgid "The film, to your taste"
+msgstr "Bộ phim, theo ý bạn"
+
+msgctxt "#66742"
+msgid "Where the highlights start to be compressed"
+msgstr "Điểm bắt đầu nén vùng sáng"
+
+msgctxt "#66743"
+msgid "A film brighter than your display has to be compressed. Lower: earlier, with more detail left in the highlights and a dimmer picture. Higher: later, with the picture as bright as it was mastered up to further up, and less detail in the highlights. A scene that fits in your display is not touched."
+msgstr "Phim sáng hơn mức của màn hình phải được nén lại. Thấp hơn: nén sớm hơn, giữ nhiều chi tiết vùng sáng hơn và hình tối hơn. Cao hơn: nén muộn hơn, hình giữ độ sáng như khi được làm master lên đến mức cao hơn, và vùng sáng ít chi tiết hơn. Cảnh nằm trọn trong khả năng của màn hình thì không bị đụng đến."
+
+msgctxt "#66744"
+msgid "Highlights"
+msgstr "Vùng sáng"
+
+msgctxt "#66745"
+msgid "The light just under the maximum. Lower: the highlights are further apart from each other, with more detail. Higher: they are brighter. The maximum does not move."
+msgstr "Ánh sáng ngay dưới mức tối đa. Thấp hơn: các vùng sáng tách biệt nhau hơn, nhiều chi tiết hơn. Cao hơn: chúng sáng hơn. Mức tối đa không đổi."
+
+msgctxt "#66746"
+msgid "Midtones"
+msgstr "Tông trung"
+
+msgctxt "#66747"
+msgid "The light of faces and rooms, darker or brighter. Black and the maximum do not move."
+msgstr "Ánh sáng trên gương mặt và trong phòng, tối hơn hoặc sáng hơn. Mức đen và mức tối đa không đổi."
+
+msgctxt "#66748"
+msgid "Shadows"
+msgstr "Vùng tối"
+
+msgctxt "#66749"
+msgid "What is almost black, more hidden or easier to see. Black itself stays black."
+msgstr "Những gì gần như đen, giấu kỹ hơn hoặc dễ thấy hơn. Màu đen vẫn là đen."
+
+msgctxt "#66750"
+msgid "Colour of the highlights"
+msgstr "Màu của vùng sáng"
+
+msgctxt "#66751"
+msgid "Lower: the brightest lights go to white, as film does. Higher: they keep more of their own colour. It acts only in the scenes that do not fit in your display."
+msgstr "Thấp hơn: những ánh sáng chói nhất chuyển sang trắng, như phim nhựa. Cao hơn: chúng giữ nhiều màu riêng hơn. Chỉ tác động ở các cảnh vượt quá khả năng của màn hình."
+
+msgctxt "#66752"
+msgid "Time to follow a brighter scene"
+msgstr "Thời gian theo kịp cảnh sáng hơn"
+
+msgctxt "#66753"
+msgid "Within a scene of HDR10 that is measured, how long the picture takes to settle when something brighter appears. At once is the most faithful; a cut to another scene is always followed at once."
+msgstr "Trong một cảnh HDR10 được đo, hình mất bao lâu để ổn định khi có thứ sáng hơn xuất hiện. Tức thì là trung thực nhất; chuyển sang cảnh khác luôn được theo ngay."
+
+msgctxt "#66754"
+msgid "Time to follow a dimmer scene"
+msgstr "Thời gian theo kịp cảnh tối hơn"
+
+msgctxt "#66755"
+msgid "How long it takes to open up again when that light goes away within the same scene. As Hades does it, it waits for the next scene, so that nothing is seen to move."
+msgstr "Mất bao lâu để mở sáng lại khi ánh sáng đó biến mất trong cùng cảnh. Theo cách của Hades, nó chờ đến cảnh tiếp theo, để không thấy gì chuyển động."
+
+msgctxt "#66756"
+msgid "Maximum light of the film"
+msgstr "Độ sáng tối đa của phim"
+
+msgctxt "#66757"
+msgid "For an HDR10 film whose data say less or more than it has. By default, what the film says, or what is measured in each scene. If less is typed than the film has, what passes it is lost."
+msgstr "Dành cho phim HDR10 có dữ liệu ghi thấp hơn hoặc cao hơn thực tế. Mặc định là theo phim ghi, hoặc theo số đo ở từng cảnh. Nếu nhập thấp hơn mức phim có, phần vượt quá sẽ mất."
+
+msgctxt "#66758"
+msgid "Your curve"
+msgstr "Đường cong của bạn"
+
+msgctxt "#66759"
+msgid "One of the curves drawn on the Hades page of your phone or computer. Some correct the automatic curve of each scene and others replace it. Black, the maximum of your display and the order of the lights are always kept."
+msgstr "Một trong các đường cong vẽ trên trang Hades của điện thoại hoặc máy tính. Có đường hiệu chỉnh đường cong tự động của từng cảnh, có đường thay thế nó. Mức đen, mức tối đa của màn hình và thứ tự sáng tối luôn được giữ."
+
+msgctxt "#66760"
+msgid "The automatic one"
+msgstr "Đường tự động"
+
+msgctxt "#66761"
+msgid "What the film says"
+msgstr "Theo phim ghi"
+
+msgctxt "#66762"
+msgid "At once"
+msgstr "Tức thì"
+
+msgctxt "#66763"
+msgid "Not until the next scene"
+msgstr "Chờ đến cảnh tiếp theo"
+
+msgctxt "#66764"
+msgid "{0:.1f} s"
+msgstr "{0:.1f} giây"
+
+msgctxt "#66765"
+msgid "{0:+d} %"
+msgstr "{0:+d} %"
+
+msgctxt "#66766"
+msgid "{0:+d}°"
+msgstr "{0:+d}°"
+
+msgctxt "#66767"
+msgid "Saturation"
+msgstr "Độ bão hòa"
+
+msgctxt "#66768"
+msgid "How strong the colours of the film are, greys and whites aside: those never change. At the lowest the film is in black and white. No colour goes past what your display can show."
+msgstr "Màu của phim đậm đến mức nào, trừ màu xám và trắng: chúng không bao giờ đổi. Ở mức thấp nhất, phim thành đen trắng. Không màu nào vượt quá những gì màn hình hiển thị được."
+
+msgctxt "#66769"
+msgid "Hue"
+msgstr "Sắc độ"
+
+msgctxt "#66770"
+msgid "It turns all the colours at once: reds towards orange and greens towards blue, or the other way round. Greys and whites do not change."
+msgstr "Xoay tất cả các màu cùng lúc: đỏ ngả cam và lục ngả lam, hoặc ngược lại. Xám và trắng không đổi."
+
+msgctxt "#66771"
+msgid "Saturation of the reds"
+msgstr "Độ bão hòa của màu đỏ"
+
+msgctxt "#66772"
+msgid "Saturation of the yellows"
+msgstr "Độ bão hòa của màu vàng"
+
+msgctxt "#66773"
+msgid "Saturation of the greens"
+msgstr "Độ bão hòa của màu lục"
+
+msgctxt "#66774"
+msgid "Saturation of the cyans"
+msgstr "Độ bão hòa của màu lục lam"
+
+msgctxt "#66775"
+msgid "Saturation of the blues"
+msgstr "Độ bão hòa của màu lam"
+
+msgctxt "#66776"
+msgid "Saturation of the magentas"
+msgstr "Độ bão hòa của màu đỏ tím"
+
+msgctxt "#66777"
+msgid "Only of that colour, with the ones beside it joined smoothly. Greys and whites do not change."
+msgstr "Chỉ màu đó, nối mượt với các màu kế bên. Xám và trắng không đổi."
+
+msgctxt "#66778"
+msgid "Hue of the reds"
+msgstr "Sắc độ của màu đỏ"
+
+msgctxt "#66779"
+msgid "Hue of the yellows"
+msgstr "Sắc độ của màu vàng"
+
+msgctxt "#66780"
+msgid "Hue of the greens"
+msgstr "Sắc độ của màu lục"
+
+msgctxt "#66781"
+msgid "Hue of the cyans"
+msgstr "Sắc độ của màu lục lam"
+
+msgctxt "#66782"
+msgid "Hue of the blues"
+msgstr "Sắc độ của màu lam"
+
+msgctxt "#66783"
+msgid "Hue of the magentas"
+msgstr "Sắc độ của màu đỏ tím"
+
+msgctxt "#66784"
+msgid "It takes that colour towards the ones beside it, and leaves the rest as they are."
+msgstr "Kéo màu đó ngả về các màu kế bên, và giữ nguyên các màu còn lại."
+
+msgctxt "#66785"
+msgid "Black"
+msgstr "Đen"
+
+msgctxt "#66786"
+msgid "White"
+msgstr "Trắng"
+
+msgctxt "#66787"
+msgid "Gamma"
+msgstr "Gamma"
+
+msgctxt "#66788"
+msgid "Red, in the light"
+msgstr "Đỏ, vùng sáng"
+
+msgctxt "#66789"
+msgid "Green, in the light"
+msgstr "Lục, vùng sáng"
+
+msgctxt "#66790"
+msgid "Blue, in the light"
+msgstr "Lam, vùng sáng"
+
+msgctxt "#66791"
+msgid "Red, in the dark"
+msgstr "Đỏ, vùng tối"
+
+msgctxt "#66792"
+msgid "Green, in the dark"
+msgstr "Lục, vùng tối"
+
+msgctxt "#66793"
+msgid "Blue, in the dark"
+msgstr "Lam, vùng tối"
+
+msgctxt "#66794"
+msgid "Temperature of the white"
+msgstr "Nhiệt độ màu trắng"
+
+msgctxt "#66795"
+msgid "Tint of the white"
+msgstr "Sắc thái màu trắng"
+
+msgctxt "#66796"
+msgid "It lifts or lowers what is almost black, for a display that hides the shadows or shows its black grey."
+msgstr "Nâng hoặc hạ những gì gần như đen, cho màn hình che mất vùng tối hoặc hiển thị màu đen thành xám."
+
+msgctxt "#66797"
+msgid "How much of the maximum light is taken away. There is no more than the maximum of your display to give."
+msgstr "Bớt đi bao nhiêu độ sáng tối đa. Không thể cho nhiều hơn mức tối đa của màn hình."
+
+msgctxt "#66798"
+msgid "Higher: darker midtones, as on a display with a higher gamma. Black and white do not move."
+msgstr "Cao hơn: tông trung tối hơn, như trên màn hình có gamma cao hơn. Đen và trắng không đổi."
+
+msgctxt "#66799"
+msgid "How much of this colour there is in the bright part of the picture. More of one is less of the other two: nothing goes past the maximum."
+msgstr "Màu này có bao nhiêu trong phần sáng của hình. Màu này nhiều hơn thì hai màu kia ít đi: không gì vượt quá mức tối đa."
+
+msgctxt "#66800"
+msgid "How much of this colour there is next to black. It fades towards white, where it does nothing."
+msgstr "Màu này có bao nhiêu ở sát mức đen. Nó nhạt dần về phía trắng, nơi nó không còn tác dụng."
+
+msgctxt "#66801"
+msgid "Lower: a warmer white. Higher: a bluer one. The white of films is 6500 K."
+msgstr "Thấp hơn: trắng ấm hơn. Cao hơn: trắng ngả xanh. Màu trắng của phim là 6500 K."
+
+msgctxt "#66802"
+msgid "The white, greener or more magenta."
+msgstr "Màu trắng, ngả lục hơn hoặc ngả đỏ tím hơn."
+
+msgctxt "#66803"
+msgid "Back to normal"
+msgstr "Về bình thường"
+
+msgctxt "#66804"
+msgid "Everything in this window goes back to its centre."
+msgstr "Mọi thứ trong cửa sổ này trở về giữa."
+
+msgctxt "#66805"
+msgid "Compare: the left half without it"
+msgstr "So sánh: nửa trái không áp dụng"
+
+msgctxt "#66806"
+msgid "For 15 seconds, the left half of the film goes without the adjustments of your display. This window steps aside meanwhile: OK brings it back."
+msgstr "Trong 15 giây, nửa trái của phim không có các điều chỉnh của màn hình. Cửa sổ này tạm lánh đi: bấm OK để hiện lại."
+
+msgctxt "#66807"
+msgid "Red, x"
+msgstr "Đỏ, x"
+
+msgctxt "#66808"
+msgid "Red, y"
+msgstr "Đỏ, y"
+
+msgctxt "#66809"
+msgid "Green, x"
+msgstr "Lục, x"
+
+msgctxt "#66810"
+msgid "Green, y"
+msgstr "Lục, y"
+
+msgctxt "#66811"
+msgid "Blue, x"
+msgstr "Lam, x"
+
+msgctxt "#66812"
+msgid "Blue, y"
+msgstr "Lam, y"
+
+msgctxt "#66813"
+msgid "White, x"
+msgstr "Trắng, x"
+
+msgctxt "#66814"
+msgid "White, y"
+msgstr "Trắng, y"
+
+msgctxt "#66815"
+msgid "As a meter gives it. The white of films is 0.3127 and 0.3290."
+msgstr "Theo số máy đo đưa ra. Màu trắng của phim là 0.3127 và 0.3290."
+
+msgctxt "#66816"
+msgid "They cannot be the colours of a display, and are not used"
+msgstr "Chúng không thể là màu của một màn hình, nên không được dùng"
+
+msgctxt "#66817"
+msgid "The film, by hand"
+msgstr "Bộ phim, chỉnh tay"
+
+msgctxt "#66818"
+msgid "Your display, by hand"
+msgstr "Màn hình của bạn, chỉnh tay"
+
+msgctxt "#66819"
+msgid "The picture profile of this film sets it: it is changed in the profile."
+msgstr "Hồ sơ hình ảnh của phim này đặt mục này: hãy đổi trong hồ sơ."
+
+msgctxt "#66820"
+msgid "Nothing is set"
+msgstr "Chưa đặt gì"
+
+msgctxt "#66821"
+msgid "In use"
+msgstr "Đang dùng"
+
+msgctxt "#66822"
+msgid "The TV makes this picture"
+msgstr "TV tạo ra hình này"
+
+msgctxt "#66823"
+msgid "This video is drawn without shaders (DRM PRIME)"
+msgstr "Video này được vẽ không qua shader (DRM PRIME)"
+
+msgctxt "#66824"
+msgid "This picture is not mapped to the display"
+msgstr "Hình này không được ánh xạ theo màn hình"
+
+msgctxt "#66825"
+msgid "The scenes of this film are not being measured"
+msgstr "Các cảnh của phim này không được đo"
+
+msgctxt "#66826"
+msgid "This film says it scene by scene"
+msgstr "Phim này tự ghi theo từng cảnh"
+
+msgctxt "#66827"
+msgid "It cannot be used"
+msgstr "Không dùng được"
+
+msgctxt "#66828"
+msgid "It is being read"
+msgstr "Đang được đọc"
+
+msgctxt "#66829"
+msgid "It could not be drawn, so the picture goes without it"
+msgstr "Không vẽ được, nên hình phát không có nó"
+
+msgctxt "#66830"
+msgid "No video is playing"
+msgstr "Không có video nào đang phát"
+
+msgctxt "#66831"
+msgid "The shape of your screen"
+msgstr "Khung màn hình của bạn"
+
+msgctxt "#66832"
+msgid "Screen shape"
+msgstr "Tỷ lệ màn hình"
+
+msgctxt "#66833"
+msgid "For a projector screen wider than 16:9, or a screen whose edges are hidden. The film is fitted whole in it, as large as it can be and without the black bars it carries, and the menus, the subtitles and the photographs go inside too. It is kept for each display. Native Dolby Vision goes in too where nothing of the film is lost by it. A film that only goes in made smaller stays where it is, unless you turn on \"Make native Dolby Vision smaller\" (Expert level)."
+msgstr "Dành cho màn chiếu rộng hơn 16:9, hoặc màn hình bị che mất các cạnh. Phim được đặt trọn vào đó, lớn nhất có thể và bỏ các dải đen mà phim mang theo; menu, phụ đề và ảnh cũng nằm bên trong. Được lưu cho từng màn hình. Dolby Vision gốc cũng được đặt vào khi không làm mất gì của phim. Phim chỉ vào được khi thu nhỏ thì giữ nguyên vị trí, trừ khi bạn bật \"Thu nhỏ Dolby Vision gốc\" (mức Chuyên sâu)."
+
+msgctxt "#66834"
+msgid "The whole picture"
+msgstr "Toàn bộ hình"
+
+msgctxt "#66836"
+msgid "Its place"
+msgstr "Vị trí của nó"
+
+msgctxt "#66837"
+msgid "In the middle"
+msgstr "Ở giữa"
+
+msgctxt "#66838"
+msgid "At the top"
+msgstr "Ở trên cùng"
+
+msgctxt "#66839"
+msgid "curve by hand"
+msgstr "đường cong chỉnh tay"
+
+msgctxt "#66840"
+msgid "colour by hand"
+msgstr "màu chỉnh tay"
+
+msgctxt "#66841"
+msgid "scenes slowed by hand"
+msgstr "cảnh chậm theo tay chỉnh"
+
+msgctxt "#66842"
+msgid "film light typed"
+msgstr "độ sáng phim tự nhập"
+
+msgctxt "#66843"
+msgid "By hand"
+msgstr "Chỉnh tay"
+
+msgctxt "#66844"
+msgid "fine adjustment"
+msgstr "tinh chỉnh"
+
+msgctxt "#66845"
+msgid "greys"
+msgstr "thang xám"
+
+msgctxt "#66846"
+msgid "colours"
+msgstr "màu"
+
+msgctxt "#66847"
+msgid "by hand"
+msgstr "chỉnh tay"
+
+msgctxt "#66848"
+msgid "not applied: SDR sent as HDR"
+msgstr "không áp dụng: SDR gửi dạng HDR"
+
+msgctxt "#66849"
+msgid "Off for this video, so that it plays smoothly"
+msgstr "Tắt cho video này, để phát mượt"
+
+msgctxt "#66850"
+msgid "At the bottom"
+msgstr "Ở dưới cùng"
+
+msgctxt "#66851"
+msgid "Where your screen is within the picture that the projector sends, when that picture is taller than the screen."
+msgstr "Màn hình của bạn nằm ở đâu trong hình mà máy chiếu gửi ra, khi hình đó cao hơn màn hình."
+
+msgctxt "#66852"
+msgid "Hidden at the top"
+msgstr "Bị che ở trên"
+
+msgctxt "#66853"
+msgid "Hidden at the bottom"
+msgstr "Bị che ở dưới"
+
+msgctxt "#66854"
+msgid "Hidden at the left"
+msgstr "Bị che bên trái"
+
+msgctxt "#66855"
+msgid "Hidden at the right"
+msgstr "Bị che bên phải"
+
+msgctxt "#66856"
+msgid "How much of the picture is not seen at this edge of your screen. Nothing is drawn there: the film becomes a little smaller and stays whole."
+msgstr "Phần hình không thấy được ở cạnh này của màn hình. Không có gì được vẽ ở đó: phim nhỏ lại một chút và vẫn nguyên vẹn."
+
+msgctxt "#66858"
+msgid "Another shape"
+msgstr "Tỷ lệ khác"
+
+msgctxt "#66859"
+msgid "The width of your screen divided by its height, such as 2.37. From 1 to 4."
+msgstr "Chiều rộng màn hình chia cho chiều cao, ví dụ 2.37. Từ 1 đến 4."
+
+msgctxt "#66860"
+msgid "Type a number from 1 to 4, such as 2.37"
+msgstr "Hãy nhập một số từ 1 đến 4, ví dụ 2.37"
+
+msgctxt "#66861"
+msgid "Adjust it over the picture"
+msgstr "Chỉnh ngay trên hình"
+
+msgctxt "#66862"
+msgid "The same values in a small window. With a film behind it, you see it move as you change them."
+msgstr "Cùng các giá trị đó trong một cửa sổ nhỏ. Có phim phía sau, bạn thấy nó thay đổi khi chỉnh."
+
+msgctxt "#66863"
+msgid "Native Dolby Vision: this film only goes in made smaller, so it stays where it is. The menus and subtitles go inside"
+msgstr "Dolby Vision gốc: phim này chỉ vào được khi thu nhỏ, nên nó giữ nguyên vị trí. Menu và phụ đề nằm bên trong"
+
+msgctxt "#66864"
+msgid "Not used: native Dolby Vision would have to be made smaller"
+msgstr "Không dùng: sẽ phải thu nhỏ Dolby Vision gốc"
+
+msgctxt "#66865"
+msgid "No black bars seen yet"
+msgstr "Chưa thấy dải đen nào"
+
+msgctxt "#66866"
+msgid "The film is being watched to learn its black. Nothing changes yet"
+msgstr "Đang xem phim để nhận biết mức đen của nó. Chưa có gì thay đổi"
+
+msgctxt "#66867"
+msgid "This film has a true black: there is nothing to take out"
+msgstr "Phim này có màu đen thật: không có gì phải bỏ"
+
+msgctxt "#66868"
+msgid "Leave it as it is"
+msgstr "Giữ nguyên"
+
+msgctxt "#66869"
+msgid "Learn its black and lower it"
+msgstr "Nhận biết mức đen và hạ xuống"
+
+msgctxt "#66870"
+msgid "A film whose black is grey"
+msgstr "Phim có màu đen bị xám"
+
+msgctxt "#66871"
+msgid "For a film made with its black too light, where no scene is ever truly dark. Its black is learned over several minutes and many scenes, never from one scene, so a scene in fog stays as it is. It then changes at a cut, and it goes back at once if a darker picture appears. It works on the HDR10 films whose scenes are measured and on the Dolby Vision films that go out as HDR10 or SDR."
+msgstr "Dành cho phim được làm với màu đen quá sáng, không cảnh nào thật sự tối. Mức đen được nhận biết qua vài phút và nhiều cảnh, không bao giờ từ một cảnh, nên cảnh trong sương vẫn giữ nguyên. Sau đó nó đổi ở một chỗ chuyển cảnh, và trở lại ngay nếu có hình tối hơn. Nó hoạt động trên phim HDR10 được đo cảnh và phim Dolby Vision được xuất dưới dạng HDR10 hoặc SDR."
+
+msgctxt "#66872"
+msgid "HDR10 scenes: leave out burnt-in subtitles"
+msgstr "Cảnh HDR10: bỏ qua phụ đề in cứng"
+
+msgctxt "#66873"
+msgid "When a subtitle that is part of the picture is the brightest thing in a scene, the scene is mapped by the film and not by the letters, so the picture does not change when a line comes and goes. The black bars do not count for the light of the scene either. It changes nothing else."
+msgstr "Khi phụ đề nằm trong hình là thứ sáng nhất của cảnh, cảnh được ánh xạ theo phim chứ không theo chữ, nên hình không đổi khi một dòng chữ hiện ra và mất đi. Các dải đen cũng không tính vào độ sáng của cảnh. Ngoài ra không thay đổi gì khác."
+
+msgctxt "#66874"
+msgid "film black lowered"
+msgstr "đã hạ mức đen của phim"
+
+msgctxt "#66875"
+msgid "burnt-in subtitles counted"
+msgstr "tính cả phụ đề in cứng"
+
+msgctxt "#66876"
+msgid "Make native Dolby Vision smaller"
+msgstr "Thu nhỏ Dolby Vision gốc"
+
+msgctxt "#66877"
+msgid "For a film in native Dolby Vision that does not fit in your screen at its own size, such as one of 16:9 on a screen of 2.35:1. On, it is made smaller to go in whole, still in Dolby Vision. Some of its finest detail is lost, as it is when it goes out in HDR10. Off, it stays where it is, with every detail, and part of it falls outside your screen. A film that fits without losing anything goes in by itself."
+msgstr "Dành cho phim Dolby Vision gốc không nằm vừa màn hình ở kích thước của nó, như phim 16:9 trên màn 2.35:1. Bật: phim được thu nhỏ để vào trọn, vẫn ở Dolby Vision. Một phần chi tiết mịn nhất bị mất, như khi xuất dưới dạng HDR10. Tắt: phim giữ nguyên vị trí, đủ mọi chi tiết, và một phần nằm ngoài màn hình. Phim vào vừa mà không mất gì thì tự vào."
+
+msgctxt "#66878"
+msgid "Native Dolby Vision, made smaller to go in whole: some of its finest detail is lost"
+msgstr "Dolby Vision gốc, đã thu nhỏ để vào trọn: mất một phần chi tiết mịn nhất"
+
+msgctxt "#66879"
+msgid "Native Dolby Vision, back in its place: made smaller, it did not play smoothly"
+msgstr "Dolby Vision gốc, đã về vị trí cũ: khi thu nhỏ, phát không mượt"
+
+msgctxt "#66880"
+msgid "On: native Dolby Vision, moved into your screen at its own size"
+msgstr "Bật: Dolby Vision gốc, được dời vào màn hình ở đúng kích thước của nó"
+
+msgctxt "#66900"
+msgid "Each picture mode of the projector keeps its own light, gamma and colours: with another one, those change too."
+msgstr "Mỗi chế độ hình ảnh của máy chiếu giữ đèn, gamma và màu riêng: đổi chế độ thì các mục đó cũng đổi."
+
+msgctxt "#66901"
+msgid "How strong its light is. With more, its fan is louder and its lamp or laser wears out sooner."
+msgstr "Đèn mạnh đến mức nào. Càng mạnh thì quạt càng ồn và bóng đèn hoặc laser càng mau hỏng."
+
+msgctxt "#66902"
+msgid "The same light, in small steps."
+msgstr "Cùng là đèn đó, theo từng bước nhỏ."
+
+msgctxt "#66903"
+msgid "It lowers its light by itself in dark scenes, for a deeper black, and raises it again in bright ones."
+msgstr "Nó tự giảm đèn trong cảnh tối để màu đen sâu hơn, rồi tăng lại trong cảnh sáng."
+
+msgctxt "#66904"
+msgid "It closes its aperture by itself in dark scenes, for a deeper black."
+msgstr "Nó tự khép khẩu độ trong cảnh tối để màu đen sâu hơn."
+
+msgctxt "#66905"
+msgid "The projector's own control for a deeper black."
+msgstr "Chức năng riêng của máy chiếu để màu đen sâu hơn."
+
+msgctxt "#66906"
+msgid "The projector's own control of the contrast of dark scenes."
+msgstr "Chức năng riêng của máy chiếu điều khiển tương phản của cảnh tối."
+
+msgctxt "#66907"
+msgid "How the light goes from black to white. For SDR films in a dark room, 2.4 is the usual one."
+msgstr "Ánh sáng đi từ đen đến trắng thế nào. Với phim SDR trong phòng tối, 2.4 là giá trị thường dùng."
+
+msgctxt "#66908"
+msgid "The curve that a gamma of your own begins from."
+msgstr "Đường cong làm điểm xuất phát cho gamma của riêng bạn."
+
+msgctxt "#66909"
+msgid "The tint of white: a lower number is warmer. Films are made for 6500 K."
+msgstr "Sắc thái của màu trắng: số càng thấp càng ấm. Phim được làm cho 6500 K."
+
+msgctxt "#66910"
+msgid "The colours that the projector expects in the signal. With one that is not that of the film, they look dull or too strong."
+msgstr "Các màu mà máy chiếu chờ đợi trong tín hiệu. Nếu khác với màu của phim, hình trông nhạt hoặc quá đậm."
+
+msgctxt "#66911"
+msgid "How bright HDR looks as a whole."
+msgstr "HDR trông sáng thế nào xét tổng thể."
+
+msgctxt "#66912"
+msgid "Whether it fits HDR to its light once for the whole film, scene by scene or frame by frame."
+msgstr "Máy ép HDR vào đèn của nó một lần cho cả phim, theo từng cảnh hay theo từng khung hình."
+
+msgctxt "#66913"
+msgid "What kind of video the projector takes the signal for. On Automatic, the signal says it."
+msgstr "Máy chiếu coi tín hiệu là loại video gì. Ở Tự động, tín hiệu tự cho biết."
+
+msgctxt "#66914"
+msgid "It sets the brightness of HDR by itself, from what the film says of its own light."
+msgstr "Nó tự đặt độ sáng của HDR, dựa vào những gì phim ghi về ánh sáng của mình."
+
+msgctxt "#66915"
+msgid "It fits HDR to your screen, whose size and gain are written in the projector's own menu."
+msgstr "Nó ép HDR vào màn chiếu của bạn, mà kích thước và độ lợi được ghi trong menu riêng của máy."
+
+msgctxt "#66916"
+msgid "How bright HDR looks with the Theater Optimizer."
+msgstr "HDR trông sáng thế nào khi dùng Theater Optimizer."
+
+msgctxt "#66917"
+msgid "It shows more pixels than its panels have, by moving each one very fast."
+msgstr "Nó hiển thị nhiều điểm ảnh hơn số tấm nền có, bằng cách dịch từng điểm rất nhanh."
+
+msgctxt "#66918"
+msgid "How it treats fine detail and edges."
+msgstr "Cách nó xử lý chi tiết mịn và đường viền."
+
+msgctxt "#66919"
+msgid "It makes up frames between those of the film, for a smoother movement. Off, the film stays as it was shot."
+msgstr "Nó tạo thêm khung hình giữa các khung của phim để chuyển động mượt hơn. Tắt: phim giữ đúng như lúc quay."
+
+msgctxt "#66920"
+msgid "Less delay between what you press and what you see, for games. A film does not need it."
+msgstr "Ít trễ hơn giữa lúc bạn bấm và lúc bạn thấy, dành cho game. Xem phim không cần đến."
+
+msgctxt "#66921"
+msgid "The range from black to white that the projector expects. Automatic suits nearly every signal."
+msgstr "Dải từ đen đến trắng mà máy chiếu chờ đợi. Tự động hợp với gần như mọi tín hiệu."
+
+msgctxt "#66922"
+msgid "It hides the edges of the picture."
+msgstr "Nó che các cạnh của hình."
+
+msgctxt "#66923"
+msgid "It stretches the picture for an anamorphic lens in front of the projector. Without one, leave it off."
+msgstr "Nó kéo giãn hình cho ống kính anamorphic đặt trước máy chiếu. Nếu không có ống kính đó, hãy để tắt."
+
+msgctxt "#66924"
+msgid "The lock of the lens that the projector itself has."
+msgstr "Khóa ống kính của chính máy chiếu."
+
+msgctxt "#66925"
+msgid "It shows the projector's own pattern to focus by, instead of the film."
+msgstr "Nó hiện mẫu thử riêng của máy chiếu để lấy nét, thay cho phim."
+
+msgctxt "#66926"
+msgid "The places of the lens that you saved in the projector. It takes some seconds to get to one."
+msgstr "Các vị trí ống kính mà bạn đã lưu trong máy chiếu. Mất vài giây để tới một vị trí."
+
+msgctxt "#66927"
+msgid "The signal that reaches the projector, as the projector itself says: a way to know whether something in between changes what Hades sends."
+msgstr "Tín hiệu đến máy chiếu, theo chính máy chiếu báo: một cách để biết có thứ gì ở giữa làm đổi những gì Hades gửi hay không."
+
+msgctxt "#66928"
+msgid "How long its lamp or laser has been lit, as the projector counts it."
+msgstr "Bóng đèn hoặc laser đã sáng bao lâu, theo máy chiếu đếm."
+
+msgctxt "#66929"
+msgid "Once off, it cools down for a while before it can be turned on again."
+msgstr "Sau khi tắt, máy làm nguội một lúc rồi mới bật lại được."
+
+msgctxt "#66930"
+msgid "What few people change: it is there from the beginning where your settings are at the level Advanced or Expert."
+msgstr "Những mục ít người thay đổi: chúng hiện sẵn từ đầu nếu cài đặt của bạn ở mức Nâng cao hoặc Chuyên sâu."
+
+msgctxt "#66931"
+msgid "A curve that is not saved yet"
+msgstr "Một đường cong chưa được lưu"
+
+msgctxt "#66932"
+msgid "Curve {}"
+msgstr "Đường cong {}"
+
+msgctxt "#66933"
+msgid "Recent searches"
+msgstr "Tìm kiếm gần đây"
+
+msgctxt "#66934"
+msgid "Clear recent searches"
+msgstr "Xóa tìm kiếm gần đây"
+
+msgctxt "#66935"
+msgid "Searches in"
+msgstr "Tìm trong"
+
+msgctxt "#66950"
+msgid "Raise the clock of the graphics card when a video falls behind"
+msgstr "Tăng xung card đồ họa khi video bị chậm"
+
+msgctxt "#66951"
+msgid "Only for AMD graphics. Some of them, above all those that are part of the processor, stay at a low clock while a demanding video plays, and pictures are lost. When Hades measures that, it raises the clock for that video, checks that it helps, and undoes it if it does not. The clock goes back to what it was when the video ends or is paused. The pictures are the same; the PC uses more power meanwhile. Nothing changes for a video that plays well."
+msgstr "Chỉ dành cho đồ họa AMD. Một số, nhất là loại nằm trong bộ xử lý, giữ xung thấp trong khi phát video nặng, và bị mất khung hình. Khi Hades đo thấy điều đó, nó tăng xung cho video ấy, kiểm tra xem có đỡ không, và hoàn tác nếu không. Xung trở lại như cũ khi video kết thúc hoặc tạm dừng. Hình ảnh không khác; trong lúc đó PC tốn điện hơn. Video phát tốt thì không có gì thay đổi."
+
+msgctxt "#66952"
+msgid "The graphics card does not draw all the pictures of this 3D video in time. Both views are shown."
+msgstr "Card đồ họa không vẽ kịp mọi khung hình của video 3D này. Cả hai góc nhìn đều được hiển thị."
+
+msgctxt "#66953"
+msgid "Copying the pictures of the two views of this 3D video takes longer than there is time for. Both views are shown."
+msgstr "Việc sao chép hình của hai góc nhìn trong video 3D này mất nhiều thời gian hơn mức cho phép. Cả hai góc nhìn đều được hiển thị."
+
+msgctxt "#66954"
+msgid "This 3D video is shown with fewer pictures a second, at even distances: the graphics card does not draw them all in time."
+msgstr "Video 3D này được hiển thị với ít khung hình mỗi giây hơn, cách đều nhau: card đồ họa không vẽ kịp tất cả."
+
+msgctxt "#66955"
+msgid "The video is shown in a 48 Hz mode that the display does not announce. Keep it only if the whole picture is steady and its colours are right, in the video and in this window: some displays show nothing, and others a picture broken into lines or with wrong colours. Without an answer, Kodi goes back to its own choice in {0} seconds. The answer is kept for this display."
+msgstr "Video đang hiển thị ở chế độ 48 Hz mà màn hình không công bố. Chỉ giữ nếu toàn bộ hình ổn định và đúng màu, cả trong video lẫn trong cửa sổ này: một số màn hình không hiện gì, số khác hiện hình vỡ thành vạch hoặc sai màu. Nếu không trả lời, Kodi trở về lựa chọn của nó sau {0} giây. Câu trả lời được lưu cho màn hình này."
+
+msgctxt "#66956"
+msgid "Kodi is back in its own choice. The next video of 48 fps tries another form of 48 Hz on this display."
+msgstr "Kodi đã trở về lựa chọn của nó. Video 48 fps tiếp theo sẽ thử một dạng 48 Hz khác trên màn hình này."
+
+msgctxt "#66957"
+msgid "Off (the default): a video of 47.952 or 48 fps plays in the mode that Kodi chooses among those that the display announces. On: where the display announces no 48 Hz mode at that size, such a video gets one made of a mode of the display's own, for that video only. Two forms are tried, one after the other: the display's 60 Hz mode at four fifths of its speed, which needs the least of the cable and the display, only where the display's own description allows it; and, with the next such video, its 24 Hz mode at twice its speed. The first time on a display, at a size and for SDR or HDR, Kodi asks whether the picture is right, and goes back to its own choice by itself after 15 seconds without an answer; the answer is kept for that display. Turning the setting off forgets every answer: turned on again, it asks again. A 3D video gets it only where the display is switched to 3D with its remote: with Switch the display to 3D (HDMI) at Automatic, keep 2160p or Off, unless the display takes that 3D by itself. Not where Kodi's choice already shows each picture the same number of times, nor with a refresh rate override of advancedsettings.xml, nor where Video at its own rate with VRR plays the video; with a whitelist, only where it has the 60 or 24 Hz mode of that size. Native Dolby Vision is not sent at 48 Hz (as in any 48 Hz mode). Risk: in a mode that it does not announce, the display may show no picture, or a wrong one: wait 15 seconds, or press Back."
+msgstr "Tắt (mặc định): video 47.952 hoặc 48 fps phát ở chế độ mà Kodi chọn trong các chế độ màn hình công bố. Bật: khi màn hình không công bố chế độ 48 Hz ở kích thước đó, video như vậy được một chế độ tạo từ chế độ của chính màn hình, chỉ cho video đó. Có hai dạng được thử lần lượt: chế độ 60 Hz của màn hình ở bốn phần năm tốc độ, đòi hỏi cáp và màn hình ít nhất, chỉ khi mô tả của màn hình cho phép; và, với video như vậy tiếp theo, chế độ 24 Hz ở gấp đôi tốc độ. Lần đầu trên một màn hình, ở một kích thước và cho SDR hoặc HDR, Kodi hỏi hình có đúng không, và tự trở về lựa chọn của nó sau 15 giây không có trả lời; câu trả lời được lưu cho màn hình đó. Tắt cài đặt này sẽ xóa mọi câu trả lời: bật lại, nó sẽ hỏi lại. Video 3D chỉ được dùng nó khi màn hình được chuyển sang 3D bằng điều khiển của nó: với Chuyển màn hình sang 3D (HDMI) ở Tự động, giữ 2160p hoặc Tắt, trừ khi màn hình tự nhận 3D đó. Không áp dụng khi lựa chọn của Kodi đã hiển thị mỗi hình số lần bằng nhau, khi có ghi đè tần số quét trong advancedsettings.xml, hoặc khi Phát video đúng tốc độ bằng VRR đang phát video; khi có danh sách trắng, chỉ áp dụng nếu danh sách có chế độ 60 hoặc 24 Hz của kích thước đó. Dolby Vision gốc không được gửi ở 48 Hz (như ở mọi chế độ 48 Hz). Rủi ro: ở chế độ không công bố, màn hình có thể không hiện hình, hoặc hiện sai: hãy đợi 15 giây, hoặc bấm Quay lại."
+
+msgctxt "#66958"
+msgid "Swap the eyes (until Kodi is closed)"
+msgstr "Đổi mắt (đến khi đóng Kodi)"
+
+msgctxt "#66959"
+msgid "For glasses that show each eye the picture of the other one. Some active glasses (DLP-Link) do it at random each time they are turned on: depth looks wrong, and what is near seems far, in every film and in the menus too. Everything goes to the other eye: the film, the subtitles and the menus. It lasts until Kodi is closed and is not kept with the film. Also with Ctrl+Shift+E on a keyboard or the blue key of a remote held down, while the video is on the screen, and as the action StereoSwapEyes for any other key."
+msgstr "Dành cho kính cho mỗi mắt thấy hình của mắt kia. Một số kính chủ động (DLP-Link) bị vậy ngẫu nhiên mỗi lần bật: chiều sâu trông sai, vật ở gần lại như ở xa, trong mọi phim và cả trong menu. Mọi thứ chuyển sang mắt kia: phim, phụ đề và menu. Nó kéo dài đến khi đóng Kodi và không được lưu cùng phim. Cũng có thể dùng Ctrl+Shift+E trên bàn phím hoặc giữ nút xanh lam trên điều khiển khi video đang trên màn hình, và hành động StereoSwapEyes cho phím bất kỳ khác."
+
+msgctxt "#66960"
+msgid "For a film whose own two pictures are the wrong way round: depth looks wrong in this film, and right in the menus and in others. Only the film changes, and it is kept with it. Where every film and the menus look wrong, the glasses are the cause: use \"Swap the eyes\"."
+msgstr "Dành cho phim có hai hình bị đảo ngay từ đầu: chiều sâu trông sai trong phim này, còn đúng trong menu và các phim khác. Chỉ phim thay đổi, và được lưu cùng phim. Nếu mọi phim và menu đều trông sai thì do kính: hãy dùng \"Đổi mắt\"."
+
+msgctxt "#66961"
+msgid "Eyes swapped, until Kodi is closed"
+msgstr "Đã đổi mắt, đến khi đóng Kodi"
+
+msgctxt "#66962"
+msgid "Eyes no longer swapped"
+msgstr "Không còn đổi mắt"
+
+msgctxt "#66963"
+msgid "Nothing is shown in 3D now: the eyes stay as they are"
+msgstr "Hiện không có gì hiển thị ở 3D: hai mắt giữ nguyên"
+
+msgctxt "#66964"
+msgid "Depth of the whole 3D picture"
+msgstr "Chiều sâu của cả hình 3D"
+
+msgctxt "#66965"
+msgid "Moves the whole picture of 3D videos nearer or farther: each step moves the pictures of the two eyes apart by a thousandth of the width, half to each eye. 0 (the default) leaves the film as it was made. Above 0 everything comes towards you; below 0 everything moves back, behind the screen, which helps where things leave the screen too much or the edges of the screen cut them. Subtitles and menus go with it. It changes where everything stands, not how much depth there is between things. Where nothing of the film would be left for one of the eyes, a thin black strip is shown at both sides, a hundredth of the width at most: nothing is made up and the picture is not enlarged. On a large screen use small steps: your eyes must never have to turn outwards. It is seen as it changes in the 3D menu and the video settings of the player, and applies to every 3D video until it is changed."
+msgstr "Dời cả hình của video 3D gần lại hoặc ra xa: mỗi bước tách hình của hai mắt thêm một phần nghìn chiều rộng, mỗi mắt một nửa. 0 (mặc định) giữ phim đúng như đã làm. Trên 0, mọi thứ tiến về phía bạn; dưới 0, mọi thứ lùi ra sau màn hình, có ích khi vật nhô ra quá nhiều hoặc bị cạnh màn hình cắt. Phụ đề và menu đi theo. Nó đổi vị trí của mọi thứ, không đổi độ sâu giữa các vật. Ở chỗ một mắt không còn gì của phim, một dải đen mỏng hiện ở hai bên, tối đa một phần trăm chiều rộng: không có gì được bịa thêm và hình không bị phóng to. Trên màn hình lớn, hãy dùng bước nhỏ: mắt bạn không bao giờ được phải xoay ra ngoài. Thay đổi được thấy ngay trong menu 3D và cài đặt video của trình phát, và áp dụng cho mọi video 3D cho đến khi bạn đổi."
+
+msgctxt "#66966"
+msgid "Nothing is shown in 3D now: there is no depth to change"
+msgstr "Hiện không có gì hiển thị ở 3D: không có chiều sâu để đổi"
+
+msgctxt "#66967"
+msgid "3D: a whole picture for each eye"
+msgstr "3D: hình nguyên vẹn cho mỗi mắt"
+
+msgctxt "#66968"
+msgid "Which eye sees what, how much leaks from one eye to the other, fine lines, depth, black, white and greys. 1920x1080 for each eye, as on a 3D Blu-ray."
+msgstr "Mắt nào thấy gì, mức rò từ mắt này sang mắt kia, đường mảnh, chiều sâu, đen, trắng và xám. 1920x1080 cho mỗi mắt, như trên Blu-ray 3D."
+
+msgctxt "#66969"
+msgid "3D: side by side, half"
+msgstr "3D: cạnh bên nhau, một nửa"
+
+msgctxt "#66970"
+msgid "The same test pictures as in the films with both eyes side by side in one picture: half the width for each eye."
+msgstr "Cùng các hình thử như trong các tệp phim với hai mắt cạnh nhau trong một hình: mỗi mắt một nửa chiều rộng."
+
+msgctxt "#66971"
+msgid "3D: top and bottom, half"
+msgstr "3D: trên và dưới, một nửa"
+
+msgctxt "#66972"
+msgid "The same cards as in the films with one eye above the other in one picture: half the height for each eye."
+msgstr "Cùng các thẻ thử như trong các tệp phim với mắt này ở trên mắt kia trong một hình: mỗi mắt một nửa chiều cao."
+
+msgctxt "#66973"
+msgid "Which eye sees what"
+msgstr "Mắt nào thấy gì"
+
+msgctxt "#66974"
+msgid "Close your right eye: only an arrow to the left and an L must be left. Close the left one: only an arrow to the right and an R. If it is the other way round, the eyes are swapped: press Ctrl+Shift+E, or hold down the blue key of the remote."
+msgstr "Nhắm mắt phải: chỉ còn mũi tên sang trái và chữ L. Nhắm mắt trái: chỉ còn mũi tên sang phải và chữ R. Nếu ngược lại thì hai mắt bị đảo: bấm Ctrl+Shift+E, hoặc giữ nút xanh lam trên điều khiển."
+
+msgctxt "#66975"
+msgid "What leaks from one eye to the other"
+msgstr "Phần rò từ mắt này sang mắt kia"
+
+msgctxt "#66976"
+msgid "Close one eye, then the other: the left eye must see pure red, and the right eye pure green. What each one sees of the other colour is light that leaks."
+msgstr "Nhắm một mắt, rồi mắt kia: mắt trái phải thấy đỏ thuần, mắt phải thấy lục thuần. Màu kia mà mỗi mắt thấy được là ánh sáng bị rò."
+
+msgctxt "#66977"
+msgid "How much leaks"
+msgstr "Rò bao nhiêu"
+
+msgctxt "#66978"
+msgid "Close your left eye and look at the top; then the right one, and look at the bottom. The big rectangle beside the numbers must be black. If it is grey, the patch that looks like it says how many per cent of the light leaks."
+msgstr "Nhắm mắt trái và nhìn phần trên; rồi nhắm mắt phải và nhìn phần dưới. Hình chữ nhật lớn cạnh các con số phải đen. Nếu nó xám, ô trông giống nó cho biết bao nhiêu phần trăm ánh sáng bị rò."
+
+msgctxt "#66979"
+msgid "Detail of each eye"
+msgstr "Chi tiết của mỗi mắt"
+
+msgctxt "#66980"
+msgid "Lines 1, 2 and 4 pixels thick: upright above, lying below. Where they look like the even grey on the right, that detail is lost: above, part of the width; below, part of the height."
+msgstr "Các đường dày 1, 2 và 4 điểm ảnh: dựng đứng ở trên, nằm ngang ở dưới. Chỗ chúng trông như màu xám đều bên phải thì chi tiết đó đã mất: ở trên là mất một phần chiều rộng; ở dưới là mất một phần chiều cao."
+
+msgctxt "#66981"
+msgid "Depth"
+msgstr "Chiều sâu"
+
+msgctxt "#66982"
+msgid "The boxes must come closer from 1 to 5: 1 is the farthest, 3 is on the screen and 5 is the nearest. If they move away instead, the eyes are swapped."
+msgstr "Các hộp phải gần dần từ 1 đến 5: 1 xa nhất, 3 nằm trên màn hình và 5 gần nhất. Nếu chúng lại xa dần thì hai mắt bị đảo."
+
+msgctxt "#66983"
+msgid "Black in 3D"
+msgstr "Màu đen trong 3D"
+
+msgctxt "#66984"
+msgid "With the glasses on, the bars in the middle and on the right must just show; the one on the left must not."
+msgstr "Khi đeo kính, các thanh ở giữa và bên phải phải vừa đủ thấy; thanh bên trái thì không."
+
+msgctxt "#66985"
+msgid "White in 3D"
+msgstr "Màu trắng trong 3D"
+
+msgctxt "#66986"
+msgid "The six bars on the left, up to white, must be told apart from one another. If they are all alike, the picture has been made brighter than it can show."
+msgstr "Sáu thanh bên trái, lên đến trắng, phải phân biệt được với nhau. Nếu tất cả giống nhau, hình đã bị làm sáng quá mức nó hiển thị được."
+
+msgctxt "#66987"
+msgid "Greys in 3D"
+msgstr "Màu xám trong 3D"
+
+msgctxt "#66988"
+msgid "The ramp must be even and without colour, and each step below it must be told from the next one."
+msgstr "Dải chuyển phải đều và không ám màu, và mỗi bậc bên dưới phải phân biệt được với bậc kế."
+
+msgctxt "#66989"
+msgid "Shown in"
+msgstr "Hiển thị ở"
+
+msgctxt "#66990"
+msgid "Brighter in 3D"
+msgstr "Sáng hơn khi xem 3D"
+
+msgctxt "#66991"
+msgid "3D glasses take away more than half of the light. This raises the midtones of what is shown in 3D, for both eyes alike. Black and the brightest white stay where they are, and nothing changes in 2D. It has no effect on Dolby Vision or HDR that your display adapts by itself."
+msgstr "Kính 3D lấy mất hơn một nửa ánh sáng. Mục này nâng tông trung của những gì hiển thị ở 3D, cho cả hai mắt như nhau. Màu đen và màu trắng sáng nhất giữ nguyên, và ở 2D không có gì thay đổi. Nó không tác dụng trên Dolby Vision hoặc HDR mà màn hình của bạn tự điều chỉnh."
+
+msgctxt "#66992"
+msgid "This display takes 3D only up to {0}: it goes out there, and the display switches to 3D by itself. Each eye has {1}.[CR]At {2} each eye would have {3}. {4}"
+msgstr "Màn hình này chỉ nhận 3D tối đa {0}: hình được xuất ở đó, và màn hình tự chuyển sang 3D. Mỗi mắt có {1}.[CR]Ở {2}, mỗi mắt sẽ có {3}. {4}"
+
+msgctxt "#66993"
+msgid "You then switch the display to 3D yourself, with its remote control, at the start and at the end of each film."
+msgstr "Khi đó bạn tự chuyển màn hình sang 3D bằng điều khiển của nó, ở đầu và cuối mỗi phim."
+
+msgctxt "#66994"
+msgid "Hades then switches the projector to 3D over the network, and back at the end of the film."
+msgstr "Khi đó Hades chuyển máy chiếu sang 3D qua mạng, và chuyển lại khi hết phim."
+
+msgctxt "#66995"
+msgid "Keep {0}"
+msgstr "Giữ {0}"
+
+msgctxt "#66996"
+msgid "Stay at {0}"
+msgstr "Ở lại {0}"
+
+msgctxt "#66997"
+msgid "Switch the projector to 3D"
+msgstr "Chuyển máy chiếu sang 3D"
+
+msgctxt "#66998"
+msgid "Some 3D goes out without telling the projector, which then shows the two halves side by side: 3D at 2160p on a projector that takes 3D only up to 1080p, or at a 48 Hz it does not announce. With this on, Hades sets the projector's own 3D setting as such a film starts, and puts back what it had when it ends. Only on the JVC models that have this command; on the others nothing is sent."
+msgstr "Một số dạng 3D được xuất mà không báo cho máy chiếu, nên nó hiện hai nửa cạnh nhau: 3D ở 2160p trên máy chiếu chỉ nhận 3D tối đa 1080p, hoặc ở 48 Hz mà nó không công bố. Khi bật tùy chọn này, Hades đặt cài đặt 3D của chính máy chiếu khi phim như vậy bắt đầu, và trả lại như cũ khi phim kết thúc. Chỉ trên các mẫu JVC có lệnh này; trên máy khác không gửi gì."
+
+msgctxt "#67000"
+msgid "Safe picture"
+msgstr "Hình an toàn"
+
+msgctxt "#67001"
+msgid "A phone asked for the simplest picture there is, 1080p at 60 Hz without HDR. What you had before is kept. What do you want to do with it?"
+msgstr "Một điện thoại đã yêu cầu hình đơn giản nhất có thể, 1080p ở 60 Hz không HDR. Những gì bạn có trước đó được giữ lại. Bạn muốn làm gì với hình này?"
+
+msgctxt "#67002"
+msgid "Back to mine"
+msgstr "Về hình của tôi"
+
+msgctxt "#67003"
+msgid "Keep this one"
+msgstr "Giữ hình này"
+
+msgctxt "#67004"
+msgid "Decide later"
+msgstr "Quyết định sau"
+
+msgctxt "#67005"
+msgid "Key for one phone"
+msgstr "Khóa cho một điện thoại"
+
+msgctxt "#67006"
+msgid "This phone came in with the key that was in the boot partition: {0:s}. It can see why the TV shows nothing, take the report and ask for the safe picture, and nothing else. It ends by itself within a day. Do you want to keep it until then?"
+msgstr "Điện thoại này đã vào bằng khóa nằm trong phân vùng khởi động: {0:s}. Nó xem được vì sao TV không hiện gì, lấy báo cáo và yêu cầu hình an toàn, ngoài ra không làm gì khác. Khóa tự hết hạn trong vòng một ngày. Bạn có muốn giữ đến lúc đó không?"
+
+msgctxt "#67007"
+msgid "Keep it"
+msgstr "Giữ"
+
+msgctxt "#67008"
+msgid "Take it away"
+msgstr "Thu hồi"
+
+msgctxt "#67009"
+msgid "It was in the boot partition. No phone has come in with it yet."
+msgstr "Khóa nằm trong phân vùng khởi động. Chưa điện thoại nào dùng nó để vào."
+
+msgctxt "#67010"
+msgid "Only for a TV that shows nothing"
+msgstr "Chỉ dành cho TV không hiện gì"
+
+msgctxt "#67011"
+msgid "Remove this key? Nobody gets in with it any more, and nothing else changes."
+msgstr "Xóa khóa này? Không ai vào được bằng nó nữa, và không có gì khác thay đổi."
+
+msgctxt "#67040"
+msgid "Calibrate with a colour meter"
+msgstr "Cân chỉnh bằng máy đo màu"
+
+msgctxt "#67041"
+msgid "A colour meter is a small USB device that looks at the screen and reads its light. With one plugged in, Hades shows some colours, reads what the display really gives and corrects the rest, step by step and in plain words. Nothing changes until you keep the result, and one button puts back what there was. Without a meter it says which ones work."
+msgstr "Máy đo màu là một thiết bị USB nhỏ nhìn vào màn hình và đọc ánh sáng của nó. Khi cắm một máy, Hades hiển thị vài màu, đọc xem màn hình thật sự cho ra gì và sửa phần còn lại, từng bước và bằng lời dễ hiểu. Không có gì thay đổi cho đến khi bạn giữ kết quả, và một nút trả lại như trước. Khi không có máy đo, mục này cho biết những máy nào dùng được."
+
+msgctxt "#67042"
+msgid "The meter reads what this display really shows, and Hades corrects the rest. Nothing changes until you keep the result, and one button puts back what there was."
+msgstr "Máy đo đọc những gì màn hình này thật sự hiển thị, và Hades sửa phần còn lại. Không có gì thay đổi cho đến khi bạn giữ kết quả, và một nút trả lại như trước."
+
+msgctxt "#67043"
+msgid "Meter: {0:s}"
+msgstr "Máy đo: {0:s}"
+
+msgctxt "#67044"
+msgid "No colour meter is plugged in: a small USB device that reads the light of a screen. These work: {0:s}. Plug one in and this goes on."
+msgstr "Chưa cắm máy đo màu nào: đó là một thiết bị USB nhỏ đọc ánh sáng của màn hình. Các máy này dùng được: {0:s}. Cắm một máy vào là tiếp tục được."
+
+msgctxt "#67045"
+msgid "It corrects SDR, and the HDR and Dolby Vision that Hades adapts to this display. Native Dolby Vision stays as it is: there the TV makes the picture."
+msgstr "Nó sửa SDR, cùng HDR và Dolby Vision mà Hades điều chỉnh theo màn hình này. Dolby Vision gốc giữ nguyên: ở đó TV tạo ra hình."
+
+msgctxt "#67046"
+msgid "Put back what there was ({0:s})"
+msgstr "Trả lại như trước ({0:s})"
+
+msgctxt "#67047"
+msgid "Something is playing, and it has to stop while the display is measured. You can go on with it afterwards. Stop it?"
+msgstr "Đang phát nội dung, và phải dừng trong lúc đo màn hình. Sau đó bạn có thể xem tiếp. Dừng lại?"
+
+msgctxt "#67048"
+msgid "This meter needs some codes"
+msgstr "Máy đo này cần một số mã"
+
+msgctxt "#67049"
+msgid "They come with ArgyllCMS, a free program. Download them now from Debian, which publishes it? It is a download of 7 MB, only this once, and only the codes are kept."
+msgstr "Chúng đi kèm ArgyllCMS, một chương trình miễn phí. Tải ngay từ Debian, nơi phát hành nó? Dung lượng tải là 7 MB, chỉ một lần này, và chỉ giữ lại các mã."
+
+msgctxt "#67050"
+msgid "Without the internet, that same file can be given to Hades from its page in a browser."
+msgstr "Nếu không có internet, có thể đưa đúng tệp đó cho Hades từ trang của nó trên trình duyệt."
+
+msgctxt "#67051"
+msgid "Downloading the codes…"
+msgstr "Đang tải mã…"
+
+msgctxt "#67052"
+msgid "One moment…"
+msgstr "Chờ một chút…"
+
+msgctxt "#67053"
+msgid "Cover the meter"
+msgstr "Che máy đo lại"
+
+msgctxt "#67054"
+msgid "This meter reads its own dark first. Put its cap on, or lay it face down on a table, and go on."
+msgstr "Máy đo này đọc bóng tối của chính nó trước. Đậy nắp nó lại, hoặc úp mặt nó xuống bàn, rồi tiếp tục."
+
+msgctxt "#67055"
+msgid "Put the meter on the square"
+msgstr "Đặt máy đo lên ô vuông"
+
+msgctxt "#67056"
+msgid "Hang it over the top of the screen, with its lens flat against the grey square, and leave it still. With a projector, stand it facing the square. Turn the lights down."
+msgstr "Treo máy qua mép trên màn hình, ống kính áp sát ô vuông xám, và để yên. Với máy chiếu, dựng máy đo hướng vào ô vuông. Giảm đèn trong phòng."
+
+msgctxt "#67057"
+msgid "It reads {0:s} cd/m²"
+msgstr "Máy đọc {0:s} cd/m²"
+
+msgctxt "#67058"
+msgid "Its readings agree: you can go on."
+msgstr "Các số đọc khớp nhau: bạn có thể tiếp tục."
+
+msgctxt "#67059"
+msgid "Waiting for its readings to agree…"
+msgstr "Đang chờ các số đọc khớp nhau…"
+
+msgctxt "#67060"
+msgid "Check the meter"
+msgstr "Kiểm tra máy đo"
+
+msgctxt "#67061"
+msgid "Measuring. There are only colours on the screen now; any button makes a pause."
+msgstr "Đang đo. Trên màn hình bây giờ chỉ có màu; bấm nút bất kỳ để tạm dừng."
+
+msgctxt "#67062"
+msgid "The meter reads this display well"
+msgstr "Máy đo đọc tốt màn hình này"
+
+msgctxt "#67063"
+msgid "Its readings repeat to within {0:s} %."
+msgstr "Các số đọc lặp lại trong phạm vi {0:s} %."
+
+msgctxt "#67064"
+msgid "The room is dark enough."
+msgstr "Phòng đủ tối."
+
+msgctxt "#67065"
+msgid "Some light of the room, or of the display itself, is in its black ({0:s} cd/m²). With less light in the room the dark tones come out better."
+msgstr "Một ít ánh sáng của phòng, hoặc của chính màn hình, lẫn trong màu đen ({0:s} cd/m²). Phòng ít sáng hơn thì các tông tối sẽ tốt hơn."
+
+msgctxt "#67066"
+msgid "What kind of display is it?"
+msgstr "Đây là loại màn hình nào?"
+
+msgctxt "#67067"
+msgid "Each kind makes its light in its own way, and the meter reads better when it knows. It is on the box, or on the page of the shop."
+msgstr "Mỗi loại tạo ánh sáng theo cách riêng, và máy đo đọc tốt hơn khi biết loại. Thông tin này có trên hộp, hoặc trên trang của cửa hàng."
+
+msgctxt "#67068"
+msgid "LED or LCD TV (the usual kind, neither QLED nor OLED)"
+msgstr "TV LED hoặc LCD (loại thông thường, không phải QLED hay OLED)"
+
+msgctxt "#67069"
+msgid "Wide-colour LED or LCD (its box says wide colour, or DCI-P3)"
+msgstr "LED hoặc LCD gam màu rộng (hộp ghi wide colour, hoặc DCI-P3)"
+
+msgctxt "#67070"
+msgid "QLED or quantum dots (QNED, ULED, NanoCell)"
+msgstr "QLED hoặc chấm lượng tử (QNED, ULED, NanoCell)"
+
+msgctxt "#67071"
+msgid "Wide-colour monitor (its box says GB-LED)"
+msgstr "Màn hình máy tính gam màu rộng (hộp ghi GB-LED)"
+
+msgctxt "#67072"
+msgid "Older LCD with a lamp (CCFL)"
+msgstr "LCD đời cũ dùng đèn (CCFL)"
+
+msgctxt "#67073"
+msgid "Mini-LED (Neo QLED, QD-Mini LED)"
+msgstr "Mini-LED (Neo QLED, QD-Mini LED)"
+
+msgctxt "#67074"
+msgid "OLED (LG, Sony, Panasonic, Philips)"
+msgstr "OLED (LG, Sony, Panasonic, Philips)"
+
+msgctxt "#67075"
+msgid "QD-OLED (Samsung, Sony, and many monitors)"
+msgstr "QD-OLED (Samsung, Sony, và nhiều màn hình máy tính)"
+
+msgctxt "#67076"
+msgid "Laser of three colours (projector or TV: RGB, Triple Laser)"
+msgstr "Laser ba màu (máy chiếu hoặc TV: RGB, Triple Laser)"
+
+msgctxt "#67077"
+msgid "Laser and phosphor projector (the usual laser, a blue one)"
+msgstr "Máy chiếu laser và phốt pho (loại laser thông thường, laser xanh lam)"
+
+msgctxt "#67078"
+msgid "Projector with a lamp or LEDs"
+msgstr "Máy chiếu dùng bóng đèn hoặc LED"
+
+msgctxt "#67079"
+msgid "I do not know"
+msgstr "Tôi không biết"
+
+msgctxt "#67080"
+msgid "It goes on just the same. The colours may come out a little less exact."
+msgstr "Vẫn tiếp tục như thường. Màu có thể kém chính xác hơn một chút."
+
+msgctxt "#67081"
+msgid "Your own file"
+msgstr "Tệp của riêng bạn"
+
+msgctxt "#67082"
+msgid "What shall we measure?"
+msgstr "Ta đo gì đây?"
+
+msgctxt "#67083"
+msgid "Most of TV, and films in HD."
+msgstr "Phần lớn chương trình TV, và phim HD."
+
+msgctxt "#67084"
+msgid "HDR10, HLG and Dolby Vision, where Hades adapts them to this display."
+msgstr "HDR10, HLG và Dolby Vision, khi Hades điều chỉnh chúng theo màn hình này."
+
+msgctxt "#67085"
+msgid "With your settings SDR goes out inside HDR, so it is corrected with HDR."
+msgstr "Với cài đặt của bạn, SDR được xuất bên trong HDR, nên nó được sửa cùng với HDR."
+
+msgctxt "#67086"
+msgid "Now this display does not say that it takes HDR. On many TVs it is turned on in the settings of its HDMI input."
+msgstr "Hiện màn hình này không báo là nhận HDR. Trên nhiều TV, HDR được bật trong cài đặt của cổng vào HDMI."
+
+msgctxt "#67087"
+msgid "With this graphics card the picture goes out in a way that cannot be corrected."
+msgstr "Với card đồ họa này, hình được xuất theo cách không sửa được."
+
+msgctxt "#67088"
+msgid "The TV's own picture mode"
+msgstr "Chế độ hình ảnh riêng của TV"
+
+msgctxt "#67089"
+msgid "Choose in the TV the picture mode that you watch films with, usually Cinema or Filmmaker, and turn off what changes the brightness by itself. The correction is made for that mode: if you change it, measure again."
+msgstr "Trên TV, hãy chọn chế độ hình ảnh mà bạn dùng để xem phim, thường là Cinema hoặc Filmmaker, và tắt những gì tự thay đổi độ sáng. Hiệu chỉnh được làm cho chế độ đó: nếu bạn đổi chế độ, hãy đo lại."
+
+msgctxt "#67090"
+msgid "How much?"
+msgstr "Đo bao nhiêu?"
+
+msgctxt "#67091"
+msgid "About {0:s} min."
+msgstr "Khoảng {0:s} phút."
+
+msgctxt "#67092"
+msgid "Only measure"
+msgstr "Chỉ đo"
+
+msgctxt "#67093"
+msgid "Writes down the real brightness, black and colours of your display. It corrects nothing."
+msgstr "Ghi lại độ sáng, màu đen và màu thật của màn hình. Không sửa gì cả."
+
+msgctxt "#67094"
+msgid "Measure and correct the greys"
+msgstr "Đo và sửa thang xám"
+
+msgctxt "#67095"
+msgid "Whites and greys lose their tint, and shadows and lights go where they should."
+msgstr "Trắng và xám hết ám màu, vùng tối và vùng sáng về đúng chỗ."
+
+msgctxt "#67096"
+msgid "All of it"
+msgstr "Toàn bộ"
+
+msgctxt "#67097"
+msgid "The greys, and the colours too."
+msgstr "Thang xám, và cả màu."
+
+msgctxt "#67098"
+msgid "Colours that are measured"
+msgstr "Các màu được đo"
+
+msgctxt "#67099"
+msgid "Size of the square"
+msgstr "Cỡ ô vuông"
+
+msgctxt "#67100"
+msgid "Dolby Vision for 3D films shown in 2D"
+msgstr "Dolby Vision cho phim 3D xem ở 2D"
+
+msgctxt "#67101"
+msgid "Some 3D films are made in Dolby Vision, those for the Vision Pro for example. When one of them plays in 2D, LibreELEC Hades sends it as HDR10, rebuilt with its Dolby Vision, or as HLG where the film is made over HLG. With this on, it goes out as Dolby Vision, as any other film does. When you turn this on, a test pattern plays for a few seconds and you are asked whether you see it well. If the screen stays dark, do nothing: everything goes back by itself and this stays off. Your Yes is kept for this display only. In 3D nothing changes. It has not been tried on a real display yet."
+msgstr "Một số phim 3D được làm bằng Dolby Vision, chẳng hạn phim cho Vision Pro. Khi phát một phim như vậy ở 2D, LibreELEC Hades gửi nó dưới dạng HDR10, dựng lại bằng Dolby Vision của nó, hoặc dạng HLG khi phim được làm trên nền HLG. Bật tùy chọn này, nó được xuất dưới dạng Dolby Vision, như mọi phim khác. Khi bạn bật, một mẫu thử phát trong vài giây và bạn được hỏi có thấy rõ không. Nếu màn hình vẫn tối, đừng làm gì: mọi thứ tự trở lại và tùy chọn vẫn tắt. Câu trả lời Có của bạn chỉ được lưu cho màn hình này. Ở 3D không có gì thay đổi. Tính năng này chưa được thử trên màn hình thật."
+
+msgctxt "#67102"
+msgid "A test pattern will play for a few seconds in Dolby Vision, coded as these films are.[CR][CR]If you see it with its colours right, choose Yes when asked. If the screen stays dark or the colours look wrong, do nothing: everything goes back by itself."
+msgstr "Một mẫu thử sẽ phát trong vài giây ở Dolby Vision, được mã hóa như các phim này.[CR][CR]Nếu bạn thấy nó đúng màu, hãy chọn Có khi được hỏi. Nếu màn hình vẫn tối hoặc màu sắc trông sai, đừng làm gì: mọi thứ tự trở lại."
+
+msgctxt "#67103"
+msgid "Do you see the test pattern, with its colours right? If your TV shows the kind of signal, it should say Dolby Vision.[CR]Yes sends 3D films shown in 2D as Dolby Vision to this display. Without an answer, everything goes back in 15 seconds."
+msgstr "Bạn có thấy mẫu thử, với màu sắc đúng không? Nếu TV của bạn hiển thị loại tín hiệu, nó phải ghi Dolby Vision.[CR]Chọn Có để gửi phim 3D xem ở 2D dưới dạng Dolby Vision tới màn hình này. Nếu không trả lời, mọi thứ trở lại sau 15 giây."
+
+msgctxt "#67104"
+msgid "3D films shown in 2D go out as Dolby Vision to this display"
+msgstr "Phim 3D xem ở 2D được xuất dưới dạng Dolby Vision tới màn hình này"
+
+msgctxt "#67105"
+msgid "This input of the TV is not offering Dolby Vision now, or native Dolby Vision output is off. On many TVs it comes back when the input leaves its game mode. Then turn this on again. Until then these films go out as before."
+msgstr "Cổng vào TV này hiện không cung cấp Dolby Vision, hoặc đầu ra Dolby Vision gốc đang tắt. Trên nhiều TV, nó trở lại khi cổng vào thoát chế độ chơi game. Sau đó hãy bật lại tùy chọn này. Cho đến lúc đó, các phim này được xuất như trước."
+
+msgctxt "#67106"
+msgid "The data that this Dolby Vision video makes its colours with is missing from this part of the file. The colours are approximate until it comes back."
+msgstr "Dữ liệu mà video Dolby Vision này dùng để tạo màu bị thiếu ở đoạn này của tệp. Màu chỉ gần đúng cho đến khi dữ liệu trở lại."
+
+msgctxt "#67107"
+msgid "\"Dolby Vision for 3D films shown in 2D\" is off"
+msgstr "\"Dolby Vision cho phim 3D xem ở 2D\" đang tắt"
+
+msgctxt "#67108"
+msgid "this part of the file has no Dolby Vision data"
+msgstr "đoạn này của tệp không có dữ liệu Dolby Vision"
+
+msgctxt "#67150"
+msgid "Ready to measure"
+msgstr "Sẵn sàng đo"
+
+msgctxt "#67151"
+msgid "There will be only colours on the screen. Leave the meter where it is and the room dark. Any button makes a pause, and nothing changes until you keep the result."
+msgstr "Trên màn hình sẽ chỉ có màu. Để máy đo nguyên chỗ và giữ phòng tối. Bấm nút bất kỳ để tạm dừng, và không có gì thay đổi cho đến khi bạn giữ kết quả."
+
+msgctxt "#67152"
+msgid "Pause"
+msgstr "Tạm dừng"
+
+msgctxt "#67153"
+msgid "About {0:s} min left. Nothing has changed."
+msgstr "Còn khoảng {0:s} phút. Chưa có gì thay đổi."
+
+msgctxt "#67154"
+msgid "Nothing has changed."
+msgstr "Chưa có gì thay đổi."
+
+msgctxt "#67155"
+msgid "Stop measuring"
+msgstr "Ngừng đo"
+
+msgctxt "#67156"
+msgid "Plug the meter in again"
+msgstr "Cắm lại máy đo"
+
+msgctxt "#67157"
+msgid "It goes on where it was: nothing of what was read is lost."
+msgstr "Nó tiếp tục từ chỗ cũ: những gì đã đọc không mất gì."
+
+msgctxt "#67158"
+msgid "This is another meter. Plug in the one that it began with."
+msgstr "Đây là một máy đo khác. Hãy cắm đúng máy đã dùng lúc bắt đầu."
+
+msgctxt "#67159"
+msgid "It is better with the correction"
+msgstr "Có hiệu chỉnh thì tốt hơn"
+
+msgctxt "#67160"
+msgid "This display was right already"
+msgstr "Màn hình này vốn đã đúng"
+
+msgctxt "#67161"
+msgid "No correction made it better, so there is none."
+msgstr "Không hiệu chỉnh nào làm nó tốt hơn, nên không áp dụng gì."
+
+msgctxt "#67162"
+msgid "This is what your display gives"
+msgstr "Đây là những gì màn hình của bạn cho ra"
+
+msgctxt "#67163"
+msgid "Colours: how far off they are"
+msgstr "Màu: độ lệch"
+
+msgctxt "#67164"
+msgid "Greys: how far off they are"
+msgstr "Thang xám: độ lệch"
+
+msgctxt "#67165"
+msgid "Around 1, the eye hardly sees the difference; the lower the better."
+msgstr "Quanh mức 1, mắt gần như không thấy khác biệt; càng thấp càng tốt."
+
+msgctxt "#67166"
+msgid "Its brightest white"
+msgstr "Màu trắng sáng nhất của nó"
+
+msgctxt "#67167"
+msgid "See it, half and half"
+msgstr "Xem nửa nọ nửa kia"
+
+msgctxt "#67168"
+msgid "Leave it as it was"
+msgstr "Để như trước"
+
+msgctxt "#67169"
+msgid "Save a report"
+msgstr "Lưu báo cáo"
+
+msgctxt "#67170"
+msgid "Saved as {0:s}, with the other files of calibration."
+msgstr "Đã lưu thành {0:s}, cùng các tệp cân chỉnh khác."
+
+msgctxt "#67171"
+msgid "Let Hades adapt HDR to this display"
+msgstr "Để Hades điều chỉnh HDR theo màn hình này"
+
+msgctxt "#67172"
+msgid "With what was measured. Turned off, the display does it in its own way."
+msgstr "Theo những gì đã đo. Nếu tắt, màn hình làm theo cách riêng của nó."
+
+msgctxt "#67173"
+msgid "Left: as it was. Right: corrected."
+msgstr "Trái: như trước. Phải: đã sửa."
+
+msgctxt "#67174"
+msgid "Another colour"
+msgstr "Màu khác"
+
+msgctxt "#67175"
+msgid "Saved"
+msgstr "Đã lưu"
+
+msgctxt "#67176"
+msgid "This display is corrected from now on, with the picture mode that it has. What you had set by hand for it waits, and comes back if you undo this."
+msgstr "Từ giờ màn hình này được hiệu chỉnh, với chế độ hình ảnh đang dùng. Những gì bạn đã chỉnh tay cho nó được giữ chờ, và trở lại nếu bạn hoàn tác."
+
+msgctxt "#67177"
+msgid "What your display gives is written down in Your display, by hand."
+msgstr "Những gì màn hình của bạn cho ra được ghi trong Màn hình của bạn, chỉnh tay."
+
+msgctxt "#67178"
+msgid "As it was before"
+msgstr "Như trước đây"
+
+msgctxt "#67179"
+msgid "The picture is the one that there was before the calibration."
+msgstr "Hình ảnh là hình có trước khi cân chỉnh."
+
+msgctxt "#67180"
+msgid "It stopped here"
+msgstr "Đã dừng ở đây"
+
+msgctxt "#67181"
+msgid "The meter does not see the screen change. Check that its lens is against the square, with nothing in between."
+msgstr "Máy đo không thấy màn hình thay đổi. Kiểm tra ống kính có áp vào ô vuông, không có gì chen giữa."
+
+msgctxt "#67182"
+msgid "The readings of one same colour do not repeat. Leave the meter still, and turn off in the TV what changes the brightness by itself."
+msgstr "Các số đọc của cùng một màu không lặp lại. Để máy đo yên, và tắt trên TV những gì tự thay đổi độ sáng."
+
+msgctxt "#67183"
+msgid "There is light where the screen is black. Turn the lights down, and put the meter flat against the screen."
+msgstr "Có ánh sáng ở chỗ màn hình màu đen. Giảm đèn, và áp máy đo sát vào màn hình."
+
+msgctxt "#67184"
+msgid "The light changed on the way: the meter moved, or the brightness of the display did. Put the meter back in its place and try again."
+msgstr "Ánh sáng đã thay đổi giữa chừng: máy đo bị xê dịch, hoặc độ sáng màn hình đã đổi. Đặt máy đo lại chỗ cũ rồi thử lại."
+
+msgctxt "#67185"
+msgid "The display changes the picture by itself. Turn off in the TV its dynamic contrast and its colour enhancers, and try again."
+msgstr "Màn hình tự thay đổi hình ảnh. Trên TV, hãy tắt tương phản động và các bộ tăng cường màu, rồi thử lại."
+
+msgctxt "#67186"
+msgid "The colours could not be shown on the screen. Try again; if it is the same, start the computer again."
+msgstr "Không hiển thị được màu trên màn hình. Hãy thử lại; nếu vẫn vậy, khởi động lại máy tính."
+
+msgctxt "#67187"
+msgid "The meter does not answer. Unplug it, plug it in again and try once more, in another USB port if you can."
+msgstr "Máy đo không phản hồi. Rút ra, cắm lại và thử lần nữa, ở cổng USB khác nếu được."
+
+msgctxt "#67188"
+msgid "Hades does not know the code that this meter asks for. Any other of the meters that it knows will do, and nothing of your display has changed."
+msgstr "Hades không biết mã mà máy đo này yêu cầu. Bất kỳ máy đo nào khác mà Hades biết đều được, và màn hình của bạn chưa thay đổi gì."
+
+msgctxt "#67189"
+msgid "Some light still gets to the lens. Cover it whole and try again."
+msgstr "Vẫn còn ánh sáng lọt vào ống kính. Che kín hoàn toàn rồi thử lại."
+
+msgctxt "#67190"
+msgid "The white cover of the meter is over its lens. Turn it aside and try again."
+msgstr "Nắp trắng của máy đo đang che ống kính. Xoay nắp sang bên rồi thử lại."
+
+msgctxt "#67191"
+msgid "There is more light than this meter can read. Lower the brightness of the display, or choose a smaller square in Advanced."
+msgstr "Ánh sáng mạnh hơn mức máy đo này đọc được. Giảm độ sáng màn hình, hoặc chọn ô vuông nhỏ hơn trong Nâng cao."
+
+msgctxt "#67192"
+msgid "That file does not go with this meter. Choose another one, or the kind of your display."
+msgstr "Tệp đó không hợp với máy đo này. Hãy chọn tệp khác, hoặc chọn loại màn hình của bạn."
+
+msgctxt "#67193"
+msgid "It could not be written. The picture is still the one that was there. Check that there is free space, and try again."
+msgstr "Không ghi được. Hình vẫn là hình đang có. Kiểm tra còn dung lượng trống rồi thử lại."
+
+msgctxt "#67194"
+msgid "The file could not be downloaded. Check that there is internet and try again, or give it to Hades from its page in a browser."
+msgstr "Không tải được tệp. Kiểm tra có internet rồi thử lại, hoặc đưa tệp cho Hades từ trang của nó trên trình duyệt."
+
+msgctxt "#67195"
+msgid "What came is not the file that it should be, so nothing of it was used. Try again later."
+msgstr "Thứ tải về không phải tệp cần có, nên không dùng gì từ nó. Hãy thử lại sau."
+
+msgctxt "#67196"
+msgid "Calibrate your display with it in {0:s}"
+msgstr "Cân chỉnh màn hình bằng nó trong {0:s}"
+
+msgctxt "#67197"
+msgid "Remove the codes of the meters"
+msgstr "Xóa mã của các máy đo"
+
+msgctxt "#67198"
+msgid "They are only on this computer, and can be downloaded again."
+msgstr "Chúng chỉ nằm trên máy tính này, và có thể tải lại."
+
+msgctxt "#67199"
+msgid "It takes longer than others, and its brightness is a little less exact."
+msgstr "Máy này đo lâu hơn máy khác, và độ sáng kém chính xác hơn một chút."
+
+msgctxt "#67200"
+msgid "Light"
+msgstr "Ánh sáng"
+
+msgctxt "#67201"
+msgid "Waveform"
+msgstr "Dạng sóng"
+
+msgctxt "#67202"
+msgid "Colours"
+msgstr "Màu"
+
+msgctxt "#67203"
+msgid "Film"
+msgstr "Phim"
+
+msgctxt "#67204"
+msgid "All"
+msgstr "Tất cả"
+
+msgctxt "#67205"
+msgid "The light of this scene"
+msgstr "Ánh sáng của cảnh này"
+
+msgctxt "#67206"
+msgid "The light, by areas"
+msgstr "Ánh sáng theo vùng"
+
+msgctxt "#67207"
+msgid "From left to right, as the picture. Higher is brighter."
+msgstr "Từ trái sang phải, như hình. Càng cao càng sáng."
+
+msgctxt "#67208"
+msgid "The colours of this scene"
+msgstr "Màu của cảnh này"
+
+msgctxt "#67209"
+msgid "The light of the whole film"
+msgstr "Ánh sáng của cả phim"
+
+msgctxt "#67210"
+msgid "In the film"
+msgstr "Trong phim"
+
+msgctxt "#67211"
+msgid "On your screen"
+msgstr "Trên màn hình của bạn"
+
+msgctxt "#67212"
+msgid "Brightest"
+msgstr "Sáng nhất"
+
+msgctxt "#67213"
+msgid "Average"
+msgstr "Trung bình"
+
+msgctxt "#67214"
+msgid "Your screen reaches here"
+msgstr "Màn hình của bạn đạt đến đây"
+
+msgctxt "#67215"
+msgid "At the limit: {0} % of the picture"
+msgstr "Ở giới hạn: {0} % hình ảnh"
+
+msgctxt "#67216"
+msgid "{0} % loses detail"
+msgstr "{0} % mất chi tiết"
+
+msgctxt "#67217"
+msgid "Hades lowers what is above {0}. The rest goes out as in the film."
+msgstr "Hades hạ những gì trên {0}. Phần còn lại xuất như trong phim."
+
+msgctxt "#67218"
+msgid "It goes out as in the film."
+msgstr "Xuất như trong phim."
+
+msgctxt "#67219"
+msgid "Hades lowers all of the light."
+msgstr "Hades hạ toàn bộ ánh sáng."
+
+msgctxt "#67220"
+msgid "Hades raises all of the light."
+msgstr "Hades nâng toàn bộ ánh sáng."
+
+msgctxt "#67221"
+msgid "Hades raises what is below {0}. The rest goes out as in the film."
+msgstr "Hades nâng những gì dưới {0}. Phần còn lại xuất như trong phim."
+
+msgctxt "#67222"
+msgid "Hades lowers what is below {0}. The rest goes out as in the film."
+msgstr "Hades hạ những gì dưới {0}. Phần còn lại xuất như trong phim."
+
+msgctxt "#67223"
+msgid "Hades raises what is above {0}. The rest goes out as in the film."
+msgstr "Hades nâng những gì trên {0}. Phần còn lại xuất như trong phim."
+
+msgctxt "#67224"
+msgid "Hades raises some of the light and lowers some."
+msgstr "Hades nâng một phần ánh sáng và hạ một phần."
+
+msgctxt "#67225"
+msgid "Dolby Vision: your TV adapts the light. This is the film, as it is sent to it."
+msgstr "Dolby Vision: TV của bạn điều chỉnh ánh sáng. Đây là phim, đúng như được gửi tới TV."
+
+msgctxt "#67226"
+msgid "This is the light that goes out. That of the film cannot be measured in this video."
+msgstr "Đây là ánh sáng xuất ra. Không đo được ánh sáng của phim trong video này."
+
+msgctxt "#67227"
+msgid "The whole film, as far as you have seen it"
+msgstr "Cả phim, tính đến chỗ bạn đã xem"
+
+msgctxt "#67228"
+msgid "not seen yet"
+msgstr "chưa xem"
+
+msgctxt "#67229"
+msgid "Shadows {0} %  ·  Midtones {1} %  ·  Highlights {2} %"
+msgstr "Vùng tối {0} %  ·  Tông trung {1} %  ·  Vùng sáng {2} %"
+
+msgctxt "#67230"
+msgid "Shadows below {0}, highlights above {1}"
+msgstr "Vùng tối dưới {0}, vùng sáng trên {1}"
+
+msgctxt "#67231"
+msgid "Each point is a colour of the picture. A screen can show those inside its triangle."
+msgstr "Mỗi điểm là một màu của hình. Màn hình hiển thị được những màu nằm trong tam giác của nó."
+
+msgctxt "#67232"
+msgid "Inside {0}: {1} %"
+msgstr "Trong {0}: {1} %"
+
+msgctxt "#67233"
+msgid "Left, right: view  ·  Up, down: size  ·  OK: mark the limits  ·  Back: close"
+msgstr "Trái, phải: chế độ xem  ·  Lên, xuống: cỡ  ·  OK: đánh dấu giới hạn  ·  Quay lại: đóng"
+
+msgctxt "#67234"
+msgid "without the profile: {0}"
+msgstr "không có hồ sơ: {0}"
+
+msgctxt "#67235"
+msgid "It goes out as in the film. Your TV adapts by itself what is above {0}."
+msgstr "Xuất như trong phim. TV của bạn tự điều chỉnh những gì trên {0}."
+
+msgctxt "#67236"
+msgid "95, 99 and 99.9 % of the picture below:"
+msgstr "95, 99 và 99.9 % hình ảnh nằm dưới:"
+
+msgctxt "#67237"
+msgid "Scene with L3 applied"
+msgstr "Cảnh đã áp dụng L3"
+
+msgctxt "#67238"
+msgid "Red"
+msgstr "Đỏ"
+
+msgctxt "#67239"
+msgid "Green"
+msgstr "Lục"
+
+msgctxt "#67240"
+msgid "Blue"
+msgstr "Lam"
+
+msgctxt "#67241"
+msgid "Analyser: corner when small"
+msgstr "Bộ phân tích: góc khi thu nhỏ"
+
+msgctxt "#67242"
+msgid "Where the video analyser goes when it is small. The key \"down\" moves it to the next corner too."
+msgstr "Bộ phân tích video nằm ở đâu khi thu nhỏ. Phím \"xuống\" cũng chuyển nó sang góc tiếp theo."
+
+msgctxt "#67243"
+msgid "Analyser: scale of the light"
+msgstr "Bộ phân tích: thang ánh sáng"
+
+msgctxt "#67244"
+msgid "How far the graphs of the video analyser go. As the scene: up to what the scene has, so that a dark one is seen large too; it grows at once and shrinks slowly. Always whole: up to 10,000 nits, to compare one scene with another. An SDR video always goes from 0 to 100 %."
+msgstr "Đồ thị của bộ phân tích video kéo đến đâu. Theo cảnh: đến mức cảnh có, để cảnh tối cũng được thấy lớn; thang tăng ngay và thu lại chậm. Luôn đầy đủ: đến 10,000 nit, để so cảnh này với cảnh khác. Video SDR luôn đi từ 0 đến 100 %."
+
+msgctxt "#67245"
+msgid "As the scene"
+msgstr "Theo cảnh"
+
+msgctxt "#67246"
+msgid "Always whole"
+msgstr "Luôn đầy đủ"
+
+msgctxt "#67247"
+msgid "100 % of your screen"
+msgstr "100 % màn hình của bạn"
+
+msgctxt "#67248"
+msgid "Sent to your TV"
+msgstr "Gửi tới TV của bạn"
+
+msgctxt "#67249"
+msgid "Shows, over the video that plays, the light of the film and that of your screen: where each brightness goes, how it is spread over the picture, its colours and how the light of the whole film has been so far. Left and right change the view, up and down the size, OK marks where the picture is at a limit, and Back closes it. It is opened with Shift+V on a keyboard, with its button in the bar of the video in Estuary and LibreELEC Hades, or from the player information (key O), which offers it even with this off. It never changes the picture nor the Dolby Vision signal, and it stops by itself where it would cost frames. Closed, it does nothing."
+msgstr "Hiện đè lên video đang phát ánh sáng của phim và của màn hình bạn: mỗi độ sáng đi về đâu, phân bố thế nào trên hình, các màu của nó và ánh sáng của cả phim cho đến lúc này. Trái và phải đổi chế độ xem, lên và xuống đổi cỡ, OK đánh dấu chỗ hình chạm giới hạn, còn Quay lại đóng nó. Mở bằng Shift+V trên bàn phím, bằng nút của nó trên thanh video trong Estuary và LibreELEC Hades, hoặc từ thông tin trình phát (phím O), nơi có đề nghị mở ngay cả khi mục này tắt. Nó không bao giờ thay đổi hình ảnh hay tín hiệu Dolby Vision, và tự ngừng ở nơi sẽ làm mất khung hình. Khi đóng, nó không làm gì."
+
+msgctxt "#67250"
+msgid "Hades lowers some of the light."
+msgstr "Hades hạ một phần ánh sáng."
+
+msgctxt "#67251"
+msgid "Hades raises some of the light."
+msgstr "Hades nâng một phần ánh sáng."
+
+msgctxt "#67280"
+msgid "Measure your display with a colour meter, correct it with a 3D LUT or by hand, see test patterns, adjust films to your taste, and tell Hades the shape of your screen."
+msgstr "Đo màn hình bằng máy đo màu, sửa bằng 3D LUT hoặc bằng tay, xem mẫu thử, chỉnh phim theo ý bạn, và cho Hades biết tỷ lệ màn hình của bạn."
+
+msgctxt "#67281"
+msgid "What this meter corrects"
+msgstr "Máy đo này sửa được gì"
+
+msgctxt "#67282"
+msgid "It sees whether all the greys have the same tint, and how bright each one is: that is what it corrects. Which white and which colours your display has, it cannot say: the white hardly changes, and the colours stay as they are."
+msgstr "Nó thấy được mọi mức xám có cùng sắc thái không, và mỗi mức sáng bao nhiêu: đó là thứ nó sửa. Màn hình của bạn có màu trắng nào và những màu nào thì nó không nói được: màu trắng hầu như không đổi, và các màu giữ nguyên."
+
+msgctxt "#67283"
+msgid "With a correction file (.ccmx) made for this meter and a display like yours, it corrects all of it. You can give it to Hades from its page in a browser."
+msgstr "Có tệp hiệu chỉnh (.ccmx) làm cho máy đo này và màn hình giống của bạn thì nó sửa được tất cả. Bạn có thể đưa tệp cho Hades từ trang của nó trên trình duyệt."
+
+msgctxt "#67284"
+msgid "It corrects greys and brightness, and takes longer than others."
+msgstr "Nó sửa thang xám và độ sáng, và đo lâu hơn máy khác."
+
+msgctxt "#67285"
+msgid "Writes down the brightness and the black of your display. It corrects nothing."
+msgstr "Ghi lại độ sáng và màu đen của màn hình. Không sửa gì cả."
+
+msgctxt "#67286"
+msgid "The greys take the tint of your display's white, and shadows and lights go where they should."
+msgstr "Các mức xám mang sắc thái của màu trắng màn hình, vùng tối và vùng sáng về đúng chỗ."
+
+msgctxt "#67287"
+msgid "Against your display's own white. Its colours are not corrected."
+msgstr "So với màu trắng của chính màn hình. Màu của nó không được sửa."
+
+msgctxt "#67288"
+msgid "That file does not go with this meter. Choose another one, or go on without it."
+msgstr "Tệp đó không hợp với máy đo này. Hãy chọn tệp khác, hoặc tiếp tục không dùng tệp."
+
+msgctxt "#67289"
+msgid "You can go on: two minutes, first with a black screen."
+msgstr "Bạn có thể tiếp tục: hai phút, trước hết với màn hình đen."
+
+msgctxt "#67401"
+msgid "Light of this scene"
+msgstr "Ánh sáng của cảnh này"
+
+msgctxt "#67403"
+msgid "Dropped / skipped, in all"
+msgstr "Đã rớt / bỏ qua, tổng cộng"
+
+msgctxt "#67404"
+msgid "See every value (L1 to L255, RPU)"
+msgstr "Xem mọi giá trị (L1 đến L255, RPU)"
+
+msgctxt "#67407"
+msgid "Your sound"
+msgstr "Âm thanh của bạn"
+
+msgctxt "#67408"
+msgid ", as far as it has played"
+msgstr ", tính đến chỗ đã phát"
+
+msgctxt "#67409"
+msgid "Pictures lost"
+msgstr "Khung hình bị mất"
+
+msgctxt "#67410"
+msgid "Ceiling"
+msgstr "Trần"
+
+msgctxt "#67411"
+msgid "equalizer"
+msgstr "bộ chỉnh âm"
+
+msgctxt "#67412"
+msgid "room correction"
+msgstr "hiệu chỉnh phòng"
+
+msgctxt "#67413"
+msgid "speakers set by hand"
+msgstr "loa chỉnh tay"
+
+msgctxt "#67414"
+msgid "volume {0:s}"
+msgstr "âm lượng {0:s}"
+
+msgctxt "#67415"
+msgid "centre {0:s}"
+msgstr "loa giữa {0:s}"
+
+msgctxt "#67416"
+msgid "centre not at the track's level"
+msgstr "loa giữa không ở mức của bản nhạc"
+
+msgctxt "#67417"
+msgid "compression {0:s}"
+msgstr "nén {0:s}"
+
+msgctxt "#67418"
+msgid "LFE added at {0:s}"
+msgstr "thêm LFE ở {0:s}"
+
+msgctxt "#67419"
+msgid "stereo on every speaker"
+msgstr "stereo trên mọi loa"
+
+msgctxt "#67420"
+msgid "dialogue at 0 dB"
+msgstr "lời thoại ở 0 dB"
+
+msgctxt "#67421"
+msgid "sound {0:s} s later"
+msgstr "âm thanh trễ {0:s} giây"
+
+msgctxt "#67422"
+msgid "sound {0:s} s earlier"
+msgstr "âm thanh sớm {0:s} giây"
+
+msgctxt "#67423"
+msgid "Draws the light of a Dolby Vision film on the Dolby Vision page of the player information (key O): the brightest frame and the average light of each moment, from the metadata of every frame. A film on a disk of this device is drawn whole: it is read once in the background, at the lowest priority and at a bounded rate, and the result is kept for the next time. One from your network or from the internet is drawn as it plays, and nothing more is read for it."
+msgstr "Vẽ ánh sáng của phim Dolby Vision trên trang Dolby Vision của thông tin trình phát (phím O): khung hình sáng nhất và độ sáng trung bình ở mỗi thời điểm, từ siêu dữ liệu của từng khung. Phim trên ổ đĩa của thiết bị này được vẽ trọn vẹn: nó được đọc một lần ở chế độ nền, với ưu tiên thấp nhất và tốc độ giới hạn, và kết quả được giữ cho lần sau. Phim từ mạng của bạn hoặc từ internet được vẽ trong khi phát, và không đọc thêm gì cho việc đó."

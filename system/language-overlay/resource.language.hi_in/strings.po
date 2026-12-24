@@ -3371,6 +3371,18 @@ msgctxt "#13483"
 msgid "8 bit"
 msgstr "8 बिट"
 
+msgctxt "#13484"
+msgid "Choose playlist ..."
+msgstr "प्लेलिस्ट चुनें ..."
+
+msgctxt "#13485"
+msgid "and Save"
+msgstr "और सहेजें"
+
+msgctxt "#13486"
+msgid "and Play"
+msgstr "और चलाएँ"
+
 msgctxt "#13505"
 msgid "Resample quality"
 msgstr "रीसैंपल गुणवत्ता"
@@ -15287,6 +15299,34 @@ msgctxt "#40051"
 msgid "This playlist is still in use by another movie version and could not be reassigned."
 msgstr "यह प्लेलिस्ट अब भी किसी अन्य फ़िल्म संस्करण द्वारा उपयोग में है और दोबारा सौंपी नहीं जा सकी।"
 
+msgctxt "#40052"
+msgid "Assign a playlist to this extra?"
+msgstr "इस अतिरिक्त सामग्री को प्लेलिस्ट दें?"
+
+msgctxt "#40053"
+msgid "Add an extra from this disc?"
+msgstr "इस डिस्क से कोई अतिरिक्त सामग्री जोड़ें?"
+
+msgctxt "#40054"
+msgid "Choose a playlist from this disc?"
+msgstr "इस डिस्क से कोई प्लेलिस्ट चुनें?"
+
+msgctxt "#40055"
+msgid "This playlist already belongs to this movie."
+msgstr "यह प्लेलिस्ट पहले से इसी फ़िल्म की है।"
+
+msgctxt "#40056"
+msgid "The selected playlist is already assigned to another extra. Reassign it?"
+msgstr "चुनी गई प्लेलिस्ट पहले से किसी और अतिरिक्त सामग्री को दी गई है। उसे फिर से सौंपें?"
+
+msgctxt "#40057"
+msgid "Manage extras"
+msgstr "एक्स्ट्रा प्रबंधित करें"
+
+msgctxt "#40058"
+msgid "Add another extra from this disc?"
+msgstr "इस डिस्क से एक और अतिरिक्त सामग्री जोड़ें?"
+
 msgctxt "#40202"
 msgid "Ignore different video versions on scan"
 msgstr "स्कैन के समय अलग वीडियो संस्करण अनदेखा करें"
@@ -15474,6 +15514,78 @@ msgstr "40वीं वर्षगाँठ संस्करण"
 msgctxt "#40436"
 msgid "50th Anniversary Edition"
 msgstr "50वीं वर्षगाँठ संस्करण"
+
+msgctxt "#40500"
+msgid "Deleted scenes"
+msgstr "हटाए गए दृश्य"
+
+msgctxt "#40501"
+msgid "Music videos"
+msgstr "संगीत वीडियो"
+
+msgctxt "#40502"
+msgid "Sing-alongs"
+msgstr "साथ गाने वाले गीत"
+
+msgctxt "#40503"
+msgid "Trailers"
+msgstr "ट्रेलर"
+
+msgctxt "#40504"
+msgid "Commercials"
+msgstr "विज्ञापन"
+
+msgctxt "#40505"
+msgid "Promos"
+msgstr "प्रोमो"
+
+msgctxt "#40506"
+msgid "Behind the scenes"
+msgstr "पर्दे के पीछे"
+
+msgctxt "#40507"
+msgid "Cast"
+msgstr "कलाकार"
+
+msgctxt "#40508"
+msgid "Play all"
+msgstr "सब चलाएं"
+
+msgctxt "#40700"
+msgid "Deleted scene: {0:s}"
+msgstr "हटाया गया दृश्य: {0:s}"
+
+msgctxt "#40701"
+msgid "Music video: {0:s}"
+msgstr "म्यूज़िक वीडियो: {0:s}"
+
+msgctxt "#40702"
+msgid "Sing-along: {0:s}"
+msgstr "साथ गाने वाला गीत: {0:s}"
+
+msgctxt "#40703"
+msgid "Trailer: {0:s}"
+msgstr "ट्रेलर: {0:s}"
+
+msgctxt "#40704"
+msgid "Commercial: {0:s}"
+msgstr "विज्ञापन: {0:s}"
+
+msgctxt "#40705"
+msgid "Promo: {0:s}"
+msgstr "प्रोमो: {0:s}"
+
+msgctxt "#40706"
+msgid "Behind the scenes: {0:s}"
+msgstr "पर्दे के पीछे: {0:s}"
+
+msgctxt "#40707"
+msgid "Cast: {0:s}"
+msgstr "कलाकार: {0:s}"
+
+msgctxt "#40708"
+msgid "{0:s} (play all)"
+msgstr "{0:s} (सब चलाएं)"
 
 msgctxt "#40801"
 msgid "Confirm file deletion"
@@ -15702,6 +15814,106 @@ msgstr "इस वीडियो में दोनों एक ही चि
 msgctxt "#65938"
 msgid "The video is as it was before."
 msgstr "वीडियो पहले जैसा है।"
+
+msgctxt "#66000"
+msgid "Show on Home"
+msgstr "होम पर दिखाएँ"
+
+msgctxt "#66001"
+msgid "Remove from Home"
+msgstr "होम से हटाएँ"
+
+msgctxt "#66002"
+msgid "Use in Hades search"
+msgstr "Hades खोज में उपयोग करें"
+
+msgctxt "#66003"
+msgid "Stop using in Hades search"
+msgstr "Hades खोज में उपयोग बंद करें"
+
+msgctxt "#66004"
+msgid "Use this folder"
+msgstr "इस फ़ोल्डर का उपयोग करें"
+
+msgctxt "#66005"
+msgid "Show a folder of an add-on on Home"
+msgstr "होम पर किसी ऐड-ऑन का फ़ोल्डर दिखाएँ"
+
+msgctxt "#66006"
+msgid "Use an add-on in Hades search"
+msgstr "Hades खोज में कोई ऐड-ऑन उपयोग करें"
+
+msgctxt "#66007"
+msgid "Row of titles"
+msgstr "शीर्षकों की पंक्ति"
+
+msgctxt "#66008"
+msgid "Shortcut"
+msgstr "शॉर्टकट"
+
+msgctxt "#66009"
+msgid "The add-on is taking longer than usual"
+msgstr "ऐड-ऑन सामान्य से ज़्यादा समय ले रहा है"
+
+msgctxt "#66010"
+msgid "The add-on did not answer"
+msgstr "ऐड-ऑन ने जवाब नहीं दिया"
+
+msgctxt "#66011"
+msgid "There is nothing here now"
+msgstr "अभी यहाँ कुछ नहीं है"
+
+msgctxt "#66012"
+msgid "Removed"
+msgstr "हटा दिया गया"
+
+msgctxt "#66013"
+msgid "Search in the add-on"
+msgstr "ऐड-ऑन में खोजें"
+
+msgctxt "#66014"
+msgid "See all"
+msgstr "सब देखें"
+
+msgctxt "#66015"
+msgid "Try again"
+msgstr "फिर कोशिश करें"
+
+msgctxt "#66016"
+msgid "The first search opens in the add-on. The next ones show their results here."
+msgstr "पहली खोज ऐड-ऑन में खुलती है। अगली खोजों के परिणाम यहीं दिखते हैं।"
+
+msgctxt "#66017"
+msgid "This folder has no search box. It only opens."
+msgstr "इस फ़ोल्डर में खोज बॉक्स नहीं है। यह केवल खुलता है।"
+
+msgctxt "#66018"
+msgid "This folder asks what to search. Add it to Hades search instead."
+msgstr "यह फ़ोल्डर पूछता है कि क्या खोजना है। इसे इसके बजाय Hades खोज में जोड़ें।"
+
+msgctxt "#66019"
+msgid "Choose the entry that asks what to search"
+msgstr "वह प्रविष्टि चुनें जो पूछती है कि क्या खोजना है"
+
+msgctxt "#66020"
+msgid "It could not be saved"
+msgstr "इसे सहेजा नहीं जा सका"
+
+msgctxt "#66021"
+msgid "Added to Home"
+msgstr "होम में जोड़ा गया"
+
+msgctxt "#66022"
+msgid "Added to Hades search"
+msgstr "Hades खोज में जोड़ा गया"
+
+msgctxt "#66050"
+msgid "Play the clip of moving photos"
+msgstr "चलती फ़ोटो की क्लिप चलाएँ"
+
+msgctxt "#66051"
+msgid "Many phones save a clip of a few seconds with a photo (Live Photo, Motion Photo). When you look at your photos one by one, the clip plays once, with its sound. A slideshow shows the photo only. When disabled, the clip never plays, and the video of a Live Photo is listed beside its photo."
+msgstr "कई फ़ोन फ़ोटो के साथ कुछ सेकंड की एक क्लिप सहेजते हैं (Live Photo, Motion Photo)। जब आप अपनी फ़ोटो एक-एक करके देखते हैं, तो क्लिप अपनी आवाज़ के साथ एक बार चलती है। स्लाइडशो में केवल फ़ोटो दिखती है। बंद होने पर क्लिप कभी नहीं चलती, और Live Photo का वीडियो उसकी फ़ोटो के साथ सूची में दिखता है।"
 
 msgctxt "#66100"
 msgid "This device"
@@ -15983,6 +16195,3006 @@ msgctxt "#66262"
 msgid "Which system? Hades stays in {0} s"
 msgstr "कौन-सा सिस्टम? Hades {0} से में बना रहेगा"
 
+msgctxt "#66300"
+msgid "Hades in your browser"
+msgstr "आपके ब्राउज़र में Hades"
+
+msgctxt "#66301"
+msgid "Controls this TV from a phone, a tablet or a computer with its browser, without installing anything. Nobody gets in until you let them in here. While it is on, this system answers on port 8420 of your home network; while it is off, nothing does. With the firewall set to Public, no phone can reach it."
+msgstr "फ़ोन, टैबलेट या कंप्यूटर के ब्राउज़र से इस टीवी को नियंत्रित करता है, कुछ भी इंस्टॉल किए बिना। जब तक आप यहाँ से अंदर न आने दें, कोई अंदर नहीं आ सकता। चालू रहने पर यह सिस्टम आपके घर के नेटवर्क के पोर्ट 8420 पर जवाब देता है; बंद रहने पर कुछ भी जवाब नहीं देता। फ़ायरवॉल सार्वजनिक पर सेट हो तो कोई फ़ोन इस तक नहीं पहुँच सकता।"
+
+msgctxt "#66302"
+msgid "Let a phone in"
+msgstr "किसी फ़ोन को अंदर आने दें"
+
+msgctxt "#66303"
+msgid "Shows a code for the phone's camera, and then asks here what that phone may do. You can take the permission away at any time."
+msgstr "फ़ोन के कैमरे के लिए एक कोड दिखाता है, और फिर यहाँ पूछता है कि वह फ़ोन क्या कर सकता है। आप कभी भी अनुमति वापस ले सकते हैं।"
+
+msgctxt "#66304"
+msgid "Phones that can control this TV"
+msgstr "इस टीवी को नियंत्रित कर सकने वाले फ़ोन"
+
+msgctxt "#66305"
+msgid "What each phone may do, its name and when it was last used. One that you remove can do nothing from that moment."
+msgstr "हर फ़ोन क्या कर सकता है, उसका नाम और उसे आख़िरी बार कब उपयोग किया गया। जिसे आप हटा दें वह उसी क्षण से कुछ नहीं कर सकता।"
+
+msgctxt "#66306"
+msgid "Hades in your browser could not be turned on"
+msgstr "आपके ब्राउज़र में Hades चालू नहीं किया जा सका"
+
+msgctxt "#66307"
+msgid "The part of the system that answers phones did not start. Restart the system and try again; the log of Kodi says why."
+msgstr "सिस्टम का वह हिस्सा जो फ़ोन को जवाब देता है, शुरू नहीं हुआ। सिस्टम को रीस्टार्ट करके फिर कोशिश करें; कारण Kodi के लॉग में लिखा है।"
+
+msgctxt "#66308"
+msgid "Point the camera of your phone at the code"
+msgstr "अपने फ़ोन का कैमरा कोड की ओर करें"
+
+msgctxt "#66309"
+msgid "Or write this address in its browser:"
+msgstr "या उसके ब्राउज़र में यह पता लिखें:"
+
+msgctxt "#66310"
+msgid "Time left:"
+msgstr "बचा हुआ समय:"
+
+msgctxt "#66311"
+msgid "This PC has no network. Connect it to the one of your phone first."
+msgstr "इस PC में कोई नेटवर्क नहीं है। पहले इसे अपने फ़ोन वाले नेटवर्क से जोड़ें।"
+
+msgctxt "#66312"
+msgid "Guest"
+msgstr "मेहमान"
+
+msgctxt "#66313"
+msgid "Remote control"
+msgstr "रिमोट कंट्रोल"
+
+msgctxt "#66314"
+msgid "Picture and sound"
+msgstr "तस्वीर और आवाज़"
+
+msgctxt "#66315"
+msgid "Administer"
+msgstr "प्रबंधन"
+
+msgctxt "#66316"
+msgid "Only for today. Sees what is playing, pauses it, changes the volume and proposes a film."
+msgstr "केवल आज के लिए। देख सकता है कि क्या चल रहा है, उसे रोक सकता है, वॉल्यूम बदल सकता है और कोई फ़िल्म सुझा सकता है।"
+
+msgctxt "#66317"
+msgid "Uses the whole TV: moves around it, plays, searches and writes. It does not get into the settings or set up add-ons."
+msgstr "पूरे टीवी का उपयोग करता है: उसमें घूमता है, चलाता है, खोजता है और लिखता है। यह सेटिंग्स में नहीं जाता और ऐड-ऑन सेट नहीं करता।"
+
+msgctxt "#66318"
+msgid "The same as the remote control, and it also adjusts the picture and the sound."
+msgstr "रिमोट कंट्रोल जैसा ही, और यह तस्वीर और आवाज़ भी समायोजित करता है।"
+
+msgctxt "#66319"
+msgid "All of it, and also the settings, the add-ons and the files. Only for your own phone."
+msgstr "सब कुछ, और सेटिंग्स, ऐड-ऑन और फ़ाइलें भी। केवल आपके अपने फ़ोन के लिए।"
+
+msgctxt "#66320"
+msgid "{0:s} wants to control this TV"
+msgstr "{0:s} इस टीवी को नियंत्रित करना चाहता है"
+
+msgctxt "#66321"
+msgid "A phone"
+msgstr "एक फ़ोन"
+
+msgctxt "#66322"
+msgid "The phone has to show this same number. If it does not, say no."
+msgstr "फ़ोन पर यही संख्या दिखनी चाहिए। अगर न दिखे, तो मना कर दें।"
+
+msgctxt "#66323"
+msgid "No, do not let it in"
+msgstr "नहीं, अंदर न आने दें"
+
+msgctxt "#66324"
+msgid "{0:s} can now control this TV"
+msgstr "{0:s} अब इस टीवी को नियंत्रित कर सकता है"
+
+msgctxt "#66325"
+msgid "To change what it may do, or to take it away: Settings > Services > Control > Phones that can control this TV"
+msgstr "यह क्या कर सकता है इसे बदलने के लिए, या अनुमति वापस लेने के लिए: सेटिंग्स > सेवाएँ > नियंत्रण > इस टीवी को नियंत्रित कर सकने वाले फ़ोन"
+
+msgctxt "#66326"
+msgid "No phone got in: the time ran out, or the phone went away"
+msgstr "कोई फ़ोन अंदर नहीं आया: समय समाप्त हो गया, या फ़ोन चला गया"
+
+msgctxt "#66327"
+msgid "Another code"
+msgstr "दूसरा कोड"
+
+msgctxt "#66328"
+msgid "This phone wrote the address instead of reading the code: compare the number well."
+msgstr "इस फ़ोन ने कोड पढ़ने के बजाय पता लिखा: संख्या ध्यान से मिलाएँ।"
+
+msgctxt "#66329"
+msgid "No phone can control this TV yet"
+msgstr "अभी कोई फ़ोन इस टीवी को नियंत्रित नहीं कर सकता"
+
+msgctxt "#66330"
+msgid "What it may do"
+msgstr "यह क्या कर सकता है"
+
+msgctxt "#66332"
+msgid "Remove this phone"
+msgstr "इस फ़ोन को हटाएँ"
+
+msgctxt "#66333"
+msgid "Remove all of them"
+msgstr "सभी को हटाएँ"
+
+msgctxt "#66334"
+msgid "last used {0:s}"
+msgstr "आख़िरी उपयोग {0:s}"
+
+msgctxt "#66336"
+msgid "until {0:s}"
+msgstr "{0:s} तक"
+
+msgctxt "#66337"
+msgid "It can do nothing until you let it in again"
+msgstr "जब तक आप इसे फिर अंदर न आने दें, यह कुछ नहीं कर सकता"
+
+msgctxt "#66338"
+msgid "None of them will be able to control this TV until you let them in again."
+msgstr "जब तक आप उन्हें फिर अंदर न आने दें, उनमें से कोई भी इस टीवी को नियंत्रित नहीं कर सकेगा।"
+
+msgctxt "#66339"
+msgid "Nothing changes, and that phone cannot do anything."
+msgstr "कुछ नहीं बदलता, और वह फ़ोन कुछ नहीं कर सकता।"
+
+msgctxt "#66340"
+msgid "This phone may not install or set up add-ons"
+msgstr "यह फ़ोन ऐड-ऑन इंस्टॉल या सेट नहीं कर सकता"
+
+msgctxt "#66341"
+msgid "That permission can only be given on the TV, with its remote control"
+msgstr "वह अनुमति केवल टीवी पर, उसके रिमोट कंट्रोल से दी जा सकती है"
+
+msgctxt "#66342"
+msgid "Does the picture look right?"
+msgstr "क्या तस्वीर ठीक दिख रही है?"
+
+msgctxt "#66343"
+msgid "If nobody says so in 15 seconds, it goes back to how it was."
+msgstr "अगर 15 सेकंड में कोई न बताए, तो यह पहले जैसी हो जाती है।"
+
+msgctxt "#66344"
+msgid "It looks right"
+msgstr "ठीक दिख रही है"
+
+msgctxt "#66345"
+msgid "Go back"
+msgstr "वापस जाएँ"
+
+msgctxt "#66346"
+msgid "The PC goes to sleep in a minute. To keep watching, press any key of the remote control."
+msgstr "PC एक मिनट में स्लीप में जाएगा। देखते रहने के लिए रिमोट कंट्रोल का कोई भी बटन दबाएँ।"
+
+msgctxt "#66347"
+msgid "It stays on"
+msgstr "यह चालू रहेगा"
+
+msgctxt "#66348"
+msgid "Continue watching"
+msgstr "देखना जारी रखें"
+
+msgctxt "#66349"
+msgid "{0:s} proposes"
+msgstr "{0:s} का सुझाव"
+
+msgctxt "#66350"
+msgid "Being tried from Hades in your browser"
+msgstr "आपके ब्राउज़र में Hades से आज़माया जा रहा है"
+
+msgctxt "#66351"
+msgid "{1:s} asks that {0:s} may administer this TV: the settings, the add-ons and the files too. Do you allow it?"
+msgstr "{1:s} चाहता है कि {0:s} इस टीवी का प्रबंधन कर सके: सेटिंग्स, ऐड-ऑन और फ़ाइलें भी। क्या आप इसकी अनुमति देते हैं?"
+
+msgctxt "#66352"
+msgid "{0:s} asks to install LibreELEC Hades {1:s}. It is downloaded, and then the PC restarts. Install it now?"
+msgstr "{0:s} LibreELEC Hades {1:s} इंस्टॉल करने को कह रहा है। वह डाउनलोड होगा, और फिर PC रीस्टार्ट होगा। अभी इंस्टॉल करें?"
+
+msgctxt "#66353"
+msgid "{0:s} asks for a key for home automation, {1:s}. Whoever has it can do the few things chosen on that phone, and nothing else. Do you allow it?"
+msgstr "{0:s} होम ऑटोमेशन के लिए एक कुंजी माँग रहा है, {1:s}। जिसके पास वह होगी, वह उस फ़ोन पर चुनी गई कुछ चीज़ें कर सकेगा, और कुछ नहीं। क्या आप इसकी अनुमति देते हैं?"
+
+msgctxt "#66354"
+msgid "{0:s} is on"
+msgstr "{0:s} चालू है"
+
+msgctxt "#66355"
+msgid "A key for home automation"
+msgstr "होम ऑटोमेशन के लिए एक कुंजी"
+
+msgctxt "#66356"
+msgid "Remove {0:s}? What uses it will not be able to do anything on this TV."
+msgstr "{0:s} हटाएँ? जो उसका उपयोग करता है वह इस टीवी पर कुछ नहीं कर सकेगा।"
+
+msgctxt "#66357"
+msgid "They can do nothing until you let them in again"
+msgstr "जब तक आप उन्हें फिर अंदर न आने दें, वे कुछ नहीं कर सकते"
+
+msgctxt "#66358"
+msgid "Picture mode"
+msgstr "पिक्चर मोड"
+
+msgctxt "#66359"
+msgid "Light output"
+msgstr "प्रकाश आउटपुट"
+
+msgctxt "#66360"
+msgid "Laser power, by number"
+msgstr "लेज़र पावर, संख्या से"
+
+msgctxt "#66361"
+msgid "Dynamic light control"
+msgstr "डायनामिक लाइट कंट्रोल"
+
+msgctxt "#66362"
+msgid "Automatic aperture"
+msgstr "स्वचालित अपर्चर"
+
+msgctxt "#66363"
+msgid "Deep Black"
+msgstr "Deep Black"
+
+msgctxt "#66364"
+msgid "Clear Black"
+msgstr "Clear Black"
+
+msgctxt "#66365"
+msgid "Gamma"
+msgstr "गामा"
+
+msgctxt "#66366"
+msgid "Gamma correction"
+msgstr "गामा सुधार"
+
+msgctxt "#66367"
+msgid "Colour temperature"
+msgstr "रंग तापमान"
+
+msgctxt "#66368"
+msgid "Colour profile"
+msgstr "रंग प्रोफ़ाइल"
+
+msgctxt "#66369"
+msgid "HDR level"
+msgstr "HDR स्तर"
+
+msgctxt "#66370"
+msgid "HDR processing"
+msgstr "HDR प्रोसेसिंग"
+
+msgctxt "#66371"
+msgid "Type of content"
+msgstr "सामग्री का प्रकार"
+
+msgctxt "#66372"
+msgid "Auto Tone Mapping"
+msgstr "Auto Tone Mapping"
+
+msgctxt "#66373"
+msgid "Theater Optimizer"
+msgstr "Theater Optimizer"
+
+msgctxt "#66374"
+msgid "Theater Optimizer, level"
+msgstr "Theater Optimizer, स्तर"
+
+msgctxt "#66375"
+msgid "e-shift (more pixels)"
+msgstr "e-shift (ज़्यादा पिक्सेल)"
+
+msgctxt "#66376"
+msgid "Graphic Mode"
+msgstr "ग्राफ़िक मोड"
+
+msgctxt "#66377"
+msgid "Clear Motion Drive"
+msgstr "Clear Motion Drive"
+
+msgctxt "#66378"
+msgid "Low latency"
+msgstr "कम विलंबता"
+
+msgctxt "#66379"
+msgid "Input level"
+msgstr "इनपुट स्तर"
+
+msgctxt "#66380"
+msgid "Mask the edges"
+msgstr "किनारे ढकें"
+
+msgctxt "#66381"
+msgid "Anamorphic mode"
+msgstr "एनामॉर्फ़िक मोड"
+
+msgctxt "#66382"
+msgid "Lens lock"
+msgstr "लेंस लॉक"
+
+msgctxt "#66383"
+msgid "Lens test pattern"
+msgstr "लेंस टेस्ट पैटर्न"
+
+msgctxt "#66384"
+msgid "Hours of its light"
+msgstr "रोशनी के घंटे"
+
+msgctxt "#66385"
+msgid "Position of the aperture"
+msgstr "अपर्चर की स्थिति"
+
+msgctxt "#66386"
+msgid "On"
+msgstr "चालू"
+
+msgctxt "#66387"
+msgid "Low"
+msgstr "कम"
+
+msgctxt "#66388"
+msgid "Medium"
+msgstr "मध्यम"
+
+msgctxt "#66389"
+msgid "High"
+msgstr "ज़्यादा"
+
+msgctxt "#66390"
+msgid "Normal"
+msgstr "सामान्य"
+
+msgctxt "#66391"
+msgid "Automatic"
+msgstr "स्वचालित"
+
+msgctxt "#66392"
+msgid "Balanced"
+msgstr "संतुलित"
+
+msgctxt "#66393"
+msgid "Standard"
+msgstr "मानक"
+
+msgctxt "#66394"
+msgid "Fixed"
+msgstr "निश्चित"
+
+msgctxt "#66395"
+msgid "Frame by frame"
+msgstr "हर फ़्रेम के अनुसार"
+
+msgctxt "#66396"
+msgid "Scene by scene"
+msgstr "हर दृश्य के अनुसार"
+
+msgctxt "#66397"
+msgid "Menus"
+msgstr "मेनू"
+
+msgctxt "#66398"
+msgid "This projector does not have that."
+msgstr "इस प्रोजेक्टर में यह सुविधा नहीं है।"
+
+msgctxt "#66399"
+msgid "The lens is locked here. Unlock it first."
+msgstr "यहाँ लेंस लॉक है। पहले उसे अनलॉक करें।"
+
+msgctxt "#66400"
+msgid "The projector is off."
+msgstr "प्रोजेक्टर बंद है।"
+
+msgctxt "#66401"
+msgid "The projector is warming up or cooling down. It takes this once it is done."
+msgstr "प्रोजेक्टर गर्म हो रहा है या ठंडा हो रहा है। वह पूरा होने के बाद यह लेगा।"
+
+msgctxt "#66402"
+msgid "The projector is still busy with what you asked before."
+msgstr "प्रोजेक्टर अभी आपके पिछले अनुरोध में व्यस्त है।"
+
+msgctxt "#66403"
+msgid "The projector did not take it. It may not be available with this picture mode, or somebody has its menu open."
+msgstr "प्रोजेक्टर ने इसे स्वीकार नहीं किया। हो सकता है कि इस पिक्चर मोड में यह उपलब्ध न हो, या किसी ने उसका मेनू खोल रखा हो।"
+
+msgctxt "#66404"
+msgid "The projector did not answer."
+msgstr "प्रोजेक्टर ने जवाब नहीं दिया।"
+
+msgctxt "#66405"
+msgid "Projector controls"
+msgstr "प्रोजेक्टर नियंत्रण"
+
+msgctxt "#66406"
+msgid "Its light, aperture, gamma, colour, lens memories, the hours of its light and the signal that it says it receives, and which of these settings go with each kind of film. Only what your projector answers to is shown. These change the projector itself, not the picture of Hades."
+msgstr "उसकी रोशनी, अपर्चर, गामा, रंग, लेंस मेमोरी, रोशनी के घंटे और वह सिग्नल जो वह बताता है कि उसे मिल रहा है, और इनमें से कौन-सी सेटिंग्स किस तरह की फ़िल्म के साथ जाती हैं। केवल वही दिखता है जिसका आपका प्रोजेक्टर जवाब देता है। ये खुद प्रोजेक्टर को बदलती हैं, Hades की तस्वीर को नहीं।"
+
+msgctxt "#66407"
+msgid "By kind of film"
+msgstr "फ़िल्म के प्रकार के अनुसार"
+
+msgctxt "#66408"
+msgid "Leave it as it is"
+msgstr "जैसा है वैसा छोड़ें"
+
+msgctxt "#66409"
+msgid "Lens memories"
+msgstr "लेंस मेमोरी"
+
+msgctxt "#66410"
+msgid "Turn on the projector"
+msgstr "प्रोजेक्टर चालू करें"
+
+msgctxt "#66411"
+msgid "Turn off the projector"
+msgstr "प्रोजेक्टर बंद करें"
+
+msgctxt "#66412"
+msgid "Turn it off now? It cools down for a while, and can be turned on again once it has."
+msgstr "इसे अभी बंद करें? यह कुछ देर तक ठंडा होता है, और उसके बाद ही फिर चालू किया जा सकता है।"
+
+msgctxt "#66413"
+msgid "Asking the projector..."
+msgstr "प्रोजेक्टर से पूछा जा रहा है..."
+
+msgctxt "#66414"
+msgid "Signal it receives"
+msgstr "मिल रहा सिग्नल"
+
+msgctxt "#66415"
+msgid "Turn off the projector too? Hades did not turn it on. It stays on if you say nothing."
+msgstr "प्रोजेक्टर भी बंद करें? इसे Hades ने चालू नहीं किया था। आप कुछ न कहें तो यह चालू रहेगा।"
+
+msgctxt "#66416"
+msgid "{0} h"
+msgstr "{0} घंटे"
+
+msgctxt "#66417"
+msgid "Its light has {0} hours."
+msgstr "इसकी रोशनी के {0} घंटे हो चुके हैं।"
+
+msgctxt "#66418"
+msgid "Its light has {0} hours, close to the {1} that you entered."
+msgstr "इसकी रोशनी के {0} घंटे हो चुके हैं, आपके दर्ज किए {1} के करीब।"
+
+msgctxt "#66419"
+msgid "Its light has {0} hours: it has reached the {1} that you entered."
+msgstr "इसकी रोशनी के {0} घंटे हो चुके हैं: यह आपके दर्ज किए {1} तक पहुँच गई है।"
+
+msgctxt "#66420"
+msgid "Turn it on with the PC"
+msgstr "PC के साथ इसे चालू करें"
+
+msgctxt "#66421"
+msgid "Turns on the projector when Hades starts, or wakes from sleep. One that is on already is left as it is. The projector must answer to the network in standby: many have a setting for it."
+msgstr "Hades शुरू होने पर, या स्लीप से जागने पर प्रोजेक्टर चालू करता है। जो पहले से चालू हो उसे वैसा ही छोड़ दिया जाता है। प्रोजेक्टर को स्टैंडबाय में नेटवर्क पर जवाब देना चाहिए: कई में इसके लिए एक सेटिंग होती है।"
+
+msgctxt "#66422"
+msgid "Turn it off with the PC"
+msgstr "PC के साथ इसे बंद करें"
+
+msgctxt "#66423"
+msgid "Turns off the projector when you turn off the PC from Hades, or put it to sleep; not when you restart it. If it was not Hades that turned the projector on, it asks at the TV first, and without an answer the projector stays on. The PC waits some seconds for it, and turns off anyway."
+msgstr "जब आप Hades से PC बंद करते हैं या उसे स्लीप में डालते हैं, तब प्रोजेक्टर बंद करता है; रीस्टार्ट करने पर नहीं। अगर प्रोजेक्टर को Hades ने चालू नहीं किया था, तो पहले टीवी पर पूछा जाता है, और जवाब न मिलने पर प्रोजेक्टर चालू रहता है। PC इसके लिए कुछ सेकंड रुकता है, और फिर भी बंद हो जाता है।"
+
+msgctxt "#66424"
+msgid "Notices of the hours of its light"
+msgstr "रोशनी के घंटों की सूचनाएँ"
+
+msgctxt "#66425"
+msgid "Asks the projector for the hours of its lamp or laser now and then, while no video plays, and says so every 500 hours, and near the limit below if you write one."
+msgstr "कभी-कभी, जब कोई वीडियो न चल रहा हो, प्रोजेक्टर से उसके लैंप या लेज़र के घंटे पूछता है, और हर 500 घंटे पर बताता है, तथा नीचे की सीमा के पास भी, अगर आपने कोई लिखी हो।"
+
+msgctxt "#66426"
+msgid "Limit of hours"
+msgstr "घंटों की सीमा"
+
+msgctxt "#66427"
+msgid "The hours at which you want to be told that it is time for a new lamp, as the manual of your projector says. Hades does not know them: enter them here. It tells you 100 hours before, and again when it gets there."
+msgstr "वे घंटे जिन पर आप चाहते हैं कि आपको बताया जाए कि नए लैंप का समय आ गया है, जैसा आपके प्रोजेक्टर की पुस्तिका में लिखा हो। Hades इन्हें नहीं जानता: उन्हें यहाँ दर्ज करें। वह 100 घंटे पहले बताता है, और वहाँ पहुँचने पर फिर से।"
+
+msgctxt "#66428"
+msgid "{0} projector: {1}"
+msgstr "{0} प्रोजेक्टर: {1}"
+
+msgctxt "#66429"
+msgid "It does not say"
+msgstr "वह नहीं बताता"
+
+msgctxt "#66430"
+msgid "{0} (not with this picture mode)"
+msgstr "{0} (इस पिक्चर मोड में नहीं)"
+
+msgctxt "#66431"
+msgid "Light"
+msgstr "रोशनी"
+
+msgctxt "#66432"
+msgid "Picture"
+msgstr "तस्वीर"
+
+msgctxt "#66433"
+msgid "Lens"
+msgstr "लेंस"
+
+msgctxt "#66434"
+msgid "On and off"
+msgstr "चालू और बंद"
+
+msgctxt "#66435"
+msgid "Change it with the shape of the film"
+msgstr "फ़िल्म के आकार के साथ इसे बदलें"
+
+msgctxt "#66436"
+msgid "Hades sets the lens memory that you chose for each shape in Settings > System > Projector."
+msgstr "Hades वह लेंस मेमोरी सेट करता है जो आपने हर आकार के लिए सेटिंग्स > सिस्टम > प्रोजेक्टर में चुनी है।"
+
+msgctxt "#66437"
+msgid "Move it by hand"
+msgstr "इसे हाथ से हिलाएँ"
+
+msgctxt "#66438"
+msgid "Locked until you turn this on, so that nobody moves the lens by accident. It locks itself again two minutes after the last step."
+msgstr "आपके इसे चालू करने तक लॉक है, ताकि कोई गलती से लेंस न हिला दे। आख़िरी कदम के दो मिनट बाद यह फिर खुद लॉक हो जाता है।"
+
+msgctxt "#66439"
+msgid "A film is playing, and the picture will move on the screen. Your lens memories stay as they are until you save them in the projector. Unlock the lens?"
+msgstr "एक फ़िल्म चल रही है, और स्क्रीन पर तस्वीर खिसकेगी। आपकी लेंस मेमोरी तब तक वैसी ही रहती हैं जब तक आप उन्हें प्रोजेक्टर में सहेज न दें। लेंस अनलॉक करें?"
+
+msgctxt "#66440"
+msgid "Focus"
+msgstr "फ़ोकस"
+
+msgctxt "#66441"
+msgid "Nearer or farther"
+msgstr "पास या दूर"
+
+msgctxt "#66442"
+msgid "Size of the picture"
+msgstr "तस्वीर का आकार"
+
+msgctxt "#66443"
+msgid "Smaller or larger"
+msgstr "छोटा या बड़ा"
+
+msgctxt "#66444"
+msgid "Vertical position"
+msgstr "लंबवत स्थिति"
+
+msgctxt "#66445"
+msgid "Down or up"
+msgstr "नीचे या ऊपर"
+
+msgctxt "#66446"
+msgid "Horizontal position"
+msgstr "क्षैतिज स्थिति"
+
+msgctxt "#66447"
+msgid "Left or right"
+msgstr "बाएँ या दाएँ"
+
+msgctxt "#66448"
+msgid "Left and right move the lens one step at once. Hold the button and it goes on."
+msgstr "बाएँ और दाएँ लेंस को एक बार में एक कदम हिलाते हैं। बटन दबाए रखें तो वह चलता रहता है।"
+
+msgctxt "#66449"
+msgid "Hades sets it by itself when a film of this kind begins. What says «Leave it as it is» stays as the projector has it."
+msgstr "इस तरह की फ़िल्म शुरू होने पर Hades इसे खुद सेट करता है। जिस पर «जैसा है वैसा रहने दें» लिखा हो वह प्रोजेक्टर में जैसा है वैसा रहता है।"
+
+msgctxt "#66480"
+msgid "Configure how interface sounds are handled, such as menu navigation and important notifications. The sounds that a Blu-ray disc has for its own menu are played with the disc, unless this is \"Never\" or the audio of the disc goes out in passthrough, which nothing can be mixed into."
+msgstr "तय करें कि इंटरफ़ेस की आवाज़ें कैसे संभाली जाएँ, जैसे मेनू में घूमना और महत्वपूर्ण सूचनाएँ। Blu-ray डिस्क के अपने मेनू की आवाज़ें डिस्क के साथ चलती हैं, जब तक यह \"कभी नहीं\" न हो या डिस्क की ऑडियो पासथ्रू में न जा रही हो, जिसमें कुछ मिलाया नहीं जा सकता।"
+
+msgctxt "#66481"
+msgid "Show on {0}"
+msgstr "{0} पर दिखाएँ"
+
+msgctxt "#66482"
+msgid "Switch display"
+msgstr "डिस्प्ले बदलें"
+
+msgctxt "#66483"
+msgid "The picture is on {0} now. Do you see it well? Without an answer it goes back to {1} in {2} seconds."
+msgstr "तस्वीर अब {0} पर है। क्या वह आपको ठीक दिख रही है? जवाब न देने पर वह {2} सेकंड में {1} पर लौट जाएगी।"
+
+msgctxt "#66484"
+msgid "No other display is connected to the graphics card in use."
+msgstr "उपयोग हो रहे ग्राफ़िक्स कार्ड से कोई और डिस्प्ले जुड़ा नहीं है।"
+
+msgctxt "#66485"
+msgid "{0} did not take the picture. It stays on {1}."
+msgstr "{0} ने तस्वीर नहीं ली। वह {1} पर ही रहेगी।"
+
+msgctxt "#66486"
+msgid "Nobody answered on {0}, so the picture is back on {1}."
+msgstr "{0} पर किसी ने जवाब नहीं दिया, इसलिए तस्वीर {1} पर लौट आई है।"
+
+msgctxt "#66487"
+msgid "What is on the screen now stays on this display. A film can switch while it plays, once it has left the menu of its disc."
+msgstr "स्क्रीन पर अभी जो है वह इसी डिस्प्ले पर रहता है। कोई फ़िल्म चलते हुए बदल सकती है, जब वह अपनी डिस्क के मेनू से बाहर आ चुकी हो।"
+
+msgctxt "#66488"
+msgid "A video in 3D stays on its display. Turn 3D off first, then switch."
+msgstr "3D में चल रहा वीडियो अपने डिस्प्ले पर ही रहता है। पहले 3D बंद करें, फिर बदलें।"
+
+msgctxt "#66520"
+msgid "Smooth the bands of 8-bit SDR videos"
+msgstr "8 बिट SDR वीडियो की पट्टियाँ मुलायम करें"
+
+msgctxt "#66521"
+msgid "Skies, fog and dark walls of SDR videos often show steps of colour: 8 bits have few values, and compression loses some more. Automatic: Hades finds the flat areas with steps and fills in the values between them, never more than half a step away from what the video carries, so detail and grain stay as they are. It works where the screen receives 10 bits, or 8 bits with dither, and it stops by itself if the graphics cannot keep up. HDR videos and native Dolby Vision are never touched."
+msgstr "SDR वीडियो के आसमान, धुंध और गहरी दीवारों में अक्सर रंग की सीढ़ियाँ दिखती हैं: 8 बिट में मान कम होते हैं, और कंप्रेशन कुछ और घटा देता है। स्वचालित: Hades सीढ़ियों वाले सपाट हिस्से ढूँढता है और उनके बीच के मान भरता है, वीडियो में जो है उससे कभी आधे कदम से ज़्यादा दूर नहीं, इसलिए बारीकी और ग्रेन जस के तस रहते हैं। यह वहाँ काम करता है जहाँ स्क्रीन को 10 बिट मिलते हैं, या डिदर के साथ 8 बिट, और ग्राफ़िक्स साथ न दे पाए तो खुद रुक जाता है। HDR वीडियो और नेटिव Dolby Vision को कभी नहीं छुआ जाता।"
+
+msgctxt "#66522"
+msgid "Cleaner colour edges"
+msgstr "रंग के साफ़ किनारे"
+
+msgctxt "#66523"
+msgid "Most videos store their colour at half the size of the picture, and enlarging it can leave a faint line of another colour along the edge of saturated objects and text. On: that line is taken out, and nothing else changes; fabrics, textures and thin coloured lines stay as sharp. Dolby Vision is not touched: its specification says how its colour is enlarged. Turn it off only to compare."
+msgstr "ज़्यादातर वीडियो अपना रंग तस्वीर के आधे आकार में रखते हैं, और उसे बड़ा करने पर गहरे रंग वाली चीज़ों और टेक्स्ट के किनारे पर किसी दूसरे रंग की हल्की रेखा रह सकती है। चालू: वह रेखा निकाल दी जाती है, और कुछ नहीं बदलता; कपड़े, बनावट और पतली रंगीन रेखाएँ उतनी ही तीखी रहती हैं। Dolby Vision को नहीं छुआ जाता: उसका विनिर्देश बताता है कि उसका रंग कैसे बड़ा किया जाए। इसे केवल तुलना के लिए बंद करें।"
+
+msgctxt "#66524"
+msgid "Sharpness"
+msgstr "तीखापन"
+
+msgctxt "#66525"
+msgid "Strengthens the fine detail once the picture has the size of the screen. 0 is the picture as the video has it; with a video of the same size as the screen, any other value moves away from the original. It puts no halos around edges, and it does nothing in native Dolby Vision. It stops by itself if the graphics cannot keep up."
+msgstr "तस्वीर के स्क्रीन के आकार तक पहुँचने के बाद बारीक विवरण को मज़बूत करता है। 0 पर तस्वीर वैसी रहती है जैसी वीडियो में है; स्क्रीन के आकार के बराबर वीडियो में कोई भी दूसरा मान मूल से दूर ले जाता है। यह किनारों के आसपास घेरे नहीं बनाता, और नेटिव Dolby Vision में कुछ नहीं करता। ग्राफ़िक्स साथ न दे पाए तो खुद रुक जाता है।"
+
+msgctxt "#66526"
+msgid "With a picture stretched to fill the screen, the middle keeps a more natural shape and the sides stretch more. Not for native Dolby Vision, nor for videos whose tones Hades maps to the display."
+msgstr "स्क्रीन भरने के लिए तस्वीर को खींचने पर, बीच का हिस्सा ज़्यादा स्वाभाविक आकार में रहता है और किनारे ज़्यादा खिंचते हैं। यह नेटिव Dolby Vision के लिए नहीं है, और न उन वीडियो के लिए जिनके टोन Hades डिस्प्ले के अनुसार ढालता है।"
+
+msgctxt "#66527"
+msgid "SDR"
+msgstr "SDR"
+
+msgctxt "#66528"
+msgid "Bands"
+msgstr "पट्टियाँ"
+
+msgctxt "#66529"
+msgid "Colour edges"
+msgstr "रंग के किनारे"
+
+msgctxt "#66530"
+msgid "Stretch"
+msgstr "खिंचाव"
+
+msgctxt "#66531"
+msgid "Smoothed"
+msgstr "मुलायम की गईं"
+
+msgctxt "#66532"
+msgid "As they are: 8 bits, no dither"
+msgstr "जैसी हैं: 8 बिट, बिना डिदर"
+
+msgctxt "#66533"
+msgid "Off: slow graphics"
+msgstr "बंद: धीमे ग्राफ़िक्स"
+
+msgctxt "#66534"
+msgid "Not on this GPU"
+msgstr "इस GPU पर नहीं"
+
+msgctxt "#66535"
+msgid "As they are: interlaced"
+msgstr "जैसी हैं: इंटरलेस्ड"
+
+msgctxt "#66536"
+msgid "Cleaned"
+msgstr "साफ़ किए गए"
+
+msgctxt "#66537"
+msgid "More at the sides"
+msgstr "किनारों पर ज़्यादा"
+
+msgctxt "#66538"
+msgid "Not in native Dolby Vision"
+msgstr "नेटिव Dolby Vision में नहीं"
+
+msgctxt "#66539"
+msgid "Steps of colour in skies and dark walls. An 8-bit video has too few values for them; Hades fills in the ones between, never more than half a step away from the video."
+msgstr "आसमान और गहरी दीवारों में रंग की सीढ़ियाँ। 8 बिट वीडियो में इनके लिए बहुत कम मान होते हैं; Hades बीच के मान भरता है, वीडियो से कभी आधे कदम से ज़्यादा दूर नहीं।"
+
+msgctxt "#66540"
+msgid "Most videos carry their colour at half the size. Enlarging it can leave a faint line along strong edges; here it is taken out, and the detail stays."
+msgstr "ज़्यादातर वीडियो अपना रंग आधे आकार में रखते हैं। उसे बड़ा करने पर तीखे किनारों के साथ हल्की रेखा रह सकती है; यहाँ वह निकाल दी जाती है, और विवरण बना रहता है।"
+
+msgctxt "#66541"
+msgid "How much the fine detail is strengthened after the picture is enlarged. 0 is the picture as the video has it."
+msgstr "तस्वीर बड़ी करने के बाद बारीक विवरण कितना मज़बूत किया जाता है। 0 पर तस्वीर वैसी रहती है जैसी वीडियो में है।"
+
+msgctxt "#66560"
+msgid "Room correction"
+msgstr "कमरे का सुधार"
+
+msgctxt "#66561"
+msgid "Makes up for what your room does to the sound, with a file made with a microphone."
+msgstr "माइक्रोफ़ोन से बनी एक फ़ाइल के साथ, आपका कमरा आवाज़ पर जो असर डालता है उसकी भरपाई करता है।"
+
+msgctxt "#66562"
+msgid "Load a correction from a file"
+msgstr "फ़ाइल से सुधार लोड करें"
+
+msgctxt "#66563"
+msgid "A WAV file from REW, or a text file for Convolver"
+msgstr "REW की WAV फ़ाइल, या Convolver के लिए टेक्स्ट फ़ाइल"
+
+msgctxt "#66564"
+msgid "Turn on room correction"
+msgstr "कमरे का सुधार चालू करें"
+
+msgctxt "#66565"
+msgid "Turn off room correction"
+msgstr "कमरे का सुधार बंद करें"
+
+msgctxt "#66566"
+msgid "View the current correction"
+msgstr "मौजूदा सुधार देखें"
+
+msgctxt "#66567"
+msgid "Remove the correction"
+msgstr "सुधार हटाएँ"
+
+msgctxt "#66568"
+msgid "What do I need to make one?"
+msgstr "इसे बनाने के लिए मुझे क्या चाहिए?"
+
+msgctxt "#66569"
+msgid "A measurement microphone and REW, a free program for your computer. REW measures your room, makes the filters and exports them as a WAV file. Copy it to a USB drive and load it here. To go back, turn the correction off or remove it, and the sound is as before."
+msgstr "एक माप वाला माइक्रोफ़ोन और REW, आपके कंप्यूटर के लिए एक मुफ़्त प्रोग्राम। REW आपके कमरे को मापता है, फ़िल्टर बनाता है और उन्हें WAV फ़ाइल के रूप में निर्यात करता है। उसे USB ड्राइव पर कॉपी करें और यहाँ लोड करें। वापस जाने के लिए सुधार बंद करें या हटा दें, और आवाज़ पहले जैसी हो जाती है।"
+
+msgctxt "#66570"
+msgid "Use this correction"
+msgstr "इस सुधार का उपयोग करें"
+
+msgctxt "#66571"
+msgid "Everything plays {0} dB lower, so that nothing gets louder than before."
+msgstr "सब कुछ {0} dB धीमा चलता है, ताकि कुछ भी पहले से तेज़ न हो।"
+
+msgctxt "#66572"
+msgid "Filter of {0} points at {1} kHz"
+msgstr "{1} kHz पर {0} बिंदुओं का फ़िल्टर"
+
+msgctxt "#66573"
+msgid "Plays as it is"
+msgstr "जैसा है वैसा चलता है"
+
+msgctxt "#66574"
+msgid "Adds {0} ms of delay"
+msgstr "{0} ms की देरी जोड़ता है"
+
+msgctxt "#66575"
+msgid "Made for {0}"
+msgstr "{0} के लिए बनाया गया"
+
+msgctxt "#66576"
+msgid "This file cannot be read. Choose one on a local drive, up to 64 MB."
+msgstr "यह फ़ाइल पढ़ी नहीं जा सकती। किसी स्थानीय ड्राइव पर 64 MB तक की फ़ाइल चुनें।"
+
+msgctxt "#66577"
+msgid "The filters are longer than {0} seconds. Export shorter ones."
+msgstr "फ़िल्टर {0} सेकंड से लंबे हैं। छोटे फ़िल्टर निर्यात करें।"
+
+msgctxt "#66578"
+msgid "This kind of WAV file cannot be used. Export it from REW as 32-bit float."
+msgstr "इस तरह की WAV फ़ाइल का उपयोग नहीं हो सकता। इसे REW से 32-बिट फ़्लोट के रूप में निर्यात करें।"
+
+msgctxt "#66579"
+msgid "The file is incomplete or damaged. Export it again."
+msgstr "फ़ाइल अधूरी या खराब है। इसे फिर निर्यात करें।"
+
+msgctxt "#66580"
+msgid "This file is silent: there is no filter in it."
+msgstr "यह फ़ाइल मौन है: इसमें कोई फ़िल्टर नहीं है।"
+
+msgctxt "#66581"
+msgid "It is not clear which speaker each channel is for. Use a WAV file with 1, 2, 6 or 8 channels."
+msgstr "यह स्पष्ट नहीं है कि हर चैनल किस स्पीकर के लिए है। 1, 2, 6 या 8 चैनल वाली WAV फ़ाइल उपयोग करें।"
+
+msgctxt "#66582"
+msgid "Check line {0} of the file."
+msgstr "फ़ाइल की पंक्ति {0} जाँचें।"
+
+msgctxt "#66583"
+msgid "The file {0}, named on line {1}, is missing or cannot be used. Keep it in the same folder."
+msgstr "पंक्ति {1} पर नामित फ़ाइल {0} नहीं मिल रही या उपयोग नहीं हो सकती। उसे उसी फ़ोल्डर में रखें।"
+
+msgctxt "#66584"
+msgid "This file has no filter for the speakers of this output."
+msgstr "इस फ़ाइल में इस आउटपुट के स्पीकरों के लिए कोई फ़िल्टर नहीं है।"
+
+msgctxt "#66585"
+msgid "At {0} kHz it needs more than this PC can give, so the sound plays without it. Try a shorter filter."
+msgstr "{0} kHz पर इसे इस PC की क्षमता से ज़्यादा चाहिए, इसलिए आवाज़ इसके बिना चलती है। कोई छोटा फ़िल्टर आज़माएँ।"
+
+msgctxt "#66586"
+msgid "It is now off, because this PC could not keep up with it. Try a shorter filter."
+msgstr "यह अब बंद है, क्योंकि यह PC इसके साथ नहीं चल सका। कोई छोटा फ़िल्टर आज़माएँ।"
+
+msgctxt "#66587"
+msgid "The sound stays in step with the picture"
+msgstr "आवाज़ तस्वीर के साथ तालमेल में रहती है"
+
+msgctxt "#66588"
+msgid "Other sample rates are converted from these"
+msgstr "दूसरी सैंपल दरें इन्हीं से बदली जाती हैं"
+
+msgctxt "#66589"
+msgid "With the sound of: {0}"
+msgstr "इनकी आवाज़ के साथ: {0}"
+
+msgctxt "#66590"
+msgid "Dolby Vision at 1080p"
+msgstr "1080p पर Dolby Vision"
+
+msgctxt "#66591"
+msgid "For a display or a connection that has Dolby Vision but no 4K mode at the rate of the video: the video goes out as Dolby Vision at 1920x1080. Where there is a 4K mode, it is used, as always. When you turn this on, a test pattern plays for a few seconds and you are asked whether you see it well. If the screen stays dark, do nothing: everything goes back by itself and this stays off. Your Yes is kept for this display only. It has not been tried on a real display yet."
+msgstr "ऐसे डिस्प्ले या कनेक्शन के लिए जिसमें Dolby Vision है पर वीडियो की दर पर 4K मोड नहीं: वीडियो 1920x1080 पर Dolby Vision के रूप में जाता है। जहाँ 4K मोड है, वहाँ हमेशा की तरह वही उपयोग होता है। इसे चालू करने पर कुछ सेकंड के लिए एक टेस्ट पैटर्न चलता है और आपसे पूछा जाता है कि क्या वह ठीक दिखता है। स्क्रीन काली रहे तो कुछ न करें: सब कुछ खुद पहले जैसा हो जाता है और यह बंद रहता है। आपका हाँ केवल इसी डिस्प्ले के लिए रखा जाता है। इसे अभी किसी असली डिस्प्ले पर आज़माया नहीं गया है।"
+
+msgctxt "#66592"
+msgid "A Dolby Vision test pattern will play at 1080p for a few seconds.[CR][CR]If you see it with its colours right, choose Yes when asked. If the screen stays dark or the colours look wrong, do nothing: everything goes back by itself."
+msgstr "1080p पर कुछ सेकंड के लिए एक Dolby Vision टेस्ट पैटर्न चलेगा।[CR][CR]अगर उसके रंग सही दिखें, तो पूछे जाने पर हाँ चुनें। अगर स्क्रीन काली रहे या रंग गलत लगें, तो कुछ न करें: सब कुछ खुद पहले जैसा हो जाएगा।"
+
+msgctxt "#66593"
+msgid "Setting up Dolby Vision at 1080p. The screen may go dark for a moment: the picture comes back by itself."
+msgstr "1080p पर Dolby Vision सेट किया जा रहा है। स्क्रीन पल भर के लिए काली हो सकती है: तस्वीर खुद लौट आती है।"
+
+msgctxt "#66594"
+msgid "Do you see the test pattern, with its colours right?[CR]Yes keeps Dolby Vision at 1080p on for this display. Without an answer, everything goes back in 15 seconds."
+msgstr "क्या आपको टेस्ट पैटर्न सही रंगों के साथ दिख रहा है?[CR]हाँ करने पर इस डिस्प्ले के लिए 1080p पर Dolby Vision चालू रहता है। जवाब न देने पर 15 सेकंड में सब पहले जैसा हो जाएगा।"
+
+msgctxt "#66595"
+msgid "Dolby Vision at 1080p is on for this display"
+msgstr "इस डिस्प्ले के लिए 1080p पर Dolby Vision चालू है"
+
+msgctxt "#66596"
+msgid "It stays off, and everything is as before"
+msgstr "यह बंद रहता है, और सब कुछ पहले जैसा है"
+
+msgctxt "#66597"
+msgid "This TV input is not offering standard Dolby Vision now, which is the kind that goes out at 1080p. On many TVs it comes back when the input leaves its game mode. Then turn this on again."
+msgstr "यह टीवी इनपुट अभी मानक Dolby Vision नहीं दे रहा है, जो 1080p पर जाने वाला प्रकार है। कई टीवी पर इनपुट के गेम मोड से बाहर आने पर वह लौट आता है। फिर इसे दोबारा चालू करें।"
+
+msgctxt "#66598"
+msgid "There is no 1080p mode to use now. If the whitelist (Settings > System > Display) has modes chosen, add the 1080p ones to it and turn this on again."
+msgstr "अभी कोई 1080p मोड उपयोग के लिए नहीं है। अगर श्वेतसूची (सेटिंग्स > सिस्टम > डिस्प्ले) में मोड चुने गए हैं, तो उसमें 1080p वाले मोड जोड़ें और इसे फिर चालू करें।"
+
+msgctxt "#66599"
+msgid "Dolby Vision at 1080p did not go out this time (the player information says: {0}). Everything is as before, and the log says more."
+msgstr "इस बार 1080p पर Dolby Vision बाहर नहीं गया (प्लेयर की जानकारी में लिखा है: {0})। सब कुछ पहले जैसा है, और लॉग में अधिक जानकारी है।"
+
+msgctxt "#66600"
+msgid "HDR10+ over DisplayPort"
+msgstr "DisplayPort पर HDR10+"
+
+msgctxt "#66601"
+msgid "For a TV that takes HDR10+ and is connected through an adapter, a USB-C hub or the HDMI port of a mini PC: HDR10+ videos go out with their metadata for each scene. Without this they go out as HDR10, as always. When you turn this on, a test pattern plays for a few seconds and you are asked whether you see it well. If the screen stays dark, do nothing: everything goes back by itself and this stays off. Your Yes is kept for this display only. It has not been tried on a real display yet."
+msgstr "ऐसे टीवी के लिए जो HDR10+ लेता है और एडैप्टर, USB-C हब या किसी मिनी PC के HDMI पोर्ट से जुड़ा है: HDR10+ वीडियो हर दृश्य के अपने मेटाडेटा के साथ जाते हैं। इसके बिना वे हमेशा की तरह HDR10 के रूप में जाते हैं। इसे चालू करने पर कुछ सेकंड के लिए एक टेस्ट पैटर्न चलता है और आपसे पूछा जाता है कि क्या वह ठीक दिखता है। स्क्रीन काली रहे तो कुछ न करें: सब कुछ खुद पहले जैसा हो जाता है और यह बंद रहता है। आपका हाँ केवल इसी डिस्प्ले के लिए रखा जाता है। इसे अभी किसी असली डिस्प्ले पर आज़माया नहीं गया है।"
+
+msgctxt "#66602"
+msgid "An HDR10+ test pattern will play for a few seconds.[CR][CR]If you see it with its colours right, choose Yes when asked. If the screen stays dark or the colours look wrong, do nothing: everything goes back by itself."
+msgstr "कुछ सेकंड के लिए एक HDR10+ टेस्ट पैटर्न चलेगा।[CR][CR]अगर उसके रंग सही दिखें, तो पूछे जाने पर हाँ चुनें। अगर स्क्रीन काली रहे या रंग गलत लगें, तो कुछ न करें: सब कुछ खुद पहले जैसा हो जाएगा।"
+
+msgctxt "#66603"
+msgid "Setting up HDR10+. The screen may go dark for a moment: the picture comes back by itself."
+msgstr "HDR10+ सेट किया जा रहा है। स्क्रीन पल भर के लिए काली हो सकती है: तस्वीर खुद लौट आती है।"
+
+msgctxt "#66604"
+msgid "Do you see the test pattern, with its colours right? If your TV shows the kind of signal, it should say HDR10+.[CR]Yes keeps HDR10+ on for this display. Without an answer, everything goes back in 15 seconds."
+msgstr "क्या आपको टेस्ट पैटर्न सही रंगों के साथ दिख रहा है? अगर आपका टीवी सिग्नल का प्रकार दिखाता है, तो उस पर HDR10+ लिखा होना चाहिए।[CR]हाँ करने पर इस डिस्प्ले के लिए HDR10+ चालू रहता है। जवाब न देने पर 15 सेकंड में सब पहले जैसा हो जाएगा।"
+
+msgctxt "#66605"
+msgid "HDR10+ is on for this display"
+msgstr "इस डिस्प्ले के लिए HDR10+ चालू है"
+
+msgctxt "#66606"
+msgid "The test pattern went out as HDR10, without HDR10+, so there was nothing to judge. This stays off and your HDR videos look as before. Reason, for a report: {:s}"
+msgstr "टेस्ट पैटर्न HDR10+ के बिना HDR10 के रूप में गया, इसलिए जाँचने को कुछ नहीं था। यह बंद रहता है और आपके HDR वीडियो पहले जैसे दिखते हैं। रिपोर्ट के लिए कारण: {:s}"
+
+msgctxt "#66607"
+msgid "This connection sends HDR10+ by itself, or the display does not say now that it takes it. Your HDR videos go on as they are."
+msgstr "यह कनेक्शन HDR10+ खुद भेजता है, या डिस्प्ले अभी नहीं कहता कि वह उसे लेता है। आपके HDR वीडियो जैसे हैं वैसे चलते रहते हैं।"
+
+msgctxt "#66608"
+msgid "Try Dolby Vision on this display"
+msgstr "इस डिस्प्ले पर Dolby Vision आज़माएँ"
+
+msgctxt "#66609"
+msgid "Your display says that it has Dolby Vision, in a form that LibreELEC Hades does not know yet. This sends it the standard form, which it may well show. When you turn this on, a test pattern plays for a few seconds and you are asked whether you see it well. If the screen stays dark, do nothing: everything goes back by itself and this stays off. Your Yes is kept for this display only, and Dolby Vision videos then go out as Dolby Vision, up to 4K at 30 Hz. It has not been tried on a real display yet."
+msgstr "आपका डिस्प्ले कहता है कि उसमें Dolby Vision है, ऐसे रूप में जिसे LibreELEC Hades अभी नहीं जानता। यह उसे मानक रूप भेजता है, जिसे वह अच्छी तरह दिखा सकता है। इसे चालू करने पर कुछ सेकंड के लिए एक टेस्ट पैटर्न चलता है और आपसे पूछा जाता है कि क्या वह ठीक दिखता है। स्क्रीन काली रहे तो कुछ न करें: सब कुछ खुद पहले जैसा हो जाता है और यह बंद रहता है। आपका हाँ केवल इसी डिस्प्ले के लिए रखा जाता है, और तब Dolby Vision वीडियो Dolby Vision के रूप में, 30 Hz पर 4K तक, जाते हैं। इसे अभी किसी असली डिस्प्ले पर आज़माया नहीं गया है।"
+
+msgctxt "#66610"
+msgid "A Dolby Vision test pattern will play on this display for a few seconds.[CR][CR]If you see it with its colours right, choose Yes when asked. If the screen stays dark or the colours look wrong, do nothing: everything goes back by itself."
+msgstr "इस डिस्प्ले पर कुछ सेकंड के लिए एक Dolby Vision टेस्ट पैटर्न चलेगा।[CR][CR]अगर उसके रंग सही दिखें, तो पूछे जाने पर हाँ चुनें। अगर स्क्रीन काली रहे या रंग गलत लगें, तो कुछ न करें: सब कुछ खुद पहले जैसा हो जाएगा।"
+
+msgctxt "#66611"
+msgid "Setting up Dolby Vision. The screen may go dark for a moment: the picture comes back by itself."
+msgstr "Dolby Vision सेट किया जा रहा है। स्क्रीन पल भर के लिए काली हो सकती है: तस्वीर खुद लौट आती है।"
+
+msgctxt "#66612"
+msgid "Do you see the test pattern, with its colours right? If your TV shows the kind of signal, it should say Dolby Vision.[CR]Yes keeps Dolby Vision on for this display. Without an answer, everything goes back in 15 seconds."
+msgstr "क्या आपको टेस्ट पैटर्न सही रंगों के साथ दिख रहा है? अगर आपका टीवी सिग्नल का प्रकार दिखाता है, तो उस पर Dolby Vision लिखा होना चाहिए।[CR]हाँ करने पर इस डिस्प्ले के लिए Dolby Vision चालू रहता है। जवाब न देने पर 15 सेकंड में सब पहले जैसा हो जाएगा।"
+
+msgctxt "#66613"
+msgid "Dolby Vision is on for this display"
+msgstr "इस डिस्प्ले के लिए Dolby Vision चालू है"
+
+msgctxt "#66614"
+msgid "Dolby Vision did not go out this time (the player information says: {0}). Everything is as before, and the log says more."
+msgstr "इस बार Dolby Vision बाहर नहीं गया (प्लेयर की जानकारी में लिखा है: {0})। सब कुछ पहले जैसा है, और लॉग में अधिक जानकारी है।"
+
+msgctxt "#66615"
+msgid "There is nothing to try now: this display already gets the Dolby Vision that it says it takes, or native Dolby Vision output is off. Your videos go on as they are."
+msgstr "अभी आज़माने को कुछ नहीं है: इस डिस्प्ले को पहले से वही Dolby Vision मिलता है जिसे वह लेने की बात कहता है, या नेटिव Dolby Vision आउटपुट बंद है। आपके वीडियो जैसे हैं वैसे चलते रहते हैं।"
+
+msgctxt "#66616"
+msgid "It works. Do you want to save a short report, so that a later version of LibreELEC Hades can know displays like yours by itself?[CR][CR]It says the maker and the model of the display, what the display declares of Dolby Vision, your graphics driver and that you saw the pattern. It has no serial number and nothing about you. Nothing is sent: it is a file that you see next, and you decide whether to share it."
+msgstr "यह काम करता है। क्या आप एक छोटी रिपोर्ट सहेजना चाहते हैं, ताकि LibreELEC Hades का कोई बाद का संस्करण आपके जैसे डिस्प्ले को खुद पहचान सके?[CR][CR]इसमें डिस्प्ले का निर्माता और मॉडल, वह Dolby Vision के बारे में क्या बताता है, आपका ग्राफ़िक्स ड्राइवर और यह कि आपने पैटर्न देखा, लिखा होता है। इसमें कोई सीरियल नंबर या आपके बारे में कुछ नहीं होता। कुछ भी भेजा नहीं जाता: यह एक फ़ाइल है जिसे आप अगले चरण में देखते हैं, और आप तय करते हैं कि उसे साझा करना है या नहीं।"
+
 msgctxt "#66630"
 msgid "It is still in use and was not removed"
 msgstr "यह अब भी उपयोग में है और हटाया नहीं गया"
+
+msgctxt "#66631"
+msgid "There is room for {0:d} folders on Home and in Hades search. Remove one to add another."
+msgstr "होम पर और Hades खोज में {0:d} फ़ोल्डर की जगह है। दूसरा जोड़ने के लिए एक हटाएँ।"
+
+msgctxt "#66634"
+msgid "HDR10, not HDR10+"
+msgstr "HDR10, HDR10+ नहीं"
+
+msgctxt "#66635"
+msgid "This display has no HDR10+, so it gets the HDR10 picture that the film also carries."
+msgstr "इस डिस्प्ले में HDR10+ नहीं है, इसलिए उसे वह HDR10 तस्वीर मिलती है जो फ़िल्म में भी होती है।"
+
+msgctxt "#66636"
+msgid "This output of the PC does not send HDR10+, so the display gets the HDR10 picture that the film also carries."
+msgstr "PC का यह आउटपुट HDR10+ नहीं भेजता, इसलिए डिस्प्ले को वह HDR10 तस्वीर मिलती है जो फ़िल्म में भी होती है।"
+
+msgctxt "#66637"
+msgid "HDR10+ is off on DisplayPort outputs, the one behind the HDMI port of many mini PCs included: the display gets HDR10."
+msgstr "DisplayPort आउटपुट पर HDR10+ बंद है, जिनमें कई मिनी PC के HDMI पोर्ट के पीछे वाला आउटपुट भी शामिल है: डिस्प्ले को HDR10 मिलता है।"
+
+msgctxt "#66638"
+msgid "NVIDIA graphics do not send HDR10+ with a 3D picture, so the display gets the HDR10 picture that the film also carries."
+msgstr "NVIDIA ग्राफ़िक्स 3D तस्वीर के साथ HDR10+ नहीं भेजते, इसलिए डिस्प्ले को वह HDR10 तस्वीर मिलती है जो फ़िल्म में भी होती है।"
+
+msgctxt "#66639"
+msgid "This film has a later version of HDR10+ than this display, which gets the HDR10 picture that the film also carries."
+msgstr "इस फ़िल्म में इस डिस्प्ले से बाद के संस्करण का HDR10+ है, इसलिए डिस्प्ले को वह HDR10 तस्वीर मिलती है जो फ़िल्म में भी होती है।"
+
+msgctxt "#66640"
+msgid "This display takes Dolby Vision, which can carry the brightness data of each scene: \"Play HDR10+ videos as Dolby Vision\"."
+msgstr "यह डिस्प्ले Dolby Vision लेता है, जो हर दृश्य की चमक का डेटा ले जा सकता है: \"HDR10+ वीडियो को Dolby Vision के रूप में चलाएँ\"।"
+
+msgctxt "#66641"
+msgid "You can try it: \"HDR10+ over DisplayPort\" in Settings > System > Display (Expert level)."
+msgstr "आप इसे आज़मा सकते हैं: सेटिंग्स > सिस्टम > डिस्प्ले में \"DisplayPort पर HDR10+\" (विशेषज्ञ स्तर)।"
+
+msgctxt "#66650"
+msgid "Equalizer for {0}"
+msgstr "{0} के लिए इक्वलाइज़र"
+
+msgctxt "#66651"
+msgid "General equalizer"
+msgstr "सामान्य इक्वलाइज़र"
+
+msgctxt "#66652"
+msgid "Use a separate equalizer for {0}"
+msgstr "{0} के लिए अलग इक्वलाइज़र उपयोग करें"
+
+msgctxt "#66653"
+msgid "Go back to the general equalizer"
+msgstr "सामान्य इक्वलाइज़र पर वापस जाएँ"
+
+msgctxt "#66654"
+msgid "{0} will use the general equalizer again. Its separate one will be deleted."
+msgstr "{0} फिर सामान्य इक्वलाइज़र का उपयोग करेगा। उसका अलग इक्वलाइज़र हटा दिया जाएगा।"
+
+msgctxt "#66655"
+msgid "Use these filters"
+msgstr "इन फ़िल्टरों का उपयोग करें"
+
+msgctxt "#66656"
+msgid "Import filters for {0}"
+msgstr "{0} के लिए फ़िल्टर आयात करें"
+
+msgctxt "#66657"
+msgid "Filters: {0}   Preamp: {1} dB"
+msgstr "फ़िल्टर: {0}   प्रीऐम्प: {1} dB"
+
+msgctxt "#66658"
+msgid "The subwoofer channel plays 10 dB louder (the usual way)"
+msgstr "सबवूफ़र चैनल 10 dB तेज़ चलता है (सामान्य तरीका)"
+
+msgctxt "#66659"
+msgid "This output has no subwoofer, so every speaker keeps its bass."
+msgstr "इस आउटपुट में सबवूफ़र नहीं है, इसलिए हर स्पीकर अपना बास रखता है।"
+
+msgctxt "#66660"
+msgid "Show picture-in-picture commentary"
+msgstr "पिक्चर-इन-पिक्चर कमेंट्री दिखाएँ"
+
+msgctxt "#66661"
+msgid "Some Blu-ray discs have a commentary with video: a small window over the film, with its own sound. You turn it on in the menu of the disc, or with the commentary button of the video controls. When off, the film plays without it. The change applies to the next disc that you play."
+msgstr "कुछ Blu-ray डिस्क में वीडियो वाली कमेंट्री होती है: फ़िल्म के ऊपर एक छोटी विंडो, अपनी आवाज़ के साथ। आप इसे डिस्क के मेनू से, या वीडियो नियंत्रणों के कमेंट्री बटन से चालू करते हैं। बंद होने पर फ़िल्म इसके बिना चलती है। बदलाव आपकी चलाई अगली डिस्क पर लागू होता है।"
+
+msgctxt "#66662"
+msgid "Decode the film's sound to hear the commentary"
+msgstr "कमेंट्री सुनने के लिए फ़िल्म की आवाज़ डिकोड करें"
+
+msgctxt "#66663"
+msgid "For receivers and sound bars that get the film's sound untouched (passthrough). When on, that sound is decoded here while a commentary is on, so that you hear both, and it goes untouched again when the commentary ends. When off, it always goes untouched, and only the window of the commentary is shown."
+msgstr "उन रिसीवर और साउंडबार के लिए जिन्हें फ़िल्म की आवाज़ बिना बदले (पासथ्रू) मिलती है। चालू होने पर, कमेंट्री चलते समय वह आवाज़ यहाँ डिकोड होती है, ताकि आप दोनों सुनें, और कमेंट्री खत्म होने पर वह फिर बिना बदले जाती है। बंद होने पर वह हमेशा बिना बदले जाती है, और केवल कमेंट्री की विंडो दिखती है।"
+
+msgctxt "#66664"
+msgid "Commentary"
+msgstr "कमेंट्री"
+
+msgctxt "#66665"
+msgid "To hear it: Settings > Player > Discs"
+msgstr "इसे सुनने के लिए: सेटिंग्स > प्लेयर > डिस्क"
+
+msgctxt "#66666"
+msgid "Commentary: no sound"
+msgstr "कमेंट्री: आवाज़ नहीं"
+
+msgctxt "#66667"
+msgid "Picture-in-picture commentary"
+msgstr "पिक्चर-इन-पिक्चर कमेंट्री"
+
+msgctxt "#66668"
+msgid "{0:d} of {1:d}"
+msgstr "{1:d} में से {0:d}"
+
+msgctxt "#66669"
+msgid "Window and sound"
+msgstr "विंडो और आवाज़"
+
+msgctxt "#66670"
+msgid "Window"
+msgstr "विंडो"
+
+msgctxt "#66671"
+msgid "Sound"
+msgstr "आवाज़"
+
+msgctxt "#66672"
+msgid "Window, no sound (passthrough)"
+msgstr "विंडो, आवाज़ नहीं (पासथ्रू)"
+
+msgctxt "#66673"
+msgid "Sound only (to keep the film smooth)"
+msgstr "केवल आवाज़ (फ़िल्म बिना अटके चले इसलिए)"
+
+msgctxt "#66674"
+msgid "There is none at this point of the disc"
+msgstr "डिस्क के इस हिस्से में कोई नहीं है"
+
+msgctxt "#66675"
+msgid "Not allowed at this point of the disc"
+msgstr "डिस्क के इस हिस्से में अनुमति नहीं है"
+
+msgctxt "#66676"
+msgid "Turn it on: Settings > Player > Discs"
+msgstr "इसे चालू करें: सेटिंग्स > प्लेयर > डिस्क"
+
+msgctxt "#66677"
+msgid "It could not be read from the disc"
+msgstr "इसे डिस्क से पढ़ा नहीं जा सका"
+
+msgctxt "#66700"
+msgid "Equalizer, room and speakers"
+msgstr "इक्वलाइज़र, कमरा और स्पीकर"
+
+msgctxt "#66701"
+msgid "Tune the sound to your speakers and your room: filters, room correction, and the size, level and distance of each speaker. It works on the sound that this PC decodes. Passthrough audio reaches your receiver unchanged."
+msgstr "आवाज़ को अपने स्पीकर और कमरे के अनुसार ढालें: फ़िल्टर, कमरे का सुधार, और हर स्पीकर का आकार, स्तर और दूरी। यह उस आवाज़ पर काम करता है जिसे यह PC डिकोड करता है। पासथ्रू ऑडियो आपके रिसीवर तक बिना बदले पहुँचता है।"
+
+msgctxt "#66702"
+msgid "Filters for each speaker, from a text file"
+msgstr "हर स्पीकर के लिए फ़िल्टर, टेक्स्ट फ़ाइल से"
+
+msgctxt "#66703"
+msgid "Speakers"
+msgstr "स्पीकर"
+
+msgctxt "#66704"
+msgid "Size, level and distance of each one, for when no receiver takes care of it"
+msgstr "हर एक का आकार, स्तर और दूरी, जब कोई रिसीवर इसका ध्यान न रखे"
+
+msgctxt "#66705"
+msgid "When does this work?"
+msgstr "यह कब काम करता है?"
+
+msgctxt "#66706"
+msgid "It works on the sound that this PC decodes: music, TV, and films too when passthrough is off. Dolby and DTS sound in passthrough goes to your receiver as it is. To use this with every film, turn off \"{0}\" in these settings. Dolby Atmos and DTS:X then play as surround sound, without their height effects."
+msgstr "यह उस आवाज़ पर काम करता है जिसे यह PC डिकोड करता है: संगीत, टीवी, और पासथ्रू बंद होने पर फ़िल्में भी। पासथ्रू में Dolby और DTS आवाज़ आपके रिसीवर तक जस की तस जाती है। हर फ़िल्म के साथ इसका उपयोग करने के लिए, इन सेटिंग्स में \"{0}\" बंद करें। तब Dolby Atmos और DTS:X सराउंड साउंड के रूप में चलते हैं, अपने ऊँचाई वाले प्रभावों के बिना।"
+
+msgctxt "#66707"
+msgid "What plays now is in passthrough, so none of this changes it."
+msgstr "अभी जो चल रहा है वह पासथ्रू में है, इसलिए इनमें से कुछ भी उसे नहीं बदलता।"
+
+msgctxt "#66708"
+msgid "Use these speaker settings"
+msgstr "इन स्पीकर सेटिंग्स का उपयोग करें"
+
+msgctxt "#66709"
+msgid "The saved speaker settings cannot be read. Set them again."
+msgstr "सहेजी गई स्पीकर सेटिंग्स पढ़ी नहीं जा सकतीं। उन्हें फिर सेट करें।"
+
+msgctxt "#66710"
+msgid "Large: it plays all of its bass"
+msgstr "बड़ा: यह अपना पूरा बास बजाता है"
+
+msgctxt "#66711"
+msgid "Small: the subwoofer plays below {0} Hz"
+msgstr "छोटा: {0} Hz से नीचे सबवूफ़र बजाता है"
+
+msgctxt "#66712"
+msgid "Front speakers"
+msgstr "आगे के स्पीकर"
+
+msgctxt "#66713"
+msgid "Centre speaker"
+msgstr "केंद्र स्पीकर"
+
+msgctxt "#66714"
+msgid "Side speakers"
+msgstr "बगल के स्पीकर"
+
+msgctxt "#66715"
+msgid "Rear speakers"
+msgstr "पीछे के स्पीकर"
+
+msgctxt "#66716"
+msgid "Level"
+msgstr "स्तर"
+
+msgctxt "#66717"
+msgid "Distance to your seat"
+msgstr "आपकी सीट से दूरी"
+
+msgctxt "#66718"
+msgid "Test sound"
+msgstr "टेस्ट आवाज़"
+
+msgctxt "#66719"
+msgid "Test every speaker, one after another"
+msgstr "हर स्पीकर को एक-एक करके जाँचें"
+
+msgctxt "#66720"
+msgid "Stop what is playing to hear the test sound."
+msgstr "टेस्ट आवाज़ सुनने के लिए जो चल रहा है उसे रोकें।"
+
+msgctxt "#66721"
+msgid "Set all speakers back to normal"
+msgstr "सभी स्पीकर सामान्य पर लौटाएँ"
+
+msgctxt "#66722"
+msgid "Front left"
+msgstr "आगे बायाँ"
+
+msgctxt "#66723"
+msgid "Front right"
+msgstr "आगे दायाँ"
+
+msgctxt "#66724"
+msgid "Centre"
+msgstr "केंद्र"
+
+msgctxt "#66725"
+msgid "Subwoofer"
+msgstr "सबवूफ़र"
+
+msgctxt "#66726"
+msgid "Side left"
+msgstr "बगल का बायाँ"
+
+msgctxt "#66727"
+msgid "Side right"
+msgstr "बगल का दायाँ"
+
+msgctxt "#66728"
+msgid "Rear left"
+msgstr "पीछे बायाँ"
+
+msgctxt "#66729"
+msgid "Rear right"
+msgstr "पीछे दायाँ"
+
+msgctxt "#66730"
+msgid "The picture is SDR but goes out inside HDR: what is set for the SDR of your display is not used"
+msgstr "तस्वीर SDR है पर HDR के अंदर भेजी जाती है: आपके डिस्प्ले के SDR के लिए जो सेट है वह उपयोग नहीं होता"
+
+msgctxt "#66731"
+msgid "Your display, by hand"
+msgstr "आपका डिस्प्ले, हाथ से"
+
+msgctxt "#66732"
+msgid "Fine adjustment for SDR"
+msgstr "SDR के लिए बारीक समायोजन"
+
+msgctxt "#66733"
+msgid "Black, white, gamma, red, green, blue, temperature and tint, in finer steps than those of a TV, for the SDR that goes out: SDR films, and HDR ones on a display without HDR. It is kept for each display and is the same for every film. With all of it at 0 the picture is as Hades makes it."
+msgstr "काला, सफ़ेद, गामा, लाल, हरा, नीला, तापमान और टिंट, टीवी से बारीक कदमों में, भेजे जाने वाले SDR के लिए: SDR फ़िल्में, और बिना HDR वाले डिस्प्ले पर HDR फ़िल्में। यह हर डिस्प्ले के लिए रखा जाता है और हर फ़िल्म के लिए एक ही है। सब कुछ 0 पर हो तो तस्वीर वैसी होती है जैसी Hades बनाता है।"
+
+msgctxt "#66734"
+msgid "Fine adjustment for HDR"
+msgstr "HDR के लिए बारीक समायोजन"
+
+msgctxt "#66735"
+msgid "The same for the HDR that Hades maps to your display: a display has another mode for it, and what is right for one is not for the other. It is kept for each display. It does not act on Dolby Vision that goes out natively, nor on HDR that the TV adapts by itself: there the TV makes the picture."
+msgstr "यही उस HDR के लिए जिसे Hades आपके डिस्प्ले के अनुसार ढालता है: डिस्प्ले का उसके लिए अलग मोड होता है, और जो एक के लिए सही है वह दूसरे के लिए नहीं। यह हर डिस्प्ले के लिए रखा जाता है। यह नेटिव रूप से भेजे जाने वाले Dolby Vision पर असर नहीं करता, न उस HDR पर जिसे टीवी खुद ढालता है: वहाँ तस्वीर टीवी बनाता है।"
+
+msgctxt "#66736"
+msgid "Table of greys for SDR"
+msgstr "SDR के लिए ग्रे की तालिका"
+
+msgctxt "#66737"
+msgid "A file with a curve for red, another for green and another for blue, as a calibration program makes it with a meter: .cal, a one-dimensional .cube or a .clf. It goes after the 3D LUT, and both can be used at once. It is kept for each display."
+msgstr "लाल के लिए एक वक्र, हरे के लिए दूसरा और नीले के लिए तीसरा वाली फ़ाइल, जैसी कोई कैलिब्रेशन प्रोग्राम मीटर से बनाता है: .cal, एक-आयामी .cube या .clf। यह 3D LUT के बाद लगती है, और दोनों साथ-साथ उपयोग हो सकते हैं। यह हर डिस्प्ले के लिए रखी जाती है।"
+
+msgctxt "#66738"
+msgid "Table of greys for HDR"
+msgstr "HDR के लिए ग्रे की तालिका"
+
+msgctxt "#66739"
+msgid "The colours of your display, measured"
+msgstr "आपके डिस्प्ले के मापे गए रंग"
+
+msgctxt "#66740"
+msgid "For a display that was measured: the x and the y of its red, green, blue and white. Where Hades maps a film, no colour then goes past what your display can show. Left empty, Hades uses the colours that its settings or the display itself give. It is kept for each display."
+msgstr "मापे गए डिस्प्ले के लिए: उसके लाल, हरे, नीले और सफ़ेद के x और y। जहाँ Hades फ़िल्म को ढालता है, वहाँ कोई रंग आपके डिस्प्ले की दिखा सकने की सीमा से आगे नहीं जाता। खाली छोड़ने पर Hades वे रंग उपयोग करता है जो उसकी सेटिंग्स या डिस्प्ले खुद देता है। यह हर डिस्प्ले के लिए रखा जाता है।"
+
+msgctxt "#66741"
+msgid "The film, to your taste"
+msgstr "फ़िल्म, आपकी पसंद के अनुसार"
+
+msgctxt "#66742"
+msgid "Where the highlights start to be compressed"
+msgstr "हाइलाइट्स का संपीड़न कहाँ से शुरू हो"
+
+msgctxt "#66743"
+msgid "A film brighter than your display has to be compressed. Lower: earlier, with more detail left in the highlights and a dimmer picture. Higher: later, with the picture as bright as it was mastered up to further up, and less detail in the highlights. A scene that fits in your display is not touched."
+msgstr "आपके डिस्प्ले से ज़्यादा चमकीली फ़िल्म को संपीड़ित करना पड़ता है। कम: पहले से, जिससे हाइलाइट्स में अधिक विवरण बचता है और तस्वीर धीमी होती है। ज़्यादा: बाद में, जिससे तस्वीर अधिक ऊपर तक उतनी चमकीली रहती है जितनी मास्टर हुई थी, और हाइलाइट्स में विवरण कम होता है। जो दृश्य आपके डिस्प्ले में समा जाता है उसे नहीं छुआ जाता।"
+
+msgctxt "#66744"
+msgid "Highlights"
+msgstr "हाइलाइट्स"
+
+msgctxt "#66745"
+msgid "The light just under the maximum. Lower: the highlights are further apart from each other, with more detail. Higher: they are brighter. The maximum does not move."
+msgstr "अधिकतम से ठीक नीचे की रोशनी। कम: हाइलाइट्स एक-दूसरे से ज़्यादा अलग होती हैं, अधिक विवरण के साथ। ज़्यादा: वे अधिक चमकीली होती हैं। अधिकतम नहीं खिसकता।"
+
+msgctxt "#66746"
+msgid "Midtones"
+msgstr "मिडटोन"
+
+msgctxt "#66747"
+msgid "The light of faces and rooms, darker or brighter. Black and the maximum do not move."
+msgstr "चेहरों और कमरों की रोशनी, गहरी या उजली। काला और अधिकतम नहीं खिसकते।"
+
+msgctxt "#66748"
+msgid "Shadows"
+msgstr "परछाइयाँ"
+
+msgctxt "#66749"
+msgid "What is almost black, more hidden or easier to see. Black itself stays black."
+msgstr "जो लगभग काला है, वह ज़्यादा छिपा या देखने में आसान। खुद काला काला ही रहता है।"
+
+msgctxt "#66750"
+msgid "Colour of the highlights"
+msgstr "हाइलाइट्स का रंग"
+
+msgctxt "#66751"
+msgid "Lower: the brightest lights go to white, as film does. Higher: they keep more of their own colour. It acts only in the scenes that do not fit in your display."
+msgstr "कम: सबसे चमकीली रोशनियाँ सफ़ेद हो जाती हैं, जैसा फ़िल्म में होता है। ज़्यादा: वे अपना रंग अधिक रखती हैं। यह केवल उन दृश्यों में असर करता है जो आपके डिस्प्ले में नहीं समाते।"
+
+msgctxt "#66752"
+msgid "Time to follow a brighter scene"
+msgstr "अधिक उजले दृश्य के साथ ढलने का समय"
+
+msgctxt "#66753"
+msgid "Within a scene of HDR10 that is measured, how long the picture takes to settle when something brighter appears. At once is the most faithful; a cut to another scene is always followed at once."
+msgstr "HDR10 के मापे गए दृश्य के भीतर, कोई उजली चीज़ आने पर तस्वीर को स्थिर होने में कितना समय लगे। तुरंत सबसे विश्वसनीय है; दूसरे दृश्य पर कट हमेशा तुरंत अपनाया जाता है।"
+
+msgctxt "#66754"
+msgid "Time to follow a dimmer scene"
+msgstr "अधिक धीमे दृश्य के साथ ढलने का समय"
+
+msgctxt "#66755"
+msgid "How long it takes to open up again when that light goes away within the same scene. As Hades does it, it waits for the next scene, so that nothing is seen to move."
+msgstr "उसी दृश्य के भीतर वह रोशनी चली जाने पर फिर खुलने में कितना समय लगे। Hades के अपने तरीके में वह अगले दृश्य का इंतज़ार करता है, ताकि कुछ भी हिलता न दिखे।"
+
+msgctxt "#66756"
+msgid "Maximum light of the film"
+msgstr "फ़िल्म की अधिकतम रोशनी"
+
+msgctxt "#66757"
+msgid "For an HDR10 film whose data say less or more than it has. By default, what the film says, or what is measured in each scene. If less is typed than the film has, what passes it is lost."
+msgstr "ऐसी HDR10 फ़िल्म के लिए जिसका डेटा असल से कम या ज़्यादा बताता है। डिफ़ॉल्ट रूप से वही जो फ़िल्म बताती है, या जो हर दृश्य में मापा जाता है। अगर फ़िल्म में जितना है उससे कम लिखा जाए, तो जो उससे आगे जाता है वह खो जाता है।"
+
+msgctxt "#66758"
+msgid "Your curve"
+msgstr "आपका वक्र"
+
+msgctxt "#66759"
+msgid "One of the curves drawn on the Hades page of your phone or computer. Some correct the automatic curve of each scene and others replace it. Black, the maximum of your display and the order of the lights are always kept."
+msgstr "आपके फ़ोन या कंप्यूटर पर Hades पेज में बनाए गए वक्रों में से एक। कुछ हर दृश्य के स्वचालित वक्र को सुधारते हैं और कुछ उसकी जगह लेते हैं। काला, आपके डिस्प्ले का अधिकतम और रोशनियों का क्रम हमेशा बना रहता है।"
+
+msgctxt "#66760"
+msgid "The automatic one"
+msgstr "स्वचालित वाला"
+
+msgctxt "#66761"
+msgid "What the film says"
+msgstr "जो फ़िल्म बताती है"
+
+msgctxt "#66762"
+msgid "At once"
+msgstr "तुरंत"
+
+msgctxt "#66763"
+msgid "Not until the next scene"
+msgstr "अगले दृश्य तक नहीं"
+
+msgctxt "#66764"
+msgid "{0:.1f} s"
+msgstr "{0:.1f} से॰"
+
+msgctxt "#66765"
+msgid "{0:+d} %"
+msgstr "{0:+d} %"
+
+msgctxt "#66766"
+msgid "{0:+d}°"
+msgstr "{0:+d}°"
+
+msgctxt "#66767"
+msgid "Saturation"
+msgstr "संतृप्ति"
+
+msgctxt "#66768"
+msgid "How strong the colours of the film are, greys and whites aside: those never change. At the lowest the film is in black and white. No colour goes past what your display can show."
+msgstr "फ़िल्म के रंग कितने गहरे हों, ग्रे और सफ़ेद को छोड़कर: वे कभी नहीं बदलते। सबसे कम पर फ़िल्म श्वेत-श्याम होती है। कोई रंग आपके डिस्प्ले की दिखा सकने की सीमा से आगे नहीं जाता।"
+
+msgctxt "#66769"
+msgid "Hue"
+msgstr "रंगत"
+
+msgctxt "#66770"
+msgid "It turns all the colours at once: reds towards orange and greens towards blue, or the other way round. Greys and whites do not change."
+msgstr "यह सभी रंगों को एक साथ घुमाता है: लाल नारंगी की ओर और हरे नीले की ओर, या उल्टा। ग्रे और सफ़ेद नहीं बदलते।"
+
+msgctxt "#66771"
+msgid "Saturation of the reds"
+msgstr "लाल रंगों की संतृप्ति"
+
+msgctxt "#66772"
+msgid "Saturation of the yellows"
+msgstr "पीले रंगों की संतृप्ति"
+
+msgctxt "#66773"
+msgid "Saturation of the greens"
+msgstr "हरे रंगों की संतृप्ति"
+
+msgctxt "#66774"
+msgid "Saturation of the cyans"
+msgstr "सायन रंगों की संतृप्ति"
+
+msgctxt "#66775"
+msgid "Saturation of the blues"
+msgstr "नीले रंगों की संतृप्ति"
+
+msgctxt "#66776"
+msgid "Saturation of the magentas"
+msgstr "मैजेंटा रंगों की संतृप्ति"
+
+msgctxt "#66777"
+msgid "Only of that colour, with the ones beside it joined smoothly. Greys and whites do not change."
+msgstr "केवल उस रंग का, उसके बगल वाले रंगों के साथ सहज मेल के साथ। ग्रे और सफ़ेद नहीं बदलते।"
+
+msgctxt "#66778"
+msgid "Hue of the reds"
+msgstr "लाल रंगों की रंगत"
+
+msgctxt "#66779"
+msgid "Hue of the yellows"
+msgstr "पीले रंगों की रंगत"
+
+msgctxt "#66780"
+msgid "Hue of the greens"
+msgstr "हरे रंगों की रंगत"
+
+msgctxt "#66781"
+msgid "Hue of the cyans"
+msgstr "सायन रंगों की रंगत"
+
+msgctxt "#66782"
+msgid "Hue of the blues"
+msgstr "नीले रंगों की रंगत"
+
+msgctxt "#66783"
+msgid "Hue of the magentas"
+msgstr "मैजेंटा रंगों की रंगत"
+
+msgctxt "#66784"
+msgid "It takes that colour towards the ones beside it, and leaves the rest as they are."
+msgstr "यह उस रंग को उसके बगल वाले रंगों की ओर ले जाता है, और बाकी को वैसा ही छोड़ता है।"
+
+msgctxt "#66785"
+msgid "Black"
+msgstr "काला"
+
+msgctxt "#66786"
+msgid "White"
+msgstr "सफ़ेद"
+
+msgctxt "#66787"
+msgid "Gamma"
+msgstr "गामा"
+
+msgctxt "#66788"
+msgid "Red, in the light"
+msgstr "लाल, उजले में"
+
+msgctxt "#66789"
+msgid "Green, in the light"
+msgstr "हरा, उजले में"
+
+msgctxt "#66790"
+msgid "Blue, in the light"
+msgstr "नीला, उजले में"
+
+msgctxt "#66791"
+msgid "Red, in the dark"
+msgstr "लाल, अंधेरे में"
+
+msgctxt "#66792"
+msgid "Green, in the dark"
+msgstr "हरा, अंधेरे में"
+
+msgctxt "#66793"
+msgid "Blue, in the dark"
+msgstr "नीला, अंधेरे में"
+
+msgctxt "#66794"
+msgid "Temperature of the white"
+msgstr "सफ़ेद का तापमान"
+
+msgctxt "#66795"
+msgid "Tint of the white"
+msgstr "सफ़ेद का टिंट"
+
+msgctxt "#66796"
+msgid "It lifts or lowers what is almost black, for a display that hides the shadows or shows its black grey."
+msgstr "यह लगभग काले हिस्सों को उठाता या नीचे करता है, ऐसे डिस्प्ले के लिए जो परछाइयाँ छिपाता है या अपना काला धूसर दिखाता है।"
+
+msgctxt "#66797"
+msgid "How much of the maximum light is taken away. There is no more than the maximum of your display to give."
+msgstr "अधिकतम रोशनी में से कितनी घटाई जाए। आपके डिस्प्ले के अधिकतम से ज़्यादा देने को कुछ नहीं है।"
+
+msgctxt "#66798"
+msgid "Higher: darker midtones, as on a display with a higher gamma. Black and white do not move."
+msgstr "ज़्यादा: मिडटोन गहरे, जैसे ऊँचे गामा वाले डिस्प्ले पर। काला और सफ़ेद नहीं खिसकते।"
+
+msgctxt "#66799"
+msgid "How much of this colour there is in the bright part of the picture. More of one is less of the other two: nothing goes past the maximum."
+msgstr "तस्वीर के उजले हिस्से में यह रंग कितना है। एक का ज़्यादा होना बाकी दो का कम होना है: कुछ भी अधिकतम से आगे नहीं जाता।"
+
+msgctxt "#66800"
+msgid "How much of this colour there is next to black. It fades towards white, where it does nothing."
+msgstr "काले के पास यह रंग कितना है। यह सफ़ेद की ओर घटता जाता है, जहाँ यह कुछ नहीं करता।"
+
+msgctxt "#66801"
+msgid "Lower: a warmer white. Higher: a bluer one. The white of films is 6500 K."
+msgstr "कम: अधिक गर्म सफ़ेद। ज़्यादा: अधिक नीला सफ़ेद। फ़िल्मों का सफ़ेद 6500 K है।"
+
+msgctxt "#66802"
+msgid "The white, greener or more magenta."
+msgstr "सफ़ेद, अधिक हरा या अधिक मैजेंटा।"
+
+msgctxt "#66803"
+msgid "Back to normal"
+msgstr "सामान्य पर लौटें"
+
+msgctxt "#66804"
+msgid "Everything in this window goes back to its centre."
+msgstr "इस विंडो में सब कुछ अपने बीच के मान पर लौट जाता है।"
+
+msgctxt "#66805"
+msgid "Compare: the left half without it"
+msgstr "तुलना: बायाँ आधा इसके बिना"
+
+msgctxt "#66806"
+msgid "For 15 seconds, the left half of the film goes without the adjustments of your display. This window steps aside meanwhile: OK brings it back."
+msgstr "15 सेकंड के लिए फ़िल्म का बायाँ आधा आपके डिस्प्ले के समायोजनों के बिना चलता है। इस बीच यह विंडो हट जाती है: OK उसे वापस लाता है।"
+
+msgctxt "#66807"
+msgid "Red, x"
+msgstr "लाल, x"
+
+msgctxt "#66808"
+msgid "Red, y"
+msgstr "लाल, y"
+
+msgctxt "#66809"
+msgid "Green, x"
+msgstr "हरा, x"
+
+msgctxt "#66810"
+msgid "Green, y"
+msgstr "हरा, y"
+
+msgctxt "#66811"
+msgid "Blue, x"
+msgstr "नीला, x"
+
+msgctxt "#66812"
+msgid "Blue, y"
+msgstr "नीला, y"
+
+msgctxt "#66813"
+msgid "White, x"
+msgstr "सफ़ेद, x"
+
+msgctxt "#66814"
+msgid "White, y"
+msgstr "सफ़ेद, y"
+
+msgctxt "#66815"
+msgid "As a meter gives it. The white of films is 0.3127 and 0.3290."
+msgstr "जैसा मीटर देता है। फ़िल्मों का सफ़ेद 0.3127 और 0.3290 है।"
+
+msgctxt "#66816"
+msgid "They cannot be the colours of a display, and are not used"
+msgstr "ये किसी डिस्प्ले के रंग नहीं हो सकते, और उपयोग नहीं होते"
+
+msgctxt "#66817"
+msgid "The film, by hand"
+msgstr "फ़िल्म, हाथ से"
+
+msgctxt "#66818"
+msgid "Your display, by hand"
+msgstr "आपका डिस्प्ले, हाथ से"
+
+msgctxt "#66819"
+msgid "The picture profile of this film sets it: it is changed in the profile."
+msgstr "इस फ़िल्म की पिक्चर प्रोफ़ाइल इसे तय करती है: बदलाव प्रोफ़ाइल में करें।"
+
+msgctxt "#66820"
+msgid "Nothing is set"
+msgstr "कुछ सेट नहीं है"
+
+msgctxt "#66821"
+msgid "In use"
+msgstr "उपयोग में"
+
+msgctxt "#66822"
+msgid "The TV makes this picture"
+msgstr "यह तस्वीर टीवी बनाता है"
+
+msgctxt "#66823"
+msgid "This video is drawn without shaders (DRM PRIME)"
+msgstr "यह वीडियो बिना शेडर के बनाया जाता है (DRM PRIME)"
+
+msgctxt "#66824"
+msgid "This picture is not mapped to the display"
+msgstr "यह तस्वीर डिस्प्ले के अनुसार ढाली नहीं जाती"
+
+msgctxt "#66825"
+msgid "The scenes of this film are not being measured"
+msgstr "इस फ़िल्म के दृश्य मापे नहीं जा रहे"
+
+msgctxt "#66826"
+msgid "This film says it scene by scene"
+msgstr "यह फ़िल्म हर दृश्य के अनुसार यह बताती है"
+
+msgctxt "#66827"
+msgid "It cannot be used"
+msgstr "इसका उपयोग नहीं हो सकता"
+
+msgctxt "#66828"
+msgid "It is being read"
+msgstr "इसे पढ़ा जा रहा है"
+
+msgctxt "#66829"
+msgid "It could not be drawn, so the picture goes without it"
+msgstr "इसे बनाया नहीं जा सका, इसलिए तस्वीर इसके बिना जाती है"
+
+msgctxt "#66830"
+msgid "No video is playing"
+msgstr "कोई वीडियो नहीं चल रहा"
+
+msgctxt "#66831"
+msgid "The shape of your screen"
+msgstr "आपकी स्क्रीन का आकार"
+
+msgctxt "#66832"
+msgid "Screen shape"
+msgstr "स्क्रीन का आकार"
+
+msgctxt "#66833"
+msgid "For a projector screen wider than 16:9, or a screen whose edges are hidden. The film is fitted whole in it, as large as it can be and without the black bars it carries, and the menus, the subtitles and the photographs go inside too. It is kept for each display. Native Dolby Vision goes in too where nothing of the film is lost by it. A film that only goes in made smaller stays where it is, unless you turn on \"Make native Dolby Vision smaller\" (Expert level)."
+msgstr "16:9 से चौड़ी प्रोजेक्टर स्क्रीन के लिए, या ऐसी स्क्रीन के लिए जिसके किनारे छिपे हों। फ़िल्म उसमें पूरी बिठाई जाती है, जितनी बड़ी हो सके और अपनी काली पट्टियों के बिना, और मेनू, उपशीर्षक और तस्वीरें भी अंदर आती हैं। यह हर डिस्प्ले के लिए रखा जाता है। नेटिव Dolby Vision भी अंदर जाता है, जहाँ फ़िल्म का कुछ न खोए। जो फ़िल्म केवल छोटी करके ही अंदर जा सके, वह अपनी जगह रहती है, जब तक आप \"नेटिव Dolby Vision को छोटा करें\" (विशेषज्ञ स्तर) चालू न करें।"
+
+msgctxt "#66834"
+msgid "The whole picture"
+msgstr "पूरी तस्वीर"
+
+msgctxt "#66836"
+msgid "Its place"
+msgstr "उसकी जगह"
+
+msgctxt "#66837"
+msgid "In the middle"
+msgstr "बीच में"
+
+msgctxt "#66838"
+msgid "At the top"
+msgstr "ऊपर"
+
+msgctxt "#66839"
+msgid "curve by hand"
+msgstr "हाथ से वक्र"
+
+msgctxt "#66840"
+msgid "colour by hand"
+msgstr "हाथ से रंग"
+
+msgctxt "#66841"
+msgid "scenes slowed by hand"
+msgstr "हाथ से धीमे दृश्य"
+
+msgctxt "#66842"
+msgid "film light typed"
+msgstr "फ़िल्म की रोशनी लिखी गई"
+
+msgctxt "#66843"
+msgid "By hand"
+msgstr "हाथ से"
+
+msgctxt "#66844"
+msgid "fine adjustment"
+msgstr "बारीक समायोजन"
+
+msgctxt "#66845"
+msgid "greys"
+msgstr "ग्रे"
+
+msgctxt "#66846"
+msgid "colours"
+msgstr "रंग"
+
+msgctxt "#66847"
+msgid "by hand"
+msgstr "हाथ से"
+
+msgctxt "#66848"
+msgid "not applied: SDR sent as HDR"
+msgstr "लागू नहीं: SDR को HDR के रूप में भेजा गया"
+
+msgctxt "#66849"
+msgid "Off for this video, so that it plays smoothly"
+msgstr "इस वीडियो के लिए बंद, ताकि वह बिना अटके चले"
+
+msgctxt "#66850"
+msgid "At the bottom"
+msgstr "नीचे"
+
+msgctxt "#66851"
+msgid "Where your screen is within the picture that the projector sends, when that picture is taller than the screen."
+msgstr "प्रोजेक्टर जो तस्वीर भेजता है, उसमें आपकी स्क्रीन कहाँ है, जब वह तस्वीर स्क्रीन से ऊँची हो।"
+
+msgctxt "#66852"
+msgid "Hidden at the top"
+msgstr "ऊपर छिपा हुआ"
+
+msgctxt "#66853"
+msgid "Hidden at the bottom"
+msgstr "नीचे छिपा हुआ"
+
+msgctxt "#66854"
+msgid "Hidden at the left"
+msgstr "बाएँ छिपा हुआ"
+
+msgctxt "#66855"
+msgid "Hidden at the right"
+msgstr "दाएँ छिपा हुआ"
+
+msgctxt "#66856"
+msgid "How much of the picture is not seen at this edge of your screen. Nothing is drawn there: the film becomes a little smaller and stays whole."
+msgstr "आपकी स्क्रीन के इस किनारे पर तस्वीर का कितना हिस्सा नहीं दिखता। वहाँ कुछ नहीं बनाया जाता: फ़िल्म थोड़ी छोटी हो जाती है और पूरी रहती है।"
+
+msgctxt "#66858"
+msgid "Another shape"
+msgstr "कोई और आकार"
+
+msgctxt "#66859"
+msgid "The width of your screen divided by its height, such as 2.37. From 1 to 4."
+msgstr "आपकी स्क्रीन की चौड़ाई भाग उसकी ऊँचाई, जैसे 2.37। 1 से 4 तक।"
+
+msgctxt "#66860"
+msgid "Type a number from 1 to 4, such as 2.37"
+msgstr "1 से 4 तक की कोई संख्या लिखें, जैसे 2.37"
+
+msgctxt "#66861"
+msgid "Adjust it over the picture"
+msgstr "इसे तस्वीर के ऊपर समायोजित करें"
+
+msgctxt "#66862"
+msgid "The same values in a small window. With a film behind it, you see it move as you change them."
+msgstr "वही मान एक छोटी विंडो में। पीछे फ़िल्म चल रही हो तो आप उन्हें बदलते हुए उसे खिसकते देखते हैं।"
+
+msgctxt "#66863"
+msgid "Native Dolby Vision: this film only goes in made smaller, so it stays where it is. The menus and subtitles go inside"
+msgstr "नेटिव Dolby Vision: यह फ़िल्म केवल छोटी करके ही अंदर जाती है, इसलिए वह अपनी जगह रहती है। मेनू और उपशीर्षक अंदर आते हैं"
+
+msgctxt "#66864"
+msgid "Not used: native Dolby Vision would have to be made smaller"
+msgstr "उपयोग नहीं: नेटिव Dolby Vision को छोटा करना पड़ता"
+
+msgctxt "#66865"
+msgid "No black bars seen yet"
+msgstr "अभी कोई काली पट्टी नहीं दिखी"
+
+msgctxt "#66866"
+msgid "The film is being watched to learn its black. Nothing changes yet"
+msgstr "फ़िल्म का काला सीखने के लिए उसे देखा जा रहा है। अभी कुछ नहीं बदलता"
+
+msgctxt "#66867"
+msgid "This film has a true black: there is nothing to take out"
+msgstr "इस फ़िल्म में असली काला है: निकालने को कुछ नहीं"
+
+msgctxt "#66868"
+msgid "Leave it as it is"
+msgstr "जैसा है वैसा छोड़ें"
+
+msgctxt "#66869"
+msgid "Learn its black and lower it"
+msgstr "उसका काला सीखें और उसे नीचे करें"
+
+msgctxt "#66870"
+msgid "A film whose black is grey"
+msgstr "ऐसी फ़िल्म जिसका काला धूसर है"
+
+msgctxt "#66871"
+msgid "For a film made with its black too light, where no scene is ever truly dark. Its black is learned over several minutes and many scenes, never from one scene, so a scene in fog stays as it is. It then changes at a cut, and it goes back at once if a darker picture appears. It works on the HDR10 films whose scenes are measured and on the Dolby Vision films that go out as HDR10 or SDR."
+msgstr "ऐसी फ़िल्म के लिए जिसका काला बहुत हल्का रखा गया है, जहाँ कोई दृश्य सचमुच गहरा नहीं होता। उसका काला कई मिनट और कई दृश्यों से सीखा जाता है, किसी एक दृश्य से कभी नहीं, इसलिए धुंध वाला दृश्य जैसा है वैसा रहता है। फिर यह किसी कट पर बदलता है, और कोई गहरी तस्वीर आने पर तुरंत लौट जाता है। यह उन HDR10 फ़िल्मों पर काम करता है जिनके दृश्य मापे जाते हैं और उन Dolby Vision फ़िल्मों पर जो HDR10 या SDR के रूप में जाती हैं।"
+
+msgctxt "#66872"
+msgid "HDR10 scenes: leave out burnt-in subtitles"
+msgstr "HDR10 दृश्य: तस्वीर में जले उपशीर्षक न गिनें"
+
+msgctxt "#66873"
+msgid "When a subtitle that is part of the picture is the brightest thing in a scene, the scene is mapped by the film and not by the letters, so the picture does not change when a line comes and goes. The black bars do not count for the light of the scene either. It changes nothing else."
+msgstr "जब तस्वीर का हिस्सा बना उपशीर्षक किसी दृश्य की सबसे चमकीली चीज़ हो, तो दृश्य को अक्षरों से नहीं बल्कि फ़िल्म से ढाला जाता है, ताकि पंक्ति आने-जाने पर तस्वीर न बदले। काली पट्टियाँ भी दृश्य की रोशनी में नहीं गिनी जातीं। यह और कुछ नहीं बदलता।"
+
+msgctxt "#66874"
+msgid "film black lowered"
+msgstr "फ़िल्म का काला नीचे किया"
+
+msgctxt "#66875"
+msgid "burnt-in subtitles counted"
+msgstr "जले उपशीर्षक गिने गए"
+
+msgctxt "#66876"
+msgid "Make native Dolby Vision smaller"
+msgstr "नेटिव Dolby Vision को छोटा करें"
+
+msgctxt "#66877"
+msgid "For a film in native Dolby Vision that does not fit in your screen at its own size, such as one of 16:9 on a screen of 2.35:1. On, it is made smaller to go in whole, still in Dolby Vision. Some of its finest detail is lost, as it is when it goes out in HDR10. Off, it stays where it is, with every detail, and part of it falls outside your screen. A film that fits without losing anything goes in by itself."
+msgstr "नेटिव Dolby Vision वाली ऐसी फ़िल्म के लिए जो अपने आकार में आपकी स्क्रीन में नहीं समाती, जैसे 2.35:1 की स्क्रीन पर 16:9 की फ़िल्म। चालू होने पर, उसे पूरा अंदर लाने के लिए छोटा किया जाता है, Dolby Vision में ही। उसके कुछ सबसे बारीक विवरण खो जाते हैं, जैसे HDR10 में जाने पर होता है। बंद होने पर वह अपनी जगह रहती है, हर विवरण के साथ, और उसका कुछ हिस्सा आपकी स्क्रीन के बाहर पड़ता है। जो फ़िल्म बिना कुछ खोए समा जाए वह खुद अंदर आ जाती है।"
+
+msgctxt "#66878"
+msgid "Native Dolby Vision, made smaller to go in whole: some of its finest detail is lost"
+msgstr "नेटिव Dolby Vision, पूरा अंदर लाने के लिए छोटा किया गया: कुछ सबसे बारीक विवरण खो जाते हैं"
+
+msgctxt "#66879"
+msgid "Native Dolby Vision, back in its place: made smaller, it did not play smoothly"
+msgstr "नेटिव Dolby Vision, अपनी जगह वापस: छोटा करने पर वह बिना अटके नहीं चला"
+
+msgctxt "#66880"
+msgid "On: native Dolby Vision, moved into your screen at its own size"
+msgstr "चालू: नेटिव Dolby Vision, अपने ही आकार में आपकी स्क्रीन के अंदर खिसकाया गया"
+
+msgctxt "#66900"
+msgid "Each picture mode of the projector keeps its own light, gamma and colours: with another one, those change too."
+msgstr "प्रोजेक्टर का हर पिक्चर मोड अपनी रोशनी, गामा और रंग रखता है: दूसरे मोड के साथ वे भी बदल जाते हैं।"
+
+msgctxt "#66901"
+msgid "How strong its light is. With more, its fan is louder and its lamp or laser wears out sooner."
+msgstr "उसकी रोशनी कितनी तेज़ है। ज़्यादा होने पर उसका पंखा ज़्यादा आवाज़ करता है और उसका लैंप या लेज़र जल्दी घिसता है।"
+
+msgctxt "#66902"
+msgid "The same light, in small steps."
+msgstr "वही रोशनी, छोटे कदमों में।"
+
+msgctxt "#66903"
+msgid "It lowers its light by itself in dark scenes, for a deeper black, and raises it again in bright ones."
+msgstr "गहरे काले के लिए यह अंधेरे दृश्यों में अपनी रोशनी खुद घटाता है, और उजले दृश्यों में फिर बढ़ाता है।"
+
+msgctxt "#66904"
+msgid "It closes its aperture by itself in dark scenes, for a deeper black."
+msgstr "गहरे काले के लिए यह अंधेरे दृश्यों में अपना अपर्चर खुद बंद करता है।"
+
+msgctxt "#66905"
+msgid "The projector's own control for a deeper black."
+msgstr "गहरे काले के लिए प्रोजेक्टर का अपना नियंत्रण।"
+
+msgctxt "#66906"
+msgid "The projector's own control of the contrast of dark scenes."
+msgstr "अंधेरे दृश्यों के कंट्रास्ट के लिए प्रोजेक्टर का अपना नियंत्रण।"
+
+msgctxt "#66907"
+msgid "How the light goes from black to white. For SDR films in a dark room, 2.4 is the usual one."
+msgstr "रोशनी काले से सफ़ेद तक कैसे जाती है। अंधेरे कमरे में SDR फ़िल्मों के लिए आम तौर पर 2.4 होता है।"
+
+msgctxt "#66908"
+msgid "The curve that a gamma of your own begins from."
+msgstr "वह वक्र जहाँ से आपका अपना गामा शुरू होता है।"
+
+msgctxt "#66909"
+msgid "The tint of white: a lower number is warmer. Films are made for 6500 K."
+msgstr "सफ़ेद का टिंट: कम संख्या ज़्यादा गर्म होती है। फ़िल्में 6500 K के लिए बनती हैं।"
+
+msgctxt "#66910"
+msgid "The colours that the projector expects in the signal. With one that is not that of the film, they look dull or too strong."
+msgstr "वे रंग जिनकी प्रोजेक्टर सिग्नल में उम्मीद करता है। अगर वह फ़िल्म वाले से अलग हो, तो रंग फीके या बहुत तेज़ लगते हैं।"
+
+msgctxt "#66911"
+msgid "How bright HDR looks as a whole."
+msgstr "पूरे तौर पर HDR कितना चमकीला दिखता है।"
+
+msgctxt "#66912"
+msgid "Whether it fits HDR to its light once for the whole film, scene by scene or frame by frame."
+msgstr "क्या यह HDR को अपनी रोशनी के अनुसार पूरी फ़िल्म के लिए एक बार, हर दृश्य के लिए या हर फ़्रेम के लिए ढालता है।"
+
+msgctxt "#66913"
+msgid "What kind of video the projector takes the signal for. On Automatic, the signal says it."
+msgstr "प्रोजेक्टर सिग्नल को किस तरह का वीडियो मानता है। स्वचालित पर सिग्नल यह बताता है।"
+
+msgctxt "#66914"
+msgid "It sets the brightness of HDR by itself, from what the film says of its own light."
+msgstr "यह HDR की चमक खुद तय करता है, उस जानकारी से जो फ़िल्म अपनी रोशनी के बारे में देती है।"
+
+msgctxt "#66915"
+msgid "It fits HDR to your screen, whose size and gain are written in the projector's own menu."
+msgstr "यह HDR को आपकी स्क्रीन के अनुसार ढालता है, जिसका आकार और गेन प्रोजेक्टर के अपने मेनू में लिखे होते हैं।"
+
+msgctxt "#66916"
+msgid "How bright HDR looks with the Theater Optimizer."
+msgstr "Theater Optimizer के साथ HDR कितना चमकीला दिखता है।"
+
+msgctxt "#66917"
+msgid "It shows more pixels than its panels have, by moving each one very fast."
+msgstr "यह हर पिक्सेल को बहुत तेज़ी से हिलाकर अपने पैनलों से ज़्यादा पिक्सेल दिखाता है।"
+
+msgctxt "#66918"
+msgid "How it treats fine detail and edges."
+msgstr "यह बारीक विवरण और किनारों को कैसे संभालता है।"
+
+msgctxt "#66919"
+msgid "It makes up frames between those of the film, for a smoother movement. Off, the film stays as it was shot."
+msgstr "यह अधिक सहज गति के लिए फ़िल्म के फ़्रेमों के बीच नए फ़्रेम बनाता है। बंद होने पर फ़िल्म वैसी रहती है जैसी शूट हुई थी।"
+
+msgctxt "#66920"
+msgid "Less delay between what you press and what you see, for games. A film does not need it."
+msgstr "आप जो दबाते हैं और जो देखते हैं उसके बीच कम देरी, गेम के लिए। फ़िल्म को इसकी ज़रूरत नहीं।"
+
+msgctxt "#66921"
+msgid "The range from black to white that the projector expects. Automatic suits nearly every signal."
+msgstr "काले से सफ़ेद तक की वह रेंज जिसकी प्रोजेक्टर उम्मीद करता है। स्वचालित लगभग हर सिग्नल के लिए ठीक है।"
+
+msgctxt "#66922"
+msgid "It hides the edges of the picture."
+msgstr "यह तस्वीर के किनारे छिपाता है।"
+
+msgctxt "#66923"
+msgid "It stretches the picture for an anamorphic lens in front of the projector. Without one, leave it off."
+msgstr "यह प्रोजेक्टर के आगे लगे एनामॉर्फ़िक लेंस के लिए तस्वीर को खींचता है। ऐसा लेंस न हो तो बंद रखें।"
+
+msgctxt "#66924"
+msgid "The lock of the lens that the projector itself has."
+msgstr "लेंस का वह लॉक जो प्रोजेक्टर में खुद होता है।"
+
+msgctxt "#66925"
+msgid "It shows the projector's own pattern to focus by, instead of the film."
+msgstr "यह फ़िल्म की जगह, फ़ोकस करने के लिए प्रोजेक्टर का अपना पैटर्न दिखाता है।"
+
+msgctxt "#66926"
+msgid "The places of the lens that you saved in the projector. It takes some seconds to get to one."
+msgstr "लेंस की वे जगहें जो आपने प्रोजेक्टर में सहेजी हैं। किसी एक तक पहुँचने में कुछ सेकंड लगते हैं।"
+
+msgctxt "#66927"
+msgid "The signal that reaches the projector, as the projector itself says: a way to know whether something in between changes what Hades sends."
+msgstr "प्रोजेक्टर तक पहुँचने वाला सिग्नल, जैसा प्रोजेक्टर खुद बताता है: यह जानने का तरीका कि बीच में कोई चीज़ Hades के भेजे को बदलती है या नहीं।"
+
+msgctxt "#66928"
+msgid "How long its lamp or laser has been lit, as the projector counts it."
+msgstr "उसका लैंप या लेज़र कितने समय से जला है, जैसा प्रोजेक्टर गिनता है।"
+
+msgctxt "#66929"
+msgid "Once off, it cools down for a while before it can be turned on again."
+msgstr "एक बार बंद होने पर, फिर चालू हो सकने से पहले यह कुछ देर तक ठंडा होता है।"
+
+msgctxt "#66930"
+msgid "What few people change: it is there from the beginning where your settings are at the level Advanced or Expert."
+msgstr "वह जो कम लोग बदलते हैं: जहाँ आपकी सेटिंग्स उन्नत या विशेषज्ञ स्तर पर हैं, वहाँ यह शुरू से दिखता है।"
+
+msgctxt "#66931"
+msgid "A curve that is not saved yet"
+msgstr "एक वक्र जो अभी सहेजा नहीं गया"
+
+msgctxt "#66932"
+msgid "Curve {}"
+msgstr "वक्र {}"
+
+msgctxt "#66933"
+msgid "Recent searches"
+msgstr "हाल की खोजें"
+
+msgctxt "#66934"
+msgid "Clear recent searches"
+msgstr "हाल की खोजें साफ़ करें"
+
+msgctxt "#66935"
+msgid "Searches in"
+msgstr "इनमें खोजता है"
+
+msgctxt "#66950"
+msgid "Raise the clock of the graphics card when a video falls behind"
+msgstr "वीडियो पीछे पड़ने पर ग्राफ़िक्स कार्ड की क्लॉक बढ़ाएँ"
+
+msgctxt "#66951"
+msgid "Only for AMD graphics. Some of them, above all those that are part of the processor, stay at a low clock while a demanding video plays, and pictures are lost. When Hades measures that, it raises the clock for that video, checks that it helps, and undoes it if it does not. The clock goes back to what it was when the video ends or is paused. The pictures are the same; the PC uses more power meanwhile. Nothing changes for a video that plays well."
+msgstr "केवल AMD ग्राफ़िक्स के लिए। उनमें से कुछ, खासकर प्रोसेसर का हिस्सा बने ग्राफ़िक्स, भारी वीडियो चलते समय धीमी क्लॉक पर रहते हैं, और तस्वीरें छूट जाती हैं। Hades जब यह मापता है, तो उस वीडियो के लिए क्लॉक बढ़ाता है, जाँचता है कि इससे मदद हुई या नहीं, और न हुई तो वापस कर देता है। वीडियो खत्म होने या रुकने पर क्लॉक पहले जैसी हो जाती है। तस्वीरें वही रहती हैं; इस बीच PC ज़्यादा बिजली लेता है। जो वीडियो ठीक चलता है उसके लिए कुछ नहीं बदलता।"
+
+msgctxt "#66952"
+msgid "The graphics card does not draw all the pictures of this 3D video in time. Both views are shown."
+msgstr "ग्राफ़िक्स कार्ड इस 3D वीडियो की सभी तस्वीरें समय पर नहीं बना पाता। दोनों दृश्य दिखाए जाते हैं।"
+
+msgctxt "#66953"
+msgid "Copying the pictures of the two views of this 3D video takes longer than there is time for. Both views are shown."
+msgstr "इस 3D वीडियो के दोनों दृश्यों की तस्वीरें कॉपी करने में उपलब्ध समय से ज़्यादा लगता है। दोनों दृश्य दिखाए जाते हैं।"
+
+msgctxt "#66954"
+msgid "This 3D video is shown with fewer pictures a second, at even distances: the graphics card does not draw them all in time."
+msgstr "यह 3D वीडियो प्रति सेकंड कम तस्वीरों के साथ, बराबर दूरी पर दिखाया जाता है: ग्राफ़िक्स कार्ड उन सबको समय पर नहीं बनाता।"
+
+msgctxt "#66955"
+msgid "The video is shown in a 48 Hz mode that the display does not announce. Keep it only if the whole picture is steady and its colours are right, in the video and in this window: some displays show nothing, and others a picture broken into lines or with wrong colours. Without an answer, Kodi goes back to its own choice in {0} seconds. The answer is kept for this display."
+msgstr "वीडियो ऐसे 48 Hz मोड में दिखाया जा रहा है जिसकी डिस्प्ले घोषणा नहीं करता। इसे तभी रखें जब पूरी तस्वीर स्थिर हो और उसके रंग सही हों, वीडियो में भी और इस विंडो में भी: कुछ डिस्प्ले कुछ नहीं दिखाते, और कुछ पंक्तियों में टूटी या गलत रंगों वाली तस्वीर दिखाते हैं। जवाब न देने पर Kodi {0} सेकंड में अपने चुनाव पर लौट जाता है। जवाब इसी डिस्प्ले के लिए रखा जाता है।"
+
+msgctxt "#66956"
+msgid "Kodi is back in its own choice. The next video of 48 fps tries another form of 48 Hz on this display."
+msgstr "Kodi अपने चुनाव पर लौट आया है। अगला 48 fps वीडियो इस डिस्प्ले पर 48 Hz का दूसरा रूप आज़माएगा।"
+
+msgctxt "#66957"
+msgid "Off (the default): a video of 47.952 or 48 fps plays in the mode that Kodi chooses among those that the display announces. On: where the display announces no 48 Hz mode at that size, such a video gets one made of a mode of the display's own, for that video only. Two forms are tried, one after the other: the display's 60 Hz mode at four fifths of its speed, which needs the least of the cable and the display, only where the display's own description allows it; and, with the next such video, its 24 Hz mode at twice its speed. The first time on a display, at a size and for SDR or HDR, Kodi asks whether the picture is right, and goes back to its own choice by itself after 15 seconds without an answer; the answer is kept for that display. Turning the setting off forgets every answer: turned on again, it asks again. A 3D video gets it only where the display is switched to 3D with its remote: with Switch the display to 3D (HDMI) at Automatic, keep 2160p or Off, unless the display takes that 3D by itself. Not where Kodi's choice already shows each picture the same number of times, nor with a refresh rate override of advancedsettings.xml, nor where Video at its own rate with VRR plays the video; with a whitelist, only where it has the 60 or 24 Hz mode of that size. Native Dolby Vision is not sent at 48 Hz (as in any 48 Hz mode). Risk: in a mode that it does not announce, the display may show no picture, or a wrong one: wait 15 seconds, or press Back."
+msgstr "बंद (डिफ़ॉल्ट): 47.952 या 48 fps का वीडियो उस मोड में चलता है जिसे Kodi डिस्प्ले के घोषित मोड में से चुनता है। चालू: जहाँ डिस्प्ले उस आकार पर कोई 48 Hz मोड घोषित न करे, ऐसे वीडियो को डिस्प्ले के अपने किसी मोड से बना एक मोड मिलता है, केवल उस वीडियो के लिए। दो रूप एक के बाद एक आज़माए जाते हैं: डिस्प्ले का 60 Hz मोड उसकी गति के चार-पाँचवें हिस्से पर, जो केबल और डिस्प्ले से सबसे कम माँगता है, केवल जहाँ डिस्प्ले का अपना विवरण इसकी अनुमति दे; और अगले ऐसे वीडियो के साथ, उसका 24 Hz मोड उसकी दोगुनी गति पर। किसी डिस्प्ले पर पहली बार, किसी आकार पर और SDR या HDR के लिए, Kodi पूछता है कि तस्वीर ठीक है या नहीं, और जवाब न मिलने पर 15 सेकंड बाद खुद अपने चुनाव पर लौट जाता है; जवाब उस डिस्प्ले के लिए रखा जाता है। सेटिंग बंद करने पर हर जवाब भुला दिया जाता है: फिर चालू करने पर वह दोबारा पूछता है। 3D वीडियो को यह तभी मिलता है जहाँ डिस्प्ले को उसके रिमोट से 3D में बदला जाता है: डिस्प्ले को 3D (HDMI) में बदलने की सेटिंग स्वचालित, 2160p रखें या बंद पर हो, जब तक डिस्प्ले वह 3D खुद न लेता हो। वहाँ नहीं जहाँ Kodi के चुनाव में पहले से हर तस्वीर बराबर बार दिखती है, न advancedsettings.xml के रिफ़्रेश दर ओवरराइड के साथ, न वहाँ जहाँ VRR के साथ वीडियो अपनी दर पर चलता है; श्वेतसूची के साथ, केवल जहाँ उसमें उस आकार का 60 या 24 Hz मोड हो। नेटिव Dolby Vision 48 Hz पर नहीं भेजा जाता (जैसा किसी भी 48 Hz मोड में)। जोखिम: जिस मोड को डिस्प्ले घोषित नहीं करता, उसमें वह कोई तस्वीर न दिखाए या गलत दिखाए: 15 सेकंड रुकें, या Back दबाएँ।"
+
+msgctxt "#66958"
+msgid "Swap the eyes (until Kodi is closed)"
+msgstr "आँखें आपस में बदलें (Kodi बंद होने तक)"
+
+msgctxt "#66959"
+msgid "For glasses that show each eye the picture of the other one. Some active glasses (DLP-Link) do it at random each time they are turned on: depth looks wrong, and what is near seems far, in every film and in the menus too. Everything goes to the other eye: the film, the subtitles and the menus. It lasts until Kodi is closed and is not kept with the film. Also with Ctrl+Shift+E on a keyboard or the blue key of a remote held down, while the video is on the screen, and as the action StereoSwapEyes for any other key."
+msgstr "ऐसे चश्मों के लिए जो हर आँख को दूसरी आँख की तस्वीर दिखाते हैं। कुछ सक्रिय चश्मे (DLP-Link) हर बार चालू होने पर यह बेतरतीब ढंग से करते हैं: गहराई गलत लगती है, और पास की चीज़ें दूर दिखती हैं, हर फ़िल्म में और मेनू में भी। सब कुछ दूसरी आँख को जाता है: फ़िल्म, उपशीर्षक और मेनू। यह Kodi बंद होने तक रहता है और फ़िल्म के साथ नहीं रखा जाता। वीडियो स्क्रीन पर होने के दौरान कीबोर्ड पर Ctrl+Shift+E या रिमोट की नीली कुंजी दबाए रखकर भी, और किसी भी और कुंजी के लिए StereoSwapEyes क्रिया के रूप में।"
+
+msgctxt "#66960"
+msgid "For a film whose own two pictures are the wrong way round: depth looks wrong in this film, and right in the menus and in others. Only the film changes, and it is kept with it. Where every film and the menus look wrong, the glasses are the cause: use \"Swap the eyes\"."
+msgstr "ऐसी फ़िल्म के लिए जिसकी अपनी दोनों तस्वीरें उलटी जगह पर हों: इस फ़िल्म में गहराई गलत लगती है, और मेनू तथा दूसरी फ़िल्मों में सही। केवल फ़िल्म बदलती है, और यह उसके साथ रखा जाता है। जहाँ हर फ़िल्म और मेनू गलत लगें, वहाँ कारण चश्मे हैं: \"आँखें आपस में बदलें\" का उपयोग करें।"
+
+msgctxt "#66961"
+msgid "Eyes swapped, until Kodi is closed"
+msgstr "आँखें आपस में बदली गईं, Kodi बंद होने तक"
+
+msgctxt "#66962"
+msgid "Eyes no longer swapped"
+msgstr "आँखें अब आपस में बदली हुई नहीं हैं"
+
+msgctxt "#66963"
+msgid "Nothing is shown in 3D now: the eyes stay as they are"
+msgstr "अभी कुछ भी 3D में नहीं दिख रहा: आँखें जैसी हैं वैसी रहती हैं"
+
+msgctxt "#66964"
+msgid "Depth of the whole 3D picture"
+msgstr "पूरी 3D तस्वीर की गहराई"
+
+msgctxt "#66965"
+msgid "Moves the whole picture of 3D videos nearer or farther: each step moves the pictures of the two eyes apart by a thousandth of the width, half to each eye. 0 (the default) leaves the film as it was made. Above 0 everything comes towards you; below 0 everything moves back, behind the screen, which helps where things leave the screen too much or the edges of the screen cut them. Subtitles and menus go with it. It changes where everything stands, not how much depth there is between things. Where nothing of the film would be left for one of the eyes, a thin black strip is shown at both sides, a hundredth of the width at most: nothing is made up and the picture is not enlarged. On a large screen use small steps: your eyes must never have to turn outwards. It is seen as it changes in the 3D menu and the video settings of the player, and applies to every 3D video until it is changed."
+msgstr "3D वीडियो की पूरी तस्वीर को पास या दूर ले जाता है: हर कदम दोनों आँखों की तस्वीरों को चौड़ाई के हज़ारवें हिस्से जितना अलग करता है, हर आँख के लिए आधा। 0 (डिफ़ॉल्ट) पर फ़िल्म जैसी बनी थी वैसी रहती है। 0 से ऊपर सब कुछ आपकी ओर आता है; 0 से नीचे सब कुछ पीछे, स्क्रीन के पीछे जाता है, जो वहाँ काम आता है जहाँ चीज़ें स्क्रीन से बहुत बाहर निकलती हैं या स्क्रीन के किनारे उन्हें काटते हैं। उपशीर्षक और मेनू भी साथ जाते हैं। यह बदलता है कि सब कुछ कहाँ है, चीज़ों के बीच कितनी गहराई है यह नहीं। जहाँ किसी एक आँख के लिए फ़िल्म का कुछ न बचे, वहाँ दोनों तरफ़ एक पतली काली पट्टी दिखती है, ज़्यादा से ज़्यादा चौड़ाई के सौवें हिस्से जितनी: कुछ गढ़ा नहीं जाता और तस्वीर बड़ी नहीं की जाती। बड़ी स्क्रीन पर छोटे कदम रखें: आपकी आँखों को कभी बाहर की ओर मुड़ना न पड़े। 3D मेनू और प्लेयर की वीडियो सेटिंग्स में बदलते ही यह दिखता है, और बदले जाने तक हर 3D वीडियो पर लागू रहता है।"
+
+msgctxt "#66966"
+msgid "Nothing is shown in 3D now: there is no depth to change"
+msgstr "अभी कुछ भी 3D में नहीं दिख रहा: बदलने को कोई गहराई नहीं है"
+
+msgctxt "#66967"
+msgid "3D: a whole picture for each eye"
+msgstr "3D: हर आँख के लिए पूरी तस्वीर"
+
+msgctxt "#66968"
+msgid "Which eye sees what, how much leaks from one eye to the other, fine lines, depth, black, white and greys. 1920x1080 for each eye, as on a 3D Blu-ray."
+msgstr "कौन-सी आँख क्या देखती है, एक आँख से दूसरी में कितना रिसता है, बारीक रेखाएँ, गहराई, काला, सफ़ेद और ग्रे। हर आँख के लिए 1920x1080, जैसे 3D Blu-ray पर।"
+
+msgctxt "#66969"
+msgid "3D: side by side, half"
+msgstr "3D: अगल-बगल, आधा"
+
+msgctxt "#66970"
+msgid "The same test pictures as in the films with both eyes side by side in one picture: half the width for each eye."
+msgstr "वही टेस्ट तस्वीरें, जैसे उन फ़िल्मों में जिनकी दोनों आँखें एक तस्वीर में अगल-बगल होती हैं: हर आँख के लिए आधी चौड़ाई।"
+
+msgctxt "#66971"
+msgid "3D: top and bottom, half"
+msgstr "3D: ऊपर और नीचे, आधा"
+
+msgctxt "#66972"
+msgid "The same cards as in the films with one eye above the other in one picture: half the height for each eye."
+msgstr "वही कार्ड, जैसे उन फ़िल्मों में जिनकी एक आँख दूसरी के ऊपर एक तस्वीर में होती है: हर आँख के लिए आधी ऊँचाई।"
+
+msgctxt "#66973"
+msgid "Which eye sees what"
+msgstr "कौन-सी आँख क्या देखती है"
+
+msgctxt "#66974"
+msgid "Close your right eye: only an arrow to the left and an L must be left. Close the left one: only an arrow to the right and an R. If it is the other way round, the eyes are swapped: press Ctrl+Shift+E, or hold down the blue key of the remote."
+msgstr "अपनी दाईं आँख बंद करें: केवल बाईं ओर का तीर और एक L बचना चाहिए। बाईं आँख बंद करें: केवल दाईं ओर का तीर और एक R। अगर उल्टा हो, तो आँखें आपस में बदली हैं: Ctrl+Shift+E दबाएँ, या रिमोट की नीली कुंजी दबाए रखें।"
+
+msgctxt "#66975"
+msgid "What leaks from one eye to the other"
+msgstr "एक आँख से दूसरी में क्या रिसता है"
+
+msgctxt "#66976"
+msgid "Close one eye, then the other: the left eye must see pure red, and the right eye pure green. What each one sees of the other colour is light that leaks."
+msgstr "एक आँख बंद करें, फिर दूसरी: बाईं आँख को शुद्ध लाल और दाईं आँख को शुद्ध हरा दिखना चाहिए। हर आँख दूसरे रंग का जो देखती है वह रिसने वाली रोशनी है।"
+
+msgctxt "#66977"
+msgid "How much leaks"
+msgstr "कितना रिसता है"
+
+msgctxt "#66978"
+msgid "Close your left eye and look at the top; then the right one, and look at the bottom. The big rectangle beside the numbers must be black. If it is grey, the patch that looks like it says how many per cent of the light leaks."
+msgstr "बाईं आँख बंद करें और ऊपर देखें; फिर दाईं बंद करें, और नीचे देखें। संख्याओं के पास का बड़ा आयत काला होना चाहिए। अगर वह धूसर हो, तो उससे मिलता पैच बताता है कि कितने प्रतिशत रोशनी रिसती है।"
+
+msgctxt "#66979"
+msgid "Detail of each eye"
+msgstr "हर आँख का विवरण"
+
+msgctxt "#66980"
+msgid "Lines 1, 2 and 4 pixels thick: upright above, lying below. Where they look like the even grey on the right, that detail is lost: above, part of the width; below, part of the height."
+msgstr "1, 2 और 4 पिक्सेल मोटी रेखाएँ: ऊपर खड़ी, नीचे लेटी। जहाँ वे दाईं ओर के एकसमान धूसर जैसी दिखें, वहाँ वह विवरण खो गया है: ऊपर में चौड़ाई का कुछ हिस्सा; नीचे में ऊँचाई का।"
+
+msgctxt "#66981"
+msgid "Depth"
+msgstr "गहराई"
+
+msgctxt "#66982"
+msgid "The boxes must come closer from 1 to 5: 1 is the farthest, 3 is on the screen and 5 is the nearest. If they move away instead, the eyes are swapped."
+msgstr "डिब्बे 1 से 5 तक पास आते जाने चाहिए: 1 सबसे दूर है, 3 स्क्रीन पर है और 5 सबसे पास। अगर वे दूर होते जाएँ, तो आँखें आपस में बदली हुई हैं।"
+
+msgctxt "#66983"
+msgid "Black in 3D"
+msgstr "3D में काला"
+
+msgctxt "#66984"
+msgid "With the glasses on, the bars in the middle and on the right must just show; the one on the left must not."
+msgstr "चश्मे पहनकर, बीच की और दाईं ओर की पट्टियाँ बस दिखनी चाहिए; बाईं वाली नहीं।"
+
+msgctxt "#66985"
+msgid "White in 3D"
+msgstr "3D में सफ़ेद"
+
+msgctxt "#66986"
+msgid "The six bars on the left, up to white, must be told apart from one another. If they are all alike, the picture has been made brighter than it can show."
+msgstr "बाईं ओर की छह पट्टियाँ, सफ़ेद तक, एक-दूसरे से अलग पहचानी जानी चाहिए। अगर वे सब एक जैसी हों, तो तस्वीर को उतना उजला किया गया है जितना वह दिखा नहीं सकती।"
+
+msgctxt "#66987"
+msgid "Greys in 3D"
+msgstr "3D में ग्रे"
+
+msgctxt "#66988"
+msgid "The ramp must be even and without colour, and each step below it must be told from the next one."
+msgstr "रैंप एकसमान और बिना रंग का होना चाहिए, और उसके नीचे का हर कदम अगले से अलग पहचाना जाना चाहिए।"
+
+msgctxt "#66989"
+msgid "Shown in"
+msgstr "इसमें दिखाया गया"
+
+msgctxt "#66990"
+msgid "Brighter in 3D"
+msgstr "3D में ज़्यादा उजला"
+
+msgctxt "#66991"
+msgid "3D glasses take away more than half of the light. This raises the midtones of what is shown in 3D, for both eyes alike. Black and the brightest white stay where they are, and nothing changes in 2D. It has no effect on Dolby Vision or HDR that your display adapts by itself."
+msgstr "3D चश्मे आधे से ज़्यादा रोशनी ले लेते हैं। यह 3D में दिखाई जाने वाली चीज़ के मिडटोन उठाता है, दोनों आँखों के लिए बराबर। काला और सबसे चमकीला सफ़ेद अपनी जगह रहते हैं, और 2D में कुछ नहीं बदलता। Dolby Vision या उस HDR पर इसका असर नहीं जिसे आपका डिस्प्ले खुद ढालता है।"
+
+msgctxt "#66992"
+msgid "This display takes 3D only up to {0}: it goes out there, and the display switches to 3D by itself. Each eye has {1}.[CR]At {2} each eye would have {3}. {4}"
+msgstr "यह डिस्प्ले 3D केवल {0} तक लेता है: वह वहीं जाता है, और डिस्प्ले खुद 3D में बदल जाता है। हर आँख को {1} मिलता है।[CR]{2} पर हर आँख को {3} मिलता। {4}"
+
+msgctxt "#66993"
+msgid "You then switch the display to 3D yourself, with its remote control, at the start and at the end of each film."
+msgstr "तब आप खुद, हर फ़िल्म के शुरू और आख़िर में, डिस्प्ले को उसके रिमोट कंट्रोल से 3D में बदलें।"
+
+msgctxt "#66994"
+msgid "Hades then switches the projector to 3D over the network, and back at the end of the film."
+msgstr "तब Hades नेटवर्क पर प्रोजेक्टर को 3D में बदलता है, और फ़िल्म के आख़िर में वापस।"
+
+msgctxt "#66995"
+msgid "Keep {0}"
+msgstr "{0} रखें"
+
+msgctxt "#66996"
+msgid "Stay at {0}"
+msgstr "{0} पर रहें"
+
+msgctxt "#66997"
+msgid "Switch the projector to 3D"
+msgstr "प्रोजेक्टर को 3D में बदलें"
+
+msgctxt "#66998"
+msgid "Some 3D goes out without telling the projector, which then shows the two halves side by side: 3D at 2160p on a projector that takes 3D only up to 1080p, or at a 48 Hz it does not announce. With this on, Hades sets the projector's own 3D setting as such a film starts, and puts back what it had when it ends. Only on the JVC models that have this command; on the others nothing is sent."
+msgstr "कुछ 3D प्रोजेक्टर को बताए बिना जाता है, जो तब दोनों आधे हिस्से अगल-बगल दिखाता है: ऐसे प्रोजेक्टर पर 2160p पर 3D जो 3D केवल 1080p तक लेता है, या ऐसे 48 Hz पर जिसे वह घोषित नहीं करता। इसके चालू होने पर, ऐसी फ़िल्म शुरू होने पर Hades प्रोजेक्टर की अपनी 3D सेटिंग तय करता है, और खत्म होने पर वही वापस रख देता है जो पहले था। केवल उन JVC मॉडल पर जिनमें यह कमांड है; दूसरों को कुछ नहीं भेजा जाता।"
+
+msgctxt "#67000"
+msgid "Safe picture"
+msgstr "सुरक्षित तस्वीर"
+
+msgctxt "#67001"
+msgid "A phone asked for the simplest picture there is, 1080p at 60 Hz without HDR. What you had before is kept. What do you want to do with it?"
+msgstr "एक फ़ोन ने सबसे सरल तस्वीर माँगी है, बिना HDR के 60 Hz पर 1080p। आपके पास पहले जो था वह रखा गया है। आप इसका क्या करना चाहते हैं?"
+
+msgctxt "#67002"
+msgid "Back to mine"
+msgstr "मेरी वाली पर लौटें"
+
+msgctxt "#67003"
+msgid "Keep this one"
+msgstr "इसे रखें"
+
+msgctxt "#67004"
+msgid "Decide later"
+msgstr "बाद में तय करें"
+
+msgctxt "#67005"
+msgid "Key for one phone"
+msgstr "एक फ़ोन के लिए कुंजी"
+
+msgctxt "#67006"
+msgid "This phone came in with the key that was in the boot partition: {0:s}. It can see why the TV shows nothing, take the report and ask for the safe picture, and nothing else. It ends by itself within a day. Do you want to keep it until then?"
+msgstr "यह फ़ोन बूट पार्टिशन में रखी कुंजी से अंदर आया: {0:s}। यह देख सकता है कि टीवी कुछ क्यों नहीं दिखाता, रिपोर्ट ले सकता है और सुरक्षित तस्वीर माँग सकता है, और कुछ नहीं। यह एक दिन के भीतर खुद खत्म हो जाता है। क्या आप इसे तब तक रखना चाहते हैं?"
+
+msgctxt "#67007"
+msgid "Keep it"
+msgstr "रखें"
+
+msgctxt "#67008"
+msgid "Take it away"
+msgstr "हटा दें"
+
+msgctxt "#67009"
+msgid "It was in the boot partition. No phone has come in with it yet."
+msgstr "यह बूट पार्टिशन में थी। अभी कोई फ़ोन इससे अंदर नहीं आया है।"
+
+msgctxt "#67010"
+msgid "Only for a TV that shows nothing"
+msgstr "केवल उस टीवी के लिए जो कुछ नहीं दिखाता"
+
+msgctxt "#67011"
+msgid "Remove this key? Nobody gets in with it any more, and nothing else changes."
+msgstr "यह कुंजी हटाएँ? इससे अब कोई अंदर नहीं आ सकेगा, और कुछ नहीं बदलता।"
+
+msgctxt "#67040"
+msgid "Calibrate with a colour meter"
+msgstr "कलर मीटर से कैलिब्रेट करें"
+
+msgctxt "#67041"
+msgid "A colour meter is a small USB device that looks at the screen and reads its light. With one plugged in, Hades shows some colours, reads what the display really gives and corrects the rest, step by step and in plain words. Nothing changes until you keep the result, and one button puts back what there was. Without a meter it says which ones work."
+msgstr "कलर मीटर एक छोटा USB डिवाइस है जो स्क्रीन को देखता है और उसकी रोशनी पढ़ता है। इसके लगे होने पर, Hades कुछ रंग दिखाता है, पढ़ता है कि डिस्प्ले असल में क्या देता है और बाकी को ठीक करता है, कदम-दर-कदम और सरल शब्दों में। जब तक आप नतीजा न रखें कुछ नहीं बदलता, और एक बटन पहले जैसा लौटा देता है। मीटर न होने पर यह बताता है कि कौन-से काम करते हैं।"
+
+msgctxt "#67042"
+msgid "The meter reads what this display really shows, and Hades corrects the rest. Nothing changes until you keep the result, and one button puts back what there was."
+msgstr "मीटर पढ़ता है कि यह डिस्प्ले असल में क्या दिखाता है, और Hades बाकी को ठीक करता है। जब तक आप नतीजा न रखें कुछ नहीं बदलता, और एक बटन पहले जैसा लौटा देता है।"
+
+msgctxt "#67043"
+msgid "Meter: {0:s}"
+msgstr "मीटर: {0:s}"
+
+msgctxt "#67044"
+msgid "No colour meter is plugged in: a small USB device that reads the light of a screen. These work: {0:s}. Plug one in and this goes on."
+msgstr "कोई कलर मीटर लगा नहीं है: स्क्रीन की रोशनी पढ़ने वाला एक छोटा USB डिवाइस। ये काम करते हैं: {0:s}। कोई एक लगाएँ और यह आगे बढ़ेगा।"
+
+msgctxt "#67045"
+msgid "It corrects SDR, and the HDR and Dolby Vision that Hades adapts to this display. Native Dolby Vision stays as it is: there the TV makes the picture."
+msgstr "यह SDR को, और उस HDR तथा Dolby Vision को ठीक करता है जिसे Hades इस डिस्प्ले के अनुसार ढालता है। नेटिव Dolby Vision जैसा है वैसा रहता है: वहाँ तस्वीर टीवी बनाता है।"
+
+msgctxt "#67046"
+msgid "Put back what there was ({0:s})"
+msgstr "पहले जैसा वापस लाएँ ({0:s})"
+
+msgctxt "#67047"
+msgid "Something is playing, and it has to stop while the display is measured. You can go on with it afterwards. Stop it?"
+msgstr "कुछ चल रहा है, और डिस्प्ले मापते समय उसे रुकना होगा। बाद में आप उसे आगे देख सकते हैं। उसे रोकें?"
+
+msgctxt "#67048"
+msgid "This meter needs some codes"
+msgstr "इस मीटर को कुछ कोड चाहिए"
+
+msgctxt "#67049"
+msgid "They come with ArgyllCMS, a free program. Download them now from Debian, which publishes it? It is a download of 7 MB, only this once, and only the codes are kept."
+msgstr "वे ArgyllCMS के साथ आते हैं, जो एक मुफ़्त प्रोग्राम है। उन्हें अभी Debian से डाउनलोड करें, जो इसे प्रकाशित करता है? यह 7 MB का डाउनलोड है, केवल इस बार, और केवल कोड रखे जाते हैं।"
+
+msgctxt "#67050"
+msgid "Without the internet, that same file can be given to Hades from its page in a browser."
+msgstr "इंटरनेट के बिना, वही फ़ाइल ब्राउज़र में Hades के पेज से उसे दी जा सकती है।"
+
+msgctxt "#67051"
+msgid "Downloading the codes…"
+msgstr "कोड डाउनलोड हो रहे हैं…"
+
+msgctxt "#67052"
+msgid "One moment…"
+msgstr "एक पल…"
+
+msgctxt "#67053"
+msgid "Cover the meter"
+msgstr "मीटर को ढकें"
+
+msgctxt "#67054"
+msgid "This meter reads its own dark first. Put its cap on, or lay it face down on a table, and go on."
+msgstr "यह मीटर पहले अपना अंधेरा पढ़ता है। उस पर उसकी ढक्कन लगाएँ, या उसे मेज़ पर उल्टा रखें, और आगे बढ़ें।"
+
+msgctxt "#67055"
+msgid "Put the meter on the square"
+msgstr "मीटर को वर्ग पर रखें"
+
+msgctxt "#67056"
+msgid "Hang it over the top of the screen, with its lens flat against the grey square, and leave it still. With a projector, stand it facing the square. Turn the lights down."
+msgstr "उसे स्क्रीन के ऊपर से लटकाएँ, उसका लेंस धूसर वर्ग से सटा हो, और उसे स्थिर छोड़ें। प्रोजेक्टर के साथ, उसे वर्ग की ओर करके खड़ा करें। बत्तियाँ धीमी करें।"
+
+msgctxt "#67057"
+msgid "It reads {0:s} cd/m²"
+msgstr "यह {0:s} cd/m² पढ़ता है"
+
+msgctxt "#67058"
+msgid "Its readings agree: you can go on."
+msgstr "इसकी रीडिंग मेल खाती हैं: आप आगे बढ़ सकते हैं।"
+
+msgctxt "#67059"
+msgid "Waiting for its readings to agree…"
+msgstr "इसकी रीडिंग के मेल खाने का इंतज़ार…"
+
+msgctxt "#67060"
+msgid "Check the meter"
+msgstr "मीटर जाँचें"
+
+msgctxt "#67061"
+msgid "Measuring. There are only colours on the screen now; any button makes a pause."
+msgstr "माप जारी है। स्क्रीन पर अब केवल रंग हैं; कोई भी बटन विराम देता है।"
+
+msgctxt "#67062"
+msgid "The meter reads this display well"
+msgstr "मीटर इस डिस्प्ले को अच्छी तरह पढ़ता है"
+
+msgctxt "#67063"
+msgid "Its readings repeat to within {0:s} %."
+msgstr "इसकी रीडिंग {0:s} % के भीतर दोहराती हैं।"
+
+msgctxt "#67064"
+msgid "The room is dark enough."
+msgstr "कमरा काफ़ी अंधेरा है।"
+
+msgctxt "#67065"
+msgid "Some light of the room, or of the display itself, is in its black ({0:s} cd/m²). With less light in the room the dark tones come out better."
+msgstr "इसके काले में कमरे की, या खुद डिस्प्ले की, कुछ रोशनी है ({0:s} cd/m²)। कमरे में कम रोशनी हो तो गहरे टोन बेहतर आते हैं।"
+
+msgctxt "#67066"
+msgid "What kind of display is it?"
+msgstr "यह किस तरह का डिस्प्ले है?"
+
+msgctxt "#67067"
+msgid "Each kind makes its light in its own way, and the meter reads better when it knows. It is on the box, or on the page of the shop."
+msgstr "हर तरह का डिस्प्ले अपनी रोशनी अपने ढंग से बनाता है, और मीटर को यह पता हो तो वह बेहतर पढ़ता है। यह डिब्बे पर, या दुकान के पेज पर लिखा होता है।"
+
+msgctxt "#67068"
+msgid "LED or LCD TV (the usual kind, neither QLED nor OLED)"
+msgstr "LED या LCD टीवी (आम तरह का, न QLED न OLED)"
+
+msgctxt "#67069"
+msgid "Wide-colour LED or LCD (its box says wide colour, or DCI-P3)"
+msgstr "वाइड-कलर LED या LCD (डिब्बे पर wide colour या DCI-P3 लिखा है)"
+
+msgctxt "#67070"
+msgid "QLED or quantum dots (QNED, ULED, NanoCell)"
+msgstr "QLED या क्वांटम डॉट (QNED, ULED, NanoCell)"
+
+msgctxt "#67071"
+msgid "Wide-colour monitor (its box says GB-LED)"
+msgstr "वाइड-कलर मॉनिटर (डिब्बे पर GB-LED लिखा है)"
+
+msgctxt "#67072"
+msgid "Older LCD with a lamp (CCFL)"
+msgstr "लैंप वाला पुराना LCD (CCFL)"
+
+msgctxt "#67073"
+msgid "Mini-LED (Neo QLED, QD-Mini LED)"
+msgstr "Mini-LED (Neo QLED, QD-Mini LED)"
+
+msgctxt "#67074"
+msgid "OLED (LG, Sony, Panasonic, Philips)"
+msgstr "OLED (LG, Sony, Panasonic, Philips)"
+
+msgctxt "#67075"
+msgid "QD-OLED (Samsung, Sony, and many monitors)"
+msgstr "QD-OLED (Samsung, Sony, और कई मॉनिटर)"
+
+msgctxt "#67076"
+msgid "Laser of three colours (projector or TV: RGB, Triple Laser)"
+msgstr "तीन रंगों का लेज़र (प्रोजेक्टर या टीवी: RGB, Triple Laser)"
+
+msgctxt "#67077"
+msgid "Laser and phosphor projector (the usual laser, a blue one)"
+msgstr "लेज़र और फ़ॉस्फ़र प्रोजेक्टर (आम लेज़र, नीला वाला)"
+
+msgctxt "#67078"
+msgid "Projector with a lamp or LEDs"
+msgstr "लैंप या LED वाला प्रोजेक्टर"
+
+msgctxt "#67079"
+msgid "I do not know"
+msgstr "मुझे नहीं पता"
+
+msgctxt "#67080"
+msgid "It goes on just the same. The colours may come out a little less exact."
+msgstr "यह फिर भी वैसे ही आगे बढ़ता है। रंग थोड़े कम सटीक आ सकते हैं।"
+
+msgctxt "#67081"
+msgid "Your own file"
+msgstr "आपकी अपनी फ़ाइल"
+
+msgctxt "#67082"
+msgid "What shall we measure?"
+msgstr "हम क्या मापें?"
+
+msgctxt "#67083"
+msgid "Most of TV, and films in HD."
+msgstr "ज़्यादातर टीवी, और HD में फ़िल्में।"
+
+msgctxt "#67084"
+msgid "HDR10, HLG and Dolby Vision, where Hades adapts them to this display."
+msgstr "HDR10, HLG और Dolby Vision, जहाँ Hades उन्हें इस डिस्प्ले के अनुसार ढालता है।"
+
+msgctxt "#67085"
+msgid "With your settings SDR goes out inside HDR, so it is corrected with HDR."
+msgstr "आपकी सेटिंग्स के साथ SDR को HDR के अंदर भेजा जाता है, इसलिए वह HDR के साथ ठीक होता है।"
+
+msgctxt "#67086"
+msgid "Now this display does not say that it takes HDR. On many TVs it is turned on in the settings of its HDMI input."
+msgstr "अभी यह डिस्प्ले नहीं बताता कि वह HDR लेता है। कई टीवी पर यह उसके HDMI इनपुट की सेटिंग्स में चालू होता है।"
+
+msgctxt "#67087"
+msgid "With this graphics card the picture goes out in a way that cannot be corrected."
+msgstr "इस ग्राफ़िक्स कार्ड के साथ तस्वीर ऐसे तरीके से जाती है जिसे ठीक नहीं किया जा सकता।"
+
+msgctxt "#67088"
+msgid "The TV's own picture mode"
+msgstr "टीवी का अपना पिक्चर मोड"
+
+msgctxt "#67089"
+msgid "Choose in the TV the picture mode that you watch films with, usually Cinema or Filmmaker, and turn off what changes the brightness by itself. The correction is made for that mode: if you change it, measure again."
+msgstr "टीवी में वह पिक्चर मोड चुनें जिसमें आप फ़िल्में देखते हैं, आम तौर पर Cinema या Filmmaker, और वह सब बंद करें जो चमक खुद बदलता है। सुधार उसी मोड के लिए बनता है: अगर आप उसे बदलें, तो फिर से मापें।"
+
+msgctxt "#67090"
+msgid "How much?"
+msgstr "कितना?"
+
+msgctxt "#67091"
+msgid "About {0:s} min."
+msgstr "लगभग {0:s} मिनट।"
+
+msgctxt "#67092"
+msgid "Only measure"
+msgstr "केवल मापें"
+
+msgctxt "#67093"
+msgid "Writes down the real brightness, black and colours of your display. It corrects nothing."
+msgstr "आपके डिस्प्ले की असली चमक, काला और रंग लिख लेता है। कुछ ठीक नहीं करता।"
+
+msgctxt "#67094"
+msgid "Measure and correct the greys"
+msgstr "ग्रे मापें और ठीक करें"
+
+msgctxt "#67095"
+msgid "Whites and greys lose their tint, and shadows and lights go where they should."
+msgstr "सफ़ेद और ग्रे अपना टिंट खो देते हैं, और परछाइयाँ और रोशनियाँ वहाँ जाती हैं जहाँ उन्हें जाना चाहिए।"
+
+msgctxt "#67096"
+msgid "All of it"
+msgstr "सब कुछ"
+
+msgctxt "#67097"
+msgid "The greys, and the colours too."
+msgstr "ग्रे, और रंग भी।"
+
+msgctxt "#67098"
+msgid "Colours that are measured"
+msgstr "मापे जाने वाले रंग"
+
+msgctxt "#67099"
+msgid "Size of the square"
+msgstr "वर्ग का आकार"
+
+msgctxt "#67100"
+msgid "Dolby Vision for 3D films shown in 2D"
+msgstr "2D में दिखाई गई 3D फ़िल्मों के लिए Dolby Vision"
+
+msgctxt "#67101"
+msgid "Some 3D films are made in Dolby Vision, those for the Vision Pro for example. When one of them plays in 2D, LibreELEC Hades sends it as HDR10, rebuilt with its Dolby Vision, or as HLG where the film is made over HLG. With this on, it goes out as Dolby Vision, as any other film does. When you turn this on, a test pattern plays for a few seconds and you are asked whether you see it well. If the screen stays dark, do nothing: everything goes back by itself and this stays off. Your Yes is kept for this display only. In 3D nothing changes. It has not been tried on a real display yet."
+msgstr "कुछ 3D फ़िल्में Dolby Vision में बनी हैं, जैसे Vision Pro के लिए बनी फ़िल्में। जब उनमें से कोई 2D में चलती है, तो LibreELEC Hades उसे उसके Dolby Vision से फिर बनाकर HDR10 के रूप में भेजता है, या जहाँ फ़िल्म HLG पर बनी हो वहाँ HLG के रूप में। इसके चालू होने पर, वह किसी भी दूसरी फ़िल्म की तरह Dolby Vision के रूप में जाती है। इसे चालू करने पर कुछ सेकंड के लिए एक टेस्ट पैटर्न चलता है और आपसे पूछा जाता है कि क्या वह ठीक दिखता है। स्क्रीन काली रहे तो कुछ न करें: सब कुछ खुद पहले जैसा हो जाता है और यह बंद रहता है। आपका हाँ केवल इसी डिस्प्ले के लिए रखा जाता है। 3D में कुछ नहीं बदलता। इसे अभी किसी असली डिस्प्ले पर आज़माया नहीं गया है।"
+
+msgctxt "#67102"
+msgid "A test pattern will play for a few seconds in Dolby Vision, coded as these films are.[CR][CR]If you see it with its colours right, choose Yes when asked. If the screen stays dark or the colours look wrong, do nothing: everything goes back by itself."
+msgstr "कुछ सेकंड के लिए एक टेस्ट पैटर्न Dolby Vision में चलेगा, जिसे वैसे ही कोड किया गया है जैसे ये फ़िल्में होती हैं।[CR][CR]अगर उसके रंग सही दिखें, तो पूछे जाने पर हाँ चुनें। अगर स्क्रीन काली रहे या रंग गलत लगें, तो कुछ न करें: सब कुछ खुद पहले जैसा हो जाएगा।"
+
+msgctxt "#67103"
+msgid "Do you see the test pattern, with its colours right? If your TV shows the kind of signal, it should say Dolby Vision.[CR]Yes sends 3D films shown in 2D as Dolby Vision to this display. Without an answer, everything goes back in 15 seconds."
+msgstr "क्या आपको टेस्ट पैटर्न सही रंगों के साथ दिख रहा है? अगर आपका टीवी सिग्नल का प्रकार दिखाता है, तो उस पर Dolby Vision लिखा होना चाहिए।[CR]हाँ करने पर 2D में दिखाई गई 3D फ़िल्में इस डिस्प्ले पर Dolby Vision के रूप में जाती हैं। जवाब न देने पर 15 सेकंड में सब पहले जैसा हो जाएगा।"
+
+msgctxt "#67104"
+msgid "3D films shown in 2D go out as Dolby Vision to this display"
+msgstr "2D में दिखाई गई 3D फ़िल्में इस डिस्प्ले पर Dolby Vision के रूप में जाती हैं"
+
+msgctxt "#67105"
+msgid "This input of the TV is not offering Dolby Vision now, or native Dolby Vision output is off. On many TVs it comes back when the input leaves its game mode. Then turn this on again. Until then these films go out as before."
+msgstr "यह टीवी इनपुट अभी Dolby Vision नहीं दे रहा है, या नेटिव Dolby Vision आउटपुट बंद है। कई टीवी पर इनपुट के गेम मोड से बाहर आने पर वह लौट आता है। फिर इसे दोबारा चालू करें। तब तक ये फ़िल्में पहले की तरह जाती हैं।"
+
+msgctxt "#67106"
+msgid "The data that this Dolby Vision video makes its colours with is missing from this part of the file. The colours are approximate until it comes back."
+msgstr "वह डेटा जिससे यह Dolby Vision वीडियो अपने रंग बनाता है, फ़ाइल के इस हिस्से में नहीं है। जब तक वह लौटे, रंग अनुमानित हैं।"
+
+msgctxt "#67107"
+msgid "\"Dolby Vision for 3D films shown in 2D\" is off"
+msgstr "\"2D में दिखाई गई 3D फ़िल्मों के लिए Dolby Vision\" बंद है"
+
+msgctxt "#67108"
+msgid "this part of the file has no Dolby Vision data"
+msgstr "फ़ाइल के इस हिस्से में कोई Dolby Vision डेटा नहीं है"
+
+msgctxt "#67150"
+msgid "Ready to measure"
+msgstr "मापने के लिए तैयार"
+
+msgctxt "#67151"
+msgid "There will be only colours on the screen. Leave the meter where it is and the room dark. Any button makes a pause, and nothing changes until you keep the result."
+msgstr "स्क्रीन पर केवल रंग होंगे। मीटर को वहीं रहने दें और कमरा अंधेरा रखें। कोई भी बटन विराम देता है, और जब तक आप नतीजा न रखें कुछ नहीं बदलता।"
+
+msgctxt "#67152"
+msgid "Pause"
+msgstr "विराम"
+
+msgctxt "#67153"
+msgid "About {0:s} min left. Nothing has changed."
+msgstr "लगभग {0:s} मिनट बाकी। कुछ नहीं बदला है।"
+
+msgctxt "#67154"
+msgid "Nothing has changed."
+msgstr "कुछ नहीं बदला है।"
+
+msgctxt "#67155"
+msgid "Stop measuring"
+msgstr "मापना रोकें"
+
+msgctxt "#67156"
+msgid "Plug the meter in again"
+msgstr "मीटर को फिर लगाएँ"
+
+msgctxt "#67157"
+msgid "It goes on where it was: nothing of what was read is lost."
+msgstr "यह वहीं से आगे बढ़ता है जहाँ था: पढ़ा हुआ कुछ नहीं खोता।"
+
+msgctxt "#67158"
+msgid "This is another meter. Plug in the one that it began with."
+msgstr "यह कोई दूसरा मीटर है। वही लगाएँ जिससे शुरू किया था।"
+
+msgctxt "#67159"
+msgid "It is better with the correction"
+msgstr "सुधार के साथ यह बेहतर है"
+
+msgctxt "#67160"
+msgid "This display was right already"
+msgstr "यह डिस्प्ले पहले से सही था"
+
+msgctxt "#67161"
+msgid "No correction made it better, so there is none."
+msgstr "किसी सुधार से यह बेहतर नहीं हुआ, इसलिए कोई सुधार नहीं है।"
+
+msgctxt "#67162"
+msgid "This is what your display gives"
+msgstr "आपका डिस्प्ले यह देता है"
+
+msgctxt "#67163"
+msgid "Colours: how far off they are"
+msgstr "रंग: वे कितने अलग हैं"
+
+msgctxt "#67164"
+msgid "Greys: how far off they are"
+msgstr "ग्रे: वे कितने अलग हैं"
+
+msgctxt "#67165"
+msgid "Around 1, the eye hardly sees the difference; the lower the better."
+msgstr "लगभग 1 पर आँख को अंतर मुश्किल से दिखता है; जितना कम उतना बेहतर।"
+
+msgctxt "#67166"
+msgid "Its brightest white"
+msgstr "इसका सबसे चमकीला सफ़ेद"
+
+msgctxt "#67167"
+msgid "See it, half and half"
+msgstr "आधा-आधा देखें"
+
+msgctxt "#67168"
+msgid "Leave it as it was"
+msgstr "जैसा था वैसा रहने दें"
+
+msgctxt "#67169"
+msgid "Save a report"
+msgstr "रिपोर्ट सहेजें"
+
+msgctxt "#67170"
+msgid "Saved as {0:s}, with the other files of calibration."
+msgstr "{0:s} के रूप में, कैलिब्रेशन की बाकी फ़ाइलों के साथ सहेजा गया।"
+
+msgctxt "#67171"
+msgid "Let Hades adapt HDR to this display"
+msgstr "Hades को HDR इस डिस्प्ले के अनुसार ढालने दें"
+
+msgctxt "#67172"
+msgid "With what was measured. Turned off, the display does it in its own way."
+msgstr "मापे गए के साथ। बंद होने पर डिस्प्ले इसे अपने ढंग से करता है।"
+
+msgctxt "#67173"
+msgid "Left: as it was. Right: corrected."
+msgstr "बाएँ: जैसा था। दाएँ: सुधारा हुआ।"
+
+msgctxt "#67174"
+msgid "Another colour"
+msgstr "कोई और रंग"
+
+msgctxt "#67175"
+msgid "Saved"
+msgstr "सहेजा गया"
+
+msgctxt "#67176"
+msgid "This display is corrected from now on, with the picture mode that it has. What you had set by hand for it waits, and comes back if you undo this."
+msgstr "अब से यह डिस्प्ले अपने मौजूदा पिक्चर मोड के साथ सुधारा हुआ है। आपने इसके लिए हाथ से जो सेट किया था वह रुका है, और इसे पूर्ववत करने पर लौट आता है।"
+
+msgctxt "#67177"
+msgid "What your display gives is written down in Your display, by hand."
+msgstr "आपका डिस्प्ले जो देता है वह \"आपका डिस्प्ले, हाथ से\" में लिखा है।"
+
+msgctxt "#67178"
+msgid "As it was before"
+msgstr "जैसा पहले था"
+
+msgctxt "#67179"
+msgid "The picture is the one that there was before the calibration."
+msgstr "तस्वीर वही है जो कैलिब्रेशन से पहले थी।"
+
+msgctxt "#67180"
+msgid "It stopped here"
+msgstr "यह यहाँ रुक गया"
+
+msgctxt "#67181"
+msgid "The meter does not see the screen change. Check that its lens is against the square, with nothing in between."
+msgstr "मीटर को स्क्रीन बदलती नहीं दिखती। जाँचें कि उसका लेंस वर्ग से सटा है, बीच में कुछ नहीं।"
+
+msgctxt "#67182"
+msgid "The readings of one same colour do not repeat. Leave the meter still, and turn off in the TV what changes the brightness by itself."
+msgstr "एक ही रंग की रीडिंग दोहराती नहीं। मीटर को स्थिर रहने दें, और टीवी में वह बंद करें जो चमक खुद बदलता है।"
+
+msgctxt "#67183"
+msgid "There is light where the screen is black. Turn the lights down, and put the meter flat against the screen."
+msgstr "जहाँ स्क्रीन काली है वहाँ रोशनी है। बत्तियाँ धीमी करें, और मीटर को स्क्रीन से सपाट सटाएँ।"
+
+msgctxt "#67184"
+msgid "The light changed on the way: the meter moved, or the brightness of the display did. Put the meter back in its place and try again."
+msgstr "बीच में रोशनी बदल गई: या तो मीटर हिला, या डिस्प्ले की चमक। मीटर को उसकी जगह रखें और फिर कोशिश करें।"
+
+msgctxt "#67185"
+msgid "The display changes the picture by itself. Turn off in the TV its dynamic contrast and its colour enhancers, and try again."
+msgstr "डिस्प्ले तस्वीर को खुद बदलता है। टीवी में उसका डायनामिक कंट्रास्ट और कलर एन्हांसर बंद करें, और फिर कोशिश करें।"
+
+msgctxt "#67186"
+msgid "The colours could not be shown on the screen. Try again; if it is the same, start the computer again."
+msgstr "रंग स्क्रीन पर नहीं दिखाए जा सके। फिर कोशिश करें; अगर वैसा ही हो, तो कंप्यूटर को दोबारा शुरू करें।"
+
+msgctxt "#67187"
+msgid "The meter does not answer. Unplug it, plug it in again and try once more, in another USB port if you can."
+msgstr "मीटर जवाब नहीं देता। उसे निकालें, फिर लगाएँ और एक बार और कोशिश करें, हो सके तो किसी दूसरे USB पोर्ट में।"
+
+msgctxt "#67188"
+msgid "Hades does not know the code that this meter asks for. Any other of the meters that it knows will do, and nothing of your display has changed."
+msgstr "Hades वह कोड नहीं जानता जो यह मीटर माँगता है। उसके जाने हुए मीटरों में से कोई भी चलेगा, और आपके डिस्प्ले में कुछ नहीं बदला है।"
+
+msgctxt "#67189"
+msgid "Some light still gets to the lens. Cover it whole and try again."
+msgstr "लेंस तक अब भी कुछ रोशनी पहुँचती है। उसे पूरी तरह ढकें और फिर कोशिश करें।"
+
+msgctxt "#67190"
+msgid "The white cover of the meter is over its lens. Turn it aside and try again."
+msgstr "मीटर का सफ़ेद ढक्कन उसके लेंस के ऊपर है। उसे बगल में घुमाएँ और फिर कोशिश करें।"
+
+msgctxt "#67191"
+msgid "There is more light than this meter can read. Lower the brightness of the display, or choose a smaller square in Advanced."
+msgstr "यहाँ इतनी रोशनी है कि यह मीटर पढ़ नहीं सकता। डिस्प्ले की चमक घटाएँ, या उन्नत में छोटा वर्ग चुनें।"
+
+msgctxt "#67192"
+msgid "That file does not go with this meter. Choose another one, or the kind of your display."
+msgstr "वह फ़ाइल इस मीटर के साथ नहीं चलती। कोई और चुनें, या अपने डिस्प्ले का प्रकार।"
+
+msgctxt "#67193"
+msgid "It could not be written. The picture is still the one that was there. Check that there is free space, and try again."
+msgstr "इसे लिखा नहीं जा सका। तस्वीर अब भी वही है जो थी। जाँचें कि खाली जगह है, और फिर कोशिश करें।"
+
+msgctxt "#67194"
+msgid "The file could not be downloaded. Check that there is internet and try again, or give it to Hades from its page in a browser."
+msgstr "फ़ाइल डाउनलोड नहीं हो सकी। जाँचें कि इंटरनेट है और फिर कोशिश करें, या उसे ब्राउज़र में Hades के पेज से दें।"
+
+msgctxt "#67195"
+msgid "What came is not the file that it should be, so nothing of it was used. Try again later."
+msgstr "जो आया वह वह फ़ाइल नहीं है जो होनी चाहिए, इसलिए उसका कुछ भी उपयोग नहीं हुआ। बाद में फिर कोशिश करें।"
+
+msgctxt "#67196"
+msgid "Calibrate your display with it in {0:s}"
+msgstr "{0:s} में इससे अपने डिस्प्ले को कैलिब्रेट करें"
+
+msgctxt "#67197"
+msgid "Remove the codes of the meters"
+msgstr "मीटरों के कोड हटाएँ"
+
+msgctxt "#67198"
+msgid "They are only on this computer, and can be downloaded again."
+msgstr "वे केवल इस कंप्यूटर पर हैं, और फिर डाउनलोड किए जा सकते हैं।"
+
+msgctxt "#67199"
+msgid "It takes longer than others, and its brightness is a little less exact."
+msgstr "यह दूसरों से ज़्यादा समय लेता है, और इसकी चमक थोड़ी कम सटीक होती है।"
+
+msgctxt "#67200"
+msgid "Light"
+msgstr "रोशनी"
+
+msgctxt "#67201"
+msgid "Waveform"
+msgstr "वेवफ़ॉर्म"
+
+msgctxt "#67202"
+msgid "Colours"
+msgstr "रंग"
+
+msgctxt "#67203"
+msgid "Film"
+msgstr "फ़िल्म"
+
+msgctxt "#67204"
+msgid "All"
+msgstr "सब"
+
+msgctxt "#67205"
+msgid "The light of this scene"
+msgstr "इस दृश्य की रोशनी"
+
+msgctxt "#67206"
+msgid "The light, by areas"
+msgstr "क्षेत्रों के अनुसार रोशनी"
+
+msgctxt "#67207"
+msgid "From left to right, as the picture. Higher is brighter."
+msgstr "तस्वीर की तरह बाएँ से दाएँ। ऊँचा यानी ज़्यादा उजला।"
+
+msgctxt "#67208"
+msgid "The colours of this scene"
+msgstr "इस दृश्य के रंग"
+
+msgctxt "#67209"
+msgid "The light of the whole film"
+msgstr "पूरी फ़िल्म की रोशनी"
+
+msgctxt "#67210"
+msgid "In the film"
+msgstr "फ़िल्म में"
+
+msgctxt "#67211"
+msgid "On your screen"
+msgstr "आपकी स्क्रीन पर"
+
+msgctxt "#67212"
+msgid "Brightest"
+msgstr "सबसे चमकीला"
+
+msgctxt "#67213"
+msgid "Average"
+msgstr "औसत"
+
+msgctxt "#67214"
+msgid "Your screen reaches here"
+msgstr "आपकी स्क्रीन यहाँ तक पहुँचती है"
+
+msgctxt "#67215"
+msgid "At the limit: {0} % of the picture"
+msgstr "सीमा पर: तस्वीर का {0} %"
+
+msgctxt "#67216"
+msgid "{0} % loses detail"
+msgstr "{0} % का विवरण खोता है"
+
+msgctxt "#67217"
+msgid "Hades lowers what is above {0}. The rest goes out as in the film."
+msgstr "{0} से ऊपर की रोशनी को Hades घटाता है। बाकी फ़िल्म जैसी जाती है।"
+
+msgctxt "#67218"
+msgid "It goes out as in the film."
+msgstr "यह फ़िल्म जैसी जाती है।"
+
+msgctxt "#67219"
+msgid "Hades lowers all of the light."
+msgstr "Hades सारी रोशनी घटाता है।"
+
+msgctxt "#67220"
+msgid "Hades raises all of the light."
+msgstr "Hades सारी रोशनी बढ़ाता है।"
+
+msgctxt "#67221"
+msgid "Hades raises what is below {0}. The rest goes out as in the film."
+msgstr "{0} से नीचे की रोशनी को Hades बढ़ाता है। बाकी फ़िल्म जैसी जाती है।"
+
+msgctxt "#67222"
+msgid "Hades lowers what is below {0}. The rest goes out as in the film."
+msgstr "{0} से नीचे की रोशनी को Hades घटाता है। बाकी फ़िल्म जैसी जाती है।"
+
+msgctxt "#67223"
+msgid "Hades raises what is above {0}. The rest goes out as in the film."
+msgstr "{0} से ऊपर की रोशनी को Hades बढ़ाता है। बाकी फ़िल्म जैसी जाती है।"
+
+msgctxt "#67224"
+msgid "Hades raises some of the light and lowers some."
+msgstr "Hades कुछ रोशनी बढ़ाता है और कुछ घटाता है।"
+
+msgctxt "#67225"
+msgid "Dolby Vision: your TV adapts the light. This is the film, as it is sent to it."
+msgstr "Dolby Vision: आपका टीवी रोशनी को ढालता है। यह फ़िल्म है, जैसी उसे भेजी जाती है।"
+
+msgctxt "#67226"
+msgid "This is the light that goes out. That of the film cannot be measured in this video."
+msgstr "यह बाहर जाने वाली रोशनी है। इस वीडियो में फ़िल्म की रोशनी मापी नहीं जा सकती।"
+
+msgctxt "#67227"
+msgid "The whole film, as far as you have seen it"
+msgstr "पूरी फ़िल्म, जहाँ तक आपने देखी है"
+
+msgctxt "#67228"
+msgid "not seen yet"
+msgstr "अभी नहीं देखा"
+
+msgctxt "#67229"
+msgid "Shadows {0} %  ·  Midtones {1} %  ·  Highlights {2} %"
+msgstr "परछाइयाँ {0} %  ·  मिडटोन {1} %  ·  हाइलाइट्स {2} %"
+
+msgctxt "#67230"
+msgid "Shadows below {0}, highlights above {1}"
+msgstr "परछाइयाँ {0} से नीचे, हाइलाइट्स {1} से ऊपर"
+
+msgctxt "#67231"
+msgid "Each point is a colour of the picture. A screen can show those inside its triangle."
+msgstr "हर बिंदु तस्वीर का एक रंग है। स्क्रीन अपने त्रिकोण के अंदर वाले रंग दिखा सकती है।"
+
+msgctxt "#67232"
+msgid "Inside {0}: {1} %"
+msgstr "{0} के अंदर: {1} %"
+
+msgctxt "#67233"
+msgid "Left, right: view  ·  Up, down: size  ·  OK: mark the limits  ·  Back: close"
+msgstr "बाएँ, दाएँ: दृश्य  ·  ऊपर, नीचे: आकार  ·  OK: सीमाएँ दिखाएँ  ·  Back: बंद करें"
+
+msgctxt "#67234"
+msgid "without the profile: {0}"
+msgstr "प्रोफ़ाइल के बिना: {0}"
+
+msgctxt "#67235"
+msgid "It goes out as in the film. Your TV adapts by itself what is above {0}."
+msgstr "यह फ़िल्म जैसी जाती है। {0} से ऊपर को आपका टीवी खुद ढालता है।"
+
+msgctxt "#67236"
+msgid "95, 99 and 99.9 % of the picture below:"
+msgstr "तस्वीर का 95, 99 और 99.9 % इससे नीचे:"
+
+msgctxt "#67237"
+msgid "Scene with L3 applied"
+msgstr "L3 लागू करके दृश्य"
+
+msgctxt "#67238"
+msgid "Red"
+msgstr "लाल"
+
+msgctxt "#67239"
+msgid "Green"
+msgstr "हरा"
+
+msgctxt "#67240"
+msgid "Blue"
+msgstr "नीला"
+
+msgctxt "#67241"
+msgid "Analyser: corner when small"
+msgstr "एनालाइज़र: छोटा होने पर कोना"
+
+msgctxt "#67242"
+msgid "Where the video analyser goes when it is small. The key \"down\" moves it to the next corner too."
+msgstr "वीडियो एनालाइज़र छोटा होने पर कहाँ जाता है। \"नीचे\" कुंजी भी उसे अगले कोने पर ले जाती है।"
+
+msgctxt "#67243"
+msgid "Analyser: scale of the light"
+msgstr "एनालाइज़र: रोशनी का पैमाना"
+
+msgctxt "#67244"
+msgid "How far the graphs of the video analyser go. As the scene: up to what the scene has, so that a dark one is seen large too; it grows at once and shrinks slowly. Always whole: up to 10,000 nits, to compare one scene with another. An SDR video always goes from 0 to 100 %."
+msgstr "वीडियो एनालाइज़र के ग्राफ़ कहाँ तक जाते हैं। दृश्य के अनुसार: दृश्य में जो है वहाँ तक, ताकि गहरा दृश्य भी बड़ा दिखे; यह तुरंत बढ़ता है और धीरे घटता है। हमेशा पूरा: 10,000 nits तक, एक दृश्य की दूसरे से तुलना के लिए। SDR वीडियो हमेशा 0 से 100 % तक जाता है।"
+
+msgctxt "#67245"
+msgid "As the scene"
+msgstr "दृश्य के अनुसार"
+
+msgctxt "#67246"
+msgid "Always whole"
+msgstr "हमेशा पूरा"
+
+msgctxt "#67247"
+msgid "100 % of your screen"
+msgstr "आपकी स्क्रीन का 100 %"
+
+msgctxt "#67248"
+msgid "Sent to your TV"
+msgstr "आपके टीवी को भेजा"
+
+msgctxt "#67249"
+msgid "Shows, over the video that plays, the light of the film and that of your screen: where each brightness goes, how it is spread over the picture, its colours and how the light of the whole film has been so far. Left and right change the view, up and down the size, OK marks where the picture is at a limit, and Back closes it. It is opened with Shift+V on a keyboard, with its button in the bar of the video in Estuary and LibreELEC Hades, or from the player information (key O), which offers it even with this off. It never changes the picture nor the Dolby Vision signal, and it stops by itself where it would cost frames. Closed, it does nothing."
+msgstr "चल रहे वीडियो के ऊपर फ़िल्म की रोशनी और आपकी स्क्रीन की रोशनी दिखाता है: हर चमक कहाँ जाती है, वह तस्वीर पर कैसे फैली है, उसके रंग और अब तक पूरी फ़िल्म की रोशनी कैसी रही। बाएँ और दाएँ दृश्य बदलते हैं, ऊपर और नीचे आकार, OK दिखाता है कि तस्वीर कहाँ सीमा पर है, और Back इसे बंद करता है। यह कीबोर्ड पर Shift+V से, Estuary और LibreELEC Hades में वीडियो की पट्टी के अपने बटन से, या प्लेयर की जानकारी (कुंजी O) से खुलता है, जो इसके बंद होने पर भी इसे प्रस्तुत करती है। यह न तस्वीर बदलता है न Dolby Vision सिग्नल, और जहाँ फ़्रेम की कीमत चुकानी पड़े वहाँ खुद रुक जाता है। बंद होने पर यह कुछ नहीं करता।"
+
+msgctxt "#67250"
+msgid "Hades lowers some of the light."
+msgstr "Hades कुछ रोशनी घटाता है।"
+
+msgctxt "#67251"
+msgid "Hades raises some of the light."
+msgstr "Hades कुछ रोशनी बढ़ाता है।"
+
+msgctxt "#67280"
+msgid "Measure your display with a colour meter, correct it with a 3D LUT or by hand, see test patterns, adjust films to your taste, and tell Hades the shape of your screen."
+msgstr "अपने डिस्प्ले को कलर मीटर से मापें, उसे 3D LUT या हाथ से ठीक करें, टेस्ट पैटर्न देखें, फ़िल्मों को अपनी पसंद के अनुसार ढालें, और Hades को अपनी स्क्रीन का आकार बताएँ।"
+
+msgctxt "#67281"
+msgid "What this meter corrects"
+msgstr "यह मीटर क्या ठीक करता है"
+
+msgctxt "#67282"
+msgid "It sees whether all the greys have the same tint, and how bright each one is: that is what it corrects. Which white and which colours your display has, it cannot say: the white hardly changes, and the colours stay as they are."
+msgstr "यह देखता है कि सभी ग्रे का टिंट एक जैसा है या नहीं, और हर एक कितना चमकीला है: यही वह ठीक करता है। आपके डिस्प्ले का सफ़ेद और रंग कौन से हैं, यह नहीं बता सकता: सफ़ेद लगभग नहीं बदलता, और रंग जैसे हैं वैसे रहते हैं।"
+
+msgctxt "#67283"
+msgid "With a correction file (.ccmx) made for this meter and a display like yours, it corrects all of it. You can give it to Hades from its page in a browser."
+msgstr "इस मीटर और आपके जैसे डिस्प्ले के लिए बनी सुधार फ़ाइल (.ccmx) के साथ यह सब कुछ ठीक करता है। आप उसे ब्राउज़र में Hades के पेज से दे सकते हैं।"
+
+msgctxt "#67284"
+msgid "It corrects greys and brightness, and takes longer than others."
+msgstr "यह ग्रे और चमक ठीक करता है, और दूसरों से ज़्यादा समय लेता है।"
+
+msgctxt "#67285"
+msgid "Writes down the brightness and the black of your display. It corrects nothing."
+msgstr "आपके डिस्प्ले की चमक और काला लिख लेता है। कुछ ठीक नहीं करता।"
+
+msgctxt "#67286"
+msgid "The greys take the tint of your display's white, and shadows and lights go where they should."
+msgstr "ग्रे आपके डिस्प्ले के सफ़ेद का टिंट लेते हैं, और परछाइयाँ और रोशनियाँ वहाँ जाती हैं जहाँ उन्हें जाना चाहिए।"
+
+msgctxt "#67287"
+msgid "Against your display's own white. Its colours are not corrected."
+msgstr "आपके डिस्प्ले के अपने सफ़ेद के मुकाबले। उसके रंग ठीक नहीं किए जाते।"
+
+msgctxt "#67288"
+msgid "That file does not go with this meter. Choose another one, or go on without it."
+msgstr "वह फ़ाइल इस मीटर के साथ नहीं चलती। कोई और चुनें, या उसके बिना आगे बढ़ें।"
+
+msgctxt "#67289"
+msgid "You can go on: two minutes, first with a black screen."
+msgstr "आप आगे बढ़ सकते हैं: दो मिनट, पहले काली स्क्रीन के साथ।"
+
+msgctxt "#67401"
+msgid "Light of this scene"
+msgstr "इस दृश्य की रोशनी"
+
+msgctxt "#67403"
+msgid "Dropped / skipped, in all"
+msgstr "कुल गिराए / छोड़े गए"
+
+msgctxt "#67404"
+msgid "See every value (L1 to L255, RPU)"
+msgstr "हर मान देखें (L1 से L255, RPU)"
+
+msgctxt "#67407"
+msgid "Your sound"
+msgstr "आपकी आवाज़"
+
+msgctxt "#67408"
+msgid ", as far as it has played"
+msgstr ", जहाँ तक चल चुका है"
+
+msgctxt "#67409"
+msgid "Pictures lost"
+msgstr "खोई तस्वीरें"
+
+msgctxt "#67410"
+msgid "Ceiling"
+msgstr "छत"
+
+msgctxt "#67411"
+msgid "equalizer"
+msgstr "इक्वलाइज़र"
+
+msgctxt "#67412"
+msgid "room correction"
+msgstr "कमरे का सुधार"
+
+msgctxt "#67413"
+msgid "speakers set by hand"
+msgstr "हाथ से सेट स्पीकर"
+
+msgctxt "#67414"
+msgid "volume {0:s}"
+msgstr "वॉल्यूम {0:s}"
+
+msgctxt "#67415"
+msgid "centre {0:s}"
+msgstr "केंद्र {0:s}"
+
+msgctxt "#67416"
+msgid "centre not at the track's level"
+msgstr "केंद्र ट्रैक के स्तर पर नहीं"
+
+msgctxt "#67417"
+msgid "compression {0:s}"
+msgstr "कंप्रेशन {0:s}"
+
+msgctxt "#67418"
+msgid "LFE added at {0:s}"
+msgstr "LFE {0:s} पर जोड़ा गया"
+
+msgctxt "#67419"
+msgid "stereo on every speaker"
+msgstr "हर स्पीकर पर स्टीरियो"
+
+msgctxt "#67420"
+msgid "dialogue at 0 dB"
+msgstr "संवाद 0 dB पर"
+
+msgctxt "#67421"
+msgid "sound {0:s} s later"
+msgstr "आवाज़ {0:s} से॰ बाद में"
+
+msgctxt "#67422"
+msgid "sound {0:s} s earlier"
+msgstr "आवाज़ {0:s} से॰ पहले"
+
+msgctxt "#67423"
+msgid "Draws the light of a Dolby Vision film on the Dolby Vision page of the player information (key O): the brightest frame and the average light of each moment, from the metadata of every frame. A film on a disk of this device is drawn whole: it is read once in the background, at the lowest priority and at a bounded rate, and the result is kept for the next time. One from your network or from the internet is drawn as it plays, and nothing more is read for it."
+msgstr "प्लेयर की जानकारी (कुंजी O) के Dolby Vision पेज पर Dolby Vision फ़िल्म की रोशनी दिखाता है: हर क्षण का सबसे चमकदार फ़्रेम और औसत रोशनी, हर फ़्रेम के मेटाडेटा से। इस डिवाइस की डिस्क पर रखी फ़िल्म पूरी बनाई जाती है: उसे पृष्ठभूमि में एक बार, सबसे कम प्राथमिकता पर और सीमित दर से पढ़ा जाता है, और नतीजा अगली बार के लिए रखा जाता है। आपके नेटवर्क या इंटरनेट की फ़िल्म चलते-चलते बनाई जाती है, और उसके लिए कुछ अतिरिक्त नहीं पढ़ा जाता।"

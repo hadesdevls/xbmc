@@ -4914,7 +4914,7 @@ msgstr "ഡിസ്പ്ലേ ക്രമീകരണങ്ങളിൽ HDR 
 #. Hades, why the sound is decoded
 msgctxt "#52726"
 msgid "Sync playback to display is on"
-msgstr "പ്ലേബാക്ക് ഡിസ്പ്ലേയുമായി സമന്വയിപ്പിക്കുക ഓൺ ആണ്"
+msgstr "പ്ലേബാക്ക് ഡിസ്പ്ലേയുമായി സിങ്ക് ചെയ്യുക ഓൺ ആണ്"
 
 #: addons/skin.estuary/xml/DialogPlayerProcessInfo.xml
 #. Hades, why the sound is decoded
@@ -4968,7 +4968,7 @@ msgstr "ഈ TV ഇൻപുട്ടിന്റെ HDR ക്രമീകരണ
 #. Hades, what to do
 msgctxt "#52735"
 msgid "Turn off Sync playback to display to send the sound untouched."
-msgstr "ശബ്ദം മാറ്റമില്ലാതെ അയയ്ക്കാൻ പ്ലേബാക്ക് ഡിസ്പ്ലേയുമായി സമന്വയിപ്പിക്കുക ഓഫ് ചെയ്യുക."
+msgstr "ശബ്ദം മാറ്റമില്ലാതെ അയയ്ക്കാൻ പ്ലേബാക്ക് ഡിസ്പ്ലേയുമായി സിങ്ക് ചെയ്യുക ഓഫ് ചെയ്യുക."
 
 #: addons/skin.estuary/xml/DialogPlayerProcessInfo.xml
 #. Hades, what to do
@@ -5342,6 +5342,12 @@ msgstr "ഇഷ്ടാനുസൃതം"
 msgctxt "#52812"
 msgid "Speakers"
 msgstr "സ്പീക്കറുകൾ"
+
+#: addons/skin.estuary/xml/DialogPlayerProcessInfo.xml
+#. Hades, note where there are none
+msgctxt "#52815"
+msgid "The levels are shown while Hades uses the Dolby Vision of the video."
+msgstr "Hades വീഡിയോയുടെ Dolby Vision ഉപയോഗിക്കുമ്പോഴാണ് ലെവലുകൾ കാണിക്കുന്നത്."
 
 #: addons/skin.estuary/xml/DialogPlayerProcessInfo.xml
 #. Hades, value: the video is decoded by the graphics card, then its interface in brackets

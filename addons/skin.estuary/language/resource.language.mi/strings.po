@@ -2354,7 +2354,7 @@ msgstr "RGB 8-paita"
 #. Depth of HDR output, after "8 bits, RGB": the link to the display carries no more
 msgctxt "#51984"
 msgid "all the link carries"
-msgstr "te katoa e kawea ana e te hononga"
+msgstr "te katoa o te hononga"
 
 #: addons/skin.estuary/xml/Variables.xml
 #. Depth of HDR output, after "8 bits, RGB": the user chose 8-bit RGB in the setting above
@@ -4956,7 +4956,7 @@ msgstr "Kōwhiria anōtia te huaputa mō tēnei ataata mā te pātene i raro, i 
 #. Hades, what to do
 msgctxt "#52733"
 msgid "Turn on Adjust display refresh rate in the player settings."
-msgstr "Whakaarahia te Whakatikaina te tere whakahōu whakaatu i ngā tautuhinga kaipurei."
+msgstr "Whakaarahia te Whakatikatika i te tere whakahou whakaaturanga i ngā tautuhinga kaipurei."
 
 #: addons/skin.estuary/xml/DialogPlayerProcessInfo.xml
 #. Hades, what to do
@@ -4979,7 +4979,7 @@ msgstr "Tirohia te whārangi Pūnaha."
 #. Hades, what to do
 msgctxt "#52756"
 msgid "Adjust display refresh rate is on, but the display has no mode at the rate of this video (or the whitelist of the display settings leaves it out)."
-msgstr "Kua kā te Whakatikaina te tere whakahōu whakaatu, engari kāore he aratau o te whakaatu i te tere o tēnei ataata (kua waihohia rānei e te rārangi whakaaetanga o ngā tautuhinga whakaatu)."
+msgstr "Kua kā te Whakatikatika i te tere whakahou whakaaturanga, engari kāore he aratau o te whakaatu i te tere o tēnei ataata (kua waihohia rānei e te rārangi whakaaetanga o ngā tautuhinga whakaatu)."
 
 #: addons/skin.estuary/xml/DialogPlayerProcessInfo.xml
 #. Hades, after a number: 2 more notes
@@ -5342,6 +5342,12 @@ msgstr "ritenga"
 msgctxt "#52812"
 msgid "Speakers"
 msgstr "Ngā kaikōrero"
+
+#: addons/skin.estuary/xml/DialogPlayerProcessInfo.xml
+#. Hades, note where there are none
+msgctxt "#52815"
+msgid "The levels are shown while Hades uses the Dolby Vision of the video."
+msgstr "Ka whakaatuhia ngā taumata i te wā e whakamahi ana a Hades i te Dolby Vision o te ataata."
 
 #: addons/skin.estuary/xml/DialogPlayerProcessInfo.xml
 #. Hades, value: the video is decoded by the graphics card, then its interface in brackets

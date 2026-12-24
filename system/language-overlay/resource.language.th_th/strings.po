@@ -971,6 +971,18 @@ msgctxt "#13483"
 msgid "8 bit"
 msgstr "8 บิต"
 
+msgctxt "#13484"
+msgid "Choose playlist ..."
+msgstr "เลือกรายการเล่น ..."
+
+msgctxt "#13485"
+msgid "and Save"
+msgstr "และบันทึก"
+
+msgctxt "#13486"
+msgid "and Play"
+msgstr "และเล่น"
+
 msgctxt "#13516"
 msgid "Add art type"
 msgstr "เพิ่มประเภทงานศิลป์"
@@ -4967,6 +4979,34 @@ msgctxt "#40051"
 msgid "This playlist is still in use by another movie version and could not be reassigned."
 msgstr "รายการเล่นนี้ยังถูกใช้โดยเวอร์ชั่นภาพยนตร์อื่นและกำหนดใหม่ไม่ได้"
 
+msgctxt "#40052"
+msgid "Assign a playlist to this extra?"
+msgstr "กำหนดรายการเล่นให้วิดีโอพิเศษนี้หรือไม่?"
+
+msgctxt "#40053"
+msgid "Add an extra from this disc?"
+msgstr "เพิ่มวิดีโอพิเศษจากแผ่นนี้หรือไม่?"
+
+msgctxt "#40054"
+msgid "Choose a playlist from this disc?"
+msgstr "เลือกรายการเล่นจากแผ่นนี้หรือไม่?"
+
+msgctxt "#40055"
+msgid "This playlist already belongs to this movie."
+msgstr "รายการเล่นนี้เป็นของภาพยนตร์เรื่องนี้อยู่แล้ว"
+
+msgctxt "#40056"
+msgid "The selected playlist is already assigned to another extra. Reassign it?"
+msgstr "รายการเล่นที่เลือกถูกกำหนดให้วิดีโอพิเศษอื่นแล้ว กำหนดใหม่หรือไม่?"
+
+msgctxt "#40057"
+msgid "Manage extras"
+msgstr "จัดการวิดีโอพิเศษ"
+
+msgctxt "#40058"
+msgid "Add another extra from this disc?"
+msgstr "เพิ่มวิดีโอพิเศษอีกรายการจากแผ่นนี้หรือไม่?"
+
 msgctxt "#40202"
 msgid "Ignore different video versions on scan"
 msgstr "ไม่สนใจเวอร์ชั่นวิดีโอที่ต่างกันเมื่อสแกน"
@@ -5154,6 +5194,78 @@ msgstr "ฉบับครบรอบ 40 ปี"
 msgctxt "#40436"
 msgid "50th Anniversary Edition"
 msgstr "ฉบับครบรอบ 50 ปี"
+
+msgctxt "#40500"
+msgid "Deleted scenes"
+msgstr "ฉากที่ถูกตัดออก"
+
+msgctxt "#40501"
+msgid "Music videos"
+msgstr "มิวสิกวิดีโอ"
+
+msgctxt "#40502"
+msgid "Sing-alongs"
+msgstr "วิดีโอร้องตาม"
+
+msgctxt "#40503"
+msgid "Trailers"
+msgstr "ตัวอย่างภาพยนตร์"
+
+msgctxt "#40504"
+msgid "Commercials"
+msgstr "โฆษณา"
+
+msgctxt "#40505"
+msgid "Promos"
+msgstr "วิดีโอโปรโมต"
+
+msgctxt "#40506"
+msgid "Behind the scenes"
+msgstr "เบื้องหลังการถ่ายทำ"
+
+msgctxt "#40507"
+msgid "Cast"
+msgstr "นักแสดง"
+
+msgctxt "#40508"
+msgid "Play all"
+msgstr "เล่นทั้งหมด"
+
+msgctxt "#40700"
+msgid "Deleted scene: {0:s}"
+msgstr "ฉากที่ถูกตัดออก: {0:s}"
+
+msgctxt "#40701"
+msgid "Music video: {0:s}"
+msgstr "มิวสิกวิดีโอ: {0:s}"
+
+msgctxt "#40702"
+msgid "Sing-along: {0:s}"
+msgstr "วิดีโอร้องตาม: {0:s}"
+
+msgctxt "#40703"
+msgid "Trailer: {0:s}"
+msgstr "ตัวอย่างภาพยนตร์: {0:s}"
+
+msgctxt "#40704"
+msgid "Commercial: {0:s}"
+msgstr "โฆษณา: {0:s}"
+
+msgctxt "#40705"
+msgid "Promo: {0:s}"
+msgstr "วิดีโอโปรโมต: {0:s}"
+
+msgctxt "#40706"
+msgid "Behind the scenes: {0:s}"
+msgstr "เบื้องหลังการถ่ายทำ: {0:s}"
+
+msgctxt "#40707"
+msgid "Cast: {0:s}"
+msgstr "นักแสดง: {0:s}"
+
+msgctxt "#40708"
+msgid "{0:s} (play all)"
+msgstr "{0:s} (เล่นทั้งหมด)"
 
 msgctxt "#40801"
 msgid "Confirm file deletion"
@@ -5382,6 +5494,106 @@ msgstr "ทั้งสองให้ภาพเหมือนกันกั
 msgctxt "#65938"
 msgid "The video is as it was before."
 msgstr "วิดีโอเป็นเหมือนก่อนหน้านี้"
+
+msgctxt "#66000"
+msgid "Show on Home"
+msgstr "แสดงในหน้าจอหลัก"
+
+msgctxt "#66001"
+msgid "Remove from Home"
+msgstr "นำออกจากหน้าจอหลัก"
+
+msgctxt "#66002"
+msgid "Use in Hades search"
+msgstr "ใช้ในการค้นหาของ Hades"
+
+msgctxt "#66003"
+msgid "Stop using in Hades search"
+msgstr "เลิกใช้ในการค้นหาของ Hades"
+
+msgctxt "#66004"
+msgid "Use this folder"
+msgstr "ใช้โฟลเดอร์นี้"
+
+msgctxt "#66005"
+msgid "Show a folder of an add-on on Home"
+msgstr "แสดงโฟลเดอร์ของส่วนเสริมในหน้าจอหลัก"
+
+msgctxt "#66006"
+msgid "Use an add-on in Hades search"
+msgstr "ใช้ส่วนเสริมในการค้นหาของ Hades"
+
+msgctxt "#66007"
+msgid "Row of titles"
+msgstr "แถวรายชื่อเรื่อง"
+
+msgctxt "#66008"
+msgid "Shortcut"
+msgstr "ทางลัด"
+
+msgctxt "#66009"
+msgid "The add-on is taking longer than usual"
+msgstr "ส่วนเสริมใช้เวลานานกว่าปกติ"
+
+msgctxt "#66010"
+msgid "The add-on did not answer"
+msgstr "ส่วนเสริมไม่ตอบสนอง"
+
+msgctxt "#66011"
+msgid "There is nothing here now"
+msgstr "ตอนนี้ไม่มีอะไรที่นี่"
+
+msgctxt "#66012"
+msgid "Removed"
+msgstr "นำออกแล้ว"
+
+msgctxt "#66013"
+msgid "Search in the add-on"
+msgstr "ค้นหาในส่วนเสริม"
+
+msgctxt "#66014"
+msgid "See all"
+msgstr "ดูทั้งหมด"
+
+msgctxt "#66015"
+msgid "Try again"
+msgstr "ลองอีกครั้ง"
+
+msgctxt "#66016"
+msgid "The first search opens in the add-on. The next ones show their results here."
+msgstr "การค้นหาครั้งแรกจะเปิดในส่วนเสริม ครั้งถัดไปจะแสดงผลลัพธ์ที่นี่"
+
+msgctxt "#66017"
+msgid "This folder has no search box. It only opens."
+msgstr "โฟลเดอร์นี้ไม่มีช่องค้นหา เปิดได้อย่างเดียว"
+
+msgctxt "#66018"
+msgid "This folder asks what to search. Add it to Hades search instead."
+msgstr "โฟลเดอร์นี้จะถามว่าต้องการค้นหาอะไร ให้เพิ่มลงในการค้นหาของ Hades แทน"
+
+msgctxt "#66019"
+msgid "Choose the entry that asks what to search"
+msgstr "เลือกรายการที่ถามว่าต้องการค้นหาอะไร"
+
+msgctxt "#66020"
+msgid "It could not be saved"
+msgstr "บันทึกไม่ได้"
+
+msgctxt "#66021"
+msgid "Added to Home"
+msgstr "เพิ่มในหน้าจอหลักแล้ว"
+
+msgctxt "#66022"
+msgid "Added to Hades search"
+msgstr "เพิ่มในการค้นหาของ Hades แล้ว"
+
+msgctxt "#66050"
+msgid "Play the clip of moving photos"
+msgstr "เล่นคลิปของภาพถ่ายเคลื่อนไหว"
+
+msgctxt "#66051"
+msgid "Many phones save a clip of a few seconds with a photo (Live Photo, Motion Photo). When you look at your photos one by one, the clip plays once, with its sound. A slideshow shows the photo only. When disabled, the clip never plays, and the video of a Live Photo is listed beside its photo."
+msgstr "โทรศัพท์หลายรุ่นบันทึกคลิปความยาวไม่กี่วินาทีไว้กับภาพถ่าย (Live Photo, Motion Photo) เมื่อคุณดูภาพถ่ายทีละภาพ คลิปจะเล่นหนึ่งครั้งพร้อมเสียง ภาพสไลด์จะแสดงเฉพาะภาพถ่าย เมื่อปิดใช้ คลิปจะไม่เล่นเลย และวิดีโอของ Live Photo จะแสดงในรายการข้างภาพถ่ายของมัน"
 
 msgctxt "#66100"
 msgid "This device"
@@ -5663,6 +5875,3006 @@ msgctxt "#66262"
 msgid "Which system? Hades stays in {0} s"
 msgstr "ระบบใด? Hades จะทำงานต่อใน {0} วินาที"
 
+msgctxt "#66300"
+msgid "Hades in your browser"
+msgstr "Hades ในเบราว์เซอร์ของคุณ"
+
+msgctxt "#66301"
+msgid "Controls this TV from a phone, a tablet or a computer with its browser, without installing anything. Nobody gets in until you let them in here. While it is on, this system answers on port 8420 of your home network; while it is off, nothing does. With the firewall set to Public, no phone can reach it."
+msgstr "ควบคุมทีวีเครื่องนี้จากโทรศัพท์ แท็บเล็ต หรือคอมพิวเตอร์ผ่านเบราว์เซอร์ โดยไม่ต้องติดตั้งอะไร ไม่มีใครเข้ามาได้จนกว่าคุณจะอนุญาตจากที่นี่ ขณะเปิดอยู่ ระบบนี้จะตอบสนองที่พอร์ต 8420 ของเครือข่ายในบ้าน ขณะปิดอยู่จะไม่มีอะไรตอบสนอง หากตั้งไฟร์วอลล์เป็น สาธารณะ โทรศัพท์จะเข้าถึงไม่ได้"
+
+msgctxt "#66302"
+msgid "Let a phone in"
+msgstr "ให้โทรศัพท์เข้ามา"
+
+msgctxt "#66303"
+msgid "Shows a code for the phone's camera, and then asks here what that phone may do. You can take the permission away at any time."
+msgstr "แสดงรหัสให้กล้องโทรศัพท์ แล้วถามที่นี่ว่าโทรศัพท์เครื่องนั้นทำอะไรได้บ้าง คุณเพิกถอนสิทธิ์ได้ทุกเมื่อ"
+
+msgctxt "#66304"
+msgid "Phones that can control this TV"
+msgstr "โทรศัพท์ที่ควบคุมทีวีนี้ได้"
+
+msgctxt "#66305"
+msgid "What each phone may do, its name and when it was last used. One that you remove can do nothing from that moment."
+msgstr "สิ่งที่โทรศัพท์แต่ละเครื่องทำได้ ชื่อ และเวลาที่ใช้ครั้งล่าสุด เครื่องที่คุณลบจะทำอะไรไม่ได้นับจากขณะนั้น"
+
+msgctxt "#66306"
+msgid "Hades in your browser could not be turned on"
+msgstr "เปิด Hades ในเบราว์เซอร์ของคุณไม่ได้"
+
+msgctxt "#66307"
+msgid "The part of the system that answers phones did not start. Restart the system and try again; the log of Kodi says why."
+msgstr "ส่วนของระบบที่ตอบสนองต่อโทรศัพท์ไม่เริ่มทำงาน ให้รีสตาร์ทระบบแล้วลองอีกครั้ง บันทึกของ Kodi จะบอกสาเหตุ"
+
+msgctxt "#66308"
+msgid "Point the camera of your phone at the code"
+msgstr "เล็งกล้องโทรศัพท์ไปที่รหัส"
+
+msgctxt "#66309"
+msgid "Or write this address in its browser:"
+msgstr "หรือพิมพ์ที่อยู่นี้ในเบราว์เซอร์:"
+
+msgctxt "#66310"
+msgid "Time left:"
+msgstr "เวลาที่เหลือ:"
+
+msgctxt "#66311"
+msgid "This PC has no network. Connect it to the one of your phone first."
+msgstr "พีซีเครื่องนี้ไม่มีเครือข่าย ให้เชื่อมต่อกับเครือข่ายเดียวกับโทรศัพท์ก่อน"
+
+msgctxt "#66312"
+msgid "Guest"
+msgstr "แขก"
+
+msgctxt "#66313"
+msgid "Remote control"
+msgstr "รีโมตคอนโทรล"
+
+msgctxt "#66314"
+msgid "Picture and sound"
+msgstr "ภาพและเสียง"
+
+msgctxt "#66315"
+msgid "Administer"
+msgstr "ผู้ดูแล"
+
+msgctxt "#66316"
+msgid "Only for today. Sees what is playing, pauses it, changes the volume and proposes a film."
+msgstr "เฉพาะวันนี้เท่านั้น ดูสิ่งที่กำลังเล่น หยุดชั่วคราว ปรับระดับเสียง และเสนอภาพยนตร์ได้"
+
+msgctxt "#66317"
+msgid "Uses the whole TV: moves around it, plays, searches and writes. It does not get into the settings or set up add-ons."
+msgstr "ใช้ทีวีได้ทั้งเครื่อง: เลื่อนดู เล่น ค้นหา และพิมพ์ได้ แต่เข้าการตั้งค่าหรือจัดการส่วนเสริมไม่ได้"
+
+msgctxt "#66318"
+msgid "The same as the remote control, and it also adjusts the picture and the sound."
+msgstr "เหมือนรีโมตคอนโทรล และยังปรับภาพกับเสียงได้ด้วย"
+
+msgctxt "#66319"
+msgid "All of it, and also the settings, the add-ons and the files. Only for your own phone."
+msgstr "ทุกอย่าง รวมถึงการตั้งค่า ส่วนเสริม และไฟล์ ให้เฉพาะโทรศัพท์ของคุณเองเท่านั้น"
+
+msgctxt "#66320"
+msgid "{0:s} wants to control this TV"
+msgstr "{0:s} ต้องการควบคุมทีวีเครื่องนี้"
+
+msgctxt "#66321"
+msgid "A phone"
+msgstr "โทรศัพท์เครื่องหนึ่ง"
+
+msgctxt "#66322"
+msgid "The phone has to show this same number. If it does not, say no."
+msgstr "โทรศัพท์ต้องแสดงตัวเลขเดียวกันนี้ หากไม่ตรง ให้ตอบไม่"
+
+msgctxt "#66323"
+msgid "No, do not let it in"
+msgstr "ไม่ อย่าให้เข้ามา"
+
+msgctxt "#66324"
+msgid "{0:s} can now control this TV"
+msgstr "ตอนนี้ {0:s} ควบคุมทีวีเครื่องนี้ได้แล้ว"
+
+msgctxt "#66325"
+msgid "To change what it may do, or to take it away: Settings > Services > Control > Phones that can control this TV"
+msgstr "หากต้องการเปลี่ยนสิ่งที่ทำได้ หรือเพิกถอน: การตั้งค่า > บริการ > การควบคุม > โทรศัพท์ที่ควบคุมทีวีนี้ได้"
+
+msgctxt "#66326"
+msgid "No phone got in: the time ran out, or the phone went away"
+msgstr "ไม่มีโทรศัพท์เข้ามา: หมดเวลา หรือโทรศัพท์ออกไปแล้ว"
+
+msgctxt "#66327"
+msgid "Another code"
+msgstr "รหัสใหม่"
+
+msgctxt "#66328"
+msgid "This phone wrote the address instead of reading the code: compare the number well."
+msgstr "โทรศัพท์เครื่องนี้พิมพ์ที่อยู่แทนการอ่านรหัส: ตรวจสอบตัวเลขให้ดี"
+
+msgctxt "#66329"
+msgid "No phone can control this TV yet"
+msgstr "ยังไม่มีโทรศัพท์ที่ควบคุมทีวีนี้ได้"
+
+msgctxt "#66330"
+msgid "What it may do"
+msgstr "สิ่งที่ทำได้"
+
+msgctxt "#66332"
+msgid "Remove this phone"
+msgstr "ลบโทรศัพท์เครื่องนี้"
+
+msgctxt "#66333"
+msgid "Remove all of them"
+msgstr "ลบทั้งหมด"
+
+msgctxt "#66334"
+msgid "last used {0:s}"
+msgstr "ใช้ครั้งล่าสุด {0:s}"
+
+msgctxt "#66336"
+msgid "until {0:s}"
+msgstr "จนถึง {0:s}"
+
+msgctxt "#66337"
+msgid "It can do nothing until you let it in again"
+msgstr "จะทำอะไรไม่ได้จนกว่าคุณจะให้เข้ามาอีกครั้ง"
+
+msgctxt "#66338"
+msgid "None of them will be able to control this TV until you let them in again."
+msgstr "โทรศัพท์ทุกเครื่องจะควบคุมทีวีนี้ไม่ได้จนกว่าคุณจะให้เข้ามาอีกครั้ง"
+
+msgctxt "#66339"
+msgid "Nothing changes, and that phone cannot do anything."
+msgstr "ไม่มีอะไรเปลี่ยน และโทรศัพท์เครื่องนั้นทำอะไรไม่ได้"
+
+msgctxt "#66340"
+msgid "This phone may not install or set up add-ons"
+msgstr "โทรศัพท์เครื่องนี้ไม่ได้รับอนุญาตให้ติดตั้งหรือตั้งค่าส่วนเสริม"
+
+msgctxt "#66341"
+msgid "That permission can only be given on the TV, with its remote control"
+msgstr "สิทธิ์นั้นให้ได้เฉพาะบนทีวี ด้วยรีโมตคอนโทรลของทีวี"
+
+msgctxt "#66342"
+msgid "Does the picture look right?"
+msgstr "ภาพดูถูกต้องหรือไม่?"
+
+msgctxt "#66343"
+msgid "If nobody says so in 15 seconds, it goes back to how it was."
+msgstr "หากไม่มีใครยืนยันภายใน 15 วินาที จะกลับไปเป็นแบบเดิม"
+
+msgctxt "#66344"
+msgid "It looks right"
+msgstr "ดูถูกต้อง"
+
+msgctxt "#66345"
+msgid "Go back"
+msgstr "ย้อนกลับ"
+
+msgctxt "#66346"
+msgid "The PC goes to sleep in a minute. To keep watching, press any key of the remote control."
+msgstr "พีซีจะเข้าสู่สลีปในหนึ่งนาที หากต้องการดูต่อ ให้กดปุ่มใดก็ได้บนรีโมตคอนโทรล"
+
+msgctxt "#66347"
+msgid "It stays on"
+msgstr "ยังเปิดอยู่ต่อ"
+
+msgctxt "#66348"
+msgid "Continue watching"
+msgstr "ดูต่อ"
+
+msgctxt "#66349"
+msgid "{0:s} proposes"
+msgstr "{0:s} เสนอ"
+
+msgctxt "#66350"
+msgid "Being tried from Hades in your browser"
+msgstr "กำลังทดลองจาก Hades ในเบราว์เซอร์ของคุณ"
+
+msgctxt "#66351"
+msgid "{1:s} asks that {0:s} may administer this TV: the settings, the add-ons and the files too. Do you allow it?"
+msgstr "{1:s} ขอให้ {0:s} เป็นผู้ดูแลทีวีเครื่องนี้ได้: รวมถึงการตั้งค่า ส่วนเสริม และไฟล์ คุณอนุญาตหรือไม่?"
+
+msgctxt "#66352"
+msgid "{0:s} asks to install LibreELEC Hades {1:s}. It is downloaded, and then the PC restarts. Install it now?"
+msgstr "{0:s} ขอติดตั้ง LibreELEC Hades {1:s} ระบบจะดาวน์โหลด แล้วพีซีจะรีสตาร์ท ติดตั้งตอนนี้หรือไม่?"
+
+msgctxt "#66353"
+msgid "{0:s} asks for a key for home automation, {1:s}. Whoever has it can do the few things chosen on that phone, and nothing else. Do you allow it?"
+msgstr "{0:s} ขอคีย์สำหรับระบบอัตโนมัติในบ้าน {1:s} ผู้ที่มีคีย์นี้ทำได้เฉพาะสิ่งไม่กี่อย่างที่เลือกไว้บนโทรศัพท์เครื่องนั้น ไม่มีอย่างอื่น คุณอนุญาตหรือไม่?"
+
+msgctxt "#66354"
+msgid "{0:s} is on"
+msgstr "{0:s} เปิดใช้แล้ว"
+
+msgctxt "#66355"
+msgid "A key for home automation"
+msgstr "คีย์สำหรับระบบอัตโนมัติในบ้าน"
+
+msgctxt "#66356"
+msgid "Remove {0:s}? What uses it will not be able to do anything on this TV."
+msgstr "ลบ {0:s} หรือไม่? สิ่งที่ใช้คีย์นี้จะทำอะไรกับทีวีเครื่องนี้ไม่ได้อีก"
+
+msgctxt "#66357"
+msgid "They can do nothing until you let them in again"
+msgstr "จะทำอะไรไม่ได้จนกว่าคุณจะให้เข้ามาอีกครั้ง"
+
+msgctxt "#66358"
+msgid "Picture mode"
+msgstr "โหมดภาพ"
+
+msgctxt "#66359"
+msgid "Light output"
+msgstr "กำลังแสง"
+
+msgctxt "#66360"
+msgid "Laser power, by number"
+msgstr "กำลังเลเซอร์ ตามตัวเลข"
+
+msgctxt "#66361"
+msgid "Dynamic light control"
+msgstr "การควบคุมแสงแบบไดนามิก"
+
+msgctxt "#66362"
+msgid "Automatic aperture"
+msgstr "รูรับแสงอัตโนมัติ"
+
+msgctxt "#66363"
+msgid "Deep Black"
+msgstr "Deep Black"
+
+msgctxt "#66364"
+msgid "Clear Black"
+msgstr "Clear Black"
+
+msgctxt "#66365"
+msgid "Gamma"
+msgstr "แกมมา"
+
+msgctxt "#66366"
+msgid "Gamma correction"
+msgstr "การแก้ไขแกมมา"
+
+msgctxt "#66367"
+msgid "Colour temperature"
+msgstr "อุณหภูมิสี"
+
+msgctxt "#66368"
+msgid "Colour profile"
+msgstr "โปรไฟล์สี"
+
+msgctxt "#66369"
+msgid "HDR level"
+msgstr "ระดับ HDR"
+
+msgctxt "#66370"
+msgid "HDR processing"
+msgstr "การประมวลผล HDR"
+
+msgctxt "#66371"
+msgid "Type of content"
+msgstr "ประเภทเนื้อหา"
+
+msgctxt "#66372"
+msgid "Auto Tone Mapping"
+msgstr "Auto Tone Mapping"
+
+msgctxt "#66373"
+msgid "Theater Optimizer"
+msgstr "Theater Optimizer"
+
+msgctxt "#66374"
+msgid "Theater Optimizer, level"
+msgstr "Theater Optimizer ระดับ"
+
+msgctxt "#66375"
+msgid "e-shift (more pixels)"
+msgstr "e-shift (เพิ่มพิกเซล)"
+
+msgctxt "#66376"
+msgid "Graphic Mode"
+msgstr "Graphic Mode"
+
+msgctxt "#66377"
+msgid "Clear Motion Drive"
+msgstr "Clear Motion Drive"
+
+msgctxt "#66378"
+msgid "Low latency"
+msgstr "เวลาแฝงต่ำ"
+
+msgctxt "#66379"
+msgid "Input level"
+msgstr "ระดับอินพุต"
+
+msgctxt "#66380"
+msgid "Mask the edges"
+msgstr "บังขอบภาพ"
+
+msgctxt "#66381"
+msgid "Anamorphic mode"
+msgstr "โหมดอนามอร์ฟิก"
+
+msgctxt "#66382"
+msgid "Lens lock"
+msgstr "ล็อกเลนส์"
+
+msgctxt "#66383"
+msgid "Lens test pattern"
+msgstr "ภาพทดสอบเลนส์"
+
+msgctxt "#66384"
+msgid "Hours of its light"
+msgstr "ชั่วโมงใช้งานของแหล่งแสง"
+
+msgctxt "#66385"
+msgid "Position of the aperture"
+msgstr "ตำแหน่งรูรับแสง"
+
+msgctxt "#66386"
+msgid "On"
+msgstr "เปิด"
+
+msgctxt "#66387"
+msgid "Low"
+msgstr "ต่ำ"
+
+msgctxt "#66388"
+msgid "Medium"
+msgstr "กลาง"
+
+msgctxt "#66389"
+msgid "High"
+msgstr "สูง"
+
+msgctxt "#66390"
+msgid "Normal"
+msgstr "ปกติ"
+
+msgctxt "#66391"
+msgid "Automatic"
+msgstr "อัตโนมัติ"
+
+msgctxt "#66392"
+msgid "Balanced"
+msgstr "สมดุล"
+
+msgctxt "#66393"
+msgid "Standard"
+msgstr "มาตรฐาน"
+
+msgctxt "#66394"
+msgid "Fixed"
+msgstr "คงที่"
+
+msgctxt "#66395"
+msgid "Frame by frame"
+msgstr "ทีละเฟรม"
+
+msgctxt "#66396"
+msgid "Scene by scene"
+msgstr "ทีละฉาก"
+
+msgctxt "#66397"
+msgid "Menus"
+msgstr "เมนู"
+
+msgctxt "#66398"
+msgid "This projector does not have that."
+msgstr "โปรเจกเตอร์เครื่องนี้ไม่มีสิ่งนั้น"
+
+msgctxt "#66399"
+msgid "The lens is locked here. Unlock it first."
+msgstr "เลนส์ถูกล็อกจากที่นี่ ให้ปลดล็อกก่อน"
+
+msgctxt "#66400"
+msgid "The projector is off."
+msgstr "โปรเจกเตอร์ปิดอยู่"
+
+msgctxt "#66401"
+msgid "The projector is warming up or cooling down. It takes this once it is done."
+msgstr "โปรเจกเตอร์กำลังอุ่นเครื่องหรือกำลังเย็นลง จะรับคำสั่งนี้เมื่อเสร็จแล้ว"
+
+msgctxt "#66402"
+msgid "The projector is still busy with what you asked before."
+msgstr "โปรเจกเตอร์ยังไม่ว่างจากสิ่งที่คุณสั่งไว้ก่อนหน้านี้"
+
+msgctxt "#66403"
+msgid "The projector did not take it. It may not be available with this picture mode, or somebody has its menu open."
+msgstr "โปรเจกเตอร์ไม่รับคำสั่ง อาจใช้กับโหมดภาพนี้ไม่ได้ หรือมีคนเปิดเมนูของเครื่องอยู่"
+
+msgctxt "#66404"
+msgid "The projector did not answer."
+msgstr "โปรเจกเตอร์ไม่ตอบสนอง"
+
+msgctxt "#66405"
+msgid "Projector controls"
+msgstr "การควบคุมโปรเจกเตอร์"
+
+msgctxt "#66406"
+msgid "Its light, aperture, gamma, colour, lens memories, the hours of its light and the signal that it says it receives, and which of these settings go with each kind of film. Only what your projector answers to is shown. These change the projector itself, not the picture of Hades."
+msgstr "แสง รูรับแสง แกมมา สี หน่วยความจำเลนส์ ชั่วโมงใช้งานของแหล่งแสง สัญญาณที่เครื่องบอกว่าได้รับ และการตั้งค่าใดบ้างที่ใช้กับภาพยนตร์แต่ละประเภท แสดงเฉพาะสิ่งที่โปรเจกเตอร์ของคุณตอบสนอง สิ่งเหล่านี้เปลี่ยนที่ตัวโปรเจกเตอร์เอง ไม่ใช่ภาพของ Hades"
+
+msgctxt "#66407"
+msgid "By kind of film"
+msgstr "ตามประเภทภาพยนตร์"
+
+msgctxt "#66408"
+msgid "Leave it as it is"
+msgstr "คงไว้ตามเดิม"
+
+msgctxt "#66409"
+msgid "Lens memories"
+msgstr "หน่วยความจำเลนส์"
+
+msgctxt "#66410"
+msgid "Turn on the projector"
+msgstr "เปิดโปรเจกเตอร์"
+
+msgctxt "#66411"
+msgid "Turn off the projector"
+msgstr "ปิดโปรเจกเตอร์"
+
+msgctxt "#66412"
+msgid "Turn it off now? It cools down for a while, and can be turned on again once it has."
+msgstr "ปิดตอนนี้หรือไม่? เครื่องจะเย็นลงสักครู่ เมื่อเย็นแล้วจึงเปิดได้อีก"
+
+msgctxt "#66413"
+msgid "Asking the projector..."
+msgstr "กำลังถามโปรเจกเตอร์..."
+
+msgctxt "#66414"
+msgid "Signal it receives"
+msgstr "สัญญาณที่ได้รับ"
+
+msgctxt "#66415"
+msgid "Turn off the projector too? Hades did not turn it on. It stays on if you say nothing."
+msgstr "ปิดโปรเจกเตอร์ด้วยหรือไม่? Hades ไม่ได้เป็นผู้เปิด หากคุณไม่ตอบ เครื่องจะยังเปิดอยู่"
+
+msgctxt "#66416"
+msgid "{0} h"
+msgstr "{0} ชม."
+
+msgctxt "#66417"
+msgid "Its light has {0} hours."
+msgstr "แหล่งแสงใช้งานมาแล้ว {0} ชั่วโมง"
+
+msgctxt "#66418"
+msgid "Its light has {0} hours, close to the {1} that you entered."
+msgstr "แหล่งแสงใช้งานมาแล้ว {0} ชั่วโมง ใกล้ถึง {1} ที่คุณป้อนไว้"
+
+msgctxt "#66419"
+msgid "Its light has {0} hours: it has reached the {1} that you entered."
+msgstr "แหล่งแสงใช้งานมาแล้ว {0} ชั่วโมง: ถึง {1} ที่คุณป้อนไว้แล้ว"
+
+msgctxt "#66420"
+msgid "Turn it on with the PC"
+msgstr "เปิดพร้อมกับพีซี"
+
+msgctxt "#66421"
+msgid "Turns on the projector when Hades starts, or wakes from sleep. One that is on already is left as it is. The projector must answer to the network in standby: many have a setting for it."
+msgstr "เปิดโปรเจกเตอร์เมื่อ Hades เริ่มทำงานหรือตื่นจากสลีป เครื่องที่เปิดอยู่แล้วจะคงไว้อย่างเดิม โปรเจกเตอร์ต้องตอบสนองทางเครือข่ายขณะสแตนด์บาย: หลายรุ่นมีการตั้งค่าสำหรับเรื่องนี้"
+
+msgctxt "#66422"
+msgid "Turn it off with the PC"
+msgstr "ปิดพร้อมกับพีซี"
+
+msgctxt "#66423"
+msgid "Turns off the projector when you turn off the PC from Hades, or put it to sleep; not when you restart it. If it was not Hades that turned the projector on, it asks at the TV first, and without an answer the projector stays on. The PC waits some seconds for it, and turns off anyway."
+msgstr "ปิดโปรเจกเตอร์เมื่อคุณปิดพีซีจาก Hades หรือให้เข้าสู่สลีป ไม่ปิดเมื่อรีสตาร์ท หาก Hades ไม่ได้เป็นผู้เปิดโปรเจกเตอร์ จะถามบนทีวีก่อน และหากไม่ตอบ โปรเจกเตอร์จะยังเปิดอยู่ พีซีจะรอสักสองสามวินาที แล้วจึงปิดต่อไปอยู่ดี"
+
+msgctxt "#66424"
+msgid "Notices of the hours of its light"
+msgstr "การแจ้งเตือนชั่วโมงใช้งานของแหล่งแสง"
+
+msgctxt "#66425"
+msgid "Asks the projector for the hours of its lamp or laser now and then, while no video plays, and says so every 500 hours, and near the limit below if you write one."
+msgstr "ถามชั่วโมงใช้งานของหลอดหรือเลเซอร์จากโปรเจกเตอร์เป็นครั้งคราว ขณะไม่ได้เล่นวิดีโอ แล้วแจ้งทุก 500 ชั่วโมง และเมื่อใกล้ขีดจำกัดด้านล่างหากคุณป้อนไว้"
+
+msgctxt "#66426"
+msgid "Limit of hours"
+msgstr "ขีดจำกัดชั่วโมง"
+
+msgctxt "#66427"
+msgid "The hours at which you want to be told that it is time for a new lamp, as the manual of your projector says. Hades does not know them: enter them here. It tells you 100 hours before, and again when it gets there."
+msgstr "จำนวนชั่วโมงที่คุณต้องการให้แจ้งว่าถึงเวลาเปลี่ยนหลอดใหม่ ตามที่คู่มือโปรเจกเตอร์ของคุณระบุ Hades ไม่รู้ค่านี้: ให้ป้อนที่นี่ จะแจ้งล่วงหน้า 100 ชั่วโมง และอีกครั้งเมื่อถึง"
+
+msgctxt "#66428"
+msgid "{0} projector: {1}"
+msgstr "โปรเจกเตอร์ {0}: {1}"
+
+msgctxt "#66429"
+msgid "It does not say"
+msgstr "เครื่องไม่บอก"
+
+msgctxt "#66430"
+msgid "{0} (not with this picture mode)"
+msgstr "{0} (ใช้กับโหมดภาพนี้ไม่ได้)"
+
+msgctxt "#66431"
+msgid "Light"
+msgstr "แสง"
+
+msgctxt "#66432"
+msgid "Picture"
+msgstr "ภาพ"
+
+msgctxt "#66433"
+msgid "Lens"
+msgstr "เลนส์"
+
+msgctxt "#66434"
+msgid "On and off"
+msgstr "การเปิดและปิด"
+
+msgctxt "#66435"
+msgid "Change it with the shape of the film"
+msgstr "เปลี่ยนตามรูปทรงของภาพยนตร์"
+
+msgctxt "#66436"
+msgid "Hades sets the lens memory that you chose for each shape in Settings > System > Projector."
+msgstr "Hades จะตั้งหน่วยความจำเลนส์ที่คุณเลือกไว้สำหรับแต่ละรูปทรง ใน การตั้งค่า > ระบบ > โปรเจกเตอร์"
+
+msgctxt "#66437"
+msgid "Move it by hand"
+msgstr "ปรับด้วยมือ"
+
+msgctxt "#66438"
+msgid "Locked until you turn this on, so that nobody moves the lens by accident. It locks itself again two minutes after the last step."
+msgstr "ล็อกไว้จนกว่าคุณจะเปิดตัวเลือกนี้ เพื่อไม่ให้ใครขยับเลนส์โดยไม่ตั้งใจ จะล็อกเองอีกครั้งสองนาทีหลังขั้นสุดท้าย"
+
+msgctxt "#66439"
+msgid "A film is playing, and the picture will move on the screen. Your lens memories stay as they are until you save them in the projector. Unlock the lens?"
+msgstr "ภาพยนตร์กำลังเล่น และภาพจะเคลื่อนบนจอ หน่วยความจำเลนส์ของคุณจะคงเดิมจนกว่าคุณจะบันทึกไว้ในโปรเจกเตอร์ ปลดล็อกเลนส์หรือไม่?"
+
+msgctxt "#66440"
+msgid "Focus"
+msgstr "โฟกัส"
+
+msgctxt "#66441"
+msgid "Nearer or farther"
+msgstr "ใกล้ขึ้นหรือไกลขึ้น"
+
+msgctxt "#66442"
+msgid "Size of the picture"
+msgstr "ขนาดของภาพ"
+
+msgctxt "#66443"
+msgid "Smaller or larger"
+msgstr "เล็กลงหรือใหญ่ขึ้น"
+
+msgctxt "#66444"
+msgid "Vertical position"
+msgstr "ตำแหน่งแนวตั้ง"
+
+msgctxt "#66445"
+msgid "Down or up"
+msgstr "ลงหรือขึ้น"
+
+msgctxt "#66446"
+msgid "Horizontal position"
+msgstr "ตำแหน่งแนวนอน"
+
+msgctxt "#66447"
+msgid "Left or right"
+msgstr "ซ้ายหรือขวา"
+
+msgctxt "#66448"
+msgid "Left and right move the lens one step at once. Hold the button and it goes on."
+msgstr "ซ้ายและขวาขยับเลนส์ทีละหนึ่งขั้น กดปุ่มค้างไว้เพื่อให้ขยับต่อไป"
+
+msgctxt "#66449"
+msgid "Hades sets it by itself when a film of this kind begins. What says «Leave it as it is» stays as the projector has it."
+msgstr "Hades จะตั้งให้เองเมื่อภาพยนตร์ประเภทนี้เริ่ม รายการที่เป็น \"คงไว้ตามเดิม\" จะคงไว้ตามที่โปรเจกเตอร์ตั้งอยู่"
+
+msgctxt "#66480"
+msgid "Configure how interface sounds are handled, such as menu navigation and important notifications. The sounds that a Blu-ray disc has for its own menu are played with the disc, unless this is \"Never\" or the audio of the disc goes out in passthrough, which nothing can be mixed into."
+msgstr "กำหนดว่าจะจัดการเสียงของอินเทอร์เฟซอย่างไร เช่น เสียงขณะเลื่อนเมนูและการแจ้งเตือนสำคัญ เสียงที่แผ่น Blu-ray มีสำหรับเมนูของตัวเองจะเล่นตามแผ่น เว้นแต่ตั้งค่านี้เป็น \"ไม่เลย\" หรือเสียงของแผ่นส่งออกแบบส่งผ่านตรง ซึ่งผสมเสียงอื่นเข้าไปไม่ได้"
+
+msgctxt "#66481"
+msgid "Show on {0}"
+msgstr "แสดงบน {0}"
+
+msgctxt "#66482"
+msgid "Switch display"
+msgstr "สลับจอแสดงผล"
+
+msgctxt "#66483"
+msgid "The picture is on {0} now. Do you see it well? Without an answer it goes back to {1} in {2} seconds."
+msgstr "ตอนนี้ภาพอยู่บน {0} คุณเห็นภาพชัดเจนดีหรือไม่? หากไม่ตอบ จะกลับไปที่ {1} ใน {2} วินาที"
+
+msgctxt "#66484"
+msgid "No other display is connected to the graphics card in use."
+msgstr "ไม่มีจอแสดงผลอื่นเชื่อมต่อกับการ์ดจอที่ใช้อยู่"
+
+msgctxt "#66485"
+msgid "{0} did not take the picture. It stays on {1}."
+msgstr "{0} ไม่รับภาพ ภาพยังอยู่บน {1}"
+
+msgctxt "#66486"
+msgid "Nobody answered on {0}, so the picture is back on {1}."
+msgstr "ไม่มีใครตอบบน {0} ภาพจึงกลับไปที่ {1}"
+
+msgctxt "#66487"
+msgid "What is on the screen now stays on this display. A film can switch while it plays, once it has left the menu of its disc."
+msgstr "สิ่งที่อยู่บนหน้าจอตอนนี้จะอยู่บนจอนี้ต่อไป ภาพยนตร์สลับได้ขณะเล่น เมื่อออกจากเมนูของแผ่นแล้ว"
+
+msgctxt "#66488"
+msgid "A video in 3D stays on its display. Turn 3D off first, then switch."
+msgstr "วิดีโอ 3D จะอยู่บนจอเดิม ให้ปิด 3D ก่อน แล้วจึงสลับ"
+
+msgctxt "#66520"
+msgid "Smooth the bands of 8-bit SDR videos"
+msgstr "ทำให้แถบสีของวิดีโอ SDR 8 บิตเรียบ"
+
+msgctxt "#66521"
+msgid "Skies, fog and dark walls of SDR videos often show steps of colour: 8 bits have few values, and compression loses some more. Automatic: Hades finds the flat areas with steps and fills in the values between them, never more than half a step away from what the video carries, so detail and grain stay as they are. It works where the screen receives 10 bits, or 8 bits with dither, and it stops by itself if the graphics cannot keep up. HDR videos and native Dolby Vision are never touched."
+msgstr "ท้องฟ้า หมอก และผนังมืดในวิดีโอ SDR มักเห็นเป็นขั้นบันไดของสี: 8 บิตมีค่าให้น้อย และการบีบอัดก็ทำให้หายไปอีก อัตโนมัติ: Hades หาพื้นที่เรียบที่เป็นขั้นแล้วเติมค่าระหว่างขั้น โดยไม่ห่างจากที่วิดีโอมีเกินครึ่งขั้น รายละเอียดและเกรนจึงคงเดิม ใช้ได้เมื่อจอรับ 10 บิต หรือ 8 บิตแบบ dither และจะหยุดเองหากกราฟิกตามไม่ทัน ไม่แตะต้องวิดีโอ HDR และ Dolby Vision แบบเนทีฟเลย"
+
+msgctxt "#66522"
+msgid "Cleaner colour edges"
+msgstr "ขอบสีสะอาดขึ้น"
+
+msgctxt "#66523"
+msgid "Most videos store their colour at half the size of the picture, and enlarging it can leave a faint line of another colour along the edge of saturated objects and text. On: that line is taken out, and nothing else changes; fabrics, textures and thin coloured lines stay as sharp. Dolby Vision is not touched: its specification says how its colour is enlarged. Turn it off only to compare."
+msgstr "วิดีโอส่วนใหญ่เก็บสีไว้ที่ขนาดครึ่งหนึ่งของภาพ เมื่อขยายอาจเหลือเส้นจาง ๆ ของสีอื่นตามขอบของวัตถุและตัวอักษรที่สีอิ่ม เปิด: เส้นนั้นจะถูกเอาออก โดยไม่เปลี่ยนอย่างอื่น ผ้า พื้นผิว และเส้นสีบาง ๆ ยังคมชัดเท่าเดิม ไม่แตะต้อง Dolby Vision: ข้อกำหนดของมันระบุวิธีขยายสีไว้แล้ว ปิดเฉพาะเมื่อต้องการเปรียบเทียบ"
+
+msgctxt "#66524"
+msgid "Sharpness"
+msgstr "ความคมชัด"
+
+msgctxt "#66525"
+msgid "Strengthens the fine detail once the picture has the size of the screen. 0 is the picture as the video has it; with a video of the same size as the screen, any other value moves away from the original. It puts no halos around edges, and it does nothing in native Dolby Vision. It stops by itself if the graphics cannot keep up."
+msgstr "เสริมรายละเอียดเล็ก ๆ หลังจากภาพมีขนาดเท่าจอแล้ว 0 คือภาพตามที่วิดีโอมี สำหรับวิดีโอที่มีขนาดเท่าจอ ค่าอื่นจะยิ่งห่างจากต้นฉบับ ไม่สร้างขอบเรืองรอบเส้นขอบ และไม่ทำอะไรใน Dolby Vision แบบเนทีฟ จะหยุดเองหากกราฟิกตามไม่ทัน"
+
+msgctxt "#66526"
+msgid "With a picture stretched to fill the screen, the middle keeps a more natural shape and the sides stretch more. Not for native Dolby Vision, nor for videos whose tones Hades maps to the display."
+msgstr "เมื่อยืดภาพให้เต็มจอ ส่วนกลางจะคงรูปทรงที่เป็นธรรมชาติกว่า และด้านข้างจะยืดมากกว่า ไม่ใช้กับ Dolby Vision แบบเนทีฟ หรือวิดีโอที่ Hades แมปโทนภาพให้กับจอ"
+
+msgctxt "#66527"
+msgid "SDR"
+msgstr "SDR"
+
+msgctxt "#66528"
+msgid "Bands"
+msgstr "แถบสี"
+
+msgctxt "#66529"
+msgid "Colour edges"
+msgstr "ขอบสี"
+
+msgctxt "#66530"
+msgid "Stretch"
+msgstr "การยืด"
+
+msgctxt "#66531"
+msgid "Smoothed"
+msgstr "ทำให้เรียบแล้ว"
+
+msgctxt "#66532"
+msgid "As they are: 8 bits, no dither"
+msgstr "ตามเดิม: 8 บิต ไม่มี dither"
+
+msgctxt "#66533"
+msgid "Off: slow graphics"
+msgstr "ปิด: กราฟิกช้า"
+
+msgctxt "#66534"
+msgid "Not on this GPU"
+msgstr "ใช้กับ GPU นี้ไม่ได้"
+
+msgctxt "#66535"
+msgid "As they are: interlaced"
+msgstr "ตามเดิม: อินเทอร์เลซ"
+
+msgctxt "#66536"
+msgid "Cleaned"
+msgstr "ทำความสะอาดแล้ว"
+
+msgctxt "#66537"
+msgid "More at the sides"
+msgstr "ยืดด้านข้างมากกว่า"
+
+msgctxt "#66538"
+msgid "Not in native Dolby Vision"
+msgstr "ไม่ใช้ใน Dolby Vision แบบเนทีฟ"
+
+msgctxt "#66539"
+msgid "Steps of colour in skies and dark walls. An 8-bit video has too few values for them; Hades fills in the ones between, never more than half a step away from the video."
+msgstr "ขั้นของสีในท้องฟ้าและผนังมืด วิดีโอ 8 บิตมีค่าให้น้อยเกินไป Hades จึงเติมค่าระหว่างขั้น โดยไม่ห่างจากวิดีโอเกินครึ่งขั้น"
+
+msgctxt "#66540"
+msgid "Most videos carry their colour at half the size. Enlarging it can leave a faint line along strong edges; here it is taken out, and the detail stays."
+msgstr "วิดีโอส่วนใหญ่เก็บสีไว้ที่ขนาดครึ่งหนึ่ง เมื่อขยายอาจเหลือเส้นจาง ๆ ตามขอบที่เด่น ที่นี่จะเอาเส้นนั้นออกและรายละเอียดยังอยู่"
+
+msgctxt "#66541"
+msgid "How much the fine detail is strengthened after the picture is enlarged. 0 is the picture as the video has it."
+msgstr "ระดับการเสริมรายละเอียดเล็ก ๆ หลังขยายภาพ 0 คือภาพตามที่วิดีโอมี"
+
+msgctxt "#66560"
+msgid "Room correction"
+msgstr "การแก้ไขเสียงของห้อง"
+
+msgctxt "#66561"
+msgid "Makes up for what your room does to the sound, with a file made with a microphone."
+msgstr "ชดเชยผลที่ห้องของคุณมีต่อเสียง ด้วยไฟล์ที่สร้างจากไมโครโฟน"
+
+msgctxt "#66562"
+msgid "Load a correction from a file"
+msgstr "โหลดการแก้ไขจากไฟล์"
+
+msgctxt "#66563"
+msgid "A WAV file from REW, or a text file for Convolver"
+msgstr "ไฟล์ WAV จาก REW หรือไฟล์ข้อความสำหรับ Convolver"
+
+msgctxt "#66564"
+msgid "Turn on room correction"
+msgstr "เปิดการแก้ไขเสียงของห้อง"
+
+msgctxt "#66565"
+msgid "Turn off room correction"
+msgstr "ปิดการแก้ไขเสียงของห้อง"
+
+msgctxt "#66566"
+msgid "View the current correction"
+msgstr "ดูการแก้ไขปัจจุบัน"
+
+msgctxt "#66567"
+msgid "Remove the correction"
+msgstr "ลบการแก้ไข"
+
+msgctxt "#66568"
+msgid "What do I need to make one?"
+msgstr "ต้องใช้อะไรบ้างเพื่อสร้าง?"
+
+msgctxt "#66569"
+msgid "A measurement microphone and REW, a free program for your computer. REW measures your room, makes the filters and exports them as a WAV file. Copy it to a USB drive and load it here. To go back, turn the correction off or remove it, and the sound is as before."
+msgstr "ไมโครโฟนวัดเสียง และ REW ซึ่งเป็นโปรแกรมฟรีสำหรับคอมพิวเตอร์ของคุณ REW จะวัดห้องของคุณ สร้างฟิลเตอร์ และส่งออกเป็นไฟล์ WAV ให้คัดลอกลงไดรฟ์ USB แล้วโหลดที่นี่ หากต้องการกลับไปแบบเดิม ให้ปิดหรือลบการแก้ไข แล้วเสียงจะเหมือนก่อน"
+
+msgctxt "#66570"
+msgid "Use this correction"
+msgstr "ใช้การแก้ไขนี้"
+
+msgctxt "#66571"
+msgid "Everything plays {0} dB lower, so that nothing gets louder than before."
+msgstr "ทุกเสียงจะเบาลง {0} dB เพื่อไม่ให้มีเสียงใดดังกว่าเดิม"
+
+msgctxt "#66572"
+msgid "Filter of {0} points at {1} kHz"
+msgstr "ฟิลเตอร์ {0} จุด ที่ {1} kHz"
+
+msgctxt "#66573"
+msgid "Plays as it is"
+msgstr "เล่นตามเดิม"
+
+msgctxt "#66574"
+msgid "Adds {0} ms of delay"
+msgstr "เพิ่มการหน่วง {0} ms"
+
+msgctxt "#66575"
+msgid "Made for {0}"
+msgstr "สร้างสำหรับ {0}"
+
+msgctxt "#66576"
+msgid "This file cannot be read. Choose one on a local drive, up to 64 MB."
+msgstr "อ่านไฟล์นี้ไม่ได้ ให้เลือกไฟล์ในไดรฟ์ในเครื่อง ขนาดไม่เกิน 64 MB"
+
+msgctxt "#66577"
+msgid "The filters are longer than {0} seconds. Export shorter ones."
+msgstr "ฟิลเตอร์ยาวกว่า {0} วินาที ให้ส่งออกแบบสั้นกว่านี้"
+
+msgctxt "#66578"
+msgid "This kind of WAV file cannot be used. Export it from REW as 32-bit float."
+msgstr "ใช้ไฟล์ WAV ชนิดนี้ไม่ได้ ให้ส่งออกจาก REW เป็น 32 บิตแบบ float"
+
+msgctxt "#66579"
+msgid "The file is incomplete or damaged. Export it again."
+msgstr "ไฟล์ไม่สมบูรณ์หรือเสียหาย ให้ส่งออกใหม่"
+
+msgctxt "#66580"
+msgid "This file is silent: there is no filter in it."
+msgstr "ไฟล์นี้ไม่มีเสียง: ไม่มีฟิลเตอร์อยู่ภายใน"
+
+msgctxt "#66581"
+msgid "It is not clear which speaker each channel is for. Use a WAV file with 1, 2, 6 or 8 channels."
+msgstr "ไม่ชัดว่าแต่ละช่องเป็นของลำโพงใด ให้ใช้ไฟล์ WAV ที่มี 1, 2, 6 หรือ 8 ช่อง"
+
+msgctxt "#66582"
+msgid "Check line {0} of the file."
+msgstr "ตรวจสอบบรรทัดที่ {0} ของไฟล์"
+
+msgctxt "#66583"
+msgid "The file {0}, named on line {1}, is missing or cannot be used. Keep it in the same folder."
+msgstr "ไฟล์ {0} ซึ่งระบุในบรรทัดที่ {1} หายไปหรือใช้ไม่ได้ ให้เก็บไว้ในโฟลเดอร์เดียวกัน"
+
+msgctxt "#66584"
+msgid "This file has no filter for the speakers of this output."
+msgstr "ไฟล์นี้ไม่มีฟิลเตอร์สำหรับลำโพงของเอาต์พุตนี้"
+
+msgctxt "#66585"
+msgid "At {0} kHz it needs more than this PC can give, so the sound plays without it. Try a shorter filter."
+msgstr "ที่ {0} kHz ต้องใช้กำลังมากกว่าที่พีซีเครื่องนี้ให้ได้ เสียงจึงเล่นโดยไม่มีการแก้ไข ลองใช้ฟิลเตอร์ที่สั้นกว่า"
+
+msgctxt "#66586"
+msgid "It is now off, because this PC could not keep up with it. Try a shorter filter."
+msgstr "ปิดอยู่แล้ว เพราะพีซีเครื่องนี้ประมวลผลตามไม่ทัน ลองใช้ฟิลเตอร์ที่สั้นกว่า"
+
+msgctxt "#66587"
+msgid "The sound stays in step with the picture"
+msgstr "เสียงยังตรงจังหวะกับภาพ"
+
+msgctxt "#66588"
+msgid "Other sample rates are converted from these"
+msgstr "อัตราสุ่มตัวอย่างอื่นจะแปลงจากค่าเหล่านี้"
+
+msgctxt "#66589"
+msgid "With the sound of: {0}"
+msgstr "รวมเสียงของ: {0}"
+
+msgctxt "#66590"
+msgid "Dolby Vision at 1080p"
+msgstr "Dolby Vision ที่ 1080p"
+
+msgctxt "#66591"
+msgid "For a display or a connection that has Dolby Vision but no 4K mode at the rate of the video: the video goes out as Dolby Vision at 1920x1080. Where there is a 4K mode, it is used, as always. When you turn this on, a test pattern plays for a few seconds and you are asked whether you see it well. If the screen stays dark, do nothing: everything goes back by itself and this stays off. Your Yes is kept for this display only. It has not been tried on a real display yet."
+msgstr "สำหรับจอหรือการเชื่อมต่อที่มี Dolby Vision แต่ไม่มีโหมด 4K ที่อัตราเฟรมของวิดีโอ: วิดีโอจะส่งออกเป็น Dolby Vision ที่ 1920x1080 หากมีโหมด 4K จะใช้โหมดนั้นตามปกติ เมื่อเปิดตัวเลือกนี้ จะเล่นภาพทดสอบสองสามวินาทีแล้วถามว่าคุณเห็นภาพดีหรือไม่ หากจอยังมืด ไม่ต้องทำอะไร: ทุกอย่างจะกลับไปเองและตัวเลือกนี้จะยังปิด คำตอบใช่ของคุณจะจำไว้สำหรับจอนี้เท่านั้น ยังไม่เคยทดลองกับจอจริง"
+
+msgctxt "#66592"
+msgid "A Dolby Vision test pattern will play at 1080p for a few seconds.[CR][CR]If you see it with its colours right, choose Yes when asked. If the screen stays dark or the colours look wrong, do nothing: everything goes back by itself."
+msgstr "จะเล่นภาพทดสอบ Dolby Vision ที่ 1080p สองสามวินาที[CR][CR]หากคุณเห็นสีถูกต้อง ให้เลือก ใช่ เมื่อถูกถาม หากจอยังมืดหรือสีดูผิด ไม่ต้องทำอะไร: ทุกอย่างจะกลับไปเอง"
+
+msgctxt "#66593"
+msgid "Setting up Dolby Vision at 1080p. The screen may go dark for a moment: the picture comes back by itself."
+msgstr "กำลังตั้งค่า Dolby Vision ที่ 1080p หน้าจออาจมืดชั่วครู่: ภาพจะกลับมาเอง"
+
+msgctxt "#66594"
+msgid "Do you see the test pattern, with its colours right?[CR]Yes keeps Dolby Vision at 1080p on for this display. Without an answer, everything goes back in 15 seconds."
+msgstr "คุณเห็นภาพทดสอบและสีถูกต้องหรือไม่?[CR]ใช่ จะเปิด Dolby Vision ที่ 1080p ไว้สำหรับจอนี้ หากไม่ตอบ ทุกอย่างจะกลับไปเองใน 15 วินาที"
+
+msgctxt "#66595"
+msgid "Dolby Vision at 1080p is on for this display"
+msgstr "เปิด Dolby Vision ที่ 1080p สำหรับจอนี้แล้ว"
+
+msgctxt "#66596"
+msgid "It stays off, and everything is as before"
+msgstr "ยังปิดอยู่ และทุกอย่างเป็นเหมือนเดิม"
+
+msgctxt "#66597"
+msgid "This TV input is not offering standard Dolby Vision now, which is the kind that goes out at 1080p. On many TVs it comes back when the input leaves its game mode. Then turn this on again."
+msgstr "ตอนนี้ช่องอินพุตทีวีนี้ไม่ได้เสนอ Dolby Vision มาตรฐาน ซึ่งเป็นแบบที่ส่งออกที่ 1080p ทีวีหลายรุ่นจะเสนออีกเมื่ออินพุตออกจากโหมดเกม แล้วค่อยเปิดตัวเลือกนี้อีกครั้ง"
+
+msgctxt "#66598"
+msgid "There is no 1080p mode to use now. If the whitelist (Settings > System > Display) has modes chosen, add the 1080p ones to it and turn this on again."
+msgstr "ตอนนี้ไม่มีโหมด 1080p ให้ใช้ หากรายชื่ออนุญาต (การตั้งค่า > ระบบ > จอแสดงผล) มีโหมดที่เลือกไว้ ให้เพิ่มโหมด 1080p ลงไปแล้วเปิดตัวเลือกนี้อีกครั้ง"
+
+msgctxt "#66599"
+msgid "Dolby Vision at 1080p did not go out this time (the player information says: {0}). Everything is as before, and the log says more."
+msgstr "ครั้งนี้ Dolby Vision ที่ 1080p ไม่ได้ส่งออก (ข้อมูลเครื่องเล่นระบุว่า: {0}) ทุกอย่างเป็นเหมือนเดิม และบันทึกมีรายละเอียดเพิ่มเติม"
+
+msgctxt "#66600"
+msgid "HDR10+ over DisplayPort"
+msgstr "HDR10+ ผ่าน DisplayPort"
+
+msgctxt "#66601"
+msgid "For a TV that takes HDR10+ and is connected through an adapter, a USB-C hub or the HDMI port of a mini PC: HDR10+ videos go out with their metadata for each scene. Without this they go out as HDR10, as always. When you turn this on, a test pattern plays for a few seconds and you are asked whether you see it well. If the screen stays dark, do nothing: everything goes back by itself and this stays off. Your Yes is kept for this display only. It has not been tried on a real display yet."
+msgstr "สำหรับทีวีที่รับ HDR10+ และเชื่อมต่อผ่านอะแดปเตอร์ ฮับ USB-C หรือพอร์ต HDMI ของมินิพีซี: วิดีโอ HDR10+ จะส่งออกพร้อมเมทาดาทาของแต่ละฉาก หากไม่เปิด จะส่งออกเป็น HDR10 ตามปกติ เมื่อเปิดตัวเลือกนี้ จะเล่นภาพทดสอบสองสามวินาทีแล้วถามว่าคุณเห็นภาพดีหรือไม่ หากจอยังมืด ไม่ต้องทำอะไร: ทุกอย่างจะกลับไปเองและตัวเลือกนี้จะยังปิด คำตอบใช่ของคุณจะจำไว้สำหรับจอนี้เท่านั้น ยังไม่เคยทดลองกับจอจริง"
+
+msgctxt "#66602"
+msgid "An HDR10+ test pattern will play for a few seconds.[CR][CR]If you see it with its colours right, choose Yes when asked. If the screen stays dark or the colours look wrong, do nothing: everything goes back by itself."
+msgstr "จะเล่นภาพทดสอบ HDR10+ สองสามวินาที[CR][CR]หากคุณเห็นสีถูกต้อง ให้เลือก ใช่ เมื่อถูกถาม หากจอยังมืดหรือสีดูผิด ไม่ต้องทำอะไร: ทุกอย่างจะกลับไปเอง"
+
+msgctxt "#66603"
+msgid "Setting up HDR10+. The screen may go dark for a moment: the picture comes back by itself."
+msgstr "กำลังตั้งค่า HDR10+ หน้าจออาจมืดชั่วครู่: ภาพจะกลับมาเอง"
+
+msgctxt "#66604"
+msgid "Do you see the test pattern, with its colours right? If your TV shows the kind of signal, it should say HDR10+.[CR]Yes keeps HDR10+ on for this display. Without an answer, everything goes back in 15 seconds."
+msgstr "คุณเห็นภาพทดสอบและสีถูกต้องหรือไม่? หากทีวีแสดงชนิดของสัญญาณ ควรแสดงว่า HDR10+[CR]ใช่ จะเปิด HDR10+ ไว้สำหรับจอนี้ หากไม่ตอบ ทุกอย่างจะกลับไปเองใน 15 วินาที"
+
+msgctxt "#66605"
+msgid "HDR10+ is on for this display"
+msgstr "เปิด HDR10+ สำหรับจอนี้แล้ว"
+
+msgctxt "#66606"
+msgid "The test pattern went out as HDR10, without HDR10+, so there was nothing to judge. This stays off and your HDR videos look as before. Reason, for a report: {:s}"
+msgstr "ภาพทดสอบส่งออกเป็น HDR10 โดยไม่มี HDR10+ จึงไม่มีอะไรให้ตัดสิน ตัวเลือกนี้ยังปิด และวิดีโอ HDR ของคุณจะดูเหมือนเดิม สาเหตุสำหรับรายงาน: {:s}"
+
+msgctxt "#66607"
+msgid "This connection sends HDR10+ by itself, or the display does not say now that it takes it. Your HDR videos go on as they are."
+msgstr "การเชื่อมต่อนี้ส่ง HDR10+ เองอยู่แล้ว หรือตอนนี้จอไม่ได้บอกว่ารับได้ วิดีโอ HDR ของคุณจะเป็นไปตามเดิม"
+
+msgctxt "#66608"
+msgid "Try Dolby Vision on this display"
+msgstr "ลอง Dolby Vision บนจอนี้"
+
+msgctxt "#66609"
+msgid "Your display says that it has Dolby Vision, in a form that LibreELEC Hades does not know yet. This sends it the standard form, which it may well show. When you turn this on, a test pattern plays for a few seconds and you are asked whether you see it well. If the screen stays dark, do nothing: everything goes back by itself and this stays off. Your Yes is kept for this display only, and Dolby Vision videos then go out as Dolby Vision, up to 4K at 30 Hz. It has not been tried on a real display yet."
+msgstr "จอของคุณบอกว่ามี Dolby Vision ในรูปแบบที่ LibreELEC Hades ยังไม่รู้จัก ตัวเลือกนี้จะส่งรูปแบบมาตรฐานให้ ซึ่งจอน่าจะแสดงได้ เมื่อเปิด จะเล่นภาพทดสอบสองสามวินาทีแล้วถามว่าคุณเห็นภาพดีหรือไม่ หากจอยังมืด ไม่ต้องทำอะไร: ทุกอย่างจะกลับไปเองและตัวเลือกนี้จะยังปิด คำตอบใช่ของคุณจะจำไว้สำหรับจอนี้เท่านั้น จากนั้นวิดีโอ Dolby Vision จะส่งออกเป็น Dolby Vision สูงสุด 4K ที่ 30 Hz ยังไม่เคยทดลองกับจอจริง"
+
+msgctxt "#66610"
+msgid "A Dolby Vision test pattern will play on this display for a few seconds.[CR][CR]If you see it with its colours right, choose Yes when asked. If the screen stays dark or the colours look wrong, do nothing: everything goes back by itself."
+msgstr "จะเล่นภาพทดสอบ Dolby Vision บนจอนี้สองสามวินาที[CR][CR]หากคุณเห็นสีถูกต้อง ให้เลือก ใช่ เมื่อถูกถาม หากจอยังมืดหรือสีดูผิด ไม่ต้องทำอะไร: ทุกอย่างจะกลับไปเอง"
+
+msgctxt "#66611"
+msgid "Setting up Dolby Vision. The screen may go dark for a moment: the picture comes back by itself."
+msgstr "กำลังตั้งค่า Dolby Vision หน้าจออาจมืดชั่วครู่: ภาพจะกลับมาเอง"
+
+msgctxt "#66612"
+msgid "Do you see the test pattern, with its colours right? If your TV shows the kind of signal, it should say Dolby Vision.[CR]Yes keeps Dolby Vision on for this display. Without an answer, everything goes back in 15 seconds."
+msgstr "คุณเห็นภาพทดสอบและสีถูกต้องหรือไม่? หากทีวีแสดงชนิดของสัญญาณ ควรแสดงว่า Dolby Vision[CR]ใช่ จะเปิด Dolby Vision ไว้สำหรับจอนี้ หากไม่ตอบ ทุกอย่างจะกลับไปเองใน 15 วินาที"
+
+msgctxt "#66613"
+msgid "Dolby Vision is on for this display"
+msgstr "เปิด Dolby Vision สำหรับจอนี้แล้ว"
+
+msgctxt "#66614"
+msgid "Dolby Vision did not go out this time (the player information says: {0}). Everything is as before, and the log says more."
+msgstr "ครั้งนี้ Dolby Vision ไม่ได้ส่งออก (ข้อมูลเครื่องเล่นระบุว่า: {0}) ทุกอย่างเป็นเหมือนเดิม และบันทึกมีรายละเอียดเพิ่มเติม"
+
+msgctxt "#66615"
+msgid "There is nothing to try now: this display already gets the Dolby Vision that it says it takes, or native Dolby Vision output is off. Your videos go on as they are."
+msgstr "ตอนนี้ไม่มีอะไรให้ลอง: จอนี้ได้รับ Dolby Vision ตามที่บอกว่ารับได้อยู่แล้ว หรือเอาต์พุต Dolby Vision แบบเนทีฟปิดอยู่ วิดีโอของคุณจะเป็นไปตามเดิม"
+
+msgctxt "#66616"
+msgid "It works. Do you want to save a short report, so that a later version of LibreELEC Hades can know displays like yours by itself?[CR][CR]It says the maker and the model of the display, what the display declares of Dolby Vision, your graphics driver and that you saw the pattern. It has no serial number and nothing about you. Nothing is sent: it is a file that you see next, and you decide whether to share it."
+msgstr "ใช้งานได้ คุณต้องการบันทึกรายงานสั้น ๆ เพื่อให้ LibreELEC Hades รุ่นต่อไปรู้จักจอแบบของคุณได้เองหรือไม่?[CR][CR]รายงานระบุผู้ผลิตและรุ่นของจอ สิ่งที่จอประกาศเกี่ยวกับ Dolby Vision ไดรเวอร์กราฟิกของคุณ และว่าคุณเห็นภาพทดสอบ ไม่มีหมายเลขซีเรียลและไม่มีข้อมูลเกี่ยวกับคุณ ไม่มีการส่งอะไรออกไป: เป็นไฟล์ที่คุณจะได้เห็นต่อจากนี้ และคุณตัดสินใจเองว่าจะแบ่งปันหรือไม่"
+
 msgctxt "#66630"
 msgid "It is still in use and was not removed"
 msgstr "ยังถูกใช้งานอยู่และไม่ได้ถูกนำออก"
+
+msgctxt "#66631"
+msgid "There is room for {0:d} folders on Home and in Hades search. Remove one to add another."
+msgstr "หน้าจอหลักและการค้นหาของ Hades มีที่สำหรับ {0:d} โฟลเดอร์ ให้นำออกหนึ่งรายการก่อนเพิ่มใหม่"
+
+msgctxt "#66634"
+msgid "HDR10, not HDR10+"
+msgstr "HDR10 ไม่ใช่ HDR10+"
+
+msgctxt "#66635"
+msgid "This display has no HDR10+, so it gets the HDR10 picture that the film also carries."
+msgstr "จอนี้ไม่มี HDR10+ จึงได้รับภาพ HDR10 ที่ภาพยนตร์มีมาด้วย"
+
+msgctxt "#66636"
+msgid "This output of the PC does not send HDR10+, so the display gets the HDR10 picture that the film also carries."
+msgstr "เอาต์พุตนี้ของพีซีไม่ส่ง HDR10+ จอจึงได้รับภาพ HDR10 ที่ภาพยนตร์มีมาด้วย"
+
+msgctxt "#66637"
+msgid "HDR10+ is off on DisplayPort outputs, the one behind the HDMI port of many mini PCs included: the display gets HDR10."
+msgstr "HDR10+ ปิดอยู่บนเอาต์พุต DisplayPort รวมถึงเอาต์พุตที่อยู่เบื้องหลังพอร์ต HDMI ของมินิพีซีหลายรุ่น: จอจึงได้รับ HDR10"
+
+msgctxt "#66638"
+msgid "NVIDIA graphics do not send HDR10+ with a 3D picture, so the display gets the HDR10 picture that the film also carries."
+msgstr "กราฟิก NVIDIA ไม่ส่ง HDR10+ พร้อมภาพ 3D จอจึงได้รับภาพ HDR10 ที่ภาพยนตร์มีมาด้วย"
+
+msgctxt "#66639"
+msgid "This film has a later version of HDR10+ than this display, which gets the HDR10 picture that the film also carries."
+msgstr "ภาพยนตร์เรื่องนี้ใช้ HDR10+ รุ่นใหม่กว่าที่จอนี้รองรับ จอจึงได้รับภาพ HDR10 ที่ภาพยนตร์มีมาด้วย"
+
+msgctxt "#66640"
+msgid "This display takes Dolby Vision, which can carry the brightness data of each scene: \"Play HDR10+ videos as Dolby Vision\"."
+msgstr "จอนี้รับ Dolby Vision ซึ่งพาข้อมูลความสว่างของแต่ละฉากได้: \"เล่นวิดีโอ HDR10+ เป็น Dolby Vision\""
+
+msgctxt "#66641"
+msgid "You can try it: \"HDR10+ over DisplayPort\" in Settings > System > Display (Expert level)."
+msgstr "คุณลองได้: \"HDR10+ ผ่าน DisplayPort\" ใน การตั้งค่า > ระบบ > จอแสดงผล (ระดับผู้เชี่ยวชาญ)"
+
+msgctxt "#66650"
+msgid "Equalizer for {0}"
+msgstr "อีควอไลเซอร์สำหรับ {0}"
+
+msgctxt "#66651"
+msgid "General equalizer"
+msgstr "อีควอไลเซอร์ทั่วไป"
+
+msgctxt "#66652"
+msgid "Use a separate equalizer for {0}"
+msgstr "ใช้อีควอไลเซอร์แยกสำหรับ {0}"
+
+msgctxt "#66653"
+msgid "Go back to the general equalizer"
+msgstr "กลับไปใช้อีควอไลเซอร์ทั่วไป"
+
+msgctxt "#66654"
+msgid "{0} will use the general equalizer again. Its separate one will be deleted."
+msgstr "{0} จะกลับไปใช้อีควอไลเซอร์ทั่วไปอีกครั้ง อีควอไลเซอร์แยกของมันจะถูกลบ"
+
+msgctxt "#66655"
+msgid "Use these filters"
+msgstr "ใช้ฟิลเตอร์เหล่านี้"
+
+msgctxt "#66656"
+msgid "Import filters for {0}"
+msgstr "นำเข้าฟิลเตอร์สำหรับ {0}"
+
+msgctxt "#66657"
+msgid "Filters: {0}   Preamp: {1} dB"
+msgstr "ฟิลเตอร์: {0}   ปรีแอมป์: {1} dB"
+
+msgctxt "#66658"
+msgid "The subwoofer channel plays 10 dB louder (the usual way)"
+msgstr "ช่องซับวูฟเฟอร์ดังกว่า 10 dB (แบบปกติ)"
+
+msgctxt "#66659"
+msgid "This output has no subwoofer, so every speaker keeps its bass."
+msgstr "เอาต์พุตนี้ไม่มีซับวูฟเฟอร์ ลำโพงทุกตัวจึงเก็บเสียงเบสของตัวเองไว้"
+
+msgctxt "#66660"
+msgid "Show picture-in-picture commentary"
+msgstr "แสดงคำบรรยายแบบภาพซ้อนภาพ"
+
+msgctxt "#66661"
+msgid "Some Blu-ray discs have a commentary with video: a small window over the film, with its own sound. You turn it on in the menu of the disc, or with the commentary button of the video controls. When off, the film plays without it. The change applies to the next disc that you play."
+msgstr "แผ่น Blu-ray บางแผ่นมีคำบรรยายประกอบแบบมีวิดีโอ: หน้าต่างเล็กซ้อนบนภาพยนตร์ พร้อมเสียงของตัวเอง เปิดได้จากเมนูของแผ่น หรือด้วยปุ่มคำบรรยายประกอบในส่วนควบคุมวิดีโอ เมื่อปิด ภาพยนตร์จะเล่นโดยไม่มี การเปลี่ยนแปลงมีผลกับแผ่นถัดไปที่คุณเล่น"
+
+msgctxt "#66662"
+msgid "Decode the film's sound to hear the commentary"
+msgstr "ถอดรหัสเสียงภาพยนตร์เพื่อฟังคำบรรยายประกอบ"
+
+msgctxt "#66663"
+msgid "For receivers and sound bars that get the film's sound untouched (passthrough). When on, that sound is decoded here while a commentary is on, so that you hear both, and it goes untouched again when the commentary ends. When off, it always goes untouched, and only the window of the commentary is shown."
+msgstr "สำหรับรีซีฟเวอร์และซาวด์บาร์ที่รับเสียงภาพยนตร์โดยไม่แตะต้อง (ส่งผ่านตรง) เมื่อเปิด เสียงนั้นจะถอดรหัสที่นี่ขณะคำบรรยายประกอบเปิดอยู่ เพื่อให้ได้ยินทั้งสอง แล้วกลับไปส่งผ่านตรงเมื่อคำบรรยายจบ เมื่อปิด จะส่งผ่านตรงเสมอ และแสดงเฉพาะหน้าต่างของคำบรรยายประกอบ"
+
+msgctxt "#66664"
+msgid "Commentary"
+msgstr "คำบรรยายประกอบ"
+
+msgctxt "#66665"
+msgid "To hear it: Settings > Player > Discs"
+msgstr "หากต้องการฟัง: การตั้งค่า > ตัวเล่น > แผ่น"
+
+msgctxt "#66666"
+msgid "Commentary: no sound"
+msgstr "คำบรรยายประกอบ: ไม่มีเสียง"
+
+msgctxt "#66667"
+msgid "Picture-in-picture commentary"
+msgstr "คำบรรยายประกอบแบบภาพซ้อนภาพ"
+
+msgctxt "#66668"
+msgid "{0:d} of {1:d}"
+msgstr "{0:d} จาก {1:d}"
+
+msgctxt "#66669"
+msgid "Window and sound"
+msgstr "หน้าต่างและเสียง"
+
+msgctxt "#66670"
+msgid "Window"
+msgstr "หน้าต่าง"
+
+msgctxt "#66671"
+msgid "Sound"
+msgstr "เสียง"
+
+msgctxt "#66672"
+msgid "Window, no sound (passthrough)"
+msgstr "หน้าต่าง ไม่มีเสียง (ส่งผ่านตรง)"
+
+msgctxt "#66673"
+msgid "Sound only (to keep the film smooth)"
+msgstr "เสียงอย่างเดียว (เพื่อให้ภาพยนตร์ลื่นไหล)"
+
+msgctxt "#66674"
+msgid "There is none at this point of the disc"
+msgstr "จุดนี้ของแผ่นไม่มีคำบรรยายประกอบ"
+
+msgctxt "#66675"
+msgid "Not allowed at this point of the disc"
+msgstr "จุดนี้ของแผ่นไม่อนุญาต"
+
+msgctxt "#66676"
+msgid "Turn it on: Settings > Player > Discs"
+msgstr "เปิดได้ที่: การตั้งค่า > ตัวเล่น > แผ่น"
+
+msgctxt "#66677"
+msgid "It could not be read from the disc"
+msgstr "อ่านจากแผ่นไม่ได้"
+
+msgctxt "#66700"
+msgid "Equalizer, room and speakers"
+msgstr "อีควอไลเซอร์ ห้อง และลำโพง"
+
+msgctxt "#66701"
+msgid "Tune the sound to your speakers and your room: filters, room correction, and the size, level and distance of each speaker. It works on the sound that this PC decodes. Passthrough audio reaches your receiver unchanged."
+msgstr "ปรับเสียงให้เข้ากับลำโพงและห้องของคุณ: ฟิลเตอร์ การแก้ไขเสียงของห้อง และขนาด ระดับเสียง และระยะของลำโพงแต่ละตัว ใช้กับเสียงที่พีซีเครื่องนี้ถอดรหัส เสียงแบบส่งผ่านตรงจะไปถึงรีซีฟเวอร์ของคุณโดยไม่เปลี่ยน"
+
+msgctxt "#66702"
+msgid "Filters for each speaker, from a text file"
+msgstr "ฟิลเตอร์สำหรับลำโพงแต่ละตัว จากไฟล์ข้อความ"
+
+msgctxt "#66703"
+msgid "Speakers"
+msgstr "ลำโพง"
+
+msgctxt "#66704"
+msgid "Size, level and distance of each one, for when no receiver takes care of it"
+msgstr "ขนาด ระดับเสียง และระยะของแต่ละตัว สำหรับกรณีที่ไม่มีรีซีฟเวอร์ดูแล"
+
+msgctxt "#66705"
+msgid "When does this work?"
+msgstr "ใช้ได้เมื่อใด?"
+
+msgctxt "#66706"
+msgid "It works on the sound that this PC decodes: music, TV, and films too when passthrough is off. Dolby and DTS sound in passthrough goes to your receiver as it is. To use this with every film, turn off \"{0}\" in these settings. Dolby Atmos and DTS:X then play as surround sound, without their height effects."
+msgstr "ใช้กับเสียงที่พีซีเครื่องนี้ถอดรหัส: เพลง ทีวี และภาพยนตร์ด้วยเมื่อปิดการส่งผ่านตรง เสียง Dolby และ DTS แบบส่งผ่านตรงจะไปถึงรีซีฟเวอร์ตามเดิม หากต้องการใช้กับภาพยนตร์ทุกเรื่อง ให้ปิด \"{0}\" ในการตั้งค่าเหล่านี้ จากนั้น Dolby Atmos และ DTS:X จะเล่นเป็นเสียงรอบทิศ โดยไม่มีเอฟเฟกต์ด้านความสูง"
+
+msgctxt "#66707"
+msgid "What plays now is in passthrough, so none of this changes it."
+msgstr "สิ่งที่กำลังเล่นอยู่เป็นแบบส่งผ่านตรง สิ่งเหล่านี้จึงไม่เปลี่ยนมัน"
+
+msgctxt "#66708"
+msgid "Use these speaker settings"
+msgstr "ใช้การตั้งค่าลำโพงเหล่านี้"
+
+msgctxt "#66709"
+msgid "The saved speaker settings cannot be read. Set them again."
+msgstr "อ่านการตั้งค่าลำโพงที่บันทึกไว้ไม่ได้ ให้ตั้งใหม่"
+
+msgctxt "#66710"
+msgid "Large: it plays all of its bass"
+msgstr "ใหญ่: เล่นเสียงเบสของตัวเองทั้งหมด"
+
+msgctxt "#66711"
+msgid "Small: the subwoofer plays below {0} Hz"
+msgstr "เล็ก: ซับวูฟเฟอร์เล่นต่ำกว่า {0} Hz"
+
+msgctxt "#66712"
+msgid "Front speakers"
+msgstr "ลำโพงคู่หน้า"
+
+msgctxt "#66713"
+msgid "Centre speaker"
+msgstr "ลำโพงกลาง"
+
+msgctxt "#66714"
+msgid "Side speakers"
+msgstr "ลำโพงข้าง"
+
+msgctxt "#66715"
+msgid "Rear speakers"
+msgstr "ลำโพงหลัง"
+
+msgctxt "#66716"
+msgid "Level"
+msgstr "ระดับเสียง"
+
+msgctxt "#66717"
+msgid "Distance to your seat"
+msgstr "ระยะถึงที่นั่งของคุณ"
+
+msgctxt "#66718"
+msgid "Test sound"
+msgstr "เสียงทดสอบ"
+
+msgctxt "#66719"
+msgid "Test every speaker, one after another"
+msgstr "ทดสอบลำโพงทุกตัวทีละตัว"
+
+msgctxt "#66720"
+msgid "Stop what is playing to hear the test sound."
+msgstr "หยุดสิ่งที่กำลังเล่นเพื่อฟังเสียงทดสอบ"
+
+msgctxt "#66721"
+msgid "Set all speakers back to normal"
+msgstr "คืนค่าลำโพงทั้งหมดเป็นปกติ"
+
+msgctxt "#66722"
+msgid "Front left"
+msgstr "หน้าซ้าย"
+
+msgctxt "#66723"
+msgid "Front right"
+msgstr "หน้าขวา"
+
+msgctxt "#66724"
+msgid "Centre"
+msgstr "กลาง"
+
+msgctxt "#66725"
+msgid "Subwoofer"
+msgstr "ซับวูฟเฟอร์"
+
+msgctxt "#66726"
+msgid "Side left"
+msgstr "ข้างซ้าย"
+
+msgctxt "#66727"
+msgid "Side right"
+msgstr "ข้างขวา"
+
+msgctxt "#66728"
+msgid "Rear left"
+msgstr "หลังซ้าย"
+
+msgctxt "#66729"
+msgid "Rear right"
+msgstr "หลังขวา"
+
+msgctxt "#66730"
+msgid "The picture is SDR but goes out inside HDR: what is set for the SDR of your display is not used"
+msgstr "ภาพเป็น SDR แต่ส่งออกภายใน HDR: ค่าที่ตั้งไว้สำหรับ SDR ของจอคุณจึงไม่ถูกใช้"
+
+msgctxt "#66731"
+msgid "Your display, by hand"
+msgstr "จอของคุณ ปรับด้วยมือ"
+
+msgctxt "#66732"
+msgid "Fine adjustment for SDR"
+msgstr "ปรับละเอียดสำหรับ SDR"
+
+msgctxt "#66733"
+msgid "Black, white, gamma, red, green, blue, temperature and tint, in finer steps than those of a TV, for the SDR that goes out: SDR films, and HDR ones on a display without HDR. It is kept for each display and is the same for every film. With all of it at 0 the picture is as Hades makes it."
+msgstr "ดำ ขาว แกมมา แดง เขียว น้ำเงิน อุณหภูมิ และโทนสี ด้วยขั้นที่ละเอียดกว่าของทีวี สำหรับ SDR ที่ส่งออก: ภาพยนตร์ SDR และภาพยนตร์ HDR บนจอที่ไม่มี HDR เก็บแยกตามจอ และเหมือนกันสำหรับภาพยนตร์ทุกเรื่อง เมื่อทุกค่าเป็น 0 ภาพจะเป็นตามที่ Hades สร้าง"
+
+msgctxt "#66734"
+msgid "Fine adjustment for HDR"
+msgstr "ปรับละเอียดสำหรับ HDR"
+
+msgctxt "#66735"
+msgid "The same for the HDR that Hades maps to your display: a display has another mode for it, and what is right for one is not for the other. It is kept for each display. It does not act on Dolby Vision that goes out natively, nor on HDR that the TV adapts by itself: there the TV makes the picture."
+msgstr "แบบเดียวกันสำหรับ HDR ที่ Hades แมปให้จอของคุณ: จอมีโหมดแยกสำหรับ HDR และค่าที่เหมาะกับอย่างหนึ่งไม่เหมาะกับอีกอย่าง เก็บแยกตามจอ ไม่มีผลกับ Dolby Vision ที่ส่งออกแบบเนทีฟ หรือ HDR ที่ทีวีปรับเอง: ในกรณีนั้นทีวีเป็นผู้สร้างภาพ"
+
+msgctxt "#66736"
+msgid "Table of greys for SDR"
+msgstr "ตารางระดับสีเทาสำหรับ SDR"
+
+msgctxt "#66737"
+msgid "A file with a curve for red, another for green and another for blue, as a calibration program makes it with a meter: .cal, a one-dimensional .cube or a .clf. It goes after the 3D LUT, and both can be used at once. It is kept for each display."
+msgstr "ไฟล์ที่มีเส้นโค้งหนึ่งเส้นสำหรับสีแดง อีกเส้นสำหรับสีเขียว และอีกเส้นสำหรับสีน้ำเงิน แบบที่โปรแกรมปรับเทียบสร้างด้วยเครื่องวัด: .cal, .cube หนึ่งมิติ หรือ .clf จะใช้หลังจาก 3D LUT และใช้ทั้งสองพร้อมกันได้ เก็บแยกตามจอ"
+
+msgctxt "#66738"
+msgid "Table of greys for HDR"
+msgstr "ตารางระดับสีเทาสำหรับ HDR"
+
+msgctxt "#66739"
+msgid "The colours of your display, measured"
+msgstr "สีของจอคุณที่วัดแล้ว"
+
+msgctxt "#66740"
+msgid "For a display that was measured: the x and the y of its red, green, blue and white. Where Hades maps a film, no colour then goes past what your display can show. Left empty, Hades uses the colours that its settings or the display itself give. It is kept for each display."
+msgstr "สำหรับจอที่ได้รับการวัด: ค่า x และ y ของสีแดง เขียว น้ำเงิน และขาว ในจุดที่ Hades แมปภาพยนตร์ จะไม่มีสีใดเกินที่จอของคุณแสดงได้ หากเว้นว่าง Hades จะใช้สีตามที่การตั้งค่าของมันหรือตัวจอให้มา เก็บแยกตามจอ"
+
+msgctxt "#66741"
+msgid "The film, to your taste"
+msgstr "ภาพยนตร์ ตามรสนิยมของคุณ"
+
+msgctxt "#66742"
+msgid "Where the highlights start to be compressed"
+msgstr "จุดเริ่มบีบอัดส่วนสว่าง"
+
+msgctxt "#66743"
+msgid "A film brighter than your display has to be compressed. Lower: earlier, with more detail left in the highlights and a dimmer picture. Higher: later, with the picture as bright as it was mastered up to further up, and less detail in the highlights. A scene that fits in your display is not touched."
+msgstr "ภาพยนตร์ที่สว่างกว่าจอของคุณต้องถูกบีบอัด ค่าต่ำลง: เริ่มเร็วขึ้น เก็บรายละเอียดในส่วนสว่างได้มากขึ้น แต่ภาพมืดลง ค่าสูงขึ้น: เริ่มช้าลง ภาพสว่างเท่าที่ทำมาสเตอร์ไว้ได้สูงขึ้น แต่รายละเอียดในส่วนสว่างน้อยลง ฉากที่พอดีกับจอของคุณจะไม่ถูกแตะต้อง"
+
+msgctxt "#66744"
+msgid "Highlights"
+msgstr "ไฮไลต์"
+
+msgctxt "#66745"
+msgid "The light just under the maximum. Lower: the highlights are further apart from each other, with more detail. Higher: they are brighter. The maximum does not move."
+msgstr "แสงที่ต่ำกว่าค่าสูงสุดเล็กน้อย ค่าต่ำลง: ส่วนสว่างแยกห่างจากกันมากขึ้น มีรายละเอียดมากขึ้น ค่าสูงขึ้น: สว่างขึ้น ค่าสูงสุดไม่เลื่อน"
+
+msgctxt "#66746"
+msgid "Midtones"
+msgstr "โทนกลาง"
+
+msgctxt "#66747"
+msgid "The light of faces and rooms, darker or brighter. Black and the maximum do not move."
+msgstr "แสงของใบหน้าและห้อง ให้มืดลงหรือสว่างขึ้น สีดำและค่าสูงสุดไม่เลื่อน"
+
+msgctxt "#66748"
+msgid "Shadows"
+msgstr "ส่วนเงา"
+
+msgctxt "#66749"
+msgid "What is almost black, more hidden or easier to see. Black itself stays black."
+msgstr "สิ่งที่เกือบดำ ให้ซ่อนมากขึ้นหรือมองเห็นง่ายขึ้น สีดำเองยังคงดำ"
+
+msgctxt "#66750"
+msgid "Colour of the highlights"
+msgstr "สีของส่วนสว่าง"
+
+msgctxt "#66751"
+msgid "Lower: the brightest lights go to white, as film does. Higher: they keep more of their own colour. It acts only in the scenes that do not fit in your display."
+msgstr "ค่าต่ำลง: แสงที่สว่างที่สุดจะกลายเป็นขาว เหมือนฟิล์ม ค่าสูงขึ้น: เก็บสีของตัวเองไว้มากขึ้น มีผลเฉพาะในฉากที่ไม่พอดีกับจอของคุณ"
+
+msgctxt "#66752"
+msgid "Time to follow a brighter scene"
+msgstr "เวลาปรับตามฉากที่สว่างขึ้น"
+
+msgctxt "#66753"
+msgid "Within a scene of HDR10 that is measured, how long the picture takes to settle when something brighter appears. At once is the most faithful; a cut to another scene is always followed at once."
+msgstr "ภายในฉาก HDR10 ที่ถูกวัด เวลาที่ภาพใช้ในการนิ่งเมื่อมีสิ่งที่สว่างกว่าปรากฏ ทันที คือเที่ยงตรงที่สุด การตัดไปฉากอื่นจะปรับตามทันทีเสมอ"
+
+msgctxt "#66754"
+msgid "Time to follow a dimmer scene"
+msgstr "เวลาปรับตามฉากที่มืดลง"
+
+msgctxt "#66755"
+msgid "How long it takes to open up again when that light goes away within the same scene. As Hades does it, it waits for the next scene, so that nothing is seen to move."
+msgstr "เวลาที่ใช้เปิดออกอีกครั้งเมื่อแสงนั้นหายไปภายในฉากเดิม แบบที่ Hades ทำคือรอจนถึงฉากถัดไป เพื่อไม่ให้เห็นอะไรเคลื่อน"
+
+msgctxt "#66756"
+msgid "Maximum light of the film"
+msgstr "แสงสูงสุดของภาพยนตร์"
+
+msgctxt "#66757"
+msgid "For an HDR10 film whose data say less or more than it has. By default, what the film says, or what is measured in each scene. If less is typed than the film has, what passes it is lost."
+msgstr "สำหรับภาพยนตร์ HDR10 ที่ข้อมูลระบุน้อยหรือมากกว่าความเป็นจริง ค่าเริ่มต้นคือตามที่ภาพยนตร์ระบุ หรือที่วัดได้ในแต่ละฉาก หากพิมพ์ค่าน้อยกว่าที่ภาพยนตร์มี สิ่งที่เกินจะหายไป"
+
+msgctxt "#66758"
+msgid "Your curve"
+msgstr "เส้นโค้งของคุณ"
+
+msgctxt "#66759"
+msgid "One of the curves drawn on the Hades page of your phone or computer. Some correct the automatic curve of each scene and others replace it. Black, the maximum of your display and the order of the lights are always kept."
+msgstr "หนึ่งในเส้นโค้งที่วาดบนหน้า Hades ของโทรศัพท์หรือคอมพิวเตอร์ของคุณ บางเส้นแก้ไขเส้นโค้งอัตโนมัติของแต่ละฉาก บางเส้นใช้แทน สีดำ ค่าสูงสุดของจอ และลำดับของแสงจะคงไว้เสมอ"
+
+msgctxt "#66760"
+msgid "The automatic one"
+msgstr "แบบอัตโนมัติ"
+
+msgctxt "#66761"
+msgid "What the film says"
+msgstr "ตามที่ภาพยนตร์ระบุ"
+
+msgctxt "#66762"
+msgid "At once"
+msgstr "ทันที"
+
+msgctxt "#66763"
+msgid "Not until the next scene"
+msgstr "รอจนถึงฉากถัดไป"
+
+msgctxt "#66764"
+msgid "{0:.1f} s"
+msgstr "{0:.1f} วินาที"
+
+msgctxt "#66765"
+msgid "{0:+d} %"
+msgstr "{0:+d} %"
+
+msgctxt "#66766"
+msgid "{0:+d}°"
+msgstr "{0:+d}°"
+
+msgctxt "#66767"
+msgid "Saturation"
+msgstr "ความอิ่มสี"
+
+msgctxt "#66768"
+msgid "How strong the colours of the film are, greys and whites aside: those never change. At the lowest the film is in black and white. No colour goes past what your display can show."
+msgstr "ความเข้มของสีในภาพยนตร์ ยกเว้นสีเทาและขาว ซึ่งไม่เปลี่ยนเลย ที่ค่าต่ำสุดภาพยนตร์จะเป็นขาวดำ ไม่มีสีใดเกินที่จอของคุณแสดงได้"
+
+msgctxt "#66769"
+msgid "Hue"
+msgstr "เฉดสี"
+
+msgctxt "#66770"
+msgid "It turns all the colours at once: reds towards orange and greens towards blue, or the other way round. Greys and whites do not change."
+msgstr "หมุนสีทั้งหมดพร้อมกัน: แดงไปทางส้ม เขียวไปทางน้ำเงิน หรือกลับกัน สีเทาและขาวไม่เปลี่ยน"
+
+msgctxt "#66771"
+msgid "Saturation of the reds"
+msgstr "ความอิ่มสีของสีแดง"
+
+msgctxt "#66772"
+msgid "Saturation of the yellows"
+msgstr "ความอิ่มสีของสีเหลือง"
+
+msgctxt "#66773"
+msgid "Saturation of the greens"
+msgstr "ความอิ่มสีของสีเขียว"
+
+msgctxt "#66774"
+msgid "Saturation of the cyans"
+msgstr "ความอิ่มสีของสีฟ้าอมเขียว"
+
+msgctxt "#66775"
+msgid "Saturation of the blues"
+msgstr "ความอิ่มสีของสีน้ำเงิน"
+
+msgctxt "#66776"
+msgid "Saturation of the magentas"
+msgstr "ความอิ่มสีของสีม่วงแดง"
+
+msgctxt "#66777"
+msgid "Only of that colour, with the ones beside it joined smoothly. Greys and whites do not change."
+msgstr "เฉพาะสีนั้น โดยเชื่อมกับสีข้างเคียงอย่างนุ่มนวล สีเทาและขาวไม่เปลี่ยน"
+
+msgctxt "#66778"
+msgid "Hue of the reds"
+msgstr "เฉดของสีแดง"
+
+msgctxt "#66779"
+msgid "Hue of the yellows"
+msgstr "เฉดของสีเหลือง"
+
+msgctxt "#66780"
+msgid "Hue of the greens"
+msgstr "เฉดของสีเขียว"
+
+msgctxt "#66781"
+msgid "Hue of the cyans"
+msgstr "เฉดของสีฟ้าอมเขียว"
+
+msgctxt "#66782"
+msgid "Hue of the blues"
+msgstr "เฉดของสีน้ำเงิน"
+
+msgctxt "#66783"
+msgid "Hue of the magentas"
+msgstr "เฉดของสีม่วงแดง"
+
+msgctxt "#66784"
+msgid "It takes that colour towards the ones beside it, and leaves the rest as they are."
+msgstr "เลื่อนสีนั้นไปทางสีข้างเคียง และคงสีอื่นไว้ตามเดิม"
+
+msgctxt "#66785"
+msgid "Black"
+msgstr "ดำ"
+
+msgctxt "#66786"
+msgid "White"
+msgstr "ขาว"
+
+msgctxt "#66787"
+msgid "Gamma"
+msgstr "แกมมา"
+
+msgctxt "#66788"
+msgid "Red, in the light"
+msgstr "แดง ในส่วนสว่าง"
+
+msgctxt "#66789"
+msgid "Green, in the light"
+msgstr "เขียว ในส่วนสว่าง"
+
+msgctxt "#66790"
+msgid "Blue, in the light"
+msgstr "น้ำเงิน ในส่วนสว่าง"
+
+msgctxt "#66791"
+msgid "Red, in the dark"
+msgstr "แดง ในส่วนมืด"
+
+msgctxt "#66792"
+msgid "Green, in the dark"
+msgstr "เขียว ในส่วนมืด"
+
+msgctxt "#66793"
+msgid "Blue, in the dark"
+msgstr "น้ำเงิน ในส่วนมืด"
+
+msgctxt "#66794"
+msgid "Temperature of the white"
+msgstr "อุณหภูมิของสีขาว"
+
+msgctxt "#66795"
+msgid "Tint of the white"
+msgstr "โทนของสีขาว"
+
+msgctxt "#66796"
+msgid "It lifts or lowers what is almost black, for a display that hides the shadows or shows its black grey."
+msgstr "ยกหรือลดสิ่งที่เกือบดำ สำหรับจอที่ซ่อนส่วนเงาหรือแสดงสีดำเป็นสีเทา"
+
+msgctxt "#66797"
+msgid "How much of the maximum light is taken away. There is no more than the maximum of your display to give."
+msgstr "แสงสูงสุดที่ถูกลดออกไปเท่าใด ไม่มีให้มากกว่าค่าสูงสุดของจอคุณ"
+
+msgctxt "#66798"
+msgid "Higher: darker midtones, as on a display with a higher gamma. Black and white do not move."
+msgstr "ค่าสูงขึ้น: โทนกลางมืดลง เหมือนบนจอที่มีแกมมาสูงกว่า สีดำและขาวไม่เลื่อน"
+
+msgctxt "#66799"
+msgid "How much of this colour there is in the bright part of the picture. More of one is less of the other two: nothing goes past the maximum."
+msgstr "สัดส่วนของสีนี้ในส่วนสว่างของภาพ เพิ่มสีหนึ่งคือลดอีกสองสี: ไม่มีอะไรเกินค่าสูงสุด"
+
+msgctxt "#66800"
+msgid "How much of this colour there is next to black. It fades towards white, where it does nothing."
+msgstr "สัดส่วนของสีนี้ในส่วนที่ติดกับสีดำ ค่อย ๆ จางไปทางสีขาว ซึ่งจะไม่มีผล"
+
+msgctxt "#66801"
+msgid "Lower: a warmer white. Higher: a bluer one. The white of films is 6500 K."
+msgstr "ค่าต่ำลง: สีขาวอุ่นขึ้น ค่าสูงขึ้น: สีขาวอมน้ำเงินขึ้น สีขาวของภาพยนตร์คือ 6500 K"
+
+msgctxt "#66802"
+msgid "The white, greener or more magenta."
+msgstr "สีขาว ให้อมเขียวหรืออมม่วงแดงมากขึ้น"
+
+msgctxt "#66803"
+msgid "Back to normal"
+msgstr "คืนค่าปกติ"
+
+msgctxt "#66804"
+msgid "Everything in this window goes back to its centre."
+msgstr "ทุกค่าในหน้าต่างนี้กลับไปที่กึ่งกลาง"
+
+msgctxt "#66805"
+msgid "Compare: the left half without it"
+msgstr "เปรียบเทียบ: ครึ่งซ้ายไม่ใช้"
+
+msgctxt "#66806"
+msgid "For 15 seconds, the left half of the film goes without the adjustments of your display. This window steps aside meanwhile: OK brings it back."
+msgstr "เป็นเวลา 15 วินาที ครึ่งซ้ายของภาพยนตร์จะไม่ใช้การปรับของจอคุณ ระหว่างนั้นหน้าต่างนี้จะหลบ: กด OK เพื่อให้กลับมา"
+
+msgctxt "#66807"
+msgid "Red, x"
+msgstr "แดง, x"
+
+msgctxt "#66808"
+msgid "Red, y"
+msgstr "แดง, y"
+
+msgctxt "#66809"
+msgid "Green, x"
+msgstr "เขียว, x"
+
+msgctxt "#66810"
+msgid "Green, y"
+msgstr "เขียว, y"
+
+msgctxt "#66811"
+msgid "Blue, x"
+msgstr "น้ำเงิน, x"
+
+msgctxt "#66812"
+msgid "Blue, y"
+msgstr "น้ำเงิน, y"
+
+msgctxt "#66813"
+msgid "White, x"
+msgstr "ขาว, x"
+
+msgctxt "#66814"
+msgid "White, y"
+msgstr "ขาว, y"
+
+msgctxt "#66815"
+msgid "As a meter gives it. The white of films is 0.3127 and 0.3290."
+msgstr "ตามที่เครื่องวัดให้ สีขาวของภาพยนตร์คือ 0.3127 และ 0.3290"
+
+msgctxt "#66816"
+msgid "They cannot be the colours of a display, and are not used"
+msgstr "ค่าเหล่านี้เป็นสีของจอไม่ได้ จึงไม่ถูกใช้"
+
+msgctxt "#66817"
+msgid "The film, by hand"
+msgstr "ภาพยนตร์ ปรับด้วยมือ"
+
+msgctxt "#66818"
+msgid "Your display, by hand"
+msgstr "จอของคุณ ปรับด้วยมือ"
+
+msgctxt "#66819"
+msgid "The picture profile of this film sets it: it is changed in the profile."
+msgstr "โปรไฟล์ภาพของภาพยนตร์เรื่องนี้เป็นผู้กำหนด: ให้เปลี่ยนในโปรไฟล์"
+
+msgctxt "#66820"
+msgid "Nothing is set"
+msgstr "ยังไม่ได้ตั้งค่า"
+
+msgctxt "#66821"
+msgid "In use"
+msgstr "ใช้อยู่"
+
+msgctxt "#66822"
+msgid "The TV makes this picture"
+msgstr "ทีวีเป็นผู้สร้างภาพนี้"
+
+msgctxt "#66823"
+msgid "This video is drawn without shaders (DRM PRIME)"
+msgstr "วิดีโอนี้วาดโดยไม่ใช้ shader (DRM PRIME)"
+
+msgctxt "#66824"
+msgid "This picture is not mapped to the display"
+msgstr "ภาพนี้ไม่ได้ถูกแมปให้จอ"
+
+msgctxt "#66825"
+msgid "The scenes of this film are not being measured"
+msgstr "ฉากของภาพยนตร์เรื่องนี้ไม่ได้ถูกวัด"
+
+msgctxt "#66826"
+msgid "This film says it scene by scene"
+msgstr "ภาพยนตร์เรื่องนี้ระบุค่าทีละฉาก"
+
+msgctxt "#66827"
+msgid "It cannot be used"
+msgstr "ใช้ไม่ได้"
+
+msgctxt "#66828"
+msgid "It is being read"
+msgstr "กำลังอ่าน"
+
+msgctxt "#66829"
+msgid "It could not be drawn, so the picture goes without it"
+msgstr "วาดไม่ได้ ภาพจึงส่งออกโดยไม่มีสิ่งนี้"
+
+msgctxt "#66830"
+msgid "No video is playing"
+msgstr "ไม่มีวิดีโอที่กำลังเล่น"
+
+msgctxt "#66831"
+msgid "The shape of your screen"
+msgstr "รูปทรงของจอคุณ"
+
+msgctxt "#66832"
+msgid "Screen shape"
+msgstr "รูปทรงหน้าจอ"
+
+msgctxt "#66833"
+msgid "For a projector screen wider than 16:9, or a screen whose edges are hidden. The film is fitted whole in it, as large as it can be and without the black bars it carries, and the menus, the subtitles and the photographs go inside too. It is kept for each display. Native Dolby Vision goes in too where nothing of the film is lost by it. A film that only goes in made smaller stays where it is, unless you turn on \"Make native Dolby Vision smaller\" (Expert level)."
+msgstr "สำหรับจอโปรเจกเตอร์ที่กว้างกว่า 16:9 หรือจอที่ขอบถูกบัง ภาพยนตร์จะถูกจัดให้อยู่ทั้งภาพภายในจอ ใหญ่ที่สุดเท่าที่ทำได้และไม่มีแถบดำที่ติดมา รวมถึงเมนู คำบรรยาย และภาพถ่ายก็อยู่ภายในด้วย เก็บแยกตามจอ Dolby Vision แบบเนทีฟก็อยู่ภายในด้วยในกรณีที่ไม่สูญเสียอะไรของภาพยนตร์ ภาพยนตร์ที่ต้องย่อจึงจะเข้าได้จะอยู่ที่เดิม เว้นแต่คุณเปิด \"ย่อ Dolby Vision แบบเนทีฟ\" (ระดับผู้เชี่ยวชาญ)"
+
+msgctxt "#66834"
+msgid "The whole picture"
+msgstr "ทั้งภาพ"
+
+msgctxt "#66836"
+msgid "Its place"
+msgstr "ตำแหน่งของจอ"
+
+msgctxt "#66837"
+msgid "In the middle"
+msgstr "ตรงกลาง"
+
+msgctxt "#66838"
+msgid "At the top"
+msgstr "ด้านบน"
+
+msgctxt "#66839"
+msgid "curve by hand"
+msgstr "เส้นโค้งปรับด้วยมือ"
+
+msgctxt "#66840"
+msgid "colour by hand"
+msgstr "สีปรับด้วยมือ"
+
+msgctxt "#66841"
+msgid "scenes slowed by hand"
+msgstr "ฉากปรับให้ช้าลงด้วยมือ"
+
+msgctxt "#66842"
+msgid "film light typed"
+msgstr "แสงภาพยนตร์ป้อนเอง"
+
+msgctxt "#66843"
+msgid "By hand"
+msgstr "ปรับด้วยมือ"
+
+msgctxt "#66844"
+msgid "fine adjustment"
+msgstr "ปรับละเอียด"
+
+msgctxt "#66845"
+msgid "greys"
+msgstr "สีเทา"
+
+msgctxt "#66846"
+msgid "colours"
+msgstr "สี"
+
+msgctxt "#66847"
+msgid "by hand"
+msgstr "ปรับด้วยมือ"
+
+msgctxt "#66848"
+msgid "not applied: SDR sent as HDR"
+msgstr "ไม่ใช้: SDR ส่งเป็น HDR"
+
+msgctxt "#66849"
+msgid "Off for this video, so that it plays smoothly"
+msgstr "ปิดสำหรับวิดีโอนี้ เพื่อให้เล่นลื่นไหล"
+
+msgctxt "#66850"
+msgid "At the bottom"
+msgstr "ด้านล่าง"
+
+msgctxt "#66851"
+msgid "Where your screen is within the picture that the projector sends, when that picture is taller than the screen."
+msgstr "ตำแหน่งของจอคุณภายในภาพที่โปรเจกเตอร์ส่งออก เมื่อภาพนั้นสูงกว่าจอ"
+
+msgctxt "#66852"
+msgid "Hidden at the top"
+msgstr "ส่วนที่ถูกบังด้านบน"
+
+msgctxt "#66853"
+msgid "Hidden at the bottom"
+msgstr "ส่วนที่ถูกบังด้านล่าง"
+
+msgctxt "#66854"
+msgid "Hidden at the left"
+msgstr "ส่วนที่ถูกบังด้านซ้าย"
+
+msgctxt "#66855"
+msgid "Hidden at the right"
+msgstr "ส่วนที่ถูกบังด้านขวา"
+
+msgctxt "#66856"
+msgid "How much of the picture is not seen at this edge of your screen. Nothing is drawn there: the film becomes a little smaller and stays whole."
+msgstr "ส่วนของภาพที่มองไม่เห็นที่ขอบด้านนี้ของจอคุณ ไม่มีการวาดอะไรตรงนั้น: ภาพยนตร์จะเล็กลงเล็กน้อยและยังอยู่ครบทั้งภาพ"
+
+msgctxt "#66858"
+msgid "Another shape"
+msgstr "รูปทรงอื่น"
+
+msgctxt "#66859"
+msgid "The width of your screen divided by its height, such as 2.37. From 1 to 4."
+msgstr "ความกว้างของจอหารด้วยความสูง เช่น 2.37 ตั้งแต่ 1 ถึง 4"
+
+msgctxt "#66860"
+msgid "Type a number from 1 to 4, such as 2.37"
+msgstr "พิมพ์ตัวเลขตั้งแต่ 1 ถึง 4 เช่น 2.37"
+
+msgctxt "#66861"
+msgid "Adjust it over the picture"
+msgstr "ปรับบนภาพ"
+
+msgctxt "#66862"
+msgid "The same values in a small window. With a film behind it, you see it move as you change them."
+msgstr "ค่าเดียวกันในหน้าต่างเล็ก เมื่อมีภาพยนตร์อยู่ด้านหลัง คุณจะเห็นภาพเคลื่อนขณะเปลี่ยนค่า"
+
+msgctxt "#66863"
+msgid "Native Dolby Vision: this film only goes in made smaller, so it stays where it is. The menus and subtitles go inside"
+msgstr "Dolby Vision แบบเนทีฟ: ภาพยนตร์เรื่องนี้ต้องย่อจึงจะเข้าได้ จึงอยู่ที่เดิม เมนูและคำบรรยายอยู่ภายในจอ"
+
+msgctxt "#66864"
+msgid "Not used: native Dolby Vision would have to be made smaller"
+msgstr "ไม่ใช้: ต้องย่อ Dolby Vision แบบเนทีฟ"
+
+msgctxt "#66865"
+msgid "No black bars seen yet"
+msgstr "ยังไม่พบแถบดำ"
+
+msgctxt "#66866"
+msgid "The film is being watched to learn its black. Nothing changes yet"
+msgstr "กำลังดูภาพยนตร์เพื่อเรียนรู้ระดับสีดำ ยังไม่มีอะไรเปลี่ยน"
+
+msgctxt "#66867"
+msgid "This film has a true black: there is nothing to take out"
+msgstr "ภาพยนตร์เรื่องนี้มีสีดำแท้: ไม่มีอะไรให้เอาออก"
+
+msgctxt "#66868"
+msgid "Leave it as it is"
+msgstr "คงไว้ตามเดิม"
+
+msgctxt "#66869"
+msgid "Learn its black and lower it"
+msgstr "เรียนรู้สีดำแล้วลดลง"
+
+msgctxt "#66870"
+msgid "A film whose black is grey"
+msgstr "ภาพยนตร์ที่สีดำเป็นสีเทา"
+
+msgctxt "#66871"
+msgid "For a film made with its black too light, where no scene is ever truly dark. Its black is learned over several minutes and many scenes, never from one scene, so a scene in fog stays as it is. It then changes at a cut, and it goes back at once if a darker picture appears. It works on the HDR10 films whose scenes are measured and on the Dolby Vision films that go out as HDR10 or SDR."
+msgstr "สำหรับภาพยนตร์ที่ทำมาโดยสีดำสว่างเกินไป จนไม่มีฉากใดมืดจริง ระดับสีดำจะเรียนรู้จากหลายนาทีและหลายฉาก ไม่ใช่จากฉากเดียว ฉากในหมอกจึงคงเดิม จากนั้นจะเปลี่ยนตอนตัดฉาก และกลับทันทีหากมีภาพที่มืดกว่าปรากฏ ใช้กับภาพยนตร์ HDR10 ที่ฉากถูกวัด และภาพยนตร์ Dolby Vision ที่ส่งออกเป็น HDR10 หรือ SDR"
+
+msgctxt "#66872"
+msgid "HDR10 scenes: leave out burnt-in subtitles"
+msgstr "ฉาก HDR10: ไม่นับคำบรรยายที่ฝังในภาพ"
+
+msgctxt "#66873"
+msgid "When a subtitle that is part of the picture is the brightest thing in a scene, the scene is mapped by the film and not by the letters, so the picture does not change when a line comes and goes. The black bars do not count for the light of the scene either. It changes nothing else."
+msgstr "เมื่อคำบรรยายที่เป็นส่วนหนึ่งของภาพเป็นสิ่งที่สว่างที่สุดในฉาก ฉากจะถูกแมปตามภาพยนตร์ ไม่ใช่ตามตัวอักษร ภาพจึงไม่เปลี่ยนเมื่อบรรทัดปรากฏหรือหายไป แถบดำก็ไม่นับในแสงของฉากเช่นกัน ไม่เปลี่ยนอย่างอื่น"
+
+msgctxt "#66874"
+msgid "film black lowered"
+msgstr "ลดสีดำของภาพยนตร์แล้ว"
+
+msgctxt "#66875"
+msgid "burnt-in subtitles counted"
+msgstr "นับคำบรรยายที่ฝังในภาพ"
+
+msgctxt "#66876"
+msgid "Make native Dolby Vision smaller"
+msgstr "ย่อ Dolby Vision แบบเนทีฟ"
+
+msgctxt "#66877"
+msgid "For a film in native Dolby Vision that does not fit in your screen at its own size, such as one of 16:9 on a screen of 2.35:1. On, it is made smaller to go in whole, still in Dolby Vision. Some of its finest detail is lost, as it is when it goes out in HDR10. Off, it stays where it is, with every detail, and part of it falls outside your screen. A film that fits without losing anything goes in by itself."
+msgstr "สำหรับภาพยนตร์ Dolby Vision แบบเนทีฟที่ขนาดจริงไม่พอดีกับจอของคุณ เช่นภาพ 16:9 บนจอ 2.35:1 เมื่อเปิด จะย่อให้เข้าได้ทั้งภาพ โดยยังเป็น Dolby Vision รายละเอียดเล็กที่สุดบางส่วนจะหายไป เหมือนเมื่อส่งออกเป็น HDR10 เมื่อปิด จะอยู่ที่เดิมพร้อมรายละเอียดครบ แต่บางส่วนจะตกนอกจอ ภาพยนตร์ที่เข้าได้โดยไม่สูญเสียอะไรจะเข้าเองอยู่แล้ว"
+
+msgctxt "#66878"
+msgid "Native Dolby Vision, made smaller to go in whole: some of its finest detail is lost"
+msgstr "Dolby Vision แบบเนทีฟ ย่อให้เข้าได้ทั้งภาพ: รายละเอียดเล็กที่สุดบางส่วนหายไป"
+
+msgctxt "#66879"
+msgid "Native Dolby Vision, back in its place: made smaller, it did not play smoothly"
+msgstr "Dolby Vision แบบเนทีฟ กลับไปที่เดิมแล้ว: เมื่อย่อแล้วเล่นไม่ลื่นไหล"
+
+msgctxt "#66880"
+msgid "On: native Dolby Vision, moved into your screen at its own size"
+msgstr "เปิด: Dolby Vision แบบเนทีฟ เลื่อนเข้าในจอของคุณที่ขนาดจริง"
+
+msgctxt "#66900"
+msgid "Each picture mode of the projector keeps its own light, gamma and colours: with another one, those change too."
+msgstr "โหมดภาพแต่ละโหมดของโปรเจกเตอร์เก็บแสง แกมมา และสีของตัวเอง: เปลี่ยนโหมดแล้วค่าเหล่านั้นก็เปลี่ยนด้วย"
+
+msgctxt "#66901"
+msgid "How strong its light is. With more, its fan is louder and its lamp or laser wears out sooner."
+msgstr "ความแรงของแสง ยิ่งแรง พัดลมยิ่งดัง และหลอดหรือเลเซอร์ยิ่งหมดอายุเร็ว"
+
+msgctxt "#66902"
+msgid "The same light, in small steps."
+msgstr "แสงเดียวกัน ปรับเป็นขั้นเล็ก ๆ"
+
+msgctxt "#66903"
+msgid "It lowers its light by itself in dark scenes, for a deeper black, and raises it again in bright ones."
+msgstr "ลดแสงเองในฉากมืดเพื่อให้สีดำลึกขึ้น และเพิ่มกลับในฉากสว่าง"
+
+msgctxt "#66904"
+msgid "It closes its aperture by itself in dark scenes, for a deeper black."
+msgstr "หรี่รูรับแสงเองในฉากมืด เพื่อให้สีดำลึกขึ้น"
+
+msgctxt "#66905"
+msgid "The projector's own control for a deeper black."
+msgstr "การควบคุมของโปรเจกเตอร์เองเพื่อให้สีดำลึกขึ้น"
+
+msgctxt "#66906"
+msgid "The projector's own control of the contrast of dark scenes."
+msgstr "การควบคุมคอนทราสต์ของฉากมืดของโปรเจกเตอร์เอง"
+
+msgctxt "#66907"
+msgid "How the light goes from black to white. For SDR films in a dark room, 2.4 is the usual one."
+msgstr "การไล่แสงจากดำไปขาว สำหรับภาพยนตร์ SDR ในห้องมืด 2.4 เป็นค่าที่ใช้ทั่วไป"
+
+msgctxt "#66908"
+msgid "The curve that a gamma of your own begins from."
+msgstr "เส้นโค้งตั้งต้นสำหรับแกมมาของคุณเอง"
+
+msgctxt "#66909"
+msgid "The tint of white: a lower number is warmer. Films are made for 6500 K."
+msgstr "โทนของสีขาว ตัวเลขต่ำกว่าจะอุ่นกว่า ภาพยนตร์ทำมาสำหรับ 6500 K"
+
+msgctxt "#66910"
+msgid "The colours that the projector expects in the signal. With one that is not that of the film, they look dull or too strong."
+msgstr "สีที่โปรเจกเตอร์คาดว่าจะได้รับในสัญญาณ หากตั้งไม่ตรงกับของภาพยนตร์ สีจะดูหม่นหรือจัดเกินไป"
+
+msgctxt "#66911"
+msgid "How bright HDR looks as a whole."
+msgstr "ความสว่างโดยรวมของ HDR"
+
+msgctxt "#66912"
+msgid "Whether it fits HDR to its light once for the whole film, scene by scene or frame by frame."
+msgstr "ปรับ HDR ให้เข้ากับแสงของเครื่องครั้งเดียวทั้งเรื่อง ทีละฉาก หรือทีละเฟรม"
+
+msgctxt "#66913"
+msgid "What kind of video the projector takes the signal for. On Automatic, the signal says it."
+msgstr "ประเภทของวิดีโอที่โปรเจกเตอร์ถือว่าสัญญาณเป็น เมื่อตั้ง อัตโนมัติ สัญญาณจะเป็นผู้บอก"
+
+msgctxt "#66914"
+msgid "It sets the brightness of HDR by itself, from what the film says of its own light."
+msgstr "ตั้งความสว่างของ HDR เอง จากสิ่งที่ภาพยนตร์บอกเกี่ยวกับแสงของตัวเอง"
+
+msgctxt "#66915"
+msgid "It fits HDR to your screen, whose size and gain are written in the projector's own menu."
+msgstr "ปรับ HDR ให้เข้ากับจอของคุณ โดยระบุขนาดและเกนของจอในเมนูของโปรเจกเตอร์เอง"
+
+msgctxt "#66916"
+msgid "How bright HDR looks with the Theater Optimizer."
+msgstr "ความสว่างของ HDR เมื่อใช้ Theater Optimizer"
+
+msgctxt "#66917"
+msgid "It shows more pixels than its panels have, by moving each one very fast."
+msgstr "แสดงพิกเซลมากกว่าที่แผงมี โดยขยับแต่ละพิกเซลเร็วมาก"
+
+msgctxt "#66918"
+msgid "How it treats fine detail and edges."
+msgstr "วิธีจัดการรายละเอียดเล็ก ๆ และขอบ"
+
+msgctxt "#66919"
+msgid "It makes up frames between those of the film, for a smoother movement. Off, the film stays as it was shot."
+msgstr "สร้างเฟรมแทรกระหว่างเฟรมของภาพยนตร์ ให้การเคลื่อนไหวลื่นขึ้น เมื่อปิด ภาพยนตร์จะเป็นตามที่ถ่ายทำมา"
+
+msgctxt "#66920"
+msgid "Less delay between what you press and what you see, for games. A film does not need it."
+msgstr "ลดการหน่วงระหว่างที่คุณกดกับที่คุณเห็น สำหรับเกม ภาพยนตร์ไม่จำเป็นต้องใช้"
+
+msgctxt "#66921"
+msgid "The range from black to white that the projector expects. Automatic suits nearly every signal."
+msgstr "ช่วงจากดำถึงขาวที่โปรเจกเตอร์คาดไว้ อัตโนมัติ เหมาะกับสัญญาณเกือบทั้งหมด"
+
+msgctxt "#66922"
+msgid "It hides the edges of the picture."
+msgstr "บังขอบของภาพ"
+
+msgctxt "#66923"
+msgid "It stretches the picture for an anamorphic lens in front of the projector. Without one, leave it off."
+msgstr "ยืดภาพสำหรับเลนส์อนามอร์ฟิกหน้าโปรเจกเตอร์ หากไม่มีให้ปิดไว้"
+
+msgctxt "#66924"
+msgid "The lock of the lens that the projector itself has."
+msgstr "การล็อกเลนส์ของโปรเจกเตอร์เอง"
+
+msgctxt "#66925"
+msgid "It shows the projector's own pattern to focus by, instead of the film."
+msgstr "แสดงภาพทดสอบของโปรเจกเตอร์เองสำหรับปรับโฟกัส แทนภาพยนตร์"
+
+msgctxt "#66926"
+msgid "The places of the lens that you saved in the projector. It takes some seconds to get to one."
+msgstr "ตำแหน่งเลนส์ที่คุณบันทึกไว้ในโปรเจกเตอร์ ใช้เวลาสองสามวินาทีในการไปถึง"
+
+msgctxt "#66927"
+msgid "The signal that reaches the projector, as the projector itself says: a way to know whether something in between changes what Hades sends."
+msgstr "สัญญาณที่มาถึงโปรเจกเตอร์ ตามที่โปรเจกเตอร์บอกเอง: ใช้ตรวจว่ามีอะไรระหว่างทางเปลี่ยนสิ่งที่ Hades ส่งหรือไม่"
+
+msgctxt "#66928"
+msgid "How long its lamp or laser has been lit, as the projector counts it."
+msgstr "เวลาที่หลอดหรือเลเซอร์ติดมาแล้ว ตามที่โปรเจกเตอร์นับ"
+
+msgctxt "#66929"
+msgid "Once off, it cools down for a while before it can be turned on again."
+msgstr "เมื่อปิดแล้ว จะเย็นลงสักครู่ก่อนเปิดได้อีก"
+
+msgctxt "#66930"
+msgid "What few people change: it is there from the beginning where your settings are at the level Advanced or Expert."
+msgstr "สิ่งที่คนส่วนน้อยเปลี่ยน: จะแสดงตั้งแต่ต้นเมื่อการตั้งค่าของคุณอยู่ที่ระดับ ขั้นสูง หรือผู้เชี่ยวชาญ"
+
+msgctxt "#66931"
+msgid "A curve that is not saved yet"
+msgstr "เส้นโค้งที่ยังไม่ได้บันทึก"
+
+msgctxt "#66932"
+msgid "Curve {}"
+msgstr "เส้นโค้ง {}"
+
+msgctxt "#66933"
+msgid "Recent searches"
+msgstr "การค้นหาล่าสุด"
+
+msgctxt "#66934"
+msgid "Clear recent searches"
+msgstr "ล้างการค้นหาล่าสุด"
+
+msgctxt "#66935"
+msgid "Searches in"
+msgstr "ค้นหาใน"
+
+msgctxt "#66950"
+msgid "Raise the clock of the graphics card when a video falls behind"
+msgstr "เพิ่มสัญญาณนาฬิกาของการ์ดจอเมื่อวิดีโอตามไม่ทัน"
+
+msgctxt "#66951"
+msgid "Only for AMD graphics. Some of them, above all those that are part of the processor, stay at a low clock while a demanding video plays, and pictures are lost. When Hades measures that, it raises the clock for that video, checks that it helps, and undoes it if it does not. The clock goes back to what it was when the video ends or is paused. The pictures are the same; the PC uses more power meanwhile. Nothing changes for a video that plays well."
+msgstr "สำหรับกราฟิก AMD เท่านั้น บางรุ่น โดยเฉพาะที่เป็นส่วนหนึ่งของโปรเซสเซอร์ จะอยู่ที่สัญญาณนาฬิกาต่ำขณะเล่นวิดีโอที่หนัก ทำให้ภาพตกหล่น เมื่อ Hades วัดพบ จะเพิ่มสัญญาณนาฬิกาสำหรับวิดีโอนั้น ตรวจว่าช่วยได้ และยกเลิกหากไม่ช่วย สัญญาณนาฬิกาจะกลับเป็นเดิมเมื่อวิดีโอจบหรือหยุดชั่วคราว ภาพเหมือนเดิม แต่พีซีใช้ไฟมากขึ้นในระหว่างนั้น ไม่มีอะไรเปลี่ยนสำหรับวิดีโอที่เล่นได้ดี"
+
+msgctxt "#66952"
+msgid "The graphics card does not draw all the pictures of this 3D video in time. Both views are shown."
+msgstr "การ์ดจอวาดภาพทั้งหมดของวิดีโอ 3D นี้ไม่ทัน จึงแสดงทั้งสองมุมมอง"
+
+msgctxt "#66953"
+msgid "Copying the pictures of the two views of this 3D video takes longer than there is time for. Both views are shown."
+msgstr "การคัดลอกภาพของสองมุมมองของวิดีโอ 3D นี้ใช้เวลานานกว่าที่มี จึงแสดงทั้งสองมุมมอง"
+
+msgctxt "#66954"
+msgid "This 3D video is shown with fewer pictures a second, at even distances: the graphics card does not draw them all in time."
+msgstr "วิดีโอ 3D นี้แสดงด้วยจำนวนภาพต่อวินาทีที่น้อยกว่า โดยเว้นระยะเท่ากัน: การ์ดจอวาดทั้งหมดไม่ทัน"
+
+msgctxt "#66955"
+msgid "The video is shown in a 48 Hz mode that the display does not announce. Keep it only if the whole picture is steady and its colours are right, in the video and in this window: some displays show nothing, and others a picture broken into lines or with wrong colours. Without an answer, Kodi goes back to its own choice in {0} seconds. The answer is kept for this display."
+msgstr "วิดีโอแสดงในโหมด 48 Hz ที่จอไม่ได้ประกาศ ให้เก็บไว้เฉพาะเมื่อทั้งภาพนิ่งดีและสีถูกต้อง ทั้งในวิดีโอและในหน้าต่างนี้: บางจอไม่แสดงอะไรเลย บางจอแสดงภาพแตกเป็นเส้นหรือสีผิด หากไม่ตอบ Kodi จะกลับไปใช้ตัวเลือกของตัวเองใน {0} วินาที คำตอบจะจำไว้สำหรับจอนี้"
+
+msgctxt "#66956"
+msgid "Kodi is back in its own choice. The next video of 48 fps tries another form of 48 Hz on this display."
+msgstr "Kodi กลับไปใช้ตัวเลือกของตัวเองแล้ว วิดีโอ 48 fps ถัดไปจะลอง 48 Hz อีกรูปแบบบนจอนี้"
+
+msgctxt "#66957"
+msgid "Off (the default): a video of 47.952 or 48 fps plays in the mode that Kodi chooses among those that the display announces. On: where the display announces no 48 Hz mode at that size, such a video gets one made of a mode of the display's own, for that video only. Two forms are tried, one after the other: the display's 60 Hz mode at four fifths of its speed, which needs the least of the cable and the display, only where the display's own description allows it; and, with the next such video, its 24 Hz mode at twice its speed. The first time on a display, at a size and for SDR or HDR, Kodi asks whether the picture is right, and goes back to its own choice by itself after 15 seconds without an answer; the answer is kept for that display. Turning the setting off forgets every answer: turned on again, it asks again. A 3D video gets it only where the display is switched to 3D with its remote: with Switch the display to 3D (HDMI) at Automatic, keep 2160p or Off, unless the display takes that 3D by itself. Not where Kodi's choice already shows each picture the same number of times, nor with a refresh rate override of advancedsettings.xml, nor where Video at its own rate with VRR plays the video; with a whitelist, only where it has the 60 or 24 Hz mode of that size. Native Dolby Vision is not sent at 48 Hz (as in any 48 Hz mode). Risk: in a mode that it does not announce, the display may show no picture, or a wrong one: wait 15 seconds, or press Back."
+msgstr "ปิด (ค่าเริ่มต้น): วิดีโอ 47.952 หรือ 48 fps จะเล่นในโหมดที่ Kodi เลือกจากโหมดที่จอประกาศ เปิด: เมื่อจอไม่ประกาศโหมด 48 Hz ที่ขนาดนั้น วิดีโอแบบนี้จะได้โหมดที่สร้างจากโหมดของจอเอง เฉพาะวิดีโอนั้น จะลองสองรูปแบบทีละอย่าง: โหมด 60 Hz ของจอที่ความเร็วสี่ในห้า ซึ่งใช้ความสามารถของสายและจอน้อยที่สุด เฉพาะเมื่อคำอธิบายของจอเองอนุญาต และกับวิดีโอแบบนี้ครั้งถัดไป โหมด 24 Hz ที่ความเร็วสองเท่า ครั้งแรกบนจอหนึ่ง ที่ขนาดหนึ่ง สำหรับ SDR หรือ HDR Kodi จะถามว่าภาพถูกต้องหรือไม่ และกลับไปใช้ตัวเลือกของตัวเองหลังไม่ตอบ 15 วินาที คำตอบจะจำไว้สำหรับจอนั้น การปิดตัวเลือกนี้จะลืมคำตอบทั้งหมด: เปิดใหม่จะถามอีก วิดีโอ 3D จะได้โหมดนี้เฉพาะเมื่อสลับจอเป็น 3D ด้วยรีโมตของจอ: ตั้ง สลับจอเป็น 3D (HDMI) เป็น อัตโนมัติ คงไว้ 2160p หรือ ปิด เว้นแต่จอรับ 3D นั้นได้เอง จะไม่ใช้เมื่อตัวเลือกของ Kodi แสดงแต่ละภาพจำนวนครั้งเท่ากันอยู่แล้ว เมื่อมีการกำหนดอัตรารีเฟรชแทนใน advancedsettings.xml หรือเมื่อ วิดีโอที่อัตราของตัวเองด้วย VRR เป็นผู้เล่นวิดีโอ หากใช้รายชื่ออนุญาต จะใช้เฉพาะเมื่อมีโหมด 60 หรือ 24 Hz ของขนาดนั้น Dolby Vision แบบเนทีฟจะไม่ส่งที่ 48 Hz (เหมือนในโหมด 48 Hz ใด ๆ) ความเสี่ยง: ในโหมดที่จอไม่ได้ประกาศ จออาจไม่แสดงภาพหรือแสดงผิด: รอ 15 วินาที หรือกด กลับ"
+
+msgctxt "#66958"
+msgid "Swap the eyes (until Kodi is closed)"
+msgstr "สลับตา (จนกว่าจะปิด Kodi)"
+
+msgctxt "#66959"
+msgid "For glasses that show each eye the picture of the other one. Some active glasses (DLP-Link) do it at random each time they are turned on: depth looks wrong, and what is near seems far, in every film and in the menus too. Everything goes to the other eye: the film, the subtitles and the menus. It lasts until Kodi is closed and is not kept with the film. Also with Ctrl+Shift+E on a keyboard or the blue key of a remote held down, while the video is on the screen, and as the action StereoSwapEyes for any other key."
+msgstr "สำหรับแว่นที่ให้แต่ละตาเห็นภาพของอีกตา แว่นแอ็กทิฟบางรุ่น (DLP-Link) ทำแบบนี้แบบสุ่มทุกครั้งที่เปิด: ความลึกดูผิด และสิ่งที่อยู่ใกล้ดูเหมือนไกล ในภาพยนตร์ทุกเรื่องและในเมนูด้วย ทุกอย่างจะไปที่อีกตา: ภาพยนตร์ คำบรรยาย และเมนู มีผลจนกว่าจะปิด Kodi และไม่เก็บไว้กับภาพยนตร์ ใช้ Ctrl+Shift+E บนแป้นพิมพ์ หรือกดปุ่มสีน้ำเงินของรีโมตค้างไว้ก็ได้ ขณะวิดีโออยู่บนจอ และใช้เป็นแอ็กชัน StereoSwapEyes สำหรับปุ่มอื่นได้"
+
+msgctxt "#66960"
+msgid "For a film whose own two pictures are the wrong way round: depth looks wrong in this film, and right in the menus and in others. Only the film changes, and it is kept with it. Where every film and the menus look wrong, the glasses are the cause: use \"Swap the eyes\"."
+msgstr "สำหรับภาพยนตร์ที่ภาพสองภาพของมันเองสลับข้าง: ความลึกดูผิดในภาพยนตร์เรื่องนี้ แต่ถูกในเมนูและเรื่องอื่น เปลี่ยนเฉพาะภาพยนตร์ และเก็บไว้กับเรื่องนั้น หากภาพยนตร์ทุกเรื่องและเมนูดูผิด สาเหตุคือแว่น: ให้ใช้ \"สลับตา\""
+
+msgctxt "#66961"
+msgid "Eyes swapped, until Kodi is closed"
+msgstr "สลับตาแล้ว จนกว่าจะปิด Kodi"
+
+msgctxt "#66962"
+msgid "Eyes no longer swapped"
+msgstr "เลิกสลับตาแล้ว"
+
+msgctxt "#66963"
+msgid "Nothing is shown in 3D now: the eyes stay as they are"
+msgstr "ตอนนี้ไม่มีอะไรแสดงเป็น 3D: ตาคงอยู่ตามเดิม"
+
+msgctxt "#66964"
+msgid "Depth of the whole 3D picture"
+msgstr "ความลึกของภาพ 3D ทั้งภาพ"
+
+msgctxt "#66965"
+msgid "Moves the whole picture of 3D videos nearer or farther: each step moves the pictures of the two eyes apart by a thousandth of the width, half to each eye. 0 (the default) leaves the film as it was made. Above 0 everything comes towards you; below 0 everything moves back, behind the screen, which helps where things leave the screen too much or the edges of the screen cut them. Subtitles and menus go with it. It changes where everything stands, not how much depth there is between things. Where nothing of the film would be left for one of the eyes, a thin black strip is shown at both sides, a hundredth of the width at most: nothing is made up and the picture is not enlarged. On a large screen use small steps: your eyes must never have to turn outwards. It is seen as it changes in the 3D menu and the video settings of the player, and applies to every 3D video until it is changed."
+msgstr "เลื่อนภาพทั้งภาพของวิดีโอ 3D ให้ใกล้ขึ้นหรือไกลขึ้น: แต่ละขั้นแยกภาพของสองตาออกจากกันหนึ่งในพันของความกว้าง ตาละครึ่ง 0 (ค่าเริ่มต้น) คงภาพยนตร์ตามที่ทำมา ค่าเกิน 0 ทุกอย่างเข้ามาหาคุณ ค่าต่ำกว่า 0 ทุกอย่างถอยไปหลังจอ ช่วยได้เมื่อสิ่งต่าง ๆ พุ่งออกจากจอมากไปหรือถูกขอบจอตัด คำบรรยายและเมนูเลื่อนตามด้วย เปลี่ยนตำแหน่งของทุกสิ่ง ไม่ได้เปลี่ยนปริมาณความลึกระหว่างสิ่งต่าง ๆ ในจุดที่ตาข้างหนึ่งไม่มีภาพยนตร์เหลือ จะแสดงแถบดำบาง ๆ ทั้งสองข้าง กว้างไม่เกินหนึ่งในร้อยของความกว้าง: ไม่มีการสร้างอะไรขึ้นมาและภาพไม่ถูกขยาย บนจอใหญ่ให้ใช้ขั้นเล็ก ๆ: ตาของคุณต้องไม่ต้องเหลือกออกด้านนอก เห็นผลขณะเปลี่ยนในเมนู 3D และการตั้งค่าวิดีโอของตัวเล่น และใช้กับวิดีโอ 3D ทุกเรื่องจนกว่าจะเปลี่ยน"
+
+msgctxt "#66966"
+msgid "Nothing is shown in 3D now: there is no depth to change"
+msgstr "ตอนนี้ไม่มีอะไรแสดงเป็น 3D: ไม่มีความลึกให้เปลี่ยน"
+
+msgctxt "#66967"
+msgid "3D: a whole picture for each eye"
+msgstr "3D: ภาพเต็มสำหรับแต่ละตา"
+
+msgctxt "#66968"
+msgid "Which eye sees what, how much leaks from one eye to the other, fine lines, depth, black, white and greys. 1920x1080 for each eye, as on a 3D Blu-ray."
+msgstr "ตาใดเห็นอะไร มีแสงรั่วจากตาหนึ่งไปอีกตาเท่าใด เส้นละเอียด ความลึก สีดำ ขาว และเทา 1920x1080 ต่อตา เหมือนบน Blu-ray 3D"
+
+msgctxt "#66969"
+msgid "3D: side by side, half"
+msgstr "3D: ซ้ายขวาแบบครึ่ง"
+
+msgctxt "#66970"
+msgid "The same test pictures as in the films with both eyes side by side in one picture: half the width for each eye."
+msgstr "ภาพทดสอบเดียวกับในภาพยนตร์ที่สองตาอยู่ข้างกันในภาพเดียว: ความกว้างครึ่งหนึ่งสำหรับแต่ละตา"
+
+msgctxt "#66971"
+msgid "3D: top and bottom, half"
+msgstr "3D: บนล่างแบบครึ่ง"
+
+msgctxt "#66972"
+msgid "The same cards as in the films with one eye above the other in one picture: half the height for each eye."
+msgstr "การ์ดเดียวกับในภาพยนตร์ที่ตาหนึ่งอยู่เหนืออีกตาในภาพเดียว: ความสูงครึ่งหนึ่งสำหรับแต่ละตา"
+
+msgctxt "#66973"
+msgid "Which eye sees what"
+msgstr "ตาใดเห็นอะไร"
+
+msgctxt "#66974"
+msgid "Close your right eye: only an arrow to the left and an L must be left. Close the left one: only an arrow to the right and an R. If it is the other way round, the eyes are swapped: press Ctrl+Shift+E, or hold down the blue key of the remote."
+msgstr "หลับตาขวา: ต้องเหลือเพียงลูกศรชี้ซ้ายและตัว L หลับตาซ้าย: ต้องเหลือเพียงลูกศรชี้ขวาและตัว R หากกลับกัน แสดงว่าตาสลับกัน: กด Ctrl+Shift+E หรือกดปุ่มสีน้ำเงินของรีโมตค้างไว้"
+
+msgctxt "#66975"
+msgid "What leaks from one eye to the other"
+msgstr "สิ่งที่รั่วจากตาหนึ่งไปอีกตา"
+
+msgctxt "#66976"
+msgid "Close one eye, then the other: the left eye must see pure red, and the right eye pure green. What each one sees of the other colour is light that leaks."
+msgstr "หลับตาข้างหนึ่ง แล้วอีกข้าง: ตาซ้ายต้องเห็นสีแดงบริสุทธิ์ และตาขวาต้องเห็นสีเขียวบริสุทธิ์ สีของอีกฝั่งที่แต่ละตาเห็นคือแสงที่รั่ว"
+
+msgctxt "#66977"
+msgid "How much leaks"
+msgstr "รั่วมากแค่ไหน"
+
+msgctxt "#66978"
+msgid "Close your left eye and look at the top; then the right one, and look at the bottom. The big rectangle beside the numbers must be black. If it is grey, the patch that looks like it says how many per cent of the light leaks."
+msgstr "หลับตาซ้ายแล้วมองด้านบน จากนั้นหลับตาขวาแล้วมองด้านล่าง สี่เหลี่ยมใหญ่ข้างตัวเลขต้องเป็นสีดำ หากเป็นสีเทา แถบที่ดูเหมือนกันจะบอกว่าแสงรั่วกี่เปอร์เซ็นต์"
+
+msgctxt "#66979"
+msgid "Detail of each eye"
+msgstr "รายละเอียดของแต่ละตา"
+
+msgctxt "#66980"
+msgid "Lines 1, 2 and 4 pixels thick: upright above, lying below. Where they look like the even grey on the right, that detail is lost: above, part of the width; below, part of the height."
+msgstr "เส้นหนา 1, 2 และ 4 พิกเซล: ด้านบนเป็นแนวตั้ง ด้านล่างเป็นแนวนอน จุดที่ดูเหมือนสีเทาเรียบด้านขวา แสดงว่ารายละเอียดนั้นหายไป: ด้านบนคือความกว้างบางส่วน ด้านล่างคือความสูงบางส่วน"
+
+msgctxt "#66981"
+msgid "Depth"
+msgstr "ความลึก"
+
+msgctxt "#66982"
+msgid "The boxes must come closer from 1 to 5: 1 is the farthest, 3 is on the screen and 5 is the nearest. If they move away instead, the eyes are swapped."
+msgstr "กล่องต้องเข้ามาใกล้ขึ้นจาก 1 ถึง 5: 1 ไกลที่สุด 3 อยู่บนจอ และ 5 ใกล้ที่สุด หากถอยห่างออกไปแทน แสดงว่าตาสลับกัน"
+
+msgctxt "#66983"
+msgid "Black in 3D"
+msgstr "สีดำใน 3D"
+
+msgctxt "#66984"
+msgid "With the glasses on, the bars in the middle and on the right must just show; the one on the left must not."
+msgstr "เมื่อสวมแว่น แถบตรงกลางและด้านขวาต้องเห็นได้เพียงเล็กน้อย ส่วนแถบซ้ายต้องมองไม่เห็น"
+
+msgctxt "#66985"
+msgid "White in 3D"
+msgstr "สีขาวใน 3D"
+
+msgctxt "#66986"
+msgid "The six bars on the left, up to white, must be told apart from one another. If they are all alike, the picture has been made brighter than it can show."
+msgstr "แถบหกแถบด้านซ้ายจนถึงสีขาว ต้องแยกจากกันได้ หากดูเหมือนกันหมด แสดงว่าภาพถูกทำให้สว่างเกินกว่าที่แสดงได้"
+
+msgctxt "#66987"
+msgid "Greys in 3D"
+msgstr "สีเทาใน 3D"
+
+msgctxt "#66988"
+msgid "The ramp must be even and without colour, and each step below it must be told from the next one."
+msgstr "ไล่ระดับต้องเรียบและไม่มีสี และแต่ละขั้นด้านล่างต้องแยกจากขั้นถัดไปได้"
+
+msgctxt "#66989"
+msgid "Shown in"
+msgstr "แสดงเป็น"
+
+msgctxt "#66990"
+msgid "Brighter in 3D"
+msgstr "สว่างขึ้นใน 3D"
+
+msgctxt "#66991"
+msgid "3D glasses take away more than half of the light. This raises the midtones of what is shown in 3D, for both eyes alike. Black and the brightest white stay where they are, and nothing changes in 2D. It has no effect on Dolby Vision or HDR that your display adapts by itself."
+msgstr "แว่น 3D ตัดแสงไปกว่าครึ่ง ตัวเลือกนี้ยกโทนกลางของสิ่งที่แสดงเป็น 3D ให้สูงขึ้นเท่ากันทั้งสองตา สีดำและสีขาวสว่างสุดอยู่ที่เดิม และไม่มีอะไรเปลี่ยนใน 2D ไม่มีผลกับ Dolby Vision หรือ HDR ที่จอปรับเอง"
+
+msgctxt "#66992"
+msgid "This display takes 3D only up to {0}: it goes out there, and the display switches to 3D by itself. Each eye has {1}.[CR]At {2} each eye would have {3}. {4}"
+msgstr "จอนี้รับ 3D ได้ถึง {0} เท่านั้น: จะส่งออกที่นั่น และจอสลับเป็น 3D เอง แต่ละตาได้ {1}[CR]ที่ {2} แต่ละตาจะได้ {3} {4}"
+
+msgctxt "#66993"
+msgid "You then switch the display to 3D yourself, with its remote control, at the start and at the end of each film."
+msgstr "จากนั้นคุณต้องสลับจอเป็น 3D ด้วยรีโมตของจอเอง ตอนเริ่มและตอนจบของภาพยนตร์แต่ละเรื่อง"
+
+msgctxt "#66994"
+msgid "Hades then switches the projector to 3D over the network, and back at the end of the film."
+msgstr "จากนั้น Hades จะสลับโปรเจกเตอร์เป็น 3D ผ่านเครือข่าย และสลับกลับเมื่อภาพยนตร์จบ"
+
+msgctxt "#66995"
+msgid "Keep {0}"
+msgstr "ใช้ {0}"
+
+msgctxt "#66996"
+msgid "Stay at {0}"
+msgstr "อยู่ที่ {0}"
+
+msgctxt "#66997"
+msgid "Switch the projector to 3D"
+msgstr "สลับโปรเจกเตอร์เป็น 3D"
+
+msgctxt "#66998"
+msgid "Some 3D goes out without telling the projector, which then shows the two halves side by side: 3D at 2160p on a projector that takes 3D only up to 1080p, or at a 48 Hz it does not announce. With this on, Hades sets the projector's own 3D setting as such a film starts, and puts back what it had when it ends. Only on the JVC models that have this command; on the others nothing is sent."
+msgstr "3D บางแบบส่งออกโดยไม่บอกโปรเจกเตอร์ เครื่องจึงแสดงสองครึ่งข้างกัน: 3D ที่ 2160p บนโปรเจกเตอร์ที่รับ 3D ได้ถึง 1080p เท่านั้น หรือที่ 48 Hz ที่เครื่องไม่ได้ประกาศ เมื่อเปิด Hades จะตั้งค่า 3D ของโปรเจกเตอร์เองเมื่อภาพยนตร์แบบนั้นเริ่ม และคืนค่าเดิมเมื่อจบ เฉพาะรุ่น JVC ที่มีคำสั่งนี้ รุ่นอื่นจะไม่ส่งอะไร"
+
+msgctxt "#67000"
+msgid "Safe picture"
+msgstr "ภาพแบบปลอดภัย"
+
+msgctxt "#67001"
+msgid "A phone asked for the simplest picture there is, 1080p at 60 Hz without HDR. What you had before is kept. What do you want to do with it?"
+msgstr "มีโทรศัพท์ขอภาพที่เรียบง่ายที่สุด คือ 1080p ที่ 60 Hz ไม่มี HDR ค่าที่คุณใช้ก่อนหน้านี้ถูกเก็บไว้ ต้องการทำอะไร?"
+
+msgctxt "#67002"
+msgid "Back to mine"
+msgstr "กลับไปใช้ของฉัน"
+
+msgctxt "#67003"
+msgid "Keep this one"
+msgstr "ใช้อันนี้ต่อ"
+
+msgctxt "#67004"
+msgid "Decide later"
+msgstr "ตัดสินใจภายหลัง"
+
+msgctxt "#67005"
+msgid "Key for one phone"
+msgstr "คีย์สำหรับโทรศัพท์หนึ่งเครื่อง"
+
+msgctxt "#67006"
+msgid "This phone came in with the key that was in the boot partition: {0:s}. It can see why the TV shows nothing, take the report and ask for the safe picture, and nothing else. It ends by itself within a day. Do you want to keep it until then?"
+msgstr "โทรศัพท์เครื่องนี้เข้ามาด้วยคีย์ที่อยู่ในพาร์ติชันบูต: {0:s} มันดูได้ว่าทำไมทีวีไม่แสดงอะไร ขอรายงาน และขอภาพแบบปลอดภัย ไม่มีอย่างอื่น จะสิ้นสุดเองภายในหนึ่งวัน ต้องการเก็บไว้จนกว่าจะถึงตอนนั้นหรือไม่?"
+
+msgctxt "#67007"
+msgid "Keep it"
+msgstr "เก็บไว้"
+
+msgctxt "#67008"
+msgid "Take it away"
+msgstr "นำออก"
+
+msgctxt "#67009"
+msgid "It was in the boot partition. No phone has come in with it yet."
+msgstr "อยู่ในพาร์ติชันบูต ยังไม่มีโทรศัพท์เข้ามาด้วยคีย์นี้"
+
+msgctxt "#67010"
+msgid "Only for a TV that shows nothing"
+msgstr "สำหรับทีวีที่ไม่แสดงอะไรเท่านั้น"
+
+msgctxt "#67011"
+msgid "Remove this key? Nobody gets in with it any more, and nothing else changes."
+msgstr "ลบคีย์นี้หรือไม่? จะไม่มีใครเข้ามาด้วยคีย์นี้ได้อีก และไม่มีอย่างอื่นเปลี่ยน"
+
+msgctxt "#67040"
+msgid "Calibrate with a colour meter"
+msgstr "ปรับเทียบด้วยเครื่องวัดสี"
+
+msgctxt "#67041"
+msgid "A colour meter is a small USB device that looks at the screen and reads its light. With one plugged in, Hades shows some colours, reads what the display really gives and corrects the rest, step by step and in plain words. Nothing changes until you keep the result, and one button puts back what there was. Without a meter it says which ones work."
+msgstr "เครื่องวัดสีคืออุปกรณ์ USB ขนาดเล็กที่มองหน้าจอและอ่านแสง เมื่อเสียบอยู่ Hades จะแสดงสีบางสี อ่านสิ่งที่จอให้จริง แล้วแก้ส่วนที่เหลือ ทีละขั้นด้วยคำอธิบายง่าย ๆ ไม่มีอะไรเปลี่ยนจนกว่าคุณจะเก็บผลลัพธ์ และปุ่มเดียวก็คืนค่าเดิมได้ หากไม่มีเครื่องวัด จะบอกว่าใช้รุ่นใดได้"
+
+msgctxt "#67042"
+msgid "The meter reads what this display really shows, and Hades corrects the rest. Nothing changes until you keep the result, and one button puts back what there was."
+msgstr "เครื่องวัดอ่านสิ่งที่จอนี้แสดงจริง แล้ว Hades แก้ส่วนที่เหลือ ไม่มีอะไรเปลี่ยนจนกว่าคุณจะเก็บผลลัพธ์ และปุ่มเดียวก็คืนค่าเดิมได้"
+
+msgctxt "#67043"
+msgid "Meter: {0:s}"
+msgstr "เครื่องวัด: {0:s}"
+
+msgctxt "#67044"
+msgid "No colour meter is plugged in: a small USB device that reads the light of a screen. These work: {0:s}. Plug one in and this goes on."
+msgstr "ไม่มีเครื่องวัดสีเสียบอยู่: อุปกรณ์ USB ขนาดเล็กที่อ่านแสงของหน้าจอ รุ่นที่ใช้ได้: {0:s} เสียบเข้าไปแล้วจะทำต่อ"
+
+msgctxt "#67045"
+msgid "It corrects SDR, and the HDR and Dolby Vision that Hades adapts to this display. Native Dolby Vision stays as it is: there the TV makes the picture."
+msgstr "จะแก้ SDR รวมถึง HDR และ Dolby Vision ที่ Hades ปรับให้เข้ากับจอนี้ Dolby Vision แบบเนทีฟคงไว้ตามเดิม: ในกรณีนั้นทีวีเป็นผู้สร้างภาพ"
+
+msgctxt "#67046"
+msgid "Put back what there was ({0:s})"
+msgstr "คืนค่าเดิม ({0:s})"
+
+msgctxt "#67047"
+msgid "Something is playing, and it has to stop while the display is measured. You can go on with it afterwards. Stop it?"
+msgstr "มีสิ่งที่กำลังเล่นอยู่ ต้องหยุดระหว่างวัดจอ หลังจากนั้นคุณดูต่อได้ หยุดหรือไม่?"
+
+msgctxt "#67048"
+msgid "This meter needs some codes"
+msgstr "เครื่องวัดนี้ต้องใช้รหัสบางอย่าง"
+
+msgctxt "#67049"
+msgid "They come with ArgyllCMS, a free program. Download them now from Debian, which publishes it? It is a download of 7 MB, only this once, and only the codes are kept."
+msgstr "รหัสมากับ ArgyllCMS ซึ่งเป็นโปรแกรมฟรี ดาวน์โหลดจาก Debian ที่เผยแพร่โปรแกรมนี้ตอนนี้หรือไม่? เป็นการดาวน์โหลด 7 MB ครั้งนี้ครั้งเดียว และเก็บไว้เฉพาะรหัส"
+
+msgctxt "#67050"
+msgid "Without the internet, that same file can be given to Hades from its page in a browser."
+msgstr "หากไม่มีอินเทอร์เน็ต สามารถส่งไฟล์เดียวกันนั้นให้ Hades จากหน้าของมันในเบราว์เซอร์"
+
+msgctxt "#67051"
+msgid "Downloading the codes…"
+msgstr "กำลังดาวน์โหลดรหัส…"
+
+msgctxt "#67052"
+msgid "One moment…"
+msgstr "สักครู่…"
+
+msgctxt "#67053"
+msgid "Cover the meter"
+msgstr "ปิดเครื่องวัด"
+
+msgctxt "#67054"
+msgid "This meter reads its own dark first. Put its cap on, or lay it face down on a table, and go on."
+msgstr "เครื่องวัดนี้ต้องอ่านความมืดของตัวเองก่อน ใส่ฝาครอบ หรือคว่ำหน้าลงบนโต๊ะ แล้วทำต่อ"
+
+msgctxt "#67055"
+msgid "Put the meter on the square"
+msgstr "วางเครื่องวัดบนสี่เหลี่ยม"
+
+msgctxt "#67056"
+msgid "Hang it over the top of the screen, with its lens flat against the grey square, and leave it still. With a projector, stand it facing the square. Turn the lights down."
+msgstr "ห้อยลงจากขอบบนของหน้าจอ ให้เลนส์แนบกับสี่เหลี่ยมสีเทา แล้วปล่อยให้นิ่ง หากใช้โปรเจกเตอร์ ให้ตั้งเครื่องวัดหันเข้าหาสี่เหลี่ยม หรี่ไฟลง"
+
+msgctxt "#67057"
+msgid "It reads {0:s} cd/m²"
+msgstr "อ่านได้ {0:s} cd/m²"
+
+msgctxt "#67058"
+msgid "Its readings agree: you can go on."
+msgstr "ค่าที่อ่านได้ตรงกัน: ทำต่อได้"
+
+msgctxt "#67059"
+msgid "Waiting for its readings to agree…"
+msgstr "กำลังรอให้ค่าที่อ่านได้ตรงกัน…"
+
+msgctxt "#67060"
+msgid "Check the meter"
+msgstr "ตรวจเครื่องวัด"
+
+msgctxt "#67061"
+msgid "Measuring. There are only colours on the screen now; any button makes a pause."
+msgstr "กำลังวัด ตอนนี้บนจอมีเฉพาะสี กดปุ่มใดก็ได้เพื่อหยุดชั่วคราว"
+
+msgctxt "#67062"
+msgid "The meter reads this display well"
+msgstr "เครื่องวัดอ่านจอนี้ได้ดี"
+
+msgctxt "#67063"
+msgid "Its readings repeat to within {0:s} %."
+msgstr "ค่าที่อ่านซ้ำคลาดเคลื่อนไม่เกิน {0:s} %"
+
+msgctxt "#67064"
+msgid "The room is dark enough."
+msgstr "ห้องมืดพอแล้ว"
+
+msgctxt "#67065"
+msgid "Some light of the room, or of the display itself, is in its black ({0:s} cd/m²). With less light in the room the dark tones come out better."
+msgstr "มีแสงจากห้อง หรือจากจอเอง ปนอยู่ในสีดำ ({0:s} cd/m²) หากแสงในห้องน้อยลง โทนมืดจะออกมาดีกว่า"
+
+msgctxt "#67066"
+msgid "What kind of display is it?"
+msgstr "จอแสดงผลนี้เป็นชนิดใด?"
+
+msgctxt "#67067"
+msgid "Each kind makes its light in its own way, and the meter reads better when it knows. It is on the box, or on the page of the shop."
+msgstr "จอแต่ละชนิดสร้างแสงต่างกัน และเครื่องวัดจะอ่านได้ดีกว่าเมื่อรู้ชนิด ดูได้บนกล่อง หรือบนหน้าร้านค้า"
+
+msgctxt "#67068"
+msgid "LED or LCD TV (the usual kind, neither QLED nor OLED)"
+msgstr "ทีวี LED หรือ LCD (แบบทั่วไป ไม่ใช่ QLED หรือ OLED)"
+
+msgctxt "#67069"
+msgid "Wide-colour LED or LCD (its box says wide colour, or DCI-P3)"
+msgstr "LED หรือ LCD ขอบเขตสีกว้าง (กล่องระบุ wide colour หรือ DCI-P3)"
+
+msgctxt "#67070"
+msgid "QLED or quantum dots (QNED, ULED, NanoCell)"
+msgstr "QLED หรือควอนตัมดอต (QNED, ULED, NanoCell)"
+
+msgctxt "#67071"
+msgid "Wide-colour monitor (its box says GB-LED)"
+msgstr "จอมอนิเตอร์ขอบเขตสีกว้าง (กล่องระบุ GB-LED)"
+
+msgctxt "#67072"
+msgid "Older LCD with a lamp (CCFL)"
+msgstr "LCD รุ่นเก่าที่ใช้หลอด (CCFL)"
+
+msgctxt "#67073"
+msgid "Mini-LED (Neo QLED, QD-Mini LED)"
+msgstr "Mini-LED (Neo QLED, QD-Mini LED)"
+
+msgctxt "#67074"
+msgid "OLED (LG, Sony, Panasonic, Philips)"
+msgstr "OLED (LG, Sony, Panasonic, Philips)"
+
+msgctxt "#67075"
+msgid "QD-OLED (Samsung, Sony, and many monitors)"
+msgstr "QD-OLED (Samsung, Sony และจอมอนิเตอร์หลายรุ่น)"
+
+msgctxt "#67076"
+msgid "Laser of three colours (projector or TV: RGB, Triple Laser)"
+msgstr "เลเซอร์สามสี (โปรเจกเตอร์หรือทีวี: RGB, Triple Laser)"
+
+msgctxt "#67077"
+msgid "Laser and phosphor projector (the usual laser, a blue one)"
+msgstr "โปรเจกเตอร์เลเซอร์กับฟอสเฟอร์ (เลเซอร์ทั่วไป แบบสีน้ำเงิน)"
+
+msgctxt "#67078"
+msgid "Projector with a lamp or LEDs"
+msgstr "โปรเจกเตอร์แบบหลอดหรือ LED"
+
+msgctxt "#67079"
+msgid "I do not know"
+msgstr "ไม่ทราบ"
+
+msgctxt "#67080"
+msgid "It goes on just the same. The colours may come out a little less exact."
+msgstr "ทำต่อได้เหมือนเดิม สีอาจแม่นยำน้อยลงเล็กน้อย"
+
+msgctxt "#67081"
+msgid "Your own file"
+msgstr "ไฟล์ของคุณเอง"
+
+msgctxt "#67082"
+msgid "What shall we measure?"
+msgstr "จะวัดอะไร?"
+
+msgctxt "#67083"
+msgid "Most of TV, and films in HD."
+msgstr "ทีวีส่วนใหญ่ และภาพยนตร์ HD"
+
+msgctxt "#67084"
+msgid "HDR10, HLG and Dolby Vision, where Hades adapts them to this display."
+msgstr "HDR10, HLG และ Dolby Vision ในกรณีที่ Hades ปรับให้เข้ากับจอนี้"
+
+msgctxt "#67085"
+msgid "With your settings SDR goes out inside HDR, so it is corrected with HDR."
+msgstr "ตามการตั้งค่าของคุณ SDR จะส่งออกภายใน HDR จึงแก้ไขไปพร้อมกับ HDR"
+
+msgctxt "#67086"
+msgid "Now this display does not say that it takes HDR. On many TVs it is turned on in the settings of its HDMI input."
+msgstr "ตอนนี้จอนี้ไม่ได้บอกว่ารับ HDR ทีวีหลายรุ่นต้องเปิดในการตั้งค่าของช่องอินพุต HDMI"
+
+msgctxt "#67087"
+msgid "With this graphics card the picture goes out in a way that cannot be corrected."
+msgstr "การ์ดจอนี้ส่งภาพออกในแบบที่แก้ไขไม่ได้"
+
+msgctxt "#67088"
+msgid "The TV's own picture mode"
+msgstr "โหมดภาพของทีวีเอง"
+
+msgctxt "#67089"
+msgid "Choose in the TV the picture mode that you watch films with, usually Cinema or Filmmaker, and turn off what changes the brightness by itself. The correction is made for that mode: if you change it, measure again."
+msgstr "เลือกโหมดภาพในทีวีที่คุณใช้ดูภาพยนตร์ ปกติคือ Cinema หรือ Filmmaker และปิดสิ่งที่เปลี่ยนความสว่างเอง การแก้ไขทำสำหรับโหมดนั้น: หากเปลี่ยนโหมด ให้วัดใหม่"
+
+msgctxt "#67090"
+msgid "How much?"
+msgstr "ทำมากแค่ไหน?"
+
+msgctxt "#67091"
+msgid "About {0:s} min."
+msgstr "ประมาณ {0:s} นาที"
+
+msgctxt "#67092"
+msgid "Only measure"
+msgstr "วัดอย่างเดียว"
+
+msgctxt "#67093"
+msgid "Writes down the real brightness, black and colours of your display. It corrects nothing."
+msgstr "บันทึกความสว่าง สีดำ และสีจริงของจอคุณ ไม่แก้ไขอะไร"
+
+msgctxt "#67094"
+msgid "Measure and correct the greys"
+msgstr "วัดและแก้สีเทา"
+
+msgctxt "#67095"
+msgid "Whites and greys lose their tint, and shadows and lights go where they should."
+msgstr "สีขาวและสีเทาจะไม่มีโทนสีปน ส่วนเงาและส่วนสว่างจะอยู่ในที่ที่ควร"
+
+msgctxt "#67096"
+msgid "All of it"
+msgstr "ทั้งหมด"
+
+msgctxt "#67097"
+msgid "The greys, and the colours too."
+msgstr "สีเทา และสีอื่นด้วย"
+
+msgctxt "#67098"
+msgid "Colours that are measured"
+msgstr "สีที่วัด"
+
+msgctxt "#67099"
+msgid "Size of the square"
+msgstr "ขนาดของสี่เหลี่ยม"
+
+msgctxt "#67100"
+msgid "Dolby Vision for 3D films shown in 2D"
+msgstr "Dolby Vision สำหรับภาพยนตร์ 3D ที่แสดงเป็น 2D"
+
+msgctxt "#67101"
+msgid "Some 3D films are made in Dolby Vision, those for the Vision Pro for example. When one of them plays in 2D, LibreELEC Hades sends it as HDR10, rebuilt with its Dolby Vision, or as HLG where the film is made over HLG. With this on, it goes out as Dolby Vision, as any other film does. When you turn this on, a test pattern plays for a few seconds and you are asked whether you see it well. If the screen stays dark, do nothing: everything goes back by itself and this stays off. Your Yes is kept for this display only. In 3D nothing changes. It has not been tried on a real display yet."
+msgstr "ภาพยนตร์ 3D บางเรื่องทำด้วย Dolby Vision เช่น ของ Vision Pro เมื่อเล่นเรื่องเหล่านั้นแบบ 2D LibreELEC Hades จะส่งเป็น HDR10 ที่สร้างใหม่ด้วย Dolby Vision หรือเป็น HLG ในกรณีที่ภาพยนตร์ทำบน HLG เมื่อเปิดตัวเลือกนี้ จะส่งออกเป็น Dolby Vision เหมือนภาพยนตร์เรื่องอื่น เมื่อเปิด จะเล่นภาพทดสอบสองสามวินาทีแล้วถามว่าคุณเห็นภาพดีหรือไม่ หากจอยังมืด ไม่ต้องทำอะไร: ทุกอย่างจะกลับไปเองและตัวเลือกนี้จะยังปิด คำตอบใช่ของคุณจะจำไว้สำหรับจอนี้เท่านั้น ใน 3D ไม่มีอะไรเปลี่ยน ยังไม่เคยทดลองกับจอจริง"
+
+msgctxt "#67102"
+msgid "A test pattern will play for a few seconds in Dolby Vision, coded as these films are.[CR][CR]If you see it with its colours right, choose Yes when asked. If the screen stays dark or the colours look wrong, do nothing: everything goes back by itself."
+msgstr "จะเล่นภาพทดสอบสองสามวินาทีใน Dolby Vision เข้ารหัสแบบเดียวกับภาพยนตร์เหล่านี้[CR][CR]หากคุณเห็นสีถูกต้อง ให้เลือก ใช่ เมื่อถูกถาม หากจอยังมืดหรือสีดูผิด ไม่ต้องทำอะไร: ทุกอย่างจะกลับไปเอง"
+
+msgctxt "#67103"
+msgid "Do you see the test pattern, with its colours right? If your TV shows the kind of signal, it should say Dolby Vision.[CR]Yes sends 3D films shown in 2D as Dolby Vision to this display. Without an answer, everything goes back in 15 seconds."
+msgstr "คุณเห็นภาพทดสอบและสีถูกต้องหรือไม่? หากทีวีแสดงชนิดของสัญญาณ ควรแสดงว่า Dolby Vision[CR]ใช่ จะส่งภาพยนตร์ 3D ที่แสดงเป็น 2D เป็น Dolby Vision ไปยังจอนี้ หากไม่ตอบ ทุกอย่างจะกลับไปเองใน 15 วินาที"
+
+msgctxt "#67104"
+msgid "3D films shown in 2D go out as Dolby Vision to this display"
+msgstr "ภาพยนตร์ 3D ที่แสดงเป็น 2D จะส่งออกเป็น Dolby Vision ไปยังจอนี้"
+
+msgctxt "#67105"
+msgid "This input of the TV is not offering Dolby Vision now, or native Dolby Vision output is off. On many TVs it comes back when the input leaves its game mode. Then turn this on again. Until then these films go out as before."
+msgstr "ตอนนี้ช่องอินพุตทีวีนี้ไม่ได้เสนอ Dolby Vision หรือเอาต์พุต Dolby Vision แบบเนทีฟปิดอยู่ ทีวีหลายรุ่นจะเสนออีกเมื่ออินพุตออกจากโหมดเกม แล้วค่อยเปิดตัวเลือกนี้อีกครั้ง ระหว่างนี้ภาพยนตร์เหล่านี้จะส่งออกตามเดิม"
+
+msgctxt "#67106"
+msgid "The data that this Dolby Vision video makes its colours with is missing from this part of the file. The colours are approximate until it comes back."
+msgstr "ข้อมูลที่วิดีโอ Dolby Vision นี้ใช้สร้างสีขาดหายไปจากไฟล์ส่วนนี้ สีจะเป็นค่าประมาณจนกว่าข้อมูลจะกลับมา"
+
+msgctxt "#67107"
+msgid "\"Dolby Vision for 3D films shown in 2D\" is off"
+msgstr "\"Dolby Vision สำหรับภาพยนตร์ 3D ที่แสดงเป็น 2D\" ปิดอยู่"
+
+msgctxt "#67108"
+msgid "this part of the file has no Dolby Vision data"
+msgstr "ไฟล์ส่วนนี้ไม่มีข้อมูล Dolby Vision"
+
+msgctxt "#67150"
+msgid "Ready to measure"
+msgstr "พร้อมวัด"
+
+msgctxt "#67151"
+msgid "There will be only colours on the screen. Leave the meter where it is and the room dark. Any button makes a pause, and nothing changes until you keep the result."
+msgstr "บนจอจะมีเฉพาะสี ปล่อยเครื่องวัดไว้ที่เดิมและให้ห้องมืด กดปุ่มใดก็ได้เพื่อหยุดชั่วคราว ไม่มีอะไรเปลี่ยนจนกว่าคุณจะเก็บผลลัพธ์"
+
+msgctxt "#67152"
+msgid "Pause"
+msgstr "หยุดชั่วคราว"
+
+msgctxt "#67153"
+msgid "About {0:s} min left. Nothing has changed."
+msgstr "เหลือประมาณ {0:s} นาที ยังไม่มีอะไรเปลี่ยน"
+
+msgctxt "#67154"
+msgid "Nothing has changed."
+msgstr "ไม่มีอะไรเปลี่ยน"
+
+msgctxt "#67155"
+msgid "Stop measuring"
+msgstr "หยุดการวัด"
+
+msgctxt "#67156"
+msgid "Plug the meter in again"
+msgstr "เสียบเครื่องวัดอีกครั้ง"
+
+msgctxt "#67157"
+msgid "It goes on where it was: nothing of what was read is lost."
+msgstr "จะทำต่อจากจุดเดิม: สิ่งที่อ่านไว้ไม่สูญหาย"
+
+msgctxt "#67158"
+msgid "This is another meter. Plug in the one that it began with."
+msgstr "นี่เป็นเครื่องวัดเครื่องอื่น ให้เสียบเครื่องที่ใช้เริ่มต้น"
+
+msgctxt "#67159"
+msgid "It is better with the correction"
+msgstr "การแก้ไขทำให้ดีขึ้น"
+
+msgctxt "#67160"
+msgid "This display was right already"
+msgstr "จอนี้ถูกต้องอยู่แล้ว"
+
+msgctxt "#67161"
+msgid "No correction made it better, so there is none."
+msgstr "ไม่มีการแก้ไขใดทำให้ดีขึ้น จึงไม่มีการแก้ไข"
+
+msgctxt "#67162"
+msgid "This is what your display gives"
+msgstr "นี่คือสิ่งที่จอของคุณให้"
+
+msgctxt "#67163"
+msgid "Colours: how far off they are"
+msgstr "สี: คลาดเคลื่อนเท่าใด"
+
+msgctxt "#67164"
+msgid "Greys: how far off they are"
+msgstr "สีเทา: คลาดเคลื่อนเท่าใด"
+
+msgctxt "#67165"
+msgid "Around 1, the eye hardly sees the difference; the lower the better."
+msgstr "ราว 1 ตาแทบมองไม่ออก ยิ่งน้อยยิ่งดี"
+
+msgctxt "#67166"
+msgid "Its brightest white"
+msgstr "สีขาวที่สว่างที่สุด"
+
+msgctxt "#67167"
+msgid "See it, half and half"
+msgstr "ดูแบบครึ่งต่อครึ่ง"
+
+msgctxt "#67168"
+msgid "Leave it as it was"
+msgstr "คงไว้ตามเดิม"
+
+msgctxt "#67169"
+msgid "Save a report"
+msgstr "บันทึกรายงาน"
+
+msgctxt "#67170"
+msgid "Saved as {0:s}, with the other files of calibration."
+msgstr "บันทึกเป็น {0:s} พร้อมกับไฟล์ปรับเทียบอื่น"
+
+msgctxt "#67171"
+msgid "Let Hades adapt HDR to this display"
+msgstr "ให้ Hades ปรับ HDR ให้เข้ากับจอนี้"
+
+msgctxt "#67172"
+msgid "With what was measured. Turned off, the display does it in its own way."
+msgstr "ใช้ค่าที่วัดได้ เมื่อปิด จอจะทำในแบบของตัวเอง"
+
+msgctxt "#67173"
+msgid "Left: as it was. Right: corrected."
+msgstr "ซ้าย: ตามเดิม ขวา: แก้ไขแล้ว"
+
+msgctxt "#67174"
+msgid "Another colour"
+msgstr "สีอื่น"
+
+msgctxt "#67175"
+msgid "Saved"
+msgstr "บันทึกแล้ว"
+
+msgctxt "#67176"
+msgid "This display is corrected from now on, with the picture mode that it has. What you had set by hand for it waits, and comes back if you undo this."
+msgstr "จอนี้ได้รับการแก้ไขตั้งแต่นี้ไป โดยใช้โหมดภาพที่ตั้งอยู่ ค่าที่คุณปรับด้วยมือไว้จะรออยู่ และกลับมาหากคุณยกเลิกสิ่งนี้"
+
+msgctxt "#67177"
+msgid "What your display gives is written down in Your display, by hand."
+msgstr "สิ่งที่จอของคุณให้ถูกบันทึกไว้ใน จอของคุณ ปรับด้วยมือ"
+
+msgctxt "#67178"
+msgid "As it was before"
+msgstr "เหมือนก่อน"
+
+msgctxt "#67179"
+msgid "The picture is the one that there was before the calibration."
+msgstr "ภาพเป็นแบบเดียวกับก่อนการปรับเทียบ"
+
+msgctxt "#67180"
+msgid "It stopped here"
+msgstr "หยุดที่ตรงนี้"
+
+msgctxt "#67181"
+msgid "The meter does not see the screen change. Check that its lens is against the square, with nothing in between."
+msgstr "เครื่องวัดไม่เห็นหน้าจอเปลี่ยน ตรวจว่าเลนส์แนบกับสี่เหลี่ยม โดยไม่มีอะไรคั่น"
+
+msgctxt "#67182"
+msgid "The readings of one same colour do not repeat. Leave the meter still, and turn off in the TV what changes the brightness by itself."
+msgstr "ค่าที่อ่านจากสีเดียวกันไม่ซ้ำกัน ปล่อยเครื่องวัดให้นิ่ง และปิดสิ่งที่เปลี่ยนความสว่างเองในทีวี"
+
+msgctxt "#67183"
+msgid "There is light where the screen is black. Turn the lights down, and put the meter flat against the screen."
+msgstr "มีแสงในจุดที่หน้าจอเป็นสีดำ หรี่ไฟลง และวางเครื่องวัดให้แนบกับหน้าจอ"
+
+msgctxt "#67184"
+msgid "The light changed on the way: the meter moved, or the brightness of the display did. Put the meter back in its place and try again."
+msgstr "แสงเปลี่ยนระหว่างทาง: เครื่องวัดขยับ หรือความสว่างของจอเปลี่ยน วางเครื่องวัดกลับที่เดิมแล้วลองอีกครั้ง"
+
+msgctxt "#67185"
+msgid "The display changes the picture by itself. Turn off in the TV its dynamic contrast and its colour enhancers, and try again."
+msgstr "จอเปลี่ยนภาพเอง ปิดคอนทราสต์แบบไดนามิกและตัวเสริมสีในทีวี แล้วลองอีกครั้ง"
+
+msgctxt "#67186"
+msgid "The colours could not be shown on the screen. Try again; if it is the same, start the computer again."
+msgstr "แสดงสีบนจอไม่ได้ ลองอีกครั้ง หากยังเหมือนเดิม ให้เปิดคอมพิวเตอร์ใหม่"
+
+msgctxt "#67187"
+msgid "The meter does not answer. Unplug it, plug it in again and try once more, in another USB port if you can."
+msgstr "เครื่องวัดไม่ตอบสนอง ถอดออกแล้วเสียบใหม่ แล้วลองอีกครั้ง หากทำได้ให้ใช้พอร์ต USB อื่น"
+
+msgctxt "#67188"
+msgid "Hades does not know the code that this meter asks for. Any other of the meters that it knows will do, and nothing of your display has changed."
+msgstr "Hades ไม่รู้รหัสที่เครื่องวัดนี้ขอ เครื่องวัดรุ่นอื่นที่รู้จักใช้แทนได้ และไม่มีอะไรของจอคุณเปลี่ยน"
+
+msgctxt "#67189"
+msgid "Some light still gets to the lens. Cover it whole and try again."
+msgstr "ยังมีแสงเข้าเลนส์ ปิดให้มิดแล้วลองอีกครั้ง"
+
+msgctxt "#67190"
+msgid "The white cover of the meter is over its lens. Turn it aside and try again."
+msgstr "ฝาครอบสีขาวของเครื่องวัดอยู่ทับเลนส์ หันออกด้านข้างแล้วลองอีกครั้ง"
+
+msgctxt "#67191"
+msgid "There is more light than this meter can read. Lower the brightness of the display, or choose a smaller square in Advanced."
+msgstr "มีแสงมากกว่าที่เครื่องวัดนี้อ่านได้ ลดความสว่างของจอ หรือเลือกสี่เหลี่ยมเล็กลงใน ขั้นสูง"
+
+msgctxt "#67192"
+msgid "That file does not go with this meter. Choose another one, or the kind of your display."
+msgstr "ไฟล์นั้นใช้กับเครื่องวัดนี้ไม่ได้ เลือกไฟล์อื่น หรือเลือกชนิดของจอคุณ"
+
+msgctxt "#67193"
+msgid "It could not be written. The picture is still the one that was there. Check that there is free space, and try again."
+msgstr "เขียนไม่ได้ ภาพยังเป็นแบบเดิม ตรวจว่ามีพื้นที่ว่าง แล้วลองอีกครั้ง"
+
+msgctxt "#67194"
+msgid "The file could not be downloaded. Check that there is internet and try again, or give it to Hades from its page in a browser."
+msgstr "ดาวน์โหลดไฟล์ไม่ได้ ตรวจว่ามีอินเทอร์เน็ตแล้วลองอีกครั้ง หรือส่งไฟล์ให้ Hades จากหน้าของมันในเบราว์เซอร์"
+
+msgctxt "#67195"
+msgid "What came is not the file that it should be, so nothing of it was used. Try again later."
+msgstr "สิ่งที่ได้มาไม่ใช่ไฟล์ที่ควรเป็น จึงไม่ได้ใช้ ลองอีกครั้งภายหลัง"
+
+msgctxt "#67196"
+msgid "Calibrate your display with it in {0:s}"
+msgstr "ปรับเทียบจอของคุณด้วยเครื่องวัดได้ที่ {0:s}"
+
+msgctxt "#67197"
+msgid "Remove the codes of the meters"
+msgstr "ลบรหัสของเครื่องวัด"
+
+msgctxt "#67198"
+msgid "They are only on this computer, and can be downloaded again."
+msgstr "รหัสอยู่บนคอมพิวเตอร์เครื่องนี้เท่านั้น และดาวน์โหลดใหม่ได้"
+
+msgctxt "#67199"
+msgid "It takes longer than others, and its brightness is a little less exact."
+msgstr "ใช้เวลานานกว่ารุ่นอื่น และความสว่างแม่นยำน้อยกว่าเล็กน้อย"
+
+msgctxt "#67200"
+msgid "Light"
+msgstr "แสง"
+
+msgctxt "#67201"
+msgid "Waveform"
+msgstr "เวฟฟอร์ม"
+
+msgctxt "#67202"
+msgid "Colours"
+msgstr "สี"
+
+msgctxt "#67203"
+msgid "Film"
+msgstr "ภาพยนตร์"
+
+msgctxt "#67204"
+msgid "All"
+msgstr "ทั้งหมด"
+
+msgctxt "#67205"
+msgid "The light of this scene"
+msgstr "แสงของฉากนี้"
+
+msgctxt "#67206"
+msgid "The light, by areas"
+msgstr "แสงแยกตามพื้นที่"
+
+msgctxt "#67207"
+msgid "From left to right, as the picture. Higher is brighter."
+msgstr "จากซ้ายไปขวา ตามภาพ ยิ่งสูงยิ่งสว่าง"
+
+msgctxt "#67208"
+msgid "The colours of this scene"
+msgstr "สีของฉากนี้"
+
+msgctxt "#67209"
+msgid "The light of the whole film"
+msgstr "แสงของภาพยนตร์ทั้งเรื่อง"
+
+msgctxt "#67210"
+msgid "In the film"
+msgstr "ในภาพยนตร์"
+
+msgctxt "#67211"
+msgid "On your screen"
+msgstr "บนจอของคุณ"
+
+msgctxt "#67212"
+msgid "Brightest"
+msgstr "สว่างที่สุด"
+
+msgctxt "#67213"
+msgid "Average"
+msgstr "ค่าเฉลี่ย"
+
+msgctxt "#67214"
+msgid "Your screen reaches here"
+msgstr "จอของคุณไปได้ถึงตรงนี้"
+
+msgctxt "#67215"
+msgid "At the limit: {0} % of the picture"
+msgstr "ถึงขีดจำกัด: {0} % ของภาพ"
+
+msgctxt "#67216"
+msgid "{0} % loses detail"
+msgstr "{0} % เสียรายละเอียด"
+
+msgctxt "#67217"
+msgid "Hades lowers what is above {0}. The rest goes out as in the film."
+msgstr "Hades ลดส่วนที่สูงกว่า {0} ส่วนที่เหลือส่งออกตามในภาพยนตร์"
+
+msgctxt "#67218"
+msgid "It goes out as in the film."
+msgstr "ส่งออกตามในภาพยนตร์"
+
+msgctxt "#67219"
+msgid "Hades lowers all of the light."
+msgstr "Hades ลดแสงทั้งหมด"
+
+msgctxt "#67220"
+msgid "Hades raises all of the light."
+msgstr "Hades เพิ่มแสงทั้งหมด"
+
+msgctxt "#67221"
+msgid "Hades raises what is below {0}. The rest goes out as in the film."
+msgstr "Hades เพิ่มส่วนที่ต่ำกว่า {0} ส่วนที่เหลือส่งออกตามในภาพยนตร์"
+
+msgctxt "#67222"
+msgid "Hades lowers what is below {0}. The rest goes out as in the film."
+msgstr "Hades ลดส่วนที่ต่ำกว่า {0} ส่วนที่เหลือส่งออกตามในภาพยนตร์"
+
+msgctxt "#67223"
+msgid "Hades raises what is above {0}. The rest goes out as in the film."
+msgstr "Hades เพิ่มส่วนที่สูงกว่า {0} ส่วนที่เหลือส่งออกตามในภาพยนตร์"
+
+msgctxt "#67224"
+msgid "Hades raises some of the light and lowers some."
+msgstr "Hades เพิ่มแสงบางส่วนและลดบางส่วน"
+
+msgctxt "#67225"
+msgid "Dolby Vision: your TV adapts the light. This is the film, as it is sent to it."
+msgstr "Dolby Vision: ทีวีของคุณปรับแสงเอง นี่คือภาพยนตร์ตามที่ส่งไปให้"
+
+msgctxt "#67226"
+msgid "This is the light that goes out. That of the film cannot be measured in this video."
+msgstr "นี่คือแสงที่ส่งออก แสงของภาพยนตร์วัดในวิดีโอนี้ไม่ได้"
+
+msgctxt "#67227"
+msgid "The whole film, as far as you have seen it"
+msgstr "ภาพยนตร์ทั้งเรื่อง เท่าที่คุณดูไปแล้ว"
+
+msgctxt "#67228"
+msgid "not seen yet"
+msgstr "ยังไม่ได้ดู"
+
+msgctxt "#67229"
+msgid "Shadows {0} %  ·  Midtones {1} %  ·  Highlights {2} %"
+msgstr "เงา {0} %  ·  โทนกลาง {1} %  ·  ส่วนสว่าง {2} %"
+
+msgctxt "#67230"
+msgid "Shadows below {0}, highlights above {1}"
+msgstr "เงาต่ำกว่า {0} ส่วนสว่างสูงกว่า {1}"
+
+msgctxt "#67231"
+msgid "Each point is a colour of the picture. A screen can show those inside its triangle."
+msgstr "แต่ละจุดคือสีหนึ่งของภาพ หน้าจอแสดงสีที่อยู่ในสามเหลี่ยมของมันได้"
+
+msgctxt "#67232"
+msgid "Inside {0}: {1} %"
+msgstr "อยู่ใน {0}: {1} %"
+
+msgctxt "#67233"
+msgid "Left, right: view  ·  Up, down: size  ·  OK: mark the limits  ·  Back: close"
+msgstr "ซ้าย, ขวา: มุมมอง  ·  ขึ้น, ลง: ขนาด  ·  OK: ทำเครื่องหมายขีดจำกัด  ·  กลับ: ปิด"
+
+msgctxt "#67234"
+msgid "without the profile: {0}"
+msgstr "ไม่ใช้โปรไฟล์: {0}"
+
+msgctxt "#67235"
+msgid "It goes out as in the film. Your TV adapts by itself what is above {0}."
+msgstr "ส่งออกตามในภาพยนตร์ ส่วนที่สูงกว่า {0} ทีวีของคุณปรับเอง"
+
+msgctxt "#67236"
+msgid "95, 99 and 99.9 % of the picture below:"
+msgstr "95, 99 และ 99.9 % ของภาพต่ำกว่า:"
+
+msgctxt "#67237"
+msgid "Scene with L3 applied"
+msgstr "ฉากเมื่อใช้ L3 แล้ว"
+
+msgctxt "#67238"
+msgid "Red"
+msgstr "แดง"
+
+msgctxt "#67239"
+msgid "Green"
+msgstr "เขียว"
+
+msgctxt "#67240"
+msgid "Blue"
+msgstr "น้ำเงิน"
+
+msgctxt "#67241"
+msgid "Analyser: corner when small"
+msgstr "ตัววิเคราะห์: มุมเมื่อย่อเล็ก"
+
+msgctxt "#67242"
+msgid "Where the video analyser goes when it is small. The key \"down\" moves it to the next corner too."
+msgstr "ตำแหน่งของตัววิเคราะห์ภาพเมื่อย่อเล็ก ปุ่ม \"ลง\" ย้ายไปมุมถัดไปได้ด้วย"
+
+msgctxt "#67243"
+msgid "Analyser: scale of the light"
+msgstr "ตัววิเคราะห์: สเกลของแสง"
+
+msgctxt "#67244"
+msgid "How far the graphs of the video analyser go. As the scene: up to what the scene has, so that a dark one is seen large too; it grows at once and shrinks slowly. Always whole: up to 10,000 nits, to compare one scene with another. An SDR video always goes from 0 to 100 %."
+msgstr "กราฟของตัววิเคราะห์ภาพไปได้ถึงไหน ตามฉาก: ถึงค่าที่ฉากมี เพื่อให้เห็นฉากมืดขนาดใหญ่ด้วย ขยายทันทีและหดช้า ๆ เต็มเสมอ: ถึง 10,000 nit เพื่อเปรียบเทียบฉากกัน วิดีโอ SDR ไปจาก 0 ถึง 100 % เสมอ"
+
+msgctxt "#67245"
+msgid "As the scene"
+msgstr "ตามฉาก"
+
+msgctxt "#67246"
+msgid "Always whole"
+msgstr "เต็มเสมอ"
+
+msgctxt "#67247"
+msgid "100 % of your screen"
+msgstr "100 % ของจอคุณ"
+
+msgctxt "#67248"
+msgid "Sent to your TV"
+msgstr "ส่งไปยังทีวีของคุณ"
+
+msgctxt "#67249"
+msgid "Shows, over the video that plays, the light of the film and that of your screen: where each brightness goes, how it is spread over the picture, its colours and how the light of the whole film has been so far. Left and right change the view, up and down the size, OK marks where the picture is at a limit, and Back closes it. It is opened with Shift+V on a keyboard, with its button in the bar of the video in Estuary and LibreELEC Hades, or from the player information (key O), which offers it even with this off. It never changes the picture nor the Dolby Vision signal, and it stops by itself where it would cost frames. Closed, it does nothing."
+msgstr "แสดงแสงของภาพยนตร์และของจอคุณซ้อนบนวิดีโอที่กำลังเล่น: ความสว่างแต่ละระดับไปที่ไหน กระจายในภาพอย่างไร สีของภาพ และแสงของภาพยนตร์ทั้งเรื่องที่ผ่านมา ซ้ายและขวาเปลี่ยนมุมมอง ขึ้นและลงเปลี่ยนขนาด OK ทำเครื่องหมายส่วนของภาพที่ถึงขีดจำกัด และ กลับ ปิด เปิดได้ด้วย Shift+V บนแป้นพิมพ์ ด้วยปุ่มในแถบวิดีโอใน Estuary และ LibreELEC Hades หรือจากข้อมูลเครื่องเล่น (ปุ่ม O) ซึ่งเสนอให้แม้ตัวเลือกนี้ปิด ไม่เปลี่ยนภาพหรือสัญญาณ Dolby Vision เลย และหยุดเองเมื่อจะทำให้เฟรมตกหล่น เมื่อปิดจะไม่ทำอะไร"
+
+msgctxt "#67250"
+msgid "Hades lowers some of the light."
+msgstr "Hades ลดแสงบางส่วน"
+
+msgctxt "#67251"
+msgid "Hades raises some of the light."
+msgstr "Hades เพิ่มแสงบางส่วน"
+
+msgctxt "#67280"
+msgid "Measure your display with a colour meter, correct it with a 3D LUT or by hand, see test patterns, adjust films to your taste, and tell Hades the shape of your screen."
+msgstr "วัดจอด้วยเครื่องวัดสี แก้ด้วย 3D LUT หรือด้วยมือ ดูภาพทดสอบ ปรับภาพยนตร์ตามรสนิยม และบอก Hades ถึงรูปทรงของจอคุณ"
+
+msgctxt "#67281"
+msgid "What this meter corrects"
+msgstr "สิ่งที่เครื่องวัดนี้แก้ได้"
+
+msgctxt "#67282"
+msgid "It sees whether all the greys have the same tint, and how bright each one is: that is what it corrects. Which white and which colours your display has, it cannot say: the white hardly changes, and the colours stay as they are."
+msgstr "มองได้ว่าสีเทาทุกระดับมีโทนเดียวกันหรือไม่ และแต่ละระดับสว่างแค่ไหน: นั่นคือสิ่งที่แก้ได้ ส่วนจอของคุณมีสีขาวและสีอะไร เครื่องนี้บอกไม่ได้: สีขาวแทบไม่เปลี่ยน และสีอื่นคงเดิม"
+
+msgctxt "#67283"
+msgid "With a correction file (.ccmx) made for this meter and a display like yours, it corrects all of it. You can give it to Hades from its page in a browser."
+msgstr "หากมีไฟล์แก้ไข (.ccmx) ที่ทำสำหรับเครื่องวัดรุ่นนี้และจอแบบของคุณ จะแก้ได้ทั้งหมด คุณส่งไฟล์ให้ Hades จากหน้าของมันในเบราว์เซอร์ได้"
+
+msgctxt "#67284"
+msgid "It corrects greys and brightness, and takes longer than others."
+msgstr "แก้สีเทาและความสว่าง และใช้เวลานานกว่ารุ่นอื่น"
+
+msgctxt "#67285"
+msgid "Writes down the brightness and the black of your display. It corrects nothing."
+msgstr "บันทึกความสว่างและสีดำของจอคุณ ไม่แก้ไขอะไร"
+
+msgctxt "#67286"
+msgid "The greys take the tint of your display's white, and shadows and lights go where they should."
+msgstr "สีเทาจะใช้โทนของสีขาวของจอคุณ ส่วนเงาและส่วนสว่างจะอยู่ในที่ที่ควร"
+
+msgctxt "#67287"
+msgid "Against your display's own white. Its colours are not corrected."
+msgstr "เทียบกับสีขาวของจอคุณเอง สีอื่นของจอไม่ถูกแก้"
+
+msgctxt "#67288"
+msgid "That file does not go with this meter. Choose another one, or go on without it."
+msgstr "ไฟล์นั้นใช้กับเครื่องวัดนี้ไม่ได้ เลือกไฟล์อื่น หรือทำต่อโดยไม่ใช้"
+
+msgctxt "#67289"
+msgid "You can go on: two minutes, first with a black screen."
+msgstr "ทำต่อได้: สองนาที เริ่มด้วยจอดำ"
+
+msgctxt "#67401"
+msgid "Light of this scene"
+msgstr "แสงของฉากนี้"
+
+msgctxt "#67403"
+msgid "Dropped / skipped, in all"
+msgstr "ตกหล่น / ข้าม ทั้งหมด"
+
+msgctxt "#67404"
+msgid "See every value (L1 to L255, RPU)"
+msgstr "ดูค่าทั้งหมด (L1 ถึง L255, RPU)"
+
+msgctxt "#67407"
+msgid "Your sound"
+msgstr "เสียงของคุณ"
+
+msgctxt "#67408"
+msgid ", as far as it has played"
+msgstr ", เท่าที่เล่นไปแล้ว"
+
+msgctxt "#67409"
+msgid "Pictures lost"
+msgstr "ภาพที่สูญหาย"
+
+msgctxt "#67410"
+msgid "Ceiling"
+msgstr "เพดาน"
+
+msgctxt "#67411"
+msgid "equalizer"
+msgstr "อีควอไลเซอร์"
+
+msgctxt "#67412"
+msgid "room correction"
+msgstr "การแก้ไขเสียงของห้อง"
+
+msgctxt "#67413"
+msgid "speakers set by hand"
+msgstr "ลำโพงตั้งด้วยมือ"
+
+msgctxt "#67414"
+msgid "volume {0:s}"
+msgstr "ระดับเสียง {0:s}"
+
+msgctxt "#67415"
+msgid "centre {0:s}"
+msgstr "กลาง {0:s}"
+
+msgctxt "#67416"
+msgid "centre not at the track's level"
+msgstr "ลำโพงกลางไม่เท่าระดับของแทร็ก"
+
+msgctxt "#67417"
+msgid "compression {0:s}"
+msgstr "การบีบอัด {0:s}"
+
+msgctxt "#67418"
+msgid "LFE added at {0:s}"
+msgstr "เพิ่ม LFE ที่ {0:s}"
+
+msgctxt "#67419"
+msgid "stereo on every speaker"
+msgstr "สเตอริโอบนลำโพงทุกตัว"
+
+msgctxt "#67420"
+msgid "dialogue at 0 dB"
+msgstr "บทสนทนาที่ 0 dB"
+
+msgctxt "#67421"
+msgid "sound {0:s} s later"
+msgstr "เสียงช้ากว่า {0:s} วินาที"
+
+msgctxt "#67422"
+msgid "sound {0:s} s earlier"
+msgstr "เสียงเร็วกว่า {0:s} วินาที"
+
+msgctxt "#67423"
+msgid "Draws the light of a Dolby Vision film on the Dolby Vision page of the player information (key O): the brightest frame and the average light of each moment, from the metadata of every frame. A film on a disk of this device is drawn whole: it is read once in the background, at the lowest priority and at a bounded rate, and the result is kept for the next time. One from your network or from the internet is drawn as it plays, and nothing more is read for it."
+msgstr "วาดแสงของภาพยนตร์ Dolby Vision บนหน้า Dolby Vision ของข้อมูลเครื่องเล่น (ปุ่ม O): เฟรมที่สว่างที่สุดและแสงเฉลี่ยของแต่ละช่วง จากเมทาดาทาของทุกเฟรม ภาพยนตร์บนดิสก์ของอุปกรณ์นี้จะวาดทั้งเรื่อง: อ่านครั้งเดียวเบื้องหลัง ด้วยลำดับความสำคัญต่ำสุดและอัตราจำกัด และเก็บผลไว้สำหรับครั้งต่อไป ภาพยนตร์จากเครือข่ายหรืออินเทอร์เน็ตจะวาดตามที่เล่น และไม่อ่านอะไรเพิ่ม"

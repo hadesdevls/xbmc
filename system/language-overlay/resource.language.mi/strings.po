@@ -1819,6 +1819,18 @@ msgctxt "#13483"
 msgid "8 bit"
 msgstr "8 bit"
 
+msgctxt "#13484"
+msgid "Choose playlist ..."
+msgstr "Kōwhiria te rārangipāho ..."
+
+msgctxt "#13485"
+msgid "and Save"
+msgstr "me te Tiaki"
+
+msgctxt "#13486"
+msgid "and Play"
+msgstr "me te Purei"
+
 msgctxt "#13506"
 msgid "Low (fast)"
 msgstr "Hakahaka (tere)"
@@ -9687,6 +9699,34 @@ msgctxt "#40051"
 msgid "This playlist is still in use by another movie version and could not be reassigned."
 msgstr "E whakamahia tonutia ana tēnei rārangipāho e tētahi atu putanga kiriata, ā, kāore i taea te tohatoha anō."
 
+msgctxt "#40052"
+msgid "Assign a playlist to this extra?"
+msgstr "Tautapa rārangipāho ki tēnei mea taapiri?"
+
+msgctxt "#40053"
+msgid "Add an extra from this disc?"
+msgstr "Tāpirihia tētahi mea taapiri mai i tēnei kōpae?"
+
+msgctxt "#40054"
+msgid "Choose a playlist from this disc?"
+msgstr "Kōwhiria tētahi rārangipāho mai i tēnei kōpae?"
+
+msgctxt "#40055"
+msgid "This playlist already belongs to this movie."
+msgstr "Nō tēnei kiriata kē tēnei rārangipāho."
+
+msgctxt "#40056"
+msgid "The selected playlist is already assigned to another extra. Reassign it?"
+msgstr "Kua tautapatia kētia te rārangipāho kua tīpakohia ki tētahi atu mea taapiri. Tautapa anō?"
+
+msgctxt "#40057"
+msgid "Manage extras"
+msgstr "Whakahaere ngā mea taapiri"
+
+msgctxt "#40058"
+msgid "Add another extra from this disc?"
+msgstr "Tāpirihia anō tētahi mea taapiri mai i tēnei kōpae?"
+
 msgctxt "#40202"
 msgid "Ignore different video versions on scan"
 msgstr "Waihotia ngā putanga ataata rerekē i te matawai"
@@ -9874,6 +9914,78 @@ msgstr "Putanga Huritau 40"
 msgctxt "#40436"
 msgid "50th Anniversary Edition"
 msgstr "Putanga Huritau 50"
+
+msgctxt "#40500"
+msgid "Deleted scenes"
+msgstr "Ngā whakaaturanga kua mukua"
+
+msgctxt "#40501"
+msgid "Music videos"
+msgstr "Ngā ataata puoro"
+
+msgctxt "#40502"
+msgid "Sing-alongs"
+msgstr "Ngā waiata tahi"
+
+msgctxt "#40503"
+msgid "Trailers"
+msgstr "Ngā whakataki"
+
+msgctxt "#40504"
+msgid "Commercials"
+msgstr "Ngā pānui hokohoko"
+
+msgctxt "#40505"
+msgid "Promos"
+msgstr "Ngā whakatairanga"
+
+msgctxt "#40506"
+msgid "Behind the scenes"
+msgstr "Kei muri i ngā whakaaturanga"
+
+msgctxt "#40507"
+msgid "Cast"
+msgstr "Ngā kaiwhakaari"
+
+msgctxt "#40508"
+msgid "Play all"
+msgstr "Pureihia te katoa"
+
+msgctxt "#40700"
+msgid "Deleted scene: {0:s}"
+msgstr "Whakaaturanga kua mukua: {0:s}"
+
+msgctxt "#40701"
+msgid "Music video: {0:s}"
+msgstr "Ataata puoro: {0:s}"
+
+msgctxt "#40702"
+msgid "Sing-along: {0:s}"
+msgstr "Waiata tahi: {0:s}"
+
+msgctxt "#40703"
+msgid "Trailer: {0:s}"
+msgstr "Whakataki: {0:s}"
+
+msgctxt "#40704"
+msgid "Commercial: {0:s}"
+msgstr "Pānui hokohoko: {0:s}"
+
+msgctxt "#40705"
+msgid "Promo: {0:s}"
+msgstr "Whakatairanga: {0:s}"
+
+msgctxt "#40706"
+msgid "Behind the scenes: {0:s}"
+msgstr "Kei muri i ngā whakaaturanga: {0:s}"
+
+msgctxt "#40707"
+msgid "Cast: {0:s}"
+msgstr "Kaiwhakaari: {0:s}"
+
+msgctxt "#40708"
+msgid "{0:s} (play all)"
+msgstr "{0:s} (pureihia te katoa)"
 
 msgctxt "#40801"
 msgid "Confirm file deletion"
@@ -10103,6 +10215,106 @@ msgctxt "#65938"
 msgid "The video is as it was before."
 msgstr "Kei te rite te ataata ki mua."
 
+msgctxt "#66000"
+msgid "Show on Home"
+msgstr "Whakaatu ki te Kāinga"
+
+msgctxt "#66001"
+msgid "Remove from Home"
+msgstr "Tangohia i te Kāinga"
+
+msgctxt "#66002"
+msgid "Use in Hades search"
+msgstr "Whakamahia i te rapu Hades"
+
+msgctxt "#66003"
+msgid "Stop using in Hades search"
+msgstr "Kāti te whakamahi i te rapu Hades"
+
+msgctxt "#66004"
+msgid "Use this folder"
+msgstr "Whakamahia tēnei kōpaki"
+
+msgctxt "#66005"
+msgid "Show a folder of an add-on on Home"
+msgstr "Whakaatuhia he kōpaki o tētahi tāpiri-ake ki te Kāinga"
+
+msgctxt "#66006"
+msgid "Use an add-on in Hades search"
+msgstr "Whakamahia he tāpiri-ake i te rapu Hades"
+
+msgctxt "#66007"
+msgid "Row of titles"
+msgstr "Rārangi taitara"
+
+msgctxt "#66008"
+msgid "Shortcut"
+msgstr "Pokatata"
+
+msgctxt "#66009"
+msgid "The add-on is taking longer than usual"
+msgstr "He roa ake te tāpiri-ake i te wā noa"
+
+msgctxt "#66010"
+msgid "The add-on did not answer"
+msgstr "Kāore te tāpiri-ake i whakautu"
+
+msgctxt "#66011"
+msgid "There is nothing here now"
+msgstr "Kāore he mea i konei ināianei"
+
+msgctxt "#66012"
+msgid "Removed"
+msgstr "Kua tangohia"
+
+msgctxt "#66013"
+msgid "Search in the add-on"
+msgstr "Rapua i te tāpiri-ake"
+
+msgctxt "#66014"
+msgid "See all"
+msgstr "Tirohia te katoa"
+
+msgctxt "#66015"
+msgid "Try again"
+msgstr "Whakamātau anō"
+
+msgctxt "#66016"
+msgid "The first search opens in the add-on. The next ones show their results here."
+msgstr "Ka huakina te rapu tuatahi i te tāpiri-ake. Ka whakaatuhia ā muri ake ōna hua ki konei."
+
+msgctxt "#66017"
+msgid "This folder has no search box. It only opens."
+msgstr "Kāore he pouaka rapu o tēnei kōpaki. Ka tuwhera noa."
+
+msgctxt "#66018"
+msgid "This folder asks what to search. Add it to Hades search instead."
+msgstr "Ka pātai tēnei kōpaki he aha te rapu. Tāpirihia kē ki te rapu Hades."
+
+msgctxt "#66019"
+msgid "Choose the entry that asks what to search"
+msgstr "Kōwhiria te tāurunga e pātai ana he aha te rapu"
+
+msgctxt "#66020"
+msgid "It could not be saved"
+msgstr "Kāore i taea te tiaki"
+
+msgctxt "#66021"
+msgid "Added to Home"
+msgstr "Kua tāpiria ki te Kāinga"
+
+msgctxt "#66022"
+msgid "Added to Hades search"
+msgstr "Kua tāpiria ki te rapu Hades"
+
+msgctxt "#66050"
+msgid "Play the clip of moving photos"
+msgstr "Pureihia te kiripiti o ngā whakaahua neke"
+
+msgctxt "#66051"
+msgid "Many phones save a clip of a few seconds with a photo (Live Photo, Motion Photo). When you look at your photos one by one, the clip plays once, with its sound. A slideshow shows the photo only. When disabled, the clip never plays, and the video of a Live Photo is listed beside its photo."
+msgstr "He maha ngā waea ka tiaki i tētahi kiripiti hēkona torutoru me te whakaahua (Live Photo, Motion Photo). Ina tirohia takitahitia ō whakaahua, ka purei kotahi te kiripiti me tōna oro. Ko te whakaahua anake ka whakaatuhia e te whakaaturanga kiriata. Mēnā kua monokia, e kore rawa te kiripiti e purei, ā, ka rārangihia te ataata o tētahi Live Photo ki te taha o tōna whakaahua."
+
 msgctxt "#66100"
 msgid "This device"
 msgstr "Tēnei pūrere"
@@ -10189,7 +10401,7 @@ msgstr "Kua hono anō te oro me te whakaahua"
 
 msgctxt "#66124"
 msgid "Enhancement layer briefly missing"
-msgstr "I ngaro te paparanga whakapai mō te wā poto"
+msgstr "I ngaro poto te paparanga whakapai"
 
 msgctxt "#66128"
 msgid "Line over the video"
@@ -10383,6 +10595,3006 @@ msgctxt "#66262"
 msgid "Which system? Hades stays in {0} s"
 msgstr "Ko tēhea pūnaha? Ka noho a Hades i roto i te {0} hēk"
 
+msgctxt "#66300"
+msgid "Hades in your browser"
+msgstr "Hades i tō pūtirotiro"
+
+msgctxt "#66301"
+msgid "Controls this TV from a phone, a tablet or a computer with its browser, without installing anything. Nobody gets in until you let them in here. While it is on, this system answers on port 8420 of your home network; while it is off, nothing does. With the firewall set to Public, no phone can reach it."
+msgstr "Ka whakahaere i tēnei TV mai i tētahi waea, pātopa, rorohiko rānei mā tōna pūtirotiro, me te kore e tāuta mea. Kāore tētahi e uru kia tukua rā anō e koe i konei. I a ia e kā ana, ka whakautu tēnei pūnaha i te tauranga 8420 o tō whatunga kāinga; i a ia e weto ana, kāore he mea e whakautu. Mēnā kua tautuhia te pakitara ahi ki Tūmatanui, kāore tētahi waea e tae mai."
+
+msgctxt "#66302"
+msgid "Let a phone in"
+msgstr "Tukua he waea kia uru"
+
+msgctxt "#66303"
+msgid "Shows a code for the phone's camera, and then asks here what that phone may do. You can take the permission away at any time."
+msgstr "Ka whakaatu i tētahi waehere mā te kāmera o te waea, kātahi ka pātai i konei he aha ka taea e taua waea. Ka taea e koe te tango i te whakaaetanga i ngā wā katoa."
+
+msgctxt "#66304"
+msgid "Phones that can control this TV"
+msgstr "Ngā waea ka taea te whakahaere i tēnei TV"
+
+msgctxt "#66305"
+msgid "What each phone may do, its name and when it was last used. One that you remove can do nothing from that moment."
+msgstr "He aha ka taea e ia waea, tōna ingoa, me te wā i whakamahia whakamutungatia. Ko tētahi ka tangohia e koe, kāore e taea e ia tētahi mea mai i taua wā."
+
+msgctxt "#66306"
+msgid "Hades in your browser could not be turned on"
+msgstr "Kāore i taea te whakakā i a Hades i tō pūtirotiro"
+
+msgctxt "#66307"
+msgid "The part of the system that answers phones did not start. Restart the system and try again; the log of Kodi says why."
+msgstr "Kāore te wāhanga o te pūnaha e whakautu ana ki ngā waea i tīmata. Tīmata anō i te pūnaha, ka whakamātau anō; kei te rangitaki o Kodi te take."
+
+msgctxt "#66308"
+msgid "Point the camera of your phone at the code"
+msgstr "Aronuitia te kāmera o tō waea ki te waehere"
+
+msgctxt "#66309"
+msgid "Or write this address in its browser:"
+msgstr "Tuhia rānei tēnei wāhitau ki tōna pūtirotiro:"
+
+msgctxt "#66310"
+msgid "Time left:"
+msgstr "Te wā e toe ana:"
+
+msgctxt "#66311"
+msgid "This PC has no network. Connect it to the one of your phone first."
+msgstr "Kāore he whatunga o tēnei PC. Honoa tuatahitia ki te whatunga o tō waea."
+
+msgctxt "#66312"
+msgid "Guest"
+msgstr "Manuhiri"
+
+msgctxt "#66313"
+msgid "Remote control"
+msgstr "Mana mamao"
+
+msgctxt "#66314"
+msgid "Picture and sound"
+msgstr "Pikitia me te oro"
+
+msgctxt "#66315"
+msgid "Administer"
+msgstr "Whakahaere"
+
+msgctxt "#66316"
+msgid "Only for today. Sees what is playing, pauses it, changes the volume and proposes a film."
+msgstr "Mō tēnei rā anake. Ka kite i te mea e purei ana, ka okioki, ka huri i te rōrahi, ka tūtohu kiriata."
+
+msgctxt "#66317"
+msgid "Uses the whole TV: moves around it, plays, searches and writes. It does not get into the settings or set up add-ons."
+msgstr "Ka whakamahi i te TV katoa: ka neke haere, ka purei, ka rapu, ka tuhi. Kāore e uru ki ngā tautuhinga, ki te whakarite tāpiri-ake rānei."
+
+msgctxt "#66318"
+msgid "The same as the remote control, and it also adjusts the picture and the sound."
+msgstr "He ōrite ki te mana mamao, ā, ka whakatika hoki i te pikitia me te oro."
+
+msgctxt "#66319"
+msgid "All of it, and also the settings, the add-ons and the files. Only for your own phone."
+msgstr "Te katoa, me ngā tautuhinga, ngā tāpiri-ake me ngā kōnae hoki. Mō tō ake waea anake."
+
+msgctxt "#66320"
+msgid "{0:s} wants to control this TV"
+msgstr "Kei te hiahia a {0:s} ki te whakahaere i tēnei TV"
+
+msgctxt "#66321"
+msgid "A phone"
+msgstr "He waea"
+
+msgctxt "#66322"
+msgid "The phone has to show this same number. If it does not, say no."
+msgstr "Me whakaatu te waea i taua tau tonu. Mēnā kāore, kīia atu he kāo."
+
+msgctxt "#66323"
+msgid "No, do not let it in"
+msgstr "Kāo, kaua e tukua kia uru"
+
+msgctxt "#66324"
+msgid "{0:s} can now control this TV"
+msgstr "Ka taea ināianei e {0:s} te whakahaere i tēnei TV"
+
+msgctxt "#66325"
+msgid "To change what it may do, or to take it away: Settings > Services > Control > Phones that can control this TV"
+msgstr "Hei panoni i ngā mea ka taea e ia, hei tango rānei: Whakatūringi > Ratonga > Mana > Ngā waea ka taea te whakahaere i tēnei TV"
+
+msgctxt "#66326"
+msgid "No phone got in: the time ran out, or the phone went away"
+msgstr "Kāore he waea i uru: kua pau te wā, kua ngaro atu rānei te waea"
+
+msgctxt "#66327"
+msgid "Another code"
+msgstr "Tētahi atu waehere"
+
+msgctxt "#66328"
+msgid "This phone wrote the address instead of reading the code: compare the number well."
+msgstr "I tuhi tēnei waea i te wāhitau, kāore i pānui i te waehere: āta whakatairitea te tau."
+
+msgctxt "#66329"
+msgid "No phone can control this TV yet"
+msgstr "Kāore anō he waea ka taea te whakahaere i tēnei TV"
+
+msgctxt "#66330"
+msgid "What it may do"
+msgstr "He aha ka taea e ia"
+
+msgctxt "#66332"
+msgid "Remove this phone"
+msgstr "Tangohia tēnei waea"
+
+msgctxt "#66333"
+msgid "Remove all of them"
+msgstr "Tangohia rātou katoa"
+
+msgctxt "#66334"
+msgid "last used {0:s}"
+msgstr "whakamahia whakamutunga {0:s}"
+
+msgctxt "#66336"
+msgid "until {0:s}"
+msgstr "tae noa ki {0:s}"
+
+msgctxt "#66337"
+msgid "It can do nothing until you let it in again"
+msgstr "Kāore e taea e ia tētahi mea kia tukua anōtia e koe"
+
+msgctxt "#66338"
+msgid "None of them will be able to control this TV until you let them in again."
+msgstr "Kāore tētahi o rātou e taea te whakahaere i tēnei TV kia tukua anōtia e koe."
+
+msgctxt "#66339"
+msgid "Nothing changes, and that phone cannot do anything."
+msgstr "Kāore he mea e panoni, ā, kāore e taea e taua waea tētahi mea."
+
+msgctxt "#66340"
+msgid "This phone may not install or set up add-ons"
+msgstr "Kāore e whakaaetia tēnei waea ki te tāuta, ki te whakarite rānei i ngā tāpiri-ake"
+
+msgctxt "#66341"
+msgid "That permission can only be given on the TV, with its remote control"
+msgstr "Ka taea anake taua whakaaetanga te tuku i te TV, mā tōna mana mamao"
+
+msgctxt "#66342"
+msgid "Does the picture look right?"
+msgstr "He tika te āhua o te pikitia?"
+
+msgctxt "#66343"
+msgid "If nobody says so in 15 seconds, it goes back to how it was."
+msgstr "Mēnā kāore tētahi e kī pērā i roto i te 15 hēkona, ka hoki ki te āhua o mua."
+
+msgctxt "#66344"
+msgid "It looks right"
+msgstr "He tika te āhua"
+
+msgctxt "#66345"
+msgid "Go back"
+msgstr "Hoki atu"
+
+msgctxt "#66346"
+msgid "The PC goes to sleep in a minute. To keep watching, press any key of the remote control."
+msgstr "Ka moe te PC hei te meneti kotahi. Hei haere tonu i te mātakitaki, pēhia tētahi pātene o te mana mamao."
+
+msgctxt "#66347"
+msgid "It stays on"
+msgstr "Ka noho tonu kā"
+
+msgctxt "#66348"
+msgid "Continue watching"
+msgstr "Haere tonu te mātakitaki"
+
+msgctxt "#66349"
+msgid "{0:s} proposes"
+msgstr "E tūtohu ana a {0:s}"
+
+msgctxt "#66350"
+msgid "Being tried from Hades in your browser"
+msgstr "E whakamātauria ana mai i a Hades i tō pūtirotiro"
+
+msgctxt "#66351"
+msgid "{1:s} asks that {0:s} may administer this TV: the settings, the add-ons and the files too. Do you allow it?"
+msgstr "E tono ana a {1:s} kia whakahaere a {0:s} i tēnei TV: ngā tautuhinga, ngā tāpiri-ake me ngā kōnae hoki. Ka whakaae koe?"
+
+msgctxt "#66352"
+msgid "{0:s} asks to install LibreELEC Hades {1:s}. It is downloaded, and then the PC restarts. Install it now?"
+msgstr "E tono ana a {0:s} ki te tāuta i LibreELEC Hades {1:s}. Ka tikiakehia, kātahi ka tīmata anō te PC. Tāutahia ināianei?"
+
+msgctxt "#66353"
+msgid "{0:s} asks for a key for home automation, {1:s}. Whoever has it can do the few things chosen on that phone, and nothing else. Do you allow it?"
+msgstr "E tono ana a {0:s} mō tētahi kī mō te whakaaunoa kāinga, ko {1:s}. Ko te tangata kei a ia ka taea ngā mea torutoru kua kōwhiria i taua waea, ā, kāore he atu. Ka whakaae koe?"
+
+msgctxt "#66354"
+msgid "{0:s} is on"
+msgstr "Kua kā a {0:s}"
+
+msgctxt "#66355"
+msgid "A key for home automation"
+msgstr "He kī mō te whakaaunoa kāinga"
+
+msgctxt "#66356"
+msgid "Remove {0:s}? What uses it will not be able to do anything on this TV."
+msgstr "Tangohia {0:s}? Ko ngā mea e whakamahi ana i a ia e kore e taea tētahi mea i tēnei TV."
+
+msgctxt "#66357"
+msgid "They can do nothing until you let them in again"
+msgstr "Kāore e taea e rātou tētahi mea kia tukua anōtia e koe"
+
+msgctxt "#66358"
+msgid "Picture mode"
+msgstr "Aratau pikitia"
+
+msgctxt "#66359"
+msgid "Light output"
+msgstr "Huaputa rama"
+
+msgctxt "#66360"
+msgid "Laser power, by number"
+msgstr "Te kaha o te laser, mā te tau"
+
+msgctxt "#66361"
+msgid "Dynamic light control"
+msgstr "Mana rama hihiri"
+
+msgctxt "#66362"
+msgid "Automatic aperture"
+msgstr "Puare aunoa"
+
+msgctxt "#66363"
+msgid "Deep Black"
+msgstr "Deep Black"
+
+msgctxt "#66364"
+msgid "Clear Black"
+msgstr "Clear Black"
+
+msgctxt "#66365"
+msgid "Gamma"
+msgstr "Gamma"
+
+msgctxt "#66366"
+msgid "Gamma correction"
+msgstr "Whakatikatika gamma"
+
+msgctxt "#66367"
+msgid "Colour temperature"
+msgstr "Pāmahana tae"
+
+msgctxt "#66368"
+msgid "Colour profile"
+msgstr "Kōtaha tae"
+
+msgctxt "#66369"
+msgid "HDR level"
+msgstr "Taumata HDR"
+
+msgctxt "#66370"
+msgid "HDR processing"
+msgstr "Tukatuka HDR"
+
+msgctxt "#66371"
+msgid "Type of content"
+msgstr "Momo ihirangi"
+
+msgctxt "#66372"
+msgid "Auto Tone Mapping"
+msgstr "Auto Tone Mapping"
+
+msgctxt "#66373"
+msgid "Theater Optimizer"
+msgstr "Theater Optimizer"
+
+msgctxt "#66374"
+msgid "Theater Optimizer, level"
+msgstr "Theater Optimizer, taumata"
+
+msgctxt "#66375"
+msgid "e-shift (more pixels)"
+msgstr "e-shift (he maha ake ngā pika)"
+
+msgctxt "#66376"
+msgid "Graphic Mode"
+msgstr "Graphic Mode"
+
+msgctxt "#66377"
+msgid "Clear Motion Drive"
+msgstr "Clear Motion Drive"
+
+msgctxt "#66378"
+msgid "Low latency"
+msgstr "Tōmuri iti"
+
+msgctxt "#66379"
+msgid "Input level"
+msgstr "Taumata whakauru"
+
+msgctxt "#66380"
+msgid "Mask the edges"
+msgstr "Hīpokina ngā tapa"
+
+msgctxt "#66381"
+msgid "Anamorphic mode"
+msgstr "Aratau anamorphic"
+
+msgctxt "#66382"
+msgid "Lens lock"
+msgstr "Raka arotahi"
+
+msgctxt "#66383"
+msgid "Lens test pattern"
+msgstr "Tauira whakamātau arotahi"
+
+msgctxt "#66384"
+msgid "Hours of its light"
+msgstr "Ngā haora o tōna rama"
+
+msgctxt "#66385"
+msgid "Position of the aperture"
+msgstr "Tūnga o te puare"
+
+msgctxt "#66386"
+msgid "On"
+msgstr "Kā"
+
+msgctxt "#66387"
+msgid "Low"
+msgstr "Iti"
+
+msgctxt "#66388"
+msgid "Medium"
+msgstr "Waenga"
+
+msgctxt "#66389"
+msgid "High"
+msgstr "Teitei"
+
+msgctxt "#66390"
+msgid "Normal"
+msgstr "Noa"
+
+msgctxt "#66391"
+msgid "Automatic"
+msgstr "Aunoa"
+
+msgctxt "#66392"
+msgid "Balanced"
+msgstr "Taurite"
+
+msgctxt "#66393"
+msgid "Standard"
+msgstr "Paerewa"
+
+msgctxt "#66394"
+msgid "Fixed"
+msgstr "Pumau"
+
+msgctxt "#66395"
+msgid "Frame by frame"
+msgstr "Ia anga, ia anga"
+
+msgctxt "#66396"
+msgid "Scene by scene"
+msgstr "Ia whakaaturanga"
+
+msgctxt "#66397"
+msgid "Menus"
+msgstr "Ngā tahua"
+
+msgctxt "#66398"
+msgid "This projector does not have that."
+msgstr "Kāore tēnā i tēnei pirihimana."
+
+msgctxt "#66399"
+msgid "The lens is locked here. Unlock it first."
+msgstr "Kua rakaina te arotahi i konei. Wetekina te raka i te tuatahi."
+
+msgctxt "#66400"
+msgid "The projector is off."
+msgstr "Kua weto te pirihimana."
+
+msgctxt "#66401"
+msgid "The projector is warming up or cooling down. It takes this once it is done."
+msgstr "Kei te whakamahana, kei te whakamātaotao rānei te pirihimana. Ka tango i tēnei ina oti."
+
+msgctxt "#66402"
+msgid "The projector is still busy with what you asked before."
+msgstr "Kei te mahi tonu te pirihimana i te mea i tonoa e koe i mua."
+
+msgctxt "#66403"
+msgid "The projector did not take it. It may not be available with this picture mode, or somebody has its menu open."
+msgstr "Kāore te pirihimana i tango. Tērā pea kāore e wātea me tēnei aratau pikitia, kei te tuwhera rānei tōna tahua i tētahi tangata."
+
+msgctxt "#66404"
+msgid "The projector did not answer."
+msgstr "Kāore te pirihimana i whakautu."
+
+msgctxt "#66405"
+msgid "Projector controls"
+msgstr "Ngā mana pirihimana"
+
+msgctxt "#66406"
+msgid "Its light, aperture, gamma, colour, lens memories, the hours of its light and the signal that it says it receives, and which of these settings go with each kind of film. Only what your projector answers to is shown. These change the projector itself, not the picture of Hades."
+msgstr "Tōna rama, puare, gamma, tae, mahara arotahi, ngā haora o tōna rama me te tohu e kī ana ia kei te riro mai, me te mea ko ēhea o ēnei tautuhinga e haere ana me ia momo kiriata. Ko ngā mea anake e whakautu ana tō pirihimana ka whakaatuhia. Ka panoni ēnei i te pirihimana tonu, kaua i te pikitia o Hades."
+
+msgctxt "#66407"
+msgid "By kind of film"
+msgstr "Mā te momo kiriata"
+
+msgctxt "#66408"
+msgid "Leave it as it is"
+msgstr "Waihotia pēnei tonu"
+
+msgctxt "#66409"
+msgid "Lens memories"
+msgstr "Ngā mahara arotahi"
+
+msgctxt "#66410"
+msgid "Turn on the projector"
+msgstr "Whakakāhia te pirihimana"
+
+msgctxt "#66411"
+msgid "Turn off the projector"
+msgstr "Whakawetoa te pirihimana"
+
+msgctxt "#66412"
+msgid "Turn it off now? It cools down for a while, and can be turned on again once it has."
+msgstr "Whakawetoa ināianei? Ka whakamātaotao mō tētahi wā, ā, ka taea te whakakā anō ina oti."
+
+msgctxt "#66413"
+msgid "Asking the projector..."
+msgstr "E pātai ana ki te pirihimana..."
+
+msgctxt "#66414"
+msgid "Signal it receives"
+msgstr "Tohu e riro mai ana"
+
+msgctxt "#66415"
+msgid "Turn off the projector too? Hades did not turn it on. It stays on if you say nothing."
+msgstr "Whakawetoa hoki te pirihimana? Ehara nā Hades i whakakā. Ka noho kā mēnā kāore koe e kī kupu."
+
+msgctxt "#66416"
+msgid "{0} h"
+msgstr "{0} h"
+
+msgctxt "#66417"
+msgid "Its light has {0} hours."
+msgstr "Kua {0} ngā haora o tōna rama."
+
+msgctxt "#66418"
+msgid "Its light has {0} hours, close to the {1} that you entered."
+msgstr "Kua {0} ngā haora o tōna rama, e tata ana ki te {1} i tāurua e koe."
+
+msgctxt "#66419"
+msgid "Its light has {0} hours: it has reached the {1} that you entered."
+msgstr "Kua {0} ngā haora o tōna rama: kua tae ki te {1} i tāurua e koe."
+
+msgctxt "#66420"
+msgid "Turn it on with the PC"
+msgstr "Whakakāhia tahi me te PC"
+
+msgctxt "#66421"
+msgid "Turns on the projector when Hades starts, or wakes from sleep. One that is on already is left as it is. The projector must answer to the network in standby: many have a setting for it."
+msgstr "Ka whakakā i te pirihimana ina tīmata a Hades, ina oho mai rānei i te moe. Ko tētahi kua kā kē ka waiho pērā. Me whakautu te pirihimana ki te whatunga i a ia e tatari ana: he tautuhinga mō tērā kei te maha."
+
+msgctxt "#66422"
+msgid "Turn it off with the PC"
+msgstr "Whakawetoa tahi me te PC"
+
+msgctxt "#66423"
+msgid "Turns off the projector when you turn off the PC from Hades, or put it to sleep; not when you restart it. If it was not Hades that turned the projector on, it asks at the TV first, and without an answer the projector stays on. The PC waits some seconds for it, and turns off anyway."
+msgstr "Ka whakawetoa i te pirihimana ina whakawetoa e koe te PC mai i a Hades, ina whakamoea rānei; kāore ina tīmata anō. Mēnā ehara nā Hades i whakakā te pirihimana, ka pātai tuatahi ki te TV, ā, kāore he whakautu ka noho kā te pirihimana. Ka tatari te PC mō ētahi hēkona, kātahi ka weto ahakoa te aha."
+
+msgctxt "#66424"
+msgid "Notices of the hours of its light"
+msgstr "Ngā pānui mō ngā haora o tōna rama"
+
+msgctxt "#66425"
+msgid "Asks the projector for the hours of its lamp or laser now and then, while no video plays, and says so every 500 hours, and near the limit below if you write one."
+msgstr "Ka pātai ki te pirihimana mō ngā haora o tōna rama, o tōna laser rānei i ētahi wā, i te wā kāore he ataata e purei ana, ā, ka kī i ia 500 haora, me te tata atu ki te tepe i raro nei mēnā ka tuhia e koe tētahi."
+
+msgctxt "#66426"
+msgid "Limit of hours"
+msgstr "Tepe o ngā haora"
+
+msgctxt "#66427"
+msgid "The hours at which you want to be told that it is time for a new lamp, as the manual of your projector says. Hades does not know them: enter them here. It tells you 100 hours before, and again when it gets there."
+msgstr "Ko ngā haora e hiahia ana koe kia kīia kua tae ki te wā mō tētahi rama hou, ki tā te pukapuka ārahi o tō pirihimana. Kāore a Hades e mōhio: tāurua ki konei. Ka kī atu ki a koe 100 haora i mua, ā, ka kī anō ina tae."
+
+msgctxt "#66428"
+msgid "{0} projector: {1}"
+msgstr "Pirihimana {0}: {1}"
+
+msgctxt "#66429"
+msgid "It does not say"
+msgstr "Kāore e kī ana"
+
+msgctxt "#66430"
+msgid "{0} (not with this picture mode)"
+msgstr "{0} (kāore me tēnei aratau pikitia)"
+
+msgctxt "#66431"
+msgid "Light"
+msgstr "Rama"
+
+msgctxt "#66432"
+msgid "Picture"
+msgstr "Pikitia"
+
+msgctxt "#66433"
+msgid "Lens"
+msgstr "Arotahi"
+
+msgctxt "#66434"
+msgid "On and off"
+msgstr "Kā me te weto"
+
+msgctxt "#66435"
+msgid "Change it with the shape of the film"
+msgstr "Panonihia me te āhua o te kiriata"
+
+msgctxt "#66436"
+msgid "Hades sets the lens memory that you chose for each shape in Settings > System > Projector."
+msgstr "Ka tautuhi a Hades i te mahara arotahi i kōwhiria e koe mō ia āhua i Whakatūringi > Pūnaha > Pirihimana."
+
+msgctxt "#66437"
+msgid "Move it by hand"
+msgstr "Nekehia ā-ringa"
+
+msgctxt "#66438"
+msgid "Locked until you turn this on, so that nobody moves the lens by accident. It locks itself again two minutes after the last step."
+msgstr "Kua rakaina kia whakakāhia rā anō e koe tēnei, kia kaua ai tētahi e neke pōhēhē i te arotahi. Ka raka anō i a ia rua meneti i muri i te takahanga whakamutunga."
+
+msgctxt "#66439"
+msgid "A film is playing, and the picture will move on the screen. Your lens memories stay as they are until you save them in the projector. Unlock the lens?"
+msgstr "Kei te purei tētahi kiriata, ā, ka neke te pikitia i runga i te mata. Ka noho pērā ō mahara arotahi kia tiakina rā anō e koe ki te pirihimana. Wetekina te raka o te arotahi?"
+
+msgctxt "#66440"
+msgid "Focus"
+msgstr "Arotahi mata"
+
+msgctxt "#66441"
+msgid "Nearer or farther"
+msgstr "Tata atu, tawhiti atu rānei"
+
+msgctxt "#66442"
+msgid "Size of the picture"
+msgstr "Rahi o te pikitia"
+
+msgctxt "#66443"
+msgid "Smaller or larger"
+msgstr "Iti ake, nui ake rānei"
+
+msgctxt "#66444"
+msgid "Vertical position"
+msgstr "Tūnga poutū"
+
+msgctxt "#66445"
+msgid "Down or up"
+msgstr "Raro, runga rānei"
+
+msgctxt "#66446"
+msgid "Horizontal position"
+msgstr "Tūnga whakapae"
+
+msgctxt "#66447"
+msgid "Left or right"
+msgstr "Mauī, matau rānei"
+
+msgctxt "#66448"
+msgid "Left and right move the lens one step at once. Hold the button and it goes on."
+msgstr "Ka neke te mauī me te matau i te arotahi kia kotahi te takahanga i te wā kotahi. Puritia te pātene, ka haere tonu."
+
+msgctxt "#66449"
+msgid "Hades sets it by itself when a film of this kind begins. What says «Leave it as it is» stays as the projector has it."
+msgstr "Ka tautuhi a Hades i tēnei mā tōna ake ina tīmata tētahi kiriata o tēnei momo. Ko te mea e kī ana «Waihotia pēnei tonu» ka noho pērā i tō te pirihimana."
+
+msgctxt "#66480"
+msgid "Configure how interface sounds are handled, such as menu navigation and important notifications. The sounds that a Blu-ray disc has for its own menu are played with the disc, unless this is \"Never\" or the audio of the disc goes out in passthrough, which nothing can be mixed into."
+msgstr "Whirihorahia te tikanga e whakahaeretia ai ngā oro atanga, pērā i te whakatere tahua me ngā pānui hira. Ko ngā oro kei tētahi kōpae Blu-ray mō tōna ake tahua ka purei tahi me te kōpae, hāunga mēnā ko «Kore rawa» tēnei, ko te ororongo o te kōpae rānei ka puta mā te passthrough, kāore e taea te ranu atu."
+
+msgctxt "#66481"
+msgid "Show on {0}"
+msgstr "Whakaatu i {0}"
+
+msgctxt "#66482"
+msgid "Switch display"
+msgstr "Whakawhiti whakaatu"
+
+msgctxt "#66483"
+msgid "The picture is on {0} now. Do you see it well? Without an answer it goes back to {1} in {2} seconds."
+msgstr "Kei {0} te pikitia ināianei. Ka kite pai koe? Mēnā kāore he whakautu ka hoki ki {1} i roto i te {2} hēkona."
+
+msgctxt "#66484"
+msgid "No other display is connected to the graphics card in use."
+msgstr "Kāore he atu whakaatu kua honoa ki te kāri whakaahua e whakamahia ana."
+
+msgctxt "#66485"
+msgid "{0} did not take the picture. It stays on {1}."
+msgstr "Kāore a {0} i tango i te pikitia. Ka noho ki {1}."
+
+msgctxt "#66486"
+msgid "Nobody answered on {0}, so the picture is back on {1}."
+msgstr "Kāore tētahi i whakautu i {0}, nō reira kua hoki te pikitia ki {1}."
+
+msgctxt "#66487"
+msgid "What is on the screen now stays on this display. A film can switch while it plays, once it has left the menu of its disc."
+msgstr "Ko te mea kei runga i te mata ināianei ka noho ki tēnei whakaatu. Ka taea e tētahi kiriata te whakawhiti i a ia e purei ana, ina wehe i te tahua o tōna kōpae."
+
+msgctxt "#66488"
+msgid "A video in 3D stays on its display. Turn 3D off first, then switch."
+msgstr "Ka noho tētahi ataata 3D ki tōna whakaatu. Whakawetoa te 3D i te tuatahi, kātahi ka whakawhiti."
+
+msgctxt "#66520"
+msgid "Smooth the bands of 8-bit SDR videos"
+msgstr "Whakamāeneene i ngā rārangi o ngā ataata SDR 8-bit"
+
+msgctxt "#66521"
+msgid "Skies, fog and dark walls of SDR videos often show steps of colour: 8 bits have few values, and compression loses some more. Automatic: Hades finds the flat areas with steps and fills in the values between them, never more than half a step away from what the video carries, so detail and grain stay as they are. It works where the screen receives 10 bits, or 8 bits with dither, and it stops by itself if the graphics cannot keep up. HDR videos and native Dolby Vision are never touched."
+msgstr "He maha ngā wā ka kitea ngā takahanga tae i ngā rangi, te kohu me ngā pakitara pōuri o ngā ataata SDR: he torutoru ngā uara o te 8 paita, ā, ka ngaro atu anō ētahi i te kōpeketanga. Aunoa: ka kimi a Hades i ngā wāhi papatahi whai takahanga, ka whakakī i ngā uara i waenga, e kore e neke atu i te haurua takahanga mai i tā te ataata e kawe ana, nō reira ka noho pērā te taipitopito me te kirikiri. Ka mahi ina 10 paita, 8 paita rānei me te dither e riro ana ki te mata, ā, ka mutu i a ia anō mēnā kāore e taea e te kāri whakaahua te pupuri. E kore rawa ngā ataata HDR me te Dolby Vision taketake e pāngia."
+
+msgctxt "#66522"
+msgid "Cleaner colour edges"
+msgstr "Ngā tapa tae mā ake"
+
+msgctxt "#66523"
+msgid "Most videos store their colour at half the size of the picture, and enlarging it can leave a faint line of another colour along the edge of saturated objects and text. On: that line is taken out, and nothing else changes; fabrics, textures and thin coloured lines stay as sharp. Dolby Vision is not touched: its specification says how its colour is enlarged. Turn it off only to compare."
+msgstr "Ko te nuinga o ngā ataata ka penapena i tā rātou tae i te haurua rahi o te pikitia, ā, ina whakanuia ka taea te waiho i tētahi rārangi angiangi o tētahi atu tae ki te tapa o ngā ahanoa tae kaha me te kuputuhi. Kā: ka tangohia taua rārangi, kāore he mea kē e panoni; ka noho pērā te koi o ngā papanga, ngā kakano me ngā rārangi tae angiangi. Kāore e pāngia te Dolby Vision: e kī ana tōna tohuture me pēhea te whakanui i tōna tae. Whakawetoa anake hei whakataurite."
+
+msgctxt "#66524"
+msgid "Sharpness"
+msgstr "Koinga"
+
+msgctxt "#66525"
+msgid "Strengthens the fine detail once the picture has the size of the screen. 0 is the picture as the video has it; with a video of the same size as the screen, any other value moves away from the original. It puts no halos around edges, and it does nothing in native Dolby Vision. It stops by itself if the graphics cannot keep up."
+msgstr "Ka whakakaha i te taipitopito pai ina kua rite te pikitia ki te rahi o te mata. Ko te 0 ko te pikitia pērā i te ataata; ki tētahi ataata he ōrite tōna rahi ki te mata, ka neke atu tētahi atu uara i te taketake. Kāore e waiho porowhita ki ngā tapa, ā, kāore e mahi i te Dolby Vision taketake. Ka mutu i a ia anō mēnā kāore e taea e te kāri whakaahua te pupuri."
+
+msgctxt "#66526"
+msgid "With a picture stretched to fill the screen, the middle keeps a more natural shape and the sides stretch more. Not for native Dolby Vision, nor for videos whose tones Hades maps to the display."
+msgstr "Ina toro tētahi pikitia kia kī te mata, ka noho māori ake te āhua o waenga, ā, ka nui ake te toro o ngā taha. Kāore mō te Dolby Vision taketake, mō ngā ataata rānei ka whakamahere a Hades i ō rātou reo ki te whakaatu."
+
+msgctxt "#66527"
+msgid "SDR"
+msgstr "SDR"
+
+msgctxt "#66528"
+msgid "Bands"
+msgstr "Ngā rārangi tae"
+
+msgctxt "#66529"
+msgid "Colour edges"
+msgstr "Ngā tapa tae"
+
+msgctxt "#66530"
+msgid "Stretch"
+msgstr "Toronga"
+
+msgctxt "#66531"
+msgid "Smoothed"
+msgstr "Kua whakamāeneenetia"
+
+msgctxt "#66532"
+msgid "As they are: 8 bits, no dither"
+msgstr "Pērā tonu: 8 paita, kāore he dither"
+
+msgctxt "#66533"
+msgid "Off: slow graphics"
+msgstr "Weto: pōturi te kāri whakaahua"
+
+msgctxt "#66534"
+msgid "Not on this GPU"
+msgstr "Kāore i tēnei GPU"
+
+msgctxt "#66535"
+msgid "As they are: interlaced"
+msgstr "Pērā tonu: matawai tuitui"
+
+msgctxt "#66536"
+msgid "Cleaned"
+msgstr "Kua whakapaia"
+
+msgctxt "#66537"
+msgid "More at the sides"
+msgstr "Nui ake ki ngā taha"
+
+msgctxt "#66538"
+msgid "Not in native Dolby Vision"
+msgstr "Kāore i te Dolby Vision taketake"
+
+msgctxt "#66539"
+msgid "Steps of colour in skies and dark walls. An 8-bit video has too few values for them; Hades fills in the ones between, never more than half a step away from the video."
+msgstr "Ngā takahanga tae i ngā rangi me ngā pakitara pōuri. He iti rawa ngā uara o tētahi ataata 8-bit mō ēnei; ka whakakī a Hades i ngā mea i waenga, e kore e neke atu i te haurua takahanga mai i te ataata."
+
+msgctxt "#66540"
+msgid "Most videos carry their colour at half the size. Enlarging it can leave a faint line along strong edges; here it is taken out, and the detail stays."
+msgstr "Ko te nuinga o ngā ataata ka kawe i tā rātou tae i te haurua rahi. Ina whakanuia ka taea te waiho i tētahi rārangi angiangi ki ngā tapa kaha; ka tangohia i konei, ā, ka noho te taipitopito."
+
+msgctxt "#66541"
+msgid "How much the fine detail is strengthened after the picture is enlarged. 0 is the picture as the video has it."
+msgstr "Te nui o te whakakaha i te taipitopito pai i muri i te whakanui i te pikitia. Ko te 0 ko te pikitia pērā i te ataata."
+
+msgctxt "#66560"
+msgid "Room correction"
+msgstr "Whakatikatika rūma"
+
+msgctxt "#66561"
+msgid "Makes up for what your room does to the sound, with a file made with a microphone."
+msgstr "Ka whakatika i te mahi a tō rūma ki te oro, mā tētahi kōnae i hangaia me te hopuoro."
+
+msgctxt "#66562"
+msgid "Load a correction from a file"
+msgstr "Utaina he whakatikatika mai i te kōnae"
+
+msgctxt "#66563"
+msgid "A WAV file from REW, or a text file for Convolver"
+msgstr "He kōnae WAV mai i REW, he kōnae kuputuhi rānei mō Convolver"
+
+msgctxt "#66564"
+msgid "Turn on room correction"
+msgstr "Whakakāhia te whakatikatika rūma"
+
+msgctxt "#66565"
+msgid "Turn off room correction"
+msgstr "Whakawetoa te whakatikatika rūma"
+
+msgctxt "#66566"
+msgid "View the current correction"
+msgstr "Tirohia te whakatikatika o nāianei"
+
+msgctxt "#66567"
+msgid "Remove the correction"
+msgstr "Tangohia te whakatikatika"
+
+msgctxt "#66568"
+msgid "What do I need to make one?"
+msgstr "He aha ka hiahiatia hei hanga i tētahi?"
+
+msgctxt "#66569"
+msgid "A measurement microphone and REW, a free program for your computer. REW measures your room, makes the filters and exports them as a WAV file. Copy it to a USB drive and load it here. To go back, turn the correction off or remove it, and the sound is as before."
+msgstr "He hopuoro ine me REW, he pūmanawa utu kore mō tō rorohiko. Ka ine a REW i tō rūma, ka hanga i ngā tātari, ka kaweake hei kōnae WAV. Tāruatia ki tētahi taraiwa USB ka uta ki konei. Hei hoki atu, whakawetoa te whakatikatika, tangohia rānei, ā, ka rite anō te oro ki mua."
+
+msgctxt "#66570"
+msgid "Use this correction"
+msgstr "Whakamahia tēnei whakatikatika"
+
+msgctxt "#66571"
+msgid "Everything plays {0} dB lower, so that nothing gets louder than before."
+msgstr "Ka purei te katoa kia {0} dB iti ake, kia kore ai tētahi mea e kaha ake i mua."
+
+msgctxt "#66572"
+msgid "Filter of {0} points at {1} kHz"
+msgstr "Tātari {0} pūwāhi i te {1} kHz"
+
+msgctxt "#66573"
+msgid "Plays as it is"
+msgstr "Ka purei pērā tonu"
+
+msgctxt "#66574"
+msgid "Adds {0} ms of delay"
+msgstr "Ka tāpiri {0} ms o te tōmuri"
+
+msgctxt "#66575"
+msgid "Made for {0}"
+msgstr "I hangaia mō {0}"
+
+msgctxt "#66576"
+msgid "This file cannot be read. Choose one on a local drive, up to 64 MB."
+msgstr "Kāore e taea te pānui tēnei kōnae. Kōwhiria tētahi i tētahi taraiwa ā-rohe, tae noa ki te 64 MB."
+
+msgctxt "#66577"
+msgid "The filters are longer than {0} seconds. Export shorter ones."
+msgstr "He roa ake ngā tātari i te {0} hēkona. Kaweake i ētahi poto ake."
+
+msgctxt "#66578"
+msgid "This kind of WAV file cannot be used. Export it from REW as 32-bit float."
+msgstr "Kāore e taea te whakamahi i tēnei momo kōnae WAV. Kaweake mai i REW hei 32-bit float."
+
+msgctxt "#66579"
+msgid "The file is incomplete or damaged. Export it again."
+msgstr "Kāore i te katoa, kua pakaru rānei te kōnae. Kaweake anō."
+
+msgctxt "#66580"
+msgid "This file is silent: there is no filter in it."
+msgstr "He wahangū tēnei kōnae: kāore he tātari i roto."
+
+msgctxt "#66581"
+msgid "It is not clear which speaker each channel is for. Use a WAV file with 1, 2, 6 or 8 channels."
+msgstr "Kāore e mārama ko tēhea kaikōrero mō ia hongere. Whakamahia he kōnae WAV he 1, 2, 6, 8 rānei ōna hongere."
+
+msgctxt "#66582"
+msgid "Check line {0} of the file."
+msgstr "Tirohia te rārangi {0} o te kōnae."
+
+msgctxt "#66583"
+msgid "The file {0}, named on line {1}, is missing or cannot be used. Keep it in the same folder."
+msgstr "Kāore i te kitea, kāore rānei e taea te whakamahi te kōnae {0}, i whakaingoatia i te rārangi {1}. Puritia ki te kōpaki kotahi."
+
+msgctxt "#66584"
+msgid "This file has no filter for the speakers of this output."
+msgstr "Kāore he tātari o tēnei kōnae mō ngā kaikōrero o tēnei huaputa."
+
+msgctxt "#66585"
+msgid "At {0} kHz it needs more than this PC can give, so the sound plays without it. Try a shorter filter."
+msgstr "I te {0} kHz he nui ake ōna hiahia i tā tēnei PC e taea ana, nō reira ka purei te oro kāore he tātari. Whakamātauhia he tātari poto ake."
+
+msgctxt "#66586"
+msgid "It is now off, because this PC could not keep up with it. Try a shorter filter."
+msgstr "Kua weto ināianei, nā te mea kāore tēnei PC i taea te whai haere. Whakamātauhia he tātari poto ake."
+
+msgctxt "#66587"
+msgid "The sound stays in step with the picture"
+msgstr "Ka noho tahi te oro me te pikitia"
+
+msgctxt "#66588"
+msgid "Other sample rates are converted from these"
+msgstr "Ka hurihia ētahi atu auau tauira mai i ēnei"
+
+msgctxt "#66589"
+msgid "With the sound of: {0}"
+msgstr "Me te oro o: {0}"
+
+msgctxt "#66590"
+msgid "Dolby Vision at 1080p"
+msgstr "Dolby Vision i te 1080p"
+
+msgctxt "#66591"
+msgid "For a display or a connection that has Dolby Vision but no 4K mode at the rate of the video: the video goes out as Dolby Vision at 1920x1080. Where there is a 4K mode, it is used, as always. When you turn this on, a test pattern plays for a few seconds and you are asked whether you see it well. If the screen stays dark, do nothing: everything goes back by itself and this stays off. Your Yes is kept for this display only. It has not been tried on a real display yet."
+msgstr "Mō tētahi whakaatu, hononga rānei kei a ia te Dolby Vision engari kāore he aratau 4K i te auau o te ataata: ka puta te ataata hei Dolby Vision i te 1920x1080. Mēnā he aratau 4K, ka whakamahia, pērā i ngā wā katoa. Ina whakakāhia tēnei e koe, ka purei tētahi tauira whakamātau mō ētahi hēkona, ā, ka pātaia koe mēnā ka kite pai koe. Mēnā ka noho pōuri te mata, kaua e mahi mea: ka hoki te katoa i a ia anō, ā, ka noho weto tēnei. Ka puritia tō Ae mō tēnei whakaatu anake. Kāore anō kia whakamātauria i tētahi whakaatu tūturu."
+
+msgctxt "#66592"
+msgid "A Dolby Vision test pattern will play at 1080p for a few seconds.[CR][CR]If you see it with its colours right, choose Yes when asked. If the screen stays dark or the colours look wrong, do nothing: everything goes back by itself."
+msgstr "Ka purei tētahi tauira whakamātau Dolby Vision i te 1080p mō ētahi hēkona.[CR][CR]Mēnā ka kite koe i ōna tae e tika ana, kōwhiria Ae ina pātaia. Mēnā ka noho pōuri te mata, he hē rānei te āhua o ngā tae, kaua e mahi mea: ka hoki te katoa i a ia anō."
+
+msgctxt "#66593"
+msgid "Setting up Dolby Vision at 1080p. The screen may go dark for a moment: the picture comes back by itself."
+msgstr "E whakarite ana i te Dolby Vision i te 1080p. Tērā pea ka pōuri te mata mō tētahi wā poto: ka hoki mai te pikitia i a ia anō."
+
+msgctxt "#66594"
+msgid "Do you see the test pattern, with its colours right?[CR]Yes keeps Dolby Vision at 1080p on for this display. Without an answer, everything goes back in 15 seconds."
+msgstr "Ka kite koe i te tauira whakamātau, me ōna tae e tika ana?[CR]Ka noho kā te Dolby Vision i te 1080p mō tēnei whakaatu mā te Ae. Mēnā kāore he whakautu, ka hoki te katoa i roto i te 15 hēkona."
+
+msgctxt "#66595"
+msgid "Dolby Vision at 1080p is on for this display"
+msgstr "Kua kā te Dolby Vision i te 1080p mō tēnei whakaatu"
+
+msgctxt "#66596"
+msgid "It stays off, and everything is as before"
+msgstr "Ka noho weto, ā, kei te pērā i mua te katoa"
+
+msgctxt "#66597"
+msgid "This TV input is not offering standard Dolby Vision now, which is the kind that goes out at 1080p. On many TVs it comes back when the input leaves its game mode. Then turn this on again."
+msgstr "Kāore tēnei whakaurunga TV e tuku ana i te Dolby Vision paerewa ināianei, ko te momo e puta ana i te 1080p. I ngā TV maha ka hoki mai ina wehe te whakaurunga i tōna aratau kēmu. Kātahi ka whakakā anō i tēnei."
+
+msgctxt "#66598"
+msgid "There is no 1080p mode to use now. If the whitelist (Settings > System > Display) has modes chosen, add the 1080p ones to it and turn this on again."
+msgstr "Kāore he aratau 1080p hei whakamahi ināianei. Mēnā kua kōwhiria he aratau i te rārangi whakaaetanga (Whakatūringi > Pūnaha > Whakaatu), tāpirihia ngā mea 1080p ka whakakā anō i tēnei."
+
+msgctxt "#66599"
+msgid "Dolby Vision at 1080p did not go out this time (the player information says: {0}). Everything is as before, and the log says more."
+msgstr "Kāore i puta te Dolby Vision i te 1080p i tēnei wā (e kī ana te mōhiohio kaipurei: {0}). Kei te pērā i mua te katoa, ā, he nui ake ngā kōrero kei te rangitaki."
+
+msgctxt "#66600"
+msgid "HDR10+ over DisplayPort"
+msgstr "HDR10+ mā DisplayPort"
+
+msgctxt "#66601"
+msgid "For a TV that takes HDR10+ and is connected through an adapter, a USB-C hub or the HDMI port of a mini PC: HDR10+ videos go out with their metadata for each scene. Without this they go out as HDR10, as always. When you turn this on, a test pattern plays for a few seconds and you are asked whether you see it well. If the screen stays dark, do nothing: everything goes back by itself and this stays off. Your Yes is kept for this display only. It has not been tried on a real display yet."
+msgstr "Mō tētahi TV e tango ana i te HDR10+ ā, kua honoa mā tētahi urutau, pokapū USB-C, tauranga HDMI rānei o tētahi mini PC: ka puta ngā ataata HDR10+ me ō rātou raraunga whakamārama mō ia whakaaturanga. Ki te kore tēnei ka puta hei HDR10, pērā i ngā wā katoa. Ina whakakāhia tēnei e koe, ka purei tētahi tauira whakamātau mō ētahi hēkona, ā, ka pātaia koe mēnā ka kite pai koe. Mēnā ka noho pōuri te mata, kaua e mahi mea: ka hoki te katoa i a ia anō, ā, ka noho weto tēnei. Ka puritia tō Ae mō tēnei whakaatu anake. Kāore anō kia whakamātauria i tētahi whakaatu tūturu."
+
+msgctxt "#66602"
+msgid "An HDR10+ test pattern will play for a few seconds.[CR][CR]If you see it with its colours right, choose Yes when asked. If the screen stays dark or the colours look wrong, do nothing: everything goes back by itself."
+msgstr "Ka purei tētahi tauira whakamātau HDR10+ mō ētahi hēkona.[CR][CR]Mēnā ka kite koe i ōna tae e tika ana, kōwhiria Ae ina pātaia. Mēnā ka noho pōuri te mata, he hē rānei te āhua o ngā tae, kaua e mahi mea: ka hoki te katoa i a ia anō."
+
+msgctxt "#66603"
+msgid "Setting up HDR10+. The screen may go dark for a moment: the picture comes back by itself."
+msgstr "E whakarite ana i te HDR10+. Tērā pea ka pōuri te mata mō tētahi wā poto: ka hoki mai te pikitia i a ia anō."
+
+msgctxt "#66604"
+msgid "Do you see the test pattern, with its colours right? If your TV shows the kind of signal, it should say HDR10+.[CR]Yes keeps HDR10+ on for this display. Without an answer, everything goes back in 15 seconds."
+msgstr "Ka kite koe i te tauira whakamātau, me ōna tae e tika ana? Mēnā ka whakaatu tō TV i te momo tohu, me kī HDR10+.[CR]Ka noho kā te HDR10+ mō tēnei whakaatu mā te Ae. Mēnā kāore he whakautu, ka hoki te katoa i roto i te 15 hēkona."
+
+msgctxt "#66605"
+msgid "HDR10+ is on for this display"
+msgstr "Kua kā te HDR10+ mō tēnei whakaatu"
+
+msgctxt "#66606"
+msgid "The test pattern went out as HDR10, without HDR10+, so there was nothing to judge. This stays off and your HDR videos look as before. Reason, for a report: {:s}"
+msgstr "I puta te tauira whakamātau hei HDR10, kāore he HDR10+, nō reira kāore he mea hei whakawā. Ka noho weto tēnei, ā, ka pērā ō ataata HDR i mua. Te take, mō te pūrongo: {:s}"
+
+msgctxt "#66607"
+msgid "This connection sends HDR10+ by itself, or the display does not say now that it takes it. Your HDR videos go on as they are."
+msgstr "Kei te tuku tēnei hononga i te HDR10+ mā tōna ake, kāore rānei te whakaatu e kī ana ināianei ka tango. Ka haere tonu ō ataata HDR pērā."
+
+msgctxt "#66608"
+msgid "Try Dolby Vision on this display"
+msgstr "Whakamātauhia te Dolby Vision i tēnei whakaatu"
+
+msgctxt "#66609"
+msgid "Your display says that it has Dolby Vision, in a form that LibreELEC Hades does not know yet. This sends it the standard form, which it may well show. When you turn this on, a test pattern plays for a few seconds and you are asked whether you see it well. If the screen stays dark, do nothing: everything goes back by itself and this stays off. Your Yes is kept for this display only, and Dolby Vision videos then go out as Dolby Vision, up to 4K at 30 Hz. It has not been tried on a real display yet."
+msgstr "E kī ana tō whakaatu kei a ia te Dolby Vision, i tētahi āhua kāore anō a LibreELEC Hades kia mōhio. Ka tuku tēnei i te āhua paerewa ki a ia, ā, tērā pea ka whakaatu pai. Ina whakakāhia tēnei e koe, ka purei tētahi tauira whakamātau mō ētahi hēkona, ā, ka pātaia koe mēnā ka kite pai koe. Mēnā ka noho pōuri te mata, kaua e mahi mea: ka hoki te katoa i a ia anō, ā, ka noho weto tēnei. Ka puritia tō Ae mō tēnei whakaatu anake, ā, ka puta ngā ataata Dolby Vision hei Dolby Vision, tae noa ki te 4K i te 30 Hz. Kāore anō kia whakamātauria i tētahi whakaatu tūturu."
+
+msgctxt "#66610"
+msgid "A Dolby Vision test pattern will play on this display for a few seconds.[CR][CR]If you see it with its colours right, choose Yes when asked. If the screen stays dark or the colours look wrong, do nothing: everything goes back by itself."
+msgstr "Ka purei tētahi tauira whakamātau Dolby Vision i tēnei whakaatu mō ētahi hēkona.[CR][CR]Mēnā ka kite koe i ōna tae e tika ana, kōwhiria Ae ina pātaia. Mēnā ka noho pōuri te mata, he hē rānei te āhua o ngā tae, kaua e mahi mea: ka hoki te katoa i a ia anō."
+
+msgctxt "#66611"
+msgid "Setting up Dolby Vision. The screen may go dark for a moment: the picture comes back by itself."
+msgstr "E whakarite ana i te Dolby Vision. Tērā pea ka pōuri te mata mō tētahi wā poto: ka hoki mai te pikitia i a ia anō."
+
+msgctxt "#66612"
+msgid "Do you see the test pattern, with its colours right? If your TV shows the kind of signal, it should say Dolby Vision.[CR]Yes keeps Dolby Vision on for this display. Without an answer, everything goes back in 15 seconds."
+msgstr "Ka kite koe i te tauira whakamātau, me ōna tae e tika ana? Mēnā ka whakaatu tō TV i te momo tohu, me kī Dolby Vision.[CR]Ka noho kā te Dolby Vision mō tēnei whakaatu mā te Ae. Mēnā kāore he whakautu, ka hoki te katoa i roto i te 15 hēkona."
+
+msgctxt "#66613"
+msgid "Dolby Vision is on for this display"
+msgstr "Kua kā te Dolby Vision mō tēnei whakaatu"
+
+msgctxt "#66614"
+msgid "Dolby Vision did not go out this time (the player information says: {0}). Everything is as before, and the log says more."
+msgstr "Kāore i puta te Dolby Vision i tēnei wā (e kī ana te mōhiohio kaipurei: {0}). Kei te pērā i mua te katoa, ā, he nui ake ngā kōrero kei te rangitaki."
+
+msgctxt "#66615"
+msgid "There is nothing to try now: this display already gets the Dolby Vision that it says it takes, or native Dolby Vision output is off. Your videos go on as they are."
+msgstr "Kāore he mea hei whakamātau ināianei: kua riro kē i tēnei whakaatu te Dolby Vision e kī ana ia ka tango, kua weto rānei te huaputa Dolby Vision taketake. Ka haere tonu ō ataata pērā."
+
+msgctxt "#66616"
+msgid "It works. Do you want to save a short report, so that a later version of LibreELEC Hades can know displays like yours by itself?[CR][CR]It says the maker and the model of the display, what the display declares of Dolby Vision, your graphics driver and that you saw the pattern. It has no serial number and nothing about you. Nothing is sent: it is a file that you see next, and you decide whether to share it."
+msgstr "Kei te mahi. Kei te hiahia koe ki te tiaki i tētahi pūrongo poto, kia mōhio ai tētahi putanga o muri mai o LibreELEC Hades ki ngā whakaatu pērā i tāu mā tōna ake?[CR][CR]Kei roto ko te kaihanga me te tauira o te whakaatu, tā te whakaatu e kī ana mō te Dolby Vision, tō kaitaraiwa whakaahua, me te mea i kite koe i te tauira. Kāore he nama raupapa, kāore he mea mōu. Kāore he mea e tukuna: he kōnae ka kite koe i muri, ā, māu e whakatau mēnā ka tiritiri."
+
 msgctxt "#66630"
 msgid "It is still in use and was not removed"
 msgstr "Kei te whakamahia tonu, kāore i tangohia"
+
+msgctxt "#66631"
+msgid "There is room for {0:d} folders on Home and in Hades search. Remove one to add another."
+msgstr "He wāhi mō ngā kōpaki {0:d} i te Kāinga me te rapu Hades. Tangohia tētahi hei tāpiri i tētahi atu."
+
+msgctxt "#66634"
+msgid "HDR10, not HDR10+"
+msgstr "HDR10, ehara i te HDR10+"
+
+msgctxt "#66635"
+msgid "This display has no HDR10+, so it gets the HDR10 picture that the film also carries."
+msgstr "Kāore he HDR10+ o tēnei whakaatu, nō reira ka riro i a ia te pikitia HDR10 e kawea ana hoki e te kiriata."
+
+msgctxt "#66636"
+msgid "This output of the PC does not send HDR10+, so the display gets the HDR10 picture that the film also carries."
+msgstr "Kāore tēnei huaputa o te PC e tuku i te HDR10+, nō reira ka riro i te whakaatu te pikitia HDR10 e kawea ana hoki e te kiriata."
+
+msgctxt "#66637"
+msgid "HDR10+ is off on DisplayPort outputs, the one behind the HDMI port of many mini PCs included: the display gets HDR10."
+msgstr "Kua weto te HDR10+ i ngā huaputa DisplayPort, tae atu ki tērā kei muri i te tauranga HDMI o ngā mini PC maha: ka riro i te whakaatu te HDR10."
+
+msgctxt "#66638"
+msgid "NVIDIA graphics do not send HDR10+ with a 3D picture, so the display gets the HDR10 picture that the film also carries."
+msgstr "Kāore ngā kāri whakaahua NVIDIA e tuku i te HDR10+ me tētahi pikitia 3D, nō reira ka riro i te whakaatu te pikitia HDR10 e kawea ana hoki e te kiriata."
+
+msgctxt "#66639"
+msgid "This film has a later version of HDR10+ than this display, which gets the HDR10 picture that the film also carries."
+msgstr "He putanga hōu ake o te HDR10+ kei tēnei kiriata i tō tēnei whakaatu, ā, ka riro i a ia te pikitia HDR10 e kawea ana hoki e te kiriata."
+
+msgctxt "#66640"
+msgid "This display takes Dolby Vision, which can carry the brightness data of each scene: \"Play HDR10+ videos as Dolby Vision\"."
+msgstr "Ka tango tēnei whakaatu i te Dolby Vision, ka taea te kawe i ngā raraunga kanapa o ia whakaaturanga: \"Purei i ngā ataata HDR10+ hei Dolby Vision\"."
+
+msgctxt "#66641"
+msgid "You can try it: \"HDR10+ over DisplayPort\" in Settings > System > Display (Expert level)."
+msgstr "Ka taea e koe te whakamātau: \"HDR10+ mā DisplayPort\" i Whakatūringi > Pūnaha > Whakaatu (taumata Tohunga)."
+
+msgctxt "#66650"
+msgid "Equalizer for {0}"
+msgstr "Whakataurite reo mō {0}"
+
+msgctxt "#66651"
+msgid "General equalizer"
+msgstr "Whakataurite reo whānui"
+
+msgctxt "#66652"
+msgid "Use a separate equalizer for {0}"
+msgstr "Whakamahia he whakataurite reo motuhake mō {0}"
+
+msgctxt "#66653"
+msgid "Go back to the general equalizer"
+msgstr "Hoki atu ki te whakataurite reo whānui"
+
+msgctxt "#66654"
+msgid "{0} will use the general equalizer again. Its separate one will be deleted."
+msgstr "Ka whakamahi anō a {0} i te whakataurite reo whānui. Ka mukua tōna mea motuhake."
+
+msgctxt "#66655"
+msgid "Use these filters"
+msgstr "Whakamahia ēnei tātari"
+
+msgctxt "#66656"
+msgid "Import filters for {0}"
+msgstr "Kawemai tātari mō {0}"
+
+msgctxt "#66657"
+msgid "Filters: {0}   Preamp: {1} dB"
+msgstr "Ngā tātari: {0}   Preamp: {1} dB"
+
+msgctxt "#66658"
+msgid "The subwoofer channel plays 10 dB louder (the usual way)"
+msgstr "Ka purei te hongere subwoofer kia 10 dB kaha ake (te tikanga noa)"
+
+msgctxt "#66659"
+msgid "This output has no subwoofer, so every speaker keeps its bass."
+msgstr "Kāore he subwoofer o tēnei huaputa, nō reira ka pupuri ia kaikōrero i tōna reo hōhonu."
+
+msgctxt "#66660"
+msgid "Show picture-in-picture commentary"
+msgstr "Whakaatu i ngā kōrero whakamārama pikitia-i-roto-pikitia"
+
+msgctxt "#66661"
+msgid "Some Blu-ray discs have a commentary with video: a small window over the film, with its own sound. You turn it on in the menu of the disc, or with the commentary button of the video controls. When off, the film plays without it. The change applies to the next disc that you play."
+msgstr "He kōrero whakamārama whai ataata kei ētahi kōpae Blu-ray: he matapihi iti i runga i te kiriata, me tōna ake oro. Ka whakakāhia i te tahua o te kōpae, mā te pātene kōrero whakamārama rānei o ngā mana ataata. Ina weto, ka purei te kiriata me te kore. Ka pā te panonitanga ki te kōpae e whai ake ana ka pureihia e koe."
+
+msgctxt "#66662"
+msgid "Decode the film's sound to hear the commentary"
+msgstr "Wetekina te oro o te kiriata kia rangona ai te kōrero whakamārama"
+
+msgctxt "#66663"
+msgid "For receivers and sound bars that get the film's sound untouched (passthrough). When on, that sound is decoded here while a commentary is on, so that you hear both, and it goes untouched again when the commentary ends. When off, it always goes untouched, and only the window of the commentary is shown."
+msgstr "Mō ngā kaiwhakawhiti me ngā pae oro e riro ana te oro o te kiriata kāore i pāngia (passthrough). Ina kā, ka wetekina taua oro i konei i te wā e kā ana te kōrero whakamārama, kia rangona ai e rua, ā, ka haere anō kāore i pāngia ina mutu te kōrero. Ina weto, ka haere tonu kāore i pāngia, ā, ko te matapihi anake o te kōrero ka whakaatuhia."
+
+msgctxt "#66664"
+msgid "Commentary"
+msgstr "Kōrero whakamārama"
+
+msgctxt "#66665"
+msgid "To hear it: Settings > Player > Discs"
+msgstr "Kia rangona: Whakatūringi > Player > Ngā kōpae"
+
+msgctxt "#66666"
+msgid "Commentary: no sound"
+msgstr "Kōrero whakamārama: kāore he oro"
+
+msgctxt "#66667"
+msgid "Picture-in-picture commentary"
+msgstr "Kōrero whakamārama pikitia-i-roto-pikitia"
+
+msgctxt "#66668"
+msgid "{0:d} of {1:d}"
+msgstr "{0:d} o te {1:d}"
+
+msgctxt "#66669"
+msgid "Window and sound"
+msgstr "Matapihi me te oro"
+
+msgctxt "#66670"
+msgid "Window"
+msgstr "Matapihi"
+
+msgctxt "#66671"
+msgid "Sound"
+msgstr "Oro"
+
+msgctxt "#66672"
+msgid "Window, no sound (passthrough)"
+msgstr "Matapihi, kāore he oro (passthrough)"
+
+msgctxt "#66673"
+msgid "Sound only (to keep the film smooth)"
+msgstr "Oro anake (kia māeneene tonu te kiriata)"
+
+msgctxt "#66674"
+msgid "There is none at this point of the disc"
+msgstr "Kāore he mea i tēnei wāhi o te kōpae"
+
+msgctxt "#66675"
+msgid "Not allowed at this point of the disc"
+msgstr "Kāore i whakaaetia i tēnei wāhi o te kōpae"
+
+msgctxt "#66676"
+msgid "Turn it on: Settings > Player > Discs"
+msgstr "Whakakāhia: Whakatūringi > Player > Ngā kōpae"
+
+msgctxt "#66677"
+msgid "It could not be read from the disc"
+msgstr "Kāore i taea te pānui mai i te kōpae"
+
+msgctxt "#66700"
+msgid "Equalizer, room and speakers"
+msgstr "Whakataurite reo, rūma me ngā kaikōrero"
+
+msgctxt "#66701"
+msgid "Tune the sound to your speakers and your room: filters, room correction, and the size, level and distance of each speaker. It works on the sound that this PC decodes. Passthrough audio reaches your receiver unchanged."
+msgstr "Whakatikahia te oro ki ō kaikōrero me tō rūma: ngā tātari, te whakatikatika rūma, me te rahi, taumata me te tawhiti o ia kaikōrero. Ka mahi i te oro e wetekina ana e tēnei PC. Ka tae te ororongo passthrough ki tō kaiwhakawhiti kāore i panonitia."
+
+msgctxt "#66702"
+msgid "Filters for each speaker, from a text file"
+msgstr "Ngā tātari mō ia kaikōrero, mai i tētahi kōnae kuputuhi"
+
+msgctxt "#66703"
+msgid "Speakers"
+msgstr "Ngā kaikōrero"
+
+msgctxt "#66704"
+msgid "Size, level and distance of each one, for when no receiver takes care of it"
+msgstr "Te rahi, taumata me te tawhiti o ia mea, mō ngā wā kāore he kaiwhakawhiti e tiaki ana"
+
+msgctxt "#66705"
+msgid "When does this work?"
+msgstr "Āhea tēnei ka mahi ai?"
+
+msgctxt "#66706"
+msgid "It works on the sound that this PC decodes: music, TV, and films too when passthrough is off. Dolby and DTS sound in passthrough goes to your receiver as it is. To use this with every film, turn off \"{0}\" in these settings. Dolby Atmos and DTS:X then play as surround sound, without their height effects."
+msgstr "Ka mahi i te oro e wetekina ana e tēnei PC: te puoro, te TV, me ngā kiriata hoki ina weto te passthrough. Ka haere te oro Dolby me DTS mā te passthrough ki tō kaiwhakawhiti pērā tonu. Hei whakamahi i tēnei me ia kiriata, whakawetoa \"{0}\" i ēnei tautuhinga. Ka purei te Dolby Atmos me te DTS:X hei oro karapoti, kāore ō rātou pānga teitei."
+
+msgctxt "#66707"
+msgid "What plays now is in passthrough, so none of this changes it."
+msgstr "Kei te passthrough te mea e purei ana ināianei, nō reira kāore tētahi o ēnei e panoni."
+
+msgctxt "#66708"
+msgid "Use these speaker settings"
+msgstr "Whakamahia ēnei tautuhinga kaikōrero"
+
+msgctxt "#66709"
+msgid "The saved speaker settings cannot be read. Set them again."
+msgstr "Kāore e taea te pānui ngā tautuhinga kaikōrero kua tiakina. Tautuhia anō."
+
+msgctxt "#66710"
+msgid "Large: it plays all of its bass"
+msgstr "Nui: ka purei i tōna reo hōhonu katoa"
+
+msgctxt "#66711"
+msgid "Small: the subwoofer plays below {0} Hz"
+msgstr "Iti: ka purei te subwoofer i raro i te {0} Hz"
+
+msgctxt "#66712"
+msgid "Front speakers"
+msgstr "Ngā kaikōrero mua"
+
+msgctxt "#66713"
+msgid "Centre speaker"
+msgstr "Kaikōrero pokapū"
+
+msgctxt "#66714"
+msgid "Side speakers"
+msgstr "Ngā kaikōrero taha"
+
+msgctxt "#66715"
+msgid "Rear speakers"
+msgstr "Ngā kaikōrero muri"
+
+msgctxt "#66716"
+msgid "Level"
+msgstr "Taumata"
+
+msgctxt "#66717"
+msgid "Distance to your seat"
+msgstr "Te tawhiti ki tō tūru"
+
+msgctxt "#66718"
+msgid "Test sound"
+msgstr "Oro whakamātau"
+
+msgctxt "#66719"
+msgid "Test every speaker, one after another"
+msgstr "Whakamātauhia ia kaikōrero, tētahi i muri i tētahi"
+
+msgctxt "#66720"
+msgid "Stop what is playing to hear the test sound."
+msgstr "Kāti te mea e purei ana hei whakarongo ki te oro whakamātau."
+
+msgctxt "#66721"
+msgid "Set all speakers back to normal"
+msgstr "Whakahokia ngā kaikōrero katoa ki te āhua noa"
+
+msgctxt "#66722"
+msgid "Front left"
+msgstr "Mua mauī"
+
+msgctxt "#66723"
+msgid "Front right"
+msgstr "Mua matau"
+
+msgctxt "#66724"
+msgid "Centre"
+msgstr "Pokapū"
+
+msgctxt "#66725"
+msgid "Subwoofer"
+msgstr "Subwoofer"
+
+msgctxt "#66726"
+msgid "Side left"
+msgstr "Taha mauī"
+
+msgctxt "#66727"
+msgid "Side right"
+msgstr "Taha matau"
+
+msgctxt "#66728"
+msgid "Rear left"
+msgstr "Muri mauī"
+
+msgctxt "#66729"
+msgid "Rear right"
+msgstr "Muri matau"
+
+msgctxt "#66730"
+msgid "The picture is SDR but goes out inside HDR: what is set for the SDR of your display is not used"
+msgstr "He SDR te pikitia engari ka puta i roto i te HDR: kāore e whakamahia te mea kua tautuhia mō te SDR o tō whakaatu"
+
+msgctxt "#66731"
+msgid "Your display, by hand"
+msgstr "Tō whakaatu, ā-ringa"
+
+msgctxt "#66732"
+msgid "Fine adjustment for SDR"
+msgstr "Whakatikatika āta mō te SDR"
+
+msgctxt "#66733"
+msgid "Black, white, gamma, red, green, blue, temperature and tint, in finer steps than those of a TV, for the SDR that goes out: SDR films, and HDR ones on a display without HDR. It is kept for each display and is the same for every film. With all of it at 0 the picture is as Hades makes it."
+msgstr "Mangu, mā, gamma, whero, kākāriki, kikorangi, pāmahana me te karaka, he takahanga pai ake i ō te TV, mō te SDR e puta ana: ngā kiriata SDR, me ngā mea HDR i runga i tētahi whakaatu kāore he HDR. Ka puritia mō ia whakaatu, ā, he ōrite mō ia kiriata. Ki te 0 te katoa, ko te pikitia tā Hades e hanga ana."
+
+msgctxt "#66734"
+msgid "Fine adjustment for HDR"
+msgstr "Whakatikatika āta mō te HDR"
+
+msgctxt "#66735"
+msgid "The same for the HDR that Hades maps to your display: a display has another mode for it, and what is right for one is not for the other. It is kept for each display. It does not act on Dolby Vision that goes out natively, nor on HDR that the TV adapts by itself: there the TV makes the picture."
+msgstr "He pērā anō mō te HDR e whakamahere ana a Hades ki tō whakaatu: he aratau anō tō tētahi whakaatu mō tērā, ā, ko te mea tika mō tētahi ehara mō tētahi atu. Ka puritia mō ia whakaatu. Kāore e pā ki te Dolby Vision e puta taketake ana, ki te HDR rānei e urutau ana te TV mā tōna ake: nā te TV i hanga te pikitia i reira."
+
+msgctxt "#66736"
+msgid "Table of greys for SDR"
+msgstr "Ripanga hina mō te SDR"
+
+msgctxt "#66737"
+msgid "A file with a curve for red, another for green and another for blue, as a calibration program makes it with a meter: .cal, a one-dimensional .cube or a .clf. It goes after the 3D LUT, and both can be used at once. It is kept for each display."
+msgstr "He kōnae whai ānau mō te whero, tētahi mō te kākāriki, tētahi mō te kikorangi, pērā i tā tētahi pūmanawa tōkarikari e hanga ai me tētahi ine: .cal, he .cube ahu-tahi, he .clf rānei. Ka haere i muri i te 3D LUT, ā, ka taea te whakamahi tahi i ngā mea e rua. Ka puritia mō ia whakaatu."
+
+msgctxt "#66738"
+msgid "Table of greys for HDR"
+msgstr "Ripanga hina mō te HDR"
+
+msgctxt "#66739"
+msgid "The colours of your display, measured"
+msgstr "Ngā tae o tō whakaatu, kua inea"
+
+msgctxt "#66740"
+msgid "For a display that was measured: the x and the y of its red, green, blue and white. Where Hades maps a film, no colour then goes past what your display can show. Left empty, Hades uses the colours that its settings or the display itself give. It is kept for each display."
+msgstr "Mō tētahi whakaatu kua inea: te x me te y o tōna whero, kākāriki, kikorangi me te mā. I ngā wāhi ka whakamahere a Hades i tētahi kiriata, kāore tētahi tae e neke atu i te mea ka taea e tō whakaatu te whakaatu. Mēnā ka waiho kau, ka whakamahi a Hades i ngā tae e hoatu ana e ōna tautuhinga, e te whakaatu tonu rānei. Ka puritia mō ia whakaatu."
+
+msgctxt "#66741"
+msgid "The film, to your taste"
+msgstr "Te kiriata, ki tāu e pai ai"
+
+msgctxt "#66742"
+msgid "Where the highlights start to be compressed"
+msgstr "Te wāhi e tīmata ai te kōpeke i ngā wāhi kanapa"
+
+msgctxt "#66743"
+msgid "A film brighter than your display has to be compressed. Lower: earlier, with more detail left in the highlights and a dimmer picture. Higher: later, with the picture as bright as it was mastered up to further up, and less detail in the highlights. A scene that fits in your display is not touched."
+msgstr "Me kōpeke tētahi kiriata kanapa ake i tō whakaatu. Iti iho: ka tīmata wawe ake, ka nui ake te taipitopito ka toe i ngā wāhi kanapa, he pōuriuri ake te pikitia. Teitei ake: ka tīmata ā muri ake, ka kanapa te pikitia pērā i tōna hanganga tae noa ki runga ake, ā, he iti ake te taipitopito i ngā wāhi kanapa. Kāore e pāngia tētahi whakaaturanga e uru ana ki tō whakaatu."
+
+msgctxt "#66744"
+msgid "Highlights"
+msgstr "Ngā wāhi kanapa"
+
+msgctxt "#66745"
+msgid "The light just under the maximum. Lower: the highlights are further apart from each other, with more detail. Higher: they are brighter. The maximum does not move."
+msgstr "Te rama i raro tata i te nui rawa. Iti iho: ka tawhiti ake ngā wāhi kanapa i a rātou, he nui ake te taipitopito. Teitei ake: ka kanapa ake. Kāore te nui rawa e neke."
+
+msgctxt "#66746"
+msgid "Midtones"
+msgstr "Ngā reo waenga"
+
+msgctxt "#66747"
+msgid "The light of faces and rooms, darker or brighter. Black and the maximum do not move."
+msgstr "Te rama o ngā mata me ngā rūma, pōuri ake, mārama ake rānei. Kāore te mangu me te nui rawa e neke."
+
+msgctxt "#66748"
+msgid "Shadows"
+msgstr "Ngā ātārangi"
+
+msgctxt "#66749"
+msgid "What is almost black, more hidden or easier to see. Black itself stays black."
+msgstr "Ko te mea tata ki te mangu, ka huna ake, ka māmā ake rānei te kite. Ka noho mangu tonu te mangu."
+
+msgctxt "#66750"
+msgid "Colour of the highlights"
+msgstr "Tae o ngā wāhi kanapa"
+
+msgctxt "#66751"
+msgid "Lower: the brightest lights go to white, as film does. Higher: they keep more of their own colour. It acts only in the scenes that do not fit in your display."
+msgstr "Iti iho: ka mā ngā rama kanapa rawa, pērā i te kiriata. Teitei ake: ka pupuri ake i tō rātou ake tae. Ka mahi anake i ngā whakaaturanga kāore e uru ana ki tō whakaatu."
+
+msgctxt "#66752"
+msgid "Time to follow a brighter scene"
+msgstr "Wā hei whai i tētahi whakaaturanga kanapa ake"
+
+msgctxt "#66753"
+msgid "Within a scene of HDR10 that is measured, how long the picture takes to settle when something brighter appears. At once is the most faithful; a cut to another scene is always followed at once."
+msgstr "I roto i tētahi whakaaturanga HDR10 e inea ana, te roa e tau ai te pikitia ina puta mai tētahi mea kanapa ake. Ko te inamata te tino pono; he whāinga inamata tonu te tapahi ki tētahi atu whakaaturanga."
+
+msgctxt "#66754"
+msgid "Time to follow a dimmer scene"
+msgstr "Wā hei whai i tētahi whakaaturanga pōuriuri ake"
+
+msgctxt "#66755"
+msgid "How long it takes to open up again when that light goes away within the same scene. As Hades does it, it waits for the next scene, so that nothing is seen to move."
+msgstr "Te roa e tuwhera anō ai ina ngaro atu taua rama i te whakaaturanga kotahi. Pērā i tā Hades, ka tatari mō te whakaaturanga e whai ake nei, kia kore ai tētahi e kite i te nekehanga."
+
+msgctxt "#66756"
+msgid "Maximum light of the film"
+msgstr "Te rama nui rawa o te kiriata"
+
+msgctxt "#66757"
+msgid "For an HDR10 film whose data say less or more than it has. By default, what the film says, or what is measured in each scene. If less is typed than the film has, what passes it is lost."
+msgstr "Mō tētahi kiriata HDR10 e iti ake, e nui ake rānei ōna raraunga i te mea kei roto. Mā te taunoa, ko tā te kiriata e kī ana, ko te mea rānei e inea ana i ia whakaaturanga. Mēnā ka tāurua he mea iti iho i tā te kiriata, ka ngaro te mea e neke atu ana."
+
+msgctxt "#66758"
+msgid "Your curve"
+msgstr "Tō ānau"
+
+msgctxt "#66759"
+msgid "One of the curves drawn on the Hades page of your phone or computer. Some correct the automatic curve of each scene and others replace it. Black, the maximum of your display and the order of the lights are always kept."
+msgstr "Tētahi o ngā ānau kua tāia i te whārangi Hades o tō waea, rorohiko rānei. Ko ētahi ka whakatika i te ānau aunoa o ia whakaaturanga, ko ētahi ka whakakapi. Ka puritia tonutia te mangu, te nui rawa o tō whakaatu me te raupapa o ngā rama."
+
+msgctxt "#66760"
+msgid "The automatic one"
+msgstr "Te mea aunoa"
+
+msgctxt "#66761"
+msgid "What the film says"
+msgstr "Tā te kiriata e kī ana"
+
+msgctxt "#66762"
+msgid "At once"
+msgstr "I te inamata"
+
+msgctxt "#66763"
+msgid "Not until the next scene"
+msgstr "Ā te whakaaturanga e whai ake"
+
+msgctxt "#66764"
+msgid "{0:.1f} s"
+msgstr "{0:.1f} s"
+
+msgctxt "#66765"
+msgid "{0:+d} %"
+msgstr "{0:+d} %"
+
+msgctxt "#66766"
+msgid "{0:+d}°"
+msgstr "{0:+d}°"
+
+msgctxt "#66767"
+msgid "Saturation"
+msgstr "Kaha o te tae"
+
+msgctxt "#66768"
+msgid "How strong the colours of the film are, greys and whites aside: those never change. At the lowest the film is in black and white. No colour goes past what your display can show."
+msgstr "Te kaha o ngā tae o te kiriata, hāunga ngā hina me ngā mā: kāore rawa ērā e panoni. I te taumata iti rawa, he mangu me te mā te kiriata. Kāore he tae e neke atu i te mea ka taea e tō whakaatu te whakaatu."
+
+msgctxt "#66769"
+msgid "Hue"
+msgstr "Momo tae"
+
+msgctxt "#66770"
+msgid "It turns all the colours at once: reds towards orange and greens towards blue, or the other way round. Greys and whites do not change."
+msgstr "Ka huri i ngā tae katoa i te wā kotahi: ngā whero ki te karaka, ngā kākāriki ki te kikorangi, me te huarahi whakamuri rānei. Kāore ngā hina me ngā mā e panoni."
+
+msgctxt "#66771"
+msgid "Saturation of the reds"
+msgstr "Kaha o ngā whero"
+
+msgctxt "#66772"
+msgid "Saturation of the yellows"
+msgstr "Kaha o ngā kōwhai"
+
+msgctxt "#66773"
+msgid "Saturation of the greens"
+msgstr "Kaha o ngā kākāriki"
+
+msgctxt "#66774"
+msgid "Saturation of the cyans"
+msgstr "Kaha o ngā cyan"
+
+msgctxt "#66775"
+msgid "Saturation of the blues"
+msgstr "Kaha o ngā kikorangi"
+
+msgctxt "#66776"
+msgid "Saturation of the magentas"
+msgstr "Kaha o ngā magenta"
+
+msgctxt "#66777"
+msgid "Only of that colour, with the ones beside it joined smoothly. Greys and whites do not change."
+msgstr "O taua tae anake, ā, ka hono māeneene ngā mea i tōna taha. Kāore ngā hina me ngā mā e panoni."
+
+msgctxt "#66778"
+msgid "Hue of the reds"
+msgstr "Momo o ngā whero"
+
+msgctxt "#66779"
+msgid "Hue of the yellows"
+msgstr "Momo o ngā kōwhai"
+
+msgctxt "#66780"
+msgid "Hue of the greens"
+msgstr "Momo o ngā kākāriki"
+
+msgctxt "#66781"
+msgid "Hue of the cyans"
+msgstr "Momo o ngā cyan"
+
+msgctxt "#66782"
+msgid "Hue of the blues"
+msgstr "Momo o ngā kikorangi"
+
+msgctxt "#66783"
+msgid "Hue of the magentas"
+msgstr "Momo o ngā magenta"
+
+msgctxt "#66784"
+msgid "It takes that colour towards the ones beside it, and leaves the rest as they are."
+msgstr "Ka tango i taua tae ki ērā i tōna taha, ā, ka waiho te toenga pērā tonu."
+
+msgctxt "#66785"
+msgid "Black"
+msgstr "Mangu"
+
+msgctxt "#66786"
+msgid "White"
+msgstr "Mā"
+
+msgctxt "#66787"
+msgid "Gamma"
+msgstr "Gamma"
+
+msgctxt "#66788"
+msgid "Red, in the light"
+msgstr "Whero, i te wāhi mārama"
+
+msgctxt "#66789"
+msgid "Green, in the light"
+msgstr "Kākāriki, i te wāhi mārama"
+
+msgctxt "#66790"
+msgid "Blue, in the light"
+msgstr "Kikorangi, i te wāhi mārama"
+
+msgctxt "#66791"
+msgid "Red, in the dark"
+msgstr "Whero, i te wāhi pōuri"
+
+msgctxt "#66792"
+msgid "Green, in the dark"
+msgstr "Kākāriki, i te wāhi pōuri"
+
+msgctxt "#66793"
+msgid "Blue, in the dark"
+msgstr "Kikorangi, i te wāhi pōuri"
+
+msgctxt "#66794"
+msgid "Temperature of the white"
+msgstr "Pāmahana o te mā"
+
+msgctxt "#66795"
+msgid "Tint of the white"
+msgstr "Karaka o te mā"
+
+msgctxt "#66796"
+msgid "It lifts or lowers what is almost black, for a display that hides the shadows or shows its black grey."
+msgstr "Ka hiki, ka whakaheke rānei i te mea tata ki te mangu, mō tētahi whakaatu e huna ana i ngā ātārangi, e whakaatu ana rānei i tōna mangu hei hina."
+
+msgctxt "#66797"
+msgid "How much of the maximum light is taken away. There is no more than the maximum of your display to give."
+msgstr "Te nui o te rama nui rawa e tangohia ana. Kāore he mea nui ake i te nui rawa o tō whakaatu hei hoatu."
+
+msgctxt "#66798"
+msgid "Higher: darker midtones, as on a display with a higher gamma. Black and white do not move."
+msgstr "Teitei ake: he pōuri ake ngā reo waenga, pērā i tētahi whakaatu he gamma teitei ake. Kāore te mangu me te mā e neke."
+
+msgctxt "#66799"
+msgid "How much of this colour there is in the bright part of the picture. More of one is less of the other two: nothing goes past the maximum."
+msgstr "Te nui o tēnei tae i te wāhanga mārama o te pikitia. He nui ake o tētahi, he iti ake o ērā atu e rua: kāore he mea e neke atu i te nui rawa."
+
+msgctxt "#66800"
+msgid "How much of this colour there is next to black. It fades towards white, where it does nothing."
+msgstr "Te nui o tēnei tae i te taha o te mangu. Ka memeha haere ki te mā, i te wāhi kāore āna mahi."
+
+msgctxt "#66801"
+msgid "Lower: a warmer white. Higher: a bluer one. The white of films is 6500 K."
+msgstr "Iti iho: he mā mahana ake. Teitei ake: he mā kikorangi ake. Ko te mā o ngā kiriata ko 6500 K."
+
+msgctxt "#66802"
+msgid "The white, greener or more magenta."
+msgstr "Te mā, kākāriki ake, magenta ake rānei."
+
+msgctxt "#66803"
+msgid "Back to normal"
+msgstr "Hoki ki te āhua noa"
+
+msgctxt "#66804"
+msgid "Everything in this window goes back to its centre."
+msgstr "Ka hoki ngā mea katoa o tēnei matapihi ki tōna pokapū."
+
+msgctxt "#66805"
+msgid "Compare: the left half without it"
+msgstr "Whakataurite: ko te haurua mauī kāore he whakatika"
+
+msgctxt "#66806"
+msgid "For 15 seconds, the left half of the film goes without the adjustments of your display. This window steps aside meanwhile: OK brings it back."
+msgstr "Mō te 15 hēkona, ka haere te haurua mauī o te kiriata kāore he whakatikatika o tō whakaatu. Ka neke atu tēnei matapihi i taua wā: mā OK e whakahoki mai."
+
+msgctxt "#66807"
+msgid "Red, x"
+msgstr "Whero, x"
+
+msgctxt "#66808"
+msgid "Red, y"
+msgstr "Whero, y"
+
+msgctxt "#66809"
+msgid "Green, x"
+msgstr "Kākāriki, x"
+
+msgctxt "#66810"
+msgid "Green, y"
+msgstr "Kākāriki, y"
+
+msgctxt "#66811"
+msgid "Blue, x"
+msgstr "Kikorangi, x"
+
+msgctxt "#66812"
+msgid "Blue, y"
+msgstr "Kikorangi, y"
+
+msgctxt "#66813"
+msgid "White, x"
+msgstr "Mā, x"
+
+msgctxt "#66814"
+msgid "White, y"
+msgstr "Mā, y"
+
+msgctxt "#66815"
+msgid "As a meter gives it. The white of films is 0.3127 and 0.3290."
+msgstr "Pērā i tā tētahi ine e hoatu ai. Ko te mā o ngā kiriata ko 0.3127 me te 0.3290."
+
+msgctxt "#66816"
+msgid "They cannot be the colours of a display, and are not used"
+msgstr "Kāore e taea e ēnei te noho hei tae o tētahi whakaatu, nō reira kāore e whakamahia"
+
+msgctxt "#66817"
+msgid "The film, by hand"
+msgstr "Te kiriata, ā-ringa"
+
+msgctxt "#66818"
+msgid "Your display, by hand"
+msgstr "Tō whakaatu, ā-ringa"
+
+msgctxt "#66819"
+msgid "The picture profile of this film sets it: it is changed in the profile."
+msgstr "Nā te profile pikitia o tēnei kiriata i tautuhi: ka panonitia i te profile."
+
+msgctxt "#66820"
+msgid "Nothing is set"
+msgstr "Kāore he mea kua tautuhia"
+
+msgctxt "#66821"
+msgid "In use"
+msgstr "E whakamahia ana"
+
+msgctxt "#66822"
+msgid "The TV makes this picture"
+msgstr "Nā te TV tēnei pikitia i hanga"
+
+msgctxt "#66823"
+msgid "This video is drawn without shaders (DRM PRIME)"
+msgstr "Ka tāia tēnei ataata kāore he shader (DRM PRIME)"
+
+msgctxt "#66824"
+msgid "This picture is not mapped to the display"
+msgstr "Kāore tēnei pikitia e whakamaheretia ana ki te whakaatu"
+
+msgctxt "#66825"
+msgid "The scenes of this film are not being measured"
+msgstr "Kāore ngā whakaaturanga o tēnei kiriata e inea ana"
+
+msgctxt "#66826"
+msgid "This film says it scene by scene"
+msgstr "Kei te kiriata, ia whakaaturanga"
+
+msgctxt "#66827"
+msgid "It cannot be used"
+msgstr "Kāore e taea te whakamahi"
+
+msgctxt "#66828"
+msgid "It is being read"
+msgstr "E pānuitia ana"
+
+msgctxt "#66829"
+msgid "It could not be drawn, so the picture goes without it"
+msgstr "Kāore i taea te tā, nō reira ka haere te pikitia me te kore"
+
+msgctxt "#66830"
+msgid "No video is playing"
+msgstr "Kāore he ataata e purei ana"
+
+msgctxt "#66831"
+msgid "The shape of your screen"
+msgstr "Te āhua o tō mata"
+
+msgctxt "#66832"
+msgid "Screen shape"
+msgstr "Āhua mata"
+
+msgctxt "#66833"
+msgid "For a projector screen wider than 16:9, or a screen whose edges are hidden. The film is fitted whole in it, as large as it can be and without the black bars it carries, and the menus, the subtitles and the photographs go inside too. It is kept for each display. Native Dolby Vision goes in too where nothing of the film is lost by it. A film that only goes in made smaller stays where it is, unless you turn on \"Make native Dolby Vision smaller\" (Expert level)."
+msgstr "Mō tētahi mata pirihimana whānui ake i te 16:9, tētahi mata rānei kua huna ōna tapa. Ka tau te kiriata katoa ki roto, he nui rawa e taea, kāore ana rārangi mangu, ā, ka uru hoki ngā tahua, ngā hauraro me ngā whakaahua. Ka puritia mō ia whakaatu. Ka uru hoki te Dolby Vision taketake i ngā wāhi kāore tētahi mea o te kiriata e ngaro. Ko tētahi kiriata e uru anake ina whakaititia ka noho ki tōna wāhi, mēnā ka kore e whakakāhia e koe \"Whakaititia te Dolby Vision taketake\" (taumata Tohunga)."
+
+msgctxt "#66834"
+msgid "The whole picture"
+msgstr "Te pikitia katoa"
+
+msgctxt "#66836"
+msgid "Its place"
+msgstr "Tōna wāhi"
+
+msgctxt "#66837"
+msgid "In the middle"
+msgstr "I waenga"
+
+msgctxt "#66838"
+msgid "At the top"
+msgstr "I runga"
+
+msgctxt "#66839"
+msgid "curve by hand"
+msgstr "ānau ā-ringa"
+
+msgctxt "#66840"
+msgid "colour by hand"
+msgstr "tae ā-ringa"
+
+msgctxt "#66841"
+msgid "scenes slowed by hand"
+msgstr "whakaaturanga whakapōturi ā-ringa"
+
+msgctxt "#66842"
+msgid "film light typed"
+msgstr "rama kiriata kua tāurua"
+
+msgctxt "#66843"
+msgid "By hand"
+msgstr "Ā-ringa"
+
+msgctxt "#66844"
+msgid "fine adjustment"
+msgstr "whakatikatika āta"
+
+msgctxt "#66845"
+msgid "greys"
+msgstr "hina"
+
+msgctxt "#66846"
+msgid "colours"
+msgstr "tae"
+
+msgctxt "#66847"
+msgid "by hand"
+msgstr "ā-ringa"
+
+msgctxt "#66848"
+msgid "not applied: SDR sent as HDR"
+msgstr "kāore i whakamahia: SDR tukuna hei HDR"
+
+msgctxt "#66849"
+msgid "Off for this video, so that it plays smoothly"
+msgstr "Weto mō tēnei ataata, kia māeneene ai te purei"
+
+msgctxt "#66850"
+msgid "At the bottom"
+msgstr "I raro"
+
+msgctxt "#66851"
+msgid "Where your screen is within the picture that the projector sends, when that picture is taller than the screen."
+msgstr "Kei hea tō mata i roto i te pikitia e tukuna ana e te pirihimana, ina teitei ake taua pikitia i te mata."
+
+msgctxt "#66852"
+msgid "Hidden at the top"
+msgstr "Huna i runga"
+
+msgctxt "#66853"
+msgid "Hidden at the bottom"
+msgstr "Huna i raro"
+
+msgctxt "#66854"
+msgid "Hidden at the left"
+msgstr "Huna i te taha mauī"
+
+msgctxt "#66855"
+msgid "Hidden at the right"
+msgstr "Huna i te taha matau"
+
+msgctxt "#66856"
+msgid "How much of the picture is not seen at this edge of your screen. Nothing is drawn there: the film becomes a little smaller and stays whole."
+msgstr "Te nui o te pikitia kāore e kitea i tēnei tapa o tō mata. Kāore he mea e tāia ki reira: ka iti ake te kiriata, ā, ka noho katoa."
+
+msgctxt "#66858"
+msgid "Another shape"
+msgstr "Tētahi atu āhua"
+
+msgctxt "#66859"
+msgid "The width of your screen divided by its height, such as 2.37. From 1 to 4."
+msgstr "Te whānui o tō mata wehea ki tōna teitei, pērā i te 2.37. Mai i te 1 ki te 4."
+
+msgctxt "#66860"
+msgid "Type a number from 1 to 4, such as 2.37"
+msgstr "Patohia he tau mai i te 1 ki te 4, pērā i te 2.37"
+
+msgctxt "#66861"
+msgid "Adjust it over the picture"
+msgstr "Whakatikahia i runga i te pikitia"
+
+msgctxt "#66862"
+msgid "The same values in a small window. With a film behind it, you see it move as you change them."
+msgstr "Ngā uara ōrite i tētahi matapihi iti. Mēnā he kiriata kei muri, ka kite koe i tōna neke ina panoni koe."
+
+msgctxt "#66863"
+msgid "Native Dolby Vision: this film only goes in made smaller, so it stays where it is. The menus and subtitles go inside"
+msgstr "Dolby Vision taketake: ka uru anake tēnei kiriata ina whakaititia, nō reira ka noho ki tōna wāhi. Ka uru ngā tahua me ngā hauraro"
+
+msgctxt "#66864"
+msgid "Not used: native Dolby Vision would have to be made smaller"
+msgstr "Kāore i whakamahia: me whakaiti te Dolby Vision taketake"
+
+msgctxt "#66865"
+msgid "No black bars seen yet"
+msgstr "Kāore anō kia kitea he rārangi mangu"
+
+msgctxt "#66866"
+msgid "The film is being watched to learn its black. Nothing changes yet"
+msgstr "E mātakihia ana te kiriata kia mōhiotia tōna mangu. Kāore anō he mea e panoni"
+
+msgctxt "#66867"
+msgid "This film has a true black: there is nothing to take out"
+msgstr "He mangu pono tō tēnei kiriata: kāore he mea hei tango"
+
+msgctxt "#66868"
+msgid "Leave it as it is"
+msgstr "Waihotia pēnei tonu"
+
+msgctxt "#66869"
+msgid "Learn its black and lower it"
+msgstr "Akona tōna mangu, ka whakahekea"
+
+msgctxt "#66870"
+msgid "A film whose black is grey"
+msgstr "He kiriata he hina tōna mangu"
+
+msgctxt "#66871"
+msgid "For a film made with its black too light, where no scene is ever truly dark. Its black is learned over several minutes and many scenes, never from one scene, so a scene in fog stays as it is. It then changes at a cut, and it goes back at once if a darker picture appears. It works on the HDR10 films whose scenes are measured and on the Dolby Vision films that go out as HDR10 or SDR."
+msgstr "Mō tētahi kiriata i hangaia me te mangu he mārama rawa, kāore he whakaaturanga e tino pōuri ana. Ka akona tōna mangu i ngā meneti maha me ngā whakaaturanga maha, kāore rawa mai i te whakaaturanga kotahi, nō reira ka noho pērā tētahi whakaaturanga kei roto i te kohu. Kātahi ka panoni i tētahi tapahanga, ā, ka hoki wawe mēnā ka puta tētahi pikitia pōuri ake. Ka mahi i ngā kiriata HDR10 e inea ana ō rātou whakaaturanga, me ngā kiriata Dolby Vision e puta ana hei HDR10, hei SDR rānei."
+
+msgctxt "#66872"
+msgid "HDR10 scenes: leave out burnt-in subtitles"
+msgstr "Ngā whakaaturanga HDR10: waiho ki waho ngā hauraro kua tahuna ki te pikitia"
+
+msgctxt "#66873"
+msgid "When a subtitle that is part of the picture is the brightest thing in a scene, the scene is mapped by the film and not by the letters, so the picture does not change when a line comes and goes. The black bars do not count for the light of the scene either. It changes nothing else."
+msgstr "Ina ko tētahi hauraro he wāhanga o te pikitia te mea kanapa rawa o tētahi whakaaturanga, ka whakamaheretia te whakaaturanga e te kiriata, ehara i ngā reta, nō reira kāore te pikitia e panoni ina tae mai, ina haere atu tētahi rārangi. Kāore hoki ngā rārangi mangu e tatauria mō te rama o te whakaaturanga. Kāore he atu mea e panoni."
+
+msgctxt "#66874"
+msgid "film black lowered"
+msgstr "mangu kiriata kua whakahekea"
+
+msgctxt "#66875"
+msgid "burnt-in subtitles counted"
+msgstr "hauraro tahuna kua tatauria"
+
+msgctxt "#66876"
+msgid "Make native Dolby Vision smaller"
+msgstr "Whakaititia te Dolby Vision taketake"
+
+msgctxt "#66877"
+msgid "For a film in native Dolby Vision that does not fit in your screen at its own size, such as one of 16:9 on a screen of 2.35:1. On, it is made smaller to go in whole, still in Dolby Vision. Some of its finest detail is lost, as it is when it goes out in HDR10. Off, it stays where it is, with every detail, and part of it falls outside your screen. A film that fits without losing anything goes in by itself."
+msgstr "Mō tētahi kiriata Dolby Vision taketake kāore e uru ki tō mata i tōna ake rahi, pērā i tētahi 16:9 i runga i tētahi mata 2.35:1. Kā: ka whakaititia kia uru katoa, he Dolby Vision tonu. Ka ngaro ētahi o ōna taipitopito pai rawa, pērā i te wā e puta ai hei HDR10. Weto: ka noho ki tōna wāhi, me ngā taipitopito katoa, ā, ka taka tētahi wāhanga i waho o tō mata. Ko tētahi kiriata e uru ana kāore he ngaronga ka uru mā tōna ake."
+
+msgctxt "#66878"
+msgid "Native Dolby Vision, made smaller to go in whole: some of its finest detail is lost"
+msgstr "Dolby Vision taketake, kua whakaititia kia uru katoa: kua ngaro ētahi o ōna taipitopito pai rawa"
+
+msgctxt "#66879"
+msgid "Native Dolby Vision, back in its place: made smaller, it did not play smoothly"
+msgstr "Dolby Vision taketake, kua hoki ki tōna wāhi: kāore i purei māeneene ina whakaititia"
+
+msgctxt "#66880"
+msgid "On: native Dolby Vision, moved into your screen at its own size"
+msgstr "Kā: Dolby Vision taketake, kua nekehia ki tō mata i tōna ake rahi"
+
+msgctxt "#66900"
+msgid "Each picture mode of the projector keeps its own light, gamma and colours: with another one, those change too."
+msgstr "Ka pupuri ia aratau pikitia o te pirihimana i tōna ake rama, gamma me ōna tae: ki tētahi atu aratau, ka panoni hoki ērā."
+
+msgctxt "#66901"
+msgid "How strong its light is. With more, its fan is louder and its lamp or laser wears out sooner."
+msgstr "Te kaha o tōna rama. Ki te nui ake, ka hoihoi ake tōna pānuku, ā, ka pau wawe ake tōna rama, laser rānei."
+
+msgctxt "#66902"
+msgid "The same light, in small steps."
+msgstr "Taua rama anō, he takahanga iti."
+
+msgctxt "#66903"
+msgid "It lowers its light by itself in dark scenes, for a deeper black, and raises it again in bright ones."
+msgstr "Ka whakaheke i tōna rama mā tōna ake i ngā whakaaturanga pōuri, kia hōhonu ake ai te mangu, ā, ka hiki anō i ngā mea mārama."
+
+msgctxt "#66904"
+msgid "It closes its aperture by itself in dark scenes, for a deeper black."
+msgstr "Ka kati i tōna puare mā tōna ake i ngā whakaaturanga pōuri, kia hōhonu ake ai te mangu."
+
+msgctxt "#66905"
+msgid "The projector's own control for a deeper black."
+msgstr "Te mana o te pirihimana tonu mō te mangu hōhonu ake."
+
+msgctxt "#66906"
+msgid "The projector's own control of the contrast of dark scenes."
+msgstr "Te mana o te pirihimana tonu mō te rerekētanga o ngā whakaaturanga pōuri."
+
+msgctxt "#66907"
+msgid "How the light goes from black to white. For SDR films in a dark room, 2.4 is the usual one."
+msgstr "Te haerenga o te rama mai i te mangu ki te mā. Mō ngā kiriata SDR i tētahi rūma pōuri, ko te 2.4 te mea noa."
+
+msgctxt "#66908"
+msgid "The curve that a gamma of your own begins from."
+msgstr "Te ānau e tīmata ai tētahi gamma nāu ake."
+
+msgctxt "#66909"
+msgid "The tint of white: a lower number is warmer. Films are made for 6500 K."
+msgstr "Te karaka o te mā: ka mahana ake ina iti ake te tau. Ka hangaia ngā kiriata mō te 6500 K."
+
+msgctxt "#66910"
+msgid "The colours that the projector expects in the signal. With one that is not that of the film, they look dull or too strong."
+msgstr "Ngā tae e tatari ana te pirihimana i te tohu. Mēnā ehara i ērā o te kiriata, ka kākā kore, ka kaha rawa rānei te āhua."
+
+msgctxt "#66911"
+msgid "How bright HDR looks as a whole."
+msgstr "Te kanapa o te HDR, i tōna katoa."
+
+msgctxt "#66912"
+msgid "Whether it fits HDR to its light once for the whole film, scene by scene or frame by frame."
+msgstr "Mēnā ka whakatau i te HDR ki tōna rama kotahi mō te kiriata katoa, ia whakaaturanga, ia anga rānei."
+
+msgctxt "#66913"
+msgid "What kind of video the projector takes the signal for. On Automatic, the signal says it."
+msgstr "Te momo ataata e whakaaro ana te pirihimana ko te tohu. I te Aunoa, nā te tohu e kī."
+
+msgctxt "#66914"
+msgid "It sets the brightness of HDR by itself, from what the film says of its own light."
+msgstr "Ka tautuhi i te kanapa o te HDR mā tōna ake, mai i tā te kiriata e kī ana mō tōna ake rama."
+
+msgctxt "#66915"
+msgid "It fits HDR to your screen, whose size and gain are written in the projector's own menu."
+msgstr "Ka whakatau i te HDR ki tō mata, kua tuhia tōna rahi me tōna gain ki te tahua ake o te pirihimana."
+
+msgctxt "#66916"
+msgid "How bright HDR looks with the Theater Optimizer."
+msgstr "Te kanapa o te HDR me te Theater Optimizer."
+
+msgctxt "#66917"
+msgid "It shows more pixels than its panels have, by moving each one very fast."
+msgstr "He nui ake ngā pika e whakaatu ai i ō ōna papa, mā te neke tere rawa i ia mea."
+
+msgctxt "#66918"
+msgid "How it treats fine detail and edges."
+msgstr "Te tikanga e whakahaere ai i te taipitopito pai me ngā tapa."
+
+msgctxt "#66919"
+msgid "It makes up frames between those of the film, for a smoother movement. Off, the film stays as it was shot."
+msgstr "Ka hanga anga i waenga i ō te kiriata, kia māeneene ake ai te nekehanga. Weto: ka noho te kiriata pērā i tōna hopukanga."
+
+msgctxt "#66920"
+msgid "Less delay between what you press and what you see, for games. A film does not need it."
+msgstr "He iti ake te tōmuri i waenga i tāu e pēhi ai me tāu e kite ai, mō ngā kēmu. Kāore tētahi kiriata e hiahia."
+
+msgctxt "#66921"
+msgid "The range from black to white that the projector expects. Automatic suits nearly every signal."
+msgstr "Te awhe mai i te mangu ki te mā e tatari ana te pirihimana. He pai te Aunoa mō te nuinga o ngā tohu."
+
+msgctxt "#66922"
+msgid "It hides the edges of the picture."
+msgstr "Ka huna i ngā tapa o te pikitia."
+
+msgctxt "#66923"
+msgid "It stretches the picture for an anamorphic lens in front of the projector. Without one, leave it off."
+msgstr "Ka toro i te pikitia mō tētahi arotahi anamorphic kei mua i te pirihimana. Mēnā kāore he mea pērā, waiho weto."
+
+msgctxt "#66924"
+msgid "The lock of the lens that the projector itself has."
+msgstr "Te raka o te arotahi kei te pirihimana tonu."
+
+msgctxt "#66925"
+msgid "It shows the projector's own pattern to focus by, instead of the film."
+msgstr "Ka whakaatu i tā te pirihimana ake tauira hei arotahi, kaua te kiriata."
+
+msgctxt "#66926"
+msgid "The places of the lens that you saved in the projector. It takes some seconds to get to one."
+msgstr "Ngā wāhi o te arotahi kua tiakina e koe ki te pirihimana. He ētahi hēkona te tae atu ki tētahi."
+
+msgctxt "#66927"
+msgid "The signal that reaches the projector, as the projector itself says: a way to know whether something in between changes what Hades sends."
+msgstr "Te tohu e tae ana ki te pirihimana, pērā i tā te pirihimana tonu e kī ana: he huarahi hei mōhio mēnā e panoni ana tētahi mea i waenga i tā Hades e tuku ana."
+
+msgctxt "#66928"
+msgid "How long its lamp or laser has been lit, as the projector counts it."
+msgstr "Te roa kua kā tōna rama, laser rānei, pērā i tā te pirihimana tatau."
+
+msgctxt "#66929"
+msgid "Once off, it cools down for a while before it can be turned on again."
+msgstr "Ina weto, ka whakamātaotao mō tētahi wā i mua i te taea anō te whakakā."
+
+msgctxt "#66930"
+msgid "What few people change: it is there from the beginning where your settings are at the level Advanced or Expert."
+msgstr "Ko te mea e panonitia ana e te tokoiti: kei reira mai i te tīmatanga ina kei te taumata Arā Atu Anō, Tohunga rānei ō tautuhinga."
+
+msgctxt "#66931"
+msgid "A curve that is not saved yet"
+msgstr "He ānau kāore anō kia tiakina"
+
+msgctxt "#66932"
+msgid "Curve {}"
+msgstr "Ānau {}"
+
+msgctxt "#66933"
+msgid "Recent searches"
+msgstr "Ngā rapunga o nā tata nei"
+
+msgctxt "#66934"
+msgid "Clear recent searches"
+msgstr "Ūkuia ngā rapunga tata"
+
+msgctxt "#66935"
+msgid "Searches in"
+msgstr "Ka rapu i"
+
+msgctxt "#66950"
+msgid "Raise the clock of the graphics card when a video falls behind"
+msgstr "Hikina te karaka o te kāri whakaahua ina tōmuri tētahi ataata"
+
+msgctxt "#66951"
+msgid "Only for AMD graphics. Some of them, above all those that are part of the processor, stay at a low clock while a demanding video plays, and pictures are lost. When Hades measures that, it raises the clock for that video, checks that it helps, and undoes it if it does not. The clock goes back to what it was when the video ends or is paused. The pictures are the same; the PC uses more power meanwhile. Nothing changes for a video that plays well."
+msgstr "Mō ngā kāri whakaahua AMD anake. Ko ētahi, mātua rā ko ērā he wāhanga o te tukatuka, ka noho i te karaka iti i te wā e purei ana tētahi ataata uaua, ā, ka ngaro ngā pikitia. Ina ine a Hades i tērā, ka hiki i te karaka mō taua ataata, ka tirotiro mēnā e āwhina ana, ā, ka whakakore mēnā kāore. Ka hoki te karaka ki tōna āhua o mua ina mutu te ataata, ina tārewa rānei. He ōrite ngā pikitia; he nui ake te hiko ka whakamahia e te PC i taua wā. Kāore he mea e panoni mō tētahi ataata e purei pai ana."
+
+msgctxt "#66952"
+msgid "The graphics card does not draw all the pictures of this 3D video in time. Both views are shown."
+msgstr "Kāore te kāri whakaahua e tā i ngā pikitia katoa o tēnei ataata 3D i te wā tika. E whakaatuhia ana ngā tirohanga e rua."
+
+msgctxt "#66953"
+msgid "Copying the pictures of the two views of this 3D video takes longer than there is time for. Both views are shown."
+msgstr "He roa ake te tārua i ngā pikitia o ngā tirohanga e rua o tēnei ataata 3D i te wā e wātea ana. E whakaatuhia ana ngā tirohanga e rua."
+
+msgctxt "#66954"
+msgid "This 3D video is shown with fewer pictures a second, at even distances: the graphics card does not draw them all in time."
+msgstr "E whakaatuhia ana tēnei ataata 3D he iti ake ngā pikitia i te hēkona, i ngā tawhiti ōrite: kāore te kāri whakaahua e tā i te katoa i te wā tika."
+
+msgctxt "#66955"
+msgid "The video is shown in a 48 Hz mode that the display does not announce. Keep it only if the whole picture is steady and its colours are right, in the video and in this window: some displays show nothing, and others a picture broken into lines or with wrong colours. Without an answer, Kodi goes back to its own choice in {0} seconds. The answer is kept for this display."
+msgstr "E whakaatuhia ana te ataata i tētahi aratau 48 Hz kāore te whakaatu e pānui ana. Puritia anake mēnā he tau te pikitia katoa, ā, he tika ōna tae, i te ataata me tēnei matapihi: kāore e whakaatu tētahi whakaatu i tētahi mea, ko ētahi he pikitia kua whati ki ngā rārangi, he hē rānei ngā tae. Mēnā kāore he whakautu, ka hoki a Kodi ki tāna ake kōwhiringa i roto i te {0} hēkona. Ka puritia te whakautu mō tēnei whakaatu."
+
+msgctxt "#66956"
+msgid "Kodi is back in its own choice. The next video of 48 fps tries another form of 48 Hz on this display."
+msgstr "Kua hoki a Kodi ki tāna ake kōwhiringa. Ka whakamātau te ataata 48 fps e whai ake nei i tētahi atu āhua o te 48 Hz i tēnei whakaatu."
+
+msgctxt "#66957"
+msgid "Off (the default): a video of 47.952 or 48 fps plays in the mode that Kodi chooses among those that the display announces. On: where the display announces no 48 Hz mode at that size, such a video gets one made of a mode of the display's own, for that video only. Two forms are tried, one after the other: the display's 60 Hz mode at four fifths of its speed, which needs the least of the cable and the display, only where the display's own description allows it; and, with the next such video, its 24 Hz mode at twice its speed. The first time on a display, at a size and for SDR or HDR, Kodi asks whether the picture is right, and goes back to its own choice by itself after 15 seconds without an answer; the answer is kept for that display. Turning the setting off forgets every answer: turned on again, it asks again. A 3D video gets it only where the display is switched to 3D with its remote: with Switch the display to 3D (HDMI) at Automatic, keep 2160p or Off, unless the display takes that 3D by itself. Not where Kodi's choice already shows each picture the same number of times, nor with a refresh rate override of advancedsettings.xml, nor where Video at its own rate with VRR plays the video; with a whitelist, only where it has the 60 or 24 Hz mode of that size. Native Dolby Vision is not sent at 48 Hz (as in any 48 Hz mode). Risk: in a mode that it does not announce, the display may show no picture, or a wrong one: wait 15 seconds, or press Back."
+msgstr "Weto (te taunoa): ka purei tētahi ataata 47.952, 48 fps rānei i te aratau e kōwhiria ana e Kodi i waenga i ērā e pānuitia ana e te whakaatu. Kā: mēnā kāore te whakaatu e pānui i tētahi aratau 48 Hz i taua rahi, ka hoatu ki taua ataata tētahi i hangaia mai i tētahi aratau ake o te whakaatu, mō taua ataata anake. E rua ngā āhua ka whakamātauria, tētahi i muri i tētahi: te aratau 60 Hz o te whakaatu i te whā hautoru o tōna tere, te mea iti rawa te hiahia ki te taura me te whakaatu, mēnā anake ka whakaaetia e te whakaahuatanga ake o te whakaatu; ā, ki te ataata pērā e whai ake nei, tōna aratau 24 Hz i te rearua o tōna tere. I te wā tuatahi i tētahi whakaatu, i tētahi rahi, mō te SDR, HDR rānei, ka pātai a Kodi mēnā he tika te pikitia, ā, ka hoki ki tāna ake kōwhiringa mā tōna ake i muri i te 15 hēkona kāore he whakautu; ka puritia te whakautu mō taua whakaatu. Ina whakawetoa te tautuhinga ka warewarehia ia whakautu: ina whakakāhia anō, ka pātai anō. Ka riro anake tērā i tētahi ataata 3D ina whakawhitia te whakaatu ki te 3D ki tōna mana mamao: me te Whakawhitia te whakaatu ki te 3D (HDMI) i te Aunoa, pupuri i te 2160p, i te Weto rānei, mēnā ka kore te whakaatu e tango i taua 3D mā tōna ake. Kāore i ngā wāhi kua whakaatu kē te kōwhiringa a Kodi i ia pikitia i ngā wā ōrite, kāore i te whakakapinga tere whakahou o advancedsettings.xml, kāore hoki i te wāhi ka purei te Ataata i tōna ake tere me te VRR i te ataata; mēnā he rārangi whakaaetanga, i te wāhi anake kei a ia te aratau 60, 24 Hz rānei o taua rahi. Kāore e tukuna te Dolby Vision taketake i te 48 Hz (pērā i tētahi aratau 48 Hz). Tūraru: i tētahi aratau kāore e pānuitia ana, tērā pea kāore te whakaatu e whakaatu pikitia, he hē rānei tāna: tatari mō te 15 hēkona, pēhia Hoki rānei."
+
+msgctxt "#66958"
+msgid "Swap the eyes (until Kodi is closed)"
+msgstr "Whakawhitia ngā kanohi (kia katia rā anō a Kodi)"
+
+msgctxt "#66959"
+msgid "For glasses that show each eye the picture of the other one. Some active glasses (DLP-Link) do it at random each time they are turned on: depth looks wrong, and what is near seems far, in every film and in the menus too. Everything goes to the other eye: the film, the subtitles and the menus. It lasts until Kodi is closed and is not kept with the film. Also with Ctrl+Shift+E on a keyboard or the blue key of a remote held down, while the video is on the screen, and as the action StereoSwapEyes for any other key."
+msgstr "Mō ngā mōhiti e whakaatu ana ki ia kanohi i te pikitia o tētahi atu. Ko ētahi mōhiti hohe (DLP-Link) ka pērā noa i ia wā ka whakakāhia: he hē te āhua o te hōhonutanga, ā, ko te mea tata he tawhiti te āhua, i ia kiriata me ngā tahua hoki. Ka haere te katoa ki tētahi atu kanohi: te kiriata, ngā hauraro me ngā tahua. Ka mau tae noa ki te katinga o Kodi, ā, kāore e puritia me te kiriata. Mā Ctrl+Shift+E hoki i tētahi papapātuhi, mā te pupuri rānei i te pātene kikorangi o tētahi mana mamao, i te wā kei runga i te mata te ataata, me te mahi StereoSwapEyes mō tētahi atu pātene."
+
+msgctxt "#66960"
+msgid "For a film whose own two pictures are the wrong way round: depth looks wrong in this film, and right in the menus and in others. Only the film changes, and it is kept with it. Where every film and the menus look wrong, the glasses are the cause: use \"Swap the eyes\"."
+msgstr "Mō tētahi kiriata kua hurikōaro ōna ake pikitia e rua: he hē te āhua o te hōhonutanga i tēnei kiriata, he tika i ngā tahua me ērā atu. Ko te kiriata anake ka panoni, ā, ka puritia me ia. Mēnā he hē te āhua o ia kiriata me ngā tahua, ko ngā mōhiti te take: whakamahia \"Whakawhitia ngā kanohi\"."
+
+msgctxt "#66961"
+msgid "Eyes swapped, until Kodi is closed"
+msgstr "Kua whakawhitia ngā kanohi, kia katia rā anō a Kodi"
+
+msgctxt "#66962"
+msgid "Eyes no longer swapped"
+msgstr "Kua kore e whakawhitia ngā kanohi"
+
+msgctxt "#66963"
+msgid "Nothing is shown in 3D now: the eyes stay as they are"
+msgstr "Kāore he mea e whakaatuhia ana i te 3D ināianei: ka noho ngā kanohi pērā"
+
+msgctxt "#66964"
+msgid "Depth of the whole 3D picture"
+msgstr "Hōhonutanga o te pikitia 3D katoa"
+
+msgctxt "#66965"
+msgid "Moves the whole picture of 3D videos nearer or farther: each step moves the pictures of the two eyes apart by a thousandth of the width, half to each eye. 0 (the default) leaves the film as it was made. Above 0 everything comes towards you; below 0 everything moves back, behind the screen, which helps where things leave the screen too much or the edges of the screen cut them. Subtitles and menus go with it. It changes where everything stands, not how much depth there is between things. Where nothing of the film would be left for one of the eyes, a thin black strip is shown at both sides, a hundredth of the width at most: nothing is made up and the picture is not enlarged. On a large screen use small steps: your eyes must never have to turn outwards. It is seen as it changes in the 3D menu and the video settings of the player, and applies to every 3D video until it is changed."
+msgstr "Ka neke i te pikitia katoa o ngā ataata 3D kia tata atu, kia tawhiti atu rānei: ka wehe ia takahanga i ngā pikitia o ngā kanohi e rua mā te kotahi manomano o te whānui, he haurua ki ia kanohi. Ko te 0 (te taunoa) ka waiho te kiriata pērā i tōna hanganga. Runga ake i te 0 ka haere mai te katoa ki a koe; raro iho i te 0 ka hoki te katoa ki muri, ki tua o te mata, he āwhina mō ngā wā e puta rawa ai ngā mea i te mata, e tapahia ana rānei e ngā tapa o te mata. Ka haere tahi ngā hauraro me ngā tahua. Ka panoni i te wāhi e tū ai ngā mea katoa, ehara i te nui o te hōhonutanga i waenga i ngā mea. Mēnā kāore he mea o te kiriata e toe mō tētahi o ngā kanohi, ka whakaatuhia tētahi rārangi mangu angiangi ki ngā taha e rua, he kotahi rau o te whānui i te nuinga: kāore he mea e hangaia, ā, kāore te pikitia e whakanuia. I tētahi mata nui, whakamahia ngā takahanga iti: e kore rawa ō kanohi e huri ki waho. Ka kitea i a ia e panoni ana i te tahua 3D me ngā tautuhinga ataata o te kaipurei, ā, ka pā ki ia ataata 3D kia panonitia rā anō."
+
+msgctxt "#66966"
+msgid "Nothing is shown in 3D now: there is no depth to change"
+msgstr "Kāore he mea e whakaatuhia ana i te 3D ināianei: kāore he hōhonutanga hei panoni"
+
+msgctxt "#66967"
+msgid "3D: a whole picture for each eye"
+msgstr "3D: he pikitia katoa mō ia kanohi"
+
+msgctxt "#66968"
+msgid "Which eye sees what, how much leaks from one eye to the other, fine lines, depth, black, white and greys. 1920x1080 for each eye, as on a 3D Blu-ray."
+msgstr "Ko tēhea kanohi e kite ana i te aha, te nui o te rere mai i tētahi kanohi ki tētahi, ngā rārangi angiangi, te hōhonutanga, te mangu, te mā me ngā hina. 1920x1080 mō ia kanohi, pērā i tētahi Blu-ray 3D."
+
+msgctxt "#66969"
+msgid "3D: side by side, half"
+msgstr "3D: taha i te taha, haurua"
+
+msgctxt "#66970"
+msgid "The same test pictures as in the films with both eyes side by side in one picture: half the width for each eye."
+msgstr "Ngā pikitia whakamātau ōrite pērā i ngā kiriata whai kanohi e rua i te taha i te taha i te pikitia kotahi: he haurua te whānui mō ia kanohi."
+
+msgctxt "#66971"
+msgid "3D: top and bottom, half"
+msgstr "3D: runga me raro, haurua"
+
+msgctxt "#66972"
+msgid "The same cards as in the films with one eye above the other in one picture: half the height for each eye."
+msgstr "Ngā kāri ōrite pērā i ngā kiriata, ko tētahi kanohi i runga i tētahi i te pikitia kotahi: he haurua te teitei mō ia kanohi."
+
+msgctxt "#66973"
+msgid "Which eye sees what"
+msgstr "Te mea e kite ai ia kanohi"
+
+msgctxt "#66974"
+msgid "Close your right eye: only an arrow to the left and an L must be left. Close the left one: only an arrow to the right and an R. If it is the other way round, the eyes are swapped: press Ctrl+Shift+E, or hold down the blue key of the remote."
+msgstr "Katia tō kanohi matau: me toe anake he pere ki te mauī me tētahi L. Katia te mea mauī: he pere ki te matau me tētahi R anake. Mēnā he rerekē, kua whakawhitia ngā kanohi: pēhia Ctrl+Shift+E, puritia rānei te pātene kikorangi o te mana mamao."
+
+msgctxt "#66975"
+msgid "What leaks from one eye to the other"
+msgstr "Te mea e rere ana mai i tētahi kanohi ki tētahi"
+
+msgctxt "#66976"
+msgid "Close one eye, then the other: the left eye must see pure red, and the right eye pure green. What each one sees of the other colour is light that leaks."
+msgstr "Katia tētahi kanohi, kātahi tētahi atu: me kite te kanohi mauī i te whero pūmau, ā, te kanohi matau i te kākāriki pūmau. Ko te mea e kite ana ia o tērā atu tae he rama e rere ana."
+
+msgctxt "#66977"
+msgid "How much leaks"
+msgstr "Te nui o te rere"
+
+msgctxt "#66978"
+msgid "Close your left eye and look at the top; then the right one, and look at the bottom. The big rectangle beside the numbers must be black. If it is grey, the patch that looks like it says how many per cent of the light leaks."
+msgstr "Katia tō kanohi mauī, ka titiro ki runga; kātahi te mea matau, ka titiro ki raro. Me mangu te tapawhā roa nui i te taha o ngā tau. Mēnā he hina, ko te porowhita e rite ana ki a ia e kī ana e hia paihēneti o te rama e rere ana."
+
+msgctxt "#66979"
+msgid "Detail of each eye"
+msgstr "Taipitopito o ia kanohi"
+
+msgctxt "#66980"
+msgid "Lines 1, 2 and 4 pixels thick: upright above, lying below. Where they look like the even grey on the right, that detail is lost: above, part of the width; below, part of the height."
+msgstr "Ngā rārangi he 1, 2 me te 4 pika te matotoru: tū ana i runga, takoto ana i raro. I ngā wāhi e rite ana ki te hina ōrite i te taha matau, kua ngaro taua taipitopito: i runga, he wāhanga o te whānui; i raro, he wāhanga o te teitei."
+
+msgctxt "#66981"
+msgid "Depth"
+msgstr "Hōhonutanga"
+
+msgctxt "#66982"
+msgid "The boxes must come closer from 1 to 5: 1 is the farthest, 3 is on the screen and 5 is the nearest. If they move away instead, the eyes are swapped."
+msgstr "Me tata haere mai ngā pouaka mai i te 1 ki te 5: ko te 1 te mea tawhiti rawa, ko te 3 kei te mata, ā, ko te 5 te mea tata rawa. Mēnā ka neke atu kē, kua whakawhitia ngā kanohi."
+
+msgctxt "#66983"
+msgid "Black in 3D"
+msgstr "Mangu i te 3D"
+
+msgctxt "#66984"
+msgid "With the glasses on, the bars in the middle and on the right must just show; the one on the left must not."
+msgstr "Me ngā mōhiti e mau ana, me kitea noa ngā pae i waenga me te taha matau; kaua te mea i te taha mauī."
+
+msgctxt "#66985"
+msgid "White in 3D"
+msgstr "Mā i te 3D"
+
+msgctxt "#66986"
+msgid "The six bars on the left, up to white, must be told apart from one another. If they are all alike, the picture has been made brighter than it can show."
+msgstr "Me taea te wehe ngā pae e ono i te taha mauī, tae noa ki te mā. Mēnā he ōrite katoa, kua whakamāramahia rawatia te pikitia i tāna e taea ana."
+
+msgctxt "#66987"
+msgid "Greys in 3D"
+msgstr "Ngā hina i te 3D"
+
+msgctxt "#66988"
+msgid "The ramp must be even and without colour, and each step below it must be told from the next one."
+msgstr "Me ōrite te pikitanga kāore he tae, ā, me taea te wehe ia takahanga i raro i a ia i tētahi e whai ake nei."
+
+msgctxt "#66989"
+msgid "Shown in"
+msgstr "Whakaatuhia i"
+
+msgctxt "#66990"
+msgid "Brighter in 3D"
+msgstr "Kanapa ake i te 3D"
+
+msgctxt "#66991"
+msgid "3D glasses take away more than half of the light. This raises the midtones of what is shown in 3D, for both eyes alike. Black and the brightest white stay where they are, and nothing changes in 2D. It has no effect on Dolby Vision or HDR that your display adapts by itself."
+msgstr "Ka tango ngā mōhiti 3D i tētahi haurua neke atu o te rama. Ka hiki tēnei i ngā reo waenga o te mea e whakaatuhia ana i te 3D, mō ngā kanohi e rua. Ka noho te mangu me te mā kanapa rawa ki tō rāua wāhi, ā, kāore he mea e panoni i te 2D. Kāore ōna pānga ki te Dolby Vision, HDR rānei e urutau ana tō whakaatu mā tōna ake."
+
+msgctxt "#66992"
+msgid "This display takes 3D only up to {0}: it goes out there, and the display switches to 3D by itself. Each eye has {1}.[CR]At {2} each eye would have {3}. {4}"
+msgstr "Ka tango tēnei whakaatu i te 3D tae noa anake ki te {0}: ka puta ki reira, ā, ka whakawhiti te whakaatu ki te 3D mā tōna ake. Kei ia kanohi te {1}.[CR]I te {2} ka riro i ia kanohi te {3}. {4}"
+
+msgctxt "#66993"
+msgid "You then switch the display to 3D yourself, with its remote control, at the start and at the end of each film."
+msgstr "Kātahi ka whakawhiti koe tonu i te whakaatu ki te 3D, ki tōna mana mamao, i te tīmatanga me te mutunga o ia kiriata."
+
+msgctxt "#66994"
+msgid "Hades then switches the projector to 3D over the network, and back at the end of the film."
+msgstr "Kātahi ka whakawhiti a Hades i te pirihimana ki te 3D mā te whatunga, ā, ka whakahoki i te mutunga o te kiriata."
+
+msgctxt "#66995"
+msgid "Keep {0}"
+msgstr "Pupuri i te {0}"
+
+msgctxt "#66996"
+msgid "Stay at {0}"
+msgstr "Noho i te {0}"
+
+msgctxt "#66997"
+msgid "Switch the projector to 3D"
+msgstr "Whakawhitia te pirihimana ki te 3D"
+
+msgctxt "#66998"
+msgid "Some 3D goes out without telling the projector, which then shows the two halves side by side: 3D at 2160p on a projector that takes 3D only up to 1080p, or at a 48 Hz it does not announce. With this on, Hades sets the projector's own 3D setting as such a film starts, and puts back what it had when it ends. Only on the JVC models that have this command; on the others nothing is sent."
+msgstr "Ko ētahi 3D ka puta kāore e kī atu ki te pirihimana, ā, ka whakaatu i ngā haurua e rua i te taha i te taha: te 3D i te 2160p i tētahi pirihimana e tango anake ana i te 3D tae noa ki te 1080p, i tētahi 48 Hz rānei kāore e pānuitia ana. Mēnā kua kā tēnei, ka tautuhi a Hades i te tautuhinga 3D ake o te pirihimana ina tīmata tētahi kiriata pērā, ā, ka whakahoki i te mea i mua ina mutu. I ngā tauira JVC anake kei a rātou tēnei whakahau; i ērā atu kāore he mea e tukuna."
+
+msgctxt "#67000"
+msgid "Safe picture"
+msgstr "Pikitia haumaru"
+
+msgctxt "#67001"
+msgid "A phone asked for the simplest picture there is, 1080p at 60 Hz without HDR. What you had before is kept. What do you want to do with it?"
+msgstr "I tono tētahi waea mō te pikitia māmā rawa, 1080p i te 60 Hz kāore he HDR. Kei te puritia tāu i mua. He aha tāu e hiahia ai ki te mahi?"
+
+msgctxt "#67002"
+msgid "Back to mine"
+msgstr "Hoki ki tāku"
+
+msgctxt "#67003"
+msgid "Keep this one"
+msgstr "Puritia tēnei"
+
+msgctxt "#67004"
+msgid "Decide later"
+msgstr "Whakatau ā muri ake"
+
+msgctxt "#67005"
+msgid "Key for one phone"
+msgstr "Kī mō te waea kotahi"
+
+msgctxt "#67006"
+msgid "This phone came in with the key that was in the boot partition: {0:s}. It can see why the TV shows nothing, take the report and ask for the safe picture, and nothing else. It ends by itself within a day. Do you want to keep it until then?"
+msgstr "I uru mai tēnei waea me te kī i te wāhanga whakaoho: {0:s}. Ka taea e ia te kite he aha te TV e kore whakaatu ai, te tango i te pūrongo me te tono mō te pikitia haumaru, ā, kāore he atu. Ka mutu i a ia anō i roto i te rā kotahi. E hiahia ana koe ki te pupuri tae noa ki taua wā?"
+
+msgctxt "#67007"
+msgid "Keep it"
+msgstr "Puritia"
+
+msgctxt "#67008"
+msgid "Take it away"
+msgstr "Tangohia atu"
+
+msgctxt "#67009"
+msgid "It was in the boot partition. No phone has come in with it yet."
+msgstr "I te wāhanga whakaoho. Kāore anō he waea i uru mai me ia."
+
+msgctxt "#67010"
+msgid "Only for a TV that shows nothing"
+msgstr "Mō tētahi TV kāore e whakaatu ana anake"
+
+msgctxt "#67011"
+msgid "Remove this key? Nobody gets in with it any more, and nothing else changes."
+msgstr "Tangohia tēnei kī? Kāore tētahi e uru anō me ia, ā, kāore he atu mea e panoni."
+
+msgctxt "#67040"
+msgid "Calibrate with a colour meter"
+msgstr "Tōkarikari me tētahi ine tae"
+
+msgctxt "#67041"
+msgid "A colour meter is a small USB device that looks at the screen and reads its light. With one plugged in, Hades shows some colours, reads what the display really gives and corrects the rest, step by step and in plain words. Nothing changes until you keep the result, and one button puts back what there was. Without a meter it says which ones work."
+msgstr "Ko te ine tae he pūrere USB iti e titiro ana ki te mata me te pānui i tōna rama. Ina honoa tētahi, ka whakaatu a Hades i ētahi tae, ka pānui i te mea e tino hoatu ana e te whakaatu, ā, ka whakatika i te toenga, takahanga takahanga, i ngā kupu māmā. Kāore he mea e panoni kia puritia rā anō e koe te hua, ā, mā te pātene kotahi e whakahoki te mea i mua. Ki te kore he ine, ka kī mai ko ēhea e mahi ana."
+
+msgctxt "#67042"
+msgid "The meter reads what this display really shows, and Hades corrects the rest. Nothing changes until you keep the result, and one button puts back what there was."
+msgstr "Ka pānui te ine i te mea e tino whakaatu ana tēnei whakaatu, ā, ka whakatika a Hades i te toenga. Kāore he mea e panoni kia puritia rā anō e koe te hua, ā, mā te pātene kotahi e whakahoki te mea i mua."
+
+msgctxt "#67043"
+msgid "Meter: {0:s}"
+msgstr "Ine: {0:s}"
+
+msgctxt "#67044"
+msgid "No colour meter is plugged in: a small USB device that reads the light of a screen. These work: {0:s}. Plug one in and this goes on."
+msgstr "Kāore he ine tae kua honoa: he pūrere USB iti e pānui ana i te rama o tētahi mata. Ka mahi ēnei: {0:s}. Honoa tētahi, ka haere tonu tēnei."
+
+msgctxt "#67045"
+msgid "It corrects SDR, and the HDR and Dolby Vision that Hades adapts to this display. Native Dolby Vision stays as it is: there the TV makes the picture."
+msgstr "Ka whakatika i te SDR, me te HDR me te Dolby Vision e urutau ana a Hades ki tēnei whakaatu. Ka noho pērā te Dolby Vision taketake: nā te TV te pikitia i hanga i reira."
+
+msgctxt "#67046"
+msgid "Put back what there was ({0:s})"
+msgstr "Whakahokia te mea i mua ({0:s})"
+
+msgctxt "#67047"
+msgid "Something is playing, and it has to stop while the display is measured. You can go on with it afterwards. Stop it?"
+msgstr "Kei te purei tētahi mea, ā, me mutu i te wā e inea ana te whakaatu. Ka taea e koe te haere tonu i muri. Whakamutua?"
+
+msgctxt "#67048"
+msgid "This meter needs some codes"
+msgstr "Kei te hiahia tēnei ine i ētahi waehere"
+
+msgctxt "#67049"
+msgid "They come with ArgyllCMS, a free program. Download them now from Debian, which publishes it? It is a download of 7 MB, only this once, and only the codes are kept."
+msgstr "Ka haere mai me ArgyllCMS, he pūmanawa utu kore. Tikiakehia ināianei i Debian, e whakaputa ana i a ia? He tikiake 7 MB, kotahi noa tēnei, ā, ko ngā waehere anake ka puritia."
+
+msgctxt "#67050"
+msgid "Without the internet, that same file can be given to Hades from its page in a browser."
+msgstr "Mēnā kāore he ipurangi, ka taea te hoatu i taua kōnae tonu ki a Hades mai i tōna whārangi i tētahi pūtirotiro."
+
+msgctxt "#67051"
+msgid "Downloading the codes…"
+msgstr "E tikiake ana i ngā waehere…"
+
+msgctxt "#67052"
+msgid "One moment…"
+msgstr "Taihoa…"
+
+msgctxt "#67053"
+msgid "Cover the meter"
+msgstr "Hīpokina te ine"
+
+msgctxt "#67054"
+msgid "This meter reads its own dark first. Put its cap on, or lay it face down on a table, and go on."
+msgstr "Ka pānui tuatahi tēnei ine i tōna ake pōuri. Whakamaua tōna taupoki, whakatakotoria rānei kia anga tōna mata ki raro i runga i tētahi tēpu, ka haere tonu."
+
+msgctxt "#67055"
+msgid "Put the meter on the square"
+msgstr "Whakanohoia te ine ki te tapawhā"
+
+msgctxt "#67056"
+msgid "Hang it over the top of the screen, with its lens flat against the grey square, and leave it still. With a projector, stand it facing the square. Turn the lights down."
+msgstr "Whakairihia ki runga o te mata, me tōna arotahi e papatahi ana ki te tapawhā hina, ā, waiho kia tau. Me tētahi pirihimana, whakatūria kia anga ki te tapawhā. Whakaititia ngā rama."
+
+msgctxt "#67057"
+msgid "It reads {0:s} cd/m²"
+msgstr "Ka pānui i te {0:s} cd/m²"
+
+msgctxt "#67058"
+msgid "Its readings agree: you can go on."
+msgstr "E ōrite ana ōna pānuitanga: ka taea te haere tonu."
+
+msgctxt "#67059"
+msgid "Waiting for its readings to agree…"
+msgstr "E tatari ana kia ōrite ōna pānuitanga…"
+
+msgctxt "#67060"
+msgid "Check the meter"
+msgstr "Tirohia te ine"
+
+msgctxt "#67061"
+msgid "Measuring. There are only colours on the screen now; any button makes a pause."
+msgstr "E ine ana. Ko ngā tae anake kei runga i te mata ināianei; ka okioki mā tētahi pātene."
+
+msgctxt "#67062"
+msgid "The meter reads this display well"
+msgstr "Ka pānui pai te ine i tēnei whakaatu"
+
+msgctxt "#67063"
+msgid "Its readings repeat to within {0:s} %."
+msgstr "Ka tāruarua ōna pānuitanga i roto i te {0:s} %."
+
+msgctxt "#67064"
+msgid "The room is dark enough."
+msgstr "He pōuri tika te rūma."
+
+msgctxt "#67065"
+msgid "Some light of the room, or of the display itself, is in its black ({0:s} cd/m²). With less light in the room the dark tones come out better."
+msgstr "Kei tōna mangu tētahi rama o te rūma, o te whakaatu tonu rānei ({0:s} cd/m²). Mā te iti ake o te rama i te rūma ka pai ake ngā reo pōuri."
+
+msgctxt "#67066"
+msgid "What kind of display is it?"
+msgstr "He aha te momo whakaatu?"
+
+msgctxt "#67067"
+msgid "Each kind makes its light in its own way, and the meter reads better when it knows. It is on the box, or on the page of the shop."
+msgstr "He tikanga anō tō ia momo hei hanga i tōna rama, ā, ka pai ake te pānui a te ine ina mōhio ia. Kei runga i te pouaka, i te whārangi rānei o te toa."
+
+msgctxt "#67068"
+msgid "LED or LCD TV (the usual kind, neither QLED nor OLED)"
+msgstr "TV LED, LCD rānei (te momo noa, ehara i te QLED, i te OLED rānei)"
+
+msgctxt "#67069"
+msgid "Wide-colour LED or LCD (its box says wide colour, or DCI-P3)"
+msgstr "LED, LCD tae whānui rānei (e kī ana tōna pouaka he tae whānui, he DCI-P3 rānei)"
+
+msgctxt "#67070"
+msgid "QLED or quantum dots (QNED, ULED, NanoCell)"
+msgstr "QLED, ira quantum rānei (QNED, ULED, NanoCell)"
+
+msgctxt "#67071"
+msgid "Wide-colour monitor (its box says GB-LED)"
+msgstr "Aroturuki tae whānui (e kī ana tōna pouaka GB-LED)"
+
+msgctxt "#67072"
+msgid "Older LCD with a lamp (CCFL)"
+msgstr "LCD tawhito me tētahi rama (CCFL)"
+
+msgctxt "#67073"
+msgid "Mini-LED (Neo QLED, QD-Mini LED)"
+msgstr "Mini-LED (Neo QLED, QD-Mini LED)"
+
+msgctxt "#67074"
+msgid "OLED (LG, Sony, Panasonic, Philips)"
+msgstr "OLED (LG, Sony, Panasonic, Philips)"
+
+msgctxt "#67075"
+msgid "QD-OLED (Samsung, Sony, and many monitors)"
+msgstr "QD-OLED (Samsung, Sony, me ngā aroturuki maha)"
+
+msgctxt "#67076"
+msgid "Laser of three colours (projector or TV: RGB, Triple Laser)"
+msgstr "Laser tae e toru (pirihimana, TV rānei: RGB, Triple Laser)"
+
+msgctxt "#67077"
+msgid "Laser and phosphor projector (the usual laser, a blue one)"
+msgstr "Pirihimana laser me te phosphor (te laser noa, he kikorangi)"
+
+msgctxt "#67078"
+msgid "Projector with a lamp or LEDs"
+msgstr "Pirihimana me tētahi rama, LED rānei"
+
+msgctxt "#67079"
+msgid "I do not know"
+msgstr "Kāore au e mōhio"
+
+msgctxt "#67080"
+msgid "It goes on just the same. The colours may come out a little less exact."
+msgstr "Ka haere tonu ahakoa te aha. Tērā pea ka iti iho te tika o ngā tae."
+
+msgctxt "#67081"
+msgid "Your own file"
+msgstr "Tō ake kōnae"
+
+msgctxt "#67082"
+msgid "What shall we measure?"
+msgstr "He aha tā tātou e ine ai?"
+
+msgctxt "#67083"
+msgid "Most of TV, and films in HD."
+msgstr "Te nuinga o te TV, me ngā kiriata i te HD."
+
+msgctxt "#67084"
+msgid "HDR10, HLG and Dolby Vision, where Hades adapts them to this display."
+msgstr "HDR10, HLG me te Dolby Vision, i ngā wāhi ka urutau a Hades i a rātou ki tēnei whakaatu."
+
+msgctxt "#67085"
+msgid "With your settings SDR goes out inside HDR, so it is corrected with HDR."
+msgstr "Me ō tautuhinga, ka puta te SDR i roto i te HDR, nō reira ka whakatikahia me te HDR."
+
+msgctxt "#67086"
+msgid "Now this display does not say that it takes HDR. On many TVs it is turned on in the settings of its HDMI input."
+msgstr "Kāore tēnei whakaatu e kī ana ināianei ka tango i te HDR. I ngā TV maha ka whakakāhia i ngā tautuhinga o tōna whakauru HDMI."
+
+msgctxt "#67087"
+msgid "With this graphics card the picture goes out in a way that cannot be corrected."
+msgstr "Me tēnei kāri whakaahua, ka puta te pikitia i tētahi huarahi kāore e taea te whakatika."
+
+msgctxt "#67088"
+msgid "The TV's own picture mode"
+msgstr "Te aratau pikitia ake o te TV"
+
+msgctxt "#67089"
+msgid "Choose in the TV the picture mode that you watch films with, usually Cinema or Filmmaker, and turn off what changes the brightness by itself. The correction is made for that mode: if you change it, measure again."
+msgstr "Kōwhiria i te TV te aratau pikitia e mātaki ai koe i ngā kiriata, ko Cinema, Filmmaker rānei te nuinga, ā, whakawetoa te mea e panoni ana i te kanapa mā tōna ake. Ka hangaia te whakatikatika mō taua aratau: mēnā ka panonitia, inea anō."
+
+msgctxt "#67090"
+msgid "How much?"
+msgstr "E hia?"
+
+msgctxt "#67091"
+msgid "About {0:s} min."
+msgstr "Āhua {0:s} meneti."
+
+msgctxt "#67092"
+msgid "Only measure"
+msgstr "Ine anake"
+
+msgctxt "#67093"
+msgid "Writes down the real brightness, black and colours of your display. It corrects nothing."
+msgstr "Ka tuhi i te kanapa tūturu, te mangu me ngā tae o tō whakaatu. Kāore e whakatika i tētahi mea."
+
+msgctxt "#67094"
+msgid "Measure and correct the greys"
+msgstr "Inea, ā, whakatikahia ngā hina"
+
+msgctxt "#67095"
+msgid "Whites and greys lose their tint, and shadows and lights go where they should."
+msgstr "Ka ngaro te karaka o ngā mā me ngā hina, ā, ka haere ngā ātārangi me ngā rama ki te wāhi e tika ana."
+
+msgctxt "#67096"
+msgid "All of it"
+msgstr "Te katoa"
+
+msgctxt "#67097"
+msgid "The greys, and the colours too."
+msgstr "Ngā hina, me ngā tae hoki."
+
+msgctxt "#67098"
+msgid "Colours that are measured"
+msgstr "Ngā tae e inea ana"
+
+msgctxt "#67099"
+msgid "Size of the square"
+msgstr "Rahi o te tapawhā"
+
+msgctxt "#67100"
+msgid "Dolby Vision for 3D films shown in 2D"
+msgstr "Dolby Vision mō ngā kiriata 3D e whakaatuhia ana i te 2D"
+
+msgctxt "#67101"
+msgid "Some 3D films are made in Dolby Vision, those for the Vision Pro for example. When one of them plays in 2D, LibreELEC Hades sends it as HDR10, rebuilt with its Dolby Vision, or as HLG where the film is made over HLG. With this on, it goes out as Dolby Vision, as any other film does. When you turn this on, a test pattern plays for a few seconds and you are asked whether you see it well. If the screen stays dark, do nothing: everything goes back by itself and this stays off. Your Yes is kept for this display only. In 3D nothing changes. It has not been tried on a real display yet."
+msgstr "Ko ētahi kiriata 3D i hangaia i te Dolby Vision, pērā i ērā mō te Vision Pro. Ina purei tētahi i te 2D, ka tukuna e LibreELEC Hades hei HDR10, kua hangaia anō me tōna Dolby Vision, hei HLG rānei mēnā i hangaia te kiriata i runga i te HLG. Mēnā kua kā tēnei, ka puta hei Dolby Vision, pērā i ētahi atu kiriata. Ina whakakāhia tēnei e koe, ka purei tētahi tauira whakamātau mō ētahi hēkona, ā, ka pātaia koe mēnā ka kite pai koe. Mēnā ka noho pōuri te mata, kaua e mahi mea: ka hoki te katoa i a ia anō, ā, ka noho weto tēnei. Ka puritia tō Ae mō tēnei whakaatu anake. I te 3D kāore he mea e panoni. Kāore anō kia whakamātauria i tētahi whakaatu tūturu."
+
+msgctxt "#67102"
+msgid "A test pattern will play for a few seconds in Dolby Vision, coded as these films are.[CR][CR]If you see it with its colours right, choose Yes when asked. If the screen stays dark or the colours look wrong, do nothing: everything goes back by itself."
+msgstr "Ka purei tētahi tauira whakamātau mō ētahi hēkona i te Dolby Vision, kua waehere pērā i ēnei kiriata.[CR][CR]Mēnā ka kite koe i ōna tae e tika ana, kōwhiria Ae ina pātaia. Mēnā ka noho pōuri te mata, he hē rānei te āhua o ngā tae, kaua e mahi mea: ka hoki te katoa i a ia anō."
+
+msgctxt "#67103"
+msgid "Do you see the test pattern, with its colours right? If your TV shows the kind of signal, it should say Dolby Vision.[CR]Yes sends 3D films shown in 2D as Dolby Vision to this display. Without an answer, everything goes back in 15 seconds."
+msgstr "Ka kite koe i te tauira whakamātau, me ōna tae e tika ana? Mēnā ka whakaatu tō TV i te momo tohu, me kī Dolby Vision.[CR]Ka tuku a Ae i ngā kiriata 3D e whakaatuhia ana i te 2D hei Dolby Vision ki tēnei whakaatu. Mēnā kāore he whakautu, ka hoki te katoa i roto i te 15 hēkona."
+
+msgctxt "#67104"
+msgid "3D films shown in 2D go out as Dolby Vision to this display"
+msgstr "Ka puta ngā kiriata 3D e whakaatuhia ana i te 2D hei Dolby Vision ki tēnei whakaatu"
+
+msgctxt "#67105"
+msgid "This input of the TV is not offering Dolby Vision now, or native Dolby Vision output is off. On many TVs it comes back when the input leaves its game mode. Then turn this on again. Until then these films go out as before."
+msgstr "Kāore tēnei whakaurunga o te TV e tuku ana i te Dolby Vision ināianei, kua weto rānei te huaputa Dolby Vision taketake. I ngā TV maha ka hoki mai ina wehe te whakaurunga i tōna aratau kēmu. Kātahi ka whakakā anō i tēnei. Tae noa ki taua wā ka puta ēnei kiriata pērā i mua."
+
+msgctxt "#67106"
+msgid "The data that this Dolby Vision video makes its colours with is missing from this part of the file. The colours are approximate until it comes back."
+msgstr "Kei te ngaro i tēnei wāhanga o te kōnae ngā raraunga e hanga ai tēnei ataata Dolby Vision i ōna tae. He āhua tata noa ngā tae kia hoki mai rā anō."
+
+msgctxt "#67107"
+msgid "\"Dolby Vision for 3D films shown in 2D\" is off"
+msgstr "Kua weto \"Dolby Vision mō ngā kiriata 3D e whakaatuhia ana i te 2D\""
+
+msgctxt "#67108"
+msgid "this part of the file has no Dolby Vision data"
+msgstr "kāore he raraunga Dolby Vision o tēnei wāhanga o te kōnae"
+
+msgctxt "#67150"
+msgid "Ready to measure"
+msgstr "Kua rite ki te ine"
+
+msgctxt "#67151"
+msgid "There will be only colours on the screen. Leave the meter where it is and the room dark. Any button makes a pause, and nothing changes until you keep the result."
+msgstr "Ko ngā tae anake kei runga i te mata. Waiho te ine ki tōna wāhi, ā, kia pōuri te rūma. Ka okioki mā tētahi pātene, ā, kāore he mea e panoni kia puritia rā anō e koe te hua."
+
+msgctxt "#67152"
+msgid "Pause"
+msgstr "Okioki"
+
+msgctxt "#67153"
+msgid "About {0:s} min left. Nothing has changed."
+msgstr "Āhua {0:s} meneti e toe ana. Kāore he mea i panoni."
+
+msgctxt "#67154"
+msgid "Nothing has changed."
+msgstr "Kāore he mea i panoni."
+
+msgctxt "#67155"
+msgid "Stop measuring"
+msgstr "Kāti te ine"
+
+msgctxt "#67156"
+msgid "Plug the meter in again"
+msgstr "Honoa anō te ine"
+
+msgctxt "#67157"
+msgid "It goes on where it was: nothing of what was read is lost."
+msgstr "Ka haere tonu i te wāhi i tū ai: kāore he mea i pānuitia e ngaro."
+
+msgctxt "#67158"
+msgid "This is another meter. Plug in the one that it began with."
+msgstr "He ine kē tēnei. Honoa te mea i tīmata ai."
+
+msgctxt "#67159"
+msgid "It is better with the correction"
+msgstr "He pai ake me te whakatikatika"
+
+msgctxt "#67160"
+msgid "This display was right already"
+msgstr "He tika kē tēnei whakaatu"
+
+msgctxt "#67161"
+msgid "No correction made it better, so there is none."
+msgstr "Kāore he whakatikatika i pai ake ai, nō reira kāore he mea."
+
+msgctxt "#67162"
+msgid "This is what your display gives"
+msgstr "Koinei te mea e hoatu ana tō whakaatu"
+
+msgctxt "#67163"
+msgid "Colours: how far off they are"
+msgstr "Ngā tae: te tawhiti o tō rātou hē"
+
+msgctxt "#67164"
+msgid "Greys: how far off they are"
+msgstr "Ngā hina: te tawhiti o tō rātou hē"
+
+msgctxt "#67165"
+msgid "Around 1, the eye hardly sees the difference; the lower the better."
+msgstr "I te takiwā o te 1, e kore te kanohi e kite i te rerekētanga; ko te iti iho te pai ake."
+
+msgctxt "#67166"
+msgid "Its brightest white"
+msgstr "Tōna mā kanapa rawa"
+
+msgctxt "#67167"
+msgid "See it, half and half"
+msgstr "Tirohia, he haurua he haurua"
+
+msgctxt "#67168"
+msgid "Leave it as it was"
+msgstr "Waiho pērā i mua"
+
+msgctxt "#67169"
+msgid "Save a report"
+msgstr "Tiakina he pūrongo"
+
+msgctxt "#67170"
+msgid "Saved as {0:s}, with the other files of calibration."
+msgstr "Kua tiakina hei {0:s}, me ētahi atu kōnae tōkarikari."
+
+msgctxt "#67171"
+msgid "Let Hades adapt HDR to this display"
+msgstr "Tukua a Hades kia urutau i te HDR ki tēnei whakaatu"
+
+msgctxt "#67172"
+msgid "With what was measured. Turned off, the display does it in its own way."
+msgstr "Me te mea kua inea. Ina whakawetoa, ka mahi te whakaatu i tāna ake tikanga."
+
+msgctxt "#67173"
+msgid "Left: as it was. Right: corrected."
+msgstr "Mauī: pērā i mua. Matau: kua whakatikahia."
+
+msgctxt "#67174"
+msgid "Another colour"
+msgstr "Tētahi atu tae"
+
+msgctxt "#67175"
+msgid "Saved"
+msgstr "Kua tiakina"
+
+msgctxt "#67176"
+msgid "This display is corrected from now on, with the picture mode that it has. What you had set by hand for it waits, and comes back if you undo this."
+msgstr "Mai i tēnei wā ka whakatikahia tēnei whakaatu, me te aratau pikitia kei a ia. Ko te mea i tautuhia ā-ringatia e koe mōna e tatari ana, ā, ka hoki mai mēnā ka whakakore i tēnei."
+
+msgctxt "#67177"
+msgid "What your display gives is written down in Your display, by hand."
+msgstr "Kua tuhia te mea e hoatu ana tō whakaatu ki Tō whakaatu, ā-ringa."
+
+msgctxt "#67178"
+msgid "As it was before"
+msgstr "Pērā i mua"
+
+msgctxt "#67179"
+msgid "The picture is the one that there was before the calibration."
+msgstr "Ko te pikitia te mea i mua i te tōkarikari."
+
+msgctxt "#67180"
+msgid "It stopped here"
+msgstr "I tū ki konei"
+
+msgctxt "#67181"
+msgid "The meter does not see the screen change. Check that its lens is against the square, with nothing in between."
+msgstr "Kāore te ine e kite ana i te mata e panoni. Tirohia kei te pā tōna arotahi ki te tapawhā, kāore he mea i waenga."
+
+msgctxt "#67182"
+msgid "The readings of one same colour do not repeat. Leave the meter still, and turn off in the TV what changes the brightness by itself."
+msgstr "Kāore ngā pānuitanga o te tae kotahi e tāruarua. Waiho te ine kia tau, ā, whakawetoa i te TV te mea e panoni ana i te kanapa mā tōna ake."
+
+msgctxt "#67183"
+msgid "There is light where the screen is black. Turn the lights down, and put the meter flat against the screen."
+msgstr "He rama kei te wāhi he mangu te mata. Whakaititia ngā rama, ā, whakapapatahitia te ine ki te mata."
+
+msgctxt "#67184"
+msgid "The light changed on the way: the meter moved, or the brightness of the display did. Put the meter back in its place and try again."
+msgstr "I panoni te rama i te huarahi: i neke te ine, i panoni rānei te kanapa o te whakaatu. Whakahokia te ine ki tōna wāhi ka whakamātau anō."
+
+msgctxt "#67185"
+msgid "The display changes the picture by itself. Turn off in the TV its dynamic contrast and its colour enhancers, and try again."
+msgstr "Ka panoni te whakaatu i te pikitia mā tōna ake. Whakawetoa i te TV tōna rerekētanga hihiri me ōna whakakaha tae, ka whakamātau anō."
+
+msgctxt "#67186"
+msgid "The colours could not be shown on the screen. Try again; if it is the same, start the computer again."
+msgstr "Kāore i taea te whakaatu i ngā tae ki te mata. Whakamātau anō; mēnā he pērā tonu, tīmata anō i te rorohiko."
+
+msgctxt "#67187"
+msgid "The meter does not answer. Unplug it, plug it in again and try once more, in another USB port if you can."
+msgstr "Kāore te ine e whakautu. Unuhia, honoa anō, ā, whakamātau anō, ki tētahi atu tauranga USB mēnā ka taea."
+
+msgctxt "#67188"
+msgid "Hades does not know the code that this meter asks for. Any other of the meters that it knows will do, and nothing of your display has changed."
+msgstr "Kāore a Hades e mōhio ki te waehere e tonoa ana e tēnei ine. He pai tētahi atu o ngā ine e mōhiotia ana e ia, ā, kāore tētahi mea o tō whakaatu i panoni."
+
+msgctxt "#67189"
+msgid "Some light still gets to the lens. Cover it whole and try again."
+msgstr "Ka tae tonu tētahi rama ki te arotahi. Hīpokina katoatia ka whakamātau anō."
+
+msgctxt "#67190"
+msgid "The white cover of the meter is over its lens. Turn it aside and try again."
+msgstr "Kei runga i tōna arotahi te taupoki mā o te ine. Hurihia ki te taha ka whakamātau anō."
+
+msgctxt "#67191"
+msgid "There is more light than this meter can read. Lower the brightness of the display, or choose a smaller square in Advanced."
+msgstr "He nui ake te rama i tā tēnei ine e taea ai te pānui. Whakahekea te kanapa o te whakaatu, kōwhiria rānei tētahi tapawhā iti ake i Arā Atu Anō."
+
+msgctxt "#67192"
+msgid "That file does not go with this meter. Choose another one, or the kind of your display."
+msgstr "Kāore taua kōnae e haere tahi me tēnei ine. Kōwhiria tētahi atu, te momo o tō whakaatu rānei."
+
+msgctxt "#67193"
+msgid "It could not be written. The picture is still the one that was there. Check that there is free space, and try again."
+msgstr "Kāore i taea te tuhi. Kei te noho tonu te pikitia i mua. Tirohia he wāhi wātea, ka whakamātau anō."
+
+msgctxt "#67194"
+msgid "The file could not be downloaded. Check that there is internet and try again, or give it to Hades from its page in a browser."
+msgstr "Kāore i taea te tikiake te kōnae. Tirohia he ipurangi, ka whakamātau anō, hoatu rānei ki a Hades mai i tōna whārangi i tētahi pūtirotiro."
+
+msgctxt "#67195"
+msgid "What came is not the file that it should be, so nothing of it was used. Try again later."
+msgstr "Ehara te mea i tae mai i te kōnae e tika ana, nō reira kāore tētahi wāhi ōna i whakamahia. Whakamātau anō ā muri ake."
+
+msgctxt "#67196"
+msgid "Calibrate your display with it in {0:s}"
+msgstr "Tōkarikari i tō whakaatu me ia i {0:s}"
+
+msgctxt "#67197"
+msgid "Remove the codes of the meters"
+msgstr "Tangohia ngā waehere o ngā ine"
+
+msgctxt "#67198"
+msgid "They are only on this computer, and can be downloaded again."
+msgstr "Kei tēnei rorohiko anake, ā, ka taea te tikiake anō."
+
+msgctxt "#67199"
+msgid "It takes longer than others, and its brightness is a little less exact."
+msgstr "He roa ake i ērā atu, ā, he iti iho te tika o tōna kanapa."
+
+msgctxt "#67200"
+msgid "Light"
+msgstr "Rama"
+
+msgctxt "#67201"
+msgid "Waveform"
+msgstr "Waveform"
+
+msgctxt "#67202"
+msgid "Colours"
+msgstr "Tae"
+
+msgctxt "#67203"
+msgid "Film"
+msgstr "Kiriata"
+
+msgctxt "#67204"
+msgid "All"
+msgstr "Katoa"
+
+msgctxt "#67205"
+msgid "The light of this scene"
+msgstr "Te rama o tēnei whakaaturanga"
+
+msgctxt "#67206"
+msgid "The light, by areas"
+msgstr "Te rama, mā ngā wāhi"
+
+msgctxt "#67207"
+msgid "From left to right, as the picture. Higher is brighter."
+msgstr "Mai i te mauī ki te matau, pērā i te pikitia. Ko te teitei ake he kanapa ake."
+
+msgctxt "#67208"
+msgid "The colours of this scene"
+msgstr "Ngā tae o tēnei whakaaturanga"
+
+msgctxt "#67209"
+msgid "The light of the whole film"
+msgstr "Te rama o te kiriata katoa"
+
+msgctxt "#67210"
+msgid "In the film"
+msgstr "I te kiriata"
+
+msgctxt "#67211"
+msgid "On your screen"
+msgstr "I tō mata"
+
+msgctxt "#67212"
+msgid "Brightest"
+msgstr "Kanapa rawa"
+
+msgctxt "#67213"
+msgid "Average"
+msgstr "Toharite"
+
+msgctxt "#67214"
+msgid "Your screen reaches here"
+msgstr "Ka tae tō mata ki konei"
+
+msgctxt "#67215"
+msgid "At the limit: {0} % of the picture"
+msgstr "I te tepe: {0} % o te pikitia"
+
+msgctxt "#67216"
+msgid "{0} % loses detail"
+msgstr "{0} % ka ngaro taipitopito"
+
+msgctxt "#67217"
+msgid "Hades lowers what is above {0}. The rest goes out as in the film."
+msgstr "Ka whakaheke a Hades i te mea kei runga ake i te {0}. Ka puta te toenga pērā i te kiriata."
+
+msgctxt "#67218"
+msgid "It goes out as in the film."
+msgstr "Ka puta pērā i te kiriata."
+
+msgctxt "#67219"
+msgid "Hades lowers all of the light."
+msgstr "Ka whakaheke a Hades i te rama katoa."
+
+msgctxt "#67220"
+msgid "Hades raises all of the light."
+msgstr "Ka hiki a Hades i te rama katoa."
+
+msgctxt "#67221"
+msgid "Hades raises what is below {0}. The rest goes out as in the film."
+msgstr "Ka hiki a Hades i te mea kei raro i te {0}. Ka puta te toenga pērā i te kiriata."
+
+msgctxt "#67222"
+msgid "Hades lowers what is below {0}. The rest goes out as in the film."
+msgstr "Ka whakaheke a Hades i te mea kei raro i te {0}. Ka puta te toenga pērā i te kiriata."
+
+msgctxt "#67223"
+msgid "Hades raises what is above {0}. The rest goes out as in the film."
+msgstr "Ka hiki a Hades i te mea kei runga ake i te {0}. Ka puta te toenga pērā i te kiriata."
+
+msgctxt "#67224"
+msgid "Hades raises some of the light and lowers some."
+msgstr "Ka hiki a Hades i tētahi wāhanga o te rama, ka whakaheke i tētahi."
+
+msgctxt "#67225"
+msgid "Dolby Vision: your TV adapts the light. This is the film, as it is sent to it."
+msgstr "Dolby Vision: ka urutau tō TV i te rama. Koinei te kiriata, pērā i tōna tukunga atu."
+
+msgctxt "#67226"
+msgid "This is the light that goes out. That of the film cannot be measured in this video."
+msgstr "Koinei te rama e puta ana. Kāore e taea te ine tō te kiriata i tēnei ataata."
+
+msgctxt "#67227"
+msgid "The whole film, as far as you have seen it"
+msgstr "Te kiriata katoa, tae noa ki tāu i kite ai"
+
+msgctxt "#67228"
+msgid "not seen yet"
+msgstr "kāore anō kia kitea"
+
+msgctxt "#67229"
+msgid "Shadows {0} %  ·  Midtones {1} %  ·  Highlights {2} %"
+msgstr "Ātārangi {0} %  ·  Reo waenga {1} %  ·  Wāhi kanapa {2} %"
+
+msgctxt "#67230"
+msgid "Shadows below {0}, highlights above {1}"
+msgstr "Ātārangi i raro i te {0}, wāhi kanapa i runga ake i te {1}"
+
+msgctxt "#67231"
+msgid "Each point is a colour of the picture. A screen can show those inside its triangle."
+msgstr "He tae o te pikitia ia ira. Ka taea e tētahi mata te whakaatu i ērā kei roto i tōna tapatoru."
+
+msgctxt "#67232"
+msgid "Inside {0}: {1} %"
+msgstr "I roto i te {0}: {1} %"
+
+msgctxt "#67233"
+msgid "Left, right: view  ·  Up, down: size  ·  OK: mark the limits  ·  Back: close"
+msgstr "Mauī, matau: tirohanga  ·  Runga, raro: rahi  ·  OK: tohua ngā tepe  ·  Hoki: kati"
+
+msgctxt "#67234"
+msgid "without the profile: {0}"
+msgstr "kāore he profile: {0}"
+
+msgctxt "#67235"
+msgid "It goes out as in the film. Your TV adapts by itself what is above {0}."
+msgstr "Ka puta pērā i te kiriata. Ka urutau tō TV i te mea kei runga ake i te {0} mā tōna ake."
+
+msgctxt "#67236"
+msgid "95, 99 and 99.9 % of the picture below:"
+msgstr "95, 99 me te 99.9 % o te pikitia kei raro i:"
+
+msgctxt "#67237"
+msgid "Scene with L3 applied"
+msgstr "Whakaaturanga, kua tāpiria L3"
+
+msgctxt "#67238"
+msgid "Red"
+msgstr "Whero"
+
+msgctxt "#67239"
+msgid "Green"
+msgstr "Kākāriki"
+
+msgctxt "#67240"
+msgid "Blue"
+msgstr "Kikorangi"
+
+msgctxt "#67241"
+msgid "Analyser: corner when small"
+msgstr "Kaitātari: kokonga ina iti"
+
+msgctxt "#67242"
+msgid "Where the video analyser goes when it is small. The key \"down\" moves it to the next corner too."
+msgstr "Te wāhi e haere ai te kaitātari ataata ina iti. Ka neke hoki te pātene \"raro\" i a ia ki te kokonga e whai ake nei."
+
+msgctxt "#67243"
+msgid "Analyser: scale of the light"
+msgstr "Kaitātari: āwhata o te rama"
+
+msgctxt "#67244"
+msgid "How far the graphs of the video analyser go. As the scene: up to what the scene has, so that a dark one is seen large too; it grows at once and shrinks slowly. Always whole: up to 10,000 nits, to compare one scene with another. An SDR video always goes from 0 to 100 %."
+msgstr "Te tawhiti e haere ai ngā kauwhata o te kaitātari ataata. Pērā i te whakaaturanga: tae noa ki te mea kei te whakaaturanga, kia kitea nui ai hoki tētahi mea pōuri; ka tupu inamata, ka heke ata. Katoa i ngā wā katoa: tae noa ki te 10,000 nits, hei whakataurite i tētahi whakaaturanga ki tētahi atu. Ka haere tonu tētahi ataata SDR mai i te 0 ki te 100 %."
+
+msgctxt "#67245"
+msgid "As the scene"
+msgstr "Pērā i te whakaaturanga"
+
+msgctxt "#67246"
+msgid "Always whole"
+msgstr "Katoa i ngā wā katoa"
+
+msgctxt "#67247"
+msgid "100 % of your screen"
+msgstr "100 % o tō mata"
+
+msgctxt "#67248"
+msgid "Sent to your TV"
+msgstr "I tukuna ki tō TV"
+
+msgctxt "#67249"
+msgid "Shows, over the video that plays, the light of the film and that of your screen: where each brightness goes, how it is spread over the picture, its colours and how the light of the whole film has been so far. Left and right change the view, up and down the size, OK marks where the picture is at a limit, and Back closes it. It is opened with Shift+V on a keyboard, with its button in the bar of the video in Estuary and LibreELEC Hades, or from the player information (key O), which offers it even with this off. It never changes the picture nor the Dolby Vision signal, and it stops by itself where it would cost frames. Closed, it does nothing."
+msgstr "Ka whakaatu, i runga i te ataata e purei ana, i te rama o te kiriata me tō tō mata: te wāhi e haere ai ia kanapa, tōna horapa i te pikitia, ōna tae me te āhua o te rama o te kiriata katoa tae noa mai. Ka panoni te mauī me te matau i te tirohanga, te runga me te raro i te rahi, ka tohu a OK i ngā wāhi o te pikitia kei te tepe, ā, ka kati a Hoki. Ka huakina me Shift+V i tētahi papapātuhi, me tōna pātene i te pae ataata i Estuary me LibreELEC Hades, mai rānei i te mōhiohio kaipurei (kī O), ka tūtohu ahakoa kua weto tēnei. Kāore rawa e panoni i te pikitia, i te tohu Dolby Vision rānei, ā, ka mutu i a ia anō i te wāhi ka ngaro anga. Ina katia, kāore e mahi mea."
+
+msgctxt "#67250"
+msgid "Hades lowers some of the light."
+msgstr "Ka whakaheke a Hades i tētahi wāhanga o te rama."
+
+msgctxt "#67251"
+msgid "Hades raises some of the light."
+msgstr "Ka hiki a Hades i tētahi wāhanga o te rama."
+
+msgctxt "#67280"
+msgid "Measure your display with a colour meter, correct it with a 3D LUT or by hand, see test patterns, adjust films to your taste, and tell Hades the shape of your screen."
+msgstr "Inea tō whakaatu me tētahi ine tae, whakatikahia mā tētahi 3D LUT, ā-ringa rānei, tirohia ngā tauira whakamātau, whakatikahia ngā kiriata ki tāu e pai ai, ā, kīia atu ki a Hades te āhua o tō mata."
+
+msgctxt "#67281"
+msgid "What this meter corrects"
+msgstr "Ngā mea e whakatika ana tēnei ine"
+
+msgctxt "#67282"
+msgid "It sees whether all the greys have the same tint, and how bright each one is: that is what it corrects. Which white and which colours your display has, it cannot say: the white hardly changes, and the colours stay as they are."
+msgstr "Ka kite mēnā he ōrite te karaka o ngā hina katoa, me te kanapa o ia mea: koinā te mea e whakatika ana. Ko tēhea mā me ēhea tae kei tō whakaatu, kāore e taea e ia te kī: he iti noa te panonitanga o te mā, ā, ka noho ngā tae pērā."
+
+msgctxt "#67283"
+msgid "With a correction file (.ccmx) made for this meter and a display like yours, it corrects all of it. You can give it to Hades from its page in a browser."
+msgstr "Me tētahi kōnae whakatikatika (.ccmx) i hangaia mō tēnei ine me tētahi whakaatu pērā i tōu, ka whakatika i te katoa. Ka taea te hoatu ki a Hades mai i tōna whārangi i tētahi pūtirotiro."
+
+msgctxt "#67284"
+msgid "It corrects greys and brightness, and takes longer than others."
+msgstr "Ka whakatika i ngā hina me te kanapa, ā, he roa ake i ērā atu."
+
+msgctxt "#67285"
+msgid "Writes down the brightness and the black of your display. It corrects nothing."
+msgstr "Ka tuhi i te kanapa me te mangu o tō whakaatu. Kāore e whakatika i tētahi mea."
+
+msgctxt "#67286"
+msgid "The greys take the tint of your display's white, and shadows and lights go where they should."
+msgstr "Ka tango ngā hina i te karaka o te mā o tō whakaatu, ā, ka haere ngā ātārangi me ngā rama ki te wāhi e tika ana."
+
+msgctxt "#67287"
+msgid "Against your display's own white. Its colours are not corrected."
+msgstr "E ai ki te mā ake o tō whakaatu. Kāore e whakatikahia ōna tae."
+
+msgctxt "#67288"
+msgid "That file does not go with this meter. Choose another one, or go on without it."
+msgstr "Kāore taua kōnae e haere tahi me tēnei ine. Kōwhiria tētahi atu, haere tonu rānei me te kore."
+
+msgctxt "#67289"
+msgid "You can go on: two minutes, first with a black screen."
+msgstr "Ka taea te haere tonu: e rua meneti, he mata mangu i te tīmatanga."
+
+msgctxt "#67401"
+msgid "Light of this scene"
+msgstr "Rama o tēnei whakaaturanga"
+
+msgctxt "#67403"
+msgid "Dropped / skipped, in all"
+msgstr "Makuku / peke, katoa"
+
+msgctxt "#67404"
+msgid "See every value (L1 to L255, RPU)"
+msgstr "Tirohia ia uara (L1 ki L255, RPU)"
+
+msgctxt "#67407"
+msgid "Your sound"
+msgstr "Tō oro"
+
+msgctxt "#67408"
+msgid ", as far as it has played"
+msgstr ", tae noa ki te wāhi kua purei"
+
+msgctxt "#67409"
+msgid "Pictures lost"
+msgstr "Ngā pikitia kua ngaro"
+
+msgctxt "#67410"
+msgid "Ceiling"
+msgstr "Tuanui"
+
+msgctxt "#67411"
+msgid "equalizer"
+msgstr "whakataurite reo"
+
+msgctxt "#67412"
+msgid "room correction"
+msgstr "whakatikatika rūma"
+
+msgctxt "#67413"
+msgid "speakers set by hand"
+msgstr "kaikōrero kua tautuhia ā-ringa"
+
+msgctxt "#67414"
+msgid "volume {0:s}"
+msgstr "rōrahi {0:s}"
+
+msgctxt "#67415"
+msgid "centre {0:s}"
+msgstr "pokapū {0:s}"
+
+msgctxt "#67416"
+msgid "centre not at the track's level"
+msgstr "kāore te pokapū i te taumata o te ara"
+
+msgctxt "#67417"
+msgid "compression {0:s}"
+msgstr "kōpeke {0:s}"
+
+msgctxt "#67418"
+msgid "LFE added at {0:s}"
+msgstr "LFE kua tāpiria i te {0:s}"
+
+msgctxt "#67419"
+msgid "stereo on every speaker"
+msgstr "stereo ki ia kaikōrero"
+
+msgctxt "#67420"
+msgid "dialogue at 0 dB"
+msgstr "kōrero i te 0 dB"
+
+msgctxt "#67421"
+msgid "sound {0:s} s later"
+msgstr "oro {0:s} hēkona muri mai"
+
+msgctxt "#67422"
+msgid "sound {0:s} s earlier"
+msgstr "oro {0:s} hēkona i mua"
+
+msgctxt "#67423"
+msgid "Draws the light of a Dolby Vision film on the Dolby Vision page of the player information (key O): the brightest frame and the average light of each moment, from the metadata of every frame. A film on a disk of this device is drawn whole: it is read once in the background, at the lowest priority and at a bounded rate, and the result is kept for the next time. One from your network or from the internet is drawn as it plays, and nothing more is read for it."
+msgstr "Ka tā i te rama o tētahi kiriata Dolby Vision i te whārangi Dolby Vision o te mōhiohio kaipurei (kī O): te anga kanapa rawa me te rama toharite o ia wā, mai i te raraunga whakamārama o ia anga. Ko tētahi kiriata kei runga i tētahi kōpae o tēnei pūrere ka tāia katoatia: ka pānuitia kotahi i muri, i te whakaarotau iti rawa me te tere kua whakawhāitihia, ā, ka puritia te hua mō tērā wā. Ko tētahi mai i tō whatunga, i te ipurangi rānei, ka tāia i a ia e purei ana, ā, kāore he atu mea e pānuitia mōna."
