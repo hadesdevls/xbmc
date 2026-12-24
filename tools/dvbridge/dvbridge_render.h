@@ -246,6 +246,15 @@ void dvbridge_render_set_upscaler(struct dvbridge_renderer *renderer, const stru
  * conditions as well: RAVU runs only for a picture drawn more than 1.41 times its size in width and height,
  * FSRCNNX and ArtCNN more than 1.3 times, AiUpscale more than 1.4 times, ACNet more than 1.2 times) */
 bool dvbridge_render_upscaled(const struct dvbridge_renderer *renderer);
+
+/* The processing of the last whole texture available for copying, including a cache hit.
+ * A different texture that failed to render must not change what the player reports. */
+struct dvbridge_picture_info {
+    struct dvbridge_view view;
+    int upscaler, curve;
+    bool mapped, hdr, hdr10plus, fits;
+};
+const struct dvbridge_picture_info *dvbridge_render_picture_info(const struct dvbridge_renderer *renderer);
 /* Hades: a render with the upscaler's shaders failed on this GPU (libplacebo turned one of them off, or the render
  * failed with them and drew without them): the pictures are drawn without them until another upscaler is set */
 bool dvbridge_render_upscaler_failed(const struct dvbridge_renderer *renderer);

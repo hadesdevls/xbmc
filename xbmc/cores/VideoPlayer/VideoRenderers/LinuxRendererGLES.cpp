@@ -3483,6 +3483,11 @@ bool CLinuxRendererGLES::Render(unsigned int flags, int index)
     AfterRenderHook(index);
     return rendered;
   }
+  // Only the fallback calls this. An ordinary Kodi video never has to look up the bridge.
+  if (m_dvConvert || m_plainMap || m_upscaled)
+    if (auto* window = dynamic_cast<KODI::WINDOWING::GBM::CWinSystemGbmGLESContext*>(
+            CServiceBroker::GetWinSystem()))
+      window->ClearConversionInfo();
 #endif
   if (RenderHook(index))
   {

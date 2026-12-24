@@ -467,6 +467,8 @@ public:
   void DisableUpscaler(const char* reason, bool tellOnScreen = false);
   //! Hades: ... not in this video (any thread)
   bool UpscalerUsable() const { return !m_upscaleDisabled.load(std::memory_order_relaxed); }
+  //! The renderer fell back to Kodi for the current picture.
+  void ClearConversionInfo() { m_conversionCopied = false; }
   //! Hades (V11): the upscaler of a video of native Dolby Vision (TakeUpscaler() with native) on the native
   //! bridge, or none; one that cannot be loaded is turned off for the video. The method on the bridge
   //! (0: none). Render thread.
@@ -1236,6 +1238,12 @@ private:
   std::atomic<int> m_upscaleMethod{0};
   std::atomic<bool> m_upscaleDisabled{false};
   std::string m_upscaleTold;
+  // Player information. Never infer what ran from the preferences button.
+  bool m_conversionCopied{false};
+  bool m_curveFromPlayer{false};
+  bool m_upscaleRequested{false};
+  bool m_upscaleSmall{false};
+  std::pair<std::string, std::string> VideoProcessing() const;
   //! Hades (V11): the upscaler of the video is for native Dolby Vision (TakeUpscaler()), on the native bridge
   std::atomic<bool> m_upscaleNative{false};
   // Hades: the 3D LUT of the display (LutFor()): each kind's LUT read and converted off the render thread (CLutLoader:
@@ -1935,6 +1943,8 @@ private:
   {
     bool valid = false;
     unsigned int serial = 0; //!< CPictureBuffer::doviSerial
+    int upscaler = 0;
+    bool tooSmall = false;
     dvbridge_geometry geometry{};
     bool layered = false; //!< with an enhancement picture
     //! without GUI elements, overlays or a capture, and so drawn the way that was asked for:

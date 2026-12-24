@@ -649,6 +649,10 @@ public:
   bool LutFailed() const { return m_renderer && dvbridge_render_lut_failed(m_renderer); }
   //! Hades: the last picture of PreparePlain() (V11: or of native output) was drawn with the upscaler's shaders
   bool Upscaled() const { return m_renderer && dvbridge_render_upscaled(m_renderer); }
+  const dvbridge_picture_info* DrawnPictureInfo() const
+  {
+    return dvbridge_render_picture_info(m_renderer);
+  }
   //! Hades: libplacebo could not draw them on this GPU (the picture was drawn without them)
   bool UpscalerFailed() const { return m_renderer && dvbridge_render_upscaler_failed(m_renderer); }
   //! Hades: a picture of Dolby Vision drawn with them was not composed by the composer of ETSI GS

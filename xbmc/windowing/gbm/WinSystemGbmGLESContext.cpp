@@ -5266,6 +5266,7 @@ dvbridge_hdr10_mapping CWinSystemGbmGLESContext::TakeHdr10AdaptMapping(const Vid
   m_dvConvertMapping = mapping;
   m_dvConvertMappingSet = true;
   m_dvConvertMappingPlain = true;
+  m_curveFromPlayer = false;
   return mapping;
 }
 
@@ -5425,6 +5426,10 @@ void CWinSystemGbmGLESContext::DVConversionNewVideo()
   m_upscaleNative = false;
   m_upscaleDisabled = false;
   m_upscaleTold.clear();
+  m_upscaleRequested = false;
+  m_upscaleSmall = false;
+  m_conversionCopied = false;
+  m_curveFromPlayer = false;
   // Hades: and HDR10 mapped by its own scene, as the setting is now (render thread: SceneMeasureReady())
   {
     const auto settings = SettingsNow();
@@ -6000,6 +6005,7 @@ void CWinSystemGbmGLESContext::EndDVConversion()
   if (m_gpuPower)
     m_gpuPower->VideoEnded();
   m_dvConvertShown = {};
+  m_conversionCopied = false;
   PublishDVInfo(true);
 }
 
@@ -6743,6 +6749,7 @@ int CWinSystemGbmGLESContext::RenderDVConversion(const CDVBridgeGLES::Layer& lay
     ScopesAside(*m_dvConvertBridge, layer, enhancement, &metadata, nullptr, view, m_dvConvertMapping,
                 m_dvConvertWithout, false, false);
   m_dvConvertShown = std::chrono::steady_clock::now();
+  m_conversionCopied = true;
   // Hades: a picture that the bridge drew, not one shown again (the same serial: the pause, each
   // refresh), for the power profile of the GPU (GPUPOWER)
   if (reconstructed && m_gpuPower && (serial == 0 || serial != m_gpuPowerSerial))
@@ -7007,6 +7014,7 @@ int CWinSystemGbmGLESContext::RenderPlainMapping(const CDVBridgeGLES::Layer& lay
                 m_dvConvertWithout, false, true);
   if (!copied)
     return -1;
+  m_conversionCopied = true;
   // Hades: as for a reconstructed picture (RenderDVConversion())
   if (mapped && m_gpuPower && (serial == 0 || serial != m_gpuPowerSerial))
   {
@@ -7027,6 +7035,100 @@ static_assert(KODI::UPSCALER::OFF == DVBRIDGE_UPSCALE_OFF &&
                   KODI::UPSCALER::ACNET == DVBRIDGE_UPSCALE_ACNET,
               "the settings, UpscalerChoice.h and dvbridge_upscale.h number the upscalers alike");
 
+// Read the last successful picture only while the panel is open. This never queries the GPU.
+std::pair<std::string, std::string> CWinSystemGbmGLESContext::VideoProcessing() const
+{
+  const bool tunnel = m_outputHandover.HeldHdr10Tunnel();
+  const bool native = m_dvSignalling && !tunnel && !m_dvMenus;
+  const auto* picture = !native && !tunnel && m_conversionCopied && m_dvConvertBridge
+                            ? m_dvConvertBridge->DrawnPictureInfo()
+                            : nullptr;
+  const auto scaling = [&]() -> std::string {
+    if (!m_upscaleRequested)
+      return EstuaryWord(64566, "Hades upscaler off");
+    if (!UpscalerUsable())
+      return EstuaryWord(64567, "Upscaler stopped (slow or failed)");
+    int method = 0;
+    bool small = m_upscaleSmall;
+    if (native && m_dvShown.valid)
+    {
+      method = m_dvShown.upscaler;
+      small = m_dvShown.tooSmall;
+    }
+    else if (picture && picture->upscaler != 0)
+    {
+      const auto& v = picture->view;
+      small = !KODI::UPSCALER::ShadersRun(picture->upscaler, v.src_x1 - v.src_x0,
+                                            v.src_y1 - v.src_y0, v.dst_width, v.dst_height);
+      if (!small)
+        method = picture->upscaler;
+    }
+    if (method != 0)
+    {
+      const char* name = dvbridge_upscale_name(method);
+      if (name)
+        return EstuaryWord(64568, "Scaling") + "  " + name;
+    }
+    if (small)
+      return EstuaryWord(64569, "Upscaler skipped (too little zoom)");
+    if (tunnel)
+      return EstuaryWord(64570, "No upscaler over the HDR tunnel");
+    return EstuaryWord(64571, "Upscaler unused for this picture");
+  };
+
+  const auto tone = [&]() -> std::string {
+    int curve = -1;
+    bool profiled = false;
+    bool fromPlayer = false;
+    bool dynamic = false;
+    bool fits = false;
+    if (native && m_dvBridge && m_dvShown.valid)
+    {
+      const auto& detail = m_dvBridge->GetPresentedDetail();
+      if (!detail.valid)
+        return EstuaryWord(64572, "Waiting for picture data");
+      if (detail.transport != 3)
+        return EstuaryWord(64573, "Tones mapped by TV (TV-led DV)");
+      if (!m_dvLowLatencyMappingSet || !m_dvLowLatencyMapping.enabled)
+        return EstuaryWord(64574, "No Hades tone curve");
+      dynamic = detail.hdr10PlusCurve;
+      fits = detail.hdr10PlusFits;
+      curve = m_dvLowLatencyMapping.curve;
+      profiled = m_dvLowLatencyWithout.profiled && m_dvLowLatencyWithout.mapping.curve != curve;
+    }
+    else if (picture && picture->mapped)
+    {
+      dynamic = picture->hdr10plus;
+      fits = picture->fits;
+      curve = picture->curve;
+      fromPlayer = m_curveFromPlayer && curve == DVBRIDGE_HDR10_CURVE_BT2390_LIBPLACEBO;
+      profiled = m_dvConvertWithout.profiled && m_dvConvertWithout.mapping.curve != curve;
+    }
+    else if (tunnel || (picture && picture->hdr))
+      return EstuaryWord(64575, "HDR mapped by the display");
+    else
+      return EstuaryWord(64574, "No Hades tone curve");
+
+    if (dynamic)
+      return fits ? EstuaryWord(64576, "HDR10+ within display range")
+                  : EstuaryWord(64577, "Tone curve from HDR10+ metadata");
+    const char* name = nullptr;
+    switch (curve)
+    {
+      case DVBRIDGE_HDR10_CURVE_SPLINE: name = "libplacebo spline"; break;
+      case DVBRIDGE_HDR10_CURVE_BT2390: name = "BT.2390"; break;
+      case DVBRIDGE_HDR10_CURVE_BT2390_LIBPLACEBO: name = "BT.2390 (libplacebo)"; break;
+      case DVBRIDGE_HDR10_CURVE_ST2094_10: name = "SMPTE ST 2094-10"; break;
+      default: return EstuaryWord(64572, "Waiting for picture data");
+    }
+    const auto label = fromPlayer ? EstuaryWord(64578, "Curve (video)")
+                       : profiled ? EstuaryWord(64579, "Curve (profile)")
+                                  : EstuaryWord(64580, "Tone curve");
+    return label + "  " + name;
+  };
+  return {scaling(), tone()};
+}
+
 void CWinSystemGbmGLESContext::TakeUpscaler(int method,
                                             int asked,
                                             KODI::UPSCALER::From from,
@@ -7039,6 +7141,9 @@ void CWinSystemGbmGLESContext::TakeUpscaler(int method,
 {
   m_upscaleMethod = UpscalerUsable() ? method : 0;
   m_upscaleNative = native;
+  m_conversionCopied = false;
+  m_upscaleRequested = asked != 0;
+  m_upscaleSmall = why && std::string_view(why) == KODI::UPSCALER::NOT_LARGE_ENOUGH;
   if (asked == 0)
     return; // (no setting asks for one: nothing to say)
   const char* name = dvbridge_upscale_name(asked);
@@ -7229,6 +7334,7 @@ int CWinSystemGbmGLESContext::RenderUpscaled(const CDVBridgeGLES::Layer& layer,
   UpscaleStatsLog(false);
   if (!copied)
     return -1;
+  m_conversionCopied = true;
   if (drawn && m_gpuPower && (serial == 0 || serial != m_gpuPowerSerial))
   {
     m_gpuPowerSerial = serial;
@@ -8162,6 +8268,7 @@ dvbridge_hdr10_mapping CWinSystemGbmGLESContext::TakeDVConversionMapping(
   m_dvConvertMapping = mapping;
   m_dvConvertMappingSet = true;
   m_dvConvertMappingPlain = plain;
+  m_curveFromPlayer = sdr && libplaceboKnee;
   return mapping;
 }
 
@@ -10197,7 +10304,11 @@ bool CWinSystemGbmGLESContext::RenderDVBridge(const CDVBridgeGLES::Layer& layer,
                 guiInPlace <= 0.0f && drawnSettings &&
                 drawnSettings->GetAdvancedSettings()->m_videoDVGuiScissor);
   if (m_dvFrame)
+  {
+    frame.tooSmall = upMethod != 0 && !upscaling;
+    frame.upscaler = upscaling && m_dvBridge->Upscaled() ? upMethod : 0;
     m_dvPrepared = frame;
+  }
   else
     m_dvShown = {};
   // The load it turned out to be of: the same frame, with or without its residual.
@@ -16479,6 +16590,8 @@ void CWinSystemGbmGLESContext::PublishPlayerInfo(bool summary)
       {"hades.audio.spkfrom", ""},
       {"hades.video.upscaler", ""},
       {"hades.video.upscalerscope", ""},
+      {"hades.video.scaling", ""},
+      {"hades.video.tonemap", ""},
       {"hades.video.color", ""},
       {"hades.video.colorkind", ""},
       {"hades.video.matrix", ""},
@@ -17105,6 +17218,8 @@ void CWinSystemGbmGLESContext::PublishPlayerInfo(bool summary)
     // kind (the button of the Video page and OK on its tab: PlayerControl(HadesUpscaler))
     info["hades.video.upscaler"] = CGUIDialogVideoSettings::UpscalerChoiceName();
     info["hades.video.upscalerscope"] = CGUIDialogVideoSettings::UpscalerScopeName();
+    if (publishing.values)
+      std::tie(info["hades.video.scaling"], info["hades.video.tonemap"]) = VideoProcessing();
 #endif
     // decoded to PCM where the settings are why (passthrough off, or off for this format): the sync
     // to the display is told where the sink is opened

@@ -4003,6 +4003,28 @@
 					<onup condition="String.IsEmpty(Window(Home).Property(PlayerInfoDialogFocus))">5550</onup>
 					<visible>!String.IsEmpty(Player.Process(videodvoutputchoice))</visible>
 				</control>
+				<control type="label">
+					<left>44</left>
+					<top>688</top>
+					<width>458</width>
+					<height>32</height>
+					<font>font10</font>
+					<aligny>center</aligny>
+					<textcolor>FFEEF1F6</textcolor>
+					<label>$INFO[Window(Home).Property(hades.video.scaling)]</label>
+					<visible>String.IsEqual(Window(Home).Property(PlayerInfoDialogFocus),5557)</visible>
+				</control>
+				<control type="label">
+					<left>522</left>
+					<top>688</top>
+					<width>458</width>
+					<height>32</height>
+					<font>font10</font>
+					<aligny>center</aligny>
+					<textcolor>FFEEF1F6</textcolor>
+					<label>$INFO[Window(Home).Property(hades.video.tonemap)]</label>
+					<visible>String.IsEqual(Window(Home).Property(PlayerInfoDialogFocus),5557)</visible>
+				</control>
 				<!-- Hades: on the Video page, under its columns and just above the button of the output of this video, as
 				     wide as it, the upscaler of the videos of this one's kind (hades.video.upscalerscope: 1080p and above, below 1080p, or animation where
 				     it has a setting of its own). It is the setting of Settings > Player > Videos, for all the videos of

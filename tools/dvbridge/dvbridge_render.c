@@ -180,6 +180,7 @@ struct dvbridge_renderer {
      * last call drew its picture. */
     pl_tex hdr10[2];
     int hdr10_shown;
+    struct dvbridge_picture_info picture_info[2];
     bool hdr10_ready, hdr10_whole;
     /* Hades: the pictures are kept as 10-bit codes (dvbridge_render_hdr10_store()) */
     bool hdr10_codes;
@@ -3370,6 +3371,11 @@ bool dvbridge_render_upscaled(const struct dvbridge_renderer *r)
     return r && r->upscaled;
 }
 
+const struct dvbridge_picture_info *dvbridge_render_picture_info(const struct dvbridge_renderer *r)
+{
+    return r && r->hdr10_whole ? &r->picture_info[r->hdr10_shown] : NULL;
+}
+
 bool dvbridge_render_upscaler_failed(const struct dvbridge_renderer *r)
 {
     return r && r->upscale_failed;
@@ -4221,6 +4227,17 @@ static bool render_hdr10(struct dvbridge_renderer *r, const struct pl_frame *sou
             reuse_leave(r, REUSE_TUNNEL, key, blob, blob_bytes);
         }
     } else if (ok) {
+        /* Keep the processing with the pixels, even across the two views of a 3D picture. */
+        if (kept < 0)
+            r->picture_info[into] = (struct dvbridge_picture_info){
+                .view = view,
+                .upscaler = r->upscaled && up ? up->method : 0,
+                .curve = r->hdr10_mapping.curve,
+                .mapped = r->hdr10_mapping.enabled,
+                .hdr = !sdr,
+                .hdr10plus = r->curve_given,
+                .fits = r->curve_fits,
+            };
         r->hdr10_shown = into;
         r->hdr10_whole = true;
         /* Hades: taken from the texture that held it, or kept with what it was drawn from */
