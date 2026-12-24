@@ -1331,6 +1331,10 @@ protected:
   int DVConverterUse() const;
   //! Hades: the depth of the link with HDR10 on in the modes of this display, as its driver said
   //! it (WholeMultiple.h); m_edidHash is the display (its EDID, SetStereoEdid())
+  //! Hades: "max bpc" as the connector has it while HDR goes out (QueueLinkDepth(): the choice of the
+  //! user, or the depth that Kodi gives HDR), for a question to the driver about HDR while the menus are on
+  //! the output, which may hold it at 8; nothing where Kodi does not set it
+  std::optional<uint64_t> HdrMaxBpc() const;
   KODI::WINDOWING::WholeMultipleDepthKey HdrDepthKey(uint32_t clock,
                                                     uint32_t hdisplay,
                                                     uint32_t vdisplay,

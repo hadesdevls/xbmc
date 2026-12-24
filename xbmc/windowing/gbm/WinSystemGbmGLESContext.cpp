@@ -10003,7 +10003,12 @@ void CWinSystemGbmGLESContext::Hdr10TunnelGuardFrame(double gpuMs, bool missed)
 int CWinSystemGbmGLESContext::Hdr10TunnelOrdinaryLink(const drmModeModeInfo& mode)
 {
   namespace T = KODI::WINDOWING::GBM::HDR10_TUNNEL;
-  const uint64_t key = Hdr10TunnelModeKey(mode);
+  // (Hades: with the depth that HDR goes out at, as the menus may hold the link at 8 bits (Intel over
+  // HDMI): the driver said RGB at 8 bits for a mode that carries HDR in 10 or 12)
+  const auto maxBpc = HdrMaxBpc();
+  const auto key = std::pair(HdrDepthKey(mode.clock, mode.hdisplay, mode.vdisplay, mode.htotal,
+                                         mode.vtotal, mode.flags),
+                             maxBpc);
   std::unique_lock lock(m_hdr10TunnelLock);
   if (m_hdr10TunnelLinkKey == key)
     return m_hdr10TunnelLink;
@@ -10048,6 +10053,8 @@ int CWinSystemGbmGLESContext::Hdr10TunnelOrdinaryLink(const drmModeModeInfo& mod
   {
     std::vector<std::pair<const char*, uint64_t>> properties{
         {"HDR_OUTPUT_METADATA", blob.Get()}, {"Colorspace", *colorspace}, {guard, 1}};
+    if (maxBpc)
+      properties.emplace_back("max bpc", *maxBpc);
     // (the rule of the driver for HDR in YCbCr 4:2:0: "deep", its default, the way HDR10 goes out
     // unless the user chose otherwise, which Hdr10TunnelWanted() steps aside for)
     if (connector->SupportsProperty(DVBRIDGE::LINK::HDR_YCBCR420))
@@ -10115,6 +10122,8 @@ bool CWinSystemGbmGLESContext::Hdr10TunnelWanted(const VideoPicture& picture)
       (settings && settings->GetSetting(CSettings::SETTING_VIDEOSCREEN_HADESHDR420) &&
        settings->GetInt(CSettings::SETTING_VIDEOSCREEN_HADESHDR420) == 1) ||
       (picture.hdrType != StreamHdrType::HDR_TYPE_DOLBYVISION && Hdr10AdaptWanted(picture));
+  in.eightBitsChosen = settings && settings->GetSetting(CSettings::SETTING_VIDEOSCREEN_HADESMAXBPC) &&
+                       settings->GetInt(CSettings::SETTING_VIDEOSCREEN_HADESMAXBPC) == 8;
   const auto drm = std::dynamic_pointer_cast<CDRMAtomic>(m_DRM);
   auto* connector = drm ? drm->GetConnector() : nullptr;
   const drmModeModeInfo* mode = drm ? drm->GetSelectedMode() : nullptr;

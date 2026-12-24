@@ -1897,7 +1897,10 @@ private:
   bool m_hdr10TunnelSlowTold = false;
   bool m_hdr10TunnelNoTimerTold = false;
   void Hdr10TunnelGuardFrame(double gpuMs, bool missed);
-  uint64_t m_hdr10TunnelLinkKey = 0;
+  //! ... what the ordinary output sends of HDR10, and what it was asked for: the display, the mode, the
+  //! settings that change the answer, and "max bpc"
+  std::optional<std::pair<KODI::WINDOWING::WholeMultipleDepthKey, std::optional<uint64_t>>>
+      m_hdr10TunnelLinkKey;
   int m_hdr10TunnelLink = 0;
   uint64_t m_hdr10TunnelToldKey = 0;
   int m_hdr10TunnelToldWhy = -1;

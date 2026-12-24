@@ -21,11 +21,13 @@ namespace KODI::WINDOWING::GBM
  *
  * The tunnel carries the picture packed as YCbCr 4:2:2 at 12 bits in RGB 8 bpc pixels, which the
  * display reads as HDR in 4:2:2 (the AVI InfoFrame says so, and the HDR static metadata goes with
- * it). It is for what the ordinary output cannot carry as well: HDR over HDMI 2.0 at 3840x2160 50
- * and 60 Hz, where the link does not fit RGB at 10 bits and the driver sends RGB at 8 bits or YCbCr
- * 4:2:0 at 10 (linux-9939, 9941, 9942). Where the driver itself sends 4:2:2 at 10 bits or more
- * (amdgpu on DCN that can, linux-9945), or RGB at 10 or 12 (any other mode), the ordinary output is
- * as good or better and the tunnel is not used.
+ * it). It is for what the ordinary output cannot carry as well: where the link does not fit RGB at
+ * 10 bits and the driver sends RGB at 8 bits or YCbCr 4:2:0 at 10 (linux-9939, 9941, 9942). Over
+ * HDMI 2.0 that is 3840x2160 at 50 and 60 Hz; where the port or the display stops at a TMDS clock of
+ * 300 MHz or so, 3840x2160 at 24 Hz too, as RGB at 10 bits asks for 371 MHz there (Intel HD and UHD
+ * 6xx: films went out at 8 bits). Where the driver itself sends 4:2:2 at 10 bits or more (amdgpu on
+ * DCN that can, linux-9945), or RGB at 10 or 12, the ordinary output is as good or better and the
+ * tunnel is not used.
  *
  * In every mode (Input::everyMode, videoscreen.hadeshdr10tunnelall: an expert setting, off by
  * default), the tunnel also takes the place of RGB at 10 bits or more, in any mode the window has.
@@ -72,6 +74,9 @@ struct Input
   //! tried again for the mode
   bool tooSlow = false;
   bool formatChosen = false; //!< the user chose a colour format, or RGB at 8 bits for HDR: theirs
+  //! the user chose 8 bits as the most for the link (videoscreen.hadesmaxbpc): RGB at 8 bits is
+  //! theirs too, but at 3840x2160 50 and 60 Hz, where HDMI 2.0 carries no more of it anyway
+  bool eightBitsChosen = false;
   bool kernelBackend = false; //!< the connector has DVBRIDGE_DV_STANDARD_LAB (i915, xe, amdgpu)
   bool hasProperty = false; //!< ... and DVBRIDGE_HDR10_TUNNEL_LAB
   //! the last check of the Dolby Vision output said that this card changes the pixels of the
@@ -108,7 +113,7 @@ enum class Why
   PICTURE, //!< not HDR
   FORMAT, //!< HDR that the bridge does not draw as it is (not BT.2020 NCL, interlaced, 3D)
   DOLBY_VISION, //!< native Dolby Vision has the output
-  MODE, //!< not 3840x2160 at 50 or 60 Hz (in every mode: no mode known)
+  MODE, //!< no mode known
   ORDINARY, //!< the ordinary output is as good, or not known
 };
 
@@ -147,14 +152,14 @@ constexpr bool PictureTaken(bool pq, bool hlg, bool bt2020, bool ncl, bool inter
 }
 
 //! 3840x2160 at 50 or 60 Hz, fractional rates included: what HDMI 2.0 does not carry as RGB at
-//! 10 bits (CTA VIC 96 and 97)
+//! 10 bits whatever is chosen (CTA VIC 96 and 97)
 constexpr bool IsUhd2160p50Or60(int width, int height, double refresh)
 {
   return width == 3840 && height == 2160 && refresh >= 49.5 && refresh < 60.5;
 }
 
-//! A mode is known: its width, height and refresh rate are not zero (in every mode, the tunnel is
-//! never asked for without one)
+//! A mode is known: its width, height and refresh rate are not zero (the tunnel is never asked for
+//! without one)
 constexpr bool IsKnownMode(int width, int height, double refresh)
 {
   return width > 0 && height > 0 && refresh > 0.0;
@@ -184,9 +189,11 @@ constexpr Why Decide(const Input& in)
     return Why::FORMAT;
   if (in.nativeDolbyVision)
     return Why::DOLBY_VISION;
-  if (in.everyMode ? !IsKnownMode(in.width, in.height, in.refresh)
-                   : !IsUhd2160p50Or60(in.width, in.height, in.refresh))
+  if (!IsKnownMode(in.width, in.height, in.refresh))
     return Why::MODE;
+  if (in.eightBitsChosen && !in.everyMode && in.ordinary == Link::RGB8 &&
+      !IsUhd2160p50Or60(in.width, in.height, in.refresh))
+    return Why::CHOICE;
   if (in.ordinary != Link::RGB8 && in.ordinary != Link::YCBCR420 &&
       !(in.everyMode && in.ordinary == Link::RGB_DEEP))
     return Why::ORDINARY;

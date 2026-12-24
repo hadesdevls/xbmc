@@ -1055,6 +1055,26 @@ bool CWinSystemGbm::SetStereoEdid(std::span<const uint8_t> edid)
   return m_stereoDisplay.exchange(takes) != takes;
 }
 
+std::optional<uint64_t> CWinSystemGbm::HdrMaxBpc() const
+{
+  const auto component = CServiceBroker::GetSettingsComponent();
+  const auto settings = component ? component->GetSettings() : nullptr;
+  const auto drm = std::dynamic_pointer_cast<CDRMAtomic>(m_DRM);
+  const auto* connector = drm ? drm->GetConnector() : nullptr;
+  if (settings && connector && m_maxBitsChoice)
+    if (const auto limits = connector->GetRangePropertyLimits("max bpc"))
+      if (const uint64_t chosen = OUTPUT_FORMAT::BitsWanted(
+              settings->GetInt(CSettings::SETTING_VIDEOSCREEN_HADESMAXBPC), limits->first,
+              limits->second))
+        return chosen;
+  if (!m_linkDepth.managed)
+    return std::nullopt;
+  return LinkDepthWanted(m_linkDepth, LinkContent::HDR,
+                         settings && m_hdrDepthChoice
+                             ? settings->GetInt(CSettings::SETTING_VIDEOSCREEN_HADESHDRDEPTH)
+                             : 0);
+}
+
 KODI::WINDOWING::WholeMultipleDepthKey CWinSystemGbm::HdrDepthKey(uint32_t clock,
                                                                  uint32_t hdisplay,
                                                                  uint32_t vdisplay,
