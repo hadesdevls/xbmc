@@ -1265,6 +1265,10 @@ bool CWinSystemGbmGLESContext::RenderDVBridge(const CDVBridgeGLES::Layer& layer,
     foreseen = CDVFrameLoad::Residual(m_dvPathLoad[layered].Take(layer.width, layer.height, l5[0],
                                                                  l5[1], l5[2], l5[3], residual),
                                       residual && !m_dvResidualLost);
+  // The fidelity step-down level of this frame: the way of drawing it is chosen, and its time
+  // measured, with it
+  m_dvStepLevel = DVStepLevel();
+  m_dvBridge->SetStepLevel(m_dvStepLevel);
   DVPathRecall();
   const bool direct = m_dvPath[layered].Direct(foreseen);
   m_dvFrame = m_dvBridge->PrepareHardware(layer, enhancement, metadata, geometry,
@@ -1431,6 +1435,7 @@ bool CWinSystemGbmGLESContext::EndDVBridge()
   m_dvAheadShown = false;
   m_dvAheadLatencyMs = 0.0f;
   m_dvAheadModeRead = false;
+  m_dvStepRead = false;
   if (m_dvAhead.Ended())
     CLog::Log(LOGWARNING,
               "DVBridge: frames could not be presented a frame ahead in several videos in a row: "
@@ -1461,6 +1466,33 @@ double PQToNits(int code)
   constexpr double c3 = 2392.0 / 4096.0 * 32.0;
   const double e = std::pow(std::clamp(code, 0, 4095) / 4095.0, 1.0 / m2);
   return 10000.0 * std::pow(std::max(e - c1, 0.0) / (c2 - c3 * e), 1.0 / m1);
+}
+
+// Hades: what a fidelity step-down level changes (dvbridge_render_set_step())
+const char* DVStepWhat(int level)
+{
+  switch (level)
+  {
+    case 0:
+      return "nothing, the faithful picture";
+    case 1:
+      return "the chroma of the base layer is scaled up bilinearly";
+    case 2:
+      return "the chroma of both layers is scaled up bilinearly";
+    default:
+      return "the chroma of both layers and the luma of the enhancement layer are scaled up "
+             "bilinearly";
+  }
+}
+
+// Hades: the fidelity step-down levels of the frames of a period of the log
+std::string DVStepText(int low, int high, bool forced)
+{
+  if (low < 0)
+    return "level (no frame timed)";
+  return (low == high ? StringUtils::Format("level {}", low)
+                      : StringUtils::Format("levels {} to {}", low, high)) +
+         (forced ? " (forced)" : "");
 }
 } // namespace
 
@@ -1593,6 +1625,31 @@ void CWinSystemGbmGLESContext::DVGpuTimerMark(bool begin)
   }
 }
 
+int CWinSystemGbmGLESContext::DVStepLevel()
+{
+  // To measure on a GPU what each level saves, advancedsettings.xml can force one for every
+  // frame: <video><dvstepdown>N</dvstepdown></video>, N from 0 to 3. Without it the picture is the
+  // faithful one. (Where Kodi is to step down by itself, only on graphics whose frames do not
+  // fit in a refresh, is to be decided with those measurements.)
+  if (!m_dvStepRead)
+  {
+    m_dvStepRead = true;
+    const auto component = CServiceBroker::GetSettingsComponent();
+    const auto advanced = component ? component->GetAdvancedSettings() : nullptr;
+    m_dvStepForced =
+        advanced ? std::clamp(advanced->m_videoDVStepDown, -1, DVBRIDGE_STEP_LEVELS - 1) : -1;
+    if (m_dvStepForced >= 0 && !m_dvStepLogged)
+    {
+      m_dvStepLogged = true;
+      CLog::Log(LOGINFO,
+                "DVBridge: the fidelity step-down of native Dolby Vision frames is forced to "
+                "level {} by advancedsettings.xml (dvstepdown): {}",
+                m_dvStepForced, DVStepWhat(m_dvStepForced));
+    }
+  }
+  return std::max(m_dvStepForced, 0);
+}
+
 double CWinSystemGbmGLESContext::DVRefreshPeriodMs() const
 {
   // one refresh period in ms: pixels per frame / pixel clock in kHz
@@ -1614,6 +1671,7 @@ void CWinSystemGbmGLESContext::DVGpuTimerTag(
     timer.direct = measured && direct;
     timer.layered = layered;
     timer.load = load;
+    timer.step = m_dvStepLevel;
   }
   else if (timer.begin)
   {
@@ -1658,9 +1716,9 @@ void CWinSystemGbmGLESContext::DVPathReport(const CDVPathChoice::Verdict& verdic
   else
     CLog::Log(LOGINFO,
               "DVBridge: a frame without GUI elements ({} an enhancement layer, {}/64 of the "
-              "picture active) takes {:.1f} ms of GPU time drawn directly and {:.1f} ms composed, "
-              "of the {:.1f} ms of a refresh: {} from now on{}",
-              kind, active, verdict.directMs, verdict.composedMs, periodMs,
+              "picture active) takes {:.1f} ms of GPU time drawn directly and {:.1f} ms composed "
+              "(fidelity step-down level {}), of the {:.1f} ms of a refresh: {} from now on{}",
+              kind, active, verdict.directMs, verdict.composedMs, m_dvStepLevel, periodMs,
               verdict.direct ? "drawn directly" : "composed",
               verdict.shared      ? ", and so are the picture shapes that have not been compared"
               : verdict.confirmed ? ""
@@ -1681,7 +1739,8 @@ void CWinSystemGbmGLESContext::DVPathRecall()
     const GLubyte* value = glGetString(name);
     return std::string(value ? reinterpret_cast<const char*>(value) : "");
   };
-  // ... and what advancedsettings.xml can turn off to measure it (video/dvearlymask).
+  // ... and what advancedsettings.xml can turn off or force to measure it (video/dvearlymask,
+  // video/dvstepdown).
   const std::string renderer = text(GL_RENDERER);
   const auto component = CServiceBroker::GetSettingsComponent();
   const auto settings = component ? component->GetSettings() : nullptr;
@@ -1691,7 +1750,10 @@ void CWinSystemGbmGLESContext::DVPathRecall()
   const auto advanced = component->GetAdvancedSettings();
   m_dvPathKey = DVPathKey(renderer + '\n' + text(GL_VERSION) + '\n' +
                           CSysInfo::GetOsPrettyNameWithVersion() +
-                          (advanced && !advanced->m_videoDVEarlyMask ? "\nno early mask" : ""));
+                          (advanced && !advanced->m_videoDVEarlyMask ? "\nno early mask" : "") +
+                          (advanced && advanced->m_videoDVStepDown > 0
+                               ? "\nstep-down " + std::to_string(advanced->m_videoDVStepDown)
+                               : std::string()));
   m_dvPathNamed = true;
   std::array<std::string, 2> known;
   if (!CDVPathMemory::Get(settings->GetString(CSettings::SETTING_VIDEOSCREEN_HADESDVPATH),
@@ -1755,6 +1817,9 @@ void CWinSystemGbmGLESContext::DVGpuTimerCollect()
     m_dvStats.gpuFrames++;
     m_dvStats.gpuSumMs += ms;
     m_dvStats.gpuMaxMs = std::max(m_dvStats.gpuMaxMs, ms);
+    m_dvStats.stepLow =
+        m_dvStats.stepLow < 0 ? timer.step : std::min(m_dvStats.stepLow, timer.step);
+    m_dvStats.stepHigh = std::max(m_dvStats.stepHigh, timer.step);
     // Whether frames call for being presented a frame ahead goes by all of them, with GUI
     // elements or without, while the video plays.
     if (timer.playing)
@@ -1764,9 +1829,10 @@ void CWinSystemGbmGLESContext::DVGpuTimerCollect()
       if (change != CDVAhead::Change::NONE && m_dvAheadModeRead &&
           m_dvAheadMode == CDVAhead::Mode::NEEDED)
         CLog::Log(LOGINFO,
-                  "DVBridge: the frames take {:.1f} ms of GPU time on average, of the {:.1f} ms of "
-                  "a refresh: presenting them a frame ahead is {} called for",
-                  m_dvAhead.Average(), period,
+                  "DVBridge: the frames take {:.1f} ms of GPU time on average (fidelity step-down "
+                  "level {}), of the {:.1f} ms of a refresh: presenting them a frame ahead is {} "
+                  "called for",
+                  m_dvAhead.Average(), timer.step, period,
                   change == CDVAhead::Change::NEEDED ? "now" : "no longer");
     }
     // what is being measured of the other kind of stream waits meanwhile
@@ -1953,8 +2019,9 @@ void CWinSystemGbmGLESContext::LogDVStats(const char* period)
             "longest gap between shown frames {:.1f} ms; {} presentations over 1.5 refresh periods; "
             "{} frames presented a frame ahead ({} times between the flips of two of them in a "
             "row known, the longest {:.1f} ms, {} over 1.5 refresh periods); "
-            "GPU avg {:.1f} ms max {:.1f} ms over {} frames (without GUI elements, the video "
-            "playing: {:.1f} ms over {} drawn directly, {:.1f} ms over {} composed; {} frames "
+            "GPU avg {:.1f} ms max {:.1f} ms over {} frames at fidelity step-down {} (without "
+            "GUI elements, the video playing: {:.1f} ms over {} drawn directly, {:.1f} ms over {} "
+            "composed; {} frames "
             "with the picture standing still); {} renderer flushes, {} buffer discards "
             "(seeks, stream changes, decoder resets); FEL residual reconstructed on {} "
             "presentations, {} FEL presentations without it (enhancement layer resynchronizing)",
@@ -1965,6 +2032,7 @@ void CWinSystemGbmGLESContext::LogDVStats(const char* period)
             m_dvStats.flips, m_dvStats.flipGapMaxMs, m_dvStats.flipsLate,
             m_dvStats.gpuFrames ? m_dvStats.gpuSumMs / m_dvStats.gpuFrames : 0.0, m_dvStats.gpuMaxMs,
             m_dvStats.gpuFrames,
+            DVStepText(m_dvStats.stepLow, m_dvStats.stepHigh, m_dvStepForced >= 0),
             m_dvStats.gpuDirectFrames ? m_dvStats.gpuDirectSumMs / m_dvStats.gpuDirectFrames : 0.0,
             m_dvStats.gpuDirectFrames,
             m_dvStats.gpuComposedFrames ? m_dvStats.gpuComposedSumMs / m_dvStats.gpuComposedFrames
