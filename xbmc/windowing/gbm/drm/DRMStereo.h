@@ -831,6 +831,31 @@ inline bool Supports(const Edid3D& edid, uint8_t vic, Layout layout)
                              { return format.vic == vic && (format.structures & structure); });
 }
 
+//! (Hades) the property of nvidia-drm on a connector whose driver names the format of a mode that
+//! HDMI has a number of its own for by its CTA-861 number in the AVI InfoFrame, next to a half
+//! layout of the HDMI vendor InfoFrame from its user (nvidia-open-kernel-modules-9086)
+inline constexpr const char* NVIDIA_3D_AVI_CTA_VIC = "NV_HDMI_3D_AVI_CTA_VIC";
+
+/*!
+ * \brief Whether the display is told the format of a 2D mode next to a half layout that the HDMI
+ *        vendor InfoFrame from Kodi tells (nvidia-drm, which lists no 3D modes)
+ * \param aviCtaVic the connector has NVIDIA_3D_AVI_CTA_VIC
+ *
+ * In a mode that HDMI has a format number of its own for (HasHdmiVic(): 2160p at 24 to 30 Hz) the
+ * driver tells that number in its own vendor InfoFrame, in whose place Kodi's goes, and none in
+ * the AVI InfoFrame: the display would be told a layout of no format. With NVIDIA_3D_AVI_CTA_VIC the
+ * driver puts the CTA-861 number of the mode in the AVI InfoFrame there, as the kernel signals a
+ * mode with a 3D layout (drm_mode_hdmi_vic() gives none to it), where the EDID of the display
+ * declares that layout for that number (Supports(), asked as well): the same rule as the driver's,
+ * nvHadesStereoAviCtaVic(), and as the kernel's for i915 and amdgpu, whatever the HDMI version of
+ * the display (a format declared in 3D is listed in its video data block, and
+ * vic_for_avi_infoframe() keeps a listed number).
+ */
+inline bool FormatNamed(const Mode& mode, bool aviCtaVic)
+{
+  return !HasHdmiVic(mode) || aviCtaVic;
+}
+
 /*!
  * \brief Whether a display says that it takes stereoscopic 3D
  * \param modes the modes of its connector: a driver that has 3D lists those of the display that
@@ -983,7 +1008,8 @@ enum class InfoFrameStep
  * \param wanted the half layout that the display is to be told of with this mode; none: none
  * \param driverTells the driver sends a vendor InfoFrame of its own for this mode, which one
  *        from here would be sent in place of: a mode with a 3D layout, or one that HDMI has a
- *        format number of its own for (HasHdmiVic())
+ *        format number of its own for (HasHdmiVic()) where the driver does not name its format
+ *        next to a layout from here (FormatNamed())
  * \param noLayoutRefused the driver did not take the InfoFrame that says "no 3D" before
  *
  * - A layout is told from here only in a mode for which the driver tells nothing itself.

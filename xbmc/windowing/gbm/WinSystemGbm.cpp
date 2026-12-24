@@ -515,11 +515,19 @@ void CWinSystemGbm::MakeResolutions(const RESOLUTION_INFO* desktop)
       declared = STEREO::DeclaredLayouts(m_stereoModes);
       edidDeclares = STEREO::EdidLayouts(m_stereoEdid);
     }
+    // (2160p at 24 to 30 Hz: STEREO::FormatNamed())
+    const bool aviCtaVic = m_DRM->GetConnector() &&
+                           m_DRM->GetConnector()->SupportsProperty(STEREO::NVIDIA_3D_AVI_CTA_VIC);
+    const std::string at2160 =
+        aviCtaVic ? "at 2160p at 24 to 30 Hz too: the driver names those modes by their CTA-861 "
+                    "number next to it"
+                  : "not at 2160p at 24 to 30 Hz, which the driver tells by a format number of "
+                    "HDMI's own";
     CLog::Log(LOGINFO, "3D output: {}",
               declared.empty()
                   ? "the driver lists no mode with a 3D layout; the half layouts are told by the "
-                    "HDMI vendor InfoFrame where the EDID declares them (not at 2160p at 24 to 30 "
-                    "Hz, which the driver tells by a format number of HDMI's own): it declares " +
+                    "HDMI vendor InfoFrame where the EDID declares them (" +
+                        at2160 + "): it declares " +
                         (edidDeclares.empty() ? std::string("none") : edidDeclares)
                   : "the driver lists the 3D layouts of the display: " + declared);
   }
@@ -957,16 +965,17 @@ bool CWinSystemGbm::GetStereoOffers(std::vector<STEREO::Offer>& offers,
       NVIDIA_DUAL_MODE::DrivenAsHdmi(connector->GetType(), dualModeTmds) &&
       connector->SupportsProperty("NV_HDMI_VSIF_METADATA"))
   {
+    // (in a mode that HDMI has a format number of its own for, 2160p at 24 to 30 Hz, only where
+    // the driver names its format by its CTA-861 number next to the layout, STEREO::FormatNamed():
+    // a 3D layout is told only with that number in the AVI InfoFrame, as the kernel does for a mode
+    // with a 3D layout, drm_mode_hdmi_vic(). The commit leaves such a mode untold elsewhere as
+    // well, NextInfoFrameStep(): driverTells.)
+    const bool aviCtaVic = connector->SupportsProperty(STEREO::NVIDIA_3D_AVI_CTA_VIC);
     for (STEREO::Offer& offer : offers)
     {
-      // (not in a mode that HDMI has a format number of its own for, 2160p at 24 to 30 Hz: the
-      // driver tells the display of it by that number in its own vendor InfoFrame, with no
-      // CTA-861 number in the AVI InfoFrame, and a 3D layout is told in its place only with the
-      // CTA-861 number in the AVI InfoFrame, as the kernel does for a mode with a 3D layout,
-      // drm_mode_hdmi_vic(): nvidia-drm takes no such number from its user. The commit leaves
-      // such a mode untold as well, NextInfoFrameStep(): driverTells.)
-      const uint8_t vic =
-          STEREO::HasHdmiVic(modes[offer.base]) ? uint8_t{0} : STEREO::VicOf(modes[offer.base]);
+      const uint8_t vic = STEREO::FormatNamed(modes[offer.base], aviCtaVic)
+                              ? STEREO::VicOf(modes[offer.base])
+                              : uint8_t{0};
       offer.infoFrameTopAndBottom =
           offer.topAndBottom < 0 && STEREO::Supports(edid, vic, STEREO::Layout::TOP_AND_BOTTOM);
       offer.infoFrameSideBySide =
@@ -1242,8 +1251,11 @@ void CWinSystemGbm::PrepareStereoInfoFrame(const RESOLUTION_INFO& res)
   // What is done about it with this commit (STEREO::NextInfoFrameStep(), which has the rules).
   // The driver sends a vendor InfoFrame of its own, which one from here would be sent in place
   // of, for a mode with a 3D layout and for one that HDMI has a format number of its own for
-  // (2160p at 24 to 30 Hz).
-  const bool driverTells = !plain || STEREO::HasHdmiVic(mode);
+  // (2160p at 24 to 30 Hz) where it does not name that format next to a layout from here
+  // (STEREO::FormatNamed()).
+  const bool driverTells =
+      !plain ||
+      !STEREO::FormatNamed(mode, connector->SupportsProperty(STEREO::NVIDIA_3D_AVI_CTA_VIC));
   STEREO::InfoFrameStep step =
       STEREO::NextInfoFrameStep(m_stereoInfoFrameLayout, m_stereoInfoFrameEnds, wanted,
                                 driverTells, m_stereoInfoFrameNoEnd);
