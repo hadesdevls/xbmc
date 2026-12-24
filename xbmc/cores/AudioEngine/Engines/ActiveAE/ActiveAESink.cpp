@@ -894,7 +894,22 @@ std::string CActiveAESink::FollowDisplay(const std::string& device,
       *missing = !there;
     return other >= 0 ? sink.m_deviceInfoList[other].ToDeviceString(sink.m_sinkName) : device;
   }
+  // (a driver that lists no output, or none in this start)
+  if (missing)
+    *missing = true;
   return device;
+}
+
+// Hades: as OpenSink() falls back
+std::string CActiveAESink::FallbackOutput(bool passthrough) const
+{
+  if (m_sinkInfoList.empty() || m_sinkInfoList.front().m_deviceInfoList.empty())
+    return {};
+
+  const AE::AESinkInfo& firstSink = m_sinkInfoList.front();
+  const CAEDeviceInfo& first = firstSink.m_deviceInfoList.front();
+  const CAEDeviceInfo* other = DisplayOutputInstead(firstSink, first, passthrough);
+  return (other ? *other : first).ToDeviceString(firstSink.m_sinkName);
 }
 
 std::string CActiveAESink::ValidateOuputDevice(const std::string& device, bool passthrough) const
@@ -1118,7 +1133,7 @@ void CActiveAESink::OpenSink()
     m_sink = CAESinkFactory::Create(device, m_sinkFormat);
 
     // try first device in out list (or the output with the display in its place, as
-    // FollowDisplay() does)
+    // FollowDisplay() does; FallbackOutput() is this choice)
     if (!m_sink && !m_sinkInfoList.empty() && !m_sinkInfoList.front().m_deviceInfoList.empty())
     {
       const AE::AESinkInfo& firstSink = m_sinkInfoList.front();
