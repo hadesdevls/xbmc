@@ -57,6 +57,9 @@ public:
   void Flush();
   void Drain();
   void AbortAddPackets();
+  //! Hades: the stream is being closed: AddPackets() takes nothing more until Create(), and one
+  //! that waits for room ends now (AbortAddPackets() is undone by the next packet)
+  void AbortForClose();
 
   double GetClock() override;
   double GetClockSpeed() override;
@@ -87,5 +90,6 @@ protected:
   bool m_bPaused;
 
   std::atomic_bool m_bAbort;
+  std::atomic_bool m_bClosing{false}; // (Hades: AbortForClose())
   CDVDClock *m_pClock;
 };
