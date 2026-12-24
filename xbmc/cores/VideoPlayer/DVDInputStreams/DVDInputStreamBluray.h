@@ -156,6 +156,25 @@ public:
   bool IsDefaultStream(int pid) const;
 
   /*!
+   * \brief Hades: the audio stream that the player plays from now on (the user's choice, or the one
+   *        Kodi opened for a playlist played directly) is told to the disc, as a player's own menu
+   *        tells it (bd_select_stream(), its register PSR1): the disc's program and the play items
+   *        after this one keep it, until the disc or the user chooses another. A stream that the
+   *        stream number table of the play item does not list has no number to be told by: the
+   *        disc is left as it is. While the play item that libbluray plays is not known yet (an
+   *        event that changes it waits), it is told as soon as it is (ProcessEvent()).
+   * \param pid The packet identifier of the stream
+   */
+  void SelectAudioStream(int pid);
+
+  /*!
+   * \brief Hades: the same for the subtitle stream (PSR2), and whether the subtitles are shown.
+   * \param pid The packet identifier of the stream
+   * \param visible Whether the player shows the subtitles
+   */
+  void SelectSubtitleStream(int pid, bool visible);
+
+  /*!
    * \brief Hades: how many bytes Read() has returned since the disc was opened.
    */
   uint64_t GetReadPos() const { return m_readPos; }
@@ -374,6 +393,16 @@ protected:
   //! Hades: the stream of the clip that has this number, as the player is told it (-1: none)
   int AudioPidOf(uint32_t number) const;
   int PgPidOf(uint32_t number) const;
+  //! Hades: the streams that the player chose (SelectAudioStream(), SelectSubtitleStream()) and that
+  //! the disc has not been told yet, by PID (-1: none), and whether the subtitles show
+  int m_userAudioPid = -1;
+  int m_userPgPid = -1;
+  bool m_userPgVisible = false;
+  //! Hades: the number of the stream with this PID in a stream number table (0: not listed)
+  static int StreamNumberOf(int pid, const BLURAY_STREAM_INFO* streams, int count);
+  //! Hades: tell the disc the streams the player chose, by their numbers in the stream number table
+  //! of the play item being played (m_eventLock held; m_clip is that play item)
+  void TellUserChoice();
 
   //! The clip information of the play item being played, ie. every stream its m2ts carries (see
   //! GetStreamInfo). Owned, and only valid while m_clip refers to the same play item.
