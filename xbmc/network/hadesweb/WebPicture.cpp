@@ -298,7 +298,7 @@ void Save(const Order& order, const CAnswer& answer)
   if (order.name != "all")
   {
     const std::string before = Whole(LIST::All());
-    said(order.name == "new" ? TRIAL::KeepAsNew(order.text) : TRIAL::KeepInProfile());
+    said(order.name == "new" ? TRIAL::KeepAsNew(CleanName(order.text, MAX_NAME)) : TRIAL::KeepInProfile());
     if (const std::string after = Whole(LIST::All()); after != before)
       History().Did({0, false, PROFILES_CHANGED, before, after}, Clock());
     return;
@@ -475,7 +475,9 @@ std::optional<Profile> Read(const std::string& text, const Profile& before)
                                                   : std::nullopt;
   };
   Profile p = before;
-  p.name = in["n"].asString();
+  // (a name that the TV can show, as that of a phone; the one that it has stays)
+  if (const std::string name = in["n"].asString(); name != before.name)
+    p.name = CleanName(name, MAX_NAME);
   if (!ValidName(p.name) || !DETAIL::Decode(DETAIL::Encode(p.name)))
     return std::nullopt;
   const auto format = std::ranges::find_if(Formats(), [&in](const FormatKey& f) { return in["f"].asString() == f.key; });
