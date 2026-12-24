@@ -2294,6 +2294,9 @@ void CWinSystemGbmGLESContext::CompositeGui()
     // Hades: the GUI goes over the bars too: they are cleared again before the next picture
     m_dvBridge->PQTextureDrawn();
   }
+  // Hades: the HDR10/HLG composite draws the GUI over the picture in this frame (the 10 s line)
+  if (!dvComposite)
+    m_dvGuiReuse.HdrDrawn();
 #endif
 
   glActiveTexture(GL_TEXTURE0);

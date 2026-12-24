@@ -230,6 +230,10 @@ public:
     m_hdrSkipped += skipped ? 1 : 0;
   }
 
+  //! ... the GUI was drawn over the picture in a frame (its FBO holds something: the whole quad, or
+  //! the rectangles of the tile mask); a frame whose FBO holds nothing draws nothing
+  void HdrDrawn() { ++m_hdrDrawn; }
+
   //! ... and the line of a span of it (empty where there were no frames)
   std::string HdrLine()
   {
@@ -237,13 +241,15 @@ public:
       return std::string();
     std::string s = "HDR GUI: last span: " + std::to_string(m_hdrFrames) +
                     " frames with the GUI composited over the picture, the GUI pass of " +
-                    std::to_string(m_hdrSkipped) + " of them left out (video/dvguireuse)";
+                    std::to_string(m_hdrSkipped) + " of them left out (video/dvguireuse), " +
+                    "the GUI drawn over the picture in " + std::to_string(m_hdrDrawn) +
+                    " of them (where it holds something)";
     if (m_hdrScissored)
       s += "; " + std::to_string(m_hdrScissored) + " composites drawn under " +
            std::to_string(m_hdrRects) +
            " scissor rectangles of the tile mask of the GUI (the same quad, only where the GUI "
            "reaches; video/dvguiscissor)";
-    m_hdrFrames = m_hdrSkipped = m_hdrScissored = m_hdrRects = 0;
+    m_hdrFrames = m_hdrSkipped = m_hdrScissored = m_hdrRects = m_hdrDrawn = 0;
     return s;
   }
 
@@ -276,7 +282,7 @@ public:
   void Restart()
   {
     m_told = false;
-    m_hdrFrames = m_hdrSkipped = m_hdrScissored = m_hdrRects = 0;
+    m_hdrFrames = m_hdrSkipped = m_hdrScissored = m_hdrRects = m_hdrDrawn = 0;
   }
 
 private:
@@ -288,6 +294,7 @@ private:
   unsigned int m_hdrSkipped = 0;
   unsigned int m_hdrScissored = 0;
   unsigned int m_hdrRects = 0;
+  unsigned int m_hdrDrawn = 0;
 };
 
 } // namespace GBM
