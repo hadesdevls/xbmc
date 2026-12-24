@@ -1,0 +1,40 @@
+# The translations of Kodi's core strings that LibreELEC Hades brings for this language, used only where the language
+# add-on has none made from the English of this build (system/language-overlay/README.txt)
+msgid ""
+msgstr ""
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Language: pl_pl\n"
+
+msgctxt "#19196"
+msgid "PVR client specific actions"
+msgstr "Czynności specyficzne dla klienta telewizji"
+
+msgctxt "#19280"
+msgid "Client specific settings"
+msgstr "Ustawienia specyficzne dla klienta"
+
+msgctxt "#19347"
+msgid "None of the active PVR clients provide client-specific settings."
+msgstr "Żaden z aktywnych klientów telewizji nie udostępnia ustawień specyficznych dla klienta."
+
+msgctxt "#34008"
+msgid "When you need to enter some text, Kodi virtual keyboard will show up instead of the built-in tvOS keyboard"
+msgstr "Gdy zajdzie potrzeba wprowadzenia tekstu, zamiast wbudowanej klawiatury tvOS pojawi się wirtualna klawiatura Kodi"
+
+msgctxt "#35217"
+msgid "The savestate can only be loaded with \"{0:s}\". Erase savestate and continue?"
+msgstr "Stan zapisu można wczytać tylko za pomocą „{0:s}”. Usunąć stan zapisu i kontynuować?"
+
+msgctxt "#35218"
+msgid "Erase savestate"
+msgstr "Usuń stan zapisu"
+
+msgctxt "#36252"
+msgid "This option will bring you to any specific settings for your PVR backend, if supported by the PVR add-on and backend."
+msgstr "Ta opcja przeniesie Cię do ustawień specyficznych dla serwera telewizji, jeśli obsługuje je dodatek telewizji i serwer."
+
+msgctxt "#40205"
+msgid "Select scanner action for video extras in \"extras\" folder.[CR][Enabled] Scan video extras like regular videos.[CR][Disabled] Add video extras to library for associated video."
+msgstr "Wybierz działanie skanera dla dodatków wideo znajdujących się w folderze „extras”.[CR][Aktywne] Skanuj dodatki wideo jak zwykłe wideo.[CR][Nieaktywne] Dodawaj dodatki wideo do biblioteki, przypisując je do powiązanego filmu."
