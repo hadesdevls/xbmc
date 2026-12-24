@@ -124,6 +124,17 @@ struct Nav
     dll.dvdnav_still_skip(nav);
     dll.dvdnav_wait_skip(nav);
   }
+
+  //! To a part of the title that plays (0 its start, 1 its end), by its blocks
+  bool Seek(double part)
+  {
+    uint32_t pos = 0;
+    uint32_t len = 0;
+    if (dll.dvdnav_get_position(nav, &pos, &len) != DVDNAV_STATUS_OK || len == 0)
+      return false;
+    return dll.dvdnav_sector_search(nav, static_cast<int64_t>(static_cast<double>(len) * part),
+                                    SEEK_SET) == DVDNAV_STATUS_OK;
+  }
 };
 } // namespace
 
@@ -248,14 +259,22 @@ void CDiscSoftTelecineScan::Run(const CFileItem& item,
     films += state == CScanResults::State::FILM;
     if (results.Stopped())
       break; // (the player is gone: what was read of this title is not told, nor logged)
-    CLog::Log(
-        LOGDEBUG,
-        "CDiscSoftTelecineScan: title {} ({:.0f} s): {} after {} pictures, {} bytes of video{}",
-        title.second, static_cast<double>(title.first) / 90000.0,
-        state == CScanResults::State::FILM       ? "soft telecine"
-        : state == CScanResults::State::NOT_FILM ? "not soft telecine"
-                                                 : "not told",
-        r.pictures, r.videoBytes, r.outOfBudget ? " (a limit was reached)" : "");
+    std::string points;
+    for (const auto point : r.points)
+      points += point == CSoftTelecineDetector::Verdict::FILM       ? " film"
+                : point == CSoftTelecineDetector::Verdict::NOT_FILM ? " not-film"
+                                                                    : " not-told";
+    CLog::Log(LOGDEBUG,
+              "CDiscSoftTelecineScan: title {} ({:.0f} s): {} (its start: {} after {} pictures; "
+              "points further on:{}), {} bytes of video{}",
+              title.second, static_cast<double>(title.first) / 90000.0,
+              state == CScanResults::State::FILM       ? "soft telecine"
+              : state == CScanResults::State::NOT_FILM ? "not soft telecine"
+                                                       : "not told",
+              r.start == CSoftTelecineDetector::Verdict::FILM       ? "film"
+              : r.start == CSoftTelecineDetector::Verdict::NOT_FILM ? "not film"
+                                                                    : "not told",
+              r.pictures, points, r.videoBytes, r.outOfBudget ? " (a limit was reached)" : "");
     results.Set(title.second, state);
   }
   if (!results.Stopped())
