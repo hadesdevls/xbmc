@@ -319,7 +319,6 @@ bool CDVDInputStreamBluray::Open()
   m_clipSpans.Clear();
   m_navAnchor.reset();
   m_navKept.reset();
-  m_navOverlayOffset = 0;
   m_connections.clear();
   m_connectionsPlaylist = UINT32_MAX;
 
@@ -533,7 +532,6 @@ void CDVDInputStreamBluray::Close()
     m_connections.clear();
     m_connectionsPlaylist = UINT32_MAX;
   }
-  m_navOverlayOffset = 0;
 
 #if defined(HAS_UDFREAD)
   // Released last, as the files opened from the volume are closed above
@@ -1075,8 +1073,6 @@ void CDVDInputStreamBluray::NavPlayItem(uint32_t item)
   {
     // the bytes of this read are the first of the play item kept (counted after the event)
     m_clipSpans.Begin(m_readPos, m_navKept);
-    m_navOverlayOffset =
-        static_cast<int64_t>(m_navKept->startTime) - static_cast<int64_t>(m_navKept->inTime);
     m_navKept.reset();
     return;
   }
@@ -1084,7 +1080,6 @@ void CDVDInputStreamBluray::NavPlayItem(uint32_t item)
   // one a seek landed in): its packets keep the clock of its clip, as before, and the timeline of
   // the joins after it is on that clock
   m_clipSpans.Begin(m_readPos, std::nullopt);
-  m_navOverlayOffset = 0;
   if (m_titleInfo && item < m_titleInfo->clip_count)
     m_navAnchor = KODI::BLURAYTIMELINE::ClipTime{m_titleInfo->clips[item].in_time,
                                                  m_titleInfo->clips[item].start_time};
@@ -1097,7 +1092,6 @@ void CDVDInputStreamBluray::NavRestart()
   std::unique_lock lock(m_navTimelineLock);
   m_clipSpans.Clear();
   m_navKept.reset();
-  m_navOverlayOffset = 0;
   const uint32_t item = m_playItem;
   if (m_titleInfo && item < m_titleInfo->clip_count)
     m_navAnchor = KODI::BLURAYTIMELINE::ClipTime{m_titleInfo->clips[item].in_time,
@@ -1380,10 +1374,13 @@ void CDVDInputStreamBluray::OverlayCallback(const BD_OVERLAY * const ov)
     plane.o.push_back(overlay);
   }
 
-  // Hades: a time of the disc's graphics is on the clock of the clip being read: on the timeline,
-  // where a seamless join kept the streams, as the packets of that clip are (KeepStreamsAtJoin())
+  // (Hades: no time of these is on the clock of a clip, so a seamless join that keeps the streams
+  // moves none (KeepStreamsAtJoin()). libbluray flushes its menus (IG) with no time (-1: its
+  // graphics controller, _render_page() and _render_effect()); its only flushes with a time are
+  // those of the subtitles it draws itself (PG and text subtitles), which it draws only with
+  // BLURAY_PLAYER_SETTING_DECODE_PG, which Kodi never sets: Kodi decodes the subtitles itself.)
   if (ov->cmd == BD_OVERLAY_FLUSH)
-    OverlayFlush(ov->pts >= 0 ? ov->pts + m_navOverlayOffset.load() : ov->pts);
+    OverlayFlush(ov->pts);
 #endif
 }
 
