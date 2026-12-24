@@ -25,10 +25,15 @@ void InfoSingle::Initialize(CGUIInfoManager* infoMgr)
 
 void InfoSingle::Update(int contextWindow, const CGUIListItem* item)
 {
+  m_value = InfoSingle::Evaluate(contextWindow, item);
+}
+
+bool InfoSingle::Evaluate(int contextWindow, const CGUIListItem* item) const
+{
   // use propagated context in case this info has the default context (i.e. if not tied to a specific window)
   // its value might depend on the context in which the evaluation was called
   int context = m_context == DEFAULT_CONTEXT ? contextWindow : m_context;
-  m_value = m_infoMgr->GetBool(m_condition, context, item);
+  return m_infoMgr->GetBool(m_condition, context, item);
 }
 
 void InfoExpression::Initialize(CGUIInfoManager* infoMgr)
@@ -47,6 +52,13 @@ void InfoExpression::Update(int contextWindow, const CGUIListItem* item)
   // its value might depend on the context in which the evaluation was called
   int context = m_context == DEFAULT_CONTEXT ? contextWindow : m_context;
   m_value = m_expression_tree->Evaluate(context, item);
+}
+
+bool InfoExpression::Evaluate(int contextWindow, const CGUIListItem* item) const
+{
+  // Hades: for another thread: the tree as parsed, which the application's thread does not reorder
+  int context = m_context == DEFAULT_CONTEXT ? contextWindow : m_context;
+  return m_expression_tree->EvaluateAsParsed(context, item);
 }
 
 /* Expressions are rewritten at parse time into a form which favours the
@@ -69,6 +81,12 @@ void InfoExpression::Update(int contextWindow, const CGUIListItem* item)
 
 bool InfoExpression::InfoLeaf::Evaluate(int contextWindow, const CGUIListItem* item)
 {
+  return m_invert ^ m_info->Get(contextWindow, item);
+}
+
+bool InfoExpression::InfoLeaf::EvaluateAsParsed(int contextWindow, const CGUIListItem* item) const
+{
+  // (on another thread, Get() changes nothing: it evaluates)
   return m_invert ^ m_info->Get(contextWindow, item);
 }
 
@@ -113,6 +131,26 @@ bool InfoExpression::InfoAssociativeGroup::Evaluate(int contextWindow, const CGU
     }
   }
   return use_and ^ result;
+}
+
+bool InfoExpression::InfoAssociativeGroup::EvaluateAsParsed(int contextWindow,
+                                                            const CGUIListItem* item) const
+{
+  // as Evaluate(), without moving the child that decides to the front
+  const bool use_and = (m_type == NODE_AND);
+  for (const auto& child : m_parsed)
+  {
+    if (use_and ^ child->EvaluateAsParsed(contextWindow, item))
+      return !use_and;
+  }
+  return use_and;
+}
+
+void InfoExpression::InfoAssociativeGroup::Seal()
+{
+  m_parsed.assign(m_children.begin(), m_children.end());
+  for (const auto& child : m_parsed)
+    child->Seal();
 }
 
 /* Expressions are parsed using the shunting-yard algorithm. Binary operators
@@ -304,5 +342,8 @@ bool InfoExpression::Parse(const std::string &expression)
     OperatorPop(operator_stack, invert, nodes);
 
   m_expression_tree = nodes.top();
+  // Hades: the order that another thread evaluates it in; CGUIInfoManager::Register() parses it
+  // before it gives it to any thread
+  m_expression_tree->Seal();
   return true;
 }
