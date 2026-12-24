@@ -4402,14 +4402,17 @@ bool CWinSystemGbm::TakeVideoAtOwnRate(float fps,
   // VRR did not come on in the first second of this video (JudgeVrrStart()): its mode is chosen as
   // without the setting, until its playback ends
   bool refused = false;
+  bool heldForModeSet = false;
   bool tellRefused = false;
   {
     std::unique_lock lock(m_vrrLock);
     refused = m_vrrRefused;
-    if (refused)
+    heldForModeSet = m_vrrHeldForModeSet;
+    if (refused || heldForModeSet)
     {
       m_vrrWanted = {};
-      const std::string key = StringUtils::Format("refused|{:.3f}", fps);
+      const std::string key =
+          StringUtils::Format("{}|{:.3f}", refused ? "refused" : "modeset", fps);
       tellRefused = key != m_vrrToldKey;
       m_vrrToldKey = key;
     }
@@ -4424,6 +4427,18 @@ bool CWinSystemGbm::TakeVideoAtOwnRate(float fps,
                 fps,
                 automatic ? "plays in the mode that Kodi chose"
                           : "changes the mode as Kodi chooses it without VRR");
+    return false;
+  }
+  // (Hades: the video was refused only because the mode of the menus had HDMI VRR off: it keeps the
+  // mode it got, one change of mode, until its playback ends; VRR_VIDEO::RefusedForModeSetOnly())
+  if (heldForModeSet)
+  {
+    if (tellRefused)
+      CLog::Log(LOGINFO,
+                "VRR video: {:.3f} fps keeps the mode it got for this video: the mode of the menus "
+                "had HDMI VRR off when it started, and going back to it now would be a second "
+                "change of mode; the next video goes with VRR",
+                fps);
     return false;
   }
   q.fps = fps;
@@ -4506,12 +4521,23 @@ bool CWinSystemGbm::TakeVideoAtOwnRate(float fps,
   const std::string key = StringUtils::Format(
       "{:.3f}|{}|{}|{:.3f}|{}", fps, v.use, v.why ? v.why : "", v.rate, static_cast<int>(v.pacing));
   bool tell = false;
+  // (refused only for the mode of the menus set with HDMI VRR off: the rest of this video keeps the
+  // mode that Kodi chooses now; only "Always", which asks before Kodi's choice)
+  const bool holdForModeSet = !v.use && !automatic && RefusedForModeSetOnly(q);
   {
     std::unique_lock lock(m_vrrLock);
     m_vrrWanted = {};
     if (v.use)
-      m_vrrWanted = {true,      v.rate,        fps, v.multiple,
-                     v.pacing,  v.mediaTarget, static_cast<double>(q.guiRefresh)};
+      m_vrrWanted = {true,
+                     v.rate,
+                     fps,
+                     v.multiple,
+                     v.pacing,
+                     v.mediaTarget,
+                     static_cast<double>(q.guiRefresh),
+                     q.vrrMin};
+    if (holdForModeSet)
+      m_vrrHeldForModeSet = true;
     tell = key != m_vrrToldKey;
     m_vrrToldKey = key;
   }
@@ -4561,6 +4587,8 @@ void CWinSystemGbm::EndVideoAtOwnRate()
   std::unique_lock lock(m_vrrLock);
   m_vrrWanted = {};
   m_vrrToldKey.clear();
+  m_vrrHeldForModeSet = false;
+  m_vrrHeldSawVideo = false;
   // (a refusal holds for the video that had it, until no video is on its way to the screen
   // (PaceVrrVideo()): a full screen left and taken again while it plays does not try VRR, and
   // change the mode, again)
@@ -4732,6 +4760,15 @@ std::optional<int64_t> CWinSystemGbm::PaceVrrVideo()
       m_vrrRefused = false;
       m_vrrApplied = static_cast<int>(Applied::NONE);
       m_vrrRefusedFps = 0.0;
+    }
+    // (the hold for the mode set ends with its video: once it has been on its way to the screen and
+    // then gone for 3 s; a stream that takes long to bring its first picture keeps it)
+    if (m_vrrHeldForModeSet && videoRendering)
+      m_vrrHeldSawVideo = true;
+    if (m_vrrHeldForModeSet && m_vrrHeldSawVideo && videoGone)
+    {
+      m_vrrHeldForModeSet = false;
+      m_vrrHeldSawVideo = false;
     }
     wanted = m_vrrWanted;
   }

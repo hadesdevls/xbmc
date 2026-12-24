@@ -418,6 +418,23 @@ inline Verdict Decide(const Query& q)
 }
 
 /*!
+ * \brief Whether a refusal holds for the rest of the video: it was refused only because the mode of
+ *        the menus was set with HDMI VRR off (Query::hdmiVrrOffInMode). The change of mode of that
+ *        video allows VRR again, and Kodi asks again once its first picture comes
+ *        (CRenderManager::GetResolution()): taken then, the video went back to the mode of the menus,
+ *        a second change of mode (the LG C5 with "Always", 2026-11-19 02:50:09: 3840x2160 at 23.976
+ *        Hz, then at 120 Hz). The video keeps the mode it got; the next one goes with VRR.
+ */
+inline bool RefusedForModeSetOnly(const Query& q)
+{
+  if (!q.hdmiVrrOffInMode)
+    return false;
+  Query without = q;
+  without.hdmiVrrOffInMode = false;
+  return Decide(without).use;
+}
+
+/*!
  * \brief The times of the flips: slot n at first + n periods, in ns of one clock, with no error that
  *        grows with n
  */
