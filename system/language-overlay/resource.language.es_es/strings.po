@@ -3084,6 +3084,246 @@ msgctxt "#67011"
 msgid "Remove this key? Nobody gets in with it any more, and nothing else changes."
 msgstr "¿Quitar esta llave? Ya no entrará nadie con ella, y no cambia nada más."
 
+msgctxt "#67040"
+msgid "Calibrate with a colour meter"
+msgstr "Calibrar con un medidor de color"
+
+msgctxt "#67041"
+msgid "A colour meter is a small USB device that looks at the screen and reads its light. With one plugged in, Hades shows some colours, reads what the display really gives and corrects the rest, step by step and in plain words. Nothing changes until you keep the result, and one button puts back what there was. Without a meter it says which ones work."
+msgstr "Un medidor de color es un aparato pequeño, por USB, que mira la pantalla y lee su luz. Con uno enchufado, Hades enseña unos colores, lee lo que la pantalla da de verdad y corrige lo que falta, paso a paso y con palabras sencillas. No cambia nada hasta que guardes el resultado, y un botón devuelve lo que había. Sin medidor, dice cuáles valen."
+
+msgctxt "#67042"
+msgid "The meter reads what this display really shows, and Hades corrects the rest. Nothing changes until you keep the result, and one button puts back what there was."
+msgstr "El medidor lee lo que esta pantalla enseña de verdad, y Hades corrige lo que falta. No cambia nada hasta que guardes el resultado, y un botón devuelve lo que había."
+
+msgctxt "#67043"
+msgid "Meter: {0:s}"
+msgstr "Medidor: {0:s}"
+
+msgctxt "#67044"
+msgid "No colour meter is plugged in. It is a small USB device that reads the light of a screen. These work: {0:s}. Plug one in and this goes on by itself."
+msgstr "No hay ningún medidor de color enchufado. Es un aparato pequeño, por USB, que lee la luz de una pantalla. Valen estos: {0:s}. Enchufa uno y esto sigue solo."
+
+msgctxt "#67045"
+msgid "It corrects SDR, and the HDR and Dolby Vision that Hades adapts to this display. Native Dolby Vision stays as it is: there the TV makes the picture."
+msgstr "Corrige el SDR, y el HDR y el Dolby Vision que Hades adapta a esta pantalla. El Dolby Vision nativo se queda como está: ahí la imagen la hace la tele."
+
+msgctxt "#67046"
+msgid "Put back what there was ({0:s})"
+msgstr "Volver a lo de antes ({0:s})"
+
+msgctxt "#67047"
+msgid "Something is playing, and it has to stop while the display is measured. You can go on with it afterwards. Stop it?"
+msgstr "Se está reproduciendo algo, y tiene que parar mientras se mide la pantalla. Después puedes seguir viéndolo. ¿Lo paro?"
+
+msgctxt "#67048"
+msgid "This meter needs some codes"
+msgstr "Este medidor necesita unos códigos"
+
+msgctxt "#67049"
+msgid "They come with ArgyllCMS, a free program. Shall I bring them from Debian, which publishes it? It is a download of 7 MB, only this once, and only the codes are kept."
+msgstr "Vienen con ArgyllCMS, un programa libre. ¿Los traigo de Debian, que lo publica? Es una descarga de 7 MB, solo esta vez, y solo se guardan los códigos."
+
+msgctxt "#67050"
+msgid "Without the internet, that same file can be given to Hades from its page in a browser."
+msgstr "Sin internet, ese mismo archivo se le puede dar a Hades desde su página en un navegador."
+
+msgctxt "#67051"
+msgid "Bringing the codes…"
+msgstr "Trayendo los códigos…"
+
+msgctxt "#67052"
+msgid "One moment…"
+msgstr "Un momento…"
+
+msgctxt "#67053"
+msgid "Cover the meter"
+msgstr "Tapa el medidor"
+
+msgctxt "#67054"
+msgid "This meter reads its own dark first. Put its cap on, or lay it face down on a table, and go on."
+msgstr "Este medidor lee primero su propia oscuridad. Ponle la tapa, o déjalo boca abajo sobre una mesa, y sigue."
+
+msgctxt "#67055"
+msgid "Put the meter on the square"
+msgstr "Pon el medidor sobre el cuadrado"
+
+msgctxt "#67056"
+msgid "Hang it over the top of the screen, with its lens flat against the grey square, and leave it still. With a projector, stand it facing the square. Turn the lights down."
+msgstr "Cuélgalo por encima de la pantalla, con la lente plana contra el cuadrado gris, y déjalo quieto. Con un proyector, colócalo mirando al cuadrado. Baja las luces."
+
+msgctxt "#67057"
+msgid "It reads {0:s} cd/m²"
+msgstr "Lee {0:s} cd/m²"
+
+msgctxt "#67058"
+msgid "Its readings agree: you can go on."
+msgstr "Sus lecturas coinciden: puedes seguir."
+
+msgctxt "#67059"
+msgid "Waiting for its readings to agree…"
+msgstr "Esperando a que sus lecturas coincidan…"
+
+msgctxt "#67060"
+msgid "Check the meter"
+msgstr "Comprobar el medidor"
+
+msgctxt "#67061"
+msgid "Measuring. There are only colours on the screen now; any button makes a pause."
+msgstr "Midiendo. Ahora en la pantalla solo hay colores; cualquier botón hace una pausa."
+
+msgctxt "#67062"
+msgid "The meter reads this display well"
+msgstr "El medidor lee bien esta pantalla"
+
+msgctxt "#67063"
+msgid "Its readings repeat to within {0:s} %."
+msgstr "Sus lecturas se repiten con una diferencia de menos del {0:s} %."
+
+msgctxt "#67064"
+msgid "The room is dark enough."
+msgstr "La sala está bastante oscura."
+
+msgctxt "#67065"
+msgid "Some light of the room, or of the display itself, is in its black ({0:s} cd/m²). With less light in the room the dark tones come out better."
+msgstr "En su negro hay algo de luz de la sala, o de la propia pantalla ({0:s} cd/m²). Con menos luz en la sala, los tonos oscuros salen mejor."
+
+msgctxt "#67066"
+msgid "What kind of display is it?"
+msgstr "¿Qué tipo de pantalla es?"
+
+msgctxt "#67067"
+msgid "Each kind makes its light in its own way, and the meter reads better when it knows. It is on the box, or on the page of the shop."
+msgstr "Cada tipo hace la luz a su manera, y el medidor lee mejor si lo sabe. Lo pone en la caja, o en la página de la tienda."
+
+msgctxt "#67068"
+msgid "LED or LCD TV (the usual kind, neither QLED nor OLED)"
+msgstr "Tele LED o LCD (la habitual, ni QLED ni OLED)"
+
+msgctxt "#67069"
+msgid "Wide-colour LED or LCD (its box says wide colour, or DCI-P3)"
+msgstr "LED o LCD de gama amplia (su caja dice gama de color amplia, wide colour o DCI-P3)"
+
+msgctxt "#67070"
+msgid "QLED or quantum dots (QNED, ULED, NanoCell)"
+msgstr "QLED o puntos cuánticos (QNED, ULED, NanoCell)"
+
+msgctxt "#67071"
+msgid "Wide-colour monitor (its box says GB-LED)"
+msgstr "Monitor de gama amplia (su caja dice GB-LED)"
+
+msgctxt "#67072"
+msgid "Older LCD with a lamp (CCFL)"
+msgstr "LCD antigua con lámpara (CCFL)"
+
+msgctxt "#67073"
+msgid "Mini-LED (Neo QLED, QD-Mini LED)"
+msgstr "Mini-LED (Neo QLED, QD-Mini LED)"
+
+msgctxt "#67074"
+msgid "OLED (LG, Sony, Panasonic, Philips)"
+msgstr "OLED (LG, Sony, Panasonic, Philips)"
+
+msgctxt "#67075"
+msgid "QD-OLED (Samsung, Sony, and many monitors)"
+msgstr "QD-OLED (Samsung, Sony y muchos monitores)"
+
+msgctxt "#67076"
+msgid "Laser of three colours (projector or TV: RGB, Triple Laser)"
+msgstr "Láser de tres colores (proyector o tele: RGB, Triple Laser)"
+
+msgctxt "#67077"
+msgid "Laser and phosphor projector (the usual laser, a blue one)"
+msgstr "Proyector láser con fósforo (el láser habitual, azul)"
+
+msgctxt "#67078"
+msgid "Projector with a lamp or LEDs"
+msgstr "Proyector con lámpara o LED"
+
+msgctxt "#67079"
+msgid "I do not know"
+msgstr "No lo sé"
+
+msgctxt "#67080"
+msgid "It goes on just the same. The colours may come out a little less exact."
+msgstr "Se sigue igual. Puede que los colores salgan un poco menos exactos."
+
+msgctxt "#67081"
+msgid "Your own file"
+msgstr "Tu propio archivo"
+
+msgctxt "#67082"
+msgid "What shall we measure?"
+msgstr "¿Qué medimos?"
+
+msgctxt "#67083"
+msgid "Most of TV, and films in HD."
+msgstr "Casi toda la televisión, y las películas en HD."
+
+msgctxt "#67084"
+msgid "HDR10, HLG and Dolby Vision, where Hades adapts them to this display."
+msgstr "HDR10, HLG y Dolby Vision, cuando Hades los adapta a esta pantalla."
+
+msgctxt "#67085"
+msgid "With your settings SDR goes out inside HDR, so it is corrected with HDR."
+msgstr "Con tus ajustes el SDR sale dentro de HDR, así que se corrige con el HDR."
+
+msgctxt "#67086"
+msgid "Now this display does not say that it takes HDR. On many TVs it is turned on in the settings of its HDMI input."
+msgstr "Ahora mismo esta pantalla no dice que admita HDR. En muchas teles se activa en los ajustes de su entrada HDMI."
+
+msgctxt "#67087"
+msgid "With this graphics card the picture goes out in a way that cannot be corrected."
+msgstr "Con esta tarjeta gráfica la imagen sale de una forma que no se puede corregir."
+
+msgctxt "#67088"
+msgid "The TV's own picture mode"
+msgstr "El modo de imagen de la tele"
+
+msgctxt "#67089"
+msgid "Choose in the TV the picture mode that you watch films with, usually Cinema or Filmmaker, and turn off what changes the brightness by itself. The correction is made for that mode: if you change it, measure again."
+msgstr "Elige en la tele el modo de imagen con el que ves las películas, normalmente Cine o Filmmaker, y apaga lo que cambie el brillo por su cuenta. La corrección se hace para ese modo: si lo cambias, mide otra vez."
+
+msgctxt "#67090"
+msgid "How much?"
+msgstr "¿Cuánto?"
+
+msgctxt "#67091"
+msgid "About {0:s} min."
+msgstr "Unos {0:s} min."
+
+msgctxt "#67092"
+msgid "Only measure"
+msgstr "Solo medir"
+
+msgctxt "#67093"
+msgid "Writes down the real brightness, black and colours of your display. It corrects nothing."
+msgstr "Apunta el brillo, el negro y los colores de verdad de tu pantalla. No corrige nada."
+
+msgctxt "#67094"
+msgid "Measure and correct the greys"
+msgstr "Medir y corregir los grises"
+
+msgctxt "#67095"
+msgid "Whites and greys lose their tint, and shadows and lights go where they should."
+msgstr "Los blancos y los grises pierden su tinte, y las sombras y las luces van a su sitio."
+
+msgctxt "#67096"
+msgid "All of it"
+msgstr "Todo"
+
+msgctxt "#67097"
+msgid "The greys, and the colours too."
+msgstr "Los grises, y también los colores."
+
+msgctxt "#67098"
+msgid "Colours that are measured"
+msgstr "Colores que se miden"
+
+msgctxt "#67099"
+msgid "Size of the square"
+msgstr "Tamaño del cuadrado"
+
 msgctxt "#67100"
 msgid "Dolby Vision for 3D films shown in 2D"
 msgstr "Dolby Vision para películas 3D vistas en 2D"
@@ -3119,6 +3359,206 @@ msgstr "\"Dolby Vision para películas 3D vistas en 2D\" está apagado"
 msgctxt "#67108"
 msgid "this part of the file has no Dolby Vision data"
 msgstr "esta parte del archivo no tiene datos de Dolby Vision"
+
+msgctxt "#67150"
+msgid "Ready to measure"
+msgstr "Todo listo para medir"
+
+msgctxt "#67151"
+msgid "There will be only colours on the screen. Leave the meter where it is and the room dark. Any button makes a pause, and nothing changes until you keep the result."
+msgstr "En la pantalla solo habrá colores. Deja el medidor donde está y la sala a oscuras. Cualquier botón hace una pausa, y no cambia nada hasta que guardes el resultado."
+
+msgctxt "#67152"
+msgid "Paused"
+msgstr "En pausa"
+
+msgctxt "#67153"
+msgid "About {0:s} min left. Nothing has changed."
+msgstr "Quedan unos {0:s} min. No ha cambiado nada."
+
+msgctxt "#67154"
+msgid "Nothing has changed."
+msgstr "No ha cambiado nada."
+
+msgctxt "#67155"
+msgid "Stop measuring"
+msgstr "Dejar de medir"
+
+msgctxt "#67156"
+msgid "Plug the meter in again"
+msgstr "Vuelve a enchufar el medidor"
+
+msgctxt "#67157"
+msgid "It goes on where it was: nothing of what was read is lost."
+msgstr "Se sigue donde estaba: no se pierde nada de lo leído."
+
+msgctxt "#67158"
+msgid "This is another meter. Plug in the one that it began with."
+msgstr "Este es otro medidor. Enchufa aquel con el que se empezó."
+
+msgctxt "#67159"
+msgid "It is better with the correction"
+msgstr "Es mejor con la corrección"
+
+msgctxt "#67160"
+msgid "This display was right already"
+msgstr "Esta pantalla ya estaba bien"
+
+msgctxt "#67161"
+msgid "No correction made it better, so there is none."
+msgstr "Ninguna corrección la mejoró, así que no hay ninguna."
+
+msgctxt "#67162"
+msgid "This is what your display gives"
+msgstr "Esto es lo que da tu pantalla"
+
+msgctxt "#67163"
+msgid "Colours: how far off they are"
+msgstr "Colores: cuánto se desvían"
+
+msgctxt "#67164"
+msgid "Greys: how far off they are"
+msgstr "Grises: cuánto se desvían"
+
+msgctxt "#67165"
+msgid "Around 1, the eye hardly sees the difference; the lower the better."
+msgstr "Alrededor de 1, el ojo casi no ve la diferencia; cuanto más bajo, mejor."
+
+msgctxt "#67166"
+msgid "Its brightest white"
+msgstr "Su blanco más brillante"
+
+msgctxt "#67167"
+msgid "See it, half and half"
+msgstr "Verlo, mitad y mitad"
+
+msgctxt "#67168"
+msgid "Leave it as it was"
+msgstr "Dejarlo como estaba"
+
+msgctxt "#67169"
+msgid "Save a report"
+msgstr "Guardar un informe"
+
+msgctxt "#67170"
+msgid "Saved as {0:s}, with the other files of calibration."
+msgstr "Guardado como {0:s}, con los demás archivos de calibración."
+
+msgctxt "#67171"
+msgid "Let Hades adapt HDR to this display"
+msgstr "Que Hades adapte el HDR a esta pantalla"
+
+msgctxt "#67172"
+msgid "With what was measured. Turned off, the display does it in its own way."
+msgstr "Con lo que se ha medido. Apagado, lo hace la pantalla a su manera."
+
+msgctxt "#67173"
+msgid "Left: as it was. Right: corrected."
+msgstr "Izquierda: como estaba. Derecha: corregido."
+
+msgctxt "#67174"
+msgid "Another colour"
+msgstr "Otro color"
+
+msgctxt "#67175"
+msgid "Saved"
+msgstr "Guardado"
+
+msgctxt "#67176"
+msgid "This display is corrected from now on, with the picture mode that it has. What you had set by hand for it waits, and comes back if you undo this."
+msgstr "Esta pantalla queda corregida desde ahora, con el modo de imagen que tiene puesto. Lo que tenías ajustado a mano para ella espera, y vuelve si deshaces esto."
+
+msgctxt "#67177"
+msgid "What your display gives is written down in Your display, by hand."
+msgstr "Lo que da tu pantalla queda apuntado en Tu pantalla, a mano."
+
+msgctxt "#67178"
+msgid "As it was before"
+msgstr "Como estaba antes"
+
+msgctxt "#67179"
+msgid "The picture is the one that there was before the calibration."
+msgstr "La imagen es la que había antes de calibrar."
+
+msgctxt "#67180"
+msgid "It stopped here"
+msgstr "Se ha parado aquí"
+
+msgctxt "#67181"
+msgid "The meter does not see the screen change. Look that its lens is against the square, with nothing in between."
+msgstr "El medidor no ve cambiar la pantalla. Mira que la lente esté contra el cuadrado, sin nada en medio."
+
+msgctxt "#67182"
+msgid "The readings of one same colour do not repeat. Leave the meter still, and turn off in the TV what changes the brightness by itself."
+msgstr "Las lecturas de un mismo color no se repiten. Deja quieto el medidor, y apaga en la tele lo que cambie el brillo por su cuenta."
+
+msgctxt "#67183"
+msgid "There is light where the screen is black. Turn the lights down, and put the meter flat against the screen."
+msgstr "Hay luz donde la pantalla está en negro. Baja las luces, y pon el medidor plano contra la pantalla."
+
+msgctxt "#67184"
+msgid "The light changed on the way: the meter moved, or the brightness of the display did. Put the meter back in its place and try again."
+msgstr "La luz cambió por el camino: se movió el medidor, o el brillo de la pantalla. Vuelve a poner el medidor en su sitio y prueba otra vez."
+
+msgctxt "#67185"
+msgid "The display changes the picture by itself. Turn off in the TV its dynamic contrast and its colour enhancers, and try again."
+msgstr "La pantalla cambia la imagen por su cuenta. Apaga en la tele el contraste dinámico y los realces de color, y prueba otra vez."
+
+msgctxt "#67186"
+msgid "The colours could not be shown on the screen. Try again; if it is the same, start the computer again."
+msgstr "No se han podido enseñar los colores en la pantalla. Prueba otra vez; si sigue igual, reinicia el PC."
+
+msgctxt "#67187"
+msgid "The meter does not answer. Unplug it, plug it in again and try once more, in another USB port if you can."
+msgstr "El medidor no contesta. Desenchúfalo, vuelve a enchufarlo y prueba otra vez, en otro puerto USB si puedes."
+
+msgctxt "#67188"
+msgid "Hades does not know the code that this meter asks for. Any other of the meters that it knows will do, and nothing of your display has changed."
+msgstr "Hades no conoce el código que pide este medidor. Sirve cualquier otro de los medidores que conoce, y en tu pantalla no ha cambiado nada."
+
+msgctxt "#67189"
+msgid "Some light still gets to the lens. Cover it whole and try again."
+msgstr "A la lente todavía le llega algo de luz. Tápala entera y prueba otra vez."
+
+msgctxt "#67190"
+msgid "The white cover of the meter is over its lens. Turn it aside and try again."
+msgstr "La tapa blanca del medidor está sobre la lente. Gírala hacia un lado y prueba otra vez."
+
+msgctxt "#67191"
+msgid "There is more light than this meter can read. Lower the brightness of the display, or choose a smaller square in Advanced."
+msgstr "Hay más luz de la que este medidor puede leer. Baja el brillo de la pantalla, o elige un cuadrado más pequeño en Avanzado."
+
+msgctxt "#67192"
+msgid "That file does not go with this meter. Choose another one, or the kind of your display."
+msgstr "Ese archivo no va con este medidor. Elige otro, o el tipo de tu pantalla."
+
+msgctxt "#67193"
+msgid "It could not be written. The picture is still the one that there was. Look that there is free space, and try again."
+msgstr "No se ha podido guardar. La imagen sigue siendo la que había. Mira que quede sitio libre, y prueba otra vez."
+
+msgctxt "#67194"
+msgid "The file could not be brought. Look that there is internet and try again, or give it to Hades from its page in a browser."
+msgstr "No se ha podido traer el archivo. Mira que haya internet y prueba otra vez, o dáselo a Hades desde su página en un navegador."
+
+msgctxt "#67195"
+msgid "What came is not the file that it should be, so nothing of it was used. Try again later."
+msgstr "Lo que ha llegado no es el archivo que debería ser, así que no se ha usado nada. Prueba más tarde."
+
+msgctxt "#67196"
+msgid "Calibrate your display with it in {0:s}"
+msgstr "Calibra tu pantalla con él en {0:s}"
+
+msgctxt "#67197"
+msgid "Remove the codes of the meters"
+msgstr "Quitar los códigos de los medidores"
+
+msgctxt "#67198"
+msgid "They are only on this computer, and can be brought again."
+msgstr "Solo están en este equipo, y se pueden volver a traer."
+
+msgctxt "#67199"
+msgid "It takes longer than others, and its brightness is a little less exact."
+msgstr "Tarda más que otros y su brillo es un poco menos exacto."
 
 msgctxt "#67200"
 msgid "Light"

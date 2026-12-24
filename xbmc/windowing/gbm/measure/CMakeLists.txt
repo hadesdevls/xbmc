@@ -1,6 +1,7 @@
 set(SOURCES Calibration.cpp
             DisplayModel.cpp
             Guide.cpp
+            GuideWords.cpp
             Kept.cpp
             MeterLink.cpp)
 
@@ -10,6 +11,7 @@ set(HEADERS Calibration.h
             Curve.h
             DisplayModel.h
             Guide.h
+            GuideWords.h
             Kept.h
             MeterLink.h)
 

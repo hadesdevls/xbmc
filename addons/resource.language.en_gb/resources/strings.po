@@ -34917,6 +34917,366 @@ msgctxt "#67011"
 msgid "Remove this key? Nobody gets in with it any more, and nothing else changes."
 msgstr ""
 
+#. Hades, the calibration with a colour meter: setting
+#: system/settings/settings.xml
+msgctxt "#67040"
+msgid "Calibrate with a colour meter"
+msgstr ""
+
+#. Hades, the calibration with a colour meter: help of 67040
+#: system/settings/settings.xml
+msgctxt "#67041"
+msgid "A colour meter is a small USB device that looks at the screen and reads its light. With one plugged in, Hades shows some colours, reads what the display really gives and corrects the rest, step by step and in plain words. Nothing changes until you keep the result, and one button puts back what there was. Without a meter it says which ones work."
+msgstr ""
+
+#. Hades, the calibration with a colour meter: the first screen of the guide
+#: xbmc/windowing/gbm/measure/GuideWords.cpp
+msgctxt "#67042"
+msgid "The meter reads what this display really shows, and Hades corrects the rest. Nothing changes until you keep the result, and one button puts back what there was."
+msgstr ""
+
+#. Hades, the calibration with a colour meter: {0:s}: the name of a colour meter
+#: xbmc/windowing/gbm/measure/GuideWords.cpp
+msgctxt "#67043"
+msgid "Meter: {0:s}"
+msgstr ""
+
+#. Hades, the calibration with a colour meter: the first screen of the guide, with no colour meter
+#: xbmc/windowing/gbm/measure/GuideWords.cpp
+msgctxt "#67044"
+msgid "No colour meter is plugged in. It is a small USB device that reads the light of a screen. These work: {0:s}. Plug one in and this goes on by itself."
+msgstr ""
+
+#. Hades, the calibration with a colour meter: the first screen of the guide
+#: xbmc/windowing/gbm/measure/GuideWords.cpp
+msgctxt "#67045"
+msgid "It corrects SDR, and the HDR and Dolby Vision that Hades adapts to this display. Native Dolby Vision stays as it is: there the TV makes the picture."
+msgstr ""
+
+#. Hades, the calibration with a colour meter: {0:s}: SDR or HDR, and a date
+#: xbmc/windowing/gbm/measure/GuideWords.cpp
+msgctxt "#67046"
+msgid "Put back what there was ({0:s})"
+msgstr ""
+
+#. Hades, the calibration with a colour meter: the guide, over what plays
+#: xbmc/windowing/gbm/measure/GuideWords.cpp
+msgctxt "#67047"
+msgid "Something is playing, and it has to stop while the display is measured. You can go on with it afterwards. Stop it?"
+msgstr ""
+
+#. Hades, the calibration with a colour meter: title
+#: xbmc/windowing/gbm/measure/GuideWords.cpp
+msgctxt "#67048"
+msgid "This meter needs some codes"
+msgstr ""
+
+#. Hades, the calibration with a colour meter: a colour meter that asks for a code before it reads
+#: xbmc/windowing/gbm/measure/GuideWords.cpp
+msgctxt "#67049"
+msgid "They come with ArgyllCMS, a free program. Shall I bring them from Debian, which publishes it? It is a download of 7 MB, only this once, and only the codes are kept."
+msgstr ""
+
+#. Hades, the calibration with a colour meter: the same
+#: xbmc/windowing/gbm/measure/GuideWords.cpp
+msgctxt "#67050"
+msgid "Without the internet, that same file can be given to Hades from its page in a browser."
+msgstr ""
+
+#. Hades, the calibration with a colour meter
+#: xbmc/windowing/gbm/measure/GuideWords.cpp
+msgctxt "#67051"
+msgid "Bringing the codes…"
+msgstr ""
+
+#. Hades, the calibration with a colour meter
+#: xbmc/windowing/gbm/measure/GuideWords.cpp
+msgctxt "#67052"
+msgid "One moment…"
+msgstr ""
+
+#. Hades, the calibration with a colour meter: title
+#: xbmc/windowing/gbm/measure/GuideWords.cpp
+msgctxt "#67053"
+msgid "Cover the meter"
+msgstr ""
+
+#. Hades, the calibration with a colour meter
+#: xbmc/windowing/gbm/measure/GuideWords.cpp
+msgctxt "#67054"
+msgid "This meter reads its own dark first. Put its cap on, or lay it face down on a table, and go on."
+msgstr ""
+
+#. Hades, the calibration with a colour meter: title
+#: xbmc/windowing/gbm/measure/GuideWords.cpp
+msgctxt "#67055"
+msgid "Put the meter on the square"
+msgstr ""
+
+#. Hades, the calibration with a colour meter
+#: xbmc/windowing/gbm/measure/GuideWords.cpp
+msgctxt "#67056"
+msgid "Hang it over the top of the screen, with its lens flat against the grey square, and leave it still. With a projector, stand it facing the square. Turn the lights down."
+msgstr ""
+
+#. Hades, the calibration with a colour meter: {0:s}: a number
+#: xbmc/windowing/gbm/measure/GuideWords.cpp
+msgctxt "#67057"
+msgid "It reads {0:s} cd/m²"
+msgstr ""
+
+#. Hades, the calibration with a colour meter
+#: xbmc/windowing/gbm/measure/GuideWords.cpp
+msgctxt "#67058"
+msgid "Its readings agree: you can go on."
+msgstr ""
+
+#. Hades, the calibration with a colour meter
+#: xbmc/windowing/gbm/measure/GuideWords.cpp
+msgctxt "#67059"
+msgid "Waiting for its readings to agree…"
+msgstr ""
+
+#. Hades, the calibration with a colour meter: a button
+#: xbmc/windowing/gbm/measure/GuideWords.cpp
+msgctxt "#67060"
+msgid "Check the meter"
+msgstr ""
+
+#. Hades, the calibration with a colour meter: on the page of a phone
+#: xbmc/windowing/gbm/measure/GuideWords.cpp
+msgctxt "#67061"
+msgid "Measuring. There are only colours on the screen now; any button makes a pause."
+msgstr ""
+
+#. Hades, the calibration with a colour meter: title
+#: xbmc/windowing/gbm/measure/GuideWords.cpp
+msgctxt "#67062"
+msgid "The meter reads this display well"
+msgstr ""
+
+#. Hades, the calibration with a colour meter: {0:s}: a number
+#: xbmc/windowing/gbm/measure/GuideWords.cpp
+msgctxt "#67063"
+msgid "Its readings repeat to within {0:s} %."
+msgstr ""
+
+#. Hades, the calibration with a colour meter
+#: xbmc/windowing/gbm/measure/GuideWords.cpp
+msgctxt "#67064"
+msgid "The room is dark enough."
+msgstr ""
+
+#. Hades, the calibration with a colour meter: {0:s}: a number
+#: xbmc/windowing/gbm/measure/GuideWords.cpp
+msgctxt "#67065"
+msgid "Some light of the room, or of the display itself, is in its black ({0:s} cd/m²). With less light in the room the dark tones come out better."
+msgstr ""
+
+#. Hades, the calibration with a colour meter: title
+#: xbmc/windowing/gbm/measure/GuideWords.cpp
+msgctxt "#67066"
+msgid "What kind of display is it?"
+msgstr ""
+
+#. Hades, the calibration with a colour meter
+#: xbmc/windowing/gbm/measure/GuideWords.cpp
+msgctxt "#67067"
+msgid "Each kind makes its light in its own way, and the meter reads better when it knows. It is on the box, or on the page of the shop."
+msgstr ""
+
+#. Hades, the calibration with a colour meter: a kind of display
+#: xbmc/windowing/gbm/measure/GuideWords.cpp
+msgctxt "#67068"
+msgid "LED or LCD TV (the usual kind, neither QLED nor OLED)"
+msgstr ""
+
+#. Hades, the calibration with a colour meter: a kind of display
+#: xbmc/windowing/gbm/measure/GuideWords.cpp
+msgctxt "#67069"
+msgid "Wide-colour LED or LCD (its box says wide colour, or DCI-P3)"
+msgstr ""
+
+#. Hades, the calibration with a colour meter: a kind of display
+#: xbmc/windowing/gbm/measure/GuideWords.cpp
+msgctxt "#67070"
+msgid "QLED or quantum dots (QNED, ULED, NanoCell)"
+msgstr ""
+
+#. Hades, the calibration with a colour meter: a kind of display
+#: xbmc/windowing/gbm/measure/GuideWords.cpp
+msgctxt "#67071"
+msgid "Wide-colour monitor (its box says GB-LED)"
+msgstr ""
+
+#. Hades, the calibration with a colour meter: a kind of display
+#: xbmc/windowing/gbm/measure/GuideWords.cpp
+msgctxt "#67072"
+msgid "Older LCD with a lamp (CCFL)"
+msgstr ""
+
+#. Hades, the calibration with a colour meter: a kind of display
+#: xbmc/windowing/gbm/measure/GuideWords.cpp
+msgctxt "#67073"
+msgid "Mini-LED (Neo QLED, QD-Mini LED)"
+msgstr ""
+
+#. Hades, the calibration with a colour meter: a kind of display
+#: xbmc/windowing/gbm/measure/GuideWords.cpp
+msgctxt "#67074"
+msgid "OLED (LG, Sony, Panasonic, Philips)"
+msgstr ""
+
+#. Hades, the calibration with a colour meter: a kind of display
+#: xbmc/windowing/gbm/measure/GuideWords.cpp
+msgctxt "#67075"
+msgid "QD-OLED (Samsung, Sony, and many monitors)"
+msgstr ""
+
+#. Hades, the calibration with a colour meter: a kind of display
+#: xbmc/windowing/gbm/measure/GuideWords.cpp
+msgctxt "#67076"
+msgid "Laser of three colours (projector or TV: RGB, Triple Laser)"
+msgstr ""
+
+#. Hades, the calibration with a colour meter: a kind of display
+#: xbmc/windowing/gbm/measure/GuideWords.cpp
+msgctxt "#67077"
+msgid "Laser and phosphor projector (the usual laser, a blue one)"
+msgstr ""
+
+#. Hades, the calibration with a colour meter: a kind of display
+#: xbmc/windowing/gbm/measure/GuideWords.cpp
+msgctxt "#67078"
+msgid "Projector with a lamp or LEDs"
+msgstr ""
+
+#. Hades, the calibration with a colour meter: a kind of display
+#: xbmc/windowing/gbm/measure/GuideWords.cpp
+msgctxt "#67079"
+msgid "I do not know"
+msgstr ""
+
+#. Hades, the calibration with a colour meter: of 67079
+#: xbmc/windowing/gbm/measure/GuideWords.cpp
+msgctxt "#67080"
+msgid "It goes on just the same. The colours may come out a little less exact."
+msgstr ""
+
+#. Hades, the calibration with a colour meter: of a file for a colour meter, .ccss or .ccmx
+#: xbmc/windowing/gbm/measure/GuideWords.cpp
+msgctxt "#67081"
+msgid "Your own file"
+msgstr ""
+
+#. Hades, the calibration with a colour meter: title and button
+#: xbmc/windowing/gbm/measure/GuideWords.cpp
+msgctxt "#67082"
+msgid "What shall we measure?"
+msgstr ""
+
+#. Hades, the calibration with a colour meter: of SDR
+#: xbmc/windowing/gbm/measure/GuideWords.cpp
+msgctxt "#67083"
+msgid "Most of TV, and films in HD."
+msgstr ""
+
+#. Hades, the calibration with a colour meter: of HDR
+#: xbmc/windowing/gbm/measure/GuideWords.cpp
+msgctxt "#67084"
+msgid "HDR10, HLG and Dolby Vision, where Hades adapts them to this display."
+msgstr ""
+
+#. Hades, the calibration with a colour meter: of SDR, where it cannot be measured
+#: xbmc/windowing/gbm/measure/GuideWords.cpp
+msgctxt "#67085"
+msgid "With your settings SDR goes out inside HDR, so it is corrected with HDR."
+msgstr ""
+
+#. Hades, the calibration with a colour meter: of HDR, where it cannot be measured
+#: xbmc/windowing/gbm/measure/GuideWords.cpp
+msgctxt "#67086"
+msgid "Now this display does not say that it takes HDR. On many TVs it is turned on in the settings of its HDMI input."
+msgstr ""
+
+#. Hades, the calibration with a colour meter: of SDR or HDR, where it cannot be measured
+#: xbmc/windowing/gbm/measure/GuideWords.cpp
+msgctxt "#67087"
+msgid "With this graphics card the picture goes out in a way that cannot be corrected."
+msgstr ""
+
+#. Hades, the calibration with a colour meter: title: the picture mode of the TV
+#: xbmc/windowing/gbm/measure/GuideWords.cpp
+msgctxt "#67088"
+msgid "The TV's own picture mode"
+msgstr ""
+
+#. Hades, the calibration with a colour meter
+#: xbmc/windowing/gbm/measure/GuideWords.cpp
+msgctxt "#67089"
+msgid "Choose in the TV the picture mode that you watch films with, usually Cinema or Filmmaker, and turn off what changes the brightness by itself. The correction is made for that mode: if you change it, measure again."
+msgstr ""
+
+#. Hades, the calibration with a colour meter: title
+#: xbmc/windowing/gbm/measure/GuideWords.cpp
+msgctxt "#67090"
+msgid "How much?"
+msgstr ""
+
+#. Hades, the calibration with a colour meter: {0:s}: minutes
+#: xbmc/windowing/gbm/measure/GuideWords.cpp
+msgctxt "#67091"
+msgid "About {0:s} min."
+msgstr ""
+
+#. Hades, the calibration with a colour meter
+#: xbmc/windowing/gbm/measure/GuideWords.cpp
+msgctxt "#67092"
+msgid "Only measure"
+msgstr ""
+
+#. Hades, the calibration with a colour meter: of 67092
+#: xbmc/windowing/gbm/measure/GuideWords.cpp
+msgctxt "#67093"
+msgid "Writes down the real brightness, black and colours of your display. It corrects nothing."
+msgstr ""
+
+#. Hades, the calibration with a colour meter
+#: xbmc/windowing/gbm/measure/GuideWords.cpp
+msgctxt "#67094"
+msgid "Measure and correct the greys"
+msgstr ""
+
+#. Hades, the calibration with a colour meter: of 67094
+#: xbmc/windowing/gbm/measure/GuideWords.cpp
+msgctxt "#67095"
+msgid "Whites and greys lose their tint, and shadows and lights go where they should."
+msgstr ""
+
+#. Hades, the calibration with a colour meter
+#: xbmc/windowing/gbm/measure/GuideWords.cpp
+msgctxt "#67096"
+msgid "All of it"
+msgstr ""
+
+#. Hades, the calibration with a colour meter: of 67096
+#: xbmc/windowing/gbm/measure/GuideWords.cpp
+msgctxt "#67097"
+msgid "The greys, and the colours too."
+msgstr ""
+
+#. Hades, the calibration with a colour meter: a setting of the guide
+#: xbmc/windowing/gbm/measure/GuideWords.cpp
+msgctxt "#67098"
+msgid "Colours that are measured"
+msgstr ""
+
+#. Hades, the calibration with a colour meter: a setting of the guide
+#: xbmc/windowing/gbm/measure/GuideWords.cpp
+msgctxt "#67099"
+msgid "Size of the square"
+msgstr ""
+
 #. Hades: label of setting "videoscreen.hadesdvprofile20"
 #: system/settings/settings.xml
 msgctxt "#67100"
@@ -34973,6 +35333,306 @@ msgstr ""
 #: addons/skin.estuary/xml/Variables.xml
 msgctxt "#67108"
 msgid "this part of the file has no Dolby Vision data"
+msgstr ""
+
+#. Hades, the calibration with a colour meter: title
+#: xbmc/windowing/gbm/measure/GuideWords.cpp
+msgctxt "#67150"
+msgid "Ready to measure"
+msgstr ""
+
+#. Hades, the calibration with a colour meter
+#: xbmc/windowing/gbm/measure/GuideWords.cpp
+msgctxt "#67151"
+msgid "There will be only colours on the screen. Leave the meter where it is and the room dark. Any button makes a pause, and nothing changes until you keep the result."
+msgstr ""
+
+#. Hades, the calibration with a colour meter: title
+#: xbmc/windowing/gbm/measure/GuideWords.cpp
+msgctxt "#67152"
+msgid "Paused"
+msgstr ""
+
+#. Hades, the calibration with a colour meter: {0:s}: minutes
+#: xbmc/windowing/gbm/measure/GuideWords.cpp
+msgctxt "#67153"
+msgid "About {0:s} min left. Nothing has changed."
+msgstr ""
+
+#. Hades, the calibration with a colour meter
+#: xbmc/windowing/gbm/measure/GuideWords.cpp
+msgctxt "#67154"
+msgid "Nothing has changed."
+msgstr ""
+
+#. Hades, the calibration with a colour meter: a button
+#: xbmc/windowing/gbm/measure/GuideWords.cpp
+msgctxt "#67155"
+msgid "Stop measuring"
+msgstr ""
+
+#. Hades, the calibration with a colour meter: title
+#: xbmc/windowing/gbm/measure/GuideWords.cpp
+msgctxt "#67156"
+msgid "Plug the meter in again"
+msgstr ""
+
+#. Hades, the calibration with a colour meter
+#: xbmc/windowing/gbm/measure/GuideWords.cpp
+msgctxt "#67157"
+msgid "It goes on where it was: nothing of what was read is lost."
+msgstr ""
+
+#. Hades, the calibration with a colour meter
+#: xbmc/windowing/gbm/measure/GuideWords.cpp
+msgctxt "#67158"
+msgid "This is another meter. Plug in the one that it began with."
+msgstr ""
+
+#. Hades, the calibration with a colour meter: title
+#: xbmc/windowing/gbm/measure/GuideWords.cpp
+msgctxt "#67159"
+msgid "It is better with the correction"
+msgstr ""
+
+#. Hades, the calibration with a colour meter: title
+#: xbmc/windowing/gbm/measure/GuideWords.cpp
+msgctxt "#67160"
+msgid "This display was right already"
+msgstr ""
+
+#. Hades, the calibration with a colour meter: of 67160
+#: xbmc/windowing/gbm/measure/GuideWords.cpp
+msgctxt "#67161"
+msgid "No correction made it better, so there is none."
+msgstr ""
+
+#. Hades, the calibration with a colour meter: title
+#: xbmc/windowing/gbm/measure/GuideWords.cpp
+msgctxt "#67162"
+msgid "This is what your display gives"
+msgstr ""
+
+#. Hades, the calibration with a colour meter: of a difference between colours
+#: xbmc/windowing/gbm/measure/GuideWords.cpp
+msgctxt "#67163"
+msgid "Colours: how far off they are"
+msgstr ""
+
+#. Hades, the calibration with a colour meter: of a difference between greys
+#: xbmc/windowing/gbm/measure/GuideWords.cpp
+msgctxt "#67164"
+msgid "Greys: how far off they are"
+msgstr ""
+
+#. Hades, the calibration with a colour meter: of 67163 and 67164
+#: xbmc/windowing/gbm/measure/GuideWords.cpp
+msgctxt "#67165"
+msgid "Around 1, the eye hardly sees the difference; the lower the better."
+msgstr ""
+
+#. Hades, the calibration with a colour meter: of a light, in cd/m²
+#: xbmc/windowing/gbm/measure/GuideWords.cpp
+msgctxt "#67166"
+msgid "Its brightest white"
+msgstr ""
+
+#. Hades, the calibration with a colour meter: a button
+#: xbmc/windowing/gbm/measure/GuideWords.cpp
+msgctxt "#67167"
+msgid "See it, half and half"
+msgstr ""
+
+#. Hades, the calibration with a colour meter: a button
+#: xbmc/windowing/gbm/measure/GuideWords.cpp
+msgctxt "#67168"
+msgid "Leave it as it was"
+msgstr ""
+
+#. Hades, the calibration with a colour meter: a button
+#: xbmc/windowing/gbm/measure/GuideWords.cpp
+msgctxt "#67169"
+msgid "Save a report"
+msgstr ""
+
+#. Hades, the calibration with a colour meter: {0:s}: a file
+#: xbmc/windowing/gbm/measure/GuideWords.cpp
+msgctxt "#67170"
+msgid "Saved as {0:s}, with the other files of calibration."
+msgstr ""
+
+#. Hades, the calibration with a colour meter: a setting of the guide
+#: xbmc/windowing/gbm/measure/GuideWords.cpp
+msgctxt "#67171"
+msgid "Let Hades adapt HDR to this display"
+msgstr ""
+
+#. Hades, the calibration with a colour meter: of 67171
+#: xbmc/windowing/gbm/measure/GuideWords.cpp
+msgctxt "#67172"
+msgid "With what was measured. Turned off, the display does it in its own way."
+msgstr ""
+
+#. Hades, the calibration with a colour meter: over a picture that is seen half with a correction
+#: xbmc/windowing/gbm/measure/GuideWords.cpp
+msgctxt "#67173"
+msgid "Left: as it was. Right: corrected."
+msgstr ""
+
+#. Hades, the calibration with a colour meter: a button
+#: xbmc/windowing/gbm/measure/GuideWords.cpp
+msgctxt "#67174"
+msgid "Another colour"
+msgstr ""
+
+#. Hades, the calibration with a colour meter: title
+#: xbmc/windowing/gbm/measure/GuideWords.cpp
+msgctxt "#67175"
+msgid "Saved"
+msgstr ""
+
+#. Hades, the calibration with a colour meter
+#: xbmc/windowing/gbm/measure/GuideWords.cpp
+msgctxt "#67176"
+msgid "This display is corrected from now on, with the picture mode that it has. What you had set by hand for it waits, and comes back if you undo this."
+msgstr ""
+
+#. Hades, the calibration with a colour meter
+#: xbmc/windowing/gbm/measure/GuideWords.cpp
+msgctxt "#67177"
+msgid "What your display gives is written down in Your display, by hand."
+msgstr ""
+
+#. Hades, the calibration with a colour meter: title
+#: xbmc/windowing/gbm/measure/GuideWords.cpp
+msgctxt "#67178"
+msgid "As it was before"
+msgstr ""
+
+#. Hades, the calibration with a colour meter: of 67178
+#: xbmc/windowing/gbm/measure/GuideWords.cpp
+msgctxt "#67179"
+msgid "The picture is the one that there was before the calibration."
+msgstr ""
+
+#. Hades, the calibration with a colour meter: title of what stops the guide
+#: xbmc/windowing/gbm/measure/GuideWords.cpp
+msgctxt "#67180"
+msgid "It stopped here"
+msgstr ""
+
+#. Hades, the calibration with a colour meter
+#: xbmc/windowing/gbm/measure/GuideWords.cpp
+msgctxt "#67181"
+msgid "The meter does not see the screen change. Look that its lens is against the square, with nothing in between."
+msgstr ""
+
+#. Hades, the calibration with a colour meter
+#: xbmc/windowing/gbm/measure/GuideWords.cpp
+msgctxt "#67182"
+msgid "The readings of one same colour do not repeat. Leave the meter still, and turn off in the TV what changes the brightness by itself."
+msgstr ""
+
+#. Hades, the calibration with a colour meter
+#: xbmc/windowing/gbm/measure/GuideWords.cpp
+msgctxt "#67183"
+msgid "There is light where the screen is black. Turn the lights down, and put the meter flat against the screen."
+msgstr ""
+
+#. Hades, the calibration with a colour meter
+#: xbmc/windowing/gbm/measure/GuideWords.cpp
+msgctxt "#67184"
+msgid "The light changed on the way: the meter moved, or the brightness of the display did. Put the meter back in its place and try again."
+msgstr ""
+
+#. Hades, the calibration with a colour meter
+#: xbmc/windowing/gbm/measure/GuideWords.cpp
+msgctxt "#67185"
+msgid "The display changes the picture by itself. Turn off in the TV its dynamic contrast and its colour enhancers, and try again."
+msgstr ""
+
+#. Hades, the calibration with a colour meter
+#: xbmc/windowing/gbm/measure/GuideWords.cpp
+msgctxt "#67186"
+msgid "The colours could not be shown on the screen. Try again; if it is the same, start the computer again."
+msgstr ""
+
+#. Hades, the calibration with a colour meter
+#: xbmc/windowing/gbm/measure/GuideWords.cpp
+msgctxt "#67187"
+msgid "The meter does not answer. Unplug it, plug it in again and try once more, in another USB port if you can."
+msgstr ""
+
+#. Hades, the calibration with a colour meter
+#: xbmc/windowing/gbm/measure/GuideWords.cpp
+msgctxt "#67188"
+msgid "Hades does not know the code that this meter asks for. Any other of the meters that it knows will do, and nothing of your display has changed."
+msgstr ""
+
+#. Hades, the calibration with a colour meter
+#: xbmc/windowing/gbm/measure/GuideWords.cpp
+msgctxt "#67189"
+msgid "Some light still gets to the lens. Cover it whole and try again."
+msgstr ""
+
+#. Hades, the calibration with a colour meter
+#: xbmc/windowing/gbm/measure/GuideWords.cpp
+msgctxt "#67190"
+msgid "The white cover of the meter is over its lens. Turn it aside and try again."
+msgstr ""
+
+#. Hades, the calibration with a colour meter
+#: xbmc/windowing/gbm/measure/GuideWords.cpp
+msgctxt "#67191"
+msgid "There is more light than this meter can read. Lower the brightness of the display, or choose a smaller square in Advanced."
+msgstr ""
+
+#. Hades, the calibration with a colour meter
+#: xbmc/windowing/gbm/measure/GuideWords.cpp
+msgctxt "#67192"
+msgid "That file does not go with this meter. Choose another one, or the kind of your display."
+msgstr ""
+
+#. Hades, the calibration with a colour meter
+#: xbmc/windowing/gbm/measure/GuideWords.cpp
+msgctxt "#67193"
+msgid "It could not be written. The picture is still the one that there was. Look that there is free space, and try again."
+msgstr ""
+
+#. Hades, the calibration with a colour meter
+#: xbmc/windowing/gbm/measure/GuideWords.cpp
+msgctxt "#67194"
+msgid "The file could not be brought. Look that there is internet and try again, or give it to Hades from its page in a browser."
+msgstr ""
+
+#. Hades, the calibration with a colour meter
+#: xbmc/windowing/gbm/measure/GuideWords.cpp
+msgctxt "#67195"
+msgid "What came is not the file that it should be, so nothing of it was used. Try again later."
+msgstr ""
+
+#. Hades, the calibration with a colour meter: a notice, when a colour meter is plugged in; {0:s}: where a setting is
+#: xbmc/windowing/gbm/measure/Session.cpp
+msgctxt "#67196"
+msgid "Calibrate your display with it in {0:s}"
+msgstr ""
+
+#. Hades, the calibration with a colour meter
+#: xbmc/windowing/gbm/measure/GuideWords.cpp
+msgctxt "#67197"
+msgid "Remove the codes of the meters"
+msgstr ""
+
+#. Hades, the calibration with a colour meter
+#: xbmc/windowing/gbm/measure/GuideWords.cpp
+msgctxt "#67198"
+msgid "They are only on this computer, and can be brought again."
+msgstr ""
+
+#. Hades, the calibration with a colour meter: under the name of a Spyder4 or a Spyder5
+#: xbmc/windowing/gbm/measure/GuideWords.cpp
+msgctxt "#67199"
+msgid "It takes longer than others, and its brightness is a little less exact."
 msgstr ""
 
 #. Hades (3.0): the video analyser: its first view, a tab: the light of the scene; one short word
