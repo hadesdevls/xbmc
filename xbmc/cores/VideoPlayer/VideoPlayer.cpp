@@ -3618,9 +3618,11 @@ void CVideoPlayer::HandlePlaySpeed()
         }
         else
         {
-          // start caching if audio and video have run dry
-          if (m_VideoPlayerAudio->GetLevel() <= 50 &&
-              m_processInfo->GetLevelVQ() <= 50)
+          // Keep the video level used to decide whether to buffer. The flush below clears it.
+          // As before, skip that read if the first audio sample already rules out buffering.
+          const int audioLevel = m_VideoPlayerAudio->GetLevel();
+          const int videoLevel = audioLevel <= 50 ? m_processInfo->GetLevelVQ() : -1;
+          if (audioLevel <= 50 && videoLevel <= 50)
           {
             SetCaching(CACHESTATE_FULL);
           }
@@ -3629,8 +3631,10 @@ void CVideoPlayer::HandlePlaySpeed()
                    m_VideoPlayerAudio->GetLevel() == 0)
           {
             CLog::Log(LOGDEBUG,"CVideoPlayer::HandlePlaySpeed - audio stream stalled, triggering re-sync");
-            FlushBuffers(DVD_NOPTS_VALUE, true, true);
             CDVDMsgPlayerSeek::CMode mode;
+            if (m_CurrentVideo.id >= 0 && videoLevel >= 0 && videoLevel <= 100)
+              mode.resyncVideoLevel = static_cast<int8_t>(videoLevel);
+            FlushBuffers(DVD_NOPTS_VALUE, true, true);
             mode.time = (int)GetUpdatedTime();
             mode.backward = false;
             mode.accurate = true;
@@ -4910,6 +4914,7 @@ void CVideoPlayer::HandleMessages()
       trace.fromMs = m_State.time;
       trace.relative = msg.GetRelative();
       trace.audioResync = msg.IsAudioResync();
+      trace.resyncVideoLevel = msg.GetResyncVideoLevel();
       trace.paused = m_playSpeed == DVD_PLAYSPEED_PAUSE;
       trace.toMs = msg.GetRelative() ? m_State.time + msg.GetTime() : msg.GetTime();
       const auto leftOut = [&](const char* why)

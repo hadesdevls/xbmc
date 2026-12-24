@@ -49,6 +49,7 @@ public:
     bool relative = false; //!< asked for as a step from the time of the playback
     bool paused = false; //!< the playback was paused
     bool audioResync = false; //!< the player requested a resync at a reported audio level of 0%
+    int8_t resyncVideoLevel = -1; //!< Reported before the flush, or -1 if unavailable.
   };
 
   //! The player handled a seek; the frames added after number `added` are after it. Returns the
@@ -102,7 +103,11 @@ public:
   {
     std::string line = "Seek: from " + Time(seek.fromMs) + " to " + Time(seek.toMs);
     if (seek.audioResync)
+    {
       line += " (audio resync at 0% queue level)";
+      if (seek.resyncVideoLevel >= 0 && seek.resyncVideoLevel <= 100)
+        line += " (video queue " + std::to_string(seek.resyncVideoLevel) + "% before flush)";
+    }
     return line;
   }
 

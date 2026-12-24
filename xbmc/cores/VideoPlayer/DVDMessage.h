@@ -224,6 +224,7 @@ public:
     bool restore = true;
     bool trickplay = false;
     bool audioResync = false; //!< Log the reason only if this request is handled.
+    int8_t resyncVideoLevel = -1; //!< Video queue percentage at the decision, if sampled.
   };
 
   explicit CDVDMsgPlayerSeek(CDVDMsgPlayerSeek::CMode mode) : CDVDMsg(PLAYER_SEEK),
@@ -251,6 +252,7 @@ public:
   bool GetTrickPlay() { return m_mode.trickplay; }
   bool GetSync() { return m_mode.sync; }
   bool IsAudioResync() const { return m_mode.audioResync; }
+  int8_t GetResyncVideoLevel() const { return m_mode.resyncVideoLevel; }
 
 private:
   CMode m_mode;
