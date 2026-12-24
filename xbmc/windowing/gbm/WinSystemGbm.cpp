@@ -3496,7 +3496,7 @@ void CWinSystemGbm::FlipPage(bool rendered, bool videoLayer, bool async)
   // makes, and this frame's time, waited for here or held by the display engine; a paced commit
   // waits for its flip
   StageVrrMediaMode();
-  const auto vrrAsked = PaceVrrVideo(videoLayer);
+  const auto vrrAsked = PaceVrrVideo();
   m_DRM->FlipPage(bo, rendered, videoLayer, async && !vrrAsked);
   VrrVideoFlipped(vrrAsked);
   // Hades: a buffer whose commit the driver refused never reached the screen: given back now, so that
@@ -4301,6 +4301,31 @@ bool CWinSystemGbm::TakeVideoAtOwnRate(float fps,
     m_vrrWanted = {};
     return false;
   }
+  // VRR did not come on in the first second of this video (JudgeVrrStart()): its mode is chosen as
+  // without the setting, until its playback ends
+  bool refused = false;
+  bool tellRefused = false;
+  {
+    std::unique_lock lock(m_vrrLock);
+    refused = m_vrrRefused;
+    if (refused)
+    {
+      m_vrrWanted = {};
+      const std::string key = StringUtils::Format("refused|{:.3f}", fps);
+      tellRefused = key != m_vrrToldKey;
+      m_vrrToldKey = key;
+    }
+  }
+  if (refused)
+  {
+    if (tellRefused)
+      CLog::Log(LOGINFO,
+                "VRR video: {:.3f} fps changes the mode as before: VRR did not come on in the "
+                "first second of this video (the line \"VRR video: VRR did not come on\" above "
+                "says why); the next video tries it again",
+                fps);
+    return false;
+  }
   q.fps = fps;
   q.progressive = progressive;
   q.is3D = is3D;
@@ -4351,7 +4376,8 @@ bool CWinSystemGbm::TakeVideoAtOwnRate(float fps,
     std::unique_lock lock(m_vrrLock);
     m_vrrWanted = {};
     if (v.use)
-      m_vrrWanted = {true, v.rate, fps, v.multiple, v.pacing, v.mediaTarget};
+      m_vrrWanted = {true,      v.rate,        fps, v.multiple,
+                     v.pacing,  v.mediaTarget, static_cast<double>(q.guiRefresh)};
     tell = key != m_vrrToldKey;
     m_vrrToldKey = key;
   }
@@ -4374,6 +4400,11 @@ void CWinSystemGbm::EndVideoAtOwnRate()
   std::unique_lock lock(m_vrrLock);
   m_vrrWanted = {};
   m_vrrToldKey.clear();
+  // (a refusal holds for the video that had it, until no video is on its way to the screen
+  // (PaceVrrVideo()): a full screen left and taken again while it plays does not try VRR, and
+  // change the mode, again)
+  if (!m_vrrRefused)
+    m_vrrApplied = static_cast<int>(VRR_VIDEO::Applied::NONE);
 }
 
 bool CWinSystemGbm::VrrClockSlots(int64_t& first, double& period) const
@@ -4439,6 +4470,11 @@ void CWinSystemGbm::StartVrrVideo(const VrrWanted& wanted)
   m_vrrLastLog = std::chrono::steady_clock::now();
   m_vrrActive = true;
   m_vrrRefresh = static_cast<float>(wanted.rate);
+  // (whether VRR comes on: its first second, JudgeVrrStart())
+  m_vrrCheck.Start(ClockNs(CLOCK_MONOTONIC), wanted.rate, wanted.modeRefresh);
+  m_vrrCheckRead = false;
+  m_vrrCheckDone = false;
+  m_vrrApplied = static_cast<int>(Applied::CHECKING);
   if (m_vrrPacing != Pacing::MEDIA)
   {
     m_vrrSlotFirst = m_vrrSchedule.First();
@@ -4468,6 +4504,7 @@ void CWinSystemGbm::StopVrrVideo(const char* why)
   m_vrrSlotFirst = 0;
   m_vrrRefresh = 0.0f;
   m_vrrSchedule.Stop();
+  m_vrrApplied = static_cast<int>(Applied::NONE);
   CLog::Log(LOGINFO, "VRR video: off ({}) after {} flips, {} of them late for their time{}", why,
             m_vrrFlips, m_vrrLate, crtc ? "; VRR_ENABLED 0" : "");
   LogVrrIntervals(m_vrrAll, m_vrrOffsetAll, "the whole video");
@@ -4509,18 +4546,34 @@ void CWinSystemGbm::LogVrrIntervals(const VRR_VIDEO::CIntervals& intervals,
   }
 }
 
-std::optional<int64_t> CWinSystemGbm::PaceVrrVideo(bool videoLayer)
+std::optional<int64_t> CWinSystemGbm::PaceVrrVideo()
 {
   using namespace VRR_VIDEO;
   auto drm = std::dynamic_pointer_cast<CDRMAtomic>(m_DRM);
   CDRMCrtc* crtc = drm ? drm->GetCrtc() : nullptr;
+  // (a video on its way to the screen, whichever way the renderer takes: Paced())
+  const auto player = CServiceBroker::GetAppComponents().GetComponent<CApplicationPlayer>();
+  const bool videoRendering = player && player->IsRenderingVideo();
+  // (the refusal of a video whose VRR did not come on ends with it, JudgeVrrStart(): once no video
+  // has been on its way to the screen for 3 s, which the change of mode it made does not take)
+  const auto steady = std::chrono::steady_clock::now();
+  if (videoRendering)
+    m_vrrNoVideoSince.reset();
+  else if (!m_vrrNoVideoSince)
+    m_vrrNoVideoSince = steady;
+  const bool videoGone = m_vrrNoVideoSince && steady - *m_vrrNoVideoSince >= std::chrono::seconds(3);
   VrrWanted wanted;
   {
     std::unique_lock lock(m_vrrLock);
+    if (m_vrrRefused && videoGone)
+    {
+      m_vrrRefused = false;
+      m_vrrApplied = static_cast<int>(Applied::NONE);
+    }
     wanted = m_vrrWanted;
   }
-  const bool want = wanted.use && videoLayer && crtc && GetGfxContext().IsFullScreenVideo() &&
-                    !NativeDVOutputInUse();
+  const bool want = Paced(wanted.use, crtc != nullptr, GetGfxContext().IsFullScreenVideo(),
+                          videoRendering, NativeDVOutputInUse());
   // (a commit with a change of mode is never paced: the mode set goes out as before, with VRR off)
   const bool modeset = !drm || drm->ModesetPending() || m_dispReset;
   if (!want || modeset)
@@ -4577,9 +4630,17 @@ void CWinSystemGbm::VrrVideoFlipped(std::optional<int64_t> asked)
       !m_DRM->LastBufferTaken())
   {
     m_vrrLastAsked = 0;
+    // (Hades: vblanks that cannot be read do not leave VRR unjudged: CStartCheck::UNMEASURED)
+    JudgeVrrStart(ClockNs(CLOCK_MONOTONIC));
     return;
   }
   ++m_vrrFlips;
+  // (Hades: VRR_ENABLED as the kernel has it, once the commit that asked for it went out: CStartCheck)
+  if (!m_vrrCheckRead)
+  {
+    m_vrrCheckRead = true;
+    m_vrrCheck.KernelSays(crtc->ReadPropertyValue("VRR_ENABLED"));
+  }
   const double period = 1e9 / m_vrrNow.rate;
   if (m_vrrLastNs && sequence > m_vrrLastSeq)
   {
@@ -4599,6 +4660,9 @@ void CWinSystemGbm::VrrVideoFlipped(std::optional<int64_t> asked)
     }
     m_vrrRecent.Add(error, extra);
     m_vrrAll.Add(error, extra);
+    // (Hades: the vblanks between the two flips, with Media VRR too: one where the refresh
+    // follows the flips; and the time against the one asked for, where it is known, 0 where not)
+    m_vrrCheck.Interval(sequence - m_vrrLastSeq, error);
   }
   // the vblank of this flip against the time asked for it: the presentation error itself (its
   // median also holds the display's own delay from a flip to its vblank time)
@@ -4633,6 +4697,69 @@ void CWinSystemGbm::VrrVideoFlipped(std::optional<int64_t> asked)
     m_vrrRecent.Reset();
     m_vrrOffsetRecent.Reset();
   }
+  // Hades: whether VRR came on at all, from the first second (last: it may end the video at its
+  // own rate)
+  JudgeVrrStart(ClockNs(CLOCK_MONOTONIC));
+}
+
+void CWinSystemGbm::JudgeVrrStart(int64_t nowNs)
+{
+  using namespace VRR_VIDEO;
+  if (!m_vrrActive || m_vrrCheckDone)
+    return;
+  const Applied applied = m_vrrCheck.Check(nowNs);
+  if (applied == Applied::CHECKING || applied == Applied::NONE)
+    return;
+  m_vrrCheckDone = true;
+  const auto readBack = m_vrrCheck.ReadBack();
+  const std::string measured = StringUtils::Format(
+      "{} intervals measured in its first second: {:.2f} refreshes of the output's own between two "
+      "flips (a fixed refresh at the {:.3f} Hz of the mode makes {:.2f}), {:.0f} % of them off the "
+      "time asked for by over 1 ms; VRR_ENABLED read back {}",
+      m_vrrCheck.Intervals(), m_vrrCheck.ExtraPerInterval(), m_vrrNow.modeRefresh,
+      m_vrrCheck.FixedExtra(), 100.0 * m_vrrCheck.OffShare(),
+      readBack ? std::to_string(*readBack) : std::string("not known"));
+  switch (applied)
+  {
+    case Applied::FOLLOWS:
+      m_vrrApplied = static_cast<int>(applied);
+      CLog::Log(LOGINFO,
+                "VRR video: VRR is on at the output: its refreshes follow the flips ({}). Whether "
+                "the TV shows each picture at the time it comes is the TV's own VRR setting, which "
+                "it does not tell (it declares VRR in its EDID either way)",
+                measured);
+      return;
+    case Applied::SAME_RATE:
+      m_vrrApplied = static_cast<int>(applied);
+      CLog::Log(LOGINFO,
+                "VRR video: {:.3f} Hz is the refresh rate of the mode of the menus: a fixed "
+                "refresh shows the video as VRR does, and nothing is measured",
+                m_vrrNow.rate);
+      return;
+    default:
+      break;
+  }
+  const char* why = applied == Applied::NOT_KEPT
+                        ? "the driver reads VRR_ENABLED back as off"
+                    : applied == Applied::UNMEASURED
+                        ? "the vblanks of the output could not be read in 5 s, so it could not be "
+                          "measured"
+                        : "the refreshes of the output stayed at the refresh rate of the mode";
+  CLog::Log(LOGINFO,
+            "VRR video: VRR did not come on: {} ({}). The mode changes to the video's rate, as "
+            "without \"Video at its own rate with VRR\" (the next video tries VRR again). With "
+            "NVIDIA, \"HDMI variable refresh rate (VRR)\" and the mode of the menus must have VRR; "
+            "the TV's own VRR setting, which it does not tell, must be on too",
+            why, measured);
+  {
+    std::unique_lock lock(m_vrrLock);
+    m_vrrRefused = true;
+    m_vrrWanted = {};
+  }
+  StopVrrVideo("VRR did not come on");
+  m_vrrApplied = static_cast<int>(applied);
+  if (const auto player = CServiceBroker::GetAppComponents().GetComponent<CApplicationPlayer>())
+    player->TriggerUpdateResolution();
 }
 
 bool CWinSystemGbm::HdmiVrrAllowedBySetting() const
