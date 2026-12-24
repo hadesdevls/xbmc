@@ -28,8 +28,9 @@
 // 3, HLG 4 and HDR Vivid 5, so any number would be wrong for half of the skins);
 // video.source.additional.hdr.type (the HDR10+ of a Dolby Vision stream is not known while it goes
 // out natively); video.dovi.codec.string and video.dovi.dual.track (not published by the window
-// system); video.dovi.meta.version (its text is the builds' own); and the audio object labels
-// (Hades does not read the objects of an audio stream).
+// system); and video.dovi.meta.version (its text is the builds' own). The audio labels of those
+// builds that Hades gives (audio.bed.channels, audio.object.count, audio.dialnorm) are in
+// PlayerGUIInfo.cpp, from cores/AudioEngine/Utils/AudioPresentation.h.
 
 #include <algorithm>
 #include <array>
