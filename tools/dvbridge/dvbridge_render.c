@@ -1,4 +1,13 @@
-/* SPDX-License-Identifier: GPL-3.0-or-later */
+/*
+ *  From the Dolby Vision module (dvbridge) of CroqueMr's Dolby Vision fork of LibreELEC
+ *  (kodi-9990-native-dv), whose author offers his original contributions under GPL-2.0-or-later
+ *  (CB1/docs/GPL2-MIGRATION.md and ADAPTER-MIGRATION.md of github.com/CroqueMr/libreelec-x86-DV).
+ *  Changes: Copyright (C) 2026 Hades.
+ *  This file is part of LibreELEC Hades. It is not in Kodi as Team Kodi publishes it.
+ *
+ *  SPDX-License-Identifier: GPL-2.0-or-later
+ *  See LICENSES/README.md for more information.
+ */
 /* Reconstruct video at full precision, then pack the HDMI transport with frame-matched metadata. */
 #include "dvbridge_render.h"
 #include "dvbridge_gl_pack.h"
@@ -175,54 +184,110 @@ struct active_mask {
     float black;
 };
 
-/* Hades: the area outside the active picture is written at the start of the shader, which a
- * return then leaves, so that those pixels are not reconstructed (reshaping, the enhancement
- * layer, the colour conversion) to be overwritten afterwards. They get the value they got
- * afterwards:
- *  - packed: black with the metadata bit of the pixel, luma 256 and chroma 2048, whose bits
- *    have even parity, so the bit goes in as it is. That is what pack_active_area() makes of a
- *    pair of black pixels. A pair that the edge of the active picture divides is left to it:
- *    its two pixels exchange their values there (the chroma of the pair is that of its even
- *    pixel, the luma of each pixel its own);
- *  - not packed: black, as mask_active_area() writes it.
- * The packed form is the "Opt1" change of the Intel Dolby Vision LibreELEC fork (commit
- * d5976b3338).
- * Hades: the packet words, their count and the flip are uniforms of this shader for both hooks:
- * declared here, and only once (pack_active_area() declares them when this hook is not used). The
- * words hold four bytes each, the first in the high bits (dvbridge_packets()): bit b of packet k
- * is bit 31 - b % 32 of word 32 k + b / 32. */
-static struct pl_hook_res skip_inactive_area(struct active_mask *mask,
-                                             const struct pl_hook_params *p, bool packed)
+/*
+ * The area outside the active picture is written at the start of the shader,
+ * which a return then leaves, so that those pixels are not reconstructed only
+ * to be overwritten afterwards.
+ *
+ * Packed, they get black with the metadata bit of the pixel: luma code 256 and
+ * chroma code 2048, whose bits have even parity (chroma bits 11..1 hold one
+ * set bit, luma bits 11..0 one more), so the scrambled bit is the bit as it is
+ * (ETSI GS CCM 001 6.4.2). That is what pack_active_area() makes of a pair of
+ * black pixels. A pair that the edge of the active area divides is left to
+ * pack_active_area(), where its two pixels exchange values. Not packed, the
+ * area gets black.
+ *
+ * The packed form is the "Opt1" idea of CroqueMr's Dolby Vision fork of
+ * LibreELEC (commit d5976b3338), written again here.
+ *
+ * The packet words, their count and the flip are uniforms of this shader for
+ * both hooks, declared here and only once (pack_active_area() declares them
+ * when this hook is not used). Bit b of packet k is bit 31 - b % 32 of word
+ * 32k + b / 32 (6.4.1: byte b / 8 of the packet, most significant bit first).
+ */
+static struct pl_hook_res skip_inactive_area(struct active_mask *mask, const struct pl_hook_params *p, bool packed)
 {
     mask->early_called = true;
-    struct pl_shader_var vars[] = {
-        {.var=pl_var_vec4("early_area"), .data=mask->rect, .dynamic=true},
-        {.var={.name="dv_words", .type=PL_VAR_UINT, .dim_v=4, .dim_m=1, .dim_a=128},
-         .data=mask->packets, .dynamic=true},
-        {.var=pl_var_uint("dv_count"), .data=&mask->count, .dynamic=true},
-        {.var=pl_var_uint("dv_flip"), .data=&mask->flip, .dynamic=true}};
-    struct pl_custom_shader shader = {
-        /* see bars_written_in_this_shader(), and active_rows in render() */
-        .prelude="#define DVBRIDGE_BARS_WRITTEN 1\n"
-                 "#define PL_ACTIVE_ROWS_TARGET 1\n",
-        .input=PL_SHADER_SIG_COLOR, .output=PL_SHADER_SIG_COLOR,
-        .description="Skip reconstruction outside the DV active picture",
-        .variables=vars, .num_variables=packed ? 4 : 1,
-        .body=packed ?
-        "ivec2 ep=ivec2(gl_FragCoord.xy); if(dv_flip!=0u) ep.y=2159-ep.y;\n"
-        // Keep boundary pairs together: their pixels exchange values in pack_active_area().
-        "int ex=ep.x&~1;\n"
-        "if(float(ex+1)<early_area.x || float(ex)>=early_area.z || float(ep.y)<early_area.y || float(ep.y)>=early_area.w){\n"
-        "uint ei=uint(ep.y*3840+ep.x), ek=ei/3072u, ev=0u;\n"
-        "if(ek<dv_count){uint eb=ei%1024u, ew=ek*32u+eb/32u;\n"
-        "ev=(dv_words[ew/4u][int(ew%4u)]>>(31u-eb%32u))&1u;}\n"
-        "return vec4(128.0,16.0,float(ev*16u),255.0)/255.0;}\n"
-        :
-        "if(gl_FragCoord.x < early_area.x || gl_FragCoord.x >= early_area.z || "
-        "gl_FragCoord.y < early_area.y || gl_FragCoord.y >= early_area.w) "
-        "return vec4(0.0, 0.0, 0.0, " PICTURE_ALPHA ");\n"};
+
+    /* The shader's variables, in this order; only the first when not packed. */
+    const struct pl_shader_var vars[4] = {
+        /* The active picture on the raster: x0, y0, x1, y1. */
+        { .var = pl_var_vec4("early_area"), .data = mask->rect, .dynamic = true },
+        /* The 512 packet words (16 packets of 32), as uvec4 dv_words[128]. */
+        {
+            .var = {
+                .name = "dv_words",
+                .type = PL_VAR_UINT,
+                .dim_v = 4,
+                .dim_m = 1,
+                .dim_a = 128,
+            },
+            .data = mask->packets,
+            .dynamic = true,
+        },
+        /* The number of packets. */
+        { .var = pl_var_uint("dv_count"), .data = &mask->count, .dynamic = true },
+        /* Non-zero: framebuffer row r is raster row 2159 - r. */
+        { .var = pl_var_uint("dv_flip"), .data = &mask->flip, .dynamic = true },
+    };
+
+    static const char body_packed[] =
+        "{\n"
+        /* The raster position, as in pack_gles300.frag. */
+        "    ivec2 sk_pos = ivec2(gl_FragCoord.xy);\n"
+        "    if (dv_flip != 0u)\n"
+        "        sk_pos.y = 2159 - sk_pos.y;\n"
+        /* The even column of the pixel's 4:2:2 pair. */
+        "    int sk_even = sk_pos.x & ~1;\n"
+        /*
+         * The whole pair outside the active area horizontally (its odd pixel
+         * left of x0, or its even pixel at x1 or right of it), or the row
+         * outside it.
+         */
+        "    if (float(sk_even + 1) < early_area.x || float(sk_even) >= early_area.z ||\n"
+        "        float(sk_pos.y) < early_area.y || float(sk_pos.y) >= early_area.w) {\n"
+        /*
+         * The metadata bit of the pixel: pixel i = 3840 row + column carries
+         * bit i % 3072 % 1024 of packet i / 3072 when i < 3072 count
+         * (6.4.1, 6.4.3 three copies, 6.4.4 several packets); 0 otherwise.
+         */
+        "        uint sk_i = uint(sk_pos.y) * 3840u + uint(sk_pos.x);\n"
+        "        uint sk_bit = 0u;\n"
+        "        if (sk_i < 3072u * dv_count) {\n"
+        "            uint sk_b = sk_i % 3072u % 1024u;\n"
+        "            uint sk_w = sk_i / 3072u * 32u + sk_b / 32u;\n"
+        "            sk_bit = (dv_words[sk_w / 4u][sk_w % 4u] >> (31u - sk_b % 32u)) & 1u;\n"
+        "        }\n"
+        /*
+         * The transport of black: luma code 256 (0x100), chroma code 2048
+         * (0x800) with the bit in its least significant bit. Bytes as HDMI
+         * YCbCr 4:2:2 12-bit: red = chroma bits 11..4 = 128, green = luma
+         * bits 11..4 = 16, blue = chroma bits 3..0 above luma bits 3..0 =
+         * bit * 16.
+         */
+        "        return vec4(128.0, 16.0, float(sk_bit * 16u), 255.0) / 255.0;\n"
+        "    }\n"
+        "}\n";
+
+    static const char body_plain[] =
+        /* Outside the active area, in the framebuffer's own coordinates: black. */
+        "if (gl_FragCoord.x < early_area.x || gl_FragCoord.x >= early_area.z ||\n"
+        "    gl_FragCoord.y < early_area.y || gl_FragCoord.y >= early_area.w)\n"
+        "    return vec4(0.0, 0.0, 0.0, " PICTURE_ALPHA ");\n";
+
+    const struct pl_custom_shader shader = {
+        /* Another hook and the renderer look for these names. */
+        .prelude = "#define DVBRIDGE_BARS_WRITTEN 1\n#define PL_ACTIVE_ROWS_TARGET 1\n",
+        .description = packed ? "DV transport: inactive area" : "DV: inactive area",
+        .body = packed ? body_packed : body_plain,
+        .input = PL_SHADER_SIG_COLOR,
+        .output = PL_SHADER_SIG_COLOR,
+        .variables = vars,
+        .num_variables = packed ? 4 : 1,
+    };
+
     mask->failed = pl_shader_is_compute(p->sh) || !pl_shader_custom(p->sh, &shader);
-    return (struct pl_hook_res){.failed=mask->failed, .output=PL_HOOK_SIG_NONE};
+    return (struct pl_hook_res) { .failed = mask->failed, .output = PL_HOOK_SIG_NONE };
 }
 
 /* Hades: the return of skip_inactive_area() has to leave the shader that writes the target. In
@@ -242,56 +307,143 @@ static bool bars_written_in_this_shader(const struct active_mask *mask,
     return !mask->early_mask || (mask->early_called && pl_shader_custom(p->sh, &check));
 }
 
-/* Same arithmetic/packing as pack_gles300.frag. Subgroup exchange replaces
- * only the full-precision intermediate texture fetch of the adjacent pixel
- * (the even pixel of the pair, whose chroma the pair carries).
- * Adapted from the existing mpv_dvbridge_fused1.h implementation. */
+/*
+ * The arithmetic of pack_gles300.frag in the renderer's output pass: the
+ * transport is written by the pass that renders the picture, a quad swap
+ * taking the place of the fetch of the even pixel of each pair.
+ */
 static struct pl_hook_res pack_active_area(void *priv, const struct pl_hook_params *p)
 {
     struct active_mask *mask = priv;
+
     if (p->stage == PL_HOOK_NATIVE)
         return skip_inactive_area(mask, p, true);
+
     mask->called = true;
-    /* Hades: the packet words, their count and the flip are those that skip_inactive_area()
-     * declared in this shader when it wrote the bars (bars_written_in_this_shader() makes sure of
-     * that): not uploaded a second time. */
-    struct pl_shader_var vars[] = {
-        {.var = pl_var_vec4("active_area"), .data = mask->rect, .dynamic = true},
-        {.var = {.name="dv_words", .type=PL_VAR_UINT, .dim_v=4, .dim_m=1, .dim_a=128},
-         .data=mask->packets, .dynamic=true},
-        {.var=pl_var_uint("dv_count"), .data=&mask->count, .dynamic=true},
-        {.var=pl_var_uint("dv_flip"), .data=&mask->flip, .dynamic=true}};
-    /* Hades: "enable", not "require". libplacebo writes the prelude into every stage of the
-     * program, and a driver may have subgroups in fragment shaders only (Mesa's zink reports
-     * that): "require" then fails the vertex shader, and with it the whole direct way, on a GPU
-     * that could draw it. Where the fragment shader does not have them, the swap below is not
-     * declared and the shader does not compile: the frame is drawn the other way, as before. */
-    struct pl_custom_shader shader = {
-        .prelude="#extension GL_KHR_shader_subgroup_basic : enable\n"
-                 "#extension GL_KHR_shader_subgroup_quad : enable\n",
-        .input=PL_SHADER_SIG_COLOR, .output=PL_SHADER_SIG_COLOR,
-        .description="Exact full-raster DV transport without intermediate image",
-        .variables=vars, .num_variables=mask->early_mask ? 1 : 4,
-        .body=
-        "ivec2 p=ivec2(gl_FragCoord.xy); if(dv_flip!=0u) p.y=2159-p.y;\n"
-        "if(float(p.x)<active_area.x || float(p.x)>=active_area.z || float(p.y)<active_area.y || float(p.y)>=active_area.w) color=vec4(0,0,0,1);\n"
-        "vec3 self_rgb=clamp(color.rgb,0.0,1.0);\n"
-        "vec3 peer_rgb=subgroupQuadSwapHorizontal(self_rgb);\n"
-        /* Hades: the chroma of a pair is that of its even pixel, as in pack_gles300.frag */
-        "vec3 s=self_rgb, a=(p.x&1)==0?self_rgb:peer_rgb;\n"
-        "float ys=dot(s,vec3(.2627,.6780,.0593)), ya=dot(a,vec3(.2627,.6780,.0593));\n"
-        "uint y=uint(floor(256.0+3504.0*ys+.5));\n"
-        "float cb=2048.0+3584.0*(a.b-ya)/1.8814;\n"
-        "float cr=2048.0+3584.0*(a.r-ya)/1.4746;\n"
-        "uint c=uint(floor(((p.x&1)==0?cb:cr)+.5));\n"
-        "uint index=uint(p.y*3840+p.x), packet=index/3072u;\n"
-        "if(packet<dv_count){ uint bit=index%1024u, word=packet*32u+bit/32u;\n"
-        "uint value=(dv_words[word/4u][int(word%4u)]>>(31u-bit%32u))&1u;\n"
-        "uint parity=uint(bitCount(c>>1u)+bitCount(y))&1u; c=(c&4094u)|(value^parity); }\n"
-        "color=vec4(float(c>>4u),float(y>>4u),float((y&15u)|((c&15u)<<4u)),255.0)/255.0;\n"};
-    mask->failed = mask->failed || p->stage != PL_HOOK_OUTPUT || pl_shader_is_compute(p->sh) ||
-                   !bars_written_in_this_shader(mask, p) || !pl_shader_custom(p->sh, &shader);
-    return (struct pl_hook_res){.failed=mask->failed, .output=PL_HOOK_SIG_NONE};
+
+    /*
+     * (a) When skip_inactive_area() ran in this shader, the packet words, their
+     * count and the flip are those that it declared here when it wrote the
+     * bars (bars_written_in_this_shader() makes sure of that), not uploaded a
+     * second time: then only the active area is declared.
+     */
+    const struct pl_shader_var vars[4] = {
+        /* The active picture on the raster: x0, y0, x1, y1. */
+        { .var = pl_var_vec4("active_area"), .data = mask->rect, .dynamic = true },
+        /* The 512 packet words (16 packets of 32), as uvec4 dv_words[128]. */
+        {
+            .var = {
+                .name = "dv_words",
+                .type = PL_VAR_UINT,
+                .dim_v = 4,
+                .dim_m = 1,
+                .dim_a = 128,
+            },
+            .data = mask->packets,
+            .dynamic = true,
+        },
+        /* The number of packets. */
+        { .var = pl_var_uint("dv_count"), .data = &mask->count, .dynamic = true },
+        /* Non-zero: framebuffer row r is raster row 2159 - r. */
+        { .var = pl_var_uint("dv_flip"), .data = &mask->flip, .dynamic = true },
+    };
+
+    static const char body[] =
+        "{\n"
+        /* The raster position, as in pack_gles300.frag. */
+        "    ivec2 pk_pos = ivec2(gl_FragCoord.xy);\n"
+        "    if (dv_flip != 0u)\n"
+        "        pk_pos.y = 2159 - pk_pos.y;\n"
+        /* Outside the active area: black, which then goes through the same steps. */
+        "    if (float(pk_pos.x) < active_area.x || float(pk_pos.x) >= active_area.z ||\n"
+        "        float(pk_pos.y) < active_area.y || float(pk_pos.y) >= active_area.w)\n"
+        "        color = vec4(0.0, 0.0, 0.0, 1.0);\n"
+        /* Step 1: the pixel's colour, clamped to [0, 1]. */
+        "    vec3 pk_rgb = clamp(color.rgb, 0.0, 1.0);\n"
+        /*
+         * E, the clamped colour of the even pixel of the pair: on an odd
+         * column, the value the horizontal neighbour in the 2x2 quad sends;
+         * on an even column, the pixel's own. Every invocation takes part in
+         * the swap, which is outside any branch.
+         */
+        "    vec3 pk_e = subgroupQuadSwapHorizontal(pk_rgb);\n"
+        "    bool pk_odd = (pk_pos.x & 1) != 0;\n"
+        "    if (!pk_odd)\n"
+        "        pk_e = pk_rgb;\n"
+        /* Step 2: the luma, BT.2020 non-constant luminance (Kr, Kg, Kb). */
+        "    float pk_y = dot(pk_rgb, vec3(.2627, .6780, .0593));\n"
+        /* Step 3: the luma code, BT.2100 narrow range at 12 bits: Round(3504 Y + 256). */
+        "    uint pk_luma = uint(floor(256.0 + 3504.0 * pk_y + .5));\n"
+        /*
+         * Step 4: the chroma of the pair from E and its luma YE, BT.2020
+         * Cb = (B - Y) / 1.8814 and Cr = (R - Y) / 1.4746, BT.2100 narrow
+         * range at 12 bits: Round(3584 C + 2048), the product before the
+         * division. Cb on an even column, Cr on an odd one (6.4.1).
+         */
+        "    float pk_ye = dot(pk_e, vec3(.2627, .6780, .0593));\n"
+        "    float pk_v = pk_odd ? 2048.0 + 3584.0 * (pk_e.r - pk_ye) / 1.4746\n"
+        "                        : 2048.0 + 3584.0 * (pk_e.b - pk_ye) / 1.8814;\n"
+        "    uint pk_chroma = uint(floor(pk_v + .5));\n"
+        /*
+         * Step 5: pixel i = 3840 row + column carries bit i % 3072 % 1024 of
+         * packet i / 3072 when i < 3072 count (6.4.1, 6.4.3 three copies,
+         * 6.4.4 several packets); bit b of packet k is bit 31 - b % 32 of
+         * word 32k + b / 32.
+         */
+        "    uint pk_i = uint(pk_pos.y) * 3840u + uint(pk_pos.x);\n"
+        "    if (pk_i < 3072u * dv_count) {\n"
+        "        uint pk_b = pk_i % 3072u % 1024u;\n"
+        "        uint pk_w = pk_i / 3072u * 32u + pk_b / 32u;\n"
+        "        uint pk_bit = (dv_words[pk_w / 4u][pk_w % 4u] >> (31u - pk_b % 32u)) & 1u;\n"
+        /*
+         * 6.4.2 scrambling: the bit XOR the parity of chroma bits 11..1 XOR
+         * the parity of the luma bits 11..0 of the same pixel (table 14). The
+         * parity of the XOR of the two fields is the XOR of their parities;
+         * the shifts fold the 12 bits into bit 0.
+         */
+        "        uint pk_s = ((pk_chroma >> 1u) & 0x7FFu) ^ (pk_luma & 0xFFFu);\n"
+        "        pk_s ^= pk_s >> 8u;\n"
+        "        pk_s ^= pk_s >> 4u;\n"
+        "        pk_s ^= pk_s >> 2u;\n"
+        "        pk_s ^= pk_s >> 1u;\n"
+        "        pk_chroma = (pk_chroma & ~1u) | (pk_bit ^ (pk_s & 1u));\n"
+        "    }\n"
+        /*
+         * Step 6: HDMI YCbCr 4:2:2 12-bit, TMDS channels 0, 1, 2 the blue,
+         * green and red components: red = chroma bits 11..4, green = luma
+         * bits 11..4, blue = chroma bits 3..0 above luma bits 3..0.
+         */
+        "    uint pk_red = (pk_chroma >> 4u) & 0xFFu;\n"
+        "    uint pk_green = (pk_luma >> 4u) & 0xFFu;\n"
+        "    uint pk_blue = ((pk_chroma & 0xFu) << 4u) | (pk_luma & 0xFu);\n"
+        "    color = vec4(float(pk_red), float(pk_green), float(pk_blue), 255.0) / 255.0;\n"
+        "}\n";
+
+    const struct pl_custom_shader shader = {
+        /*
+         * (b) The extensions are "enable", not "require": libplacebo writes the
+         * prelude into every stage of the program, and a driver may have
+         * subgroups in fragment shaders only (Mesa's zink reports that).
+         * "require" would then fail the vertex shader, and with it the whole
+         * direct way, on a GPU that could draw it. Where the fragment shader
+         * does not have them, the swap is not declared and the shader does not
+         * compile: the frame is then drawn the other way.
+         */
+        .prelude = "#extension GL_KHR_shader_subgroup_basic : enable\n#extension GL_KHR_shader_subgroup_quad : enable\n",
+        .description = "DV transport: packing",
+        .body = body,
+        .input = PL_SHADER_SIG_COLOR,
+        .output = PL_SHADER_SIG_COLOR,
+        .variables = vars,
+        .num_variables = mask->early_mask ? 1 : 4,
+    };
+
+    mask->failed = mask->failed ||
+                   p->stage != PL_HOOK_OUTPUT ||
+                   pl_shader_is_compute(p->sh) ||
+                   !bars_written_in_this_shader(mask, p) ||
+                   !pl_shader_custom(p->sh, &shader);
+    return (struct pl_hook_res) { .failed = mask->failed, .output = PL_HOOK_SIG_NONE };
 }
 
 /* Hades: the test pattern of Low-Latency (dvbridge_render_set_ll_pattern()), in the converted
