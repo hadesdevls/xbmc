@@ -734,6 +734,11 @@ CActiveAE::~CActiveAE()
   m_settingsHandler.reset();
 
   Dispose();
+  // Hades: a pool gives back the sound that it holds of the others when it goes: the output's (a
+  // member before them) and those put aside do it while the others are there
+  m_sinkBuffers.reset();
+  m_vizBuffers.reset();
+  ClearDiscardedBuffers();
   delete m_encoder;
 }
 
