@@ -883,15 +883,17 @@ AVFrame* CFFmpegImage::ExtractTileGridFrame()
   }
 
 #if LIBAVFORMAT_VERSION_INT >= AV_VERSION_INT(61, 9, 100)
-  // irot/imir of a grid apply to the grid, not its tiles (Hades: FFmpeg 9.1 gives them to the
-  // group, and to the grid only as a deprecated copy)
+  // (Hades: FFmpeg 9.1 gives the grid's side data to the group, and to the grid only as a
+  // deprecated copy)
 #if LIBAVFORMAT_VERSION_INT >= AV_VERSION_INT(63, 10, 100)
-  const AVPacketSideData* sideData{av_packet_side_data_get(
-      m_tileGrid->coded_side_data, m_tileGrid->nb_coded_side_data, AV_PKT_DATA_DISPLAYMATRIX)};
+  const auto* const owner{m_tileGrid};
 #else
-  const AVPacketSideData* sideData{av_packet_side_data_get(
-      grid->coded_side_data, grid->nb_coded_side_data, AV_PKT_DATA_DISPLAYMATRIX)};
+  const auto* const owner{grid};
 #endif
+
+  // irot/imir of a grid apply to the grid, not its tiles
+  const AVPacketSideData* sideData{av_packet_side_data_get(
+      owner->coded_side_data, owner->nb_coded_side_data, AV_PKT_DATA_DISPLAYMATRIX)};
   AVFrameSideData* matrix{
       sideData ? av_frame_new_side_data(canvas, AV_FRAME_DATA_DISPLAYMATRIX, sideData->size)
                : nullptr};
@@ -900,7 +902,7 @@ AVFrame* CFFmpegImage::ExtractTileGridFrame()
 
   // the grid's own ICC profile describes the picture, so it wins over the tiles'
   const AVPacketSideData* gridProfile{av_packet_side_data_get(
-      grid->coded_side_data, grid->nb_coded_side_data, AV_PKT_DATA_ICC_PROFILE)};
+      owner->coded_side_data, owner->nb_coded_side_data, AV_PKT_DATA_ICC_PROFILE)};
   if (gridProfile)
   {
     av_frame_remove_side_data(canvas, AV_FRAME_DATA_ICC_PROFILE);
