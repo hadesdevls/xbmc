@@ -123,6 +123,11 @@ public:
     return CRect(m_posX, m_posY, m_posX + m_width, m_posY + m_height).PtInRect(point);
   }
   bool IsAllocated() const { return m_isAllocated != NO; }
+  /*!
+   * \brief Hades: an animated texture plays from its first frame again
+   * \return true if it shows another frame from now on
+   */
+  bool RestartAnimation();
   bool FailedToAlloc() const
   {
     return m_isAllocated == NORMAL_FAILED || m_isAllocated == LARGE_FAILED;

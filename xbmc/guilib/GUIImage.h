@@ -14,6 +14,7 @@
 */
 
 #include "GUIControl.h"
+#include "GUIProcessPass.h"
 #include "GUITexture.h"
 #include "ImageSettings.h"
 #include "guilib/guiinfo/GUIInfoLabel.h"
@@ -125,6 +126,9 @@ protected:
 
   std::unique_ptr<CGUITexture> m_textureCurrent;
   std::unique_ptr<CGUITexture> m_textureNext;
+
+  //! Hades: the last pass of its window that processed the image (CGUIProcessPass)
+  KODI::GUILIB::CGUIProcessPass::CControl m_passes;
 
   // bounded, so fast image changes can't pile up textures
   static constexpr size_t MAX_FADING_TEXTURES = 2;

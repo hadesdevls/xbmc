@@ -13,6 +13,7 @@
 #include "GUIDialog.h"
 #include "GUIInfoManager.h"
 #include "GUIPassword.h"
+#include "GUIProcessPass.h"
 #include "GUITexture.h"
 #include "ServiceBroker.h"
 #include "WindowIDs.h"
@@ -1331,6 +1332,7 @@ void CGUIWindowManager::Process(unsigned int currentTime)
 
   m_markedSinceProcess = false; // (Hades: MarkedSinceProcess())
   m_dirtyregions.clear();
+  KODI::GUILIB::CGUIProcessPass::StartGuiPass(); // (Hades: the windows count their passes)
 
   CGUIWindow* pWindow = GetWindow(GetActiveWindow());
   if (pWindow)
