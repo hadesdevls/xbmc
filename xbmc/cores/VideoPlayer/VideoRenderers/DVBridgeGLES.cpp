@@ -2242,8 +2242,9 @@ unsigned int CDVBridgeGLES::ContentMappingVideo()
 }
 
 // (DVBridgeLayers.h names the layouts of dvbridge_gl_layout in this order)
-static_assert(DVBRIDGE_NV12 == 0 && DVBRIDGE_P010 == 1 && DVBRIDGE_P012 == 2 && DVBRIDGE_P016 == 3 &&
-              DVBRIDGE_YUV420P10 == 4 && DVBRIDGE_YUV444P10 == 5);
+static_assert(DVBRIDGE_NV12 == 0 && DVBRIDGE_P010 == 1 && DVBRIDGE_P012 == 2 &&
+              DVBRIDGE_P016 == 3 && DVBRIDGE_YUV420P10 == 4 && DVBRIDGE_YUV444P10 == 5 &&
+              DVBRIDGE_YUV420P == 6);
 
 namespace
 {

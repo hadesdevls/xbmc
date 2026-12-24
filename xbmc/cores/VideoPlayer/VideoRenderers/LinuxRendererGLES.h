@@ -318,9 +318,10 @@ protected:
   //! A picture that the bridge maps (to SDR, or adapted to the display) is mapped with the upscaler:
   //! the settings give it one, and it is drawn large enough for its shaders to run. why: as above.
   bool WantsMappedUpscale(const VideoPicture& picture, const char** why = nullptr) const;
-  //! Whether this renderer can give the bridge the planes of the picture: a 10-bit 4:2:0 picture of
-  //! the processor, three planes (as for Dolby Vision of the processor); CRendererVAAPIGLES, a VAAPI
-  //! surface of 4:2:0 (NV12, P010, P012, P016)
+  //! Whether this renderer can give the bridge the planes of the picture: a 4:2:0 picture of the
+  //! processor, three planes: of 10 bits (as for Dolby Vision of the processor), or of 8 bits where
+  //! they are in GL_R8 textures (m_planarR8); CRendererVAAPIGLES, a VAAPI surface of 4:2:0 (NV12, P010,
+  //! P012, P016)
   virtual bool CanUpscale(const VideoPicture& picture) const;
   //! Draw the picture of buffer idx as it is, with the upscaler, by the bridge
   //! \return as RenderPlainMapping(): 1 this picture, 0 the one before it, -1 nothing
