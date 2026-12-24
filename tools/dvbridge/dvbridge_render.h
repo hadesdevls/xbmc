@@ -303,8 +303,8 @@ pl_tex dvbridge_render_hdr10_last(const struct dvbridge_renderer *renderer);
  * 3D picture, each drawn into its eye at every refresh, are each drawn once for as long as the picture is shown (a
  * 24p video in a 60 Hz mode, the pause). Anything that differs draws it again; a texture drawn into, made again or
  * given another form holds nothing. dvbridge_render_reused() then says that the render took it. For that render
- * only: 0 after it. Not over the tunnel (which has its own, dvbridge_render_allow_reuse()), and nothing where
- * reuse is turned off. */
+ * only: 0 after it. Over the HDR tunnel the same nonzero identity is required for the last picture to be
+ * reused (dvbridge_render_allow_reuse()). Nothing is reused where reuse is turned off. */
 #define DVBRIDGE_RENDER_PICTURE 1
 void dvbridge_render_set_picture(struct dvbridge_renderer *renderer, uint64_t picture);
 /* Hades: what the pictures of dvbridge_render_hdr10() and dvbridge_render_plain() are copied to: the

@@ -2212,7 +2212,8 @@ bool CDVBridgeGLES::SetTunnel(bool on)
 
 bool CDVBridgeGLES::PrepareTunnel(const Layer& base,
                                   const dvbridge_plain& plain,
-                                  dvbridge_view view)
+                                  dvbridge_view view,
+                                  unsigned int tunnelSerial)
 {
   m_prepared = m_packed = false;
   m_direct = false;
@@ -2228,6 +2229,7 @@ bool CDVBridgeGLES::PrepareTunnel(const Layer& base,
                                 base.chroma))
     return Fail("tunnel-picture-import");
   // (the raster of the output: the bridge refuses any other size)
+  dvbridge_render_set_picture(m_renderer, tunnelSerial);
   const bool drawn = dvbridge_render_plain(m_renderer, &bl.frame, &plain, view, 3840, 2160);
   LogNotes();
   // Hades: the same picture drawn again, taken as its frame before made it (said once)

@@ -147,6 +147,8 @@ public:
     //! out: it was refused with its fences, and then committed without them, the way that
     //! waits (what FlipDVBridgePage() returns is whether that one was accepted)
     bool refused = false;
+    //! in: the HDR tunnel can enter with this video's HDR metadata
+    bool entryReady = true;
   };
   //! \param withMode (Hades) a restoration goes out with the mode that is set for it, in the same
   //!        commit, instead of turning the output off and on in the mode of the video
@@ -533,6 +535,10 @@ protected:
   bool HDR10PlusInVideo() const { return m_hdr10PlusInVideo; }
   //! Hades: HDR10+ metadata are queued for the display (CHDR10PlusOutput::Active())
   bool HDR10PlusQueued() const { return m_hdr10Plus.Active(); }
+#ifdef HAVE_DVBRIDGE
+  //! Retry the HDR metadata discarded with a rejected entry into the HDR tunnel.
+  bool RequeueHdr10TunnelEntry();
+#endif
   //! \brief Hades, for the player information: why the display is not told that the HDR video that
   //! plays is HDR (CHDRSignal::Reason as a word: noprop, noedid, nostatic, noeotf, noblob,
   //! notqueued; or setting: HDR is off in the display settings); empty while it is told, or when

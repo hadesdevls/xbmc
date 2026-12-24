@@ -3584,6 +3584,26 @@ const char* CWinSystemGbm::DVEndOfStreamUnfit() const
   return DVBRIDGE::EndOfStreamUnfit(out, DVBRIDGE::TRANSPORT_WIDTH, DVBRIDGE::TRANSPORT_HEIGHT);
 }
 
+bool CWinSystemGbm::RequeueHdr10TunnelEntry()
+{
+  // Unlike Dolby Vision, the HDR tunnel leaves HDR_OUTPUT_METADATA to Kodi.
+  // Retry only an outstanding change. Never replace a later request or a clear.
+  if (!m_hdrBefore)
+    return true;
+  const auto drm = std::dynamic_pointer_cast<CDRMAtomic>(m_DRM);
+  auto* connector = drm ? drm->GetConnector() : nullptr;
+  if (!connector || !m_hdrBlob.IsValid() || m_hdrBlob.Get() != m_queuedHdrMetadata)
+    return false;
+  if (m_hdrBefore->request == drm->RequestGeneration())
+    return true;
+  const auto next = drm->RequestValue(connector, "HDR_OUTPUT_METADATA");
+  if (next ? next != m_queuedHdrMetadata
+           : !drm->AddProperty(connector, "HDR_OUTPUT_METADATA", *m_queuedHdrMetadata))
+    return false;
+  CHDRSignal::Requeued(m_hdrBefore, drm->RequestGeneration());
+  return true;
+}
+
 bool CWinSystemGbm::FlipDVBridgePage(COutputHandover& state,
                                      bool restore,
                                      DVFlip* flip,
@@ -3757,6 +3777,12 @@ bool CWinSystemGbm::FlipDVBridgePage(COutputHandover& state,
   }
   if (!accepted && inPlace)
   {
+    const bool tunnel = state.HeldHdr10Tunnel();
+    if (tunnel && restore)
+      ResetHDR10Plus();
+    // Never put another picture under a packet that could not be removed.
+    if (tunnel && ((flip && !flip->entryReady) || m_hdr10Plus.RetryNeeded()))
+      valid = false;
     if (valid)
       valid = stage(restore);
     // Entering and leaving the transport change the output (depth, dither, InfoFrames) and need a
@@ -3774,7 +3800,25 @@ bool CWinSystemGbm::FlipDVBridgePage(COutputHandover& state,
       ahead = false;
       flip->refused = true;
       FinishDVBridgeRendering();
-      accepted = drm->FlipPageTransactional(stage(restore) ? bo : nullptr, modeset);
+      valid = stage(restore);
+      if (valid && tunnel)
+      {
+        if (const auto value = m_hdr10Plus.PendingValue())
+          valid = drm->GetConnector() &&
+                  drm->AddProperty(drm->GetConnector(), CHDR10PlusOutput::PROPERTY, *value);
+      }
+      accepted = drm->FlipPageTransactional(valid ? bo : nullptr, modeset);
+    }
+    if (tunnel)
+    {
+      if (accepted)
+      {
+        if (m_hdr10Plus.PendingValue())
+          HDR10PlusCommitted();
+        m_hdr10Plus.HeldModeCommitted();
+      }
+      else
+        m_hdr10Plus.Discarded();
     }
   }
   if (flip)
@@ -7807,10 +7851,11 @@ void CWinSystemGbm::SetHDR10Plus(const std::optional<std::array<uint8_t, 27>>& o
         const bool cleared = before && drm->AddProperty(connector, CHDR10PlusOutput::PROPERTY, 0);
         if (cleared)
           m_hdr10Plus.Queued(0, std::nullopt);
+        if (before && !cleared)
+          m_hdr10Plus.ClearFailed();
         CLog::Log(LOGWARNING, "HDR10+: the metadata of a frame could not be queued: {}",
                   !before || cleared ? "it goes out as HDR10"
-                                     : "nor could those of the frame before be taken away, which "
-                                       "go out with it");
+                                     : "the previous packet could not be removed either");
         break;
       }
       m_hdr10Plus.Queued(blob.Get(), payload);
@@ -7826,6 +7871,8 @@ void CWinSystemGbm::SetHDR10Plus(const std::optional<std::array<uint8_t, 27>>& o
     case CHDR10PlusOutput::Step::CLEAR:
       if (drm->AddProperty(connector, CHDR10PlusOutput::PROPERTY, 0))
         m_hdr10Plus.Queued(0, std::nullopt);
+      else
+        m_hdr10Plus.ClearFailed();
       if (!payload && output.pq && !(m_hdr10PlusTold & TOLD_MISSING))
       {
         m_hdr10PlusTold |= TOLD_MISSING;

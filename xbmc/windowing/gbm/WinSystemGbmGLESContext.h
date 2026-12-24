@@ -245,7 +245,10 @@ public:
   int RenderHdr10Tunnel(const CDVBridgeGLES::Layer& layer,
                         const dvbridge_plain& plain,
                         const CRect& source,
-                        const CRect& dest);
+                        const CRect& dest,
+                        unsigned int serial);
+  //! The tunnel submits the packet only with the packed frame that can actually be flipped.
+  void SetHDR10Plus(const std::optional<std::array<uint8_t, 27>>& payload) override;
   //! Hades: the reason code of the player information for the last BeginDVBridge() that was
   //! rejected, where it has one of its own ("capture": the output state could not be captured,
   //! COutputHandover::TakeOverFailure() says why in the log); "" otherwise
@@ -381,10 +384,12 @@ public:
   //! Hades: ... and the mapping it is drawn with, taken where the renderer is configured for it, as
   //! TakeDVConversionMapping() takes the others (render thread)
   dvbridge_hdr10_mapping TakeHdr10AdaptMapping(const VideoPicture& picture);
-  //! Hades: the HDR10+ InfoFrame that the frame drawn now was given (SetHDR10Plus()) is queued for the
-  //! display (HDR10PlusQueued()), for the renderer's line on the tone curve of the video (from the
-  //! thread that draws)
-  bool Hdr10PlusInfoFrameQueued() const { return HDR10PlusQueued(); }
+  //! For the renderer's tone curve line, on the drawing thread. Ordinary output has queued the
+  //! picture's packet. The tunnel queues after the swap, so report its last accepted frame.
+  bool Hdr10PlusInfoFrameQueued() const
+  {
+    return Hdr10TunnelOwnsOutput() ? HDR10PlusSent().has_value() : HDR10PlusQueued();
+  }
   /*!
    * \brief Hades: reconstruct a Dolby Vision picture and draw it in the window, for output as
    *        HDR10 (render thread, with the window as the framebuffer in use)
@@ -625,7 +630,7 @@ public:
   void TellHdmi14bStart() const;
   //! Outcome of one Dolby Vision frame; enough failures in a row fall back to the ordinary output.
   //! pts identifies the picture (DVD_NOPTS_VALUE if unknown): one drawn again counts once
-  void DVBridgeFrameShown(bool shown, double pts);
+  void DVBridgeFrameShown(bool shown, double pts, unsigned int tunnelSerial = 0);
   //! The renderer was flushed (seek, stream change); counted in the DV statistics. Main thread.
   void DVBridgeFlushed()
   {
@@ -1768,7 +1773,10 @@ private:
   //! Hades: a commit of the ordinary output may be made now (CModeChangeHold::Commits())
   bool ModeHoldCommits();
   bool m_dvFrame = false;
-  double m_dvFramePts = DVD_NOPTS_VALUE; //!< picture prepared by RenderDVBridge()
+  double m_dvFramePts = DVD_NOPTS_VALUE;
+  unsigned int m_tunnelSerial = 0; //!< nonzero for an identified HDR tunnel picture
+  unsigned int m_tunnelLastFailed = 0;
+  std::optional<std::array<uint8_t, 27>> m_tunnelPacket;
   bool m_dvOverlays = true;
   //! Hades: the debug information of the player was over the picture of the last frame drawn
   //! (SetGuiPassDebug()), taken to be until a frame says otherwise

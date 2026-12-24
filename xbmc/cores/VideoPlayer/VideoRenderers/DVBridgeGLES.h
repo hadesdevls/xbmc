@@ -478,7 +478,10 @@ public:
   //! its source that `view` gives to the place that it gives in the 3840x2160 raster; false
   //! (nothing
   //! drawn, the reason in the log) where it cannot be: the frame is then not presented
-  bool PrepareTunnel(const Layer& base, const dvbridge_plain& plain, dvbridge_view view);
+  bool PrepareTunnel(const Layer& base,
+                     const dvbridge_plain& plain,
+                     dvbridge_view view,
+                     unsigned int tunnelSerial);
   //! Hades: the version of Dolby Vision display management that the display reads (from its
   //! Dolby VSVDB; 0 not known): with 2 or 3 the frames carry the content mapping v2.9 part of their
   //! metadata only. Logged when that starts or stops.

@@ -290,6 +290,26 @@ public:
       return false;
     return drm.AddProperty(&connector, PROPERTY, 0);
   }
+  //! A transactional flip can be retried without its fence. Carry the same blob
+  //! (including a clear) with the same frame. Nothing to requeue for an unchanged scene.
+  std::optional<uint64_t> PendingValue() const
+  {
+    if (!m_pending)
+      return std::nullopt;
+    return m_recent[(m_next + m_recent.size() - 1) % m_recent.size()];
+  }
+
+  //! A rejected flip discarded the request. Its packet was never submitted.
+  //! A refusal of the entire frame is not a refusal of HDR10+ by the display.
+  void Discarded()
+  {
+    if (m_pending)
+    {
+      m_pending = false;
+      m_retry = true;
+    }
+  }
+  bool RetryNeeded() const { return m_retry; }
   bool Active() const { return m_queued.has_value(); }
   bool NeedsClear() const { return !m_queued && m_retry; }
   void ClearFailed() { m_retry = true; }

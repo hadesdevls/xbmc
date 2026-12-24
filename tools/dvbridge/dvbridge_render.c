@@ -188,6 +188,7 @@ struct dvbridge_renderer {
      * drawn from hdr10_held[i] and the hdr10_held_bytes[i] bytes of its metadata (or the colour of a plain picture)
      * in hdr10_held_meta[i]; picture, the one that the next render draws, as the caller names it (0: none) */
     uint64_t picture;
+    uint64_t tunnel_picture; /* the caller's identity of the last HDR tunnel picture */
     bool hdr10_holds[2];
     struct hdr10_held hdr10_held[2];
     void *hdr10_held_meta[2];
@@ -4206,7 +4207,9 @@ static bool render_hdr10(struct dvbridge_renderer *r, const struct pl_frame *sou
         key_store.upscaler = (uintptr_t)r->upscaler;
         key = &key_store;
     }
-    const bool repeat = reuse_same(r, left, REUSE_TUNNEL, key, blob, blob_bytes);
+    /* A recycled GL name need not hold the same picture. An unnamed picture cannot be reused. */
+    const bool repeat = r->picture && r->picture == r->tunnel_picture &&
+                        reuse_same(r, left, REUSE_TUNNEL, key, blob, blob_bytes);
     /* (Hades: or the picture that a texture of hdr10 holds, above) */
     bool reused = kept >= 0;
     if (repeat && !r->rgb_drawn) {
@@ -4333,6 +4336,7 @@ static bool render_hdr10(struct dvbridge_renderer *r, const struct pl_frame *sou
             }
             r->rgb_drawn = false;
             r->reused = reused;
+            r->tunnel_picture = r->picture;
             reuse_leave(r, REUSE_TUNNEL, key, blob, blob_bytes);
         }
     } else if (ok) {

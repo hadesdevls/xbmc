@@ -1529,7 +1529,7 @@ void CLinuxRendererGLES::TellHdr10Plus(int index)
   }
   else if (m_passthroughHDR)
   {
-    // (sent where the window system queued the InfoFrame of this frame: SetHDR10Plus(), just before.
+    // (SetHDR10Plus() queued this frame's InfoFrame, or for a tunnel the last flip carried one.
     // It may hold the first ones while the mode of the video goes out: not sent is said only after a
     // second of frames that queued none)
     auto* window = dynamic_cast<KODI::WINDOWING::GBM::CWinSystemGbmGLESContext*>(
@@ -3494,7 +3494,8 @@ bool CLinuxRendererGLES::Render(unsigned int flags, int index)
     if (!rendered)
       if (auto* window = dynamic_cast<KODI::WINDOWING::GBM::CWinSystemGbmGLESContext*>(
               CServiceBroker::GetWinSystem()))
-        window->DVBridgeFrameShown(false, m_buffers[index].doviPts);
+        window->DVBridgeFrameShown(false, m_buffers[index].doviPts,
+                                   m_hdr10Tunnel ? m_buffers[index].doviSerial : 0);
     AfterRenderHook(index);
     return rendered;
   }

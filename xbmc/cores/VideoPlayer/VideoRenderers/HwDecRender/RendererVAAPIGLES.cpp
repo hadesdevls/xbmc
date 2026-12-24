@@ -406,7 +406,9 @@ int CRendererVAAPIGLES::RenderHdr10Tunnel(int idx)
   if (!PlanesOf(m_vaapiFourcc, m_sourceWidth, m_sourceHeight, buffer.doviChroma,
                 buffer.fields[FIELD_FULL], layer))
     return -1;
-  return window->RenderHdr10Tunnel(layer, PlainColourOf(buffer), m_sourceRect, m_destRect);
+  layer.pts = buffer.doviPts;
+  return window->RenderHdr10Tunnel(layer, PlainColourOf(buffer), m_sourceRect, m_destRect,
+                                   buffer.doviSerial);
 }
 
 int CRendererVAAPIGLES::RenderDVConversion(int idx)
