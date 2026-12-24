@@ -1564,11 +1564,20 @@ bool CDVDInputStreamBluray::IsBaseViewRightEye() const
   return m_titleInfo && m_titleInfo->mvc_base_view_r_flag != 0;
 }
 
-int CDVDInputStreamBluray::GetSubtitleOffsetSequence(unsigned int pid) const
+int CDVDInputStreamBluray::GetSubtitleOffsetSequence(unsigned int pid, const char*& why) const
 {
+  why = nullptr;
+
   // Hades: the playlist is exchanged under its lock (UpdatePlaylistInformation())
   std::unique_lock lock(m_playlistInfoLock);
   if (!m_playlistInfoValid || m_playlistInfo.playItems.empty())
+    return -1;
+
+  // Hades: a playlist of the disc that has no second view (a 2D extra of a 3D disc) places
+  // nothing in depth either, and says nothing in the log
+  if (std::ranges::none_of(m_playlistInfo.extensionSubPlayItems,
+                           [](const XFILE::SubPlayItemInformation& subItem)
+                           { return KODI::MULTIVIEW::IsSecondViewSubPath(subItem.subPathType); }))
     return -1;
 
   const auto& playItems{m_playlistInfo.playItems};
@@ -1580,12 +1589,23 @@ int CDVDInputStreamBluray::GetSubtitleOffsetSequence(unsigned int pid) const
     if (stream.packetIdentifier != pid)
       continue;
 
-    if (stream.offsetSequenceId == XFILE::NO_OFFSET_SEQUENCE)
+    if (!stream.offsetSequenceRead)
+    {
+      why = "the playlist's stereoscopic table does not reach this stream";
       return -1;
+    }
 
+    if (stream.offsetSequenceId == XFILE::NO_OFFSET_SEQUENCE)
+    {
+      why = "the playlist names none for it";
+      return -1;
+    }
+
+    why = "named by the playlist";
     return static_cast<int>(stream.offsetSequenceId);
   }
 
+  why = "the playlist does not list this stream";
   return -1;
 }
 

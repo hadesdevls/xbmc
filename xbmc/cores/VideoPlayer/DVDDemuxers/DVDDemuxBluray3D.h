@@ -198,6 +198,11 @@ private:
   //! Whether the title has been said to carry plane offsets, which is said once.
   bool m_loggedOffsetMetadata{false};
 
+  //! Hades: dependent view access units read without plane offsets before the first that has
+  //! them, and whether their absence has been said (once, like their presence).
+  unsigned int m_offsetAccessUnitsWithout{0};
+  bool m_loggedOffsetMetadataMissing{false};
+
   //! Dependent view packet held back because it is ahead of the base view.
   DemuxPacket* m_pendingDependent{nullptr};
 

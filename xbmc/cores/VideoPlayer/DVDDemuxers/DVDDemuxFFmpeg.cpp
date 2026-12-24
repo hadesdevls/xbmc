@@ -3524,9 +3524,10 @@ void CDVDDemuxFFmpeg::ReadOffsetMetadata(const DemuxPacket& packet)
         ++m_offsetAccessUnitsWithout == ACCESS_UNITS_BEFORE_GIVING_UP)
     {
       m_loggedOffsetMetadataMissing = true;
-      CLog::Log(LOGDEBUG,
+      // Hades: without debug logging, as the subtitles' depth depends on it
+      CLog::Log(LOGINFO,
                 "CDVDDemuxFFmpeg - expected plane offsets in the MVC dependent view, found none "
-                "in {} access units",
+                "in {} access units: the depth setting places the subtitles",
                 m_offsetAccessUnitsWithout);
     }
     return;
@@ -3536,9 +3537,10 @@ void CDVDDemuxFFmpeg::ReadOffsetMetadata(const DemuxPacket& packet)
   if (!m_loggedOffsetMetadata)
   {
     m_loggedOffsetMetadata = true;
-    CLog::Log(LOGDEBUG,
-              "CDVDDemuxFFmpeg - the MVC dependent view carries plane offsets, {} sequences",
-              metadata.sequences);
+    CLog::Log(LOGINFO,
+              "CDVDDemuxFFmpeg - the MVC dependent view carries plane offsets: {} sequence(s), "
+              "{} frame(s) in the first GOP",
+              metadata.sequences, metadata.frames);
   }
 
   m_offsetMetadata->Add(packet.pts, m_offsetFrameDuration, std::move(metadata));
