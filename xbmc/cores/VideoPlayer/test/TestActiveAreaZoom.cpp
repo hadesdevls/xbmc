@@ -661,6 +661,64 @@ const unsigned HALF[4] = {0, 0, 69, 69}; // 138 rows of bars read as those of a 
 const unsigned OWN[4] = {0, 0, 138, 138}; // ... read as the picture's own
 } // namespace
 
+TEST(ActiveAreaL5Band, CroppedUhdKeepsTheRowsDeliveredByTheDecoder)
+{
+  // The coded picture may have 1608 rows, four of them padding removed by the decoder.
+  // The same offsets also occur on a picture that still contains its own black bars.
+  Meta meta = MakeMeta({{0, 0, 275, 276}});
+  EXPECT_EQ(L5Area(meta, W, H), (Area{0, 275, W, 1884}));
+  for (const int height : {1604, 1608})
+  {
+    SCOPED_TRACE(height);
+    const Area whole{0, 0, W, height};
+    const Area inner{0, 275, W, height - 276};
+    unsigned offsets[4]{};
+    ASSERT_EQ(L5Area(meta, W, height, nullptr, nullptr, offsets), whole);
+    ASSERT_EQ(L5Area(meta, W, height, nullptr, nullptr, nullptr, true), inner);
+
+    const unsigned none[4]{};
+    dvbridge_l5check c{};
+    dvbridge_l5check_video(&c, 1);
+    dvbridge_l5check_value(&c, offsets);
+    dvbridge_l5check_band(&c, none, offsets);
+    auto measure = [&](int second, Raw& picture)
+    {
+      EXPECT_TRUE(dvbridge_l5check_band_wanted(&c, second, true));
+      const double pts = second * 1000000.0;
+      dvbridge_l5check_submitted(&c, second, pts, c.band.decided ? offsets : none, W, height);
+      int change = 0;
+      dvbridge_l5check_result(&c, picture.Get(), pts, second, &change);
+      return change;
+    };
+    auto firstFrame = [&]()
+    {
+      Picture p;
+      p.width = W;
+      p.height = height;
+      p.area = L5Area(meta, W, height, nullptr, nullptr, nullptr, c.band.decided);
+      return CAreaHysteresis{}.Next(p);
+    };
+
+    Raw black(W, height), caption(W, height), bars(W, height), open(W, height);
+    caption.Lit(0, inner.y1, W, inner.y2);
+    caption.Lit(1200, height - 180, 2640, height - 150);
+    bars.Lit(0, inner.y1, W, inner.y2);
+    open.Lit(0, 0, W, height);
+    EXPECT_EQ(measure(0, black), 0);
+    EXPECT_EQ(measure(1, caption), 0);
+    for (int i = 2; i < 5; ++i)
+      EXPECT_EQ(measure(i, bars), 0);
+    EXPECT_EQ(firstFrame().area, whole);
+    ASSERT_EQ(measure(5, bars), 1);
+    EXPECT_EQ(firstFrame().area, inner);
+    EXPECT_TRUE(firstFrame().Zoom());
+    ASSERT_EQ(measure(6, open), -1);
+    EXPECT_EQ(firstFrame().area, whole);
+    EXPECT_FALSE(firstFrame().Zoom());
+    EXPECT_FALSE(dvbridge_l5check_band_wanted(&c, 12.0, true));
+  }
+}
+
 TEST(ActiveAreaL5Band, BarsOfItsOwnAreBars)
 {
   Raw r(1920, 1080);
