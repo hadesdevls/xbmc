@@ -2573,6 +2573,11 @@ bool CDVDVideoCodecFFmpeg::GetPictureCommon(VideoPicture* pVideoPicture)
   pVideoPicture->qscale_type = 0;
 
   pVideoPicture->hdrType = m_hints.hdrType;
+  // Hades: what this picture is, not what one before it was: the other HDR type (HDR10+ of a
+  // Dolby Vision picture, below) and the layer of its Dolby Vision are set only where the picture
+  // has them, and the player gives the same VideoPicture for every picture it decodes
+  pVideoPicture->hdrTypeAlt = StreamHdrType::HDR_TYPE_NONE;
+  pVideoPicture->strDVELType.clear();
 #ifdef HAVE_DVBRIDGE
   // Hades: Dolby Vision made from HDR10+ or measured is that for native output only (Open())
   if ((m_dvFromHdr10Plus || m_dvMeasured) && !m_dvNativeOutput)
