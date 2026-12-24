@@ -15,7 +15,37 @@ struct dvbridge_candidate;
 struct dvbridge_geometry {
     int source_width, source_height;
     int x, y, width, height;
+    /* Hades: the part of the picture that is drawn at x, y, width x height: x0, y0, x1, y1 in its
+     * luma samples (zoom, a shift out of the raster, stretching, pixels that are not square). All 0
+     * (as a geometry made without it has them): the whole picture at its own shape, as before. A
+     * view, even of the whole picture, lets it be drawn at another shape. */
+    float view[4];
 };
+#define DVBRIDGE_GEOMETRY_VIEW 1
+
+/* Hades: whether a geometry has a view */
+static inline bool dvbridge_geometry_has_view(const struct dvbridge_geometry *g)
+{
+    return g->view[0] != 0.0f || g->view[1] != 0.0f || g->view[2] != 0.0f || g->view[3] != 0.0f;
+}
+
+/* Hades: the view of a geometry, the whole picture where it has none; and whether it is the whole */
+static inline void dvbridge_geometry_view(const struct dvbridge_geometry *g, float v[4])
+{
+    const bool none = !dvbridge_geometry_has_view(g);
+    v[0] = none ? 0.0f : g->view[0];
+    v[1] = none ? 0.0f : g->view[1];
+    v[2] = none ? (float)g->source_width : g->view[2];
+    v[3] = none ? (float)g->source_height : g->view[3];
+}
+
+static inline bool dvbridge_geometry_whole(const struct dvbridge_geometry *g)
+{
+    float v[4];
+    dvbridge_geometry_view(g, v);
+    return v[0] == 0.0f && v[1] == 0.0f && v[2] == (float)g->source_width &&
+           v[3] == (float)g->source_height;
+}
 
 struct dvbridge_context *dvbridge_create(void);
 void dvbridge_destroy(struct dvbridge_context *context);
