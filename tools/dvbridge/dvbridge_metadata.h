@@ -133,6 +133,12 @@ struct dvbridge_dv {
      * rest of the stream (cm40_auto_revoked): the video goes on as it is, and the display changes its mapping once,
      * not back and forth. */
     bool cm40_auto_no_trims, cm40_auto_revoked;
+    /* Hades: the video that the decision above is of (dvbridge_set_cm40_video()): the decision lasts that video,
+     * through dvbridge_dv_restart() (each start and end of native output, the start signal), as it is made once a
+     * video; a frame of another video makes it anew. cm40_menus: the frames prepared now are of the menus (Dolby
+     * Vision for the menus), which make no decision and take back none. */
+    unsigned cm40_video;
+    bool cm40_menus;
 };
 /* Hades: how long an edge of the active area sent stays taken out after the last frame that had
  * something drawn over the bars beyond it: 2 s of the video. The lines of subtitles in a bar, and an
@@ -344,7 +350,17 @@ static inline void dvbridge_dv_restart(struct dvbridge_dv *d)
     const bool no_trims = d->no_trims, cm40_default = d->cm40_default, cm40_auto = d->cm40_auto,
                cm40_auto_no_trims = d->cm40_auto_no_trims;
     const unsigned cm40_auto_peak_pq = d->cm40_auto_peak_pq;
+    /* (Hades: the decision of the automatic choice is of the video, not of the stream of native output) */
+    const bool cm40_auto_decided = d->cm40_auto_decided, cm40_auto_on = d->cm40_auto_on,
+               cm40_auto_revoked = d->cm40_auto_revoked, cm40_menus = d->cm40_menus;
+    const unsigned cm40_auto_source = d->cm40_auto_source, cm40_video = d->cm40_video;
     memset(d, 0, sizeof(*d));
+    d->cm40_auto_decided = cm40_auto_decided;
+    d->cm40_auto_on = cm40_auto_on;
+    d->cm40_auto_revoked = cm40_auto_revoked;
+    d->cm40_auto_source = cm40_auto_source;
+    d->cm40_video = cm40_video;
+    d->cm40_menus = cm40_menus;
     d->id = id;
     d->no_trims = no_trims;
     d->cm40_default = cm40_default;
@@ -693,14 +709,15 @@ static inline bool dvbridge_dv_metadata(struct dvbridge_dv *d, const AVDOVIMetad
         return false; /* (d->refused says why) */
     /* Hades: the default v4.0 part (cm40_default), after the v2.9 part as an RPU has it, converted for
      * the tunnel as the blocks of an RPU are (dvbridge_cm4_wire() of their bytes in the RPU) */
-    if (d->cm40_auto && !d->cm40_auto_decided) {
+    if (d->cm40_auto && !d->cm40_auto_decided && !d->cm40_menus) {
         /* (Hades: once a stream, with its first frame made) */
         d->cm40_auto_decided = true;
         d->cm40_auto_source = c->source_max_pq;
         d->cm40_auto_on = !rpu_v40 && (d->cm40_auto_no_trims ? !rpu_l2
                                                              : d->cm40_auto_peak_pq &&
                                                                    c->source_max_pq > d->cm40_auto_peak_pq);
-    } else if (d->cm40_auto && d->cm40_auto_on && (rpu_v40 || (d->cm40_auto_no_trims && rpu_l2))) {
+    } else if (d->cm40_auto && d->cm40_auto_on && !d->cm40_menus &&
+               (rpu_v40 || (d->cm40_auto_no_trims && rpu_l2))) {
         /* (Hades: what the choice was made without has come: off for the rest of the stream) */
         d->cm40_auto_on = false;
         d->cm40_auto_revoked = true;

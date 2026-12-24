@@ -305,6 +305,10 @@ public:
   //! on; with <video><dvcm40default>true</dvcm40default></video> in advancedsettings.xml, as before,
   //! the default v4.0 part is added whatever the setting says
   void UseContentMapping(int mode, unsigned int displayPeakPq);
+  //! Hades: a new video (DVBRIDGE::NewVideo(), any thread): the automatic choice of the content
+  //! mapping v4.0 is made again for it, once (its decision lasts the video otherwise, also through
+  //! the ends and starts of native output and a renderer made again)
+  static void ContentMappingNewVideo();
   //! Hades: whether the display is sent the trims of the metadata (levels 2 and 8, and 10) from
   //! the next frame on (dvbridge_render_send_trims()); true until said otherwise
   void SendTrims(bool send);
@@ -563,6 +567,13 @@ private:
   unsigned int m_cm40PeakPq = 0;
   int m_cm40Applied = -1; //!< ... and as given to the renderer (with the expert switch), for the log
   bool m_cm40Revoked = false; //!< the automatic choice was taken back in the stream of now (told once)
+  //! Hades: the decision of the automatic choice of the video of now, kept here for a renderer that is
+  //! made again within the video (KeepCm40Decision(), Cm40Video())
+  dvbridge_cm40_decision m_cm40Decision{};
+  //! Hades: the frames prepared now are of the video of now (menus: of the menus), and the decision
+  //! kept for it; and the decision of the frame committed, kept
+  void Cm40Video(bool menus);
+  void KeepCm40Decision();
   bool m_conversion = false; //!< set up by InitializeConversion()
   dvbridge_gl_copier* m_copier = nullptr;
   dvbridge_gl_eos* m_eos = nullptr; //!< Hades: see DrawEndOfStream()

@@ -436,6 +436,12 @@ void dvbridge_render_add_cm40_default(struct dvbridge_renderer *renderer, bool a
 /* Hades: the content mapping v4.0 setting (dvbridge_set_cm40(): DVBRIDGE_CM40_*), the peak of the display a 12-bit
  * PQ level (0 not known) */
 void dvbridge_render_set_cm40(struct dvbridge_renderer *renderer, int mode, unsigned display_peak_pq);
+/* Hades: the video of the frames prepared from now on, and the decision kept for it (dvbridge_set_cm40_video()); and
+ * the decision of the renderer (dvbridge_get_cm40_decision()) */
+struct dvbridge_cm40_decision;
+void dvbridge_render_set_cm40_video(struct dvbridge_renderer *renderer, unsigned video, bool menus,
+                                    const struct dvbridge_cm40_decision *known);
+bool dvbridge_render_cm40_decision(const struct dvbridge_renderer *renderer, struct dvbridge_cm40_decision *decision);
 /* Whether the last picture prepared goes out in the source transport; *why, where it is asked
  * for and it does not: why (else NULL) */
 bool dvbridge_render_source(const struct dvbridge_renderer *renderer, const char **why);
