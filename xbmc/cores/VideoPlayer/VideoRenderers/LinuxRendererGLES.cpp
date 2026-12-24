@@ -5009,6 +5009,12 @@ void CLinuxRendererGLES::ChromaTimerCollect()
   }
   const float fps = CServiceBroker::GetWinSystem()->GetGfxContext().GetFPS();
   const double periodMs = fps > 0 ? 1000.0 / static_cast<double>(fps) : 0;
+  // An unavailable result may arrive after the driver has cleared its
+  // disjoint flag. Keep that information with each affected query.
+  if (disjoint)
+    for (auto& timer : m_chromaTimers)
+      if (timer.pending)
+        timer.invalid = true;
   for (size_t n = 0; n < m_chromaTimers.size(); ++n)
   {
     auto& timer = m_chromaTimers[(m_chromaTimerIndex + n) % m_chromaTimers.size()];
@@ -5019,11 +5025,16 @@ void CLinuxRendererGLES::ChromaTimerCollect()
     if (!available)
       break;
     timer.pending = false;
+    if (timer.invalid)
+    {
+      timer.invalid = false;
+      continue;
+    }
     GLuint64 start = 0;
     GLuint64 finish = 0;
     q.getUi64v(timer.begin, GL_QUERY_RESULT_EXT, &start);
     q.getUi64v(timer.end, GL_QUERY_RESULT_EXT, &finish);
-    if (disjoint || finish <= start || !m_chroma.Timing())
+    if (finish <= start || !m_chroma.Timing())
       continue;
     const double ms = static_cast<double>(finish - start) / 1e6;
     const KODI::CHROMA::Filter was = m_chroma.Current();
