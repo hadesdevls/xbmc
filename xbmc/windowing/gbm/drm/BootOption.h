@@ -23,6 +23,7 @@
 
 #include <array>
 #include <cstdint>
+#include <optional>
 #include <string>
 #include <string_view>
 #include <vector>
@@ -63,6 +64,23 @@ inline const Option* OfSetting(std::string_view id)
     if (id == option.setting)
       return &option;
   return nullptr;
+}
+
+/*!
+ * \brief Whether a connector that names an option offers it: on an HDMI connector, as named; on a
+ *        DisplayPort one (amdgpu names amdgpu.dvbridge_dce there too, linux-9860) only while a
+ *        passive dual-mode adaptor that says HDMI is behind it (DVBRIDGE_DUAL_MODE 1): the tunnel
+ *        goes through such an adaptor and nowhere else on that connector, so a DisplayPort display or
+ *        a converter is not offered a setting that does nothing there. Any other option named on a
+ *        DisplayPort connector, or a value not known: not offered (fail closed).
+ * \param dualMode DVBRIDGE_DUAL_MODE of the connector, nothing where it has no such property
+ */
+inline bool OfferedOn(const Option& option, bool displayPort, std::optional<uint64_t> dualMode)
+{
+  if (!displayPort)
+    return true;
+  return std::string_view(option.kernel) == "amdgpu.dvbridge_dce" && dualMode.has_value() &&
+         *dualMode == 1;
 }
 
 //! What the boot menus say of an option: the answer of "internal-disks option NAME"
