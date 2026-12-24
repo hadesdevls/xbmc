@@ -141,12 +141,16 @@ void CDetectDVDMedia::UpdateDvdrom()
   // detected here would otherwise finish after it and republish the old disc
   std::unique_lock detectLock(m_muDetect);
 
+  // Asked before m_muReadingMedia is taken: a drive that is loading a disc does not answer for
+  // seconds, and the GUI takes that lock at every frame, for the name and the type of the disc
+  const DriveState polledState{PollDriveState()};
+
   // Signal for WaitMediaReady()
   // that we are busy detecting the
   // newly inserted media.
   {
     std::unique_lock waitLock(m_muReadingMedia);
-    switch (PollDriveState())
+    switch (polledState)
     {
       case DriveState::NONE:
         //! @todo reduce / stop polling for drive updates
