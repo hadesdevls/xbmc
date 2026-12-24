@@ -123,6 +123,17 @@ struct reuse_key {
     uintptr_t upscaler;
 };
 
+/* Hades: what a picture of dvbridge_render_hdr10() or dvbridge_render_plain() was drawn from, as a texture of hdr10
+ * keeps it (dvbridge_render_set_picture()): the key of render_hdr10() over the tunnel (struct reuse_key: the GL
+ * textures, the times, the place, the size of the output, the mapping, the upscaler and every setting of the
+ * renderer that it reads), the picture as the caller names it, the form it is kept in (the 10-bit codes or floats)
+ * and whether the upscaler failed. Made whole with memset, as struct reuse_key. */
+struct hdr10_held {
+    struct reuse_key key;
+    uint64_t picture;
+    bool codes, upscale_failed;
+};
+
 /* Hades: what the last render left that a render of the same picture takes (dvbridge_render_reused()):
  * nothing; the composed planes with their rows and the codes of the IPT tunnel (the source
  * transport); or the converted picture (rgb) */
@@ -145,6 +156,14 @@ struct dvbridge_renderer {
     bool hdr10_ready, hdr10_whole;
     /* Hades: the pictures are kept as 10-bit codes (dvbridge_render_hdr10_store()) */
     bool hdr10_codes;
+    /* Hades: what each texture of hdr10 holds (dvbridge_render_set_picture()): hdr10_holds[i], the whole picture
+     * drawn from hdr10_held[i] and the hdr10_held_bytes[i] bytes of its metadata (or the colour of a plain picture)
+     * in hdr10_held_meta[i]; picture, the one that the next render draws, as the caller names it (0: none) */
+    uint64_t picture;
+    bool hdr10_holds[2];
+    struct hdr10_held hdr10_held[2];
+    void *hdr10_held_meta[2];
+    size_t hdr10_held_bytes[2];
     /* Hades: its mapping to the display (dvbridge_render_hdr10_mapping()); off when calloc'd */
     struct dvbridge_hdr10_mapping hdr10_mapping;
     /* Hades: HDR over the tunnel (dvbridge_render_set_tunnel()): the pictures of
@@ -871,6 +890,8 @@ void dvbridge_renderer_reset(struct dvbridge_renderer *r)
     dvbridge_renderer_recover(r);
     /* Hades: (and the copy of a converted picture, made again where a picture is drawn again) */
     pl_tex_destroy(r->gpu, &r->rgb_kept);
+    /* (and nothing that a texture of hdr10 holds is taken in a new stream) */
+    r->hdr10_holds[0] = r->hdr10_holds[1] = false;
     if (r->renderer)
         pl_renderer_flush_cache(r->renderer);
     dvbridge_reset(r->context);
@@ -966,6 +987,8 @@ void dvbridge_renderer_destroy(struct dvbridge_renderer *r)
     pl_tex_destroy(r->gpu, &r->rgb);
     pl_tex_destroy(r->gpu, &r->rgb_kept);
     free(r->reuse_meta);
+    free(r->hdr10_held_meta[0]);
+    free(r->hdr10_held_meta[1]);
     dvbridge_lut_state_destroy(r->gpu, &r->lut_state);
     pl_renderer_destroy(&r->renderer);
     for (int i = 0; i < PASS_TIMERS; ++i)
@@ -2909,6 +2932,9 @@ void dvbridge_render_set_upscaler(struct dvbridge_renderer *r, const struct dvbr
         r->upscale_failed = false;
     r->upscaler = u;
     r->upscaled = false;
+    /* (Hades: the key of a picture that a texture of hdr10 holds names the upscaler by its address, and the caller
+     * may load another one into the same: nothing drawn before is taken, dvbridge_render_set_picture()) */
+    r->hdr10_holds[0] = r->hdr10_holds[1] = false;
 }
 
 bool dvbridge_render_upscaled(const struct dvbridge_renderer *r)
@@ -3221,15 +3247,71 @@ bool dvbridge_render_hdr10_store(struct dvbridge_renderer *r, int levels, bool l
     return codes;
 }
 
-/* Hades: a texture of the picture for output as HDR10, of that size and format (made again when it
- * is of another) */
-static bool hdr10_texture(struct dvbridge_renderer *r, pl_fmt fmt, pl_tex *tex, int width, int height)
+/* Hades: a texture of the picture for output as HDR10 (hdr10[i]), of that size and format (made again when it
+ * is of another, and then it holds nothing) */
+static bool hdr10_texture(struct dvbridge_renderer *r, pl_fmt fmt, int i, int width, int height)
 {
+    pl_tex *tex = &r->hdr10[i];
     if (*tex && (*tex)->params.w == width && (*tex)->params.h == height &&
         (*tex)->params.format == fmt)
         return true;
+    r->hdr10_holds[i] = false;
     return pl_tex_recreate(r->gpu, tex, pl_tex_params(.w = width, .h = height, .format = fmt,
                                                        .sampleable = true, .renderable = true));
+}
+
+/* Hades: the key of a picture drawn into a texture of hdr10, from the picture that the caller names (struct
+ * hdr10_held): false where there is none (no picture named, reuse turned off, a texture of the picture that is not
+ * a GL one, no bytes of metadata or colour to compare) */
+static bool hdr10_held_key(const struct dvbridge_renderer *r, const struct pl_frame *source, const void *blob,
+                           size_t bytes, double pts, double el_pts, struct dvbridge_view view, int width, int height,
+                           bool codes, struct hdr10_held *k)
+{
+    memset(k, 0, sizeof(*k));
+    if (!r->picture || r->reuse_off || !blob || !bytes ||
+        !reuse_key_of(r, source, bytes, pts, el_pts,
+                      (struct dvbridge_geometry){.source_width = (int)source->crop.x1,
+                                                 .source_height = (int)source->crop.y1, .x = view.dst_x,
+                                                 .y = view.dst_y, .width = view.dst_width,
+                                                 .height = view.dst_height},
+                      NULL, false, false, &k->key))
+        return false;
+    k->key.view = view;
+    k->key.out_w = width;
+    k->key.out_h = height;
+    k->key.hdr10_mapping = r->hdr10_mapping;
+    k->key.upscaler = (uintptr_t)r->upscaler;
+    k->picture = r->picture;
+    k->codes = codes;
+    k->upscale_failed = r->upscale_failed;
+    return true;
+}
+
+/* Hades: the texture of hdr10 that holds the picture of that key and those bytes, drawn whole, or -1 */
+static int hdr10_held_by(const struct dvbridge_renderer *r, const struct hdr10_held *k, const void *blob,
+                         size_t bytes)
+{
+    for (int i = 0; i < 2; ++i)
+        if (r->hdr10_holds[i] && r->hdr10[i] && r->hdr10_held_bytes[i] == bytes &&
+            !memcmp(&r->hdr10_held[i], k, sizeof(*k)) && !memcmp(r->hdr10_held_meta[i], blob, bytes))
+            return i;
+    return -1;
+}
+
+/* Hades: the picture just drawn whole into hdr10[i], kept with its key and bytes (nothing where they cannot be) */
+static void hdr10_hold(struct dvbridge_renderer *r, int i, const struct hdr10_held *k, const void *blob, size_t bytes)
+{
+    r->hdr10_holds[i] = false;
+    if (r->hdr10_held_bytes[i] != bytes) {
+        void *m = realloc(r->hdr10_held_meta[i], bytes);
+        if (!m)
+            return;
+        r->hdr10_held_meta[i] = m;
+        r->hdr10_held_bytes[i] = bytes;
+    }
+    memcpy(r->hdr10_held_meta[i], blob, bytes);
+    r->hdr10_held[i] = *k;
+    r->hdr10_holds[i] = true;
 }
 
 /* Hades: the colour of a picture that is no Dolby Vision one (dvbridge_render_plain()): BT.2020,
@@ -3386,17 +3468,30 @@ static bool render_hdr10(struct dvbridge_renderer *r, const struct pl_frame *sou
     /* Hades: a whole picture of another size is of no use any more (it is never copied to an output
      * of another size, CDVBridgeGLES::CopyConversion()), nor one of the other form */
     int into = r->hdr10_shown;
-    if (!tunnel) {
+    /* Hades: the picture as one of the two textures holds it, drawn whole from the same inputs (the picture that the
+     * caller names, dvbridge_render_set_picture()): taken as it is, nothing drawn (struct hdr10_held) */
+    const void *held_blob = plain ? (const void *)plain : metadata;
+    const size_t held_blob_bytes = plain ? sizeof(*plain) : bytes;
+    struct hdr10_held held_key;
+    const bool keyed =
+        !tunnel && hdr10_held_key(r, source, held_blob, held_blob_bytes, pts, el_pts, view, width, height, codes,
+                                  &held_key);
+    const int kept = keyed ? hdr10_held_by(r, &held_key, held_blob, held_blob_bytes) : -1;
+    if (kept >= 0) {
+        into = kept;
+    } else if (!tunnel) {
         const pl_tex held = r->hdr10[r->hdr10_shown];
         if (!held || held->params.w != width || held->params.h != height || held->params.format != fmt)
             r->hdr10_whole = false;
         /* the texture to draw into: the other one while the one shown holds a whole picture */
-        if (r->hdr10_whole && hdr10_texture(r, fmt, &r->hdr10[!r->hdr10_shown], width, height))
+        if (r->hdr10_whole && hdr10_texture(r, fmt, !r->hdr10_shown, width, height))
             into = !r->hdr10_shown;
-        if (!hdr10_texture(r, fmt, &r->hdr10[into], width, height)) {
+        if (!hdr10_texture(r, fmt, into, width, height)) {
             r->not_drawn = "the texture to draw the picture into could not be made";
             return false;
         }
+        /* (Hades: what it held is drawn over) */
+        r->hdr10_holds[into] = false;
     }
     struct pl_frame layer;
     struct pl_frame image = frame_for_render(source, &mapped, &layer);
@@ -3558,7 +3653,8 @@ static bool render_hdr10(struct dvbridge_renderer *r, const struct pl_frame *sou
         key = &key_store;
     }
     const bool repeat = reuse_same(r, left, REUSE_TUNNEL, key, blob, blob_bytes);
-    bool reused = false;
+    /* (Hades: or the picture that a texture of hdr10 holds, above) */
+    bool reused = kept >= 0;
     if (repeat && !r->rgb_drawn) {
         reused = true;
     } else if (repeat && r->rgb_kept && r->rgb_kept_valid) {
@@ -3619,7 +3715,9 @@ static bool render_hdr10(struct dvbridge_renderer *r, const struct pl_frame *sou
     bool ok = rendered && (peak_hook ? to_display.called : clamped.called) && (!plain || signal_clamped) &&
               (!trim.on || trim.called);
     struct pl_render_errors errors = pl_renderer_get_errors(r->renderer);
-    const bool clean = !(errors.errors & ~PL_RENDER_ERR_DOVI_COMPOSER) && !errors.num_disabled_hooks;
+    /* (Hades: a picture that a texture holds was drawn without any: those are of another render) */
+    const bool clean =
+        kept >= 0 || (!(errors.errors & ~PL_RENDER_ERR_DOVI_COMPOSER) && !errors.num_disabled_hooks);
     r->upscaled = r->upscale_tried && rendered && clean;
     if (!rendered)
         r->not_drawn = WHY_PLACEBO;
@@ -3665,6 +3763,10 @@ static bool render_hdr10(struct dvbridge_renderer *r, const struct pl_frame *sou
     } else if (ok) {
         r->hdr10_shown = into;
         r->hdr10_whole = true;
+        /* Hades: taken from the texture that held it, or kept with what it was drawn from */
+        r->reused = kept >= 0;
+        if (keyed && kept < 0)
+            hdr10_hold(r, into, &held_key, held_blob, held_blob_bytes);
     }
     return ok;
 }
@@ -3707,6 +3809,8 @@ bool dvbridge_render_hdr10(struct dvbridge_renderer *r, const struct pl_frame *s
         trim_kept(r, r->hdr10_ready);
     }
     restore_gl_state(&state);
+    /* (Hades: named for this render only) */
+    r->picture = 0;
     {
         const bool drawn = r->hdr10_ready;
         if (r->tunnel)
@@ -3746,6 +3850,8 @@ bool dvbridge_render_plain(struct dvbridge_renderer *r, const struct pl_frame *s
         gamut_table_kept(r, r->hdr10_ready);
     }
     restore_gl_state(&state);
+    /* (Hades: named for this render only) */
+    r->picture = 0;
     {
         const bool drawn = r->hdr10_ready;
         if (r->tunnel)
@@ -3763,6 +3869,12 @@ pl_tex dvbridge_render_hdr10_texture(const struct dvbridge_renderer *r)
 pl_tex dvbridge_render_hdr10_last(const struct dvbridge_renderer *r)
 {
     return r && r->hdr10_whole ? r->hdr10[r->hdr10_shown] : NULL;
+}
+
+void dvbridge_render_set_picture(struct dvbridge_renderer *r, uint64_t picture)
+{
+    if (r)
+        r->picture = picture;
 }
 
 pl_tex dvbridge_render_texture(const struct dvbridge_renderer *r)
@@ -3863,7 +3975,9 @@ void dvbridge_render_allow_reuse(struct dvbridge_renderer *r, bool allow)
 
 bool dvbridge_render_reused(const struct dvbridge_renderer *r)
 {
-    return r && r->ready && r->reused;
+    /* (Hades: or a picture of dvbridge_render_hdr10() or dvbridge_render_plain() that a texture held, which is
+     * hdr10_ready, not ready) */
+    return r && (r->ready || r->hdr10_ready) && r->reused;
 }
 
 void dvbridge_render_set_step(struct dvbridge_renderer *r, int level)

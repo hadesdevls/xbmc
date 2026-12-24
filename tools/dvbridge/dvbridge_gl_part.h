@@ -22,12 +22,18 @@
  * the samples as they are, of any format, without a pass of its own. Current GL context required. */
 #include "dvbridge_gl_frame.h"
 #include <stdbool.h>
+#include <stdint.h>
 
 struct dvbridge_gl_part {
     unsigned textures[3];
     int widths[3], heights[3];
     unsigned formats[3];
     int planes;
+    /* Hades: the part it holds (dvbridge_gl_part_copy_of()): of the picture so named (0: none), copied from those
+     * planes of a picture of that layout and size, at x, y, of w x h */
+    uint64_t picture;
+    int layout, width, height, x, y, w, h;
+    struct dvbridge_gl_plane from[3];
 };
 
 /* Whether the context has the copy (glCopyImageSubData() or one of its extensions). */
@@ -42,6 +48,16 @@ bool dvbridge_gl_part_available(void);
 bool dvbridge_gl_part_copy(struct dvbridge_gl_part *part, enum dvbridge_gl_layout layout, int width, int height,
                            const struct dvbridge_gl_plane planes[3], int x, int y, int w, int h,
                            struct dvbridge_gl_plane out[3]);
+
+/* Hades: ... of the picture that the caller names picture (Kodi: its serial; 0: none named): where *part holds that
+ * part of that picture already (the same picture, layout, size, planes and part, copied whole by a call of this
+ * before, and nothing copied into it since), nothing is copied again and its textures are given in out[] as they
+ * are. So the views of a 3D picture shown for more than one refresh are copied once. Otherwise as
+ * dvbridge_gl_part_copy(), after which a part holds no picture named. */
+#define DVBRIDGE_GL_PART_COPY_OF 1
+bool dvbridge_gl_part_copy_of(struct dvbridge_gl_part *part, uint64_t picture, enum dvbridge_gl_layout layout,
+                              int width, int height, const struct dvbridge_gl_plane planes[3], int x, int y, int w,
+                              int h, struct dvbridge_gl_plane out[3]);
 
 /* The textures of *part deleted (current GL context required), and *part zeroed. */
 void dvbridge_gl_part_free(struct dvbridge_gl_part *part);
