@@ -47,3 +47,7 @@ if(ENABLE_DVBRIDGE)
 endif()
 
 core_add_library(dvddemuxers)
+if(ENABLE_DVBRIDGE)
+  # the probe of the RPU of a stream (dvbridge_probe.h)
+  target_link_libraries(${CORE_LIBRARY} PRIVATE dvbridge_core)
+endif()

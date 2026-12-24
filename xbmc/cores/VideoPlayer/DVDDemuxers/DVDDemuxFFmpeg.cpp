@@ -765,9 +765,10 @@ void CDVDDemuxFFmpeg::Dispose()
   av_packet_unref(&m_pkt.pkt);
 #ifdef HAVE_DVBRIDGE
   ReportDVLayers();
-  m_dvMerge.Clear();
+  m_dvMerge.Restart();
   m_dvBaseIndex = -1;
   m_dvEnhancementIndex = -1;
+  m_dvVerified = true;
 #endif
 
   if (m_pFormatContext)
@@ -1167,14 +1168,28 @@ void CDVDDemuxFFmpeg::FindDVLayers()
   }
 
   ReportDVLayers();
-  m_dvMerge.Clear();
+  m_dvMerge.Restart();
   m_dvBaseIndex = base;
   m_dvEnhancementIndex = enhancement;
   m_dvRecord = layers.record;
+  m_dvVerified = !joined || layers.verified;
   if (!joined)
     return;
 
   m_dvMerge.Configure(layers);
+  if (!layers.verified)
+  {
+    CLog::Log(LOGINFO,
+              "CDVDDemuxFFmpeg: two HEVC tracks of Matroska that nothing groups, stream {} of "
+              "the size of a Dolby Vision enhancement layer for stream {} ({}): a Dolby Vision "
+              "pair only if the first packets of stream {} have an RPU and the ones of stream {} "
+              "none",
+              enhancement, base,
+              layers.described ? "a Dolby Vision record on the second one only"
+                               : "no Dolby Vision record",
+              enhancement, base);
+    return;
+  }
   const char* how = "a Blu-ray stream, by its stream numbers";
   if (layers.container == Container::MP4)
     how = "MP4, by the reference and the Dolby Vision record of the enhancement track; units "
@@ -1208,6 +1223,57 @@ void CDVDDemuxFFmpeg::KeepDVLayers()
   m_pFormatContext->streams[m_dvEnhancementIndex]->discard = AVDISCARD_NONE;
 }
 
+void CDVDDemuxFFmpeg::CheckDVLayers()
+{
+  using Verification = CDVLayerMerge::Verification;
+  if (m_dvBaseIndex < 0 || m_dvVerified)
+    return;
+
+  const Verification verification = m_dvMerge.GetVerification();
+  if (verification == Verification::VERIFIED)
+  {
+    m_dvVerified = true;
+    CLog::Log(LOGINFO,
+              "CDVDDemuxFFmpeg: stream {} has the RPUs of a Dolby Vision enhancement layer and "
+              "stream {} none: they are a pair, and stream {} is Dolby Vision profile 7 from "
+              "here on",
+              m_dvEnhancementIndex, m_dvBaseIndex, m_dvBaseIndex);
+    if (CDemuxStream* stream = GetStream(m_dvBaseIndex))
+      PromoteDolbyVision(stream, m_dvRecord,
+                         m_pFormatContext->streams[m_dvEnhancementIndex]->codecpar);
+  }
+  else if (verification == Verification::REFUSED)
+  {
+    if (m_dvEnhancementIndex >= 0)
+      CLog::Log(LOGINFO,
+                "CDVDDemuxFFmpeg: streams {} and {} are no Dolby Vision pair (no RPU in the "
+                "first packets of the second, or one in those of the first): two streams, as "
+                "they were",
+                m_dvBaseIndex, m_dvEnhancementIndex);
+    // the second track becomes a stream with its next packet (AddStream())
+    m_dvEnhancementIndex = -1;
+    // what waited goes out first
+    if (m_dvMerge.Empty())
+      m_dvBaseIndex = -1;
+  }
+}
+
+void CDVDDemuxFFmpeg::PromoteDolbyVision(CDemuxStream* stream,
+                                        const AVDOVIDecoderConfigurationRecord& record,
+                                        const AVCodecParameters* enhancement)
+{
+  auto* video = dynamic_cast<CDemuxStreamVideo*>(stream);
+  if (!video)
+    return;
+  video->hdr_type = StreamHdrType::HDR_TYPE_DOLBYVISION;
+  video->dovi = record;
+  if (enhancement &&
+      CDVLayerMerge::IsConfigurationRecord(enhancement->extradata, enhancement->extradata_size))
+    video->doviELConfig = FFmpegExtraData(enhancement->extradata, enhancement->extradata_size);
+  // VideoPlayer opens the codec of the stream again with what it is now (CheckStreamChanges())
+  video->changes++;
+}
+
 void CDVDDemuxFFmpeg::ReportDVLayers()
 {
   const CDVLayerMerge::Counts& counts = m_dvMerge.GetCounts();
@@ -1239,6 +1305,7 @@ int CDVDDemuxFFmpeg::ReadFrame(AVPacket* packet)
     const CDVLayerMerge::Counts& counts = m_dvMerge.GetCounts();
     if (!m_dvReported && counts.joined + counts.alone >= FIRST_REPORT)
       ReportDVLayers();
+    CheckDVLayers();
     return result;
   }
 #endif
@@ -2208,7 +2275,8 @@ CDemuxStream* CDVDDemuxFFmpeg::AddStream(int streamIdx)
 #endif
         }
 #ifdef HAVE_DVBRIDGE
-        if (streamIdx == m_dvBaseIndex)
+        // (an unverified pair is no Dolby Vision stream until its packets show it: CheckDVLayers())
+        if (streamIdx == m_dvBaseIndex && m_dvVerified)
         {
           // The base layer of a Dolby Vision stream in two tracks carries no Dolby Vision record
           // of its own. For the player it is the stream of the one-track form that ReadFrame()
