@@ -302,6 +302,28 @@ unsigned CDVDMessageQueue::GetPacketCount(CDVDMsg::Message type)
   return count;
 }
 
+bool CDVDMessageQueue::HasPendingSeek() const
+{
+  std::unique_lock lock(m_section);
+  const auto movesPlayback = [](const DVDMessageListItem& item)
+  {
+    return item.message->IsType(CDVDMsg::PLAYER_SEEK) ||
+           item.message->IsType(CDVDMsg::PLAYER_SEEK_CHAPTER) ||
+           item.message->IsType(CDVDMsg::PLAYER_SET_STATE);
+  };
+  return std::any_of(m_messages.begin(), m_messages.end(), movesPlayback) ||
+         std::any_of(m_prioMessages.begin(), m_prioMessages.end(), movesPlayback);
+}
+
+void CDVDMessageQueue::PutSubtitleRefresh(const std::shared_ptr<CDVDMsgPlayerSeek>& seek)
+{
+  // Hold the queue through the insertion. A later seek supersedes
+  // this one in VideoPlayer, just as it does for two manual seeks.
+  std::unique_lock lock(m_section);
+  if (m_bInitialized && !m_bAbortRequest && !HasPendingSeek())
+    Put(seek);
+}
+
 bool CDVDMessageQueue::IsEmpty() const
 {
   std::unique_lock lock(m_section);
