@@ -242,3 +242,11 @@ msgstr "适用于切换刷新率或 HDR 模式后需要几秒才能显示画面�
 msgctxt "#65902"
 msgid "The video starts in {0} s. Press OK to start it now."
 msgstr "视频将在 {0} 秒后开始。按 OK 立即开始。"
+
+msgctxt "#65910"
+msgid "Show badges when a video starts"
+msgstr "视频开始时显示标识"
+
+msgctxt "#65911"
+msgid "The formats of the picture and sound that really go out, such as Dolby Vision FEL or Dolby Atmos, in the upper left corner for a few seconds. A format that is not known for certain is not shown."
+msgstr "在左上角显示几秒实际输出的画面和声音格式，例如 Dolby Vision FEL 或 Dolby Atmos。无法确定的格式不会显示。"

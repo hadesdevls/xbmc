@@ -242,3 +242,11 @@ msgstr "Für einen Projektor oder Receiver, der nach einem Wechsel der Bildwiede
 msgctxt "#65902"
 msgid "The video starts in {0} s. Press OK to start it now."
 msgstr "Das Video startet in {0} s. OK drücken, um es jetzt zu starten."
+
+msgctxt "#65910"
+msgid "Show badges when a video starts"
+msgstr "Abzeichen beim Start eines Videos anzeigen"
+
+msgctxt "#65911"
+msgid "The formats of the picture and sound that really go out, such as Dolby Vision FEL or Dolby Atmos, in the upper left corner for a few seconds. A format that is not known for certain is not shown."
+msgstr "Die Bild- und Tonformate, die wirklich ausgegeben werden, etwa Dolby Vision FEL oder Dolby Atmos, für einige Sekunden oben links. Ein Format, das nicht sicher bekannt ist, wird nicht angezeigt."

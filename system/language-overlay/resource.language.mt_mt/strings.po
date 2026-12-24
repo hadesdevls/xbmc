@@ -7378,3 +7378,11 @@ msgstr "Għal proġettur jew riċevitur li jieħu s-sekondi biex juri l-istampa 
 msgctxt "#65902"
 msgid "The video starts in {0} s. Press OK to start it now."
 msgstr "Il-vidjo jibda fi {0} s. Agħfas OK biex jibda issa."
+
+msgctxt "#65910"
+msgid "Show badges when a video starts"
+msgstr "Uri l-badges meta jibda vidjo"
+
+msgctxt "#65911"
+msgid "The formats of the picture and sound that really go out, such as Dolby Vision FEL or Dolby Atmos, in the upper left corner for a few seconds. A format that is not known for certain is not shown."
+msgstr "Il-formati tal-istampa u tal-ħoss li verament joħorġu, bħal Dolby Vision FEL jew Dolby Atmos, fir-rokna ta' fuq tax-xellug għal ftit sekondi. Format li mhux magħruf b'ċertezza ma jintweriex."

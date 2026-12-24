@@ -17730,3 +17730,11 @@ msgstr "برای پروژکتور یا گیرنده‌ای که پس از تغی
 msgctxt "#65902"
 msgid "The video starts in {0} s. Press OK to start it now."
 msgstr "ویدیو تا {0} ثانیه دیگر شروع می‌شود. برای شروع همین حالا OK را فشار دهید."
+
+msgctxt "#65910"
+msgid "Show badges when a video starts"
+msgstr "نشان دادن نشان‌ها هنگام شروع ویدیو"
+
+msgctxt "#65911"
+msgid "The formats of the picture and sound that really go out, such as Dolby Vision FEL or Dolby Atmos, in the upper left corner for a few seconds. A format that is not known for certain is not shown."
+msgstr "فارمت‌های تصویر و صدا که واقعاً خارج می‌شوند، مانند Dolby Vision FEL یا Dolby Atmos، چند ثانیه در گوشه بالا سمت چپ. فارمتی که با اطمینان معلوم نباشد نشان داده نمی‌شود."

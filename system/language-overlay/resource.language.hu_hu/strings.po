@@ -242,3 +242,11 @@ msgstr "Olyan projektorhoz vagy erősítőhöz, amely a képfrissítés vagy a H
 msgctxt "#65902"
 msgid "The video starts in {0} s. Press OK to start it now."
 msgstr "A videó {0} mp múlva indul. Az azonnali indításhoz nyomja meg az OK gombot."
+
+msgctxt "#65910"
+msgid "Show badges when a video starts"
+msgstr "Jelvények megjelenítése a videó indulásakor"
+
+msgctxt "#65911"
+msgid "The formats of the picture and sound that really go out, such as Dolby Vision FEL or Dolby Atmos, in the upper left corner for a few seconds. A format that is not known for certain is not shown."
+msgstr "A ténylegesen kimenő kép- és hangformátum, például Dolby Vision FEL vagy Dolby Atmos, néhány másodpercig a bal felső sarokban. A biztosan nem ismert formátum nem jelenik meg."

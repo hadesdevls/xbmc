@@ -67,6 +67,8 @@
 #define WINDOW_DIALOG_HADES_PLAYER_INFO 10199
 //! Hades: the video analyser (CGUIDialogHadesScopes); an id that Kodi does not use
 #define WINDOW_DIALOG_HADES_SCOPES 10198
+//! Hades: the badges of a video that starts (CGUIDialogHadesBadges)
+#define WINDOW_DIALOG_HADES_BADGES 10195
 //! Hades: local confirmation of a picture comparison, separate from add-on questions
 #define WINDOW_DIALOG_HADES_PROFILE_CONFIRM 10197
 //! Hades: one search in several add-ons (CGUIWindowHadesSearch); an id that Kodi does not use

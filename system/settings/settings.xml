@@ -160,6 +160,19 @@
         <default>false</default>
         <control type="toggle" />
       </setting>
+      <!-- Hades: the badges of a video that starts: the formats of picture and sound that go out
+           (xbmc/dialogs/GUIDialogHadesBadges.h) -->
+      <setting id="videoscreen.hadesstartbadges" type="boolean" label="65910" help="65911">
+        <requirement>
+          <and>
+            <condition>HAVE_GBM</condition>
+            <condition>HAS_GLES</condition>
+          </and>
+        </requirement>
+        <level>2</level>
+        <default>false</default>
+        <control type="toggle" />
+      </setting>
       <!-- Hades: Kodi's own player information in place of the pages of Hades
            (CGUIDialogPlayerProcessInfo::AllocResources()) -->
       <setting id="videoscreen.hadeskodiplayerinfo" type="boolean" label="62200" help="62201">

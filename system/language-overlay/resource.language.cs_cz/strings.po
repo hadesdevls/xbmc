@@ -242,3 +242,11 @@ msgstr "Pro projektor nebo receiver, kterému po změně obnovovací frekvence n
 msgctxt "#65902"
 msgid "The video starts in {0} s. Press OK to start it now."
 msgstr "Video začne za {0} s. Stisknutím OK začne hned."
+
+msgctxt "#65910"
+msgid "Show badges when a video starts"
+msgstr "Zobrazit odznaky na začátku videa"
+
+msgctxt "#65911"
+msgid "The formats of the picture and sound that really go out, such as Dolby Vision FEL or Dolby Atmos, in the upper left corner for a few seconds. A format that is not known for certain is not shown."
+msgstr "Formáty obrazu a zvuku, které skutečně vycházejí, například Dolby Vision FEL nebo Dolby Atmos, na pár sekund v levém horním rohu. Formát, který není jistě znám, se nezobrazí."

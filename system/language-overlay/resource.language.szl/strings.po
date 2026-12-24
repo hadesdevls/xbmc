@@ -5450,3 +5450,11 @@ msgstr "Dlo projektora abo amplitunera, co po zmianie frekwyncyje ôdświyżani�
 msgctxt "#65902"
 msgid "The video starts in {0} s. Press OK to start it now."
 msgstr "Wideo zacznie sie za {0} s. Wciś OK, coby zacznyć teroz."
+
+msgctxt "#65910"
+msgid "Show badges when a video starts"
+msgstr "Pokazuj ôznaczynia na poczōntku wideo"
+
+msgctxt "#65911"
+msgid "The formats of the picture and sound that really go out, such as Dolby Vision FEL or Dolby Atmos, in the upper left corner for a few seconds. A format that is not known for certain is not shown."
+msgstr "Formaty ôbrazu i klangu, co naprŏwdy wychodzōm, jak Dolby Vision FEL abo Dolby Atmos, bez pŏrã sekund we wiyrchnim lewym rogu. Format, co niy ma zicher znany, sie niy pokazuje."

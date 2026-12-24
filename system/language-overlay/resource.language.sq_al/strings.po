@@ -10642,3 +10642,11 @@ msgstr "Për një projektor ose marrës që i duhen sekonda për ta shfaqur figu
 msgctxt "#65902"
 msgid "The video starts in {0} s. Press OK to start it now."
 msgstr "Videoja fillon pas {0} s. Shtyp OK për ta nisur tani."
+
+msgctxt "#65910"
+msgid "Show badges when a video starts"
+msgstr "Shfaq distinktivët kur fillon një video"
+
+msgctxt "#65911"
+msgid "The formats of the picture and sound that really go out, such as Dolby Vision FEL or Dolby Atmos, in the upper left corner for a few seconds. A format that is not known for certain is not shown."
+msgstr "Formatet e figurës dhe të zërit që dalin vërtet, si Dolby Vision FEL ose Dolby Atmos, për disa sekonda në këndin e sipërm majtas. Një format që nuk dihet me siguri nuk shfaqet."

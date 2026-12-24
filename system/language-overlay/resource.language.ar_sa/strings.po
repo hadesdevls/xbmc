@@ -1802,3 +1802,11 @@ msgstr "لجهاز عرض أو مستقبِل يستغرق ثواني لإظها
 msgctxt "#65902"
 msgid "The video starts in {0} s. Press OK to start it now."
 msgstr "يبدأ الفيديو خلال {0} ث. اضغط OK لبدئه الآن."
+
+msgctxt "#65910"
+msgid "Show badges when a video starts"
+msgstr "إظهار الشارات عند بدء الفيديو"
+
+msgctxt "#65911"
+msgid "The formats of the picture and sound that really go out, such as Dolby Vision FEL or Dolby Atmos, in the upper left corner for a few seconds. A format that is not known for certain is not shown."
+msgstr "تنسيقا الصورة والصوت اللذان يخرجان فعلًا، مثل Dolby Vision FEL أو Dolby Atmos، في الزاوية العلوية اليسرى لبضع ثوانٍ. التنسيق غير المعروف يقينًا لا يظهر."

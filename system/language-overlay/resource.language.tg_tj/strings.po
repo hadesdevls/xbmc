@@ -9874,3 +9874,11 @@ msgstr "Барои проектор ё қабулкунандае, ки пас �
 msgctxt "#65902"
 msgid "The video starts in {0} s. Press OK to start it now."
 msgstr "Видео пас аз {0} с оғоз мешавад. Барои ҳозир оғоз кардан OK-ро пахш кунед."
+
+msgctxt "#65910"
+msgid "Show badges when a video starts"
+msgstr "Нишон додани нишонҳо ҳангоми оғози видео"
+
+msgctxt "#65911"
+msgid "The formats of the picture and sound that really go out, such as Dolby Vision FEL or Dolby Atmos, in the upper left corner for a few seconds. A format that is not known for certain is not shown."
+msgstr "Форматҳои тасвир ва садо, ки воқеан мебароянд, ба мисли Dolby Vision FEL ё Dolby Atmos, чанд сония дар кунҷи болоии чап. Формате, ки аниқ маълум нест, нишон дода намешавад."

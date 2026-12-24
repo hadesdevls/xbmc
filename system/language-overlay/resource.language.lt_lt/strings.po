@@ -2294,3 +2294,11 @@ msgstr "Projektoriui ar imtuvui, kuriam pakeitus atnaujinimo dažnį ar HDR rež
 msgctxt "#65902"
 msgid "The video starts in {0} s. Press OK to start it now."
 msgstr "Vaizdo įrašas prasidės po {0} s. Paspauskite OK, kad prasidėtų dabar."
+
+msgctxt "#65910"
+msgid "Show badges when a video starts"
+msgstr "Rodyti ženklelius prasidėjus vaizdo įrašui"
+
+msgctxt "#65911"
+msgid "The formats of the picture and sound that really go out, such as Dolby Vision FEL or Dolby Atmos, in the upper left corner for a few seconds. A format that is not known for certain is not shown."
+msgstr "Vaizdo ir garso formatai, kurie iš tikrųjų išeina, pvz., Dolby Vision FEL ar Dolby Atmos, kelias sekundes viršutiniame kairiajame kampe. Tiksliai nežinomas formatas nerodomas."

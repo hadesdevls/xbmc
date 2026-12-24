@@ -3330,3 +3330,11 @@ msgstr "Untuk projektor atau penerima yang mengambil masa beberapa saat untuk me
 msgctxt "#65902"
 msgid "The video starts in {0} s. Press OK to start it now."
 msgstr "Video bermula dalam {0} s. Tekan OK untuk memulakannya sekarang."
+
+msgctxt "#65910"
+msgid "Show badges when a video starts"
+msgstr "Tunjukkan lencana apabila video bermula"
+
+msgctxt "#65911"
+msgid "The formats of the picture and sound that really go out, such as Dolby Vision FEL or Dolby Atmos, in the upper left corner for a few seconds. A format that is not known for certain is not shown."
+msgstr "Format gambar dan bunyi yang benar-benar keluar, seperti Dolby Vision FEL atau Dolby Atmos, di sudut kiri atas selama beberapa saat. Format yang tidak diketahui dengan pasti tidak ditunjukkan."

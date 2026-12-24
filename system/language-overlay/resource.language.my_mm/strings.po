@@ -13722,3 +13722,11 @@ msgstr "ပြန်လည်ဆန်းသစ်နှုန်း သို�
 msgctxt "#65902"
 msgid "The video starts in {0} s. Press OK to start it now."
 msgstr "ဗီဒီယိုသည် {0} စက္ကန့်အတွင်း စတင်မည်။ ယခုစတင်ရန် OK ကိုနှိပ်ပါ။"
+
+msgctxt "#65910"
+msgid "Show badges when a video starts"
+msgstr "ဗီဒီယိုစတင်ချိန်တွင် တံဆိပ်များပြရန်"
+
+msgctxt "#65911"
+msgid "The formats of the picture and sound that really go out, such as Dolby Vision FEL or Dolby Atmos, in the upper left corner for a few seconds. A format that is not known for certain is not shown."
+msgstr "Dolby Vision FEL သို့မဟုတ် Dolby Atmos ကဲ့သို့ အမှန်တကယ်ထွက်သော ပုံနှင့်အသံ ဖော်မတ်များကို ဘယ်ဘက်အပေါ်ထောင့်တွင် စက္ကန့်အနည်းငယ် ပြသည်။ သေချာမသိသော ဖော်မတ်ကို မပြပါ။"

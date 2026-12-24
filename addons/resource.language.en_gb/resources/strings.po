@@ -31168,6 +31168,18 @@ msgctxt "#65902"
 msgid "The video starts in {0} s. Press OK to start it now."
 msgstr ""
 
+#. Hades: videoscreen.hadesstartbadges
+#: system/settings/settings.xml
+msgctxt "#65910"
+msgid "Show badges when a video starts"
+msgstr ""
+
+#. Hades: videoscreen.hadesstartbadges
+#: system/settings/settings.xml
+msgctxt "#65911"
+msgid "The formats of the picture and sound that really go out, such as Dolby Vision FEL or Dolby Atmos, in the upper left corner for a few seconds. A format that is not known for certain is not shown."
+msgstr ""
+
 #. Hades: Context menu of a folder of a video add-on. Puts it on the Home screen.
 #: xbmc/ContextMenus.cpp
 msgctxt "#66000"

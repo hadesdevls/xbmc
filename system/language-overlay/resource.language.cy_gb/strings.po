@@ -7438,3 +7438,11 @@ msgstr "Ar gyfer taflunydd neu dderbynnydd sy'n cymryd eiliadau i ddangos y llun
 msgctxt "#65902"
 msgid "The video starts in {0} s. Press OK to start it now."
 msgstr "Mae'r fideo'n dechrau mewn {0} e. Pwyswch OK i'w ddechrau nawr."
+
+msgctxt "#65910"
+msgid "Show badges when a video starts"
+msgstr "Dangos bathodynnau pan fydd fideo'n dechrau"
+
+msgctxt "#65911"
+msgid "The formats of the picture and sound that really go out, such as Dolby Vision FEL or Dolby Atmos, in the upper left corner for a few seconds. A format that is not known for certain is not shown."
+msgstr "Fformatau'r llun a'r sain sy'n mynd allan go iawn, fel Dolby Vision FEL neu Dolby Atmos, yn y gornel chwith uchaf am ychydig eiliadau. Ni ddangosir fformat nad yw'n hysbys yn sicr."

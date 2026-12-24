@@ -5742,3 +5742,11 @@ msgstr "Για προβολέα ή δέκτη που χρειάζεται δευ
 msgctxt "#65902"
 msgid "The video starts in {0} s. Press OK to start it now."
 msgstr "Το βίντεο αρχίζει σε {0} δ. Πατήστε OK για να αρχίσει τώρα."
+
+msgctxt "#65910"
+msgid "Show badges when a video starts"
+msgstr "Εμφάνιση σημάτων όταν αρχίζει ένα βίντεο"
+
+msgctxt "#65911"
+msgid "The formats of the picture and sound that really go out, such as Dolby Vision FEL or Dolby Atmos, in the upper left corner for a few seconds. A format that is not known for certain is not shown."
+msgstr "Οι μορφές εικόνας και ήχου που πραγματικά εξέρχονται, όπως Dolby Vision FEL ή Dolby Atmos, για λίγα δευτερόλεπτα στην επάνω αριστερή γωνία. Μια μορφή που δεν είναι γνωστή με βεβαιότητα δεν εμφανίζεται."

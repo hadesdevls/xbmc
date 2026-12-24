@@ -1418,3 +1418,11 @@ msgstr "Za projektor ali sprejemnik, ki po spremembi frekvence osveževanja ali 
 msgctxt "#65902"
 msgid "The video starts in {0} s. Press OK to start it now."
 msgstr "Video se začne čez {0} s. Pritisnite OK za začetek zdaj."
+
+msgctxt "#65910"
+msgid "Show badges when a video starts"
+msgstr "Pokaži značke, ko se video začne"
+
+msgctxt "#65911"
+msgid "The formats of the picture and sound that really go out, such as Dolby Vision FEL or Dolby Atmos, in the upper left corner for a few seconds. A format that is not known for certain is not shown."
+msgstr "Oblike slike in zvoka, ki v resnici izhajajo, na primer Dolby Vision FEL ali Dolby Atmos, nekaj sekund v zgornjem levem kotu. Oblika, ki ni zanesljivo znana, se ne pokaže."

@@ -17238,3 +17238,11 @@ msgstr "రిఫ్రెష్ రేటు లేదా HDR మోడ్ మ�
 msgctxt "#65902"
 msgid "The video starts in {0} s. Press OK to start it now."
 msgstr "వీడియో {0} సె.లో ప్రారంభమవుతుంది. ఇప్పుడే ప్రారంభించడానికి OK నొక్కండి."
+
+msgctxt "#65910"
+msgid "Show badges when a video starts"
+msgstr "వీడియో ప్రారంభమైనప్పుడు బ్యాడ్జ్‌లు చూపు"
+
+msgctxt "#65911"
+msgid "The formats of the picture and sound that really go out, such as Dolby Vision FEL or Dolby Atmos, in the upper left corner for a few seconds. A format that is not known for certain is not shown."
+msgstr "Dolby Vision FEL లేదా Dolby Atmos వంటి, నిజంగా బయటకు వెళ్లే చిత్రం మరియు ధ్వని ఫార్మాట్లు, కొన్ని సెకన్లపాటు పై ఎడమ మూలలో. కచ్చితంగా తెలియని ఫార్మాట్ చూపబడదు."

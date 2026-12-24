@@ -15694,3 +15694,11 @@ msgstr "ऐसे प्रोजेक्टर या रिसीवर क�
 msgctxt "#65902"
 msgid "The video starts in {0} s. Press OK to start it now."
 msgstr "वीडियो {0} से. में शुरू होगा। अभी शुरू करने के लिए OK दबाएँ।"
+
+msgctxt "#65910"
+msgid "Show badges when a video starts"
+msgstr "वीडियो शुरू होने पर बैज दिखाएँ"
+
+msgctxt "#65911"
+msgid "The formats of the picture and sound that really go out, such as Dolby Vision FEL or Dolby Atmos, in the upper left corner for a few seconds. A format that is not known for certain is not shown."
+msgstr "चित्र और ध्वनि के वे फ़ॉर्मैट जो वास्तव में बाहर जाते हैं, जैसे Dolby Vision FEL या Dolby Atmos, कुछ सेकंड के लिए ऊपरी बाएँ कोने में। जो फ़ॉर्मैट पक्का ज्ञात न हो, वह नहीं दिखाया जाता।"

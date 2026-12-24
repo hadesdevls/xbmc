@@ -4950,3 +4950,11 @@ msgstr "Dành cho máy chiếu hoặc bộ thu cần vài giây để hiện hì
 msgctxt "#65902"
 msgid "The video starts in {0} s. Press OK to start it now."
 msgstr "Video bắt đầu sau {0} giây. Nhấn OK để bắt đầu ngay."
+
+msgctxt "#65910"
+msgid "Show badges when a video starts"
+msgstr "Hiện huy hiệu khi video bắt đầu"
+
+msgctxt "#65911"
+msgid "The formats of the picture and sound that really go out, such as Dolby Vision FEL or Dolby Atmos, in the upper left corner for a few seconds. A format that is not known for certain is not shown."
+msgstr "Định dạng hình ảnh và âm thanh thực sự được xuất ra, như Dolby Vision FEL hoặc Dolby Atmos, trong vài giây ở góc trên bên trái. Định dạng không biết chắc sẽ không hiện."

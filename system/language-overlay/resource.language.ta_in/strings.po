@@ -9782,3 +9782,11 @@ msgstr "புதுப்பிப்பு வீதம் அல்லது 
 msgctxt "#65902"
 msgid "The video starts in {0} s. Press OK to start it now."
 msgstr "காணொளி {0} வி-இல் தொடங்கும். இப்போதே தொடங்க OK அழுத்தவும்."
+
+msgctxt "#65910"
+msgid "Show badges when a video starts"
+msgstr "காணொளி தொடங்கும்போது அடையாளங்களைக் காட்டு"
+
+msgctxt "#65911"
+msgid "The formats of the picture and sound that really go out, such as Dolby Vision FEL or Dolby Atmos, in the upper left corner for a few seconds. A format that is not known for certain is not shown."
+msgstr "Dolby Vision FEL அல்லது Dolby Atmos போன்று உண்மையில் வெளியேறும் படம் மற்றும் ஒலியின் வடிவங்கள், சில வினாடிகள் மேல் இடது மூலையில். உறுதியாகத் தெரியாத வடிவம் காட்டப்படாது."

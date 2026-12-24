@@ -203,6 +203,7 @@ set(HEADERS ActorProtocol.h
             SoundOutputs.h
             SpeakerPlan.h
             Speed.h
+            StartBadges.h
             Stopwatch.h
             StreamDetails.h
             StreamUtils.h

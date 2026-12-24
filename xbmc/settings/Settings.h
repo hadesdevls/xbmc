@@ -577,6 +577,8 @@ public:
   //! Hades: Kodi's own player information (DialogPlayerProcessInfoKodi.xml) in place of the pages of
   //! Hades (CGUIDialogPlayerProcessInfo::AllocResources())
   static constexpr auto SETTING_VIDEOSCREEN_HADESKODIPLAYERINFO = "videoscreen.hadeskodiplayerinfo";
+  // Hades: the badges of a video that starts (dialogs/GUIDialogHadesBadges.h)
+  static constexpr auto SETTING_VIDEOSCREEN_HADESSTARTBADGES = "videoscreen.hadesstartbadges";
   static constexpr auto SETTING_VIDEOSCREEN_HADESPLAYBACKMODE = "videoscreen.hadesplaybackmode";
   //! Hades: native Dolby Vision is sent without the trims of its metadata (levels 2 and 8, and
   //! 10, the targets of level 8), for displays that map it better without them (some

@@ -10094,3 +10094,11 @@ msgstr "Mō te pūrere tuku whakaahua, te kaiwhiwhi rānei he hēkona te roa ki 
 msgctxt "#65902"
 msgid "The video starts in {0} s. Press OK to start it now."
 msgstr "Ka tīmata te ataata i roto i te {0} hēk. Pēhia OK kia tīmata ināianei."
+
+msgctxt "#65910"
+msgid "Show badges when a video starts"
+msgstr "Whakaatu tohu ina tīmata te ataata"
+
+msgctxt "#65911"
+msgid "The formats of the picture and sound that really go out, such as Dolby Vision FEL or Dolby Atmos, in the upper left corner for a few seconds. A format that is not known for certain is not shown."
+msgstr "Ko ngā hōputu pikitia, oro hoki e puta pono ana, pērā i a Dolby Vision FEL, i a Dolby Atmos rānei, mō ētahi hēkona i te kokonga mauī o runga. Kāore e whakaaturia te hōputu kāore i te tino mōhiotia."

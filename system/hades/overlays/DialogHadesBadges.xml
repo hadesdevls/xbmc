@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  The badges of a video that starts (CGUIDialogHadesBadges), for every skin that has no DialogHadesBadges.xml of its
+  own, in the coordinates of 1080p: the format of the picture and that of the sound that go out, in the upper left
+  corner, away from the subtitles and from the notifications. The words are the properties hades.badges.* of the
+  dialog. Written for Hades: Copyright (C) 2026 Hades. SPDX-License-Identifier: GPL-2.0-or-later
+-->
+<window>
+	<controls>
+		<control type="grouplist">
+			<left>60</left>
+			<top>60</top>
+			<width>1200</width>
+			<height>60</height>
+			<orientation>horizontal</orientation>
+			<itemgap>16</itemgap>
+			<animation effect="fade" time="400">WindowOpen</animation>
+			<animation effect="fade" time="400">WindowClose</animation>
+			<!-- inside the picture of a scope film (hades.osd.insetsteps, docs/skins.md) -->
+			<animation effect="slide" end="0,4" time="0" condition="String.Contains(Window(Home).Property(hades.osd.insetsteps),_4_)">Conditional</animation>
+			<animation effect="slide" end="0,8" time="0" condition="String.Contains(Window(Home).Property(hades.osd.insetsteps),_8_)">Conditional</animation>
+			<animation effect="slide" end="0,16" time="0" condition="String.Contains(Window(Home).Property(hades.osd.insetsteps),_16_)">Conditional</animation>
+			<animation effect="slide" end="0,32" time="0" condition="String.Contains(Window(Home).Property(hades.osd.insetsteps),_32_)">Conditional</animation>
+			<animation effect="slide" end="0,64" time="0" condition="String.Contains(Window(Home).Property(hades.osd.insetsteps),_64_)">Conditional</animation>
+			<animation effect="slide" end="0,128" time="0" condition="String.Contains(Window(Home).Property(hades.osd.insetsteps),_128_)">Conditional</animation>
+			<control type="button">
+				<width min="120" max="560">auto</width>
+				<height>60</height>
+				<label>$INFO[Window.Property(hades.badges.picture)]$INFO[Window.Property(hades.badges.picturedetail),  [COLOR FFF5D6A9],[/COLOR]]</label>
+				<font>font13</font>
+				<textcolor>FFF5F6FB</textcolor>
+				<textoffsetx>26</textoffsetx>
+				<align>center</align>
+				<aligny>center</aligny>
+				<texturefocus border="20" colordiffuse="E60D0E12">special://xbmc/system/hades/overlays/plate.png</texturefocus>
+				<texturenofocus border="20" colordiffuse="E60D0E12">special://xbmc/system/hades/overlays/plate.png</texturenofocus>
+				<visible>!String.IsEmpty(Window.Property(hades.badges.picture))</visible>
+			</control>
+			<control type="button">
+				<width min="120" max="560">auto</width>
+				<height>60</height>
+				<label>$INFO[Window.Property(hades.badges.sound)]$INFO[Window.Property(hades.badges.sounddetail),  [COLOR FFF5D6A9],[/COLOR]]</label>
+				<font>font13</font>
+				<textcolor>FFF5F6FB</textcolor>
+				<textoffsetx>26</textoffsetx>
+				<align>center</align>
+				<aligny>center</aligny>
+				<texturefocus border="20" colordiffuse="E60D0E12">special://xbmc/system/hades/overlays/plate.png</texturefocus>
+				<texturenofocus border="20" colordiffuse="E60D0E12">special://xbmc/system/hades/overlays/plate.png</texturenofocus>
+				<visible>!String.IsEmpty(Window.Property(hades.badges.sound))</visible>
+			</control>
+		</control>
+	</controls>
+</window>

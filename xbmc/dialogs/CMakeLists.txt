@@ -71,8 +71,12 @@ endif()
 
 # Hades: the video analyser, with the DV bridge (its measures: cores/VideoPlayer/VideoRenderers)
 if(ENABLE_DVBRIDGE)
-  list(APPEND SOURCES GUIDialogHadesScopes.cpp)
-  list(APPEND HEADERS GUIDialogHadesScopes.h)
+  list(APPEND SOURCES GUIDialogHadesBadges.cpp
+                      GUIDialogHadesOverlay.cpp
+                      GUIDialogHadesScopes.cpp)
+  list(APPEND HEADERS GUIDialogHadesBadges.h
+                      GUIDialogHadesOverlay.h
+                      GUIDialogHadesScopes.h)
 endif()
 
 core_add_library(dialogs)

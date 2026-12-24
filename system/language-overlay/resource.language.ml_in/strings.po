@@ -17954,3 +17954,11 @@ msgstr "പുതുക്കൽ നിരക്കോ HDR മോഡോ മാ�
 msgctxt "#65902"
 msgid "The video starts in {0} s. Press OK to start it now."
 msgstr "വീഡിയോ {0} സെക്കൻഡിൽ തുടങ്ങും. ഇപ്പോൾ തുടങ്ങാൻ OK അമർത്തുക."
+
+msgctxt "#65910"
+msgid "Show badges when a video starts"
+msgstr "വീഡിയോ തുടങ്ങുമ്പോൾ ബാഡ്ജുകൾ കാണിക്കുക"
+
+msgctxt "#65911"
+msgid "The formats of the picture and sound that really go out, such as Dolby Vision FEL or Dolby Atmos, in the upper left corner for a few seconds. A format that is not known for certain is not shown."
+msgstr "Dolby Vision FEL അല്ലെങ്കിൽ Dolby Atmos പോലെ യഥാർഥത്തിൽ പുറത്തേക്കു പോകുന്ന ചിത്രത്തിന്റെയും ശബ്ദത്തിന്റെയും ഫോർമാറ്റുകൾ ഏതാനും സെക്കൻഡ് മുകളിൽ ഇടതു മൂലയിൽ. ഉറപ്പായി അറിയാത്ത ഫോർമാറ്റ് കാണിക്കില്ല."

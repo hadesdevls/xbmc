@@ -1062,3 +1062,11 @@ msgstr "Za projektor ili risiver kome su potrebne sekunde da prikaže sliku posl
 msgctxt "#65902"
 msgid "The video starts in {0} s. Press OK to start it now."
 msgstr "Video počinje za {0} s. Pritisnite OK da počne sada."
+
+msgctxt "#65910"
+msgid "Show badges when a video starts"
+msgstr "Prikaži oznake kada video počne"
+
+msgctxt "#65911"
+msgid "The formats of the picture and sound that really go out, such as Dolby Vision FEL or Dolby Atmos, in the upper left corner for a few seconds. A format that is not known for certain is not shown."
+msgstr "Formati slike i zvuka koji zaista izlaze, kao Dolby Vision FEL ili Dolby Atmos, u gornjem levom uglu nekoliko sekundi. Format koji nije sigurno poznat ne prikazuje se."

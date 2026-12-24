@@ -1033,6 +1033,8 @@ private:
   KODI::UTILS::PLAYBACK_SUMMARY::CSummary m_playSummary;
   std::string m_playStatePublished; //!< hades.play.state as published
   std::string m_playIdPublished; //!< hades.play.id as published
+  //! What the display is sent (hades.out.hdrtype), "sdr" on a connector that cannot send HDR
+  std::string m_outputSent;
   bool m_playerInfoShown{false}; //!< the values are published (the page, or the check)
   bool m_playerInfoPage{false}; //!< the page itself is shown (what changes on it is lit)
   //! Home may be cleared or replaced between the two publishers' calls.

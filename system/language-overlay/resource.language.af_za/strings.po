@@ -1118,3 +1118,11 @@ msgstr "Vir 'n projektor of ontvanger wat sekondes neem om die beeld te wys ná 
 msgctxt "#65902"
 msgid "The video starts in {0} s. Press OK to start it now."
 msgstr "Die video begin oor {0} s. Druk OK om nou te begin."
+
+msgctxt "#65910"
+msgid "Show badges when a video starts"
+msgstr "Wys kentekens wanneer 'n video begin"
+
+msgctxt "#65911"
+msgid "The formats of the picture and sound that really go out, such as Dolby Vision FEL or Dolby Atmos, in the upper left corner for a few seconds. A format that is not known for certain is not shown."
+msgstr "Die formate van beeld en klank wat werklik uitgaan, soos Dolby Vision FEL of Dolby Atmos, vir 'n paar sekondes in die boonste linkerhoek. 'n Formaat wat nie met sekerheid bekend is nie, word nie gewys nie."

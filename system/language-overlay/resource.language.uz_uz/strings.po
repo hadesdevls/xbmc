@@ -14966,3 +14966,11 @@ msgstr "Yangilanish chastotasi yoki HDR rejimi o'zgargandan keyin tasvirni ko'rs
 msgctxt "#65902"
 msgid "The video starts in {0} s. Press OK to start it now."
 msgstr "Video {0} s dan keyin boshlanadi. Hozir boshlash uchun OK bosing."
+
+msgctxt "#65910"
+msgid "Show badges when a video starts"
+msgstr "Video boshlanganda belgilarni ko'rsatish"
+
+msgctxt "#65911"
+msgid "The formats of the picture and sound that really go out, such as Dolby Vision FEL or Dolby Atmos, in the upper left corner for a few seconds. A format that is not known for certain is not shown."
+msgstr "Haqiqatda chiqayotgan tasvir va ovoz formatlari, masalan Dolby Vision FEL yoki Dolby Atmos, bir necha soniya yuqori chap burchakda. Aniq ma'lum bo'lmagan format ko'rsatilmaydi."

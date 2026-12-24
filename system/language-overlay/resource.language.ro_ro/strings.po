@@ -1414,3 +1414,11 @@ msgstr "Pentru un proiector sau receiver căruia îi trebuie secunde ca să arat
 msgctxt "#65902"
 msgid "The video starts in {0} s. Press OK to start it now."
 msgstr "Videoclipul începe în {0} s. Apasă OK ca să înceapă acum."
+
+msgctxt "#65910"
+msgid "Show badges when a video starts"
+msgstr "Afișează insigne când începe un videoclip"
+
+msgctxt "#65911"
+msgid "The formats of the picture and sound that really go out, such as Dolby Vision FEL or Dolby Atmos, in the upper left corner for a few seconds. A format that is not known for certain is not shown."
+msgstr "Formatele de imagine și sunet care ies cu adevărat, precum Dolby Vision FEL sau Dolby Atmos, câteva secunde în colțul din stânga sus. Un format care nu este cunoscut cu siguranță nu este afișat."

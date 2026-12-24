@@ -1042,3 +1042,11 @@ msgstr "Pour un projecteur ou un amplificateur qui met quelques secondes à affi
 msgctxt "#65902"
 msgid "The video starts in {0} s. Press OK to start it now."
 msgstr "La vidéo commence dans {0} s. Appuyez sur OK pour la lancer maintenant."
+
+msgctxt "#65910"
+msgid "Show badges when a video starts"
+msgstr "Afficher des badges au début d'une vidéo"
+
+msgctxt "#65911"
+msgid "The formats of the picture and sound that really go out, such as Dolby Vision FEL or Dolby Atmos, in the upper left corner for a few seconds. A format that is not known for certain is not shown."
+msgstr "Les formats d'image et de son qui sortent réellement, comme Dolby Vision FEL ou Dolby Atmos, quelques secondes dans le coin supérieur gauche. Un format qui n'est pas connu avec certitude n'est pas affiché."

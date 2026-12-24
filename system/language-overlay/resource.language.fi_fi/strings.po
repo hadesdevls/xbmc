@@ -358,3 +358,11 @@ msgstr "Projektorille tai vastaanottimelle, jolta kuluu sekunteja kuvan näyttä
 msgctxt "#65902"
 msgid "The video starts in {0} s. Press OK to start it now."
 msgstr "Video alkaa {0} s kuluttua. Aloita heti painamalla OK."
+
+msgctxt "#65910"
+msgid "Show badges when a video starts"
+msgstr "Näytä merkit videon alkaessa"
+
+msgctxt "#65911"
+msgid "The formats of the picture and sound that really go out, such as Dolby Vision FEL or Dolby Atmos, in the upper left corner for a few seconds. A format that is not known for certain is not shown."
+msgstr "Kuvan ja äänen muodot, jotka todella lähtevät ulos, kuten Dolby Vision FEL tai Dolby Atmos, muutaman sekunnin ajan vasemmassa yläkulmassa. Muotoa, jota ei tiedetä varmasti, ei näytetä."

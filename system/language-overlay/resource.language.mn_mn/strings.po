@@ -15646,3 +15646,11 @@ msgstr "Сэргээх давтамж эсвэл HDR горим өөрчлөгд
 msgctxt "#65902"
 msgid "The video starts in {0} s. Press OK to start it now."
 msgstr "Видео {0} с-ийн дараа эхэлнэ. Одоо эхлүүлэхийн тулд OK дарна уу."
+
+msgctxt "#65910"
+msgid "Show badges when a video starts"
+msgstr "Видео эхлэхэд тэмдэг харуулах"
+
+msgctxt "#65911"
+msgid "The formats of the picture and sound that really go out, such as Dolby Vision FEL or Dolby Atmos, in the upper left corner for a few seconds. A format that is not known for certain is not shown."
+msgstr "Dolby Vision FEL эсвэл Dolby Atmos зэрэг үнэхээр гарч байгаа зураг, дууны форматыг зүүн дээд буланд хэдэн секунд харуулна. Баттай мэдэгдээгүй форматыг харуулахгүй."

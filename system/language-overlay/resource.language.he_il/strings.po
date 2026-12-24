@@ -1918,3 +1918,11 @@ msgstr "למקרן או למגבר שלוקח לו שניות להציג את ה
 msgctxt "#65902"
 msgid "The video starts in {0} s. Press OK to start it now."
 msgstr "הסרטון מתחיל בעוד {0} שנ'. יש ללחוץ OK כדי להתחיל עכשיו."
+
+msgctxt "#65910"
+msgid "Show badges when a video starts"
+msgstr "הצגת תגים כשסרטון מתחיל"
+
+msgctxt "#65911"
+msgid "The formats of the picture and sound that really go out, such as Dolby Vision FEL or Dolby Atmos, in the upper left corner for a few seconds. A format that is not known for certain is not shown."
+msgstr "תבניות התמונה והקול שיוצאות בפועל, כגון Dolby Vision FEL או Dolby Atmos, בפינה השמאלית העליונה לכמה שניות. תבנית שאינה ידועה בוודאות אינה מוצגת."

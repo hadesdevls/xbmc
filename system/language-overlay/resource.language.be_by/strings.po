@@ -1998,3 +1998,11 @@ msgstr "Для праектара або рэсівера, якому пасля
 msgctxt "#65902"
 msgid "The video starts in {0} s. Press OK to start it now."
 msgstr "Відэа пачнецца праз {0} с. Націсніце OK, каб пачаць зараз."
+
+msgctxt "#65910"
+msgid "Show badges when a video starts"
+msgstr "Паказваць значкі, калі відэа пачынаецца"
+
+msgctxt "#65911"
+msgid "The formats of the picture and sound that really go out, such as Dolby Vision FEL or Dolby Atmos, in the upper left corner for a few seconds. A format that is not known for certain is not shown."
+msgstr "Фарматы выявы і гуку, якія сапраўды выходзяць, напрыклад Dolby Vision FEL або Dolby Atmos, у левым верхнім куце на некалькі секунд. Фармат, які дакладна невядомы, не паказваецца."

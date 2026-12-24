@@ -14026,3 +14026,11 @@ msgstr "Pa un proyector o receutor que tarda segundos n'amosar la imaxe tres d'u
 msgctxt "#65902"
 msgid "The video starts in {0} s. Press OK to start it now."
 msgstr "El videu entama en {0} s. Primi OK p'entamalu agora."
+
+msgctxt "#65910"
+msgid "Show badges when a video starts"
+msgstr "Amosar insignies al entamar un videu"
+
+msgctxt "#65911"
+msgid "The formats of the picture and sound that really go out, such as Dolby Vision FEL or Dolby Atmos, in the upper left corner for a few seconds. A format that is not known for certain is not shown."
+msgstr "Los formatos d'imaxe y soníu que de verdá salen, como Dolby Vision FEL o Dolby Atmos, unos segundos na esquina superior izquierda. Un formatu que nun se sabe con certeza nun s'amuesa."

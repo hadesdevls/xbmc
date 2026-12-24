@@ -1822,3 +1822,11 @@ msgstr "Til en projektor eller receiver, der er sekunder om at vise billedet eft
 msgctxt "#65902"
 msgid "The video starts in {0} s. Press OK to start it now."
 msgstr "Videoen starter om {0} s. Tryk på OK for at starte nu."
+
+msgctxt "#65910"
+msgid "Show badges when a video starts"
+msgstr "Vis mærker, når en video starter"
+
+msgctxt "#65911"
+msgid "The formats of the picture and sound that really go out, such as Dolby Vision FEL or Dolby Atmos, in the upper left corner for a few seconds. A format that is not known for certain is not shown."
+msgstr "De billed- og lydformater, der faktisk sendes ud, såsom Dolby Vision FEL eller Dolby Atmos, i øverste venstre hjørne i nogle sekunder. Et format, der ikke kendes med sikkerhed, vises ikke."

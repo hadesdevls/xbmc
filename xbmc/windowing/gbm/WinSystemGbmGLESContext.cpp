@@ -48,6 +48,7 @@
 #include "cores/VideoPlayer/VideoRenderers/HwDecRender/RendererDRMPRIMEGLES.h"
 #include "cores/VideoPlayer/VideoRenderers/LinuxRendererGLES.h"
 #include "cores/VideoPlayer/VideoRenderers/RenderFactory.h"
+#include "dialogs/GUIDialogHadesBadges.h"
 #include "dialogs/GUIDialogKaiToast.h"
 #include "dialogs/GUIDialogYesNo.h"
 #include "drm/DRMAtomic.h"
@@ -210,6 +211,9 @@ struct PlayingSound
   int bits{0};
   int bitrate{0};
 };
+
+// (the kind of a bitstream: defined with the player information, below)
+const char* BitstreamName(CAEStreamInfo::DataType type);
 
 PlayingSound ReadPlayingSound(const CApplicationPlayer& player)
 {
@@ -14318,6 +14322,7 @@ void CWinSystemGbmGLESContext::PublishDVInfo(bool force)
     PROJECTOR::FeedSignal(info["hades.src.hdrtype"], output,
                           stereo != RenderStereoMode::OFF && stereo != RenderStereoMode::MONO,
                           StringUtils::Format("{}x{}@{:.3f}", m_nWidth, m_nHeight, m_fRefreshRate));
+    m_outputSent = std::move(output);
   }
   AnnouncePlaybackMode(info);
   // Hades: the playback summary, looked at with these values (twice a second at most, and at once
@@ -14347,6 +14352,7 @@ void CWinSystemGbmGLESContext::PublishPlaybackSummary(const std::map<std::string
   const auto player = CServiceBroker::GetAppComponents().GetComponent<CApplicationPlayer>();
   SUM::Facts facts;
   facts.playing = player && player->IsPlayingVideo();
+  KODI::UTILS::START_BADGES::Badges badges;
   if (facts.playing)
   {
     facts.video = DVBRIDGE::VideoNumber();
@@ -14398,10 +14404,22 @@ void CWinSystemGbmGLESContext::PublishPlaybackSummary(const std::map<std::string
     facts.sound = SUM::Join(sink, std::to_string(sound.ticket), sound.track.codecName,
                             std::to_string(sound.track.channels), sound.channels,
                             sound.presentation.objects ? sound.presentation.bedName : "");
+    // (the badges of its start: what goes out, as it is now)
+    badges.picture = KODI::UTILS::START_BADGES::PictureOf(
+        m_outputSent, value("hades.dv.state") == "native", value("hades.dv.layers"),
+        value("hades.src.hdrtype"));
+    if (sound.ready && !sound.track.codecName.empty())
+      badges.sound = format.m_streamInfo.m_type != CAEStreamInfo::STREAM_TYPE_NULL
+                         ? KODI::UTILS::START_BADGES::PassedThrough(
+                               BitstreamName(format.m_streamInfo.m_type), sound.track.codecName)
+                         : KODI::UTILS::START_BADGES::Decoded(
+                               static_cast<int>(format.m_channelLayout.Count()));
   }
   const auto nowMs = static_cast<uint32_t>(
       std::chrono::duration_cast<std::chrono::milliseconds>(now.time_since_epoch()).count());
   SUM::Step step = m_playSummary.Update(nowMs, facts);
+  CGUIDialogHadesBadges::Update(facts.playing ? std::optional(facts.video) : std::nullopt,
+                                step.state == SUM::State::READY, badges);
   if (step.clear || (step.state == SUM::State::CHANGING && m_playStatePublished == "ready"))
     home->BeginPlayerInfo();
   if (step.state == SUM::State::READY && m_playStatePublished.empty())

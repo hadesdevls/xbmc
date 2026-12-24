@@ -22,3 +22,6 @@ unmodified, with where they come from and their licences (upscalers/SOURCES.md).
 
 The folder scopes is not made by the script either: the window of the video analyser of Hades
 (CGUIDialogHadesScopes) for every skin, written for Hades: Copyright (C) 2026 Hades, GPL-2.0-or-later.
+
+Nor is the folder overlays: the badges of a video that starts (CGUIDialogHadesBadges) for every skin and the plate
+that they are drawn on, written for Hades: Copyright (C) 2026 Hades, GPL-2.0-or-later.

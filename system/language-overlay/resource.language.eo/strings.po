@@ -5410,3 +5410,11 @@ msgstr "Por projekciilo aŭ ricevilo, kiu bezonas sekundojn por montri la bildon
 msgctxt "#65902"
 msgid "The video starts in {0} s. Press OK to start it now."
 msgstr "La videaĵo komenciĝos post {0} s. Premu OK por komenci nun."
+
+msgctxt "#65910"
+msgid "Show badges when a video starts"
+msgstr "Montri insignojn kiam videaĵo komenciĝas"
+
+msgctxt "#65911"
+msgid "The formats of the picture and sound that really go out, such as Dolby Vision FEL or Dolby Atmos, in the upper left corner for a few seconds. A format that is not known for certain is not shown."
+msgstr "La formatoj de bildo kaj sono, kiuj vere eliras, kiel Dolby Vision FEL aŭ Dolby Atmos, dum kelkaj sekundoj en la supra maldekstra angulo. Formato, kiu ne estas certe konata, ne montriĝas."

@@ -2730,3 +2730,11 @@ msgstr "リフレッシュレートや HDR モードの変更後、映像が出�
 msgctxt "#65902"
 msgid "The video starts in {0} s. Press OK to start it now."
 msgstr "{0} 秒後に始まります。OK を押すと今すぐ始まります。"
+
+msgctxt "#65910"
+msgid "Show badges when a video starts"
+msgstr "映像の開始時にバッジを表示"
+
+msgctxt "#65911"
+msgid "The formats of the picture and sound that really go out, such as Dolby Vision FEL or Dolby Atmos, in the upper left corner for a few seconds. A format that is not known for certain is not shown."
+msgstr "Dolby Vision FEL や Dolby Atmos など、実際に出力されている映像と音声の形式を左上に数秒間表示します。確実に分からない形式は表示しません。"

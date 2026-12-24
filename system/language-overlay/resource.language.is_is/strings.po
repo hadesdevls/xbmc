@@ -1090,3 +1090,11 @@ msgstr "Fyrir skjávarpa eða magnara sem er nokkrar sekúndur að sýna myndina
 msgctxt "#65902"
 msgid "The video starts in {0} s. Press OK to start it now."
 msgstr "Myndskeiðið byrjar eftir {0} s. Ýttu á OK til að byrja núna."
+
+msgctxt "#65910"
+msgid "Show badges when a video starts"
+msgstr "Sýna merki þegar myndskeið byrjar"
+
+msgctxt "#65911"
+msgid "The formats of the picture and sound that really go out, such as Dolby Vision FEL or Dolby Atmos, in the upper left corner for a few seconds. A format that is not known for certain is not shown."
+msgstr "Mynd- og hljóðsniðin sem fara í raun út, svo sem Dolby Vision FEL eða Dolby Atmos, efst í vinstra horni í nokkrar sekúndur. Snið sem ekki er vitað með vissu er ekki sýnt."

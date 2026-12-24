@@ -13866,3 +13866,11 @@ msgstr "නැවුම් වේගය හෝ HDR ප්‍රකාරය ව�
 msgctxt "#65902"
 msgid "The video starts in {0} s. Press OK to start it now."
 msgstr "වීඩියෝව තත්. {0} කින් ආරම්භ වේ. දැන් ආරම්භ කිරීමට OK ඔබන්න."
+
+msgctxt "#65910"
+msgid "Show badges when a video starts"
+msgstr "වීඩියෝවක් ආරම්භ වන විට ලාංඡන පෙන්වන්න"
+
+msgctxt "#65911"
+msgid "The formats of the picture and sound that really go out, such as Dolby Vision FEL or Dolby Atmos, in the upper left corner for a few seconds. A format that is not known for certain is not shown."
+msgstr "Dolby Vision FEL හෝ Dolby Atmos වැනි, සැබවින්ම පිටවන රූප සහ ශබ්ද ආකෘති තත්පර කිහිපයක් ඉහළ වම් කෙළවරේ. නිසැකව නොදන්නා ආකෘතියක් නොපෙන්වයි."
