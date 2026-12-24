@@ -45,6 +45,7 @@
 #include "settings/SubtitlesSettings.h"
 #include "settings/lib/SettingsManager.h"
 #include "utils/CharsetConverter.h"
+#include "utils/MemUtils.h"
 #include "utils/RssManager.h"
 #include "utils/StringUtils.h"
 #include "utils/SystemInfo.h"
@@ -352,6 +353,20 @@ void CSettings::InitializeDefaults()
                 CSettings::SETTING_POWERMANAGEMENT_SHUTDOWNSTATE);
     else
       std::static_pointer_cast<CSettingInt>(setting)->SetDefault(POWERSTATE_SHUTDOWN);
+  }
+
+  // The memory for the file cache follows the RAM of the machine, so that streamed UHD remuxes
+  // ride out their bitrate peaks. Only a value the user did not change follows the default.
+  const SettingPtr cacheMemory =
+      GetSettingsManager()->GetSetting(CSettings::SETTING_FILECACHE_MEMORYSIZE);
+  if (!cacheMemory)
+    CLog::Log(LOGERROR, "Failed to load setting for: {}", CSettings::SETTING_FILECACHE_MEMORYSIZE);
+  else
+  {
+    KODI::MEMORY::MemoryStatus memory{};
+    KODI::MEMORY::GetMemoryStatus(&memory);
+    std::static_pointer_cast<CSettingInt>(cacheMemory)
+        ->SetDefault(CServicesSettings::DefaultMemorySize(memory.totalPhys));
   }
 
   // Initialize deviceUUID if not already set, used in zeroconf advertisements.

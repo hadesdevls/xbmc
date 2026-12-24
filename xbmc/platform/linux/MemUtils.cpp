@@ -49,11 +49,12 @@ void GetMemoryStatus(MemoryStatus* buffer)
   if (!file.is_open())
     return;
 
-  uint64_t buffers;
-  uint64_t cached;
-  uint64_t free;
-  uint64_t total;
-  uint64_t reclaimable;
+  // 0 for a line /proc/meminfo does not have
+  uint64_t buffers = 0;
+  uint64_t cached = 0;
+  uint64_t free = 0;
+  uint64_t total = 0;
+  uint64_t reclaimable = 0;
   uint64_t available = 0;
 
   std::string token;
