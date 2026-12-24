@@ -6249,6 +6249,11 @@ bool dvbridge_render_can_cover_gui(const struct dvbridge_renderer *r)
     return r && (!r->source_packer || dvbridge_source_can_cover_gui(r->source_packer));
 }
 
+bool dvbridge_render_can_cover_placed(const struct dvbridge_renderer *r)
+{
+    return r && dvbridge_source_can_cover_placed(r->source_packer);
+}
+
 bool dvbridge_render_can_gui_in_place(const struct dvbridge_renderer *r)
 {
     return r && dvbridge_source_can_gui_in_place(r->source_packer);
@@ -6449,6 +6454,13 @@ void dvbridge_render_seeked(struct dvbridge_renderer *r)
         dvbridge_seeked(r->context);
 }
 
+/* Hades (3.0.1): the GUI texture that the packer of the prepared frame of standard Dolby Vision composites
+ * itself, in either transport; 0: none, it is in the picture */
+static unsigned gui_placed(const struct dvbridge_renderer *r)
+{
+    return r->source ? dvbridge_source_gui_placed(r->source_packer) : r->std_gui;
+}
+
 bool dvbridge_render_pack(struct dvbridge_renderer *r, struct dvbridge_gl_packer *packer,
                           unsigned framebuffer, int width, int height, bool flip, int cover)
 {
@@ -6505,10 +6517,11 @@ bool dvbridge_render_pack(struct dvbridge_renderer *r, struct dvbridge_gl_packer
             dvbridge_cover_reach(margins, r->cover_box, reach);
             known = r->cover_supposed ? DVBRIDGE_DV_COVER_GUESS : DVBRIDGE_DV_COVER_MEASURED;
         } else if (cover == DVBRIDGE_COVER_MEASURE && r->source_packer &&
-                   (r->std_gui
+                   (gui_placed(r)
                         /* (Hades: the GUI that the packer composites as it packs is not in the
-                         * picture: measured from its texture, as its composite would draw it) */
-                        ? dvbridge_source_cover_gui(r->source_packer, rgb, r->std_gui, margins,
+                         * picture: measured from its texture, as its composite would draw it; 3.0.1:
+                         * so too in the source transport) */
+                        ? dvbridge_source_cover_gui(r->source_packer, rgb, gui_placed(r), margins,
                                                     &edges)
                         : dvbridge_source_cover(r->source_packer, rgb, margins, &edges))) {
             known = DVBRIDGE_DV_COVER_MEASURED;

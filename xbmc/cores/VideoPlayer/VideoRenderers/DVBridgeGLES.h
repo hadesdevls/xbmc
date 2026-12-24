@@ -452,6 +452,9 @@ public:
   //! Hades: the packer composites the GUI over the prepared frame itself (SetDrawnOver()): nothing is
   //! to be drawn into the PQ picture for it. False once the picture is made whole (CompletePicture()).
   bool GuiInPlace() const;
+  //! Hades (3.0.1): what the GUI draws over the bars can be measured from its texture for a frame of the
+  //! source transport whose packer composites it (inPlacePeak of SetDrawnOver() for any frame)
+  bool CanCoverInPlace() const;
   //! Hades: the tile mask of what is drawn over the prepared frame, to the CPU without waiting
   //! (dvbridge_render_tiles_request(), _poll()): one byte a tile of 16 x 16 pixels, 240 x 135, row
   //! 0 the top of the raster. Request only after PrepareHardware() of a frame composed in the

@@ -1011,8 +1011,9 @@ void dvbridge_render_set_drawn(struct dvbridge_renderer *renderer, unsigned gui,
  * GUI white of Kodi's composite in units of 10000 cd/m2 (0: not asked). It takes that frame out of the
  * GUI cache. dvbridge_render_gui_in_place(): the prepared frame takes it, and the caller does not
  * composite its GUI over the picture of dvbridge_render_texture() (dvbridge_render_complete() draws the
- * picture whole and gives the composite back: false after that); its level 5 block is then made with
- * every edge that has bars (DVBRIDGE_COVER_MEASURE cannot measure it). can: the packer has the program,
+ * picture whole and gives the composite back: false after that). Hades (3.0.1): DVBRIDGE_COVER_MEASURE
+ * measures what is drawn over its bars from the GUI texture (dvbridge_source_cover_gui()), and takes every
+ * edge that has bars where that cannot be (dvbridge_render_can_cover_placed()). can: the packer has the program,
  * and no frame packed so failed. Hades: gamma, the tone curve of that composite (the exponent of a pure
  * power, or 0 for the sRGB EOTF of IEC 61966-2-1); another value is not composited in place.
  * Hades: with Low-Latency the same call asks dvbridge_render_pack() to composite the GUI as it
@@ -1046,6 +1047,10 @@ void dvbridge_render_set_gui_in_place_standard(struct dvbridge_renderer *rendere
  * its blend rounds as the pass supposes: dvbridge_source_can_cover_gui()), or nothing measures them:
  * dvbridge_render_set_gui_in_place_standard() is taken where the frame goes out converted. */
 bool dvbridge_render_can_cover_gui(const struct dvbridge_renderer *renderer);
+/* Hades (3.0.1): and those of a frame in the source transport whose GUI its packer reads in place
+ * (dvbridge_source_can_cover_placed()): dvbridge_render_set_gui_in_place() may be asked for any frame. */
+#define DVBRIDGE_RENDER_COVER_PLACED 1
+bool dvbridge_render_can_cover_placed(const struct dvbridge_renderer *renderer);
 /* Hades: (for tests) whether the renderer holds a copy of a converted picture drawn again, which the
  * caller drew into (render(): 132 MB, until the stream ends) */
 #define DVBRIDGE_RENDER_KEPT 1

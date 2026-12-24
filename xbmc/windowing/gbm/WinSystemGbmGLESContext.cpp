@@ -3972,8 +3972,8 @@ void CWinSystemGbmGLESContext::CompositeGui()
                   "DVBridge: the GUI over the picture is composited by the packer of the transport, "
                   "from the GUI texture, with the arithmetic of the GUI composite: not into the "
                   "3840x2160 picture in 32-bit floats that it was composited into and the packer "
-                  "read again (frames presented a frame ahead, in YCbCr; the same bytes wherever the "
-                  "GUI covers nothing; video/dvguiinplace)");
+                  "read again (pictures in YCbCr; the same bytes, measured on the software bridge; "
+                  "video/dvguiinplace)");
       }
       return;
     }
@@ -11706,17 +11706,20 @@ bool CWinSystemGbmGLESContext::RenderDVBridge(const CDVBridgeGLES::Layer& layer,
   // dvbridge_gl_pack_gui()); the level 5 block of a frame that measures what is drawn over the bars
   // measures it from the GUI texture, as from the picture with the GUI composited into it
   // (dvbridge_source_cover_gui()). The same bytes wherever the GUI covers nothing.
+  // Hades (3.0.1): and so in the source transport, in every frame: the player information left open cost
+  // as much again as the film (the picture of 32-bit floats made under it, the GUI composited into it and
+  // read back, at every picture). The same bytes, under the GUI too, on the software bridge.
   float guiInPlace = 0.0f;
   float guiInPlaceStandard = 0.0f;
   if (!overlayFree && !captured && drawnTiles && m_guiFbo.IsValid() && m_compositeShader &&
       m_compositeShader->IsPQ() && !m_compositeCodeBits &&
       (!drawnSettings || drawnSettings->GetAdvancedSettings()->m_videoDVGuiInPlace))
   {
-    // (the source transport reads the GUI in place only in the frames presented a frame ahead,
-    // whose level 5 block takes the box of what is drawn: not in the frame that makes a held change
-    // of mode, which waits)
+    // (where what the GUI draws over the bars cannot be measured from its texture, only in the frames
+    // presented a frame ahead, whose level 5 block takes the box of what is drawn: not in the frame
+    // that makes a held change of mode, which waits)
     const bool sourceInPlace =
-        m_dvBridge->LowLatency() ||
+        m_dvBridge->LowLatency() || m_dvBridge->CanCoverInPlace() ||
         (DVAheadWanted() &&
          m_modeAnnounce.Pending() != CHeldModeAnnouncement::Step::BEFORE_NEXT);
     if (m_compositeShader->IsExact())
@@ -12455,6 +12458,10 @@ bool DVMenusReasonLasts(CDVMenus::Why why)
 constexpr int64_t DV_MENUS_SETTLE_MS = 3000;
 // how long after a wake from a suspend the menus wait
 constexpr auto DV_MENUS_AFTER_WAKE = std::chrono::seconds(5);
+// Hades (3.0.1): the part of the screen under the GUI up to which its composite is drawn in the tiles that
+// it reaches: the fragments left out are those it discards. (Half of it before: the player information,
+// which takes some 70 % of the screen, was composited over the whole of it at every picture.)
+constexpr unsigned int TILES_MOST_PERCENT = 90;
 } // namespace
 
 void CWinSystemGbmGLESContext::HdrTilesUpdate(bool dolbyVision)
@@ -12488,14 +12495,15 @@ void CWinSystemGbmGLESContext::HdrTilesUpdate(bool dolbyVision)
       }
       m_tilesRects.assign(DVBRIDGE_TILE_RECTS_MAX, dvbridge_tile_rect{});
       int n = usable ? dvbridge_tiles_merge(m_hdrTiles.data(), columns, rows, m_tilesRects.data(),
-                                            DVBRIDGE_TILE_RECTS_MAX, 50)
+                                            DVBRIDGE_TILE_RECTS_MAX, TILES_MOST_PERCENT)
                      : -1;
       // Hades: more rectangles than the composite takes, over HDR10 or HLG (a subtitle: its words, a
       // tile or more apart, in rows of tiles that its letters fill unevenly): the one rectangle that
       // bounds the marked tiles, the same bytes as the whole quad over the band of the subtitle
       // (dvbridge_tiles_bounds()). The composite of the Dolby Vision frames keeps the whole quad.
       if (n < 0 && usable && !m_hdrMaskDv)
-        n = dvbridge_tiles_bounds(m_hdrTiles.data(), columns, rows, m_tilesRects.data(), 50);
+        n = dvbridge_tiles_bounds(m_hdrTiles.data(), columns, rows, m_tilesRects.data(),
+                                  TILES_MOST_PERCENT);
       m_tilesRects.resize(n > 0 ? static_cast<size_t>(n) : 0);
       m_tilesUse = n > 0;
       m_tilesGen = serial;
@@ -12650,10 +12658,10 @@ void CWinSystemGbmGLESContext::DVTilesUpdate(bool wanted)
     {
       m_tilesKind = TILES_PACKER;
       m_tilesRects.assign(DVBRIDGE_TILE_RECTS_MAX, dvbridge_tile_rect{});
-      // (more than 24 rectangles, or marked tiles over half of them: the whole quad, as before)
+      // (more than 24 rectangles, or marked tiles over TILES_MOST_PERCENT of them: the whole quad)
       const int n =
           dvbridge_tiles_merge(mask, DVBRIDGE_SOURCE_TILE_COLUMNS, DVBRIDGE_SOURCE_TILE_ROWS,
-                               m_tilesRects.data(), DVBRIDGE_TILE_RECTS_MAX, 50);
+                               m_tilesRects.data(), DVBRIDGE_TILE_RECTS_MAX, TILES_MOST_PERCENT);
       m_tilesRects.resize(n > 0 ? static_cast<size_t>(n) : 0);
       m_tilesUse = n > 0;
       m_tilesGen = serial;

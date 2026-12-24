@@ -1710,7 +1710,8 @@ static const char COVER_BLOCKS[] =
  * again where a is at most 2^-25 (1 - a rounds to 1) and where 2^-24 <= a < 1.5 2^-24 (the sum rounds
  * up to 2): the far bilinear tail of a faint texel, an opacity under 2.5e-4. Such a pixel is not drawn
  * over in that picture, and is not here: the edges are those that COVER measures on the picture with
- * the GUI composited into it. The bounds are compared as exact values (their bits), so that no
+ * the GUI composited into it. Hades (3.0.1): alone, for a frame of the source transport whose GUI is
+ * read in place: no picture was made for it, and nothing but the GUI is over its bars. The bounds are compared as exact values (their bits), so that no
  * contraction of the shader's arithmetic moves them. OpenGL ES leaves the rounding of a blend to the
  * GPU: the pass is made only where this GPU's blend leaves 2 exactly where the bounds say
  * (cover_gui_blends()). One fragment for each 4 x 4 of the raster, as COVER (without the tiles of what
@@ -1722,6 +1723,7 @@ static const char COVER_GUI[] =
     "uniform highp sampler2D drawn;\n"
     "uniform highp sampler2D gui;\n"
     "uniform ivec4 active_rect;\n" /* x0, y0, x1, y1 */
+    "uniform int alone;\n"
     "out vec4 color;\n"
     "bool gui_over(int x, int y)\n"
     "{\n"
@@ -1740,7 +1742,7 @@ static const char COVER_GUI[] =
     "        for (int y = b0.y; y < b0.y + 4; ++y)\n"
     "            for (int x = b0.x; x < b0.x + 4; ++x)\n"
     "                if ((x < active_rect.x || x >= active_rect.z || y < active_rect.y || y >= active_rect.w) &&\n"
-    "                    (texelFetch(drawn, ivec2(x, y), 0).a != 2.0 || gui_over(x, y)))\n"
+    "                    ((alone == 0 && texelFetch(drawn, ivec2(x, y), 0).a != 2.0) || gui_over(x, y)))\n"
     "                    edges = max(edges, vec4(x < active_rect.x, x >= active_rect.z, y < active_rect.y,\n"
     "                                            y >= active_rect.w));\n"
     "    color = edges;\n"
@@ -2321,7 +2323,9 @@ struct dvbridge_source_packer {
     /* Hades: pass 5 for a frame whose GUI the packer of the converted transport composites (COVER_GUI,
      * dvbridge_source_cover_gui()); 0 where it was not made */
     GLuint cover_gui;
-    GLint cg_drawn, cg_gui, cg_active;
+    /* Hades (3.0.1): it leaves the edges of the composite on this GPU, to the last bit of a faint alpha */
+    bool cover_gui_exact;
+    GLint cg_drawn, cg_gui, cg_active, cg_alone;
     struct texture cover_quarter;
     /* Hades: the texels of the edges that dvbridge_source_cover() reads back */
     uint8_t cover_read[COVER_COLUMNS * COVER_ROWS * 4];
@@ -2767,17 +2771,19 @@ static struct dvbridge_source_packer *create_packer(bool allow_quad)
     p->cover_active = p->cover ? glGetUniformLocation(p->cover, "active_rect") : -1;
     p->cover_blocks = link(COVER_BLOCKS);
     p->cover_quads = p->cover_blocks ? glGetUniformLocation(p->cover_blocks, "quads") : -1;
-    /* Hades: (nothing else needs it: without it the packer of the converted transport does not
-     * composite the GUI of standard Dolby Vision as it packs where the level 5 block is measured,
-     * dvbridge_source_can_cover_gui(); nor where this GPU's blend does not round as its bounds say) */
+    /* Hades: (without it the packer of the converted transport does not composite the GUI of standard
+     * Dolby Vision as it packs where the level 5 block is measured, dvbridge_source_can_cover_gui(); nor
+     * where this GPU's blend does not round as its bounds say) */
     p->cover_gui = link(COVER_GUI);
     p->cg_drawn = p->cover_gui ? glGetUniformLocation(p->cover_gui, "drawn") : -1;
     p->cg_gui = p->cover_gui ? glGetUniformLocation(p->cover_gui, "gui") : -1;
     p->cg_active = p->cover_gui ? glGetUniformLocation(p->cover_gui, "active_rect") : -1;
-    if (p->cg_drawn < 0 || p->cg_gui < 0 || p->cg_active < 0 || !cover_gui_blends()) {
+    p->cg_alone = p->cover_gui ? glGetUniformLocation(p->cover_gui, "alone") : -1;
+    if (p->cg_drawn < 0 || p->cg_gui < 0 || p->cg_active < 0 || p->cg_alone < 0) {
         glDeleteProgram(p->cover_gui);
         p->cover_gui = 0;
     }
+    p->cover_gui_exact = p->cover_gui && cover_gui_blends();
     /* Hades: passes 6 and 7, and how 3, 4 and 5 take their tiles */
     p->gui_tiles_program = link(GUI_TILES);
     p->drawn_program = link(DRAWN);
@@ -4217,6 +4223,11 @@ bool dvbridge_source_gui_in_placed(const struct dvbridge_source_packer *p)
     return p && p->inplace;
 }
 
+unsigned dvbridge_source_gui_placed(const struct dvbridge_source_packer *p)
+{
+    return p && p->inplace ? p->inplace_gui : 0;
+}
+
 _Static_assert(DVBRIDGE_SOURCE_TILE == DRAWN_TILE && DVBRIDGE_SOURCE_TILE_COLUMNS == DRAWN_COLUMNS &&
                    DVBRIDGE_SOURCE_TILE_ROWS == DRAWN_ROWS,
                "the tile mask of dvbridge_source.h is that of the passes");
@@ -5175,8 +5186,9 @@ void dvbridge_source_gui_targets(const struct dvbridge_source_packer *p, unsigne
 static bool cover(struct dvbridge_source_packer *p, unsigned layer, unsigned gui,
                   const unsigned margins[4], unsigned *edges)
 {
-    /* Hades: (the GUI read in place: there is no picture with the GUI composited over it to read) */
-    if (p && p->inplace)
+    /* Hades: (the GUI read in place: there is no picture with the GUI composited over it to read;
+     * 3.0.1: its texture is, dvbridge_source_cover_gui()) */
+    if (p && p->inplace && !gui)
         return false;
     if (!p || !layer || !margins || !edges || margins[0] + margins[1] >= 3840 ||
         margins[2] + margins[3] >= 2160 || (gui && !p->cover_gui))
@@ -5205,6 +5217,7 @@ static bool cover(struct dvbridge_source_packer *p, unsigned layer, unsigned gui
         bind(p, 0, layer);
         glUniform1i(p->cg_drawn, 0);
         glUniform4i(p->cg_active, x0, y0, x1, y1);
+        glUniform1i(p->cg_alone, p->inplace);
         /* (the texture's own filter, as Kodi's composite samples it: no sampler object) */
         glActiveTexture(GL_TEXTURE1);
         glBindTexture(GL_TEXTURE_2D, gui);
@@ -5277,6 +5290,11 @@ void dvbridge_source_cover_reach(const struct dvbridge_source_packer *p, const u
 }
 
 bool dvbridge_source_can_cover_gui(const struct dvbridge_source_packer *p)
+{
+    return p && p->cover_gui_exact;
+}
+
+bool dvbridge_source_can_cover_placed(const struct dvbridge_source_packer *p)
 {
     return p && p->cover_gui;
 }

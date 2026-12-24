@@ -1641,6 +1641,11 @@ bool CDVBridgeGLES::GuiInPlace() const
   return m_prepared && !m_direct && dvbridge_render_gui_in_place(m_renderer);
 }
 
+bool CDVBridgeGLES::CanCoverInPlace() const
+{
+  return dvbridge_render_can_cover_placed(m_renderer);
+}
+
 bool CDVBridgeGLES::RequestDrawnTiles(unsigned int serial)
 {
   return m_prepared && !m_direct && m_renderer && dvbridge_render_tiles_request(m_renderer, serial);
