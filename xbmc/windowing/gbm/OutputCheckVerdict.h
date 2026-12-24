@@ -37,7 +37,10 @@ namespace KODI::WINDOWING::GBM
  * kernel and each of those parameters are what they were when it was made (a new kernel or another
  * value of a parameter may change the pipe: a new check is needed); a report without the kernel
  * line (made before it said it) holds for nothing. A result other than "not-exact" leaves things as
- * they are without the check. Pure but for the reading of files: a test runs it on the host.
+ * they are without the check. Native Dolby Vision is not used there either (RefusesNative()): the
+ * same tunnel carries it, and a Dolby Vision display cannot read its metadata from bytes that the card
+ * changed (the RX 550 of issue 20 showed its logo over a black picture); Dolby Vision plays as HDR10
+ * there, as on a display without it. Pure but for the reading of files: a test runs it on the host.
  */
 namespace OUTPUT_CHECK
 {
@@ -157,6 +160,22 @@ Verdict Judge(const std::optional<Report>& report, const Now& now, Lookup&& curr
       return Verdict::OTHER_PARAMETERS;
   }
   return Verdict::NOT_EXACT;
+}
+
+//! Native Dolby Vision is refused on the output: the check found the card not exact there
+//! (Judge() said NOT_EXACT), and the output is one of the kernel's tunnel (the backend that the
+//! check measures; NVIDIA's driver offers no CRC, and its outputs are never judged by it)
+constexpr bool RefusesNative(bool checkNotExact, bool kernelBackend)
+{
+  return kernelBackend && checkNotExact;
+}
+
+//! What a verdict is kept for (CWinSystemGbm::OutputCheckNotExact()): the report as a file (its
+//! time and size) and the output. The kernel and the parameters of the driver cannot change while
+//! the system runs (they are read only), so the verdict holds while these are the same.
+inline std::string CacheKey(long long mtimeNs, long long size, const std::string& output)
+{
+  return std::to_string(mtimeNs) + ":" + std::to_string(size) + ":" + output;
 }
 
 //! What kodi.log says of a verdict, after "the last check of the Dolby Vision output"
