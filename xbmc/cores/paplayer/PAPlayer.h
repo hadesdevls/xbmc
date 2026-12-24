@@ -65,9 +65,10 @@ public:
     int          m_bitsPerSample;
     int          m_sampleRate;
     int          m_audioBitrate;
-    int          m_cacheLevel;
-    bool         m_canSeek;
-  } m_playerGUIData;
+    // Each value may be read independently without waiting for the decoder.
+    std::atomic<int> m_cacheLevel{0};
+    std::atomic<bool> m_canSeek{false};
+  } m_playerGUIData{};
 
 protected:
   // implementation of CThread

@@ -35,6 +35,43 @@ inline int64_t FrameForPosition(double time, unsigned int rate, double delay = 0
   return Milliseconds(nearest, rate, delay) < time ? nearest + 1 : nearest;
 }
 
+constexpr int64_t TrackDuration(int64_t start, int64_t end)
+{
+  return start >= 0 && end > start ? end - start : 0;
+}
+
+// A known track end bounds a relative seek. For a stream of unknown length
+// a nonnegative position is still meaningful.
+constexpr int64_t TrackPosition(int64_t time, int64_t duration)
+{
+  if (time < 0)
+    return 0;
+  return duration > 0 && time > duration ? duration : time;
+}
+
+// Decoder offsets are absolute, while a requested percentage is relative to
+// the song. An unknown end only permits seeking to its start.
+inline int64_t CuePosition(int64_t start, int64_t end, double percent)
+{
+  if (start < 0 || end <= start || !(percent > 0 && percent <= 100))
+    return start;
+
+  const double offset = static_cast<double>(end - start) * percent / 100.0;
+  return percent == 100 || offset >= static_cast<double>(end - start)
+             ? end
+             : start + static_cast<int64_t>(offset);
+}
+
+// Each complete passthrough unit spans an integral number of source samples.
+// Round the unit before adding it to the (potentially long) track counter.
+inline int64_t PacketFrames(double duration, unsigned int rate)
+{
+  const double frames = duration / 1000.0 * rate;
+  return frames >= 0.0 && frames < static_cast<double>(std::numeric_limits<int64_t>::max())
+             ? static_cast<int64_t>(frames + 0.5)
+             : 0;
+}
+
 // Track boundaries count complete samples. A long track must not trigger an
 // early transition if the number of samples exceeds the counter's range.
 inline int64_t WholeFrames(int64_t time, unsigned int rate)
