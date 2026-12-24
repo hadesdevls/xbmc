@@ -10,6 +10,7 @@
 
 #include "addons/LanguageResource.h"
 #include "filesystem/Directory.h"
+#include "filesystem/File.h"
 #include "filesystem/SpecialProtocol.h"
 #include "threads/SharedSection.h"
 #include "utils/POUtils.h"
@@ -28,19 +29,24 @@
  \param encoding Encoding of the strings. For PO files we only use utf-8.
  \param offset An offset value to place strings from the id value.
  \param bSourceLanguage If we are loading the source English strings.po.
+ \param overlay With the source strings: the translations that the build brings for this language
+ (LoadOverlay()), each taken where `strings` has no current translation and its msgid is this
+ English string, byte for byte.
  \return false if no strings.po file was loaded.
  */
 static bool LoadPO(const std::string& filename,
                    std::unordered_map<uint32_t, LocStr>& strings,
                    std::string& encoding,
                    uint32_t offset = 0,
-                   bool bSourceLanguage = false)
+                   bool bSourceLanguage = false,
+                   const std::unordered_map<uint32_t, LocStr>* overlay = nullptr)
 {
   CPODocument PODoc;
   if (!PODoc.LoadFile(filename))
     return false;
 
   int counter = 0;
+  size_t overlaid = 0;
 
   while ((PODoc.GetNextEntry()))
   {
@@ -55,7 +61,26 @@ static bool LoadPO(const std::string& filename,
         if (bStrInMem && (strings[id + offset].strOriginal.empty() ||
                           PODoc.GetMsgid() == strings[id + offset].strOriginal))
           continue;
-        else if (bStrInMem)
+        // Hades: what the language add-on does not translate (or translates from an English
+        // text that has changed since), the build's translations may: only one made from this
+        // very English text
+        if (overlay)
+        {
+          if (const auto taken = overlay->find(id + offset); taken != overlay->end())
+          {
+            if (taken->second.strOriginal == PODoc.GetMsgid())
+            {
+              strings[id + offset] = taken->second;
+              overlaid++;
+              continue;
+            }
+            CLog::Log(LOGDEBUG,
+                      "POParser: id:{} of the translations of the build was made from another "
+                      "English text. Using the English string instead",
+                      id);
+          }
+        }
+        if (bStrInMem)
           CLog::Log(
               LOGDEBUG,
               "POParser: id:{} was recently re-used in the English string file, which is not yet "
@@ -87,7 +112,36 @@ static bool LoadPO(const std::string& filename,
   }
 
   CLog::Log(LOGDEBUG, "LocalizeStrings: loaded {} strings from file {}", counter, filename);
+  if (overlay)
+    CLog::Log(LOGINFO,
+              "LocalizeStrings: {} of the {} translations of the build were used with {} (the "
+              "others are translated by the language add-on, or were made from another English "
+              "text)",
+              overlaid, overlay->size(), filename);
   return true;
+}
+
+/*! \brief Hades: the translations that the build brings, which fill what the language add-on of
+ Kodi's repository leaves untranslated: special://xbmc/system/language-overlay/<language>/ holds
+ strings.po for the core strings and <add-on id>.po for the strings of an add-on (a skin, for
+ one). Only entries with a numeric id and a msgstr count, each with the English text it was made
+ from as its msgid (LoadPO() takes it only while that is the English of this build).
+ \param language The language add-on, resource.language.xx_yy.
+ \param part "strings" for the core, or the id of the add-on.
+ \param overlay [out] The translations, with their English texts.
+ \return false if there is no such file.
+ */
+static bool LoadOverlay(const std::string& language,
+                        const std::string& part,
+                        std::unordered_map<uint32_t, LocStr>& overlay)
+{
+  const std::string file = CSpecialProtocol::TranslatePath(URIUtils::AddFileToFolder(
+      LANGUAGE_OVERLAY_FOLDER, StringUtils::ToLower(language), part + ".po"));
+  if (!XFILE::CFile::Exists(file))
+    return false;
+
+  std::string encoding;
+  return LoadPO(file, overlay, encoding);
 }
 
 /*! \brief Loads language ids and strings to memory map `strings`.
@@ -96,13 +150,15 @@ static bool LoadPO(const std::string& filename,
  \param strings [out] The resulting strings map.
  \param encoding Encoding of the strings. For PO files we only use utf-8.
  \param offset An offset value to place strings from the id value.
+ \param overlay With the English strings: the translations that the build brings (LoadPO()).
  \return false if no strings.po file was loaded.
  */
 static bool LoadStr2Mem(const std::string& pathname_in,
                         const std::string& language,
                         std::unordered_map<uint32_t, LocStr>& strings,
                         std::string& encoding,
-                        uint32_t offset = 0)
+                        uint32_t offset = 0,
+                        const std::unordered_map<uint32_t, LocStr>* overlay = nullptr)
 {
   std::string pathname = CSpecialProtocol::TranslatePathConvertCase(pathname_in + language);
   if (!XFILE::CDirectory::Exists(pathname))
@@ -124,12 +180,17 @@ static bool LoadStr2Mem(const std::string& pathname_in,
                        StringUtils::EqualsNoCase(language, LANGUAGE_OLD_DEFAULT);
 
   return LoadPO(URIUtils::AddFileToFolder(pathname, "strings.po"), strings, encoding, offset,
-                useSourceLang);
+                useSourceLang, useSourceLang ? overlay : nullptr);
 }
 
+/*!
+ \param part Hades: what the strings are of, for the translations that the build brings
+ (LoadOverlay()): "strings" for the core, or the id of an add-on.
+ */
 static bool LoadWithFallback(const std::string& path,
                              const std::string& language,
-                             std::unordered_map<uint32_t, LocStr>& strings)
+                             std::unordered_map<uint32_t, LocStr>& strings,
+                             const std::string& part)
 {
   std::string encoding;
   if (!LoadStr2Mem(path, language, strings, encoding))
@@ -140,7 +201,11 @@ static bool LoadWithFallback(const std::string& path,
 
   // load the fallback
   if (!StringUtils::EqualsNoCase(language, LANGUAGE_DEFAULT))
-    LoadStr2Mem(path, LANGUAGE_DEFAULT, strings, encoding);
+  {
+    std::unordered_map<uint32_t, LocStr> overlay;
+    const bool withOverlay = LoadOverlay(language, part, overlay);
+    LoadStr2Mem(path, LANGUAGE_DEFAULT, strings, encoding, 0, withOverlay ? &overlay : nullptr);
+  }
 
   return true;
 }
@@ -152,7 +217,7 @@ CLocalizeStrings::~CLocalizeStrings(void) = default;
 bool CLocalizeStrings::Load(const std::string& strPathName, const std::string& strLanguage)
 {
   std::unordered_map<uint32_t, LocStr> strings;
-  if (!LoadWithFallback(strPathName, strLanguage, strings))
+  if (!LoadWithFallback(strPathName, strLanguage, strings, "strings"))
     return false;
 
   // fill in the constant strings
@@ -216,7 +281,7 @@ bool CLocalizeStrings::LoadAddonStrings(const std::string& path,
                                         const std::string& addonId)
 {
   std::unordered_map<uint32_t, LocStr> strings;
-  if (!LoadWithFallback(path, language, strings))
+  if (!LoadWithFallback(path, language, strings, addonId))
     return false;
 
   std::unique_lock<CSharedSection> lock(m_addonStringsMutex);
