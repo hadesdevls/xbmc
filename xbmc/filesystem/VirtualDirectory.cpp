@@ -262,7 +262,7 @@ void CVirtualDirectory::GetSources(std::vector<CMediaSource>& shares) const
       else
       {
         share.strStatus = CServiceBroker::GetMediaManager().GetDiskLabel(share.strPath);
-        share.strDiskUniqueId = CServiceBroker::GetMediaManager().GetDiskUniqueId(share.strPath);
+        share.strDiskUniqueId = CServiceBroker::GetMediaManager().GetDiskUniqueId(share.strPath, true);
         if (share.strPath.empty()) // unmounted CD
         {
           if (CServiceBroker::GetMediaManager().GetDiscPath() == "iso9660://")

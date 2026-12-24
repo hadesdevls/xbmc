@@ -166,6 +166,7 @@ void CDetectDVDMedia::UpdateDvdrom()
         CServiceBroker::GetGUI()->GetWindowManager().SendThreadMessage(msg);
         // Discard the details of the disc that was in the drive
         Clear();
+        CServiceBroker::GetMediaManager().DiscGone();
         // Update drive state - under the lock, so readers cannot see the cleared
         // disc info still paired with the previous drive state
         m_DriveState = DriveState::OPEN;
@@ -183,6 +184,7 @@ void CDetectDVDMedia::UpdateDvdrom()
         m_DriveState = DriveState::NOT_READY;
         // DVD-ROM in undefined state - discard the details of the old disc
         Clear();
+        CServiceBroker::GetMediaManager().DiscGone();
         waitLock.unlock();
         CGUIMessage msg(GUI_MSG_NOTIFY_ALL, 0, 0, GUI_MSG_UPDATE_SOURCES);
         CServiceBroker::GetGUI()->GetWindowManager().SendThreadMessage(msg);
@@ -201,6 +203,7 @@ void CDetectDVDMedia::UpdateDvdrom()
         m_DriveState = DriveState::CLOSED_NO_MEDIA;
         // Nothing in the drive, so discard the details of the old disc
         Clear();
+        CServiceBroker::GetMediaManager().DiscGone();
         // Send Message to GUI that disc has changed
         CGUIMessage msg(GUI_MSG_NOTIFY_ALL, 0, 0, GUI_MSG_UPDATE_SOURCES);
         waitLock.unlock();
@@ -221,6 +224,7 @@ void CDetectDVDMedia::UpdateDvdrom()
           waitLock.unlock(); // Locking occurs in DetectMediaType()
           // Detect ISO9660(mode1/mode2) or CDDA filesystem
           DetectMediaType();
+          CServiceBroker::GetMediaManager().DiscArrived();
           CGUIMessage msg(GUI_MSG_NOTIFY_ALL, 0, 0, GUI_MSG_UPDATE_SOURCES);
           CServiceBroker::GetGUI()->GetWindowManager().SendThreadMessage(msg);
           // Tell the application object that a new Cd is inserted

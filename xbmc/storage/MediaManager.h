@@ -15,6 +15,7 @@
 #include "threads/CriticalSection.h"
 #include "utils/DiscsUtils.h"
 
+#include <atomic>
 #include <chrono>
 #include <cstdint>
 #include <functional>
@@ -140,7 +141,11 @@ public:
    *        the disc
    */
   std::string GetDiskLabel(const std::string& devicePath = "", bool polling = false);
-  std::string GetDiskUniqueId(const std::string& devicePath="");
+
+  /*! \brief The path that names a disc wherever it is, for what is kept about it
+   * \param polling For the GUI - answer from the cache alone while a job reads the disc
+   */
+  std::string GetDiskUniqueId(const std::string& devicePath = "", bool polling = false);
   bool HasMediaBlurayPlaylist(const std::string& devicePath = "");
 
   /*! \brief Reset flag for removable bluray playlist status
@@ -149,6 +154,17 @@ public:
    * It needs to be reset whenever a disc is ejected or played (as a playlist may have been selected).
   */
   void ResetBlurayPlaylistStatus();
+
+#ifndef TARGET_WINDOWS
+  /*! \brief A new disc is in the drive that CDetectDVDMedia watches
+   * Forgets the previous one and has a job read this one where the OS mounts it, so that listing
+   * the sources and playing the disc find it read.
+   */
+  void DiscArrived();
+
+  /*! \brief The disc in the drive that CDetectDVDMedia watches is no longer there */
+  void DiscGone();
+#endif
 
   /*! \brief Gets the platform disc drive handler
   * @todo this likely doesn't belong here but in some discsupport component owned by media manager
@@ -333,6 +349,27 @@ private:
 #endif
   uint64_t m_discInfoGeneration{0};
   CCriticalSection m_discInfoSection;
+#ifdef HAS_OPTICAL_DRIVE
+  void CacheDiscInfo(const std::string& mediaPath, DiscInfoCacheEntry& entry, uint64_t generation);
+  /*! Drives whose disc a job is identifying for GUI polling, so only one is submitted per drive.
+      Guarded by m_discInfoSection */
+  std::set<std::string> m_discInfoFilling;
+#ifndef TARGET_WINDOWS
+  /*! Held while a disc is read, and never with another lock of this class already taken */
+  CCriticalSection m_discReadSection;
+
+  /*! \brief Find out, as a job, what HasMediaBlurayPlaylist() answers
+   * \param generation m_playlistStatusGeneration when it was asked for
+   */
+  void FillBlurayPlaylistStatus(const std::string& devicePath, uint64_t generation);
+  /*! \brief Have the windows that show sources list them again */
+  static void SendSourcesUpdate();
+  uint64_t m_discChanges{0}; //!< guarded by m_discInfoSection, as the next three
+  bool m_playlistStatusFilling{false};
+  uint64_t m_playlistStatusGeneration{0};
+  std::chrono::steady_clock::time_point m_playlistStatusRetry{};
+#endif
+#endif
 #if defined(TARGET_WINDOWS) && defined(HAS_OPTICAL_DRIVE)
   friend class TestMediaManager;
 
@@ -342,7 +379,6 @@ private:
   std::shared_ptr<MEDIA_DETECT::CCdInfo> CacheCdInfo(const std::string& devicePath,
                                                      std::unique_ptr<MEDIA_DETECT::CCdInfo> info,
                                                      uint64_t generation);
-  void CacheDiscInfo(const std::string& mediaPath, DiscInfoCacheEntry& entry, uint64_t generation);
 
   struct DriveStatusCacheEntry
   {
@@ -375,12 +411,11 @@ private:
       m_muAutoSource like m_mapCdInfo - see GetCdInfo */
   std::map<std::string, std::chrono::steady_clock::time_point> m_cdInfoUnavailable;
   uint64_t m_cdInfoGeneration{0};
-  /*! Drives a job is reading for GUI polling, so only one is submitted per drive. Guarded by
-      m_muAutoSource for the TOC and m_discInfoSection for the disc identity */
+  /*! Drives a job is reading the TOC of for GUI polling, so only one is submitted per drive.
+      Guarded by m_muAutoSource */
   std::set<std::string> m_cdInfoFilling;
-  std::set<std::string> m_discInfoFilling;
 #endif
 #ifdef HAVE_LIBBLURAY
-  HasBlurayPlaylist m_hasBlurayPlaylist{HasBlurayPlaylist::UNKNOWN};
+  std::atomic<HasBlurayPlaylist> m_hasBlurayPlaylist{HasBlurayPlaylist::UNKNOWN};
 #endif
 };
