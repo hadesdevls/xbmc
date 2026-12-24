@@ -3251,6 +3251,14 @@ bool CDVDDemuxFFmpeg::SeekTime(double time, bool backwards, double* startpts)
     else
       ret = av_seek_frame(m_pFormatContext, m_seekStream, seek_pts,
                           backwards ? AVSEEK_FLAG_BACKWARD : 0);
+
+    // a .sup target gets no start time (above), so a seek back to the start or to an early
+    // chapter can lie before the first packet, where a backward seek fails: the file kept its
+    // place and the subtitles in between were not shown. The first packet after it is the place.
+    if (ret < 0 && backwards && m_bSup &&
+        m_pFormatContext->start_time != static_cast<int64_t>(AV_NOPTS_VALUE) &&
+        seek_pts < m_pFormatContext->start_time)
+      ret = av_seek_frame(m_pFormatContext, m_seekStream, seek_pts, 0);
 #ifdef HAVE_DVBRIDGE
     // what was read above, while the transport stream was not ready, is from before the seek
     m_dvMerge.Clear();
