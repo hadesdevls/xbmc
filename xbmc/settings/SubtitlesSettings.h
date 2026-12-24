@@ -214,6 +214,10 @@ public:
       \return The share of their light that is drawn, in %, 100 meaning as authored */
   int GetBitmapBrightnessPerc() const;
 
+  /*! \brief Get the saturation of bitmap subtitles (Hades)
+      \return The share of their saturation that is drawn, in %, 100 meaning as authored */
+  int GetBitmapSaturationPerc() const;
+
   static void SettingOptionsSubtitleFontsFiller(const std::shared_ptr<const CSetting>& setting,
                                                 std::vector<StringSettingOption>& list,
                                                 std::string& current);

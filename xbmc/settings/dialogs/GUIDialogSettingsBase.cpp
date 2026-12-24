@@ -607,6 +607,9 @@ std::string CGUIDialogSettingsBase::GetLocalizedString(uint32_t labelId) const
   // the image based subtitles (Player > Subtitles): the group, labels, help
   if (labelId >= 39220 && labelId <= 39226)
     return CGUIUtils::GetHadesString(labelId, 32290 + (labelId - 39220));
+  // the saturation of image based subtitles (Player > Subtitles): label, help
+  if (labelId == 39232 || labelId == 39233)
+    return CGUIUtils::GetHadesString(labelId, 32301 + (labelId - 39232));
   // the content mapping v4.0, and Low-Latency where the TV takes Standard with its target set by hand
   // (System > Display): labels, help, values
   if (labelId >= 40960 && labelId <= 40973)

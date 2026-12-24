@@ -74,7 +74,8 @@ void convert_rgba(const CDVDOverlaySpu& o,
                   int& min_y,
                   int& max_y,
                   std::vector<uint32_t>& rgba,
-                  float light)
+                  float light,
+                  float saturation)
 {
   uint32_t palette[8];
   for (int i = 0; i < 4; i++)
@@ -82,12 +83,12 @@ void convert_rgba(const CDVDOverlaySpu& o,
     palette[i] = build_rgba(o.color[i], o.alpha[i], mergealpha);
     palette[i + 4] = build_rgba(o.highlight_color[i], o.highlight_alpha[i], mergealpha);
   }
-  // Hades: dimmed in light before the alpha is merged into the colour
-  if (light < 1.0f)
+  // Hades: dimmed in light, and in saturation, before the alpha is merged into the colour
+  if (light < 1.0f || saturation < 1.0f)
   {
-    const auto dim = [light, mergealpha](const int yuv[3], int alpha)
+    const auto dim = [light, saturation, mergealpha](const int yuv[3], int alpha)
     {
-      const uint32_t own{ScaleLight(build_rgba(yuv, alpha, false), light, false)};
+      const uint32_t own{AdjustColour(build_rgba(yuv, alpha, false), light, saturation, false)};
       return build_rgba((own >> PIXEL_ASHIFT) & 0xff, (own >> PIXEL_RSHIFT) & 0xff,
                         (own >> PIXEL_GSHIFT) & 0xff, (own >> PIXEL_BSHIFT) & 0xff, mergealpha);
     };
@@ -415,6 +416,23 @@ void ScaleLight(std::vector<uint32_t>& palette, float factor, bool pq)
 {
   for (uint32_t& entry : palette)
     entry = ScaleLight(entry, factor, pq);
+}
+
+void AdjustColours(std::vector<uint32_t>& palette, float light, float saturation, bool pq)
+{
+  for (uint32_t& entry : palette)
+    entry = AdjustColour(entry, light, saturation, pq);
+}
+
+float BitmapSubtitleSaturation(const CDVDOverlay& o)
+{
+  if (!o.IsBitmapSubtitle())
+    return 1.0f;
+  const int perc{CServiceBroker::GetSettingsComponent()->GetSettings()->GetInt(
+      CSettings::SETTING_SUBTITLES_HADESBITMAPSATURATION)};
+  if (perc >= 100 || perc < 0)
+    return 1.0f;
+  return static_cast<float>(perc) / 100.0f;
 }
 
 int GetStereoscopicDepth()

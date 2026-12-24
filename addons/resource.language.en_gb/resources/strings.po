@@ -25344,7 +25344,19 @@ msgctxt "#39231"
 msgid "For experts. Where a picture is mapped to the display or to SDR (Dolby Vision or HDR10 on an SDR output, Dolby Vision as HDR10 mapped to the display, Low-Latency), the colours that the display cannot show are mapped through a table. On: a table about three times as fine, closer to the exactly computed mapping (in test pictures the errors of 99.9 % of the pixels are about a third as large), which takes about 201 MB of graphics memory instead of 25 MB and longer to make when a video starts (a third of a second on a fast processor, a few seconds on a slow one). Where it cannot be made, the standard one is used; the log says which. Takes effect from the next video."
 msgstr ""
 
-#empty strings from id 39232 to 39759
+#. Hades: Title of the setting "subtitles.hadesbitmapsaturation"; translated in Estuary (#32301)
+#: system/settings/settings.xml
+msgctxt "#39232"
+msgid "Bitmap subtitle saturation"
+msgstr ""
+
+#. Hades: Help of the setting "subtitles.hadesbitmapsaturation"; translated in Estuary (#32302)
+#: system/settings/settings.xml
+msgctxt "#39233"
+msgid "Makes the colours of picture-based subtitles (the kind on Blu-ray discs: PGS and VobSub) paler, if they are too vivid for you, such as the yellow of some 4K discs. 100 % leaves them exactly as they were made; 0 % makes them grey. Their brightness stays as it is. It works the same in SDR, HDR10 and Dolby Vision. Disc menus are not changed."
+msgstr ""
+
+#empty strings from id 39234 to 39759
 
 #. Hades: label of setting "audiooutput.hadesdialnorm"; translated in Estuary (#32360)
 #: system/settings/settings.xml
