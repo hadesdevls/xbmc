@@ -334,6 +334,13 @@ bool CRenderManager::IsPresenting()
 
 void CRenderManager::FrameMove()
 {
+  // Hades: a disc's menu composition shown with no picture changed (SetDiscMenuWithoutPicture(),
+  // on the thread of the player): the GUI is marked dirty here, on the thread of the interface,
+  // also while no video is configured; after the windows were processed, so that the GUI pass of
+  // this frame draws it (CGUIWindowManager::MarkedSinceProcess())
+  if (m_menuWithoutPictureChanged.exchange(false))
+    OVERLAY::MarkDirty();
+
   bool firstFrame = false;
   UpdateResolution();
 
@@ -685,8 +692,11 @@ RESOLUTION CRenderManager::GetResolution()
 void CRenderManager::SetDiscMenuWithoutPicture(std::shared_ptr<CDVDOverlay> group)
 {
   m_menuWithoutPicture = group != nullptr;
+  // Hades: this runs on the thread of the player, and the dirty regions of the window manager are
+  // not guarded (CDirtyRegionTracker: the thread of the interface adds, reads and removes them in
+  // Process() and Render()): the change is marked on that thread, by FrameMove()
   if (m_overlays.SetNoPicture(group))
-    OVERLAY::MarkDirty();
+    m_menuWithoutPictureChanged = true;
 }
 
 void CRenderManager::RenderWithoutPicture()
