@@ -238,6 +238,9 @@ protected:
   bool m_extHeldPause{false};
   //! Hades: it resumed: the pause to put before the next packet written (RESUMEGAP)
   std::optional<SinkResumeGap> m_resumeGap;
+  //! Hades: of the gap before a resumed stream, what is left to write after the piece being
+  //! written (s, OutputResumeGap(); CEngineStats::SinkWrites())
+  double m_ownAfter{0.0};
   bool m_extReserved{false};
   std::chrono::duration<double> m_reservedCacheTotal{};
   std::chrono::duration<double> m_reservedLatency{};
