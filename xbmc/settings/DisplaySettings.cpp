@@ -596,6 +596,8 @@ constexpr std::string_view HADES_RESET_KEPT[] = {
     "videoscreen.hadesreset",
     // (the test patterns: an action too, it has no value)
     "videoscreen.hadespatterns",
+    // (the window of the shape of the screen: an action, its values are reset above)
+    "videoscreen.hadesscreenadjust",
     // (the test of a display converter: an action too; what it found is kept with the profile, as
     // a state, by the converter and the display)
     "videoscreen.hadesdvconvertertest",
