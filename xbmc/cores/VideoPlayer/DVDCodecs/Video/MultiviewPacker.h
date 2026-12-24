@@ -256,6 +256,7 @@ private:
   std::optional<int> m_baseId; //!< the view that is the base view, once a picture named its view
   uint64_t m_paired{0}; //!< pictures of two views gone out
   uint64_t m_alone{0}; //!< base views gone out alone
+  uint64_t m_aloneTold{1}; //!< the count of pictures without their second view that is said next
   uint64_t m_unshown{0}; //!< second views that came without their base view
   unsigned int m_refused{0}; //!< packets in a row that the decoder refused
   unsigned int m_unnamed{0}; //!< pictures in a row that came without the name of their view

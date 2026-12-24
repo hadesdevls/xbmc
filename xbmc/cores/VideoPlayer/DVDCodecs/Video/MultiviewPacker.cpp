@@ -378,6 +378,13 @@ CMultiviewPacker::CMultiviewPacker(BaseEye baseEye, bool eyeFromPictures)
 
 CMultiviewPacker::~CMultiviewPacker()
 {
+  // Hades: how often an eye was missing, said once the stream is done with
+  if (m_paired + m_alone + m_unshown > 0)
+    CLog::Log(m_alone + m_unshown > 0 ? LOGWARNING : LOGINFO,
+              "CMultiviewPacker: {} pictures went out with both of their views, {} with the base view "
+              "for both eyes (the other one did not come), and {} second views came without their "
+              "base view and were left out",
+              m_paired, m_alone, m_unshown);
   av_frame_free(&m_waiting);
   av_frame_free(&m_packed);
 }
@@ -639,8 +646,15 @@ CMultiviewPacker::Result CMultiviewPacker::Out(AVFrame* frame, bool packed, bool
   av_frame_move_ref(frame, m_packed);
   if (paired)
     ++m_paired;
-  else
-    ++m_alone;
+  // (the 1st, the 10th, the 100th...: a stream that loses one now and then does not fill the log)
+  else if (++m_alone == m_aloneTold)
+  {
+    m_aloneTold *= 10;
+    CLog::Log(LOGWARNING,
+              "CMultiviewPacker: the second view of a picture did not come: its base view is shown to "
+              "both eyes ({} so far, {} pictures with both views)",
+              m_alone, m_paired);
+  }
   m_withoutPicture = 0;
   return Result::PICTURE;
 }
