@@ -25522,11 +25522,11 @@ msgctxt "#39871"
 msgid "On a TV input that offers Dolby Vision only as Low-Latency (its game mode, or a TV that has no other), sends Dolby Vision that way: LibreELEC Hades maps the picture to the display itself, as a player does for Low-Latency, with the BT.2390 curve guided by the level 1 metadata of each scene, to the peak and the colours that the display gives for it. The mapping is that of LibreELEC Hades, not that of Dolby. A display that takes Dolby Vision Standard keeps it, whatever this says. Applies from the next video."
 msgstr ""
 
-#. Hades: notification for a Dolby Vision video on a TV input that offers Low-Latency only, where the
-#. output driver can send it; translated in Estuary (#31922)
+#. Hades: notification for a Dolby Vision video on a display that offers Low-Latency only, where the
+#. output driver can send it (one sentence: the details are in the log); translated in Estuary (#31922)
 #: xbmc/windowing/gbm/WinSystemGbm.cpp
 msgctxt "#39872"
-msgid "This TV input offers Dolby Vision only in its low-latency form, so Dolby Vision plays as on a TV without it. Turning on Dolby Vision Low-Latency (Settings > System > Display) sends it in that form. If game settings on this input cause it (LG: Quick Frame Transport), turn them off for native Dolby Vision; some TVs offer no other form."
+msgid "The display takes only Dolby Vision Low-Latency: turn it on in System > Display, or turn off the game settings of the TV input."
 msgstr ""
 
 #empty strings from id 39873 to 39879
@@ -25917,11 +25917,11 @@ msgctxt "#39998"
 msgid "Brightness of the menus, the OSD and text subtitles while the TV is in HDR10, HLG or Dolby Vision mode, relative to the BT.2408 reference white (100 % = 203 nits, as in Kodi). Image subtitles made in HDR (UHD Blu-ray) keep their own levels. The video is never changed."
 msgstr ""
 
-#. Hades: notification when the TV input offers Dolby Vision only in its low-latency form (game
-#. settings of the input, or a TV that has no other form); translated in Estuary (#31689)
+#. Hades: notification when the display offers Dolby Vision only in its low-latency form and native output
+#. does not send it (one sentence: the details are in the log); translated in Estuary (#31689)
 #: xbmc/windowing/gbm/WinSystemGbm.cpp
 msgctxt "#39999"
-msgid "This TV input offers Dolby Vision only in its low-latency form, so Dolby Vision plays as on a TV without it. If game settings on this input cause it (LG: Quick Frame Transport), turn them off for native Dolby Vision; some TVs offer no other form."
+msgid "The display takes only Dolby Vision Low-Latency: turn off the game settings of the TV input for native Dolby Vision."
 msgstr ""
 
 # 40000 to 40800 are reserved for Video Versions feature
