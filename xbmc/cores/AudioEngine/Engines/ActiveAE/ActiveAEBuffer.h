@@ -60,6 +60,7 @@ public:
   std::optional<double> timestamp;
   int pkt_start_offset = 0;
   int refCount = 0;
+  bool mixTail{false}; //!< Unmixed PCM suffix at the head of a stream queue.
   double centerMixLevel;
   double surroundMixLevel; //!< Hades: of the surround channels in a downmix
 };
