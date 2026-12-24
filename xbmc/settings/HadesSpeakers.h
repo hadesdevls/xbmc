@@ -10,6 +10,7 @@
 
 #include "cores/AudioEngine/Utils/AESpeakers.h"
 
+#include <functional>
 #include <optional>
 #include <string>
 #include <vector>
@@ -29,4 +30,11 @@ bool Choose(const std::string& name, Choice choice, bool further = false);
 bool Undo(const std::string& name);
 std::vector<AEChannel>
 Present(); //!< the speakers that the user has, by the settings, and those in use
+/*!
+ * The test sound (AESpeakerTest.h) in the one that is wanted, asked for each 20 ms, until it is none. On a thread of its
+ * own: it takes as long as it sounds. It goes through all that the user has on, as films do.
+ */
+void PlayTest(const std::vector<AEChannel>& speakers,
+              bool louder,
+              const std::function<std::optional<AEChannel>()>& wanted);
 } // namespace AE::SPEAKERS

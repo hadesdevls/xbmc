@@ -60,8 +60,7 @@ bool Playing()
   return CServiceBroker::GetAppComponents().GetComponent<CApplicationPlayer>()->IsPlaying();
 }
 
-// The test sound, for as long as it lives. It goes through all that the user has on, as
-// films do.
+// The test sound, for as long as it lives.
 class Voice : public CThread
 {
 public:
@@ -82,41 +81,8 @@ public:
 private:
   void Process() override
   {
-    constexpr unsigned int RATE = 48000;
-    constexpr unsigned int BLOCK = RATE / 50;
-    AEAudioFormat format;
-    format.m_dataFormat = AE_FMT_FLOAT;
-    format.m_sampleRate = RATE;
-    for (const auto speaker : m_speakers)
-      format.m_channelLayout += speaker;
-    auto* engine = CServiceBroker::GetActiveAE();
-    const auto stream = engine ? engine->MakeStream(format) : nullptr;
-    if (!stream)
-      return;
-    TestSound sound(m_speakers, RATE, m_louder);
-    std::vector<float> block(BLOCK * m_speakers.size());
-    const auto* bytes = reinterpret_cast<const uint8_t*>(block.data());
-    auto taken = std::chrono::steady_clock::now();
-    while (true)
-    {
-      const bool stop = m_bStop;
-      sound.Play(stop ? std::nullopt : std::optional(m_wanted.load()));
-      if (!sound.Fill(block.data(), BLOCK) && stop)
-        return;
-      for (unsigned int done = 0; done < BLOCK;)
-      {
-        const unsigned int took = stream->AddData(&bytes, done, BLOCK - done, nullptr);
-        done += took;
-        const auto now = std::chrono::steady_clock::now();
-        if (took)
-          taken = now;
-        else if (m_bStop && now - taken > 500ms) // (the output has gone)
-          return;
-        // (little ahead, to follow who chooses)
-        if (!took || stream->GetCacheTime() > 0.15)
-          std::this_thread::sleep_for(10ms);
-      }
-    }
+    PlayTest(m_speakers, m_louder,
+             [this] { return m_bStop ? std::nullopt : std::optional(m_wanted.load()); });
   }
 
   const std::vector<AEChannel> m_speakers;
@@ -410,6 +376,47 @@ std::vector<AEChannel> Present()
 {
   const auto state = StateNow();
   return SpeakersOf(state ? state->output : std::nullopt);
+}
+
+void PlayTest(const std::vector<AEChannel>& speakers,
+              bool louder,
+              const std::function<std::optional<AEChannel>()>& wanted)
+{
+  constexpr unsigned int RATE = 48000;
+  constexpr unsigned int BLOCK = RATE / 50;
+  AEAudioFormat format;
+  format.m_dataFormat = AE_FMT_FLOAT;
+  format.m_sampleRate = RATE;
+  for (const auto speaker : speakers)
+    format.m_channelLayout += speaker;
+  auto* engine = CServiceBroker::GetActiveAE();
+  const auto stream = engine ? engine->MakeStream(format) : nullptr;
+  if (!stream)
+    return;
+  TestSound sound(speakers, RATE, louder);
+  std::vector<float> block(BLOCK * speakers.size());
+  const auto* bytes = reinterpret_cast<const uint8_t*>(block.data());
+  auto taken = std::chrono::steady_clock::now();
+  while (true)
+  {
+    const auto speaker = wanted();
+    sound.Play(speaker);
+    if (!sound.Fill(block.data(), BLOCK) && !speaker)
+      return;
+    for (unsigned int done = 0; done < BLOCK;)
+    {
+      const unsigned int took = stream->AddData(&bytes, done, BLOCK - done, nullptr);
+      done += took;
+      const auto now = std::chrono::steady_clock::now();
+      if (took)
+        taken = now;
+      else if (!wanted() && now - taken > 500ms) // (the output has gone)
+        return;
+      // (little ahead, to follow who chooses)
+      if (!took || stream->GetCacheTime() > 0.15)
+        std::this_thread::sleep_for(10ms);
+    }
+  }
 }
 } // namespace AE::SPEAKERS
 
