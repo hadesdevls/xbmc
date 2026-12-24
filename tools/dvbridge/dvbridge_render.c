@@ -16,6 +16,7 @@
 #include "dvbridge_source.h"
 #include "dvbridge_upscale.h"
 #include <libavutil/dovi_meta.h>
+#include <libplacebo/dispatch.h>
 #include <libplacebo/shaders/custom.h>
 #include <libplacebo/opengl.h>
 #include <GLES3/gl31.h>
@@ -142,6 +143,11 @@ struct hdr10_held {
  * nothing; the composed planes with their rows and the codes of the IPT tunnel (the source
  * transport); or the converted picture (rgb) */
 enum { REUSE_NONE, REUSE_SOURCE, REUSE_CONVERTED, REUSE_TUNNEL };
+
+/* Hades: the most textures that the upscaler's shaders draw into for a picture of the source transport
+ * (up_get_tex(): each pass a texture of its own, kept until the next picture, as libplacebo's renderer gives
+ * them); a shader that asks for more fails, and the picture is scaled without them */
+#define UP_TEXTURES 64
 
 struct dvbridge_renderer {
     /* Hades: the rectangle of the raster that something is drawn in, for a pack with DVBRIDGE_COVER_BOX,
@@ -335,6 +341,16 @@ struct dvbridge_renderer {
      * that its shaders read the luma of the base layer: that render is not shown, and the pictures are drawn without
      * it until another one is set (upscale_retry(), dvbridge_render_upscaler_uncomposed()) */
     bool upscale_uncomposed;
+    /* Hades: the upscaler's shaders on a picture of Dolby Vision in the source transport (source_upscale()):
+     * libplacebo's log for a dispatch of their own, that dispatch, the format and the textures they draw into
+     * (up_get_tex()) and how many of those the picture in hand took; and whether the picture that a render of the
+     * same picture takes again (REUSE_SOURCE) was drawn with them */
+    pl_log log;
+    pl_dispatch up_dispatch;
+    pl_fmt up_fmt;
+    pl_tex up_tex[UP_TEXTURES];
+    int up_used;
+    bool reuse_upscaled;
     /* Hades: the 3D LUT of the display (dvbridge_render_set_lut(); NULL: none), the GPU object of its table, the
      * render in hand applies it (lut_tried), the last picture drawn had it (lut_applied), and a render with it
      * failed on this GPU: the pictures are drawn without it until another one is set (lut_failed; lut_retry()) */
@@ -885,6 +901,7 @@ static struct dvbridge_renderer *create_renderer(pl_gpu gpu, pl_log log, bool tr
     if (!r)
         return NULL;
     r->gpu = gpu;
+    r->log = log;
     /* Hades: the gamut mapping table that libplacebo needs, taken from the one made ahead */
     r->gamut_source = (struct pl_gamut_table_source){
         .take = gamut_take, .made = gamut_made_here, .priv = r};
@@ -1046,6 +1063,10 @@ void dvbridge_renderer_destroy(struct dvbridge_renderer *r)
     pl_tex_destroy(r->gpu, &r->hdr10[1]);
     pl_tex_destroy(r->gpu, &r->rgb);
     pl_tex_destroy(r->gpu, &r->rgb_kept);
+    /* (Hades: what the upscaler's shaders drew into, and their dispatch) */
+    for (int i = 0; i < UP_TEXTURES; ++i)
+        pl_tex_destroy(r->gpu, &r->up_tex[i]);
+    pl_dispatch_destroy(&r->up_dispatch);
     free(r->reuse_meta);
     free(r->hdr10_held_meta[0]);
     free(r->hdr10_held_meta[1]);
@@ -1647,6 +1668,8 @@ static bool reuse_key_of(const struct dvbridge_renderer *r, const struct pl_fram
     k->lut_signature = r->lut ? r->lut->pl.signature : 0;
     k->ll_mapping = r->ll_mapping;
     k->ll_hdr10plus = r->ll_hdr10plus;
+    /* Hades: and the upscaler that draws a picture of Dolby Vision (none where it failed) */
+    k->upscaler = r->upscale_failed || r->upscale_uncomposed ? 0 : (uintptr_t)r->upscaler;
     return true;
 }
 
@@ -1686,6 +1709,128 @@ static void reuse_forget(struct dvbridge_renderer *r)
     r->reuse_kind = REUSE_NONE;
     r->rgb_kept_valid = false;
     r->reused = false;
+}
+
+/* Hades: the upscaler of a picture of Dolby Vision that goes out natively (dvbridge_render_set_upscaler()): one
+ * that, measured, takes its pictures no further from the original than the bridge's own scaling
+ * (dvbridge_upscale_for_dolby_vision()), not after its shaders failed on this GPU or read a luma that was not
+ * composed, and never for HLG sent as Dolby Vision (a single layer that nothing composes) */
+static bool dv_upscaler_on(const struct dvbridge_renderer *r)
+{
+    const struct dvbridge_upscaler *up = r->upscaler;
+    return up && up->method != DVBRIDGE_UPSCALE_OFF && up->num_hooks > 0 && !r->upscale_failed &&
+           !r->upscale_uncomposed && dvbridge_upscale_for_dolby_vision(up->method) &&
+           r->base_transfer != DVBRIDGE_BASE_HLG_TO_PQ;
+}
+
+/* Hades: a texture for the upscaler's shaders in the source transport (pl_hook_params.get_tex): RGBA of 32-bit
+ * floats, as libplacebo's renderer gives its hooks where its passes are of 32 bits (render(): min_fbo_precision),
+ * each request one of its own until the next picture, made again only where its size changes */
+static pl_tex up_get_tex(void *priv, int width, int height)
+{
+    struct dvbridge_renderer *r = priv;
+    if (!r->up_fmt || width < 1 || height < 1 || width > 16384 || height > 16384 || r->up_used >= UP_TEXTURES)
+        return NULL;
+    pl_tex *t = &r->up_tex[r->up_used];
+    if (!pl_tex_recreate(r->gpu, t,
+                         pl_tex_params(.w = width, .h = height, .format = r->up_fmt, .sampleable = true,
+                                       .renderable = true,
+                                       .storable = (r->up_fmt->caps & PL_FMT_CAP_STORABLE) != 0)))
+        return NULL;
+    r->up_used++;
+    return *t;
+}
+
+/* Hades: the upscaler's shaders on the composed luma of a picture of the source transport that is scaled, as
+ * libplacebo's renderer runs them on a plane (PL_HOOK_LUMA_INPUT: the texture of the plane, the part of it that is
+ * drawn, the place it is drawn at; each shader takes what the one before drew), with a dispatch of the bridge's
+ * own: in the composer's representation, before anything else. view: the part of the picture shown (NULL: all of
+ * it, as view_of() gives it for the packer). *drawn: the luma they drew and the part of it that
+ * is the picture, for dvbridge_source_scale_from(); *ran false: none drew (their conditions: the picture is not
+ * drawn large enough for them), and the picture is scaled as before. False: one failed, a shader hooks another
+ * stage, or what they drew is not a luma that the packer takes. */
+static bool source_upscale(struct dvbridge_renderer *r, pl_tex luma, const struct pl_frame *image,
+                           const struct dvbridge_geometry *g, const float view[4],
+                           struct dvbridge_source_luma *drawn, bool *ran)
+{
+    *ran = false;
+    const struct dvbridge_upscaler *up = r->upscaler;
+    if (!dv_upscaler_on(r) || !luma || !luma->params.format)
+        return true;
+    float whole[4];
+    if (!view) {
+        dvbridge_geometry_view(g, whole);
+        view = whole;
+    }
+    for (int i = 0; i < up->num_hooks; ++i)
+        if (!up->hooks[i] || up->hooks[i]->stages != PL_HOOK_LUMA_INPUT || up->hooks[i]->input != PL_HOOK_SIG_TEX)
+            return false;
+    if (!r->up_fmt) {
+        r->up_fmt = pl_find_fmt(r->gpu, PL_FMT_FLOAT, 4, 32, 32,
+                                PL_FMT_CAP_SAMPLEABLE | PL_FMT_CAP_RENDERABLE | PL_FMT_CAP_LINEAR);
+        if (!r->up_fmt)
+            r->up_fmt = pl_find_fmt(r->gpu, PL_FMT_FLOAT, 4, 32, 32,
+                                    PL_FMT_CAP_SAMPLEABLE | PL_FMT_CAP_RENDERABLE);
+        if (!r->up_fmt)
+            return false;
+    }
+    if (!r->up_dispatch && !(r->up_dispatch = pl_dispatch_create(r->log, r->gpu)))
+        return false;
+    pl_dispatch_reset_frame(r->up_dispatch);
+    r->up_used = 0;
+    for (int i = 0; i < up->num_hooks; ++i)
+        if (up->hooks[i]->reset)
+            up->hooks[i]->reset(up->hooks[i]->priv);
+    /* (the composed luma as it is held: code / 2^bits, read as it is, HOOKED_mul 1) */
+    const int depth = luma->params.format->component_depth[0];
+    struct pl_color_repr repr = image->repr;
+    repr.bits = (struct pl_bit_encoding){.sample_depth = depth, .color_depth = depth};
+    struct pl_color_space color = image->color;
+    pl_tex tex = luma;
+    pl_rect2df rect = {view[0], view[1], view[2], view[3]};
+    int comps = 1;
+    for (int i = 0; i < up->num_hooks; ++i) {
+        const struct pl_hook *h = up->hooks[i];
+        const struct pl_hook_params params = {
+            .gpu = r->gpu,
+            .dispatch = r->up_dispatch,
+            .get_tex = up_get_tex,
+            .priv = r,
+            .stage = PL_HOOK_LUMA_INPUT,
+            .tex = tex,
+            .rect = rect,
+            .repr = repr,
+            .color = color,
+            .components = comps,
+            .orig_repr = &image->repr,
+            .orig_color = &image->color,
+            .src_rect = {view[0], view[1], view[2], view[3]},
+            .dst_rect = {g->x, g->y, g->x + g->width, g->y + g->height},
+        };
+        const struct pl_hook_res res = h->hook(h->priv, &params);
+        if (res.failed)
+            return false;
+        if (res.output == PL_HOOK_SIG_NONE)
+            continue;
+        if (res.output != PL_HOOK_SIG_TEX || !res.tex)
+            return false;
+        tex = res.tex;
+        rect = res.rect;
+        repr = res.repr;
+        color = res.color;
+        comps = res.components;
+        *ran = true;
+    }
+    if (!*ran)
+        return true;
+    drawn->texture = pl_opengl_unwrap(r->gpu, tex, NULL, NULL, NULL);
+    drawn->width = tex->params.w;
+    drawn->height = tex->params.h;
+    drawn->rect[0] = rect.x0;
+    drawn->rect[1] = rect.y0;
+    drawn->rect[2] = rect.x1;
+    drawn->rect[3] = rect.y1;
+    return drawn->texture && dvbridge_source_drawn_luma_fits(drawn, g->width, g->height);
 }
 
 /* Hades: the source transport (dvbridge_source.h). libplacebo composes the planes into ours and
@@ -1797,12 +1942,35 @@ static bool render_source(struct dvbridge_renderer *r, const struct pl_frame *so
         luma = r->reuse_luma;
         r->pack_w = r->reuse_w;
         r->pack_h = r->reuse_h;
+        r->upscaled = r->reuse_upscaled;
         ok = ok && luma;
     } else if (composed_luma && chroma && scaled(geometry)) {
-        ok = dvbridge_source_scale(r->source_packer, &r->source_params, composed_luma, chroma,
-                                   geometry.source_width, geometry.source_height,
-                                   view_of(&geometry, view), geometry.width, geometry.height,
-                                   geometry.x, geometry.y, margins, &luma);
+        /* Hades: with the upscaler's shaders on the composed luma where they draw it (source_upscale()), the
+         * packer scales the luma from what they drew. A failure of theirs, or a luma that the packer does not
+         * take, is never the picture's: it is scaled from the composed luma as before, in the same frame, and
+         * the upscaler is off until another one is set (dvbridge_render_upscaler_failed()). */
+        const float *v = view_of(&geometry, view);
+        struct dvbridge_source_luma drawn;
+        bool ran = false;
+        if (!source_upscale(r, composed_planes[0], &image, &geometry, v, &drawn, &ran)) {
+            r->upscale_failed = true;
+            ran = false;
+            dvbridge_gl_drain_errors();
+        }
+        ok = dvbridge_source_scale_from(r->source_packer, &r->source_params, composed_luma, chroma,
+                                        geometry.source_width, geometry.source_height, v,
+                                        geometry.width, geometry.height, geometry.x, geometry.y,
+                                        margins, ran ? &drawn : NULL, &luma);
+        if (!ok && ran) {
+            r->upscale_failed = true;
+            ran = false;
+            dvbridge_gl_drain_errors();
+            ok = dvbridge_source_scale(r->source_packer, &r->source_params, composed_luma, chroma,
+                                       geometry.source_width, geometry.source_height, v,
+                                       geometry.width, geometry.height, geometry.x, geometry.y,
+                                       margins, &luma);
+        }
+        r->upscaled = ok && ran;
         r->pack_w = geometry.width;
         r->pack_h = geometry.height;
     } else
@@ -1823,6 +1991,7 @@ static bool render_source(struct dvbridge_renderer *r, const struct pl_frame *so
     if (ok) {
         r->pack_luma = luma;
         r->reuse_luma = luma;
+        r->reuse_upscaled = r->upscaled;
         r->reuse_w = r->pack_w;
         r->reuse_h = r->pack_h;
     }
@@ -1929,6 +2098,7 @@ static bool render(struct dvbridge_renderer *r, const struct pl_frame *source,
     r->gui_drawn = 0;
     r->ll_gui = 0; /* (Hades: set by dvbridge_render_rgb() for the picture it draws) */
     r->ll_curve_drawn = r->ll_curve_held = false; /* (Hades: dvbridge_render_hdr10plus_curve()) */
+    r->upscaled = r->upscale_tried = false; /* (Hades: dvbridge_render_upscaled()) */
     dvbridge_candidate_destroy(r->pending);
     r->pending = NULL;
     /* Hades: the picture that a composed render of the source transport made in the tiles of what
@@ -2161,6 +2331,22 @@ static bool render(struct dvbridge_renderer *r, const struct pl_frame *source,
     const struct pl_hook *hooks[] = {&trim_hook, &hook};
     params.hooks = trim.on ? hooks : hooks + 1;
     params.num_hooks = trim.on ? 2 : 1;
+    /* Hades: the upscaler's shaders (dv_upscaler_on()) for a picture of Dolby Vision that goes out converted
+     * (Low-Latency, a frame converted for the GUI or by the step-down), after the bridge's own hooks, as
+     * dvbridge_render_hdr10() takes them: only with the composer of ETSI GS CCM 001, which composes the luma
+     * before the stage where they read it (upscale_hook_test.c), never with libplacebo's reshaping
+     * (legacy_composer); a picture that the composer did not compose is not shown, and is drawn again without
+     * them (below, and upscale_retry()) */
+    const struct pl_hook *with_upscaler[2 + DVBRIDGE_UPSCALE_HOOKS];
+    if (dv_upscaler_on(r) && !r->legacy_composer) {
+        for (int i = 0; i < params.num_hooks; ++i)
+            with_upscaler[i] = params.hooks[i];
+        for (int i = 0; i < r->upscaler->num_hooks; ++i)
+            with_upscaler[params.num_hooks + i] = r->upscaler->hooks[i];
+        params.hooks = with_upscaler;
+        params.num_hooks += r->upscaler->num_hooks;
+        r->upscale_tried = true;
+    }
     /* The area outside the place of a picture that does not fill the raster is black: libplacebo
      * writes the place alone (PL_CLEAR_SKIP), all of it, every frame. Hades: so the texture is
      * cleared only when what is outside is not known to be black: a new texture, a picture at
@@ -2207,7 +2393,13 @@ static bool render(struct dvbridge_renderer *r, const struct pl_frame *source,
         time_render(r, &params);
         rendered = pl_render_image(r->renderer, &image, &target, &params);
     }
-    r->ready = rendered && mask.called && !mask.failed && (!trim.on || trim.called) && (!mask.lut || mask.lut_called);
+    /* Hades: a picture drawn with the upscaler's shaders that the composer of CCM 001 did not compose (libplacebo's
+     * reshaping composed it after they read the luma of its base layer): not shown, and drawn again without them */
+    const bool uncomposed = r->upscale_tried && rendered && !reused && !ccm_composed;
+    if (uncomposed)
+        r->upscale_uncomposed = true;
+    r->ready = rendered && !uncomposed && mask.called && !mask.failed && (!trim.on || trim.called) &&
+               (!mask.lut || mask.lut_called);
     /* An EL sampling failure can otherwise return a successfully rendered BL-only frame. A composer of
      * ETSI GS CCM 001 that failed on this GPU is not one: libplacebo composed the picture by its own
      * reshaping, as with it turned off, and said so in the log. */
@@ -2215,11 +2407,15 @@ static bool render(struct dvbridge_renderer *r, const struct pl_frame *source,
     const bool clean = !(errors.errors & ~PL_RENDER_ERR_DOVI_COMPOSER) && !errors.num_disabled_hooks;
     if (!rendered)
         r->not_drawn = WHY_PLACEBO;
+    else if (uncomposed)
+        r->not_drawn = "the composer of ETSI GS CCM 001 did not compose it, so the upscaler's shaders read the luma "
+                       "of its base layer";
     else if (!mask.called || mask.failed)
         r->not_drawn = "the pass that writes the area outside the active picture did not run, or failed";
     else if (!clean)
         r->not_drawn = WHY_PLACEBO_ERRORS;
     r->ready = r->ready && clean;
+    r->upscaled = r->upscale_tried && r->ready;
     r->ll_curve_drawn = r->ready && mask.low_latency && r->ll_curve_tried;
     r->lut_applied = r->ready && mask.lut;
     /* (Hades: a picture over HLG whose RPU declares PQ may be drawn by libplacebo's reshaping.) What
@@ -2265,6 +2461,8 @@ static bool render(struct dvbridge_renderer *r, const struct pl_frame *source,
     }
     return r->ready;
 }
+
+static bool upscale_retry(struct dvbridge_renderer *r, bool ok);
 
 /* Hades: a render that wrote the bars first (skip_inactive_area()) and failed is made again
  * without that. When the second one succeeds, the first hook was what failed; after two such
@@ -2312,6 +2510,10 @@ bool dvbridge_render_rgb(struct dvbridge_renderer *r, const struct pl_frame *sou
         r->lut_tried = false;
     }
     bool ok = render_bars_first(r, source, metadata, bytes, pts, el_pts, geometry, NULL, false);
+    /* Hades: without the upscaler's shaders where a render with them failed, or did not compose the picture
+     * (first: a failure of theirs is then not taken for one of the passes below) */
+    if (r && upscale_retry(r, ok))
+        ok = render_bars_first(r, source, metadata, bytes, pts, el_pts, geometry, NULL, false);
     /* Hades: with the standard gamut table where the finer one could not be made */
     if (r && gamut_table_retry(r, fine, ok)) {
         ok = render_bars_first(r, source, metadata, bytes, pts, el_pts, geometry, NULL, false);
@@ -2399,6 +2601,9 @@ bool dvbridge_render_packed(struct dvbridge_renderer *r, const struct pl_frame *
     const bool fine = fine_gamut_table(r, true);
     r->trim_tried = false;
     bool ok = render_bars_first(r, source, metadata, bytes, pts, el_pts, geometry, target, flip);
+    /* Hades: without the upscaler's shaders where a render with them failed, or did not compose the picture */
+    if (upscale_retry(r, ok))
+        ok = render_bars_first(r, source, metadata, bytes, pts, el_pts, geometry, target, flip);
     /* Hades: with the standard gamut table where the finer one could not be made */
     if (gamut_table_retry(r, fine, ok)) {
         ok = render_bars_first(r, source, metadata, bytes, pts, el_pts, geometry, target, flip);
@@ -2975,6 +3180,10 @@ void dvbridge_render_set_upscaler(struct dvbridge_renderer *r, const struct dvbr
     }
     r->upscaler = u;
     r->upscaled = false;
+    /* (Hades: none: what its shaders drew into in the source transport is not kept) */
+    if (!u)
+        for (int i = 0; i < UP_TEXTURES; ++i)
+            pl_tex_destroy(r->gpu, &r->up_tex[i]);
     /* (Hades: the key of a picture that a texture of hdr10 holds names the upscaler by its address, and the caller
      * may load another one into the same: nothing drawn before is taken, dvbridge_render_set_picture()) */
     r->hdr10_holds[0] = r->hdr10_holds[1] = false;
@@ -4207,6 +4416,12 @@ bool dvbridge_render_reference(struct dvbridge_renderer *ref, const struct dvbri
     ref->gamut_fine_failed = main->gamut_fine_failed;
     /* (Hades: and the black lifted, which changes the bytes on purpose) */
     ref->black_lift = main->black_lift;
+    /* (Hades: and the upscaler of a picture of Dolby Vision, which changes the bytes on purpose, unless main found
+     * that this GPU does not draw it or that its picture was not composed) */
+    if (ref->upscaler != main->upscaler)
+        dvbridge_render_set_upscaler(ref, main->upscaler);
+    ref->upscale_failed = main->upscale_failed;
+    ref->upscale_uncomposed = main->upscale_uncomposed;
     dvbridge_gl_drain_errors();
     struct dvbridge_gl_state state;
     save_gl_state(&state);

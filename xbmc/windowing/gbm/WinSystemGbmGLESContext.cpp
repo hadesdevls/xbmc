@@ -5119,6 +5119,7 @@ void CWinSystemGbmGLESContext::DVConversionNewVideo()
   // Hades: the upscaler of the new video is told by its renderer (TakeUpscaler()); what failed in the
   // last one is tried again, and its last line said again
   m_upscaleMethod = 0;
+  m_upscaleNative = false;
   m_upscaleDisabled = false;
   m_upscaleTold.clear();
   // Hades: and HDR10 mapped by its own scene, as the setting is now (render thread: SceneMeasureReady())
@@ -6531,9 +6532,11 @@ void CWinSystemGbmGLESContext::TakeUpscaler(int method,
                                             bool upscaled,
                                             bool mapped,
                                             const char* why,
-                                            bool dolbyVision)
+                                            bool dolbyVision,
+                                            bool native)
 {
   m_upscaleMethod = UpscalerUsable() ? method : 0;
+  m_upscaleNative = native;
   if (asked == 0)
     return; // (no setting asks for one: nothing to say)
   const char* name = dvbridge_upscale_name(asked);
@@ -6554,6 +6557,13 @@ void CWinSystemGbmGLESContext::TakeUpscaler(int method,
         "Upscaler: {} draws this {}x{} {} video ({}), by the bridge: its luma doubled by the "
         "upscaler's shaders, the rest of the scaling and its chroma with Lanczos 3, nothing mapped",
         name, picture.iWidth, picture.iHeight, hdr ? "HDR" : "SDR", KODI::UPSCALER::FromName(from));
+  else if (native && dolbyVision && method != 0)
+    line = StringUtils::Format(
+        "Upscaler: {} draws this {}x{} Dolby Vision video ({}) as it goes out natively, where it is drawn "
+        "larger than it is (its shaders run only then): its luma composed by the composer of ETSI GS CCM 001 "
+        "and drawn larger by the upscaler's shaders, then brought to its place with Lanczos 3 in the "
+        "composer's representation, its chroma with Lanczos 3 as before",
+        name, picture.iWidth, picture.iHeight, KODI::UPSCALER::FromName(from));
   else if (mapped && dolbyVision)
     line = StringUtils::Format(
         "Upscaler: {} draws this {}x{} Dolby Vision video ({}) as the bridge rebuilds it as HDR10 or "
@@ -6569,16 +6579,17 @@ void CWinSystemGbmGLESContext::TakeUpscaler(int method,
   else
     line =
         StringUtils::Format("Upscaler: {} is chosen for this {}x{} video ({}) and not used: {}; "
-                            "Kodi's scaling",
+                            "{}",
                             name, picture.iWidth, picture.iHeight, KODI::UPSCALER::FromName(from),
-                            why ? why : "the picture is not one it is drawn for");
+                            why ? why : "the picture is not one it is drawn for",
+                            native ? "the bridge's own scaling" : "Kodi's scaling");
   if (line != m_upscaleTold)
   {
     CLog::Log(LOGINFO, "{}", line);
     m_upscaleTold = line;
   }
   // (the cost of a new run of pictures drawn with it is counted from now)
-  if (upscaled)
+  if (upscaled || native)
   {
     m_upscaleStats = {};
     m_upscaleStats.start = std::chrono::steady_clock::now();
@@ -6617,6 +6628,24 @@ bool CWinSystemGbmGLESContext::BridgeUpscaler()
   DisableUpscaler(StringUtils::Format("its shaders could not be loaded ({})", why).c_str());
   m_dvConvertBridge->SetUpscaler(0, why);
   return false;
+}
+
+int CWinSystemGbmGLESContext::NativeUpscaler()
+{
+  // (as BridgeUpscaler(), on the bridge of native output; none for a video that is not native, whose
+  // upscaler is the conversion bridge's)
+  if (!m_dvBridge)
+    return 0;
+  const int method =
+      UpscalerUsable() && m_upscaleNative.load(std::memory_order_relaxed)
+          ? m_upscaleMethod.load(std::memory_order_relaxed)
+          : 0;
+  std::string why;
+  if (m_dvBridge->SetUpscaler(method, why))
+    return method;
+  DisableUpscaler(StringUtils::Format("its shaders could not be loaded ({})", why).c_str());
+  m_dvBridge->SetUpscaler(0, why);
+  return 0;
 }
 
 int CWinSystemGbmGLESContext::RenderUpscaled(const CDVBridgeGLES::Layer& layer,
@@ -9185,12 +9214,30 @@ bool CWinSystemGbmGLESContext::RenderDVBridge(const CDVBridgeGLES::Layer& layer,
   // anything for it: the way of drawing it is chosen, and its time measured, with it
   const unsigned int foreseenLadder = m_dvBridge->StepLevels(CDVFrameLoad::WithResidual(foreseen));
   m_dvStepLevel = DVStepLevel(layered, foreseen, foreseenLadder);
+  // Hades (V11): the upscaler of the video on the native bridge (NativeUpscaler()), for a picture drawn larger
+  // than it is (its shaders run only then: KODI::UPSCALER::ShadersRun(), of the part of it that is shown). As
+  // with the conversion (RenderDVConversion()), the upscaler goes first where the GPU cannot keep up, never the
+  // fidelity of the picture: while it draws, the frames are drawn at level 0 (a level that the settings force
+  // is kept), neither the step-down nor the levels of the frames with GUI elements time them (their GPU time
+  // is the upscaler's, UpscaleStatsLog(): turned off where its pictures take 85 % of a refresh or more), and
+  // those take them again once it is off
+  const int upMethod = NativeUpscaler();
+  const bool upView = dvbridge_geometry_has_view(&geometry);
+  const bool upscaling =
+      upMethod != 0 &&
+      KODI::UPSCALER::ShadersRun(
+          upMethod,
+          upView ? geometry.view[2] - geometry.view[0] : static_cast<float>(geometry.source_width),
+          upView ? geometry.view[3] - geometry.view[1] : static_cast<float>(geometry.source_height),
+          static_cast<float>(geometry.width), static_cast<float>(geometry.height));
+  if (upscaling && m_dvStepForced < 0 && m_dvStepAuto)
+    m_dvStepLevel = 0;
   // Hades: a frame with GUI elements over the picture is drawn at the level that the frames with
   // GUI elements of its format were measured to need (CDVGuiStep), where Kodi chooses the
   // fidelity: the level of the frames without them (m_dvStepBase) wherever they keep up, and
   // always where nothing is over the picture
   m_dvStepBase = m_dvStepLevel;
-  if (guiFrame && m_dvStepForced < 0 && m_dvStepAuto && foreseen != 0)
+  if (guiFrame && !upscaling && m_dvStepForced < 0 && m_dvStepAuto && foreseen != 0)
     m_dvStepLevel = m_dvGuiStep.Level(foreseen, m_dvStepBase, foreseenLadder, DVRefreshPeriodMs());
   m_dvBridge->SetStepLevel(m_dvStepLevel);
   // Hades: the pixels drawn over the picture of a frame with GUI elements are converted at the
@@ -9199,7 +9246,7 @@ bool CWinSystemGbmGLESContext::RenderDVBridge(const CDVBridgeGLES::Layer& layer,
   // other frame at level 0, the conversion as it was. The bridge draws a level only for a picture
   // of profile 5 in the source transport, with its programs and its target made, else the highest
   // below it.
-  m_dvBridge->SetGuiLevel(guiFrame && m_dvStepForced < 0 && m_dvStepAuto && foreseen != 0
+  m_dvBridge->SetGuiLevel(guiFrame && !upscaling && m_dvStepForced < 0 && m_dvStepAuto && foreseen != 0
                               ? m_dvGuiLevel.Level(foreseen, m_dvStepBase, DVRefreshPeriodMs())
                               : 0);
   // (as the setting gives it, or as measured for its load). Hades: a picture that goes out in the
@@ -9378,6 +9425,18 @@ bool CWinSystemGbmGLESContext::RenderDVBridge(const CDVBridgeGLES::Layer& layer,
                                           overlayFree && direct, layerWithoutResidual,
                                           !enhancement && layered);
   LutDrawn(m_dvFrame, m_dvBridge->LutApplied(), m_dvBridge->LutFailed());
+  // Hades (V11): the upscaler's shaders did not draw this picture as they should (the bridge drew it without
+  // them, and draws the rest without them): turned off for the video
+  if (upscaling && m_dvBridge->UpscalerUncomposed())
+    DisableUpscaler("the composer of ETSI GS CCM 001 did not compose a picture of this Dolby Vision "
+                    "video, so its shaders would have read the luma of the base layer");
+  else if (upscaling && m_dvBridge->UpscalerFailed())
+    DisableUpscaler("libplacebo could not draw its shaders on this GPU");
+  if (upscaling)
+  {
+    ++(m_dvFrame ? m_upscaleStats.mapped : m_upscaleStats.notMapped);
+    UpscaleStatsLog(false);
+  }
   // (a frame drawn another way than its reference, or without the residual that its reference
   // has: nothing to compare it with)
   if (m_dvVerifyPending &&
@@ -9416,7 +9475,8 @@ bool CWinSystemGbmGLESContext::RenderDVBridge(const CDVBridgeGLES::Layer& layer,
   // Hades: level 5 offsets that say bars where the picture has content: a few pictures measured (not
   // one that stands still, nor one whose metadata are made here: HDR10 measured, HDR10+ sent as it)
   DVCheckL5(layer, metadata, still || measuredPicture || hdr10Plus != 0);
-  const bool measured = overlayFree && !still;
+  // (Hades: nor one drawn with the upscaler, above)
+  const bool measured = overlayFree && !still && !upscaling;
   // Hades: a frame with something drawn over it that took the picture of its frame before as
   // that one made it (CDVBridgeGLES::Reused(): a pause with the OSD over it, a picture shown for
   // another refresh) costs less than a picture: like one that stands still, it is not measured,
@@ -9445,17 +9505,18 @@ bool CWinSystemGbmGLESContext::RenderDVBridge(const CDVBridgeGLES::Layer& layer,
     // residual, whose level 1 sends such frames converted), while the video plays, is one that the
     // decision of the level of the conversion under the GUI takes (CDVGuiLevel)
     const int guiTop = m_dvBridge->GuiTop();
-    const bool guiMeasured = guiFrame && !still && !reused && guiTop > 0;
+    const bool guiMeasured = guiFrame && !still && !reused && !upscaling && guiTop > 0;
     // Hades: ... and one whose ladder, as it was drawn, has a level below that of the frames without
     // GUI elements of its format, of the step-down level of the frames with GUI elements
     // (CDVGuiStep; not one that CDVGuiLevel measures: the two never share a frame)
     const bool guiStepMeasured =
-        guiFrame && !still && !reused && !guiMeasured && CDVGuiStep::Applies(m_dvStepBase, ladder);
+        guiFrame && !still && !reused && !upscaling && !guiMeasured && CDVGuiStep::Applies(m_dvStepBase, ladder);
     if (guiFrame && still)
       m_dvGuiStep.Interrupted();
     DVGpuTimerTag(measured, pathMeasured, direct, m_dvBridge->Direct(), layered, load,
                   !still && !reused, comparing, ladder, guiMeasured, guiTop,
-                  m_dvBridge->GuiConverts(), !guiElements && !still, guiStepMeasured);
+                  m_dvBridge->GuiConverts(), !guiElements && !still, guiStepMeasured,
+                  upscaling && m_dvFrame);
     // what its presentation is told with (DVStepPresented())
     m_dvStepFrame.valid = true;
     m_dvStepFrame.layered = layered;
@@ -12396,7 +12457,8 @@ void CWinSystemGbmGLESContext::DVGpuTimerTag(bool measured,
                                              int top,
                                              bool converts,
                                              bool guiFree,
-                                             bool guiStep)
+                                             bool guiStep,
+                                             bool upscaled)
 {
   auto& timer = m_dvGpuTimers[m_dvGpuTimerIndex];
   if (timer.begun)
@@ -12404,6 +12466,7 @@ void CWinSystemGbmGLESContext::DVGpuTimerTag(bool measured,
     timer.gui = gui;
     timer.base = m_dvStepBase;
     timer.guiStep = guiStep;
+    timer.upscaled = upscaled;
     timer.top = top;
     timer.converts = converts;
     timer.drawn = 0; // (told once it is packed)
@@ -12641,6 +12704,14 @@ void CWinSystemGbmGLESContext::DVGpuTimerCollect()
                   "called for",
                   m_dvAhead.Average(), timer.step, period,
                   change == CDVAhead::Change::NEEDED ? "now" : "no longer");
+    }
+    // Hades (V11): a frame drawn with the upscaler: its GPU time is the upscaler's (UpscaleStatsLog()); for the
+    // step-down and the levels under the GUI it is no measure (DVGpuTimerTag(): not measured, below)
+    if (timer.upscaled)
+    {
+      ++m_upscaleStats.timed;
+      m_upscaleStats.gpuSumMs += ms;
+      m_upscaleStats.gpuMaxMs = std::max(m_upscaleStats.gpuMaxMs, ms);
     }
     // Hades: the level of the conversion under the GUI (CDVGuiLevel), where Kodi chooses the
     // fidelity: the frames with GUI elements whose picture the bridge can draw above level 0 are

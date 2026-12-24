@@ -328,6 +328,10 @@ protected:
   //! A picture that the bridge maps (to SDR, or adapted to the display) is mapped with the upscaler:
   //! the settings give it one, and it is drawn large enough for its shaders to run. why: as above.
   bool WantsMappedUpscale(const VideoPicture& picture, const char** why = nullptr) const;
+  //! Hades (V11): a picture of Dolby Vision that goes out natively, drawn with the upscaler of the video: one
+  //! that the bridge takes for Dolby Vision (dvbridge_upscale_for_dolby_vision()), the pictures that it draws
+  //! larger than they are (the window system decides that per frame, NativeUpscaler())
+  bool WantsNativeUpscale(const VideoPicture& picture, const char** why = nullptr) const;
   //! Whether this renderer can give the bridge the planes of the picture: a 4:2:0 picture of the
   //! processor, three planes: of 10 bits (as for Dolby Vision of the processor), or of 8 bits where
   //! they are in GL_R8 textures (m_planarR8); CRendererVAAPIGLES, a VAAPI surface of 4:2:0 (NV12, P010,
