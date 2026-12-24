@@ -84,6 +84,18 @@ public:
     std::unique_lock lock(m_dvRefusedLock);
     m_dvRefused.clear();
   }
+  enum class PropertyTest
+  {
+    ACCEPTED,
+    REFUSED,
+    UNSUPPORTED, //!< the connector has no such property
+  };
+  /*!
+   * \brief Hades: whether the driver would take the connector with this value of a property, the
+   *        rest as it is now: a commit that only asks (TEST_ONLY), of a request of its own, with
+   *        a modeset allowed. Nothing is changed.
+   */
+  PropertyTest TestConnectorProperty(const char* name, uint64_t value);
 
 private:
   bool DrmAtomicCommit(int fb_id, int flags, bool rendered, bool videoLayer,

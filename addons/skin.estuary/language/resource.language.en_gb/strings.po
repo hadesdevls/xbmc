@@ -2054,3 +2054,15 @@ msgstr ""
 msgctxt "#31896"
 msgid "this output has no 3840x2160 mode at 24–60 Hz"
 msgstr ""
+
+#: addons/skin.estuary/xml/Variables.xml
+#. Signal of Dolby Vision rebuilt and sent as HDR10: the link carries it at 10 bits or more
+msgctxt "#31897"
+msgid "HDR10 at 10 bits or more"
+msgstr ""
+
+#: addons/skin.estuary/xml/Variables.xml
+#. Signal of Dolby Vision rebuilt and sent as HDR10: the link carries it at 8 bits only in this mode
+msgctxt "#31898"
+msgid "HDR10 at 8 bits (the link carries no more)"
+msgstr ""
