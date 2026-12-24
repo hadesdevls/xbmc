@@ -325,6 +325,11 @@ CCurlFile::CReadState::~CReadState()
 
 bool CCurlFile::CReadState::Seek(int64_t pos)
 {
+  // A failed transfer has nothing to seek in, not even at its own position: let the caller
+  // reconnect instead of reporting a seek that did not happen.
+  if (m_transferFailed)
+    return false;
+
   if(pos == m_filePos)
     return true;
 
@@ -390,6 +395,8 @@ void CCurlFile::CReadState::SetResume(void)
 
 long CCurlFile::CReadState::Connect(unsigned int size)
 {
+  m_transferFailed = false;
+
   if (m_filePos != 0)
     CLog::Log(LOGDEBUG, "CurlFile::CReadState::{} - ({}) Resume from position {}", __FUNCTION__,
               fmt::ptr(this), m_filePos);
@@ -451,6 +458,7 @@ void CCurlFile::CReadState::Disconnect()
   m_fileSize = 0;
   m_bufferSize = 0;
   m_readBuffer = 0;
+  m_transferFailed = false;
 
   /* cleanup */
   if( m_curlHeaderList )
@@ -1846,6 +1854,7 @@ int8_t CCurlFile::CReadState::FillBuffer(unsigned int want)
             else
             {
               // For all other errors, abort the operation
+              m_transferFailed = true;
               return FILLBUFFER_FAIL;
             }
           }
