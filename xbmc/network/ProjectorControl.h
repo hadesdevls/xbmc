@@ -47,7 +47,9 @@
  * SETTLE_SECONDS after the output changed a projector that is busy or slow (locking onto the new
  * signal) is asked again every 2 s without a notice (ProjectorPolicy.h, QuietRetry()). A command
  * that the projector refuses is not repeated: it is said once, and in kodi.log with its answer.
- * kodi.log has every byte sent and received (the password aside), and the player information a row
+ * kodi.log has the connection, what is sent to change something with its answer, and what the
+ * projector says that is not what it said before; in the debug level of the log, every byte sent and
+ * received (the password aside), as in the test of the connection. The player information has a row
  * while it is on.
  *
  * Hades: and what else the projector has (ProjectorCommands.h): its light, its aperture, its gamma... by hand
@@ -170,10 +172,23 @@ private:
   //! (memory 0: none; anamorphic NO_ANAMORPHIC: none; signal NONE: no picture mode)
   void Send(
       const Config& config, bool playing, int memory, int anamorphic, Signal signal, int mode);
+  //! Hades: what of a talk goes to the log at its normal level; the rest to its debug level. Each one has those before
+  enum class Written : uint8_t
+  {
+    NOTHING, //!< it has words of its own: who looks at the projector (CPanel::Diary()), the hours
+    CHANGES, //!< what is changed: one that is tried again and again
+    LINK, //!< and the connection
+    ALL, //!< the test of the connection
+  };
   //! a talk with the projector, stopped by stop (the thread's stop where none is given)
   std::unique_ptr<CSession> MakeSession(const Config& config,
                                         const std::atomic<bool>* stop = nullptr,
-                                        const Timeouts& timeouts = {});
+                                        const Timeouts& timeouts = {},
+                                        Written written = Written::LINK);
+  //! Hades: what somebody who looks at the projector did and saw of it, to the log
+  void WriteDiary(bool all = false);
+  //! Hades: the level in the log of what went wrong: what went wrong at the try before too is not said again
+  int LevelOf(const std::string& trouble, int level);
   //! Hades: whether something may be sent to that address
   static bool Allowed(const Config& config);
   //! Hades: what somebody who looks at the projector asks of it (ProjectorPanel.h), a few moments at a time
@@ -239,6 +254,7 @@ private:
   bool m_blocked = false; //!< the password: nothing more until the settings change
   bool m_addressSaid = false;
   bool m_noticeGiven = false;
+  std::string m_saidTrouble; //!< (Hades) LevelOf()
   bool m_hashed = false;
   std::string m_model;
   // (Hades: what else goes with the kind of signal of now, that is still to be sent)

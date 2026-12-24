@@ -59,7 +59,8 @@
  *    facts only.
  *
  * Every byte sent and received is said through the log callback, in printable form (bytes outside
- * ASCII as \xNN), except a password and what is made of it, which are said as "(password)".
+ * ASCII as \xNN), except a password and what is made of it, which are said as "(password)"; and with
+ * what it is of (Line), so that a log at its normal level need not have every question.
  */
 
 #include <atomic>
@@ -149,7 +150,14 @@ Address ReadAddress(const std::string& text);
 struct Row; //!< Hades: a command of ProjectorCommands.h
 enum class LensMove : uint8_t;
 
-using Log = std::function<void(const std::string& line)>;
+//! Hades: what a line of the log is of
+enum class Line : uint8_t
+{
+  LINK, //!< the connection: opened, closed
+  CHANGE, //!< what is sent to change something, and its answer
+  QUESTION, //!< what is only asked, and its answer; and what is said to be let in
+};
+using Log = std::function<void(Line kind, const std::string& line)>;
 using Sha256Hex = std::function<std::string(const std::string& data)>;
 
 struct Timeouts
@@ -240,6 +248,7 @@ private:
   Result Wait(short events, int timeoutMs);
   void Gap();
   void Say(const std::string& line) const;
+  void Say(Line kind, const std::string& line) const;
 
   // the protocols
   Result OpenJvc();
@@ -265,6 +274,7 @@ private:
   bool m_open = false;
   bool m_hashed = false;
   bool m_preferHashed = false;
+  Line m_saying = Line::QUESTION; //!< Hades: what is said now is of this
   int64_t m_nextSendMs = 0;
   int64_t m_endByMs = 0; //!< Hades: EndBy()
 };

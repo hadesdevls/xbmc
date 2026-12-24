@@ -333,13 +333,29 @@ void CProjectorControl::Process()
       continue;
     }
     Tick();
+    WriteDiary();
   }
   EndTalk();
+  WriteDiary(true);
+}
+
+void CProjectorControl::WriteDiary(bool all)
+{
+  for (const std::string& line : m_panel->Diary(Now(), all))
+    CLog::Log(LOGINFO, "Projector: {} {}: {}", BrandName(m_config.brand), m_config.address, line);
+}
+
+int CProjectorControl::LevelOf(const std::string& trouble, int level)
+{
+  const bool again = trouble == m_saidTrouble;
+  m_saidTrouble = trouble;
+  return again ? LOGDEBUG : level;
 }
 
 std::unique_ptr<CSession> CProjectorControl::MakeSession(const Config& config,
                                                          const std::atomic<bool>* stop,
-                                                         const Timeouts& timeouts)
+                                                         const Timeouts& timeouts,
+                                                         Written written)
 {
   const std::string prefix =
       StringUtils::Format("Projector: {} {}: ", BrandName(config.brand), config.address);
@@ -347,7 +363,13 @@ std::unique_ptr<CSession> CProjectorControl::MakeSession(const Config& config,
       config.brand, config.address, DefaultPort(config.brand), config.password,
       [](const std::string& data)
       { return KODI::UTILITY::CDigest::Calculate(KODI::UTILITY::CDigest::Type::SHA256, data); },
-      [prefix](const std::string& line) { CLog::Log(LOGINFO, "{}{}", prefix, line); },
+      [prefix, written](Line kind, const std::string& line)
+      {
+        const Written least = kind == Line::CHANGE ? Written::CHANGES
+                              : kind == Line::LINK ? Written::LINK
+                                                   : Written::ALL;
+        CLog::Log(written >= least ? LOGINFO : LOGDEBUG, "{}{}", prefix, line);
+      },
       stop ? stop : &m_stopTalk, timeouts);
   session->PreferHashedPassword(m_hashed);
   return session;
@@ -371,6 +393,7 @@ void CProjectorControl::Tick()
     m_blocked = false;
     m_addressSaid = false;
     m_noticeGiven = false;
+    m_saidTrouble.clear();
     m_hashed = false;
     m_model.clear();
     m_problem = Failure::NONE;
@@ -598,7 +621,7 @@ std::string CProjectorControl::RunTest(const Config& config)
   // (Hades: a talk too: the next one not before TalkGapSeconds() after it)
   const TalkEnd end(*this);
   // (stopped where the user cancels it, or the settings no longer wait for it)
-  auto session = MakeSession(config, &m_testStop);
+  auto session = MakeSession(config, &m_testStop, {}, Written::ALL);
   Result result = session->Open();
   Power power = Power::UNKNOWN;
   std::string model;
@@ -659,7 +682,7 @@ void CProjectorControl::Send(
   // Hades: begun while the output settles (CSignalFollow::Settling()): what fails is asked again soon
   // and quietly (QuietRetry(), CommandRefused())
   const bool settling = m_signal.Settling(Now());
-  auto session = MakeSession(config);
+  auto session = MakeSession(config, nullptr, {}, m_saidTrouble.empty() ? Written::LINK : Written::CHANGES);
   Result result = session->Open();
   if (!result.Ok())
   {
@@ -682,7 +705,7 @@ void CProjectorControl::Send(
     m_off = true;
     m_failures++;
     m_retryAt = Now() + RetryAfter(m_failures);
-    CLog::Log(LOGINFO, "Projector: it is {}: nothing sent; asked again in {:.0f} s",
+    CLog::Log(LevelOf(PowerName(power), LOGINFO), "Projector: it is {}: nothing sent; asked again in {:.0f} s",
               PowerName(power), RetryAfter(m_failures));
     if (playing && !m_noticeGiven)
     {
@@ -779,6 +802,7 @@ void CProjectorControl::Send(
   session->Close();
   m_failures = 0;
   m_retryAt = 0.0;
+  m_saidTrouble.clear();
   if (clean)
   {
     m_problem = Failure::NONE;
@@ -799,7 +823,7 @@ void CProjectorControl::Failed(
   {
     m_retryAt = Now() + SETTLE_RETRY_SECONDS;
     CLog::Log(
-        LOGINFO,
+        LevelOf(std::string(doing) + FailureName(result.failure), LOGINFO),
         "Projector: {}: {}{}{}; the output changed {:.0f} s ago and the projector may still be "
         "locking onto it: asked again in {:.0f} s",
         doing, FailureName(result.failure), result.detail.empty() ? "" : ": ", result.detail,
@@ -837,9 +861,9 @@ void CProjectorControl::Failed(
   }
   m_failures++;
   m_retryAt = Now() + RetryAfter(m_failures);
-  CLog::Log(LOGWARNING, "Projector: {}: {}{}{}; asked again in {:.0f} s", doing,
-            FailureName(result.failure), result.detail.empty() ? "" : ": ", result.detail,
-            RetryAfter(m_failures));
+  CLog::Log(LevelOf(std::string(doing) + FailureName(result.failure), LOGWARNING),
+            "Projector: {}: {}{}{}; asked again in {:.0f} s", doing, FailureName(result.failure),
+            result.detail.empty() ? "" : ": ", result.detail, RetryAfter(m_failures));
   if (playing && !m_noticeGiven)
   {
     m_noticeGiven = true;
@@ -935,7 +959,7 @@ void CProjectorControl::Talk(const Config& config)
   }
   if (m_blocked)
   {
-    m_panel->Unreachable(m_problem, now);
+    m_panel->Unreachable({m_problem, ""}, now);
     return;
   }
   const bool first = !m_talk;
@@ -943,7 +967,7 @@ void CProjectorControl::Talk(const Config& config)
   {
     if (now < m_talkAfter || now < m_panelRetryAt)
       return;
-    m_talk = MakeSession(config, nullptr, BY_HAND);
+    m_talk = MakeSession(config, nullptr, BY_HAND, Written::NOTHING);
     const Result result = m_talk->Open();
     if (!result.Ok())
     {
@@ -957,9 +981,7 @@ void CProjectorControl::Talk(const Config& config)
         m_blocked = true;
         m_problem = result.failure;
       }
-      CLog::Log(LOGINFO, "Projector: connecting, for who looks at it: {}{}{}", FailureName(result.failure),
-                result.detail.empty() ? "" : ": ", result.detail);
-      m_panel->Unreachable(result.failure, Now());
+      m_panel->Unreachable(result, Now());
       return;
     }
     m_hashed = m_talk->UsedHashedPassword();
@@ -988,7 +1010,7 @@ void CProjectorControl::Talk(const Config& config)
   if (first && turned.result.failure != Failure::STOPPED)
   {
     m_panelRetryAt = Now() + PANEL_RETRY_SECONDS;
-    m_panel->Unreachable(turned.result.failure, Now());
+    m_panel->Unreachable(turned.result, Now());
   }
 }
 
@@ -1077,7 +1099,7 @@ void CProjectorControl::TurnOn(const Config& config)
 {
   EndTalk();
   const TalkEnd end(*this);
-  auto session = MakeSession(config, nullptr, GOING);
+  auto session = MakeSession(config, nullptr, GOING, Written::CHANGES);
   Result result = session->Open();
   Power power = Power::UNKNOWN;
   if (result.Ok())
@@ -1098,7 +1120,8 @@ void CProjectorControl::TurnOn(const Config& config)
   session->Close();
   if (result.failure == Failure::STOPPED)
     return;
-  CLog::Log(LOGINFO, "Projector: with the PC: it is {}: {}{}{}", PowerName(power),
+  CLog::Log(LevelOf(std::string("with the PC") + PowerName(power) + FailureName(result.failure), LOGINFO),
+            "Projector: with the PC: it is {}: {}{}{}", PowerName(power),
             result.Ok() ? (power == Power::STANDBY ? "turned on" : "left as it is") : FailureName(result.failure),
             result.detail.empty() ? "" : ": ", result.detail);
   // (the network may not be up yet; one that cools down can be turned on once it has)
@@ -1107,7 +1130,10 @@ void CProjectorControl::TurnOn(const Config& config)
                         result.failure == Failure::BUSY)
     m_turnOnAt = Now() + (power == Power::COOLING ? 10.0 : 3.0);
   else
+  {
     m_turnOnUntil = 0.0;
+    m_saidTrouble.clear();
+  }
 }
 
 bool CProjectorControl::HoldPower(int message)
@@ -1242,7 +1268,7 @@ void CProjectorControl::CountHours(const Config& config)
     return;
   m_hoursAt = Now() + HOURS_EVERY_SECONDS;
   const TalkEnd end(*this);
-  auto session = MakeSession(config, nullptr, GOING);
+  auto session = MakeSession(config, nullptr, GOING, Written::NOTHING);
   Result result = session->Open();
   Power power = Power::UNKNOWN;
   if (result.Ok())

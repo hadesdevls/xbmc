@@ -20,6 +20,8 @@
  *    not asked again until somebody comes back later.
  *  - While it warms up or cools down it is only asked how it is.
  *  - The lens by hand is locked until it is unlocked, for LENS_SECONDS after the last step.
+ *  - The log has what was done and what is not as it was, in a few lines (Diary()): a page that is open for an evening
+ *    asks some thousands of questions, whose answers are the same.
  */
 
 #include "ProjectorCommands.h"
@@ -31,6 +33,7 @@
 #include <deque>
 #include <functional>
 #include <mutex>
+#include <optional>
 #include <set>
 #include <string>
 #include <utility>
@@ -79,6 +82,7 @@ public:
   static constexpr double AGAIN_SECONDS = 4.0; //!< what it kept silent about is asked once more after this
   static constexpr double SILENCE_SECONDS = 600.0; //!< ... and then left alone for this long
   static constexpr int ANSWER_MS = 2000;
+  static constexpr double RUN_SECONDS = 2.0; //!< the same thing changed again within this is one line of the diary
   static constexpr size_t MOST_ASKED = 12;
 
   struct Reading
@@ -127,7 +131,13 @@ public:
   //! How often the thread looks here while somebody watches, in ms; -1: nobody does
   int WaitMs(double now) const;
   //! It could not be reached: what was asked is lost
-  void Unreachable(Failure failure, double now);
+  void Unreachable(const Result& result, double now);
+  /*!
+   * \brief What there is to write in the log since the last time: what was changed by hand, how the projector is, and
+   *        what it says that is not what it said before (once all of it was asked, in one line)
+   * \param all it is the last time: what still waits for something is written too
+   */
+  std::vector<std::string> Diary(double now, bool all = false);
 
   struct Turned
   {
@@ -151,12 +161,15 @@ public:
 
 private:
   bool Watched(double now) const { return now < m_watchedUntil; }
-  void Say(const Ask& ask, Outcome outcome);
+  void Say(const Ask& ask, Outcome outcome, double now);
   void Stale(Item first, Item last);
   void ForgetRefused();
   bool NextToRead(double now, Item& item) const;
   Outcome Do(CSession& session, const Ask& ask, double now, Turned& turned);
   Result Read(CSession& session, Item item, double now);
+  void WriteRun();
+  std::string WriteHow();
+  std::string WriteItems();
 
   mutable std::mutex m_lock;
   Told m_told;
@@ -170,6 +183,22 @@ private:
   std::array<double, ITEMS> m_silentUntil{}; //!< it kept silent about it
   std::array<uint8_t, ITEMS> m_silences{};
   int m_suspect{-1}; //!< the item after which nothing came: silent about it, or gone
+
+  // (what the diary has already)
+  struct Run
+  {
+    Ask ask;
+    Outcome outcome{Outcome::DONE};
+    int times{1};
+    double at{0.0};
+  };
+  std::optional<Run> m_run; //!< the last thing that was changed by hand: more of the same may come
+  std::vector<std::string> m_lines;
+  std::array<std::string, ITEMS> m_written;
+  std::array<bool, ITEMS> m_writtenSilent{};
+  std::string m_writtenHow;
+  unsigned int m_writtenRevision{0}; //!< ... and all of it is written up to this one
+  std::string m_why; //!< why it does not answer, as the connection says it
 };
 
 // ---- what goes with each kind of film

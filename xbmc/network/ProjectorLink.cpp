@@ -410,8 +410,13 @@ CSession::~CSession()
 
 void CSession::Say(const std::string& line) const
 {
+  Say(m_saying, line);
+}
+
+void CSession::Say(Line kind, const std::string& line) const
+{
   if (m_log)
-    m_log(line);
+    m_log(kind, line);
 }
 
 Result CSession::Connect()
@@ -463,7 +468,8 @@ Result CSession::Connect()
     }
   }
   m_buffer.clear();
-  Say("connected to " + m_address + " port " + port);
+  Say(Line::LINK, "connected to " + m_address + " port " + port);
+  m_saying = Line::QUESTION;
   return {};
 }
 
@@ -634,7 +640,7 @@ Result CSession::Open()
 void CSession::Close()
 {
   if (m_fd >= 0)
-    Say("closed");
+    Say(Line::LINK, "closed");
   Disconnect();
   m_open = false;
 }
@@ -712,6 +718,7 @@ Result CSession::JvcOperation(const std::string& code, const std::string& value,
   if (!m_open || m_fd < 0)
     return {Failure::UNREACHABLE, "not connected"};
   Gap();
+  m_saying = Line::CHANGE;
   const std::string message = "!" + JVC_UNIT + code + value + "\n";
   Result result = Send(message, Printable(message));
   if (!result.Ok())
@@ -734,6 +741,7 @@ Result CSession::JvcReference(const std::string& code, std::string& value, int t
   if (!m_open || m_fd < 0)
     return {Failure::UNREACHABLE, "not connected"};
   Gap();
+  m_saying = Line::QUESTION;
   const std::string message = "?" + JVC_UNIT + code + "\n";
   Result result = Send(message, Printable(message));
   if (!result.Ok())
@@ -819,11 +827,12 @@ Result CSession::AdcpCommand(const std::string& command, int timeoutMs, std::str
       return {Failure::PROTOCOL, Printable(line)};
     }
   }
+  m_saying = command.ends_with('?') ? Line::QUESTION : Line::CHANGE;
   result = Send(command + "\r\n", Printable(command + "\r\n"));
   if (result.Ok())
     result = ReadUntil("\n", 1024, timeoutMs, line);
   Disconnect();
-  Say("closed");
+  Say(Line::LINK, "closed");
   m_nextSendMs = NowMs() + m_timeouts.gapMs / 2;
   if (!result.Ok())
     return result;
@@ -872,6 +881,7 @@ Result CSession::SdcpRequest(
   }
   else
     request += static_cast<char>(0);
+  m_saying = set ? Line::CHANGE : Line::QUESTION;
   result = Send(request, SdcpPrintable(request));
   std::string head;
   if (result.Ok())
@@ -980,6 +990,7 @@ Result CSession::EpsonCommand(const std::string& command, int timeoutMs, std::st
   if (!m_open || m_fd < 0)
     return {Failure::UNREACHABLE, "not connected"};
   Gap();
+  m_saying = command.ends_with('?') ? Line::QUESTION : Line::CHANGE;
   Result result = Send(command + "\r", Printable(command + "\r"));
   std::string line;
   if (result.Ok())

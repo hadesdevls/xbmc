@@ -11,6 +11,8 @@
 #include <algorithm>
 #include <charconv>
 #include <cstdio>
+#include <cstdlib>
+#include <utility>
 
 namespace PROJECTOR
 {
@@ -47,6 +49,44 @@ bool Plausible(Brand brand, const Row& row, const std::string& said)
       return said.size() <= 16;
   }
   return false;
+}
+
+const char* NameOf(Outcome outcome)
+{
+  switch (outcome)
+  {
+    case Outcome::DONE:
+      return "done";
+    case Outcome::WAITS:
+      return "waits";
+    case Outcome::NOT_THAT:
+      return "it has no such thing";
+    case Outcome::LOCKED:
+      return "the lens is locked";
+    case Outcome::OFF:
+      return "it is off";
+    case Outcome::CHANGING:
+      return "it warms up or cools down";
+    case Outcome::BUSY:
+      return "too much at once";
+    case Outcome::REFUSED:
+      return "not taken";
+    case Outcome::SILENT:
+      return "no answer";
+  }
+  return "";
+}
+
+//! the diary says one line of what is done again and again: a slider that goes on, a lens that goes the same way
+bool SameThing(const Ask& a, const Ask& b)
+{
+  return a.what == b.what && (a.what == Ask::What::SET ? a.item == b.item : a.number == b.number);
+}
+
+//! what moves by itself, or with the hours: written with the rest, and no reason to write
+bool Moves(Item item)
+{
+  return item == Item::IRIS || item == Item::LASER || item == Item::HOURS;
 }
 } // namespace
 
@@ -175,6 +215,11 @@ void CPanel::Reset(Brand brand)
   m_silentUntil.fill(0.0);
   m_silences.fill(0);
   m_suspect = -1;
+  WriteRun();
+  m_written.fill("");
+  m_writtenSilent.fill(false);
+  m_writtenHow.clear();
+  m_why.clear();
 }
 
 void CPanel::Learn(Power power, const std::string& model)
@@ -194,6 +239,8 @@ void CPanel::Learn(Power power, const std::string& model)
     m_told.is = ModelOf(m_told.brand, model);
     ++m_told.revision;
   }
+  // (that talk has its own words in the log)
+  WriteHow();
 }
 
 void CPanel::Changed()
@@ -233,12 +280,14 @@ int CPanel::WaitMs(double now) const
   return Watched(now) ? 100 : -1;
 }
 
-void CPanel::Unreachable(Failure failure, double now)
+void CPanel::Unreachable(const Result& result, double now)
 {
+  const Failure failure = result.failure;
   std::lock_guard lock(m_lock);
+  m_why = result.detail;
   while (!m_asked.empty())
   {
-    Say(m_asked.front(), Outcome::SILENT);
+    Say(m_asked.front(), Outcome::SILENT, now);
     m_asked.pop_front();
   }
   // (what it was asked last is not what it is silent about: it is gone)
@@ -252,12 +301,133 @@ void CPanel::Unreachable(Failure failure, double now)
   m_powerAt = now;
 }
 
-void CPanel::Say(const Ask& ask, Outcome outcome)
+void CPanel::Say(const Ask& ask, Outcome outcome, double now)
 {
   m_told.last = ask;
   m_told.outcome = outcome;
   ++m_told.number;
   ++m_told.revision;
+  if (m_run && m_run->outcome == outcome && SameThing(m_run->ask, ask))
+    m_run = Run{ask, outcome, m_run->times + 1, now};
+  else
+  {
+    WriteRun();
+    m_run = Run{ask, outcome, 1, now};
+  }
+}
+
+// ---- the diary (locked)
+
+void CPanel::WriteRun()
+{
+  if (!m_run)
+    return;
+  const auto& [ask, outcome, times, at] = *m_run;
+  std::string what;
+  switch (ask.what)
+  {
+    case Ask::What::SET:
+      what = std::string(IdOf(ask.item)) + "=" + ask.value;
+      // (what it says then is no news, where it is this)
+      if (outcome == Outcome::DONE)
+        m_written[At(ask.item)] = ask.value;
+      break;
+    case Ask::What::MEMORY:
+      what = "lens memory " + std::to_string(ask.number);
+      break;
+    case Ask::What::LENS:
+      what = std::string("lens ") + LENS_IDS[static_cast<size_t>(ask.number)];
+      break;
+    case Ask::What::POWER:
+      what = ask.number ? "turned on" : "turned off";
+      break;
+  }
+  if (times > 1)
+    what += ask.what == Ask::What::SET ? ", the last of " + std::to_string(times) : ", " + std::to_string(times) + " times";
+  m_lines.push_back("by hand: " + what + ": " + NameOf(outcome));
+  m_run.reset();
+}
+
+std::string CPanel::WriteHow()
+{
+  std::string how;
+  if (m_told.problem != Failure::NONE)
+    how = std::string("it does not answer: ") + FailureName(m_told.problem) + (m_why.empty() ? "" : ": " + m_why);
+  // (a JVC says which one it is right after how it is: one line of both)
+  else if (m_told.power != Power::UNKNOWN && (m_told.power != Power::ON || m_told.brand != Brand::JVC || !m_told.model.empty()))
+    how = std::string("it is ") + PowerName(m_told.power) + (m_told.model.empty() ? "" : ", " + m_told.model);
+  if (how == m_writtenHow)
+    return "";
+  if (!how.empty())
+    m_writtenHow = how;
+  return how;
+}
+
+std::string CPanel::WriteItems()
+{
+  const auto differs = [this](size_t i)
+  {
+    const Reading& reading = m_told.items[i];
+    const std::string& before = m_written[i];
+    if ((reading.known ? reading.value : "") == before)
+      return false;
+    // (a rate is measured: 59.94 Hz are 59.93 a moment later)
+    const auto was = NumberOf(m_told.brand, before);
+    const auto is = NumberOf(m_told.brand, reading.value);
+    return static_cast<Item>(i) != Item::RATE || !was || !is || std::abs(*was - *is) > 1;
+  };
+  bool news = false;
+  for (size_t i = 0; i < ITEMS; ++i)
+    news = news || (differs(i) && (!Moves(static_cast<Item>(i)) || m_written[i].empty()));
+  if (!news)
+    return "";
+  std::string text;
+  for (size_t i = 0; i < ITEMS; ++i)
+    if (differs(i))
+    {
+      const Reading& reading = m_told.items[i];
+      const bool letters = i >= At(Item::VERSION);
+      m_written[i] = reading.known ? reading.value : "";
+      text += std::string(" ") + ITEM_IDS[i] + "=" +
+              (!reading.known ? "-" : letters ? "\"" + reading.value + "\"" : reading.value);
+    }
+  return "it says" + text;
+}
+
+std::vector<std::string> CPanel::Diary(double now, bool all)
+{
+  std::lock_guard lock(m_lock);
+  if (!m_run && m_lines.empty() && m_writtenRevision == m_told.revision)
+    return {};
+  all = all || !Watched(now);
+  if (m_run && (all || now - m_run->at >= RUN_SECONDS))
+    WriteRun();
+  // (what was changed goes before what came of it)
+  if (!m_run)
+  {
+    if (const std::string how = WriteHow(); !how.empty())
+      m_lines.push_back(how);
+    Item item{};
+    const bool on = m_told.power == Power::ON;
+    const bool asked = all || (m_asked.empty() && !NextToRead(now, item));
+    if (!on || asked)
+      m_writtenRevision = m_told.revision;
+    if (on && asked)
+    {
+      if (const std::string items = WriteItems(); !items.empty())
+        m_lines.push_back(items);
+      std::string silent;
+      for (size_t i = 0; i < ITEMS; ++i)
+        if (m_silentUntil[i] > now + AGAIN_SECONDS && !m_writtenSilent[i])
+        {
+          m_writtenSilent[i] = true;
+          silent += std::string(" ") + ITEM_IDS[i];
+        }
+      if (!silent.empty())
+        m_lines.push_back("it says nothing of" + silent);
+    }
+  }
+  return std::exchange(m_lines, {});
 }
 
 void CPanel::Stale(Item first, Item last)
@@ -338,6 +508,7 @@ Result CPanel::Read(CSession& session, Item item, double now)
     // (it answered: it is there, and has no such thing)
     reading = {};
     m_silentUntil[At(item)] = now + SILENCE_SECONDS;
+    ++m_told.revision;
     result = {};
   }
   else if (result.failure == Failure::NO_ANSWER)
@@ -485,8 +656,7 @@ CPanel::Turned CPanel::Turn(CSession& session,
         m_silentUntil[which] = m_powerAt + (again ? AGAIN_SECONDS : SILENCE_SECONDS);
         if (!again)
         {
-          if (m_told.items[which].known)
-            ++m_told.revision;
+          ++m_told.revision;
           m_told.items[which] = {};
           m_silences[which] = 0;
         }
@@ -555,7 +725,7 @@ CPanel::Turned CPanel::Turn(CSession& session,
     {
       const Outcome outcome = Do(session, ask, now, turned);
       std::lock_guard lock(m_lock);
-      Say(ask, outcome);
+      Say(ask, outcome, clock());
     }
     else if (read)
     {
