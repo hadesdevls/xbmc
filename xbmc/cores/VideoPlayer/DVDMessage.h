@@ -225,6 +225,10 @@ public:
   //! Hades: the ticket of a seek that its asker did not wait for (CSeekPending): it goes with the
   //! message
   void SetPending(std::shared_ptr<void> ticket) { m_pending = std::move(ticket); }
+  //! Hades: the offset that the asker of the seek announced (SeekFinished()), which the player
+  //! reports again as it handles the seek, instead of 0
+  void SetOffset(int64_t offsetMs) { m_offsetMs = offsetMs; }
+  int64_t GetOffset() const { return m_offsetMs; }
 
   double GetTime() { return m_mode.time; }
   bool GetRelative() { return m_mode.relative; }
@@ -240,6 +244,7 @@ private:
                           std::chrono::steady_clock::now().time_since_epoch())
                           .count();
   std::shared_ptr<void> m_pending;
+  int64_t m_offsetMs = 0;
 };
 
 class CDVDMsgPlayerSeekChapter : public CDVDMsg

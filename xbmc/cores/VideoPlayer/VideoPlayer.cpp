@@ -3113,9 +3113,13 @@ void CVideoPlayer::CheckAutoSceneSkip()
   }
 }
 
-void CVideoPlayer::PutSeek(const CDVDMsgPlayerSeek::CMode& mode, double targetMs)
+void CVideoPlayer::PutSeek(const CDVDMsgPlayerSeek::CMode& mode, double targetMs, int64_t offsetMs)
 {
   auto message = std::make_shared<CDVDMsgPlayerSeek>(mode);
+  // (Hades: from any thread the seek is on its way until its message is gone, CSeekPending, and the
+  // player reports the offset that was announced for it)
+  message->SetPending(m_seekPending->Ticket(targetMs));
+  message->SetOffset(offsetMs);
   // Hades: the thread that draws the interface and the video does not wait: the wait, of up to
   // 500 ms, kept both from being drawn for as long as the player took to seek the stream, which
   // over a network takes longer. While the seek is on its way GetTime() reports its target, as it
@@ -3123,7 +3127,6 @@ void CVideoPlayer::PutSeek(const CDVDMsgPlayerSeek::CMode& mode, double targetMs
   // way, as with a relative seek (SeekTimeRelative()).
   if (CServiceBroker::GetAppMessenger()->IsProcessThread() && !IsCurrentThread())
   {
-    message->SetPending(m_seekPending->Ticket(targetMs));
     m_processInfo->SetStateSeeking(true);
     m_messenger.Put(message);
     return;
@@ -3373,7 +3376,7 @@ void CVideoPlayer::HandleMessages()
 
       if (!msg.GetTrickPlay())
       {
-        m_processInfo->SeekFinished(0);
+        m_processInfo->SeekFinished(msg.GetOffset()); // (Hades: what the asker announced)
         SetCaching(CACHESTATE_FLUSH);
       }
 
@@ -3469,7 +3472,7 @@ void CVideoPlayer::HandleMessages()
       // set flag to indicate we have finished a seeking request
       if(!msg.GetTrickPlay())
       {
-        m_processInfo->SeekFinished(0);
+        m_processInfo->SeekFinished(msg.GetOffset()); // (Hades: what the asker announced)
         // Hades: the stream is sought and the buffers flushed: the frames added from now on are
         // after the seek (CSeekTrace)
         trace.doneNs = SeekTraceNowNs();
@@ -4121,7 +4124,8 @@ void CVideoPlayer::ExecuteTimeSeek(int64_t target, Direction direction, bool acc
   mode.restore = true;
   mode.trickplay = false;
   mode.sync = true;
-  PutSeek(mode, static_cast<double>(std::max<int64_t>(target, 0))); // (Hades)
+  PutSeek(mode, static_cast<double>(std::max<int64_t>(target, 0)),
+          std::max<int64_t>(target, 0) - time); // (Hades)
   if (target < 0)
     target = 0;
   m_callback.OnPlayBackSeek(target, target - time);
@@ -4519,13 +4523,22 @@ void CVideoPlayer::SeekTime(int64_t iTime)
   mode.trickplay = false;
   mode.sync = true;
 
-  PutSeek(mode, static_cast<double>(iTime)); // (Hades)
+  PutSeek(mode, static_cast<double>(iTime), seekOffset); // (Hades)
   m_callback.OnPlayBackSeek(iTime, seekOffset);
   m_processInfo->SeekFinished(seekOffset);
 }
 
 bool CVideoPlayer::SeekTimeRelative(int64_t iTime)
 {
+  // Hades: a step asked for while another seek is on its way goes from that seek's target, as an
+  // absolute seek (CSeekPending::RelativeTarget()); the player would take it from its clock and
+  // leave the other seek out. EDL cuts are seeks to an absolute time already, below.
+  if (const auto target = m_seekPending->RelativeTarget(static_cast<double>(iTime)))
+  {
+    SeekTime(std::max<int64_t>(llrint(*target), 0));
+    return true;
+  }
+
   int64_t abstime = GetTime() + iTime;
 
   // if the file has EDL cuts we can't rely on m_clock for relative seeks
@@ -4546,7 +4559,12 @@ bool CVideoPlayer::SeekTimeRelative(int64_t iTime)
   mode.trickplay = false;
   mode.sync = true;
 
-  m_messenger.Put(std::make_shared<CDVDMsgPlayerSeek>(mode));
+  // Hades: the step is on its way until its message is gone (CSeekPending): one asked for after it
+  // goes from its target, and the time reported meanwhile is where it goes
+  auto message = std::make_shared<CDVDMsgPlayerSeek>(mode);
+  message->SetPending(m_seekPending->Ticket(static_cast<double>(abstime)));
+  message->SetOffset(iTime);
+  m_messenger.Put(message);
   m_processInfo->SetStateSeeking(true);
 
   m_callback.OnPlayBackSeek(abstime, iTime);
