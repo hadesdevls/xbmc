@@ -725,6 +725,7 @@ constexpr int ALPHANUM_HIDE_INPUT{2};
     {
       CGUIDialogProgress* dlg = nullptr;
       bool                open = false;
+      bool quiet = false; // Hades: a run in the background shows none (QuietRun.h)
 
     protected:
       void deallocating() override;
@@ -851,6 +852,7 @@ constexpr int ALPHANUM_HIDE_INPUT{2};
       CGUIDialogExtendedProgressBar* dlg = nullptr;
       CGUIDialogProgressBarHandle* handle = nullptr;
       bool open = false;
+      bool quiet = false; // Hades: a run in the background shows none (QuietRun.h)
 
     protected:
       void deallocating() override;

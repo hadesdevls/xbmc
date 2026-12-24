@@ -17,6 +17,7 @@
 #include "GUIInfoManager.h"
 #include "LangInfo.h"
 #include "LanguageHook.h"
+#include "QuietRun.h"
 #include "ServiceBroker.h"
 #include "Util.h"
 #include "addons/Skin.h"
@@ -44,11 +45,13 @@
 #include "utils/ExecString.h"
 #include "utils/FileExtensionProvider.h"
 #include "utils/FileUtils.h"
+#include "utils/JSONVariantParser.h"
 #include "utils/LangCodeExpander.h"
 #include "utils/LanguageTag.h"
 #include "utils/MemUtils.h"
 #include "utils/StringUtils.h"
 #include "utils/SystemInfo.h"
+#include "utils/Variant.h"
 #include "utils/XTimeUtils.h"
 #include "utils/log.h"
 
@@ -91,6 +94,8 @@ namespace XBMCAddon
       XBMC_TRACE;
       if (! script)
         return;
+      if (IsQuietRun(LanguageHook::GetLanguageHook(), false))
+        return;
 
       CServiceBroker::GetAppMessenger()->PostMsg(TMSG_EXECUTE_SCRIPT, -1, -1, nullptr, script);
     }
@@ -111,6 +116,10 @@ namespace XBMCAddon
       const std::string& execute = exec.GetFunction();
       const std::vector<std::string>& params = exec.GetParams();
 
+      // Hades: a list that is filled in the background changes nothing on the screen
+      if (ChangesScreen(execute) && IsQuietRun(LanguageHook::GetLanguageHook(), false))
+        return;
+
       if (StringUtils::EqualsNoCase(execute, "activatewindow") ||
           StringUtils::EqualsNoCase(execute, "closedialog"))
       {
@@ -130,9 +139,33 @@ namespace XBMCAddon
                                                    function);
     }
 
+    namespace
+    {
+      // Hades: what of JSON-RPC opens, presses or plays something, for a run in the background
+      bool ChangesScreenByRPC(const char* command)
+      {
+        CVariant request;
+        if (!CJSONVariantParser::Parse(command, request))
+          return false;
+        const auto changes = [](const CVariant& call)
+        {
+          const std::string method = call["method"].asString();
+          return method == "GUI.ActivateWindow" || method == "GUI.ShowNotification" ||
+                 method == "GUI.SetFullscreen" || method == "Player.Open" ||
+                 method == "Addons.ExecuteAddon" || method.starts_with("Input.");
+        };
+        return request.isArray()
+                   ? std::any_of(request.begin_array(), request.end_array(), changes)
+                   : changes(request);
+      }
+    } // namespace
+
     String executeJSONRPC(const char* jsonrpccommand)
     {
       XBMC_TRACE;
+      if (jsonrpccommand && IsQuietRun(LanguageHook::GetLanguageHook(), false) &&
+          ChangesScreenByRPC(jsonrpccommand))
+        return R"({"error":{"code":-32100,"message":"Failed to execute method."},"id":null,"jsonrpc":"2.0"})";
       DelayedCallGuard dg;
       String ret;
 

@@ -64,6 +64,7 @@
 #include "windowing/WinSystem.h"
 #include "windows/GUIWindowDebugInfo.h"
 #include "windows/GUIWindowFileManager.h"
+#include "windows/GUIWindowHadesRows.h"
 #include "windows/GUIWindowHadesSearch.h"
 #include "windows/GUIWindowHome.h"
 #include "windows/GUIWindowLoginScreen.h"
@@ -281,6 +282,7 @@ void CGUIWindowManager::CreateWindows()
 {
   Add(new CGUIWindowHome);
   Add(new CGUIWindowHadesSearch);
+  Add(new CGUIWindowHadesRows);
   Add(new CGUIWindowPrograms);
   Add(new CGUIWindowPictures);
   Add(new CGUIWindowFileManager);
@@ -564,6 +566,7 @@ bool CGUIWindowManager::DestroyWindows()
 
     DestroyWindow(WINDOW_HOME);
     DestroyWindow(WINDOW_HADES_SEARCH);
+    DestroyWindow(WINDOW_HADES_ROWS);
     DestroyWindow(WINDOW_PROGRAMS);
     DestroyWindow(WINDOW_PICTURES);
     DestroyWindow(WINDOW_WEATHER);

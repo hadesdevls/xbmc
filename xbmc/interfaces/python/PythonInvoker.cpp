@@ -23,6 +23,7 @@
 #include "filesystem/SpecialProtocol.h"
 #include "guilib/GUIComponent.h"
 #include "guilib/GUIWindowManager.h"
+#include "interfaces/generic/ScriptText.h"
 #include "interfaces/python/HadesResolutionDelay.h"
 #include "interfaces/python/PyContext.h"
 #include "interfaces/python/PythonToCppException.h"
@@ -746,6 +747,10 @@ void CPythonInvoker::onError(const std::string& exceptionType /* = "" */,
                              const std::string& exceptionTraceback /* = "" */)
 {
   CPyThreadState releaseGil;
+  // A list filled in the background tells in its own place that it could not be loaded.
+  if (m_addon && CScriptText::Waiting() && CScriptText::IsQuiet(m_addon->ID(), GetId(), false))
+    return;
+
   std::unique_lock gc(CServiceBroker::GetWinSystem()->GetGfxContext());
 
   CGUIDialogKaiToast* pDlgToast =

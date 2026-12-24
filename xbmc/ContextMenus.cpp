@@ -21,6 +21,7 @@
 #include "utils/URIUtils.h"
 #include "utils/Variant.h"
 #include "windows/GUIMediaWindow.h"
+#include "windows/GUIWindowHome.h"
 
 using namespace KODI;
 
@@ -144,6 +145,21 @@ bool CHadesPlace::IsVisible(const CFileItem& item) const
 bool CHadesPlace::Execute(const std::shared_ptr<CFileItem>& item) const
 {
   HOME::TogglePlace(*item, ListingFolder(), m_place);
+  return true;
+}
+
+bool CHadesRows::IsVisible(const CFileItem& item) const
+{
+  auto& manager = CServiceBroker::GetGUI()->GetWindowManager();
+  const auto* home = manager.GetWindow<CGUIWindowHome>(WINDOW_HOME);
+  return item.IsPlugin() && home && home->IsActive() && home->IsRowFocused();
+}
+
+bool CHadesRows::Execute(const std::shared_ptr<CFileItem>& /* item */) const
+{
+  if (auto* home =
+          CServiceBroker::GetGUI()->GetWindowManager().GetWindow<CGUIWindowHome>(WINDOW_HOME))
+    home->HadesHome("edit");
   return true;
 }
 

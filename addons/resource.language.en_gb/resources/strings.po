@@ -31296,6 +31296,168 @@ msgctxt "#65938"
 msgid "The video is as it was before."
 msgstr ""
 
+#. Hades: The row of a video add-on on Home that got no answer
+#: xbmc/windows/HomeShelves.cpp
+msgctxt "#65950"
+msgid "This row could not be loaded"
+msgstr ""
+
+#. Hades: Button beside #65950 after it was pressed
+#: xbmc/windows/HomeShelves.cpp
+msgctxt "#65951"
+msgid "Trying again..."
+msgstr ""
+
+#. Hades: A folder of a video add-on that wants the user to sign in or to answer something first
+#: xbmc/windows/HomeShelves.cpp
+msgctxt "#65952"
+msgid "The add-on has a question"
+msgstr ""
+
+#. Hades: Button beside #65952
+#: xbmc/windows/HomeShelves.cpp
+msgctxt "#65953"
+msgid "Open the add-on"
+msgstr ""
+
+#. Hades: Title of the page, and of the section of the skin settings, where the user chooses the rows that video add-ons have on Home
+#: xbmc/windows/GUIWindowHadesRows.cpp
+msgctxt "#65954"
+msgid "Rows from add-ons"
+msgstr ""
+
+#. Hades: Help of the section #65954 of the skin settings. It has two lines of about 85 letters
+#: skin.hades
+msgctxt "#65955"
+msgid "The lists of your video add-ons in Movies, TV shows and Videos: the latest, the most popular, the genres... Nothing changes until you choose."
+msgstr ""
+
+#. Hades: Button of the page #65954
+#: xbmc/windows/GUIWindowHadesRows.cpp
+msgctxt "#65956"
+msgid "Add rows"
+msgstr ""
+
+#. Hades: Button of the page #65954: an add-on for the search of Hades
+#: xbmc/windows/GUIWindowHadesRows.cpp
+msgctxt "#65957"
+msgid "Add a search"
+msgstr ""
+
+#. Hades: First line under a folder of a video add-on that only has folders, such as the genres: one row on Home, with a small button for each
+#: skin.hades
+msgctxt "#65958"
+msgid "All of these, as tiles"
+msgstr ""
+
+#. Hades: A line for all the titles that the first folder of a video add-on has
+#: xbmc/windows/GUIWindowHadesRows.cpp
+msgctxt "#65959"
+msgid "Everything here"
+msgstr ""
+
+#. Hades: What to do in the list of the video add-ons
+#: xbmc/windows/GUIWindowHadesRows.cpp
+msgctxt "#65960"
+msgid "Choose an add-on."
+msgstr ""
+
+#. Hades: What to do in the list of the folders of a video add-on
+#: xbmc/windows/GUIWindowHadesRows.cpp
+msgctxt "#65961"
+msgid "Press OK on a line to see what it has. What you tick appears on Home."
+msgstr ""
+
+#. Hades: Beside a folder of a video add-on that has no titles of its own, as it searches
+#: xbmc/windows/GUIWindowHadesRows.cpp
+msgctxt "#65962"
+msgid "Asks what to search"
+msgstr ""
+
+#. Hades: Question before the chosen rows are put on Home
+#: xbmc/windows/GUIWindowHadesRows.cpp
+msgctxt "#65963"
+msgid "Where do you want to see them?"
+msgstr ""
+
+#. Hades: Answer to #65963. {0:s} is the name of the add-on, that gets an entry in the main menu of Home
+#: xbmc/windows/HomeEditor.cpp
+msgctxt "#65964"
+msgid "In an entry of its own in the menu: {0:s}"
+msgstr ""
+
+#. Hades: Button of the section #65954 of the skin settings
+#: skin.hades
+msgctxt "#65965"
+msgid "Choose the rows of Home"
+msgstr ""
+
+#. Hades: Context menu of a title in a row of a video add-on on Home
+#: xbmc/ContextMenus.h
+msgctxt "#65966"
+msgid "Edit the rows of Home"
+msgstr ""
+
+#. Hades: Question about one row where the add-on does not say what it has. {0:s} is its name. The answers are Movies, TV shows and Videos
+#: xbmc/windows/GUIWindowHadesRows.cpp
+msgctxt "#65968"
+msgid "Where does {0:s} go?"
+msgstr ""
+
+#. Hades: A section of Home has all the rows that it can have
+#: xbmc/windows/HomeEditor.cpp
+msgctxt "#65969"
+msgid "There is no more room there. Remove a row to add another."
+msgstr ""
+
+#. Hades: Answer to #65963: films in Movies, series in TV shows, the rest in Videos
+#: xbmc/windows/GUIWindowHadesRows.cpp
+msgctxt "#65970"
+msgid "Each one in its section: Movies, TV shows or Videos"
+msgstr ""
+
+#. Hades: What can be done with a row
+#: xbmc/windows/GUIWindowHadesRows.cpp
+msgctxt "#65971"
+msgid "Put in another place"
+msgstr ""
+
+#. Hades: While a row is moved in the page #65954
+#: xbmc/windows/GUIWindowHadesRows.cpp
+msgctxt "#65972"
+msgid "Press up or down to move it, and OK to leave it there."
+msgstr ""
+
+#. Hades: What to do in the page #65954
+#: xbmc/windows/GUIWindowHadesRows.cpp
+msgctxt "#65973"
+msgid "Choose a row to move it, change its name or its place, or remove it."
+msgstr ""
+
+#. Hades: The page #65954 without any video add-on
+#: xbmc/windows/GUIWindowHadesRows.cpp
+msgctxt "#65974"
+msgid "There are no video add-ons yet. When you install one, its lists can be here."
+msgstr ""
+
+#. Hades: Question when the page is left with changes. The answers are #190 and #65976
+#: xbmc/windows/GUIWindowHadesRows.cpp
+msgctxt "#65975"
+msgid "Do you want to keep what you changed?"
+msgstr ""
+
+#. Hades: Answer to #65975
+#: xbmc/windows/GUIWindowHadesRows.cpp
+msgctxt "#65976"
+msgid "Leave it as it was"
+msgstr ""
+
+#. Hades: While the folders of a video add-on are not here yet
+#: xbmc/windows/GUIWindowHadesRows.cpp
+msgctxt "#65977"
+msgid "Asking the add-on..."
+msgstr ""
+
 #. Hades: Context menu of a folder of a video add-on. Puts it on the Home screen.
 #: xbmc/ContextMenus.cpp
 msgctxt "#66000"
@@ -31325,12 +31487,6 @@ msgstr ""
 #: xbmc/windows/HomeEditor.cpp
 msgctxt "#66004"
 msgid "Use this folder"
-msgstr ""
-
-#. Hades: Choice after "Add", in the list of folders on Home.
-#: xbmc/windows/HomeEditor.cpp
-msgctxt "#66005"
-msgid "Show a folder of an add-on on Home"
 msgstr ""
 
 #. Hades: Choice after "Add", in the list of folders on Home. Keep Hades.
@@ -31408,8 +31564,8 @@ msgctxt "#66017"
 msgid "This folder has no search box. It only opens."
 msgstr ""
 
-#. Hades: Shown when a folder that asks for text is chosen to be shown on Home. Keep Hades.
-#: xbmc/windows/HomeEditor.cpp
+#. Hades: In the place of the titles on Home, for a folder that asks for text. Keep Hades.
+#: xbmc/windows/HomeSources.cpp
 msgctxt "#66018"
 msgid "This folder asks what to search. Add it to Hades search instead."
 msgstr ""
@@ -33283,12 +33439,6 @@ msgstr ""
 #: xbmc/storage/MediaManager.cpp
 msgctxt "#66630"
 msgid "It is still in use and was not removed"
-msgstr ""
-
-#. Hades: when a folder of an add-on is to be put on Home or in the search of Hades and every place is taken. {0:d} is how many there are.
-#: xbmc/windows/HomeEditor.cpp
-msgctxt "#66631"
-msgid "There is room for {0:d} folders on Home and in Hades search. Remove one to add another."
 msgstr ""
 
 #. Hades: help of "Copy peak brightness" (#60805) in the settings of Dolby Vision

@@ -299,6 +299,9 @@ public:
       m_request->state = CPluginRequest::State::FAILED;
       return false;
     }
+    const bool chosen = m_request && m_request->choose;
+    if (chosen)
+      m_request->choose(*m_request, items);
     if (listed)
     {
       // sort the items if necessary
@@ -306,7 +309,7 @@ public:
         items.Sort(m_sort);
 
       // limit must not exceed the number of items
-      int limit = (m_limit == 0) ? items.Size() : std::min(static_cast<int>(m_limit), items.Size());
+      int limit = (m_limit == 0 || chosen) ? items.Size() : std::min(static_cast<int>(m_limit), items.Size());
       if (limit < items.Size())
         m_items.reserve(limit + 1);
       else
@@ -334,7 +337,8 @@ public:
       if (!m_request && items.HasProperty("node.target"))
         m_target = items.GetProperty("node.target").asString();
 
-      if ((m_browse == CDirectoryProvider::BrowseMode::ALWAYS && !items.IsEmpty()) ||
+      if ((chosen && !m_request->more.empty()) ||
+          (m_browse == CDirectoryProvider::BrowseMode::ALWAYS && !items.IsEmpty()) ||
           (m_browse == CDirectoryProvider::BrowseMode::AUTO && limit < items.Size()))
       {
         // Add a special item to the end of the list, which can be used to open the
@@ -346,7 +350,9 @@ public:
           if (m_request)
             item.SetPath(m_url);
           item.SetLabel(
-              CServiceBroker::GetResourcesComponent().GetLocalizeStrings().Get(22082)); // More...
+              chosen
+                  ? m_request->more
+                  : CServiceBroker::GetResourcesComponent().GetLocalizeStrings().Get(22082)); // More...
           item.SetArt("icon", "DefaultFolder.png");
           item.SetProperty("node.target", m_target);
           item.SetProperty("node.type", "target_folder"); // make item identifiable, e.g. by skins

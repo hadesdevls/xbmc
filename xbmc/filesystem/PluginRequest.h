@@ -7,10 +7,13 @@
 
 #include <atomic>
 #include <chrono>
+#include <functional>
 #include <memory>
+#include <string>
 #include <vector>
 
 class CFileItem;
+class CFileItemList;
 class CScriptText;
 
 /*!
@@ -34,6 +37,13 @@ struct CPluginRequest
   std::atomic_bool wanted{true};
   Clock::time_point deadline{Clock::time_point::max()};
   std::shared_ptr<CScriptText> text; //!< without it, a request of the add-on for text is declined
+
+  /*!
+   \brief Choose what is taken of what the folder listed. Without it, as in any list of Home.
+   Called once, on the thread that listed it, which goes on with the items that this leaves.
+   */
+  std::function<void(CPluginRequest& request, CFileItemList& items)> choose;
+  std::string more; //!< the name of a last card that opens the folder, that \ref choose can ask for
 
   std::atomic<State> state{State::LOADING};
   std::vector<std::shared_ptr<const CFileItem>> items;

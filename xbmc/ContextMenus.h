@@ -50,4 +50,12 @@ private:
   const KODI::HOME::Place m_place;
 };
 
+//! The rows of add-ons in the sections of Home
+struct CHadesRows : CStaticContextMenuAction
+{
+  CHadesRows() : CStaticContextMenuAction(65966) {} // Edit the rows of Home
+  bool IsVisible(const CFileItem& item) const override;
+  bool Execute(const std::shared_ptr<CFileItem>& item) const override;
+};
+
 }

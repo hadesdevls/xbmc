@@ -8,6 +8,7 @@
 
 #pragma once
 
+#include "HomeShelves.h"
 #include "HomeSources.h"
 #include "guilib/GUIWindow.h"
 #include "guilib/WindowIDs.h"
@@ -36,6 +37,8 @@ public:
   void HadesHome(std::string_view operation);
   //! \brief The folders on Home were changed from somewhere else.
   void SourcesChanged();
+  //! \brief Whether the focus is in a row of an add-on, that the user can change.
+  bool IsRowFocused() const { return !m_shelves.FocusedKey().empty(); }
   void Announce(ANNOUNCEMENT::AnnouncementFlag flag,
                 const std::string& sender,
                 const std::string& message,
@@ -66,6 +69,7 @@ private:
 
   void OnWindowUnload() override
   {
+    m_shelves.Unload();
     ClearSources();
     m_answers.clear();
   }
@@ -94,7 +98,7 @@ private:
   std::optional<SourceReturn> m_sourceReturn;
   std::string m_restoreItem;
   unsigned int m_enableFrames{0};
-  bool m_editingSources{false};
+  KODI::HOME::Shelves m_shelves{*this};
 
   int m_updateRA; // flag for which recently added items needs to be queried
   void AddRecentlyAddedJobs(int flag);

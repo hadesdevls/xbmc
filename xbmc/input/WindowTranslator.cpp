@@ -94,6 +94,7 @@ const CWindowTranslator::WindowMapByName CWindowTranslator::WindowMappingByName 
     {"hadespicture", WINDOW_DIALOG_HADES_PICTURE},
     {"hadesprojector", WINDOW_DIALOG_HADES_PROJECTOR},
     {"hadessearch", WINDOW_HADES_SEARCH},
+    {"hadesrows", WINDOW_HADES_ROWS},
     {"seekbar", WINDOW_DIALOG_SEEK_BAR},
     {"musicosd", WINDOW_DIALOG_MUSIC_OSD},
     {"addonsettings", WINDOW_DIALOG_ADDON_SETTINGS},

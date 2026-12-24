@@ -89,6 +89,7 @@ void CGUIWindowHome::OnInitWindow()
 void CGUIWindowHome::OnDeinitWindow(int nextWindowID)
 {
   const bool leavingSource = m_sourcePosition != 0;
+  m_shelves.Leave(nextWindowID);
   ClearSources(nextWindowID);
   CGUIWindow::OnDeinitWindow(nextWindowID);
   if (leavingSource)
@@ -186,10 +187,24 @@ bool CGUIWindowHome::OnMessage(CGUIMessage& message)
   case GUI_MSG_FOCUSED:
     if (m_sourcePosition && message.GetSenderId() == GetID())
       m_sourceFocus = 0; // The user moved before the scheduled focus change.
-    [[fallthrough]];
-  case GUI_MSG_WINDOW_INIT:
     if (m_sourceReturn || !m_restoreItem.empty())
       SourceMessage(message);
+    break;
+
+  case GUI_MSG_WINDOW_INIT:
+  {
+    if (m_sourceReturn || !m_restoreItem.empty())
+      SourceMessage(message);
+    // The skin file has places for the rows that there are when it is loaded, which this does.
+    m_shelves.Load(KODI::HOME::ActiveProfile());
+    const bool done = CGUIWindow::OnMessage(message);
+    m_shelves.Loaded();
+    return done;
+  }
+
+  case GUI_MSG_CLICKED:
+    if (m_shelves.Press(message.GetSenderId()))
+      return true;
     break;
 
   case GUI_MSG_NOTIFY_ALL:
@@ -197,6 +212,7 @@ bool CGUIWindowHome::OnMessage(CGUIMessage& message)
       m_sourceReturn.reset();
     if (message.GetParam1() == GUI_MSG_WINDOW_RESET)
     {
+      m_shelves.Load(IsActive() ? KODI::HOME::ActiveProfile() : -1);
       if (IsActive())
         InitSources();
       else

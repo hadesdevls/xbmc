@@ -9,6 +9,7 @@
 #include "FileItemList.h"
 #include "GUIInfoManager.h"
 #include "GUIPassword.h"
+#include "GUIWindowHadesRows.h"
 #include "GUIWindowHadesSearch.h"
 #include "GUIWindowHome.h"
 #include "MediaSource.h"
@@ -51,6 +52,7 @@
 
 #include <algorithm>
 #include <cstdint>
+#include <map>
 #include <string>
 #include <utility>
 #include <vector>
@@ -85,23 +87,11 @@ Notes ReadNotes()
   return Notes::Parse(KODI::UTILS::ReadSmallFile(NOTES_FILE, MAX_NOTES_FILE));
 }
 
-// A reader finds the old file or the new one, never half of one. Without anything to say there is no file.
-bool WriteSmallFile(const std::string& path, const std::string& data)
+// The first page of Home has its folders one at a time. Those in the sections are of m_shelves.
+std::optional<Pins> ReadFirstPage(int profile)
 {
-  if (data.empty())
-    return !XFILE::CFile::Exists(path) || XFILE::CFile::Delete(path);
-
-  const std::string part = path + ".new";
-  XFILE::CFile file;
-  if (!file.OpenForWrite(part, true))
-    return false;
-  const bool written = file.Write(data.data(), data.size()) == static_cast<ssize_t>(data.size());
-  file.Flush();
-  file.Close();
-  if (written && XFILE::CFile::Rename(part, path))
-    return true;
-  XFILE::CFile::Delete(part);
-  return false;
+  const auto pins = ReadPins(profile);
+  return pins ? std::make_optional(pins->FirstPage()) : std::nullopt;
 }
 
 // The same search whatever the case, also of letters with an accent and of other alphabets.
@@ -209,6 +199,24 @@ void SetAnswer(const Opened& search, const std::string& answer)
 
 namespace KODI::HOME
 {
+bool WriteSmallFile(const std::string& path, const std::string& data)
+{
+  if (data.empty())
+    return !XFILE::CFile::Exists(path) || XFILE::CFile::Delete(path);
+
+  const std::string part = path + ".new";
+  XFILE::CFile file;
+  if (!file.OpenForWrite(part, true))
+    return false;
+  const bool written = file.Write(data.data(), data.size()) == static_cast<ssize_t>(data.size());
+  file.Flush();
+  file.Close();
+  if (written && XFILE::CFile::Rename(part, path))
+    return true;
+  XFILE::CFile::Delete(part);
+  return false;
+}
+
 std::string Text(int id)
 {
   return CGUIUtils::GetLocalizedString(id); // also those of the skin, which are kept apart
@@ -384,13 +392,143 @@ std::vector<Source> Sources(const Notes& notes)
   return sources;
 }
 
+std::vector<Placed> Arrange(const Config& config)
+{
+  const auto sources = Sources(config.notes);
+  const auto addonName = [&sources](std::string_view url)
+  {
+    const auto it = std::ranges::find_if(sources, [&url](const Source& source)
+                                         { return source.kind == Source::Kind::ADDON &&
+                                                  PluginId(source.url) == PluginId(url); });
+    return it == sources.end() ? std::string{} : it->label;
+  };
+
+  std::vector<Placed> all;
+  std::vector<std::string> own;
+  for (size_t i = 0; i < config.pins.Count(); ++i)
+  {
+    const auto& pin = config.pins[i];
+    Placed placed{i, pin.where, {}, 0, {}, {}, {}, {}};
+    const auto source = std::ranges::find(sources, pin.key, &Source::key);
+    if (source != sources.end())
+    {
+      placed.source = *source;
+      placed.name = source->label;
+      placed.addon = addonName(source->url);
+    }
+    else
+    {
+      // The add-on is away. Its name stays, and its place in the list.
+      const auto note = std::ranges::find_if(config.notes.All(), [&pin](const Note& known)
+                                             { return Key(known.url) == pin.key; });
+      if (note != config.notes.All().end())
+      {
+        placed.name = PlainText(note->name);
+        placed.away = PluginId(note->url);
+      }
+    }
+    if (const std::string start = placed.addon + " / ";
+        !placed.addon.empty() && placed.name.size() > start.size() && placed.name.starts_with(start))
+      placed.name.erase(0, start.size());
+
+    if (pin.where == Where::OWN && placed.source)
+    {
+      const std::string id(PluginId(placed.source->url));
+      if (std::ranges::find(own, id) == own.end() && own.size() < MAX_OWN)
+        own.push_back(id);
+      const auto at = std::ranges::find(own, id) - own.begin();
+      if (at < static_cast<std::ptrdiff_t>(own.size()))
+        placed.section = "own" + std::to_string(at + 1);
+    }
+    else if (placed.source)
+      placed.section = pin.where == Where::MOVIES    ? "movies"
+                       : pin.where == Where::TVSHOWS ? "tvshows"
+                       : pin.where == Where::VIDEOS  ? "videos"
+                                                     : "";
+    all.push_back(std::move(placed));
+  }
+
+  const auto order = [](const Placed& placed)
+  {
+    constexpr std::string_view PLACES = "rmtvoq"; // with the first page of Home as one
+    const char where = placed.where == Where::SHORTCUT ? 'r' : static_cast<char>(placed.where);
+    return std::pair(PLACES.find(where), placed.section);
+  };
+  std::ranges::stable_sort(all, {}, order);
+  std::map<std::string, size_t> counts;
+  for (auto& placed : all)
+    if (!placed.section.empty() && (placed.slot = ++counts[placed.section]) > MAX_ROWS)
+    {
+      placed.section.clear();
+      placed.slot = 0;
+    }
+  return all;
+}
+
+bool HasRoom(const Config& config, const std::string& url, Where where)
+{
+  const auto index = config.pins.Find(Key(url));
+  if (index == config.pins.Count() && index >= Pins::MAX_PINS)
+    return false;
+  if (OnFirstPage(where) || (index < config.pins.Count() && config.pins[index].where == where))
+    return true;
+  size_t rows = 0;
+  std::vector<std::string_view> own;
+  const auto all = Arrange(config);
+  for (const auto& placed : all)
+  {
+    if (placed.where != where || !placed.source)
+      continue;
+    const auto addon = PluginId(placed.source->url);
+    if (std::ranges::find(own, addon) == own.end())
+      own.push_back(addon);
+    rows += where != Where::OWN || addon == PluginId(url) ? 1 : 0;
+  }
+  return rows < MAX_ROWS && (where != Where::OWN || own.size() < MAX_OWN ||
+                             std::ranges::find(own, PluginId(url)) != own.end());
+}
+
+std::string PlaceName(Where where, const std::string& addon)
+{
+  switch (where)
+  {
+    case Where::MOVIES:
+      return Text(342);
+    case Where::TVSHOWS:
+      return Text(20343);
+    case Where::VIDEOS:
+      return Text(3);
+    case Where::OWN:
+      return addon;
+    case Where::SEARCH:
+      return Text(137);
+    case Where::ROW:
+    case Where::SHORTCUT:
+      break;
+  }
+  return Text(10000);
+}
+
+void ShowSection(Where where)
+{
+  const char* hidden = where == Where::MOVIES    ? "HomeMenuNoMovieButton"
+                       : where == Where::TVSHOWS ? "HomeMenuNoTVShowButton"
+                       : where == Where::VIDEOS  ? "HomeMenuNoVideosButton"
+                                                 : nullptr;
+  if (!hidden)
+    return;
+  auto skin = CServiceBroker::GetGUI()->GetSkinInfo();
+  if (const int setting = skin->TranslateBool(hidden); skin->GetBool(setting))
+    skin->SetBool(setting, false);
+}
+
 std::vector<Source> SearchSources(const Config& config)
 {
   const auto sources = Sources(config.notes);
   std::vector<Source> result;
   for (size_t i = 0; i < config.pins.Count(); ++i)
   {
-    if (!config.pins[i].search)
+    if (config.pins[i].where != Where::SEARCH)
       continue;
     const auto it = std::ranges::find(sources, config.pins[i].key, &Source::key);
     if (it != sources.end() && it->kind != Source::Kind::ADDON)
@@ -410,7 +548,7 @@ bool GoesToVideo(int nextWindow)
 int Select(int profile,
            const std::string& title,
            const std::vector<std::string>& entries,
-           int selected)
+           int focused)
 {
   if (profile != ActiveProfile() || entries.empty())
     return -1;
@@ -422,7 +560,7 @@ int Select(int profile,
   dialog->SetHeading(title);
   for (const auto& label : entries)
     dialog->Add(label);
-  dialog->SetSelected(selected);
+  dialog->SetFocusedRow(focused);
   dialog->Open();
   if (!dialog->IsConfirmed() || profile != ActiveProfile())
     return -1;
@@ -727,6 +865,17 @@ Watch::Watch(const Source& source) : m_favourite(source.kind == Source::Kind::FA
         this, [this](const CFavouritesService::FavouritesUpdated&) { m_changed = true; });
 }
 
+Watch::Watch(std::set<std::string, std::less<>> away) : m_favourite(false)
+{
+  CServiceBroker::GetAddonMgr().Events().Subscribe(
+      this, [this, ids = std::move(away)](const ADDON::AddonEvent& event)
+      {
+        if (ids.contains(event.addonId) && (typeid(event) == typeid(ADDON::AddonEvents::Enabled) ||
+                                            typeid(event) == typeid(ADDON::AddonEvents::ReInstalled)))
+          m_changed = true;
+      });
+}
+
 Watch::~Watch()
 {
   if (m_favourite)
@@ -827,7 +976,7 @@ bool CGUIWindowHome::CurrentSource() const
 void CGUIWindowHome::ShowSource(size_t position, bool focus, const SourceReturn* back, bool ask)
 {
   DetachSource();
-  const auto pins = ReadPins(m_sourceProfile);
+  const auto pins = ReadFirstPage(m_sourceProfile);
   const size_t count = pins ? pins->Count() : 0;
   SetProperty("Hades.Home.Count", count ? std::to_string(count) : "");
   SetProperty("Hades.Home.Search", pins && pins->HasSearch() ? "1" : "");
@@ -835,7 +984,7 @@ void CGUIWindowHome::ShowSource(size_t position, bool focus, const SourceReturn*
   if (back)
   {
     const size_t index = pins ? pins->Find(back->source) : count;
-    if (index == count || (*pins)[index].row != back->row)
+    if (index == count || ((*pins)[index].where == Where::ROW) != back->row)
       return;
     position = index + 1;
   }
@@ -858,7 +1007,7 @@ void CGUIWindowHome::ShowSource(size_t position, bool focus, const SourceReturn*
   }
 
   m_sourceWatch = std::make_unique<Watch>(*source);
-  const bool row = (*pins)[position - 1].row;
+  const bool row = (*pins)[position - 1].where == Where::ROW;
   SetProperty("Hades.Home.Label", source->label);
   SetProperty("Hades.Home.Icon", source->icon);
   SetProperty("Hades.Home.Type", row ? "row" : "shortcut");
@@ -901,7 +1050,8 @@ void CGUIWindowHome::SourcesChanged()
 {
   if (!IsActive() || m_sourceProfile < 0)
     return;
-  const auto pins = ReadPins(m_sourceProfile);
+  m_shelves.Load(m_sourceProfile);
+  const auto pins = ReadFirstPage(m_sourceProfile);
   const size_t position = pins ? pins->Find(m_sourceKey) + 1 : 0;
   if (!m_sourcePosition || !pins || position > pins->Count())
     ShowSource(0, m_sourcePosition != 0);
@@ -949,12 +1099,23 @@ bool CGUIWindowHome::DeferDefaultFocus(int previousControl)
 {
   // Visiting the menu during a row change queues its onfocus action,
   // which would clear the new section after FrameMove selects it.
+  if (m_shelves.KeepFocus(previousControl))
+    return true;
   return m_sourcePosition &&
          (m_sourceFocus || (previousControl == ID_ROW && GetFirstFocusableControl(ID_SOURCE)));
 }
 
 void CGUIWindowHome::FrameMove()
 {
+  m_shelves.Update();
+  if (m_shelves.NeedsPlaces())
+  {
+    // A row more than the skin file has places for, put on Home from Home itself: it is loaded again.
+    CGUIMessage leave(GUI_MSG_WINDOW_DEINIT, 0, 0, GetID());
+    OnMessage(leave);
+    CGUIMessage enter(GUI_MSG_WINDOW_INIT, 0, 0, GetID());
+    OnMessage(enter);
+  }
   if (m_sourcePosition && !CurrentSource())
   {
     m_answers.erase(m_sourceKey);
@@ -997,52 +1158,28 @@ void CGUIWindowHome::FrameMove()
 
 void CGUIWindowHome::HadesHome(std::string_view operation)
 {
-  if (m_editingSources || !CServiceBroker::GetAppMessenger()->IsProcessThread())
+  if (!CServiceBroker::GetAppMessenger()->IsProcessThread())
     return;
   const int profile = ActiveProfile();
   if (profile < 0)
     return;
   auto& manager = CServiceBroker::GetGUI()->GetWindowManager();
   const int window = manager.GetActiveWindow();
-  if (window != WINDOW_HOME && !(operation == "edit" && window == WINDOW_SKIN_SETTINGS))
+  const bool edits = operation == "edit" || operation == "add";
+  if (window != WINDOW_HOME && !(edits && window == WINDOW_SKIN_SETTINGS))
     return;
   if (window == WINDOW_HOME && profile != m_sourceProfile)
     return;
 
   m_restoreItem.clear();
-  auto pins = ReadPins(profile);
+  const auto pins = ReadFirstPage(profile);
   if (!pins)
     return;
-  const bool add = operation == "add";
-  if (operation == "edit" || add)
+  if (operation == "edit" || operation == "add")
   {
-    if (!g_passwordManager.CheckMenuLock(WINDOW_SETTINGS_MENU))
-      return;
-    const auto skin = CServiceBroker::GetGUI()->GetSkinInfo();
-    size_t position = m_sourcePosition;
-    m_editingSources = true;
-    while (true)
-    {
-      const auto config = ReadConfig(profile);
-      auto edited = !config ? std::nullopt
-                    : add   ? Add(profile, *config)
-                            : Edit(profile, *config, position);
-      if (!edited || profile != ActiveProfile() || window != manager.GetActiveWindow() ||
-          skin != CServiceBroker::GetGUI()->GetSkinInfo())
-        break;
-      pins = edited->config.pins;
-      if (!WriteConfig(profile, *config, std::move(edited->config)))
-        break;
-      // (what is added from Home is seen there at once)
-      if (window == WINDOW_HOME)
-        ShowSource(add && edited->next ? *edited->next
-                                       : pins->Restore(m_sourceKey, m_sourcePosition),
-                   true);
-      if (add || !edited->next)
-        break;
-      position = *edited->next;
-    }
-    m_editingSources = false;
+    if (g_passwordManager.CheckMenuLock(WINDOW_SETTINGS_MENU))
+      if (auto* page = manager.GetWindow<CGUIWindowHadesRows>(WINDOW_HADES_ROWS))
+        page->Show(profile, operation == "add", m_shelves.FocusedKey());
     return;
   }
 
@@ -1077,7 +1214,7 @@ void CGUIWindowHome::HadesHome(std::string_view operation)
     const auto source = std::ranges::find(sources, m_sourceKey, &Source::key);
     if (source == sources.end() || !CurrentSource())
       return;
-    if ((*pins)[m_sourcePosition - 1].search && source->kind != Source::Kind::ADDON)
+    if ((*pins)[m_sourcePosition - 1].where == Where::SEARCH && source->kind != Source::Kind::ADDON)
       Search(profile, {*source});
     else if (source->kind != Source::Kind::ACTION)
       manager.ActivateWindow(WINDOW_VIDEO_NAV, std::vector<std::string>{source->url, "return"});

@@ -8,6 +8,7 @@
 #include <atomic>
 #include <chrono>
 #include <memory>
+#include <mutex>
 #include <optional>
 #include <string>
 #include <string_view>
@@ -27,7 +28,8 @@
  out whether the run asks for one: every request is answered as if the user had pressed Back.
 
  A run in the background, which fills a list that the user may not even be looking at, never opens
- a keyboard. What it asks for beyond the words it was given, if any, is answered the same way.
+ a keyboard. What it asks for beyond the words it was given, if any, is answered the same way. It
+ shows nothing else either: see IsQuiet().
  */
 class CScriptText
 {
@@ -78,6 +80,12 @@ public:
    */
   static Reply Answer(std::string_view addonId, long scriptId, bool hidden, std::string& text);
 
+  /*!
+   \brief Whether a script is a run in the background, which may show nothing on the screen.
+   \param asks whether the user would have had to see or answer what it wants to show, see Called()
+   */
+  static bool IsQuiet(std::string_view addonId, long scriptId, bool asks);
+
   //! \brief Whether any text waits for a request. Cheap: nothing else is worked out without one.
   static bool Waiting() { return m_waiting > 0; }
 
@@ -86,6 +94,9 @@ public:
 
   //! \brief Whether the run asked, and this answered.
   bool Asked() const { return m_asked; }
+
+  //! \brief Whether the run, in the background, wanted the user to see or answer something.
+  bool Called() const { return m_called; }
 
   /*!
    \brief Whether the run is over and asked for nothing.
@@ -96,6 +107,9 @@ public:
 private:
   bool Expired() const { return Clock::now() >= m_end; }
   static void Drop(const CScriptText* text);
+  static std::shared_ptr<CScriptText> Find(std::unique_lock<std::mutex>& guard,
+                                           std::string_view addonId,
+                                           long scriptId);
 
   const std::optional<std::string> m_text;
   const Clock::time_point m_end;
@@ -106,6 +120,7 @@ private:
   bool m_over{false}; //!< in the background: the script can still be running
   bool m_followed{false}; //!< in the background: the add-on started another run
   std::atomic_bool m_asked{false};
+  std::atomic_bool m_called{false};
   std::atomic_bool m_neverAsked{false};
 
   static std::atomic_int m_waiting;

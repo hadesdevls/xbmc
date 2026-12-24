@@ -10,6 +10,7 @@
 
 #include "GUIUserMessages.h"
 #include "LanguageHook.h"
+#include "QuietRun.h"
 #include "ServiceBroker.h"
 #include "addons/AddonManager.h"
 #include "addons/addoninfo/AddonInfo.h"
@@ -202,6 +203,8 @@ namespace XBMCAddon
 
     void Addon::openSettings()
     {
+      if (IsQuietRun(languageHook))
+        return;
       DelayedCallGuard dcguard(languageHook);
       // show settings dialog
       ADDON::AddonPtr addon(pAddon);

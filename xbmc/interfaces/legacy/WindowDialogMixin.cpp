@@ -8,6 +8,7 @@
 
 #include "WindowDialogMixin.h"
 
+#include "QuietRun.h"
 #include "ServiceBroker.h"
 #include "WindowInterceptor.h"
 #include "guilib/GUIComponent.h"
@@ -23,6 +24,8 @@ namespace XBMCAddon
     void WindowDialogMixin::show()
     {
       XBMC_TRACE;
+      if (IsQuietRun(w->GetLanguageHook()))
+        return;
       w->EnableCallbacks();
       CServiceBroker::GetAppMessenger()->SendMsg(TMSG_GUI_PYTHON_DIALOG, HACK_CUSTOM_ACTION_OPENING,
                                                  w->iWindowId,

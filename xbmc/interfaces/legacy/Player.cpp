@@ -15,6 +15,7 @@
 #include "ListItem.h"
 #include "PlayList.h"
 #include "PlayListPlayer.h"
+#include "QuietRun.h"
 #include "ServiceBroker.h"
 #include "application/Application.h"
 #include "application/ApplicationComponents.h"
@@ -80,6 +81,8 @@ namespace XBMCAddon
                       const XBMCAddon::xbmcgui::ListItem* listitem, bool windowed, int startpos)
     {
       XBMC_TRACE;
+      if (IsQuietRun(languageHook, false))
+        return; // Hades: a list that is filled in the background plays nothing
 
       if (&item == &defaultPlayParameter)
         playCurrent(windowed);

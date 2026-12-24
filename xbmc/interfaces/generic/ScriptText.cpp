@@ -110,12 +110,10 @@ void CScriptText::Leave()
   m_background = m_used = true;
 }
 
-CScriptText::Reply CScriptText::Answer(std::string_view addonId,
-                                       long scriptId,
-                                       bool hidden,
-                                       std::string& text)
+std::shared_ptr<CScriptText> CScriptText::Find(std::unique_lock<std::mutex>& guard,
+                                               std::string_view addonId,
+                                               long scriptId)
 {
-  std::unique_lock guard(lock);
   std::shared_ptr<CScriptText> item;
   started.wait_for(guard, START_LIMIT,
                    [&]
@@ -131,6 +129,27 @@ CScriptText::Reply CScriptText::Answer(std::string_view addonId,
                      }
                      return item || !starting;
                    });
+  return item;
+}
+
+bool CScriptText::IsQuiet(std::string_view addonId, long scriptId, bool asks)
+{
+  std::unique_lock guard(lock);
+  const auto item = Find(guard, addonId, scriptId);
+  if (!item || !item->m_background)
+    return false;
+  if (asks)
+    item->m_called = true;
+  return true;
+}
+
+CScriptText::Reply CScriptText::Answer(std::string_view addonId,
+                                       long scriptId,
+                                       bool hidden,
+                                       std::string& text)
+{
+  std::unique_lock guard(lock);
+  const auto item = Find(guard, addonId, scriptId);
   if (!item)
     return Reply::KEYBOARD;
 

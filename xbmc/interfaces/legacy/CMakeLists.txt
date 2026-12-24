@@ -60,6 +60,7 @@ set(HEADERS Addon.h
             ModuleXbmcvfs.h
             Monitor.h
             Player.h
+            QuietRun.h
             PlayList.h
             RenderCapture.h
             Settings.h

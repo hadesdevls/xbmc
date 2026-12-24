@@ -162,6 +162,7 @@ inline constexpr std::array WINDOWS{
     Window{WINDOW_SETTINGS_INTERFACE, Place::SETUP},
     Window{WINDOW_SETTINGS_PROFILES, Place::SETUP},
     Window{WINDOW_SKIN_SETTINGS, Place::SETUP},
+    Window{WINDOW_HADES_ROWS, Place::SETUP},
     Window{WINDOW_ADDON_BROWSER, Place::SETUP},
     Window{WINDOW_DIALOG_ADDON_INFO, Place::SETUP},
     Window{WINDOW_DIALOG_ADDON_SETTINGS, Place::SETUP},

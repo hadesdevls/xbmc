@@ -11,6 +11,7 @@
 #include "LanguageHook.h"
 #include "ListItem.h"
 #include "ModuleXbmcgui.h"
+#include "QuietRun.h"
 #include "ServiceBroker.h"
 #include "SystemAddon.h"
 #include "WindowException.h"
@@ -83,6 +84,8 @@ namespace XBMCAddon
                                     int autoclose,
                                     int defaultbutton)
     {
+      if (IsQuietRun(languageHook))
+        return -1;
       const HADESWEB::CInputLevel::CSystemAsks asks(IsOfSystem(languageHook));
       DelayedCallGuard dcguard(languageHook);
       CGUIDialogYesNo* pDialog =
@@ -98,6 +101,8 @@ namespace XBMCAddon
 
     bool Dialog::info(const ListItem* item)
     {
+      if (IsQuietRun(languageHook))
+        return false;
       const HADESWEB::CInputLevel::CSystemAsks asks(IsOfSystem(languageHook));
       DelayedCallGuard dcguard(languageHook);
       const AddonClass::Ref<xbmcgui::ListItem> listitem(item);
@@ -116,6 +121,8 @@ namespace XBMCAddon
 
     int Dialog::contextmenu(const std::vector<String>& list)
     {
+      if (IsQuietRun(languageHook))
+        return -1;
       const HADESWEB::CInputLevel::CSystemAsks asks(IsOfSystem(languageHook));
       DelayedCallGuard dcguard(languageHook);
       CGUIDialogContextMenu* pDialog= CServiceBroker::GetGUI()->GetWindowManager().GetWindow<CGUIDialogContextMenu>(WINDOW_DIALOG_CONTEXT_MENU);
@@ -178,6 +185,8 @@ namespace XBMCAddon
                        int preselect,
                        bool useDetails)
     {
+      if (IsQuietRun(languageHook))
+        return -1;
       const HADESWEB::CInputLevel::CSystemAsks asks(IsOfSystem(languageHook));
       DelayedCallGuard dcguard(languageHook);
       auto request = std::make_shared<CGUIDialogSelect::Request>();
@@ -196,6 +205,8 @@ namespace XBMCAddon
         const std::vector<int>& preselect,
         bool useDetails)
     {
+      if (IsQuietRun(languageHook))
+        return {};
       const HADESWEB::CInputLevel::CSystemAsks asks(IsOfSystem(languageHook));
       DelayedCallGuard dcguard(languageHook);
       auto request = std::make_shared<CGUIDialogSelect::Request>();
@@ -208,6 +219,8 @@ namespace XBMCAddon
 
     bool Dialog::ok(const String& heading, const String& message)
     {
+      if (IsQuietRun(languageHook))
+        return false;
       const HADESWEB::CInputLevel::CSystemAsks asks(IsOfSystem(languageHook));
       DelayedCallGuard dcguard(languageHook);
       return HELPERS::ShowOKDialogText(CVariant{heading}, CVariant{message});
@@ -215,6 +228,8 @@ namespace XBMCAddon
 
     void Dialog::textviewer(const String& heading, const String& text, bool usemono)
     {
+      if (IsQuietRun(languageHook))
+        return;
       const HADESWEB::CInputLevel::CSystemAsks asks(IsOfSystem(languageHook));
       DelayedCallGuard dcguard(languageHook);
 
@@ -248,6 +263,8 @@ namespace XBMCAddon
                                 bool useFileDirectories,
                                 const String& defaultt )
     {
+      if (IsQuietRun(languageHook))
+        return defaultt;
       const HADESWEB::CInputLevel::CSystemAsks asks(IsOfSystem(languageHook));
       DelayedCallGuard dcguard(languageHook);
       std::string value;
@@ -284,6 +301,8 @@ namespace XBMCAddon
                           const String& mask, bool useThumbs,
                           bool useFileDirectories, const String& defaultt )
     {
+      if (IsQuietRun(languageHook))
+        return {};
       const HADESWEB::CInputLevel::CSystemAsks asks(IsOfSystem(languageHook));
       DelayedCallGuard dcguard(languageHook);
       std::vector<CMediaSource>* shares = CMediaSourceSettings::GetInstance().GetSources(s_shares);
@@ -318,6 +337,8 @@ namespace XBMCAddon
 
     String Dialog::numeric(int inputtype, const String& heading, const String& defaultt, bool bHiddenInput)
     {
+      if (IsQuietRun(languageHook))
+        return emptyString;
       const HADESWEB::CInputLevel::CSystemAsks asks(IsOfSystem(languageHook));
       DelayedCallGuard dcguard(languageHook);
       std::string value;
@@ -378,6 +399,8 @@ namespace XBMCAddon
 
     void Dialog::notification(const String& heading, const String& message, const String& icon, int time, bool sound)
     {
+      if (IsQuietRun(languageHook, false))
+        return;
       DelayedCallGuard dcguard(languageHook);
 
       std::string strIcon = getNOTIFICATION_INFO();
@@ -405,6 +428,9 @@ namespace XBMCAddon
                            (type == INPUT_ALPHANUM || type == INPUT_PASSWORD);
       const String addonId = waiting ? languageHook->GetAddonId() : emptyString;
       const long scriptId = waiting ? languageHook->GetInvokerId() : -1;
+
+      if (!waiting && IsQuietRun(languageHook))
+        return emptyString;
 
       const HADESWEB::CInputLevel::CSystemAsks asks(IsOfSystem(languageHook));
       DelayedCallGuard dcguard(languageHook);
@@ -498,6 +524,8 @@ namespace XBMCAddon
                                const String& colorfile,
                                const std::vector<const ListItem*>& colorlist)
     {
+      if (IsQuietRun(languageHook))
+        return emptyString;
       const HADESWEB::CInputLevel::CSystemAsks asks(IsOfSystem(languageHook));
       DelayedCallGuard dcguard(languageHook);
       std::string value = emptyString;
@@ -550,6 +578,9 @@ namespace XBMCAddon
 
     void DialogProgress::create(const String& heading, const String& message)
     {
+      quiet = IsQuietRun(languageHook, false);
+      if (quiet)
+        return;
       DelayedCallGuard dcguard(languageHook);
       CGUIDialogProgress* pDialog= CServiceBroker::GetGUI()->GetWindowManager().GetWindow<CGUIDialogProgress>(WINDOW_DIALOG_PROGRESS);
 
@@ -569,6 +600,8 @@ namespace XBMCAddon
 
     void DialogProgress::update(int percent, const String& message)
     {
+      if (quiet)
+        return;
       DelayedCallGuard dcguard(languageHook);
       CGUIDialogProgress* pDialog = dlg;
 
@@ -591,6 +624,8 @@ namespace XBMCAddon
 
     void DialogProgress::close()
     {
+      if (quiet)
+        return;
       DelayedCallGuard dcguard(languageHook);
       if (dlg == NULL)
         throw WindowException("Dialog not created.");
@@ -600,6 +635,8 @@ namespace XBMCAddon
 
     bool DialogProgress::iscanceled()
     {
+      if (quiet)
+        return false;
       if (dlg == NULL)
         throw WindowException("Dialog not created.");
       return dlg->IsCanceled();
@@ -620,6 +657,9 @@ namespace XBMCAddon
 
     void DialogProgressBG::create(const String& heading, const String& message)
     {
+      quiet = IsQuietRun(languageHook, false);
+      if (quiet)
+        return;
       DelayedCallGuard dcguard(languageHook);
       CGUIDialogExtendedProgressBar* pDialog =
           CServiceBroker::GetGUI()->GetWindowManager().GetWindow<CGUIDialogExtendedProgressBar>(WINDOW_DIALOG_EXT_PROGRESS);
@@ -640,6 +680,8 @@ namespace XBMCAddon
 
     void DialogProgressBG::update(int percent, const String& heading, const String& message)
     {
+      if (quiet)
+        return;
       DelayedCallGuard dcguard(languageHook);
       CGUIDialogProgressBarHandle* pHandle = handle;
 
@@ -656,6 +698,8 @@ namespace XBMCAddon
 
     void DialogProgressBG::close()
     {
+      if (quiet)
+        return;
       DelayedCallGuard dcguard(languageHook);
       if (handle == NULL)
         throw WindowException("Dialog not created.");
@@ -665,6 +709,8 @@ namespace XBMCAddon
 
     bool DialogProgressBG::isFinished()
     {
+      if (quiet)
+        return false;
       if (handle == NULL)
         throw WindowException("Dialog not created.");
       return handle->IsFinished();

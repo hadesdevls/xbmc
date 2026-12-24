@@ -10,6 +10,7 @@
 
 #include "AddonUtils.h"
 #include "CallbackHandler.h"
+#include "QuietRun.h"
 #include "ServiceBroker.h"
 #include "SystemAddon.h"
 #include "WindowException.h"
@@ -523,6 +524,8 @@ namespace XBMCAddon
     void Window::show()
     {
       XBMC_TRACE;
+      if (IsQuietRun(languageHook))
+        return;
       EnableCallbacks();
       DelayedCallGuard dcguard(languageHook);
       popActiveWindowId();
@@ -718,7 +721,7 @@ namespace XBMCAddon
     void Window::doModal()
     {
       XBMC_TRACE;
-      if (!existingWindow)
+      if (!existingWindow && !IsQuietRun(languageHook))
       {
         bModal = true;
 

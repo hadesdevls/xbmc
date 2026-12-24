@@ -13,8 +13,10 @@
 #include <cstddef>
 #include <memory>
 #include <optional>
+#include <set>
 #include <string>
 #include <string_view>
+#include <utility>
 #include <vector>
 
 class CFileItem;
@@ -67,6 +69,45 @@ std::optional<Pins> ReadPins(int profile);
 std::optional<Config> ReadConfig(int profile);
 //! \brief Save what changed since \p before was read. Not over the change of somebody else.
 bool WriteConfig(int profile, const Config& before, Config after);
+/*!
+ \brief Write a small file, on any thread. A reader finds the old one or the new one, never half of one.
+ Without anything to say there is no file.
+ */
+bool WriteSmallFile(const std::string& path, const std::string& data);
+
+//! \brief How many rows a section of Home has at most.
+constexpr size_t MAX_ROWS = 12;
+//! \brief How many add-ons can have an entry of their own in the main menu.
+constexpr size_t MAX_OWN = 3;
+
+//! \brief A folder that the user chose, with its place in Home.
+struct Placed
+{
+  size_t pin{0};
+  Where where{Where::ROW};
+  std::string section; //!< movies, tvshows, videos, own1... or empty where it is not in one
+  size_t slot{0}; //!< in the section, from 1
+  std::string name; //!< without the add-on
+  std::string addon;
+  std::optional<Source> source; //!< none while its add-on is not there, and then it has no slot
+  std::string away; //!< the id of the add-on that is not there
+};
+//! \brief All of them, in the order of the places in Home and of the user in each.
+std::vector<Placed> Arrange(const Config& config);
+//! \brief Whether there is room there for one more folder, or for this one if it is chosen already.
+bool HasRoom(const Config& config, const std::string& url, Where where);
+//! \brief Put a folder in a place, also when it has another one.
+bool Put(Config& config, const Note& note, Where where);
+//! \brief The note of a folder that was chosen, named after its add-on and itself.
+Note MakeNote(const std::string& url, const std::string& parent, const std::string& label);
+//! \brief Tell the user that there is no room left.
+void NotifyNoRoom(const std::string& title);
+//! \brief The name of a place for the user. That of an add-on's own entry is its name.
+std::string PlaceName(Where where, const std::string& addon);
+//! \brief The entry in the main menu is there for what was just put in its section.
+void ShowSection(Where where);
+//! \brief An entry of an add-on that opens no folder of its own, such as "New search".
+bool IsAction(const CFileItem& item);
 
 /*!
  \brief What can be shown now, in alphabetical order: the enabled video add-ons, the favourites that
@@ -76,11 +117,14 @@ std::vector<Source> Sources(const Notes& notes);
 //! \brief The searches of the profile that can be used now, in its order.
 std::vector<Source> SearchSources(const Config& config);
 
-//! \brief Show a list to choose from. -1 where nothing was chosen, or the profile is not the same.
+/*!
+ \brief Show a list to choose from. -1 where nothing was chosen, or the profile is not the same.
+ \param focused the entry that has the focus at first. None has the sign of something that is set already.
+ */
 int Select(int profile,
            const std::string& title,
            const std::vector<std::string>& entries,
-           int selected = 0);
+           int focused = 0);
 void Notify(const std::string& title, const std::string& message);
 bool WindowMatches(int condition, int window);
 //! \brief Whether a window that closes for this one leaves to the video folders or the player.
@@ -109,15 +153,20 @@ void OpenSearch(int profile, const Source& source, const std::string& words);
 //! \brief The video window lists a folder. This is how the address of the results is learned.
 void Listed(const std::string& path, int items);
 
-// The editor
-struct Edited
-{
-  Config config;
-  std::optional<size_t> next; //!< the editor goes on, at this position
-};
-std::optional<Edited> Edit(int profile, const Config& saved, size_t position);
-//! \brief Choose the folder of an add-on for Home. Its position is the one that \ref Edited::next says.
-std::optional<Edited> Add(int profile, const Config& saved);
+//! \brief Ask for another name. Nothing where there is none.
+std::optional<Config> Rename(const Config& saved, const Source& source, const std::string& shown);
+//! \brief Choose the entry of an add-on that searches, for the search of Hades.
+std::optional<Config> AddSearch(int profile, const Config& saved);
+/*!
+ \brief Ask where in Home, where there is room for it. The place that is proposed has the focus.
+ \param list false for a folder that asks what to search: it can only be used in the search, or opened from there
+ */
+std::optional<Where> AskPlace(int profile,
+                              const Config& config,
+                              const std::string& title,
+                              const std::string& url,
+                              Where proposed,
+                              bool list = true);
 
 enum class Place
 {
@@ -187,6 +236,8 @@ class Watch
 {
 public:
   explicit Watch(const Source& source);
+  //! \brief Whether one of these add-ons, that were not there, is back.
+  explicit Watch(std::set<std::string, std::less<>> away);
   ~Watch();
   Watch(const Watch&) = delete;
   Watch& operator=(const Watch&) = delete;
