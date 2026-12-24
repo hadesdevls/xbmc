@@ -205,6 +205,9 @@ public:
   using Clock = std::chrono::steady_clock;
   static constexpr std::chrono::milliseconds PERIOD{500};
 
+  //! Last observed value, without polling the window again.
+  bool Value() const { return m_value; }
+
   //! \param read looks at the flag: at the first call, and then once PERIOD has passed since it
   //!        last did
   template<typename Read>

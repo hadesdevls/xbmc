@@ -635,6 +635,25 @@ bool CWinSystemGbmGLESContext::RestoreDVInNewWindow(const RESOLUTION_INFO& res)
 }
 #endif
 
+namespace
+{
+bool PlayerInfoRequested(KODI::UTILS::PLAYERINFO::CPolledFlag& flag,
+                         std::chrono::steady_clock::time_point at)
+{
+  return flag.Get(at, [at] {
+    auto* gui = CServiceBroker::GetGUI();
+    CGUIWindow* home = gui ? gui->GetWindowManager().GetWindow(WINDOW_HOME) : nullptr;
+    return home && home->PlayerInfoRequested(at);
+  });
+}
+
+bool PlayerInfoPageVisible(const CGUIWindowManager& windows)
+{
+  return windows.IsWindowVisible(WINDOW_DIALOG_PLAYER_PROCESS_INFO) ||
+         windows.IsWindowVisible(WINDOW_DIALOG_HADES_PLAYER_INFO);
+}
+} // namespace
+
 void CWinSystemGbmGLESContext::PresentRender(bool rendered, bool videoLayer)
 {
   if (!m_bRenderCreated)
@@ -650,7 +669,9 @@ void CWinSystemGbmGLESContext::PresentRender(bool rendered, bool videoLayer)
   rendered = CDVGuiReuse::Presents(rendered, std::exchange(m_guiBackDrawn, false));
 
   NotifyLimitedInput();
+#ifndef HAVE_DVBRIDGE
   PublishPlayerInfo();
+#endif
   // Hades: the system slept since the last frame, and the output has not been looked at for it: set
   // again before this frame is committed, if the kernel left it off (CSleepWatch)
   LookForWake();
@@ -13665,13 +13686,27 @@ std::string CWinSystemGbmGLESContext::OutputHDRType(bool nativeDV, bool converte
 void CWinSystemGbmGLESContext::PublishDVInfo(bool force)
 {
   const auto now = std::chrono::steady_clock::now();
+  // A forced update can shift the two clocks. Bring the next output
+  // update forward once when the first reader arrives, so it sees fresh
+  // details on the same frame that observed the request. Further readers
+  // share that clock and never advance it.
   if (!force && now - m_dvPublishTime < std::chrono::milliseconds(500))
-    return;
+  {
+    if (m_checkRunning.Value() || !PlayerInfoRequested(m_checkRunning, now))
+    {
+      PublishPlayerInfo();
+      return;
+    }
+  }
   m_dvPublishTime = now;
   auto* gui = CServiceBroker::GetGUI();
   CGUIWindow* home = gui ? gui->GetWindowManager().GetWindow(WINDOW_HOME) : nullptr;
   if (!home)
+  {
+    if (!force)
+      PublishPlayerInfo();
     return;
+  }
   // A new or cleared Home has none of the values remembered by the publishers.
   const uint64_t epoch = home->PlayerInfoEpoch();
   if (epoch != m_outputHomeEpoch)
@@ -14085,6 +14120,9 @@ void CWinSystemGbmGLESContext::PublishDVInfo(bool force)
   // adapted to the display, the upscaler), from their last window (ConversionPassTimes())
   if (!native && m_dvConvertBridge && now - m_convPassesAt < std::chrono::seconds(12))
     info["hades.dv.passes"] = m_convPasses;
+  // A scene change can coincide with opening or closing the dialog. Share
+  // one visibility check between the two publications in a regular frame.
+  const bool page = force ? m_playerInfoPage : PlayerInfoPageVisible(gui->GetWindowManager());
   std::optional<uint64_t> outputEpoch;
   for (const auto& [key, value] : info)
   {
@@ -14094,7 +14132,7 @@ void CWinSystemGbmGLESContext::PublishDVInfo(bool force)
       if (m_playerInfoShown && !outputEpoch)
         outputEpoch = home->PausePlayerInfo();
       // (Hades: a value of the page that changes while it is open is lit for a moment)
-      if (m_playerInfoPage && InfoFlashKey(key))
+      if (page && InfoFlashKey(key))
         m_infoFlash.Observe(key, published, value, now);
       home->SetProperty(key, value);
       published = value;
@@ -14102,6 +14140,11 @@ void CWinSystemGbmGLESContext::PublishDVInfo(bool force)
   }
   if (outputEpoch && *outputEpoch)
     home->FinishPlayerInfo(*outputEpoch, false);
+  // Details use the source and output just published. Complete them before
+  // the summary can withdraw a stopped or changing video. An out-of-band
+  // update must still interrupt the sample without issuing fresh details.
+  if (!force)
+    PublishPlayerInfo(false, page);
   // Hades: the kind of signal, for the picture mode of a projector (network/ProjectorFeed.h); a
   // connector without HDR_OUTPUT_METADATA cannot send HDR: it sends SDR (an unreadable blob says
   // nothing)
@@ -16811,21 +16854,24 @@ void CWinSystemGbmGLESContext::PublishDisplayDeclares()
   m_declaresPublishedDisplay = std::move(display);
 }
 
-void CWinSystemGbmGLESContext::PublishPlayerInfo(bool summary)
+void CWinSystemGbmGLESContext::PublishPlayerInfo(bool summary, std::optional<bool> visible)
 {
   auto* gui = CServiceBroker::GetGUI();
   if (!gui)
     return;
   auto& windows = gui->GetWindowManager();
-  // (Hades: or its own dialog, for a skin without these pages: CGUIDialogHadesPlayerInfo)
-  const bool page = windows.IsWindowVisible(WINDOW_DIALOG_PLAYER_PROCESS_INFO) ||
-                    windows.IsWindowVisible(WINDOW_DIALOG_HADES_PLAYER_INFO);
+  const bool page = visible ? *visible : PlayerInfoPageVisible(windows);
   const auto now = std::chrono::steady_clock::now();
-  // Readers get the values, without the GPU sampler or the change indicators of a visible page.
-  const bool checking = m_checkRunning.Get(now, [&windows, now] {
-    CGUIWindow* window = windows.GetWindow(WINDOW_HOME);
-    return window && window->PlayerInfoRequested(now);
-  });
+  // Align details with the output clock. With two independent
+  // half-second timers the next metadata update can otherwise leave a reader
+  // just one frame to see each complete picture. Keep real time for expiry,
+  // statistics and the page on its own.
+  auto outputTime = now;
+#ifdef HAVE_DVBRIDGE
+  if (now - m_dvPublishTime < std::chrono::milliseconds(500))
+    outputTime = m_dvPublishTime;
+#endif
+  const bool checking = PlayerInfoRequested(m_checkRunning, now);
   const KODI::UTILS::PLAYERINFO::Publishing publishing =
       KODI::UTILS::PLAYERINFO::PublishingFor(page, checking);
   // Hades: the values are worked out for the page (or the check), and once for the playback summary
@@ -16837,8 +16883,9 @@ void CWinSystemGbmGLESContext::PublishPlayerInfo(bool summary)
   if (m_playerInfoPage && !page && m_gpuSensors)
     m_gpuSensors->Release();
   m_playerInfoPage = page;
+  const auto tick = checking ? outputTime : now;
   if (!summary && publishing.values && m_playerInfoShown &&
-      now - m_playerInfoTime < std::chrono::milliseconds(500))
+      tick - m_playerInfoTime < std::chrono::milliseconds(500))
     return;
   // Hades: the first publication after the page opened runs on the thread that presents the
   // frames, right after the page's first frame (which kodi.log times on its own, CGUIWindow): it
@@ -16848,7 +16895,7 @@ void CWinSystemGbmGLESContext::PublishPlayerInfo(bool summary)
   if (publishing.values || !summary)
   {
     m_playerInfoShown = publishing.values;
-    m_playerInfoTime = now;
+    m_playerInfoTime = tick;
   }
   CGUIWindow* home = windows.GetWindow(WINDOW_HOME);
   if (!home)

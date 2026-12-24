@@ -1012,13 +1012,12 @@ private:
   float m_compositeToldGamma{-1.0f};
   //! Hades: publish what the display and the audio output are sent, and the load of the
   //! system, as hades.out.*, hades.audio.*, hades.video.* and hades.sys.* properties of the Home
-  //! window, for the overview page of the player information. Only while that dialog is visible,
-  //! or while "Check this setup" of the LibreELEC settings plays one of its clips (nothing else
-  //! reads them), at most twice a second, and every one empty once neither reads them, so that
-  //! they never show what was true at an earlier moment. Hades: but for the keys of the playback
-  //! summary while a video plays (utils/PlaybackSummary.h), which \a summary publishes once, the
-  //! page closed or not (PublishPlaybackSummary()).
-  void PublishPlayerInfo(bool summary = false);
+  //! window for the player information dialog and detail readers. Refresh the values at most
+  //! twice a second while the dialog is visible or a reader holds a request. Empty the details
+  //! when the dialog and the last reader are both gone. Keep the playback summary until
+  //! the video ends or changes (PublishPlaybackSummary()). Reuse the visibility check
+  //! from the current output update if it already ran in this frame.
+  void PublishPlayerInfo(bool summary = false, std::optional<bool> visible = std::nullopt);
   //! Hades: the playback summary: decided on with what is published of Dolby Vision (PublishDVInfo(),
   //! at most twice a second, not at every frame), its keys emptied when a video ends or another
   //! begins, published once its facts have settled, and its state and video published after them
@@ -2357,6 +2356,8 @@ private:
   } m_dvLastWindow;
   //! Publish what native Dolby Vision output is doing as hades.dv.* properties of the Home
   //! window (read by the player information dialog), at most twice a second unless forced.
+  //! The regular frame pass also services the detail readers and the dialog.
+  //! A new reader after an idle period can request an immediate first update.
   void PublishDVInfo(bool force);
   //! Hades: what the display declares, for every skin (hades.tv.*), where it changed (with
   //! PublishDVInfo())
