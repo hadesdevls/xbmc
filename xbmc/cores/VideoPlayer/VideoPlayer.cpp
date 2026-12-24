@@ -3377,6 +3377,7 @@ void CVideoPlayer::WatchBuffering(bool ends)
       m_buffering.startBytes = bytes;
       m_buffering.startWaitMs = static_cast<int64_t>(status.sourceWaitMs);
       m_buffering.startSeeks = status.sourceSeeks;
+      m_buffering.startFillSeeks = status.sourceFillSeeks;
       m_buffering.counted = counted;
     }
     return;
@@ -3386,7 +3387,6 @@ void CVideoPlayer::WatchBuffering(bool ends)
   const int64_t sent = bytes - m_buffering.startBytes;
   const int64_t waited =
       counted ? static_cast<int64_t>(status.sourceWaitMs) - m_buffering.startWaitMs : -1;
-  const uint32_t seeks = counted ? status.sourceSeeks - m_buffering.startSeeks : 0;
   const bool limited = SOURCE_RATE::SourceLimited(ms, waited);
   const double needed = SOURCE_RATE::Mbits(status.maxrate, 1000);
   if (ends)
@@ -3394,6 +3394,8 @@ void CVideoPlayer::WatchBuffering(bool ends)
     m_buffering.since.reset();
     m_buffering.startBytes = -1;
     const double rate = SOURCE_RATE::Mbits(sent, ms);
+    const uint32_t seeks = counted ? status.sourceSeeks - m_buffering.startSeeks : 0;
+    const uint32_t fills = counted ? status.sourceFillSeeks - m_buffering.startFillSeeks : 0;
     if (ms >= 1000 && sent >= 0)
       CLog::Log(LOGINFO,
                 "VideoPlayer: the player buffered for {} ms; its source sent {:.1f} MB meanwhile "
@@ -3405,9 +3407,8 @@ void CVideoPlayer::WatchBuffering(bool ends)
                               waited, SOURCE_RATE::Mbits(sent, waited))
                         : std::string(),
                 seeks ? StringUtils::Format(
-                            "; the source was sought {} time(s), the demuxer reading other places of "
-                            "the file",
-                            seeks)
+                            "; source seeks: {} for the reader, {} to refill cache zones",
+                            seeks - fills, fills)
                       : std::string(),
                 needed,
                 rate >= needed ? ""

@@ -361,7 +361,7 @@ void CFileCache::Process()
   {
     const auto seekStart = std::chrono::steady_clock::now();
     const int64_t result = m_source->Seek(position, SEEK_SET);
-    m_sourceSeeks.fetch_add(1);
+    m_fillSeeks.fetch_add(1);
     m_sourceWaitUs.fetch_add(static_cast<uint64_t>(
         std::chrono::duration_cast<std::chrono::microseconds>(
             std::chrono::steady_clock::now() - seekStart)
@@ -1212,7 +1212,8 @@ int CFileCache::IoControl(IOControl request, void* param)
     m_writeRateLowSpeed = 0; // Reset low speed condition
     status->sourceBytes = m_sourceBytes.load();
     status->sourceWaitMs = m_sourceWaitUs.load() / 1000;
-    status->sourceSeeks = m_sourceSeeks.load();
+    status->sourceFillSeeks = m_fillSeeks.load();
+    status->sourceSeeks = m_sourceSeeks.load() + status->sourceFillSeeks;
     status->sourceCounted = true;
     return 0;
   }

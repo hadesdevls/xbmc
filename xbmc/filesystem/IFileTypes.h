@@ -55,9 +55,11 @@ struct SCacheStatus
   uint32_t maxrate{0}; /**< maximum allowed read(fill) rate (bytes/second) */
   uint32_t currate{0}; /**< average read rate (bytes/second) since last position change */
   uint32_t lowrate{0}; /**< low speed read rate (bytes/second) (if any, else 0) */
+  //! Hades: source seeks made by the cache to fill its zones, included in sourceSeeks below
+  uint32_t sourceFillSeeks{0};
   //! Hades: what the cache took from its source since it was opened: the bytes, the milliseconds
   //! that its reads and seeks of the source took (the cache waiting for the source), and the seeks
-  //! of the source (a reader that went outside what the cache holds). sourceCounted: a cache that
+  //! of the source for the reader and for the cache itself. sourceCounted: a cache that
   //! counts them (CFileCache); the player measures what a source sends with them
   //! (VideoPlayer/SourceRate.h)
   uint64_t sourceBytes{0};

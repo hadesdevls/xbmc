@@ -175,7 +175,8 @@ public:
     //! of it took, and its seeks of it, since the cache was opened (SCacheStatus::sourceBytes)
     std::atomic<uint64_t> m_sourceBytes{0};
     std::atomic<uint64_t> m_sourceWaitUs{0};
-    std::atomic<uint32_t> m_sourceSeeks{0};
+    std::atomic<uint32_t> m_sourceSeeks{0}; // source seeks requested by the reader
+    std::atomic<uint32_t> m_fillSeeks{0}; // repositioning the source for the cache's own turns
     //! the cache thread's: when the source last gave data, and the lines of a stall
     std::chrono::steady_clock::time_point m_lastSourceData;
     std::chrono::steady_clock::time_point m_lastStallLog;

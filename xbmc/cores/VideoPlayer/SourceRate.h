@@ -35,8 +35,9 @@
  * there were. 1.2.2 measured it from where the input was and what the cache held ahead of it, which
  * a seek or a demuxer that reads far apart in the file turns into the length of the jump: an MP4
  * whose index is at its end gave 50998.7 MB in 4 s. The source is what the player waits for only
- * where the cache waited for it most of the time (SourceLimited()); kodi.log says the seeks, which
- * a demuxer that reads the sound and the picture of a file far apart makes on every pass.
+ * where the cache waited for it most of the time (SourceLimited()). The log separates source
+ * seeks requested by the reader from those made by the cache to refill its zones. Neither number
+ * counts the user's jumps through the video.
  */
 namespace SOURCE_RATE
 {

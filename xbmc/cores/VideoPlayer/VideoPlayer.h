@@ -962,6 +962,7 @@ protected:
     int64_t startBytes{-1};
     int64_t startWaitMs{0};
     uint32_t startSeeks{0};
+    uint32_t startFillSeeks{0};
     bool counted{false};
     bool told{false}; // the user was told that the source is slower than the video (once a file)
   } m_buffering;
