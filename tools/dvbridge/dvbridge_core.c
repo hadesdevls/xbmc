@@ -267,6 +267,12 @@ bool dvbridge_candidate_cover(struct dvbridge_candidate *candidate, unsigned cov
     return true;
 }
 
+void dvbridge_subtitles_gone(struct dvbridge_context *context)
+{
+    if (context)
+        dvbridge_dv_subtitles_let_go(&context->state, "the subtitles were turned off or changed");
+}
+
 unsigned dvbridge_candidate_subtitle_held(const struct dvbridge_candidate *candidate, const char **why)
 {
     if (why)
