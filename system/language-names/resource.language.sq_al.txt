@@ -1,0 +1,433 @@
+aa	Afarisht
+ab	Abkazisht
+ace	Akinezisht
+af	Afrikanisht
+ak	Akanisht
+am	Amarisht
+an	Aragonezisht
+ann	Oboloisht
+ar	Arabisht
+ar-001	Arabishte standarde moderne
+ar-AE	Arabisht (Emiratet e Bashkuara Arabe)
+ar-EG	Arabisht (Egjipt)
+ar-LB	Arabisht (Liban)
+ar-MA	Arabisht (Marok)
+ar-SA	Arabisht (Arabi Saudite)
+ar-SY	Arabisht (Siri)
+arn	Mapuçisht
+arp	Arapahoisht
+ars	Arabishte naxhdi
+as	Asamezisht
+ast	Asturisht
+av	Avarikisht
+awa	Auadhisht
+ay	Ajmarisht
+az	Azerbajxhanisht
+ba	Bashkirisht
+ban	Balinezisht
+bas	Basaisht
+be	Bjellorusisht
+be-BY	Bjellorusisht (Bjellorusi)
+bem	Bembaisht
+bg	Bullgarisht
+bg-BG	Bullgarisht (Bullgari)
+bho	Boxhpurisht
+bi	Bislamisht
+bin	Binisht
+bla	Siksikaisht
+bm	Bambarisht
+bn	Bengalisht
+bn-BD	Bengalisht (Bangladesh)
+bn-IN	Bengalisht (Indi)
+bo	Tibetisht
+br	Bretonisht
+brx	Bodoisht
+bs	Boshnjakisht
+bs-BA	Boshnjakisht (Bosnjë-Hercegovinë)
+bug	Buginezisht
+ca	Katalonisht
+ca-ES	Katalonisht (Spanjë)
+ce	Çeçenisht
+ceb	Sebuanisht
+ch	Kamoroisht
+chr	Çerokisht
+chy	Çejenisht
+ckb	Kurdishte qendrore
+cmn	Kinezisht
+cmn-Hans	Kinezisht (i thjeshtuar)
+cmn-Hant	Kinezisht (tradicional)
+co	Korsikisht
+crs	Frëngjishte kreole seselve
+cs	Çekisht
+cs-CZ	Çekisht (Çeki)
+cu	Sllavishte kishtare
+cv	Çuvashisht
+cy	Uellsisht
+da	Danisht
+da-DK	Danisht (Danimarkë)
+dak	Dakotisht
+dar	Darguaisht
+de	Gjermanisht
+de-AT	Gjermanishte austriake
+de-CH	Gjermanishte zvicerane (dialekti i Alpeve)
+de-DE	Gjermanisht (Gjermani)
+doi	Dogrisht
+dsb	Sorbishte e poshtme
+dua	Dualaisht
+dv	Divehisht
+dz	Xhongaisht
+ee	Eveisht
+el	Greqisht
+el-GR	Greqisht (Greqi)
+en	Anglisht
+en-AU	Anglishte australiane
+en-CA	Anglishte kanadeze
+en-GB	Anglishte britanike
+en-HK	Anglisht (RPA i Hong-Kongut)
+en-IE	Anglisht (Irlandë)
+en-IN	Anglisht (Indi)
+en-NZ	Anglisht (Zelandë e Re)
+en-SG	Anglisht (Singapor)
+en-US	Anglishte amerikane
+en-ZA	Anglisht (Afrika e Jugut)
+eo	Esperanto
+es	Spanjisht
+es-419	Spanjishte amerikano-latine
+es-AR	Spanjisht (Argjentinë)
+es-BO	Spanjisht (Bolivi)
+es-CL	Spanjisht (Kili)
+es-CO	Spanjisht (Kolumbi)
+es-CR	Spanjisht (Kosta-Rikë)
+es-CU	Spanjisht (Kubë)
+es-DO	Spanjisht (Republika Dominikane)
+es-EC	Spanjisht (Ekuador)
+es-ES	Spanjishte evropiane
+es-GT	Spanjisht (Guatemalë)
+es-HN	Spanjisht (Honduras)
+es-MX	Spanjishte meksikane
+es-NI	Spanjisht (Nikaragua)
+es-PA	Spanjisht (Panama)
+es-PE	Spanjisht (Peru)
+es-PR	Spanjisht (Porto-Riko)
+es-PY	Spanjisht (Paraguai)
+es-SV	Spanjisht (Salvador)
+es-US	Spanjisht (SHBA)
+es-UY	Spanjisht (Uruguai)
+es-VE	Spanjisht (Venezuelë)
+et	Estonisht
+et-EE	Estonisht (Estoni)
+eu	Baskisht
+eu-ES	Baskisht (Spanjë)
+ewo	Euondoisht
+fa	Persisht
+fa-AF	Darisht
+fa-IR	Persisht (Iran)
+ff	Fulaisht
+fi	Finlandisht
+fi-FI	Finlandisht (Finlandë)
+fil	Filipinisht
+fil-PH	Filipinisht (Filipine)
+fj	Fixhianisht
+fo	Faroisht
+fon	Fonisht
+fr	Frëngjisht
+fr-BE	Frëngjisht (Belgjikë)
+fr-CA	Frëngjishte kanadeze
+fr-CH	Frëngjishte zvicerane
+fr-FR	Frëngjisht (Francë)
+frr	Frisianishte veriore
+fur	Friulianisht
+fy	Frizianishte perëndimore
+ga	Irlandisht
+gaa	Gaisht
+gd	Galishte skoceze
+gez	Gizisht
+gil	Gilbertazisht
+gl	Galicisht
+gl-ES	Galicisht (Spanjë)
+gn	Guaranisht
+gsw	Gjermanishte zvicerane
+gu	Guxharatisht
+gu-IN	Guxharatisht (Indi)
+gv	Manksisht
+gwi	Guiçinisht
+ha	Hausisht
+haw	Havaisht
+he	Hebraisht
+he-IL	Hebraisht (Izrael)
+hi	Indisht
+hi-IN	Indisht (Indi)
+hil	Hiligajnonisht
+hmn	Hmongisht
+hr	Kroatisht
+hr-HR	Kroatisht (Kroaci)
+hsb	Sorbishte e sipërme
+ht	Kreolishte e Haitit
+hu	Hungarisht
+hu-HU	Hungarisht (Hungari)
+hy	Armenisht
+hz	Hereroisht
+ia	Interlingua
+iba	Ibanisht
+id	Indonezisht
+id-ID	Indonezisht (Indonezi)
+ie	Gjuha oksidentale
+ig	Igboisht
+ii	Sishuanisht
+ilo	Ilokoisht
+inh	Ingushisht
+io	Idoisht
+is	Islandisht
+is-IS	Islandisht (Islandë)
+it	Italisht
+it-CH	Italisht (Zvicër)
+it-IT	Italisht (Itali)
+iu	Inuktitutisht
+ja	Japonisht
+ja-JP	Japonisht (Japoni)
+jbo	Lojbanisht
+jv	Javanisht
+ka	Gjeorgjisht
+kab	Kabilisht
+kac	Kaçinisht
+kbd	Kabardianisht
+kea	Kreolishte e Kepit të Gjelbër
+kha	Kasisht
+khk	Mongolisht
+ki	Kikujuisht
+kj	Kuanjamaisht
+kk	Kazakisht
+kl	Kalalisutisht
+km	Kmerisht
+kn	Kanadisht
+kn-IN	Kanadisht (Indi)
+ko	Koreanisht
+ko-KR	Koreanisht (Kore e Jugut)
+kok	Konkanisht
+kpe	Kpeleisht
+kr	Kanurisht
+krc	Karaçaj-balkarisht
+krl	Karelianisht
+kru	Kurukisht
+ks	Kashmirisht
+ksh	Këlnisht
+ku	Kurdisht
+kum	Kumikisht
+kv	Komisht
+kw	Kornisht
+ky	Kirgizisht
+la	Latinisht
+lad	Ladinoisht
+lb	Luksemburgisht
+lez	Lezgianisht
+lg	Gandaisht
+li	Limburgisht
+lij	Ligurisht
+lmo	Lombardisht
+ln	Lingalisht
+lo	Laosisht
+lou	Kreolishte e Luizianës
+lt	Lituanisht
+lt-LT	Lituanisht (Lituani)
+lu	Luba-katangaisht
+lus	Mizoisht
+lv	Letonisht
+lv-LV	Letonisht (Letoni)
+mad	Madurezisht
+mag	Magaisht
+mai	Maitilisht
+mak	Makasarisht
+mas	Masaisht
+mdf	Mokshaisht
+men	Mendisht
+mg	Madagaskarisht
+mh	Marshallisht
+mi	Maorisht
+mic	Mikmakisht
+min	Minangkabauisht
+mk	Maqedonisht
+mk-MK	Maqedonisht (Maqedonia e Veriut)
+ml	Malajalamisht
+ml-IN	Malajalamisht (Indi)
+mn	Mongolisht
+mni	Manipurisht
+moh	Mohokisht
+mos	Mosisht
+mr	Maratisht
+mr-IN	Maratisht (Indi)
+ms	Malajisht
+ms-MY	Malajisht (Malajzi)
+mt	Maltisht
+mul	Gjuhë të shumëfishta
+mus	Krikisht
+mwl	Mirandisht
+my	Birmanisht
+myv	Erzjaisht
+na	Nauruisht
+nap	Napoletanisht
+nb	Norvegjishte letrare
+nb-NO	Norvegjishte letrare (Norvegji)
+nd	Ndebelishte veriore
+nds	Gjermanishte e vendeve të ulëta
+ne	Nepalisht
+new	Neuarisht
+ng	Ndongaisht
+nia	Niasisht
+niu	Niueanisht
+nl	Holandisht
+nl-BE	Flamandisht
+nl-NL	Holandisht (Holandë)
+nn	Norvegjishte nynorsk
+nn-NO	Norvegjishte nynorsk (Norvegji)
+no	Norvegjisht
+no-NO	Norvegjisht (Norvegji)
+nqo	Nkoisht
+nr	Ndebelishte jugore
+nso	Sotoishte veriore
+nv	Navahoisht
+ny	Nianjisht
+oc	Oksitanisht
+om	Oromoisht
+or	Odisht
+os	Osetisht
+pa	Punxhabisht
+pa-IN	Punxhabisht (Indi)
+pag	Pangasinanisht
+pam	Pampangaisht
+pap	Papiamentisht
+pau	Paluanisht
+pcm	Pixhinishte nigeriane
+pl	Polonisht
+pl-PL	Polonisht (Poloni)
+prg	Prusisht
+ps	Pashtoisht
+pt	Portugalisht
+pt-BR	Portugalishte braziliane
+pt-PT	Portugalishte evropiane
+qu	Keçuaisht
+raj	Raxhastanisht
+rap	Rapanuisht
+rar	Rarontonganisht
+rm	Retoromanisht
+rn	Rundisht
+ro	Rumanisht
+ro-MD	Moldavisht
+ro-RO	Rumanisht (Rumani)
+ru	Rusisht
+ru-RU	Rusisht (Rusi)
+rup	Vllahisht
+rw	Kiniaruandisht
+sa	Sanskritisht
+sad	Sandauisht
+sah	Sakaisht
+sat	Santalisht
+sc	Sardenjisht
+scn	Siçilianisht
+sco	Skotisht
+sd	Sindisht
+se	Samishte veriore
+sg	Sangoisht
+shn	Shanisht
+si	Sinhalisht
+sk	Sllovakisht
+sk-SK	Sllovakisht (Sllovaki)
+sl	Sllovenisht
+sl-SI	Sllovenisht (Slloveni)
+sm	Samoanisht
+sma	Samishte jugore
+smj	Samishte lule
+smn	Samishte inari
+sms	Samishte skolti
+sn	Shonisht
+snk	Soninkisht
+so	Somalisht
+sq	Shqip
+sr	Serbisht
+sr-Cyrl	Serbisht (cirilik)
+sr-Latn	Serbisht (latin)
+sr-RS	Serbisht (Serbi)
+srn	Srananisht (sranantongoisht)
+ss	Suatisht
+st	Sotoishte jugore
+su	Sundanisht
+suk	Sukumaisht
+sv	Suedisht
+sv-FI	Suedisht (Finlandë)
+sv-SE	Suedisht (Suedi)
+sw	Suahilisht
+swb	Kamorianisht
+syr	Siriakisht
+szl	Silesisht
+ta	Tamilisht
+ta-IN	Tamilisht (Indi)
+ta-LK	Tamilisht (Sri-Lankë)
+te	Teluguisht
+te-IN	Teluguisht (Indi)
+tem	Timneisht
+tet	Tetumisht
+tg	Taxhikisht
+th	Tajlandisht
+th-TH	Tajlandisht (Tajlandë)
+ti	Tigrinjaisht
+tig	Tigreisht
+tk	Turkmenisht
+tl	Filipinisht
+tlh	Klingonisht
+tli	Tlingitisht
+tn	Cuanaisht
+to	Tonganisht
+tpi	Pisinishte toku
+tr	Turqisht
+tr-TR	Turqisht (Turqi)
+ts	Congaisht
+tt	Tatarisht
+tum	Tumbukaisht
+tvl	Tuvaluisht
+tw	Tuisht
+ty	Tahitisht
+tyv	Tuvinianisht
+udm	Udmurtisht
+ug	Ujgurisht
+uk	Ukrainisht
+uk-UA	Ukrainisht (Ukrainë)
+umb	Umbunduisht
+und	E panjohur
+ur	Urduisht
+ur-IN	Urduisht (Indi)
+ur-PK	Urduisht (Pakistan)
+uz	Uzbekisht
+vai	Vaisht
+ve	Vendaisht
+vec	Venetisht
+vi	Vietnamisht
+vi-VN	Vietnamisht (Vietnam)
+vo	Volapykisht
+wa	Ualunisht
+wal	Ulajtaisht
+war	Uarajisht
+wo	Uolofisht
+wuu	Kinezishte vu
+xal	Kalmikisht
+xh	Xhosaisht
+yi	Jidisht
+yo	Jorubaisht
+yue	Kantonezisht
+yue-Hans	Kantonezisht (i thjeshtuar)
+yue-Hant	Kantonezisht (tradicional)
+yue-HK	Kantonezisht (RPA i Hong-Kongut)
+za	Zhuangisht
+zgh	Tamaziatishte standarde marokene
+zh	Kinezisht
+zh-CN	Kinezisht (Kinë)
+zh-Hans	Kinezishte e thjeshtuar
+zh-Hans-CN	Kinezisht (i thjeshtuar, Kinë)
+zh-Hant	Kinezishte tradicionale
+zh-Hant-HK	Kinezisht (tradicional, RPA i Hong-Kongut)
+zh-Hant-TW	Kinezisht (tradicional, Tajvan)
+zh-HK	Kinezisht (RPA i Hong-Kongut)
+zh-SG	Kinezisht (Singapor)
+zh-TW	Kinezisht (Tajvan)
+zu	Zuluisht
+zun	Zunisht
+zxx	Nuk ka përmbajtje gjuhësore
+zza	Zazaisht

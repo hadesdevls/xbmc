@@ -1,0 +1,435 @@
+aa	Afarera
+ab	Abkhaziera
+ace	Acehnera
+af	Afrikaansa
+ak	Akanera
+am	Amharera
+an	Aragoiera
+ann	Oboloera
+ar	Arabiera
+ar-001	Arabiera moderno estandarra
+ar-AE	Arabiera (Arabiar Emirerri Batuak)
+ar-EG	Arabiera (Egipto)
+ar-LB	Arabiera (Libano)
+ar-MA	Arabiera (Maroko)
+ar-SA	Arabiera (Saudi Arabia)
+ar-SY	Arabiera (Siria)
+arn	Mapudunguna
+arp	Arapahoera
+ars	Najdeko arabiera
+as	Assamera
+ast	Asturiera
+av	Avarera
+awa	Awadhiera
+ay	Aimara
+az	Azerbaijanera
+ba	Baxkirera
+ban	Baliera
+bas	Basaa
+be	Bielorrusiera
+be-BY	Bielorrusiera (Bielorrusia)
+bem	Bembera
+bg	Bulgariera
+bg-BG	Bulgariera (Bulgaria)
+bho	Bhojpurera
+bi	Bislama
+bin	Edoera
+bla	Siksikera
+bm	Bambarera
+bn	Bengalera
+bn-BD	Bengalera (Bangladesh)
+bn-IN	Bengalera (India)
+bo	Tibetera
+br	Bretoiera
+brx	Bodoera
+bs	Bosniera
+bs-BA	Bosniera (Bosnia-Herzegovina)
+bug	Buginera
+ca	Katalana
+ca-ES	Katalana (Espainia)
+ca-valencia	Katalana (Valentziera)
+ce	Txetxenera
+ceb	Cebuanoera
+ch	Txamorroera
+chr	Txerokiera
+chy	Txeieneera
+ckb	Erdialdeko kurduera
+cmn	Txinera
+cmn-Hans	Txinera (sinplifikatua)
+cmn-Hant	Txinera (tradizionala)
+co	Korsikera
+crs	Seychelleetako kreolera
+cs	Txekiera
+cs-CZ	Txekiera (Txekia)
+cu	Elizako eslaviera
+cv	Txuvaxera
+cy	Galesa
+da	Daniera
+da-DK	Daniera (Danimarka)
+dak	Dakotera
+dar	Darginera
+de	Alemana
+de-AT	Austriako alemana
+de-CH	Suitzako aleman garaia
+de-DE	Alemana (Alemania)
+doi	Dogria
+dsb	Behe-sorabiera
+dua	Dualera
+dv	Dhivehia
+dz	Dzongkha
+ee	Eweera
+el	Greziera
+el-GR	Greziera (Grezia)
+en	Ingelesa
+en-AU	Australiako ingelesa
+en-CA	Kanadako ingelesa
+en-GB	Britainia Handiko ingelesa
+en-HK	Ingelesa (Hong Kong Txinako AEB)
+en-IE	Ingelesa (Irlanda)
+en-IN	Ingelesa (India)
+en-NZ	Ingelesa (Zeelanda Berria)
+en-SG	Ingelesa (Singapur)
+en-US	Ingeles amerikarra
+en-ZA	Ingelesa (Hegoafrika)
+eo	Esperantoa
+es	Gaztelania
+es-419	Latinoamerikako gaztelania
+es-AR	Gaztelania (Argentina)
+es-BO	Gaztelania (Bolivia)
+es-CL	Gaztelania (Txile)
+es-CO	Gaztelania (Kolonbia)
+es-CR	Gaztelania (Costa Rica)
+es-CU	Gaztelania (Kuba)
+es-DO	Gaztelania (Dominikar Errepublika)
+es-EC	Gaztelania (Ekuador)
+es-ES	Europako gaztelania
+es-GT	Gaztelania (Guatemala)
+es-HN	Gaztelania (Honduras)
+es-MX	Mexikoko gaztelania
+es-NI	Gaztelania (Nikaragua)
+es-PA	Gaztelania (Panama)
+es-PE	Gaztelania (Peru)
+es-PR	Gaztelania (Puerto Rico)
+es-PY	Gaztelania (Paraguai)
+es-SV	Gaztelania (El Salvador)
+es-US	Gaztelania (Ameriketako Estatu Batuak)
+es-UY	Gaztelania (Uruguai)
+es-VE	Gaztelania (Venezuela)
+et	Estoniera
+et-EE	Estoniera (Estonia)
+eu	Euskara
+eu-ES	Euskara (Espainia)
+ewo	Ewondoa
+fa	Persiera
+fa-AF	Daria
+fa-IR	Persiera (Iran)
+ff	Fula
+fi	Finlandiera
+fi-FI	Finlandiera (Finlandia)
+fil	Filipinera
+fil-PH	Filipinera (Filipinak)
+fj	Fijiera
+fo	Faroera
+fon	Fonera
+fr	Frantsesa
+fr-BE	Frantsesa (Belgika)
+fr-CA	Kanadako frantsesa
+fr-CH	Suitzako frantsesa
+fr-FR	Frantsesa (Frantzia)
+frr	Iparraldeko frisiera
+fur	Friulera
+fy	Mendebaldeko frisiera
+ga	Irlandera
+gaa	Gaera
+gd	Eskoziako gaelikoa
+gez	Ge’eza
+gil	Kiribatiera
+gl	Galiziera
+gl-ES	Galiziera (Espainia)
+gn	Guaraniera
+gsw	Suitzako alemana
+gu	Gujaratera
+gu-IN	Gujaratera (India)
+gv	Manxera
+gwi	Gwich’inera
+ha	Hausa
+haw	Hawaiiera
+he	Hebreera
+he-IL	Hebreera (Israel)
+hi	Hindia
+hi-IN	Hindia (India)
+hil	Hiligaynonera
+hmn	Hmonga
+hr	Kroaziera
+hr-HR	Kroaziera (Kroazia)
+hsb	Goi-sorabiera
+ht	Haitiko kreolera
+hu	Hungariera
+hu-HU	Hungariera (Hungaria)
+hy	Armeniera
+hz	Hereroera
+ia	Interlingua
+iba	Ibanera
+id	Indonesiera
+id-ID	Indonesiera (Indonesia)
+ie	Interlinguea
+ig	Igboera
+ii	Sichuango yiera
+ilo	Ilocanoera
+inh	Ingushera
+io	Idoa
+is	Islandiera
+is-IS	Islandiera (Islandia)
+it	Italiera
+it-CH	Italiera (Suitza)
+it-IT	Italiera (Italia)
+iu	Inuitera
+ja	Japoniera
+ja-JP	Japoniera (Japonia)
+jbo	Lojbana
+jv	Javera
+ka	Georgiera
+kab	Kabiliera
+kac	Jingphoera
+kbd	Kabardiera
+kea	Cabo Verdeko kreolera
+kg	Kikongoa
+kha	Khasiera
+khk	Mongoliera
+ki	Kikuyuera
+kj	Kuanyama
+kk	Kazakhera
+kl	Groenlandiera
+km	Khemerera
+kn	Kannada
+kn-IN	Kannada (India)
+ko	Koreera
+ko-KR	Koreera (Hego Korea)
+kok	Konkanera
+kpe	Kpelleera
+kr	Kanuriera
+krc	Karachayera-balkarera
+krl	Kareliera
+kru	Kurukhera
+ks	Kaxmirera
+ksh	Koloniera
+ku	Kurduera
+kum	Kumykera
+kv	Komiera
+kw	Kornubiera
+ky	Kirgizera
+la	Latina
+lad	Ladinoa
+lb	Luxenburgera
+lez	Lezginera
+lg	Luganda
+li	Limburgera
+lij	Liguriera
+lmo	Lombardiera
+ln	Lingala
+lo	Laosera
+lou	Louisianako kreolera
+lt	Lituaniera
+lt-LT	Lituaniera (Lituania)
+lu	Katangako lubera
+lus	Mizoera
+lv	Letoniera
+lv-LV	Letoniera (Letonia)
+mad	Madurera
+mag	Magadhera
+mai	Maithilia
+mak	Makassarera
+mas	Masaiera
+mdf	Mokxera
+men	Mendeera
+mg	Malgaxea
+mh	Marshallera
+mi	Maoriera
+mic	Mikmakera
+min	Minangkabauera
+mk	Mazedoniera
+mk-MK	Mazedoniera (Ipar Mazedonia)
+ml	Malabarera
+ml-IN	Malabarera (India)
+mn	Mongoliera
+mni	Manipurera
+moh	Mohawkera
+mos	Mossiera
+mr	Marathera
+mr-IN	Marathera (India)
+ms	Malaysiera
+ms-MY	Malaysiera (Malaysia)
+mt	Maltera
+mul	Zenbait hizkuntza
+mus	Muscogeera
+mwl	Mirandesa
+my	Birmaniera
+myv	Erziera
+na	Nauruera
+nap	Napoliera
+nb	Bokmål (norvegiera)
+nb-NO	Bokmål (norvegiera) (Norvegia)
+nd	Iparraldeko ndebeleera
+nds	Behe-alemana
+ne	Nepalera
+new	Newarera
+ng	Ndonga
+nia	Niasera
+niu	Niueera
+nl	Nederlandera
+nl-BE	Flandriera
+nl-NL	Nederlandera (Herbehereak)
+nn	Nynorsk (norvegiera)
+nn-NO	Nynorsk (norvegiera) (Norvegia)
+no	Norvegiera
+no-NO	Norvegiera (Norvegia)
+nqo	N’koera
+nr	Hegoaldeko ndebeleera
+nso	Pediera
+nv	Navajoera
+ny	Chewera
+oc	Okzitaniera
+om	Oromoera
+or	Oriya
+os	Osetiera
+pa	Punjabera
+pa-IN	Punjabera (India)
+pag	Pangasinanera
+pam	Pampangera
+pap	Papiamentoa
+pau	Palauera
+pcm	Nigeriako pidgina
+pl	Poloniera
+pl-PL	Poloniera (Polonia)
+prg	Prusiera
+ps	Paxtunera
+pt	Portugesa
+pt-BR	Brasilgo portugesa
+pt-PT	Europako portugesa
+qu	Kitxua
+raj	Rajastanera
+rap	Rapanuia
+rar	Rarotongera
+rm	Erretorromaniera
+rn	Rundiera
+ro	Errumaniera
+ro-MD	Moldaviera
+ro-RO	Errumaniera (Errumania)
+ru	Errusiera
+ru-RU	Errusiera (Errusia)
+rup	Aromaniera
+rw	Kinyaruanda
+sa	Sanskritoa
+sad	Sandaweera
+sah	Sakhera
+sat	Santalera
+sc	Sardiniera
+scn	Siziliera
+sco	Eskoziera
+sd	Sindhia
+se	Iparraldeko samiera
+sg	Sangoa
+shn	Shanera
+si	Sinhala
+sk	Eslovakiera
+sk-SK	Eslovakiera (Eslovakia)
+sl	Esloveniera
+sl-SI	Esloveniera (Eslovenia)
+sm	Samoera
+sma	Hegoaldeko samiera
+smj	Luleko samiera
+smn	Inariko samiera
+sms	Skolten samiera
+sn	Shonera
+snk	Soninkeera
+so	Somaliera
+sq	Albaniera
+sr	Serbiera
+sr-Cyrl	Serbiera (zirilikoa)
+sr-Latn	Serbiera (latinoa)
+sr-RS	Serbiera (Serbia)
+srn	Sranan tongoa
+ss	Swatiera
+st	Hegoaldeko sothoera
+su	Sundanera
+suk	Sukumera
+sv	Suediera
+sv-FI	Suediera (Finlandia)
+sv-SE	Suediera (Suedia)
+sw	Swahilia
+swb	Komoreera
+syr	Asiriera
+szl	Silesiera
+ta	Tamilera
+ta-IN	Tamilera (India)
+ta-LK	Tamilera (Sri Lanka)
+te	Telugua
+te-IN	Telugua (India)
+tem	Temneera
+tet	Tetuma
+tg	Tajikera
+th	Thailandiera
+th-TH	Thailandiera (Thailandia)
+ti	Tigrinyera
+tig	Tigreera
+tk	Turkmenera
+tl	Tagaloa
+tlh	Klingonera
+tli	Tlingitera
+tn	Tswanera
+to	Tongera
+tpi	Tok pisin
+tr	Turkiera
+tr-TR	Turkiera (Turkia)
+ts	Tsongera
+tt	Tatarera
+tum	Tumbukera
+tvl	Tuvaluera
+tw	Twia
+ty	Tahitiera
+tyv	Tuvera
+udm	Udmurtera
+ug	Uigurrera
+uk	Ukrainera
+uk-UA	Ukrainera (Ukraina)
+umb	Umbundua
+und	Hizkuntza ezezaguna
+ur	Urdua
+ur-IN	Urdua (India)
+ur-PK	Urdua (Pakistan)
+uz	Uzbekera
+vai	Vaiera
+ve	Vendera
+vec	Veneziera
+vi	Vietnamera
+vi-VN	Vietnamera (Vietnam)
+vo	Volapük
+wa	Valoniera
+wal	Wolayttera
+war	Warayera
+wo	Wolofera
+wuu	Wu txinera
+xal	Kalmykera
+xh	Xhosera
+yi	Yiddisha
+yo	Jorubera
+yue	Kantonera
+yue-Hans	Kantonera (sinplifikatua)
+yue-Hant	Kantonera (tradizionala)
+yue-HK	Kantonera (Hong Kong Txinako AEB)
+za	Zhuangera
+zgh	Amazigera estandarra
+zh	Txinera
+zh-CN	Txinera (Txina)
+zh-Hans	Txinera sinplifikatua
+zh-Hans-CN	Txinera (sinplifikatua, Txina)
+zh-Hant	Txinera tradizionala
+zh-Hant-HK	Txinera (tradizionala, Hong Kong Txinako AEB)
+zh-Hant-TW	Txinera (tradizionala, Taiwan)
+zh-HK	Txinera (Hong Kong Txinako AEB)
+zh-SG	Txinera (Singapur)
+zh-TW	Txinera (Taiwan)
+zu	Zuluera
+zun	Zuñiera
+zxx	Ez dago eduki linguistikorik
+zza	Zazera

@@ -1,0 +1,486 @@
+aa	Afar
+ab	Abkażjan
+ace	Aċiniż
+ae	Avestan
+af	Afrikans
+ak	Akan
+akk	Akkadjen
+am	Amhariku
+an	Aragoniż
+ang	Ingliż Antik
+ar	Għarbi
+ar-001	Għarbi Standard Modern
+ar-AE	Għarbi (l-Emirati Għarab Magħquda)
+ar-EG	Għarbi (l-Eġittu)
+ar-LB	Għarbi (il-Libanu)
+ar-MA	Għarbi (il-Marokk)
+ar-SA	Għarbi (l-Arabja Sawdija)
+ar-SY	Għarbi (is-Sirja)
+arc	Aramajk
+arn	Mapuche
+arp	Arapaho
+as	Assamiż
+ast	Asturian
+av	Avarik
+awa	Awadhi
+ay	Aymara
+az	Ażerbajġani
+ba	Bashkir
+ban	Baliniż
+bas	Basa
+be	Belarussu
+be-BY	Belarussu (il-Belarussja)
+bem	Bemba
+bg	Bulgaru
+bg-BG	Bulgaru (il-Bulgarija)
+bho	Bhojpuri
+bi	Bislama
+bik	Bikol
+bin	Bini
+bla	Siksika
+bm	Bambara
+bn	Bengali
+bn-BD	Bengali (il-Bangladesh)
+bn-IN	Bengali (l-Indja)
+bo	Tibetjan
+br	Breton
+brx	Bodo
+bs	Bożnijaku
+bs-BA	Bożnijaku (il-Bożnija-Ħerzegovina)
+bua	Burjat
+bug	Buginese
+ca	Katalan
+ca-ES	Katalan (Spanja)
+ce	Chechen
+ceb	Cebuano
+ch	Chamorro
+chr	Cherokee
+chy	Cheyenne
+ckb	Kurd Ċentrali
+cmn	Ċiniż
+cmn-Hans	Ċiniż (Simplifikat)
+cmn-Hant	Ċiniż (Tradizzjonali)
+co	Korsiku
+cop	Koptiku
+cr	Cree
+crs	Franċiż tas-Seselwa Creole
+cs	Ċek
+cs-CZ	Ċek (ir-Repubblika Ċeka)
+csb	Kashubian
+cu	Slaviku tal-Knisja
+cv	Chuvash
+cy	Welsh
+da	Daniż
+da-DK	Daniż (id-Danimarka)
+dak	Dakota
+dar	Dargwa
+de	Ġermaniż
+de-AT	Ġermaniż Awstrijak
+de-CH	Ġermaniż Żvizzeru
+de-DE	Ġermaniż (il-Ġermanja)
+den	Slav
+doi	Dogri
+dsb	Sorbjan Komuni
+dua	Dwala
+dum	Olandiż Medjevali
+dv	Divehi
+dyu	Dyula
+dz	Dzongkha
+ee	Ewe
+egy	Eġizzjan (Antik)
+el	Grieg
+el-GR	Grieg (il-Greċja)
+en	Ingliż
+en-AU	Ingliż Awstraljan
+en-CA	Ingliż Kanadiż
+en-GB	Ingliż Brittaniku
+en-HK	Ingliż (ir-Reġjun Amministrattiv Speċjali ta’ Hong Kong tar-Repubblika tal-Poplu taċ-Ċina)
+en-IE	Ingliż (l-Irlanda)
+en-IN	Ingliż (l-Indja)
+en-NZ	Ingliż (New Zealand)
+en-SG	Ingliż (Singapore)
+en-US	Ingliż Amerikan
+en-ZA	Ingliż (l-Afrika t’Isfel)
+enm	Ingliż Medjevali
+eo	Esperanto
+es	Spanjol
+es-419	Spanjol Latin Amerikan
+es-AR	Spanjol (l-Arġentina)
+es-BO	Spanjol (il-Bolivja)
+es-CL	Spanjol (iċ-Ċili)
+es-CO	Spanjol (il-Kolombja)
+es-CR	Spanjol (il-Costa Rica)
+es-CU	Spanjol (Kuba)
+es-DO	Spanjol (ir-Repubblika Dominicana)
+es-EC	Spanjol (l-Ekwador)
+es-ES	Spanjol Ewropew
+es-GT	Spanjol (il-Gwatemala)
+es-HN	Spanjol (il-Honduras)
+es-MX	Spanjol tal-Messiku
+es-NI	Spanjol (in-Nikaragwa)
+es-PA	Spanjol (il-Panama)
+es-PE	Spanjol (il-Perù)
+es-PR	Spanjol (Puerto Rico)
+es-PY	Spanjol (il-Paragwaj)
+es-SV	Spanjol (El Salvador)
+es-US	Spanjol (l-Istati Uniti)
+es-UY	Spanjol (l-Urugwaj)
+es-VE	Spanjol (il-Venezwela)
+et	Estonjan
+et-EE	Estonjan (l-Estonja)
+eu	Bask
+eu-ES	Bask (Spanja)
+ewo	Ewondo
+fa	Persjan
+fa-AF	Persjan (l-Afganistan)
+fa-IR	Persjan (l-Iran)
+ff	Fulah
+fi	Finlandiż
+fi-FI	Finlandiż (il-Finlandja)
+fil	Filippin
+fil-PH	Filippin (il-Filippini)
+fj	Fiġjan
+fo	Faroese
+fr	Franċiż
+fr-BE	Franċiż (il-Belġju)
+fr-CA	Franċiż Kanadiż
+fr-CH	Franċiż Żvizzeru
+fr-FR	Franċiż (Franza)
+frm	Franċiż Medjevali
+fro	Franċiż Antik
+fur	Frijuljan
+fy	Frisian tal-Punent
+ga	Irlandiż
+gaa	Ga
+gd	Galliku Skoċċiż
+gez	Geez
+gil	Gilbertjan
+gl	Galiċjan
+gl-ES	Galiċjan (Spanja)
+gn	Guarani
+goh	Ġermaniż Antik, Pulit
+got	Gotiku
+grb	Grebo
+grc	Grieg, Antik
+gsw	Ġermaniż tal-Iżvizzera
+gu	Gujarati
+gu-IN	Gujarati (l-Indja)
+gv	Manx
+gwi	Gwiċin
+ha	Hausa
+haw	Ħawajjan
+he	Ebrajk
+he-IL	Ebrajk (Iżrael)
+hi	Hindi
+hi-IN	Hindi (l-Indja)
+hil	Hiligaynon
+hit	Hittite
+hmn	Hmong
+ho	Hiri Motu
+hr	Kroat
+hr-HR	Kroat (il-Kroazja)
+hsb	Sorbjan ta’ Fuq
+ht	Creole ta’ Haiti
+hu	Ungeriż
+hu-HU	Ungeriż (l-Ungerija)
+hy	Armen
+hz	Herero
+ia	Interlingua
+iba	Iban
+id	Indoneżjan
+id-ID	Indoneżjan (l-Indoneżja)
+ie	Interlingue
+ig	Igbo
+ii	Sichuan Yi
+ik	Inupjak
+ilo	Iloko
+inh	Ingush
+io	Ido
+is	Iżlandiż
+is-IS	Iżlandiż (l-Iżlanda)
+it	Taljan
+it-CH	Taljan (l-Iżvizzera)
+it-IT	Taljan (l-Italja)
+iu	Inuktitut
+ja	Ġappuniż
+ja-JP	Ġappuniż (il-Ġappun)
+jbo	Lojban
+jpr	Lhudi-Persjan
+jrb	Lhudi-Għarbi
+jv	Ġavaniż
+ka	Ġorġjan
+kab	Kabuljan
+kac	Kachin
+kaw	Kawi
+kbd	Kabardian
+kea	Cape Verdjan
+kg	Kongo
+kha	Khasi
+khk	Mongoljan
+ki	Kikuju
+kj	Kuanyama
+kk	Każak
+kl	Kalallisut
+km	Khmer
+kn	Kannada
+kn-IN	Kannada (l-Indja)
+ko	Korean
+ko-KR	Korean (il-Korea t’Isfel)
+kok	Konkani
+kos	Kosrejan
+kpe	Kpelle
+kr	Kanuri
+krc	Karachay-Balkar
+krl	Kareljan
+kru	Kurux
+ks	Kashmiri
+ksh	Kolonjan
+ku	Kurd
+kum	Kumyk
+kut	Kutenaj
+kv	Komi
+kw	Korniku
+ky	Kirgiż
+la	Latin
+lad	Ladino
+lb	Lussemburgiż
+lez	Leżgjan
+lg	Ganda
+li	Limburgish
+ln	Lingaljan
+lo	Laosjan
+lt	Litwan
+lt-LT	Litwan (il-Litwanja)
+lu	Luba-Katanga
+lus	Mizo
+lv	Latvjan
+lv-LV	Latvjan (il-Latvja)
+mad	Maduriż
+mag	Magahi
+mai	Maithili
+mak	Makasar
+man	Mandingo
+mas	Masai
+mdf	Moksha
+men	Mende
+mg	Malagasy
+mga	Irlandiż Medjevali
+mh	Marshalljaniż
+mi	Maori
+mic	Micmac
+min	Minangkabau
+mk	Maċedonjan
+mk-MK	Maċedonjan (il-Maċedonja ta’ Fuq)
+ml	Malayalam
+ml-IN	Malayalam (l-Indja)
+mn	Mongoljan
+mnc	Manchu
+mni	Manipuri
+moh	Mohawk
+mos	Mossi
+mr	Marathi
+mr-IN	Marathi (l-Indja)
+ms	Malay
+ms-MY	Malay (il-Malasja)
+mt	Malti
+mul	Lingwi Diversi
+mus	Kriek
+mwl	Mirandiż
+my	Burmiż
+myv	Erzya
+na	Naurujan
+nap	Naplitan
+nb	Bokmal Norveġiż
+nb-NO	Bokmal Norveġiż (in-Norveġja)
+nd	Ndebeli tat-Tramuntana
+nds	Ġermaniż Komuni
+ne	Nepaliż
+new	Newari
+ng	Ndonga
+nia	Nijas
+niu	Niuean
+nl	Olandiż
+nl-BE	Fjamming
+nl-NL	Olandiż (in-Netherlands)
+nn	Ninorsk Norveġiż
+nn-NO	Ninorsk Norveġiż (in-Norveġja)
+no	Norveġiż
+no-NO	Norveġiż (in-Norveġja)
+non	Nors Antik
+nqo	N’Ko
+nr	Ndebele tan-Nofsinhar
+nso	Soto tat-Tramuntana
+nv	Navajo
+nwc	Newari Klassiku
+ny	Nyanja
+nym	Njamweżi
+oc	Oċċitan
+oj	Oġibwa
+om	Oromo
+or	Odia
+os	Ossettiku
+osa	Osaġjan
+ota	Tork Ottoman
+pa	Punjabi
+pa-IN	Punjabi (l-Indja)
+pag	Pangasinjan
+pal	Pahlavi
+pam	Pampanga
+pap	Papiamento
+pau	Palawjan
+pcm	Pidgin Niġerjan
+peo	Persjan Antik
+phn	Feniċju
+pi	Pali
+pl	Pollakk
+pl-PL	Pollakk (il-Polonja)
+pon	Ponpejan
+prg	Prussu
+pro	Provenzal Antik
+ps	Pashto
+pt	Portugiż
+pt-BR	Portugiż tal-Brażil
+pt-PT	Portugiż Ewropew
+qu	Quechua
+raj	Raġastani
+rap	Rapanwi
+rar	Rarotongani
+rm	Romanz
+rn	Rundi
+ro	Rumen
+ro-MD	Moldovan
+ro-RO	Rumen (ir-Rumanija)
+rom	Romanesk
+ru	Russu
+ru-RU	Russu (ir-Russja)
+rup	Aromanjan
+rw	Kinjarwanda
+sa	Sanskrit
+sad	Sandawe
+sah	Sakha
+sam	Samaritan Aramajk
+sas	Sasak
+sat	Santali
+sc	Sardinjan
+scn	Sqalli
+sco	Skoċċiż
+sd	Sindhi
+se	Sami tat-Tramuntana
+sg	Sango
+sga	Irlandiż Antik
+shn	Shan
+si	Sinhala
+sid	Sidamo
+sk	Slovakk
+sk-SK	Slovakk (is-Slovakkja)
+sl	Sloven
+sl-SI	Sloven (is-Slovenja)
+sm	Samoan
+sma	Sami tan-Nofsinhar
+smj	Lule Sami
+smn	Inari Sami
+sms	Skolt Sami
+sn	Shona
+snk	Soninke
+so	Somali
+sog	Sogdien
+sq	Albaniż
+sr	Serb
+sr-Cyrl	Serb (Ċirilliku)
+sr-Latn	Serb (Latin)
+sr-RS	Serb (is-Serbja)
+srn	Sranan Tongo
+srr	Serer
+ss	Swati
+st	Soto tan-Nofsinhar
+su	Sundaniż
+suk	Sukuma
+sus	Susu
+sux	Sumerjan
+sv	Żvediż
+sv-FI	Żvediż (il-Finlandja)
+sv-SE	Żvediż (l-Iżvezja)
+sw	Swahili
+swb	Komorjan
+syr	Sirjan
+ta	Tamil
+ta-IN	Tamil (l-Indja)
+ta-LK	Tamil (is-Sri Lanka)
+te	Telugu
+te-IN	Telugu (l-Indja)
+tem	Timne
+ter	Tereno
+tet	Tetum
+tg	Taġik
+th	Tajlandiż
+th-TH	Tajlandiż (it-Tajlandja)
+ti	Tigrinya
+tig	Tigre
+tk	Turkmeni
+tkl	Tokelau
+tl	Tagalog
+tlh	Klingon
+tli	Tlingit
+tmh	Tamashek
+tn	Tswana
+to	Tongan
+tog	Nyasa Tonga
+tpi	Tok Pisin
+tr	Tork
+tr-TR	Tork (it-Turkija)
+ts	Tsonga
+tsi	Tsimshian
+tt	Tatar
+tum	Tumbuka
+tvl	Tuvalu
+tw	Twi
+ty	Taħitjan
+tyv	Tuvinjan
+udm	Udmurt
+ug	Uyghur
+uga	Ugaritiku
+uk	Ukren
+uk-UA	Ukren (l-Ukrajna)
+umb	Umbundu
+und	Lingwa Mhix Magħrufa
+ur	Urdu
+ur-IN	Urdu (l-Indja)
+ur-PK	Urdu (il-Pakistan)
+uz	Uzbek
+ve	Venda
+vi	Vjetnamiż
+vi-VN	Vjetnamiż (il-Vjetnam)
+vo	Volapuk
+vot	Votik
+wa	Walloon
+wal	Walamo
+war	Waray
+was	Washo
+wo	Wolof
+xal	Kalmyk
+xh	Xhosa
+yap	Yapese
+yi	Yiddish
+yo	Yoruba
+yue	Kantoniż
+yue-Hans	Kantoniż (Simplifikat)
+yue-Hant	Kantoniż (Tradizzjonali)
+yue-HK	Kantoniż (ir-Reġjun Amministrattiv Speċjali ta’ Hong Kong tar-Repubblika tal-Poplu taċ-Ċina)
+za	Zhuang
+zap	Zapotec
+zen	Zenaga
+zgh	Tamazight Standard tal-Marokk
+zh	Ċiniż
+zh-CN	Ċiniż (iċ-Ċina)
+zh-Hans	Ċiniż Simplifikat
+zh-Hans-CN	Ċiniż (Simplifikat, iċ-Ċina)
+zh-Hant	Ċiniż Tradizzjonali
+zh-Hant-HK	Ċiniż (Tradizzjonali, ir-Reġjun Amministrattiv Speċjali ta’ Hong Kong tar-Repubblika tal-Poplu taċ-Ċina)
+zh-Hant-TW	Ċiniż (Tradizzjonali, it-Tajwan)
+zh-HK	Ċiniż (ir-Reġjun Amministrattiv Speċjali ta’ Hong Kong tar-Repubblika tal-Poplu taċ-Ċina)
+zh-SG	Ċiniż (Singapore)
+zh-TW	Ċiniż (it-Tajwan)
+zu	Zulu
+zun	Zuni
+zxx	Bla kontenut lingwistiku
+zza	Zaza

@@ -1,0 +1,442 @@
+aa	Afar
+ab	Abkhazia
+ace	Aceh
+ae	Avestan
+af	Afrikaans
+ak	Akan
+am	Amharic
+an	Aragon
+ann	Obolo
+ar	Arab
+ar-001	Arab Standard Moden
+ar-AE	Arab (Emiriah Arab Bersatu)
+ar-EG	Arab (Mesir)
+ar-LB	Arab (Lubnan)
+ar-MA	Arab (Maghribi)
+ar-SA	Arab (Arab Saudi)
+ar-SY	Arab (Syria)
+arn	Mapuche
+arp	Arapaho
+ars	Arab Najdi
+arz	Arab Mesir
+as	Assam
+ast	Asturia
+av	Avaric
+awa	Awadhi
+ay	Aymara
+az	Azerbaijan
+ba	Bashkir
+ban	Bali
+bas	Basaa
+be	Belarus
+be-BY	Belarus (Belarus)
+bem	Bemba
+bg	Bulgaria
+bg-BG	Bulgaria (Bulgaria)
+bho	Bhojpuri
+bi	Bislama
+bin	Bini
+bla	Siksika
+bm	Bambara
+bn	Benggali
+bn-BD	Benggali (Bangladesh)
+bn-IN	Benggali (India)
+bo	Tibet
+br	Breton
+brx	Bodo
+bs	Bosnia
+bs-BA	Bosnia (Bosnia dan Herzegovina)
+bua	Buriat
+bug	Bugis
+ca	Catalonia
+ca-ES	Catalonia (Sepanyol)
+ca-valencia	Catalonia (Valencia)
+ce	Chechen
+ceb	Cebuano
+ch	Chamorro
+chr	Cherokee
+chy	Cheyenne
+ckb	Kurdi Tengah
+cmn	Cina
+cmn-Hans	Cina (Ringkas)
+cmn-Hant	Cina (Tradisional)
+co	Corsica
+cop	Coptic
+crs	Perancis Seselwa Creole
+cs	Czech
+cs-CZ	Czech (Czechia)
+cu	Slavik Gereja
+cv	Chuvash
+cy	Wales
+da	Denmark
+da-DK	Denmark (Denmark)
+dak	Dakota
+dar	Dargwa
+de	Jerman
+de-AT	Jerman Austria
+de-CH	Jerman Halus Switzerland
+de-DE	Jerman (Jerman)
+doi	Dogri
+dsb	Sorbian Rendah
+dua	Duala
+dv	Divehi
+dz	Dzongkha
+ee	Ewe
+el	Greek
+el-GR	Greek (Greece)
+en	Inggeris
+en-AU	Inggeris Australia
+en-CA	Inggeris Kanada
+en-GB	Inggeris British
+en-HK	Inggeris (Hong Kong SAR China)
+en-IE	Inggeris (Ireland)
+en-IN	Inggeris (India)
+en-NZ	Inggeris (New Zealand)
+en-SG	Inggeris (Singapura)
+en-US	Inggeris AS
+en-ZA	Inggeris (Afrika Selatan)
+eo	Esperanto
+es	Sepanyol
+es-419	Sepanyol Amerika Latin
+es-AR	Sepanyol (Argentina)
+es-BO	Sepanyol (Bolivia)
+es-CL	Sepanyol (Chile)
+es-CO	Sepanyol (Colombia)
+es-CR	Sepanyol (Costa Rica)
+es-CU	Sepanyol (Cuba)
+es-DO	Sepanyol (Republik Dominica)
+es-EC	Sepanyol (Ecuador)
+es-ES	Sepanyol Eropah
+es-GT	Sepanyol (Guatemala)
+es-HN	Sepanyol (Honduras)
+es-MX	Sepanyol Mexico
+es-NI	Sepanyol (Nicaragua)
+es-PA	Sepanyol (Panama)
+es-PE	Sepanyol (Peru)
+es-PR	Sepanyol (Puerto Rico)
+es-PY	Sepanyol (Paraguay)
+es-SV	Sepanyol (El Salvador)
+es-US	Sepanyol (Amerika Syarikat)
+es-UY	Sepanyol (Uruguay)
+es-VE	Sepanyol (Venezuela)
+et	Estonia
+et-EE	Estonia (Estonia)
+eu	Basque
+eu-ES	Basque (Sepanyol)
+ewo	Ewondo
+fa	Parsi
+fa-AF	Dari
+fa-IR	Parsi (Iran)
+ff	Fulah
+fi	Finland
+fi-FI	Finland (Finland)
+fil	Filipina
+fil-PH	Filipina (Filipina)
+fj	Fiji
+fo	Faroe
+fr	Perancis
+fr-BE	Perancis (Belgium)
+fr-CA	Perancis Kanada
+fr-CH	Perancis Switzerland
+fr-FR	Perancis (Perancis)
+frr	Frisian Utara
+fur	Friulian
+fy	Frisian Barat
+ga	Ireland
+gaa	Ga
+gan	Cina Gan
+gd	Scots Gaelic
+gez	Geez
+gil	Kiribati
+gl	Galicia
+gl-ES	Galicia (Sepanyol)
+gn	Guarani
+grc	Greek Purba
+gsw	Jerman Switzerland
+gu	Gujarat
+gu-IN	Gujarat (India)
+gv	Manx
+gwi	Gwichʼin
+ha	Hausa
+hak	Cina Hakka
+haw	Hawaii
+he	Ibrani
+he-IL	Ibrani (Israel)
+hi	Hindi
+hi-IN	Hindi (India)
+hil	Hiligaynon
+hmn	Hmong
+hr	Croatia
+hr-HR	Croatia (Croatia)
+hsb	Sorbian Atas
+hsn	Cina Xiang
+ht	Kreol Haiti
+hu	Hungary
+hu-HU	Hungary (Hungary)
+hy	Armenia
+hz	Herero
+ia	Interlingua
+iba	Iban
+id	Indonesia
+id-ID	Indonesia (Indonesia)
+ie	Interlingue
+ig	Igbo
+ii	Sichuan Yi
+ilo	Iloko
+inh	Ingush
+io	Ido
+is	Iceland
+is-IS	Iceland (Iceland)
+it	Itali
+it-CH	Itali (Switzerland)
+it-IT	Itali (Itali)
+iu	Inuktitut
+ja	Jepun
+ja-JP	Jepun (Jepun)
+jbo	Lojban
+jv	Jawa
+ka	Georgia
+kab	Kabyle
+kac	Kachin
+kbd	Kabardia
+kea	Kabuverdianu
+kg	Kongo
+kha	Khasi
+khk	Mongolia
+ki	Kikuya
+kj	Kuanyama
+kk	Kazakhstan
+kl	Kalaallisut
+km	Khmer
+kn	Kannada
+kn-IN	Kannada (India)
+ko	Korea
+ko-KR	Korea (Korea Selatan)
+kok	Konkani
+kpe	Kpelle
+kr	Kanuri
+krc	Karachay-Balkar
+krl	Karelian
+kru	Kurukh
+ks	Kashmir
+ksh	Colognian
+ku	Kurdish
+kum	Kumyk
+kv	Komi
+kw	Cornish
+ky	Kirghiz
+la	Latin
+lad	Ladino
+lb	Luxembourg
+lez	Lezghian
+lg	Ganda
+li	Limburgish
+lij	Liguria
+lmo	Lombard
+ln	Lingala
+lo	Laos
+lou	Kreol Louisiana
+lt	Lithuania
+lt-LT	Lithuania (Lithuania)
+lu	Luba-Katanga
+lus	Mizo
+lv	Latvia
+lv-LV	Latvia (Latvia)
+mad	Madura
+mag	Magahi
+mai	Maithili
+mak	Makasar
+mas	Masai
+mdf	Moksha
+men	Mende
+mg	Malagasy
+mh	Marshall
+mi	Maori
+mic	Micmac
+min	Minangkabau
+mk	Macedonia
+mk-MK	Macedonia (Macedonia Utara)
+ml	Malayalam
+ml-IN	Malayalam (India)
+mn	Mongolia
+mni	Manipuri
+moh	Mohawk
+mos	Mossi
+mr	Marathi
+mr-IN	Marathi (India)
+ms	Melayu
+ms-MY	Melayu (Malaysia)
+mt	Malta
+mul	Pelbagai Bahasa
+mus	Creek
+mwl	Mirandese
+my	Burma
+myv	Erzya
+na	Nauru
+nan	Cina Min Nan
+nap	Neapolitan
+nb	Bokmal Norway
+nb-NO	Bokmal Norway (Norway)
+nd	Ndebele Utara
+nds	Jerman Rendah
+ne	Nepal
+new	Newari
+ng	Ndonga
+nia	Nias
+nl	Belanda
+nl-BE	Flemish
+nl-NL	Belanda (Belanda)
+nn	Nynorsk Norway
+nn-NO	Nynorsk Norway (Norway)
+no	Norway
+no-NO	Norway (Norway)
+nqo	N’ko
+nr	Ndebele Selatan
+nso	Sotho Utara
+nv	Navajo
+ny	Nyanja
+oc	Occitania
+om	Oromo
+or	Odia
+os	Ossete
+osa	Osage
+pa	Punjabi
+pa-IN	Punjabi (India)
+pag	Pangasinan
+pam	Pampanga
+pap	Papiamento
+pau	Palauan
+pcm	Nigerian Pidgin
+pl	Poland
+pl-PL	Poland (Poland)
+prg	Prusia
+ps	Pashto
+pt	Portugis
+pt-BR	Portugis Brazil
+pt-PT	Portugis Eropah
+qu	Quechua
+raj	Rajasthani
+rap	Rapanui
+rar	Rarotonga
+rm	Romansh
+rn	Rundi
+ro	Romania
+ro-MD	Moldavia
+ro-RO	Romania (Romania)
+ru	Rusia
+ru-RU	Rusia (Rusia)
+rup	Aromanian
+rw	Kinyarwanda
+sa	Sanskrit
+sad	Sandawe
+sah	Sakha
+sat	Santali
+sc	Sardinia
+scn	Sicili
+sco	Scots
+sd	Sindhi
+se	Sami Utara
+sg	Sango
+shn	Shan
+si	Sinhala
+sk	Slovak
+sk-SK	Slovak (Slovakia)
+sl	Slovenia
+sl-SI	Slovenia (Slovenia)
+sm	Samoa
+sma	Sami Selatan
+smj	Lule Sami
+smn	Inari Sami
+sms	Skolt Sami
+sn	Shona
+snk	Soninke
+so	Somali
+sq	Albania
+sr	Serbia
+sr-Cyrl	Serbia (Cyril)
+sr-Latn	Serbia (Latin)
+sr-RS	Serbia (Serbia)
+srn	Sranan Tongo
+ss	Swati
+st	Sotho Selatan
+su	Sunda
+suk	Sukuma
+sv	Sweden
+sv-FI	Sweden (Finland)
+sv-SE	Sweden (Sweden)
+sw	Swahili
+swb	Comoria
+syr	Syriac
+szl	Silesia
+ta	Tamil
+ta-IN	Tamil (India)
+ta-LK	Tamil (Sri Lanka)
+te	Telugu
+te-IN	Telugu (India)
+tem	Timne
+tet	Tetum
+tg	Tajik
+th	Thai
+th-TH	Thai (Thailand)
+ti	Tigrinya
+tig	Tigre
+tk	Turkmen
+tl	Filipina
+tlh	Klingon
+tli	Tlingit
+tn	Tswana
+to	Tonga
+tpi	Tok Pisin
+tr	Turki
+tr-TR	Turki (Turkiye)
+ts	Tsonga
+tt	Tatar
+tum	Tumbuka
+tvl	Tuvalu
+tw	Twi
+ty	Tahiti
+tyv	Tuvinian
+udm	Udmurt
+ug	Uyghur
+uk	Ukraine
+uk-UA	Ukraine (Ukraine)
+umb	Umbundu
+und	Bahasa Tidak Diketahui
+ur	Urdu
+ur-IN	Urdu (India)
+ur-PK	Urdu (Pakistan)
+uz	Uzbekistan
+ve	Venda
+vec	Venetia
+vi	Vietnam
+vi-VN	Vietnam (Vietnam)
+vo	Volapük
+wa	Walloon
+wal	Wolaytta
+war	Waray
+wo	Wolof
+wuu	Cina Wu
+xal	Kalmyk
+xh	Xhosa
+yi	Yiddish
+yo	Yoruba
+yue	Kantonis
+yue-Hans	Kantonis (Ringkas)
+yue-Hant	Kantonis (Tradisional)
+yue-HK	Kantonis (Hong Kong SAR China)
+za	Zhuang
+zgh	Tamazight Maghribi Standard
+zh	Cina
+zh-CN	Cina (China)
+zh-Hans	Cina Ringkas
+zh-Hans-CN	Cina (Ringkas, China)
+zh-Hant	Cina Tradisional
+zh-Hant-HK	Cina (Tradisional, Hong Kong SAR China)
+zh-Hant-TW	Cina (Tradisional, Taiwan)
+zh-HK	Cina (Hong Kong SAR China)
+zh-SG	Cina (Singapura)
+zh-TW	Cina (Taiwan)
+zu	Zulu
+zun	Zuni
+zxx	Tiada kandungan linguistik
+zza	Zaza

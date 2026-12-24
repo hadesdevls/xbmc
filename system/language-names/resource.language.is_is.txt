@@ -1,0 +1,499 @@
+aa	Afár
+ab	Abkasíska
+ace	Akkíska
+ae	Avestíska
+af	Afríkanska
+ak	Akan
+akk	Akkadíska
+am	Amharíska
+an	Aragonska
+ang	Fornenska
+ann	Obolo
+ar	Arabíska
+ar-001	Stöðluð nútímaarabíska
+ar-AE	Arabíska (Sameinuðu arabísku furstadæmin)
+ar-EG	Arabíska (Egyptaland)
+ar-LB	Arabíska (Líbanon)
+ar-MA	Arabíska (Marokkó)
+ar-SA	Arabíska (Sádi-Arabía)
+ar-SY	Arabíska (Sýrland)
+arc	Arameíska
+arn	Mapuche
+arp	Arapahó
+ars	Najdi-arabíska
+as	Assamska
+ast	Astúríska
+av	Avaríska
+awa	Avadí
+ay	Aímara
+az	Aserska
+ba	Baskír
+ban	Balíska
+bas	Basa
+be	Hvítrússneska
+be-BY	Hvítrússneska (Hvíta-Rússland)
+bem	Bemba
+bg	Búlgarska
+bg-BG	Búlgarska (Búlgaría)
+bho	Bojpúrí
+bi	Bíslama
+bik	Bíkol
+bin	Bíní
+bla	Siksika
+bm	Bambara
+bn	Bengalska
+bn-BD	Bengalska (Bangladess)
+bn-IN	Bengalska (Indland)
+bo	Tíbeska
+br	Bretónska
+brx	Bódó
+bs	Bosníska
+bs-BA	Bosníska (Bosnía og Hersegóvína)
+bua	Búríat
+bug	Búgíska
+ca	Katalónska
+ca-ES	Katalónska (Spánn)
+ce	Tsjetsjenska
+ceb	Kebúanó
+ch	Kamorró
+chr	Cherokee-mál
+chy	Sjeyen
+ckb	Miðkúrdíska
+cmn	Kínverska
+cmn-Hans	Kínverska (einfaldað)
+cmn-Hant	Kínverska (hefðbundið)
+co	Korsíska
+cop	Koptíska
+cr	Krí
+crs	Seychelles-kreólska
+cs	Tékkneska
+cs-CZ	Tékkneska (Tékkland)
+csb	Kasúbíska
+cu	Kirkjuslavneska
+cv	Sjúvas
+cy	Velska
+da	Danska
+da-DK	Danska (Danmörk)
+dak	Dakóta
+dar	Dargva
+de	Þýska
+de-AT	Austurrísk þýska
+de-CH	Svissnesk háþýska
+de-DE	Þýska (Þýskaland)
+den	Slavneska
+doi	Dogrí
+dsb	Lágsorbneska
+dua	Dúala
+dum	Miðhollenska
+dv	Dívehí
+dyu	Djúla
+dz	Dsongka
+ee	Ewe
+egy	Fornegypska
+el	Gríska
+el-GR	Gríska (Grikkland)
+en	Enska
+en-AU	Áströlsk enska
+en-CA	Kanadísk enska
+en-GB	Bresk enska
+en-HK	Enska (sérstjórnarsvæðið Hong Kong)
+en-IE	Enska (Írland)
+en-IN	Enska (Indland)
+en-NZ	Enska (Nýja-Sjáland)
+en-SG	Enska (Singapúr)
+en-US	Bandarísk enska
+en-ZA	Enska (Suður-Afríka)
+enm	Miðenska
+eo	Esperantó
+es	Spænska
+es-419	Rómönsk-amerísk spænska
+es-AR	Spænska (Argentína)
+es-BO	Spænska (Bólivía)
+es-CL	Spænska (Síle)
+es-CO	Spænska (Kólumbía)
+es-CR	Spænska (Kostaríka)
+es-CU	Spænska (Kúba)
+es-DO	Spænska (Dóminíska lýðveldið)
+es-EC	Spænska (Ekvador)
+es-ES	Evrópsk spænska
+es-GT	Spænska (Gvatemala)
+es-HN	Spænska (Hondúras)
+es-MX	Mexíkósk spænska
+es-NI	Spænska (Níkaragva)
+es-PA	Spænska (Panama)
+es-PE	Spænska (Perú)
+es-PR	Spænska (Púertó Ríkó)
+es-PY	Spænska (Paragvæ)
+es-SV	Spænska (El Salvador)
+es-US	Spænska (Bandaríkin)
+es-UY	Spænska (Úrúgvæ)
+es-VE	Spænska (Venesúela)
+et	Eistneska
+et-EE	Eistneska (Eistland)
+eu	Baskneska
+eu-ES	Baskneska (Spánn)
+ewo	Evondó
+fa	Persneska
+fa-AF	Darí
+fa-IR	Persneska (Íran)
+ff	Fúla
+fi	Finnska
+fi-FI	Finnska (Finnland)
+fil	Filippseyska
+fil-PH	Filippseyska (Filippseyjar)
+fj	Fídjeyska
+fo	Færeyska
+fon	Fón
+fr	Franska
+fr-BE	Franska (Belgía)
+fr-CA	Kanadísk franska
+fr-CH	Svissnesk franska
+fr-FR	Franska (Frakkland)
+frm	Miðfranska
+fro	Fornfranska
+frr	Norðurfrísneska
+fur	Fríúlska
+fy	Vesturfrísneska
+ga	Írska
+gaa	Ga
+gd	Skosk gelíska
+gez	Gís
+gil	Gilberska
+gl	Galisíska
+gl-ES	Galisíska (Spánn)
+gn	Gvaraní
+goh	Fornháþýska
+got	Gotneska
+grb	Gerbó
+grc	Forngríska
+gsw	Svissnesk þýska
+gu	Gújaratí
+gu-IN	Gújaratí (Indland)
+gv	Manska
+gwi	Gvísín
+ha	Hása
+haw	Havaíska
+he	Hebreska
+he-IL	Hebreska (Ísrael)
+hi	Hindí
+hi-IN	Hindí (Indland)
+hil	Híligaínon
+hit	Hettitíska
+hmn	Hmong
+ho	Hírímótú
+hr	Króatíska
+hr-HR	Króatíska (Króatía)
+hsb	Hásorbneska
+ht	Haítíska
+hu	Ungverska
+hu-HU	Ungverska (Ungverjaland)
+hy	Armenska
+hz	Hereró
+ia	Interlingua
+iba	Íban
+id	Indónesíska
+id-ID	Indónesíska (Indónesía)
+ie	Interlingve
+ig	Ígbó
+ii	Sísúanjí
+ik	Ínúpíak
+ilo	Ílokó
+inh	Ingús
+io	Ídó
+is	Íslenska
+is-IS	Íslenska (Ísland)
+it	Ítalska
+it-CH	Ítalska (Sviss)
+it-IT	Ítalska (Ítalía)
+iu	Inúktitút
+ja	Japanska
+ja-JP	Japanska (Japan)
+jbo	Lojban
+jpr	Gyðingapersneska
+jrb	Gyðingaarabíska
+jv	Javanska
+ka	Georgíska
+kab	Kabíle
+kac	Kasín
+kaw	Kaví
+kbd	Kabardíska
+kea	Grænhöfðeyska
+kg	Kongóska
+kha	Kasí
+khk	Mongólska
+ki	Kíkújú
+kj	Kúanjama
+kk	Kasakska
+kl	Grænlenska
+km	Kmer
+kn	Kannada
+kn-IN	Kannada (Indland)
+ko	Kóreska
+ko-KR	Kóreska (Suður-Kórea)
+kok	Konkaní
+kos	Kosraska
+kpe	Kpelle
+kr	Kanúrí
+krc	Karasaíbalkar
+krl	Karélska
+kru	Kúrúk
+ks	Kasmírska
+ksh	Kölníska
+ku	Kúrdíska
+kum	Kúmík
+kut	Kútenaí
+kv	Komíska
+kw	Kornbreska
+ky	Kirgiska
+la	Latína
+lad	Ladínska
+lb	Lúxemborgíska
+lez	Lesgíska
+lg	Ganda
+li	Limbúrgíska
+lij	Lígúríska
+lmo	Lombardíska
+ln	Lingala
+lo	Laó
+lou	Kreólska (Louisiana)
+lt	Litháíska
+lt-LT	Litháíska (Litháen)
+lu	Lúbakatanga
+lus	Lúsaí
+lv	Lettneska
+lv-LV	Lettneska (Lettland)
+mad	Madúrska
+mag	Magahí
+mai	Maítílí
+mak	Makasar
+man	Mandingó
+mas	Masaí
+mdf	Moksa
+men	Mende
+mg	Malagasíska
+mga	Miðírska
+mh	Marshallska
+mi	Maorí
+mic	Mikmak
+min	Mínangkabá
+mk	Makedónska
+mk-MK	Makedónska (Norður-Makedónía)
+ml	Malajalam
+ml-IN	Malajalam (Indland)
+mn	Mongólska
+mnc	Mansjú
+mni	Manípúrí
+moh	Móhíska
+mos	Mossí
+mr	Maratí
+mr-IN	Maratí (Indland)
+ms	Malaíska
+ms-MY	Malaíska (Malasía)
+mt	Maltneska
+mul	Mörg tungumál
+mus	Krík
+mwl	Mirandesíska
+my	Búrmneska
+myv	Ersja
+na	Nárúska
+nap	Napólíska
+nb	Norskt bókmál
+nb-NO	Norskt bókmál (Noregur)
+nd	Norður-ndebele
+nds	Lágþýska; lágsaxneska
+ne	Nepalska
+new	Nevarí
+ng	Ndonga
+nia	Nías
+niu	Níveska
+nl	Hollenska
+nl-BE	Flæmska
+nl-NL	Hollenska (Holland)
+nn	Nýnorska
+nn-NO	Nýnorska (Noregur)
+no	Norska
+no-NO	Norska (Noregur)
+non	Norræna
+nqo	N’ko
+nr	Suðurndebele
+nso	Norðursótó
+nv	Navahó
+nwc	Klassísk nevaríska
+ny	Nýanja
+nym	Njamvesí
+oc	Oksítaníska
+oj	Ojibva
+om	Oromo
+or	Óría
+os	Ossetíska
+osa	Ósage
+ota	Tyrkneska, ottóman
+pa	Púnjabí
+pa-IN	Púnjabí (Indland)
+pag	Pangasínmál
+pal	Palaví
+pam	Pampanga
+pap	Papíamentó
+pau	Paláska
+pcm	Nígerískt pidgin
+peo	Fornpersneska
+phn	Fönikíska
+pi	Palí
+pl	Pólska
+pl-PL	Pólska (Pólland)
+pon	Ponpeiska
+prg	Prússneska
+pro	Fornpróvensalska
+ps	Pastú
+pt	Portúgalska
+pt-BR	Brasílísk portúgalska
+pt-PT	Evrópsk portúgalska
+qu	Kvesjúa
+raj	Rajastaní
+rap	Rapanúí
+rar	Rarótongska
+rm	Rómanska
+rn	Rúndí
+ro	Rúmenska
+ro-MD	Moldóvska
+ro-RO	Rúmenska (Rúmenía)
+rom	Romaní
+ru	Rússneska
+ru-RU	Rússneska (Rússland)
+rup	Arúmenska
+rw	Kínjarvanda
+sa	Sanskrít
+sad	Sandave
+sah	Jakút
+sam	Samversk arameíska
+sas	Sasak
+sat	Santalí
+sc	Sardínska
+scn	Sikileyska
+sco	Skoska
+sd	Sindí
+se	Norðursamíska
+sg	Sangó
+sga	Fornírska
+shn	Sjan
+si	Singalíska
+sid	Sídamó
+sk	Slóvakíska
+sk-SK	Slóvakíska (Slóvakía)
+sl	Slóvenska
+sl-SI	Slóvenska (Slóvenía)
+sm	Samóska
+sma	Suðursamíska
+smj	Lúlesamíska
+smn	Enaresamíska
+sms	Skoltesamíska
+sn	Shona
+snk	Sóninke
+so	Sómalska
+sog	Sogdíen
+sq	Albanska
+sr	Serbneska
+sr-Cyrl	Serbneska (kyrillískt)
+sr-Latn	Serbneska (latneskt)
+sr-RS	Serbneska (Serbía)
+srn	Sranan tongo
+srr	Serer
+ss	Svatí
+st	Suðursótó
+su	Súndanska
+suk	Súkúma
+sus	Súsú
+sux	Súmerska
+sv	Sænska
+sv-FI	Sænska (Finnland)
+sv-SE	Sænska (Svíþjóð)
+sw	Svahílí
+swb	Shimaoríska
+syc	Klassísk sýrlenska
+syr	Sýrlenska
+szl	Slesíska
+ta	Tamílska
+ta-IN	Tamílska (Indland)
+ta-LK	Tamílska (Srí Lanka)
+te	Telúgú
+te-IN	Telúgú (Indland)
+tem	Tímne
+ter	Terenó
+tet	Tetúm
+tg	Tadsjikska
+th	Taílenska
+th-TH	Taílenska (Taíland)
+ti	Tígrinja
+tig	Tígre
+tiv	Tív
+tk	Túrkmenska
+tkl	Tókeláska
+tl	Tagalog
+tlh	Klingonska
+tli	Tlingit
+tmh	Tamasjek
+tn	Tsúana
+to	Tongverska
+tog	Tongverska (nyasa)
+tpi	Tokpisin
+tr	Tyrkneska
+tr-TR	Tyrkneska (Tyrkland)
+ts	Tsonga
+tsi	Tsimsíska
+tt	Tatarska
+tum	Túmbúka
+tvl	Túvalúska
+tw	Tví
+ty	Tahítíska
+tyv	Túvínska
+udm	Údmúrt
+ug	Úígúr
+uga	Úgarítíska
+uk	Úkraínska
+uk-UA	Úkraínska (Úkraína)
+umb	Úmbúndú
+und	Óþekkt tungumál
+ur	Úrdú
+ur-IN	Úrdú (Indland)
+ur-PK	Úrdú (Pakistan)
+uz	Úsbekska
+vai	Vaí
+ve	Venda
+vec	Feneyska
+vi	Víetnamska
+vi-VN	Víetnamska (Víetnam)
+vo	Volapyk
+vot	Votíska
+wa	Vallónska
+wal	Volayatta
+war	Varaí
+was	Vasjó
+wo	Volof
+wuu	Wu-kínverska
+xal	Kalmúkska
+xh	Sósa
+yap	Japíska
+yi	Jiddíska
+yo	Jórúba
+yue	Kantónska
+yue-Hans	Kantónska (einfaldað)
+yue-Hant	Kantónska (hefðbundið)
+yue-HK	Kantónska (sérstjórnarsvæðið Hong Kong)
+za	Súang
+zap	Sapótek
+zen	Senaga
+zgh	Staðlað marokkóskt tamazight
+zh	Kínverska
+zh-CN	Kínverska (Kína)
+zh-Hans	Kínverska (einfölduð)
+zh-Hans-CN	Kínverska (einfaldað, Kína)
+zh-Hant	Kínverska (hefðbundin)
+zh-Hant-HK	Kínverska (hefðbundið, sérstjórnarsvæðið Hong Kong)
+zh-Hant-TW	Kínverska (hefðbundið, Taívan)
+zh-HK	Kínverska (sérstjórnarsvæðið Hong Kong)
+zh-SG	Kínverska (Singapúr)
+zh-TW	Kínverska (Taívan)
+zu	Súlú
+zun	Súní
+zxx	Ekkert tungumálaefni
+zza	Zázáíska

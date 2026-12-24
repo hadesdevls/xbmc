@@ -141,6 +141,14 @@ public:
    */
   static std::string AsBcp47(const std::string& lang);
 
+  // (Hades: public, for a name that the user gave: CGUIInfoUtils::LanguageName())
+  /** \brief Looks up the user defined code of the given code or language name.
+  *   \param[in] desc The language code or name that should be converted.
+  *   \param[out] userCode The user defined language code of the given language desc.
+  *   \return true if desc was found, false otherwise.
+  */
+  static bool LookupUserCode(const std::string& desc, std::string& userCode);
+
 protected:
   static bool LookupInISO639Tables(const std::string& code, std::string& desc);
 
@@ -161,13 +169,6 @@ protected:
   *   \return true if a code was found, false otherwise.
   */
   static bool ReverseLookup(const std::string& desc, std::string& code);
-
-  /** \brief Looks up the user defined code of the given code or language name.
-  *   \param[in] desc The language code or name that should be converted.
-  *   \param[out] userCode The user defined language code of the given language desc.
-  *   \return true if desc was found, false otherwise.
-  */
-  static bool LookupUserCode(const std::string& desc, std::string& userCode);
 
   typedef std::map<std::string, std::string> STRINGLOOKUPTABLE;
 

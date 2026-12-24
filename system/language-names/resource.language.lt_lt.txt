@@ -1,0 +1,506 @@
+aa	Afarų
+ab	Abchazų
+ace	Ačinezų
+ae	Avestų
+af	Afrikanų
+ak	Akanų
+akk	Akadianų
+am	Amharų
+an	Aragonesų
+ang	Senoji anglų
+ann	Obolų
+ar	Arabų
+ar-001	Šiuolaikinė standartinė arabų
+ar-AE	Arabų (Jungtiniai Arabų Emyratai)
+ar-EG	Arabų (Egiptas)
+ar-LB	Arabų (Libanas)
+ar-MA	Arabų (Marokas)
+ar-SA	Arabų (Saudo Arabija)
+ar-SY	Arabų (Sirija)
+arc	Aramaikų
+arn	Mapudungunų
+arp	Arapahų
+ars	Arabų najdi
+arz	Egipto arabų
+as	Asamų
+ast	Asturianų
+av	Avarikų
+awa	Avadhi
+ay	Aimarų
+az	Azerbaidžaniečių
+ba	Baškirų
+ban	Baliečių
+bar	Bavarų
+bas	Basų
+be	Baltarusių
+be-BY	Baltarusių (Baltarusija)
+bem	Bembų
+bg	Bulgarų
+bg-BG	Bulgarų (Bulgarija)
+bho	Baučpuri
+bi	Bislama
+bik	Bikolų
+bin	Bini
+bla	Siksikų
+bm	Bambarų
+bn	Bengalų
+bn-BD	Bengalų (Bangladešas)
+bn-IN	Bengalų (Indija)
+bo	Tibetiečių
+br	Bretonų
+brx	Bodo
+bs	Bosnių
+bs-BA	Bosnių (Bosnija ir Hercegovina)
+bua	Buriatų
+bug	Buginezų
+ca	Katalonų
+ca-ES	Katalonų (Ispanija)
+ca-valencia	Katalonų (Valenciečiai)
+ce	Čečėnų
+ceb	Sebuanų
+ch	Čamorų
+chr	Čerokių
+chy	Čajenų
+ckb	Soranių kurdų
+cmn	Kinų
+cmn-Hans	Kinų (supaprastinti)
+cmn-Hant	Kinų (tradiciniai)
+co	Korsikiečių
+cop	Koptų
+cr	Kry
+crs	Seišelių kreolų ir prancūzų
+cs	Čekų
+cs-CZ	Čekų (Čekija)
+csb	Kašubų
+cu	Bažnytinė slavų
+cv	Čiuvašų
+cy	Valų
+da	Danų
+da-DK	Danų (Danija)
+dak	Dakotų
+dar	Dargva
+de	Vokiečių
+de-AT	Austrijos vokiečių
+de-CH	Šveicarijos aukštutinė vokiečių
+de-DE	Vokiečių (Vokietija)
+den	Slave
+doi	Dogri
+dsb	Žemutinių sorbų
+dua	Dualų
+dum	Vidurio Vokietijos
+dv	Divehų
+dyu	Dyulų
+dz	Botijų
+ee	Evių
+egy	Senovės egiptiečių
+el	Graikų
+el-GR	Graikų (Graikija)
+en	Anglų
+en-AU	Australijos anglų
+en-CA	Kanados anglų
+en-GB	Didžiosios Britanijos anglų
+en-HK	Anglų (Ypatingasis Administracinis Kinijos Regionas Honkongas)
+en-IE	Anglų (Airija)
+en-IN	Anglų (Indija)
+en-NZ	Anglų (Naujoji Zelandija)
+en-SG	Anglų (Singapūras)
+en-US	Jungtinių Valstijų anglų
+en-ZA	Anglų (Pietų Afrika)
+enm	Vidurio Anglijos
+eo	Esperanto
+es	Ispanų
+es-419	Ispanų (Lotynų Amerika)
+es-AR	Ispanų (Argentina)
+es-BO	Ispanų (Bolivija)
+es-CL	Ispanų (Čilė)
+es-CO	Ispanų (Kolumbija)
+es-CR	Ispanų (Kosta Rika)
+es-CU	Ispanų (Kuba)
+es-DO	Ispanų (Dominikos Respublika)
+es-EC	Ispanų (Ekvadoras)
+es-ES	Ispanų (Ispanija)
+es-GT	Ispanų (Gvatemala)
+es-HN	Ispanų (Hondūras)
+es-MX	Ispanų (Meksika)
+es-NI	Ispanų (Nikaragva)
+es-PA	Ispanų (Panama)
+es-PE	Ispanų (Peru)
+es-PR	Ispanų (Puerto Rikas)
+es-PY	Ispanų (Paragvajus)
+es-SV	Ispanų (Salvadoras)
+es-US	Ispanų (Jungtinės Valstijos)
+es-UY	Ispanų (Urugvajus)
+es-VE	Ispanų (Venesuela)
+et	Estų
+et-EE	Estų (Estija)
+eu	Baskų
+eu-ES	Baskų (Ispanija)
+ewo	Evondo
+fa	Persų
+fa-AF	Persų (Afganistanas)
+fa-IR	Persų (Iranas)
+ff	Fulahų
+fi	Suomių
+fi-FI	Suomių (Suomija)
+fil	Filipiniečių
+fil-PH	Filipiniečių (Filipinai)
+fj	Fidžių
+fo	Farerų
+fr	Prancūzų
+fr-BE	Prancūzų (Belgija)
+fr-CA	Kanados prancūzų
+fr-CH	Šveicarijos prancūzų
+fr-FR	Prancūzų (Prancūzija)
+frm	Vidurio Prancūzijos
+fro	Senoji prancūzų
+frr	Šiaurinių fryzų
+fur	Friulių
+fy	Vakarų fryzų
+ga	Airių
+gaa	Ga
+gan	Kinų kalbos dziangsi tarmė
+gd	Škotų (gėlų)
+gez	Gyz
+gil	Kiribati
+gl	Galisų
+gl-ES	Galisų (Ispanija)
+gn	Gvaranių
+goh	Senoji Aukštosios Vokietijos
+got	Gotų
+grb	Grebo
+grc	Senovės graikų
+gsw	Šveicarijos vokiečių
+gu	Gudžaratų
+gu-IN	Gudžaratų (Indija)
+gv	Meniečių
+gwi	Gvičino
+ha	Hausų
+hak	Kinų kalbos hakų tarmė
+haw	Havajiečių
+he	Hebrajų
+he-IL	Hebrajų (Izraelis)
+hi	Hindi
+hi-IN	Hindi (Indija)
+hil	Hiligainonų
+hit	Hititų
+hmn	Hmong
+ho	Hiri motu
+hr	Kroatų
+hr-HR	Kroatų (Kroatija)
+hsb	Aukštutinių sorbų
+hsn	Kinų kalbos hunano tarmė
+ht	Haičio
+hu	Vengrų
+hu-HU	Vengrų (Vengrija)
+hy	Armėnų
+hz	Hererų
+ia	Tarpinė
+iba	Iban
+id	Indoneziečių
+id-ID	Indoneziečių (Indonezija)
+ie	Interkalba
+ig	Igbų
+ii	Sičuan ji
+ik	Inupiakų
+ilo	Ilokų
+inh	Ingušų
+io	Ido
+is	Islandų
+is-IS	Islandų (Islandija)
+it	Italų
+it-CH	Italų (Šveicarija)
+it-IT	Italų (Italija)
+iu	Inukitut
+ja	Japonų
+ja-JP	Japonų (Japonija)
+jbo	Loiban
+jpr	Judėjų persų
+jrb	Judėjų arabų
+jv	Javiečių
+ka	Gruzinų
+kab	Kebailų
+kac	Kačinų
+kaw	Kavių
+kbd	Kabardinų
+kea	Žaliojo Kyšulio kreolų
+kg	Kongo
+kha	Kasi
+khk	Mongolų
+ki	Kikujų
+kj	Kuaniama
+kk	Kazachų
+kl	Kalalisut
+km	Khmerų
+kn	Kanadų
+kn-IN	Kanadų (Indija)
+ko	Korėjiečių
+ko-KR	Korėjiečių (Pietų Korėja)
+kok	Konkanių
+kos	Kosreanų
+kpe	Kpelių
+kr	Kanurių
+krc	Karačiajų balkarijos
+krl	Karelų
+kru	Kuruk
+ks	Kašmyrų
+ksh	Kolognų
+ku	Kurdų
+kum	Kumikų
+kut	Kutenai
+kv	Komi
+kw	Kornų
+ky	Kirgizų
+la	Lotynų
+lad	Ladino
+lb	Liuksemburgiečių
+lez	Lezginų
+lg	Ganda
+li	Limburgiečių
+lij	Ligūrų
+lmo	Lombardų
+ln	Ngalų
+lo	Laosiečių
+lou	Luizianos kreolų
+lt	Lietuvių
+lt-LT	Lietuvių (Lietuva)
+lu	Luba katanga
+lus	Mizo
+lv	Latvių
+lv-LV	Latvių (Latvija)
+lzh	Klasikinė kinų
+mad	Madurezų
+mag	Magahi
+mai	Maithili
+mak	Makasaro
+man	Mandingų
+mas	Masajų
+mdf	Mokša
+men	Mende
+mg	Malagasų
+mga	Vidurio Airijos
+mh	Maršalo Salų
+mi	Maorių
+mic	Mikmakų
+min	Minangkabau
+mk	Makedonų
+mk-MK	Makedonų (Šiaurės Makedonija)
+ml	Malajalių
+ml-IN	Malajalių (Indija)
+mn	Mongolų
+mnc	Manču
+mni	Manipurių
+moh	Mohok
+mos	Mosi
+mr	Maratų
+mr-IN	Maratų (Indija)
+ms	Malajiečių
+ms-MY	Malajiečių (Malaizija)
+mt	Maltiečių
+mul	Kelios kalbos
+mus	Krykų
+mwl	Mirandezų
+my	Birmiečių
+myv	Erzyjų
+na	Naurų
+nan	Kinų kalbos pietų minų tarmė
+nap	Neapoliečių
+nb	Norvegų bukmolas
+nb-NO	Norvegų bukmolas (Norvegija)
+nd	Šiaurės ndebelų
+nds	Žemutinės Vokietijos
+ne	Nepaliečių
+new	Nevari
+ng	Ndongų
+nia	Nias
+niu	Niujiečių
+nl	Olandų
+nl-BE	Flamandų
+nl-NL	Olandų (Nyderlandai)
+nn	Naujoji norvegų
+nn-NO	Naujoji norvegų (Norvegija)
+no	Norvegų
+no-NO	Norvegų (Norvegija)
+non	Senoji norsų
+nqo	Enko
+nr	Pietų ndebele
+nso	Šiaurės Soto
+nv	Navajų
+nwc	Klasikinė nevari
+ny	Nianjų
+nym	Niamvezi
+oc	Očitarų
+oj	Ojibva
+om	Oromų
+or	Odijų
+os	Osetinų
+osa	Osage
+ota	Osmanų turkų
+pa	Pendžabų
+pa-IN	Pendžabų (Indija)
+pag	Pangasinanų
+pal	Vidurinė persų kalba
+pam	Pampangų
+pap	Papiamento
+pau	Palauliečių
+pcm	Nigerijos pidžinų
+peo	Senoji persų
+phn	Finikiečių
+pi	Pali
+pl	Lenkų
+pl-PL	Lenkų (Lenkija)
+pms	Italų kalbos Pjemonto tarmė
+pon	Ponapės
+prg	Prūsų
+pro	Senovės provansalų
+ps	Puštūnų
+pt	Portugalų
+pt-BR	Portugalų (Brazilija)
+pt-PT	Portugalų (Portugalija)
+qu	Kečujų
+raj	Radžastano
+rap	Rapanui
+rar	Rarotonganų
+rm	Retoromanų
+rn	Rundi
+ro	Rumunų
+ro-MD	Moldavų
+ro-RO	Rumunų (Rumunija)
+rom	Romų
+ru	Rusų
+ru-RU	Rusų (Rusija)
+rup	Aromanių
+rw	Kinjaruandų
+sa	Sanskritas
+sad	Sandavių
+sah	Jakutų
+sam	Samarėjų aramių
+sas	Sasak
+sat	Santalių
+sc	Sardiniečių
+scn	Siciliečių
+sco	Škotų
+sd	Sindų
+se	Šiaurės samių
+sg	Sango
+sga	Senoji airių
+shn	Šan
+si	Sinhalų
+sid	Sidamų
+sk	Slovakų
+sk-SK	Slovakų (Slovakija)
+sl	Slovėnų
+sl-SI	Slovėnų (Slovėnija)
+sm	Samoa
+sma	Pietų samių
+smj	Liuleo samių
+smn	Inario samių
+sms	Skolto samių
+sn	Šonų
+snk	Soninke
+so	Somaliečių
+sog	Sogdien
+sq	Albanų
+sr	Serbų
+sr-Cyrl	Serbų (kirilica)
+sr-Latn	Serbų (lotynų)
+sr-RS	Serbų (Serbija)
+srn	Sranan tongo
+srr	Sererų
+ss	Svatų
+st	Pietų Soto
+su	Sundų
+suk	Sukuma
+sus	Susu
+sux	Šumerų
+sv	Švedų
+sv-FI	Švedų (Suomija)
+sv-SE	Švedų (Švedija)
+sw	Suahilių
+swb	Komorų
+syc	Klasikinė sirų
+syr	Sirų
+szl	Sileziečių
+ta	Tamilų
+ta-IN	Tamilų (Indija)
+ta-LK	Tamilų (Šri Lanka)
+te	Telugų
+te-IN	Telugų (Indija)
+tem	Timne
+ter	Tereno
+tet	Tetum
+tg	Tadžikų
+th	Tajų
+th-TH	Tajų (Tailandas)
+ti	Tigrajų
+tig	Tigre
+tk	Turkmėnų
+tkl	Tokelau
+tl	Tagalogų
+tlh	Klingonų
+tli	Tlingitų
+tmh	Tamašek
+tn	Tsvanų
+to	Tonganų
+tog	Niasa tongų
+tpi	Papua pidžinų
+tr	Turkų
+tr-TR	Turkų (Turkija)
+ts	Tsongų
+tsi	Tsimšian
+tt	Totorių
+tum	Tumbukų
+tvl	Tuvalu
+tw	Tvi
+ty	Taitiečių
+tyv	Tuvių
+udm	Udmurtų
+ug	Uigūrų
+uga	Ugaritų
+uk	Ukrainiečių
+uk-UA	Ukrainiečių (Ukraina)
+umb	Umbundu
+und	Nežinoma kalba
+ur	Urdų
+ur-IN	Urdų (Indija)
+ur-PK	Urdų (Pakistanas)
+uz	Uzbekų
+ve	Vendų
+vec	Venetų
+vep	Vepsų
+vi	Vietnamiečių
+vi-VN	Vietnamiečių (Vietnamas)
+vo	Volapiuko
+vot	Votik
+wa	Valonų
+wal	Valamo
+war	Varai
+was	Vašo
+wo	Volofų
+wuu	Kinų kalbos vu tarmė
+xal	Kalmukų
+xh	Kosų
+yap	Japezų
+yi	Jidiš
+yo	Jorubų
+yue	Kinų kalbos Kantono tarmė
+yue-Hans	Kinų kalbos Kantono tarmė (supaprastinti)
+yue-Hant	Kinų kalbos Kantono tarmė (tradiciniai)
+yue-HK	Kinų kalbos Kantono tarmė (Ypatingasis Administracinis Kinijos Regionas Honkongas)
+za	Chuang
+zap	Zapotekų
+zen	Zenaga
+zgh	Standartinė Maroko tamazigtų
+zh	Kinų
+zh-CN	Kinų (Kinija)
+zh-Hans	Supaprastintoji kinų
+zh-Hans-CN	Kinų (supaprastinti, Kinija)
+zh-Hant	Tradicinė kinų
+zh-Hant-HK	Kinų (tradiciniai, Ypatingasis Administracinis Kinijos Regionas Honkongas)
+zh-Hant-TW	Kinų (tradiciniai, Taivanas)
+zh-HK	Kinų (Ypatingasis Administracinis Kinijos Regionas Honkongas)
+zh-SG	Kinų (Singapūras)
+zh-TW	Kinų (Taivanas)
+zu	Zulų
+zun	Zuni
+zxx	Nėra kalbinio turinio
+zza	Zaza

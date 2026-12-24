@@ -1,0 +1,506 @@
+aa	Àfar
+ab	Abkhaz
+ace	Atjeh
+ae	Avèstic
+af	Afrikaans
+ak	Àkan
+akk	Accadi
+am	Amhàric
+an	Aragonès
+ang	Anglès antic
+ann	Obolo
+ar	Àrab
+ar-001	Àrab estàndard modern
+ar-AE	Àrab (Emirats Àrabs Units)
+ar-EG	Àrab (Egipte)
+ar-LB	Àrab (Líban)
+ar-MA	Àrab (Marroc)
+ar-SA	Àrab (Aràbia Saudí)
+ar-SY	Àrab (Síria)
+arc	Arameu
+arn	Mapudungu
+arp	Arapaho
+ars	Àrab najdi
+arz	Àrab egipci
+as	Assamès
+ast	Asturià
+av	Àvar
+awa	Awadhi
+ay	Aimara
+az	Azerbaidjanès
+ba	Baixkir
+ban	Balinès
+bar	Bavarès
+bas	Basa
+be	Belarús
+be-BY	Belarús (Belarús)
+bem	Bemba
+bg	Búlgar
+bg-BG	Búlgar (Bulgària)
+bho	Bhojpuri
+bi	Bislama
+bik	Bicol
+bin	Edo
+bla	Blackfoot
+bm	Bambara
+bn	Bengalí
+bn-BD	Bengalí (Bangladesh)
+bn-IN	Bengalí (Índia)
+bo	Tibetà
+br	Bretó
+brx	Bodo
+bs	Bosnià
+bs-BA	Bosnià (Bòsnia i Hercegovina)
+bua	Buriat
+bug	Bugui
+ca	Català
+ca-ES	Català (Espanya)
+ca-valencia	Català (valencià)
+ce	Txetxè
+ceb	Cebuà
+ch	Chamorro
+chr	Cherokee
+chy	Xeiene
+ckb	Kurd central
+cmn	Xinès
+cmn-Hans	Xinès (simplificat)
+cmn-Hant	Xinès (tradicional)
+co	Cors
+cop	Copte
+cr	Cree
+crs	Francès crioll de les Seychelles
+cs	Txec
+cs-CZ	Txec (Txèquia)
+csb	Caixubi
+cu	Eslau eclesiàstic
+cv	Txuvaix
+cy	Gal·lès
+da	Danès
+da-DK	Danès (Dinamarca)
+dak	Dakota
+dar	Darguà
+de	Alemany
+de-AT	Alemany austríac
+de-CH	Alemany estàndard suís
+de-DE	Alemany (Alemanya)
+den	Slavi
+doi	Dogri
+dsb	Baix sòrab
+dua	Douala
+dum	Neerlandès mitjà
+dv	Divehi
+dyu	Jula
+dz	Dzongka
+ee	Ewe
+egy	Egipci antic
+el	Grec
+el-GR	Grec (Grècia)
+en	Anglès
+en-AU	Anglès australià
+en-CA	Anglès canadenc
+en-GB	Anglès britànic
+en-HK	Anglès (Hong Kong [RAE Xina])
+en-IE	Anglès (Irlanda)
+en-IN	Anglès (Índia)
+en-NZ	Anglès (Nova Zelanda)
+en-SG	Anglès (Singapur)
+en-US	Anglès americà
+en-ZA	Anglès (Sud-àfrica)
+enm	Anglès mitjà
+eo	Esperanto
+es	Espanyol
+es-419	Espanyol llatinoamericà
+es-AR	Espanyol (Argentina)
+es-BO	Espanyol (Bolívia)
+es-CL	Espanyol (Xile)
+es-CO	Espanyol (Colòmbia)
+es-CR	Espanyol (Costa Rica)
+es-CU	Espanyol (Cuba)
+es-DO	Espanyol (República Dominicana)
+es-EC	Espanyol (Equador)
+es-ES	Espanyol europeu
+es-GT	Espanyol (Guatemala)
+es-HN	Espanyol (Hondures)
+es-MX	Espanyol de Mèxic
+es-NI	Espanyol (Nicaragua)
+es-PA	Espanyol (Panamà)
+es-PE	Espanyol (Perú)
+es-PR	Espanyol (Puerto Rico)
+es-PY	Espanyol (Paraguai)
+es-SV	Espanyol (El Salvador)
+es-US	Espanyol (Estats Units)
+es-UY	Espanyol (Uruguai)
+es-VE	Espanyol (Veneçuela)
+et	Estonià
+et-EE	Estonià (Estònia)
+eu	Basc
+eu-ES	Basc (Espanya)
+ewo	Ewondo
+fa	Persa
+fa-AF	Dari
+fa-IR	Persa (Iran)
+ff	Ful
+fi	Finès
+fi-FI	Finès (Finlàndia)
+fil	Filipí
+fil-PH	Filipí (Filipines)
+fj	Fijià
+fo	Feroès
+fr	Francès
+fr-BE	Francès (Bèlgica)
+fr-CA	Francès canadenc
+fr-CH	Francès suís
+fr-FR	Francès (França)
+frm	Francès mitjà
+fro	Francès antic
+frr	Frisó septentrional
+fur	Friülà
+fy	Frisó occidental
+ga	Irlandès
+gaa	Ga
+gan	Xinès gan
+gd	Gaèlic escocès
+gez	Gueez
+gil	Gilbertès
+gl	Gallec
+gl-ES	Gallec (Espanya)
+gn	Guaraní
+goh	Alt alemany antic
+got	Gòtic
+grb	Grebo
+grc	Grec antic
+gsw	Alemany suís
+gu	Gujarati
+gu-IN	Gujarati (Índia)
+gv	Manx
+gwi	Gwich’in
+ha	Haussa
+hak	Xinès hakka
+haw	Hawaià
+he	Hebreu
+he-IL	Hebreu (Israel)
+hi	Hindi
+hi-IN	Hindi (Índia)
+hil	Híligaynon
+hit	Hitita
+hmn	Hmong
+ho	Hiri motu
+hr	Croat
+hr-HR	Croat (Croàcia)
+hsb	Alt sòrab
+hsn	Xinès xiang
+ht	Crioll d’Haití
+hu	Hongarès
+hu-HU	Hongarès (Hongria)
+hy	Armeni
+hz	Herero
+ia	Interlingua
+iba	Iban
+id	Indonesi
+id-ID	Indonesi (Indonèsia)
+ie	Interlingue
+ig	Igbo
+ii	Yi sichuan
+ik	Inupiak
+ilo	Ilocano
+inh	Ingúix
+io	Ido
+is	Islandès
+is-IS	Islandès (Islàndia)
+it	Italià
+it-CH	Italià (Suïssa)
+it-IT	Italià (Itàlia)
+iu	Inuktitut
+ja	Japonès
+ja-JP	Japonès (Japó)
+jbo	Lojban
+jpr	Judeopersa
+jrb	Judeoàrab
+jv	Javanès
+ka	Georgià
+kab	Cabilenc
+kac	Katxin
+kaw	Kawi
+kbd	Kabardí
+kea	Crioll capverdià
+kg	Kongo
+kha	Khasi
+khk	Mongol
+ki	Kikuiu
+kj	Kuanyama
+kk	Kazakh
+kl	Groenlandès
+km	Khmer
+kn	Kannada
+kn-IN	Kannada (Índia)
+ko	Coreà
+ko-KR	Coreà (Corea del Sud)
+kok	Concani
+kos	Kosraeà
+kpe	Kpelle
+kr	Kanuri
+krc	Karatxai-balkar
+krl	Carelià
+kru	Kurukh
+ks	Caixmiri
+ksh	Kölsch
+ku	Kurd
+kum	Kúmik
+kut	Kutenai
+kv	Komi
+kw	Còrnic
+ky	Kirguís
+la	Llatí
+lad	Judeocastellà
+lb	Luxemburguès
+lez	Lesguià
+lg	Ganda
+li	Limburguès
+lij	Lígur
+lmo	Llombard
+ln	Lingala
+lo	Laosià
+lou	Crioll francès de Louisiana
+lt	Lituà
+lt-LT	Lituà (Lituània)
+lu	Luba katanga
+lus	Mizo
+lv	Letó
+lv-LV	Letó (Letònia)
+lzh	Xinès clàssic
+mad	Madurès
+mag	Magahi
+mai	Maithili
+mak	Makassar
+man	Mandinga
+mas	Massai
+mdf	Mordovià moksa
+men	Mende
+mg	Malgaix
+mga	Gaèlic irlandès mitjà
+mh	Marshallès
+mi	Maori
+mic	Micmac
+min	Minangkabau
+mk	Macedoni
+mk-MK	Macedoni (Macedònia del Nord)
+ml	Malaiàlam
+ml-IN	Malaiàlam (Índia)
+mn	Mongol
+mnc	Manxú
+mni	Manipurí
+moh	Mohawk
+mos	Moore
+mr	Marathi
+mr-IN	Marathi (Índia)
+ms	Malai
+ms-MY	Malai (Malàisia)
+mt	Maltès
+mul	Llengües vàries
+mus	Creek
+mwl	Mirandès
+my	Birmà
+myv	Mordovià erza
+na	Nauruà
+nan	Xinès min del sud
+nap	Napolità
+nb	Noruec bokmål
+nb-NO	Noruec bokmål (Noruega)
+nd	Ndebele septentrional
+nds	Baix alemany
+ne	Nepalès
+new	Newari
+ng	Ndonga
+nia	Nias
+niu	Niueà
+nl	Neerlandès
+nl-BE	Flamenc
+nl-NL	Neerlandès (Països Baixos)
+nn	Noruec nynorsk
+nn-NO	Noruec nynorsk (Noruega)
+no	Noruec
+no-NO	Noruec (Noruega)
+non	Nòrdic antic
+nqo	N’Ko
+nr	Ndebele meridional
+nso	Sotho septentrional
+nv	Navaho
+nwc	Newari clàssic
+ny	Nyanja
+nym	Nyamwesi
+oc	Occità
+oj	Ojibwa
+om	Oromo
+or	Oriya
+os	Osseta
+osa	Osage
+ota	Turc otomà
+pa	Panjabi
+pa-IN	Panjabi (Índia)
+pag	Pangasinan
+pal	Pahlavi
+pam	Pampanga
+pap	Papiament
+pau	Palauà
+pcm	Pidgin de Nigèria
+peo	Persa antic
+phn	Fenici
+pi	Pali
+pl	Polonès
+pl-PL	Polonès (Polònia)
+pms	Piemontès
+pon	Ponapeà
+prg	Prussià
+pro	Provençal antic
+ps	Paixtu
+pt	Portuguès
+pt-BR	Portuguès del Brasil
+pt-PT	Portuguès de Portugal
+qu	Quítxua
+raj	Rajasthani
+rap	Rapanui
+rar	Rarotongà
+rm	Retoromànic
+rn	Rundi
+ro	Romanès
+ro-MD	Moldau
+ro-RO	Romanès (Romania)
+rom	Romaní
+ru	Rus
+ru-RU	Rus (Rússia)
+rup	Aromanès
+rw	Ruandès
+sa	Sànscrit
+sad	Sandawe
+sah	Iacut
+sam	Arameu samarità
+sas	Sasak
+sat	Santali
+sc	Sard
+scn	Sicilià
+sco	Escocès
+sd	Sindi
+se	Sami septentrional
+sg	Sango
+sga	Irlandès antic
+shn	Xan
+si	Singalès
+sid	Sidamo
+sk	Eslovac
+sk-SK	Eslovac (Eslovàquia)
+sl	Eslovè
+sl-SI	Eslovè (Eslovènia)
+sm	Samoà
+sma	Sami meridional
+smj	Sami lule
+smn	Sami d’Inari
+sms	Sami skolt
+sn	Shona
+snk	Soninke
+so	Somali
+sog	Sogdià
+sq	Albanès
+sr	Serbi
+sr-Cyrl	Serbi (ciríl·lic)
+sr-Latn	Serbi (llatí)
+sr-RS	Serbi (Sèrbia)
+srn	Sranan
+srr	Serer
+ss	Swazi
+st	Sotho meridional
+su	Sondanès
+suk	Sukuma
+sus	Susú
+sux	Sumeri
+sv	Suec
+sv-FI	Suec (Finlàndia)
+sv-SE	Suec (Suècia)
+sw	Suahili
+swb	Comorià
+syc	Siríac clàssic
+syr	Siríac
+szl	Silesià
+ta	Tàmil
+ta-IN	Tàmil (Índia)
+ta-LK	Tàmil (Sri Lanka)
+te	Telugu
+te-IN	Telugu (Índia)
+tem	Temne
+ter	Terena
+tet	Tètum
+tg	Tadjik
+th	Tai
+th-TH	Tai (Tailàndia)
+ti	Tigrinya
+tig	Tigre
+tk	Turcman
+tkl	Tokelauès
+tl	Tagal
+tlh	Klingonià
+tli	Tlingit
+tmh	Amazic
+tn	Setswana
+to	Tongalès
+tog	Tonga
+tpi	Tok pisin
+tr	Turc
+tr-TR	Turc (Turquia)
+ts	Tsonga
+tsi	Tsimshià
+tt	Tàtar
+tum	Tumbuka
+tvl	Tuvaluà
+tw	Twi
+ty	Tahitià
+tyv	Tuvinià
+udm	Udmurt
+ug	Uigur
+uga	Ugarític
+uk	Ucraïnès
+uk-UA	Ucraïnès (Ucraïna)
+umb	Umbundu
+und	Idioma desconegut
+ur	Urdú
+ur-IN	Urdú (Índia)
+ur-PK	Urdú (Pakistan)
+uz	Uzbek
+ve	Venda
+vec	Vènet
+vep	Vepse
+vi	Vietnamita
+vi-VN	Vietnamita (Vietnam)
+vo	Volapük
+vot	Vòtic
+wa	Való
+wal	Wolaita
+war	Waray
+was	Washo
+wo	Wòlof
+wuu	Xinès wu
+xal	Calmuc
+xh	Xosa
+yap	Yapeà
+yi	Ídix
+yo	Ioruba
+yue	Cantonès
+yue-Hans	Cantonès (simplificat)
+yue-Hant	Cantonès (tradicional)
+yue-HK	Cantonès (Hong Kong [RAE Xina])
+za	Zhuang
+zap	Zapoteca
+zen	Zenaga
+zgh	Amazic estàndard marroquí
+zh	Xinès
+zh-CN	Xinès (Xina)
+zh-Hans	Xinès simplificat
+zh-Hans-CN	Xinès (simplificat, Xina)
+zh-Hant	Xinès tradicional
+zh-Hant-HK	Xinès (tradicional, Hong Kong [RAE Xina])
+zh-Hant-TW	Xinès (tradicional, Taiwan)
+zh-HK	Xinès (Hong Kong [RAE Xina])
+zh-SG	Xinès (Singapur)
+zh-TW	Xinès (Taiwan)
+zu	Zulu
+zun	Zuni
+zxx	Sense contingut lingüístic
+zza	Zaza

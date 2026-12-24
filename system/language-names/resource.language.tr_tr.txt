@@ -1,0 +1,506 @@
+aa	Afar
+ab	Abhazca
+ace	Açece
+ae	Avestçe
+af	Afrikaanca
+ak	Akan
+akk	Akad Dili
+am	Amharca
+an	Aragonca
+ang	Eski İngilizce
+ann	Obolo dili
+ar	Arapça
+ar-001	Modern Standart Arapça
+ar-AE	Arapça (Birleşik Arap Emirlikleri)
+ar-EG	Arapça (Mısır)
+ar-LB	Arapça (Lübnan)
+ar-MA	Arapça (Fas)
+ar-SA	Arapça (Suudi Arabistan)
+ar-SY	Arapça (Suriye)
+arc	Aramice
+arn	Mapuçe dili
+arp	Arapaho dili
+ars	Necd Arapçası
+arz	Mısır Arapçası
+as	Assamca
+ast	Asturyasça
+av	Avar dili
+awa	Awadhi
+ay	Aymara
+az	Azerbaycan dili
+ba	Başkırtça
+ban	Bali dili
+bar	Bavyera dili
+bas	Basa Dili
+be	Belarusça
+be-BY	Belarusça (Belarus)
+bem	Bemba
+bg	Bulgarca
+bg-BG	Bulgarca (Bulgaristan)
+bho	Arayanice
+bi	Bislama
+bik	Bikol
+bin	Bini
+bla	Karaayak dili
+bm	Bambara
+bn	Bengalce
+bn-BD	Bengalce (Bangladeş)
+bn-IN	Bengalce (Hindistan)
+bo	Tibetçe
+br	Bretonca
+brx	Bodo
+bs	Boşnakça
+bs-BA	Boşnakça (Bosna-Hersek)
+bua	Buryatça
+bug	Bugis
+ca	Katalanca
+ca-ES	Katalanca (İspanya)
+ca-valencia	Katalanca (Valensiyaca)
+ce	Çeçence
+ceb	Sebuano dili
+ch	Çamorro dili
+chr	Çerokice
+chy	Şayence
+ckb	Orta Kürtçe
+cmn	Çince
+cmn-Hans	Çince (Basitleştirilmiş)
+cmn-Hant	Çince (Geleneksel)
+co	Korsikaca
+cop	Kıptice
+cr	Krice
+crs	Seselwa Kreole Fransızcası
+cs	Çekçe
+cs-CZ	Çekçe (Çekya)
+csb	Kashubian
+cu	Kilise Slavcası
+cv	Çuvaşça
+cy	Galce
+da	Danca
+da-DK	Danca (Danimarka)
+dak	Dakotaca
+dar	Dargince
+de	Almanca
+de-AT	Avusturya Almancası
+de-CH	İsviçre Yüksek Almancası
+de-DE	Almanca (Almanya)
+den	Slavey dili
+doi	Dogri
+dsb	Aşağı Sorbça
+dua	Duala
+dum	Ortaçağ Felemenkçesi
+dv	Divehi dili
+dyu	Dyula
+dz	Dzongkha
+ee	Ewe
+egy	Eski Mısır Dili
+el	Yunanca
+el-GR	Yunanca (Yunanistan)
+en	İngilizce
+en-AU	Avustralya İngilizcesi
+en-CA	Kanada İngilizcesi
+en-GB	İngiliz İngilizcesi
+en-HK	İngilizce (Çin Hong Kong ÖİB)
+en-IE	İngilizce (İrlanda)
+en-IN	İngilizce (Hindistan)
+en-NZ	İngilizce (Yeni Zelanda)
+en-SG	İngilizce (Singapur)
+en-US	Amerikan İngilizcesi
+en-ZA	İngilizce (Güney Afrika)
+enm	Ortaçağ İngilizcesi
+eo	Esperanto
+es	İspanyolca
+es-419	Latin Amerika İspanyolcası
+es-AR	İspanyolca (Arjantin)
+es-BO	İspanyolca (Bolivya)
+es-CL	İspanyolca (Şili)
+es-CO	İspanyolca (Kolombiya)
+es-CR	İspanyolca (Kosta Rika)
+es-CU	İspanyolca (Küba)
+es-DO	İspanyolca (Dominik Cumhuriyeti)
+es-EC	İspanyolca (Ekvador)
+es-ES	Avrupa İspanyolcası
+es-GT	İspanyolca (Guatemala)
+es-HN	İspanyolca (Honduras)
+es-MX	Meksika İspanyolcası
+es-NI	İspanyolca (Nikaragua)
+es-PA	İspanyolca (Panama)
+es-PE	İspanyolca (Peru)
+es-PR	İspanyolca (Porto Riko)
+es-PY	İspanyolca (Paraguay)
+es-SV	İspanyolca (El Salvador)
+es-US	İspanyolca (Amerika Birleşik Devletleri)
+es-UY	İspanyolca (Uruguay)
+es-VE	İspanyolca (Venezuela)
+et	Estonca
+et-EE	Estonca (Estonya)
+eu	Baskça
+eu-ES	Baskça (İspanya)
+ewo	Ewondo
+fa	Farsça
+fa-AF	Darice
+fa-IR	Farsça (İran)
+ff	Fula dili
+fi	Fince
+fi-FI	Fince (Finlandiya)
+fil	Filipince
+fil-PH	Filipince (Filipinler)
+fj	Fiji dili
+fo	Faroe dili
+fr	Fransızca
+fr-BE	Fransızca (Belçika)
+fr-CA	Kanada Fransızcası
+fr-CH	İsviçre Fransızcası
+fr-FR	Fransızca (Fransa)
+frm	Ortaçağ Fransızcası
+fro	Eski Fransızca
+frr	Kuzey Frizce
+fur	Friuli dili
+fy	Batı Frizcesi
+ga	İrlandaca
+gaa	Ga dili
+gan	Gan Çincesi
+gd	İskoç Gaelcesi
+gez	Geez
+gil	Kiribatice
+gl	Galiçyaca
+gl-ES	Galiçyaca (İspanya)
+gn	Guarani dili
+goh	Eski Yüksek Almanca
+got	Gotça
+grb	Grebo dili
+grc	Antik Yunanca
+gsw	İsviçre Almancası
+gu	Güceratça
+gu-IN	Güceratça (Hindistan)
+gv	Man dili
+gwi	Guçince
+ha	Hausa dili
+hak	Hakka Çincesi
+haw	Hawaii dili
+he	İbranice
+he-IL	İbranice (İsrail)
+hi	Hintçe
+hi-IN	Hintçe (Hindistan)
+hil	Hiligaynon dili
+hit	Hititçe
+hmn	Hmong
+ho	Hiri Motu
+hr	Hırvatça
+hr-HR	Hırvatça (Hırvatistan)
+hsb	Yukarı Sorbça
+hsn	Xiang Çincesi
+ht	Haiti Kreyolu
+hu	Macarca
+hu-HU	Macarca (Macaristan)
+hy	Ermenice
+hz	Herero dili
+ia	İnterlingua
+iba	Iban
+id	Endonezce
+id-ID	Endonezce (Endonezya)
+ie	Interlingue
+ig	İbo dili
+ii	Sichuan Yi
+ik	İnyupikçe
+ilo	Iloko
+inh	İnguşça
+io	Ido
+is	İzlandaca
+is-IS	İzlandaca (İzlanda)
+it	İtalyanca
+it-CH	İtalyanca (İsviçre)
+it-IT	İtalyanca (İtalya)
+iu	İnuktitut dili
+ja	Japonca
+ja-JP	Japonca (Japonya)
+jbo	Lojban
+jpr	Yahudi Farsçası
+jrb	Yahudi Arapçası
+jv	Cava dili
+ka	Gürcüce
+kab	Kabiliyece
+kac	Kaçin dili
+kaw	Kawi
+kbd	Kabardeyce
+kea	Kabuverdianu
+kg	Kongo dili
+kha	Khasi dili
+khk	Moğolca
+ki	Kikuyu
+kj	Kuanyama
+kk	Kazakça
+kl	Grönland dili
+km	Khmer dili
+kn	Kannada dili
+kn-IN	Kannada dili (Hindistan)
+ko	Korece
+ko-KR	Korece (Güney Kore)
+kok	Konkani dili
+kos	Kosraean
+kpe	Kpelle dili
+kr	Kanuri dili
+krc	Karaçay-Balkarca
+krl	Karelyaca
+kru	Kurukh dili
+ks	Keşmir dili
+ksh	Köln lehçesi
+ku	Kürtçe
+kum	Kumukça
+kut	Kutenai dili
+kv	Komi
+kw	Kernevekçe
+ky	Kırgızca
+la	Latince
+lad	Ladino
+lb	Lüksemburgca
+lez	Lezgice
+lg	Ganda
+li	Limburgca
+lij	Ligurca
+lmo	Lombardça
+ln	Lingala
+lo	Lao dili
+lou	Louisiana Kreolcesi
+lt	Litvanca
+lt-LT	Litvanca (Litvanya)
+lu	Luba-Katanga
+lus	Lushai
+lv	Letonca
+lv-LV	Letonca (Letonya)
+lzh	Edebi Çince
+mad	Madura Dili
+mag	Magahi
+mai	Maithili
+mak	Makasar
+man	Mandingo
+mas	Masai
+mdf	Mokşa dili
+men	Mende dili
+mg	Malgaşça
+mga	Ortaçağ İrlandacası
+mh	Marshall Adaları dili
+mi	Maori dili
+mic	Micmac
+min	Minangkabau
+mk	Makedonca
+mk-MK	Makedonca (Kuzey Makedonya)
+ml	Malayalam dili
+ml-IN	Malayalam dili (Hindistan)
+mn	Moğolca
+mnc	Mançurya dili
+mni	Manipuri dili
+moh	Mohavk dili
+mos	Mossi
+mr	Marathi dili
+mr-IN	Marathi dili (Hindistan)
+ms	Malayca
+ms-MY	Malayca (Malezya)
+mt	Maltaca
+mul	Birden Fazla Dil
+mus	Krikçe
+mwl	Miranda dili
+my	Birman dili
+myv	Erzya
+na	Nauru dili
+nan	Min Nan Çincesi
+nap	Napolice
+nb	Norveççe Bokmål
+nb-NO	Norveççe Bokmål (Norveç)
+nd	Kuzey Ndebele
+nds	Aşağı Almanca
+ne	Nepalce
+new	Nevari
+ng	Ndonga
+nia	Nias
+niu	Niue dili
+nl	Felemenkçe
+nl-BE	Flamanca
+nl-NL	Felemenkçe (Hollanda)
+nn	Norveççe Nynorsk
+nn-NO	Norveççe Nynorsk (Norveç)
+no	Norveççe
+no-NO	Norveççe (Norveç)
+non	Eski Nors dili
+nqo	N’Ko
+nr	Güney Ndebele
+nso	Kuzey Sotho dili
+nv	Navaho dili
+nwc	Klasik Nevari
+ny	Nyanja
+nym	Nyamvezi
+oc	Oksitan dili
+oj	Ojibva dili
+om	Oromo dili
+or	Oriya dili
+os	Osetçe
+osa	Osage
+ota	Osmanlı Türkçesi
+pa	Pencapça
+pa-IN	Pencapça (Hindistan)
+pag	Pangasinan dili
+pal	Pehlevi Dili
+pam	Pampanga
+pap	Papiamento
+pau	Palau dili
+pcm	Nijerya Pidgin dili
+peo	Eski Farsça
+phn	Fenike dili
+pi	Pali
+pl	Lehçe
+pl-PL	Lehçe (Polonya)
+pms	Piyemontece
+pon	Pohnpeian
+prg	Prusyaca
+pro	Eski Provensal
+ps	Peştuca
+pt	Portekizce
+pt-BR	Brezilya Portekizcesi
+pt-PT	Avrupa Portekizcesi
+qu	Keçuva dili
+raj	Rajasthani
+rap	Rapanui dili
+rar	Rarotongan
+rm	Romanşça
+rn	Kirundi
+ro	Rumence
+ro-MD	Moldovaca
+ro-RO	Rumence (Romanya)
+rom	Romanca
+ru	Rusça
+ru-RU	Rusça (Rusya)
+rup	Ulahça
+rw	Kinyarwanda
+sa	Sanskrit
+sad	Sandave
+sah	Yakutça
+sam	Samarit Aramcası
+sas	Sasak
+sat	Santali
+sc	Sardunya dili
+scn	Sicilyaca
+sco	İskoçça
+sd	Sindhi dili
+se	Kuzey Laponcası
+sg	Sango
+sga	Eski İrlandaca
+shn	Shan dili
+si	Sinhali dili
+sid	Sidamo dili
+sk	Slovakça
+sk-SK	Slovakça (Slovakya)
+sl	Slovence
+sl-SI	Slovence (Slovenya)
+sm	Samoa dili
+sma	Güney Laponcası
+smj	Lule Laponcası
+smn	İnari Laponcası
+sms	Skolt Laponcası
+sn	Şona dili
+snk	Soninke
+so	Somalice
+sog	Sogdiana Dili
+sq	Arnavutça
+sr	Sırpça
+sr-Cyrl	Sırpça (Kiril)
+sr-Latn	Sırpça (Latin)
+sr-RS	Sırpça (Sırbistan)
+srn	Sranan Tongo
+srr	Serer dili
+ss	Sisvati
+st	Güney Sotho dili
+su	Sunda dili
+suk	Sukuma dili
+sus	Susu
+sux	Sümerce
+sv	İsveççe
+sv-FI	İsveççe (Finlandiya)
+sv-SE	İsveççe (İsveç)
+sw	Svahili dili
+swb	Komorca
+syc	Klasik Süryanice
+syr	Süryanice
+szl	Silezyaca
+ta	Tamilce
+ta-IN	Tamilce (Hindistan)
+ta-LK	Tamilce (Sri Lanka)
+te	Telugu dili
+te-IN	Telugu dili (Hindistan)
+tem	Timne
+ter	Tereno
+tet	Tetum
+tg	Tacikçe
+th	Tayca
+th-TH	Tayca (Tayland)
+ti	Tigrinya dili
+tig	Tigre
+tk	Türkmence
+tkl	Tokelau dili
+tl	Tagalogca
+tlh	Klingonca
+tli	Tlingitçe
+tmh	Tamaşek
+tn	Setsvana
+to	Tonga dili
+tog	Nyasa Tonga
+tpi	Tok Pisin
+tr	Türkçe
+tr-TR	Türkçe (Türkiye)
+ts	Tsonga
+tsi	Tsimshian
+tt	Tatarca
+tum	Tumbuka
+tvl	Tuvalyanca
+tw	Tvi
+ty	Tahiti dili
+tyv	Tuvaca
+udm	Udmurtça
+ug	Uygurca
+uga	Ugarit dili
+uk	Ukraynaca
+uk-UA	Ukraynaca (Ukrayna)
+umb	Umbundu
+und	Bilinmeyen Dil
+ur	Urduca
+ur-IN	Urduca (Hindistan)
+ur-PK	Urduca (Pakistan)
+uz	Özbekçe
+ve	Venda dili
+vec	Venedikçe
+vep	Veps dili
+vi	Vietnamca
+vi-VN	Vietnamca (Vietnam)
+vo	Volapük
+vot	Votça
+wa	Valonca
+wal	Valamo
+war	Varay
+was	Vaşo
+wo	Volofça
+wuu	Wu Çincesi
+xal	Kalmıkça
+xh	Zosa dili
+yap	Yapça
+yi	Yidiş
+yo	Yorubaca
+yue	Kantonca
+yue-Hans	Kantonca (Basitleştirilmiş)
+yue-Hant	Kantonca (Geleneksel)
+yue-HK	Kantonca (Çin Hong Kong ÖİB)
+za	Zhuangca
+zap	Zapotek dili
+zen	Zenaga dili
+zgh	Standart Fas Tamazigti
+zh	Çince
+zh-CN	Çince (Çin)
+zh-Hans	Basitleştirilmiş Çince
+zh-Hans-CN	Çince (Basitleştirilmiş, Çin)
+zh-Hant	Geleneksel Çince
+zh-Hant-HK	Çince (Geleneksel, Çin Hong Kong ÖİB)
+zh-Hant-TW	Çince (Geleneksel, Tayvan)
+zh-HK	Çince (Çin Hong Kong ÖİB)
+zh-SG	Çince (Singapur)
+zh-TW	Çince (Tayvan)
+zu	Zuluca
+zun	Zunice
+zxx	Dilbilim içeriği yok
+zza	Zazaca

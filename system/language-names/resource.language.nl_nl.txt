@@ -1,0 +1,507 @@
+aa	Afar
+ab	Abchazisch
+ace	Atjehs
+ae	Avestisch
+af	Afrikaans
+ak	Akan
+akk	Akkadisch
+am	Amhaars
+an	Aragonees
+ang	Oudengels
+ann	Obolo
+apc	Levantijns-Arabisch
+ar	Arabisch
+ar-001	Modern standaard Arabisch
+ar-AE	Arabisch (Verenigde Arabische Emiraten)
+ar-EG	Arabisch (Egypte)
+ar-LB	Arabisch (Libanon)
+ar-MA	Arabisch (Marokko)
+ar-SA	Arabisch (Saoedi-Arabië)
+ar-SY	Arabisch (Syrië)
+arc	Aramees
+arn	Mapudungun
+arp	Arapaho
+ars	Nadjdi-Arabisch
+arz	Egyptisch Arabisch
+as	Assamees
+ast	Asturisch
+av	Avarisch
+awa	Awadhi
+ay	Aymara
+az	Azerbeidzjaans
+ba	Basjkiers
+ban	Balinees
+bar	Beiers
+bas	Basa
+be	Belarussisch
+be-BY	Belarussisch (Belarus)
+bem	Bemba
+bg	Bulgaars
+bg-BG	Bulgaars (Bulgarije)
+bho	Bhojpuri
+bi	Bislama
+bik	Bikol
+bin	Bini
+bla	Siksika
+bm	Bambara
+bn	Bengaals
+bn-BD	Bengaals (Bangladesh)
+bn-IN	Bengaals (India)
+bo	Tibetaans
+br	Bretons
+brx	Bodo
+bs	Bosnisch
+bs-BA	Bosnisch (Bosnië en Herzegovina)
+bua	Boerjatisch
+bug	Buginees
+ca	Catalaans
+ca-ES	Catalaans (Spanje)
+ca-valencia	Catalaans (Valenciaans)
+ce	Tsjetsjeens
+ceb	Cebuano
+ch	Chamorro
+chr	Cherokee
+chy	Cheyenne
+ckb	Soranî
+cmn	Chinees
+cmn-Hans	Chinees (vereenvoudigd)
+cmn-Hant	Chinees (traditioneel)
+co	Corsicaans
+cop	Koptisch
+cr	Cree
+crs	Seychellencreools
+cs	Tsjechisch
+cs-CZ	Tsjechisch (Tsjechië)
+csb	Kasjoebisch
+cu	Kerkslavisch
+cv	Tsjoevasjisch
+cy	Welsh
+da	Deens
+da-DK	Deens (Denemarken)
+dak	Dakota
+dar	Dargwa
+de	Duits
+de-AT	Duits (Oostenrijk)
+de-CH	Duits (Zwitserland)
+de-DE	Duits (Duitsland)
+den	Slavey
+doi	Dogri
+dsb	Nedersorbisch
+dua	Duala
+dum	Middelnederlands
+dv	Divehi
+dyu	Dyula
+dz	Dzongkha
+ee	Ewe
+egy	Oudegyptisch
+el	Grieks
+el-GR	Grieks (Griekenland)
+en	Engels
+en-AU	Engels (Australië)
+en-CA	Engels (Canada)
+en-GB	Engels (Verenigd Koninkrijk)
+en-HK	Engels (Hongkong SAR van China)
+en-IE	Engels (Ierland)
+en-IN	Engels (India)
+en-NZ	Engels (Nieuw-Zeeland)
+en-SG	Engels (Singapore)
+en-US	Engels (Verenigde Staten)
+en-ZA	Engels (Zuid-Afrika)
+enm	Middelengels
+eo	Esperanto
+es	Spaans
+es-419	Spaans (Latijns-Amerika)
+es-AR	Spaans (Argentinië)
+es-BO	Spaans (Bolivia)
+es-CL	Spaans (Chili)
+es-CO	Spaans (Colombia)
+es-CR	Spaans (Costa Rica)
+es-CU	Spaans (Cuba)
+es-DO	Spaans (Dominicaanse Republiek)
+es-EC	Spaans (Ecuador)
+es-ES	Spaans (Spanje)
+es-GT	Spaans (Guatemala)
+es-HN	Spaans (Honduras)
+es-MX	Spaans (Mexico)
+es-NI	Spaans (Nicaragua)
+es-PA	Spaans (Panama)
+es-PE	Spaans (Peru)
+es-PR	Spaans (Puerto Rico)
+es-PY	Spaans (Paraguay)
+es-SV	Spaans (El Salvador)
+es-US	Spaans (Verenigde Staten)
+es-UY	Spaans (Uruguay)
+es-VE	Spaans (Venezuela)
+et	Estisch
+et-EE	Estisch (Estland)
+eu	Baskisch
+eu-ES	Baskisch (Spanje)
+ewo	Ewondo
+fa	Perzisch
+fa-AF	Dari
+fa-IR	Perzisch (Iran)
+ff	Fulah
+fi	Fins
+fi-FI	Fins (Finland)
+fil	Filipijns
+fil-PH	Filipijns (Filipijnen)
+fj	Fijisch
+fo	Faeröers
+fr	Frans
+fr-BE	Frans (België)
+fr-CA	Frans (Canada)
+fr-CH	Frans (Zwitserland)
+fr-FR	Frans (Frankrijk)
+frm	Middelfrans
+fro	Oudfrans
+frr	Noord-Fries
+fur	Friulisch
+fy	Fries
+ga	Iers
+gaa	Ga
+gan	Ganyu
+gd	Schots-Gaelisch
+gez	Ge’ez
+gil	Gilbertees
+gl	Galicisch
+gl-ES	Galicisch (Spanje)
+gn	Guaraní
+goh	Oudhoogduits
+got	Gothisch
+grb	Grebo
+grc	Oudgrieks
+gsw	Zwitserduits
+gu	Gujarati
+gu-IN	Gujarati (India)
+gv	Manx
+gwi	Gwichʼin
+ha	Hausa
+hak	Hakka
+haw	Hawaïaans
+he	Hebreeuws
+he-IL	Hebreeuws (Israël)
+hi	Hindi
+hi-IN	Hindi (India)
+hil	Hiligaynon
+hit	Hettitisch
+hmn	Hmong
+ho	Hiri Motu
+hr	Kroatisch
+hr-HR	Kroatisch (Kroatië)
+hsb	Oppersorbisch
+hsn	Xiangyu
+ht	Haïtiaans Creools
+hu	Hongaars
+hu-HU	Hongaars (Hongarije)
+hy	Armeens
+hz	Herero
+ia	Interlingua
+iba	Iban
+id	Indonesisch
+id-ID	Indonesisch (Indonesië)
+ie	Interlingue
+ig	Igbo
+ii	Yi
+ik	Inupiaq
+ilo	Iloko
+inh	Ingoesjetisch
+io	Ido
+is	IJslands
+is-IS	IJslands (IJsland)
+it	Italiaans
+it-CH	Italiaans (Zwitserland)
+it-IT	Italiaans (Italië)
+iu	Inuktitut
+ja	Japans
+ja-JP	Japans (Japan)
+jbo	Lojban
+jpr	Judeo-Perzisch
+jrb	Judeo-Arabisch
+jv	Javaans
+ka	Georgisch
+kab	Kabylisch
+kac	Kachin
+kaw	Kawi
+kbd	Kabardisch
+kea	Kaapverdisch Creools
+kg	Kongo
+kha	Khasi
+khk	Mongools
+ki	Gikuyu
+kj	Kuanyama
+kk	Kazachs
+kl	Groenlands
+km	Khmer
+kn	Kannada
+kn-IN	Kannada (India)
+ko	Koreaans
+ko-KR	Koreaans (Zuid-Korea)
+kok	Konkani
+kos	Kosraeaans
+kpe	Kpelle
+kr	Kanuri
+krc	Karatsjaj-Balkarisch
+krl	Karelisch
+kru	Kurukh
+ks	Kasjmiri
+ksh	Kölsch
+ku	Koerdisch
+kum	Koemuks
+kut	Kutenai
+kv	Komi
+kw	Cornish
+ky	Kirgizisch
+la	Latijn
+lad	Ladino
+lb	Luxemburgs
+lez	Lezgisch
+lg	Luganda
+li	Limburgs
+lij	Ligurisch
+lmo	Lombardisch
+ln	Lingala
+lo	Laotiaans
+lou	Louisiana-Creools
+lt	Litouws
+lt-LT	Litouws (Litouwen)
+lu	Luba-Katanga
+lus	Mizo
+lv	Lets
+lv-LV	Lets (Letland)
+lzh	Klassiek Chinees
+mad	Madoerees
+mag	Magahi
+mai	Maithili
+mak	Makassaars
+man	Mandingo
+mas	Maa
+mdf	Moksja
+men	Mende
+mg	Malagassisch
+mga	Middeliers
+mh	Marshallees
+mi	Maori
+mic	Mi’kmaq
+min	Minangkabau
+mk	Macedonisch
+mk-MK	Macedonisch (Noord-Macedonië)
+ml	Malayalam
+ml-IN	Malayalam (India)
+mn	Mongools
+mnc	Mantsjoe
+mni	Meitei
+moh	Mohawk
+mos	Mossi
+mr	Marathi
+mr-IN	Marathi (India)
+ms	Maleis
+ms-MY	Maleis (Maleisië)
+mt	Maltees
+mul	Meerdere talen
+mus	Creek
+mwl	Mirandees
+my	Birmaans
+myv	Erzja
+na	Nauruaans
+nan	Minnanyu
+nap	Napolitaans
+nb	Noors - Bokmål
+nb-NO	Noors - Bokmål (Noorwegen)
+nd	Noord-Ndebele
+nds	Nedersaksisch
+ne	Nepalees
+new	Newari
+ng	Ndonga
+nia	Nias
+niu	Niueaans
+nl	Nederlands
+nl-BE	Vlaams
+nl-NL	Nederlands (Nederland)
+nn	Noors - Nynorsk
+nn-NO	Noors - Nynorsk (Noorwegen)
+no	Noors
+no-NO	Noors (Noorwegen)
+non	Oudnoors
+nqo	N’Ko
+nr	Zuid-Ndbele
+nso	Noord-Sotho
+nv	Navajo
+nwc	Klassiek Nepalbhasa
+ny	Nyanja
+nym	Nyamwezi
+oc	Occitaans
+oj	Ojibwa
+om	Afaan Oromo
+or	Odia
+os	Ossetisch
+osa	Osage
+ota	Ottomaans-Turks
+pa	Punjabi
+pa-IN	Punjabi (India)
+pag	Pangasinan
+pal	Pahlavi
+pam	Pampanga
+pap	Papiaments
+pau	Palaus
+pcm	Nigeriaans Pidgin
+peo	Oudperzisch
+phn	Foenicisch
+pi	Pali
+pl	Pools
+pl-PL	Pools (Polen)
+pms	Piëmontees
+pon	Pohnpeiaans
+prg	Oudpruisisch
+pro	Oudprovençaals
+ps	Pasjtoe
+pt	Portugees
+pt-BR	Portugees (Brazilië)
+pt-PT	Portugees (Portugal)
+qu	Quechua
+raj	Rajasthani
+rap	Rapanui
+rar	Rarotongan
+rm	Reto-Romaans
+rn	Kirundi
+ro	Roemeens
+ro-MD	Roemeens (Moldavië)
+ro-RO	Roemeens (Roemenië)
+rom	Romani
+ru	Russisch
+ru-RU	Russisch (Rusland)
+rup	Aroemeens
+rw	Kinyarwanda
+sa	Sanskriet
+sad	Sandawe
+sah	Jakoets
+sam	Samaritaans-Aramees
+sas	Sasak
+sat	Santali
+sc	Sardijns
+scn	Siciliaans
+sco	Schots
+sd	Sindhi
+se	Noord-Samisch
+sg	Sango
+sga	Oudiers
+shn	Shan
+si	Singalees
+sid	Sidamo
+sk	Slowaaks
+sk-SK	Slowaaks (Slowakije)
+sl	Sloveens
+sl-SI	Sloveens (Slovenië)
+sm	Samoaans
+sma	Zuid-Samisch
+smj	Lule-Samisch
+smn	Inari-Samisch
+sms	Skolt-Samisch
+sn	Shona
+snk	Soninke
+so	Somalisch
+sog	Sogdisch
+sq	Albanees
+sr	Servisch
+sr-Cyrl	Servisch (Cyrillisch)
+sr-Latn	Servisch (Latijns)
+sr-RS	Servisch (Servië)
+srn	Sranantongo
+srr	Serer
+ss	Swazi
+st	Zuid-Sotho
+su	Soendanees
+suk	Sukuma
+sus	Soesoe
+sux	Soemerisch
+sv	Zweeds
+sv-FI	Zweeds (Finland)
+sv-SE	Zweeds (Zweden)
+sw	Swahili
+swb	Shimaore
+syc	Klassiek Syrisch
+syr	Syrisch
+szl	Silezisch
+ta	Tamil
+ta-IN	Tamil (India)
+ta-LK	Tamil (Sri Lanka)
+te	Telugu
+te-IN	Telugu (India)
+tem	Timne
+ter	Tereno
+tet	Tetun
+tg	Tadzjieks
+th	Thai
+th-TH	Thai (Thailand)
+ti	Tigrinya
+tig	Tigre
+tk	Turkmeens
+tkl	Tokelaus
+tl	Tagalog
+tlh	Klingon
+tli	Tlingit
+tmh	Tamashek
+tn	Tswana
+to	Tongaans
+tog	Nyasa Tonga
+tpi	Tok Pisin
+tr	Turks
+tr-TR	Turks (Turkije)
+ts	Tsonga
+tsi	Tsimshian
+tt	Tataars
+tum	Toemboeka
+tvl	Tuvaluaans
+tw	Twi
+ty	Tahitiaans
+tyv	Toevaans
+udm	Oedmoerts
+ug	Oeigoers
+uga	Oegaritisch
+uk	Oekraïens
+uk-UA	Oekraïens (Oekraïne)
+umb	Umbundu
+und	Onbekende taal
+ur	Urdu
+ur-IN	Urdu (India)
+ur-PK	Urdu (Pakistan)
+uz	Oezbeeks
+ve	Venda
+vec	Venetiaans
+vep	Wepsisch
+vi	Vietnamees
+vi-VN	Vietnamees (Vietnam)
+vo	Volapük
+vot	Votisch
+wa	Waals
+wal	Wolaytta
+war	Waray
+was	Washo
+wo	Wolof
+wuu	Wuyu
+xal	Kalmuks
+xh	Xhosa
+yap	Yapees
+yi	Jiddisch
+yo	Yoruba
+yue	Kantonees
+yue-Hans	Kantonees (vereenvoudigd)
+yue-Hant	Kantonees (traditioneel)
+yue-HK	Kantonees (Hongkong SAR van China)
+za	Zhuang
+zap	Zapotec
+zen	Zenaga
+zgh	Standaard Marokkaanse Tamazight
+zh	Chinees
+zh-CN	Chinees (China)
+zh-Hans	Chinees (vereenvoudigd)
+zh-Hans-CN	Chinees (vereenvoudigd, China)
+zh-Hant	Chinees (traditioneel)
+zh-Hant-HK	Chinees (traditioneel, Hongkong SAR van China)
+zh-Hant-TW	Chinees (traditioneel, Taiwan)
+zh-HK	Chinees (Hongkong SAR van China)
+zh-SG	Chinees (Singapore)
+zh-TW	Chinees (Taiwan)
+zu	Zoeloe
+zun	Zuni
+zxx	Geen linguïstische inhoud
+zza	Zaza

@@ -39,6 +39,10 @@ inline const std::string LANGUAGE_OLD_DEFAULT = "English";
 // untranslated (system/language-overlay/README.txt)
 inline const std::string LANGUAGE_OVERLAY_FOLDER = "special://xbmc/system/language-overlay/";
 
+// Hades: what each language of the interface calls the languages of a film
+// (system/language-names/README.txt)
+inline const std::string LANGUAGE_NAMES_FOLDER = "special://xbmc/system/language-names/";
+
 class CLocalizeStrings : public ILocalizer
 {
 public:
@@ -52,6 +56,13 @@ public:
   // Hades: a copy: the strings of an add-on are read again when it is updated, while a script of it,
   // or a window, can still use one of the old ones
   std::string GetAddonString(const std::string& addonId, uint32_t code) const;
+  /*! \brief Hades: what the language of the interface calls another language
+   *  \param tag The BCP 47 tag of the other language, in any case.
+   *  \return Its name; where only the first part of the tag has one, that name and the rest of the
+   *          tag between brackets: "Alemán (LU)". An empty text where there is none, and always in
+   *          English, whose names CLanguageTag has.
+   */
+  std::string GetLanguageName(const std::string& tag) const;
 
   /*! \brief Clear all strings for a specific addon
    *  \param addonId the addon ID whose strings should be cleared
@@ -66,6 +77,7 @@ public:
 protected:
   std::unordered_map<uint32_t, LocStr> m_strings;
   std::unordered_map<std::string, std::unordered_map<uint32_t, LocStr>> m_addonStrings;
+  std::unordered_map<std::string, std::string> m_languageNames; // Hades: by the tag, in lower case
 
   mutable CSharedSection m_stringsMutex;
   mutable CSharedSection m_addonStringsMutex;

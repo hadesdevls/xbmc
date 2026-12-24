@@ -489,7 +489,7 @@
 					</include>
 					<include content="HadesPanelRow">
 						<param name="name" value="$ADDON[skin.estuary 51818]"/>
-						<param name="value" value="$INFO[VideoPlayer.AudioLanguage]"/>
+						<param name="value" value="$INFO[VideoPlayer.AudioLanguageEx]"/>
 						<param name="visible" value="!String.IsEmpty(VideoPlayer.AudioLanguage)"/>
 						<param name="width" value="560"/>
 						<param name="namewidth" value="220"/>
@@ -2598,7 +2598,7 @@
 					</include>
 					<include content="HadesPanelRow">
 						<param name="name" value="$ADDON[skin.estuary 51818]"/>
-						<param name="value" value="$INFO[VideoPlayer.AudioLanguage]"/>
+						<param name="value" value="$INFO[VideoPlayer.AudioLanguageEx]"/>
 						<param name="visible" value="!String.IsEmpty(VideoPlayer.AudioLanguage)"/>
 						<param name="width" value="560"/>
 						<param name="height" value="32"/>

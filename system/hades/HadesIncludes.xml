@@ -391,7 +391,7 @@
 		<value>$ADDON[skin.estuary 52793]</value>
 	</variable>
 	<variable name="HadesOvSubtitlesVar">
-		<value condition="VideoPlayer.HasSubtitles + VideoPlayer.SubtitlesEnabled + !String.IsEmpty(VideoPlayer.SubtitlesLanguage) + !String.IsEqual(VideoPlayer.SubtitlesLanguage,und)">$INFO[VideoPlayer.SubtitlesLanguage]$VAR[HadesSubtitleCodecVar, (,)]</value>
+		<value condition="VideoPlayer.HasSubtitles + VideoPlayer.SubtitlesEnabled + !String.IsEmpty(VideoPlayer.SubtitlesLanguage) + !String.IsEqual(VideoPlayer.SubtitlesLanguage,und)">$INFO[VideoPlayer.SubtitlesLanguageEx]$VAR[HadesSubtitleCodecVar, (,)]</value>
 		<value condition="VideoPlayer.HasSubtitles + VideoPlayer.SubtitlesEnabled">$LOCALIZE[305]$VAR[HadesSubtitleCodecVar, (,)]</value>
 		<value>$ADDON[skin.estuary 52796]</value>
 	</variable>

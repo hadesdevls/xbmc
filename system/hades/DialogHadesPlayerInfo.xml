@@ -934,7 +934,7 @@
 							<aligny>center</aligny>
 							<font>HadesPanelValue</font>
 							<textcolor>FFF7F6F2</textcolor>
-							<label>$INFO[VideoPlayer.AudioLanguage]</label>
+							<label>$INFO[VideoPlayer.AudioLanguageEx]</label>
 							<scroll estuary="false">true</scroll>
 							<disabledcolor>40FFFFFF</disabledcolor>
 							<selectedcolor>FFFFB70F</selectedcolor>
@@ -9536,7 +9536,7 @@
 							<aligny>center</aligny>
 							<font>HadesPanelValue</font>
 							<textcolor>FFF7F6F2</textcolor>
-							<label>$INFO[VideoPlayer.AudioLanguage]</label>
+							<label>$INFO[VideoPlayer.AudioLanguageEx]</label>
 							<scroll estuary="false">true</scroll>
 							<disabledcolor>40FFFFFF</disabledcolor>
 							<selectedcolor>FFFFB70F</selectedcolor>

@@ -1,0 +1,497 @@
+aa	Afarski
+ab	Abhaski
+ace	Aceški
+ae	Avestanski
+af	Afrikans
+ak	Akanski
+akk	Akadijski
+am	Amharski
+an	Aragonski
+ang	Staroengleski
+ann	Obolo
+ar	Arapski
+ar-001	Savremeni standardni arapski
+ar-AE	Arapski (Ujedinjeni Arapski Emirati)
+ar-EG	Arapski (Egipat)
+ar-LB	Arapski (Liban)
+ar-MA	Arapski (Maroko)
+ar-SA	Arapski (Saudijska Arabija)
+ar-SY	Arapski (Sirija)
+arc	Aramejski
+arn	Mapuče
+arp	Arapaho
+ars	Najdiarapski
+as	Asamski
+ast	Asturijski
+av	Avarski
+awa	Avadi
+ay	Ajmara
+az	Azerbejdžanski
+ba	Baškirski
+ban	Balijski
+bas	Basa
+be	Beloruski
+be-BY	Beloruski (Belorusija)
+bem	Bemba
+bg	Bugarski
+bg-BG	Bugarski (Bugarska)
+bho	Bodžpuri
+bi	Bislama
+bik	Bikol
+bin	Bini
+bla	Sisika
+bm	Bambara
+bn	Bengalski
+bn-BD	Bengalski (Bangladeš)
+bn-IN	Bengalski (Indija)
+bo	Tibetanski
+br	Bretonski
+brx	Bodo
+bs	Bosanski
+bs-BA	Bosanski (Bosna i Hercegovina)
+bua	Burjatski
+bug	Bugijski
+ca	Katalonski
+ca-ES	Katalonski (Španija)
+ca-valencia	Katalonski (Valencijska)
+ce	Čečenski
+ceb	Sebuanski
+ch	Čamoro
+chr	Čeroki
+chy	Čejenski
+ckb	Centralni kurdski
+cmn	Kineski
+cmn-Hans	Kineski (pojednostavljeno kinesko pismo)
+cmn-Hant	Kineski (tradicionalno kinesko pismo)
+co	Korzikanski
+cop	Koptski
+cr	Kri
+crs	Sejšelski kreolski francuski
+cs	Češki
+cs-CZ	Češki (Češka)
+csb	Kašupski
+cu	Crkvenoslovenski
+cv	Čuvaški
+cy	Velški
+da	Danski
+da-DK	Danski (Danska)
+dak	Dakota
+dar	Darginski
+de	Nemački
+de-AT	Austrijski nemački
+de-CH	Švajcarski visoki nemački
+de-DE	Nemački (Nemačka)
+den	Slejvi
+doi	Dogri
+dsb	Donjolužičkosrpski
+dua	Duala
+dum	Srednjeholandski
+dv	Maldivski
+dyu	Đula
+dz	Džonga
+ee	Eve
+egy	Staroegipatski
+el	Grčki
+el-GR	Grčki (Grčka)
+en	Engleski
+en-AU	Engleski (Australija)
+en-CA	Engleski (Kanada)
+en-GB	Engleski (Velika Britanija)
+en-HK	Engleski (SAR Hongkong [Kina])
+en-IE	Engleski (Irska)
+en-IN	Engleski (Indija)
+en-NZ	Engleski (Novi Zeland)
+en-SG	Engleski (Singapur)
+en-US	Engleski (Sjedinjene Američke Države)
+en-ZA	Engleski (Južnoafrička Republika)
+enm	Srednjeengleski
+eo	Esperanto
+es	Španski
+es-419	Latinoamerički španski
+es-AR	Španski (Argentina)
+es-BO	Španski (Bolivija)
+es-CL	Španski (Čile)
+es-CO	Španski (Kolumbija)
+es-CR	Španski (Kostarika)
+es-CU	Španski (Kuba)
+es-DO	Španski (Dominikanska Republika)
+es-EC	Španski (Ekvador)
+es-ES	Evropski španski
+es-GT	Španski (Gvatemala)
+es-HN	Španski (Honduras)
+es-MX	Meksički španski
+es-NI	Španski (Nikaragva)
+es-PA	Španski (Panama)
+es-PE	Španski (Peru)
+es-PR	Španski (Portoriko)
+es-PY	Španski (Paragvaj)
+es-SV	Španski (Salvador)
+es-US	Španski (Sjedinjene Države)
+es-UY	Španski (Urugvaj)
+es-VE	Španski (Venecuela)
+et	Estonski
+et-EE	Estonski (Estonija)
+eu	Baskijski
+eu-ES	Baskijski (Španija)
+ewo	Evondo
+fa	Persijski
+fa-AF	Dari
+fa-IR	Persijski (Iran)
+ff	Fula
+fi	Finski
+fi-FI	Finski (Finska)
+fil	Filipinski
+fil-PH	Filipinski (Filipini)
+fj	Fidžijski
+fo	Farski
+fr	Francuski
+fr-BE	Francuski (Belgija)
+fr-CA	Kanadski francuski
+fr-CH	Švajcarski francuski
+fr-FR	Francuski (Francuska)
+frm	Srednjefrancuski
+fro	Starofrancuski
+frr	Severnofrizijski
+fur	Friulski
+fy	Zapadni frizijski
+ga	Irski
+gaa	Ga
+gd	Škotski gelski
+gez	Geez
+gil	Gilbertski
+gl	Galicijski
+gl-ES	Galicijski (Španija)
+gn	Gvarani
+goh	Staronemački
+got	Gotski
+grb	Grebo
+grc	Starogrčki
+gsw	Nemački (Švajcarska)
+gu	Gudžarati
+gu-IN	Gudžarati (Indija)
+gv	Manks
+gwi	Gvičinski
+ha	Hausa
+haw	Havajski
+he	Hebrejski
+he-IL	Hebrejski (Izrael)
+hi	Hindi
+hi-IN	Hindi (Indija)
+hil	Hiligajnonski
+hit	Hetitski
+hmn	Hmonški
+ho	Hiri motu
+hr	Hrvatski
+hr-HR	Hrvatski (Hrvatska)
+hsb	Gornjolužičkosrpski
+ht	Haićanski
+hu	Mađarski
+hu-HU	Mađarski (Mađarska)
+hy	Jermenski
+hz	Herero
+ia	Interlingva
+iba	Ibanski
+id	Indonežanski
+id-ID	Indonežanski (Indonezija)
+ie	Interlingve
+ig	Igbo
+ii	Sečuanski ji
+ik	Inupik
+ilo	Iloko
+inh	Inguški
+io	Ido
+is	Islandski
+is-IS	Islandski (Island)
+it	Italijanski
+it-CH	Italijanski (Švajcarska)
+it-IT	Italijanski (Italija)
+iu	Inuktitutski
+ja	Japanski
+ja-JP	Japanski (Japan)
+jbo	Ložban
+jpr	Judeo-persijski
+jrb	Judeo-arapski
+jv	Javanski
+ka	Gruzijski
+kab	Kabile
+kac	Kačinski
+kaw	Kavi
+kbd	Kabardijski
+kea	Zelenortski
+kg	Kongo
+kha	Kasi
+khk	Mongolski
+ki	Kikuju
+kj	Kvanjama
+kk	Kazaški
+kl	Grenlandski
+km	Kmerski
+kn	Kanada
+kn-IN	Kanada (Indija)
+ko	Korejski
+ko-KR	Korejski (Južna Koreja)
+kok	Konkani
+kos	Kosrenski
+kpe	Kpele
+kr	Kanuri
+krc	Karačajsko-balkarski
+krl	Karelski
+kru	Kuruk
+ks	Kašmirski
+ksh	Kelnski
+ku	Kurdski
+kum	Kumički
+kut	Kutenaj
+kv	Komi
+kw	Kornvolski
+ky	Kirgiski
+la	Latinski
+lad	Ladino
+lb	Luksemburški
+lez	Lezginski
+lg	Ganda
+li	Limburški
+lij	Ligurski
+lmo	Lombard
+ln	Lingala
+lo	Laoski
+lou	Luizijanski kreolski
+lt	Litvanski
+lt-LT	Litvanski (Litvanija)
+lu	Luba-katanga
+lus	Mizo
+lv	Letonski
+lv-LV	Letonski (Letonija)
+mad	Madurski
+mag	Magahi
+mai	Maitili
+mak	Makasarski
+man	Mandingo
+mas	Masajski
+mdf	Mokša
+men	Mende
+mg	Malgaški
+mga	Srednjeirski
+mh	Maršalski
+mi	Maorski
+mic	Mikmak
+min	Minangkabau
+mk	Makedonski
+mk-MK	Makedonski (Severna Makedonija)
+ml	Malajalam
+ml-IN	Malajalam (Indija)
+mn	Mongolski
+mnc	Mandžurski
+mni	Manipurski
+moh	Mohočki
+mos	Mosi
+mr	Marati
+mr-IN	Marati (Indija)
+ms	Malajski
+ms-MY	Malajski (Malezija)
+mt	Malteški
+mul	Više jezika
+mus	Kriški
+mwl	Mirandski
+my	Burmanski
+myv	Erzja
+na	Nauruski
+nap	Napuljski
+nb	Norveški bukmol
+nb-NO	Norveški bukmol (Norveška)
+nd	Severni ndebele
+nds	Niskonemački
+ne	Nepalski
+new	Nevari
+ng	Ndonga
+nia	Nias
+niu	Niuejski
+nl	Holandski
+nl-BE	Flamanski
+nl-NL	Holandski (Holandija)
+nn	Norveški ninorsk
+nn-NO	Norveški ninorsk (Norveška)
+no	Norveški
+no-NO	Norveški (Norveška)
+non	Staronordijski
+nqo	Nko
+nr	Južni ndebele
+nso	Severni soto
+nv	Navaho
+nwc	Klasični nevarski
+ny	Njandža
+nym	Njamvezi
+oc	Oksitanski
+oj	Odžibve
+om	Oromo
+or	Odija
+os	Osetinski
+osa	Osage
+ota	Osmanski turski
+pa	Pendžapski
+pa-IN	Pendžapski (Indija)
+pag	Pangasinanski
+pal	Pahlavi
+pam	Pampanga
+pap	Papijamento
+pau	Palauski
+pcm	Nigerijski pidžin
+peo	Staropersijski
+phn	Feničanski
+pi	Pali
+pl	Poljski
+pl-PL	Poljski (Poljska)
+pon	Ponpejski
+prg	Pruski
+pro	Starooksitanski
+ps	Paštunski
+pt	Portugalski
+pt-BR	Brazilski portugalski
+pt-PT	Evropski portugalski
+qu	Kečua
+raj	Radžastanski
+rap	Rapanui
+rar	Rarotonganski
+rm	Romanš
+rn	Kirundi
+ro	Rumunski
+ro-MD	Moldavski
+ro-RO	Rumunski (Rumunija)
+rom	Romski
+ru	Ruski
+ru-RU	Ruski (Rusija)
+rup	Cincarski
+rw	Kinjaruanda
+sa	Sanskrit
+sad	Sandave
+sah	Saha
+sam	Samarijanski aramejski
+sas	Sasak
+sat	Santali
+sc	Sardinski
+scn	Sicilijanski
+sco	Škotski
+sd	Sindi
+se	Severni sami
+sg	Sango
+sga	Staroirski
+shn	Šanski
+si	Sinhaleški
+sid	Sidamo
+sk	Slovački
+sk-SK	Slovački (Slovačka)
+sl	Slovenački
+sl-SI	Slovenački (Slovenija)
+sm	Samoanski
+sma	Južni sami
+smj	Lule sami
+smn	Inari sami
+sms	Skolt sami
+sn	Šona
+snk	Soninke
+so	Somalski
+sog	Sogdijski
+sq	Albanski
+sr	Srpski
+sr-Cyrl	Srpski (ćirilica)
+sr-Latn	Srpski (latinica)
+sr-RS	Srpski (Srbija)
+srn	Sranan tongo
+srr	Sererski
+ss	Svazi
+st	Sesoto
+su	Sundski
+suk	Sukuma
+sus	Susu
+sux	Sumerski
+sv	Švedski
+sv-FI	Švedski (Finska)
+sv-SE	Švedski (Švedska)
+sw	Svahili
+swb	Komorski
+syc	Sirijački
+syr	Sirijski
+szl	Siležanski
+ta	Tamilski
+ta-IN	Tamilski (Indija)
+ta-LK	Tamilski (Šri Lanka)
+te	Telugu
+te-IN	Telugu (Indija)
+tem	Timne
+ter	Tereno
+tet	Tetum
+tg	Tadžički
+th	Tajski
+th-TH	Tajski (Tajland)
+ti	Tigrinja
+tig	Tigre
+tk	Turkmenski
+tkl	Tokelau
+tl	Tagalog
+tlh	Klingonski
+tli	Tlingit
+tmh	Tamašek
+tn	Cvana
+to	Tonganski
+tog	Njasa tonga
+tpi	Tok pisin
+tr	Turski
+tr-TR	Turski (Turska)
+ts	Conga
+tsi	Cimšian
+tt	Tatarski
+tum	Tumbuka
+tvl	Tuvalu
+tw	Tvi
+ty	Tahićanski
+tyv	Tuvinski
+udm	Udmurtski
+ug	Ujgurski
+uga	Ugaritski
+uk	Ukrajinski
+uk-UA	Ukrajinski (Ukrajina)
+umb	Umbundu
+und	Nepoznat jezik
+ur	Urdu
+ur-IN	Urdu (Indija)
+ur-PK	Urdu (Pakistan)
+uz	Uzbečki
+ve	Venda
+vec	Venecijanski
+vi	Vijetnamski
+vi-VN	Vijetnamski (Vijetnam)
+vo	Volapik
+vot	Vodski
+wa	Valonski
+wal	Volajta
+war	Varajski
+was	Vašo
+wo	Volof
+wuu	Vu kineski
+xal	Kalmički
+xh	Kosa
+yap	Japski
+yi	Jidiš
+yo	Joruba
+yue	Kantonski
+yue-Hans	Kantonski (pojednostavljeno kinesko pismo)
+yue-Hant	Kantonski (tradicionalno kinesko pismo)
+yue-HK	Kantonski (SAR Hongkong [Kina])
+za	Džuanški
+zap	Zapotečki
+zen	Zenaga
+zgh	Standardni marokanski tamazigt
+zh	Kineski
+zh-CN	Kineski (Kina)
+zh-Hans	Pojednostavljeni kineski
+zh-Hans-CN	Kineski (pojednostavljeno kinesko pismo, Kina)
+zh-Hant	Tradicionalni kineski
+zh-Hant-HK	Kineski (tradicionalno kinesko pismo, SAR Hongkong [Kina])
+zh-Hant-TW	Kineski (tradicionalno kinesko pismo, Tajvan)
+zh-HK	Kineski (SAR Hongkong [Kina])
+zh-SG	Kineski (Singapur)
+zh-TW	Kineski (Tajvan)
+zu	Zulu
+zun	Zuni
+zxx	Bez lingvističkog sadržaja
+zza	Zaza

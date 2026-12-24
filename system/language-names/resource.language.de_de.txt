@@ -1,0 +1,505 @@
+aa	Afar
+ab	Abchasisch
+ace	Aceh
+ae	Avestisch
+af	Afrikaans
+ak	Akan
+akk	Akkadisch
+am	Amharisch
+an	Aragonesisch
+ang	Altenglisch
+ann	Obolo
+ar	Arabisch
+ar-001	Modernes Hocharabisch
+ar-AE	Arabisch (Vereinigte Arabische Emirate)
+ar-EG	Arabisch (Ägypten)
+ar-LB	Arabisch (Libanon)
+ar-MA	Arabisch (Marokko)
+ar-SA	Arabisch (Saudi-Arabien)
+ar-SY	Arabisch (Syrien)
+arc	Aramäisch
+arn	Mapudungun
+arp	Arapaho
+ars	Arabisch (Nadschd)
+arz	Ägyptisches Arabisch
+as	Assamesisch
+ast	Asturisch
+av	Awarisch
+awa	Awadhi
+ay	Aymara
+az	Aserbaidschanisch
+ba	Baschkirisch
+ban	Balinesisch
+bar	Bairisch
+bas	Bassa
+be	Belarussisch
+be-BY	Belarussisch (Belarus)
+bem	Bemba
+bg	Bulgarisch
+bg-BG	Bulgarisch (Bulgarien)
+bho	Bhodschpuri
+bi	Bislama
+bik	Bikol
+bin	Bini
+bla	Blackfoot
+bm	Bambara
+bn	Bengalisch
+bn-BD	Bengalisch (Bangladesch)
+bn-IN	Bengalisch (Indien)
+bo	Tibetisch
+br	Bretonisch
+brx	Bodo
+bs	Bosnisch
+bs-BA	Bosnisch (Bosnien und Herzegowina)
+bua	Burjatisch
+bug	Buginesisch
+ca	Katalanisch
+ca-ES	Katalanisch (Spanien)
+ca-valencia	Katalanisch (Valencianisch)
+ce	Tschetschenisch
+ceb	Cebuano
+ch	Chamorro
+chr	Cherokee
+chy	Cheyenne
+ckb	Zentralkurdisch
+cmn	Chinesisch
+cmn-Hans	Chinesisch (Vereinfacht)
+cmn-Hant	Chinesisch (Traditionell)
+co	Korsisch
+cop	Koptisch
+cr	Cree
+crs	Seychellenkreol
+cs	Tschechisch
+cs-CZ	Tschechisch (Tschechien)
+csb	Kaschubisch
+cu	Kirchenslawisch
+cv	Tschuwaschisch
+cy	Walisisch
+da	Dänisch
+da-DK	Dänisch (Dänemark)
+dak	Dakota
+dar	Darginisch
+de	Deutsch
+de-AT	Österreichisches Deutsch
+de-CH	Schweizer Hochdeutsch
+de-DE	Deutsch (Deutschland)
+den	Slave
+doi	Dogri
+dsb	Niedersorbisch
+dua	Duala
+dum	Mittelniederländisch
+dv	Dhivehi
+dyu	Dyula
+dz	Dzongkha
+ee	Ewe
+egy	Ägyptisch
+el	Griechisch
+el-GR	Griechisch (Griechenland)
+en	Englisch
+en-AU	Englisch (Australien)
+en-CA	Englisch (Kanada)
+en-GB	Englisch (Vereinigtes Königreich)
+en-HK	Englisch (Sonderverwaltungsregion Hongkong)
+en-IE	Englisch (Irland)
+en-IN	Englisch (Indien)
+en-NZ	Englisch (Neuseeland)
+en-SG	Englisch (Singapur)
+en-US	Englisch (Vereinigte Staaten)
+en-ZA	Englisch (Südafrika)
+enm	Mittelenglisch
+eo	Esperanto
+es	Spanisch
+es-419	Spanisch (Lateinamerika)
+es-AR	Spanisch (Argentinien)
+es-BO	Spanisch (Bolivien)
+es-CL	Spanisch (Chile)
+es-CO	Spanisch (Kolumbien)
+es-CR	Spanisch (Costa Rica)
+es-CU	Spanisch (Kuba)
+es-DO	Spanisch (Dominikanische Republik)
+es-EC	Spanisch (Ecuador)
+es-ES	Spanisch (Spanien)
+es-GT	Spanisch (Guatemala)
+es-HN	Spanisch (Honduras)
+es-MX	Spanisch (Mexiko)
+es-NI	Spanisch (Nicaragua)
+es-PA	Spanisch (Panama)
+es-PE	Spanisch (Peru)
+es-PR	Spanisch (Puerto Rico)
+es-PY	Spanisch (Paraguay)
+es-SV	Spanisch (El Salvador)
+es-US	Spanisch (Vereinigte Staaten)
+es-UY	Spanisch (Uruguay)
+es-VE	Spanisch (Venezuela)
+et	Estnisch
+et-EE	Estnisch (Estland)
+eu	Baskisch
+eu-ES	Baskisch (Spanien)
+ewo	Ewondo
+fa	Persisch
+fa-AF	Dari
+fa-IR	Persisch (Iran)
+ff	Ful
+fi	Finnisch
+fi-FI	Finnisch (Finnland)
+fil	Filipino
+fil-PH	Filipino (Philippinen)
+fj	Fidschi
+fo	Färöisch
+fr	Französisch
+fr-BE	Französisch (Belgien)
+fr-CA	Französisch (Kanada)
+fr-CH	Französisch (Schweiz)
+fr-FR	Französisch (Frankreich)
+frm	Mittelfranzösisch
+fro	Altfranzösisch
+frr	Nordfriesisch
+fur	Friaulisch
+fy	Westfriesisch
+ga	Irisch
+gaa	Ga
+gd	Gälisch (Schottland)
+gez	Geez
+gil	Kiribatisch
+gl	Galicisch
+gl-ES	Galicisch (Spanien)
+gn	Guaraní
+goh	Althochdeutsch
+got	Gotisch
+grb	Grebo
+grc	Altgriechisch
+gsw	Schweizerdeutsch
+gu	Gujarati
+gu-IN	Gujarati (Indien)
+gv	Manx
+gwi	Kutchin
+ha	Haussa
+hak	Hakka
+haw	Hawaiisch
+he	Hebräisch
+he-IL	Hebräisch (Israel)
+hi	Hindi
+hi-IN	Hindi (Indien)
+hil	Hiligaynon
+hit	Hethitisch
+hmn	Miao
+ho	Hiri-Motu
+hr	Kroatisch
+hr-HR	Kroatisch (Kroatien)
+hsb	Obersorbisch
+hsn	Xiang
+ht	Haiti-Kreolisch
+hu	Ungarisch
+hu-HU	Ungarisch (Ungarn)
+hy	Armenisch
+hz	Herero
+ia	Interlingua
+iba	Iban
+id	Indonesisch
+id-ID	Indonesisch (Indonesien)
+ie	Interlingue
+ig	Igbo
+ii	Yi
+ik	Inupiak
+ilo	Ilokano
+inh	Inguschisch
+io	Ido
+is	Isländisch
+is-IS	Isländisch (Island)
+it	Italienisch
+it-CH	Italienisch (Schweiz)
+it-IT	Italienisch (Italien)
+iu	Inuktitut
+ja	Japanisch
+ja-JP	Japanisch (Japan)
+jbo	Lojban
+jpr	Jüdisch-Persisch
+jrb	Jüdisch-Arabisch
+jv	Javanisch
+ka	Georgisch
+kab	Kabylisch
+kac	Kachin
+kaw	Kawi
+kbd	Kabardinisch
+kea	Kabuverdianu
+kg	Kongolesisch
+kha	Khasi
+khk	Mongolisch
+ki	Kikuyu
+kj	Kwanyama
+kk	Kasachisch
+kl	Grönländisch
+km	Khmer
+kn	Kannada
+kn-IN	Kannada (Indien)
+ko	Koreanisch
+ko-KR	Koreanisch (Südkorea)
+kok	Konkani
+kos	Kosraeanisch
+kpe	Kpelle
+kr	Kanuri
+krc	Karatschaiisch-Balkarisch
+krl	Karelisch
+kru	Oraon
+ks	Kaschmiri
+ksh	Kölsch
+ku	Kurdisch
+kum	Kumükisch
+kut	Kutenai
+kv	Komi
+kw	Kornisch
+ky	Kirgisisch
+la	Latein
+lad	Ladino
+lb	Luxemburgisch
+lez	Lesgisch
+lg	Ganda
+li	Limburgisch
+lij	Ligurisch
+lmo	Lombardisch
+ln	Lingala
+lo	Laotisch
+lou	Kreol (Louisiana)
+lt	Litauisch
+lt-LT	Litauisch (Litauen)
+lu	Luba-Katanga
+lus	Lushai
+lv	Lettisch
+lv-LV	Lettisch (Lettland)
+lzh	Klassisches Chinesisch
+mad	Maduresisch
+mag	Khotta
+mai	Maithili
+mak	Makassarisch
+man	Malinke
+mas	Massai
+mdf	Mokschanisch
+men	Mende
+mg	Malagasy
+mga	Mittelirisch
+mh	Marschallesisch
+mi	Māori
+mic	Micmac
+min	Minangkabau
+mk	Mazedonisch
+mk-MK	Mazedonisch (Nordmazedonien)
+ml	Malayalam
+ml-IN	Malayalam (Indien)
+mn	Mongolisch
+mnc	Mandschurisch
+mni	Meithei
+moh	Mohawk
+mos	Mossi
+mr	Marathi
+mr-IN	Marathi (Indien)
+ms	Malaiisch
+ms-MY	Malaiisch (Malaysia)
+mt	Maltesisch
+mul	Mehrsprachig
+mus	Muskogee
+mwl	Mirandesisch
+my	Birmanisch
+myv	Ersja-Mordwinisch
+na	Nauruisch
+nan	Min Nan
+nap	Neapolitanisch
+nb	Norwegisch (Bokmål)
+nb-NO	Norwegisch (Bokmål) (Norwegen)
+nd	Nord-Ndebele
+nds	Niederdeutsch
+ne	Nepalesisch
+new	Newari
+ng	Ndonga
+nia	Nias
+niu	Niue
+nl	Niederländisch
+nl-BE	Flämisch
+nl-NL	Niederländisch (Niederlande)
+nn	Norwegisch (Nynorsk)
+nn-NO	Norwegisch (Nynorsk) (Norwegen)
+no	Norwegisch
+no-NO	Norwegisch (Norwegen)
+non	Altnordisch
+nqo	N’Ko
+nr	Süd-Ndebele
+nso	Nord-Sotho
+nv	Navajo
+nwc	Alt-Newari
+ny	Nyanja
+nym	Nyamwezi
+oc	Okzitanisch
+oj	Ojibwa
+om	Oromo
+or	Oriya
+os	Ossetisch
+osa	Osage
+ota	Osmanisch
+pa	Punjabi
+pa-IN	Punjabi (Indien)
+pag	Pangasinan
+pal	Mittelpersisch
+pam	Pampanggan
+pap	Papiamento
+pau	Palau
+pcm	Nigerianisches Pidgin
+peo	Altpersisch
+phn	Phönizisch
+pi	Pali
+pl	Polnisch
+pl-PL	Polnisch (Polen)
+pms	Piemontesisch
+pon	Ponapeanisch
+prg	Altpreußisch
+pro	Altprovenzalisch
+ps	Paschtu
+pt	Portugiesisch
+pt-BR	Portugiesisch (Brasilien)
+pt-PT	Portugiesisch (Portugal)
+qu	Quechua
+raj	Rajasthani
+rap	Rapanui
+rar	Rarotonganisch
+rm	Rätoromanisch
+rn	Rundi
+ro	Rumänisch
+ro-MD	Moldauisch
+ro-RO	Rumänisch (Rumänien)
+rom	Romani
+ru	Russisch
+ru-RU	Russisch (Russland)
+rup	Aromunisch
+rw	Kinyarwanda
+sa	Sanskrit
+sad	Sandawe
+sah	Jakutisch
+sam	Samaritanisch
+sas	Sasak
+sat	Santali
+sc	Sardisch
+scn	Sizilianisch
+sco	Schottisch
+sd	Sindhi
+se	Nordsamisch
+sg	Sango
+sga	Altirisch
+shn	Schan
+si	Singhalesisch
+sid	Sidamo
+sk	Slowakisch
+sk-SK	Slowakisch (Slowakei)
+sl	Slowenisch
+sl-SI	Slowenisch (Slowenien)
+sm	Samoanisch
+sma	Südsamisch
+smj	Lule-Samisch
+smn	Inari-Samisch
+sms	Skolt-Samisch
+sn	Shona
+snk	Soninke
+so	Somali
+sog	Sogdisch
+sq	Albanisch
+sr	Serbisch
+sr-Cyrl	Serbisch (Kyrillisch)
+sr-Latn	Serbisch (Lateinisch)
+sr-RS	Serbisch (Serbien)
+srn	Srananisch
+srr	Serer
+ss	Swazi
+st	Süd-Sotho
+su	Sundanesisch
+suk	Sukuma
+sus	Susu
+sux	Sumerisch
+sv	Schwedisch
+sv-FI	Schwedisch (Finnland)
+sv-SE	Schwedisch (Schweden)
+sw	Suaheli
+swb	Komorisch
+syc	Altsyrisch
+syr	Syrisch
+szl	Schlesisch (Wasserpolnisch)
+ta	Tamil
+ta-IN	Tamil (Indien)
+ta-LK	Tamil (Sri Lanka)
+te	Telugu
+te-IN	Telugu (Indien)
+tem	Temne
+ter	Tereno
+tet	Tetum
+tg	Tadschikisch
+th	Thailändisch
+th-TH	Thailändisch (Thailand)
+ti	Tigrinya
+tig	Tigre
+tk	Turkmenisch
+tkl	Tokelauanisch
+tl	Tagalog
+tlh	Klingonisch
+tli	Tlingit
+tmh	Tamaseq
+tn	Tswana
+to	Tongaisch
+tog	Nyasa Tonga
+tpi	Neumelanesisch
+tr	Türkisch
+tr-TR	Türkisch (Türkei)
+ts	Tsonga
+tsi	Tsimshian
+tt	Tatarisch
+tum	Tumbuka
+tvl	Tuvaluisch
+tw	Twi
+ty	Tahitisch
+tyv	Tuwinisch
+udm	Udmurtisch
+ug	Uigurisch
+uga	Ugaritisch
+uk	Ukrainisch
+uk-UA	Ukrainisch (Ukraine)
+umb	Umbundu
+und	Unbekannte Sprache
+ur	Urdu
+ur-IN	Urdu (Indien)
+ur-PK	Urdu (Pakistan)
+uz	Usbekisch
+ve	Venda
+vec	Venetisch
+vep	Wepsisch
+vi	Vietnamesisch
+vi-VN	Vietnamesisch (Vietnam)
+vo	Volapük
+vot	Wotisch
+wa	Wallonisch
+wal	Walamo
+war	Waray
+was	Washo
+wo	Wolof
+wuu	Wu
+xal	Kalmückisch
+xh	Xhosa
+yap	Yapesisch
+yi	Jiddisch
+yo	Yoruba
+yue	Kantonesisch
+yue-Hans	Kantonesisch (Vereinfacht)
+yue-Hant	Kantonesisch (Traditionell)
+yue-HK	Kantonesisch (Sonderverwaltungsregion Hongkong)
+za	Zhuang
+zap	Zapotekisch
+zen	Zenaga
+zgh	Tamazight
+zh	Chinesisch
+zh-CN	Chinesisch (China)
+zh-Hans	Chinesisch (vereinfacht)
+zh-Hans-CN	Chinesisch (Vereinfacht, China)
+zh-Hant	Chinesisch (traditionell)
+zh-Hant-HK	Chinesisch (Traditionell, Sonderverwaltungsregion Hongkong)
+zh-Hant-TW	Chinesisch (Traditionell, Taiwan)
+zh-HK	Chinesisch (Sonderverwaltungsregion Hongkong)
+zh-SG	Chinesisch (Singapur)
+zh-TW	Chinesisch (Taiwan)
+zu	Zulu
+zun	Zuni
+zxx	Keine Sprachinhalte
+zza	Zaza

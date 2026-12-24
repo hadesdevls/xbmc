@@ -1,0 +1,498 @@
+aa	Afar
+ab	Abxaz
+ace	Akin
+ae	Avestan
+af	Afrikaans
+ak	Akan
+akk	Akkad
+am	Amhar
+an	Araqon
+ang	Qədim ingilis
+ann	Obolo
+ar	Ərəb
+ar-001	Müasir standart ərəb
+ar-AE	Ərəb (Birləşmiş Ərəb Əmirlikləri)
+ar-EG	Ərəb (Misir)
+ar-LB	Ərəb (Livan)
+ar-MA	Ərəb (Mərakeş)
+ar-SA	Ərəb (Səudiyyə Ərəbistanı)
+ar-SY	Ərəb (Suriya)
+arc	Aramik
+arn	Mapuçe
+arp	Arapaho
+ars	Nəcd ərəbcəsi
+as	Assam
+ast	Asturiya
+av	Avar
+awa	Avadhi
+ay	Aymara
+az	Azərbaycan
+ba	Başqırd
+ban	Bali
+bas	Basa
+be	Belarus
+be-BY	Belarus (Belarus)
+bem	Bemba
+bg	Bolqar
+bg-BG	Bolqar (Bolqarıstan)
+bho	Bxoçpuri
+bi	Bislama
+bik	Bikol
+bin	Bini
+bla	Siksikə
+bm	Bambara
+bn	Benqal
+bn-BD	Benqal (Banqladeş)
+bn-IN	Benqal (Hindistan)
+bo	Tibet
+br	Breton
+brx	Bodo
+bs	Bosniya
+bs-BA	Bosniya (Bosniya və Herseqovina)
+bua	Buryat
+bug	Bugin
+ca	Katalan
+ca-ES	Katalan (İspaniya)
+ce	Çeçen
+ceb	Sebuan
+ch	Çamoro
+chr	Çeroki
+chy	Çeyen
+ckb	Mərkəzi kürdcə
+cmn	Çin
+cmn-Hans	Çin (sadələşmiş)
+cmn-Hant	Çin (ənənəvi)
+co	Korsika
+cop	Kopt
+cr	Kri
+crs	Seyşel kreol fransızcası
+cs	Çex
+cs-CZ	Çex (Çexiya)
+csb	Kaşubyan
+cu	Slavyan
+cv	Çuvaş
+cy	Uels
+da	Danimarka
+da-DK	Danimarka (Danimarka)
+dak	Dakota
+dar	Darqva
+de	Alman
+de-AT	Avstriya almancası
+de-CH	Alman (İsveçrə)
+de-DE	Alman (Almaniya)
+den	Slavey
+doi	Doqri
+dsb	Aşağı sorb
+dua	Duala
+dum	Orta holland
+dv	Maldiv
+dyu	Dyula
+dz	Dzonqxa
+ee	Eve
+egy	Qədim misir
+el	Yunan
+el-GR	Yunan (Yunanıstan)
+en	İngilis
+en-AU	Avstraliya ingiliscəsi
+en-CA	Kanada ingiliscəsi
+en-GB	Britaniya ingiliscəsi
+en-HK	İngilis (Honq Konq Xüsusi İnzibati Rayonu Çin)
+en-IE	İngilis (İrlandiya)
+en-IN	İngilis (Hindistan)
+en-NZ	İngilis (Yeni Zelandiya)
+en-SG	İngilis (Sinqapur)
+en-US	Amerika ingiliscəsi
+en-ZA	İngilis (Cənub Afrika)
+enm	Orta ingilis
+eo	Esperanto
+es	İspan
+es-419	Latın Amerikası ispancası
+es-AR	İspan (Argentina)
+es-BO	İspan (Boliviya)
+es-CL	İspan (Çili)
+es-CO	İspan (Kolumbiya)
+es-CR	İspan (Kosta Rika)
+es-CU	İspan (Kuba)
+es-DO	İspan (Dominikan Respublikası)
+es-EC	İspan (Ekvador)
+es-ES	Kastiliya ispancası
+es-GT	İspan (Qvatemala)
+es-HN	İspan (Honduras)
+es-MX	Meksika ispancası
+es-NI	İspan (Nikaraqua)
+es-PA	İspan (Panama)
+es-PE	İspan (Peru)
+es-PR	İspan (Puerto Riko)
+es-PY	İspan (Paraqvay)
+es-SV	İspan (Salvador)
+es-US	İspan (Amerika Birləşmiş Ştatları)
+es-UY	İspan (Uruqvay)
+es-VE	İspan (Venesuela)
+et	Eston
+et-EE	Eston (Estoniya)
+eu	Bask
+eu-ES	Bask (İspaniya)
+ewo	Evondo
+fa	Fars
+fa-AF	Dari
+fa-IR	Fars (İran)
+ff	Fula
+fi	Fin
+fi-FI	Fin (Finlandiya)
+fil	Filippin
+fil-PH	Filippin (Filippin)
+fj	Fici
+fo	Farer
+fr	Fransız
+fr-BE	Fransız (Belçika)
+fr-CA	Kanada fransızcası
+fr-CH	İsveçrə fransızcası
+fr-FR	Fransız (Fransa)
+frm	Orta fransız
+fro	Qədim fransız
+frr	Şimali fris
+fur	Friul
+fy	Qərbi friz
+ga	İrland
+gaa	Qa
+gan	Qan
+gd	Şotlandiya keltcəsi
+gez	Qez
+gil	Qilbert
+gl	Qalisiya
+gl-ES	Qalisiya (İspaniya)
+gn	Quarani
+goh	Qədim alman
+got	Qotika
+grb	Qrebo
+grc	Qədim yunan
+gsw	İsveçrə almancası
+gu	Qucarat
+gu-IN	Qucarat (Hindistan)
+gv	Manks
+gwi	Qviçin
+ha	Hausa
+hak	Hakka
+haw	Havay
+he	İvrit
+he-IL	İvrit (İsrail)
+hi	Hind
+hi-IN	Hind (Hindistan)
+hil	Hiliqaynon
+hit	Hittit
+hmn	Monq
+ho	Hiri motu
+hr	Xorvat
+hr-HR	Xorvat (Xorvatiya)
+hsb	Yuxarı sorb
+hsn	Syan
+ht	Haiti kreol
+hu	Macar
+hu-HU	Macar (Macarıstan)
+hy	Erməni
+hz	Herero
+ia	İnterlinqua
+iba	İban
+id	İndoneziya
+id-ID	İndoneziya (İndoneziya)
+ie	İnterlinqve
+ig	İqbo
+ii	Siçuan yi
+ik	İnupiaq
+ilo	İloko
+inh	İnquş
+io	İdo
+is	İsland
+is-IS	İsland (İslandiya)
+it	İtalyan
+it-CH	İtalyan (İsveçrə)
+it-IT	İtalyan (İtaliya)
+iu	İnuktitut
+ja	Yapon
+ja-JP	Yapon (Yaponiya)
+jbo	Loğban
+jpr	İvrit-fars
+jrb	İvrit-ərəb
+jv	Yava
+ka	Gürcü
+kab	Kabile
+kac	Kaçin
+kaw	Kavi
+kbd	Kabarda-çərkəz
+kea	Kabuverdianu
+kg	Konqo
+kha	Xazi
+khk	Monqol
+ki	Kikuyu
+kj	Kuanyama
+kk	Qazax
+kl	Kalaallisut
+km	Kxmer
+kn	Kannada
+kn-IN	Kannada (Hindistan)
+ko	Koreya
+ko-KR	Koreya (Cənubi Koreya)
+kok	Konkani
+kos	Kosreyan
+kpe	Kpelle
+kr	Kanuri
+krc	Qaraçay-balkar
+krl	Karel
+kru	Kurux
+ks	Kəşmir
+ksh	Köln
+ku	Kürd
+kum	Kumık
+kut	Kutenay
+kv	Komi
+kw	Korn
+ky	Qırğız
+la	Latın
+lad	Sefard
+lb	Lüksemburq
+lez	Ləzgi
+lg	Qanda
+li	Limburq
+lij	Liquriya dili
+lmo	Lombard dili
+ln	Linqala
+lo	Laos
+lou	Luiziana kreolu
+lt	Litva
+lt-LT	Litva (Litva)
+lu	Luba-katanqa
+lus	Mizo
+lv	Latış
+lv-LV	Latış (Latviya)
+mad	Maduriz
+mag	Maqahi
+mai	Maitili
+mak	Makasar
+man	Məndinqo
+mas	Masay
+mdf	Mokşa
+men	Mende
+mg	Malaqas
+mga	Orta irland
+mh	Marşal
+mi	Māori
+mic	Mikmak
+min	Minanqkaban
+mk	Makedon
+mk-MK	Makedon (Şimali Makedoniya)
+ml	Malayalam
+ml-IN	Malayalam (Hindistan)
+mn	Monqol
+mnc	Mançu
+mni	Manipüri
+moh	Mohavk
+mos	Mosi
+mr	Marathi
+mr-IN	Marathi (Hindistan)
+ms	Malay
+ms-MY	Malay (Malayziya)
+mt	Malta
+mul	Çoxsaylı dillər
+mus	Krik
+mwl	Mirand
+my	Birman
+myv	Erzya
+na	Nauru
+nan	Min Nan
+nap	Neapolitan
+nb	Bokmal norveç
+nb-NO	Bokmal norveç (Norveç)
+nd	Şimali ndebele
+nds	Aşağı alman
+ne	Nepal
+new	Nevari
+ng	Ndonqa
+nia	Nias
+niu	Niyuan
+nl	Holland
+nl-BE	Flamand
+nl-NL	Holland (Niderland)
+nn	Nünorsk norveç
+nn-NO	Nünorsk norveç (Norveç)
+no	Norveç
+no-NO	Norveç (Norveç)
+non	Qədim nors
+nqo	Nko
+nr	Cənubi ndebele
+nso	Şimal soto
+nv	Navayo
+ny	Nyanca
+nym	Nyamvezi
+oc	Oksitan
+oj	Ocibva
+om	Oromo
+or	Odiya
+os	Osetin
+osa	Osage
+ota	Osman
+pa	Pəncab
+pa-IN	Pəncab (Hindistan)
+pag	Panqasinan
+pal	Pəhləvi
+pam	Pampanqa
+pap	Papyamento
+pau	Palayan
+pcm	Niger kreol
+peo	Qədim fars
+phn	Foyenik
+pi	Pali
+pl	Polyak
+pl-PL	Polyak (Polşa)
+pon	Ponpey
+prg	Pruss
+pro	Qədim provansal
+ps	Puştu
+pt	Portuqal
+pt-BR	Braziliya portuqalcası
+pt-PT	Portuqaliya portuqalcası
+qu	Keçua
+raj	Racastani
+rap	Rapanui
+rar	Rarotonqan
+rm	Romanş
+rn	Rundi
+ro	Rumın
+ro-MD	Moldav
+ro-RO	Rumın (Rumıniya)
+rom	Roman
+ru	Rus
+ru-RU	Rus (Rusiya)
+rup	Aroman
+rw	Kinyarvanda
+sa	Sanskrit
+sad	Sandave
+sah	Saxa
+sam	Samaritan
+sas	Sasak
+sat	Santal
+sc	Sardin
+scn	Siciliya
+sco	Skots
+sd	Sindhi
+se	Şimali sami
+sg	Sanqo
+sga	Qədim irland
+shn	Şan
+si	Sinhala
+sid	Sidamo
+sk	Slovak
+sk-SK	Slovak (Slovakiya)
+sl	Sloven
+sl-SI	Sloven (Sloveniya)
+sm	Samoa
+sma	Cənubi sami
+smj	Lule sami
+smn	İnari sami
+sms	Skolt sami
+sn	Şona
+snk	Soninke
+so	Somali
+sog	Soqdiyen
+sq	Alban
+sr	Serb
+sr-Cyrl	Serb (kiril)
+sr-Latn	Serb (latın)
+sr-RS	Serb (Serbiya)
+srn	Sranan tonqo
+srr	Serer
+ss	Svati
+st	Sesoto
+su	Sundan
+suk	Sukuma
+sus	Susu
+sux	Sumeryan
+sv	İsveç
+sv-FI	İsveç (Finlandiya)
+sv-SE	İsveç (İsveç)
+sw	Suahili
+swb	Komor
+syr	Suriya
+szl	Silez dili
+ta	Tamil
+ta-IN	Tamil (Hindistan)
+ta-LK	Tamil (Şri-Lanka)
+te	Teluqu
+te-IN	Teluqu (Hindistan)
+tem	Timne
+ter	Tereno
+tet	Tetum
+tg	Tacik
+th	Tay
+th-TH	Tay (Tailand)
+ti	Tiqrin
+tig	Tiqre
+tk	Türkmən
+tkl	Tokelay
+tl	Taqaloq
+tlh	Klinqon
+tli	Tlinqit
+tmh	Tamaşek
+tn	Svana
+to	Tonqa
+tog	Nyasa tonqa
+tpi	Tok pisin
+tr	Türk
+tr-TR	Türk (Türkiyə)
+ts	Sonqa
+tsi	Simşyan
+tt	Tatar
+tum	Tumbuka
+tvl	Tuvalu
+tw	Tvi
+ty	Taxiti
+tyv	Tuvinyan
+udm	Udmurt
+ug	Uyğur
+uga	Uqarit
+uk	Ukrayna
+uk-UA	Ukrayna (Ukrayna)
+umb	Umbundu
+und	Naməlum dil
+ur	Urdu
+ur-IN	Urdu (Hindistan)
+ur-PK	Urdu (Pakistan)
+uz	Özbək
+ve	Venda
+vec	Venet dili
+vi	Vyetnam
+vi-VN	Vyetnam (Vyetnam)
+vo	Volapük
+vot	Votik
+wa	Valun
+wal	Valamo
+war	Varay
+was	Vaşo
+wo	Volof
+wuu	Vu
+xal	Kalmık
+xh	Xosa
+yap	Yapiz
+yi	İdiş
+yo	Yoruba
+yue	Kanton
+yue-Hans	Kanton (sadələşmiş)
+yue-Hant	Kanton (ənənəvi)
+yue-HK	Kanton (Honq Konq Xüsusi İnzibati Rayonu Çin)
+za	Çjuan
+zap	Zapotek
+zen	Zenaqa
+zgh	Tamazi
+zh	Çin
+zh-CN	Çin (Çin)
+zh-Hans	Sadələşmiş çin
+zh-Hans-CN	Çin (sadələşmiş, Çin)
+zh-Hant	Ənənəvi çin
+zh-Hant-HK	Çin (ənənəvi, Honq Konq Xüsusi İnzibati Rayonu Çin)
+zh-Hant-TW	Çin (ənənəvi, Tayvan)
+zh-HK	Çin (Honq Konq Xüsusi İnzibati Rayonu Çin)
+zh-SG	Çin (Sinqapur)
+zh-TW	Çin (Tayvan)
+zu	Zulu
+zun	Zuni
+zxx	Dil məzmunu yoxdur
+zza	Zaza

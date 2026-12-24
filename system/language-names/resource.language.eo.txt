@@ -1,0 +1,435 @@
+aa	Afara
+ab	Abĥaza
+ace	Aĉea
+af	Afrikansa
+ak	Akana
+am	Amhara
+an	Aragona
+apc	Araba levantenia
+ar	Araba
+ar-001	Araba moderna norma
+ar-AE	Araba (Unuiĝintaj Arabaj Emirlandoj)
+ar-EG	Araba (Egiptujo)
+ar-LB	Araba (Libano)
+ar-MA	Araba (Maroko)
+ar-SA	Araba (Sauda Arabujo)
+ar-SY	Araba (Sirio)
+arn	Mapuĉa
+arp	Arapaha
+ars	Araba naĝda
+as	Asama
+ast	Astura
+av	Avara
+awa	Avadhia
+ay	Ajmara
+az	Azerbajĝana
+ba	Baŝkira
+ban	Balia
+bas	Basaa
+be	Belorusa
+be-BY	Belorusa (Belorusujo)
+bem	Bemba
+bg	Bulgara
+bg-BG	Bulgara (Bulgarujo)
+bho	Boĝpura
+bi	Bislamo
+bin	Edoa
+bla	Nigrapieda
+bm	Bambara
+bn	Bengala
+bn-BD	Bengala (Bangladeŝo)
+bn-IN	Bengala (Hindujo)
+bo	Tibeta
+br	Bretona
+brx	Bodoa
+bs	Bosna
+bs-BA	Bosna (Bosnujo kaj Hercegovino)
+bua	Burjata
+bug	Buĝia
+ca	Kataluna
+ca-ES	Kataluna (Hispanujo)
+ce	Ĉeĉena
+ceb	Cebua
+ch	Ĉamora
+chr	Ĉeroka
+chy	Ĉejena
+ckb	Kurda centra
+cmn	Ĉina
+cmn-Hans	Ĉina (simpligita)
+cmn-Hant	Ĉina (tradicia)
+co	Korsika
+cop	Kopta
+cs	Ĉeĥa
+cs-CZ	Ĉeĥa (Ĉeĥujo)
+cu	Malnovslava
+cv	Ĉuvaŝa
+cy	Kimra
+da	Dana
+da-DK	Dana (Danujo)
+dak	Dakota
+dar	Dargva
+de	Germana
+de-AT	Germana aŭstra
+de-CH	Germana svisa
+de-DE	Germana (Germanujo)
+doi	Dogra
+dsb	Malsuprasoraba
+dua	Dualaa
+dv	Maldiva
+dz	Dzonko
+ee	Evea
+el	Greka
+el-GR	Greka (Grekujo)
+en	Angla
+en-AU	Angla aŭstralia
+en-CA	Angla kanada
+en-GB	Angla brita
+en-HK	Angla (Honkongo [SAR de Ĉinujo])
+en-IE	Angla (Irlando)
+en-IN	Angla (Hindujo)
+en-NZ	Angla (Nov-Zelando)
+en-SG	Angla (Singapuro)
+en-US	Angla usona
+en-ZA	Angla (Sud-Afriko)
+eo	Esperanto
+es	Hispana
+es-419	Hispana amerika
+es-AR	Hispana (Argentino)
+es-BO	Hispana (Bolivio)
+es-CL	Hispana (Ĉilio)
+es-CO	Hispana (Kolombio)
+es-CR	Hispana (Kostariko)
+es-CU	Hispana (Kubo)
+es-DO	Hispana (Dominika Respubliko)
+es-EC	Hispana (Ekvadoro)
+es-ES	Hispana eŭropa
+es-GT	Hispana (Gvatemalo)
+es-HN	Hispana (Honduro)
+es-MX	Hispana meksika
+es-NI	Hispana (Nikaragvo)
+es-PA	Hispana (Panamo)
+es-PE	Hispana (Peruo)
+es-PR	Hispana (Puertoriko)
+es-PY	Hispana (Paragvajo)
+es-SV	Hispana (Salvadoro)
+es-US	Hispana (Usono)
+es-UY	Hispana (Urugvajo)
+es-VE	Hispana (Venezuelo)
+et	Estona
+et-EE	Estona (Estonujo)
+eu	Eŭska
+eu-ES	Eŭska (Hispanujo)
+ewo	Eunda
+fa	Persa
+fa-AF	Persa (Afganujo)
+fa-IR	Persa (Irano)
+ff	Fula
+fi	Finna
+fi-FI	Finna (Finnlando)
+fil	Filipina
+fil-PH	Filipina (Filipinoj)
+fj	Fiĝia
+fo	Feroa
+fon	Fonua
+fr	Franca
+fr-BE	Franca (Belgujo)
+fr-CA	Franca kanada
+fr-CH	Franca svisa
+fr-FR	Franca (Francujo)
+frr	Nord-frisa
+fur	Friula
+fy	Okcident-frisa
+ga	Irlanda
+gd	Skot-gaela
+gez	Geeza
+gil	Kiribata
+gl	Galega
+gl-ES	Galega (Hispanujo)
+gn	Gvarania
+gsw	Svisgermana
+gu	Guĝarata
+gu-IN	Guĝarata (Hindujo)
+gv	Manksa
+gwi	Gviĉina
+ha	Haŭsa
+haw	Havaja
+he	Hebrea
+he-IL	Hebrea (Israelo)
+hi	Hindia
+hi-IN	Hindia (Hindujo)
+hil	Hiligajnona
+hmn	Hmonga
+hr	Kroata
+hr-HR	Kroata (Kroatujo)
+hsb	Suprasoraba
+ht	Haitia kreola
+hu	Hungara
+hu-HU	Hungara (Hungarujo)
+hy	Armena
+hz	Herera
+ia	Interlingvao
+iba	Ibana
+id	Indonezia
+id-ID	Indonezia (Indonezio)
+ie	Interlingveo
+ig	Igba
+ii	Jia
+ik	Injupiaka
+ilo	Iloka
+inh	Inguŝa
+io	Ido
+is	Islanda
+is-IS	Islanda (Islando)
+it	Itala
+it-CH	Itala (Svisujo)
+it-IT	Itala (Italujo)
+iu	Inuktituta
+ja	Japana
+ja-JP	Japana (Japanujo)
+jbo	Loĵbano
+jv	Java
+ka	Kartvela
+kab	Kabila
+kac	Kaĉina
+kbd	Kabarda
+kea	Kaboverda kreola
+khk	Mongola
+ki	Kikuja
+kj	Kuanjama
+kk	Kazaĥa
+kl	Gronlanda
+km	Kmera
+kn	Kanara
+kn-IN	Kanara (Hindujo)
+ko	Korea
+ko-KR	Korea (Sud-Koreujo)
+kok	Konkana
+kpe	Kpelea
+kr	Kanura
+krc	Karaĉaj-balkara
+krl	Karela
+kru	Kuruksa
+ks	Kaŝmira
+ksh	Kolonja
+ku	Kurda
+kum	Kumika
+kv	Komia
+kw	Kornvala
+ky	Kirgiza
+la	Latino
+lad	Judhispana
+lb	Luksemburga
+lez	Lezga
+lg	Ganda
+li	Limburga
+lij	Ligura
+lmo	Lombarda
+ln	Lingala
+lo	Laŭa
+lou	Luiziana kreola
+lt	Litova
+lt-LT	Litova (Litovujo)
+lu	Katanga-luba
+lv	Latva
+lv-LV	Latva (Latvujo)
+mad	Madura
+mag	Magaha
+mai	Majtila
+mak	Makasara
+mas	Masaja
+mdf	Mokŝa
+men	Mendea
+mg	Malagasa
+mh	Marŝala
+mi	Maoria
+mic	Mikmaka
+min	Minankabaŭa
+mk	Makedona
+mk-MK	Makedona (Nord-Makedonujo)
+ml	Malajalama
+ml-IN	Malajalama (Hindujo)
+mn	Mongola
+mni	Manipura
+moh	Mohoka
+mos	Mosia
+mr	Marata
+mr-IN	Marata (Hindujo)
+ms	Malaja
+ms-MY	Malaja (Malajzio)
+mt	Malta
+mul	Pluraj lingvoj
+mus	Krika
+mwl	Miranda
+my	Birma
+myv	Erzja
+na	Naura
+nap	Napola
+nb	Dannorvega
+nb-NO	Dannorvega (Norvegujo)
+nd	Nord-matabela
+nds	Platgermana
+ne	Nepala
+new	Nevara
+ng	Ndonga
+nia	Niasa
+niu	Niua
+nl	Nederlanda
+nl-BE	Flandra
+nl-NL	Nederlanda (Nederlando)
+nn	Novnorvega
+nn-NO	Novnorvega (Norvegujo)
+no	Norvega
+no-NO	Norvega (Norvegujo)
+nqo	N’Ko
+nr	Sud-matabela
+nso	Nord-sota
+nv	Navaha
+ny	Njanĝa
+oc	Okcitana
+om	Oroma
+or	Orijo
+os	Oseta
+pa	Panĝaba
+pa-IN	Panĝaba (Hindujo)
+pag	Pangasina
+pam	Pampanga
+pap	Papiamento
+pau	Palaŭa
+pcm	Niĝeria piĝino
+pi	Palia
+pl	Pola
+pl-PL	Pola (Pollando)
+pms	Piemonta
+prg	Prusa
+ps	Paŝtua
+pt	Portugala
+pt-BR	Portugala brazila
+pt-PT	Portugala eŭropa
+qu	Keĉua
+raj	Raĝastana
+rap	Rapanuia
+rar	Maoria kukinsula
+rm	Romanĉa
+rn	Burunda
+ro	Rumana
+ro-MD	Moldava
+ro-RO	Rumana (Rumanujo)
+ru	Rusa
+ru-RU	Rusa (Rusujo)
+rup	Arumana
+rw	Ruanda
+sa	Sanskrito
+sad	Sandavea
+sah	Jakuta
+sat	Santala
+sc	Sarda
+scn	Sicilia
+sco	Skota
+sd	Sinda
+se	Nord-samea
+sg	Sangoa
+shn	Ŝana
+si	Sinhala
+sid	Sidama
+sk	Slovaka
+sk-SK	Slovaka (Slovakujo)
+sl	Slovena
+sl-SI	Slovena (Slovenujo)
+sm	Samoa
+sma	Sud-samea
+smj	Lule-samea
+smn	Anar-samea
+sms	Skolt-samea
+sn	Ŝona
+snk	Soninka
+so	Somala
+sq	Albana
+sr	Serba
+sr-Cyrl	Serba (cirila)
+sr-Latn	Serba (latina)
+sr-RS	Serba (Serbujo)
+srn	Surinama
+ss	Svazia
+st	Sota
+su	Sunda
+suk	Sukuma
+sv	Sveda
+sv-FI	Sveda (Finnlando)
+sv-SE	Sveda (Svedujo)
+sw	Svahila
+swb	Komora
+syr	Siria
+szl	Silezi-pola
+ta	Tamila
+ta-IN	Tamila (Hindujo)
+ta-LK	Tamila (Srilanko)
+te	Telugua
+te-IN	Telugua (Hindujo)
+tem	Temna
+tet	Tetuna
+tg	Taĝika
+th	Taja
+th-TH	Taja (Tajlando)
+ti	Tigraja
+tig	Tigrea
+tk	Turkmena
+tl	Tagaloga
+tlh	Klingona
+tli	Tlingita
+tn	Cvana
+to	Tonga
+tpi	Tokpisino
+tr	Turka
+tr-TR	Turka (Turkujo)
+ts	Conga
+tt	Tatara
+tum	Tumbuka
+tvl	Tuvala
+tw	Akana
+ty	Tahitia
+tyv	Tuva
+udm	Udmurta
+ug	Ujgura
+uk	Ukraina
+uk-UA	Ukraina (Ukrainujo)
+umb	Ovimbunda
+und	Nekonata lingvo
+ur	Urduo
+ur-IN	Urduo (Hindujo)
+ur-PK	Urduo (Pakistano)
+uz	Uzbeka
+vai	Vaja
+ve	Vendaa
+vec	Venecia
+vi	Vjetnama
+vi-VN	Vjetnama (Vjetnamujo)
+vo	Volapuko
+wa	Valona
+wal	Velajtaa
+war	Varaja
+wo	Volofa
+wuu	Vua
+xal	Kalmuka
+xh	Ksosa
+yi	Judgermana
+yo	Joruba
+yue	Kantona
+yue-Hans	Kantona (simpligita)
+yue-Hant	Kantona (tradicia)
+yue-HK	Kantona (Honkongo [SAR de Ĉinujo])
+za	Ĝuanga
+zgh	Tamaziĥta maroka norma
+zh	Ĉina
+zh-CN	Ĉina (Ĉinujo)
+zh-Hans	Ĉina simpligita
+zh-Hans-CN	Ĉina (simpligita, Ĉinujo)
+zh-Hant	Ĉina tradicia
+zh-Hant-HK	Ĉina (tradicia, Honkongo [SAR de Ĉinujo])
+zh-Hant-TW	Ĉina (tradicia, Tajvano)
+zh-HK	Ĉina (Honkongo [SAR de Ĉinujo])
+zh-SG	Ĉina (Singapuro)
+zh-TW	Ĉina (Tajvano)
+zu	Zulua
+zun	Zunjia
+zxx	Nelingvaĵo
+zza	Zazaa

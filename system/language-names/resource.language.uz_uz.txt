@@ -1,0 +1,431 @@
+aa	Afar
+ab	Abxaz
+ace	Achin
+af	Afrikaans
+ak	Akan
+am	Amxar
+an	Aragon
+ann	Obolo
+ar	Arab
+ar-001	Standart arab
+ar-AE	Arab (Birlashgan Arab Amirliklari)
+ar-EG	Arab (Misr)
+ar-LB	Arab (Livan)
+ar-MA	Arab (Marokash)
+ar-SA	Arab (Saudiya Arabistoni)
+ar-SY	Arab (Suriya)
+arn	Mapuche
+arp	Arapaxo
+ars	Najd arab
+as	Assam
+ast	Asturiy
+av	Avar
+awa	Avadxi
+ay	Aymara
+az	Ozarbayjon
+ba	Boshqird
+ban	Bali
+bas	Basa
+be	Belarus
+be-BY	Belarus (Belarus)
+bem	Bemba
+bg	Bolgar
+bg-BG	Bolgar (Bolgariya)
+bho	Bxojpuri
+bi	Bislama
+bin	Bini
+bla	Siksika
+bm	Bambara
+bn	Bengal
+bn-BD	Bengal (Bangladesh)
+bn-IN	Bengal (Hindiston)
+bo	Tibet
+br	Breton
+brx	Bodo
+bs	Bosniy
+bs-BA	Bosniy (Bosniya va Gertsegovina)
+bug	Bugi
+ca	Katalan
+ca-ES	Katalan (Ispaniya)
+ce	Chechen
+ceb	Sebuan
+ch	Chamorro
+chr	Cheroki
+chy	Cheyenn
+ckb	Sorani-kurd
+cmn	Xitoy
+cmn-Hans	Xitoy (soddalashgan)
+cmn-Hant	Xitoy (anʼanaviy)
+co	Korsikan
+crs	Kreol (Seyshel)
+cs	Chex
+cs-CZ	Chex (Chexiya)
+cu	Slavyan (cherkov)
+cv	Chuvash
+cy	Valliy
+da	Dan
+da-DK	Dan (Daniya)
+dak	Dakota
+dar	Dargva
+de	Nemischa
+de-AT	Nemis (Avstriya)
+de-CH	Yuqori nemis (Shveytsariya)
+de-DE	Nemischa (Germaniya)
+doi	Dogri
+dsb	Quyi sorb
+dua	Duala
+dv	Divexi
+dz	Dzongka
+ee	Eve
+el	Grek
+el-GR	Grek (Gretsiya)
+en	Inglizcha
+en-AU	Ingliz (Avstraliya)
+en-CA	Ingliz (Kanada)
+en-GB	Ingliz (Britaniya)
+en-HK	Inglizcha (Gonkong [Xitoy MMH])
+en-IE	Inglizcha (Irlandiya)
+en-IN	Inglizcha (Hindiston)
+en-NZ	Inglizcha (Yangi Zelandiya)
+en-SG	Inglizcha (Singapur)
+en-US	Ingliz (Amerika)
+en-ZA	Inglizcha (Janubiy Afrika Respublikasi)
+eo	Esperanto
+es	Ispancha
+es-419	Ispan (Lotin Amerikasi)
+es-AR	Ispancha (Argentina)
+es-BO	Ispancha (Boliviya)
+es-CL	Ispancha (Chili)
+es-CO	Ispancha (Kolumbiya)
+es-CR	Ispancha (Kosta-Rika)
+es-CU	Ispancha (Kuba)
+es-DO	Ispancha (Dominikan Respublikasi)
+es-EC	Ispancha (Ekvador)
+es-ES	Ispan (Yevropa)
+es-GT	Ispancha (Gvatemala)
+es-HN	Ispancha (Gonduras)
+es-MX	Ispan (Meksika)
+es-NI	Ispancha (Nikaragua)
+es-PA	Ispancha (Panama)
+es-PE	Ispancha (Peru)
+es-PR	Ispancha (Puerto-Riko)
+es-PY	Ispancha (Paragvay)
+es-SV	Ispancha (Salvador)
+es-US	Ispancha (Amerika Qo‘shma Shtatlari)
+es-UY	Ispancha (Urugvay)
+es-VE	Ispancha (Venesuela)
+et	Estoncha
+et-EE	Estoncha (Estoniya)
+eu	Bask
+eu-ES	Bask (Ispaniya)
+ewo	Evondo
+fa	Fors
+fa-AF	Dari
+fa-IR	Fors (Eron)
+ff	Fula
+fi	Fincha
+fi-FI	Fincha (Finlandiya)
+fil	Filipincha
+fil-PH	Filipincha (Filippin)
+fj	Fiji
+fo	Farercha
+fr	Fransuzcha
+fr-BE	Fransuzcha (Belgiya)
+fr-CA	Fransuz (Kanada)
+fr-CH	Fransuz (Shveytsariya)
+fr-FR	Fransuzcha (Fransiya)
+frr	Shimoliy friz
+fur	Friul
+fy	G‘arbiy friz
+ga	Irland
+gaa	Ga
+gd	Shotland-gel
+gez	Geez
+gil	Gilbert
+gl	Galisiy
+gl-ES	Galisiy (Ispaniya)
+gn	Guarani
+gsw	Nemis (Shveytsariya)
+gu	Gujarot
+gu-IN	Gujarot (Hindiston)
+gv	Men
+gwi	Gvichin
+ha	Xausa
+haw	Gavaycha
+he	Ivrit
+he-IL	Ivrit (Isroil)
+hi	Hind
+hi-IN	Hind (Hindiston)
+hil	Hiligaynon
+hmn	Xmong
+hr	Xorvat
+hr-HR	Xorvat (Xorvatiya)
+hsb	Yuqori sorb
+ht	Gaityan
+hu	Venger
+hu-HU	Venger (Vengriya)
+hy	Arman
+hz	Gerero
+ia	Interlingva
+iba	Iban
+id	Indonez
+id-ID	Indonez (Indoneziya)
+ie	Interlingve
+ig	Igbo
+ii	Sichuan
+ilo	Iloko
+inh	Ingush
+io	Ido
+is	Island
+is-IS	Island (Islandiya)
+it	Italyan
+it-CH	Italyan (Shveytsariya)
+it-IT	Italyan (Italiya)
+iu	Inuktitut
+ja	Yapon
+ja-JP	Yapon (Yaponiya)
+jbo	Lojban
+jv	Yavan
+ka	Gruzincha
+kab	Kabil
+kac	Kachin
+kbd	Kabardin
+kea	Kabuverdianu
+kha	Kxasi
+khk	Mongol
+ki	Kikuyu
+kj	Kvanyama
+kk	Qozoqcha
+kl	Grenland
+km	Xmer
+kn	Kannada
+kn-IN	Kannada (Hindiston)
+ko	Koreyscha
+ko-KR	Koreyscha (Janubiy Koreya)
+kok	Konkan
+kpe	Kpelle
+kr	Kanuri
+krc	Qorachoy-bolqor
+krl	Karel
+kru	Kurux
+ks	Kashmircha
+ksh	Kyoln
+ku	Kurdcha
+kum	Qo‘miq
+kv	Komi
+kw	Korn
+ky	Qirgʻizcha
+la	Lotincha
+lad	Ladino
+lb	Lyuksemburgcha
+lez	Lezgin
+lg	Ganda
+li	Limburg
+lij	Liguryan
+lmo	Lombard
+ln	Lingala
+lo	Laos
+lou	Luiziana kreol
+lt	Litva
+lt-LT	Litva (Litva)
+lu	Luba-katanga
+lus	Lushay
+lv	Latishcha
+lv-LV	Latishcha (Latviya)
+mad	Madur
+mag	Magahi
+mai	Maythili
+mak	Makasar
+mas	Masay
+mdf	Moksha
+men	Mende
+mg	Malagasiy
+mh	Marshall
+mi	Maori
+mic	Mikmak
+min	Minangkabau
+mk	Makedon
+mk-MK	Makedon (Shimoliy Makedoniya)
+ml	Malayalam
+ml-IN	Malayalam (Hindiston)
+mn	Mongol
+mni	Manipur
+moh	Mohauk
+mos	Mossi
+mr	Maratxi
+mr-IN	Maratxi (Hindiston)
+ms	Malay
+ms-MY	Malay (Malayziya)
+mt	Maltiy
+mul	Bir nechta til
+mus	Krik
+mwl	Miranda
+my	Birman
+myv	Erzya
+na	Nauru
+nap	Neapolitan
+nb	Norveg-bokmal
+nb-NO	Norveg-bokmal (Norvegiya)
+nd	Shimoliy ndebele
+nds	Quyi nemis
+ne	Nepal
+new	Nevar
+ng	Ndonga
+nia	Nias
+niu	Niue
+nl	Niderland
+nl-BE	Flamand
+nl-NL	Niderland (Niderlandiya)
+nn	Norveg-nyunorsk
+nn-NO	Norveg-nyunorsk (Norvegiya)
+no	Norveg
+no-NO	Norveg (Norvegiya)
+nqo	Nko
+nr	Janubiy ndebel
+nso	Shimoliy soto
+nv	Navaxo
+ny	Cheva
+oc	Oksitan
+om	Oromo
+or	Oriya
+os	Osetin
+pa	Panjobcha
+pa-IN	Panjobcha (Hindiston)
+pag	Pangasinan
+pam	Pampanga
+pap	Papiyamento
+pau	Palau
+pcm	Kreol (Nigeriya)
+pl	Polyakcha
+pl-PL	Polyakcha (Polsha)
+prg	Pruss
+ps	Pushtu
+pt	Portugalcha
+pt-BR	Portugal (Braziliya)
+pt-PT	Portugal (Yevropa)
+qu	Kechua
+raj	Rajastani
+rap	Rapanui
+rar	Rarotongan
+rm	Romansh
+rn	Rundi
+ro	Rumincha
+ro-MD	Moldovan
+ro-RO	Rumincha (Ruminiya)
+ru	Ruscha
+ru-RU	Ruscha (Rossiya)
+rup	Arumin
+rw	Kinyaruanda
+sa	Sanskrit
+sad	Sandave
+sah	Saxa
+sat	Santali
+sc	Sardin
+scn	Sitsiliya
+sco	Shotland
+sd	Sindhi
+se	Shimoliy saam
+sg	Sango
+shn	Shan
+si	Singal
+sk	Slovakcha
+sk-SK	Slovakcha (Slovakiya)
+sl	Slovencha
+sl-SI	Slovencha (Sloveniya)
+sm	Samoa
+sma	Janubiy saam
+smj	Lule-saam
+smn	Inari-saam
+sms	Skolt-saam
+sn	Shona
+snk	Soninke
+so	Somalicha
+sq	Alban
+sr	Serbcha
+sr-Cyrl	Serbcha (kirill)
+sr-Latn	Serbcha (lotin)
+sr-RS	Serbcha (Serbiya)
+srn	Sranan-tongo
+ss	Svati
+st	Janubiy soto
+su	Sundan
+suk	Sukuma
+sv	Shved
+sv-FI	Shved (Finlandiya)
+sv-SE	Shved (Shvetsiya)
+sw	Suaxili
+swb	Qamar
+syr	Suryoniy
+szl	Silez
+ta	Tamil
+ta-IN	Tamil (Hindiston)
+ta-LK	Tamil (Shri-Lanka)
+te	Telugu
+te-IN	Telugu (Hindiston)
+tem	Timne
+tet	Tetum
+tg	Tojik
+th	Tay
+th-TH	Tay (Tailand)
+ti	Tigrinya
+tig	Tigre
+tk	Turkman
+tl	Filipincha
+tlh	Klingon
+tli	Tlingit
+tn	Tsvana
+to	Tongan
+tpi	Tok-piksin
+tr	Turk
+tr-TR	Turk (Turkiya)
+ts	Tsonga
+tt	Tatar
+tum	Tumbuka
+tvl	Tuvalu
+tw	Akan
+ty	Taiti
+tyv	Tuva
+udm	Udmurt
+ug	Uyg‘ur
+uk	Ukrain
+uk-UA	Ukrain (Ukraina)
+umb	Umbundu
+und	Noma’lum til
+ur	Urdu
+ur-IN	Urdu (Hindiston)
+ur-PK	Urdu (Pokiston)
+uz	O‘zbek
+ve	Venda
+vec	Venet
+vi	Vyetnam
+vi-VN	Vyetnam (Vyetnam)
+vo	Volapyuk
+wa	Vallon
+wal	Volamo
+war	Varay
+wo	Volof
+wuu	Vu xitoy
+xal	Qalmoq
+xh	Kxosa
+yi	Idish
+yo	Yoruba
+yue	Kanton
+yue-Hans	Kanton (soddalashgan)
+yue-Hant	Kanton (anʼanaviy)
+yue-HK	Kanton (Gonkong [Xitoy MMH])
+za	Chjuan
+zgh	Tamazigxt
+zh	Xitoy
+zh-CN	Xitoy (Xitoy)
+zh-Hans	Xitoy (soddalashgan)
+zh-Hans-CN	Xitoy (soddalashgan, Xitoy)
+zh-Hant	Xitoy (an’anaviy)
+zh-Hant-HK	Xitoy (anʼanaviy, Gonkong [Xitoy MMH])
+zh-Hant-TW	Xitoy (anʼanaviy, Tayvan)
+zh-HK	Xitoy (Gonkong [Xitoy MMH])
+zh-SG	Xitoy (Singapur)
+zh-TW	Xitoy (Tayvan)
+zu	Zulu
+zun	Zuni
+zxx	Til tarkibi yo‘q
+zza	Zaza

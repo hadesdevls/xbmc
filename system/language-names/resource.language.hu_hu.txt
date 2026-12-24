@@ -1,0 +1,502 @@
+aa	Afar
+ab	Abház
+ace	Achinéz
+ae	Avesztán
+af	Afrikaans
+ak	Akan
+akk	Akkád
+am	Amhara
+an	Aragonéz
+ang	Óangol
+ann	Obolo
+apc	Levantei arab
+ar	Arab
+ar-001	Modern szabványos arab
+ar-AE	Arab (Egyesült Arab Emírségek)
+ar-EG	Arab (Egyiptom)
+ar-LB	Arab (Libanon)
+ar-MA	Arab (Marokkó)
+ar-SA	Arab (Szaúd-Arábia)
+ar-SY	Arab (Szíria)
+arc	Arámi
+arn	Mapucse
+arp	Arapaho
+ars	Nedzsdi arab
+as	Asszámi
+ast	Asztúr
+av	Avar
+awa	Awádi
+ay	Ajmara
+az	Azerbajdzsáni
+ba	Baskír
+ban	Balinéz
+bas	Basza
+be	Belarusz
+be-BY	Belarusz (Belarusz)
+bem	Bemba
+bg	Bolgár
+bg-BG	Bolgár (Bulgária)
+bho	Bodzspuri
+bi	Bislama
+bik	Bikol
+bin	Bini
+bla	Siksika
+bm	Bambara
+bn	Bangla
+bn-BD	Bangla (Banglades)
+bn-IN	Bangla (India)
+bo	Tibeti
+br	Breton
+brx	Bodo
+bs	Bosnyák
+bs-BA	Bosnyák (Bosznia-Hercegovina)
+bua	Burját
+bug	Buginéz
+ca	Katalán
+ca-ES	Katalán (Spanyolország)
+ca-valencia	Katalán (Valencia)
+ce	Csecsen
+ceb	Szebuano
+ch	Csamoró
+chr	Cseroki
+chy	Csejen
+ckb	Közép-ázsiai kurd
+cmn	Kínai
+cmn-Hans	Kínai (Egyszerűsített)
+cmn-Hant	Kínai (Hagyományos)
+co	Korzikai
+cop	Kopt
+cr	Krí
+crs	Szeszelva kreol francia
+cs	Cseh
+cs-CZ	Cseh (Csehország)
+csb	Kasub
+cu	Egyházi szláv
+cv	Csuvas
+cy	Walesi
+da	Dán
+da-DK	Dán (Dánia)
+dak	Dakota
+dar	Dargva
+de	Német
+de-AT	Osztrák német
+de-CH	Svájci felnémet
+de-DE	Német (Németország)
+den	Szlevi
+doi	Dogri
+dsb	Alsó-szorb
+dua	Duala
+dum	Közép holland
+dv	Divehi
+dyu	Diula
+dz	Dzsonga
+ee	Eve
+egy	Óegyiptomi
+el	Görög
+el-GR	Görög (Görögország)
+en	Angol
+en-AU	Ausztrál angol
+en-CA	Kanadai angol
+en-GB	Brit angol
+en-HK	Angol (Hongkong KKT)
+en-IE	Angol (Írország)
+en-IN	Angol (India)
+en-NZ	Angol (Új-Zéland)
+en-SG	Angol (Szingapúr)
+en-US	Amerikai angol
+en-ZA	Angol (Dél-afrikai Köztársaság)
+enm	Közép angol
+eo	Eszperantó
+es	Spanyol
+es-419	Latin-amerikai spanyol
+es-AR	Spanyol (Argentína)
+es-BO	Spanyol (Bolívia)
+es-CL	Spanyol (Chile)
+es-CO	Spanyol (Kolumbia)
+es-CR	Spanyol (Costa Rica)
+es-CU	Spanyol (Kuba)
+es-DO	Spanyol (Dominikai Köztársaság)
+es-EC	Spanyol (Ecuador)
+es-ES	Európai spanyol
+es-GT	Spanyol (Guatemala)
+es-HN	Spanyol (Honduras)
+es-MX	Spanyol (mexikói)
+es-NI	Spanyol (Nicaragua)
+es-PA	Spanyol (Panama)
+es-PE	Spanyol (Peru)
+es-PR	Spanyol (Puerto Rico)
+es-PY	Spanyol (Paraguay)
+es-SV	Spanyol (Salvador)
+es-US	Spanyol (Egyesült Államok)
+es-UY	Spanyol (Uruguay)
+es-VE	Spanyol (Venezuela)
+et	Észt
+et-EE	Észt (Észtország)
+eu	Baszk
+eu-ES	Baszk (Spanyolország)
+ewo	Evondo
+fa	Perzsa
+fa-AF	Dari
+fa-IR	Perzsa (Irán)
+ff	Fulani
+fi	Finn
+fi-FI	Finn (Finnország)
+fil	Filippínó
+fil-PH	Filippínó (Fülöp-szigetek)
+fj	Fidzsi
+fo	Feröeri
+fr	Francia
+fr-BE	Francia (Belgium)
+fr-CA	Kanadai francia
+fr-CH	Svájci francia
+fr-FR	Francia (Franciaország)
+frm	Közép francia
+fro	Ófrancia
+frr	Északi fríz
+fur	Friuli
+fy	Nyugati fríz
+ga	Ír
+gaa	Ga
+gan	Gan kínai
+gd	Skóciai kelta
+gez	Geez
+gil	Ikiribati
+gl	Gallego
+gl-ES	Gallego (Spanyolország)
+gn	Guarani
+goh	Ófelső német
+got	Gót
+grb	Grebó
+grc	Ógörög
+gsw	Svájci német
+gu	Gudzsaráti
+gu-IN	Gudzsaráti (India)
+gv	Man-szigeti
+gwi	Gvicsin
+ha	Hausza
+hak	Hakka kínai
+haw	Hawaii
+he	Héber
+he-IL	Héber (Izrael)
+hi	Hindi
+hi-IN	Hindi (India)
+hil	Ilokano
+hit	Hettita
+hmn	Hmong
+ho	Hiri motu
+hr	Horvát
+hr-HR	Horvát (Horvátország)
+hsb	Felső-szorb
+hsn	Xiang kínai
+ht	Haiti kreol
+hu	Magyar
+hu-HU	Magyar (Magyarország)
+hy	Örmény
+hz	Herero
+ia	Interlingva
+iba	Iban
+id	Indonéz
+id-ID	Indonéz (Indonézia)
+ie	Interlingue
+ig	Igbó
+ii	Szecsuán ji
+ik	Inupiak
+ilo	Ilokó
+inh	Ingus
+io	Idó
+is	Izlandi
+is-IS	Izlandi (Izland)
+it	Olasz
+it-CH	Olasz (Svájc)
+it-IT	Olasz (Olaszország)
+iu	Inuktitut
+ja	Japán
+ja-JP	Japán (Japán)
+jbo	Lojban
+jpr	Zsidó-perzsa
+jrb	Zsidó-arab
+jv	Jávai
+ka	Grúz
+kab	Kabije
+kac	Kacsin
+kaw	Kawi
+kbd	Kabardi
+kea	Kabuverdianu
+kg	Kongo
+kha	Kaszi
+khk	Mongol
+ki	Kikuju
+kj	Kuanyama
+kk	Kazah
+kl	Grönlandi
+km	Khmer
+kn	Kannada
+kn-IN	Kannada (India)
+ko	Koreai
+ko-KR	Koreai (Dél-Korea)
+kok	Konkani
+kos	Kosrei
+kpe	Kpelle
+kr	Kanuri
+krc	Karacsáj-balkár
+krl	Karelai
+kru	Kuruh
+ks	Kasmíri
+ksh	Kölsch
+ku	Kurd
+kum	Kumük
+kut	Kutenai
+kv	Komi
+kw	Korni
+ky	Kirgiz
+la	Latin
+lad	Ladino
+lb	Luxemburgi
+lez	Lezg
+lg	Ganda
+li	Limburgi
+lij	Ligur
+lmo	Lombard
+ln	Lingala
+lo	Lao
+lou	Louisianai kreol
+lt	Litván
+lt-LT	Litván (Litvánia)
+lu	Luba-katanga
+lus	Lushai
+lv	Lett
+lv-LV	Lett (Lettország)
+mad	Madurai
+mag	Magahi
+mai	Maithili
+mak	Makaszar
+man	Mandingó
+mas	Masai
+mdf	Moksán
+men	Mende
+mg	Malgas
+mga	Közép ír
+mh	Marshalli
+mi	Maori
+mic	Mikmak
+min	Minangkabau
+mk	Macedón
+mk-MK	Macedón (Észak-Macedónia)
+ml	Malajálam
+ml-IN	Malajálam (India)
+mn	Mongol
+mnc	Mandzsu
+mni	Manipuri
+moh	Mohawk
+mos	Moszi
+mr	Maráthi
+mr-IN	Maráthi (India)
+ms	Maláj
+ms-MY	Maláj (Malajzia)
+mt	Máltai
+mul	Több nyelv
+mus	Krík
+mwl	Mirandéz
+my	Burmai
+myv	Erzjány
+na	Naurui
+nan	Min nan kínai
+nap	Nápolyi
+nb	Norvég (bokmål)
+nb-NO	Norvég (bokmål) (Norvégia)
+nd	Északi ndebele
+nds	Alsónémet
+ne	Nepáli
+new	Nevari
+ng	Ndonga
+nia	Nias
+niu	Niuei
+nl	Holland
+nl-BE	Flamand
+nl-NL	Holland (Hollandia)
+nn	Norvég (nynorsk)
+nn-NO	Norvég (nynorsk) (Norvégia)
+no	Norvég
+no-NO	Norvég (Norvégia)
+non	Óskandináv
+nqo	N’kó
+nr	Déli ndebele
+nso	Északi szeszotó
+nv	Navahó
+nwc	Klasszikus newari
+ny	Nyandzsa
+nym	Nyamvézi
+oc	Okszitán
+oj	Ojibva
+om	Oromo
+or	Odia
+os	Oszét
+osa	Osage
+ota	Oszmán-török
+pa	Pandzsábi
+pa-IN	Pandzsábi (India)
+pag	Pangaszinan
+pal	Pahlavi
+pam	Pampangan
+pap	Papiamento
+pau	Palaui
+pcm	Nigériai pidgin
+peo	Óperzsa
+phn	Főniciai
+pi	Pali
+pl	Lengyel
+pl-PL	Lengyel (Lengyelország)
+pon	Pohnpei
+prg	Porosz
+pro	Óprovánszi
+ps	Pastu
+pt	Portugál
+pt-BR	Brazíliai portugál
+pt-PT	Európai portugál
+qu	Kecsua
+raj	Radzsasztáni
+rap	Rapanui
+rar	Rarotongai
+rm	Rétoromán
+rn	Kirundi
+ro	Román
+ro-MD	Moldvai
+ro-RO	Román (Románia)
+rom	Roma
+ru	Orosz
+ru-RU	Orosz (Oroszország)
+rup	Aromán
+rw	Kinyarvanda
+sa	Szanszkrit
+sad	Szandave
+sah	Szaha
+sam	Szamaritánus arámi
+sas	Sasak
+sat	Szantáli
+sc	Szardíniai
+scn	Szicíliai
+sco	Skót
+sd	Szindhi
+se	Északi számi
+sg	Szangó
+sga	Óír
+shn	San
+si	Szingaléz
+sid	Szidamó
+sk	Szlovák
+sk-SK	Szlovák (Szlovákia)
+sl	Szlovén
+sl-SI	Szlovén (Szlovénia)
+sm	Szamoai
+sma	Déli számi
+smj	Lulei számi
+smn	Inari számi
+sms	Kolta számi
+sn	Sona
+snk	Szoninke
+so	Szomáli
+sog	Sogdien
+sq	Albán
+sr	Szerb
+sr-Cyrl	Szerb (Cirill)
+sr-Latn	Szerb (Latin)
+sr-RS	Szerb (Szerbia)
+srn	Szranai tongó
+srr	Szerer
+ss	Sziszuati
+st	Déli szeszotó
+su	Szundanéz
+suk	Szukuma
+sus	Szuszu
+sux	Sumér
+sv	Svéd
+sv-FI	Svéd (Finnország)
+sv-SE	Svéd (Svédország)
+sw	Szuahéli
+swb	Comorei
+syc	Klasszikus szír
+syr	Szír
+szl	Sziléziai
+ta	Tamil
+ta-IN	Tamil (India)
+ta-LK	Tamil (Srí Lanka)
+te	Telugu
+te-IN	Telugu (India)
+tem	Temne
+ter	Terenó
+tet	Tetum
+tg	Tadzsik
+th	Thai
+th-TH	Thai (Thaiföld)
+ti	Tigrinya
+tig	Tigré
+tk	Türkmén
+tkl	Tokelaui
+tl	Tagalog
+tlh	Klingon
+tli	Tlingit
+tmh	Tamasek
+tn	Szecsuáni
+to	Tongai
+tog	Nyugati nyasza
+tpi	Tok pisin
+tr	Török
+tr-TR	Török (Törökország)
+ts	Conga
+tsi	Csimsiáni
+tt	Tatár
+tum	Tumbuka
+tvl	Tuvalu
+tw	Twi
+ty	Tahiti
+tyv	Tuvai
+udm	Udmurt
+ug	Ujgur
+uga	Ugariti
+uk	Ukrán
+uk-UA	Ukrán (Ukrajna)
+umb	Umbundu
+und	Ismeretlen nyelv
+ur	Urdu
+ur-IN	Urdu (India)
+ur-PK	Urdu (Pakisztán)
+uz	Üzbég
+ve	Venda
+vec	Velencei
+vi	Vietnámi
+vi-VN	Vietnámi (Vietnám)
+vo	Volapük
+vot	Votják
+wa	Vallon
+wal	Valamo
+war	Varaó
+was	Vasó
+wo	Volof
+wuu	Wu kínai
+xal	Kalmük
+xh	Xhosza
+yap	Japi
+yi	Jiddis
+yo	Joruba
+yue	Kantoni
+yue-Hans	Kantoni (Egyszerűsített)
+yue-Hant	Kantoni (Hagyományos)
+yue-HK	Kantoni (Hongkong KKT)
+za	Zsuang
+zap	Zapoték
+zen	Zenaga
+zgh	Marokkói tamazight
+zh	Kínai
+zh-CN	Kínai (Kína)
+zh-Hans	Egyszerűsített kínai
+zh-Hans-CN	Kínai (Egyszerűsített, Kína)
+zh-Hant	Hagyományos kínai
+zh-Hant-HK	Kínai (Hagyományos, Hongkong KKT)
+zh-Hant-TW	Kínai (Hagyományos, Tajvan)
+zh-HK	Kínai (Hongkong KKT)
+zh-SG	Kínai (Szingapúr)
+zh-TW	Kínai (Tajvan)
+zu	Zulu
+zun	Zuni
+zxx	Nincs nyelvészeti tartalom
+zza	Zaza

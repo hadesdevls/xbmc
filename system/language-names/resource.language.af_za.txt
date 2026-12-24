@@ -1,0 +1,442 @@
+aa	Afar
+ab	Abkasies
+ace	Atsjenees
+af	Afrikaans
+ak	Akan
+am	Amharies
+an	Aragonees
+ann	Obolo
+ar	Arabies
+ar-001	Moderne Standaardarabies
+ar-AE	Arabies (Verenigde Arabiese Emirate)
+ar-EG	Arabies (Egipte)
+ar-LB	Arabies (Libanon)
+ar-MA	Arabies (Marokko)
+ar-SA	Arabies (Saoedi-Arabië)
+ar-SY	Arabies (Sirië)
+arc	Aramees
+arn	Mapuche
+arp	Arapaho
+ars	Najdi-Arabies
+as	Assamees
+ast	Asturies
+av	Avaries
+awa	Awadhi
+ay	Aymara
+az	Azerbeidjans
+ba	Baskir
+ban	Balinees
+bas	Basaa
+be	Belarussies
+be-BY	Belarussies (Belarus)
+bem	Bemba
+bg	Bulgaars
+bg-BG	Bulgaars (Bulgarye)
+bho	Bhojpuri
+bi	Bislama
+bin	Bini
+bla	Siksika
+bm	Bambara
+bn	Bengaals
+bn-BD	Bengaals (Bangladesj)
+bn-IN	Bengaals (Indië)
+bo	Tibettaans
+br	Bretons
+brx	Bodo
+bs	Bosnies
+bs-BA	Bosnies (Bosnië en Herzegowina)
+bug	Buginees
+ca	Katalaans
+ca-ES	Katalaans (Spanje)
+ce	Tsjetsjeens
+ceb	Cebuano
+ch	Chamorro
+chr	Cherokees
+chy	Cheyennees
+ckb	Sorani
+cmn	Chinees
+cmn-Hans	Chinees (Vereenvoudig)
+cmn-Hant	Chinees (Tradisioneel)
+co	Korsikaans
+cop	Kopties
+crs	Seselwa Franskreools
+cs	Tsjeggies
+cs-CZ	Tsjeggies (Tsjeggië)
+cu	Kerkslawies
+cv	Chuvash
+cy	Wallies
+da	Deens
+da-DK	Deens (Denemarke)
+dak	Dakotaans
+dar	Dakota
+de	Duits
+de-AT	Duits (Oostenryk)
+de-CH	Duits (Switserland)
+de-DE	Duits (Duitsland)
+doi	Dogri
+dsb	Nedersorbies
+dua	Duala
+dv	Divehi
+dz	Dzongkha
+ee	Ewe
+egy	Antieke Egipties
+el	Grieks
+el-GR	Grieks (Griekeland)
+en	Engels
+en-AU	Engels (Australië)
+en-CA	Engels (Kanada)
+en-GB	Engels (Verenigde Koninkryk)
+en-HK	Engels (Hongkong SAS China)
+en-IE	Engels (Ierland)
+en-IN	Engels (Indië)
+en-NZ	Engels (Nieu-Seeland)
+en-SG	Engels (Singapoer)
+en-US	Engels (Verenigde State van Amerika)
+en-ZA	Engels (Suid-Afrika)
+eo	Esperanto
+es	Spaans
+es-419	Spaans (Latyns-Amerika)
+es-AR	Spaans (Argentinië)
+es-BO	Spaans (Bolivië)
+es-CL	Spaans (Chili)
+es-CO	Spaans (Colombië)
+es-CR	Spaans (Costa Rica)
+es-CU	Spaans (Kuba)
+es-DO	Spaans (Dominikaanse Republiek)
+es-EC	Spaans (Ecuador)
+es-ES	Spaans (Spanje)
+es-GT	Spaans (Guatemala)
+es-HN	Spaans (Honduras)
+es-MX	Spaans (Meksiko)
+es-NI	Spaans (Nicaragua)
+es-PA	Spaans (Panama)
+es-PE	Spaans (Peru)
+es-PR	Spaans (Puerto Rico)
+es-PY	Spaans (Paraguay)
+es-SV	Spaans (El Salvador)
+es-US	Spaans (Verenigde State van Amerika)
+es-UY	Spaans (Uruguay)
+es-VE	Spaans (Venezuela)
+et	Estnies
+et-EE	Estnies (Estland)
+eu	Baskies
+eu-ES	Baskies (Spanje)
+ewo	Ewondo
+fa	Persies
+fa-AF	Dari
+fa-IR	Persies (Iran)
+ff	Fulah
+fi	Fins
+fi-FI	Fins (Finland)
+fil	Filippyns
+fil-PH	Filippyns (Filippyne)
+fj	Fidjiaans
+fo	Faroëes
+fr	Frans
+fr-BE	Frans (België)
+fr-CA	Frans (Kanada)
+fr-CH	Frans (Switserland)
+fr-FR	Frans (Frankryk)
+frr	Noord-Fries
+fur	Friuliaans
+fy	Fries
+ga	Iers
+gan	Gan-Sjinees
+gd	Skotse Gallies
+gez	Geez
+gil	Gilbertees
+gl	Galisies
+gl-ES	Galisies (Spanje)
+gn	Guarani
+got	Goties
+grc	Antieke Grieks
+gsw	Switserse Duits
+gu	Goedjarati
+gu-IN	Goedjarati (Indië)
+gv	Manx
+gwi	Gwichʼin
+ha	Hausa
+hak	Hakka-Sjinees
+haw	Hawais
+he	Hebreeus
+he-IL	Hebreeus (Israel)
+hi	Hindi
+hi-IN	Hindi (Indië)
+hil	Hiligaynon
+hit	Hetities
+hmn	Hmong
+hr	Kroaties
+hr-HR	Kroaties (Kroasië)
+hsb	Oppersorbies
+hsn	Xiang-Sjinees
+ht	Haïtiaans
+hu	Hongaars
+hu-HU	Hongaars (Hongarye)
+hy	Armeens
+hz	Herero
+ia	Interlingua
+iba	Ibanees
+id	Indonesies
+id-ID	Indonesies (Indonesië)
+ie	Interlingue
+ig	Igbo
+ii	Sichuan Yi
+ilo	Iloko
+inh	Ingush
+io	Ido
+is	Yslands
+is-IS	Yslands (Ysland)
+it	Italiaans
+it-CH	Italiaans (Switserland)
+it-IT	Italiaans (Italië)
+iu	Inoektitoet
+ja	Japannees
+ja-JP	Japannees (Japan)
+jbo	Lojban
+jv	Javaans
+ka	Georgies
+kab	Kabyle
+kac	Kachin
+kbd	Kabardiaans
+kea	Kabuverdianu
+kg	Kongolees
+kha	Khasi
+khk	Mongools
+ki	Kikuyu
+kj	Kuanyama
+kk	Kazaks
+kl	Kalaallisut
+km	Khmer
+kn	Kannada
+kn-IN	Kannada (Indië)
+ko	Koreaans
+ko-KR	Koreaans (Suid-Korea)
+kok	Konkani
+kpe	Kpellees
+kr	Kanuri
+krc	Karachay-Balkar
+krl	Karelies
+kru	Kurukh
+ks	Kasjmiri
+ksh	Keuls
+ku	Koerdies
+kum	Kumyk
+kv	Komi
+kw	Kornies
+ky	Kirgisies
+la	Latyn
+lad	Ladino
+lb	Luxemburgs
+lez	Lezghies
+lg	Ganda
+li	Limburgs
+lij	Liguries
+lmo	Lombardies
+ln	Lingaals
+lo	Lao
+lou	Louisiana Kreool
+lt	Litaus
+lt-LT	Litaus (Litaue)
+lu	Luba-Katanga
+lus	Mizo
+lv	Letties
+lv-LV	Letties (Letland)
+mad	Madurees
+mag	Magahi
+mai	Maithili
+mak	Makasar
+mas	Masai
+mdf	Moksha
+men	Mende
+mg	Malgassies
+mh	Marshallees
+mi	Maori
+mic	Micmac
+min	Minangkabaus
+mk	Masedonies
+mk-MK	Masedonies (Noord-Macedonië)
+ml	Malabaars
+ml-IN	Malabaars (Indië)
+mn	Mongools
+mni	Manipuri
+moh	Mohawk
+mos	Mossi
+mr	Marathi
+mr-IN	Marathi (Indië)
+ms	Maleis
+ms-MY	Maleis (Maleisië)
+mt	Maltees
+mul	Verskeie tale
+mus	Kreek
+mwl	Mirandees
+my	Birmaans
+myv	Erzya
+na	Nauru
+nan	Min Nan-Sjinees
+nap	Neapolitaans
+nb	Boeknoors
+nb-NO	Boeknoors (Noorweë)
+nd	Noord-Ndebele
+nds	Nederduits
+ne	Nepalees
+new	Newari
+ng	Ndonga
+nia	Nias
+niu	Niueaans
+nl	Nederlands
+nl-BE	Vlaams
+nl-NL	Nederlands (Nederland)
+nn	Nuwe Noors
+nn-NO	Nuwe Noors (Noorweë)
+no	Noors
+no-NO	Noors (Noorweë)
+nqo	N’Ko
+nr	Suid-Ndebele
+nso	Noord-Sotho
+nv	Navajo
+ny	Nyanja
+oc	Oksitaans
+om	Oromo
+or	Odia
+os	Osseties
+pa	Pandjabi
+pa-IN	Pandjabi (Indië)
+pag	Pangasinan
+pam	Pampanga
+pap	Papiamento
+pau	Palauaans
+pcm	Nigeriese Pidgin
+phn	Fenisies
+pl	Pools
+pl-PL	Pools (Pole)
+prg	Pruisies
+ps	Pasjtoe
+pt	Portugees
+pt-BR	Portugees (Brasilië)
+pt-PT	Portugees (Portugal)
+qu	Quechua
+raj	Rajasthani
+rap	Rapanui
+rar	Rarotongaans
+rm	Reto-Romaans
+rn	Rundi
+ro	Roemeens
+ro-MD	Roemeens (Moldowa)
+ro-RO	Roemeens (Roemenië)
+ru	Russies
+ru-RU	Russies (Rusland)
+rup	Aromanies
+rw	Rwandees
+sa	Sanskrit
+sad	Sandawees
+sah	Jakoeties
+sat	Santalies
+sc	Sardinies
+scn	Sisiliaans
+sco	Skots
+sd	Sindhi
+se	Noord-Sami
+sg	Sango
+shn	Shan
+si	Sinhala
+sk	Slowaaks
+sk-SK	Slowaaks (Slowakye)
+sl	Sloweens
+sl-SI	Sloweens (Slowenië)
+sm	Samoaans
+sma	Suid-Sami
+smj	Lule Sami
+smn	Inari Sami
+sms	Skolt Sami
+sn	Shona
+snk	Soninke
+so	Somalies
+sq	Albanees
+sr	Serwies
+sr-Cyrl	Serwies (Cyrillies)
+sr-Latn	Serwies (Latyn)
+sr-RS	Serwies (Serwië)
+srn	Sranan Tongo
+ss	Swazi
+st	Suid-Sotho
+su	Sundanees
+suk	Sukuma
+sv	Sweeds
+sv-FI	Sweeds (Finland)
+sv-SE	Sweeds (Swede)
+sw	Swahili
+swb	Comoraans
+syr	Siries
+szl	Silesies
+ta	Tamil
+ta-IN	Tamil (Indië)
+ta-LK	Tamil (Sri Lanka)
+te	Teloegoe
+te-IN	Teloegoe (Indië)
+tem	Timne
+tet	Tetoem
+tg	Tadjiks
+th	Thai
+th-TH	Thai (Thailand)
+ti	Tigrinja
+tig	Tigre
+tk	Turkmeens
+tl	Filippyns
+tlh	Klingon
+tli	Tlingit
+tn	Tswana
+to	Tongaans
+tpi	Tok Pisin
+tr	Turks
+tr-TR	Turks (Turkye)
+ts	Tsonga
+tt	Tataars
+tum	Toemboeka
+tvl	Tuvalu
+tw	Twi
+ty	Tahities
+tyv	Tuvinees
+udm	Udmurt
+ug	Uighur
+uk	Oekraïens
+uk-UA	Oekraïens (Oekraïne)
+umb	Umbundu
+und	Onbekende taal
+ur	Oerdoe
+ur-IN	Oerdoe (Indië)
+ur-PK	Oerdoe (Pakistan)
+uz	Oesbekies
+ve	Venda
+vec	Venesiaans
+vi	Viëtnamees
+vi-VN	Viëtnamees (Viëtnam)
+vo	Volapük
+wa	Walloon
+wal	Wolaytta
+war	Waray
+wo	Wolof
+wuu	Wu-Sjinees
+xal	Kalmyk
+xh	Xhosa
+yi	Jiddisj
+yo	Joroeba
+yue	Kantonees
+yue-Hans	Kantonees (Vereenvoudig)
+yue-Hant	Kantonees (Tradisioneel)
+yue-HK	Kantonees (Hongkong SAS China)
+za	Zhuang
+zgh	Standaard Marokkaanse Tamazight
+zh	Chinees
+zh-CN	Chinees (China)
+zh-Hans	Chinees (Vereenvoudig)
+zh-Hans-CN	Chinees (Vereenvoudig, China)
+zh-Hant	Chinees (Tradisioneel)
+zh-Hant-HK	Chinees (Tradisioneel, Hongkong SAS China)
+zh-Hant-TW	Chinees (Tradisioneel, Taiwan)
+zh-HK	Chinees (Hongkong SAS China)
+zh-SG	Chinees (Singapoer)
+zh-TW	Chinees (Taiwan)
+zu	Zoeloe
+zun	Zuni
+zxx	Geen taalinhoud nie
+zza	Zaza

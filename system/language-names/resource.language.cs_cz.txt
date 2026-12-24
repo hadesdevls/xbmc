@@ -1,0 +1,507 @@
+aa	Afarština
+ab	Abcházština
+ace	Acehština
+ae	Avestánština
+af	Afrikánština
+ak	Akanština
+akk	Akkadština
+am	Amharština
+an	Aragonština
+ang	Staroangličtina
+ann	Obolo
+ar	Arabština
+ar-001	Arabština (moderní standardní)
+ar-AE	Arabština (Spojené arabské emiráty)
+ar-EG	Arabština (Egypt)
+ar-LB	Arabština (Libanon)
+ar-MA	Arabština (Maroko)
+ar-SA	Arabština (Saúdská Arábie)
+ar-SY	Arabština (Sýrie)
+arc	Aramejština
+arn	Mapudungun
+arp	Arapažština
+ars	Arabština (Nadžd)
+arz	Arabština (egyptská)
+as	Ásámština
+ast	Asturština
+av	Avarština
+awa	Awadhština
+ay	Ajmarština
+az	Ázerbájdžánština
+ba	Baškirština
+ban	Balijština
+bar	Bavorština
+bas	Basa
+be	Běloruština
+be-BY	Běloruština (Bělorusko)
+bem	Bembština
+bg	Bulharština
+bg-BG	Bulharština (Bulharsko)
+bho	Bhódžpurština
+bi	Bislamština
+bik	Bikolština
+bin	Bini
+bla	Siksika
+bm	Bambarština
+bn	Bengálština
+bn-BD	Bengálština (Bangladéš)
+bn-IN	Bengálština (Indie)
+bo	Tibetština
+br	Bretonština
+brx	Bodoština
+bs	Bosenština
+bs-BA	Bosenština (Bosna a Hercegovina)
+bua	Burjatština
+bug	Bugiština
+ca	Katalánština
+ca-ES	Katalánština (Španělsko)
+ce	Čečenština
+ceb	Cebuánština
+ch	Čamoro
+chr	Čerokézština
+chy	Čejenština
+ckb	Kurdština (sorání)
+cmn	Čínština
+cmn-Hans	Čínština (zjednodušené)
+cmn-Hant	Čínština (tradiční)
+co	Korsičtina
+cop	Koptština
+cr	Kríjština
+crs	Kreolština (seychelská)
+cs	Čeština
+cs-CZ	Čeština (Česko)
+csb	Kašubština
+cu	Staroslověnština
+cv	Čuvaština
+cy	Velština
+da	Dánština
+da-DK	Dánština (Dánsko)
+dak	Dakotština
+dar	Dargština
+de	Němčina
+de-AT	Němčina (Rakousko)
+de-CH	Němčina standardní (Švýcarsko)
+de-DE	Němčina (Německo)
+den	Slejvština (athabaský jazyk)
+doi	Dogarština
+dsb	Dolnolužická srbština
+dua	Dualština
+dum	Holandština (středověká)
+dv	Maledivština
+dyu	Djula
+dz	Dzongkä
+ee	Eweština
+egy	Egyptština stará
+el	Řečtina
+el-GR	Řečtina (Řecko)
+en	Angličtina
+en-AU	Angličtina (Austrálie)
+en-CA	Angličtina (Kanada)
+en-GB	Angličtina (Velká Británie)
+en-HK	Angličtina (Hongkong – ZAO Číny)
+en-IE	Angličtina (Irsko)
+en-IN	Angličtina (Indie)
+en-NZ	Angličtina (Nový Zéland)
+en-SG	Angličtina (Singapur)
+en-US	Angličtina (USA)
+en-ZA	Angličtina (Jihoafrická republika)
+enm	Angličtina (středověká)
+eo	Esperanto
+es	Španělština
+es-419	Španělština (Latinská Amerika)
+es-AR	Španělština (Argentina)
+es-BO	Španělština (Bolívie)
+es-CL	Španělština (Chile)
+es-CO	Španělština (Kolumbie)
+es-CR	Španělština (Kostarika)
+es-CU	Španělština (Kuba)
+es-DO	Španělština (Dominikánská republika)
+es-EC	Španělština (Ekvádor)
+es-ES	Španělština (Evropa)
+es-GT	Španělština (Guatemala)
+es-HN	Španělština (Honduras)
+es-MX	Španělština (Mexiko)
+es-NI	Španělština (Nikaragua)
+es-PA	Španělština (Panama)
+es-PE	Španělština (Peru)
+es-PR	Španělština (Portoriko)
+es-PY	Španělština (Paraguay)
+es-SV	Španělština (Salvador)
+es-US	Španělština (Spojené státy)
+es-UY	Španělština (Uruguay)
+es-VE	Španělština (Venezuela)
+et	Estonština
+et-EE	Estonština (Estonsko)
+eu	Baskičtina
+eu-ES	Baskičtina (Španělsko)
+ewo	Ewondo
+fa	Perština
+fa-AF	Darí
+fa-IR	Perština (Írán)
+ff	Fulbština
+fi	Finština
+fi-FI	Finština (Finsko)
+fil	Filipínština
+fil-PH	Filipínština (Filipíny)
+fj	Fidžijština
+fo	Faerština
+fon	Fonština
+fr	Francouzština
+fr-BE	Francouzština (Belgie)
+fr-CA	Francouzština (Kanada)
+fr-CH	Francouzština (Švýcarsko)
+fr-FR	Francouzština (Francie)
+frm	Francouzština (středověká)
+fro	Francouzština (stará)
+frr	Fríština (severní)
+fur	Furlanština
+fy	Fríština (západní)
+ga	Irština
+gaa	Gaština
+gan	Čínština (dialekty Gan)
+gd	Skotská gaelština
+gez	Geez
+gil	Kiribatština
+gl	Galicijština
+gl-ES	Galicijština (Španělsko)
+gn	Guaranština
+goh	Hornoněmčina (stará)
+got	Gótština
+grb	Grebo
+grc	Starořečtina
+gsw	Němčina (Švýcarsko)
+gu	Gudžarátština
+gu-IN	Gudžarátština (Indie)
+gv	Manština
+gwi	Gwichʼin
+ha	Hauština
+hak	Čínština (dialekty Hakka)
+haw	Havajština
+he	Hebrejština
+he-IL	Hebrejština (Izrael)
+hi	Hindština
+hi-IN	Hindština (Indie)
+hil	Hiligajnonština
+hit	Chetitština
+hmn	Hmongština
+ho	Hiri motu
+hr	Chorvatština
+hr-HR	Chorvatština (Chorvatsko)
+hsb	Hornolužická srbština
+hsn	Čínština (dialekty Xiang)
+ht	Haitština
+hu	Maďarština
+hu-HU	Maďarština (Maďarsko)
+hy	Arménština
+hz	Hererština
+ia	Interlingua
+iba	Ibanština
+id	Indonéština
+id-ID	Indonéština (Indonésie)
+ie	Interlingue
+ig	Igboština
+ii	Iština (sečuánská)
+ik	Inupiakština
+ilo	Ilokánština
+inh	Inguština
+io	Ido
+is	Islandština
+is-IS	Islandština (Island)
+it	Italština
+it-CH	Italština (Švýcarsko)
+it-IT	Italština (Itálie)
+iu	Inuktitutština
+ja	Japonština
+ja-JP	Japonština (Japonsko)
+jbo	Lojban
+jpr	Judeoperština
+jrb	Judeoarabština
+jv	Javánština
+ka	Gruzínština
+kab	Kabylština
+kac	Kačijština
+kaw	Kawi
+kbd	Kabardinština
+kea	Kapverdština
+kg	Konžština
+kha	Khásí
+khk	Mongolština
+ki	Kikujština
+kj	Kuaňamština
+kk	Kazaština
+kl	Grónština
+km	Khmérština
+kn	Kannadština
+kn-IN	Kannadština (Indie)
+ko	Korejština
+ko-KR	Korejština (Jižní Korea)
+kok	Konkánština
+kos	Kosrajština
+kpe	Kpelle
+kr	Kanuri
+krc	Karačajevo-balkarština
+krl	Karelština
+kru	Kuruchština
+ks	Kašmírština
+ksh	Kolínština
+ku	Kurdština
+kum	Kumyčtina
+kut	Kutenajština
+kv	Komijština
+kw	Kornština
+ky	Kyrgyzština
+la	Latina
+lad	Ladinština
+lb	Lucemburština
+lez	Lezginština
+lg	Gandština
+li	Limburština
+lij	Ligurština
+lmo	Lombardština
+ln	Lingalština
+lo	Laoština
+lou	Kreolština (Louisiana)
+lt	Litevština
+lt-LT	Litevština (Litva)
+lu	Lubu-katanžština
+lus	Mizoština
+lv	Lotyština
+lv-LV	Lotyština (Lotyšsko)
+lzh	Čínština (klasická)
+mad	Madurština
+mag	Magahijština
+mai	Maithiliština
+mak	Makasarština
+man	Mandingština
+mas	Masajština
+mdf	Mokšanština
+men	Mende
+mg	Malgaština
+mga	Irština (středověká)
+mh	Maršálština
+mi	Maorština
+mic	Micmac
+min	Minangkabau
+mk	Makedonština
+mk-MK	Makedonština (Severní Makedonie)
+ml	Malajálamština
+ml-IN	Malajálamština (Indie)
+mn	Mongolština
+mnc	Mandžuština
+mni	Manipurština
+moh	Mohawkština
+mos	Mosi
+mr	Maráthština
+mr-IN	Maráthština (Indie)
+ms	Malajština
+ms-MY	Malajština (Malajsie)
+mt	Maltština
+mul	Více jazyků
+mus	Kríkština
+mwl	Mirandština
+my	Barmština
+myv	Erzjanština
+na	Naurština
+nan	Čínština (dialekty Minnan)
+nap	Neapolština
+nb	Norština (bokmål)
+nb-NO	Norština (bokmål) (Norsko)
+nd	Ndebele (Zimbabwe)
+nds	Dolnoněmčina
+ne	Nepálština
+new	Névárština
+ng	Ndondština
+nia	Nias
+niu	Niueština
+nl	Nizozemština
+nl-BE	Vlámština
+nl-NL	Nizozemština (Nizozemsko)
+nn	Norština (nynorsk)
+nn-NO	Norština (nynorsk) (Norsko)
+no	Norština
+no-NO	Norština (Norsko)
+non	Norština historická
+nqo	N’ko
+nr	Ndebele (Jižní Afrika)
+nso	Sotština (severní)
+nv	Navažština
+nwc	Newarština (klasická)
+ny	Ňandžština
+nym	Ňamwežština
+oc	Okcitánština
+oj	Odžibvejština
+om	Oromština
+or	Urijština
+os	Osetština
+osa	Osage
+ota	Turečtina (osmanská)
+pa	Paňdžábština
+pa-IN	Paňdžábština (Indie)
+pag	Pangasinanština
+pal	Pahlavština
+pam	Papangau
+pap	Papiamento
+pau	Palauština
+pcm	Nigerijský pidžin
+peo	Staroperština
+phn	Féničtina
+pi	Pálí
+pl	Polština
+pl-PL	Polština (Polsko)
+pms	Piemonština
+pon	Pohnpeiština
+prg	Pruština
+pro	Provensálština
+ps	Paštština
+pt	Portugalština
+pt-BR	Portugalština (Brazílie)
+pt-PT	Portugalština (Evropa)
+qu	Kečuánština
+raj	Rádžastánština
+rap	Rapanujština
+rar	Rarotongánština
+rm	Rétorománština
+rn	Kirundština
+ro	Rumunština
+ro-MD	Moldavština
+ro-RO	Rumunština (Rumunsko)
+rom	Romština
+ru	Ruština
+ru-RU	Ruština (Rusko)
+rup	Arumunština
+rw	Kiňarwandština
+sa	Sanskrt
+sad	Sandawština
+sah	Jakutština
+sam	Samarština
+sas	Sasakština
+sat	Santálština
+sc	Sardština
+scn	Sicilština
+sco	Skotština
+sd	Sindhština
+se	Sámština (severní)
+sg	Sangština
+sga	Irština (stará)
+shn	Šanština
+si	Sinhálština
+sid	Sidamo
+sk	Slovenština
+sk-SK	Slovenština (Slovensko)
+sl	Slovinština
+sl-SI	Slovinština (Slovinsko)
+sm	Samojština
+sma	Sámština (jižní)
+smj	Sámština (lulejská)
+smn	Sámština (inarijská)
+sms	Sámština (skoltská)
+sn	Šonština
+snk	Sonikština
+so	Somálština
+sog	Sogdština
+sq	Albánština
+sr	Srbština
+sr-Cyrl	Srbština (cyrilice)
+sr-Latn	Srbština (latinka)
+sr-RS	Srbština (Srbsko)
+srn	Sranan tongo
+srr	Sererština
+ss	Siswatština
+st	Sotština (jižní)
+su	Sundština
+suk	Sukuma
+sus	Susu
+sux	Sumerština
+sv	Švédština
+sv-FI	Švédština (Finsko)
+sv-SE	Švédština (Švédsko)
+sw	Svahilština
+swb	Komorština
+syc	Syrština (klasická)
+syr	Syrština
+szl	Slezština
+ta	Tamilština
+ta-IN	Tamilština (Indie)
+ta-LK	Tamilština (Srí Lanka)
+te	Telugština
+te-IN	Telugština (Indie)
+tem	Temne
+ter	Tereno
+tet	Tetumština
+tg	Tádžičtina
+th	Thajština
+th-TH	Thajština (Thajsko)
+ti	Tigrinijština
+tig	Tigrejština
+tiv	Tivština
+tk	Turkmenština
+tkl	Tokelauština
+tl	Tagalog
+tlh	Klingonština
+tli	Tlingit
+tmh	Tamašek
+tn	Setswanština
+to	Tongánština
+tog	Tonžština (nyasa)
+tpi	Tok pisin
+tr	Turečtina
+tr-TR	Turečtina (Turecko)
+ts	Tsonga
+tsi	Tsimšijské jazyky
+tt	Tatarština
+tum	Tumbukština
+tvl	Tuvalština
+tw	Twi
+ty	Tahitština
+tyv	Tuvinština
+udm	Udmurtština
+ug	Ujgurština
+uga	Ugaritština
+uk	Ukrajinština
+uk-UA	Ukrajinština (Ukrajina)
+umb	Umbundu
+und	Neznámý jazyk
+ur	Urdština
+ur-IN	Urdština (Indie)
+ur-PK	Urdština (Pákistán)
+uz	Uzbečtina
+ve	Venda
+vec	Benátština
+vep	Vepština
+vi	Vietnamština
+vi-VN	Vietnamština (Vietnam)
+vo	Volapük
+vot	Votština
+wa	Valonština
+wal	Wolajtština
+war	Warajština
+was	Waština
+wo	Wolofština
+wuu	Čínština (dialekty Wu)
+xal	Kalmyčtina
+xh	Xhoština
+yap	Japština
+yi	Jidiš
+yo	Jorubština
+yue	Kantonština
+yue-Hans	Kantonština (zjednodušené)
+yue-Hant	Kantonština (tradiční)
+yue-HK	Kantonština (Hongkong – ZAO Číny)
+za	Čuangština
+zap	Zapotéčtina
+zen	Zenaga
+zgh	Tamazight (standardní marocký)
+zh	Čínština
+zh-CN	Čínština (Čína)
+zh-Hans	Čínština (zjednodušená)
+zh-Hans-CN	Čínština (zjednodušené, Čína)
+zh-Hant	Čínština (tradiční)
+zh-Hant-HK	Čínština (tradiční, Hongkong – ZAO Číny)
+zh-Hant-TW	Čínština (tradiční, Tchaj-wan)
+zh-HK	Čínština (Hongkong – ZAO Číny)
+zh-SG	Čínština (Singapur)
+zh-TW	Čínština (Tchaj-wan)
+zu	Zuluština
+zun	Zunijština
+zxx	Žádný jazykový obsah
+zza	Zaza

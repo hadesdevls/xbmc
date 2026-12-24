@@ -1,0 +1,507 @@
+aa	Afar
+ab	Abhaasi
+ace	Atšeh
+ae	Avesta
+af	Afrikaans
+ak	Akan
+akk	Akkadi
+am	Amhara
+an	Aragonia
+ang	Muinaisenglanti
+ann	Obolo
+apc	Urduni
+ar	Arabia
+ar-001	Yleisarabia
+ar-AE	Arabia (Arabiemiirikunnat)
+ar-EG	Arabia (Egypti)
+ar-LB	Arabia (Libanon)
+ar-MA	Arabia (Marokko)
+ar-SA	Arabia (Saudi-Arabia)
+ar-SY	Arabia (Syyria)
+arc	Valtakunnanaramea
+arn	Mapudungun
+arp	Arapaho
+ars	Arabia – najd
+arz	Egyptinarabia
+as	Assami
+ast	Asturia
+av	Avaari
+awa	Awadhi
+ay	Aimara
+az	Azeri
+ba	Baškiiri
+ban	Bali
+bar	Baijeri
+bas	Basaa
+be	Valkovenäjä
+be-BY	Valkovenäjä (Valko-Venäjä)
+bem	Bemba
+bg	Bulgaria
+bg-BG	Bulgaria (Bulgaria)
+bho	Bhodžpuri
+bi	Bislama
+bik	Bikol
+bin	Bini
+bla	Siksika
+bm	Bambara
+bn	Bengali
+bn-BD	Bengali (Bangladesh)
+bn-IN	Bengali (Intia)
+bo	Tiibet
+br	Bretoni
+brx	Bodo
+bs	Bosnia
+bs-BA	Bosnia (Bosnia ja Hertsegovina)
+bua	Burjaatti
+bug	Bugi
+ca	Katalaani
+ca-ES	Katalaani (Espanja)
+ca-valencia	Katalaani (katalaanin valencian murre)
+ce	Tšetšeeni
+ceb	Cebuano
+ch	Tšamorro
+chr	Cherokee
+chy	Cheyenne
+ckb	Soranî
+cmn	Kiina
+cmn-Hans	Kiina (yksinkertaistettu)
+cmn-Hant	Kiina (perinteinen)
+co	Korsika
+cop	Kopti
+cr	Cree
+crs	Seychellienkreoli
+cs	Tšekki
+cs-CZ	Tšekki (Tšekki)
+csb	Kašubi
+cu	Kirkkoslaavi
+cv	Tšuvassi
+cy	Kymri
+da	Tanska
+da-DK	Tanska (Tanska)
+dak	Dakota
+dar	Dargi
+de	Saksa
+de-AT	Itävallansaksa
+de-CH	Sveitsinyläsaksa
+de-DE	Saksa (Saksa)
+den	Slevi
+doi	Dogri
+dsb	Alasorbi
+dua	Duala
+dum	Keskihollanti
+dv	Divehi
+dyu	Djula
+dz	Dzongkha
+ee	Ewe
+egy	Muinaisegypti
+el	Kreikka
+el-GR	Kreikka (Kreikka)
+en	Englanti
+en-AU	Australianenglanti
+en-CA	Kanadanenglanti
+en-GB	Britannianenglanti
+en-HK	Englanti (Hongkong – Kiinan erityishallintoalue)
+en-IE	Englanti (Irlanti)
+en-IN	Englanti (Intia)
+en-NZ	Englanti (Uusi-Seelanti)
+en-SG	Englanti (Singapore)
+en-US	Amerikanenglanti
+en-ZA	Englanti (Etelä-Afrikka)
+enm	Keskienglanti
+eo	Esperanto
+es	Espanja
+es-419	Amerikanespanja
+es-AR	Espanja (Argentiina)
+es-BO	Espanja (Bolivia)
+es-CL	Espanja (Chile)
+es-CO	Espanja (Kolumbia)
+es-CR	Espanja (Costa Rica)
+es-CU	Espanja (Kuuba)
+es-DO	Espanja (Dominikaaninen tasavalta)
+es-EC	Espanja (Ecuador)
+es-ES	Euroopanespanja
+es-GT	Espanja (Guatemala)
+es-HN	Espanja (Honduras)
+es-MX	Meksikonespanja
+es-NI	Espanja (Nicaragua)
+es-PA	Espanja (Panama)
+es-PE	Espanja (Peru)
+es-PR	Espanja (Puerto Rico)
+es-PY	Espanja (Paraguay)
+es-SV	Espanja (El Salvador)
+es-US	Espanja (Yhdysvallat)
+es-UY	Espanja (Uruguay)
+es-VE	Espanja (Venezuela)
+et	Viro
+et-EE	Viro (Viro)
+eu	Baski
+eu-ES	Baski (Espanja)
+ewo	Ewondo
+fa	Persia
+fa-AF	Dari
+fa-IR	Persia (Iran)
+ff	Fulani
+fi	Suomi
+fi-FI	Suomi (Suomi)
+fil	Filipino
+fil-PH	Filipino (Filippiinit)
+fj	Fidži
+fo	Fääri
+fr	Ranska
+fr-BE	Ranska (Belgia)
+fr-CA	Kanadanranska
+fr-CH	Sveitsinranska
+fr-FR	Ranska (Ranska)
+frm	Keskiranska
+fro	Muinaisranska
+frr	Pohjoisfriisi
+fur	Friuli
+fy	Länsifriisi
+ga	Iiri
+gaa	Ga
+gan	Gan-kiina
+gd	Gaeli
+gez	Ge’ez
+gil	Kiribati
+gl	Galicia
+gl-ES	Galicia (Espanja)
+gn	Guarani
+goh	Muinaisyläsaksa
+got	Gootti
+grb	Grebo
+grc	Muinaiskreikka
+gsw	Sveitsinsaksa
+gu	Gudžarati
+gu-IN	Gudžarati (Intia)
+gv	Manksi
+gwi	Gwitšin
+ha	Hausa
+hak	Hakka-kiina
+haw	Havaiji
+he	Heprea
+he-IL	Heprea (Israel)
+hi	Hindi
+hi-IN	Hindi (Intia)
+hil	Hiligaino
+hit	Heetti
+hmn	Hmong
+ho	Hiri-motu
+hr	Kroatia
+hr-HR	Kroatia (Kroatia)
+hsb	Yläsorbi
+hsn	Xiang-kiina
+ht	Haiti
+hu	Unkari
+hu-HU	Unkari (Unkari)
+hy	Armenia
+hz	Herero
+ia	Interlingua
+iba	Iban
+id	Indonesia
+id-ID	Indonesia (Indonesia)
+ie	Interlingue
+ig	Igbo
+ii	Sichuanin-yi
+ik	Inupiaq
+ilo	Iloko
+inh	Inguuši
+io	Ido
+is	Islanti
+is-IS	Islanti (Islanti)
+it	Italia
+it-CH	Italia (Sveitsi)
+it-IT	Italia (Italia)
+iu	Inuktitut
+ja	Japani
+ja-JP	Japani (Japani)
+jbo	Lojban
+jpr	Juutalaispersia
+jrb	Juutalaisarabia
+jv	Jaava
+ka	Georgia
+kab	Kabyyli
+kac	Katšin
+kaw	Kavi
+kbd	Kabardi
+kea	Kapverdenkreoli
+kg	Kongo
+kha	Khasi
+khk	Mongoli
+ki	Kikuju
+kj	Kuanjama
+kk	Kazakki
+kl	Kalaallisut
+km	Khmer
+kn	Kannada
+kn-IN	Kannada (Intia)
+ko	Korea
+ko-KR	Korea (Etelä-Korea)
+kok	Konkani
+kos	Kosrae
+kpe	Kpelle
+kr	Kanuri
+krc	Karatšai-balkaari
+krl	Karjala
+kru	Kurukh
+ks	Kašmiri
+ksh	Kölsch
+ku	Kurdi
+kum	Kumykki
+kut	Kutenai
+kv	Komi
+kw	Korni
+ky	Kirgiisi
+la	Latina
+lad	Ladino
+lb	Luxemburg
+lez	Lezgi
+lg	Ganda
+li	Limburg
+lij	Liguuri
+lmo	Lombardi
+ln	Lingala
+lo	Lao
+lou	Louisianankreoli
+lt	Liettua
+lt-LT	Liettua (Liettua)
+lu	Katanganluba
+lus	Lusai
+lv	Latvia
+lv-LV	Latvia (Latvia)
+lzh	Klassinen kiina
+mad	Madura
+mag	Magahi
+mai	Maithili
+mak	Makassar
+man	Mandingo
+mas	Maasai
+mdf	Mokša
+men	Mende
+mg	Malagassi
+mga	Keski-iiri
+mh	Marshall
+mi	Maori
+mic	Micmac
+min	Minangkabau
+mk	Makedonia
+mk-MK	Makedonia (Pohjois-Makedonia)
+ml	Malajalam
+ml-IN	Malajalam (Intia)
+mn	Mongoli
+mnc	Mantšu
+mni	Manipuri
+moh	Mohawk
+mos	Mossi
+mr	Marathi
+mr-IN	Marathi (Intia)
+ms	Malaiji
+ms-MY	Malaiji (Malesia)
+mt	Malta
+mul	Useita kieliä
+mus	Creek
+mwl	Mirandeesi
+my	Burma
+myv	Ersä
+na	Nauru
+nan	Min nan -kiina
+nap	Napoli
+nb	Norjan bokmål
+nb-NO	Norjan bokmål (Norja)
+nd	Pohjois-ndebele
+nds	Alasaksa
+ne	Nepali
+new	Newari
+ng	Ndonga
+nia	Nias
+niu	Niue
+nl	Hollanti
+nl-BE	Flaami
+nl-NL	Hollanti (Alankomaat)
+nn	Norjan nynorsk
+nn-NO	Norjan nynorsk (Norja)
+no	Norja
+no-NO	Norja (Norja)
+non	Muinaisnorja
+nqo	N’ko
+nr	Etelä-ndebele
+nso	Pohjoissotho
+nv	Navajo
+nwc	Klassinen newari
+ny	Njandža
+nym	Nyamwezi
+oc	Oksitaani
+oj	Odžibwa
+om	Oromo
+or	Orija
+os	Osseetti
+osa	Osage
+ota	Osmani
+pa	Pandžabi
+pa-IN	Pandžabi (Intia)
+pag	Pangasinan
+pal	Pahlavi
+pam	Pampanga
+pap	Papiamentu
+pau	Palau
+pcm	Nigerianpidgin
+peo	Muinaispersia
+phn	Foinikia
+pi	Paali
+pl	Puola
+pl-PL	Puola (Puola)
+pms	Piemonte
+pon	Pohnpei
+prg	Muinaispreussi
+pro	Muinaisprovensaali
+ps	Paštu
+pt	Portugali
+pt-BR	Brasilianportugali
+pt-PT	Euroopanportugali
+qu	Ketšua
+raj	Radžastani
+rap	Rapanui
+rar	Rarotonga
+rm	Retoromaani
+rn	Rundi
+ro	Romania
+ro-MD	Moldova
+ro-RO	Romania (Romania)
+rom	Romani
+ru	Venäjä
+ru-RU	Venäjä (Venäjä)
+rup	Aromania
+rw	Ruanda
+sa	Sanskrit
+sad	Sandawe
+sah	Jakuutti
+sam	Samarianaramea
+sas	Sasak
+sat	Santali
+sc	Sardi
+scn	Sisilia
+sco	Skotti
+sd	Sindhi
+se	Pohjoissaame
+sg	Sango
+sga	Muinaisiiri
+shn	Shan
+si	Sinhala
+sid	Sidamo
+sk	Slovakki
+sk-SK	Slovakki (Slovakia)
+sl	Sloveeni
+sl-SI	Sloveeni (Slovenia)
+sm	Samoa
+sma	Eteläsaame
+smj	Luulajansaame
+smn	Inarinsaame
+sms	Koltansaame
+sn	Šona
+snk	Soninke
+so	Somali
+sog	Sogdi
+sq	Albania
+sr	Serbia
+sr-Cyrl	Serbia (kyrillinen)
+sr-Latn	Serbia (latinalainen)
+sr-RS	Serbia (Serbia)
+srn	Sranan
+srr	Serer
+ss	Swazi
+st	Eteläsotho
+su	Sunda
+suk	Sukuma
+sus	Susu
+sux	Sumeri
+sv	Ruotsi
+sv-FI	Ruotsi (Suomi)
+sv-SE	Ruotsi (Ruotsi)
+sw	Swahili
+swb	Komori
+syc	Muinaissyyria
+syr	Syyria
+szl	Sleesia
+ta	Tamili
+ta-IN	Tamili (Intia)
+ta-LK	Tamili (Sri Lanka)
+te	Telugu
+te-IN	Telugu (Intia)
+tem	Temne
+ter	Tereno
+tet	Tetum
+tg	Tadžikki
+th	Thai
+th-TH	Thai (Thaimaa)
+ti	Tigrinja
+tig	Tigre
+tk	Turkmeeni
+tkl	Tokelau
+tl	Tagalog
+tlh	Klingon
+tli	Tlingit
+tmh	Tamašek
+tn	Tswana
+to	Tonga
+tog	Malawintonga
+tpi	Tok-pisin
+tr	Turkki
+tr-TR	Turkki (Turkki)
+ts	Tsonga
+tsi	Tsimši
+tt	Tataari
+tum	Tumbuka
+tvl	Tuvalu
+tw	Twi
+ty	Tahiti
+tyv	Tuva
+udm	Udmurtti
+ug	Uiguuri
+uga	Ugarit
+uk	Ukraina
+uk-UA	Ukraina (Ukraina)
+umb	Mbundu
+und	Tuntematon kieli
+ur	Urdu
+ur-IN	Urdu (Intia)
+ur-PK	Urdu (Pakistan)
+uz	Uzbekki
+ve	Venda
+vec	Venetsia
+vep	Vepsä
+vi	Vietnam
+vi-VN	Vietnam (Vietnam)
+vo	Volapük
+vot	Vatja
+wa	Valloni
+wal	Wolaitta
+war	Waray
+was	Washo
+wo	Wolof
+wuu	Wu-kiina
+xal	Kalmukki
+xh	Xhosa
+yap	Japi
+yi	Jiddiš
+yo	Joruba
+yue	Kantoninkiina
+yue-Hans	Kantoninkiina (yksinkertaistettu)
+yue-Hant	Kantoninkiina (perinteinen)
+yue-HK	Kantoninkiina (Hongkong – Kiinan erityishallintoalue)
+za	Zhuang
+zap	Zapoteekki
+zen	Zenaga
+zgh	Vakioitu tamazight
+zh	Kiina
+zh-CN	Kiina (Kiina)
+zh-Hans	Kiina (yksinkertaistettu)
+zh-Hans-CN	Kiina (yksinkertaistettu, Kiina)
+zh-Hant	Kiina (perinteinen)
+zh-Hant-HK	Kiina (perinteinen, Hongkong – Kiinan erityishallintoalue)
+zh-Hant-TW	Kiina (perinteinen, Taiwan)
+zh-HK	Kiina (Hongkong – Kiinan erityishallintoalue)
+zh-SG	Kiina (Singapore)
+zh-TW	Kiina (Taiwan)
+zu	Zulu
+zun	Zuni
+zxx	Ei kielellistä sisältöä
+zza	Zaza

@@ -1,0 +1,420 @@
+ab	Apakāhiana
+ace	Akanīhi
+af	Awherikāna
+ak	Ākana
+am	Amahereka
+an	Arakonihi
+ann	Ōporo
+ar	Ārapi
+ar-001	Ārapi Moroki
+ar-AE	Ārapi (Kotahitanga o ngā Whenua o Ārapi)
+ar-EG	Ārapi (Īhipa)
+ar-LB	Ārapi (Repanona)
+ar-MA	Ārapi (Moroko)
+ar-SA	Ārapi (Hauri Arāpia)
+ar-SY	Ārapi (Hiria)
+arn	Mapūte
+arp	Arapaho
+ars	Arapika Nahāri
+as	Āhamēhi
+ast	Ahitūriana
+av	Āwhāriki
+awa	Awāti
+ay	Aimāra
+az	Atepaihānia
+ba	Pākīra
+ban	Pārinīhi
+bas	Pahā
+be	Perarūhiana
+be-BY	Perarūhiana (Pērara)
+bem	Pema
+bg	Purukāriana
+bg-BG	Purukāriana (Purukāria)
+bho	Pōhipuri
+bi	Pihirāma
+bin	Pini
+bla	Hihika
+bm	Pāpara
+bn	Pākara
+bn-BD	Pākara (Pākaratēhi)
+bn-IN	Pākara (Inia)
+bo	Tipete
+br	Peretana
+brx	Pōto
+bs	Pōngiana
+bs-BA	Pōngiana (Pōngia & Herekōwini)
+bug	Pukenīhi
+ca	Katarana
+ca-ES	Katarana (Peina)
+ce	Tietiene
+ceb	Hepuano
+ch	Tiamoro
+chr	Tierokī
+chy	Haiene
+ckb	Kūrihi Waenga
+cmn	Hainamana
+cmn-Hans	Hainamana (Māmā)
+cmn-Hant	Hainamana (Tuku iho)
+co	Kōhikana
+cs	Tieke
+cs-CZ	Tieke (Tiekia)
+cv	Tiuwhāhi
+cy	Werehi
+da	Teina
+da-DK	Teina (Tenemāka)
+dak	Takōta
+dar	Tākawa
+de	Tiamana
+de-AT	Tiamana Ateriana
+de-CH	Tiamana Ōkawa Huiterangi
+de-DE	Tiamana (Tiamana)
+doi	Tōkiri
+dsb	Hōpiana Hakahaka
+dua	Tuāra
+dv	Tīwhehi
+dz	Tonoka
+ee	Ewe
+el	Kariki
+el-GR	Kariki (Kirihi)
+en	Ingarihi
+en-AU	Ingarihi Ahitereiriana
+en-CA	Ingarihi Kānata
+en-GB	Ingarihi Piritene
+en-HK	Ingarihi (Hongipua Haina)
+en-IE	Ingarihi (Airani)
+en-IN	Ingarihi (Inia)
+en-NZ	Ingarihi (Aotearoa)
+en-SG	Ingarihi (Hingapoa)
+en-US	Ingarihi Amerikana
+en-ZA	Ingarihi (Āwherika ki te Tonga)
+eo	Eheperāto
+es	Pāniora
+es-419	Pāniora o Amerika Rātini
+es-AR	Pāniora (Āketina)
+es-BO	Pāniora (Poriwia)
+es-CL	Pāniora (Hiri)
+es-CO	Pāniora (Koromōpia)
+es-CR	Pāniora (Koto Rīka)
+es-CU	Pāniora (Kiupa)
+es-DO	Pāniora (Te Whenua Tūhake o Tominika)
+es-EC	Pāniora (Ekuatoa)
+es-ES	Pāniora Ūropi
+es-GT	Pāniora (Kuatamāra)
+es-HN	Pāniora (Honotura)
+es-MX	Pāniora Mehikana
+es-NI	Pāniora (Nikarāhua)
+es-PA	Pāniora (Panama)
+es-PE	Pāniora (Peru)
+es-PR	Pāniora (Peta Riko)
+es-PY	Pāniora (Parakai)
+es-SV	Pāniora (Whakaora)
+es-US	Pāniora (Hononga o Amerika)
+es-UY	Pāniora (Urukoi)
+es-VE	Pāniora (Penehūera)
+et	Etōniana
+et-EE	Etōniana (Etōnia)
+eu	Pākihi
+eu-ES	Pākihi (Peina)
+ewo	Ewāto
+fa	Pāhiana
+fa-AF	Tāri
+fa-IR	Pāhiana (Irāna)
+ff	Whūra
+fi	Whinirānia
+fi-FI	Whinirānia (Whinarana)
+fil	Piripīno
+fil-PH	Piripīno (Piripīni)
+fj	Whītīana
+fo	Wharoīhi
+fon	Whāna
+fr	Wīwī
+fr-BE	Wīwī (Peretiama)
+fr-CA	Wīwī Kānata
+fr-CH	Wīwī Huiterangi
+fr-FR	Wīwī (Wīwī)
+frr	Whirīhiana ki te Raki
+fur	Whiriūriana
+fy	Whirīhiana ki te Uru
+ga	Airihi
+gaa	Kā
+gd	Keiriki Kotimana
+gez	Kīhi
+gil	Kiripatīhi
+gl	Karīhia
+gl-ES	Karīhia (Peina)
+gn	Kuaranī
+gsw	Tiamana Huiterangi
+gu	Kutarāti
+gu-IN	Kutarāti (Inia)
+gv	Manaki
+gwi	Kuitīna
+ha	Hauha
+haw	Wāhu
+he	Hīperu
+he-IL	Hīperu (Iharaira)
+hi	Hīni
+hi-IN	Hīni (Inia)
+hil	Hirikaina
+hmn	Mōnga
+hr	Koroātiana
+hr-HR	Koroātiana (Koroātia)
+hsb	Hōpiana Maunga
+ht	Kereō Haiti
+hu	Hanekari
+hu-HU	Hanekari (Hanekari)
+hy	Āmeniana
+hz	Herero
+ia	Inarīngua
+iba	Īpana
+id	Initonīhiana
+id-ID	Initonīhiana (Initonīhia)
+ig	Ikapo
+ii	Hīhuana Eī
+ilo	Iroko
+inh	Inguihi
+io	Īto
+is	Tiorangi
+is-IS	Tiorangi (Tiorangi)
+it	Itāriana
+it-CH	Itāriana (Huiterangi)
+it-IT	Itāriana (Itāria)
+iu	Inukitetūta
+ja	Hapanihi
+ja-JP	Hapanihi (Hapani)
+jbo	Rōpāna
+jv	Hāwhanihi
+ka	Hōriana
+kab	Kapāiro
+kac	Katīana
+kbd	Kapāriana
+kea	Kapuwētianu
+kha	Kahi
+khk	Mongōria
+ki	Kikūiu
+kj	Kuoniāma
+kk	Kahāka
+kl	Kararīhutu
+km	Kimēra
+kn	Kanara
+kn-IN	Kanara (Inia)
+ko	Kōreana
+ko-KR	Kōreana (Kōrea ki te Tonga)
+kok	Kōkani
+kpe	Kepēre
+kr	Kanuri
+krc	Karatai-Pāka
+krl	Kareriana
+kru	Kuruka
+ks	Kahimiri
+ksh	Korōniana
+ku	Kūrihi
+kum	Kumiki
+kv	Komi
+kw	Kōnihi
+ky	Kiakihi
+la	Rātini
+lad	Ratino
+lb	Rakapuō
+lez	Rēhiana
+lg	Kānata
+li	Ripūkuihi
+ln	Ringāra
+lo	Rao
+lou	Kreōro Ruihiana
+lt	Rituānia
+lt-LT	Rituānia (Rituānia)
+lu	Rupa Katanga
+lus	Mīho
+lv	Rāwhia
+lv-LV	Rāwhia (Rāwhia)
+mad	Maturīhi
+mag	Makāhi
+mai	Maitiri
+mak	Makahā
+mas	Māhai
+mdf	Mōkaha
+men	Menēte
+mg	Marakāhi
+mh	Mararīhi
+mi	Māori
+mic	Mīkamā
+min	Minākapao
+mk	Makerōnia
+mk-MK	Makerōnia (Makerōnia ki te Raki)
+ml	Mareiārama
+ml-IN	Mareiārama (Inia)
+mn	Mongōria
+mni	Manipuri
+moh	Mauhōka
+mos	Mohi
+mr	Marati
+mr-IN	Marati (Inia)
+ms	Marei
+ms-MY	Marei (Mareia)
+mt	Mārata
+mul	Ngā reo maha
+mus	Mukōki
+mwl	Miranatīhi
+my	Pēmīhi
+myv	Erehīa
+na	Nauru
+nap	Neaporitana
+nb	Pakamō Nōwei
+nb-NO	Pakamō Nōwei (Nōwei)
+nd	Enetepēra ki te Raki
+nds	Tiamana Hakahaka
+ne	Nepari
+new	Newari
+ng	Natōka
+nia	Niāhi
+niu	Niueana
+nl	Tati
+nl-BE	Tati Whēmirihi
+nl-NL	Tati (Hōrana)
+nn	Nīnōka Nōwei
+nn-NO	Nīnōka Nōwei (Nōwei)
+no	Nōwei
+no-NO	Nōwei (Nōwei)
+nqo	Unukō
+nr	Enetepēra ki te Tonga
+nso	Hoto ki te Raki
+nv	Nawahō
+ny	Niānia
+oc	Ōkitana
+om	Ōromo
+or	Ōtia
+os	Ōtītiki
+pa	Punutapi
+pa-IN	Punutapi (Inia)
+pag	Pāngahina
+pam	Pamapaka
+pap	Papiamēto
+pau	Pārau
+pcm	Ngāitiriana Kōrapurapu
+pl	Pōrihi
+pl-PL	Pōrihi (Pōrana)
+ps	Pāhitō
+pt	Pōtukīhi
+pt-BR	Pōtukīhi Parahi
+pt-PT	Pōtukīhi Uropi
+qu	Kētua
+raj	Ratiahitani
+rap	Rapanui
+rar	Rarotonga
+rm	Romānihi
+rn	Rūniti
+ro	Romeinia
+ro-MD	Romeinia (Morotawa)
+ro-RO	Romeinia (Romeinia)
+ru	Ruhiana
+ru-RU	Ruhiana (Rūhia)
+rup	Aromeiniana
+rw	Kiniawāna
+sa	Hanahiti
+sad	Hātawe
+sah	Hakūta
+sat	Hatāri
+sc	Hārinia
+scn	Hihiriana
+sco	Kotimana
+sd	Hiniti
+se	Hami ki te Raki
+sg	Hāngo
+shn	Hāna
+si	Hinihāra
+sk	Horowākia
+sk-SK	Horowākia (Horowākia)
+sl	Horowinia
+sl-SI	Horowinia (Horowinia)
+sm	Hāmoa
+smn	Inari Hami
+sms	Hakoto Hāmi
+sn	Hōna
+snk	Honīke
+so	Hamāri
+sq	Arapeiniana
+sr	Hirupia
+sr-Cyrl	Hirupia (Hīririki)
+sr-Latn	Hirupia (Rātini)
+sr-RS	Hirupia (Hirupia)
+srn	Harāna Tongo
+ss	Wāti
+st	Hōto ki te Tonga
+su	Hunanīhi
+suk	Hukuma
+sv	Huitene
+sv-FI	Huitene (Whinarana)
+sv-SE	Huitene (Huitene)
+sw	Wāhīri
+swb	Komōriana
+syr	Hīriaka
+ta	Tamira
+ta-IN	Tamira (Inia)
+ta-LK	Tamira (Hiri Rānaka)
+te	Teruku
+te-IN	Teruku (Inia)
+tem	Tīmene
+tet	Tetumu
+tg	Tāhiki
+th	Tai
+th-TH	Tai (Tairanga)
+ti	Tekirinia
+tig	Tīkara
+tk	Tākamana
+tl	Piripīno
+tlh	Kirīngona
+tli	Tirīkiti
+tn	Hawāna
+to	Tonga
+tpi	Toko Pīhini
+tr	Tākei
+tr-TR	Tākei (Tākei)
+ts	Honga
+tt	Tatā
+tum	Tumūka
+tvl	Tuwaru
+tw	Ākana
+ty	Tahiti
+tyv	Tuwīniana
+udm	Ūmutu
+ug	Wīkura
+uk	Ukareinga
+uk-UA	Ukareinga (Ukareinga)
+umb	Ūpunu
+und	Reo Tē Mōhiotia
+ur	Ūrutu
+ur-IN	Ūrutu (Inia)
+ur-PK	Ūrutu (Pakitāne)
+uz	Ūpeke
+vai	Wai
+ve	Wēnera
+vi	Whitināmu
+vi-VN	Whitināmu (Whitināmu)
+wa	Warūna
+wal	Wareita
+war	Warei
+wo	Warawhe
+wuu	Hainamana Wū
+xal	Karamiki
+xh	Tōha
+yi	Irihi
+yo	Ōrūpa
+yue	Katonīhi
+yue-Hans	Katonīhi (Māmā)
+yue-Hant	Katonīhi (Tuku iho)
+yue-HK	Katonīhi (Hongipua Haina)
+zgh	Moroko Tamatai
+zh	Hainamana
+zh-CN	Hainamana (Haina)
+zh-Hans	Hainamana Māmā
+zh-Hans-CN	Hainamana (Māmā, Haina)
+zh-Hant	Hainamana Tukuiho
+zh-Hant-HK	Hainamana (Tuku iho, Hongipua Haina)
+zh-Hant-TW	Hainamana (Tuku iho, Taiwana)
+zh-HK	Hainamana (Hongipua Haina)
+zh-SG	Hainamana (Hingapoa)
+zh-TW	Hainamana (Taiwana)
+zu	Tūru
+zun	Tuni
+zxx	Wetereo kiko kore
+zza	Tātā

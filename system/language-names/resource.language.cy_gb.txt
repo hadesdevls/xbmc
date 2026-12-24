@@ -1,0 +1,488 @@
+aa	Affareg
+ab	Abchaseg
+ace	Acehneg
+ae	Afestaneg
+af	Affricaneg
+ak	Acaneg
+akk	Acadeg
+am	Amhareg
+an	Aragoneg
+ang	Hen Saesneg
+ann	Obolo
+ar	Arabeg
+ar-001	Arabeg Modern Safonol
+ar-AE	Arabeg (Emiradau Arabaidd Unedig)
+ar-EG	Arabeg (Yr Aifft)
+ar-LB	Arabeg (Libanus)
+ar-MA	Arabeg (Moroco)
+ar-SA	Arabeg (Saudi Arabia)
+ar-SY	Arabeg (Syria)
+arc	Aramaeg
+arn	Arawcaneg
+arp	Arapaho
+ars	Arabeg Najdi
+arz	Arabeg yr Aifft
+as	Asameg
+ast	Astwrianeg
+av	Afareg
+awa	Awadhi
+ay	Aymareg
+az	Aserbaijaneg
+ba	Bashcorteg
+ban	Balïeg
+bas	Basâeg
+be	Belarwseg
+be-BY	Belarwseg (Belarws)
+bem	Bembeg
+bg	Bwlgareg
+bg-BG	Bwlgareg (Bwlgaria)
+bho	Bhojpuri
+bi	Bislama
+bin	Bini
+bla	Siksika
+bm	Bambareg
+bn	Bengaleg
+bn-BD	Bengaleg (Bangladesh)
+bn-IN	Bengaleg (India)
+bo	Tibeteg
+br	Llydaweg
+brx	Bodo
+bs	Bosnieg
+bs-BA	Bosnieg (Bosnia a Herzegovina)
+bua	Bwriateg
+bug	Bwginaeg
+ca	Catalaneg
+ca-ES	Catalaneg (Sbaen)
+ce	Tsietsieneg
+ceb	Cebuano
+ch	Tsiamorro
+chr	Tsierocî
+chy	Cheyenne
+ckb	Cwrdeg Sorani
+cmn	Tsieinëeg
+cmn-Hans	Tsieinëeg (Symledig)
+cmn-Hant	Tsieinëeg (Traddodiadol)
+co	Corseg
+cop	Copteg
+cr	Cri
+crs	Ffrangeg Seselwa Creole
+cs	Tsieceg
+cs-CZ	Tsieceg (Tsiecia)
+cu	Hen Slafoneg
+cv	Tshwfasheg
+cy	Cymraeg
+da	Daneg
+da-DK	Daneg (Denmarc)
+dak	Dacotaeg
+dar	Dargwa
+de	Almaeneg
+de-AT	Almaeneg Awstria
+de-CH	Almaeneg Safonol y Swistir
+de-DE	Almaeneg (Yr Almaen)
+doi	Dogri
+dsb	Sorbeg Isaf
+dua	Diwaleg
+dum	Iseldireg Canol
+dv	Difehi
+dz	Dzongkha
+ee	Ewe
+egy	Hen Eiffteg
+el	Groeg
+el-GR	Groeg (Gwlad Groeg)
+en	Saesneg
+en-AU	Saesneg Awstralia
+en-CA	Saesneg Canada
+en-GB	Saesneg Prydain
+en-HK	Saesneg (Hong Kong SAR Tsieina)
+en-IE	Saesneg (Iwerddon)
+en-IN	Saesneg (India)
+en-NZ	Saesneg (Seland Newydd)
+en-SG	Saesneg (Singapore)
+en-US	Saesneg America
+en-ZA	Saesneg (De Affrica)
+enm	Saesneg Canol
+eo	Esperanto
+es	Sbaeneg
+es-419	Sbaeneg America Ladin
+es-AR	Sbaeneg (Yr Ariannin)
+es-BO	Sbaeneg (Bolifia)
+es-CL	Sbaeneg (Chile)
+es-CO	Sbaeneg (Colombia)
+es-CR	Sbaeneg (Costa Rica)
+es-CU	Sbaeneg (Ciwba)
+es-DO	Sbaeneg (Gweriniaeth Dominica)
+es-EC	Sbaeneg (Ecuador)
+es-ES	Sbaeneg Ewrop
+es-GT	Sbaeneg (Guatemala)
+es-HN	Sbaeneg (Honduras)
+es-MX	Sbaeneg Mecsico
+es-NI	Sbaeneg (Nicaragua)
+es-PA	Sbaeneg (Panama)
+es-PE	Sbaeneg (Periw)
+es-PR	Sbaeneg (Puerto Rico)
+es-PY	Sbaeneg (Paraguay)
+es-SV	Sbaeneg (El Salvador)
+es-US	Sbaeneg (Yr Unol Daleithiau)
+es-UY	Sbaeneg (Uruguay)
+es-VE	Sbaeneg (Venezuela)
+et	Estoneg
+et-EE	Estoneg (Estonia)
+eu	Basgeg
+eu-ES	Basgeg (Sbaen)
+ewo	Ewondo
+fa	Perseg
+fa-AF	Dari
+fa-IR	Perseg (Iran)
+ff	Ffwla
+fi	Ffinneg
+fi-FI	Ffinneg (Y Ffindir)
+fil	Ffilipineg
+fil-PH	Ffilipineg (Y Philipinau)
+fj	Ffijïeg
+fo	Ffaröeg
+fr	Ffrangeg
+fr-BE	Ffrangeg (Gwlad Belg)
+fr-CA	Ffrangeg Canada
+fr-CH	Ffrangeg y Swistir
+fr-FR	Ffrangeg (Ffrainc)
+frm	Ffrangeg Canol
+fro	Hen Ffrangeg
+frr	Ffriseg Gogleddol
+fur	Ffriwleg
+fy	Ffriseg y Gorllewin
+ga	Gwyddeleg
+gaa	Ga
+gd	Gaeleg yr Alban
+gez	Geez
+gil	Gilberteg
+gl	Galisieg
+gl-ES	Galisieg (Sbaen)
+gn	Guaraní
+goh	Hen Almaeneg Uchel
+got	Gotheg
+grc	Hen Roeg
+gsw	Almaeneg y Swistir
+gu	Gwjarati
+gu-IN	Gwjarati (India)
+gv	Manaweg
+gwi	Gwichʼin
+ha	Hawsa
+haw	Hawäieg
+he	Hebraeg
+he-IL	Hebraeg (Israel)
+hi	Hindi
+hi-IN	Hindi (India)
+hil	Hiligaynon
+hit	Hetheg
+hmn	Hmongeg
+hr	Croateg
+hr-HR	Croateg (Croatia)
+hsb	Sorbeg Uchaf
+ht	Creol Haiti
+hu	Hwngareg
+hu-HU	Hwngareg (Hwngari)
+hy	Armeneg
+hz	Herero
+ia	Interlingua
+iba	Ibaneg
+id	Indoneseg
+id-ID	Indoneseg (Indonesia)
+ie	Interlingue
+ig	Igbo
+ii	Nwosw
+ik	Inwpiaceg
+ilo	Ilocaneg
+inh	Ingwsieg
+io	Ido
+is	Islandeg
+is-IS	Islandeg (Gwlad yr Iâ)
+it	Eidaleg
+it-CH	Eidaleg (Y Swistir)
+it-IT	Eidaleg (Yr Eidal)
+iu	Inwctitwt
+ja	Japaneeg
+ja-JP	Japaneeg (Japan)
+jbo	Lojban
+jpr	Iddew-Bersieg
+jrb	Iddew-Arabeg
+jv	Jafanaeg
+ka	Georgeg
+kab	Cabileg
+kac	Kachin
+kbd	Cabardieg
+kea	Caboferdianeg
+kg	Congo
+kha	Càseg
+khk	Mongoleg
+ki	Kikuyu
+kj	Kuanyama
+kk	Casacheg
+kl	Kalaallisut
+km	Chmereg
+kn	Kannada
+kn-IN	Kannada (India)
+ko	Coreeg
+ko-KR	Coreeg (De Corea)
+kok	Concani
+kpe	Kpelle
+kr	Canwri
+krc	Karachay-Balkar
+krl	Careleg
+kru	Kurukh
+ks	Cashmireg
+ksh	Cwleneg
+ku	Cwrdeg
+kum	Cwmiceg
+kv	Comi
+kw	Cernyweg
+ky	Cirgiseg
+la	Lladin
+lad	Iddew-Sbaeneg
+lb	Lwcsembwrgeg
+lez	Lezgheg
+lg	Ganda
+li	Limbwrgeg
+lij	Ligwreg
+lmo	Lombardeg
+ln	Lingala
+lo	Laoeg
+lou	Louisiana Creole
+lt	Lithwaneg
+lt-LT	Lithwaneg (Lithwania)
+lu	Luba-Katanga
+lus	Lwshaieg
+lv	Latfieg
+lv-LV	Latfieg (Latfia)
+mad	Madwreg
+mag	Magahi
+mai	Maithili
+mak	Macasareg
+man	Mandingo
+mas	Masai
+mdf	Mocsia
+men	Mendeg
+mg	Malagaseg
+mga	Gwyddeleg Canol
+mh	Marsialeg
+mi	Māori
+mic	Micmaceg
+min	Minangkabau
+mk	Macedoneg
+mk-MK	Macedoneg (Gogledd Macedonia)
+ml	Malayalam
+ml-IN	Malayalam (India)
+mn	Mongoleg
+mnc	Manshw
+mni	Manipwri
+moh	Mohoceg
+mos	Mosi
+mr	Marathi
+mr-IN	Marathi (India)
+ms	Maleieg
+ms-MY	Maleieg (Malaysia)
+mt	Malteg
+mul	Mwy nag un iaith
+mus	Creek
+mwl	Mirandeg
+my	Byrmaneg
+myv	Erzya
+na	Nawrŵeg
+nap	Naplieg
+nb	Norwyeg Bokmål
+nb-NO	Norwyeg Bokmål (Norwy)
+nd	Ndebele Gogleddol
+nds	Almaeneg Isel
+ne	Nepaleg
+new	Newaeg
+ng	Ndonga
+nia	Nias
+niu	Niuean
+nl	Iseldireg
+nl-BE	Fflemeg
+nl-NL	Iseldireg (Yr Iseldiroedd)
+nn	Norwyeg Nynorsk
+nn-NO	Norwyeg Nynorsk (Norwy)
+no	Norwyeg
+no-NO	Norwyeg (Norwy)
+non	Hen Norseg
+nqo	N’Ko
+nr	Ndebele Deheuol
+nso	Sotho Gogleddol
+nv	Nafaho
+nwc	Hen Newari
+ny	Nianja
+nym	Niamwezi
+oc	Ocsitaneg
+oj	Ojibwa
+om	Oromo
+or	Odia
+os	Oseteg
+osa	Osageg
+ota	Tyrceg Otoman
+pa	Pwnjabeg
+pa-IN	Pwnjabeg (India)
+pag	Pangasineg
+pal	Pahlafi
+pam	Pampanga
+pap	Papiamento
+pau	Palawan
+pcm	Pidgin Nigeria
+peo	Hen Bersieg
+phn	Phoeniceg
+pi	Pali
+pl	Pwyleg
+pl-PL	Pwyleg (Gwlad Pwyl)
+pms	Piedmonteg
+pon	Pohnpeianeg
+prg	Prwseg
+pro	Hen Brofensaleg
+ps	Pashto
+pt	Portiwgaleg
+pt-BR	Portiwgaleg Brasil
+pt-PT	Portiwgaleg Ewrop
+qu	Quechua
+raj	Rajasthaneg
+rap	Rapanŵi
+rar	Raratongeg
+rm	Románsh
+rn	Rwndi
+ro	Rwmaneg
+ro-MD	Moldofeg
+ro-RO	Rwmaneg (Rwmania)
+rom	Romani
+ru	Rwseg
+ru-RU	Rwseg (Rwsia)
+rup	Aromaneg
+rw	Ciniarŵandeg
+sa	Sansgrit
+sad	Sandäweg
+sah	Sakha
+sam	Aramaeg Samaria
+sas	Sasaceg
+sat	Santali
+sc	Sardeg
+scn	Sisileg
+sco	Sgoteg
+sd	Sindhi
+se	Sami Gogleddol
+sg	Sango
+sga	Hen Wyddeleg
+shn	Shan
+si	Sinhaleg
+sid	Sidamo
+sk	Slofaceg
+sk-SK	Slofaceg (Slofacia)
+sl	Slofeneg
+sl-SI	Slofeneg (Slofenia)
+sm	Samöeg
+sma	Sami Deheuol
+smj	Sami Lwle
+smn	Inari Sami
+sms	Sami Scolt
+sn	Shona
+snk	Soninceg
+so	Somaleg
+sog	Sogdeg
+sq	Albaneg
+sr	Serbeg
+sr-Cyrl	Serbeg (Cyrilig)
+sr-Latn	Serbeg (Lladin)
+sr-RS	Serbeg (Serbia)
+srn	Sranan Tongo
+srr	Serereg
+ss	Swati
+st	Sesotheg Deheuol
+su	Swndaneg
+suk	Swcwma
+sus	Swsŵeg
+sux	Swmereg
+sv	Swedeg
+sv-FI	Swedeg (Y Ffindir)
+sv-SE	Swedeg (Sweden)
+sw	Swahili
+swb	Comoreg
+syc	Hen Syrieg
+syr	Syrieg
+szl	Silesieg
+ta	Tamileg
+ta-IN	Tamileg (India)
+ta-LK	Tamileg (Sri Lanka)
+te	Telugu
+te-IN	Telugu (India)
+tem	Timneg
+ter	Terena
+tet	Tetumeg
+tg	Tajiceg
+th	Thai
+th-TH	Thai (Gwlad Thai)
+ti	Tigrinya
+tig	Tigreg
+tiv	Tifeg
+tk	Tyrcmeneg
+tkl	Tocelaweg
+tl	Tagalog
+tlh	Klingon
+tli	Tlingit
+tmh	Tamasheceg
+tn	Tswana
+to	Tongeg
+tpi	Tok Pisin
+tr	Tyrceg
+tr-TR	Tyrceg (Twrci)
+ts	Tsongaeg
+tt	Tatareg
+tum	Twmbwca
+tvl	Twfalweg
+tw	Twi
+ty	Tahitïeg
+tyv	Twfwnieg
+udm	Fotiaceg
+ug	Uighur
+uga	Wgariteg
+uk	Wcreineg
+uk-UA	Wcreineg (Wcráin)
+umb	Umbundu
+und	Iaith anhysbys
+ur	Wrdw
+ur-IN	Wrdw (India)
+ur-PK	Wrdw (Pacistan)
+uz	Wsbeceg
+vai	Faieg
+ve	Fendeg
+vec	Feniseg
+vep	Feps
+vi	Fietnameg
+vi-VN	Fietnameg (Fietnam)
+vo	Folapük
+vot	Foteg
+wa	Walwneg
+wal	Walamo
+war	Winarayeg
+was	Washo
+wo	Woloff
+wuu	Wu Tsieineaidd
+xal	Calmyceg
+xh	Xhosa
+yi	Iddew-Almaeneg
+yo	Iorwba
+yue	Cantoneeg
+yue-Hans	Cantoneeg (Symledig)
+yue-Hant	Cantoneeg (Traddodiadol)
+yue-HK	Cantoneeg (Hong Kong SAR Tsieina)
+za	Zhuang
+zap	Zapoteceg
+zgh	Tamaseit Moroco Safonol
+zh	Tsieinëeg
+zh-CN	Tsieinëeg (Tsieina)
+zh-Hans	Tsieinëeg Symledig
+zh-Hans-CN	Tsieinëeg (Symledig, Tsieina)
+zh-Hant	Tsieinëeg Traddodiadol
+zh-Hant-HK	Tsieinëeg (Traddodiadol, Hong Kong SAR Tsieina)
+zh-Hant-TW	Tsieinëeg (Traddodiadol, Taiwan)
+zh-HK	Tsieinëeg (Hong Kong SAR Tsieina)
+zh-SG	Tsieinëeg (Singapore)
+zh-TW	Tsieinëeg (Taiwan)
+zu	Swlw
+zun	Swni
+zxx	Dim cynnwys ieithyddol
+zza	Sasäeg

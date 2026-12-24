@@ -563,6 +563,7 @@ constexpr uint32_t SYSTEM_SUPPORTED_HDR_TYPES        = 756;
 constexpr uint32_t SYSTEM_PLATFORM_WEBOS             = 757;
 constexpr uint32_t SYSTEM_MEDIA_BLURAY_PLAYLIST      = 758;
 // Hades: at the end of the block, away from the numbers that Kodi gives next
+constexpr uint32_t SYSTEM_LANGUAGE_NAME              = 793;
 constexpr uint32_t SYSTEM_STEREO_EYES_SWAPPED        = 794;
 constexpr uint32_t SYSTEM_CAN_SWITCH_DISPLAY         = 795;
 constexpr uint32_t SYSTEM_SWITCH_DISPLAY_LABEL       = 796;

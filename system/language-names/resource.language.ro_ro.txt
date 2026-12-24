@@ -1,0 +1,501 @@
+aa	Afar
+ab	Abhază
+ace	Aceh
+ae	Avestană
+af	Afrikaans
+ak	Akan
+akk	Akkadiană
+am	Amharică
+an	Aragoneză
+ang	Engleză veche
+ann	Obolo
+ar	Arabă
+ar-001	Arabă standard modernă
+ar-AE	Arabă (Emiratele Arabe Unite)
+ar-EG	Arabă (Egipt)
+ar-LB	Arabă (Liban)
+ar-MA	Arabă (Maroc)
+ar-SA	Arabă (Arabia Saudită)
+ar-SY	Arabă (Siria)
+arc	Aramaică
+arn	Mapuche
+arp	Arapaho
+ars	Arabă najdi
+as	Asameză
+ast	Asturiană
+av	Avară
+awa	Awadhi
+ay	Aymara
+az	Azeră
+ba	Bașkiră
+ban	Balineză
+bas	Basaa
+be	Belarusă
+be-BY	Belarusă (Belarus)
+bem	Bemba
+bg	Bulgară
+bg-BG	Bulgară (Bulgaria)
+bho	Bhojpuri
+bi	Bislama
+bik	Bikol
+bin	Bini
+bla	Siksika
+bm	Bambara
+bn	Bengaleză
+bn-BD	Bengaleză (Bangladesh)
+bn-IN	Bengaleză (India)
+bo	Tibetană
+br	Bretonă
+brx	Bodo
+bs	Bosniacă
+bs-BA	Bosniacă (Bosnia și Herțegovina)
+bua	Buriat
+bug	Bugineză
+ca	Catalană
+ca-ES	Catalană (Spania)
+ca-valencia	Catalană (valenciană)
+ce	Cecenă
+ceb	Cebuană
+ch	Chamorro
+chr	Cherokee
+chy	Cheyenne
+ckb	Kurdă centrală
+cmn	Chineză
+cmn-Hans	Chineză (simplificată)
+cmn-Hant	Chineză (tradițională)
+co	Corsicană
+cop	Coptă
+cr	Cree
+crs	Creolă franceză seselwa
+cs	Cehă
+cs-CZ	Cehă (Cehia)
+csb	Cașubiană
+cu	Slavonă
+cv	Ciuvașă
+cy	Galeză
+da	Daneză
+da-DK	Daneză (Danemarca)
+dak	Dakota
+dar	Dargwa
+de	Germană
+de-AT	Germană (Austria)
+de-CH	Germană standard (Elveția)
+de-DE	Germană (Germania)
+den	Slave
+doi	Dogri
+dsb	Sorabă de jos
+dua	Duala
+dum	Neerlandeză medie
+dv	Divehi
+dyu	Dyula
+dz	Dzongkha
+ee	Ewe
+egy	Egipteană veche
+el	Greacă
+el-GR	Greacă (Grecia)
+en	Engleză
+en-AU	Engleză (Australia)
+en-CA	Engleză (Canada)
+en-GB	Engleză (Regatul Unit)
+en-HK	Engleză (R.A.S. Hong Kong, China)
+en-IE	Engleză (Irlanda)
+en-IN	Engleză (India)
+en-NZ	Engleză (Noua Zeelandă)
+en-SG	Engleză (Singapore)
+en-US	Engleză (Statele Unite ale Americii)
+en-ZA	Engleză (Africa de Sud)
+enm	Engleză medie
+eo	Esperanto
+es	Spaniolă
+es-419	Spaniolă (America Latină)
+es-AR	Spaniolă (Argentina)
+es-BO	Spaniolă (Bolivia)
+es-CL	Spaniolă (Chile)
+es-CO	Spaniolă (Columbia)
+es-CR	Spaniolă (Costa Rica)
+es-CU	Spaniolă (Cuba)
+es-DO	Spaniolă (Republica Dominicană)
+es-EC	Spaniolă (Ecuador)
+es-ES	Spaniolă (Europa)
+es-GT	Spaniolă (Guatemala)
+es-HN	Spaniolă (Honduras)
+es-MX	Spaniolă (Mexic)
+es-NI	Spaniolă (Nicaragua)
+es-PA	Spaniolă (Panama)
+es-PE	Spaniolă (Peru)
+es-PR	Spaniolă (Puerto Rico)
+es-PY	Spaniolă (Paraguay)
+es-SV	Spaniolă (El Salvador)
+es-US	Spaniolă (Statele Unite ale Americii)
+es-UY	Spaniolă (Uruguay)
+es-VE	Spaniolă (Venezuela)
+et	Estonă
+et-EE	Estonă (Estonia)
+eu	Bască
+eu-ES	Bască (Spania)
+ewo	Ewondo
+fa	Persană
+fa-AF	Dari
+fa-IR	Persană (Iran)
+ff	Fulah
+fi	Finlandeză
+fi-FI	Finlandeză (Finlanda)
+fil	Filipineză
+fil-PH	Filipineză (Filipine)
+fj	Fijiană
+fo	Feroeză
+fr	Franceză
+fr-BE	Franceză (Belgia)
+fr-CA	Franceză (Canada)
+fr-CH	Franceză (Elveția)
+fr-FR	Franceză (Franța)
+frm	Franceză medie
+fro	Franceză veche
+frr	Frizonă nordică
+fur	Friulană
+fy	Frizonă occidentală
+ga	Irlandeză
+gaa	Ga
+gan	Chineză gan
+gd	Gaelică scoțiană
+gez	Geez
+gil	Gilbertină
+gl	Galiciană
+gl-ES	Galiciană (Spania)
+gn	Guarani
+goh	Germană înaltă veche
+got	Gotică
+grb	Grebo
+grc	Greacă veche
+gsw	Germană (Elveția)
+gu	Gujarati
+gu-IN	Gujarati (India)
+gv	Manx
+gwi	Gwichʼin
+ha	Hausa
+hak	Chineză hakka
+haw	Hawaiiană
+he	Ebraică
+he-IL	Ebraică (Israel)
+hi	Hindi
+hi-IN	Hindi (India)
+hil	Hiligaynon
+hit	Hitită
+hmn	Hmong
+ho	Hiri motu
+hr	Croată
+hr-HR	Croată (Croația)
+hsb	Sorabă de sus
+hsn	Chineză xiang
+ht	Haitiană
+hu	Maghiară
+hu-HU	Maghiară (Ungaria)
+hy	Armeană
+hz	Herero
+ia	Interlingua
+iba	Iban
+id	Indoneziană
+id-ID	Indoneziană (Indonezia)
+ie	Interlingue
+ig	Igbo
+ii	Yi din Sichuan
+ik	Inupiak
+ilo	Iloko
+inh	Ingușă
+io	Ido
+is	Islandeză
+is-IS	Islandeză (Islanda)
+it	Italiană
+it-CH	Italiană (Elveția)
+it-IT	Italiană (Italia)
+iu	Inuktitut
+ja	Japoneză
+ja-JP	Japoneză (Japonia)
+jbo	Lojban
+jpr	Iudeo-persană
+jrb	Iudeo-arabă
+jv	Javaneză
+ka	Georgiană
+kab	Kabyle
+kac	Kachin
+kaw	Kawi
+kbd	Kabardian
+kea	Kabuverdianu
+kg	Congoleză
+kha	Khasi
+khk	Mongolă
+ki	Kikuyu
+kj	Kuanyama
+kk	Kazahă
+kl	Kalaallisut
+km	Khmeră
+kn	Kannada
+kn-IN	Kannada (India)
+ko	Coreeană
+ko-KR	Coreeană (Coreea de Sud)
+kok	Konkani
+kos	Kosrae
+kpe	Kpelle
+kr	Kanuri
+krc	Karaceai-balkar
+krl	Kareliană
+kru	Kurukh
+ks	Cașmiră
+ksh	Kölsch
+ku	Kurdă
+kum	Kumyk
+kut	Kutenai
+kv	Komi
+kw	Cornică
+ky	Kârgâză
+la	Latină
+lad	Ladino
+lb	Luxemburgheză
+lez	Lezghian
+lg	Ganda
+li	Limburgheză
+lij	Liguriană
+lmo	Lombardă
+ln	Lingala
+lo	Laoțiană
+lou	Creolă (Louisiana)
+lt	Lituaniană
+lt-LT	Lituaniană (Lituania)
+lu	Luba-katanga
+lus	Mizo
+lv	Letonă
+lv-LV	Letonă (Letonia)
+mad	Madureză
+mag	Magahi
+mai	Maithili
+mak	Makasar
+man	Mandingo
+mas	Masai
+mdf	Moksha
+men	Mende
+mg	Malgașă
+mga	Irlandeză medie
+mh	Marshalleză
+mi	Maori
+mic	Micmac
+min	Minangkabau
+mk	Macedoneană
+mk-MK	Macedoneană (Macedonia de Nord)
+ml	Malayalam
+ml-IN	Malayalam (India)
+mn	Mongolă
+mnc	Manciuriană
+mni	Manipuri
+moh	Mohawk
+mos	Mossi
+mr	Marathi
+mr-IN	Marathi (India)
+ms	Malaeză
+ms-MY	Malaeză (Malaysia)
+mt	Malteză
+mul	Mai multe limbi
+mus	Creek
+mwl	Mirandeză
+my	Birmană
+myv	Erzya
+na	Nauru
+nan	Chineză min nan
+nap	Napolitană
+nb	Norvegiană bokmål
+nb-NO	Norvegiană bokmål (Norvegia)
+nd	Ndebele de nord
+nds	Germana de jos
+ne	Nepaleză
+new	Newari
+ng	Ndonga
+nia	Nias
+niu	Niueană
+nl	Neerlandeză
+nl-BE	Flamandă
+nl-NL	Neerlandeză (Țările de Jos)
+nn	Norvegiană nynorsk
+nn-NO	Norvegiană nynorsk (Norvegia)
+no	Norvegiană
+no-NO	Norvegiană (Norvegia)
+non	Nordică veche
+nqo	N’ko
+nr	Ndebele de sud
+nso	Sotho de nord
+nv	Navajo
+nwc	Newari clasică
+ny	Nyanja
+nym	Nyamwezi
+oc	Occitană
+oj	Ojibwa
+om	Oromo
+or	Odia
+os	Osetă
+osa	Osage
+ota	Turcă otomană
+pa	Punjabi
+pa-IN	Punjabi (India)
+pag	Pangasinan
+pal	Pahlavi
+pam	Pampanga
+pap	Papiamento
+pau	Palauană
+pcm	Pidgin nigerian
+peo	Persană veche
+phn	Feniciană
+pi	Pali
+pl	Poloneză
+pl-PL	Poloneză (Polonia)
+pon	Pohnpeiană
+prg	Prusacă
+pro	Provensală veche
+ps	Paștună
+pt	Portugheză
+pt-BR	Portugheză (Brazilia)
+pt-PT	Portugheză (Europa)
+qu	Quechua
+raj	Rajasthani
+rap	Rapanui
+rar	Rarotongan
+rm	Romanșă
+rn	Kirundi
+ro	Română
+ro-MD	Română (Republica Moldova)
+ro-RO	Română (România)
+rom	Romani
+ru	Rusă
+ru-RU	Rusă (Rusia)
+rup	Aromână
+rw	Kinyarwanda
+sa	Sanscrită
+sad	Sandawe
+sah	Sakha
+sam	Aramaică samariteană
+sas	Sasak
+sat	Santali
+sc	Sardiniană
+scn	Siciliană
+sco	Scots
+sd	Sindhi
+se	Sami de nord
+sg	Sango
+sga	Irlandeză veche
+shn	Shan
+si	Singhaleză
+sid	Sidamo
+sk	Slovacă
+sk-SK	Slovacă (Slovacia)
+sl	Slovenă
+sl-SI	Slovenă (Slovenia)
+sm	Samoană
+sma	Sami de sud
+smj	Sami lule
+smn	Sami inari
+sms	Sami skolt
+sn	Shona
+snk	Soninke
+so	Somaleză
+sog	Sogdien
+sq	Albaneză
+sr	Sârbă
+sr-Cyrl	Sârbă (chirilică)
+sr-Latn	Sârbă (latină)
+sr-RS	Sârbă (Serbia)
+srn	Sranan tongo
+srr	Serer
+ss	Swati
+st	Sesotho
+su	Sundaneză
+suk	Sukuma
+sus	Susu
+sux	Sumeriană
+sv	Suedeză
+sv-FI	Suedeză (Finlanda)
+sv-SE	Suedeză (Suedia)
+sw	Swahili
+swb	Comoreză
+syc	Siriacă clasică
+syr	Siriacă
+szl	Sileziană
+ta	Tamilă
+ta-IN	Tamilă (India)
+ta-LK	Tamilă (Sri Lanka)
+te	Telugu
+te-IN	Telugu (India)
+tem	Timne
+ter	Tereno
+tet	Tetum
+tg	Tadjică
+th	Thailandeză
+th-TH	Thailandeză (Thailanda)
+ti	Tigrină
+tig	Tigre
+tk	Turkmenă
+tkl	Tokelau
+tl	Tagalog
+tlh	Klingoniană
+tli	Tlingit
+tmh	Tamashek
+tn	Setswana
+to	Tongană
+tog	Nyasa tonga
+tpi	Tok pisin
+tr	Turcă
+tr-TR	Turcă (Turcia)
+ts	Tsonga
+tsi	Tsimshian
+tt	Tătară
+tum	Tumbuka
+tvl	Tuvalu
+tw	Twi
+ty	Tahitiană
+tyv	Tuvană
+udm	Udmurt
+ug	Uigură
+uga	Ugaritică
+uk	Ucraineană
+uk-UA	Ucraineană (Ucraina)
+umb	Umbundu
+und	Limbă necunoscută
+ur	Urdu
+ur-IN	Urdu (India)
+ur-PK	Urdu (Pakistan)
+uz	Uzbecă
+ve	Venda
+vec	Venetă
+vi	Vietnameză
+vi-VN	Vietnameză (Vietnam)
+vo	Volapuk
+vot	Votică
+wa	Valonă
+wal	Wolaita
+war	Waray
+was	Washo
+wo	Wolof
+wuu	Chineză wu
+xal	Calmucă
+xh	Xhosa
+yap	Yapeză
+yi	Idiș
+yo	Yoruba
+yue	Cantoneză
+yue-Hans	Cantoneză (simplificată)
+yue-Hant	Cantoneză (tradițională)
+yue-HK	Cantoneză (R.A.S. Hong Kong, China)
+za	Zhuang
+zap	Zapotecă
+zen	Zenaga
+zgh	Tamazight standard marocană
+zh	Chineză
+zh-CN	Chineză (China)
+zh-Hans	Chineză simplificată
+zh-Hans-CN	Chineză (simplificată, China)
+zh-Hant	Chineză tradițională
+zh-Hant-HK	Chineză (tradițională, R.A.S. Hong Kong, China)
+zh-Hant-TW	Chineză (tradițională, Taiwan)
+zh-HK	Chineză (R.A.S. Hong Kong, China)
+zh-SG	Chineză (Singapore)
+zh-TW	Chineză (Taiwan)
+zu	Zulu
+zun	Zuni
+zxx	Fară conținut lingvistic
+zza	Zaza

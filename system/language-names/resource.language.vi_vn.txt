@@ -1,0 +1,506 @@
+aa	Tiếng Afar
+ab	Tiếng Abkhazia
+ace	Tiếng Achinese
+ae	Tiếng Avestan
+af	Tiếng Hà Lan (Nam Phi)
+ak	Tiếng Akan
+akk	Tiếng Akkadia
+am	Tiếng Amharic
+an	Tiếng Aragon
+ang	Tiếng Anh cổ
+ann	Tiếng Obolo
+ar	Tiếng Ả Rập
+ar-001	Tiếng Ả Rập Hiện đại
+ar-AE	Tiếng Ả Rập (Các Tiểu Vương quốc Ả Rập Thống nhất)
+ar-EG	Tiếng Ả Rập (Ai Cập)
+ar-LB	Tiếng Ả Rập (Li-băng)
+ar-MA	Tiếng Ả Rập (Ma-rốc)
+ar-SA	Tiếng Ả Rập (Ả Rập Xê-út)
+ar-SY	Tiếng Ả Rập (Syria)
+arc	Tiếng Aramaic
+arn	Tiếng Mapuche
+arp	Tiếng Arapaho
+ars	Tiếng Ả Rập Najdi
+arz	Tiếng Ả Rập Ai Cập
+as	Tiếng Assam
+ast	Tiếng Asturias
+av	Tiếng Avaric
+awa	Tiếng Awadhi
+ay	Tiếng Aymara
+az	Tiếng Azerbaijan
+ba	Tiếng Bashkir
+ban	Tiếng Bali
+bar	Tiếng Bavaria
+bas	Tiếng Basaa
+be	Tiếng Belarus
+be-BY	Tiếng Belarus (Belarus)
+bem	Tiếng Bemba
+bg	Tiếng Bulgaria
+bg-BG	Tiếng Bulgaria (Bulgaria)
+bho	Tiếng Bhojpuri
+bi	Tiếng Bislama
+bik	Tiếng Bikol
+bin	Tiếng Bini
+bla	Tiếng Siksika
+bm	Tiếng Bambara
+bn	Tiếng Bangla
+bn-BD	Tiếng Bangla (Bangladesh)
+bn-IN	Tiếng Bangla (Ấn Độ)
+bo	Tiếng Tây Tạng
+br	Tiếng Breton
+brx	Tiếng Bodo
+bs	Tiếng Bosnia
+bs-BA	Tiếng Bosnia (Bosnia và Herzegovina)
+bua	Tiếng Buriat
+bug	Tiếng Bugin
+ca	Tiếng Catalan
+ca-ES	Tiếng Catalan (Tây Ban Nha)
+ca-valencia	Tiếng Catalan (Tiếng Valencia)
+ce	Tiếng Chechen
+ceb	Tiếng Cebuano
+ch	Tiếng Chamorro
+chr	Tiếng Cherokee
+chy	Tiếng Cheyenne
+ckb	Tiếng Kurd Miền Trung
+cmn	Tiếng Trung
+cmn-Hans	Tiếng Trung (Giản thể)
+cmn-Hant	Tiếng Trung (Phồn thể)
+co	Tiếng Corsica
+cop	Tiếng Coptic
+cr	Tiếng Cree
+crs	Tiếng Pháp Seselwa Creole
+cs	Tiếng Séc
+cs-CZ	Tiếng Séc (Séc)
+csb	Tiếng Kashubia
+cu	Tiếng Slavơ Nhà thờ
+cv	Tiếng Chuvash
+cy	Tiếng Wales
+da	Tiếng Đan Mạch
+da-DK	Tiếng Đan Mạch (Đan Mạch)
+dak	Tiếng Dakota
+dar	Tiếng Dargwa
+de	Tiếng Đức
+de-AT	Tiếng Đức (Áo)
+de-CH	Tiếng Thượng Giéc-man (Thụy Sĩ)
+de-DE	Tiếng Đức (Đức)
+den	Tiếng Slave
+doi	Tiếng Dogri
+dsb	Tiếng Hạ Sorbia
+dua	Tiếng Duala
+dum	Tiếng Hà Lan Trung cổ
+dv	Tiếng Divehi
+dyu	Tiếng Dyula
+dz	Tiếng Dzongkha
+ee	Tiếng Ewe
+egy	Tiếng Ai Cập cổ
+el	Tiếng Hy Lạp
+el-GR	Tiếng Hy Lạp (Hy Lạp)
+en	Tiếng Anh
+en-AU	Tiếng Anh (Úc)
+en-CA	Tiếng Anh (Canada)
+en-GB	Tiếng Anh (Anh)
+en-HK	Tiếng Anh (Đặc khu Hành chính Hồng Kông, Trung Quốc)
+en-IE	Tiếng Anh (Ireland)
+en-IN	Tiếng Anh (Ấn Độ)
+en-NZ	Tiếng Anh (New Zealand)
+en-SG	Tiếng Anh (Singapore)
+en-US	Tiếng Anh (Mỹ)
+en-ZA	Tiếng Anh (Nam Phi)
+enm	Tiếng Anh Trung cổ
+eo	Tiếng Quốc Tế Ngữ
+es	Tiếng Tây Ban Nha
+es-419	Tiếng Tây Ban Nha (Mỹ La tinh)
+es-AR	Tiếng Tây Ban Nha (Argentina)
+es-BO	Tiếng Tây Ban Nha (Bolivia)
+es-CL	Tiếng Tây Ban Nha (Chile)
+es-CO	Tiếng Tây Ban Nha (Colombia)
+es-CR	Tiếng Tây Ban Nha (Costa Rica)
+es-CU	Tiếng Tây Ban Nha (Cuba)
+es-DO	Tiếng Tây Ban Nha (Cộng hòa Dominica)
+es-EC	Tiếng Tây Ban Nha (Ecuador)
+es-ES	Tiếng Tây Ban Nha (Châu Âu)
+es-GT	Tiếng Tây Ban Nha (Guatemala)
+es-HN	Tiếng Tây Ban Nha (Honduras)
+es-MX	Tiếng Tây Ban Nha (Mexico)
+es-NI	Tiếng Tây Ban Nha (Nicaragua)
+es-PA	Tiếng Tây Ban Nha (Panama)
+es-PE	Tiếng Tây Ban Nha (Peru)
+es-PR	Tiếng Tây Ban Nha (Puerto Rico)
+es-PY	Tiếng Tây Ban Nha (Paraguay)
+es-SV	Tiếng Tây Ban Nha (El Salvador)
+es-US	Tiếng Tây Ban Nha (Hoa Kỳ)
+es-UY	Tiếng Tây Ban Nha (Uruguay)
+es-VE	Tiếng Tây Ban Nha (Venezuela)
+et	Tiếng Estonia
+et-EE	Tiếng Estonia (Estonia)
+eu	Tiếng Basque
+eu-ES	Tiếng Basque (Tây Ban Nha)
+ewo	Tiếng Ewondo
+fa	Tiếng Ba Tư
+fa-AF	Tiếng Dari
+fa-IR	Tiếng Ba Tư (Iran)
+ff	Tiếng Fulah
+fi	Tiếng Phần Lan
+fi-FI	Tiếng Phần Lan (Phần Lan)
+fil	Tiếng Philippines
+fil-PH	Tiếng Philippines (Philippines)
+fj	Tiếng Fiji
+fo	Tiếng Faroe
+fon	Tiếng Fon
+fr	Tiếng Pháp
+fr-BE	Tiếng Pháp (Bỉ)
+fr-CA	Tiếng Pháp (Canada)
+fr-CH	Tiếng Pháp (Thụy Sĩ)
+fr-FR	Tiếng Pháp (Pháp)
+frm	Tiếng Pháp Trung cổ
+fro	Tiếng Pháp cổ
+frr	Tiếng Frisia Miền Bắc
+fur	Tiếng Friulian
+fy	Tiếng Frisia
+ga	Tiếng Ireland
+gaa	Tiếng Ga
+gan	Tiếng Cám
+gd	Tiếng Gael Scotland
+gez	Tiếng Geez
+gil	Tiếng Gilbert
+gl	Tiếng Galician
+gl-ES	Tiếng Galician (Tây Ban Nha)
+gn	Tiếng Guarani
+goh	Tiếng Thượng Giéc-man cổ
+got	Tiếng Gô-tích
+grb	Tiếng Grebo
+grc	Tiếng Hy Lạp cổ
+gsw	Tiếng Đức (Thụy Sĩ)
+gu	Tiếng Gujarati
+gu-IN	Tiếng Gujarati (Ấn Độ)
+gv	Tiếng Manx
+gwi	Tiếng Gwichʼin
+ha	Tiếng Hausa
+hak	Tiếng Khách Gia
+haw	Tiếng Hawaii
+he	Tiếng Do Thái
+he-IL	Tiếng Do Thái (Israel)
+hi	Tiếng Hindi
+hi-IN	Tiếng Hindi (Ấn Độ)
+hil	Tiếng Hiligaynon
+hit	Tiếng Hittite
+hmn	Tiếng H’Mông
+ho	Tiếng Hiri Motu
+hr	Tiếng Croatia
+hr-HR	Tiếng Croatia (Croatia)
+hsb	Tiếng Thượng Sorbia
+hsn	Tiếng Tương
+ht	Tiếng Haiti
+hu	Tiếng Hungary
+hu-HU	Tiếng Hungary (Hungary)
+hy	Tiếng Armenia
+hz	Tiếng Herero
+ia	Tiếng Khoa Học Quốc Tế
+iba	Tiếng Iban
+id	Tiếng Indonesia
+id-ID	Tiếng Indonesia (Indonesia)
+ie	Tiếng Interlingue
+ig	Tiếng Igbo
+ii	Tiếng Di Tứ Xuyên
+ik	Tiếng Inupiaq
+ilo	Tiếng Iloko
+inh	Tiếng Ingush
+io	Tiếng Ido
+is	Tiếng Iceland
+is-IS	Tiếng Iceland (Iceland)
+it	Tiếng Italy
+it-CH	Tiếng Italy (Thụy Sĩ)
+it-IT	Tiếng Italy (Italy)
+iu	Tiếng Inuktitut
+ja	Tiếng Nhật
+ja-JP	Tiếng Nhật (Nhật Bản)
+jbo	Tiếng Lojban
+jpr	Tiếng Judeo-Ba Tư
+jrb	Tiếng Judeo-Ả Rập
+jv	Tiếng Java
+ka	Tiếng Georgia
+kab	Tiếng Kabyle
+kac	Tiếng Kachin
+kaw	Tiếng Kawi
+kbd	Tiếng Kabardian
+kea	Tiếng Kabuverdianu
+kg	Tiếng Kongo
+kha	Tiếng Khasi
+khk	Tiếng Mông Cổ
+ki	Tiếng Kikuyu
+kj	Tiếng Kuanyama
+kk	Tiếng Kazakh
+kl	Tiếng Kalaallisut
+km	Tiếng Khmer
+kn	Tiếng Kannada
+kn-IN	Tiếng Kannada (Ấn Độ)
+ko	Tiếng Hàn
+ko-KR	Tiếng Hàn (Hàn Quốc)
+kok	Tiếng Konkani
+kos	Tiếng Kosrae
+kpe	Tiếng Kpelle
+kr	Tiếng Kanuri
+krc	Tiếng Karachay-Balkar
+krl	Tiếng Karelian
+kru	Tiếng Kurukh
+ks	Tiếng Kashmir
+ksh	Tiếng Cologne
+ku	Tiếng Kurd
+kum	Tiếng Kumyk
+kut	Tiếng Kutenai
+kv	Tiếng Komi
+kw	Tiếng Cornwall
+ky	Tiếng Kyrgyz
+la	Tiếng La-tinh
+lad	Tiếng Ladino
+lb	Tiếng Luxembourg
+lez	Tiếng Lezghian
+lg	Tiếng Ganda
+li	Tiếng Limburg
+lij	Tiếng Liguria
+lmo	Tiếng Lombard
+ln	Tiếng Lingala
+lo	Tiếng Lào
+lou	Tiếng Creole Louisiana
+lt	Tiếng Litva
+lt-LT	Tiếng Litva (Litva)
+lu	Tiếng Luba-Katanga
+lus	Tiếng Lushai
+lv	Tiếng Latvia
+lv-LV	Tiếng Latvia (Latvia)
+mad	Tiếng Madura
+mag	Tiếng Magahi
+mai	Tiếng Maithili
+mak	Tiếng Makasar
+man	Tiếng Mandingo
+mas	Tiếng Masai
+mdf	Tiếng Moksha
+men	Tiếng Mende
+mg	Tiếng Malagasy
+mga	Tiếng Ai-len Trung cổ
+mh	Tiếng Marshall
+mi	Tiếng Māori
+mic	Tiếng Micmac
+min	Tiếng Minangkabau
+mk	Tiếng Macedonia
+mk-MK	Tiếng Macedonia (Bắc Macedonia)
+ml	Tiếng Malayalam
+ml-IN	Tiếng Malayalam (Ấn Độ)
+mn	Tiếng Mông Cổ
+mnc	Tiếng Mãn Châu
+mni	Tiếng Manipuri
+moh	Tiếng Mohawk
+mos	Tiếng Mossi
+mr	Tiếng Marathi
+mr-IN	Tiếng Marathi (Ấn Độ)
+ms	Tiếng Mã Lai
+ms-MY	Tiếng Mã Lai (Malaysia)
+mt	Tiếng Malta
+mul	Nhiều ngôn ngữ
+mus	Tiếng Creek
+mwl	Tiếng Miranda
+my	Tiếng Miến Điện
+myv	Tiếng Erzya
+na	Tiếng Nauru
+nan	Tiếng Mân Nam
+nap	Tiếng Napoli
+nb	Tiếng Na Uy (Bokmål)
+nb-NO	Tiếng Na Uy (Bokmål) (Na Uy)
+nd	Tiếng Ndebele Miền Bắc
+nds	Tiếng Hạ Đức
+ne	Tiếng Nepal
+new	Tiếng Newari
+ng	Tiếng Ndonga
+nia	Tiếng Nias
+niu	Tiếng Niuean
+nl	Tiếng Hà Lan
+nl-BE	Tiếng Hà Lan (Bỉ)
+nl-NL	Tiếng Hà Lan (Hà Lan)
+nn	Tiếng Na Uy (Nynorsk)
+nn-NO	Tiếng Na Uy (Nynorsk) (Na Uy)
+no	Tiếng Na Uy
+no-NO	Tiếng Na Uy (Na Uy)
+non	Tiếng Na Uy cổ
+nqo	Tiếng N’Ko
+nr	Tiếng Ndebele Miền Nam
+nso	Tiếng Bắc Sotho
+nv	Tiếng Navajo
+nwc	Tiếng Newari cổ
+ny	Tiếng Nyanja
+nym	Tiếng Nyamwezi
+oc	Tiếng Occitan
+oj	Tiếng Ojibwa
+om	Tiếng Oromo
+or	Tiếng Odia
+os	Tiếng Ossetic
+osa	Tiếng Osage
+ota	Tiếng Thổ Nhĩ Kỳ Ottoman
+pa	Tiếng Punjab
+pa-IN	Tiếng Punjab (Ấn Độ)
+pag	Tiếng Pangasinan
+pal	Tiếng Pahlavi
+pam	Tiếng Pampanga
+pap	Tiếng Papiamento
+pau	Tiếng Palauan
+pcm	Pidgin Nigeria
+peo	Tiếng Ba Tư cổ
+phn	Tiếng Phoenicia
+pi	Tiếng Pali
+pl	Tiếng Ba Lan
+pl-PL	Tiếng Ba Lan (Ba Lan)
+pon	Tiếng Pohnpeian
+prg	Tiếng Prussia
+pro	Tiếng Provençal cổ
+ps	Tiếng Pashto
+pt	Tiếng Bồ Đào Nha
+pt-BR	Tiếng Bồ Đào Nha (Brazil)
+pt-PT	Tiếng Bồ Đào Nha (Châu Âu)
+qu	Tiếng Quechua
+raj	Tiếng Rajasthani
+rap	Tiếng Rapanui
+rar	Tiếng Rarotongan
+rm	Tiếng Romansh
+rn	Tiếng Rundi
+ro	Tiếng Romania
+ro-MD	Tiếng Moldova
+ro-RO	Tiếng Romania (Romania)
+rom	Tiếng Romany
+ru	Tiếng Nga
+ru-RU	Tiếng Nga (Nga)
+rup	Tiếng Aromania
+rw	Tiếng Kinyarwanda
+sa	Tiếng Phạn
+sad	Tiếng Sandawe
+sah	Tiếng Sakha
+sam	Tiếng Samaritan Aramaic
+sas	Tiếng Sasak
+sat	Tiếng Santali
+sc	Tiếng Sardinia
+scn	Tiếng Sicilia
+sco	Tiếng Scots
+sd	Tiếng Sindhi
+se	Tiếng Sami Miền Bắc
+sg	Tiếng Sango
+sga	Tiếng Ai-len cổ
+shn	Tiếng Shan
+si	Tiếng Sinhala
+sid	Tiếng Sidamo
+sk	Tiếng Slovak
+sk-SK	Tiếng Slovak (Slovakia)
+sl	Tiếng Slovenia
+sl-SI	Tiếng Slovenia (Slovenia)
+sm	Tiếng Samoa
+sma	Tiếng Sami Miền Nam
+smj	Tiếng Lule Sami
+smn	Tiếng Inari Sami
+sms	Tiếng Skolt Sami
+sn	Tiếng Shona
+snk	Tiếng Soninke
+so	Tiếng Somali
+sog	Tiếng Sogdien
+sq	Tiếng Albania
+sr	Tiếng Serbia
+sr-Cyrl	Tiếng Serbia (Chữ Kirin)
+sr-Latn	Tiếng Serbia (Chữ La tinh)
+sr-RS	Tiếng Serbia (Serbia)
+srn	Tiếng Sranan Tongo
+srr	Tiếng Serer
+ss	Tiếng Swati
+st	Tiếng Nam Sotho
+su	Tiếng Sunda
+suk	Tiếng Sukuma
+sus	Tiếng Susu
+sux	Tiếng Sumeria
+sv	Tiếng Thụy Điển
+sv-FI	Tiếng Thụy Điển (Phần Lan)
+sv-SE	Tiếng Thụy Điển (Thụy Điển)
+sw	Tiếng Swahili
+swb	Tiếng Cômo
+syc	Tiếng Syriac cổ
+syr	Tiếng Syriac
+szl	Tiếng Silesia
+ta	Tiếng Tamil
+ta-IN	Tiếng Tamil (Ấn Độ)
+ta-LK	Tiếng Tamil (Sri Lanka)
+te	Tiếng Telugu
+te-IN	Tiếng Telugu (Ấn Độ)
+tem	Tiếng Timne
+ter	Tiếng Tereno
+tet	Tiếng Tetum
+tg	Tiếng Tajik
+th	Tiếng Thái
+th-TH	Tiếng Thái (Thái Lan)
+ti	Tiếng Tigrinya
+tig	Tiếng Tigre
+tiv	Tiếng Tiv
+tk	Tiếng Turkmen
+tkl	Tiếng Tokelau
+tl	Tiếng Tagalog
+tlh	Tiếng Klingon
+tli	Tiếng Tlingit
+tmh	Tiếng Tamashek
+tn	Tiếng Tswana
+to	Tiếng Tonga
+tog	Tiếng Nyasa Tonga
+tpi	Tiếng Tok Pisin
+tr	Tiếng Thổ Nhĩ Kỳ
+tr-TR	Tiếng Thổ Nhĩ Kỳ (Thổ Nhĩ Kỳ)
+ts	Tiếng Tsonga
+tsi	Tiếng Tsimshian
+tt	Tiếng Tatar
+tum	Tiếng Tumbuka
+tvl	Tiếng Tuvalu
+tw	Tiếng Twi
+ty	Tiếng Tahiti
+tyv	Tiếng Tuvinian
+udm	Tiếng Udmurt
+ug	Tiếng Uyghur
+uga	Tiếng Ugaritic
+uk	Tiếng Ukraina
+uk-UA	Tiếng Ukraina (Ukraina)
+umb	Tiếng Umbundu
+und	Ngôn ngữ không xác định
+ur	Tiếng Urdu
+ur-IN	Tiếng Urdu (Ấn Độ)
+ur-PK	Tiếng Urdu (Pakistan)
+uz	Tiếng Uzbek
+vai	Tiếng Vai
+ve	Tiếng Venda
+vec	Tiếng Veneto
+vi	Tiếng Việt
+vi-VN	Tiếng Việt (Việt Nam)
+vo	Tiếng Volapük
+vot	Tiếng Votic
+wa	Tiếng Walloon
+wal	Tiếng Walamo
+war	Tiếng Waray
+was	Tiếng Washo
+wo	Tiếng Wolof
+wuu	Tiếng Ngô
+xal	Tiếng Kalmyk
+xh	Tiếng Xhosa
+yap	Tiếng Yap
+yi	Tiếng Yiddish
+yo	Tiếng Yoruba
+yue	Tiếng Quảng Đông
+yue-Hans	Tiếng Quảng Đông (Giản thể)
+yue-Hant	Tiếng Quảng Đông (Phồn thể)
+yue-HK	Tiếng Quảng Đông (Đặc khu Hành chính Hồng Kông, Trung Quốc)
+za	Tiếng Choang
+zap	Tiếng Zapotec
+zen	Tiếng Zenaga
+zgh	Tiếng Tamazight Chuẩn của Ma-rốc
+zh	Tiếng Trung
+zh-CN	Tiếng Trung (Trung Quốc)
+zh-Hans	Tiếng Trung (Giản thể)
+zh-Hans-CN	Tiếng Trung (Giản thể, Trung Quốc)
+zh-Hant	Tiếng Trung (Phồn thể)
+zh-Hant-HK	Tiếng Trung (Phồn thể, Đặc khu Hành chính Hồng Kông, Trung Quốc)
+zh-Hant-TW	Tiếng Trung (Phồn thể, Đài Loan)
+zh-HK	Tiếng Trung (Đặc khu Hành chính Hồng Kông, Trung Quốc)
+zh-SG	Tiếng Trung (Singapore)
+zh-TW	Tiếng Trung (Đài Loan)
+zu	Tiếng Zulu
+zun	Tiếng Zuni
+zxx	Không có nội dung ngôn ngữ
+zza	Tiếng Zaza

@@ -210,6 +210,31 @@ static bool LoadWithFallback(const std::string& path,
   return true;
 }
 
+/*! \brief Hades: what a language of the interface calls the others, of
+ special://xbmc/system/language-names/<language>.txt: a line for each, its BCP 47 tag, a tab and its
+ name.
+ \param language The language add-on, resource.language.xx_yy.
+ \return The names by the tag in lower case; none where the build has none for that language.
+ */
+static std::unordered_map<std::string, std::string> LoadLanguageNames(const std::string& language)
+{
+  std::unordered_map<std::string, std::string> names;
+  const std::string file = CSpecialProtocol::TranslatePath(
+      URIUtils::AddFileToFolder(LANGUAGE_NAMES_FOLDER, StringUtils::ToLower(language) + ".txt"));
+  std::vector<uint8_t> content;
+  if (!XFILE::CFile::Exists(file) || XFILE::CFile().LoadFile(file, content) <= 0)
+    return names;
+
+  for (const auto& line : StringUtils::Split(std::string(content.begin(), content.end()), '\n'))
+  {
+    const size_t tab = line.find('\t');
+    if (tab != std::string::npos && tab > 0 && tab + 1 < line.size())
+      names.try_emplace(StringUtils::ToLower(line.substr(0, tab)), line.substr(tab + 1));
+  }
+  CLog::Log(LOGDEBUG, "LocalizeStrings: {} names of languages from {}", names.size(), file);
+  return names;
+}
+
 CLocalizeStrings::CLocalizeStrings(void) = default;
 
 CLocalizeStrings::~CLocalizeStrings(void) = default;
@@ -257,9 +282,12 @@ bool CLocalizeStrings::Load(const std::string& strPathName, const std::string& s
   if (const auto about = strings.find(KODI::PRODUCT::TEXT_ABOUT_THIS_BUILD); about != strings.end())
     strings[KODI::PRODUCT::TEXT_OF_KODIS_MAKERS].strTranslated = about->second.strTranslated;
 
+  auto languageNames = LoadLanguageNames(strLanguage);
+
   std::unique_lock<CSharedSection> lock(m_stringsMutex);
   Clear();
   m_strings = std::move(strings);
+  m_languageNames = std::move(languageNames);
   return true;
 }
 
@@ -270,10 +298,28 @@ const std::string& CLocalizeStrings::Get(uint32_t dwCode) const
   return i == m_strings.end() ? StringUtils::Empty : i->second.strTranslated;
 }
 
+std::string CLocalizeStrings::GetLanguageName(const std::string& tag) const
+{
+  const std::string whole = StringUtils::ToLower(tag);
+  std::shared_lock<CSharedSection> lock(m_stringsMutex);
+  if (m_languageNames.empty())
+    return {};
+
+  // es-MX; and zh-Hant-SG as zh-Hant, with the rest between brackets
+  for (size_t end = whole.size(); end != std::string::npos && end > 0;
+       end = whole.rfind('-', end - 1))
+  {
+    if (const auto name = m_languageNames.find(whole.substr(0, end)); name != m_languageNames.end())
+      return end == whole.size() ? name->second : name->second + " (" + tag.substr(end + 1) + ")";
+  }
+  return {};
+}
+
 void CLocalizeStrings::Clear()
 {
   std::unique_lock<CSharedSection> lock(m_stringsMutex);
   m_strings.clear();
+  m_languageNames.clear();
 }
 
 bool CLocalizeStrings::LoadAddonStrings(const std::string& path,

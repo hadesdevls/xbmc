@@ -1,0 +1,500 @@
+aa	Afāru
+ab	Abhāzu
+ace	Ačinu
+ae	Avesta
+af	Afrikandu
+ak	Akanu
+akk	Akadiešu
+am	Amharu
+an	Aragoniešu
+ang	Senangļu
+ann	Obolo
+ar	Arābu
+ar-001	Mūsdienu standarta arābu
+ar-AE	Arābu (Apvienotie Arābu Emirāti)
+ar-EG	Arābu (Ēģipte)
+ar-LB	Arābu (Libāna)
+ar-MA	Arābu (Maroka)
+ar-SA	Arābu (Saūda Arābija)
+ar-SY	Arābu (Sīrija)
+arc	Aramiešu
+arn	Araukāņu
+arp	Arapahu
+ars	Ņedžu arābu
+as	Asamiešu
+ast	Astūriešu
+av	Avāru
+awa	Avadhu
+ay	Aimaru
+az	Azerbaidžāņu
+ba	Baškīru
+ban	Baliešu
+bas	Basu
+be	Baltkrievu
+be-BY	Baltkrievu (Baltkrievija)
+bem	Bembu
+bg	Bulgāru
+bg-BG	Bulgāru (Bulgārija)
+bho	Bhodžpūru
+bi	Bišlamā
+bik	Bikolu
+bin	Binu
+bla	Siksiku
+bm	Bambaru
+bn	Bengāļu
+bn-BD	Bengāļu (Bangladeša)
+bn-IN	Bengāļu (Indija)
+bo	Tibetiešu
+br	Bretoņu
+brx	Bodo
+bs	Bosniešu
+bs-BA	Bosniešu (Bosnija un Hercegovina)
+bua	Burjatu
+bug	Bugu
+ca	Katalāņu
+ca-ES	Katalāņu (Spānija)
+ca-valencia	Katalāņu (valensiešu)
+ce	Čečenu
+ceb	Sebuāņu
+ch	Čamorru
+chr	Čiroku
+chy	Šejenu
+ckb	Centrālkurdu
+cmn	Ķīniešu
+cmn-Hans	Ķīniešu (vienkāršotā)
+cmn-Hant	Ķīniešu (tradicionālā)
+co	Korsikāņu
+cop	Koptu
+cr	Krī
+crs	Franciskā kreoliskā valoda (Seišelu salas)
+cs	Čehu
+cs-CZ	Čehu (Čehija)
+csb	Kašubu
+cu	Baznīcslāvu
+cv	Čuvašu
+cy	Velsiešu
+da	Dāņu
+da-DK	Dāņu (Dānija)
+dak	Dakotu
+dar	Dargu
+de	Vācu
+de-AT	Vācu (Austrija)
+de-CH	Augšvācu (Šveice)
+de-DE	Vācu (Vācija)
+den	Sleivu
+doi	Dogru
+dsb	Lejassorbu
+dua	Dualu
+dum	Vidusholandiešu
+dv	Maldīviešu
+dyu	Diūlu
+dz	Dzongke
+ee	Evu
+egy	Ēģiptiešu
+el	Grieķu
+el-GR	Grieķu (Grieķija)
+en	Angļu
+en-AU	Angļu (Austrālija)
+en-CA	Angļu (Kanāda)
+en-GB	Angļu (Lielbritānija)
+en-HK	Angļu (Ķīnas īpašās pārvaldes apgabals Honkonga)
+en-IE	Angļu (Īrija)
+en-IN	Angļu (Indija)
+en-NZ	Angļu (Jaunzēlande)
+en-SG	Angļu (Singapūra)
+en-US	Angļu (Amerikas Savienotās Valstis)
+en-ZA	Angļu (Dienvidāfrikas Republika)
+enm	Vidusangļu
+eo	Esperanto
+es	Spāņu
+es-419	Spāņu (Latīņamerika)
+es-AR	Spāņu (Argentīna)
+es-BO	Spāņu (Bolīvija)
+es-CL	Spāņu (Čīle)
+es-CO	Spāņu (Kolumbija)
+es-CR	Spāņu (Kostarika)
+es-CU	Spāņu (Kuba)
+es-DO	Spāņu (Dominikāna)
+es-EC	Spāņu (Ekvadora)
+es-ES	Spāņu (Spānija)
+es-GT	Spāņu (Gvatemala)
+es-HN	Spāņu (Hondurasa)
+es-MX	Spāņu (Meksika)
+es-NI	Spāņu (Nikaragva)
+es-PA	Spāņu (Panama)
+es-PE	Spāņu (Peru)
+es-PR	Spāņu (Puertoriko)
+es-PY	Spāņu (Paragvaja)
+es-SV	Spāņu (Salvadora)
+es-US	Spāņu (Amerikas Savienotās Valstis)
+es-UY	Spāņu (Urugvaja)
+es-VE	Spāņu (Venecuēla)
+et	Igauņu
+et-EE	Igauņu (Igaunija)
+eu	Basku
+eu-ES	Basku (Spānija)
+ewo	Evondu
+fa	Persiešu
+fa-AF	Darī
+fa-IR	Persiešu (Irāna)
+ff	Fulu
+fi	Somu
+fi-FI	Somu (Somija)
+fil	Filipīniešu
+fil-PH	Filipīniešu (Filipīnas)
+fj	Fidžiešu
+fo	Fēru
+fon	Fonu
+fr	Franču
+fr-BE	Franču (Beļģija)
+fr-CA	Franču (Kanāda)
+fr-CH	Franču (Šveice)
+fr-FR	Franču (Francija)
+frm	Vidusfranču
+fro	Senfranču
+frr	Ziemeļfrīzu
+fur	Friūlu
+fy	Rietumfrīzu
+ga	Īru
+gaa	Ga
+gd	Skotu gēlu
+gez	Gēzu
+gil	Kiribatiešu
+gl	Galisiešu
+gl-ES	Galisiešu (Spānija)
+gn	Gvaranu
+goh	Senaugšvācu
+got	Gotu
+grb	Grebo
+grc	Sengrieķu
+gsw	Šveices vācu
+gu	Gudžaratu
+gu-IN	Gudžaratu (Indija)
+gv	Meniešu
+gwi	Kučinu
+ha	Hausu
+haw	Havajiešu
+he	Ivrits
+he-IL	Ivrits (Izraēla)
+hi	Hindi
+hi-IN	Hindi (Indija)
+hil	Hiligainonu
+hit	Hetu
+hmn	Hmongu
+ho	Hirimotu
+hr	Horvātu
+hr-HR	Horvātu (Horvātija)
+hsb	Augšsorbu
+ht	Haitiešu
+hu	Ungāru
+hu-HU	Ungāru (Ungārija)
+hy	Armēņu
+hz	Hereru
+ia	Interlingva
+iba	Ibanu
+id	Indonēziešu
+id-ID	Indonēziešu (Indonēzija)
+ie	Interlingve
+ig	Igbo
+ii	Sičuaņas ji
+ik	Inupiaku
+ilo	Iloku
+inh	Ingušu
+io	Ido
+is	Islandiešu
+is-IS	Islandiešu (Islande)
+it	Itāļu
+it-CH	Itāļu (Šveice)
+it-IT	Itāļu (Itālija)
+iu	Inuītu
+ja	Japāņu
+ja-JP	Japāņu (Japāna)
+jbo	Ložbans
+jpr	Jūdpersiešu
+jrb	Jūdarābu
+jv	Javiešu
+ka	Gruzīnu
+kab	Kabilu
+kac	Kačinu
+kaw	Kāvi
+kbd	Kabardiešu
+kea	Kaboverdiešu
+kg	Kongu
+kha	Khasu
+khk	Mongoļu
+ki	Kikuju
+kj	Kvaņamu
+kk	Kazahu
+kl	Grenlandiešu
+km	Khmeru
+kn	Kannadu
+kn-IN	Kannadu (Indija)
+ko	Korejiešu
+ko-KR	Korejiešu (Dienvidkoreja)
+kok	Konkanu
+kos	Kosrājiešu
+kpe	Kpellu
+kr	Kanuru
+krc	Karačaju un balkāru
+krl	Karēļu
+kru	Kuruhu
+ks	Kašmiriešu
+ksh	Ķelnes vācu
+ku	Kurdu
+kum	Kumiku
+kut	Kutenaju
+kv	Komiešu
+kw	Korniešu
+ky	Kirgīzu
+la	Latīņu
+lad	Ladino
+lb	Luksemburgiešu
+lez	Lezgīnu
+lg	Gandu
+li	Limburgiešu
+lij	Ligūriešu
+lmo	Lombardiešu
+ln	Lingala
+lo	Laosiešu
+lou	Luiziānas kreolu
+lt	Lietuviešu
+lt-LT	Lietuviešu (Lietuva)
+lu	Lubakatanga
+lus	Lušeju
+lv	Latviešu
+lv-LV	Latviešu (Latvija)
+mad	Maduriešu
+mag	Magahiešu
+mai	Maithili
+mak	Makasaru
+man	Mandingu
+mas	Masaju
+mdf	Mokšu
+men	Mendu
+mg	Malagasu
+mga	Vidusīru
+mh	Māršaliešu
+mi	Maoru
+mic	Mikmaku
+min	Minangkabavu
+mk	Maķedoniešu
+mk-MK	Maķedoniešu (Ziemeļmaķedonija)
+ml	Malajalu
+ml-IN	Malajalu (Indija)
+mn	Mongoļu
+mnc	Mandžūru
+mni	Manipūru
+moh	Mohauku
+mos	Mosu
+mr	Marathu
+mr-IN	Marathu (Indija)
+ms	Malajiešu
+ms-MY	Malajiešu (Malaizija)
+mt	Maltiešu
+mul	Vairākas valodas
+mus	Krīku
+mwl	Mirandiešu
+my	Birmiešu
+myv	Erzju
+na	Nauruiešu
+nap	Neapoliešu
+nb	Norvēģu bukmols
+nb-NO	Norvēģu bukmols (Norvēģija)
+nd	Ziemeļndebelu
+nds	Lejasvācu
+ne	Nepāliešu
+new	Nevaru
+ng	Ndongu
+nia	Njasu
+niu	Niuāņu
+nl	Holandiešu
+nl-BE	Flāmu
+nl-NL	Holandiešu (Nīderlande)
+nn	Jaunnorvēģu
+nn-NO	Jaunnorvēģu (Norvēģija)
+no	Norvēģu
+no-NO	Norvēģu (Norvēģija)
+non	Sennorvēģu
+nqo	Nko
+nr	Dienvidndebelu
+nso	Ziemeļsotu
+nv	Navahu
+nwc	Klasiskā nevaru
+ny	Čičeva
+nym	Ņamvezu
+oc	Oksitāņu
+oj	Odžibvu
+om	Oromu
+or	Oriju
+os	Osetīnu
+osa	Važāžu
+ota	Turku osmaņu
+pa	Pandžabu
+pa-IN	Pandžabu (Indija)
+pag	Pangasinanu
+pal	Pehlevi
+pam	Pampanganu
+pap	Papjamento
+pau	Palaviešu
+pcm	Nigērijas pidžinvaloda
+peo	Senpersu
+phn	Feniķiešu
+pi	Pāli
+pl	Poļu
+pl-PL	Poļu (Polija)
+pon	Ponapiešu
+prg	Prūšu
+pro	Senprovansiešu
+ps	Puštu
+pt	Portugāļu
+pt-BR	Portugāļu (Brazīlija)
+pt-PT	Portugāļu (Portugāle)
+qu	Kečvu
+raj	Radžastāņu
+rap	Rapanuju
+rar	Rarotongiešu
+rm	Retoromāņu
+rn	Rundu
+ro	Rumāņu
+ro-MD	Moldāvu
+ro-RO	Rumāņu (Rumānija)
+rom	Čigānu
+ru	Krievu
+ru-RU	Krievu (Krievija)
+rup	Aromūnu
+rw	Kiņaruanda
+sa	Sanskrits
+sad	Sandavu
+sah	Jakutu
+sam	Samārijas aramiešu
+sas	Sasaku
+sat	Santalu
+sc	Sardīniešu
+scn	Sicīliešu
+sco	Skotu
+sd	Sindhu
+se	Ziemeļsāmu
+sg	Sango
+sga	Senīru
+shn	Šanu
+si	Singāļu
+sid	Sidamu
+sk	Slovāku
+sk-SK	Slovāku (Slovākija)
+sl	Slovēņu
+sl-SI	Slovēņu (Slovēnija)
+sm	Samoāņu
+sma	Dienvidsāmu
+smj	Luleo sāmu
+smn	Inari sāmu
+sms	Skoltsāmu
+sn	Šonu
+snk	Soninku
+so	Somāļu
+sog	Sogdiešu
+sq	Albāņu
+sr	Serbu
+sr-Cyrl	Serbu (kirilica)
+sr-Latn	Serbu (latīņu)
+sr-RS	Serbu (Serbija)
+srn	Sranantogo
+srr	Serēru
+ss	Svatu
+st	Dienvidsotu
+su	Zundu
+suk	Sukumu
+sus	Susu
+sux	Šumeru
+sv	Zviedru
+sv-FI	Zviedru (Somija)
+sv-SE	Zviedru (Zviedrija)
+sw	Svahili
+swb	Komoru
+syc	Klasiskā sīriešu
+syr	Sīriešu
+szl	Silēziešu
+ta	Tamilu
+ta-IN	Tamilu (Indija)
+ta-LK	Tamilu (Šrilanka)
+te	Telugu
+te-IN	Telugu (Indija)
+tem	Temnu
+ter	Tereno
+tet	Tetumu
+tg	Tadžiku
+th	Taju
+th-TH	Taju (Taizeme)
+ti	Tigrinja
+tig	Tigru
+tiv	Tivu
+tk	Turkmēņu
+tkl	Tokelaviešu
+tl	Tagalu
+tlh	Klingoņu
+tli	Tlinkitu
+tmh	Tuaregu
+tn	Cvanu
+to	Tongiešu
+tog	Njasas tongu
+tpi	Tokpisins
+tr	Turku
+tr-TR	Turku (Turcija)
+ts	Congu
+tsi	Cimšiāņu
+tt	Tatāru
+tum	Tumbuku
+tvl	Tuvaliešu
+tw	Tvī
+ty	Taitiešu
+tyv	Tuviešu
+udm	Udmurtu
+ug	Uiguru
+uga	Ugaritiešu
+uk	Ukraiņu
+uk-UA	Ukraiņu (Ukraina)
+umb	Umbundu
+und	Nezināma valoda
+ur	Urdu
+ur-IN	Urdu (Indija)
+ur-PK	Urdu (Pakistāna)
+uz	Uzbeku
+vai	Vaju
+ve	Vendu
+vec	Venēciešu
+vi	Vjetnamiešu
+vi-VN	Vjetnamiešu (Vjetnama)
+vo	Volapiks
+vot	Votu
+wa	Valoņu
+wal	Valamu
+war	Varaju
+was	Vašo
+wo	Volofu
+wuu	Vu ķīniešu
+xal	Kalmiku
+xh	Khosu
+yap	Japiešu
+yi	Jidišs
+yo	Jorubu
+yue	Kantoniešu
+yue-Hans	Kantoniešu (vienkāršotā)
+yue-Hant	Kantoniešu (tradicionālā)
+yue-HK	Kantoniešu (Ķīnas īpašās pārvaldes apgabals Honkonga)
+za	Džuanu
+zap	Sapoteku
+zen	Zenagu
+zgh	Standarta tamazigtu (Maroka)
+zh	Ķīniešu
+zh-CN	Ķīniešu (Ķīna)
+zh-Hans	Ķīniešu vienkāršotā
+zh-Hans-CN	Ķīniešu (vienkāršotā, Ķīna)
+zh-Hant	Ķīniešu tradicionālā
+zh-Hant-HK	Ķīniešu (tradicionālā, Ķīnas īpašās pārvaldes apgabals Honkonga)
+zh-Hant-TW	Ķīniešu (tradicionālā, Taivāna)
+zh-HK	Ķīniešu (Ķīnas īpašās pārvaldes apgabals Honkonga)
+zh-SG	Ķīniešu (Singapūra)
+zh-TW	Ķīniešu (Taivāna)
+zu	Zulu
+zun	Zunju
+zxx	Bez lingvistiska satura
+zza	Zazaki

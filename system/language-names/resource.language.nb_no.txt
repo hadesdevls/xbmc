@@ -1,0 +1,505 @@
+aa	Afar
+ab	Abkhasisk
+ace	Achinesisk
+ae	Avestisk
+af	Afrikaans
+ak	Akan
+akk	Akkadisk
+am	Amharisk
+an	Aragonsk
+ang	Gammelengelsk
+ann	Obolo
+ar	Arabisk
+ar-001	Moderne standardarabisk
+ar-AE	Arabisk (De forente arabiske emirater)
+ar-EG	Arabisk (Egypt)
+ar-LB	Arabisk (Libanon)
+ar-MA	Arabisk (Marokko)
+ar-SA	Arabisk (Saudi-Arabia)
+ar-SY	Arabisk (Syria)
+arc	Arameisk
+arn	Mapudungun
+arp	Arapaho
+ars	Najdi-arabisk
+arz	Egyptisk arabisk
+as	Assamesisk
+ast	Asturisk
+av	Avarisk
+awa	Avadhi
+ay	Aymara
+az	Aserbajdsjansk
+ba	Basjkirsk
+ban	Balinesisk
+bar	Bairisk
+bas	Basaa
+be	Belarusisk
+be-BY	Belarusisk (Belarus)
+bem	Bemba
+bg	Bulgarsk
+bg-BG	Bulgarsk (Bulgaria)
+bho	Bhojpuri
+bi	Bislama
+bik	Bikol
+bin	Bini
+bla	Siksika
+bm	Bambara
+bn	Bengali
+bn-BD	Bengali (Bangladesh)
+bn-IN	Bengali (India)
+bo	Tibetansk
+br	Bretonsk
+brx	Bodo
+bs	Bosnisk
+bs-BA	Bosnisk (Bosnia-Hercegovina)
+bua	Burjatisk
+bug	Buginesisk
+ca	Katalansk
+ca-ES	Katalansk (Spania)
+ca-valencia	Katalansk (valensiansk)
+ce	Tsjetsjensk
+ceb	Cebuano
+ch	Chamorro
+chr	Cherokesisk
+chy	Cheyenne
+ckb	Sentralkurdisk
+cmn	Kinesisk
+cmn-Hans	Kinesisk (forenklet)
+cmn-Hant	Kinesisk (tradisjonell)
+co	Korsikansk
+cop	Koptisk
+cr	Cree
+crs	Seselwa
+cs	Tsjekkisk
+cs-CZ	Tsjekkisk (Tsjekkia)
+csb	Kasjubisk
+cu	Kirkeslavisk
+cv	Tsjuvasjisk
+cy	Walisisk
+da	Dansk
+da-DK	Dansk (Danmark)
+dak	Dakota
+dar	Dargwa
+de	Tysk
+de-AT	Tysk (Østerrike)
+de-CH	Tysk (Sveits)
+de-DE	Tysk (Tyskland)
+den	Slavey
+doi	Dogri
+dsb	Lavsorbisk
+dua	Duala
+dum	Mellomnederlandsk
+dv	Divehi
+dyu	Dyula
+dz	Dzongkha
+ee	Ewe
+egy	Gammelegyptisk
+el	Gresk
+el-GR	Gresk (Hellas)
+en	Engelsk
+en-AU	Engelsk (Australia)
+en-CA	Engelsk (Canada)
+en-GB	Engelsk (Storbritannia)
+en-HK	Engelsk (Hongkong SAR Kina)
+en-IE	Engelsk (Irland)
+en-IN	Engelsk (India)
+en-NZ	Engelsk (New Zealand)
+en-SG	Engelsk (Singapore)
+en-US	Engelsk (USA)
+en-ZA	Engelsk (Sør-Afrika)
+enm	Mellomengelsk
+eo	Esperanto
+es	Spansk
+es-419	Spansk (Latin-Amerika)
+es-AR	Spansk (Argentina)
+es-BO	Spansk (Bolivia)
+es-CL	Spansk (Chile)
+es-CO	Spansk (Colombia)
+es-CR	Spansk (Costa Rica)
+es-CU	Spansk (Cuba)
+es-DO	Spansk (Den dominikanske republikk)
+es-EC	Spansk (Ecuador)
+es-ES	Spansk (Spania)
+es-GT	Spansk (Guatemala)
+es-HN	Spansk (Honduras)
+es-MX	Spansk (Mexico)
+es-NI	Spansk (Nicaragua)
+es-PA	Spansk (Panama)
+es-PE	Spansk (Peru)
+es-PR	Spansk (Puerto Rico)
+es-PY	Spansk (Paraguay)
+es-SV	Spansk (El Salvador)
+es-US	Spansk (USA)
+es-UY	Spansk (Uruguay)
+es-VE	Spansk (Venezuela)
+et	Estisk
+et-EE	Estisk (Estland)
+eu	Baskisk
+eu-ES	Baskisk (Spania)
+ewo	Ewondo
+fa	Persisk
+fa-AF	Dari
+fa-IR	Persisk (Iran)
+ff	Fulfulde
+fi	Finsk
+fi-FI	Finsk (Finland)
+fil	Filipino
+fil-PH	Filipino (Filippinene)
+fj	Fijiansk
+fo	Færøysk
+fr	Fransk
+fr-BE	Fransk (Belgia)
+fr-CA	Fransk (Canada)
+fr-CH	Fransk (Sveits)
+fr-FR	Fransk (Frankrike)
+frm	Mellomfransk
+fro	Gammelfransk
+frr	Nordfrisisk
+fur	Friuliansk
+fy	Vestfrisisk
+ga	Irsk
+gaa	Ga
+gd	Skotsk-gælisk
+gez	Geez
+gil	Kiribatisk
+gl	Galisisk
+gl-ES	Galisisk (Spania)
+gn	Guarani
+goh	Gammelhøytysk
+got	Gotisk
+grb	Grebo
+grc	Gammelgresk
+gsw	Sveitsertysk
+gu	Gujarati
+gu-IN	Gujarati (India)
+gv	Mansk
+gwi	Gwich’in
+ha	Hausa
+hak	Hakka
+haw	Hawaiisk
+he	Hebraisk
+he-IL	Hebraisk (Israel)
+hi	Hindi
+hi-IN	Hindi (India)
+hil	Hiligaynon
+hit	Hettittisk
+hmn	Hmong
+ho	Hiri motu
+hr	Kroatisk
+hr-HR	Kroatisk (Kroatia)
+hsb	Høysorbisk
+hsn	Xiang
+ht	Haitisk
+hu	Ungarsk
+hu-HU	Ungarsk (Ungarn)
+hy	Armensk
+hz	Herero
+ia	Interlingua
+iba	Iban
+id	Indonesisk
+id-ID	Indonesisk (Indonesia)
+ie	Interlingue
+ig	Ibo
+ii	Sichuan-yi
+ik	Inupiak
+ilo	Iloko
+inh	Ingusjisk
+io	Ido
+is	Islandsk
+is-IS	Islandsk (Island)
+it	Italiensk
+it-CH	Italiensk (Sveits)
+it-IT	Italiensk (Italia)
+iu	Inuktitut
+ja	Japansk
+ja-JP	Japansk (Japan)
+jbo	Lojban
+jpr	Jødepersisk
+jrb	Jødearabisk
+jv	Javanesisk
+ka	Georgisk
+kab	Kabylsk
+kac	Kachin
+kaw	Kawi
+kbd	Kabardisk
+kea	Kappverdisk
+kg	Kikongo
+kha	Khasi
+khk	Mongolsk
+ki	Kikuyu
+kj	Kuanyama
+kk	Kasakhisk
+kl	Grønlandsk
+km	Khmer
+kn	Kannada
+kn-IN	Kannada (India)
+ko	Koreansk
+ko-KR	Koreansk (Sør-Korea)
+kok	Konkani
+kos	Kosraeansk
+kpe	Kpelle
+kr	Kanuri
+krc	Karatsjajbalkarsk
+krl	Karelsk
+kru	Kurukh
+ks	Kasjmiri
+ksh	Kølnsk
+ku	Kurdisk
+kum	Kumykisk
+kut	Kutenai
+kv	Komi
+kw	Kornisk
+ky	Kirgisisk
+la	Latin
+lad	Ladinsk
+lb	Luxemburgsk
+lez	Lesgisk
+lg	Ganda
+li	Limburgsk
+lij	Ligurisk
+lmo	Lombardisk
+ln	Lingala
+lo	Laotisk
+lou	Louisianakreolsk
+lt	Litauisk
+lt-LT	Litauisk (Litauen)
+lu	Luba-katanga
+lus	Mizo
+lv	Latvisk
+lv-LV	Latvisk (Latvia)
+lzh	Klassisk kinesisk
+mad	Maduresisk
+mag	Magahi
+mai	Maithili
+mak	Makasar
+man	Mandingo
+mas	Masai
+mdf	Moksja
+men	Mende
+mg	Gassisk
+mga	Mellomirsk
+mh	Marshallesisk
+mi	Maori
+mic	Micmac
+min	Minangkabau
+mk	Makedonsk
+mk-MK	Makedonsk (Nord-Makedonia)
+ml	Malayalam
+ml-IN	Malayalam (India)
+mn	Mongolsk
+mnc	Mandsju
+mni	Manipuri
+moh	Mohawk
+mos	Mossi
+mr	Marathi
+mr-IN	Marathi (India)
+ms	Malayisk
+ms-MY	Malayisk (Malaysia)
+mt	Maltesisk
+mul	Flere språk
+mus	Creek
+mwl	Mirandesisk
+my	Burmesisk
+myv	Erzia
+na	Nauru
+nan	Minnan
+nap	Napolitansk
+nb	Norsk bokmål
+nb-NO	Norsk bokmål (Norge)
+nd	Nord-ndebele
+nds	Nedertysk
+ne	Nepali
+new	Newari
+ng	Ndonga
+nia	Nias
+niu	Niueansk
+nl	Nederlandsk
+nl-BE	Flamsk
+nl-NL	Nederlandsk (Nederland)
+nn	Norsk nynorsk
+nn-NO	Norsk nynorsk (Norge)
+no	Norsk
+no-NO	Norsk (Norge)
+non	Gammelnorsk
+nqo	Nʼko
+nr	Sør-ndebele
+nso	Nord-sotho
+nv	Navajo
+nwc	Klassisk newari
+ny	Nyanja
+nym	Nyamwezi
+oc	Oksitansk
+oj	Ojibwa
+om	Oromo
+or	Odia
+os	Ossetisk
+osa	Osage
+ota	Ottomansk tyrkisk
+pa	Panjabi
+pa-IN	Panjabi (India)
+pag	Pangasinan
+pal	Pahlavi
+pam	Pampanga
+pap	Papiamento
+pau	Palauisk
+pcm	Nigeriansk pidginspråk
+peo	Gammelpersisk
+phn	Fønikisk
+pi	Pali
+pl	Polsk
+pl-PL	Polsk (Polen)
+pms	Piemontesisk
+pon	Ponapisk
+prg	Prøyssisk
+pro	Gammelprovençalsk
+ps	Pashto
+pt	Portugisisk
+pt-BR	Portugisisk (Brasil)
+pt-PT	Portugisisk (Portugal)
+qu	Quechua
+raj	Rajasthani
+rap	Rapanui
+rar	Rarotongansk
+rm	Retoromansk
+rn	Rundi
+ro	Rumensk
+ro-MD	Moldovsk
+ro-RO	Rumensk (Romania)
+rom	Romani
+ru	Russisk
+ru-RU	Russisk (Russland)
+rup	Aromansk
+rw	Kinyarwanda
+sa	Sanskrit
+sad	Sandawe
+sah	Sakha
+sam	Samaritansk arameisk
+sas	Sasak
+sat	Santali
+sc	Sardisk
+scn	Siciliansk
+sco	Skotsk
+sd	Sindhi
+se	Nordsamisk
+sg	Sango
+sga	Gammelirsk
+shn	Shan
+si	Singalesisk
+sid	Sidamo
+sk	Slovakisk
+sk-SK	Slovakisk (Slovakia)
+sl	Slovensk
+sl-SI	Slovensk (Slovenia)
+sm	Samoansk
+sma	Sørsamisk
+smj	Lulesamisk
+smn	Enaresamisk
+sms	Skoltesamisk
+sn	Shona
+snk	Soninke
+so	Somali
+sog	Sogdisk
+sq	Albansk
+sr	Serbisk
+sr-Cyrl	Serbisk (kyrillisk)
+sr-Latn	Serbisk (latinsk)
+sr-RS	Serbisk (Serbia)
+srn	Sranan
+srr	Serer
+ss	Swati
+st	Sør-sotho
+su	Sundanesisk
+suk	Sukuma
+sus	Susu
+sux	Sumerisk
+sv	Svensk
+sv-FI	Svensk (Finland)
+sv-SE	Svensk (Sverige)
+sw	Swahili
+swb	Komorisk
+syc	Klassisk syrisk
+syr	Syriakisk
+szl	Schlesisk
+ta	Tamil
+ta-IN	Tamil (India)
+ta-LK	Tamil (Sri Lanka)
+te	Telugu
+te-IN	Telugu (India)
+tem	Temne
+ter	Tereno
+tet	Tetum
+tg	Tadsjikisk
+th	Thai
+th-TH	Thai (Thailand)
+ti	Tigrinja
+tig	Tigré
+tk	Turkmensk
+tkl	Tokelauisk
+tl	Tagalog
+tlh	Klingon
+tli	Tlingit
+tmh	Tamasjek
+tn	Setswana
+to	Tongansk
+tog	Nyasa-tongansk
+tpi	Tok pisin
+tr	Tyrkisk
+tr-TR	Tyrkisk (Tyrkia)
+ts	Tsonga
+tsi	Tsimshian
+tt	Tatarisk
+tum	Tumbuka
+tvl	Tuvalsk
+tw	Twi
+ty	Tahitisk
+tyv	Tuvinsk
+udm	Udmurtisk
+ug	Uigurisk
+uga	Ugaritisk
+uk	Ukrainsk
+uk-UA	Ukrainsk (Ukraina)
+umb	Umbundu
+und	Ukjent språk
+ur	Urdu
+ur-IN	Urdu (India)
+ur-PK	Urdu (Pakistan)
+uz	Usbekisk
+ve	Venda
+vec	Venetiansk
+vep	Vepsisk
+vi	Vietnamesisk
+vi-VN	Vietnamesisk (Vietnam)
+vo	Volapyk
+vot	Votisk
+wa	Vallonsk
+wal	Wolaytta
+war	Waray-waray
+was	Washo
+wo	Wolof
+wuu	Wu
+xal	Kalmukkisk
+xh	Xhosa
+yap	Yapesisk
+yi	Jiddisk
+yo	Joruba
+yue	Kantonesisk
+yue-Hans	Kantonesisk (forenklet)
+yue-Hant	Kantonesisk (tradisjonell)
+yue-HK	Kantonesisk (Hongkong SAR Kina)
+za	Zhuang
+zap	Zapotekisk
+zen	Zenaga
+zgh	Standard marrokansk tamazight
+zh	Kinesisk
+zh-CN	Kinesisk (Kina)
+zh-Hans	Forenklet kinesisk
+zh-Hans-CN	Kinesisk (forenklet, Kina)
+zh-Hant	Tradisjonell kinesisk
+zh-Hant-HK	Kinesisk (tradisjonell, Hongkong SAR Kina)
+zh-Hant-TW	Kinesisk (tradisjonell, Taiwan)
+zh-HK	Kinesisk (Hongkong SAR Kina)
+zh-SG	Kinesisk (Singapore)
+zh-TW	Kinesisk (Taiwan)
+zu	Zulu
+zun	Zuni
+zxx	Uten språklig innhold
+zza	Zazaisk

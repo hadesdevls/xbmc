@@ -21,6 +21,7 @@
 #include "guilib/guiinfo/GUIInfo.h"
 #include "guilib/guiinfo/GUIInfoHelper.h"
 #include "guilib/guiinfo/GUIInfoLabels.h"
+#include "guilib/guiinfo/GUIInfoUtils.h"
 #include "guilib/guiinfo/GUIInfoWindowsLock.h"
 #include "input/WindowTranslator.h"
 #include "interfaces/AnnouncementManager.h"
@@ -2285,6 +2286,14 @@ constexpr std::array<InfoMap, 10> weather = {{
 ///     <p><hr>
 ///     @skinning_v13 **[New Infolabel]** \link System_AddonVersion
 ///     `System.AddonVersion(id)`\endlink <p>
+///   }
+///   \table_row3{   <b>`System.LanguageName(language)`</b>,
+///                  \anchor System_LanguageName
+///                  _string_,
+///     @return The name of a language\, in the language of the interface (LibreELEC Hades).
+///     @param language - its code or tag\, or an infolabel that has one:
+///     `System.LanguageName(ListItem.AudioLanguage)`
+///     <p>
 ///   }
 ///   \table_row3{   <b>`System.AddonIcon(id)`</b>,
 ///                  \anchor System_AddonIcon
@@ -11707,6 +11716,12 @@ int CGUIInfoManager::TranslateSingleString(const std::string& strCondition, bool
           StringUtils::ToLower(label);
           return AddMultiInfo(CGUIInfo(SYSTEM_ADDON_TITLE, label, 1));
         }
+        else if (prop.Name() == "languagename") // Hades
+        {
+          if (const int infoLabel = TranslateSingleString(param, listItemDependent); infoLabel > 0)
+            return AddMultiInfo(CGUIInfo(SYSTEM_LANGUAGE_NAME, infoLabel, 0));
+          return AddMultiInfo(CGUIInfo(SYSTEM_LANGUAGE_NAME, param, 1));
+        }
         else if (prop.Name() == "addonicon")
         {
           int infoLabel = TranslateSingleString(param, listItemDependent);
@@ -12742,6 +12757,11 @@ std::string CGUIInfoManager::GetMultiInfoLabel(const CGUIInfo& constinfo,
       info = CGUIInfo(info.GetInfo(), addonId);
     }
   }
+  else if (info.GetInfo() == SYSTEM_LANGUAGE_NAME) // Hades
+  {
+    return GUIINFO::CGUIInfoUtils::LanguageName(
+        info.GetData2() == 0 ? GetLabel(info.GetData1(), contextWindow) : info.GetData3());
+  }
 
   std::string strValue;
   m_currentFile.Read(
@@ -13058,6 +13078,12 @@ std::string CGUIInfoManager::GetMultiInfoItemLabel(const CFileItem* item,
   else if (info.GetInfo() >= MULTI_INFO_START && info.GetInfo() <= MULTI_INFO_END)
   {
     return GetMultiInfoItemLabel(item, contextWindow, GetMultiInfo(info.GetInfo()), fallback);
+  }
+  else if (info.GetInfo() == SYSTEM_LANGUAGE_NAME) // Hades: of what this item says
+  {
+    return GUIINFO::CGUIInfoUtils::LanguageName(
+        info.GetData2() == 0 ? GetItemLabel(item, contextWindow, info.GetData1())
+                             : info.GetData3());
   }
   else if (!m_infoProviders.GetLabel(value, item, contextWindow, info, fallback))
   {

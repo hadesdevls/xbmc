@@ -1,0 +1,505 @@
+aa	Afar
+ab	Abcaso
+ace	Accinese
+ae	Avestan
+af	Afrikaans
+ak	Akan
+akk	Accado
+am	Amarico
+an	Aragonese
+ang	Inglese antico
+ann	Obolo
+ar	Arabo
+ar-001	Arabo moderno standard
+ar-AE	Arabo (Emirati Arabi Uniti)
+ar-EG	Arabo (Egitto)
+ar-LB	Arabo (Libano)
+ar-MA	Arabo (Marocco)
+ar-SA	Arabo (Arabia Saudita)
+ar-SY	Arabo (Siria)
+arc	Aramaico
+arn	Mapudungun
+arp	Arapaho
+ars	Arabo najd
+arz	Arabo egiziano
+as	Assamese
+ast	Asturiano
+av	Avaro
+awa	Awadhi
+ay	Aymara
+az	Azerbaigiano
+ba	Baschiro
+ban	Balinese
+bar	Bavarese
+bas	Basa
+be	Bielorusso
+be-BY	Bielorusso (Bielorussia)
+bem	Wemba
+bg	Bulgaro
+bg-BG	Bulgaro (Bulgaria)
+bho	Bhojpuri
+bi	Bislama
+bik	Bicol
+bin	Bini
+bla	Siksika
+bm	Bambara
+bn	Bengalese
+bn-BD	Bengalese (Bangladesh)
+bn-IN	Bengalese (India)
+bo	Tibetano
+br	Bretone
+brx	Bodo
+bs	Bosniaco
+bs-BA	Bosniaco (Bosnia ed Erzegovina)
+bua	Buriat
+bug	Bugi
+ca	Catalano
+ca-ES	Catalano (Spagna)
+ca-valencia	Catalano (valenziano)
+ce	Ceceno
+ceb	Cebuano
+ch	Chamorro
+chr	Cherokee
+chy	Cheyenne
+ckb	Curdo centrale
+cmn	Cinese
+cmn-Hans	Cinese (semplificato)
+cmn-Hant	Cinese (tradizionale)
+co	Corso
+cop	Copto
+cr	Cree
+crs	Creolo delle Seychelles
+cs	Ceco
+cs-CZ	Ceco (Cechia)
+csb	Kashubian
+cu	Slavo ecclesiastico
+cv	Ciuvascio
+cy	Gallese
+da	Danese
+da-DK	Danese (Danimarca)
+dak	Dakota
+dar	Dargwa
+de	Tedesco
+de-AT	Tedesco austriaco
+de-CH	Alto tedesco svizzero
+de-DE	Tedesco (Germania)
+den	Slave
+doi	Dogri
+dsb	Basso sorabo
+dua	Duala
+dum	Olandese medio
+dv	Divehi
+dyu	Diula
+dz	Dzongkha
+ee	Ewe
+egy	Egiziano antico
+el	Greco
+el-GR	Greco (Grecia)
+en	Inglese
+en-AU	Inglese australiano
+en-CA	Inglese canadese
+en-GB	Inglese britannico
+en-HK	Inglese (RAS di Hong Kong)
+en-IE	Inglese (Irlanda)
+en-IN	Inglese (India)
+en-NZ	Inglese (Nuova Zelanda)
+en-SG	Inglese (Singapore)
+en-US	Inglese americano
+en-ZA	Inglese (Sudafrica)
+enm	Inglese medio
+eo	Esperanto
+es	Spagnolo
+es-419	Spagnolo latinoamericano
+es-AR	Spagnolo (Argentina)
+es-BO	Spagnolo (Bolivia)
+es-CL	Spagnolo (Cile)
+es-CO	Spagnolo (Colombia)
+es-CR	Spagnolo (Costa Rica)
+es-CU	Spagnolo (Cuba)
+es-DO	Spagnolo (Repubblica Dominicana)
+es-EC	Spagnolo (Ecuador)
+es-ES	Spagnolo europeo
+es-GT	Spagnolo (Guatemala)
+es-HN	Spagnolo (Honduras)
+es-MX	Spagnolo messicano
+es-NI	Spagnolo (Nicaragua)
+es-PA	Spagnolo (Panama)
+es-PE	Spagnolo (Perù)
+es-PR	Spagnolo (Portorico)
+es-PY	Spagnolo (Paraguay)
+es-SV	Spagnolo (El Salvador)
+es-US	Spagnolo (Stati Uniti)
+es-UY	Spagnolo (Uruguay)
+es-VE	Spagnolo (Venezuela)
+et	Estone
+et-EE	Estone (Estonia)
+eu	Basco
+eu-ES	Basco (Spagna)
+ewo	Ewondo
+fa	Persiano
+fa-AF	Dari
+fa-IR	Persiano (Iran)
+ff	Fulah
+fi	Finlandese
+fi-FI	Finlandese (Finlandia)
+fil	Filippino
+fil-PH	Filippino (Filippine)
+fj	Figiano
+fo	Faroese
+fr	Francese
+fr-BE	Francese (Belgio)
+fr-CA	Francese canadese
+fr-CH	Francese svizzero
+fr-FR	Francese (Francia)
+frm	Francese medio
+fro	Francese antico
+frr	Frisone settentrionale
+fur	Friulano
+fy	Frisone occidentale
+ga	Irlandese
+gaa	Ga
+gd	Gaelico scozzese
+gez	Geez
+gil	Gilbertese
+gl	Galiziano
+gl-ES	Galiziano (Spagna)
+gn	Guaraní
+goh	Tedesco antico alto
+got	Gotico
+grb	Grebo
+grc	Greco antico
+gsw	Tedesco svizzero
+gu	Gujarati
+gu-IN	Gujarati (India)
+gv	Mannese
+gwi	Gwichʼin
+ha	Hausa
+hak	Hakka
+haw	Hawaiano
+he	Ebraico
+he-IL	Ebraico (Israele)
+hi	Hindi
+hi-IN	Hindi (India)
+hil	Ilongo
+hit	Hittite
+hmn	Hmong
+ho	Hiri motu
+hr	Croato
+hr-HR	Croato (Croazia)
+hsb	Alto sorabo
+hsn	Xiang
+ht	Creolo haitiano
+hu	Ungherese
+hu-HU	Ungherese (Ungheria)
+hy	Armeno
+hz	Herero
+ia	Interlingua
+iba	Iban
+id	Indonesiano
+id-ID	Indonesiano (Indonesia)
+ie	Interlingue
+ig	Igbo
+ii	Sichuan yi
+ik	Inupiak
+ilo	Ilocano
+inh	Ingush
+io	Ido
+is	Islandese
+is-IS	Islandese (Islanda)
+it	Italiano
+it-CH	Italiano (Svizzera)
+it-IT	Italiano (Italia)
+iu	Inuktitut
+ja	Giapponese
+ja-JP	Giapponese (Giappone)
+jbo	Lojban
+jpr	Giudeo persiano
+jrb	Giudeo arabo
+jv	Giavanese
+ka	Georgiano
+kab	Cabilo
+kac	Kachin
+kaw	Kawi
+kbd	Cabardino
+kea	Capoverdiano
+kg	Kongo
+kha	Khasi
+khk	Mongolo
+ki	Kikuyu
+kj	Kuanyama
+kk	Kazako
+kl	Groenlandese
+km	Khmer
+kn	Kannada
+kn-IN	Kannada (India)
+ko	Coreano
+ko-KR	Coreano (Corea del Sud)
+kok	Konkani
+kos	Kosraean
+kpe	Kpelle
+kr	Kanuri
+krc	Karachay-Balkar
+krl	Careliano
+kru	Kurukh
+ks	Kashmiri
+ksh	Coloniese
+ku	Curdo
+kum	Kumyk
+kut	Kutenai
+kv	Komi
+kw	Cornico
+ky	Kirghiso
+la	Latino
+lad	Giudeo-spagnolo
+lb	Lussemburghese
+lez	Lesgo
+lg	Ganda
+li	Limburghese
+lij	Ligure
+lmo	Lombardo
+ln	Lingala
+lo	Lao
+lou	Creolo della Louisiana
+lt	Lituano
+lt-LT	Lituano (Lituania)
+lu	Luba-katanga
+lus	Lushai
+lv	Lettone
+lv-LV	Lettone (Lettonia)
+lzh	Cinese classico
+mad	Madurese
+mag	Magahi
+mai	Maithili
+mak	Makasar
+man	Mandingo
+mas	Masai
+mdf	Moksha
+men	Mende
+mg	Malgascio
+mga	Irlandese medio
+mh	Marshallese
+mi	Maori
+mic	Micmac
+min	Menangkabau
+mk	Macedone
+mk-MK	Macedone (Macedonia del Nord)
+ml	Malayalam
+ml-IN	Malayalam (India)
+mn	Mongolo
+mnc	Manchu
+mni	Manipuri
+moh	Mohawk
+mos	Mossi
+mr	Marathi
+mr-IN	Marathi (India)
+ms	Malese
+ms-MY	Malese (Malaysia)
+mt	Maltese
+mul	Multilingua
+mus	Creek
+mwl	Mirandese
+my	Birmano
+myv	Erzya
+na	Nauru
+nan	Min nan
+nap	Napoletano
+nb	Norvegese bokmål
+nb-NO	Norvegese bokmål (Norvegia)
+nd	Ndebele del nord
+nds	Basso tedesco
+ne	Nepalese
+new	Newari
+ng	Ndonga
+nia	Nias
+niu	Niue
+nl	Olandese
+nl-BE	Fiammingo
+nl-NL	Olandese (Paesi Bassi)
+nn	Norvegese nynorsk
+nn-NO	Norvegese nynorsk (Norvegia)
+no	Norvegese
+no-NO	Norvegese (Norvegia)
+non	Norse antico
+nqo	N’ko
+nr	Ndebele del sud
+nso	Sotho del nord
+nv	Navajo
+nwc	Newari classico
+ny	Nyanja
+nym	Nyamwezi
+oc	Occitano
+oj	Ojibwa
+om	Oromo
+or	Odia
+os	Ossetico
+osa	Osage
+ota	Turco ottomano
+pa	Punjabi
+pa-IN	Punjabi (India)
+pag	Pangasinan
+pal	Pahlavi
+pam	Pampanga
+pap	Papiamento
+pau	Palau
+pcm	Pidgin nigeriano
+peo	Persiano antico
+phn	Fenicio
+pi	Pali
+pl	Polacco
+pl-PL	Polacco (Polonia)
+pms	Piemontese
+pon	Ponape
+prg	Prussiano
+pro	Provenzale antico
+ps	Pashto
+pt	Portoghese
+pt-BR	Portoghese brasiliano
+pt-PT	Portoghese europeo
+qu	Quechua
+raj	Rajasthani
+rap	Rapanui
+rar	Rarotonga
+rm	Romancio
+rn	Rundi
+ro	Rumeno
+ro-MD	Moldavo
+ro-RO	Rumeno (Romania)
+rom	Romani
+ru	Russo
+ru-RU	Russo (Russia)
+rup	Arumeno
+rw	Kinyarwanda
+sa	Sanscrito
+sad	Sandawe
+sah	Sacha
+sam	Aramaico samaritano
+sas	Sasak
+sat	Santali
+sc	Sardo
+scn	Siciliano
+sco	Scozzese
+sd	Sindhi
+se	Sami del nord
+sg	Sango
+sga	Irlandese antico
+shn	Shan
+si	Singalese
+sid	Sidamo
+sk	Slovacco
+sk-SK	Slovacco (Slovacchia)
+sl	Sloveno
+sl-SI	Sloveno (Slovenia)
+sm	Samoano
+sma	Sami del sud
+smj	Sami di Lule
+smn	Sami di Inari
+sms	Sami skolt
+sn	Shona
+snk	Soninke
+so	Somalo
+sog	Sogdiano
+sq	Albanese
+sr	Serbo
+sr-Cyrl	Serbo (cirillico)
+sr-Latn	Serbo (latino)
+sr-RS	Serbo (Serbia)
+srn	Sranan tongo
+srr	Serer
+ss	Swati
+st	Sotho del sud
+su	Sundanese
+suk	Sukuma
+sus	Susu
+sux	Sumero
+sv	Svedese
+sv-FI	Svedese (Finlandia)
+sv-SE	Svedese (Svezia)
+sw	Swahili
+swb	Comoriano
+syc	Siriaco classico
+syr	Siriaco
+szl	Slesiano
+ta	Tamil
+ta-IN	Tamil (India)
+ta-LK	Tamil (Sri Lanka)
+te	Telugu
+te-IN	Telugu (India)
+tem	Temne
+ter	Tereno
+tet	Tetum
+tg	Tagico
+th	Thailandese
+th-TH	Thailandese (Thailandia)
+ti	Tigrino
+tig	Tigre
+tk	Turcomanno
+tkl	Tokelau
+tl	Tagalog
+tlh	Klingon
+tli	Tlingit
+tmh	Tamashek
+tn	Tswana
+to	Tongano
+tog	Nyasa del Tonga
+tpi	Tok pisin
+tr	Turco
+tr-TR	Turco (Turchia)
+ts	Tsonga
+tsi	Tsimshian
+tt	Tataro
+tum	Tumbuka
+tvl	Tuvalu
+tw	Ci
+ty	Taitiano
+tyv	Tuvinian
+udm	Udmurt
+ug	Uiguro
+uga	Ugaritico
+uk	Ucraino
+uk-UA	Ucraino (Ucraina)
+umb	Mbundu
+und	Lingua imprecisata
+ur	Urdu
+ur-IN	Urdu (India)
+ur-PK	Urdu (Pakistan)
+uz	Uzbeco
+ve	Venda
+vec	Veneto
+vep	Vepso
+vi	Vietnamita
+vi-VN	Vietnamita (Vietnam)
+vo	Volapük
+vot	Voto
+wa	Vallone
+wal	Walamo
+war	Waray
+was	Washo
+wo	Wolof
+wuu	Wu
+xal	Kalmyk
+xh	Xhosa
+yap	Yapese
+yi	Yiddish
+yo	Yoruba
+yue	Cantonese
+yue-Hans	Cantonese (semplificato)
+yue-Hant	Cantonese (tradizionale)
+yue-HK	Cantonese (RAS di Hong Kong)
+za	Zhuang
+zap	Zapotec
+zen	Zenaga
+zgh	Tamazight del Marocco standard
+zh	Cinese
+zh-CN	Cinese (Cina)
+zh-Hans	Cinese semplificato
+zh-Hans-CN	Cinese (semplificato, Cina)
+zh-Hant	Cinese tradizionale
+zh-Hant-HK	Cinese (tradizionale, RAS di Hong Kong)
+zh-Hant-TW	Cinese (tradizionale, Taiwan)
+zh-HK	Cinese (RAS di Hong Kong)
+zh-SG	Cinese (Singapore)
+zh-TW	Cinese (Taiwan)
+zu	Zulu
+zun	Zuni
+zxx	Nessun contenuto linguistico
+zza	Zaza

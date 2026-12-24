@@ -16,6 +16,7 @@
 #include "addons/LanguageResource.h"
 #include "addons/RepositoryUpdater.h"
 #include "addons/addoninfo/AddonType.h"
+#include "guilib/guiinfo/GUIInfoUtils.h"
 #include "messaging/ApplicationMessenger.h"
 #include "pvr/PVRManager.h"
 #include "resources/LocalizeStrings.h"
@@ -37,6 +38,7 @@
 
 #include <algorithm>
 #include <array>
+#include <map>
 #include <span>
 
 namespace
@@ -1690,6 +1692,28 @@ void CLangInfo::AddLanguages(std::vector<StringSettingOption> &list)
   std::vector<std::string> languages = CLangCodeExpander::GetLanguageNames(
       CLangCodeExpander::ISO_639_1, CLangCodeExpander::LANG_LIST::INCLUDE_ADDONS_USERDEFINED);
 
-  std::ranges::transform(languages, std::back_inserter(list), [](const auto& language)
-                         { return StringSettingOption{language, language}; });
+  // Hades: each by its name in the language of the interface, and in that order; what is kept is the
+  // English name, as ever. Two that are called the same say the English one too.
+  std::vector<StringSettingOption> named;
+  std::map<std::string, int, std::less<>> times;
+  for (const auto& language : languages)
+  {
+    named.emplace_back(KODI::GUILIB::GUIINFO::CGUIInfoUtils::LanguageName(language), language);
+    times[named.back().label]++;
+  }
+  for (auto& option : named)
+  {
+    if (times[option.label] > 1 && option.label != option.value)
+      option.label += " (" + option.value + ")";
+  }
+  const auto wide = [](const std::string& label)
+  {
+    std::wstring text;
+    g_charsetConverter.utf8ToW(label, text, false);
+    return text;
+  };
+  std::ranges::sort(
+      named, [&wide](const auto& left, const auto& right)
+      { return StringUtils::AlphaNumericCompare(wide(left.label), wide(right.label)) < 0; });
+  std::ranges::move(named, std::back_inserter(list));
 }
