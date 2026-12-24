@@ -87,14 +87,52 @@ namespace XBMCAddon
   {
   public:
     CallbackWaiter();
+    /**
+     * Hades: the waiter of a window that a script shows (xbmcgui.Window.doModal()): it sets wake
+     * (the window's action event, which the window waits for) instead of its own event, and also
+     * when Kodi closes (Closing()). After a callback has set it, the next ones do not until
+     * Rearm(): see there.
+     */
+    explicit CallbackWaiter(CEvent& wake);
     ~CallbackWaiter();
     CallbackWaiter(const CallbackWaiter&) = delete;
     CallbackWaiter& operator=(const CallbackWaiter&) = delete;
+
+    /**
+     * Hades (a waiter made with wake), before each wait: true if a callback has set wake since the
+     * last call, or one for this thread is still queued; then the caller waits RUN_INTERVAL, and
+     * callbacks do not set wake until the next call, so that a stream of them wakes the thread no
+     * more often than before (its other wakes, an action or the close, still come at once).
+     * Otherwise false, and the next callback for this thread sets wake.
+     */
+    bool Rearm();
+
+    /**
+     * Hades: Kodi is closing (all scripts are told to abort): every waiter made with wake is woken,
+     * and one made from now on is woken when made, so that a window sees that Kodi closes at once
+     * instead of in up to 100 ms. The scripts are told when System.OnQuit reaches them, which can
+     * be before Kodi sets m_bStop: from then on Rearm() returns true, so that a window looks for
+     * that every RUN_INTERVAL, as before.
+     */
+    static void Closing();
 
     static constexpr std::chrono::milliseconds RUN_INTERVAL{100};
 
     CEvent event;
     const std::thread::id thread{std::this_thread::get_id()};
+
+  private:
+    friend class RetardedAsyncCallbackHandler;
+
+    // whether a callback for a handler that thread made is queued (the lock of the queue held)
+    static bool queuedFor(std::thread::id thread);
+
+    // what a callback for this thread sets: event, or the wake of a window
+    CEvent& m_target;
+    const bool m_window = false;
+    // (a window) whether a callback sets m_target now, and whether one has since the last Rearm()
+    bool m_armed = true;
+    bool m_woken = false;
   };
 
 }

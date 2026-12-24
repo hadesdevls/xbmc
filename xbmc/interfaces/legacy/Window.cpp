@@ -8,6 +8,7 @@
 
 #include "Window.h"
 
+#include "CallbackHandler.h"
 #include "ServiceBroker.h"
 #include "WindowException.h"
 #include "WindowInterceptor.h"
@@ -675,6 +676,11 @@ namespace XBMCAddon
         if(iWindowId != ACTIVE_WINDOW)
           show();
 
+        // Hades: woken by an action, by close(), by a callback queued for this thread and when Kodi
+        // closes, not every 100 ms to look for the last two: a script that shows a window no longer
+        // wakes 10 times a second for nothing (and callbacks that come one after another still run
+        // at most once in 100 ms, as before: CallbackWaiter::Rearm())
+        CallbackWaiter callbacks(m_actionEvent);
         while (bModal && !g_application.m_bStop)
         {
           languageHook->MakePendingCalls(); // MakePendingCalls
@@ -684,7 +690,11 @@ namespace XBMCAddon
           {
             {
               DelayedCallGuard dcguard(languageHook);
-              stillWaiting = WaitForActionEvent(100) ? false : true;
+              // (an hour at most at a time: a wait cannot be given the longest durations)
+              const std::chrono::milliseconds wait{callbacks.Rearm() ? CallbackWaiter::RUN_INTERVAL
+                                                                     : std::chrono::hours{1}};
+              stillWaiting =
+                  WaitForActionEvent(static_cast<unsigned int>(wait.count())) ? false : true;
             }
 
             // If application has quit, close the window

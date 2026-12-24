@@ -727,6 +727,11 @@ void XBPython::NotifyScriptAborting(ILanguageInvoker* invoker)
       m_abortedAllInvokers = true;
   }
 
+  // Hades: all scripts abort when Kodi closes: a window that a script shows sees it at once
+  // (Window::doModal() no longer looks for it every 100 ms)
+  if (invoker == NULL)
+    XBMCAddon::CallbackWaiter::Closing();
+
   LOCK_AND_COPY(std::vector<XBMCAddon::xbmc::Monitor*>, tmp, m_vecMonitorCallbackList);
   for (auto& it : tmp)
   {
