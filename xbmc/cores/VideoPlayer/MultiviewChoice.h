@@ -1765,15 +1765,15 @@ inline bool GiveUp(uint64_t paired,
          refusedInARow >= REFUSED_UNTIL_GIVEN_UP || unshownInARow >= UNSHOWN_UNTIL_GIVEN_UP;
 }
 
-//! Pictures that go out after a start or a seek before the pace is judged (two seconds of film:
-//! the player fills its queue and the display mode may change)
+//! Count pictures after a start or seek while the queue fills and the display mode may change.
+//! These intervals depend on the video rate. At 48 fps the grace period covers one second.
 inline constexpr unsigned int PACE_GRACE = 48;
-//! The pictures over which the pace is judged (four seconds of film)
+//! Pictures in each playback window (four seconds at 24 fps, two at 48 fps)
 inline constexpr unsigned int PACE_WINDOW = 96;
 //! Of them, those that went out while the player was behind, at which a window is a slow one
 //! (one picture in eight)
 inline constexpr unsigned int PACE_LATE_IN_WINDOW = 12;
-//! Slow windows in a row after which the processor is taken not to keep up (eight seconds)
+//! Consecutive slow windows needed to signal sustained playback delay
 inline constexpr unsigned int PACE_SLOW_WINDOWS = 2;
 
 //! How the pictures of two views keep up with the playback (Paced())
@@ -1786,8 +1786,8 @@ struct Pace
 };
 
 /*!
- * \brief A picture went out of the decoder of both views; whether the processor is now taken
- *        not to keep up, so that the stream goes back to its base view alone, in 2D
+ * \brief Check for sustained playback delay as each picture leaves the decoder. This signal
+ *        alone does not identify which stage held back playback.
  * \param late the player was behind when the picture went out: it asked the decoder to drop
  *        pictures to catch up (DVD_CODEC_CTRL_DROP_ANY), which this decoder never does (a view
  *        would be dropped without the other: CDVDVideoCodecFFmpeg::SetCodecControl()), so the
@@ -1795,14 +1795,10 @@ struct Pace
  * \param judged the picture counts: the player plays at the normal speed and is not dropping
  *        what comes before the target of a seek
  *
- * Decoding two views takes the processor twice the work of one, without the hardware decoder,
- * and a 3840x2160 view twice more again. Where that is more than the processor does in time, the
- * player falls behind and drops pictures, again and again: a 3D picture that judders and jumps.
- * After a start or a seek the first PACE_GRACE pictures are not judged. Then, when in two windows
- * in a row of PACE_WINDOW pictures one in eight or more went out while the player was behind,
- * the stream is given up for its base view, which the hardware decodes where it can (the
- * reason is said in the log and in the player information). A slow moment does not end the 3D:
- * one window of it is forgotten by the next that keeps up.
+ * Ignore the first PACE_GRACE pictures after a start or seek. The next PACE_SLOW_WINDOWS
+ * windows of PACE_WINDOW pictures must each have at least PACE_LATE_IN_WINDOW late pictures.
+ * One window that keeps up resets the streak. The caller can try hardware decoding of the
+ * base view before switching to 2D.
  */
 inline bool Paced(Pace& pace, bool late, bool judged)
 {
@@ -1866,12 +1862,12 @@ inline bool StillSlow(const SlowStream& slow, const std::string& file, int width
 //! Hades: pictures after a start or a seek before the work of the decoder is measured (its threads
 //! fill, and the first pictures of each cost more)
 inline constexpr unsigned int WORK_SKIP = 8;
-//! Hades: the pictures over which the work of the decoder is measured (two seconds of film)
+//! Hades: pictures in a decoder window (two seconds at 24 fps, one at 48 fps)
 inline constexpr unsigned int WORK_WINDOW = 48;
 //! Hades: the share of the rate of the video under which a window is a slow one: the decoder gives
 //! fewer pictures a second of its own work than nine tenths of the pictures of a second of film
 inline constexpr double WORK_MARGIN = 0.9;
-//! Hades: slow windows in a row after which the processor is taken not to keep up (four seconds)
+//! Hades: consecutive windows required to report a sustained decoder wait
 inline constexpr unsigned int WORK_SLOW_WINDOWS = 2;
 
 //! Hades: the work of the decoder of both views, measured (Worked())
@@ -1895,13 +1891,9 @@ struct Work
  * \param fps the pictures a second of the video (0 where it is not known: never judged)
  * \param judged as for Paced()
  *
- * Paced() sees that the processor does not keep up only once the playback has fallen behind, again
- * and again, for eight seconds after a grace of two: ten seconds and more of a picture that
- * judders. The work of the decoder tells it sooner: where, in two windows in a row of
- * WORK_WINDOW pictures, it gives fewer pictures a second of its own work than WORK_MARGIN of the
- * pictures of a second of film, it cannot keep up, and the stream goes back to its base view at
- * once, about four seconds into the film. A processor that keeps up, or nearly, is left to
- * Paced(), as before.
+ * After WORK_SKIP pictures, each of WORK_SLOW_WINDOWS consecutive windows of WORK_WINDOW
+ * pictures must fall below WORK_MARGIN of the video rate. A short decoder wait leaves the
+ * separate playback check in Paced() active.
  */
 inline bool Worked(Work& work, double busyMs, double fps, bool judged)
 {

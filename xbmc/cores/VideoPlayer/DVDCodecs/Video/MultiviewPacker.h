@@ -100,18 +100,17 @@ public:
   void Fail(const char* reason);
 
   /*!
-   * \brief A picture went out: how the playback kept up with it (KODI::MULTIVIEW::Paced()). Where
-   *        the processor is taken not to keep up, the second view is given up (GivenUp(), Slow())
+   * \brief Track playback delays separately from decoder wait time (KODI::MULTIVIEW::Paced()).
    */
   void Paced(bool late, bool judged);
   /*!
    * \brief (Hades) The same, with the work of the decoder since the picture before
-   *        (KODI::MULTIVIEW::Worked()): the processor that cannot keep up is found by it sooner
+   *        (KODI::MULTIVIEW::Worked()), so a long decoder wait can be detected sooner.
    * \param busyMs the time the player spent in the decoder since the picture before
    * \param fps the pictures a second of the video (0: not known)
    */
   void Paced(bool late, bool judged, double busyMs, double fps);
-  //! Whether the second view was given up because the processor did not keep up
+  //! Whether playback fell behind or the decoder wait exceeded its limit
   bool Slow() const { return m_slow; }
 
   //! Whether the stream should go back to the decoder of every other stream, for its base view
@@ -143,7 +142,7 @@ private:
   //! (Hades) the windows of the work of the decoder measured since the start or a seek (its rate
   //! is said in the log for the first three and every 30th)
   unsigned int m_workWindows{0};
-  //! (Hades) why the processor was taken not to keep up, where it was by the work of the decoder
+  //! Storage for either timing diagnostic. Fail() retains its address.
   std::string m_slowText;
   bool m_slow{false};
   AVFrame* m_waiting{nullptr}; //!< the picture that waits for the other view of its access unit

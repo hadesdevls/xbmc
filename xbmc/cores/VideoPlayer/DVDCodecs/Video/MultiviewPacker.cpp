@@ -11,6 +11,7 @@
 #include "utils/log.h"
 
 #include <algorithm>
+#include <cstdio>
 #include <cstdlib>
 #include <cstring>
 
@@ -546,12 +547,12 @@ void CMultiviewPacker::Paced(bool late, bool judged, double busyMs, double fps)
   if (slow)
   {
     m_slow = true;
+    const auto said = KODI::MULTIVIEW::SayWork(m_work, fps);
     char text[320];
-    snprintf(text, sizeof(text),
-             "the processor does not decode both views in time: it gives %.1f pictures of two "
-             "views a second of its work, measured over two windows of %u pictures in a row, and "
-             "the video has %.3f",
-             m_work.rate, KODI::MULTIVIEW::WORK_WINDOW, fps);
+    std::snprintf(text, sizeof(text),
+                  "decoder wait exceeded the limit in %u consecutive windows of %u pictures "
+                  "(last window %.2f ms per picture, video %.3f fps)",
+                  WORK_SLOW_WINDOWS, WORK_WINDOW, said.waitedMs, fps);
     m_slowText = text;
     Fail(m_slowText.c_str());
     return;
@@ -564,8 +565,12 @@ void CMultiviewPacker::Paced(bool late, bool judged)
   if (m_slow || !KODI::MULTIVIEW::Paced(m_pace, late, judged))
     return;
   m_slow = true;
-  Fail("the processor does not decode both views in time: the playback fell behind in two "
-       "windows of four seconds in a row");
+  char text[192];
+  std::snprintf(text, sizeof(text),
+                "playback fell behind on at least %u of %u pictures in each of %u consecutive windows",
+                PACE_LATE_IN_WINDOW, PACE_WINDOW, PACE_SLOW_WINDOWS);
+  m_slowText = text;
+  Fail(m_slowText.c_str());
 }
 
 void CMultiviewPacker::Sent(bool refused)

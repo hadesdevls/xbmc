@@ -810,7 +810,7 @@ bool CDVDVideoCodecFFmpeg::Open(CDVDStreamInfo &hints, CDVDCodecOptions &options
           m_multiviewHybrid ? "VAAPI on " : KODI::MULTIVIEW::HybridBaseWhyNot(hybrid),
           m_multiviewHybrid ? node : std::string(),
           !m_multiviewHybrid ? ""
-          : processorSlow    ? " (the processor alone did not decode both views in time)"
+          : processorSlow    ? " (playback fell behind with software decoding)"
                              : " (the setting says always)");
 
     // otherwise no hardware decoder gives the second view: both are decoded by the processor,
