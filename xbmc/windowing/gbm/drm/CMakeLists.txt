@@ -14,6 +14,7 @@ set(HEADERS DRMAtomic.h
             DRMEncoder.h
             DRMLegacy.h
             DRMObject.h
+            DRMOutputChoice.h
             DRMPlane.h
             DRMUtils.h
             OffScreenModeSetting.h)
