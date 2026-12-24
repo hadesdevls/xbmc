@@ -65,6 +65,14 @@
  *   display has native output left and entered again (Verdict::RELINK_NATIVE, CNativeRelink). A
  *   display that kept the link, or whose SCDC cannot be read, has nothing done to it;
  * - with video/hotplugrelink off in advancedsettings.xml.
+ *
+ * The SCDC of the display in use is read first, on its own (FirstLook()). A display that kept the
+ * link needs nothing else, and one whose link has nothing written to it needs no look at all. The
+ * outputs of the card are probed only for a display that lost the link or does not say:
+ * nvidia-drm asks every display again under the lock that the commit of a frame takes too, and with
+ * five connectors a film stood still for 224 to 300 ms about 2.3 s after its change of mode, when an
+ * LG C5 sends its hot-plug. What the probe also gave, the other outputs as they are now for the next
+ * event, is taken again once nothing plays (OutputsRefreshed()).
  * Pure: a test builds it on the host (tools/regress/kodi-host/output/presfix/relink_test.cpp).
  *
  * Issue #24 (2026-11-13, the RTX 3050 and LG B7 of issue #11): the "No Signal" after the TV was
@@ -438,6 +446,50 @@ inline Verdict Decide(const Facts& f)
 inline bool ScdcWanted(Verdict v)
 {
   return v == Verdict::RELINK || v == Verdict::OTHER_OUTPUT || v == Verdict::NATIVE_DV;
+}
+
+//! What the look after an event begins with (nvidia-drm)
+enum class First
+{
+  READ, //!< the SCDC of the display in use, and nothing else yet
+  PROBE, //!< every output of the card, which holds up the frames meanwhile
+  NOTHING, //!< nothing: whatever a probe finds, nothing is done for this event
+};
+
+/*!
+ * \brief The first step for an event, from what is known without a probe (Facts::connected and
+ *        otherOutputChanged are not)
+ *
+ * NOTHING where the verdict is one that does nothing with the display there, and it does nothing
+ * with the display gone either (NOT_CONNECTED). canRead: the DDC port of the connector and the EDID
+ * that says that the bus is its own are known.
+ */
+inline First FirstLook(Facts f, bool canRead)
+{
+  f.connected = true;
+  f.otherOutputChanged = false;
+  f.sink = Sink::UNKNOWN;
+  if (!ScdcWanted(Decide(f)))
+    return First::NOTHING;
+  return canRead ? First::READ : First::PROBE;
+}
+
+//! Whether that read ends the look: the display answered and kept the link. Any other answer has the
+//! outputs probed and the display read again as before, so that nothing is decided on it alone
+inline bool ReadIsEnough(Sink sink)
+{
+  return sink == Sink::KEPT;
+}
+
+/*!
+ * \brief Whether the outputs are probed now only to know them for the next event: a look since the
+ *        last probe went without one, nothing plays and nobody used the remote for IDLE_MS (the
+ *        probe holds up a frame of the interface)
+ */
+constexpr int64_t IDLE_MS = 5000;
+inline bool OutputsRefreshed(bool notProbed, bool playing, int64_t idleMs)
+{
+  return notProbed && !playing && idleMs >= IDLE_MS;
 }
 
 /*!

@@ -1010,6 +1010,11 @@ private:
   HOTPLUG_RELINK::OffFrame<RelinkOutputs> m_relinkProbe;
   HOTPLUG_RELINK::Facts m_relinkProbeFacts;
   int64_t m_relinkProbeLongestMs{0};
+  //! ... starts that probe; only: for no event, just to have the outputs as they are now
+  void RelinkProbe(const HOTPLUG_RELINK::Facts& facts, bool only);
+  bool m_relinkProbeOnly{false};
+  //! ... a look after an event ended without a probe (HOTPLUG_RELINK::OutputsRefreshed())
+  bool m_relinkNotProbed{false};
   //! ... the look after an event, from the outputs that the probe found (nvidia-drm) or without
   //! them (nullptr): the facts of the output now, the read of the display's SCDC, the decision
   void RelinkWithOutputs(HOTPLUG_RELINK::Facts facts, RelinkOutputs* probed);
@@ -1025,6 +1030,8 @@ private:
   //! ... the read of the display's SCDC, made on a thread of its own (a frame never waits for
   //! it), the facts that it is for, and when it began
   std::future<HOTPLUG_RELINK::ScdcRead> m_relinkRead;
+  //! ... it is the first look of an event, before anything is probed (HOTPLUG_RELINK::FirstLook())
+  bool m_relinkReadFirst{false};
   HOTPLUG_RELINK::Facts m_relinkFacts;
   //! ... and the verdict of the event before (HOTPLUG_RELINK::AtInfo()); none before the first
   std::optional<HOTPLUG_RELINK::Verdict> m_relinkVerdict;
