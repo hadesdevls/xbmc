@@ -96,6 +96,25 @@ const AVDOVIMetadata *dvbridge_hdr10plus_next(struct dvbridge_hdr10plus_scene *s
                                               const AVContentLightMetadata *light, size_t *size,
                                               bool *repeated);
 
+/* What a picture is, for HDR10+ sent as Dolby Vision where the stream's statistics are missing (the window system
+ * measures those pictures: CDVHdr10PlusFill): its metadata are made from its own HDR10+ metadata (OWN); it has HDR10+
+ * metadata from which none can be made (INCOMPLETE: no level 1 block, dvbridge_hdr10plus_level1(), or no luminance of
+ * the mastering display); it has no HDR10+ metadata (NONE). With CUT, the picture is the first of a scene of its HDR10+
+ * metadata: for one of its own, its metadata carry the scene refresh; for an incomplete one, its HDR10+ metadata are
+ * another scene (dvbridge_hdr10plus_same_scene()) than those of the last picture that had any, or none had any since
+ * the last reset. Never for one without: nothing there tells a scene. */
+#define DVBRIDGE_HDR10PLUS_OWN 1u
+#define DVBRIDGE_HDR10PLUS_INCOMPLETE 2u
+#define DVBRIDGE_HDR10PLUS_NONE 3u
+#define DVBRIDGE_HDR10PLUS_KIND 0x0fu
+#define DVBRIDGE_HDR10PLUS_CUT 0x10u
+/* dvbridge_hdr10plus_next(), the same metadata, and *of (may be NULL) what the picture is (above) */
+const AVDOVIMetadata *dvbridge_hdr10plus_next_of(struct dvbridge_hdr10plus_scene *scene,
+                                                 const AVDynamicHDRPlus *hdr10plus,
+                                                 const AVMasteringDisplayMetadata *mastering,
+                                                 const AVContentLightMetadata *light, size_t *size,
+                                                 bool *repeated, unsigned *of);
+
 /* The units of an access unit (a length of length_size bytes before each, or start codes with 0), each to
  * found(unit, size, context) from its header, until it returns false (dvbridge_rpu_units()): for the probe of a
  * stream's HDR10+ metadata, which reads its SEI with Kodi's own parser. */
