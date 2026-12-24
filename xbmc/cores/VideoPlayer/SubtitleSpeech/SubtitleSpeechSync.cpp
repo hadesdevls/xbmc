@@ -186,11 +186,13 @@ void CSubtitleSpeechSync::SetAudio(const CDVDStreamInfo& hints)
   m_wake.Set();
 }
 
-void CSubtitleSpeechSync::AddAudio(const DemuxPacket& packet)
+void CSubtitleSpeechSync::AddAudio(const DemuxPacket& packet, double titleShift)
 {
   if (!m_listening || !packet.pData || packet.iSize <= 0)
     return;
   double pts = packet.pts != DVD_NOPTS_VALUE ? packet.pts : packet.dts;
+  if (pts != DVD_NOPTS_VALUE)
+    pts += titleShift;
   std::unique_lock lock(m_lock);
   if (m_queueBytes + static_cast<size_t>(packet.iSize) > MAX_QUEUE_BYTES)
   {

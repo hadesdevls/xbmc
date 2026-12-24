@@ -403,7 +403,8 @@ ASS_Image* CDVDSubtitlesLibass::RenderImage(double pts,
   // if the playback occurs in sequence (without seeks) the overlapped subtitles lines will be rendered in right order
   // if you seek forward/backward the video, the overlapped subtitles lines could be rendered in the wrong order
   // this is a known side effect from libass devs and not a bug from our part
-  return ass_render_frame(m_renderer, m_track, DVD_TIME_TO_MSEC(pts), changes);
+  // (Hades: on the timeline its lines are timed to, SetTimeShift())
+  return ass_render_frame(m_renderer, m_track, DVD_TIME_TO_MSEC(pts + m_timeShift.load()), changes);
 }
 
 void CDVDSubtitlesLibass::ApplyStyle(const std::shared_ptr<struct style>& subStyle,

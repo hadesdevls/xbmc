@@ -108,4 +108,22 @@ inline int64_t TitleTimestamp(int64_t timestamp, int64_t inTime, int64_t startTi
   return clipTime + startTime;
 }
 
+//! Hades: the time of a packet on the title's timeline less the time it was given (`given`, in the
+//! player's time base, DVD_TIME_BASE units a second): its timestamp put on the timeline from its
+//! play item (IN time and start in the title in the stream's time base, num/den), whatever clock
+//! the packet was given on (DemuxPacket::titleShift)
+inline double TitleShift(int64_t timestamp,
+                         double given,
+                         int64_t inTime,
+                         int64_t startTime,
+                         int num,
+                         int den,
+                         int wrapBits,
+                         double timeBase)
+{
+  return static_cast<double>(TitleTimestamp(timestamp, inTime, startTime, wrapBits)) * num / den *
+             timeBase -
+         given;
+}
+
 } // namespace KODI::BLURAYTIMELINE
