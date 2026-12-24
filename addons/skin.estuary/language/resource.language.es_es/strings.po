@@ -6064,6 +6064,30 @@ msgid "JVC: the anamorphic mode that Hades sets on the projector for these pictu
 msgstr "JVC: el modo anamórfico que Hades pone en el proyector para estas imágenes, para una lente anamórfica. Va con su memoria de lente, después de ella (una memoria de lente recupera un modo anamórfico propio). A y C estiran en vertical una imagen 2,35:1; B y D comprimen en horizontal una imagen 16:9, para una lente que se queda en su sitio; C y D son para la lente DCR de Panamorph. Desactivado: para una lente que se aparta. Dejar como está: Hades no lo toca (lo predeterminado). Los modelos de 2015 tienen A y B, los de 2018 de A a C, y los NZ500, NZ700, NZ800 y NZ900 de A a D (según las referencias de comandos de JVC); un modelo no hace caso de un modo que no tiene, y kodi.log lo dice."
 
 #: xbmc/network/ProjectorControl.cpp
+#. Hades, the projector control: label of videoscreen.hadesprojectorosd (core #62774)
+msgctxt "#54774"
+msgid "Player controls inside a scope picture"
+msgstr "Controles del reproductor dentro de una imagen scope"
+
+#: xbmc/network/ProjectorControl.cpp
+#. Hades, the projector control: help of videoscreen.hadesprojectorosd (core #62775)
+msgctxt "#54775"
+msgid "Where a projector shows a scope film (2.35:1 to 2.40:1) by zooming or stretching the 16:9 picture, what is drawn above and below the film falls outside the screen: the player controls, the seek bar, the clock, the notices, and subtitles in the black bars. This keeps them inside the picture of the film (a band of 2.40:1, or narrower for a wider film). While the projector shows a scope picture: once the projector control above has selected the lens memory or the anamorphic mode of wide pictures (the default; without the projector control nothing changes). Always while a video plays: for a projector that is zoomed or set for scope by hand. In the band, subtitles are drawn a quarter smaller, and the zoom or stretch of the projector gives them back their usual size."
+msgstr "Donde un proyector muestra una película scope (2,35:1 a 2,40:1) ampliando o estirando la imagen 16:9, lo que se dibuja encima y debajo de la película queda fuera de la pantalla: los controles del reproductor, la barra de búsqueda, el reloj, los avisos, y los subtítulos en las bandas negras. Esto los mantiene dentro de la imagen de la película (una banda 2,40:1, o más estrecha para una película más ancha). Mientras el proyector muestra una imagen scope: una vez que el control del proyector de arriba ha seleccionado la memoria de lente o el modo anamórfico de las imágenes anchas (lo predeterminado; sin el control del proyector no cambia nada). Siempre mientras se reproduce un vídeo: para un proyector que se amplía o se pone en scope a mano. Dentro de la banda los subtítulos se dibujan una cuarta parte más pequeños, y el zoom o el estiramiento del proyector les devuelve su tamaño de siempre."
+
+#: xbmc/network/ProjectorControl.cpp
+#. Hades, the projector control: value of videoscreen.hadesprojectorosd (core #62776)
+msgctxt "#54776"
+msgid "While the projector shows a scope picture"
+msgstr "Mientras el proyector muestra una imagen scope"
+
+#: xbmc/network/ProjectorControl.cpp
+#. Hades, the projector control: value of videoscreen.hadesprojectorosd (core #62777)
+msgctxt "#54777"
+msgid "Always while a video plays"
+msgstr "Siempre mientras se reproduce un vídeo"
+
+#: xbmc/network/ProjectorControl.cpp
 #. Hades, the projector control: label of the row of the projector control
 msgctxt "#54780"
 msgid "Projector"

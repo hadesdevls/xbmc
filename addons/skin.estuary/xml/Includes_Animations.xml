@@ -135,4 +135,25 @@
 			<effect type="slide" start="0,0" end="0,1080" time="400" tween="cubic" easing="out" />
 		</animation>
 	</include>
+	<!-- Hades: the player controls, the clock and the notices kept inside the picture of a scope film where the
+	     projector zooms or stretches the 16:9 frame beyond the screen above and below it (xbmc/network/ProjectorPolicy.h,
+	     SafeBand()). The Home property hades.osd.insetsteps holds the steps of the inset in units of 1080 ("_4_8_128_"
+	     for 140, a band of 2.40:1), empty where there is none; each step is a slide of its own, and the slides of a
+	     control add up. Down for what sits at the top of the screen, up for what sits at its bottom. -->
+	<include name="HadesOsdInsetDown">
+		<animation effect="slide" end="0,4" time="0" condition="String.Contains(Window(Home).Property(hades.osd.insetsteps),_4_)">Conditional</animation>
+		<animation effect="slide" end="0,8" time="0" condition="String.Contains(Window(Home).Property(hades.osd.insetsteps),_8_)">Conditional</animation>
+		<animation effect="slide" end="0,16" time="0" condition="String.Contains(Window(Home).Property(hades.osd.insetsteps),_16_)">Conditional</animation>
+		<animation effect="slide" end="0,32" time="0" condition="String.Contains(Window(Home).Property(hades.osd.insetsteps),_32_)">Conditional</animation>
+		<animation effect="slide" end="0,64" time="0" condition="String.Contains(Window(Home).Property(hades.osd.insetsteps),_64_)">Conditional</animation>
+		<animation effect="slide" end="0,128" time="0" condition="String.Contains(Window(Home).Property(hades.osd.insetsteps),_128_)">Conditional</animation>
+	</include>
+	<include name="HadesOsdInsetUp">
+		<animation effect="slide" end="0,-4" time="0" condition="String.Contains(Window(Home).Property(hades.osd.insetsteps),_4_)">Conditional</animation>
+		<animation effect="slide" end="0,-8" time="0" condition="String.Contains(Window(Home).Property(hades.osd.insetsteps),_8_)">Conditional</animation>
+		<animation effect="slide" end="0,-16" time="0" condition="String.Contains(Window(Home).Property(hades.osd.insetsteps),_16_)">Conditional</animation>
+		<animation effect="slide" end="0,-32" time="0" condition="String.Contains(Window(Home).Property(hades.osd.insetsteps),_32_)">Conditional</animation>
+		<animation effect="slide" end="0,-64" time="0" condition="String.Contains(Window(Home).Property(hades.osd.insetsteps),_64_)">Conditional</animation>
+		<animation effect="slide" end="0,-128" time="0" condition="String.Contains(Window(Home).Property(hades.osd.insetsteps),_128_)">Conditional</animation>
+	</include>
 </includes>

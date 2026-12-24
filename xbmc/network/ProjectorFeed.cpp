@@ -25,6 +25,7 @@ using Clock = std::chrono::steady_clock;
 
 std::atomic<bool> g_barsWanted{false};
 std::atomic<bool> g_gamutWanted{false};
+std::atomic<double> g_safeBand{0.0};
 std::atomic<unsigned int> g_video{1};
 
 std::mutex g_lock;
@@ -62,6 +63,16 @@ void SetGamutWanted(bool wanted)
 bool GamutWanted()
 {
   return g_gamutWanted.load(std::memory_order_relaxed);
+}
+
+void SetSafeBand(double band)
+{
+  g_safeBand.store(band, std::memory_order_relaxed);
+}
+
+double SafeBand()
+{
+  return g_safeBand.load(std::memory_order_relaxed);
 }
 
 void FeedNewVideo()

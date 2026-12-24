@@ -26,6 +26,10 @@
  * What to ask of it: ProjectorPolicy.h; the protocols: ProjectorLink.h; what the player tells it:
  * ProjectorFeed.h.
  *
+ * Hades: and it keeps the player controls and the subtitles inside the picture of a film wider than
+ * the screen while the projector shows it as scope (or always, by its setting, for those who zoom or
+ * stretch by hand): ProjectorPolicy.h, SafeBand().
+ *
  * Safety: Hades only connects, over TCP, to the address the user wrote (an IP address: no name is
  * looked up), on the port of the protocol; it never listens. An address outside the home networks
  * (RFC 1918, link-local, IPv6 unique local) is refused unless the user confirmed it when writing it
@@ -111,6 +115,10 @@ private:
     //! the picture mode of each kind of signal (Signal), -1: leave it (Hades: AS_SDR_VIDEO, the menus
     //! and SDR in a wide gamut: the mode of SDR video)
     int modes[SIGNAL_KINDS] = {-1, -1, -1, -1, -1, -1, AS_SDR_VIDEO, AS_SDR_VIDEO, AS_SDR_VIDEO};
+    //! Hades: the player controls inside a scope picture (OsdSafe)
+    int osd = static_cast<int>(OsdSafe::SCOPE);
+    //! the thread follows something: a projector, or the player controls always kept in a band
+    bool Active() const { return brand != Brand::NONE || osd == static_cast<int>(OsdSafe::ALWAYS); }
     bool SameLink(const Config& o) const
     {
       return brand == o.brand && address == o.address && password == o.password &&
@@ -130,6 +138,10 @@ private:
   void Failed(const Config& config, const Result& result, bool playing, const char* doing);
   void Notify(const std::string& text);
   void Publish();
+  //! Hades: the band that the player controls and the subtitles are kept in (SafeBand()): to the
+  //! renderer (SetSafeBand()), and to the skin (the properties hades.osd.inset and
+  //! hades.osd.insetsteps of the Home window, set on the thread of the interface)
+  void FollowOsd(const Config& config, bool playing, bool scope);
   double Now() const;
 
   CEvent m_wake;
@@ -157,6 +169,11 @@ private:
   // (what the player information shows: PlayerInfoText())
   Failure m_problem = Failure::NONE;
   bool m_off = false;
+  // (Hades: what the skin was told of the band, and when: told again every OSD_RETELL_SECONDS while
+  // there is one, as a skin loaded again has lost the properties of its windows)
+  std::string m_osdSteps;
+  double m_osdToldAt = 0.0;
+  static constexpr double OSD_RETELL_SECONDS = 10.0;
 
   // the test of the connection, asked by the settings (OnSettingAction): the number of the test asked and not taken
   // yet by the thread (0: none), the last number given (the thread of the GUI), the stop of a test that the user

@@ -352,6 +352,74 @@ private:
 };
 
 /*!
+ * \brief Hades: the player controls kept inside the picture of a film wider than the screen
+ *        (videoscreen.hadesprojectorosd)
+ */
+enum class OsdSafe
+{
+  OFF = 0, //!< as Kodi places them
+  SCOPE = 1, //!< while the projector shows a scope picture (the default)
+  ALWAYS = 2, //!< while a video plays, for those who zoom or stretch for scope by hand
+};
+//! the narrowest band of a scope screen (2.35:1 to 2.40:1)
+constexpr double SCOPE_SCREEN = 2.40;
+
+//! the projector shows a scope picture: the class of wide or widest pictures taken, with a lens
+//! memory or an anamorphic mode (A to D) of its own, which zoom or stretch the 16:9 frame beyond the
+//! screen above and below it
+inline bool ShowsScope(const LensWanted& w)
+{
+  return w.shapeClass >= 1 && (w.memory > 0 || w.anamorphic > 0);
+}
+
+/*!
+ * \brief The shape of the band (width to a height of 1) that the player controls and the subtitles
+ *        are kept in, 0 for none: while a video plays, with the projector showing a scope picture
+ *        (scope, and the shape of that picture, ratio) or always, by the setting (mode, OsdSafe); a
+ *        band of 2.40:1 at least, as the screen is
+ */
+inline double SafeBand(int mode, bool video, bool scope, double ratio)
+{
+  if (!video || mode == static_cast<int>(OsdSafe::OFF) ||
+      (mode == static_cast<int>(OsdSafe::SCOPE) && !scope))
+    return 0.0;
+  return scope && ratio > SCOPE_SCREEN ? ratio : SCOPE_SCREEN;
+}
+
+//! the share of the height of a frame of shape frame (width to a height of 1) above, and below, a
+//! band of shape band centred in it (0: the band is not narrower than the frame)
+inline double InsetOf(double band, double frame)
+{
+  return band > frame && frame > 0.0 ? (1.0 - frame / band) / 2.0 : 0.0;
+}
+
+//! ... in the units of a skin 1080 high (Estuary), rounded up to the step of the skin's slides (4),
+//! at most the sum of its steps (252)
+constexpr int INSET_STEP = 4;
+constexpr int INSET_MOST = 252;
+inline int InsetSkinUnits(double inset)
+{
+  if (!(inset > 0.0))
+    return 0;
+  // (a hair under a step is that step: 2.40:1 in 16:9 is 140, not 144)
+  int units = static_cast<int>(inset * 1080.0 / INSET_STEP - 1e-6) * INSET_STEP;
+  if (units < inset * 1080.0 - 1e-6)
+    units += INSET_STEP;
+  return units > INSET_MOST ? INSET_MOST : units;
+}
+
+//! ... as the skin takes it: the steps of its slides in the units, "_4_8_128_" for 140 ("" for 0;
+//! the skin looks for "_4_" and the like: no character of its conditions or of a builtin's commas)
+inline std::string InsetSteps(int units)
+{
+  std::string steps;
+  for (int step = INSET_STEP; step <= 128; step *= 2)
+    if (units & step)
+      steps += "_" + std::to_string(step);
+  return steps.empty() ? steps : steps + "_";
+}
+
+/*!
  * \brief Hades: how long the thread of the control waits for something to do, in ms: while the control is on, POLL_MS
  *        (the shape of the picture and the signal are followed); while it is off, until a setting of the control or
  *        the test of the connection wakes it (-1), so that a control that is off (the default) costs no wake-ups
