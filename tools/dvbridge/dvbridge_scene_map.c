@@ -53,6 +53,9 @@ bool dvbridge_scene_map_next(struct dvbridge_scene_map *s, const struct dvbridge
     unsigned max_pq = picture->max_pq > 4095 ? 4095 : picture->max_pq;
     unsigned shown = picture->shown_max_pq > 4095 ? 4095 : picture->shown_max_pq;
     const bool held_down = max_pq > bound || shown > bound;
+    const bool eases = picture->rise > 0.0f || picture->fall > 0.0f;
+    const bool cut = picture->measured && (picture->refresh || !s->present);
+    const unsigned was = s->max;
     max_pq = max_pq > bound ? bound : max_pq;
     shown = shown > bound ? bound : shown;
     if (picture->measured && (picture->refresh || !s->present)) {
@@ -106,6 +109,24 @@ bool dvbridge_scene_map_next(struct dvbridge_scene_map *s, const struct dvbridge
     }
     if (held_down)
         s->bounded++;
+    /* (the user's own times: towards the brightest of the scene up to now, or, where it may fall, that of the picture) */
+    if (!eases || cut)
+        s->eased = (float)s->max;
+    else if (picture->seconds > 0.0f) {
+        const unsigned own = picture->own_max_pq > bound ? bound : picture->own_max_pq;
+        /* (a light measured ahead is still risen to over the pictures before it) */
+        float to = picture->fall > 0.0f && s->max <= was ? (own ? (float)own : s->eased) : (float)s->max;
+        const float time = to > s->eased ? picture->rise : picture->fall;
+        if (time > 0.0f)
+            to = s->eased + (to - s->eased) * (1.0f - expf(-3.0f * picture->seconds / time));
+        if (to > s->eased || picture->fall > 0.0f)
+            s->eased = to;
+    }
+    if (eases && s->eased < (float)bound) {
+        s->at_peak = false;
+        *max_out = fmaxf(s->eased, 1.0f) / 4095.0f;
+        return true;
+    }
     /* (held at the static peak: mapped by the static metadata themselves, not from the code under the peak nor from
      * the peak converted again: a picture at the film's white is mapped as without the setting, byte for byte) */
     s->at_peak = s->max >= bound;

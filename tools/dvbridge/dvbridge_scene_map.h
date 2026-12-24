@@ -37,6 +37,10 @@
  * With BT.2390, whose curve leaves the picture as mastered up to a knee that is the higher the dimmer the
  * brightest it maps from, every picture is then mapped at least as near to the master as by the static metadata,
  * and the lights up to that peak keep their detail as they do with them.
+ * And where the user gives a time to its rise or to its fall within a scene (dvbridge_scene_map_picture::rise and
+ * fall; none: all of the above, to the bit), what the mapping is given eases towards it over that time (95 % of the
+ * way there), a cut being taken at once all the same: a rise with a time leaves a light that comes in above the
+ * display's peak while it lasts, and a fall gives a scene that darkens the light that the display has left for it.
  * Values are codes of 12-bit PQ (0 to 4095), as level 1 carries them. It holds no GL and allocates nothing. */
 #include <stdbool.h>
 
@@ -62,6 +66,11 @@ struct dvbridge_scene_map_picture {
     unsigned ahead_max_pq[DVBRIDGE_SCENE_MAP_AHEAD_MAX];
     unsigned avg_pq;       /* the average of its scene as measured (dvbridge_measured_l1::avg_pq, codes) */
     bool ahead_cut;        /* a cut among the pictures measured after it (dvbridge_measured_l1::ahead_cut) */
+    /* the brightest of the picture alone (dvbridge_measured_l1::own_max_pq; 0: not known); how long the rise and the
+     * fall take, in seconds (0: at once, and never within a scene); and the time since the picture before (0: the same
+     * one again) */
+    unsigned own_max_pq;
+    float rise, fall, seconds;
 };
 
 struct dvbridge_scene_map {
@@ -73,6 +82,7 @@ struct dvbridge_scene_map {
                         * a dynamic target (videoscreen.hadeshdr10brightness), which the average moves; that of the
                         * scene before where this one ends within the pictures measured after its first; always
                         * below max */
+    float eased;       /* what the mapping was given last, where a time eases it (codes) */
     unsigned scenes;   /* counts since the last reset, for the log: scenes begun, */
     unsigned rises;    /* pictures whose brightest rose within a scene with a light on them, */
     unsigned ramps;    /* pictures whose brightest rose toward a light measured ahead, */

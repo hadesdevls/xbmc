@@ -364,6 +364,12 @@ static bool step(struct dvbridge_measured *m, unsigned i)
         m->sent.shown_max_pq = shown[1];
     } else
         m->sent.shown_max_pq = 0;
+    struct scene own = {0};
+    unsigned alone[3] = {0};
+    scene_add(&own, p, m->p.avg_window);
+    if (own.n)
+        codes(&own, m->p.avg_floor, alone);
+    m->sent.own_max_pq = alone[1];
     /* what the scene is known to be: so far, and the pictures measured after this one that are of it */
     struct scene known = m->scene;
     const float *before = flash ? m->last_grid : p->grid;
@@ -443,6 +449,7 @@ bool dvbridge_measured_take(struct dvbridge_measured *m, double pts, struct dvbr
     if (!found) {
         l1->ahead_n = 0;
         l1->ahead_cut = false;
+        l1->own_max_pq = 0;
     }
     l1->refresh = m->sent.measured && (cut || m->late_cut);
     if (m->sent.measured)

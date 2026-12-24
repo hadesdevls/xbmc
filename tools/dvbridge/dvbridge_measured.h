@@ -112,6 +112,9 @@ struct dvbridge_measured_l1 {
      * of a few pictures, or a shot as short). Not in the metadata: for a dynamic target that does not take the
      * average of such a scene (dvbridge_scene_map.h). */
     bool ahead_cut;
+    /* Hades: the brightest of the picture taken alone, clamped as max_pq; 0: a black one, or one that was not measured
+     * in time. Not in the metadata: for a mapping that the user lets fall within a scene (dvbridge_scene_map.h). */
+    unsigned own_max_pq;
 };
 
 struct dvbridge_measured;
