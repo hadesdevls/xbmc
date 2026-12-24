@@ -74,6 +74,10 @@ struct dvbridge_dv {
      * displays, defines levels 1, 2 and 5 and has the others reserved. Set for each frame from its
      * context (dvbridge_set_display_management()). */
     bool cm29_only;
+    /* Hades: the display is sent no trims (dvbridge_set_trims()): the blocks of levels 2 and 8 are
+     * left out, and those of level 10, which only describe the targets of level 8 blocks. Kept from
+     * one stream to the next (dvbridge_dv_restart()): it is the display's, not the stream's. */
+    bool no_trims;
 };
 /* Hades: how long an edge of the active area sent stays taken out after the last frame that had
  * something drawn over the bars beyond it: 2 s of the video. The lines of subtitles in a bar, and an
@@ -233,8 +237,10 @@ static inline uint32_t dvbridge_dv_crc(const uint8_t *p, size_t n)
 static inline void dvbridge_dv_restart(struct dvbridge_dv *d)
 {
     const unsigned id = d->id;
+    const bool no_trims = d->no_trims;
     memset(d, 0, sizeof(*d));
     d->id = id;
+    d->no_trims = no_trims;
     d->restart = true;
 }
 /* Hades: the extension levels that a display uses (CCM 001, Table 7). The others are reserved:
@@ -302,7 +308,12 @@ static inline bool dvbridge_dv_gap_refresh(struct dvbridge_dv *d, double gap)
  * the bars does not make one, and the content range and trims of levels 1 and 2 stay the scene's).
  * It was: every change of the area refreshed the scene, so every line of subtitles in a bar, the
  * OSD, and every switch of the presentation a frame ahead made the display start its mapping again
- * in the middle of a scene. */
+ * in the middle of a scene.
+ * Hades: no_trims, the trims are left out (levels 2 and 8, and 10, the targets of level 8): for a
+ * display whose own mapping does better without them (a projector whose blacks the trims of its
+ * target lift). What is left is what an RPU without trims carries: the content range of level 1
+ * and the rest, which the display maps from itself. dovi_tool's "safe" CM v4.0 default is such a
+ * set as well (levels 3, 9, 11 and 254, without 8 and 10). */
 static inline bool dvbridge_dv_metadata(struct dvbridge_dv *d, const AVDOVIMetadata *m, double pts,
                                         bool source, unsigned cover)
 {
@@ -390,6 +401,8 @@ static inline bool dvbridge_dv_metadata(struct dvbridge_dv *d, const AVDOVIMetad
                 d->reading.skipped_level = e->level;
             continue;
         }
+        if (d->no_trims && (e->level == 2 || e->level == 8 || e->level == 10))
+            continue; /* Hades: the display is sent no trims */
         switch (e->level) {
         case 1:
             DV_REQUIRE(!area); l1++; n = 3;
