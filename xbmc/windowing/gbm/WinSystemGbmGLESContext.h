@@ -1107,6 +1107,9 @@ private:
     //! is one that the decision of that level takes ...
     bool gui = false;
     int top = 0;
+    //! ... whose level 1 sends the frame converted (a picture in YCbCr without an enhancement
+    //! residual: CDVBridgeGLES::GuiConverts())
+    bool converts = false;
     int drawn = 0; //!< ... the level it was drawn at (told once it is packed)
     //! ... and the pace it was presented at (told once it is presented: paced)
     CDVStepDown::Pace pace = CDVStepDown::Pace::PENDING;
@@ -1370,7 +1373,7 @@ private:
   //! The level the last frame packed was drawn at (for the player information)
   int m_dvGuiDrawn = 0;
   //! Log a change of it, for the frames of that format and step-down level
-  void DVGuiLevelReport(const CDVGuiLevel::Step& step, uint64_t format, int level);
+  void DVGuiLevelReport(const CDVGuiLevel::Step& step, uint64_t format, int level, bool converts);
   //! Hades: the fidelity step-down level of frames with GUI elements over the picture, where those
   //! frames do not keep up at the level of the frames without them (CDVGuiStep), by picture
   //! format, that level, ladder and refresh period, where Kodi chooses the fidelity (as m_dvStep).
@@ -1449,6 +1452,7 @@ private:
                      unsigned int ladder,
                      bool gui,
                      int top,
+                     bool converts,
                      bool guiFree,
                      bool guiStep);
   //! A frame was drawn whose GPU time is not known (see CDVPathChoice::Untimed())
