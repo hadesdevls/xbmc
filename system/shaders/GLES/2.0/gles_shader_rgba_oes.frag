@@ -37,5 +37,8 @@ void main ()
   rgb *= m_contrast;
   rgb += m_brightness;
 
-  gl_FragColor = rgb;
+  // Hades: the same value on a fixed-point output, which clamps what is written to it. A
+  // floating-point one (the half-float output of nvidia-drm) keeps what is outside [0, 1], and
+  // this shader is built before the output of a video is known.
+  gl_FragColor = clamp(rgb, 0.0, 1.0);
 }

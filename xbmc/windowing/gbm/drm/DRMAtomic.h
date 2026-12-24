@@ -18,6 +18,7 @@
 #include <map>
 #include <memory>
 #include <optional>
+#include <utility>
 
 namespace KODI
 {
@@ -44,6 +45,10 @@ public:
   // allows a modeset (also allowed when one is pending); leave it off for commits that change
   // neither the mode nor anything else that needs one.
   bool FlipPageTransactional(struct gbm_bo* bo, bool modeset);
+  bool TestFramebuffer(struct gbm_bo* bo) override;
+  bool TakeFlipRefused() override { return std::exchange(m_flipRefused, false); }
+  bool TakeFlipDropped() override { return std::exchange(m_flipDropped, false); }
+  void AllowModeset() override { m_need_modeset = true; }
 
   // Probe whether any DRM device supports atomic modesetting, with no
   // connector required. Used to decide atomic-vs-legacy before falling back.
@@ -53,7 +58,8 @@ private:
   bool DrmAtomicCommit(int fb_id, int flags, bool rendered, bool videoLayer,
                        bool strict = false);
   void FinishRequest(bool accepted);
-  void DisableOtherOutputs(int& flags);
+  //! \return whether there was an output to turn off: the commit then carries that too
+  bool DisableOtherOutputs(int& flags);
   void LogDVFailure(const char* stage, int error);
   DVBRIDGE::DiagnosticFailures m_dvFailures;
   bool m_dvCommitReported{false};
@@ -61,6 +67,10 @@ private:
   bool m_need_modeset{true};
   bool m_active = true;
   bool m_propertyFailure = false;
+  //! See TakeFlipRefused(). Kept until it is asked: a commit that is accepted afterwards does
+  //! not undo it (a change of mode that was refused is followed by flips in the old mode).
+  bool m_flipRefused = false;
+  bool m_flipDropped = false; //!< see TakeFlipDropped(); kept until it is asked
   //! When to turn off the outputs Kodi does not use (a second monitor)
   std::optional<std::chrono::steady_clock::time_point> m_otherOutputsOff;
 

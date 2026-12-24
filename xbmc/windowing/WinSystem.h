@@ -83,6 +83,12 @@ public:
   virtual int GetBufferAge() { return 2; }
   //! \brief Bits per color channel of the presented output.
   virtual int GetOutputBitDepth() const { return 8; }
+  //! \brief The presented output has floating-point components: nothing clamps what is drawn
+  //! to it.
+  virtual bool HasFloatOutput() const { return false; }
+  //! \brief Video of more than 8 bits can go out through an output of floating-point components
+  //! here: the setting for it is shown.
+  virtual bool SupportsFloatOutput() const { return false; }
   virtual bool MoveWindow(int topLeft, int topRight){return false;}
   virtual void FinishModeChange(RESOLUTION res){}
   virtual void FinishWindowResize(int newWidth, int newHeight) {ResizeWindow(newWidth, newHeight, -1, -1);}

@@ -14,6 +14,7 @@
 #include "guilib/GUIComponent.h"
 #include "guilib/GUIWindowManager.h"
 #include "settings/Settings.h"
+#include "utils/DRMHelpers.h"
 #include "utils/log.h"
 
 #include <chrono>
@@ -70,10 +71,16 @@ bool CDRMAtomic::DrmAtomicCommit(int fb_id, int flags, bool rendered, bool video
   // referencing an invalid id and the kernel rejects with EINVAL.
   CDRMPropertyBlob modeBlob;
 
+  // Whether TakeFlipRefused() tells of this commit when the driver refuses it. Not while the
+  // output is meant to be off: nothing is shown then, and a refusal says nothing about what
+  // would be. Nor when the commit also turns off the outputs Kodi does not use, which may be
+  // what the driver refused.
+  bool tells = m_active;
   if (!strict && m_otherOutputsOff && std::chrono::steady_clock::now() >= *m_otherOutputsOff)
   {
     m_otherOutputsOff.reset();
-    DisableOtherOutputs(flags);
+    if (DisableOtherOutputs(flags))
+      tells = false;
   }
 
   if (m_old_crtc != nullptr)
@@ -192,6 +199,8 @@ bool CDRMAtomic::DrmAtomicCommit(int fb_id, int flags, bool rendered, bool video
                "request",
                strerror(errno));
 
+    m_flipRefused = m_flipRefused || tells;
+    m_flipDropped = m_flipDropped || m_active;
     auto oldRequest = m_atomicRequestQueue.front().get();
     CDRMAtomicRequest::LogAtomicDiff(m_req, oldRequest);
     m_req = oldRequest;
@@ -208,7 +217,13 @@ bool CDRMAtomic::DrmAtomicCommit(int fb_id, int flags, bool rendered, bool video
     if (strict)
       LogDVFailure("atomic-commit", error);
     else
+    {
       CLog::LogF(LOGERROR, "atomic commit failed: {}", strerror(error));
+      // not when the driver was only busy with the commit before this one
+      if (error != EBUSY && tells)
+        m_flipRefused = true;
+      m_flipDropped = m_flipDropped || m_active;
+    }
     return reject();
   }
   if (strict && (!m_dvCommitReported || m_dvFailures.Count()))
@@ -222,7 +237,7 @@ bool CDRMAtomic::DrmAtomicCommit(int fb_id, int flags, bool rendered, bool video
   return true;
 }
 
-void CDRMAtomic::DisableOtherOutputs(int& flags)
+bool CDRMAtomic::DisableOtherOutputs(int& flags)
 {
   int disabled = 0;
   for (const auto& crtc : GetCrtcs())
@@ -254,6 +269,7 @@ void CDRMAtomic::DisableOtherOutputs(int& flags)
     flags &= ~DRM_MODE_ATOMIC_NONBLOCK;
     CLog::LogF(LOGINFO, "turning off {} output(s) not used by Kodi", disabled);
   }
+  return disabled > 0;
 }
 
 void CDRMAtomic::FinishRequest(bool accepted)
@@ -309,6 +325,42 @@ bool CDRMAtomic::FlipPageTransactional(struct gbm_bo* bo, bool modeset)
   return accepted;
 }
 
+bool CDRMAtomic::TestFramebuffer(struct gbm_bo* bo)
+{
+  CDRMPlane* plane = m_gui_plane ? m_gui_plane : m_video_plane;
+  struct drm_fb* fb = bo ? DrmFbGetFromBo(bo) : nullptr;
+  if (!fb || !plane || !m_crtc || !m_mode)
+  {
+    CLog::LogF(LOGWARNING, "no framebuffer, plane or mode to test with");
+    return false;
+  }
+
+  // A request of its own with what a flip of this buffer commits. A modeset is allowed, as it is
+  // for the first flip of a new surface.
+  CDRMAtomicRequest request;
+  if (!request.AddProperty(plane, "FB_ID", fb->fb_id) ||
+      !request.AddProperty(plane, "CRTC_ID", m_crtc->GetCrtcId()) ||
+      !request.AddProperty(plane, "SRC_X", 0) || !request.AddProperty(plane, "SRC_Y", 0) ||
+      !request.AddProperty(plane, "SRC_W", static_cast<uint64_t>(m_width) << 16) ||
+      !request.AddProperty(plane, "SRC_H", static_cast<uint64_t>(m_height) << 16) ||
+      !request.AddProperty(plane, "CRTC_X", 0) || !request.AddProperty(plane, "CRTC_Y", 0) ||
+      !request.AddProperty(plane, "CRTC_W", m_mode->hdisplay) ||
+      !request.AddProperty(plane, "CRTC_H", m_mode->vdisplay))
+  {
+    CLog::LogF(LOGWARNING, "the test request could not be made");
+    return false;
+  }
+
+  if (drmModeAtomicCommit(m_fd, request.Get(),
+                          DRM_MODE_ATOMIC_TEST_ONLY | DRM_MODE_ATOMIC_ALLOW_MODESET, nullptr) < 0)
+  {
+    CLog::LogF(LOGWARNING, "the driver does not take a framebuffer of format {} on plane {}: {}",
+               DRMHELPERS::FourCCToString(fb->format), plane->GetId(), strerror(errno));
+    return false;
+  }
+  return true;
+}
+
 void CDRMAtomic::FlipPage(struct gbm_bo* bo, bool rendered, bool videoLayer, bool async)
 {
   struct drm_fb* drm_fb = nullptr;
@@ -320,6 +372,8 @@ void CDRMAtomic::FlipPage(struct gbm_bo* bo, bool rendered, bool videoLayer, boo
     if (!drm_fb)
     {
       CLog::LogF(LOGERROR, "Failed to get a new FBO");
+      m_flipRefused = m_flipRefused || m_active;
+      m_flipDropped = m_flipDropped || m_active;
       return;
     }
 

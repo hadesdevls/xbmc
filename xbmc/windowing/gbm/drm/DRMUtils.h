@@ -65,6 +65,21 @@ public:
   virtual bool InitDrm();
   virtual void DestroyDrm();
   virtual bool SupportsFencing() { return false; }
+  //! \brief Whether the driver takes this buffer on the output plane, asked without showing it.
+  //! An output that cannot ask says no.
+  virtual bool TestFramebuffer(struct gbm_bo* bo) { return false; }
+  //! \brief Whether the driver refused a commit of the ordinary output since this was last
+  //! asked: it then showed the buffer with the state of the commit before, or nothing at all.
+  //! Not told: a commit made while the output is meant to be off, which shows nothing, and the
+  //! one that also turns off the outputs Kodi does not use.
+  virtual bool TakeFlipRefused() { return false; }
+  //! \brief Whether the driver did not take a commit of the ordinary output since this was last
+  //! asked, for whatever reason: also the ones that TakeFlipRefused() does not tell of, but for
+  //! a commit made while the output is meant to be off. What such a commit carried is lost.
+  virtual bool TakeFlipDropped() { return false; }
+  //! \brief The next commit may be a modeset. Whether the output is on stays as it is:
+  //! SetActive() allows a modeset too, and turns the output on or off.
+  virtual void AllowModeset() {}
 
   int GetFileDescriptor() const { return m_fd; }
   int GetRenderNodeFileDescriptor() const { return m_renderFd; }
@@ -148,7 +163,11 @@ private:
                                                 {DRM_FORMAT_XRGB2101010, 10, 0, false, {}},
                                                 // nvidia-drm offers 10 bits only in BGR order.
                                                 {DRM_FORMAT_ABGR2101010, 10, 2, false, {}},
-                                                {DRM_FORMAT_XBGR2101010, 10, 0, false, {}}};
+                                                {DRM_FORMAT_XBGR2101010, 10, 0, false, {}},
+                                                // Half-float components (bpp 16), for a driver
+                                                // whose EGL has a window of them and none of 10
+                                                // bits: CWinSystemGbmEGLContext::ChooseEGLConfig().
+                                                {DRM_FORMAT_ABGR16161616F, 16, 16, false, {}}};
 };
 
 } // namespace GBM

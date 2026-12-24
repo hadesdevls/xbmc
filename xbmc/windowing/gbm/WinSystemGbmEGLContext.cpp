@@ -9,9 +9,12 @@
 #include "WinSystemGbmEGLContext.h"
 
 #include "OptionalsReg.h"
+#include "ServiceBroker.h"
 #include "cores/VideoPlayer/DVDCodecs/DVDFactoryCodec.h"
 #include "cores/VideoPlayer/DVDCodecs/Video/DVDVideoCodec.h"
 #include "cores/VideoPlayer/VideoRenderers/RenderFactory.h"
+#include "settings/Settings.h"
+#include "settings/SettingsComponent.h"
 #include "utils/DRMHelpers.h"
 #include "utils/StringUtils.h"
 #include "utils/log.h"
@@ -25,6 +28,16 @@ using namespace KODI::WINDOWING::LINUX;
 
 namespace
 {
+//! Videos in a row for which a half-float output that keeps failing is tried, and how many
+//! start without it before each further try
+constexpr unsigned int FLOAT_OUTPUT_ATTEMPTS = 3;
+constexpr unsigned int FLOAT_OUTPUT_WAIT = 7;
+
+bool IsFloatFormat(uint32_t format)
+{
+  return format == DRM_FORMAT_ABGR16161616F || format == DRM_FORMAT_XBGR16161616F;
+}
+
 // Window-capable EGL configs of the given API as "R10G10B10A2:AB30", for diagnostics.
 std::string DescribeWindowConfigs(EGLDisplay display, EGLint renderableType)
 {
@@ -139,6 +152,18 @@ bool CWinSystemGbmEGLContext::ChooseEGLConfig(EGLint renderableType, int bitDept
       return true;
   }
 
+  // No fixed-point format of that depth has both a plane and an EGL window: nvidia-drm has planes
+  // of 10 bits, and its EGL no window of them. A half-float window carries the same values.
+  if (bitDepth > 8 && FloatOutputUsable())
+  {
+    for (const auto& format : outputformats)
+    {
+      if (format.active && IsFloatFormat(format.drm) &&
+          m_eglContext.ChooseConfig(renderableType, format.drm, false, format.alpha, true))
+        return true;
+    }
+  }
+
   // Say once why there is no high bit depth output: formats the planes lack, or no EGL config.
   if (bitDepth > 8 && !m_highBitDepthReported)
   {
@@ -231,6 +256,13 @@ bool CWinSystemGbmEGLContext::CreateNewWindow(const std::string& name,
   {
     return false;
   }
+  // A constant of the driver (nvidia-drm, known by a property of its planes). Kept because
+  // SupportsFloatOutput() is also asked from other threads. Not with desktop OpenGL: only the
+  // GLES video shaders clamp what they draw, and only the GLES window system looks for refused
+  // commits (CheckFloatOutput()).
+  if (CDRMPlane* plane = m_DRM->GetGuiPlane())
+    m_floatOutputSupported =
+        m_renderableType != EGL_OPENGL_BIT && plane->SupportsProperty("NV_INPUT_COLORSPACE");
   m_bFullScreen = fullScreen;
   m_nWidth = res.iWidth;
   m_nHeight = res.iHeight;
@@ -252,6 +284,171 @@ int CWinSystemGbmEGLContext::VideoOutputBitDepth(const VideoPicture* picture) co
   return picture ? picture->colorBits : 8;
 }
 
+bool CWinSystemGbmEGLContext::HasFloatOutput() const
+{
+  return IsFloatFormat(static_cast<uint32_t>(m_eglContext.GetConfigAttrib(EGL_NATIVE_VISUAL_ID)));
+}
+
+// A half-float buffer is chosen for video of more than 8 bits only:
+// - on nvidia-drm, known by the NV_INPUT_COLORSPACE property of its planes. With that property
+//   at "None" the plane has no input colour space, and NVKMS takes a half-float buffer without
+//   its input table and, like a fixed-point one, through identity matrices and the identity
+//   output table: the values that Kodi draws (PQ, HLG or SDR code values between 0 and 1) go out
+//   as they are, at the depth of the link. What another driver does with such a buffer is not
+//   known here;
+// - while the setting for it is on;
+// - while it has not failed: then it is left for the rest of that video, and after
+//   FLOAT_OUTPUT_ATTEMPTS videos in a row for FLOAT_OUTPUT_WAIT more each time, or until the
+//   display is seen to change (VideoStarted()).
+bool CWinSystemGbmEGLContext::FloatOutputUsable() const
+{
+  if (m_floatOutputBlocked || !m_floatOutputSupported)
+    return false;
+
+  const auto component = CServiceBroker::GetSettingsComponent();
+  const auto settings = component ? component->GetSettings() : nullptr;
+  if (settings && settings->GetSetting(CSettings::SETTING_VIDEOSCREEN_HADESFLOATOUTPUT) &&
+      !settings->GetBool(CSettings::SETTING_VIDEOSCREEN_HADESFLOATOUTPUT))
+    return false;
+
+  CDRMPlane* plane = m_DRM->GetGuiPlane() ? m_DRM->GetGuiPlane() : m_DRM->GetVideoPlane();
+  if (!plane)
+    return false;
+
+  const auto none = plane->GetPropertyEnumValue("NV_INPUT_COLORSPACE", "None");
+  return none && plane->GetPropertyValue("NV_INPUT_COLORSPACE") == none;
+}
+
+void CWinSystemGbmEGLContext::FloatOutputFailed(const char* reason)
+{
+  m_floatOutputBlocked = true;
+  ++m_floatOutputFailures;
+  m_floatOutputWait = m_floatOutputFailures >= FLOAT_OUTPUT_ATTEMPTS ? FLOAT_OUTPUT_WAIT : 0;
+  if (m_floatOutputWait)
+    CLog::LogF(LOGWARNING,
+               "the half-float output could not be used ({}); it has failed in each of the last "
+               "{} videos it was tried with: video of more than 8 bits keeps the 8-bit output "
+               "for this video and the {} after it, or until the display is seen to change",
+               reason, m_floatOutputFailures, m_floatOutputWait);
+  else
+    CLog::LogF(LOGWARNING,
+               "the half-float output could not be used ({}): video of more than 8 bits keeps "
+               "the 8-bit output for this video",
+               reason);
+}
+
+void CWinSystemGbmEGLContext::CheckFloatOutput(bool rendered)
+{
+  // Taken whatever the output is: what the driver refused of an 8-bit output says nothing about
+  // a half-float one that is made later.
+  const bool refused = m_DRM->TakeFlipRefused();
+  const bool dropped = m_DRM->TakeFlipDropped();
+  if (!m_floatOutputSupported || !HasFloatOutput())
+    return;
+
+  if (!refused)
+  {
+    // A commit that the driver did not take as it was, and that is not held against the buffer
+    // (the driver was busy, or the commit also turned off the outputs Kodi does not use): the
+    // properties it carried are lost, also where its picture went out with the request before
+    // it. Without the colorimetry and the HDR metadata of the video the picture is wrong through
+    // any buffer: they are queued again.
+    if (dropped)
+      RequeueOutputProperties();
+    else
+      m_floatOutputShown = m_floatOutputShown || rendered;
+    return;
+  }
+
+  // The driver took a half-float buffer when it was asked (TestFramebuffer()) and has refused a
+  // commit since: the flip of a frame, with the colorimetry and the HDR metadata of the video
+  // that the question did not have, or a change of mode that came later (Kodi commits such a
+  // change with the old mode when it is refused, and does not try it again). The 8-bit output is
+  // put back, through which the video plays as it did before there was a half-float one; a
+  // modeset is allowed again, and what the refused commit carried is queued again. (With an
+  // 8-bit output a refused commit is left as Kodi leaves it.) Whether the output is on is not
+  // touched: SetActive(true) would turn on a display that is meant to be off.
+  // Counted once: when the 8-bit output cannot be put back, this comes again with every refusal.
+  const bool first = !m_floatOutputBlocked;
+  if (first)
+    FloatOutputFailed("the driver refused a commit with it");
+
+  struct gbm_bo* bo = nullptr;
+  if (!ChooseEGLConfig(m_renderableType, 8) ||
+      !CreateOutputSurface(m_eglContext.GetConfigAttrib(EGL_NATIVE_VISUAL_ID), bo))
+  {
+    if (first)
+      CLog::LogF(LOGERROR, "the 8-bit output could not be put back");
+    return;
+  }
+  SetOutputPlaneFormat(bo);
+  m_DRM->AllowModeset();
+  RequeueOutputProperties();
+}
+
+bool CWinSystemGbmEGLContext::CreateOutputSurface(uint32_t format, struct gbm_bo*& bo)
+{
+  bo = nullptr;
+  m_eglContext.DestroySurface();
+
+  std::vector<uint64_t> fallbackModifiers = {DRM_FORMAT_MOD_LINEAR};
+  std::vector<uint64_t>* modifiers = &fallbackModifiers;
+
+  for (auto& fmt : m_DRM->GetOutputFormats())
+  {
+    if (fmt.drm == format && fmt.active)
+    {
+      modifiers = &fmt.modifiers;
+      break;
+    }
+  }
+
+  if (!m_GBM->GetDevice().CreateSurface(m_nWidth, m_nHeight, format, modifiers->data(),
+                                        modifiers->size()))
+  {
+    CLog::LogF(LOGERROR, "failed to create GBM surface");
+    return false;
+  }
+
+  if (!m_eglContext.CreatePlatformSurface(
+          m_GBM->GetDevice().GetSurface().Get(),
+          reinterpret_cast<khronos_uintptr_t>(m_GBM->GetDevice().GetSurface().Get())))
+  {
+    return false;
+  }
+
+  if (!m_eglContext.BindContext())
+  {
+    return false;
+  }
+
+  if (!m_eglContext.TrySwapBuffers())
+  {
+    return false;
+  }
+
+  bo = m_GBM->GetDevice().GetSurface().LockFrontBuffer().Get();
+  return true;
+}
+
+// The chained base reads the active plane's cached format and
+// modifier to decide which DRM plane satisfies the new role.
+// After a surface rebuild that cache is stale, so refresh it from
+// the new GBM front buffer (made available by TrySwapBuffers).
+void CWinSystemGbmEGLContext::SetOutputPlaneFormat(struct gbm_bo* bo)
+{
+  CDRMPlane* plane = m_DRM->GetGuiPlane() ? m_DRM->GetGuiPlane() : m_DRM->GetVideoPlane();
+  if (!plane || !bo)
+    return;
+
+  plane->SetFormat(gbm_bo_get_format(bo));
+#if defined(HAS_GBM_MODIFIERS)
+  plane->SetModifier(gbm_bo_get_modifier(bo));
+#else
+  plane->SetModifier(DRM_FORMAT_MOD_LINEAR);
+#endif
+}
+
 bool CWinSystemGbmEGLContext::SetVideoOutput(const VideoPicture* videoPicture)
 {
   // Override: the base only flips the gui/video plane role. On EGL
@@ -262,6 +459,31 @@ bool CWinSystemGbmEGLContext::SetVideoOutput(const VideoPicture* videoPicture)
   // across the rebuild, no shader-rebuild. The next flip forces a modeset
   // when needed (amdgpu), on other drivers it is a fast flip."
   const int bitDepth = VideoOutputBitDepth(videoPicture);
+
+  // Another video has started since this was last here (VideoStarted(); a renderer is also made
+  // again within a video). A half-float output that showed the last video and did not fail in
+  // it works. One that failed is tried again with this video; once it has failed in
+  // FLOAT_OUTPUT_ATTEMPTS videos in a row, after FLOAT_OUTPUT_WAIT videos without it each time
+  // (a refusal is not always about the buffer, and none is taken to be for good). When the
+  // display is seen to be connected again, or to have another EDID, what failed before counts
+  // no more (VideoStarted(): that is not seen for every display).
+  if (const unsigned int video = m_videosStarted; video != m_floatOutputVideo)
+  {
+    m_floatOutputVideo = video;
+    if (const unsigned int display = m_displayChanges; display != m_floatOutputDisplay)
+    {
+      m_floatOutputDisplay = display;
+      m_floatOutputFailures = 0;
+      m_floatOutputWait = 0;
+    }
+    if (m_floatOutputShown && !m_floatOutputBlocked)
+      m_floatOutputFailures = 0;
+    m_floatOutputShown = false;
+    if (m_floatOutputFailures < FLOAT_OUTPUT_ATTEMPTS || m_floatOutputWait == 0)
+      m_floatOutputBlocked = false;
+    else
+      --m_floatOutputWait;
+  }
 
   // Pick an EGL config matching the target bit depth, then rebuild
   // the surface only if that pick changed the native visual ID.
@@ -277,70 +499,68 @@ bool CWinSystemGbmEGLContext::SetVideoOutput(const VideoPicture* videoPicture)
 
   if (format != currentFormat)
   {
-    m_eglContext.DestroySurface();
+    const bool floating = IsFloatFormat(format);
+    struct gbm_bo* bo = nullptr;
+    bool created = CreateOutputSurface(format, bo);
+    const char* failure = "its surface could not be made";
 
-    std::vector<uint64_t> fallbackModifiers = {DRM_FORMAT_MOD_LINEAR};
-    std::vector<uint64_t>* modifiers = &fallbackModifiers;
-
-    for (auto& fmt : m_DRM->GetOutputFormats())
+    // A half-float buffer is used only when the driver takes it on this output, which is asked
+    // before anything is shown through it. A commit that the driver refuses later, with what
+    // the video adds or in another mode, is met by CheckFloatOutput(): what it refused before
+    // this buffer existed does not count. What a commit that it dropped carried is lost
+    // whatever the buffer, and is queued again; the video that starts queues its own after
+    // this, where it has any.
+    if (created && floating)
     {
-      if (fmt.drm == format && fmt.active)
+      if (m_DRM->TestFramebuffer(bo))
       {
-        modifiers = &fmt.modifiers;
-        break;
+        m_DRM->TakeFlipRefused();
+        if (m_DRM->TakeFlipDropped())
+          RequeueOutputProperties();
+      }
+      else
+      {
+        created = false;
+        failure = "the driver does not take such a buffer on this output";
       }
     }
 
-    if (!m_GBM->GetDevice().CreateSurface(m_nWidth, m_nHeight, format, modifiers->data(),
-                                          modifiers->size()))
+    if (!created)
     {
-      CLog::LogF(LOGERROR, "failed to create GBM surface");
-      return false;
-    }
+      if (!floating)
+        return false;
 
-    if (!m_eglContext.CreatePlatformSurface(
-            m_GBM->GetDevice().GetSurface().Get(),
-            reinterpret_cast<khronos_uintptr_t>(m_GBM->GetDevice().GetSurface().Get())))
-    {
-      return false;
+      // Back to a fixed-point output: the video plays through it as it did before there was a
+      // half-float one.
+      FloatOutputFailed(failure);
+      if (!ChooseEGLConfig(m_renderableType, 8))
+        return false;
+      format = m_eglContext.GetConfigAttrib(EGL_NATIVE_VISUAL_ID);
+      if (!CreateOutputSurface(format, bo))
+        return false;
     }
-
-    if (!m_eglContext.BindContext())
-    {
-      return false;
-    }
-
-    if (!m_eglContext.TrySwapBuffers())
-    {
-      return false;
-    }
-
-    CLog::LogF(LOGINFO, "Output surface recreated at {}-bit", bitDepth);
+    else
+      CLog::LogF(LOGINFO, "Output surface recreated at {}-bit{}", bitDepth,
+                 floating ? " (half-float buffer)" : "");
 
     // amdgpu disables the CRTC when RMFB removes a still-bound FB during
     // surface destroy (primary-plane invariant). Force a full modeset on
     // the next commit to re-enable the CRTC. No-op on drivers without the
     // quirk (Intel, RPi, etc.) so they keep the fast-flip path.
+    // To and from a half-float buffer the next commit allows a modeset too: whether nvidia-drm
+    // needs one for it is not known, and a commit that allows a modeset and changes no mode is an
+    // ordinary flip. That one leaves the output on or off as it is.
     if (m_DRM->HasQuirk(KODI::WINDOWING::GBM::QUIRK_NEEDSPRIMARY))
       m_DRM->SetActive(true);
+    else if (floating || IsFloatFormat(currentFormat))
+      m_DRM->AllowModeset();
 
-    // The chained base reads the active plane's cached format and
-    // modifier to decide which DRM plane satisfies the new role.
-    // After a surface rebuild that cache is stale, so refresh it from
-    // the new GBM front buffer (made available by TrySwapBuffers above)
-    // before chaining.
-    if (auto* plane = m_DRM->GetGuiPlane() ? m_DRM->GetGuiPlane() : m_DRM->GetVideoPlane())
-    {
-      if (struct gbm_bo* bo = m_GBM->GetDevice().GetSurface().LockFrontBuffer().Get())
-      {
-        plane->SetFormat(gbm_bo_get_format(bo));
-#if defined(HAS_GBM_MODIFIERS)
-        plane->SetModifier(gbm_bo_get_modifier(bo));
-#else
-        plane->SetModifier(DRM_FORMAT_MOD_LINEAR);
-#endif
-      }
-    }
+    // before chaining to the base
+    SetOutputPlaneFormat(bo);
+
+    // as when no output of that depth could be chosen at all
+    if (!created)
+      return false;
   }
 
   // Chain to base for the fine-plane part: routes through FindVideoPlane
