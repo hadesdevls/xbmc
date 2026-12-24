@@ -2287,21 +2287,24 @@ bool CGUIMediaWindow::GetDirectoryItems(CURL &url, CFileItemList &items, bool us
   if (m_backgroundLoad)
   {
     bool ret = true;
-    XFILE::CGetDirectoryItems getItems(m_rootDir, url, items, useDir, true);
+    // Hades: for a server, a cancel (Back) does not wait for the listing to end
+    using ListingResult = XFILE::CVirtualDirectory::ListingResult;
+    const ListingResult listed = m_rootDir.GetDirectoryKeepingGuiAlive(url, items, useDir, true);
 
-    if (!CGUIDialogBusy::Wait(&getItems, 100, true))
+    if (listed == ListingResult::CANCELLED)
     {
       // cancelled
       ret = false;
     }
-    else if (!getItems.GetResult())
+    else if (listed == ListingResult::FAILED)
     {
       if (CServiceBroker::GetAppMessenger()->IsProcessThread() && m_rootDir.GetDirImpl() &&
           !m_rootDir.GetDirImpl()->ProcessRequirements())
       {
         ret = false;
       }
-      else if (!CGUIDialogBusy::Wait(&getItems, 100, true) || !getItems.GetResult())
+      else if (m_rootDir.GetDirectoryKeepingGuiAlive(url, items, useDir, true) !=
+               ListingResult::LISTED)
       {
         ret = false;
       }
