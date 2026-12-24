@@ -899,6 +899,13 @@ bool CApplication::Initialize()
     CGUIMessage msg(GUI_MSG_NOTIFY_ALL, 0, 0, GUI_MSG_UI_READY);
     CServiceBroker::GetGUI()->GetWindowManager().SendThreadMessage(msg);
   }
+  else if (guiCreated && profileManager->UsingLoginScreen())
+  {
+    // Hades: the login screen stays until somebody chooses a profile, and its window opens once the
+    // skin has been loaded for it, which waits for the end of the start. So the start ends here. The
+    // interface is said to be ready when that window is open (CProfileManager::FinishProfileWindow())
+    DoneInitializing();
+  }
 
   return true;
 }
