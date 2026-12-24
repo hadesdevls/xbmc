@@ -148,6 +148,7 @@ void CEngineStats::Reset(unsigned int sampleRate, bool pcm)
   m_sinkSampleRate = sampleRate;
   m_bufferedSamples = 0;
   m_sinkOwnPending = 0.0;
+  m_silenceHeld = false;
   m_suspended = false;
   m_pcmOutput = pcm;
 }
@@ -226,6 +227,49 @@ void CEngineStats::AddSamples(int samples, const std::list<CActiveAEStream*>& st
 void CEngineStats::GetDelay(AEDelayStatus& status)
 {
   std::unique_lock lock(m_lock);
+  GetDelayLocked(status);
+}
+
+// Hades: a placed start (CActiveAE::PlacePcmStart(), and passthrough in SyncStream()) measures
+// the packet that is about to go out against what the sink has, and puts it in place from that one
+// measure. When no packet comes, the sink writes periods of its own silence, one after another,
+// each counted from when it starts (SinkWrites()). One that starts between the measure and the
+// packet goes before it and is in no measure: the sound started a period late (50 ms on the
+// simulated device, in 1 start of 15 placed 800 ms late, where whole buffers are left out without
+// going to the sink). The measure and the sink's choice to start a period are made under this lock:
+// a period that started before the measure is in it, and none starts after it until the sink takes
+// the next packet (SinkSilenceMayStart(), SinkTakes()) or the engine sends none (ReleaseSilence()).
+void CEngineStats::GetDelayHoldingSilence(AEDelayStatus& status)
+{
+  std::unique_lock lock(m_lock);
+  GetDelayLocked(status);
+  m_silenceHeld = true;
+}
+
+void CEngineStats::ReleaseSilence()
+{
+  std::unique_lock lock(m_lock);
+  m_silenceHeld = false;
+}
+
+bool CEngineStats::SinkSilenceMayStart(double ownPending)
+{
+  std::unique_lock lock(m_lock);
+  if (m_silenceHeld)
+    return false;
+  m_sinkOwnPending = ownPending;
+  SinkStarts();
+  return true;
+}
+
+void CEngineStats::SinkTakes()
+{
+  std::unique_lock lock(m_lock);
+  m_silenceHeld = false;
+}
+
+void CEngineStats::GetDelayLocked(AEDelayStatus& status)
+{
   status = m_sinkDelay;
   status.delay += m_sinkOwnPending + m_sinkPrimes; // (Hades: SinkWrites(), SinkStops())
   if (m_pcmOutput)
@@ -3576,7 +3620,8 @@ std::optional<double> CActiveAE::StartError(CActiveAEStream* stream)
   if (!buf->timestamp)
     return std::nullopt;
   AEDelayStatus status;
-  m_stats.GetDelay(status);
+  // (Hades: no period of the sink's own silence goes before the packet after this measure)
+  m_stats.GetDelayHoldingSilence(status);
   const double pts = *buf->timestamp - static_cast<double>(buf->pkt_start_offset) * 1000 /
                                            buf->pkt->config.sample_rate;
   return pts - status.GetDelay() * 1000 - stream->m_pClock->GetClock();
@@ -3597,6 +3642,8 @@ std::optional<double> CActiveAE::StartError(CActiveAEStream* stream)
 // it takes to open the device is not known (CEngineStats::SinkRunning()).
 CSampleBuffer* CActiveAE::PlacePcmStart(CActiveAEStream* stream)
 {
+  // (a measure taken before, whose packet did not go out, holds nothing: StartError())
+  m_stats.ReleaseSilence();
   const auto now = std::chrono::steady_clock::now();
   const auto took = [&]
   {
@@ -3605,6 +3652,7 @@ CSampleBuffer* CActiveAE::PlacePcmStart(CActiveAEStream* stream)
   };
   const auto giveUp = [&](const char* why)
   {
+    m_stats.ReleaseSilence();
     stream->m_placingPcm = false;
     stream->m_syncState = CAESyncInfo::AESyncState::SYNC_MUTE;
     stream->m_syncError.Flush(100ms);
@@ -3687,7 +3735,10 @@ CSampleBuffer* CActiveAE::PlacePcmStart(CActiveAEStream* stream)
       if (now - stream->m_rawAdjustSince > PCM_PLACE_WAIT_MAX)
         giveUp("no pause came back from the sink");
       else
+      {
+        m_stats.ReleaseSilence();
         stream->m_rawSilenceWait = true;
+      }
       return nullptr;
     }
     // (the error is a sample or more: one frame at least)
@@ -3731,6 +3782,7 @@ CSampleBuffer* CActiveAE::PlacePcmStart(CActiveAEStream* stream)
   buf->Return();
   if (stream->m_processingBuffers->m_outputSamples.empty())
   {
+    m_stats.ReleaseSilence();
     stream->m_rawSilenceWait = true;
     return nullptr;
   }

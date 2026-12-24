@@ -224,6 +224,17 @@ public:
   bool SinkRunning(std::chrono::steady_clock::time_point& startedAt);
   void AddSamples(int samples, const std::list<CActiveAEStream*>& streams);
   void GetDelay(AEDelayStatus& status);
+  //! Hades: GetDelay() for the start of a placed stream (CActiveAE::StartError()). From then until
+  //! the sink takes its next packet, the sink holds the silence of its own that it would put before
+  //! that packet (SinkSilenceMayStart()), which this delay has not got.
+  void GetDelayHoldingSilence(AEDelayStatus& status);
+  //! Hades: the packet measured with GetDelayHoldingSilence() does not go out now
+  void ReleaseSilence();
+  //! Hades: whether the sink may start a period of its own silence, this much (s), which is
+  //! counted at once (as SinkWrites()); false, and nothing counted, while a placed start holds it
+  bool SinkSilenceMayStart(double ownPending);
+  //! Hades: the sink takes a packet of the engine: a silence that a placed start held is free
+  void SinkTakes();
   void AddStream(unsigned int streamid);
   void RemoveStream(unsigned int streamid);
   void UpdateStream(CActiveAEStream *stream);
@@ -256,6 +267,9 @@ protected:
   double m_sinkPrimes{0.0};
   bool m_sinkStopped{false};
   std::chrono::steady_clock::time_point m_sinkStartedAt{};
+  //! Hades: GetDelayHoldingSilence(), with m_lock held
+  void GetDelayLocked(AEDelayStatus& status);
+  bool m_silenceHeld{false};
   bool m_suspended;
   AEAudioFormat m_sinkFormat;
   bool m_pcmOutput;
