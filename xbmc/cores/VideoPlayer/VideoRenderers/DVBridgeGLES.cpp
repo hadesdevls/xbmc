@@ -3061,8 +3061,13 @@ void CDVBridgeGLES::ConversionNotShown()
   CDVPlaybackInfo::presented.store(0);
 }
 
-bool CDVBridgeGLES::CopyConversion(
-    unsigned int framebuffer, int width, int height, bool limited, const dvbridge_gl_rect* area)
+bool CDVBridgeGLES::CopyConversion(unsigned int framebuffer,
+                                   int width,
+                                   int height,
+                                   bool limited,
+                                   const dvbridge_gl_rect* area,
+                                   int shiftX,
+                                   int shiftY)
 {
   // The picture just reconstructed, or the one before it when this one was not: the engine keeps
   // the last whole one, at its place (Hades: also when the draw of this one failed halfway; none
@@ -3072,10 +3077,12 @@ bool CDVBridgeGLES::CopyConversion(
     return false;
   const unsigned int texture = pl_opengl_unwrap(m_gl->gpu, picture, nullptr, nullptr, nullptr);
   // Hades: within the pixels of the video in this frame, and what of them it does not cover black
+  // (Hades: moved by the shift, where it is given: the right eye of a split window)
   const dvbridge_gl_rect place{m_convertView.dst_x, m_convertView.dst_y, m_convertView.dst_width,
                                m_convertView.dst_height};
-  if (!texture || !dvbridge_gl_copy_area(m_copier, texture, framebuffer, width, height, &place,
-                                         area ? area : &place, true, limited))
+  const dvbridge_gl_rect moved{place.x + shiftX, place.y + shiftY, place.width, place.height};
+  if (!texture || !dvbridge_gl_copy_moved(m_copier, texture, framebuffer, width, height, &place,
+                                          area ? area : &moved, shiftX, shiftY, true, limited))
     return false;
   // the picture is in the frame that goes out next
   CDVPlaybackInfo::presented.store(m_convertInfo);

@@ -142,6 +142,18 @@ bool dvbridge_gl_copy_area(struct dvbridge_gl_copier *copier, unsigned texture,
                           unsigned framebuffer, int width, int height,
                           const struct dvbridge_gl_rect *picture,
                           const struct dvbridge_gl_rect *area, bool flip_y, bool limited);
+/* Hades: as dvbridge_gl_copy_area(), with the picture moved by dx and dy from its place in the
+ * texture, from (in the coordinates of the rectangles: from the top left where flip_y, so dy > 0 is
+ * down): the pixel at (x, y) of the framebuffer takes the texel at (x - dx, y - dy). The picture, moved, is cut to the area as one at its own place is; both
+ * its places must be within the framebuffer. 0, 0: the same copy as dvbridge_gl_copy_area(), the same
+ * values. For the right eye of a window split between the eyes, where the picture was placed in the
+ * left one (Kodi's GUI side by side or top and bottom, as for AR glasses). */
+#define DVBRIDGE_GL_COPY_MOVED 1
+bool dvbridge_gl_copy_moved(struct dvbridge_gl_copier *copier, unsigned texture,
+                           unsigned framebuffer, int width, int height,
+                           const struct dvbridge_gl_rect *from,
+                           const struct dvbridge_gl_rect *area, int dx, int dy, bool flip_y,
+                           bool limited);
 /* Hades: the GL state that a caller goes on drawing with when a picture is reconstructed in the
  * middle of its frame, as it is for output as HDR10: Kodi draws its GUI over the video
  * afterwards, with client-side vertex arrays and the viewport of the window. libplacebo leaves
