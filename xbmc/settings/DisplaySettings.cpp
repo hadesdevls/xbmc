@@ -494,6 +494,9 @@ constexpr std::string_view HADES_RESET[] = {
     // System > Internet access (2.0)
     "network.hadesaddonlookup",
     "network.hadesminimaluseragent",
+    // System > Power saving, and Services > Control (3.0)
+    "powermanagement.hadesasksystem",
+    "services.hadesweb",
     // Media > Pictures
     "pictures.hadesmotionphotos",
 };
@@ -545,6 +548,9 @@ constexpr std::string_view HADES_RESET_KEPT[] = {
     "videoscreen.hadesprofilesedit",
     // (one peak brightness copied to another setting: an action)
     "videoscreen.hadespeakcopy",
+    // (letting in a phone, and those that were let in: actions)
+    "services.hadeswebadd",
+    "services.hadeswebphones",
     // (the settings of LibreELEC are in its own add-on, with its own reset)
 };
 
