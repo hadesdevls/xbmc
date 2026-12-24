@@ -120,8 +120,10 @@ struct CDVEngineSettings
   bool ccmComposer = true;
   //! the pictures that the source transport covers go out so (else all converted)
   bool sourceTransport = true;
-  //! ... and those in YCbCr with the RGBtoLMS of BT.2020 (profiles 7 and 8) in IPT-PQ-c2
-  bool ipt = true;
+  //! ... and in IPT-PQ-c2 with the matrices of a licensed core. (Hades: false, as the setting is
+  //! by default; it was true, so that the settings as they are by default never read as
+  //! "all automatic" in the log.)
+  bool ipt = false;
   bool keepRepeats = true;
   //! the display is sent the trims of the metadata (levels 2 and 8, and 10, the targets of level
   //! 8): a setting of the Dolby Vision group (videoscreen.hadesdvnotrims), not of the engine, that
