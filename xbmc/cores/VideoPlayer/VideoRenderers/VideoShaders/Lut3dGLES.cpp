@@ -9,6 +9,7 @@
 #include "Lut3dGLES.h"
 
 #include "guilib/Shader.h"
+#include "utils/LimitedRange.h"
 #include "utils/StringUtils.h"
 
 using namespace Shaders::GLES;
@@ -200,9 +201,10 @@ void CLut3dGLES::Bind(const Handles& handles) const
   glUniform2fv(handles.in, 1, m_in);
   glUniform4fv(handles.shaper, 1, m_shaper);
   glUniform2fv(handles.out, 1, m_out);
-  // (the limited range of the output as CConvertMatrix::GetYuvMat() makes it: 64 to 940 of 1023)
-  glUniform3f(handles.signal, m_limited ? (940.0f - 64.0f) / 1023.0f : 1.0f, m_limited ? 64.0f / 1023.0f : 0.0f,
-              m_apply && Valid() ? 1.0f : 0.0f);
+  // (the limited range of the output as CConvertMatrix::GetYuvMat() makes it)
+  const KODI::UTILS::LIMITED_RANGE::Range range = m_limited ? KODI::UTILS::LIMITED_RANGE::Of(m_codeBits)
+                                                            : KODI::UTILS::LIMITED_RANGE::Range{1.0f, 0.0f};
+  glUniform3f(handles.signal, range.scale, range.black, m_apply && Valid() ? 1.0f : 0.0f);
   if (handles.curveTable >= 0)
   {
     glActiveTexture(GL_TEXTURE0 + CURVE_UNIT);

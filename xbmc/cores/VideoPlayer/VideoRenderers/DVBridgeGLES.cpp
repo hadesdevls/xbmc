@@ -3415,8 +3415,9 @@ void CDVBridgeGLES::LogConversion() const
               m_convertedFel, m_convertedReshaped, m_convertFailed);
 }
 
-void CDVBridgeGLES::SetConversionTarget(unsigned int framebuffer, bool limited)
+void CDVBridgeGLES::SetConversionTarget(unsigned int framebuffer, bool limited, int codeBits)
 {
+  dvbridge_gl_copier_code_bits(m_copier, codeBits);
   if (!m_renderer)
     return;
   const int levels = dvbridge_gl_copy_levels(framebuffer);

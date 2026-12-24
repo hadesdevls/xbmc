@@ -31,8 +31,8 @@ void main ()
   rgb = m_unicol;
 
 #if defined(KODI_LIMITED_RANGE)
-  rgb.rgb *= (235.0 - 16.0) / 255.0;
-  rgb.rgb += 16.0 / 255.0;
+  rgb.rgb *= KODI_LIMITED_SCALE;
+  rgb.rgb += KODI_LIMITED_BLACK;
 #endif
 
 #if defined(KODI_TRANSFER_PQ)

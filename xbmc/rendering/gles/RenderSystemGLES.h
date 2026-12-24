@@ -161,6 +161,8 @@ protected:
 
   std::map<ShaderMethodGLES, std::unique_ptr<CGLESShader>> m_pShader;
   ShaderMethodGLES m_method = ShaderMethodGLES::SM_DEFAULT;
+  //! Hades: the bits of the codes that the shaders of a limited range are made for, 0: full range
+  int m_limitedCodeBits{0};
 
   GLint      m_viewPort[4];
 };

@@ -103,6 +103,10 @@ public:
   virtual int GetBufferAge() { return 2; }
   //! \brief Bits per color channel of the presented output.
   virtual int GetOutputBitDepth() const { return 8; }
+  //! \brief Hades: bits per color channel of the codes that what is drawn becomes, for the limited
+  //! range that Kodi makes itself (utils/LimitedRange.h): those of the output, or of its link where
+  //! the output has floating-point components.
+  virtual int GetOutputCodeBits() const { return GetOutputBitDepth(); }
   //! \brief The presented output has floating-point components: nothing clamps what is drawn
   //! to it.
   virtual bool HasFloatOutput() const { return false; }

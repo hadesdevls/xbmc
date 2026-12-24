@@ -63,6 +63,7 @@ ImageColorMetadata GetOutputColorMetadata(CWinSystemBase& winSystem)
 
   // Display output is limited-range whenever videoscreen.limitedrange is on.
   color.range = winSystem.UseLimitedColor() ? AVCOL_RANGE_MPEG : AVCOL_RANGE_JPEG;
+  color.rangeBits = winSystem.GetOutputCodeBits();
   return color;
 }
 

@@ -266,6 +266,10 @@ void dvbridge_gl_drain_errors(void);
 struct dvbridge_gl_copier;
 struct dvbridge_gl_copier *dvbridge_gl_copier_create(void);
 void dvbridge_gl_copier_destroy(struct dvbridge_gl_copier *copier);
+/* Hades: the bits of the codes that a floating-point framebuffer becomes, those of its link, for the
+ * limited range of the copies that follow: 8, 10 (without this call) or 12. A fixed-point one has
+ * the codes of its own depth. */
+void dvbridge_gl_copier_code_bits(struct dvbridge_gl_copier *copier, int bits);
 bool dvbridge_gl_copy(struct dvbridge_gl_copier *copier, unsigned texture, unsigned framebuffer,
                      int width, int height, int x, int y, int w, int h, bool flip_y,
                      bool limited);

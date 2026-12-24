@@ -709,8 +709,9 @@ public:
   //! Hades: the framebuffer that CopyConversion() copies the pictures that follow to, and the range
   //! it writes (dvbridge_render_hdr10_store()): before PrepareConversion() or PreparePlain(), after
   //! InitializeConversion(). Into a 10-bit window in full range the picture is kept as its codes. A
-  //! picture that was drawn in the other form is drawn again.
-  void SetConversionTarget(unsigned int framebuffer, bool limited);
+  //! picture that was drawn in the other form is drawn again. codeBits: the bits of the codes that
+  //! a floating-point window becomes (CWinSystemBase::GetOutputCodeBits()), for its limited range.
+  void SetConversionTarget(unsigned int framebuffer, bool limited, int codeBits);
   //! The mapping to the display of the pictures that follow (dvbridge_render_hdr10_mapping()),
   //! after InitializeConversion(). A picture that was drawn with another one is drawn again.
   void SetConversionMapping(const dvbridge_hdr10_mapping& mapping);

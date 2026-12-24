@@ -8,6 +8,8 @@
 
 #include "ConversionMatrix.h"
 
+#include "utils/LimitedRange.h"
+
 #include <stdexcept>
 #include <string>
 
@@ -420,6 +422,12 @@ CConvertMatrix& CConvertMatrix::SetDestinationLimitedRange(bool limited)
   return *this;
 }
 
+CConvertMatrix& CConvertMatrix::SetDestinationBitDepth(int bits)
+{
+  m_dstBits = bits;
+  return *this;
+}
+
 const CMatrix<3>& CConvertMatrix::GenPrimMat()
 {
   if (m_matPrim)
@@ -595,8 +603,9 @@ Matrix4 CConvertMatrix::GetYuvMat()
   float offset = m_contrast * m_black + 0.0f;
   if (m_limitedDst)
   {
-    offset += m_contrast * (64.0f / 1023.0f);
-    scale *= (940.0f - 64.0f) / 1023.0f;
+    const KODI::UTILS::LIMITED_RANGE::Range range = KODI::UTILS::LIMITED_RANGE::Of(m_dstBits);
+    offset += m_contrast * range.black;
+    scale *= range.scale;
   }
 
   Matrix4 dst;

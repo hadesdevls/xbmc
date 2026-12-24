@@ -15,6 +15,7 @@
 #include "ToneMappers.h"
 #include "settings/AdvancedSettings.h"
 #include "utils/GLUtils.h"
+#include "utils/LimitedRange.h"
 #include "utils/log.h"
 #include "windowing/WinSystem.h"
 
@@ -171,6 +172,15 @@ void BaseYUV2RGBGLSLShader::OnCompiledAndLinked()
   VerifyGLState();
 }
 
+int BaseYUV2RGBGLSLShader::CodeBits() const
+{
+  // (a dither with a scale of its own, LinkDither.h, leaves the top bits of the output's codes)
+  if (m_dither && m_ditherTex && m_ditherEnabled && m_ditherQuant <= 0.0f)
+    return static_cast<int>(m_ditherDepth);
+  const auto* winSystem = CServiceBroker::GetWinSystem();
+  return winSystem ? winSystem->GetOutputCodeBits() : 8;
+}
+
 bool BaseYUV2RGBGLSLShader::OnEnabled()
 {
   // set shader attributes once enabled
@@ -192,7 +202,8 @@ bool BaseYUV2RGBGLSLShader::OnEnabled()
   const bool limitedAfter = m_conversionAlone && !m_convertFullRange && m_hRangeAfter >= 0;
   m_convMatrix.SetDestinationContrast(m_contrast)
       .SetDestinationBlack(m_black)
-      .SetDestinationLimitedRange(!m_convertFullRange && !limitedAfter);
+      .SetDestinationLimitedRange(!m_convertFullRange && !limitedAfter)
+      .SetDestinationBitDepth(m_convertFullRange ? 8 : CodeBits());
 
   Matrix4 yuvMat = m_convMatrix.GetYuvMat();
   glUniformMatrix4fv(m_hYuvMat, 1, GL_FALSE, yuvMat.ToRaw());
@@ -214,8 +225,12 @@ bool BaseYUV2RGBGLSLShader::OnEnabled()
     glUniform1f(m_hGammaDstInv, 1 / (m_conversionAlone ? alone : m_convMatrix.GetGammaDst()));
     // ... and the range of the output after it, as CConvertMatrix::GetYuvMat() applies it
     if (m_hRangeAfter >= 0)
-      glUniform2f(m_hRangeAfter, limitedAfter ? (940.0f - 64.0f) / 1023.0f : 1.0f,
-                  limitedAfter ? 64.0f / 1023.0f : 0.0f);
+    {
+      const KODI::UTILS::LIMITED_RANGE::Range range =
+          limitedAfter ? KODI::UTILS::LIMITED_RANGE::Of(CodeBits())
+                       : KODI::UTILS::LIMITED_RANGE::Range{1.0f, 0.0f};
+      glUniform2f(m_hRangeAfter, range.scale, range.black);
+    }
   }
 
   if (m_toneMapping)

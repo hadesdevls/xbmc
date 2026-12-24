@@ -148,6 +148,7 @@ public:
 
   // GUI compositing for HDR
   bool SetGuiCompositing(int colorTransfer) override;
+  int GetOutputCodeBits() const override;
   bool BeginGuiComposite(bool guiWillRender) override;
   void EndGuiComposite() override;
   void CompositeGui() override;
@@ -976,9 +977,9 @@ private:
   //! Hades: a new value whenever the program or the tables of the GUI composite are made: the key
   //! of the composite for the Dolby Vision bridge's GUI cache (CDVBridgeGLES::SetDrawnOver())
   uint64_t m_compositeRevision{1};
-  //! Hades: the composite shader was made with KODI_LIMITED_RANGE (the packer of native Dolby Vision
-  //! output does not composite the GUI itself then)
-  bool m_compositeLimited{false};
+  //! Hades: the composite shader was made with KODI_LIMITED_RANGE for codes of these bits, 0: without
+  //! it (the packer of native Dolby Vision output composites the GUI itself only then)
+  int m_compositeCodeBits{0};
   //! Hades: the packer composited the GUI itself (said once in the log)
   bool m_dvGuiInPlaceSaid{false};
   //! Hades: ... in Dolby Vision Low-Latency (said once in the log)
@@ -1009,9 +1010,10 @@ private:
   //! (videoscreen.hadesguiwhite), within the peak of the display's target in Dolby Vision Low-Latency
   //! (CDVMenus::LowLatencyWhite())
   int GuiWhiteForOutput() const;
-  //! Hades: the composite shader is made with KODI_LIMITED_RANGE: Kodi compresses the range
-  //! (UseLimitedColor()), and native Dolby Vision does not hold the output
-  bool CompositeLimited();
+  //! Hades: the bits of the codes that the composite shader is made for with KODI_LIMITED_RANGE:
+  //! Kodi compresses the range (UseLimitedColor()), and native Dolby Vision does not hold the
+  //! output; else 0
+  int CompositeCodeBits();
   int m_compositeToldPQ{-1};
   int m_compositeToldWhite{-1};
   float m_compositeToldGamma{-1.0f};

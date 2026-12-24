@@ -245,6 +245,8 @@ struct dvbridge_gl_copier {
     /* Hades: the thresholds of the dither into 255 levels (dvbridge_gl_blue_noise()); 0: none, rounded */
     GLuint noise;
     GLint noise_unit, dither;
+    /* Hades: the bits of the codes that a floating-point target becomes (dvbridge_gl_copier_code_bits()) */
+    int code_bits;
 };
 
 void dvbridge_gl_blue_noise(float out[DVBRIDGE_GL_NOISE * DVBRIDGE_GL_NOISE])
@@ -338,7 +340,8 @@ static const char COPY_VERTEX[] =
  * Hades: the limited range is that of the target's depth: 16 to 235 times 2^(n - 8) of 2^n - 1
  * (64 to 940 of 1023 at 10 bits, 16 to 235 of 255 at 8). The range of 10 bits was taken for all,
  * which put the white of an 8-bit target at 234 and its black at 16, the white 1 code low. A
- * 10-bit target, and a floating-point one, get what they always got. */
+ * 10-bit target, and a floating-point one, get what they always got; a floating-point one whose
+ * link has 8 or 12 bits gets the range of those (limited: those bits, else 1). */
 static const char COPY_FRAGMENT[] =
     "#version 300 es\n"
     "precision highp float;\n"
@@ -360,7 +363,10 @@ static const char COPY_FRAGMENT[] =
     "    float step8 = (levels + 1.0) / 256.0;\n"
     "    if (limited != 0 && levels > 0.0 && levels != 1023.0)\n"
     "        c = (c * (219.0 * step8) + 16.0 * step8) / levels;\n"
-    "    else if (limited != 0)\n"
+    "    else if (limited > 1) {\n"
+    "        float unit = float(1 << (limited - 8));\n"
+    "        c = (c * (219.0 * unit) + 16.0 * unit) / (256.0 * unit - 1.0);\n"
+    "    } else if (limited != 0)\n"
     "        c = (c * 876.0 + 64.0) / 1023.0;\n"
     "    if (levels > 0.0) {\n"
     "        float threshold = 0.5;\n"
@@ -370,6 +376,12 @@ static const char COPY_FRAGMENT[] =
     "    }\n"
     "    color = vec4(c, 1.0);\n"
     "}\n";
+
+void dvbridge_gl_copier_code_bits(struct dvbridge_gl_copier *c, int bits)
+{
+    if (c)
+        c->code_bits = bits == 8 || bits == 12 ? bits : 0;
+}
 
 struct dvbridge_gl_copier *dvbridge_gl_copier_create(void)
 {
@@ -518,11 +530,13 @@ static bool rect_within(const struct dvbridge_gl_rect *r, int width, int height)
 
 /* Hades: the value that the copy writes for 0 (COPY_FRAGMENT, with the same levels and range, and
  * the same 1/256 of a step above the level, for a framebuffer that cuts off what it is given) */
-static float copy_black(float levels, bool limited)
+static float copy_black(float levels, int limited)
 {
     float black = 0.0f;
     if (limited && levels > 0.0f && levels != 1023.0f)
         black = 16.0f * ((levels + 1.0f) / 256.0f) / levels;
+    else if (limited > 1)
+        black = (float)(16 << (limited - 8)) / (float)((256 << (limited - 8)) - 1);
     else if (limited)
         black = 64.0f / 1023.0f;
     if (levels > 0.0f)
@@ -628,9 +642,10 @@ bool dvbridge_gl_copy_moved(struct dvbridge_gl_copier *c, unsigned texture, unsi
     glEnable(GL_SCISSOR_TEST);
     glColorMask(GL_TRUE, GL_TRUE, GL_TRUE, GL_TRUE);
     const float levels = (float)held;
+    const int range = !limited ? 0 : held == 0 && c->code_bits ? c->code_bits : 1;
     /* Hades: the bands of the area that the picture does not cover, black */
     if (count) {
-        const float black = copy_black(levels, limited);
+        const float black = copy_black(levels, range);
         glClearColor(black, black, black, 1.0f);
         for (int i = 0; i < count; ++i) {
             glScissor(bands[i].x, flip ? height - bands[i].y - bands[i].height : bands[i].y,
@@ -647,7 +662,7 @@ bool dvbridge_gl_copy_moved(struct dvbridge_gl_copier *c, unsigned texture, unsi
         glUniform1i(c->picture, 0);
         glUniform1i(c->flip_height, flip ? height : 0);
         glUniform1f(c->levels, levels);
-        glUniform1i(c->limited, limited);
+        glUniform1i(c->limited, range);
         /* Hades: the texel of each pixel, from where the picture was moved (from the top left: down
          * is up in a flipped framebuffer, as the picture's rows are read there) */
         glUniform2i(c->shift, dx, dy);

@@ -126,7 +126,7 @@ void main()
       light = bt709_to_bt2020 * light;
     vec3 wide = pow(max(light, vec3(0.0)), vec3(1.0 / 2.4));
 #ifdef KODI_LIMITED_RANGE
-    wide = wide * ((235.0 - 16.0) / 255.0) + (16.0 / 255.0);
+    wide = wide * KODI_LIMITED_SCALE + KODI_LIMITED_BLACK;
 #endif
     gl_FragColor = vec4(wide, gui.a);
     return;
@@ -198,11 +198,10 @@ void main()
 #endif
   }
 
-  // Limited-range encoding at the BO write boundary. Canonical normalized
-  // ratios (bit-depth-agnostic in float space; BO write quantizes to the
-  // active surface bit depth).
+  // Limited-range encoding at the BO write boundary (Hades: with the codes
+  // of the depth of the output, utils/LimitedRange.h).
 #ifdef KODI_LIMITED_RANGE
-  result = result * ((235.0 - 16.0) / 255.0) + (16.0 / 255.0);
+  result = result * KODI_LIMITED_SCALE + KODI_LIMITED_BLACK;
 #endif
 
   // The FBO holds coverage; squaring compensates for PQ/HLG blending and keeps opaque GUI opaque.

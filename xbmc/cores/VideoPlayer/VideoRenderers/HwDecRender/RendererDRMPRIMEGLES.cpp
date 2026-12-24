@@ -21,6 +21,7 @@
 #include "utils/EGLFence.h"
 #include "utils/EGLImage.h"
 #include "utils/GLUtils.h"
+#include "utils/LimitedRange.h"
 #include "utils/log.h"
 #include "windowing/GraphicContext.h"
 #include "windowing/WinSystem.h"
@@ -431,7 +432,10 @@ void CRendererDRMPRIMEGLES::RenderUpdate(
       DrawBlackBars();
     else
     {
-      const float bg = CServiceBroker::GetWinSystem()->UseLimitedColor() ? (16.0f / 0xff) : 0.0f;
+      const auto winSystem = CServiceBroker::GetWinSystem();
+      const float bg = winSystem->UseLimitedColor()
+                           ? KODI::UTILS::LIMITED_RANGE::Of(winSystem->GetOutputCodeBits()).black
+                           : 0.0f;
       glClearColor(bg, bg, bg, 0);
       glClear(GL_COLOR_BUFFER_BIT);
       glClearColor(0, 0, 0, 0);

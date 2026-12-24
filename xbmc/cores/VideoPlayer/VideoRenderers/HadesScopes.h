@@ -30,12 +30,15 @@
  * the signal, and their lines in nits are where that light is.
  */
 
+#include "utils/LimitedRange.h"
+
 #include <algorithm>
 #include <array>
 #include <cmath>
 #include <cstdint>
 #include <cstring>
 #include <string>
+#include <utility>
 #include <vector>
 
 namespace HADES_SCOPES
@@ -105,6 +108,7 @@ struct Signal
   Transfer transfer = Transfer::SDR;
   Primaries primaries = Primaries::BT709;
   bool limited = false; //!< codes 64-940 (black to white); else 0-1023
+  int limitedBits = 10; //!< ... of an output of these bits: 16-235 of 255 at 8 (LimitedRange.h)
   double sdrWhite = 100.0; //!< cd/m2 of SDR white, for its nits
   double sdrGamma = 2.4;
 
@@ -126,6 +130,7 @@ struct Signal
   bool operator==(const Signal& o) const
   {
     return transfer == o.transfer && primaries == o.primaries && limited == o.limited &&
+           limitedBits == o.limitedBits &&
            sdrWhite == o.sdrWhite && sdrGamma == o.sdrGamma;
   }
   bool operator!=(const Signal& o) const { return !(*this == o); }
@@ -181,16 +186,28 @@ inline double SceneToHlg(double e)
   return e <= 1.0 / 12.0 ? std::sqrt(3.0 * e) : HLG_A * std::log(12.0 * e - HLG_B) + HLG_C;
 }
 
+//! Black of a limited range, and from there to white, in codes of 0-1023 (64 and 876 at 10 bits)
+inline std::pair<double, double> LimitedCodes(const Signal& s)
+{
+  const int step = 1 << (KODI::UTILS::LIMITED_RANGE::CodeBits(s.limitedBits) - 8);
+  const double top = 256.0 * step - 1.0;
+  return {16.0 * step * 1023.0 / top, 219.0 * step * 1023.0 / top};
+}
+
 //! The value of a code in the signal, 0 at black and 1 at white (beyond them outside 0-1)
 inline double NormOfCode(const Signal& s, double code)
 {
-  return s.limited ? (code - 64.0) / 876.0 : code / 1023.0;
+  if (!s.limited)
+    return code / 1023.0;
+  const auto [black, span] = LimitedCodes(s);
+  return (code - black) / span;
 }
 
 //! The code of a value, rounded and kept to 0-1023
 inline int CodeOfNorm(const Signal& s, double v)
 {
-  const double code = s.limited ? 64.0 + 876.0 * v : 1023.0 * v;
+  const auto [black, span] = s.limited ? LimitedCodes(s) : std::pair{0.0, 1023.0};
+  const double code = black + span * v;
   return static_cast<int>(std::clamp(std::floor(code + 0.5), 0.0, 1023.0));
 }
 

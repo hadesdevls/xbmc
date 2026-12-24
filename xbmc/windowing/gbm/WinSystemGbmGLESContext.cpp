@@ -105,6 +105,7 @@ extern "C"
 #include "utils/HDR10PlusVsif.h"
 #include "utils/HDRUtils.h"
 #include "utils/HadesPlayerInfo.h"
+#include "utils/LimitedRange.h"
 #include "utils/PlayerInfoPicture.h"
 #include "utils/MemUtils.h"
 #include "utils/SdrWide.h"
@@ -3141,12 +3142,9 @@ bool CWinSystemGbmGLESContext::SetGuiCompositing(int colorTransfer)
     if (!m_compositeShader)
     {
       std::string defines;
-      m_compositeLimited = false;
-      if (CompositeLimited())
-      {
-        defines += "#define KODI_LIMITED_RANGE 1\n";
-        m_compositeLimited = true;
-      }
+      m_compositeCodeBits = CompositeCodeBits();
+      if (m_compositeCodeBits)
+        defines += KODI::UTILS::LIMITED_RANGE::Defines(m_compositeCodeBits);
       m_compositeShader = std::make_unique<CGuiCompositeShaderGLES>(defines);
       ++m_compositeRevision;
       if (!m_compositeShader->CompileAndLink())
@@ -3210,13 +3208,24 @@ bool CWinSystemGbmGLESContext::SetGuiCompositing(int colorTransfer)
   return m_guiCompositing;
 }
 
-bool CWinSystemGbmGLESContext::CompositeLimited()
+int CWinSystemGbmGLESContext::CompositeCodeBits()
 {
-  return UseLimitedColor()
 #ifdef HAVE_DVBRIDGE
-         && !m_outputHandover.HoldsOutput()
+  if (m_outputHandover.HoldsOutput())
+    return 0;
 #endif
-      ;
+  return UseLimitedColor() ? GetOutputCodeBits() : 0;
+}
+
+int CWinSystemGbmGLESContext::GetOutputCodeBits() const
+{
+  const int bits = GetOutputBitDepth();
+#ifdef HAVE_DVBRIDGE
+  // (half floats go out at the depth of the link: the one that nvidia-drm said with HDR on)
+  if (const int link = static_cast<int>(m_outNvidiaBpc.load()); link && HasFloatOutput())
+    return link;
+#endif
+  return KODI::UTILS::LIMITED_RANGE::CodeBits(bits);
 }
 
 KODI::UTILS::SDRWIDE::Facts CWinSystemGbmGLESContext::SdrWideFacts(bool mapped, int container) const
@@ -3419,8 +3428,9 @@ bool CWinSystemGbmGLESContext::BeginGuiComposite(bool guiWillRender)
   // Hades: the range is a define of the composite shader (KODI_LIMITED_RANGE), set when the shader
   // is made: made again where who compresses the range changed since (the colour range, once the
   // kernel has it: CRgbRange; native Dolby Vision that holds the output or gives it back), as
-  // Kodi's b4fd1ce does. A skipped GUI walk would leave the GUI plane in the old range.
-  if (m_compositeShader && m_compositeLimited != CompositeLimited())
+  // Kodi's b4fd1ce does, or the depth of its codes. A skipped GUI walk would leave the GUI plane in
+  // the old range.
+  if (m_compositeShader && m_compositeCodeBits != CompositeCodeBits())
   {
     m_compositeShader.reset();
     if (!SetGuiCompositing(m_compositeTransfer))
@@ -3657,7 +3667,7 @@ void CWinSystemGbmGLESContext::EndGuiComposite()
   // GUI and video playback.
   // (Hades: in limited range, the black of that range on a single plane, for PQ, HLG and SDR of
   // BT.2020 alike: KODI::RENDERING::GLES::GuiCompositeClearBlack())
-  const float black = KODI::RENDERING::GLES::GuiCompositeClearBlack(m_compositeLimited, isD2P);
+  const float black = KODI::RENDERING::GLES::GuiCompositeClearBlack(m_compositeCodeBits, isD2P);
   // (Hades: the whole buffer: in a 3D output the passes of the eyes leave the viewport and the
   // scissor box of the left eye's place, and the right eye kept what the buffer had where its video
   // draws nothing, its black bars: CWholeBuffer)
@@ -6748,7 +6758,8 @@ int CWinSystemGbmGLESContext::RenderDVConversion(const CDVBridgeGLES::Layer& lay
   // mapped to the display as the output was told when the renderer was configured
   m_dvConvertBridge->SetConversionMapping(m_dvConvertMapping);
   // Hades: kept in the form that the copy into the window needs (dvbridge_render_hdr10_store())
-  m_dvConvertBridge->SetConversionTarget(KODI::RENDERING::OutputFramebuffer(), UseLimitedColor());
+  m_dvConvertBridge->SetConversionTarget(KODI::RENDERING::OutputFramebuffer(), UseLimitedColor(),
+                                         GetOutputCodeBits());
   // Hades: with the upscaler of the video, or none (BridgeUpscaler(): one that cannot be loaded is turned
   // off, and the picture is drawn without it; and none is left on the bridge from a video before). The
   // upscaler goes first where the GPU cannot keep up, never the fidelity of the picture: while it draws,
@@ -7083,7 +7094,8 @@ int CWinSystemGbmGLESContext::RenderPlainMapping(const CDVBridgeGLES::Layer& lay
   if (!ConversionBridge(false))
     return -1;
   m_dvConvertBridge->SetConversionMapping(m_dvConvertMapping);
-  m_dvConvertBridge->SetConversionTarget(KODI::RENDERING::OutputFramebuffer(), UseLimitedColor());
+  m_dvConvertBridge->SetConversionTarget(KODI::RENDERING::OutputFramebuffer(), UseLimitedColor(),
+                                         GetOutputCodeBits());
   // Hades: adapted to the display (an HDR10 target): what it costs, in the line of every 10 s
   const bool adapted = m_dvConvertMapping.enabled &&
                        m_dvConvertMapping.target == DVBRIDGE_HDR10_TARGET_HDR10;
@@ -7486,7 +7498,8 @@ int CWinSystemGbmGLESContext::RenderUpscaled(const CDVBridgeGLES::Layer& layer,
   if (!ConversionBridge(false))
     return -1;
   m_dvConvertBridge->SetConversionMapping(dvbridge_hdr10_mapping{});
-  m_dvConvertBridge->SetConversionTarget(KODI::RENDERING::OutputFramebuffer(), UseLimitedColor());
+  m_dvConvertBridge->SetConversionTarget(KODI::RENDERING::OutputFramebuffer(), UseLimitedColor(),
+                                         GetOutputCodeBits());
   if (!BridgeUpscaler())
     return -1;
   Hdr10AdaptTimerCollect();
@@ -10483,7 +10496,7 @@ bool CWinSystemGbmGLESContext::RenderDVBridge(const CDVBridgeGLES::Layer& layer,
   float guiInPlace = 0.0f;
   float guiInPlaceStandard = 0.0f;
   if (!overlayFree && !captured && drawnTiles && m_guiFbo.IsValid() && m_compositeShader &&
-      m_compositeShader->IsPQ() && !m_compositeLimited &&
+      m_compositeShader->IsPQ() && !m_compositeCodeBits &&
       (!drawnSettings || drawnSettings->GetAdvancedSettings()->m_videoDVGuiInPlace))
   {
     // (the source transport reads the GUI in place only in the frames presented a frame ahead,

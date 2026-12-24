@@ -77,10 +77,13 @@ public:
   float m_curve[4]{1.0f, 1.0f, 1.0f, 1.0f};
 
   /*!
-   * \brief The range of the picture's signal (limited: 64 to 940 of 1023, as CConvertMatrix makes it) and whether the
+   * \brief The range of the picture's signal (limited: as CConvertMatrix makes it, SetCodeBits()) and whether the
    *        LUT is applied to the pictures drawn from now on (not to one drawn elsewhere than into the window)
    */
   void SetSignal(bool limited, bool apply);
+  //! The bits of the codes that a limited signal is made for (utils/LimitedRange.h): those of the shader that makes the
+  //! picture (BaseYUV2RGBGLSLShader::CodeBits()), also where a second pass applies the LUT
+  void SetCodeBits(int bits) { m_codeBits = bits; }
   bool Applied() const { return m_apply; }
 
   //! Puts the shader files of the LUT into a pixel shader: its functions before main(), its call before marker (the
@@ -112,6 +115,7 @@ private:
   size_t m_bytes{0};
   bool m_ready{false};
   bool m_limited{false};
+  int m_codeBits{10};
   bool m_apply{true};
 };
 

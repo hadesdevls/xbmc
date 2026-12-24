@@ -486,6 +486,7 @@ Signal OutputSignal(CWinSystemBase& ws, double& limitNits)
   Signal s;
   s.primaries = color.primaries == AVCOL_PRI_BT2020 ? Primaries::BT2020 : Primaries::BT709;
   s.limited = color.range == AVCOL_RANGE_MPEG;
+  s.limitedBits = color.rangeBits;
   s.transfer = color.transfer == AVCOL_TRC_SMPTE2084      ? Transfer::PQ
                : color.transfer == AVCOL_TRC_ARIB_STD_B67 ? Transfer::HLG
                                                           : Transfer::SDR;

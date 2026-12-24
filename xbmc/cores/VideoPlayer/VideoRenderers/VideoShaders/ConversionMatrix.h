@@ -207,6 +207,11 @@ public:
   CConvertMatrix& SetDestinationLimitedRange(bool limited);
 
   /**
+   * @brief Hades: set the bits of the codes of the destination, for its limited range.
+   */
+  CConvertMatrix& SetDestinationBitDepth(int bits);
+
+  /**
    * @brief Get the YUV Matrix for the YUV to RGB conversion.
    */
   Matrix4 GetYuvMat();
@@ -245,6 +250,7 @@ private:
   AVColorPrimaries m_colPrimariesDst = AVCOL_PRI_BT709;
   float m_gammaDst = 2.2f;
   bool m_limitedDst = false;
+  int m_dstBits = 10;
   int m_srcBits = 8;
   int m_srcTextureBits = 8;
   Packing m_packing{Packing::DEFAULT};

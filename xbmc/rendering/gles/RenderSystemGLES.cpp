@@ -19,6 +19,7 @@
 #include "settings/SettingsComponent.h"
 #include "utils/FileUtils.h"
 #include "utils/GLUtils.h"
+#include "utils/LimitedRange.h"
 #include "utils/MathUtils.h"
 #include "utils/SystemInfo.h"
 #include "utils/TimeUtils.h"
@@ -182,8 +183,10 @@ bool CRenderSystemGLES::BeginRender()
   const bool useLimited = CServiceBroker::GetWinSystem()->UseLimitedColor() &&
                           !CServiceBroker::GetWinSystem()->IsGuiComposite();
   const bool usePQ = CServiceBroker::GetWinSystem()->GetGfxContext().IsTransferPQ();
+  // (Hades: limited range has other codes at another depth of the output)
+  const int codeBits = useLimited ? CServiceBroker::GetWinSystem()->GetOutputCodeBits() : 0;
 
-  if (m_limitedColorRange != useLimited || m_transferPQ != usePQ)
+  if (m_limitedColorRange != useLimited || m_limitedCodeBits != codeBits || m_transferPQ != usePQ)
   {
     ReleaseShaders();
 
@@ -451,10 +454,10 @@ void CRenderSystemGLES::InitialiseShaders()
   std::string defines;
   m_limitedColorRange = CServiceBroker::GetWinSystem()->UseLimitedColor() &&
                         !CServiceBroker::GetWinSystem()->IsGuiComposite();
+  m_limitedCodeBits =
+      m_limitedColorRange ? CServiceBroker::GetWinSystem()->GetOutputCodeBits() : 0;
   if (m_limitedColorRange)
-  {
-    defines += "#define KODI_LIMITED_RANGE 1\n";
-  }
+    defines += KODI::UTILS::LIMITED_RANGE::Defines(m_limitedCodeBits);
 
   if (m_transferPQ)
   {

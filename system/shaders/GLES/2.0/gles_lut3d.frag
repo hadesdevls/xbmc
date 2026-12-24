@@ -21,7 +21,7 @@ uniform highp vec2 m_lut3dIn;
 uniform highp vec4 m_lut3dShaper;
 // the output range of the LUT back to full: scale, offset
 uniform highp vec2 m_lut3dOut;
-// the range of the picture's signal (full: 1, 0; limited: 876 / 1023, 64 / 1023), and whether the LUT is applied
+// the range of the picture's signal (full: 1, 0; limited: utils/LimitedRange.h), and whether the LUT is applied
 // (0: a picture drawn elsewhere than into the window)
 uniform highp vec3 m_lut3dSignal;
 

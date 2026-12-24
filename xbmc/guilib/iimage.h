@@ -18,6 +18,8 @@ struct ImageColorMetadata
   int primaries = -1;
   int transfer = -1;
   int range = -1;
+  //! Hades: the bits of the codes of a limited range (utils/LimitedRange.h)
+  int rangeBits = 8;
   //! Hades: the mastering display (the PNG mDCV chunk): the chromaticities x and y of red, green
   //! and blue, and of the white point, and its highest and lowest luminance in cd/m2; used only
   //! where hasMastering (guilib/ImageHdrMetadata.h)

@@ -44,6 +44,9 @@ class BaseYUV2RGBGLSLShader : public CGLSLShaderProgram
     void SetBlack(float black) { m_black = black; }
     void SetContrast(float contrast) { m_contrast = contrast; }
     void SetConvertFullColorRange(bool convertFullRange) { m_convertFullRange = convertFullRange; }
+    //! Hades: the bits of the codes that this shader's picture is made for, for its limited range:
+    //! those that its dither leaves, else those of the output
+    int CodeBits() const;
     //! (Hades, 2.0: ditherQuant, where not 0, quantises in place of (1 << ditherDepth) - 1: the
     //! codes of 8 bits in the scale of a pipe that drops bits, windowing/gbm/LinkDither.h)
     void SetDitherUniforms(bool enabled,

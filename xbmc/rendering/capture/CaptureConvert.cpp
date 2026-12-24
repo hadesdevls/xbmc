@@ -10,6 +10,7 @@
 
 #include "rendering/capture/CapturePixels.h"
 #include "rendering/capture/CaptureTypes.h"
+#include "utils/LimitedRange.h"
 #include "utils/log.h"
 
 #include <algorithm>
@@ -102,9 +103,12 @@ bool ExpandRange(const CaptureResult& result, const uint8_t* src0, std::vector<u
   sws_scale(context, src, srcStride, 0, static_cast<int>(result.height), dst, dstStride);
   sws_freeContext(context);
 
-  // 16..235 scaled by 257 to 16-bit -> full 0..65535, alpha left alone
-  constexpr int64_t lo = 16 * 257;
-  constexpr int64_t hi = 235 * 257;
+  // black..white of the limited range, scaled to 16-bit -> full 0..65535, alpha left alone
+  // (Hades: at the depth of the output: 16 * 257 and 235 * 257 at 8 bits)
+  const KODI::UTILS::LIMITED_RANGE::Range range =
+      KODI::UTILS::LIMITED_RANGE::Of(result.color.rangeBits);
+  const int64_t lo = std::lround(range.black * 65535.0f);
+  const int64_t hi = std::lround((range.black + range.scale) * 65535.0f);
   uint16_t* samples = reinterpret_cast<uint16_t*>(out.data());
   const size_t count = out.size() / 2;
   for (size_t i = 0; i < count; i++)

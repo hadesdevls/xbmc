@@ -3686,6 +3686,9 @@ void CLinuxRendererGLES::RenderSinglePass(int index, int field)
   }
 
   pYUVShader->SetMatrices(glMatrixProject.Get(), glMatrixModview.Get());
+#ifdef HAVE_DVBRIDGE
+  m_lut3d.SetCodeBits(pYUVShader->CodeBits());
+#endif
   pYUVShader->Enable();
 
   GLubyte idx[4] = {0, 1, 3, 2}; // determines order of triangle strip
@@ -3908,6 +3911,9 @@ void CLinuxRendererGLES::RenderToFBO(int index, int field)
   glMatrixProject.Load();
 
   pYUVShader->SetMatrices(glMatrixProject.Get(), glMatrixModview.Get());
+#ifdef HAVE_DVBRIDGE
+  m_lut3d.SetCodeBits(pYUVShader->CodeBits());
+#endif
 
   CRect viewport;
   m_renderSystem->GetViewPort(viewport);
