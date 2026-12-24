@@ -644,11 +644,21 @@ public:
     m_lastAttenuation.reset();
     m_frames = 0;
     m_rewritten = 0;
+    m_last = {};
   }
 
   //! The demuxer's profile says Atmos (E-AC-3 + Dolby Atmos)
   void SetAtmos(bool atmos) { m_atmos = atmos; }
   bool Atmos() const { return m_atmos; }
+
+  //! What the last frame was sent with in place of the stream's own, in its unit (AC-3/E-AC-3
+  //! dialogue level -31 dBFS, DTS gain 0 dB); nothing if it went as it came
+  std::optional<int> Sent() const
+  {
+    if (!m_last.changed)
+      return {};
+    return m_last.codec == Codec::DTS ? 0 : -31;
+  }
 
   //! A frame as the passthrough codec has it; returns a line for the log when there is something
   //! new to say
@@ -665,6 +675,7 @@ public:
       r = m_rewriter.Rewrite(data, size);
     if (r.changed)
       ++m_rewritten;
+    m_last = r;
     return Say(r);
   }
 
@@ -712,6 +723,7 @@ private:
   std::optional<int> m_lastAttenuation;
   unsigned int m_frames = 0;
   unsigned int m_rewritten = 0;
+  SResult m_last;
 };
 
 } // namespace KODI::AE::DIALNORM

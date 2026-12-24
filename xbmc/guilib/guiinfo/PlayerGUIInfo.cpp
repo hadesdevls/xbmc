@@ -18,6 +18,7 @@
 #include "application/ApplicationPlayer.h"
 #include "application/ApplicationVolumeHandling.h"
 #include "cores/AudioEngine/Utils/AEUtil.h"
+#include "cores/AudioEngine/Utils/AudioPresentation.h"
 #include "cores/DataCacheCore.h"
 #include "cores/EdlEdit.h"
 #include "guilib/GUIComponent.h"
@@ -433,10 +434,34 @@ bool CPlayerGUIInfo::GetLabel(std::string& value,
       value = presentation.objects ? std::to_string(presentation.dynamicObjects) : "";
       return true;
     }
+    // the dialogue normalisation, with its name and unit by format (AudioPresentation.h: Dialnorm)
     case PLAYER_PROCESS_AUDIO_DIALNORM:
+    case PLAYER_PROCESS_AUDIO_DIALOGUE_LEVEL:
+    case PLAYER_PROCESS_AUDIO_DIALNORM_GAIN:
+    case PLAYER_PROCESS_AUDIO_DIALNORM_SENT:
     {
+      using KODI::AE::PRESENTATION::Dialnorm;
       const auto presentation = CServiceBroker::GetDataCacheCore().GetAudioPresentation();
-      value = presentation.dialnorm ? std::to_string(*presentation.dialnorm) + " dB" : "";
+      std::optional<Dialnorm> dialnorm;
+      if (presentation.dialogueLevel)
+        dialnorm = Dialnorm{Dialnorm::Kind::LEVEL, *presentation.dialogueLevel};
+      else if (presentation.dialnormGain)
+        dialnorm = Dialnorm{Dialnorm::Kind::GAIN, *presentation.dialnormGain};
+      value.clear();
+      if (!dialnorm)
+        return true;
+      const auto id = static_cast<uint32_t>(info.GetInfo());
+      const bool level = dialnorm->kind == Dialnorm::Kind::LEVEL;
+      if (id == PLAYER_PROCESS_AUDIO_DIALNORM ||
+          (id == PLAYER_PROCESS_AUDIO_DIALOGUE_LEVEL && level) ||
+          (id == PLAYER_PROCESS_AUDIO_DIALNORM_GAIN && !level))
+        value = dialnorm->Text();
+      else if (id == PLAYER_PROCESS_AUDIO_DIALNORM_SENT)
+      {
+        const auto sent = CServiceBroker::GetDataCacheCore().GetAudioDialnormSent();
+        if (sent && *sent != dialnorm->value)
+          value = dialnorm->Text(*sent);
+      }
       return true;
     }
     case PLAYER_PROCESS_AUDIOSAMPLERATE:

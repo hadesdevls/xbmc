@@ -43,6 +43,7 @@ private:
   unsigned int PackTrueHD();
   void Dialnorm();
   void DialnormSummary();
+  void PublishDialnormSent(std::optional<int> sent);
   CAEStreamParser m_parser;
   uint8_t* m_buffer = nullptr;
   unsigned int m_bufferSize = 0;
@@ -66,4 +67,5 @@ private:
   // every frame so that a change applies at once; what was done is in the log
   KODI::AE::DIALNORM::CStream m_dialnorm;
   std::optional<bool> m_dialnormOn;
+  std::optional<int> m_dialnormSent; //!< what the player information was told is sent
 };
