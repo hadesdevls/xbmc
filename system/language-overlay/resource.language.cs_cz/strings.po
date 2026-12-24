@@ -319,6 +319,30 @@ msgctxt "#66124"
 msgid "Enhancement layer briefly missing"
 msgstr "Na okamžik chyběla vylepšující vrstva"
 
+msgctxt "#66128"
+msgid "Line over the video"
+msgstr "Řádek přes video"
+
+msgctxt "#66129"
+msgid "While a video plays, a line in the corner you choose says what you are watching: format, sound, bitrate and pictures lost. It is not shown over menus. Off by default."
+msgstr "Během videa řádek ve zvoleném rohu říká, co sledujete: formát, zvuk, datový tok a ztracené snímky. Nezobrazuje se přes nabídky. Ve výchozím stavu vypnuto."
+
+msgctxt "#66130"
+msgid "Top left"
+msgstr "Vlevo nahoře"
+
+msgctxt "#66131"
+msgid "Top right"
+msgstr "Vpravo nahoře"
+
+msgctxt "#66132"
+msgid "Bottom left"
+msgstr "Vlevo dole"
+
+msgctxt "#66133"
+msgid "Bottom right"
+msgstr "Vpravo dole"
+
 msgctxt "#66135"
 msgid "Share this playback"
 msgstr "Sdílet toto přehrávání"
@@ -330,3 +354,7 @@ msgstr "Uloženo do {0:s}"
 msgctxt "#66142"
 msgid "Saved. What does not change at once applies from the next video"
 msgstr "Uloženo. Co se nezmění hned, platí od dalšího videa"
+
+msgctxt "#66144"
+msgid "{0:d} lost"
+msgstr "{0:d} ztraceno"

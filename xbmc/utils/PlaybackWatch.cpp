@@ -256,3 +256,13 @@ std::string CPlaybackWatch::OriginInEnglish() const
          : m_origin == Origin::INTERNET ? "internet"
                                         : "";
 }
+
+std::optional<double> CPlaybackWatch::Mbits() const
+{
+  // (a cache that is full takes what is played: what arrives says nothing then of a file at hand)
+  if (const auto rate = m_meter.Arriving(); rate && m_origin != Origin::DEVICE)
+    return *rate * 8.0 / 1e6;
+  if (const int rate = CServiceBroker::GetDataCacheCore().GetVideoLiveBitRate(); rate > 0)
+    return rate / 1e6;
+  return std::nullopt;
+}

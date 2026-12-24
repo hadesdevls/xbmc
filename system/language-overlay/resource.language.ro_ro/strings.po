@@ -1491,6 +1491,30 @@ msgctxt "#66124"
 msgid "Enhancement layer briefly missing"
 msgstr "Stratul de îmbunătățire a lipsit o clipă"
 
+msgctxt "#66128"
+msgid "Line over the video"
+msgstr "Linie peste videoclip"
+
+msgctxt "#66129"
+msgid "While a video plays, a line in the corner you choose says what you are watching: format, sound, bitrate and pictures lost. It is not shown over menus. Off by default."
+msgstr "În timpul unui videoclip, o linie în colțul ales spune ce urmăriți: format, sunet, rată de biți și imagini pierdute. Nu apare peste meniuri. Dezactivată implicit."
+
+msgctxt "#66130"
+msgid "Top left"
+msgstr "Stânga sus"
+
+msgctxt "#66131"
+msgid "Top right"
+msgstr "Dreapta sus"
+
+msgctxt "#66132"
+msgid "Bottom left"
+msgstr "Stânga jos"
+
+msgctxt "#66133"
+msgid "Bottom right"
+msgstr "Dreapta jos"
+
 msgctxt "#66135"
 msgid "Share this playback"
 msgstr "Partajează această redare"
@@ -1502,3 +1526,7 @@ msgstr "Salvat în {0:s}"
 msgctxt "#66142"
 msgid "Saved. What does not change at once applies from the next video"
 msgstr "Salvat. Ce nu se schimbă imediat se aplică de la următorul videoclip"
+
+msgctxt "#66144"
+msgid "{0:d} lost"
+msgstr "{0:d} pierdute"

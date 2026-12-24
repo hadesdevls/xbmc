@@ -7455,6 +7455,30 @@ msgctxt "#66124"
 msgid "Enhancement layer briefly missing"
 msgstr "Is-saff ta' titjib nieqes għal mument"
 
+msgctxt "#66128"
+msgid "Line over the video"
+msgstr "Linja fuq il-vidjow"
+
+msgctxt "#66129"
+msgid "While a video plays, a line in the corner you choose says what you are watching: format, sound, bitrate and pictures lost. It is not shown over menus. Off by default."
+msgstr "Waqt vidjow, linja fir-rokna li tagħżel tgħid x'qed tara: format, ħoss, rata tal-bits u stampi mitlufa. Ma tidhirx fuq il-menus. Mitfija b'mod awtomatiku."
+
+msgctxt "#66130"
+msgid "Top left"
+msgstr "Fuq xellug"
+
+msgctxt "#66131"
+msgid "Top right"
+msgstr "Fuq lemin"
+
+msgctxt "#66132"
+msgid "Bottom left"
+msgstr "Isfel xellug"
+
+msgctxt "#66133"
+msgid "Bottom right"
+msgstr "Isfel lemin"
+
 msgctxt "#66135"
 msgid "Share this playback"
 msgstr "Aqsam dan id-daqq"
@@ -7466,3 +7490,7 @@ msgstr "Salvat fi {0:s}"
 msgctxt "#66142"
 msgid "Saved. What does not change at once applies from the next video"
 msgstr "Salvat. Dak li ma jinbidilx mill-ewwel japplika mill-vidjow li jmiss"
+
+msgctxt "#66144"
+msgid "{0:d} lost"
+msgstr "{0:d} mitlufa"

@@ -2975,6 +2975,30 @@ msgctxt "#66124"
 msgid "Enhancement layer briefly missing"
 msgstr "Forbedringslaget manglet et øyeblikk"
 
+msgctxt "#66128"
+msgid "Line over the video"
+msgstr "Linje over videoen"
+
+msgctxt "#66129"
+msgid "While a video plays, a line in the corner you choose says what you are watching: format, sound, bitrate and pictures lost. It is not shown over menus. Off by default."
+msgstr "Mens en video spilles, sier en linje i hjørnet du velger hva du ser på: format, lyd, bithastighet og tapte bilder. Den vises ikke over menyer. Av som standard."
+
+msgctxt "#66130"
+msgid "Top left"
+msgstr "Øverst til venstre"
+
+msgctxt "#66131"
+msgid "Top right"
+msgstr "Øverst til høyre"
+
+msgctxt "#66132"
+msgid "Bottom left"
+msgstr "Nederst til venstre"
+
+msgctxt "#66133"
+msgid "Bottom right"
+msgstr "Nederst til høyre"
+
 msgctxt "#66135"
 msgid "Share this playback"
 msgstr "Del denne avspillingen"
@@ -2986,3 +3010,7 @@ msgstr "Lagret i {0:s}"
 msgctxt "#66142"
 msgid "Saved. What does not change at once applies from the next video"
 msgstr "Lagret. Det som ikke endres med en gang, gjelder fra neste video"
+
+msgctxt "#66144"
+msgid "{0:d} lost"
+msgstr "{0:d} tapt"

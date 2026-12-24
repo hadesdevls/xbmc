@@ -2807,6 +2807,30 @@ msgctxt "#66124"
 msgid "Enhancement layer briefly missing"
 msgstr "拡張レイヤーが一瞬欠けた"
 
+msgctxt "#66128"
+msgid "Line over the video"
+msgstr "動画の上の情報行"
+
+msgctxt "#66129"
+msgid "While a video plays, a line in the corner you choose says what you are watching: format, sound, bitrate and pictures lost. It is not shown over menus. Off by default."
+msgstr "動画の再生中、選んだ隅の 1 行に、見ている内容（形式、音声、ビットレート、失われた画像）を表示します。メニューの上には表示しません。初期設定はオフです。"
+
+msgctxt "#66130"
+msgid "Top left"
+msgstr "左上"
+
+msgctxt "#66131"
+msgid "Top right"
+msgstr "右上"
+
+msgctxt "#66132"
+msgid "Bottom left"
+msgstr "左下"
+
+msgctxt "#66133"
+msgid "Bottom right"
+msgstr "右下"
+
 msgctxt "#66135"
 msgid "Share this playback"
 msgstr "この再生を共有"
@@ -2818,3 +2842,7 @@ msgstr "{0:s} に保存しました"
 msgctxt "#66142"
 msgid "Saved. What does not change at once applies from the next video"
 msgstr "保存しました。すぐに変わらないものは次の動画から有効になります"
+
+msgctxt "#66144"
+msgid "{0:d} lost"
+msgstr "{0:d} 欠落"

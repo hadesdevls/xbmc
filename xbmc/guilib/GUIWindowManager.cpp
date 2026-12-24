@@ -132,6 +132,7 @@ void DiscardPayload(KODI::MESSAGING::ThreadMessage& msg)
 #ifdef HAVE_DVBRIDGE
 #include "dialogs/GUIDialogHadesBadges.h"
 #include "dialogs/GUIDialogHadesCompare.h"
+#include "dialogs/GUIDialogHadesMiniInfo.h"
 #include "dialogs/GUIDialogHadesScopes.h"
 #endif
 #include "dialogs/GUIDialogPlayerProcessInfo.h"
@@ -311,6 +312,7 @@ void CGUIWindowManager::CreateWindows()
   Add(new CGUIDialogHadesScopes);
   Add(new CGUIDialogHadesBadges);
   Add(new CGUIDialogHadesCompare);
+  Add(new CGUIDialogHadesMiniInfo);
 #endif
   Add(new CGUIDialogSlider);
   Add(new CGUIDialogMusicOSD);
@@ -462,6 +464,7 @@ bool CGUIWindowManager::DestroyWindows()
     DestroyWindow(WINDOW_DIALOG_HADES_SCOPES);
     DestroyWindow(WINDOW_DIALOG_HADES_BADGES);
     DestroyWindow(WINDOW_DIALOG_HADES_COMPARE);
+    DestroyWindow(WINDOW_DIALOG_HADES_MINI_INFO);
 #endif
     DestroyWindow(WINDOW_DIALOG_MUSIC_OSD);
     DestroyWindow(WINDOW_DIALOG_VIS_PRESET_LIST);

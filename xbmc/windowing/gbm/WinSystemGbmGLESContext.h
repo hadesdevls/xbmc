@@ -20,6 +20,7 @@
 #include "utils/PlaybackSummary.h"
 #include "utils/PlayerInfoPublishing.h"
 #include "utils/SdrWide.h"
+#include "utils/StartBadges.h"
 #include "utils/Stereo3DVideo.h"
 
 #include <array>
@@ -1032,6 +1033,13 @@ private:
   //! Hades: what CPlaybackWatch looks at, twice a second (info: what was just published)
   void WatchPlayback(const std::map<std::string, std::string>& info,
                      std::chrono::steady_clock::time_point now);
+  //! Hades: the line of the player information over the video (CGUIDialogHadesMiniInfo): its words,
+  //! and the part of the screen that is picture
+  void UpdateMiniInfo(unsigned int video,
+                      bool ready,
+                      const KODI::UTILS::START_BADGES::Badges& badges,
+                      std::chrono::steady_clock::time_point now);
+  void MiniInfoArea();
   std::string m_playStatePublished; //!< hades.play.state as published
   std::string m_playIdPublished; //!< hades.play.id as published
   //! What the display is sent (hades.out.hdrtype), "sdr" on a connector that cannot send HDR

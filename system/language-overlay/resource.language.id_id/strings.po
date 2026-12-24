@@ -1139,6 +1139,30 @@ msgctxt "#66124"
 msgid "Enhancement layer briefly missing"
 msgstr "Lapisan peningkatan sempat hilang"
 
+msgctxt "#66128"
+msgid "Line over the video"
+msgstr "Baris di atas video"
+
+msgctxt "#66129"
+msgid "While a video plays, a line in the corner you choose says what you are watching: format, sound, bitrate and pictures lost. It is not shown over menus. Off by default."
+msgstr "Selama video diputar, sebuah baris di sudut pilihan Anda memberi tahu apa yang Anda tonton: format, suara, laju bit, dan gambar yang hilang. Tidak tampil di atas menu. Mati secara bawaan."
+
+msgctxt "#66130"
+msgid "Top left"
+msgstr "Kiri atas"
+
+msgctxt "#66131"
+msgid "Top right"
+msgstr "Kanan atas"
+
+msgctxt "#66132"
+msgid "Bottom left"
+msgstr "Kiri bawah"
+
+msgctxt "#66133"
+msgid "Bottom right"
+msgstr "Kanan bawah"
+
 msgctxt "#66135"
 msgid "Share this playback"
 msgstr "Bagikan pemutaran ini"
@@ -1150,3 +1174,7 @@ msgstr "Disimpan di {0:s}"
 msgctxt "#66142"
 msgid "Saved. What does not change at once applies from the next video"
 msgstr "Disimpan. Yang tidak langsung berubah berlaku mulai video berikutnya"
+
+msgctxt "#66144"
+msgid "{0:d} lost"
+msgstr "{0:d} hilang"

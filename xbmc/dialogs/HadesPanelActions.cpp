@@ -347,6 +347,20 @@ void CHadesPanelActions::Remedy()
                                           SettingText(setting->GetLabel()), Text(66142));
 }
 
+void CHadesPanelActions::MiniLine()
+{
+  const auto settings = Settings();
+  if (!settings)
+    return;
+  const int current = settings->GetInt(CSettings::SETTING_VIDEOSCREEN_HADESMINILINE);
+  const int chosen =
+      Choose(Text(66128), {Text(351), Text(66130), Text(66131), Text(66132), Text(66133)}, current);
+  if (chosen < 0 || chosen == current)
+    return;
+  settings->SetInt(CSettings::SETTING_VIDEOSCREEN_HADESMINILINE, chosen);
+  settings->Save();
+}
+
 void CHadesPanelActions::Share()
 {
   const auto player = CServiceBroker::GetAppComponents().GetComponent<CApplicationPlayer>();

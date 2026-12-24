@@ -319,6 +319,30 @@ msgctxt "#66124"
 msgid "Enhancement layer briefly missing"
 msgstr "A javítóréteg egy pillanatra hiányzott"
 
+msgctxt "#66128"
+msgid "Line over the video"
+msgstr "Sor a videó felett"
+
+msgctxt "#66129"
+msgid "While a video plays, a line in the corner you choose says what you are watching: format, sound, bitrate and pictures lost. It is not shown over menus. Off by default."
+msgstr "Videó közben a választott sarokban egy sor mutatja, mit nézel: formátum, hang, bitsebesség és elveszett képek. Menük felett nem látszik. Alapértelmezés szerint ki van kapcsolva."
+
+msgctxt "#66130"
+msgid "Top left"
+msgstr "Bal felső"
+
+msgctxt "#66131"
+msgid "Top right"
+msgstr "Jobb felső"
+
+msgctxt "#66132"
+msgid "Bottom left"
+msgstr "Bal alsó"
+
+msgctxt "#66133"
+msgid "Bottom right"
+msgstr "Jobb alsó"
+
 msgctxt "#66135"
 msgid "Share this playback"
 msgstr "Lejátszás megosztása"
@@ -330,3 +354,7 @@ msgstr "Mentve ide: {0:s}"
 msgctxt "#66142"
 msgid "Saved. What does not change at once applies from the next video"
 msgstr "Mentve. Ami nem változik azonnal, a következő videótól érvényes"
+
+msgctxt "#66144"
+msgid "{0:d} lost"
+msgstr "{0:d} elveszett"

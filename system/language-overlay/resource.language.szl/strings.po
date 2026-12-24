@@ -5527,6 +5527,30 @@ msgctxt "#66124"
 msgid "Enhancement layer briefly missing"
 msgstr "Bez chwila brakowało warstwy poprawy"
 
+msgctxt "#66128"
+msgid "Line over the video"
+msgstr "Linijka nad filmym"
+
+msgctxt "#66129"
+msgid "While a video plays, a line in the corner you choose says what you are watching: format, sound, bitrate and pictures lost. It is not shown over menus. Off by default."
+msgstr "Kej leci film, linijka we wybranym winklu godo, co ôglōndosz: format, dźwiyn̄k, bitrate i stracōne ôbrazy. Niy pokazuje sie nad menu. Wychodnie zastawiōno."
+
+msgctxt "#66130"
+msgid "Top left"
+msgstr "Na wiyrchu z lewa"
+
+msgctxt "#66131"
+msgid "Top right"
+msgstr "Na wiyrchu z prawa"
+
+msgctxt "#66132"
+msgid "Bottom left"
+msgstr "Na spodku z lewa"
+
+msgctxt "#66133"
+msgid "Bottom right"
+msgstr "Na spodku z prawa"
+
 msgctxt "#66135"
 msgid "Share this playback"
 msgstr "Podziel sie tym ôdtworzaniym"
@@ -5538,3 +5562,7 @@ msgstr "Spamiyntane we {0:s}"
 msgctxt "#66142"
 msgid "Saved. What does not change at once applies from the next video"
 msgstr "Spamiyntane. Co sie niy zmiyni zaroz, bydzie ôd nastympnego filmu"
+
+msgctxt "#66144"
+msgid "{0:d} lost"
+msgstr "{0:d} stracōnych"

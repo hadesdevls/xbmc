@@ -2647,6 +2647,30 @@ msgctxt "#66124"
 msgid "Enhancement layer briefly missing"
 msgstr "Ha faltat la capa de millora un moment"
 
+msgctxt "#66128"
+msgid "Line over the video"
+msgstr "Línia sobre el vídeo"
+
+msgctxt "#66129"
+msgid "While a video plays, a line in the corner you choose says what you are watching: format, sound, bitrate and pictures lost. It is not shown over menus. Off by default."
+msgstr "Mentre es reprodueix un vídeo, una línia a la cantonada que triïs diu què estàs veient: format, so, taxa de bits i imatges perdudes. No es mostra sobre els menús. Desactivada per defecte."
+
+msgctxt "#66130"
+msgid "Top left"
+msgstr "A dalt a l'esquerra"
+
+msgctxt "#66131"
+msgid "Top right"
+msgstr "A dalt a la dreta"
+
+msgctxt "#66132"
+msgid "Bottom left"
+msgstr "A baix a l'esquerra"
+
+msgctxt "#66133"
+msgid "Bottom right"
+msgstr "A baix a la dreta"
+
 msgctxt "#66135"
 msgid "Share this playback"
 msgstr "Comparteix aquesta reproducció"
@@ -2658,3 +2682,7 @@ msgstr "Desat a {0:s}"
 msgctxt "#66142"
 msgid "Saved. What does not change at once applies from the next video"
 msgstr "Desat. El que no canviï de seguida s'aplica a partir del proper vídeo"
+
+msgctxt "#66144"
+msgid "{0:d} lost"
+msgstr "{0:d} perdudes"

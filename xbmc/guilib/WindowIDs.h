@@ -73,6 +73,8 @@
 #define WINDOW_HADES_SEARCH 10196
 //! Hades: two picture profiles compared over the video (CGUIDialogHadesCompare)
 #define WINDOW_DIALOG_HADES_COMPARE 10197
+//! Hades: the line of the player information that stays over a video (CGUIDialogHadesMiniInfo)
+#define WINDOW_DIALOG_HADES_MINI_INFO 10194
 #define WINDOW_DIALOG_MUSIC_OSD           10120
 #define WINDOW_DIALOG_VIS_SETTINGS        10121
 #define WINDOW_DIALOG_VIS_PRESET_LIST     10122

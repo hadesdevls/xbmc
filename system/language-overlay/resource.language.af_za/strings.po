@@ -1195,6 +1195,30 @@ msgctxt "#66124"
 msgid "Enhancement layer briefly missing"
 msgstr "Verbeteringslaag het 'n oomblik ontbreek"
 
+msgctxt "#66128"
+msgid "Line over the video"
+msgstr "Lyn oor die video"
+
+msgctxt "#66129"
+msgid "While a video plays, a line in the corner you choose says what you are watching: format, sound, bitrate and pictures lost. It is not shown over menus. Off by default."
+msgstr "Terwyl 'n video speel, sê 'n lyn in die hoek wat jy kies waarna jy kyk: formaat, klank, bistempo en beelde verloor. Dit word nie oor kieslyste gewys nie. By verstek af."
+
+msgctxt "#66130"
+msgid "Top left"
+msgstr "Links bo"
+
+msgctxt "#66131"
+msgid "Top right"
+msgstr "Regs bo"
+
+msgctxt "#66132"
+msgid "Bottom left"
+msgstr "Links onder"
+
+msgctxt "#66133"
+msgid "Bottom right"
+msgstr "Regs onder"
+
 msgctxt "#66135"
 msgid "Share this playback"
 msgstr "Deel hierdie afspeling"
@@ -1206,3 +1230,7 @@ msgstr "Gestoor in {0:s}"
 msgctxt "#66142"
 msgid "Saved. What does not change at once applies from the next video"
 msgstr "Gestoor. Wat nie dadelik verander nie, geld vanaf die volgende video"
+
+msgctxt "#66144"
+msgid "{0:d} lost"
+msgstr "{0:d} verloor"

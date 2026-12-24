@@ -10171,6 +10171,30 @@ msgctxt "#66124"
 msgid "Enhancement layer briefly missing"
 msgstr "I ngaro te paparanga whakapai mō te wā poto"
 
+msgctxt "#66128"
+msgid "Line over the video"
+msgstr "Rārangi i runga i te ataata"
+
+msgctxt "#66129"
+msgid "While a video plays, a line in the corner you choose says what you are watching: format, sound, bitrate and pictures lost. It is not shown over menus. Off by default."
+msgstr "I te wā e purei ana he ataata, ka kī mai te rārangi i te koki ka whiria e koe he aha tāu e mātaki ana: te hōputu, te oro, te auau moka me ngā whakaahua ngaro. Kāore e whakaaturia i runga i ngā tahua. Kua weto i te taunoa."
+
+msgctxt "#66130"
+msgid "Top left"
+msgstr "Runga mauī"
+
+msgctxt "#66131"
+msgid "Top right"
+msgstr "Runga matau"
+
+msgctxt "#66132"
+msgid "Bottom left"
+msgstr "Raro mauī"
+
+msgctxt "#66133"
+msgid "Bottom right"
+msgstr "Raro matau"
+
 msgctxt "#66135"
 msgid "Share this playback"
 msgstr "Tohaina tēnei purei"
@@ -10182,3 +10206,7 @@ msgstr "Kua tiakina ki {0:s}"
 msgctxt "#66142"
 msgid "Saved. What does not change at once applies from the next video"
 msgstr "Kua tiakina. Ko ngā mea kāore e huri tonu ka whai mana i te ataata e whai ake ana"
+
+msgctxt "#66144"
+msgid "{0:d} lost"
+msgstr "{0:d} kua ngaro"

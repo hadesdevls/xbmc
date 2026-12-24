@@ -435,6 +435,30 @@ msgctxt "#66124"
 msgid "Enhancement layer briefly missing"
 msgstr "Parannuskerros puuttui hetken"
 
+msgctxt "#66128"
+msgid "Line over the video"
+msgstr "Rivi videon päällä"
+
+msgctxt "#66129"
+msgid "While a video plays, a line in the corner you choose says what you are watching: format, sound, bitrate and pictures lost. It is not shown over menus. Off by default."
+msgstr "Videon aikana valitsemassasi kulmassa oleva rivi kertoo, mitä katsot: muodon, äänen, bittinopeuden ja kadonneet kuvat. Sitä ei näytetä valikoiden päällä. Oletuksena pois."
+
+msgctxt "#66130"
+msgid "Top left"
+msgstr "Ylhäällä vasemmalla"
+
+msgctxt "#66131"
+msgid "Top right"
+msgstr "Ylhäällä oikealla"
+
+msgctxt "#66132"
+msgid "Bottom left"
+msgstr "Alhaalla vasemmalla"
+
+msgctxt "#66133"
+msgid "Bottom right"
+msgstr "Alhaalla oikealla"
+
 msgctxt "#66135"
 msgid "Share this playback"
 msgstr "Jaa tämä toisto"
@@ -446,3 +470,7 @@ msgstr "Tallennettu: {0:s}"
 msgctxt "#66142"
 msgid "Saved. What does not change at once applies from the next video"
 msgstr "Tallennettu. Se, mikä ei muutu heti, tulee voimaan seuraavasta videosta"
+
+msgctxt "#66144"
+msgid "{0:d} lost"
+msgstr "{0:d} kadonnut"

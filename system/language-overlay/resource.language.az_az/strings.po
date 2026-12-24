@@ -17015,6 +17015,30 @@ msgctxt "#66124"
 msgid "Enhancement layer briefly missing"
 msgstr "Təkmilləşdirmə qatı bir anlıq yox idi"
 
+msgctxt "#66128"
+msgid "Line over the video"
+msgstr "Videonun üstündə sətir"
+
+msgctxt "#66129"
+msgid "While a video plays, a line in the corner you choose says what you are watching: format, sound, bitrate and pictures lost. It is not shown over menus. Off by default."
+msgstr "Video oynayarkən seçdiyiniz küncdəki sətir nəyə baxdığınızı deyir: format, səs, bit sürəti və itən təsvirlər. Menyuların üstündə göstərilmir. İlkin olaraq sönülüdür."
+
+msgctxt "#66130"
+msgid "Top left"
+msgstr "Yuxarı solda"
+
+msgctxt "#66131"
+msgid "Top right"
+msgstr "Yuxarı sağda"
+
+msgctxt "#66132"
+msgid "Bottom left"
+msgstr "Aşağı solda"
+
+msgctxt "#66133"
+msgid "Bottom right"
+msgstr "Aşağı sağda"
+
 msgctxt "#66135"
 msgid "Share this playback"
 msgstr "Bu oynatmanı paylaş"
@@ -17026,3 +17050,7 @@ msgstr "Saxlanıldı: {0:s}"
 msgctxt "#66142"
 msgid "Saved. What does not change at once applies from the next video"
 msgstr "Saxlanıldı. Dərhal dəyişməyənlər növbəti videodan tətbiq olunur"
+
+msgctxt "#66144"
+msgid "{0:d} lost"
+msgstr "{0:d} itib"

@@ -17315,6 +17315,30 @@ msgctxt "#66124"
 msgid "Enhancement layer briefly missing"
 msgstr "మెరుగుదల పొర క్షణం పాటు లేదు"
 
+msgctxt "#66128"
+msgid "Line over the video"
+msgstr "వీడియోపై పంక్తి"
+
+msgctxt "#66129"
+msgid "While a video plays, a line in the corner you choose says what you are watching: format, sound, bitrate and pictures lost. It is not shown over menus. Off by default."
+msgstr "వీడియో నడుస్తున్నప్పుడు మీరు ఎంచుకున్న మూలలో ఒక పంక్తి మీరు ఏమి చూస్తున్నారో చెబుతుంది: ఫార్మాట్, ధ్వని, బిట్‌రేట్, కోల్పోయిన చిత్రాలు. మెనూలపై కనిపించదు. డిఫాల్ట్‌గా ఆఫ్."
+
+msgctxt "#66130"
+msgid "Top left"
+msgstr "పైన ఎడమ"
+
+msgctxt "#66131"
+msgid "Top right"
+msgstr "పైన కుడి"
+
+msgctxt "#66132"
+msgid "Bottom left"
+msgstr "కింద ఎడమ"
+
+msgctxt "#66133"
+msgid "Bottom right"
+msgstr "కింద కుడి"
+
 msgctxt "#66135"
 msgid "Share this playback"
 msgstr "ఈ ప్లేబ్యాక్‌ను పంచుకోండి"
@@ -17326,3 +17350,7 @@ msgstr "{0:s} లో సేవ్ అయింది"
 msgctxt "#66142"
 msgid "Saved. What does not change at once applies from the next video"
 msgstr "సేవ్ అయింది. వెంటనే మారనివి తదుపరి వీడియో నుండి వర్తిస్తాయి"
+
+msgctxt "#66144"
+msgid "{0:d} lost"
+msgstr "{0:d} కోల్పోయాయి"

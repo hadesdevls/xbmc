@@ -56,6 +56,8 @@ public:
   //! the events, one line each, in English: for a report that anyone reads
   std::vector<std::string> EventsInEnglish() const;
   std::string OriginInEnglish() const;
+  //! megabits a second that arrive now, or that the video takes now where that is not known
+  std::optional<double> Mbits() const;
 
 private:
   CONNECTION::CMeter m_meter;

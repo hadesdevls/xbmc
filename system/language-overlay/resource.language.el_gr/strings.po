@@ -5819,6 +5819,30 @@ msgctxt "#66124"
 msgid "Enhancement layer briefly missing"
 msgstr "Το επίπεδο βελτίωσης έλειψε για λίγο"
 
+msgctxt "#66128"
+msgid "Line over the video"
+msgstr "Γραμμή πάνω στο βίντεο"
+
+msgctxt "#66129"
+msgid "While a video plays, a line in the corner you choose says what you are watching: format, sound, bitrate and pictures lost. It is not shown over menus. Off by default."
+msgstr "Όσο παίζει ένα βίντεο, μια γραμμή στη γωνία που επιλέγετε λέει τι βλέπετε: μορφή, ήχο, ρυθμό bit και χαμένες εικόνες. Δεν εμφανίζεται πάνω από μενού. Ανενεργή από προεπιλογή."
+
+msgctxt "#66130"
+msgid "Top left"
+msgstr "Πάνω αριστερά"
+
+msgctxt "#66131"
+msgid "Top right"
+msgstr "Πάνω δεξιά"
+
+msgctxt "#66132"
+msgid "Bottom left"
+msgstr "Κάτω αριστερά"
+
+msgctxt "#66133"
+msgid "Bottom right"
+msgstr "Κάτω δεξιά"
+
 msgctxt "#66135"
 msgid "Share this playback"
 msgstr "Κοινή χρήση αυτής της αναπαραγωγής"
@@ -5830,3 +5854,7 @@ msgstr "Αποθηκεύτηκε στο {0:s}"
 msgctxt "#66142"
 msgid "Saved. What does not change at once applies from the next video"
 msgstr "Αποθηκεύτηκε. Ό,τι δεν αλλάξει αμέσως ισχύει από το επόμενο βίντεο"
+
+msgctxt "#66144"
+msgid "{0:d} lost"
+msgstr "{0:d} χαμένες"

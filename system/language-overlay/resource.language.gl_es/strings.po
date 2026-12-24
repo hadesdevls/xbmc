@@ -3335,6 +3335,30 @@ msgctxt "#66124"
 msgid "Enhancement layer briefly missing"
 msgstr "Faltou a capa de mellora un momento"
 
+msgctxt "#66128"
+msgid "Line over the video"
+msgstr "Liña sobre o vídeo"
+
+msgctxt "#66129"
+msgid "While a video plays, a line in the corner you choose says what you are watching: format, sound, bitrate and pictures lost. It is not shown over menus. Off by default."
+msgstr "Mentres se ve un vídeo, unha liña na esquina que elixas di que estás a ver: formato, son, taxa de bits e imaxes perdidas. Non se mostra sobre os menús. Desactivada de xeito predeterminado."
+
+msgctxt "#66130"
+msgid "Top left"
+msgstr "Arriba á esquerda"
+
+msgctxt "#66131"
+msgid "Top right"
+msgstr "Arriba á dereita"
+
+msgctxt "#66132"
+msgid "Bottom left"
+msgstr "Abaixo á esquerda"
+
+msgctxt "#66133"
+msgid "Bottom right"
+msgstr "Abaixo á dereita"
+
 msgctxt "#66135"
 msgid "Share this playback"
 msgstr "Compartir esta reprodución"
@@ -3346,3 +3370,7 @@ msgstr "Gardado en {0:s}"
 msgctxt "#66142"
 msgid "Saved. What does not change at once applies from the next video"
 msgstr "Gardado. O que non cambie ao momento aplícase desde o próximo vídeo"
+
+msgctxt "#66144"
+msgid "{0:d} lost"
+msgstr "{0:d} perdidas"

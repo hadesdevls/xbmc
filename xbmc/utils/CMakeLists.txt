@@ -170,6 +170,7 @@ set(HEADERS ActorProtocol.h
             Map.h
             MathUtils.h
             MemUtils.h
+            MiniInfo.h
             Mime.h
             MovingSpeed.h
             Mp4ChplReader.h

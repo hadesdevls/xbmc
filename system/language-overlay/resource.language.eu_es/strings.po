@@ -3523,6 +3523,30 @@ msgctxt "#66124"
 msgid "Enhancement layer briefly missing"
 msgstr "Hobekuntza-geruza falta izan da une batez"
 
+msgctxt "#66128"
+msgid "Line over the video"
+msgstr "Lerroa bideoaren gainean"
+
+msgctxt "#66129"
+msgid "While a video plays, a line in the corner you choose says what you are watching: format, sound, bitrate and pictures lost. It is not shown over menus. Off by default."
+msgstr "Bideo bat ikusi bitartean, aukeratzen duzun izkinako lerro batek esaten du zer ikusten ari zaren: formatua, soinua, bit-tasa eta galdutako irudiak. Ez da menuen gainean agertzen. Lehenespenez itzalita."
+
+msgctxt "#66130"
+msgid "Top left"
+msgstr "Goian ezkerrean"
+
+msgctxt "#66131"
+msgid "Top right"
+msgstr "Goian eskuinean"
+
+msgctxt "#66132"
+msgid "Bottom left"
+msgstr "Behean ezkerrean"
+
+msgctxt "#66133"
+msgid "Bottom right"
+msgstr "Behean eskuinean"
+
 msgctxt "#66135"
 msgid "Share this playback"
 msgstr "Partekatu erreprodukzio hau"
@@ -3534,3 +3558,7 @@ msgstr "Hemen gorde da: {0:s}"
 msgctxt "#66142"
 msgid "Saved. What does not change at once applies from the next video"
 msgstr "Gordeta. Berehala aldatzen ez dena hurrengo bideotik aurrera aplikatzen da"
+
+msgctxt "#66144"
+msgid "{0:d} lost"
+msgstr "{0:d} galduta"

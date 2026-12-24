@@ -1899,6 +1899,30 @@ msgctxt "#66124"
 msgid "Enhancement layer briefly missing"
 msgstr "Forbedringslaget manglede et øjeblik"
 
+msgctxt "#66128"
+msgid "Line over the video"
+msgstr "Linje over videoen"
+
+msgctxt "#66129"
+msgid "While a video plays, a line in the corner you choose says what you are watching: format, sound, bitrate and pictures lost. It is not shown over menus. Off by default."
+msgstr "Mens en video afspilles, siger en linje i det hjørne, du vælger, hvad du ser: format, lyd, bithastighed og tabte billeder. Den vises ikke over menuer. Slået fra som standard."
+
+msgctxt "#66130"
+msgid "Top left"
+msgstr "Øverst til venstre"
+
+msgctxt "#66131"
+msgid "Top right"
+msgstr "Øverst til højre"
+
+msgctxt "#66132"
+msgid "Bottom left"
+msgstr "Nederst til venstre"
+
+msgctxt "#66133"
+msgid "Bottom right"
+msgstr "Nederst til højre"
+
 msgctxt "#66135"
 msgid "Share this playback"
 msgstr "Del denne afspilning"
@@ -1910,3 +1934,7 @@ msgstr "Gemt i {0:s}"
 msgctxt "#66142"
 msgid "Saved. What does not change at once applies from the next video"
 msgstr "Gemt. Det, der ikke ændres med det samme, gælder fra næste video"
+
+msgctxt "#66144"
+msgid "{0:d} lost"
+msgstr "{0:d} tabt"

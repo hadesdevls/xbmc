@@ -863,6 +863,30 @@ msgctxt "#66124"
 msgid "Enhancement layer briefly missing"
 msgstr "增強層短暫缺失"
 
+msgctxt "#66128"
+msgid "Line over the video"
+msgstr "影片上的資訊列"
+
+msgctxt "#66129"
+msgid "While a video plays, a line in the corner you choose says what you are watching: format, sound, bitrate and pictures lost. It is not shown over menus. Off by default."
+msgstr "播放影片時，您所選角落的一行文字會說明正在觀看的內容：格式、聲音、位元率和遺失的畫面。不會顯示在選單上。預設關閉。"
+
+msgctxt "#66130"
+msgid "Top left"
+msgstr "左上"
+
+msgctxt "#66131"
+msgid "Top right"
+msgstr "右上"
+
+msgctxt "#66132"
+msgid "Bottom left"
+msgstr "左下"
+
+msgctxt "#66133"
+msgid "Bottom right"
+msgstr "右下"
+
 msgctxt "#66135"
 msgid "Share this playback"
 msgstr "分享這次播放"
@@ -874,3 +898,7 @@ msgstr "已儲存到 {0:s}"
 msgctxt "#66142"
 msgid "Saved. What does not change at once applies from the next video"
 msgstr "已儲存。未立即改變的部分從下一部影片起生效"
+
+msgctxt "#66144"
+msgid "{0:d} lost"
+msgstr "遺失 {0:d}"

@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  The line of the player information that stays over a video (CGUIDialogHadesMiniInfo, videoscreen.hadesminiline), for
+  every skin that has no DialogHadesMiniInfo.xml of its own, in the coordinates of 1080p. The dialog is moved to the
+  corner that is set, inside the picture: the point 0,0 of this window is that corner, and the line begins at it, or
+  ends at it where hades.mini.right says so. It is 40 high. Written for Hades: Copyright (C) 2026 Hades.
+  SPDX-License-Identifier: GPL-2.0-or-later
+-->
+<window>
+	<controls>
+		<control type="button">
+			<left>0</left>
+			<top>0</top>
+			<width min="80" max="1400">auto</width>
+			<height>40</height>
+			<label>$INFO[Window.Property(hades.mini.text)]</label>
+			<font>font12</font>
+			<textcolor>FFDCDEE6</textcolor>
+			<textoffsetx>20</textoffsetx>
+			<align>center</align>
+			<aligny>center</aligny>
+			<texturefocus border="20" colordiffuse="CC0D0E12">special://xbmc/system/hades/overlays/plate.png</texturefocus>
+			<texturenofocus border="20" colordiffuse="CC0D0E12">special://xbmc/system/hades/overlays/plate.png</texturenofocus>
+			<visible>String.IsEmpty(Window.Property(hades.mini.right))</visible>
+		</control>
+		<control type="grouplist">
+			<left>-1400</left>
+			<top>0</top>
+			<width>1400</width>
+			<height>40</height>
+			<orientation>horizontal</orientation>
+			<align>right</align>
+			<visible>!String.IsEmpty(Window.Property(hades.mini.right))</visible>
+			<control type="button">
+				<width min="80" max="1400">auto</width>
+				<height>40</height>
+				<label>$INFO[Window.Property(hades.mini.text)]</label>
+				<font>font12</font>
+				<textcolor>FFDCDEE6</textcolor>
+				<textoffsetx>20</textoffsetx>
+				<align>center</align>
+				<aligny>center</aligny>
+				<texturefocus border="20" colordiffuse="CC0D0E12">special://xbmc/system/hades/overlays/plate.png</texturefocus>
+				<texturenofocus border="20" colordiffuse="CC0D0E12">special://xbmc/system/hades/overlays/plate.png</texturenofocus>
+			</control>
+		</control>
+	</controls>
+</window>

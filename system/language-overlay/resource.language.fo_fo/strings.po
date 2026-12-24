@@ -12135,6 +12135,30 @@ msgctxt "#66124"
 msgid "Enhancement layer briefly missing"
 msgstr "Betringarlagið manglaði eina løtu"
 
+msgctxt "#66128"
+msgid "Line over the video"
+msgstr "Linja omanfyri videoið"
+
+msgctxt "#66129"
+msgid "While a video plays, a line in the corner you choose says what you are watching: format, sound, bitrate and pictures lost. It is not shown over menus. Off by default."
+msgstr "Meðan eitt video verður spælt, sigur ein linja í horninum, tú velur, hvat tú hyggur at: snið, ljóð, bitferð og mistar myndir. Hon verður ikki víst omanfyri valmyndir. Sløkt sum standard."
+
+msgctxt "#66130"
+msgid "Top left"
+msgstr "Ovast til vinstru"
+
+msgctxt "#66131"
+msgid "Top right"
+msgstr "Ovast til høgru"
+
+msgctxt "#66132"
+msgid "Bottom left"
+msgstr "Niðast til vinstru"
+
+msgctxt "#66133"
+msgid "Bottom right"
+msgstr "Niðast til høgru"
+
 msgctxt "#66135"
 msgid "Share this playback"
 msgstr "Deil hesa avspælingina"
@@ -12146,3 +12170,7 @@ msgstr "Goymt í {0:s}"
 msgctxt "#66142"
 msgid "Saved. What does not change at once applies from the next video"
 msgstr "Goymt. Tað, sum ikki broytist beinanvegin, er galdandi frá næsta video"
+
+msgctxt "#66144"
+msgid "{0:d} lost"
+msgstr "{0:d} mistar"

@@ -4783,6 +4783,30 @@ msgctxt "#66124"
 msgid "Enhancement layer briefly missing"
 msgstr "Uz mirkli trūka uzlabojuma slāņa"
 
+msgctxt "#66128"
+msgid "Line over the video"
+msgstr "Rinda pār video"
+
+msgctxt "#66129"
+msgid "While a video plays, a line in the corner you choose says what you are watching: format, sound, bitrate and pictures lost. It is not shown over menus. Off by default."
+msgstr "Kamēr rāda video, rinda izvēlētajā stūrī saka, ko skatāties: formātu, skaņu, bitu ātrumu un zudušos attēlus. Pār izvēlnēm to nerāda. Pēc noklusējuma izslēgta."
+
+msgctxt "#66130"
+msgid "Top left"
+msgstr "Augšā pa kreisi"
+
+msgctxt "#66131"
+msgid "Top right"
+msgstr "Augšā pa labi"
+
+msgctxt "#66132"
+msgid "Bottom left"
+msgstr "Apakšā pa kreisi"
+
+msgctxt "#66133"
+msgid "Bottom right"
+msgstr "Apakšā pa labi"
+
 msgctxt "#66135"
 msgid "Share this playback"
 msgstr "Kopīgot šo atskaņošanu"
@@ -4794,3 +4818,7 @@ msgstr "Saglabāts: {0:s}"
 msgctxt "#66142"
 msgid "Saved. What does not change at once applies from the next video"
 msgstr "Saglabāts. Kas nemainās uzreiz, stājas spēkā ar nākamo video"
+
+msgctxt "#66144"
+msgid "{0:d} lost"
+msgstr "{0:d} zuduši"

@@ -319,6 +319,30 @@ msgctxt "#66124"
 msgid "Enhancement layer briefly missing"
 msgstr "Przez chwilę brakowało warstwy rozszerzającej"
 
+msgctxt "#66128"
+msgid "Line over the video"
+msgstr "Wiersz nad filmem"
+
+msgctxt "#66129"
+msgid "While a video plays, a line in the corner you choose says what you are watching: format, sound, bitrate and pictures lost. It is not shown over menus. Off by default."
+msgstr "Podczas filmu wiersz w wybranym rogu mówi, co oglądasz: format, dźwięk, przepływność i zgubione obrazy. Nie jest pokazywany nad menu. Domyślnie wyłączony."
+
+msgctxt "#66130"
+msgid "Top left"
+msgstr "Lewy górny"
+
+msgctxt "#66131"
+msgid "Top right"
+msgstr "Prawy górny"
+
+msgctxt "#66132"
+msgid "Bottom left"
+msgstr "Lewy dolny"
+
+msgctxt "#66133"
+msgid "Bottom right"
+msgstr "Prawy dolny"
+
 msgctxt "#66135"
 msgid "Share this playback"
 msgstr "Udostępnij to odtwarzanie"
@@ -330,3 +354,7 @@ msgstr "Zapisano w {0:s}"
 msgctxt "#66142"
 msgid "Saved. What does not change at once applies from the next video"
 msgstr "Zapisano. Co nie zmieni się od razu, zadziała od następnego filmu"
+
+msgctxt "#66144"
+msgid "{0:d} lost"
+msgstr "{0:d} zgubionych"

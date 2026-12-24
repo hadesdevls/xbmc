@@ -1995,6 +1995,30 @@ msgctxt "#66124"
 msgid "Enhancement layer briefly missing"
 msgstr "שכבת השיפור חסרה לרגע"
 
+msgctxt "#66128"
+msgid "Line over the video"
+msgstr "שורה מעל הסרטון"
+
+msgctxt "#66129"
+msgid "While a video plays, a line in the corner you choose says what you are watching: format, sound, bitrate and pictures lost. It is not shown over menus. Off by default."
+msgstr "בזמן ניגון סרטון, שורה בפינה שתבחר אומרת במה אתה צופה: תבנית, קול, קצב סיביות ותמונות שאבדו. היא לא מוצגת מעל תפריטים. כבויה כברירת מחדל."
+
+msgctxt "#66130"
+msgid "Top left"
+msgstr "למעלה משמאל"
+
+msgctxt "#66131"
+msgid "Top right"
+msgstr "למעלה מימין"
+
+msgctxt "#66132"
+msgid "Bottom left"
+msgstr "למטה משמאל"
+
+msgctxt "#66133"
+msgid "Bottom right"
+msgstr "למטה מימין"
+
 msgctxt "#66135"
 msgid "Share this playback"
 msgstr "שתף את הניגון הזה"
@@ -2006,3 +2030,7 @@ msgstr "נשמר ב-{0:s}"
 msgctxt "#66142"
 msgid "Saved. What does not change at once applies from the next video"
 msgstr "נשמר. מה שלא משתנה מיד יחול מהסרטון הבא"
+
+msgctxt "#66144"
+msgid "{0:d} lost"
+msgstr "{0:d} אבדו"

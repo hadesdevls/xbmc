@@ -50,6 +50,7 @@
 #include "cores/VideoPlayer/VideoRenderers/LinuxRendererGLES.h"
 #include "cores/VideoPlayer/VideoRenderers/RenderFactory.h"
 #include "dialogs/GUIDialogHadesBadges.h"
+#include "dialogs/GUIDialogHadesMiniInfo.h"
 #include "dialogs/GUIDialogKaiToast.h"
 #include "dialogs/GUIDialogYesNo.h"
 #include "dialogs/HadesPanelActions.h"
@@ -821,6 +822,15 @@ void CWinSystemGbmGLESContext::PresentRender(bool rendered, bool videoLayer)
       // presentation count for that level
       m_dvGuiDrawn = m_dvBridge->GuiDrawn();
       m_dvStepFrame.drawn = m_dvGuiDrawn;
+      // Hades: the line over the video gives way where something over the picture makes it be drawn
+      // simpler, and follows the active area of the picture (utils/MiniInfo.h)
+      if (CGUIDialogHadesMiniInfo::Shown())
+      {
+        if (m_dvGuiDrawn > 0 || m_dvStepLevel > m_dvStepBase)
+          CGUIDialogHadesMiniInfo::GiveWay();
+        else
+          MiniInfoArea();
+      }
       if (auto& timer = m_dvGpuTimers[m_dvGpuTimerIndex]; timer.begun)
       {
         timer.drawn = m_dvGuiDrawn;
@@ -14451,6 +14461,7 @@ void CWinSystemGbmGLESContext::PublishPlaybackSummary(const std::map<std::string
   SUM::Step step = m_playSummary.Update(nowMs, facts);
   CGUIDialogHadesBadges::Update(facts.playing ? std::optional(facts.video) : std::nullopt,
                                 step.state == SUM::State::READY, badges);
+  UpdateMiniInfo(facts.playing ? facts.video : 0, step.state == SUM::State::READY, badges, now);
   if (step.clear || (step.state == SUM::State::CHANGING && m_playStatePublished == "ready"))
     home->BeginPlayerInfo();
   if (step.state == SUM::State::READY && m_playStatePublished.empty())
@@ -14516,6 +14527,69 @@ void CWinSystemGbmGLESContext::WatchPlayback(const std::map<std::string, std::st
     facts.seeks = m_dvStepSeeks.load(std::memory_order_relaxed);
   }
   KODI::UTILS::CPlaybackWatch::Get().Look(facts, now);
+}
+
+void CWinSystemGbmGLESContext::UpdateMiniInfo(unsigned int video,
+                                              bool ready,
+                                              const KODI::UTILS::START_BADGES::Badges& badges,
+                                              std::chrono::steady_clock::time_point now)
+{
+  // (nothing is worked out while the line is off, but for the look at its setting)
+  KODI::UTILS::MINI_INFO::Parts parts;
+  if (video != 0 && ready &&
+      CGUIDialogHadesMiniInfo::Corner() != KODI::UTILS::MINI_INFO::Corner::OFF)
+  {
+    const auto words = [](const KODI::UTILS::START_BADGES::Badge& badge)
+    { return badge.detail.empty() ? badge.name : badge.name + " " + badge.detail; };
+    const auto& watch = KODI::UTILS::CPlaybackWatch::Get();
+    parts.picture = words(badges.picture);
+    // (the badges say SDR only of a video that is not)
+    if (parts.picture.empty() && m_outputSent == "sdr")
+      parts.picture = "SDR";
+    parts.sound = words(badges.sound);
+    parts.mbits = watch.Mbits();
+    parts.lost =
+        StringUtils::Format(CServiceBroker::GetResourcesComponent().GetLocalizeStrings().Get(66144),
+                            watch.Ledger().Lost());
+    MiniInfoArea();
+  }
+  CGUIDialogHadesMiniInfo::Update(std::chrono::duration<double>(now.time_since_epoch()).count(),
+                                  video, parts);
+}
+
+void CWinSystemGbmGLESContext::MiniInfoArea()
+{
+  // The picture on the screen, and in it the active area that the RPU of the last picture gives:
+  // over a bar, the line would take that bar into the area that the display is told.
+  const auto player = CServiceBroker::GetAppComponents().GetComponent<CApplicationPlayer>();
+  CRect source, dest, view;
+  if (!player || !player->GetRects(source, dest, view) || m_nWidth <= 0 || m_nHeight <= 0)
+    return;
+  float left = dest.x1, top = dest.y1, right = dest.x2, bottom = dest.y2;
+  if (m_dvSignalling && m_dvBridge)
+  {
+    const auto& detail = m_dvBridge->GetPresentedDetail();
+    auto& cache = CServiceBroker::GetDataCacheCore();
+    const int width = cache.GetVideoWidth(), height = cache.GetVideoHeight();
+    int area[4] = {};
+    if (detail.valid && detail.l5[0] >= 0 && width > 0 && height > 0)
+    {
+      const unsigned int offsets[4] = {
+          static_cast<unsigned int>(detail.l5[0]), static_cast<unsigned int>(detail.l5[1]),
+          static_cast<unsigned int>(detail.l5[2]), static_cast<unsigned int>(detail.l5[3])};
+      if (!dvbridge_l5_offsets_area(width, height, offsets,
+                                    CDVBridgeGLES::L5OfPicture(DVBRIDGE::VideoNumber()), area))
+      {
+        const float x = dest.Width() / width, y = dest.Height() / height;
+        right = left + area[2] * x;
+        bottom = top + area[3] * y;
+        left += area[0] * x;
+        top += area[1] * y;
+      }
+    }
+  }
+  const float w = static_cast<float>(m_nWidth), h = static_cast<float>(m_nHeight);
+  CGUIDialogHadesMiniInfo::Inset({left / w, top / h, 1.0f - right / w, 1.0f - bottom / h});
 }
 
 void CWinSystemGbmGLESContext::AnnouncePlaybackMode(const std::map<std::string, std::string>& info)
@@ -17243,6 +17317,10 @@ void CWinSystemGbmGLESContext::PublishPlayerInfo(bool summary, std::optional<boo
       {"hades.fix.setting", ""},
       {"hades.fix.name", ""},
       {"hades.fix.value", ""},
+      // Hades: the line over the video (videoscreen.hadesminiline): its corner in words, and "yes"
+      // where it went for this video
+      {"hades.mini.corner", ""},
+      {"hades.mini.gaveway", ""},
       {"hades.play.dropped", ""},
       {"hades.play.skipped", ""},
       {"hades.out.ratefit", ""},
@@ -17953,6 +18031,8 @@ void CWinSystemGbmGLESContext::PublishPlayerInfo(bool summary, std::optional<boo
     if (publishing.values)
     {
       KODI::UTILS::CPlaybackWatch::Get().Publish(info);
+      const auto component = CServiceBroker::GetSettingsComponent();
+      const auto settings = component ? component->GetSettings() : nullptr;
       const auto remedy = KODI::UTILS::REMEDY::For(summary.code, summary.arg, summary.todo,
                                                    audio.codecName, processing.method != 0);
       if (const auto labels = CHadesPanelActions::LabelsOf(remedy); !labels.name.empty())
@@ -17965,6 +18045,12 @@ void CWinSystemGbmGLESContext::PublishPlayerInfo(bool summary, std::optional<boo
         info["hades.fix.name"] = labels.name;
         info["hades.fix.value"] = labels.value;
       }
+      constexpr std::array<uint32_t, 5> CORNERS{351, 66130, 66131, 66132, 66133};
+      const int corner =
+          settings ? settings->GetInt(CSettings::SETTING_VIDEOSCREEN_HADESMINILINE) : 0;
+      info["hades.mini.corner"] = CServiceBroker::GetResourcesComponent().GetLocalizeStrings().Get(
+          CORNERS[std::clamp(corner, 0, 4)]);
+      info["hades.mini.gaveway"] = CGUIDialogHadesMiniInfo::GaveWay() ? "yes" : "";
     }
 #endif
     info["hades.sum.state"] = SeverityName(summary.state);

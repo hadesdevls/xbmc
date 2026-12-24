@@ -7515,6 +7515,30 @@ msgctxt "#66124"
 msgid "Enhancement layer briefly missing"
 msgstr "Haen wella ar goll am eiliad"
 
+msgctxt "#66128"
+msgid "Line over the video"
+msgstr "Llinell dros y fideo"
+
+msgctxt "#66129"
+msgid "While a video plays, a line in the corner you choose says what you are watching: format, sound, bitrate and pictures lost. It is not shown over menus. Off by default."
+msgstr "Tra bo fideo'n chwarae, mae llinell yn y gornel a ddewiswch yn dweud beth rydych yn ei wylio: fformat, sain, cyfradd didau a lluniau a gollwyd. Nid yw'n ymddangos dros ddewislenni. Wedi'i diffodd yn ddiofyn."
+
+msgctxt "#66130"
+msgid "Top left"
+msgstr "Brig chwith"
+
+msgctxt "#66131"
+msgid "Top right"
+msgstr "Brig de"
+
+msgctxt "#66132"
+msgid "Bottom left"
+msgstr "Gwaelod chwith"
+
+msgctxt "#66133"
+msgid "Bottom right"
+msgstr "Gwaelod de"
+
 msgctxt "#66135"
 msgid "Share this playback"
 msgstr "Rhannu'r chwarae hwn"
@@ -7526,3 +7550,7 @@ msgstr "Cadwyd yn {0:s}"
 msgctxt "#66142"
 msgid "Saved. What does not change at once applies from the next video"
 msgstr "Cadwyd. Mae'r hyn nad yw'n newid ar unwaith yn dod i rym o'r fideo nesaf"
+
+msgctxt "#66144"
+msgid "{0:d} lost"
+msgstr "{0:d} ar goll"

@@ -16455,6 +16455,30 @@ msgctxt "#66124"
 msgid "Enhancement layer briefly missing"
 msgstr "Բարելավման շերտը մի պահ բացակայել է"
 
+msgctxt "#66128"
+msgid "Line over the video"
+msgstr "Տող տեսանյութի վրա"
+
+msgctxt "#66129"
+msgid "While a video plays, a line in the corner you choose says what you are watching: format, sound, bitrate and pictures lost. It is not shown over menus. Off by default."
+msgstr "Տեսանյութի ժամանակ ձեր ընտրած անկյունում տողն ասում է, թե ինչ եք դիտում՝ ձևաչափ, ձայն, բիթրեյթ և կորած պատկերներ։ Ընտրացանկերի վրա չի ցուցադրվում։ Լռելյայն անջատված է։"
+
+msgctxt "#66130"
+msgid "Top left"
+msgstr "Վերևում ձախ"
+
+msgctxt "#66131"
+msgid "Top right"
+msgstr "Վերևում աջ"
+
+msgctxt "#66132"
+msgid "Bottom left"
+msgstr "Ներքևում ձախ"
+
+msgctxt "#66133"
+msgid "Bottom right"
+msgstr "Ներքևում աջ"
+
 msgctxt "#66135"
 msgid "Share this playback"
 msgstr "Կիսվել այս նվագարկմամբ"
@@ -16466,3 +16490,7 @@ msgstr "Պահված է՝ {0:s}"
 msgctxt "#66142"
 msgid "Saved. What does not change at once applies from the next video"
 msgstr "Պահված է։ Ինչ անմիջապես չի փոխվում, կգործի հաջորդ տեսանյութից"
+
+msgctxt "#66144"
+msgid "{0:d} lost"
+msgstr "{0:d} կորած"

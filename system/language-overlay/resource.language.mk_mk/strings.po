@@ -8415,6 +8415,30 @@ msgctxt "#66124"
 msgid "Enhancement layer briefly missing"
 msgstr "Слојот за подобрување накратко недостасуваше"
 
+msgctxt "#66128"
+msgid "Line over the video"
+msgstr "Ред врз видеото"
+
+msgctxt "#66129"
+msgid "While a video plays, a line in the corner you choose says what you are watching: format, sound, bitrate and pictures lost. It is not shown over menus. Off by default."
+msgstr "Додека се пушта видео, ред во аголот што ќе го изберете кажува што гледате: формат, звук, битска брзина и изгубени слики. Не се прикажува врз менија. Стандардно исклучено."
+
+msgctxt "#66130"
+msgid "Top left"
+msgstr "Горе лево"
+
+msgctxt "#66131"
+msgid "Top right"
+msgstr "Горе десно"
+
+msgctxt "#66132"
+msgid "Bottom left"
+msgstr "Долу лево"
+
+msgctxt "#66133"
+msgid "Bottom right"
+msgstr "Долу десно"
+
 msgctxt "#66135"
 msgid "Share this playback"
 msgstr "Сподели го ова пуштање"
@@ -8426,3 +8450,7 @@ msgstr "Зачувано во {0:s}"
 msgctxt "#66142"
 msgid "Saved. What does not change at once applies from the next video"
 msgstr "Зачувано. Што не се менува веднаш важи од следното видео"
+
+msgctxt "#66144"
+msgid "{0:d} lost"
+msgstr "{0:d} изгубени"

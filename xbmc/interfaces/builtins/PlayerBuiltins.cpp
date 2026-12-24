@@ -312,10 +312,12 @@ static int PlayerControl(const std::vector<std::string>& params)
     CGUIDialogVideoSettings::RestorePictureDefaults();
   }
   // Hades: the buttons of the player information that act over the video
-  // (dialogs/HadesPanelActions.h): the setting that its overview names, and the
-  // playback as text with its QR code
+  // (dialogs/HadesPanelActions.h): the setting that its overview names, the line that stays over
+  // the video, and the playback as text with its QR code
   else if (paramlow == "hadesremedy")
     CHadesPanelActions::Remedy();
+  else if (paramlow == "hadesminiline")
+    CHadesPanelActions::MiniLine();
   else if (paramlow == "hadesshareplayback")
     CHadesPanelActions::Share();
   // Hades: the video analyser (videoplayer.hadesscopes, an expert setting, off by default): it opens

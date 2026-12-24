@@ -11007,6 +11007,30 @@ msgctxt "#66124"
 msgid "Enhancement layer briefly missing"
 msgstr "የማሻሻያ ንብርብር ለአፍታ ጎድሎ ነበር"
 
+msgctxt "#66128"
+msgid "Line over the video"
+msgstr "በቪዲዮው ላይ መስመር"
+
+msgctxt "#66129"
+msgid "While a video plays, a line in the corner you choose says what you are watching: format, sound, bitrate and pictures lost. It is not shown over menus. Off by default."
+msgstr "ቪዲዮ ሲጫወት በመረጡት ጥግ ያለ መስመር የሚያዩትን ይናገራል፦ ቅርጸት፣ ድምፅ፣ የቢት ፍጥነት እና የጠፉ ምስሎች። በምናሌዎች ላይ አይታይም። በነባሪ ጠፍቷል።"
+
+msgctxt "#66130"
+msgid "Top left"
+msgstr "ላይ ግራ"
+
+msgctxt "#66131"
+msgid "Top right"
+msgstr "ላይ ቀኝ"
+
+msgctxt "#66132"
+msgid "Bottom left"
+msgstr "ታች ግራ"
+
+msgctxt "#66133"
+msgid "Bottom right"
+msgstr "ታች ቀኝ"
+
 msgctxt "#66135"
 msgid "Share this playback"
 msgstr "ይህን ማጫወት አጋራ"
@@ -11018,3 +11042,7 @@ msgstr "በ{0:s} ተቀምጧል"
 msgctxt "#66142"
 msgid "Saved. What does not change at once applies from the next video"
 msgstr "ተቀምጧል። ወዲያው ያልተለወጠው ከሚቀጥለው ቪዲዮ ጀምሮ ይሠራል"
+
+msgctxt "#66144"
+msgid "{0:d} lost"
+msgstr "{0:d} ጠፍቷል"

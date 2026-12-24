@@ -1139,6 +1139,30 @@ msgctxt "#66124"
 msgid "Enhancement layer briefly missing"
 msgstr "향상 레이어가 잠시 없었음"
 
+msgctxt "#66128"
+msgid "Line over the video"
+msgstr "동영상 위의 정보 줄"
+
+msgctxt "#66129"
+msgid "While a video plays, a line in the corner you choose says what you are watching: format, sound, bitrate and pictures lost. It is not shown over menus. Off by default."
+msgstr "동영상이 재생되는 동안 선택한 모서리의 한 줄이 보고 있는 내용을 알려 줍니다: 형식, 소리, 비트레이트, 손실된 화면. 메뉴 위에는 표시되지 않습니다. 기본값은 꺼짐입니다."
+
+msgctxt "#66130"
+msgid "Top left"
+msgstr "왼쪽 위"
+
+msgctxt "#66131"
+msgid "Top right"
+msgstr "오른쪽 위"
+
+msgctxt "#66132"
+msgid "Bottom left"
+msgstr "왼쪽 아래"
+
+msgctxt "#66133"
+msgid "Bottom right"
+msgstr "오른쪽 아래"
+
 msgctxt "#66135"
 msgid "Share this playback"
 msgstr "이 재생 공유"
@@ -1150,3 +1174,7 @@ msgstr "{0:s}에 저장됨"
 msgctxt "#66142"
 msgid "Saved. What does not change at once applies from the next video"
 msgstr "저장됨. 바로 바뀌지 않는 것은 다음 동영상부터 적용됨"
+
+msgctxt "#66144"
+msgid "{0:d} lost"
+msgstr "{0:d} 손실"

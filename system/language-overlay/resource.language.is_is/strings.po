@@ -1167,6 +1167,30 @@ msgctxt "#66124"
 msgid "Enhancement layer briefly missing"
 msgstr "Endurbótalagið vantaði um stund"
 
+msgctxt "#66128"
+msgid "Line over the video"
+msgstr "Lína yfir myndskeiðinu"
+
+msgctxt "#66129"
+msgid "While a video plays, a line in the corner you choose says what you are watching: format, sound, bitrate and pictures lost. It is not shown over menus. Off by default."
+msgstr "Á meðan myndskeið spilast segir lína í horninu sem þú velur hvað þú ert að horfa á: snið, hljóð, bitahraða og tapaðar myndir. Hún birtist ekki yfir valmyndum. Slökkt sjálfgefið."
+
+msgctxt "#66130"
+msgid "Top left"
+msgstr "Efst til vinstri"
+
+msgctxt "#66131"
+msgid "Top right"
+msgstr "Efst til hægri"
+
+msgctxt "#66132"
+msgid "Bottom left"
+msgstr "Neðst til vinstri"
+
+msgctxt "#66133"
+msgid "Bottom right"
+msgstr "Neðst til hægri"
+
 msgctxt "#66135"
 msgid "Share this playback"
 msgstr "Deila þessari spilun"
@@ -1178,3 +1202,7 @@ msgstr "Vistað í {0:s}"
 msgctxt "#66142"
 msgid "Saved. What does not change at once applies from the next video"
 msgstr "Vistað. Það sem breytist ekki strax gildir frá næsta myndskeiði"
+
+msgctxt "#66144"
+msgid "{0:d} lost"
+msgstr "{0:d} tapaðar"

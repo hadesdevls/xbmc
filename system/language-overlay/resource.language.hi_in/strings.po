@@ -15771,6 +15771,30 @@ msgctxt "#66124"
 msgid "Enhancement layer briefly missing"
 msgstr "एन्हांसमेंट परत पल भर ग़ायब रही"
 
+msgctxt "#66128"
+msgid "Line over the video"
+msgstr "वीडियो पर पंक्ति"
+
+msgctxt "#66129"
+msgid "While a video plays, a line in the corner you choose says what you are watching: format, sound, bitrate and pictures lost. It is not shown over menus. Off by default."
+msgstr "वीडियो चलते समय आपके चुने कोने में एक पंक्ति बताती है कि आप क्या देख रहे हैं: फ़ॉर्मैट, आवाज़, बिटरेट और खोए चित्र। यह मेनू पर नहीं दिखती। डिफ़ॉल्ट रूप से बंद।"
+
+msgctxt "#66130"
+msgid "Top left"
+msgstr "ऊपर बाएँ"
+
+msgctxt "#66131"
+msgid "Top right"
+msgstr "ऊपर दाएँ"
+
+msgctxt "#66132"
+msgid "Bottom left"
+msgstr "नीचे बाएँ"
+
+msgctxt "#66133"
+msgid "Bottom right"
+msgstr "नीचे दाएँ"
+
 msgctxt "#66135"
 msgid "Share this playback"
 msgstr "यह प्लेबैक साझा करें"
@@ -15782,3 +15806,7 @@ msgstr "{0:s} में सहेजा गया"
 msgctxt "#66142"
 msgid "Saved. What does not change at once applies from the next video"
 msgstr "सहेजा गया। जो तुरंत नहीं बदलता वह अगले वीडियो से लागू होगा"
+
+msgctxt "#66144"
+msgid "{0:d} lost"
+msgstr "{0:d} खोए"

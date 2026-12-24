@@ -5451,6 +5451,30 @@ msgctxt "#66124"
 msgid "Enhancement layer briefly missing"
 msgstr "เลเยอร์เสริมหายไปชั่วครู่"
 
+msgctxt "#66128"
+msgid "Line over the video"
+msgstr "บรรทัดบนวิดีโอ"
+
+msgctxt "#66129"
+msgid "While a video plays, a line in the corner you choose says what you are watching: format, sound, bitrate and pictures lost. It is not shown over menus. Off by default."
+msgstr "ขณะเล่นวิดีโอ บรรทัดในมุมที่คุณเลือกจะบอกสิ่งที่กำลังดู: รูปแบบ เสียง บิตเรต และภาพที่หาย จะไม่แสดงทับเมนู ปิดไว้ตามค่าเริ่มต้น"
+
+msgctxt "#66130"
+msgid "Top left"
+msgstr "บนซ้าย"
+
+msgctxt "#66131"
+msgid "Top right"
+msgstr "บนขวา"
+
+msgctxt "#66132"
+msgid "Bottom left"
+msgstr "ล่างซ้าย"
+
+msgctxt "#66133"
+msgid "Bottom right"
+msgstr "ล่างขวา"
+
 msgctxt "#66135"
 msgid "Share this playback"
 msgstr "แชร์การเล่นนี้"
@@ -5462,3 +5486,7 @@ msgstr "บันทึกไว้ที่ {0:s}"
 msgctxt "#66142"
 msgid "Saved. What does not change at once applies from the next video"
 msgstr "บันทึกแล้ว สิ่งที่ไม่เปลี่ยนทันทีจะมีผลตั้งแต่วิดีโอถัดไป"
+
+msgctxt "#66144"
+msgid "{0:d} lost"
+msgstr "หาย {0:d}"

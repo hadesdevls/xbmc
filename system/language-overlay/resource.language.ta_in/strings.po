@@ -9859,6 +9859,30 @@ msgctxt "#66124"
 msgid "Enhancement layer briefly missing"
 msgstr "மேம்பாட்டு அடுக்கு ஒரு கணம் இல்லை"
 
+msgctxt "#66128"
+msgid "Line over the video"
+msgstr "காணொளியின் மேல் வரி"
+
+msgctxt "#66129"
+msgid "While a video plays, a line in the corner you choose says what you are watching: format, sound, bitrate and pictures lost. It is not shown over menus. Off by default."
+msgstr "காணொளி இயங்கும்போது, நீங்கள் தேர்ந்த மூலையில் ஒரு வரி நீங்கள் பார்ப்பதைச் சொல்லும்: வடிவம், ஒலி, பிட்ரேட், இழந்த படங்கள். மெனுக்களின் மேல் காட்டப்படாது. இயல்பாக அணைந்திருக்கும்."
+
+msgctxt "#66130"
+msgid "Top left"
+msgstr "மேல் இடது"
+
+msgctxt "#66131"
+msgid "Top right"
+msgstr "மேல் வலது"
+
+msgctxt "#66132"
+msgid "Bottom left"
+msgstr "கீழ் இடது"
+
+msgctxt "#66133"
+msgid "Bottom right"
+msgstr "கீழ் வலது"
+
 msgctxt "#66135"
 msgid "Share this playback"
 msgstr "இந்த இயக்கத்தைப் பகிர்"
@@ -9870,3 +9894,7 @@ msgstr "{0:s} இல் சேமிக்கப்பட்டது"
 msgctxt "#66142"
 msgid "Saved. What does not change at once applies from the next video"
 msgstr "சேமிக்கப்பட்டது. உடனே மாறாதவை அடுத்த காணொளியிலிருந்து பொருந்தும்"
+
+msgctxt "#66144"
+msgid "{0:d} lost"
+msgstr "{0:d} இழப்பு"

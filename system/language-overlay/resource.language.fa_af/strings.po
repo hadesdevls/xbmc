@@ -17807,6 +17807,30 @@ msgctxt "#66124"
 msgid "Enhancement layer briefly missing"
 msgstr "لایهٔ بهبود لحظه‌ای نبود"
 
+msgctxt "#66128"
+msgid "Line over the video"
+msgstr "خط روی ویدئو"
+
+msgctxt "#66129"
+msgid "While a video plays, a line in the corner you choose says what you are watching: format, sound, bitrate and pictures lost. It is not shown over menus. Off by default."
+msgstr "هنگام پخش ویدئو، خطی در گوشه‌ای که انتخاب می‌کنید می‌گوید چه می‌بینید: قالب، صدا، نرخ بیت و تصویرهای از دست رفته. روی منوها نشان داده نمی‌شود. به‌طور پیش‌فرض خاموش است."
+
+msgctxt "#66130"
+msgid "Top left"
+msgstr "بالا چپ"
+
+msgctxt "#66131"
+msgid "Top right"
+msgstr "بالا راست"
+
+msgctxt "#66132"
+msgid "Bottom left"
+msgstr "پایین چپ"
+
+msgctxt "#66133"
+msgid "Bottom right"
+msgstr "پایین راست"
+
 msgctxt "#66135"
 msgid "Share this playback"
 msgstr "هم‌رسانی این پخش"
@@ -17818,3 +17842,7 @@ msgstr "در {0:s} ذخیره شد"
 msgctxt "#66142"
 msgid "Saved. What does not change at once applies from the next video"
 msgstr "ذخیره شد. آنچه بی‌درنگ تغییر نمی‌کند از ویدئوی بعدی اعمال می‌شود"
+
+msgctxt "#66144"
+msgid "{0:d} lost"
+msgstr "{0:d} از دست رفته"

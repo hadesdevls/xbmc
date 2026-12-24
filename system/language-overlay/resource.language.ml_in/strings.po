@@ -18031,6 +18031,30 @@ msgctxt "#66124"
 msgid "Enhancement layer briefly missing"
 msgstr "മെച്ചപ്പെടുത്തൽ പാളി അല്പനേരം ഇല്ലായിരുന്നു"
 
+msgctxt "#66128"
+msgid "Line over the video"
+msgstr "വീഡിയോയ്ക്ക് മുകളിലെ വരി"
+
+msgctxt "#66129"
+msgid "While a video plays, a line in the corner you choose says what you are watching: format, sound, bitrate and pictures lost. It is not shown over menus. Off by default."
+msgstr "വീഡിയോ പ്ലേ ചെയ്യുമ്പോൾ നിങ്ങൾ തിരഞ്ഞെടുത്ത മൂലയിലെ വരി നിങ്ങൾ കാണുന്നത് എന്തെന്ന് പറയുന്നു: ഫോർമാറ്റ്, ശബ്ദം, ബിറ്റ്റേറ്റ്, നഷ്ടമായ ചിത്രങ്ങൾ. മെനുകൾക്ക് മുകളിൽ കാണിക്കില്ല. സ്വതവേ ഓഫ്."
+
+msgctxt "#66130"
+msgid "Top left"
+msgstr "മുകളിൽ ഇടത്"
+
+msgctxt "#66131"
+msgid "Top right"
+msgstr "മുകളിൽ വലത്"
+
+msgctxt "#66132"
+msgid "Bottom left"
+msgstr "താഴെ ഇടത്"
+
+msgctxt "#66133"
+msgid "Bottom right"
+msgstr "താഴെ വലത്"
+
 msgctxt "#66135"
 msgid "Share this playback"
 msgstr "ഈ പ്ലേബാക്ക് പങ്കിടുക"
@@ -18042,3 +18066,7 @@ msgstr "{0:s}-ൽ സംരക്ഷിച്ചു"
 msgctxt "#66142"
 msgid "Saved. What does not change at once applies from the next video"
 msgstr "സംരക്ഷിച്ചു. ഉടൻ മാറാത്തവ അടുത്ത വീഡിയോ മുതൽ ബാധകം"
+
+msgctxt "#66144"
+msgid "{0:d} lost"
+msgstr "{0:d} നഷ്ടമായി"

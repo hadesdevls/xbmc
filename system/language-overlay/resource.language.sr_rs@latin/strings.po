@@ -1139,6 +1139,30 @@ msgctxt "#66124"
 msgid "Enhancement layer briefly missing"
 msgstr "Sloj poboljšanja nakratko je nedostajao"
 
+msgctxt "#66128"
+msgid "Line over the video"
+msgstr "Red preko videa"
+
+msgctxt "#66129"
+msgid "While a video plays, a line in the corner you choose says what you are watching: format, sound, bitrate and pictures lost. It is not shown over menus. Off by default."
+msgstr "Dok se video reprodukuje, red u uglu koji izaberete govori šta gledate: format, zvuk, brzinu bitova i izgubljene slike. Ne prikazuje se preko menija. Podrazumevano isključeno."
+
+msgctxt "#66130"
+msgid "Top left"
+msgstr "Gore levo"
+
+msgctxt "#66131"
+msgid "Top right"
+msgstr "Gore desno"
+
+msgctxt "#66132"
+msgid "Bottom left"
+msgstr "Dole levo"
+
+msgctxt "#66133"
+msgid "Bottom right"
+msgstr "Dole desno"
+
 msgctxt "#66135"
 msgid "Share this playback"
 msgstr "Podeli ovu reprodukciju"
@@ -1150,3 +1174,7 @@ msgstr "Sačuvano u {0:s}"
 msgctxt "#66142"
 msgid "Saved. What does not change at once applies from the next video"
 msgstr "Sačuvano. Što se ne promeni odmah važi od sledećeg videa"
+
+msgctxt "#66144"
+msgid "{0:d} lost"
+msgstr "{0:d} izgubljeno"

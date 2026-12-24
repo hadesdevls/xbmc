@@ -9951,6 +9951,30 @@ msgctxt "#66124"
 msgid "Enhancement layer briefly missing"
 msgstr "Қабати беҳбудӣ лаҳзае набуд"
 
+msgctxt "#66128"
+msgid "Line over the video"
+msgstr "Сатр болои видео"
+
+msgctxt "#66129"
+msgid "While a video plays, a line in the corner you choose says what you are watching: format, sound, bitrate and pictures lost. It is not shown over menus. Off by default."
+msgstr "Ҳангоми пахши видео сатре дар кунҷи интихобкардаатон мегӯяд, ки чиро тамошо мекунед: формат, садо, битрейт ва тасвирҳои гумшуда. Болои менюҳо нишон дода намешавад. Бо нобаёнӣ хомӯш."
+
+msgctxt "#66130"
+msgid "Top left"
+msgstr "Болои чап"
+
+msgctxt "#66131"
+msgid "Top right"
+msgstr "Болои рост"
+
+msgctxt "#66132"
+msgid "Bottom left"
+msgstr "Поёни чап"
+
+msgctxt "#66133"
+msgid "Bottom right"
+msgstr "Поёни рост"
+
 msgctxt "#66135"
 msgid "Share this playback"
 msgstr "Мубодилаи ин пахш"
@@ -9962,3 +9986,7 @@ msgstr "Дар {0:s} захира шуд"
 msgctxt "#66142"
 msgid "Saved. What does not change at once applies from the next video"
 msgstr "Захира шуд. Он чи фавран тағйир намеёбад, аз видеои оянда амал мекунад"
+
+msgctxt "#66144"
+msgid "{0:d} lost"
+msgstr "{0:d} гумшуда"

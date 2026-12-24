@@ -10719,6 +10719,30 @@ msgctxt "#66124"
 msgid "Enhancement layer briefly missing"
 msgstr "Shtresa përmirësuese mungoi për një çast"
 
+msgctxt "#66128"
+msgid "Line over the video"
+msgstr "Rresht mbi videon"
+
+msgctxt "#66129"
+msgid "While a video plays, a line in the corner you choose says what you are watching: format, sound, bitrate and pictures lost. It is not shown over menus. Off by default."
+msgstr "Gjatë një videoje, një rresht në cepin që zgjedh tregon çfarë po shikon: formatin, zërin, shpejtësinë e biteve dhe figurat e humbura. Nuk shfaqet mbi menutë. I fikur si parazgjedhje."
+
+msgctxt "#66130"
+msgid "Top left"
+msgstr "Lart majtas"
+
+msgctxt "#66131"
+msgid "Top right"
+msgstr "Lart djathtas"
+
+msgctxt "#66132"
+msgid "Bottom left"
+msgstr "Poshtë majtas"
+
+msgctxt "#66133"
+msgid "Bottom right"
+msgstr "Poshtë djathtas"
+
 msgctxt "#66135"
 msgid "Share this playback"
 msgstr "Ndaj këtë luajtje"
@@ -10730,3 +10754,7 @@ msgstr "U ruajt në {0:s}"
 msgctxt "#66142"
 msgid "Saved. What does not change at once applies from the next video"
 msgstr "U ruajt. Çka nuk ndryshon menjëherë vlen nga videoja tjetër"
+
+msgctxt "#66144"
+msgid "{0:d} lost"
+msgstr "{0:d} të humbura"
