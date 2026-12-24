@@ -32183,6 +32183,18 @@ msgctxt "#66341"
 msgid "That permission is only given with the remote control of the TV"
 msgstr ""
 
+#. Hades: a notice, a minute before the PC goes to sleep because a phone asked for it
+#: xbmc/network/hadesweb/WebFilm.cpp
+msgctxt "#66346"
+msgid "The PC goes to sleep in a minute. To keep watching, press any key of the remote control."
+msgstr ""
+
+#. Hades: a notice, after 66346: somebody pressed a key
+#: xbmc/network/hadesweb/WebFilm.cpp
+msgctxt "#66347"
+msgid "It stays on"
+msgstr ""
+
 #. Hades: the title of a row of films and episodes that were left half way
 #: xbmc/network/hadesweb/WebLibrary.cpp
 msgctxt "#66348"

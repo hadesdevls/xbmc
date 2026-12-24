@@ -907,6 +907,14 @@ msgctxt "#66341"
 msgid "That permission is only given with the remote control of the TV"
 msgstr "Ese permiso solo se da con el mando de la tele"
 
+msgctxt "#66346"
+msgid "The PC goes to sleep in a minute. To keep watching, press any key of the remote control."
+msgstr "El PC se duerme dentro de un minuto. Para seguir viendo, pulsa cualquier tecla del mando."
+
+msgctxt "#66347"
+msgid "It stays on"
+msgstr "Se queda encendido"
+
 msgctxt "#66348"
 msgid "Continue watching"
 msgstr "Seguir viendo"

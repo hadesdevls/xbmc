@@ -4,6 +4,7 @@ set(SOURCES Channel.cpp
             Parts.cpp
             Phones.cpp
             Service.cpp
+            WebFilm.cpp
             WebLibrary.cpp)
 
 set(HEADERS Actions.h

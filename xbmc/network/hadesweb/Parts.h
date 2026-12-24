@@ -71,6 +71,11 @@ void OnApplication(std::function<void()> what);
 void InPieces(std::function<bool()> piece);
 constexpr int64_t PIECE_MS = 2;
 
+// ---- the film that plays: its tracks, its subtitles, and when it all goes to sleep (WebFilm.cpp)
+void Film(const Order& order, const CAnswer& answer);
+void TellFilm(const Tell& tell);
+void StopFilm();
+
 // ---- what there is to watch, and what comes next (WebLibrary.cpp)
 void Library(const Order& order, const CAnswer& answer);
 void TellLibrary(const Tell& tell);
