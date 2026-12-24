@@ -31,10 +31,7 @@ void CDemuxMultiSource::Abort()
 
 void CDemuxMultiSource::Dispose()
 {
-  while (!m_demuxerQueue.empty())
-  {
-    m_demuxerQueue.pop();
-  }
+  m_readOrder.Clear();
 
   m_demuxerMap.clear();
   m_DemuxerToInputStreamMap.clear();
@@ -143,7 +140,7 @@ bool CDemuxMultiSource::Open(const std::shared_ptr<CDVDInputStream>& pInput)
 
       m_demuxerMap[demuxer->GetDemuxerId()] = demuxer;
       m_DemuxerToInputStreamMap[demuxer] = *iter;
-      m_demuxerQueue.emplace(-1.0, demuxer);
+      m_readOrder.Add(demuxer, DVD_NOPTS_VALUE);
       ++iter;
     }
   }
@@ -163,52 +160,33 @@ bool CDemuxMultiSource::Reset()
 
 DemuxPacket* CDemuxMultiSource::Read()
 {
-  if (m_demuxerQueue.empty())
-    return NULL;
-
-  DemuxPtr currentDemuxer = m_demuxerQueue.top().second;
-  m_demuxerQueue.pop();
-
-  if (!currentDemuxer)
-    return NULL;
-
-  DemuxPacket* packet = currentDemuxer->Read();
-  if (packet)
-  {
-    double readTime = 0;
-    if (packet->dts != DVD_NOPTS_VALUE)
-      readTime = packet->dts;
-    else
-      readTime = packet->pts;
-    m_demuxerQueue.emplace(readTime, currentDemuxer);
-  }
-  else
-  {
-    auto input = m_DemuxerToInputStreamMap.find(currentDemuxer);
-    if (input != m_DemuxerToInputStreamMap.end())
-    {
-      if (input->second->IsEOF())
-      {
-        CLog::Log(LOGDEBUG, "{} - Demuxer for file {} is at eof, removed it from the queue",
-                  __FUNCTION__, CURL::GetRedacted(currentDemuxer->GetFileName()));
-      }
-      else    //maybe add an error counter?
-        m_demuxerQueue.emplace(-1.0, currentDemuxer);
-    }
-  }
-
-  return packet;
+  // Hades: the demuxer furthest behind, and the next one where it has no packet (DemuxReadOrder.h)
+  return m_readOrder.Read([](const DemuxPtr& demuxer) { return demuxer->Read(); },
+                          [this](const DemuxPtr& demuxer)
+                          {
+                            const auto input = m_DemuxerToInputStreamMap.find(demuxer);
+                            // (one without its input is not read again, as before)
+                            if (input == m_DemuxerToInputStreamMap.end())
+                              return true;
+                            if (!input->second->IsEOF())
+                              return false;
+                            CLog::Log(LOGDEBUG,
+                                      "Read - Demuxer for file {} is at eof, removed it from the "
+                                      "queue",
+                                      CURL::GetRedacted(demuxer->GetFileName()));
+                            return true;
+                          });
 }
 
 bool CDemuxMultiSource::SeekTime(double time, bool backwards, double* startpts)
 {
-  DemuxQueue demuxerQueue = DemuxQueue();
+  m_readOrder.Clear();
   bool ret = false;
   for (auto& iter : m_demuxerMap)
   {
     if (iter.second->SeekTime(time, false, startpts))
     {
-      demuxerQueue.emplace(*startpts, iter.second);
+      m_readOrder.Add(iter.second, *startpts);
       CLog::Log(LOGDEBUG, "{} - starting demuxer from: {:f}", __FUNCTION__, time);
       ret = true;
     }
@@ -217,7 +195,6 @@ bool CDemuxMultiSource::SeekTime(double time, bool backwards, double* startpts)
       CLog::Log(LOGDEBUG, "{} - failed to start demuxing from: {:f}", __FUNCTION__, time);
     }
   }
-  m_demuxerQueue = demuxerQueue;
   return ret;
 }
 

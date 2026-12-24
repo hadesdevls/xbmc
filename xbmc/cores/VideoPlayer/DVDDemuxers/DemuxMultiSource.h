@@ -10,23 +10,14 @@
 
 #include "DVDDemux.h"
 #include "DVDInputStreams/InputStreamMultiSource.h"
+#include "DemuxReadOrder.h"
 
 #include <map>
-#include <queue>
 #include <string>
 #include <utility>
 #include <vector>
 
 typedef std::shared_ptr<CDVDDemux> DemuxPtr;
-
-struct comparator{
-  bool operator()(const std::pair<double, DemuxPtr>& x, const std::pair<double, DemuxPtr>& y) const
-  {
-    return x.first > y.first;
-  }
-};
-
-typedef std::priority_queue<std::pair<double, DemuxPtr>, std::vector<std::pair<double, DemuxPtr>>, comparator> DemuxQueue;
 
 class CDemuxMultiSource : public CDVDDemux
 {
@@ -59,6 +50,7 @@ private:
 
   std::shared_ptr<InputStreamMultiStreams> m_pInput = NULL;
   std::map<DemuxPtr, InputStreamPtr> m_DemuxerToInputStreamMap;
-  DemuxQueue m_demuxerQueue;
+  // Hades: the order in which the demuxers are read (DemuxReadOrder.h)
+  KODI::VIDEOPLAYER::CDemuxReadOrder<DemuxPtr> m_readOrder;
   std::map<int64_t, DemuxPtr> m_demuxerMap;
 };
