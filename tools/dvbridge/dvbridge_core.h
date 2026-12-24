@@ -43,9 +43,10 @@ struct dvbridge_candidate *dvbridge_prepare_transport(
 void dvbridge_candidate_destroy(struct dvbridge_candidate *candidate);
 /* Hades: the candidate made again with the level 5 block taken out to what is drawn over the bars:
  * cover, the edges of the active picture beyond which something is drawn over the picture (1 left,
- * 2 right, 4 top, 8 bottom), whose offsets are sent as 0; and the scene refreshed where that changes
- * the area sent from the last frame's (dvbridge_dv_metadata()). 0: as dvbridge_prepare() made it.
- * The blanking margins (dvbridge_active_area()) stay the film's. */
+ * 2 right, 4 top, 8 bottom), whose offsets are sent as 0, and those held from the frames before it
+ * (DVBRIDGE_DV_COVER_HOLD); a change of the area sent takes a new metadata id and is not a scene cut
+ * (dvbridge_dv_metadata()). 0: as dvbridge_prepare() made it (the edges held, then, only). The
+ * blanking margins (dvbridge_active_area()) stay the film's. */
 bool dvbridge_candidate_cover(struct dvbridge_candidate *candidate, unsigned cover);
 bool dvbridge_commit(struct dvbridge_context *context, const struct dvbridge_candidate *candidate);
 /* The transport packets of the candidate: count packets of 128 bytes, as 32 words each, four bytes
