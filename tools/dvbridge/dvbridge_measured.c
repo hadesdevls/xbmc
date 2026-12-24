@@ -9,6 +9,7 @@
 #include "dvbridge_measured.h"
 
 #include "dvbridge_hdr10plus.h"
+#include "dvbridge_render.h"
 
 #include <libavutil/dovi_meta.h>
 #include <libavutil/mastering_display_metadata.h>
@@ -418,6 +419,15 @@ struct AVDOVIMetadata *dvbridge_measured_placeholder(const struct AVMasteringDis
     unsigned c[3];
     codes(&s, DVBRIDGE_MEASURED_AVG_FLOOR, c); /* (static metadata, before anything is measured) */
     return dvbridge_profile81_metadata(c[0], c[1], c[2], NULL, mastering, light, false, size);
+}
+
+struct AVDOVIMetadata *dvbridge_measured_placeholder_hlg(size_t *size)
+{
+    AVMasteringDisplayMetadata mastering = {0};
+    mastering.has_luminance = 1;
+    mastering.max_luminance = (AVRational){(int)DVBRIDGE_HLG_NOMINAL_PEAK, 1};
+    mastering.min_luminance = (AVRational){0, 1};
+    return dvbridge_measured_placeholder(&mastering, NULL, size);
 }
 
 bool dvbridge_measured_apply(struct AVDOVIMetadata *m, size_t size, const struct dvbridge_measured_l1 *l1)

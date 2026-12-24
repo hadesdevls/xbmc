@@ -123,6 +123,11 @@ struct AVContentLightMetadata;
  * one. NULL without the luminance of the mastering display: no Dolby Vision. */
 struct AVDOVIMetadata *dvbridge_measured_placeholder(const struct AVMasteringDisplayMetadata *mastering,
                                                      const struct AVContentLightMetadata *light, size_t *size);
+/* Hades: the same for an HLG video sent as Dolby Vision (DVBRIDGE_BASE_HLG_TO_PQ, dvbridge_render.h), which has no
+ * mastering display to take the source range from: that of the reference HLG display of BT.2100, 1000 cd/m2
+ * (DVBRIDGE_HLG_NOMINAL_PEAK) over a black of 0, the picture that goes out being made for it. Level 1 from that
+ * peak until the picture is measured. */
+struct AVDOVIMetadata *dvbridge_measured_placeholder_hlg(size_t *size);
 /* The metadata of a picture made from those, as it is presented: its level 1 block, its scene refresh and its level
  * 5 block (added, or replaced) from l1. false: they cannot take it (no level 1 block, no room). */
 bool dvbridge_measured_apply(struct AVDOVIMetadata *metadata, size_t size, const struct dvbridge_measured_l1 *l1);

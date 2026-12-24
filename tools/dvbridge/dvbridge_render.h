@@ -351,7 +351,14 @@ int dvbridge_render_composed(const struct dvbridge_renderer *renderer);
  *  - DVBRIDGE_BASE_HLG: HLG (compatibility 4: profile 8.4), which the clause does not name. Composed
  *    as a base layer in ST 2084 where the RPU declares its HDR picture in ST 2084 at hdr_bit_depth, as
  *    the clause sends one: the reshaping of the RPU then takes the HLG signal to that picture
- *    (libplacebo-9975).
+ *    (libplacebo-9975);
+ *  - DVBRIDGE_BASE_HLG_TO_PQ: HLG in BT.2020 as an ordinary HLG video is (no Dolby Vision metadata of
+ *    its own: HLG sent as Dolby Vision, videoscreen.hadeshlgasdv), whose RPU is that of profile 8.1
+ *    (the identity mapping: the metadata describe a picture in ST 2084). Not composed: libplacebo
+ *    draws it to BT.2020 in ST 2084, through the HLG system of BT.2100 (the inverse OETF and the OOTF)
+ *    for a display of DVBRIDGE_HLG_NOMINAL_PEAK cd/m2 and no more, with no tone mapping, and it goes
+ *    out in the converted transport (never the source transport, whose composer would take the HLG
+ *    signal for one in ST 2084).
  * Where libplacebo does not compose such a picture so (the setting of libplacebo's reshaping for a
  * base layer in BT.1886, an RPU over HLG that declares another picture, or a reason that libplacebo
  * logs), the picture is not drawn, never one composed as if its base layer were in PQ. The bridge
@@ -360,7 +367,16 @@ enum dvbridge_base_transfer {
     DVBRIDGE_BASE_PQ = 0,
     DVBRIDGE_BASE_SDR = 1,
     DVBRIDGE_BASE_HLG = 2,
+    DVBRIDGE_BASE_HLG_TO_PQ = 3,
 };
+/* Hades: the nominal peak luminance of the display that an HLG picture is drawn for when it is sent as Dolby
+ * Vision (DVBRIDGE_BASE_HLG_TO_PQ), in cd/m2. 1000 is the nominal peak of the reference HLG display of
+ * Recommendation ITU-R BT.2100 (table 5, "nominal peak luminance of the display 1000 cd/m2"), where the system
+ * gamma of the OOTF is 1.2, and the display of Report ITU-R BT.2408 that puts reference white (HLG signal 0.75) at
+ * 203 cd/m2: the same white as HDR10 video's graphic white. It is the peak at which the BT.2100 gamma needs no
+ * extension, the same as libplacebo uses for HLG without any other (PL_COLOR_HLG_PEAK). The picture is made as
+ * that display shows it, and the real display maps it from there by its Dolby Vision metadata. */
+#define DVBRIDGE_HLG_NOMINAL_PEAK 1000.0f
 void dvbridge_render_set_base_transfer(struct dvbridge_renderer *renderer, int transfer);
 /* Hades: the last render of a picture whose base layer is not in PQ (above) failed because libplacebo
  * did not compose it: that transfer, or DVBRIDGE_BASE_PQ */
