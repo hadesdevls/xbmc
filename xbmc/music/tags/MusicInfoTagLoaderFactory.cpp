@@ -57,7 +57,7 @@ IMusicInfoTagLoader* CMusicInfoTagLoaderFactory::CreateLoader(const CFileItem& i
     if (addonInfo.first == ADDON::AddonType::AUDIODECODER)
     {
       std::unique_ptr<CAudioDecoder> result = std::make_unique<CAudioDecoder>(addonInfo.second);
-      if (!result->CreateDecoder() && result->SupportsFile(item.GetPath()))
+      if (!result->CreateDecoder())
         continue;
 
       return result.release();
