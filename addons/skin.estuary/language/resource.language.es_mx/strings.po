@@ -942,7 +942,7 @@ msgstr "Dolby Vision Standard (TV-led)"
 #: /xml/DialogPlayerProcessInfo.xml
 #. The TV offers Dolby Vision, but not the Standard interface
 msgctxt "#31669"
-msgid "Dolby Vision without the Standard mode"
+msgid "DV without the Standard mode"
 msgstr "Dolby Vision sin el modo Standard"
 
 #: /xml/DialogPlayerProcessInfo.xml
@@ -1026,8 +1026,8 @@ msgstr "Información del reproductor"
 #: /xml/DialogPlayerProcessInfo.xml
 #. The TV offers Dolby Vision Standard only with the older signalling (the HDMI 1.4b vendor InfoFrame)
 msgctxt "#31683"
-msgid "DV Standard, older signalling (HDMI 1.4b)"
-msgstr "DV Standard, señalización antigua (HDMI 1.4b)"
+msgid "DV Standard, HDMI 1.4b signalling"
+msgstr "DV Standard, señal HDMI 1.4b"
 
 #: /xml/DialogPlayerProcessInfo.xml
 #. Reason: the display offers Dolby Vision only with the older signalling, which is not sent
@@ -1860,7 +1860,7 @@ msgstr "no se sabe"
 #. Note: an SDR video
 msgctxt "#31854"
 msgid "This video has no HDR or Dolby Vision metadata."
-msgstr "Este video no tiene metadatos HDR ni Dolby Vision."
+msgstr "El video no tiene metadatos HDR ni Dolby Vision."
 
 #: /xml/Variables.xml
 #. Primaries row: the mastering primaries are not P3-D65, BT.2020 or BT.709
@@ -1967,8 +1967,8 @@ msgstr "no se usa en Dolby Vision"
 #: /xml/Variables.xml
 #. Fidelity step-down row of the Dolby Vision page, after the level: where the frames with GUI elements of a profile 5 picture cannot keep up otherwise, the pixels that the GUI draws over it are converted back with a simplified rounding (at most 1 code apart, in values close to a half)
 msgctxt "#31873"
-msgid "simplified rounding under the GUI"
-msgstr "redondeo simplificado bajo la interfaz"
+msgid "simpler rounding under the GUI"
+msgstr "redondeo simple bajo la interfaz"
 
 #: addons/skin.estuary/xml/Variables.xml
 #. Reason on the Dolby Vision page of the player information: the base layer of the stream is SDR (BT.1886, profile 8.2), and its pictures could not be composed and converted to PQ as ETSI GS CCM 001 clause 5.5 says (kodi.log says why); the video goes on as Kodi plays it, from its SDR base layer
@@ -2189,8 +2189,8 @@ msgstr "Algunas teles de 2016 (entre ellas LG OLED) y unas pocas posteriores pid
 #: addons/skin.estuary/xml/Variables.xml
 #. How the signal is sent, on the Dolby Vision page of the player information: Dolby Vision Low-Latency, the picture mapped to the display by LibreELEC Hades
 msgctxt "#31925"
-msgid "Low-Latency, mapped to the display by LibreELEC Hades (YCbCr 4:2:2, 12 bits)"
-msgstr "Low-Latency, mapeado a la pantalla por LibreELEC Hades (YCbCr 4:2:2, 12 bits)"
+msgid "Low-Latency, mapped by Hades (4:2:2, 12 bits)"
+msgstr "Low-Latency, mapeado por Hades (4:2:2, 12 bits)"
 
 #: addons/skin.estuary/xml/Variables.xml
 #. Reason on the Dolby Vision page of the player information: the TV input offers Dolby Vision Low-Latency only, and the setting for it is off
@@ -2214,7 +2214,7 @@ msgstr "Señalización"
 #. Its value: the HDMI vendor InfoFrame of HDMI 1.4b, which TVs of 2016 ask for, in place of the Dolby one
 msgctxt "#31929"
 msgid "HDMI 1.4b vendor InfoFrame"
-msgstr "InfoFrame de fabricante de HDMI 1.4b"
+msgstr "InfoFrame HDMI 1.4b"
 
 #: addons/skin.estuary/xml/Variables.xml
 #. Reason on the Dolby Vision page of the player information: the graphics driver does not offer something that native output needs on this output (a property of the connector, or another plane is in use); the log says what
@@ -2309,8 +2309,8 @@ msgstr "el enlace no lleva más"
 #: addons/skin.estuary/xml/Variables.xml
 #. Depth of HDR output, after "8 bits, RGB": the user chose 8-bit RGB in the setting above
 msgctxt "#31985"
-msgid "8-bit RGB set in System > Display"
-msgstr "RGB de 8 bits en Sistema > Pantalla"
+msgid "8-bit RGB set in the settings"
+msgstr "RGB de 8 bits en los ajustes"
 
 #: addons/skin.estuary/xml/Variables.xml
 #. Depth of HDR output, after "10 bits, YCbCr 4:2:0": what the driver said the link carries
@@ -2346,14 +2346,14 @@ msgstr "Conversión a BT.2020"
 #: addons/skin.estuary/xml/Variables.xml
 #. Hades, on the Dolby Vision page of the player information, after #32003, where the other transport is asked for and the video is not one it covers (a scaled one)
 msgctxt "#32004"
-msgid "not possible with this video"
-msgstr "no es posible con este video"
+msgid "fallback for this video"
+msgstr "respaldo para este video"
 
 #: addons/skin.estuary/xml/DialogPlayerProcessInfo.xml
 #. Hades, row: the L5 active area sent to the display, taken out beyond the film's to what is drawn over its bars (the GUI, subtitles)
 msgctxt "#32005"
-msgid "L5 sent (with what is over the bars)"
-msgstr "L5 enviado (con lo que hay sobre las bandas)"
+msgid "L5 sent (with the overlays)"
+msgstr "L5 enviado (con superposición)"
 
 #: system/settings/settings.xml
 #. Hades, value of setting "videoscreen.hadesdvtransport": the composer's picture in IPT-PQ-c2, as licensed players are reported to send it (the default); also on the Dolby Vision page of the player information; the core string #39898
@@ -2801,8 +2801,8 @@ msgstr "El rango de colores (dentro de BT.2020) al que se mapea el Dolby Vision 
 #. Hades: the value of the row "RPU" on the Dolby Vision page of the player information: measured from the picture of an HDR10 video because this output cannot send HDR10 (its driver has no HDR metadata for it) and the display takes Dolby Vision
 #: /xml/DialogPlayerProcessInfo.xml
 msgctxt "#32273"
-msgid "measured by Hades from the picture (this output cannot send HDR10)"
-msgstr "medido por Hades en la imagen (esta salida no puede enviar HDR10)"
+msgid "measured by Hades (no HDR10 output)"
+msgstr "medido por Hades (sin salida HDR10)"
 
 #. Hades: label of setting "videoscreen.hadeshdr10limiton" (core #40974)
 #: system/settings/settings.xml
@@ -3188,7 +3188,7 @@ msgstr "Proyector"
 #. added to the label of "Video scaling method" (video settings): the Dolby Vision output is scaled by Hades, not by this (core #41140)
 msgctxt "#32620"
 msgid "(not used by Dolby Vision output)"
-msgstr "(no lo usa la salida Dolby Vision)"
+msgstr "(no lo usa Dolby Vision)"
 
 #: system/settings/settings.xml
 #. setting label "videoscreen.hadeshlgasdv" (core #41150)
@@ -3205,8 +3205,8 @@ msgstr "Para una pantalla que admite Dolby Vision. Un video HLG puede enviarse c
 #: addons/skin.estuary/xml/DialogPlayerProcessInfo.xml
 #. Hades, the value of the row "RPU" on the Dolby Vision page of the player information: the metadata sent are measured by Hades from the picture of an HLG video that is converted to PQ (the setting "HLG as Dolby Vision", #41150)
 msgctxt "#32632"
-msgid "converted from HLG and measured by Hades from the picture"
-msgstr "convertido desde HLG y medido por Hades en la imagen"
+msgid "converted from HLG, measured by Hades"
+msgstr "convertido de HLG y medido por Hades"
 
 #: system/settings/settings.xml
 #. value of setting "videoscreen.hadeshlgasdv": automatic (core #41152)
@@ -3698,7 +3698,7 @@ msgstr "Cambiar la salida de este video…"
 #. Hades, the colour of a Dolby Vision film of profile 5, which its pictures are coded in
 msgctxt "#32754"
 msgid "IPT-PQ-c2 (Dolby Vision)"
-msgstr "IPT-PQ-c2 (propio de Dolby Vision)"
+msgstr "IPT-PQ-c2 (Dolby Vision)"
 
 #: addons/skin.estuary/xml/DialogPlayerProcessInfo.xml
 #. Hades, footer: the cache of the player
@@ -3811,7 +3811,7 @@ msgstr "Reconstruido a SDR"
 #: addons/skin.estuary/xml/DialogPlayerProcessInfo.xml
 #. Hades, value
 msgctxt "#32784"
-msgid "Ordinary, without Dolby Vision"
+msgid "Ordinary, no Dolby Vision"
 msgstr "Normal, sin Dolby Vision"
 
 #: addons/skin.estuary/xml/DialogPlayerProcessInfo.xml
