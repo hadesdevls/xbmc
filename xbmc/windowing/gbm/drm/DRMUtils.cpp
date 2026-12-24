@@ -213,7 +213,10 @@ std::vector<SurveyedDevice> Survey(const std::vector<drmDevicePtr>& devices, boo
   // look finds it on. Without it the first start after a boot would show Kodi on one display
   // and every later one on another.
   if (AnyOutputOff(FitOutputs(found)))
+  {
+    CLog::LogF(LOGINFO, "a display is connected and off: the graphics devices are looked at again");
     look();
+  }
 
   return found;
 }
@@ -713,6 +716,18 @@ bool CDRMUtils::OpenDrm(bool needConnector, bool atomic)
     const auto settings = settingsComponent ? settingsComponent->GetSettings() : nullptr;
     if (settings)
       asked = settings->GetString(CSettings::SETTING_VIDEOSCREEN_MONITOR);
+
+    // A pass that found no display leaves the last device that it tried open (it is tried again:
+    // CDRMAtomic::InitDrm()). A device that is held open does not put its console back when
+    // Look() closes it, so its display would stay off for this look as well: nothing is held
+    // while the devices are looked at.
+    m_connector = nullptr;
+    m_connectors.clear();
+    if (m_fd >= 0)
+    {
+      close(m_fd);
+      m_fd = -1;
+    }
 
     const std::vector<SurveyedDevice> found = Survey(devices, atomic);
     if (!found.empty())
