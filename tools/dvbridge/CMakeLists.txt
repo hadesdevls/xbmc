@@ -22,7 +22,7 @@ add_library(dvbridge_core STATIC dvbridge_core.c dvbridge_placebo.c dvbridge_ren
                                 dvbridge_upscale.c dvbridge_scene_map.c dvbridge_l5area.c
                                 dvbridge_lut.c dvbridge_lut_atlas.c dvbridge_gl_part.c
                                 dvbridge_gl_widen.c dvbridge_gl_deband.c
-                                dvbridge_fine.c dvbridge_colour.c
+                                dvbridge_fine.c dvbridge_colour.c dvbridge_clf.c
                                 dvbridge_lut_glsl.c)
 set_target_properties(dvbridge_core PROPERTIES POSITION_INDEPENDENT_CODE ON C_STANDARD 11)
 target_include_directories(dvbridge_core PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}")

@@ -7,6 +7,8 @@
  */
 #include "dvbridge_lut.h"
 
+#include "dvbridge_clf.h"
+
 #include <libplacebo/shaders/custom.h>
 #include <math.h>
 #include <stdarg.h>
@@ -978,7 +980,9 @@ struct dvbridge_lut *dvbridge_lut_parse(const void *bytes, size_t size, const ch
         return parse_cube(bytes, size, range, why, why_size);
     if (ends_with(name, ".cal"))
         return parse_cal(bytes, size, why, why_size);
-    say(why, why_size, "the name of the file ends in neither .cube, .3dl, .3dlut nor .cal");
+    if (ends_with(name, ".clf"))
+        return dvbridge_clf_parse(bytes, size, why, why_size);
+    say(why, why_size, "the name of the file ends in neither .cube, .3dl, .3dlut, .cal nor .clf");
     return NULL;
 }
 
