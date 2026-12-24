@@ -25800,7 +25800,7 @@ msgstr ""
 #. output driver can send it (one sentence: the details are in the log); translated in Estuary (#31922)
 #: xbmc/windowing/gbm/WinSystemGbm.cpp
 msgctxt "#39872"
-msgid "The display takes only Dolby Vision Low-Latency: turn it on in System > Display, or turn off the game settings of the TV input."
+msgid "The display takes Dolby Vision only as Low-Latency, which some displays do and a TV input does in its game mode. Turn on Dolby Vision Low-Latency in System > Display to use it."
 msgstr ""
 
 #. Hades: label of setting "videoscreen.hadesdvhdmi14b"; translated in Estuary (#31923)
