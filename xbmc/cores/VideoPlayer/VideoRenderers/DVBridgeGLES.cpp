@@ -1396,6 +1396,23 @@ void CDVBridgeGLES::LogNotes()
               "level 1 alone (the first picture that has them)",
               l.l1[0], l.l1[1], l.l1[2], l.offset[0], l.offset[1], l.offset[2]);
   }
+  // Hades: the clip trim of level 8 in the mapping to the display (dvbridge_level1_clip())
+  if (notes.clip_used)
+  {
+    const dvbridge_level1& l = notes.clip;
+    const std::string second =
+        l.clip_code[1] ? StringUtils::Format(", and code {} ({:+}) by {:.3f}", l.clip_code[1],
+                                             static_cast<int>(l.clip_code[1]) - 2048,
+                                             static_cast<double>(l.clip_weight[1]))
+                       : std::string();
+    CLog::Log(LOGINFO,
+              "DVBridge: the clip trim of level 8 of this stream moves the scene's brightest that its "
+              "pictures are mapped from to a display of {:.0f} cd/m2: code {} ({:+}) by {:.3f}{}, the "
+              "brightest {:.1f} taken as {:.1f} (codes of 4095; the first picture that has it)",
+              static_cast<double>(notes.clip_peak), l.clip_code[0],
+              static_cast<int>(l.clip_code[0]) - 2048, static_cast<double>(l.clip_weight[0]), second,
+              static_cast<double>(l.max) * 4095.0, static_cast<double>(l.max + l.clip) * 4095.0);
+  }
   // Hades: the trim pass (level 2, or level 8 where no level 2 block is for the display or the
   // metadata are of content mapping v4.0) of the metadata in the mapping to the display
   // (dvbridge_trims.h)

@@ -471,6 +471,12 @@ bool dvbridge_level1_effective(const void *metadata, size_t bytes, struct dvbrid
  * out->active
  * whether it changes the picture (a block of all codes 2048 does not). */
 bool dvbridge_trim_select(const void *metadata, size_t bytes, float peak, struct dvbridge_trim *out);
+/* Hades: the clip trim of level 8 in the mapping m of a picture to a display, into level1 (the one that
+ * dvbridge_level1_effective() filled from the same metadata): clip_code, clip_weight and clip, where the trims of
+ * the mapping are on (m->trims) and the metadata are one of the cases that dvbridge_trims.h says are applied; else
+ * they are left 0, and the picture is mapped as before, bit for bit. */
+void dvbridge_level1_clip(const void *metadata, size_t bytes, const struct dvbridge_hdr10_mapping *m,
+                          struct dvbridge_level1 *level1);
 /* Hades: the mapping of a picture to a display (to HDR10, to SDR, or Low-Latency) as libplacebo is asked for it:
  * what the source says of itself (source), the target colour space and the parameters of the colour mapping, for the
  * mapping m, with the sizes of its gamut mapping table (size: intensity, chroma, hue) and the level 1 of the picture

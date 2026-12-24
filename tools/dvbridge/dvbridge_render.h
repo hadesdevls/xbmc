@@ -107,6 +107,12 @@ struct dvbridge_render_notes {
     int trim_off_why;
     struct dvbridge_trim trim;
     float trim_peak;
+    /* Hades: the first picture of the stream whose scene peak the clip trim of a level 8 block moved in the
+     * mapping to the display (dvbridge_level1_clip()): clip, its level 1 with the clip; clip_peak, the display's
+     * peak (cd/m2; for SDR, the white) */
+    bool clip_used;
+    struct dvbridge_level1 clip;
+    float clip_peak;
     /* Hades: the first picture of the stream mapped by its HDR10+ metadata (dvbridge_plain::hdr10plus), once
      * each: hdr10plus_curve, by its tone curve; hdr10plus_statistics, by the curve of the mapping from the
      * scene's brightest of its statistics (a picture whose HDR10+ metadata carry no usable curve). hdr10plus:
