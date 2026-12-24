@@ -26,8 +26,10 @@
 
 #include <array>
 #include <atomic>
+#include <chrono>
 #include <mutex>
 #include <optional>
+#include <string_view>
 #ifdef HAVE_DVBRIDGE
 #include "DVDVideoCodecFFmpeg.h"
 #endif
@@ -388,13 +390,22 @@ VASurfaceID CVideoSurfaces::GetFree(VASurfaceID surf)
 
   if (!m_freeSurfaces.empty())
   {
-    VASurfaceID freeSurf = m_freeSurfaces.front();
-    m_freeSurfaces.pop_front();
+    VASurfaceID freeSurf = m_reuseLast ? m_freeSurfaces.back() : m_freeSurfaces.front();
+    if (m_reuseLast)
+      m_freeSurfaces.pop_back();
+    else
+      m_freeSurfaces.pop_front();
     m_state[freeSurf] = SURFACE_USED_FOR_REFERENCE;
     return freeSurf;
   }
 
   return VA_INVALID_SURFACE;
+}
+
+void CVideoSurfaces::SetReuseLast(bool last)
+{
+  std::unique_lock lock(m_section);
+  m_reuseLast = last;
 }
 
 VASurfaceID CVideoSurfaces::GetAtIndex(int idx)
@@ -850,6 +861,15 @@ void CDecoder::Close()
 
   std::unique_lock lock(m_DecoderSection);
 
+  // Hades: what the sync of a surface handed out again found (FFGetBuffer())
+  if (m_reuseLast && m_reuseHanded)
+    CLog::Log(LOGINFO,
+              "VAAPI: the surface given back last went out first (nvidia-vaapi-driver): {} of {} "
+              "surfaces handed out waited more than 0.1 ms in their sync before they were decoded "
+              "into (the copy of their last picture was still pending)",
+              m_reuseWaited, m_reuseHanded);
+  m_reuseHanded = m_reuseWaited = 0;
+
   FiniVAAPIOutput();
 
   m_framesRef.reset();
@@ -936,6 +956,20 @@ int CDecoder::FFGetBuffer(AVCodecContext *avctx, AVFrame *pic, int flags)
   }
 
   va->m_getBufferError = 0;
+
+  // Hades: nvidia-vaapi-driver does not wait, when a surface is decoded into again on the same
+  // decoder, for the copy of its last picture into its image (nvBeginPicture()); that copy can then
+  // end after the new picture began. A surface handed out right after it was given back can still
+  // have it pending (a picture dropped after a seek), so it is waited for here.
+  if (va->m_reuseLast)
+  {
+    const auto syncStart = std::chrono::steady_clock::now();
+    vaSyncSurface(va->m_vaapiConfig.dpy, surf);
+    // (a wait of more than a tenth of a millisecond: a copy was pending; told in Close())
+    ++va->m_reuseHanded;
+    if (std::chrono::steady_clock::now() - syncStart > std::chrono::microseconds(100))
+      ++va->m_reuseWaited;
+  }
 
   pic->data[1] = pic->data[2] = NULL;
   pic->data[0] = (uint8_t*)(uintptr_t)surf;
@@ -1330,6 +1364,15 @@ bool CDecoder::ConfigVAAPI()
   {
     m_videoSurfaces.AddSurface(surfaces[i]);
   }
+  // Hades: nvidia-vaapi-driver gives each surface that is decoded into an image of its own in
+  // video memory (about 24 MB for 2160p in p010) and keeps it while the surface lives. Handed
+  // out in turn, every surface got one: 28 of them for HEVC with its DPB, which a 2 GB card has
+  // no room for beside the rest of a profile 7 film. Handed out last given back first, only as
+  // many get one as are held at once. Other drivers allocate a surface when it is made: nothing
+  // changes for them.
+  const char* vendor = vaQueryVendorString(m_vaapiConfig.dpy);
+  m_reuseLast = vendor && std::string_view(vendor).find("NVDEC") != std::string_view::npos;
+  m_videoSurfaces.SetReuseLast(m_reuseLast);
 
   // initialize output
   std::unique_lock lock(CServiceBroker::GetWinSystem()->GetGfxContext());
