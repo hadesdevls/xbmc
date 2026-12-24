@@ -111,19 +111,30 @@ void MakeFolder()
   chmod(folder.c_str(), 0700);
 }
 
-std::string ReadPhones()
+//! The phones, and apart from them the keys for home automation: hades-rescue.service is given the first file
+constexpr const char* PHONES = "/phones";
+constexpr const char* KEYS = "/keys";
+
+std::string ReadText(const char* name)
 {
-  std::ifstream file(Folder() + "/phones", std::ios::binary);
+  std::ifstream file(Folder() + name, std::ios::binary);
   std::string text(std::istreambuf_iterator<char>(file), {});
   return text;
 }
 
+std::string ReadPhones()
+{
+  const std::string phones = ReadText(PHONES), both = phones + ReadText(KEYS);
+  // (keys that cannot be read do not put the phones out)
+  return both == phones || CPhones().Read(both) ? both : phones;
+}
+
 //! Whole or not at all, and only for root
-bool WritePhones(const std::string& text)
+bool WriteText(const char* file, std::string_view text)
 {
   const std::string folder = Folder();
   MakeFolder();
-  const std::string name = folder + "/phones", next = name + ".new";
+  const std::string name = folder + file, next = name + ".new";
   unlink(next.c_str());
   const int fd = open(next.c_str(), O_WRONLY | O_CREAT | O_EXCL | O_CLOEXEC | O_NOFOLLOW, 0600);
   if (fd < 0)
@@ -141,6 +152,14 @@ bool WritePhones(const std::string& text)
     close(in);
   }
   return true;
+}
+
+bool WritePhones(const std::string& text)
+{
+  const auto [phones, keys] = InTwo(text);
+  // (the keys hardly ever change, and that a phone was used is written down once an hour)
+  const bool good = keys == ReadText(KEYS) || WriteText(KEYS, keys);
+  return WriteText(PHONES, phones) && good;
 }
 
 std::shared_ptr<CApplicationPlayer> Player()

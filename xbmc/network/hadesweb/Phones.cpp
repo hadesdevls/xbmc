@@ -219,6 +219,12 @@ std::string CPhones::Text() const
   return out;
 }
 
+std::pair<std::string_view, std::string_view> InTwo(std::string_view text)
+{
+  const size_t at = text.find("\naction ");
+  return at == std::string_view::npos ? std::pair(text, std::string_view()) : std::pair(text.substr(0, at + 1), text.substr(at + 1));
+}
+
 const ActionKey* CPhones::FindKey(std::string_view id) const
 {
   const auto key = std::ranges::find(m_keys, id, &ActionKey::id);

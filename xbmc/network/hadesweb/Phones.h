@@ -136,4 +136,11 @@ private:
   std::vector<ActionKey> m_keys;
 };
 
+/*!
+ * \brief The text of CPhones as the two files that it is kept in: the phones, with the key of this side, and the keys for
+ *        home automation, which who answers the phones while Kodi does not has no use for (rescue/Rescue.cpp) and is not
+ *        given. One after the other they are the whole text again.
+ */
+std::pair<std::string_view, std::string_view> InTwo(std::string_view text);
+
 } // namespace HADESWEB
