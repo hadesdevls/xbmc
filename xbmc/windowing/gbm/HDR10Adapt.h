@@ -61,6 +61,9 @@ enum class Verdict
   NO_SOURCE_PEAK, //!< the stream gives neither MaxCLL nor the peak of its mastering display
   NO_DISPLAY_PEAK, //!< the display gives no peak (its EDID), and none is set for the mapping
   NOT_BRIGHTER, //!< automatic: the peak of the source is not above that of the display
+  //! automatic: the video's peak is above that of the display, but the one the curve maps from (its
+  //! mastering display, MaxCLL where that is missing) is not: nothing would be compressed
+  NOTHING_TO_MAP,
 };
 
 //! What a picture says of itself
@@ -125,6 +128,13 @@ constexpr Decision Decide(Mode mode, const Picture& picture, const Display& disp
     d.verdict = Verdict::NO_DISPLAY_PEAK;
   else if (mode == Mode::AUTOMATIC && !(d.sourcePeak > display.peak))
     d.verdict = Verdict::NOT_BRIGHTER;
+  // (the peak the curve maps from, as libplacebo takes it and as CDVBridgeGLES::
+  // ConversionOutputAdapted() tells it: the mastering display's, else MaxCLL; at or under the
+  // display's, the picture and what the display is told would be those of the video, for the GPU
+  // time of drawing it: the second independent review of 1.0 RC6, O-A1. libplacebo clamps it at
+  // 10000, which changes no verdict here: the video's peak is at most 10000 and above the display's.)
+  else if (mode == Mode::AUTOMATIC && !((picture.mdl > 0 ? picture.mdl : picture.maxCll) > display.peak))
+    d.verdict = Verdict::NOTHING_TO_MAP;
   else
     d.verdict = Verdict::ADAPTED;
   return d;
@@ -287,6 +297,9 @@ constexpr const char* Why(Verdict verdict)
       return "the display gives no peak in its EDID, and none is set for the mapping to the display";
     case Verdict::NOT_BRIGHTER:
       return "its peak is not above that of the display";
+    case Verdict::NOTHING_TO_MAP:
+      return "its peak is above that of the display, but the curve maps from the peak of its "
+             "mastering display, which is not: nothing would be compressed";
   }
   return "";
 }
@@ -303,6 +316,7 @@ constexpr const char* Code(Verdict verdict, Mode mode)
       return "notbrighter";
     case Verdict::NO_SOURCE_PEAK:
     case Verdict::NO_DISPLAY_PEAK:
+    case Verdict::NOTHING_TO_MAP:
       return "no";
     default:
       return "";
