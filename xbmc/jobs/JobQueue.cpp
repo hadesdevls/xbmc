@@ -13,17 +13,12 @@
 
 #include <algorithm>
 #include <mutex>
-
-void CJobQueue::CJobPointer::CancelJob()
-{
-  CServiceBroker::GetJobManager()->CancelJob(m_id);
-  m_id = 0;
-}
+#include <utility>
 
 struct CJobQueue::JobFinder
 {
   explicit JobFinder(const CJob* job) : m_job(job) {}
-  bool operator()(const CJobPointer& jobPtr) const { return jobPtr.GetJob() == m_job; }
+  bool operator()(const CJobPointer& jobPtr) const { return jobPtr.job.get() == m_job; }
 
   const CJob* m_job{nullptr};
 };
@@ -37,7 +32,22 @@ CJobQueue::CJobQueue(bool lifo, unsigned int jobsAtOnce, CJob::PRIORITY priority
 
 CJobQueue::~CJobQueue()
 {
+  CloseQueue();
+}
+
+void CJobQueue::CloseQueue()
+{
+  std::shared_ptr<CJobManager> jobManager;
+  {
+    std::unique_lock lock(m_section);
+    m_closed = true;
+    jobManager = m_jobManager.lock();
+  }
+
   CancelJobs();
+
+  if (jobManager)
+    jobManager->RemoveCallback(this);
 }
 
 void CJobQueue::OnJobComplete(unsigned int jobID, bool success, CJob* job)
@@ -52,73 +62,119 @@ void CJobQueue::OnJobAbort(unsigned int jobID, CJob* job)
 
 void CJobQueue::CancelJob(const CJob* job)
 {
-  std::unique_lock lock(m_section);
-  const auto i = std::ranges::find_if(m_processing, JobFinder(job));
-  if (i != m_processing.cend())
+  CJobPointer cancelled;
   {
-    i->CancelJob();
-    m_processing.erase(i);
+    std::unique_lock lock(m_section);
+    const auto i = std::ranges::find_if(m_processing, JobFinder(job));
+    if (i != m_processing.end())
+    {
+      cancelled = std::move(*i);
+      m_processing.erase(i);
+    }
+    else
+    {
+      const auto j = std::ranges::find_if(m_jobQueue, JobFinder(job));
+      if (j == m_jobQueue.end())
+        return;
+      cancelled = std::move(*j);
+      m_jobQueue.erase(j);
+    }
     UpdateIdleState();
+  }
+  CancelJob(cancelled);
+}
+
+void CJobQueue::CancelJob(const CJobPointer& job)
+{
+  if (job.id == 0)
     return;
-  }
-  const auto j = std::ranges::find_if(m_jobQueue, JobFinder(job));
-  if (j != m_jobQueue.cend())
-  {
-    j->FreeJob();
-    m_jobQueue.erase(j);
-    UpdateIdleState();
-  }
+
+  if (const std::shared_ptr<CJobManager> jobManager{CServiceBroker::GetJobManager()})
+    jobManager->CancelJob(job.id, this);
 }
 
 bool CJobQueue::AddJob(CJob* job)
 {
-  const auto jobMatcher = [job](const CJobPointer& jobPtr) { return jobPtr.GetJob()->Equals(job); };
-
-  std::unique_lock lock(m_section);
-  // check if we have this job already.  If so, we're done.
-  if (std::ranges::find_if(m_jobQueue, jobMatcher) != m_jobQueue.cend() ||
-      std::ranges::find_if(m_processing, jobMatcher) != m_processing.cend())
+  CJobPointer newJob{std::shared_ptr<CJob>(job)};
+  const auto jobMatcher = [job](const CJobPointer& jobPtr) { return jobPtr.job->Equals(job); };
+  Jobs refused;
   {
-    delete job;
-    return false;
+    std::unique_lock lock(m_section);
+    // check if we have this job already.  If so, we're done.
+    if (m_closed || std::ranges::any_of(m_jobQueue, jobMatcher) ||
+        std::ranges::any_of(m_processing, jobMatcher))
+    {
+      return false;
+    }
+
+    if (m_lifo)
+      m_jobQueue.emplace_back(newJob);
+    else
+      m_jobQueue.emplace_front(newJob);
+
+    refused = QueueNextJob();
   }
 
-  if (m_lifo)
-    m_jobQueue.emplace_back(job);
-  else
-    m_jobQueue.emplace_front(job);
+  // our caller is told of this one by what we return
+  const bool added{std::erase(refused, newJob.job) == 0};
+  AbortJobs(refused);
+  return added;
+}
 
-  QueueNextJob();
-
-  return true;
+void CJobQueue::AbortJobs(const Jobs& jobs)
+{
+  for (const auto& job : jobs)
+    OnJobAbort(0, job.get());
 }
 
 void CJobQueue::OnJobNotify(const CJob* job)
 {
-  std::unique_lock lock(m_section);
+  CJobPointer ended;
+  Jobs refused;
+  {
+    std::unique_lock lock(m_section);
 
-  // check if this job is in our processing list
-  const auto it = std::ranges::find_if(m_processing, JobFinder(job));
-  if (it != m_processing.cend())
-    m_processing.erase(it);
+    // check if this job is in our processing list
+    const auto it = std::ranges::find_if(m_processing, JobFinder(job));
+    if (it != m_processing.end())
+    {
+      ended = std::move(*it);
+      m_processing.erase(it);
+    }
 
-  // request a new job be queued
-  QueueNextJob();
+    // request a new job be queued
+    refused = QueueNextJob();
+  }
+  AbortJobs(refused);
 }
 
-void CJobQueue::QueueNextJob()
+CJobQueue::Jobs CJobQueue::QueueNextJob()
 {
-  std::unique_lock lock(m_section);
-  while (!m_jobQueue.empty() && m_processing.size() < m_jobsAtOnce)
+  Jobs refused;
+  if (!m_jobQueue.empty() && m_processing.size() < m_jobsAtOnce)
   {
-    CJobPointer& job = m_jobQueue.back();
-    job.SetId(CServiceBroker::GetJobManager()->AddJob(job.GetJob(), this, m_priority));
-    if (job.GetId() > 0)
-      m_processing.emplace_back(job);
-    m_jobQueue.pop_back();
+    const std::shared_ptr<CJobManager> jobManager{CServiceBroker::GetJobManager()};
+    m_jobManager = jobManager;
+
+    while (!m_jobQueue.empty() && m_processing.size() < m_jobsAtOnce)
+    {
+      CJobPointer job{std::move(m_jobQueue.back())};
+      m_jobQueue.pop_back();
+
+      // jobs equal to one of this queue were turned down already, and only this very job says
+      // when it ends
+      if (jobManager)
+        job.id = jobManager->AddJob(job.job, this, m_priority, CJobManager::Duplicates::KEEP);
+
+      if (job.id > 0)
+        m_processing.emplace_back(std::move(job));
+      else
+        refused.emplace_back(std::move(job.job));
+    }
   }
 
   UpdateIdleState();
+  return refused;
 }
 
 void CJobQueue::UpdateIdleState()
@@ -131,12 +187,17 @@ void CJobQueue::UpdateIdleState()
 
 void CJobQueue::CancelJobs()
 {
-  std::unique_lock lock(m_section);
-  std::ranges::for_each(m_processing, [](CJobPointer& jp) { jp.CancelJob(); });
-  std::ranges::for_each(m_jobQueue, [](CJobPointer& jp) { jp.FreeJob(); });
-  m_jobQueue.clear();
-  m_processing.clear();
-  UpdateIdleState();
+  Queue queued;
+  Processing processing;
+  {
+    std::unique_lock lock(m_section);
+    queued.swap(m_jobQueue);
+    processing.swap(m_processing);
+    UpdateIdleState();
+  }
+
+  for (const auto& job : processing)
+    CancelJob(job);
 }
 
 bool CJobQueue::IsProcessing() const
