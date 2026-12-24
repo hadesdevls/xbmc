@@ -60,6 +60,32 @@ extern "C" {
 #define RINT lrint
 #endif
 
+#ifdef HAVE_DVBRIDGE
+namespace
+{
+// Consecutive Dolby Vision pictures without their RPU after which the stream leaves native output
+// (a single one is not drawn; many would end in DisableNativeDVOutput() for the whole session).
+constexpr unsigned int DV_MISSING_RPU_MAX = 12;
+
+// Consecutive pictures with Dolby Vision metadata after which a stream that left native output
+// because the metadata was missing returns to it (2 s at 24 fps). It doubles each time the stream
+// leaves native output again, up to DV_RPU_BACK_MAX (1 min at 24 fps), so that metadata that keeps
+// coming and going does not switch the output back and forth.
+constexpr unsigned int DV_RPU_BACK = 48;
+constexpr unsigned int DV_RPU_BACK_MAX = 1440;
+
+// Base pictures waiting for their enhancement pictures. Both layers are decoded side by side, so
+// the enhancement picture of the oldest one normally arrives within a few pictures; with this many
+// waiting it is late or missing. Each waiting picture holds a base-layer decoder surface and a
+// VAAPI render picture (VAAPI adds as many of both for dual-layer streams, so that the
+// renderer's queue stays full meanwhile).
+constexpr size_t DV_EL_LATE_PENDING = 6;
+
+// Late or missing enhancement pictures in a row after which the layer is resynchronized.
+constexpr unsigned int DV_EL_LATE_RESYNC = 3;
+} // namespace
+#endif
+
 enum DecoderState
 {
   STATE_NONE,
@@ -550,6 +576,8 @@ void CDVDVideoCodecFFmpeg::Dispose()
   m_dvLate = 0;
   m_dvLateInRow = 0;
   m_dvSoftware = false;
+  m_dvRpuBack = DV_RPU_BACK;
+  m_dvRpuReturns = 0;
   m_dvNativeOutput = false;
 #endif
   av_frame_free(&m_pFrame);
@@ -755,26 +783,6 @@ bool CDVDVideoCodecFFmpeg::AddData(const DemuxPacket &packet)
 }
 
 #ifdef HAVE_DVBRIDGE
-namespace
-{
-// Consecutive Dolby Vision pictures without their RPU after which the stream leaves native output
-// (a single one is not drawn; many would end in DisableNativeDVOutput() for the whole session).
-constexpr unsigned int DV_MISSING_RPU_MAX = 12;
-
-// Consecutive pictures with Dolby Vision metadata after which a stream that left native output
-// because the metadata was missing returns to it (2 s at 24 fps).
-constexpr unsigned int DV_RPU_BACK = 48;
-
-// Base pictures waiting for their enhancement pictures. Both layers are decoded side by side, so
-// the enhancement picture of the oldest one normally arrives within a few pictures; with this many
-// waiting it is late or missing. Each waiting picture holds a base-layer decoder surface (VAAPI
-// adds as many surfaces for dual-layer streams).
-constexpr size_t DV_EL_LATE_PENDING = 6;
-
-// Late or missing enhancement pictures in a row after which the layer is resynchronized.
-constexpr unsigned int DV_EL_LATE_RESYNC = 3;
-} // namespace
-
 void CDVDVideoCodecFFmpeg::ResyncDVEnhancement(const char* reason)
 {
   // The enhancement layer is never given up: it starts again at the next random-access point
@@ -797,26 +805,33 @@ void CDVDVideoCodecFFmpeg::CheckNativeDVPicture(VideoPicture* picture)
   // Pictures without Dolby Vision metadata cannot be drawn natively (a single one is only not
   // drawn). When the metadata stays missing, this stream uses the ordinary output, and it
   // returns to native output as soon as the metadata is steadily back. Native output is not
-  // disabled for the session.
-  if (!picture->doviMetadata.Data())
+  // disabled for the session. A picture that carries the previous RPU again (its access unit had
+  // none) is still drawn with it, but counts as missing: a stretch without RPUs must not go on
+  // with stale metadata. Except in profile 5: its base layer has no ordinary rendition
+  // (IPTPQc2), so the previous RPU is the best there is.
+  const bool repeatedIsMissing = m_hints.dovi.dv_profile != 5;
+  if (!picture->doviMetadata.Data() || (picture->doviRpuRepeated && repeatedIsMissing))
   {
     m_dvPresentRpu = 0;
     if (!m_dvOrdinary && ++m_dvMissingRpu == DV_MISSING_RPU_MAX)
     {
-      CLog::Log(LOGWARNING, "DV: {} consecutive pictures came without Dolby Vision metadata "
-                            "(RPU); ordinary output until the metadata is back",
+      CLog::Log(LOGWARNING, "DV: {} consecutive pictures came without their own Dolby Vision "
+                            "metadata (RPU); ordinary output until the metadata is back",
                 DV_MISSING_RPU_MAX);
+      if (m_dvRpuReturns)
+        m_dvRpuBack = std::min(m_dvRpuBack * 2, DV_RPU_BACK_MAX);
       m_dvOrdinary = true;
     }
   }
   else
   {
     m_dvMissingRpu = 0;
-    if (m_dvOrdinary && ++m_dvPresentRpu == DV_RPU_BACK)
+    if (m_dvOrdinary && ++m_dvPresentRpu == m_dvRpuBack)
     {
       CLog::Log(LOGINFO, "DV: Dolby Vision metadata is back ({} consecutive pictures); native "
                          "output again",
-                DV_RPU_BACK);
+                m_dvRpuBack);
+      ++m_dvRpuReturns;
       m_dvOrdinary = false;
     }
   }
@@ -1528,7 +1543,16 @@ bool CDVDVideoCodecFFmpeg::GetPictureCommon(VideoPicture* pVideoPicture)
   }
 
   pVideoPicture->doviMetadata.Reset();
+#ifdef HAVE_DVBRIDGE
+  // The frame's own pts pairs it with its enhancement picture, which takes the pts of the
+  // base-layer packet; best_effort_timestamp can switch to the dts on timestamp faults.
+  pVideoPicture->doviSourcePts = m_pFrame->pts != AV_NOPTS_VALUE
+                                     ? m_pFrame->pts
+                                     : m_pFrame->best_effort_timestamp;
+  pVideoPicture->doviRpuRepeated = false;
+#else
   pVideoPicture->doviSourcePts = m_pFrame->best_effort_timestamp;
+#endif
   if (pVideoPicture->hdrType == StreamHdrType::HDR_TYPE_DOLBYVISION)
   {
     sd = av_frame_get_side_data(m_pFrame, AV_FRAME_DATA_DOVI_METADATA);
@@ -1536,6 +1560,12 @@ bool CDVDVideoCodecFFmpeg::GetPictureCommon(VideoPicture* pVideoPicture)
     {
       if (!pVideoPicture->doviMetadata.Assign(sd->data, sd->size))
         CLog::Log(LOGWARNING, "Unable to retain Dolby Vision picture metadata");
+#ifdef HAVE_DVBRIDGE
+      // FFmpeg attaches the last parsed RPU again to a picture whose access unit carried none;
+      // only the raw RPU buffer, attached with a parsed RPU, tells them apart.
+      pVideoPicture->doviRpuRepeated =
+          !av_frame_get_side_data(m_pFrame, AV_FRAME_DATA_DOVI_RPU_BUFFER);
+#endif
       AVDOVIMetadata* dovi = (AVDOVIMetadata*)sd->data;
       const AVDOVIRpuDataHeader* hdr = av_dovi_get_header(dovi);
       const AVDOVIDataMapping* mapping = av_dovi_get_mapping(dovi);
