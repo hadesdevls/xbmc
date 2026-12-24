@@ -1078,8 +1078,12 @@ bool CLinuxRendererGLES::DVBridgeConfigChanged(const VideoPicture& picture) cons
   // by the bridge: the method of the video, the output, or a failure)
   if (!m_dvRequested)
     return WantsDVBridge(picture) || WantsDVConversion(picture) != m_dvConvert ||
+           // The same pass can produce SDR or adapted HDR10. Its target
+           // selects both the mapping and the signal sent to the display.
            (!m_dvConvert &&
-            (WantsPlainMapping(picture) || WantsHdr10Adapt(picture)) != m_plainMap) ||
+            (m_plainMap && !m_plainAdapt
+                 ? !WantsPlainMapping(picture)
+                 : WantsPlainMapping(picture) || WantsHdr10Adapt(picture) != m_plainMap)) ||
            (m_dvConvert && picture.doviConvertSdr != m_dvConvertSdr) ||
            (m_dvConvert && !m_dvConvertDescribed && picture.doviMetadata.Data() != nullptr) ||
            // (Hades: and when the knee of the BT.2390 curve of a mapping to SDR is no longer the
