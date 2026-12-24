@@ -267,6 +267,9 @@ struct dvbridge_renderer {
      * the step-down; from level 1 on it goes out converted (dvbridge_render_step_levels()) */
     bool scaled_source;
     pl_tex planes[2];
+    /* Hades: the luma of the composer of CCM 001 is drawn in a pass of its own, not in the shader that reads it:
+     * a render with it there failed on this GPU, and one without it drew (render_image()) */
+    bool luma_apart;
     struct dvbridge_source_packer *source_packer;
     struct dvbridge_source_params source_params;
     /* Hades: the IPT tunnel (dvbridge_render_use_ipt()): asked for, the last picture went out so, and
@@ -1571,6 +1574,34 @@ static void time_render(struct dvbridge_renderer *r, struct pl_render_params *pa
     }
 }
 
+/* Hades: a render whose picture is drawn on by libplacebo (converted, Low-Latency, HDR10, SDR) with the luma of the
+ * composer of CCM 001 made in the shader that reads it (pl_render_params.dovi_ccm_luma_in_reader, libplacebo-9989):
+ * the pass that wrote it, over the whole picture into 32-bit floats, and its texture are not made; the same values,
+ * so the same picture. Where a render with it fails on this GPU and one without it draws, it is not asked for again
+ * (luma_apart). */
+static bool render_image(struct dvbridge_renderer *r, const struct pl_frame *image, const struct pl_frame *target,
+                         struct pl_render_params *params)
+{
+#ifdef PL_DOVI_CCM_LUMA_READ
+    params->dovi_ccm_luma_in_reader = !r->luma_apart && params->dovi_ccm;
+#endif
+    time_render(r, params);
+    if (pl_render_image(r->renderer, image, target, params))
+        return true;
+#ifdef PL_DOVI_CCM_LUMA_READ
+    if (!params->dovi_ccm_luma_in_reader)
+        return false;
+    pl_renderer_reset_errors(r->renderer, NULL);
+    dvbridge_gl_drain_errors();
+    params->dovi_ccm_luma_in_reader = false;
+    time_render(r, params);
+    r->luma_apart = pl_render_image(r->renderer, image, target, params);
+    return r->luma_apart;
+#else
+    return false;
+#endif
+}
+
 /* Hades: a pass of the bridge's own begins and ends: its time is read on a later frame, never waited
  * for. A query whose time has not come back by the time its place is needed again is dropped. */
 static void timer_begin(struct dvbridge_renderer *r, int which)
@@ -2542,8 +2573,7 @@ static bool render(struct dvbridge_renderer *r, const struct pl_frame *source,
             r->clean_place[2] = geometry.width;
             r->clean_place[3] = geometry.height;
         }
-        time_render(r, &params);
-        rendered = pl_render_image(r->renderer, &image, &target, &params);
+        rendered = render_image(r, &image, &target, &params);
     }
     /* Hades: a picture drawn with the upscaler's shaders that the composer of CCM 001 did not compose (libplacebo's
      * reshaping composed it after they read the luma of its base layer): not shown, and drawn again without them */
@@ -4283,8 +4313,7 @@ static bool render_hdr10(struct dvbridge_renderer *r, const struct pl_frame *sou
         signal_clamped = plain != NULL;
         trim.called = trim.on;
     } else {
-        time_render(r, &params);
-        rendered = pl_render_image(r->renderer, &image, &target, &params);
+        rendered = render_image(r, &image, &target, &params);
     }
     /* Hades: a picture of Dolby Vision drawn with the upscaler's shaders that the composer of CCM 001 did not
      * compose (it refused its metadata or failed, and libplacebo's reshaping composed it after the shaders had read
