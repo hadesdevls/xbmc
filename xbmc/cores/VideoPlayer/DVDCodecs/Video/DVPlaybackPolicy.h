@@ -1410,6 +1410,65 @@ constexpr ConversionGivenUp ConversionGivenUpOf(int profile, int compatibility)
                                                          : ConversionGivenUp::STOPPED;
 }
 
+/*!
+ * \brief Hades: what CWinSystemGbmGLESContext::RenderDVConversion() returns where nothing of the
+ *        picture was to be drawn into the window in this frame
+ *
+ * The framebuffer bound is not the window's (a capture of the video), or no part of the picture
+ * lies in the window (a video window of no size, or moved out of the screen; the window as it is
+ * being changed). Nothing failed: such a frame is not counted towards giving the reconstruction up
+ * (ConversionGiveUpCount), and it is less than 0, as the -1 of a picture not drawn, for every
+ * other reader.
+ */
+constexpr int CONVERSION_NOT_ASKED = -2;
+
+/*!
+ * \brief Hades: the count after which CLinuxRendererGLES::Render() gives the reconstruction of a
+ *        video up (ConversionFailed()): two seconds of film of pictures in a row that were not
+ *        drawn rebuilt
+ *
+ * A picture drawn again (paused) counts once; one for which the last picture rebuilt is shown
+ * counts (it was not rebuilt). A picture rebuilt begins the count again. A frame with nothing to
+ * draw into the window (CONVERSION_NOT_ASKED: a capture, a video window of no size, the window
+ * being changed) neither counts nor begins it again: it says nothing of whether the pictures can
+ * be rebuilt, and a video whose base layer is no picture by itself stops where they cannot
+ * (ConversionGivenUpOf()).
+ */
+class ConversionGiveUpCount
+{
+public:
+  static constexpr unsigned int FAILURES = 48;
+  /*!
+   * \param drawn what RenderDVConversion() returned: 1 this picture, 0 the one before it, less
+   *        than 0 nothing (CONVERSION_NOT_ASKED: nothing was to be drawn)
+   * \param serial of the picture (VideoPicture::doviSerial)
+   * \return true once, with the picture after which the reconstruction is given up
+   */
+  constexpr bool Drawn(int drawn, unsigned int serial)
+  {
+    if (drawn == 1)
+    {
+      Reset();
+      return false;
+    }
+    if (drawn == CONVERSION_NOT_ASKED || serial == m_failedSerial)
+      return false;
+    m_failedSerial = serial;
+    return ++m_failures == FAILURES;
+  }
+  //! a new configuration of the renderer
+  constexpr void Reset()
+  {
+    m_failures = 0;
+    m_failedSerial = 0;
+  }
+  constexpr unsigned int Failures() const { return m_failures; }
+
+private:
+  unsigned int m_failures = 0;
+  unsigned int m_failedSerial = 0;
+};
+
 //! Hades: what the picture of a Dolby Vision stream that is not sent natively is reconstructed for
 enum class ConversionTarget
 {

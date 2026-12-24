@@ -38,6 +38,7 @@ extern "C" {
 
 #ifdef HAVE_DVBRIDGE
 #include "UpscalerChoice.h"
+#include "cores/VideoPlayer/DVDCodecs/Video/DVPlaybackPolicy.h"
 #include "utils/DVBridgeDiagnosticState.h"
 
 struct dvbridge_geometry;
@@ -259,9 +260,9 @@ protected:
   //! reconstructed can be shown for it (DVBRIDGE::ConversionShowsBase())
   bool DVConversionShowsBase(int idx) const;
   //! pictures in a row that could not be reconstructed, and the last of them (one that is drawn
-  //! again, as while paused, counts once)
-  unsigned int m_dvConvertFailures = 0;
-  unsigned int m_dvConvertFailedSerial = 0;
+  //! again, as while paused, counts once; Hades: a frame with nothing to draw into the window does
+  //! not count, DVBRIDGE::ConversionGiveUpCount)
+  DVBRIDGE::ConversionGiveUpCount m_dvConvertGiveUp;
   //! The window system's count of late output restorations when this renderer was configured.
   unsigned int m_dvOutputRestores = 0;
   /*!

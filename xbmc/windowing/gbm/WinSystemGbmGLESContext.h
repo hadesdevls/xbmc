@@ -351,7 +351,8 @@ public:
    *        layer (DVBRIDGE::ConversionShowsBase()); then the last one reconstructed stands in for
    *        it only in the same run of the stream (DVBRIDGE::ConversionRepeats())
    * \return 1: this picture; 0: it could not be reconstructed, and the one before it is in its
-   *         place; -1: nothing was drawn
+   *         place; -1: nothing was drawn; Hades: DVBRIDGE::CONVERSION_NOT_ASKED (-2): nothing was to
+   *         be drawn into the window (a capture's framebuffer, no part of the picture in the window)
    */
   int RenderDVConversion(const CDVBridgeGLES::Layer& layer,
                          const AVFrame* enhancement,
