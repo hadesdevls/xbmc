@@ -234,7 +234,12 @@ namespace OVERLAY {
     //! Hades: subtitles in the black bars (SubtitleBars.h): the setting, the bar under the picture,
     //! and whether a menu of the disc is shown (nothing moves then); inPicture: they go inside the
     //! picture, just above the bar (subtitles.hadesinpicture), not into it
-    void SetSubtitleBars(bool on, const KODI::SUBTITLES::BARS::Bar& bar, bool menu, bool inPicture)
+    //! (Hades: top, the bar above the picture, for the groups that the disc put at the top)
+    void SetSubtitleBars(bool on,
+                         const KODI::SUBTITLES::BARS::Bar& bar,
+                         bool menu,
+                         bool inPicture,
+                         const KODI::SUBTITLES::BARS::Bar& top = {})
     {
       if (!(bar == m_bars))
         m_barsTallest = 0.0f;
@@ -242,6 +247,7 @@ namespace OVERLAY {
       m_bars = bar;
       m_barsMenu = menu;
       m_barsInPicture = inPicture;
+      m_barsTop = top;
     }
     void SetVideoRect(CRect &source, CRect &dest, CRect &view);
     void SetStereoMode(const std::string &stereomode);
@@ -413,6 +419,8 @@ namespace OVERLAY {
     bool m_barsMenu{false};
     bool m_barsInPicture{false};
     KODI::SUBTITLES::BARS::Bar m_bars;
+    KODI::SUBTITLES::BARS::Bar m_barsTop; // (Hades: see SetSubtitleBars())
+    mutable int m_barsTopSaid{-1}; // (Hades: the rows of the bar above that kodi.log said last)
     mutable float m_barsTallest{0.0f};
     mutable struct
     {
@@ -428,6 +436,8 @@ namespace OVERLAY {
     //! Hades: ... the room under the picture for a block of need pixels, said in kodi.log where it
     //! changes (kind: what is placed)
     KODI::SUBTITLES::BARS::Place BarsPlace(float need, const char* kind, float margin = 0.0f) const;
+    //! Hades: ... and under the bar above the picture, for a group that the disc put at the top
+    KODI::SUBTITLES::BARS::Place BarsPlaceTop(float need, float margin) const;
     //! Hades: ... where the bottom of the box of text subtitles that Kodi styles goes (the line
     //! position of libass), or nothing where they stay where Kodi puts them
     std::optional<double> BarsTextPosition(const CDVDOverlayLibass& overlay,

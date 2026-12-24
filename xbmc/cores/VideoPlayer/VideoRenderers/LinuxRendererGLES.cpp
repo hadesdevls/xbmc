@@ -303,6 +303,7 @@ bool CLinuxRendererGLES::Configure(const VideoPicture &picture, float fps, unsig
   m_renderOrientation = orientation;
   // Hades: a video (or another configuration of it) starts from no bar for its subtitles (SubtitleBars.h)
   m_subtitleBars.Reset();
+  m_subtitleBarsTop.Reset();
 
   // The stereo mode is what makes ManageRenderArea() take one half of a stereoscopic frame for
   // each eye. The OpenGL renderer sets the same flags.
@@ -713,6 +714,7 @@ void CLinuxRendererGLES::SubtitleBarsTick(int index)
     {
       m_barsMeasured = measured;
       m_subtitleBars.Reset();
+      m_subtitleBarsTop.Reset();
       if (!measured)
         m_barsMeasure.Release();
     }
@@ -730,9 +732,15 @@ void CLinuxRendererGLES::SubtitleBarsTick(int index)
                           : 1.0f;
   const float black = buf.m_srcFullRange ? 0.0f : 16.0f / 255.0f;
   KODI::SUBTITLES::BARS::Measure measure;
+  KODI::SUBTITLES::BARS::Measure measureTop; // (Hades: the bar above the picture)
   if (m_barsMeasure.Tick(luma.id, luma.texwidth, luma.texheight, static_cast<int>(m_sourceWidth),
-                         static_cast<int>(m_sourceHeight), scale, black, measure))
-    m_subtitleBars.Measured(measure, std::chrono::duration<double>(now.time_since_epoch()).count());
+                         static_cast<int>(m_sourceHeight), scale, black, measure,
+                         &measureTop))
+  {
+    const double seconds = std::chrono::duration<double>(now.time_since_epoch()).count();
+    m_subtitleBars.Measured(measure, seconds);
+    m_subtitleBarsTop.Measured(measureTop, seconds);
+  }
 }
 
 void CLinuxRendererGLES::LogPictureSettings(const VideoPicture& picture,

@@ -626,6 +626,7 @@ void CRenderer::RepositionBitmapSubtitles(std::vector<SRenderItem>& items) const
   // the bottom of two lines goes (the tallest group placed so far is the room of two lines); a group
   // that does not fit stays as the rest of this function places it
   size_t inBar = groups.size();
+  float topBelow = -1.0f; // (Hades: the top of the place under the bar above the picture, where there is one)
   if (bars)
   {
     for (size_t i = groups.size(); i-- > 0;)
@@ -673,6 +674,31 @@ void CRenderer::RepositionBitmapSubtitles(std::vector<SRenderItem>& items) const
       }
       break;
     }
+    // Hades: ... and inside the picture, the highest group of lines, where the disc put it at the top,
+    // goes just under the bar above the picture where it reaches into it, as the lowest goes just above
+    // the bar under it (subtitles.hadesinpicture, PlaceBelow(); issue #40): no further than clears the
+    // next group under it, which is not moved. With the position of picture subtitles on, the stacking
+    // below starts there (topBelow).
+    if (m_barsInPicture && !groups.empty() && groups.front().toTop)
+    {
+      SGroup& g = groups.front();
+      const SUBTITLES::BARS::Place place =
+          BarsPlaceTop(g.rect.Height(), static_cast<float>(m_subtitleVerticalMargin));
+      if (place.below)
+        topBelow = place.blockTop;
+      const float next = groups.size() > 1 ? groups[1].rect.y1 : m_rv.y2;
+      const float offset = m_bitmapPosition ? 0.0f
+                                            : SUBTITLES::BARS::TopGroupOffset(
+                                                  place, g.rect.y1, g.rect.y2, next,
+                                                  picture.Height() * 0.02f);
+      if (offset > 0.0f)
+      {
+        for (size_t k = g.first; k <= g.last; ++k)
+          items[subs[k].first].state.y += offset;
+        g.rect.y1 += offset;
+        g.rect.y2 += offset;
+      }
+    }
     if (!m_bitmapPosition && !m_bitmapsInView)
       return;
   }
@@ -704,7 +730,8 @@ void CRenderer::RepositionBitmapSubtitles(std::vector<SRenderItem>& items) const
     return offset;
   };
 
-  float nextTop = topTarget;
+  // (Hades: under the bar above the picture, subtitles inside the picture)
+  float nextTop = topBelow >= 0.0f ? std::max(topTarget, topBelow) : topTarget;
   for (const SGroup& g : groups)
   {
     if (g.toTop)
@@ -761,6 +788,31 @@ bool CRenderer::BarsApply() const
          (m_subtitleAlign == SUBTITLES::Align::BOTTOM_INSIDE ||
           m_subtitleAlign == SUBTITLES::Align::BOTTOM_OUTSIDE) &&
          (m_stereomode.empty() || m_stereomode == "mono") && m_rv.Height() > 0.0f;
+}
+
+SUBTITLES::BARS::Place CRenderer::BarsPlaceTop(float need, float margin) const
+{
+  namespace BARS = SUBTITLES::BARS;
+  const BARS::Rect source{m_rs.x1, m_rs.y1, m_rs.x2, m_rs.y2};
+  const BARS::Rect dest{m_rd.x1, m_rd.y1, m_rd.x2, m_rd.y2};
+  const BARS::Rect view{m_rv.x1, m_rv.y1, m_rv.x2, m_rv.y2};
+  const BARS::Place place =
+      BARS::PlaceBelow(source, dest, view, m_barsTop, need, margin, BARS::GapOf(m_rv.Height()));
+  // (a line in kodi.log where the bar above changes)
+  if (m_barsTopSaid != m_barsTop.rows)
+  {
+    m_barsTopSaid = m_barsTop.rows;
+    CLog::Log(LOGINFO,
+              "Subtitles inside the picture: {}; a group of lines of a picture subtitle that the disc put at "
+              "the top {}",
+              m_barsTop.rows > 0
+                  ? StringUtils::Format("the bar above the picture is {} of its {} rows ({})", m_barsTop.rows,
+                                        m_barsTop.height, m_barsTop.how ? m_barsTop.how : "")
+                  : std::string("no bar found above the picture (yet: a bright scene shows it)"),
+              place.below ? "goes just under it where it reaches into it"
+                          : StringUtils::Format("stays where the disc put it: {}", place.why ? place.why : ""));
+  }
+  return place;
 }
 
 SUBTITLES::BARS::Place CRenderer::BarsPlace(float need, const char* kind, float margin) const

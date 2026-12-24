@@ -59,7 +59,8 @@ public:
             int height,
             float scale,
             float black,
-            Measure& out);
+            Measure& out,
+            Measure* top = nullptr);
 
 private:
   bool Init();
