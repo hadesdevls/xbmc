@@ -6697,7 +6697,7 @@ bool CVideoPlayer::OpenVideoStream(CDVDStreamInfo& hint, bool reset)
               (hint.colorTransferCharacteristic == AVCOL_TRC_SMPTE2084 ||
                hint.colorTransferCharacteristic == AVCOL_TRC_ARIB_STD_B67) &&
                   !asSdr),
-          static_cast<int>(res), hint.bitdepth > 8);
+          static_cast<int>(res), hint.bitdepth > 8, DVBRIDGE::Stereo3DAsSdrOf(hint));
 #endif
       {
         // Hades: the player sets the mode of its video (a window does not take it for its own:
