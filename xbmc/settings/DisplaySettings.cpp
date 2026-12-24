@@ -317,6 +317,7 @@ constexpr std::string_view HADES_RESET[] = {
     "videoplayer.hadesactiveareazoom",
     "videoscreen.hadesplaybackmode",
     "videoscreen.hadeskodiplayerinfo",
+    "videoplayer.hadesscopes",
     "videoplayer.hadesupscalerhd",
     "videoplayer.hadesupscalersd",
     "videoplayer.hadesupscaleranime",

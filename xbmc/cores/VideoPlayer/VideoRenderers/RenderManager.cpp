@@ -44,6 +44,7 @@
 #include <vector>
 #ifdef HAVE_DVBRIDGE
 #include "DVBridgeGLES.h"
+#include "HadesScopesService.h"
 #include "cores/VideoPlayer/DVDCodecs/Video/DVPlaybackPolicy.h"
 #include "dvbridge_l5area.h"
 #include "windowing/gbm/WinSystemGbmGLESContext.h"
@@ -1135,6 +1136,12 @@ void CRenderManager::Render(bool clear, DWORD flags, DWORD alpha, bool gui)
   // the just-presented region is video-only: OSD, GUI and subtitles come later
   if (presented)
     ServiceVideoCaptures();
+#ifdef HAVE_DVBRIDGE
+  // Hades: ... which is where the video analyser measures it while it is open (HadesScopesService.h);
+  // closed, one load of an atomic
+  if (presented && HADES_SCOPES::IsActive())
+    HADES_SCOPES::TapOutput(*m_pRenderer);
+#endif
 
   // Hades: ... which is where the eye of a 3D video drawn in this pass is copied to measure its
   // depth (CStereoDepthMeter): in the pass of the interface, or (HDR) in the pass after it that draws the video of
