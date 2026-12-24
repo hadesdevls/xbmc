@@ -396,6 +396,30 @@ void dvbridge_dvplus_metadata(const struct dvbridge_dvplus_stats *s, AVDynamicHD
     w->color_saturation_mapping_flag = 0;
 }
 
+bool dvbridge_dvplus_present_again(struct dvbridge_dvplus *m, double pts, struct dvbridge_dvplus_stats *stats)
+{
+    if (!m || !m->presented || pts != m->last_pts || !m->have || m->unmeasured > m->params.lost)
+        return false;
+    if (!m->last_send) {
+        ++m->counts.sent;
+        if (m->counts.unsent)
+            --m->counts.unsent;
+    }
+    m->last_send = true;
+    m->last_stats = m->sent;
+    if (stats)
+        *stats = m->sent;
+    return true;
+}
+
+int64_t dvbridge_dvplus_wait_budget(int64_t now, int64_t last_vblank, int64_t period, int64_t margin)
+{
+    if (period <= 0 || last_vblank <= 0 || now < last_vblank || now - last_vblank > 1000000000 || margin < 0)
+        return 0;
+    const int64_t next = last_vblank + ((now - last_vblank) / period + 1) * period;
+    return next - margin - now;
+}
+
 bool dvbridge_dvplus_sent(const struct dvbridge_dvplus *m, struct dvbridge_dvplus_stats *stats)
 {
     if (!m || !m->have || m->unmeasured > m->params.lost)
