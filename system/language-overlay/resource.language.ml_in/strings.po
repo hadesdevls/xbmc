@@ -18243,10 +18243,6 @@ msgctxt "#66118"
 msgid "This source does not say how much arrives"
 msgstr "എത്ര എത്തുന്നുവെന്ന് ഈ ഉറവിടം പറയുന്നില്ല"
 
-msgctxt "#66119"
-msgid "Since it began"
-msgstr "തുടങ്ങിയതുമുതൽ"
-
 msgctxt "#66121"
 msgid "Pictures lost: {0:d}"
 msgstr "നഷ്ടമായ ചിത്രങ്ങൾ: {0:d}"
@@ -21458,6 +21454,66 @@ msgstr "ശബ്ദം {0:s} സെ. നേരത്തെ"
 msgctxt "#67423"
 msgid "Draws the light of a Dolby Vision film on the Dolby Vision page of the player information (key O): the brightest frame and the average light of each moment, from the metadata of every frame. A film on a disk of this device is drawn whole: it is read once in the background, at the lowest priority and at a bounded rate, and the result is kept for the next time. One from your network or from the internet is drawn as it plays, and nothing more is read for it."
 msgstr "പ്ലെയർ വിവരങ്ങളിലെ (O കീ) Dolby Vision പേജിൽ ഒരു Dolby Vision സിനിമയുടെ പ്രകാശം വരയ്ക്കുന്നു: ഓരോ ഫ്രെയിമിന്റെയും മെറ്റാഡാറ്റയിൽ നിന്ന്, ഓരോ നിമിഷത്തെയും ഏറ്റവും തെളിഞ്ഞ ഫ്രെയിമും ശരാശരി പ്രകാശവും. ഈ ഉപകരണത്തിന്റെ ഡിസ്കിലുള്ള സിനിമ മുഴുവനായി വരയ്ക്കുന്നു: അത് ഒരുതവണ പശ്ചാത്തലത്തിൽ, ഏറ്റവും താഴ്ന്ന മുൻഗണനയിൽ, പരിമിതമായ നിരക്കിൽ വായിക്കുന്നു, ഫലം അടുത്ത തവണത്തേക്ക് സൂക്ഷിക്കുന്നു. നിങ്ങളുടെ നെറ്റ്‌വർക്കിൽ നിന്നോ ഇന്റർനെറ്റിൽ നിന്നോ ഉള്ളത് പ്ലേ ചെയ്യുമ്പോൾ വരയ്ക്കുന്നു, അതിനായി കൂടുതൽ ഒന്നും വായിക്കുന്നില്ല."
+
+msgctxt "#67424"
+msgid "What the file holds: its kind of picture, its size, its pictures per second and its compression."
+msgstr "ഫയലിലുള്ളത്: ചിത്രത്തിന്റെ തരം, വലുപ്പം, സെക്കൻഡിലെ ചിത്രങ്ങൾ, ചുരുക്കൽ."
+
+msgctxt "#67425"
+msgid "The data that the film uses each second. It rises with detail and movement."
+msgstr "സിനിമ ഓരോ സെക്കൻഡിലും ഉപയോഗിക്കുന്ന ഡാറ്റ. വിശദാംശവും ചലനവും കൂടുമ്പോൾ ഇത് കൂടും."
+
+msgctxt "#67426"
+msgid "How the colour is written: BT.709 for HD, BT.2020 for HDR. The TV has to read it the same way."
+msgstr "നിറം എഴുതിയ രീതി: HD-ക്ക് BT.709, HDR-ന് BT.2020. ടിവിയും അതേ രീതിയിൽ വായിക്കണം."
+
+msgctxt "#67427"
+msgid "What Hades does with the film: who decodes it, how it is sized and how its light is fitted."
+msgstr "സിനിമയിൽ Hades ചെയ്യുന്നത്: ആര് ഡീകോഡ് ചെയ്യുന്നു, വലുപ്പവും വെളിച്ചവും എങ്ങനെ ക്രമീകരിക്കുന്നു."
+
+msgctxt "#67428"
+msgid "What your TV receives now. It depends on the film, on what the TV accepts and on your settings."
+msgstr "നിങ്ങളുടെ ടിവിക്ക് ഇപ്പോൾ കിട്ടുന്നത്. സിനിമ, ടിവി സ്വീകരിക്കുന്നവ, നിങ്ങളുടെ ക്രമീകരണം എന്നിവയെ ആശ്രയിക്കുന്നു."
+
+msgctxt "#67429"
+msgid "This comes from your settings, not from the film."
+msgstr "ഇത് നിങ്ങളുടെ ക്രമീകരണത്തിൽ നിന്നാണ്, സിനിമയിൽ നിന്നല്ല."
+
+msgctxt "#67430"
+msgid "HDR10+ says how bright each scene is, so that the TV adapts scene by scene."
+msgstr "ഓരോ രംഗത്തിനും എത്ര വെളിച്ചമെന്ന് HDR10+ പറയുന്നു; ടിവി രംഗം തോറും ക്രമീകരിക്കും."
+
+msgctxt "#67431"
+msgid "What your TV says that it accepts. Hades chooses what to send by it."
+msgstr "സ്വീകരിക്കുമെന്ന് ടിവി പറയുന്നത്. എന്ത് അയയ്ക്കണമെന്ന് Hades ഇതനുസരിച്ച് തിരഞ്ഞെടുക്കുന്നു."
+
+msgctxt "#67432"
+msgid "The sound and the subtitles that play now. The player has a button to change them."
+msgstr "ഇപ്പോൾ പ്ലേ ചെയ്യുന്ന ശബ്ദവും സബ്ടൈറ്റിലും. അവ മാറ്റാൻ പ്ലെയറിൽ ബട്ടണുണ്ട്."
+
+msgctxt "#67433"
+msgid "The speakers that get sound now, and those that your TV or receiver says that it accepts."
+msgstr "ഇപ്പോൾ ശബ്ദം കിട്ടുന്ന സ്പീക്കറുകളും, ടിവിയോ റിസീവറോ സ്വീകരിക്കുമെന്ന് പറയുന്നവയും."
+
+msgctxt "#67434"
+msgid "How this device does its work. It helps to find out why a video does not play smoothly."
+msgstr "ഈ ഉപകരണം പ്രവർത്തിക്കുന്ന രീതി. വീഡിയോ സുഗമമാകാത്തതിന്റെ കാരണം കണ്ടെത്താൻ സഹായിക്കും."
+
+msgctxt "#67435"
+msgid "Pictures that were not ready in time. A few at the start or after a jump are normal, and nobody notices one alone. It matters if they keep coming while the film plays."
+msgstr "സമയത്തിന് തയ്യാറാകാത്ത ചിത്രങ്ങൾ. തുടക്കത്തിലോ ചാട്ടത്തിന് ശേഷമോ ചിലത് സാധാരണമാണ്, ഒരെണ്ണം ആരും ശ്രദ്ധിക്കില്ല. സിനിമ ഓടുമ്പോൾ തുടർന്നും വന്നാൽ ശ്രദ്ധിക്കണം."
+
+msgctxt "#67436"
+msgid "What this device runs now. Say it if you report a problem."
+msgstr "ഈ ഉപകരണത്തിൽ ഇപ്പോൾ പ്രവർത്തിക്കുന്നത്. പ്രശ്നം അറിയിക്കുമ്പോൾ ഇത് പറയുക."
+
+msgctxt "#67437"
+msgid "Where the film comes from, and whether it arrives faster than it is used."
+msgstr "സിനിമ എവിടെ നിന്ന് വരുന്നു, ഉപയോഗിക്കുന്നതിനേക്കാൾ വേഗത്തിൽ എത്തുന്നുണ്ടോ എന്നത്."
+
+msgctxt "#67438"
+msgid "How the channel reaches you. If its quality falls, look at the aerial and its cable."
+msgstr "ചാനൽ നിങ്ങളിലെത്തുന്ന രീതി. ഗുണനിലവാരം കുറഞ്ഞാൽ ആന്റിനയും കേബിളും നോക്കുക."
 
 msgctxt "#67439"
 msgid "{0:d} in {1:s}"

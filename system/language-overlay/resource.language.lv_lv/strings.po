@@ -4995,10 +4995,6 @@ msgctxt "#66118"
 msgid "This source does not say how much arrives"
 msgstr "Šis avots nesaka, cik daudz pienāk"
 
-msgctxt "#66119"
-msgid "Since it began"
-msgstr "Kopš sākuma"
-
 msgctxt "#66121"
 msgid "Pictures lost: {0:d}"
 msgstr "Zudušie attēli: {0:d}"
@@ -8210,6 +8206,66 @@ msgstr "skaņa {0:s} s agrāk"
 msgctxt "#67423"
 msgid "Draws the light of a Dolby Vision film on the Dolby Vision page of the player information (key O): the brightest frame and the average light of each moment, from the metadata of every frame. A film on a disk of this device is drawn whole: it is read once in the background, at the lowest priority and at a bounded rate, and the result is kept for the next time. One from your network or from the internet is drawn as it plays, and nothing more is read for it."
 msgstr "Atskaņotāja informācijas (taustiņš O) Dolby Vision lapā uzzīmē Dolby Vision filmas gaismu: katra brīža spilgtāko kadru un vidējo gaismu no katra kadra metadatiem. Filma šīs ierīces diskā tiek uzzīmēta visa: to vienreiz nolasa fonā ar zemāko prioritāti un ierobežotā ātrumā, un rezultātu patur nākamajai reizei. Filma no jūsu tīkla vai interneta tiek zīmēta atskaņošanas gaitā, un tās dēļ nekas vairāk netiek nolasīts."
+
+msgctxt "#67424"
+msgid "What the file holds: its kind of picture, its size, its pictures per second and its compression."
+msgstr "Kas ir failā: attēla veids, izmērs, attēlu skaits sekundē un saspiešana."
+
+msgctxt "#67425"
+msgid "The data that the film uses each second. It rises with detail and movement."
+msgstr "Dati, ko filma izmanto katru sekundi. To ir vairāk, ja ir daudz detaļu un kustības."
+
+msgctxt "#67426"
+msgid "How the colour is written: BT.709 for HD, BT.2020 for HDR. The TV has to read it the same way."
+msgstr "Kā pierakstīta krāsa: BT.709 formātam HD, BT.2020 formātam HDR. Televizoram tā jālasa tāpat."
+
+msgctxt "#67427"
+msgid "What Hades does with the film: who decodes it, how it is sized and how its light is fitted."
+msgstr "Ko Hades dara ar filmu: kas to dekodē, kā to mērogo un kā pielāgo tās gaismu."
+
+msgctxt "#67428"
+msgid "What your TV receives now. It depends on the film, on what the TV accepts and on your settings."
+msgstr "Ko jūsu televizors saņem tagad. Tas atkarīgs no filmas, no tā, ko televizors pieņem, un no jūsu iestatījumiem."
+
+msgctxt "#67429"
+msgid "This comes from your settings, not from the film."
+msgstr "Tas nāk no jūsu iestatījumiem, nevis no filmas."
+
+msgctxt "#67430"
+msgid "HDR10+ says how bright each scene is, so that the TV adapts scene by scene."
+msgstr "HDR10+ norāda katras ainas spilgtumu, lai televizors pielāgotos ainu pa ainai."
+
+msgctxt "#67431"
+msgid "What your TV says that it accepts. Hades chooses what to send by it."
+msgstr "Ko jūsu televizors saka, ka pieņem. Pēc tā Hades izvēlas, ko sūtīt."
+
+msgctxt "#67432"
+msgid "The sound and the subtitles that play now. The player has a button to change them."
+msgstr "Skaņa un subtitri, kas tiek atskaņoti tagad. Atskaņotājam ir poga to maiņai."
+
+msgctxt "#67433"
+msgid "The speakers that get sound now, and those that your TV or receiver says that it accepts."
+msgstr "Skaļruņi, kas tagad saņem skaņu, un tie, ko jūsu televizors vai uztvērējs saka, ka pieņem."
+
+msgctxt "#67434"
+msgid "How this device does its work. It helps to find out why a video does not play smoothly."
+msgstr "Kā strādā šī ierīce. Tas palīdz noskaidrot, kāpēc video nerit vienmērīgi."
+
+msgctxt "#67435"
+msgid "Pictures that were not ready in time. A few at the start or after a jump are normal, and nobody notices one alone. It matters if they keep coming while the film plays."
+msgstr "Attēli, kas nebija gatavi laikā. Daži sākumā vai pēc pārlēciena ir normāli, un vienu atsevišķu neviens nepamana. Tas ir svarīgi, ja tie turpina rasties filmas laikā."
+
+msgctxt "#67436"
+msgid "What this device runs now. Say it if you report a problem."
+msgstr "Kas darbojas šajā ierīcē. Norādiet to, ja ziņojat par problēmu."
+
+msgctxt "#67437"
+msgid "Where the film comes from, and whether it arrives faster than it is used."
+msgstr "No kurienes nāk filma un vai tā pienāk ātrāk, nekā tiek izmantota."
+
+msgctxt "#67438"
+msgid "How the channel reaches you. If its quality falls, look at the aerial and its cable."
+msgstr "Kā kanāls nonāk pie jums. Ja kvalitāte krītas, pārbaudiet antenu un tās kabeli."
 
 msgctxt "#67439"
 msgid "{0:d} in {1:s}"

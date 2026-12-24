@@ -10071,10 +10071,6 @@ msgctxt "#66118"
 msgid "This source does not say how much arrives"
 msgstr "எவ்வளவு வருகிறது என்பதை இந்த மூலம் சொல்வதில்லை"
 
-msgctxt "#66119"
-msgid "Since it began"
-msgstr "தொடங்கியதிலிருந்து"
-
 msgctxt "#66121"
 msgid "Pictures lost: {0:d}"
 msgstr "இழந்த படங்கள்: {0:d}"
@@ -13286,6 +13282,66 @@ msgstr "ஒலி {0:s} s முந்தி"
 msgctxt "#67423"
 msgid "Draws the light of a Dolby Vision film on the Dolby Vision page of the player information (key O): the brightest frame and the average light of each moment, from the metadata of every frame. A film on a disk of this device is drawn whole: it is read once in the background, at the lowest priority and at a bounded rate, and the result is kept for the next time. One from your network or from the internet is drawn as it plays, and nothing more is read for it."
 msgstr "பிளேயர் தகவலின் (O விசை) Dolby Vision பக்கத்தில் ஒரு Dolby Vision திரைப்படத்தின் ஒளியை வரைகிறது: ஒவ்வொரு கணத்தின் மிகப் பிரகாசமான பிரேமும் சராசரி ஒளியும், ஒவ்வொரு பிரேமின் மெட்டாடேட்டாவிலிருந்து. இந்தச் சாதனத்தின் வட்டில் உள்ள திரைப்படம் முழுமையாக வரையப்படும்: பின்னணியில், மிகக் குறைந்த முன்னுரிமையில், வரையறுக்கப்பட்ட வேகத்தில் ஒருமுறை படிக்கப்பட்டு, அடுத்த முறைக்கு விளைவு சேமிக்கப்படும். உங்கள் பிணையத்திலிருந்தோ இணையத்திலிருந்தோ வருவது இயங்கும்போதே வரையப்படும், அதற்காகக் கூடுதலாக எதுவும் படிக்கப்படாது."
+
+msgctxt "#67424"
+msgid "What the file holds: its kind of picture, its size, its pictures per second and its compression."
+msgstr "கோப்பில் உள்ளவை: படத்தின் வகை, அளவு, நொடிக்கான படங்கள், சுருக்கம்."
+
+msgctxt "#67425"
+msgid "The data that the film uses each second. It rises with detail and movement."
+msgstr "திரைப்படம் ஒவ்வொரு நொடியும் பயன்படுத்தும் தரவு. நுணுக்கமும் அசைவும் கூடினால் உயரும்."
+
+msgctxt "#67426"
+msgid "How the colour is written: BT.709 for HD, BT.2020 for HDR. The TV has to read it the same way."
+msgstr "நிறம் எழுதப்பட்ட விதம்: HD-க்கு BT.709, HDR-க்கு BT.2020. டிவி அதே விதத்தில் படிக்க வேண்டும்."
+
+msgctxt "#67427"
+msgid "What Hades does with the film: who decodes it, how it is sized and how its light is fitted."
+msgstr "திரைப்படத்தில் Hades செய்வது: யார் குறிவிலக்குகிறார், அளவும் ஒளியும் எப்படிப் பொருத்தப்படுகின்றன."
+
+msgctxt "#67428"
+msgid "What your TV receives now. It depends on the film, on what the TV accepts and on your settings."
+msgstr "உங்கள் டிவி இப்போது பெறுவது. திரைப்படம், டிவி ஏற்பவை, உங்கள் அமைப்புகளைப் பொறுத்தது."
+
+msgctxt "#67429"
+msgid "This comes from your settings, not from the film."
+msgstr "இது உங்கள் அமைப்புகளிலிருந்து வருகிறது, திரைப்படத்திலிருந்து அல்ல."
+
+msgctxt "#67430"
+msgid "HDR10+ says how bright each scene is, so that the TV adapts scene by scene."
+msgstr "ஒவ்வொரு காட்சியும் எவ்வளவு ஒளியானது என HDR10+ சொல்கிறது; டிவி காட்சிக்குக் காட்சி மாறும்."
+
+msgctxt "#67431"
+msgid "What your TV says that it accepts. Hades chooses what to send by it."
+msgstr "உங்கள் டிவி ஏற்பதாகச் சொல்பவை. எதை அனுப்புவது என்பதை Hades இதைக் கொண்டு தேர்கிறது."
+
+msgctxt "#67432"
+msgid "The sound and the subtitles that play now. The player has a button to change them."
+msgstr "இப்போது ஒலிக்கும் ஒலியும் வசனங்களும். அவற்றை மாற்ற இயக்கியில் பொத்தான் உண்டு."
+
+msgctxt "#67433"
+msgid "The speakers that get sound now, and those that your TV or receiver says that it accepts."
+msgstr "இப்போது ஒலி பெறும் ஒலிபெருக்கிகளும், உங்கள் டிவி அல்லது பெறுநர் ஏற்பதாகச் சொல்பவையும்."
+
+msgctxt "#67434"
+msgid "How this device does its work. It helps to find out why a video does not play smoothly."
+msgstr "இந்தச் சாதனம் வேலை செய்யும் விதம். காணொளி ஏன் சீராக ஓடவில்லை எனக் கண்டறிய உதவும்."
+
+msgctxt "#67435"
+msgid "Pictures that were not ready in time. A few at the start or after a jump are normal, and nobody notices one alone. It matters if they keep coming while the film plays."
+msgstr "நேரத்துக்குத் தயாராகாத படங்கள். தொடக்கத்தில் அல்லது தாவலுக்குப் பின் சில இருப்பது இயல்பு; ஒன்றை யாரும் கவனிப்பதில்லை. திரைப்படம் ஓடும்போது தொடர்ந்து வந்தால் கவனிக்க வேண்டும்."
+
+msgctxt "#67436"
+msgid "What this device runs now. Say it if you report a problem."
+msgstr "இந்தச் சாதனத்தில் இப்போது இயங்குபவை. சிக்கலைத் தெரிவிக்கும்போது இதைக் குறிப்பிடுங்கள்."
+
+msgctxt "#67437"
+msgid "Where the film comes from, and whether it arrives faster than it is used."
+msgstr "திரைப்படம் எங்கிருந்து வருகிறது, பயன்படுத்துவதைவிட வேகமாக வருகிறதா என்பது."
+
+msgctxt "#67438"
+msgid "How the channel reaches you. If its quality falls, look at the aerial and its cable."
+msgstr "அலைவரிசை உங்களை அடையும் விதம். தரம் குறைந்தால் ஆண்டெனாவையும் அதன் கேபிளையும் பாருங்கள்."
 
 msgctxt "#67439"
 msgid "{0:d} in {1:s}"

@@ -531,10 +531,6 @@ msgctxt "#66118"
 msgid "This source does not say how much arrives"
 msgstr "Ez a forrás nem közli, mennyi érkezik"
 
-msgctxt "#66119"
-msgid "Since it began"
-msgstr "A kezdet óta"
-
 msgctxt "#66121"
 msgid "Pictures lost: {0:d}"
 msgstr "Elveszett képek: {0:d}"
@@ -3746,6 +3742,66 @@ msgstr "hang {0:s} mp-cel korábban"
 msgctxt "#67423"
 msgid "Draws the light of a Dolby Vision film on the Dolby Vision page of the player information (key O): the brightest frame and the average light of each moment, from the metadata of every frame. A film on a disk of this device is drawn whole: it is read once in the background, at the lowest priority and at a bounded rate, and the result is kept for the next time. One from your network or from the internet is drawn as it plays, and nothing more is read for it."
 msgstr "Kirajzolja a Dolby Vision film fényét a lejátszó információinak Dolby Vision oldalára (O gomb): a legfényesebb képkockát és az egyes pillanatok átlagos fényét, minden képkocka metaadataiból. Ennek az eszköznek a lemezén lévő filmet egészben rajzolja meg: egyszer beolvassa a háttérben, a legalacsonyabb prioritással és korlátozott sebességgel, és az eredményt a következő alkalomra eltárolja. A hálózatról vagy az internetről játszottat lejátszás közben rajzolja, és semmi mást nem olvas be hozzá."
+
+msgctxt "#67424"
+msgid "What the file holds: its kind of picture, its size, its pictures per second and its compression."
+msgstr "Amit a fájl tartalmaz: a kép fajtája, mérete, a másodpercenkénti képek és a tömörítés."
+
+msgctxt "#67425"
+msgid "The data that the film uses each second. It rises with detail and movement."
+msgstr "Az adat, amelyet a film másodpercenként használ. A részletekkel és a mozgással nő."
+
+msgctxt "#67426"
+msgid "How the colour is written: BT.709 for HD, BT.2020 for HDR. The TV has to read it the same way."
+msgstr "Hogyan van leírva a szín: HD-nél BT.709, HDR-nél BT.2020. A tévének ugyanígy kell olvasnia."
+
+msgctxt "#67427"
+msgid "What Hades does with the film: who decodes it, how it is sized and how its light is fitted."
+msgstr "Mit tesz a Hades a filmmel: ki dekódolja, hogyan méretezi és hogyan igazítja a fényét."
+
+msgctxt "#67428"
+msgid "What your TV receives now. It depends on the film, on what the TV accepts and on your settings."
+msgstr "Amit a tévéd most kap. A filmtől, a tévé által elfogadott formátumoktól és a beállításaidtól függ."
+
+msgctxt "#67429"
+msgid "This comes from your settings, not from the film."
+msgstr "Ez a beállításaidból jön, nem a filmből."
+
+msgctxt "#67430"
+msgid "HDR10+ says how bright each scene is, so that the TV adapts scene by scene."
+msgstr "A HDR10+ megmondja, milyen fényes az egyes jelenet, így a tévé jelenetenként alkalmazkodik."
+
+msgctxt "#67431"
+msgid "What your TV says that it accepts. Hades chooses what to send by it."
+msgstr "Amiről a tévéd azt mondja, hogy elfogadja. A Hades ez alapján választja ki, mit küld."
+
+msgctxt "#67432"
+msgid "The sound and the subtitles that play now. The player has a button to change them."
+msgstr "A most szóló hang és a feliratok. A lejátszóban gomb van a váltásukhoz."
+
+msgctxt "#67433"
+msgid "The speakers that get sound now, and those that your TV or receiver says that it accepts."
+msgstr "A hangszórók, amelyek most hangot kapnak, és azok, amelyeket a tévéd vagy az erősítőd elfogad."
+
+msgctxt "#67434"
+msgid "How this device does its work. It helps to find out why a video does not play smoothly."
+msgstr "Hogyan dolgozik ez az eszköz. Segít kideríteni, miért nem folyamatos egy videó."
+
+msgctxt "#67435"
+msgid "Pictures that were not ready in time. A few at the start or after a jump are normal, and nobody notices one alone. It matters if they keep coming while the film plays."
+msgstr "Képek, amelyek nem készültek el időben. Néhány az elején vagy ugrás után természetes, és egyet magában senki sem vesz észre. Akkor számít, ha a film közben is folyamatosan jönnek."
+
+msgctxt "#67436"
+msgid "What this device runs now. Say it if you report a problem."
+msgstr "Ami ezen az eszközön fut. Írd meg, ha hibát jelentesz."
+
+msgctxt "#67437"
+msgid "Where the film comes from, and whether it arrives faster than it is used."
+msgstr "Honnan jön a film, és gyorsabban érkezik-e, mint ahogy fogy."
+
+msgctxt "#67438"
+msgid "How the channel reaches you. If its quality falls, look at the aerial and its cable."
+msgstr "Hogyan jut el hozzád a csatorna. Ha romlik a minősége, nézd meg az antennát és a kábelét."
 
 msgctxt "#67439"
 msgid "{0:d} in {1:s}"

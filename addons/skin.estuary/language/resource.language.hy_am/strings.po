@@ -5000,34 +5000,16 @@ msgid "Turn on passthrough for this format in the audio settings to send the sou
 msgstr "Ձայնն անփոփոխ ուղարկելու համար աուդիո կարգավորումներում միացրեք այս ձևաչափի ուղիղ փոխանցումը։"
 
 #: addons/skin.estuary/xml/DialogPlayerProcessInfo.xml
-#. Hades, kicker of the first column
-msgctxt "#52740"
-msgid "What the file carries"
-msgstr "Ինչ է կրում ֆայլը"
-
-#: addons/skin.estuary/xml/DialogPlayerProcessInfo.xml
 #. Hades, first column
 msgctxt "#52741"
 msgid "The film"
 msgstr "Ֆիլմը"
 
 #: addons/skin.estuary/xml/DialogPlayerProcessInfo.xml
-#. Hades, kicker of the second column
-msgctxt "#52742"
-msgid "What Hades does"
-msgstr "Ինչ է անում Hades-ը"
-
-#: addons/skin.estuary/xml/DialogPlayerProcessInfo.xml
 #. Hades, second column
 msgctxt "#52743"
 msgid "Hades"
 msgstr "Hades"
-
-#: addons/skin.estuary/xml/DialogPlayerProcessInfo.xml
-#. Hades, kicker of the third column
-msgctxt "#52744"
-msgid "What leaves the device"
-msgstr "Ինչ է դուրս գալիս սարքից"
 
 #: addons/skin.estuary/xml/DialogPlayerProcessInfo.xml
 #. Hades, third column
@@ -5365,7 +5347,7 @@ msgstr "Պրոցեսոր (ծրագրային)"
 #. Hades, note: the plane of the speakers shows the usual layout of the stream's number of channels, as the player has not said its own
 msgctxt "#52819"
 msgid "Layout assumed from its channel count"
-msgstr "Դասավորությունը ենթադրվում է ալիքների քանակից"
+msgstr "Դասավորությունը՝ ըստ ալիքների քանակի"
 
 #: addons/skin.estuary/xml/Variables.xml
 #. Hades, reason on the Dolby Vision page of the player information: the EDID of the TV input has no Dolby Vision block (a TV may leave it out in its 4K120 or VRR input mode)
@@ -8470,7 +8452,7 @@ msgstr "Hades-ի խոշորացումն անջատված է"
 
 msgctxt "#64567"
 msgid "Upscaler stopped (slow or failed)"
-msgstr "Խոշորացումը կանգ է առել (դանդաղում կամ սխալ)"
+msgstr "Խոշորացումը կանգ է առել (դանդաղ կամ սխալ)"
 
 msgctxt "#64568"
 msgid "Scaling"
@@ -8478,7 +8460,7 @@ msgstr "Մասշտաբավորում"
 
 msgctxt "#64569"
 msgid "Upscaler skipped (too little zoom)"
-msgstr "Խոշորացումը բաց է թողնվել (չափի աճը չնչին է)"
+msgstr "Խոշորացումը բաց է թողնվել (չնչին աճ)"
 
 msgctxt "#64570"
 msgid "No upscaler over the HDR tunnel"
@@ -8494,7 +8476,7 @@ msgstr "Սպասում է պատկերի տվյալներին"
 
 msgctxt "#64573"
 msgid "Tones mapped by TV (TV-led DV)"
-msgstr "Երանգները հարմարեցնում է հեռուստացույցը (TV-led DV)"
+msgstr "Երանգները՝ հեռուստացույցից (TV-led DV)"
 
 msgctxt "#64574"
 msgid "No Hades tone curve"

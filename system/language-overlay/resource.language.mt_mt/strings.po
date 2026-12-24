@@ -7667,10 +7667,6 @@ msgctxt "#66118"
 msgid "This source does not say how much arrives"
 msgstr "Dan is-sors ma jgħidx kemm qed jasal"
 
-msgctxt "#66119"
-msgid "Since it began"
-msgstr "Mill-bidu"
-
 msgctxt "#66121"
 msgid "Pictures lost: {0:d}"
 msgstr "Stampi mitlufa: {0:d}"
@@ -10882,6 +10878,66 @@ msgstr "ħoss {0:s} s aktar kmieni"
 msgctxt "#67423"
 msgid "Draws the light of a Dolby Vision film on the Dolby Vision page of the player information (key O): the brightest frame and the average light of each moment, from the metadata of every frame. A film on a disk of this device is drawn whole: it is read once in the background, at the lowest priority and at a bounded rate, and the result is kept for the next time. One from your network or from the internet is drawn as it plays, and nothing more is read for it."
 msgstr "Jiddisinja d-dawl ta' film Dolby Vision fuq il-paġna Dolby Vision tal-informazzjoni tal-player (ċavetta O): l-aktar frejm qawwi u d-dawl medju ta' kull mument, mill-metadata ta' kull frejm. Film fuq diska ta' dan l-apparat jiġi ddisinjat sħiħ: jinqara darba fl-isfond, bl-inqas prijorità u b'rata limitata, u r-riżultat jinżamm għall-ħabta li jmiss. Wieħed min-netwerk tiegħek jew mill-internet jiġi ddisinjat waqt li jdoqq, u ma jinqara xejn aktar għalih."
+
+msgctxt "#67424"
+msgid "What the file holds: its kind of picture, its size, its pictures per second and its compression."
+msgstr "X’fih il-fajl: it-tip ta’ stampa, id-daqs, l-istampi kull sekonda u l-kompressjoni."
+
+msgctxt "#67425"
+msgid "The data that the film uses each second. It rises with detail and movement."
+msgstr "Id-data li l-film juża kull sekonda. Tiżdied bid-dettall u bil-moviment."
+
+msgctxt "#67426"
+msgid "How the colour is written: BT.709 for HD, BT.2020 for HDR. The TV has to read it the same way."
+msgstr "Kif inhu miktub il-kulur: BT.709 għall-HD, BT.2020 għall-HDR. It-TV irid jaqrah bl-istess mod."
+
+msgctxt "#67427"
+msgid "What Hades does with the film: who decodes it, how it is sized and how its light is fitted."
+msgstr "X’jagħmel Hades bil-film: min jiddekodifikah, kif jinbidel id-daqs u kif jiġi adattat id-dawl tiegħu."
+
+msgctxt "#67428"
+msgid "What your TV receives now. It depends on the film, on what the TV accepts and on your settings."
+msgstr "X’qed jirċievi t-TV tiegħek issa. Jiddependi mill-film, minn dak li jaċċetta t-TV u mis-settings tiegħek."
+
+msgctxt "#67429"
+msgid "This comes from your settings, not from the film."
+msgstr "Dan ġej mis-settings tiegħek, mhux mill-film."
+
+msgctxt "#67430"
+msgid "HDR10+ says how bright each scene is, so that the TV adapts scene by scene."
+msgstr "L-HDR10+ jgħid kemm hi mdawla kull xena, biex it-TV jaddatta xena b’xena."
+
+msgctxt "#67431"
+msgid "What your TV says that it accepts. Hades chooses what to send by it."
+msgstr "X’jgħid it-TV tiegħek li jaċċetta. Hades jagħżel x’jibgħat skont dan."
+
+msgctxt "#67432"
+msgid "The sound and the subtitles that play now. The player has a button to change them."
+msgstr "Il-ħoss u s-sottotitli li qed jindaqqu issa. Il-plejer għandu buttuna biex tbiddilhom."
+
+msgctxt "#67433"
+msgid "The speakers that get sound now, and those that your TV or receiver says that it accepts."
+msgstr "L-ispikers li qed jirċievu l-ħoss issa, u dawk li t-TV jew ir-riċevitur tiegħek jgħid li jaċċetta."
+
+msgctxt "#67434"
+msgid "How this device does its work. It helps to find out why a video does not play smoothly."
+msgstr "Kif jaħdem dan l-apparat. Jgħin biex issir taf għaliex vidjow ma jimxix bla xkiel."
+
+msgctxt "#67435"
+msgid "Pictures that were not ready in time. A few at the start or after a jump are normal, and nobody notices one alone. It matters if they keep coming while the film plays."
+msgstr "Stampi li ma kinux lesti fil-ħin. Ftit fil-bidu jew wara qabża huma normali, u waħda waħedha ma jinnotaha ħadd. Jimporta jekk jibqgħu ġejjin waqt li l-film ikun għaddej."
+
+msgctxt "#67436"
+msgid "What this device runs now. Say it if you report a problem."
+msgstr "X’qed jaħdem fuq dan l-apparat. Semmih jekk tirrapporta problema."
+
+msgctxt "#67437"
+msgid "Where the film comes from, and whether it arrives faster than it is used."
+msgstr "Minn fejn ġej il-film, u jekk jaslx aktar malajr milli jintuża."
+
+msgctxt "#67438"
+msgid "How the channel reaches you. If its quality falls, look at the aerial and its cable."
+msgstr "Kif jaslilek l-istazzjon. Jekk tinżel il-kwalità, ara l-antenna u l-kejbil tagħha."
 
 msgctxt "#67439"
 msgid "{0:d} in {1:s}"

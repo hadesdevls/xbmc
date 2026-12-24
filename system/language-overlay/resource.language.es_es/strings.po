@@ -531,10 +531,6 @@ msgctxt "#66118"
 msgid "This source does not say how much arrives"
 msgstr "Esta fuente no dice cuánto llega"
 
-msgctxt "#66119"
-msgid "Since it began"
-msgstr "Desde que empezó"
-
 msgctxt "#66121"
 msgid "Pictures lost: {0:d}"
 msgstr "Imágenes perdidas: {0:d}"
@@ -3935,6 +3931,66 @@ msgstr "Techo"
 msgctxt "#67409"
 msgid "Pictures lost"
 msgstr "Imágenes perdidas"
+
+msgctxt "#67424"
+msgid "What the file holds: its kind of picture, its size, its pictures per second and its compression."
+msgstr "Lo que trae el archivo: su tipo de imagen, su tamaño, sus imágenes por segundo y su compresión."
+
+msgctxt "#67425"
+msgid "The data that the film uses each second. It rises with detail and movement."
+msgstr "Los datos que usa la película cada segundo. Suben con el detalle y el movimiento."
+
+msgctxt "#67426"
+msgid "How the colour is written: BT.709 for HD, BT.2020 for HDR. The TV has to read it the same way."
+msgstr "Cómo está escrito el color: BT.709 en HD, BT.2020 en HDR. La tele tiene que leerlo igual."
+
+msgctxt "#67427"
+msgid "What Hades does with the film: who decodes it, how it is sized and how its light is fitted."
+msgstr "Lo que Hades hace con la película: quién la decodifica, cómo se ajusta su tamaño y cómo se adapta su luz."
+
+msgctxt "#67428"
+msgid "What your TV receives now. It depends on the film, on what the TV accepts and on your settings."
+msgstr "Lo que recibe tu tele ahora. Depende de la película, de lo que acepta la tele y de tus ajustes."
+
+msgctxt "#67429"
+msgid "This comes from your settings, not from the film."
+msgstr "Esto sale de tus ajustes, no de la película."
+
+msgctxt "#67430"
+msgid "HDR10+ says how bright each scene is, so that the TV adapts scene by scene."
+msgstr "HDR10+ dice cuánta luz tiene cada escena, para que la tele se adapte escena a escena."
+
+msgctxt "#67431"
+msgid "What your TV says that it accepts. Hades chooses what to send by it."
+msgstr "Lo que tu tele dice que acepta. Hades elige con ello qué enviarle."
+
+msgctxt "#67432"
+msgid "The sound and the subtitles that play now. The player has a button to change them."
+msgstr "El sonido y los subtítulos que se reproducen ahora. El reproductor tiene un botón para cambiarlos."
+
+msgctxt "#67433"
+msgid "The speakers that get sound now, and those that your TV or receiver says that it accepts."
+msgstr "Los altavoces que reciben sonido ahora, y los que tu tele o tu receptor dice que acepta."
+
+msgctxt "#67434"
+msgid "How this device does its work. It helps to find out why a video does not play smoothly."
+msgstr "Cómo trabaja este equipo. Ayuda a saber por qué un vídeo no va fluido."
+
+msgctxt "#67435"
+msgid "Pictures that were not ready in time. A few at the start or after a jump are normal, and nobody notices one alone. It matters if they keep coming while the film plays."
+msgstr "Imágenes que no estuvieron listas a tiempo. Unas pocas al empezar o tras un salto son normales, y una suelta no se nota. Importa si siguen saliendo con la película en marcha."
+
+msgctxt "#67436"
+msgid "What this device runs now. Say it if you report a problem."
+msgstr "Lo que lleva instalado este equipo. Dilo si informas de un problema."
+
+msgctxt "#67437"
+msgid "Where the film comes from, and whether it arrives faster than it is used."
+msgstr "De dónde viene la película, y si llega más deprisa de lo que se usa."
+
+msgctxt "#67438"
+msgid "How the channel reaches you. If its quality falls, look at the aerial and its cable."
+msgstr "Cómo te llega el canal. Si baja su calidad, mira la antena y su cable."
 
 msgctxt "#67439"
 msgid "{0:d} in {1:s}"

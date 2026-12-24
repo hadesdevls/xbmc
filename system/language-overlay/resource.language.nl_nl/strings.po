@@ -1859,10 +1859,6 @@ msgctxt "#66118"
 msgid "This source does not say how much arrives"
 msgstr "Deze bron zegt niet hoeveel er binnenkomt"
 
-msgctxt "#66119"
-msgid "Since it began"
-msgstr "Sinds het begin"
-
 msgctxt "#66121"
 msgid "Pictures lost: {0:d}"
 msgstr "Verloren beelden: {0:d}"
@@ -5074,6 +5070,66 @@ msgstr "geluid {0:s} s eerder"
 msgctxt "#67423"
 msgid "Draws the light of a Dolby Vision film on the Dolby Vision page of the player information (key O): the brightest frame and the average light of each moment, from the metadata of every frame. A film on a disk of this device is drawn whole: it is read once in the background, at the lowest priority and at a bounded rate, and the result is kept for the next time. One from your network or from the internet is drawn as it plays, and nothing more is read for it."
 msgstr "Tekent het licht van een Dolby Vision-film op de Dolby Vision-pagina van de afspeelinformatie (toets O): het helderste frame en het gemiddelde licht van elk moment, uit de metadata van elk frame. Een film op een schijf van dit apparaat wordt helemaal getekend: hij wordt één keer op de achtergrond gelezen, met de laagste prioriteit en een begrensde snelheid, en het resultaat wordt bewaard voor de volgende keer. Een film van je netwerk of van internet wordt getekend terwijl hij speelt, en er wordt niets extra voor gelezen."
+
+msgctxt "#67424"
+msgid "What the file holds: its kind of picture, its size, its pictures per second and its compression."
+msgstr "Wat het bestand bevat: het soort beeld, de grootte, de beelden per seconde en de compressie."
+
+msgctxt "#67425"
+msgid "The data that the film uses each second. It rises with detail and movement."
+msgstr "De gegevens die de film per seconde gebruikt. Meer detail en beweging vragen meer."
+
+msgctxt "#67426"
+msgid "How the colour is written: BT.709 for HD, BT.2020 for HDR. The TV has to read it the same way."
+msgstr "Hoe de kleur is vastgelegd: BT.709 voor HD, BT.2020 voor HDR. De tv moet haar net zo lezen."
+
+msgctxt "#67427"
+msgid "What Hades does with the film: who decodes it, how it is sized and how its light is fitted."
+msgstr "Wat Hades met de film doet: wie hem decodeert, hoe hij wordt geschaald en hoe zijn licht wordt aangepast."
+
+msgctxt "#67428"
+msgid "What your TV receives now. It depends on the film, on what the TV accepts and on your settings."
+msgstr "Wat je tv nu ontvangt. Dat hangt af van de film, van wat de tv accepteert en van je instellingen."
+
+msgctxt "#67429"
+msgid "This comes from your settings, not from the film."
+msgstr "Dit komt uit je instellingen, niet uit de film."
+
+msgctxt "#67430"
+msgid "HDR10+ says how bright each scene is, so that the TV adapts scene by scene."
+msgstr "HDR10+ zegt hoe helder elke scène is, zodat de tv zich scène voor scène aanpast."
+
+msgctxt "#67431"
+msgid "What your TV says that it accepts. Hades chooses what to send by it."
+msgstr "Wat je tv zegt te accepteren. Daarmee kiest Hades wat er wordt verzonden."
+
+msgctxt "#67432"
+msgid "The sound and the subtitles that play now. The player has a button to change them."
+msgstr "Het geluid en de ondertitels die nu spelen. De speler heeft een knop om ze te wijzigen."
+
+msgctxt "#67433"
+msgid "The speakers that get sound now, and those that your TV or receiver says that it accepts."
+msgstr "De luidsprekers die nu geluid krijgen, en die waarvan je tv of receiver zegt dat hij ze accepteert."
+
+msgctxt "#67434"
+msgid "How this device does its work. It helps to find out why a video does not play smoothly."
+msgstr "Hoe dit apparaat werkt. Het helpt uit te zoeken waarom een video niet vloeiend speelt."
+
+msgctxt "#67435"
+msgid "Pictures that were not ready in time. A few at the start or after a jump are normal, and nobody notices one alone. It matters if they keep coming while the film plays."
+msgstr "Beelden die niet op tijd klaar waren. Een paar aan het begin of na een sprong zijn normaal, en één alleen valt niemand op. Het telt pas als ze blijven komen terwijl de film speelt."
+
+msgctxt "#67436"
+msgid "What this device runs now. Say it if you report a problem."
+msgstr "Wat er op dit apparaat draait. Vermeld het als je een probleem meldt."
+
+msgctxt "#67437"
+msgid "Where the film comes from, and whether it arrives faster than it is used."
+msgstr "Waar de film vandaan komt, en of hij sneller aankomt dan hij wordt gebruikt."
+
+msgctxt "#67438"
+msgid "How the channel reaches you. If its quality falls, look at the aerial and its cable."
+msgstr "Hoe de zender je bereikt. Daalt de kwaliteit, kijk dan naar de antenne en de kabel."
 
 msgctxt "#67439"
 msgid "{0:d} in {1:s}"

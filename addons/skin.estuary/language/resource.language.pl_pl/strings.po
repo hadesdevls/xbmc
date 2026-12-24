@@ -4988,34 +4988,16 @@ msgid "Turn on passthrough for this format in the audio settings to send the sou
 msgstr "Włącz passthrough dla tego formatu w ustawieniach audio, aby wysyłać dźwięk bez zmian."
 
 #: addons/skin.estuary/xml/DialogPlayerProcessInfo.xml
-#. Hades, kicker of the first column
-msgctxt "#52740"
-msgid "What the file carries"
-msgstr "Co niesie plik"
-
-#: addons/skin.estuary/xml/DialogPlayerProcessInfo.xml
 #. Hades, first column
 msgctxt "#52741"
 msgid "The film"
 msgstr "Film"
 
 #: addons/skin.estuary/xml/DialogPlayerProcessInfo.xml
-#. Hades, kicker of the second column
-msgctxt "#52742"
-msgid "What Hades does"
-msgstr "Co robi Hades"
-
-#: addons/skin.estuary/xml/DialogPlayerProcessInfo.xml
 #. Hades, second column
 msgctxt "#52743"
 msgid "Hades"
 msgstr "Hades"
-
-#: addons/skin.estuary/xml/DialogPlayerProcessInfo.xml
-#. Hades, kicker of the third column
-msgctxt "#52744"
-msgid "What leaves the device"
-msgstr "Co opuszcza urządzenie"
 
 #: addons/skin.estuary/xml/DialogPlayerProcessInfo.xml
 #. Hades, third column
@@ -8506,7 +8488,7 @@ msgstr "Skalowanie w górę w systemie Hades wyłączone"
 
 msgctxt "#64567"
 msgid "Upscaler stopped (slow or failed)"
-msgstr "Skalowanie w górę zatrzymane (opóźnienie lub błąd)"
+msgstr "Skalowanie zatrzymane (opóźnienie lub błąd)"
 
 msgctxt "#64568"
 msgid "Scaling"

@@ -16667,10 +16667,6 @@ msgctxt "#66118"
 msgid "This source does not say how much arrives"
 msgstr "Այս աղբյուրը չի ասում, թե որքան է գալիս"
 
-msgctxt "#66119"
-msgid "Since it began"
-msgstr "Սկզբից ի վեր"
-
 msgctxt "#66121"
 msgid "Pictures lost: {0:d}"
 msgstr "Կորած պատկերներ՝ {0:d}"
@@ -19882,6 +19878,66 @@ msgstr "ձայնը {0:s} վ ավելի շուտ"
 msgctxt "#67423"
 msgid "Draws the light of a Dolby Vision film on the Dolby Vision page of the player information (key O): the brightest frame and the average light of each moment, from the metadata of every frame. A film on a disk of this device is drawn whole: it is read once in the background, at the lowest priority and at a bounded rate, and the result is kept for the next time. One from your network or from the internet is drawn as it plays, and nothing more is read for it."
 msgstr "Նվագարկչի տվյալների Dolby Vision էջում (O ստեղն) նկարում է Dolby Vision ֆիլմի լույսը. յուրաքանչյուր պահի ամենապայծառ կադրը և միջին լույսը՝ ամեն կադրի մետատվյալներից։ Այս սարքի սկավառակի վրայի ֆիլմը նկարվում է ամբողջությամբ. այն մեկ անգամ կարդացվում է հետին պլանում՝ ամենացածր առաջնահերթությամբ և սահմանափակ արագությամբ, և արդյունքը պահվում է հաջորդ անգամվա համար։ Ձեր ցանցի կամ ինտերնետի ֆիլմը նկարվում է նվագարկման ընթացքում, և դրա համար հավելյալ ոչինչ չի կարդացվում։"
+
+msgctxt "#67424"
+msgid "What the file holds: its kind of picture, its size, its pictures per second and its compression."
+msgstr "Ինչ կա ֆայլում՝ պատկերի տեսակը, չափը, կադրերը վայրկյանում և սեղմումը։"
+
+msgctxt "#67425"
+msgid "The data that the film uses each second. It rises with detail and movement."
+msgstr "Տվյալները, որ ֆիլմն օգտագործում է ամեն վայրկյան։ Աճում են մանրամասների և շարժման հետ։"
+
+msgctxt "#67426"
+msgid "How the colour is written: BT.709 for HD, BT.2020 for HDR. The TV has to read it the same way."
+msgstr "Ինչպես է գրված գույնը՝ BT.709 HD-ի, BT.2020 HDR-ի համար։ Հեռուստացույցը պետք է նույն կերպ կարդա։"
+
+msgctxt "#67427"
+msgid "What Hades does with the film: who decodes it, how it is sized and how its light is fitted."
+msgstr "Ինչ է անում Hades-ը ֆիլմի հետ՝ ով է ապակոդավորում, ինչպես է փոխվում չափը և հարմարեցվում լույսը։"
+
+msgctxt "#67428"
+msgid "What your TV receives now. It depends on the film, on what the TV accepts and on your settings."
+msgstr "Ինչ է հիմա ստանում հեռուստացույցը։ Կախված է ֆիլմից, հեռուստացույցի ընդունածից և ձեր կարգավորումներից։"
+
+msgctxt "#67429"
+msgid "This comes from your settings, not from the film."
+msgstr "Սա ձեր կարգավորումներից է, ոչ թե ֆիլմից։"
+
+msgctxt "#67430"
+msgid "HDR10+ says how bright each scene is, so that the TV adapts scene by scene."
+msgstr "HDR10+-ը ասում է, թե որքան պայծառ է ամեն տեսարան, որ հեռուստացույցը հարմարվի տեսարան առ տեսարան։"
+
+msgctxt "#67431"
+msgid "What your TV says that it accepts. Hades chooses what to send by it."
+msgstr "Ինչ է հեռուստացույցն ասում, որ ընդունում է։ Hades-ը դրանով է ընտրում, թե ինչ ուղարկել։"
+
+msgctxt "#67432"
+msgid "The sound and the subtitles that play now. The player has a button to change them."
+msgstr "Հիմա նվագարկվող ձայնն ու ենթագրերը։ Նվագարկիչն ունի դրանք փոխելու կոճակ։"
+
+msgctxt "#67433"
+msgid "The speakers that get sound now, and those that your TV or receiver says that it accepts."
+msgstr "Բարձրախոսները, որոնք հիմա ձայն են ստանում, և նրանք, որ հեռուստացույցը կամ ընդունիչն ասում է, թե ընդունում է։"
+
+msgctxt "#67434"
+msgid "How this device does its work. It helps to find out why a video does not play smoothly."
+msgstr "Ինչպես է աշխատում այս սարքը։ Օգնում է պարզել, թե ինչու տեսանյութը սահուն չի գնում։"
+
+msgctxt "#67435"
+msgid "Pictures that were not ready in time. A few at the start or after a jump are normal, and nobody notices one alone. It matters if they keep coming while the film plays."
+msgstr "Կադրեր, որոնք ժամանակին պատրաստ չեն եղել։ Սկզբում կամ անցումից հետո մի քանիսը սովորական է, իսկ մեկը ոչ ոք չի նկատում։ Կարևոր է, եթե դրանք շարունակվում են ֆիլմի ընթացքում։"
+
+msgctxt "#67436"
+msgid "What this device runs now. Say it if you report a problem."
+msgstr "Ինչ է աշխատում այս սարքում։ Նշեք դա, եթե խնդիր եք հայտնում։"
+
+msgctxt "#67437"
+msgid "Where the film comes from, and whether it arrives faster than it is used."
+msgstr "Որտեղից է գալիս ֆիլմը, և արդյոք հասնում է ավելի արագ, քան օգտագործվում է։"
+
+msgctxt "#67438"
+msgid "How the channel reaches you. If its quality falls, look at the aerial and its cable."
+msgstr "Ինչպես է ալիքը հասնում ձեզ։ Եթե որակն ընկնի, ստուգեք ալեհավաքն ու դրա մալուխը։"
 
 msgctxt "#67439"
 msgid "{0:d} in {1:s}"

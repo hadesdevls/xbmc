@@ -7727,10 +7727,6 @@ msgctxt "#66118"
 msgid "This source does not say how much arrives"
 msgstr "Nid yw'r ffynhonnell hon yn dweud faint sy'n cyrraedd"
 
-msgctxt "#66119"
-msgid "Since it began"
-msgstr "Ers y dechrau"
-
 msgctxt "#66121"
 msgid "Pictures lost: {0:d}"
 msgstr "Lluniau a gollwyd: {0:d}"
@@ -10942,6 +10938,66 @@ msgstr "sain {0:s} eil yn gynharach"
 msgctxt "#67423"
 msgid "Draws the light of a Dolby Vision film on the Dolby Vision page of the player information (key O): the brightest frame and the average light of each moment, from the metadata of every frame. A film on a disk of this device is drawn whole: it is read once in the background, at the lowest priority and at a bounded rate, and the result is kept for the next time. One from your network or from the internet is drawn as it plays, and nothing more is read for it."
 msgstr "Yn lluniadu golau ffilm Dolby Vision ar dudalen Dolby Vision gwybodaeth y chwaraewr (yr allwedd O): ffrâm ddisgleiriaf a golau cyfartalog pob eiliad, o fetadata pob ffrâm. Lluniadir ffilm ar ddisg y ddyfais hon yn gyfan: caiff ei darllen unwaith yn y cefndir, ar y flaenoriaeth isaf ac ar gyfradd gyfyngedig, a chedwir y canlyniad ar gyfer y tro nesaf. Lluniadir un o'ch rhwydwaith neu o'r rhyngrwyd wrth iddo chwarae, ac ni ddarllenir dim mwy ar ei gyfer."
+
+msgctxt "#67424"
+msgid "What the file holds: its kind of picture, its size, its pictures per second and its compression."
+msgstr "Beth sydd yn y ffeil: y math o ddarlun, ei faint, ei luniau yr eiliad a’i gywasgiad."
+
+msgctxt "#67425"
+msgid "The data that the film uses each second. It rises with detail and movement."
+msgstr "Y data y mae’r ffilm yn ei ddefnyddio bob eiliad. Mae’n codi gyda manylion a symudiad."
+
+msgctxt "#67426"
+msgid "How the colour is written: BT.709 for HD, BT.2020 for HDR. The TV has to read it the same way."
+msgstr "Sut mae’r lliw wedi’i ysgrifennu: BT.709 ar gyfer HD, BT.2020 ar gyfer HDR. Rhaid i’r teledu ei ddarllen yr un fath."
+
+msgctxt "#67427"
+msgid "What Hades does with the film: who decodes it, how it is sized and how its light is fitted."
+msgstr "Beth mae Hades yn ei wneud â’r ffilm: pwy sy’n ei dadgodio, sut mae newid ei maint ac addasu ei golau."
+
+msgctxt "#67428"
+msgid "What your TV receives now. It depends on the film, on what the TV accepts and on your settings."
+msgstr "Beth mae eich teledu’n ei dderbyn nawr. Mae’n dibynnu ar y ffilm, ar y teledu ac ar eich gosodiadau."
+
+msgctxt "#67429"
+msgid "This comes from your settings, not from the film."
+msgstr "Daw hyn o’ch gosodiadau, nid o’r ffilm."
+
+msgctxt "#67430"
+msgid "HDR10+ says how bright each scene is, so that the TV adapts scene by scene."
+msgstr "Mae HDR10+ yn dweud pa mor llachar yw pob golygfa, fel bod y teledu’n addasu fesul golygfa."
+
+msgctxt "#67431"
+msgid "What your TV says that it accepts. Hades chooses what to send by it."
+msgstr "Beth mae eich teledu’n dweud ei fod yn ei dderbyn. Mae Hades yn dewis beth i’w anfon ar sail hyn."
+
+msgctxt "#67432"
+msgid "The sound and the subtitles that play now. The player has a button to change them."
+msgstr "Y sain a’r isdeitlau sy’n chwarae nawr. Mae gan y chwaraewr fotwm i’w newid."
+
+msgctxt "#67433"
+msgid "The speakers that get sound now, and those that your TV or receiver says that it accepts."
+msgstr "Y seinyddion sy’n cael sain nawr, a’r rhai y mae eich teledu neu dderbynnydd yn dweud ei fod yn eu derbyn."
+
+msgctxt "#67434"
+msgid "How this device does its work. It helps to find out why a video does not play smoothly."
+msgstr "Sut mae’r ddyfais hon yn gweithio. Mae’n helpu i ganfod pam nad yw fideo’n chwarae’n llyfn."
+
+msgctxt "#67435"
+msgid "Pictures that were not ready in time. A few at the start or after a jump are normal, and nobody notices one alone. It matters if they keep coming while the film plays."
+msgstr "Lluniau nad oeddent yn barod mewn pryd. Mae ambell un ar y dechrau neu ar ôl naid yn arferol, a does neb yn sylwi ar un ar ei ben ei hun. Mae’n bwysig os ydynt yn dal i ddod tra bo’r ffilm yn chwarae."
+
+msgctxt "#67436"
+msgid "What this device runs now. Say it if you report a problem."
+msgstr "Beth sy’n rhedeg ar y ddyfais hon nawr. Nodwch hyn os ydych yn rhoi gwybod am broblem."
+
+msgctxt "#67437"
+msgid "Where the film comes from, and whether it arrives faster than it is used."
+msgstr "O ble mae’r ffilm yn dod, ac a yw’n cyrraedd yn gynt nag y caiff ei defnyddio."
+
+msgctxt "#67438"
+msgid "How the channel reaches you. If its quality falls, look at the aerial and its cable."
+msgstr "Sut mae’r sianel yn eich cyrraedd. Os yw’r ansawdd yn gostwng, edrychwch ar yr erial a’i chebl."
 
 msgctxt "#67439"
 msgid "{0:d} in {1:s}"

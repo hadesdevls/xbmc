@@ -3547,10 +3547,6 @@ msgctxt "#66118"
 msgid "This source does not say how much arrives"
 msgstr "Esta fonte non di canto chega"
 
-msgctxt "#66119"
-msgid "Since it began"
-msgstr "Desde que comezou"
-
 msgctxt "#66121"
 msgid "Pictures lost: {0:d}"
 msgstr "Imaxes perdidas: {0:d}"
@@ -6762,6 +6758,66 @@ msgstr "son {0:s} s antes"
 msgctxt "#67423"
 msgid "Draws the light of a Dolby Vision film on the Dolby Vision page of the player information (key O): the brightest frame and the average light of each moment, from the metadata of every frame. A film on a disk of this device is drawn whole: it is read once in the background, at the lowest priority and at a bounded rate, and the result is kept for the next time. One from your network or from the internet is drawn as it plays, and nothing more is read for it."
 msgstr "Debuxa a luz dunha película Dolby Vision na páxina Dolby Vision da información do reprodutor (tecla O): o fotograma máis brillante e a luz media de cada momento, a partir dos metadatos de cada fotograma. Unha película nun disco deste equipo debúxase enteira: lese unha vez en segundo plano, coa prioridade máis baixa e a un ritmo limitado, e o resultado gárdase para a próxima vez. Unha da túa rede ou de internet debúxase mentres se reproduce, e non se le nada máis para ela."
+
+msgctxt "#67424"
+msgid "What the file holds: its kind of picture, its size, its pictures per second and its compression."
+msgstr "O que trae o ficheiro: o seu tipo de imaxe, o seu tamaño, as súas imaxes por segundo e a súa compresión."
+
+msgctxt "#67425"
+msgid "The data that the film uses each second. It rises with detail and movement."
+msgstr "Os datos que usa a película cada segundo. Soben co detalle e o movemento."
+
+msgctxt "#67426"
+msgid "How the colour is written: BT.709 for HD, BT.2020 for HDR. The TV has to read it the same way."
+msgstr "Como está escrita a cor: BT.709 en HD, BT.2020 en HDR. A tele ten que lela igual."
+
+msgctxt "#67427"
+msgid "What Hades does with the film: who decodes it, how it is sized and how its light is fitted."
+msgstr "O que Hades fai coa película: quen a descodifica, como se axusta o seu tamaño e como se adapta a súa luz."
+
+msgctxt "#67428"
+msgid "What your TV receives now. It depends on the film, on what the TV accepts and on your settings."
+msgstr "O que recibe a túa tele agora. Depende da película, do que acepta a tele e dos teus axustes."
+
+msgctxt "#67429"
+msgid "This comes from your settings, not from the film."
+msgstr "Isto sae dos teus axustes, non da película."
+
+msgctxt "#67430"
+msgid "HDR10+ says how bright each scene is, so that the TV adapts scene by scene."
+msgstr "HDR10+ di canta luz ten cada escena, para que a tele se adapte escena a escena."
+
+msgctxt "#67431"
+msgid "What your TV says that it accepts. Hades chooses what to send by it."
+msgstr "O que a túa tele di que acepta. Hades escolle con iso que enviar."
+
+msgctxt "#67432"
+msgid "The sound and the subtitles that play now. The player has a button to change them."
+msgstr "O son e os subtítulos que se reproducen agora. O reprodutor ten un botón para cambialos."
+
+msgctxt "#67433"
+msgid "The speakers that get sound now, and those that your TV or receiver says that it accepts."
+msgstr "Os altofalantes que reciben son agora, e os que a túa tele ou o teu receptor di que acepta."
+
+msgctxt "#67434"
+msgid "How this device does its work. It helps to find out why a video does not play smoothly."
+msgstr "Como traballa este equipo. Axuda a saber por que un vídeo non vai fluído."
+
+msgctxt "#67435"
+msgid "Pictures that were not ready in time. A few at the start or after a jump are normal, and nobody notices one alone. It matters if they keep coming while the film plays."
+msgstr "Imaxes que non estiveron listas a tempo. Unhas poucas ao comezar ou tras un salto son normais, e unha soa non se nota. Importa se seguen saíndo coa película en marcha."
+
+msgctxt "#67436"
+msgid "What this device runs now. Say it if you report a problem."
+msgstr "O que ten instalado este equipo. Dío se informas dun problema."
+
+msgctxt "#67437"
+msgid "Where the film comes from, and whether it arrives faster than it is used."
+msgstr "De onde vén a película, e se chega máis rápido do que se usa."
+
+msgctxt "#67438"
+msgid "How the channel reaches you. If its quality falls, look at the aerial and its cable."
+msgstr "Como che chega a canle. Se baixa a súa calidade, mira a antena e o seu cable."
 
 msgctxt "#67439"
 msgid "{0:d} in {1:s}"

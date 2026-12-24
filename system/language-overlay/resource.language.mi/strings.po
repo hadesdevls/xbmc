@@ -10383,10 +10383,6 @@ msgctxt "#66118"
 msgid "This source does not say how much arrives"
 msgstr "Kāore tēnei puna e kī ana e hia ngā mea e tae mai ana"
 
-msgctxt "#66119"
-msgid "Since it began"
-msgstr "Mai i te tīmatanga"
-
 msgctxt "#66121"
 msgid "Pictures lost: {0:d}"
 msgstr "Whakaahua ngaro: {0:d}"
@@ -13598,6 +13594,66 @@ msgstr "oro {0:s} hēkona i mua"
 msgctxt "#67423"
 msgid "Draws the light of a Dolby Vision film on the Dolby Vision page of the player information (key O): the brightest frame and the average light of each moment, from the metadata of every frame. A film on a disk of this device is drawn whole: it is read once in the background, at the lowest priority and at a bounded rate, and the result is kept for the next time. One from your network or from the internet is drawn as it plays, and nothing more is read for it."
 msgstr "Ka tā i te rama o tētahi kiriata Dolby Vision i te whārangi Dolby Vision o te mōhiohio kaipurei (kī O): te anga kanapa rawa me te rama toharite o ia wā, mai i te raraunga whakamārama o ia anga. Ko tētahi kiriata kei runga i tētahi kōpae o tēnei pūrere ka tāia katoatia: ka pānuitia kotahi i muri, i te whakaarotau iti rawa me te tere kua whakawhāitihia, ā, ka puritia te hua mō tērā wā. Ko tētahi mai i tō whatunga, i te ipurangi rānei, ka tāia i a ia e purei ana, ā, kāore he atu mea e pānuitia mōna."
+
+msgctxt "#67424"
+msgid "What the file holds: its kind of picture, its size, its pictures per second and its compression."
+msgstr "Kei roto i te kōnae: te momo whakaahua, te rahi, ngā whakaahua ia hēkona me te kōpeketanga."
+
+msgctxt "#67425"
+msgid "The data that the film uses each second. It rises with detail and movement."
+msgstr "Ngā raraunga ka whakamahia e te kiriata ia hēkona. Ka piki me te taipitopito me te nekehanga."
+
+msgctxt "#67426"
+msgid "How the colour is written: BT.709 for HD, BT.2020 for HDR. The TV has to read it the same way."
+msgstr "Te tuhinga o te tae: BT.709 mō te HD, BT.2020 mō te HDR. Me pērā anō te pānui a te pouaka whakaata."
+
+msgctxt "#67427"
+msgid "What Hades does with the film: who decodes it, how it is sized and how its light is fitted."
+msgstr "Tā Hades mahi ki te kiriata: mā wai e wetewaehere, me pēhea te whakarite i te rahi me te mārama."
+
+msgctxt "#67428"
+msgid "What your TV receives now. It depends on the film, on what the TV accepts and on your settings."
+msgstr "Tā tō pouaka whakaata e whiwhi ana ināianei. Kei te āhua o te kiriata, o te pouaka me ō tautuhinga."
+
+msgctxt "#67429"
+msgid "This comes from your settings, not from the film."
+msgstr "Nō ō tautuhinga tēnei, ehara nō te kiriata."
+
+msgctxt "#67430"
+msgid "HDR10+ says how bright each scene is, so that the TV adapts scene by scene."
+msgstr "E kī ana te HDR10+ he pēhea te kānapa o ia tirohanga, kia urutau ai te pouaka whakaata ki ia tirohanga."
+
+msgctxt "#67431"
+msgid "What your TV says that it accepts. Hades chooses what to send by it."
+msgstr "Tā tō pouaka whakaata e kī ana ka whakaaetia. Mā tēnei ka kōwhiri a Hades he aha hei tuku."
+
+msgctxt "#67432"
+msgid "The sound and the subtitles that play now. The player has a button to change them."
+msgstr "Te oro me ngā kupu hauraro e tākaro ana ināianei. He pātene kei te kaitākaro hei huri."
+
+msgctxt "#67433"
+msgid "The speakers that get sound now, and those that your TV or receiver says that it accepts."
+msgstr "Ngā tukuoro e whiwhi oro ana ināianei, me ērā e kī ana tō pouaka whakaata, tō whiwhinga rānei ka whakaaetia."
+
+msgctxt "#67434"
+msgid "How this device does its work. It helps to find out why a video does not play smoothly."
+msgstr "Te mahi a tēnei pūrere. He āwhina kia kitea he aha te take kāore te ataata e rere pai ana."
+
+msgctxt "#67435"
+msgid "Pictures that were not ready in time. A few at the start or after a jump are normal, and nobody notices one alone. It matters if they keep coming while the film plays."
+msgstr "Ngā whakaahua kāore i rite i te wā tika. He māori noa ētahi i te tīmatanga, i muri rānei i te peke, ā, kāore te kotahi e kitea. He mea nui mēnā ka haere tonu mai i te wā e tākaro ana te kiriata."
+
+msgctxt "#67436"
+msgid "What this device runs now. Say it if you report a problem."
+msgstr "Ngā mea e rere ana i tēnei pūrere ināianei. Kōrerohia mēnā ka pūrongo raru koe."
+
+msgctxt "#67437"
+msgid "Where the film comes from, and whether it arrives faster than it is used."
+msgstr "Nō hea te kiriata, ā, he tere ake rānei te taenga mai i te whakamahinga."
+
+msgctxt "#67438"
+msgid "How the channel reaches you. If its quality falls, look at the aerial and its cable."
+msgstr "Te taenga mai o te hongere ki a koe. Ki te heke te kounga, tirohia te pūhihi me tōna taura."
 
 msgctxt "#67439"
 msgid "{0:d} in {1:s}"

@@ -4988,34 +4988,16 @@ msgid "Turn on passthrough for this format in the audio settings to send the sou
 msgstr "Ative o passthrough deste formato nas definições de áudio para enviar o som sem alterações."
 
 #: addons/skin.estuary/xml/DialogPlayerProcessInfo.xml
-#. Hades, kicker of the first column
-msgctxt "#52740"
-msgid "What the file carries"
-msgstr "O que o ficheiro traz"
-
-#: addons/skin.estuary/xml/DialogPlayerProcessInfo.xml
 #. Hades, first column
 msgctxt "#52741"
 msgid "The film"
 msgstr "O filme"
 
 #: addons/skin.estuary/xml/DialogPlayerProcessInfo.xml
-#. Hades, kicker of the second column
-msgctxt "#52742"
-msgid "What Hades does"
-msgstr "O que o Hades faz"
-
-#: addons/skin.estuary/xml/DialogPlayerProcessInfo.xml
 #. Hades, second column
 msgctxt "#52743"
 msgid "Hades"
 msgstr "Hades"
-
-#: addons/skin.estuary/xml/DialogPlayerProcessInfo.xml
-#. Hades, kicker of the third column
-msgctxt "#52744"
-msgid "What leaves the device"
-msgstr "O que sai do dispositivo"
 
 #: addons/skin.estuary/xml/DialogPlayerProcessInfo.xml
 #. Hades, third column
@@ -8494,7 +8476,7 @@ msgstr "Upscaling interrompido (lentidão ou falha)"
 
 msgctxt "#64568"
 msgid "Scaling"
-msgstr "Redimensionamento"
+msgstr "Escala"
 
 msgctxt "#64569"
 msgid "Upscaler skipped (too little zoom)"

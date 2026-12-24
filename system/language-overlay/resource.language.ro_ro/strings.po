@@ -1703,10 +1703,6 @@ msgctxt "#66118"
 msgid "This source does not say how much arrives"
 msgstr "Această sursă nu spune cât sosește"
 
-msgctxt "#66119"
-msgid "Since it began"
-msgstr "De la început"
-
 msgctxt "#66121"
 msgid "Pictures lost: {0:d}"
 msgstr "Imagini pierdute: {0:d}"
@@ -4918,6 +4914,66 @@ msgstr "sunet cu {0:s} s mai devreme"
 msgctxt "#67423"
 msgid "Draws the light of a Dolby Vision film on the Dolby Vision page of the player information (key O): the brightest frame and the average light of each moment, from the metadata of every frame. A film on a disk of this device is drawn whole: it is read once in the background, at the lowest priority and at a bounded rate, and the result is kept for the next time. One from your network or from the internet is drawn as it plays, and nothing more is read for it."
 msgstr "Desenează lumina unui film Dolby Vision în pagina Dolby Vision din informațiile despre player (tasta O): cel mai luminos cadru și lumina medie din fiecare moment, din metadatele fiecărui cadru. Un film de pe un disc al acestui dispozitiv este desenat întreg: se citește o dată în fundal, la prioritatea cea mai mică și cu o viteză limitată, iar rezultatul este păstrat pentru data viitoare. Unul din rețea sau de pe internet este desenat pe măsură ce se redă și nu se citește nimic în plus pentru el."
+
+msgctxt "#67424"
+msgid "What the file holds: its kind of picture, its size, its pictures per second and its compression."
+msgstr "Ce conține fișierul: tipul imaginii, dimensiunea, imaginile pe secundă și compresia."
+
+msgctxt "#67425"
+msgid "The data that the film uses each second. It rises with detail and movement."
+msgstr "Datele pe care filmul le folosește în fiecare secundă. Cresc cu detaliile și mișcarea."
+
+msgctxt "#67426"
+msgid "How the colour is written: BT.709 for HD, BT.2020 for HDR. The TV has to read it the same way."
+msgstr "Cum este scrisă culoarea: BT.709 pentru HD, BT.2020 pentru HDR. Televizorul trebuie s-o citească la fel."
+
+msgctxt "#67427"
+msgid "What Hades does with the film: who decodes it, how it is sized and how its light is fitted."
+msgstr "Ce face Hades cu filmul: cine îl decodează, cum este scalat și cum îi este adaptată lumina."
+
+msgctxt "#67428"
+msgid "What your TV receives now. It depends on the film, on what the TV accepts and on your settings."
+msgstr "Ce primește acum televizorul. Depinde de film, de ce acceptă televizorul și de setările dvs.."
+
+msgctxt "#67429"
+msgid "This comes from your settings, not from the film."
+msgstr "Aceasta vine din setările dvs., nu din film."
+
+msgctxt "#67430"
+msgid "HDR10+ says how bright each scene is, so that the TV adapts scene by scene."
+msgstr "HDR10+ spune cât de luminoasă este fiecare scenă, ca televizorul să se adapteze scenă cu scenă."
+
+msgctxt "#67431"
+msgid "What your TV says that it accepts. Hades chooses what to send by it."
+msgstr "Ce spune televizorul că acceptă. Hades alege după asta ce să trimită."
+
+msgctxt "#67432"
+msgid "The sound and the subtitles that play now. The player has a button to change them."
+msgstr "Sunetul și subtitrările redate acum. Playerul are un buton pentru a le schimba."
+
+msgctxt "#67433"
+msgid "The speakers that get sound now, and those that your TV or receiver says that it accepts."
+msgstr "Difuzoarele care primesc sunet acum și cele pe care televizorul sau receiverul spune că le acceptă."
+
+msgctxt "#67434"
+msgid "How this device does its work. It helps to find out why a video does not play smoothly."
+msgstr "Cum lucrează acest dispozitiv. Ajută să afli de ce un film nu rulează fluid."
+
+msgctxt "#67435"
+msgid "Pictures that were not ready in time. A few at the start or after a jump are normal, and nobody notices one alone. It matters if they keep coming while the film plays."
+msgstr "Imagini care nu au fost gata la timp. Câteva la început sau după un salt sunt normale, iar una singură nu se observă. Contează dacă apar în continuare cât timp rulează filmul."
+
+msgctxt "#67436"
+msgid "What this device runs now. Say it if you report a problem."
+msgstr "Ce rulează pe acest dispozitiv. Menționați acest lucru dacă raportați o problemă."
+
+msgctxt "#67437"
+msgid "Where the film comes from, and whether it arrives faster than it is used."
+msgstr "De unde vine filmul și dacă ajunge mai repede decât este folosit."
+
+msgctxt "#67438"
+msgid "How the channel reaches you. If its quality falls, look at the aerial and its cable."
+msgstr "Cum ajunge canalul la dvs. Dacă scade calitatea, verificați antena și cablul ei."
 
 msgctxt "#67439"
 msgid "{0:d} in {1:s}"

@@ -5000,34 +5000,16 @@ msgid "Turn on passthrough for this format in the audio settings to send the sou
 msgstr "Дар танзимоти аудио passthrough-ро барои ин формат фаъол кунед, то садо бетағйир фиристода шавад."
 
 #: addons/skin.estuary/xml/DialogPlayerProcessInfo.xml
-#. Hades, kicker of the first column
-msgctxt "#52740"
-msgid "What the file carries"
-msgstr "Файл чиро дорад"
-
-#: addons/skin.estuary/xml/DialogPlayerProcessInfo.xml
 #. Hades, first column
 msgctxt "#52741"
 msgid "The film"
 msgstr "Филм"
 
 #: addons/skin.estuary/xml/DialogPlayerProcessInfo.xml
-#. Hades, kicker of the second column
-msgctxt "#52742"
-msgid "What Hades does"
-msgstr "Hades чӣ мекунад"
-
-#: addons/skin.estuary/xml/DialogPlayerProcessInfo.xml
 #. Hades, second column
 msgctxt "#52743"
 msgid "Hades"
 msgstr "Hades"
-
-#: addons/skin.estuary/xml/DialogPlayerProcessInfo.xml
-#. Hades, kicker of the third column
-msgctxt "#52744"
-msgid "What leaves the device"
-msgstr "Чӣ аз дастгоҳ мебарояд"
 
 #: addons/skin.estuary/xml/DialogPlayerProcessInfo.xml
 #. Hades, third column
@@ -5365,7 +5347,7 @@ msgstr "Протсессор (нармафзорӣ)"
 #. Hades, note: the plane of the speakers shows the usual layout of the stream's number of channels, as the player has not said its own
 msgctxt "#52819"
 msgid "Layout assumed from its channel count"
-msgstr "Тартиб аз шумораи каналҳояш тахмин карда шудааст"
+msgstr "Тартиб аз рӯи шумораи каналҳо"
 
 #: addons/skin.estuary/xml/Variables.xml
 #. Hades, reason on the Dolby Vision page of the player information: the EDID of the TV input has no Dolby Vision block (a TV may leave it out in its 4K120 or VRR input mode)
@@ -8478,15 +8460,15 @@ msgstr "Миқёсбандӣ"
 
 msgctxt "#64569"
 msgid "Upscaler skipped (too little zoom)"
-msgstr "Бузургкунанда истифода нашуд (афзоиш ночиз аст)"
+msgstr "Бе бузургкунанда (афзоиш ночиз аст)"
 
 msgctxt "#64570"
 msgid "No upscaler over the HDR tunnel"
-msgstr "Дар нақби HDR бузургкунанда истифода намешавад"
+msgstr "Дар нақби HDR бузургкунанда нест"
 
 msgctxt "#64571"
 msgid "Upscaler unused for this picture"
-msgstr "Барои ин тасвир бузургкунанда истифода нашуд"
+msgstr "Ин тасвир бе бузургкунанда аст"
 
 msgctxt "#64572"
 msgid "Waiting for picture data"
@@ -8494,7 +8476,7 @@ msgstr "Интизори маълумоти тасвир"
 
 msgctxt "#64573"
 msgid "Tones mapped by TV (TV-led DV)"
-msgstr "Телевизор тобишҳоро мутобиқ мекунад (TV-led DV)"
+msgstr "Тобишҳоро телевизор месозад (TV-led DV)"
 
 msgctxt "#64574"
 msgid "No Hades tone curve"

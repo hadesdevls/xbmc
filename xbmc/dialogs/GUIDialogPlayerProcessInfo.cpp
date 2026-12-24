@@ -204,6 +204,9 @@ void FindPlayerInfoPages(const TiXmlElement& parent, PlayerInfoPages& pages,
         if (condition == p.condition)
           childPage = &p;
       }
+      // (a card or a table that is there only with its value)
+      if (childPage && condition.find(childPage->content) != std::string_view::npos)
+        childPage->hasContent = true;
       FindPlayerInfoPages(*c, pages, childPage);
     }
     else if (kind == "togglebutton" && !AlwaysOff(*c, "visible") && !AlwaysOff(*c, "enable"))

@@ -2287,10 +2287,6 @@ msgctxt "#66118"
 msgid "This source does not say how much arrives"
 msgstr "Гэта крыніца не паведамляе, колькі паступае"
 
-msgctxt "#66119"
-msgid "Since it began"
-msgstr "Ад пачатку"
-
 msgctxt "#66121"
 msgid "Pictures lost: {0:d}"
 msgstr "Страчана кадраў: {0:d}"
@@ -5502,6 +5498,66 @@ msgstr "гук на {0:s} с раней"
 msgctxt "#67423"
 msgid "Draws the light of a Dolby Vision film on the Dolby Vision page of the player information (key O): the brightest frame and the average light of each moment, from the metadata of every frame. A film on a disk of this device is drawn whole: it is read once in the background, at the lowest priority and at a bounded rate, and the result is kept for the next time. One from your network or from the internet is drawn as it plays, and nothing more is read for it."
 msgstr "Малюе святло фільма Dolby Vision на старонцы Dolby Vision звестак пра прайгравальнік (клавіша O): самы яркі кадр і сярэдняе святло кожнага моманту, з метаданых кожнага кадра. Фільм на дыску гэтай прылады малюецца цалкам: ён чытаецца адзін раз у фоне, з найніжэйшым прыярытэтам і абмежаванай хуткасцю, а вынік захоўваецца на наступны раз. Фільм з вашай сеткі або з інтэрнэту малюецца, пакуль прайграваецца, і дадаткова для гэтага нічога не чытаецца."
+
+msgctxt "#67424"
+msgid "What the file holds: its kind of picture, its size, its pictures per second and its compression."
+msgstr "Што змяшчае файл: від выявы, памер, колькасць кадраў за секунду і сцісканне."
+
+msgctxt "#67425"
+msgid "The data that the film uses each second. It rises with detail and movement."
+msgstr "Даныя, якія фільм выкарыстоўвае кожную секунду. Іх больш пры дробных дэталях і руху."
+
+msgctxt "#67426"
+msgid "How the colour is written: BT.709 for HD, BT.2020 for HDR. The TV has to read it the same way."
+msgstr "Як запісаны колер: BT.709 для HD, BT.2020 для HDR. Тэлевізар мусіць чытаць яго гэтак жа."
+
+msgctxt "#67427"
+msgid "What Hades does with the film: who decodes it, how it is sized and how its light is fitted."
+msgstr "Што Hades робіць з фільмам: хто яго дэкадуе, як змяняецца памер і як падганяецца яго яркасць."
+
+msgctxt "#67428"
+msgid "What your TV receives now. It depends on the film, on what the TV accepts and on your settings."
+msgstr "Што зараз атрымлівае тэлевізар. Гэта залежыць ад фільма, ад таго, што прымае тэлевізар, і ад вашых налад."
+
+msgctxt "#67429"
+msgid "This comes from your settings, not from the film."
+msgstr "Гэта зададзена вашымі наладамі, а не фільмам."
+
+msgctxt "#67430"
+msgid "HDR10+ says how bright each scene is, so that the TV adapts scene by scene."
+msgstr "HDR10+ паведамляе яркасць кожнай сцэны, каб тэлевізар падладжваўся сцэна за сцэнай."
+
+msgctxt "#67431"
+msgid "What your TV says that it accepts. Hades chooses what to send by it."
+msgstr "Што тэлевізар, паводле яго слоў, прымае. Па гэтым Hades выбірае, што адправіць."
+
+msgctxt "#67432"
+msgid "The sound and the subtitles that play now. The player has a button to change them."
+msgstr "Гук і субтытры, якія ідуць зараз. У прайгравальніку ёсць кнопка для іх змены."
+
+msgctxt "#67433"
+msgid "The speakers that get sound now, and those that your TV or receiver says that it accepts."
+msgstr "Дынамікі, якія зараз атрымліваюць гук, і тыя, якія тэлевізар або рэсівер, паводле яго слоў, прымае."
+
+msgctxt "#67434"
+msgid "How this device does its work. It helps to find out why a video does not play smoothly."
+msgstr "Як працуе гэта прылада. Дапамагае зразумець, чаму відэа ідзе не плаўна."
+
+msgctxt "#67435"
+msgid "Pictures that were not ready in time. A few at the start or after a jump are normal, and nobody notices one alone. It matters if they keep coming while the film plays."
+msgstr "Кадры, якія не паспелі своечасова. Некалькі ў пачатку або пасля перамоткі — гэта звычайна, а аднаго ніхто не заўважыць. Важна, калі яны працягваюць з’яўляцца, пакуль ідзе фільм."
+
+msgctxt "#67436"
+msgid "What this device runs now. Say it if you report a problem."
+msgstr "Што працуе на гэтай прыладзе. Пакажыце гэта, калі паведамляеце пра праблему."
+
+msgctxt "#67437"
+msgid "Where the film comes from, and whether it arrives faster than it is used."
+msgstr "Адкуль прыходзіць фільм і ці паступае ён хутчэй, чым выкарыстоўваецца."
+
+msgctxt "#67438"
+msgid "How the channel reaches you. If its quality falls, look at the aerial and its cable."
+msgstr "Як да вас даходзіць канал. Калі якасць падае, праверце антэну і яе кабель."
 
 msgctxt "#67439"
 msgid "{0:d} in {1:s}"

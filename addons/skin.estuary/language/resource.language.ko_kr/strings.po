@@ -4988,34 +4988,16 @@ msgid "Turn on passthrough for this format in the audio settings to send the sou
 msgstr "소리를 그대로 보내려면 오디오 설정에서 이 형식의 패스스루를 켜세요."
 
 #: addons/skin.estuary/xml/DialogPlayerProcessInfo.xml
-#. Hades, kicker of the first column
-msgctxt "#52740"
-msgid "What the file carries"
-msgstr "파일에 담긴 것"
-
-#: addons/skin.estuary/xml/DialogPlayerProcessInfo.xml
 #. Hades, first column
 msgctxt "#52741"
 msgid "The film"
 msgstr "영화"
 
 #: addons/skin.estuary/xml/DialogPlayerProcessInfo.xml
-#. Hades, kicker of the second column
-msgctxt "#52742"
-msgid "What Hades does"
-msgstr "Hades가 하는 일"
-
-#: addons/skin.estuary/xml/DialogPlayerProcessInfo.xml
 #. Hades, second column
 msgctxt "#52743"
 msgid "Hades"
 msgstr "Hades"
-
-#: addons/skin.estuary/xml/DialogPlayerProcessInfo.xml
-#. Hades, kicker of the third column
-msgctxt "#52744"
-msgid "What leaves the device"
-msgstr "장치에서 나가는 것"
 
 #: addons/skin.estuary/xml/DialogPlayerProcessInfo.xml
 #. Hades, third column

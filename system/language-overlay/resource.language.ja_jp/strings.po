@@ -3019,10 +3019,6 @@ msgctxt "#66118"
 msgid "This source does not say how much arrives"
 msgstr "このソースは受信量を知らせません"
 
-msgctxt "#66119"
-msgid "Since it began"
-msgstr "開始してから"
-
 msgctxt "#66121"
 msgid "Pictures lost: {0:d}"
 msgstr "失われた画像：{0:d}"
@@ -6234,6 +6230,66 @@ msgstr "音声を{0:s}秒早める"
 msgctxt "#67423"
 msgid "Draws the light of a Dolby Vision film on the Dolby Vision page of the player information (key O): the brightest frame and the average light of each moment, from the metadata of every frame. A film on a disk of this device is drawn whole: it is read once in the background, at the lowest priority and at a bounded rate, and the result is kept for the next time. One from your network or from the internet is drawn as it plays, and nothing more is read for it."
 msgstr "Dolby Visionの映画の光を、プレーヤー情報 (Oキー) のDolby Visionページに描きます: 全フレームのメタデータから、各時点の最も明るいフレームと平均の光を表示します。この機器のディスクにある映画は全体を描きます: バックグラウンドで最低の優先度と制限した速度で一度だけ読み取り、結果は次回のために保存します。ネットワークやインターネット上の映画は再生に合わせて描き、このために追加で読み取ることはありません。"
+
+msgctxt "#67424"
+msgid "What the file holds: its kind of picture, its size, its pictures per second and its compression."
+msgstr "ファイルの中身：映像の種類、サイズ、1秒あたりのコマ数、圧縮方式。"
+
+msgctxt "#67425"
+msgid "The data that the film uses each second. It rises with detail and movement."
+msgstr "映画が1秒ごとに使うデータ量。細かい絵や動きが多いと増えます。"
+
+msgctxt "#67426"
+msgid "How the colour is written: BT.709 for HD, BT.2020 for HDR. The TV has to read it the same way."
+msgstr "色の書き方：HDはBT.709、HDRはBT.2020。テレビも同じ方法で読む必要があります。"
+
+msgctxt "#67427"
+msgid "What Hades does with the film: who decodes it, how it is sized and how its light is fitted."
+msgstr "Hadesが映画に行う処理：デコードの方法、サイズの変え方、明るさの合わせ方。"
+
+msgctxt "#67428"
+msgid "What your TV receives now. It depends on the film, on what the TV accepts and on your settings."
+msgstr "テレビが今受け取っている信号。映画、テレビの対応、設定によって決まります。"
+
+msgctxt "#67429"
+msgid "This comes from your settings, not from the film."
+msgstr "これは映画ではなく、あなたの設定によるものです。"
+
+msgctxt "#67430"
+msgid "HDR10+ says how bright each scene is, so that the TV adapts scene by scene."
+msgstr "HDR10+はシーンごとの明るさを伝え、テレビがシーンごとに合わせられるようにします。"
+
+msgctxt "#67431"
+msgid "What your TV says that it accepts. Hades chooses what to send by it."
+msgstr "テレビが対応していると伝えている内容。Hadesはこれをもとに送る信号を選びます。"
+
+msgctxt "#67432"
+msgid "The sound and the subtitles that play now. The player has a button to change them."
+msgstr "今再生中の音声と字幕。プレーヤーのボタンで変更できます。"
+
+msgctxt "#67433"
+msgid "The speakers that get sound now, and those that your TV or receiver says that it accepts."
+msgstr "今音が出ているスピーカーと、テレビやAVアンプが対応していると伝えているスピーカー。"
+
+msgctxt "#67434"
+msgid "How this device does its work. It helps to find out why a video does not play smoothly."
+msgstr "この機器の動作状況。動画がなめらかに再生されない理由を調べるのに役立ちます。"
+
+msgctxt "#67435"
+msgid "Pictures that were not ready in time. A few at the start or after a jump are normal, and nobody notices one alone. It matters if they keep coming while the film plays."
+msgstr "間に合わなかったコマです。開始直後やジャンプの後に少し出るのは普通で、1コマだけなら気づきません。再生中に増え続ける場合は注意が必要です。"
+
+msgctxt "#67436"
+msgid "What this device runs now. Say it if you report a problem."
+msgstr "この機器で動いているもの。問題を報告するときに伝えてください。"
+
+msgctxt "#67437"
+msgid "Where the film comes from, and whether it arrives faster than it is used."
+msgstr "映画の取得元と、使うより速く届いているかどうか。"
+
+msgctxt "#67438"
+msgid "How the channel reaches you. If its quality falls, look at the aerial and its cable."
+msgstr "チャンネルの受信状況。品質が下がったら、アンテナとケーブルを確認してください。"
 
 msgctxt "#67439"
 msgid "{0:d} in {1:s}"

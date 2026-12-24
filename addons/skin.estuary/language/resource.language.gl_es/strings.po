@@ -4988,34 +4988,16 @@ msgid "Turn on passthrough for this format in the audio settings to send the sou
 msgstr "Activa o paso directo para este formato nos axustes de son para enviar o son sen tocar."
 
 #: addons/skin.estuary/xml/DialogPlayerProcessInfo.xml
-#. Hades, kicker of the first column
-msgctxt "#52740"
-msgid "What the file carries"
-msgstr "O que leva o ficheiro"
-
-#: addons/skin.estuary/xml/DialogPlayerProcessInfo.xml
 #. Hades, first column
 msgctxt "#52741"
 msgid "The film"
 msgstr "A película"
 
 #: addons/skin.estuary/xml/DialogPlayerProcessInfo.xml
-#. Hades, kicker of the second column
-msgctxt "#52742"
-msgid "What Hades does"
-msgstr "O que fai Hades"
-
-#: addons/skin.estuary/xml/DialogPlayerProcessInfo.xml
 #. Hades, second column
 msgctxt "#52743"
 msgid "Hades"
 msgstr "Hades"
-
-#: addons/skin.estuary/xml/DialogPlayerProcessInfo.xml
-#. Hades, kicker of the third column
-msgctxt "#52744"
-msgid "What leaves the device"
-msgstr "O que sae do dispositivo"
 
 #: addons/skin.estuary/xml/DialogPlayerProcessInfo.xml
 #. Hades, third column
@@ -5353,7 +5335,7 @@ msgstr "Procesador (software)"
 #. Hades, note: the plane of the speakers shows the usual layout of the stream's number of channels, as the player has not said its own
 msgctxt "#52819"
 msgid "Layout assumed from its channel count"
-msgstr "Disposición suposta a partir do seu número de canles"
+msgstr "Disposición segundo o número de canles"
 
 #: addons/skin.estuary/xml/Variables.xml
 #. Hades, reason on the Dolby Vision page of the player information: the EDID of the TV input has no Dolby Vision block (a TV may leave it out in its 4K120 or VRR input mode)

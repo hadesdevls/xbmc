@@ -5000,34 +5000,16 @@ msgid "Turn on passthrough for this format in the audio settings to send the sou
 msgstr "برای فرستادن دست‌نخورده صدا، عبور مستقیم این فرمت را در تنظیمات صدا روشن کنید."
 
 #: addons/skin.estuary/xml/DialogPlayerProcessInfo.xml
-#. Hades, kicker of the first column
-msgctxt "#52740"
-msgid "What the file carries"
-msgstr "آنچه فایل دارد"
-
-#: addons/skin.estuary/xml/DialogPlayerProcessInfo.xml
 #. Hades, first column
 msgctxt "#52741"
 msgid "The film"
 msgstr "فیلم"
 
 #: addons/skin.estuary/xml/DialogPlayerProcessInfo.xml
-#. Hades, kicker of the second column
-msgctxt "#52742"
-msgid "What Hades does"
-msgstr "آنچه Hades می‌کند"
-
-#: addons/skin.estuary/xml/DialogPlayerProcessInfo.xml
 #. Hades, second column
 msgctxt "#52743"
 msgid "Hades"
 msgstr "Hades"
-
-#: addons/skin.estuary/xml/DialogPlayerProcessInfo.xml
-#. Hades, kicker of the third column
-msgctxt "#52744"
-msgid "What leaves the device"
-msgstr "آنچه از دستگاه خارج می‌شود"
 
 #: addons/skin.estuary/xml/DialogPlayerProcessInfo.xml
 #. Hades, third column
@@ -8478,7 +8460,7 @@ msgstr "تغییر اندازه"
 
 msgctxt "#64569"
 msgid "Upscaler skipped (too little zoom)"
-msgstr "بزرگ‌نمایی انجام نشد (افزایش اندازه ناچیز است)"
+msgstr "بزرگ‌نمایی انجام نشد (افزایش ناچیز است)"
 
 msgctxt "#64570"
 msgid "No upscaler over the HDR tunnel"

@@ -6031,10 +6031,6 @@ msgctxt "#66118"
 msgid "This source does not say how much arrives"
 msgstr "Αυτή η πηγή δεν λέει πόσα φτάνουν"
 
-msgctxt "#66119"
-msgid "Since it began"
-msgstr "Από την αρχή"
-
 msgctxt "#66121"
 msgid "Pictures lost: {0:d}"
 msgstr "Χαμένες εικόνες: {0:d}"
@@ -9246,6 +9242,66 @@ msgstr "ήχος {0:s} s νωρίτερα"
 msgctxt "#67423"
 msgid "Draws the light of a Dolby Vision film on the Dolby Vision page of the player information (key O): the brightest frame and the average light of each moment, from the metadata of every frame. A film on a disk of this device is drawn whole: it is read once in the background, at the lowest priority and at a bounded rate, and the result is kept for the next time. One from your network or from the internet is drawn as it plays, and nothing more is read for it."
 msgstr "Σχεδιάζει το φως μιας ταινίας Dolby Vision στη σελίδα Dolby Vision των πληροφοριών αναπαραγωγής (πλήκτρο O): το φωτεινότερο καρέ και το μέσο φως κάθε στιγμής, από τα μεταδεδομένα κάθε καρέ. Μια ταινία σε δίσκο αυτής της συσκευής σχεδιάζεται ολόκληρη: διαβάζεται μία φορά στο παρασκήνιο, με τη χαμηλότερη προτεραιότητα και με περιορισμένο ρυθμό, και το αποτέλεσμα κρατιέται για την επόμενη φορά. Μια ταινία από το δίκτυό σας ή από το διαδίκτυο σχεδιάζεται καθώς παίζει, και δεν διαβάζεται τίποτα παραπάνω γι' αυτήν."
+
+msgctxt "#67424"
+msgid "What the file holds: its kind of picture, its size, its pictures per second and its compression."
+msgstr "Τι περιέχει το αρχείο: το είδος της εικόνας, το μέγεθος, τα καρέ ανά δευτερόλεπτο και τη συμπίεση."
+
+msgctxt "#67425"
+msgid "The data that the film uses each second. It rises with detail and movement."
+msgstr "Τα δεδομένα που χρησιμοποιεί η ταινία κάθε δευτερόλεπτο. Αυξάνονται με τη λεπτομέρεια και την κίνηση."
+
+msgctxt "#67426"
+msgid "How the colour is written: BT.709 for HD, BT.2020 for HDR. The TV has to read it the same way."
+msgstr "Πώς είναι γραμμένο το χρώμα: BT.709 για HD, BT.2020 για HDR. Η τηλεόραση πρέπει να το διαβάζει έτσι."
+
+msgctxt "#67427"
+msgid "What Hades does with the film: who decodes it, how it is sized and how its light is fitted."
+msgstr "Τι κάνει το Hades με την ταινία: ποιος την αποκωδικοποιεί, πώς αλλάζει μέγεθος και πώς προσαρμόζεται το φως της."
+
+msgctxt "#67428"
+msgid "What your TV receives now. It depends on the film, on what the TV accepts and on your settings."
+msgstr "Τι λαμβάνει τώρα η τηλεόραση. Εξαρτάται από την ταινία, από όσα δέχεται η τηλεόραση και από τις ρυθμίσεις σας."
+
+msgctxt "#67429"
+msgid "This comes from your settings, not from the film."
+msgstr "Αυτό προέρχεται από τις ρυθμίσεις σας, όχι από την ταινία."
+
+msgctxt "#67430"
+msgid "HDR10+ says how bright each scene is, so that the TV adapts scene by scene."
+msgstr "Το HDR10+ λέει πόσο φωτεινή είναι κάθε σκηνή, ώστε η τηλεόραση να προσαρμόζεται σκηνή με σκηνή."
+
+msgctxt "#67431"
+msgid "What your TV says that it accepts. Hades chooses what to send by it."
+msgstr "Τι λέει η τηλεόρασή σας ότι δέχεται. Με βάση αυτό το Hades επιλέγει τι θα στείλει."
+
+msgctxt "#67432"
+msgid "The sound and the subtitles that play now. The player has a button to change them."
+msgstr "Ο ήχος και οι υπότιτλοι που παίζουν τώρα. Το πρόγραμμα αναπαραγωγής έχει κουμπί για να τα αλλάξετε."
+
+msgctxt "#67433"
+msgid "The speakers that get sound now, and those that your TV or receiver says that it accepts."
+msgstr "Τα ηχεία που παίρνουν ήχο τώρα, και όσα λέει η τηλεόραση ή ο δέκτης σας ότι δέχεται."
+
+msgctxt "#67434"
+msgid "How this device does its work. It helps to find out why a video does not play smoothly."
+msgstr "Πώς δουλεύει αυτή η συσκευή. Βοηθά να βρεθεί γιατί ένα βίντεο δεν παίζει ομαλά."
+
+msgctxt "#67435"
+msgid "Pictures that were not ready in time. A few at the start or after a jump are normal, and nobody notices one alone. It matters if they keep coming while the film plays."
+msgstr "Καρέ που δεν ήταν έτοιμα εγκαίρως. Λίγα στην αρχή ή μετά από άλμα είναι φυσιολογικά, και ένα μόνο του δεν το προσέχει κανείς. Έχει σημασία αν συνεχίζουν να εμφανίζονται όσο παίζει η ταινία."
+
+msgctxt "#67436"
+msgid "What this device runs now. Say it if you report a problem."
+msgstr "Τι τρέχει σε αυτή τη συσκευή. Αναφέρετέ το αν δηλώσετε πρόβλημα."
+
+msgctxt "#67437"
+msgid "Where the film comes from, and whether it arrives faster than it is used."
+msgstr "Από πού έρχεται η ταινία, και αν φτάνει πιο γρήγορα από όσο χρησιμοποιείται."
+
+msgctxt "#67438"
+msgid "How the channel reaches you. If its quality falls, look at the aerial and its cable."
+msgstr "Πώς φτάνει σε εσάς το κανάλι. Αν πέσει η ποιότητα, ελέγξτε την κεραία και το καλώδιό της."
 
 msgctxt "#67439"
 msgid "{0:d} in {1:s}"

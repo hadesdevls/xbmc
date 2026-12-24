@@ -13,23 +13,258 @@
      lit speaker. Every page has them in every skin and in every colour theme of Estuary.
      The letter is that of Hades too, in every skin (GUIFontManager.cpp). -->
 <includes>
-	<!-- The heading of a column: its name in small bold letters. (The
-	     kicker, what the column is, is said by the name: The film, Hades, Your TV.) -->
+	<!-- A card, the first thing in every column of every page: what it is about, small, and what it says, in the letter of
+	     the headings, with a line or two under it. The rows of the column say the rest. It is 152 high and leaves
+	     8 under it: the rows of every page begin at the same place. HadesPanelCardGround is its plate and its
+	     title, for a card that holds something else (figures, bars) -->
+	<include name="HadesPanelCardGround">
+		<param name="name"></param>
+		<param name="visible">true</param>
+		<param name="explained">false</param>
+		<param name="id">0</param>
+		<param name="term"></param>
+		<param name="up">0</param>
+		<param name="down">0</param>
+		<param name="before">0</param>
+		<param name="after">0</param>
+		<definition>
+			<control type="group">
+				<width>560</width>
+				<height>160</height>
+				<visible>$PARAM[visible]</visible>
+				<control type="image">
+					<left>0</left>
+					<top>0</top>
+					<width>560</width>
+					<height>152</height>
+					<texture border="28" colordiffuse="FF212328">special://xbmc/system/hades/shapes/r28.png</texture>
+				</control>
+				<control type="label">
+					<left>24</left>
+					<top>8</top>
+					<width>520</width>
+					<height>34</height>
+					<aligny>center</aligny>
+					<font>HadesPanelHead</font>
+					<textcolor>FFA3A8B2</textcolor>
+					<label>$PARAM[name]</label>
+					<scroll>true</scroll>
+				</control>
+				<include content="HadesPanelTerm" condition="$PARAM[explained]">
+					<param name="id" value="$PARAM[id]"/>
+					<param name="term" value="$PARAM[term]"/>
+					<param name="up" value="$PARAM[up]"/>
+					<param name="down" value="$PARAM[down]"/>
+					<param name="before" value="$PARAM[before]"/>
+					<param name="after" value="$PARAM[after]"/>
+					<param name="name" value="$PARAM[name]"/>
+					<param name="left" value="16"/>
+					<param name="top" value="8"/>
+					<param name="height" value="34"/>
+					<param name="font" value="HadesPanelHead"/>
+				</include>
+			</control>
+		</definition>
+	</include>
+	<include name="HadesPanelCard">
+		<param name="name"></param>
+		<param name="main"></param>
+		<param name="maincolor">FFF7F6F2</param>
+		<param name="line1"></param>
+		<param name="line2"></param>
+		<param name="line1visible">true</param>
+		<param name="line2visible">true</param>
+		<param name="visible">true</param>
+		<param name="explained">false</param>
+		<param name="id">0</param>
+		<param name="term"></param>
+		<param name="up">0</param>
+		<param name="down">0</param>
+		<param name="before">0</param>
+		<param name="after">0</param>
+		<definition>
+			<control type="group">
+				<width>560</width>
+				<height>160</height>
+				<visible>$PARAM[visible]</visible>
+				<include content="HadesPanelCardGround">
+					<param name="name" value="$PARAM[name]"/>
+					<param name="explained" value="$PARAM[explained]"/>
+					<param name="id" value="$PARAM[id]"/>
+					<param name="term" value="$PARAM[term]"/>
+					<param name="up" value="$PARAM[up]"/>
+					<param name="down" value="$PARAM[down]"/>
+					<param name="before" value="$PARAM[before]"/>
+					<param name="after" value="$PARAM[after]"/>
+				</include>
+				<control type="label">
+					<left>24</left>
+					<top>39</top>
+					<width>520</width>
+					<height>48</height>
+					<aligny>center</aligny>
+					<font>HadesHeading</font>
+					<textcolor>$PARAM[maincolor]</textcolor>
+					<label>$PARAM[main]</label>
+					<scroll>true</scroll>
+				</control>
+				<control type="label">
+					<left>24</left>
+					<top>84</top>
+					<width>520</width>
+					<height>32</height>
+					<aligny>center</aligny>
+					<font>HadesPanel</font>
+					<textcolor>FFC6C9D0</textcolor>
+					<label>$PARAM[line1]</label>
+					<scroll>true</scroll>
+					<visible>$PARAM[line1visible]</visible>
+				</control>
+				<control type="label">
+					<left>24</left>
+					<top>114</top>
+					<width>520</width>
+					<height>32</height>
+					<aligny>center</aligny>
+					<font>HadesPanel</font>
+					<textcolor>FFC6C9D0</textcolor>
+					<label>$PARAM[line2]</label>
+					<scroll>true</scroll>
+					<visible>$PARAM[line2visible]</visible>
+				</control>
+			</control>
+		</definition>
+	</include>
+	<!-- The same, and what changed is drawn again in the warm light while hades.f.<flash> is 1, as in a row (flash: what it says;
+	     flash1 and flash2: its lines) -->
+	<include name="HadesPanelCardFlash">
+		<param name="name"></param>
+		<param name="main"></param>
+		<param name="maincolor">FFF7F6F2</param>
+		<param name="line1"></param>
+		<param name="line2"></param>
+		<param name="line1visible">true</param>
+		<param name="line2visible">true</param>
+		<param name="flash"></param>
+		<param name="flash1"></param>
+		<param name="flash2"></param>
+		<param name="visible">true</param>
+		<param name="explained">false</param>
+		<param name="id">0</param>
+		<param name="term"></param>
+		<param name="up">0</param>
+		<param name="down">0</param>
+		<param name="before">0</param>
+		<param name="after">0</param>
+		<definition>
+			<control type="group">
+				<width>560</width>
+				<height>160</height>
+				<visible>$PARAM[visible]</visible>
+				<include content="HadesPanelCardGround">
+					<param name="name" value="$PARAM[name]"/>
+					<param name="explained" value="$PARAM[explained]"/>
+					<param name="id" value="$PARAM[id]"/>
+					<param name="term" value="$PARAM[term]"/>
+					<param name="up" value="$PARAM[up]"/>
+					<param name="down" value="$PARAM[down]"/>
+					<param name="before" value="$PARAM[before]"/>
+					<param name="after" value="$PARAM[after]"/>
+				</include>
+				<control type="label">
+					<left>24</left>
+					<top>39</top>
+					<width>520</width>
+					<height>48</height>
+					<aligny>center</aligny>
+					<font>HadesHeading</font>
+					<textcolor>$PARAM[maincolor]</textcolor>
+					<label>$PARAM[main]</label>
+					<scroll>true</scroll>
+					<visible>!String.IsEqual(Window(Home).Property(hades.f.$PARAM[flash]),1)</visible>
+				</control>
+				<control type="label">
+					<left>24</left>
+					<top>39</top>
+					<width>520</width>
+					<height>48</height>
+					<aligny>center</aligny>
+					<font>HadesHeading</font>
+					<textcolor>FFFFDEB3</textcolor>
+					<label>$PARAM[main]</label>
+					<scroll>true</scroll>
+					<visible>String.IsEqual(Window(Home).Property(hades.f.$PARAM[flash]),1)</visible>
+				</control>
+				<control type="label">
+					<left>24</left>
+					<top>84</top>
+					<width>520</width>
+					<height>32</height>
+					<aligny>center</aligny>
+					<font>HadesPanel</font>
+					<textcolor>FFC6C9D0</textcolor>
+					<label>$PARAM[line1]</label>
+					<scroll>true</scroll>
+					<visible>$PARAM[line1visible]</visible>
+					<visible>!String.IsEqual(Window(Home).Property(hades.f.$PARAM[flash1]),1)</visible>
+				</control>
+				<control type="label">
+					<left>24</left>
+					<top>84</top>
+					<width>520</width>
+					<height>32</height>
+					<aligny>center</aligny>
+					<font>HadesPanel</font>
+					<textcolor>FFFFDEB3</textcolor>
+					<label>$PARAM[line1]</label>
+					<scroll>true</scroll>
+					<visible>$PARAM[line1visible]</visible>
+					<visible>String.IsEqual(Window(Home).Property(hades.f.$PARAM[flash1]),1)</visible>
+				</control>
+				<control type="label">
+					<left>24</left>
+					<top>114</top>
+					<width>520</width>
+					<height>32</height>
+					<aligny>center</aligny>
+					<font>HadesPanel</font>
+					<textcolor>FFC6C9D0</textcolor>
+					<label>$PARAM[line2]</label>
+					<scroll>true</scroll>
+					<visible>$PARAM[line2visible]</visible>
+					<visible>!String.IsEqual(Window(Home).Property(hades.f.$PARAM[flash2]),1)</visible>
+				</control>
+				<control type="label">
+					<left>24</left>
+					<top>114</top>
+					<width>520</width>
+					<height>32</height>
+					<aligny>center</aligny>
+					<font>HadesPanel</font>
+					<textcolor>FFFFDEB3</textcolor>
+					<label>$PARAM[line2]</label>
+					<scroll>true</scroll>
+					<visible>$PARAM[line2visible]</visible>
+					<visible>String.IsEqual(Window(Home).Property(hades.f.$PARAM[flash2]),1)</visible>
+				</control>
+			</control>
+		</definition>
+	</include>
+	<!-- A name inside a column, over the rows that it is about: as the title of a card -->
 	<include name="HadesPanelHeading">
-		<param name="kicker"></param>
 		<param name="label"></param>
 		<param name="visible">true</param>
 		<param name="width">560</param>
 		<definition>
 			<control type="group">
 				<width>$PARAM[width]</width>
-				<height>42</height>
+				<height>34</height>
 				<visible>$PARAM[visible]</visible>
 				<control type="label">
 					<left>0</left>
-					<top>0</top>
+					<top>2</top>
 					<width>$PARAM[width]</width>
-					<height>36</height>
+					<height>32</height>
 					<aligny>center</aligny>
 					<font>HadesPanelHead</font>
 					<textcolor>FFFFDEB3</textcolor>
@@ -38,10 +273,10 @@
 				</control>
 				<control type="image">
 					<left>0</left>
-					<top>37</top>
+					<bottom>0</bottom>
 					<width>$PARAM[width]</width>
 					<height>1</height>
-					<texture colordiffuse="20FFFFFF">colors/white.png</texture>
+					<texture colordiffuse="FF1E2128">colors/white.png</texture>
 				</control>
 			</control>
 		</definition>
@@ -134,6 +369,7 @@
 	     says where every direction goes: a list only links its own children, and this is inside one of them. A name
 	     that its column cuts is read in full here. -->
 	<include name="HadesPanelTerm">
+		<param name="explained">true</param>
 		<param name="id">0</param>
 		<param name="term"></param>
 		<param name="up">0</param>
@@ -142,13 +378,16 @@
 		<param name="after">0</param>
 		<param name="name"></param>
 		<param name="height">36</param>
+		<param name="left">0</param>
+		<param name="top">0</param>
+		<param name="font">HadesPanel</param>
 		<definition>
 			<control type="button" id="$PARAM[id]">
-				<left>0</left>
-				<top>0</top>
-				<width min="60" max="400">auto</width>
+				<left>$PARAM[left]</left>
+				<top>$PARAM[top]</top>
+				<width min="60" max="520">auto</width>
 				<height>$PARAM[height]</height>
-				<font>HadesPanel</font>
+				<font>$PARAM[font]</font>
 				<textoffsetx>8</textoffsetx>
 				<align>left</align>
 				<aligny>center</aligny>
@@ -352,9 +591,9 @@
 		<param name="width">560</param>
 		<param name="namewidth">240</param>
 		<param name="valuewidth">290</param>
-		<param name="rowheight">32</param>
-		<param name="valuetop">-2.5</param>
-		<param name="ruletop">-3.5</param>
+		<param name="rowheight">36</param>
+		<param name="valuetop">-0.5</param>
+		<param name="ruletop">-1.5</param>
 		<param name="valuemax">73</param>
 		<param name="explained">false</param>
 		<param name="id">0</param>
@@ -436,9 +675,9 @@
 		<param name="flash"></param>
 		<param name="namewidth">170</param>
 		<param name="valuewidth">360</param>
-		<param name="rowheight">32</param>
-		<param name="valuetop">-2.5</param>
-		<param name="ruletop">-3.5</param>
+		<param name="rowheight">36</param>
+		<param name="valuetop">-0.5</param>
+		<param name="ruletop">-1.5</param>
 		<param name="valuemax">108</param>
 		<param name="explained">false</param>
 		<param name="id">0</param>
@@ -520,6 +759,13 @@
 		<param name="time"></param>
 		<param name="text"></param>
 		<param name="visible">true</param>
+		<param name="explained">false</param>
+		<param name="id">0</param>
+		<param name="term"></param>
+		<param name="up">0</param>
+		<param name="down">0</param>
+		<param name="before">0</param>
+		<param name="after">0</param>
 		<definition>
 			<control type="grouplist">
 				<width>560</width>
@@ -544,6 +790,16 @@
 						<label>$PARAM[time]</label>
 						<scroll>true</scroll>
 					</control>
+					<include content="HadesPanelTerm" condition="$PARAM[explained]">
+						<param name="id" value="$PARAM[id]"/>
+						<param name="term" value="$PARAM[term]"/>
+						<param name="up" value="$PARAM[up]"/>
+						<param name="down" value="$PARAM[down]"/>
+						<param name="before" value="$PARAM[before]"/>
+						<param name="after" value="$PARAM[after]"/>
+						<param name="name" value="$PARAM[time]"/>
+						<param name="height" value="36"/>
+					</include>
 				</control>
 				<control type="textbox">
 					<left>106</left>

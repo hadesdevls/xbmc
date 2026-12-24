@@ -5000,34 +5000,16 @@ msgid "Turn on passthrough for this format in the audio settings to send the sou
 msgstr "Ovozni o'zgartirmay yuborish uchun audio sozlamalarida bu format uchun passthrough ni yoqing."
 
 #: addons/skin.estuary/xml/DialogPlayerProcessInfo.xml
-#. Hades, kicker of the first column
-msgctxt "#52740"
-msgid "What the file carries"
-msgstr "Fayl nimani olib yuradi"
-
-#: addons/skin.estuary/xml/DialogPlayerProcessInfo.xml
 #. Hades, first column
 msgctxt "#52741"
 msgid "The film"
 msgstr "Film"
 
 #: addons/skin.estuary/xml/DialogPlayerProcessInfo.xml
-#. Hades, kicker of the second column
-msgctxt "#52742"
-msgid "What Hades does"
-msgstr "Hades nima qiladi"
-
-#: addons/skin.estuary/xml/DialogPlayerProcessInfo.xml
 #. Hades, second column
 msgctxt "#52743"
 msgid "Hades"
 msgstr "Hades"
-
-#: addons/skin.estuary/xml/DialogPlayerProcessInfo.xml
-#. Hades, kicker of the third column
-msgctxt "#52744"
-msgid "What leaves the device"
-msgstr "Qurilmadan nima chiqadi"
 
 #: addons/skin.estuary/xml/DialogPlayerProcessInfo.xml
 #. Hades, third column
@@ -8510,7 +8492,7 @@ msgstr "HDR10+ ekran diapazonida"
 
 msgctxt "#64577"
 msgid "Tone curve from HDR10+ metadata"
-msgstr "HDR10+ metama’lumotlaridagi tuslar egri chizig‘i"
+msgstr "HDR10+ metama’lumotidagi tuslar egri chizig‘i"
 
 msgctxt "#64578"
 msgid "Curve (video)"

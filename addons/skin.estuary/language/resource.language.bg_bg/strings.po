@@ -4988,34 +4988,16 @@ msgid "Turn on passthrough for this format in the audio settings to send the sou
 msgstr "Включете директното предаване за този формат в аудио настройките, за да се изпраща звукът непроменен."
 
 #: addons/skin.estuary/xml/DialogPlayerProcessInfo.xml
-#. Hades, kicker of the first column
-msgctxt "#52740"
-msgid "What the file carries"
-msgstr "Какво носи файлът"
-
-#: addons/skin.estuary/xml/DialogPlayerProcessInfo.xml
 #. Hades, first column
 msgctxt "#52741"
 msgid "The film"
 msgstr "Филмът"
 
 #: addons/skin.estuary/xml/DialogPlayerProcessInfo.xml
-#. Hades, kicker of the second column
-msgctxt "#52742"
-msgid "What Hades does"
-msgstr "Какво прави Hades"
-
-#: addons/skin.estuary/xml/DialogPlayerProcessInfo.xml
 #. Hades, second column
 msgctxt "#52743"
 msgid "Hades"
 msgstr "Hades"
-
-#: addons/skin.estuary/xml/DialogPlayerProcessInfo.xml
-#. Hades, kicker of the third column
-msgctxt "#52744"
-msgid "What leaves the device"
-msgstr "Какво напуска устройството"
 
 #: addons/skin.estuary/xml/DialogPlayerProcessInfo.xml
 #. Hades, third column
@@ -5353,7 +5335,7 @@ msgstr "Процесор (софтуерно)"
 #. Hades, note: the plane of the speakers shows the usual layout of the stream's number of channels, as the player has not said its own
 msgctxt "#52819"
 msgid "Layout assumed from its channel count"
-msgstr "Разположение, предположено по броя на каналите"
+msgstr "Разположение според броя на каналите"
 
 #: addons/skin.estuary/xml/Variables.xml
 #. Hades, reason on the Dolby Vision page of the player information: the EDID of the TV input has no Dolby Vision block (a TV may leave it out in its 4K120 or VRR input mode)
@@ -8490,7 +8472,7 @@ msgstr "Увеличаването от Hades е изключено"
 
 msgctxt "#64567"
 msgid "Upscaler stopped (slow or failed)"
-msgstr "Увеличаването е спряно (забавяне или грешка)"
+msgstr "Увеличаването спря (бавно или с грешка)"
 
 msgctxt "#64568"
 msgid "Scaling"
@@ -8498,7 +8480,7 @@ msgstr "Мащабиране"
 
 msgctxt "#64569"
 msgid "Upscaler skipped (too little zoom)"
-msgstr "Пропуснато увеличение (твърде малък мащаб)"
+msgstr "Пропуснато увеличение (малък мащаб)"
 
 msgctxt "#64570"
 msgid "No upscaler over the HDR tunnel"
@@ -8514,7 +8496,7 @@ msgstr "Изчакване на данни за картината"
 
 msgctxt "#64573"
 msgid "Tones mapped by TV (TV-led DV)"
-msgstr "Тоновете се преобразуват от телевизора (TV-led DV)"
+msgstr "Телевизорът преобразува тоновете (TV-led DV)"
 
 msgctxt "#64574"
 msgid "No Hades tone curve"

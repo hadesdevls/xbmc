@@ -4988,34 +4988,16 @@ msgid "Turn on passthrough for this format in the audio settings to send the sou
 msgstr "Activez le passthrough de ce format dans les paramètres audio pour envoyer le son intact."
 
 #: addons/skin.estuary/xml/DialogPlayerProcessInfo.xml
-#. Hades, kicker of the first column
-msgctxt "#52740"
-msgid "What the file carries"
-msgstr "Ce que contient le fichier"
-
-#: addons/skin.estuary/xml/DialogPlayerProcessInfo.xml
 #. Hades, first column
 msgctxt "#52741"
 msgid "The film"
 msgstr "Le film"
 
 #: addons/skin.estuary/xml/DialogPlayerProcessInfo.xml
-#. Hades, kicker of the second column
-msgctxt "#52742"
-msgid "What Hades does"
-msgstr "Ce que fait Hades"
-
-#: addons/skin.estuary/xml/DialogPlayerProcessInfo.xml
 #. Hades, second column
 msgctxt "#52743"
 msgid "Hades"
 msgstr "Hades"
-
-#: addons/skin.estuary/xml/DialogPlayerProcessInfo.xml
-#. Hades, kicker of the third column
-msgctxt "#52744"
-msgid "What leaves the device"
-msgstr "Ce qui sort de l'appareil"
 
 #: addons/skin.estuary/xml/DialogPlayerProcessInfo.xml
 #. Hades, third column
@@ -5353,7 +5335,7 @@ msgstr "Processeur (logiciel)"
 #. Hades, note: the plane of the speakers shows the usual layout of the stream's number of channels, as the player has not said its own
 msgctxt "#52819"
 msgid "Layout assumed from its channel count"
-msgstr "Disposition supposée d'après son nombre de canaux"
+msgstr "Disposition d’après son nombre de canaux"
 
 #: addons/skin.estuary/xml/Variables.xml
 #. Hades, reason on the Dolby Vision page of the player information: the EDID of the TV input has no Dolby Vision block (a TV may leave it out in its 4K120 or VRR input mode)
@@ -7821,7 +7803,7 @@ msgstr "Comment une vidéo 3D va vers votre écran. Comme le film, par défaut, 
 #. Hades, in the row "Bitrate now" of the player information, after the bitrate now: the average bitrate of the whole file (its size over its length: the video, the sound and the rest), followed by its value in Mb/s ("24.0 Mb/s, file average 30.1 Mb/s")
 msgctxt "#55533"
 msgid "file average"
-msgstr "moyenne du fichier"
+msgstr "moyenne"
 
 #: system/settings/settings.xml
 #. Hades, label of setting "videoscreen.hadestwopictures" (#63533 of the core)
@@ -8498,7 +8480,7 @@ msgstr "Mise à l’échelle arrêtée (lenteur ou échec)"
 
 msgctxt "#64568"
 msgid "Scaling"
-msgstr "Redimensionnement"
+msgstr "Mise à l’échelle"
 
 msgctxt "#64569"
 msgid "Upscaler skipped (too little zoom)"

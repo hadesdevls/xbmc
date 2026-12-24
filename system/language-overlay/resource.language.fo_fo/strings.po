@@ -12347,10 +12347,6 @@ msgctxt "#66118"
 msgid "This source does not say how much arrives"
 msgstr "Henda keldan sigur ikki, hvussu nógv kemur"
 
-msgctxt "#66119"
-msgid "Since it began"
-msgstr "Síðan byrjanina"
-
 msgctxt "#66121"
 msgid "Pictures lost: {0:d}"
 msgstr "Mistar myndir: {0:d}"
@@ -15562,6 +15558,66 @@ msgstr "ljóð {0:s} s fyrr"
 msgctxt "#67423"
 msgid "Draws the light of a Dolby Vision film on the Dolby Vision page of the player information (key O): the brightest frame and the average light of each moment, from the metadata of every frame. A film on a disk of this device is drawn whole: it is read once in the background, at the lowest priority and at a bounded rate, and the result is kept for the next time. One from your network or from the internet is drawn as it plays, and nothing more is read for it."
 msgstr "Teknar ljósið í einum Dolby Vision-filmi á Dolby Vision-síðuni í upplýsingini um avspælingina (knøtturin O): ljósasta rammin og miðal ljósið í hvørjari løtu, frá metadátunum í hvørjari rammu. Ein filmur á einum diski í hesi eind verður teknaður heilur: hann verður lisin eina ferð í bakgrundini, við lægstu raðfesting og avmarkaðari ferð, og úrslitið verður goymt til næstu ferð. Ein frá netinum hjá tær ella frá internetinum verður teknaður, meðan hann verður spældur, og einki meira verður lisið til tað."
+
+msgctxt "#67424"
+msgid "What the file holds: its kind of picture, its size, its pictures per second and its compression."
+msgstr "Tað, sum fílan inniheldur: myndaslagið, støddina, myndirnar um sekundið og kompresjónina."
+
+msgctxt "#67425"
+msgid "The data that the film uses each second. It rises with detail and movement."
+msgstr "Dáturnar, sum filmurin brúkar hvørt sekund. Tær vaksa við smálutum og rørslu."
+
+msgctxt "#67426"
+msgid "How the colour is written: BT.709 for HD, BT.2020 for HDR. The TV has to read it the same way."
+msgstr "Hvussu liturin er skrivaður: BT.709 til HD, BT.2020 til HDR. Sjónvarpið má lesa hann á sama hátt."
+
+msgctxt "#67427"
+msgid "What Hades does with the film: who decodes it, how it is sized and how its light is fitted."
+msgstr "Tað, sum Hades ger við filmin: hvør avkotar hann, hvussu hann verður skalaður og hvussu ljósið verður tillagað."
+
+msgctxt "#67428"
+msgid "What your TV receives now. It depends on the film, on what the TV accepts and on your settings."
+msgstr "Tað, sum sjónvarpið hjá tær fær nú. Tað veldst um filmin, um tað sjónvarpið tekur ímóti og um tínar stillingar."
+
+msgctxt "#67429"
+msgid "This comes from your settings, not from the film."
+msgstr "Hetta kemur úr tínum stillingum, ikki úr filminum."
+
+msgctxt "#67430"
+msgid "HDR10+ says how bright each scene is, so that the TV adapts scene by scene."
+msgstr "HDR10+ sigur, hvussu bjørt hvør sena er, so at sjónvarpið tillagar seg senu fyri senu."
+
+msgctxt "#67431"
+msgid "What your TV says that it accepts. Hades chooses what to send by it."
+msgstr "Tað, sum sjónvarpið hjá tær sigur, at tað tekur ímóti. Eftir tí velur Hades, hvat verður sent."
+
+msgctxt "#67432"
+msgid "The sound and the subtitles that play now. The player has a button to change them."
+msgstr "Ljóðið og undirtekstirnir, sum verða spældir nú. Spælarin hevur ein knøtt at skifta teir."
+
+msgctxt "#67433"
+msgid "The speakers that get sound now, and those that your TV or receiver says that it accepts."
+msgstr "Hátalararnir, sum fáa ljóð nú, og teir, sum sjónvarpið ella móttakarin sigur, at hann tekur ímóti."
+
+msgctxt "#67434"
+msgid "How this device does its work. It helps to find out why a video does not play smoothly."
+msgstr "Hvussu hendan eindin arbeiðir. Tað hjálpir at finna út av, hví ein video ikki gongur javnt."
+
+msgctxt "#67435"
+msgid "Pictures that were not ready in time. A few at the start or after a jump are normal, and nobody notices one alone. It matters if they keep coming while the film plays."
+msgstr "Myndir, sum ikki vóru klárar í tøkum tíma. Nakrar í byrjanini ella eftir eitt lop eru vanligar, og eina einsamalla leggur eingin til merkis. Tað hevur týdning, um tær halda á at koma, meðan filmurin gongur."
+
+msgctxt "#67436"
+msgid "What this device runs now. Say it if you report a problem."
+msgstr "Tað, sum koyrir á hesi eindini. Sig tað, um tú boðar frá einum trupulleika."
+
+msgctxt "#67437"
+msgid "Where the film comes from, and whether it arrives faster than it is used."
+msgstr "Hvaðani filmurin kemur, og um hann kemur skjótari, enn hann verður brúktur."
+
+msgctxt "#67438"
+msgid "How the channel reaches you. If its quality falls, look at the aerial and its cable."
+msgstr "Hvussu rásin kemur til tín. Minkar góðskan, so hygg at antennuni og kaplinum."
 
 msgctxt "#67439"
 msgid "{0:d} in {1:s}"

@@ -2207,10 +2207,6 @@ msgctxt "#66118"
 msgid "This source does not say how much arrives"
 msgstr "המקור הזה לא מציין כמה מגיע"
 
-msgctxt "#66119"
-msgid "Since it began"
-msgstr "מאז ההתחלה"
-
 msgctxt "#66121"
 msgid "Pictures lost: {0:d}"
 msgstr "תמונות שאבדו: {0:d}"
@@ -5422,6 +5418,66 @@ msgstr "הצליל {0:s} שנ' מוקדם יותר"
 msgctxt "#67423"
 msgid "Draws the light of a Dolby Vision film on the Dolby Vision page of the player information (key O): the brightest frame and the average light of each moment, from the metadata of every frame. A film on a disk of this device is drawn whole: it is read once in the background, at the lowest priority and at a bounded rate, and the result is kept for the next time. One from your network or from the internet is drawn as it plays, and nothing more is read for it."
 msgstr "מצייר את האור של סרט Dolby Vision בדף Dolby Vision של מידע הנגן (מקש O): הפריים הבהיר ביותר והאור הממוצע של כל רגע, מתוך המטא-נתונים של כל פריים. סרט בדיסק של המכשיר הזה מצויר בשלמותו: הוא נקרא פעם אחת ברקע, בעדיפות הנמוכה ביותר ובקצב מוגבל, והתוצאה נשמרת לפעם הבאה. סרט מהרשת שלך או מהאינטרנט מצויר תוך כדי שהוא מתנגן, ושום דבר נוסף לא נקרא בשבילו."
+
+msgctxt "#67424"
+msgid "What the file holds: its kind of picture, its size, its pictures per second and its compression."
+msgstr "מה יש בקובץ: סוג התמונה, הגודל, מספר התמונות בשנייה והדחיסה."
+
+msgctxt "#67425"
+msgid "The data that the film uses each second. It rises with detail and movement."
+msgstr "הנתונים שהסרט צורך בכל שנייה. הם עולים עם פרטים ותנועה."
+
+msgctxt "#67426"
+msgid "How the colour is written: BT.709 for HD, BT.2020 for HDR. The TV has to read it the same way."
+msgstr "איך הצבע כתוב: BT.709 ל-HD, ‏BT.2020 ל-HDR. הטלוויזיה צריכה לקרוא אותו באותו אופן."
+
+msgctxt "#67427"
+msgid "What Hades does with the film: who decodes it, how it is sized and how its light is fitted."
+msgstr "מה Hades עושה עם הסרט: מי מפענח אותו, איך משתנה גודלו ואיך מותאם האור שלו."
+
+msgctxt "#67428"
+msgid "What your TV receives now. It depends on the film, on what the TV accepts and on your settings."
+msgstr "מה הטלוויזיה שלך מקבלת עכשיו. זה תלוי בסרט, במה שהטלוויזיה מקבלת ובהגדרות שלך."
+
+msgctxt "#67429"
+msgid "This comes from your settings, not from the film."
+msgstr "זה מגיע מההגדרות שלך, לא מהסרט."
+
+msgctxt "#67430"
+msgid "HDR10+ says how bright each scene is, so that the TV adapts scene by scene."
+msgstr "HDR10+ אומר כמה בהירה כל סצנה, כדי שהטלוויזיה תתאים את עצמה סצנה אחר סצנה."
+
+msgctxt "#67431"
+msgid "What your TV says that it accepts. Hades chooses what to send by it."
+msgstr "מה הטלוויזיה שלך אומרת שהיא מקבלת. לפי זה Hades בוחר מה לשלוח."
+
+msgctxt "#67432"
+msgid "The sound and the subtitles that play now. The player has a button to change them."
+msgstr "הצליל והכתוביות שמתנגנים עכשיו. בנגן יש לחצן להחלפתם."
+
+msgctxt "#67433"
+msgid "The speakers that get sound now, and those that your TV or receiver says that it accepts."
+msgstr "הרמקולים שמקבלים צליל עכשיו, ואלה שהטלוויזיה או הרסיבר שלך אומרים שהם מקבלים."
+
+msgctxt "#67434"
+msgid "How this device does its work. It helps to find out why a video does not play smoothly."
+msgstr "איך המכשיר הזה עובד. זה עוזר לגלות למה סרטון לא מתנגן בצורה חלקה."
+
+msgctxt "#67435"
+msgid "Pictures that were not ready in time. A few at the start or after a jump are normal, and nobody notices one alone. It matters if they keep coming while the film plays."
+msgstr "תמונות שלא היו מוכנות בזמן. כמה מהן בהתחלה או אחרי קפיצה הן דבר רגיל, ואחת לבדה לא מורגשת. זה חשוב אם הן ממשיכות להופיע בזמן שהסרט מתנגן."
+
+msgctxt "#67436"
+msgid "What this device runs now. Say it if you report a problem."
+msgstr "מה פועל במכשיר הזה. ציינו זאת אם אתם מדווחים על בעיה."
+
+msgctxt "#67437"
+msgid "Where the film comes from, and whether it arrives faster than it is used."
+msgstr "מאיפה מגיע הסרט, והאם הוא מגיע מהר יותר משהוא נצרך."
+
+msgctxt "#67438"
+msgid "How the channel reaches you. If its quality falls, look at the aerial and its cable."
+msgstr "איך הערוץ מגיע אליך. אם האיכות יורדת, בדקו את האנטנה ואת הכבל שלה."
 
 msgctxt "#67439"
 msgid "{0:d} in {1:s}"

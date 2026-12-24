@@ -5239,10 +5239,6 @@ msgctxt "#66118"
 msgid "This source does not say how much arrives"
 msgstr "Nguồn này không cho biết có bao nhiêu đang đến"
 
-msgctxt "#66119"
-msgid "Since it began"
-msgstr "Từ khi bắt đầu"
-
 msgctxt "#66121"
 msgid "Pictures lost: {0:d}"
 msgstr "Hình bị mất: {0:d}"
@@ -8454,6 +8450,66 @@ msgstr "âm thanh sớm {0:s} giây"
 msgctxt "#67423"
 msgid "Draws the light of a Dolby Vision film on the Dolby Vision page of the player information (key O): the brightest frame and the average light of each moment, from the metadata of every frame. A film on a disk of this device is drawn whole: it is read once in the background, at the lowest priority and at a bounded rate, and the result is kept for the next time. One from your network or from the internet is drawn as it plays, and nothing more is read for it."
 msgstr "Vẽ ánh sáng của phim Dolby Vision trên trang Dolby Vision của thông tin trình phát (phím O): khung hình sáng nhất và độ sáng trung bình ở mỗi thời điểm, từ siêu dữ liệu của từng khung. Phim trên ổ đĩa của thiết bị này được vẽ trọn vẹn: nó được đọc một lần ở chế độ nền, với ưu tiên thấp nhất và tốc độ giới hạn, và kết quả được giữ cho lần sau. Phim từ mạng của bạn hoặc từ internet được vẽ trong khi phát, và không đọc thêm gì cho việc đó."
+
+msgctxt "#67424"
+msgid "What the file holds: its kind of picture, its size, its pictures per second and its compression."
+msgstr "Những gì có trong tệp: loại hình ảnh, kích thước, số khung hình mỗi giây và kiểu nén."
+
+msgctxt "#67425"
+msgid "The data that the film uses each second. It rises with detail and movement."
+msgstr "Dữ liệu phim dùng mỗi giây. Càng nhiều chi tiết và chuyển động thì càng tăng."
+
+msgctxt "#67426"
+msgid "How the colour is written: BT.709 for HD, BT.2020 for HDR. The TV has to read it the same way."
+msgstr "Cách ghi màu: BT.709 cho HD, BT.2020 cho HDR. TV phải đọc theo cùng cách đó."
+
+msgctxt "#67427"
+msgid "What Hades does with the film: who decodes it, how it is sized and how its light is fitted."
+msgstr "Hades làm gì với phim: phần nào giải mã, đổi kích thước ra sao và điều chỉnh ánh sáng thế nào."
+
+msgctxt "#67428"
+msgid "What your TV receives now. It depends on the film, on what the TV accepts and on your settings."
+msgstr "Những gì TV đang nhận. Tùy vào phim, vào những gì TV chấp nhận và cài đặt của bạn."
+
+msgctxt "#67429"
+msgid "This comes from your settings, not from the film."
+msgstr "Điều này đến từ cài đặt của bạn, không phải từ phim."
+
+msgctxt "#67430"
+msgid "HDR10+ says how bright each scene is, so that the TV adapts scene by scene."
+msgstr "HDR10+ cho biết mỗi cảnh sáng đến đâu để TV điều chỉnh theo từng cảnh."
+
+msgctxt "#67431"
+msgid "What your TV says that it accepts. Hades chooses what to send by it."
+msgstr "Những gì TV cho biết là chấp nhận. Hades dựa vào đó để chọn thứ sẽ gửi."
+
+msgctxt "#67432"
+msgid "The sound and the subtitles that play now. The player has a button to change them."
+msgstr "Âm thanh và phụ đề đang phát. Trình phát có nút để đổi chúng."
+
+msgctxt "#67433"
+msgid "The speakers that get sound now, and those that your TV or receiver says that it accepts."
+msgstr "Các loa đang nhận âm thanh, và những loa mà TV hoặc đầu thu của bạn cho biết là chấp nhận."
+
+msgctxt "#67434"
+msgid "How this device does its work. It helps to find out why a video does not play smoothly."
+msgstr "Cách thiết bị này làm việc. Giúp tìm ra vì sao video phát không mượt."
+
+msgctxt "#67435"
+msgid "Pictures that were not ready in time. A few at the start or after a jump are normal, and nobody notices one alone. It matters if they keep coming while the film plays."
+msgstr "Những hình không kịp chuẩn bị đúng lúc. Một vài hình lúc bắt đầu hoặc sau khi tua là bình thường, và chẳng ai nhận ra một hình đơn lẻ. Điều đáng lưu ý là khi chúng cứ tiếp tục xuất hiện trong lúc phim chạy."
+
+msgctxt "#67436"
+msgid "What this device runs now. Say it if you report a problem."
+msgstr "Những gì đang chạy trên thiết bị này. Hãy cho biết khi bạn báo lỗi."
+
+msgctxt "#67437"
+msgid "Where the film comes from, and whether it arrives faster than it is used."
+msgstr "Phim đến từ đâu, và có đến nhanh hơn tốc độ sử dụng hay không."
+
+msgctxt "#67438"
+msgid "How the channel reaches you. If its quality falls, look at the aerial and its cable."
+msgstr "Kênh đến với bạn như thế nào. Nếu chất lượng giảm, hãy kiểm tra ăng-ten và dây cáp."
 
 msgctxt "#67439"
 msgid "{0:d} in {1:s}"

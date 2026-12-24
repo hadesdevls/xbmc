@@ -10163,10 +10163,6 @@ msgctxt "#66118"
 msgid "This source does not say how much arrives"
 msgstr "Ин манбаъ намегӯяд, ки чӣ қадар мерасад"
 
-msgctxt "#66119"
-msgid "Since it began"
-msgstr "Аз оғоз"
-
 msgctxt "#66121"
 msgid "Pictures lost: {0:d}"
 msgstr "Тасвирҳои гумшуда: {0:d}"
@@ -13378,6 +13374,66 @@ msgstr "садо {0:s} s барвақттар"
 msgctxt "#67423"
 msgid "Draws the light of a Dolby Vision film on the Dolby Vision page of the player information (key O): the brightest frame and the average light of each moment, from the metadata of every frame. A film on a disk of this device is drawn whole: it is read once in the background, at the lowest priority and at a bounded rate, and the result is kept for the next time. One from your network or from the internet is drawn as it plays, and nothing more is read for it."
 msgstr "Нури филми Dolby Vision-ро дар саҳифаи Dolby Vision-и маълумоти плеер (тугмаи O) мекашад: равшантарин кадр ва нури миёнаи ҳар лаҳза, аз метаданнони ҳар кадр. Филми диски ин дастгоҳ пурра кашида мешавад: он як бор дар пасзамина, бо афзалияти пасттарин ва бо суръати маҳдуд хонда мешавад, ва натиҷа барои дафъаи оянда нигоҳ дошта мешавад. Филми аз шабакаатон ё аз интернет ҳангоми пахш кашида мешавад, ва барои он чизи дигар хонда намешавад."
+
+msgctxt "#67424"
+msgid "What the file holds: its kind of picture, its size, its pictures per second and its compression."
+msgstr "Дар файл чӣ ҳаст: навъи тасвир, андоза, кадрҳо дар як сония ва фишурдасозӣ."
+
+msgctxt "#67425"
+msgid "The data that the film uses each second. It rises with detail and movement."
+msgstr "Маълумоте, ки филм дар ҳар сония истифода мебарад. Бо ҷузъиёт ва ҳаракат зиёд мешавад."
+
+msgctxt "#67426"
+msgid "How the colour is written: BT.709 for HD, BT.2020 for HDR. The TV has to read it the same way."
+msgstr "Ранг чӣ гуна навишта шудааст: BT.709 барои HD, BT.2020 барои HDR. Телевизор бояд онро ҳамин тавр хонад."
+
+msgctxt "#67427"
+msgid "What Hades does with the film: who decodes it, how it is sized and how its light is fitted."
+msgstr "Hades бо филм чӣ мекунад: кӣ онро рамзкушоӣ мекунад, андоза чӣ гуна иваз ва равшанӣ чӣ гуна мувофиқ мешавад."
+
+msgctxt "#67428"
+msgid "What your TV receives now. It depends on the film, on what the TV accepts and on your settings."
+msgstr "Телевизори шумо ҳоло чӣ мегирад. Ин аз филм, аз он чи телевизор мепазирад ва аз танзимоти шумо вобаста аст."
+
+msgctxt "#67429"
+msgid "This comes from your settings, not from the film."
+msgstr "Ин аз танзимоти шумост, на аз филм."
+
+msgctxt "#67430"
+msgid "HDR10+ says how bright each scene is, so that the TV adapts scene by scene."
+msgstr "HDR10+ мегӯяд, ки ҳар саҳна чӣ қадар равшан аст, то телевизор саҳна ба саҳна мувофиқ шавад."
+
+msgctxt "#67431"
+msgid "What your TV says that it accepts. Hades chooses what to send by it."
+msgstr "Он чи телевизори шумо мегӯяд, ки мепазирад. Hades аз рӯи он интихоб мекунад, ки чӣ фиристад."
+
+msgctxt "#67432"
+msgid "The sound and the subtitles that play now. The player has a button to change them."
+msgstr "Садо ва зернависҳое, ки ҳоло пахш мешаванд. Плеер барои иваз кардани онҳо тугма дорад."
+
+msgctxt "#67433"
+msgid "The speakers that get sound now, and those that your TV or receiver says that it accepts."
+msgstr "Баландгӯякҳое, ки ҳоло садо мегиранд, ва онҳое, ки телевизор ё ресивери шумо мегӯяд, ки мепазирад."
+
+msgctxt "#67434"
+msgid "How this device does its work. It helps to find out why a video does not play smoothly."
+msgstr "Ин дастгоҳ чӣ гуна кор мекунад. Барои фаҳмидани он ёрӣ медиҳад, ки чаро видео ҳамвор пахш намешавад."
+
+msgctxt "#67435"
+msgid "Pictures that were not ready in time. A few at the start or after a jump are normal, and nobody notices one alone. It matters if they keep coming while the film plays."
+msgstr "Кадрҳое, ки сари вақт тайёр набуданд. Чандтои онҳо дар оғоз ё пас аз гузариш муқаррарист, ва якторо касе пай намебарад. Агар ҳангоми рафтани филм давом кунанд, муҳим аст."
+
+msgctxt "#67436"
+msgid "What this device runs now. Say it if you report a problem."
+msgstr "Дар ин дастгоҳ чӣ кор мекунад. Агар дар бораи мушкилӣ хабар диҳед, инро гӯед."
+
+msgctxt "#67437"
+msgid "Where the film comes from, and whether it arrives faster than it is used."
+msgstr "Филм аз куҷо меояд ва оё тезтар аз истифода мерасад."
+
+msgctxt "#67438"
+msgid "How the channel reaches you. If its quality falls, look at the aerial and its cable."
+msgstr "Канал ба шумо чӣ гуна мерасад. Агар сифаташ паст шавад, антенна ва кабели онро бинед."
 
 msgctxt "#67439"
 msgid "{0:d} in {1:s}"

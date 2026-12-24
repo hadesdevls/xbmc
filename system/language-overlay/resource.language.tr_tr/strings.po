@@ -1807,10 +1807,6 @@ msgctxt "#66118"
 msgid "This source does not say how much arrives"
 msgstr "Bu kaynak ne kadar geldiğini söylemiyor"
 
-msgctxt "#66119"
-msgid "Since it began"
-msgstr "Başladığından beri"
-
 msgctxt "#66121"
 msgid "Pictures lost: {0:d}"
 msgstr "Kayıp görüntü: {0:d}"
@@ -5022,6 +5018,66 @@ msgstr "ses {0:s} sn erken"
 msgctxt "#67423"
 msgid "Draws the light of a Dolby Vision film on the Dolby Vision page of the player information (key O): the brightest frame and the average light of each moment, from the metadata of every frame. A film on a disk of this device is drawn whole: it is read once in the background, at the lowest priority and at a bounded rate, and the result is kept for the next time. One from your network or from the internet is drawn as it plays, and nothing more is read for it."
 msgstr "Oynatıcı bilgisinin Dolby Vision sayfasında (O tuşu) bir Dolby Vision filminin ışığını çizer: her karenin üst verisinden, her anın en parlak karesi ve ortalama ışığı. Bu cihazdaki bir diskte duran film bütünüyle çizilir: arka planda, en düşük öncelikte ve sınırlı hızda bir kez okunur, sonuç bir dahaki sefer için saklanır. Ağınızdan ya da internetten gelen film oynadıkça çizilir ve bunun için fazladan bir şey okunmaz."
+
+msgctxt "#67424"
+msgid "What the file holds: its kind of picture, its size, its pictures per second and its compression."
+msgstr "Dosyada ne var: görüntü türü, boyutu, saniyedeki kare sayısı ve sıkıştırması."
+
+msgctxt "#67425"
+msgid "The data that the film uses each second. It rises with detail and movement."
+msgstr "Filmin her saniye kullandığı veri. Ayrıntı ve hareketle artar."
+
+msgctxt "#67426"
+msgid "How the colour is written: BT.709 for HD, BT.2020 for HDR. The TV has to read it the same way."
+msgstr "Rengin nasıl yazıldığı: HD için BT.709, HDR için BT.2020. TV de aynı şekilde okumalıdır."
+
+msgctxt "#67427"
+msgid "What Hades does with the film: who decodes it, how it is sized and how its light is fitted."
+msgstr "Hades'in filmle yaptığı: kimin çözdüğü, nasıl boyutlandırıldığı ve ışığının nasıl uyarlandığı."
+
+msgctxt "#67428"
+msgid "What your TV receives now. It depends on the film, on what the TV accepts and on your settings."
+msgstr "TV'nizin şu anda aldığı. Filme, TV'nin kabul ettiklerine ve ayarlarınıza bağlıdır."
+
+msgctxt "#67429"
+msgid "This comes from your settings, not from the film."
+msgstr "Bu, filmden değil ayarlarınızdan gelir."
+
+msgctxt "#67430"
+msgid "HDR10+ says how bright each scene is, so that the TV adapts scene by scene."
+msgstr "HDR10+ her sahnenin ne kadar parlak olduğunu söyler; TV de sahne sahne uyum sağlar."
+
+msgctxt "#67431"
+msgid "What your TV says that it accepts. Hades chooses what to send by it."
+msgstr "TV'nizin kabul ettiğini söylediği şeyler. Hades ne göndereceğini buna göre seçer."
+
+msgctxt "#67432"
+msgid "The sound and the subtitles that play now. The player has a button to change them."
+msgstr "Şu anda oynayan ses ve altyazılar. Oynatıcıda bunları değiştirmek için bir düğme vardır."
+
+msgctxt "#67433"
+msgid "The speakers that get sound now, and those that your TV or receiver says that it accepts."
+msgstr "Şu anda ses alan hoparlörler ve TV'nizin ya da alıcınızın kabul ettiğini söyledikleri."
+
+msgctxt "#67434"
+msgid "How this device does its work. It helps to find out why a video does not play smoothly."
+msgstr "Bu cihazın nasıl çalıştığı. Bir videonun neden akıcı oynamadığını bulmaya yardımcı olur."
+
+msgctxt "#67435"
+msgid "Pictures that were not ready in time. A few at the start or after a jump are normal, and nobody notices one alone. It matters if they keep coming while the film plays."
+msgstr "Zamanında hazır olmayan kareler. Başta veya atlamadan sonra birkaç tane olması normaldir ve tek bir kare fark edilmez. Film oynarken gelmeye devam ediyorlarsa önemlidir."
+
+msgctxt "#67436"
+msgid "What this device runs now. Say it if you report a problem."
+msgstr "Bu cihazda çalışanlar. Bir sorun bildirirseniz bunu belirtin."
+
+msgctxt "#67437"
+msgid "Where the film comes from, and whether it arrives faster than it is used."
+msgstr "Filmin nereden geldiği ve kullanıldığından daha hızlı gelip gelmediği."
+
+msgctxt "#67438"
+msgid "How the channel reaches you. If its quality falls, look at the aerial and its cable."
+msgstr "Kanalın size nasıl ulaştığı. Kalitesi düşerse antene ve kablosuna bakın."
 
 msgctxt "#67439"
 msgid "{0:d} in {1:s}"

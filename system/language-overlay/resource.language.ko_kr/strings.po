@@ -1351,10 +1351,6 @@ msgctxt "#66118"
 msgid "This source does not say how much arrives"
 msgstr "이 소스는 얼마나 도착하는지 알려 주지 않음"
 
-msgctxt "#66119"
-msgid "Since it began"
-msgstr "시작한 뒤로"
-
 msgctxt "#66121"
 msgid "Pictures lost: {0:d}"
 msgstr "손실된 화면: {0:d}"
@@ -4566,6 +4562,66 @@ msgstr "소리 {0:s}초 빠르게"
 msgctxt "#67423"
 msgid "Draws the light of a Dolby Vision film on the Dolby Vision page of the player information (key O): the brightest frame and the average light of each moment, from the metadata of every frame. A film on a disk of this device is drawn whole: it is read once in the background, at the lowest priority and at a bounded rate, and the result is kept for the next time. One from your network or from the internet is drawn as it plays, and nothing more is read for it."
 msgstr "플레이어 정보(O 키)의 Dolby Vision 페이지에 Dolby Vision 영화의 밝기를 그립니다: 매 프레임의 메타데이터에서 각 시점의 가장 밝은 프레임과 평균 밝기입니다. 이 기기의 디스크에 있는 영화는 전체를 그립니다. 백그라운드에서 가장 낮은 우선순위와 제한된 속도로 한 번 읽고, 결과는 다음번을 위해 저장합니다. 네트워크나 인터넷의 영화는 재생하면서 그리며, 이를 위해 따로 읽지 않습니다."
+
+msgctxt "#67424"
+msgid "What the file holds: its kind of picture, its size, its pictures per second and its compression."
+msgstr "파일에 담긴 것: 영상 종류, 크기, 초당 프레임 수, 압축 방식."
+
+msgctxt "#67425"
+msgid "The data that the film uses each second. It rises with detail and movement."
+msgstr "영화가 매초 사용하는 데이터입니다. 세부 묘사와 움직임이 많으면 늘어납니다."
+
+msgctxt "#67426"
+msgid "How the colour is written: BT.709 for HD, BT.2020 for HDR. The TV has to read it the same way."
+msgstr "색을 기록한 방식: HD는 BT.709, HDR은 BT.2020. TV도 같은 방식으로 읽어야 합니다."
+
+msgctxt "#67427"
+msgid "What Hades does with the film: who decodes it, how it is sized and how its light is fitted."
+msgstr "Hades가 영화에 하는 일: 누가 디코딩하고, 크기를 어떻게 바꾸고, 밝기를 어떻게 맞추는지."
+
+msgctxt "#67428"
+msgid "What your TV receives now. It depends on the film, on what the TV accepts and on your settings."
+msgstr "TV가 지금 받는 신호입니다. 영화, TV가 받아들이는 형식, 설정에 따라 달라집니다."
+
+msgctxt "#67429"
+msgid "This comes from your settings, not from the film."
+msgstr "영화가 아니라 사용자의 설정에서 온 것입니다."
+
+msgctxt "#67430"
+msgid "HDR10+ says how bright each scene is, so that the TV adapts scene by scene."
+msgstr "HDR10+는 장면마다 얼마나 밝은지 알려 주어 TV가 장면별로 맞추게 합니다."
+
+msgctxt "#67431"
+msgid "What your TV says that it accepts. Hades chooses what to send by it."
+msgstr "TV가 받아들인다고 알린 것입니다. Hades는 이를 보고 보낼 신호를 고릅니다."
+
+msgctxt "#67432"
+msgid "The sound and the subtitles that play now. The player has a button to change them."
+msgstr "지금 재생 중인 소리와 자막입니다. 플레이어의 버튼으로 바꿀 수 있습니다."
+
+msgctxt "#67433"
+msgid "The speakers that get sound now, and those that your TV or receiver says that it accepts."
+msgstr "지금 소리가 나는 스피커와 TV 또는 리시버가 받아들인다고 알린 스피커입니다."
+
+msgctxt "#67434"
+msgid "How this device does its work. It helps to find out why a video does not play smoothly."
+msgstr "이 기기가 일하는 방식입니다. 동영상이 매끄럽지 않은 이유를 찾는 데 도움이 됩니다."
+
+msgctxt "#67435"
+msgid "Pictures that were not ready in time. A few at the start or after a jump are normal, and nobody notices one alone. It matters if they keep coming while the film plays."
+msgstr "제때 준비되지 못한 프레임입니다. 시작할 때나 건너뛴 뒤에 몇 개 생기는 것은 정상이고, 하나쯤은 눈에 띄지 않습니다. 영화가 재생되는 동안 계속 생긴다면 문제입니다."
+
+msgctxt "#67436"
+msgid "What this device runs now. Say it if you report a problem."
+msgstr "이 기기에서 실행 중인 것입니다. 문제를 알릴 때 함께 적어 주세요."
+
+msgctxt "#67437"
+msgid "Where the film comes from, and whether it arrives faster than it is used."
+msgstr "영화가 어디서 오는지, 쓰는 속도보다 빨리 도착하는지."
+
+msgctxt "#67438"
+msgid "How the channel reaches you. If its quality falls, look at the aerial and its cable."
+msgstr "채널이 도달하는 상태입니다. 품질이 떨어지면 안테나와 케이블을 확인하세요."
 
 msgctxt "#67439"
 msgid "{0:d} in {1:s}"

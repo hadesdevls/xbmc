@@ -5000,34 +5000,16 @@ msgid "Turn on passthrough for this format in the audio settings to send the sou
 msgstr "Whakaarahia te passthrough mō tēnei hōputu i ngā tautuhinga ororongo hei tuku i te oro kāore he rerekētanga."
 
 #: addons/skin.estuary/xml/DialogPlayerProcessInfo.xml
-#. Hades, kicker of the first column
-msgctxt "#52740"
-msgid "What the file carries"
-msgstr "Ngā mea e kawea ana e te kōnae"
-
-#: addons/skin.estuary/xml/DialogPlayerProcessInfo.xml
 #. Hades, first column
 msgctxt "#52741"
 msgid "The film"
 msgstr "Te kiriata"
 
 #: addons/skin.estuary/xml/DialogPlayerProcessInfo.xml
-#. Hades, kicker of the second column
-msgctxt "#52742"
-msgid "What Hades does"
-msgstr "Ngā mea e mahia ana e Hades"
-
-#: addons/skin.estuary/xml/DialogPlayerProcessInfo.xml
 #. Hades, second column
 msgctxt "#52743"
 msgid "Hades"
 msgstr "Hades"
-
-#: addons/skin.estuary/xml/DialogPlayerProcessInfo.xml
-#. Hades, kicker of the third column
-msgctxt "#52744"
-msgid "What leaves the device"
-msgstr "Ngā mea e puta atu i te pūrere"
 
 #: addons/skin.estuary/xml/DialogPlayerProcessInfo.xml
 #. Hades, third column
@@ -5365,7 +5347,7 @@ msgstr "Tukatuka (pūmanawa)"
 #. Hades, note: the plane of the speakers shows the usual layout of the stream's number of channels, as the player has not said its own
 msgctxt "#52819"
 msgid "Layout assumed from its channel count"
-msgstr "Whakatakotoranga i whakapaetia mai i te tatau hongere"
+msgstr "Whakatakotoranga nō te tatau hongere"
 
 #: addons/skin.estuary/xml/Variables.xml
 #. Hades, reason on the Dolby Vision page of the player information: the EDID of the TV input has no Dolby Vision block (a TV may leave it out in its 4K120 or VRR input mode)
@@ -8482,7 +8464,7 @@ msgstr "Kua hipa te kaiwhakanui (he iti rawa te topa)"
 
 msgctxt "#64570"
 msgid "No upscaler over the HDR tunnel"
-msgstr "Kāore he kaiwhakanui taumira i te kauhanga HDR"
+msgstr "Kāore he kaiwhakanui i te kauhanga HDR"
 
 msgctxt "#64571"
 msgid "Upscaler unused for this picture"
@@ -8494,7 +8476,7 @@ msgstr "E tatari ana ki ngā raraunga atahanga"
 
 msgctxt "#64573"
 msgid "Tones mapped by TV (TV-led DV)"
-msgstr "Mā te TV te wherikotanga e whakatika (TV-led DV)"
+msgstr "Nā te TV te wherikotanga (TV-led DV)"
 
 msgctxt "#64574"
 msgid "No Hades tone curve"
@@ -8510,7 +8492,7 @@ msgstr "Kei te awhe o te mata te HDR10+"
 
 msgctxt "#64577"
 msgid "Tone curve from HDR10+ metadata"
-msgstr "Ānau wherikotanga mai i ngā raraungameta HDR10+"
+msgstr "Ānau mai i ngā raraungameta HDR10+"
 
 msgctxt "#64578"
 msgid "Curve (video)"

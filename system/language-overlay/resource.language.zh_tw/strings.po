@@ -1075,10 +1075,6 @@ msgctxt "#66118"
 msgid "This source does not say how much arrives"
 msgstr "此來源未說明送達了多少"
 
-msgctxt "#66119"
-msgid "Since it began"
-msgstr "自開始以來"
-
 msgctxt "#66121"
 msgid "Pictures lost: {0:d}"
 msgstr "遺失畫面：{0:d}"
@@ -4290,6 +4286,66 @@ msgstr "聲音提前 {0:s} 秒"
 msgctxt "#67423"
 msgid "Draws the light of a Dolby Vision film on the Dolby Vision page of the player information (key O): the brightest frame and the average light of each moment, from the metadata of every frame. A film on a disk of this device is drawn whole: it is read once in the background, at the lowest priority and at a bounded rate, and the result is kept for the next time. One from your network or from the internet is drawn as it plays, and nothing more is read for it."
 msgstr "在播放器資訊（O 鍵）的 Dolby Vision 頁面上，依每一影格的中繼資料繪製 Dolby Vision 影片的亮度：每個時刻的最亮影格和平均亮度。本裝置磁碟上的影片會完整繪製：以最低優先順序和有限速率在背景讀取一次，結果保留供下次使用。來自網路或網際網路的影片則邊播放邊繪製，不會為此多讀任何資料。"
+
+msgctxt "#67424"
+msgid "What the file holds: its kind of picture, its size, its pictures per second and its compression."
+msgstr "檔案包含的內容：畫面類型、尺寸、每秒影格數和壓縮方式。"
+
+msgctxt "#67425"
+msgid "The data that the film uses each second. It rises with detail and movement."
+msgstr "影片每秒使用的資料量。細節和動作越多，資料越多。"
+
+msgctxt "#67426"
+msgid "How the colour is written: BT.709 for HD, BT.2020 for HDR. The TV has to read it the same way."
+msgstr "色彩的記錄方式：HD 為 BT.709，HDR 為 BT.2020。電視必須用同樣的方式讀取。"
+
+msgctxt "#67427"
+msgid "What Hades does with the film: who decodes it, how it is sized and how its light is fitted."
+msgstr "Hades 對影片所做的處理：由誰解碼、如何縮放、如何調整亮度。"
+
+msgctxt "#67428"
+msgid "What your TV receives now. It depends on the film, on what the TV accepts and on your settings."
+msgstr "電視現在接收的訊號。取決於影片、電視支援的格式和你的設定。"
+
+msgctxt "#67429"
+msgid "This comes from your settings, not from the film."
+msgstr "這來自你的設定，而不是影片。"
+
+msgctxt "#67430"
+msgid "HDR10+ says how bright each scene is, so that the TV adapts scene by scene."
+msgstr "HDR10+ 說明每個場景有多亮，讓電視逐個場景調整。"
+
+msgctxt "#67431"
+msgid "What your TV says that it accepts. Hades chooses what to send by it."
+msgstr "電視宣告支援的內容。Hades 依此選擇傳送什麼。"
+
+msgctxt "#67432"
+msgid "The sound and the subtitles that play now. The player has a button to change them."
+msgstr "正在播放的聲音和字幕。播放器中有變更它們的按鈕。"
+
+msgctxt "#67433"
+msgid "The speakers that get sound now, and those that your TV or receiver says that it accepts."
+msgstr "現在有聲音的喇叭，以及電視或擴大機宣告支援的喇叭。"
+
+msgctxt "#67434"
+msgid "How this device does its work. It helps to find out why a video does not play smoothly."
+msgstr "這台裝置的運作情況。有助於找出影片播放不順暢的原因。"
+
+msgctxt "#67435"
+msgid "Pictures that were not ready in time. A few at the start or after a jump are normal, and nobody notices one alone. It matters if they keep coming while the film plays."
+msgstr "沒有及時準備好的畫面。開始時或跳轉後出現幾格是正常的，單獨一格沒人會注意到。如果播放過程中不斷出現，才需要留意。"
+
+msgctxt "#67436"
+msgid "What this device runs now. Say it if you report a problem."
+msgstr "這台裝置正在執行的版本。回報問題時請說明。"
+
+msgctxt "#67437"
+msgid "Where the film comes from, and whether it arrives faster than it is used."
+msgstr "影片從哪裡來，以及到達速度是否快於使用速度。"
+
+msgctxt "#67438"
+msgid "How the channel reaches you. If its quality falls, look at the aerial and its cable."
+msgstr "頻道的接收情況。如果品質下降，請檢查天線及其線材。"
 
 msgctxt "#67439"
 msgid "{0:d} in {1:s}"

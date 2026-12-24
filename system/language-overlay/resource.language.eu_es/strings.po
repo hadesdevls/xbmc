@@ -3735,10 +3735,6 @@ msgctxt "#66118"
 msgid "This source does not say how much arrives"
 msgstr "Iturburu honek ez du esaten zenbat iristen den"
 
-msgctxt "#66119"
-msgid "Since it began"
-msgstr "Hasi zenetik"
-
 msgctxt "#66121"
 msgid "Pictures lost: {0:d}"
 msgstr "Galdutako irudiak: {0:d}"
@@ -6950,6 +6946,66 @@ msgstr "soinua {0:s} s lehenago"
 msgctxt "#67423"
 msgid "Draws the light of a Dolby Vision film on the Dolby Vision page of the player information (key O): the brightest frame and the average light of each moment, from the metadata of every frame. A film on a disk of this device is drawn whole: it is read once in the background, at the lowest priority and at a bounded rate, and the result is kept for the next time. One from your network or from the internet is drawn as it plays, and nothing more is read for it."
 msgstr "Dolby Vision film baten argia marrazten du erreproduzitzaile-informazioaren Dolby Vision orrian (O tekla): une bakoitzeko fotograma distiratsuena eta batez besteko argia, fotograma bakoitzaren metadatuetatik. Gailu honetako disko batean dagoen film bat osorik marrazten da: behin irakurtzen da atzeko planoan, lehentasunik baxuenarekin eta abiadura mugatuan, eta emaitza hurrengorako gordetzen da. Sarekoa edo internetekoa erreproduzitzen den heinean marrazten da, eta ez da ezer gehiago irakurtzen harentzat."
+
+msgctxt "#67424"
+msgid "What the file holds: its kind of picture, its size, its pictures per second and its compression."
+msgstr "Fitxategiak daukana: irudi mota, tamaina, segundoko irudiak eta konpresioa."
+
+msgctxt "#67425"
+msgid "The data that the film uses each second. It rises with detail and movement."
+msgstr "Filmak segundo bakoitzean erabiltzen dituen datuak. Xehetasunarekin eta mugimenduarekin igotzen dira."
+
+msgctxt "#67426"
+msgid "How the colour is written: BT.709 for HD, BT.2020 for HDR. The TV has to read it the same way."
+msgstr "Kolorea nola idatzita dagoen: BT.709 HDrako, BT.2020 HDRrako. Telebistak berdin irakurri behar du."
+
+msgctxt "#67427"
+msgid "What Hades does with the film: who decodes it, how it is sized and how its light is fitted."
+msgstr "Hadesek filmarekin egiten duena: nork deskodetzen duen, nola egokitzen den tamaina eta nola egokitzen den argia."
+
+msgctxt "#67428"
+msgid "What your TV receives now. It depends on the film, on what the TV accepts and on your settings."
+msgstr "Zure telebistak orain jasotzen duena. Filmaren, telebistak onartzen duenaren eta zure ezarpenen araberakoa da."
+
+msgctxt "#67429"
+msgid "This comes from your settings, not from the film."
+msgstr "Hau zure ezarpenetatik dator, ez filmetik."
+
+msgctxt "#67430"
+msgid "HDR10+ says how bright each scene is, so that the TV adapts scene by scene."
+msgstr "HDR10+ek eszena bakoitzaren argitasuna esaten du, telebista eszenaz eszena egokitzeko."
+
+msgctxt "#67431"
+msgid "What your TV says that it accepts. Hades chooses what to send by it."
+msgstr "Zure telebistak onartzen duela dioena. Horren arabera aukeratzen du Hadesek zer bidali."
+
+msgctxt "#67432"
+msgid "The sound and the subtitles that play now. The player has a button to change them."
+msgstr "Orain erreproduzitzen diren soinua eta azpitituluak. Erreproduzigailuak botoi bat dauka aldatzeko."
+
+msgctxt "#67433"
+msgid "The speakers that get sound now, and those that your TV or receiver says that it accepts."
+msgstr "Orain soinua jasotzen duten bozgorailuak, eta zure telebistak edo hargailuak onartzen dituela dioenak."
+
+msgctxt "#67434"
+msgid "How this device does its work. It helps to find out why a video does not play smoothly."
+msgstr "Gailu honek nola lan egiten duen. Bideo bat zergatik ez doan arin jakiten laguntzen du."
+
+msgctxt "#67435"
+msgid "Pictures that were not ready in time. A few at the start or after a jump are normal, and nobody notices one alone. It matters if they keep coming while the film plays."
+msgstr "Garaiz prest egon ez ziren irudiak. Hasieran edo jauzi baten ondoren batzuk galtzea normala da, eta bakar bat ez da nabaritzen. Filma martxan dagoela agertzen jarraitzen badute, orduan du garrantzia."
+
+msgctxt "#67436"
+msgid "What this device runs now. Say it if you report a problem."
+msgstr "Gailu honek instalatuta duena. Esan arazo baten berri ematen baduzu."
+
+msgctxt "#67437"
+msgid "Where the film comes from, and whether it arrives faster than it is used."
+msgstr "Filma nondik datorren, eta erabiltzen dena baino azkarrago iristen den."
+
+msgctxt "#67438"
+msgid "How the channel reaches you. If its quality falls, look at the aerial and its cable."
+msgstr "Kanala nola iristen zaizun. Kalitatea jaisten bada, begiratu antena eta kablea."
 
 msgctxt "#67439"
 msgid "{0:d} in {1:s}"

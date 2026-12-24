@@ -14011,10 +14011,6 @@ msgctxt "#66118"
 msgid "This source does not say how much arrives"
 msgstr "ဤရင်းမြစ်က မည်မျှရောက်သည်ကို မပြောပါ"
 
-msgctxt "#66119"
-msgid "Since it began"
-msgstr "စတင်ချိန်မှစ၍"
-
 msgctxt "#66121"
 msgid "Pictures lost: {0:d}"
 msgstr "ဆုံးရှုံးသောပုံများ: {0:d}"
@@ -17226,6 +17222,66 @@ msgstr "အသံ {0:s} s စောစော"
 msgctxt "#67423"
 msgid "Draws the light of a Dolby Vision film on the Dolby Vision page of the player information (key O): the brightest frame and the average light of each moment, from the metadata of every frame. A film on a disk of this device is drawn whole: it is read once in the background, at the lowest priority and at a bounded rate, and the result is kept for the next time. One from your network or from the internet is drawn as it plays, and nothing more is read for it."
 msgstr "ဖွင့်စက်အချက်အလက် (ခလုတ် O) ၏ Dolby Vision စာမျက်နှာတွင် Dolby Vision ရုပ်ရှင်၏ အလင်းကို ဆွဲသည်: ဖရိမ်တိုင်း၏ မက်တာဒေတာမှ အချိန်တစ်ခုစီ၏ အလင်းဆုံးဖရိမ်နှင့် ပျမ်းမျှအလင်း။ ဤစက်၏ disk ပေါ်ရှိ ရုပ်ရှင်ကို အပြည့်ဆွဲသည်: နောက်ကွယ်တွင် အနိမ့်ဆုံးဦးစားပေးဖြင့် ကန့်သတ်နှုန်းဖြင့် တစ်ကြိမ်ဖတ်ပြီး နောက်တစ်ကြိမ်အတွက် ရလဒ်ကို သိမ်းထားသည်။ သင့်ကွန်ရက် သို့မဟုတ် အင်တာနက်မှ ရုပ်ရှင်ကို ဖွင့်နေစဉ်အတိုင်း ဆွဲပြီး ၎င်းအတွက် ထပ်မဖတ်ပါ။"
+
+msgctxt "#67424"
+msgid "What the file holds: its kind of picture, its size, its pictures per second and its compression."
+msgstr "ဖိုင်ထဲတွင် ပါသည်များ- ရုပ်ပုံအမျိုးအစား၊ အရွယ်အစား၊ တစ်စက္ကန့်လျှင် ပုံရေနှင့် ချုံ့ပုံ။"
+
+msgctxt "#67425"
+msgid "The data that the film uses each second. It rises with detail and movement."
+msgstr "ရုပ်ရှင်က တစ်စက္ကန့်စီ သုံးသည့် ဒေတာ။ အသေးစိတ်နှင့် လှုပ်ရှားမှု များလျှင် တိုးသည်။"
+
+msgctxt "#67426"
+msgid "How the colour is written: BT.709 for HD, BT.2020 for HDR. The TV has to read it the same way."
+msgstr "အရောင် ရေးထားပုံ- HD အတွက် BT.709၊ HDR အတွက် BT.2020။ တီဗီကလည်း ထိုအတိုင်း ဖတ်ရမည်။"
+
+msgctxt "#67427"
+msgid "What Hades does with the film: who decodes it, how it is sized and how its light is fitted."
+msgstr "ရုပ်ရှင်ကို Hades လုပ်ဆောင်ပုံ- ဘယ်သူ ကုဒ်ဖြေသည်၊ အရွယ်အစားနှင့် အလင်းကို ဘယ်လို ညှိသည်။"
+
+msgctxt "#67428"
+msgid "What your TV receives now. It depends on the film, on what the TV accepts and on your settings."
+msgstr "သင့်တီဗီ ယခု ရနေသည့်အရာ။ ရုပ်ရှင်၊ တီဗီလက်ခံသည့်အရာနှင့် သင့်ဆက်တင်များပေါ် မူတည်သည်။"
+
+msgctxt "#67429"
+msgid "This comes from your settings, not from the film."
+msgstr "ဤအရာသည် ရုပ်ရှင်မှမဟုတ်ဘဲ သင့်ဆက်တင်များမှ လာသည်။"
+
+msgctxt "#67430"
+msgid "HDR10+ says how bright each scene is, so that the TV adapts scene by scene."
+msgstr "HDR10+ က ပြကွက်တိုင်း ဘယ်လောက်လင်းကြောင်း ပြောပြ၍ တီဗီက ပြကွက်အလိုက် ညှိသည်။"
+
+msgctxt "#67431"
+msgid "What your TV says that it accepts. Hades chooses what to send by it."
+msgstr "သင့်တီဗီက လက်ခံသည်ဟု ပြောသည့်အရာ။ Hades က ၎င်းကိုကြည့်၍ ပို့မည့်အရာကို ရွေးသည်။"
+
+msgctxt "#67432"
+msgid "The sound and the subtitles that play now. The player has a button to change them."
+msgstr "ယခု ဖွင့်နေသည့် အသံနှင့် စာတန်းထိုး။ ပြောင်းရန် ပလေယာတွင် ခလုတ်ရှိသည်။"
+
+msgctxt "#67433"
+msgid "The speakers that get sound now, and those that your TV or receiver says that it accepts."
+msgstr "ယခု အသံရနေသည့် စပီကာများနှင့် သင့်တီဗီ သို့မဟုတ် လက်ခံစက်က လက်ခံသည်ဟု ပြောသည့်အရာများ။"
+
+msgctxt "#67434"
+msgid "How this device does its work. It helps to find out why a video does not play smoothly."
+msgstr "ဤစက် အလုပ်လုပ်ပုံ။ ဗီဒီယို ဘာကြောင့် မချောမွေ့သည်ကို ရှာရာတွင် ကူညီသည်။"
+
+msgctxt "#67435"
+msgid "Pictures that were not ready in time. A few at the start or after a jump are normal, and nobody notices one alone. It matters if they keep coming while the film plays."
+msgstr "အချိန်မီ အဆင်သင့်မဖြစ်သည့် ပုံများ။ အစတွင် သို့မဟုတ် ကျော်ပြီးနောက် အနည်းငယ်ရှိခြင်းမှာ ပုံမှန်ဖြစ်ပြီး တစ်ပုံတည်းကို ဘယ်သူမှ သတိမထားမိပါ။ ရုပ်ရှင်ပြနေစဉ် ဆက်ဖြစ်နေလျှင် အရေးကြီးသည်။"
+
+msgctxt "#67436"
+msgid "What this device runs now. Say it if you report a problem."
+msgstr "ဤစက်တွင် ယခု အလုပ်လုပ်နေသည်များ။ ပြဿနာတင်ပြလျှင် ဖော်ပြပါ။"
+
+msgctxt "#67437"
+msgid "Where the film comes from, and whether it arrives faster than it is used."
+msgstr "ရုပ်ရှင် ဘယ်က လာသည်၊ သုံးသည်ထက် ပိုမြန်စွာ ရောက်သလား။"
+
+msgctxt "#67438"
+msgid "How the channel reaches you. If its quality falls, look at the aerial and its cable."
+msgstr "လိုင်း သင့်ထံ ရောက်ပုံ။ အရည်အသွေး ကျလျှင် အင်တင်နာနှင့် ၎င်း၏ကြိုးကို ကြည့်ပါ။"
 
 msgctxt "#67439"
 msgid "{0:d} in {1:s}"

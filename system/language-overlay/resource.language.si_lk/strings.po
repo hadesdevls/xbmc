@@ -14155,10 +14155,6 @@ msgctxt "#66118"
 msgid "This source does not say how much arrives"
 msgstr "කොපමණ පැමිණෙනවාදැයි මෙම මූලාශ්‍රය නොකියයි"
 
-msgctxt "#66119"
-msgid "Since it began"
-msgstr "ආරම්භයේ සිට"
-
 msgctxt "#66121"
 msgid "Pictures lost: {0:d}"
 msgstr "අහිමි රූප: {0:d}"
@@ -17370,6 +17366,66 @@ msgstr "ශබ්දය තත්පර {0:s} ක් කලින්"
 msgctxt "#67423"
 msgid "Draws the light of a Dolby Vision film on the Dolby Vision page of the player information (key O): the brightest frame and the average light of each moment, from the metadata of every frame. A film on a disk of this device is drawn whole: it is read once in the background, at the lowest priority and at a bounded rate, and the result is kept for the next time. One from your network or from the internet is drawn as it plays, and nothing more is read for it."
 msgstr "වාදක තොරතුරු (O යතුර) හි Dolby Vision පිටුවේ Dolby Vision චිත්‍රපටයක ආලෝකය අඳියි: සෑම රාමුවකම පාර-දත්තවලින්, එක් එක් මොහොතේ දීප්තිමත්ම රාමුව සහ සාමාන්‍ය ආලෝකය. මෙම උපාංගයේ තැටියක ඇති චිත්‍රපටයක් සම්පූර්ණයෙන් අඳිනු ලැබේ: එය පසුබිමේ, අවම ප්‍රමුඛතාවයෙන් සහ සීමිත වේගයකින් එක් වරක් කියවනු ලබන අතර, ප්‍රතිඵලය ඊළඟ වර සඳහා රඳවා ගනී. ඔබේ ජාලයෙන් හෝ අන්තර්ජාලයෙන් එන එකක් වාදනය වන විට අඳිනු ලබන අතර, ඒ සඳහා වැඩිපුර කිසිවක් නොකියවේ."
+
+msgctxt "#67424"
+msgid "What the file holds: its kind of picture, its size, its pictures per second and its compression."
+msgstr "ගොනුවේ ඇති දේ: රූපයේ වර්ගය, ප්‍රමාණය, තත්පරයට රූප ගණන සහ සම්පීඩනය."
+
+msgctxt "#67425"
+msgid "The data that the film uses each second. It rises with detail and movement."
+msgstr "චිත්‍රපටය සෑම තත්පරයකම භාවිත කරන දත්ත. විස්තර සහ චලනය වැඩි වන විට වැඩි වේ."
+
+msgctxt "#67426"
+msgid "How the colour is written: BT.709 for HD, BT.2020 for HDR. The TV has to read it the same way."
+msgstr "වර්ණය ලියා ඇති ආකාරය: HD සඳහා BT.709, HDR සඳහා BT.2020. රූපවාහිනිය එය එලෙසම කියවිය යුතුය."
+
+msgctxt "#67427"
+msgid "What Hades does with the film: who decodes it, how it is sized and how its light is fitted."
+msgstr "Hades චිත්‍රපටයට කරන දේ: විකේතනය කරන්නේ කවුද, ප්‍රමාණය සහ ආලෝකය සකසන්නේ කෙසේද."
+
+msgctxt "#67428"
+msgid "What your TV receives now. It depends on the film, on what the TV accepts and on your settings."
+msgstr "ඔබේ රූපවාහිනියට දැන් ලැබෙන දේ. එය චිත්‍රපටය, රූපවාහිනිය පිළිගන්නා දේ සහ ඔබේ සැකසීම් මත රඳා පවතී."
+
+msgctxt "#67429"
+msgid "This comes from your settings, not from the film."
+msgstr "මෙය ඔබේ සැකසීම්වලින් එයි, චිත්‍රපටයෙන් නොවේ."
+
+msgctxt "#67430"
+msgid "HDR10+ says how bright each scene is, so that the TV adapts scene by scene."
+msgstr "එක් එක් දර්ශනය කොතරම් දීප්තිමත්ද යන්න HDR10+ කියයි, එවිට රූපවාහිනිය දර්ශනයෙන් දර්ශනයට හැඩගැසේ."
+
+msgctxt "#67431"
+msgid "What your TV says that it accepts. Hades chooses what to send by it."
+msgstr "ඔබේ රූපවාහිනිය පිළිගන්නා බව කියන දේ. යැවිය යුත්ත Hades තෝරන්නේ ඒ අනුවයි."
+
+msgctxt "#67432"
+msgid "The sound and the subtitles that play now. The player has a button to change them."
+msgstr "දැන් වාදනය වන හඬ සහ උපසිරැසි. ඒවා මාරු කිරීමට වාදකයේ බොත්තමක් ඇත."
+
+msgctxt "#67433"
+msgid "The speakers that get sound now, and those that your TV or receiver says that it accepts."
+msgstr "දැන් හඬ ලැබෙන ස්පීකර්, සහ ඔබේ රූපවාහිනිය හෝ ග්‍රාහකය පිළිගන්නා බව කියන ඒවා."
+
+msgctxt "#67434"
+msgid "How this device does its work. It helps to find out why a video does not play smoothly."
+msgstr "මෙම උපාංගය ක්‍රියා කරන ආකාරය. වීඩියෝවක් සුමටව වාදනය නොවන්නේ ඇයිදැයි සොයා ගැනීමට උපකාරී වේ."
+
+msgctxt "#67435"
+msgid "Pictures that were not ready in time. A few at the start or after a jump are normal, and nobody notices one alone. It matters if they keep coming while the film plays."
+msgstr "නියමිත වේලාවට සූදානම් නොවූ රූප. ආරම්භයේ හෝ පැනීමකින් පසු කිහිපයක් සාමාන්‍යයි, එකක් පමණක් කිසිවකුට නොපෙනේ. චිත්‍රපටය වාදනය වන අතර දිගටම එන්නේ නම් එය වැදගත්ය."
+
+msgctxt "#67436"
+msgid "What this device runs now. Say it if you report a problem."
+msgstr "මෙම උපාංගයේ දැන් ක්‍රියාත්මක වන දේ. ගැටලුවක් දන්වන විට එය සඳහන් කරන්න."
+
+msgctxt "#67437"
+msgid "Where the film comes from, and whether it arrives faster than it is used."
+msgstr "චිත්‍රපටය එන්නේ කොහෙන්ද, භාවිතයට වඩා වේගයෙන් පැමිණේද යන්න."
+
+msgctxt "#67438"
+msgid "How the channel reaches you. If its quality falls, look at the aerial and its cable."
+msgstr "නාලිකාව ඔබ වෙත ළඟා වන ආකාරය. ගුණත්වය අඩු වුවහොත් ඇන්ටෙනාව සහ එහි කේබලය බලන්න."
 
 msgctxt "#67439"
 msgid "{0:d} in {1:s}"

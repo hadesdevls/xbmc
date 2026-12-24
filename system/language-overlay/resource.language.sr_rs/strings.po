@@ -1351,10 +1351,6 @@ msgctxt "#66118"
 msgid "This source does not say how much arrives"
 msgstr "Овај извор не каже колико стиже"
 
-msgctxt "#66119"
-msgid "Since it began"
-msgstr "Од почетка"
-
 msgctxt "#66121"
 msgid "Pictures lost: {0:d}"
 msgstr "Изгубљене слике: {0:d}"
@@ -4566,6 +4562,66 @@ msgstr "звук {0:s} s раније"
 msgctxt "#67423"
 msgid "Draws the light of a Dolby Vision film on the Dolby Vision page of the player information (key O): the brightest frame and the average light of each moment, from the metadata of every frame. A film on a disk of this device is drawn whole: it is read once in the background, at the lowest priority and at a bounded rate, and the result is kept for the next time. One from your network or from the internet is drawn as it plays, and nothing more is read for it."
 msgstr "Црта светло Dolby Vision филма на Dolby Vision страници информација о репродукцији (тастер O): најсветлији кадар и просечну светлост сваког тренутка, из метаподатака сваког кадра. Филм на диску овог уређаја црта се цео: чита се једном у позадини, са најнижим приоритетом и ограниченом брзином, а резултат се чува за следећи пут. Филм са ваше мреже или са интернета црта се док се пушта и ништа више се за то не чита."
+
+msgctxt "#67424"
+msgid "What the file holds: its kind of picture, its size, its pictures per second and its compression."
+msgstr "Шта садржи датотека: врсту слике, величину, слике у секунди и компресију."
+
+msgctxt "#67425"
+msgid "The data that the film uses each second. It rises with detail and movement."
+msgstr "Подаци које филм троши сваке секунде. Расту са детаљима и покретом."
+
+msgctxt "#67426"
+msgid "How the colour is written: BT.709 for HD, BT.2020 for HDR. The TV has to read it the same way."
+msgstr "Како је боја записана: BT.709 за HD, BT.2020 за HDR. ТВ мора да је чита на исти начин."
+
+msgctxt "#67427"
+msgid "What Hades does with the film: who decodes it, how it is sized and how its light is fitted."
+msgstr "Шта Hades ради са филмом: ко га декодира, како му мења величину и како прилагођава светло."
+
+msgctxt "#67428"
+msgid "What your TV receives now. It depends on the film, on what the TV accepts and on your settings."
+msgstr "Шта ваш ТВ сада прима. Зависи од филма, од онога што ТВ прихвата и од ваших подешавања."
+
+msgctxt "#67429"
+msgid "This comes from your settings, not from the film."
+msgstr "Ово долази из ваших подешавања, а не из филма."
+
+msgctxt "#67430"
+msgid "HDR10+ says how bright each scene is, so that the TV adapts scene by scene."
+msgstr "HDR10+ говори колико је светла свака сцена, да би се ТВ прилагођавао сцену по сцену."
+
+msgctxt "#67431"
+msgid "What your TV says that it accepts. Hades chooses what to send by it."
+msgstr "Шта ваш ТВ каже да прихвата. Hades према томе бира шта ће послати."
+
+msgctxt "#67432"
+msgid "The sound and the subtitles that play now. The player has a button to change them."
+msgstr "Звук и титлови који се сада репродукују. Плејер има дугме за њихову промену."
+
+msgctxt "#67433"
+msgid "The speakers that get sound now, and those that your TV or receiver says that it accepts."
+msgstr "Звучници који сада добијају звук и они за које ваш ТВ или рисивер каже да их прихвата."
+
+msgctxt "#67434"
+msgid "How this device does its work. It helps to find out why a video does not play smoothly."
+msgstr "Како овај уређај ради. Помаже да се открије зашто видео не иде глатко."
+
+msgctxt "#67435"
+msgid "Pictures that were not ready in time. A few at the start or after a jump are normal, and nobody notices one alone. It matters if they keep coming while the film plays."
+msgstr "Слике које нису биле спремне на време. Неколико на почетку или после скока је нормално, а једну саму нико не примети. Важно је ако наставе да се појављују док филм траје."
+
+msgctxt "#67436"
+msgid "What this device runs now. Say it if you report a problem."
+msgstr "Шта ради на овом уређају. Наведите то ако пријављујете проблем."
+
+msgctxt "#67437"
+msgid "Where the film comes from, and whether it arrives faster than it is used."
+msgstr "Одакле долази филм и да ли стиже брже него што се троши."
+
+msgctxt "#67438"
+msgid "How the channel reaches you. If its quality falls, look at the aerial and its cable."
+msgstr "Како канал долази до вас. Ако квалитет падне, погледајте антену и њен кабл."
 
 msgctxt "#67439"
 msgid "{0:d} in {1:s}"

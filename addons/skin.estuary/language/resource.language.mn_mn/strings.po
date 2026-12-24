@@ -5000,34 +5000,16 @@ msgid "Turn on passthrough for this format in the audio settings to send the sou
 msgstr "Дууг хэвээр нь илгээхийн тулд аудио тохиргоонд энэ форматын passthrough-г асаана уу."
 
 #: addons/skin.estuary/xml/DialogPlayerProcessInfo.xml
-#. Hades, kicker of the first column
-msgctxt "#52740"
-msgid "What the file carries"
-msgstr "Файл юу агуулж байна"
-
-#: addons/skin.estuary/xml/DialogPlayerProcessInfo.xml
 #. Hades, first column
 msgctxt "#52741"
 msgid "The film"
 msgstr "Кино"
 
 #: addons/skin.estuary/xml/DialogPlayerProcessInfo.xml
-#. Hades, kicker of the second column
-msgctxt "#52742"
-msgid "What Hades does"
-msgstr "Hades юу хийдэг"
-
-#: addons/skin.estuary/xml/DialogPlayerProcessInfo.xml
 #. Hades, second column
 msgctxt "#52743"
 msgid "Hades"
 msgstr "Hades"
-
-#: addons/skin.estuary/xml/DialogPlayerProcessInfo.xml
-#. Hades, kicker of the third column
-msgctxt "#52744"
-msgid "What leaves the device"
-msgstr "Төхөөрөмжөөс юу гарна"
 
 #: addons/skin.estuary/xml/DialogPlayerProcessInfo.xml
 #. Hades, third column
@@ -8470,7 +8452,7 @@ msgstr "Hades нягтрал өсгөгч унтарсан"
 
 msgctxt "#64567"
 msgid "Upscaler stopped (slow or failed)"
-msgstr "Нягтрал өсгөгч зогссон (удаан эсвэл алдаа гарсан)"
+msgstr "Нягтрал өсгөгч зогссон (удаан эсвэл алдаа)"
 
 msgctxt "#64568"
 msgid "Scaling"

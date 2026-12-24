@@ -4988,34 +4988,16 @@ msgid "Turn on passthrough for this format in the audio settings to send the sou
 msgstr "Ενεργοποιήστε το passthrough για αυτή τη μορφή στις ρυθμίσεις ήχου για να σταλεί ο ήχος αναλλοίωτος."
 
 #: addons/skin.estuary/xml/DialogPlayerProcessInfo.xml
-#. Hades, kicker of the first column
-msgctxt "#52740"
-msgid "What the file carries"
-msgstr "Τι περιέχει το αρχείο"
-
-#: addons/skin.estuary/xml/DialogPlayerProcessInfo.xml
 #. Hades, first column
 msgctxt "#52741"
 msgid "The film"
 msgstr "Η ταινία"
 
 #: addons/skin.estuary/xml/DialogPlayerProcessInfo.xml
-#. Hades, kicker of the second column
-msgctxt "#52742"
-msgid "What Hades does"
-msgstr "Τι κάνει το Hades"
-
-#: addons/skin.estuary/xml/DialogPlayerProcessInfo.xml
 #. Hades, second column
 msgctxt "#52743"
 msgid "Hades"
 msgstr "Hades"
-
-#: addons/skin.estuary/xml/DialogPlayerProcessInfo.xml
-#. Hades, kicker of the third column
-msgctxt "#52744"
-msgid "What leaves the device"
-msgstr "Τι φεύγει από τη συσκευή"
 
 #: addons/skin.estuary/xml/DialogPlayerProcessInfo.xml
 #. Hades, third column
@@ -5353,7 +5335,7 @@ msgstr "Επεξεργαστής (λογισμικό)"
 #. Hades, note: the plane of the speakers shows the usual layout of the stream's number of channels, as the player has not said its own
 msgctxt "#52819"
 msgid "Layout assumed from its channel count"
-msgstr "Διάταξη που υποτίθεται από τον αριθμό καναλιών"
+msgstr "Διάταξη από τον αριθμό καναλιών"
 
 #: addons/skin.estuary/xml/Variables.xml
 #. Hades, reason on the Dolby Vision page of the player information: the EDID of the TV input has no Dolby Vision block (a TV may leave it out in its 4K120 or VRR input mode)
@@ -7821,7 +7803,7 @@ msgstr "Πώς πηγαίνει ένα βίντεο 3D στην οθόνη σα�
 #. Hades, in the row "Bitrate now" of the player information, after the bitrate now: the average bitrate of the whole file (its size over its length: the video, the sound and the rest), followed by its value in Mb/s ("24.0 Mb/s, file average 30.1 Mb/s")
 msgctxt "#55533"
 msgid "file average"
-msgstr "μέσος όρος αρχείου"
+msgstr "μέσος όρος"
 
 #: system/settings/settings.xml
 #. Hades, label of setting "videoscreen.hadestwopictures" (#63533 of the core)
@@ -8494,7 +8476,7 @@ msgstr "Χωρίς αναβάθμιση ανάλυσης στη σήραγγα H
 
 msgctxt "#64571"
 msgid "Upscaler unused for this picture"
-msgstr "Χωρίς αναβάθμιση ανάλυσης για αυτή την εικόνα"
+msgstr "Χωρίς αναβάθμιση για αυτή την εικόνα"
 
 msgctxt "#64572"
 msgid "Waiting for picture data"
@@ -8502,7 +8484,7 @@ msgstr "Αναμονή δεδομένων εικόνας"
 
 msgctxt "#64573"
 msgid "Tones mapped by TV (TV-led DV)"
-msgstr "Αντιστοίχιση τόνων από την τηλεόραση (TV-led DV)"
+msgstr "Τόνοι από την τηλεόραση (TV-led DV)"
 
 msgctxt "#64574"
 msgid "No Hades tone curve"
@@ -8518,7 +8500,7 @@ msgstr "HDR10+ εντός του εύρους της οθόνης"
 
 msgctxt "#64577"
 msgid "Tone curve from HDR10+ metadata"
-msgstr "Τονική καμπύλη από τα μεταδεδομένα HDR10+"
+msgstr "Τονική καμπύλη από μεταδεδομένα HDR10+"
 
 msgctxt "#64578"
 msgid "Curve (video)"
