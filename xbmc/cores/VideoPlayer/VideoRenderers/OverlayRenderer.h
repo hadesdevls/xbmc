@@ -321,6 +321,8 @@ namespace OVERLAY {
     mutable unsigned int m_bitmapSubtitleStream{0};
     // Whether the subtitle position and margin also apply to bitmap subtitles
     bool m_bitmapPosition{false};
+    // Hades: the light of bitmap subtitles, in %, that the cached textures were made with
+    int m_bitmapBrightnessPerc{100};
 
     std::shared_ptr<struct KODI::SUBTITLES::STYLE::style> m_overlayStyle;
     std::atomic<bool> m_isSettingsChanged{false};

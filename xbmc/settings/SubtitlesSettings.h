@@ -210,6 +210,10 @@ public:
       \return True if bitmap subtitles must be repositioned, otherwise false */
   bool IsBitmapPositionEnabled() const;
 
+  /*! \brief Get the light of bitmap subtitles (Hades)
+      \return The share of their light that is drawn, in %, 100 meaning as authored */
+  int GetBitmapBrightnessPerc() const;
+
   static void SettingOptionsSubtitleFontsFiller(const std::shared_ptr<const CSetting>& setting,
                                                 std::vector<StringSettingOption>& list,
                                                 std::string& current);

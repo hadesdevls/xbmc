@@ -73,13 +73,29 @@ void convert_rgba(const CDVDOverlaySpu& o,
                   int& max_x,
                   int& min_y,
                   int& max_y,
-                  std::vector<uint32_t>& rgba)
+                  std::vector<uint32_t>& rgba,
+                  float light)
 {
   uint32_t palette[8];
   for (int i = 0; i < 4; i++)
   {
     palette[i] = build_rgba(o.color[i], o.alpha[i], mergealpha);
     palette[i + 4] = build_rgba(o.highlight_color[i], o.highlight_alpha[i], mergealpha);
+  }
+  // Hades: dimmed in light before the alpha is merged into the colour
+  if (light < 1.0f)
+  {
+    const auto dim = [light, mergealpha](const int yuv[3], int alpha)
+    {
+      const uint32_t own{ScaleLight(build_rgba(yuv, alpha, false), light, false)};
+      return build_rgba((own >> PIXEL_ASHIFT) & 0xff, (own >> PIXEL_RSHIFT) & 0xff,
+                        (own >> PIXEL_GSHIFT) & 0xff, (own >> PIXEL_BSHIFT) & 0xff, mergealpha);
+    };
+    for (int i = 0; i < 4; i++)
+    {
+      palette[i] = dim(o.color[i], o.alpha[i]);
+      palette[i + 4] = dim(o.highlight_color[i], o.highlight_alpha[i]);
+    }
   }
 
   uint32_t  color;
@@ -444,6 +460,55 @@ void ConvertPQPaletteToSRGB(std::vector<uint32_t>& palette)
 
     entry = (a << PIXEL_ASHIFT) | (r << PIXEL_RSHIFT) | (g << PIXEL_GSHIFT) | (b << PIXEL_BSHIFT);
   }
+}
+
+namespace
+{
+float SrgbToLinearComponent(float c)
+{
+  c = std::clamp(c, 0.0f, 1.0f);
+  return (c <= 0.04045f) ? (c / 12.92f) : std::pow((c + 0.055f) / 1.055f, 2.4f);
+}
+
+// linear (1.0 == 10000 nits) -> PQ code value (0-1)
+float EncodePQ(float y)
+{
+  y = std::clamp(y, 0.0f, 1.0f);
+  const float p = std::pow(y, ST2084_m1);
+  return std::pow((ST2084_c1 + ST2084_c2 * p) / (1.0f + ST2084_c3 * p), ST2084_m2);
+}
+} // namespace
+
+float BitmapSubtitleLight(const CDVDOverlay& o)
+{
+  if (!o.IsBitmapSubtitle())
+    return 1.0f;
+  const int perc{CServiceBroker::GetSettingsComponent()->GetSettings()->GetInt(
+      CSettings::SETTING_SUBTITLES_HADESBITMAPBRIGHTNESS)};
+  if (perc >= 100 || perc <= 0)
+    return 1.0f;
+  return static_cast<float>(perc) / 100.0f;
+}
+
+uint32_t ScaleLight(uint32_t colour, float factor, bool pq)
+{
+  const auto scale = [factor, pq](uint32_t code)
+  {
+    const float c{static_cast<float>(code) / 255.0f};
+    const float light{(pq ? DecodePQ(c) : SrgbToLinearComponent(c)) * factor};
+    const float out{pq ? EncodePQ(light) : LinearToSrgbComponent(light)};
+    return static_cast<uint32_t>(std::clamp(static_cast<int>(out * 255.0f + 0.5f), 0, 255));
+  };
+  return (colour & (0xffu << PIXEL_ASHIFT)) |
+         scale((colour >> PIXEL_RSHIFT) & 0xff) << PIXEL_RSHIFT |
+         scale((colour >> PIXEL_GSHIFT) & 0xff) << PIXEL_GSHIFT |
+         scale((colour >> PIXEL_BSHIFT) & 0xff) << PIXEL_BSHIFT;
+}
+
+void ScaleLight(std::vector<uint32_t>& palette, float factor, bool pq)
+{
+  for (uint32_t& entry : palette)
+    entry = ScaleLight(entry, factor, pq);
 }
 
 int GetStereoscopicDepth()
