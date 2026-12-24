@@ -53,6 +53,7 @@ constexpr int MOST_TRACKS = 256;
 //! Subtitles that came from a phone: of this start only, where nothing else is
 constexpr const char* SUBTITLES = "/run/hades-subtitles";
 constexpr int64_t WARN_MS = 60 * 1000;
+constexpr int64_t SEARCH_MS = 60 * 1000; //!< a search that somebody else asked for is waited for so long
 
 std::shared_ptr<CApplicationPlayer> Player()
 {
@@ -159,6 +160,7 @@ struct Found
 struct Search
 {
   int serial{0};
+  int64_t since{0};
   std::string film;
   int waiting{0}; //!< the add-ons that have not answered yet
   bool none{false}; //!< there is no add-on for it
@@ -172,7 +174,10 @@ void SearchSubtitles(const CAnswer& answer)
   if (!Player()->HasVideo())
     return answer(Result::NOTHING);
   const std::string film = g_application.CurrentFileItem().GetPath();
-  g_search = {g_search.serial + 1, film, 0, false, {}, -1};
+  // (each one asks every add-on again, and they ask the Internet: one at a time)
+  if (g_search.waiting > 0 && g_search.film == film && Clock() - g_search.since < SEARCH_MS)
+    return answer(Result::BUSY);
+  g_search = {g_search.serial + 1, Clock(), film, 0, false, {}, -1};
   ADDON::VECADDONS services;
   CServiceBroker::GetAddonMgr().GetAddons(services, ADDON::AddonType::SUBTITLE_MODULE);
   g_search.none = services.empty();
@@ -462,7 +467,7 @@ void StopFilm()
 {
   Wake();
   g_tick.reset();
-  g_search = {g_search.serial + 1, "", 0, false, {}, -1};
+  g_search = {g_search.serial + 1, 0, "", 0, false, {}, -1};
 }
 
 } // namespace HADESWEB::PARTS
