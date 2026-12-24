@@ -426,7 +426,9 @@ bool CWinSystemGbm::DisplaySeen(bool remember)
     m_displaysSeenRead = true;
     m_displaysSeen.Parse(KODI::UTILS::ReadSmallFile(DISPLAYS_SEEN_FILE, 64 * 1024));
   }
-  const std::string key = DisplayModeKey();
+  // (with its output: two of the same model say the same of themselves, and a display that shows the
+  // picture on one cable may not on another)
+  const std::string key = DisplayWaitKey();
   if (!remember)
     return !key.empty() && m_displaysSeen.Of(key).has_value();
   // (written only for one that is new: the order of those kept is of no use here)

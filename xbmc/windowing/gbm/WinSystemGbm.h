@@ -1434,7 +1434,8 @@ private:
   std::vector<DRMOutput> SwitchOutputs(int& inUse);
   //! ... and the place of the one that the picture would go to; -1: none
   int NextDisplay(std::vector<DRMOutput>& outputs, int& inUse);
-  //! ... whether somebody said that the display in use shows Kodi (remember: it is noted down)
+  //! ... whether somebody said that the display in use shows Kodi on its output (remember: it is
+  //! noted down)
   bool DisplaySeen(bool remember);
   KODI::WINDOWING::GBM::DISPLAY_SWITCH::CDisplaySwitch m_displaySwitch;
   bool m_displaySwitchQueued{false}; //!< a step is posted
