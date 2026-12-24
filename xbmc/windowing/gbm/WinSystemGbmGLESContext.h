@@ -393,12 +393,12 @@ public:
   //! Hades: how much later than Kodi's display latency says (with GetFrameLatencyAdjustment())
   //! the render manager chooses the frames, in ms: with its clock sync on, as many whole refresh
   //! periods as were measured with this GPU, driver and build, display mode and way of presenting
-  //! (CMeasuredLatency, CLatencyMemory), unless advancedsettings.xml turns it off; without it,
-  //! nothing. Told in the log once a video, and when it changes. Main thread.
+  //! (CMeasuredLatency, CLatencyMemory), unless "Picture in step with its sound" is off; without
+  //! it, nothing. Told in the log once a video, and when it changes. Main thread.
   double MeasuredLatencyMs(bool clockSync);
   //! Hades: the render manager configured a stream (newVideo) or flushed for a seek: what was
-  //! measured of the display latency until now is kept, and taken from here on (never in the middle
-  //! of what plays). Main thread.
+  //! measured of the display latency until now is kept, and taken from here on, as the setting
+  //! "Picture in step with its sound" is then (never in the middle of what plays). Main thread.
   void VideoLatencyCommit(bool newVideo);
   //! Hades: the frame that the render manager chose last is the first after a seek asked for at
   //! askedNs (steady clock, CSeekTrace): the statistics of native output leave out what the seek
@@ -1220,6 +1220,11 @@ private:
   bool m_latencyMemoryRead = false;
   uint64_t m_latencyKey = 0; //!< the GPU, driver and build (DVPathKey())
   bool m_latencyKeyRead = false;
+  //! ... whether "Picture in step with its sound" is on, as it was at the last commit (read first
+  //! when it is first needed: LatencyOn())
+  bool m_latencyOn = true;
+  bool m_latencyOnRead = false;
+  bool LatencyOn();
   std::string m_latencyAppliedName; //!< what the correction taken last was for ...
   int m_latencyApplied = 0; //!< ... and how many periods
   //! ... and, for the render manager's call at every frame, the mode and way it last asked for and

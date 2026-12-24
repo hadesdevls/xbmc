@@ -2894,6 +2894,18 @@ msgctxt "#32287"
 msgid "Some film files hold more than one edition, such as the theatrical cut and the extended cut. When this is on, Hades asks which one you want each time you start such a file. If you close the question without choosing, the file plays from the start, as it is stored. Off by default."
 msgstr "Algunos archivos de película incluyen varias ediciones, como el montaje de cine y el extendido. Si lo activas, Hades te pregunta cuál quieres cada vez que empiezas uno de esos archivos. Si cierras la pregunta sin elegir, el archivo se reproduce desde el principio, tal como está guardado. Viene desactivado."
 
+#: system/settings/settings.xml
+#. Hades: label of the setting "videoplayer.hadesmeasuredlatency" (core #41030)
+msgctxt "#32530"
+msgid "Picture in step with its sound"
+msgstr "Imagen en sincronía con su sonido"
+
+#: system/settings/settings.xml
+#. Hades: help of the setting "videoplayer.hadesmeasuredlatency" (core #41031)
+msgctxt "#32531"
+msgid "On (the default): Hades measures when each frame really reaches the screen and shows it with its sound. Without this, as Kodi does, the picture leaves this computer one screen refresh before its sound (42 ms at 24 Hz, 17 ms at 60 Hz). Which frames are seen, and for how long each, does not change: each one only starts at the right refresh. In each display mode it is measured the first time while the video plays, and used from the next video or skip on; turning this on or off also takes effect from the next video or skip. It works where the refresh rate is a whole multiple of the frame rate, as when Hades changes the refresh rate for a film. If you had set \"Audio offset\" to make up for this, set it back to 0."
+msgstr "Activado (lo predeterminado): Hades mide cuándo llega de verdad cada fotograma a la pantalla y lo muestra con su sonido. Sin esto, como lo hace Kodi, la imagen sale de este equipo un refresco de pantalla antes que su sonido (42 ms a 24 Hz, 17 ms a 60 Hz). No cambia qué fotogramas se ven ni cuánto dura cada uno: cada uno solo empieza en el refresco que le toca. En cada modo de pantalla se mide la primera vez mientras se reproduce el vídeo y se usa desde el siguiente vídeo o salto; activarlo o desactivarlo también se aplica desde el siguiente vídeo o salto. Funciona donde la frecuencia de refresco es un múltiplo exacto de la de los fotogramas, como cuando Hades cambia la frecuencia de refresco para una película. Si habías puesto un «Retardo de sonido» para compensarlo, vuelve a ponerlo a 0."
+
 #: xbmc/cores/VideoPlayer/MatroskaEditionChoice.cpp
 #. Hades: heading of the question which edition of a Matroska file to play (core #39807)
 msgctxt "#32288"

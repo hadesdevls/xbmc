@@ -285,11 +285,6 @@ class CAdvancedSettings : public ISettingCallback, public ISettingsHandler
     //! that NVKMS tells it the scrambling again (video/hotplugrelink; HotplugRelink.h). On, the
     //! default; off to leave the output as it is after such an event, as before
     bool m_videoHotplugRelink;
-    //! Hades: with the clock sync of the render manager on, the frames are chosen as many whole
-    //! refresh periods later than Kodi's display latency says as the window system measured its
-    //! frames to reach the screen sooner (video/measuredlatency; MeasuredLatency.h). On, the
-    //! default; off for Kodi's display latency as it is (still measured and told in the log)
-    bool m_videoMeasuredLatency;
     bool m_videoSmoothPercentToTimeSeeking;
     int m_videoTimeSeekForward;
     int m_videoTimeSeekBackward;
