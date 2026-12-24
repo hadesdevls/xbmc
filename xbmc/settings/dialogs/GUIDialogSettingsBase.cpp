@@ -703,6 +703,9 @@ std::string CGUIDialogSettingsBase::GetLocalizedString(uint32_t labelId) const
   // the display has no mode at the video's rate" (the others are Kodi's: Off, Always)
   if (labelId >= 62142 && labelId <= 62144)
     return CGUIUtils::GetHadesString(labelId, 54142 + (labelId - 62142));
+  // Hades: "Adjust display resolution" (Player > Videos): label, help
+  if (labelId == 62145 || labelId == 62146)
+    return CGUIUtils::GetHadesString(labelId, 54145 + (labelId - 62145));
   // Hades: the tone curve of the GUI in HDR (System > Display): label, help, options
   if (labelId >= 62190 && labelId <= 62194)
     return CGUIUtils::GetHadesString(labelId, 54190 + (labelId - 62190));

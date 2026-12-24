@@ -4563,6 +4563,18 @@ msgid "Where the display has no mode at the video's rate"
 msgstr "Donde la pantalla no tiene un modo a la frecuencia del video"
 
 #: system/settings/settings.xml
+#. Hades: label of setting "videoplayer.hadesadjustresolution" (core #62145)
+msgctxt "#54145"
+msgid "Adjust display resolution"
+msgstr "Ajustar la resolución de pantalla"
+
+#: system/settings/settings.xml
+#. Hades: help of setting "videoplayer.hadesadjustresolution" (core #62146)
+msgctxt "#54146"
+msgid "Plays a video in a mode of the display of its own size, at the refresh rate that \"Adjust display refresh rate\" chooses for it: a film of 1920x1080 goes out at 1920x1080 on a TV whose menus are at 3840x2160, and the TV scales it. Off (the default): the video goes out at the size Kodi chooses, usually that of the menus, and the graphics card scales it; the upscalers of LibreELEC Hades (the Video page of the player information) and Kodi's scaling method only change the picture where the graphics card scales it. Where the display has no mode of the video's size at that refresh rate, the video plays as with this setting off. Native Dolby Vision (sent to a TV that has Dolby Vision) always goes out at 3840x2160: LibreELEC Hades makes its Dolby Vision signal at that size only, so the graphics card enlarges a 1080p Dolby Vision video. With a whitelist (System > Display > Whitelist) the whitelist chooses the modes and their sizes, and this setting does nothing. Where \"Video at its own rate with VRR\" takes a video, it plays in the mode of the menus. Needs \"Adjust display refresh rate\". kodi.log says what was chosen for each video."
+msgstr "Reproduce un video en un modo de la pantalla de su mismo tamaño, a la frecuencia de actualización que elige «Ajustar la frecuencia de actualización de pantalla»: una película de 1920x1080 sale a 1920x1080 en una tele con los menús a 3840x2160, y la escala la tele. Apagado (por defecto): el video sale al tamaño que elige Kodi, normalmente el de los menús, y lo escala la tarjeta gráfica; los escaladores de LibreELEC Hades (página Video de la información del reproductor) y el método de escalado de Kodi solo cambian la imagen cuando la escala la tarjeta gráfica. Si la pantalla no tiene un modo del tamaño del video a esa frecuencia, el video va como con este ajuste apagado. Dolby Vision nativo (a una tele con Dolby Vision) sale siempre a 3840x2160: LibreELEC Hades solo genera su señal Dolby Vision a ese tamaño, así que un video Dolby Vision de 1080p lo amplía la tarjeta gráfica. Con una lista de modos permitidos (Sistema > Pantalla > Modos permitidos), esa lista elige los modos y sus tamaños, y este ajuste no hace nada. Si «Video a su propia frecuencia con VRR» toma un video, este va en el modo de los menús. Necesita «Ajustar la frecuencia de actualización de pantalla». kodi.log dice qué se eligió para cada video."
+
+#: system/settings/settings.xml
 #. Setting label: SDR videos of BT.2020 sent as they are (core #62120)
 msgctxt "#54120"
 msgid "Keep the wide colours of SDR videos (BT.2020)"

@@ -65,6 +65,16 @@
           </constraints>
           <control type="list" format="string" />
         </setting>
+        <!-- Hades: a video in a mode of its own size at the refresh rate Kodi chooses for it
+             (windowing/VideoSizeMode.h); Kodi chooses a mode for a video only with the setting above -->
+        <setting id="videoplayer.hadesadjustresolution" type="boolean" label="62145" help="62146">
+          <level>1</level>
+          <default>false</default>
+          <dependencies>
+            <dependency type="enable" setting="videoplayer.adjustrefreshrate" operator="!is">0</dependency>
+          </dependencies>
+          <control type="toggle" />
+        </setting>
         <setting id="winsystem.ishdrdisplay" type="boolean" label="13436" help="36299">
           <dependencies>
             <dependency type="visible">
