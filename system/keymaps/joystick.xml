@@ -250,6 +250,23 @@
       <rightbumper>AnalogFastForward</rightbumper>
     </joystick>
   </FullscreenInfo>
+  <!-- Hades: inside the player information, holding Start is its second press, as O is on a keyboard and the title
+       and red keys are on a remote: with a skin whose player information is not that of Hades it goes on to the pages
+       of Hades (CGUIDialogPlayerProcessInfo::OnAction()), otherwise it closes it. A short press of Start does what it
+       did, which is the global section's: a button mapped in a section takes none of the global section's actions -->
+  <PlayerProcessInfo>
+    <joystick profile="game.controller.default">
+      <start>ActivateWindow(PlayerControls)</start>
+      <start holdtime="500">PlayerProcessInfo</start>
+    </joystick>
+  </PlayerProcessInfo>
+  <!-- Hades: ... and in the player information of Hades (CGUIDialogHadesPlayerInfo), where it closes it -->
+  <hadesplayerinfo>
+    <joystick profile="game.controller.default">
+      <start>ActivateWindow(PlayerControls)</start>
+      <start holdtime="500">PlayerProcessInfo</start>
+    </joystick>
+  </hadesplayerinfo>
   <PlayerControls>
     <joystick profile="game.controller.default">
       <x>Close</x>
