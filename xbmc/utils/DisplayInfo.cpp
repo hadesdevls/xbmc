@@ -12,6 +12,7 @@
 #include "utils/log.h"
 
 #include <algorithm>
+#include <cmath>
 #include <iterator>
 
 extern "C"
@@ -78,15 +79,52 @@ DolbyVideoBlock ScanDolbyVideo(const std::vector<uint8_t>& edid)
         result.version = data[4] >> 5;
         if (result.version == 1 || result.version == 2)
           result.dmVersion = ((data[4] >> 2) & 7) + 2;
+        // The payload after the OUI (data[4] on) as libdisplay-info 0.4.0 reads it (cta.c, the
+        // Dolby video block), which it calls data[0] to data[6]
+        const uint8_t* p = data + 4;
         if (result.version == 2 && len >= 11)
         {
           result.standard = (data[6] & 3) >= 2;
           result.at2160p60 = true;
+          // Low latency is the mode of every version 2 block; the interface field (p[2], bits 1
+          // and 0) adds LL-HDMI with 1 or 3 and the Standard mode with 2 or 3.
+          result.lowLatency = true;
+          result.lowLatencyHdmi = (p[2] & 1) != 0;
+          const unsigned int yuv444 = ((p[3] & 1u) << 1) | (p[4] & 1u);
+          result.lowLatency444Bits = yuv444 == 1 ? 10 : yuv444 == 2 ? 12 : 0;
+          result.yuv422At12Bits = (p[0] & 1) != 0;
+          result.backlightControl = (p[0] & 2) != 0;
+          result.globalDimming = (p[1] & 4) != 0;
+          result.backlightMinNits = 25 + (p[1] & 3u) * 25;
+          result.targetMinPq = 20 * (p[1] >> 3u);
+          result.targetMaxPq = 2055 + 65 * (p[2] >> 3u);
+          result.redX = 0.625 + (p[5] >> 3) / 256.0;
+          result.redY = 0.25 + (p[6] >> 3) / 256.0;
+          result.greenX = (p[3] >> 1) / 256.0;
+          result.greenY = 0.5 + (p[4] >> 1) / 256.0;
+          result.blueX = 0.125 + (p[5] & 7) / 256.0;
+          result.blueY = 0.03125 + (p[6] & 7) / 256.0;
         }
         else if (result.version == 1 && len == 11)
         {
           result.standard = (data[7] & 3) == 1 && result.dmVersion >= 4;
           result.at2160p60 = (data[4] & 2) != 0;
+          // The low-latency field (p[3], bits 1 and 0) at 1: low latency next to the Standard mode
+          // (libdisplay-info reads bit 0 alone; with 3, neither this rule nor the Standard one
+          // above takes the block)
+          result.lowLatency = (data[7] & 3) == 1;
+          result.yuv422At12Bits = (p[0] & 1) != 0;
+          result.globalDimming = (p[1] & 1) != 0;
+          result.targetMaxNits = (p[1] >> 1) * 50.0 + 100;
+          const double lm = (p[2] >> 1) / 127.0;
+          result.targetMinNits = lm * lm;
+          // The primaries of the 12-byte form, in steps of 1/256 from their minimum
+          result.redX = 0.625 + (p[6] >> 3) / 256.0;
+          result.redY = 0.25 + (((p[6] & 7u) << 2) | ((p[5] & 1u) << 1) | (p[4] & 1u)) / 256.0;
+          result.greenX = (p[4] >> 1) / 256.0;
+          result.greenY = 0.5 + (p[5] >> 1) / 256.0;
+          result.blueX = 0.125 + (p[3] >> 5) / 256.0;
+          result.blueY = 0.03125 + ((p[3] >> 2) & 7u) / 256.0;
         }
       }
       pos += len + 1;
@@ -140,6 +178,18 @@ bool ScanUhd420Only(const std::vector<uint8_t>& edid)
   return uhd420 && !hdmiForum;
 }
 } // namespace
+
+double KODI::UTILS::PqLevelToNits(unsigned int level)
+{
+  // SMPTE ST 2084 EOTF, with the level of a 12-bit signal over 4095
+  constexpr double m1 = 2610.0 / 16384;
+  constexpr double m2 = 2523.0 / 4096 * 128;
+  constexpr double c1 = 3424.0 / 4096;
+  constexpr double c2 = 2413.0 / 4096 * 32;
+  constexpr double c3 = 2392.0 / 4096 * 32;
+  const double e = std::pow(std::min(level, 4095u) / 4095.0, 1 / m2);
+  return 10000 * std::pow(std::max(e - c1, 0.0) / (c2 - c3 * e), 1 / m1);
+}
 
 void CDisplayInfo::DiInfoDeleter::operator()(di_info* p)
 {
@@ -281,6 +331,30 @@ void CDisplayInfo::LogInfo() const
   else if (m_dolbyVision)
     CLog::Log(LOGINFO, "[display-info] dolby vision: not taken (an invalid EDID block, or several "
                        "Dolby Vision blocks)");
+
+  if (m_dolbyVideo.valid && m_dolbyVideo.lowLatency)
+  {
+    // Hades: what the display offers for Dolby Vision Low-Latency (read, not used)
+    const DolbyVideoBlock& dv = m_dolbyVideo;
+    const bool pq = dv.version == 2;
+    const double black = pq ? PqLevelToNits(dv.targetMinPq) : dv.targetMinNits;
+    const double peak = pq ? PqLevelToNits(dv.targetMaxPq) : dv.targetMaxNits;
+    std::string hdmi;
+    if (dv.lowLatencyHdmi)
+      hdmi = dv.lowLatency444Bits ? StringUtils::Format(", LL-HDMI (4:4:4 at {} bits)",
+                                                        dv.lowLatency444Bits)
+                                  : std::string(", LL-HDMI");
+    CLog::Log(LOGINFO,
+              "[display-info] dolby vision low-latency: YCbCr 4:2:2 12-bit{}; target {:.4f} to "
+              "{:.1f} cd/m2{}; primaries r {:.4f},{:.4f} g {:.4f},{:.4f} b {:.4f},{:.4f}; "
+              "backlight control: {}",
+              hdmi, black, peak,
+              pq ? StringUtils::Format(" (PQ {} to {})", dv.targetMinPq, dv.targetMaxPq)
+                 : std::string(),
+              dv.redX, dv.redY, dv.greenX, dv.greenY, dv.blueX, dv.blueY,
+              dv.backlightControl ? StringUtils::Format("yes, from {} cd/m2", dv.backlightMinNits)
+                                  : std::string("no"));
+  }
 
   if (m_hdr_static_metadata)
   {
