@@ -291,6 +291,13 @@ static int PlayerControl(const std::vector<std::string>& params)
   {
     CGUIDialogVideoSettings::SelectUpscaler();
   }
+  // Hades: the settings that change the picture of the video that plays from the film, put back to
+  // their defaults after a question (the button of the line that names them on the overview page
+  // of the player information: settings/PictureDefaults.h)
+  else if (paramlow == "hadesrestorepicture")
+  {
+    CGUIDialogVideoSettings::RestorePictureDefaults();
+  }
 #endif
   else if (StringUtils::StartsWithNoCase(params[0], "partymode"))
   {

@@ -136,7 +136,21 @@
 				<font>font10</font>
 				<textcolor>FF8C93A1</textcolor>
 				<label>+ $INFO[Window(Home).Property(hades.sum.more)] $ADDON[skin.estuary 52737]</label>
-				<visible>String.IsEmpty(Window(Home).Property(hades.sum.todo)) + !String.IsEmpty(Window(Home).Property(hades.sum.more)) + !String.IsEqual(Window(Home).Property(hades.sum.more),0)</visible>
+				<visible>String.IsEmpty(Window(Home).Property(hades.sum.todo)) + String.IsEmpty(Window(Home).Property(hades.pic.changed)) + !String.IsEmpty(Window(Home).Property(hades.sum.more)) + !String.IsEqual(Window(Home).Property(hades.sum.more),0)</visible>
+			</control>
+			<!-- Hades: where nothing is to be done, the settings of the user that change the picture of this video
+			     from the film, in their words (hades.pic.changed: the first three and how many more); the button under
+			     the column of the film on the overview page puts them back (5563). -->
+			<control type="label">
+				<left>100</left>
+				<top>104</top>
+				<width>1616</width>
+				<height>30</height>
+				<aligny>center</aligny>
+				<font>font10</font>
+				<textcolor>FFFFDEB3</textcolor>
+				<label>$ADDON[skin.estuary 54448] $INFO[Window(Home).Property(hades.pic.changed)]</label>
+				<visible>String.IsEmpty(Window(Home).Property(hades.sum.todo)) + !String.IsEmpty(Window(Home).Property(hades.pic.changed))</visible>
 			</control>
 			<control type="image">
 				<left>44</left>
@@ -3676,7 +3690,8 @@
 					<texturenofocus colordiffuse="FF15181E">colors/white.png</texturenofocus>
 					<ondown>Close</ondown>
 					<onclick>PlayerControl(HadesDVOutput)</onclick>
-					<onup condition="String.IsEqual(Window(Home).Property(PlayerInfoDialogFocus),5556)">5556</onup>
+					<onup condition="String.IsEqual(Window(Home).Property(PlayerInfoDialogFocus),5556) + !Control.IsVisible(5563)">5556</onup>
+					<onup condition="Control.IsVisible(5563)">5563</onup>
 					<onup condition="String.IsEqual(Window(Home).Property(PlayerInfoDialogFocus),5557) + !Control.IsVisible(5562)">5557</onup>
 					<onup condition="Control.IsVisible(5562)">5562</onup>
 					<onup condition="String.IsEqual(Window(Home).Property(PlayerInfoDialogFocus),5555)">5555</onup>
@@ -3713,6 +3728,37 @@
 					<onup>5557</onup>
 					<visible>[String.IsEqual(Window(Home).Property(PlayerInfoDialogFocus),5557) + !String.IsEmpty(Window(Home).Property(hades.video.upscaler))]</visible>
 				</control>
+				<!-- Hades: on the overview page, under the column of the film and as high as the button of the upscaler
+				     of the Video page, one line where settings of the user change the picture of this video from the
+				     film (an HDR video: the trims left out, v4.0 added, a peak set by hand, another transport, a tone
+				     mapping of Hades: settings/PictureDefaults.h of Kodi): how many they are (hades.pic.count), whose
+				     words the line under the sentence of the heading says where it has room (hades.pic.changed). OK on
+				     it puts exactly those back to their defaults after a question that names every one
+				     (PlayerControl(HadesRestorePicture)). Nothing is shown while every such setting is at its default.
+				     No column of the page reaches it (skin_check). Up goes to the tabs, down and right to the button of
+				     the output of this video, where it is shown. -->
+				<control type="button" id="5563">
+					<left>44</left>
+					<top>664</top>
+					<width>540</width>
+					<height>56</height>
+					<font>font10</font>
+					<textoffsetx>24</textoffsetx>
+					<align>left</align>
+					<aligny>center</aligny>
+					<textcolor>FFFFDEB3</textcolor>
+					<focusedcolor>FF0D0E12</focusedcolor>
+					<label>$ADDON[skin.estuary 54444] $INFO[Window(Home).Property(hades.pic.count)]</label>
+					<label2>$ADDON[skin.estuary 54445]</label2>
+					<texturefocus colordiffuse="FFFFDEB3">colors/white.png</texturefocus>
+					<texturenofocus colordiffuse="FF15181E">colors/white.png</texturenofocus>
+					<ondown condition="Control.IsVisible(5561)">5561</ondown>
+					<ondown condition="!Control.IsVisible(5561)">Close</ondown>
+					<onright condition="Control.IsVisible(5561)">5561</onright>
+					<onclick>PlayerControl(HadesRestorePicture)</onclick>
+					<onup>5556</onup>
+					<visible>[String.IsEqual(Window(Home).Property(PlayerInfoDialogFocus),5556) + !String.IsEmpty(Window(Home).Property(hades.pic.changed))]</visible>
+				</control>
 
 			<!-- the tabs: left and right choose the page; each sets the page that is shown. The focus is the one block of
 			     the warm light; the tab of the page shown keeps a dark block while the focus is on the button of its
@@ -3734,8 +3780,9 @@
 				     the move closed the panel before the button had the focus. On the Video page, down goes first to
 				     the button of its upscaler, above the bar; the conditions exclude each other for the same reason. -->
 				<ondown condition="Control.IsVisible(5562)">5562</ondown>
-				<ondown condition="Control.IsVisible(5561) + !Control.IsVisible(5562)">5561</ondown>
-				<ondown condition="!Control.IsVisible(5561) + !Control.IsVisible(5562)">Close</ondown>
+				<ondown condition="Control.IsVisible(5563)">5563</ondown>
+				<ondown condition="Control.IsVisible(5561) + !Control.IsVisible(5562) + !Control.IsVisible(5563)">5561</ondown>
+				<ondown condition="!Control.IsVisible(5561) + !Control.IsVisible(5562) + !Control.IsVisible(5563)">Close</ondown>
 				<control type="togglebutton" id="5556">
 					<width min="110">auto</width>
 					<height>52</height>
