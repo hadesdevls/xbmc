@@ -6134,6 +6134,14 @@ bool CWinSystemGbmGLESContext::BeginDVBridge(bool hdr10Tunnel, int guiTransfer)
   // Hades: ... or the HDMI 1.4b signalling, where the display asks for it and it is turned on
   // (fail closed where the driver cannot send it: the capture says so)
   const bool hdmi14b = !hdr10Tunnel && NativeDVHdmi14b();
+  // Hades: BT.2020 in the AVI InfoFrame of the Standard tunnel, where it is set
+  // (videoscreen.hadesdvavibt2020), as the output is taken
+  {
+    const auto component = CServiceBroker::GetSettingsComponent();
+    m_outputHandover.SetAviBt2020(BoolSetting(component ? component->GetSettings() : nullptr,
+                                              CSettings::SETTING_VIDEOSCREEN_HADESDVAVIBT2020,
+                                              false));
+  }
   if (!m_outputHandover.HoldsOutput() &&
       !m_outputHandover.TakeOver(*drm, EndedStereoInfoFrame(), lowLatency, hdmi14b, hdr10Tunnel))
   {
@@ -6606,6 +6614,12 @@ void CWinSystemGbmGLESContext::DVEngineRead()
   read.trims = !settings || !settings->GetSetting(CSettings::SETTING_VIDEOSCREEN_HADESDVNOTRIMS) ||
                !settings->GetBool(CSettings::SETTING_VIDEOSCREEN_HADESDVNOTRIMS);
   read.fineGamut = BoolSetting(settings, CSettings::SETTING_VIDEOSCREEN_HADESDVGAMUTFINE, false);
+  // Hades: the form of the metadata sent (to compare with licensed players)
+  read.l5Form = integer(CSettings::SETTING_VIDEOSCREEN_HADESDVL5FORM);
+  read.levelOrder = BoolSetting(settings, CSettings::SETTING_VIDEOSCREEN_HADESDVLEVELORDER, true);
+  read.l254Zero = BoolSetting(settings, CSettings::SETTING_VIDEOSCREEN_HADESDVL254ZERO, false);
+  read.l3Neutral = BoolSetting(settings, CSettings::SETTING_VIDEOSCREEN_HADESDVL3NEUTRAL, false);
+  read.aviBt2020 = BoolSetting(settings, CSettings::SETTING_VIDEOSCREEN_HADESDVAVIBT2020, false);
   CDVEngineSettings::Advanced fromFile;
   if (advanced)
   {
@@ -6631,6 +6645,8 @@ void CWinSystemGbmGLESContext::DVEngineRead()
     m_dvBridge->UseIpt(m_dvEngine.ipt);
     m_dvBridge->SendTrims(m_dvEngine.trims);
     m_dvBridge->UseGamutTable(m_dvEngine.fineGamut);
+    m_dvBridge->SetMetadataForm(static_cast<int>(m_dvEngine.l5Form), m_dvEngine.levelOrder,
+                                m_dvEngine.l254Zero, m_dvEngine.l3Neutral);
   }
   // in the log the first time, and when they change
   if (!m_dvEngineTold || !(m_dvEngine == m_dvEngineLogged))
