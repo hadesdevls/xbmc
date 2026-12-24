@@ -16,6 +16,7 @@
 #include "dialogs/GUIDialogKaiToast.h"
 #include "drm/DRMAtomic.h"
 #include "drm/DRMDisplayWatch.h"
+#include "drm/DVBridgeLink.h"
 #ifdef HAVE_DVBRIDGE
 #include "cores/VideoPlayer/DVDCodecs/Video/DVPlaybackPolicy.h"
 #include "drm/DVBridgeRefused.h"
@@ -220,6 +221,8 @@ bool CWinSystemGbm::InitWindowSystem()
 #endif
 
   CDRMConnector* connector = m_DRM->GetConnector();
+  // Hades: the driver of this output takes the choice of HDR in YCbCr 4:2:0 (SetHDR())
+  m_hdrYCbCr420Choice = connector && connector->SupportsProperty(DVBRIDGE::LINK::HDR_YCBCR420);
   if (connector)
   {
     std::vector<uint8_t> edid = connector->GetEDID();
@@ -2229,6 +2232,18 @@ bool CWinSystemGbm::SetHDR(const VideoPicture* videoPicture)
     // takes no HDR signalling next to a vendor InfoFrame of its user on most graphics cards.
     if (m_hdrBlob.IsValid())
       DropEndedStereoInfoFrame();
+
+    // Hades: ... and, where the driver takes it (i915 and amdgpu with the Hades patches), the
+    // choice of the user for HDR where RGB would be 8 bits: YCbCr 4:2:0 at 10 bits ("deep", the
+    // driver's default) or RGB at 8 ("never"). It acts only with HDR metadata, and the driver keeps
+    // it with the connector's state: it is set with each video, as the setting is then.
+    if (m_hdrBlob.IsValid() && connector->SupportsProperty(DVBRIDGE::LINK::HDR_YCBCR420))
+    {
+      const bool rgb = settings->GetInt(CSettings::SETTING_VIDEOSCREEN_HADESHDR420) == 1;
+      if (const auto value =
+              connector->GetPropertyEnumValue(DVBRIDGE::LINK::HDR_YCBCR420, rgb ? "never" : "deep"))
+        drm->AddProperty(connector, DVBRIDGE::LINK::HDR_YCBCR420, *value);
+    }
 
     drm->AddProperty(connector, "HDR_OUTPUT_METADATA", m_hdrBlob.Get());
     drm->SetActive(true);

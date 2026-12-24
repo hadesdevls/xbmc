@@ -405,6 +405,9 @@ public:
   static constexpr auto SETTING_VIDEOSCREEN_HADESGUIWHITE = "videoscreen.hadesguiwhite";
   //! Video of more than 8 bits through a half-float output where there is no 10-bit one (NVIDIA)
   static constexpr auto SETTING_VIDEOSCREEN_HADESFLOATOUTPUT = "videoscreen.hadesfloatoutput";
+  //! Hades: HDR where RGB would be 8 bits: 0 in YCbCr 4:2:0 at 10 bits (the default), 1 in RGB
+  //! at 8 bits (the connector property DVBRIDGE_HDR_YCBCR420 of i915 and amdgpu)
+  static constexpr auto SETTING_VIDEOSCREEN_HADESHDR420 = "videoscreen.hadeshdr420";
   //! Dolby Vision that is not sent natively: reconstructed and sent as HDR10 when its base
   //! layer is no picture by itself (profile 5) ...
   static constexpr auto SETTING_VIDEOSCREEN_HADESDVASHDR10 = "videoscreen.hadesdvashdr10";
