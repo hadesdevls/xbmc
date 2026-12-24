@@ -1165,8 +1165,8 @@ static const char PACK[] =
     CCM_END
 
 /* the composer's luma, ccm_luma() of libplacebo's renderer.c (libplacebo-9930): the code s of the base layer through
- * its mapping, and with an enhancement layer (layer_plane: its luma at the rows of the base layer) the residual of
- * its code between the columns, annex B.3; the sum v rounded to the 12 bits of the picture (5.4.3.3) */
+ * its mapping, and with an enhancement layer (layer_plane: its luma at the samples of the base layer, annex B.3, four
+ * to a texel) the residual of its code; the sum v rounded to the 12 bits of the picture (5.4.3.3) */
 #define OWN_CODES                                                                                 \
     "uniform highp sampler2D luma_table;\n"                                                       \
     "uniform float base_scale;\n"                                                                 \
@@ -1186,24 +1186,13 @@ static const char PACK_CODES[] = PACK_OWN(
     "}\n");
 static const char PACK_LAYER[] = PACK_OWN(
     OWN_CODES
-    "uniform highp sampler2D layer_plane;\n"
-    "uniform int layer_last, layer_linear, table_last;\n"
-    "int column(int n, int y)\n"
-    "{\n"
-    "    return int(texelFetch(layer_plane, ivec2(clamp(n, 0, layer_last), y), 0).r) & 0xFFFF;\n"
-    "}\n"
+    "uniform highp sampler2D layer_plane;\n" /* PL_DOVI_CCM_LAYER_TEXELS */
     "int own_luma(ivec2 q)\n"
     "{\n"
-    "    int n = q.x >> 1, e;\n"
-    "    if ((q.x & 1) == 0)\n"
-    "        e = column(n, q.y);\n"
-    "    else if (layer_linear != 0)\n"
-    "        e = (column(n, q.y) + column(n + 1, q.y) + 1) >> 1;\n"
-    "    else\n"
-    "        e = clamp((22 * column(n - 3, q.y) + 94 * column(n - 2, q.y) - 524 * column(n - 1, q.y) +\n"
-    "                   2456 * column(n, q.y) + 2456 * column(n + 1, q.y) - 524 * column(n + 2, q.y) +\n"
-    "                   94 * column(n + 3, q.y) + 22 * column(n + 4, q.y) + 2048) >> 12, 0, 65535);\n"
-    "    int v = mapped(q) + int(texelFetch(luma_table, ivec2(min(e, table_last), 3), 0).r);\n"
+    "    vec4 t = texelFetch(layer_plane, q >> 1, 0);\n"
+    "    vec2 r = (q.x & 1) == 0 ? t.xy : t.zw;\n"
+    "    int e = int((q.y & 1) == 0 ? r.x : r.y);\n"
+    "    int v = mapped(q) + int(texelFetch(luma_table, ivec2(e, 3), 0).r);\n"
     "    return " OWN_ROUND ";\n"
     "}\n");
 /* the luma of a picture that is scaled, from the columns of 1s (luma_plane): what 2s writes */
@@ -2413,7 +2402,7 @@ struct dvbridge_source_packer {
         GLint luma, chroma, picture, active, black, words, count, flip, lift, bright;
     } ou[4]; /* (3: from the columns of a picture made larger, few_program[3]) */
     struct {
-        GLint table, base_scale, base_max, layer, layer_last, layer_linear, table_last;
+        GLint table, base_scale, base_max, layer;
     } own_codes[2];
     struct {
         GLint table, last_row, code_max;
@@ -2815,8 +2804,7 @@ static struct dvbridge_source_packer *create_packer(bool allow_quad)
         static const char *const text[3] = {PACK_CODES, PACK_LAYER, PACK_ROWS};
         static const char *const own[] = {"luma_plane", "chroma_rows", "picture_rect", "active_rect", "black",
             "metadata_words", "packet_count", "flip_y", "black_lift", "brighter"};
-        static const char *const codes[] = {"luma_table", "base_scale", "base_max", "layer_plane", "layer_last",
-                                            "layer_linear", "table_last"};
+        static const char *const codes[] = {"luma_table", "base_scale", "base_max", "layer_plane"};
         static const char *const left[] = {"table", "last_row", "code_max"};
         _Static_assert(sizeof(p->ou[0]) == COUNT(own) * sizeof(GLint), "own luma uniforms");
         _Static_assert(sizeof(p->own_codes[0]) == COUNT(codes) * sizeof(GLint), "own luma uniforms");
@@ -4696,9 +4684,6 @@ bool dvbridge_source_pack_own(struct dvbridge_source_packer *p, const struct dvb
         if (form == 1) {
             bind(p, 3, codes->layer);
             glUniform1i(p->own_codes[1].layer, 3);
-            glUniform1i(p->own_codes[1].layer_last, codes->layer_last);
-            glUniform1i(p->own_codes[1].layer_linear, codes->layer_linear);
-            glUniform1i(p->own_codes[1].table_last, codes->table_last);
         }
     } else if (form == 3) {
         bind(p, 2, p->few_table[1]);

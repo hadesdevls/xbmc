@@ -293,17 +293,16 @@ bool dvbridge_source_pack(struct dvbridge_source_packer *packer,
  * it, in place of reading a texture that a pass over the whole picture wrote for it (that pass, and its texture, are
  * then not made). codes: the composer's luma from what libplacebo's composer makes it from
  * (pl_render_params.dovi_ccm_luma, libplacebo-9989: base, the plane of the base layer; table, its mapping in row 0
- * and the residual in row 3; layer, 0 or the luma of the enhancement layer at the rows of the base layer, between
- * whose columns it is filtered), with the arithmetic of the composer (clause 5.4 and annex B.3 of ETSI GS CCM 001, in
- * integers): the same codes. NULL: the luma of the last dvbridge_source_scale_from() that left it (its rows by their
+ * and the residual in row 3; layer, 0 or the luma of the enhancement layer at the samples of the base layer, four to a
+ * texel, PL_DOVI_CCM_LAYER_TEXELS), with the arithmetic of the composer (clause 5.4 of ETSI GS CCM 001, of whole
+ * numbers): the same codes. NULL: the luma of the last dvbridge_source_scale_from() that left it (its rows by their
  * weights, as the pass it does not draw makes them). can: its programs were made and no pack so failed on this GPU;
  * false: not packed (the caller has the luma drawn). */
 #define DVBRIDGE_SOURCE_OWN_LUMA 1
 struct dvbridge_source_codes {
     unsigned base, table, layer; /* GL textures */
     float base_scale;
-    int base_max, table_last, layer_last;
-    bool layer_linear; /* from the two nearest columns (PL_DOVI_CCM_LAYER_COLUMNS_LINEAR) */
+    int base_max;
 };
 bool dvbridge_source_can_own_luma(const struct dvbridge_source_packer *packer);
 bool dvbridge_source_pack_own(struct dvbridge_source_packer *packer, const struct dvbridge_source_params *params,

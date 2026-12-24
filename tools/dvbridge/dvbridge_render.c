@@ -1723,13 +1723,13 @@ static void time_render(struct dvbridge_renderer *r, struct pl_render_params *pa
 static bool render_image(struct dvbridge_renderer *r, const struct pl_frame *image, const struct pl_frame *target,
                          struct pl_render_params *params)
 {
-#ifdef PL_DOVI_CCM_LUMA_READ
+#if defined(PL_DOVI_CCM_LUMA_READ) && PL_DOVI_CCM_LUMA_READ >= 2
     params->dovi_ccm_luma_in_reader = !r->luma_apart && params->dovi_ccm;
 #endif
     time_render(r, params);
     if (pl_render_image(r->renderer, image, target, params))
         return true;
-#ifdef PL_DOVI_CCM_LUMA_READ
+#if defined(PL_DOVI_CCM_LUMA_READ) && PL_DOVI_CCM_LUMA_READ >= 2
     if (!params->dovi_ccm_luma_in_reader)
         return false;
     pl_renderer_reset_errors(r->renderer, NULL);
@@ -2152,7 +2152,7 @@ static int own_luma(const struct dvbridge_renderer *r, const struct pl_frame *so
         return LUMA_DRAWN;
     if (scaled(g))
         return LUMA_ROWS;
-#ifdef PL_DOVI_CCM_LUMA_READ
+#if defined(PL_DOVI_CCM_LUMA_READ) && PL_DOVI_CCM_LUMA_READ >= 2
     const pl_tex y = source->planes[0].texture;
     const struct pl_frame *el = r->residual_drawn ? source->enhancement_layer : NULL;
     const pl_tex e = el ? el->planes[0].texture : NULL;
@@ -2166,11 +2166,14 @@ static int own_luma(const struct dvbridge_renderer *r, const struct pl_frame *so
 #endif
 }
 
-#ifdef PL_DOVI_CCM_LUMA_READ
+#if defined(PL_DOVI_CCM_LUMA_READ) && PL_DOVI_CCM_LUMA_READ >= 2
 /* ... from what libplacebo's composer says it makes it from; false where it drew it */
 static bool own_codes_of(struct dvbridge_renderer *r, const struct pl_dovi_ccm_luma *from)
 {
-    if (!from->base || from->base_comp || from->depth != 12 || from->layer_read == PL_DOVI_CCM_LAYER_SAME)
+    /* (the enhancement layer as the composer holds it, four samples to a texel; a layer of the base layer's size, or
+     * one of more bits than half floats hold: the composer draws the luma) */
+    if (!from->base || from->base_comp || from->depth != 12 ||
+        (from->layer_read != PL_DOVI_CCM_LAYER_NONE && from->layer_read != PL_DOVI_CCM_LAYER_TEXELS))
         return false;
     r->own_codes = (struct dvbridge_source_codes){
         .base = pl_opengl_unwrap(r->gpu, from->base, NULL, NULL, NULL),
@@ -2178,9 +2181,6 @@ static bool own_codes_of(struct dvbridge_renderer *r, const struct pl_dovi_ccm_l
         .layer = from->layer ? pl_opengl_unwrap(r->gpu, from->layer, NULL, NULL, NULL) : 0,
         .base_scale = from->base_scale,
         .base_max = from->base_max,
-        .table_last = from->table_last,
-        .layer_last = from->layer_last,
-        .layer_linear = from->layer_read == PL_DOVI_CCM_LAYER_COLUMNS_LINEAR,
     };
     return r->own_codes.base && r->own_codes.table && (!from->layer || r->own_codes.layer);
 }
@@ -2261,7 +2261,7 @@ static bool render_source(struct dvbridge_renderer *r, const struct pl_frame *so
     /* Hades: the direct way packs a picture that nothing else reads: its luma is made by that pass, not drawn for it
      * in a pass over the whole picture (own_luma()) */
     r->own_luma = target && !reuse ? own_luma(r, source, geometry) : LUMA_DRAWN;
-#ifdef PL_DOVI_CCM_LUMA_READ
+#if defined(PL_DOVI_CCM_LUMA_READ) && PL_DOVI_CCM_LUMA_READ >= 2
     struct pl_dovi_ccm_luma from = {0};
     if (r->own_luma == LUMA_CODES)
         params.dovi_ccm_luma = &from;
@@ -2298,7 +2298,7 @@ static bool render_source(struct dvbridge_renderer *r, const struct pl_frame *so
     own_size(geometry, at);
     r->pack_x = at[0];
     r->pack_y = at[1];
-#ifdef PL_DOVI_CCM_LUMA_READ
+#if defined(PL_DOVI_CCM_LUMA_READ) && PL_DOVI_CCM_LUMA_READ >= 2
     /* Hades: (the composer drew the luma itself where that is not a look-up of codes: a base layer in BT.1886) */
     if (r->own_luma == LUMA_CODES && !(ok && own_codes_of(r, &from)))
         r->own_luma = LUMA_DRAWN;
