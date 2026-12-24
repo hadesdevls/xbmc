@@ -204,6 +204,9 @@ JSONRPC_STATUS CGUIOperations::GetPropertyValue(const std::string &property, CVa
     const CStereoscopicsManager &stereoscopicsManager = CServiceBroker::GetGUI()->GetStereoscopicsManager();
 
     result = GetStereoModeObjectFromGuiMode(stereoscopicsManager.GetStereoMode());
+    // Hades: the mode in use named as it goes to the display, as the notification names it: "Over /
+    // Under" for a side-by-side video drawn for frame packing looked like a wrong detection (issue #33)
+    result["label"] = stereoscopicsManager.GetLabelOfModeInUse();
   }
   else
     return InvalidParams;

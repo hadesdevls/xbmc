@@ -46,6 +46,39 @@ constexpr bool DrawnForFramePacking(RenderStereoMode applied, RenderStereoMode w
 }
 
 /*!
+ * \brief (Hades) Whether the mode in use is still over/under drawn for frame packing after a change
+ * of the setting of the mode (CStereoscopicsManager::OnSettingChanged()). A change that
+ * SetStereoMode() made keeps what it decided for as long as that mode is in use, so that the
+ * notification, the list of 3D modes, the setting and JSON-RPC all name it the same way. A change
+ * from anywhere else (the list of the setting, JSON-RPC) is the mode it is. It was kept for the
+ * notification alone: every later reader named the mode of a side-by-side video "Over / Under"
+ * (issue #33).
+ * \param drawnForFramePacking what SetStereoMode() decided for the mode that it set
+ * \param fromSetStereoMode the change was made by SetStereoMode()
+ */
+constexpr bool KeptForFramePacking(bool drawnForFramePacking, bool fromSetStereoMode)
+{
+  return drawnForFramePacking && fromSetStereoMode;
+}
+
+/*!
+ * \brief (Hades) The entry of the list of 3D modes ("Select stereoscopic 3D mode") that stands for
+ * the mode in use: the one preselected, and the one kept when the list is closed without a choice.
+ * Over/under drawn for frame packing is the automatic mode's entry ("Same as movie", named with the
+ * output): the video is side by side. "Over / Under" preselected made a side-by-side video look
+ * detected as over/under (issue #33), and picked, or kept by closing the list, it turned the
+ * automatic mode into a choice of over/under by the user. Every other mode is its own entry.
+ * \param inUse the mode in use (the setting of the mode)
+ * \param drawnForFramePacking it is over/under drawn for frame packing
+ */
+constexpr RenderStereoMode EntryOfModeInUse(RenderStereoMode inUse, bool drawnForFramePacking)
+{
+  return inUse == RenderStereoMode::SPLIT_HORIZONTAL && drawnForFramePacking
+             ? RenderStereoMode::AUTO
+             : inUse;
+}
+
+/*!
  * \brief (Hades) The shift of each eye's interface over a 3D video, in front of what the picture
  * shows (CGraphicContext::SetGuiDepthOverVideo()), as "Stereoscopic 3D effect strength"
  * (lookandfeel.stereostrength) has it: 0 none, as the setting says its zero does ("disables the
