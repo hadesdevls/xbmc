@@ -968,7 +968,46 @@ bool NamesDisplayOutput(const AESinkDevice& dev)
 {
   return dev.driver == "ALSA" && dev.name.starts_with("hdmi:");
 }
+
+// Hades: the outputs of a driver as the decisions by the displays know them (ActiveAEFollowDisplay.h)
+std::vector<INTERNAL::FollowCandidate> CandidatesOf(const AE::AESinkInfo& sink, bool passthrough)
+{
+  using INTERNAL::FollowCandidate;
+  std::vector<FollowCandidate> outputs;
+  outputs.reserve(sink.m_deviceInfoList.size());
+  for (const auto& d : sink.m_deviceInfoList)
+  {
+    FollowCandidate candidate;
+    candidate.name = d.m_deviceName;
+    candidate.display =
+        d.m_display == CAEDeviceInfo::Display::PRESENT  ? FollowCandidate::Display::PRESENT
+        : d.m_display == CAEDeviceInfo::Display::ABSENT ? FollowCandidate::Display::ABSENT
+                                                        : FollowCandidate::Display::UNKNOWN;
+    candidate.usable = IsUsableFor(d, passthrough);
+    candidate.family = INTERNAL::OutputFamily(d.m_deviceName, d.GetFriendlyName());
+    candidate.identity = d.m_displayIdentity;
+    outputs.push_back(std::move(candidate));
+  }
+  return outputs;
+}
 } // unnamed namespace
+
+std::optional<KODI::UTILS::DisplayIdentity> CActiveAESink::OwnDeviceOfChosenPort(
+    const std::string& device,
+    const KODI::UTILS::DisplayIdentity& remembered,
+    bool passthrough) const
+{
+  const AESinkDevice dev = CAESinkFactory::ParseDevice(device);
+  if (dev.driver.empty() || dev.name.empty() || !NamesDisplayOutput(dev))
+    return std::nullopt;
+  const auto sinks = SinkInfo();
+  for (const auto& sink : *sinks)
+  {
+    if (sink.m_sinkName == dev.driver)
+      return INTERNAL::RelearnedDisplay(CandidatesOf(sink, passthrough), dev.name, remembered);
+  }
+  return std::nullopt;
+}
 
 // Used every time the engine loads its settings, so that everything it does with the device (the
 // formats it may pass through, the sink it opens) is about the output in use. The setting itself
@@ -1018,25 +1057,9 @@ std::string CActiveAESink::FollowDisplay(const std::string& device,
     if (sink.m_sinkName != dev.driver)
       continue;
 
-    using INTERNAL::FollowCandidate;
-    std::vector<FollowCandidate> outputs;
-    outputs.reserve(sink.m_deviceInfoList.size());
-    bool there = false;
-    for (const auto& d : sink.m_deviceInfoList)
-    {
-      FollowCandidate candidate;
-      candidate.name = d.m_deviceName;
-      candidate.display = d.m_display == CAEDeviceInfo::Display::PRESENT
-                              ? FollowCandidate::Display::PRESENT
-                          : d.m_display == CAEDeviceInfo::Display::ABSENT
-                              ? FollowCandidate::Display::ABSENT
-                              : FollowCandidate::Display::UNKNOWN;
-      candidate.usable = IsUsableFor(d, passthrough);
-      candidate.family = INTERNAL::OutputFamily(d.m_deviceName, d.GetFriendlyName());
-      candidate.identity = d.m_displayIdentity;
-      outputs.push_back(std::move(candidate));
-      there = there || d.m_deviceName == dev.name;
-    }
+    const std::vector<INTERNAL::FollowCandidate> outputs = CandidatesOf(sink, passthrough);
+    const bool there = std::ranges::any_of(outputs, [&dev](const INTERNAL::FollowCandidate& c)
+                                           { return c.name == dev.name; });
 
     // (only an output of the same driver is followed to)
     const AESinkDevice was = CAESinkFactory::ParseDevice(followed);
@@ -1044,7 +1067,8 @@ std::string CActiveAESink::FollowDisplay(const std::string& device,
     INTERNAL::DisplayInUseChoice decided = INTERNAL::DisplayInUseChoice::NONE;
     int other = displays ? INTERNAL::OutputForDisplayInUse(
                                outputs, dev.name, NamesDisplayOutput(dev), displays->remembered,
-                               displays->driven, displays->lightOthers, decided)
+                               displays->driven, displays->lightOthers, decided,
+                               displays->chosenByUser, displays->rememberedChosen)
                          : -1;
     if (other < 0)
       other = INTERNAL::FollowedDisplayOutput(
