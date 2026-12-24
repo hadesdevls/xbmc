@@ -1448,10 +1448,13 @@
 		<value condition="String.IsEqual(Window(Home).Property(hades.out.vrr),none)">$ADDON[skin.estuary 61904]</value>
 		<value>$ADDON[skin.estuary 61899]</value>
 	</variable>
-	<!-- Hades: the CPU in the bar of the player information: its use and its temperature, as the GPU -->
+	<!-- Hades: the CPU in the bar of the player information: its use and its temperature, as the GPU. On a PC without a
+	     temperature sensor of its CPU, Kodi gives "Not available" (string 10005) for System.CPUTemperature: that text
+	     does not fit the box of the bar, after the use or alone, so the bar shows the use alone there -->
 	<variable name="HadesBarCpuVar">
-		<value condition="!String.IsEmpty(Window(Home).Property(hades.sys.cpu))">$INFO[Window(Home).Property(hades.sys.cpu),,%]$INFO[System.CPUTemperature,$COMMA ,]</value>
-		<value>$INFO[System.CPUTemperature]</value>
+		<value condition="!String.IsEmpty(Window(Home).Property(hades.sys.cpu)) + !String.IsEqual(System.CPUTemperature,$LOCALIZE[10005])">$INFO[Window(Home).Property(hades.sys.cpu),,%]$INFO[System.CPUTemperature,$COMMA ,]</value>
+		<value condition="!String.IsEmpty(Window(Home).Property(hades.sys.cpu))">$INFO[Window(Home).Property(hades.sys.cpu),,%]</value>
+		<value condition="!String.IsEqual(System.CPUTemperature,$LOCALIZE[10005])">$INFO[System.CPUTemperature]</value>
 	</variable>
 	<!-- Hades: what the TV declares in its EDID, on the system page of the player information (hades.tv.*, set by
 	     DeclaresOf() of WinSystemGbmGLESContext once per display change): the HDR formats, the Dolby Vision block, the
