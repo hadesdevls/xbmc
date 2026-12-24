@@ -53,6 +53,11 @@ struct dvbridge_render_notes {
 };
 /* false when there is nothing new since the last call */
 bool dvbridge_render_take_notes(struct dvbridge_renderer *renderer, struct dvbridge_render_notes *notes);
+/* Hades: why the metadata of the frame of the last render could not be sent natively, a fixed text
+ * for the log (dvbridge_prepare_transport()); NULL when they could, or when the render failed for
+ * another reason */
+#define DVBRIDGE_RENDER_REFUSED 1
+const char *dvbridge_render_refused(const struct dvbridge_renderer *renderer);
 
 /* Produces an intermediate PQ RGB image, not a scanout-ready DV frame. */
 bool dvbridge_render_rgb(struct dvbridge_renderer *renderer, const struct pl_frame *source,

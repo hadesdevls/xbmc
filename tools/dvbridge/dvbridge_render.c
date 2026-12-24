@@ -41,6 +41,8 @@ struct dvbridge_renderer {
     struct dvbridge_hdr10_mapping hdr10_mapping;
     struct dvbridge_context *context;
     struct dvbridge_candidate *pending;
+    /* Hades: why the metadata of the last render could not be sent (dvbridge_render_refused()) */
+    const char *refused;
     bool ready;
     bool packed, fragment_quad;
     bool residual_omitted; /* Hades: last prepared FEL picture drawn without its residual */
@@ -427,6 +429,11 @@ bool dvbridge_render_take_notes(struct dvbridge_renderer *r, struct dvbridge_ren
     return true;
 }
 
+const char *dvbridge_render_refused(const struct dvbridge_renderer *r)
+{
+    return r ? r->refused : NULL;
+}
+
 /* Hades: something new of the stream, for dvbridge_render_take_notes(); once each in a stream */
 static bool note(struct dvbridge_renderer *r, unsigned what)
 {
@@ -709,11 +716,16 @@ static bool render_source(struct dvbridge_renderer *r, const struct pl_frame *so
                           pl_tex target, bool flip, bool active_rows, bool *composed)
 {
     *composed = false;
-    r->pending = dvbridge_prepare_transport(r->serializer ? r->serializer : r->context, metadata,
-                                           bytes, pts, geometry,
-                                           r->residual_drawn || r->residual_omitted, true);
-    if (!r->pending)
+    const char *why = NULL;
+    r->pending = dvbridge_prepare_why(r->serializer ? r->serializer : r->context, metadata,
+                                      bytes, pts, geometry,
+                                      r->residual_drawn || r->residual_omitted, true, &why);
+    if (!r->pending) {
+        /* Hades: the frame then goes out converted, where its metadata take that (the log says why
+         * it does not go out as certified source devices send it) */
+        r->source_why = why;
         return false;
+    }
     note_reading(r);
     unsigned margins[4];
     if (!dvbridge_active_area(r->pending, margins))
@@ -807,6 +819,7 @@ static bool render(struct dvbridge_renderer *r, const struct pl_frame *source,
     if (!r)
         return false;
     r->ready = false;
+    r->refused = NULL;
     r->early_mask = false;
     r->residual_omitted = false;
     r->residual_drawn = false;
@@ -872,9 +885,10 @@ static bool render(struct dvbridge_renderer *r, const struct pl_frame *source,
         return false;
     /* The composition is settled: the residual is reconstructed, or deliberately omitted
      * while the decoder resynchronizes the enhancement layer (counted by the caller). */
-    r->pending = dvbridge_prepare_transport(r->serializer ? r->serializer : r->context, metadata,
-                                           bytes, pts, geometry,
-                                           r->residual_drawn || r->residual_omitted, false);
+    r->pending = dvbridge_prepare_why(r->serializer ? r->serializer : r->context, metadata,
+                                      bytes, pts, geometry,
+                                      r->residual_drawn || r->residual_omitted, false,
+                                      &r->refused);
     if (!r->pending)
         return false;
     note_reading(r);
