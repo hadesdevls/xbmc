@@ -8563,7 +8563,7 @@ std::map<unsigned int, unsigned int> CountLevels(const uint8_t* levels, unsigned
   return counts;
 }
 
-// ... in the player information: "L1 L2×3 L5 L254", by level
+// ... in the player information: "L1 L2x3 L5 L254", by level
 std::string DescribeLevels(const std::map<unsigned int, unsigned int>& counts)
 {
   std::string text;
@@ -8575,7 +8575,7 @@ std::string DescribeLevels(const std::map<unsigned int, unsigned int>& counts)
       text += ' ';
     text += "L" + std::to_string(level);
     if (count > 1)
-      text += "\xc3\x97" + std::to_string(count); // ×
+      text += "x" + std::to_string(count);
   }
   return text;
 }
@@ -8631,15 +8631,15 @@ void PublishLevelValues(std::map<std::string, std::string>& info,
     info["hades.dv.l255"] = StringUtils::Format("{} / {}", lv.l255Mode, lv.l255Version);
   if (lv.composer)
   {
-    // Two rows, each value saying its fields: the bits, "BL 10 + EL 10 → 12" (the base layer,
-    // the enhancement layer where its residual is used, and the result); the maps, "Y poly, Cb/Cr
-    // MMR, NLQ" (how each component is mapped, the components mapped alike together, and the NLQ
-    // of the residual)
+    // Two rows, each value saying its fields: the bits, "BL 10 + EL 10" (the base layer, and the
+    // enhancement layer where its residual is used) and those of the result, "12", which the skin
+    // says in words after them ("BL 10 + EL 10, out 12"); the maps, "Y poly, Cb/Cr MMR, NLQ" (how
+    // each component is mapped, the components mapped alike together, and the NLQ of the residual)
     static const char* const kinds[] = {"-", "poly", "MMR", "poly+MMR"};
-    info["hades.dv.composebits"] =
-        lv.nlq ? StringUtils::Format("BL {} + EL {} \xe2\x86\x92 {}", lv.blBits, lv.elBits,
-                                     lv.vdrBits)
-               : StringUtils::Format("BL {} \xe2\x86\x92 {}", lv.blBits, lv.vdrBits);
+    info["hades.dv.composebits"] = lv.nlq
+                                       ? StringUtils::Format("BL {} + EL {}", lv.blBits, lv.elBits)
+                                       : StringUtils::Format("BL {}", lv.blBits);
+    info["hades.dv.composeout"] = std::to_string(lv.vdrBits);
     const unsigned int y = lv.curve[0] & 3, cb = lv.curve[1] & 3, cr = lv.curve[2] & 3;
     std::string maps;
     if (y == cb && cb == cr)
@@ -8842,6 +8842,7 @@ void CWinSystemGbmGLESContext::PublishDVInfo(bool force)
       {"hades.dv.lvused", ""},
       {"hades.dv.lvsent", ""},
       {"hades.dv.composebits", ""},
+      {"hades.dv.composeout", ""},
       {"hades.dv.composemaps", ""},
       {"hades.dv.trims", ""},
       {"hades.dv.origin", ""},
