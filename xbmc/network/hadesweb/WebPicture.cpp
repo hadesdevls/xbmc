@@ -886,7 +886,7 @@ void LetGo()
     g_making = 0;
   }
   if (!g_held && !HADES_SCOPES::IsOpenAfar() && g_watch)
-    g_watch->Stop(false);
+    g_watch->Stop(true); // (Watch() starts it again, and one that still runs does not start)
 }
 
 //! Looks after what a phone that went away would leave on

@@ -467,8 +467,9 @@ void SaveSoon()
           if (const auto settings = Kodi())
             settings->Save();
         });
-  g_save->Stop(false);
-  g_save->Start(1500ms);
+  // (a timer that was told to stop is still running for a moment, and then Start() does nothing)
+  if (!g_save->Restart())
+    g_save->Start(1500ms);
 }
 
 using Puts = std::vector<std::pair<std::shared_ptr<CSetting>, std::string>>;

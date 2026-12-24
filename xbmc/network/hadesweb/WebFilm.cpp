@@ -83,8 +83,9 @@ void SleepTick();
 void Wake()
 {
   g_sleep = {};
+  // (until it has stopped: SetSleep() starts it again, and one that still runs does not start)
   if (g_tick)
-    g_tick->Stop(false);
+    g_tick->Stop(true);
 }
 
 void SetSleep(int minutes)

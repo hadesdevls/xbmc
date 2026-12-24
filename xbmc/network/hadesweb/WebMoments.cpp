@@ -22,12 +22,14 @@
 #include "utils/log.h"
 
 #include <algorithm>
+#include <atomic>
 #include <chrono>
 #include <cstdio>
 #include <ctime>
 #include <fstream>
 #include <iterator>
 #include <memory>
+#include <mutex>
 #include <optional>
 #include <string>
 #include <utility>
@@ -138,9 +140,16 @@ void Save()
   for (const Moment& moment : g_moments)
     moments.push_back(AsJson(moment));
   all["moments"] = std::move(moments);
+  // Two changes in a row are two jobs, that could be carried out at once or in the other order: one writes at a time,
+  // and only the last
+  static std::atomic<uint64_t> last{0};
   CServiceBroker::GetJobManager()->Submit(
-      [name = File(), text = Json(all)]
+      [name = File(), text = Json(all), turn = ++last]
       {
+        static std::mutex writing;
+        const std::lock_guard lock(writing);
+        if (turn != last)
+          return;
         // (whole or not at all)
         const std::string next = name + ".new";
         const int fd = open(next.c_str(), O_WRONLY | O_CREAT | O_TRUNC | O_CLOEXEC | O_NOFOLLOW, 0644);
