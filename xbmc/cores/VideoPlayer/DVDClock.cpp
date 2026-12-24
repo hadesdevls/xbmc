@@ -68,15 +68,24 @@ double CDVDClock::GetClock(bool interpolated /*= true*/)
 
 double CDVDClock::GetClock(double& absolute, bool interpolated /*= true*/)
 {
-  int64_t current = m_videoRefClock->GetTime(interpolated);
+  // Hades: the state of the clock under its lock, as GetClock() changes it (m_systemsection keeps
+  // nothing that changes after the constructor)
+  std::unique_lock lock(m_critSection);
 
-  std::unique_lock lock(m_systemsection);
+  int64_t current = m_videoRefClock->GetTime(interpolated);
   absolute = SystemToAbsolute(current);
 
   m_systemAdjust += m_speedAdjust * (current - m_lastSystemTime);
   m_lastSystemTime = current;
 
   return SystemToPlaying(current);
+}
+
+void CDVDClock::Reset()
+{
+  // (Hades: read and cleared under this lock, SystemToPlaying())
+  std::unique_lock lock(m_critSection);
+  m_bReset = true;
 }
 
 void CDVDClock::SetVsyncAdjust(double adjustment)
@@ -240,7 +249,11 @@ int CDVDClock::UpdateFramerate(double fps, double* interval /*= NULL*/)
   if(fps == 0.0)
     return -1;
 
-  m_frameTime = 1/fps * DVD_TIME_BASE;
+  {
+    // (Hades: read by ErrorAdjust() under this lock)
+    std::unique_lock lock(m_critSection);
+    m_frameTime = 1 / fps * DVD_TIME_BASE;
+  }
 
   //check if the videoreferenceclock is running, will return -1 if not
   double rate = m_videoRefClock->GetRefreshRate(interval);
