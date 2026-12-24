@@ -1322,3 +1322,9 @@ msgstr ""
 msgctxt "#31702"
 msgid "Where the graphics card needs most of the time of a frame to prepare a Dolby Vision picture (an integrated one with 4K Blu-ray video), the next frame is prepared while the last one waits to be shown, so that a frame that takes a little longer is still shown in time. The menus over such a video react one frame later. It is done only where it is needed. Turn it off if native Dolby Vision video stutters or shows a broken picture with it. Applies from the next video."
 msgstr ""
+
+#: xbmc/windowing/gbm/WinSystemGbm.cpp
+#. Notification: another monitor was chosen in the settings, which takes effect when Kodi is started again
+msgctxt "#31703"
+msgid "The display changes when Kodi is started again."
+msgstr ""
