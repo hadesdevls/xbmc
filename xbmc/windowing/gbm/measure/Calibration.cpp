@@ -183,13 +183,103 @@ CCalibration::Raw CCalibration::ReadWell()
   return {sum.at / n, sum.xyz * (1.0 / n)};
 }
 
+CCalibration::Raw CCalibration::ReadSure()
+{
+  Raw last = Read();
+  for (int again = 0; again < 3; ++again)
+  {
+    const Raw one = Read();
+    const double sd = m_result.facts.noise.Of(one.xyz[1]);
+    const bool same = DeltaItp(last.xyz, one.xyz) < 1.0 + 4.0 * DeltaItp(one.xyz, one.xyz + Vec{sd, sd, sd});
+    last = one;
+    if (same)
+      break;
+  }
+  return last;
+}
+
+std::vector<size_t> CCalibration::ReadDoubtful(const std::vector<Patch>& patches,
+                                               std::vector<Raw>& read,
+                                               const std::vector<double>& away,
+                                               double least)
+{
+  // It may be what the display does. It may also be somebody who walked by, a lamp that was turned
+  // on for a moment, or a colour that got to the screen late: one of those in thirty, in HDR, and
+  // what comes out is twice as far off. When many are far, it is the display
+  std::vector<double> judged;
+  std::ranges::copy_if(away, std::back_inserter(judged), [](double one) { return one >= 0.0; });
+  if (judged.size() < 4)
+    return {};
+  const auto middle = judged.begin() + static_cast<std::ptrdiff_t>(judged.size() / 2);
+  std::ranges::nth_element(judged, middle);
+  const double most = std::max(least, 3.0 * *middle);
+  std::vector<size_t> which;
+  for (size_t i = 0; i < away.size(); ++i)
+    if (away[i] > most)
+      which.push_back(i);
+  if (which.size() > judged.size() / 3 + 2)
+    return {};
+
+  // each one until what it says was said before
+  std::vector<std::pair<size_t, std::vector<Raw>>> asked;
+  for (const size_t i : which)
+    asked.push_back({i, {read[i]}});
+  for (int round = 0; round < 4 && !asked.empty(); ++round)
+  {
+    std::vector<Patch> again;
+    for (const auto& [i, said] : asked)
+      again.push_back(patches[i]);
+    const std::vector<Raw> now = Measure(again, [](int) {});
+    const double when = m_references.back().at;
+    for (size_t k = 0; k < asked.size(); ++k)
+    {
+      auto& [i, said] = asked[k];
+      const Vec has = Straight(now[k], when);
+      const double sd = m_result.facts.noise.Of(has[1]);
+      const double same = 1.0 + 4.0 * DeltaItp(has, has + Vec{sd, sd, sd});
+      const auto before = std::ranges::find_if(
+          said, [&](const Raw& one) { return DeltaItp(Straight(one, when), has) < same; });
+      read[i] = before == said.end() ? now[k] : *before;
+      if (before == said.end())
+        said.push_back(now[k]);
+      else
+        said.clear();
+    }
+    std::erase_if(asked, [](const auto& one) { return one.second.empty(); });
+  }
+  return which;
+}
+
+std::vector<double> CCalibration::FromBeside(const std::vector<Patch>& patches,
+                                             const std::vector<Raw>& read) const
+{
+  const double now = m_references.back().at;
+  std::vector<double> away(read.size(), -1.0);
+  Vec before{}, here = Even(Straight(read[0], now));
+  double from = 0.0;
+  for (size_t i = 0; i + 1 < read.size(); ++i)
+  {
+    const Vec after = Even(Straight(read[i + 1], now));
+    const double at = patches[i].signal[1], to = patches[i + 1].signal[1];
+    const Vec want = before + (after - before) * ((at - from) / (to - from));
+    // (in the size of a step of BT.2124)
+    away[i] = 720.0 * std::max({std::abs(here[0] - want[0]), std::abs(here[1] - want[1]),
+                                std::abs(here[2] - want[2])});
+    before = here;
+    here = after;
+    from = at;
+  }
+  return away;
+}
+
 void CCalibration::ReadReference(bool first)
 {
   Show(Of(Grey(0.75 * m_deviceTop), With::NOTHING));
   Settled();
+  bool twice = false;
   for (int again = 0;; ++again)
   {
-    const Raw raw = Read();
+    const Raw raw = first ? ReadSure() : Read();
     const Vec light = m_unmix * (raw.xyz - m_result.facts.black);
     if (!(light[0] > 0.0) || !(light[1] > 0.0) || !(light[2] > 0.0))
       throw Stop{Why::MOVED, {}};
@@ -204,6 +294,15 @@ void CCalibration::ReadReference(bool first)
     for (size_t c = 0; c < 3; ++c)
       same = same && std::abs(share[c] / m_references.back().light[c] - 1.0) < 0.12 &&
              share[c] > 0.6 && share[c] < 1.6;
+    // (all that is read between this one and the last is put right with it)
+    const Vec& last = m_references.back().light;
+    const double by = std::max({std::abs(share[0] / last[0] - 1.0), std::abs(share[1] / last[1] - 1.0),
+                                std::abs(share[2] / last[2] - 1.0)});
+    if (same && !twice && by > 0.02 + 4.0 * m_result.facts.noise.share)
+    {
+      twice = true;
+      continue;
+    }
     if (same)
     {
       for (const double one : share)
@@ -352,7 +451,7 @@ void CCalibration::Prepare(bool all)
         break;
       Show(Of(Grey(signal), With::NOTHING));
       Settled();
-      const Vec now = Read().xyz;
+      const Vec now = ReadSure().xyz;
       Dark();
       if (now[1] > 0.985 * white[1])
       {
@@ -373,7 +472,7 @@ void CCalibration::Prepare(bool all)
     signal[c] = m_deviceTop;
     Show(Of(signal, With::NOTHING));
     Settled();
-    primary[c] = Read().xyz - facts.black;
+    primary[c] = ReadSure().xyz - facts.black;
     Dark();
     Say(Stage::CHECK, 4 + static_cast<int>(c), 6 + (all ? 1 : 0));
   }
@@ -430,7 +529,7 @@ void CCalibration::SetNative()
     one[c] = m_deviceTop;
     Show(Of(Device(one), With::NOTHING));
     Settled();
-    const Xy at = XyOf(Read().xyz - facts.black);
+    const Xy at = XyOf(ReadSure().xyz - facts.black);
     Dark();
     away = std::max(away, std::hypot(at.x - primary[c].x, at.y - primary[c].y));
   }
@@ -601,6 +700,7 @@ void CCalibration::MakeGreys()
   for (const double level : levels)
     patches.push_back(Of(Grey(level * m_deviceTop), With::NOTHING));
   std::vector<Raw> read = Measure(patches, progress);
+  ReadDoubtful(patches, read, FromBeside(patches, read), 8.0);
   for (size_t i = 1; i < read.size(); ++i)
     if (read[i].xyz[1] < 0.9 * read[i - 1].xyz[1] - 5.0 * facts.noise.Of(read[i].xyz[1]))
       throw Stop{Why::ODD, {}};
@@ -634,6 +734,14 @@ void CCalibration::MakeGreys()
     for (const GreyLevel& level : m_levels)
       patches.push_back(Of(Grey(level.share * top), With::GREYS));
     read = Measure(patches, progress);
+    {
+      const CTarget target = Target(m_result.white);
+      std::vector<double> away;
+      for (size_t i = 0; i < read.size(); ++i)
+        away.push_back(DeltaItp(Straight(read[i], m_references.back().at),
+                                target.Xyz(Grey(m_levels[i].share * target.Top()))));
+      ReadDoubtful(patches, read, away, 3.0);
+    }
     for (size_t i = 0; i < m_levels.size(); ++i)
       m_levels[i].tries.emplace_back(m_levels[i].device, read[i]);
     const GreyLevel& most = m_levels.back();
@@ -705,24 +813,55 @@ void CCalibration::MakeColours()
   int before = 0;
   const auto progress = [this, &before](int done)
   { Say(Stage::COLOURS, before + done, m_wanted.colours); };
-  std::vector<Sample> samples{{{}, facts.black}};
+  std::vector<Sample> greys{{{}, facts.black}};
   // (all of it as the display was when the table of greys that is over it was made)
   const double when = m_references.back().at;
   for (const GreyLevel& level : m_levels)
-    samples.push_back({Grey(level.share * top), Straight(level.read, when)});
-  const auto learn = [&](const std::vector<Vec>& at)
+    greys.push_back({Grey(level.share * top), Straight(level.read, when)});
+  std::vector<Vec> asked;
+  std::vector<Patch> patches;
+  std::vector<Raw> read;
+  size_t known = 0; // (these were looked at already)
+  const auto learn = [&](const std::vector<Vec>& at, CDisplayModel& model)
   {
-    std::vector<Patch> patches;
+    std::vector<Patch> more;
     for (const Vec& one : at)
-      patches.push_back(Of(Device(one), With::GREYS));
-    const std::vector<Raw> read = Measure(patches, progress);
-    for (size_t i = 0; i < at.size(); ++i)
-      samples.push_back({at[i], Straight(read[i], when)});
+      more.push_back(Of(Device(one), With::GREYS));
+    const std::vector<Raw> got = Measure(more, progress);
     before += static_cast<int>(at.size());
+    asked.insert(asked.end(), at.begin(), at.end());
+    patches.insert(patches.end(), more.begin(), more.end());
+    read.insert(read.end(), got.begin(), got.end());
+    const auto fit = [&]
+    {
+      std::vector<Sample> samples = greys;
+      for (size_t i = 0; i < asked.size(); ++i)
+        samples.push_back({asked[i], Straight(read[i], when)});
+      return model.Fit(samples, facts.noise, top);
+    };
+    // (one that is far from what the others say pulls them too: when it is put right, another may be seen)
+    std::vector<bool> sure(read.size(), false);
+    for (size_t i = 0; i < known; ++i)
+      sure[i] = true;
+    known = read.size();
+    for (int round = 0; round < 4; ++round)
+    {
+      if (!fit())
+        return false;
+      std::vector<double> away(read.size(), -1.0);
+      for (size_t i = 0; i < read.size(); ++i)
+        if (!sure[i])
+          away[i] = model.Apart()[greys.size() + i];
+      const std::vector<size_t> twice = ReadDoubtful(patches, read, away, 4.0);
+      if (twice.empty())
+        return true;
+      for (const size_t i : twice)
+        sure[i] = true;
+    }
+    return fit();
   };
-  learn(native);
   CDisplayModel model;
-  if (!model.Fit(samples, facts.noise, top))
+  if (!learn(native, model))
     throw Stop{Why::ODD, {}};
 
   // and of its own results: it is asked for colours, and learns from what they come out as
@@ -741,9 +880,8 @@ void CCalibration::MakeColours()
         signal[c] = std::min((grey + 0.7 * (at[c] - grey)) * most, 1.0) * top;
       native.push_back(model.SignalFor(target.Xyz(signal)));
     }
-    learn(native);
     CDisplayModel better;
-    if (better.Fit(samples, facts.noise, top))
+    if (learn(native, better))
       model = std::move(better);
   }
   m_result.guess = model.Guess();
@@ -878,8 +1016,35 @@ void CCalibration::Prove(bool look)
   for (const Vec& signal : signals)
     for (const With way : ways)
       patches.push_back(Of(signal, way));
-  const std::vector<Raw> read =
-      Measure(patches, [this, of](int done) { Say(Stage::PROOF, done, of); });
+  std::vector<Raw> read = Measure(patches, [this, of](int done) { Say(Stage::PROOF, done, of); });
+  {
+    // what the display does by itself: its greys by the ones beside them, and with those, its colours
+    std::vector<Patch> plain;
+    std::vector<Raw> had;
+    for (size_t i = 0; i < greys; ++i)
+    {
+      plain.push_back(patches[i * ways.size()]);
+      had.push_back(read[i * ways.size()]);
+    }
+    for (const size_t i : ReadDoubtful(plain, had, FromBeside(plain, had), 8.0))
+      read[i * ways.size()] = had[i];
+    LearnResponse(plain, had);
+    // and with each of the two corrections, by what is wanted
+    for (size_t way = 0; way < ways.size(); ++way)
+    {
+      std::vector<double> away(read.size(), -1.0);
+      for (size_t i = way; i < read.size(); i += ways.size())
+      {
+        const Vec& signal = signals[i / ways.size()];
+        Vec light{};
+        for (size_t c = 0; c < 3; ++c)
+          light[c] = PqLight(m_response[c](signal[c]) + PqSignal(0.0)) / facts.white;
+        const Vec want = way ? with.Xyz(signal) : m_mix * light + facts.black;
+        away[i] = DeltaItp(Straight(read[i], m_references.back().at), want);
+      }
+      ReadDoubtful(patches, read, away, 4.0);
+    }
+  }
   const double now = m_references.back().at;
   std::array<std::vector<double>, 3> away, grey, known;
   for (size_t i = 0; i < read.size(); ++i)

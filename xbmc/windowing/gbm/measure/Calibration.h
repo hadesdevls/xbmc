@@ -231,10 +231,21 @@ private:
   void Dark();
   Raw Read();
   Raw ReadWell(); //!< more than once where one is not enough
+  Raw ReadSure(); //!< until two in a row say the same: what a lot hangs from
   void ReadReference(bool first);
   Vec At(double when) const; //!< the light of each primary then
   Vec Straight(const Raw& raw, double to) const; //!< as it would have been then
   std::vector<Raw> Measure(const std::vector<Patch>& patches, const std::function<void(int)>& done);
+  //! \brief Read again what is far from what was to be expected, and keep what is said then if it is another thing
+  //! \param away how far each one is; below 0, one that is not to be looked at
+  //! \param least what is never far
+  //! \return the ones that were read again
+  std::vector<size_t> ReadDoubtful(const std::vector<Patch>& patches,
+                                   std::vector<Raw>& read,
+                                   const std::vector<double>& away,
+                                   double least);
+  //! \brief How far each grey is from what the ones beside it say
+  std::vector<double> FromBeside(const std::vector<Patch>& patches, const std::vector<Raw>& read) const;
   double Settle(const Vec& from, const Vec& to);
   void Settled();
 

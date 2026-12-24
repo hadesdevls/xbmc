@@ -11,6 +11,7 @@
 #include <algorithm>
 #include <cmath>
 #include <limits>
+#include <numeric>
 #include <optional>
 #include <utility>
 
@@ -406,10 +407,10 @@ double CDisplayModel::Learn(const std::vector<Sample>& samples, const Noise& noi
       guess[i][k] = x[i] / inverse;
     }
   }
-  double sum = 0.0;
+  m_apart.clear();
   for (const Vec& g : guess)
-    sum += 720.0 * std::sqrt(Dot(g, g));
-  return sum / static_cast<double>(n);
+    m_apart.push_back(720.0 * std::sqrt(Dot(g, g)));
+  return std::accumulate(m_apart.begin(), m_apart.end(), 0.0) / static_cast<double>(n);
 }
 
 bool CDisplayModel::Fit(const std::vector<Sample>& samples, const Noise& noise, double top)

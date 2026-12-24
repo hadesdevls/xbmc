@@ -108,6 +108,9 @@ public:
   //! How far each reading is from what the others say, on average (BT.2124)
   double Guess() const { return m_guess; }
 
+  //! ... and each of them, in their order
+  const std::vector<double>& Apart() const { return m_apart; }
+
 private:
   struct Base
   {
@@ -133,6 +136,7 @@ private:
   double m_length{1.0};
   std::vector<Vec> m_at;
   std::vector<Vec> m_weight;
+  std::vector<double> m_apart;
   double m_guess{0.0};
 };
 
