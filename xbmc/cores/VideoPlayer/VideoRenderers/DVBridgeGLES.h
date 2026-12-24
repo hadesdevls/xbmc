@@ -358,11 +358,14 @@ public:
   //! Hades: inPlacePeak, the GUI white of that composite in units of 10000 cd/m2 where the packer is to
   //! composite the GUI itself from the texture, with the arithmetic of Kodi's composite into PQ
   //! (dvbridge_render_set_gui_in_place()); 0: the caller composites it (CompositeGui()), as before.
+  //! Hades: inPlaceGamma, the tone curve of that composite (CGuiCompositeShaderGLES::GetGamma(): a pure
+  //! power, or 0 for the sRGB EOTF), which the packer draws the same way.
   void SetDrawnOver(unsigned int guiTexture,
                     int width,
                     int height,
                     uint64_t composite = 0,
-                    float inPlacePeak = 0.0f);
+                    float inPlacePeak = 0.0f,
+                    float inPlaceGamma = 0.0f);
   //! Hades: the packer composites the GUI over the prepared frame itself (SetDrawnOver()): nothing is
   //! to be drawn into the PQ picture for it. False once the picture is made whole (CompletePicture()).
   bool GuiInPlace() const;

@@ -716,9 +716,10 @@ void dvbridge_render_set_drawn(struct dvbridge_renderer *renderer, unsigned gui,
  * composite its GUI over the picture of dvbridge_render_texture() (dvbridge_render_complete() draws the
  * picture whole and gives the composite back: false after that); its level 5 block is then made with
  * every edge that has bars (DVBRIDGE_COVER_MEASURE cannot measure it). can: the packer has the program,
- * and no frame packed so failed. */
+ * and no frame packed so failed. Hades: gamma, the tone curve of that composite (the exponent of a pure
+ * power, or 0 for the sRGB EOTF of IEC 61966-2-1); another value is not composited in place. */
 #define DVBRIDGE_RENDER_GUI_IN_PLACE 1
-void dvbridge_render_set_gui_in_place(struct dvbridge_renderer *renderer, float peak);
+void dvbridge_render_set_gui_in_place(struct dvbridge_renderer *renderer, float peak, float gamma);
 bool dvbridge_render_gui_in_place(const struct dvbridge_renderer *renderer);
 bool dvbridge_render_can_gui_in_place(const struct dvbridge_renderer *renderer);
 /* Hades: the tile mask of what is drawn over the prepared frame (dvbridge_source_tiles_request(),
