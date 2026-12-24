@@ -9,6 +9,9 @@ set(SOURCES TestAEBackCentre.cpp
             TestAEPeqProcessor.cpp
             TestAEPeqStore.cpp
             TestAEPeqText.cpp
+            TestAERoomDesign.cpp
+            TestAERoomFile.cpp
+            TestAERoomProcessor.cpp
             TestAESoftClamp.cpp
             TestAEStreamParser.cpp
             TestDTSFirstFrame.cpp

@@ -20,6 +20,10 @@ set(SOURCES AEResampleFactory.cpp
             Utils/AEPeqImport.cpp
             Utils/AEPeqProcessor.cpp
             Utils/AEPeqStore.cpp
+            Utils/AERoomConvolver.cpp
+            Utils/AERoomDesign.cpp
+            Utils/AERoomFile.cpp
+            Utils/AERoomProcessor.cpp
             Utils/AEStreamInfo.cpp
             Utils/AEUtil.cpp
             Utils/PackerMAT.cpp)
@@ -71,6 +75,10 @@ set(HEADERS AEResampleFactory.h
             Utils/AEPeqStore.h
             Utils/AEPeqText.h
             Utils/AERingBuffer.h
+            Utils/AERoomConvolver.h
+            Utils/AERoomDesign.h
+            Utils/AERoomFile.h
+            Utils/AERoomProcessor.h
             Utils/AEStreamData.h
             Utils/AEStreamInfo.h
             Utils/AEUtil.h
