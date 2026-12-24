@@ -794,6 +794,9 @@ void CGUIDialogHadesScopes::Numbers()
   say("hades.scopes.average.screen", hasScreen, s.output, screenAverage);
   const bool both = hasFilm && hasScreen;
   Set("hades.scopes.both", both ? "yes" : "");
+  // (their headings, only over a figure)
+  Set("hades.scopes.figures",
+      (hasFilm && filmPeak >= 0.0) || (hasScreen && screenPeak >= 0.0) ? "yes" : "");
   // (each has its unit where they are not the same)
   Set("hades.scopes.unit.film", hasFilm && (!hasScreen || film.Hdr() != s.output.Hdr()) ? UnitOf(film) : "");
   Set("hades.scopes.unit.screen", hasScreen ? UnitOf(s.output) : "");
@@ -1281,9 +1284,15 @@ void CGUIDialogHadesScopes::DoProcess(unsigned int currentTime, CDirtyRegionList
 
 // ---- drawn
 
-//! The film above, the screen below, and where each light goes between them
+//! The film above, the screen below, and where each light goes between them; or the only one there is
 void CGUIDialogHadesScopes::DrawLight(const CRect& where, uint32_t alpha)
 {
+  if (!BothLights())
+  {
+    m_film.Draw(where, Faded(FILM, alpha));
+    m_display.Draw(where, Faded(SCREEN, alpha));
+    return;
+  }
   const float up = where.Height() * static_cast<float>(LIGHT_SIDE), pixel = where.Height() / 200.0f;
   const CRect film(where.x1, where.y1, where.x2, where.y1 + up), screen(where.x1, where.y2 - up, where.x2, where.y2);
   const CRect between(where.x1, film.y2 + pixel, where.x2, screen.y1 - pixel);
@@ -1318,7 +1327,8 @@ void CGUIDialogHadesScopes::DrawTicks(const CRect& where, bool across, uint32_t 
   {
     const float x = std::round(where.x1 + placeOf(reaches) * where.Width());
     const float dash = 4.0f * line;
-    for (float y = where.y2 - where.Height() * static_cast<float>(LIGHT_SIDE); y < where.y2; y += 2.2f * dash)
+    const float tall = where.Height() * (BothLights() ? static_cast<float>(LIGHT_SIDE) : 1.0f);
+    for (float y = where.y2 - tall; y < where.y2; y += 2.2f * dash)
       CGUITexture::DrawQuad(CRect(x, y, x + 1.5f * line, std::min(y + dash, where.y2)), Faded(WARM, alpha));
   }
   else

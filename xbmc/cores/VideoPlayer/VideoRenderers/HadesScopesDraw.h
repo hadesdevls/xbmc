@@ -280,6 +280,21 @@ inline void DrawShape(Mask& mask, const Shape& shape, bool up, double foot = 1.0
 //! How much of the graph's height each of the two lights has: the rest is for the lines between them
 constexpr double LIGHT_SIDE = 0.375;
 
+//! The rows of a graph of height rows that each light has, and those between the two. A light that is alone (that of the
+//! film, where the display maps it; that of the screen, where the film is it) stands on the foot and has them all
+struct LightRows
+{
+  int side = 0;
+  int between = 0;
+};
+inline LightRows RowsOfLight(int height, bool both)
+{
+  if (!both)
+    return {std::max(1, height), 0};
+  const int side = std::clamp(static_cast<int>(std::lround(height * LIGHT_SIDE)), 1, std::max(1, (height - 1) / 2));
+  return {side, std::max(1, height - 2 * side)};
+}
+
 struct Line
 {
   double from = 0.0; //!< of the scale, in the film

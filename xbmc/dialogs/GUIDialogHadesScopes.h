@@ -151,6 +151,7 @@ private:
   void Numbers();
   std::string Sentence() const;
 
+  bool BothLights() const { return m_film.texture && m_display.texture; }
   void DrawLight(const CRect& where, uint32_t alpha);
   void DrawTicks(const CRect& where, bool across, uint32_t alpha);
   void DrawBar(const CRect& where, uint32_t colour, bool roundFirst = true, bool roundLast = true);

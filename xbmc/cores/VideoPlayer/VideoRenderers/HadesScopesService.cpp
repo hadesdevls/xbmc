@@ -429,26 +429,27 @@ private:
     {
       if (const auto [w, h] = want.Of(Graph::LIGHT); w > 0 && h > 0)
       {
-        const int up = std::max(1, static_cast<int>(std::lround(h * LIGHT_SIDE))), gap = std::max(1, h - 2 * up);
+        const LightRows rows = RowsOfLight(h, in != nullptr);
         if (in)
         {
-          made->film.Reset(w, up);
+          made->film.Reset(w, rows.side);
           DrawShape(made->film, ShapeOf(in, c.input, s.scale, w), true, 0.8);
-          made->moved.Reset(w, gap);
+          made->moved.Reset(w, rows.between);
           made->stay.Reset(w, 1);
           DrawLines(made->moved, made->stay, s.lines, want.wide);
         }
         else if (s.displayMaps && !s.lowLatency)
         {
           // what goes to a display that maps it is the film
-          made->film.Reset(w, up);
+          made->film.Reset(w, rows.side);
           DrawShape(made->film, ShapeOf(out, c.output, s.scale, w), true, 0.8);
         }
         if (in || !s.displayMaps || s.lowLatency)
         {
-          made->display.Reset(w, up);
+          made->display.Reset(w, rows.side);
           const double reach = ReachOf(c.output, c.limitNits, s.scale);
-          DrawShape(made->display, ShapeOf(out, c.output, s.scale, w), false, 1.0, reach > 0.0 ? s.scale.Of(c.output, reach) : 1.0);
+          DrawShape(made->display, ShapeOf(out, c.output, s.scale, w), !in, 1.0,
+                    reach > 0.0 ? s.scale.Of(c.output, reach) : 1.0);
         }
       }
       made->mode = want.mode;

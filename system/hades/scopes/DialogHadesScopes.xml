@@ -142,6 +142,7 @@
 					<orientation>horizontal</orientation>
 					<itemgap>14</itemgap>
 					<control type="label">
+						<visible>!String.IsEmpty(Window.Property(hades.scopes.figures))</visible>
 						<height>26</height>
 						<width min="1" max="300">auto</width>
 						<font>HadesScopeLabel</font>
@@ -223,6 +224,7 @@
 					<orientation>horizontal</orientation>
 					<itemgap>14</itemgap>
 					<control type="label">
+						<visible>!String.IsEmpty(Window.Property(hades.scopes.figures))</visible>
 						<height>26</height>
 						<width min="1" max="300">auto</width>
 						<font>HadesScopeLabel</font>
