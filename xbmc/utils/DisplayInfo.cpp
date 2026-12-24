@@ -36,8 +36,8 @@ namespace
 // - Version 2 with interface 2 or 3 advertises the Standard mode; 2160p60 is always there.
 // - A 12-byte version 1 block with the low-latency field 1 advertises the Standard mode with the
 //   same Dolby vendor InfoFrame (0 there, the 15-byte form and version 0 mean the HDMI 1.4b
-//   vendor InfoFrame), taken with display management 4 or later only: the metadata sent is the
-//   one of that version, and nothing reports whether an older display reads it.
+//   vendor InfoFrame), of any display management version (Hades: a display of 2 or 3 is sent the
+//   content mapping v2.9 part of the metadata, which it reads: dvbridge_set_display_management()).
 DolbyVideoBlock ScanDolbyVideo(const std::vector<uint8_t>& edid)
 {
   static constexpr uint8_t magic[8] = {0, 255, 255, 255, 255, 255, 255, 0};
@@ -107,7 +107,7 @@ DolbyVideoBlock ScanDolbyVideo(const std::vector<uint8_t>& edid)
         }
         else if (result.version == 1 && len == 11)
         {
-          result.standard = (data[7] & 3) == 1 && result.dmVersion >= 4;
+          result.standard = (data[7] & 3) == 1;
           result.at2160p60 = (data[4] & 2) != 0;
           // The low-latency field (p[3], bits 1 and 0) at 1: low latency next to the Standard mode
           // (libdisplay-info reads bit 0 alone; with 3, neither this rule nor the Standard one
@@ -334,7 +334,7 @@ void CDisplayInfo::LogInfo() const
               m_dolbyVideo.dmVersion ? std::to_string(m_dolbyVideo.dmVersion) + ".x" : "-",
               m_dolbyVideo.standard
                   ? (m_dolbyVideo.at2160p60 ? "standard" : "standard, 2160p up to 30 Hz")
-              : SupportsLegacyDolbyVisionOnly() ? "older version, not supported"
+              : SupportsLegacyDolbyVisionOnly() ? "older signalling (HDMI 1.4b), not sent"
                                                 : "without the standard mode");
   else if (m_dolbyVision)
     CLog::Log(LOGINFO, "[display-info] dolby vision: not taken (an invalid EDID block, or several "
