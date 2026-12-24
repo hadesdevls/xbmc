@@ -108,6 +108,10 @@ struct dvbridge_measured_l1 {
      * (dvbridge_scene_map.h). */
     unsigned ahead_n;
     unsigned ahead_max_pq[DVBRIDGE_MEASURED_AHEAD_MAX];
+    /* Hades: a cut was found among the pictures measured after it: its scene ends within them (a flash or a flicker
+     * of a few pictures, or a shot as short). Not in the metadata: for a dynamic target that does not take the
+     * average of such a scene (dvbridge_scene_map.h). */
+    bool ahead_cut;
 };
 
 struct dvbridge_measured;
