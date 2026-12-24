@@ -3399,6 +3399,32 @@
         <default>true</default>
         <control type="toggle" />
       </setting>
+      <setting id="videoscreen.hadesdvstepdown" type="boolean" label="39962" help="39963">
+        <requirement>
+          <and>
+            <condition>HAVE_GBM</condition>
+            <condition>HAS_GLES</condition>
+          </and>
+        </requirement>
+        <level>2</level>
+        <default>true</default>
+        <control type="toggle" />
+      </setting>
+      <setting id="videoscreen.hadesdvstep" type="string">
+        <requirement>
+          <and>
+            <condition>HAVE_GBM</condition>
+            <condition>HAS_GLES</condition>
+          </and>
+        </requirement>
+        <visible>false</visible>
+        <level>1</level>
+        <default></default>
+        <constraints>
+          <allowempty>true</allowempty>
+        </constraints>
+        <control type="edit" format="string" />
+      </setting>
       <setting id="videoscreen.hadesdvpath" type="string">
         <requirement>
           <and>

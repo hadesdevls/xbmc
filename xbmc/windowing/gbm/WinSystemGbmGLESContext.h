@@ -23,6 +23,7 @@
 #include "cores/VideoPlayer/Interface/TimingConstants.h"
 #include "DVAhead.h"
 #include "DVPathChoice.h"
+#include "DVStepDown.h"
 #include "cores/VideoPlayer/VideoRenderers/DVBridgeGLES.h"
 #include "drm/DVBridgeState.h"
 #include "utils/DVBridgeDiagnosticState.h"
@@ -132,8 +133,13 @@ public:
       m_dvStats.flushes++;
   }
   //! Queued pictures were discarded (every seek, stream change and decoder reset); counted in
-  //! the DV statistics. Called from the video player thread.
-  void DVBridgeDiscarded() { m_dvDiscards.fetch_add(1, std::memory_order_relaxed); }
+  //! the DV statistics, and the fidelity step-down leaves out the frames around it. Called from the
+  //! video player thread.
+  void DVBridgeDiscarded()
+  {
+    m_dvDiscards.fetch_add(1, std::memory_order_relaxed);
+    m_dvStepSeeks.fetch_add(1, std::memory_order_relaxed);
+  }
   bool SetVideoOutput(const VideoPicture* picture) override;
   bool DestroyWindowSystem() override;
   //! A frame that is presented a frame ahead (see CDVAhead) is on the screen one refresh period
@@ -303,6 +309,7 @@ private:
     bool measured = false;
     bool asked = false; //!< ... and was asked for drawn directly
     bool direct = false; //!< ... and was drawn directly
+    bool comparing = false; //!< ... while the two ways of drawing its load were being compared
     bool layered = false; //!< the frame had an enhancement layer
     uint64_t load = 0; //!< see CDVFrameLoad
     bool playing = false; //!< its picture did not stand still, with or without GUI elements
@@ -343,19 +350,53 @@ private:
   //! A frame could not be presented a frame ahead, and was or will be presented the other way
   void DVAheadFailed(const char* what, bool forGood = false);
   //! Hades: the fidelity step-down level of the next native Dolby Vision frame (see
-  //! dvbridge_render_set_step()): the one that advancedsettings.xml forces (video/dvstepdown),
-  //! else the one that Kodi chooses, which is the faithful picture (0) for now
-  int DVStepLevel();
+  //! dvbridge_render_set_step()), of that kind of stream and that format (see CDVFrameLoad; 0: not
+  //! known), with those levels that change anything for it: the one that advancedsettings.xml
+  //! forces (video/dvstepdown), else the one that Kodi chooses for the format where the GPU cannot
+  //! keep up with it (CDVStepDown), unless the setting keeps the faithful picture (0)
+  int DVStepLevel(bool layered, uint64_t format, unsigned int ladder);
   int m_dvStepLevel = 0; //!< of the last frame that was prepared
   int m_dvStepForced = -1; //!< the settings, read for ...
+  bool m_dvStepAuto = true; //!< (videoscreen.hadesdvstepdown) ...
   bool m_dvStepRead = false; //!< ... this native output
   bool m_dvStepLogged = false; //!< a forced level was told in the log
+  bool m_dvStepOffLogged = false; //!< ... and that the setting keeps the faithful picture
+  //! The levels that Kodi chooses, for frames without (0) and with (1) an enhancement layer. Kept
+  //! across videos, as the ways of drawing.
+  std::array<CDVStepDown, 2> m_dvStep{};
+  //! Seeks, changes of stream and decoder resets (DVBridgeDiscarded()), and how many were seen
+  std::atomic<unsigned int> m_dvStepSeeks{0};
+  unsigned int m_dvStepSeeksSeen = 0;
+  //! A frame, as CDVStepDown is told of its presentation
+  struct DVStepFrame
+  {
+    bool valid = false;
+    bool layered = false;
+    uint64_t format = 0; //!< its load, as it turned out to be
+    int level = 0;
+    bool measured = false; //!< without GUI elements, its picture not standing still
+  };
+  DVStepFrame m_dvStepFrame; //!< the frame prepared this pass
+  DVStepFrame m_dvStepFlipFrame; //!< the last one presented a frame ahead, whose flip is to come
+  //! How frames are presented, as CDVStepDown takes it
+  CDVStepDown::Pace DVStepPace() const;
+  //! A frame was presented, and whether it came with its refresh is known
+  void DVStepPresented(const DVStepFrame& frame, bool late, CDVStepDown::Pace pace);
+  //! Log a change of level and why, and keep what is known
+  void DVStepReport(const CDVStepDown::Step& step, bool layered, uint64_t format);
+  //! Keep what has been found of the levels for later sessions
+  void DVStepRemember();
   //! How the last frame without GUI elements of this native output was drawn: directly (1),
   //! composed (0), none yet (-1). For the player information, which is a GUI element itself:
   //! the frames with GUI elements are always composed
   int m_dvPlainDirect = -1;
-  void DVGpuTimerTag(
-      bool measured, bool asked, bool direct, bool layered, uint64_t load, bool playing);
+  void DVGpuTimerTag(bool measured,
+                     bool asked,
+                     bool direct,
+                     bool layered,
+                     uint64_t load,
+                     bool playing,
+                     bool comparing);
   //! A frame was drawn whose GPU time is not known (see CDVPathChoice::Untimed())
   void DVPathUntimed(bool measured, bool layered, uint64_t load);
   //! Log what a measurement decided for the frames of a load, if anything
