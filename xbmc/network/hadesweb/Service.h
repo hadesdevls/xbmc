@@ -80,7 +80,12 @@ public:
   bool Start(const Porter& porter, const std::string& phones);
   void Stop();
   bool Running() const { return m_thread.joinable(); }
-  //! Without waiting for Porter::after: somebody at the TV wants a phone in
+  /*!
+   * \brief Somebody at the TV wants a phone in, or out: without waiting for Porter::after
+   *
+   * IApplication::AtTheDoor() is called with the door open too, once what comes with it is saved: a Kodi that stood still
+   * for a few seconds had the porter go to somebody else, who has the phones as they were.
+   */
   void Come();
 
   //! Something for the channel to do, on its thread and in the order that it comes; from any thread
@@ -128,6 +133,7 @@ private:
   int64_t m_lookedAt{0}; //!< when Look() was called last
   bool m_stuck{false};
   int64_t m_doorAt{0}; //!< when the socket is made, while there is none
+  bool m_came{false}; //!< AtTheDoor() is to be called
   std::string m_noDoor; //!< why it could not be
   int64_t m_busyUntil{0};
 

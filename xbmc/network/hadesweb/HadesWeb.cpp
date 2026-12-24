@@ -512,21 +512,22 @@ void CHadesWeb::AddKey(const HADESWEB::ActionKey& key)
 
 void CHadesWeb::RemoveKey(const std::string& id)
 {
-  m_service.Come();
   m_service.Run([id](CChannel& channel, int64_t) { channel.RemoveKey(id); });
+  m_service.Come();
 }
 
 void CHadesWeb::Remove(const PhoneId& id)
 {
-  // (one that is put out is out everywhere: who answers while Kodi does not has them as they were)
-  m_service.Come();
+  // (one that is put out is out everywhere: who answers while Kodi does not has them as they were, and goes after they are
+  // saved)
   m_service.Run([id](CChannel& channel, int64_t) { channel.Remove(id); });
+  m_service.Come();
 }
 
 void CHadesWeb::SetLevel(const PhoneId& id, Level level)
 {
-  m_service.Come();
   m_service.Run([id, level](CChannel& channel, int64_t) { channel.SetLevel(id, level); });
+  m_service.Come();
 }
 
 void CHadesWeb::Rename(const PhoneId& id, const std::string& name)

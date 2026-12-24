@@ -130,7 +130,12 @@ void CService::LoseLine()
 
 void CService::Come()
 {
-  Run([this](CChannel&, int64_t now) { m_doorAt = std::min(m_doorAt, now); });
+  Run(
+      [this](CChannel&, int64_t now)
+      {
+        m_doorAt = std::min(m_doorAt, now);
+        m_came = true;
+      });
 }
 
 void CService::Close()
@@ -263,8 +268,7 @@ void CService::Process()
 {
   pthread_setname_np(pthread_self(), "HadesWeb");
   bool listened = false;
-  if (m_listen >= 0)
-    m_app.AtTheDoor();
+  m_came = true;
   while (!m_stop)
   {
     int64_t now = Now();
@@ -272,7 +276,7 @@ void CService::Process()
     {
       std::string why;
       if (OpenDoor(why))
-        m_app.AtTheDoor();
+        m_came = true;
       else
       {
         // (said once: it is tried again until there is one)
@@ -300,6 +304,11 @@ void CService::Process()
     {
       m_save = false;
       m_app.Save(m_phones.Text());
+    }
+    if (m_came && m_listen >= 0)
+    {
+      m_came = false;
+      m_app.AtTheDoor();
     }
     WritePackets();
 
