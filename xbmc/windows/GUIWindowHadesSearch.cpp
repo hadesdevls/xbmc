@@ -129,6 +129,23 @@ void CGUIWindowHadesSearch::Refresh()
   std::ranges::for_each(m_results, refresh, &Result::source);
 }
 
+// An add-on that was updated is asked again, and so is one that was away and is back.
+void CGUIWindowHadesSearch::Renew(size_t index)
+{
+  auto& result = m_results[index];
+  result.row.Stop(List(index), GetID());
+  const auto config = ReadConfig(m_profile);
+  const auto sources = config ? SearchSources(*config) : std::vector<Source>{};
+  const auto it = std::ranges::find(sources, result.source.key, &Source::key);
+  result.gone = it == sources.end();
+  if (result.gone)
+    return;
+  result.source = *it;
+  result.watch = std::make_unique<Watch>(*it);
+  result.started = false;
+  result.failures = 0;
+}
+
 void CGUIWindowHadesSearch::Start(size_t index)
 {
   auto* list = List(index);
@@ -146,18 +163,16 @@ void CGUIWindowHadesSearch::Start(size_t index)
 
 void CGUIWindowHadesSearch::Update()
 {
+  for (size_t i = 0; i < m_results.size(); ++i)
+    if (!m_results[i].gone && m_results[i].watch->Changed())
+      Renew(i);
+
   size_t loading = std::ranges::count_if(m_results, [](const Result& item)
                                          { return item.row.Loading(); });
   const size_t last = FocusedRow() + ROWS_AHEAD;
   for (size_t i = 0; i < m_results.size(); ++i)
   {
     auto& result = m_results[i];
-    if (!result.gone && result.watch->Changed())
-    {
-      result.gone = true;
-      result.row.Stop(List(i), GetID());
-    }
-
     // An add-on that is asked twice at once can mix up its own answers.
     const bool waits = !result.gone && !result.started && HasRow(result.source);
     if (waits && i <= last && loading < MAX_LOADING &&
@@ -279,7 +294,12 @@ void CGUIWindowHadesSearch::OnInitWindow()
     Clear();
   // Coming back from a result, the rows are as they were left.
   if (!m_results.empty())
+  {
     Refresh();
+    for (size_t i = 0; i < m_results.size(); ++i)
+      if (m_results[i].gone)
+        Renew(i);
+  }
   else if (!m_sources.empty())
     Fill();
   CGUIWindow::OnInitWindow();

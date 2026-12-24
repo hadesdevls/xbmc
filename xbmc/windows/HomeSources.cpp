@@ -656,13 +656,13 @@ std::string StateText(Row::State state)
 
 Watch::Watch(const Source& source) : m_favourite(source.kind == Source::Kind::FAVOURITE)
 {
+  // MetadataChanged only tells when an add-on was last used: every visit to it sends one.
   CServiceBroker::GetAddonMgr().Events().Subscribe(
       this, [this, id = CURL(source.url).GetHostName()](const ADDON::AddonEvent& event)
       {
         if (id == event.addonId && (typeid(event) == typeid(ADDON::AddonEvents::Disabled) ||
                                     typeid(event) == typeid(ADDON::AddonEvents::ReInstalled) ||
-                                    typeid(event) == typeid(ADDON::AddonEvents::UnInstalled) ||
-                                    typeid(event) == typeid(ADDON::AddonEvents::MetadataChanged)))
+                                    typeid(event) == typeid(ADDON::AddonEvents::UnInstalled)))
           m_changed = true;
       });
   if (m_favourite)

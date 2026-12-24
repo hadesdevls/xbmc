@@ -55,6 +55,7 @@ private:
   void Fill();
   void Clear();
   void Refresh();
+  void Renew(size_t index);
   void Update();
   void Start(size_t index);
   void Press(size_t index);
