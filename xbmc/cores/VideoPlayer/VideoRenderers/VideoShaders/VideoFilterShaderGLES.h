@@ -8,6 +8,7 @@
 
 #pragma once
 
+#include "Lut3dGLES.h"
 #include "cores/VideoSettings.h"
 #include "guilib/Shader.h"
 
@@ -43,6 +44,9 @@ public:
     m_model = m;
   }
   virtual void SetAlpha(GLfloat alpha) { m_alpha = alpha; }
+  //! Hades: this shader applies the 3D LUT of the display it was made with (Lut3dGLES.h): the second pass, which
+  //! writes the picture to the window
+  virtual bool HasLut3d() const { return false; }
 
 protected:
   int m_width;
@@ -69,7 +73,9 @@ protected:
   class ConvolutionFilterShader : public BaseVideoFilterShader
   {
   public:
-    ConvolutionFilterShader(ESCALINGMETHOD method, bool dither = false);
+    ConvolutionFilterShader(ESCALINGMETHOD method,
+                            bool dither = false,
+                            const CLut3dGLES* lut3d = nullptr);
     ~ConvolutionFilterShader() override;
     void OnCompiledAndLinked() override;
     bool OnEnabled() override;
@@ -77,6 +83,7 @@ protected:
     void Free();
 
     bool GetTextureFilter(GLint& filter) override { filter = GL_NEAREST; return true; }
+    bool HasLut3d() const override { return m_lut3d != nullptr; }
 
     void SetDitherUniforms(bool enabled,
                            GLuint ditherTex,
@@ -104,6 +111,10 @@ protected:
     GLuint m_ditherTex = 0;
     unsigned int m_ditherDepth = 0;
     int m_ditherSize = 0;
+
+    //! Hades: the 3D LUT of the display (the renderer's, kept while this shader is), nullptr: none
+    const CLut3dGLES* m_lut3d = nullptr;
+    CLut3dGLES::Handles m_lut3dHandles;
   };
 
   class DefaultFilterShader : public BaseVideoFilterShader

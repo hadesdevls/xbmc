@@ -1,0 +1,117 @@
+/*
+ *  Copyright (C) 2026 Hades
+ *  This file is part of LibreELEC Hades. It is not in Kodi as Team Kodi publishes it.
+ *
+ *  SPDX-License-Identifier: GPL-2.0-or-later
+ *  See LICENSES/README.md for more information.
+ */
+
+#include "Lut3dGLES.h"
+
+#include "guilib/Shader.h"
+#include "utils/StringUtils.h"
+
+using namespace Shaders::GLES;
+
+bool CLut3dGLES::Upload(const float* rgb, int width, int height, std::string& why)
+{
+  why.clear();
+  Release();
+  if (!rgb || width < 1 || height < 1)
+  {
+    why = "no table";
+    return false;
+  }
+#if defined(GL_ES_VERSION_3_0)
+  // (errors of before are not this upload's; a lost context may keep giving one)
+  for (int i = 0; i < 16 && glGetError() != GL_NO_ERROR; ++i)
+    ;
+  // the unpacking as the table is laid out (the planes of the video may leave a row length or an alignment set)
+  GLint alignment = 4, rowLength = 0;
+  glGetIntegerv(GL_UNPACK_ALIGNMENT, &alignment);
+  glGetIntegerv(GL_UNPACK_ROW_LENGTH, &rowLength);
+  glPixelStorei(GL_UNPACK_ALIGNMENT, 4);
+  glPixelStorei(GL_UNPACK_ROW_LENGTH, 0);
+  glGenTextures(1, &m_texture);
+  glActiveTexture(GL_TEXTURE0 + UNIT);
+  glBindTexture(GL_TEXTURE_2D, m_texture);
+  // (read at the centres of its texels: a float texture needs no filtering, which OpenGL ES 3 does not give one of
+  // 32-bit floats)
+  glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_NEAREST);
+  glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_NEAREST);
+  glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
+  glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
+  glTexImage2D(GL_TEXTURE_2D, 0, GL_RGB32F, width, height, 0, GL_RGB, GL_FLOAT, rgb);
+  const GLenum error = glGetError();
+  glBindTexture(GL_TEXTURE_2D, 0);
+  glActiveTexture(GL_TEXTURE0);
+  glPixelStorei(GL_UNPACK_ALIGNMENT, alignment);
+  glPixelStorei(GL_UNPACK_ROW_LENGTH, rowLength);
+  if (error != GL_NO_ERROR)
+  {
+    why = StringUtils::Format("the GPU did not take its table as a texture of {}x{} 32-bit floats ({} MB): GL error "
+                              "{:#x}",
+                              width, height,
+                              (static_cast<size_t>(width) * static_cast<size_t>(height) * 12) >> 20, error);
+    Release();
+    return false;
+  }
+  m_bytes = static_cast<size_t>(width) * static_cast<size_t>(height) * 3 * sizeof(float);
+  return true;
+#else
+  why = "its table is a texture of 32-bit floats, which needs OpenGL ES 3";
+  return false;
+#endif
+}
+
+void CLut3dGLES::Release()
+{
+  if (m_texture)
+    glDeleteTextures(1, &m_texture);
+  m_texture = 0;
+  m_bytes = 0;
+}
+
+void CLut3dGLES::SetSignal(bool limited, bool apply)
+{
+  m_limited = limited;
+  m_apply = apply;
+}
+
+bool CLut3dGLES::Insert(CShader& pixel, const std::string& marker)
+{
+  return pixel.InsertSource("gles_lut3d.frag", "void main()") &&
+         pixel.InsertSource("gles_lut3d_body.frag", marker);
+}
+
+void CLut3dGLES::Locate(GLuint program, Handles& handles)
+{
+  handles.texture = glGetUniformLocation(program, "m_lut3d");
+  handles.grid = glGetUniformLocation(program, "m_lut3dGrid");
+  handles.in = glGetUniformLocation(program, "m_lut3dIn");
+  handles.shaper = glGetUniformLocation(program, "m_lut3dShaper");
+  handles.out = glGetUniformLocation(program, "m_lut3dOut");
+  handles.signal = glGetUniformLocation(program, "m_lut3dSignal");
+}
+
+void CLut3dGLES::Bind(const Handles& handles) const
+{
+  glActiveTexture(GL_TEXTURE0 + UNIT);
+  glBindTexture(GL_TEXTURE_2D, m_texture);
+  glActiveTexture(GL_TEXTURE0);
+  glUniform1i(handles.texture, UNIT);
+  glUniform4fv(handles.grid, 1, m_grid);
+  glUniform2fv(handles.in, 1, m_in);
+  glUniform4fv(handles.shaper, 1, m_shaper);
+  glUniform2fv(handles.out, 1, m_out);
+  // (the limited range of the output as CConvertMatrix::GetYuvMat() makes it: 64 to 940 of 1023)
+  glUniform3f(handles.signal, m_limited ? (940.0f - 64.0f) / 1023.0f : 1.0f, m_limited ? 64.0f / 1023.0f : 0.0f,
+              m_apply && m_texture ? 1.0f : 0.0f);
+}
+
+void CLut3dGLES::Unbind()
+{
+  glActiveTexture(GL_TEXTURE0 + UNIT);
+  glBindTexture(GL_TEXTURE_2D, 0);
+  glActiveTexture(GL_TEXTURE0);
+}
