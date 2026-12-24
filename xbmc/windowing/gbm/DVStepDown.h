@@ -393,15 +393,21 @@ public:
    */
   std::string Known() const
   {
-    std::array<const Format*, FORMATS> order{};
+    std::array<const Format*, FORMATS> order; // Only the first count entries are used.
     size_t count = 0;
     for (const Format& f : m_formats)
     {
-      if (f.id != 0 && f.ladder != 0 && f.Explored())
-        order[count++] = &f;
+      if (f.id == 0 || f.ladder == 0 || !f.Explored())
+        continue;
+      // Keep the most recent first. Formats recalled but not yet drawn keep their saved order.
+      size_t at = count++;
+      while (at > 0 && order[at - 1]->drawn < f.drawn)
+      {
+        order[at] = order[at - 1];
+        --at;
+      }
+      order[at] = &f;
     }
-    std::sort(order.begin(), order.begin() + count,
-              [](const Format* a, const Format* b) { return a->drawn > b->drawn; });
     std::string text;
     char part[160];
     for (size_t n = 0; n < count && n < STORED; ++n)
