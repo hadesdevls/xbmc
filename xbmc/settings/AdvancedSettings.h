@@ -19,6 +19,7 @@
 #include <cstdint>
 #include <functional>
 #include <map>
+#include <optional>
 #include <string>
 #include <unordered_set>
 #include <utility>
@@ -222,6 +223,13 @@ class CAdvancedSettings : public ISettingCallback, public ISettingsHandler
     //! saves. -1, when it is not there: Kodi chooses, only where the GPU cannot keep up
     //! (CDVStepDown, videoscreen.hadesdvstepdown)
     int m_videoDVStepDown;
+    //! Hades: the texts of the <cache> of advancedsettings.xml (memorysize, buffermode, readfactor, chunksize), which
+    //! Kodi no longer reads since the cache is in the settings: taken as the defaults of those settings
+    //! (ApplyFileCacheDefaults(), FileCacheDefaults.h)
+    std::optional<std::string> m_cacheMemorySize;
+    std::optional<std::string> m_cacheBufferMode;
+    std::optional<std::string> m_cacheReadFactor;
+    std::optional<std::string> m_cacheChunkSize;
     //! Hades: the chroma filter of the 4:2:0 pictures that Kodi's GLES renderer draws itself, 0 to
     //! 3, forced for every video (video/chromastep; KODI::CHROMA::Filter: 0 Lanczos 3, 1 Spline16,
     //! 2 bilinear where the video places the samples, 3 Kodi's own, taken as centred). To compare
@@ -583,6 +591,8 @@ class CAdvancedSettings : public ISettingCallback, public ISettingsHandler
   private:
     void Initialize();
     void Clear();
+    //! Hades: the <cache> of advancedsettings.xml as the defaults of Settings > Services > Caching
+    void ApplyFileCacheDefaults() const;
     void SetExtraArtwork(const TiXmlElement* arttypes, std::vector<std::string>& artworkMap) const;
 
     std::vector<std::string> m_videoStackStrings;

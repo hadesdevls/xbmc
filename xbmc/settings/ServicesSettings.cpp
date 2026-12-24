@@ -8,6 +8,8 @@
 
 #include "ServicesSettings.h"
 
+#include "FileCacheDefaults.h"
+
 #include "ServiceBroker.h"
 #include "filesystem/IFileTypes.h"
 #include "resources/LocalizeStrings.h"
@@ -75,17 +77,8 @@ void CServicesSettings::SettingOptionsMemorySizesFiller(const SettingConstPtr& /
 
 int CServicesSettings::DefaultMemorySize(uint64_t totalRam)
 {
-  // The RAM the kernel reports is below the nominal size (firmware and graphics reservations): an
-  // "8 GB" machine has about 7.3 to 7.8 GiB. A Matroska stream gets two buffers of half the size,
-  // each 3/4 ahead: 512 MB hold 20 s of an 80 Mbit/s UHD remux ahead, 64 MB only 2.5 s.
-  constexpr uint64_t GiB = 1024 * 1024 * 1024;
-  if (totalRam >= 14 * GiB)
-    return 1024;
-  if (totalRam >= 7 * GiB)
-    return 512;
-  if (totalRam >= 7 * GiB / 2)
-    return 256;
-  return 64; // Kodi's default, also when the RAM is not known
+  // (the rule, with the RAM it follows and what each step holds ahead, is in FileCacheDefaults.h)
+  return KODI::SETTINGS::FILECACHE::DefaultMemorySize(totalRam);
 }
 
 void CServicesSettings::SettingOptionsReadFactorsFiller(const SettingConstPtr& /*setting*/,
