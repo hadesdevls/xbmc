@@ -147,6 +147,8 @@ public:
   virtual int GetViewCount() const { return 0; }
   virtual bool CanBeActivated() const { return true; }
   virtual bool IsActive() const;
+  //! A skin reload keeps window history even when activation was refused.
+  bool IsWindowOpen() const { return m_active; }
   void SetCoordsRes(const RESOLUTION_INFO& res) { m_coordsRes = res; }
   const RESOLUTION_INFO& GetCoordsRes() const { return m_coordsRes; }
   void SetLoadType(LOAD_TYPE loadType) { m_loadType = loadType; }

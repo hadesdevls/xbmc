@@ -16,6 +16,7 @@
 #include "addons/settings/AddonSettings.h"
 #include "filesystem/Directory.h"
 #include "filesystem/File.h"
+#include "filesystem/SpecialProtocol.h"
 #include "settings/Settings.h"
 #include "settings/lib/Setting.h"
 #include "utils/StringUtils.h"
@@ -611,6 +612,10 @@ bool CAddon::InitSettings(AddonInstanceId id)
       data.m_addonSettingsPath =
           URIUtils::AddFileToFolder(m_addonInfo->Path(), "resources", "settings.xml");
       data.m_userSettingsPath = URIUtils::AddFileToFolder(Profile(), "settings.xml");
+      // A skin can still have a delayed save pending after the profile has changed.
+      // Keep writing the file this instance read, even when special://profile moves.
+      if (m_type == AddonType::SKIN)
+        data.m_userSettingsPath = CSpecialProtocol::TranslatePath(data.m_userSettingsPath);
     }
     else
     {

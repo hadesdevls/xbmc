@@ -234,11 +234,8 @@ struct closestRes
   RESOLUTION_INFO m_target;
 };
 
-void CSkinInfo::Start()
+void CSkinInfo::LoadResolutions()
 {
-  if (!LoadUserSettings())
-    CLog::Log(LOGWARNING, "CSkinInfo: failed to load skin settings");
-
   if (m_resolutions.empty())
   { // try falling back to whatever resolutions exist in the directory
     CFileItemList items;
@@ -250,6 +247,14 @@ void CSkinInfo::Start()
         m_resolutions.emplace_back(std::move(res));
     }
   }
+}
+
+void CSkinInfo::Start()
+{
+  if (!LoadUserSettings())
+    CLog::Log(LOGWARNING, "CSkinInfo: failed to load skin settings");
+
+  LoadResolutions();
 
   if (!m_resolutions.empty())
   {

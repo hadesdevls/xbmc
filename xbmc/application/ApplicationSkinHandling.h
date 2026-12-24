@@ -10,7 +10,14 @@
 
 #include "application/IApplicationComponent.h"
 
+#include <atomic>
+#include <memory>
 #include <string>
+
+namespace ADDON
+{
+class CSkinInfo;
+}
 
 class CApplication;
 class CSetting;
@@ -52,8 +59,22 @@ protected:
   void ProcessPendingSkinReload();
 
   bool m_saveSkinOnUnloading = true;
-  bool m_confirmSkinChange = true;
-  bool m_ignoreSkinSettingChanges = false;
+  struct SkinChoice
+  {
+    std::weak_ptr<ADDON::CSkinInfo> from;
+    std::string id;
+    std::string theme;
+    std::string colors;
+    std::string font;
+  };
+  std::atomic<std::shared_ptr<const SkinChoice>> m_skinChoice;
+  // GUI thread only. Another choice can arrive during the dialog or
+  // between declining and the message that restores the old appearance.
+  std::shared_ptr<const SkinChoice> m_previewOrigin;
+  std::atomic_bool m_returnQueued{false};
+  std::atomic_bool m_confirmSkinChange{true};
+  // Only suppress the callbacks from this thread's own related writes.
+  static inline thread_local bool m_ignoreSkinSettingChanges = false;
   bool m_pendingSkinReload = false;
   bool m_pendingSkinReloadConfirm = false;
   IMsgTargetCallback* m_msgCb;

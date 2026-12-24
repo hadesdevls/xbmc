@@ -125,6 +125,8 @@ public:
 
   /*! \brief Load resolution information from directories in Path().
    */
+  void LoadResolutions();
+
   void Start();
 
   bool HasSkinFile(const std::string &strFile) const;
