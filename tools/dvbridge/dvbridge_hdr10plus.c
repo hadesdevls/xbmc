@@ -137,6 +137,12 @@ bool dvbridge_hdr10plus_level1(const AVDynamicHDRPlus *m, struct dvbridge_hdr10p
     ps[k] = 1;
     vs[k] = peak > vs[k - 1] ? peak : vs[k - 1];
     ++k;
+    /* The brightest is the highest MaxSCL, or, where every MaxSCL is 0 (not given), the last percentile of maxRGB, as
+     * ST 2094-40 B.3 takes it. Where that is 0 too, a picture with an average above 0 has light and nothing says how
+     * bright: no block is made (CDVHdr10PlusFill measures the picture). With the average 0 as well the picture is
+     * black, and its block is that of a black picture measured. */
+    if (!(vs[k - 1] > 0) && average > 0)
+        return false;
     l1->knots = k - 2;
 
     double t[GRID_POINTS], es[MAX_KNOTS];
@@ -179,7 +185,7 @@ bool dvbridge_hdr10plus_level1(const AVDynamicHDRPlus *m, struct dvbridge_hdr10p
     }
     TOP(chosen);
 #undef TOP
-    l1->max_measured = code12(pq_from_linear(peak));
+    l1->max_measured = code12(es[k - 1]);
     l1->avg_measured = code12(top_pq);
     /* as dovi_tool clamps a level 1 block for CM v2.9 (ExtMetadataBlockLevel1::clamp_values_int()) */
     l1->min_pq = 0;
