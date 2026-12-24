@@ -1435,6 +1435,25 @@ constexpr bool SdrConversionHolds(bool baseIsPicture, bool reference)
 }
 
 /*!
+ * \brief Hades: the choice of the video that a 3D video is rebuilt by (ConversionTargetOf()), by
+ *        the choice for 3D video (videoscreen.hades3dcolour, KODI::UTILS::STEREO3D::AsSdr())
+ *
+ * What the output signals for a 3D picture is decided by the choice for 3D video, over every
+ * choice of the video but "As SDR" (CWinSystemGbmGLESContext::HdrAsSdr()). What its pictures are
+ * rebuilt for is decided here by the same choice: where it sends SDR, every choice of the video
+ * that would send HDR is taken as SDR. Decided apart, a choice of the video such as "Dolby Vision
+ * as HDR10" rebuilt the pictures for HDR10, the output sent SDR, the reconstruction failed, and a
+ * 3D film whose base layer is no picture by itself (profile 20) was drawn by Kodi's shaders in
+ * false colours. Kodi's own output (KODI) rebuilds nothing, and stays.
+ * \param stereoAsSdr the choice for 3D video sends this 3D video as SDR, on an output where HDR
+ *        could be sent (CWinSystemGbmGLESContext::Stereo3DAsSdr() and HdrAsSdrChoosable())
+ */
+constexpr OutputChoice ChoiceFor3D(OutputChoice choice, bool stereoAsSdr)
+{
+  return stereoAsSdr && choice != OutputChoice::KODI ? OutputChoice::SDR : choice;
+}
+
+/*!
  * \brief Hades: what a stream is reconstructed for, by the output and what the stream is
  * \param hdr10Output the output takes HDR10 (Kodi's own HDR output is on and the display takes
  *        PQ), and the reconstruction has not failed in this video
@@ -1652,6 +1671,9 @@ inline ConversionPlace PlaceConversion(float srcX1, float srcY1, float srcX2, fl
 //!        player, CProcessInfo::GetVideoSettings())
 ConversionTarget ConversionTargetOf(const CDVDStreamInfo& stream, int toneMapMethod);
 bool ConversionEligible(const CDVDStreamInfo& stream, int toneMapMethod);
+//! Hades: the choice for 3D video sends this stream, a 3D one, as SDR on an output that takes HDR
+//! (ChoiceFor3D(): what ConversionTargetOf() rebuilds it for), for what the decoder says of it
+bool Stereo3DAsSdrOf(const CDVDStreamInfo& stream);
 //! The renderer's question for a picture: it is one of such a stream, and the output still takes
 //! what it was decoded for (HDR10, or SDR: VideoPicture::doviConvertSdr, and then, Hades, by the
 //! tone mapping method of its video now: SdrConversionHolds()).
