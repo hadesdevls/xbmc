@@ -1045,11 +1045,17 @@ int CDVDVideoCodecFFmpeg::ReceiveMultiviewFrame(int result)
     CMultiviewPacker::Result made = CMultiviewPacker::Result::NONE;
     // Hades: a view that NVDEC decoded is on the card: it is copied to memory first, with all
     // that the decoder said of it (DownloadView())
-    if (result == 0 && m_pDecodedFrame->format == AV_PIX_FMT_CUDA && !DownloadView())
+    if (result == 0 && m_pDecodedFrame->format == AV_PIX_FMT_CUDA)
     {
-      av_frame_unref(m_pDecodedFrame);
-      m_multiview->Fail("a view could not be copied from the graphics card");
-      return AVERROR(EAGAIN);
+      const auto downloadStart = std::chrono::steady_clock::now();
+      const bool downloaded = DownloadView();
+      m_multiviewCopy += std::chrono::steady_clock::now() - downloadStart;
+      if (!downloaded)
+      {
+        av_frame_unref(m_pDecodedFrame);
+        m_multiview->Fail("a view could not be copied from the graphics card");
+        return AVERROR(EAGAIN);
+      }
     }
     // Hades: what the picture says of its base view, where the graphics card's decoder gives it
     if (result == 0 && m_multiviewHybrid && !HybridSaw(m_pDecodedFrame))
@@ -1071,14 +1077,23 @@ int CDVDVideoCodecFFmpeg::ReceiveMultiviewFrame(int result)
       // of a seek), which this decoder never does (SetCodecControl())
       // ... and, where the processor decodes them, by the work of the decoder since the picture
       // before, which finds a processor that cannot keep up sooner (KODI::MULTIVIEW::Worked())
-      const double busyMs =
-          std::chrono::duration<double, std::milli>(std::exchange(m_multiviewBusy, {})).count();
+      // ... and only where the decoder is what holds the playback back, by where the time since
+      // the picture before went (KODI::MULTIVIEW::WhoHoldsBack()), NVDEC's too
+      const auto ms = [](std::chrono::steady_clock::duration time)
+      { return std::chrono::duration<double, std::milli>(time).count(); };
+      const auto now = std::chrono::steady_clock::now();
+      KODI::MULTIVIEW::PairTimes times;
+      times.decoderMs = ms(std::exchange(m_multiviewBusy, {}));
+      times.copyMs = ms(std::exchange(m_multiviewCopy, {}));
+      const auto before = std::exchange(m_multiviewLast, now);
+      if (before != std::chrono::steady_clock::time_point{})
+        times.elapsedMs = ms(now - before);
       const double fps = m_hints.fpsrate > 0 && m_hints.fpsscale > 0
                              ? static_cast<double>(m_hints.fpsrate) / m_hints.fpsscale
                              : 0.0;
       m_multiview->Paced(
           (m_codecControlFlags & DVD_CODEC_CTRL_DROP_ANY) != 0,
-          !(m_codecControlFlags & (DVD_CODEC_CTRL_NO_POSTPROC | DVD_CODEC_CTRL_DROP)), busyMs,
+          !(m_codecControlFlags & (DVD_CODEC_CTRL_NO_POSTPROC | DVD_CODEC_CTRL_DROP)), times,
           m_multiviewNvdec ? 0.0 : fps);
       return 0;
     }
@@ -1089,8 +1104,7 @@ int CDVDVideoCodecFFmpeg::ReceiveMultiviewFrame(int result)
       return AVERROR(EAGAIN);
     const auto receiveStart = std::chrono::steady_clock::now();
     result = avcodec_receive_frame(m_pCodecContext, m_pDecodedFrame);
-    if (!m_multiviewNvdec)
-      m_multiviewBusy += std::chrono::steady_clock::now() - receiveStart;
+    m_multiviewBusy += std::chrono::steady_clock::now() - receiveStart;
   }
 }
 
@@ -1719,8 +1733,8 @@ bool CDVDVideoCodecFFmpeg::SendPacket(AVPacket* avpkt, const CDrainRestart::Info
     }
   }
 
-  // Hades: the time in the decoder of both views that the processor runs (CMultiviewPacker::Paced())
-  const bool timed = m_multiview && !m_multiviewNvdec;
+  // Hades: the time in the decoder of both views (CMultiviewPacker::Paced())
+  const bool timed = m_multiview != nullptr;
   const auto sendStart =
       timed ? std::chrono::steady_clock::now() : std::chrono::steady_clock::time_point{};
   int ret = avcodec_send_packet(m_pCodecContext, avpkt);
@@ -2541,7 +2555,7 @@ CDVDVideoCodec::VCReturn CDVDVideoCodecFFmpeg::GetBasePicture(VideoPicture* pVid
 
   const auto receiveStart = std::chrono::steady_clock::now();
   int ret = avcodec_receive_frame(m_pCodecContext, m_pDecodedFrame);
-  if (m_multiview && !m_multiviewNvdec)
+  if (m_multiview)
     m_multiviewBusy += std::chrono::steady_clock::now() - receiveStart;
 
   // Hades: the two views of an access unit come as two pictures and go on as one. A stream
@@ -2872,7 +2886,12 @@ void CDVDVideoCodecFFmpeg::Reset()
   avcodec_flush_buffers(m_pCodecContext);
   av_frame_unref(m_pFrame);
   if (m_multiview)
-    m_multiview->Reset();
+  {
+    // Hades: ... which the player also does when the picture fell so far behind that the sound ran
+    // out: what was found of the pace until then stands (KODI::MULTIVIEW::PaceAfterFlush())
+    m_multiview->Reset((m_codecControlFlags & DVD_CODEC_CTRL_DROP_ANY) != 0);
+    m_multiviewLast = {};
+  }
 
   if (m_pHardware)
     m_pHardware->Reset();

@@ -1777,13 +1777,70 @@ inline constexpr unsigned int PACE_LATE_IN_WINDOW = 12;
 //! Consecutive slow windows needed to signal sustained playback delay
 inline constexpr unsigned int PACE_SLOW_WINDOWS = 2;
 
+//! Hades: what holds back a playback of two views that falls behind (WhoHoldsBack())
+enum class HeldBy
+{
+  NOTHING, //!< it does not fall behind
+  DECODER, //!< the player waits for the decoder of the views
+  COPY, //!< the copies of the pictures: out of the graphics card, the two views into one picture
+  DRAW, //!< what comes after: the player waits for the pictures before to be uploaded and drawn
+};
+
+/*!
+ * \brief Hades: where the time from a picture of two views to the next one went, in the thread that
+ *        asks the decoder for them (all of them 0: not measured)
+ */
+struct PairTimes
+{
+  double decoderMs{0.0}; //!< in the decoder: sending it packets, asking it for pictures
+  double copyMs{0.0}; //!< copying: a view out of the graphics card, both views into one picture
+  double elapsedMs{0.0}; //!< from the picture before to this one, with all that is not above
+};
+
+//! Hades: the share of the time spent neither in the decoder nor in copies (it is spent waiting
+//! for a free picture of the render queue) from which it is the drawing that holds back: the
+//! render queue is full only where the pictures come sooner than they are drawn
+inline constexpr double HELD_BY_DRAW_SHARE = 0.25;
+//! Hades: with less than that, the share of the time spent in the decoder from which it is the
+//! decoder, and under which it is the copies
+inline constexpr double HELD_BY_DECODER_SHARE = 0.25;
+//! Hades: a longer time between two pictures is a pause or a source that had nothing: not counted
+inline constexpr double PAIR_GAP_MS = 1000.0;
+
+/*!
+ * \brief Hades: which stage holds back a playback that falls behind, by where the time went
+ *
+ * A thread that takes from a stage and gives to the next one waits for the slower of the two.
+ * Measured on a Radeon 780M with 3D of 4K per eye at 48 pictures a second (its log): 0.12 ms a
+ * picture of wait for the decoder and 28 ms from one to the next; until then such a playback was
+ * put down to the processor, the stream opened again with the graphics card's decoder for the base
+ * view, and there each picture took 37 ms.
+ * Where the time was not measured, it is taken for the decoder.
+ */
+inline HeldBy WhoHoldsBack(const PairTimes& times)
+{
+  if (!(times.elapsedMs > 0.0))
+    return HeldBy::DECODER;
+  const double elsewhere = times.elapsedMs - times.decoderMs - times.copyMs;
+  if (elsewhere >= HELD_BY_DRAW_SHARE * times.elapsedMs)
+    return HeldBy::DRAW;
+  return times.decoderMs >= HELD_BY_DECODER_SHARE * times.elapsedMs ? HeldBy::DECODER
+                                                                   : HeldBy::COPY;
+}
+
 //! How the pictures of two views keep up with the playback (Paced())
 struct Pace
 {
   unsigned int seen{0}; //!< pictures since the start or the last seek, up to PACE_GRACE
   unsigned int inWindow{0};
   unsigned int lateInWindow{0};
-  unsigned int slowWindows{0}; //!< slow windows in a row
+  unsigned int slowWindows{0}; //!< slow windows in a row that the decoder is to blame for
+  // Hades:
+  PairTimes window; //!< the times of the window, added up
+  unsigned int timed{0}; //!< the pictures that they are of
+  PairTimes said; //!< the times of the last whole window, a picture on average
+  unsigned int saidLate{0}; //!< the late pictures of the last whole window
+  HeldBy heldBy{HeldBy::NOTHING}; //!< what held back the playback in the last whole window
 };
 
 /*!
@@ -1800,8 +1857,13 @@ struct Pace
  * windows of PACE_WINDOW pictures must each have at least PACE_LATE_IN_WINDOW late pictures.
  * One window that keeps up resets the streak. The caller can try hardware decoding of the
  * base view before switching to 2D.
+ *
+ * Hades: and only the windows that the decoder is to blame for count (WhoHoldsBack()): another
+ * decoder, or one view, changes nothing where the drawing or the copies take the time, and a view
+ * is never lost for them.
+ * \param times where the time since the picture before went; nothing in it: not measured
  */
-inline bool Paced(Pace& pace, bool late, bool judged)
+inline bool Paced(Pace& pace, bool late, bool judged, const PairTimes& times = {})
 {
   if (!judged)
     return false;
@@ -1813,12 +1875,46 @@ inline bool Paced(Pace& pace, bool late, bool judged)
   ++pace.inWindow;
   if (late)
     ++pace.lateInWindow;
+  if (times.elapsedMs > 0.0 && times.elapsedMs < PAIR_GAP_MS)
+  {
+    pace.window.decoderMs += times.decoderMs;
+    pace.window.copyMs += times.copyMs;
+    pace.window.elapsedMs += times.elapsedMs;
+    ++pace.timed;
+  }
   if (pace.inWindow < PACE_WINDOW)
     return false;
-  pace.slowWindows = pace.lateInWindow >= PACE_LATE_IN_WINDOW ? pace.slowWindows + 1 : 0;
+  const bool behind = pace.lateInWindow >= PACE_LATE_IN_WINDOW;
+  pace.heldBy = behind ? WhoHoldsBack(pace.window) : HeldBy::NOTHING;
+  pace.slowWindows = pace.heldBy == HeldBy::DECODER ? pace.slowWindows + 1 : 0;
+  const double pictures = pace.timed ? pace.timed : 1.0;
+  pace.said = {pace.window.decoderMs / pictures, pace.window.copyMs / pictures,
+               pace.window.elapsedMs / pictures};
+  pace.saidLate = pace.lateInWindow;
+  pace.window = {};
+  pace.timed = 0;
   pace.inWindow = 0;
   pace.lateInWindow = 0;
   return pace.slowWindows >= PACE_SLOW_WINDOWS;
+}
+
+/*!
+ * \brief Hades: the pace after the pictures from before are let go
+ * \param behind the playback was behind then: the player let them go because the picture had fallen
+ *        so far behind the sound that the sound ran out (a jump), or the user moved in a video that
+ *        does not keep up
+ *
+ * After a seek of a playback that keeps up, all starts again. Behind, the slow windows in a row are
+ * kept: from a jump of the sound to the next there was time for one window only (a Radeon 780M:
+ * about ten seconds), so that a processor that did not keep up was never found, and the sound
+ * jumped until the end of the film.
+ */
+inline Pace PaceAfterFlush(const Pace& pace, bool behind)
+{
+  Pace after;
+  if (behind)
+    after.slowWindows = pace.slowWindows;
+  return after;
 }
 
 /*!

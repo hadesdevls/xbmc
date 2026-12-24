@@ -82,8 +82,12 @@ public:
    */
   Result Flush(AVFrame* frame);
 
-  //! The pictures from before are not followed by those to come (a seek)
-  void Reset();
+  /*!
+   * \brief The pictures from before are not followed by those to come (a seek)
+   * \param behind (Hades) the playback was behind: the pictures are let go because the sound ran
+   *        out while the picture was late (KODI::MULTIVIEW::PaceAfterFlush())
+   */
+  void Reset(bool behind = false);
 
   /*!
    * \brief The disparity adjustment of the stream (Apple's spatial video), in ten-thousandths of
@@ -110,6 +114,14 @@ public:
    * \param fps the pictures a second of the video (0: not known)
    */
   void Paced(bool late, bool judged, double busyMs, double fps);
+  /*!
+   * \brief (Hades) The same, knowing where the time since the picture before went, so that only a
+   *        decoder that holds the playback back is left (KODI::MULTIVIEW::WhoHoldsBack()). The time
+   *        that Pack() took is added here.
+   */
+  void Paced(bool late, bool judged, KODI::MULTIVIEW::PairTimes times, double fps);
+  //! (Hades) What held the playback back in the last window of KODI::MULTIVIEW::Paced()
+  KODI::MULTIVIEW::HeldBy HeldBack() const { return m_pace.heldBy; }
   //! Whether playback fell behind or the decoder wait exceeded its limit
   bool Slow() const { return m_slow; }
 
@@ -124,6 +136,9 @@ public:
 
 private:
   bool Pack(const AVFrame* base, const AVFrame* other);
+  //! (Hades) Pack(), its time measured
+  bool PackTimed(const AVFrame* base, const AVFrame* other);
+  void Judge(bool late, bool judged, const KODI::MULTIVIEW::PairTimes& times);
   //! The planes of m_packed, of its format and size, from m_pools
   bool GetBuffers();
   void Keep(AVFrame* frame, const KODI::MULTIVIEW::View& view);
@@ -142,6 +157,10 @@ private:
   KODI::MULTIVIEW::WorkSpan m_workSpan;
   //! (Hades) count windows since the start or a seek. Log the first three and every 30th.
   unsigned int m_workWindows{0};
+  double m_packMs{0.0}; //!< (Hades) the time in Pack() since the last picture that was judged
+  //! (Hades) what was last said to hold the playback back, and the windows held back since
+  KODI::MULTIVIEW::HeldBy m_heldTold{KODI::MULTIVIEW::HeldBy::NOTHING};
+  unsigned int m_heldWindows{0};
   //! Storage for either timing diagnostic. Fail() retains its address.
   std::string m_slowText;
   bool m_slow{false};

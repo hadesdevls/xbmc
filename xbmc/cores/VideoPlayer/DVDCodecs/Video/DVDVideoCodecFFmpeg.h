@@ -321,6 +321,10 @@ protected:
   //! Hades: the time spent in the decoder of both views that the processor runs since the last
   //! picture of two views (CMultiviewPacker::Paced())
   std::chrono::steady_clock::duration m_multiviewBusy{};
+  //! Hades: ... the time that copying its views from the graphics card took since then
+  std::chrono::steady_clock::duration m_multiviewCopy{};
+  //! Hades: ... and when that picture went out; none after a seek
+  std::chrono::steady_clock::time_point m_multiviewLast{};
   bool m_multiviewNvdecLost = false;
   bool m_multiviewNvdecFailed = false;
   AVFrame* m_viewDownload = nullptr;

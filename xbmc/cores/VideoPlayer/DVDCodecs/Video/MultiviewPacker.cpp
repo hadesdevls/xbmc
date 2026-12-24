@@ -16,6 +16,7 @@
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
+#include <utility>
 
 #if defined(__x86_64__) && defined(__SSE2__)
 #include <emmintrin.h>
@@ -506,6 +507,15 @@ bool CMultiviewPacker::Pack(const AVFrame* base, const AVFrame* other)
   return true;
 }
 
+bool CMultiviewPacker::PackTimed(const AVFrame* base, const AVFrame* other)
+{
+  const auto start = std::chrono::steady_clock::now();
+  const bool packed = Pack(base, other);
+  m_packMs +=
+      std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - start).count();
+  return packed;
+}
+
 void CMultiviewPacker::Keep(AVFrame* frame, const View& view)
 {
   av_frame_unref(m_waiting);
@@ -564,14 +574,14 @@ CMultiviewPacker::Result CMultiviewPacker::Add(AVFrame* frame)
     case Step::PAIR:
     {
       const bool packed =
-          IsBase(*m_waitingView, baseId) ? Pack(m_waiting, frame) : Pack(frame, m_waiting);
+          IsBase(*m_waitingView, baseId) ? PackTimed(m_waiting, frame) : PackTimed(frame, m_waiting);
       Forget();
       av_frame_unref(frame);
       return Out(frame, packed, true);
     }
     case Step::ALONE_THEN_KEEP:
     {
-      const bool packed = Pack(m_waiting, nullptr);
+      const bool packed = PackTimed(m_waiting, nullptr);
       Keep(frame, view);
       return Out(frame, packed, false);
     }
@@ -588,20 +598,21 @@ CMultiviewPacker::Result CMultiviewPacker::Flush(AVFrame* frame)
     Forget();
     return Result::NONE;
   }
-  const bool packed = Pack(m_waiting, nullptr);
+  const bool packed = PackTimed(m_waiting, nullptr);
   Forget();
   av_frame_unref(frame);
   return Out(frame, packed, false);
 }
 
-void CMultiviewPacker::Reset()
+void CMultiviewPacker::Reset(bool behind)
 {
   Forget();
   av_frame_unref(m_packed);
   m_refused = 0;
   m_withoutPicture = 0;
   // (the pace is judged anew after a seek, from its grace on)
-  m_pace = {};
+  m_pace = PaceAfterFlush(m_pace, behind);
+  m_packMs = 0.0;
   m_work = {};
   m_workSpan = {};
   m_workWindows = 0;
@@ -609,8 +620,15 @@ void CMultiviewPacker::Reset()
 
 void CMultiviewPacker::Paced(bool late, bool judged, double busyMs, double fps)
 {
+  Paced(late, judged, PairTimes{busyMs, 0.0, 0.0}, fps);
+}
+
+void CMultiviewPacker::Paced(bool late, bool judged, PairTimes times, double fps)
+{
+  times.copyMs += std::exchange(m_packMs, 0.0);
   if (m_slow)
     return;
+  const double busyMs = times.decoderMs;
   const unsigned int inWindow = m_work.inWindow;
   const bool slow = KODI::MULTIVIEW::Worked(m_work, busyMs, fps, judged);
   const auto elapsed = m_workSpan.Advance(m_work, judged && fps > 0.0,
@@ -644,18 +662,53 @@ void CMultiviewPacker::Paced(bool late, bool judged, double busyMs, double fps)
       return;
     }
   }
-  Paced(late, judged);
+  Judge(late, judged, times);
 }
 
 void CMultiviewPacker::Paced(bool late, bool judged)
 {
-  if (m_slow || !KODI::MULTIVIEW::Paced(m_pace, late, judged))
+  Judge(late, judged, {});
+}
+
+void CMultiviewPacker::Judge(bool late, bool judged, const PairTimes& times)
+{
+  if (m_slow)
+    return;
+  const unsigned int inWindow = m_pace.inWindow;
+  const bool slow = KODI::MULTIVIEW::Paced(m_pace, late, judged, times);
+  if (inWindow + 1 == PACE_WINDOW && m_pace.inWindow == 0 && !slow &&
+      (m_pace.heldBy == HeldBy::DRAW || m_pace.heldBy == HeldBy::COPY))
+  {
+    // said when it starts, when it is another stage, and every 30 windows
+    if (m_pace.heldBy != m_heldTold || ++m_heldWindows % 30 == 0)
+    {
+      m_heldTold = m_pace.heldBy;
+      m_heldWindows = 0;
+      CLog::Log(LOGWARNING,
+                "CMultiviewPacker: the playback falls behind ({} of {} pictures late), and not for "
+                "the decoder: of {:.1f} ms from one picture to the next, the player waited {:.1f} ms "
+                "for the decoder of both views, {:.1f} ms went in copies of the pictures and "
+                "{:.1f} ms in waiting for the pictures before to be uploaded and drawn: {}; both "
+                "views are kept, with the decoder they have",
+                m_pace.saidLate, PACE_WINDOW, m_pace.said.elapsedMs, m_pace.said.decoderMs,
+                m_pace.said.copyMs,
+                m_pace.said.elapsedMs - m_pace.said.decoderMs - m_pace.said.copyMs,
+                m_pace.heldBy == HeldBy::DRAW ? "the graphics card holds it back"
+                                              : "the memory holds it back");
+    }
+  }
+  if (!slow)
     return;
   m_slow = true;
-  char text[192];
-  std::snprintf(text, sizeof(text),
-                "playback fell behind on at least %u of %u pictures in each of %u consecutive windows",
-                PACE_LATE_IN_WINDOW, PACE_WINDOW, PACE_SLOW_WINDOWS);
+  char text[320];
+  const int length = std::snprintf(
+      text, sizeof(text),
+      "playback fell behind on at least %u of %u pictures in each of %u consecutive windows",
+      PACE_LATE_IN_WINDOW, PACE_WINDOW, PACE_SLOW_WINDOWS);
+  if (m_pace.said.elapsedMs > 0.0 && length > 0 && length < static_cast<int>(sizeof(text)))
+    std::snprintf(text + length, sizeof(text) - length,
+                  " and the decoder held it back (%.1f ms of wait in %.1f ms a picture)",
+                  m_pace.said.decoderMs, m_pace.said.elapsedMs);
   m_slowText = text;
   Fail(m_slowText.c_str());
 }
