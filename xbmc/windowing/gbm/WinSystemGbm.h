@@ -87,11 +87,17 @@ public:
   //! Native output has worked for a minute: after a later failure, the next video tries it again.
   void DVOutputWorked();
   //! Short code of the reason why native Dolby Vision output is unavailable, from the last
-  //! SupportsNativeDVOutput() verdict: failed, display, output, range or mode; empty if available.
+  //! SupportsNativeDVOutput() verdict: failed, edid, invalid, legacy, display, output, range, rate
+  //! or mode; empty if available.
   std::string NativeDVOutputReason() const;
-  //! The Dolby Vision support the display advertises: standard, lowlatency (DV without the
-  //! Standard interface), none, or empty without display information.
+  //! The Dolby Vision support the display advertises: standard, invalid (a Dolby Vision block that
+  //! is not read: an EDID block that is not valid, or several), legacy (Dolby Vision Standard in an
+  //! older version only), lowlatency (DV without the Standard interface), none, or empty without
+  //! display information.
   std::string DisplayDolbyVisionSupport() const;
+  //! The display takes native Dolby Vision output at this refresh rate: at 2160p up to 30 Hz only
+  //! with a version 1 Dolby Vision block that does not advertise 2160p60.
+  bool NativeDVTakesRate(double refresh) const;
 #endif
 
   bool CanDoWindowed() override { return false; }
@@ -166,6 +172,10 @@ protected:
   unsigned int m_dvRetryBackoff{0}; //!< the wait after the last failure: 1, 2, 4, 8
   std::vector<uint8_t> m_displayEdid; //!< set at init, then only by DVNewVideo (VideoPlayer)
   std::atomic<bool> m_displayGone{false};
+  //! The kernel Dolby Vision backend is amdgpu's, which takes the displays of the rule of
+  //! CDisplayInfo::SupportsStandardDolbyVision(); the i915/xe one takes 12-byte version 2 blocks
+  //! only, in an EDID without an extension override.
+  bool m_dvKernelAmdgpu{false};
 #endif
   XbmcThreads::EndTime<> m_dispResetTimer;
   std::unique_ptr<CLibInputHandler> m_libinput;
