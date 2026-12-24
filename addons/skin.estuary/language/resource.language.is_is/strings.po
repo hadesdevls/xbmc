@@ -1016,10 +1016,10 @@ msgid "FEL residual (last 10 s)"
 msgstr "FEL-leif (síðustu 10 s)"
 
 #: /xml/Variables.xml
-#. The FEL enhancement layer is being resynchronized; the picture is drawn without its residual
+#. The base picture was drawn without its FEL residual. EL stands for enhancement layer.
 msgctxt "#51680"
-msgid "enhancement layer resynchronizing"
-msgstr "aukalag er að samstillast aftur"
+msgid "EL omitted"
+msgstr "án EL"
 
 #: /xml/DialogPlayerProcessInfo.xml
 #. Row label: why native Dolby Vision output is not used for this video
@@ -1901,10 +1901,10 @@ msgid "Primaries"
 msgstr "Frumlitir"
 
 #: /xml/Variables.xml
-#. Layers: the FEL enhancement layer is being resynchronized (short form of #51680)
+#. Compact form of #51680, after BL. Keep both FEL and EL in the label.
 msgctxt "#51861"
-msgid "FEL resynchronizing"
-msgstr "FEL að samstillast aftur"
+msgid "FEL, EL omitted"
+msgstr "FEL, án EL"
 
 #: /xml/DialogPlayerProcessInfo.xml
 #. Heading of the column of the source: its video
@@ -2291,10 +2291,10 @@ msgid "On (the default): the sound of live TV and live streams is passed through
 msgstr "Kveikt (sjálfgefið): hljóð beins sjónvarps og beinna streyma er sent í gegn eins og hjá öðru myndskeiði, Dolby Atmos meðtalið. Hades fylgir klukku beinna upptaka með því að hægja örlítið á sinni eigin, og afkóðað hljóð með, sem það getur ekki gert með hljóð sem sent er í gegn: þegar klukka upptakanna gengur hægar en tækisins þíns getur afspilun stöðvast öðru hverju í um sekúndu til að fylla biðminnið aftur. Slökkt: hljóð beinna upptaka er afkóðað í PCM, eins og Kodi gerir, án Atmos. Tekur gildi frá næsta myndskeiði."
 
 #: /xml/Variables.xml
-#. The enhancement layer of a MEL stream, which is not decoded: its RPUs say that it carries no residual
+#. The MEL metadata says there is no residual to add. EL stands for enhancement layer.
 msgctxt "#51962"
-msgid "not decoded"
-msgstr "ekki afkóðað"
+msgid "EL not needed"
+msgstr "EL óþarft"
 
 #: xbmc/windowing/gbm/WinSystemGbm.cpp
 #. Notification: when the modes of the display changed while Kodi runs (a TV input setting, another display) and the resolutions were made again of them, the interface in the mode it was in (core #59955)
@@ -4959,10 +4959,10 @@ msgid "Your graphics card cannot draw every frame at full precision: the drawing
 msgstr "Skjákortið þitt getur ekki teiknað hvern ramma með fullri nákvæmni: teikningin er einfölduð (sjá Kerfi)."
 
 #: addons/skin.estuary/xml/DialogPlayerProcessInfo.xml
-#. Hades, sentence: FEL resynchronizing
+#. Player summary when the FEL residual was omitted. The cause is unknown.
 msgctxt "#52716"
-msgid "The enhancement layer is catching up after a seek; the base picture is shown meanwhile."
-msgstr "Aukalagið er að ná sér eftir stökk; grunnmyndin er sýnd á meðan."
+msgid "This frame shows the base picture without the extra detail from FEL."
+msgstr "Þessi rammi sýnir grunnmyndina án viðbótarupplýsinga úr FEL."
 
 #: addons/skin.estuary/xml/DialogPlayerProcessInfo.xml
 #. Hades, sentence: refresh rate mismatch

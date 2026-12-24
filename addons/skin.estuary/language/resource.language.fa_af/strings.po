@@ -1028,10 +1028,10 @@ msgid "FEL residual (last 10 s)"
 msgstr "باقیمانده FEL (10 ثانیه اخیر)"
 
 #: /xml/Variables.xml
-#. The FEL enhancement layer is being resynchronized; the picture is drawn without its residual
+#. The base picture was drawn without its FEL residual. EL stands for enhancement layer.
 msgctxt "#51680"
-msgid "enhancement layer resynchronizing"
-msgstr "لایه بهبود دوباره همگام می‌شود"
+msgid "EL omitted"
+msgstr "بدون EL"
 
 #: /xml/DialogPlayerProcessInfo.xml
 #. Row label: why native Dolby Vision output is not used for this video
@@ -1913,10 +1913,10 @@ msgid "Primaries"
 msgstr "Primaries"
 
 #: /xml/Variables.xml
-#. Layers: the FEL enhancement layer is being resynchronized (short form of #51680)
+#. Compact form of #51680, after BL. Keep both FEL and EL in the label.
 msgctxt "#51861"
-msgid "FEL resynchronizing"
-msgstr "FEL در حال همگام‌سازی دوباره"
+msgid "FEL, EL omitted"
+msgstr "FEL, بدون EL"
 
 #: /xml/DialogPlayerProcessInfo.xml
 #. Heading of the column of the source: its video
@@ -2303,10 +2303,10 @@ msgid "On (the default): the sound of live TV and live streams is passed through
 msgstr "روشن (پیش‌فرض): صدای تلویزیون زنده و استریم‌های زنده مانند هر ویدیوی دیگر، از جمله Dolby Atmos، مستقیم عبور داده می‌شود. Hades ساعت منبع زنده را با کند کردن اندکی ساعت خودش دنبال می‌کند، و صدای رمزگشایی‌شده را هم با آن، که با صدایی که عبور مستقیم داده می‌شود نمی‌تواند: وقتی ساعت منبع کندتر از ساعت دستگاه شما کار کند، پخش ممکن است گاهی برای حدود یک ثانیه متوقف شود تا بافرش پر شود. خاموش: صدای منابع زنده، همان‌طور که Kodi انجام می‌دهد، بدون Atmos به PCM رمزگشایی می‌شود. از ویدیوی بعدی اعمال می‌شود."
 
 #: /xml/Variables.xml
-#. The enhancement layer of a MEL stream, which is not decoded: its RPUs say that it carries no residual
+#. The MEL metadata says there is no residual to add. EL stands for enhancement layer.
 msgctxt "#51962"
-msgid "not decoded"
-msgstr "رمزگشایی نشده"
+msgid "EL not needed"
+msgstr "نیازی به EL نیست"
 
 #: xbmc/windowing/gbm/WinSystemGbm.cpp
 #. Notification: when the modes of the display changed while Kodi runs (a TV input setting, another display) and the resolutions were made again of them, the interface in the mode it was in (core #59955)
@@ -4971,10 +4971,10 @@ msgid "Your graphics card cannot draw every frame at full precision: the drawing
 msgstr "کارت گرافیک شما نمی‌تواند هر فریم را با دقت کامل بکشد: کشیدن ساده‌تر شده است (سیستم را ببینید)."
 
 #: addons/skin.estuary/xml/DialogPlayerProcessInfo.xml
-#. Hades, sentence: FEL resynchronizing
+#. Player summary when the FEL residual was omitted. The cause is unknown.
 msgctxt "#52716"
-msgid "The enhancement layer is catching up after a seek; the base picture is shown meanwhile."
-msgstr "لایه بهبود بعد از پرش در حال رسیدن است؛ در این بین تصویر پایه نشان داده می‌شود."
+msgid "This frame shows the base picture without the extra detail from FEL."
+msgstr "در این فریم، تصویر پایه بدون جزئیات اضافی FEL نمایش داده می‌شود."
 
 #: addons/skin.estuary/xml/DialogPlayerProcessInfo.xml
 #. Hades, sentence: refresh rate mismatch

@@ -16264,7 +16264,7 @@ void CWinSystemGbmGLESContext::LogDVStats(const char* period)
             "composed; {} frames "
             "with the picture standing still); {} renderer flushes, {} buffer discards "
             "(seeks, stream changes, decoder resets); FEL residual reconstructed on {} "
-            "presentations, {} FEL presentations without it (enhancement layer resynchronizing); "
+            "presentations, {} FEL presentations without it; "
             "{} pictures that were on the screen drawn again{}{}{}{}",
             period, m_dvStats.shown, m_dvStats.kept, m_dvStats.notShown, m_dvStats.withGui,
             m_dvStats.prepared ? m_dvStats.prepareSumMs / m_dvStats.prepared : 0.0,

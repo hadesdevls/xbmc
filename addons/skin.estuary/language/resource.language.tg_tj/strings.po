@@ -1028,10 +1028,10 @@ msgid "FEL residual (last 10 s)"
 msgstr "Боқимондаи FEL (10 сонияи охир)"
 
 #: /xml/Variables.xml
-#. The FEL enhancement layer is being resynchronized; the picture is drawn without its residual
+#. The base picture was drawn without its FEL residual. EL stands for enhancement layer.
 msgctxt "#51680"
-msgid "enhancement layer resynchronizing"
-msgstr "қабати такмилӣ дубора ҳамоҳанг мешавад"
+msgid "EL omitted"
+msgstr "бе EL"
 
 #: /xml/DialogPlayerProcessInfo.xml
 #. Row label: why native Dolby Vision output is not used for this video
@@ -1913,10 +1913,10 @@ msgid "Primaries"
 msgstr "Рангҳои асосӣ"
 
 #: /xml/Variables.xml
-#. Layers: the FEL enhancement layer is being resynchronized (short form of #51680)
+#. Compact form of #51680, after BL. Keep both FEL and EL in the label.
 msgctxt "#51861"
-msgid "FEL resynchronizing"
-msgstr "FEL дубора ҳамоҳанг мешавад"
+msgid "FEL, EL omitted"
+msgstr "FEL, бе EL"
 
 #: /xml/DialogPlayerProcessInfo.xml
 #. Heading of the column of the source: its video
@@ -2303,10 +2303,10 @@ msgid "On (the default): the sound of live TV and live streams is passed through
 msgstr "Фаъол (пешфарз): садои ТВ-и зинда ва ҷараёнҳои зинда мисли ҳар видеои дигар, аз ҷумла Dolby Atmos, passthrough мешавад. Hades соати манбаи зиндаро бо суст кардани соати худ каме пайгирӣ мекунад, ва садои рамзкушодашударо низ, ки бо садои passthrough кардан наметавонад: вақте ки соати манбаъ аз соати дастгоҳи шумо суст кор мекунад, пахш метавонад гоҳ-гоҳ тақрибан як сония қатъ шавад, то буфер дубора пур шавад. Хомӯш: садои манбаъҳои зинда ба PCM рамзкушоӣ мешавад, чунон ки Kodi иҷро мекунад, бе Atmos. Аз видеои баъдӣ амал мекунад."
 
 #: /xml/Variables.xml
-#. The enhancement layer of a MEL stream, which is not decoded: its RPUs say that it carries no residual
+#. The MEL metadata says there is no residual to add. EL stands for enhancement layer.
 msgctxt "#51962"
-msgid "not decoded"
-msgstr "рамзкушоӣ нашудааст"
+msgid "EL not needed"
+msgstr "EL лозим нест"
 
 #: xbmc/windowing/gbm/WinSystemGbm.cpp
 #. Notification: when the modes of the display changed while Kodi runs (a TV input setting, another display) and the resolutions were made again of them, the interface in the mode it was in (core #59955)
@@ -4971,10 +4971,10 @@ msgid "Your graphics card cannot draw every frame at full precision: the drawing
 msgstr "Корти графикии шумо ҳар кадрро бо дақиқии пурра кашида наметавонад: кашидан содда карда шудааст (ниг. Система)."
 
 #: addons/skin.estuary/xml/DialogPlayerProcessInfo.xml
-#. Hades, sentence: FEL resynchronizing
+#. Player summary when the FEL residual was omitted. The cause is unknown.
 msgctxt "#52716"
-msgid "The enhancement layer is catching up after a seek; the base picture is shown meanwhile."
-msgstr "Қабати такмилӣ пас аз гузариш худро мерасонад; дар ин миён тасвири асосӣ нишон дода мешавад."
+msgid "This frame shows the base picture without the extra detail from FEL."
+msgstr "Дар ин кадр тасвири асосӣ бе ҷузъиёти иловагии FEL нишон дода мешавад."
 
 #: addons/skin.estuary/xml/DialogPlayerProcessInfo.xml
 #. Hades, sentence: refresh rate mismatch

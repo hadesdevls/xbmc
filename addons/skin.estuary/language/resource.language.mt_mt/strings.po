@@ -1027,10 +1027,10 @@ msgid "FEL residual (last 10 s)"
 msgstr "Residwu FEL (l-aħħar 10 s)"
 
 #: /xml/Variables.xml
-#. The FEL enhancement layer is being resynchronized; the picture is drawn without its residual
+#. The base picture was drawn without its FEL residual. EL stands for enhancement layer.
 msgctxt "#51680"
-msgid "enhancement layer resynchronizing"
-msgstr "is-saff ta' titjib qed jiġi sinkronizzat mill-ġdid"
+msgid "EL omitted"
+msgstr "mingħajr EL"
 
 #: /xml/DialogPlayerProcessInfo.xml
 #. Row label: why native Dolby Vision output is not used for this video
@@ -1912,10 +1912,10 @@ msgid "Primaries"
 msgstr "Primarji"
 
 #: /xml/Variables.xml
-#. Layers: the FEL enhancement layer is being resynchronized (short form of #51680)
+#. Compact form of #51680, after BL. Keep both FEL and EL in the label.
 msgctxt "#51861"
-msgid "FEL resynchronizing"
-msgstr "FEL qed jissinkronizza mill-ġdid"
+msgid "FEL, EL omitted"
+msgstr "FEL, mingħajr EL"
 
 #: /xml/DialogPlayerProcessInfo.xml
 #. Heading of the column of the source: its video
@@ -2302,10 +2302,10 @@ msgid "On (the default): the sound of live TV and live streams is passed through
 msgstr "Mixgħul (id-default): il-ħoss tat-TV ħaj u tal-istreams ħajja jgħaddi bħal dak ta' kull vidjo ieħor, Dolby Atmos inkluż. Hades isegwi l-arloġġ ta' sors ħaj billi jnaqqas ftit tiegħu, u l-ħoss iddekodifikat miegħu, li ma jistax jagħmel b'ħoss li jgħaddi passthrough: meta l-arloġġ tas-sors jgħaddi aktar bil-mod minn dak tal-apparat tiegħek, il-playback jista' jieqaf minn żmien għal żmien għal madwar sekonda biex jerġa' jimla l-buffer tiegħu. Mitfi: il-ħoss tas-sorsi ħajjin jiġi ddekodifikat għal PCM, kif jagħmel Kodi, mingħajr Atmos. Japplika mill-vidjo li jmiss."
 
 #: /xml/Variables.xml
-#. The enhancement layer of a MEL stream, which is not decoded: its RPUs say that it carries no residual
+#. The MEL metadata says there is no residual to add. EL stands for enhancement layer.
 msgctxt "#51962"
-msgid "not decoded"
-msgstr "mhux iddekodifikat"
+msgid "EL not needed"
+msgstr "EL bla bżonn"
 
 #: xbmc/windowing/gbm/WinSystemGbm.cpp
 #. Notification: when the modes of the display changed while Kodi runs (a TV input setting, another display) and the resolutions were made again of them, the interface in the mode it was in (core #59955)
@@ -4970,10 +4970,10 @@ msgid "Your graphics card cannot draw every frame at full precision: the drawing
 msgstr "Il-kard grafika tiegħek ma tistax tiddisinja kull frejm b'eżattezza sħiħa: id-disinn huwa ssimplifikat (ara Sistema)."
 
 #: addons/skin.estuary/xml/DialogPlayerProcessInfo.xml
-#. Hades, sentence: FEL resynchronizing
+#. Player summary when the FEL residual was omitted. The cause is unknown.
 msgctxt "#52716"
-msgid "The enhancement layer is catching up after a seek; the base picture is shown meanwhile."
-msgstr "Is-saff ta' titjib qed jilħaq wara qbiż; l-immaġni bażi tintwera sadanittant."
+msgid "This frame shows the base picture without the extra detail from FEL."
+msgstr "Dan il-frejm juri l-immaġni bażika mingħajr id-dettalji addizzjonali tal-FEL."
 
 #: addons/skin.estuary/xml/DialogPlayerProcessInfo.xml
 #. Hades, sentence: refresh rate mismatch

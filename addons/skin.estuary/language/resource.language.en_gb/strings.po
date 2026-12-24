@@ -1210,9 +1210,9 @@ msgid "FEL residual (last 10 s)"
 msgstr ""
 
 #: /xml/Variables.xml
-#. The FEL enhancement layer is being resynchronized; the picture is drawn without its residual
+#. The base picture was drawn without its FEL residual. EL stands for enhancement layer.
 msgctxt "#51680"
-msgid "enhancement layer resynchronizing"
+msgid "EL omitted"
 msgstr ""
 
 #: /xml/DialogPlayerProcessInfo.xml
@@ -2095,9 +2095,9 @@ msgid "Primaries"
 msgstr ""
 
 #: /xml/Variables.xml
-#. Layers: the FEL enhancement layer is being resynchronized (short form of #51680)
+#. Compact form of #51680, after BL. Keep both FEL and EL in the label.
 msgctxt "#51861"
-msgid "FEL resynchronizing"
+msgid "FEL, EL omitted"
 msgstr ""
 
 #: /xml/DialogPlayerProcessInfo.xml
@@ -2485,9 +2485,9 @@ msgid "On (the default): the sound of live TV and live streams is passed through
 msgstr ""
 
 #: /xml/Variables.xml
-#. The enhancement layer of a MEL stream, which is not decoded: its RPUs say that it carries no residual
+#. The MEL metadata says there is no residual to add. EL stands for enhancement layer.
 msgctxt "#51962"
-msgid "not decoded"
+msgid "EL not needed"
 msgstr ""
 
 #: xbmc/windowing/gbm/WinSystemGbm.cpp
@@ -5157,9 +5157,9 @@ msgid "Your graphics card cannot draw every frame at full precision: the drawing
 msgstr ""
 
 #: addons/skin.estuary/xml/DialogPlayerProcessInfo.xml
-#. Hades, sentence: FEL resynchronizing
+#. Player summary when the FEL residual was omitted. The cause is unknown.
 msgctxt "#52716"
-msgid "The enhancement layer is catching up after a seek; the base picture is shown meanwhile."
+msgid "This frame shows the base picture without the extra detail from FEL."
 msgstr ""
 
 #: addons/skin.estuary/xml/DialogPlayerProcessInfo.xml

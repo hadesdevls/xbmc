@@ -1027,10 +1027,10 @@ msgid "FEL residual (last 10 s)"
 msgstr "Residu FEL (10 d terakhir)"
 
 #: /xml/Variables.xml
-#. The FEL enhancement layer is being resynchronized; the picture is drawn without its residual
+#. The base picture was drawn without its FEL residual. EL stands for enhancement layer.
 msgctxt "#51680"
-msgid "enhancement layer resynchronizing"
-msgstr "lapisan peningkat sedang disinkronkan ulang"
+msgid "EL omitted"
+msgstr "tanpa EL"
 
 #: /xml/DialogPlayerProcessInfo.xml
 #. Row label: why native Dolby Vision output is not used for this video
@@ -1912,10 +1912,10 @@ msgid "Primaries"
 msgstr "Primer warna"
 
 #: /xml/Variables.xml
-#. Layers: the FEL enhancement layer is being resynchronized (short form of #51680)
+#. Compact form of #51680, after BL. Keep both FEL and EL in the label.
 msgctxt "#51861"
-msgid "FEL resynchronizing"
-msgstr "FEL sinkron ulang"
+msgid "FEL, EL omitted"
+msgstr "FEL, tanpa EL"
 
 #: /xml/DialogPlayerProcessInfo.xml
 #. Heading of the column of the source: its video
@@ -2302,10 +2302,10 @@ msgid "On (the default): the sound of live TV and live streams is passed through
 msgstr "Aktif (bawaan): suara TV langsung dan streaming langsung diteruskan seperti video lainnya, termasuk Dolby Atmos. Hades mengikuti jam sumber langsung dengan sedikit memperlambat jamnya sendiri, dan suara yang didekode bersamanya, yang tidak dapat dilakukannya pada suara yang diteruskan: jika jam sumber berjalan lebih lambat dari jam perangkat Anda, pemutaran dapat berhenti sesekali sekitar satu detik untuk mengisi ulang buffer. Mati: suara sumber langsung didekode ke PCM, seperti yang dilakukan Kodi, tanpa Atmos. Berlaku mulai video berikutnya."
 
 #: /xml/Variables.xml
-#. The enhancement layer of a MEL stream, which is not decoded: its RPUs say that it carries no residual
+#. The MEL metadata says there is no residual to add. EL stands for enhancement layer.
 msgctxt "#51962"
-msgid "not decoded"
-msgstr "tidak didekode"
+msgid "EL not needed"
+msgstr "EL tidak perlu"
 
 #: xbmc/windowing/gbm/WinSystemGbm.cpp
 #. Notification: when the modes of the display changed while Kodi runs (a TV input setting, another display) and the resolutions were made again of them, the interface in the mode it was in (core #59955)
@@ -4970,10 +4970,10 @@ msgid "Your graphics card cannot draw every frame at full precision: the drawing
 msgstr "Kartu grafis Anda tidak dapat menggambar setiap frame dengan presisi penuh: penggambaran disederhanakan (lihat Sistem)."
 
 #: addons/skin.estuary/xml/DialogPlayerProcessInfo.xml
-#. Hades, sentence: FEL resynchronizing
+#. Player summary when the FEL residual was omitted. The cause is unknown.
 msgctxt "#52716"
-msgid "The enhancement layer is catching up after a seek; the base picture is shown meanwhile."
-msgstr "Lapisan peningkat sedang menyusul setelah seek; gambar dasar ditampilkan sementara itu."
+msgid "This frame shows the base picture without the extra detail from FEL."
+msgstr "Bingkai ini menampilkan gambar dasar tanpa detail tambahan dari FEL."
 
 #: addons/skin.estuary/xml/DialogPlayerProcessInfo.xml
 #. Hades, sentence: refresh rate mismatch

@@ -97,7 +97,7 @@ struct SummaryInput
   //! Hades: how busy the graphics are, in percent (hades.sys.gpu); -1: not known
   int gpuBusy = -1;
   int stepLevel = 0; //!< the level of simplification of the drawing of native Dolby Vision
-  bool felGap = false; //!< the enhancement layer is catching up after a seek
+  bool felGap = false; //!< the FEL residual was omitted for this picture
   //! the display rate against the video's (FitRate(): exact, multiple, near, mismatch), or empty
   std::string rateFit;
   //! "Adjust display refresh rate" is on (videoplayer.adjustrefreshrate): a rate that does not fit is

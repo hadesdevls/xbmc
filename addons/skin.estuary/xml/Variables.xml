@@ -854,9 +854,9 @@
 	</variable>
 	<variable name="HadesDVLayersVar">
 		<value condition="String.IsEqual(Window(Home).Property(hades.dv.layers),FEL)">BL + EL (FEL)</value>
-		<value condition="String.IsEqual(Window(Home).Property(hades.dv.layers),FELGAP)">BL (FEL: $ADDON[skin.estuary 51680])</value>
+		<value condition="String.IsEqual(Window(Home).Property(hades.dv.layers),FELGAP)">BL (FEL, $ADDON[skin.estuary 51680])</value>
 		<value condition="String.IsEqual(Window(Home).Property(hades.dv.layers),MEL)">BL + EL (MEL)</value>
-		<value condition="String.IsEqual(Window(Home).Property(hades.dv.layers),MELSKIP)">BL + EL (MEL, $ADDON[skin.estuary 51962])</value>
+		<value condition="String.IsEqual(Window(Home).Property(hades.dv.layers),MELSKIP)">BL (MEL, $ADDON[skin.estuary 51962])</value>
 		<value condition="String.IsEqual(Window(Home).Property(hades.dv.layers),BL)">BL</value>
 	</variable>
 	<variable name="HadesDVPathVar">

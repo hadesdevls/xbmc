@@ -1016,10 +1016,10 @@ msgid "FEL residual (last 10 s)"
 msgstr "FEL 残差（最近 10 秒）"
 
 #: /xml/Variables.xml
-#. The FEL enhancement layer is being resynchronized; the picture is drawn without its residual
+#. The base picture was drawn without its FEL residual. EL stands for enhancement layer.
 msgctxt "#51680"
-msgid "enhancement layer resynchronizing"
-msgstr "增强层正在重新同步"
+msgid "EL omitted"
+msgstr "未使用 EL"
 
 #: /xml/DialogPlayerProcessInfo.xml
 #. Row label: why native Dolby Vision output is not used for this video
@@ -1901,10 +1901,10 @@ msgid "Primaries"
 msgstr "原色"
 
 #: /xml/Variables.xml
-#. Layers: the FEL enhancement layer is being resynchronized (short form of #51680)
+#. Compact form of #51680, after BL. Keep both FEL and EL in the label.
 msgctxt "#51861"
-msgid "FEL resynchronizing"
-msgstr "FEL 正在重新同步"
+msgid "FEL, EL omitted"
+msgstr "FEL, 未使用 EL"
 
 #: /xml/DialogPlayerProcessInfo.xml
 #. Heading of the column of the source: its video
@@ -2291,10 +2291,10 @@ msgid "On (the default): the sound of live TV and live streams is passed through
 msgstr "开启（默认）：直播电视和直播流的声音与其他视频一样直通，包括 Dolby Atmos。Hades 通过略微放慢自己的时钟来跟随直播源的时钟，解码后的声音也随之变化，而直通的声音无法这样处理：当信号源的时钟比您的设备慢时，播放可能会不时停顿约一秒以重新填充缓冲区。关闭：直播源的声音解码为 PCM，与 Kodi 的做法一样，没有 Atmos。从下一个视频起生效。"
 
 #: /xml/Variables.xml
-#. The enhancement layer of a MEL stream, which is not decoded: its RPUs say that it carries no residual
+#. The MEL metadata says there is no residual to add. EL stands for enhancement layer.
 msgctxt "#51962"
-msgid "not decoded"
-msgstr "未解码"
+msgid "EL not needed"
+msgstr "无需 EL"
 
 #: xbmc/windowing/gbm/WinSystemGbm.cpp
 #. Notification: when the modes of the display changed while Kodi runs (a TV input setting, another display) and the resolutions were made again of them, the interface in the mode it was in (core #59955)
@@ -4959,10 +4959,10 @@ msgid "Your graphics card cannot draw every frame at full precision: the drawing
 msgstr "您的显卡无法以全精度绘制每一帧：绘制已被简化（见“系统”）。"
 
 #: addons/skin.estuary/xml/DialogPlayerProcessInfo.xml
-#. Hades, sentence: FEL resynchronizing
+#. Player summary when the FEL residual was omitted. The cause is unknown.
 msgctxt "#52716"
-msgid "The enhancement layer is catching up after a seek; the base picture is shown meanwhile."
-msgstr "增强层在跳转后正在追赶；其间显示基础画面。"
+msgid "This frame shows the base picture without the extra detail from FEL."
+msgstr "本帧显示基础层画面，未使用 FEL 提供的额外细节。"
 
 #: addons/skin.estuary/xml/DialogPlayerProcessInfo.xml
 #. Hades, sentence: refresh rate mismatch

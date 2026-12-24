@@ -1831,7 +1831,7 @@ private:
     unsigned int flipsLate = 0;
     double flipGapMaxMs = 0;
     unsigned int fel = 0; //!< presentations with the FEL residual reconstructed
-    unsigned int felWithoutLayer = 0; //!< FEL presentations without it (resynchronizing)
+    unsigned int felWithoutLayer = 0; //!< FEL presentations without a reconstructed residual
     //! Hades: presentations of a picture composed by libplacebo's reshaping, not as CCM 001 does
     unsigned int reshaped = 0;
     //! Hades: presentations in the source transport in IPT-PQ-c2, and in the composer's YCbCr

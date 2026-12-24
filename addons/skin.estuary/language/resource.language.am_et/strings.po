@@ -1022,10 +1022,10 @@ msgid "FEL residual (last 10 s)"
 msgstr "የ FEL ቀሪ (ያለፉት 10 ሰከንድ)"
 
 #: /xml/Variables.xml
-#. The FEL enhancement layer is being resynchronized; the picture is drawn without its residual
+#. The base picture was drawn without its FEL residual. EL stands for enhancement layer.
 msgctxt "#51680"
-msgid "enhancement layer resynchronizing"
-msgstr "የማሻሻያ ንብርብር እንደገና እየተመሳሰለ ነው"
+msgid "EL omitted"
+msgstr "EL ተዘሏል"
 
 #: /xml/DialogPlayerProcessInfo.xml
 #. Row label: why native Dolby Vision output is not used for this video
@@ -1907,10 +1907,10 @@ msgid "Primaries"
 msgstr "Primaries"
 
 #: /xml/Variables.xml
-#. Layers: the FEL enhancement layer is being resynchronized (short form of #51680)
+#. Compact form of #51680, after BL. Keep both FEL and EL in the label.
 msgctxt "#51861"
-msgid "FEL resynchronizing"
-msgstr "FEL እንደገና እየተመሳሰለ ነው"
+msgid "FEL, EL omitted"
+msgstr "FEL, EL ተዘሏል"
 
 #: /xml/DialogPlayerProcessInfo.xml
 #. Heading of the column of the source: its video
@@ -2297,10 +2297,10 @@ msgid "On (the default): the sound of live TV and live streams is passed through
 msgstr "በርቷል (ነባሪው)፦ የቀጥታ ቲቪና የቀጥታ ዥረቶች ድምፅ እንደ ማንኛውም ሌላ ቪዲዮ፣ Dolby Atmos ጨምሮ፣ በቀጥታ ይተላለፋል። Hades የቀጥታ ምንጭን ሰዓት የሚከተለው የራሱን በጥቂቱ በማዘግየት ነው፣ ዲኮድ የተደረገ ድምፅም ከእሱ ጋር፤ ይህን በሚተላለፍ ድምፅ ማድረግ አይችልም፦ የምንጩ ሰዓት ከመሣሪያዎ ሰዓት ሲዘገይ፣ መልሶ ማጫወቱ ማከማቻውን ለመሙላት አልፎ አልፎ ለአንድ ሰከንድ ያህል ሊቆም ይችላል። ጠፍቷል፦ የቀጥታ ምንጮች ድምፅ Kodi እንደሚያደርገው ያለ Atmos ወደ PCM ዲኮድ ይደረጋል። ከሚቀጥለው ቪዲዮ ጀምሮ ተፈጻሚ ይሆናል።"
 
 #: /xml/Variables.xml
-#. The enhancement layer of a MEL stream, which is not decoded: its RPUs say that it carries no residual
+#. The MEL metadata says there is no residual to add. EL stands for enhancement layer.
 msgctxt "#51962"
-msgid "not decoded"
-msgstr "ዲኮድ አልተደረገም"
+msgid "EL not needed"
+msgstr "EL አያስፈልግም"
 
 #: xbmc/windowing/gbm/WinSystemGbm.cpp
 #. Notification: when the modes of the display changed while Kodi runs (a TV input setting, another display) and the resolutions were made again of them, the interface in the mode it was in (core #59955)
@@ -4965,10 +4965,10 @@ msgid "Your graphics card cannot draw every frame at full precision: the drawing
 msgstr "የግራፊክስ ካርድዎ እያንዳንዱን ፍሬም በሙሉ ትክክለኛነት መሳል አይችልም፦ አሳሳሉ ቀለል ተደርጓል (ስርአትን ይመልከቱ)።"
 
 #: addons/skin.estuary/xml/DialogPlayerProcessInfo.xml
-#. Hades, sentence: FEL resynchronizing
+#. Player summary when the FEL residual was omitted. The cause is unknown.
 msgctxt "#52716"
-msgid "The enhancement layer is catching up after a seek; the base picture is shown meanwhile."
-msgstr "የማሻሻያ ንብርብሩ ከዝላይ በኋላ እየደረሰ ነው፤ በዚህ ጊዜ መሠረታዊው ምስል ይታያል።"
+msgid "This frame shows the base picture without the extra detail from FEL."
+msgstr "ይህ ፍሬም የFEL ተጨማሪ ዝርዝር ሳይኖረው መሠረታዊውን ምስል ያሳያል።"
 
 #: addons/skin.estuary/xml/DialogPlayerProcessInfo.xml
 #. Hades, sentence: refresh rate mismatch

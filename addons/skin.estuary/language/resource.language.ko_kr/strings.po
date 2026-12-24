@@ -1016,10 +1016,10 @@ msgid "FEL residual (last 10 s)"
 msgstr "FEL 잔차 (최근 10초)"
 
 #: /xml/Variables.xml
-#. The FEL enhancement layer is being resynchronized; the picture is drawn without its residual
+#. The base picture was drawn without its FEL residual. EL stands for enhancement layer.
 msgctxt "#51680"
-msgid "enhancement layer resynchronizing"
-msgstr "향상 레이어 재동기화 중"
+msgid "EL omitted"
+msgstr "EL 생략"
 
 #: /xml/DialogPlayerProcessInfo.xml
 #. Row label: why native Dolby Vision output is not used for this video
@@ -1901,10 +1901,10 @@ msgid "Primaries"
 msgstr "원색"
 
 #: /xml/Variables.xml
-#. Layers: the FEL enhancement layer is being resynchronized (short form of #51680)
+#. Compact form of #51680, after BL. Keep both FEL and EL in the label.
 msgctxt "#51861"
-msgid "FEL resynchronizing"
-msgstr "FEL 재동기화 중"
+msgid "FEL, EL omitted"
+msgstr "FEL, EL 생략"
 
 #: /xml/DialogPlayerProcessInfo.xml
 #. Heading of the column of the source: its video
@@ -2291,10 +2291,10 @@ msgid "On (the default): the sound of live TV and live streams is passed through
 msgstr "켬(기본값): 라이브 TV와 라이브 스트림의 소리도 Dolby Atmos를 포함해 다른 비디오처럼 패스스루로 전달됩니다. Hades는 라이브 소스의 클럭을 따라가기 위해 자신의 클럭과 디코딩된 소리를 조금 늦춥니다. 패스스루되는 소리는 이렇게 할 수 없으므로, 소스의 클럭이 장치보다 느리면 버퍼를 다시 채우느라 재생이 가끔 약 1초 멈출 수 있습니다. 끔: Kodi처럼 라이브 소스의 소리는 Atmos 없이 PCM으로 디코딩됩니다. 다음 비디오부터 적용됩니다."
 
 #: /xml/Variables.xml
-#. The enhancement layer of a MEL stream, which is not decoded: its RPUs say that it carries no residual
+#. The MEL metadata says there is no residual to add. EL stands for enhancement layer.
 msgctxt "#51962"
-msgid "not decoded"
-msgstr "디코딩하지 않음"
+msgid "EL not needed"
+msgstr "EL 불필요"
 
 #: xbmc/windowing/gbm/WinSystemGbm.cpp
 #. Notification: when the modes of the display changed while Kodi runs (a TV input setting, another display) and the resolutions were made again of them, the interface in the mode it was in (core #59955)
@@ -4959,10 +4959,10 @@ msgid "Your graphics card cannot draw every frame at full precision: the drawing
 msgstr "그래픽 카드가 모든 프레임을 최대 정밀도로 그리지 못해 그리기가 단순화되었습니다 (시스템 참조)."
 
 #: addons/skin.estuary/xml/DialogPlayerProcessInfo.xml
-#. Hades, sentence: FEL resynchronizing
+#. Player summary when the FEL residual was omitted. The cause is unknown.
 msgctxt "#52716"
-msgid "The enhancement layer is catching up after a seek; the base picture is shown meanwhile."
-msgstr "탐색 후 향상 레이어가 따라잡는 중입니다. 그동안 기본 화면이 표시됩니다."
+msgid "This frame shows the base picture without the extra detail from FEL."
+msgstr "이 프레임은 FEL의 추가 세부 정보 없이 기본 영상을 표시합니다."
 
 #: addons/skin.estuary/xml/DialogPlayerProcessInfo.xml
 #. Hades, sentence: refresh rate mismatch

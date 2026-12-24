@@ -1016,10 +1016,10 @@ msgid "FEL residual (last 10 s)"
 msgstr "Residuo FEL (últimos 10 s)"
 
 #: /xml/Variables.xml
-#. The FEL enhancement layer is being resynchronized; the picture is drawn without its residual
+#. The base picture was drawn without its FEL residual. EL stands for enhancement layer.
 msgctxt "#51680"
-msgid "enhancement layer resynchronizing"
-msgstr "a capa de mellora está a resincronizarse"
+msgid "EL omitted"
+msgstr "sen EL"
 
 #: /xml/DialogPlayerProcessInfo.xml
 #. Row label: why native Dolby Vision output is not used for this video
@@ -1901,10 +1901,10 @@ msgid "Primaries"
 msgstr "Primarias"
 
 #: /xml/Variables.xml
-#. Layers: the FEL enhancement layer is being resynchronized (short form of #51680)
+#. Compact form of #51680, after BL. Keep both FEL and EL in the label.
 msgctxt "#51861"
-msgid "FEL resynchronizing"
-msgstr "FEL resincronizándose"
+msgid "FEL, EL omitted"
+msgstr "FEL, sen EL"
 
 #: /xml/DialogPlayerProcessInfo.xml
 #. Heading of the column of the source: its video
@@ -2291,10 +2291,10 @@ msgid "On (the default): the sound of live TV and live streams is passed through
 msgstr "Activado (o predeterminado): o son da TV en directo e dos streams en directo pásase directamente como o de calquera outro vídeo, Dolby Atmos incluído. Hades segue o reloxo dunha orixe en directo retardando un pouco o seu, e o son decodificado con el, o que non pode facer co son que se pasa directamente: cando o reloxo da orixe vai máis lento que o do teu dispositivo, a reprodución pode parar de cando en cando durante un segundo para encher o seu búfer. Desactivado: o son das orixes en directo decodifícase a PCM, como o fai Kodi, sen Atmos. Aplícase desde o vídeo seguinte."
 
 #: /xml/Variables.xml
-#. The enhancement layer of a MEL stream, which is not decoded: its RPUs say that it carries no residual
+#. The MEL metadata says there is no residual to add. EL stands for enhancement layer.
 msgctxt "#51962"
-msgid "not decoded"
-msgstr "non decodificada"
+msgid "EL not needed"
+msgstr "non cómpre a EL"
 
 #: xbmc/windowing/gbm/WinSystemGbm.cpp
 #. Notification: when the modes of the display changed while Kodi runs (a TV input setting, another display) and the resolutions were made again of them, the interface in the mode it was in (core #59955)
@@ -4959,10 +4959,10 @@ msgid "Your graphics card cannot draw every frame at full precision: the drawing
 msgstr "A túa tarxeta gráfica non pode debuxar todos os fotogramas con precisión completa: o debuxo simplifícase (ver Sistema)."
 
 #: addons/skin.estuary/xml/DialogPlayerProcessInfo.xml
-#. Hades, sentence: FEL resynchronizing
+#. Player summary when the FEL residual was omitted. The cause is unknown.
 msgctxt "#52716"
-msgid "The enhancement layer is catching up after a seek; the base picture is shown meanwhile."
-msgstr "A capa de mellora está a poñerse ao día despois dun salto; mentres tanto amósase a imaxe base."
+msgid "This frame shows the base picture without the extra detail from FEL."
+msgstr "Este fotograma amosa a imaxe base sen os detalles adicionais da FEL."
 
 #: addons/skin.estuary/xml/DialogPlayerProcessInfo.xml
 #. Hades, sentence: refresh rate mismatch
