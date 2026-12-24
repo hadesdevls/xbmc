@@ -18,6 +18,7 @@ extern "C"
 #include "PictureByHand.h"
 
 #include <array>
+#include <functional>
 #include <memory>
 #include <optional>
 #include <string>
@@ -54,6 +55,29 @@ std::string Greys(DISPLAY_LUT::Kind kind);
 std::optional<Colours> DisplayColours(bool* bad = nullptr);
 //! Why those that are set cannot be used, in English; empty: they can, or none are set
 std::string ColoursWhy();
+//! ... of these
+std::string ColoursWhy(const Colours& colours);
+//! White and primaries of the films (BT.709): what is there to start from where nothing was typed
+constexpr Colours COLOURS_709{0.64f, 0.33f, 0.30f, 0.60f, 0.15f, 0.06f, 0.3127f, 0.3290f};
+
+//! The label and the help of each value of the fine adjustment, in the order of FineValues(), and how it is written
+struct FineWord
+{
+  int label;
+  int help;
+  const char* format;
+};
+constexpr std::array<FineWord, 11> FINE_WORDS{{{66785, 66796, "{:+.1f} %"},
+                                               {66786, 66797, "{:+.1f} %"},
+                                               {66787, 66798, "{:+.2f}"},
+                                               {66788, 66799, "{:+.1f} %"},
+                                               {66789, 66799, "{:+.1f} %"},
+                                               {66790, 66799, "{:+.1f} %"},
+                                               {66791, 66800, "{:+.1f} %"},
+                                               {66792, 66800, "{:+.1f} %"},
+                                               {66793, 66800, "{:+.1f} %"},
+                                               {66794, 66801, "{:.0f} K"},
+                                               {66795, 66802, "{:+.1f}"}}};
 
 //! The saturation and the hue of the film (video: as VideoPicture::doviVideo; profiled: a profile gave any of it)
 dvbridge_colour Colour(unsigned int video, bool* profiled = nullptr);
@@ -61,6 +85,10 @@ dvbridge_colour Colour(unsigned int video, bool* profiled = nullptr);
 dvbridge_shape Shape(unsigned int video, bool* profiled = nullptr, bool* missing = nullptr);
 //! The curves that the user drew
 std::vector<Curve> Curves(bool* bad = nullptr);
+//! One that is being drawn (CDrafts), kept for the video that it is tried in; its number, or 0. Any thread
+int KeepDraft(Curve curve, const std::function<bool(int)>& named);
+//! ... and the one with that number, where none that is saved has it
+std::optional<Curve> Draft(int id);
 
 //! How long the mapping takes to rise and to fall within a scene, in seconds (0: at once, and never)
 struct Speeds

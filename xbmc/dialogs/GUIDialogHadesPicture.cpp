@@ -53,8 +53,6 @@ constexpr const char* HALF = "hades.half";
 constexpr const char* TYPED = "hades.shape";
 //! The numbers of the display's colours, one by one: "hades.colour0" to 7
 constexpr const char* COLOUR = "hades.colour";
-//! White of the films, where nothing was typed yet
-constexpr std::array<float, 8> PRIMARIES_709{0.64f, 0.33f, 0.30f, 0.60f, 0.15f, 0.06f, 0.3127f, 0.3290f};
 
 const CLocalizeStrings& Strings()
 {
@@ -77,25 +75,6 @@ bool Playing()
   const auto player = CServiceBroker::GetAppComponents().GetComponent<CApplicationPlayer>();
   return player && player->IsPlayingVideo();
 }
-
-//! The labels and the helps of the fine adjustment, in the order of BY_HAND::FineValues(), and how a value is written
-struct FineWords
-{
-  int label;
-  int help;
-  const char* format;
-};
-constexpr std::array<FineWords, 11> FINE_WORDS{{{66785, 66796, "{:+.1f} %"},
-                                                {66786, 66797, "{:+.1f} %"},
-                                                {66787, 66798, "{:+.2f}"},
-                                                {66788, 66799, "{:+.1f} %"},
-                                                {66789, 66799, "{:+.1f} %"},
-                                                {66790, 66799, "{:+.1f} %"},
-                                                {66791, 66800, "{:+.1f} %"},
-                                                {66792, 66800, "{:+.1f} %"},
-                                                {66793, 66800, "{:+.1f} %"},
-                                                {66794, 66801, "{:.0f} K"},
-                                                {66795, 66802, "{:+.1f}"}}};
 
 //! The settings of the film, in the order of the window
 constexpr std::array<const char*, 24> FILM{
@@ -245,18 +224,18 @@ void CGUIDialogHadesPicture::InitializeDisplay(const std::shared_ptr<CSettingGro
 {
   using KODI::WINDOWING::GBM::DISPLAY_LUT::Kind;
   dvbridge_fine fine = BY_HAND::Fine(m_what == What::DISPLAY_SDR ? Kind::SDR : Kind::HDR);
-  for (size_t i = 0; i < FINE_WORDS.size(); ++i)
+  for (size_t i = 0; i < BY_HAND::FINE_WORDS.size(); ++i)
   {
     const BY_HAND::FineValue& value = BY_HAND::FineValues()[i];
-    AddSlider(group, value.name, FINE_WORDS[i].label, SettingLevel::Basic, value.of(fine), FINE_WORDS[i].format,
-              value.low, value.step, value.high, FINE_WORDS[i].label, popup, false, true, FINE_WORDS[i].help);
+    AddSlider(group, value.name, BY_HAND::FINE_WORDS[i].label, SettingLevel::Basic, value.of(fine), BY_HAND::FINE_WORDS[i].format,
+              value.low, value.step, value.high, BY_HAND::FINE_WORDS[i].label, popup, false, true, BY_HAND::FINE_WORDS[i].help);
   }
 }
 
 void CGUIDialogHadesPicture::InitializeColours(const std::shared_ptr<CSettingGroup>& group)
 {
   // (typed, one by one: a meter gives them with four decimals)
-  const BY_HAND::Colours colours = BY_HAND::DisplayColours().value_or(PRIMARIES_709);
+  const BY_HAND::Colours colours = BY_HAND::DisplayColours().value_or(BY_HAND::COLOURS_709);
   for (int i = 0; i < static_cast<int>(colours.size()); ++i)
     AddEdit(group, COLOUR + std::to_string(i), 66807 + i, SettingLevel::Basic, BY_HAND::Number(colours[i], 4), false,
             false, 66807 + i, false, true, 66815);
@@ -370,7 +349,7 @@ void CGUIDialogHadesPicture::OnSettingChanged(const std::shared_ptr<const CSetti
   }
   if (m_what == What::COLOURS)
   {
-    BY_HAND::Colours colours = BY_HAND::DisplayColours().value_or(PRIMARIES_709);
+    BY_HAND::Colours colours = BY_HAND::DisplayColours().value_or(BY_HAND::COLOURS_709);
     const auto text = std::dynamic_pointer_cast<const CSettingString>(setting);
     if (!text || !id.starts_with(COLOUR))
       return;
@@ -567,8 +546,8 @@ void CGUIDialogHadesPicture::BackToNormal()
   else if (m_what == What::COLOURS)
   {
     settings->SetString(CSettings::SETTING_VIDEOSCREEN_HADESDISPLAYCOLOURS, "");
-    for (int i = 0; i < static_cast<int>(PRIMARIES_709.size()); ++i)
-      GetSettingsManager()->SetString(COLOUR + std::to_string(i), BY_HAND::Number(PRIMARIES_709[i], 4));
+    for (int i = 0; i < static_cast<int>(BY_HAND::COLOURS_709.size()); ++i)
+      GetSettingsManager()->SetString(COLOUR + std::to_string(i), BY_HAND::Number(BY_HAND::COLOURS_709[i], 4));
   }
   else
   {
@@ -630,8 +609,11 @@ void CGUIDialogHadesPicture::CurvesFiller(const std::shared_ptr<const CSetting>&
     list.emplace_back(curve.name, curve.id);
     found = found || curve.id == current;
   }
+  // (one that a phone is drawing now, and that nobody saved)
+  if (!found && BY_HAND::Draft(current))
+    list.emplace_back(Strings().Get(66931), current);
   // (one that was deleted: the automatic one is what is used)
-  if (!found)
+  else if (!found)
     current = 0;
 }
 

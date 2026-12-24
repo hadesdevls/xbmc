@@ -19,6 +19,8 @@ extern "C"
 #include <array>
 #include <charconv>
 #include <cmath>
+#include <functional>
+#include <map>
 #include <optional>
 #include <string>
 #include <string_view>
@@ -277,9 +279,31 @@ inline bool CurveValid(const Curve& curve)
   return dvbridge_shape_valid(&shape) && !CurveLeavesDark(curve);
 }
 
+//! What a text says of one, "over or fixed|peak|film:display,film:display...|name", for a number; none where it cannot be
+//! read, or is no curve
+inline std::optional<Curve> CurveOf(std::string_view text, int id)
+{
+  const auto fields = Split(text, '|');
+  if (fields.size() != 4 || (fields[0] != "over" && fields[0] != "fixed"))
+    return {};
+  const auto peak = NumberOf(fields[1]);
+  if (!peak)
+    return {};
+  Curve curve{id, std::string(fields[3]), fields[0] == "fixed", static_cast<float>(*peak), {}};
+  for (const std::string_view point : Split(fields[2], ','))
+  {
+    const auto pair = Split(point, ':');
+    const auto film = NumberOf(pair[0]), display = pair.size() == 2 ? NumberOf(pair[1]) : std::nullopt;
+    if (!film || !display)
+      return {};
+    curve.points.push_back({static_cast<float>(*film), static_cast<float>(*display)});
+  }
+  return CurveValid(curve) ? std::optional<Curve>(std::move(curve)) : std::nullopt;
+}
+
 /*!
- * \brief The curves that a text keeps, "number|over or fixed|peak|film:display,film:display...|name" and a ";" between
- *        one and the next. Whole or not at all: none where any of it cannot be read
+ * \brief The curves that a text keeps, "number|" and what CurveOf() reads of each, and a ";" between one and the next.
+ *        Whole or not at all: none where any of it cannot be read
  */
 inline std::optional<std::vector<Curve>> CurvesOf(std::string_view text)
 {
@@ -290,27 +314,81 @@ inline std::optional<std::vector<Curve>> CurvesOf(std::string_view text)
     return curves;
   for (const std::string_view one : Split(text, ';'))
   {
-    const auto fields = Split(one, '|');
-    if (fields.size() != 5 || (fields[1] != "over" && fields[1] != "fixed") || curves.size() == MAX_CURVES)
+    const size_t bar = one.find('|');
+    const auto id = NumberOf(one.substr(0, bar));
+    if (bar == std::string_view::npos || curves.size() == MAX_CURVES || !id || *id < 1 || *id > MAX_CURVE_ID ||
+        *id != std::floor(*id))
       return {};
-    const auto id = NumberOf(fields[0]), peak = NumberOf(fields[2]);
-    if (!id || !peak || *id < 1 || *id > MAX_CURVE_ID || *id != std::floor(*id))
+    auto curve = CurveOf(one.substr(bar + 1), static_cast<int>(*id));
+    if (!curve || std::any_of(curves.begin(), curves.end(), [&](const Curve& c) { return c.id == curve->id; }))
       return {};
-    Curve curve{static_cast<int>(*id), std::string(fields[4]), fields[1] == "fixed", static_cast<float>(*peak), {}};
-    for (const std::string_view point : Split(fields[3], ','))
-    {
-      const auto pair = Split(point, ':');
-      const auto film = NumberOf(pair[0]), display = pair.size() == 2 ? NumberOf(pair[1]) : std::nullopt;
-      if (!film || !display)
-        return {};
-      curve.points.push_back({static_cast<float>(*film), static_cast<float>(*display)});
-    }
-    if (!CurveValid(curve) || std::any_of(curves.begin(), curves.end(), [&](const Curve& c) { return c.id == curve.id; }))
-      return {};
-    curves.push_back(std::move(curve));
+    curves.push_back(std::move(*curve));
   }
   return curves;
 }
+
+//! ... and the text of them
+inline std::string CurvesText(const std::vector<Curve>& curves)
+{
+  // (a light of 1000 cd/m2 has no thousandths)
+  const auto light = [](float v) { return Number(static_cast<double>(v), v < 1.0f ? 4 : v < 100.0f ? 3 : v < 1000.0f ? 2 : 1); };
+  std::string text;
+  for (const Curve& curve : curves)
+  {
+    text += (text.empty() ? "" : ";") + std::to_string(curve.id) + (curve.fixed ? "|fixed|" : "|over|") + light(curve.peak);
+    char sign = '|';
+    for (const auto& [film, display] : curve.points)
+    {
+      text += sign + light(film) + ':' + light(display);
+      sign = ',';
+    }
+    text += '|' + curve.name;
+  }
+  return text;
+}
+
+/*!
+ * \brief The curves that somebody draws and nobody saved yet, each by a number that no saved one has: what is tried in a
+ *        film names one as it names one that is saved, so that it can go back to it
+ */
+class CDrafts
+{
+public:
+  static constexpr int FIRST = 800; //!< to MAX_CURVE_ID; those that are saved go up from 1
+
+  /*!
+   * \param named whether what can go back to a curve still names that number
+   * \return its number (one that draws the same, with the same name, keeps the one that it has); 0: it is no curve, or
+   *         there is no number left
+   */
+  int Keep(Curve curve, const std::vector<Curve>& saved, const std::function<bool(int)>& named)
+  {
+    curve.id = FIRST;
+    if (!CurveValid(curve))
+      return 0;
+    std::erase_if(m_curves, [&named](const auto& one) { return !named(one.first); });
+    for (const auto& [id, one] : m_curves)
+      if (one.fixed == curve.fixed && one.peak == curve.peak && one.points == curve.points && one.name == curve.name)
+        return id;
+    for (int id = MAX_CURVE_ID; id >= FIRST; --id)
+      if (!m_curves.contains(id) && !named(id) &&
+          std::none_of(saved.begin(), saved.end(), [id](const Curve& one) { return one.id == id; }))
+      {
+        curve.id = id;
+        m_curves.emplace(id, std::move(curve));
+        return id;
+      }
+    return 0;
+  }
+  const Curve* Find(int id) const
+  {
+    const auto at = m_curves.find(id);
+    return at == m_curves.end() ? nullptr : &at->second;
+  }
+
+private:
+  std::map<int, Curve> m_curves;
+};
 
 //! The shape of the mapping's curve that the integers of the settings say (hundredths; dvbridge_shape), with a curve
 //! drawn by hand or without one (null)

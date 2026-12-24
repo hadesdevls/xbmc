@@ -3587,6 +3587,10 @@ msgctxt "#66930"
 msgid "What few people change: it is there from the beginning where your settings are at the level Advanced or Expert."
 msgstr "Lo que poca gente cambia: está desde el principio si tus ajustes están en el nivel Avanzado o Experto."
 
+msgctxt "#66931"
+msgid "A curve that is not saved yet"
+msgstr "Una curva sin guardar"
+
 msgctxt "#66950"
 msgid "Raise the clock of the graphics card when a video falls behind"
 msgstr "Subir el reloj de la tarjeta gráfica cuando un video se retrasa"

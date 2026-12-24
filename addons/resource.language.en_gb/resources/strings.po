@@ -34647,6 +34647,12 @@ msgctxt "#66930"
 msgid "What few people change: it is there from the beginning where your settings are at the level Advanced or Expert."
 msgstr ""
 
+#. Hades, the picture by hand: among the curves to choose from (66758), one that is being drawn from the page of Hades in the browser
+#: xbmc/dialogs/GUIDialogHadesPicture.cpp
+msgctxt "#66931"
+msgid "A curve that is not saved yet"
+msgstr ""
+
 #. Hades: label of setting "videoplayer.hadesgpuclock"
 #: system/settings/settings.xml
 msgctxt "#66950"

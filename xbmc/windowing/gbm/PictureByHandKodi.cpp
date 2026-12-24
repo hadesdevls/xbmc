@@ -22,6 +22,7 @@ extern "C"
 #include <algorithm>
 #include <cmath>
 #include <cstring>
+#include <mutex>
 
 namespace KODI::WINDOWING::GBM::BY_HAND
 {
@@ -50,6 +51,9 @@ std::array<double, 8> Primaries(const float* xy)
   std::copy(xy, xy + 8, out.begin());
   return out;
 }
+
+std::mutex g_draftsLock;
+CDrafts g_drafts;
 
 //! (the gamuts of DisplayLut.h and those of the mapping)
 dvbridge_hdr10_gamut GamutOf(DISPLAY_LUT::Gamut gamut)
@@ -132,16 +136,35 @@ std::vector<Curve> Curves(bool* bad)
   return curves ? std::move(*curves) : std::vector<Curve>();
 }
 
+int KeepDraft(Curve curve, const std::function<bool(int)>& named)
+{
+  const auto saved = Curves();
+  const std::lock_guard lock(g_draftsLock);
+  return g_drafts.Keep(std::move(curve), saved, named);
+}
+
+std::optional<Curve> Draft(int id)
+{
+  const std::lock_guard lock(g_draftsLock);
+  const Curve* one = g_drafts.Find(id);
+  return one ? std::optional<Curve>(*one) : std::nullopt;
+}
+
 std::string ColoursWhy()
 {
   bool bad = false;
   const auto colours = DisplayColours(&bad);
   if (!colours)
     return bad ? "not the x and y of red, green, blue and white" : "";
+  return ColoursWhy(*colours);
+}
+
+std::string ColoursWhy(const Colours& colours)
+{
   // (a mapping of the bridge says it: the same check that it makes when it is given them)
   dvbridge_hdr10_mapping any{};
   const char* said = nullptr;
-  if (dvbridge_hdr10_mapping_set_own(&any, colours->data(), &said))
+  if (dvbridge_hdr10_mapping_set_own(&any, colours.data(), &said))
     return "";
   return said ? said : "not a gamut";
 }
@@ -154,8 +177,11 @@ dvbridge_shape Shape(unsigned int video, bool* profiled, bool* missing)
   std::vector<Curve> curves;
   if (chosen)
     curves = Curves();
-  const auto curve =
-      std::find_if(curves.begin(), curves.end(), [chosen](const Curve& c) { return c.id == chosen; });
+  auto curve = std::find_if(curves.begin(), curves.end(), [chosen](const Curve& c) { return c.id == chosen; });
+  // (one that is being drawn, and is tried in this video)
+  if (chosen && curve == curves.end())
+    if (auto draft = Draft(chosen))
+      curve = curves.insert(curves.end(), std::move(*draft));
   if (missing)
     *missing = chosen && curve == curves.end();
   return ShapeOf(of(CSettings::SETTING_VIDEOSCREEN_HADESMAPSTART), of(CSettings::SETTING_VIDEOSCREEN_HADESMAPSHOULDER),
