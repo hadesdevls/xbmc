@@ -399,6 +399,8 @@
 					<font>HadesPanel</font>
 					<textcolor>FFC6C9D0</textcolor>
 					<label>$VAR[HadesOvLinkVar]</label>
+					<!-- (what nobody says has its row, with its name, on the page of the system) -->
+					<visible>String.IsEqual(Window(Home).Property(hades.out.signal),dv) | String.IsEqual(Window(Home).Property(hades.out.depthkind),dv) | String.IsEqual(Window(Home).Property(hades.out.depthkind),link) | String.IsEqual(Window(Home).Property(hades.out.depthkind),reported) | String.IsEqual(Window(Home).Property(hades.out.depthkind),fixed) | String.IsEqual(Window(Home).Property(hades.out.depthkind),upto)</visible>
 				</control>
 				<control type="image">
 					<left>605</left>
@@ -1024,7 +1026,7 @@
 						<param name="valuewidth" value="230"/>
 						<param name="namewidth" value="330"/>
 						<param name="value" value="$INFO[Player.Process(deintmethod)]"/>
-						<param name="visible" value="!String.IsEmpty(Player.Process(deintmethod)) + !String.IsEqual(Player.Process(deintmethod),none)"/>
+						<param name="visible" value="!String.IsEmpty(Player.Process(deintmethod)) + !String.IsEqual(Player.Process(deintmethod),none) + !String.IsEqual(Player.Process(deintmethod),unknown)"/>
 						<param name="width" value="560"/>
 						<param name="height" value="34"/>
 					</include>

@@ -5344,12 +5344,6 @@ msgid "Speakers"
 msgstr "ஸ்பீக்கர்கள்"
 
 #: addons/skin.estuary/xml/DialogPlayerProcessInfo.xml
-#. Hades, note where there are none
-msgctxt "#52815"
-msgid "The levels are shown while a Dolby Vision video plays."
-msgstr "Dolby Vision காணொளி இயங்கும்போது நிலைகள் காட்டப்படும்."
-
-#: addons/skin.estuary/xml/DialogPlayerProcessInfo.xml
 #. Hades, value: the video is decoded by the graphics card, then its interface in brackets
 msgctxt "#52817"
 msgid "Graphics card"

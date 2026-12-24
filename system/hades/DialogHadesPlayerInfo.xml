@@ -493,6 +493,7 @@
 					<font>HadesPanel</font>
 					<textcolor>FFC6C9D0</textcolor>
 					<label>$VAR[HadesOvLinkVar]</label>
+					<visible>String.IsEqual(Window(Home).Property(hades.out.signal),dv) | String.IsEqual(Window(Home).Property(hades.out.depthkind),dv) | String.IsEqual(Window(Home).Property(hades.out.depthkind),link) | String.IsEqual(Window(Home).Property(hades.out.depthkind),reported) | String.IsEqual(Window(Home).Property(hades.out.depthkind),fixed) | String.IsEqual(Window(Home).Property(hades.out.depthkind),upto)</visible>
 					<align>left</align>
 					<disabledcolor>40FFFFFF</disabledcolor>
 					<selectedcolor>FFFFB70F</selectedcolor>
@@ -3315,7 +3316,7 @@
 					<control type="group">
 						<width>560</width>
 						<height>34</height>
-						<visible>!String.IsEmpty(Player.Process(deintmethod)) + !String.IsEqual(Player.Process(deintmethod),none)</visible>
+						<visible>!String.IsEmpty(Player.Process(deintmethod)) + !String.IsEqual(Player.Process(deintmethod),none) + !String.IsEqual(Player.Process(deintmethod),unknown)</visible>
 						<control type="label">
 							<left>0</left>
 							<top>0</top>

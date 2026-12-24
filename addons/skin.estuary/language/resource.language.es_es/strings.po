@@ -5292,8 +5292,8 @@ msgstr "Altavoces"
 #: addons/skin.estuary/xml/DialogPlayerProcessInfo.xml
 #. Hades, note where there are none
 msgctxt "#52815"
-msgid "The levels are shown while a Dolby Vision video plays."
-msgstr "Los niveles se ven mientras se reproduce un vídeo Dolby Vision."
+msgid "The levels are shown while Hades uses the Dolby Vision of the video."
+msgstr "Los niveles se ven mientras Hades usa el Dolby Vision del vídeo."
 
 #: addons/skin.estuary/xml/DialogPlayerProcessInfo.xml
 #. Hades, value: the video is decoded by the graphics card, then its interface in brackets
