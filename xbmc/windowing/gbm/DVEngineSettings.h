@@ -88,6 +88,8 @@ struct CDVEngineSettings
     bool keepRepeats = true;
     //! videoscreen.hadesdvnotrims, the other way round
     bool trims = true;
+    //! videoscreen.hadesdvgamutfine
+    bool fineGamut = false;
   };
   //! What advancedsettings.xml says (its defaults: nothing)
   struct Advanced
@@ -112,6 +114,9 @@ struct CDVEngineSettings
   //! 8): a setting of the Dolby Vision group (videoscreen.hadesdvnotrims), not of the engine, that
   //! a native output takes with them when it starts
   bool trims = true;
+  //! the finer table of the gamut mapping, for a picture mapped to the display (Low-Latency):
+  //! videoscreen.hadesdvgamutfine (CDVBridgeGLES::UseGamutTable())
+  bool fineGamut = false;
   // what advancedsettings.xml decided, for the log
   bool aheadByAdvanced = false;
   bool stepByAdvanced = false;
@@ -149,6 +154,7 @@ struct CDVEngineSettings
     s.keepRepeats = read.keepRepeats && advanced.keepRepeats;
     s.keepRepeatsByAdvanced = !advanced.keepRepeats;
     s.trims = read.trims;
+    s.fineGamut = read.fineGamut;
     return s;
   }
 
@@ -197,6 +203,8 @@ struct CDVEngineSettings
       text += " (advancedsettings.xml: dvkeeprepeats)";
     if (!trims)
       text += "; the display is sent no trims (levels 2, 8 and 10 of the metadata left out)";
+    if (fineGamut)
+      text += "; the finer gamut mapping table where a picture is mapped (Low-Latency)";
     if (!PathKept() || !StepKept())
       text += "; nothing that is measured in this video is kept";
     return text;
