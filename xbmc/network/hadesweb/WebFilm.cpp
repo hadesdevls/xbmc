@@ -412,7 +412,7 @@ void Film(const Order& order, const CAnswer& answer)
       if (!(order.number == 1 ? power.CanSuspend() : power.CanPowerdown()))
         return answer(Result::NOTHING);
       answer(Result::DONE);
-      CLog::Log(LOGINFO, "Hades in the browser: {} from the phone \"{}\"", order.number == 1 ? "suspended" : "powered off", order.by);
+      CLog::Log(LOGINFO, "Hades in the browser: {} from a phone", order.number == 1 ? "suspended" : "powered off");
       return messenger->PostMsg(order.number == 1 ? TMSG_SUSPEND : TMSG_POWERDOWN);
     case Op::RESTART:
       if (order.number == 2 && !KODI::PLATFORM::LINUX::HADESBOOT::CanRebootToWindows())
@@ -420,7 +420,7 @@ void Film(const Order& order, const CAnswer& answer)
       if (order.number == 2 && !KODI::PLATFORM::LINUX::HADESBOOT::SetWindowsForNextStart())
         return answer(Result::NOTHING);
       answer(Result::DONE);
-      CLog::Log(LOGINFO, "Hades in the browser: restarted{} from the phone \"{}\"", order.number == 2 ? " in Windows" : "", order.by);
+      CLog::Log(LOGINFO, "Hades in the browser: restarted{} from a phone", order.number == 2 ? " in Windows" : "");
       return messenger->PostMsg(TMSG_RESTART);
     default:
       return;

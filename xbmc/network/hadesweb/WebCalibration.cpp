@@ -406,7 +406,7 @@ void Use(const Order& order, const CAnswer& answer)
   History().Did({0, false, CALIBRATION_CHANGED, before, State(settings)}, Clock());
   Changed(settings);
   CLog::Log(LOGINFO, "Hades in the browser: the calibration for {}, from a phone: {}", kind == Kind::SDR ? "SDR" : "HDR",
-            path.empty() ? "none" : order.text);
+            path.empty() ? "none" : "a file");
   answer(Result::DONE);
 }
 
@@ -435,7 +435,7 @@ std::string Write(const std::string& path, const void* bytes, size_t size)
   if (!wrong)
     return "";
   unlink(next.c_str());
-  CLog::Log(LOGWARNING, "Hades in the browser: {} could not be saved: {}", path, std::strerror(wrong));
+  CLog::Log(LOGWARNING, "Hades in the browser: a file could not be saved in {}: {}", path.substr(0, path.rfind('/')), std::strerror(wrong));
   return wrong == ENOSPC || wrong == EDQUOT ? "full" : "write";
 }
 
@@ -507,7 +507,7 @@ void Add(const Order& order, const CAnswer& answer)
             found.time = about->time;
             g_found[to] = found;
           }
-          CLog::Log(LOGINFO, "Hades in the browser: a calibration came from a phone: {} ({}, {} bytes)", to, found.format, bytes.size());
+          CLog::Log(LOGINFO, "Hades in the browser: a calibration came from a phone ({}, {} bytes)", found.format, bytes.size());
         }
         ++g_changes;
         CVariant out(CVariant::VariantTypeObject);
@@ -524,7 +524,7 @@ void Out(const Order& order, const CAnswer& answer)
     return answer(Result::NOT_THAT);
   if (unlink((Folder() + order.text).c_str()) != 0)
   {
-    CLog::Log(LOGWARNING, "Hades in the browser: the calibration {} could not be deleted: {}", order.text, std::strerror(errno));
+    CLog::Log(LOGWARNING, "Hades in the browser: a calibration could not be deleted: {}", std::strerror(errno));
     return answer(Result::NOTHING);
   }
   // (nothing is left pointing at a file that is not there, nor for another display)
@@ -539,7 +539,7 @@ void Out(const Order& order, const CAnswer& answer)
   for (const std::string& folder : {std::string(FOLDER), Folder()})
     Screen()->ForgetDisplayLut(folder + order.text);
   Changed(settings);
-  CLog::Log(LOGINFO, "Hades in the browser: the calibration {} was deleted from a phone", order.text);
+  CLog::Log(LOGINFO, "Hades in the browser: a calibration was deleted from a phone");
   answer(Result::DONE);
 }
 

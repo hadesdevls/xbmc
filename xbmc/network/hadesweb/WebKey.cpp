@@ -76,7 +76,8 @@ void Look()
     return;
   g_watch.reset();
   const std::string& name = lock->phones.All().front().name;
-  CLog::Log(LOGINFO, "Hades in the browser: a phone is in with a key from the boot partition: {}", name);
+  // (whose phone it is stays out of the log, which is shared: the TV asks, and says it there)
+  CLog::Log(LOGINFO, "Hades in the browser: a phone is in with a key from the boot partition");
   using namespace KODI::MESSAGING;
   const auto said = HELPERS::ShowYesNoDialogText(
       CVariant{PARTS::Text(67005)},

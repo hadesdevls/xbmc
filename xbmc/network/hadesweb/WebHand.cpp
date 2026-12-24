@@ -363,7 +363,7 @@ int SaveCurve(const std::shared_ptr<CSettings>& settings, int which, Curve curve
   if (drawn)
     TryCurve(id, batch);
   why = Result::DONE;
-  CLog::Log(LOGINFO, "Hades in the browser: the curve \"{}\" was saved from a phone, with {} points", curve.name, curve.points.size());
+  CLog::Log(LOGINFO, "Hades in the browser: a curve was saved from a phone, with {} points", curve.points.size());
   return id;
 }
 

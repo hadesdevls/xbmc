@@ -342,7 +342,7 @@ bool Do(const Order& order, const std::optional<Control::State>& state)
   {
     if (!g_tray.room || g_tray.from != order.from || !Choose(order.text, {g_tray.room, true}))
       return false;
-    CLog::Log(LOGINFO, "Hades in the browser: a room correction came from a phone: {}", g_tray.room->name);
+    CLog::Log(LOGINFO, "Hades in the browser: a room correction came from a phone");
     Empty();
     return true;
   }

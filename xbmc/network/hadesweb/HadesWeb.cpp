@@ -604,9 +604,8 @@ void CHadesWeb::Carry(uint64_t ticket, Level level, const Order& order)
     // Who may restart the PC may restart Kodi while it answers, as in the menu of the TV; the others, once it does not
     if (!May(level, Op::RESTART))
       return Done(ticket, Result::LEVEL);
-    CLog::Log(LOGINFO, "Hades in the browser: {} asked for from the phone \"{}\"",
-              order.op == Op::RESTART_KODI ? "Kodi started again," : order.number ? "a start with everything as it comes," : "the way back from it,",
-              order.by);
+    CLog::Log(LOGINFO, "Hades in the browser: {} asked for from a phone",
+              order.op == Op::RESTART_KODI ? "Kodi started again," : order.number ? "a start with everything as it comes," : "the way back from it,");
     const bool clean = order.op == Op::START_CLEAN && order.number;
     return Done(ticket, HELPER::Do(clean ? HELPER::CLEAN : HELPER::RESTART_KODI) ? Result::DONE : Result::NOTHING);
   }
