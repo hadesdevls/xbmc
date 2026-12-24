@@ -1376,6 +1376,13 @@ bool CTagLoaderTagLib::Load(const std::string& strFileName, CMusicInfoTag& tag, 
         file = oggVorbisFile = new Ogg::Vorbis::File(stream);
       }
     }
+    if (oggVorbisFile && !oggVorbisFile->isValid()) // and either can have Opus
+    {
+      delete file;
+      file = nullptr;
+      oggVorbisFile = nullptr;
+      file = oggOpusFile = new Ogg::Opus::File(stream);
+    }
   }
   catch (const std::exception& ex)
   {
