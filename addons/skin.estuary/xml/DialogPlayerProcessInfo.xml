@@ -3,9 +3,13 @@
 	<depth>DepthOSD</depth>
 	<defaultcontrol always="true">5558</defaultcontrol>
 	<!-- Hades: a video opens on the overview page (5556); the other pages are a press of left or right
-	     away. No fades: the panel is static while it is open, and it is there at once. -->
-	<onload condition="Player.HasVideo">SetFocus(5556)</onload>
+	     away. No fades: the panel is static while it is open, and it is there at once. Opened as
+	     ActivateWindow(playerprocessinfo,dolbyvision) (a key of the keymaps: holding Y on a game controller, Shift+O
+	     on a keyboard), on the Dolby Vision page (5555): the dialog sets hades.info.open before this runs. -->
+	<onload condition="Player.HasVideo + !String.IsEqual(Window(Home).Property(hades.info.open),dolbyvision)">SetFocus(5556)</onload>
+	<onload condition="Player.HasVideo + String.IsEqual(Window(Home).Property(hades.info.open),dolbyvision)">SetFocus(5555)</onload>
 	<onunload>ClearProperty(PlayerInfoDialogFocus,Home)</onunload>
+	<onunload>ClearProperty(hades.info.open,Home)</onunload>
 	<controls>
 		<!-- Hades: the player information, key O (design B, the path of the signal). One opaque panel (the picture
 		     behind it may be bright HDR, and text on a translucent panel would be washed out) in one frame for every

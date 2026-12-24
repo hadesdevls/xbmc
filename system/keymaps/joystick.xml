@@ -118,6 +118,9 @@
            other controller, the button mapped as Start in Settings > System > Input -->
       <start holdtime="500">PlayerProcessInfo</start>
       <back>FullScreen</back>
+      <!-- Hades: holding Y opens the player information on its Dolby Vision page (a short press is FullScreen, as
+           before): Y of an Xbox controller, Triangle of a PlayStation one -->
+      <y holdtime="500">ActivateWindow(playerprocessinfo,dolbyvision)</y>
       <guide>OSD</guide>
       <up>ChapterOrSceneOrBigStepForward</up>
       <down>ChapterOrSceneOrBigStepBack</down>
