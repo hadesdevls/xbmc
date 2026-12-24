@@ -219,10 +219,10 @@ protected:
   //! Hades: what a picture of the decoder of both views says of its base view
   //! (KODI::MULTIVIEW::HybridSaw()); false where the stream is to be opened again (LeaveHybrid())
   bool HybridSaw(const AVFrame* frame);
-  //! Hades: whether a stream whose two views the processor did not decode in time is opened again
-  //! with the graphics card's decoder for the base view (KODI::MULTIVIEW::HybridInsteadOf2D(), and a
-  //! VAAPI device of the display that can be had) rather than playing its base view alone
-  bool HybridInsteadOf2DNow() const;
+  //! Hades: whether the graphics card's decoder can be had for the base view of a stream whose two
+  //! views the processor alone did not decode in time (KODI::MULTIVIEW::HybridBaseForTwoViews(),
+  //! and a VAAPI device of the display)
+  KODI::MULTIVIEW::HybridBase HybridWouldBe() const;
   //! Hades: the graphics card's decoder of the base view given up after its pictures were used:
   //! the stream is opened again, both views decoded by the processor
   CDVDVideoCodec::VCReturn LeaveHybrid();
@@ -314,10 +314,10 @@ protected:
   //! (KODI::MULTIVIEW::SlowStream): asked when the stream opens, kept when it is given up so
   static bool StillSlow(const CDVDStreamInfo& hints);
   static void KeepSlow(const CDVDStreamInfo& hints);
-  //! Hades: ... and the one opened again for it with the graphics card's decoder for the base view
-  //! (KODI::MULTIVIEW::HybridInsteadOf2D()), kept the same way
-  static bool StillWantsHybrid(const CDVDStreamInfo& hints);
-  static void KeepHybrid(const CDVDStreamInfo& hints);
+  //! Hades: ... and what the graphics card's decoder for the base view and the processor alone took
+  //! for a stream that did not keep up (KODI::MULTIVIEW::AfterSlow()), kept the same way
+  static std::optional<KODI::MULTIVIEW::HybridTimes> KeptHybrid(const CDVDStreamInfo& hints);
+  static void KeepHybrid(const CDVDStreamInfo& hints, const KODI::MULTIVIEW::HybridTimes& times);
   //! Hades: the time spent in the decoder of both views that the processor runs since the last
   //! picture of two views (CMultiviewPacker::Paced())
   std::chrono::steady_clock::duration m_multiviewBusy{};
@@ -339,9 +339,9 @@ protected:
   bool m_multiviewHybridLost = false;
   std::string m_multiviewHybridWhy;
   bool m_multiviewHybridFailed = false;
-  //! Hades: the card's decoder for the base view was asked for this stream because the processor
-  //! alone did not keep up (it is not asked so again: the base view plays alone then)
-  bool m_multiviewHybridTried = false;
+  //! Hades: what is known of this stream with that decoder and without, where it did not keep up
+  //! (KODI::MULTIVIEW::AfterSlow()); it outlives Dispose() too
+  KODI::MULTIVIEW::HybridTimes m_hybridTimes;
 
   struct CDropControl
   {

@@ -752,6 +752,7 @@ void CMultiviewPacker::Paced(bool late, bool judged, PairTimes times, double fps
     if (slow)
     {
       m_slow = true;
+      m_slowMs = said.waitedMs;
       char text[320];
       std::snprintf(text, sizeof(text),
                     "decoder wait exceeded the limit in %u consecutive windows of %u pictures "
@@ -800,6 +801,7 @@ void CMultiviewPacker::Judge(bool late, bool judged, const PairTimes& times)
   if (!slow)
     return;
   m_slow = true;
+  m_slowMs = m_pace.said.decoderMs;
   char text[320];
   const int length = std::snprintf(
       text, sizeof(text),

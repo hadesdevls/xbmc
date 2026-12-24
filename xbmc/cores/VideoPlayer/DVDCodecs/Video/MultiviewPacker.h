@@ -203,6 +203,9 @@ public:
   KODI::MULTIVIEW::HeldBy HeldBack() const { return m_pace.heldBy; }
   //! Whether playback fell behind or the decoder wait exceeded its limit
   bool Slow() const { return m_slow; }
+  //! (Hades) ... and the time the player waited for the decoder then, in ms a picture (0: not
+  //! known): KODI::MULTIVIEW::AfterSlow()
+  double SlowMs() const { return m_slowMs; }
 
   //! Whether the stream should go back to the decoder of every other stream, for its base view
   bool GivenUp() const;
@@ -242,6 +245,7 @@ private:
   unsigned int m_heldWindows{0};
   //! Storage for either timing diagnostic. Fail() retains its address.
   std::string m_slowText;
+  double m_slowMs{0.0};
   bool m_slow{false};
   AVFrame* m_waiting{nullptr}; //!< the picture that waits for the other view of its access unit
   std::optional<KODI::MULTIVIEW::View> m_waitingView; //!< ... and what it is, when one waits

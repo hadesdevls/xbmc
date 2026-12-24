@@ -816,12 +816,15 @@ bool CDVDVideoCodecFFmpeg::Open(CDVDStreamInfo &hints, CDVDCodecOptions &options
     m_multiviewHybridLost = false;
     m_hybridState = {};
     // (as the setting says: by default only where the processor alone did not keep up with this
-    // stream, LeaveMultiview(); the processor decodes both views of any other, as before)
-    const bool processorSlow = m_multiviewHybridTried || StillWantsHybrid(hints);
+    // stream, LeaveMultiview(); the processor decodes both views of any other, as before; and not
+    // where it was found to take longer, KODI::MULTIVIEW::AfterSlow())
+    if (const auto kept = KeptHybrid(hints))
+      m_hybridTimes = *kept;
+    const bool processorSlow = m_hybridTimes.tried;
     KODI::MULTIVIEW::HybridBase hybrid = KODI::MULTIVIEW::HybridBaseForTwoViews(
         hints.codec == AV_CODEC_ID_HEVC, (hints.codecOptions & CODEC_FORCE_SOFTWARE) != 0,
         HevcHardwareAllowed(), m_multiviewHybridFailed, m_multiviewNvdec, HybridSetting(),
-        processorSlow, true);
+        processorSlow, true, m_hybridTimes.slower);
     std::string node;
     if (hybrid == KODI::MULTIVIEW::HybridBase::ASKED)
     {
@@ -1245,9 +1248,11 @@ namespace
 // Hades: the stream whose two views the processor did not decode in time (KODI::MULTIVIEW::SlowStream)
 std::mutex g_slowLock;
 KODI::MULTIVIEW::SlowStream g_slow;
-// Hades: ... and the one opened again for it with the graphics card's decoder for the base view,
-// so that it opens so again while its file plays (KODI::MULTIVIEW::HybridInsteadOf2D())
+// Hades: ... and the one that did not keep up with the processor alone or with the graphics card's
+// decoder for the base view, and what each took, so that it opens again as was decided while its
+// file plays (KODI::MULTIVIEW::AfterSlow())
 KODI::MULTIVIEW::SlowStream g_hybrid;
+KODI::MULTIVIEW::HybridTimes g_hybridTimes;
 } // namespace
 
 bool CDVDVideoCodecFFmpeg::StillSlow(const CDVDStreamInfo& hints)
@@ -1259,18 +1264,23 @@ bool CDVDVideoCodecFFmpeg::StillSlow(const CDVDStreamInfo& hints)
   return KODI::MULTIVIEW::StillSlow(g_slow, hints.filename, hints.width, hints.height);
 }
 
-bool CDVDVideoCodecFFmpeg::StillWantsHybrid(const CDVDStreamInfo& hints)
+std::optional<KODI::MULTIVIEW::HybridTimes> CDVDVideoCodecFFmpeg::KeptHybrid(
+    const CDVDStreamInfo& hints)
 {
   std::unique_lock lock(g_slowLock);
   if (g_hybrid.file != hints.filename)
     g_hybrid = {};
-  return KODI::MULTIVIEW::StillSlow(g_hybrid, hints.filename, hints.width, hints.height);
+  if (!KODI::MULTIVIEW::StillSlow(g_hybrid, hints.filename, hints.width, hints.height))
+    return std::nullopt;
+  return g_hybridTimes;
 }
 
-void CDVDVideoCodecFFmpeg::KeepHybrid(const CDVDStreamInfo& hints)
+void CDVDVideoCodecFFmpeg::KeepHybrid(const CDVDStreamInfo& hints,
+                                      const KODI::MULTIVIEW::HybridTimes& times)
 {
   std::unique_lock lock(g_slowLock);
   g_hybrid = {hints.filename, hints.width, hints.height};
+  g_hybridTimes = times;
 }
 
 void CDVDVideoCodecFFmpeg::KeepSlow(const CDVDStreamInfo& hints)
@@ -1279,13 +1289,14 @@ void CDVDVideoCodecFFmpeg::KeepSlow(const CDVDStreamInfo& hints)
   g_slow = {hints.filename, hints.width, hints.height};
 }
 
-bool CDVDVideoCodecFFmpeg::HybridInsteadOf2DNow() const
+KODI::MULTIVIEW::HybridBase CDVDVideoCodecFFmpeg::HybridWouldBe() const
 {
-  KODI::MULTIVIEW::HybridBase wouldBe = KODI::MULTIVIEW::HybridBaseForTwoViews(
+  const KODI::MULTIVIEW::HybridBase wouldBe = KODI::MULTIVIEW::HybridBaseForTwoViews(
       m_hints.codec == AV_CODEC_ID_HEVC, (m_hints.codecOptions & CODEC_FORCE_SOFTWARE) != 0,
-      HevcHardwareAllowed(), m_multiviewHybridFailed, false, HybridSetting(), true, true);
-  if (!KODI::MULTIVIEW::HybridInsteadOf2D(m_multiviewHybrid, m_multiviewHybridTried, wouldBe))
-    return false;
+      HevcHardwareAllowed(), m_multiviewHybridFailed, false, HybridSetting(), true, true,
+      m_hybridTimes.slower);
+  if (wouldBe != KODI::MULTIVIEW::HybridBase::ASKED)
+    return wouldBe;
   // (only where the display's card has a VAAPI device, as Open() would ask it: an NVIDIA card whose
   // NVDEC was refused for this stream has none, and opening the stream again for it would only
   // measure the processor once more before 2D; the device is let go at once)
@@ -1296,10 +1307,10 @@ bool CDVDVideoCodecFFmpeg::HybridInsteadOf2DNow() const
     CLog::Log(LOGINFO,
               "CDVDVideoCodecFFmpeg: the graphics card's decoder for the base view is not asked: {}",
               KODI::MULTIVIEW::HybridBaseWhyNot(KODI::MULTIVIEW::HybridBase::NO_DEVICE));
-    return false;
+    return KODI::MULTIVIEW::HybridBase::NO_DEVICE;
   }
   av_buffer_unref(&device);
-  return true;
+  return wouldBe;
 }
 
 CDVDVideoCodec::VCReturn CDVDVideoCodecFFmpeg::LeaveMultiview()
@@ -1308,21 +1319,39 @@ CDVDVideoCodec::VCReturn CDVDVideoCodecFFmpeg::LeaveMultiview()
   // would be slower), the processor tries them before the base view plays alone
   if (m_multiviewNvdec && !m_multiview->Slow())
     return LeaveNvdec(m_multiview->Reason());
-  // Hades: the processor alone did not keep up: the graphics card's decoder for the base view,
-  // where it can be had and was not tried for this stream, before the base view plays alone
-  // (KODI::MULTIVIEW::HybridInsteadOf2D())
-  if (m_multiview->Slow() && !m_multiviewNvdec && HybridInsteadOf2DNow())
+  // Hades: the two views were not decoded in time: the graphics card's decoder for the base view
+  // where it can be had and was not tried for this stream, or the processor alone again where the
+  // card took longer, before the base view plays alone (KODI::MULTIVIEW::AfterSlow())
+  if (m_multiview->Slow() && !m_multiviewNvdec)
   {
-    CLog::Log(LOGINFO,
-              "CDVDVideoCodecFFmpeg: {}: the stream is opened again with the graphics card's "
-              "decoder for the base view and the processor for the second; where that does not "
-              "keep up either, its base view plays alone",
-              m_multiview->Reason());
-    m_multiviewHybridTried = true;
-    KeepHybrid(m_hints);
-    av_frame_unref(m_pDecodedFrame);
-    m_decoderState = STATE_NONE;
-    return VC_REOPEN;
+    // (given up before one of its pictures was used, the processor decoded both views)
+    const bool withCard = m_multiviewHybrid && !m_hybridState.givenUp;
+    const KODI::MULTIVIEW::WhenSlow next = KODI::MULTIVIEW::AfterSlow(
+        m_hybridTimes, withCard, m_multiview->SlowMs(),
+        withCard || m_hybridTimes.tried ? KODI::MULTIVIEW::HybridBase::FAILED_BEFORE
+                                        : HybridWouldBe());
+    KeepHybrid(m_hints, m_hybridTimes);
+    if (m_hybridTimes.cardMs > 0.0)
+      CLog::Log(LOGINFO,
+                "CDVDVideoCodecFFmpeg: a picture of both views kept the player waiting {:.2f} ms "
+                "with the graphics card's decoder for the base view and {} with the processor alone",
+                m_hybridTimes.cardMs,
+                m_hybridTimes.processorMs > 0.0
+                    ? StringUtils::Format("{:.2f} ms", m_hybridTimes.processorMs)
+                    : std::string("a time not measured"));
+    if (next != KODI::MULTIVIEW::WhenSlow::BASE_VIEW)
+    {
+      CLog::Log(LOGINFO, "CDVDVideoCodecFFmpeg: {}: the stream is opened again {}",
+                m_multiview->Reason(),
+                next == KODI::MULTIVIEW::WhenSlow::WITH_CARD
+                    ? "with the graphics card's decoder for the base view and the processor for the "
+                      "second; where that does not keep up either, what each took decides"
+                    : "with the processor alone for both views, as before the graphics card's "
+                      "decoder was asked; where that does not keep up, its base view plays alone");
+      av_frame_unref(m_pDecodedFrame);
+      m_decoderState = STATE_NONE;
+      return VC_REOPEN;
+    }
   }
   CLog::Log(LOGINFO,
             "CDVDVideoCodecFFmpeg: the decoder of both views is given up for this stream ({}): "

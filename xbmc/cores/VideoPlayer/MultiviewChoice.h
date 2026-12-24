@@ -1174,8 +1174,9 @@ constexpr const char* NvdecWhyNot(Nvdec nvdec)
  *
  * When: never where NVDEC takes both views; else as the setting says (HYBRID_DEFAULT): only for a
  * stream whose two views the processor alone did not decode in time, in place of its base view
- * alone in 2D (HybridInsteadOf2D(); where the card does not keep up either, 2D then), or for every
- * stream from its start. The processor alone decodes both views of any other stream as before.
+ * alone in 2D, or for every stream from its start. The processor alone decodes both views of any
+ * other stream as before. Where the card does not keep up either, what each way took decides
+ * (AfterSlow()): the processor alone again where the card took longer, 2D otherwise.
  * @{
  */
 
@@ -1212,6 +1213,7 @@ enum class HybridBase
   SOFTWARE, //!< the player asked for decoding by the processor
   NOT_ALLOWED, //!< hardware decoding of HEVC is off (the settings of VAAPI)
   FAILED_BEFORE, //!< it was given up for this stream: the processor decodes both views
+  SLOWER, //!< this stream did not keep up with it, nor took less than the processor (AfterSlow())
   NVDEC, //!< NVIDIA's decoder takes both views
   TURNED_OFF, //!< the setting says never
   PROCESSOR_KEEPS_UP, //!< the setting says where the processor does not keep up, and it has
@@ -1222,6 +1224,7 @@ enum class HybridBase
  * \param setting the value of videoplayer.hades3dmvcbase (HYBRID_*); another is taken as the
  *        default
  * \param processorSlow the processor alone did not decode both views of this stream in time
+ * \param slowerBefore with the card this stream took longer than with the processor alone
  */
 constexpr HybridBase HybridBaseForTwoViews(bool hevc,
                                            bool softwareAsked,
@@ -1230,7 +1233,8 @@ constexpr HybridBase HybridBaseForTwoViews(bool hevc,
                                            bool nvdecAsked,
                                            int setting,
                                            bool processorSlow,
-                                           bool device)
+                                           bool device,
+                                           bool slowerBefore)
 {
   const int wanted =
       setting == HYBRID_NEVER || setting == HYBRID_WHERE_SLOW || setting == HYBRID_ALWAYS
@@ -1241,6 +1245,7 @@ constexpr HybridBase HybridBaseForTwoViews(bool hevc,
          : softwareAsked                                 ? HybridBase::SOFTWARE
          : !hardwareAllowed                              ? HybridBase::NOT_ALLOWED
          : failedBefore                                  ? HybridBase::FAILED_BEFORE
+         : slowerBefore                                  ? HybridBase::SLOWER
          : nvdecAsked                                    ? HybridBase::NVDEC
          : wanted == HYBRID_NEVER                        ? HybridBase::TURNED_OFF
          : wanted == HYBRID_WHERE_SLOW && !processorSlow ? HybridBase::PROCESSOR_KEEPS_UP
@@ -1263,6 +1268,8 @@ constexpr const char* HybridBaseWhyNot(HybridBase hybrid)
       return "hardware decoding of HEVC (VAAPI) is off";
     case HybridBase::FAILED_BEFORE:
       return "it was given up for this stream before";
+    case HybridBase::SLOWER:
+      return "this stream did not keep up with it, and the processor alone was not found slower";
     case HybridBase::NVDEC:
       return "NVIDIA's decoder takes both views";
     case HybridBase::TURNED_OFF:
@@ -1276,16 +1283,57 @@ constexpr const char* HybridBaseWhyNot(HybridBase hybrid)
 }
 
 /*!
- * \brief The processor did not decode both views of a stream in time: whether the stream is
- *        opened again with the graphics card's decoder for the base view (true) rather than
- *        going back to its base view alone, in 2D (false)
- * \param hybridNow the card's decoder gave the base view already (then it did not help either)
- * \param hybridTried it was asked for this stream before (it could not be had, or was given up)
- * \param wouldBe HybridBaseForTwoViews() with processorSlow and a device
+ * \brief What each way of decoding both views without NVDEC took for a pair of pictures of a
+ *        stream, measured where it did not keep up (CMultiviewPacker::SlowMs()), and what was
+ *        decided from it (AfterSlow())
  */
-constexpr bool HybridInsteadOf2D(bool hybridNow, bool hybridTried, HybridBase wouldBe)
+struct HybridTimes
 {
-  return !hybridNow && !hybridTried && wouldBe == HybridBase::ASKED;
+  double processorMs{0.0}; //!< the processor alone; 0 where it was not found slow
+  double cardMs{0.0}; //!< the card for the base view and the processor for the second; the same
+  bool tried{false}; //!< the card was asked because the processor alone did not keep up
+  bool slower{false}; //!< the card did not take less: it is not asked for this stream again
+};
+
+//! How a stream whose two views were not decoded in time goes on (AfterSlow())
+enum class WhenSlow
+{
+  WITH_CARD, //!< opened again with the graphics card's decoder for the base view
+  WITHOUT_CARD, //!< opened again with the processor alone for both views
+  BASE_VIEW, //!< its base view alone, in 2D
+};
+
+/*!
+ * \brief The two views of a stream were not decoded in time: how it goes on
+ * \param times what is known of the stream; what was measured and decided now is added
+ * \param withCard the graphics card's decoder gave the base view
+ * \param pairMs the time that the player waited in the decoder for a pair of pictures (0: not
+ *        known)
+ * \param wouldBe HybridBaseForTwoViews() with processorSlow and what is known of the device
+ *
+ * The card's decoder is not faster on every computer: its pictures have to be copied out of the
+ * card, which some do slowly, above all while their clock is low (a Radeon 780M: 16 to 20 ms a
+ * pair with it at 48 pictures a second, and 0.1 ms without). So where a stream does not keep up
+ * with the card, the time a pair took is compared with the one of the processor alone, and the
+ * processor goes on alone where the card took longer, or where the processor was never tried (the
+ * setting has the card asked for every stream). Each way is taken up again once at most: a stream
+ * that keeps up with neither plays in 2D.
+ */
+constexpr WhenSlow AfterSlow(HybridTimes& times, bool withCard, double pairMs, HybridBase wouldBe)
+{
+  if (!withCard)
+  {
+    times.processorMs = pairMs;
+    if (times.tried || times.slower || wouldBe != HybridBase::ASKED)
+      return WhenSlow::BASE_VIEW;
+    times.tried = true;
+    return WhenSlow::WITH_CARD;
+  }
+  times.cardMs = pairMs;
+  if (times.processorMs > 0.0 && times.cardMs < times.processorMs)
+    return WhenSlow::BASE_VIEW;
+  times.slower = true;
+  return WhenSlow::WITHOUT_CARD;
 }
 
 //! What Kodi does with what a picture says of its base view (HybridSaw())
