@@ -71,10 +71,12 @@ std::vector<std::string> NamesOf(const std::vector<PROFILES::Chosen>& choices)
   return names;
 }
 
-//! A list over the video. \return the row chosen, or nothing where it was closed
+//! A list over the video, open at a row, which has a mark if it is what the video has now
+//! \return the row chosen, or nothing where it was closed
 std::optional<int> Choose(const std::string& heading,
                           const std::vector<std::string>& rows,
-                          int first)
+                          int first,
+                          bool inUse)
 {
   auto* dialog = Windows().GetWindow<CGUIDialogSelect>(WINDOW_DIALOG_SELECT);
   if (!dialog)
@@ -83,7 +85,10 @@ std::optional<int> Choose(const std::string& heading,
   dialog->SetHeading(CVariant{heading});
   for (const std::string& row : rows)
     dialog->Add(row);
-  dialog->SetSelected(first);
+  if (inUse)
+    dialog->SetSelected(first);
+  else
+    dialog->SetFocusedRow(first);
   dialog->Open();
   // (closed by something else, it answers with the row selected at the start)
   if (!dialog->IsConfirmed() || dialog->GetSelectedItem() < 0)
@@ -128,7 +133,7 @@ bool CGUIDialogHadesCompare::Ask()
   size_t b = now ? 0 : 1;
   if (choices.size() > 2)
   {
-    const auto first = Choose(Text(65931), names, static_cast<int>(a));
+    const auto first = Choose(Text(65931), names, static_cast<int>(a), true);
     if (!first)
       return false;
     a = static_cast<size_t>(*first);
@@ -144,7 +149,7 @@ bool CGUIDialogHadesCompare::Ask()
         others.push_back(i);
         rows.push_back(names[i]);
       }
-    const auto second = Choose(Text(65932), rows, selected);
+    const auto second = Choose(Text(65932), rows, selected, a != now);
     if (!second)
       return false;
     b = others[static_cast<size_t>(*second)];
@@ -217,7 +222,7 @@ void CGUIDialogHadesCompare::Finish()
     rows.push_back(answer.second);
 
   m_asking = true;
-  const auto row = Choose(Text(65930), rows, 0);
+  const auto row = Choose(Text(65930), rows, 0, false);
   m_asking = false;
   // (it ended while the question was there: the video was paused, or another one plays)
   if (!COMPARE::Active())
