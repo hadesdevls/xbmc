@@ -66,6 +66,7 @@
 #endif
 #ifdef HAVE_DVBRIDGE
 #include "cores/VideoPlayer/DVDCodecs/Video/DVPlaybackPolicy.h"
+#include "dialogs/GUIDialogHadesPicture.h"
 #include "windowing/gbm/DVEngineSettings.h"
 #endif
 #ifdef HAVE_GBM
@@ -633,6 +634,13 @@ void CSettings::InitializeOptionFillers()
       "playerqueuedatasizes", CPlayerSettings::SettingOptionsQueueDataSizesFiller);
   GetSettingsManager()->RegisterSettingOptionsFiller(
       "playerfastforwardspeeds", CPlayerSettings::SettingOptionsFastForwardSpeeds);
+#ifdef HAVE_DVBRIDGE
+  // Hades (3.0): the picture by hand (windowing/gbm/PictureByHand.h): the curves that the user drew, times and light
+  GetSettingsManager()->RegisterSettingOptionsFiller("hadescurves", CGUIDialogHadesPicture::CurvesFiller);
+  GetSettingsManager()->RegisterSettingOptionsFiller("hadesscenerises", CGUIDialogHadesPicture::RisesFiller);
+  GetSettingsManager()->RegisterSettingOptionsFiller("hadesscenefalls", CGUIDialogHadesPicture::FallsFiller);
+  GetSettingsManager()->RegisterSettingOptionsFiller("hadesfilmpeaks", CGUIDialogHadesPicture::PeaksFiller);
+#endif
   // Hades: the picture modes and lens memories of the projector chosen (network/ProjectorControl.h)
   GetSettingsManager()->RegisterSettingOptionsFiller("hadesprojectormodes",
                                                      PROJECTOR::CProjectorControl::ModesFiller);
@@ -798,6 +806,8 @@ void CSettings::InitializeISettingCallbacks()
        CSettings::SETTING_VIDEOSCREEN_BLANKDISPLAYS, CSettings::SETTING_VIDEOSCREEN_WHITELIST,
        CSettings::SETTING_VIDEOSCREEN_10BITSURFACES, CSettings::SETTING_VIDEOSCREEN_HADESRESET,
        CSettings::SETTING_VIDEOSCREEN_HADESPATTERNS,
+       CSettings::SETTING_VIDEOSCREEN_HADESFINESDR, CSettings::SETTING_VIDEOSCREEN_HADESFINEHDR,
+       CSettings::SETTING_VIDEOSCREEN_HADESDISPLAYCOLOURS,
        CSettings::SETTING_VIDEOSCREEN_HADESDVCONVERTERTEST,
        CSettings::SETTING_VIDEOSCREEN_HADESTRY48HZ,
        CSettings::SETTING_VIDEOSCREEN_HADESDV1080,

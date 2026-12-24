@@ -41,6 +41,7 @@
 #include "cores/VideoPlayer/DVDCodecs/Video/DVPlaybackPolicy.h"
 #include "cores/VideoPlayer/VideoRenderers/UpscalerChoice.h"
 #include "dialogs/GUIDialogHadesCompare.h"
+#include "dialogs/GUIDialogHadesPicture.h"
 #include "dialogs/GUIDialogKaiToast.h"
 #include "dialogs/GUIDialogSelect.h"
 #include "guilib/GUIUtils.h"
@@ -90,6 +91,9 @@
 #define SETTING_VIDEO_HADES_FOLDER_PROFILE "video.hadesfolderprofile"
 // Hades: two of the picture profiles, one and then the other over the video (dialogs/GUIDialogHadesCompare.h)
 #define SETTING_VIDEO_HADES_COMPARE_PROFILES "video.hadescompareprofiles"
+// Hades (3.0): the picture by hand (CGUIDialogHadesPicture)
+#define SETTING_VIDEO_HADES_FILM "video.hadesfilm"
+#define SETTING_VIDEO_HADES_DISPLAY "video.hadesdisplay"
 #endif
 
 CGUIDialogVideoSettings::CGUIDialogVideoSettings()
@@ -276,6 +280,12 @@ void CGUIDialogVideoSettings::OnSettingAction(const std::shared_ptr<const CSetti
     CServiceBroker::GetAppMessenger()->PostMsg(TMSG_GUI_ACTIVATE_WINDOW, WINDOW_DIALOG_HADES_PROJECTOR, 0);
   }
 #ifdef HAVE_DVBRIDGE
+  else if (settingId == SETTING_VIDEO_HADES_FILM || settingId == SETTING_VIDEO_HADES_DISPLAY)
+  {
+    Close();
+    CGUIDialogHadesPicture::ShowNext(settingId == SETTING_VIDEO_HADES_FILM ? CGUIDialogHadesPicture::What::FILM
+                                                                          : CGUIDialogHadesPicture::Display());
+  }
   else if (settingId == SETTING_VIDEO_HADES_COMPARE_PROFILES)
   {
     // (the video alone, without the menus that this one was opened from)
@@ -538,6 +548,12 @@ void CGUIDialogVideoSettings::InitializeSettings()
               videoSettings.m_ToneMapParam, "{:2.2f}", 0.1f, 0.1f, 5.0f, 36556, usePopup, false,
               visible);
   }
+
+#ifdef HAVE_DVBRIDGE
+  // Hades (3.0): the picture by hand, over the film
+  AddButton(groupVideo, SETTING_VIDEO_HADES_FILM, 66817, SettingLevel::Basic);
+  AddButton(groupVideo, SETTING_VIDEO_HADES_DISPLAY, 66818, SettingLevel::Basic);
+#endif
 
   // stereoscopic settings
   entries.clear();

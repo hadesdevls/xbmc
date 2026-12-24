@@ -44,6 +44,7 @@ void CGUIDialogVideoOSD::UpdateVisibility()
         windows.IsWindowActive(WINDOW_DIALOG_SUBTITLE_OSD_SETTINGS) ||
         windows.IsWindowActive(WINDOW_DIALOG_VIDEO_OSD_SETTINGS) ||
         windows.IsWindowActive(WINDOW_DIALOG_CMS_OSD_SETTINGS) ||
+        windows.IsWindowActive(WINDOW_DIALOG_HADES_PICTURE) ||
         windows.IsWindowActive(WINDOW_DIALOG_VIDEO_BOOKMARKS) ||
         windows.IsWindowActive(WINDOW_DIALOG_PVR_OSD_CHANNELS) ||
         windows.IsWindowActive(WINDOW_DIALOG_PVR_CHANNEL_GUIDE) ||

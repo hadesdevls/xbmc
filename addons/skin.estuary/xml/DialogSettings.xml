@@ -3,7 +3,7 @@
 	<defaultcontrol>5</defaultcontrol>
 	<include>Animation_DialogPopupOpenClose</include>
 	<controls>
-		<include condition="!$EXP[HadesProjectorOverFilm]">DialogSettingsMiddle</include>
-		<include condition="$EXP[HadesProjectorOverFilm]">DialogSettingsAside</include>
+		<include condition="!$EXP[HadesControlsOverFilm]">DialogSettingsMiddle</include>
+		<include condition="$EXP[HadesControlsOverFilm]">DialogSettingsAside</include>
 	</controls>
 </window>

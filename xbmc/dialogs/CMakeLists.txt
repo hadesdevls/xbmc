@@ -78,6 +78,7 @@ if(ENABLE_DVBRIDGE)
                       GUIDialogHadesMiniInfo.cpp
                       GUIDialogHadesOverlay.cpp
                       GUIDialogHadesPhone.cpp
+                      GUIDialogHadesPicture.cpp
                       GUIDialogHadesScopes.cpp
                       HadesPanelActions.cpp)
   list(APPEND HEADERS GUIDialogHadesBadges.h
@@ -85,8 +86,13 @@ if(ENABLE_DVBRIDGE)
                       GUIDialogHadesMiniInfo.h
                       GUIDialogHadesOverlay.h
                       GUIDialogHadesPhone.h
+                      GUIDialogHadesPicture.h
                       GUIDialogHadesScopes.h
                       HadesPanelActions.h)
 endif()
 
 core_add_library(dialogs)
+if(ENABLE_DVBRIDGE)
+  # Hades: the picture by hand (windowing/gbm/PictureByHandKodi.h)
+  target_link_libraries(${CORE_LIBRARY} PRIVATE dvbridge_core)
+endif()

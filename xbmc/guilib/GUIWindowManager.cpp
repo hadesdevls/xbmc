@@ -135,6 +135,7 @@ void DiscardPayload(KODI::MESSAGING::ThreadMessage& msg)
 #include "dialogs/GUIDialogHadesCompare.h"
 #include "dialogs/GUIDialogHadesMiniInfo.h"
 #include "dialogs/GUIDialogHadesPhone.h"
+#include "dialogs/GUIDialogHadesPicture.h"
 #include "dialogs/GUIDialogHadesScopes.h"
 #endif
 #include "dialogs/GUIDialogPlayerProcessInfo.h"
@@ -317,6 +318,7 @@ void CGUIWindowManager::CreateWindows()
   Add(new CGUIDialogHadesCompare);
   Add(new CGUIDialogHadesMiniInfo);
   Add(new CGUIDialogHadesPhone);
+  Add(new CGUIDialogHadesPicture);
 #endif
   Add(new CGUIDialogSlider);
   Add(new CGUIDialogMusicOSD);
@@ -471,6 +473,7 @@ bool CGUIWindowManager::DestroyWindows()
     DestroyWindow(WINDOW_DIALOG_HADES_BADGES);
     DestroyWindow(WINDOW_DIALOG_HADES_COMPARE);
     DestroyWindow(WINDOW_DIALOG_HADES_MINI_INFO);
+    DestroyWindow(WINDOW_DIALOG_HADES_PICTURE);
 #endif
     DestroyWindow(WINDOW_DIALOG_MUSIC_OSD);
     DestroyWindow(WINDOW_DIALOG_VIS_PRESET_LIST);

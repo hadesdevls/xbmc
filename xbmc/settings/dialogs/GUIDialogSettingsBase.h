@@ -147,7 +147,7 @@ protected:
   /*!
    \brief Hades: the help of a setting; a setting of Hades that is not at its default says its default after it
    */
-  CVariant HadesHelp(const std::shared_ptr<CSetting>& setting) const;
+  virtual CVariant HadesHelp(const std::shared_ptr<CSetting>& setting) const;
   /*!
    \brief Hades: the default of a setting as its control shows a value; empty where it cannot be said
    */

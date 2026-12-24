@@ -13,6 +13,7 @@
 #include "ServiceBroker.h"
 #include "cores/VideoPlayer/VideoRenderers/ColorManager.h"
 #include "dialogs/GUIDialogFileBrowser.h"
+#include "dialogs/GUIDialogHadesPicture.h"
 #include "dialogs/GUIDialogKaiToast.h"
 #include "dialogs/GUIDialogSelect.h"
 #include "filesystem/File.h"
@@ -669,6 +670,11 @@ void CDisplaySettings::OnSettingAction(const std::shared_ptr<const CSetting>& se
     ShowHadesPatterns();
     return;
   }
+#ifdef HAVE_DVBRIDGE
+  // Hades (3.0): the picture by hand: its window of sliders
+  if (CGUIDialogHadesPicture::ShowOf(settingId))
+    return;
+#endif
   // Hades: the test of Dolby Vision through the converter behind the output (the window system has
   // the output: CWinSystemGbm::TestDVConverter())
   if (settingId == CSettings::SETTING_VIDEOSCREEN_HADESDVCONVERTERTEST)
