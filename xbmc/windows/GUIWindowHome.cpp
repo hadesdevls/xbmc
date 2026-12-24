@@ -8,6 +8,7 @@
 
 #include "GUIWindowHome.h"
 
+#include "GUIUserMessages.h"
 #include "ServiceBroker.h"
 #include "application/ApplicationComponents.h"
 #include "application/ApplicationPlayer.h"
@@ -43,6 +44,16 @@ CGUIWindowHome::~CGUIWindowHome(void)
 
 bool CGUIWindowHome::OnAction(const CAction &action)
 {
+  if (m_sourcePosition)
+  {
+    if (action.GetID() == ACTION_NAV_BACK || action.GetID() == ACTION_PREVIOUS_MENU ||
+        !CurrentSource())
+    {
+      ShowSource(0, true);
+      return true;
+    }
+  }
+
   static unsigned int min_hold_time = 1000;
   if (action.GetID() == ACTION_NAV_BACK && action.GetHoldTime() < min_hold_time)
   {
@@ -69,7 +80,14 @@ void CGUIWindowHome::OnInitWindow()
     m_updateRA = (Audio | Video | Totals);
   AddRecentlyAddedJobs( m_updateRA );
 
+  InitSources();
   CGUIWindow::OnInitWindow();
+}
+
+void CGUIWindowHome::OnDeinitWindow(int nextWindowID)
+{
+  ClearSources();
+  CGUIWindow::OnDeinitWindow(nextWindowID);
 }
 
 void CGUIWindowHome::Announce(ANNOUNCEMENT::AnnouncementFlag flag,
@@ -161,6 +179,15 @@ bool CGUIWindowHome::OnMessage(CGUIMessage& message)
   switch ( message.GetMessage() )
   {
   case GUI_MSG_NOTIFY_ALL:
+    if (message.GetParam1() == GUI_MSG_WINDOW_RESET)
+    {
+      if (IsActive())
+        InitSources();
+      else
+        ClearSources();
+    }
+    else if (message.GetParam1() == GUI_MSG_UPDATE_SOURCES && m_sourcePosition)
+      ShowSource(0, true);
     if (message.GetParam1() == GUI_MSG_WINDOW_RESET || message.GetParam1() == GUI_MSG_REFRESH_THUMBS)
     {
       int updateRA = (message.GetSenderId() == GetID()) ? message.GetParam2() : (Video | Audio | Totals);

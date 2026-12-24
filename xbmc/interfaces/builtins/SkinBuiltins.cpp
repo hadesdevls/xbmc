@@ -25,6 +25,7 @@
 #include "guilib/GUIKeyboardFactory.h"
 #include "guilib/GUIUtils.h"
 #include "guilib/GUIWindowManager.h"
+#include "guilib/WindowIDs.h"
 #include "resources/LocalizeStrings.h"
 #include "resources/ResourcesComponent.h"
 #include "settings/Settings.h"
@@ -34,6 +35,7 @@
 #include "utils/StringUtils.h"
 #include "utils/URIUtils.h"
 #include "utils/log.h"
+#include "windows/GUIWindowHome.h"
 
 using namespace ADDON;
 
@@ -723,11 +725,23 @@ static int SkinTimerStop(const std::vector<std::string>& params)
 /// \table_end
 ///
 
+// A skin action selects an operation. Neither a command nor a path is an argument.
+static int HadesHome(const std::vector<std::string>& params)
+{
+  auto* gui = CServiceBroker::GetGUI();
+  if (!gui || params.size() != 1)
+    return -1;
+  if (auto* home = gui->GetWindowManager().GetWindow<CGUIWindowHome>(WINDOW_HOME))
+    home->HadesHome(params.front());
+  return 0;
+}
+
 CBuiltins::CommandMap CSkinBuiltins::GetOperations() const
 {
   return {{"reloadskin", {"Reload Kodi's skin", 0, ReloadSkin}},
           {"unloadskin", {"Unload Kodi's skin", 0, UnloadSkin}},
           {"loadskin", {"Load Kodi's skin", 0, LoadSkin}},
+          {"skin.hadeshome", {"Manage or navigate video sources on Hades Home", 1, HadesHome}},
           {"skin.reset", {"Resets a skin setting to default", 1, SkinReset}},
           {"skin.resetsettings", {"Resets all skin settings", 0, SkinResetAll}},
           {"skin.setaddon", {"Prompts and set an addon", 2, SetAddon}},
