@@ -15,6 +15,7 @@
 #include "PasswordManager.h"
 #include "SMBDirectory.h"
 #include "ServiceBroker.h"
+#include "UnansweredNames.h"
 #include "Util.h"
 #include "commons/Exception.h"
 #include "filesystem/SpecialProtocol.h"
@@ -1657,12 +1658,27 @@ bool CSMB::IsBusy()
 
 CURL CSMB::GetResolvedUrl(const CURL& url)
 {
+  static CUnansweredNames unanswered; // (Hades)
+
   CURL tmpUrl(url);
+  const std::string name = tmpUrl.GetHostName();
   std::string resolvedHostName;
 
   // a name is left as it is where no name cache is registered, as in kodi-test
   const std::shared_ptr<CDNSNameCache> names = CServiceBroker::GetDNSNameCache();
-  if (names && names->Lookup(tmpUrl.GetHostName(), resolvedHostName))
+  if (!names)
+    return tmpUrl;
+
+  bool found = false;
+  const auto from = CUnansweredNames::Clock::now();
+  if (unanswered.Has(name, from))
+    found = names->GetCached(name, resolvedHostName);
+  else
+  {
+    found = names->Lookup(name, resolvedHostName);
+    unanswered.Ended(name, found, from, CUnansweredNames::Clock::now());
+  }
+  if (found)
     tmpUrl.SetHostName(resolvedHostName);
 
   return tmpUrl;

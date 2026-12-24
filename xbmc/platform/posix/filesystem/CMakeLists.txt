@@ -19,7 +19,8 @@ if(TARGET ${APP_NAME_LC}::SmbClient)
                       SMBWSDiscovery.h
                       SMBWSDiscoveryListener.h
                       SMBWSDiscoveryUtils.h
-                      SMBZeroconfServers.h)
+                      SMBZeroconfServers.h
+                      UnansweredNames.h)
 endif()
 
 core_add_library(platform_posix_filesystem)
