@@ -448,6 +448,10 @@ struct dvbridge_renderer {
     bool rgb_kept_valid;
     bool reused, reuse_off;
     bool reuse_ccm; /* (the converted render that left it composed as ETSI GS CCM 001 does) */
+    /* Hades: a picture made larger after it is mapped, from step-down level 1 on (mapped_first()): the picture at its
+     * own size, whether the last picture is one of those, and that it failed on this GPU */
+    pl_tex small;
+    bool enlarges, small_failed;
 };
 
 /* Hades: the alpha of the picture of the composed way, that Kodi draws over: its blend functions
@@ -1108,6 +1112,8 @@ void dvbridge_renderer_reset(struct dvbridge_renderer *r)
     dvbridge_renderer_recover(r);
     /* Hades: (and the copy of a converted picture, made again where a picture is drawn again) */
     pl_tex_destroy(r->gpu, &r->rgb_kept);
+    pl_tex_destroy(r->gpu, &r->small);
+    r->enlarges = false;
     /* (and nothing that a texture of hdr10 holds is taken in a new stream) */
     r->hdr10_holds[0] = r->hdr10_holds[1] = false;
     if (r->renderer)
@@ -1207,6 +1213,7 @@ void dvbridge_renderer_destroy(struct dvbridge_renderer *r)
     pl_tex_destroy(r->gpu, &r->hdr10[0]);
     pl_tex_destroy(r->gpu, &r->hdr10[1]);
     pl_tex_destroy(r->gpu, &r->noise);
+    pl_tex_destroy(r->gpu, &r->small);
     pl_tex_destroy(r->gpu, &r->rgb);
     pl_tex_destroy(r->gpu, &r->rgb_kept);
     /* (Hades: what the upscaler's shaders drew into, and their dispatch) */
@@ -2487,6 +2494,7 @@ static bool render(struct dvbridge_renderer *r, const struct pl_frame *source,
     r->geometry = geometry;
     r->source = false;
     r->scaled_source = false;
+    r->enlarges = false;
     r->gui_convertible = false;
     r->gui_converted = false;
     if (!r->low_latency && source_possible(r, source, metadata, bytes, geometry) &&
@@ -4339,6 +4347,64 @@ static pl_tex noise_texture(struct dvbridge_renderer *r, unsigned name)
     return r->noise;
 }
 
+/* Hades: a picture mapped to the display at its own size and then made larger, not the other way round: a quarter of the
+ * pixels to map for a 1920x1080 picture on a 3840x2160 output. It gives other codes: as near to the picture of the full
+ * size as those of the usual order on a bright display, and a little farther on a dim one and in SDR
+ * (dvbridge_render_set_step()), so it is for a GPU that cannot keep up. The picture between the two is in floats, whole (a part of it is taken by the second step, whose
+ * filter reads around it), and held within the display's peak, which its filter would otherwise ring from. small: the
+ * hooks of the first step; params: those of the whole picture, whose hooks are here the last one, of the output. */
+static struct pl_hook_res small_as_it_is(void *priv, const struct pl_hook_params *p)
+{
+    /* (the scaler reads the whole texture itself, not a copy of it that libplacebo would draw first) */
+    const pl_tex tex = priv;
+    const struct pl_hook_res left = {.output = PL_HOOK_SIG_NONE};
+    if (p->rect.x0 != 0 || p->rect.y0 != 0 || p->rect.x1 != tex->params.w || p->rect.y1 != tex->params.h)
+        return left;
+    pl_shader copy = p->sh;
+    pl_dispatch_abort(p->dispatch, &copy);
+    return (struct pl_hook_res){.output = PL_HOOK_SIG_TEX, .tex = tex, .repr = p->repr, .color = p->color,
+                                .components = p->components, .rect = p->rect};
+}
+
+static bool mapped_first(struct dvbridge_renderer *r, const struct pl_frame *image, const struct pl_frame *target,
+                         const struct pl_render_params *params, const struct pl_hook *const small[], int num_small)
+{
+    const int w = image->planes[0].texture->params.w, h = image->planes[0].texture->params.h;
+    pl_fmt fmt = pl_find_fmt(r->gpu, PL_FMT_FLOAT, 4, 32, 32, PL_FMT_CAP_RENDERABLE | PL_FMT_CAP_SAMPLEABLE);
+    if (!fmt || !pl_tex_recreate(r->gpu, &r->small, pl_tex_params(.w = w, .h = h, .format = fmt, .sampleable = true,
+                                                                  .renderable = true)))
+        return false;
+    struct pl_frame whole = *image, middle = {
+        .num_planes = 1,
+        .planes = {{.texture = r->small, .components = 4, .component_mapping = {0, 1, 2, 3}}},
+        .repr = pl_color_repr_rgb,
+        .color = target->color,
+        .crop = {0, 0, w, h},
+    };
+    whole.crop = middle.crop;
+    struct pl_render_params first = *params;
+    first.hooks = small;
+    first.num_hooks = num_small;
+    if (!render_image(r, &whole, &middle, &first))
+        return false;
+    middle.crop = image->crop;
+    struct pl_render_params second = base_params(r, NULL, 0);
+    second.dovi_ccm = false;
+    second.min_fbo_precision = 32;
+    second.sigmoid_params = NULL;
+    second.disable_linear_scaling = true;
+    const struct pl_hook as_it_is = {.stages = PL_HOOK_RGB, .input = PL_HOOK_SIG_COLOR, .priv = (void *)r->small,
+                                     .hook = small_as_it_is, .signature = 0x4456424844524d31ULL};
+    const struct pl_hook *hooks[] = {&as_it_is, params->hooks[params->num_hooks - 1]};
+    second.hooks = hooks;
+    second.num_hooks = 2;
+    if (r->passtime) {
+        second.info_callback = pass_info;
+        second.info_priv = r;
+    }
+    return pl_render_image(r->renderer, &middle, target, &second);
+}
+
 /* (Hades: plain, a picture that is no Dolby Vision one, of that colour: no metadata, no layer) */
 static bool render_hdr10(struct dvbridge_renderer *r, const struct pl_frame *source,
                          const void *metadata, size_t bytes, double pts, double el_pts,
@@ -4737,8 +4803,32 @@ static bool render_hdr10(struct dvbridge_renderer *r, const struct pl_frame *sou
         params.num_hooks += up->num_hooks;
     }
     r->upscale_tried = upscale && params.hooks == with_upscaler;
-    bool rendered;
-    if (reused) {
+    /* Hades: from level 1 on, a picture made larger is mapped before that (mapped_first()); not with the upscaler's
+     * shaders, which read the luma as it is coded. Where it fails on this GPU, the usual way in the same frame */
+    r->enlarges = !plain && !r->small_failed && !r->upscale_tried && r->hdr10_mapping.enabled &&
+                  view.dst_width > view.src_x1 - view.src_x0 && view.dst_height > view.src_y1 - view.src_y0;
+    struct picture_clamp small_range = {0};
+    struct display_clamp small_peak = {.peak = to_display.peak};
+    const struct pl_hook small_hook =
+        peak_hook ? (struct pl_hook){.stages = PL_HOOK_OUTPUT, .input = PL_HOOK_SIG_COLOR, .priv = &small_peak,
+                                     .hook = clamp_to_display, .signature = 0x4456424844523131ULL}
+                  : (struct pl_hook){.stages = PL_HOOK_OUTPUT, .input = PL_HOOK_SIG_COLOR, .priv = &small_range,
+                                     .hook = clamp_picture, .signature = 0x4456424844523130ULL};
+    const struct pl_hook *small_hooks[] = {trim.on ? &trim_hook : &small_hook, &small_hook};
+    bool rendered = false;
+    if (!reused && r->enlarges && r->step >= 1) {
+        rendered = mapped_first(r, &image, &target, &params, small_hooks, trim.on ? 2 : 1) &&
+                   (peak_hook ? small_peak.called : small_range.called);
+        if (!rendered) {
+            r->small_failed = true;
+            pl_renderer_reset_errors(r->renderer, NULL);
+            dvbridge_gl_drain_errors();
+            clamped.called = to_display.called = trim.called = false;
+        }
+    }
+    if (rendered) {
+        /* (drawn) */
+    } else if (reused) {
         /* (what the hooks of that render found, which it succeeded with) */
         rendered = true;
         ccm_composed = kept >= 0 ? r->hdr10_held_ccm[kept] : r->reuse_ccm;
@@ -5158,7 +5248,8 @@ unsigned int dvbridge_render_step_levels(const struct dvbridge_renderer *r, bool
     /* Hades: the source transport scales up no composed plane (its last picture went out so) */
     if (r && r->source)
         return ipt ? 0x9u : 0x1u;
-    return r && !r->legacy_composer ? 0x9u : 0x3u;
+    /* Hades: a picture made larger as it is mapped to a display, which level 1 maps first (mapped_first()) */
+    return (r && !r->legacy_composer ? 0x9u : 0x3u) | (r && r->enlarges ? 0x2u : 0u);
 }
 
 bool dvbridge_render_ccm_composer(const struct dvbridge_renderer *r)

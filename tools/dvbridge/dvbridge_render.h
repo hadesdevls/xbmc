@@ -615,7 +615,20 @@ bool dvbridge_render_reused(const struct dvbridge_renderer *renderer);
  * enhancement layer is flat (pictures 3 and 27), and on picture 51 11.7 % and 34.3 % of the
  * pixels of the active picture, by 12 codes at most; level 3 changes 2.1 % to 47.8 %, up to 331
  * codes at edges of strong colour, which is why it comes last although it saves the most. A
- * picture that the clause does not cover is composed by the reshaping, at its own level. */
+ * picture that the clause does not cover is composed by the reshaping, at its own level.
+ * Since 3.0, with either composer, a picture mapped to HDR10 or SDR and shown larger than it is (1920x1080 on a
+ * 3840x2160 output; dvbridge_render_hdr10()) is mapped first and made larger then, from level 1 on: a quarter of the
+ * pixels to map, 27 to 40 % less work on a software renderer. Measured on 112 pictures of two films of which the full
+ * size is known, and on a chart of hard edges, against the full size mapped in the same way (Delta E ITP):
+ *   display       film of 69 pictures   film of 43            pictures nearer / farther by over 0.1 %
+ *                 usual  mapped first   usual  mapped first
+ *   1000 cd/m2    7.635  7.633          6.885  6.895          11 / 16
+ *   600 cd/m2     7.272  7.272          6.678  6.691          20 / 36
+ *   400 cd/m2     6.962  6.964          6.469  6.485          24 / 45
+ *   150 cd/m2     6.166  6.171          5.917  5.955          29 / 61
+ *   SDR           5.283  5.313          5.464  5.517           4 / 97
+ * As near on a bright display, and a little farther on a dim one and in SDR (7.5 % in the worst picture; the chart 1.4
+ * to 5.4 %), so the usual order stays where the GPU keeps up. */
 #define DVBRIDGE_STEP_LEVELS 4
 void dvbridge_render_set_step(struct dvbridge_renderer *renderer, int level);
 int dvbridge_render_step(const struct dvbridge_renderer *renderer);
@@ -633,7 +646,8 @@ int dvbridge_render_step(const struct dvbridge_renderer *renderer);
  * changes nothing: 0x7 with the residual, 0x1 without. Hades: but a picture scaled to the screen,
  * which the source transport scales in the composer's representation (more GPU time than
  * converted), goes out converted from level 1 on, as earlier builds sent it, and level 3 scales it
- * up bilinearly there: 0xf with the residual, 0xb without, at every level it is drawn at. */
+ * up bilinearly there: 0xf with the residual, 0xb without, at every level it is drawn at. Hades (3.0):
+ * and one mapped to HDR10 or SDR that is made larger, which level 1 maps first: 0xb without the residual. */
 unsigned int dvbridge_render_step_levels(const struct dvbridge_renderer *renderer, bool residual);
 /* Hades: whether the renderer composes the picture as ETSI GS CCM 001 does (see
  * dvbridge_render_use_ccm_composer()) */

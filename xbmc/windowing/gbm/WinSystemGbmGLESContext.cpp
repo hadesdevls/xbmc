@@ -14599,7 +14599,9 @@ const char* DVStepWhat(int level, bool ccm)
     switch (level)
     {
       case 1:
-        return "the luma of the enhancement layer is resampled between columns from two samples";
+        return "the luma of the enhancement layer is resampled between columns from two samples; a "
+               "picture shown larger than it is as HDR10 or SDR is mapped to the display before it is "
+               "made larger";
       case 2:
         return "the enhancement layer is resampled from the two nearest samples";
       default:
