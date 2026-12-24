@@ -24,6 +24,7 @@ set(HEADERS ActiveAreaZoom.h
             RenderFactory.h
             RenderFlags.h
             RenderQueueOrder.h
+            StartSkips.h
             SubtitleBars.h
             VsyncPhase.h
             RenderInfo.h
