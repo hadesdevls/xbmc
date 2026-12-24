@@ -269,11 +269,15 @@ int CScriptInvocationManager::ExecuteAsync(
     int pluginHandle /* = -1 */)
 {
   if (script.empty())
+  {
+    UnreserveHandle(pluginHandle);
     return -1;
+  }
 
   if (!CFileUtils::Exists(script, false))
   {
     CLog::Log(LOGERROR, "{} - Not executing non-existing script {}", __FUNCTION__, script);
+    UnreserveHandle(pluginHandle);
     return -1;
   }
 
@@ -323,6 +327,21 @@ void CScriptInvocationManager::Unreserve(const std::shared_ptr<ILanguageInvoker>
     reserved.thread->Release();
   else
     SetLastInvokerThread(reserved.thread, reserved.pluginHandle);
+}
+
+void CScriptInvocationManager::UnreserveHandle(int pluginHandle)
+{
+  if (pluginHandle < 0)
+    return;
+
+  std::unique_lock lock(m_critSection);
+  const auto it = std::ranges::find_if(m_reserved, [pluginHandle](const ReservedInvoker& r)
+                                       { return r.pluginHandle == pluginHandle; });
+  if (it == m_reserved.end())
+    return;
+
+  const auto invoker{it->thread->GetInvoker()};
+  Unreserve(invoker);
 }
 
 int CScriptInvocationManager::ExecuteAsync(
