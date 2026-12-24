@@ -1980,16 +1980,18 @@ inline bool Paced(Pace& pace, bool late, bool judged, const PairTimes& times = {
  *        so far behind the sound that the sound ran out (a jump), or the user moved in a video that
  *        does not keep up
  *
- * After a seek of a playback that keeps up, all starts again. Behind, the slow windows in a row are
- * kept: from a jump of the sound to the next there was time for one window only (a Radeon 780M:
- * about ten seconds), so that a processor that did not keep up was never found, and the sound
+ * After a seek of a playback that keeps up, all starts again. Behind, what was found is kept, the
+ * window that is not whole too, and only the first pictures are left out again: from a jump of the
+ * sound to the next there was time for one window only (a Radeon 780M: about ten seconds), and for
+ * none where a picture takes 150 ms, so that what did not keep up was never found, and the sound
  * jumped until the end of the film.
  */
 inline Pace PaceAfterFlush(const Pace& pace, bool behind)
 {
-  Pace after;
-  if (behind)
-    after.slowWindows = pace.slowWindows;
+  if (!behind)
+    return {};
+  Pace after = pace;
+  after.seen = 0;
   return after;
 }
 
@@ -2238,6 +2240,25 @@ inline bool Worked(Work& work, double busyMs, double fps, bool judged)
   work.inWindow = 0;
   work.busyMs = 0.0;
   return work.slowWindows >= WORK_SLOW_WINDOWS;
+}
+
+/*!
+ * \brief Hades: the work after the pictures from before are let go, as PaceAfterFlush()
+ * \param behind the playback was behind then
+ *
+ * Behind, what was measured is kept and only the first pictures are left out again. A processor that
+ * needs 85 ms for a picture of a video of 48 a second gives one window and a half from a jump of the
+ * sound to the next, and a decoder that needs 150 ms not even one: the second slow window in a row
+ * never came, nothing was done, and the sound jumped every seven seconds until the end of the film.
+ * A decoder that keeps up is not slow after a jump either, which ends the row.
+ */
+inline Work WorkAfterFlush(const Work& work, bool behind)
+{
+  if (!behind)
+    return {};
+  Work after = work;
+  after.skipped = 0;
+  return after;
 }
 
 //! Time between pairs at the edges of a decoder work window, including waits elsewhere

@@ -713,7 +713,7 @@ void CMultiviewPacker::Reset(bool behind)
   // (the pace is judged anew after a seek, from its grace on)
   m_pace = PaceAfterFlush(m_pace, behind);
   m_packMs = 0.0;
-  m_work = {};
+  m_work = KODI::MULTIVIEW::WorkAfterFlush(m_work, behind);
   m_workSpan = {};
   m_workWindows = 0;
 }
