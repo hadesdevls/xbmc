@@ -341,8 +341,9 @@ bool dvbridge_render_hdr10_mapping(struct dvbridge_renderer *renderer,
  * lift), nothing above the display's peak), to the target that mapping gives: the peak and the gamut
  * of the display's Dolby VSVDB (DVBRIDGE_HDR10_GAMUT_CUSTOM). dvbridge_render_pack() packs it as
  * YCbCr 4:2:2 at 12 bits in the converted transport's layout, with no metadata in the chroma LSBs
- * (the display management is done). Only the composed way: dvbridge_render_packed() refuses, and
- * dvbridge_render_direct_fits() says no. Not the source transport: the picture is the mapped one, in
+ * (the display management is done), and dvbridge_render_packed() draws and packs it at once, the same
+ * bytes, where nothing is drawn over it, on a GPU with quad operations and for a picture that fills the
+ * raster (dvbridge_render_direct_fits()). Not the source transport: the picture is the mapped one, in
  * BT.2020. Nothing else of a render changes (the step-down levels, the composer, the bars written
  * first). NULL turns it off, the default; a mapping that is not valid, off or not to HDR10 is not
  * taken: it turns it off, and the call returns false. The renderer keeps it through resets. */
