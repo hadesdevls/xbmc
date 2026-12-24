@@ -666,8 +666,8 @@ void CWinSystemGbmGLESContext::PresentRender(bool rendered, bool videoLayer)
     int64_t drainFlipNs = 0;
     // Hades: with something drawn over the picture, the level 5 block that the display is sent
     // is taken out to it (CDVBridgeGLES::Pack()): beyond which edges is measured where the CPU
-    // waits for the GPU anyway (the way that waits, below); a frame ahead it does not, and every
-    // edge that has bars is taken.
+    // waits for the GPU anyway (the way that waits, below); a frame ahead it does not, and the
+    // edges are those of the box of what is drawn (DVCoverBox()), measured without waiting.
     bool ahead = false;
     bool aheadAsked = false;
     auto cover = CDVBridgeGLES::Cover::NONE;
@@ -678,8 +678,23 @@ void CWinSystemGbmGLESContext::PresentRender(bool rendered, bool videoLayer)
               m_modeAnnounce.Pending() != CHeldModeAnnouncement::Step::BEFORE_NEXT;
       aheadAsked = true;
       cover = ahead ? CDVBridgeGLES::Cover::BARS : CDVBridgeGLES::Cover::MEASURE;
+      // Hades: a frame ahead takes the edges whose bars the box of what is drawn reaches into: the
+      // GUI's from the mask of its texture, read back without waiting, and the PQ subtitles' from
+      // where they were drawn; until the mask of this GUI is back, the box measured last, held only
+      // until then (DVBRIDGE_DV_COVER_GUESS). It was every edge with bars, held 2 s: a subtitle or the
+      // volume inside the picture took the bars into the area (issue #40), and a display that lifts
+      // the shadows inside the area lifted the bars. (Low-Latency sends no metadata.)
+      if (ahead && !m_dvBridge->LowLatency())
+      {
+        std::array<int, 4> box{};
+        m_dvBridge->SetCoverBox(box.data(), DVCoverBox(box));
+        cover = CDVBridgeGLES::Cover::BOX;
+      }
     }
     m_dvDrawnOver = false;
+    m_dvGuiOver = false;
+    m_dvOverlaysOver = false;
+    m_dvOverlaysEmpty = false;
     // Hades: (the level of the conversion under the GUI of this frame, once it is packed)
     if (m_dvFrame)
       m_dvGuiDrawn = 0;
@@ -2831,6 +2846,13 @@ bool CWinSystemGbmGLESContext::SetGuiCompositing(int colorTransfer)
       m_guiMask = nullptr;
       m_hdrMaskPending = false;
     }
+    if (m_coverMask)
+    {
+      dvbridge_guimask_destroy(m_coverMask);
+      m_coverMask = nullptr;
+      m_coverPending = false;
+      m_coverKnown = false;
+    }
     m_dvGuiReuse.Restart();
     m_guiSeen = false;
     m_guiReusing = false;
@@ -3277,6 +3299,7 @@ void CWinSystemGbmGLESContext::CompositeGui()
     if (m_dvBridge->GuiInPlace())
     {
       m_dvDrawnOver = true;
+      m_dvGuiOver = true;
       m_dvStats.guiInPlace++;
       // Hades: (Low-Latency: the packer of the converted transport, RenderDVBridge())
       if (m_dvBridge->LowLatency())
@@ -3337,7 +3360,10 @@ void CWinSystemGbmGLESContext::CompositeGui()
   // block that the display is sent in both: so it is a + dst (1 - a); the colour is blended as always
   coverage = dvComposite;
   if (dvComposite)
+  {
     m_dvDrawnOver = true;
+    m_dvGuiOver = true;
+  }
 #endif
   if (coverage)
     glBlendFuncSeparate(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA, GL_ONE, GL_ONE_MINUS_SRC_ALPHA);
@@ -9054,8 +9080,31 @@ bool CWinSystemGbmGLESContext::BeginDVBridgeHDROverlays()
   return true;
 }
 
-void CWinSystemGbmGLESContext::EndDVBridgeHDROverlays()
+void CWinSystemGbmGLESContext::EndDVBridgeHDROverlays(
+    const std::optional<std::array<float, 4>>& drawn)
 {
+  // Hades: where in the raster they went, for the level 5 block of a frame ahead (DVCoverBox()): the
+  // screen coordinates of the overlays are taken over the whole raster (BeginDVBridgeHDROverlays()),
+  // and two pixels more on each side hold what their bilinear sample reaches
+  const float sw = static_cast<float>(GetGfxContext().GetWidth());
+  const float sh = static_cast<float>(GetGfxContext().GetHeight());
+  if (drawn && sw > 0.0f && sh > 0.0f)
+  {
+    const float sx = DVBRIDGE::TRANSPORT_WIDTH / sw, sy = DVBRIDGE::TRANSPORT_HEIGHT / sh;
+    const auto at = [](float v, int lo, int hi) { return std::clamp(static_cast<int>(v), lo, hi); };
+    m_dvOverlayBox = {at(std::floor((*drawn)[0] * sx) - 2, 0, DVBRIDGE::TRANSPORT_WIDTH),
+                      at(std::floor((*drawn)[1] * sy) - 2, 0, DVBRIDGE::TRANSPORT_HEIGHT),
+                      at(std::ceil((*drawn)[2] * sx) + 2, 0, DVBRIDGE::TRANSPORT_WIDTH),
+                      at(std::ceil((*drawn)[3] * sy) + 2, 0, DVBRIDGE::TRANSPORT_HEIGHT)};
+    m_dvOverlaysOver = true;
+  }
+  else if (!drawn)
+    m_dvOverlaysEmpty = true;
+  else
+  {
+    m_dvOverlayBox = {0, 0, DVBRIDGE::TRANSPORT_WIDTH, DVBRIDGE::TRANSPORT_HEIGHT};
+    m_dvOverlaysOver = true;
+  }
   glMatrixProject.PopLoad();
   glBindFramebuffer(GL_FRAMEBUFFER, m_dvOverlayFramebuffer);
   glViewport(m_dvOverlayViewport[0], m_dvOverlayViewport[1], m_dvOverlayViewport[2],
@@ -9573,6 +9622,103 @@ void CWinSystemGbmGLESContext::HdrTilesUpdate(bool dolbyVision)
     m_hdrMaskPending = true;
     m_hdrMaskDv = dolbyVision;
   }
+}
+
+void CWinSystemGbmGLESContext::DVCoverMaskUpdate(bool wanted)
+{
+  // (GLES 3: the mask maker reads the GUI texture with texelFetch and the result back with a fence)
+  if (m_renderableType != EGL_OPENGL_ES3_BIT)
+    return;
+  if (m_coverPending && m_coverMask)
+  {
+    unsigned int columns = 0, rows = 0, serial = 0;
+    m_coverTiles.resize(DVBRIDGE_GUIMASK_TILES_MAX);
+    const int polled =
+        dvbridge_guimask_poll(m_coverMask, m_coverTiles.data(), &columns, &rows, &serial);
+    // (a mask of the size asked for: its box, empty where nothing is drawn)
+    if (polled == 1 && !m_coverStale &&
+        columns == static_cast<unsigned int>((m_coverWidth + 15) / 16) &&
+        rows == static_cast<unsigned int>((m_coverHeight + 15) / 16))
+    {
+      if (!dvbridge_guimask_raster_box(m_coverTiles.data(), columns, rows, m_coverWidth,
+                                       m_coverHeight, m_coverBox.data()))
+        m_coverBox = {0, 0, 0, 0};
+      m_coverGen = serial;
+      m_coverKnown = true;
+    }
+    if (polled != 0)
+    {
+      m_coverPending = false;
+      m_coverStale = false;
+    }
+  }
+  if (!wanted || m_coverPending || m_coverFailed || (m_coverKnown && m_coverGen == m_guiGen) ||
+      !m_guiFbo.IsValid())
+    return;
+  if (!m_coverMask)
+  {
+    m_coverMask = dvbridge_guimask_create();
+    if (!m_coverMask)
+    {
+      m_coverFailed = true;
+      CLog::Log(LOGINFO,
+                "DVBridge: the tile mask of the GUI cannot be made on this GPU: a frame "
+                "presented a frame ahead with something drawn over the picture takes every "
+                "edge with bars into the active area that the display is sent");
+      return;
+    }
+  }
+  if (dvbridge_guimask_request(m_coverMask, m_guiFbo.Texture(), m_guiFboWidth, m_guiFboHeight,
+                               m_guiGen))
+  {
+    m_coverPending = true;
+    m_coverWidth = m_guiFboWidth;
+    m_coverHeight = m_guiFboHeight;
+  }
+}
+
+bool CWinSystemGbmGLESContext::DVCoverBox(std::array<int, 4>& box)
+{
+  static constexpr std::array<int, 4> RASTER{0, 0, DVBRIDGE::TRANSPORT_WIDTH,
+                                             DVBRIDGE::TRANSPORT_HEIGHT};
+  box = {0, 0, 0, 0};
+  const auto add = [&box](const std::array<int, 4>& b)
+  {
+    if (b[2] <= b[0] || b[3] <= b[1])
+      return;
+    if (box[2] <= box[0] || box[3] <= box[1])
+    {
+      box = b;
+      return;
+    }
+    box = {std::min(box[0], b[0]), std::min(box[1], b[1]), std::max(box[2], b[2]),
+           std::max(box[3], b[3])};
+  };
+  bool supposed = false;
+  DVCoverMaskUpdate(m_dvGuiOver);
+  if (m_dvGuiOver)
+  {
+    if (m_coverKnown && m_coverGen == m_guiGen)
+      add(m_coverBox);
+    else
+    {
+      supposed = true;
+      add(m_coverKnown ? m_coverBox : RASTER);
+    }
+  }
+  if (m_dvOverlaysOver)
+    add(m_dvOverlayBox);
+  // (something said it drew over the picture, and nothing of it is known: the whole raster)
+  if (!m_dvGuiOver && !m_dvOverlaysOver && !m_dvOverlaysEmpty)
+  {
+    supposed = true;
+    add(RASTER);
+  }
+  if (supposed)
+    m_dvStats.coverSupposed++;
+  else
+    m_dvStats.coverMeasured++;
+  return supposed;
 }
 
 void CWinSystemGbmGLESContext::DVTilesUpdate(bool wanted)
@@ -10224,6 +10370,10 @@ bool CWinSystemGbmGLESContext::EndDVBridge(bool tellModeset, bool withMode)
     m_dvStart.Ended();
   m_dvStartFirstFrame = false;
   m_dvFrame = false;
+  // Hades: the box of what was drawn over the picture is of this output, not of the next one
+  // (DVCoverBox()); a mask still on its way is dropped when it comes
+  m_coverKnown = false;
+  m_coverStale = m_coverPending;
   // Hades: the next native output measures from the start (on the render thread, DVMeasureReady());
   // so does HDR10+ sent as Dolby Vision where its statistics are missing (DVHdr10PlusMetadata())
   m_dvMeasureRestart = true;
@@ -13037,6 +13187,16 @@ void CWinSystemGbmGLESContext::LogDVStats(const char* period)
     ioctls += StringUtils::Format("; {} frames with GUI elements composited by the packer, from "
                                   "the GUI texture (video/dvguiinplace)",
                                   m_dvStats.guiInPlace);
+  // Hades: of the frames presented a frame ahead with something drawn over the picture, those whose
+  // active area sent took the box of what is drawn as measured, and as supposed while the mask of a
+  // new GUI was not back (DVCoverBox())
+  if (m_dvStats.coverMeasured || m_dvStats.coverSupposed)
+    ioctls +=
+        StringUtils::Format("; {} frames ahead with something drawn over the picture took the "
+                            "bars into the active area sent as far as it was drawn: measured "
+                            "in {}, supposed in {} (its tile mask not back yet)",
+                            m_dvStats.coverMeasured + m_dvStats.coverSupposed,
+                            m_dvStats.coverMeasured, m_dvStats.coverSupposed);
   // Hades: which frames had something over the picture, and why (CDVGuiReuse)
   auto* const gui = CServiceBroker::GetGUI();
   ioctls += m_dvGuiReuse.Line(gui ? gui->GetWindowManager().GetActiveWindowOrDialog() : -1);
@@ -13254,6 +13414,13 @@ void CWinSystemGbmGLESContext::ReleaseGuiComposite()
     dvbridge_guimask_destroy(m_guiMask);
     m_guiMask = nullptr;
     m_hdrMaskPending = false;
+  }
+  if (m_coverMask)
+  {
+    dvbridge_guimask_destroy(m_coverMask);
+    m_coverMask = nullptr;
+    m_coverPending = false;
+    m_coverKnown = false;
   }
   m_guiCompositing = false;
 }
