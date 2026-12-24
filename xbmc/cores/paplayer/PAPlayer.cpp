@@ -66,7 +66,9 @@ void PAPlayer::SoftStart(bool wait/* = false */)
   for(StreamList::iterator itt = m_streams.begin(); itt != m_streams.end(); ++itt)
   {
     StreamInfo* si = *itt;
-    if (si->m_fadeOutTriggered)
+    // The next song is already buffered but still belongs to the
+    // gapless handoff or the scheduled crossfade.
+    if (!si->m_started || si->m_fadeOutTriggered)
       continue;
 
     si->m_stream->Resume();
@@ -107,7 +109,8 @@ void PAPlayer::SoftStop(bool wait/* = false */, bool close/* = true */)
   for(StreamList::iterator itt = m_streams.begin(); itt != m_streams.end(); ++itt)
   {
     StreamInfo* si = *itt;
-    if (si->m_stream)
+    // An unstarted stream is paused. Its fade could never finish.
+    if (si->m_started && si->m_stream)
       si->m_stream->FadeVolume(1.0f, 0.0f, FAST_XFADE_TIME);
 
     if (close)
@@ -136,7 +139,7 @@ void PAPlayer::SoftStop(bool wait/* = false */, bool close/* = true */)
       for(StreamList::iterator itt = m_streams.begin(); itt != m_streams.end(); ++itt)
       {
         StreamInfo* si = *itt;
-        if (si->m_stream && si->m_stream->IsFading())
+        if (si->m_started && si->m_stream && si->m_stream->IsFading())
         {
           lock.unlock();
           wait = true;
@@ -153,7 +156,8 @@ void PAPlayer::SoftStop(bool wait/* = false */, bool close/* = true */)
       for(StreamList::iterator itt = m_streams.begin(); itt != m_streams.end(); ++itt)
       {
         StreamInfo* si = *itt;
-        si->m_stream->Pause();
+        if (si->m_started && si->m_stream)
+          si->m_stream->Pause();
       }
     }
   }
