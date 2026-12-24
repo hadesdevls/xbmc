@@ -248,8 +248,12 @@ namespace XFILE
     struct ReadAheadSlot;
 
     // The read-ahead members are used with the context lock held.
-    void FillReadAhead(uint64_t position);
-    ssize_t ReadFromReadAhead(uint64_t position, void* lpBuf, size_t uiBufSize);
+    // reads: how many to have in flight, as far as READ_AHEAD_BYTES allows
+    void FillReadAhead(uint64_t position, size_t reads);
+    ssize_t ReadFromReadAhead(uint64_t position,
+                              void* lpBuf,
+                              size_t uiBufSize,
+                              size_t readsAhead);
     void DiscardReadAhead();
     static void OnReadAhead(int err, struct nfs_context* nfs, void* data, void* privateData);
 
@@ -257,6 +261,8 @@ namespace XFILE
     std::deque<std::unique_ptr<ReadAheadSlot>> m_readAhead;
     // where the last read of a whole chunk ended
     std::optional<uint64_t> m_wholeChunkEnd;
+    // Hades: whole chunks read one after another, this one included
+    unsigned int m_chunksInRow{0};
     // reads were left to libnfs when it failed to answer them, as on a failed connection
     bool m_readsLeftToLibnfs{false};
   };

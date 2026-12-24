@@ -451,6 +451,10 @@ TEST_F(TestNfsRead, ReadsInWholeChunksKeepReadsInFlight)
   ASSERT_TRUE(ReadAndCheck(file, chunk));
   EXPECT_EQ(0, file.InFlight());
 
+  // Hades: nor are the first few in a row, as of a video read in several places
+  ASSERT_TRUE(ReadAndCheck(file, chunk));
+  ASSERT_TRUE(ReadAndCheck(file, chunk));
+  EXPECT_EQ(0, file.InFlight());
   ASSERT_TRUE(ReadAndCheck(file, chunk));
   EXPECT_GT(file.InFlight(), 0);
 

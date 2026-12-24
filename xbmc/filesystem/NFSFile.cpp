@@ -73,6 +73,8 @@ constexpr auto SETTING_NFS_CHUNKSIZE = "nfs.chunksize";
 // Read-ahead for a reader of whole chunks, so that a link's round trip isn't paid for every chunk:
 // at least two reads, and more while they add up to less than this.
 constexpr uint64_t READ_AHEAD_BYTES = 512 * 1024;
+// Hades: one read ahead for each of these many chunks read in a row
+constexpr unsigned int CHUNKS_PER_READ_AHEAD = 4;
 constexpr int POLL_TIMEOUT_MS = 100;
 
 // libnfs names a context's NFSv4 client after the process ID and the second it was created in.
@@ -1055,16 +1057,19 @@ ssize_t CNFSFile::Read(void *lpBuf, size_t uiBufSize)
       m_readAhead.front()->offset + m_readAhead.front()->consumed != position)
     DiscardReadAhead();
 
-  // Read-ahead starts at the second whole chunk read in a row, as the file cache and CFile's stream
-  // buffer read, not for one chunk read before a seek or close, as by a tag reader. It stops at the
-  // size the file had when it was opened, which a growing file passes.
+  // Read-ahead is for whole chunks read in a row, as the file cache and CFile's stream buffer read,
+  // not for one chunk read before a seek or close, as by a tag reader. It stops at the size the file
+  // had when it was opened, which a growing file passes.
+  // Hades: it grows with the run. A seek waits for the reads in flight and drops them, so a video
+  // read a few chunks at a time in several places would be read slower than without them.
   const bool wholeChunk = uiBufSize >= m_context->GetMaxReadChunkSize();
-  if (m_readAhead.empty() && wholeChunk && m_wholeChunkEnd == position &&
-      position < static_cast<uint64_t>(m_fileSize))
-    FillReadAhead(position);
+  m_chunksInRow = wholeChunk ? (m_wholeChunkEnd == position ? m_chunksInRow + 1 : 1) : 0;
+  const size_t readsAhead = m_chunksInRow / CHUNKS_PER_READ_AHEAD;
+  if (m_readAhead.empty() && readsAhead > 0 && position < static_cast<uint64_t>(m_fileSize))
+    FillReadAhead(position, readsAhead + 1); // this one too
 
   if (!m_readAhead.empty())
-    numberOfBytesRead = ReadFromReadAhead(position, lpBuf, uiBufSize);
+    numberOfBytesRead = ReadFromReadAhead(position, lpBuf, uiBufSize, readsAhead);
   else
   {
 #ifdef LIBNFS_API_V2
@@ -1090,10 +1095,11 @@ ssize_t CNFSFile::Read(void *lpBuf, size_t uiBufSize)
   return numberOfBytesRead;
 }
 
-void CNFSFile::FillReadAhead(uint64_t position)
+void CNFSFile::FillReadAhead(uint64_t position, size_t reads)
 {
   const uint64_t chunkSize = m_context->GetMaxReadChunkSize();
-  const size_t maxReads = static_cast<size_t>(std::max<uint64_t>(2, READ_AHEAD_BYTES / chunkSize));
+  const size_t maxReads = std::min(
+      reads, static_cast<size_t>(std::max<uint64_t>(2, READ_AHEAD_BYTES / chunkSize)));
   uint64_t offset = m_readAhead.empty()
                         ? position
                         : m_readAhead.back()->offset + m_readAhead.back()->buffer.size();
@@ -1118,7 +1124,10 @@ void CNFSFile::FillReadAhead(uint64_t position)
   }
 }
 
-ssize_t CNFSFile::ReadFromReadAhead(uint64_t position, void* lpBuf, size_t uiBufSize)
+ssize_t CNFSFile::ReadFromReadAhead(uint64_t position,
+                                    void* lpBuf,
+                                    size_t uiBufSize,
+                                    size_t readsAhead)
 {
   struct nfs_context* nfs = m_context->GetNfsContext();
   size_t copied = 0;
@@ -1159,7 +1168,7 @@ ssize_t CNFSFile::ReadFromReadAhead(uint64_t position, void* lpBuf, size_t uiBuf
         DiscardReadAhead();
         break;
       }
-      FillReadAhead(position + copied);
+      FillReadAhead(position + copied, readsAhead);
     }
   }
 
@@ -1287,6 +1296,7 @@ void CNFSFile::Close()
     m_pFileHandle = NULL;
     m_fileSize = 0;
     m_wholeChunkEnd.reset();
+    m_chunksInRow = 0;
     m_readsLeftToLibnfs = false;
   }
   m_context.Reset();
