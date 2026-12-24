@@ -487,12 +487,14 @@ void CDisplayInfo::Parse()
               // Hades: HDMI VRR (SupportsHdmiVrr())
               const auto* hf = di_cta_data_block_get_vendor_hdmi_forum(block);
               m_hdmiVrr |= hf && hf->scds.vrr_min_hz > 0;
+              m_hdmiFrl |= hf && hf->scds.max_frl_rate != DI_CTA_HDMI_FRL_UNSUPPORTED;
               break;
             }
             case DI_CTA_DATA_BLOCK_HDMI_SINK_CAP:
             {
               const auto* hf = di_cta_data_block_get_hdmi_sink_cap(block);
               m_hdmiVrr |= hf && hf->scds.vrr_min_hz > 0;
+              m_hdmiFrl |= hf && hf->scds.max_frl_rate != DI_CTA_HDMI_FRL_UNSUPPORTED;
               break;
             }
             case DI_CTA_DATA_BLOCK_VIDEO_CAP:

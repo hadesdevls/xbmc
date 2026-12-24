@@ -14,6 +14,7 @@
 #include "HDROutputRead.h"
 #include "HDRSignal.h"
 #include "LinkDepth.h"
+#include "OutputFormat.h"
 #include "VideoLayerBridge.h"
 #ifdef HAVE_DVBRIDGE
 #include "DVDisplaySignal.h"
@@ -383,6 +384,9 @@ protected:
   //! (OutputFormatCommitted()). The keys name a mode and a value: a choice that the driver refused for
   //! a mode is not asked again for it.
   bool m_outputFormatChoice = false;
+  std::string m_formatProperty; //!< "color format" (Linux 7.3) or NV_CONNECTOR_COLOR_FORMAT (NVIDIA 620)
+  bool m_formatNvidia = false;
+  std::string m_formatNoValueTold; //!< the choice that has no value on this driver, told once
   bool m_maxBitsChoice = false;
   std::optional<uint64_t> m_formatStaged;
   std::string m_formatStagedKey;
@@ -391,6 +395,10 @@ protected:
   std::string m_bitsStagedKey;
   std::string m_bitsRefusedKey;
   void ReadOutputFormat(CDRMConnector& connector);
+  //! Hades: the name of the value of the colour format property for a choice (empty: none)
+  std::string FormatValueName(OUTPUT_FORMAT::Format format) const;
+  //! Hades: HDR as YCbCr 4:2:2 at 12 bits where RGB could not leave 8 bits (OutputFormat.h)
+  void AddHdr422(CDRMAtomic& drm, CDRMConnector& connector);
   void StageOutputFormat();
   void OutputFormatCommitted();
   std::string OutputModeKey() const;
