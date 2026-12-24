@@ -35043,3 +35043,17 @@ msgstr ""
 msgctxt "#67106"
 msgid "The data that this Dolby Vision video makes its colours with is missing from this part of the file. The colours are approximate until it comes back."
 msgstr ""
+
+#. Hades: player information, why the video does not go out in Dolby Vision (after a label, no full stop): a 3D
+#. film that plays one eye, and the setting 67100 is off or was not tried with this display
+#: addons/skin.estuary/xml/Variables.xml
+msgctxt "#67107"
+msgid "\"Dolby Vision for 3D films shown in 2D\" is off"
+msgstr ""
+
+#. Hades: player information, why the video does not go out in Dolby Vision (after a label, no full stop): its
+#. pictures come without their metadata (RPU) now
+#: addons/skin.estuary/xml/Variables.xml
+msgctxt "#67108"
+msgid "this part of the file has no Dolby Vision data"
+msgstr ""

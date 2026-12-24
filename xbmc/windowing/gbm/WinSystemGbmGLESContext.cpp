@@ -15032,6 +15032,15 @@ void CWinSystemGbmGLESContext::PublishDVInfo(bool force)
   if (!native && (reason.empty() || reason == "mode" || reason == "refresh") &&
       DVBRIDGE::BaseLayerRefusedNow())
     reason = "hlgbase";
+  // Hades: its pictures come without their metadata (RPU) for now: the ordinary output until they are back
+  if (!native && (reason.empty() || reason == "mode" || reason == "refresh") &&
+      DVBRIDGE::MetadataMissingNow())
+    reason = "rpu";
+  // Hades: a 3D film that plays one view, whose profile goes out natively only once it was tried with this
+  // display (DVBRIDGE::NativeProfile())
+  if (!native && (reason.empty() || reason == "mode" || reason == "refresh") &&
+      g_dvStreamProfile == 20 && !SendsDVProfile20())
+    reason = "profile20";
   if (!native && reason.empty() && m_dvViewKeepsOrdinary)
     reason = "view";
   // Hades: ... or the window split between the eyes (KODI::UTILS::STEREO3D::NativeOutputTakes())

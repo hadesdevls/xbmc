@@ -70,7 +70,10 @@ inline std::string PictureDetails(std::string_view source,
   else
     out += '-';
   number(dv && profile > 0 && profile <= 127 ? profile : 0);
-  number(dv && profile == 8 && compatibility > 0 && compatibility <= 15 ? compatibility : 0);
+  number(dv && (profile == 8 || profile == 10 || profile == 20) && compatibility > 0 &&
+                 compatibility <= 15
+             ? compatibility
+             : 0);
   out += ':';
   if (dv && (layers == "FEL" || layers == "FELGAP" || layers == "MEL" ||
              layers == "MELSKIP" || layers == "BL"))

@@ -666,7 +666,7 @@ inline std::string SourceHdrType(const std::string& stream,
 
 // ---- the badges
 
-//! "Dolby Vision, FEL", "Dolby Vision, P8.1", "HDR10+", "HDR10", "HLG", "SDR"
+//! "Dolby Vision, FEL", "Dolby Vision, P8.1", "Dolby Vision, P20.0", "HDR10+", "HDR10", "HLG", "SDR"
 inline std::string VideoBadge(const std::string& hdrType,
                               bool hdr10plus,
                               int dvProfile,
@@ -688,7 +688,9 @@ inline std::string VideoBadge(const std::string& hdrType,
     else if (dvProfile > 0)
     {
       detail = "P" + std::to_string(dvProfile);
-      if (dvProfile == 8 && dvCompat > 0)
+      // (a second number of 0 is told where it says what the base layer is: 10.0 and 20.0, like 5)
+      if ((dvProfile == 8 && dvCompat > 0) ||
+          ((dvProfile == 10 || dvProfile == 20) && dvCompat >= 0))
         detail += "." + std::to_string(dvCompat);
     }
     return detail.empty() ? "Dolby Vision" : "Dolby Vision, " + detail;

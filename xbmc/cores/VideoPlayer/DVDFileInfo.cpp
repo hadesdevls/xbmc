@@ -1161,8 +1161,9 @@ bool CDVDFileInfo::DemuxerToStreamDetails(const std::shared_ptr<CDVDInputStream>
                                 ? ""
                                 : std::to_string(static_cast<int>(vstream->dovi.dv_profile));
         // distinguish HDR10 from HLG base
-        // (Hades: of profile 10, AV1, too: "10.1", "10.4")
-        if (vstream->dovi.dv_profile == 8 || vstream->dovi.dv_profile == 10)
+        // (Hades: of profile 10, AV1, too: "10.1", "10.4"; and of 20, MV-HEVC: "20.0", "20.4")
+        if (vstream->dovi.dv_profile == 8 || vstream->dovi.dv_profile == 10 ||
+            vstream->dovi.dv_profile == 20)
         {
           p->m_strHdrDetail += ".";
           p->m_strHdrDetail +=

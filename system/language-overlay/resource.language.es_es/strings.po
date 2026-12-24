@@ -3091,3 +3091,11 @@ msgstr "Esta entrada de la tele no ofrece ahora Dolby Vision, o la salida nativa
 msgctxt "#67106"
 msgid "The data that this Dolby Vision video makes its colours with is missing from this part of the file. The colours are approximate until it comes back."
 msgstr "En esta parte del archivo faltan los datos con los que este vídeo Dolby Vision hace sus colores. Los colores son aproximados hasta que vuelvan."
+
+msgctxt "#67107"
+msgid "\"Dolby Vision for 3D films shown in 2D\" is off"
+msgstr "\"Dolby Vision para películas 3D vistas en 2D\" está apagado"
+
+msgctxt "#67108"
+msgid "this part of the file has no Dolby Vision data"
+msgstr "esta parte del archivo no tiene datos de Dolby Vision"
