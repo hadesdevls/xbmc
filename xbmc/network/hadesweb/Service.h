@@ -43,6 +43,8 @@ public:
   //! called again before that.
   virtual void Look() = 0;
   virtual void Log(const std::string& line) = 0;
+  //! The porter finds this one from now on: whoever answered the phones meanwhile is not needed (rescue/Rescue.cpp)
+  virtual void AtTheDoor() {}
 };
 
 /*!
@@ -57,6 +59,10 @@ public:
   static constexpr int64_t LOOK_BUSY_MS = 200; //!< something changed or was asked for just now
   static constexpr int64_t LOOK_CALM_MS = 1000;
   static constexpr int64_t BUSY_FOR_MS = 5000;
+  //! Look() with no answer for this long: what is behind does not move. The porter is let go of, so that the phones get
+  //! to who can say so and start it again, until it moves. Longer than anything that Kodi does without drawing
+  static constexpr int64_t STUCK_MS = 20 * 1000;
+  static constexpr int64_t DOOR_AGAIN_MS = 5000; //!< a socket that could not be made is tried again
 
   explicit CService(IApplication& app) : m_app(app), m_channel(*this, m_phones) {}
   ~CService() override { Stop(); }
@@ -66,12 +72,16 @@ public:
     std::string path; //!< of the socket, in a folder that exists already
     uid_t user{0}; //!< the only one that is listened to
     gid_t group{0}; //!< who may open the socket, with its owner
+    int open{-1}; //!< the socket, that systemd made: it is neither made nor taken away here
+    int64_t after{0}; //!< ms until it is made: nobody is answered before (Come())
   };
 
   //! phones: what was saved last (empty: nothing). \return false: there is no socket; nothing was started
   bool Start(const Porter& porter, const std::string& phones);
   void Stop();
   bool Running() const { return m_thread.joinable(); }
+  //! Without waiting for Porter::after: somebody at the TV wants a phone in
+  void Come();
 
   //! Something for the channel to do, on its thread and in the order that it comes; from any thread
   void Run(std::function<void(CChannel&, int64_t now)> what);
@@ -83,6 +93,9 @@ private:
   void Wake();
   void Close();
   void Accept();
+  bool OpenDoor(std::string& why);
+  void LeaveDoor();
+  void LoseLine();
   bool ReadPackets(int64_t now);
   void WritePackets();
   void NextLook(int64_t now);
@@ -112,6 +125,10 @@ private:
   bool m_save{false};
   bool m_looking{false};
   int64_t m_lookAt{0};
+  int64_t m_lookedAt{0}; //!< when Look() was called last
+  bool m_stuck{false};
+  int64_t m_doorAt{0}; //!< when the socket is made, while there is none
+  std::string m_noDoor; //!< why it could not be
   int64_t m_busyUntil{0};
 
   std::mutex m_mutex;

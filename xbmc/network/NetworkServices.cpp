@@ -406,8 +406,8 @@ bool CNetworkServices::OnSettingChanging(const std::shared_ptr<const CSetting>& 
   if (settingId == CSettings::SETTING_SERVICES_HADESWEB)
   {
     if (!std::static_pointer_cast<const CSettingBool>(setting)->GetValue())
-      CHadesWeb::Get().Stop();
-    else if (!CHadesWeb::Get().Start())
+      CHadesWeb::Get().TurnOff();
+    else if (!CHadesWeb::Get().Start(true))
     {
       HELPERS::ShowOKDialogText(CVariant{66306}, CVariant{66307});
       return false;
@@ -579,7 +579,9 @@ void CNetworkServices::Start()
   StartZeroconf();
 #ifdef HAVE_DVBRIDGE
   // Hades: the page in a phone's browser
-  if (m_settings->GetBool(CSettings::SETTING_SERVICES_HADESWEB) && !CHadesWeb::Get().Start())
+  if (!m_settings->GetBool(CSettings::SETTING_SERVICES_HADESWEB))
+    CHadesWeb::Get().TurnOff();
+  else if (!CHadesWeb::Get().Start())
     CGUIDialogKaiToast::QueueNotification(
         CGUIDialogKaiToast::Warning,
         CServiceBroker::GetResourcesComponent().GetLocalizeStrings().Get(66306),

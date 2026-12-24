@@ -22,17 +22,22 @@
  * \brief "Hades in your browser": what the page in a phone's browser has of Kodi (services.hadesweb, off by default)
  *
  * Turned on, it starts the thread of the channel (CService) and asks systemd for the port of the porter, and turned
- * off it stops both: there is no port, no process and no thread then. What a phone orders is carried out on the
- * application thread, where it is checked against what the TV shows; and what the phones are told is looked at there a
- * few times a second, only while one listens.
+ * off it stops both: there is no port, no process and no thread then. While it is on, the port is there also where Kodi
+ * does not answer (Stop()): a file beside the phones says that it is on, and with no file the units do nothing. What a
+ * phone orders is carried out on the application thread, where it is checked against what the TV shows; and what the
+ * phones are told is looked at there a few times a second, only while one listens.
  */
 class CHadesWeb : private HADESWEB::IApplication, private ANNOUNCEMENT::IAnnouncer
 {
 public:
   static CHadesWeb& Get();
 
-  bool Start();
+  //! byHand: somebody at the TV turns it on now
+  bool Start(bool byHand = false);
+  //! Kodi ends, or changes of profile: the port stays, and who answers there while Kodi does not says so (rescue/Rescue.cpp)
   void Stop();
+  //! The setting is off: no port, and nothing of it is there when the PC starts either
+  void TurnOff();
   bool Running() const { return m_service.Running(); }
 
   //! Letting a phone in (CGUIDialogHadesPhone); the application thread
@@ -92,6 +97,7 @@ private:
   int64_t Watching() override { return m_watching; }
   void Look() override;
   void Log(const std::string& line) override;
+  void AtTheDoor() override;
 
   // ANNOUNCEMENT::IAnnouncer: when what plays began, for the permissions that end
   void Announce(ANNOUNCEMENT::AnnouncementFlag flag,
@@ -110,7 +116,7 @@ private:
             HADESWEB::Bytes&& given = {},
             HADESWEB::CChannel::What what = HADESWEB::CChannel::What::PICTURE);
 
-  static bool Port(bool open);
+  static bool Unit(const char* name, bool start);
 
   HADESWEB::CService m_service{*this};
   std::atomic<int64_t> m_watching{0}; //!< since when, in seconds since 1970; 0: nothing plays

@@ -77,6 +77,12 @@ namespace
 constexpr const char* KODI_SOCKET = "/run/hades-web/kodi.sock";
 constexpr const char* PORTER = "hadesweb"; //!< its user (packages/mediacenter/hades-web of LibreELEC Hades)
 constexpr const char* UNIT = "hades-web.socket";
+constexpr const char* RESCUE = "hades-rescue.service"; //!< who answers while Kodi does not
+//! Kodi stopped soon after its start (kodi-failed-notice of LibreELEC Hades): ...
+constexpr const char* FAILED = "/run/kodi-failed-notice.count";
+//! ... then it is at the door only once it has gone on for this long, or somebody at the TV turns the page on or lets a
+//! phone in: a phone that asks what happens is not sent from one to the other at every start
+constexpr int64_t AFTER_FAILING_MS = 60 * 1000;
 constexpr int PORT = 8420;
 //! How far the time of what plays may be from what a phone works out before it is told again
 constexpr int64_t TIME_MAY_DIFFER = 700;
@@ -90,6 +96,20 @@ std::string Folder()
   return std::string(home && *home ? home : "/storage") + "/.cache/hades-web";
 }
 
+//! The page is on: the units of the port look for it (hades-web.socket), and Kodi's safe mode (kodi-config)
+std::string Mark()
+{
+  return Folder() + "/on";
+}
+
+void MakeFolder()
+{
+  const std::string folder = Folder();
+  mkdir(folder.substr(0, folder.rfind('/')).c_str(), 0755);
+  mkdir(folder.c_str(), 0700);
+  chmod(folder.c_str(), 0700);
+}
+
 std::string ReadPhones()
 {
   std::ifstream file(Folder() + "/phones", std::ios::binary);
@@ -101,9 +121,7 @@ std::string ReadPhones()
 bool WritePhones(const std::string& text)
 {
   const std::string folder = Folder();
-  mkdir(folder.substr(0, folder.rfind('/')).c_str(), 0755);
-  mkdir(folder.c_str(), 0700);
-  chmod(folder.c_str(), 0700);
+  MakeFolder();
   const std::string name = folder + "/phones", next = name + ".new";
   unlink(next.c_str());
   const int fd = open(next.c_str(), O_WRONLY | O_CREAT | O_EXCL | O_CLOEXEC | O_NOFOLLOW, 0600);
@@ -233,11 +251,11 @@ int64_t CHadesWeb::Clock()
       .count();
 }
 
-bool CHadesWeb::Port(bool open)
+bool CHadesWeb::Unit(const char* name, bool start)
 {
   CDBusMessage message("org.freedesktop.systemd1", "/org/freedesktop/systemd1", "org.freedesktop.systemd1.Manager",
-                       open ? "StartUnit" : "StopUnit");
-  message.AppendArguments(UNIT, "replace");
+                       start ? "StartUnit" : "StopUnit");
+  message.AppendArguments(name, "replace");
   CDBusError error;
   if (message.SendSystem(error))
     return true;
@@ -245,7 +263,7 @@ bool CHadesWeb::Port(bool open)
   return false;
 }
 
-bool CHadesWeb::Start()
+bool CHadesWeb::Start(bool byHand)
 {
   if (Running())
     return true;
@@ -261,9 +279,13 @@ bool CHadesWeb::Start()
     m_phones = phones;
     m_meeting = {};
   }
-  if (!m_service.Start({KODI_SOCKET, user->pw_uid, user->pw_gid}, phones))
+  const int64_t after = !byHand && access(FAILED, F_OK) == 0 ? AFTER_FAILING_MS : 0;
+  if (!m_service.Start({KODI_SOCKET, user->pw_uid, user->pw_gid, -1, after}, phones))
     return false;
-  if (!Port(true))
+  MakeFolder();
+  if (const int mark = open(Mark().c_str(), O_WRONLY | O_CREAT | O_CLOEXEC | O_NOFOLLOW, 0600); mark >= 0)
+    close(mark);
+  if (!Unit(UNIT, true))
   {
     m_service.Stop();
     return false;
@@ -280,8 +302,6 @@ void CHadesWeb::Stop()
   if (!Running())
     return;
   CServiceBroker::GetAnnouncementManager()->RemoveAnnouncer(this);
-  // (first the port: nobody comes to a door with nobody behind it)
-  Port(false);
   m_service.Stop();
   // (and nothing of what the phones had asked for stays: no notice, no timer, nothing measured)
   PARTS::StopMoments();
@@ -295,7 +315,25 @@ void CHadesWeb::Stop()
   const std::lock_guard lock(m_mutex);
   m_meeting.stage = Meeting::Stage::CLOSED;
   ++m_meeting.serial;
-  CLog::Log(LOGINFO, "Hades in the browser: off");
+}
+
+void CHadesWeb::TurnOff()
+{
+  // (first the port: nobody comes to a door with nobody behind it. Also where it should be closed already: systemd, asked
+  // to start Kodi again while it was closing it, leaves it as it was)
+  const bool was = unlink(Mark().c_str()) == 0;
+  Unit(UNIT, false);
+  Stop();
+  if (was)
+    CLog::Log(LOGINFO, "Hades in the browser: off");
+}
+
+/*!
+ * \brief The porter finds Kodi from now on. Who answered meanwhile goes, and the phones that it had come here
+ */
+void CHadesWeb::AtTheDoor()
+{
+  Unit(RESCUE, false);
 }
 
 // ---------------------------------------------------------------------------------------------- addresses and names
@@ -345,6 +383,8 @@ bool CHadesWeb::MaySetUp()
 void CHadesWeb::OpenWindow()
 {
   const std::string address = Address();
+  // (somebody at the TV sees Kodi: it does answer)
+  m_service.Come();
   {
     const std::lock_guard lock(m_mutex);
     m_meeting.stage = Meeting::Stage::CLOSED;
@@ -469,16 +509,20 @@ void CHadesWeb::AddKey(const HADESWEB::ActionKey& key)
 
 void CHadesWeb::RemoveKey(const std::string& id)
 {
+  m_service.Come();
   m_service.Run([id](CChannel& channel, int64_t) { channel.RemoveKey(id); });
 }
 
 void CHadesWeb::Remove(const PhoneId& id)
 {
+  // (one that is put out is out everywhere: who answers while Kodi does not has them as they were)
+  m_service.Come();
   m_service.Run([id](CChannel& channel, int64_t) { channel.Remove(id); });
 }
 
 void CHadesWeb::SetLevel(const PhoneId& id, Level level)
 {
+  m_service.Come();
   m_service.Run([id, level](CChannel& channel, int64_t) { channel.SetLevel(id, level); });
 }
 

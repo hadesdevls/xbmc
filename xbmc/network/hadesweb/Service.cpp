@@ -73,9 +73,10 @@ bool CService::Start(const Porter& porter, const std::string& phones)
     m_app.Log("the phones that were let in could not be read: none is, and each one can be let in again");
   std::string why;
   m_porter = porter;
-  m_listen = Listen(porter, why);
+  m_stuck = false;
+  m_doorAt = Now() + porter.after;
   m_wake = eventfd(0, EFD_CLOEXEC | EFD_NONBLOCK);
-  if (m_listen < 0 || m_wake < 0)
+  if (m_wake < 0 || (porter.after <= 0 && !OpenDoor(why)))
   {
     m_app.Log("no local socket for the page for a phone: " + (why.empty() ? std::strerror(errno) : why));
     Close();
@@ -93,10 +94,43 @@ void CService::Stop()
   m_stop = true;
   Wake();
   m_thread.join();
+  LeaveDoor();
   Close();
-  unlink(m_porter.path.c_str());
   const std::lock_guard lock(m_mutex);
   m_todo.clear();
+}
+
+/*!
+ * \brief The socket that the porter looks for
+ */
+bool CService::OpenDoor(std::string& why)
+{
+  m_listen = m_porter.open >= 0 ? m_porter.open : Listen(m_porter, why);
+  return m_listen >= 0;
+}
+
+//! ... not there any longer: the porter that comes next looks for somebody else
+void CService::LeaveDoor()
+{
+  if (m_listen < 0 || m_porter.open >= 0)
+    return;
+  unlink(m_porter.path.c_str());
+  close(m_listen);
+  m_listen = -1;
+}
+
+void CService::LoseLine()
+{
+  close(m_line);
+  m_line = -1;
+  m_out.clear();
+  m_outSize = 0;
+  m_channel.PorterGone();
+}
+
+void CService::Come()
+{
+  Run([this](CChannel&, int64_t now) { m_doorAt = std::min(m_doorAt, now); });
 }
 
 void CService::Close()
@@ -135,6 +169,8 @@ void CService::Looked(std::function<void(CChannel&, int64_t)> what)
       [this, what = std::move(what)](CChannel& channel, int64_t now)
       {
         m_looking = false;
+        if (std::exchange(m_stuck, false))
+          m_doorAt = now;
         what(channel, now);
         channel.Flush(now);
       });
@@ -189,14 +225,7 @@ void CService::WritePackets()
         m_outSize <= MOST_WAITING)
       return;
     if (sent < 0)
-    {
-      close(m_line);
-      m_line = -1;
-      m_out.clear();
-      m_outSize = 0;
-      m_channel.PorterGone();
-      return;
-    }
+      return LoseLine();
     m_outSize -= m_out.front().size();
     m_out.pop_front();
   }
@@ -225,6 +254,7 @@ void CService::NextLook(int64_t now)
   if (!m_channel.Listened() || m_looking || now < m_lookAt)
     return;
   m_looking = true;
+  m_lookedAt = now;
   m_lookAt = now + (now < m_busyUntil ? LOOK_BUSY_MS : LOOK_CALM_MS);
   m_app.Look();
 }
@@ -233,9 +263,34 @@ void CService::Process()
 {
   pthread_setname_np(pthread_self(), "HadesWeb");
   bool listened = false;
+  if (m_listen >= 0)
+    m_app.AtTheDoor();
   while (!m_stop)
   {
     int64_t now = Now();
+    if (m_listen < 0 && !m_stuck && now >= m_doorAt)
+    {
+      std::string why;
+      if (OpenDoor(why))
+        m_app.AtTheDoor();
+      else
+      {
+        // (said once: it is tried again until there is one)
+        if (why != m_noDoor)
+          m_app.Log("no local socket for the page for a phone: " + why);
+        m_noDoor = why;
+        m_doorAt = now + DOOR_AGAIN_MS;
+      }
+    }
+    if (m_looking && !m_stuck && m_porter.open < 0 && now - m_lookedAt >= STUCK_MS)
+    {
+      m_app.Log("Kodi does not move: the phones are left to who can start it again");
+      m_stuck = true;
+      WritePackets();
+      if (m_line >= 0)
+        LoseLine();
+      LeaveDoor();
+    }
     m_channel.Tick(now);
     if (m_channel.Listened() && !listened)
       m_busyUntil = now + BUSY_FOR_MS;
@@ -251,6 +306,10 @@ void CService::Process()
     std::optional<int64_t> wait = m_channel.NextTick(now);
     if (listened && !m_looking)
       wait = std::min(wait.value_or(LOOK_CALM_MS), std::max<int64_t>(0, m_lookAt - now));
+    if (m_looking && !m_stuck && m_porter.open < 0)
+      wait = std::min(wait.value_or(STUCK_MS), std::max<int64_t>(0, m_lookedAt + STUCK_MS - now));
+    if (m_listen < 0 && !m_stuck)
+      wait = std::min(wait.value_or(INT64_MAX), std::max<int64_t>(0, m_doorAt - now));
     pollfd fds[3] = {{m_wake, POLLIN, 0},
                      {m_listen, POLLIN, 0},
                      {m_line, static_cast<short>(m_out.empty() ? POLLIN : POLLIN | POLLOUT), 0}};
@@ -275,13 +334,7 @@ void CService::Process()
     for (const auto& what : todo)
       what(m_channel, now);
     if (m_line >= 0 && fds[2].revents && !ReadPackets(now))
-    {
-      close(m_line);
-      m_line = -1;
-      m_out.clear();
-      m_outSize = 0;
-      m_channel.PorterGone();
-    }
+      LoseLine();
     if (fds[1].revents)
       Accept();
   }
