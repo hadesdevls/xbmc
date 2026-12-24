@@ -3155,8 +3155,15 @@ bool CWinSystemGbm::AwaitEdidBack(bool& another)
     return false;
   }
   const auto info = DVDisplayInfo();
+  // (the EDID known, as the looks at the display leave it: they write it under their lock, also
+  // on the thread that draws, AdoptOutput())
+  std::vector<uint8_t> known;
+  {
+    std::unique_lock lookLock(m_displayLookLock);
+    known = m_displayEdid;
+  }
   auto* connector = m_DRM ? m_DRM->GetConnector() : nullptr;
-  if (!connector || !EDID_RETURN::Waits(info && info->SupportsDolbyVision(), !m_displayEdid.empty(), away,
+  if (!connector || !EDID_RETURN::Waits(info && info->SupportsDolbyVision(), !known.empty(), away,
                                         m_displayAsleep, m_edidWaitSpent))
     return false;
   CLog::Log(LOGINFO,
@@ -3197,7 +3204,7 @@ bool CWinSystemGbm::AwaitEdidBack(bool& another)
     }
     const EDID_RETURN::Step step = g_application.IsStopping()
                                        ? EDID_RETURN::Step::OUT
-                                       : EDID_RETURN::Next(waited, connected, edid, m_displayEdid);
+                                       : EDID_RETURN::Next(waited, connected, edid, known);
     if (step == EDID_RETURN::Step::WAIT)
       continue;
     if (step == EDID_RETURN::Step::OUT)
@@ -3327,7 +3334,11 @@ bool CWinSystemGbm::CheckDisplayChange(bool& another)
     return back;
   }
   if (outcome.read)
+  {
     m_dvEdidUnread = false;
+    // (an EDID was read: the next absence may be waited for again)
+    m_edidWaitSpent = false;
+  }
   if (!outcome.adopt)
     return back;
   another = true;
@@ -3429,6 +3440,7 @@ void CWinSystemGbm::AdoptDisplayAfterHotplug(const std::vector<uint8_t>& edid)
     }
     back = m_displayGone.exchange(false);
     m_dvEdidUnread = false;
+    m_edidWaitSpent = false;
     CLog::Log(LOGINFO,
               "Display: after a hot-plug event the display on {} is another one ({}): what Kodi "
               "knows of it (HDR, Dolby Vision, 3D, its sound) is of this one from now on",
@@ -5369,14 +5381,19 @@ void CWinSystemGbm::AdoptOutput()
   m_modesHotplugs = m_displayWatch ? m_displayWatch->Hotplugs() : 0;
 #ifdef HAVE_DVBRIDGE
   // Another display: as when a video finds the display changed (DVNewVideo()), and a failure of
-  // native output on the display before counts no more
-  m_displayEdid = edid;
-  SetDVConverterDisplay(edid);
-  m_dvDisplaySeen = info && info->SupportsDolbyVision();
-  m_dvEdidUnread = false;
-  m_displayGone = false;
-  m_dvDisplayGeneration++;
-  m_lookHotplugs = m_displayWatch ? m_displayWatch->Hotplugs() : 0;
+  // native output on the display before counts no more (under the lock of the looks at the
+  // display, as they write it: a video that starts reads it, AwaitEdidBack())
+  {
+    std::unique_lock lookLock(m_displayLookLock);
+    m_displayEdid = edid;
+    SetDVConverterDisplay(edid);
+    m_dvDisplaySeen = info && info->SupportsDolbyVision();
+    m_dvEdidUnread = false;
+    m_edidWaitSpent = false;
+    m_displayGone = false;
+    m_dvDisplayGeneration++;
+    m_lookHotplugs = m_displayWatch ? m_displayWatch->Hotplugs() : 0;
+  }
   {
     std::unique_lock lock(m_dvRetryLock);
     m_dvRetryBackoff = 0;
