@@ -12,6 +12,12 @@
 #include "messaging/ApplicationMessenger.h"
 #include "utils/StringUtils.h"
 
+#if defined(TARGET_LINUX)
+#include "dialogs/GUIDialogKaiToast.h"
+#include "guilib/GUIUtils.h"
+#include "platform/linux/HadesFirmwareBoot.h"
+#endif
+
 /*! \brief Execute a system executable.
  *  \param params The parameters.
  *  \details params[0] = The path to the executable.
@@ -86,6 +92,27 @@ static int Reboot(const std::vector<std::string>& params)
 {
   CServiceBroker::GetAppMessenger()->PostMsg(TMSG_RESTART);
 
+  return 0;
+}
+
+/*! \brief Hades: restart into Windows, for the next start only.
+ *  \param params (ignored)
+ *  \details Sets BootNext of the UEFI firmware to its entry of Windows (no entry is made, and the boot order stays
+ *  as it is) and reboots as Reboot does. When the firmware does not take it, the PC is not restarted, and a
+ *  notification says so.
+ */
+static int RebootToWindows(const std::vector<std::string>& params)
+{
+#if defined(TARGET_LINUX)
+  if (KODI::PLATFORM::LINUX::HADESBOOT::SetWindowsForNextStart())
+  {
+    CServiceBroker::GetAppMessenger()->PostMsg(TMSG_RESTART);
+    return 0;
+  }
+  CGUIDialogKaiToast::QueueNotification(CGUIDialogKaiToast::Warning,
+                                        CGUIUtils::GetHadesString(42240, 34240),
+                                        CGUIUtils::GetHadesString(42241, 34241), 10000);
+#endif
   return 0;
 }
 
@@ -212,6 +239,12 @@ static int Suspend(const std::vector<std::string>& params)
 ///     Cold reboots the system (power cycle)
 ///   }
 ///   \table_row2_l{
+///     <b>`RebootToWindows`</b>
+///     ,
+///     LibreELEC Hades: reboots into Windows, for the next start only (BootNext of the UEFI firmware). The PC is not
+///     restarted when the firmware does not take it.
+///   }
+///   \table_row2_l{
 ///     <b>`Reset`</b>
 ///     ,
 ///     Reset the system (same as reboot)
@@ -262,6 +295,7 @@ CBuiltins::CommandMap CSystemBuiltins::GetOperations() const
           {"powerdown", {"Powerdown system", 0, Powerdown}},
           {"quit", {"Quit Kodi", 0, Quit}},
           {"reboot", {"Reboot the system", 0, Reboot}},
+          {"reboottowindows", {"Reboot into Windows, once (Hades)", 0, RebootToWindows}},
           {"reset", {"Reset the system (same as reboot)", 0, Reboot}},
           {"restart", {"Restart the system (same as reboot)", 0, Reboot}},
           {"restartapp", {"Restart Kodi", 0, RestartApp}},

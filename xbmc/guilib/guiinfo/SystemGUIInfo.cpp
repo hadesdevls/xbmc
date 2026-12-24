@@ -46,6 +46,10 @@
 #include "windowing/WinSystem.h"
 #include "windows/GUIMediaWindow.h"
 
+#if defined(TARGET_LINUX)
+#include "platform/linux/HadesFirmwareBoot.h"
+#endif
+
 using namespace KODI::GUILIB;
 using namespace KODI::GUILIB::GUIINFO;
 
@@ -552,6 +556,15 @@ bool CSystemGUIInfo::GetBool(bool& value,
       return true;
     case SYSTEM_CAN_REBOOT:
       value = CServiceBroker::GetPowerManager().CanReboot();
+      return true;
+    case SYSTEM_CAN_REBOOT_TO_WINDOWS:
+      // Hades: "Restart into Windows" of the power menu
+#if defined(TARGET_LINUX)
+      value = CServiceBroker::GetPowerManager().CanReboot() &&
+              KODI::PLATFORM::LINUX::HADESBOOT::CanRebootToWindows();
+#else
+      value = false;
+#endif
       return true;
     case SYSTEM_SCREENSAVER_ACTIVE:
     case SYSTEM_IS_SCREENSAVER_INHIBITED:
