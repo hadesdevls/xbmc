@@ -43,6 +43,7 @@ enum {
     NOTE_HDR10PLUS_CURVE = 16384,
     NOTE_HDR10PLUS_STATISTICS = 32768,
     NOTE_HDR10PLUS_LL_FAILED = 65536,
+    NOTE_TRIM_OFF = 131072,
 };
 
 /* Hades: the bridge's own passes that are timed (dvbridge_render_time_passes()), each with a few
@@ -788,6 +789,7 @@ bool dvbridge_render_take_notes(struct dvbridge_renderer *r, struct dvbridge_ren
     notes->trim_identity = r->fresh & NOTE_TRIM_IDENTITY;
     notes->trim_none = r->fresh & NOTE_TRIM_NONE;
     notes->trim_failed = r->fresh & NOTE_TRIM_FAILED;
+    notes->trim_off = r->fresh & NOTE_TRIM_OFF;
     notes->hdr10plus_curve = r->fresh & NOTE_HDR10PLUS_CURVE;
     notes->hdr10plus_statistics = r->fresh & NOTE_HDR10PLUS_STATISTICS;
     notes->hdr10plus_ll_failed = r->fresh & NOTE_HDR10PLUS_LL_FAILED;
@@ -2446,12 +2448,26 @@ static void ll_curve_kept(struct dvbridge_renderer *r, bool ok)
  * to draw, or false: none (the picture is mapped as before, bit for bit). The log notes (once each
  * in a stream):
  * a pass drawn; a block of the display's target that changes nothing; level 2 blocks and none for
- * the peak. */
+ * the peak; with the pass off (dvbridge_hdr10_mapping::trims_off), a block for the peak that would
+ * change the picture and is not applied, and why (trim_off). */
 static bool trim_prepare(struct dvbridge_renderer *r, const struct dvbridge_hdr10_mapping *m,
                          const void *metadata, size_t bytes, struct trim_pass *t)
 {
     *t = (struct trim_pass){0};
-    if (!m->trims || r->trim_failed || !metadata || !dvbridge_trim_select(metadata, bytes, m->peak, &t->trim) ||
+    if (!m->trims) {
+        /* (the block is looked for only until it has been said, once in a stream; the picture is
+           not touched) */
+        if (m->trims_off != DVBRIDGE_TRIMS_OFF_UNSAID && metadata && !(r->noted & NOTE_TRIM_OFF) &&
+            dvbridge_trim_select(metadata, bytes, m->peak, &t->trim) && t->trim.found &&
+            t->trim.active && note(r, NOTE_TRIM_OFF)) {
+            r->notes.trim = t->trim;
+            r->notes.trim_peak = m->peak;
+            r->notes.trim_off_why = m->trims_off;
+        }
+        *t = (struct trim_pass){0};
+        return false;
+    }
+    if (r->trim_failed || !metadata || !dvbridge_trim_select(metadata, bytes, m->peak, &t->trim) ||
         !t->trim.blocks)
         return false;
     if (!t->trim.found) {
