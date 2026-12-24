@@ -14,6 +14,7 @@
 #include "DVDStreamInfo.h"
 #include "DVDSubtitles/DVDFactorySubtitle.h"
 #include "IVideoPlayer.h"
+#include "SubtitleSeekMemory.h"
 
 class CDVDInputStream;
 class CDVDSubtitleStream;
@@ -44,9 +45,24 @@ public:
   bool OpenStream(CDVDStreamInfo &hints, std::string& filename);
   void CloseStream(bool bWaitForBuffers) override;
 
+  /*!
+   * \brief Hades: after a seek, give back the lines read before it that are on screen at pts
+   *
+   * pts is the time the subtitles are looked up at (the video time less the subtitle delay).
+   */
+  void RecallAfterSeek(double pts);
+  /*!
+   * \brief Hades: whether the next stream opened may remember its packets (CSubtitleSeekMemory)
+   *
+   * VideoPlayer allows it for sources that are not realtime.
+   */
+  void AllowSeekMemory(bool allow) { m_seekMemoryAllowed = allow; }
+
   bool IsInited() const override { return true; }
   bool IsStalled() const override { return m_pOverlayContainer->GetSize() == 0; }
 private:
+  void DecodePacket(DemuxPacket* pPacket);
+
   CDVDOverlayContainer* m_pOverlayContainer;
 
   std::unique_ptr<CDVDSubtitleParser> m_pSubtitleFileParser;
@@ -55,6 +71,11 @@ private:
 
   CDVDStreamInfo      m_streaminfo;
   double              m_lastPts;
+
+  // Hades: the text lines read, to give back after a seek (only the codecs that flush them)
+  CSubtitleSeekMemory m_seekMemory;
+  bool m_seekMemoryAllowed{false};
+  bool m_seekMemoryOn{false};
 
 
   CCriticalSection    m_section;
