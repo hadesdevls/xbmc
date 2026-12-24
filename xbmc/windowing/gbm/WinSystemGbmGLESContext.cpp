@@ -6222,6 +6222,19 @@ int CWinSystemGbmGLESContext::RenderDVConversion(const CDVBridgeGLES::Layer& lay
   m_dvConvertBridge->SetConversionMapping(m_dvConvertMapping);
   // Hades: kept in the form that the copy into the window needs (dvbridge_render_hdr10_store())
   m_dvConvertBridge->SetConversionTarget(KODI::RENDERING::OutputFramebuffer(), UseLimitedColor());
+  // Hades: with the upscaler of the video, or none (BridgeUpscaler(): one that cannot be loaded is turned
+  // off, and the picture is drawn without it; and none is left on the bridge from a video before). The
+  // upscaler goes first where the GPU cannot keep up, never the fidelity of the picture: while it draws,
+  // the step-down neither times these pictures nor lowers their level (a level that the settings force
+  // is kept), their GPU time is the upscaler's (UpscaleStatsLog(): turned off where its pictures take
+  // 85 % of a refresh or more), and the step-down begins again once it is off
+  BridgeUpscaler();
+  const bool upscaling = m_upscaleMethod.load(std::memory_order_relaxed) != 0;
+  if (m_convUpscaled && !upscaling)
+    m_convStep.Restart();
+  m_convUpscaled = upscaling;
+  if (upscaling && KODI::UTILS::STEREO3D::TimerBegins(m_stereoRole))
+    Hdr10AdaptTimerCollect(m_upscaleStats);
   // Hades: at the fidelity step-down level of its format, where the GPU cannot keep up (CDVConvertStep: the level 0,
   // the faithful picture, where it keeps up); the GPU times of the pictures before it taken first
   ConvTimerCollect();
@@ -6229,20 +6242,36 @@ int CWinSystemGbmGLESContext::RenderDVConversion(const CDVBridgeGLES::Layer& lay
   const uint64_t format = m_convLoad.Take(
       static_cast<int>(layer.width), static_cast<int>(layer.height), -1, -1, -1, -1, layerAsked);
   // (Hades: the views of a 3D picture after the first of its frame at the level of the first: KODI::UTILS::STEREO3D::Role)
-  const int stepLevel = KODI::UTILS::STEREO3D::TimerBegins(m_stereoRole)
-                            ? ConvStepLevel(format, m_dvConvertBridge->StepLevels(layerAsked))
-                            : m_stereoLevel;
+  int stepLevel = KODI::UTILS::STEREO3D::TimerBegins(m_stereoRole)
+                      ? ConvStepLevel(format, m_dvConvertBridge->StepLevels(layerAsked))
+                      : m_stereoLevel;
+  // (Hades: with the upscaler, never lowered by the step-down, above)
+  if (upscaling && m_convStep.Measuring())
+    stepLevel = 0;
   m_stereoLevel = stepLevel;
   m_dvConvertBridge->SetStepLevel(stepLevel);
   // Hades: the 3D LUT of the display for what the picture goes out as (DisplayLut.h): mapped to SDR, the LUT for SDR;
   // mapped to the display as HDR10, the LUT for HDR; HDR10 not mapped (the display maps it), none
   m_dvConvertBridge->SetLut(LutFor(ConversionLutOutput(), ConversionSdrGamut()));
-  // (Hades: the views of a 3D picture timed together, from the first to the last of the frame)
+  // (Hades: the views of a 3D picture timed together, from the first to the last of the frame; with the
+  // upscaler, by its own timers)
   if (KODI::UTILS::STEREO3D::TimerBegins(m_stereoRole))
-    ConvTimerMark(true);
+  {
+    if (upscaling)
+      Hdr10AdaptTimerMark(true);
+    else
+      ConvTimerMark(true);
+  }
   const bool reconstructed = m_dvConvertBridge->PrepareConversion(
       layer, enhancement, metadata, view, m_nWidth, m_nHeight, serial, layerNotDecoded, epoch);
   LutDrawn(reconstructed, m_dvConvertBridge->LutApplied(), m_dvConvertBridge->LutFailed());
+  // Hades: the upscaler's shaders did not draw this picture as they should (the bridge drew it without
+  // them, and draws the rest without them)
+  if (upscaling && m_dvConvertBridge->UpscalerUncomposed())
+    DisableUpscaler("the composer of ETSI GS CCM 001 did not compose a picture of this Dolby Vision "
+                    "video, so its shaders would have read the luma of the base layer");
+  else if (upscaling && m_dvConvertBridge->UpscalerFailed())
+    DisableUpscaler("libplacebo could not draw its shaders on this GPU");
   // ... or the picture before it, when this one could not be reconstructed and that one is
   // still whole: in the same run of the stream, or where the caller cannot show this one's base
   // layer instead (Hades: DVBRIDGE::ConversionRepeats())
@@ -6263,7 +6292,16 @@ int CWinSystemGbmGLESContext::RenderDVConversion(const CDVBridgeGLES::Layer& lay
                                          m_nHeight, UseLimitedColor(), &area, shiftX, shiftY))
   {
     if (KODI::UTILS::STEREO3D::TimerEnds(m_stereoRole))
-      ConvTimerMark(false);
+    {
+      if (upscaling)
+      {
+        Hdr10AdaptTimerMark(false);
+        ++m_upscaleStats.notMapped;
+        UpscaleStatsLog(false);
+      }
+      else
+        ConvTimerMark(false);
+    }
     // (Hades: nothing reconstructed in this frame, for the player information)
     m_dvConvertBridge->ConversionNotShown();
     if (reconstructed)
@@ -6291,8 +6329,18 @@ int CWinSystemGbmGLESContext::RenderDVConversion(const CDVBridgeGLES::Layer& lay
       frame.ladder = m_dvConvertBridge->StepLevels(residual);
     }
     if (KODI::UTILS::STEREO3D::TimerEnds(m_stereoRole))
-      ConvTimerMark(false, frame);
-    m_convStepDrawn = frame;
+    {
+      if (upscaling)
+      {
+        Hdr10AdaptTimerMark(false);
+        ++(reconstructed ? m_upscaleStats.mapped : m_upscaleStats.kept);
+        UpscaleStatsLog(false);
+      }
+      else
+        ConvTimerMark(false, frame);
+    }
+    // (Hades: one drawn with the upscaler is none of the step-down's, above)
+    m_convStepDrawn = upscaling ? CDVConvertStep::Frame() : frame;
   }
   m_dvConvertShown = std::chrono::steady_clock::now();
   // Hades: a picture that the bridge drew, not one shown again (the same serial: the pause, each
@@ -6482,7 +6530,8 @@ void CWinSystemGbmGLESContext::TakeUpscaler(int method,
                                             const VideoPicture& picture,
                                             bool upscaled,
                                             bool mapped,
-                                            const char* why)
+                                            const char* why,
+                                            bool dolbyVision)
 {
   m_upscaleMethod = UpscalerUsable() ? method : 0;
   if (asked == 0)
@@ -6505,6 +6554,12 @@ void CWinSystemGbmGLESContext::TakeUpscaler(int method,
         "Upscaler: {} draws this {}x{} {} video ({}), by the bridge: its luma doubled by the "
         "upscaler's shaders, the rest of the scaling and its chroma with Lanczos 3, nothing mapped",
         name, picture.iWidth, picture.iHeight, hdr ? "HDR" : "SDR", KODI::UPSCALER::FromName(from));
+  else if (mapped && dolbyVision)
+    line = StringUtils::Format(
+        "Upscaler: {} draws this {}x{} Dolby Vision video ({}) as the bridge rebuilds it as HDR10 or "
+        "SDR, its luma composed first by the composer of ETSI GS CCM 001, where it is drawn larger "
+        "than it is (its shaders run only then)",
+        name, picture.iWidth, picture.iHeight, KODI::UPSCALER::FromName(from));
   else if (mapped)
     line =
         StringUtils::Format("Upscaler: {} draws this {}x{} HDR video ({}) with the mapping that "
@@ -6530,6 +6585,11 @@ void CWinSystemGbmGLESContext::TakeUpscaler(int method,
   }
 }
 
+bool CWinSystemGbmGLESContext::ConversionComposesCCM() const
+{
+  return ConversionComposerCCM();
+}
+
 void CWinSystemGbmGLESContext::DisableUpscaler(const char* reason, bool tellOnScreen)
 {
   const int method = m_upscaleMethod.exchange(0);
@@ -6538,7 +6598,7 @@ void CWinSystemGbmGLESContext::DisableUpscaler(const char* reason, bool tellOnSc
   const char* name = dvbridge_upscale_name(method);
   CLog::Log(LOGWARNING,
             "Upscaler: {} is turned off for the rest of this video: {}. The video goes on with "
-            "Kodi's scaling (or, where the bridge maps it, without the upscaler)",
+            "Kodi's scaling (or, where the bridge maps or rebuilds it, without the upscaler)",
             name && method ? name : "the upscaler", reason ? reason : "it failed");
   if (tellOnScreen)
     CGUIDialogKaiToast::QueueNotification(CGUIDialogKaiToast::Warning,

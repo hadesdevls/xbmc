@@ -413,7 +413,8 @@ public:
                     const VideoPicture& picture,
                     bool upscaled,
                     bool mapped,
-                    const char* why);
+                    const char* why,
+                    bool dolbyVision = false);
   /*!
    * \brief Hades: draw a picture as it is (an SDR one, or an HDR one that goes out as HDR), with the
    *        upscaler, in the window (render thread, with the window as the framebuffer in use): as
@@ -431,6 +432,10 @@ public:
   void DisableUpscaler(const char* reason, bool tellOnScreen = false);
   //! Hades: ... not in this video (any thread)
   bool UpscalerUsable() const { return !m_upscaleDisabled.load(std::memory_order_relaxed); }
+  //! Hades: Dolby Vision rebuilt as HDR10 or SDR is composed by the composer of ETSI GS CCM 001, as
+  //! the settings say now (a bridge made now takes them): the upscaler's shaders can read its luma
+  //! composed (any thread)
+  bool ConversionComposesCCM() const;
   /*!
    * \brief Hades: the 3D LUT of the display (DisplayLut.h, videoscreen.hadeslut3d*) for a picture that goes out as
    *        output (render thread): the LUT of its kind chosen for the display in use, read from its file (once, and
@@ -1033,6 +1038,9 @@ private:
   //! ... and whether the picture of this pass was drawn now (any view of a 3D one), not shown again from what was
   //! drawn before (CDVBridgeGLES::ConversionDrawnNow()): only such a picture is a new one
   bool m_convDrawnNow = false;
+  //! Hades: the pictures of Dolby Vision rebuilt are drawn with the upscaler (RenderDVConversion()):
+  //! the step-down neither times them nor lowers their level, and begins again once it is off
+  bool m_convUpscaled = false;
   // Hades: the flips of the commits that carry a picture of Kodi's renderer, on a GPU without a timer (CFlipChain):
   // the picture of this pass (KodiPictureDrawn()), and what came back, until the renderer takes it (at most
   // KODI_FLIPS_KEPT)

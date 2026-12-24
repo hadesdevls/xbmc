@@ -85,6 +85,20 @@ const char *const *dvbridge_upscale_files(int method);
 bool dvbridge_upscale_load(struct dvbridge_upscaler *u, pl_gpu gpu, int method, const char *dir, char *why,
                            size_t why_len);
 void dvbridge_upscale_free(struct dvbridge_upscaler *u);
+/* Hades: the upscalers that draw Dolby Vision rebuilt as HDR10 or SDR (dvbridge_render_hdr10(), 2.0): those that,
+ * measured, took its pictures no further from the picture made at the larger size than the bridge's own scaling
+ * (Lanczos 3). Pictures of profiles 7 FEL, 8.1 and 5, their layers made half as large and drawn on a 3840x2160
+ * target, rebuilt in PQ, mapped to an HDR10 display of 1000 cd/m2 and to SDR: Delta E ITP against the picture
+ * drawn from the whole layers, with the rule written before the first measurement (no further on average by more
+ * than 0.01, nearer at the edges). RAVU lite, FSRCNNX x2 16-0-4-1 and ArtCNN C4F16 met it in all nine; FSRCNNX x2
+ * 8-0-4-1 was further on average in all nine (0.32 to 0.64 against 0.17 to 0.44), AiUpscale Photo in all nine and
+ * AiUpscale LineArt in eight, as they were with the same pictures drawn as plain HDR10, and with the layers made
+ * smaller by Lanczos 3 instead of by averaging. Measured on film only (AiUpscale LineArt is made for animation). */
+static inline bool dvbridge_upscale_for_dolby_vision(int method)
+{
+    return method == DVBRIDGE_UPSCALE_RAVU || method == DVBRIDGE_UPSCALE_FSRCNNX16 ||
+           method == DVBRIDGE_UPSCALE_ARTCNN;
+}
 
 #ifdef __cplusplus
 }
