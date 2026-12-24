@@ -232,7 +232,9 @@ TEST_F(TestAEPeqStore, OneThatComesWhileAnotherIsSavedIsSavedAfterIt)
   for (auto& thread : more)
     thread.join();
   EXPECT_FALSE(two);
-  EXPECT_EQ("Preamp: -9 dB", LoadChoice(file).choice.filters->text);
+  const auto saved = LoadChoice(file);
+  ASSERT_TRUE(saved.choice.filters) << "two that saved at once left a damaged file";
+  EXPECT_EQ("Preamp: -9 dB", saved.choice.filters->text);
 }
 
 TEST_F(TestAEPeqStore, WhatWasNotSavedIsStillWanted)
