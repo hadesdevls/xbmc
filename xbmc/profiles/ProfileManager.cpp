@@ -23,6 +23,7 @@
 #include "addons/Skin.h"
 #include "application/Application.h" //! @todo Remove me
 #include "application/ApplicationPowerHandling.h"
+#include "application/ApplicationSkinHandling.h"
 #include "dialogs/GUIDialogKaiToast.h"
 #include "events/EventLog.h"
 #include "events/EventLogManager.h"
@@ -79,6 +80,42 @@ using namespace KODI;
 using namespace XFILE;
 
 static CProfile EmptyProfile;
+
+namespace
+{
+// Closing a window can pump another profile message on the same thread.
+// A nested switch must not wait for its caller or stop the new services.
+class ProfileChange
+{
+public:
+  explicit ProfileChange(std::atomic_flag& busy)
+    : m_active(busy), m_owner(!m_active.test_and_set())
+  {
+  }
+
+  ProfileChange(const ProfileChange&) = delete;
+  ProfileChange& operator=(const ProfileChange&) = delete;
+  ~ProfileChange()
+  {
+    if (m_owner)
+      m_active.clear();
+  }
+
+  explicit operator bool() const { return m_owner; }
+
+private:
+  std::atomic_flag& m_active;
+  const bool m_owner;
+};
+
+bool SameAccount(const CProfile* current, const CProfile& expected)
+{
+  return current && current->getId() == expected.getId() &&
+         current->getDirectory() == expected.getDirectory() &&
+         current->getLockMode() == expected.getLockMode() &&
+         current->getLockCode() == expected.getLockCode();
+}
+} // namespace
 
 CProfileManager::CProfileManager() : m_eventLogs(new CEventLogManager)
 {
@@ -256,13 +293,13 @@ void CProfileManager::Clear()
 void CProfileManager::PrepareLoadProfile(unsigned int profileIndex)
 {
   CContextMenuManager &contextMenuManager = CServiceBroker::GetContextMenuManager();
-  ADDON::CServiceAddonManager &serviceAddons = CServiceBroker::GetServiceAddons();
   PVR::CPVRManager &pvrManager = CServiceBroker::GetPVRManager();
   CNetworkBase &networkManager = CServiceBroker::GetNetwork();
 
   contextMenuManager.Deinit();
 
-  serviceAddons.Stop();
+  // Service workers may be waiting for the GUI as well as a profile read.
+  g_application.StopServiceAddons();
 
   // stop PVR related services
   pvrManager.Stop();
@@ -271,50 +308,92 @@ void CProfileManager::PrepareLoadProfile(unsigned int profileIndex)
     networkManager.NetworkMessage(CNetworkBase::SERVICES_DOWN, 1);
 }
 
+bool CProfileManager::IsProfileWindowPending() const
+{
+  std::unique_lock lock(m_critical);
+  return m_pendingWindow != nullptr;
+}
+
 bool CProfileManager::LoadProfile(unsigned int index)
+{
+  const ProfileChange change(m_profileChange);
+  return change && LoadProfileInternal(index);
+}
+
+bool CProfileManager::LoadProfileInternal(unsigned int index)
 {
   std::unique_lock lock(m_critical);
 
-  // check if the index is valid or not
-  if (index >= m_profiles.size())
+  if (index >= m_profiles.size() || m_currentProfile >= m_profiles.size())
   {
     CLog::LogF(LOGERROR, "Profile not loaded. Invalid profile id {}", index);
     return false;
   }
 
-  PrepareLoadProfile(index);
-
-  if (index == MASTER_PROFILE_ID && IsMasterProfile())
+  const auto source = m_currentProfile;
+  const auto previous = m_profiles[source];
+  const auto requested = m_profiles[index];
+  const auto stillSelected = [&]
   {
+    return source == m_currentProfile && SameAccount(GetProfile(source), previous) &&
+           SameAccount(GetProfile(index), requested);
+  };
+  m_pendingWindow.reset();
+
+  // Close waits for the thumbnail loader. Opening its video database
+  // needs this same lock, including any levels held by the caller.
+  {
+    CSingleExit release(m_critical);
+    auto& windows = CServiceBroker::GetGUI()->GetWindowManager();
+    windows.BeginProfileSwitch();
+    windows.ResetProfileHistory();
+    PrepareLoadProfile(index);
+  }
+  if (!stillSelected())
+  {
+    // The selected master may no longer own the open databases.
+    m_profileDataReady = false;
+    CSingleExit release(m_critical);
+    AbortProfileLoad();
+    return false;
+  }
+
+  // The path is selected before loading settings and opening databases.
+  // A failed attempt may already have set the index to the master.
+  if (index == MASTER_PROFILE_ID && IsMasterProfile() && m_profileDataReady)
+  {
+    CSingleExit release(m_critical);
     CGUIWindow* pWindow = CServiceBroker::GetGUI()->GetWindowManager().GetWindow(WINDOW_HOME);
     if (pWindow)
       pWindow->ResetControlStates();
 
     UpdateCurrentProfileDate();
-    FinalizeLoadProfile();
-
-    return true;
+    return FinalizeLoadProfile(requested);
   }
 
-  // save any settings of the currently used skin but only if the (master)
-  // profile hasn't just been loaded as a temporary profile for login
-  auto skin = CServiceBroker::GetGUI()->GetSkinInfo();
-  if (skin && !m_previousProfileLoadedForLogin)
-    skin->SaveSettings();
+  m_profileDataReady = false;
+  const auto settings = CServiceBroker::GetSettingsComponent()->GetSettings();
+  {
+    // Texture cleanup also waits for a timer. Finish the outgoing
+    // account's saves and workers before redirecting its settings path.
+    CSingleExit release(m_critical);
+    auto skin = CServiceBroker::GetGUI()->GetSkinInfo();
+    if (skin && !m_previousProfileLoadedForLogin)
+      skin->SaveSettings();
 
-  // @todo: why is m_settings not used here?
-  const std::shared_ptr<CSettings> settings = CServiceBroker::GetSettingsComponent()->GetSettings();
+    settings->Unload();
+    CServiceBroker::GetTextureCache()->Deinitialize();
+    CServiceBroker::GetDatabaseManager().Deinitialize();
+  }
+  if (!stillSelected())
+  {
+    CSingleExit release(m_critical);
+    AbortProfileLoad();
+    return false;
+  }
 
-  // unload any old settings
-  settings->Unload();
-
-  // Stop all texture cache jobs and close the old profile's texture database
-  CServiceBroker::GetTextureCache()->Deinitialize();
-
-  // Reset database manager state once database users are stopped (ex. texture cache)
-  CServiceBroker::GetDatabaseManager().Deinitialize();
-
-  SetCurrentProfileId(index);
+  // UpdateCurrentProfileDate saves the index after database setup.
+  SetCurrentProfileId(index, false);
   m_previousProfileLoadedForLogin = false;
 
   // load the new settings
@@ -322,6 +401,8 @@ bool CProfileManager::LoadProfile(unsigned int index)
   {
     CLog::Log(LOGFATAL, "CProfileManager: unable to load settings for profile \"{}\"",
               m_profiles.at(index).getName());
+    CSingleExit release(m_critical);
+    AbortProfileLoad();
     return false;
   }
   settings->SetLoaded();
@@ -333,8 +414,11 @@ bool CProfileManager::LoadProfile(unsigned int index)
   {
     CLog::Log(LOGFATAL, "CProfileManager: unable to initialize databases for profile \"{}\"",
               m_profiles.at(index).getName());
+    CSingleExit release(m_critical);
+    AbortProfileLoad();
     return false;
   }
+  m_profileDataReady = true;
   // Depends on database initialization, order matters.
   CServiceBroker::GetTextureCache()->Initialize();
   CServiceBroker::GetInputManager().LoadKeymaps();
@@ -374,17 +458,26 @@ bool CProfileManager::LoadProfile(unsigned int index)
   CUtil::DeleteDirectoryCache();
   g_directoryCache.Clear();
 
-  lock.unlock();
+  CSingleExit release(m_critical);
 
   UpdateCurrentProfileDate();
-  FinalizeLoadProfile();
-
+  const bool loadedProfile = FinalizeLoadProfile(requested);
   m_profileLoadedForLogin = false;
-
-  return true;
+  return loadedProfile;
 }
 
-void CProfileManager::FinalizeLoadProfile()
+void CProfileManager::AbortProfileLoad()
+{
+  m_profileLoadedForLogin = false;
+  g_passwordManager.bMasterUser = false;
+  g_application.GetComponent<CApplicationSkinHandling>()->AbortProfileLoad();
+  auto& windows = CServiceBroker::GetGUI()->GetWindowManager();
+  windows.EndProfileSwitch();
+  windows.ActivateWindow(WINDOW_LOGIN_SCREEN, {}, true, true);
+  windows.Delete(WINDOW_SPLASH);
+}
+
+bool CProfileManager::FinalizeLoadProfile(const CProfile& requested)
 {
   CContextMenuManager &contextMenuManager = CServiceBroker::GetContextMenuManager();
   ADDON::CServiceAddonManager &serviceAddons = CServiceBroker::GetServiceAddons();
@@ -408,14 +501,35 @@ void CProfileManager::FinalizeLoadProfile()
   // reload the add-ons, or we will first load all add-ons from the master account without checking disabled status
   addonManager.ReInit();
 
-  // let CApplication know that we are logging into a new profile
+  // Keep the identity that was authorized before closing the old view.
+  // Add-on discovery can process a dialog before the language is loaded.
+  const auto pending = std::make_shared<ProfileWindow>();
+  pending->account = requested;
+  {
+    std::unique_lock lock(m_critical);
+    if (!SameAccount(GetProfile(m_currentProfile), requested))
+    {
+      m_profileDataReady = false;
+      CSingleExit release(m_critical);
+      AbortProfileLoad();
+      return false;
+    }
+    pending->loginOnly = m_profileLoadedForLogin;
+    m_pendingWindow = pending;
+  }
   g_application.SetLoggingIn(true);
 
   if (!g_application.LoadLanguage(true))
   {
+    std::unique_lock lock(m_critical);
+    if (m_pendingWindow != pending)
+      return false;
+    m_pendingWindow.reset();
     CLog::Log(LOGFATAL, "Unable to load language for profile \"{}\"",
               GetCurrentProfile().getName());
-    return;
+    CSingleExit release(m_critical);
+    AbortProfileLoad();
+    return false;
   }
 
   weatherManager.Refresh();
@@ -436,19 +550,98 @@ void CProfileManager::FinalizeLoadProfile()
 
   stereoscopicsManager.Initialize();
 
-  // Load initial window
-  auto skin = CServiceBroker::GetGUI()->GetSkinInfo();
-  int firstWindow = skin ? skin->GetFirstWindow() : WINDOW_HOME;
+  // LoadLanguage queues ReloadSkin. Services may have processed that
+  // message already, while the neutral window was still active.
+  std::optional<bool> result;
+  {
+    std::unique_lock lock(m_critical);
+    if (m_pendingWindow != pending)
+      return false;
+    if (!SameAccount(GetProfile(m_currentProfile), requested))
+    {
+      m_pendingWindow.reset();
+      m_profileDataReady = false;
+      CSingleExit release(m_critical);
+      AbortProfileLoad();
+      return false;
+    }
+    pending->servicesReady = true;
+    result = pending->skinAvailable;
+  }
+  if (result)
+    FinishProfileWindow(*result);
+  return true;
+}
 
-  CServiceBroker::GetGUI()->GetWindowManager().ChangeActiveWindow(firstWindow);
+void CProfileManager::FinishProfileWindow(bool skinAvailable)
+{
+  // Synchronous completion already belongs to LoadProfileInternal.
+  // For deferred completion protect the start window and its PIN dialog.
+  const ProfileChange change(m_profileChange);
+  bool loginOnly;
+  {
+    std::unique_lock lock(m_critical);
+    if (!m_pendingWindow)
+      return;
+    // Some services can process messages while starting. Wait for both
+    // the active account and its appearance before publishing UI readiness.
+    if (!m_pendingWindow->servicesReady)
+    {
+      m_pendingWindow->skinAvailable = skinAvailable;
+      return;
+    }
+    if (!SameAccount(GetProfile(m_currentProfile), m_pendingWindow->account))
+    {
+      m_profileDataReady = false;
+      m_pendingWindow.reset();
+      CSingleExit release(m_critical);
+      AbortProfileLoad();
+      return;
+    }
+    loginOnly = m_pendingWindow->loginOnly;
+    m_pendingWindow.reset();
+  }
 
-  //the user interfaces has been fully initialized, let everyone know
+  auto& windows = CServiceBroker::GetGUI()->GetWindowManager();
+  windows.EndProfileSwitch();
+  if (loginOnly || !skinAvailable)
+  {
+    // Leave a way back to the profile picker if settings are locked or
+    // their window cannot open. Never unlock a temporary login profile.
+    windows.ChangeActiveWindow(WINDOW_LOGIN_SCREEN);
+    if (!loginOnly)
+    {
+      windows.ActivateWindow(WINDOW_SETTINGS_INTERFACE);
+      const auto* settings = windows.GetWindow(WINDOW_SETTINGS_INTERFACE);
+      if (windows.GetActiveWindow() != WINDOW_SETTINGS_INTERFACE ||
+          !settings || !settings->IsWindowOpen() || !settings->GetFocusedControl())
+        windows.ChangeActiveWindow(WINDOW_LOGIN_SCREEN);
+    }
+  }
+  else
+  {
+    const auto skin = CServiceBroker::GetGUI()->GetSkinInfo();
+    windows.ChangeActiveWindow(skin ? skin->GetFirstWindow() : WINDOW_HOME);
+  }
+
+  // A non-default start window can refuse activation, for example if
+  // the user cancels its PIN prompt. Keep a usable background when
+  // UI_READY removes the splash. Never open Home for temporary login.
+  if (windows.GetActiveWindow() == WINDOW_SPLASH || windows.GetActiveWindow() == WINDOW_INVALID)
+    windows.ActivateWindow(!loginOnly && skinAvailable ? WINDOW_HOME : WINDOW_LOGIN_SCREEN, {},
+                           true, true);
+
+  // The appearance has been resolved. UI_READY must not load it again.
   CGUIMessage msg(GUI_MSG_NOTIFY_ALL, WINDOW_SETTINGS_PROFILES, 0, GUI_MSG_UI_READY);
   CServiceBroker::GetGUI()->GetWindowManager().SendThreadMessage(msg);
 }
 
 void CProfileManager::LogOff()
 {
+  const ProfileChange change(m_profileChange);
+  if (!change)
+    return;
+
   CNetworkBase &networkManager = CServiceBroker::GetNetwork();
 
   g_application.StopPlaying();
@@ -463,14 +656,9 @@ void CProfileManager::LogOff()
 
   // Only stop the services when the profile switch that follows will start them again.
   if (m_currentProfile != MASTER_PROFILE_ID)
-  {
     networkManager.NetworkMessage(CNetworkBase::SERVICES_DOWN, 1);
 
-    // LoadProfile() would stop them while holding m_critical
-    g_application.StopServiceAddons();
-  }
-
-  LoadMasterProfileForLogin();
+  LoadLoginProfile();
 
   g_passwordManager.bMasterUser = false;
 
@@ -488,16 +676,25 @@ void CProfileManager::LogOff()
 
 bool CProfileManager::DeleteProfile(unsigned int index)
 {
+  const ProfileChange change(m_profileChange);
+  if (!change)
+    return false;
+
   std::unique_lock lock(m_critical);
   const CProfile* profile = GetProfile(index);
-  if (!profile)
+  if (m_pendingWindow)
+    return false;
+  if (!profile || index == MASTER_PROFILE_ID || m_currentProfile >= m_profiles.size())
   {
     CLog::LogF(LOGERROR, "Profile not deleted. Invalid profile id {}", index);
     return false;
   }
 
   // Grab the directory before we erase the profile from the vector.
-  std::string strDirectory = profile->getDirectory();
+  const auto original = m_currentProfile;
+  const auto source = m_profiles[original];
+  const auto target = *profile;
+  const auto& strDirectory = target.getDirectory();
 
   CFileItemPtr item =
       std::make_shared<CFileItem>(URIUtils::AddFileToFolder(GetUserDataFolder(), strDirectory));
@@ -509,7 +706,34 @@ bool CProfileManager::DeleteProfile(unsigned int index)
   // Doing it after a profile switch can prevent the confirmation dialog
   // from ever being shown (the old profile's windows are already gone).
   CGUIComponent* gui = CServiceBroker::GetGUI();
-  const bool deleteFiles = gui && gui->ConfirmDelete(item->GetPath());
+  bool deleteFiles;
+  {
+    CSingleExit release(m_critical);
+    deleteFiles = gui && gui->ConfirmDelete(item->GetPath());
+  }
+  if (original != m_currentProfile || !SameAccount(GetProfile(original), source) ||
+      !SameAccount(GetProfile(index), target))
+    return false;
+
+  // The closing window and its workers still belong to the old account.
+  // Keep that account and its folder intact until the master is usable.
+  const auto retiringSkin =
+      index == m_currentProfile && deleteFiles && gui ? gui->GetSkinInfo() : nullptr;
+  if (index == m_currentProfile)
+  {
+    const bool loginOnly = m_profiles[MASTER_PROFILE_ID].getLockMode() != LockMode::EVERYONE;
+    const bool loaded = loginOnly ? LoadLoginProfile() : LoadProfileInternal(MASTER_PROFILE_ID);
+    if (!loaded || !IsMasterProfile() || !SameAccount(GetProfile(index), target))
+      return false;
+    if (loginOnly)
+      g_passwordManager.bMasterUser = false;
+    if (!loginOnly && !m_settings->Save())
+      return false;
+  }
+
+  const auto automatic = m_autoLoginProfile;
+  const auto last = m_lastUsedProfile;
+  const auto current = m_currentProfile;
 
   // Keep auto-login and last-used indices consistent with the vector after
   // the erase, regardless of which profile is being removed.
@@ -523,28 +747,32 @@ bool CProfileManager::DeleteProfile(unsigned int index)
   else if (index < m_lastUsedProfile)
     --m_lastUsedProfile;
 
-  const bool deletingCurrentProfile = (index == m_currentProfile);
-
   m_profiles.erase(m_profiles.begin() + index);
-
-  if (deletingCurrentProfile)
-  {
-    // Switch away from the deleted profile - this also releases open
-    // database and texture-cache handles so the folder can be removed.
-    LoadProfile(MASTER_PROFILE_ID);
-    m_settings->Save();
-  }
-  else if (index < m_currentProfile)
+  if (index < m_currentProfile)
   {
     // A profile before the current one was removed; the current index
     // shifted down, so keep it pointing at the same profile.
-    SetCurrentProfileId(m_currentProfile - 1);
+    SetCurrentProfileId(m_currentProfile - 1, false);
   }
 
+  // A failed list write must not remove the user's directory.
+  if (!Save())
+  {
+    m_profiles.insert(m_profiles.begin() + index, target);
+    m_autoLoginProfile = automatic;
+    m_lastUsedProfile = last;
+    if (current != m_currentProfile)
+      SetCurrentProfileId(current, false);
+    return false;
+  }
   if (deleteFiles)
+  {
+    CSingleExit release(m_critical);
+    if (retiringSkin)
+      retiringSkin->DetachProfile();
     CFileUtils::DeleteItem(item);
-
-  return Save();
+  }
+  return true;
 }
 
 void CProfileManager::CreateProfileFolders()
@@ -641,19 +869,31 @@ void CProfileManager::UpdateCurrentProfileDate()
 
 void CProfileManager::LoadMasterProfileForLogin()
 {
+  const ProfileChange change(m_profileChange);
+  if (change)
+    LoadLoginProfile();
+}
+
+bool CProfileManager::LoadLoginProfile()
+{
   std::unique_lock lock(m_critical);
-  // save the previous user
-  m_lastUsedProfile = m_currentProfile;
-  if (m_currentProfile != MASTER_PROFILE_ID)
+  if (!IsMasterProfile())
+    m_lastUsedProfile = m_currentProfile;
+  else if (m_profileDataReady &&
+           !g_application.GetComponent<CApplicationSkinHandling>()->ProfileLoadFailed())
   {
-    // determines that the (master) profile has only been loaded for login
-    m_profileLoadedForLogin = true;
-
-    LoadProfile(MASTER_PROFILE_ID);
-
-    // remember that the (master) profile has only been loaded for login
-    m_previousProfileLoadedForLogin = true;
+    if (m_pendingWindow)
+      m_pendingWindow->loginOnly = true;
+    else
+      m_lastUsedProfile = MASTER_PROFILE_ID;
+    return true;
   }
+
+  m_profileLoadedForLogin = true;
+  const bool loaded = LoadProfileInternal(MASTER_PROFILE_ID);
+  m_profileLoadedForLogin = false;
+  m_previousProfileLoadedForLogin = loaded;
+  return loaded;
 }
 
 bool CProfileManager::GetProfileName(const unsigned int profileId, std::string& name) const
@@ -756,12 +996,14 @@ void CProfileManager::OnSettingAction(const std::shared_ptr<const CSetting>& set
     GetEventLog().ShowFullEventLog();
 }
 
-void CProfileManager::SetCurrentProfileId(unsigned int profileId)
+void CProfileManager::SetCurrentProfileId(unsigned int profileId, bool save)
 {
   {
     std::unique_lock lock(m_critical);
+    m_pendingWindow.reset();
     m_currentProfile = profileId;
     CSpecialProtocol::SetProfilePath(GetProfileUserDataFolder());
   }
-  Save();
+  if (save)
+    Save();
 }

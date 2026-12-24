@@ -131,6 +131,8 @@ public:
   //! may reuse it once at the same path if its bytes are unchanged.
   bool PrepareHome();
   void DiscardPreparedHome();
+  //! Keep control ids usable if both skins fail during a profile switch.
+  void DetachProfile();
   std::unique_ptr<TiXmlElement> TakePreparedHome(const std::string& path);
 
   void Start();
@@ -319,6 +321,7 @@ private:
   std::map<int, CSkinSettingStringPtr> m_strings;
   std::map<int, CSkinSettingBoolPtr> m_bools;
   std::map<std::string, CSkinSettingPtr, std::less<>> m_settings;
+  bool m_profileDetached{false};
   mutable CCriticalSection m_settingsCritical;
   std::unique_ptr<CSkinSettingUpdateHandler> m_settingsUpdateHandler;
 };

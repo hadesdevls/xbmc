@@ -79,7 +79,9 @@ public:
 
   void OnTimeout() override;
   void TriggerSave();
+  void Stop();
 private:
+  bool m_stopped{false};
   CAddon &m_addon;
   CTimer m_timer;
   CCriticalSection m_critical;
@@ -982,13 +984,31 @@ CSkinSettingPtr CSkinInfo::ParseSetting(const TiXmlElement* element)
   return setting;
 }
 
+void CSkinInfo::DetachProfile()
+{
+  // The timer may already be serializing this instance. Wait for it
+  // without holding the settings lock before retiring its directory.
+  m_settingsUpdateHandler->Stop();
+
+  // The only open controls belong to a skin that cannot be reopened.
+  // Keep their numeric ids but discard the previous account's values.
+  // Changes made here are temporary and must not reach either profile.
+  std::unique_lock lock(m_settingsCritical);
+  m_profileDetached = true;
+  for (const auto& [_, item] : m_strings)
+    item->value.clear();
+  for (const auto& [_, item] : m_bools)
+    item->value = false;
+  m_settings.clear();
+}
+
 bool CSkinInfo::SettingsLoaded(AddonInstanceId id /* = ADDON_SETTINGS_ID */) const
 {
   if (id != ADDON_SETTINGS_ID)
     return false;
 
   std::unique_lock lock(m_settingsCritical);
-  return !m_strings.empty() || !m_bools.empty();
+  return !m_profileDetached && (!m_strings.empty() || !m_bools.empty());
 }
 
 bool CSkinInfo::SettingsFromXML(const CXBMCTinyXML& doc,
@@ -1003,6 +1023,8 @@ bool CSkinInfo::SettingsFromXML(const CXBMCTinyXML& doc,
   }
 
   std::unique_lock lock(m_settingsCritical);
+  if (m_profileDetached)
+    return false;
   m_settings.clear();
   m_strings.clear();
   m_bools.clear();
@@ -1044,6 +1066,9 @@ bool CSkinInfo::SettingsToXML(CXBMCTinyXML& doc, AddonInstanceId id /* = ADDON_S
 
   TiXmlElement* settingsElement = settingsNode->ToElement();
   std::unique_lock lock(m_settingsCritical);
+  // The timer may have passed HasSettingsToSave just before detaching.
+  if (m_profileDetached)
+    return false;
   for (const auto& [_, settingbool] : m_bools)
   {
     if (!settingbool->Serialize(settingsElement))
@@ -1059,6 +1084,15 @@ bool CSkinInfo::SettingsToXML(CXBMCTinyXML& doc, AddonInstanceId id /* = ADDON_S
   return true;
 }
 
+void CSkinSettingUpdateHandler::Stop()
+{
+  {
+    std::unique_lock lock(m_critical);
+    m_stopped = true;
+  }
+  m_timer.Stop(true);
+}
+
 void CSkinSettingUpdateHandler::OnTimeout()
 {
   m_addon.SaveSettings();
@@ -1067,6 +1101,8 @@ void CSkinSettingUpdateHandler::OnTimeout()
 void CSkinSettingUpdateHandler::TriggerSave()
 {
   std::unique_lock lock(m_critical);
+  if (m_stopped)
+    return;
   if (m_timer.IsRunning())
     m_timer.Restart();
   else

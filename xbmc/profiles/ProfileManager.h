@@ -13,7 +13,9 @@
 #include "settings/lib/ISettingsHandler.h"
 #include "threads/CriticalSection.h"
 
+#include <atomic>
 #include <memory>
+#include <optional>
 #include <stdint.h>
 #include <vector>
 
@@ -55,6 +57,9 @@ public:
   void Clear();
 
   bool LoadProfile(unsigned int index);
+  bool IsProfileWindowPending() const;
+  //! Finish the queued skin change using the profile that requested it.
+  void FinishProfileWindow(bool skinAvailable);
   void LogOff();
 
   bool DeleteProfile(unsigned int index);
@@ -194,17 +199,31 @@ protected:
 private:
   /*! \brief Set the current profile id and update the special://profile path
     \param profileId profile index
+    \param save persist this index now, or let the completed operation save it
     */
-  void SetCurrentProfileId(unsigned int profileId);
+  void SetCurrentProfileId(unsigned int profileId, bool save = true);
 
   void PrepareLoadProfile(unsigned int profileIndex);
-  void FinalizeLoadProfile();
+  bool FinalizeLoadProfile(const CProfile& requested);
+  void AbortProfileLoad();
 
   // Construction parameters
   std::shared_ptr<CSettings> m_settings;
 
   std::vector<CProfile> m_profiles;
   bool m_usingLoginScreen = false;
+  bool LoadProfileInternal(unsigned int index);
+  bool LoadLoginProfile();
+  std::atomic_flag m_profileChange{};
+  bool m_profileDataReady{true};
+  struct ProfileWindow
+  {
+    CProfile account;
+    bool loginOnly{false};
+    bool servicesReady{false};
+    std::optional<bool> skinAvailable;
+  };
+  std::shared_ptr<ProfileWindow> m_pendingWindow;
   bool m_profileLoadedForLogin = false;
   bool m_previousProfileLoadedForLogin = false;
   int m_autoLoginProfile{INVALID_PROFILE_ID};

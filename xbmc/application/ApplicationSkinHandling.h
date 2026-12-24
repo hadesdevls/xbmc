@@ -37,6 +37,8 @@ public:
                            bool& bInitializing);
 
   void UnloadSkin();
+  void AbortProfileLoad();
+  bool ProfileLoadFailed() const { return m_profileLoadFailed; }
 
   bool OnSettingChanged(const CSetting& setting);
   void ReloadSkin(bool confirm = false);
@@ -62,6 +64,7 @@ protected:
   void ProcessPendingSkinReload();
 
   bool m_saveSkinOnUnloading = true;
+  bool m_profileLoadFailed = false;
   struct SkinChoice
   {
     std::weak_ptr<ADDON::CSkinInfo> from;

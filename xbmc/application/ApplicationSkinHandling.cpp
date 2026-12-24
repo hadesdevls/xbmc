@@ -113,6 +113,7 @@ bool CApplicationSkinHandling::TryLoadSkin(const std::string& skinID, bool recov
       return false;
   }
 
+  const bool profileChange = !m_saveSkinOnUnloading;
   // store player and rendering state
   bool bPreviousPlayingState = false;
 
@@ -131,13 +132,14 @@ bool CApplicationSkinHandling::TryLoadSkin(const std::string& skinID, bool recov
     if (bPreviousPlayingState)
       appPlayer->Pause();
     appPlayer->FlushRenderer();
-    if (CServiceBroker::GetGUI()->GetWindowManager().GetActiveWindow() == WINDOW_FULLSCREEN_VIDEO)
+    if (!profileChange &&
+        CServiceBroker::GetGUI()->GetWindowManager().GetActiveWindow() == WINDOW_FULLSCREEN_VIDEO)
     {
       CServiceBroker::GetGUI()->GetWindowManager().ActivateWindow(WINDOW_HOME);
       previousRenderingState = RENDERING_STATE::VIDEO;
     }
-    else if (CServiceBroker::GetGUI()->GetWindowManager().GetActiveWindow() ==
-             WINDOW_FULLSCREEN_GAME)
+    else if (!profileChange &&
+             CServiceBroker::GetGUI()->GetWindowManager().GetActiveWindow() == WINDOW_FULLSCREEN_GAME)
     {
       CServiceBroker::GetGUI()->GetWindowManager().ActivateWindow(WINDOW_HOME);
       previousRenderingState = RENDERING_STATE::GAME;
@@ -245,8 +247,9 @@ bool CApplicationSkinHandling::TryLoadSkin(const std::string& skinID, bool recov
   // leave the graphics lock
   lock.unlock();
 
-  // restore active window
-  if (currentWindowID != WINDOW_INVALID)
+  // The profile manager owns the next window after a login. In particular,
+  // the neutral splash does not set the usual active bit for a skin window.
+  if (!profileChange && currentWindowID != WINDOW_INVALID)
   {
     auto& windows = CServiceBroker::GetGUI()->GetWindowManager();
     windows.ActivateWindow(currentWindowID);
@@ -484,15 +487,50 @@ bool CApplicationSkinHandling::LoadCustomWindows()
   return true;
 }
 
+void CApplicationSkinHandling::AbortProfileLoad()
+{
+  // The settings path may have changed without a usable profile. Drop
+  // queued choices, prepared documents and writes belonging to its predecessor.
+  m_profileLoadFailed = true;
+  m_pendingSkinReload = false;
+  m_pendingSkinReloadConfirm = false;
+  m_skinChoice = nullptr;
+  m_previewOrigin.reset();
+  m_returnQueued = false;
+  m_confirmSkinChange = true;
+  m_saveSkinOnUnloading = true;
+  if (const auto skin = CServiceBroker::GetGUI()->GetSkinInfo())
+  {
+    skin->DiscardPreparedHome();
+    skin->DetachProfile();
+  }
+}
+
 void CApplicationSkinHandling::ReloadSkin(bool confirm)
 {
+  // A message posted before a failed switch must not dismiss the login screen.
+  if (m_profileLoadFailed)
+    return;
+
   auto gui = CServiceBroker::GetGUI();
   if (gui == nullptr)
     return;
 
+  // Closing a view can process the previous account's queued reload
+  // before the destination has even installed its settings.
+  if (gui->GetWindowManager().IsSwitchingProfile() &&
+      !CServiceBroker::GetSettingsComponent()->GetProfileManager()->IsProfileWindowPending())
+    return;
+
   auto skin = gui->GetSkinInfo();
   if (!skin || m_bInitializing)
-    return; // Don't allow reload before skin is loaded by system
+  {
+    // Startup posts UI_READY separately. A login's only reload can
+    // reach us first. Keep it until startup and nested rendering end.
+    if (skin && gui->GetWindowManager().IsSwitchingProfile())
+      m_pendingSkinReload = true;
+    return;
+  }
 
   // Reloading destroys every control in every window, and the GUI message handlers
   // suspended below a nested render loop still hold pointers into that tree. Wait for
@@ -506,6 +544,8 @@ void CApplicationSkinHandling::ReloadSkin(bool confirm)
 
   // Messages can drain before ProcessPendingSkinReload. Merge the pending
   // request here as well, and expire any confirmation when logging in.
+  const bool loadingProfile = !m_saveSkinOnUnloading;
+  bool usableSkin = true;
   confirm = m_saveSkinOnUnloading && (confirm || m_pendingSkinReloadConfirm);
   m_pendingSkinReload = false;
   m_pendingSkinReloadConfirm = false;
@@ -537,7 +577,8 @@ void CApplicationSkinHandling::ReloadSkin(bool confirm)
   const int owner = (previous || confirm) ? profileId() : -1;
   const auto stillCurrent = [&]
   {
-    return m_saveSkinOnUnloading && owner == profileId() && !m_skinChoice.load() &&
+    return !m_profileLoadFailed && m_saveSkinOnUnloading && owner == profileId() &&
+           !m_skinChoice.load() &&
            settings->GetString(CSettings::SETTING_LOOKANDFEEL_SKIN) == newSkin;
   };
   const auto undo = [&]
@@ -647,6 +688,8 @@ void CApplicationSkinHandling::ReloadSkin(bool confirm)
         // No usable replacement. Keep the visible controls and do not
         // suppress confirmation for the next manual choice.
         skin->DiscardPreparedHome();
+        skin->DetachProfile();
+        usableSkin = false;
         m_saveSkinOnUnloading = true;
       }
     }
@@ -657,6 +700,8 @@ void CApplicationSkinHandling::ReloadSkin(bool confirm)
         CServiceBroker::GetResourcesComponent().GetLocalizeStrings().Get(24103));
   }
   m_confirmSkinChange = true;
+  if (loadingProfile && m_saveSkinOnUnloading)
+    CServiceBroker::GetSettingsComponent()->GetProfileManager()->FinishProfileWindow(usableSkin);
 }
 
 void CApplicationSkinHandling::ProcessPendingSkinReload()

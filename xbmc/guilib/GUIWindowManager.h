@@ -16,6 +16,7 @@
 #include "guilib/WindowIDs.h"
 #include "messaging/IMessageTarget.h"
 
+#include <atomic>
 #include <list>
 #include <memory>
 #include <unordered_map>
@@ -69,6 +70,11 @@ public:
   void ChangeActiveWindow(int iNewID, const std::string &strPath = "");
   void ActivateWindow(int iWindowID, const std::vector<std::string>& params, bool swappingWindows = false, bool force = false);
   void PreviousWindow();
+  //! Retain only the current window when entering a different profile.
+  void ResetProfileHistory();
+  void BeginProfileSwitch();
+  void EndProfileSwitch() { m_switchingProfile = false; }
+  bool IsSwitchingProfile() const { return m_switchingProfile; }
 
   /**
    * \brief Switch window to fullscreen
@@ -313,6 +319,7 @@ private:
   std::vector<std::shared_ptr<CGUIWindow>> m_deleteWindows;
 
   std::deque<int> m_windowHistory;
+  std::atomic_bool m_switchingProfile{false};
 
   IWindowManagerCallback* m_pCallback;
   std::list< std::pair<CGUIMessage*,int> > m_vecThreadMessages;

@@ -507,9 +507,6 @@ void CApplicationMessageHandling::OnApplicationMessage(MESSAGING::ThreadMessage*
       if (profile > INVALID_PROFILE_ID)
       {
         const auto profileManager = CServiceBroker::GetSettingsComponent()->GetProfileManager();
-        // LoadProfile() would stop them while holding the profile lock
-        if (static_cast<size_t>(profile) < profileManager->GetNumberOfProfiles())
-          g_application.StopServiceAddons();
         profileManager->LoadProfile(static_cast<unsigned int>(profile));
       }
     }
@@ -594,8 +591,14 @@ bool CApplicationMessageHandling::OnMessage(const CGUIMessage& message)
       }
       else if (message.GetParam1() == GUI_MSG_UI_READY)
       {
-        // remove splash window
-        CServiceBroker::GetGUI()->GetWindowManager().Delete(WINDOW_SPLASH);
+        // A later profile may already be waiting for its own skin.
+        auto& windows = CServiceBroker::GetGUI()->GetWindowManager();
+        if (message.GetSenderId() == WINDOW_SETTINGS_PROFILES &&
+            (windows.IsSwitchingProfile() ||
+             m_app.GetComponent<CApplicationSkinHandling>()->ProfileLoadFailed()))
+          return false;
+        if (!windows.IsSwitchingProfile())
+          windows.Delete(WINDOW_SPLASH);
 
         // show the volumebar if the volume is muted
         const auto appVolume = m_app.GetComponent<CApplicationVolumeHandling>();
@@ -608,9 +611,6 @@ bool CApplicationMessageHandling::OnMessage(const CGUIMessage& message)
         m_app.ConfigureAndEnableAddons();
 
         m_app.DoneInitializing();
-
-        if (message.GetSenderId() == WINDOW_SETTINGS_PROFILES)
-          m_app.GetComponent<CApplicationSkinHandling>()->ReloadSkin(false);
       }
       else if (message.GetParam1() == GUI_MSG_WINDOW_RESIZE)
       {

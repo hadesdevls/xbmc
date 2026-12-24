@@ -825,10 +825,39 @@ void CGUIWindowManager::Delete(int id)
   }
 }
 
+void CGUIWindowManager::BeginProfileSwitch()
+{
+  std::unique_lock lock(CServiceBroker::GetWinSystem()->GetGfxContext());
+  m_switchingProfile = true;
+
+  // UI_READY removes the startup window. Recreate it for this switch,
+  // before remapping any profile paths or starting a nested render loop.
+  if (!GetWindow(WINDOW_SPLASH))
+    Add(new CGUIWindowSplash);
+  const auto dialogs = m_activeDialogs;
+  for (const auto& dialog : dialogs)
+    dialog->Close(true);
+  if (auto* current = GetWindow(GetActiveWindow()))
+    current->Close(true, WINDOW_SPLASH, false);
+  ActivateWindow(WINDOW_SPLASH, {}, true, true);
+  MarkDirty();
+}
+
+void CGUIWindowManager::ResetProfileHistory()
+{
+  std::unique_lock lock(CServiceBroker::GetWinSystem()->GetGfxContext());
+  const int current = GetActiveWindow();
+  ClearWindowHistory();
+  if (current != WINDOW_INVALID)
+    m_windowHistory.emplace_back(current);
+}
+
 void CGUIWindowManager::PreviousWindow()
 {
-  // deactivate any window
+  // A single entry would normally take Back to Home.
   std::unique_lock lock(CServiceBroker::GetWinSystem()->GetGfxContext());
+  if (IsSwitchingProfile() || GetActiveWindow() == WINDOW_LOGIN_SCREEN)
+    return;
   CLog::Log(LOGDEBUG,"CGUIWindowManager::PreviousWindow: Deactivate");
   int currentWindow = GetActiveWindow();
   CGUIWindow *pCurrentWindow = GetWindow(currentWindow);
@@ -936,6 +965,10 @@ void CGUIWindowManager::ActivateWindow(int iWindowID, const std::vector<std::str
 
 void CGUIWindowManager::ActivateWindow_Internal(int iWindowID, const std::vector<std::string>& params, bool swappingWindows, bool force /* = false */)
 {
+  // Also cover direct and queued activation outside the input path.
+  if (IsSwitchingProfile() && iWindowID != WINDOW_SPLASH)
+    return;
+
   // translate virtual windows
   if (iWindowID == WINDOW_START)
   { // virtual start window
@@ -1196,7 +1229,12 @@ void CGUIWindowManager::OnApplicationMessage(ThreadMessage* pMsg)
       {
         CGUIWindow *pWindow = GetWindow(pMsg->param1);
         if (pWindow)
-          pWindow->OnAction(*action);
+        {
+          // Action(...,window) goes straight to its target. During a
+          // switch only a currently running modal should receive input.
+          if (!IsSwitchingProfile() || (pWindow->IsModalDialog() && pWindow->IsDialogRunning()))
+            pWindow->OnAction(*action);
+        }
         else
           CLog::Log(LOGWARNING, "Failed to get window with ID {} to send an action to",
                     pMsg->param1);
@@ -1361,6 +1399,8 @@ bool CGUIWindowManager::HandleAction(CAction const& action) const
     if (topmost > m_activeDialogs.size())
       topmost = m_activeDialogs.size();
   }
+  if (IsSwitchingProfile())
+    return true;
   lock.unlock();
   CGUIWindow* window = GetWindow(GetActiveWindow());
   if (window)

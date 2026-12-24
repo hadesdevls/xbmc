@@ -1058,6 +1058,14 @@ void CApplication::Render()
 
 bool CApplication::OnAction(const CAction &action)
 {
+  // During login only a modal dialog may need input. Do not let an
+  // unhandled action fall through to a built-in or a global shortcut.
+  if (auto* gui = CServiceBroker::GetGUI(); gui && gui->GetWindowManager().IsSwitchingProfile())
+  {
+    gui->GetWindowManager().OnAction(action);
+    return true;
+  }
+
   // special case for switching between GUI & fullscreen mode.
   if (action.GetID() == ACTION_SHOW_GUI)
   { // Switch to fullscreen mode if we can
@@ -3510,7 +3518,10 @@ void CApplication::SetLoggingIn(bool switchingProfiles)
   // because in that case we have already loaded the new profile and
   // would therefore write the previous skin's settings into the new profile
   // instead of into the previous one
-  GetComponent<CApplicationSkinHandling>()->m_saveSkinOnUnloading = !switchingProfiles;
+  const auto skinHandler = GetComponent<CApplicationSkinHandling>();
+  skinHandler->m_saveSkinOnUnloading = !switchingProfiles;
+  if (switchingProfiles)
+    skinHandler->m_profileLoadFailed = false;
 }
 
 void CApplication::PrintStartupLog()
