@@ -81,6 +81,11 @@ void dvbridge_set_trims(struct dvbridge_context *context, bool send);
  * (dvbridge_dv::cm40_default in dvbridge_metadata.h); false until said otherwise. Set and kept as
  * dvbridge_set_trims(). */
 void dvbridge_set_cm40_default(struct dvbridge_context *context, bool add);
+/* Hades: whether every frame is sent as the first picture of a scene (scene_refresh_flag 1, whatever the RPU
+ * says: dvbridge_dv::refresh_all in dvbridge_metadata.h), a comparison on a display; false until said otherwise.
+ * Set and kept as dvbridge_set_trims(). */
+#define DVBRIDGE_REFRESH_ALL 1
+void dvbridge_set_refresh_all(struct dvbridge_context *context, bool all);
 /* Hades: the content mapping v4.0 setting (videoscreen.hadesdvcm40): as the RPU has it; the default v4.0 part
  * added to RPUs without one (cm40_default); added automatically, decided once a stream, where the RPU has none and
  * its mastering display is brighter than the display, whose peak is display_peak_pq (a 12-bit PQ level from its
