@@ -4744,8 +4744,8 @@ dvbridge_hdr10_mapping CWinSystemGbmGLESContext::TakeDVLowLatencyMapping(const V
       mapping = dvbridge_hdr10_mapping{};
     }
   }
-  if (mapping.enabled && (!m_dvLowLatencyMappingSet ||
-                          !dvbridge_hdr10_mapping_same(&mapping, &m_dvLowLatencyMapping)))
+  if (mapping.enabled &&
+      (!m_dvLowLatencyMappingSet || !dvbridge_hdr10_mapping_same(&mapping, &m_dvLowLatencyMapping)))
     CLog::Log(LOGINFO,
               "DVBridge: Dolby Vision Low-Latency is mapped to the display by LibreELEC Hades (not by "
               "Dolby's display management): to {:.0f} cd/m2 and the primaries {:.4f},{:.4f} "
