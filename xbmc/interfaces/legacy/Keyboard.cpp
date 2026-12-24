@@ -9,6 +9,7 @@
 #include "Keyboard.h"
 
 #include "LanguageHook.h"
+#include "SystemAddon.h"
 #include "guilib/GUIKeyboardFactory.h"
 #include "interfaces/generic/ScriptText.h"
 #include "messaging/ApplicationMessenger.h"
@@ -35,6 +36,7 @@ namespace XBMCAddon
       const String addonId = waiting ? languageHook->GetAddonId() : emptyString;
       const long scriptId = waiting ? languageHook->GetInvokerId() : -1;
 
+      const HADESWEB::CInputLevel::CSystemAsks asks(IsOfSystem(languageHook));
       DelayedCallGuard dg(languageHook);
       if (waiting)
       {

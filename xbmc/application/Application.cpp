@@ -115,6 +115,7 @@
 #include "music/infoscanner/MusicInfoScanner.h"
 #include "music/tags/MusicInfoTag.h"
 #include "network/EventServer.h"
+#include "network/hadesweb/InputLevel.h"
 #include "network/Network.h"
 #include "network/ZeroconfBrowser.h"
 #ifdef HAS_UPNP
@@ -1063,6 +1064,9 @@ void CApplication::Render()
 
 bool CApplication::OnAction(const CAction &action)
 {
+  // Hades: whether it is of a phone that controls Kodi from its browser, for what follows from it
+  HADESWEB::CInputLevel::Taken();
+
   // During login only a modal dialog may need input. Do not let an
   // unhandled action fall through to a built-in or a global shortcut.
   if (auto* gui = CServiceBroker::GetGUI(); gui && gui->GetWindowManager().IsSwitchingProfile())

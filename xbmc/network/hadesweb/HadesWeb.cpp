@@ -584,7 +584,9 @@ void CHadesWeb::Perform(uint64_t ticket, Level level, const Order& order)
     case Op::VOLUME_TO:
       return Done(ticket, Volume(order));
     case Op::MUTE:
-      return act(true, CAction(ACTION_MUTE));
+      // (nor can sound that goes out as it is in the file be made silent here)
+      return !Receiver() && Player()->IsPassthrough() ? Done(ticket, Result::NOTHING)
+                                                      : act(true, CAction(ACTION_MUTE));
     case Op::TEXT:
     case Op::TEXT_DONE:
       CInputLevel::Next(level);
@@ -798,8 +800,9 @@ void CHadesWeb::Gather()
   const auto volume = CServiceBroker::GetAppComponents().GetComponent<CApplicationVolumeHandling>();
   const bool receiver = Receiver() != nullptr;
   CVariant sound(CVariant::VariantTypeObject);
-  sound["form"] = receiver ? "steps" : player->IsPassthrough() ? "theirs" : "level";
-  sound["muted"] = volume->IsMuted() || CServiceBroker::GetPeripherals().IsMuted();
+  const bool theirs = !receiver && player->IsPassthrough();
+  sound["form"] = receiver ? "steps" : theirs ? "theirs" : "level";
+  sound["muted"] = (volume->IsMuted() && !theirs) || CServiceBroker::GetPeripherals().IsMuted();
   if (!receiver)
     sound["level"] = static_cast<int>(volume->GetVolumePercent() + 0.5f);
   sections.emplace_back("vol", Level::GUEST, Json(sound));

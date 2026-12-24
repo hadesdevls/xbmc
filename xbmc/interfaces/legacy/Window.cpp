@@ -11,6 +11,7 @@
 #include "AddonUtils.h"
 #include "CallbackHandler.h"
 #include "ServiceBroker.h"
+#include "SystemAddon.h"
 #include "WindowException.h"
 #include "WindowInterceptor.h"
 #include "application/Application.h"
@@ -85,7 +86,7 @@ namespace XBMCAddon
     Window::Window(bool discrim):
       window(NULL),
       m_actionEvent(true),
-      canPulse(true), existingWindow(false)
+      canPulse(true), existingWindow(false), ofSystem(IsOfSystem(languageHook))
     {
       XBMC_TRACE;
     }
@@ -95,7 +96,8 @@ namespace XBMCAddon
      */
     Window::Window(int existingWindowId) :
       window(NULL),
-      m_actionEvent(true)
+      m_actionEvent(true),
+      ofSystem(IsOfSystem(languageHook))
     {
       XBMC_TRACE;
       SingleLockWithDelayGuard gslock(CServiceBroker::GetWinSystem()->GetGfxContext(),languageHook);
@@ -221,7 +223,10 @@ namespace XBMCAddon
         m_homeLifetime = _window->get()->PlayerInfoLifetime();
 
       if (!existingWindow)
+      {
+        HADESWEB::CInputLevel::Made(iWindowId, ofSystem);
         CServiceBroker::GetGUI()->GetWindowManager().Add(window->get());
+      }
     }
 
     int Window::getNextAvailableWindowId()

@@ -36,6 +36,7 @@
 #include "jobs/JobManager.h"
 #include "messaging/helpers/DialogHelper.h"
 #include "messaging/helpers/DialogOKHelper.h"
+#include "network/hadesweb/HadesWeb.h"
 #include "resources/LocalizeStrings.h"
 #include "resources/ResourcesComponent.h"
 #include "settings/AdvancedSettings.h"
@@ -399,11 +400,16 @@ bool CAddonInstaller::InstallModal(const std::string& addonID,
   if (!CServiceBroker::GetAddonMgr().FindInstallableById(addonID, addon))
     return false;
 
+  // Hades: a phone that controls Kodi from its browser may be allowed to use the add-ons only
+  if (!CHadesWeb::MaySetUp())
+    return false;
+
   // if specified ask the user if he wants it installed
   if (promptForInstall == InstallModalPrompt::CHOICE_YES)
   {
     if (HELPERS::ShowYesNoDialogLines(CVariant{24076}, CVariant{24100}, CVariant{addon->Name()},
-                                      CVariant{24101}) != DialogResponse::CHOICE_YES)
+                                      CVariant{24101}) != DialogResponse::CHOICE_YES ||
+        !CHadesWeb::MaySetUp())
     {
       return false;
     }

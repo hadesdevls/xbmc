@@ -28,6 +28,7 @@
 #include "guilib/GUIWindowManager.h"
 #include "interfaces/generic/ScriptInvocationManager.h"
 #include "messaging/helpers/DialogHelper.h"
+#include "network/hadesweb/HadesWeb.h"
 #include "playlists/PlayListTypes.h"
 #include "utils/StringUtils.h"
 #include "utils/URIUtils.h"
@@ -75,9 +76,13 @@ static int EnableAddon(const std::vector<std::string>& params)
   if (!CServiceBroker::GetAddonMgr().GetAddon(addonid, addon, OnlyEnabled::CHOICE_NO))
     return -1;
 
+  // Hades: a phone that controls Kodi from its browser may be allowed to use the add-ons only
+  if (!CHadesWeb::MaySetUp())
+    return -1;
+
   auto response = MESSAGING::HELPERS::ShowYesNoDialogLines(
       CVariant{24076}, CVariant{24135}, CVariant{addon->Name()}, CVariant{24136});
-  if (response == DialogResponse::CHOICE_YES)
+  if (response == DialogResponse::CHOICE_YES && CHadesWeb::MaySetUp())
     CServiceBroker::GetAddonMgr().EnableAddon(addonid);
 
   return 0;

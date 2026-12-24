@@ -17,6 +17,7 @@
 #include "addons/gui/GUIDialogAddonInfo.h"
 #include "addons/gui/GUIDialogAddonSettings.h"
 #include "addons/gui/GUIHelpers.h"
+#include "network/hadesweb/HadesWeb.h"
 
 namespace CONTEXTMENU
 {
@@ -44,6 +45,10 @@ bool CAddonSettings::IsVisible(const CFileItem& item) const
 
 bool CAddonSettings::Execute(const std::shared_ptr<CFileItem>& item) const
 {
+  // Hades: here and below, a phone that controls Kodi from its browser may be allowed to use the add-ons only
+  if (!CHadesWeb::MaySetUp())
+    return false;
+
   AddonPtr addon;
   return CServiceBroker::GetAddonMgr().GetAddon(item->GetAddonInfo()->ID(), addon,
                                                 OnlyEnabled::CHOICE_NO) &&
@@ -57,6 +62,9 @@ bool CCheckForUpdates::IsVisible(const CFileItem& item) const
 
 bool CCheckForUpdates::Execute(const std::shared_ptr<CFileItem>& item) const
 {
+  if (!CHadesWeb::MaySetUp())
+    return false;
+
   AddonPtr addon;
   if (item->HasAddonInfo() &&
       CServiceBroker::GetAddonMgr().GetAddon(item->GetAddonInfo()->ID(), addon,
@@ -78,6 +86,9 @@ bool CEnableAddon::IsVisible(const CFileItem& item) const
 
 bool CEnableAddon::Execute(const std::shared_ptr<CFileItem>& item) const
 {
+  if (!CHadesWeb::MaySetUp())
+    return false;
+
   // Check user want to enable if lifecycle not normal
   if (!ADDON::GUI::CHelpers::DialogAddonLifecycleUseAsk(item->GetAddonInfo()))
     return false;
@@ -94,6 +105,9 @@ bool CDisableAddon::IsVisible(const CFileItem& item) const
 
 bool CDisableAddon::Execute(const std::shared_ptr<CFileItem>& item) const
 {
+  if (!CHadesWeb::MaySetUp())
+    return false;
+
   return CServiceBroker::GetAddonMgr().DisableAddon(item->GetAddonInfo()->ID(),
                                                     AddonDisabledReason::USER);
 }

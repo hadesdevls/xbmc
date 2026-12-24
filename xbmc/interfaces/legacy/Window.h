@@ -221,6 +221,8 @@ namespace XBMCAddon
 
       // I REALLY hate this ... but it's the simplest fix right now.
       bool existingWindow = true;
+      //! Hades: it is of an add-on that came with the system (SystemAddon.h)
+      bool ofSystem = false;
       bool destroyAfterDeInit = false;
 
       /**

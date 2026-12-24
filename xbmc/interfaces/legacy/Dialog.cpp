@@ -12,6 +12,7 @@
 #include "ListItem.h"
 #include "ModuleXbmcgui.h"
 #include "ServiceBroker.h"
+#include "SystemAddon.h"
 #include "WindowException.h"
 #include "dialogs/GUIDialogColorPicker.h"
 #include "dialogs/GUIDialogContextMenu.h"
@@ -82,6 +83,7 @@ namespace XBMCAddon
                                     int autoclose,
                                     int defaultbutton)
     {
+      const HADESWEB::CInputLevel::CSystemAsks asks(IsOfSystem(languageHook));
       DelayedCallGuard dcguard(languageHook);
       CGUIDialogYesNo* pDialog =
           CServiceBroker::GetGUI()->GetWindowManager().GetWindow<CGUIDialogYesNo>(
@@ -96,6 +98,7 @@ namespace XBMCAddon
 
     bool Dialog::info(const ListItem* item)
     {
+      const HADESWEB::CInputLevel::CSystemAsks asks(IsOfSystem(languageHook));
       DelayedCallGuard dcguard(languageHook);
       const AddonClass::Ref<xbmcgui::ListItem> listitem(item);
       if (listitem->item->HasVideoInfoTag())
@@ -113,6 +116,7 @@ namespace XBMCAddon
 
     int Dialog::contextmenu(const std::vector<String>& list)
     {
+      const HADESWEB::CInputLevel::CSystemAsks asks(IsOfSystem(languageHook));
       DelayedCallGuard dcguard(languageHook);
       CGUIDialogContextMenu* pDialog= CServiceBroker::GetGUI()->GetWindowManager().GetWindow<CGUIDialogContextMenu>(WINDOW_DIALOG_CONTEXT_MENU);
       if (pDialog == NULL)
@@ -174,6 +178,7 @@ namespace XBMCAddon
                        int preselect,
                        bool useDetails)
     {
+      const HADESWEB::CInputLevel::CSystemAsks asks(IsOfSystem(languageHook));
       DelayedCallGuard dcguard(languageHook);
       auto request = std::make_shared<CGUIDialogSelect::Request>();
       if (preselect >= 0)
@@ -191,6 +196,7 @@ namespace XBMCAddon
         const std::vector<int>& preselect,
         bool useDetails)
     {
+      const HADESWEB::CInputLevel::CSystemAsks asks(IsOfSystem(languageHook));
       DelayedCallGuard dcguard(languageHook);
       auto request = std::make_shared<CGUIDialogSelect::Request>();
       request->multiple = true;
@@ -202,12 +208,14 @@ namespace XBMCAddon
 
     bool Dialog::ok(const String& heading, const String& message)
     {
+      const HADESWEB::CInputLevel::CSystemAsks asks(IsOfSystem(languageHook));
       DelayedCallGuard dcguard(languageHook);
       return HELPERS::ShowOKDialogText(CVariant{heading}, CVariant{message});
     }
 
     void Dialog::textviewer(const String& heading, const String& text, bool usemono)
     {
+      const HADESWEB::CInputLevel::CSystemAsks asks(IsOfSystem(languageHook));
       DelayedCallGuard dcguard(languageHook);
 
       CGUIDialogTextViewer* pDialog = CServiceBroker::GetGUI()->GetWindowManager().GetWindow<CGUIDialogTextViewer>(WINDOW_DIALOG_TEXT_VIEWER);
@@ -240,6 +248,7 @@ namespace XBMCAddon
                                 bool useFileDirectories,
                                 const String& defaultt )
     {
+      const HADESWEB::CInputLevel::CSystemAsks asks(IsOfSystem(languageHook));
       DelayedCallGuard dcguard(languageHook);
       std::string value;
       std::string mask = maskparam;
@@ -275,6 +284,7 @@ namespace XBMCAddon
                           const String& mask, bool useThumbs,
                           bool useFileDirectories, const String& defaultt )
     {
+      const HADESWEB::CInputLevel::CSystemAsks asks(IsOfSystem(languageHook));
       DelayedCallGuard dcguard(languageHook);
       std::vector<CMediaSource>* shares = CMediaSourceSettings::GetInstance().GetSources(s_shares);
       std::vector<String> valuelist;
@@ -308,6 +318,7 @@ namespace XBMCAddon
 
     String Dialog::numeric(int inputtype, const String& heading, const String& defaultt, bool bHiddenInput)
     {
+      const HADESWEB::CInputLevel::CSystemAsks asks(IsOfSystem(languageHook));
       DelayedCallGuard dcguard(languageHook);
       std::string value;
       KODI::TIME::SystemTime timedate;
@@ -395,6 +406,7 @@ namespace XBMCAddon
       const String addonId = waiting ? languageHook->GetAddonId() : emptyString;
       const long scriptId = waiting ? languageHook->GetInvokerId() : -1;
 
+      const HADESWEB::CInputLevel::CSystemAsks asks(IsOfSystem(languageHook));
       DelayedCallGuard dcguard(languageHook);
       if (waiting)
       {
@@ -486,6 +498,7 @@ namespace XBMCAddon
                                const String& colorfile,
                                const std::vector<const ListItem*>& colorlist)
     {
+      const HADESWEB::CInputLevel::CSystemAsks asks(IsOfSystem(languageHook));
       DelayedCallGuard dcguard(languageHook);
       std::string value = emptyString;
       CGUIDialogColorPicker* pDialog =
