@@ -54,6 +54,7 @@
 #include <memory>
 #include <mutex>
 #include <ranges>
+#include <utility>
 #include <vector>
 
 #include <fmt/format.h>
@@ -138,6 +139,9 @@ private:
   /*! \brief Find what is to be installed with this add-on, and keep others from installing it */
   bool FindDependencies(CAddonDependencies& dependencies, CReservation& reservation);
 
+  /*! \brief Whether this very add-on is there already */
+  bool IsInstalled() const;
+
   /*! \brief Get the package of one add-on into the cache, and check it
    *  \param[out] package the package or folder to install it from
    */
@@ -180,6 +184,7 @@ private:
   AutoUpdateJob m_isAutoUpdate;
   AllowCheckForUpdates m_allowCheckForUpdates = AllowCheckForUpdates::CHOICE_YES;
   const char* m_currentType = TYPE_DOWNLOAD;
+  bool m_gaveWay = false; //!< to an installation that brings this add-on
 };
 
 class CAddonUnInstallJob : public CFileOperationJob
@@ -294,7 +299,7 @@ void CAddonInstaller::OnJobComplete(unsigned int jobID, bool success, CJob* job)
       std::ranges::find_if(m_downloadJobs, [jobID](const std::pair<std::string, CDownloadJob>& p)
                            { return p.second.jobID == jobID; });
   if (i != m_downloadJobs.end())
-    m_downloadJobs.erase(i);
+    RemoveJob(i);
   if (m_downloadJobs.empty())
     m_idle.Set();
   lock.unlock();
@@ -369,7 +374,7 @@ bool CAddonInstaller::Cancel(const std::string &addonID)
   if (i != m_downloadJobs.end() && i->second.jobID)
   {
     CServiceBroker::GetJobManager()->CancelJob(i->second.jobID);
-    m_downloadJobs.erase(i);
+    RemoveJob(i);
     if (m_downloadJobs.empty())
       m_idle.Set();
     return true;
@@ -522,7 +527,7 @@ bool CAddonInstaller::DoInstall(const AddonPtr& addon,
   lock.lock();
   auto i = m_downloadJobs.find(addon->ID());
   if (i != m_downloadJobs.end())
-    m_downloadJobs.erase(i);
+    RemoveJob(i);
   if (m_downloadJobs.empty())
     m_idle.Set();
 
@@ -583,38 +588,77 @@ CAddonInstaller::Reservation CAddonInstaller::ReserveDependencies(
     const std::string& addonId, const std::vector<std::string>& dependencies)
 {
   std::unique_lock lock(m_critSection);
-  const auto busy = std::ranges::find_if(dependencies, [this](const std::string& id)
-                                         { return m_downloadJobs.contains(id); });
+  const auto busy = std::ranges::find_if(dependencies,
+                                         [this](const std::string& id)
+                                         {
+                                           const auto it = m_downloadJobs.find(id);
+                                           return it != m_downloadJobs.end() &&
+                                                  (!it->second.gaveWay || it->second.taken);
+                                         });
   const auto self = m_downloadJobs.find(addonId);
   if (busy == dependencies.end())
   {
     if (self != m_downloadJobs.end())
       self->second.waitsFor.clear();
     for (const auto& id : dependencies)
-      m_downloadJobs.try_emplace(id, CDownloadJob(0));
+    {
+      if (const auto [it, isNew] = m_downloadJobs.try_emplace(id, CDownloadJob(0)); !isNew)
+        it->second.taken = true;
+    }
     return Reservation::DONE;
   }
 
-  // Add-ons that need each other would wait for each other for ever
-  for (auto it = m_downloadJobs.find(*busy); it != m_downloadJobs.end();
+  // Add-ons that need each other would wait for each other for ever. This one gives way: the others
+  // can bring it, and one of them has given way to nobody. (Nobody waits for long for one that gave
+  // way: it is free, or waits itself for the end of the installation that brings it)
+  bool mutual = false;
+  for (auto it = m_downloadJobs.find(*busy);
+       it != m_downloadJobs.end() && !it->second.gaveWay && !mutual;
        it = m_downloadJobs.find(it->second.waitsFor))
-  {
-    if (it->second.waitsFor == addonId)
-      return Reservation::MUTUAL;
-  }
+    mutual = it->second.waitsFor == addonId;
 
   if (self != m_downloadJobs.end())
+  {
     self->second.waitsFor = *busy;
-  return Reservation::BUSY;
+    self->second.gaveWay = mutual;
+  }
+  return mutual ? Reservation::MUTUAL : Reservation::BUSY;
+}
+
+bool CAddonInstaller::TakeBack(const std::string& addonId)
+{
+  std::unique_lock lock(m_critSection);
+  const auto self = m_downloadJobs.find(addonId);
+  if (self == m_downloadJobs.end() || !self->second.gaveWay)
+    return true;
+  if (self->second.taken || m_downloadJobs.contains(self->second.waitsFor))
+    return false;
+  self->second.waitsFor.clear();
+  self->second.gaveWay = false;
+  return true;
 }
 
 void CAddonInstaller::ReleaseDependencies(const std::vector<std::string>& dependencies)
 {
   std::unique_lock lock(m_critSection);
   for (const auto& id : dependencies)
-    m_downloadJobs.erase(id);
+  {
+    // One that gave way still has its own installation
+    if (const auto it = m_downloadJobs.find(id);
+        it != m_downloadJobs.end() && !std::exchange(it->second.taken, false))
+      m_downloadJobs.erase(it);
+  }
   if (m_downloadJobs.empty())
     m_idle.Set();
+}
+
+void CAddonInstaller::RemoveJob(JobMap::iterator job)
+{
+  // The installation that brings it goes on without this one, and lets go of it
+  if (job->second.taken)
+    job->second = CDownloadJob(0);
+  else
+    m_downloadJobs.erase(job);
 }
 
 void CAddonInstaller::InstallAddons(const VECADDONS& addons,
@@ -710,6 +754,14 @@ bool CAddonInstallJob::DoWork()
   if (!FindDependencies(dependencies, reservation))
     return false;
 
+  // The installation that this one gave way to has brought it
+  if (m_gaveWay && IsInstalled())
+  {
+    SetProgress(100);
+    MarkFinished();
+    return true;
+  }
+
   auto toInstall = dependencies.GetToInstall();
   for (const auto& [addon, repo] : toInstall)
     CLog::Log(LOGINFO, "CAddonInstallJob[{}]: needs {} {}, from {} repository {}", m_addon->ID(),
@@ -767,8 +819,26 @@ bool CAddonInstallJob::DoWork()
   return true;
 }
 
+bool CAddonInstallJob::IsInstalled() const
+{
+  AddonPtr installed;
+  return m_repo &&
+         CServiceBroker::GetAddonMgr().GetAddon(m_addon->ID(), installed,
+                                                OnlyEnabled::CHOICE_YES) &&
+         installed->Version() == m_addon->Version() && installed->Origin() == m_repo->ID();
+}
+
 bool CAddonInstallJob::FindDependencies(CAddonDependencies& dependencies, CReservation& reservation)
 {
+  const auto wait = [this]
+  {
+    const auto jobManager = CServiceBroker::GetJobManager();
+    if (!jobManager || !jobManager->IsRunning() || ShouldCancel(0, 1))
+      return false;
+    KODI::TIME::Sleep(50ms);
+    return true;
+  };
+
   while (dependencies.Find(m_addon, GetParentRepoId()))
   {
     std::vector<std::string> ids;
@@ -792,12 +862,16 @@ bool CAddonInstallJob::FindDependencies(CAddonDependencies& dependencies, CReser
         CLog::Log(LOGINFO,
                   "CAddonInstallJob[{}]: left to the installation that waits for this add-on",
                   m_addon->ID());
-        return false;
+        m_gaveWay = true;
+        while (!CAddonInstaller::GetInstance().TakeBack(m_addon->ID()))
+        {
+          if (!wait())
+            return false;
+        }
+        break; // It has it, or it has failed and this one tries
       }
-      const auto jobManager = CServiceBroker::GetJobManager();
-      if (!jobManager || !jobManager->IsRunning() || ShouldCancel(0, 1))
+      if (!wait())
         return false;
-      KODI::TIME::Sleep(50ms);
     }
   }
 

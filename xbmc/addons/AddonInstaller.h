@@ -148,7 +148,7 @@ public:
   {
     DONE,
     BUSY, //!< Another installation has one of them
-    MUTUAL, //!< And that one waits for this add-on
+    MUTUAL, //!< And that one waits for this add-on, so this installation gives way: see TakeBack()
   };
 
   /*! \brief Reserve the add-ons that an installation brings with the one asked for, all or none
@@ -160,6 +160,11 @@ public:
 
   /*! \brief Let go of what ReserveDependencies() has reserved */
   void ReleaseDependencies(const std::vector<std::string>& dependencies);
+
+  /*! \brief Go on with an installation that gave way
+   *  \return false while the one that it gave way to goes on, or another one brings the add-on
+   */
+  bool TakeBack(const std::string& addonId);
 
   void OnJobComplete(unsigned int jobID, bool success, CJob* job) override;
   void OnJobProgress(unsigned int jobID, unsigned int progress, unsigned int total, const CJob *job) override;
@@ -173,6 +178,8 @@ public:
     unsigned int progress = 0;
     bool downloadFinshed = false;
     std::string waitsFor; //!< The add-on of another installation that this one waits for
+    bool gaveWay = false; //!< Meanwhile others can bring this add-on
+    bool taken = false; //!< And one of them does
   };
 
   using JobMap = std::map<std::string, CDownloadJob, std::less<>>;
@@ -183,6 +190,8 @@ private:
   CAddonInstaller(const CAddonInstaller&) = delete;
   CAddonInstaller const& operator=(CAddonInstaller const&) = delete;
   ~CAddonInstaller() override;
+
+  void RemoveJob(JobMap::iterator job);
 
   /*! \brief Install an addon from a repository or zip
    *  \param addon the AddonPtr describing the addon
