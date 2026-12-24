@@ -148,6 +148,17 @@ size_t CDVDOverlayContainer::GetSubtitleSize()
       m_overlays, [](const std::shared_ptr<CDVDOverlay>& ov) { return !ov->IsDiscMenu(); }));
 }
 
+std::shared_ptr<CDVDOverlay> CDVDOverlayContainer::GetLatestDiscMenu()
+{
+  std::unique_lock lock(*this);
+  for (auto it = m_overlays.rbegin(); it != m_overlays.rend(); ++it)
+  {
+    if ((*it)->IsDiscMenu() && (*it)->IsOverlayType(DVDOVERLAY_TYPE_GROUP))
+      return *it;
+  }
+  return nullptr;
+}
+
 bool CDVDOverlayContainer::ContainsOverlayType(DVDOverlayType type)
 {
   bool result = false;

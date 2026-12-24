@@ -248,6 +248,28 @@ public:
 
   void ProcessEvent();
 
+  /*!
+   * \brief Hades: whether a BD-J title waits for playback (libbluray's
+   *        bd_bdj_waiting_for_playback(), from SamuriHL's libbluray patch 07).
+   *
+   * Read() has nothing to give then: it only idles inside its loop. The player keeps its own
+   * loop running instead (keys reach the disc, its graphics are shown) and opens the demuxer
+   * once a playlist starts. The HAVi background plane is shown only while no playlist is open.
+   * \param drain consume the queued disc events first (not before the first demuxer probe: that
+   *        would move the hold state that Open() set)
+   * \return 0 not waiting, 1 a screen with no playlist open, 2 a playlist selected (prefetched)
+   *         but not started; 0 with a libbluray without the query. Player thread only.
+   */
+  int GetBdjWaitState(bool drain);
+  //! Hades: PG or IG menu graphics are up (the background plane alone does not count)
+  bool HasOverlayGraphics() const { return m_hasOverlay; }
+  /*!
+   * \brief Hades: show or hide the HAVi background plane (plane 2). It lies behind the video,
+   *        and the overlays of this stream are drawn over it, so it is shown only while no
+   *        playlist is open; the video covers it otherwise.
+   */
+  void SetBackgroundVisible(bool visible);
+
   void SaveCurrentState(const CStreamDetails& details) override;
   UpdateState UpdateItemFromSavedStates(CFileItem& item, double time, bool& closed) override;
   void UpdateStack(CFileItem& item) override;
@@ -273,7 +295,11 @@ protected:
   uint32_t m_angle = 0;
   bool m_menu = false;
   bool m_isInMainMenu = false;
-  bool m_hasOverlay = false;
+  // Hades: written by the overlay callbacks (BD-J's on the JVM's graphics thread), read by the
+  // player and the GUI
+  std::atomic<bool> m_hasOverlay{false};
+  //! Hades: the HAVi background plane is shown (no playlist open); read by OverlayFlush()
+  std::atomic<bool> m_bgVisible{true};
   //! Hades: what was found for the BD-J titles of the disc when it was opened (none without)
   std::optional<KODI::BLURAYJAVA::BdjReport> m_bdjReport;
   //! Hades: a BD-J error of this disc was told to the user
@@ -291,7 +317,11 @@ protected:
     int h = 0;
   };
 
-  SPlane m_planes[2];
+  // PG (0), IG (1, also BD-J's graphics) and, Hades, the HAVi background (2, BD_OVERLAY_BG)
+  SPlane m_planes[3];
+  // Hades: the planes are changed by the HDMV overlay callback (player thread), the BD-J one
+  // (JVM graphics thread) and SetBackgroundVisible() (player thread)
+  CCriticalSection m_overlayLock;
   enum EHoldState
   {
     HOLD_NONE = 0,

@@ -148,6 +148,12 @@ public:
                  bool progressive = false);
   bool AddVideoPicture(const VideoPicture& picture, volatile std::atomic_bool& bStop, EINTERLACEMETHOD deintMethod, bool wait);
   void AddOverlay(std::shared_ptr<CDVDOverlay> o, double pts);
+  /*!
+   * \brief Hades: a disc's menu composition (a group) to draw while no video is configured - a
+   *        BD-J screen with no playlist, which a player shows over black - or nullptr. Drawn
+   *        full screen in the fullscreen video window only. Player thread; cheap when unchanged.
+   */
+  void SetDiscMenuWithoutPicture(std::shared_ptr<CDVDOverlay> group);
   void ShowVideo(bool enable);
 
   /*!
@@ -191,6 +197,11 @@ public:
   void SetVideoSettings(const CVideoSettings& settings);
 
 protected:
+
+  //! Hades: draw the composition of SetDiscMenuWithoutPicture() (GUI pass, no video configured)
+  void RenderWithoutPicture();
+  //! Hades: SetDiscMenuWithoutPicture() holds a composition
+  std::atomic<bool> m_menuWithoutPicture{false};
 
   void PresentSingle(bool clear, DWORD flags, DWORD alpha);
   void PresentFields(bool clear, DWORD flags, DWORD alpha);

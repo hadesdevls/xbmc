@@ -127,6 +127,18 @@ namespace OVERLAY {
     void AddOverlay(std::shared_ptr<CDVDOverlay> o, double pts, int index);
 
     /*!
+     * \brief Hades: the slot of what is drawn while no picture is presented (a BD-J screen
+     *        with no playlist): Render(NO_PICTURE) draws it.
+     */
+    static constexpr int NO_PICTURE = NUM_BUFFERS;
+    /*!
+     * \brief Hades: what NO_PICTURE draws - the overlays of a disc's menu composition (a group),
+     *        or nothing.
+     * \return true when it changed
+     */
+    bool SetNoPicture(const std::shared_ptr<CDVDOverlay>& group);
+
+    /*!
      * \brief Set the shift the disc asks the subtitle plane to carry, in video pixels.
      *
      * A Blu-ray 3D title places its subtitles in depth by shifting the plane one way for
@@ -292,7 +304,10 @@ namespace OVERLAY {
     };
 
     mutable CCriticalSection m_section;
-    std::vector<SElement> m_buffers[NUM_BUFFERS];
+    // one per render buffer, and (Hades) NO_PICTURE after them
+    std::vector<SElement> m_buffers[NUM_BUFFERS + 1];
+    //! Hades: the composition NO_PICTURE holds the overlays of
+    std::shared_ptr<CDVDOverlay> m_noPictureGroup;
     std::map<unsigned int, std::shared_ptr<COverlay>> m_textureCache;
     static unsigned int m_textureid;
     CRect m_rv; // Frame size
