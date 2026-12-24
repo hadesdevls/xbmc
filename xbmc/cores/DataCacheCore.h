@@ -69,6 +69,19 @@ public:
   }
   int GetVideoDropped() const { return m_videoDropped.load(std::memory_order_relaxed); }
   int GetVideoSkipped() const { return m_videoSkipped.load(std::memory_order_relaxed); }
+  //! Hades: the picture-in-picture commentary of the disc that plays (CDiscPip), for the player
+  //! information and the button that turns it on
+  struct SDiscCommentary
+  {
+    unsigned int offered{0}; //!< how many can be turned on now
+    unsigned int chosen{0}; //!< the one that is on, from 1; 0: none
+    bool window{false}; //!< its window is on the screen
+    bool sound{false}; //!< its sound is heard
+    bool soundPasses{false}; //!< it is not: the film's sound passes through
+    bool windowFell{false}; //!< its window was taken away, for the film to play as it should
+  };
+  void SetDiscCommentary(const SDiscCommentary& commentary);
+  SDiscCommentary GetDiscCommentary();
   void SetVideoDAR(float dar);
   float GetVideoDAR();
   void SetVideoLiveBitRate(int bitRate);
@@ -321,6 +334,7 @@ protected:
     int liveBitRate;
     int64_t fileBitRate; //!< Hades: SetFileBitRate()
     SSourceRead sourceRead; //!< Hades: SetSourceRead()
+    SDiscCommentary discCommentary; //!< Hades: SetDiscCommentary()
     int queueLevel;
     int queueDataLevel;
   } m_playerVideoInfo;

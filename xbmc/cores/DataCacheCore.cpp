@@ -324,6 +324,18 @@ float CDataCacheCore::GetVideoFps()
   return m_playerVideoInfo.fps;
 }
 
+void CDataCacheCore::SetDiscCommentary(const SDiscCommentary& commentary)
+{
+  std::unique_lock lock(m_videoPlayerSection);
+  m_playerVideoInfo.discCommentary = commentary;
+}
+
+CDataCacheCore::SDiscCommentary CDataCacheCore::GetDiscCommentary()
+{
+  std::unique_lock lock(m_videoPlayerSection);
+  return m_playerVideoInfo.discCommentary;
+}
+
 void CDataCacheCore::SetVideoDAR(float dar)
 {
   std::unique_lock lock(m_videoPlayerSection);

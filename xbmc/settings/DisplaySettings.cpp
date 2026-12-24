@@ -336,6 +336,8 @@ constexpr std::string_view HADES_RESET[] = {
     // Player > Discs
     "bluray.hadesbdlive",
     "bluray.hadessimulate3d",
+    "disc.secondaryvideo",
+    "disc.secondaryaudiodecode",
     // Player > Subtitles
     "subtitles.hadesbars",
     "subtitles.hadesbarsmargin",

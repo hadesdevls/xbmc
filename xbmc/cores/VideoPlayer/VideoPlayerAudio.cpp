@@ -10,6 +10,7 @@
 
 #include "DVDCodecs/Audio/DVDAudioCodec.h"
 #include "DVDCodecs/DVDFactoryCodec.h"
+#include "DiscPipSound.h"
 #include "LivePassthrough.h"
 #include "ServiceBroker.h"
 #include "cores/AudioEngine/Interfaces/AE.h"
@@ -108,13 +109,15 @@ public:
                           std::unique_ptr<CDVDAudioCodec> codec,
                           bool livePassthrough,
                           const LIVEAUDIO::SETTINGS::SGenerations& settings,
-                          uint64_t ticket)
+                          uint64_t ticket,
+                          bool decodeForDiscPip)
     : CDVDMsg(GENERAL_STREAMCHANGE),
       m_codec(std::move(codec)),
       m_hints(hints),
       m_livePassthrough(livePassthrough),
       m_settings(settings),
-      m_ticket(ticket)
+      m_ticket(ticket),
+      m_decodeForDiscPip(decodeForDiscPip)
   {}
   ~CDVDMsgAudioCodecChange() override = default;
 
@@ -123,6 +126,7 @@ public:
   bool m_livePassthrough; //!< Hades: see CVideoPlayerAudio::m_livePassthrough
   LIVEAUDIO::SETTINGS::SGenerations m_settings; //!< Hades: see CVideoPlayerAudio::m_settingsSeen
   const uint64_t m_ticket;
+  const bool m_decodeForDiscPip; //!< Hades: see CDiscPipFilm
 };
 
 CVideoPlayerAudio::CVideoPlayerAudio(CDVDClock* pClock,
@@ -252,6 +256,10 @@ bool CVideoPlayerAudio::OpenStream(CDVDStreamInfo hints)
       CSettings::SETTING_VIDEOPLAYER_USEDISPLAYASCLOCK);
   bool allowpassthrough = LIVEAUDIO::MayPassThrough(syncToDisplay, livePassthrough,
                                                     m_processInfo.IsRealtimeStream(), false);
+  // (Hades: not while the commentary of a disc is to be added to it)
+  const bool decodeForDiscPip = m_discPip.Decodes();
+  if (decodeForDiscPip)
+    allowpassthrough = false;
 
   CAEStreamInfo::DataType streamType =
       m_audioSink.GetPassthroughStreamType(hints.codec, hints.samplerate, hints.profile);
@@ -296,13 +304,14 @@ bool CVideoPlayerAudio::OpenStream(CDVDStreamInfo hints)
       m_streamChange = true;
     }
     m_messageQueue.Put(std::make_shared<CDVDMsgAudioCodecChange>(hints, std::move(codec),
-                                                                 livePassthrough, settings, ticket),
+                                                                 livePassthrough, settings, ticket,
+                                                                 decodeForDiscPip),
                        0);
   }
   else
   {
     m_outputTicket = ticket;
-    OpenStream(hints, std::move(codec), livePassthrough, settings);
+    OpenStream(hints, std::move(codec), livePassthrough, settings, decodeForDiscPip);
     m_messageQueue.Init();
     CLog::Log(LOGINFO, "Creating audio thread");
     Create();
@@ -313,8 +322,10 @@ bool CVideoPlayerAudio::OpenStream(CDVDStreamInfo hints)
 void CVideoPlayerAudio::OpenStream(CDVDStreamInfo& hints,
                                    std::unique_ptr<CDVDAudioCodec> codec,
                                    bool livePassthrough,
-                                   const LIVEAUDIO::SETTINGS::SGenerations& settings)
+                                   const LIVEAUDIO::SETTINGS::SGenerations& settings,
+                                   bool decodeForDiscPip)
 {
+  m_discPip.Begin(decodeForDiscPip);
   m_pAudioCodec = std::move(codec);
   m_livePassthrough = livePassthrough;
   m_settingsSeen = settings;
@@ -699,7 +710,8 @@ void CVideoPlayerAudio::Process()
     {
       auto msg = std::static_pointer_cast<CDVDMsgAudioCodecChange>(pMsg);
       m_outputTicket = msg->m_ticket;
-      OpenStream(msg->m_hints, std::move(msg->m_codec), msg->m_livePassthrough, msg->m_settings);
+      OpenStream(msg->m_hints, std::move(msg->m_codec), msg->m_livePassthrough, msg->m_settings,
+                 msg->m_decodeForDiscPip);
       msg->m_codec = NULL;
     }
     else if (pMsg->IsType(CDVDMsg::GENERAL_PAUSE))
@@ -820,6 +832,13 @@ bool CVideoPlayerAudio::ProcessDecoderOutput(DVDAudioFrame &audioframe)
     {
       m_audioClock = audioframe.pts;
       m_hasAudioTimestamp = true;
+    }
+
+    // Hades: the commentary of a disc is added to the samples of its time (CDiscPipSound)
+    if (m_discPip.Any() && MixDiscPip(audioframe))
+    {
+      audioframe.nb_frames = 0;
+      return false;
     }
 
     if (audioframe.format.m_sampleRate && m_streaminfo.samplerate != (int) audioframe.format.m_sampleRate)
@@ -1329,6 +1348,24 @@ bool CVideoPlayerAudio::AcceptsData() const
   return !full;
 }
 
+void CVideoPlayerAudio::SetDiscPip(const std::shared_ptr<CDiscPipSound>& sound)
+{
+  m_discPip.Set(sound);
+}
+
+bool CVideoPlayerAudio::MixDiscPip(DVDAudioFrame& audioframe)
+{
+  // (once when the commentary is turned on, and once when it is over)
+  if (!m_discPip.Mix(audioframe) || !SwitchCodecIfNeeded())
+    return false;
+  m_processInfo.SetAudioDecoderName(m_pAudioCodec->GetName());
+  CLog::Log(LOGINFO, "CVideoPlayerAudio: the film's sound {}: {}",
+            m_discPip.Decoded() ? "is decoded, for the commentary of the disc to be heard with it"
+                                : "is as it was before the commentary of the disc",
+            m_pAudioCodec->GetName());
+  return true;
+}
+
 bool CVideoPlayerAudio::SwitchCodecIfNeeded(LIVEAUDIO::SETTINGS::CodecCheck check)
 {
   if (m_displayReset)
@@ -1343,7 +1380,8 @@ bool CVideoPlayerAudio::SwitchCodecIfNeeded(LIVEAUDIO::SETTINGS::CodecCheck chec
       CSettings::SETTING_VIDEOPLAYER_USEDISPLAYASCLOCK);
   bool allowpassthrough =
       LIVEAUDIO::MayPassThrough(syncToDisplay, m_livePassthrough, m_processInfo.IsRealtimeStream(),
-                                m_synctype == SYNC_RESAMPLE);
+                                m_synctype == SYNC_RESAMPLE) &&
+      !m_discPip.Decoded(); // (Hades: MixDiscPip())
 
   CAEStreamInfo::DataType streamType = m_audioSink.GetPassthroughStreamType(
       m_streaminfo.codec, m_streaminfo.samplerate, m_streaminfo.profile);

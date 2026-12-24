@@ -33,6 +33,7 @@
 #include "DVDInputStreams/DVDInputStreamNavigator.h"
 #include "DVDInputStreams/InputStreamPVRBase.h"
 #include "DVDMessage.h"
+#include "DiscPip.h"
 #include "EofPresentation.h"
 #include "FileItem.h"
 #include "LangInfo.h"
@@ -978,6 +979,7 @@ void CVideoPlayer::DestroyPlayers()
   if (!m_players_created)
     return;
 
+  EndDiscPip(); // (Hades)
   m_VideoPlayerVideo.reset();
   m_VideoPlayerAudio.reset();
   m_VideoPlayerSubtitle.reset();
@@ -1315,6 +1317,7 @@ bool CVideoPlayer::OpenInputStream()
   if (m_pInputStream.use_count() > 1)
     throw std::runtime_error("m_pInputStream reference count is greater than 1");
   m_pInputStream.reset();
+  EndDiscPip(); // (Hades: that of the disc before, and what it told)
 
   // Flushes keep disc menu overlays, and the closed input stream can no longer remove them
   m_overlayContainer.Clear();
@@ -3150,10 +3153,65 @@ void CVideoPlayer::ProcessPacket(CDemuxStream* pStream, DemuxPacket* pPacket)
     ProcessRadioRDSData(pStream, pPacket);
   else if (CheckIsCurrent(m_CurrentAudioID3, pStream, pPacket))
     ProcessAudioID3Data(pStream, pPacket);
-  else
+  else if (!GiveDiscPip(*pStream, pPacket)) // (Hades)
   {
     CDVDDemuxUtils::FreeDemuxPacket(pPacket); // free it since we won't do anything with it
   }
+}
+
+bool CVideoPlayer::GiveDiscPip(const CDemuxStream& stream, DemuxPacket* packet)
+{
+  UpdateDiscPip();
+  if (!m_discPip || !KODI::BLURAYSTREAMS::IsSecondary(stream.dvdNavId) ||
+      STREAM_SOURCE_MASK(stream.source) != STREAM_SOURCE_DEMUX || m_CurrentVideo.id < 0)
+    return false;
+
+  // (read before the packet of the film that tells of a jump of the clock: it is of neither side)
+  const double dts{packet->dts != DVD_NOPTS_VALUE ? packet->dts : packet->pts};
+  if (dts != DVD_NOPTS_VALUE && m_CurrentVideo.dts != DVD_NOPTS_VALUE &&
+      std::abs(dts - m_CurrentVideo.dts) > 5.0 * DVD_TIME_BASE)
+    return false;
+
+  m_discPip->Add(stream, packet, TitleShiftOf(*packet), m_CurrentVideo.hint.width,
+                 m_CurrentVideo.hint.height);
+  return true;
+}
+
+void CVideoPlayer::UpdateDiscPip()
+{
+  if (m_discPipTold.exchange(false))
+  {
+    KODI::BLURAYPIP::State state;
+    {
+      std::unique_lock lock(m_discPipSection);
+      state = m_discPipState;
+    }
+    // (from the start of a playlist that has one, on or not: it may be turned on at any time)
+    if (!m_discPip && state.playlist && state.playlist->Any())
+    {
+      m_discPip = std::make_unique<CDiscPip>(m_clock, m_overlayContainer, *m_VideoPlayerAudio);
+      m_discPip->SetSpeed(m_playSpeed, m_processInfo->IsTempoAllowed(
+                                           static_cast<float>(m_playSpeed) / DVD_PLAYSPEED_NORMAL));
+    }
+    if (m_discPip)
+      m_discPip->Choose(state);
+
+    auto told{CServiceBroker::GetDataCacheCore().GetDiscCommentary()};
+    told.offered = static_cast<unsigned int>(state.OffersNow().size());
+    told.chosen = state.ChosenNow();
+    CServiceBroker::GetDataCacheCore().SetDiscCommentary(told);
+  }
+  if (m_discPip)
+    m_discPip->Look();
+}
+
+void CVideoPlayer::EndDiscPip()
+{
+  m_discPipTold = false;
+  if (!m_discPip)
+    return;
+  m_discPip.reset();
+  CServiceBroker::GetDataCacheCore().SetDiscCommentary({});
 }
 
 void CVideoPlayer::CheckStreamChanges(CCurrentStream& current, CDemuxStream* stream)
@@ -4950,6 +5008,7 @@ void CVideoPlayer::OnExit()
   // subtitles are added from video player. after video player has finished, overlays have to be cleared.
   CloseStream(m_CurrentSubtitle, false);
   m_subtitleSearch->Stop();
+  EndDiscPip(); // (Hades)
   m_overlayContainer.Clear();
 
   // Hades: at the end of a file, its last pictures are shown before the render loop goes and the
@@ -5041,6 +5100,7 @@ void CVideoPlayer::HandleMessages()
 
   // Hades: a step left out while the video was not in sync is made once it is (CSeekLeftOut)
   ApplySeekLeftOut();
+  UpdateDiscPip(); // (Hades)
 
   while (m_messenger.Get(pMsg, 0ms) == MSGQ_OK)
   {
@@ -5796,6 +5856,8 @@ void CVideoPlayer::HandleMessages()
       m_VideoPlayerAudio->SetSpeed(speed);
       m_VideoPlayerVideo->SetSpeed(speed);
       m_streamPlayerSpeed = speed;
+      if (m_discPip) // (Hades)
+        m_discPip->SetSpeed(speed, isTempoSpeed);
     }
     else if (pMsg->IsType(CDVDMsg::PLAYER_FRAME_ADVANCE))
     {
@@ -8053,6 +8115,8 @@ void CVideoPlayer::FlushBuffers(double pts, bool accurate, bool sync)
   m_VideoPlayerTeletext->Flush();
   m_VideoPlayerRadioRDS->Flush();
   m_VideoPlayerAudioID3->Flush();
+  if (m_discPip) // (Hades)
+    m_discPip->Flush();
 
   // drop queued pre-seek frames to avoid starving RenderManager's buffer pool so post-seek overlays/subtitles do not get dropped
   if (sync)
@@ -8137,6 +8201,14 @@ int CVideoPlayer::OnDiscNavResult(void* pData, int iMessage)
       m_overlayContainer.ProcessAndAddOverlayIfValid(
           *static_cast<std::shared_ptr<CDVDOverlay>*>(pData));
       break;
+    case BD_EVENT_SECONDARY_VIDEO:
+    {
+      // Hades: the picture-in-picture commentary, on, off or another: taken by UpdateDiscPip()
+      std::unique_lock lock(m_discPipSection);
+      m_discPipState = *static_cast<const KODI::BLURAYPIP::State*>(pData);
+      m_discPipTold = true;
+      break;
+    }
     case BD_EVENT_MENU:
       // Interactive menu visible?
       if (*static_cast<uint32_t*>(pData) == false)

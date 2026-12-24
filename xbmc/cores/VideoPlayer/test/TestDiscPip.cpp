@@ -8,11 +8,13 @@
 
 #include "cores/VideoPlayer/DVDInputStreams/BlurayPipTail.h"
 #include "cores/VideoPlayer/DiscPipCope.h"
+#include "cores/VideoPlayer/DiscPipFilm.h"
 #include "cores/VideoPlayer/DiscPipLevels.h"
 
 #include <algorithm>
 #include <cmath>
 #include <cstdint>
+#include <memory>
 #include <numbers>
 #include <span>
 #include <utility>
@@ -868,4 +870,132 @@ TEST(TestDiscPipCope, WhatIsNotOfTheWindow)
   EXPECT_FALSE(fits(59.94, false, 50.0));
   EXPECT_FALSE(fits(23.976 * 1.5, false, 23.976));
   EXPECT_FALSE(fits(0.0, false, 60.0));
+}
+
+// ------------------------------------------------------------- the player of the film's sound, and it
+
+namespace
+{
+//! CDiscPipSound, as far as the player of the film's sound sees it
+struct Commentary
+{
+  bool leaving{false};
+  bool decodesFilm{true};
+  int left{2}; //!< the frames that it takes to go away
+  int mixed{0};
+
+  bool Leaving() const { return leaving; }
+  bool DecodesFilm() const { return decodesFilm; }
+  bool Mix(int&)
+  {
+    ++mixed;
+    return !leaving || --left > 0;
+  }
+};
+
+//! The player: whether the film passes through, and how many times its decoder is another one
+struct Player
+{
+  CDiscPipFilm<Commentary> film;
+  bool passes{true};
+  int switches{0};
+
+  void Open(auto&& between)
+  {
+    const bool decoded{film.Decodes()};
+    between();
+    film.Begin(decoded);
+    passes = !decoded;
+  }
+  void Play(int frames = 5)
+  {
+    for (int frame = 0; frame < frames; ++frame)
+    {
+      if (film.Any() && film.Mix(frame) && passes == film.Decoded())
+      {
+        passes = !film.Decoded();
+        ++switches;
+      }
+    }
+  }
+};
+constexpr auto NOTHING{[] {}};
+} // namespace
+
+TEST(TestDiscPipFilm, OnAndOff)
+{
+  Player player;
+  player.Open(NOTHING);
+  player.Play();
+  EXPECT_TRUE(player.passes);
+  const auto sound{std::make_shared<Commentary>()};
+  player.film.Set(sound);
+  player.Play();
+  EXPECT_FALSE(player.passes);
+  EXPECT_EQ(player.switches, 1);
+  sound->leaving = true;
+  player.Play();
+  EXPECT_TRUE(player.passes);
+  EXPECT_EQ(player.switches, 2);
+  EXPECT_FALSE(player.film.Any());
+  EXPECT_EQ(sound->mixed, 5 + 2);
+  EXPECT_EQ(sound.use_count(), 1);
+
+  // the option is off: the film is not touched
+  const auto unheard{std::make_shared<Commentary>()};
+  unheard->decodesFilm = false;
+  player.film.Set(unheard);
+  player.Play();
+  EXPECT_TRUE(player.passes);
+  EXPECT_EQ(player.switches, 2);
+}
+
+TEST(TestDiscPipFilm, TheNextFilm)
+{
+  // the one before ended with the commentary on: the next one passes through at once, and none of
+  // its frames is of the one that goes away
+  Player player;
+  const auto sound{std::make_shared<Commentary>()};
+  player.film.Set(sound);
+  player.Open(NOTHING);
+  EXPECT_FALSE(player.passes);
+  player.Play();
+  EXPECT_EQ(player.switches, 0); // it was opened decoded
+  sound->leaving = true;
+  const int mixed{sound->mixed};
+  player.Open(NOTHING);
+  EXPECT_TRUE(player.passes);
+  player.Play();
+  EXPECT_TRUE(player.passes);
+  EXPECT_EQ(player.switches, 0);
+  EXPECT_EQ(sound->mixed, mixed);
+  EXPECT_FALSE(player.film.Any());
+}
+
+TEST(TestDiscPipFilm, BetweenTheDecoderAndItsFirstPacket)
+{
+  // turned on
+  Player player;
+  const auto sound{std::make_shared<Commentary>()};
+  player.Open([&] { player.film.Set(sound); });
+  EXPECT_TRUE(player.passes);
+  player.Play();
+  EXPECT_FALSE(player.passes);
+  EXPECT_EQ(player.switches, 1);
+  // turned off
+  player.Open([&] { sound->leaving = true; });
+  EXPECT_FALSE(player.passes);
+  player.Play();
+  EXPECT_TRUE(player.passes);
+  EXPECT_EQ(player.switches, 2);
+  EXPECT_FALSE(player.film.Any());
+  // ... in the first film that is played
+  Player first;
+  const auto over{std::make_shared<Commentary>()};
+  first.film.Set(over);
+  first.Open([&] { over->leaving = true; });
+  EXPECT_FALSE(first.passes);
+  first.Play();
+  EXPECT_TRUE(first.passes);
+  EXPECT_EQ(first.switches, 1);
 }

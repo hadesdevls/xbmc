@@ -9,6 +9,7 @@
 #pragma once
 
 #include "BlurayGraphicsRange.h"
+#include "BlurayPip.h"
 #include "BlurayPreroll.h"
 #include "BlurayStateSerializer.h"
 #include "BlurayTitleTime.h"
@@ -673,6 +674,22 @@ protected:
 
     /*! Hades: whether the second view of a 3D disc is wanted (see IsSecondViewWanted()). */
     bool m_secondViewWanted{false};
+
+    /*! Hades: the picture-in-picture commentary (disc.secondaryvideo, read once in Open()): what
+        the playlist says of it and what the disc chose. Off, nothing is read and nothing is told. */
+    bool m_pipWanted{false};
+    std::shared_ptr<KODI::BLURAYPIP::CTail> m_pipTail;
+    uint32_t m_pipClipPosition{0};
+    float m_pipOverallGain{1.0f};
+    float m_pipFilmGain{1.0f};
+    float m_pipCommentaryGain{1.0f};
+    KODI::BLURAYPIP::State m_pip;
+    int ReadDisc(uint8_t* buf, int buf_size);
+    //! Hades: ... of the playlist m_playlist, read from the disc
+    void ReadPip();
+    void TellPip();
+    //! Hades: ... as libbluray tells it: the BD_EVENT_SECONDARY_* (PSR 14) and those of BD-J
+    void UpdatePip(const BD_EVENT& event);
 
     /*! Hades: whether a 3D disc is left to find the player and display of 3D
         (KODI::MULTIVIEW::Persona3D(): the second view is wanted, or "Simulate a 3D display"). */

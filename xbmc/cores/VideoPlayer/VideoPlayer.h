@@ -30,6 +30,7 @@
 #include "cores/IPlayer.h"
 #include "cores/MenuType.h"
 #include "cores/VideoPlayer/DVDDemuxers/BlurayOffsetMetadata.h"
+#include "cores/VideoPlayer/DVDInputStreams/BlurayPip.h"
 #include "cores/VideoPlayer/Interface/TimingConstants.h"
 #include "cores/VideoPlayer/VideoRenderers/RenderManager.h"
 #include "guilib/DispResource.h"
@@ -121,6 +122,7 @@ struct SPlayerState
   double cache_time; // estimated playback time of current cached bytes
 };
 
+class CDiscPip;
 class CDVDInputStream;
 
 class CDVDDemux;
@@ -936,6 +938,17 @@ protected:
 
   CDVDClock m_clock;
   CDVDOverlayContainer m_overlayContainer;
+
+  // Hades: the picture-in-picture commentary of a Blu-ray (CDiscPip), from the first playlist of it
+  // that has one. The disc tells it from the thread that reads it or from the one of a menu's
+  // button; it is made, fed and ended on the player's.
+  std::unique_ptr<CDiscPip> m_discPip;
+  CCriticalSection m_discPipSection;
+  KODI::BLURAYPIP::State m_discPipState;
+  std::atomic<bool> m_discPipTold{false};
+  void UpdateDiscPip();
+  void EndDiscPip();
+  bool GiveDiscPip(const CDemuxStream& stream, DemuxPacket* packet);
 
   std::shared_ptr<CDVDInputStream> m_pInputStream;
   std::unique_ptr<CDVDDemux> m_pDemuxer;

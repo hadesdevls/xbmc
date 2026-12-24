@@ -826,6 +826,20 @@
           </constraints>
           <control type="list" format="string" />
         </setting>
+        <!-- Hades: the picture-in-picture commentary of a Blu-ray (cores/VideoPlayer/DiscPip.h) -->
+        <setting id="disc.secondaryvideo" type="boolean" label="66660" help="66661">
+          <level>2</level>
+          <default>false</default>
+          <control type="toggle" />
+        </setting>
+        <setting id="disc.secondaryaudiodecode" type="boolean" parent="disc.secondaryvideo" label="66662" help="66663">
+          <level>2</level>
+          <default>false</default>
+          <dependencies>
+            <dependency type="enable" setting="disc.secondaryvideo">true</dependency>
+          </dependencies>
+          <control type="toggle" />
+        </setting>
         <setting id="bluray.hadesbdlive" type="boolean" label="59886" help="59887">
           <level>3</level>
           <default>false</default>

@@ -12,6 +12,7 @@
 #include "DVDClock.h"
 #include "DVDMessageQueue.h"
 #include "DVDStreamInfo.h"
+#include "DiscPipFilm.h"
 #include "IVideoPlayer.h"
 #include "LiveBitrateGap.h"
 #include "cores/AudioEngine/Utils/AudioPresentation.h"
@@ -66,6 +67,7 @@ public:
     m_messageQueue.Put(pMsg, priority);
   }
   void FlushMessages() override { m_messageQueue.Flush(); }
+  void SetDiscPip(const std::shared_ptr<CDiscPipSound>& sound) override;
 
   void SetDynamicRangeCompression(long drc) override { m_audioSink.SetDynamicRangeCompression(drc); }
   float GetDynamicRangeAmplification() const override { return 0.0f; }
@@ -96,7 +98,8 @@ protected:
   void OpenStream(CDVDStreamInfo& hints,
                   std::unique_ptr<CDVDAudioCodec> codec,
                   bool livePassthrough,
-                  const LIVEAUDIO::SETTINGS::SGenerations& settings);
+                  const LIVEAUDIO::SETTINGS::SGenerations& settings,
+                  bool decodeForDiscPip);
   //! Switch codec if needed. Called when the sample rate gotten from the
   //! codec changes, in which case we may want to switch passthrough on/off.
   //! (Hades: and when a setting changes during playback: AudioSettingsLive.h)
@@ -220,6 +223,10 @@ protected:
   //! output from now on is about the stream that it replaces, and is not reported. Set, and
   //! checked together with the report, under the lock.
   std::atomic<bool> m_streamChange{false};
+
+  CDiscPipFilm<CDiscPipSound> m_discPip; //!< Hades: SetDiscPip()
+  //! \return true: the decoder of the film's sound is another one now
+  bool MixDiscPip(DVDAudioFrame& audioframe);
   CCriticalSection m_reportLock;
   unsigned int m_disconAdjustTimeMs = 50; // maximum sync-off before adjusting
   int m_disconAdjustCounter = 0;

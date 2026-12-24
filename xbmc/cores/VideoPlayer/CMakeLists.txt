@@ -6,6 +6,9 @@ set(SOURCES AudioSinkAE.cpp
             DVDMessageQueue.cpp
             DVDOverlayContainer.cpp
             DVDStreamInfo.cpp
+            DiscPip.cpp
+            DiscPipSound.cpp
+            DiscPipWindow.cpp
             Edl.cpp
             Edl/EdlParserFactory.cpp
             Edl/EdlParsers/BeyondTVParser.cpp
@@ -45,8 +48,12 @@ set(HEADERS AudioSinkAE.h
             PtsOffsetHistory.h
             TimelineMap.h
             TimelineScan.h
+            DiscPip.h
             DiscPipCope.h
+            DiscPipFilm.h
             DiscPipLevels.h
+            DiscPipSound.h
+            DiscPipWindow.h
             DrainProgress.h
             FileBitRate.h
             Edl.h

@@ -43,6 +43,8 @@
 
 #include <algorithm>
 #include <chrono>
+#include <cmath>
+#include <cstdlib>
 #include <cstring>
 #include <limits>
 #include <memory>
@@ -319,6 +321,9 @@ bool CDVDInputStreamBluray::Open()
   m_secondViewWanted = KODI::MULTIVIEW::DiscSecondViewWanted(&notWanted);
   const bool simulate3D = KODI::MULTIVIEW::DiscSimulate3DDisplay();
   m_persona3D = KODI::MULTIVIEW::Persona3D(m_secondViewWanted, simulate3D);
+  // Hades: ... and whether its picture-in-picture commentary is
+  m_pipWanted = CServiceBroker::GetSettingsComponent()->GetSettings()->GetBool(
+      std::string(KODI::BLURAYPIP::SETTING));
 
   SetupPlayerSettings();
 
@@ -1006,6 +1011,8 @@ void CDVDInputStreamBluray::ProcessEvent() {
     m_playItem = 0;
     UpdatePlaylistInformation();
     UpdateGraphicsRange();
+    if (m_pipWanted)
+      ReadPip();
     // Hades: in navigation mode, how its play items join (KeepStreamsAtJoin())
     if (m_navmode)
       ReadConnections();
@@ -1020,6 +1027,11 @@ void CDVDInputStreamBluray::ProcessEvent() {
     {
       m_clip = &m_titleInfo->clips[m_event.param];
       UpdateClipInfo(m_event.param);
+      if (m_pipWanted && m_pip.playlist && m_pip.item != m_event.param)
+      {
+        m_pip.item = m_event.param;
+        TellPip();
+      }
       UpdateGraphicsRange();
       // Hades: a choice that was made before the play item was known (a menu that sets the
       // language, then starts the playlist) is told to the player now
@@ -1159,12 +1171,21 @@ void CDVDInputStreamBluray::ProcessEvent() {
     break;
   }
 
-  case BD_EVENT_IG_STREAM:
   case BD_EVENT_SECONDARY_AUDIO:
   case BD_EVENT_SECONDARY_AUDIO_STREAM:
   case BD_EVENT_SECONDARY_VIDEO:
   case BD_EVENT_SECONDARY_VIDEO_SIZE:
   case BD_EVENT_SECONDARY_VIDEO_STREAM:
+#if defined(BLURAY_GAIN_OVERALL) // (Hades: of its libbluray)
+  case BD_EVENT_SECONDARY_VIDEO_CLIP_POSITION:
+  case BD_EVENT_SECONDARY_VIDEO_CLIP_SIZE:
+  case BD_EVENT_AUDIO_GAIN:
+#endif
+    if (m_pipWanted)
+      UpdatePip(m_event);
+    break;
+
+  case BD_EVENT_IG_STREAM:
   case BD_EVENT_PLAYMARK:
   case BD_EVENT_KEY_INTEREST_TABLE:
   case BD_EVENT_UO_MASK_CHANGED:
@@ -1188,6 +1209,15 @@ void CDVDInputStreamBluray::ProcessEvent() {
 }
 
 int CDVDInputStreamBluray::Read(uint8_t* buf, int buf_size)
+{
+  const int result = ReadDisc(buf, buf_size);
+  // Hades: the last pictures of a window over the film are looked for in what was read
+  if (m_pipTail && result > 0)
+    m_pipTail->Read({buf, static_cast<size_t>(result)});
+  return result;
+}
+
+int CDVDInputStreamBluray::ReadDisc(uint8_t* buf, int buf_size)
 {
   int result = 0;
   m_dispTimeBeforeRead = static_cast<int>((bd_tell_time(m_bd) / 90));
@@ -2107,6 +2137,8 @@ bool CDVDInputStreamBluray::PosTime(int ms)
 {
   if(bd_seek_time(m_bd, ms * 90) < 0)
     return false;
+  if (m_pipTail)
+    m_pipTail->Clear();
 
   std::unique_lock lock(m_eventLock);
   ProcessQueuedEvents();
@@ -2150,6 +2182,8 @@ bool CDVDInputStreamBluray::SeekChapter(int ch)
 {
   if(m_titleInfo && bd_seek_chapter(m_bd, ch-1) < 0)
     return false;
+  if (m_pipTail)
+    m_pipTail->Clear();
 
   std::unique_lock lock(m_eventLock);
   ProcessQueuedEvents();
@@ -2186,6 +2220,8 @@ int64_t CDVDInputStreamBluray::Seek(int64_t offset, int whence)
   else if(whence != SEEK_SET)
     return -1;
 
+  if (m_pipTail)
+    m_pipTail->Clear();
   int64_t pos = bd_seek(m_bd, offset);
   if(pos < 0)
   {
@@ -2390,6 +2426,116 @@ bool CDVDInputStreamBluray::IsPresentedStream(const BLURAY_TITLE_INFO& title, in
         return audio ? lists_stream(pid, clip.audio_streams, clip.audio_stream_count)
                      : lists_stream(pid, clip.pg_streams, clip.pg_stream_count);
       });
+}
+
+void CDVDInputStreamBluray::ReadPip()
+{
+  m_pip.playlist.reset();
+  m_pip.tail.reset();
+  m_pip.item = 0;
+  m_pipTail.reset();
+  const std::string path{StringUtils::Format("BDMV/PLAYLIST/{:05}.mpls", m_playlist)};
+  void* data{nullptr};
+  int64_t size{0};
+  std::optional<KODI::BLURAYPIP::Playlist> playlist;
+  if (m_playlist <= MAX_PLAYLIST_ID && bd_read_file(m_bd, path.c_str(), &data, &size) && data)
+  {
+    playlist =
+        KODI::BLURAYPIP::Parse({static_cast<const uint8_t*>(data), static_cast<size_t>(size)});
+    std::free(data);
+  }
+  if (playlist && playlist->Any())
+  {
+    size_t apart{0};
+    size_t withFilm{0};
+    bool video{false};
+    for (const auto& item : playlist->items)
+    {
+      for (const auto* streams : {&item.video, &item.audio})
+      {
+        for (const auto& s : *streams)
+        {
+          ++(s.WithFilm() ? withFilm : apart);
+          video |= s.WithFilm() && streams == &item.video;
+        }
+      }
+    }
+    CLog::Log(LOGINFO,
+              "CDVDInputStreamBluray - playlist {} has a picture-in-picture commentary: {} streams "
+              "with the film, {} in a file of their own (not shown), {} blocks of places",
+              m_playlist, withFilm, apart, playlist->blocks.size());
+    m_pip.playlist = std::make_shared<const KODI::BLURAYPIP::Playlist>(std::move(*playlist));
+    if (video)
+      m_pip.tail = m_pipTail = std::make_shared<KODI::BLURAYPIP::CTail>();
+  }
+  TellPip();
+}
+
+void CDVDInputStreamBluray::TellPip()
+{
+  m_player->OnDiscNavResult(&m_pip, BD_EVENT_SECONDARY_VIDEO);
+}
+
+void CDVDInputStreamBluray::UpdatePip(const BD_EVENT& event)
+{
+  KODI::BLURAYPIP::Choice choice{m_pip.choice};
+  switch (event.event)
+  {
+    case BD_EVENT_SECONDARY_VIDEO:
+      choice.videoOn = event.param != 0;
+      break;
+    case BD_EVENT_SECONDARY_VIDEO_SIZE:
+      choice.size = event.param;
+      break;
+    case BD_EVENT_SECONDARY_VIDEO_STREAM:
+      choice.video = event.param;
+      break;
+    case BD_EVENT_SECONDARY_AUDIO:
+      choice.audioOn = event.param != 0;
+      break;
+    case BD_EVENT_SECONDARY_AUDIO_STREAM:
+      choice.audio = event.param;
+      break;
+#if defined(BLURAY_GAIN_OVERALL)
+    case BD_EVENT_SECONDARY_VIDEO_CLIP_POSITION:
+      // (the size comes next, and with it they are in use)
+      m_pipClipPosition = event.param;
+      return;
+    case BD_EVENT_SECONDARY_VIDEO_CLIP_SIZE:
+      choice.part = {static_cast<int>(m_pipClipPosition >> 16),
+                     static_cast<int>(m_pipClipPosition & 0xFFFF),
+                     static_cast<int>(event.param >> 16), static_cast<int>(event.param & 0xFFFF)};
+      break;
+    case BD_EVENT_AUDIO_GAIN:
+    {
+      const uint32_t attenuation{event.param & 0xFFFF};
+      const float gain{attenuation == 0xFFFF ? 0.0f : std::pow(10.0f, attenuation / -2000.0f)};
+      switch (event.param >> 16)
+      {
+        case BLURAY_GAIN_OVERALL:
+          m_pipOverallGain = gain;
+          break;
+        case BLURAY_GAIN_PRIMARY:
+          m_pipFilmGain = gain;
+          break;
+        case BLURAY_GAIN_SECONDARY:
+          m_pipCommentaryGain = gain;
+          break;
+        default:
+          break;
+      }
+      choice.filmGain = m_pipOverallGain * m_pipFilmGain;
+      choice.commentaryGain = m_pipOverallGain * m_pipCommentaryGain;
+      break;
+    }
+#endif
+    default:
+      break;
+  }
+  if (choice == m_pip.choice)
+    return;
+  m_pip.choice = choice;
+  TellPip();
 }
 
 void CDVDInputStreamBluray::UpdatePlaylistInformation()

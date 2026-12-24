@@ -332,10 +332,10 @@ protected:
   RenderStereoMode m_stereoMode = RenderStereoMode::OFF;
   RenderStereoMode m_nextStereoMode = RenderStereoMode::OFF;
   //! Hades: SetGuiDepthOverVideo(), ApplyGuiDepthOverVideo() and NoteGuiOverVideo(), all on the
-  //! render thread
+  //! render thread (the last one is read by the player too)
   float m_guiDepthOverVideo{0.0f};
   bool m_guiDepthApplied{false};
-  bool m_guiOverVideo{false};
+  std::atomic<bool> m_guiOverVideo{false};
   //! Written by the thread that sets resolutions; read by any, m_stereoOutput under its lock
   std::atomic<bool> m_stereoOutputSet{false};
   mutable std::mutex m_stereoOutputLock;

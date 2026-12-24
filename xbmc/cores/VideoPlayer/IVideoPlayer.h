@@ -10,6 +10,7 @@
 
 #include "DVDClock.h"
 
+#include <memory>
 #include <optional>
 #include <string>
 #include <utility>
@@ -22,6 +23,7 @@
 #define VideoPlayer_RDS      5
 #define VideoPlayer_ID3 6
 
+class CDiscPipSound;
 class CDVDMsg;
 class CDVDStreamInfo;
 class CProcessInfo;
@@ -135,5 +137,7 @@ public:
   bool IsStalled() const override = 0;
   virtual bool IsPassthrough() const = 0;
   virtual float GetDynamicRangeAmplification() const = 0;
+  //! Hades: the commentary of a disc to add to the sound, until it is over (CDiscPipSound)
+  virtual void SetDiscPip(const std::shared_ptr<CDiscPipSound>& sound) {}
   virtual bool IsEOS() { return false; }
 };

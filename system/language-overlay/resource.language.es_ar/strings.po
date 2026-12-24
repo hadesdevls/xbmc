@@ -6462,3 +6462,31 @@ msgstr "Volver al ecualizador general"
 msgctxt "#66654"
 msgid "{0} will use the general equalizer again. Its separate one will be deleted."
 msgstr "{0} volverá a usar el ecualizador general. El que tenía aparte se borrará."
+
+msgctxt "#66660"
+msgid "Show picture-in-picture commentary"
+msgstr "Mostrar el comentario en recuadro"
+
+msgctxt "#66661"
+msgid "Some Blu-ray discs have a commentary with video: a small window over the film, with its own sound. You turn it on in the menu of the disc, or with the commentary button of the video controls. When off, the film plays without it. The change applies to the next disc that you play."
+msgstr "Algunos Blu-ray tienen un comentario con video: una ventana pequeña sobre la película, con su propio sonido. Se activa en el menú del disco o con el botón de comentario de los controles de video. Si está apagado, la película se ve sin él. El cambio se aplica al siguiente disco que reproduzcas."
+
+msgctxt "#66662"
+msgid "Decode the film's sound to hear the commentary"
+msgstr "Decodificar el sonido de la película para oír el comentario"
+
+msgctxt "#66663"
+msgid "For receivers and soundbars that get the film's sound untouched (passthrough). When on, that sound is decoded here while a commentary is on, so that you hear both, and it goes untouched again when the commentary ends. When off, it always goes untouched, and only the window of the commentary is shown."
+msgstr "Para receptores y barras de sonido que reciben el sonido de la película intacto (passthrough). Si está encendido, ese sonido se decodifica aquí mientras hay un comentario activo, para que oigas los dos, y vuelve a salir intacto cuando el comentario termina. Si está apagado, sale siempre intacto y del comentario solo se ve la ventana."
+
+msgctxt "#66664"
+msgid "Commentary"
+msgstr "Comentario"
+
+msgctxt "#66665"
+msgid "To hear it: Settings > Player > Discs"
+msgstr "Para oírlo: Ajustes > Reproductor > Discos"
+
+msgctxt "#66666"
+msgid "Commentary: no sound"
+msgstr "Comentario sin sonido"
