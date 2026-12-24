@@ -29,6 +29,7 @@
 #include "windowing/gbm/WinSystemGbmGLESContext.h"
 #endif
 
+#include <algorithm>
 #include <cmath>
 
 // GLES2.0 cant do CLAMP, but can do CLAMP_TO_EDGE.
@@ -147,6 +148,41 @@ std::shared_ptr<COverlay> COverlay::Create(const CDVDOverlayImage& o, CRect& rSo
   return std::make_shared<COverlayTextureGLES>(o, rSource);
 }
 
+namespace
+{
+// The overlays in PQ (m_isHDROverlay) of an HDR video are drawn straight onto the back buffer
+// (OVERLAY::CRenderer::RenderHDROverlays()), which bypasses the composite's limited-range encode,
+// so it is applied to their pixels
+//! @todo Move this into the overlay shader once limited-range and
+//! full-range GUI shader variants are kept compiled in parallel and
+//! selectable per draw; then this draw selects the limited variant.
+bool HDROverlayLimitedRange()
+{
+  bool limitedRange = CServiceBroker::GetWinSystem()->IsHdrComposite() &&
+                      CServiceBroker::GetWinSystem()->UseLimitedColor();
+#ifdef HAVE_DVBRIDGE
+  // native Dolby Vision output composes in full range (see SetGuiCompositing)
+  if (auto* dvWindow = dynamic_cast<KODI::WINDOWING::GBM::CWinSystemGbmGLESContext*>(
+          CServiceBroker::GetWinSystem());
+      dvWindow && dvWindow->DVBridgeCaptured())
+    limitedRange = false;
+#endif
+  return limitedRange;
+}
+
+// Hades: a colour that is not premultiplied (an ARGB picture) in limited range, as the palette's
+// premultiplied colours are encoded below: 16 to 235 for the whole of its alpha
+uint32_t LimitedRangeStraight(uint32_t px)
+{
+  const uint32_t r = (px >> PIXEL_RSHIFT) & 0xff;
+  const uint32_t g = (px >> PIXEL_GSHIFT) & 0xff;
+  const uint32_t b = (px >> PIXEL_BSHIFT) & 0xff;
+  return (px & (0xffu << PIXEL_ASHIFT)) | (((r * 219 + 16 * 255 + 127) / 255) << PIXEL_RSHIFT) |
+         (((g * 219 + 16 * 255 + 127) / 255) << PIXEL_GSHIFT) |
+         (((b * 219 + 16 * 255 + 127) / 255) << PIXEL_BSHIFT);
+}
+} // namespace
+
 COverlayTextureGLES::COverlayTextureGLES(const CDVDOverlayImage& o, CRect& rSource)
 {
   m_isHDROverlay = o.m_isHDROverlay;
@@ -171,7 +207,13 @@ COverlayTextureGLES::COverlayTextureGLES(const CDVDOverlayImage& o, CRect& rSour
     const uint32_t* rgba = reinterpret_cast<const uint32_t*>(o.pixels.data());
     int stride = o.linesize;
     std::vector<uint32_t> dimmed;
-    if (light < 1.0f && o.width > 0 && o.height > 0)
+    // Hades: a picture in PQ (what BD-J draws on an HDR playlist of an Ultra HD Blu-ray:
+    // BlurayGraphicsRange.h) is converted to sRGB where it is not drawn into PQ, and encoded to
+    // limited range where it is drawn straight onto a limited-range output, as a PQ palette is
+    // (below)
+    const bool toSrgb{OVERLAY::ShouldConvertPQPaletteToSRGB(o.m_isHDROverlay)};
+    const bool limited{o.m_isHDROverlay && !toSrgb && HDROverlayLimitedRange()};
+    if ((light < 1.0f || toSrgb || limited) && o.width > 0 && o.height > 0)
     {
       // the pixels as they are stored: PQ where the overlay is in HDR
       dimmed.resize(static_cast<size_t>(o.width) * o.height);
@@ -179,10 +221,16 @@ COverlayTextureGLES::COverlayTextureGLES(const CDVDOverlayImage& o, CRect& rSour
       {
         const uint32_t* line = reinterpret_cast<const uint32_t*>(
             o.pixels.data() + static_cast<size_t>(row) * o.linesize);
-        for (int col = 0; col < o.width; col++)
-          dimmed[static_cast<size_t>(row) * o.width + col] =
-              OVERLAY::ScaleLight(line[col], light, o.m_isHDROverlay);
+        std::copy(line, line + o.width, dimmed.data() + static_cast<size_t>(row) * o.width);
       }
+      if (toSrgb)
+        OVERLAY::ConvertPQPixelsToSRGB(dimmed.data(), dimmed.size());
+      if (light < 1.0f)
+        for (uint32_t& px : dimmed)
+          px = OVERLAY::ScaleLight(px, light, o.m_isHDROverlay && !toSrgb);
+      if (limited)
+        for (uint32_t& px : dimmed)
+          px = LimitedRangeStraight(px);
       rgba = dimmed.data();
       stride = o.width * 4;
     }
@@ -216,18 +264,7 @@ COverlayTextureGLES::COverlayTextureGLES(const CDVDOverlayImage& o, CRect& rSour
 
     // the direct back-buffer draw in Render bypasses the composite's
     // limited-range encode, so apply it to the pixels here
-    //! @todo Move this into the overlay shader once limited-range and
-    //! full-range GUI shader variants are kept compiled in parallel and
-    //! selectable per draw; then this draw selects the limited variant.
-    bool limitedRange = m_isHDROverlay && CServiceBroker::GetWinSystem()->IsHdrComposite() &&
-                        CServiceBroker::GetWinSystem()->UseLimitedColor();
-#ifdef HAVE_DVBRIDGE
-    // native Dolby Vision output composes in full range (see SetGuiCompositing)
-    if (auto* dvWindow = dynamic_cast<KODI::WINDOWING::GBM::CWinSystemGbmGLESContext*>(
-            CServiceBroker::GetWinSystem());
-        dvWindow && dvWindow->DVBridgeCaptured())
-      limitedRange = false;
-#endif
+    const bool limitedRange = m_isHDROverlay && HDROverlayLimitedRange();
     if (limitedRange)
     {
       for (uint32_t& px : rgba)
