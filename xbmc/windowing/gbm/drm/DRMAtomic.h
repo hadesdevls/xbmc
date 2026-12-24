@@ -72,6 +72,8 @@ public:
   //! Hades: a change of mode that the driver kept refusing was given up since the last question
   //! (CModesetRetry)
   bool TakeModesetGivenUp() override { return std::exchange(m_modesetGivenUp, false); }
+  //! Hades: a change of mode that the driver refused waits to be asked for again (CModesetRetry)
+  bool ModesetRetryPending() const { return m_modesetRetry.Pending(); }
   //! Hades: the next commit would carry more than a framebuffer: properties added since the last
   //! one, or a modeset that is pending
   bool HasPendingRequest() const { return m_need_modeset || (m_req && !m_req->Empty()); }

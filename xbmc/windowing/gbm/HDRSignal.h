@@ -8,6 +8,7 @@
 
 #pragma once
 
+#include "drm/DRMModesetRetry.h"
 #include "utils/DisplayInfo.h"
 
 #include <cstdint>
@@ -270,6 +271,107 @@ public:
     told = outcome.reason;
     return true;
   }
+
+  /*!
+   * \brief Hades: the end of the HDR signalling that the driver refused is asked for again, bounded
+   *
+   * A commit that carries the end of a video's HDR signalling (HDR_OUTPUT_METADATA taken away:
+   * SetHDR() without a picture) and that the driver refuses, or whose test it refuses (CDRMAtomic
+   * then sends the frame with the request before it), leaves the display in HDR. Settle() then
+   * makes the state of Kodi what the kernel has, HDR, and nothing asked for the end again: the GUI
+   * went on with HDR signalling until the next video. That is likelier where a video stops during a
+   * change of the resolution, whose commit carries both: the end of the signalling waits for the
+   * change of mode to the GUI (CModeChangeHold, STOP), and on a dual-mode DisplayPort connector a
+   * change of mode goes out with the head turned off and on. A change of mode that the driver
+   * refused is asked for again alone (CModesetRetry), without what the refused request carried
+   * with it. (CroqueMr's R1.0.0 RC3 Preview, update 2, fixed a case of the same outcome in his own
+   * clean-up after a video; this one is Hades'.)
+   *
+   * Here the end is asked for again (CWinSystemGbm::AskHDREndAgain()) with the pacing of a refused
+   * change of mode: with the next two frames, then every two seconds, six commits of it in all.
+   * Not while a change of mode waits to be asked for again (the mode goes out alone first, then the
+   * end of the signalling: a driver that refuses both in one commit takes each alone), nor while
+   * native Dolby Vision has the output (its end restores the output its own way), nor while the
+   * output is meant to be off. A request of SetHDR() with a picture (a video that starts) stops it,
+   * as one that finds nothing to take away does. This class only decides.
+   */
+  class EndRetry
+  {
+  public:
+    using Clock = CModesetRetry::Clock;
+    enum class Then
+    {
+      NOTHING, //!< nothing that is followed here
+      TAKEN, //!< the kernel has no HDR signalling
+      AGAIN, //!< refused: asked for again later
+      GIVEN_UP, //!< refused the last time: not asked for again until the next end
+    };
+
+    //! A request of SetHDR() (not the one that asks for the end again): picture, it has one;
+    //! cleared, it takes the HDR signalling away (Outcome::cleared)
+    void Requested(bool picture, bool cleared)
+    {
+      m_waiting = false;
+      if (!picture && cleared)
+        m_retry.Asked();
+      else
+        m_retry.Forget();
+    }
+
+    //! What Settle() found once the request that carried a change was finished: asked, the value
+    //! that the request queued (m_queuedHdrMetadata before Settle()); kernel, the one after it
+    Then Found(Settled settled,
+               std::optional<uint64_t> asked,
+               std::optional<uint64_t> kernel,
+               Clock::time_point now)
+    {
+      if (settled == Settled::NOTHING)
+        return Then::NOTHING;
+      m_waiting = false;
+      if (asked.value_or(0) != 0)
+      {
+        // (a request with HDR settled: no end is followed)
+        m_retry.Forget();
+        return Then::NOTHING;
+      }
+      switch (m_retry.Result(kernel.value_or(0) == 0, now))
+      {
+        case CModesetRetry::Outcome::TAKEN:
+          return Then::TAKEN;
+        case CModesetRetry::Outcome::AGAIN:
+          return Then::AGAIN;
+        case CModesetRetry::Outcome::GIVEN_UP:
+          return Then::GIVEN_UP;
+        case CModesetRetry::Outcome::NONE:
+          break;
+      }
+      return Then::NOTHING;
+    }
+
+    //! Whether the end is asked for again with the frame that is about to be committed: nativeOutput,
+    //! native Dolby Vision has the output; active, the output is meant to be on; modeWaits, a
+    //! change of mode that the driver refused waits to be asked for again (CModesetRetry::Pending())
+    bool AsksAgain(Clock::time_point now, bool nativeOutput, bool active, bool modeWaits) const
+    {
+      return !m_waiting && !nativeOutput && active && !modeWaits && m_retry.Due(now);
+    }
+
+    //! The end was asked for again; queued: a change of HDR_OUTPUT_METADATA is in the request
+    //! (none could be queued: nothing more is asked)
+    void AskedAgain(bool queued)
+    {
+      if (queued)
+        m_waiting = true;
+      else
+        m_retry.Forget();
+    }
+
+    unsigned int Refusals() const { return m_retry.Refusals(); }
+
+  private:
+    CModesetRetry m_retry;
+    bool m_waiting = false; //!< asked for again, and not settled yet
+  };
 
 private:
   // The state before a change, unless one is kept already (the kernel still has that one); the
