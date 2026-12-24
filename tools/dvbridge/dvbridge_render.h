@@ -281,6 +281,13 @@ void dvbridge_render_set_chroma_edges(struct dvbridge_renderer *renderer, bool o
 #define DVBRIDGE_RENDER_LUT 1
 struct dvbridge_lut;
 void dvbridge_render_set_lut(struct dvbridge_renderer *renderer, const struct dvbridge_lut *lut);
+/* Hades: ... with what else the picture goes through at that place: the colour that the user gives the film before it,
+ * the fine adjustment of the display, and the greys of the display after it (struct dvbridge_lut_chain, each part the
+ * caller's while it is set). NULL, or one without a part: every picture as before, bit for bit. What is said of the 3D
+ * LUT above and below is so of all of them together. */
+#define DVBRIDGE_RENDER_LUT_CHAIN 1
+struct dvbridge_lut_chain;
+void dvbridge_render_set_luts(struct dvbridge_renderer *renderer, const struct dvbridge_lut_chain *chain);
 /* ... the last picture drawn had it */
 bool dvbridge_render_lut_applied(const struct dvbridge_renderer *renderer);
 /* ... a render with it failed on this GPU: the pictures are drawn without it */

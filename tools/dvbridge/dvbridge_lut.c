@@ -204,6 +204,8 @@ void dvbridge_lut_free(struct dvbridge_lut **lut)
 {
     if (!lut || !*lut)
         return;
+    /* (Hades: and the steps after it, those of a .clf) */
+    dvbridge_lut_free(&(*lut)->next);
     free((*lut)->data);
     free((*lut)->curve);
     free(*lut);
@@ -235,6 +237,58 @@ static void finish(struct dvbridge_lut *lut, const void *bytes, size_t size)
     uint64_t h = fnv1a(bytes, size, 0xcbf29ce484222325ULL);
     h = fnv1a(&lut->format, sizeof(lut->format), h);
     lut->pl.signature = h ? h : 1;
+}
+
+struct dvbridge_lut *dvbridge_lut_step_table(int size)
+{
+    return size >= 2 && size <= DVBRIDGE_LUT_MAX_SIZE ? make(size, DVBRIDGE_LUT_NONE) : NULL;
+}
+
+bool dvbridge_lut_number(const char *at, const char *end, double *out)
+{
+    struct text t = {at, end};
+    return number(&t, out) && t.at == t.end;
+}
+
+struct dvbridge_lut *dvbridge_lut_step_curve(int points)
+{
+    struct dvbridge_lut *lut = calloc(1, sizeof(*lut));
+    if (!lut || points < 2 || points > DVBRIDGE_LUT_MAX_CURVE ||
+        !(lut->curve = calloc((size_t)points * 3, sizeof(float)))) {
+        free(lut);
+        return NULL;
+    }
+    lut->curve_size = points;
+    lut->curve_only = lut->curve_alone = true;
+    lut->in = lut->out = (struct dvbridge_lut_range){0.0f, 255.0f};
+    return lut;
+}
+
+void dvbridge_lut_step_sign(struct dvbridge_lut *lut)
+{
+    uint64_t h = 0xcbf29ce484222325ULL;
+    if (lut->curve)
+        h = fnv1a(lut->curve, (size_t)lut->curve_size * 3 * sizeof(float), h);
+    if (lut->data)
+        h = fnv1a(lut->data, (size_t)lut->size * lut->size * lut->size * 3 * sizeof(float), h);
+    if (lut->math)
+        h = fnv1a(lut->math, strlen(lut->math), h);
+    lut->pl.signature = h ? h : 1;
+}
+
+struct dvbridge_lut *dvbridge_lut_step_math(const char *math, void (*at)(const float (*values)[4], double c[3]),
+                                            int values)
+{
+    struct dvbridge_lut *lut = values <= DVBRIDGE_LUT_VALUES ? calloc(1, sizeof(*lut)) : NULL;
+    if (!lut)
+        return NULL;
+    lut->math = math;
+    lut->math_at = at;
+    /* (two at least: libplacebo declares one alone as a vec4, not as an array) */
+    lut->value_count = values < 2 ? 2 : values;
+    lut->in = lut->out = (struct dvbridge_lut_range){0.0f, 255.0f};
+    dvbridge_lut_step_sign(lut);
+    return lut;
 }
 
 /* a value of the output: finite, and not far outside [0, 1] (a LUT gives a signal; a little outside it is held
@@ -935,6 +989,7 @@ const char *dvbridge_lut_format_name(enum dvbridge_lut_format format)
     case DVBRIDGE_LUT_3DL: return ".3dl";
     case DVBRIDGE_LUT_MADVR: return "madVR 3DLUT";
     case DVBRIDGE_LUT_CAL: return ".cal";
+    case DVBRIDGE_LUT_CLF: return ".clf";
     default: return "none";
     }
 }
@@ -967,8 +1022,118 @@ void dvbridge_lut_point(const struct dvbridge_lut *lut, int r, int g, int b, flo
     rgb[2] = lut->data[at + 2];
 }
 
+/* Hades: a value between the points of a curve, held at its ends */
+static double curve_at(const struct dvbridge_lut *lut, int c, double v)
+{
+    v = fmin(fmax(v, 0.0), 1.0) * (lut->curve_size - 1);
+    const int k = (int)fmin(v, lut->curve_size - 2);
+    const double a = (double)lut->curve[3 * k + c], b = (double)lut->curve[3 * k + 3 + c];
+    return a + (b - a) * (v - k);
+}
+
+/* Hades: a step of a chain in double precision, of its file's range and back */
+static void step_at(const struct dvbridge_lut *lut, double c[3])
+{
+    if (lut->math) {
+        lut->math_at(lut->values, c);
+    } else if (lut->curve_alone || lut->trilinear || lut->open) {
+        const double lo = (double)lut->in.lo, in = (double)(lut->in.hi - lut->in.lo);
+        const double olo = (double)lut->out.lo, out = (double)(lut->out.hi - lut->out.lo);
+        double v[3];
+        for (int i = 0; i < 3; i++) {
+            v[i] = (lo + c[i] * in) / 255.0;
+            if (lut->curve)
+                v[i] = curve_at(lut, i, v[i]);
+        }
+        if (!lut->curve_alone) {
+            const double last = lut->size - 1;
+            int at[3];
+            double f[3], sum[3] = {0.0, 0.0, 0.0};
+            for (int i = 0; i < 3; i++) {
+                v[i] = fmin(fmax(v[i], 0.0), 1.0) * last;
+                at[i] = (int)fmin(v[i], last - 1.0);
+                f[i] = v[i] - at[i];
+            }
+            for (int k = 0; k < 8; k++) {
+                float point[3];
+                const int b[3] = {k & 1, (k >> 1) & 1, k >> 2};
+                double w;
+                if (lut->trilinear) {
+                    w = (b[0] ? f[0] : 1.0 - f[0]) * (b[1] ? f[1] : 1.0 - f[1]) * (b[2] ? f[2] : 1.0 - f[2]);
+                } else {
+                    /* (tetrahedra: a corner weighs as far as its axes go beyond those it does not take) */
+                    double with = 1.0, without = 0.0;
+                    for (int i = 0; i < 3; i++) {
+                        if (b[i])
+                            with = fmin(with, f[i]);
+                        else
+                            without = fmax(without, f[i]);
+                    }
+                    w = fmax(with - without, 0.0);
+                }
+                if (w <= 0.0)
+                    continue;
+                dvbridge_lut_point(lut, at[0] + b[0], at[1] + b[1], at[2] + b[2], point);
+                for (int i = 0; i < 3; i++)
+                    sum[i] += w * (double)point[i];
+            }
+            memcpy(v, sum, sizeof(v));
+        }
+        for (int i = 0; i < 3; i++)
+            c[i] = (v[i] * 255.0 - olo) / out;
+    } else {
+        const float in[3] = {(float)c[0], (float)c[1], (float)c[2]};
+        float out[3];
+        dvbridge_lut_at(lut, in, out);
+        for (int i = 0; i < 3; i++)
+            c[i] = (double)out[i];
+    }
+    for (int i = 0; i < 3 && !lut->open; i++)
+        c[i] = fmin(fmax(c[i], 0.0), 1.0);
+}
+
+void dvbridge_lut_chain_at(const struct dvbridge_lut_chain *chain, const double in[3], double out[3])
+{
+    memcpy(out, in, 3 * sizeof(*out));
+    for (int p = 0; chain && p < DVBRIDGE_LUT_PARTS; p++)
+        for (const struct dvbridge_lut *lut = chain->part[p]; lut; lut = lut->next)
+            step_at(lut, out);
+}
+
+bool dvbridge_lut_chain_empty(const struct dvbridge_lut_chain *chain)
+{
+    for (int p = 0; chain && p < DVBRIDGE_LUT_PARTS; p++)
+        if (chain->part[p])
+            return false;
+    return true;
+}
+
+uint64_t dvbridge_lut_chain_signature(const struct dvbridge_lut_chain *chain)
+{
+    if (dvbridge_lut_chain_empty(chain))
+        return 0;
+    uint64_t h = 0xcbf29ce484222325ULL;
+    for (int p = 0; p < DVBRIDGE_LUT_PARTS; p++) {
+        h = fnv1a(&p, sizeof(p), h);
+        for (const struct dvbridge_lut *lut = chain->part[p]; lut; lut = lut->next) {
+            h = fnv1a(&lut->pl.signature, sizeof(lut->pl.signature), h);
+            h = fnv1a(lut->values, (size_t)lut->value_count * sizeof(lut->values[0]), h);
+        }
+    }
+    return h ? h : 1;
+}
+
 void dvbridge_lut_at(const struct dvbridge_lut *lut, const float in[3], float out[3])
 {
+    /* (Hades: a step that is no table of a file, or the first of several) */
+    if (lut->math || lut->curve_alone || lut->trilinear || lut->next) {
+        double c[3] = {(double)in[0], (double)in[1], (double)in[2]};
+        for (; lut; lut = lut->next)
+            step_at(lut, c);
+        for (int i = 0; i < 3; i++)
+            out[i] = (float)fmin(fmax(c[i], 0.0), 1.0);
+        return;
+    }
     const float last = (float)(lut->size - 1);
     float f[3];
     int i[3], order[3] = {0, 1, 2};
@@ -1022,7 +1187,7 @@ static float grey_out(const struct dvbridge_lut *lut, float v)
 
 bool dvbridge_lut_shows(const struct dvbridge_lut *lut, char *why, size_t why_size)
 {
-    if (!lut || !lut->data)
+    if (!lut || (!lut->data && !lut->curve && !lut->math))
         return false;
     /* (black, a grey of 60 % and white. Far under what any calibration does: a display as dim as a projector in HDR keeps
      * half of the signal for its white) */
@@ -1050,6 +1215,17 @@ void dvbridge_lut_state_destroy(pl_gpu gpu, struct dvbridge_lut_state *state)
         pl_tex_destroy(gpu, &state->curve);
     state->curve = NULL;
     state->curve_signature = 0;
+    if (gpu)
+        pl_tex_destroy(gpu, &state->cube);
+    state->cube = NULL;
+    state->cube_signature = 0;
+}
+
+void dvbridge_lut_chain_state_destroy(pl_gpu gpu, struct dvbridge_lut_chain_state *state)
+{
+    for (int p = 0; state && p < DVBRIDGE_LUT_PARTS; p++)
+        for (int s = 0; s < DVBRIDGE_LUT_STEPS; s++)
+            dvbridge_lut_state_destroy(gpu, &state->step[p][s]);
 }
 
 /* Hades: the texture of a LUT's 1D LUT (its points in rows of DVBRIDGE_LUT_CURVE_ROW, RGBA of 32-bit floats, read at
@@ -1079,28 +1255,29 @@ static bool curve_texture(pl_gpu gpu, const struct dvbridge_lut *lut, struct dvb
 
 /* Hades: a LUT's 1D LUT on the signal at the input of its 3D table, each channel by its curve, linearly between its
  * two points around it */
-static bool curve_shader(pl_gpu gpu, pl_shader sh, const struct dvbridge_lut *lut, struct dvbridge_lut_state *state)
+static bool curve_shader(pl_gpu gpu, pl_shader sh, const struct dvbridge_lut *lut, struct dvbridge_lut_state *state,
+                         const char *name)
 {
     if (!gpu || !curve_texture(gpu, lut, state))
         return false;
     const int n = lut->curve_size, w = n < DVBRIDGE_LUT_CURVE_ROW ? n : DVBRIDGE_LUT_CURVE_ROW;
-    char body[1024];
+    char body[1280];
     snprintf(body, sizeof(body),
              "{\n"
              "    vec3 lut_p = clamp(color.rgb, 0.0, 1.0) * vec3(%d.0);\n"
              "    ivec3 lut_i = ivec3(min(floor(lut_p), vec3(%d.0)));\n"
              "    vec3 lut_f = lut_p - vec3(lut_i);\n"
              "    ivec3 lut_j = lut_i + ivec3(1);\n"
-             "    color.r = mix(texelFetch(dvbridge_curve, ivec2(lut_i.r %% %d, lut_i.r / %d), 0).r,\n"
-             "                  texelFetch(dvbridge_curve, ivec2(lut_j.r %% %d, lut_j.r / %d), 0).r, lut_f.r);\n"
-             "    color.g = mix(texelFetch(dvbridge_curve, ivec2(lut_i.g %% %d, lut_i.g / %d), 0).g,\n"
-             "                  texelFetch(dvbridge_curve, ivec2(lut_j.g %% %d, lut_j.g / %d), 0).g, lut_f.g);\n"
-             "    color.b = mix(texelFetch(dvbridge_curve, ivec2(lut_i.b %% %d, lut_i.b / %d), 0).b,\n"
-             "                  texelFetch(dvbridge_curve, ivec2(lut_j.b %% %d, lut_j.b / %d), 0).b, lut_f.b);\n"
+             "    color.r = mix(texelFetch(%s, ivec2(lut_i.r %% %d, lut_i.r / %d), 0).r,\n"
+             "                  texelFetch(%s, ivec2(lut_j.r %% %d, lut_j.r / %d), 0).r, lut_f.r);\n"
+             "    color.g = mix(texelFetch(%s, ivec2(lut_i.g %% %d, lut_i.g / %d), 0).g,\n"
+             "                  texelFetch(%s, ivec2(lut_j.g %% %d, lut_j.g / %d), 0).g, lut_f.g);\n"
+             "    color.b = mix(texelFetch(%s, ivec2(lut_i.b %% %d, lut_i.b / %d), 0).b,\n"
+             "                  texelFetch(%s, ivec2(lut_j.b %% %d, lut_j.b / %d), 0).b, lut_f.b);\n"
              "}\n",
-             n - 1, n - 2, w, w, w, w, w, w, w, w, w, w, w, w);
+             n - 1, n - 2, name, w, w, name, w, w, name, w, w, name, w, w, name, w, w, name, w, w);
     const struct pl_shader_desc curve = {
-        .desc = {.name = "dvbridge_curve", .type = PL_DESC_SAMPLED_TEX},
+        .desc = {.name = name, .type = PL_DESC_SAMPLED_TEX},
         .binding = {.object = state->curve, .sample_mode = PL_TEX_SAMPLE_NEAREST}};
     return pl_shader_custom(sh, &(struct pl_custom_shader){
                                     .input = PL_SHADER_SIG_COLOR, .output = PL_SHADER_SIG_COLOR, .body = body,
@@ -1108,10 +1285,90 @@ static bool curve_shader(pl_gpu gpu, pl_shader sh, const struct dvbridge_lut *lu
                                     .description = "1D LUT before the 3D LUT"});
 }
 
-bool dvbridge_lut_shader(pl_gpu gpu, pl_shader sh, const struct dvbridge_lut *lut, struct dvbridge_lut_state *state)
+/* Hades: a step's table interpolated between the eight points of the cube around the colour (what a .clf asks for where
+ * it does not ask for tetrahedra): the table as a 3D texture of 32-bit floats, read at the centres of its texels */
+static bool cube_shader(pl_gpu gpu, pl_shader sh, const struct dvbridge_lut *lut, struct dvbridge_lut_state *state,
+                        const char *name)
+{
+    if (!gpu)
+        return false;
+    const int n = lut->size;
+    if (!state->cube || state->cube_signature != lut->pl.signature) {
+        pl_tex_destroy(gpu, &state->cube);
+        state->cube_signature = 0;
+        const size_t points = (size_t)n * n * n;
+        pl_fmt fmt = pl_find_fmt(gpu, PL_FMT_FLOAT, 4, 32, 32, PL_FMT_CAP_SAMPLEABLE);
+        float *rgba = fmt ? calloc(points * 4, sizeof(float)) : NULL;
+        if (!rgba)
+            return false;
+        for (size_t i = 0; i < points; ++i)
+            memcpy(rgba + i * 4, lut->data + i * 3, 3 * sizeof(float));
+        state->cube = pl_tex_create(gpu, pl_tex_params(.w = n, .h = n, .d = n, .format = fmt, .sampleable = true,
+                                                        .initial_data = rgba, .debug_tag = PL_DEBUG_TAG));
+        free(rgba);
+        if (!state->cube)
+            return false;
+        state->cube_signature = lut->pl.signature;
+    }
+    char body[1280];
+    snprintf(body, sizeof(body),
+             "{\n"
+             "    vec3 lut_p = clamp(color.rgb, 0.0, 1.0) * vec3(%d.0);\n"
+             "    ivec3 lut_i = ivec3(min(floor(lut_p), vec3(%d.0)));\n"
+             "    vec3 lut_f = lut_p - vec3(lut_i);\n"
+             "    color.rgb = mix(mix(mix(texelFetch(%s, lut_i, 0).rgb, texelFetch(%s, lut_i + ivec3(1, 0, 0), 0).rgb, lut_f.r),\n"
+             "                        mix(texelFetch(%s, lut_i + ivec3(0, 1, 0), 0).rgb,\n"
+             "                            texelFetch(%s, lut_i + ivec3(1, 1, 0), 0).rgb, lut_f.r), lut_f.g),\n"
+             "                    mix(mix(texelFetch(%s, lut_i + ivec3(0, 0, 1), 0).rgb,\n"
+             "                            texelFetch(%s, lut_i + ivec3(1, 0, 1), 0).rgb, lut_f.r),\n"
+             "                        mix(texelFetch(%s, lut_i + ivec3(0, 1, 1), 0).rgb,\n"
+             "                            texelFetch(%s, lut_i + ivec3(1, 1, 1), 0).rgb, lut_f.r), lut_f.g), lut_f.b);\n"
+             "}\n",
+             n - 1, n - 2, name, name, name, name, name, name, name, name);
+    const struct pl_shader_desc cube = {
+        .desc = {.name = name, .type = PL_DESC_SAMPLED_TEX},
+        .binding = {.object = state->cube, .sample_mode = PL_TEX_SAMPLE_NEAREST}};
+    return pl_shader_custom(sh, &(struct pl_custom_shader){
+                                    .input = PL_SHADER_SIG_COLOR, .output = PL_SHADER_SIG_COLOR, .body = body,
+                                    .descriptors = &cube, .num_descriptors = 1,
+                                    .description = "3D LUT between the eight points of the cube"});
+}
+
+/* Hades: the arithmetic of a step, on its values, which may change from a picture to the next without another shader */
+static bool math_shader(pl_shader sh, const struct dvbridge_lut *lut, const char *name)
+{
+    size_t length = 128, marks = 0;
+    for (const char *p = lut->math; *p; ++p)
+        marks += *p == '$';
+    length += strlen(lut->math) + marks * strlen(name);
+    char *body = malloc(length);
+    if (!body)
+        return false;
+    char *to = body + snprintf(body, length, "{\nhighp vec3 c = color.rgb;\n");
+    for (const char *p = lut->math; *p; ++p) {
+        if (*p == '$')
+            to = stpcpy(to, name);
+        else
+            *to++ = *p;
+    }
+    snprintf(to, length - (size_t)(to - body), "color.rgb = %s;\n}\n", lut->open ? "c" : "clamp(c, 0.0, 1.0)");
+    struct pl_shader_var values = {.var = pl_var_vec4(name), .data = lut->values, .dynamic = true};
+    values.var.dim_a = lut->value_count;
+    const bool ok = pl_shader_custom(sh, &(struct pl_custom_shader){
+                                             .input = PL_SHADER_SIG_COLOR, .output = PL_SHADER_SIG_COLOR, .body = body,
+                                             .variables = &values, .num_variables = lut->value_count ? 1 : 0,
+                                             .description = "a step of the picture by hand"});
+    free(body);
+    return ok;
+}
+
+static bool one_shader(pl_gpu gpu, pl_shader sh, const struct dvbridge_lut *lut, struct dvbridge_lut_state *state,
+                       const char *name)
 {
     if (!sh || !lut || !state)
         return false;
+    if (lut->math)
+        return math_shader(sh, lut, name);
     /* the input of the LUT: its range, then the grid coordinate of a .3dl of Nuke's shaper (the last interval
      * shorter: codes 0 to knee in N - 2 steps, knee to the maximum in one), as the fraction of [0, 1] that
      * libplacebo's table takes. Nothing where the range is full and the grid uniform: the LUT alone. */
@@ -1144,13 +1401,24 @@ bool dvbridge_lut_shader(pl_gpu gpu, pl_shader sh, const struct dvbridge_lut *lu
                                         .body = body, .description = "3D LUT: its input"}))
         return false;
     /* Hades: its 1D LUT, where it has one (a shader of its own: without one, the shader of before) */
-    if (lut->curve && lut->curve_size >= 2 && !curve_shader(gpu, sh, lut, state))
+    if (lut->curve && lut->curve_size >= 2 && !curve_shader(gpu, sh, lut, state, name))
         return false;
-    pl_shader_custom_lut(sh, &lut->pl, &state->table);
+    /* (Hades: a step of a chain with its curve alone, or whose table is interpolated in another way) */
+    char table[48];
+    snprintf(table, sizeof(table), "%s_t", name);
+    if (lut->trilinear && !lut->curve_alone && !cube_shader(gpu, sh, lut, state, table))
+        return false;
+    if (!lut->trilinear && !lut->curve_alone)
+        pl_shader_custom_lut(sh, &lut->pl, &state->table);
     if (pl_shader_is_failed(sh))
         return false;
+    if (lut->open && full(lut->out))
+        return true;
     /* its output: back from its range, held within [0, 1] */
-    if (!full(lut->out))
+    if (lut->open)
+        snprintf(body, sizeof(body), "color.rgb = (color.rgb * vec3(255.0) - vec3(%.9g)) * vec3(%.9g);\n",
+                 (double)lut->out.lo, 1.0 / (double)(lut->out.hi - lut->out.lo));
+    else if (!full(lut->out))
         snprintf(body, sizeof(body), "color.rgb = clamp((color.rgb * vec3(255.0) - vec3(%.9g)) * vec3(%.9g), 0.0, "
                  "1.0);\n", (double)lut->out.lo, 1.0 / (double)(lut->out.hi - lut->out.lo));
     else
@@ -1167,4 +1435,58 @@ bool dvbridge_lut_shader(pl_gpu gpu, pl_shader sh, const struct dvbridge_lut *lu
                                     .body = "if(gl_FragCoord.x < dvbridge_lut_split) color = dvbridge_no_lut;\n",
                                     .variables = &column, .num_variables = 1,
                                     .description = "3D LUT: only on one side of the picture"});
+}
+
+bool dvbridge_lut_shader(pl_gpu gpu, pl_shader sh, const struct dvbridge_lut *lut, struct dvbridge_lut_state *state)
+{
+    return one_shader(gpu, sh, lut, state, "dvbridge_curve");
+}
+
+bool dvbridge_lut_chain_shader(pl_gpu gpu, pl_shader sh, const struct dvbridge_lut_chain *chain,
+                               struct dvbridge_lut_chain_state *state)
+{
+    if (!sh || !chain || !state)
+        return false;
+    /* the 3D LUT alone, as a file of one table or curve gives it: the shader of before there was a chain */
+    const struct dvbridge_lut *file = chain->part[DVBRIDGE_LUT_PART_FILE];
+    if (file && !file->next && !file->math && !file->curve_alone && !file->trilinear &&
+        !chain->part[DVBRIDGE_LUT_PART_COLOUR] && !chain->part[DVBRIDGE_LUT_PART_FINE] &&
+        !chain->part[DVBRIDGE_LUT_PART_GREYS]) {
+        state->step[DVBRIDGE_LUT_PART_FILE][0].split = state->split;
+        return dvbridge_lut_shader(gpu, sh, file, &state->step[DVBRIDGE_LUT_PART_FILE][0]);
+    }
+    /* the comparison leaves out what the display is corrected with, and keeps the colour that the film is given: that
+     * is the picture, and the two sides are to differ in the correction alone */
+    const bool split = state->split > 0.0f;
+    bool kept = false;
+    for (int p = 0; p < DVBRIDGE_LUT_PARTS; ++p) {
+        int s = 0;
+        for (const struct dvbridge_lut *lut = chain->part[p]; lut; lut = lut->next, ++s) {
+            if (s >= DVBRIDGE_LUT_STEPS)
+                return false;
+            if (split && !kept && p != DVBRIDGE_LUT_PART_COLOUR) {
+                kept = true;
+                if (!pl_shader_custom(sh, &(struct pl_custom_shader){
+                                              .input = PL_SHADER_SIG_COLOR, .output = PL_SHADER_SIG_COLOR,
+                                              .header = "vec4 dvbridge_no_chain;\n",
+                                              .body = "dvbridge_no_chain = color;\n",
+                                              .description = "the picture without the display's correction"}))
+                    return false;
+            }
+            char name[32];
+            snprintf(name, sizeof(name), "dvbridge_step_%d_%d", p, s);
+            state->step[p][s].split = 0.0f;
+            if (!one_shader(gpu, sh, lut, &state->step[p][s], name))
+                return false;
+        }
+    }
+    if (!kept)
+        return true;
+    struct pl_shader_var column = {.var = pl_var_float("dvbridge_chain_split"), .data = &state->split,
+                                   .dynamic = true};
+    return pl_shader_custom(sh, &(struct pl_custom_shader){
+                                    .input = PL_SHADER_SIG_COLOR, .output = PL_SHADER_SIG_COLOR,
+                                    .body = "if(gl_FragCoord.x < dvbridge_chain_split) color = dvbridge_no_chain;\n",
+                                    .variables = &column, .num_variables = 1,
+                                    .description = "the display's correction only on one side of the picture"});
 }

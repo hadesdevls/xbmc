@@ -393,8 +393,9 @@ struct dvbridge_renderer {
     /* Hades: the 3D LUT of the display (dvbridge_render_set_lut(); NULL: none), the GPU object of its table, the
      * render in hand applies it (lut_tried), the last picture drawn had it (lut_applied), and a render with it
      * failed on this GPU: the pictures are drawn without it until another one is set (lut_failed; lut_retry()) */
-    const struct dvbridge_lut *lut;
-    struct dvbridge_lut_state lut_state;
+    struct dvbridge_lut_chain lut; /* Hades: with what else goes in its place (dvbridge_render_set_luts()) */
+    uint64_t lut_signature;
+    struct dvbridge_lut_chain_state lut_state;
     bool lut_tried, lut_applied, lut_failed;
     bool lut_half; /* the left half of the picture without it (dvbridge_render_set_lut_half()) */
     /* Hades: the edges of the chroma cleaned (dvbridge_render_set_chroma_edges()), and the filter that does it */
@@ -459,8 +460,8 @@ struct active_mask {
     float black;
     /* Hades: Low-Latency: the 3D LUT of the display after that (NULL: none), the GPU object of its table, and
      * whether it was put in the shader (dvbridge_render_set_lut()) */
-    const struct dvbridge_lut *lut;
-    struct dvbridge_lut_state *lut_state;
+    const struct dvbridge_lut_chain *lut;
+    struct dvbridge_lut_chain_state *lut_state;
     bool lut_called;
 };
 
@@ -923,7 +924,7 @@ static struct pl_hook_res mask_low_latency(struct active_mask *mask, const struc
                     "dvbridge_pattern == 0u) color.rgb = vec3(0.0);",
             .description = "DV Low-Latency bars after the 3D LUT"};
         mask->lut_called =
-            dvbridge_lut_shader(p->gpu, p->sh, mask->lut, mask->lut_state) && pl_shader_custom(p->sh, &bars);
+            dvbridge_lut_chain_shader(p->gpu, p->sh, mask->lut, mask->lut_state) && pl_shader_custom(p->sh, &bars);
         mask->failed = !mask->lut_called;
     }
     return (struct pl_hook_res){.failed = mask->failed, .output = PL_HOOK_SIG_NONE};
@@ -1181,7 +1182,7 @@ void dvbridge_renderer_destroy(struct dvbridge_renderer *r)
     free(r->reuse_meta);
     free(r->hdr10_held_meta[0]);
     free(r->hdr10_held_meta[1]);
-    dvbridge_lut_state_destroy(r->gpu, &r->lut_state);
+    dvbridge_lut_chain_state_destroy(r->gpu, &r->lut_state);
     pl_renderer_destroy(&r->renderer);
     for (int i = 0; i < PASS_TIMERS; ++i)
         if (r->timers[i].made)
@@ -1866,10 +1867,10 @@ static bool reuse_key_of(const struct dvbridge_renderer *r, const struct pl_fram
     k->ll_curve_failed = r->ll_curve_failed;
     k->trim_failed = r->trim_failed;
     k->lut_failed = r->lut_failed;
-    k->lut_half = r->lut && r->lut_half;
+    k->lut_half = !dvbridge_lut_chain_empty(&r->lut) && r->lut_half;
     k->gamut_fine_failed = r->gamut_fine_failed;
-    k->lut = (uintptr_t)r->lut;
-    k->lut_signature = r->lut ? r->lut->pl.signature : 0;
+    k->lut = (uintptr_t)r->lut.part[DVBRIDGE_LUT_PART_FILE];
+    k->lut_signature = dvbridge_lut_chain_signature(&r->lut);
     k->ll_mapping = r->ll_mapping;
     k->ll_hdr10plus = r->ll_hdr10plus;
     /* Hades: and the upscaler that draws a picture of Dolby Vision (none where it failed) */
@@ -2592,8 +2593,8 @@ static bool render(struct dvbridge_renderer *r, const struct pl_frame *source,
     /* Hades: the 3D LUT of the display (dvbridge_render_set_lut()): Low-Latency only, the picture that is mapped
      * to the display; never the pictures that the display maps itself (the tunnel of Dolby Vision is bit-exact),
      * and not after a render with it failed on this GPU (lut_retry()) */
-    r->lut_tried = mask.low_latency && r->lut && !r->lut_failed;
-    mask.lut = r->lut_tried ? r->lut : NULL;
+    r->lut_tried = mask.low_latency && !dvbridge_lut_chain_empty(&r->lut) && !r->lut_failed;
+    mask.lut = r->lut_tried ? &r->lut : NULL;
     mask.lut_state = &r->lut_state;
     r->lut_state.split = r->lut_half ? (float)geometry.x + 0.5f * (float)geometry.width : 0.0f;
     /* Only a picture that is not scaled is one shader from its planes to the target. */
@@ -2986,21 +2987,21 @@ struct picture_clamp {
     bool codes;   /* quantized to the codes of 10 bits */
     float levels; /* 1023 */
     /* Hades: the 3D LUT of the display (dvbridge_render_set_lut(); NULL: none) and the GPU object of its table */
-    const struct dvbridge_lut *lut;
-    struct dvbridge_lut_state *lut_state;
+    const struct dvbridge_lut_chain *lut;
+    struct dvbridge_lut_chain_state *lut_state;
 };
 
 /* Hades: the 3D LUT of the display after the shader of a hook that held the picture within its range (and the
  * display's peak), and then the quantization to 10-bit codes where the picture is kept so: the LUT is the last step
  * of the colour, on the signal before it is quantized once. The variable of the levels is that of the shader before
  * it (one shader, its names declared once). */
-static bool lut_then_codes(const struct pl_hook_params *p, const struct dvbridge_lut *lut,
-                           struct dvbridge_lut_state *state, bool codes)
+static bool lut_then_codes(const struct pl_hook_params *p, const struct dvbridge_lut_chain *lut,
+                           struct dvbridge_lut_chain_state *state, bool codes)
 {
     static const struct pl_custom_shader quantize = {
         .input = PL_SHADER_SIG_COLOR, .output = PL_SHADER_SIG_COLOR, .body = QUANTIZE_CODES,
         .description = "the picture after the 3D LUT, as 10-bit codes"};
-    return dvbridge_lut_shader(p->gpu, p->sh, lut, state) && (!codes || pl_shader_custom(p->sh, &quantize));
+    return dvbridge_lut_chain_shader(p->gpu, p->sh, lut, state) && (!codes || pl_shader_custom(p->sh, &quantize));
 }
 
 static struct pl_hook_res clamp_picture(void *priv, const struct pl_hook_params *p)
@@ -3036,8 +3037,8 @@ struct display_clamp {
      * shader is the one before, its text and its variables */
     float black;
     /* Hades: the 3D LUT of the display after that (NULL: none; lut_then_codes()) */
-    const struct dvbridge_lut *lut;
-    struct dvbridge_lut_state *lut_state;
+    const struct dvbridge_lut_chain *lut;
+    struct dvbridge_lut_chain_state *lut_state;
 };
 
 static struct pl_hook_res clamp_to_display(void *priv, const struct pl_hook_params *p)
@@ -3878,12 +3879,25 @@ static void trim_kept(struct dvbridge_renderer *r, bool ok)
  * earlier one failed. */
 void dvbridge_render_set_lut(struct dvbridge_renderer *r, const struct dvbridge_lut *lut)
 {
+    const struct dvbridge_lut_chain chain = {.part = {[DVBRIDGE_LUT_PART_FILE] = lut}};
+    dvbridge_render_set_luts(r, &chain);
+}
+
+/* Hades: the same with everything that goes in its place (dvbridge_lut_chain) */
+void dvbridge_render_set_luts(struct dvbridge_renderer *r, const struct dvbridge_lut_chain *chain)
+{
+    static const struct dvbridge_lut_chain none;
     if (!r)
         return;
-    if (lut != r->lut)
+    if (!chain)
+        chain = &none;
+    /* (by what they are too: one freed and another made may be at the same address) */
+    const uint64_t signature = dvbridge_lut_chain_signature(chain);
+    if (memcmp(chain, &r->lut, sizeof(r->lut)) || signature != r->lut_signature)
         r->lut_failed = false;
-    r->lut = lut;
-    if (!lut)
+    r->lut = *chain;
+    r->lut_signature = signature;
+    if (dvbridge_lut_chain_empty(chain))
         r->lut_applied = false;
 }
 
@@ -3915,7 +3929,7 @@ bool dvbridge_render_lut_applied(const struct dvbridge_renderer *r)
 
 bool dvbridge_render_lut_failed(const struct dvbridge_renderer *r)
 {
-    return r && r->lut && r->lut_failed;
+    return r && !dvbridge_lut_chain_empty(&r->lut) && r->lut_failed;
 }
 
 /* Hades: after a render with the 3D LUT that failed: whether to make it again without it (it is noted as failed
@@ -4299,8 +4313,8 @@ static bool render_hdr10(struct dvbridge_renderer *r, const struct pl_frame *sou
      * a display or drawn as it is (the caller sets it only for an output whose kind it was made for), never into
      * the tunnel, and not after a render with it failed on this GPU (lut_retry()). Its hooks have signatures of
      * their own; without it, the hooks are those before. */
-    r->lut_tried = !tunnel && r->lut && !r->lut_failed;
-    const struct dvbridge_lut *lut = r->lut_tried ? r->lut : NULL;
+    r->lut_tried = !tunnel && !dvbridge_lut_chain_empty(&r->lut) && !r->lut_failed;
+    const struct dvbridge_lut_chain *lut = r->lut_tried ? &r->lut : NULL;
     const uint64_t lut_sig = lut ? 0x0000000000004c00ULL : 0;
     r->lut_state.split = r->lut_half ? target.crop.x0 + 0.5f * (target.crop.x1 - target.crop.x0) : 0.0f;
     struct picture_clamp clamped = {.codes = codes, .levels = 1023.0f, .lut = lut, .lut_state = &r->lut_state};
@@ -4944,8 +4958,8 @@ bool dvbridge_render_reference(struct dvbridge_renderer *ref, const struct dvbri
     ref->ll_curve_failed = main->ll_curve_failed;
     /* (Hades: and the 3D LUT of the display, which changes its picture on purpose, unless main found that this GPU
      * does not draw it; ref's table is a GPU object of its own) */
-    if (ref->lut != main->lut)
-        dvbridge_render_set_lut(ref, main->lut);
+    if (memcmp(&ref->lut, &main->lut, sizeof(ref->lut)))
+        dvbridge_render_set_luts(ref, &main->lut);
     ref->lut_failed = main->lut_failed;
     ref->lut_half = main->lut_half;
     /* (and the gamut table of its mapping, which changes the picture on purpose) */
@@ -5014,9 +5028,9 @@ bool dvbridge_render_aside(struct dvbridge_renderer *aside, const struct dvbridg
     /* the picture as it would go out with the mapping given: main's 3D LUT and upscaler too, unless
      * main found that this GPU does not draw them; the picture as composed: neither */
     const bool mapped = mapping && mapping->enabled;
-    const struct dvbridge_lut *lut = mapped ? main->lut : NULL;
-    if (aside->lut != lut)
-        dvbridge_render_set_lut(aside, lut);
+    const struct dvbridge_lut_chain none = {{NULL}}, *lut = mapped ? &main->lut : &none;
+    if (memcmp(&aside->lut, lut, sizeof(aside->lut)))
+        dvbridge_render_set_luts(aside, lut);
     aside->lut_failed = mapped && main->lut_failed;
     const struct dvbridge_upscaler *upscaler = mapped ? main->upscaler : NULL;
     if (aside->upscaler != upscaler)
