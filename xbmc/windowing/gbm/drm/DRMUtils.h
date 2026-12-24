@@ -314,6 +314,8 @@ public:
   bool FramePackedBufferUsable(struct gbm_bo* bo, std::string& wrong) const;
 
   void SetInFenceFd(int fd) { m_inFenceFd = fd; }
+  //! Hades: the out-fence of the last commit, still Kodi's (TakeOutFenceFd() takes it); -1: none
+  int OutFenceFd() const { return m_outFenceFd; }
   int TakeOutFenceFd()
   {
     int fd{-1};

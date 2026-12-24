@@ -21,8 +21,8 @@ namespace KODI::WINDOWING::GBM::VRR_VIDEO
 
 /*!
  * \brief Hades: a video at its own rate with the display's variable refresh rate, in the mode of the
- *        menus (System > Display, "Video at its own rate with VRR (no change of mode)":
- *        videoscreen.hadesvrrvideo, off by default)
+ *        menus, where the display has no mode at the video's rate (System > Display, "Video with
+ *        VRR where the display has no mode at its rate": videoscreen.hadesvrrvideo, on by default)
  *
  * Kodi changes the mode of the display to the frame rate of a video ("Adjust display refresh rate"),
  * and the display goes black for that change, when the video starts and when it stops. A display
@@ -43,13 +43,19 @@ namespace KODI::WINDOWING::GBM::VRR_VIDEO
  * Each way is measured while it runs: the intervals between the refreshes against those asked for
  * (CIntervals), in kodi.log every 30 seconds and at the end. A FLIP_TIME that the driver does not
  * hold to goes on as TIMER, and the log says so. Whether VRR came on at all is measured in the first
- * second of the video (CStartCheck): where the refreshes stay at the mode's rate, the mode changes to
- * the video's rate as Kodi would have chosen it without this setting.
+ * second of the video (CStartCheck): where the refreshes stay at the mode's rate, the video plays in
+ * the mode Kodi chose, as without this setting.
  *
- * Without the setting it is taken on its own where the display has no mode at the video's rate:
- * Kodi's choice stays in the mode of the menus, whose refresh is no whole multiple of the frame rate
- * (Automatic(); AutoForDisplay() leaves VRR to the driver in the mode sets of the menus of such a
- * display). A display with modes at the video's rate keeps its change of mode.
+ * Only where the display leaves no other way (Automatic()): Kodi's own choice of a mode (its
+ * whitelist, the user's or its default) stays in the mode of the menus, whose refresh is no whole
+ * multiple of the frame rate, and no mode of the display, at any resolution, is at the frame rate or
+ * twice it (DisplayHasModeFor()). Whether a display applies the VRR that the source sends cannot be
+ * known: HDMI gives the sink no register for it (its SCDC has none), and its EDID declares VRR whether
+ * its own VRR setting is on or not (the LG C5). So a display with a mode at the video's rate (the LG
+ * C5 at 3840x2160 and 23.976 Hz) always gets its change of mode, which shows the video exactly
+ * without it; the 1.1 builds that took VRR there played at 120 Hz on the LG C5 of the test of
+ * 2026-11-18 as far as the TV said. AutoForDisplay() leaves VRR to the driver in the mode sets of the
+ * menus of a display without such modes.
  *
  * HDR10+ only where the driver sends its InfoFrame in a slot that the VRR packet does not take
  * (NV_HDR10PLUS_WITH_VRR of nvidia-drm, nvidia-open-kernel-modules-9082: Ada and Blackwell; on
@@ -142,46 +148,59 @@ inline bool WholeMultipleOf(double refresh, double fps)
 constexpr double FILM_FPS = 24000.0 / 1001.0;
 
 /*!
- * \brief "Video at its own rate with VRR" without the setting, where the display leaves no other
- *        way to show the video evenly: Kodi's choice of a mode stays in the mode of the menus
- *        (kodiStays: no mode at the video's rate that Kodi takes), whose refresh rate is no whole
- *        multiple of the frame rate. The Samsung Odyssey G60SD of the test of 2026-11-18 has no
- *        mode of 24, 48 or 72 Hz: 23.976 fps went at a fixed 359.999 Hz, a refresh more for one
- *        picture every 2.8 s. Decide() then says whether VRR can do it, as with the setting, and
- *        the first flips whether it came on (CStartCheck: where it did not, it is as before).
- */
-inline bool Automatic(bool setting, bool kodiStays, double menusRefresh, double fps)
-{
-  return !setting && kodiStays && !WholeMultipleOf(menusRefresh, fps);
-}
-
-/*!
- * \brief Whether the mode sets of the menus leave VRR to the driver for "Video at its own rate"
- *        without the setting (CHdmiVrrOff::Allowed()): the display declares VRR, and no mode at the
- *        resolution of the menus is a whole multiple of the frame rate of films. A TV with modes of
- *        24 Hz (the LG C5) has them: nothing changes there. The refresh rates are those of the modes
- *        of that resolution, progressive and 2D.
+ * \brief Whether a display has a mode at a frame rate, or at twice it, at any resolution: the modes
+ *        that Kodi changes to for a video ("Adjust display refresh rate": the rate itself, double;
+ *        within 200 ppm, so 23.976 is not 24). The refresh rates are those of all the modes of the
+ *        display, progressive and 2D. No mode known: taken as having one (nothing is done then).
  */
 template<typename Rates>
-bool AutoForDisplay(bool displayVrr, const Rates& refreshes)
+bool DisplayHasModeFor(const Rates& refreshes, double fps)
 {
-  if (!displayVrr)
-    return false;
+  if (!(fps > 0.0) || !std::isfinite(fps))
+    return true;
   bool any = false;
   for (const double refresh : refreshes)
   {
-    if (WholeMultipleOf(refresh, FILM_FPS))
-      return false;
     any = true;
+    for (const double k : {1.0, 2.0})
+      if (refresh > 0.0 && std::fabs(refresh - k * fps) <= refresh * 200e-6)
+        return true;
   }
-  // (no mode known: not taken as none at that rate)
-  return any;
+  return !any;
+}
+
+/*!
+ * \brief Whether a video goes at its own rate with VRR: "Video with VRR where the display has no mode
+ *        at its rate" is on (setting), Kodi's own choice of a mode stays in the mode of the menus
+ *        (kodiStays), whose refresh rate is no whole multiple of the frame rate, and the display has
+ *        no mode at the frame rate or twice it at any resolution (hasMode: DisplayHasModeFor()).
+ *        The Samsung Odyssey G60SD of the tests has no mode of 24, 48 or 72 Hz: 23.976 fps went at a
+ *        fixed 359.999 Hz, a refresh more for one picture every 2.8 s. The LG C5 has 3840x2160 at
+ *        23.976 Hz: never there, also with the menus in 2560x1440, where Kodi's default whitelist
+ *        does not reach that mode for a video of 1920x1080. Decide() then says whether VRR can do
+ *        it, and the first flips whether it came on (CStartCheck: where it did not, as before).
+ */
+inline bool Automatic(bool setting, bool kodiStays, double menusRefresh, double fps, bool hasMode)
+{
+  return setting && kodiStays && !hasMode && !WholeMultipleOf(menusRefresh, fps);
+}
+
+/*!
+ * \brief Whether the mode sets of the menus leave VRR to the driver for it (CHdmiVrrOff::Allowed()):
+ *        the setting is on, the display declares VRR, and it has no mode at the rate of films or
+ *        twice it at any resolution (the refreshes of all its modes). A TV with modes of 24 Hz (the
+ *        LG C5) has them: its mode sets stay as they are.
+ */
+template<typename Rates>
+bool AutoForDisplay(bool setting, bool displayVrr, const Rates& refreshes)
+{
+  return setting && displayVrr && !DisplayHasModeFor(refreshes, FILM_FPS);
 }
 
 //! What Decide() is told
 struct Query
 {
-  //! videoscreen.hadesvrrvideo, or Automatic() (no mode at the video's rate)
+  //! Automatic(): the setting is on and the display has no mode at the video's rate
   bool setting = false;
   float fps = 0.0f; //!< the frame rate that Kodi chooses the mode for
   bool progressive = false; //!< CDVDStreamInfo::progressive, as the render manager keeps it
@@ -442,6 +461,8 @@ enum class Applied
   NOT_KEPT, //!< the driver read VRR_ENABLED back as 0: the mode changes to the video's as before
   UNMEASURED, //!< no interval could be measured in UNMEASURED_NS: the mode changes as before
   DRIVER_OFF, //!< the driver says that VRR is not active on the head (NV_VRR_ACTIVE): as before
+  //! the driver says that VRR is active, but the out-fences show the flips at the mode's refresh
+  OUTPUT_FIXED,
 };
 
 constexpr const char* AppliedName(Applied applied)
@@ -458,6 +479,7 @@ constexpr const char* AppliedName(Applied applied)
     case Applied::NOT_KEPT:
     case Applied::UNMEASURED:
     case Applied::DRIVER_OFF:
+    case Applied::OUTPUT_FIXED:
       return "fixed";
     case Applied::NONE:
       break;
@@ -498,7 +520,23 @@ constexpr const char* AppliedName(Applied applied)
  * hardware state or not, read after each flip of the first DRIVER_FLIPS. The first DRIVER_SKIP flips
  * are left out (the commit that asks for VRR_ENABLED, whose flip NVKMS activates VRR with); then
  * DRIVER_OFF at the first one that says 0, FOLLOWS once DRIVER_FLIPS said 1. Where the driver says
- * it, the vblanks are not needed: it decides.
+ * it, the vblanks are not needed.
+ *
+ * NV_VRR_ACTIVE is the state that NVKMS gave its hardware (one-shot raster), not a measure of the
+ * signal. So where the driver says 1, the signal is measured too, where the vblanks are not: the
+ * out-fence of each flip (FenceInterval(): the kernel's time of the flip's completion, against the
+ * time asked for it). With a fixed refresh a flip completes at the next refresh of the mode: at
+ * 47.952 Hz in a mode of 120 Hz, intervals of 16.7 or 25 ms where 20.85 ms were asked for, every one
+ * off by 4.2 ms; with VRR each one is the interval asked for. OUTPUT_FIXED where more than
+ * MAX_OFF_SHARE of the FenceInterval()s after FENCE_SKIP are off by over OFF_NS once WINDOW_NS have
+ * passed with MIN_INTERVALS of them, FOLLOWS where not, UNMEASURED where none came in UNMEASURED_NS.
+ * Where a fixed refresh would itself be off in fewer than twice MAX_OFF_SHARE of the intervals
+ * (FenceTells(): the mode's rate nearly a whole multiple of the video's, as 359.999 Hz and 71.928 Hz:
+ * one refresh in 196 is longer), the fences cannot tell the two apart, and a fixed refresh shows the
+ * video nearly as evenly: the driver's word holds there. The out-fences of the LG C5 of the test of
+ * 2026-11-18, read by CPresentLag, came within 1.3 to 1.6 ms of the player's clock over 410 to 1392
+ * pictures of video at its own rate at 47.952 Hz in modes of 120 Hz, where a fixed refresh would
+ * have spread them over its 8.3 ms.
  *
  * Pure: a test runs it on the host (vrr_video_test.cpp).
  */
@@ -518,6 +556,8 @@ public:
   //! NV_VRR_ACTIVE: the flips left out, and those that must say 1 after them
   static constexpr uint64_t DRIVER_SKIP = 1;
   static constexpr uint64_t DRIVER_FLIPS = 3;
+  //! the out-fences: the intervals left out (the commit that turned VRR on, and the next)
+  static constexpr uint64_t FENCE_SKIP = 2;
 
   void Start(int64_t nowNs, double rate, double modeRefresh)
   {
@@ -527,6 +567,43 @@ public:
     m_modeRefresh = modeRefresh;
     m_started = true;
   }
+  /*!
+   * rief An interval between the out-fences of two flips that went out (the kernel's time of each
+   *        flip's completion), against the interval between the times asked for them
+   */
+  void FenceInterval(int64_t errorNs)
+  {
+    if (!m_started)
+      return;
+    if (m_fenceSeen++ < FENCE_SKIP)
+      return;
+    ++m_fenceCount;
+    if (errorNs > OFF_NS || errorNs < -OFF_NS)
+      ++m_fenceOff;
+  }
+  /*!
+   * rief The share of intervals that a fixed refresh at the mode's rate puts off the ones asked
+   *        for by more than OFF_NS: a flip waits for the next refresh, so the intervals are whole
+   *        numbers of refreshes, the shorter one off by f and the longer one by (1 - f) refreshes,
+   *        where f is the fraction of a refresh in the interval asked for, the longer one a share f
+   *        of the time
+   */
+  double FixedFenceOffShare() const
+  {
+    if (!(m_rate > 0.0) || !(m_modeRefresh > 0.0))
+      return 0.0;
+    const double refreshNs = 1e9 / m_modeRefresh;
+    const double ratio = m_modeRefresh / m_rate;
+    const double f = ratio - std::floor(ratio);
+    double share = 0.0;
+    if (f * refreshNs > OFF_NS)
+      share += 1.0 - f;
+    if ((1.0 - f) * refreshNs > OFF_NS)
+      share += f;
+    return share;
+  }
+  //! whether the out-fences can tell VRR from a fixed refresh here
+  bool FenceTells() const { return FixedFenceOffShare() > 2.0 * MAX_OFF_SHARE; }
   //! VRR_ENABLED as the kernel reads it back after the first commit that asked for it (nothing:
   //! not read)
   void KernelSays(std::optional<uint64_t> vrrEnabled) { m_readBack = vrrEnabled; }
@@ -571,7 +648,14 @@ public:
     if (m_driverOff)
       return Applied::DRIVER_OFF;
     if (m_driverOn >= DRIVER_FLIPS)
-      return Applied::FOLLOWS;
+    {
+      // (... and the signal, where the out-fences can tell it)
+      if (!FenceTells())
+        return Applied::FOLLOWS;
+      if (m_fenceCount >= MIN_INTERVALS && nowNs - m_startNs >= WINDOW_NS)
+        return FenceOffShare() > MAX_OFF_SHARE ? Applied::OUTPUT_FIXED : Applied::FOLLOWS;
+      return nowNs - m_startNs >= UNMEASURED_NS ? Applied::UNMEASURED : Applied::CHECKING;
+    }
     if (m_driverKnown && nowNs - m_startNs < UNMEASURED_NS)
       return Applied::CHECKING;
     if (m_count < MIN_INTERVALS && nowNs - m_startNs >= UNMEASURED_NS)
@@ -598,8 +682,17 @@ public:
   //! whether the driver said anything of VRR on the head (NV_VRR_ACTIVE), and how many flips said 1
   bool DriverKnown() const { return m_driverKnown; }
   uint64_t DriverOn() const { return m_driverOn; }
+  //! the out-fences measured, and the share of them off by over OFF_NS
+  uint64_t FenceIntervals() const { return m_fenceCount; }
+  double FenceOffShare() const
+  {
+    return m_fenceCount ? static_cast<double>(m_fenceOff) / static_cast<double>(m_fenceCount) : 0.0;
+  }
 
 private:
+  uint64_t m_fenceSeen = 0;
+  uint64_t m_fenceCount = 0;
+  uint64_t m_fenceOff = 0;
   bool m_driverKnown = false;
   bool m_driverOff = false;
   uint64_t m_driverSeen = 0;
