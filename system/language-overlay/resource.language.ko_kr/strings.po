@@ -894,3 +894,43 @@ msgstr "PCM"
 msgctxt "#65808"
 msgid "DSD64 + PCM"
 msgstr "DSD64 + PCM"
+
+msgctxt "#65820"
+msgid "When to move bitmap subtitles"
+msgstr "비트맵 자막을 옮길 조건"
+
+msgctxt "#65821"
+msgid "A group counts as outside if any part extends above or below the picture after zooming. If a position test is inconclusive, the group stays in place. Black bar settings still apply."
+msgstr "확대·축소 후 자막 그룹의 일부라도 영상 위쪽이나 아래쪽 경계를 벗어나면 그룹 전체를 영상 밖에 있는 것으로 봅니다. 위치를 확인해도 판단할 수 없으면 그대로 둡니다. 검은 띠 설정은 계속 적용됩니다."
+
+msgctxt "#65822"
+msgid "Always"
+msgstr "항상"
+
+msgctxt "#65823"
+msgid "Fully inside the picture"
+msgstr "전체가 영상 안에 있을 때"
+
+msgctxt "#65824"
+msgid "Partly or fully outside the picture"
+msgstr "일부 또는 전체가 영상 밖에 있을 때"
+
+msgctxt "#65825"
+msgid "Bitmap subtitle placement"
+msgstr "비트맵 자막 배치"
+
+msgctxt "#65826"
+msgid "Place subtitles just inside or outside the top or bottom edge of the picture. If the edge is unknown or there is too little room, use the normal position. Manual positioning and black bar settings take priority."
+msgstr "영상의 위쪽 또는 아래쪽 경계 바로 안쪽이나 바깥쪽에 자막을 배치합니다. 경계를 알 수 없거나 공간이 부족하면 일반 위치를 사용합니다. 수동으로 지정한 위치와 검은 띠 설정이 우선합니다."
+
+msgctxt "#65827"
+msgid "Normal position"
+msgstr "일반 위치"
+
+msgctxt "#65828"
+msgid "Just inside the picture"
+msgstr "영상 경계 바로 안쪽"
+
+msgctxt "#65829"
+msgid "Just outside the picture"
+msgstr "영상 경계 바로 바깥쪽"

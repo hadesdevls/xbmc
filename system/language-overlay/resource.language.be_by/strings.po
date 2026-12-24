@@ -1830,3 +1830,43 @@ msgstr "PCM"
 msgctxt "#65808"
 msgid "DSD64 + PCM"
 msgstr "DSD64 + PCM"
+
+msgctxt "#65820"
+msgid "When to move bitmap subtitles"
+msgstr "Калі перамяшчаць растравыя субцітры"
+
+msgctxt "#65821"
+msgid "A group counts as outside if any part extends above or below the picture after zooming. If a position test is inconclusive, the group stays in place. Black bar settings still apply."
+msgstr "Калі пасля змены маштабу хаця б частка групы субцітраў выходзіць за верхні ці ніжні край выявы, лічыцца, што група па-за межамі выявы. Калі праверка становішча не дае адназначнага выніку, група застаецца на месцы. Налады чорных палос па-ранейшаму дзейнічаюць."
+
+msgctxt "#65822"
+msgid "Always"
+msgstr "Заўсёды"
+
+msgctxt "#65823"
+msgid "Fully inside the picture"
+msgstr "Цалкам у межах выявы"
+
+msgctxt "#65824"
+msgid "Partly or fully outside the picture"
+msgstr "Часткова ці цалкам па-за межамі выявы"
+
+msgctxt "#65825"
+msgid "Bitmap subtitle placement"
+msgstr "Размяшчэнне растравых субцітраў"
+
+msgctxt "#65826"
+msgid "Place subtitles just inside or outside the top or bottom edge of the picture. If the edge is unknown or there is too little room, use the normal position. Manual positioning and black bar settings take priority."
+msgstr "Размяшчаць субцітры каля самага верхняга ці ніжняга краю выявы з унутранага ці вонкавага боку. Калі вызначыць край немагчыма або не хапае месца, выкарыстоўваецца звычайнае становішча. Перавагу маюць зададзенае ўручную становішча і налады чорных палос."
+
+msgctxt "#65827"
+msgid "Normal position"
+msgstr "Звычайнае становішча"
+
+msgctxt "#65828"
+msgid "Just inside the picture"
+msgstr "У межах выявы, ля самага краю"
+
+msgctxt "#65829"
+msgid "Just outside the picture"
+msgstr "Па-за межамі выявы, ля самага краю"

@@ -13698,3 +13698,43 @@ msgstr "PCM"
 msgctxt "#65808"
 msgid "DSD64 + PCM"
 msgstr "DSD64 + PCM"
+
+msgctxt "#65820"
+msgid "When to move bitmap subtitles"
+msgstr "බිට්මැප් උපසිරැසි ගෙන යා යුත්තේ කවදාද"
+
+msgctxt "#65821"
+msgid "A group counts as outside if any part extends above or below the picture after zooming. If a position test is inconclusive, the group stays in place. Black bar settings still apply."
+msgstr "රූපය විශාල හෝ කුඩා කළ පසු උපසිරැසි සමූහයක කිසියම් කොටසක් රූපයේ ඉහළ හෝ පහළ දාරය ඉක්මවා ගියහොත් එම සමූහය රූපයෙන් පිටත ඇතැයි සැලකේ. ස්ථානය පරීක්ෂා කළත් එය නිශ්චිතව කිව නොහැකි නම් සමූහය එතැනම පවතී. කළු තීරු සැකසුම් තවදුරටත් අදාළ වේ."
+
+msgctxt "#65822"
+msgid "Always"
+msgstr "සැමවිටම"
+
+msgctxt "#65823"
+msgid "Fully inside the picture"
+msgstr "සම්පූර්ණයෙන්ම රූපය තුළ"
+
+msgctxt "#65824"
+msgid "Partly or fully outside the picture"
+msgstr "කොටසක් හෝ මුළු සමූහයම රූපයෙන් පිටත"
+
+msgctxt "#65825"
+msgid "Bitmap subtitle placement"
+msgstr "බිට්මැප් උපසිරැසි ස්ථානගත කිරීම"
+
+msgctxt "#65826"
+msgid "Place subtitles just inside or outside the top or bottom edge of the picture. If the edge is unknown or there is too little room, use the normal position. Manual positioning and black bar settings take priority."
+msgstr "උපසිරැසි රූපයේ ඉහළ හෝ පහළ දාරයට යාබදව ඇතුළතින් හෝ පිටතින් තබන්න. දාරය හඳුනාගත නොහැකි නම් හෝ ඉඩ මදි නම් සුපුරුදු ස්ථානය භාවිත කරන්න. අතින් සැකසූ ස්ථානයට සහ කළු තීරු සැකසුම්වලට මුල් තැන ලැබේ."
+
+msgctxt "#65827"
+msgid "Normal position"
+msgstr "සුපුරුදු ස්ථානය"
+
+msgctxt "#65828"
+msgid "Just inside the picture"
+msgstr "රූපය තුළ, දාරය අසලම"
+
+msgctxt "#65829"
+msgid "Just outside the picture"
+msgstr "රූපයෙන් පිටත, දාරය අසලම"

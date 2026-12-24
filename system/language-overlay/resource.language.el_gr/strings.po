@@ -5574,3 +5574,43 @@ msgstr "PCM"
 msgctxt "#65808"
 msgid "DSD64 + PCM"
 msgstr "DSD64 + PCM"
+
+msgctxt "#65820"
+msgid "When to move bitmap subtitles"
+msgstr "Πότε να μετακινούνται οι υπότιτλοι bitmap"
+
+msgctxt "#65821"
+msgid "A group counts as outside if any part extends above or below the picture after zooming. If a position test is inconclusive, the group stays in place. Black bar settings still apply."
+msgstr "Αν μετά την αλλαγή του ζουμ έστω και ένα μέρος μιας ομάδας υποτίτλων προεξέχει πάνω ή κάτω από την εικόνα, η ομάδα θεωρείται εκτός εικόνας. Αν ο έλεγχος της θέσης δεν δώσει σαφές αποτέλεσμα, η ομάδα παραμένει στη θέση της. Οι ρυθμίσεις για τις μαύρες ζώνες εξακολουθούν να ισχύουν."
+
+msgctxt "#65822"
+msgid "Always"
+msgstr "Πάντα"
+
+msgctxt "#65823"
+msgid "Fully inside the picture"
+msgstr "Εξ ολοκλήρου μέσα στην εικόνα"
+
+msgctxt "#65824"
+msgid "Partly or fully outside the picture"
+msgstr "Εν μέρει ή εξ ολοκλήρου εκτός εικόνας"
+
+msgctxt "#65825"
+msgid "Bitmap subtitle placement"
+msgstr "Τοποθέτηση υποτίτλων bitmap"
+
+msgctxt "#65826"
+msgid "Place subtitles just inside or outside the top or bottom edge of the picture. If the edge is unknown or there is too little room, use the normal position. Manual positioning and black bar settings take priority."
+msgstr "Τοποθετήστε τους υποτίτλους ακριβώς δίπλα στο πάνω ή στο κάτω άκρο της εικόνας, από μέσα ή από έξω. Αν το άκρο δεν μπορεί να προσδιοριστεί ή δεν υπάρχει αρκετός χώρος, χρησιμοποιείται η κανονική θέση. Η θέση που ορίζεται χειροκίνητα και οι ρυθμίσεις για τις μαύρες ζώνες έχουν προτεραιότητα."
+
+msgctxt "#65827"
+msgid "Normal position"
+msgstr "Κανονική θέση"
+
+msgctxt "#65828"
+msgid "Just inside the picture"
+msgstr "Μέσα στην εικόνα, δίπλα στο άκρο"
+
+msgctxt "#65829"
+msgid "Just outside the picture"
+msgstr "Έξω από την εικόνα, δίπλα στο άκρο"

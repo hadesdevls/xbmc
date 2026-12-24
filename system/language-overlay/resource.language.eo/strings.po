@@ -5242,3 +5242,43 @@ msgstr "PCM"
 msgctxt "#65808"
 msgid "DSD64 + PCM"
 msgstr "DSD64 + PCM"
+
+msgctxt "#65820"
+msgid "When to move bitmap subtitles"
+msgstr "Kiam movi bitmapajn subtekstojn"
+
+msgctxt "#65821"
+msgid "A group counts as outside if any part extends above or below the picture after zooming. If a position test is inconclusive, the group stays in place. Black bar settings still apply."
+msgstr "Se post zomado iu parto de grupo de subtekstoj etendiĝas super aŭ sub la bildon, la grupo estas konsiderata ekster la bildo. Se kontrolo de la pozicio ne donas klaran rezulton, la grupo restas surloke. La agordoj por nigraj strekoj plu validas."
+
+msgctxt "#65822"
+msgid "Always"
+msgstr "Ĉiam"
+
+msgctxt "#65823"
+msgid "Fully inside the picture"
+msgstr "Tute ene de la bildo"
+
+msgctxt "#65824"
+msgid "Partly or fully outside the picture"
+msgstr "Parte aŭ tute ekster la bildo"
+
+msgctxt "#65825"
+msgid "Bitmap subtitle placement"
+msgstr "Pozicio de bitmapaj subtekstoj"
+
+msgctxt "#65826"
+msgid "Place subtitles just inside or outside the top or bottom edge of the picture. If the edge is unknown or there is too little room, use the normal position. Manual positioning and black bar settings take priority."
+msgstr "Metu la subtekstojn tuj apud la supra aŭ malsupra rando de la bildo, interne aŭ ekstere. Se la rando estas nekonata aŭ mankas spaco, uzu la kutiman pozicion. La permane elektita pozicio kaj la agordoj por nigraj strekoj havas prioritaton."
+
+msgctxt "#65827"
+msgid "Normal position"
+msgstr "Kutima pozicio"
+
+msgctxt "#65828"
+msgid "Just inside the picture"
+msgstr "Ĝuste ene de la bildrando"
+
+msgctxt "#65829"
+msgid "Just outside the picture"
+msgstr "Ĝuste ekster la bildrando"

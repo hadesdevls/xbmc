@@ -9926,3 +9926,43 @@ msgstr "PCM"
 msgctxt "#65808"
 msgid "DSD64 + PCM"
 msgstr "DSD64 + PCM"
+
+msgctxt "#65820"
+msgid "When to move bitmap subtitles"
+msgstr "Āhea nukuhia ai ngā hauraro bitmap"
+
+msgctxt "#65821"
+msgid "A group counts as outside if any part extends above or below the picture after zooming. If a position test is inconclusive, the group stays in place. Black bar settings still apply."
+msgstr "Ki te hipa tētahi wāhanga o te rōpū hauraro i te tapa o runga, o raro rānei o te pikitia i muri i te topa, ka kīia kei waho te rōpū. Ki te kore e mārama te tūnga i te tirohanga, ka noho tonu te rōpū ki tōna wāhi. Ka whai mana tonu ngā tautuhinga mō ngā rārangi mangu."
+
+msgctxt "#65822"
+msgid "Always"
+msgstr "I ngā wā katoa"
+
+msgctxt "#65823"
+msgid "Fully inside the picture"
+msgstr "Kei roto katoa i te pikitia"
+
+msgctxt "#65824"
+msgid "Partly or fully outside the picture"
+msgstr "Kei waho tētahi wāhanga, te katoa rānei"
+
+msgctxt "#65825"
+msgid "Bitmap subtitle placement"
+msgstr "Te whakatakoto hauraro bitmap"
+
+msgctxt "#65826"
+msgid "Place subtitles just inside or outside the top or bottom edge of the picture. If the edge is unknown or there is too little room, use the normal position. Manual positioning and black bar settings take priority."
+msgstr "Whakatakotoria ngā hauraro ki te taha tonu o te tapa o runga, o raro rānei o te pikitia, ki roto, ki waho rānei. Ki te kore e mōhiotia te tapa, ki te kore rānei e rahi te wāhi, whakamahia te tūnga noa. Ko te tūnga nāu i whakarite ā-ringa me ngā tautuhinga mō ngā rārangi mangu ngā mea matua."
+
+msgctxt "#65827"
+msgid "Normal position"
+msgstr "Tūnga noa"
+
+msgctxt "#65828"
+msgid "Just inside the picture"
+msgstr "Kei roto tonu i te tapa o te pikitia"
+
+msgctxt "#65829"
+msgid "Just outside the picture"
+msgstr "Kei waho tonu i te tapa o te pikitia"

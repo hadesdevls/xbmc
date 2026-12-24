@@ -74,3 +74,43 @@ msgstr "PCM"
 msgctxt "#65808"
 msgid "DSD64 + PCM"
 msgstr "DSD64 + PCM"
+
+msgctxt "#65820"
+msgid "When to move bitmap subtitles"
+msgstr "Kiedy przesuwać napisy bitmapowe"
+
+msgctxt "#65821"
+msgid "A group counts as outside if any part extends above or below the picture after zooming. If a position test is inconclusive, the group stays in place. Black bar settings still apply."
+msgstr "Jeśli po zmianie powiększenia choćby część grupy napisów wystaje poza górną lub dolną krawędź obrazu, uznaje się, że grupa jest poza obrazem. Jeśli sprawdzenie położenia nie daje jednoznacznego wyniku, grupa pozostaje na miejscu. Nadal obowiązują ustawienia czarnych pasów."
+
+msgctxt "#65822"
+msgid "Always"
+msgstr "Zawsze"
+
+msgctxt "#65823"
+msgid "Fully inside the picture"
+msgstr "W całości w obrębie obrazu"
+
+msgctxt "#65824"
+msgid "Partly or fully outside the picture"
+msgstr "Częściowo lub całkowicie poza obrazem"
+
+msgctxt "#65825"
+msgid "Bitmap subtitle placement"
+msgstr "Położenie napisów bitmapowych"
+
+msgctxt "#65826"
+msgid "Place subtitles just inside or outside the top or bottom edge of the picture. If the edge is unknown or there is too little room, use the normal position. Manual positioning and black bar settings take priority."
+msgstr "Umieść napisy tuż przy górnej lub dolnej krawędzi obrazu, po jej wewnętrznej lub zewnętrznej stronie. Jeśli nie można ustalić krawędzi lub brakuje miejsca, użyj zwykłego położenia. Pierwszeństwo mają ręcznie wybrane położenie i ustawienia czarnych pasów."
+
+msgctxt "#65827"
+msgid "Normal position"
+msgstr "Zwykłe położenie"
+
+msgctxt "#65828"
+msgid "Just inside the picture"
+msgstr "W obrębie obrazu, tuż przy krawędzi"
+
+msgctxt "#65829"
+msgid "Just outside the picture"
+msgstr "Tuż poza obrazem"

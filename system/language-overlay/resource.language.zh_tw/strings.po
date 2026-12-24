@@ -618,3 +618,43 @@ msgstr "PCM"
 msgctxt "#65808"
 msgid "DSD64 + PCM"
 msgstr "DSD64 + PCM"
+
+msgctxt "#65820"
+msgid "When to move bitmap subtitles"
+msgstr "何時移動點陣字幕"
+
+msgctxt "#65821"
+msgid "A group counts as outside if any part extends above or below the picture after zooming. If a position test is inconclusive, the group stays in place. Black bar settings still apply."
+msgstr "縮放後，只要字幕群組有任何部分超出畫面上緣或下緣，就視為整組位於畫面外。如果檢查位置後仍無法確定，字幕群組會留在原位。黑邊設定仍然有效。"
+
+msgctxt "#65822"
+msgid "Always"
+msgstr "一律移動"
+
+msgctxt "#65823"
+msgid "Fully inside the picture"
+msgstr "完全在畫面內"
+
+msgctxt "#65824"
+msgid "Partly or fully outside the picture"
+msgstr "部分或全部在畫面外"
+
+msgctxt "#65825"
+msgid "Bitmap subtitle placement"
+msgstr "點陣字幕位置"
+
+msgctxt "#65826"
+msgid "Place subtitles just inside or outside the top or bottom edge of the picture. If the edge is unknown or there is too little room, use the normal position. Manual positioning and black bar settings take priority."
+msgstr "將字幕放在緊貼畫面上緣或下緣的內側或外側。若無法判斷邊緣位置或空間不足，則使用一般位置。手動指定的位置和黑邊設定優先。"
+
+msgctxt "#65827"
+msgid "Normal position"
+msgstr "一般位置"
+
+msgctxt "#65828"
+msgid "Just inside the picture"
+msgstr "緊貼畫面邊緣內側"
+
+msgctxt "#65829"
+msgid "Just outside the picture"
+msgstr "緊貼畫面邊緣外側"

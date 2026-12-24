@@ -10762,3 +10762,43 @@ msgstr "PCM"
 msgctxt "#65808"
 msgid "DSD64 + PCM"
 msgstr "DSD64 + PCM"
+
+msgctxt "#65820"
+msgid "When to move bitmap subtitles"
+msgstr "በምስል የተመሠረቱ የትርጉም ጽሑፎች መቼ ይንቀሳቀሱ"
+
+msgctxt "#65821"
+msgid "A group counts as outside if any part extends above or below the picture after zooming. If a position test is inconclusive, the group stays in place. Black bar settings still apply."
+msgstr "ምስሉን ካሳደጉ ወይም ካሳነሱ በኋላ የትርጉም ጽሑፎች ቡድን ማንኛውም ክፍል ከምስሉ የላይኛው ወይም የታችኛው ጠርዝ ካለፈ ቡድኑ ከምስሉ ውጭ እንዳለ ይቆጠራል። ቦታውን ሲፈትሹ ግልጽ ውጤት ካልተገኘ ቡድኑ ባለበት ይቆያል። የጥቁር አሞሌዎች ቅንብሮች አሁንም ይሠራሉ።"
+
+msgctxt "#65822"
+msgid "Always"
+msgstr "ሁልጊዜ"
+
+msgctxt "#65823"
+msgid "Fully inside the picture"
+msgstr "ሙሉ በሙሉ በምስሉ ውስጥ"
+
+msgctxt "#65824"
+msgid "Partly or fully outside the picture"
+msgstr "በከፊል ወይም ሙሉ በሙሉ ከምስሉ ውጭ"
+
+msgctxt "#65825"
+msgid "Bitmap subtitle placement"
+msgstr "በምስል የተመሠረቱ የትርጉም ጽሑፎች አቀማመጥ"
+
+msgctxt "#65826"
+msgid "Place subtitles just inside or outside the top or bottom edge of the picture. If the edge is unknown or there is too little room, use the normal position. Manual positioning and black bar settings take priority."
+msgstr "የትርጉም ጽሑፎችን ከምስሉ የላይኛው ወይም የታችኛው ጠርዝ አጠገብ ከውስጥ ወይም ከውጭ ያስቀምጡ። ጠርዙ ካልታወቀ ወይም በቂ ቦታ ከሌለ የተለመደውን ቦታ ይጠቀሙ። በእጅ የተመረጠው ቦታና የጥቁር አሞሌዎች ቅንብሮች ቅድሚያ ያገኛሉ።"
+
+msgctxt "#65827"
+msgid "Normal position"
+msgstr "የተለመደው ቦታ"
+
+msgctxt "#65828"
+msgid "Just inside the picture"
+msgstr "በምስሉ ውስጥ፣ ጠርዙ አጠገብ"
+
+msgctxt "#65829"
+msgid "Just outside the picture"
+msgstr "ከምስሉ ውጭ፣ ጠርዙ አጠገብ"

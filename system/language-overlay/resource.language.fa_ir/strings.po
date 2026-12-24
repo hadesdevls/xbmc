@@ -7134,3 +7134,43 @@ msgstr "PCM"
 msgctxt "#65808"
 msgid "DSD64 + PCM"
 msgstr "DSD64 + PCM"
+
+msgctxt "#65820"
+msgid "When to move bitmap subtitles"
+msgstr "زمان جابه‌جایی زیرنویس‌های تصویری"
+
+msgctxt "#65821"
+msgid "A group counts as outside if any part extends above or below the picture after zooming. If a position test is inconclusive, the group stays in place. Black bar settings still apply."
+msgstr "اگر بعد از تغییر میزان بزرگ‌نمایی، حتی بخشی از گروه زیرنویس‌ها از لبهٔ بالا یا پایین تصویر بیرون بزند، گروه خارج از تصویر در نظر گرفته می‌شود. اگر بررسی جایگاه نتیجهٔ قطعی ندهد، گروه در جای خود می‌ماند. تنظیمات نوارهای سیاه همچنان اعمال می‌شوند."
+
+msgctxt "#65822"
+msgid "Always"
+msgstr "همیشه"
+
+msgctxt "#65823"
+msgid "Fully inside the picture"
+msgstr "کاملاً داخل تصویر"
+
+msgctxt "#65824"
+msgid "Partly or fully outside the picture"
+msgstr "تا حدی یا کاملاً خارج از تصویر"
+
+msgctxt "#65825"
+msgid "Bitmap subtitle placement"
+msgstr "جایگاه زیرنویس‌های تصویری"
+
+msgctxt "#65826"
+msgid "Place subtitles just inside or outside the top or bottom edge of the picture. If the edge is unknown or there is too little room, use the normal position. Manual positioning and black bar settings take priority."
+msgstr "زیرنویس‌ها را درست کنار لبهٔ بالا یا پایین تصویر، در سمت داخل یا خارج قرار دهید. اگر لبه مشخص نیست یا فضای کافی وجود ندارد، از جایگاه معمول استفاده کنید. جایگاه تعیین‌شده به‌صورت دستی و تنظیمات نوارهای سیاه اولویت دارند."
+
+msgctxt "#65827"
+msgid "Normal position"
+msgstr "جایگاه معمول"
+
+msgctxt "#65828"
+msgid "Just inside the picture"
+msgstr "داخل تصویر، درست کنار لبه"
+
+msgctxt "#65829"
+msgid "Just outside the picture"
+msgstr "خارج از تصویر، درست کنار لبه"

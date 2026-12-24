@@ -3278,3 +3278,43 @@ msgstr "PCM"
 msgctxt "#65808"
 msgid "DSD64 + PCM"
 msgstr "DSD64 + PCM"
+
+msgctxt "#65820"
+msgid "When to move bitmap subtitles"
+msgstr "Noiz mugitu bitmap azpitituluak"
+
+msgctxt "#65821"
+msgid "A group counts as outside if any part extends above or below the picture after zooming. If a position test is inconclusive, the group stays in place. Black bar settings still apply."
+msgstr "Zooma aldatu ondoren azpititulu talde baten zatiren bat irudiaren goiko edo beheko ertzetik ateratzen bada, taldea iruditik kanpo dagoela ulertzen da. Kokapena egiaztatzean emaitza argirik lortzen ez bada, taldea bere lekuan geratzen da. Banda beltzen ezarpenek indarrean jarraitzen dute."
+
+msgctxt "#65822"
+msgid "Always"
+msgstr "Beti"
+
+msgctxt "#65823"
+msgid "Fully inside the picture"
+msgstr "Guztiz irudiaren barruan"
+
+msgctxt "#65824"
+msgid "Partly or fully outside the picture"
+msgstr "Neurri batean edo guztiz iruditik kanpo"
+
+msgctxt "#65825"
+msgid "Bitmap subtitle placement"
+msgstr "Bitmap azpitituluen kokapena"
+
+msgctxt "#65826"
+msgid "Place subtitles just inside or outside the top or bottom edge of the picture. If the edge is unknown or there is too little room, use the normal position. Manual positioning and black bar settings take priority."
+msgstr "Jarri azpitituluak irudiaren goiko edo beheko ertzaren ondoan, barrualdean edo kanpoaldean. Ertza ezin bada zehaztu edo leku nahikorik ez badago, erabili ohiko kokapena. Eskuz hautatutako kokapenak eta banda beltzen ezarpenek dute lehentasuna."
+
+msgctxt "#65827"
+msgid "Normal position"
+msgstr "Ohiko kokapena"
+
+msgctxt "#65828"
+msgid "Just inside the picture"
+msgstr "Irudiaren barruan, ertzaren ondoan"
+
+msgctxt "#65829"
+msgid "Just outside the picture"
+msgstr "Iruditik kanpo, ertzaren ondoan"

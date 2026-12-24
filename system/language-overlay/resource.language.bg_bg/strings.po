@@ -2462,3 +2462,43 @@ msgstr "PCM"
 msgctxt "#65808"
 msgid "DSD64 + PCM"
 msgstr "DSD64 + PCM"
+
+msgctxt "#65820"
+msgid "When to move bitmap subtitles"
+msgstr "Кога да се местят растерните субтитри"
+
+msgctxt "#65821"
+msgid "A group counts as outside if any part extends above or below the picture after zooming. If a position test is inconclusive, the group stays in place. Black bar settings still apply."
+msgstr "Ако след промяна на мащаба дори част от група субтитри излиза над горния или под долния край на картината, се приема, че групата е извън картината. Ако проверката на позицията не даде еднозначен резултат, групата остава на мястото си. Настройките за черните ленти продължават да важат."
+
+msgctxt "#65822"
+msgid "Always"
+msgstr "Винаги"
+
+msgctxt "#65823"
+msgid "Fully inside the picture"
+msgstr "Изцяло в картината"
+
+msgctxt "#65824"
+msgid "Partly or fully outside the picture"
+msgstr "Частично или изцяло извън картината"
+
+msgctxt "#65825"
+msgid "Bitmap subtitle placement"
+msgstr "Разположение на растерните субтитри"
+
+msgctxt "#65826"
+msgid "Place subtitles just inside or outside the top or bottom edge of the picture. If the edge is unknown or there is too little room, use the normal position. Manual positioning and black bar settings take priority."
+msgstr "Поставяне на субтитрите точно до горния или долния край на картината, от вътрешната или външната страна. Ако краят не може да се определи или няма достатъчно място, се използва обичайната позиция. Ръчно зададената позиция и настройките за черните ленти имат предимство."
+
+msgctxt "#65827"
+msgid "Normal position"
+msgstr "Обичайна позиция"
+
+msgctxt "#65828"
+msgid "Just inside the picture"
+msgstr "В картината, точно до края"
+
+msgctxt "#65829"
+msgid "Just outside the picture"
+msgstr "Извън картината, точно до края"

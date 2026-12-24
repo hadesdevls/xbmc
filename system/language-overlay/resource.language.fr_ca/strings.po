@@ -3098,3 +3098,43 @@ msgstr "PCM"
 msgctxt "#65808"
 msgid "DSD64 + PCM"
 msgstr "DSD64 + PCM"
+
+msgctxt "#65820"
+msgid "When to move bitmap subtitles"
+msgstr "Quand déplacer les sous-titres bitmap"
+
+msgctxt "#65821"
+msgid "A group counts as outside if any part extends above or below the picture after zooming. If a position test is inconclusive, the group stays in place. Black bar settings still apply."
+msgstr "Un groupe de sous-titres est considéré comme hors de l’image si, après le zoom, une partie du groupe dépasse le haut ou le bas de l’image. Si la vérification de la position ne donne pas de résultat clair, le groupe reste en place. Les réglages des bandes noires s’appliquent toujours."
+
+msgctxt "#65822"
+msgid "Always"
+msgstr "Toujours"
+
+msgctxt "#65823"
+msgid "Fully inside the picture"
+msgstr "Entièrement dans l’image"
+
+msgctxt "#65824"
+msgid "Partly or fully outside the picture"
+msgstr "En partie ou entièrement hors de l’image"
+
+msgctxt "#65825"
+msgid "Bitmap subtitle placement"
+msgstr "Position des sous-titres bitmap"
+
+msgctxt "#65826"
+msgid "Place subtitles just inside or outside the top or bottom edge of the picture. If the edge is unknown or there is too little room, use the normal position. Manual positioning and black bar settings take priority."
+msgstr "Place les sous-titres tout près du bord supérieur ou inférieur de l’image, à l’intérieur ou à l’extérieur. Si le bord est indéterminé ou si la place manque, la position normale est utilisée. La position réglée manuellement et les réglages des bandes noires ont priorité."
+
+msgctxt "#65827"
+msgid "Normal position"
+msgstr "Position normale"
+
+msgctxt "#65828"
+msgid "Just inside the picture"
+msgstr "Dans l’image, tout près du bord"
+
+msgctxt "#65829"
+msgid "Just outside the picture"
+msgstr "Hors de l’image, tout près du bord"

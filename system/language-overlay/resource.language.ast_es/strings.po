@@ -13858,3 +13858,43 @@ msgstr "PCM"
 msgctxt "#65808"
 msgid "DSD64 + PCM"
 msgstr "DSD64 + PCM"
+
+msgctxt "#65820"
+msgid "When to move bitmap subtitles"
+msgstr "Cuándo mover los sotítulos d'imaxe"
+
+msgctxt "#65821"
+msgid "A group counts as outside if any part extends above or below the picture after zooming. If a position test is inconclusive, the group stays in place. Black bar settings still apply."
+msgstr "Si dempués d'aplicar el zoom dalguna parte d'un grupu de sotítulos sobresal per enriba o per embaxo de la imaxe, considérase que'l grupu ta fuera de la imaxe. Si la comprobación de la posición nun ye concluyente, el grupu nun se mueve. Los axustes de les barres negres siguen aplicándose."
+
+msgctxt "#65822"
+msgid "Always"
+msgstr "Siempres"
+
+msgctxt "#65823"
+msgid "Fully inside the picture"
+msgstr "Dientro de la imaxe dafechu"
+
+msgctxt "#65824"
+msgid "Partly or fully outside the picture"
+msgstr "En parte o dafechu fuera de la imaxe"
+
+msgctxt "#65825"
+msgid "Bitmap subtitle placement"
+msgstr "Posición de los sotítulos d'imaxe"
+
+msgctxt "#65826"
+msgid "Place subtitles just inside or outside the top or bottom edge of the picture. If the edge is unknown or there is too little room, use the normal position. Manual positioning and black bar settings take priority."
+msgstr "Asitia los sotítulos xusto al llau del cantu superior o inferior de la imaxe, per dientro o per fuera. Si nun se pue determinar el cantu o nun hai espaciu abondo, úsase la posición normal. La posición afitada a mano y los axustes de les barres negres tienen prioridá."
+
+msgctxt "#65827"
+msgid "Normal position"
+msgstr "Posición normal"
+
+msgctxt "#65828"
+msgid "Just inside the picture"
+msgstr "Xusto dientro de la imaxe"
+
+msgctxt "#65829"
+msgid "Just outside the picture"
+msgstr "Xusto fuera de la imaxe"

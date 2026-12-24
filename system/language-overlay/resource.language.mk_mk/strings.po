@@ -8170,3 +8170,43 @@ msgstr "PCM"
 msgctxt "#65808"
 msgid "DSD64 + PCM"
 msgstr "DSD64 + PCM"
+
+msgctxt "#65820"
+msgid "When to move bitmap subtitles"
+msgstr "Кога да се поместат bitmap титловите"
+
+msgctxt "#65821"
+msgid "A group counts as outside if any part extends above or below the picture after zooming. If a position test is inconclusive, the group stays in place. Black bar settings still apply."
+msgstr "Ако по зумирањето барем еден дел од групата титлови излегува над горниот или под долниот раб на сликата, се смета дека групата е надвор од сликата. Ако проверката на положбата не даде јасен резултат, групата останува на место. Поставките за црните ленти и понатаму важат."
+
+msgctxt "#65822"
+msgid "Always"
+msgstr "Секогаш"
+
+msgctxt "#65823"
+msgid "Fully inside the picture"
+msgstr "Целосно во сликата"
+
+msgctxt "#65824"
+msgid "Partly or fully outside the picture"
+msgstr "Делумно или целосно надвор од сликата"
+
+msgctxt "#65825"
+msgid "Bitmap subtitle placement"
+msgstr "Распоред на bitmap титловите"
+
+msgctxt "#65826"
+msgid "Place subtitles just inside or outside the top or bottom edge of the picture. If the edge is unknown or there is too little room, use the normal position. Manual positioning and black bar settings take priority."
+msgstr "Постави ги титловите веднаш до горниот или долниот раб на сликата, од внатрешната или од надворешната страна. Ако работ не може да се одреди или нема доволно место, се користи вообичаената положба. Рачно зададената положба и поставките за црните ленти имаат предност."
+
+msgctxt "#65827"
+msgid "Normal position"
+msgstr "Вообичаена положба"
+
+msgctxt "#65828"
+msgid "Just inside the picture"
+msgstr "Во сликата, веднаш до работ"
+
+msgctxt "#65829"
+msgid "Just outside the picture"
+msgstr "Надвор од сликата, веднаш до работ"

@@ -5206,3 +5206,43 @@ msgstr "PCM"
 msgctxt "#65808"
 msgid "DSD64 + PCM"
 msgstr "DSD64 + PCM"
+
+msgctxt "#65820"
+msgid "When to move bitmap subtitles"
+msgstr "เงื่อนไขการย้ายคำบรรยายแบบบิตแมป"
+
+msgctxt "#65821"
+msgid "A group counts as outside if any part extends above or below the picture after zooming. If a position test is inconclusive, the group stays in place. Black bar settings still apply."
+msgstr "หลังจากซูม หากส่วนใดส่วนหนึ่งของกลุ่มคำบรรยายเลยขอบบนหรือขอบล่างของภาพ จะถือว่ากลุ่มนั้นอยู่นอกภาพ หากตรวจสอบตำแหน่งแล้วได้ผลไม่ชัดเจน กลุ่มนั้นจะอยู่ที่เดิม การตั้งค่าแถบดำยังคงมีผล"
+
+msgctxt "#65822"
+msgid "Always"
+msgstr "เสมอ"
+
+msgctxt "#65823"
+msgid "Fully inside the picture"
+msgstr "อยู่ในภาพทั้งหมด"
+
+msgctxt "#65824"
+msgid "Partly or fully outside the picture"
+msgstr "อยู่นอกภาพบางส่วนหรือทั้งหมด"
+
+msgctxt "#65825"
+msgid "Bitmap subtitle placement"
+msgstr "ตำแหน่งคำบรรยายแบบบิตแมป"
+
+msgctxt "#65826"
+msgid "Place subtitles just inside or outside the top or bottom edge of the picture. If the edge is unknown or there is too little room, use the normal position. Manual positioning and black bar settings take priority."
+msgstr "วางคำบรรยายชิดขอบบนหรือขอบล่างของภาพทางด้านในหรือด้านนอก หากระบุขอบไม่ได้หรือมีพื้นที่ไม่พอ ให้ใช้ตำแหน่งปกติ โดยให้ความสำคัญกับตำแหน่งที่กำหนดเองและการตั้งค่าแถบดำก่อน"
+
+msgctxt "#65827"
+msgid "Normal position"
+msgstr "ตำแหน่งปกติ"
+
+msgctxt "#65828"
+msgid "Just inside the picture"
+msgstr "ในภาพชิดขอบ"
+
+msgctxt "#65829"
+msgid "Just outside the picture"
+msgstr "นอกภาพชิดขอบ"

@@ -1250,3 +1250,43 @@ msgstr "PCM"
 msgctxt "#65808"
 msgid "DSD64 + PCM"
 msgstr "DSD64 + PCM"
+
+msgctxt "#65820"
+msgid "When to move bitmap subtitles"
+msgstr "Kdaj premakniti slikovne podnapise"
+
+msgctxt "#65821"
+msgid "A group counts as outside if any part extends above or below the picture after zooming. If a position test is inconclusive, the group stays in place. Black bar settings still apply."
+msgstr "Če po spremembi povečave kateri koli del skupine podnapisov sega čez zgornji ali spodnji rob slike, se šteje, da je skupina zunaj slike. Če preverjanje položaja ne da jasnega odgovora, skupina ostane na mestu. Nastavitve črnih trakov še vedno veljajo."
+
+msgctxt "#65822"
+msgid "Always"
+msgstr "Vedno"
+
+msgctxt "#65823"
+msgid "Fully inside the picture"
+msgstr "V celoti znotraj slike"
+
+msgctxt "#65824"
+msgid "Partly or fully outside the picture"
+msgstr "Delno ali v celoti zunaj slike"
+
+msgctxt "#65825"
+msgid "Bitmap subtitle placement"
+msgstr "Postavitev slikovnih podnapisov"
+
+msgctxt "#65826"
+msgid "Place subtitles just inside or outside the top or bottom edge of the picture. If the edge is unknown or there is too little room, use the normal position. Manual positioning and black bar settings take priority."
+msgstr "Postavi podnapise tik ob zgornji ali spodnji rob slike, na notranjo ali zunanjo stran. Če roba ni mogoče določiti ali ni dovolj prostora, uporabi običajni položaj. Prednost imajo ročno nastavljen položaj in nastavitve črnih trakov."
+
+msgctxt "#65827"
+msgid "Normal position"
+msgstr "Običajni položaj"
+
+msgctxt "#65828"
+msgid "Just inside the picture"
+msgstr "Znotraj slike, tik ob robu"
+
+msgctxt "#65829"
+msgid "Just outside the picture"
+msgstr "Zunaj slike, tik ob robu"

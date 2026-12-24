@@ -74,3 +74,43 @@ msgstr "PCM"
 msgctxt "#65808"
 msgid "DSD64 + PCM"
 msgstr "DSD64 + PCM"
+
+msgctxt "#65820"
+msgid "When to move bitmap subtitles"
+msgstr "Kdy přesouvat bitmapové titulky"
+
+msgctxt "#65821"
+msgid "A group counts as outside if any part extends above or below the picture after zooming. If a position test is inconclusive, the group stays in place. Black bar settings still apply."
+msgstr "Pokud po změně přiblížení přesahuje byť jen část skupiny titulků přes horní nebo dolní okraj obrazu, považuje se skupina za umístěnou mimo obraz. Pokud kontrola polohy nedá jednoznačný výsledek, skupina zůstane na místě. Nastavení černých pruhů platí i nadále."
+
+msgctxt "#65822"
+msgid "Always"
+msgstr "Vždy"
+
+msgctxt "#65823"
+msgid "Fully inside the picture"
+msgstr "Zcela uvnitř obrazu"
+
+msgctxt "#65824"
+msgid "Partly or fully outside the picture"
+msgstr "Částečně nebo zcela mimo obraz"
+
+msgctxt "#65825"
+msgid "Bitmap subtitle placement"
+msgstr "Umístění bitmapových titulků"
+
+msgctxt "#65826"
+msgid "Place subtitles just inside or outside the top or bottom edge of the picture. If the edge is unknown or there is too little room, use the normal position. Manual positioning and black bar settings take priority."
+msgstr "Umístit titulky těsně k hornímu nebo dolnímu okraji obrazu z vnitřní nebo vnější strany. Pokud okraj nelze určit nebo není dost místa, použije se obvyklá poloha. Přednost má ručně nastavená poloha a nastavení černých pruhů."
+
+msgctxt "#65827"
+msgid "Normal position"
+msgstr "Obvyklá poloha"
+
+msgctxt "#65828"
+msgid "Just inside the picture"
+msgstr "Uvnitř obrazu, těsně u okraje"
+
+msgctxt "#65829"
+msgid "Just outside the picture"
+msgstr "Mimo obraz, těsně u okraje"

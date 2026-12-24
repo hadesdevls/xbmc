@@ -13554,3 +13554,43 @@ msgstr "PCM"
 msgctxt "#65808"
 msgid "DSD64 + PCM"
 msgstr "DSD64 + PCM"
+
+msgctxt "#65820"
+msgid "When to move bitmap subtitles"
+msgstr "ဘစ်မပ် စာတန်းထိုးများကို ရွှေ့မည့်အချိန်"
+
+msgctxt "#65821"
+msgid "A group counts as outside if any part extends above or below the picture after zooming. If a position test is inconclusive, the group stays in place. Black bar settings still apply."
+msgstr "ပုံကို ချဲ့ပြီး သို့မဟုတ် ချုံ့ပြီးနောက် စာတန်းထိုးအုပ်စု၏ တစ်စိတ်တစ်ပိုင်းပင် ပုံ၏ အပေါ်နား သို့မဟုတ် အောက်နားကို ကျော်လွန်ပါက အုပ်စုကို ပုံအပြင်ဘက်တွင် ရှိသည်ဟု သတ်မှတ်သည်။ နေရာကို စစ်ဆေးရာတွင် မသေချာပါက အုပ်စုကို မရွှေ့ပါ။ အနက်ရောင်ဘား ဆက်တင်များ သက်ရောက်ဆဲဖြစ်သည်။"
+
+msgctxt "#65822"
+msgid "Always"
+msgstr "အမြဲတမ်း"
+
+msgctxt "#65823"
+msgid "Fully inside the picture"
+msgstr "အားလုံး ပုံအတွင်း"
+
+msgctxt "#65824"
+msgid "Partly or fully outside the picture"
+msgstr "တစ်စိတ်တစ်ပိုင်း သို့မဟုတ် အားလုံး ပုံပြင်ပ"
+
+msgctxt "#65825"
+msgid "Bitmap subtitle placement"
+msgstr "ဘစ်မပ် စာတန်းထိုးများ၏ နေရာ"
+
+msgctxt "#65826"
+msgid "Place subtitles just inside or outside the top or bottom edge of the picture. If the edge is unknown or there is too little room, use the normal position. Manual positioning and black bar settings take priority."
+msgstr "စာတန်းထိုးများကို ပုံ၏ အပေါ်နား သို့မဟုတ် အောက်နားနှင့် ကပ်လျက် အတွင်းဘက် သို့မဟုတ် အပြင်ဘက်တွင် ထားပါ။ ပုံအနားကို မသိလျှင် သို့မဟုတ် နေရာမလုံလောက်လျှင် ပုံမှန်နေရာကို သုံးပါ။ ကိုယ်တိုင်သတ်မှတ်ထားသော နေရာနှင့် အနက်ရောင်ဘား ဆက်တင်များကို ဦးစားပေးသည်။"
+
+msgctxt "#65827"
+msgid "Normal position"
+msgstr "ပုံမှန်နေရာ"
+
+msgctxt "#65828"
+msgid "Just inside the picture"
+msgstr "ပုံအနားကပ်လျက် အတွင်းဘက်"
+
+msgctxt "#65829"
+msgid "Just outside the picture"
+msgstr "ပုံအနားကပ်လျက် အပြင်ဘက်"

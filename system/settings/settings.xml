@@ -1236,6 +1236,43 @@
           <default>false</default>
           <control type="toggle" />
         </setting>
+        <!-- Keep the original switch and remember these choices even when it is off. -->
+        <setting id="subtitles.hadesbitmapwhen" type="integer" label="65820" help="65821">
+          <level>2</level>
+          <default>0</default>
+          <constraints>
+            <options>
+              <option label="65822">0</option>
+              <option label="65823">1</option>
+              <option label="65824">2</option>
+            </options>
+          </constraints>
+          <dependencies>
+            <dependency type="visible" setting="subtitles.bitmapposition" operator="is">true</dependency>
+          </dependencies>
+          <control type="list" format="string" />
+        </setting>
+        <setting id="subtitles.hadesbitmapedge" type="integer" label="65825" help="65826">
+          <level>2</level>
+          <default>0</default>
+          <constraints>
+            <options>
+              <option label="65827">0</option>
+              <option label="65828">1</option>
+              <option label="65829">2</option>
+            </options>
+          </constraints>
+          <dependencies>
+            <dependency type="visible" setting="subtitles.bitmapposition" operator="is">true</dependency>
+            <dependency type="enable">
+              <and>
+                <condition setting="subtitles.align" operator="!is">0</condition>
+                <condition setting="subtitles.hadesbars" operator="is">0</condition>
+              </and>
+            </dependency>
+          </dependencies>
+          <control type="list" format="string" />
+        </setting>
         <!-- Hades: the light of bitmap subtitles; 100 leaves their pixels as they are -->
         <setting id="subtitles.hadesbitmapbrightness" type="integer" label="59225" help="59226">
           <level>2</level>

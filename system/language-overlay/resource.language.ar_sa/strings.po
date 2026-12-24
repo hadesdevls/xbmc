@@ -1634,3 +1634,43 @@ msgstr "PCM"
 msgctxt "#65808"
 msgid "DSD64 + PCM"
 msgstr "DSD64 + PCM"
+
+msgctxt "#65820"
+msgid "When to move bitmap subtitles"
+msgstr "متى تُنقل الترجمات المصورة"
+
+msgctxt "#65821"
+msgid "A group counts as outside if any part extends above or below the picture after zooming. If a position test is inconclusive, the group stays in place. Black bar settings still apply."
+msgstr "تُعدّ مجموعة الترجمة خارج الصورة إذا تجاوز أي جزء منها الحافة العلوية أو السفلية للصورة بعد التكبير أو التصغير. إذا لم يُعطِ فحص الموضع نتيجة حاسمة، تبقى المجموعة في مكانها. تظل إعدادات الأشرطة السوداء سارية."
+
+msgctxt "#65822"
+msgid "Always"
+msgstr "دائمًا"
+
+msgctxt "#65823"
+msgid "Fully inside the picture"
+msgstr "داخل الصورة بالكامل"
+
+msgctxt "#65824"
+msgid "Partly or fully outside the picture"
+msgstr "خارج الصورة جزئيًا أو بالكامل"
+
+msgctxt "#65825"
+msgid "Bitmap subtitle placement"
+msgstr "موضع الترجمات المصورة"
+
+msgctxt "#65826"
+msgid "Place subtitles just inside or outside the top or bottom edge of the picture. If the edge is unknown or there is too little room, use the normal position. Manual positioning and black bar settings take priority."
+msgstr "ضع الترجمة بمحاذاة الحافة العلوية أو السفلية للصورة من الداخل أو الخارج. إذا تعذّر تحديد الحافة أو لم تتوفر مساحة كافية، فاستخدم الموضع المعتاد. الأولوية للموضع المحدد يدويًا ولإعدادات الأشرطة السوداء."
+
+msgctxt "#65827"
+msgid "Normal position"
+msgstr "الموضع المعتاد"
+
+msgctxt "#65828"
+msgid "Just inside the picture"
+msgstr "داخل الصورة بمحاذاة الحافة"
+
+msgctxt "#65829"
+msgid "Just outside the picture"
+msgstr "خارج الصورة بمحاذاة الحافة"

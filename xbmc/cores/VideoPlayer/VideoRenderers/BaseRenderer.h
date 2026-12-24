@@ -178,9 +178,17 @@ public:
   const KODI::SUBTITLES::BARS::Bar& SubtitleBarsTop() const { return m_subtitleBarsTop.Now(); }
   //! Hades: ... the active area of the Dolby Vision picture about to be presented (level 5) leaves
   //! bottom rows of its height rows under it (0: none, or no area of its own: SetPictureL5Bars(0, 0))
-  void SetPictureL5Bars(int height, int bottom, int top = 0)
+  void SetPictureL5Bars(int height, int bottom, int top = 0, bool bitmapArea = false)
   {
-    if (m_barsMeasured && height > 0)
+    // This frame can be the first with a request. Initialize before taking
+    // its metadata, so opening the measurement later cannot discard it.
+    if (bitmapArea != m_bitmapAreaWanted && !m_barsMeasured)
+    {
+      m_subtitleBars.Reset();
+      m_subtitleBarsTop.Reset();
+    }
+    m_bitmapAreaWanted = bitmapArea;
+    if ((m_barsMeasured || bitmapArea) && height > 0)
     {
       m_subtitleBars.L5(height, bottom);
       // (Hades: and the top rows above it, for subtitles inside the picture)
@@ -260,6 +268,7 @@ protected:
   bool m_subtitlesInPicture = false;
   //! Hades: the bars are measured (BarsMeasured())
   bool m_barsMeasured = false;
+  bool m_bitmapAreaWanted = false; //!< Requested separately from black-bar placement
   KODI::SUBTITLES::BARS::CBarsHysteresis m_subtitleBars;
   KODI::SUBTITLES::BARS::CBarsHysteresis m_subtitleBarsTop; //!< Hades: the bar above the picture
 

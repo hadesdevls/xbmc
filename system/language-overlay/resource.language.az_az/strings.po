@@ -16770,3 +16770,43 @@ msgstr "PCM"
 msgctxt "#65808"
 msgid "DSD64 + PCM"
 msgstr "DSD64 + PCM"
+
+msgctxt "#65820"
+msgid "When to move bitmap subtitles"
+msgstr "Bitmap subtitrləri nə vaxt köçürməli"
+
+msgctxt "#65821"
+msgid "A group counts as outside if any part extends above or below the picture after zooming. If a position test is inconclusive, the group stays in place. Black bar settings still apply."
+msgstr "Miqyas dəyişdikdən sonra subtitr qrupunun hər hansı hissəsi şəklin yuxarı və ya aşağı kənarını keçərsə, qrup şəklin xaricində sayılır. Mövqe yoxlanarkən dəqiq nəticə alınmazsa, qrup yerində qalır. Qara zolaq parametrləri qüvvədə qalır."
+
+msgctxt "#65822"
+msgid "Always"
+msgstr "Həmişə"
+
+msgctxt "#65823"
+msgid "Fully inside the picture"
+msgstr "Tamamilə şəklin içində"
+
+msgctxt "#65824"
+msgid "Partly or fully outside the picture"
+msgstr "Qismən və ya tamamilə şəklin xaricində"
+
+msgctxt "#65825"
+msgid "Bitmap subtitle placement"
+msgstr "Bitmap subtitrlərin yerləşdirilməsi"
+
+msgctxt "#65826"
+msgid "Place subtitles just inside or outside the top or bottom edge of the picture. If the edge is unknown or there is too little room, use the normal position. Manual positioning and black bar settings take priority."
+msgstr "Subtitrləri şəklin yuxarı və ya aşağı kənarına bitişik, içəridə və ya çöldə yerləşdirin. Kənarı müəyyən etmək mümkün deyilsə və ya kifayət qədər yer yoxdursa, adi mövqedən istifadə edin. Əl ilə seçilmiş mövqeyə və qara zolaq parametrlərinə üstünlük verilir."
+
+msgctxt "#65827"
+msgid "Normal position"
+msgstr "Adi mövqe"
+
+msgctxt "#65828"
+msgid "Just inside the picture"
+msgstr "Şəklin içində, kənara bitişik"
+
+msgctxt "#65829"
+msgid "Just outside the picture"
+msgstr "Şəklin xaricində, kənara bitişik"

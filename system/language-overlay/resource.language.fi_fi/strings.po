@@ -190,3 +190,43 @@ msgstr "PCM"
 msgctxt "#65808"
 msgid "DSD64 + PCM"
 msgstr "DSD64 + PCM"
+
+msgctxt "#65820"
+msgid "When to move bitmap subtitles"
+msgstr "Milloin kuvapohjaisia tekstityksiä siirretään"
+
+msgctxt "#65821"
+msgid "A group counts as outside if any part extends above or below the picture after zooming. If a position test is inconclusive, the group stays in place. Black bar settings still apply."
+msgstr "Jos yksikin tekstitysryhmän osa ulottuu zoomauksen jälkeen kuvan ylä- tai alareunan yli, ryhmä tulkitaan kuvan ulkopuolella olevaksi. Jos sijainnin tarkistus ei anna selvää tulosta, ryhmä pysyy paikallaan. Mustien palkkien asetukset ovat edelleen voimassa."
+
+msgctxt "#65822"
+msgid "Always"
+msgstr "Aina"
+
+msgctxt "#65823"
+msgid "Fully inside the picture"
+msgstr "Kokonaan kuvan sisällä"
+
+msgctxt "#65824"
+msgid "Partly or fully outside the picture"
+msgstr "Osittain tai kokonaan kuvan ulkopuolella"
+
+msgctxt "#65825"
+msgid "Bitmap subtitle placement"
+msgstr "Kuvapohjaisten tekstitysten sijainti"
+
+msgctxt "#65826"
+msgid "Place subtitles just inside or outside the top or bottom edge of the picture. If the edge is unknown or there is too little room, use the normal position. Manual positioning and black bar settings take priority."
+msgstr "Sijoita tekstitykset aivan kuvan ylä- tai alareunan sisä- tai ulkopuolelle. Jos reunaa ei voida määrittää tai tilaa on liian vähän, käytetään tavallista sijaintia. Käsin valittu sijainti ja mustien palkkien asetukset ovat etusijalla."
+
+msgctxt "#65827"
+msgid "Normal position"
+msgstr "Tavallinen sijainti"
+
+msgctxt "#65828"
+msgid "Just inside the picture"
+msgstr "Aivan kuvan reunan sisäpuolella"
+
+msgctxt "#65829"
+msgid "Just outside the picture"
+msgstr "Aivan kuvan reunan ulkopuolella"

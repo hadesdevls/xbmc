@@ -1246,3 +1246,43 @@ msgstr "PCM"
 msgctxt "#65808"
 msgid "DSD64 + PCM"
 msgstr "DSD64 + PCM"
+
+msgctxt "#65820"
+msgid "When to move bitmap subtitles"
+msgstr "Când se mută subtitrările bitmap"
+
+msgctxt "#65821"
+msgid "A group counts as outside if any part extends above or below the picture after zooming. If a position test is inconclusive, the group stays in place. Black bar settings still apply."
+msgstr "Dacă, după schimbarea nivelului de zoom, orice parte a unui grup de subtitrări depășește marginea de sus sau de jos a imaginii, grupul este considerat în afara imaginii. Dacă verificarea poziției nu dă un rezultat clar, grupul rămâne pe loc. Setările pentru barele negre se aplică în continuare."
+
+msgctxt "#65822"
+msgid "Always"
+msgstr "Întotdeauna"
+
+msgctxt "#65823"
+msgid "Fully inside the picture"
+msgstr "Complet în interiorul imaginii"
+
+msgctxt "#65824"
+msgid "Partly or fully outside the picture"
+msgstr "Parțial sau complet în afara imaginii"
+
+msgctxt "#65825"
+msgid "Bitmap subtitle placement"
+msgstr "Poziționarea subtitrărilor bitmap"
+
+msgctxt "#65826"
+msgid "Place subtitles just inside or outside the top or bottom edge of the picture. If the edge is unknown or there is too little room, use the normal position. Manual positioning and black bar settings take priority."
+msgstr "Așază subtitrările chiar lângă marginea de sus sau de jos a imaginii, în interior sau în exterior. Dacă marginea nu poate fi determinată sau nu este suficient loc, folosește poziția normală. Poziția aleasă manual și setările pentru barele negre au prioritate."
+
+msgctxt "#65827"
+msgid "Normal position"
+msgstr "Poziția normală"
+
+msgctxt "#65828"
+msgid "Just inside the picture"
+msgstr "În imagine, chiar lângă margine"
+
+msgctxt "#65829"
+msgid "Just outside the picture"
+msgstr "În afara imaginii, chiar lângă margine"

@@ -902,3 +902,43 @@ msgstr "PCM"
 msgctxt "#65808"
 msgid "DSD64 + PCM"
 msgstr "DSD64 + PCM"
+
+msgctxt "#65820"
+msgid "When to move bitmap subtitles"
+msgstr "Kedy presúvať bitmapové titulky"
+
+msgctxt "#65821"
+msgid "A group counts as outside if any part extends above or below the picture after zooming. If a position test is inconclusive, the group stays in place. Black bar settings still apply."
+msgstr "Ak po zmene priblíženia čo i len časť skupiny titulkov presahuje horný alebo dolný okraj obrazu, skupina sa považuje za umiestnenú mimo obrazu. Ak kontrola polohy nedá jednoznačný výsledok, skupina zostane na mieste. Nastavenia čiernych pásov naďalej platia."
+
+msgctxt "#65822"
+msgid "Always"
+msgstr "Vždy"
+
+msgctxt "#65823"
+msgid "Fully inside the picture"
+msgstr "Úplne vnútri obrazu"
+
+msgctxt "#65824"
+msgid "Partly or fully outside the picture"
+msgstr "Čiastočne alebo úplne mimo obrazu"
+
+msgctxt "#65825"
+msgid "Bitmap subtitle placement"
+msgstr "Umiestnenie bitmapových titulkov"
+
+msgctxt "#65826"
+msgid "Place subtitles just inside or outside the top or bottom edge of the picture. If the edge is unknown or there is too little room, use the normal position. Manual positioning and black bar settings take priority."
+msgstr "Umiestniť titulky tesne k hornému alebo dolnému okraju obrazu z vnútornej alebo vonkajšej strany. Ak sa okraj nedá určiť alebo nie je dosť miesta, použije sa bežná poloha. Prednosť má ručne určená poloha a nastavenia čiernych pásov."
+
+msgctxt "#65827"
+msgid "Normal position"
+msgstr "Bežná poloha"
+
+msgctxt "#65828"
+msgid "Just inside the picture"
+msgstr "Vnútri obrazu, tesne pri okraji"
+
+msgctxt "#65829"
+msgid "Just outside the picture"
+msgstr "Mimo obrazu, tesne pri okraji"

@@ -15478,3 +15478,43 @@ msgstr "PCM"
 msgctxt "#65808"
 msgid "DSD64 + PCM"
 msgstr "DSD64 + PCM"
+
+msgctxt "#65820"
+msgid "When to move bitmap subtitles"
+msgstr "Bitmap хадмалыг хэзээ зөөх вэ"
+
+msgctxt "#65821"
+msgid "A group counts as outside if any part extends above or below the picture after zooming. If a position test is inconclusive, the group stays in place. Black bar settings still apply."
+msgstr "Зургийн хэмжээг өөрчилсний дараа хадмалын бүлгийн аль нэг хэсэг зургийн дээд эсвэл доод захаас давбал бүлгийг зургийн гадна гэж үзнэ. Байрлалыг шалгаад тодорхойлж чадаагүй бол бүлгийг байранд нь үлдээнэ. Хар зурвасын тохиргоо үйлчилсэн хэвээр байна."
+
+msgctxt "#65822"
+msgid "Always"
+msgstr "Үргэлж"
+
+msgctxt "#65823"
+msgid "Fully inside the picture"
+msgstr "Бүхэлдээ зургийн дотор"
+
+msgctxt "#65824"
+msgid "Partly or fully outside the picture"
+msgstr "Зарим хэсэг нь эсвэл бүхэлдээ зургийн гадна"
+
+msgctxt "#65825"
+msgid "Bitmap subtitle placement"
+msgstr "Bitmap хадмалын байрлал"
+
+msgctxt "#65826"
+msgid "Place subtitles just inside or outside the top or bottom edge of the picture. If the edge is unknown or there is too little room, use the normal position. Manual positioning and black bar settings take priority."
+msgstr "Хадмалыг зургийн дээд эсвэл доод захад тулгаж дотор эсвэл гадна талд байрлуулна. Захыг тодорхойлж чадахгүй эсвэл зай хүрэлцэхгүй бол ердийн байрлалыг ашиглана. Гараар сонгосон байрлал болон хар зурвасын тохиргоог түрүүлж хэрэглэнэ."
+
+msgctxt "#65827"
+msgid "Normal position"
+msgstr "Ердийн байрлал"
+
+msgctxt "#65828"
+msgid "Just inside the picture"
+msgstr "Зургийн захын яг дотор талд"
+
+msgctxt "#65829"
+msgid "Just outside the picture"
+msgstr "Зургийн захын яг гадна талд"

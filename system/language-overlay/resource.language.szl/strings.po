@@ -5282,3 +5282,43 @@ msgstr "PCM"
 msgctxt "#65808"
 msgid "DSD64 + PCM"
 msgstr "DSD64 + PCM"
+
+msgctxt "#65820"
+msgid "When to move bitmap subtitles"
+msgstr "Kedy przesuwać podnapisy bitmapowe"
+
+msgctxt "#65821"
+msgid "A group counts as outside if any part extends above or below the picture after zooming. If a position test is inconclusive, the group stays in place. Black bar settings still apply."
+msgstr "Jak po zmianie powiynkszyniŏ choćby kōnsek grupy podnapisōw wystŏwŏ za gōrny abo dolny rant ôbrazu, uznŏwŏ sie, że grupa je poza ôbrazym. Jak po sprawdzyniu pozycyje niy ma pewności, grupa ôstŏwŏ na placu. Nasztalowania czarnych pasōw durch ôbowiōnzujōm."
+
+msgctxt "#65822"
+msgid "Always"
+msgstr "Dycki"
+
+msgctxt "#65823"
+msgid "Fully inside the picture"
+msgstr "W cołości we ôbrazie"
+
+msgctxt "#65824"
+msgid "Partly or fully outside the picture"
+msgstr "Czynściowo abo w cołości poza ôbrazym"
+
+msgctxt "#65825"
+msgid "Bitmap subtitle placement"
+msgstr "Pozycyjŏ podnapisōw bitmapowych"
+
+msgctxt "#65826"
+msgid "Place subtitles just inside or outside the top or bottom edge of the picture. If the edge is unknown or there is too little room, use the normal position. Manual positioning and black bar settings take priority."
+msgstr "Połōż podnapisy zarŏz przi gōrnym abo dolnym rancie ôbrazu, ôd postrzodka abo ôd zewnōntrz. Jak niy idzie ôkreślić rantu abo je za mało placu, użyj zwykłyj pozycyje. Ryncznie nasztalowanŏ pozycyjŏ i nasztalowania czarnych pasōw majōm piyrszyństwo."
+
+msgctxt "#65827"
+msgid "Normal position"
+msgstr "Zwykłŏ pozycyjŏ"
+
+msgctxt "#65828"
+msgid "Just inside the picture"
+msgstr "We ôbrazie, zarŏz przi rancie"
+
+msgctxt "#65829"
+msgid "Just outside the picture"
+msgstr "Poza ôbrazym, zarŏz przi rancie"

@@ -15526,3 +15526,43 @@ msgstr "PCM"
 msgctxt "#65808"
 msgid "DSD64 + PCM"
 msgstr "DSD64 + PCM"
+
+msgctxt "#65820"
+msgid "When to move bitmap subtitles"
+msgstr "बिटमैप उपशीर्षक कब खिसकाएँ"
+
+msgctxt "#65821"
+msgid "A group counts as outside if any part extends above or below the picture after zooming. If a position test is inconclusive, the group stays in place. Black bar settings still apply."
+msgstr "ज़ूम करने के बाद अगर उपशीर्षकों के किसी समूह का कोई भी हिस्सा तस्वीर के ऊपरी या निचले किनारे से बाहर निकलता है, तो समूह को तस्वीर से बाहर माना जाता है। अगर स्थिति की जाँच से कोई स्पष्ट नतीजा नहीं मिलता, तो समूह अपनी जगह पर रहता है। काली पट्टियों की सेटिंग लागू रहती हैं।"
+
+msgctxt "#65822"
+msgid "Always"
+msgstr "हमेशा"
+
+msgctxt "#65823"
+msgid "Fully inside the picture"
+msgstr "पूरी तरह तस्वीर के भीतर"
+
+msgctxt "#65824"
+msgid "Partly or fully outside the picture"
+msgstr "कुछ हिस्सा या पूरा समूह तस्वीर से बाहर"
+
+msgctxt "#65825"
+msgid "Bitmap subtitle placement"
+msgstr "बिटमैप उपशीर्षकों की स्थिति"
+
+msgctxt "#65826"
+msgid "Place subtitles just inside or outside the top or bottom edge of the picture. If the edge is unknown or there is too little room, use the normal position. Manual positioning and black bar settings take priority."
+msgstr "उपशीर्षकों को तस्वीर के ऊपरी या निचले किनारे से सटाकर अंदर या बाहर रखें। अगर किनारा पता न चले या जगह कम हो, तो सामान्य स्थिति का इस्तेमाल करें। हाथ से तय की गई स्थिति और काली पट्टियों की सेटिंग को प्राथमिकता मिलती है।"
+
+msgctxt "#65827"
+msgid "Normal position"
+msgstr "सामान्य स्थिति"
+
+msgctxt "#65828"
+msgid "Just inside the picture"
+msgstr "तस्वीर के भीतर, किनारे से सटाकर"
+
+msgctxt "#65829"
+msgid "Just outside the picture"
+msgstr "तस्वीर के बाहर, किनारे से सटाकर"

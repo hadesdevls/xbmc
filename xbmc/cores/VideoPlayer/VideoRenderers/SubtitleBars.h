@@ -145,6 +145,33 @@ constexpr double GROW_SECONDS = 2.0;
 //! the least room for a bar: a bar of fewer rows than this share of the picture is no bar
 constexpr double MIN_BAR_SHARE = 0.02;
 
+// Keep the original on/off setting. A separate choice is read only while it is on.
+// Zero means the behavior of a profile with no condition saved.
+enum class BitmapRule
+{
+  NEVER,
+  ALWAYS,
+  INSIDE,
+  OUTSIDE
+};
+
+constexpr BitmapRule BitmapRuleOf(bool enabled, int when)
+{
+  if (!enabled)
+    return BitmapRule::NEVER;
+  switch (when)
+  {
+    case 0:
+      return BitmapRule::ALWAYS;
+    case 1:
+      return BitmapRule::INSIDE;
+    case 2:
+      return BitmapRule::OUTSIDE;
+    default:
+      return BitmapRule::NEVER;
+  }
+}
+
 //! What a measured picture says of its bar at the bottom, in rows of the picture
 struct Measure
 {
@@ -154,6 +181,7 @@ struct Measure
   //! the edge of the picture was seen: the first row that is not black, or one of the two above it,
   //! is lit across (the picture is bright there, not a dark scene)
   bool edge = false;
+  bool fillsEdge = false; //!< a bright picture reaches across the very first row
 };
 
 /*!
@@ -193,6 +221,7 @@ inline Measure Analyse(
   while (a >= 0 && lit(a, litFrom) < WIDE_BANDS)
     --a;
   const int acrossRows = rows - 1 - a;
+  m.fillsEdge = acrossRows == 0;
   m.black = std::min(height, blackRows * rowsPerRow);
   m.across = std::min(height, acrossRows * rowsPerRow);
   // (the first row that is not black, or the two above it: an edge of the picture that a scaler softens
@@ -207,6 +236,7 @@ struct Bar
   int height = 0; //!< the rows of the picture
   int rows = 0; //!< the rows of the bar at the bottom: 0, none
   const char* how = nullptr; //!< how it was taken (a fixed text, for kodi.log)
+  bool fillsEdge = false; //!< distinguish measured full height from no measurement yet
   bool operator==(const Bar& o) const { return height == o.height && rows == o.rows; }
 };
 
@@ -251,12 +281,23 @@ public:
     if (m.height <= 0)
       return;
     Size(m.height);
+    // Remember positive evidence separately. Keep the existing decision through
+    // dark scenes, but a growing bar makes a previously full edge uncertain.
+    const bool filled = m.fillsEdge && m.across == 0 && m.black == 0;
+    if (m_bar.rows == 0)
+    {
+      if (filled)
+        m_bar.fillsEdge = true;
+      else if (m.edge && m.black >= MIN_BAR_SHARE * m.height)
+        m_bar.fillsEdge = false;
+    }
     // picture across the bar that was taken: the bar is what is left under it, at once
     if (m_bar.rows > 0 && m.across + TOLERANCE_ROWS < m_bar.rows)
     {
       m_grow = 0;
       m_l5Contradicted = m_l5;
       Take(m.across, HOW_SHRUNK);
+      m_bar.fillsEdge = filled;
       return;
     }
     // a level 5 area says how large the bar is: the measurement only takes it smaller (and decides
@@ -299,6 +340,7 @@ private:
     if (rows < MIN_BAR_SHARE * m_bar.height)
       rows = 0;
     m_bar.rows = rows;
+    m_bar.fillsEdge = false;
     m_bar.how = how;
   }
 

@@ -9614,3 +9614,43 @@ msgstr "PCM"
 msgctxt "#65808"
 msgid "DSD64 + PCM"
 msgstr "DSD64 + PCM"
+
+msgctxt "#65820"
+msgid "When to move bitmap subtitles"
+msgstr "பிட்மேப் வசனங்களை நகர்த்துவது"
+
+msgctxt "#65821"
+msgid "A group counts as outside if any part extends above or below the picture after zooming. If a position test is inconclusive, the group stays in place. Black bar settings still apply."
+msgstr "படத்தைப் பெரிதாக்கிய அல்லது சிறிதாக்கிய பிறகு துணைத்தலைப்புக் குழுவின் எந்தப் பகுதியாவது படத்தின் மேல் அல்லது கீழ் ஓரத்தைத் தாண்டினால், அந்தக் குழு படத்துக்கு வெளியே இருப்பதாகக் கருதப்படும். இடத்தைச் சரிபார்த்தும் முடிவு தெளிவாக இல்லாவிட்டால் குழு அதே இடத்தில் இருக்கும். கருப்புப் பட்டைகளுக்கான அமைப்புகள் தொடர்ந்து பொருந்தும்."
+
+msgctxt "#65822"
+msgid "Always"
+msgstr "எப்போதும்"
+
+msgctxt "#65823"
+msgid "Fully inside the picture"
+msgstr "முழுவதும் படத்துக்குள்"
+
+msgctxt "#65824"
+msgid "Partly or fully outside the picture"
+msgstr "சிறிதேனும் படத்துக்கு வெளியே"
+
+msgctxt "#65825"
+msgid "Bitmap subtitle placement"
+msgstr "பிட்மேப் துணைத்தலைப்புகளின் இடம்"
+
+msgctxt "#65826"
+msgid "Place subtitles just inside or outside the top or bottom edge of the picture. If the edge is unknown or there is too little room, use the normal position. Manual positioning and black bar settings take priority."
+msgstr "துணைத்தலைப்புகளைப் படத்தின் மேல் அல்லது கீழ் ஓரத்தை ஒட்டி உள்ளேயோ வெளியேயோ வைக்கவும். ஓரத்தைக் கண்டறிய முடியாவிட்டால் அல்லது போதிய இடம் இல்லாவிட்டால் வழக்கமான இடத்தைப் பயன்படுத்தவும். கைமுறையாகத் தேர்ந்தெடுத்த இடத்துக்கும் கருப்புப் பட்டைகளுக்கான அமைப்புகளுக்கும் முன்னுரிமை அளிக்கப்படும்."
+
+msgctxt "#65827"
+msgid "Normal position"
+msgstr "வழக்கமான இடம்"
+
+msgctxt "#65828"
+msgid "Just inside the picture"
+msgstr "படத்துக்குள் ஓரத்தை ஒட்டி"
+
+msgctxt "#65829"
+msgid "Just outside the picture"
+msgstr "படத்துக்கு வெளியே ஓரத்தை ஒட்டி"

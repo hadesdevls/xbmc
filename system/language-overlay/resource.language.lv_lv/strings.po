@@ -4538,3 +4538,43 @@ msgstr "PCM"
 msgctxt "#65808"
 msgid "DSD64 + PCM"
 msgstr "DSD64 + PCM"
+
+msgctxt "#65820"
+msgid "When to move bitmap subtitles"
+msgstr "Kad pārvietot bitkartes subtitrus"
+
+msgctxt "#65821"
+msgid "A group counts as outside if any part extends above or below the picture after zooming. If a position test is inconclusive, the group stays in place. Black bar settings still apply."
+msgstr "Ja pēc mēroga maiņas kaut daļa subtitru grupas sniedzas pāri attēla augšējai vai apakšējai malai, uzskata, ka grupa ir ārpus attēla. Ja, pārbaudot pozīciju, to nevar noteikt, grupa paliek vietā. Melno joslu iestatījumi joprojām ir spēkā."
+
+msgctxt "#65822"
+msgid "Always"
+msgstr "Vienmēr"
+
+msgctxt "#65823"
+msgid "Fully inside the picture"
+msgstr "Visa grupa attēlā"
+
+msgctxt "#65824"
+msgid "Partly or fully outside the picture"
+msgstr "Daļa vai visa grupa ārpus attēla"
+
+msgctxt "#65825"
+msgid "Bitmap subtitle placement"
+msgstr "Bitkartes subtitru novietojums"
+
+msgctxt "#65826"
+msgid "Place subtitles just inside or outside the top or bottom edge of the picture. If the edge is unknown or there is too little room, use the normal position. Manual positioning and black bar settings take priority."
+msgstr "Novietot subtitrus tieši pie attēla augšējās vai apakšējās malas, tās iekšpusē vai ārpusē. Ja malu nevar noteikt vai nepietiek vietas, izmanto parasto pozīciju. Priekšroka ir manuāli iestatītajai pozīcijai un melno joslu iestatījumiem."
+
+msgctxt "#65827"
+msgid "Normal position"
+msgstr "Parastā pozīcija"
+
+msgctxt "#65828"
+msgid "Just inside the picture"
+msgstr "Attēlā, tieši pie malas"
+
+msgctxt "#65829"
+msgid "Just outside the picture"
+msgstr "Ārpus attēla, tieši pie malas"

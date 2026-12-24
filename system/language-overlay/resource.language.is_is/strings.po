@@ -922,3 +922,43 @@ msgstr "PCM"
 msgctxt "#65808"
 msgid "DSD64 + PCM"
 msgstr "DSD64 + PCM"
+
+msgctxt "#65820"
+msgid "When to move bitmap subtitles"
+msgstr "Hvenær á að færa bitamyndaskjátexta"
+
+msgctxt "#65821"
+msgid "A group counts as outside if any part extends above or below the picture after zooming. If a position test is inconclusive, the group stays in place. Black bar settings still apply."
+msgstr "Ef einhver hluti skjátextahóps nær upp fyrir eða niður fyrir myndina eftir að aðdrætti er breytt telst hópurinn vera utan myndar. Ef athugun á staðsetningu gefur ekki ótvíræða niðurstöðu helst hópurinn á sínum stað. Stillingar fyrir svartar rendur gilda áfram."
+
+msgctxt "#65822"
+msgid "Always"
+msgstr "Alltaf"
+
+msgctxt "#65823"
+msgid "Fully inside the picture"
+msgstr "Að öllu leyti innan myndar"
+
+msgctxt "#65824"
+msgid "Partly or fully outside the picture"
+msgstr "Að hluta eða öllu leyti utan myndar"
+
+msgctxt "#65825"
+msgid "Bitmap subtitle placement"
+msgstr "Staðsetning bitamyndaskjátexta"
+
+msgctxt "#65826"
+msgid "Place subtitles just inside or outside the top or bottom edge of the picture. If the edge is unknown or there is too little room, use the normal position. Manual positioning and black bar settings take priority."
+msgstr "Settu skjátextann rétt innan eða utan við efri eða neðri brún myndarinnar. Ef ekki er hægt að finna brúnina eða plássið er of lítið er venjuleg staðsetning notuð. Handvirk staðsetning og stillingar fyrir svartar rendur hafa forgang."
+
+msgctxt "#65827"
+msgid "Normal position"
+msgstr "Venjuleg staðsetning"
+
+msgctxt "#65828"
+msgid "Just inside the picture"
+msgstr "Rétt innan við myndbrúnina"
+
+msgctxt "#65829"
+msgid "Just outside the picture"
+msgstr "Rétt utan við myndbrúnina"

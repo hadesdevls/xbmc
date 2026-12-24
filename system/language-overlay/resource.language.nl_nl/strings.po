@@ -1402,3 +1402,43 @@ msgstr "PCM"
 msgctxt "#65808"
 msgid "DSD64 + PCM"
 msgstr "DSD64 + PCM"
+
+msgctxt "#65820"
+msgid "When to move bitmap subtitles"
+msgstr "Wanneer bitmap-ondertitels verplaatsen"
+
+msgctxt "#65821"
+msgid "A group counts as outside if any part extends above or below the picture after zooming. If a position test is inconclusive, the group stays in place. Black bar settings still apply."
+msgstr "Als na het zoomen ook maar een deel van een groep ondertitels boven of onder het beeld uitsteekt, geldt de groep als buiten beeld. Als de positiecontrole geen uitsluitsel geeft, blijft de groep op zijn plaats. De instellingen voor zwarte balken blijven gelden."
+
+msgctxt "#65822"
+msgid "Always"
+msgstr "Altijd"
+
+msgctxt "#65823"
+msgid "Fully inside the picture"
+msgstr "Helemaal in beeld"
+
+msgctxt "#65824"
+msgid "Partly or fully outside the picture"
+msgstr "Deels of helemaal buiten beeld"
+
+msgctxt "#65825"
+msgid "Bitmap subtitle placement"
+msgstr "Plaatsing van bitmap-ondertitels"
+
+msgctxt "#65826"
+msgid "Place subtitles just inside or outside the top or bottom edge of the picture. If the edge is unknown or there is too little room, use the normal position. Manual positioning and black bar settings take priority."
+msgstr "Plaats de ondertitels net binnen of buiten de boven- of onderrand van het beeld. Gebruik de normale positie als de rand onbekend is of er te weinig ruimte is. Handmatige plaatsing en de instellingen voor zwarte balken hebben voorrang."
+
+msgctxt "#65827"
+msgid "Normal position"
+msgstr "Normale positie"
+
+msgctxt "#65828"
+msgid "Just inside the picture"
+msgstr "Net binnen de beeldrand"
+
+msgctxt "#65829"
+msgid "Just outside the picture"
+msgstr "Net buiten de beeldrand"

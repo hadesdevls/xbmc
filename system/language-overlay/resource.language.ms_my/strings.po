@@ -3162,3 +3162,43 @@ msgstr "PCM"
 msgctxt "#65808"
 msgid "DSD64 + PCM"
 msgstr "DSD64 + PCM"
+
+msgctxt "#65820"
+msgid "When to move bitmap subtitles"
+msgstr "Bila hendak mengalihkan sari kata bitmap"
+
+msgctxt "#65821"
+msgid "A group counts as outside if any part extends above or below the picture after zooming. If a position test is inconclusive, the group stays in place. Black bar settings still apply."
+msgstr "Jika mana-mana bahagian kumpulan sari kata melepasi tepi atas atau bawah gambar selepas zum, kumpulan itu dianggap di luar gambar. Jika semakan kedudukan tidak memberikan hasil yang jelas, kumpulan itu kekal di tempatnya. Tetapan palang hitam tetap digunakan."
+
+msgctxt "#65822"
+msgid "Always"
+msgstr "Sentiasa"
+
+msgctxt "#65823"
+msgid "Fully inside the picture"
+msgstr "Sepenuhnya dalam gambar"
+
+msgctxt "#65824"
+msgid "Partly or fully outside the picture"
+msgstr "Sebahagian atau sepenuhnya di luar gambar"
+
+msgctxt "#65825"
+msgid "Bitmap subtitle placement"
+msgstr "Penempatan sari kata bitmap"
+
+msgctxt "#65826"
+msgid "Place subtitles just inside or outside the top or bottom edge of the picture. If the edge is unknown or there is too little room, use the normal position. Manual positioning and black bar settings take priority."
+msgstr "Letakkan sari kata rapat dengan tepi atas atau bawah gambar, di sebelah dalam atau luar. Jika tepi tidak dapat dikenal pasti atau ruang tidak mencukupi, gunakan kedudukan biasa. Kedudukan yang ditetapkan secara manual dan tetapan palang hitam diutamakan."
+
+msgctxt "#65827"
+msgid "Normal position"
+msgstr "Kedudukan biasa"
+
+msgctxt "#65828"
+msgid "Just inside the picture"
+msgstr "Di dalam gambar, rapat ke tepi"
+
+msgctxt "#65829"
+msgid "Just outside the picture"
+msgstr "Di luar gambar, rapat ke tepi"

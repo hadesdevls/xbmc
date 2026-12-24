@@ -74,3 +74,43 @@ msgstr "PCM"
 msgctxt "#65808"
 msgid "DSD64 + PCM"
 msgstr "DSD64 + PCM"
+
+msgctxt "#65820"
+msgid "When to move bitmap subtitles"
+msgstr "Wann Bitmap-Untertitel verschieben"
+
+msgctxt "#65821"
+msgid "A group counts as outside if any part extends above or below the picture after zooming. If a position test is inconclusive, the group stays in place. Black bar settings still apply."
+msgstr "Ragt nach dem Zoomen auch nur ein Teil einer Untertitelgruppe über den oberen oder unteren Bildrand hinaus, gilt die Gruppe als „außerhalb“. Ist die Positionsprüfung nicht eindeutig, bleibt die Gruppe an ihrer Stelle. Die Einstellungen für schwarze Balken gelten weiterhin."
+
+msgctxt "#65822"
+msgid "Always"
+msgstr "Immer"
+
+msgctxt "#65823"
+msgid "Fully inside the picture"
+msgstr "Vollständig im Bild"
+
+msgctxt "#65824"
+msgid "Partly or fully outside the picture"
+msgstr "Teilweise oder ganz außerhalb des Bildes"
+
+msgctxt "#65825"
+msgid "Bitmap subtitle placement"
+msgstr "Position der Bitmap-Untertitel"
+
+msgctxt "#65826"
+msgid "Place subtitles just inside or outside the top or bottom edge of the picture. If the edge is unknown or there is too little room, use the normal position. Manual positioning and black bar settings take priority."
+msgstr "Untertitel direkt am oberen oder unteren Bildrand platzieren, entweder innen oder außen. Ist der Rand unbekannt oder zu wenig Platz vorhanden, wird die normale Position verwendet. Die manuell festgelegte Position und die Einstellungen für schwarze Balken haben Vorrang."
+
+msgctxt "#65827"
+msgid "Normal position"
+msgstr "Normale Position"
+
+msgctxt "#65828"
+msgid "Just inside the picture"
+msgstr "Knapp innerhalb des Bildes"
+
+msgctxt "#65829"
+msgid "Just outside the picture"
+msgstr "Knapp außerhalb des Bildes"

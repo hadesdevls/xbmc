@@ -232,6 +232,8 @@ namespace OVERLAY {
      *  e.renderedImages reflects the previous frame's state.
      */
     bool HasVisibleOverlay(int idx) const;
+    //! Read on the video thread as well as the render thread. No other state crosses here.
+    bool BitmapAreaWanted() const { return m_bitmapAreaWanted.load(std::memory_order_relaxed); }
     /*!
      * \brief Hades: the video is zoomed to its active area (ActiveAreaZoom.h), its bars beyond the
      *        screen: a bitmap subtitle that is a line of text is kept on the screen, moved no more
@@ -327,7 +329,7 @@ namespace OVERLAY {
     bool IsLineOfText() const;
 
     /*! \brief Move bitmap subtitles onto the line set by the position and margin settings */
-    void RepositionBitmapSubtitles(std::vector<SRenderItem>& items) const;
+    void RepositionBitmapSubtitles(std::vector<SRenderItem>& items, bool bars) const;
 
     /*!
      * \brief The horizontal shift the current eye's subtitles carry, in screen pixels.
@@ -356,6 +358,8 @@ namespace OVERLAY {
      * \brief Load and store settings locally
      */
     void LoadSettings();
+    void LoadBitmapOptions(const KODI::SUBTITLES::CSubtitlesSettings& settings,
+                           KODI::SUBTITLES::Align align);
 
     //! \brief The display values the overlays need
     struct SubtitleResolution
@@ -424,6 +428,7 @@ namespace OVERLAY {
     //! it to the player, which gives it back). Not for a renderer of its own text, such as the
     //! player's debug information (CDebugRenderer): its position is not the subtitles'.
     bool m_positionIsPlayers{true};
+    std::atomic<bool> m_bitmapAreaWanted{false};
     KODI::SUBTITLES::HorizontalAlign m_subtitleHorizontalAlign{
         KODI::SUBTITLES::HorizontalAlign::CENTER};
     KODI::SUBTITLES::Align m_subtitleAlign{KODI::SUBTITLES::Align::BOTTOM_OUTSIDE};
@@ -435,6 +440,8 @@ namespace OVERLAY {
     bool m_bitmapPosition{false};
     // Hades: bitmap subtitles are kept on the screen (SetBitmapsKeptInView())
     bool m_bitmapsInView{false};
+    int m_bitmapWhen{0}; // Condition on the original visible group (BARS::BitmapRuleOf)
+    int m_bitmapEdge{0}; // 0 normal, 1 just inside the picture, 2 just outside
     // Hades: SetContainerCrop()
     KODI::CONTAINER_CROP::Crop m_crop;
     // Hades: subtitles in the black bars (SetSubtitleBars()); the tallest group of lines of picture

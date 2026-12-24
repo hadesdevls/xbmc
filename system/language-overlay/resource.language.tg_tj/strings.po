@@ -9706,3 +9706,43 @@ msgstr "PCM"
 msgctxt "#65808"
 msgid "DSD64 + PCM"
 msgstr "DSD64 + PCM"
+
+msgctxt "#65820"
+msgid "When to move bitmap subtitles"
+msgstr "Кай зерунвонҳои тасвирӣ кӯчонида шаванд"
+
+msgctxt "#65821"
+msgid "A group counts as outside if any part extends above or below the picture after zooming. If a position test is inconclusive, the group stays in place. Black bar settings still apply."
+msgstr "Агар пас аз тағйири миқёс ҳатто як қисми гурӯҳи зерунвонҳо аз канори боло ё поёни тасвир берун барояд, гурӯҳ берун аз тасвир ҳисобида мешавад. Агар санҷиши мавқеъ натиҷаи аниқ надиҳад, гурӯҳ дар ҷояш мемонад. Танзимоти наворҳои сиёҳ ҳамоно амал мекунанд."
+
+msgctxt "#65822"
+msgid "Always"
+msgstr "Ҳамеша"
+
+msgctxt "#65823"
+msgid "Fully inside the picture"
+msgstr "Пурра дар дохили тасвир"
+
+msgctxt "#65824"
+msgid "Partly or fully outside the picture"
+msgstr "Қисман ё пурра берун аз тасвир"
+
+msgctxt "#65825"
+msgid "Bitmap subtitle placement"
+msgstr "Ҷойгиркунии зерунвонҳои тасвирӣ"
+
+msgctxt "#65826"
+msgid "Place subtitles just inside or outside the top or bottom edge of the picture. If the edge is unknown or there is too little room, use the normal position. Manual positioning and black bar settings take priority."
+msgstr "Зерунвонҳоро дар паҳлуи канори боло ё поёни тасвир, аз дарун ё берун ҷойгир кунед. Агар канор номаълум бошад ё ҷой кофӣ набошад, мавқеи муқаррарӣ истифода мешавад. Мавқеи дастӣ интихобшуда ва танзимоти наворҳои сиёҳ бартарӣ доранд."
+
+msgctxt "#65827"
+msgid "Normal position"
+msgstr "Мавқеи муқаррарӣ"
+
+msgctxt "#65828"
+msgid "Just inside the picture"
+msgstr "Дарун, дар шафати канори тасвир"
+
+msgctxt "#65829"
+msgid "Just outside the picture"
+msgstr "Берун, дар шафати канори тасвир"

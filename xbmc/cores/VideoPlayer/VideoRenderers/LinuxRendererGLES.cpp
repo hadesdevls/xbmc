@@ -797,15 +797,20 @@ void CLinuxRendererGLES::SubtitleBarsTick(int index)
   }
   // The analyzer shares the measurement, never the subtitle setting. Drop its request
   // on the next picture without waiting for the settings poll or interrupting other users.
-  bool measured = m_barsForPlayback;
+  bool measured = m_barsForPlayback || m_bitmapAreaWanted;
 #ifdef HAVE_DVBRIDGE
   measured = measured || HADES_SCOPES::IsActive();
 #endif
   if (measured != m_barsMeasured)
   {
     m_barsMeasured = measured;
-    m_subtitleBars.Reset();
-    m_subtitleBarsTop.Reset();
+    // SetPictureL5Bars has already started a fresh bitmap request and
+    // may have taken the first frame's metadata in this same pass.
+    if (!m_bitmapAreaWanted)
+    {
+      m_subtitleBars.Reset();
+      m_subtitleBarsTop.Reset();
+    }
     if (!measured)
       m_barsMeasure.Release();
   }

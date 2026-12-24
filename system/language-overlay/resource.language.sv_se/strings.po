@@ -82,3 +82,43 @@ msgstr "PCM"
 msgctxt "#65808"
 msgid "DSD64 + PCM"
 msgstr "DSD64 + PCM"
+
+msgctxt "#65820"
+msgid "When to move bitmap subtitles"
+msgstr "När ska bitmappsundertexter flyttas"
+
+msgctxt "#65821"
+msgid "A group counts as outside if any part extends above or below the picture after zooming. If a position test is inconclusive, the group stays in place. Black bar settings still apply."
+msgstr "Om någon del av en undertextgrupp hamnar ovanför eller nedanför bilden efter zoomning räknas gruppen som utanför bilden. Om kontrollen av positionen inte ger ett tydligt svar ligger gruppen kvar. Inställningarna för svarta fält gäller fortfarande."
+
+msgctxt "#65822"
+msgid "Always"
+msgstr "Alltid"
+
+msgctxt "#65823"
+msgid "Fully inside the picture"
+msgstr "Helt inom bilden"
+
+msgctxt "#65824"
+msgid "Partly or fully outside the picture"
+msgstr "Delvis eller helt utanför bilden"
+
+msgctxt "#65825"
+msgid "Bitmap subtitle placement"
+msgstr "Placering av bitmappsundertexter"
+
+msgctxt "#65826"
+msgid "Place subtitles just inside or outside the top or bottom edge of the picture. If the edge is unknown or there is too little room, use the normal position. Manual positioning and black bar settings take priority."
+msgstr "Placera undertexterna precis innanför eller utanför bildens övre eller nedre kant. Använd den vanliga positionen om kanten inte kan fastställas eller om det är ont om plats. Manuell placering och inställningarna för svarta fält har företräde."
+
+msgctxt "#65827"
+msgid "Normal position"
+msgstr "Vanlig position"
+
+msgctxt "#65828"
+msgid "Just inside the picture"
+msgstr "Precis innanför bildkanten"
+
+msgctxt "#65829"
+msgid "Just outside the picture"
+msgstr "Precis utanför bildkanten"

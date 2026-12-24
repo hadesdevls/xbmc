@@ -1654,3 +1654,43 @@ msgstr "PCM"
 msgctxt "#65808"
 msgid "DSD64 + PCM"
 msgstr "DSD64 + PCM"
+
+msgctxt "#65820"
+msgid "When to move bitmap subtitles"
+msgstr "Hvornår skal bitmap-undertekster flyttes"
+
+msgctxt "#65821"
+msgid "A group counts as outside if any part extends above or below the picture after zooming. If a position test is inconclusive, the group stays in place. Black bar settings still apply."
+msgstr "Hvis blot en del af en gruppe undertekster rager op over eller ned under billedet efter zoom, regnes gruppen for at være uden for billedet. Hvis kontrollen af placeringen ikke giver et klart svar, bliver gruppen stående. Indstillingerne for sorte bjælker gælder stadig."
+
+msgctxt "#65822"
+msgid "Always"
+msgstr "Altid"
+
+msgctxt "#65823"
+msgid "Fully inside the picture"
+msgstr "Helt inden for billedet"
+
+msgctxt "#65824"
+msgid "Partly or fully outside the picture"
+msgstr "Delvist eller helt uden for billedet"
+
+msgctxt "#65825"
+msgid "Bitmap subtitle placement"
+msgstr "Placering af bitmap-undertekster"
+
+msgctxt "#65826"
+msgid "Place subtitles just inside or outside the top or bottom edge of the picture. If the edge is unknown or there is too little room, use the normal position. Manual positioning and black bar settings take priority."
+msgstr "Placer underteksterne lige inden for eller uden for billedets øverste eller nederste kant. Brug den normale placering, hvis kanten er ukendt, eller der er for lidt plads. Manuel placering og indstillingerne for sorte bjælker har forrang."
+
+msgctxt "#65827"
+msgid "Normal position"
+msgstr "Normal placering"
+
+msgctxt "#65828"
+msgid "Just inside the picture"
+msgstr "Lige inden for billedkanten"
+
+msgctxt "#65829"
+msgid "Just outside the picture"
+msgstr "Lige uden for billedkanten"

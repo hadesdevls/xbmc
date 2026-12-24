@@ -17786,3 +17786,43 @@ msgstr "PCM"
 msgctxt "#65808"
 msgid "DSD64 + PCM"
 msgstr "DSD64 + PCM"
+
+msgctxt "#65820"
+msgid "When to move bitmap subtitles"
+msgstr "ബിറ്റ്മാപ്പ് സബ്ടൈറ്റിൽ നീക്കുന്നത്"
+
+msgctxt "#65821"
+msgid "A group counts as outside if any part extends above or below the picture after zooming. If a position test is inconclusive, the group stays in place. Black bar settings still apply."
+msgstr "സൂം ചെയ്ത ശേഷം സബ്ടൈറ്റിൽ കൂട്ടത്തിലെ ഏതെങ്കിലും ഭാഗം ചിത്രത്തിന്റെ മുകളിലോ താഴെയോ ഉള്ള അരികിന് പുറത്തേക്ക് നീണ്ടാൽ ആ കൂട്ടം ചിത്രത്തിന് പുറത്താണെന്ന് കണക്കാക്കും. സ്ഥാനം പരിശോധിച്ചിട്ടും ഉറപ്പില്ലെങ്കിൽ കൂട്ടം അതേ സ്ഥാനത്ത് തുടരും. കറുത്ത ബാറുകളുടെ ക്രമീകരണങ്ങൾ തുടർന്നും ബാധകമാണ്."
+
+msgctxt "#65822"
+msgid "Always"
+msgstr "എപ്പോഴും"
+
+msgctxt "#65823"
+msgid "Fully inside the picture"
+msgstr "പൂർണമായും ചിത്രത്തിനുള്ളിൽ"
+
+msgctxt "#65824"
+msgid "Partly or fully outside the picture"
+msgstr "അൽപമെങ്കിലും ചിത്രത്തിന് പുറത്ത്"
+
+msgctxt "#65825"
+msgid "Bitmap subtitle placement"
+msgstr "ബിറ്റ്മാപ്പ് സബ്ടൈറ്റിലുകളുടെ സ്ഥാനം"
+
+msgctxt "#65826"
+msgid "Place subtitles just inside or outside the top or bottom edge of the picture. If the edge is unknown or there is too little room, use the normal position. Manual positioning and black bar settings take priority."
+msgstr "ചിത്രത്തിന്റെ മുകളിലെയോ താഴത്തെയോ അരികിനോട് ചേർന്ന് അകത്തോ പുറത്തോ സബ്ടൈറ്റിലുകൾ വയ്ക്കുക. അരിക് കണ്ടെത്താനാകാതെ വന്നാലോ സ്ഥലം തികയാതെ വന്നാലോ സാധാരണ സ്ഥാനം ഉപയോഗിക്കും. കൈകൊണ്ട് നിശ്ചയിച്ച സ്ഥാനത്തിനും കറുത്ത ബാറുകളുടെ ക്രമീകരണങ്ങൾക്കും മുൻഗണന നൽകും."
+
+msgctxt "#65827"
+msgid "Normal position"
+msgstr "സാധാരണ സ്ഥാനം"
+
+msgctxt "#65828"
+msgid "Just inside the picture"
+msgstr "ചിത്രത്തിനുള്ളിൽ അരികിനോട് ചേർന്ന്"
+
+msgctxt "#65829"
+msgid "Just outside the picture"
+msgstr "ചിത്രത്തിന് പുറത്ത് അരികിനോട് ചേർന്ന്"

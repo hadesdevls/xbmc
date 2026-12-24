@@ -894,3 +894,43 @@ msgstr "PCM"
 msgctxt "#65808"
 msgid "DSD64 + PCM"
 msgstr "DSD64 + PCM"
+
+msgctxt "#65820"
+msgid "When to move bitmap subtitles"
+msgstr "Када померати преводе у слици"
+
+msgctxt "#65821"
+msgid "A group counts as outside if any part extends above or below the picture after zooming. If a position test is inconclusive, the group stays in place. Black bar settings still apply."
+msgstr "Ако после промене увећања макар део групе превода прелази горњу или доњу ивицу слике, сматра се да је група ван слике. Ако провера положаја не да јасан резултат, група остаје на месту. Подешавања црних трака и даље важе."
+
+msgctxt "#65822"
+msgid "Always"
+msgstr "Увек"
+
+msgctxt "#65823"
+msgid "Fully inside the picture"
+msgstr "У потпуности унутар слике"
+
+msgctxt "#65824"
+msgid "Partly or fully outside the picture"
+msgstr "Делимично или потпуно ван слике"
+
+msgctxt "#65825"
+msgid "Bitmap subtitle placement"
+msgstr "Положај превода у слици"
+
+msgctxt "#65826"
+msgid "Place subtitles just inside or outside the top or bottom edge of the picture. If the edge is unknown or there is too little room, use the normal position. Manual positioning and black bar settings take priority."
+msgstr "Постави преводе уз горњу или доњу ивицу слике, са унутрашње или спољашње стране. Ако се ивица не може одредити или нема довољно места, користи се уобичајени положај. Предност имају ручно подешен положај и подешавања црних трака."
+
+msgctxt "#65827"
+msgid "Normal position"
+msgstr "Уобичајени положај"
+
+msgctxt "#65828"
+msgid "Just inside the picture"
+msgstr "Унутар слике, уз саму ивицу"
+
+msgctxt "#65829"
+msgid "Just outside the picture"
+msgstr "Ван слике, уз саму ивицу"

@@ -10474,3 +10474,43 @@ msgstr "PCM"
 msgctxt "#65808"
 msgid "DSD64 + PCM"
 msgstr "DSD64 + PCM"
+
+msgctxt "#65820"
+msgid "When to move bitmap subtitles"
+msgstr "Kur të zhvendosen subtitrat bitmap"
+
+msgctxt "#65821"
+msgid "A group counts as outside if any part extends above or below the picture after zooming. If a position test is inconclusive, the group stays in place. Black bar settings still apply."
+msgstr "Nëse pas zmadhimit ose zvogëlimit qoftë edhe një pjesë e një grupi subtitrash kalon skajin e sipërm ose të poshtëm të figurës, grupi konsiderohet jashtë figurës. Nëse kontrolli i pozicionit nuk jep një rezultat të qartë, grupi mbetet në vend. Cilësimet e shiritave të zinj vazhdojnë të zbatohen."
+
+msgctxt "#65822"
+msgid "Always"
+msgstr "Gjithmonë"
+
+msgctxt "#65823"
+msgid "Fully inside the picture"
+msgstr "Tërësisht brenda figurës"
+
+msgctxt "#65824"
+msgid "Partly or fully outside the picture"
+msgstr "Pjesërisht ose tërësisht jashtë figurës"
+
+msgctxt "#65825"
+msgid "Bitmap subtitle placement"
+msgstr "Vendosja e subtitrave bitmap"
+
+msgctxt "#65826"
+msgid "Place subtitles just inside or outside the top or bottom edge of the picture. If the edge is unknown or there is too little room, use the normal position. Manual positioning and black bar settings take priority."
+msgstr "Vendosi subtitrat ngjitur me skajin e sipërm ose të poshtëm të figurës, nga brenda ose nga jashtë. Nëse skaji nuk mund të përcaktohet ose nuk ka hapësirë të mjaftueshme, përdor pozicionin e zakonshëm. Pozicioni i caktuar me dorë dhe cilësimet e shiritave të zinj kanë përparësi."
+
+msgctxt "#65827"
+msgid "Normal position"
+msgstr "Pozicioni i zakonshëm"
+
+msgctxt "#65828"
+msgid "Just inside the picture"
+msgstr "Brenda figurës, ngjitur me skajin"
+
+msgctxt "#65829"
+msgid "Just outside the picture"
+msgstr "Jashtë figurës, ngjitur me skajin"

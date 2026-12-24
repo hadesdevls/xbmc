@@ -37,6 +37,9 @@ CSubtitlesSettings::CSubtitlesSettings(const std::shared_ptr<CSettings>& setting
        CSettings::SETTING_SUBTITLES_SHADOWOPACITY,  CSettings::SETTING_SUBTITLES_SHADOWSIZE,
        CSettings::SETTING_SUBTITLES_MARGINVERTICAL, CSettings::SETTING_SUBTITLES_CHARSET,
        CSettings::SETTING_SUBTITLES_BITMAPZOOM,     CSettings::SETTING_SUBTITLES_BITMAPPOSITION,
+       CSettings::SETTING_SUBTITLES_HADESBITMAPWHEN,
+       CSettings::SETTING_SUBTITLES_HADESBITMAPEDGE,
+       CSettings::SETTING_SUBTITLES_HADESBARS,
        CSettings::SETTING_SUBTITLES_HADESBITMAPBRIGHTNESS,
        CSettings::SETTING_SUBTITLES_HADESBITMAPSATURATION,
        CSettings::SETTING_SUBTITLES_HADESBARSMARGIN,
@@ -191,6 +194,18 @@ int CSubtitlesSettings::GetBitmapZoomPerc() const
 bool CSubtitlesSettings::IsBitmapPositionEnabled() const
 {
   return m_settings->GetBool(CSettings::SETTING_SUBTITLES_BITMAPPOSITION);
+}
+
+int CSubtitlesSettings::GetBitmapWhen() const
+{
+  return m_settings->GetInt(CSettings::SETTING_SUBTITLES_HADESBITMAPWHEN);
+}
+
+int CSubtitlesSettings::GetBitmapEdge() const
+{
+  if (m_settings->GetInt(CSettings::SETTING_SUBTITLES_HADESBARS) != 0)
+    return 0;
+  return m_settings->GetInt(CSettings::SETTING_SUBTITLES_HADESBITMAPEDGE);
 }
 
 bool CSubtitlesSettings::IsKeepPositionEnabled() const

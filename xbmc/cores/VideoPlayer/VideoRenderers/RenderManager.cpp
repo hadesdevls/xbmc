@@ -1145,7 +1145,8 @@ void CRenderManager::Render(bool clear, DWORD flags, DWORD alpha, bool gui)
       // Hades: and the bar under its active area, for subtitles in the black bars
       m_pRenderer->SetPictureL5Bars(m_Queue[m_presentsource].l5Height,
                                     m_Queue[m_presentsource].l5Bottom,
-                                    m_Queue[m_presentsource].l5Top);
+                                    m_Queue[m_presentsource].l5Top,
+                                    m_overlays.BitmapAreaWanted());
       // Hades: and the shape of the picture presented, for the lens memory of a projector, while
       // that control wants it (network/ProjectorFeed.h): the frame as Kodi shows it and the bar
       // under its active picture (a renderer that does not measure bars says none)
@@ -1724,6 +1725,7 @@ void CRenderManager::ReadActiveArea(const VideoPicture& picture, SPresent& slot)
   const bool original = !picture.doviMeasured && !picture.doviFromHdr10Plus && picture.doviMetadata.Data();
   const bool bars = original &&
                     (PROJECTOR::BarsWanted() || HADES_SCOPES::IsActive() ||
+                     m_overlays.BitmapAreaWanted() ||
                      (settings &&
                       KODI::SUBTITLES::BARS::ModeOf(settings->GetInt(CSettings::SETTING_SUBTITLES_HADESBARS)) !=
                           KODI::SUBTITLES::BARS::Mode::POSITION));
@@ -1767,11 +1769,12 @@ void CRenderManager::SubtitleBarsToOverlays()
   // setting; nothing moves while the disc is in its menu (CDVDInputStreamBluray::IsInMenu()), whose
   // graphics are placed on the whole picture (asked only with the setting on)
   const bool on = m_pRenderer->SubtitleBarsOn();
+  const bool bitmap = m_overlays.BitmapAreaWanted();
   bool menu = false;
-  if (on)
+  if (on || bitmap)
   {
     const auto player = CServiceBroker::GetAppComponents().GetComponent<CApplicationPlayer>();
-    menu = player && player->IsInMenu();
+    menu = player ? player->IsInMenu() : bitmap;
   }
   m_overlays.SetSubtitleBars(on, m_pRenderer->SubtitleBars(), menu,
                              m_pRenderer->SubtitlesInPicture(), m_pRenderer->SubtitleBarsTop());

@@ -390,3 +390,43 @@ msgstr "PCM"
 msgctxt "#65808"
 msgid "DSD64 + PCM"
 msgstr "DSD64 + PCM"
+
+msgctxt "#65820"
+msgid "When to move bitmap subtitles"
+msgstr "Millal nihutada pildipõhiseid subtiitreid"
+
+msgctxt "#65821"
+msgid "A group counts as outside if any part extends above or below the picture after zooming. If a position test is inconclusive, the group stays in place. Black bar settings still apply."
+msgstr "Kui pärast suumimist ulatub kas või osa subtiitrite rühmast üle pildi üla- või alaserva, loetakse rühm pildist väljaspool olevaks. Kui asukoha kontroll ei anna selget tulemust, jääb rühm paigale. Mustade ribade sätted kehtivad endiselt."
+
+msgctxt "#65822"
+msgid "Always"
+msgstr "Alati"
+
+msgctxt "#65823"
+msgid "Fully inside the picture"
+msgstr "Täielikult pildi sees"
+
+msgctxt "#65824"
+msgid "Partly or fully outside the picture"
+msgstr "Osaliselt või täielikult väljaspool pilti"
+
+msgctxt "#65825"
+msgid "Bitmap subtitle placement"
+msgstr "Pildipõhiste subtiitrite paigutus"
+
+msgctxt "#65826"
+msgid "Place subtitles just inside or outside the top or bottom edge of the picture. If the edge is unknown or there is too little room, use the normal position. Manual positioning and black bar settings take priority."
+msgstr "Paiguta subtiitrid otse pildi üla- või alaserva kõrvale, kas pildi sisse või sellest väljapoole. Kui serva ei saa kindlaks teha või ruumi napib, kasuta tavalist asukohta. Käsitsi määratud asukoht ja mustade ribade sätted on ülimuslikud."
+
+msgctxt "#65827"
+msgid "Normal position"
+msgstr "Tavaline asukoht"
+
+msgctxt "#65828"
+msgid "Just inside the picture"
+msgstr "Pildi sees, kohe serva ääres"
+
+msgctxt "#65829"
+msgid "Just outside the picture"
+msgstr "Väljaspool pilti, kohe serva ääres"

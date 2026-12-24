@@ -210,6 +210,10 @@ public:
       \return True if bitmap subtitles must be repositioned, otherwise false */
   bool IsBitmapPositionEnabled() const;
 
+  //! Which original groups to reposition and which picture edge to use.
+  int GetBitmapWhen() const;
+  int GetBitmapEdge() const;
+
   /*! \brief Hades (2.0): whether a move of subtitles by the user is kept for the next videos and every
       display mode (subtitles.hadeskeepposition; VideoRenderers/SubtitleKeptPosition.h) */
   bool IsKeepPositionEnabled() const;

@@ -3062,3 +3062,43 @@ msgstr "PCM"
 msgctxt "#65808"
 msgid "DSD64 + PCM"
 msgstr "DSD64 + PCM"
+
+msgctxt "#65820"
+msgid "When to move bitmap subtitles"
+msgstr "Quando mover as legendas em imagem"
+
+msgctxt "#65821"
+msgid "A group counts as outside if any part extends above or below the picture after zooming. If a position test is inconclusive, the group stays in place. Black bar settings still apply."
+msgstr "Se, após o zoom, qualquer parte de um grupo de legendas ultrapassar o limite superior ou inferior da imagem, considera-se que o grupo está fora da imagem. Se a verificação da posição for inconclusiva, o grupo fica no mesmo lugar. As definições das barras pretas continuam a aplicar-se."
+
+msgctxt "#65822"
+msgid "Always"
+msgstr "Sempre"
+
+msgctxt "#65823"
+msgid "Fully inside the picture"
+msgstr "Totalmente dentro da imagem"
+
+msgctxt "#65824"
+msgid "Partly or fully outside the picture"
+msgstr "Em parte ou totalmente fora da imagem"
+
+msgctxt "#65825"
+msgid "Bitmap subtitle placement"
+msgstr "Posicionamento das legendas em imagem"
+
+msgctxt "#65826"
+msgid "Place subtitles just inside or outside the top or bottom edge of the picture. If the edge is unknown or there is too little room, use the normal position. Manual positioning and black bar settings take priority."
+msgstr "Coloque as legendas junto ao limite superior ou inferior da imagem, do lado de dentro ou de fora. Se não for possível determinar o limite ou não houver espaço suficiente, utilize a posição normal. A posição definida manualmente e as definições das barras pretas têm prioridade."
+
+msgctxt "#65827"
+msgid "Normal position"
+msgstr "Posição normal"
+
+msgctxt "#65828"
+msgid "Just inside the picture"
+msgstr "Dentro da imagem, junto ao limite"
+
+msgctxt "#65829"
+msgid "Just outside the picture"
+msgstr "Fora da imagem, junto ao limite"

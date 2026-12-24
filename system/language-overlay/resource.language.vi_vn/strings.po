@@ -4782,3 +4782,43 @@ msgstr "PCM"
 msgctxt "#65808"
 msgid "DSD64 + PCM"
 msgstr "DSD64 + PCM"
+
+msgctxt "#65820"
+msgid "When to move bitmap subtitles"
+msgstr "Khi nào di chuyển phụ đề ảnh"
+
+msgctxt "#65821"
+msgid "A group counts as outside if any part extends above or below the picture after zooming. If a position test is inconclusive, the group stays in place. Black bar settings still apply."
+msgstr "Sau khi thu phóng, nếu có bất kỳ phần nào của nhóm phụ đề vượt ra ngoài mép trên hoặc mép dưới của hình ảnh thì nhóm đó được xem là nằm ngoài hình ảnh. Nếu kiểm tra vị trí mà không xác định được, nhóm sẽ giữ nguyên vị trí. Các thiết lập về dải đen vẫn có hiệu lực."
+
+msgctxt "#65822"
+msgid "Always"
+msgstr "Luôn luôn"
+
+msgctxt "#65823"
+msgid "Fully inside the picture"
+msgstr "Nằm hoàn toàn trong hình ảnh"
+
+msgctxt "#65824"
+msgid "Partly or fully outside the picture"
+msgstr "Một phần hoặc toàn bộ nằm ngoài hình ảnh"
+
+msgctxt "#65825"
+msgid "Bitmap subtitle placement"
+msgstr "Vị trí phụ đề ảnh"
+
+msgctxt "#65826"
+msgid "Place subtitles just inside or outside the top or bottom edge of the picture. If the edge is unknown or there is too little room, use the normal position. Manual positioning and black bar settings take priority."
+msgstr "Đặt phụ đề sát mép trên hoặc mép dưới của hình ảnh, ở bên trong hoặc bên ngoài. Nếu không xác định được mép hoặc không đủ chỗ, hãy dùng vị trí thông thường. Vị trí đặt thủ công và các thiết lập về dải đen được ưu tiên."
+
+msgctxt "#65827"
+msgid "Normal position"
+msgstr "Vị trí thông thường"
+
+msgctxt "#65828"
+msgid "Just inside the picture"
+msgstr "Trong hình ảnh, sát mép"
+
+msgctxt "#65829"
+msgid "Just outside the picture"
+msgstr "Ngoài hình ảnh, sát mép"
