@@ -1569,10 +1569,19 @@ bool CWinSystemGbm::DVLowLatencyOn() const
                  settings->GetBool(CSettings::SETTING_VIDEOSCREEN_HADESDVLOWLATENCY)
              ? 1
              : 0;
+    // Hades: 2, also where the display takes Dolby Vision Standard (videoscreen.hadesdvllalways)
+    if (on && settings->GetSetting(CSettings::SETTING_VIDEOSCREEN_HADESDVLLALWAYS) &&
+        settings->GetBool(CSettings::SETTING_VIDEOSCREEN_HADESDVLLALWAYS))
+      on = 2;
     if (settings)
       m_dvLowLatencyOn = on;
   }
   return on > 0;
+}
+
+bool CWinSystemGbm::DVLowLatencyAlways() const
+{
+  return DVLowLatencyOn() && m_dvLowLatencyOn == 2;
 }
 
 bool CWinSystemGbm::DVHdmi14bOn() const
@@ -1603,8 +1612,20 @@ bool CWinSystemGbm::NativeDVHdmi14b() const
   return NativeDVSignal() == DV_DISPLAY::Signal::HDMI14B;
 }
 
+bool CWinSystemGbm::NativeDVLowLatencyOverStandard() const
+{
+  // Hades: Low-Latency also to a display that takes Dolby Vision Standard, where it offers Low-Latency
+  // too and that is asked (videoscreen.hadesdvllalways, off by default: the mapping is then that of
+  // Hades, not that of the display)
+  const auto info = DVDisplayInfo();
+  return info && info->SupportsStandardDolbyVision() && info->GetDolbyVideoBlock().valid &&
+         info->GetDolbyVideoBlock().lowLatency && DVLowLatencyAlways();
+}
+
 DV_DISPLAY::Signal CWinSystemGbm::NativeDVSignal() const
 {
+  if (NativeDVLowLatencyOverStandard())
+    return DV_DISPLAY::Signal::LOW_LATENCY;
   // (the settings are read only where the display makes them matter)
   return DV_DISPLAY::SignalOf(
       DVDisplayInfo().get(), [this] { return DVLowLatencyOn(); }, [this] { return DVHdmi14bOn(); });

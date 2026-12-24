@@ -592,8 +592,9 @@ std::string CGUIDialogSettingsBase::GetLocalizedString(uint32_t labelId) const
   // the image based subtitles (Player > Subtitles): the group, labels, help
   if (labelId >= 39220 && labelId <= 39226)
     return CGUIUtils::GetHadesString(labelId, 32280 + (labelId - 39220));
-  // the content mapping v4.0 (System > Display): label, help, values
-  if (labelId >= 40960 && labelId <= 40965)
+  // the content mapping v4.0, and Low-Latency where the TV takes Standard with its target set by hand
+  // (System > Display): labels, help, values
+  if (labelId >= 40960 && labelId <= 40973)
     return CGUIUtils::GetHadesString(labelId, 32250 + (labelId - 40960));
   // the help of the Monitor setting (System > Display), in place of Kodi's #40803
   if (labelId == 39853)

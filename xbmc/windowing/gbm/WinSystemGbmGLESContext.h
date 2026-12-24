@@ -444,6 +444,8 @@ private:
   //! measurement where that fits before the next vblank (DVPlusMeasure()); how many did, could not
   //! by then, or had no time to wait (no vblank to tell it)
   double m_dvPlusStartPts = DVD_NOPTS_VALUE;
+  //! Hades: the target of Low-Latency was set by hand (TakeDVLowLatencyMapping())
+  bool m_dvLowLatencyManual = false;
   unsigned int m_dvPlusStartsWaited = 0, m_dvPlusStartsLate = 0, m_dvPlusStartsNoTime = 0;
   //! Hades: first pictures of a scene that came while the output changed mode (DVPlusMeasure())
   unsigned int m_dvPlusStartsModeChange = 0;
