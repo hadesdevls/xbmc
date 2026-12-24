@@ -11,10 +11,12 @@
 #include "DRMUtils.h"
 #include "utils/log.h"
 
+#include <chrono>
 #include <cstdint>
 #include <deque>
 #include <map>
 #include <memory>
+#include <optional>
 
 namespace KODI
 {
@@ -46,10 +48,13 @@ private:
   bool DrmAtomicCommit(int fb_id, int flags, bool rendered, bool videoLayer,
                        bool strict = false);
   void FinishRequest(bool accepted);
+  void DisableOtherOutputs(int& flags);
 
   bool m_need_modeset{true};
   bool m_active = true;
   bool m_propertyFailure = false;
+  //! When to turn off the outputs Kodi does not use (a second monitor)
+  std::optional<std::chrono::steady_clock::time_point> m_otherOutputsOff;
 
   class CDRMAtomicRequest
   {
