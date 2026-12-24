@@ -9,10 +9,14 @@
 #include "cores/AudioEngine/Utils/AEPeqStore.h"
 
 #if defined(TARGET_LINUX)
+#include <atomic>
+#include <chrono>
 #include <filesystem>
 #include <fstream>
 #include <iterator>
 #include <string>
+#include <thread>
+#include <vector>
 
 #include <gtest/gtest.h>
 #include <stdlib.h>
@@ -160,6 +164,105 @@ TEST_F(TestAEPeqStore, AFailureLeavesTheLastFile)
   Put(fs::path(next) / "other", "x");
   EXPECT_FALSE(SaveChoice(file, Chosen("Preamp: -9 dB")));
   EXPECT_EQ(good, Bytes(file));
+}
+
+TEST_F(TestAEPeqStore, TheLastOneThatWasAskedForStays)
+{
+  std::atomic<int> saves{0};
+  CSaveNewest newest(
+      [&saves](const std::string& path, const Choice& choice)
+      {
+        ++saves;
+        return SaveChoice(path, choice);
+      });
+  EXPECT_TRUE(newest.Write(file));
+  EXPECT_EQ(0, saves);
+  // Two changes in a row, whose saves come afterwards, in any order.
+  newest.Want(file, Chosen("Preamp: -6 dB"));
+  newest.Want(file, Chosen("Preamp: -9 dB"));
+  EXPECT_TRUE(newest.Write(file));
+  EXPECT_TRUE(newest.Write(file));
+  EXPECT_EQ(1, saves);
+  EXPECT_EQ("Preamp: -9 dB", LoadChoice(file).choice.filters->text);
+  // The file of another user is another one.
+  const auto other = (folder / "other.txt").string();
+  newest.Want(other, Chosen("Preamp: -3 dB"));
+  newest.Want(file, Chosen("Preamp: -9 dB", false));
+  EXPECT_TRUE(newest.Write(other));
+  EXPECT_EQ("Preamp: -3 dB", LoadChoice(other).choice.filters->text);
+  EXPECT_TRUE(LoadChoice(file).choice.on);
+  EXPECT_TRUE(newest.Write(file));
+  EXPECT_FALSE(LoadChoice(file).choice.on);
+}
+
+TEST_F(TestAEPeqStore, OneThatComesWhileAnotherIsSavedIsSavedAfterIt)
+{
+  std::atomic<bool> writing{false}, go{false}, two{false};
+  std::atomic<int> inside{0};
+  CSaveNewest newest(
+      [&](const std::string& path, const Choice& choice)
+      {
+        two = two || ++inside > 1;
+        writing = true;
+        while (!go)
+          std::this_thread::yield();
+        const bool done = SaveChoice(path, choice);
+        --inside;
+        return done;
+      });
+  newest.Want(file, Chosen("Preamp: -6 dB"));
+  std::thread first([&] { EXPECT_TRUE(newest.Write(file)); });
+  while (!writing)
+    std::this_thread::yield();
+  newest.Want(file, Chosen("Preamp: -9 dB"));
+  std::atomic<int> started{0};
+  std::vector<std::thread> more;
+  for (int i = 0; i < 3; ++i)
+    more.emplace_back(
+        [&]
+        {
+          ++started;
+          EXPECT_TRUE(newest.Write(file));
+        });
+  while (started < 3)
+    std::this_thread::yield();
+  std::this_thread::sleep_for(std::chrono::milliseconds(50));
+  go = true;
+  first.join();
+  for (auto& thread : more)
+    thread.join();
+  EXPECT_FALSE(two);
+  EXPECT_EQ("Preamp: -9 dB", LoadChoice(file).choice.filters->text);
+}
+
+TEST_F(TestAEPeqStore, WhatWasNotSavedIsStillWanted)
+{
+  bool room = false;
+  CSaveNewest newest([&room](const std::string& path, const Choice& choice)
+                     { return room && SaveChoice(path, choice); });
+  newest.Want(file, Chosen("Preamp: -6 dB"));
+  EXPECT_FALSE(newest.Write(file));
+  room = true;
+  EXPECT_TRUE(newest.Write(file));
+  ASSERT_TRUE(LoadChoice(file).choice.filters);
+  EXPECT_EQ("Preamp: -6 dB", LoadChoice(file).choice.filters->text);
+}
+
+TEST_F(TestAEPeqStore, WhatEveryOutputHasToSayIsSavedAtOnce)
+{
+  CSaveNewest newest;
+  EXPECT_TRUE(newest.Write());
+  const auto tv = OwnFile(file, "0123456789abcdef");
+  newest.Want(file, Chosen("Preamp: -6 dB"));
+  newest.Want(tv, Chosen("Preamp: -9 dB"));
+  EXPECT_TRUE(newest.Write());
+  EXPECT_EQ("Preamp: -6 dB", LoadChoice(file).choice.filters->text);
+  EXPECT_EQ("Preamp: -9 dB", LoadChoice(tv).choice.filters->text);
+  // One that cannot be saved does not leave the others out, and is said.
+  newest.Want((folder / "away" / "other.txt").string(), Chosen("Preamp: -3 dB"));
+  newest.Want(tv, {});
+  EXPECT_FALSE(newest.Write());
+  EXPECT_FALSE(fs::exists(tv));
 }
 
 TEST_F(TestAEPeqStore, EachOutputHasItsFile)

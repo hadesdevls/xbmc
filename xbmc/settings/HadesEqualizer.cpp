@@ -35,7 +35,9 @@
 #include <algorithm>
 #include <atomic>
 #include <memory>
+#include <optional>
 #include <string>
+#include <utility>
 #include <vector>
 
 namespace AE::PEQ
@@ -97,6 +99,11 @@ std::string File(const std::string& whose)
   return file;
 #endif
 }
+
+#if defined(TARGET_LINUX)
+// The dialog waits for its save and the page of a phone does not: both are here.
+CSaveNewest g_saves;
+#endif
 
 struct Dialog
 {
@@ -191,8 +198,9 @@ struct Dialog
     const auto file = File(change.whose);
     auto done = std::make_shared<bool>(false);
 #if defined(TARGET_LINUX)
-    CGUIDialogBusy::WaitDetached([path = file, choice = change.choice, done](const std::atomic<bool>&)
-                                 { *done = SaveChoice(path, choice); },
+    g_saves.Want(file, change.choice);
+    CGUIDialogBusy::WaitDetached([path = file, done](const std::atomic<bool>&)
+                                 { *done = g_saves.Write(path); },
                                  100, false);
 #endif
     if (!*done)
@@ -320,6 +328,9 @@ void EnterProfile()
   if (!control)
     return;
   const auto session = control->Get().session;
+  // (what this user chose a moment before signing out may still be on its way)
+  if (!g_saves.Write())
+    CLog::Log(LOGWARNING, "PCM equalizer: the last change cannot be saved");
   const auto file = File({});
   auto saved = LoadChoice(file);
   std::vector<std::string> damaged;

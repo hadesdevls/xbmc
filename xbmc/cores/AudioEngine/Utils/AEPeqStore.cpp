@@ -135,6 +135,44 @@ bool SaveChoice(const std::string& file, const Choice& choice)
   return false;
 }
 
+void CSaveNewest::Want(const std::string& file, Choice choice)
+{
+  const std::lock_guard lock(m_lock);
+  m_wanted.insert_or_assign(file, Wanted{std::move(choice), ++m_turn});
+}
+
+bool CSaveNewest::Write(const std::string& file)
+{
+  const std::lock_guard one(m_writing);
+  std::unique_lock lock(m_lock);
+  const auto found = m_wanted.find(file);
+  if (found == m_wanted.end())
+    return true;
+  const Wanted wanted = found->second;
+  lock.unlock();
+  if (!m_save(file, wanted.choice))
+    return false;
+  lock.lock();
+  // (a newer one that came meanwhile is still to be saved)
+  if (const auto now = m_wanted.find(file); now != m_wanted.end() && now->second.turn == wanted.turn)
+    m_wanted.erase(now);
+  return true;
+}
+
+bool CSaveNewest::Write()
+{
+  std::vector<std::string> files;
+  {
+    const std::lock_guard lock(m_lock);
+    for (const auto& [file, wanted] : m_wanted)
+      files.push_back(file);
+  }
+  bool all = true;
+  for (const auto& file : files)
+    all = Write(file) && all;
+  return all;
+}
+
 std::string OwnFile(const std::string& file, const std::string& key)
 {
   return key.empty() ? file : file.substr(0, file.rfind('.')) + '-' + key + ".txt";
