@@ -36,6 +36,8 @@ struct dvbridge_dv_reading {
     /* Hades: blocks of the v4.0 part left out because that part cannot be carried in this stream
      * (dvbridge_dv::cm40_dropped) */
     unsigned cm40_dropped;
+    /* Hades: blocks of the default v4.0 part added to this frame (dvbridge_dv::cm40_default) */
+    unsigned cm40_added;
 };
 
 struct dvbridge_dv {
@@ -101,6 +103,17 @@ struct dvbridge_dv {
      * left out, and those of level 10, which only describe the targets of level 8 blocks. Kept from
      * one stream to the next (dvbridge_dv_restart()): it is the display's, not the stream's. */
     bool no_trims;
+    /* Hades: cm40_default, a frame whose RPU has no content mapping v4.0 part at all is sent with the one
+     * that dovi_tool adds as its "safe" default (add_cmv4_default_metadata, CmV40DmData::default_safe():
+     * level 3 with no offsets, level 9 DCI-P3 D65, level 11 cinema with a D65 white point and no
+     * reference mode, level 254 of CM v4.0.2; no level 8, no level 10). An expert switch for a test on a
+     * display of display management 4 (advancedsettings.xml, video/dvcm40default), off by default: it is
+     * no conversion of the v2.9 trims (level 8 has no public definition to convert them to), dovi_tool
+     * itself calls it unsafe, and what a display does with it is only seen on the display. Not for a
+     * display of display management 2 or 3 (cm29_only), nor where the v4.0 part is left out
+     * (cm40_dropped); a frame whose payload has no room for it goes out without it. Kept from one stream
+     * to the next (dvbridge_dv_restart()), as no_trims. */
+    bool cm40_default;
 };
 /* Hades: how long an edge of the active area sent stays taken out after the last frame that had
  * something drawn over the bars beyond it: 2 s of the video. The lines of subtitles in a bar, and an
@@ -309,10 +322,11 @@ static inline uint32_t dvbridge_dv_crc(const uint8_t *p, size_t n)
 static inline void dvbridge_dv_restart(struct dvbridge_dv *d)
 {
     const unsigned id = d->id;
-    const bool no_trims = d->no_trims;
+    const bool no_trims = d->no_trims, cm40_default = d->cm40_default;
     memset(d, 0, sizeof(*d));
     d->id = id;
     d->no_trims = no_trims;
+    d->cm40_default = cm40_default;
     d->restart = true;
 }
 /* Hades: the extension levels that the serializer knows. ETSI GS CCM 001 V1.1.1 defines 1, 2 and 5
@@ -445,7 +459,7 @@ static inline bool dvbridge_dv_metadata(struct dvbridge_dv *d, const AVDOVIMetad
             taken |= 1u << j;
     }
     d->reading.skipped = d->reading.skipped_level = 0;
-    d->reading.cm40_left_out = d->reading.cm40_dropped = 0;
+    d->reading.cm40_left_out = d->reading.cm40_dropped = d->reading.cm40_added = 0;
     d->size = 0;
     d->payload[d->size++] = 0;
     d->payload[d->size++] = repeat ? d->previous[1] : refresh ? 1 : c->scene_refresh_flag;
@@ -498,10 +512,11 @@ static inline bool dvbridge_dv_metadata(struct dvbridge_dv *d, const AVDOVIMetad
     bool v40_begun = false;
     const AVDOVIDmData *ordered[AV_DOVI_MAX_EXT_BLOCKS];
     unsigned order[AV_DOVI_MAX_EXT_BLOCKS];
+    bool rpu_v40 = false; /* (Hades: the RPU has a block of the v4.0 part, cm40_default) */
     for(int i=0;i<m->num_ext_blocks;i++) {
         const AVDOVIDmData *e=av_dovi_get_ext(m,i);
         unsigned rank=e->level;
-        if(e->level==3 || (e->level>=8 && e->level<=11) || e->level==254)rank+=256;
+        if(e->level==3 || (e->level>=8 && e->level<=11) || e->level==254){rank+=256;rpu_v40=true;}
         int j=i;
         while(j>0 && order[j-1]>rank) {ordered[j]=ordered[j-1];order[j]=order[j-1];j--;}
         ordered[j]=e;order[j]=rank;
@@ -629,6 +644,39 @@ static inline bool dvbridge_dv_metadata(struct dvbridge_dv *d, const AVDOVIMetad
     DV_REFUSE(l1 == 1, l1 ? "two level 1 blocks" : "no level 1 block");
     if (!area && !dvbridge_dv_made_area(d, taken, count_pos))
         return false; /* (d->refused says why) */
+    /* Hades: the default v4.0 part (cm40_default), after the v2.9 part as an RPU has it, converted for
+     * the tunnel as the blocks of an RPU are (dvbridge_cm4_wire() of their bytes in the RPU) */
+    if (d->cm40_default && !rpu_v40 && !d->cm29_only && !d->cm40_dropped) {
+        static const struct {
+            uint8_t level, length, raw[5];
+        } defaults[] = {
+            {3, 5, {0x80, 0x08, 0x00, 0x80, 0x00}}, /* offsets 2048, 2048, 2048: none */
+            {9, 1, {0}},                            /* source primaries: DCI-P3 D65 */
+            {11, 4, {1, 0, 0, 0}},                  /* cinema, white point D65, no reference mode */
+            {254, 2, {0, 2}},                       /* dm_mode 0, dm_version_index 2 */
+        };
+        const unsigned size0 = d->size, count0 = d->payload[count_pos];
+        bool fits = true;
+        for (unsigned k = 0; fits && k < sizeof(defaults) / sizeof(defaults[0]); k++) {
+            uint8_t wire[32];
+            const int n = dvbridge_cm4_wire(defaults[k].level, defaults[k].raw, defaults[k].length, wire);
+            fits = n >= 0 && d->size + 5 + (unsigned)n <= DVBRIDGE_DV_MAX_PAYLOAD &&
+                   d->payload[count_pos] + 1u <= AV_DOVI_MAX_EXT_BLOCKS;
+            if (fits) {
+                dvbridge_dv_u32(d, (uint32_t)n);
+                d->payload[d->size++] = defaults[k].level;
+                memcpy(d->payload + d->size, wire, (size_t)n);
+                d->size += (unsigned)n;
+                d->payload[count_pos]++;
+            }
+        }
+        if (fits) {
+            d->reading.cm40_added = sizeof(defaults) / sizeof(defaults[0]);
+        } else {
+            d->size = size0;
+            d->payload[count_pos] = count0;
+        }
+    }
     DV_REFUSE(d->size<=DVBRIDGE_DV_MAX_PAYLOAD && d->payload[count_pos]<=AV_DOVI_MAX_EXT_BLOCKS,
               "a payload over 512 bytes, or of more than 32 blocks");
     if (d->frames && (d->previous_size != d->size || memcmp(d->previous, d->payload, d->size))) {

@@ -43,6 +43,8 @@ struct dvbridge_render_notes {
     /* Hades: the content mapping v4.0 part of the metadata cannot be carried in this stream and is
      * left out from here on (reading: cm40_why, cm40_level, cm40_length) */
     bool cm40_dropped;
+    /* Hades: frames of this stream go out with the default v4.0 part (reading: cm40_added) */
+    bool cm40_added;
     bool bl_depth;      /* a frame refused: its base layer is not of the depth of its RPU */
     bool el_depth;      /* an enhancement layer not used: not of the depth of its RPU */
     /* Hades: the pixels drawn over a picture of profile 5 converted by the transport itself, as
@@ -411,6 +413,9 @@ void dvbridge_render_use_source_transport(struct dvbridge_renderer *renderer, bo
 /* Hades: whether the display is sent the trims of the metadata (dvbridge_set_trims()); true by
  * default */
 void dvbridge_render_send_trims(struct dvbridge_renderer *renderer, bool send);
+/* Hades: whether a frame whose RPU has no content mapping v4.0 part is sent with dovi_tool's default one
+ * (dvbridge_set_cm40_default()); false by default */
+void dvbridge_render_add_cm40_default(struct dvbridge_renderer *renderer, bool add);
 /* Whether the last picture prepared goes out in the source transport; *why, where it is asked
  * for and it does not: why (else NULL) */
 bool dvbridge_render_source(const struct dvbridge_renderer *renderer, const char **why);

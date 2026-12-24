@@ -447,6 +447,9 @@ private:
   //! Hades: the MMR of the composer with a table per axis, where advancedsettings.xml asks for it
   //! (dvmmrtable; with a renderer that has just been made)
   void UseMmrTableSetting();
+  //! Hades: the default content mapping v4.0 part for RPUs without one, where advancedsettings.xml asks
+  //! for it (dvcm40default; with a renderer of native output that has just been made)
+  void UseCm40DefaultSetting();
   //! Hades: which gamut mapping table the last mapping took, when that is new (once for a table
   //! and its format)
   void LogGamutTable();
