@@ -44,6 +44,7 @@
 
 #include <algorithm>
 #include <array>
+#include <iterator>
 #include <mutex>
 #include <set>
 #include <utility>
@@ -593,6 +594,7 @@ void CAddonMgr::SortByDependencies(VECADDONS& updates) const
   std::vector<std::shared_ptr<ADDON::IAddon>> sorted;
   while (!updates.empty())
   {
+    const size_t before = updates.size();
     for (auto it = updates.begin(); it != updates.end();)
     {
       const auto& addon = *it;
@@ -627,6 +629,13 @@ void CAddonMgr::SortByDependencies(VECADDONS& updates) const
       {
         ++it;
       }
+    }
+
+    // The rest need each other, there is no order that is right for all of them
+    if (updates.size() == before)
+    {
+      std::ranges::move(updates, std::back_inserter(sorted));
+      break;
     }
   }
   updates = sorted;
