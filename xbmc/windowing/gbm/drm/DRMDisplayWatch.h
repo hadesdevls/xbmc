@@ -98,9 +98,22 @@ public:
   //! Standard. Taken before the next look at the outputs (from any thread).
   void SetInUse(const DRMOutput& inUse);
 
+  /*!
+   * \brief Hades: Kodi is started again for a monitor that the settings name from now on
+   *        (CWinSystemGbm::ChangeScreen(): one of another graphics card), and the start that
+   *        follows asks whether to keep it (DRMMonitorConfirm.h). Noted down where it outlasts
+   *        Kodi and a start of the system (the user's data), before Kodi is started again.
+   * \param previous the value of the setting before the change, \param chosen the one it has now
+   * \return whether it was noted down: without it nothing would undo a monitor that shows nothing
+   */
+  static bool ArmMonitorConfirm(const std::string& previous, const std::string& chosen);
+
 private:
   void Process() override;
   void Watch();
+  //! Hades: what a start does with a monitor that was noted down (ArmMonitorConfirm()): asks
+  //! whether to keep it, or puts the setting back, and starts Kodi again where that is decided
+  void ConfirmMonitor();
   static int64_t Now();
   std::string Asked() const;
   //! Has the application thread do something, and looks for what it gave

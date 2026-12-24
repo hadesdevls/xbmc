@@ -25481,7 +25481,7 @@ msgstr ""
 #. Hades: help of setting "videoscreen.monitor"; translated in Estuary (#31724)
 #: system/settings/settings.xml
 msgctxt "#39853"
-msgid "The display that Hades shows itself on. Default chooses it as Hades does when it starts: an HDMI display that takes Dolby Vision first, then any HDMI display, then any other, and the computer's own screen last. A display on the same graphics card is used at once, and kept only if you say so. One on another graphics card is used when Hades starts again, which you can have it do there and then."
+msgid "The display that Hades shows itself on. Default chooses it as Hades does when it starts: an HDMI display that takes Dolby Vision first, then any HDMI display, then any other, and the computer's own screen last. A display on the same graphics card is used at once, and kept only if you say so. One on another graphics card is used when Hades starts again, which you can have it do there and then; that start asks whether to keep it."
 msgstr ""
 
 #. Hades: question when the monitor chosen in the settings is on another graphics card ("{0}" is the monitor); translated in Estuary (#31725)
@@ -25508,7 +25508,31 @@ msgctxt "#39857"
 msgid "The output is still finishing a change. Wait a moment and try again."
 msgstr ""
 
-#empty strings from id 39858 to 39869
+#. Hades: heading of the question, at the start that follows a restart for a monitor of another graphics card, whether to keep it; translated in Estuary (#31729)
+#: xbmc/windowing/gbm/drm/DRMDisplayWatch.cpp
+msgctxt "#39858"
+msgid "Keep this monitor?"
+msgstr ""
+
+#. Hades: text of that question ("{0}" is the monitor shown now, "{1}" the one Hades goes back to); translated in Estuary (#31730)
+#: xbmc/windowing/gbm/drm/DRMDisplayWatch.cpp
+msgctxt "#39859"
+msgid "Hades shows itself on {0} now. Keep it? Without a yes, it starts again on {1}."
+msgstr ""
+
+#. Hades: notification when the start that followed a restart for a monitor could not use it ("{0}" is that monitor, "{1}" the one the setting names again); translated in Estuary (#31731)
+#: xbmc/windowing/gbm/drm/DRMDisplayWatch.cpp
+msgctxt "#39860"
+msgid "Hades could not use {0} when it started: the Monitor setting names {1} again."
+msgstr ""
+
+#. Hades: text of that question where Hades goes back to choosing the display by itself ("{0}" is the monitor shown now); translated in Estuary (#31732)
+#: xbmc/windowing/gbm/drm/DRMDisplayWatch.cpp
+msgctxt "#39861"
+msgid "Hades shows itself on {0} now. Keep it? Without a yes, it starts again and chooses the display by itself."
+msgstr ""
+
+#empty strings from id 39862 to 39869
 
 #. Hades: label of setting "videoscreen.hadesdvlowlatency"; translated in Estuary (#31920)
 #: system/settings/settings.xml
