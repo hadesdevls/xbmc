@@ -10,6 +10,8 @@
  */
 #include "DVBridgeGLES.h"
 
+#include "DVBlackStep.h"
+
 #include "DVBridgeLayers.h"
 #include "DVBridgeShaders.h"
 #include "DVShaderCacheKey.h"
@@ -1113,6 +1115,39 @@ bool CDVBridgeGLES::Prepare(const Layer& base, const Layer* enhancement,
                                     : std::string());
         CLog::Log(LOGINFO, "DVBridge: the display is sent the metadata blocks of levels {}{}",
                   levels.empty() ? std::string("(none)") : levels, form);
+        // Hades: the black adjustment on, where it most likely cannot act on this video: why, once a
+        // video (DVBlackStep.h, issue #37)
+        bool l5Sent = false;
+        for (unsigned int i = 0; i < static_cast<unsigned int>(m_pendingDetail.sentCount) &&
+                                 i < static_cast<unsigned int>(PresentedDetail::MAX_BLOCKS);
+             ++i)
+          l5Sent = l5Sent || m_pendingDetail.sent[i] == 5;
+        namespace BLACK = KODI::DVBRIDGE::BLACK;
+        const unsigned int why = BLACK::WhyNotActing(reading.black_step, m_declaredPeakPq,
+                                                     m_pendingDetail.source[1], l5Sent);
+        if (why != BLACK::NONE)
+          CLog::Log(
+              LOGINFO, "DVBridge: the black adjustment ({:+d}) most likely does not act on this video: {}{}{}",
+              reading.black_step,
+              why & BLACK::MASTER_NOT_ABOVE
+                  ? StringUtils::Format(
+                        "it is mastered for {:.0f} cd/m2 (the peak of the mastering display of its metadata), "
+                        "and the TV declares a peak of {:.0f} cd/m2 for Dolby Vision; a TV that maps the picture "
+                        "itself maps, and applies the trims and the adjustment to, only a video mastered brighter "
+                        "than its own target, which may be even higher than it declares",
+                        dvbridge_trim_pq_to_nits(m_pendingDetail.source[1] / 4095.0),
+                        dvbridge_trim_pq_to_nits(m_declaredPeakPq / 4095.0))
+                  : std::string(),
+              (why & BLACK::MASTER_NOT_ABOVE) && (why & BLACK::NO_L5) ? "; and " : "",
+              why & BLACK::NO_L5
+                  ? std::string(m_l5Form == DVBRIDGE_L5_NONE
+                                    ? "no level 5 block is sent (the setting of the level 5 block leaves it out), "
+                                      "and some TVs apply the trim offset only with one (as reported for an LG C1 "
+                                      "and a MediaTek TV)"
+                                    : "no level 5 block is sent (the metadata of this video have none), and some "
+                                      "TVs apply the trim offset only with one (as reported for an LG C1 and a "
+                                      "MediaTek TV)")
+                  : std::string());
       }
       m_reportedFrame = true;
     }
@@ -2297,10 +2332,13 @@ void CDVBridgeGLES::UseMmrTableSetting()
 // Hades: and as the setting of the content mapping v4.0 asks (videoscreen.hadesdvcm40,
 // UseContentMapping()): as in the video (the default), that default part added, the same decided
 // once a stream where the master is brighter than the display, or the v2.9 part only.
-void CDVBridgeGLES::UseContentMapping(int mode, unsigned int displayPeakPq)
+void CDVBridgeGLES::UseContentMapping(int mode,
+                                      unsigned int displayPeakPq,
+                                      unsigned int declaredPeakPq)
 {
   m_cm40Mode = mode >= DVBRIDGE_CM40_AS_GIVEN && mode <= DVBRIDGE_CM40_AUTO_NO_TRIMS ? mode : 0;
   m_cm40PeakPq = displayPeakPq;
+  m_declaredPeakPq = declaredPeakPq;
   UseCm40DefaultSetting();
 }
 

@@ -450,8 +450,9 @@ public:
   //! Hades: the content mapping v4.0 setting (videoscreen.hadesdvcm40, DVBRIDGE_CM40_*), and the
   //! peak of the display as a 12-bit PQ level from its Dolby VSVDB (0 not known), from the next frame
   //! on; with <video><dvcm40default>true</dvcm40default></video> in advancedsettings.xml, as before,
-  //! the default v4.0 part is added whatever the setting says
-  void UseContentMapping(int mode, unsigned int displayPeakPq);
+  //! the default v4.0 part is added whatever the setting says. (Hades: declaredPeakPq, the peak that the
+  //! Dolby VSVDB declares, also where displayPeakPq is one set by hand: for kodi.log, DVBlackStep.h)
+  void UseContentMapping(int mode, unsigned int displayPeakPq, unsigned int declaredPeakPq = 0);
   //! Hades: a new video (DVBRIDGE::NewVideo(), any thread): the automatic choice of the content
   //! mapping v4.0 is made again for it, once (its decision lasts the video otherwise, also through
   //! the ends and starts of native output and a renderer made again)
@@ -815,6 +816,7 @@ private:
   unsigned int m_displayManagement = 0; //!< see UseDisplayManagement()
   int m_cm40Mode = 0; //!< see UseContentMapping(): as asked
   unsigned int m_cm40PeakPq = 0;
+  unsigned int m_declaredPeakPq = 0; //!< Hades: see UseContentMapping()
   int m_cm40Applied = -1; //!< ... and as given to the renderer (with the expert switch), for the log
   int m_refreshAllApplied = -1; //!< Hades: UseSceneRefreshSetting(), as given, for the log
   bool m_cm40Revoked = false; //!< the automatic choice was taken back in the stream of now (told once)
