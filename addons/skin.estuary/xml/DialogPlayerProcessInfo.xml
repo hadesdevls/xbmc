@@ -1121,8 +1121,8 @@
 						<param name="visible" value="!String.IsEmpty(Window(Home).Property(hades.video.bitrate))"/>
 						<param name="font" value="font10"/>
 						<param name="width" value="530"/>
-						<param name="namewidth" value="120"/>
-						<param name="valuewidth" value="410"/>
+						<param name="namewidth" value="150"/>
+						<param name="valuewidth" value="380"/>
 						<param name="height" value="32"/>
 					</include>
 					<include content="HadesPanelRow">
