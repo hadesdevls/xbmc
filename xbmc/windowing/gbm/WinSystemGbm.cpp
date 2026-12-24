@@ -385,13 +385,15 @@ void CWinSystemGbm::MakeResolutions(const RESOLUTION_INFO* desktop)
   RESOLUTION_INFO current = desktop ? *desktop : m_DRM->GetCurrentMode();
 
   auto resolutions = m_DRM->GetModes();
+  // Hades: the list is made here, whole, and replaces the one before in one step: other threads
+  // may read it while Kodi runs (CDisplaySettings::ReplaceCustomResolutions(), which applies the
+  // calibrations too). The desktop resolution is a copy of the last one that is the desktop mode.
+  std::optional<size_t> desktopAt;
   if (resolutions.empty())
   {
-    CDisplaySettings::GetInstance().ClearCustomResolutions();
-
     CServiceBroker::GetWinSystem()->GetGfxContext().ResetOverscan(current);
-    CDisplaySettings::GetInstance().AddResolutionInfo(current);
-    CDisplaySettings::GetInstance().GetResolutionInfo(RES_DESKTOP) = current;
+    resolutions.push_back(current);
+    desktopAt = 0;
 
     CLog::Log(LOGINFO, "Found resolution {}x{} with {}x{}{} @ {:f} Hz", current.iWidth,
               current.iHeight, current.iScreenWidth, current.iScreenHeight,
@@ -399,18 +401,16 @@ void CWinSystemGbm::MakeResolutions(const RESOLUTION_INFO* desktop)
   }
   else
   {
-    CDisplaySettings::GetInstance().ClearCustomResolutions();
-
-    for (auto& res : resolutions)
+    for (size_t i = 0; i < resolutions.size(); ++i)
     {
+      RESOLUTION_INFO& res = resolutions[i];
       CServiceBroker::GetWinSystem()->GetGfxContext().ResetOverscan(res);
-      CDisplaySettings::GetInstance().AddResolutionInfo(res);
 
       if (current.iScreenWidth == res.iScreenWidth && current.iScreenHeight == res.iScreenHeight &&
           current.iWidth == res.iWidth && current.iHeight == res.iHeight &&
           current.fRefreshRate == res.fRefreshRate && current.dwFlags == res.dwFlags)
       {
-        CDisplaySettings::GetInstance().GetResolutionInfo(RES_DESKTOP) = res;
+        desktopAt = i;
       }
 
       CLog::Log(LOGINFO, "Found resolution {}x{} with {}x{}{} @ {:f} Hz", res.iWidth, res.iHeight,
@@ -419,7 +419,7 @@ void CWinSystemGbm::MakeResolutions(const RESOLUTION_INFO* desktop)
     }
   }
 
-  CDisplaySettings::GetInstance().ApplyCalibrations();
+  CDisplaySettings::GetInstance().ReplaceCustomResolutions(resolutions, desktopAt);
 
   // Ensure that scrubbed calibrations are always saved, otherwise would depend on calibration GUI
   CDisplaySettings::GetInstance().UpdateCalibrations();
