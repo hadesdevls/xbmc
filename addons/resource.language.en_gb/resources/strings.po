@@ -27006,6 +27006,12 @@ msgctxt "#59999"
 msgid "The display takes only Dolby Vision Low-Latency: turn off the game settings of the TV input for native Dolby Vision (LG: Game Optimizer; if it is off already, turn it on and off again)."
 msgstr ""
 
+#. Hades (2.0): value of the upscaler setting for animation: ArtCNN C4F16; translated in Estuary (#60000)
+#: system/settings/settings.xml
+msgctxt "#60000"
+msgid "ArtCNN (animation)"
+msgstr ""
+
 #. Hades: label of setting "videoscreen.hadesdvnotrims" (group "Dolby Vision")
 #: system/settings/settings.xml
 msgctxt "#60920"
@@ -27856,7 +27862,7 @@ msgstr ""
 #. Hades: help of setting "videoplayer.hadesupscaleranime"; translated in Estuary (#54065)
 #: system/settings/settings.xml
 msgctxt "#62065"
-msgid "For experts. A separate choice for animation and anime, used when the genre of the video, from your library or from the add-on that plays it, says Animation or Anime. \"Same as the other two\" (the default) keeps the two choices above. Choose one here to use it for animation instead, for instance a stronger one for anime while other videos keep a lighter one or Kodi's scaling. Applies at once."
+msgid "For experts. A separate choice for animation and anime, used when the genre of the video, from your library or from the add-on that plays it, says Animation or Anime. \"Same as the other two\" (the default) keeps the two choices above. Choose one here to use it for animation instead, for instance a stronger one for anime while other videos keep a lighter one or Kodi's scaling. ArtCNN is offered here alone, as it is made for animation: measured, it leaves the least halo around hard lines of those that rebuild detail, and asks about as much of the graphics card as AiUpscale. Applies at once."
 msgstr ""
 
 #. Hades: value of the upscaler settings: off; translated in Estuary (#54066)
