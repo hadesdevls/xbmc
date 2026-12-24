@@ -3,6 +3,7 @@ set(SOURCES TestAEBackCentre.cpp
             TestAEChannelLayout.cpp
             TestAEPackIEC61937.cpp
             TestAEPcmChannels.cpp
+            TestAEPcmStore.cpp
             TestAEPeqControl.cpp
             TestAEPeqDesign.cpp
             TestAEPeqImport.cpp
@@ -13,6 +14,8 @@ set(SOURCES TestAEBackCentre.cpp
             TestAERoomFile.cpp
             TestAERoomProcessor.cpp
             TestAESoftClamp.cpp
+            TestAESpeakerTest.cpp
+            TestAESpeakers.cpp
             TestAEStreamParser.cpp
             TestDTSFirstFrame.cpp
             TestEAC3Burst.cpp

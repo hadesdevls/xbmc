@@ -24,6 +24,8 @@ set(SOURCES AEResampleFactory.cpp
             Utils/AERoomDesign.cpp
             Utils/AERoomFile.cpp
             Utils/AERoomProcessor.cpp
+            Utils/AESpeakerTest.cpp
+            Utils/AESpeakers.cpp
             Utils/AEStreamInfo.cpp
             Utils/AEUtil.cpp
             Utils/PackerMAT.cpp)
@@ -79,6 +81,8 @@ set(HEADERS AEResampleFactory.h
             Utils/AERoomDesign.h
             Utils/AERoomFile.h
             Utils/AERoomProcessor.h
+            Utils/AESpeakerTest.h
+            Utils/AESpeakers.h
             Utils/AEStreamData.h
             Utils/AEStreamInfo.h
             Utils/AEUtil.h
