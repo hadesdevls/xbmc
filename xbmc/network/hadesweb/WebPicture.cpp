@@ -560,7 +560,7 @@ Result Choose(int which)
 void Import(const Order& order, const CAnswer& answer)
 {
   const std::string before = Whole(LIST::All());
-  const std::string wrong = LIST::Import(std::string(order.file.begin(), order.file.end()));
+  const std::string wrong = LIST::Import(std::string(order.Text()));
   CVariant out(CVariant::VariantTypeObject);
   out["ok"] = wrong.empty();
   if (!wrong.empty())

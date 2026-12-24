@@ -224,7 +224,7 @@ void KeepTime()
 Result Keep(const Order& order)
 {
   CVariant in;
-  if (!CJSONVariantParser::Parse(std::string(order.file.begin(), order.file.end()), in))
+  if (!CJSONVariantParser::Parse(std::string(order.Text()), in))
     return Result::NOT_THAT;
   auto moment = FromJson(in);
   if (!moment)

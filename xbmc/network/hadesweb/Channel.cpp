@@ -414,23 +414,23 @@ void CChannel::Ordered(uint32_t exchange, View box, int64_t now)
     const auto at = static_cast<size_t>(order->number);
     if (at == 0)
       session->upload = Bytes(); // (and its memory)
-    if (at != session->upload.size() || at + order->file.size() > MOST_UPLOAD)
+    if (at != session->upload.size() || at + order->piece.size() > MOST_UPLOAD)
       return result(Result::NOT_THAT);
-    size_t kept = order->file.size();
+    size_t kept = order->piece.size();
     for (const auto& s : m_sessions)
       kept += s->upload.size();
     if (kept > MOST_KEPT)
       return result(Result::BUSY);
     session->uploadAt = now;
-    session->upload.insert(session->upload.end(), order->file.begin(), order->file.end());
+    session->upload.insert(session->upload.end(), order->piece.begin(), order->piece.end());
     return result(Result::DONE);
   }
   if (session->waiting >= MOST_WAITING)
     return result(Result::BUSY);
   if (const uint32_t most = FindRule(static_cast<uint8_t>(order->op))->takes)
   {
-    order->file = std::exchange(session->upload, {});
-    if (order->file.size() > most)
+    order->file = std::make_shared<const Bytes>(std::exchange(session->upload, {}));
+    if (order->file->size() > most)
       return result(Result::NOT_THAT);
   }
   order->level = phone->level;

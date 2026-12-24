@@ -446,12 +446,11 @@ void Add(const Order& order, const CAnswer& answer)
     curve = Transfer::PQ;
   else if (order.name != "file")
     return answer(Result::NOT_THAT);
-  if (order.file.empty())
+  if (order.File().empty())
     return answer(Result::NOTHING);
   const int range = Kodi()->GetInt(CSettings::SETTING_VIDEOSCREEN_HADESLUT3DRANGE);
-  const auto file = std::make_shared<const Bytes>(order.file);
   CServiceBroker::GetJobManager()->Submit(
-      [answer, file, range, curve, name = order.text]
+      [answer, file = order.file, range, curve, name = order.text]
       {
         const auto no = [&answer](const char* why, const std::string& detail = "")
         {

@@ -145,7 +145,7 @@ void Import(const Order& order, const CAnswer& answer)
   if (!state)
     return answer(Result::NOTHING);
   CServiceBroker::GetJobManager()->Submit(
-      [answer, what = order.name, place = order.text, text = std::string(order.file.begin(), order.file.end()), speakers = Of(state->output),
+      [answer, what = order.name, place = order.text, text = std::string(order.Text()), speakers = Of(state->output),
        rate = state->output ? state->output->sampleRate : RATE]
       {
         auto read = AE::PEQ::Import(text);

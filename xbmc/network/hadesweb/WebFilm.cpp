@@ -226,9 +226,9 @@ void TakeSubtitle(int which, const CAnswer& answer)
 }
 
 //! Whether it is what its name says: a file of subtitles is text, and has one of these in it
-bool IsSubtitle(const std::string& kind, const Bytes& file)
+bool IsSubtitle(const std::string& kind, std::string_view text)
 {
-  const std::string_view text(reinterpret_cast<const char*>(file.data()), std::min<size_t>(file.size(), 65536));
+  text = text.substr(0, 65536);
   const bool wide = text.starts_with("\xFF\xFE") || text.starts_with("\xFE\xFF"); // UTF-16
   if (wide)
     return true;
@@ -245,7 +245,8 @@ void AddSubtitle(const Order& order, const CAnswer& answer)
 {
   if (order.name != "srt" && order.name != "ass" && order.name != "ssa" && order.name != "vtt")
     return answer(Result::NOT_THAT);
-  if (order.file.empty() || !IsSubtitle(order.name, order.file))
+  const std::string_view text = order.Text();
+  if (text.empty() || !IsSubtitle(order.name, text))
     return answer(Result::NOT_THAT);
   if (!Player()->HasVideo())
     return answer(Result::NOTHING);
@@ -265,7 +266,7 @@ void AddSubtitle(const Order& order, const CAnswer& answer)
   const int fd = open(path.c_str(), O_WRONLY | O_CREAT | O_EXCL | O_CLOEXEC | O_NOFOLLOW, 0600);
   if (fd < 0)
     return answer(Result::NOTHING);
-  const bool good = write(fd, order.file.data(), order.file.size()) == static_cast<ssize_t>(order.file.size());
+  const bool good = write(fd, text.data(), text.size()) == static_cast<ssize_t>(text.size());
   close(fd);
   if (good)
     Player()->AddSubtitle(path);

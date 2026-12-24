@@ -13,6 +13,7 @@
 #include <algorithm>
 #include <array>
 #include <cstdint>
+#include <memory>
 #include <optional>
 #include <string>
 #include <string_view>
@@ -373,11 +374,16 @@ struct Order
   int32_t number{0};
   std::string text;
   std::string name; //!< Arg::NAMED
-  Bytes file; //!< a piece (Arg::PIECE), or what was uploaded, where the order takes it (Rule::takes)
+  Bytes piece; //!< Arg::PIECE
+  std::shared_ptr<const Bytes> file; //!< what was uploaded, where the order takes it (Rule::takes): a large one is never copied
   // whose it is, that CChannel fills in
   Level level{Level::GUEST};
   std::array<uint8_t, 16> from{};
   std::string by; //!< the name of the phone
+
+  View File() const { return file ? View(*file) : View(); }
+  //! ... of a file that is text
+  std::string_view Text() const { return {reinterpret_cast<const char*>(File().data()), File().size()}; }
 };
 
 //! The names that Kodi gives to its settings and what else a phone may name: nothing else is one
@@ -442,7 +448,7 @@ inline std::optional<Order> ParseOrder(View message)
       order.number = Number(rest);
       if (order.number < 0 || order.number >= static_cast<int32_t>(MOST_UPLOAD))
         return std::nullopt;
-      order.file.assign(rest.begin() + 4, rest.end());
+      order.piece.assign(rest.begin() + 4, rest.end());
       break;
   }
   return order;
