@@ -37,4 +37,6 @@ public:
 
 protected:
   bool LoadXML(const std::string& strPath, const std::string& strLowerPath) override;
+  //! its temperatures read ahead (CGUIDialogPlayerProcessInfo::ReadTemperaturesAhead())
+  void OnWindowLoaded() override;
 };
