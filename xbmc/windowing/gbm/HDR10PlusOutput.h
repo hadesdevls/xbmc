@@ -117,8 +117,14 @@ public:
   {
     const bool on = output.pq && output.display && output.driver && !m_refused;
     if (on && payload && VersionFits(*payload, output.receiverVersion))
-      return m_queued == payload || !(output.alone || output.withMode) ? Step::NOTHING : Step::SEND;
-    return m_queued ? Step::CLEAR : Step::NOTHING;
+    {
+      if (m_queued == payload && !m_retry)
+        return Step::NOTHING;
+      if (output.alone || output.withMode)
+        return Step::SEND;
+    }
+    // A different picture cannot use the previous packet while a mode change holds its own.
+    return m_queued || m_retry ? Step::CLEAR : Step::NOTHING;
   }
 
   /*!
@@ -137,6 +143,7 @@ public:
   //! value was queued for HDR10PLUS_VSIF (a blob id, 0 for none), for payload (nothing for none)
   void Queued(uint64_t value, const std::optional<Payload>& payload)
   {
+    m_retry = false;
     m_queued = payload;
     m_recent[m_next] = value;
     m_recentPayloads[m_next] = payload;
@@ -167,7 +174,21 @@ public:
   //! commit makes the driver taken as refusing HDR10+ (once).
   bool Committed(std::optional<uint64_t> kernel)
   {
-    if (!m_pending || m_refused)
+    if (!m_pending)
+      return false;
+    // A recent id proves that the driver can take a packet, not that it took this one.
+    // Resend only after a commit, including a clear that did not reach the connector.
+    m_retry = !kernel || *kernel != m_recent[(m_next + m_recent.size() - 1) % m_recent.size()];
+    if (!m_queued)
+    {
+      // A clear that failed says nothing about support for the next video's packets.
+      // Try it on an existing flip, even when only the menus are drawn after a stop.
+      m_pending = false;
+      if (!m_retry)
+        m_unseen = 0;
+      return false;
+    }
+    if (m_refused)
       return false;
     for (uint64_t value : m_recent)
     {
@@ -201,6 +222,7 @@ public:
   //! another try
   void NewVideo()
   {
+    m_retry = false;
     m_queued.reset();
     m_recent.fill(UINT64_MAX);
     m_recentPayloads.fill(std::nullopt);
@@ -269,6 +291,8 @@ public:
     return drm.AddProperty(&connector, PROPERTY, 0);
   }
   bool Active() const { return m_queued.has_value(); }
+  bool NeedsClear() const { return !m_queued && m_retry; }
+  void ClearFailed() { m_retry = true; }
 
 private:
   std::optional<Payload> m_queued;
@@ -276,6 +300,7 @@ private:
   std::array<std::optional<Payload>, 4> m_recentPayloads{}; //!< Hades: the payload of each (Sent())
   std::size_t m_next = 0;
   bool m_pending = false;
+  bool m_retry = false;
   unsigned int m_unseen = 0;
   bool m_refused = false;
   int m_testError = 0;

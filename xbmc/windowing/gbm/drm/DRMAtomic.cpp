@@ -446,6 +446,17 @@ bool CDRMAtomic::DrmAtomicCommit(int fb_id, int flags, bool rendered, bool video
   }
   else
     m_dvFrameIoctls.untested++;
+  // Test the same picture and dynamic packet with the previous content light levels
+  // before blaming HDR10+. Some drivers require a modeset even for those two values.
+  if (ret < 0 && !strict && m_connector && !m_soft.empty())
+    for (const auto& soft : m_soft)
+      if (soft.name == "HDR_OUTPUT_METADATA" && soft.object == m_connector &&
+          m_req->Value(m_connector, soft.name.c_str()) == soft.value &&
+          m_req->AddProperty(m_connector, soft.name.c_str(), soft.instead))
+      {
+        ret = drmModeAtomicCommit(m_fd, m_req->Get(), flags | DRM_MODE_ATOMIC_TEST_ONLY, nullptr);
+        break;
+      }
   // Hades: an HDR10+ InfoFrame that the driver refuses takes nothing else of the request with it:
   // the request is tested again without it (CHDR10PlusOutput::Without())
   // (and HDMI VRR left off for it, CHdmiVrrOff: both go, so that the request is what it would be

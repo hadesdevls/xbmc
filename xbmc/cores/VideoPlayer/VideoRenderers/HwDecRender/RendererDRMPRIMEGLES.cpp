@@ -289,7 +289,7 @@ void CRendererDRMPRIMEGLES::AddVideoPicture(const VideoPicture& picture, int ind
   }
   buf.videoBuffer = picture.videoBuffer;
   buf.videoBuffer->Acquire();
-  buf.hdr10PlusVsif = picture.hdr10PlusVsif;
+  buf.hdrFrame = {KODI::WINDOWING::HDRLight::Of(picture), picture.hdr10PlusVsif};
 
   // CDVDVideoCodecDRMPRIME fills its buffers at decode; CVideoBufferDMA arrives unfilled
   auto* drmBuffer = dynamic_cast<CVideoBufferDRMPRIME*>(picture.videoBuffer);
@@ -407,13 +407,9 @@ void CRendererDRMPRIMEGLES::DrawBlackBars()
 void CRendererDRMPRIMEGLES::RenderUpdate(
     int index, int index2, bool clear, unsigned int flags, unsigned int alpha)
 {
-  if (!m_configured)
+  if (!m_configured || index < 0 || index >= NUM_BUFFERS)
     return;
 
-  // Hades: the HDR10+ metadata of this picture goes out with this frame where HDR passes through
-  CServiceBroker::GetWinSystem()->SetHDR10Plus(m_passthroughHDR && index >= 0 && index < NUM_BUFFERS
-                                                   ? m_buffers[index].hdr10PlusVsif
-                                                   : std::nullopt);
 #ifdef HAVE_DVBRIDGE
   // Hades: the 3D LUT of the display (windowing/gbm/DisplayLut.h) is applied by Kodi's own video shaders, which do
   // not draw the pictures of the DRM PRIME decoder: none is applied here, and the window system says so (and offers
@@ -451,7 +447,11 @@ void CRendererDRMPRIMEGLES::RenderUpdate(
     glDisable(GL_BLEND);
   }
 
-  Render(flags, index);
+  const bool drawn = Render(flags, index);
+  if (drawn && m_passthroughHDR)
+    CServiceBroker::GetWinSystem()->SetHDRFrame(m_buffers[index].hdrFrame);
+  else if (drawn || clear)
+    CServiceBroker::GetWinSystem()->SetHDR10Plus(std::nullopt);
 
   VerifyGLState();
   glEnable(GL_BLEND);
@@ -467,18 +467,18 @@ bool CRendererDRMPRIMEGLES::ConfigChanged(const VideoPicture& picture)
   return fourcc != m_sourceFourcc && CDRMPRIMETextureYUV::SupportsFormat(fourcc);
 }
 
-void CRendererDRMPRIMEGLES::Render(unsigned int flags, int index)
+bool CRendererDRMPRIMEGLES::Render(unsigned int flags, int index)
 {
   BUFFER& buf = m_buffers[index];
 
   CVideoBufferDRMPRIME* buffer = dynamic_cast<CVideoBufferDRMPRIME*>(buf.videoBuffer);
   if (!buffer || !buffer->IsValid())
-    return;
+    return false;
 
   CRenderSystemGLES* renderSystem =
       dynamic_cast<CRenderSystemGLES*>(CServiceBroker::GetRenderSystem());
   if (!renderSystem)
-    return;
+    return false;
 
   // Per-frame path selection. m_yuvShader is only alive if the source
   // fourcc was importable; UseLimitedColor() is checked every frame so
@@ -586,18 +586,19 @@ void CRendererDRMPRIMEGLES::Render(unsigned int flags, int index)
 
     buf.fence->DestroyFence();
     buf.fence->CreateFence();
-    return;
+    return true;
   }
 
   // Full-range OES path (unchanged).
   CDRMPRIMETexture* texture = m_texturePool.GetOES(buffer);
   if (!texture)
-    return;
+    return false;
 
   DrawTexture(*renderSystem, texture->GetTexture(), m_rotatedDestCoords);
 
   buf.fence->DestroyFence();
   buf.fence->CreateFence();
+  return true;
 }
 
 void CRendererDRMPRIMEGLES::DrawTexture(CRenderSystemGLES& renderSystem,

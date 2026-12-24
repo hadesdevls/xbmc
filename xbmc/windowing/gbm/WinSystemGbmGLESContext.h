@@ -396,6 +396,7 @@ public:
    * \param showsBase Hades: where this picture cannot be reconstructed, the caller shows its base
    *        layer (DVBRIDGE::ConversionShowsBase()); then the last one reconstructed stands in for
    *        it only in the same run of the stream (DVBRIDGE::ConversionRepeats())
+   * \param timed the picture has a timestamp of its own for HDR10+ measurements
    * \return 1: this picture; 0: it could not be reconstructed, and the one before it is in its
    *         place; -1: nothing was drawn; Hades: DVBRIDGE::CONVERSION_NOT_ASKED (-2): nothing was to
    *         be drawn into the window (a capture's framebuffer, no part of the picture in the window)
@@ -408,7 +409,8 @@ public:
                          unsigned int serial,
                          bool layerNotDecoded = false,
                          uintptr_t epoch = 0,
-                         bool showsBase = false);
+                         bool showsBase = false,
+                         bool timed = false);
   /*!
    * \brief Hades: map a picture that is not reconstructed (HDR10, HLG) to SDR and draw it in the
    *        window (render thread, with the window as the framebuffer in use), with the mapping
@@ -563,7 +565,7 @@ public:
   /*!
    * \brief Hades: Dolby Vision sent as HDR10+ (videoscreen.hadesdvashdr10plus, dvbridge_dvplus.h):
    *        the HDR10+ InfoFrame that goes out with the frame of a picture rebuilt for output as
-   *        HDR10, decided before the picture is drawn (render thread)
+   *        HDR10, decided after the copy and before its measurement (render thread)
    *
    * The samples of each picture are taken on the GPU once it is drawn (RenderDVConversion()) and
    * read back without waiting; the metadata of a frame are those of the pictures of its scene
@@ -1449,6 +1451,8 @@ private:
   //! ... the provisional metadata sent with it, kept until the first measurement
   //! (CDVPlusModeStart::KeepProvisional()), and the pictures sent with them since
   std::optional<std::array<uint8_t, 27>> m_dvPlusProvisional;
+  //! Packet of the last reconstruction, before the overlay bit. A fallback can copy that picture again.
+  std::optional<std::array<uint8_t, 27>> m_dvPlusCopied;
   unsigned int m_dvPlusProvisionalFrames = 0;
   //! Hades: the mapping of Dolby Vision Low-Latency (TakeDVLowLatencyMapping()), and whether one was
   //! taken yet; render thread

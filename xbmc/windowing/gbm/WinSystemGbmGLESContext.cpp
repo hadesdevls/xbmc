@@ -6029,8 +6029,8 @@ void CWinSystemGbmGLESContext::EndDVConversion()
 // Hades: Dolby Vision sent as HDR10+ (videoscreen.hadesdvashdr10plus, dvbridge_dvplus.h). A picture
 // rebuilt for output as HDR10 goes out with HDR10+ dynamic metadata measured from it: its samples
 // are taken on the GPU once it is drawn (DVPlusMeasure(), from RenderDVConversion()) and read back
-// without waiting, a frame or more later; the metadata of a frame are decided before its picture is
-// drawn (DVConversionHDR10Plus(), from the renderer), per scene of the stream's Dolby Vision
+// without waiting, a frame or more later. The metadata are decided when the picture has been
+// copied successfully (DVConversionHDR10Plus()), per scene of the stream's Dolby Vision
 // metadata, from the pictures of its scene measured by then. Off where the display does not declare
 // HDR10+ or its driver cannot send it, and where the picture is mapped to the display: the metadata
 // describe the picture as it was mastered, which the display maps.
@@ -6070,6 +6070,7 @@ void CWinSystemGbmGLESContext::DVPlusEnd()
               c.measured, c.dropped);
   }
   m_dvPlus.reset();
+  m_dvPlusCopied.reset();
   if (m_dvPlusGl)
     dvbridge_dvplus_gl_reset(m_dvPlusGl.get());
   m_dvPlusOn = -1;
@@ -6462,6 +6463,7 @@ void CWinSystemGbmGLESContext::DVPlusMeasure(const CDVBridgeGLES::Layer& layer,
   {
     ++m_dvPlusStartsWaited;
     ++(timedBy == CDVPlusClock::Source::VBLANK ? m_dvPlusStartsByVBlank : m_dvPlusStartsByFlip);
+    m_dvPlusCopied = payload;
     SetHDR10Plus(payload);
   }
 }
@@ -6531,6 +6533,7 @@ bool CWinSystemGbmGLESContext::DVPlusModeStart(const CDVBridgeGLES::Layer& layer
                 "picture waited for its own measurement ({:.1f} ms) and goes out with it in the "
                 "commit of the mode",
                 driver, mode->hdisplay, mode->vdisplay, refresh, why, waitedMs);
+      m_dvPlusCopied = measured;
       SetHDR10Plus(measured);
       break;
     case CDVPlusModeStart::Outcome::PROVISIONAL:
@@ -6543,6 +6546,7 @@ bool CWinSystemGbmGLESContext::DVPlusModeStart(const CDVBridgeGLES::Layer& layer
                 stats.average / 10.0, stats.percentiles[8] / 10.0);
       m_dvPlusProvisional = provisional;
       m_dvPlusProvisionalFrames = 0;
+      m_dvPlusCopied = provisional;
       SetHDR10Plus(provisional);
       break;
     case CDVPlusModeStart::Outcome::NONE:
@@ -6566,7 +6570,8 @@ int CWinSystemGbmGLESContext::RenderDVConversion(const CDVBridgeGLES::Layer& lay
                                                  unsigned int serial,
                                                  bool layerNotDecoded,
                                                  uintptr_t epoch,
-                                                 bool showsBase)
+                                                 bool showsBase,
+                                                 bool timed)
 {
   // (Hades: what this picture ran into, where it is not drawn rebuilt: DVConversionWhy())
   m_dvConvertWhy.clear();
@@ -6774,10 +6779,20 @@ int CWinSystemGbmGLESContext::RenderDVConversion(const CDVBridgeGLES::Layer& lay
     m_gpuPowerSerial = serial;
     m_gpuPower->Drawn(GPUPOWER::Drawing::CONVERSION);
   }
-  // Hades: Dolby Vision sent as HDR10+: this picture measured, once (DVConversionHDR10Plus())
-  // (Hades: not a view of a 3D picture, which goes out as HDR10: CLinuxRendererGLES::RenderUpdate())
-  if (reconstructed && m_stereoRole == KODI::UTILS::STEREO3D::Role::NONE)
-    DVPlusMeasure(layer, metadata);
+  // A reconstruction that was not copied cannot advance the HDR10+ scene. If this
+  // frame is a copy of the last good picture, use its packet again, with the current overlay.
+  if (m_dvConvertMapping.target != DVBRIDGE_HDR10_TARGET_SDR &&
+      m_stereoRole == KODI::UTILS::STEREO3D::Role::NONE)
+  {
+    if (reconstructed)
+      m_dvPlusCopied = DVConversionHDR10Plus(timed ? layer.pts : DVD_NOPTS_VALUE, metadata);
+    else if (m_dvPlusRestart.load())
+      m_dvPlusCopied.reset();
+    SetHDR10Plus(m_dvPlusCopied);
+    // The first picture of a scene or mode can still replace that packet before the flip.
+    if (reconstructed && timed)
+      DVPlusMeasure(layer, metadata);
+  }
   // Hades: the depth of the output it goes out through, asked once it has gone out (of HDR10: the
   // question is that of its HDR signalling, which an SDR output has none of)
   if (DVDepth expected = DVDepth::UNKNOWN;

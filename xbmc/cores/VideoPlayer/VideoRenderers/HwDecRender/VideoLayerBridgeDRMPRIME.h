@@ -37,8 +37,8 @@ public:
   void Disable() override;
 
   virtual void Configure(CVideoBufferDRMPRIME* buffer);
-  virtual void SetVideoPlane(CVideoBufferDRMPRIME* buffer, const CRect& destRect);
-  virtual void UpdateVideoPlane();
+  virtual bool SetVideoPlane(CVideoBufferDRMPRIME* buffer, const CRect& destRect);
+  virtual bool UpdateVideoPlane();
 
 protected:
   std::shared_ptr<KODI::WINDOWING::GBM::CDRMAtomic> m_DRM;

@@ -326,6 +326,7 @@ bool CLinuxRendererGLES::Configure(const VideoPicture &picture, float fps, unsig
   // Hades: the line of the log on the HDR10+ tone curve, once a video (TellHdr10Plus())
   m_hdr10PlusTold = false;
   m_hdr10PlusUnqueued = 0;
+  m_scaledFrame.reset();
 #endif
 
   // CPU-upload renderer: HWACCEL pix_fmts (e.g. AV_PIX_FMT_DRM_PRIME) have no host planes.
@@ -1410,7 +1411,7 @@ int CLinuxRendererGLES::RenderDVConversion(int idx)
   return window->RenderDVConversion(layer, timed ? buffer.doviEnhancement.get() : nullptr,
                                     buffer.doviMetadata, m_sourceRect, m_destRect,
                                     buffer.doviSerial, timed && buffer.doviLayerNotDecoded,
-                                    buffer.doviEpoch, DVConversionShowsBase(idx));
+                                    buffer.doviEpoch, DVConversionShowsBase(idx), timed);
 }
 
 int CLinuxRendererGLES::RenderPlainMapping(int idx)
@@ -1533,9 +1534,9 @@ void CLinuxRendererGLES::TellHdr10Plus(int index)
     // second of frames that queued none)
     auto* window = dynamic_cast<KODI::WINDOWING::GBM::CWinSystemGbmGLESContext*>(
         CServiceBroker::GetWinSystem());
-    if (buffer.hdr10PlusVsif && window && window->Hdr10PlusInfoFrameQueued())
+    if (buffer.hdrFrame.plus && window && window->Hdr10PlusInfoFrameQueued())
       way = H::CurveWay::INFOFRAME;
-    else if (buffer.hdr10PlusVsif && ++m_hdr10PlusUnqueued < 24)
+    else if (buffer.hdrFrame.plus && ++m_hdr10PlusUnqueued < 24)
       return;
     else
       way = H::CurveWay::STATIC_ONLY;
@@ -2185,7 +2186,7 @@ void CLinuxRendererGLES::AddVideoPicture(const VideoPicture &picture, int index)
   buf.hasDisplayMetadata = picture.hasDisplayMetadata;
   buf.displayMetadata = picture.displayMetadata;
   buf.lightMetadata = picture.lightMetadata;
-  buf.hdr10PlusVsif = picture.hdr10PlusVsif;
+  buf.hdrFrame = {KODI::WINDOWING::HDRLight::Of(picture), picture.hdr10PlusVsif};
   // Hades: of this picture, also where it has none (the buffer may hold the flag of an earlier
   // picture), as the Windows renderers take it (CRenderBuffer::AppendPicture())
   buf.hasLightMetadata = picture.hasLightMetadata && picture.lightMetadata.MaxCLL;
@@ -2357,6 +2358,9 @@ bool CLinuxRendererGLES::Flush(bool saveBuffers)
     }
 
     m_iYUVRenderBuffer = 0;
+#ifdef HAVE_DVBRIDGE
+    m_scaledFrame.reset();
+#endif
 
     // Only invalidate the render target when we actually tore the buffers
     // down above.
@@ -2506,12 +2510,9 @@ void CLinuxRendererGLES::DrawBlackBars()
 
 void CLinuxRendererGLES::RenderUpdate(int index, int index2, bool clear, unsigned int flags, unsigned int alpha)
 {
-  m_iYUVRenderBuffer = index;
-
-  if (!m_bConfigured)
-  {
+  if (!m_bConfigured || index < 0 || index >= NUM_BUFFERS)
     return;
-  }
+  m_iYUVRenderBuffer = index;
 
 #ifdef HAVE_DVBRIDGE
   // Hades (2.0): Kodi's dither into the 8 bits that an Intel link carries of HDR (LinkDither.h)
@@ -2520,43 +2521,14 @@ void CLinuxRendererGLES::RenderUpdate(int index, int index2, bool clear, unsigne
   const CDVMenusSdrTarget sdrTarget(m_sdrInMenus && IsGuiLayer());
 #endif
 
-  // Hades: the HDR10+ metadata of this picture goes out with this frame where its HDR is passed
-  // through as it is: not for a picture rebuilt from Dolby Vision, nor for native Dolby Vision. A
-  // picture rebuilt from Dolby Vision for output as HDR10 goes out with the HDR10+ metadata that
-  // the window system measures of the pictures of its scene, where it sends any (Dolby Vision sent
-  // as HDR10+), decided before it is drawn.
-  {
-    std::optional<std::array<uint8_t, 27>> hdr10Plus;
-    // (Hades: not with a picture adapted to the display: its HDR10+ describe it as mastered)
-    if (m_passthroughHDR && !m_plainAdapt && index >= 0 && index < NUM_BUFFERS)
-      hdr10Plus = m_buffers[index].hdr10PlusVsif;
-#ifdef HAVE_DVBRIDGE
-    m_dvPlusQueued = false;
-    if (m_dvConvert)
-    {
-      hdr10Plus.reset();
-      auto* window = dynamic_cast<KODI::WINDOWING::GBM::CWinSystemGbmGLESContext*>(
-          CServiceBroker::GetWinSystem());
-      // (Hades: not a picture of a 3D video, drawn a view at a time: it goes out as HDR10, nothing of it measured)
-      if (window && m_passthroughHDR && !m_dvConvertSdr && StereoPacking() == 0 && index >= 0 &&
-          index < NUM_BUFFERS)
-        hdr10Plus = window->DVConversionHDR10Plus(m_buffers[index].doviPts,
-                                                  m_buffers[index].doviMetadata);
-      m_dvPlusQueued = hdr10Plus.has_value();
-    }
-#endif
-    CServiceBroker::GetWinSystem()->SetHDR10Plus(hdr10Plus);
-  }
-#ifdef HAVE_DVBRIDGE
-  // Hades: what the output does with the tone curve of its HDR10+ metadata, once a video
-  TellHdr10Plus(index);
-#endif
-
   // if its first pass, just init textures and return
   if (ValidateRenderTarget())
   {
-    if (clear) //if clear is set, we're expected to overwrite all backbuffer pixels, even if we have nothing to render
+    if (clear)
+    {
       ClearBackBuffer();
+      CServiceBroker::GetWinSystem()->SetHDR10Plus(std::nullopt);
+    }
 
     return;
   }
@@ -2614,11 +2586,54 @@ void CLinuxRendererGLES::RenderUpdate(int index, int index2, bool clear, unsigne
     }
   }
 
-  if (!Render(flags, index) && clear)
-    ClearBackBuffer();
+  DrawFrame(flags, index, clear);
 
   VerifyGLState();
   glEnable(GL_BLEND);
+}
+
+// Both the GUI pass and the separate video pass come here. A capture does not.
+void CLinuxRendererGLES::DrawFrame(unsigned int flags, int index, bool clear)
+{
+#ifdef HAVE_DVBRIDGE
+  m_hdrDraw = HDRDraw::CURRENT;
+#endif
+  if (!Render(flags, index))
+  {
+    if (clear)
+    {
+      ClearBackBuffer();
+      CServiceBroker::GetWinSystem()->SetHDR10Plus(std::nullopt);
+    }
+    return;
+  }
+
+  auto* window = CServiceBroker::GetWinSystem();
+  const auto& frame = m_buffers[index].hdrFrame;
+#ifdef HAVE_DVBRIDGE
+  if (m_hdrDraw == HDRDraw::REBUILT)
+    return; // the window system sent the packet of the reconstruction it copied
+  if (m_dvConvert || (m_plainAdapt && !m_dvRequested))
+    window->SetHDR10Plus(std::nullopt); // base fallback or a picture mapped for the display
+  else if (m_dvRequested)
+    window->SetHDR10Plus(m_hdr10Tunnel && m_passthroughHDR ? frame.plus : std::nullopt);
+  else if (m_hdrDraw == HDRDraw::SCALE_REPEAT)
+  {
+    if (m_passthroughHDR && m_scaledFrame)
+      window->SetHDRFrame(*m_scaledFrame);
+    else
+      window->SetHDR10Plus(std::nullopt);
+    return;
+  }
+  else
+#endif
+  if (m_passthroughHDR)
+    window->SetHDRFrame(frame);
+  else
+    window->SetHDR10Plus(std::nullopt);
+#ifdef HAVE_DVBRIDGE
+  TellHdr10Plus(index);
+#endif
 }
 
 void CLinuxRendererGLES::RenderUpdateVideo(bool clear, unsigned int flags, unsigned int alpha)
@@ -2663,8 +2678,7 @@ void CLinuxRendererGLES::RenderUpdateVideo(bool clear, unsigned int flags, unsig
       m_pYUVBobShader->SetAlpha(1.0f);
   }
 
-  if (!Render(flags, index) && clear)
-    ClearBackBuffer();
+  DrawFrame(flags, index, clear);
 
   VerifyGLState();
   glEnable(GL_BLEND);
@@ -3383,18 +3397,8 @@ bool CLinuxRendererGLES::Render(unsigned int flags, int index)
                                                       m_buffers[index].doviBaseIsPicture);
     m_dvConvertWhy = nullptr;
     const int drawn = whole ? RenderDVConversion(index) : -1;
-    // Hades: a frame of the window that shows no picture rebuilt for it goes out without the HDR10+
-    // metadata decided for that picture (RenderUpdate()); not for a capture, drawn elsewhere
-    if (drawn < 0 && m_dvPlusQueued)
-    {
-      GLint target = 0;
-      glGetIntegerv(GL_DRAW_FRAMEBUFFER_BINDING, &target);
-      if (target == static_cast<GLint>(KODI::RENDERING::OutputFramebuffer()))
-      {
-        CServiceBroker::GetWinSystem()->SetHDR10Plus(std::nullopt);
-        m_dvPlusQueued = false;
-      }
-    }
+    if (drawn >= 0 && m_passthroughHDR && !m_dvConvertSdr && StereoPacking() == 0)
+      m_hdrDraw = HDRDraw::REBUILT;
     if (m_dvConvertGiveUp.Drawn(drawn, m_buffers[index].doviSerial))
       DVBRIDGE::ConversionFailed(DVConversionFailure(!whole).c_str(),
                                  DVBRIDGE::ConversionGiveUpCause::PICTURES);
@@ -3456,6 +3460,8 @@ bool CLinuxRendererGLES::Render(unsigned int flags, int index)
     const unsigned int serial = m_buffers[index].doviSerial;
     if (drawn == 1)
     {
+      if (m_passthroughHDR)
+        m_scaledFrame = m_buffers[index].hdrFrame;
       m_upscaleFailures = 0;
       m_upscaleFailedSerial = 0;
     }
@@ -3470,6 +3476,8 @@ bool CLinuxRendererGLES::Render(unsigned int flags, int index)
     }
     if (drawn >= 0)
     {
+      if (drawn == 0)
+        m_hdrDraw = HDRDraw::SCALE_REPEAT;
       AfterRenderHook(index);
       return true;
     }

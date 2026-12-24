@@ -8,6 +8,7 @@
 
 #pragma once
 
+#include "HDRFrame.h"
 #include "HDRStatus.h"
 #include "OSScreenSaver.h"
 #include "Resolution.h"
@@ -539,6 +540,8 @@ public:
    *
    */
   virtual bool SetHDR(const VideoPicture* videoPicture) { return false; }
+  //! Hades: the metadata of the picture just drawn, where its HDR passes through.
+  virtual void SetHDRFrame(const KODI::WINDOWING::HDRFrame& frame) { SetHDR10Plus(frame.plus); }
   //! Hades: the payload of the HDR10+ vendor-specific InfoFrame of the picture of the frame that
   //! is drawn now (VideoPicture::hdr10PlusVsif), nothing for one without. Called for each frame
   //! of a video whose HDR SetHDR() passes through; a window system that can send it does, with

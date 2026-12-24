@@ -8,6 +8,8 @@
 
 #pragma once
 
+#include "windowing/HDRFrame.h"
+
 #include <array>
 #include <atomic>
 #include <cstdint>
@@ -135,6 +137,7 @@ protected:
   static const int FIELD_BOT{2};
 
   virtual bool Render(unsigned int flags, int index);
+  void DrawFrame(unsigned int flags, int index, bool clear);
   virtual void RenderUpdateVideo(bool clear, unsigned int flags = 0, unsigned int alpha = 255);
 
   int NextYUVTexture();
@@ -256,9 +259,10 @@ protected:
   //! configured with (a mapping to SDR is taken again when that changes)
   bool LibplaceboKneeWanted() const;
   bool m_dvLibplaceboKnee = false;
-  //! Hades: the frame that is drawn now goes out with HDR10+ metadata made of its rebuilt picture
-  //! (Dolby Vision sent as HDR10+, RenderUpdate())
-  bool m_dvPlusQueued = false;
+  //! Hades: a frame the bridge drew can be the previous one or have its own measured packet.
+  enum class HDRDraw { CURRENT, REBUILT, SCALE_REPEAT };
+  HDRDraw m_hdrDraw = HDRDraw::CURRENT;
+  std::optional<KODI::WINDOWING::HDRFrame> m_scaledFrame;
   //! The picture that the renderer was configured with had Dolby Vision metadata, which
   //! describes the HDR10 output
   std::atomic<bool> m_dvConvertDescribed{false};
@@ -576,8 +580,7 @@ protected:
     bool m_srcFullRange;
 
     bool hasDisplayMetadata{false};
-    //! Hades: the HDR10+ InfoFrame of the picture (VideoPicture::hdr10PlusVsif)
-    std::optional<std::array<uint8_t, 27>> hdr10PlusVsif;
+    KODI::WINDOWING::HDRFrame hdrFrame; //!< Hades: sent when this picture is drawn
     AVMasteringDisplayMetadata displayMetadata;
     bool hasLightMetadata{false};
     AVContentLightMetadata lightMetadata;

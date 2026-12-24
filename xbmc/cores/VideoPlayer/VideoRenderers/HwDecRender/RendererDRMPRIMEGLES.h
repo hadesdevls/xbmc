@@ -8,6 +8,8 @@
 
 #pragma once
 
+#include "windowing/HDRFrame.h"
+
 #include "DRMPRIMEEGL.h"
 #include "cores/VideoPlayer/VideoRenderers/BaseRenderer.h"
 
@@ -76,7 +78,7 @@ public:
 
 private:
   void DrawBlackBars();
-  void Render(unsigned int flags, int index);
+  bool Render(unsigned int flags, int index);
 
   bool m_configured = false;
   bool m_passthroughHDR{false};
@@ -92,8 +94,7 @@ private:
   struct BUFFER
   {
     CVideoBuffer* videoBuffer = nullptr;
-    //! Hades: the HDR10+ InfoFrame of the picture (VideoPicture::hdr10PlusVsif)
-    std::optional<std::array<uint8_t, 27>> hdr10PlusVsif;
+    KODI::WINDOWING::HDRFrame hdrFrame; //!< Hades: sent when this picture is drawn
     std::unique_ptr<KODI::UTILS::EGL::CEGLFence> fence;
   } m_buffers[NUM_BUFFERS];
 

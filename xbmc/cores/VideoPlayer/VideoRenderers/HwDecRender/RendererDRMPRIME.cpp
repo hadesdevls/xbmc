@@ -181,7 +181,7 @@ void CRendererDRMPRIME::AddVideoPicture(const VideoPicture& picture, int index)
   }
   buf.videoBuffer = picture.videoBuffer;
   buf.videoBuffer->Acquire();
-  buf.hdr10PlusVsif = picture.hdr10PlusVsif;
+  buf.hdrFrame = {KODI::WINDOWING::HDRLight::Of(picture), picture.hdr10PlusVsif};
 
   // CDVDVideoCodecDRMPRIME fills its buffers at decode; CVideoBufferDMA arrives unfilled
   auto* drmBuffer = dynamic_cast<CVideoBufferDRMPRIME*>(picture.videoBuffer);
@@ -248,10 +248,15 @@ void CRendererDRMPRIME::Update()
 void CRendererDRMPRIME::RenderUpdate(
     int index, int index2, bool clear, unsigned int flags, unsigned int alpha)
 {
-  // Hades: the HDR10+ metadata of this picture goes out with this frame where HDR passes through
-  CServiceBroker::GetWinSystem()->SetHDR10Plus(
-      m_hdr10PlusPassthrough && index >= 0 && index < NUM_BUFFERS ? m_buffers[index].hdr10PlusVsif
-                                                                  : std::nullopt);
+  if (!m_bConfigured || index < 0 || index >= NUM_BUFFERS)
+    return;
+  const auto signal = [&]
+  {
+    if (m_hdr10PlusPassthrough)
+      CServiceBroker::GetWinSystem()->SetHDRFrame(m_buffers[index].hdrFrame);
+    else
+      CServiceBroker::GetWinSystem()->SetHDR10Plus(std::nullopt);
+  };
 #ifdef HAVE_DVBRIDGE
   // Hades: the 3D LUT of the display (DisplayLut.h) is applied by Kodi's own video shaders, and this picture goes on a
   // plane of the display with no pass of them: none is applied, and the window system says so (and offers to turn
@@ -265,7 +270,8 @@ void CRendererDRMPRIME::RenderUpdate(
 
   if (m_iLastRenderBuffer == index && m_videoLayerBridge)
   {
-    m_videoLayerBridge->UpdateVideoPlane();
+    if (m_videoLayerBridge->UpdateVideoPlane())
+      signal();
     return;
   }
 
@@ -287,9 +293,13 @@ void CRendererDRMPRIME::RenderUpdate(
   if (m_iLastRenderBuffer == -1)
     m_videoLayerBridge->Configure(buffer);
 
-  m_videoLayerBridge->SetVideoPlane(buffer, m_planeDestRect);
-
+  if (!m_videoLayerBridge->SetVideoPlane(buffer, m_planeDestRect))
+  {
+    m_iLastRenderBuffer = -1;
+    return;
+  }
   m_iLastRenderBuffer = index;
+  signal();
 }
 
 bool CRendererDRMPRIME::ConfigChanged(const VideoPicture& picture)

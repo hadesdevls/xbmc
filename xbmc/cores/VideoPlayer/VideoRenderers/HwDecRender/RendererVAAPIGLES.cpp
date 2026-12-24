@@ -439,7 +439,7 @@ int CRendererVAAPIGLES::RenderDVConversion(int idx)
   return window->RenderDVConversion(layer, timed ? buffer.doviEnhancement.get() : nullptr,
                                     buffer.doviMetadata, m_sourceRect, m_destRect,
                                     buffer.doviSerial, timed && buffer.doviLayerNotDecoded,
-                                    buffer.doviEpoch, DVConversionShowsBase(idx));
+                                    buffer.doviEpoch, DVConversionShowsBase(idx), timed);
 }
 
 // Hades: a picture of HDR10 measured as Dolby Vision, queued for presentation: mapped and given to the

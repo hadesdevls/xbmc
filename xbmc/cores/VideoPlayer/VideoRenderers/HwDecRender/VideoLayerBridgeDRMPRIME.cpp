@@ -212,17 +212,18 @@ void CVideoLayerBridgeDRMPRIME::Configure(CVideoBufferDRMPRIME* buffer)
     m_DRM->AddProperty(plane, "COLOR_RANGE", colorRange.value());
 }
 
-void CVideoLayerBridgeDRMPRIME::SetVideoPlane(CVideoBufferDRMPRIME* buffer, const CRect& destRect)
+bool CVideoLayerBridgeDRMPRIME::SetVideoPlane(CVideoBufferDRMPRIME* buffer, const CRect& destRect)
 {
   auto plane = m_DRM->GetVideoPlane();
   if (!plane)
-    return;
+    return false;
 
   if (!PrepareBuffer(buffer))
-    return;
+    return false;
 
-  m_DRM->AddProperty(plane, "FB_ID", m_fb_id);
-  m_DRM->AddProperty(plane, "CRTC_ID", m_DRM->GetCrtc()->GetCrtcId());
+  if (!m_DRM->AddProperty(plane, "FB_ID", m_fb_id) ||
+      !m_DRM->AddProperty(plane, "CRTC_ID", m_DRM->GetCrtc()->GetCrtcId()))
+    return false;
   m_DRM->AddProperty(plane, "SRC_X", 0);
   m_DRM->AddProperty(plane, "SRC_Y", 0);
   m_DRM->AddProperty(plane, "SRC_W", buffer->GetWidth() << 16);
@@ -231,17 +232,20 @@ void CVideoLayerBridgeDRMPRIME::SetVideoPlane(CVideoBufferDRMPRIME* buffer, cons
   m_DRM->AddProperty(plane, "CRTC_Y", static_cast<int32_t>(destRect.y1) & ~1);
   m_DRM->AddProperty(plane, "CRTC_W", (static_cast<uint32_t>(destRect.Width()) + 1) & ~1);
   m_DRM->AddProperty(plane, "CRTC_H", (static_cast<uint32_t>(destRect.Height()) + 1) & ~1);
+  return true;
 }
 
-void CVideoLayerBridgeDRMPRIME::UpdateVideoPlane()
+bool CVideoLayerBridgeDRMPRIME::UpdateVideoPlane()
 {
   if (!m_buffer || !m_fb_id)
-    return;
+    return false;
 
   auto plane = m_DRM->GetVideoPlane();
   if (!plane)
-    return;
+    return false;
 
-  m_DRM->AddProperty(plane, "FB_ID", m_fb_id);
-  m_DRM->AddProperty(plane, "CRTC_ID", m_DRM->GetCrtc()->GetCrtcId());
+  if (!m_DRM->AddProperty(plane, "FB_ID", m_fb_id) ||
+      !m_DRM->AddProperty(plane, "CRTC_ID", m_DRM->GetCrtc()->GetCrtcId()))
+    return false;
+  return true;
 }

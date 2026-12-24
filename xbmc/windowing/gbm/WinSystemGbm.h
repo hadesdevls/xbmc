@@ -326,6 +326,7 @@ public:
   //! output (an HDR10 or HLG picture mapped to SDR, or adapted to the display) tells the picture of
   //! the video after it.
   void NoteSourceColour(const VideoPicture* picture);
+  void SetHDRFrame(const KODI::WINDOWING::HDRFrame& frame) override;
   void SetHDR10Plus(const std::optional<std::array<uint8_t, 27>>& payload) override;
   bool IsHDRDisplay() override;
   CHDRCapabilities GetDisplayHDRCapabilities() const override;
@@ -1482,6 +1483,20 @@ private:
   KODI::MESSAGING::ThreadMessageCallback m_limitGuiSizeCallback{ApplyLimitGuiSize, this};
 
   CDRMPropertyBlob m_hdrBlob;
+  //! Hades: follow the two content light levels within one playback configuration. The
+  //! active blob stays alive until the kernel confirms the replacement, as in SetHDR().
+  struct FrameLight
+  {
+    KODI::WINDOWING::HDRLight source;
+    KODI::WINDOWING::HDRLight sent;
+    KODI::WINDOWING::HDRLight pending;
+    std::array<uint8_t, CHDROutputRead::BLOB_SIZE> metadata{};
+    uint16_t limit{UINT16_MAX};
+    uint64_t id{0};
+    uint64_t next{0};
+    bool deferred{false};
+    bool refusalTold{false};
+  } m_frameLight;
   //! The values queued last for the Colorspace and HDR_OUTPUT_METADATA of the connector, if any
   std::optional<uint64_t> m_queuedColorspace;
   std::optional<uint64_t> m_queuedHdrMetadata;
@@ -1508,6 +1523,7 @@ private:
     bool hasDisplay = false;
     AVMasteringDisplayMetadata display{};
     bool hasLight = false;
+    bool lightRemoved = false; //!< do not fall back to the levels of the first picture
     AVContentLightMetadata light{};
   };
   void NoteOutputHdrMetadata(const VideoPicture* picture, bool sent);

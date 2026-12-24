@@ -4800,6 +4800,18 @@ void CWinSystemGbm::FlipPage(bool rendered, bool videoLayer, bool async)
   // (CHDRSignal::EndRetry)
   AskHDREndAgain();
 
+  // A refused clear on stop may have no further video frames to carry it.
+  // Retry on this flip, never over a packet of a new video or a native transport.
+  if (m_hdr10Plus.NeedsClear() && !NativeDVOutputInUse())
+  {
+    auto drm = std::dynamic_pointer_cast<CDRMAtomic>(m_DRM);
+    auto* connector = drm ? drm->GetConnector() : nullptr;
+    if (connector && connector->SupportsProperty(CHDR10PlusOutput::PROPERTY) &&
+        !drm->RequestValue(connector, CHDR10PlusOutput::PROPERTY) &&
+        drm->AddProperty(connector, CHDR10PlusOutput::PROPERTY, 0))
+      m_hdr10Plus.Queued(0, std::nullopt);
+  }
+
   if (m_videoLayerBridge && !videoLayer)
   {
     // disable video plane when video layer no longer is active
@@ -7653,11 +7665,17 @@ void CWinSystemGbm::ResetHDR10Plus()
   auto drm = std::dynamic_pointer_cast<CDRMAtomic>(m_DRM);
   CDRMConnector* connector = drm ? drm->GetConnector() : nullptr;
   // (also when the kernel has one that this did not queue: a commit before refused to clear it)
-  if (connector && connector->SupportsProperty(CHDR10PlusOutput::PROPERTY) &&
-      (m_hdr10Plus.Active() ||
-       connector->GetPropertyValue(CHDR10PlusOutput::PROPERTY).value_or(0) != 0))
-    drm->AddProperty(connector, CHDR10PlusOutput::PROPERTY, 0);
+  const bool clear = connector && connector->SupportsProperty(CHDR10PlusOutput::PROPERTY) &&
+                     (m_hdr10Plus.Active() ||
+                      connector->GetPropertyValue(CHDR10PlusOutput::PROPERTY).value_or(0) != 0);
   m_hdr10Plus.NewVideo();
+  if (clear)
+  {
+    if (drm->AddProperty(connector, CHDR10PlusOutput::PROPERTY, 0))
+      m_hdr10Plus.Queued(0, std::nullopt);
+    else
+      m_hdr10Plus.ClearFailed();
+  }
   m_hdr10PlusTold = 0;
   m_hdr10PlusInVideo = false;
 }
@@ -7673,6 +7691,10 @@ std::optional<std::array<uint8_t, 27>> CWinSystemGbm::HDR10PlusSent() const
 void CWinSystemGbm::SetHDR10Plus(const std::optional<std::array<uint8_t, 27>>& ownPayload)
 {
   m_hdr10PlusInVideo = ownPayload.has_value(); // (Hades: for the player information)
+  // No connector work without a packet, a pending clear or an expected packet
+  // (the first commit of a mode may need a slot reserved for it).
+  if (!ownPayload && !m_hdr10Plus.Active() && !m_hdr10Plus.NeedsClear() && !HDR10PlusExpected())
+    return;
   // Hades: the graphics overlay flag of HDR10+, while Kodi composes its GUI (OSD, dialogs, menus)
   // over the video; subtitles are no GUI controls (CGUIWindowManager::HasVisibleControls())
   std::optional<std::array<uint8_t, 27>> payload = ownPayload;
@@ -7715,12 +7737,13 @@ void CWinSystemGbm::SetHDR10Plus(const std::optional<std::array<uint8_t, 27>>& o
   output.display = info && info->DeclaresHDR10Plus();
   output.receiverVersion = info ? info->HDR10PlusVersion() : -1;
   output.driver = connector->SupportsProperty(CHDR10PlusOutput::PROPERTY);
-  output.alone = !drm->ModesetPending() &&
-                 !drm->RequestValue(connector, "HDR_OUTPUT_METADATA") &&
+  const bool modeset = drm->ModesetPending();
+  const auto hdr = drm->RequestValue(connector, "HDR_OUTPUT_METADATA");
+  // A light-only update can share the packet. Its fallback preserves the packet.
+  output.alone = !modeset && (!hdr || (m_frameLight.next && hdr == m_frameLight.next)) &&
                  !drm->RequestValue(connector, "Colorspace");
   // (the commit that the hold of the change of mode of the video releases: i915 needs HDR10+ there)
-  output.withMode = m_hdr10Plus.WithMode(drm->ModesetPending(),
-                                         drm->RequestValue(connector, "HDR_OUTPUT_METADATA"));
+  output.withMode = m_hdr10Plus.WithMode(modeset, hdr);
 
   // Hades: HDMI VRR left off in that commit, where its EMP would take the slot of HDR10+ (Turing
   // and Ampere; not where the driver says that HDR10+ has a slot next to it, NV_HDR10PLUS_WITH_VRR:
@@ -7935,6 +7958,7 @@ void CWinSystemGbm::NoteSourceColour(const VideoPicture* picture)
 bool CWinSystemGbm::SetHDR(const VideoPicture* videoPicture)
 {
   // Hades: no HDR is signalled until this request says otherwise (FillCaptureHdrMetadata())
+  m_frameLight = {};
   NoteOutputHdrMetadata(nullptr, false);
   VideoSeen();
   // Hades: what the video says of itself, for the player information
@@ -8054,11 +8078,11 @@ bool CWinSystemGbm::SetHDR(const VideoPicture* videoPicture)
                   __FUNCTION__, hdr_metadata.hdmi_metadata_type1.min_display_mastering_luminance);
       }
 
-      const AVContentLightMetadata* clmd = KODI::UTILS::GetContentLightMetadata(*videoPicture);
-      if (clmd)
+      if (KODI::UTILS::GetContentLightMetadata(*videoPicture))
       {
-        hdr_metadata.hdmi_metadata_type1.max_cll = clmd->MaxCLL;
-        hdr_metadata.hdmi_metadata_type1.max_fall = clmd->MaxFALL;
+        m_frameLight.source = HDRLight::Of(*videoPicture);
+        hdr_metadata.hdmi_metadata_type1.max_cll = m_frameLight.source.cll;
+        hdr_metadata.hdmi_metadata_type1.max_fall = m_frameLight.source.fall;
 
         CLog::Log(LOGDEBUG, LOGVIDEO, "CWinSystemGbm::{} - max_cll: {}", __FUNCTION__,
                   hdr_metadata.hdmi_metadata_type1.max_cll);
@@ -8078,6 +8102,7 @@ bool CWinSystemGbm::SetHDR(const VideoPicture* videoPicture)
         auto& t = hdr_metadata.hdmi_metadata_type1;
         const uint16_t limit = static_cast<uint16_t>(
             std::clamp(settings->GetInt(CSettings::SETTING_VIDEOSCREEN_HADESHDR10LIMIT), 100, 4000));
+        m_frameLight.limit = limit;
         const std::array<uint16_t, 3> given{t.max_display_mastering_luminance, t.max_cll, t.max_fall};
         t.max_display_mastering_luminance = std::min(t.max_display_mastering_luminance, limit);
         t.max_cll = std::min(t.max_cll, limit);
@@ -8179,8 +8204,89 @@ bool CWinSystemGbm::SetHDR(const VideoPicture* videoPicture)
 
   // Hades: the metadata of the picture whose HDR this signals, for a capture mapped to SDR
   NoteOutputHdrMetadata(videoPicture, outcome.Sent());
+  if (outcome.Sent())
+  {
+    static_assert(sizeof(hdr_metadata) == CHDROutputRead::BLOB_SIZE);
+    memcpy(m_frameLight.metadata.data(), &hdr_metadata, sizeof(hdr_metadata));
+    m_frameLight.id = m_hdrBlob.Get();
+    m_frameLight.sent = m_frameLight.source.Limited(m_frameLight.limit);
+  }
 
   return outcome.Sent();
+}
+
+void CWinSystemGbm::SetHDRFrame(const KODI::WINDOWING::HDRFrame& frame)
+{
+  // Send the dynamic packet first. A change of the levels alone is optional, tried with
+  // that packet and the same picture, and never asks for a modeset (CDRMAtomic).
+  SetHDR10Plus(frame.plus);
+  auto& levels = m_frameLight;
+  if (!levels.id || (!levels.deferred && frame.light == levels.source))
+    return;
+
+  if (frame.light != levels.source)
+  {
+    // The source and captures describe the pixels, before any projector limit. Absence
+    // matters too, even if it follows a clip with the same mastering display.
+    levels.source = frame.light;
+    {
+      std::unique_lock lock(m_sourceColourLock);
+      m_sourceColour.maxCll = frame.light.given ? frame.light.cll : -1;
+      m_sourceColour.maxFall = frame.light.given ? frame.light.fall : -1;
+    }
+    {
+      std::unique_lock lock(m_outputHdrLock);
+      if (m_outputHdr)
+      {
+        m_outputHdr->hasLight = frame.light.given;
+        m_outputHdr->lightRemoved = !frame.light.given;
+        m_outputHdr->light.MaxCLL = frame.light.cll;
+        m_outputHdr->light.MaxFALL = frame.light.fall;
+      }
+    }
+  }
+
+  // FlipPage normally settles the preceding flip. If the very next picture has
+  // different levels, its draw gets here first. Only defer within the same request.
+  if (m_hdrBefore)
+    SettleHDR();
+  levels.deferred = true;
+  if (m_hdrBefore)
+    return;
+  levels.deferred = false;
+  const auto want = levels.source.Limited(levels.limit);
+  if (want == levels.sent || levels.id != m_hdrBlob.Get() || levels.id != m_queuedHdrMetadata ||
+      (m_eotf != KODI::UTILS::Eotf::PQ && m_eotf != KODI::UTILS::Eotf::HLG))
+    return;
+
+  auto drm = std::dynamic_pointer_cast<CDRMAtomic>(m_DRM);
+  auto* connector = drm ? drm->GetConnector() : nullptr;
+  if (!connector || connector->GetPropertyValue("HDR_OUTPUT_METADATA") != levels.id ||
+      !drm->IsActive() || NativeDVOutputInUse())
+    return;
+  if (drm->ModesetPending() || drm->RequestValue(connector, "HDR_OUTPUT_METADATA"))
+  {
+    levels.deferred = true;
+    return;
+  }
+
+  hdr_output_metadata metadata{};
+  memcpy(&metadata, levels.metadata.data(), sizeof(metadata));
+  metadata.hdmi_metadata_type1.max_cll = want.cll;
+  metadata.hdmi_metadata_type1.max_fall = want.fall;
+  CDRMPropertyBlob made(drm->GetFileDescriptor(), &metadata, sizeof(metadata));
+  if (!made.IsValid() ||
+      !drm->AddSoftProperty(connector, "HDR_OUTPUT_METADATA", made.Get(), levels.id))
+  {
+    CLog::Log(LOGWARNING, "HDR: could not queue the new light levels. The previous ones stay");
+    return;
+  }
+
+  levels.pending = want;
+  levels.next = made.Get();
+  m_hdrBefore.emplace(m_eotf, std::move(m_hdrBlob), m_queuedHdrMetadata, drm->RequestGeneration());
+  m_queuedHdrMetadata = made.Get();
+  m_hdrBlob = std::move(made);
 }
 
 void CWinSystemGbm::NoteOutputHdrMetadata(const VideoPicture* picture, bool sent)
@@ -8209,7 +8315,8 @@ bool CWinSystemGbm::FillCaptureHdrMetadata(KODI::RENDERING::CAPTURE::CaptureResu
 {
   std::unique_lock lock(m_outputHdrLock);
   // (a picture that says nothing of itself: whoever asks keeps what it knows, the video's own)
-  if (!m_outputHdr || (!m_outputHdr->hasDisplay && !m_outputHdr->hasLight))
+  if (!m_outputHdr || (!m_outputHdr->hasDisplay && !m_outputHdr->hasLight &&
+                       !m_outputHdr->lightRemoved))
     return false;
   result.hasDisplayMetadata = m_outputHdr->hasDisplay;
   result.displayMetadata = m_outputHdr->display;
@@ -8958,19 +9065,42 @@ void CWinSystemGbm::SettleHDR()
       {
         const auto id = connector ? connector->ReadPropertyValue("HDR_OUTPUT_METADATA")
                                   : std::optional<uint64_t>{};
+        // A rejected optional change can still flip its picture. If readback fails,
+        // the property cache has the value of the request the driver actually took.
+        if (!id && connector && m_frameLight.next)
+          return connector->GetPropertyValue("HDR_OUTPUT_METADATA");
         // (Hades: where the kernel is asked, its blob is read too, once for
         // each id: what the labels of the output say, ReadOutputEotf())
         if (id)
           ReadOutputEotfOf(id);
         return id;
       });
+  const bool lightOnly = m_frameLight.next != 0;
+  if (settled != CHDRSignal::Settled::NOTHING && lightOnly)
+  {
+    if (m_frameLight.next == m_queuedHdrMetadata)
+    {
+      m_frameLight.id = m_frameLight.next;
+      m_frameLight.sent = m_frameLight.pending;
+      m_frameLight.refusalTold = false;
+    }
+    m_frameLight.next = 0;
+  }
   const auto name = [](KODI::UTILS::Eotf eotf)
   {
     return eotf == KODI::UTILS::Eotf::PQ    ? "PQ"
            : eotf == KODI::UTILS::Eotf::HLG ? "HLG"
                                             : "no HDR";
   };
-  if (settled == CHDRSignal::Settled::REFUSED)
+  if (settled == CHDRSignal::Settled::REFUSED && lightOnly)
+  {
+    if (!std::exchange(m_frameLight.refusalTold, true))
+      CLog::Log(LOGWARNING,
+                "HDR: the driver kept MaxCLL {} and MaxFALL {} cd/m2. A change of the light "
+                "levels alone will not force a modeset",
+                m_frameLight.sent.cll, m_frameLight.sent.fall);
+  }
+  else if (settled == CHDRSignal::Settled::REFUSED)
     CLog::Log(LOGWARNING,
               "HDR output: the commit that carried the HDR signalling ({}) did not go out (the "
               "driver refused it): the output signals what it did before ({}), and so does the "
