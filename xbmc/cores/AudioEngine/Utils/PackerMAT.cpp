@@ -32,6 +32,8 @@ constexpr uint32_t FORMAT_MAJOR_SYNC = 0xf8726fba;
 
 constexpr auto BURST_HEADER_SIZE = 8;
 constexpr auto MAT_BUFFER_SIZE = 61440;
+// Five periods of 24 units, 100 ms at 48 kHz or 108.84 ms at 44.1 kHz.
+constexpr auto MAX_PADDING = 5 * MAT_BUFFER_SIZE;
 constexpr auto MAT_BUFFER_LIMIT = MAT_BUFFER_SIZE - 24; // MAT end code size
 constexpr auto MAT_POS_MIDDLE = 30708 + BURST_HEADER_SIZE; // middle point + IEC header in front
 
@@ -155,11 +157,17 @@ CPackerMAT::CPackerMAT()
 // case they'll be preceded by smaller frames to keep the average bitrate constant.
 // A constant padding to 2560 bytes can work (this is how the ffmpeg spdifenc module works), however
 // high-bitrate streams can overshoot this size and therefor require proper handling of dynamic padding.
-bool CPackerMAT::PackTrueHD(const uint8_t* data, int size, int64_t unit)
+bool CPackerMAT::TryPackTrueHD(const uint8_t* data, int size, int64_t unit)
 {
+  // Bound the queue to the bursts produced by one access unit. The caller
+  // can retry the same input without losing data or changing the timeline.
+  if (HasOutput())
+    return false;
+
+  m_restarted = false;
   // discard too small packets (cannot be valid)
   if (size < 10)
-    return false;
+    return true;
 
   const bool isMajorSync = (AV_RB32(data + 4) == FORMAT_MAJOR_SYNC);
 
@@ -179,7 +187,7 @@ bool CPackerMAT::PackTrueHD(const uint8_t* data, int size, int64_t unit)
   else if (!m_state.prevFrametimeValid)
   {
     // only start streaming on a major sync frame
-    return false;
+    return true;
   }
 
   const uint16_t frameTime = AV_RB16(data + 2);
@@ -196,7 +204,7 @@ bool CPackerMAT::PackTrueHD(const uint8_t* data, int size, int64_t unit)
     if (m_state.outputTimingValid && (info.outputTiming != m_state.outputTiming))
     {
       CLog::Log(LOGDEBUG,
-                "CPackerMAT::PackTrueHD: detected stream discontinuity "
+                "CPackerMAT::TryPackTrueHD: detected stream discontinuity "
                 "(seamless branch), expected outputTiming={}, actual={}",
                 m_state.outputTiming, info.outputTiming);
 
@@ -225,7 +233,7 @@ bool CPackerMAT::PackTrueHD(const uint8_t* data, int size, int64_t unit)
         m_state.padding +=
             (m_state.nOutputTimeOffset - currentFrameOutputOffset) * (64 >> (m_state.ratebits & 7));
 
-      CLog::Log(LOGDEBUG, "CPackerMAT::PackTrueHD: carrying forward {} padding (offset {} - {})",
+      CLog::Log(LOGDEBUG, "CPackerMAT::TryPackTrueHD: carrying forward {} padding (offset {} - {})",
                 m_state.padding, m_state.nOutputTimeOffset, currentFrameOutputOffset);
     }
     m_state.outputTiming = info.outputTiming;
@@ -245,19 +253,21 @@ bool CPackerMAT::PackTrueHD(const uint8_t* data, int size, int64_t unit)
 
   m_state.padding += (spaceSize - m_state.prevMatFramesize);
 
-  // Seek/corruption safety net: negative padding is expected (branch-point
-  // carry-forward), but an unbounded large POSITIVE padding - e.g. a wild
-  // frameTime jump on a hard seek or corrupt stream - would spin the
-  // while(padding > 0) loop below emitting a huge number of MAT frames.
-  if (m_state.padding > MAT_BUFFER_SIZE * 5)
+  // Keep the existing limit on the time spent filling a gap. A larger
+  // jump starts a new stream instead of generating bursts of padding.
+  if (m_state.padding > MAX_PADDING)
   {
-    CLog::Log(LOGINFO, "CPackerMAT::PackTrueHD: seek detected, re-initializing MAT packer state");
-    m_state = {};
-    m_state.init = true;
-    m_buffer.clear();
-    m_bufferCount = 0;
-    m_bufferStart = {};
-    return false;
+    CLog::Log(LOGINFO, "CPackerMAT::TryPackTrueHD: seek detected, re-initializing MAT packer state");
+    Reset();
+    m_restarted = true;
+    if (!isMajorSync)
+      return true;
+
+    // The current unit is already a new sync point. Waiting for the
+    // next one would discard the first audio after the jump.
+    m_state.ratebits = info.valid ? info.ratebits : (data[8] >> 4);
+    m_state.outputTiming = info.outputTimingPresent ? info.outputTiming : frameSamples;
+    m_state.outputTimingValid = info.outputTimingPresent;
   }
 
   // Record the offset of frame time to output time, used to size the padding
@@ -335,8 +345,7 @@ bool CPackerMAT::PackTrueHD(const uint8_t* data, int size, int64_t unit)
   m_state.prevMatFramesize = m_state.matFramesize;
   m_state.matFramesize = 0;
 
-  // return true if have MAT packet
-  return !m_outputQueue.empty();
+  return true;
 }
 
 std::vector<uint8_t> CPackerMAT::GetOutputFrame(SFrameStart* start)
@@ -352,8 +361,21 @@ std::vector<uint8_t> CPackerMAT::GetOutputFrame(SFrameStart* start)
   return buffer;
 }
 
+void CPackerMAT::Finish()
+{
+  if (GetCount() > FIRST_OFFSET)
+  {
+    // The final unit has no following header to time its padding.
+    // Keep every byte, including a unit split across two bursts.
+    FillDataBuffer(nullptr, MAT_BUFFER_SIZE - GetCount(), Type::PADDING);
+    FlushPacket();
+  }
+  m_state = {};
+}
+
 void CPackerMAT::Reset()
 {
+  m_restarted = false;
   m_state = {};
   m_buffer.clear();
   m_bufferCount = 0;

@@ -667,7 +667,9 @@ void CVideoPlayerAudio::Process()
     else if (pMsg->IsType(CDVDMsg::GENERAL_EOF))
     {
       CLog::Log(LOGDEBUG, "CVideoPlayerAudio - CDVDMsg::GENERAL_EOF");
-      if (eac3 || (m_pAudioCodec && m_streaminfo.codec == AV_CODEC_ID_DTS &&
+      if (eac3 || (m_pAudioCodec &&
+                   (m_streaminfo.codec == AV_CODEC_ID_DTS ||
+                    m_streaminfo.codec == AV_CODEC_ID_TRUEHD) &&
                    m_pAudioCodec->NeedPassthrough()))
       {
         m_pAudioCodec->EndOfStream();

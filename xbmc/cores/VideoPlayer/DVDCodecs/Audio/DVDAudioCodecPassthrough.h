@@ -48,6 +48,8 @@ private:
   //! Hades: room for size bytes not taken by the parser, false (and the buffer as it was) if none
   bool ReserveBacklog(std::size_t size);
   unsigned int PackTrueHD();
+  //! Take one complete MAT burst, preserving its own start and time.
+  void TakeMATFrame();
   //! Hades: the time of what comes out: that of this unit, less this much
   void SetTrueHDPts(int64_t unit, double secondsBefore, double frameSeconds);
   //! Hades: an E-AC-3 frame of fewer than six blocks goes on in a burst of six (EAC3Burst.h)
@@ -80,6 +82,7 @@ private:
 
   // TrueHD specifics
   std::unique_ptr<CPackerMAT> m_packerMAT;
+  bool m_matEnded{false};
   std::vector<uint8_t> m_trueHDBuffer;
   unsigned int m_trueHDoffset = 0;
   unsigned int m_trueHDframes = 0;

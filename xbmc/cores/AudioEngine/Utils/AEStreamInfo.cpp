@@ -196,6 +196,7 @@ int CAEStreamParser::AddData(uint8_t* data,
     m_finalCore = false;
   bool buffered = size == 0 && m_bufferSize >= 8 && !m_skipBytes &&
                   (m_expectedType == CAEStreamInfo::STREAM_TYPE_EAC3 ||
+                   m_expectedType == CAEStreamInfo::STREAM_TYPE_TRUEHD ||
                    (m_expectedType != CAEStreamInfo::STREAM_TYPE_NULL && AllowsDTS()));
   if (size == 0 && !buffered)
   {

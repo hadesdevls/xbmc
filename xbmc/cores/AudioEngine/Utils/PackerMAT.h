@@ -46,8 +46,15 @@ public:
 
   /*!
    * \param unit Hades: a number for the unit (SFrameStart)
+   * \return false only if this unit must be retried after reading the queued bursts
    */
-  bool PackTrueHD(const uint8_t* data, int size, int64_t unit = -1);
+  [[nodiscard]] bool TryPackTrueHD(const uint8_t* data, int size, int64_t unit = -1);
+  //! Read every complete burst before providing the next access unit.
+  bool HasOutput() const { return !m_outputQueue.empty(); }
+  //! A timing jump invalidated the preceding audio and its timestamps.
+  bool Restarted() const { return m_restarted; }
+  //! Pad a final burst only on an explicit end of input.
+  void Finish();
   std::vector<uint8_t> GetOutputFrame(SFrameStart* start = nullptr);
   //! \brief Hades: the next unit starts a stream, and nothing is kept of the one before
   void Reset();
@@ -95,6 +102,7 @@ private:
 
   MATState m_state{};
 
+  bool m_restarted{false};
   uint32_t m_bufferCount{0};
   std::vector<uint8_t> m_buffer;
   SFrameStart m_bufferStart;

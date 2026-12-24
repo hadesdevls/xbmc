@@ -85,10 +85,21 @@ public:
     m_units.push_back(unit);
     if (m_units.size() > MAX_UNITS)
     {
+      // A single packet can hold more units than the history window.
+      // Preserve its time only across a continuous run of parsed bytes.
+      if (m_units[0].time && m_units[1].follows && !m_units[1].time)
+        m_units[1].time = *m_units[0].time + m_units[0].seconds;
       m_units.pop_front();
       ++m_firstUnit;
     }
     return m_firstUnit + static_cast<int64_t>(m_units.size()) - 1;
+  }
+
+  //! The last unit starts a new run even if the byte offsets meet.
+  void BreakBeforeLastUnit()
+  {
+    if (!m_units.empty())
+      m_units.back().follows = false;
   }
 
   //! \brief The time of a unit, in seconds

@@ -112,6 +112,7 @@ bool CDVDAudioCodecPassthrough::Open(CDVDStreamInfo &hints, CDVDCodecOptions &op
   m_trueHDTimes.Reset();
   m_parsedBytes = 0;
   m_dtsEnded = false;
+  m_matEnded = false;
   if (m_packetTimes)
     m_packetTimes->clear();
   m_trueHDPts = DVD_NOPTS_VALUE;
@@ -148,6 +149,8 @@ void CDVDAudioCodecPassthrough::EndOfStream()
 {
   if (m_isDTS)
     m_dtsEnded = true;
+  else if (m_packerMAT)
+    m_matEnded = true;
   else if (m_packetTimes)
     m_parser.SetNextAC3(CAEStreamParser::NextAC3::INDEPENDENT);
 }
@@ -156,7 +159,9 @@ bool CDVDAudioCodecPassthrough::AddData(const DemuxPacket &packet)
 {
   // A priority message may have interrupted GetData. Ask the player to
   // retry after draining the old packet instead of overwriting its output.
-  if (m_packetTimes && packet.pData && (m_dataSize || m_backlogSize))
+  if ((m_packetTimes || m_packerMAT) && packet.pData && (m_dataSize || m_backlogSize))
+    return false;
+  if (m_packerMAT && (m_packerMAT->HasOutput() || (packet.pData && m_matEnded)))
     return false;
 
   if (m_backlogSize)
@@ -239,7 +244,8 @@ bool CDVDAudioCodecPassthrough::AddData(const DemuxPacket &packet)
     m_backlogSize += iSize;
   }
 
-  if (m_packetTimes && !pData && !m_dataSize && !m_backlogSize && m_parser.GetBufferSize() >= 8)
+  if ((m_packetTimes || m_packerMAT) && !pData && !m_dataSize && !m_backlogSize &&
+      m_parser.GetBufferSize() >= 8)
   {
     // The remaining bytes of a large packet must precede the end marker.
     if (m_dtsEnded)
@@ -312,20 +318,32 @@ bool CDVDAudioCodecPassthrough::AddData(const DemuxPacket &packet)
     }
     else // IEC
     {
-      if (m_packerMAT->PackTrueHD(m_buffer, m_dataSize, unit))
+      if (!m_packerMAT->TryPackTrueHD(m_buffer, m_dataSize, unit))
+        return false;
+      if (m_packerMAT->Restarted())
       {
-        CPackerMAT::SFrameStart start;
-        m_trueHDBuffer = m_packerMAT->GetOutputFrame(&start);
-        m_dataSize = TRUEHD_BUF_SIZE;
-        const double before = static_cast<double>(start.offset) - CPackerMAT::FIRST_OFFSET;
-        SetTrueHDPts(start.unit, before / CPackerMAT::UNIT_BYTES * unitSeconds, frameSeconds);
+        m_trueHDTimes.BreakBeforeLastUnit();
+        m_trueHDPts = DVD_NOPTS_VALUE;
       }
+      if (m_packerMAT->HasOutput())
+        TakeMATFrame();
       else
         m_dataSize = 0;
     }
   }
 
   return true;
+}
+
+void CDVDAudioCodecPassthrough::TakeMATFrame()
+{
+  CPackerMAT::SFrameStart start;
+  m_trueHDBuffer = m_packerMAT->GetOutputFrame(&start);
+  m_dataSize = TRUEHD_BUF_SIZE;
+  m_format.m_streamInfo.m_frameSize = m_dataSize;
+  const double unitSeconds = AE::CTrueHDTimes::UnitSeconds(m_format.m_streamInfo.m_sampleRate);
+  const double before = static_cast<double>(start.offset) - CPackerMAT::FIRST_OFFSET;
+  SetTrueHDPts(start.unit, before / CPackerMAT::UNIT_BYTES * unitSeconds, 24 * unitSeconds);
 }
 
 void CDVDAudioCodecPassthrough::JoinEAC3()
@@ -518,19 +536,33 @@ void CDVDAudioCodecPassthrough::GetData(DVDAudioFrame &frame)
 
 int CDVDAudioCodecPassthrough::GetData(uint8_t** dst)
 {
-  // Several complete units can arrive in one packet. A burst of short
-  // frames may need more than one of them before there is output.
+  // Drain complete MAT bursts before parsing more input. A packet may
+  // contain many units and a single unit can complete several bursts.
+  if (!m_dataSize && m_packerMAT && m_packerMAT->HasOutput())
+    TakeMATFrame();
+  const bool drain = m_packetTimes || m_packerMAT;
   while (!m_dataSize)
   {
     const auto held = m_parser.GetBufferSize();
     const auto backlog = m_backlogSize;
-    if (m_packetTimes && !backlog && held < 8)
+    if (drain && !backlog && held < 8)
       break;
     AddData(DemuxPacket());
-    if (!m_packetTimes || (m_backlogSize >= backlog && m_parser.GetBufferSize() >= held))
+    if (!drain || (m_backlogSize >= backlog && m_parser.GetBufferSize() >= held))
       break;
   }
 
+  if (!m_dataSize && m_matEnded)
+  {
+    m_matEnded = false;
+    m_packerMAT->Finish();
+    if (m_packerMAT->HasOutput())
+      TakeMATFrame();
+    // A partial unit at the end cannot belong to the next stream.
+    m_parser.Reset();
+    m_trueHDTimes.Reset();
+    m_parsedBytes = 0;
+  }
   if (m_format.m_streamInfo.m_type == CAEStreamInfo::STREAM_TYPE_TRUEHD)
     *dst = m_trueHDBuffer.data();
   else
@@ -556,6 +588,7 @@ void CDVDAudioCodecPassthrough::Reset()
   m_trueHDTimes.Reset();
   m_parsedBytes = 0;
   m_dtsEnded = false;
+  m_matEnded = false;
   if (m_packetTimes)
     m_packetTimes->clear();
   m_trueHDPts = DVD_NOPTS_VALUE;
