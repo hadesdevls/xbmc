@@ -969,6 +969,27 @@ constexpr bool TakeAwayHeldInfoFrame(bool layoutMode, uint64_t held, uint64_t ow
   return layoutMode && held != 0 && held != own;
 }
 
+/*!
+ * \brief Hades: the arrangement that the next 3D layout is chosen for (Choose())
+ *
+ * A side-by-side source (an MVC film too) is drawn one above the other only while frame packing
+ * is what the display takes (CWinSystemGbm::GetStereoOutputArrangement()). Once the driver refused
+ * frame packing, the eyes go back to side by side from the next frame on, and the layout chosen
+ * for the frame drawn before (top and bottom) would last only until then: NTM-3D saw it on four
+ * NVIDIA cards, top and bottom for 3.4 s, then side by side half, two changes of mode where one
+ * does. A source that is top and bottom itself is drawn so whatever the display takes.
+ * \param topAndBottom the last frame drew the eyes one above the other
+ * \param forFramePacking ... only because frame packing was preferred, for a side-by-side source
+ * \param framePackingRefused frame packing was refused since
+ */
+constexpr Arrangement ArrangementToChoose(bool topAndBottom, bool forFramePacking,
+                                          bool framePackingRefused)
+{
+  if (topAndBottom && !(forFramePacking && framePackingRefused))
+    return Arrangement::TOP_AND_BOTTOM;
+  return Arrangement::SIDE_BY_SIDE;
+}
+
 } // namespace STEREO
 } // namespace GBM
 } // namespace WINDOWING

@@ -1206,6 +1206,11 @@ private:
   int m_stereoLeaveTries{0}; //!< times in a row that a 3D mode stayed when a 2D one was set
   std::string m_stereoStatus; //!< see TellStereoOutput()
   std::atomic<bool> m_stereoArrangementTold{false};
+  //! Hades: the eyes are drawn one above the other only for frame packing, from a side-by-side
+  //! source (GetStereoOutputArrangement()); for ArrangementToChoose()
+  std::atomic<bool> m_stereoDrawnForFramePacking{false};
+  //! Hades: the arrangement that the next 3D layout is chosen for (STEREO::ArrangementToChoose())
+  STEREO::Arrangement ArrangementToChoose(RenderStereoMode drawn) const;
   //! What the display says of 3D, under m_infoLock (other threads ask): the modes of its
   //! connector as they were when the resolutions were made of them (UpdateResolutions(): the
   //! place of a mode among them is the strId of its resolution), and the 3D part of its

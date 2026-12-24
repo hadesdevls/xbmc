@@ -727,12 +727,6 @@ bool IsSplitStereoMode(RenderStereoMode mode)
   return mode == RenderStereoMode::SPLIT_HORIZONTAL || mode == RenderStereoMode::SPLIT_VERTICAL;
 }
 
-STEREO::Arrangement ArrangementOf(RenderStereoMode mode)
-{
-  return mode == RenderStereoMode::SPLIT_HORIZONTAL ? STEREO::Arrangement::TOP_AND_BOTTOM
-                                                   : STEREO::Arrangement::SIDE_BY_SIDE;
-}
-
 // Kodi's option of the whitelist (CResolutionUtils::FindResolutionFromWhitelist())
 constexpr const char* SETTING_VIDEOSCREEN_WHITELIST_DOUBLEREFRESHRATE =
     "videoscreen.whitelistdoublerefreshrate";
@@ -948,7 +942,7 @@ bool CWinSystemGbm::GetStereoOutputMode(RESOLUTION res,
   STEREO::Choice choice;
   if (GetStereoOffers(offers, allowed, reason, true))
   {
-    choice = STEREO::Choose(offers, base, ArrangementOf(mode), allowed);
+    choice = STEREO::Choose(offers, base, ArrangementToChoose(mode), allowed);
     if (choice.layout == STEREO::Layout::NONE)
     {
       reason = allowed.framePacking && allowed.halfModes && allowed.infoFrame
@@ -1044,10 +1038,19 @@ bool CWinSystemGbm::GetStereoOutputMode(RESOLUTION res,
   return true;
 }
 
+STEREO::Arrangement CWinSystemGbm::ArrangementToChoose(RenderStereoMode drawn) const
+{
+  return STEREO::ArrangementToChoose(drawn == RenderStereoMode::SPLIT_HORIZONTAL,
+                                     m_stereoDrawnForFramePacking, m_stereoRefusedFramePacking);
+}
+
 RenderStereoMode CWinSystemGbm::GetStereoOutputArrangement(RenderStereoMode wanted)
 {
   if (wanted != RenderStereoMode::SPLIT_VERTICAL || !m_DRM)
+  {
+    m_stereoDrawnForFramePacking = false; // (Hades: ArrangementToChoose())
     return wanted;
+  }
 
   const RESOLUTION_INFO entry =
       CDisplaySettings::GetInstance().GetResolutionInfo(GetGfxContext().GetVideoResolution());
@@ -1057,6 +1060,7 @@ RenderStereoMode CWinSystemGbm::GetStereoOutputArrangement(RenderStereoMode want
   const bool packed =
       !entry.strId.empty() && GetStereoOffers(offers, allowed, reason, false) &&
       STEREO::PrefersTopAndBottom(offers, std::atoi(entry.strId.c_str()), allowed);
+  m_stereoDrawnForFramePacking = packed; // (Hades: ArrangementToChoose())
   if (m_stereoArrangementTold.exchange(packed) != packed && packed)
     CLog::Log(LOGINFO,
               "3D output: the display takes frame packing for {}: the eyes are drawn one above "
@@ -1175,7 +1179,7 @@ void CWinSystemGbm::PrepareStereoInfoFrame(const RESOLUTION_INFO& res)
     if (GetStereoOffers(offers, allowed, reason, true))
     {
       const int base = std::atoi(res.strId.c_str());
-      const STEREO::Choice choice = STEREO::Choose(offers, base, ArrangementOf(drawn), allowed);
+      const STEREO::Choice choice = STEREO::Choose(offers, base, ArrangementToChoose(drawn), allowed);
       if (choice.infoFrame && choice.mode == base)
         wanted = choice.layout;
     }
