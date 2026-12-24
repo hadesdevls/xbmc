@@ -19,6 +19,7 @@
 #include "VideoInfoDownloader.h"
 #include "cores/VideoPlayer/DVDFileInfo.h"
 #include "dialogs/GUIDialogExtendedProgressBar.h"
+#include "dialogs/GUIDialogKaiToast.h"
 #include "dialogs/GUIDialogProgress.h"
 #include "events/EventLog.h"
 #include "events/MediaLibraryEvent.h"
@@ -30,6 +31,7 @@
 #include "filesystem/PluginDirectory.h"
 #include "filesystem/StackDirectory.h"
 #include "guilib/GUIComponent.h"
+#include "guilib/GUIUtils.h"
 #include "guilib/GUIWindowManager.h"
 #include "interfaces/AnnouncementManager.h"
 #include "messaging/helpers/DialogOKHelper.h"
@@ -3400,8 +3402,9 @@ CVideoInfoScanner::~CVideoInfoScanner()
 
     const std::string name{type == ScanSummary::Type::TV_SHOW ? CURL::GetRedacted(path)
                                                               : URIUtils::GetFileName(path)};
-    const std::string& text{
-        CServiceBroker::GetResourcesComponent().GetLocalizeStrings().Get(failed ? 24191 : 24147)};
+    const std::string text{
+        failed ? CGUIUtils::GetHadesString(24191, 54251)
+               : CServiceBroker::GetResourcesComponent().GetLocalizeStrings().Get(24147)};
     eventLog->Add(std::make_shared<CMediaLibraryEvent>(
         mediaType, path, 24145, StringUtils::Format(text, mediaType, name),
         EventLevel::Warning));
@@ -3469,17 +3472,23 @@ CVideoInfoScanner::~CVideoInfoScanner()
 
     if (auto* eventLog{CServiceBroker::GetEventLog()}; eventLog)
     {
-      // Shown when a lookup failed, as a scan in the background no longer asks about each failure
-      eventLog->Add(
-          std::make_shared<CNotificationEvent>(
-              24145,
-              StringUtils::Format(
-                  CServiceBroker::GetResourcesComponent().GetLocalizeStrings().Get(24190),
-                  added.size(), existing.size(), unchangedDirectories, notFound.size(),
-                  failed.size()),
-              notFound.empty() && failed.empty() ? EventLevel::Basic : EventLevel::Warning),
-          !failed.empty(), false);
+      eventLog->Add(std::make_shared<CNotificationEvent>(
+          24145,
+          StringUtils::Format(CGUIUtils::GetHadesString(24190, 54250), added.size(),
+                              existing.size(), unchangedDirectories, notFound.size(),
+                              failed.size()),
+          notFound.empty() && failed.empty() ? EventLevel::Basic : EventLevel::Warning));
     }
+
+    // Shown when a lookup failed, as a scan in the background no longer asks about each failure.
+    // Hades: said in few words, as the totals are too long to be read in the time a notification is
+    // shown, and how many failed is the last of them
+    if (!failed.empty())
+      CGUIDialogKaiToast::QueueNotification(
+          CGUIDialogKaiToast::Warning,
+          CServiceBroker::GetResourcesComponent().GetLocalizeStrings().Get(24145),
+          StringUtils::Format(CGUIUtils::GetHadesString(62252, 54252), failed.size()),
+          TOAST_DISPLAY_TIME, false);
   }
 
   void CVideoInfoScanner::SkipRelatedDirectories(std::string_view originalDirectory)

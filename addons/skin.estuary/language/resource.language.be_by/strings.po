@@ -5964,6 +5964,24 @@ msgctxt "#54245"
 msgid "The PC could not be set to start {0} next, so it was not restarted. Nothing was changed. To go to {0}, restart and choose it in the boot menu of the PC."
 msgstr "Не ўдалося зрабіць так, каб наступнай запусцілася сістэма {0}, таму ПК не перазапушчаны. Нічога не змененае. Каб перайсці ў {0}, перазапусціце і абярыце гэтую сістэму ў меню загрузкі ПК."
 
+#. Hades: event log entry once a scan of the video library has finished (core #24190)
+#: xbmc/video/VideoInfoScanner.cpp
+msgctxt "#54250"
+msgid "Scan finished: {0:d} added, {1:d} rescanned but already in the library, {2:d} unchanged folders skipped, {3:d} not found, {4:d} failed"
+msgstr "Сканаванне скончана. Дададзена: {0:d}; ужо ў бібліятэцы: {1:d}; прапушчана папак без змен: {2:d}; не знойдзена: {3:d}; з памылкай: {4:d}"
+
+#. Hades: event log entry for an item a scan of the video library couldn't look up; {0:s} is what it is, such as movie, and {1:s} its name (core #24191)
+#: xbmc/video/VideoInfoScanner.cpp
+msgctxt "#54251"
+msgid "Lookup failed for {0:s}: {1:s}"
+msgstr "Памылка пошуку для {0:s}: {1:s}"
+
+#. Hades: notification at the end of a scan of the video library in which lookups failed; {0:d} is how many (core #62252)
+#: xbmc/video/VideoInfoScanner.cpp
+msgctxt "#54252"
+msgid "Information could not be downloaded for some videos ({0:d}). The next scan will try again."
+msgstr "Не ўдалося спампаваць звесткі для некаторых відэа ({0:d}). Наступнае сканаванне паспрабуе зноў."
+
 #: system/settings/settings.xml
 #. Hades: label of setting "videoscreen.hadesguicurve" (core #62190)
 msgctxt "#54190"

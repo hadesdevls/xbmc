@@ -5976,6 +5976,24 @@ msgctxt "#54245"
 msgid "The PC could not be set to start {0} next, so it was not restarted. Nothing was changed. To go to {0}, restart and choose it in the boot menu of the PC."
 msgstr "அடுத்ததாக {0} தொடங்குமாறு PC-ஐ அமைக்க முடியவில்லை, எனவே மறுதொடக்கம் செய்யப்படவில்லை. எதுவும் மாற்றப்படவில்லை. {0} அமைப்புக்குச் செல்ல, மறுதொடக்கம் செய்து PC-யின் துவக்க மெனுவில் அதைத் தேர்ந்தெடுக்கவும்."
 
+#. Hades: event log entry once a scan of the video library has finished (core #24190)
+#: xbmc/video/VideoInfoScanner.cpp
+msgctxt "#54250"
+msgid "Scan finished: {0:d} added, {1:d} rescanned but already in the library, {2:d} unchanged folders skipped, {3:d} not found, {4:d} failed"
+msgstr "வருடல் முடிந்தது. சேர்க்கப்பட்டவை: {0:d}; ஏற்கனவே நூலகத்தில் உள்ளவை: {1:d}; தவிர்க்கப்பட்ட மாறாத கோப்புறைகள்: {2:d}; காணப்படாதவை: {3:d}; தோல்வியுற்றவை: {4:d}"
+
+#. Hades: event log entry for an item a scan of the video library couldn't look up; {0:s} is what it is, such as movie, and {1:s} its name (core #24191)
+#: xbmc/video/VideoInfoScanner.cpp
+msgctxt "#54251"
+msgid "Lookup failed for {0:s}: {1:s}"
+msgstr "{0:s} தேடல் தோல்வியடைந்தது: {1:s}"
+
+#. Hades: notification at the end of a scan of the video library in which lookups failed; {0:d} is how many (core #62252)
+#: xbmc/video/VideoInfoScanner.cpp
+msgctxt "#54252"
+msgid "Information could not be downloaded for some videos ({0:d}). The next scan will try again."
+msgstr "சில வீடியோக்களின் தகவலைப் பதிவிறக்க முடியவில்லை ({0:d}). அடுத்த வருடல் மீண்டும் முயலும்."
+
 #: system/settings/settings.xml
 #. Hades: label of setting "videoscreen.hadesguicurve" (core #62190)
 msgctxt "#54190"

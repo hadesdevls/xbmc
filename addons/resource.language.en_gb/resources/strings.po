@@ -16977,12 +16977,14 @@ msgstr ""
 #empty strings from id 24188 to 24189
 
 #. Event log entry once a video library scan has finished
+#. Hades: translated in Estuary (#54250)
 #: xbmc/video/VideoInfoScanner.cpp
 msgctxt "#24190"
 msgid "Scan finished: {0:d} added, {1:d} rescanned but already in the library, {2:d} unchanged folders skipped, {3:d} not found, {4:d} failed"
 msgstr ""
 
 #. Event log entry for an item a video library scan couldn't look up
+#. Hades: translated in Estuary (#54251)
 #: xbmc/video/VideoInfoScanner.cpp
 msgctxt "#24191"
 msgid "Lookup failed for {0:s}: {1:s}"
@@ -28987,6 +28989,12 @@ msgstr ""
 #. Hades: message of builtin RebootToOtherSystem when the firmware does not take the next start; {0} is the name of the system; translated in Estuary (#54245)
 msgctxt "#62245"
 msgid "The PC could not be set to start {0} next, so it was not restarted. Nothing was changed. To go to {0}, restart and choose it in the boot menu of the PC."
+msgstr ""
+
+#: xbmc/video/VideoInfoScanner.cpp
+#. Hades: notification at the end of a scan of the video library in which lookups failed; {0:d} is how many; translated in Estuary (#54252)
+msgctxt "#62252"
+msgid "Information could not be downloaded for some videos ({0:d}). The next scan will try again."
 msgstr ""
 
 #. Hades: label of setting "videoplayer.hadesactiveareazoom"; translated in Estuary (#54260)

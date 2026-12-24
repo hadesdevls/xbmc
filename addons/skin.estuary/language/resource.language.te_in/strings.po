@@ -5976,6 +5976,24 @@ msgctxt "#54245"
 msgid "The PC could not be set to start {0} next, so it was not restarted. Nothing was changed. To go to {0}, restart and choose it in the boot menu of the PC."
 msgstr "తర్వాత {0} ప్రారంభం కావడానికి PCని సెట్ చేయలేకపోయింది, కాబట్టి రీస్టార్ట్ కాలేదు. ఏదీ మారలేదు. {0} సిస్టమ్‌కు వెళ్లడానికి, రీస్టార్ట్ చేసి PC బూట్ మెనూలో దాన్ని ఎంచుకోండి."
 
+#. Hades: event log entry once a scan of the video library has finished (core #24190)
+#: xbmc/video/VideoInfoScanner.cpp
+msgctxt "#54250"
+msgid "Scan finished: {0:d} added, {1:d} rescanned but already in the library, {2:d} unchanged folders skipped, {3:d} not found, {4:d} failed"
+msgstr "స్కాన్ పూర్తయింది. జోడించినవి: {0:d}; ఇప్పటికే లైబ్రరీలో ఉన్నవి: {1:d}; దాటవేసిన మారని ఫోల్డర్‌లు: {2:d}; కనుగొనబడనివి: {3:d}; విఫలమైనవి: {4:d}"
+
+#. Hades: event log entry for an item a scan of the video library couldn't look up; {0:s} is what it is, such as movie, and {1:s} its name (core #24191)
+#: xbmc/video/VideoInfoScanner.cpp
+msgctxt "#54251"
+msgid "Lookup failed for {0:s}: {1:s}"
+msgstr "{0:s} శోధన విఫలమైంది: {1:s}"
+
+#. Hades: notification at the end of a scan of the video library in which lookups failed; {0:d} is how many (core #62252)
+#: xbmc/video/VideoInfoScanner.cpp
+msgctxt "#54252"
+msgid "Information could not be downloaded for some videos ({0:d}). The next scan will try again."
+msgstr "కొన్ని వీడియోల సమాచారాన్ని డౌన్‌లోడ్ చేయడం సాధ్యపడలేదు ({0:d}). తదుపరి స్కాన్ మళ్లీ ప్రయత్నిస్తుంది."
+
 #: system/settings/settings.xml
 #. Hades: label of setting "videoscreen.hadesguicurve" (core #62190)
 msgctxt "#54190"

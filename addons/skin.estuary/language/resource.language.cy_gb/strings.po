@@ -5976,6 +5976,24 @@ msgctxt "#54245"
 msgid "The PC could not be set to start {0} next, so it was not restarted. Nothing was changed. To go to {0}, restart and choose it in the boot menu of the PC."
 msgstr "Nid oedd modd gosod y PC i gychwyn {0} nesaf, felly ni chafodd ei ailgychwyn. Ni newidiwyd dim. I fynd i {0}, ailgychwynnwch a'i ddewis yn newislen cist y PC."
 
+#. Hades: event log entry once a scan of the video library has finished (core #24190)
+#: xbmc/video/VideoInfoScanner.cpp
+msgctxt "#54250"
+msgid "Scan finished: {0:d} added, {1:d} rescanned but already in the library, {2:d} unchanged folders skipped, {3:d} not found, {4:d} failed"
+msgstr "Sgan wedi gorffen. Ychwanegwyd: {0:d}; eisoes yn y llyfrgell: {1:d}; ffolderi heb newid a hepgorwyd: {2:d}; heb eu canfod: {3:d}; methwyd: {4:d}"
+
+#. Hades: event log entry for an item a scan of the video library couldn't look up; {0:s} is what it is, such as movie, and {1:s} its name (core #24191)
+#: xbmc/video/VideoInfoScanner.cpp
+msgctxt "#54251"
+msgid "Lookup failed for {0:s}: {1:s}"
+msgstr "Methodd y chwiliad am {0:s}: {1:s}"
+
+#. Hades: notification at the end of a scan of the video library in which lookups failed; {0:d} is how many (core #62252)
+#: xbmc/video/VideoInfoScanner.cpp
+msgctxt "#54252"
+msgid "Information could not be downloaded for some videos ({0:d}). The next scan will try again."
+msgstr "Nid oedd modd llwytho gwybodaeth i lawr ar gyfer rhai fideos ({0:d}). Bydd y sgan nesaf yn ceisio eto."
+
 #: system/settings/settings.xml
 #. Hades: label of setting "videoscreen.hadesguicurve" (core #62190)
 msgctxt "#54190"
