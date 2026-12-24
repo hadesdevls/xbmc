@@ -92,6 +92,11 @@ CURLMsg* DllLibCurl::multi_info_read(CURLM* multi_handle, int* msgs_in_queue)
   return curl_multi_info_read(multi_handle, msgs_in_queue);
 }
 
+CURLMcode DllLibCurl::multi_poll(CURLM* multi_handle, int timeout_ms)
+{
+  return curl_multi_poll(multi_handle, nullptr, 0, timeout_ms, nullptr);
+}
+
 CURLMcode DllLibCurl::multi_cleanup(CURLM* handle)
 {
   return curl_multi_cleanup(handle);
@@ -130,7 +135,13 @@ DllLibCurlGlobal::~DllLibCurlGlobal()
     if (session.m_easy)
       easy_cleanup(session.m_easy);
     if (session.m_multi)
+    {
+      // Kodi exits: the name lookups still running (a resolver that does not answer IPv6 queries
+      // keeps one for 10 s per nameserver) are not waited for, as libcurl allows a program that
+      // exits (CURLMOPT_QUICK_EXIT)
+      curl_multi_setopt(session.m_multi, CURLMOPT_QUICK_EXIT, 1L);
       multi_cleanup(session.m_multi);
+    }
   }
   // close libcurl
   curl_global_cleanup();
@@ -260,6 +271,22 @@ void DllLibCurlGlobal::easy_release(CURL_HANDLE** easy_handle, CURLM** multi_han
       return;
     }
   }
+}
+
+CURLM* DllLibCurlGlobal::session_multi(CURL_HANDLE* easy_handle)
+{
+  std::unique_lock lock(m_critSection);
+
+  for (auto& it : m_sessions)
+  {
+    if (it.m_easy == easy_handle)
+    {
+      if (!it.m_multi)
+        it.m_multi = multi_init();
+      return it.m_multi;
+    }
+  }
+  return nullptr;
 }
 
 CURL_HANDLE* DllLibCurlGlobal::easy_duphandle(CURL_HANDLE* easy_handle)
