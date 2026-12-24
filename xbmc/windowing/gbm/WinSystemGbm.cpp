@@ -916,6 +916,10 @@ bool CWinSystemGbm::GetStereoOffers(std::vector<STEREO::Offer>& offers,
   allowed.framePacking = !m_stereoRefusedFramePacking;
   allowed.halfModes = !m_stereoRefusedHalfModes;
   allowed.infoFrame = !m_stereoRefusedInfoFrame;
+  // Hades: a half layout at fewer lines (1080p from 2160p), told, where the display has none at the
+  // size of Kodi's mode: at Automatic, not at "Automatic, keep 2160p" (STEREO::Allowed::fewerLines)
+  allowed.fewerLines = settings->GetInt(CSettings::SETTING_VIDEOSCREEN_HADES3DOUTPUT) !=
+                       STEREO::OUTPUT_AUTOMATIC_KEEP_LINES;
   // With a whitelist of modes, a timing of another size than the one Kodi chose is taken only
   // where the whitelist has its 2D mode
   allowed.otherSize = !CResolutionUtils::HasWhitelist();
@@ -1011,6 +1015,16 @@ bool CWinSystemGbm::GetStereoOutputMode(RESOLUTION res,
       reason = allowed.framePacking && allowed.halfModes && allowed.infoFrame
                    ? "the display has no 3D mode for it at this refresh rate"
                    : "the driver did not take what the display has for it";
+      // Hades: ... where the display has it at fewer lines, the setting keeps the lines
+      // (STEREO::Allowed::fewerLines)
+      STEREO::Allowed fewer = allowed;
+      fewer.fewerLines = true;
+      if (!allowed.fewerLines &&
+          STEREO::Choose(offers, base, ArrangementToChoose(mode), fewer).layout !=
+              STEREO::Layout::NONE)
+        reason = "the display takes this 3D layout at this refresh rate only at fewer lines, and "
+                 "\"Switch the display to 3D (HDMI)\" is \"Automatic, keep 2160p\" (at "
+                 "\"Automatic\" it goes out there, told, and the display switches to 3D by itself)";
       // Hades: ... or, on a DisplayPort output, what is behind it (issue 26: an active converter)
       if (const char* adaptor = StereoAdaptorReason())
         reason = adaptor;
@@ -1092,6 +1106,22 @@ bool CWinSystemGbm::GetStereoOutputMode(RESOLUTION res,
     info = chosen;
     info.strOutput = entry.strOutput;
     gfx.ResetOverscan(info);
+    // Hades: ... of fewer lines (STEREO::Allowed::fewerLines): said, with what each eye has and
+    // what the setting would keep
+    if (choice.layout != STEREO::Layout::FRAME_PACKING && timing.iScreenHeight < entry.iScreenHeight)
+    {
+      const bool sideBySide = choice.layout == STEREO::Layout::SIDE_BY_SIDE_HALF;
+      TellStereoOutput(StringUtils::Format(
+          "{} at {} for {}: the display takes this 3D layout only up to {} lines at this rate, so it "
+          "goes out there, told, and the display switches to 3D by itself; each eye has {}x{} (at "
+          "{}, {}x{}, the display switched to 3D by hand: \"Switch the display to 3D (HDMI)\", "
+          "\"Automatic, keep 2160p\")",
+          STEREO::LayoutName(choice.layout), timing.strMode, entry.strMode, timing.iScreenHeight,
+          sideBySide ? timing.iScreenWidth / 2 : timing.iScreenWidth,
+          sideBySide ? timing.iScreenHeight : timing.iScreenHeight / 2, entry.strMode,
+          sideBySide ? entry.iScreenWidth / 2 : entry.iScreenWidth,
+          sideBySide ? entry.iScreenHeight : entry.iScreenHeight / 2));
+    }
   }
   if (std::fabs(timing.fRefreshRate - entry.fRefreshRate) >= 0.01f)
     TellStereoOutput(StringUtils::Format(
