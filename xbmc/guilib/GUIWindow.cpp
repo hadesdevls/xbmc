@@ -34,6 +34,7 @@
 #include "utils/log.h"
 #include "windowing/WinSystem.h"
 
+#include <algorithm>
 #include <array>
 #include <chrono>
 #include <mutex>
@@ -62,6 +63,25 @@ struct OpenOverVideo
   bool processed = false; //!< its first frame was processed
 };
 std::array<OpenOverVideo, 4> g_opensOverVideo;
+
+bool IsArrow(int action)
+{
+  return action == ACTION_MOVE_LEFT || action == ACTION_MOVE_RIGHT || action == ACTION_MOVE_UP ||
+         action == ACTION_MOVE_DOWN;
+}
+
+/*!
+ * Hades: a button that only the pointer can reach, such as the ground around a dialog, which closes it. It has no id,
+ * so nothing goes to it, and nowhere to go from it. With an air mouse the pointer passes over it all the time, and
+ * then the arrows of the same remote did nothing more in the dialog.
+ */
+bool OnlyForThePointer(const CGUIControl& control)
+{
+  if (control.GetID() != 0 || control.GetControlType() != CGUIControl::GUICONTROL_BUTTON)
+    return false;
+  return std::ranges::none_of(std::array{ACTION_MOVE_LEFT, ACTION_MOVE_RIGHT, ACTION_MOVE_UP, ACTION_MOVE_DOWN},
+                              [&control](int arrow) { return control.GetAction(arrow).HasAnyActions(); });
+}
 
 //! the open of this window being timed, if any
 OpenOverVideo* OpenOverVideoOf(const CGUIWindow* window)
@@ -536,6 +556,18 @@ bool CGUIWindow::OnAction(const CAction &action)
     return EVENT_RESULT_UNHANDLED != OnMouseAction(action);
 
   CGUIControl *focusedControl = GetFocusedControl();
+  // Hades: the arrows go back to where the focus was before the pointer took it away
+  if (focusedControl && IsArrow(action.GetID()) && OnlyForThePointer(*focusedControl))
+  {
+    int id = m_focusBeforePointer;
+    if (!id || !GetFirstFocusableControl(id))
+      id = m_defaultControl;
+    if (id && GetFirstFocusableControl(id))
+    {
+      CGUIMessage msg(GUI_MSG_SETFOCUS, GetID(), id);
+      return OnMessage(msg);
+    }
+  }
   if (focusedControl)
   {
     while (focusedControl && focusedControl != this)
@@ -642,6 +674,8 @@ EVENT_RESULT CGUIWindow::OnMouseAction(const CAction &action)
     }
   }
 
+  if (const int focused = GetFocusedControlID())
+    m_focusBeforePointer = focused;
   UnfocusFromPoint(mousePoint);
 
   return SendMouseEvent(mousePoint, event);
@@ -674,6 +708,7 @@ void CGUIWindow::OnInitWindow()
   m_hasProcessed = false;
   m_closing = false;
   m_active = true;
+  m_focusBeforePointer = 0;
   // CGUIWindowManager::DeInitialize() turns them off to close every window at once, and a window
   // without a skin file isn't loaded again, which would turn them back on: its close animation then
   // never ends, and the window stays open

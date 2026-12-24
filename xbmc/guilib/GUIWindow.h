@@ -323,6 +323,8 @@ protected:
 
   int m_menuControlID;
   int m_menuLastFocusedControlID;
+  //! Hades: the control with an id that had the focus when the pointer last moved or clicked
+  int m_focusBeforePointer{0};
   bool m_custom;
 
 private:
