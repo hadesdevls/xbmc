@@ -107,11 +107,17 @@ public:
    * \param followed the output that this setting was following before, empty when none
    * \param missing set, when not null, to whether the outputs listed in this start do not include
    *        the configured one (its driver lists no such output, or none)
+   * \param familyListed set, when not null, to whether, the configured output not being listed,
+   *        other outputs of its family are (INTERNAL::OutputFamily(): of its kind, on its card)
    */
   std::string FollowDisplay(const std::string& device,
                             const std::string& followed,
                             bool passthrough,
-                            bool* missing = nullptr) const;
+                            bool* missing = nullptr,
+                            bool* familyListed = nullptr) const;
+  //! Hades: the device is not listed in this start, but other outputs of its family are: a port
+  //! that could not be opened when the outputs were listed (see FollowDisplay())
+  bool IsMissingBesideItsFamily(const std::string& device) const;
   //! Hades: the output that OpenSink() opens when the one asked for cannot be opened: the first
   //! output of the list, or the output with the display in its place; empty when none
   std::string FallbackOutput(bool passthrough) const;

@@ -854,10 +854,13 @@ bool NamesDisplayOutput(const AESinkDevice& dev)
 std::string CActiveAESink::FollowDisplay(const std::string& device,
                                          const std::string& followed,
                                          bool passthrough,
-                                         bool* missing) const
+                                         bool* missing,
+                                         bool* familyListed) const
 {
   if (missing)
     *missing = false;
+  if (familyListed)
+    *familyListed = false;
   const AESinkDevice dev = CAESinkFactory::ParseDevice(device);
   if (dev.driver.empty() || dev.name.empty())
     return device;
@@ -881,23 +884,35 @@ std::string CActiveAESink::FollowDisplay(const std::string& device,
                               ? FollowCandidate::Display::ABSENT
                               : FollowCandidate::Display::UNKNOWN;
       candidate.usable = IsUsableFor(d, passthrough);
+      candidate.family = INTERNAL::OutputFamily(d.m_deviceName, d.GetFriendlyName());
       outputs.push_back(std::move(candidate));
       there = there || d.m_deviceName == dev.name;
     }
 
     // (only an output of the same driver is followed to)
     const AESinkDevice was = CAESinkFactory::ParseDevice(followed);
+    const std::string family = INTERNAL::OutputFamily(dev.name, dev.friendlyName);
     const int other = INTERNAL::FollowedDisplayOutput(
         outputs, dev.name, NamesDisplayOutput(dev),
-        was.driver == sink.m_sinkName ? was.name : std::string());
+        was.driver == sink.m_sinkName ? was.name : std::string(), family);
     if (missing)
       *missing = !there;
+    if (familyListed)
+      *familyListed = !there && INTERNAL::FamilyListed(outputs, family);
     return other >= 0 ? sink.m_deviceInfoList[other].ToDeviceString(sink.m_sinkName) : device;
   }
   // (a driver that lists no output, or none in this start)
   if (missing)
     *missing = true;
   return device;
+}
+
+bool CActiveAESink::IsMissingBesideItsFamily(const std::string& device) const
+{
+  bool missing = false;
+  bool familyListed = false;
+  FollowDisplay(device, std::string(), false, &missing, &familyListed);
+  return missing && familyListed;
 }
 
 // Hades: as OpenSink() falls back
