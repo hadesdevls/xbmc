@@ -1438,6 +1438,8 @@ void CVideoPlayer::CheckBetterStream(CCurrentStream& current, CDemuxStream* stre
 
 void CVideoPlayer::Prepare()
 {
+  // a new file: whether its video is progressive, and its display mode, are chosen again
+  m_renderManager.NewFile();
 #ifdef HAVE_DVBRIDGE
   // a new video, before its input and streams open: the display is looked at again and, when it
   // changed, native Dolby Vision output disabled by a failure is tried with it (never during a
@@ -4698,6 +4700,10 @@ bool CVideoPlayer::OpenVideoStream(CDVDStreamInfo& hint, bool reset)
   if (hint.flags & AV_DISPOSITION_ATTACHED_PIC)
     return false;
 
+  CLog::Log(LOGINFO, "CVideoPlayer::OpenVideoStream - {}: {}",
+            hint.progressive ? "progressive" : "not known to be progressive",
+            hint.progressiveReason);
+
   bool nativeDV = false;
 #ifdef HAVE_DVBRIDGE
   if (m_CurrentVideo.id < 0 || m_dvNewFile)
@@ -4723,14 +4729,16 @@ bool CVideoPlayer::OpenVideoStream(CDVDStreamInfo& hint, bool reset)
                                                    (double)DVD_TIME_BASE * hint.fpsscale /
                                                    (hint.fpsrate * (hint.interlaced ? 2 : 1)));
 
-      RESOLUTION res = CResolutionUtils::ChooseBestResolution(static_cast<float>(framerate), hint.width, hint.height, !hint.stereo_mode.empty(), nativeDV);
+      RESOLUTION res = CResolutionUtils::ChooseBestResolution(
+          static_cast<float>(framerate), hint.width, hint.height, !hint.stereo_mode.empty(),
+          nativeDV, hint.progressive);
       // CloseFile() blocks the app thread in StopThread(), don't wait for it past that
       CServiceBroker::GetWinSystem()->GetGfxContext().SetVideoResolution(res, false,
                                                                          &GetStopEvent());
       if (m_bStop)
         return false;
       m_renderManager.TriggerUpdateResolution(framerate, hint.width, hint.height, hint.stereo_mode,
-                                              nativeDV);
+                                              nativeDV, hint.progressive);
     }
 #ifdef HAVE_DVBRIDGE
     else if (adjustRefreshRate == ADJUST_REFRESHRATE_OFF)
