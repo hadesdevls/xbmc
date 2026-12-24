@@ -16,6 +16,7 @@
 #include "ServiceBroker.h"
 #include "input/keyboard/KeyboardTranslator.h"
 #include "input/keyboard/KeyboardTypes.h"
+#include "input/keyboard/ShiftKept.h"
 #include "input/keyboard/XBMC_keytable.h"
 #include "input/keyboard/XBMC_vkeys.h"
 #include "input/keymaps/keyboard/KeyIDs.h"
@@ -184,10 +185,9 @@ CKey CKeyboardStat::TranslateKey(XBMC_keysym& keysym) const
   // The A-Z keys are exempted because shift-A-Z is used for navigation in lists.
   // The function keys are exempted because function keys have no shifted value and
   // the Nyxboard remote uses keys like Shift-F3 for some buttons.
-  if (modifiers == CKey::MODIFIER_SHIFT)
-    if ((unicode < 'A' || unicode > 'Z') && (unicode < 'a' || unicode > 'z') &&
-        (vkey < XBMCVK_F1 || vkey > XBMCVK_F24))
-      modifiers = 0;
+  // (Hades: and Print Screen, which has no shifted value either: ShiftKept())
+  if (modifiers == CKey::MODIFIER_SHIFT && !ShiftKept(unicode, vkey))
+    modifiers = 0;
 
   // Create and return a CKey
 
