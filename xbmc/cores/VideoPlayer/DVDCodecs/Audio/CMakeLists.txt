@@ -1,7 +1,9 @@
-set(SOURCES DVDAudioCodecFFmpeg.cpp
+set(SOURCES AudioFrameChannels.cpp
+            DVDAudioCodecFFmpeg.cpp
             DVDAudioCodecPassthrough.cpp)
 
-set(HEADERS DVDAudioCodec.h
+set(HEADERS AudioFrameChannels.h
+            DVDAudioCodec.h
             DVDAudioCodecFFmpeg.h
             DVDAudioCodecPassthrough.h)
 

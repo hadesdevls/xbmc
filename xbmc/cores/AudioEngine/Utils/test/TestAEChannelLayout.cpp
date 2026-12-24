@@ -14,6 +14,11 @@
 
 #include <gtest/gtest.h>
 
+extern "C"
+{
+#include <libavutil/channel_layout.h>
+}
+
 namespace
 {
 //! Each channel of the layout once
@@ -70,4 +75,57 @@ TEST(TestAEChannelLayout, ALayoutGoesToTheEngineAndBackTheSame)
     EXPECT_EQ(static_cast<unsigned int>(__builtin_popcountll(layout)), info.Count()) << layout;
     EXPECT_EQ(layout, CAEUtil::GetAVChannelLayout(info)) << layout;
   }
+}
+
+//! Only a layout in FFmpeg's own order has a mask, of 64 bits
+TEST(TestAEChannelLayout, MaskOfALayout)
+{
+  for (const uint64_t mask :
+       {AV_CH_LAYOUT_MONO, AV_CH_LAYOUT_STEREO, AV_CH_LAYOUT_7POINT1, AV_CH_LAYOUT_9POINT1POINT6,
+        AV_CH_LAYOUT_22POINT2, AV_CH_LAYOUT_STEREO | AV_CH_WIDE_LEFT | AV_CH_WIDE_RIGHT})
+  {
+    AVChannelLayout layout{};
+    ASSERT_EQ(0, av_channel_layout_from_mask(&layout, mask));
+    EXPECT_EQ(mask, CAEUtil::GetAVLayoutMask(layout));
+    layout.nb_channels++; // (which contradicts it)
+    EXPECT_EQ(0u, CAEUtil::GetAVLayoutMask(layout));
+  }
+
+  AVChannelLayout custom{};
+  ASSERT_EQ(0, av_channel_layout_custom_init(&custom, 2));
+  custom.u.map[0].id = AV_CHAN_FRONT_RIGHT;
+  custom.u.map[1].id = AV_CHAN_FRONT_LEFT;
+  EXPECT_EQ(0u, CAEUtil::GetAVLayoutMask(custom));
+  av_channel_layout_uninit(&custom);
+
+  AVChannelLayout ambisonic{};
+  ASSERT_EQ(0, av_channel_layout_from_string(&ambisonic, "ambisonic 1+stereo"));
+  EXPECT_EQ(0u, CAEUtil::GetAVLayoutMask(ambisonic));
+  av_channel_layout_uninit(&ambisonic);
+
+  AVChannelLayout unspecified{};
+  unspecified.order = AV_CHANNEL_ORDER_UNSPEC;
+  unspecified.nb_channels = 2;
+  unspecified.u.mask = AV_CH_LAYOUT_STEREO;
+  EXPECT_EQ(0u, CAEUtil::GetAVLayoutMask(unspecified));
+}
+
+//! The names that a container gives never change how many channels are read
+TEST(TestAEChannelLayout, NamesOfTheContainer)
+{
+  const CAEChannelInfo back = CAEUtil::GetAEChannelLayout(AV_CH_LAYOUT_5POINT1_BACK);
+  const CAEChannelInfo side = CAEUtil::GetAEChannelLayout(AV_CH_LAYOUT_5POINT1);
+  EXPECT_EQ(side, CAEUtil::NameChannels(back, AV_CH_LAYOUT_5POINT1));
+  EXPECT_EQ(back, CAEUtil::NameChannels(back, AV_CH_LAYOUT_5POINT1_BACK));
+
+  const uint64_t allMasks[] = {0,
+                               AV_CH_LAYOUT_MONO,
+                               AV_CH_LAYOUT_STEREO,
+                               AV_CH_LAYOUT_7POINT1,
+                               AV_CH_LAYOUT_5POINT1 | AV_CH_LOW_FREQUENCY_2,
+                               AV_CH_LAYOUT_STEREO | AV_CH_WIDE_LEFT | AV_CH_WIDE_RIGHT |
+                                   AV_CH_SIDE_LEFT | AV_CH_SIDE_RIGHT,
+                               ~uint64_t{0}};
+  for (const uint64_t mask : allMasks)
+    EXPECT_EQ(back, CAEUtil::NameChannels(back, mask)) << mask;
 }
