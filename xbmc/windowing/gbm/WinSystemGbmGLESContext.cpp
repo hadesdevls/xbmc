@@ -68,6 +68,7 @@
 #include "resources/LocalizeStrings.h"
 #include "resources/ResourcesComponent.h"
 #include "settings/AdvancedSettings.h"
+#include "settings/HadesProfileOwner.h"
 #include "settings/HadesProfilePreview.h"
 #include "settings/HadesProfilesKodi.h"
 #include "settings/Settings.h"
@@ -13257,8 +13258,18 @@ void CWinSystemGbmGLESContext::PresentDVEndOfStream()
               why ? why : "not drawn");
 }
 
+KODI::SETTINGS::PROFILES::PREVIEW::CProfileOwner&
+CWinSystemGbmGLESContext::ProfileComparisonOnTV()
+{
+  if (!m_profileOwner)
+    m_profileOwner = std::make_unique<KODI::SETTINGS::PROFILES::PREVIEW::CProfileOwner>();
+  return *m_profileOwner;
+}
+
 bool CWinSystemGbmGLESContext::EndDVBridge(bool tellModeset, bool withMode)
 {
+  if (m_profileOwner)
+    m_profileOwner->CancelOnTV();
   if (KODI::SETTINGS::PROFILES::PREVIEW::Active())
     KODI::SETTINGS::PROFILES::PREVIEW::CheckOutput(0, 0, 0);
   // Hades: whatever ends native output ends the menus in Dolby Vision (for a video, unless that hands it
@@ -13720,20 +13731,27 @@ void CWinSystemGbmGLESContext::PublishDVInfo(bool force)
   m_dvPublishTime = now;
   // No additional work per picture. Use the existing publication clock
   // even when Home or its last reader has disappeared.
-  if (KODI::SETTINGS::PROFILES::PREVIEW::Active())
+  if (KODI::SETTINGS::PROFILES::PREVIEW::Active() || (m_profileOwner && m_profileOwner->Open()))
   {
     const bool live = m_dvSignalling && !m_dvMenus && !m_displayAsleep &&
                       m_outputHandover.HoldsOutput() && !m_outputHandover.HeldHdr10Tunnel() &&
                       !m_outputHandover.HeldLowLatency() &&
                       m_playSummary.GetState() == KODI::UTILS::PLAYBACK_SUMMARY::State::READY;
-    KODI::SETTINGS::PROFILES::PREVIEW::CheckOutput(
-        live ? DVBRIDGE::VideoNumber() : 0, m_displayDeclaresGen.load(),
-        std::chrono::duration_cast<std::chrono::milliseconds>(now.time_since_epoch()).count());
+    const auto movie = live ? DVBRIDGE::VideoNumber() : 0;
+    const auto display = m_displayDeclaresGen.load();
+    const auto elapsedMs =
+        std::chrono::duration_cast<std::chrono::milliseconds>(now.time_since_epoch()).count();
+    if (KODI::SETTINGS::PROFILES::PREVIEW::Active())
+      KODI::SETTINGS::PROFILES::PREVIEW::CheckOutput(movie, display, elapsedMs);
+    if (m_profileOwner)
+      m_profileOwner->Check(movie, display, elapsedMs);
   }
   auto* gui = CServiceBroker::GetGUI();
   CGUIWindow* home = gui ? gui->GetWindowManager().GetWindow(WINDOW_HOME) : nullptr;
   if (!home)
   {
+    if (m_profileOwner)
+      m_profileOwner->CancelOnTV();
     if (!force)
       PublishPlayerInfo();
     return;
@@ -14170,7 +14188,11 @@ void CWinSystemGbmGLESContext::PublishDVInfo(bool force)
     }
   }
   if (outputEpoch && *outputEpoch)
+  {
+    if (m_profileOwner)
+      m_profileOwner->Interrupt();
     home->FinishPlayerInfo(*outputEpoch, false);
+  }
   // Details use the source and output just published. Complete them before
   // the summary can withdraw a stopped or changing video. An out-of-band
   // update must still interrupt the sample without issuing fresh details.
@@ -17810,6 +17832,7 @@ void CWinSystemGbmGLESContext::PublishPlayerInfo(bool summary, std::optional<boo
           readerProfile = m_dvProfileFrames.Sample(
               read, m_displayDeclaresGen.load(),
               std::chrono::duration_cast<std::chrono::milliseconds>(now.time_since_epoch()).count());
+        readerProfile.processing = processing;
       }
 #endif
       info["hades.pic.profile"] = decision && decision->profile >= 0 ? decision->name : "";
@@ -17832,6 +17855,10 @@ void CWinSystemGbmGLESContext::PublishPlayerInfo(bool summary, std::optional<boo
   // nothing else
   // A complete set of details gets a revision. Publish none during the writes,
   // when the last reader has left or while the video is changing.
+#ifdef HAVE_DVBRIDGE
+  if (m_profileOwner)
+    m_profileOwner->Interrupt();
+#endif
   const uint64_t detailsEpoch = home->BeginPlayerInfo();
   if (detailsEpoch != m_detailsHomeEpoch)
   {
@@ -17870,7 +17897,11 @@ void CWinSystemGbmGLESContext::PublishPlayerInfo(bool summary, std::optional<boo
       detailsVideo == DVBRIDGE::VideoNumber())
   {
     const bool settled = m_playSummary.GetState() == KODI::UTILS::PLAYBACK_SUMMARY::State::READY;
-    home->FinishPlayerInfo(detailsEpoch, settled, &readerProfile);
+    const auto published = home->FinishPlayerInfo(detailsEpoch, settled, &readerProfile);
+    if (m_profileOwner && m_profileOwner->Open())
+      m_profileOwner->Receive(
+          home->PresentedPlayerProfile(published),
+          std::chrono::duration_cast<std::chrono::milliseconds>(now.time_since_epoch()).count());
   }
 #else
   if (publishing.values)

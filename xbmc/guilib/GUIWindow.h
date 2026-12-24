@@ -212,9 +212,9 @@ public:
   uint64_t PlayerInfoEpoch() const;
   uint64_t BeginPlayerInfo();
   uint64_t PausePlayerInfo();
-  void FinishPlayerInfo(uint64_t epoch,
-                        bool settled,
-                        const KODI::UTILS::PLAYERINFO::PresentedProfile* profile = nullptr);
+  uint64_t FinishPlayerInfo(uint64_t epoch,
+                            bool settled,
+                            const KODI::UTILS::PLAYERINFO::PresentedProfile* profile = nullptr);
   KODI::UTILS::PLAYERINFO::PresentedProfile PresentedPlayerProfile(uint64_t revision);
 
   /*! \brief Retrieve names of all properties of this window

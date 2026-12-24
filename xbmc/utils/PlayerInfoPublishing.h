@@ -132,7 +132,7 @@ public:
 
   //! A completed sample is useful even for audio and before a video
   //! settles. Only settled video details get a revision.
-  void Finish(uint64_t epoch, bool settled, const PresentedProfile* profile = nullptr)
+  uint64_t Finish(uint64_t epoch, bool settled, const PresentedProfile* profile = nullptr)
   {
     if (epoch == Epoch())
     {
@@ -146,8 +146,13 @@ public:
         m_profile.reader = m_request;
         m_profile.revision = m_revision;
       }
+      return m_sample;
     }
+    return 0;
   }
+
+  //! Exclude all publications preceding a local grant, including another reader's.
+  static uint64_t BeforeNextSample() { return Next(); }
 
   //! A new reader cannot inherit a sample from its predecessor.
   PresentedProfile Presented(uint64_t revision) const

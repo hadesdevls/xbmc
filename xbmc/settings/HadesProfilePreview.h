@@ -25,6 +25,20 @@ std::optional<Comparison::View> Begin(const Comparison::Reading& picture, int sl
 std::optional<Comparison::View> Observe(const Comparison::Reading& picture, uint64_t now);
 uint64_t Switch(const Comparison::Reading& picture, uint64_t now, uint64_t action, bool preview);
 
+uint64_t Propose(const Comparison::Reading& picture, uint64_t now, uint64_t action);
+
+//! Private to the TV. Keep the exact picker identity and the original movie
+//! revision together. Never substitute the revision of a newly opened picker.
+struct Confirmed
+{
+  Comparison::Choice decision;
+  Comparison::Context context;
+  Chosen selected;
+};
+std::optional<Confirmed> AcceptOnTV(const Comparison::Reading& picture, uint64_t now, uint64_t action);
+bool Owns(const std::shared_ptr<const Comparison::Grant>& grant);
+void Release(const std::shared_ptr<const Comparison::Grant>& grant);
+
 //! The renderer can end a comparison without waiting for the viewer. It never
 //! starts a comparison or extends its deadline. A zero video ends it unconditionally.
 bool Active();

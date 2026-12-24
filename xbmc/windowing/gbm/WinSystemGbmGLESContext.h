@@ -99,6 +99,11 @@ class CVaapiProxy;
 
 namespace KODI
 {
+namespace SETTINGS::PROFILES::PREVIEW
+{
+class CProfileOwner;
+}
+
 namespace UTILS::PLAYERINFO
 {
 struct PictureProcessing;
@@ -1771,11 +1776,15 @@ public:
   //! any thread): what native output read of it when it started is read again with its next frame
   void DVProfileChanged();
 
+  //! Local TV thread only. No owner or extra reader until explicitly requested.
+  SETTINGS::PROFILES::PREVIEW::CProfileOwner& ProfileComparisonOnTV();
+
 private:
   //! Hades: ... that reading, on the render thread (BeginDVBridge())
   void DVProfileReread();
   std::atomic<bool> m_dvProfileChanged{false};
   KODI::UTILS::PLAYERINFO::CProfileFrames m_dvProfileFrames;
+  std::unique_ptr<SETTINGS::PROFILES::PREVIEW::CProfileOwner> m_profileOwner;
   void DVNativeOutputEnds(bool restored);
   //! Hades: a change of mode for the video that opens (VideoPlayer) is held for the output of that
   //! video (CModeChangeHold, START): it is the one that VideoPlayer told of, and res is that change

@@ -504,7 +504,10 @@ std::optional<Comparison::View> Observe(const Comparison::Reading& picture, uint
   return view;
 }
 
-uint64_t Switch(const Comparison::Reading& picture, uint64_t now, uint64_t action, bool preview)
+static uint64_t Submit(const Comparison::Reading& picture,
+                       uint64_t now,
+                       uint64_t action,
+                       Comparison::Action what)
 {
   const bool enabled = Enabled();
   Reread update;
@@ -517,11 +520,10 @@ uint64_t Switch(const Comparison::Reading& picture, uint64_t now, uint64_t actio
     return 0;
   }
   auto& state = *g_preview;
-  const auto ticket = state.comparison.Request(
-      picture, now, action, preview ? Comparison::Action::PREVIEW : Comparison::Action::RESTORE);
+  const auto ticket = state.comparison.Request(picture, now, action, what);
   if (!state.comparison.Active())
     update.Withdraw();
-  else if (ticket)
+  else if (ticket && what != Comparison::Action::PROPOSE)
   {
     state.picture = picture;
     state.picture.signal = "dv";
@@ -530,6 +532,65 @@ uint64_t Switch(const Comparison::Reading& picture, uint64_t now, uint64_t actio
     update.changed = true;
   }
   return ticket;
+}
+
+uint64_t Switch(const Comparison::Reading& picture, uint64_t now, uint64_t action, bool preview)
+{
+  return Submit(picture, now, action,
+                preview ? Comparison::Action::PREVIEW : Comparison::Action::RESTORE);
+}
+
+uint64_t Propose(const Comparison::Reading& picture, uint64_t now, uint64_t action)
+{
+  return Submit(picture, now, action, Comparison::Action::PROPOSE);
+}
+
+std::optional<Confirmed> AcceptOnTV(const Comparison::Reading& picture, uint64_t now, uint64_t action)
+{
+  // Read outside the lock. Current rejects an intervening edit of the rules.
+  const auto settings = SettingsNow();
+  const bool enabled = settings && settings->GetSetting(SETTING_ON) && settings->GetBool(SETTING_ON);
+  const auto profiles = enabled ? Saved(*settings, nullptr) : std::vector<Profile>{};
+  Reread update;
+  std::unique_lock lock(g_lock);
+  if (!SameOwner(picture))
+    return {};
+  Comparison::Choice result;
+  if (enabled && Current(picture))
+  {
+    result = g_preview->comparison.AcceptOnTV(picture, now, action);
+    if (g_preview->comparison.Active())
+      return {};
+  }
+  update.Withdraw();
+  lock.unlock();
+  if (!result || result->profile < 0 || static_cast<size_t>(result->profile) >= profiles.size())
+    return {};
+
+  // A name alone could select the first of two different rules. Reuse the
+  // movie picker, including its treatment of identical copies of one rule.
+  int current = -1;
+  for (const auto& selected : ManualChoices(profiles, {}, VariantOf, current))
+  {
+    const int index = ForcedOf(selected, profiles, nullptr, VariantOf);
+    if (index >= 0 && profiles[index] == profiles[result->profile])
+      return Confirmed{result, picture.context, selected};
+  }
+  return {};
+}
+
+bool Owns(const std::shared_ptr<const Comparison::Grant>& grant)
+{
+  std::unique_lock lock(g_lock);
+  return grant && g_preview && grant == g_preview->picture.permission.lock();
+}
+
+void Release(const std::shared_ptr<const Comparison::Grant>& grant)
+{
+  Reread update;
+  std::unique_lock lock(g_lock);
+  if (grant && g_preview && grant == g_preview->picture.permission.lock())
+    update.Withdraw();
 }
 
 void CheckOutput(unsigned int video, uint64_t display, uint64_t now)

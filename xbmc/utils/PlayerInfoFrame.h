@@ -31,6 +31,18 @@ struct ProfileRead
   unsigned int movie{};
 };
 
+//! Capture the same decisions that produce the two labels on the Video page.
+//! The label numbers are independent of the viewer's language. Zero means
+//! no method, curve or confirmed transport for the picture.
+struct PictureProcessing
+{
+  int scaling{};
+  int method{};
+  int mapping{};
+  int curve{}; // 1 + dvbridge_hdr10_curve
+  int transport{}; // 1 for TV-led, 2 for low latency
+};
+
 //! Private to native readers. No decision, name or handle is a Home property.
 struct PresentedProfile
 {
@@ -39,6 +51,7 @@ struct PresentedProfile
   uint64_t stamp{};
   std::weak_ptr<const ScopedRequest> reader;
   uint64_t revision{};
+  PictureProcessing processing{};
 };
 
 //! Render thread only. Never wait for a flip here. Use the existing waits,
