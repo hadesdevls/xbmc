@@ -445,6 +445,8 @@ protected:
     //! the sink as they are
     bool pcm{false};
     AEAudioFormat format;
+    //! of a PCM stream: the output gave back all but a few ms, and gives its silence back as well
+    bool givesBack{false};
   };
   std::optional<RawHold> m_rawHold;
   //! Hades: where the picture was to be, ms, when the first of the sound kept at the last pause

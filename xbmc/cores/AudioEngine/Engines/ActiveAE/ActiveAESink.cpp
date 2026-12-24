@@ -701,6 +701,13 @@ void CActiveAESink::StateMachine(int signal, Protocol *port, Message *msg)
             msg->Reply(CSinkDataProtocol::RETURNUNWRITTEN, &samples, sizeof(CSampleBuffer*));
             return;
           }
+          // (PCM that the sync left out whole comes empty: there is no sound yet to put in place)
+          if (m_resumeGap && samples->pkt->nb_samples == 0 &&
+              m_requestedFormat.m_dataFormat != AE_FMT_RAW)
+          {
+            msg->Reply(CSinkDataProtocol::RETURNSAMPLE, &samples, sizeof(CSampleBuffer*));
+            return;
+          }
           // Hades: the first packet after a stream resumed from a pause that kept its sound: the
           // pause (passthrough) or the silence (PCM) before it that puts it where the picture is
           if (m_resumeGap)
