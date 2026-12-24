@@ -194,12 +194,25 @@ CWinSystemGbm::CWinSystemGbm()
       this, {SETTING_VIDEOSCREEN_LIMITGUISIZE, CSettings::SETTING_VIDEOSCREEN_HADESLUT3DSDR,
              CSettings::SETTING_VIDEOSCREEN_HADESLUT3DHDR,
              CSettings::SETTING_VIDEOSCREEN_HADESDISPLAYWAIT, AVI_UNDERSCAN::SETTING});
+  CServiceBroker::GetSettingsComponent()->GetSettings()->GetSettingsManager()->RegisterSettingsHandler(
+      this);
 }
 
 CWinSystemGbm::~CWinSystemGbm()
 {
-  CServiceBroker::GetSettingsComponent()->GetSettings()->GetSettingsManager()->UnregisterCallback(
-      this);
+  const auto manager = CServiceBroker::GetSettingsComponent()->GetSettings()->GetSettingsManager();
+  manager->UnregisterSettingsHandler(this);
+  manager->UnregisterCallback(this);
+}
+
+void CWinSystemGbm::OnSettingsLoaded()
+{
+  // Hades: another profile brings the value of its own settings: that of the display in use is shown again
+  {
+    std::unique_lock lock(m_displayWaitsLock);
+    m_displayWaitShown.clear();
+  }
+  DisplayWaitFollow();
 }
 
 const std::string CWinSystemGbm::GetName()
@@ -5771,7 +5784,8 @@ void CWinSystemGbm::ShowDisplayLuts(void* userptr)
 
 namespace
 {
-constexpr const char* DISPLAY_WAITS_FILE = "special://profile/hades-display-waits.txt";
+// (of the display, not of who watches it: the same for every profile)
+constexpr const char* DISPLAY_WAITS_FILE = "special://masterprofile/hades-display-waits.txt";
 //! The notice of the wait (CGUIDialogKaiToast's group)
 constexpr const char* DISPLAY_WAIT_NOTICE = "hadesdisplaywait";
 

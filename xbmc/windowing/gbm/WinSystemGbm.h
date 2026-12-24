@@ -36,6 +36,7 @@
 #include "drm/LinkStatus.h"
 #include "messaging/ApplicationMessenger.h"
 #include "settings/lib/ISettingCallback.h"
+#include "settings/lib/ISettingsHandler.h"
 #include "threads/CriticalSection.h"
 #include "threads/SystemClock.h"
 #include "utils/DisplayInfo.h"
@@ -83,7 +84,7 @@ class COutputHandover;
 class CDRMAtomic;
 class CDRMDisplayWatch;
 
-class CWinSystemGbm : public CWinSystemBase, public ISettingCallback
+class CWinSystemGbm : public CWinSystemBase, public ISettingCallback, public ISettingsHandler
 {
 public:
   CWinSystemGbm();
@@ -306,6 +307,7 @@ public:
   void UpdateResolutions() override;
 
   void OnSettingChanged(const std::shared_ptr<const CSetting>& setting) override;
+  void OnSettingsLoaded() override; //!< Hades: at Kodi's start, and with each profile
 
   bool UseLimitedColor() override;
 

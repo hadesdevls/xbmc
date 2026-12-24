@@ -31,8 +31,9 @@ namespace KODI::WINDOWING::GBM::DISPLAY_WAIT
  * output, or the same projector on another one, does not wait. It is only for a video: once none is open it ends, and
  * OK or Play ends it at any time.
  *
- * Kept in special://profile/hades-display-waits.txt, lines of "connector: make / model<TAB>seconds"
- * (DISPLAY_MODES::CDisplayModeMemory). Pure: a test runs it on the host (viewing/display_wait_test.cpp).
+ * Kept for all profiles in special://masterprofile/hades-display-waits.txt, lines of "connector: make /
+ * model<TAB>seconds" (DISPLAY_MODES::CDisplayModeMemory). Pure: a test runs it on the host
+ * (viewing/display_wait_test.cpp).
  */
 
 //! The longest wait, that of Kodi's own delay: what waits for the display counts on no longer one (CDVStartSignal)
