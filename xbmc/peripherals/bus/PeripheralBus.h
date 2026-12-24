@@ -189,6 +189,14 @@ public:
   virtual void ProcessEvents(void) {}
 
   /*!
+   * \brief Hades: whether ProcessEvents() has anything to poll now
+   *
+   * A bus that polls in ProcessEvents() says so while it has a device to poll. The event scanner
+   * does not run while no bus has one (CEventScanner::Process()).
+   */
+  virtual bool HasEventSources(void) const { return false; }
+
+  /*!
    * \brief Initialize button mapping
    * \return True if button mapping is enabled for this bus
    */

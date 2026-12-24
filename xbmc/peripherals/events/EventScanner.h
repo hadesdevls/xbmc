@@ -47,6 +47,12 @@ public:
    */
   EventLockHandlePtr RegisterLock();
 
+  /*!
+   * \brief Hades: a device whose events are polled may have been registered: if the scanner waits
+   * because there was nothing to poll, it looks again
+   */
+  void Wake();
+
   // implementation of IEventPollCallback
   void Activate(CEventPollHandle& handle) override;
   void Deactivate(CEventPollHandle& handle) override;
@@ -62,6 +68,7 @@ protected:
 
 private:
   std::chrono::milliseconds GetScanIntervalMs() const;
+  bool HasActiveHandle() const;
 
   // Construction parameters
   IEventScannerCallback& m_callback;
@@ -74,5 +81,8 @@ private:
   mutable CCriticalSection m_handleMutex;
   CCriticalSection m_lockMutex;
   CCriticalSection m_pollMutex; // Prevent two poll handles from polling at once
+
+  // Hades: the scanner waits because there is nothing to poll (only its own thread uses this)
+  bool m_idle{false};
 };
 } // namespace PERIPHERALS

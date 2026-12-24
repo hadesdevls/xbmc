@@ -40,6 +40,7 @@ public:
   std::string GetAppearance(const CPeripheral& peripheral) const override;
   void Initialise(void) override;
   void ProcessEvents() override;
+  bool HasEventSources() const override { return true; } // Hades: (polled as before)
 
   // implementations of IInputDeviceCallbacks
   void OnInputDeviceAdded(int deviceId) override;
