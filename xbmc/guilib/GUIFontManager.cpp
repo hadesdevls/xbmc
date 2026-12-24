@@ -83,12 +83,25 @@ struct HadesFont
   std::string_view name;
   int size;
   int style;
+  //! In Jost, the letter of Hades, whichever the skin's is, and this heavy; 0: in the letter of the skin
+  int weight = 0;
 };
-constexpr std::array<HadesFont, 5> HADES_FONTS{{{"HadesPanel", 23, FONT_STYLE_NORMAL},
-                                                {"HadesPanelValue", 25, FONT_STYLE_NORMAL},
-                                                {"HadesPanelHead", 23, FONT_STYLE_BOLD},
-                                                {"HadesPanelSmall", 18, FONT_STYLE_BOLD},
-                                                {"HadesHeading", 33, FONT_STYLE_BOLD}}};
+constexpr const char* HADES_LETTER = "special://xbmc/addons/skin.hades/fonts/Jost-VariableFont_wght.ttf";
+constexpr std::array HADES_FONTS{HadesFont{"HadesPanel", 23, FONT_STYLE_NORMAL},
+                                 HadesFont{"HadesPanelValue", 25, FONT_STYLE_NORMAL},
+                                 HadesFont{"HadesPanelHead", 23, FONT_STYLE_BOLD},
+                                 HadesFont{"HadesPanelSmall", 18, FONT_STYLE_BOLD},
+                                 HadesFont{"HadesHeading", 33, FONT_STYLE_BOLD},
+                                 // the video analyser (system/hades/scopes/DialogHadesScopes.xml)
+                                 HadesFont{"HadesScopeTitle", 31, FONT_STYLE_NORMAL, 500},
+                                 HadesFont{"HadesScopeBig", 54, FONT_STYLE_NORMAL, 500},
+                                 HadesFont{"HadesScopeCorner", 44, FONT_STYLE_NORMAL, 500},
+                                 HadesFont{"HadesScopeSecond", 36, FONT_STYLE_NORMAL, 500},
+                                 HadesFont{"HadesScopeTab", 24, FONT_STYLE_NORMAL, 500},
+                                 HadesFont{"HadesScopeUnit", 24, FONT_STYLE_NORMAL, 400},
+                                 HadesFont{"HadesScopeSay", 23, FONT_STYLE_NORMAL, 400},
+                                 HadesFont{"HadesScopeLabel", 21, FONT_STYLE_NORMAL, 400},
+                                 HadesFont{"HadesScopeTick", 20, FONT_STYLE_NORMAL, 400}};
 } // unnamed namespace
 
 
@@ -422,6 +435,9 @@ CGUIFont* GUIFontManager::LoadHadesFont(const std::string& fontName)
     const OrigFontInfo letter = m_vecFontInfo[i];
     RESOLUTION_INFO drawnFor;
     ADDON::CSkinInfo::TranslateResolution("1080i", drawnFor);
+    if (wanted->weight && CFileUtils::Exists(HADES_LETTER))
+      return LoadTTF(fontName, HADES_LETTER, 0, 0, wanted->size, wanted->style, false, 1.0f, 1.0f, &drawnFor, false,
+                     wanted->weight);
     return LoadTTF(fontName, letter.fileName, 0, 0, wanted->size, wanted->style, false, 1.0f,
                    letter.aspect, &drawnFor, letter.preserveAspect, letter.weight);
   }
