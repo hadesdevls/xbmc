@@ -4170,6 +4170,23 @@
         </dependencies>
         <control type="spinner" format="string" />
       </setting>
+      <!-- Hades: HDR over the tunnel as YCbCr 4:2:2 at 12 bits (HDR10Tunnel.h), where the display takes it and
+           the ordinary output would send 4:2:0 or RGB at 8 bits: on, because it is measured to carry the
+           picture exactly; off is the ordinary output, as before -->
+      <setting id="videoscreen.hadeshdr10tunnel" type="boolean" label="41400" help="41401">
+        <requirement>
+          <and>
+            <condition>HAVE_GBM</condition>
+            <condition>HAS_GLES</condition>
+          </and>
+        </requirement>
+        <dependencies>
+          <dependency type="visible" on="property" name="supportshdr10tunnel"/>
+        </dependencies>
+        <level>2</level>
+        <default>true</default>
+        <control type="toggle" />
+      </setting>
       </group>
       <!-- Hades: the engine of native Dolby Vision output (CDVEngineSettings): each one is read when
            native output starts, and its default is what native output does without it. All of them are for experts (a person who does not tinker
