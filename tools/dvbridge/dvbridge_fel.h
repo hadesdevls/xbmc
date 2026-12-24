@@ -14,8 +14,23 @@ void dvbridge_fel_reset(struct dvbridge_fel *fel);
 bool dvbridge_fel_device(struct dvbridge_fel *fel, AVBufferRef *device, bool picture);
 bool dvbridge_fel_submit(struct dvbridge_fel *fel, const AVPacket *packet);
 bool dvbridge_fel_drain(struct dvbridge_fel *fel);
-/* 1: exact pair, 0: need input, 2: discard preroll, -1: missing pair / failure. */
+/* 1: exact pair, 0: need input, 2: discard preroll, -1: missing pair / failure.
+ * The frame of an exact pair carries, as side data, the Dolby Vision metadata of the access unit
+ * of the enhancement picture, with the RPU as coded when that access unit had one. */
 int dvbridge_fel_take(struct dvbridge_fel *fel, int64_t pts, AVFrame **frame);
+/* Hades: whether a base picture takes the Dolby Vision metadata that the enhancement picture
+ * it is paired with brings. An RPU travels in the access unit of an enhancement picture and is
+ * the metadata of that picture. FFmpeg's base-layer decoder attaches it to the base picture of
+ * the same packet, which is another picture when the two layers are coded in different picture
+ * order. The base picture takes it when the enhancement picture has an RPU of its own and that
+ * is not the RPU the base picture came with (base_rpu, as coded; NULL when it had none of its
+ * own). The same RPU changes nothing: that is every picture of a stream whose layers share
+ * their picture order.
+ * coded, parsed: the RPU of the enhancement picture as coded and as parsed, or NULL when it has
+ * none of its own. */
+bool dvbridge_fel_layer_metadata(const AVFrame *enhancement, const uint8_t *base_rpu,
+                                 size_t base_size, const AVFrameSideData **coded,
+                                 const AVFrameSideData **parsed);
 bool dvbridge_fel_failed(const struct dvbridge_fel *fel);
 /* Decoder reached EOF and no enhancement surface remains to pair. */
 bool dvbridge_fel_exhausted(const struct dvbridge_fel *fel);

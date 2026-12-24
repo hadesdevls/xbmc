@@ -565,6 +565,20 @@ bool CDVDVideoCodecFFmpeg::Open(CDVDStreamInfo &hints, CDVDCodecOptions &options
 void CDVDVideoCodecFFmpeg::Dispose()
 {
 #ifdef HAVE_DVBRIDGE
+  // The pictures that went out without their enhancement picture kept the metadata carried with
+  // their base picture, which in such a stream is the one of a neighbouring picture.
+  if (m_dvLayerRpu)
+    CLog::Log(LOGINFO,
+              "DV FEL: {} of {} paired pictures took the Dolby Vision metadata of their "
+              "enhancement picture, another than the one carried with their base picture; {} "
+              "pictures went out without their enhancement picture and kept the one carried "
+              "with their base picture",
+              m_dvLayerRpu, m_dvPaired, m_dvUnpaired);
+  m_dvPaired = 0;
+  m_dvLayerRpu = 0;
+  m_dvLayerOwnRpu = 0;
+  m_dvLayerNoRpu = 0;
+  m_dvUnpaired = 0;
   m_dvPending.clear();
   m_dvFel.reset();
   m_dvFailed = false;
@@ -802,6 +816,45 @@ void CDVDVideoCodecFFmpeg::ResyncDVEnhancement(const char* reason)
   m_dvLateInRow = 0;
 }
 
+void CDVDVideoCodecFFmpeg::UseLayerDVMetadata(VideoPicture& base, const AVFrame* enhancement)
+{
+  // An RPU travels in the access unit of an enhancement picture and is the metadata of that
+  // picture. FFmpeg's base-layer decoder attaches it to the base picture of the same packet,
+  // which is another picture when the two layers are coded in different picture order: then the
+  // metadata of this picture is the one its enhancement picture brings. The rule is
+  // dvbridge_fel_layer_metadata(), which a host test runs on a real stream.
+  ++m_dvPaired;
+  const AVFrameSideData* coded = nullptr;
+  const AVFrameSideData* parsed = nullptr;
+  const bool take = dvbridge_fel_layer_metadata(enhancement, base.doviRpu.Data(),
+                                                base.doviRpu.Size(), &coded, &parsed);
+  // Once: the base pictures bring RPUs and, after two seconds of film, no enhancement picture
+  // has brought one. FFmpeg's decoder never takes the first unit of a packet as an RPU, and an
+  // RPU that comes before the enhancement units is the first unit of what the layer gets.
+  constexpr unsigned int WITHOUT_RPU_LOGGED = 48;
+  if (coded)
+    ++m_dvLayerOwnRpu;
+  else if (base.doviRpu.Size() && !m_dvLayerOwnRpu && ++m_dvLayerNoRpu == WITHOUT_RPU_LOGGED)
+    CLog::Log(LOGINFO,
+              "DV FEL: the enhancement pictures of this stream bring no Dolby Vision metadata "
+              "(RPU) of their own (it comes before the enhancement units in their access units, "
+              "or it is not there); each picture keeps the one carried with its base picture");
+  if (!take)
+    return;
+  CDVMetadataBuffer metadata;
+  if (!metadata.Assign(parsed->data, parsed->size))
+    return;
+  base.doviMetadata = metadata;
+  base.doviRpu.Assign(coded->data, coded->size);
+  base.doviRpuRepeated = false;
+  if (!m_dvLayerRpu++)
+    CLog::Log(LOGINFO,
+              "DV FEL: the Dolby Vision metadata (RPU) of this stream is not carried with the "
+              "base pictures it describes (first at {:.3f} s); each picture takes the one of "
+              "its enhancement picture",
+              static_cast<double>(base.doviSourcePts) / AV_TIME_BASE);
+}
+
 void CDVDVideoCodecFFmpeg::CheckNativeDVPicture(VideoPicture* picture)
 {
   if (!m_dvNativeOutput || picture->hdrType != StreamHdrType::HDR_TYPE_DOLBYVISION)
@@ -926,6 +979,7 @@ CDVDVideoCodec::VCReturn CDVDVideoCodecFFmpeg::GetPairedPicture(VideoPicture* pV
         // next random-access point common to both layers): it goes out without the layer
         // instead of stopping the video. dvbridge draws it without the FEL residual, counted.
         ++m_dvWithoutLayer;
+        ++m_dvUnpaired;
         pVideoPicture->CopyRef(*base);
         m_dvPending.pop_front();
         return VC_PICTURE;
@@ -950,6 +1004,7 @@ CDVDVideoCodec::VCReturn CDVDVideoCodecFFmpeg::GetPairedPicture(VideoPicture* pV
                   "(first at {:.3f} s); frames are paired by picture order count",
                   static_cast<double>(firstMismatch) / AV_TIME_BASE);
       }
+      UseLayerDVMetadata(*base, enhancement);
       base->doviEnhancement = {enhancement, [](AVFrame* f) { av_frame_free(&f); }};
       pVideoPicture->CopyRef(*base);
       m_dvPending.pop_front();
@@ -1591,6 +1646,7 @@ bool CDVDVideoCodecFFmpeg::GetPictureCommon(VideoPicture* pVideoPicture)
                                      ? m_pFrame->pts
                                      : m_pFrame->best_effort_timestamp;
   pVideoPicture->doviRpuRepeated = false;
+  pVideoPicture->doviRpu.Reset();
 #else
   pVideoPicture->doviSourcePts = m_pFrame->best_effort_timestamp;
 #endif
@@ -1603,9 +1659,14 @@ bool CDVDVideoCodecFFmpeg::GetPictureCommon(VideoPicture* pVideoPicture)
         CLog::Log(LOGWARNING, "Unable to retain Dolby Vision picture metadata");
 #ifdef HAVE_DVBRIDGE
       // FFmpeg attaches the last parsed RPU again to a picture whose access unit carried none;
-      // only the raw RPU buffer, attached with a parsed RPU, tells them apart.
-      pVideoPicture->doviRpuRepeated =
-          !av_frame_get_side_data(m_pFrame, AV_FRAME_DATA_DOVI_RPU_BUFFER);
+      // only the raw RPU buffer, attached with a parsed RPU, tells them apart. It is kept while
+      // an enhancement layer is decoded: the enhancement picture paired with this one may bring
+      // another RPU (UseLayerDVMetadata()).
+      const AVFrameSideData* coded =
+          av_frame_get_side_data(m_pFrame, AV_FRAME_DATA_DOVI_RPU_BUFFER);
+      pVideoPicture->doviRpuRepeated = !coded;
+      if (coded && m_dvFel && !m_dvSoftware)
+        pVideoPicture->doviRpu.Assign(coded->data, coded->size);
 #endif
       AVDOVIMetadata* dovi = (AVDOVIMetadata*)sd->data;
       const AVDOVIRpuDataHeader* hdr = av_dovi_get_header(dovi);
