@@ -55,18 +55,19 @@ public:
 
   // Engine thread, while the output is set up and nothing plays.
   void Open(std::optional<Output> output, std::unique_ptr<Processor>& active);
-  // Engine thread, between two blocks.
+  // Engine thread.
   bool Pending() const { return m_pending.load(std::memory_order_acquire); }
-  void Exchange(std::unique_ptr<Processor>& active);
+  // Between two blocks. While a program plays, the change is a short fade, and
+  // the next one waits for its end.
+  void Exchange(std::unique_ptr<Processor>& active, bool playing);
 
 private:
-  // None where the sound stays as it is.
-  std::unique_ptr<Processor> Make();
+  std::vector<Path> Paths();
   void Offer();
   mutable std::mutex m_lock;
   State m_state;
-  // The version to play next. After the exchange, the one that it replaced
-  // waits here for another thread to destroy it.
+  // The version to play next. After the exchange, the one that is not needed
+  // any more waits here for another thread to destroy it.
   std::unique_ptr<Processor> m_next;
   std::atomic<bool> m_pending{false};
 };

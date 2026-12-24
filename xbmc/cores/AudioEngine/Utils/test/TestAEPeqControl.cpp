@@ -29,7 +29,7 @@ struct TestAEPeqControl : testing::Test
   float Play()
   {
     if (control.Pending())
-      control.Exchange(active);
+      control.Exchange(active, false);
     float sound[2]{0.5f, 0.5f};
     float* const planes[]{sound};
     if (active)
@@ -139,10 +139,40 @@ TEST_F(TestAEPeqControl, AFinishedExchangeKeepsWhatPlays)
 {
   control.Open(STEREO, active);
   ASSERT_TRUE(control.Set(Session(), On("Preamp: -6 dB")));
-  control.Exchange(active);
-  // It leaves the version that it replaced for another thread to destroy.
+  control.Exchange(active, true);
   const auto* playing = active.get();
-  control.Exchange(active);
+  ASSERT_TRUE(playing);
+  control.Exchange(active, true);
   EXPECT_EQ(playing, active.get());
+}
+
+TEST_F(TestAEPeqControl, AChangeWaitsForTheOneThatIsHeard)
+{
+  const auto frames = [&](int count) {
+    std::vector<float> sound(2 * count, 0.5f);
+    float* const planes[]{sound.data()};
+    active->Process(planes, 2, count);
+    return sound.back();
+  };
+  control.Open(STEREO, active);
+  ASSERT_TRUE(control.Set(Session(), On("Preamp: -6 dB")));
+  control.Exchange(active, true);
+  ASSERT_TRUE(active && active->Fading());
+  EXPECT_GT(frames(480), Lowered(-6) + 0.1f);
+  // The user goes on meanwhile. Only the last of these is ever heard.
+  ASSERT_TRUE(control.Set(Session(), On("Preamp: -30 dB")));
+  ASSERT_TRUE(control.Set(Session(), On("Preamp: -12 dB")));
+  control.Exchange(active, true);
+  EXPECT_TRUE(control.Pending());
+  EXPECT_NEAR(Lowered(-6), frames(480), 1.e-5);
+  control.Exchange(active, true);
+  EXPECT_FALSE(control.Pending());
+  EXPECT_NEAR(Lowered(-6), frames(1), 1.e-5);
+  EXPECT_NEAR(Lowered(-12), frames(959), 1.e-5);
+  EXPECT_EQ(Lowered(-12), frames(1));
+  // Without a program there is nothing to join.
+  ASSERT_TRUE(control.Set(Session(), On("Preamp: -20 dB")));
+  control.Exchange(active, false);
+  EXPECT_EQ(Lowered(-20), frames(1));
 }
 } // namespace

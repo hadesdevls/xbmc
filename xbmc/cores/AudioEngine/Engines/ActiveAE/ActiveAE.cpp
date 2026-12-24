@@ -3685,7 +3685,8 @@ bool CActiveAE::LimitPauseFade(CActiveAEStream* stream)
 bool CActiveAE::RunStages()
 {
   if (m_equalizer.Pending())
-    m_equalizer.Exchange(m_filters);
+    m_equalizer.Exchange(m_filters, std::any_of(m_streams.begin(), m_streams.end(),
+                                               [](const auto* stream) { return stream->m_started; }));
 
   bool busy = false;
 

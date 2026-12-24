@@ -16,7 +16,7 @@ Control::State Control::Get() const
   return m_state;
 }
 
-std::unique_ptr<Processor> Control::Make()
+std::vector<Path> Control::Paths()
 {
   m_state.unusable = 0;
   const auto& [filters, on] = m_state.choice;
@@ -29,12 +29,16 @@ std::unique_ptr<Processor> Control::Make()
     m_state.unusable = failure->line;
     return {};
   }
-  return std::make_unique<Processor>(std::get<std::vector<Path>>(std::move(made)));
+  return std::get<std::vector<Path>>(std::move(made));
 }
 
 void Control::Offer()
 {
-  m_next = Make();
+  auto paths = Paths();
+  // Without an output there is nothing to play. Opening one makes its own.
+  if (!m_state.output)
+    return;
+  m_next = std::make_unique<Processor>(std::move(paths), m_state.output->sampleRate);
   m_pending.store(true, std::memory_order_release);
 }
 
@@ -75,15 +79,21 @@ void Control::Open(std::optional<Output> output, std::unique_ptr<Processor>& act
   m_state.output = std::move(output);
   m_next.reset();
   m_pending.store(false, std::memory_order_release);
-  active = Make();
+  auto paths = Paths();
+  active.reset();
+  if (!paths.empty())
+    active = std::make_unique<Processor>(std::move(paths), m_state.output->sampleRate);
 }
 
-void Control::Exchange(std::unique_ptr<Processor>& active)
+void Control::Exchange(std::unique_ptr<Processor>& active, bool playing)
 {
+  if (playing && active && active->Fading())
+    return;
   std::unique_lock lock(m_lock, std::try_to_lock);
   if (!lock.owns_lock() || !Pending())
     return;
-  active.swap(m_next);
+  auto previous = std::exchange(active, std::move(m_next));
+  m_next = active->Follow(std::move(previous), playing);
   m_pending.store(false, std::memory_order_release);
 }
 } // namespace AE::PEQ
