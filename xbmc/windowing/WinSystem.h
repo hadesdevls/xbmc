@@ -553,6 +553,10 @@ public:
   //! Hades: SetHDRFrame() gives the display the static metadata of each picture, its mastering
   //! display among them: another one needs no other renderer.
   virtual bool SupportsLiveHDRMetadata() const { return false; }
+  //! Hades: whether the output kept another mastering display than that of the picture shown, which
+  //! the driver refused: it is to be set up again, also for the picture that it was set up with.
+  //! Told once.
+  virtual bool TakeHDRMetadataKept() { return false; }
   //! Hades: the payload of the HDR10+ vendor-specific InfoFrame of the picture of the frame that
   //! is drawn now (VideoPicture::hdr10PlusVsif), nothing for one without. Called for each frame
   //! of a video whose HDR SetHDR() passes through; a window system that can send it does, with

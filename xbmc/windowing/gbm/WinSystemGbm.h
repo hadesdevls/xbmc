@@ -333,6 +333,7 @@ public:
   void NoteSourceColour(const VideoPicture* picture);
   void SetHDRFrame(const KODI::WINDOWING::HDRFrame& frame) override;
   bool SupportsLiveHDRMetadata() const override { return m_liveHdrMetadata; }
+  bool TakeHDRMetadataKept() override { return m_masteringKept.exchange(false); }
   void SetHDR10Plus(const std::optional<std::array<uint8_t, 27>>& payload) override;
   bool IsHDRDisplay() override;
   CHDRCapabilities GetDisplayHDRCapabilities() const override;
@@ -1528,6 +1529,8 @@ private:
   //! Hades: SupportsLiveHDRMetadata(): no longer once the driver refused another mastering display
   //! that came with a picture, so that the renderer is made for it again, with a modeset
   std::atomic<bool> m_liveHdrMetadata{true};
+  //! ... and TakeHDRMetadataKept()
+  std::atomic<bool> m_masteringKept{false};
   //! Hades: follow the static metadata of the pictures within one playback configuration. The
   //! active blob stays alive until the kernel confirms the replacement, as in SetHDR().
   struct FrameLight
@@ -1535,6 +1538,7 @@ private:
     KODI::WINDOWING::HDRLight source;
     KODI::WINDOWING::HDRLight sent;
     KODI::WINDOWING::HDRLight pending;
+    KODI::WINDOWING::HDRMastering first; //!< the mastering display that the output was set up with
     std::array<uint8_t, CHDROutputRead::BLOB_SIZE> metadata{};
     uint16_t limit{UINT16_MAX};
     uint64_t id{0};

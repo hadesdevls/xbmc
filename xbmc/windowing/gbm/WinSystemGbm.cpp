@@ -8192,6 +8192,7 @@ void CWinSystemGbm::NoteSourceColour(const VideoPicture* picture)
 bool CWinSystemGbm::SetHDR(const VideoPicture* videoPicture)
 {
   // Hades: no HDR is signalled until this request says otherwise (FillCaptureHdrMetadata())
+  m_masteringKept = false;
   m_frameLight = {};
   NoteOutputHdrMetadata(nullptr, false);
   VideoSeen();
@@ -8419,6 +8420,7 @@ bool CWinSystemGbm::SetHDR(const VideoPicture* videoPicture)
     memcpy(m_frameLight.metadata.data(), &hdr_metadata, sizeof(hdr_metadata));
     m_frameLight.id = m_hdrBlob.Get();
     m_frameLight.sent = m_frameLight.source.Limited(m_frameLight.limit);
+    m_frameLight.first = m_frameLight.sent.display;
   }
 
   return outcome.Sent();
@@ -8493,6 +8495,8 @@ void CWinSystemGbm::SetHDRLight(const KODI::WINDOWING::HDRLight& light, bool tun
     return;
   levels.deferred = false;
   const auto want = levels.source.Limited(levels.limit);
+  if (want.display == levels.sent.display)
+    m_masteringKept = false;
   if (want == levels.sent || levels.id != m_hdrBlob.Get() || levels.id != m_queuedHdrMetadata ||
       (m_eotf != KODI::UTILS::Eotf::PQ && m_eotf != KODI::UTILS::Eotf::HLG))
     return;
@@ -8536,6 +8540,8 @@ void CWinSystemGbm::SetHDRLight(const KODI::WINDOWING::HDRLight& light, bool tun
 
 void CWinSystemGbm::MasteringKept()
 {
+  // (one like that of the renderer is only another for the output where it took one in between)
+  m_masteringKept = m_frameLight.sent.display != m_frameLight.first;
   if (m_liveHdrMetadata.exchange(false))
     CLog::Log(LOGWARNING, "HDR: the output did not take another mastering display in the middle of a "
                           "video: from now on the output is set up again for each");
@@ -9335,6 +9341,7 @@ void CWinSystemGbm::SettleHDR()
       m_frameLight.id = m_frameLight.next;
       m_frameLight.sent = m_frameLight.pending;
       m_frameLight.refusalTold = false;
+      m_masteringKept = false;
     }
     // (the light levels alone never set the output up again; a mastering display does, as before)
     else if (settled == CHDRSignal::Settled::REFUSED &&
