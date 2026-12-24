@@ -472,33 +472,16 @@
 			<bottom>0</bottom>
 			<height>250</height>
 			<animation effect="slide" end="0,-20" time="150" condition="VideoPlayer.Content(LiveTV)">conditional</animation>
+			<!-- Hades: one panel for every page but the overview. The two Dolby Vision pages (5555, 5557)
+			     have up to six rows of 50 in each column from 16 below its top, as the other pages: they
+			     fit it as those do (a page of more rows than that would run down over the seek bar) -->
 			<control type="image">
 				<left>0</left>
 				<width>100%</width>
 				<top>-220</top>
 				<height>330</height>
 				<texture border="40">dialogs/dialog-bg-nobo.png</texture>
-				<visible>!String.IsEqual(Window(Home).Property(PlayerInfoDialogFocus),5556) + !String.IsEqual(Window(Home).Property(PlayerInfoDialogFocus),5555)</visible>
-			</control>
-
-			<!-- Hades: the lists of the Dolby Vision page have up to eight rows of 44 from 16 below
-			     the panel's top: a row of panel more than the other pages. Nine where the GPU time
-			     of each pass is measured (advancedsettings.xml: dvpasstimes): one more -->
-			<control type="image">
-				<left>0</left>
-				<width>100%</width>
-				<top>-220</top>
-				<height>374</height>
-				<texture border="40">dialogs/dialog-bg-nobo.png</texture>
-				<visible>String.IsEqual(Window(Home).Property(PlayerInfoDialogFocus),5555) + String.IsEmpty(Window(Home).Property(hades.dv.passes))</visible>
-			</control>
-			<control type="image">
-				<left>0</left>
-				<width>100%</width>
-				<top>-220</top>
-				<height>418</height>
-				<texture border="40">dialogs/dialog-bg-nobo.png</texture>
-				<visible>String.IsEqual(Window(Home).Property(PlayerInfoDialogFocus),5555) + !String.IsEmpty(Window(Home).Property(hades.dv.passes))</visible>
+				<visible>!String.IsEqual(Window(Home).Property(PlayerInfoDialogFocus),5556)</visible>
 			</control>
 			<control type="grouplist">
 				<left>50</left>
@@ -894,13 +877,14 @@
 					<visible>!String.IsEmpty(System.CPUTemperature)</visible>
 				</control>
 			</control>
+			<!-- Hades: the Dolby Vision page: what the video is, and how it goes out -->
 			<control type="grouplist">
 				<left>50</left>
 				<top>-204</top>
 				<visible>String.IsEqual(Window(Home).Property(PlayerInfoDialogFocus),5555)</visible>
 				<control type="label">
 					<width>885</width>
-					<height>44</height>
+					<height>50</height>
 					<aligny>bottom</aligny>
 					<label>[COLOR button_focus]$LOCALIZE[31651]:[/COLOR] $VAR[HadesDVOutputVar]</label>
 					<font>font14</font>
@@ -909,7 +893,7 @@
 				</control>
 				<control type="label">
 					<width>885</width>
-					<height>44</height>
+					<height>50</height>
 					<aligny>bottom</aligny>
 					<label>[COLOR button_focus]$LOCALIZE[31681]:[/COLOR] $VAR[HadesDVReasonVar]</label>
 					<font>font14</font>
@@ -918,7 +902,7 @@
 				</control>
 				<control type="label">
 					<width>885</width>
-					<height>44</height>
+					<height>50</height>
 					<aligny>bottom</aligny>
 					<label>$INFO[VideoPlayer.HdrDetail,[COLOR button_focus]$LOCALIZE[31661]:[/COLOR] P]</label>
 					<font>font14</font>
@@ -927,7 +911,7 @@
 				</control>
 				<control type="label">
 					<width>885</width>
-					<height>44</height>
+					<height>50</height>
 					<aligny>bottom</aligny>
 					<label>[COLOR button_focus]$LOCALIZE[31660]:[/COLOR] $VAR[HadesDVLayersVar]</label>
 					<font>font14</font>
@@ -936,49 +920,26 @@
 				</control>
 				<control type="label">
 					<width>885</width>
-					<height>44</height>
+					<height>50</height>
 					<aligny>bottom</aligny>
 					<label>$INFO[Window(Home).Property(hades.dv.fel),[COLOR button_focus]$LOCALIZE[31679]:[/COLOR] ]</label>
 					<font>font14</font>
 					<shadowcolor>black</shadowcolor>
 					<visible>!String.IsEmpty(Window(Home).Property(hades.dv.fel))</visible>
 				</control>
-				<!-- Hades: Kodi's video scaling method is not what scales a picture that the Dolby Vision
-				     engine draws, natively or rebuilt as HDR10 -->
-				<control type="label">
+				<!-- Hades: the output of this Dolby Vision video, chosen here as in the video settings of
+				     the player (PlayerControl(HadesDVOutput)); only where there is more than one -->
+				<control type="button" id="5560">
 					<width>885</width>
-					<height>44</height>
-					<aligny>bottom</aligny>
-					<label>[COLOR button_focus]$LOCALIZE[31871]:[/COLOR] $LOCALIZE[31872]</label>
+					<height>50</height>
+					<textoffsetx>15</textoffsetx>
+					<label>$LOCALIZE[31762]: $INFO[Player.Process(videodvoutputchoice)]</label>
 					<font>font14</font>
-					<shadowcolor>black</shadowcolor>
-					<visible>String.IsEqual(Window(Home).Property(hades.dv.state),native) | String.IsEqual(Window(Home).Property(hades.dv.state),hdr10)</visible>
-				</control>
-				<control type="label">
-					<width>885</width>
-					<height>44</height>
-					<aligny>bottom</aligny>
-					<label>$INFO[Window(Home).Property(hades.dv.l1),[COLOR button_focus]$LOCALIZE[31662]:[/COLOR] , nits]</label>
-					<font>font14</font>
-					<shadowcolor>black</shadowcolor>
-					<visible>!String.IsEmpty(Window(Home).Property(hades.dv.l1))</visible>
-				</control>
-				<control type="label">
-					<width>885</width>
-					<height>44</height>
-					<aligny>bottom</aligny>
-					<label>$INFO[Window(Home).Property(hades.dv.l6),[COLOR button_focus]$LOCALIZE[31663]:[/COLOR] , nits · ]$INFO[Window(Home).Property(hades.dv.l2),[COLOR button_focus]L2:[/COLOR] ]</label>
-					<font>font14</font>
-					<shadowcolor>black</shadowcolor>
-					<visible>!String.IsEmpty(Window(Home).Property(hades.dv.l6)) | !String.IsEmpty(Window(Home).Property(hades.dv.l2))</visible>
-				</control>
-				<control type="label">
-					<width>885</width>
-					<height>44</height>
-					<label>$INFO[Window(Home).Property(hades.dv.l5),[COLOR button_focus]L5:[/COLOR] ]</label>
-					<font>font14</font>
-					<shadowcolor>black</shadowcolor>
-					<visible>!String.IsEmpty(Window(Home).Property(hades.dv.l5))</visible>
+					<texturenofocus />
+					<onup>5550</onup>
+					<ondown>Close</ondown>
+					<onclick>PlayerControl(HadesDVOutput)</onclick>
+					<visible>!String.IsEmpty(Player.Process(videodvoutputchoice))</visible>
 				</control>
 			</control>
 			<control type="grouplist">
@@ -987,7 +948,7 @@
 				<visible>String.IsEqual(Window(Home).Property(PlayerInfoDialogFocus),5555)</visible>
 				<control type="label">
 					<width>885</width>
-					<height>44</height>
+					<height>50</height>
 					<aligny>bottom</aligny>
 					<label>$INFO[Window(Home).Property(hades.dv.mode),[COLOR button_focus]$LOCALIZE[31664]:[/COLOR] ]</label>
 					<font>font14</font>
@@ -996,7 +957,7 @@
 				</control>
 				<control type="label">
 					<width>885</width>
-					<height>44</height>
+					<height>50</height>
 					<aligny>bottom</aligny>
 					<label>[COLOR button_focus]$LOCALIZE[31665]:[/COLOR] $LOCALIZE[31666]</label>
 					<font>font14</font>
@@ -1006,7 +967,7 @@
 				<!-- Hades: the signalling, where native output sends the older one (HDMI 1.4b) -->
 				<control type="label">
 					<width>885</width>
-					<height>44</height>
+					<height>50</height>
 					<aligny>bottom</aligny>
 					<label>[COLOR button_focus]$LOCALIZE[31928]:[/COLOR] $LOCALIZE[31929]</label>
 					<font>font14</font>
@@ -1015,7 +976,7 @@
 				</control>
 				<control type="label">
 					<width>885</width>
-					<height>44</height>
+					<height>50</height>
 					<aligny>bottom</aligny>
 					<label>[COLOR button_focus]$LOCALIZE[31665]:[/COLOR] $VAR[HadesDVDepthVar]</label>
 					<font>font14</font>
@@ -1024,7 +985,7 @@
 				</control>
 				<control type="label">
 					<width>885</width>
-					<height>44</height>
+					<height>50</height>
 					<aligny>bottom</aligny>
 					<label>[COLOR button_focus]$LOCALIZE[32000]:[/COLOR] $VAR[HadesDVTransportVar]</label>
 					<font>font14</font>
@@ -1033,16 +994,65 @@
 				</control>
 				<control type="label">
 					<width>885</width>
-					<height>44</height>
+					<height>50</height>
 					<aligny>bottom</aligny>
 					<label>[COLOR button_focus]$LOCALIZE[31667]:[/COLOR] $VAR[HadesDVDisplayVar]</label>
 					<font>font14</font>
 					<shadowcolor>black</shadowcolor>
 					<visible>!String.IsEmpty(Window(Home).Property(hades.dv.display))</visible>
 				</control>
+			</control>
+			<!-- Hades: the second Dolby Vision page: the metadata of the pictures, and how they are drawn
+			     and shown -->
+			<control type="grouplist">
+				<left>50</left>
+				<top>-204</top>
+				<visible>String.IsEqual(Window(Home).Property(PlayerInfoDialogFocus),5557)</visible>
+				<!-- Hades: Kodi's video scaling method is not what scales a picture that the Dolby Vision
+				     engine draws, natively or rebuilt as HDR10 -->
 				<control type="label">
 					<width>885</width>
-					<height>44</height>
+					<height>50</height>
+					<aligny>bottom</aligny>
+					<label>[COLOR button_focus]$LOCALIZE[31871]:[/COLOR] $LOCALIZE[31872]</label>
+					<font>font14</font>
+					<shadowcolor>black</shadowcolor>
+					<visible>String.IsEqual(Window(Home).Property(hades.dv.state),native) | String.IsEqual(Window(Home).Property(hades.dv.state),hdr10)</visible>
+				</control>
+				<control type="label">
+					<width>885</width>
+					<height>50</height>
+					<aligny>bottom</aligny>
+					<label>$INFO[Window(Home).Property(hades.dv.l1),[COLOR button_focus]$LOCALIZE[31662]:[/COLOR] , nits]</label>
+					<font>font14</font>
+					<shadowcolor>black</shadowcolor>
+					<visible>!String.IsEmpty(Window(Home).Property(hades.dv.l1))</visible>
+				</control>
+				<control type="label">
+					<width>885</width>
+					<height>50</height>
+					<aligny>bottom</aligny>
+					<label>$INFO[Window(Home).Property(hades.dv.l6),[COLOR button_focus]$LOCALIZE[31663]:[/COLOR] , nits · ]$INFO[Window(Home).Property(hades.dv.l2),[COLOR button_focus]L2:[/COLOR] ]</label>
+					<font>font14</font>
+					<shadowcolor>black</shadowcolor>
+					<visible>!String.IsEmpty(Window(Home).Property(hades.dv.l6)) | !String.IsEmpty(Window(Home).Property(hades.dv.l2))</visible>
+				</control>
+				<control type="label">
+					<width>885</width>
+					<height>50</height>
+					<label>$INFO[Window(Home).Property(hades.dv.l5),[COLOR button_focus]L5:[/COLOR] ]</label>
+					<font>font14</font>
+					<shadowcolor>black</shadowcolor>
+					<visible>!String.IsEmpty(Window(Home).Property(hades.dv.l5))</visible>
+				</control>
+			</control>
+			<control type="grouplist">
+				<left>985</left>
+				<top>-204</top>
+				<visible>String.IsEqual(Window(Home).Property(PlayerInfoDialogFocus),5557)</visible>
+				<control type="label">
+					<width>885</width>
+					<height>50</height>
 					<aligny>bottom</aligny>
 					<label>$INFO[Window(Home).Property(hades.dv.shown),[COLOR button_focus]$LOCALIZE[31671]:[/COLOR] , $LOCALIZE[31672]]$INFO[Window(Home).Property(hades.dv.notshown),$COMMA , $LOCALIZE[31673]]</label>
 					<font>font14</font>
@@ -1051,7 +1061,7 @@
 				</control>
 				<control type="label">
 					<width>885</width>
-					<height>44</height>
+					<height>50</height>
 					<aligny>bottom</aligny>
 					<label>$INFO[Window(Home).Property(hades.dv.gap),[COLOR button_focus]$LOCALIZE[31674]:[/COLOR] , ms]$INFO[Window(Home).Property(hades.dv.l1changes),  ·  [COLOR button_focus]$LOCALIZE[31675]:[/COLOR] ]</label>
 					<font>font14</font>
@@ -1060,7 +1070,7 @@
 				</control>
 				<control type="label">
 					<width>885</width>
-					<height>44</height>
+					<height>50</height>
 					<aligny>bottom</aligny>
 					<label>$INFO[Window(Home).Property(hades.dv.gpu),[COLOR button_focus]$LOCALIZE[31740]:[/COLOR] , ms]$INFO[Window(Home).Property(hades.dv.headroom),  ·  [COLOR button_focus]$LOCALIZE[31741]:[/COLOR] , ms]</label>
 					<font>font14</font>
@@ -1069,7 +1079,7 @@
 				</control>
 				<control type="label">
 					<width>885</width>
-					<height>44</height>
+					<height>50</height>
 					<label>$VAR[HadesDVPathVar,[COLOR button_focus]$LOCALIZE[31742]:[/COLOR] ,  ·  ]$VAR[HadesDVAheadVar,[COLOR button_focus]$LOCALIZE[31745]:[/COLOR] ]$INFO[Window(Home).Property(hades.dv.step),  ·  [COLOR button_focus]$LOCALIZE[31746]:[/COLOR] ]</label>
 					<font>font14</font>
 					<shadowcolor>black</shadowcolor>
@@ -1079,7 +1089,7 @@
 				     them (dvpasstimes) -->
 				<control type="label">
 					<width>885</width>
-					<height>44</height>
+					<height>50</height>
 					<aligny>bottom</aligny>
 					<label>$INFO[Window(Home).Property(hades.dv.passes),[COLOR button_focus]$LOCALIZE[31749]:[/COLOR] ]</label>
 					<font>font14</font>
@@ -1096,7 +1106,8 @@
 				<orientation>horizontal</orientation>
 				<itemgap>-10</itemgap>
 				<onup>Close</onup>
-				<ondown>Close</ondown>
+				<ondown condition="String.IsEqual(Window(Home).Property(PlayerInfoDialogFocus),5555) + Control.IsVisible(5560)">5560</ondown>
+				<ondown condition="!String.IsEqual(Window(Home).Property(PlayerInfoDialogFocus),5555) | !Control.IsVisible(5560)">Close</ondown>
 				<usecontrolcoords>true</usecontrolcoords>
 				<!-- Hades: on the overview page the buttons are in its header -->
 				<animation effect="slide" end="0,-395" time="200" tween="cubic" easing="out" condition="String.IsEqual(Window(Home).Property(PlayerInfoDialogFocus),5556)">conditional</animation>
@@ -1144,6 +1155,14 @@
 					<label>$LOCALIZE[31650]</label>
 					<visible>String.IsEqual(VideoPlayer.HdrType,dolbyvision)</visible>
 					<onfocus>SetProperty(PlayerInfoDialogFocus,5555,Home)</onfocus>
+				</control>
+				<control type="button" id="5557">
+					<width>auto</width>
+					<height>100</height>
+					<textoffsetx>40</textoffsetx>
+					<label>$LOCALIZE[32170]</label>
+					<visible>String.IsEqual(VideoPlayer.HdrType,dolbyvision)</visible>
+					<onfocus>SetProperty(PlayerInfoDialogFocus,5557,Home)</onfocus>
 				</control>
 			</control>
 		</control>
