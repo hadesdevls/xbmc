@@ -237,11 +237,16 @@ CDVLayerMerge::Layers CDVLayerMerge::Find(AVFormatContext* context, unsigned int
     return std::find(begin, end, static_cast<unsigned int>(stream->index)) != end;
   };
 
+  // Hades: the Dolby Vision groups of libavformat, and those of them that are two Matroska tracks the wrong way round
+  // (below)
+  unsigned int groups = 0;
+  unsigned int reversed = 0;
   for (unsigned int i = 0; i < context->nb_stream_groups; ++i)
   {
     const AVStreamGroup* group = context->stream_groups[i];
     if (!group || group->type != AV_STREAM_GROUP_PARAMS_DOLBY_VISION)
       continue;
+    ++groups;
     if (group->nb_streams != 2 || !group->params.layered_video ||
         group->params.layered_video->el_index > 1)
     {
@@ -307,6 +312,20 @@ CDVLayerMerge::Layers CDVLayerMerge::Find(AVFormatContext* context, unsigned int
       if (container != Container::TRANSPORT_STREAM &&
           !EnhancementSize(b->width, b->height, e->width, e->height))
       {
+        // Hades: libavformat takes as the enhancement layer of two Matroska tracks the one with a record of an
+        // enhancement layer (matroskadec.c), and some files have that record on the base track alone: the group is
+        // then the wrong way round, the "enhancement" track of the size of a base layer whose enhancement layer the
+        // other one would be. A one-track Dolby Vision file (its record says both layers) with a second HEVC track
+        // is grouped alike. Neither is taken as the group: the two tracks are left to the rule for the Matroska
+        // files that libavformat does not group (below), which finds them unverified, with the larger track as the
+        // base, and makes them a pair only once their packets show it (the RPUs in the smaller track, none in the
+        // larger one): so the first file is joined, and the second plays as it did.
+        if (container == Container::MATROSKA &&
+            EnhancementSize(e->width, e->height, b->width, b->height))
+        {
+          ++reversed;
+          continue;
+        }
         layers.result = Layers::Result::WRONG_SIZE;
         refused = layers;
         continue;
@@ -363,15 +382,12 @@ CDVLayerMerge::Layers CDVLayerMerge::Find(AVFormatContext* context, unsigned int
   }
 
   // Matroska files that libavformat does not group (see the comment of Find() in the header):
-  // only where it made no Dolby Vision group at all.
+  // only where it made no Dolby Vision group at all (Hades: or only ones of two Matroska tracks
+  // the wrong way round).
   if (refused.result != Layers::Result::NONE)
     return refused;
-  for (unsigned int i = 0; i < context->nb_stream_groups; ++i)
-  {
-    if (context->stream_groups[i] &&
-        context->stream_groups[i]->type == AV_STREAM_GROUP_PARAMS_DOLBY_VISION)
-      return refused;
-  }
+  if (groups > reversed)
+    return refused;
   if (container != Container::MATROSKA)
   {
     refused.reason = container == Container::MP4
