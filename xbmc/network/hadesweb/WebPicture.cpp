@@ -758,10 +758,20 @@ CVariant Meters(int which)
   if (s.state != State::MEASURED)
     return out;
   out["out"] = Numbers(s.output, s.outStats);
+  // (of the picture, what the film has detail in that goes out as one light: only where the film was measured)
+  if (s.lostPercent >= 0.0)
+    out["out"]["lost"] = std::round(s.lostPercent * 10.0) / 10.0;
   if (s.hasInput)
     out["in"] = Numbers(s.input, s.inStats);
   if (s.compare == Compare::MEASURED)
     out["was"] = Numbers(s.compareSignal, s.compareStats);
+  if (s.shares.valid)
+  {
+    CVariant film(CVariant::VariantTypeArray);
+    for (const double part : s.shares.Written())
+      film.push_back(part);
+    out["zones"]["film"] = std::move(film);
+  }
   out["pending"] = s.clippingPending;
   out["limit"] = s.limitNits;
   out["tvmaps"] = s.displayMaps && !s.lowLatency;

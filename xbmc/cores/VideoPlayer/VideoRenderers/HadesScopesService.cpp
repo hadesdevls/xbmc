@@ -497,7 +497,11 @@ private:
     afar.numbers.chart = ChartNumbers(out);
     std::vector<uint8_t> clipped;
     if (!p.small[0].pixels.empty() && !s.clippingPending && (!s.displayMaps || s.lowLatency))
+    {
       clipped = ClipNumbers(out, p.output);
+      if (s.lostPercent > 0.0)
+        AddLost(clipped, m_detail);
+    }
     const std::array rows{static_cast<float>(p.output.clipFirst) / static_cast<float>(std::max(p.output.height, 1)),
                           static_cast<float>(p.output.clipEnd) / static_cast<float>(std::max(p.output.height, 1))};
     std::unique_lock lock(m_mutex);

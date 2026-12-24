@@ -278,12 +278,13 @@ inline std::vector<uint8_t> WaveNumbers(const uint32_t* acc, int planes)
   return out;
 }
 
-//! What ClipNumbers() says of a cell
+//! What is said of a cell: by ClipNumbers(), and of what is lost by AddLost(), where the film was measured too
 enum class Clipped : uint8_t
 {
   NO = 0,
   HIGH = 1,
-  LOW = 2
+  LOW = 2,
+  LOST = 3 //!< the film has detail there that goes out as one light
 };
 //! Where the picture is at its limit (ForClipped()): two bits a cell, from the top left, the first ones the highest
 inline std::vector<uint8_t> ClipNumbers(const uint32_t* acc, const Params& p)

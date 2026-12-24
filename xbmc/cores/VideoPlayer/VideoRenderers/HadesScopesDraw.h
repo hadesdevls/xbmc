@@ -909,6 +909,22 @@ inline Detail DetailOf(const uint32_t* out, const Params& shown, const uint32_t*
   return detail;
 }
 
+//! What is lost, in the cells of ClipNumbers(): but for that of black, which are black there
+inline void AddLost(std::vector<uint8_t>& clipped, const Detail& detail)
+{
+  if (detail.cells.empty() || clipped.empty())
+    return;
+  for (int r = 0; r < DETAIL_ROWS; ++r)
+    for (int c = 0; c < DETAIL_COLUMNS; ++c)
+      if (detail.cells[static_cast<size_t>(r) * DETAIL_COLUMNS + c] == Cell::LOST)
+      {
+        const auto at = static_cast<size_t>(r * CLIP_ROWS / DETAIL_ROWS * CLIP_COLUMNS + c * CLIP_COLUMNS / DETAIL_COLUMNS);
+        const int place = 6 - static_cast<int>(at % 4) * 2;
+        if (static_cast<Clipped>(clipped[at / 4] >> place & 3) != Clipped::LOW)
+          clipped[at / 4] |= static_cast<uint8_t>(static_cast<int>(Clipped::LOST) << place);
+      }
+}
+
 //! Hatched over the picture: lightly what reaches a limit, and thick what loses detail there. step pixels from one
 //! stroke to the next
 inline void DrawMarks(Mask& mask, const Detail& detail, int step)
