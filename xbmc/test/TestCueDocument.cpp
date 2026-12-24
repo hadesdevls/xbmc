@@ -9,8 +9,11 @@
 #include "CueDocument.h"
 #include "FileItem.h"
 #include "FileItemList.h"
+#include "filesystem/File.h"
 #include "music/Song.h"
 #include "music/tags/MusicInfoTag.h"
+#include "test/TestUtils.h"
+#include "utils/Archive.h"
 
 #include <array>
 #include <string>
@@ -238,4 +241,96 @@ FILE "c.flac" WAVE
   EXPECT_EQ(songs[2].iStartOffset, 0);
   for (const auto& song : songs)
     EXPECT_EQ(song.iEndOffset, 0);
+}
+
+TEST(TestCueDocument, ExpandAPendingCueOnceInEachCopy)
+{
+  auto source = std::make_shared<CFileItem>("album.flac", false);
+  SetFileTags(*source);
+  source->GetMusicInfoTag()->SetCueSheet(separateFiles);
+  source->LoadEmbeddedCue();
+  ASSERT_TRUE(source->HasCueDocument());
+
+  CFileItemList original;
+  original.Add(source);
+  CFileItemList copied;
+  ASSERT_TRUE(copied.Copy(original));
+  ASSERT_EQ(copied.Size(), 1);
+  ASSERT_NE(copied[0], source);
+
+  CFileItemList tracks;
+  ASSERT_TRUE(copied[0]->LoadTracksFromCueDocument(tracks));
+  EXPECT_FALSE(copied[0]->HasCueDocument());
+  EXPECT_FALSE(copied[0]->LoadTracksFromCueDocument(tracks));
+  ASSERT_TRUE(source->HasCueDocument());
+  ASSERT_TRUE(source->LoadTracksFromCueDocument(tracks));
+  ASSERT_EQ(tracks.Size(), 4);
+  EXPECT_EQ(tracks[0]->GetMusicInfoTag()->GetTitle(), "First");
+  EXPECT_EQ(tracks[1]->GetStartOffset(), 10000);
+  EXPECT_EQ(tracks[2]->GetMusicInfoTag()->GetTitle(), "First");
+  EXPECT_EQ(tracks[3]->GetStartOffset(), 10000);
+}
+
+TEST(TestCueDocument, ReplaceAPendingCueAlongWithTheItem)
+{
+  CFileItem item("album.flac", false);
+  SetFileTags(item);
+  item.GetMusicInfoTag()->SetCueSheet(separateFiles);
+  item.LoadEmbeddedCue();
+  ASSERT_TRUE(item.HasCueDocument());
+
+  CFileItem replacement("album.flac", false);
+  SetFileTags(replacement);
+  item = replacement;
+  EXPECT_FALSE(item.HasCueDocument());
+  CFileItemList tracks;
+  EXPECT_FALSE(item.LoadTracksFromCueDocument(tracks));
+  EXPECT_TRUE(tracks.IsEmpty());
+}
+
+TEST(TestCueDocument, ReplacingAnItemWithASongClearsItsPendingCue)
+{
+  CFileItem item("album.flac", false);
+  SetFileTags(item);
+  item.GetMusicInfoTag()->SetCueSheet(separateFiles);
+  item.LoadEmbeddedCue();
+  ASSERT_TRUE(item.HasCueDocument());
+
+  CSong replacement;
+  replacement.strFileName = item.GetPath();
+  replacement.iStartOffset = 13;
+  item.SetFromSong(replacement);
+  EXPECT_EQ(item.GetStartOffset(), 13);
+  EXPECT_FALSE(item.HasCueDocument());
+}
+
+TEST(TestCueDocument, LoadingACachedItemClearsItsPendingCue)
+{
+  CFileItem item("album.flac", false);
+  SetFileTags(item);
+  item.GetMusicInfoTag()->SetCueSheet(separateFiles);
+  item.LoadEmbeddedCue();
+  ASSERT_TRUE(item.HasCueDocument());
+
+  CFileItem replacement("album.flac", false);
+  replacement.SetStartOffset(26);
+  SetFileTags(replacement);
+  auto* file = XBMC_CREATETEMPFILE(".ar");
+  ASSERT_NE(file, nullptr);
+  {
+    CArchive output(file, CArchive::store);
+    output << replacement;
+    output.Close();
+  }
+  const auto pos = file->Seek(0, SEEK_SET);
+  if (pos == 0)
+  {
+    CArchive input(file, CArchive::load);
+    input >> item;
+    input.Close();
+  }
+  EXPECT_TRUE(XBMC_DELETETEMPFILE(file));
+  ASSERT_EQ(pos, 0);
+  EXPECT_EQ(item.GetStartOffset(), 26);
+  EXPECT_FALSE(item.HasCueDocument());
 }

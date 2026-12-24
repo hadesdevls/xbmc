@@ -488,6 +488,9 @@ CFileItem& CFileItem::operator=(const CFileItem& item)
   m_addonInfo = item.m_addonInfo;
   m_eventLogEntry = item.m_eventLogEntry;
 
+  // Each copy can still expand the sheet once, even after another copy has
+  // consumed its reference. A replacement without a sheet clears the old one.
+  m_cueDocument = item.m_cueDocument;
   m_lStartOffset = item.m_lStartOffset;
   m_lStartPartNumber = item.m_lStartPartNumber;
   m_lEndOffset = item.m_lEndOffset;
@@ -566,6 +569,8 @@ void CFileItem::Archive(CArchive& ar)
   }
   else
   {
+    // A pending sheet is not part of the archived item.
+    m_cueDocument.reset();
     ar >> m_bIsParentFolder;
     ar >> m_bLabelPreformatted;
     ar >> m_strPath;
@@ -1650,6 +1655,7 @@ void CFileItem::SetFromAlbum(const CAlbum &album)
 
 void CFileItem::SetFromSong(const CSong &song)
 {
+  m_cueDocument.reset();
   if (!song.strTitle.empty())
     SetLabel(song.strTitle);
   if (song.idSong > 0)
