@@ -233,6 +233,10 @@ public:
   bool HasVisibleCondition() const { return m_visibleCondition != NULL; }
   void SetEnableCondition(const std::string &expression);
   virtual void UpdateVisibility(const CGUIListItem *item);
+  //! Hades: whether a condition of the control has changed since UpdateVisibility() last looked at it, so that an
+  //! animation of it starts when it is next processed (its visibility, the condition of a conditional animation);
+  //! nothing is changed (CPlayerInfoRefresh::Animates())
+  bool ConditionsChanged() const;
   virtual void SetInitialVisibility();
   virtual void SetEnabled(bool bEnable);
   virtual void SetInvalid() { m_bInvalidated = true; }

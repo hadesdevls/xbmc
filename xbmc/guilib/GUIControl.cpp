@@ -691,6 +691,19 @@ bool CGUIControl::UpdateColors(const CGUIListItem* item)
   return m_diffuseColor.Update(item);
 }
 
+bool CGUIControl::ConditionsChanged() const
+{
+  if (m_visibleCondition &&
+      m_visibleCondition->Get(INFO::DEFAULT_CONTEXT, nullptr) != m_visibleFromSkinCondition)
+    return true;
+  for (const CAnimation& anim : m_animations)
+  {
+    if (anim.GetType() == ANIM_TYPE_CONDITIONAL && anim.ConditionChanged())
+      return true;
+  }
+  return false;
+}
+
 void CGUIControl::SetInitialVisibility()
 {
   if (m_visibleCondition)

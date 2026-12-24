@@ -34,6 +34,9 @@ public:
   //! a text box that scrolls its lines, a multi-image), so that the panel is processed in every frame
   //! while it does (CPlayerInfoRefresh)
   static bool Moves(const CGUIControlGroup& group);
+  //! Hades: whether a control of a group, shown, animates or is about to (CPlayerInfoRefresh::Animates()), so that the
+  //! panel is processed in every frame while it does: the animations of a skin's own panel run as before
+  static bool Animates(const CGUIControlGroup& group);
 
 protected:
   void OnWindowLoaded() override;
