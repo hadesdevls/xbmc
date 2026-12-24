@@ -22599,6 +22599,18 @@ msgctxt "#63151"
 msgid "On (the default): when the network's DNS server never answers IPv6 queries (AAAA), an add-on gets the IPv4 address of a server at once, instead of waiting about 15 seconds for each new server. An IPv6 answer that comes within 50 ms is used as before, and on a network of IPv6 alone nothing changes. Off: each lookup waits for both answers, as in Python itself. Turn it off if an add-on cannot connect on a network whose IPv4 does not work. A change applies to add-ons as they start."
 msgstr ""
 
+#. Hades: label of setting "videoscreen.hadespassivedeep"; translated in Estuary (#57802)
+#: system/settings/settings.xml
+msgctxt "#63152"
+msgid "Deep colour through a passive DisplayPort adaptor"
+msgstr ""
+
+#. Hades: help of setting "videoscreen.hadespassivedeep"; translated in Estuary (#57803)
+#: system/settings/settings.xml
+msgctxt "#63153"
+msgid "AMD graphics through a passive DisplayPort to HDMI adaptor (DP++) only. Off (the default): a video of more than 8 bits per colour goes out at 8 bits, with the dithering of the driver, as the menus and 8-bit videos do: deep colour through such adaptors left some displays without a picture. On: it goes out at the deepest colour that the display and the adaptor declare. HDR is not changed. Where \"Maximum bit depth\" has a value, that value decides. Applies with the next change of mode or the next video."
+msgstr ""
+
 #. Hades: the stereoscopic 3D mode "side by side with each eye whole", in a mode twice as wide (StereoscopicsManager.cpp); translated in Estuary (#55530)
 #: xbmc/guilib/StereoscopicsManager.cpp
 msgctxt "#63530"

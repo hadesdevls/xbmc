@@ -3836,6 +3836,18 @@ msgctxt "#57801"
 msgid "On (the default): when the network's DNS server never answers IPv6 queries (AAAA), an add-on gets the IPv4 address of a server at once, instead of waiting about 15 seconds for each new server. An IPv6 answer that comes within 50 ms is used as before, and on a network of IPv6 alone nothing changes. Off: each lookup waits for both answers, as in Python itself. Turn it off if an add-on cannot connect on a network whose IPv4 does not work. A change applies to add-ons as they start."
 msgstr "Activado (lo predeterminado): cuando el servidor DNS de la red nunca contesta las consultas IPv6 (AAAA), un complemento obtiene al instante la dirección IPv4 de un servidor, en lugar de esperar unos 15 segundos por cada servidor nuevo. Una respuesta IPv6 que llega en 50 ms se usa como antes, y en una red solo IPv6 no cambia nada. Desactivado: cada búsqueda espera las dos respuestas, como en Python. Desactívalo si un complemento no puede conectar en una red cuyo IPv4 no funciona. Un cambio se aplica a los complementos al iniciarse."
 
+#: system/settings/settings.xml
+#. Hades, label of setting "videoscreen.hadespassivedeep"; the core string #63152
+msgctxt "#57802"
+msgid "Deep colour through a passive DisplayPort adaptor"
+msgstr "Color profundo a través de un adaptador DisplayPort pasivo"
+
+#: system/settings/settings.xml
+#. Hades, help of setting "videoscreen.hadespassivedeep"; the core string #63153
+msgctxt "#57803"
+msgid "AMD graphics through a passive DisplayPort to HDMI adaptor (DP++) only. Off (the default): a video of more than 8 bits per colour goes out at 8 bits, with the dithering of the driver, as the menus and 8-bit videos do: deep colour through such adaptors left some displays without a picture. On: it goes out at the deepest colour that the display and the adaptor declare. HDR is not changed. Where \"Maximum bit depth\" has a value, that value decides. Applies with the next change of mode or the next video."
+msgstr "Solo gráficos AMD a través de un adaptador pasivo de DisplayPort a HDMI (DP++). Desactivado (lo predeterminado): un vídeo de más de 8 bits por color sale a 8 bits, con el difuminado del controlador, como los menús y los vídeos de 8 bits: el color profundo a través de esos adaptadores dejó algunas pantallas sin imagen. Activado: sale con el color más profundo que declaran la pantalla y el adaptador. El HDR no cambia. Donde \"Profundidad máxima de bits\" tiene un valor, decide ese valor. Se aplica con el siguiente cambio de modo o el siguiente vídeo."
+
 #: addons/skin.estuary/xml/Variables.xml
 #. Reason on the Dolby Vision page of the player information (converteroff)
 msgctxt "#52905"
