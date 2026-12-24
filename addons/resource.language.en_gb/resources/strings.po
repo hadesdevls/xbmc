@@ -29335,3 +29335,11 @@ msgstr ""
 msgctxt "#63809"
 msgid "The test patterns are not in this system."
 msgstr ""
+
+#. Hades: notification when a Dolby Vision video plays without native output because the last "Check the Dolby
+#. Vision output" found the card changing the pixels of the tunnel on this output; once for each report of that check
+#. (the details are in the log); translated in Estuary (#55820)
+#: xbmc/windowing/gbm/WinSystemGbm.cpp
+msgctxt "#63820"
+msgid "Dolby Vision plays as HDR10 here: the last check of the Dolby Vision output found that this graphics card changes the picture on this output. To check it again: LibreELEC settings > System > Check this setup > Check the Dolby Vision output."
+msgstr ""

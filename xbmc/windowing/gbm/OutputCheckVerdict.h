@@ -55,6 +55,8 @@ struct Report
   std::optional<std::string> system; //!< "system: <release> <version>"
   //! "parameters: module.name=value ...", in the order of the report
   std::vector<std::pair<std::string, std::string>> parameters;
+  //! "reason: <what it found>", as "unstable,transformed"
+  std::string reason;
 };
 
 inline std::string_view TrimEnd(std::string_view s)
@@ -92,6 +94,8 @@ inline Report Parse(std::string_view text)
       resultSeen = true;
       report.result = std::string(line.substr(8));
     }
+    else if (resultSeen && report.reason.empty() && line.rfind("reason: ", 0) == 0)
+      report.reason = std::string(line.substr(8));
     else if (line.rfind("device: ", 0) == 0)
     {
       report.driver = FieldOf(line, "driver");
@@ -200,6 +204,26 @@ inline const char* Says(Verdict verdict)
              "on this output";
   }
   return "";
+}
+
+//! What kodi.log says when a Dolby Vision video plays without native output because of the report
+//! (CWinSystemGbm::TellOutputCheckRefusal(), once for each report): which check, when it was made
+//! (written: the time of the file, "YYYY-MM-DD HH:MM:SS UTC", or empty), what it found, and how it
+//! is made again or cleared, instead of Dolby Vision that is gone without a word (issues #271, #273)
+inline std::string RefusalNotice(const Report& report, std::string_view written)
+{
+  std::string text = "Output check: native Dolby Vision is not used on ";
+  text += report.output.empty() ? std::string("this output") : report.output;
+  text += ", and Dolby Vision plays converted to HDR10, because the last \"Check the Dolby Vision "
+          "output\" (LibreELEC settings > System > Check this setup), made ";
+  text += written.empty() ? std::string("at a time that could not be read") : std::string(written);
+  text += " with this kernel and these parameters of the driver, said not-exact (";
+  text += report.reason.empty() ? std::string("no reason given") : report.reason;
+  text += "; the report is ";
+  text += RESULT_FILE;
+  text += "). Making the check again replaces the report and its verdict; deleting the report "
+          "clears it, and with another kernel (an update) it is not taken";
+  return text;
 }
 
 //! A small text file, whole (nothing where it cannot be read or is larger than limit)
