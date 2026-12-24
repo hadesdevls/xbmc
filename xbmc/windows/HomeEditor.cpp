@@ -229,13 +229,8 @@ bool Put(Config& config, const Note& note, bool row, bool search)
   return FindSource(Sources(config.notes), note.url) != nullptr;
 }
 
-std::optional<Config> AddFolder(int profile, const Config& saved)
+std::optional<Edited> AddFolder(int profile, const Config& saved, bool search)
 {
-  const int place = Select(profile, Text(15019), {Text(66005), Text(66006)});
-  if (place < 0)
-    return std::nullopt;
-  const bool search = place == 1;
-
   // The add-ons, and the folders that already are favourites.
   std::vector<Source> origins;
   std::vector<std::string> labels;
@@ -284,7 +279,16 @@ std::optional<Config> AddFolder(int profile, const Config& saved)
   auto config = saved;
   if (!Put(config, note, !search && row == 0, search))
     return std::nullopt;
-  return config;
+  const size_t position = config.pins.Find(Key(note.url)) + 1;
+  return Edited{std::move(config), position};
+}
+
+bool Full(int profile, const Config& saved)
+{
+  if (saved.pins.Count() < Pins::MAX_PINS)
+    return false;
+  Select(profile, Text(15019), {NoRoom()});
+  return true;
 }
 
 std::optional<Config> Rename(const Config& saved, const Source& source)
@@ -311,6 +315,11 @@ int TargetWindow()
 }
 } // namespace
 
+std::optional<Edited> Add(int profile, const Config& saved)
+{
+  return Full(profile, saved) ? std::nullopt : AddFolder(profile, saved, false);
+}
+
 std::optional<Edited> Edit(int profile, const Config& saved, size_t position)
 {
   const auto& pins = saved.pins;
@@ -336,15 +345,13 @@ std::optional<Edited> Edit(int profile, const Config& saved, size_t position)
   const auto index = static_cast<size_t>(selected);
   if (index == pins.Count())
   {
-    if (pins.Count() >= Pins::MAX_PINS)
-    {
-      Select(profile, Text(15019), {NoRoom()});
+    if (Full(profile, saved))
       return std::nullopt;
-    }
-    auto config = AddFolder(profile, saved);
-    if (!config)
-      return std::nullopt;
-    return Edited{std::move(*config), std::nullopt};
+    const int place = Select(profile, Text(15019), {Text(66005), Text(66006)});
+    auto added = place < 0 ? std::nullopt : AddFolder(profile, saved, place == 1);
+    if (added)
+      added->next.reset();
+    return added;
   }
 
   constexpr int RENAME = -1;

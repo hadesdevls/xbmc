@@ -1013,7 +1013,8 @@ void CGUIWindowHome::HadesHome(std::string_view operation)
   auto pins = ReadPins(profile);
   if (!pins)
     return;
-  if (operation == "edit")
+  const bool add = operation == "add";
+  if (operation == "edit" || add)
   {
     if (!g_passwordManager.CheckMenuLock(WINDOW_SETTINGS_MENU))
       return;
@@ -1023,16 +1024,21 @@ void CGUIWindowHome::HadesHome(std::string_view operation)
     while (true)
     {
       const auto config = ReadConfig(profile);
-      auto edited = config ? Edit(profile, *config, position) : std::nullopt;
+      auto edited = !config ? std::nullopt
+                    : add   ? Add(profile, *config)
+                            : Edit(profile, *config, position);
       if (!edited || profile != ActiveProfile() || window != manager.GetActiveWindow() ||
           skin != CServiceBroker::GetGUI()->GetSkinInfo())
         break;
       pins = edited->config.pins;
       if (!WriteConfig(profile, *config, std::move(edited->config)))
         break;
+      // (what is added from Home is seen there at once)
       if (window == WINDOW_HOME)
-        ShowSource(pins->Restore(m_sourceKey, m_sourcePosition), true);
-      if (!edited->next)
+        ShowSource(add && edited->next ? *edited->next
+                                       : pins->Restore(m_sourceKey, m_sourcePosition),
+                   true);
+      if (add || !edited->next)
         break;
       position = *edited->next;
     }

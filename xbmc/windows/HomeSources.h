@@ -116,6 +116,8 @@ struct Edited
   std::optional<size_t> next; //!< the editor goes on, at this position
 };
 std::optional<Edited> Edit(int profile, const Config& saved, size_t position);
+//! \brief Choose the folder of an add-on for Home. Its position is the one that \ref Edited::next says.
+std::optional<Edited> Add(int profile, const Config& saved);
 
 enum class Place
 {
