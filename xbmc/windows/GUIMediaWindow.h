@@ -152,6 +152,11 @@ protected:
 
   void SaveSelectedItemInHistory();
   void RestoreSelectedItemFromHistory();
+  /*!
+   * \brief Hades: the item that a folder opens with, where nothing is known of it: the first one, or
+   * the first after ".." for a skin that says <views skipparent="true">
+   */
+  int GetFirstItemIndex() const;
   void GetDirectoryHistoryString(const CFileItem* pItem, std::string& strHistoryString) const;
   void SetHistoryForPath(const std::string& strDirectory);
   virtual void LoadPlayList(const std::string& strFileName) {}
@@ -211,6 +216,9 @@ protected:
   protected:
     std::atomic_bool &m_update;
   };
+
+  bool m_skipParentItem{false}; //!< Hades: <views skipparent="true">
+  bool m_isFirstEntry{false}; //!< Hades: no selection was known when the last one was restored
 
   // save control state on window exit
   int m_iLastControl;

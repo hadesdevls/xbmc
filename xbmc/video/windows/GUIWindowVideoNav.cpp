@@ -348,7 +348,8 @@ void CGUIWindowVideoNav::SelectDefaultItem()
     return;
 
   const NodeType nodeType{CVideoDatabaseDirectory::GetDirectoryChildType(m_vecItems->GetPath())};
-  const bool isItemSelected{m_viewControl.GetSelectedItem() > 0};
+  // Hades: what a folder opens with (GetFirstItemIndex()) has not been selected by anybody
+  const bool isItemSelected{!m_isFirstEntry && m_viewControl.GetSelectedItem() > 0};
 
   switch (nodeType)
   {
@@ -372,7 +373,7 @@ void CGUIWindowVideoNav::SelectDefaultItem()
                incAllSeasonsSpecials == IncludeAllSeasonsAndSpecials::SPECIALS)};
 
           const int index{GetFirstUnwatchedItemIndex(includeAllSeasons, includeSpecials)};
-          m_viewControl.SetSelectedItem(index);
+          m_viewControl.SetSelectedItem(index > 0 ? index : GetFirstItemIndex());
         }
       }
       break;

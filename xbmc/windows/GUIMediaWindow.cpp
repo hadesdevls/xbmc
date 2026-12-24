@@ -289,6 +289,8 @@ bool CGUIMediaWindow::Load(TiXmlElement *pRootElement)
   m_viewControl.Reset();
   m_viewControl.SetParentWindow(GetID());
   TiXmlElement *element = pRootElement->FirstChildElement("views");
+  const char* const skipParent = element ? element->Attribute("skipparent") : nullptr;
+  m_skipParentItem = skipParent && StringUtils::EqualsNoCase(skipParent, "true");
   if (element && element->FirstChild())
   { // format is <views>50,29,51,95</views>
     const std::string &allViews = element->FirstChild()->ValueStr();
@@ -1662,6 +1664,7 @@ void CGUIMediaWindow::SaveSelectedItemInHistory()
 void CGUIMediaWindow::RestoreSelectedItemFromHistory()
 {
   std::string strSelectedItem = m_history.GetSelectedItem(m_vecItems->GetPath());
+  m_isFirstEntry = false;
 
   if (!strSelectedItem.empty())
   {
@@ -1673,6 +1676,10 @@ void CGUIMediaWindow::RestoreSelectedItemFromHistory()
       // set selected item if equals with history
       if (strHistory == strSelectedItem)
       {
+        // Hades: ".." goes back to where one comes from, and that can be a folder of this list. When
+        // it was ".." itself, its place says so
+        if (m_skipParentItem && pItem->IsParentFolder())
+          continue;
         m_viewControl.SetSelectedItem(i);
         return;
       }
@@ -1690,7 +1697,13 @@ void CGUIMediaWindow::RestoreSelectedItemFromHistory()
   }
 
   // Fallback: select the first item
-  m_viewControl.SetSelectedItem(0);
+  m_isFirstEntry = true;
+  m_viewControl.SetSelectedItem(GetFirstItemIndex());
+}
+
+int CGUIMediaWindow::GetFirstItemIndex() const
+{
+  return m_skipParentItem && m_vecItems->Size() > 1 && m_vecItems->Get(0)->IsParentFolder() ? 1 : 0;
 }
 
 /*!
