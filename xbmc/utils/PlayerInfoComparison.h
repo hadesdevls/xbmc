@@ -61,6 +61,24 @@ public:
     uint64_t revision{};
     uint64_t stamp{}; //!< TV monotonic milliseconds of publication
     bool settled{};
+
+    //! Call on the TV with the private record of this completed detail sample.
+    //! Missing evidence is not an observation. Keep waiting for a later sample.
+    bool Bind(const PresentedProfile& profile)
+    {
+      shown.reset();
+      stamp = 0;
+      const auto request = reader.lock();
+      if (!settled || !request || !request->valid || request != profile.reader.lock() ||
+          !revision || revision != sample || revision != profile.revision ||
+          !profile.read.decision || !profile.read.sequence ||
+          profile.read.movie != context.movie || profile.display != context.display ||
+          profile.read.account != context.account || profile.read.rules != context.rules)
+        return false;
+      shown = profile.read.decision;
+      stamp = profile.stamp;
+      return true;
+    }
   };
 
   enum class Availability

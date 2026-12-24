@@ -17,9 +17,10 @@ using Comparison = UTILS::PLAYERINFO::CProfileComparison;
 //! Local TV owner only. The movie is the engine's video number, the account is
 //! the generation returned by ChoicesInUse and the display is the generation of
 //! the active output. Supply monotonic milliseconds and complete samples only.
-//! Retain the original decision for current. The one read back from DecisionOf
-//! after drawing the picture belongs in shown. Slots are numbered from one.
+//! Retain the original decision for current. Bind the TV's PresentedPlayerProfile
+//! to each reading for shown. Slots are numbered from one.
 uint64_t Rules();
+UTILS::PLAYERINFO::ProfileRead ForRender(unsigned int video);
 std::optional<Comparison::View> Begin(const Comparison::Reading& picture, int slot, uint64_t now);
 std::optional<Comparison::View> Observe(const Comparison::Reading& picture, uint64_t now);
 uint64_t Switch(const Comparison::Reading& picture, uint64_t now, uint64_t action, bool preview);

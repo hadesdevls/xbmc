@@ -100,6 +100,7 @@ std::atomic<bool> g_comparing{false};
 std::atomic<uint64_t> g_rules{1};
 uint64_t g_decidedRules{};
 uint64_t g_decidedGeneration{};
+uint64_t g_frameSequence{}; // under g_lock, including a return to the same choice
 
 // Declare before acquiring either lock. Notify only after releasing both.
 struct Reread
@@ -120,6 +121,7 @@ struct Reread
     if (g_kept[0].decision == g_preview->alternate)
     {
       g_kept[0].decision = g_preview->picture.current;
+      ++g_frameSequence;
       changed = true;
     }
     g_preview.reset();
@@ -251,6 +253,7 @@ static void DecideProfile(unsigned int video,
       if (!g_kept[0].decision || g_kept[0].video != video)
         g_kept[1] = std::move(g_kept[0]);
       g_kept[0] = {video, decision, facts};
+      ++g_frameSequence;
       g_decidedRules = rules;
       g_decidedGeneration = generation;
     }
@@ -435,6 +438,17 @@ bool Enabled()
 }
 } // namespace
 
+UTILS::PLAYERINFO::ProfileRead ForRender(unsigned int video)
+{
+  std::unique_lock lock(g_lock);
+  const auto& choice = g_kept[0].decision;
+  if (!video || !choice || !choice->on || !g_fileDecided || g_kept[0].video != video ||
+      !g_fileDirectory || g_fileDirectory != CSpecialProtocol::ProfileDirectory() ||
+      g_decidedGeneration != g_chosenGeneration || g_decidedRules != Rules())
+    return {};
+  return {choice, g_frameSequence, g_decidedGeneration, g_decidedRules, video};
+}
+
 std::optional<Comparison::View> Begin(const Comparison::Reading& picture, int slot, uint64_t now)
 {
   Facts facts;
@@ -512,6 +526,7 @@ uint64_t Switch(const Comparison::Reading& picture, uint64_t now, uint64_t actio
     state.picture = picture;
     state.picture.signal = "dv";
     g_kept[0].decision = state.comparison.Resolve(picture, now);
+    ++g_frameSequence;
     update.changed = true;
   }
   return ticket;

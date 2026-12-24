@@ -1775,6 +1775,7 @@ private:
   //! Hades: ... that reading, on the render thread (BeginDVBridge())
   void DVProfileReread();
   std::atomic<bool> m_dvProfileChanged{false};
+  KODI::UTILS::PLAYERINFO::CProfileFrames m_dvProfileFrames;
   void DVNativeOutputEnds(bool restored);
   //! Hades: a change of mode for the video that opens (VideoPlayer) is held for the output of that
   //! video (CModeChangeHold, START): it is the one that VideoPlayer told of, and res is that change

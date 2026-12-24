@@ -1006,6 +1006,10 @@ void CWinSystemGbmGLESContext::PresentRender(bool rendered, bool videoLayer)
       m_dvBridge->Presented(presented);
     // Hades: what the next frames can keep on the screen instead of drawing it again
     m_dvShown = presented ? m_dvPrepared : DVPicture{};
+    if (m_dvProfileFrames.Tracking())
+      m_dvProfileFrames.Commit(m_dvShown.valid && !m_dvMenus && !m_outputHandover.HeldLowLatency() &&
+                                   !m_outputHandover.HeldHdr10Tunnel(),
+                               m_dvAheadPending);
     // ... and whether what the screen shows is what the check copied last
     m_dvVerifyShownCopied = presented && copied && m_dvPrepared.clean;
     m_dvVerifyShownDirect = shownDirect;
@@ -9256,6 +9260,9 @@ void CWinSystemGbmGLESContext::DVProfileReread()
   // profile. (The mapping of Low-Latency, which Hades makes, is set up with the video: its curve, trim
   // pass and brighter than mastered follow the profile from the next video, and the log says so.)
   CDVEngineSettings::Read read;
+  // A paused picture of the same serial must be drawn again with the new settings.
+  m_dvShown = {};
+  m_dvProfileFrames.Load(KODI::SETTINGS::PROFILES::PREVIEW::ForRender(DVBRIDGE::VideoNumber()));
   DVProfileEngineRead(SettingsNow(), read);
   const CDVEngineSettings resolved = CDVEngineSettings::Resolve(read, CDVEngineSettings::Advanced{});
   m_dvEngine.trims = resolved.trims;
@@ -9377,6 +9384,7 @@ void CWinSystemGbmGLESContext::DVNativeOutputEnds(bool restored)
 
 void CWinSystemGbmGLESContext::DVEngineRead()
 {
+  m_dvProfileFrames.Load(KODI::SETTINGS::PROFILES::PREVIEW::ForRender(DVBRIDGE::VideoNumber()));
   // The expert settings of native output (System > Display, "Dolby Vision engine"), with what
   // advancedsettings.xml says: <dvaheadalways>, <dvstepdown>, <dvkeeprepeats>, as before. (Hades: the
   // transport has no override there.)
@@ -10487,6 +10495,10 @@ bool CWinSystemGbmGLESContext::RenderDVBridge(const CDVBridgeGLES::Layer& layer,
     frame.tooSmall = upMethod != 0 && !upscaling;
     frame.upscaler = upscaling && m_dvBridge->Upscaled() ? upMethod : 0;
     m_dvPrepared = frame;
+    // Use the decoded picture's own video, never the one the player may already be opening.
+    if (m_dvProfileFrames.Tracking())
+      m_dvProfileFrames.Prepare(measuredPicture || hdr10Plus ? 0 : layer.video,
+                                m_displayDeclaresGen.load(std::memory_order_relaxed));
   }
   else
     m_dvShown = {};
@@ -15438,6 +15450,7 @@ bool CWinSystemGbmGLESContext::DVAheadFence()
 
 void CWinSystemGbmGLESContext::DVAheadFlipped(int64_t ns)
 {
+  m_dvProfileFrames.Flipped();
   // Hades: that frame was the first after a seek: the time since the flip before it is the seek's
   const bool afterSeek = std::exchange(m_dvAheadFlipSeek, false);
   // Hades: that frame reached the display in time (CDVPresentStall)
@@ -15934,7 +15947,10 @@ void CWinSystemGbmGLESContext::WaitDVBridgeFlip()
   if (!m_dvAheadPending)
     return;
   if (const int flip = m_DRM->TakeOutFenceFd(); flip >= 0 && WaitFence(flip, DV_FLIP_WAIT_MS))
+  {
+    m_dvProfileFrames.Flipped();
     m_dvAheadPending = false;
+  }
 }
 
 bool CWinSystemGbmGLESContext::WaitDVBridgeVBlank(bool absolute,
@@ -16414,6 +16430,8 @@ bool CWinSystemGbmGLESContext::DVPresentStalled(bool plain, double presentMs, bo
   const auto verdict = m_dvPresentStall.Presented(plain, presentMs, ahead);
   if (verdict == CDVPresentStall::Verdict::NONE)
     return false;
+  // A driver's timeout is not evidence that the flip happened.
+  m_dvProfileFrames.Commit(false, false);
   if (verdict == CDVPresentStall::Verdict::STALLED)
   {
     CLog::Log(LOGWARNING,
@@ -16922,6 +16940,7 @@ void CWinSystemGbmGLESContext::PublishPlayerInfo(bool summary, std::optional<boo
 
 #ifdef HAVE_DVBRIDGE
   const unsigned int detailsVideo = publishing.values ? DVBRIDGE::VideoNumber() : 0;
+  KODI::UTILS::PLAYERINFO::PresentedProfile readerProfile;
 #endif
   // Keep the reader record outside the page map. A page alone or a summary
   // should not allocate or look up a key for it.
@@ -17781,6 +17800,17 @@ void CWinSystemGbmGLESContext::PublishPlayerInfo(bool summary, std::optional<boo
         readerPicture = PictureDetails(
             hdrType, info["hades.video.hdr10plus"] == "yes", profile, compat, dv("hades.dv.layers"),
             videoWidth, videoHeight, videoFps, processing, input.signal, modeHz, decision.get());
+      // A selection can already be in the details while its first frame is still queued.
+      if (checking && publishing.values && decision && decision->on && hdrType == "dolbyvision" &&
+          input.signal == "dv" && processing.transport == 1 && m_dvShown.valid && m_dvSignalling &&
+          !m_displayAsleep && !m_dvMenus && !m_dvProfileChanged && video == detailsVideo)
+      {
+        const auto read = KODI::SETTINGS::PROFILES::PREVIEW::ForRender(video);
+        if (read.decision == decision)
+          readerProfile = m_dvProfileFrames.Sample(
+              read, m_displayDeclaresGen.load(),
+              std::chrono::duration_cast<std::chrono::milliseconds>(now.time_since_epoch()).count());
+      }
 #endif
       info["hades.pic.profile"] = decision && decision->profile >= 0 ? decision->name : "";
       if (decision)
@@ -17840,7 +17870,7 @@ void CWinSystemGbmGLESContext::PublishPlayerInfo(bool summary, std::optional<boo
       detailsVideo == DVBRIDGE::VideoNumber())
   {
     const bool settled = m_playSummary.GetState() == KODI::UTILS::PLAYBACK_SUMMARY::State::READY;
-    home->FinishPlayerInfo(detailsEpoch, settled);
+    home->FinishPlayerInfo(detailsEpoch, settled, &readerProfile);
   }
 #else
   if (publishing.values)

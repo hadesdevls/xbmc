@@ -1273,11 +1273,21 @@ uint64_t CGUIWindow::PausePlayerInfo()
   return m_playerInfoReaders ? m_playerInfoReaders->Pause() : 0;
 }
 
-void CGUIWindow::FinishPlayerInfo(uint64_t epoch, bool settled)
+void CGUIWindow::FinishPlayerInfo(uint64_t epoch,
+                                  bool settled,
+                                  const KODI::UTILS::PLAYERINFO::PresentedProfile* profile)
 {
   std::unique_lock<CCriticalSection> lock(*this);
   if (m_playerInfoReaders)
-    m_playerInfoReaders->Finish(epoch, settled);
+    m_playerInfoReaders->Finish(epoch, settled, profile);
+}
+
+KODI::UTILS::PLAYERINFO::PresentedProfile CGUIWindow::PresentedPlayerProfile(uint64_t revision)
+{
+  std::unique_lock<CCriticalSection> lock(*this);
+  if (m_playerInfoReaders)
+    return m_playerInfoReaders->Presented(revision);
+  return {};
 }
 
 std::vector<std::string> CGUIWindow::GetPropertyNames() const

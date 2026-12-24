@@ -174,6 +174,7 @@ set(HEADERS ActorProtocol.h
             PlaybackMode.h
             PlaybackSummary.h
             PlayerInfoComparison.h
+            PlayerInfoFrame.h
             PlayerInfoPicture.h
             PlayerInfoPublishing.h
             PlayerUtils.h
