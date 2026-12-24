@@ -443,6 +443,11 @@ static struct dvbridge_lut *parse_cube(const char *bytes, size_t size, struct dv
         say(why, ws, "no LUT_3D_SIZE nor LUT_1D_SIZE");
         goto fail;
     }
+    /* (the LUT is made at the first of them) */
+    if (!lut) {
+        say(why, ws, "no lines of values");
+        goto fail;
+    }
     if (values != want) {
         if (n1 && n)
             say(why, ws, "%zu lines of values where LUT_1D_SIZE %d and LUT_3D_SIZE %d say %zu", values, n1, n, want);
