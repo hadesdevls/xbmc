@@ -18,6 +18,7 @@
 #include "utils/StringUtils.h"
 
 #include <memory>
+#include <utility>
 
 #define CONTROL_HEADING         1
 #define CONTROL_NUMBER_OF_ITEMS 2
@@ -179,6 +180,39 @@ bool CGUIDialogSelect::OnBack(int actionID)
   m_selectedItems.clear();
   m_bConfirmed = false;
   return CGUIDialogBoxBase::OnBack(actionID);
+}
+
+bool CGUIDialogSelect::ShowSelection(Request& request, const std::atomic<bool>* abandoned)
+{
+  // The modal loop can dispatch another request, even after Close() has
+  // cleared the active flag but before the caller has received its answer.
+  if (m_handlingRequest || IsDialogRunning() || (abandoned && abandoned->load()))
+    return false;
+
+  m_handlingRequest = true;
+  struct Release
+  {
+    bool& busy;
+    ~Release() { busy = false; }
+  } release{m_handlingRequest};
+
+  Reset();
+  SetMultiSelection(request.multiple);
+  if (request.multiple || !request.heading.empty())
+    SetHeading(CVariant{request.heading});
+  m_vecList->AddItems(std::move(request.items));
+  if (request.autoClose > 0)
+    SetAutoClose(request.autoClose);
+  SetUseDetails(request.useDetails);
+  SetSelected(request.selected);
+  Open(true, "", abandoned);
+
+  if (IsDialogRunning() || (abandoned && abandoned->load()) ||
+      (request.multiple && !IsConfirmed()))
+    return false;
+
+  request.selected = GetSelectedItems();
+  return true;
 }
 
 void CGUIDialogSelect::Reset()

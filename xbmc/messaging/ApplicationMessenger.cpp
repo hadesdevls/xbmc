@@ -339,7 +339,9 @@ int CApplicationMessenger::SendMsgAbortable(uint32_t messageId,
   // The cancellation belongs to the message. The window can be reused or
   // already open for a different thread when this request is dispatched.
   const auto abandoned =
-      messageId == TMSG_GUI_DIALOG_OPEN ? std::make_shared<std::atomic<bool>>(false) : nullptr;
+      messageId == TMSG_GUI_DIALOG_OPEN || messageId == TMSG_GUI_DIALOG_SELECT
+          ? std::make_shared<std::atomic<bool>>(false)
+          : nullptr;
   ThreadMessage* msg =
       new ThreadMessage{messageId, param1, param2, payload.get(), std::move(strParam), {}};
   msg->dialogAbandoned = abandoned;
@@ -462,7 +464,8 @@ void CApplicationMessenger::ProcessMessage(ThreadMessage *pMsg)
   {
     // Stop() may be called before this returns, and must let go whoever waits for it
     const std::shared_ptr<CEvent> dialogEvent{pMsg->dwMessage == TMSG_GUI_DIALOG_YESNO ||
-                                                      pMsg->dwMessage == TMSG_GUI_DIALOG_OK
+                                                      pMsg->dwMessage == TMSG_GUI_DIALOG_OK ||
+                                                      pMsg->dwMessage == TMSG_GUI_DIALOG_SELECT
                                                   ? pMsg->waitEvent
                                                   : nullptr};
     if (dialogEvent)

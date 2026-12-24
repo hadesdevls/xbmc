@@ -11,6 +11,7 @@
 #include "GUIDialogBoxBase.h"
 #include "view/GUIViewControl.h"
 
+#include <atomic>
 #include <string>
 #include <vector>
 
@@ -25,6 +26,19 @@ public:
   ~CGUIDialogSelect(void) override;
   bool OnMessage(CGUIMessage& message) override;
   bool OnBack(int actionID) override;
+
+  // The caller owns its input and receives only the result of this request.
+  struct Request
+  {
+    std::string heading;
+    std::vector<CFileItemPtr> items;
+    std::vector<int> selected;
+    int autoClose{0};
+    bool multiple{false};
+    bool useDetails{false};
+  };
+
+  bool ShowSelection(Request& request, const std::atomic<bool>* abandoned);
 
   void Reset();
   int  Add(const std::string& strLabel);
@@ -71,6 +85,7 @@ private:
   bool m_useDetails;
   bool m_multiSelection;
   bool m_focusToButton{};
+  bool m_handlingRequest{false};
 
   std::vector<int> m_selectedItems;
 };

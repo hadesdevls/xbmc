@@ -24,10 +24,13 @@
 #include "guilib/GUIComponent.h"
 #include "guilib/GUIKeyboardFactory.h"
 #include "guilib/GUIWindowManager.h"
+#include "messaging/ApplicationMessenger.h"
 #include "messaging/helpers/DialogOKHelper.h"
 #include "music/dialogs/GUIDialogMusicInfo.h"
 #include "settings/MediaSourceSettings.h"
 #include "storage/MediaManager.h"
+#include "threads/Event.h"
+#include "threads/Thread.h"
 #include "utils/StringUtils.h"
 #include "utils/Variant.h"
 #include "utils/XTimeUtils.h"
@@ -35,6 +38,7 @@
 #include "video/dialogs/GUIDialogVideoInfo.h"
 
 #include <memory>
+#include <utility>
 
  using namespace KODI::MESSAGING;
 
@@ -122,61 +126,77 @@ namespace XBMCAddon
     }
 
 
-    int Dialog::select(const String& heading, const std::vector<Alternative<String, const ListItem* > > & list, int autoclose, int preselect, bool useDetails)
+    namespace
+    {
+      bool ShowSelection(const std::shared_ptr<CGUIDialogSelect::Request>& request,
+                         const String& heading,
+                         const std::vector<Alternative<String, const ListItem*>>& options,
+                         int autoclose,
+                         bool useDetails)
+      {
+        request->heading = heading;
+        request->autoClose = autoclose;
+        request->useDetails = useDetails;
+        request->items.reserve(options.size());
+        for (const auto& option : options)
+        {
+          AddonClass::Ref<ListItem> item = option.which() == XBMCAddon::first
+                                               ? ListItem::fromString(option.former())
+                                               : AddonClass::Ref<ListItem>(option.later());
+          request->items.emplace_back(std::make_shared<CFileItem>(*item->item));
+        }
+
+        // Keep the window and the selected indices on the GUI thread.
+        // A stopped script may leave before that thread finishes closing it.
+        const auto send = [&](CEvent& stop)
+        {
+          return CServiceBroker::GetAppMessenger()->SendMsgAbortable(
+              TMSG_GUI_DIALOG_SELECT, -1, -1, request, stop);
+        };
+        int result;
+        if (CThread* thread = CThread::GetCurrentThread())
+          result = send(thread->GetStopWaitEvent());
+        else
+        {
+          CEvent noThread;
+          result = send(noThread);
+        }
+        if (result == -2)
+          throw WindowException("Error: Window is NULL");
+        return result == 1;
+      }
+    } // namespace
+
+    int Dialog::select(const String& heading,
+                       const std::vector<Alternative<String, const ListItem*>>& list,
+                       int autoclose,
+                       int preselect,
+                       bool useDetails)
     {
       DelayedCallGuard dcguard(languageHook);
-      CGUIDialogSelect* pDialog= CServiceBroker::GetGUI()->GetWindowManager().GetWindow<CGUIDialogSelect>(WINDOW_DIALOG_SELECT);
-      if (pDialog == NULL)
-        throw WindowException("Error: Window is NULL, this is not possible :-)");
-
-      pDialog->Reset();
-      if (!heading.empty())
-        pDialog->SetHeading(CVariant{heading});
-      for (const auto& item : list)
-      {
-        AddonClass::Ref<ListItem> ritem = item.which() == XBMCAddon::first ? ListItem::fromString(item.former()) : AddonClass::Ref<ListItem>(item.later());
-        CFileItemPtr& fileItem = ritem->item;
-        pDialog->Add(*fileItem);
-      }
-      if (preselect > -1)
-        pDialog->SetSelected(preselect);
-      if (autoclose > 0)
-        pDialog->SetAutoClose(autoclose);
-      pDialog->SetUseDetails(useDetails);
-      pDialog->Open();
-
-      return pDialog->GetSelectedItem();
+      auto request = std::make_shared<CGUIDialogSelect::Request>();
+      if (preselect >= 0)
+        request->selected.push_back(preselect);
+      if (!ShowSelection(request, heading, list, autoclose, useDetails) ||
+          request->selected.empty())
+        return -1;
+      return request->selected.front();
     }
 
-
-    std::unique_ptr<std::vector<int>> Dialog::multiselect(const String& heading,
-        const std::vector<Alternative<String, const ListItem* > > & options, int autoclose, const std::vector<int>& preselect, bool useDetails)
+    std::unique_ptr<std::vector<int>> Dialog::multiselect(
+        const String& heading,
+        const std::vector<Alternative<String, const ListItem*>>& options,
+        int autoclose,
+        const std::vector<int>& preselect,
+        bool useDetails)
     {
       DelayedCallGuard dcguard(languageHook);
-      CGUIDialogSelect* pDialog = CServiceBroker::GetGUI()->GetWindowManager().GetWindow<CGUIDialogSelect>(WINDOW_DIALOG_SELECT);
-      if (pDialog == nullptr)
-        throw WindowException("Error: Window is NULL");
-
-      pDialog->Reset();
-      pDialog->SetMultiSelection(true);
-      pDialog->SetHeading(CVariant{heading});
-
-      for (const auto& item : options)
-      {
-        AddonClass::Ref<ListItem> ritem = item.which() == XBMCAddon::first ? ListItem::fromString(item.former()) : AddonClass::Ref<ListItem>(item.later());
-        CFileItemPtr& fileItem = ritem->item;
-        pDialog->Add(*fileItem);
-      }
-      if (autoclose > 0)
-        pDialog->SetAutoClose(autoclose);
-      pDialog->SetUseDetails(useDetails);
-      pDialog->SetSelected(preselect);
-      pDialog->Open();
-
-      if (pDialog->IsConfirmed())
-        return std::make_unique<std::vector<int>>(pDialog->GetSelectedItems());
-      else
-        return std::unique_ptr<std::vector<int>>();
+      auto request = std::make_shared<CGUIDialogSelect::Request>();
+      request->multiple = true;
+      request->selected = preselect;
+      if (!ShowSelection(request, heading, options, autoclose, useDetails))
+        return {};
+      return std::make_unique<std::vector<int>>(std::move(request->selected));
     }
 
     bool Dialog::ok(const String& heading, const String& message)

@@ -1178,6 +1178,22 @@ void CGUIWindowManager::OnApplicationMessage(ThreadMessage* pMsg)
   }
   break;
 
+  case TMSG_GUI_DIALOG_SELECT:
+  {
+    if (!Initialized() || !pMsg->lpVoid)
+      break;
+
+    auto* dialog = GetWindow<CGUIDialogSelect>(WINDOW_DIALOG_SELECT);
+    if (!dialog)
+    {
+      pMsg->SetResult(-2);
+      break;
+    }
+    auto& request = *static_cast<CGUIDialogSelect::Request*>(pMsg->lpVoid);
+    pMsg->SetResult(dialog->ShowSelection(request, pMsg->DialogAbandoned()));
+  }
+  break;
+
   case TMSG_GUI_WINDOW_CLOSE:
   {
     CGUIWindow *window = static_cast<CGUIWindow *>(pMsg->lpVoid);
