@@ -25339,7 +25339,39 @@ msgstr ""
 
 # 39912 to 39949 are reserved for language formatting
 
-#empty strings from id 39950 to 39985
+#empty strings from id 39950 to 39980
+
+#. Hades: notification when Kodi is on the panel of the machine itself and no TV is seen; {0} is the
+#. list of the outputs that have nothing connected; translated in Estuary (#31708)
+#: xbmc/windowing/gbm/WinSystemGbm.cpp
+msgctxt "#39981"
+msgid "No TV or monitor is seen on {0}. Kodi is on the screen of this device, and offers to move when one is connected."
+msgstr ""
+
+#. Hades: button of the question #39984 that keeps Kodi where it is; translated in Estuary (#31707)
+#: xbmc/windowing/gbm/drm/DRMDisplayWatch.cpp
+msgctxt "#39982"
+msgid "Stay here"
+msgstr ""
+
+#. Hades: button of the question #39984 that moves Kodi at once; translated in Estuary (#31706)
+#: xbmc/windowing/gbm/drm/DRMDisplayWatch.cpp
+msgctxt "#39983"
+msgid "Move now"
+msgstr ""
+
+#. Hades: question when a display is connected that Kodi would rather show itself on; {0} is the
+#. output, {1} the seconds after which Kodi moves by itself; translated in Estuary (#31705)
+#: xbmc/windowing/gbm/drm/DRMDisplayWatch.cpp
+msgctxt "#39984"
+msgid "A display was connected to {0}. Kodi restarts in {1} seconds to show itself there."
+msgstr ""
+
+#. Hades: heading of the question #39984; translated in Estuary (#31704)
+#: xbmc/windowing/gbm/drm/DRMDisplayWatch.cpp
+msgctxt "#39985"
+msgid "A display was connected"
+msgstr ""
 
 #. Hades: notification when another monitor is chosen in the settings; translated in Estuary (#31703)
 #: xbmc/windowing/gbm/WinSystemGbm.cpp

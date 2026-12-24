@@ -107,7 +107,9 @@ std::string PlaceOf(drmDevicePtr device)
 // device that cannot be asked is not in the way of the others: it has no outputs then.
 // Closing a device that nothing else has open makes the kernel put its console back on it,
 // which turns on the displays connected to it: Survey() relies on that.
-void Look(SurveyedDevice& found, bool atomic)
+// evenOff: the display of an HDMI output that is connected and off is looked at too, for a
+// start of Kodi that is still to come (by then it is on: WouldChooseAnother()).
+void Look(SurveyedDevice& found, bool atomic, bool evenOff = false)
 {
   found.outputs.clear();
   found.unfit.clear();
@@ -133,7 +135,14 @@ void Look(SurveyedDevice& found, bool atomic)
       for (const uint32_t id : ids)
       {
         CDRMConnector connector(fd, id);
-        found.outputs.emplace_back(Describe(connector, "", true));
+        DRMOutput output = Describe(connector, "", true);
+        if (evenOff && output.connected && !output.usable && output.type == "HDMI-A" &&
+            !output.nonDesktop)
+        {
+          const auto info = KODI::UTILS::CDisplayInfo::Create(connector.GetEDID());
+          output.dolbyVision = info && info->SupportsStandardDolbyVision();
+        }
+        found.outputs.emplace_back(output);
       }
     }
     catch (const std::runtime_error& error)
@@ -167,9 +176,8 @@ std::vector<std::vector<DRMOutput>> FitOutputs(const std::vector<SurveyedDevice>
   return outputs;
 }
 
-// All the graphics devices and their outputs. Empty with fewer than two devices: there is
-// nothing to choose then, and nothing is opened for it.
-std::vector<SurveyedDevice> Survey(const std::vector<drmDevicePtr>& devices, bool atomic)
+// The graphics devices that have outputs to ask for, not yet looked at
+std::vector<SurveyedDevice> DevicesToLookAt(const std::vector<drmDevicePtr>& devices)
 {
   std::vector<SurveyedDevice> found;
   for (const auto device : devices)
@@ -181,31 +189,40 @@ std::vector<SurveyedDevice> Survey(const std::vector<drmDevicePtr>& devices, boo
     found.back().device = device;
     found.back().place = PlaceOf(device);
   }
+  return found;
+}
+
+// Looks at each of them (Look()) and names each so that it is told from the others
+void LookAtAll(std::vector<SurveyedDevice>& found, bool atomic, bool evenOff = false)
+{
+  std::vector<std::string> drivers;
+  std::vector<std::string> places;
+  for (SurveyedDevice& device : found)
+  {
+    Look(device, atomic, evenOff);
+    drivers.emplace_back(device.driver);
+    places.emplace_back(device.place);
+  }
+
+  const std::vector<std::string> names = DeviceNames(drivers, places);
+  for (std::size_t i = 0; i < found.size(); ++i)
+  {
+    found[i].name = names[i];
+    for (DRMOutput& output : found[i].outputs)
+      output.device = names[i];
+  }
+}
+
+// All the graphics devices and their outputs. Empty with fewer than two devices: there is
+// nothing to choose then, and nothing is opened for it.
+std::vector<SurveyedDevice> Survey(const std::vector<drmDevicePtr>& devices, bool atomic)
+{
+  std::vector<SurveyedDevice> found = DevicesToLookAt(devices);
 
   if (found.size() < 2)
     return {};
 
-  const auto look = [&found, atomic]()
-  {
-    std::vector<std::string> drivers;
-    std::vector<std::string> places;
-    for (SurveyedDevice& device : found)
-    {
-      Look(device, atomic);
-      drivers.emplace_back(device.driver);
-      places.emplace_back(device.place);
-    }
-
-    const std::vector<std::string> names = DeviceNames(drivers, places);
-    for (std::size_t i = 0; i < found.size(); ++i)
-    {
-      found[i].name = names[i];
-      for (DRMOutput& output : found[i].outputs)
-        output.device = names[i];
-    }
-  };
-
-  look();
+  LookAtAll(found, atomic);
 
   // The console of the kernel drives the displays of one device only: a display on another
   // device is connected and off, and Kodi takes over an output that is on. Having been closed
@@ -215,7 +232,7 @@ std::vector<SurveyedDevice> Survey(const std::vector<drmDevicePtr>& devices, boo
   if (AnyOutputOff(FitOutputs(found)))
   {
     CLog::LogF(LOGINFO, "a display is connected and off: the graphics devices are looked at again");
-    look();
+    LookAtAll(found, atomic);
   }
 
   return found;
@@ -710,6 +727,9 @@ bool CDRMUtils::OpenDrm(bool needConnector, bool atomic)
   m_otherOutputs.clear();
   m_otherDeviceNodes.clear();
   m_devicePosition = 0;
+  m_outputsAtStart.clear();
+  if (needConnector)
+    m_atomicAsked = atomic;
   if (needConnector && !m_useFirstDevice)
   {
     std::string asked = "Default";
@@ -736,6 +756,7 @@ bool CDRMUtils::OpenDrm(bool needConnector, bool atomic)
       const std::vector<std::vector<DRMOutput>> outputs = FitOutputs(found);
       const int best = BestDevice(outputs, asked);
       Tell(found, best);
+      m_outputsAtStart = outputs;
 
       if (best >= 0)
       {
@@ -789,6 +810,17 @@ bool CDRMUtils::OpenDrm(bool needConnector, bool atomic)
 
       if (!FindConnector())
         continue;
+
+      // Where the devices were not looked at one by one (there is one, or the first that has a
+      // display is taken), the outputs of this one are what is known of this start.
+      if (m_outputsAtStart.empty())
+      {
+        const std::string driver = DriverOf(m_fd);
+        std::vector<DRMOutput> own;
+        for (const auto& connector : m_connectors)
+          own.emplace_back(Describe(*connector, driver, false));
+        m_outputsAtStart.emplace_back(std::move(own));
+      }
     }
 
     CLog::LogF(LOGDEBUG, "Opened device: {}", device->nodes[DRM_NODE_PRIMARY]);
@@ -1275,6 +1307,34 @@ bool CDRMUtils::WouldUseAnotherOutput(const std::string& asked)
   devices.insert(devices.end(), position, m_otherOutputs.end());
 
   return WouldChooseAnother(devices, here, current, asked);
+}
+
+DRMOutput CDRMUtils::OutputInUse()
+{
+  if (!m_connector)
+    return {};
+
+  return Describe(*m_connector, m_deviceName.empty() ? DriverOf(m_fd) : m_deviceName, true);
+}
+
+std::vector<std::vector<DRMOutput>> CDRMUtils::LookAtOutputs()
+{
+  const int numDevices = drmGetDevices2(0, nullptr, 0);
+  if (numDevices <= 0)
+    return {};
+
+  std::vector<drmDevicePtr> devices(numDevices);
+  const int filled = drmGetDevices2(0, devices.data(), devices.size());
+  if (filled <= 0)
+    return {};
+  devices.resize(filled);
+
+  std::vector<SurveyedDevice> found = DevicesToLookAt(devices);
+  LookAtAll(found, m_atomicAsked, true);
+  std::vector<std::vector<DRMOutput>> outputs = FitOutputs(found);
+
+  drmFreeDevices(devices.data(), devices.size());
+  return outputs;
 }
 
 std::vector<std::string> CDRMUtils::GetConnectedConnectorNames()

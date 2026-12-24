@@ -43,6 +43,7 @@ namespace WINDOWING
 namespace GBM
 {
 class CDVBridgeState;
+class CDRMDisplayWatch;
 
 enum class ColorRange
 {
@@ -70,6 +71,10 @@ public:
   //! (CDisplayInfo::UhdLimitedToHdmi14()): at start, and when the display enters that state.
   //! Called for every frame: it waits for the skin, whose language files have the text.
   void NotifyLimitedInput();
+  //! Answers what follows the displays that are connected after Kodi has started
+  //! (CDRMDisplayWatch) when it asks, and tells the user what it has to tell. Called for every
+  //! frame, as NotifyLimitedInput(): with nothing asked and nothing to tell, it reads two flags.
+  void FollowDisplays();
 #ifdef HAVE_DVBRIDGE
   //! How a transport frame is committed (see CDVAhead)
   struct DVFlip
@@ -221,6 +226,7 @@ protected:
 #endif
   XbmcThreads::EndTime<> m_dispResetTimer;
   std::unique_ptr<CLibInputHandler> m_libinput;
+  std::unique_ptr<CDRMDisplayWatch> m_displayWatch; //!< see FollowDisplays()
 
 private:
   static void ApplyLimitGuiSize(void* userptr);
