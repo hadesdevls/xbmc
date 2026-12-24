@@ -19,6 +19,7 @@
 #ifdef HAVE_DVBRIDGE
 #include "ServiceBroker.h"
 #include "windowing/gbm/WinSystemGbmGLESContext.h"
+#include <chrono>
 #include <cmath>
 #endif
 
@@ -177,17 +178,33 @@ bool CRendererVAAPIGLES::RenderHook(int idx)
 }
 
 #ifdef HAVE_DVBRIDGE
+bool CRendererVAAPIGLES::DVFrameRejected(const char* stage)
+{
+  const auto now = std::chrono::duration_cast<std::chrono::milliseconds>(
+      std::chrono::steady_clock::now().time_since_epoch()).count();
+  if (m_dvRejected.Record(now))
+    CLog::Log(LOGERROR,
+              "DVBridge: VAAPI frame not usable stage={} failures={} vaapi_buffer={} "
+              "texture_target=0x{:x} orientation={} fourcc=0x{:08x} source={}x{} "
+              "source_rect={},{} {}x{}",
+              stage, m_dvRejected.Count(), m_isVAAPIBuffer, m_textureTarget,
+              m_renderOrientation, static_cast<uint32_t>(m_vaapiFourcc), m_sourceWidth,
+              m_sourceHeight, m_sourceRect.x1, m_sourceRect.y1, m_sourceRect.Width(),
+              m_sourceRect.Height());
+  return false;
+}
+
 bool CRendererVAAPIGLES::RenderDVBridge(int idx)
 {
   // Native decoder textures only. Postprocessed/cropped/rotated images need
   // their own explicit metadata/geometry mapping and must not fall back here.
   if (!m_isVAAPIBuffer || m_textureTarget != GL_TEXTURE_2D || m_renderOrientation != 0)
-    return false;
+    return DVFrameRejected("vaapi-texture-or-orientation");
   auto* window = dynamic_cast<KODI::WINDOWING::GBM::CWinSystemGbmGLESContext*>(
       CServiceBroker::GetWinSystem());
   auto& buffer = m_buffers[idx];
   if (!window || !buffer.doviMetadata.Data() || buffer.doviPts == DVD_NOPTS_VALUE)
-    return false;
+    return DVFrameRejected(!window ? "window" : "dolby-vision-metadata");
   CDVBridgeGLES::Layer layer{};
   switch (m_vaapiFourcc)
   {
@@ -195,7 +212,7 @@ bool CRendererVAAPIGLES::RenderDVBridge(int idx)
     case VA_FOURCC_P010: layer.layout = DVBRIDGE_P010; break;
     case VA_FOURCC_P012: layer.layout = DVBRIDGE_P012; break;
     case VA_FOURCC_P016: layer.layout = DVBRIDGE_P016; break;
-    default: return false;
+    default: return DVFrameRejected("vaapi-surface-format");
   }
   layer.width = m_sourceWidth;
   layer.height = m_sourceHeight;
@@ -208,12 +225,16 @@ bool CRendererVAAPIGLES::RenderDVBridge(int idx)
   }
   if (m_sourceRect.x1 != 0 || m_sourceRect.y1 != 0 ||
       m_sourceRect.Width() != m_sourceWidth || m_sourceRect.Height() != m_sourceHeight)
-    return false;
+    return DVFrameRejected("cropped-source");
   dvbridge_geometry geometry{layer.width, layer.height,
       static_cast<int>(std::lround(m_destRect.x1)), static_cast<int>(std::lround(m_destRect.y1)),
       static_cast<int>(std::lround(m_destRect.Width())),
       static_cast<int>(std::lround(m_destRect.Height()))};
-  return window->RenderDVBridge(layer, buffer.doviEnhancement.get(), buffer.doviMetadata, geometry);
+  const bool prepared =
+      window->RenderDVBridge(layer, buffer.doviEnhancement.get(), buffer.doviMetadata, geometry);
+  if (prepared && m_dvRejected.Count())
+    m_dvRejected.Reset();
+  return prepared;
 }
 #endif
 
