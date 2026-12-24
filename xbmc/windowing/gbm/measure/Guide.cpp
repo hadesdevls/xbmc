@@ -339,10 +339,7 @@ Step CGuide::Take(Step step)
 Step CGuide::Welcome()
 {
   Clean();
-  Enter(Step::WELCOME);
-  if (const auto first = std::exchange(m_first, std::nullopt))
-    Do(*first);
-  for (;;)
+  for (bool there = false;; there = true)
   {
     const std::vector<std::string> plugged = m_world.Plugged();
     const std::array<Undo, 2> undo{m_world.CanUndo(false), m_world.CanUndo(true)};
@@ -356,6 +353,13 @@ Step CGuide::Welcome()
           state.undo = undo;
           state.display = display;
         });
+    if (!there)
+    {
+      // (it does not say that there is no meter before it has looked)
+      Enter(Step::WELCOME);
+      if (const auto first = std::exchange(m_first, std::nullopt))
+        Do(*first);
+    }
     const Pressed pressed = Wait({Press::NEXT, Press::BACK, Press::UNDO, Press::FORGET}, 0.0, true);
     if (pressed.what == Press::NEXT && !plugged.empty())
       return m_playing < 0 && m_world.Film() ? Step::FILM : Step::BUSY;
