@@ -19,22 +19,25 @@ namespace GBM
 {
 
 /*!
- * \brief When the GUI pass of a frame of native Dolby Vision output can be left out, and why the
- *        frames that have something over the picture have it
+ * \brief When the GUI pass of a frame whose GUI is composited over the picture from its FBO can
+ *        be left out (native Dolby Vision output, and the HDR10/HLG composite of the GUI, which
+ *        includes Dolby Vision rebuilt as HDR10), and why the frames that have something over the
+ *        picture have it
  *
  * Kodi leaves the GUI pass out of a frame when no control marked itself dirty (the dirty-driven
  * skip of CApplication::FrameMove()), but only where the video has a plane of its own
  * (IsRenderingVideoLayer()): with the video drawn by the render pass, the window of the video and
  * its control mark themselves dirty in every frame, so that the pass that draws the picture keeps
- * running. With native Dolby Vision output the picture is drawn by RenderEx(), after the GUI pass
- * and whatever it did, and the GUI goes over it from its FBO (CompositeGui()): the FBO of the
- * frame before holds, to the bit, what drawing the GUI again would put in it, wherever nothing
- * dirtied itself. Leaving the pass out (the walk of every control and its draw calls, on a GPU
- * that is also doing the packing) changes nothing that is sent to the display.
+ * running. Where the GUI is composited (native Dolby Vision output, HDR10 and HLG), the picture is
+ * drawn by RenderEx(), after the GUI pass and whatever it did, and the GUI goes over it from its
+ * FBO (CompositeGui()): the FBO of the frame before holds, to the bit, what drawing the GUI again
+ * would put in it, wherever nothing dirtied itself. Leaving the pass out (the walk of every
+ * control and its draw calls, on a GPU that is also doing the packing) changes nothing that is
+ * sent to the display.
  *
  * This class only decides, from facts the window system gathers, and counts. The facts that make
  * the content of the FBO something other than the last frame drawn are each a reason to draw:
- * the setting, an output that is not native Dolby Vision, a GUI that is not composited, an FBO
+ * the setting, a GUI that is not composited, an FBO
  * that was made after the last frame was drawn (or has not been drawn into yet), the menus in
  * Dolby Vision (their frames are made of the FBO), partial redraws (the FBO would hold only what
  * changed), stereoscopic 3D (two passes), overlays on the picture that are drawn in the GUI pass
@@ -50,7 +53,7 @@ public:
   struct Facts
   {
     bool setting = true; //!< advancedsettings.xml <video><dvguireuse>, on by default
-    bool native = false; //!< native Dolby Vision output is captured
+    bool native = false; //!< native Dolby Vision output is captured (not a reason: told in the log)
     bool compositing = false; //!< the GUI is composited (the FBO and the composite exist)
     bool fboReady = false; //!< the FBO is valid, of the size of the output
     bool menus = false; //!< the menus in Dolby Vision are on, or the setting is
@@ -68,7 +71,6 @@ public:
   {
     NONE, //!< the pass may be left out
     SETTING,
-    NOT_NATIVE,
     NO_COMPOSITE,
     FBO,
     MENUS,
@@ -83,8 +85,6 @@ public:
   {
     if (!f.setting)
       return Why::SETTING;
-    if (!f.native)
-      return Why::NOT_NATIVE;
     if (!f.compositing)
       return Why::NO_COMPOSITE;
     if (!f.fboReady)
@@ -112,8 +112,6 @@ public:
         return "nothing";
       case Why::SETTING:
         return "turned off in advancedsettings.xml (video/dvguireuse)";
-      case Why::NOT_NATIVE:
-        return "the output is not native Dolby Vision";
       case Why::NO_COMPOSITE:
         return "the GUI is not composited";
       case Why::FBO:
@@ -181,17 +179,38 @@ public:
 
   //! The reason that the last ask said no, told once when it changes (empty: nothing to tell)
   //! (an ask is made once a frame: a reason that lasts is not told again)
-  std::string Declined(Why why)
+  std::string Declined(Why why, bool native)
   {
-    if (m_told && why == m_lastAsked)
+    if (m_told && why == m_lastAsked && native == m_lastNative)
       return std::string();
     m_told = true;
     m_lastAsked = why;
+    m_lastNative = native;
+    const std::string path = native ? "DVBridge" : "HDR GUI";
     if (why == Why::NONE)
-      return "DVBridge: the GUI pass of a frame is left out where no control is dirty: the GUI "
-             "over the picture is the FBO of the frame before, the same bytes (video/dvguireuse)";
-    return std::string("DVBridge: the GUI pass is drawn in every frame: ") + Text(why) +
-           " (video/dvguireuse)";
+      return path + ": the GUI pass of a frame is left out where no control is dirty: the GUI "
+                    "over the picture is the FBO of the frame before, the same bytes "
+                    "(video/dvguireuse)";
+    return path + ": the GUI pass is drawn in every frame: " + Text(why) + " (video/dvguireuse)";
+  }
+
+  //! The HDR composite (not native Dolby Vision): a frame, and whether its GUI pass was left out
+  void HdrFrame(bool skipped)
+  {
+    ++m_hdrFrames;
+    m_hdrSkipped += skipped ? 1 : 0;
+  }
+
+  //! ... and the line of a span of it (empty where there were no frames)
+  std::string HdrLine()
+  {
+    if (!m_hdrFrames)
+      return std::string();
+    const std::string s = "HDR GUI: last span: " + std::to_string(m_hdrFrames) +
+                          " frames with the GUI composited over the picture, the GUI pass of " +
+                          std::to_string(m_hdrSkipped) + " of them left out (video/dvguireuse)";
+    m_hdrFrames = m_hdrSkipped = 0;
+    return s;
   }
 
   //! The counts of the span since the last line, and their text
@@ -215,12 +234,19 @@ public:
   }
 
   //! Forget what was asked: the output begins again
-  void Restart() { m_told = false; }
+  void Restart()
+  {
+    m_told = false;
+    m_hdrFrames = m_hdrSkipped = 0;
+  }
 
 private:
   Counts m_counts;
   Why m_lastAsked = Why::NONE;
+  bool m_lastNative = false;
   bool m_told = false; //!< the first ask of an output is told whatever it says
+  unsigned int m_hdrFrames = 0;
+  unsigned int m_hdrSkipped = 0;
 };
 
 } // namespace GBM
