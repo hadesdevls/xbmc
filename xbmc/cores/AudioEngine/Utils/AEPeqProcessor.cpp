@@ -121,7 +121,7 @@ Stamp Processor::RenderProgram(const Output& current,
     for (size_t frame = 0, i = first; frame < programFrames; ++frame, i += stride)
     {
       const float original = plane.original[i];
-      if (!(std::abs(original) <= 1.0f))
+      if (!std::isfinite(original))
       {
         Discontinuity();
         return {};
@@ -136,11 +136,8 @@ Stamp Processor::RenderProgram(const Output& current,
         state.y = b.b2 * value - b.a2 * filtered;
         value = filtered;
       }
-      if (!(std::abs(value) <= 1.0))
-      {
-        Discontinuity();
-        return {};
-      }
+      // The path never amplifies a peak, but a lossy decoder can already give
+      // one above full scale. Leave it to the output, like in the original.
       plane.processed[i] = static_cast<float>(value);
     }
     // Let tails below the range of float samples settle without changing

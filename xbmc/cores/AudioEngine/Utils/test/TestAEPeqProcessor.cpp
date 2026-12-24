@@ -8,6 +8,7 @@
 
 #include "cores/AudioEngine/Utils/AEPeqProcessor.h"
 
+#include <algorithm>
 #include <array>
 #include <bit>
 #include <limits>
@@ -125,11 +126,8 @@ TEST(TestAEPeqProcessor, NeverTagsPartialOutputOrCarriesItIntoTheNextBlock)
   EXPECT_FALSE(effect->Render(OUTPUT, pair, SIZE_MAX).Matches(0, 17));
   EXPECT_FALSE(effect->Render(OUTPUT, pair, 3).Matches(0, 17));
   EXPECT_EQ(1.f, src.front());
-  // This invalid input would fit after attenuation. It is still outside
-  // the domain used for the peak estimate and must reject the whole block.
-  src[0] = 1.1f;
-  EXPECT_FALSE(effect->Render(OUTPUT, pair, 2).Matches(0, 17));
-  for (float value : {1.1f, std::numeric_limits<float>::infinity(),
+  for (float value : {std::numeric_limits<float>::infinity(),
+                      -std::numeric_limits<float>::infinity(),
                       std::numeric_limits<float>::quiet_NaN()})
   {
     src[0] = 1.f;
@@ -145,6 +143,38 @@ TEST(TestAEPeqProcessor, NeverTagsPartialOutputOrCarriesItIntoTheNextBlock)
   src.fill(0);
   ASSERT_TRUE(effect->Render(OUTPUT, pair, 2).Matches(0, 17));
   EXPECT_EQ(src, dst);
+}
+
+// A lossy decoder can go above full scale for a few samples. The filter must
+// give the same as for a quieter copy of the sound, during and after the peak.
+TEST(TestAEPeqProcessor, PeaksAboveFullScaleStayFiltered)
+{
+  constexpr size_t count = 256;
+  auto loud = Start();
+  auto quiet = Start();
+  ASSERT_TRUE(loud && quiet);
+  size_t above = 0;
+  for (size_t block = 0; block < 4; ++block)
+  {
+    std::array<float, 2 * count> src{}, half{}, dst{}, expected{};
+    for (size_t i = 0; i < count; ++i)
+    {
+      src[2 * i] = static_cast<float>(1.4 * std::sin(0.05 * (block * count + i)));
+      src[2 * i + 1] = i % 100 == 7 ? -1.25f : 0.5f;
+      above += std::abs(src[2 * i]) > 1.f;
+    }
+    std::transform(src.begin(), src.end(), half.begin(), [](float value) { return value / 2; });
+    const Plane planes[]{{src, dst}};
+    const Plane reference[]{{half, expected}};
+    ASSERT_TRUE(quiet->Render(OUTPUT, reference, count).Matches(0, 17));
+    ASSERT_TRUE(loud->Render(OUTPUT, planes, count).Matches(0, 17)) << "block " << block;
+    for (size_t i = 0; i < count; ++i)
+    {
+      ASSERT_NEAR(2 * expected[2 * i], dst[2 * i], 1.e-6);
+      ASSERT_EQ(src[2 * i + 1], dst[2 * i + 1]);
+    }
+  }
+  EXPECT_GT(above, count);
 }
 
 TEST(TestAEPeqProcessor, AStaleRendererCannotRestartItself)
