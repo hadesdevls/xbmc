@@ -839,14 +839,26 @@ void CLinuxRendererGLES::RenderUpdate(int index, int index2, bool clear, unsigne
   }
 
   // Hades: the HDR10+ metadata of this picture goes out with this frame where its HDR is passed
-  // through as it is: not for a picture rebuilt from Dolby Vision, nor for native Dolby Vision
+  // through as it is: not for a picture rebuilt from Dolby Vision, nor for native Dolby Vision. A
+  // picture rebuilt from Dolby Vision for output as HDR10 goes out with the HDR10+ metadata that
+  // the window system measures of the pictures of its scene, where it sends any (Dolby Vision sent
+  // as HDR10+), decided before it is drawn.
   {
     std::optional<std::array<uint8_t, 27>> hdr10Plus;
     if (m_passthroughHDR && index >= 0 && index < NUM_BUFFERS)
       hdr10Plus = m_buffers[index].hdr10PlusVsif;
 #ifdef HAVE_DVBRIDGE
+    m_dvPlusQueued = false;
     if (m_dvConvert)
+    {
       hdr10Plus.reset();
+      auto* window = dynamic_cast<KODI::WINDOWING::GBM::CWinSystemGbmGLESContext*>(
+          CServiceBroker::GetWinSystem());
+      if (window && m_passthroughHDR && !m_dvConvertSdr && index >= 0 && index < NUM_BUFFERS)
+        hdr10Plus = window->DVConversionHDR10Plus(m_buffers[index].doviPts,
+                                                  m_buffers[index].doviMetadata);
+      m_dvPlusQueued = hdr10Plus.has_value();
+    }
 #endif
     CServiceBroker::GetWinSystem()->SetHDR10Plus(hdr10Plus);
   }
@@ -1494,6 +1506,18 @@ bool CLinuxRendererGLES::Render(unsigned int flags, int index)
     // (paused) is tried again, and counts once.
     constexpr unsigned int FAILURES = 48;
     const int drawn = m_currentField == FIELD_FULL ? RenderDVConversion(index) : -1;
+    // Hades: a frame of the window that shows no picture rebuilt for it goes out without the HDR10+
+    // metadata decided for that picture (RenderUpdate()); not for a capture, drawn elsewhere
+    if (drawn < 0 && m_dvPlusQueued)
+    {
+      GLint target = 0;
+      glGetIntegerv(GL_DRAW_FRAMEBUFFER_BINDING, &target);
+      if (target == 0)
+      {
+        CServiceBroker::GetWinSystem()->SetHDR10Plus(std::nullopt);
+        m_dvPlusQueued = false;
+      }
+    }
     const unsigned int serial = m_buffers[index].doviSerial;
     if (drawn == 1)
     {

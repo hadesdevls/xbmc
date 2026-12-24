@@ -46,6 +46,8 @@ extern "C"
 #ifdef HAVE_DVBRIDGE
 #include "dvbridge_measure.h"
 #include "dvbridge_measured.h"
+#include "dvbridge_dvplus.h"
+#include "dvbridge_dvplus_gl.h"
 
 #include <libavutil/dovi_meta.h>
 #endif
@@ -1563,13 +1565,17 @@ DVBRIDGE::ConversionTarget DVBRIDGE::ConversionTargetOf(const CDVDStreamInfo& st
   const auto* window = dynamic_cast<CWinSystemGbmGLESContext*>(CServiceBroker::GetWinSystem());
   if (!window)
     return ConversionTarget::NONE;
+  // (Hades: profile 8.1 too where Dolby Vision goes out as HDR10+, DVPlusPossible(); not while
+  // the conversion is mapped to the display, which rebuilds every stream anyway)
+  const ConversionSetting setting = ConversionSettingNow();
   return ConversionTargetOf(window->SupportsDVConversion(), window->SupportsDVConversionToSdr(),
-                            ConversionSettingNow(), toneMapMethod == VS_TONEMAPMETHOD_BT2390,
+                            setting, toneMapMethod == VS_TONEMAPMETHOD_BT2390,
                             GetOutputChoice(), stream.dovi.dv_profile,
                             stream.dovi.dv_bl_signal_compatibility_id,
                             stream.dovi.el_present_flag != 0,
                             (stream.codecOptions & CODEC_FORCE_SOFTWARE) != 0, stream.interlaced,
-                            !stream.stereo_mode.empty());
+                            !stream.stereo_mode.empty(),
+                            setting != ConversionSetting::EVERY && window->DVPlusPossible());
 }
 
 bool DVBRIDGE::ConversionEligible(const CDVDStreamInfo& stream, int toneMapMethod)
@@ -1661,6 +1667,8 @@ void CWinSystemGbmGLESContext::DVConversionNewVideo()
   m_plainDisabled = false;
   // Hades: the depth of the output is asked again in each video
   ResetOutputDepth();
+  // Hades: and Dolby Vision sent as HDR10+ starts again (render thread: DVConversionHDR10Plus())
+  m_dvPlusRestart = true;
 }
 
 namespace
@@ -1851,12 +1859,197 @@ void CWinSystemGbmGLESContext::EndDVConversion()
 {
   // Hades: asked again for the next picture drawn that way
   ResetOutputDepth();
+  DVPlusEnd();
   if (!m_dvConvertBridge)
     return;
   m_dvConvertBridge->LogConversion();
   m_dvConvertBridge.reset();
   m_dvConvertShown = {};
   PublishDVInfo(true);
+}
+
+// Hades: Dolby Vision sent as HDR10+ (videoscreen.hadesdvashdr10plus, dvbridge_dvplus.h). A picture
+// rebuilt for output as HDR10 goes out with HDR10+ dynamic metadata measured from it: its samples
+// are taken on the GPU once it is drawn (DVPlusMeasure(), from RenderDVConversion()) and read back
+// without waiting, a frame or more later; the metadata of a frame are decided before its picture is
+// drawn (DVConversionHDR10Plus(), from the renderer), per scene of the stream's Dolby Vision
+// metadata, from the pictures of its scene measured by then. Off where the display does not declare
+// HDR10+ or its driver cannot send it, and where the picture is mapped to the display: the metadata
+// describe the picture as it was mastered, which the display maps.
+void CWinSystemGbmGLESContext::DVPlusFree::operator()(dvbridge_dvplus* m) const
+{
+  dvbridge_dvplus_destroy(m);
+}
+
+void CWinSystemGbmGLESContext::DVPlusFree::operator()(dvbridge_dvplus_gl* g) const
+{
+  dvbridge_dvplus_gl_destroy(g);
+}
+
+void CWinSystemGbmGLESContext::DVPlusFree::operator()(dvbridge_dvplus_picture* p) const
+{
+  std::free(p);
+}
+
+bool CWinSystemGbmGLESContext::DVPlusPossible() const
+{
+  return BoolSetting(SettingsNow(), CSettings::SETTING_VIDEOSCREEN_HADESDVASHDR10PLUS, false) &&
+         GetDisplayHDRCapabilities().SupportsHDR10Plus();
+}
+
+void CWinSystemGbmGLESContext::DVPlusEnd()
+{
+  if (m_dvPlus && m_dvPlusOn == 1)
+  {
+    dvbridge_dvplus_counts c{};
+    dvbridge_dvplus_get_counts(m_dvPlus.get(), &c);
+    CLog::Log(LOGINFO,
+              "DVBridge: Dolby Vision sent as HDR10+: {} pictures went out with HDR10+ metadata "
+              "measured from their scene and {} without (nothing of the video measured yet, or no "
+              "measurement for {} pictures); {} scenes, {} changes of the metadata within a scene; "
+              "{} pictures measured, {} measurements dropped (of a scene that had ended)",
+              c.sent, c.unsent, dvbridge_dvplus_default_params.lost, c.scenes, c.changes,
+              c.measured, c.dropped);
+  }
+  m_dvPlus.reset();
+  if (m_dvPlusGl)
+    dvbridge_dvplus_gl_reset(m_dvPlusGl.get());
+  m_dvPlusOn = -1;
+  m_dvPlusMeasuredPts = DVD_NOPTS_VALUE;
+  m_dvPlusFrames = 0;
+  m_dvPlusSending = false;
+}
+
+std::optional<std::array<uint8_t, 27>> CWinSystemGbmGLESContext::DVConversionHDR10Plus(
+    double pts, const CDVMetadataBuffer& metadata)
+{
+  if (m_dvPlusRestart.exchange(false))
+    DVPlusEnd();
+  if (m_dvPlusOn < 0)
+  {
+    // decided once a video, with its first picture drawn this way
+    m_dvPlusOn = 0;
+    if (BoolSetting(SettingsNow(), CSettings::SETTING_VIDEOSCREEN_HADESDVASHDR10PLUS, false))
+    {
+      const char* why = nullptr;
+      if (!GetDisplayHDRCapabilities().SupportsHDR10Plus())
+        why = "the display does not declare HDR10+, or its driver cannot send it (HDR10PLUS_VSIF)";
+      else if (m_dvConvertMapping.enabled)
+        why = "the picture is mapped to the display (System > Display), and HDR10+ describes the "
+              "picture as it was mastered";
+      if (!why)
+      {
+        m_dvPlus.reset(dvbridge_dvplus_create(nullptr));
+        if (!m_dvPlusGl)
+          m_dvPlusGl.reset(dvbridge_dvplus_gl_create());
+        if (!m_dvPlusPicture)
+          m_dvPlusPicture.reset(
+              static_cast<dvbridge_dvplus_picture*>(std::calloc(1, sizeof(dvbridge_dvplus_picture))));
+        if (!m_dvPlus || !m_dvPlusGl || !m_dvPlusPicture)
+          why = "its measurement on the GPU could not be set up";
+      }
+      m_dvPlusOn = why ? 0 : 1;
+      if (why)
+        CLog::Log(LOGINFO,
+                  "DVBridge: Dolby Vision rebuilt as HDR10 is not sent as HDR10+ in this video: {}; "
+                  "it goes out as HDR10",
+                  why);
+      else
+        CLog::Log(LOGINFO,
+                  "DVBridge: Dolby Vision rebuilt as HDR10 goes out as HDR10+: dynamic metadata "
+                  "measured from the rebuilt picture, per scene of its Dolby Vision metadata "
+                  "(application version 1, the luminance parameters, no tone mapping curve)");
+    }
+  }
+  if (m_dvPlusOn != 1 || pts == DVD_NOPTS_VALUE)
+  {
+    if (m_dvPlusSending.exchange(false))
+      PublishDVInfo(true);
+    return std::nullopt;
+  }
+  // the samples that the GPU has finished, into the scenes of their pictures
+  dvbridge_dvplus_gl_collect(
+      m_dvPlusGl.get(),
+      [](double measured, const uint16_t* codes, size_t count, void* context)
+      {
+        auto* self = static_cast<CWinSystemGbmGLESContext*>(context);
+        dvbridge_dvplus_picture* picture = self->m_dvPlusPicture.get();
+        std::memset(picture, 0, sizeof(*picture));
+        picture->pts = measured;
+        dvbridge_dvplus_picture_add(self->m_dvPlus.get(), picture, codes, count);
+        dvbridge_dvplus_measured(self->m_dvPlus.get(), picture);
+      },
+      this);
+  dvbridge_dvplus_rpu rpu{};
+  dvbridge_dvplus_rpu_of(metadata.Data(), metadata.Size(), &rpu);
+  dvbridge_dvplus_stats stats{};
+  const bool send = dvbridge_dvplus_present(m_dvPlus.get(), pts, &rpu, &stats, nullptr);
+  if (++m_dvPlusFrames % 240 == 0)
+  {
+    dvbridge_dvplus_counts c{};
+    dvbridge_dvplus_get_counts(m_dvPlus.get(), &c);
+    CLog::Log(LOGINFO,
+              "DVBridge: Dolby Vision sent as HDR10+: so far {} pictures with HDR10+ and {} without, "
+              "{} scenes, {} changes within a scene, {} pictures measured, {} dropped; now {}",
+              c.sent, c.unsent, c.scenes, c.changes, c.measured, c.dropped,
+              send ? StringUtils::Format("maxRGB average {:.1f}, 99.98 % {:.1f} cd/m2",
+                                         stats.average / 10.0, stats.percentiles[8] / 10.0)
+                   : std::string("nothing (the frames go out as HDR10)"));
+  }
+  if (!send)
+  {
+    if (m_dvPlusSending.exchange(false))
+      PublishDVInfo(true);
+    return std::nullopt;
+  }
+  AVDynamicHDRPlus made{};
+  dvbridge_dvplus_metadata(&stats, &made);
+  const char* refused = nullptr;
+  std::optional<std::array<uint8_t, 27>> payload = KODI::UTILS::HDR10PLUS::MakeVsif(made, &refused);
+  if (!payload)
+  {
+    // (not with what is made, which is of the InfoFrame's own form; fail closed all the same)
+    CLog::Log(LOGWARNING,
+              "DVBridge: HDR10+ made from Dolby Vision cannot go in its InfoFrame ({}): the video "
+              "goes on as HDR10",
+              refused ? refused : "");
+    m_dvPlusOn = 0;
+    if (m_dvPlusSending.exchange(false))
+      PublishDVInfo(true);
+    return std::nullopt;
+  }
+  if (!m_dvPlusSending.exchange(true))
+  {
+    CLog::Log(LOGINFO,
+              "DVBridge: Dolby Vision sent as HDR10+: the first metadata measured go out, maxRGB "
+              "average {:.1f} and 99.98 % {:.1f} cd/m2",
+              stats.average / 10.0, stats.percentiles[8] / 10.0);
+    PublishDVInfo(true);
+  }
+  return payload;
+}
+
+void CWinSystemGbmGLESContext::DVPlusMeasure(const CDVBridgeGLES::Layer& layer,
+                                             const CDVMetadataBuffer& metadata)
+{
+  if (m_dvPlusOn != 1 || !m_dvPlusGl || !m_dvConvertBridge || layer.pts == m_dvPlusMeasuredPts)
+    return;
+  unsigned int texture = 0;
+  int width = 0, height = 0;
+  dvbridge_view place{};
+  if (!m_dvConvertBridge->ConversionPicture(texture, width, height, place))
+    return;
+  // the film's own part of the place: the active area of its level 5 block (the bars of a film
+  // coded with them are not of the film, which coded without them is shown the same way:
+  // dvbridge_dvplus_area())
+  const float source[4] = {place.src_x0, place.src_y0, place.src_x1, place.src_y1};
+  const int at[4] = {place.dst_x, place.dst_y, place.dst_width, place.dst_height};
+  int area[4];
+  dvbridge_dvplus_area(metadata.Data(), metadata.Size(), layer.width, layer.height, source, at,
+                       area);
+  if (dvbridge_dvplus_gl_submit(m_dvPlusGl.get(), texture, width, height, area[0], area[1],
+                                area[2], area[3], layer.pts))
+    m_dvPlusMeasuredPts = layer.pts;
 }
 
 int CWinSystemGbmGLESContext::RenderDVConversion(const CDVBridgeGLES::Layer& layer,
@@ -1921,6 +2114,9 @@ int CWinSystemGbmGLESContext::RenderDVConversion(const CDVBridgeGLES::Layer& lay
     return -1;
   }
   m_dvConvertShown = std::chrono::steady_clock::now();
+  // Hades: Dolby Vision sent as HDR10+: this picture measured, once (DVConversionHDR10Plus())
+  if (reconstructed)
+    DVPlusMeasure(layer, metadata);
   // Hades: the depth of the output it goes out through, asked once it has gone out (of HDR10: the
   // question is that of its HDR signalling, which an SDR output has none of)
   if (DVDepth expected = DVDepth::UNKNOWN;
@@ -3284,7 +3480,11 @@ void CWinSystemGbmGLESContext::PublishDVInfo(bool force)
       {"hades.dv.l5sent", ""}, {"hades.dv.l5origin", ""}, {"hades.dv.depth", ""},
       {"hades.dv.depthformat", ""}, {"hades.dv.depthwhy", ""},
       {"hades.dv.transport", ""}, {"hades.dv.signal", ""}, {"hades.dv.cmsent", ""},
-      {"hades.dv.trims", ""}, {"hades.dv.origin", ""}};
+      {"hades.dv.trims", ""}, {"hades.dv.origin", ""}, {"hades.dv.hdr10plus", ""}};
+  // Hades: a picture rebuilt as HDR10 goes out with HDR10+ metadata measured from it
+  // (DVConversionHDR10Plus())
+  if (converted && !convertedSdr && m_dvPlusSending)
+    info["hades.dv.hdr10plus"] = "yes";
   // Hades: the depth at which a picture rebuilt as HDR10 leaves, where the driver answered, and
   // the format, where it said it (ProbeOutputDepth()); not asked of one mapped to SDR
   if (converted && !convertedSdr)
