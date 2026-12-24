@@ -65,6 +65,11 @@ public:
 
   // based on grouplist orientation pick one value as minSize;
   void SetMinSize(float minWidth, float minHeight);
+
+  /*!
+   * \brief Fade the controls of which only a part fits, instead of cutting them at the edge
+   */
+  void SetFadePartial(bool fade) { m_fadePartial = fade; }
   // shut up warning about hiding an overloaded virtual function
   using CGUIControlGroup::GetFirstFocusableControl;
 
@@ -143,4 +148,6 @@ protected:
 
   // for autosizing
   float m_minSize;
+
+  bool m_fadePartial{false};
 };

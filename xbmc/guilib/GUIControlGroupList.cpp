@@ -12,6 +12,7 @@
 #include "GUIControlProfiler.h"
 #include "GUIFont.h" // for XBFONT_* definitions
 #include "GUIMessage.h"
+#include "GUIPartialRow.h"
 #include "ServiceBroker.h"
 #include "guilib/guiinfo/GUIInfoLabels.h"
 #include "input/actions/Action.h"
@@ -49,7 +50,8 @@ CGUIControlGroupList::CGUIControlGroupList(const CGUIControlGroupList& other)
     m_useControlPositions(other.m_useControlPositions),
     m_orientation(other.m_orientation),
     m_alignment(other.m_alignment),
-    m_minSize(other.m_minSize)
+    m_minSize(other.m_minSize),
+    m_fadePartial(other.m_fadePartial)
 {
   // Note: m_lastScrollerValue, m_lastPageControlSize, m_lastPageControlTotalSize
   // are intentionally not copied - they are cache values that should be recalculated
@@ -111,7 +113,18 @@ void CGUIControlGroupList::Process(unsigned int currentTime, CDirtyRegionList &d
       CServiceBroker::GetWinSystem()->GetGfxContext().SetOrigin(m_posX, m_posY + pos - m_scroller.GetValue());
     else
       CServiceBroker::GetWinSystem()->GetGfxContext().SetOrigin(m_posX + pos - m_scroller.GetValue(), m_posY);
+    // a row of which only a part fits fades instead of being cut through its text. The one with the focus is
+    // scrolled to whole
+    const float alpha =
+        m_fadePartial && !control->HasFocus()
+            ? GUILIB::PartialRowAlpha(pos, Size(control), m_scroller.GetValue(), Size())
+            : 1.0f;
+    if (alpha < 1.0f)
+      CServiceBroker::GetWinSystem()->GetGfxContext().AddTransform(
+          TransformMatrix::CreateFader(alpha));
     control->DoProcess(currentTime, dirtyregions);
+    if (alpha < 1.0f)
+      CServiceBroker::GetWinSystem()->GetGfxContext().RemoveTransform();
 
     if (control->IsVisible())
     {
