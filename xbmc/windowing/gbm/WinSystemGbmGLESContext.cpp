@@ -28,6 +28,7 @@
 #include "rendering/MatrixGL.h"
 #include "rendering/gles/GuiCompositeShaderGLES.h"
 #include "rendering/gles/ScreenshotSurfaceGLES.h"
+#include "settings/AdvancedSettings.h"
 #include "settings/Settings.h"
 #include "settings/SettingsComponent.h"
 
@@ -41,11 +42,13 @@ extern "C"
 #include "utils/GBMBufferObject.h"
 #include "utils/UDMABufferObject.h"
 #include "utils/StringUtils.h"
+#include "utils/SystemInfo.h"
 #include "utils/XTimeUtils.h"
 #include "utils/log.h"
 #include "windowing/WindowSystemFactory.h"
 
 #include <algorithm>
+#include <array>
 #include <chrono>
 #include <cmath>
 #include <mutex>
@@ -966,6 +969,7 @@ bool CWinSystemGbmGLESContext::RenderDVBridge(const CDVBridgeGLES::Layer& layer,
     foreseen = CDVFrameLoad::Residual(m_dvPathLoad[layered].Take(layer.width, layer.height, l5[0],
                                                                  l5[1], l5[2], l5[3], residual),
                                       residual && !m_dvResidualLost);
+  DVPathRecall();
   const bool direct = m_dvPath[layered].Direct(foreseen);
   m_dvFrame = m_dvBridge->PrepareHardware(layer, enhancement, metadata, geometry,
                                           overlayFree && direct);
@@ -1307,6 +1311,63 @@ void CWinSystemGbmGLESContext::DVPathReport(const CDVPathChoice::Verdict& verdic
               verdict.shared      ? ", and so are the picture shapes that have not been compared"
               : verdict.confirmed ? ""
                                   : " (to be looked at again)");
+  // every comparison that ends: one that a confirmed way lost takes it out of what is kept
+  if (!verdict.undelivered)
+    DVPathRemember();
+}
+
+void CWinSystemGbmGLESContext::DVPathRecall()
+{
+  if (m_dvPathRecalled)
+    return;
+  m_dvPathRecalled = true;
+  // What tells the GPU and its driver (the GL strings: with Mesa they carry its version and
+  // the kernel's) and the build: the time of either way can change with any of them.
+  const auto text = [](GLenum name) {
+    const GLubyte* value = glGetString(name);
+    return std::string(value ? reinterpret_cast<const char*>(value) : "");
+  };
+  // ... and what advancedsettings.xml can turn off to measure it (video/dvearlymask).
+  const std::string renderer = text(GL_RENDERER);
+  const auto component = CServiceBroker::GetSettingsComponent();
+  const auto settings = component ? component->GetSettings() : nullptr;
+  if (renderer.empty() || !settings ||
+      !settings->GetSetting(CSettings::SETTING_VIDEOSCREEN_HADESDVPATH))
+    return; // nothing to tell this GPU from another by, or no place to keep it: as before
+  const auto advanced = component->GetAdvancedSettings();
+  m_dvPathKey = DVPathKey(renderer + '\n' + text(GL_VERSION) + '\n' +
+                          CSysInfo::GetOsPrettyNameWithVersion() +
+                          (advanced && !advanced->m_videoDVEarlyMask ? "\nno early mask" : ""));
+  m_dvPathNamed = true;
+  std::array<std::string, 2> known;
+  if (!CDVPathMemory::Get(settings->GetString(CSettings::SETTING_VIDEOSCREEN_HADESDVPATH),
+                          m_dvPathKey, known[0], known[1]))
+    return;
+  for (size_t layered = 0; layered < known.size(); ++layered)
+  {
+    if (m_dvPath[layered].Recall(known[layered]))
+      CLog::Log(LOGINFO,
+                "DVBridge: frames without GUI elements ({} an enhancement layer) are {} unless "
+                "their picture shape found otherwise, as an earlier session found with this GPU, "
+                "driver and build ({})",
+                layered ? "with" : "without",
+                m_dvPath[layered].Direct() ? "drawn directly" : "composed", known[layered]);
+  }
+}
+
+void CWinSystemGbmGLESContext::DVPathRemember()
+{
+  const auto component = CServiceBroker::GetSettingsComponent();
+  const auto settings = component ? component->GetSettings() : nullptr;
+  if (!m_dvPathNamed || !settings ||
+      !settings->GetSetting(CSettings::SETTING_VIDEOSCREEN_HADESDVPATH))
+    return;
+  const std::string before = settings->GetString(CSettings::SETTING_VIDEOSCREEN_HADESDVPATH);
+  const std::string after =
+      CDVPathMemory::Put(before, m_dvPathKey, m_dvPath[0].Known(), m_dvPath[1].Known());
+  // written with the other settings when Kodi stops
+  if (after != before)
+    settings->SetString(CSettings::SETTING_VIDEOSCREEN_HADESDVPATH, after);
 }
 
 void CWinSystemGbmGLESContext::DVGpuTimerCollect()
