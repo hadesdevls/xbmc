@@ -332,6 +332,15 @@ void dvbridge_source_gui_targets(const struct dvbridge_source_packer *packer, un
  * read back at once: the call waits for the GPU. False where it could not be measured. */
 bool dvbridge_source_cover(struct dvbridge_source_packer *packer, unsigned layer,
                            const unsigned margins[4], unsigned *edges);
+/* Hades: the same for a picture that nothing was drawn into for the GUI, whose GUI texture gui (Kodi's
+ * GUI FBO) the packer of the converted transport composites as it packs (dvbridge_gl_pack_gui()): a
+ * pixel of the bars is drawn over where the layer's alpha is not 2, or where Kodi's composite of that
+ * texture would leave it not 2 (COVER_GUI, dvbridge_source.c): the edges that dvbridge_source_cover()
+ * measures on the picture with the GUI composited into it. can: that pass was made on this GPU. */
+#define DVBRIDGE_SOURCE_COVER_GUI 1
+bool dvbridge_source_cover_gui(struct dvbridge_source_packer *packer, unsigned layer, unsigned gui,
+                               const unsigned margins[4], unsigned *edges);
+bool dvbridge_source_can_cover_gui(const struct dvbridge_source_packer *packer);
 
 /* Hades: the GUI cache. Where every texel of the GUI texture of dvbridge_source_drawn() that a
  * tile of the raster may read is opaque (alpha 1) and is the texel it was at the frame before, the

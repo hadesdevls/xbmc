@@ -16,8 +16,9 @@
 // by version 310 es, the subgroup extensions and a definition of
 // DVBRIDGE_PACK_QUAD.
 //
-// Hades: for Dolby Vision Low-Latency with Kodi's GUI over the picture
-// (dvbridge_gl_pack_no_metadata_gui()), a definition of DVBRIDGE_PACK_GUI is
+// Hades: for Kodi's GUI over the picture, in Dolby Vision Low-Latency
+// (dvbridge_gl_pack_no_metadata_gui()) and in standard Dolby Vision with its
+// metadata (dvbridge_gl_pack_gui()), a definition of DVBRIDGE_PACK_GUI is
 // put after that line as well: the GUI is then composited here, not into the
 // picture first (picture_at()). The packer makes that program only in the
 // form with quad operations (dvbridge_gl_pack.c says why); the text compiles,
