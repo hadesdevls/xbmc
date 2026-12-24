@@ -93,6 +93,9 @@ public:
   void FillBuffer();
   bool DoesNormalize() const;
   void ForceResampler(bool force);
+  //! Hades: the resampler did not open (Init() failed): nothing goes through this pool, neither
+  //! resampled nor as it is, until it is made anew (CActiveAE::ResamplerFailed())
+  bool ResamplerFailed() const { return m_resamplerFailed; }
   AEAudioFormat m_inputFormat;
   std::deque<CSampleBuffer*> m_inputSamples;
   std::deque<CSampleBuffer*> m_outputSamples;
@@ -113,6 +116,7 @@ protected:
   bool m_normalize = true;
   float m_mixSubLevel = 0.0f;
   bool m_changeResampler = false;
+  bool m_resamplerFailed = false;
   bool m_forceResampler = false;
   AEQuality m_resampleQuality;
   bool m_stereoUpmix = false;
