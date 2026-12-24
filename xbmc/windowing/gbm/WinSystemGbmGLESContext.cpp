@@ -2946,6 +2946,16 @@ DVBRIDGE::DualVerdict DVBRIDGE::DualHdr10PlusFound(int profile, int compatibilit
   return verdict;
 }
 
+void DVBRIDGE::TwoStreamsDisplay(int& setting, bool& nativeDV, bool& hdr10Plus)
+{
+  DualDisplay(nativeDV, hdr10Plus);
+  const auto component = CServiceBroker::GetSettingsComponent();
+  const auto settings = component ? component->GetSettings() : nullptr;
+  setting = settings && settings->GetSetting(CSettings::SETTING_VIDEOSCREEN_HADESDUALHDR)
+                ? settings->GetInt(CSettings::SETTING_VIDEOSCREEN_HADESDUALHDR)
+                : static_cast<int>(DualHdr::DOLBY_VISION);
+}
+
 // Hades: the measurement of pictures could not be set up (DVMeasureReady()): for the decoder and
 // the demuxer, which ask it as they make HDR10+ into Dolby Vision (DVBRIDGE::Hdr10PlusFillFor())
 namespace

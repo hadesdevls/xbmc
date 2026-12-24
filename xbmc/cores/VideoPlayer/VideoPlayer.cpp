@@ -1254,7 +1254,25 @@ void CVideoPlayer::OpenDefaultStreams(bool reset)
   // open video stream
   valid   = false;
 
-  PredicateVideoFilter vf(m_processInfo->GetVideoSettings().m_VideoStream);
+  int videoStream = m_processInfo->GetVideoSettings().m_VideoStream;
+#ifdef HAVE_DVBRIDGE
+  // Hades: a file that carries the picture twice, as Dolby Vision and as HDR10+: the stream that the
+  // settings and the display choose (CDVDDemuxFFmpeg::ChooseHdrStream()), where the user chose none
+  if (videoStream < 0 && m_pDemuxer && m_pDemuxer->GetPreferredVideoStream() >= 0)
+  {
+    for (const auto& stream : m_SelectionStreams.Get(StreamType::VIDEO))
+    {
+      if (stream.id == m_pDemuxer->GetPreferredVideoStream() &&
+          STREAM_SOURCE_MASK(stream.source) == STREAM_SOURCE_DEMUX &&
+          stream.demuxerId == m_pDemuxer->GetDemuxerId())
+      {
+        videoStream = stream.type_index;
+        break;
+      }
+    }
+  }
+#endif
+  PredicateVideoFilter vf(videoStream);
   for (const auto& stream : m_SelectionStreams.Get(StreamType::VIDEO, vf))
   {
     if (OpenStream(m_CurrentVideo, stream.demuxerId, stream.id, stream.source, reset))
