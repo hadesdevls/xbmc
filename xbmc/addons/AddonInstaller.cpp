@@ -448,22 +448,24 @@ std::vector<std::string> CAddonInstaller::RemoveOrphanedDepsRecursively() const
 {
   std::vector<std::string> removedItems;
 
-  auto toRemove = CServiceBroker::GetAddonMgr().GetOrphanedDependencies();
-  while (!toRemove.empty())
+  // Those that need each other go one after another. One that can't be removed is still there, and
+  // is not waited for: it ends with the pass that removes none.
+  bool removed = true;
+  while (removed)
   {
-    for (const auto& dep : toRemove)
+    removed = false;
+    for (const auto& dep : CServiceBroker::GetAddonMgr().GetOrphanedDependencies())
     {
       if (RemoveDependency(dep))
       {
         removedItems.emplace_back(dep->Name()); // successfully removed
+        removed = true;
       }
       else
       {
         CLog::LogF(LOGERROR, "failed to remove orphaned add-on/dependency: {}", dep->Name());
       }
     }
-
-    toRemove = CServiceBroker::GetAddonMgr().GetOrphanedDependencies();
   }
 
   return removedItems;
