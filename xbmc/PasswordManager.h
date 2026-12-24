@@ -10,7 +10,9 @@
 
 #include "threads/CriticalSection.h"
 
+#include <atomic>
 #include <map>
+#include <memory>
 #include <stdint.h>
 #include <string>
 
@@ -85,6 +87,11 @@ public:
    */
   void Clear();
 
+  //! Track the account of the one pending return to Videos. Keep no login details in the window.
+  struct SmbVideoAccount;
+  std::shared_ptr<const SmbVideoAccount> WatchSmbVideoAccount(const CURL& url);
+  bool IsCurrent(const std::shared_ptr<const SmbVideoAccount>& watch) const;
+
 private:
   // private construction, and no assignments; use the provided singleton methods
   CPasswordManager();
@@ -100,6 +107,8 @@ private:
   std::map<std::string, std::string>  m_temporaryCache;
   std::map<std::string, std::string>  m_permanentCache;
   bool m_loaded;
+  std::weak_ptr<const SmbVideoAccount> m_videoAccount;
+  std::atomic<uint64_t> m_videoRevision{0};
 
   CCriticalSection m_critSection;
 };

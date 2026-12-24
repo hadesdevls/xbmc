@@ -152,3 +152,6 @@ constexpr const int GUI_MSG_PLAYBACK_PAUSED = GUI_MSG_USER + 47;
 constexpr const int GUI_MSG_PLAYBACK_RESUMED = GUI_MSG_USER + 48;
 constexpr const int GUI_MSG_PLAYBACK_SEEKED = GUI_MSG_USER + 49;
 constexpr const int GUI_MSG_PLAYBACK_SPEED_CHANGED = GUI_MSG_USER + 50;
+
+// Resume the video folder after the window has opened. Parameter 1 identifies this return.
+constexpr const int GUI_MSG_RETURN_TO_VIDEO_SHARE = GUI_MSG_USER + 51;

@@ -34,6 +34,7 @@
 
 #include "platform/posix/filesystem/SMBWSDiscovery.h"
 
+#include <cerrno>
 #include <mutex>
 
 #include <fmt/format.h>
@@ -268,6 +269,7 @@ int CSMBDirectory::OpenDir(const CURL& url, std::string& strAuth)
     std::unique_lock lock(smb);
     if (!smb.IsSmbValid())
       return -1;
+    errno = 0;
     fd = smbc_opendir(s.c_str());
     openErrno = errno;
   }
@@ -300,7 +302,24 @@ int CSMBDirectory::OpenDir(const CURL& url, std::string& strAuth)
       cError = strerror(openErrno);
 
     if (m_flags & DIR_FLAG_ALLOW_PROMPT)
+    {
       SetErrorDialog(257, cError.c_str());
+      switch (openErrno)
+      {
+        case ECONNABORTED:
+        case ECONNREFUSED:
+        case ECONNRESET:
+        case ENETDOWN:
+        case ENETRESET:
+        case ENETUNREACH:
+        case ENOTCONN:
+        case EHOSTUNREACH:
+        case EPIPE:
+        case ETIMEDOUT:
+          m_requirements["retry"] = true;
+          break;
+      }
+    }
     break;
   }
 

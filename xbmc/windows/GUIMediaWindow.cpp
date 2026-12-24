@@ -15,6 +15,7 @@
 #include "GUIPassword.h"
 #include "GUIUserMessages.h"
 #include "PartyModeManager.h"
+#include "PasswordManager.h"
 #include "PlayListPlayer.h"
 #include "ServiceBroker.h"
 #include "URL.h"
@@ -34,6 +35,7 @@
 #include "dialogs/GUIDialogMediaFilter.h"
 #include "dialogs/GUIDialogProgress.h"
 #include "dialogs/GUIDialogSmartPlaylistEditor.h"
+#include "dialogs/GUIDialogYesNo.h"
 #include "filesystem/Directory.h"
 #include "filesystem/FileDirectoryFactory.h"
 #include "filesystem/MultiPathDirectory.h"
@@ -57,6 +59,7 @@
 #include "resources/LocalizeStrings.h"
 #include "resources/ResourcesComponent.h"
 #include "settings/AdvancedSettings.h"
+#include "settings/MediaSourceSettings.h"
 #include "settings/Settings.h"
 #include "settings/SettingsComponent.h"
 #include "storage/MediaManager.h"
@@ -68,6 +71,8 @@
 #include "utils/Variant.h"
 #include "utils/log.h"
 #include "view/GUIViewState.h"
+
+#include <utility>
 
 #define CONTROL_BTNVIEWASICONS       2
 #define CONTROL_BTNSORTBY            3
@@ -86,6 +91,141 @@ using namespace ADDON;
 using namespace KODI;
 using namespace KODI::MESSAGING;
 using namespace std::chrono_literals;
+
+// A video closes the browser and releases its items. Keep only enough state to
+// ask for the same folder again. No file, server session or old list survives
+// in this request. The window owns it until another navigation supersedes it.
+struct CGUIMediaWindow::VideoShare
+{
+  static std::string Source(const std::string& path)
+  {
+    const auto* sources = CMediaSourceSettings::GetInstance().GetSources("video");
+    if (!sources || URIUtils::SubstitutePath(path) != path)
+      return {};
+
+    std::string root;
+    for (const auto& source : *sources)
+    {
+      if (!URIUtils::PathHasParent(path, source.strPath))
+        continue;
+
+      if (source.GetLockInfo().IsLocked())
+        return {};
+      if (source.strPath.size() > root.size())
+        root = source.strPath;
+    }
+    return root;
+  }
+
+  static std::shared_ptr<VideoShare> Remember(const CGUIMediaWindow& window, int next)
+  {
+    if (next != WINDOW_FULLSCREEN_VIDEO || window.GetID() != WINDOW_VIDEO_NAV ||
+        g_application.IsStopping())
+      return {};
+
+    const auto& path = window.m_vecItems->GetPath();
+    if (!StringUtils::StartsWithNoCase(path, "smb://"))
+      return {};
+
+    const CURL url(path);
+    if (!url.IsProtocol("smb") || url.GetHostName().empty() || url.GetShareName().empty() ||
+        !url.GetDomain().empty() || !url.GetUserName().empty() || !url.GetPassWord().empty() ||
+        !url.GetOptions().empty() || !url.GetProtocolOptions().empty())
+      return {};
+
+    auto root = Source(path);
+    if (root.empty())
+      return {};
+
+    static std::atomic<int64_t> serial{0};
+    auto share = std::make_shared<VideoShare>();
+    share->id = ++serial;
+    share->path = path;
+    share->source = std::move(root);
+    share->filter = window.GetProperty("filter").asString();
+    share->profile =
+        CServiceBroker::GetSettingsComponent()->GetProfileManager()->GetCurrentProfileId();
+    share->account = CPasswordManager::GetInstance().WatchSmbVideoAccount(url);
+    if (!share->account)
+      return {};
+    return share;
+  }
+
+  bool Current(const CGUIMediaWindow& window) const
+  {
+    return window.m_videoShare.get() == this && !g_application.IsStopping() && window.IsActive() &&
+           window.m_vecItems->GetPath() == path;
+  }
+
+  bool Matches() const
+  {
+    const auto profiles = CServiceBroker::GetSettingsComponent()->GetProfileManager();
+    return profile == profiles->GetCurrentProfileId() &&
+           CPasswordManager::GetInstance().IsCurrent(account) && Source(path) == source;
+  }
+
+  void List(CGUIMediaWindow& window)
+  {
+    using Result = XFILE::CVirtualDirectory::ListingResult;
+    XFILE::CVirtualDirectory folder(window.m_rootDir);
+    folder.ReleaseDirImpl();
+    const CURL url(path);
+    bool first = true;
+    while (Current(window) && Matches())
+    {
+      auto fresh = std::make_unique<CFileItemList>();
+      const auto start = std::chrono::steady_clock::now();
+      const auto result =
+          folder.GetDirectoryKeepingGuiAlive(url, *fresh, window.UseFileDirectories(), true);
+      const auto elapsed = std::chrono::steady_clock::now() - start;
+      if (result == Result::CANCELLED || !Current(window) || !Matches())
+        return;
+
+      if (result == Result::LISTED)
+      {
+        if (fresh->GetPath() == path)
+          items = std::move(fresh);
+        return;
+      }
+
+      const auto implementation = folder.GetDirImpl();
+      if (!implementation)
+        return;
+
+      if (implementation->CanRetryListing())
+      {
+        // One fresh attempt for a transport error before the busy dialog.
+        // A slow or repeated failure needs an explicit choice to reconnect.
+        if ((!first || elapsed >= 100ms) &&
+            !CGUIDialogYesNo::ShowAndGetInput(220, 15301, 24080, ""))
+          return;
+      }
+      else
+      {
+        if (!implementation->ProcessRequirements() || !Current(window))
+          return;
+        // The dialog may have run another navigation. Only the current request
+        // may start watching the account again, without the previous selection.
+        account = CPasswordManager::GetInstance().WatchSmbVideoAccount(url);
+        filter.clear();
+        if (Current(window))
+          window.m_history.RemoveSelectedItem(path);
+      }
+
+      first = false;
+      folder.ReleaseDirImpl();
+    }
+  }
+
+  int64_t id{};
+  int profile{};
+  std::shared_ptr<const CPasswordManager::SmbVideoAccount> account;
+  bool started{false};
+  std::string path;
+  std::string source;
+  std::string filter;
+  std::unique_ptr<CFileItemList> items;
+};
 
 CGUIMediaWindow::CGUIMediaWindow(int id, const char *xmlFile)
     : CGUIWindow(id, xmlFile)
@@ -220,8 +360,37 @@ bool CGUIMediaWindow::OnMessage(CGUIMessage& message)
 {
   switch ( message.GetMessage() )
   {
+  case GUI_MSG_RETURN_TO_VIDEO_SHARE:
+  {
+    const auto share = m_videoShare;
+    if (!share || message.GetParam1AsI64() != share->id || share->started)
+      return true;
+
+    share->started = true;
+    share->List(*this);
+    if (!share->Current(*this))
+    {
+      // The wait may have processed a different navigation or a newer return.
+      if (m_videoShare == share)
+        m_videoShare.reset();
+      return true;
+    }
+
+    if (share->items && share->Matches())
+      Refresh(true);
+    else
+    {
+      m_videoShare.reset();
+      Update("");
+    }
+    SetInitialVisibility();
+    RestoreControlStates();
+    SetInitialVisibility();
+    return true;
+  }
   case GUI_MSG_WINDOW_DEINIT:
   {
+    m_videoShare = VideoShare::Remember(*this, message.GetParam1());
     m_iLastControl = GetFocusedControlID();
     CGUIWindow::OnMessage(message);
 
@@ -509,6 +678,10 @@ bool CGUIMediaWindow::OnMessage(CGUIMessage& message)
     break;
   case GUI_MSG_WINDOW_INIT:
     {
+      if (m_videoShare && (message.GetParam1() != WINDOW_INVALID ||
+                           message.GetParam2() != GetID() || !message.GetStringParam(0).empty()))
+        m_videoShare.reset();
+
       if (m_vecItems->GetPath() == "?")
         m_vecItems->SetPath("");
 
@@ -753,7 +926,13 @@ bool CGUIMediaWindow::GetDirectory(const std::string &strDirectory, CFileItemLis
 
   // see if we can load a previously cached folder
   CFileItemList cachedItems(strDirectory);
-  if (!strDirectory.empty() && cachedItems.Load(GetID()))
+  const auto restored = std::move(m_videoShare);
+  const bool useListing = restored && restored->items && restored->path == strDirectory;
+  if (useListing)
+  {
+    items.Assign(*restored->items);
+  }
+  else if (!strDirectory.empty() && cachedItems.Load(GetID()))
   {
     items.Assign(cachedItems);
   }
@@ -860,8 +1039,8 @@ bool CGUIMediaWindow::GetDirectory(const std::string &strDirectory, CFileItemLis
     }
   }
 
-  // clear the filter
-  SetProperty("filter", "");
+  // A new folder starts unfiltered. Returning to this one restores its text filter.
+  SetProperty("filter", useListing ? restored->filter : "");
   m_canFilterAdvanced = false;
   m_filter.Reset();
   return true;
@@ -876,6 +1055,9 @@ bool CGUIMediaWindow::Update(const std::string &strDirectory, bool updateFilterP
   // The path to load. Empty string is used in various places to denote root, so translate to the
   // real root path first
   const std::string path = strDirectory.empty() ? GetRootPath() : strDirectory;
+
+  if (m_videoShare && (!m_videoShare->items || path != m_videoShare->path))
+    m_videoShare.reset();
 
   // stores the selected item in history
   SaveSelectedItemInHistory();
@@ -1785,8 +1967,13 @@ void CGUIMediaWindow::OnInitWindow()
   // for the server, for example): the fetch here, on the thread of the interface, would stop the
   // interface until that thread lets go, up to the client's timeout and more. The delayed Refresh
   // lists in a job, with the busy dialog over a working interface.
-  if (!URIUtils::IsPlugin(m_vecItems->GetPath()) &&
-      !XFILE::CDirectory::WouldWait(CURL(m_vecItems->GetPath())))
+  if (m_videoShare)
+  {
+    CGUIMessage msg(GUI_MSG_RETURN_TO_VIDEO_SHARE, 0, 0, m_videoShare->id);
+    CServiceBroker::GetGUI()->GetWindowManager().SendThreadMessage(msg, GetID());
+  }
+  else if (!URIUtils::IsPlugin(m_vecItems->GetPath()) &&
+           !XFILE::CDirectory::WouldWait(CURL(m_vecItems->GetPath())))
   {
     Refresh();
   }
@@ -1796,7 +1983,7 @@ void CGUIMediaWindow::OnInitWindow()
     CServiceBroker::GetGUI()->GetWindowManager().SendThreadMessage(msg, GetID());
   }
 
-  if (updateStartDirectory)
+  if (updateStartDirectory && !m_videoShare)
   {
     // reset the start directory to the path of the items
     m_startDirectory = m_vecItems->GetPath();

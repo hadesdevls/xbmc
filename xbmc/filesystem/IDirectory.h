@@ -155,6 +155,12 @@ public:
    */
   bool ProcessRequirements();
 
+  //! Only a transport failure explicitly marked by the directory can be retried.
+  bool CanRetryListing() const
+  {
+    return m_requirements["type"].asString() == "error" && m_requirements["retry"].asBoolean();
+  }
+
   /*!
   \brief Resolves a given item to a playable item
   \note Some directories (e.g. dvd, bluray, plugins etc) need to be translated/resolved to the actual playback url

@@ -16,6 +16,7 @@
 #include "view/GUIViewControl.h"
 
 #include <atomic>
+#include <memory>
 
 class CFileItemList;
 class CGUIViewState;
@@ -226,6 +227,9 @@ protected:
   // Last library filter node and the db path of its items; that db path is loaded through the node
   std::string m_libraryFilterNodePath;
   std::string m_libraryFilterDbPath;
+  struct VideoShare;
+  std::shared_ptr<VideoShare> m_videoShare;
+
   bool m_backgroundLoad = false;
   // the last listing was cancelled (Back): nothing more is asked of its server
   bool m_listingCancelled = false;

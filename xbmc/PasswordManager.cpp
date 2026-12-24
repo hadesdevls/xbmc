@@ -21,6 +21,7 @@
 
 #include <cstring>
 #include <mutex>
+#include <utility>
 
 CPasswordManager &CPasswordManager::GetInstance()
 {
@@ -93,6 +94,31 @@ bool CPasswordManager::PromptToAuthenticateURL(CURL &url)
   return true;
 }
 
+struct CPasswordManager::SmbVideoAccount
+{
+  std::string share;
+  uint64_t revision{};
+};
+
+std::shared_ptr<const CPasswordManager::SmbVideoAccount>
+CPasswordManager::WatchSmbVideoAccount(const CURL& url)
+{
+  std::unique_lock lock(m_critSection, std::try_to_lock);
+  if (!lock || !url.IsProtocol("smb"))
+    return {};
+
+  auto watch = std::make_shared<SmbVideoAccount>();
+  watch->share = GetLookupPath(url);
+  watch->revision = ++m_videoRevision;
+  m_videoAccount = watch;
+  return watch;
+}
+
+bool CPasswordManager::IsCurrent(const std::shared_ptr<const SmbVideoAccount>& watch) const
+{
+  return watch && watch->revision == m_videoRevision;
+}
+
 void CPasswordManager::SaveAuthenticatedURL(const CURL &url, bool saveToProfile)
 {
   // don't store/save authenticated url if it doesn't contain username
@@ -114,8 +140,31 @@ void CPasswordManager::SaveAuthenticatedURL(const CURL &url, bool saveToProfile)
   }
 
   // save for both this path and more generally the server as a whole.
+  std::string server = GetServerLookup(path);
+  // Opening a file can save the same login again, including for a resolved
+  // address. A different share on this server affects the browser only if
+  // it was using the server-wide fallback.
+  if (const auto watch = m_videoAccount.lock(); IsCurrent(watch) && watch->share.starts_with(server))
+  {
+    auto old = m_temporaryCache.find(watch->share);
+    if (watch->share == path || old == m_temporaryCache.end())
+    {
+      if (old == m_temporaryCache.end())
+        old = m_temporaryCache.find(server);
+      if (old == m_temporaryCache.end())
+        ++m_videoRevision;
+      else
+      {
+        const CURL previous(old->second);
+        if (previous.GetDomain() != url.GetDomain() || previous.GetUserName() != url.GetUserName() ||
+            previous.GetPassWord() != url.GetPassWord())
+          ++m_videoRevision;
+      }
+    }
+  }
+
   m_temporaryCache[path] = authenticatedPath;
-  m_temporaryCache[GetServerLookup(path)] = authenticatedPath;
+  m_temporaryCache[std::move(server)] = authenticatedPath;
 }
 
 bool CPasswordManager::IsURLSupported(const CURL &url)
@@ -133,6 +182,7 @@ bool CPasswordManager::IsURLSupported(const CURL &url)
 
 void CPasswordManager::Clear()
 {
+  ++m_videoRevision;
   m_temporaryCache.clear();
   m_permanentCache.clear();
   m_loaded = false;
