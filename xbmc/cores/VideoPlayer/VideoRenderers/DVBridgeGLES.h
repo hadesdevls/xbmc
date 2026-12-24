@@ -148,6 +148,9 @@ public:
   //! dvbridge_render_set_step()). 0, the faithful picture, until it is set; Reset() keeps it
   void SetStepLevel(int level) { dvbridge_render_set_step(m_renderer, level); }
   int StepLevel() const { return dvbridge_render_step(m_renderer); }
+  //! Hades: the residual of an enhancement layer was drawn in the last picture prepared (see
+  //! dvbridge_render_residual_drawn())
+  bool ResidualDrawn() const { return m_renderer && dvbridge_render_residual_drawn(m_renderer); }
   //! Hades: the step-down levels that change anything in a frame prepared with, or without, the
   //! residual of an enhancement layer (see dvbridge_render_step_levels())
   unsigned int StepLevels(bool residual) const
