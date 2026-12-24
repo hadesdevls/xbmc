@@ -18,6 +18,7 @@
 #include "guilib/GUIControl.h"
 #include "guilib/GUIWindow.h"
 #include "guilib/GUIWindowManager.h"
+#include "guilib/WindowIDs.h"
 #include "input/actions/Action.h"
 #include "input/actions/ActionIDs.h"
 #include "input/cec/ICecInputProvider.h"
@@ -31,6 +32,7 @@
 #include "input/keymaps/keyboard/KeyIDs.h"
 #include "input/keymaps/remote/CustomControllerTranslator.h"
 #include "input/keymaps/touch/TouchTranslator.h"
+#include "input/mouse/MousePointerStays.h"
 #include "input/mouse/MouseTranslator.h"
 #include "input/mouse/interfaces/IMouseDriverHandler.h"
 #include "messaging/ApplicationMessenger.h"
@@ -43,9 +45,11 @@
 #include "utils/Geometry.h"
 #include "utils/Map.h"
 #include "utils/StringUtils.h"
+#include "utils/Variant.h"
 #include "utils/log.h"
 
 #include <algorithm>
+#include <atomic>
 #include <math.h>
 #include <mutex>
 
@@ -62,7 +66,23 @@ constexpr auto keyComposeactionEventMap = make_map<uint8_t, int>({
     {XBMC_KEYCOMPOSING_CANCELLED, ACTION_KEYBOARD_COMPOSING_KEY_CANCELLED},
     {XBMC_KEYCOMPOSING_FINISHED, ACTION_KEYBOARD_COMPOSING_KEY_FINISHED},
 });
+
+// Hades: whether a key leaves the mouse pointer on screen, as whatever drives the pointer asks with
+// Window(Home).Property(MousePointerStays) (MousePointerStays.h); kodi.log says it when it changes
+MOUSE::PointerStays PointerStaysAsked()
+{
+  const auto gui = CServiceBroker::GetGUI();
+  const CGUIWindow* home = gui ? gui->GetWindowManager().GetWindow(WINDOW_HOME) : nullptr;
+  const MOUSE::PointerStays stays =
+      home ? MOUSE::ParsePointerStays(home->GetProperty("MousePointerStays").asString())
+           : MOUSE::PointerStays::NO;
+  static std::atomic<MOUSE::PointerStays> told{MOUSE::PointerStays::NO};
+  if (told.exchange(stays) != stays)
+    CLog::Log(LOGINFO, "InputManager: Window(Home).Property(MousePointerStays) is {}",
+              MOUSE::PointerStaysText(stays));
+  return stays;
 }
+} // namespace
 
 CInputManager::CInputManager()
   : m_keymapEnvironment(new KEYMAP::CKeymapEnvironment),
@@ -136,7 +156,8 @@ bool CInputManager::ProcessMouse(int windowId)
   CAction mouseaction = m_buttonTranslator->GetAction(windowId, key);
 
   // Deactivate mouse if non-mouse action
-  if (!mouseaction.IsMouse())
+  // (Hades: unless the pointer is asked to stay, MousePointerStays.h)
+  if (!mouseaction.IsMouse() && !MOUSE::PointerStaysAt(PointerStaysAsked(), mouseaction.GetID()))
     m_Mouse.SetActive(false);
 
   // Consume ACTION_NOOP.
@@ -229,7 +250,9 @@ bool CInputManager::ProcessEventServer(int windowId, float frameTime)
           if (appPower->WakeUpScreenSaverAndDPMS())
             return true;
 
-          m_Mouse.SetActive(false);
+          // (Hades: unless the pointer is asked to stay, MousePointerStays.h)
+          if (!MOUSE::PointerStaysAt(PointerStaysAsked(), actionID))
+            m_Mouse.SetActive(false);
 
           CLog::Log(LOGDEBUG, "EventServer: key {} translated to action {}", wKeyID, actionName);
 
@@ -552,7 +575,10 @@ bool CInputManager::OnKey(const CKey& key)
 bool CInputManager::HandleKey(const CKey& key)
 {
   // Turn the mouse off, as we've just got a keypress from controller or remote
-  m_Mouse.SetActive(false);
+  // (Hades: unless the pointer is asked to stay, MousePointerStays.h; unasked, as before)
+  const MOUSE::PointerStays stays = PointerStaysAsked();
+  if (stays == MOUSE::PointerStays::NO)
+    m_Mouse.SetActive(false);
 
   // get the current active window
   int iWin = CServiceBroker::GetGUI()->GetWindowManager().GetActiveWindowOrDialog();
@@ -560,6 +586,10 @@ bool CInputManager::HandleKey(const CKey& key)
   // this will be checked for certain keycodes that need
   // special handling if the screensaver is active
   CAction action = m_buttonTranslator->GetAction(iWin, key);
+
+  // (Hades: asked to stay at every key but the ones that move the focus: those hide it)
+  if (stays != MOUSE::PointerStays::NO && !MOUSE::PointerStaysAt(stays, action.GetID()))
+    m_Mouse.SetActive(false);
 
   // a key has been pressed.
   // reset Idle Timer
