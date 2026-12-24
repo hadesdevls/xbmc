@@ -335,6 +335,8 @@ void CDVDAudioCodecFFmpeg::GetData(DVDAudioFrame &frame)
   if (frame.hasDownmix)
   {
     frame.centerMixLevel = m_downmixInfo.center_mix_level;
+    // Hades: and the surround one (the Lo/Ro levels: the engine's downmix is Lo/Ro)
+    frame.surroundMixLevel = m_downmixInfo.surround_mix_level;
   }
 }
 

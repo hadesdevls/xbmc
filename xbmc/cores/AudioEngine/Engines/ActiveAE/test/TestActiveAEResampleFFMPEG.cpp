@@ -8,6 +8,7 @@
 
 #include "cores/AudioEngine/Engines/ActiveAE/ActiveAEResampleFFMPEG.h"
 
+#include <cmath>
 #include <cstdint>
 #include <vector>
 
@@ -36,8 +37,8 @@ SampleConfig StereoFloat(int sampleRate)
 int Resample(const std::vector<int>& chunks, double ratio)
 {
   CActiveAEResampleFFMPEG resampler;
-  if (!resampler.Init(StereoFloat(48000), StereoFloat(384000), false, false, 1.0, nullptr,
-                      AE_QUALITY_MID, true, 1.0f))
+  if (!resampler.Init(StereoFloat(48000), StereoFloat(384000), false, false, 1.0, M_SQRT1_2,
+                      nullptr, AE_QUALITY_MID, true, 1.0f))
     return -1;
 
   std::vector<float> src(2 * 6400, 0.0f);
