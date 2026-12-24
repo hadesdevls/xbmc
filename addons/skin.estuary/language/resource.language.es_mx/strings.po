@@ -3863,6 +3863,10 @@ msgctxt "#32736"
 msgid "See the System page."
 msgstr "Mira la página Sistema."
 
+msgctxt "#32756"
+msgid "Adjust display refresh rate is on, but the display has no mode at the rate of this video (or the whitelist of the display settings leaves it out)."
+msgstr "«Ajustar la frecuencia de actualización de pantalla» está activado, pero la pantalla no tiene un modo a la frecuencia de este video (o la lista blanca de la configuración de pantalla lo deja fuera)."
+
 #: addons/skin.estuary/xml/DialogPlayerProcessInfo.xml
 #. Hades, after a number: 2 more notes
 msgctxt "#32737"

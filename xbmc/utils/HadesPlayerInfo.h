@@ -85,6 +85,9 @@ struct SummaryInput
   bool felGap = false; //!< the enhancement layer is catching up after a seek
   //! the display rate against the video's (FitRate(): exact, multiple, near, mismatch), or empty
   std::string rateFit;
+  //! "Adjust display refresh rate" is on (videoplayer.adjustrefreshrate): a rate that does not fit is
+  //! then no setting to turn on, but a display without a mode at the video's rate that Kodi may use
+  bool rateFollows = false;
   std::string audioWhy; //!< hades.audio.why: why the sound is decoded where it could be passed
 };
 
@@ -95,8 +98,8 @@ struct Note
   std::string code; //!< dv_not_native, hdr_to_sdr, hdr_not_sent, frames_failed, step_down,
                     //!< fel_resync, rate_mismatch, audio_decoded, unknown_output, hdr_as_sdr
   std::string arg; //!< the reason, or the number, that the sentence has in it
-  //! what to do about it: tv, mode, choice, rate, hdr, sync, system, converteron, convertertry,
-  //! port, hdrassdr (Hades: the setting "Play HDR videos as SDR"); or empty
+  //! what to do about it: tv, mode, choice, rate, ratemode, hdr, sync, system, converteron,
+  //! convertertry, port, hdrassdr (Hades: the setting "Play HDR videos as SDR"); or empty
   std::string todo;
 };
 
@@ -256,8 +259,9 @@ inline std::vector<Note> Notes(const SummaryInput& in)
     warn.push_back({Severity::WARN, "frames_failed", std::to_string(in.failed), "system"});
   if (in.stepLevel > 0)
     warn.push_back({Severity::WARN, "step_down", std::to_string(in.stepLevel), "system"});
+  // (with the rate following the video already, what is missing is the mode: ratemode)
   if (in.rateFit == "mismatch")
-    warn.push_back({Severity::WARN, "rate_mismatch", "", "rate"});
+    warn.push_back({Severity::WARN, "rate_mismatch", "", in.rateFollows ? "ratemode" : "rate"});
   if (in.felGap)
     note.push_back({Severity::NOTE, "fel_resync", "", ""});
   // Hades: an HDR video sent as SDR by the user's choice: not a fault, said with where it is chosen
