@@ -107,7 +107,7 @@
 				<font>font10</font>
 				<textcolor>button_focus</textcolor>
 				<autoscroll time="3000" delay="5000" repeat="5000">true</autoscroll>
-				<visible>!Control.IsVisible(100)</visible>
+				<visible>!Window.IsActive(peripheralsettings)</visible>
 			</control>
 			<control type="gamecontroller" id="100">
 				<top>550</top>
