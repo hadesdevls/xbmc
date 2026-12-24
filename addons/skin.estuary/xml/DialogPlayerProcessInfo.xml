@@ -15,8 +15,9 @@
 	<onunload>ClearProperty(hades.info.open,Home)</onunload>
 	<onunload>ClearProperty(HadesPanelTerm,Home)</onunload>
 	<controls>
-		<!-- Hades: the player information, key O (design B, the path of the signal). One opaque panel (the picture
-		     behind it may be bright HDR, and text on a translucent panel would be washed out) in one frame for every
+		<!-- Hades: the player information, key O (design B, the path of the signal). One panel, as opaque as
+		     that of the video analyser (the picture behind it may be bright HDR, and text on a more translucent panel
+		     would be washed out), in one frame for every
 		     page, as high as the longest page can be, so that nothing moves when the page changes: a heading with
 		     what is going on and the tabs; the page; and at its foot, on every page and in the same place, the bar of
 		     the machine and the output of this video. It keeps clear of what Estuary shows with it: the title and the
@@ -36,7 +37,7 @@
 				<top>0</top>
 				<width>1824</width>
 				<height>836</height>
-				<texture border="37" colordiffuse="FF15171C">special://xbmc/system/hades/shapes/r37.png</texture>
+				<texture border="37" colordiffuse="F2111217">special://xbmc/system/hades/shapes/r37.png</texture>
 			</control>
 			<!-- the heading: a symbol and the sentence (the symbol says it as well as the colour does) -->
 			<control type="group">
@@ -527,8 +528,8 @@
 						<param name="namewidth" value="110"/>
 						<param name="valuewidth" value="450"/>
 						<param name="rowheight" value="44"/>
-						<param name="valuetop" value="2.5"/>
-						<param name="ruletop" value="1.5"/>
+						<param name="valuetop" value="3.5"/>
+						<param name="ruletop" value="2.5"/>
 						<param name="valuemax" value="111"/>
 					</include>
 					<include content="HadesPanelRow">
@@ -552,8 +553,8 @@
 						<param name="namewidth" value="215"/>
 						<param name="valuewidth" value="345"/>
 						<param name="rowheight" value="44"/>
-						<param name="valuetop" value="2.5"/>
-						<param name="ruletop" value="1.5"/>
+						<param name="valuetop" value="3.5"/>
+						<param name="ruletop" value="2.5"/>
 						<param name="valuemax" value="111"/>
 					</include>
 					<include content="HadesPanelRow">
@@ -605,8 +606,8 @@
 						<param name="namewidth" value="145"/>
 						<param name="valuewidth" value="415"/>
 						<param name="rowheight" value="44"/>
-						<param name="valuetop" value="2.5"/>
-						<param name="ruletop" value="1.5"/>
+						<param name="valuetop" value="3.5"/>
+						<param name="ruletop" value="2.5"/>
 						<param name="valuemax" value="76"/>
 					</include>
 					<include content="HadesPanelRow">
@@ -629,8 +630,8 @@
 						<param name="valuewidth" value="390"/>
 						<param name="width" value="560"/>
 						<param name="rowheight" value="44"/>
-						<param name="valuetop" value="2.5"/>
-						<param name="ruletop" value="1.5"/>
+						<param name="valuetop" value="3.5"/>
+						<param name="ruletop" value="2.5"/>
 						<param name="valuemax" value="111"/>
 					</include>
 				</control>
@@ -662,8 +663,8 @@
 						<param name="namewidth" value="110"/>
 						<param name="valuewidth" value="450"/>
 						<param name="rowheight" value="34"/>
-						<param name="valuetop" value="-3"/>
-						<param name="ruletop" value="-4"/>
+						<param name="valuetop" value="-1.5"/>
+						<param name="ruletop" value="-2.5"/>
 						<param name="valuemax" value="78"/>
 					</include>
 					<include content="HadesPanelRow">
@@ -734,8 +735,8 @@
 						<param name="namewidth" value="95"/>
 						<param name="valuewidth" value="465"/>
 						<param name="rowheight" value="34"/>
-						<param name="valuetop" value="-2.5"/>
-						<param name="ruletop" value="-3.5"/>
+						<param name="valuetop" value="-1.5"/>
+						<param name="ruletop" value="-2.5"/>
 						<param name="valuemax" value="111"/>
 					</include>
 					<include content="HadesPanelRowFlash">
@@ -760,8 +761,8 @@
 						<param name="namewidth" value="155"/>
 						<param name="valuewidth" value="405"/>
 						<param name="rowheight" value="34"/>
-						<param name="valuetop" value="-2.5"/>
-						<param name="ruletop" value="-3.5"/>
+						<param name="valuetop" value="-1.5"/>
+						<param name="ruletop" value="-2.5"/>
 						<param name="valuemax" value="76"/>
 					</include>
 					<include content="HadesPanelRow">
@@ -863,8 +864,8 @@
 						<param name="namewidth" value="50"/>
 						<param name="valuewidth" value="510"/>
 						<param name="rowheight" value="34"/>
-						<param name="valuetop" value="-2.5"/>
-						<param name="ruletop" value="-3.5"/>
+						<param name="valuetop" value="-1.5"/>
+						<param name="ruletop" value="-2.5"/>
 						<param name="valuemax" value="76"/>
 					</include>
 					<include content="HadesPanelRow">
@@ -926,8 +927,8 @@
 						<param name="namewidth" value="195"/>
 						<param name="width" value="560"/>
 						<param name="rowheight" value="34"/>
-						<param name="valuetop" value="-2.5"/>
-						<param name="ruletop" value="-3.5"/>
+						<param name="valuetop" value="-1.5"/>
+						<param name="ruletop" value="-2.5"/>
 						<param name="valuemax" value="76"/>
 					</include>
 					<include content="HadesPanelRowWide">
@@ -939,8 +940,8 @@
 						<param name="namewidth" value="270"/>
 						<param name="valuewidth" value="290"/>
 						<param name="rowheight" value="34"/>
-						<param name="valuetop" value="-2.5"/>
-						<param name="ruletop" value="-3.5"/>
+						<param name="valuetop" value="-1.5"/>
+						<param name="ruletop" value="-2.5"/>
 						<param name="valuemax" value="76"/>
 					</include>
 					<!-- Hades: what else the picture is given besides being drawn as it is, or why not where it was asked for (VideoRenderers/PictureExtras.h, read by the window system): each only for the videos that it is for -->
@@ -983,8 +984,8 @@
 						<param name="namewidth" value="220"/>
 						<param name="valuewidth" value="340"/>
 						<param name="rowheight" value="34"/>
-						<param name="valuetop" value="-2.5"/>
-						<param name="ruletop" value="-3.5"/>
+						<param name="valuetop" value="-1.5"/>
+						<param name="ruletop" value="-2.5"/>
 						<param name="valuemax" value="111"/>
 					</include>
 				</control>
@@ -1041,8 +1042,8 @@
 						<param name="namewidth" value="85"/>
 						<param name="valuewidth" value="475"/>
 						<param name="rowheight" value="34"/>
-						<param name="valuetop" value="-2.5"/>
-						<param name="ruletop" value="-3.5"/>
+						<param name="valuetop" value="-1.5"/>
+						<param name="ruletop" value="-2.5"/>
 						<param name="valuemax" value="41"/>
 					</include>
 					<!-- Hades (3.0): the rest of what corrects the display, set by hand (windowing/gbm/PictureByHand.h): what of it is in use, or why nothing of it is (with a 3D LUT, its row says it) -->
@@ -1055,8 +1056,8 @@
 						<param name="namewidth" value="95"/>
 						<param name="valuewidth" value="465"/>
 						<param name="rowheight" value="34"/>
-						<param name="valuetop" value="-2.5"/>
-						<param name="ruletop" value="-3.5"/>
+						<param name="valuetop" value="-1.5"/>
+						<param name="ruletop" value="-2.5"/>
 						<param name="valuemax" value="41"/>
 					</include>
 					<!-- Hades: the bands of an 8-bit SDR video, smoothed or why not (VideoRenderers/PictureExtras.h, read by the window system) -->
@@ -1176,8 +1177,8 @@
 						<param name="namewidth" value="215"/>
 						<param name="valuewidth" value="345"/>
 						<param name="rowheight" value="34"/>
-						<param name="valuetop" value="-2.5"/>
-						<param name="ruletop" value="-3.5"/>
+						<param name="valuetop" value="-1.5"/>
+						<param name="ruletop" value="-2.5"/>
 						<param name="valuemax" value="111"/>
 					</include>
 					<include content="HadesPanelNote">
@@ -1230,8 +1231,8 @@
 						<param name="namewidth" value="110"/>
 						<param name="valuewidth" value="450"/>
 						<param name="rowheight" value="34"/>
-						<param name="valuetop" value="-2.5"/>
-						<param name="ruletop" value="-3.5"/>
+						<param name="valuetop" value="-1.5"/>
+						<param name="ruletop" value="-2.5"/>
 						<param name="valuemax" value="111"/>
 					</include>
 					<include content="HadesPanelRow">
@@ -1284,8 +1285,8 @@
 						<param name="namewidth" value="280"/>
 						<param name="valuewidth" value="280"/>
 						<param name="rowheight" value="34"/>
-						<param name="valuetop" value="-3"/>
-						<param name="ruletop" value="-4"/>
+						<param name="valuetop" value="-1.5"/>
+						<param name="ruletop" value="-2.5"/>
 						<param name="valuemax" value="78"/>
 					</include>
 					<include content="HadesPanelRow">
@@ -1307,8 +1308,8 @@
 						<param name="namewidth" value="130"/>
 						<param name="valuewidth" value="430"/>
 						<param name="rowheight" value="34"/>
-						<param name="valuetop" value="-2.5"/>
-						<param name="ruletop" value="-3.5"/>
+						<param name="valuetop" value="-1.5"/>
+						<param name="ruletop" value="-2.5"/>
 						<param name="valuemax" value="76"/>
 					</include>
 					<include content="HadesPanelRowWide">
@@ -1320,8 +1321,8 @@
 						<param name="valuewidth" value="475"/>
 						<param name="width" value="560"/>
 						<param name="rowheight" value="34"/>
-						<param name="valuetop" value="-2.5"/>
-						<param name="ruletop" value="-3.5"/>
+						<param name="valuetop" value="-1.5"/>
+						<param name="ruletop" value="-2.5"/>
 						<param name="valuemax" value="76"/>
 					</include>
 					<include content="HadesPanelRow">
@@ -1344,8 +1345,8 @@
 						<param name="namewidth" value="240"/>
 						<param name="valuewidth" value="320"/>
 						<param name="rowheight" value="34"/>
-						<param name="valuetop" value="-2.5"/>
-						<param name="ruletop" value="-3.5"/>
+						<param name="valuetop" value="-1.5"/>
+						<param name="ruletop" value="-2.5"/>
 						<param name="valuemax" value="76"/>
 					</include>
 				</control>
@@ -1356,34 +1357,44 @@
 						<left>632</left>
 						<top>176</top>
 						<width>560</width>
-						<height>104</height>
+						<height>120</height>
 						<texture border="28" colordiffuse="FF212328">special://xbmc/system/hades/shapes/r28.png</texture>
 					</control>
 					<control type="label">
 						<left>656</left>
-						<top>186</top>
-						<width>520</width>
-						<height>36</height>
+						<top>182</top>
+						<width>512</width>
+						<height>34</height>
 						<aligny>center</aligny>
 						<font>HadesPanelHead</font>
-						<textcolor>FFA3A8B2</textcolor>
+						<textcolor>FFFFDEB3</textcolor>
 						<label>$LOCALIZE[67401]</label>
 					</control>
-					<control type="label">
-						<left>656</left>
-						<top>220</top>
-						<width>520</width>
-						<height>50</height>
-						<aligny>center</aligny>
-						<font>HadesHeading</font>
-						<textcolor>FFF7F6F2</textcolor>
-						<label>$INFO[Window(Home).Property(hades.dv.l1),, nits]</label>
+					<control type="group">
 						<visible>!String.IsEmpty(Window(Home).Property(hades.dv.l1))</visible>
+						<include content="HadesPanelFigure">
+							<param name="left" value="656"/><param name="top" value="216"/>
+							<param name="name" value="$LOCALIZE[67212]"/>
+							<param name="value" value="$INFO[Window(Home).Property(hades.dv.l1peak)]"/>
+							<param name="unit" value="nits"/>
+						</include>
+						<include content="HadesPanelFigure">
+							<param name="left" value="832"/><param name="top" value="216"/>
+							<param name="name" value="$LOCALIZE[67213]"/>
+							<param name="value" value="$INFO[Window(Home).Property(hades.dv.l1average)]"/>
+							<param name="unit" value="nits"/>
+						</include>
+						<include content="HadesPanelFigure">
+							<param name="left" value="1008"/><param name="top" value="216"/>
+							<param name="name" value="$LOCALIZE[66785]"/>
+							<param name="value" value="$INFO[Window(Home).Property(hades.dv.l1black)]"/>
+							<param name="unit" value="nits"/>
+						</include>
 					</control>
 					<control type="label">
 						<left>656</left>
-						<top>220</top>
-						<width>520</width>
+						<top>228</top>
+						<width>512</width>
 						<height>50</height>
 						<aligny>center</aligny>
 						<font>HadesHeading</font>
@@ -1395,34 +1406,38 @@
 						<left>1220</left>
 						<top>176</top>
 						<width>560</width>
-						<height>104</height>
+						<height>120</height>
 						<texture border="28" colordiffuse="FF212328">special://xbmc/system/hades/shapes/r28.png</texture>
 					</control>
 					<control type="label">
 						<left>1244</left>
-						<top>186</top>
-						<width>520</width>
-						<height>36</height>
+						<top>182</top>
+						<width>512</width>
+						<height>34</height>
 						<aligny>center</aligny>
 						<font>HadesPanelHead</font>
-						<textcolor>FFA3A8B2</textcolor>
+						<textcolor>FFFFDEB3</textcolor>
 						<label>$ADDON[skin.estuary 51836]</label>
 					</control>
-					<control type="label">
-						<left>1244</left>
-						<top>220</top>
-						<width>520</width>
-						<height>50</height>
-						<aligny>center</aligny>
-						<font>HadesHeading</font>
-						<textcolor>FFF7F6F2</textcolor>
-						<label>$INFO[Window(Home).Property(hades.dv.source),, nits]</label>
+					<control type="group">
 						<visible>!String.IsEmpty(Window(Home).Property(hades.dv.source))</visible>
+						<include content="HadesPanelFigure">
+							<param name="left" value="1244"/><param name="top" value="216"/>
+							<param name="name" value="$LOCALIZE[67212]"/>
+							<param name="value" value="$INFO[Window(Home).Property(hades.dv.sourcepeak)]"/>
+							<param name="unit" value="nits"/>
+						</include>
+						<include content="HadesPanelFigure">
+							<param name="left" value="1420"/><param name="top" value="216"/>
+							<param name="name" value="$LOCALIZE[66785]"/>
+							<param name="value" value="$INFO[Window(Home).Property(hades.dv.sourceblack)]"/>
+							<param name="unit" value="nits"/>
+						</include>
 					</control>
 					<control type="label">
 						<left>1244</left>
-						<top>220</top>
-						<width>520</width>
+						<top>228</top>
+						<width>512</width>
 						<height>50</height>
 						<aligny>center</aligny>
 						<font>HadesHeading</font>
@@ -1430,18 +1445,26 @@
 						<label>$ADDON[skin.estuary 51853]</label>
 						<visible>String.IsEmpty(Window(Home).Property(hades.dv.source))</visible>
 					</control>
-					<!-- the brightness of the film, the brightest point (line) and the average light (filled) of each moment on the PQ scale, with dotted
-					     lines at 100, 1000 and 4000 nits: of the whole film where it is on a disk of this device, of what has been played
-					     where it comes from a network (DVDDemuxers/DoviL1Graph.h). Under it, the place in the film -->
+					<!-- the light of the film, as the video analyser draws it: the brightest point (grey) and the average light (warm) of each
+					     moment on the PQ scale, with lines at 100, 1000 and 4000 nits: of the whole film where it is on a disk of this
+					     device, of what has been played where it comes from a network (DVDDemuxers/DoviL1Graph.h); and on it, the
+					     place in the film (the slider only shows it: it is never enabled) -->
 					<control type="group">
 						<left>632</left>
-						<top>292</top>
+						<top>308</top>
 						<visible>!String.IsEmpty(Window(Home).Property(hades.l1graph))</visible>
-						<control type="label">
+						<control type="image">
 							<left>0</left>
 							<top>0</top>
-							<width>1072</width>
-							<height>34</height>
+							<width>1148</width>
+							<height>228</height>
+							<texture border="28" colordiffuse="FF212328">special://xbmc/system/hades/shapes/r28.png</texture>
+						</control>
+						<control type="label">
+							<left>24</left>
+							<top>4</top>
+							<width>1100</width>
+							<height>36</height>
 							<aligny>center</aligny>
 							<font>HadesPanelHead</font>
 							<textcolor>FFFFDEB3</textcolor>
@@ -1449,10 +1472,10 @@
 							<visible>!String.IsEmpty(Window(Home).Property(hades.l1graph.progress)) + !String.IsEqual(Window(Home).Property(hades.l1graph.progress),100)</visible>
 						</control>
 						<control type="label">
-							<left>0</left>
-							<top>0</top>
-							<width>1072</width>
-							<height>34</height>
+							<left>24</left>
+							<top>4</top>
+							<width>1100</width>
+							<height>36</height>
 							<aligny>center</aligny>
 							<font>HadesPanelHead</font>
 							<textcolor>FFFFDEB3</textcolor>
@@ -1460,72 +1483,100 @@
 							<visible>String.IsEqual(Window(Home).Property(hades.l1graph.progress),100)</visible>
 						</control>
 						<control type="label">
-							<left>0</left>
-							<top>0</top>
-							<width>1072</width>
-							<height>34</height>
+							<left>24</left>
+							<top>4</top>
+							<width>1100</width>
+							<height>36</height>
 							<aligny>center</aligny>
 							<font>HadesPanelHead</font>
 							<textcolor>FFFFDEB3</textcolor>
 							<label>$ADDON[skin.estuary 55722]$LOCALIZE[67408]</label>
 							<visible>String.IsEmpty(Window(Home).Property(hades.l1graph.progress))</visible>
 						</control>
-						<control type="label">
-							<left>0</left>
-							<top>214</top>
-							<width>1148</width>
-							<height>36</height>
-							<aligny>center</aligny>
-							<font>HadesPanel</font>
-							<textcolor>FFC6C9D0</textcolor>
-							<label>$ADDON[skin.estuary 55724]$INFO[Window(Home).Property(hades.l1graph.peak), , nits]    $ADDON[skin.estuary 55725]$INFO[Window(Home).Property(hades.l1graph.mean), , nits]</label>
-						</control>
 						<control type="image">
-							<left>0</left>
-							<top>38</top>
-							<width>1072</width>
-							<height>164</height>
+							<left>24</left>
+							<top>40</top>
+							<width>1024</width>
+							<height>132</height>
 							<aspectratio>stretch</aspectratio>
 							<texture background="true">$INFO[Window(Home).Property(hades.l1graph)]</texture>
 						</control>
+						<control type="slider">
+							<left>18</left>
+							<top>34</top>
+							<width>1036</width>
+							<height>138</height>
+							<enable>false</enable>
+							<texturesliderbar colordiffuse="00FFFFFF">special://xbmc/system/hades/shapes/place.png</texturesliderbar>
+							<texturesliderbardisabled colordiffuse="00FFFFFF">special://xbmc/system/hades/shapes/place.png</texturesliderbardisabled>
+							<textureslidernib colordiffuse="FFFFDEB3">special://xbmc/system/hades/shapes/place.png</textureslidernib>
+							<textureslidernibfocus colordiffuse="FFFFDEB3">special://xbmc/system/hades/shapes/place.png</textureslidernibfocus>
+							<textureslidernibdisabled colordiffuse="FFFFDEB3">special://xbmc/system/hades/shapes/place.png</textureslidernibdisabled>
+							<info>Player.Progress</info>
+						</control>
 						<control type="label">
-							<left>1080</left>
-							<top>40</top>
+							<left>1056</left>
+							<top>41</top>
 							<width>68</width>
-							<height>28</height>
+							<height>24</height>
 							<aligny>center</aligny>
-							<font>HadesPanelSmall</font>
+							<font>HadesScopeTick</font>
 							<textcolor>FFA3A8B2</textcolor>
 							<label>$NUMBER[4000]</label>
 						</control>
 						<control type="label">
-							<left>1080</left>
-							<top>64</top>
+							<left>1056</left>
+							<top>61</top>
 							<width>68</width>
-							<height>28</height>
+							<height>24</height>
 							<aligny>center</aligny>
-							<font>HadesPanelSmall</font>
+							<font>HadesScopeTick</font>
 							<textcolor>FFA3A8B2</textcolor>
 							<label>$NUMBER[1000]</label>
 						</control>
 						<control type="label">
-							<left>1080</left>
-							<top>104</top>
+							<left>1056</left>
+							<top>93</top>
 							<width>68</width>
-							<height>28</height>
+							<height>24</height>
 							<aligny>center</aligny>
-							<font>HadesPanelSmall</font>
+							<font>HadesScopeTick</font>
 							<textcolor>FFA3A8B2</textcolor>
 							<label>$NUMBER[100]</label>
 						</control>
-						<control type="progress">
-							<left>0</left>
-							<top>206</top>
-							<width>1072</width>
-							<height>4</height>
-							<texturebg colordiffuse="20FFFFFF">colors/white.png</texturebg>
-							<midtexture colordiffuse="FFFFDEB3">colors/white.png</midtexture>
-							<info>Player.Progress</info>
+						<control type="image">
+							<left>24</left>
+							<top>191</top>
+							<width>14</width>
+							<height>14</height>
+							<texture colordiffuse="FF8E99AD">special://xbmc/system/hades/shapes/whole.png</texture>
+						</control>
+						<control type="label">
+							<left>50</left>
+							<top>180</top>
+							<width>520</width>
+							<height>36</height>
+							<aligny>center</aligny>
+							<font>HadesPanel</font>
+							<textcolor>FFA3A8B2</textcolor>
+							<label>$ADDON[skin.estuary 55724]$INFO[Window(Home).Property(hades.l1graph.peak),  [COLOR FFF7F6F2], nits[/COLOR]]</label>
+						</control>
+						<control type="image">
+							<left>574</left>
+							<top>191</top>
+							<width>14</width>
+							<height>14</height>
+							<texture colordiffuse="FFFFDEB3">special://xbmc/system/hades/shapes/whole.png</texture>
+						</control>
+						<control type="label">
+							<left>600</left>
+							<top>180</top>
+							<width>520</width>
+							<height>36</height>
+							<aligny>center</aligny>
+							<font>HadesPanel</font>
+							<textcolor>FFA3A8B2</textcolor>
+							<label>$ADDON[skin.estuary 55725]$INFO[Window(Home).Property(hades.l1graph.mean),  [COLOR FFF7F6F2], nits[/COLOR]]</label>
 						</control>
 					</control>
 					<!-- the levels that the stream carries: in the file, used by Hades, sent to the TV. A column per level; a full dot where the level
@@ -2343,8 +2394,8 @@
 						<param name="namewidth" value="255"/>
 						<param name="valuewidth" value="305"/>
 						<param name="rowheight" value="34"/>
-						<param name="valuetop" value="-2.5"/>
-						<param name="ruletop" value="-3.5"/>
+						<param name="valuetop" value="-1.5"/>
+						<param name="ruletop" value="-2.5"/>
 						<param name="valuemax" value="76"/>
 					</include>
 					<include content="HadesPanelRowText">
@@ -2357,8 +2408,8 @@
 						<param name="namewidth" value="305"/>
 						<param name="valuewidth" value="255"/>
 						<param name="rowheight" value="34"/>
-						<param name="valuetop" value="-2.5"/>
-						<param name="ruletop" value="-3.5"/>
+						<param name="valuetop" value="-1.5"/>
+						<param name="ruletop" value="-2.5"/>
 						<param name="valuemax" value="76"/>
 					</include>
 					<include content="HadesPanelRow">
@@ -2382,8 +2433,8 @@
 						<param name="namewidth" value="190"/>
 						<param name="valuewidth" value="370"/>
 						<param name="rowheight" value="34"/>
-						<param name="valuetop" value="-2.5"/>
-						<param name="ruletop" value="-3.5"/>
+						<param name="valuetop" value="-1.5"/>
+						<param name="ruletop" value="-2.5"/>
 						<param name="valuemax" value="111"/>
 					</include>
 					<include content="HadesPanelRow">
@@ -2419,8 +2470,8 @@
 						<param name="valuewidth" value="510"/>
 						<param name="width" value="560"/>
 						<param name="rowheight" value="34"/>
-						<param name="valuetop" value="-2.5"/>
-						<param name="ruletop" value="-3.5"/>
+						<param name="valuetop" value="-1.5"/>
+						<param name="ruletop" value="-2.5"/>
 						<param name="valuemax" value="76"/>
 					</include>
 					<include content="HadesPanelRowWide">
@@ -2433,8 +2484,8 @@
 						<param name="valuewidth" value="510"/>
 						<param name="width" value="560"/>
 						<param name="rowheight" value="34"/>
-						<param name="valuetop" value="-2.5"/>
-						<param name="ruletop" value="-3.5"/>
+						<param name="valuetop" value="-1.5"/>
+						<param name="ruletop" value="-2.5"/>
 						<param name="valuemax" value="76"/>
 					</include>
 					<include content="HadesPanelRowWide">
@@ -2447,8 +2498,8 @@
 						<param name="valuewidth" value="510"/>
 						<param name="width" value="560"/>
 						<param name="rowheight" value="34"/>
-						<param name="valuetop" value="-2.5"/>
-						<param name="ruletop" value="-3.5"/>
+						<param name="valuetop" value="-1.5"/>
+						<param name="ruletop" value="-2.5"/>
 						<param name="valuemax" value="76"/>
 					</include>
 					<include content="HadesPanelRowWide">
@@ -2461,8 +2512,8 @@
 						<param name="valuewidth" value="510"/>
 						<param name="width" value="560"/>
 						<param name="rowheight" value="34"/>
-						<param name="valuetop" value="-2.5"/>
-						<param name="ruletop" value="-3.5"/>
+						<param name="valuetop" value="-1.5"/>
+						<param name="ruletop" value="-2.5"/>
 						<param name="valuemax" value="76"/>
 					</include>
 					<include content="HadesPanelRowWide">
@@ -2475,8 +2526,8 @@
 						<param name="valuewidth" value="510"/>
 						<param name="width" value="560"/>
 						<param name="rowheight" value="34"/>
-						<param name="valuetop" value="-2.5"/>
-						<param name="ruletop" value="-3.5"/>
+						<param name="valuetop" value="-1.5"/>
+						<param name="ruletop" value="-2.5"/>
 						<param name="valuemax" value="76"/>
 					</include>
 					<include content="HadesPanelRowWide">
@@ -2489,8 +2540,8 @@
 						<param name="valuewidth" value="510"/>
 						<param name="width" value="560"/>
 						<param name="rowheight" value="34"/>
-						<param name="valuetop" value="-2.5"/>
-						<param name="ruletop" value="-3.5"/>
+						<param name="valuetop" value="-1.5"/>
+						<param name="ruletop" value="-2.5"/>
 						<param name="valuemax" value="76"/>
 					</include>
 				</control>
@@ -2638,8 +2689,8 @@
 						<param name="namewidth" value="153"/>
 						<param name="valuewidth" value="407"/>
 						<param name="rowheight" value="32"/>
-						<param name="valuetop" value="-3.5"/>
-						<param name="ruletop" value="-4.5"/>
+						<param name="valuetop" value="-2.5"/>
+						<param name="ruletop" value="-3.5"/>
 						<param name="valuemax" value="218"/>
 					</include>
 				</control>
@@ -2677,8 +2728,8 @@
 						<param name="namewidth" value="170"/>
 						<param name="valuewidth" value="390"/>
 						<param name="rowheight" value="32"/>
-						<param name="valuetop" value="-3.5"/>
-						<param name="ruletop" value="-4.5"/>
+						<param name="valuetop" value="-2.5"/>
+						<param name="ruletop" value="-3.5"/>
 						<param name="valuemax" value="147"/>
 					</include>
 					<include content="HadesPanelRowWide">
@@ -2691,8 +2742,8 @@
 						<param name="namewidth" value="285"/>
 						<param name="valuewidth" value="275"/>
 						<param name="rowheight" value="32"/>
-						<param name="valuetop" value="-3.5"/>
-						<param name="ruletop" value="-4.5"/>
+						<param name="valuetop" value="-2.5"/>
+						<param name="ruletop" value="-3.5"/>
 						<param name="valuemax" value="76"/>
 					</include>
 					<include content="HadesPanelRow">
@@ -2713,8 +2764,8 @@
 						<param name="namewidth" value="330"/>
 						<param name="valuewidth" value="230"/>
 						<param name="rowheight" value="32"/>
-						<param name="valuetop" value="-3.5"/>
-						<param name="ruletop" value="-4.5"/>
+						<param name="valuetop" value="-2.5"/>
+						<param name="ruletop" value="-3.5"/>
 						<param name="valuemax" value="76"/>
 					</include>
 					<include content="HadesPanelRowWide">
@@ -2726,8 +2777,8 @@
 						<param name="namewidth" value="170"/>
 						<param name="valuewidth" value="390"/>
 						<param name="rowheight" value="32"/>
-						<param name="valuetop" value="-3.5"/>
-						<param name="ruletop" value="-4.5"/>
+						<param name="valuetop" value="-2.5"/>
+						<param name="ruletop" value="-3.5"/>
 						<param name="valuemax" value="76"/>
 					</include>
 					<include content="HadesPanelRow">
@@ -2753,8 +2804,8 @@
 						<param name="namewidth" value="285"/>
 						<param name="valuewidth" value="275"/>
 						<param name="rowheight" value="32"/>
-						<param name="valuetop" value="-3.5"/>
-						<param name="ruletop" value="-4.5"/>
+						<param name="valuetop" value="-2.5"/>
+						<param name="ruletop" value="-3.5"/>
 						<param name="valuemax" value="111"/>
 					</include>
 					<!-- what the settings of the user change in the sound of this film (settings/SoundChanges.h) -->
@@ -2766,8 +2817,8 @@
 						<param name="valuewidth" value="390"/>
 						<param name="width" value="560"/>
 						<param name="rowheight" value="32"/>
-						<param name="valuetop" value="-3.5"/>
-						<param name="ruletop" value="-4.5"/>
+						<param name="valuetop" value="-2.5"/>
+						<param name="ruletop" value="-3.5"/>
 						<param name="valuemax" value="111"/>
 					</include>
 				</control>
@@ -3162,8 +3213,8 @@
 						<param name="namewidth" value="305"/>
 						<param name="valuewidth" value="255"/>
 						<param name="rowheight" value="34"/>
-						<param name="valuetop" value="-2.5"/>
-						<param name="ruletop" value="-3.5"/>
+						<param name="valuetop" value="-1.5"/>
+						<param name="ruletop" value="-2.5"/>
 						<param name="valuemax" value="76"/>
 					</include>
 					<include content="HadesPanelRow">
@@ -3194,8 +3245,8 @@
 						<param name="namewidth" value="261"/>
 						<param name="valuewidth" value="299"/>
 						<param name="rowheight" value="34"/>
-						<param name="valuetop" value="-2.5"/>
-						<param name="ruletop" value="-3.5"/>
+						<param name="valuetop" value="-1.5"/>
+						<param name="ruletop" value="-2.5"/>
 						<param name="valuemax" value="147"/>
 					</include>
 					<include content="HadesPanelRowWide">
@@ -3207,8 +3258,8 @@
 						<param name="namewidth" value="264"/>
 						<param name="valuewidth" value="296"/>
 						<param name="rowheight" value="34"/>
-						<param name="valuetop" value="-2.5"/>
-						<param name="ruletop" value="-3.5"/>
+						<param name="valuetop" value="-1.5"/>
+						<param name="ruletop" value="-2.5"/>
 						<param name="valuemax" value="76"/>
 					</include>
 					<include content="HadesPanelRowWide">
@@ -3219,8 +3270,8 @@
 						<param name="namewidth" value="320"/>
 						<param name="valuewidth" value="240"/>
 						<param name="rowheight" value="34"/>
-						<param name="valuetop" value="-3"/>
-						<param name="ruletop" value="-4"/>
+						<param name="valuetop" value="-1.5"/>
+						<param name="ruletop" value="-2.5"/>
 						<param name="valuemax" value="78"/>
 					</include>
 					<include content="HadesPanelRow">
@@ -3275,8 +3326,8 @@
 						<param name="namewidth" value="180"/>
 						<param name="valuewidth" value="380"/>
 						<param name="rowheight" value="34"/>
-						<param name="valuetop" value="-3"/>
-						<param name="ruletop" value="-4"/>
+						<param name="valuetop" value="-1.5"/>
+						<param name="ruletop" value="-2.5"/>
 						<param name="valuemax" value="78"/>
 					</include>
 					<include content="HadesPanelRowWide">
@@ -3288,8 +3339,8 @@
 						<param name="namewidth" value="255"/>
 						<param name="valuewidth" value="305"/>
 						<param name="rowheight" value="34"/>
-						<param name="valuetop" value="-3"/>
-						<param name="ruletop" value="-4"/>
+						<param name="valuetop" value="-1.5"/>
+						<param name="ruletop" value="-2.5"/>
 						<param name="valuemax" value="78"/>
 					</include>
 					<include content="HadesPanelRowWide">
@@ -3301,8 +3352,8 @@
 						<param name="namewidth" value="254"/>
 						<param name="valuewidth" value="306"/>
 						<param name="rowheight" value="34"/>
-						<param name="valuetop" value="-2.5"/>
-						<param name="ruletop" value="-3.5"/>
+						<param name="valuetop" value="-1.5"/>
+						<param name="ruletop" value="-2.5"/>
 						<param name="valuemax" value="76"/>
 					</include>
 					<include content="HadesPanelRowWide">
@@ -3314,8 +3365,8 @@
 						<param name="namewidth" value="85"/>
 						<param name="valuewidth" value="475"/>
 						<param name="rowheight" value="34"/>
-						<param name="valuetop" value="-3"/>
-						<param name="ruletop" value="-4"/>
+						<param name="valuetop" value="-1.5"/>
+						<param name="ruletop" value="-2.5"/>
 						<param name="valuemax" value="78"/>
 					</include>
 					<include content="HadesPanelRowWide">
@@ -3326,8 +3377,8 @@
 						<param name="namewidth" value="270"/>
 						<param name="valuewidth" value="290"/>
 						<param name="rowheight" value="34"/>
-						<param name="valuetop" value="-3"/>
-						<param name="ruletop" value="-4"/>
+						<param name="valuetop" value="-1.5"/>
+						<param name="ruletop" value="-2.5"/>
 						<param name="valuemax" value="78"/>
 					</include>
 					<include content="HadesPanelRowWide">
@@ -3339,8 +3390,8 @@
 						<param name="namewidth" value="270"/>
 						<param name="valuewidth" value="290"/>
 						<param name="rowheight" value="34"/>
-						<param name="valuetop" value="-2.5"/>
-						<param name="ruletop" value="-3.5"/>
+						<param name="valuetop" value="-1.5"/>
+						<param name="ruletop" value="-2.5"/>
 						<param name="valuemax" value="76"/>
 					</include>
 				<control type="group">
@@ -3360,8 +3411,8 @@
 						<param name="namewidth" value="255"/>
 						<param name="valuewidth" value="305"/>
 						<param name="rowheight" value="34"/>
-						<param name="valuetop" value="-3"/>
-						<param name="ruletop" value="-4"/>
+						<param name="valuetop" value="-1.5"/>
+						<param name="ruletop" value="-2.5"/>
 						<param name="valuemax" value="78"/>
 					</include>
 					<include content="HadesPanelRowWide">
@@ -3372,8 +3423,8 @@
 						<param name="namewidth" value="170"/>
 						<param name="valuewidth" value="390"/>
 						<param name="rowheight" value="34"/>
-						<param name="valuetop" value="-3"/>
-						<param name="ruletop" value="-4"/>
+						<param name="valuetop" value="-1.5"/>
+						<param name="ruletop" value="-2.5"/>
 						<param name="valuemax" value="78"/>
 					</include>
 					<include content="HadesPanelRowWide">
@@ -3384,8 +3435,8 @@
 						<param name="namewidth" value="280"/>
 						<param name="valuewidth" value="280"/>
 						<param name="rowheight" value="34"/>
-						<param name="valuetop" value="-3"/>
-						<param name="ruletop" value="-4"/>
+						<param name="valuetop" value="-1.5"/>
+						<param name="ruletop" value="-2.5"/>
 						<param name="valuemax" value="78"/>
 					</include>
 					<include content="HadesPanelRowWide">
@@ -3396,8 +3447,8 @@
 						<param name="namewidth" value="255"/>
 						<param name="valuewidth" value="305"/>
 						<param name="rowheight" value="34"/>
-						<param name="valuetop" value="-3"/>
-						<param name="ruletop" value="-4"/>
+						<param name="valuetop" value="-1.5"/>
+						<param name="ruletop" value="-2.5"/>
 						<param name="valuemax" value="78"/>
 					</include>
 				</control>
@@ -3423,8 +3474,8 @@
 						<param name="namewidth" value="230"/>
 						<param name="valuewidth" value="330"/>
 						<param name="rowheight" value="34"/>
-						<param name="valuetop" value="-3"/>
-						<param name="ruletop" value="-4"/>
+						<param name="valuetop" value="-1.5"/>
+						<param name="ruletop" value="-2.5"/>
 						<param name="valuemax" value="78"/>
 					</include>
 					<include content="HadesPanelRowWide">
@@ -3435,8 +3486,8 @@
 						<param name="namewidth" value="160"/>
 						<param name="valuewidth" value="400"/>
 						<param name="rowheight" value="34"/>
-						<param name="valuetop" value="-3"/>
-						<param name="ruletop" value="-4"/>
+						<param name="valuetop" value="-1.5"/>
+						<param name="ruletop" value="-2.5"/>
 						<param name="valuemax" value="78"/>
 					</include>
 					<include content="HadesPanelRowWide">
@@ -3448,8 +3499,8 @@
 						<param name="namewidth" value="230"/>
 						<param name="valuewidth" value="330"/>
 						<param name="rowheight" value="34"/>
-						<param name="valuetop" value="-3"/>
-						<param name="ruletop" value="-4"/>
+						<param name="valuetop" value="-1.5"/>
+						<param name="ruletop" value="-2.5"/>
 						<param name="valuemax" value="78"/>
 					</include>
 					<include content="HadesPanelRowWide">
@@ -3461,8 +3512,8 @@
 						<param name="namewidth" value="180"/>
 						<param name="valuewidth" value="380"/>
 						<param name="rowheight" value="34"/>
-						<param name="valuetop" value="-3"/>
-						<param name="ruletop" value="-4"/>
+						<param name="valuetop" value="-1.5"/>
+						<param name="ruletop" value="-2.5"/>
 						<param name="valuemax" value="78"/>
 					</include>
 					<include content="HadesPanelRowWide">
@@ -3473,8 +3524,8 @@
 						<param name="namewidth" value="270"/>
 						<param name="valuewidth" value="290"/>
 						<param name="rowheight" value="34"/>
-						<param name="valuetop" value="-3"/>
-						<param name="ruletop" value="-4"/>
+						<param name="valuetop" value="-1.5"/>
+						<param name="ruletop" value="-2.5"/>
 						<param name="valuemax" value="78"/>
 					</include>
 					<include content="HadesPanelRowWide">
@@ -3485,8 +3536,8 @@
 						<param name="namewidth" value="95"/>
 						<param name="valuewidth" value="465"/>
 						<param name="rowheight" value="34"/>
-						<param name="valuetop" value="-3"/>
-						<param name="ruletop" value="-4"/>
+						<param name="valuetop" value="-1.5"/>
+						<param name="ruletop" value="-2.5"/>
 						<param name="valuemax" value="78"/>
 					</include>
 					<include content="HadesPanelRowWide">
@@ -3497,8 +3548,8 @@
 						<param name="namewidth" value="137"/>
 						<param name="valuewidth" value="423"/>
 						<param name="rowheight" value="34"/>
-						<param name="valuetop" value="-3"/>
-						<param name="ruletop" value="-4"/>
+						<param name="valuetop" value="-1.5"/>
+						<param name="ruletop" value="-2.5"/>
 						<param name="valuemax" value="78"/>
 					</include>
 					<!-- Hades: the control of a projector over the network, while it is on (with the display, under its TV rows): the lens memory and the picture mode it selected, or what stands in the way (network/ProjectorControl.h, read by the window system); its value 415 px wide (400 up to 1.2.2): the longest modes of a JVC ("Frame Adapt HDR3") after a lens memory and its anamorphic mode in two lines -->
@@ -3511,8 +3562,8 @@
 						<param name="namewidth" value="118"/>
 						<param name="valuewidth" value="442"/>
 						<param name="rowheight" value="34"/>
-						<param name="valuetop" value="-2.5"/>
-						<param name="ruletop" value="-3.5"/>
+						<param name="valuetop" value="-1.5"/>
+						<param name="ruletop" value="-2.5"/>
 						<param name="valuemax" value="111"/>
 					</include>
 					<include content="HadesPanelNote">
@@ -3901,6 +3952,7 @@
 						<param name="namewidth" value="370"/>
 						<param name="valuewidth" value="190"/>
 						<param name="name" value="$ADDON[skin.estuary 51864]"/>
+						<param name="barred" value="true"/><param name="bar" value="Player.CacheLevel"/>
 						<param name="value" value="$INFO[Player.CacheLevel,,%]"/>
 						<param name="visible" value="!String.IsEmpty(Player.CacheLevel)"/>
 						<param name="width" value="560"/>
@@ -3910,6 +3962,7 @@
 						<param name="namewidth" value="285"/>
 						<param name="valuewidth" value="275"/>
 						<param name="name" value="$ADDON[skin.estuary 51677]"/>
+						<param name="barred" value="true"/><param name="bar" value="Player.Process(videoqueuelevel)"/>
 						<param name="value" value="$INFO[Player.Process(videoqueuelevel),,%]$INFO[Player.Process(videoqueuedatalevel), ($ADDON[skin.estuary 51856] ,%)]"/>
 						<param name="visible" value="!String.IsEmpty(Player.Process(videoqueuelevel))"/>
 						<param name="font" value="HadesPanel"/>
@@ -3920,6 +3973,7 @@
 						<param name="namewidth" value="285"/>
 						<param name="valuewidth" value="275"/>
 						<param name="name" value="$ADDON[skin.estuary 51678]"/>
+						<param name="barred" value="true"/><param name="bar" value="Player.Process(audioqueuelevel)"/>
 						<param name="value" value="$INFO[Player.Process(audioqueuelevel),,%]$INFO[Player.Process(audioqueuedatalevel), ($ADDON[skin.estuary 51856] ,%)]"/>
 						<param name="visible" value="!String.IsEmpty(Player.Process(audioqueuelevel)) + !String.IsEmpty(VideoPlayer.AudioCodec)"/>
 						<param name="font" value="HadesPanel"/>
@@ -4146,13 +4200,13 @@
 				<usecontrolcoords>true</usecontrolcoords>
 				<visible>!String.IsEmpty(Player.Process(videodvoutputchoice))</visible>
 				<control type="group">
-					<width>150</width>
+					<width>158</width>
 					<height>60</height>
 					<visible>!String.IsEmpty(Window(Home).Property(hades.sys.cpu)) | !String.IsEmpty(System.CPUTemperature)</visible>
 					<control type="label">
 						<left>0</left>
 						<top>0</top>
-						<width>150</width>
+						<width>158</width>
 						<height>24</height>
 						<aligny>center</aligny>
 						<font>HadesPanelSmall</font>
@@ -4162,10 +4216,10 @@
 					<control type="label">
 						<left>0</left>
 						<top>24</top>
-						<width>150</width>
+						<width>158</width>
 						<height>34</height>
 						<aligny>center</aligny>
-						<font>HadesPanelValue</font>
+						<font>HadesPanelHead</font>
 						<textcolor>FFF7F6F2</textcolor>
 						<label>$VAR[HadesBarCpuVar]</label>
 					</control>
@@ -4190,7 +4244,7 @@
 						<width>180</width>
 						<height>34</height>
 						<aligny>center</aligny>
-						<font>HadesPanelValue</font>
+						<font>HadesPanelHead</font>
 						<textcolor>FFF7F6F2</textcolor>
 						<label>$VAR[HadesStripGpuVar]</label>
 					</control>
@@ -4215,7 +4269,7 @@
 						<width>120</width>
 						<height>34</height>
 						<aligny>center</aligny>
-						<font>HadesPanelValue</font>
+						<font>HadesPanelHead</font>
 						<textcolor>FFF7F6F2</textcolor>
 						<label>$INFO[Window(Home).Property(hades.sys.memorypct),,%]</label>
 					</control>
@@ -4240,7 +4294,7 @@
 						<width>300</width>
 						<height>34</height>
 						<aligny>center</aligny>
-						<font>HadesPanelValue</font>
+						<font>HadesPanelHead</font>
 						<textcolor>FFF7F6F2</textcolor>
 						<label>$INFO[Window(Home).Property(hades.ev.lostcount)]</label>
 					</control>
@@ -4256,7 +4310,7 @@
 						<top>0</top>
 						<width>54</width>
 						<height>30</height>
-						<texture colordiffuse="20FFFFFF">colors/white.png</texture>
+						<texture border="14" colordiffuse="20FFFFFF">special://xbmc/system/hades/shapes/r14.png</texture>
 					</control>
 					<control type="label">
 						<left>0</left>
@@ -4306,23 +4360,23 @@
 				</control>
 				<control type="label">
 					<left>44</left>
-					<top>706</top>
-					<width>478</width>
+					<top>690</top>
+					<width>950</width>
 					<height>30</height>
 					<font>HadesPanel</font>
 					<aligny>center</aligny>
-					<textcolor>FFF7F6F2</textcolor>
+					<textcolor>FFC6C9D0</textcolor>
 					<label>$INFO[Window(Home).Property(hades.video.scaling)]</label>
 					<visible>String.IsEqual(Window(Home).Property(PlayerInfoDialogFocus),5557)</visible>
 				</control>
 				<control type="label">
-					<left>536</left>
-					<top>706</top>
-					<width>472</width>
+					<left>44</left>
+					<top>720</top>
+					<width>950</width>
 					<height>30</height>
 					<font>HadesPanel</font>
 					<aligny>center</aligny>
-					<textcolor>FFF7F6F2</textcolor>
+					<textcolor>FFC6C9D0</textcolor>
 					<label>$INFO[Window(Home).Property(hades.video.tonemap)]</label>
 					<visible>String.IsEqual(Window(Home).Property(PlayerInfoDialogFocus),5557)</visible>
 				</control>
@@ -4468,16 +4522,53 @@
 					</control>
 				</control>
 
+			<!-- the capsule that the tabs are in: a ground for each, as wide as it -->
+			<control type="grouplist">
+				<right>44</right>
+				<top>7</top>
+				<width>977</width>
+				<height>54</height>
+				<align>right</align>
+				<orientation>horizontal</orientation>
+				<itemgap>0</itemgap>
+				<include content="HadesPanelTabGround">
+					<param name="label" value="$ADDON[skin.estuary 51800]"/><param name="visible" value="Player.HasVideo"/><param name="shape" value="special://xbmc/system/hades/shapes/tab-first.png"/><param name="border" value="22"/><param name="offset" value="18.5"/><param name="least" value="89"/>
+				</include>
+				<include content="HadesPanelTabGround">
+					<param name="label" value="$LOCALIZE[31137]"/><param name="visible" value="VideoPlayer.Content(livetv)"/>
+				</include>
+				<include content="HadesPanelTabGround">
+					<param name="label" value="$ADDON[skin.estuary 51862]"/><param name="visible" value="Player.HasVideo"/>
+				</include>
+				<include content="HadesPanelTabGround">
+					<param name="label" value="$ADDON[skin.estuary 51650]"/><param name="visible" value="!String.IsEmpty(Player.Process(videodvoutputchoice)) | [String.IsEqual(VideoPlayer.HdrType,dolbyvision) + [!String.IsEmpty(Window(Home).Property(hades.dv.transport)) | String.IsEqual(Window(Home).Property(hades.dv.vsif),hdmi14b) | !String.IsEmpty(Window(Home).Property(hades.dv.display)) | String.IsEqual(Window(Home).Property(hades.dv.reason),unread) | String.IsEqual(Window(Home).Property(hades.dv.state),native) | String.IsEqual(Window(Home).Property(hades.dv.state),hdr10) | !String.IsEmpty(Window(Home).Property(hades.dv.passes))]]"/>
+				</include>
+				<include content="HadesPanelTabGround">
+					<param name="label" value="$ADDON[skin.estuary 51863]"/><param name="visible" value="Player.HasVideo"/>
+				</include>
+				<include content="HadesPanelTabGround">
+					<param name="label" value="$ADDON[skin.estuary 51863]"/><param name="visible" value="!Player.HasVideo"/><param name="shape" value="special://xbmc/system/hades/shapes/tab-first.png"/><param name="border" value="22"/><param name="offset" value="18.5"/><param name="least" value="89"/>
+				</include>
+				<include content="HadesPanelTabGround">
+					<param name="label" value="$LOCALIZE[31611]"/><param name="visible" value="Player.HasVideo"/>
+				</include>
+				<include content="HadesPanelTabGround">
+					<param name="label" value="$LOCALIZE[31611]"/><param name="visible" value="!Player.HasVideo"/><param name="shape" value="special://xbmc/system/hades/shapes/tab-last.png"/><param name="border" value="22"/><param name="offset" value="19.5"/><param name="least" value="91"/>
+				</include>
+				<include content="HadesPanelTabGround">
+					<param name="label" value="$ADDON[skin.estuary 61888]"/><param name="visible" value="Player.HasVideo"/><param name="shape" value="special://xbmc/system/hades/shapes/tab-last.png"/><param name="border" value="22"/><param name="offset" value="19.5"/><param name="least" value="91"/>
+				</include>
+			</control>
 			<!-- the tabs: left and right choose the page; each sets the page that is shown. The focus is the one white
 			     block; the tab of the page shown keeps a dark block while the focus is on the button of its
 			     page. OK on the overview or Dolby Vision tab asks for the output of the video, as the button does:
 			     O and OK change the conversion of Dolby Vision. OK on the Video tab asks for the upscaler of the videos
 			     of this one's kind, as the button of that page does. -->
 			<control type="grouplist" id="5550">
-				<right>44</right>
-				<top>8</top>
-				<width>972</width>
-				<height>52</height>
+				<right>49</right>
+				<top>12</top>
+				<width>967</width>
+				<height>44</height>
 				<align>right</align>
 				<orientation>horizontal</orientation>
 				<itemgap>2</itemgap>
@@ -4499,18 +4590,18 @@
 				<ondown condition="!Control.IsVisible(5561) + !Control.IsVisible(5600) + !Control.IsVisible(5562) + !Control.IsVisible(5563) + !Control.IsVisible(5565) + !Control.IsVisible(5701) + !Control.IsVisible(5564)">Close</ondown>
 				<control type="togglebutton" id="5556">
 					<width min="84">auto</width>
-					<height>52</height>
-					<font>HadesPanelValue</font>
+					<height>44</height>
+					<font>HadesScopeTab</font>
 					<textoffsetx>16</textoffsetx>
 					<align>center</align>
 					<aligny>center</aligny>
-					<textcolor>FFC6C9D0</textcolor>
+					<textcolor>FFD9DBE0</textcolor>
 					<focusedcolor>FF0B0B0D</focusedcolor>
 					<label>$ADDON[skin.estuary 51800]</label>
 					<texturefocus border="22" colordiffuse="FFF7F6F2">special://xbmc/system/hades/shapes/r22.png</texturefocus>
 					<texturenofocus/>
 					<usealttexture>String.IsEqual(Window(Home).Property(PlayerInfoDialogFocus),5556)</usealttexture>
-					<alttexturenofocus border="22" colordiffuse="FF2C2E34">special://xbmc/system/hades/shapes/r22.png</alttexturenofocus>
+					<alttexturenofocus border="22" colordiffuse="26FFFFFF">special://xbmc/system/hades/shapes/r22.png</alttexturenofocus>
 					<alttexturefocus border="22" colordiffuse="FFF7F6F2">special://xbmc/system/hades/shapes/r22.png</alttexturefocus>
 					<visible>Player.HasVideo</visible>
 					<onfocus>SetProperty(PlayerInfoDialogFocus,5556,Home)</onfocus>
@@ -4519,18 +4610,18 @@
 				</control>
 				<control type="togglebutton" id="5551">
 					<width min="84">auto</width>
-					<height>52</height>
-					<font>HadesPanelValue</font>
+					<height>44</height>
+					<font>HadesScopeTab</font>
 					<textoffsetx>16</textoffsetx>
 					<align>center</align>
 					<aligny>center</aligny>
-					<textcolor>FFC6C9D0</textcolor>
+					<textcolor>FFD9DBE0</textcolor>
 					<focusedcolor>FF0B0B0D</focusedcolor>
 					<label>$LOCALIZE[31137]</label>
 					<texturefocus border="22" colordiffuse="FFF7F6F2">special://xbmc/system/hades/shapes/r22.png</texturefocus>
 					<texturenofocus/>
 					<usealttexture>String.IsEqual(Window(Home).Property(PlayerInfoDialogFocus),5551)</usealttexture>
-					<alttexturenofocus border="22" colordiffuse="FF2C2E34">special://xbmc/system/hades/shapes/r22.png</alttexturenofocus>
+					<alttexturenofocus border="22" colordiffuse="26FFFFFF">special://xbmc/system/hades/shapes/r22.png</alttexturenofocus>
 					<alttexturefocus border="22" colordiffuse="FFF7F6F2">special://xbmc/system/hades/shapes/r22.png</alttexturefocus>
 					<visible>VideoPlayer.Content(livetv)</visible>
 					<onfocus>SetProperty(PlayerInfoDialogFocus,5551,Home)</onfocus>
@@ -4538,18 +4629,18 @@
 				</control>
 				<control type="togglebutton" id="5557">
 					<width min="84">auto</width>
-					<height>52</height>
-					<font>HadesPanelValue</font>
+					<height>44</height>
+					<font>HadesScopeTab</font>
 					<textoffsetx>16</textoffsetx>
 					<align>center</align>
 					<aligny>center</aligny>
-					<textcolor>FFC6C9D0</textcolor>
+					<textcolor>FFD9DBE0</textcolor>
 					<focusedcolor>FF0B0B0D</focusedcolor>
 					<label>$ADDON[skin.estuary 51862]</label>
 					<texturefocus border="22" colordiffuse="FFF7F6F2">special://xbmc/system/hades/shapes/r22.png</texturefocus>
 					<texturenofocus/>
 					<usealttexture>String.IsEqual(Window(Home).Property(PlayerInfoDialogFocus),5557)</usealttexture>
-					<alttexturenofocus border="22" colordiffuse="FF2C2E34">special://xbmc/system/hades/shapes/r22.png</alttexturenofocus>
+					<alttexturenofocus border="22" colordiffuse="26FFFFFF">special://xbmc/system/hades/shapes/r22.png</alttexturenofocus>
 					<alttexturefocus border="22" colordiffuse="FFF7F6F2">special://xbmc/system/hades/shapes/r22.png</alttexturefocus>
 					<visible>Player.HasVideo</visible>
 					<onfocus>SetProperty(PlayerInfoDialogFocus,5557,Home)</onfocus>
@@ -4558,18 +4649,18 @@
 				</control>
 				<control type="togglebutton" id="5555">
 					<width min="84">auto</width>
-					<height>52</height>
-					<font>HadesPanelValue</font>
+					<height>44</height>
+					<font>HadesScopeTab</font>
 					<textoffsetx>16</textoffsetx>
 					<align>center</align>
 					<aligny>center</aligny>
-					<textcolor>FFC6C9D0</textcolor>
+					<textcolor>FFD9DBE0</textcolor>
 					<focusedcolor>FF0B0B0D</focusedcolor>
 					<label>$ADDON[skin.estuary 51650]</label>
 					<texturefocus border="22" colordiffuse="FFF7F6F2">special://xbmc/system/hades/shapes/r22.png</texturefocus>
 					<texturenofocus/>
 					<usealttexture>String.IsEqual(Window(Home).Property(PlayerInfoDialogFocus),5555)</usealttexture>
-					<alttexturenofocus border="22" colordiffuse="FF2C2E34">special://xbmc/system/hades/shapes/r22.png</alttexturenofocus>
+					<alttexturenofocus border="22" colordiffuse="26FFFFFF">special://xbmc/system/hades/shapes/r22.png</alttexturenofocus>
 					<alttexturefocus border="22" colordiffuse="FFF7F6F2">special://xbmc/system/hades/shapes/r22.png</alttexturefocus>
 					<visible>!String.IsEmpty(Player.Process(videodvoutputchoice)) | [String.IsEqual(VideoPlayer.HdrType,dolbyvision) + [!String.IsEmpty(Window(Home).Property(hades.dv.transport)) | String.IsEqual(Window(Home).Property(hades.dv.vsif),hdmi14b) | !String.IsEmpty(Window(Home).Property(hades.dv.display)) | String.IsEqual(Window(Home).Property(hades.dv.reason),unread) | String.IsEqual(Window(Home).Property(hades.dv.state),native) | String.IsEqual(Window(Home).Property(hades.dv.state),hdr10) | !String.IsEmpty(Window(Home).Property(hades.dv.passes))]]</visible>
 					<onfocus>SetProperty(PlayerInfoDialogFocus,5555,Home)</onfocus>
@@ -4578,54 +4669,54 @@
 				</control>
 				<control type="togglebutton" id="5558">
 					<width min="84">auto</width>
-					<height>52</height>
-					<font>HadesPanelValue</font>
+					<height>44</height>
+					<font>HadesScopeTab</font>
 					<textoffsetx>16</textoffsetx>
 					<align>center</align>
 					<aligny>center</aligny>
-					<textcolor>FFC6C9D0</textcolor>
+					<textcolor>FFD9DBE0</textcolor>
 					<focusedcolor>FF0B0B0D</focusedcolor>
 					<label>$ADDON[skin.estuary 51863]</label>
 					<texturefocus border="22" colordiffuse="FFF7F6F2">special://xbmc/system/hades/shapes/r22.png</texturefocus>
 					<texturenofocus/>
 					<usealttexture>String.IsEqual(Window(Home).Property(PlayerInfoDialogFocus),5558)</usealttexture>
-					<alttexturenofocus border="22" colordiffuse="FF2C2E34">special://xbmc/system/hades/shapes/r22.png</alttexturenofocus>
+					<alttexturenofocus border="22" colordiffuse="26FFFFFF">special://xbmc/system/hades/shapes/r22.png</alttexturenofocus>
 					<alttexturefocus border="22" colordiffuse="FFF7F6F2">special://xbmc/system/hades/shapes/r22.png</alttexturefocus>
 					<onfocus>SetProperty(PlayerInfoDialogFocus,5558,Home)</onfocus>
 					<onfocus>ClearProperty(HadesPanelTerm,Home)</onfocus>
 				</control>
 				<control type="togglebutton" id="5559">
 					<width min="84">auto</width>
-					<height>52</height>
-					<font>HadesPanelValue</font>
+					<height>44</height>
+					<font>HadesScopeTab</font>
 					<textoffsetx>16</textoffsetx>
 					<align>center</align>
 					<aligny>center</aligny>
-					<textcolor>FFC6C9D0</textcolor>
+					<textcolor>FFD9DBE0</textcolor>
 					<focusedcolor>FF0B0B0D</focusedcolor>
 					<label>$LOCALIZE[31611]</label>
 					<texturefocus border="22" colordiffuse="FFF7F6F2">special://xbmc/system/hades/shapes/r22.png</texturefocus>
 					<texturenofocus/>
 					<usealttexture>String.IsEqual(Window(Home).Property(PlayerInfoDialogFocus),5559)</usealttexture>
-					<alttexturenofocus border="22" colordiffuse="FF2C2E34">special://xbmc/system/hades/shapes/r22.png</alttexturenofocus>
+					<alttexturenofocus border="22" colordiffuse="26FFFFFF">special://xbmc/system/hades/shapes/r22.png</alttexturenofocus>
 					<alttexturefocus border="22" colordiffuse="FFF7F6F2">special://xbmc/system/hades/shapes/r22.png</alttexturefocus>
 					<onfocus>SetProperty(PlayerInfoDialogFocus,5559,Home)</onfocus>
 					<onfocus>ClearProperty(HadesPanelTerm,Home)</onfocus>
 				</control>
 				<control type="togglebutton" id="5554">
 					<width min="84">auto</width>
-					<height>52</height>
-					<font>HadesPanelValue</font>
+					<height>44</height>
+					<font>HadesScopeTab</font>
 					<textoffsetx>16</textoffsetx>
 					<align>center</align>
 					<aligny>center</aligny>
-					<textcolor>FFC6C9D0</textcolor>
+					<textcolor>FFD9DBE0</textcolor>
 					<focusedcolor>FF0B0B0D</focusedcolor>
 					<label>$ADDON[skin.estuary 61888]</label>
 					<texturefocus border="22" colordiffuse="FFF7F6F2">special://xbmc/system/hades/shapes/r22.png</texturefocus>
 					<texturenofocus/>
 					<usealttexture>String.IsEqual(Window(Home).Property(PlayerInfoDialogFocus),5554)</usealttexture>
-					<alttexturenofocus border="22" colordiffuse="FF2C2E34">special://xbmc/system/hades/shapes/r22.png</alttexturenofocus>
+					<alttexturenofocus border="22" colordiffuse="26FFFFFF">special://xbmc/system/hades/shapes/r22.png</alttexturenofocus>
 					<alttexturefocus border="22" colordiffuse="FFF7F6F2">special://xbmc/system/hades/shapes/r22.png</alttexturefocus>
 					<visible>Player.HasVideo</visible>
 					<onfocus>SetProperty(PlayerInfoDialogFocus,5554,Home)</onfocus>

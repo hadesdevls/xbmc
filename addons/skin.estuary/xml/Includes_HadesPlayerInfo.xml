@@ -1,16 +1,17 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!-- Hades: the parts of the pages of the player information (DialogPlayerProcessInfo.xml), key O.
      Coordinates are those of Estuary's 1920x1080 skin, which Kodi scales to the GUI resolution.
-     The panel is static and opaque: nothing in it fades or moves while it is open, and no value is
+     The panel is static, and nearly opaque: nothing in it fades or moves while it is open, and no value is
      worked out here per frame (the sentence, the badges, the table of the levels and the speakers are
      decided by the window system and given as properties, hades.* of the Home window). A value that
      just changed is drawn again over itself in the warm light while hades.f.<key> is 1 (Flash rows).
-     The colours are those of the Hades skin: a dark plate (15171C), the cards and buttons a step above it
+     The colours are those of the Hades skin and of the video analyser: a dark plate (111217, F2 opaque: more of a bright
+     HDR picture behind it would wash the text out), the cards and buttons a step above it
      (212328, 26282D), all of them with round corners (system/hades/shapes), white (F7F6F2) for what is read
      first and for the focus, greys (C6C9D0, A3A8B2) for the rest, amber (F2A23C) for a warning. The warm light
      of the mark (FFDEB3) marks only what matters now: a level that Hades uses, a value that just changed, a
      lit speaker. Every page has them in every skin and in every colour theme of Estuary.
-     The colours are written out because the panel must not be translucent over bright HDR video. -->
+     The letter is that of Hades too, in every skin (GUIFontManager.cpp). -->
 <includes>
 	<!-- The heading of a column: its name in small bold letters. (The
 	     kicker, what the column is, is said by the name: The film, Hades, Your TV.) -->
@@ -41,6 +42,85 @@
 					<height>1</height>
 					<texture colordiffuse="20FFFFFF">colors/white.png</texture>
 				</control>
+			</control>
+		</definition>
+	</include>
+	<!-- A figure as the video analyser writes them: its name above it, small, and its unit beside it -->
+	<include name="HadesPanelFigure">
+		<param name="left">0</param>
+		<param name="top">0</param>
+		<param name="width">170</param>
+		<param name="name"></param>
+		<param name="value"></param>
+		<param name="unit"></param>
+		<definition>
+			<control type="group">
+				<left>$PARAM[left]</left>
+				<top>$PARAM[top]</top>
+				<width>$PARAM[width]</width>
+				<height>78</height>
+				<control type="label">
+					<left>0</left>
+					<top>0</top>
+					<width>$PARAM[width]</width>
+					<height>26</height>
+					<aligny>center</aligny>
+					<font>HadesScopeLabel</font>
+					<textcolor>FFA3A8B2</textcolor>
+					<label>$PARAM[name]</label>
+				</control>
+				<control type="grouplist">
+					<left>0</left>
+					<top>26</top>
+					<width>$PARAM[width]</width>
+					<height>52</height>
+					<orientation>horizontal</orientation>
+					<itemgap>6</itemgap>
+					<control type="label">
+						<width min="1" max="160">auto</width>
+						<height>44</height>
+						<aligny>center</aligny>
+						<font>HadesScopeSecond</font>
+						<textcolor>FFF7F6F2</textcolor>
+						<label>$PARAM[value]</label>
+					</control>
+					<control type="label">
+						<width min="1" max="80">auto</width>
+						<height>52</height>
+						<aligny>center</aligny>
+						<font>HadesScopeUnit</font>
+						<textcolor>FFA3A8B2</textcolor>
+						<label>$PARAM[unit]</label>
+					</control>
+				</control>
+			</control>
+		</definition>
+	</include>
+	<!-- The ground of a tab: as wide as the tab and what is between two of them. The first and the last are round outside
+	     and hold the edge around the tabs (offset): together they are one capsule, as that of the views of the video
+	     analyser. No one reaches them: they are never enabled -->
+	<include name="HadesPanelTabGround">
+		<param name="label"></param>
+		<param name="visible">true</param>
+		<param name="offset">17</param>
+		<param name="least">86</param>
+		<param name="shape">colors/white.png</param>
+		<param name="border">0</param>
+		<definition>
+			<control type="button">
+				<width min="$PARAM[least]">auto</width>
+				<height>54</height>
+				<font>HadesScopeTab</font>
+				<textoffsetx>$PARAM[offset]</textoffsetx>
+				<align>center</align>
+				<aligny>center</aligny>
+				<textcolor>00FFFFFF</textcolor>
+				<disabledcolor>00FFFFFF</disabledcolor>
+				<label>$PARAM[label]</label>
+				<texturefocus/>
+				<texturenofocus border="$PARAM[border]" colordiffuse="12FFFFFF">$PARAM[shape]</texturenofocus>
+				<enable>false</enable>
+				<visible>$PARAM[visible]</visible>
 			</control>
 		</definition>
 	</include>
@@ -81,6 +161,22 @@
 			</control>
 		</definition>
 	</include>
+	<!-- How full something is, as the line under its row -->
+	<include name="HadesPanelRowBar">
+		<param name="bar"></param>
+		<param name="width">560</param>
+		<definition>
+			<control type="progress">
+				<left>0</left>
+				<bottom>0</bottom>
+				<width>$PARAM[width]</width>
+				<height>6</height>
+				<info>$PARAM[bar]</info>
+				<texturebg border="3" colordiffuse="20FFFFFF">special://xbmc/system/hades/shapes/thin.png</texturebg>
+				<midtexture border="3" colordiffuse="FF8E99AD">special://xbmc/system/hades/shapes/thin.png</midtexture>
+			</control>
+		</definition>
+	</include>
 	<!-- A row: what it is on the left, its value on the right, on one line -->
 	<include name="HadesPanelRow">
 		<param name="name"></param>
@@ -92,6 +188,8 @@
 		<param name="valuewidth">280</param>
 		<param name="height">36</param>
 		<param name="scroll">false</param>
+		<param name="barred">false</param>
+		<param name="bar"></param>
 		<param name="explained">false</param>
 		<param name="id">0</param>
 		<param name="term"></param>
@@ -133,6 +231,10 @@
 					<height>1</height>
 					<texture colordiffuse="FF1E2128">colors/white.png</texture>
 				</control>
+				<include content="HadesPanelRowBar" condition="$PARAM[barred]">
+					<param name="bar" value="$PARAM[bar]"/>
+					<param name="width" value="$PARAM[width]"/>
+				</include>
 				<include content="HadesPanelTerm" condition="$PARAM[explained]">
 					<param name="id" value="$PARAM[id]"/>
 					<param name="term" value="$PARAM[term]"/>
@@ -234,9 +336,8 @@
 	     high as its lines, a cell of its font and a line for each line after the first, up to valuemax); the name a
 	     label in a group of no height, over the first line; the rule under the row a line of the list that ends it.
 	     A row of one line is rowheight high, as the rows of one line next to it, and its texts sit where theirs do:
-	     valuetop is (rowheight - the cell of the font) / 2, ruletop rowheight - valuetop - the cell - 1 (the cells of
-	     Jost, the letter of the Hades skin, the tallest here, in GUIFontTTF: HadesPanel 35, HadesPanelValue 37, a
-	     line 35 and 36). valuemax: two lines of HadesPanelValue (37 + 36) -->
+	     valuetop is (rowheight - the cell of the font) / 2, ruletop rowheight - valuetop - the cell - 1 (the cell
+	     of Jost at 25 in GUIFontTTF is 37, for HadesPanel and HadesPanelValue, and a line 32.4). valuemax: two lines -->
 	<include name="HadesPanelRowWide">
 		<param name="name"></param>
 		<param name="value"></param>
@@ -317,9 +418,8 @@
 	     high as its lines, a cell of its font and a line for each line after the first, up to valuemax); the name a
 	     label in a group of no height, over the first line; the rule under the row a line of the list that ends it.
 	     A row of one line is rowheight high, as the rows of one line next to it, and its texts sit where theirs do:
-	     valuetop is (rowheight - the cell of the font) / 2, ruletop rowheight - valuetop - the cell - 1 (the cells of
-	     Jost, the letter of the Hades skin, the tallest here, in GUIFontTTF: HadesPanel 35, HadesPanelValue 37, a
-	     line 35 and 36). valuemax: three lines of HadesPanel (35 + 35 + 35) -->
+	     valuetop is (rowheight - the cell of the font) / 2, ruletop rowheight - valuetop - the cell - 1 (the cell
+	     of Jost at 25 in GUIFontTTF is 37, for HadesPanel and HadesPanelValue, and a line 32.4). valuemax: three lines -->
 	<include name="HadesPanelRowText">
 		<param name="name"></param>
 		<param name="value"></param>
@@ -330,8 +430,8 @@
 		<param name="namewidth">170</param>
 		<param name="valuewidth">360</param>
 		<param name="rowheight">32</param>
-		<param name="valuetop">-1</param>
-		<param name="ruletop">-2</param>
+		<param name="valuetop">-2.5</param>
+		<param name="ruletop">-3.5</param>
 		<param name="valuemax">108</param>
 		<param name="explained">false</param>
 		<param name="id">0</param>

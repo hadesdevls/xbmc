@@ -823,6 +823,56 @@
 			</control>
 		</definition>
 	</include>
+	<include name="HadesPanelFigure">
+		<param name="left">0</param>
+		<param name="top">0</param>
+		<param name="width">170</param>
+		<param name="name" />
+		<param name="value" />
+		<param name="unit" />
+		<definition>
+			<control type="group">
+				<left>$PARAM[left]</left>
+				<top>$PARAM[top]</top>
+				<width>$PARAM[width]</width>
+				<height>78</height>
+				<control type="label">
+					<left>0</left>
+					<top>0</top>
+					<width>$PARAM[width]</width>
+					<height>26</height>
+					<aligny>center</aligny>
+					<font>HadesScopeLabel</font>
+					<textcolor>FFA3A8B2</textcolor>
+					<label>$PARAM[name]</label>
+				</control>
+				<control type="grouplist">
+					<left>0</left>
+					<top>26</top>
+					<width>$PARAM[width]</width>
+					<height>52</height>
+					<orientation>horizontal</orientation>
+					<itemgap>6</itemgap>
+					<control type="label">
+						<width min="1" max="160">auto</width>
+						<height>44</height>
+						<aligny>center</aligny>
+						<font>HadesScopeSecond</font>
+						<textcolor>FFF7F6F2</textcolor>
+						<label>$PARAM[value]</label>
+					</control>
+					<control type="label">
+						<width min="1" max="80">auto</width>
+						<height>52</height>
+						<aligny>center</aligny>
+						<font>HadesScopeUnit</font>
+						<textcolor>FFA3A8B2</textcolor>
+						<label>$PARAM[unit]</label>
+					</control>
+				</control>
+			</control>
+		</definition>
+	</include>
 	<include name="HadesPanelHeading">
 		<param name="kicker" />
 		<param name="label" />
@@ -879,6 +929,8 @@
 		<param name="valuewidth">280</param>
 		<param name="height">36</param>
 		<param name="scroll">false</param>
+		<param name="barred">false</param>
+		<param name="bar" />
 		<param name="explained">false</param>
 		<param name="id">0</param>
 		<param name="term" />
@@ -920,6 +972,10 @@
 					<height>1</height>
 					<texture colordiffuse="FF1E2128">special://xbmc/system/hades/colors-white.png</texture>
 				</control>
+				<include content="HadesPanelRowBar" condition="$PARAM[barred]">
+					<param name="bar" value="$PARAM[bar]" />
+					<param name="width" value="$PARAM[width]" />
+				</include>
 				<include content="HadesPanelTerm" condition="$PARAM[explained]">
 					<param name="id" value="$PARAM[id]" />
 					<param name="term" value="$PARAM[term]" />
@@ -930,6 +986,21 @@
 					<param name="name" value="$PARAM[name]" />
 					<param name="height" value="$PARAM[height]" />
 				</include>
+			</control>
+		</definition>
+	</include>
+	<include name="HadesPanelRowBar">
+		<param name="bar" />
+		<param name="width">560</param>
+		<definition>
+			<control type="progress">
+				<left>0</left>
+				<bottom>0</bottom>
+				<width>$PARAM[width]</width>
+				<height>6</height>
+				<info>$PARAM[bar]</info>
+				<texturebg border="3" colordiffuse="20FFFFFF">special://xbmc/system/hades/shapes/thin.png</texturebg>
+				<midtexture border="3" colordiffuse="FF8E99AD">special://xbmc/system/hades/shapes/thin.png</midtexture>
 			</control>
 		</definition>
 	</include>
@@ -1022,8 +1093,8 @@
 		<param name="namewidth">170</param>
 		<param name="valuewidth">360</param>
 		<param name="rowheight">32</param>
-		<param name="valuetop">-1</param>
-		<param name="ruletop">-2</param>
+		<param name="valuetop">-2.5</param>
+		<param name="ruletop">-3.5</param>
 		<param name="valuemax">108</param>
 		<param name="explained">false</param>
 		<param name="id">0</param>
@@ -1168,6 +1239,31 @@
 					<height>1</height>
 					<texture colordiffuse="FF1E2128">special://xbmc/system/hades/colors-white.png</texture>
 				</control>
+			</control>
+		</definition>
+	</include>
+	<include name="HadesPanelTabGround">
+		<param name="label" />
+		<param name="visible">true</param>
+		<param name="offset">17</param>
+		<param name="least">86</param>
+		<param name="shape">colors/white.png</param>
+		<param name="border">0</param>
+		<definition>
+			<control type="button">
+				<width min="$PARAM[least]">auto</width>
+				<height>54</height>
+				<font>HadesScopeTab</font>
+				<textoffsetx>$PARAM[offset]</textoffsetx>
+				<align>center</align>
+				<aligny>center</aligny>
+				<textcolor>00FFFFFF</textcolor>
+				<disabledcolor>00FFFFFF</disabledcolor>
+				<label>$PARAM[label]</label>
+				<texturefocus />
+				<texturenofocus border="$PARAM[border]" colordiffuse="12FFFFFF">$PARAM[shape]</texturenofocus>
+				<enable>false</enable>
+				<visible>$PARAM[visible]</visible>
 			</control>
 		</definition>
 	</include>

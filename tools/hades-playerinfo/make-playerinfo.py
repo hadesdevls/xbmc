@@ -16,8 +16,8 @@
 #                                           for a skin that has none: includes expanded, Estuary's control defaults
 #                                           written into each control, Estuary's strings as $ADDON[skin.estuary n],
 #                                           its colours as values and its textures from system/hades; its labels
-#                                           scroll where their text does not fit, as the fonts of another skin
-#                                           are not Estuary's (for_any_font());
+#                                           scroll where their text does not fit, as nobody has measured them in
+#                                           every language (for_any_font());
 #   system/hades/*.png                      those textures, copied from Estuary's media;
 #   system/hades/README.txt                 where those textures come from, and the licences of what is here.
 #
@@ -223,11 +223,11 @@ def expand_includes(e):
 
 
 def for_any_font(e):
-    """A skin without these pages has none of their fonts (HadesPanel, HadesHeading...): Kodi makes them of the letter
-    of that skin's font13 at the sizes of the pages (GUIFontManager::GetHadesFont()), and nobody here knows how wide
-    that letter is. So that no text of the dialog is cut where it cannot be read, every label scrolls when its text
+    """The letter of these pages is that of Hades in every skin (HADES_FONTS of GUIFontManager.cpp), but a skin can have
+    fonts of these names, and a language whose letters Jost does not have is written in another one: nobody here knows how
+    wide that is. So that no text of the dialog is cut where it cannot be read, every label scrolls when its text
     is wider than it (Kodi moves a label only while its text does not fit, CGUILabel::Process(): with a letter as
-    narrow as Estuary's nothing moves and nothing is drawn again for it), and a label that wraps on two lines takes
+    narrow as Jost nothing moves and nothing is drawn again for it), and a label that wraps on two lines takes
     one line that scrolls (a wider letter may need a third line, which would be cut). A button scrolls its text only while it has the focus (CGUIButtonControl::ProcessText()): one whose
     text does not change colour with the focus says it with a label over it that scrolls, and keeps none of its own.
     What Estuary says is kept as the attribute estuary="..." of <scroll>, <wrapmultiline> and a button's <label>,
@@ -301,6 +301,12 @@ for page in list(panel):
 for b in list(tabs[0]):
     if b.tag == "control" and b.get("id") == "5551":
         tabs[0].remove(b)
+# (and the ground of that tab, in the capsule behind them)
+for capsule in [c for c in panel if c.get("type") == "grouplist" and c.get("id") is None]:
+    for ground in list(capsule):
+        if ground.get("content") == "HadesPanelTabGround" and \
+                any(p.get("name") == "visible" and p.get("value") == "VideoPlayer.Content(livetv)" for p in ground):
+            capsule.remove(ground)
 if [b.get("id") for b in tabs[0] if b.tag == "control"] != ["5556", "5557", "5555", "5558", "5559", "5554"]:
     fail("the tabs of the pages are not the six of Estuary's panel")
 

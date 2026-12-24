@@ -26,7 +26,7 @@
 				<top>0</top>
 				<width>1824</width>
 				<height>836</height>
-				<texture border="37" colordiffuse="FF15171C">special://xbmc/system/hades/shapes/r37.png</texture>
+				<texture border="37" colordiffuse="F2111217">special://xbmc/system/hades/shapes/r37.png</texture>
 				<aspectratio>stretch</aspectratio>
 			</control>
 			<control type="group">
@@ -1036,7 +1036,7 @@
 						</control>
 						<control type="textbox">
 							<left>110</left>
-							<top>2.5</top>
+							<top>3.5</top>
 							<width>450</width>
 							<height min="1" max="111">auto</height>
 							<align>right</align>
@@ -1046,7 +1046,7 @@
 						</control>
 						<control type="image">
 							<left>0</left>
-							<top>1.5</top>
+							<top>2.5</top>
 							<width>560</width>
 							<height>1</height>
 							<texture colordiffuse="FF1E2128">special://xbmc/system/hades/colors-white.png</texture>
@@ -1171,7 +1171,7 @@
 						</control>
 						<control type="textbox">
 							<left>215</left>
-							<top>2.5</top>
+							<top>3.5</top>
 							<width>345</width>
 							<height min="1" max="111">auto</height>
 							<align>right</align>
@@ -1181,7 +1181,7 @@
 						</control>
 						<control type="image">
 							<left>0</left>
-							<top>1.5</top>
+							<top>2.5</top>
 							<width>560</width>
 							<height>1</height>
 							<texture colordiffuse="FF1E2128">special://xbmc/system/hades/colors-white.png</texture>
@@ -1383,7 +1383,7 @@
 						</control>
 						<control type="textbox">
 							<left>145</left>
-							<top>2.5</top>
+							<top>3.5</top>
 							<width>415</width>
 							<height min="1" max="76">auto</height>
 							<align>right</align>
@@ -1393,7 +1393,7 @@
 						</control>
 						<control type="image">
 							<left>0</left>
-							<top>1.5</top>
+							<top>2.5</top>
 							<width>560</width>
 							<height>1</height>
 							<texture colordiffuse="FF1E2128">special://xbmc/system/hades/colors-white.png</texture>
@@ -1496,7 +1496,7 @@
 						</control>
 						<control type="textbox">
 							<left>170</left>
-							<top>2.5</top>
+							<top>3.5</top>
 							<width>390</width>
 							<height min="1" max="111">auto</height>
 							<align>right</align>
@@ -1507,7 +1507,7 @@
 						</control>
 						<control type="textbox">
 							<left>170</left>
-							<top>2.5</top>
+							<top>3.5</top>
 							<width>390</width>
 							<height min="1" max="111">auto</height>
 							<align>right</align>
@@ -1518,7 +1518,7 @@
 						</control>
 						<control type="image">
 							<left>0</left>
-							<top>1.5</top>
+							<top>2.5</top>
 							<width>560</width>
 							<height>1</height>
 							<texture colordiffuse="FF1E2128">special://xbmc/system/hades/colors-white.png</texture>
@@ -1600,7 +1600,7 @@
 						</control>
 						<control type="textbox">
 							<left>110</left>
-							<top>-3</top>
+							<top>-1.5</top>
 							<width>450</width>
 							<height min="1" max="78">auto</height>
 							<align>right</align>
@@ -1611,7 +1611,7 @@
 						</control>
 						<control type="textbox">
 							<left>110</left>
-							<top>-3</top>
+							<top>-1.5</top>
 							<width>450</width>
 							<height min="1" max="78">auto</height>
 							<align>right</align>
@@ -1622,7 +1622,7 @@
 						</control>
 						<control type="image">
 							<left>0</left>
-							<top>-4</top>
+							<top>-2.5</top>
 							<width>560</width>
 							<height>1</height>
 							<texture colordiffuse="FF1E2128">special://xbmc/system/hades/colors-white.png</texture>
@@ -1974,7 +1974,7 @@
 						</control>
 						<control type="textbox">
 							<left>95</left>
-							<top>-2.5</top>
+							<top>-1.5</top>
 							<width>465</width>
 							<height min="1" max="111">auto</height>
 							<align>right</align>
@@ -1985,7 +1985,7 @@
 						</control>
 						<control type="textbox">
 							<left>95</left>
-							<top>-2.5</top>
+							<top>-1.5</top>
 							<width>465</width>
 							<height min="1" max="111">auto</height>
 							<align>right</align>
@@ -1996,7 +1996,7 @@
 						</control>
 						<control type="image">
 							<left>0</left>
-							<top>-3.5</top>
+							<top>-2.5</top>
 							<width>560</width>
 							<height>1</height>
 							<texture colordiffuse="FF1E2128">special://xbmc/system/hades/colors-white.png</texture>
@@ -2094,7 +2094,7 @@
 						</control>
 						<control type="textbox">
 							<left>155</left>
-							<top>-2.5</top>
+							<top>-1.5</top>
 							<width>405</width>
 							<height min="1" max="76">auto</height>
 							<align>right</align>
@@ -2104,7 +2104,7 @@
 						</control>
 						<control type="image">
 							<left>0</left>
-							<top>-3.5</top>
+							<top>-2.5</top>
 							<width>560</width>
 							<height>1</height>
 							<texture colordiffuse="FF1E2128">special://xbmc/system/hades/colors-white.png</texture>
@@ -2635,7 +2635,7 @@
 						</control>
 						<control type="textbox">
 							<left>50</left>
-							<top>-2.5</top>
+							<top>-1.5</top>
 							<width>510</width>
 							<height min="1" max="76">auto</height>
 							<align>right</align>
@@ -2645,7 +2645,7 @@
 						</control>
 						<control type="image">
 							<left>0</left>
-							<top>-3.5</top>
+							<top>-2.5</top>
 							<width>560</width>
 							<height>1</height>
 							<texture colordiffuse="FF1E2128">special://xbmc/system/hades/colors-white.png</texture>
@@ -2887,7 +2887,7 @@
 						</control>
 						<control type="textbox">
 							<left>195</left>
-							<top>-2.5</top>
+							<top>-1.5</top>
 							<width>365</width>
 							<height min="1" max="76">auto</height>
 							<align>right</align>
@@ -2897,7 +2897,7 @@
 						</control>
 						<control type="image">
 							<left>0</left>
-							<top>-3.5</top>
+							<top>-2.5</top>
 							<width>560</width>
 							<height>1</height>
 							<texture colordiffuse="FF1E2128">special://xbmc/system/hades/colors-white.png</texture>
@@ -2935,7 +2935,7 @@
 						</control>
 						<control type="textbox">
 							<left>270</left>
-							<top>-2.5</top>
+							<top>-1.5</top>
 							<width>290</width>
 							<height min="1" max="76">auto</height>
 							<align>right</align>
@@ -2945,7 +2945,7 @@
 						</control>
 						<control type="image">
 							<left>0</left>
-							<top>-3.5</top>
+							<top>-2.5</top>
 							<width>560</width>
 							<height>1</height>
 							<texture colordiffuse="FF1E2128">special://xbmc/system/hades/colors-white.png</texture>
@@ -3156,7 +3156,7 @@
 						</control>
 						<control type="textbox">
 							<left>220</left>
-							<top>-2.5</top>
+							<top>-1.5</top>
 							<width>340</width>
 							<height min="1" max="111">auto</height>
 							<align>right</align>
@@ -3167,7 +3167,7 @@
 						</control>
 						<control type="textbox">
 							<left>220</left>
-							<top>-2.5</top>
+							<top>-1.5</top>
 							<width>340</width>
 							<height min="1" max="111">auto</height>
 							<align>right</align>
@@ -3178,7 +3178,7 @@
 						</control>
 						<control type="image">
 							<left>0</left>
-							<top>-3.5</top>
+							<top>-2.5</top>
 							<width>560</width>
 							<height>1</height>
 							<texture colordiffuse="FF1E2128">special://xbmc/system/hades/colors-white.png</texture>
@@ -3386,7 +3386,7 @@
 						</control>
 						<control type="textbox">
 							<left>85</left>
-							<top>-2.5</top>
+							<top>-1.5</top>
 							<width>475</width>
 							<height min="1" max="41">auto</height>
 							<align>right</align>
@@ -3396,7 +3396,7 @@
 						</control>
 						<control type="image">
 							<left>0</left>
-							<top>-3.5</top>
+							<top>-2.5</top>
 							<width>560</width>
 							<height>1</height>
 							<texture colordiffuse="FF1E2128">special://xbmc/system/hades/colors-white.png</texture>
@@ -3434,7 +3434,7 @@
 						</control>
 						<control type="textbox">
 							<left>95</left>
-							<top>-2.5</top>
+							<top>-1.5</top>
 							<width>465</width>
 							<height min="1" max="41">auto</height>
 							<align>right</align>
@@ -3444,7 +3444,7 @@
 						</control>
 						<control type="image">
 							<left>0</left>
-							<top>-3.5</top>
+							<top>-2.5</top>
 							<width>560</width>
 							<height>1</height>
 							<texture colordiffuse="FF1E2128">special://xbmc/system/hades/colors-white.png</texture>
@@ -4103,7 +4103,7 @@
 						</control>
 						<control type="textbox">
 							<left>215</left>
-							<top>-2.5</top>
+							<top>-1.5</top>
 							<width>345</width>
 							<height min="1" max="111">auto</height>
 							<align>right</align>
@@ -4113,7 +4113,7 @@
 						</control>
 						<control type="image">
 							<left>0</left>
-							<top>-3.5</top>
+							<top>-2.5</top>
 							<width>560</width>
 							<height>1</height>
 							<texture colordiffuse="FF1E2128">special://xbmc/system/hades/colors-white.png</texture>
@@ -4257,7 +4257,7 @@
 						</control>
 						<control type="textbox">
 							<left>110</left>
-							<top>-2.5</top>
+							<top>-1.5</top>
 							<width>450</width>
 							<height min="1" max="111">auto</height>
 							<align>right</align>
@@ -4267,7 +4267,7 @@
 						</control>
 						<control type="image">
 							<left>0</left>
-							<top>-3.5</top>
+							<top>-2.5</top>
 							<width>560</width>
 							<height>1</height>
 							<texture colordiffuse="FF1E2128">special://xbmc/system/hades/colors-white.png</texture>
@@ -4604,7 +4604,7 @@
 						</control>
 						<control type="textbox">
 							<left>280</left>
-							<top>-3</top>
+							<top>-1.5</top>
 							<width>280</width>
 							<height min="1" max="78">auto</height>
 							<align>right</align>
@@ -4614,7 +4614,7 @@
 						</control>
 						<control type="image">
 							<left>0</left>
-							<top>-4</top>
+							<top>-2.5</top>
 							<width>560</width>
 							<height>1</height>
 							<texture colordiffuse="FF1E2128">special://xbmc/system/hades/colors-white.png</texture>
@@ -4695,7 +4695,7 @@
 						</control>
 						<control type="textbox">
 							<left>130</left>
-							<top>-2.5</top>
+							<top>-1.5</top>
 							<width>430</width>
 							<height min="1" max="76">auto</height>
 							<align>right</align>
@@ -4705,7 +4705,7 @@
 						</control>
 						<control type="image">
 							<left>0</left>
-							<top>-3.5</top>
+							<top>-2.5</top>
 							<width>560</width>
 							<height>1</height>
 							<texture colordiffuse="FF1E2128">special://xbmc/system/hades/colors-white.png</texture>
@@ -4743,7 +4743,7 @@
 						</control>
 						<control type="textbox">
 							<left>85</left>
-							<top>-2.5</top>
+							<top>-1.5</top>
 							<width>475</width>
 							<height min="1" max="76">auto</height>
 							<align>right</align>
@@ -4753,7 +4753,7 @@
 						</control>
 						<control type="image">
 							<left>0</left>
-							<top>-3.5</top>
+							<top>-2.5</top>
 							<width>560</width>
 							<height>1</height>
 							<texture colordiffuse="FF1E2128">special://xbmc/system/hades/colors-white.png</texture>
@@ -4856,7 +4856,7 @@
 						</control>
 						<control type="textbox">
 							<left>240</left>
-							<top>-2.5</top>
+							<top>-1.5</top>
 							<width>320</width>
 							<height min="1" max="76">auto</height>
 							<align>right</align>
@@ -4866,7 +4866,7 @@
 						</control>
 						<control type="image">
 							<left>0</left>
-							<top>-3.5</top>
+							<top>-2.5</top>
 							<width>560</width>
 							<height>1</height>
 							<texture colordiffuse="FF1E2128">special://xbmc/system/hades/colors-white.png</texture>
@@ -4882,18 +4882,18 @@
 						<left>632</left>
 						<top>176</top>
 						<width>560</width>
-						<height>104</height>
+						<height>120</height>
 						<texture border="28" colordiffuse="FF212328">special://xbmc/system/hades/shapes/r28.png</texture>
 						<aspectratio>stretch</aspectratio>
 					</control>
 					<control type="label">
 						<left>656</left>
-						<top>186</top>
-						<width>520</width>
-						<height>36</height>
+						<top>182</top>
+						<width>512</width>
+						<height>34</height>
 						<aligny>center</aligny>
 						<font>HadesPanelHead</font>
-						<textcolor>FFA3A8B2</textcolor>
+						<textcolor>FFFFDEB3</textcolor>
 						<label>$LOCALIZE[67401]</label>
 						<align>left</align>
 						<disabledcolor>40FFFFFF</disabledcolor>
@@ -4901,26 +4901,181 @@
 						<scroll estuary="false">true</scroll>
 						<scrollspeed>40</scrollspeed>
 					</control>
-					<control type="label">
-						<left>656</left>
-						<top>220</top>
-						<width>520</width>
-						<height>50</height>
-						<aligny>center</aligny>
-						<font>HadesHeading</font>
-						<textcolor>FFF7F6F2</textcolor>
-						<label>$INFO[Window(Home).Property(hades.dv.l1),, nits]</label>
+					<control type="group">
 						<visible>!String.IsEmpty(Window(Home).Property(hades.dv.l1))</visible>
-						<align>left</align>
-						<disabledcolor>40FFFFFF</disabledcolor>
-						<selectedcolor>FFFFB70F</selectedcolor>
-						<scroll estuary="false">true</scroll>
-						<scrollspeed>40</scrollspeed>
+						<control type="group">
+							<left>656</left>
+							<top>216</top>
+							<width>170</width>
+							<height>78</height>
+							<control type="label">
+								<left>0</left>
+								<top>0</top>
+								<width>170</width>
+								<height>26</height>
+								<aligny>center</aligny>
+								<font>HadesScopeLabel</font>
+								<textcolor>FFA3A8B2</textcolor>
+								<label>$LOCALIZE[67212]</label>
+								<align>left</align>
+								<disabledcolor>40FFFFFF</disabledcolor>
+								<selectedcolor>FFFFB70F</selectedcolor>
+								<scroll estuary="false">true</scroll>
+								<scrollspeed>40</scrollspeed>
+							</control>
+							<control type="grouplist">
+								<left>0</left>
+								<top>26</top>
+								<width>170</width>
+								<height>52</height>
+								<orientation>horizontal</orientation>
+								<itemgap>6</itemgap>
+								<control type="label">
+									<width min="1" max="160">auto</width>
+									<height>44</height>
+									<aligny>center</aligny>
+									<font>HadesScopeSecond</font>
+									<textcolor>FFF7F6F2</textcolor>
+									<label>$INFO[Window(Home).Property(hades.dv.l1peak)]</label>
+									<align>left</align>
+									<disabledcolor>40FFFFFF</disabledcolor>
+									<selectedcolor>FFFFB70F</selectedcolor>
+									<scroll estuary="false">true</scroll>
+									<scrollspeed>40</scrollspeed>
+								</control>
+								<control type="label">
+									<width min="1" max="80">auto</width>
+									<height>52</height>
+									<aligny>center</aligny>
+									<font>HadesScopeUnit</font>
+									<textcolor>FFA3A8B2</textcolor>
+									<label>nits</label>
+									<align>left</align>
+									<disabledcolor>40FFFFFF</disabledcolor>
+									<selectedcolor>FFFFB70F</selectedcolor>
+									<scroll estuary="false">true</scroll>
+									<scrollspeed>40</scrollspeed>
+								</control>
+								<align>left</align>
+							</control>
+						</control>
+						<control type="group">
+							<left>832</left>
+							<top>216</top>
+							<width>170</width>
+							<height>78</height>
+							<control type="label">
+								<left>0</left>
+								<top>0</top>
+								<width>170</width>
+								<height>26</height>
+								<aligny>center</aligny>
+								<font>HadesScopeLabel</font>
+								<textcolor>FFA3A8B2</textcolor>
+								<label>$LOCALIZE[67213]</label>
+								<align>left</align>
+								<disabledcolor>40FFFFFF</disabledcolor>
+								<selectedcolor>FFFFB70F</selectedcolor>
+								<scroll estuary="false">true</scroll>
+								<scrollspeed>40</scrollspeed>
+							</control>
+							<control type="grouplist">
+								<left>0</left>
+								<top>26</top>
+								<width>170</width>
+								<height>52</height>
+								<orientation>horizontal</orientation>
+								<itemgap>6</itemgap>
+								<control type="label">
+									<width min="1" max="160">auto</width>
+									<height>44</height>
+									<aligny>center</aligny>
+									<font>HadesScopeSecond</font>
+									<textcolor>FFF7F6F2</textcolor>
+									<label>$INFO[Window(Home).Property(hades.dv.l1average)]</label>
+									<align>left</align>
+									<disabledcolor>40FFFFFF</disabledcolor>
+									<selectedcolor>FFFFB70F</selectedcolor>
+									<scroll estuary="false">true</scroll>
+									<scrollspeed>40</scrollspeed>
+								</control>
+								<control type="label">
+									<width min="1" max="80">auto</width>
+									<height>52</height>
+									<aligny>center</aligny>
+									<font>HadesScopeUnit</font>
+									<textcolor>FFA3A8B2</textcolor>
+									<label>nits</label>
+									<align>left</align>
+									<disabledcolor>40FFFFFF</disabledcolor>
+									<selectedcolor>FFFFB70F</selectedcolor>
+									<scroll estuary="false">true</scroll>
+									<scrollspeed>40</scrollspeed>
+								</control>
+								<align>left</align>
+							</control>
+						</control>
+						<control type="group">
+							<left>1008</left>
+							<top>216</top>
+							<width>170</width>
+							<height>78</height>
+							<control type="label">
+								<left>0</left>
+								<top>0</top>
+								<width>170</width>
+								<height>26</height>
+								<aligny>center</aligny>
+								<font>HadesScopeLabel</font>
+								<textcolor>FFA3A8B2</textcolor>
+								<label>$LOCALIZE[66785]</label>
+								<align>left</align>
+								<disabledcolor>40FFFFFF</disabledcolor>
+								<selectedcolor>FFFFB70F</selectedcolor>
+								<scroll estuary="false">true</scroll>
+								<scrollspeed>40</scrollspeed>
+							</control>
+							<control type="grouplist">
+								<left>0</left>
+								<top>26</top>
+								<width>170</width>
+								<height>52</height>
+								<orientation>horizontal</orientation>
+								<itemgap>6</itemgap>
+								<control type="label">
+									<width min="1" max="160">auto</width>
+									<height>44</height>
+									<aligny>center</aligny>
+									<font>HadesScopeSecond</font>
+									<textcolor>FFF7F6F2</textcolor>
+									<label>$INFO[Window(Home).Property(hades.dv.l1black)]</label>
+									<align>left</align>
+									<disabledcolor>40FFFFFF</disabledcolor>
+									<selectedcolor>FFFFB70F</selectedcolor>
+									<scroll estuary="false">true</scroll>
+									<scrollspeed>40</scrollspeed>
+								</control>
+								<control type="label">
+									<width min="1" max="80">auto</width>
+									<height>52</height>
+									<aligny>center</aligny>
+									<font>HadesScopeUnit</font>
+									<textcolor>FFA3A8B2</textcolor>
+									<label>nits</label>
+									<align>left</align>
+									<disabledcolor>40FFFFFF</disabledcolor>
+									<selectedcolor>FFFFB70F</selectedcolor>
+									<scroll estuary="false">true</scroll>
+									<scrollspeed>40</scrollspeed>
+								</control>
+								<align>left</align>
+							</control>
+						</control>
 					</control>
 					<control type="label">
 						<left>656</left>
-						<top>220</top>
-						<width>520</width>
+						<top>228</top>
+						<width>512</width>
 						<height>50</height>
 						<aligny>center</aligny>
 						<font>HadesHeading</font>
@@ -4937,18 +5092,18 @@
 						<left>1220</left>
 						<top>176</top>
 						<width>560</width>
-						<height>104</height>
+						<height>120</height>
 						<texture border="28" colordiffuse="FF212328">special://xbmc/system/hades/shapes/r28.png</texture>
 						<aspectratio>stretch</aspectratio>
 					</control>
 					<control type="label">
 						<left>1244</left>
-						<top>186</top>
-						<width>520</width>
-						<height>36</height>
+						<top>182</top>
+						<width>512</width>
+						<height>34</height>
 						<aligny>center</aligny>
 						<font>HadesPanelHead</font>
-						<textcolor>FFA3A8B2</textcolor>
+						<textcolor>FFFFDEB3</textcolor>
 						<label>$ADDON[skin.estuary 51836]</label>
 						<align>left</align>
 						<disabledcolor>40FFFFFF</disabledcolor>
@@ -4956,26 +5111,125 @@
 						<scroll estuary="false">true</scroll>
 						<scrollspeed>40</scrollspeed>
 					</control>
-					<control type="label">
-						<left>1244</left>
-						<top>220</top>
-						<width>520</width>
-						<height>50</height>
-						<aligny>center</aligny>
-						<font>HadesHeading</font>
-						<textcolor>FFF7F6F2</textcolor>
-						<label>$INFO[Window(Home).Property(hades.dv.source),, nits]</label>
+					<control type="group">
 						<visible>!String.IsEmpty(Window(Home).Property(hades.dv.source))</visible>
-						<align>left</align>
-						<disabledcolor>40FFFFFF</disabledcolor>
-						<selectedcolor>FFFFB70F</selectedcolor>
-						<scroll estuary="false">true</scroll>
-						<scrollspeed>40</scrollspeed>
+						<control type="group">
+							<left>1244</left>
+							<top>216</top>
+							<width>170</width>
+							<height>78</height>
+							<control type="label">
+								<left>0</left>
+								<top>0</top>
+								<width>170</width>
+								<height>26</height>
+								<aligny>center</aligny>
+								<font>HadesScopeLabel</font>
+								<textcolor>FFA3A8B2</textcolor>
+								<label>$LOCALIZE[67212]</label>
+								<align>left</align>
+								<disabledcolor>40FFFFFF</disabledcolor>
+								<selectedcolor>FFFFB70F</selectedcolor>
+								<scroll estuary="false">true</scroll>
+								<scrollspeed>40</scrollspeed>
+							</control>
+							<control type="grouplist">
+								<left>0</left>
+								<top>26</top>
+								<width>170</width>
+								<height>52</height>
+								<orientation>horizontal</orientation>
+								<itemgap>6</itemgap>
+								<control type="label">
+									<width min="1" max="160">auto</width>
+									<height>44</height>
+									<aligny>center</aligny>
+									<font>HadesScopeSecond</font>
+									<textcolor>FFF7F6F2</textcolor>
+									<label>$INFO[Window(Home).Property(hades.dv.sourcepeak)]</label>
+									<align>left</align>
+									<disabledcolor>40FFFFFF</disabledcolor>
+									<selectedcolor>FFFFB70F</selectedcolor>
+									<scroll estuary="false">true</scroll>
+									<scrollspeed>40</scrollspeed>
+								</control>
+								<control type="label">
+									<width min="1" max="80">auto</width>
+									<height>52</height>
+									<aligny>center</aligny>
+									<font>HadesScopeUnit</font>
+									<textcolor>FFA3A8B2</textcolor>
+									<label>nits</label>
+									<align>left</align>
+									<disabledcolor>40FFFFFF</disabledcolor>
+									<selectedcolor>FFFFB70F</selectedcolor>
+									<scroll estuary="false">true</scroll>
+									<scrollspeed>40</scrollspeed>
+								</control>
+								<align>left</align>
+							</control>
+						</control>
+						<control type="group">
+							<left>1420</left>
+							<top>216</top>
+							<width>170</width>
+							<height>78</height>
+							<control type="label">
+								<left>0</left>
+								<top>0</top>
+								<width>170</width>
+								<height>26</height>
+								<aligny>center</aligny>
+								<font>HadesScopeLabel</font>
+								<textcolor>FFA3A8B2</textcolor>
+								<label>$LOCALIZE[66785]</label>
+								<align>left</align>
+								<disabledcolor>40FFFFFF</disabledcolor>
+								<selectedcolor>FFFFB70F</selectedcolor>
+								<scroll estuary="false">true</scroll>
+								<scrollspeed>40</scrollspeed>
+							</control>
+							<control type="grouplist">
+								<left>0</left>
+								<top>26</top>
+								<width>170</width>
+								<height>52</height>
+								<orientation>horizontal</orientation>
+								<itemgap>6</itemgap>
+								<control type="label">
+									<width min="1" max="160">auto</width>
+									<height>44</height>
+									<aligny>center</aligny>
+									<font>HadesScopeSecond</font>
+									<textcolor>FFF7F6F2</textcolor>
+									<label>$INFO[Window(Home).Property(hades.dv.sourceblack)]</label>
+									<align>left</align>
+									<disabledcolor>40FFFFFF</disabledcolor>
+									<selectedcolor>FFFFB70F</selectedcolor>
+									<scroll estuary="false">true</scroll>
+									<scrollspeed>40</scrollspeed>
+								</control>
+								<control type="label">
+									<width min="1" max="80">auto</width>
+									<height>52</height>
+									<aligny>center</aligny>
+									<font>HadesScopeUnit</font>
+									<textcolor>FFA3A8B2</textcolor>
+									<label>nits</label>
+									<align>left</align>
+									<disabledcolor>40FFFFFF</disabledcolor>
+									<selectedcolor>FFFFB70F</selectedcolor>
+									<scroll estuary="false">true</scroll>
+									<scrollspeed>40</scrollspeed>
+								</control>
+								<align>left</align>
+							</control>
+						</control>
 					</control>
 					<control type="label">
 						<left>1244</left>
-						<top>220</top>
-						<width>520</width>
+						<top>228</top>
+						<width>512</width>
 						<height>50</height>
 						<aligny>center</aligny>
 						<font>HadesHeading</font>
@@ -4990,13 +5244,21 @@
 					</control>
 					<control type="group">
 						<left>632</left>
-						<top>292</top>
+						<top>308</top>
 						<visible>!String.IsEmpty(Window(Home).Property(hades.l1graph))</visible>
-						<control type="label">
+						<control type="image">
 							<left>0</left>
 							<top>0</top>
-							<width>1072</width>
-							<height>34</height>
+							<width>1148</width>
+							<height>228</height>
+							<texture border="28" colordiffuse="FF212328">special://xbmc/system/hades/shapes/r28.png</texture>
+							<aspectratio>stretch</aspectratio>
+						</control>
+						<control type="label">
+							<left>24</left>
+							<top>4</top>
+							<width>1100</width>
+							<height>36</height>
 							<aligny>center</aligny>
 							<font>HadesPanelHead</font>
 							<textcolor>FFFFDEB3</textcolor>
@@ -5009,10 +5271,10 @@
 							<scrollspeed>40</scrollspeed>
 						</control>
 						<control type="label">
-							<left>0</left>
-							<top>0</top>
-							<width>1072</width>
-							<height>34</height>
+							<left>24</left>
+							<top>4</top>
+							<width>1100</width>
+							<height>36</height>
 							<aligny>center</aligny>
 							<font>HadesPanelHead</font>
 							<textcolor>FFFFDEB3</textcolor>
@@ -5025,10 +5287,10 @@
 							<scrollspeed>40</scrollspeed>
 						</control>
 						<control type="label">
-							<left>0</left>
-							<top>0</top>
-							<width>1072</width>
-							<height>34</height>
+							<left>24</left>
+							<top>4</top>
+							<width>1100</width>
+							<height>36</height>
 							<aligny>center</aligny>
 							<font>HadesPanelHead</font>
 							<textcolor>FFFFDEB3</textcolor>
@@ -5040,36 +5302,35 @@
 							<scroll estuary="false">true</scroll>
 							<scrollspeed>40</scrollspeed>
 						</control>
-						<control type="label">
-							<left>0</left>
-							<top>214</top>
-							<width>1148</width>
-							<height>36</height>
-							<aligny>center</aligny>
-							<font>HadesPanel</font>
-							<textcolor>FFC6C9D0</textcolor>
-							<label>$ADDON[skin.estuary 55724]$INFO[Window(Home).Property(hades.l1graph.peak), , nits]    $ADDON[skin.estuary 55725]$INFO[Window(Home).Property(hades.l1graph.mean), , nits]</label>
-							<align>left</align>
-							<disabledcolor>40FFFFFF</disabledcolor>
-							<selectedcolor>FFFFB70F</selectedcolor>
-							<scroll estuary="false">true</scroll>
-							<scrollspeed>40</scrollspeed>
-						</control>
 						<control type="image">
-							<left>0</left>
-							<top>38</top>
-							<width>1072</width>
-							<height>164</height>
+							<left>24</left>
+							<top>40</top>
+							<width>1024</width>
+							<height>132</height>
 							<aspectratio>stretch</aspectratio>
 							<texture background="true">$INFO[Window(Home).Property(hades.l1graph)]</texture>
 						</control>
+						<control type="slider">
+							<left>18</left>
+							<top>34</top>
+							<width>1036</width>
+							<height>138</height>
+							<enable>false</enable>
+							<texturesliderbar colordiffuse="00FFFFFF">special://xbmc/system/hades/shapes/place.png</texturesliderbar>
+							<texturesliderbardisabled colordiffuse="00FFFFFF">special://xbmc/system/hades/shapes/place.png</texturesliderbardisabled>
+							<textureslidernib colordiffuse="FFFFDEB3">special://xbmc/system/hades/shapes/place.png</textureslidernib>
+							<textureslidernibfocus colordiffuse="FFFFDEB3">special://xbmc/system/hades/shapes/place.png</textureslidernibfocus>
+							<textureslidernibdisabled colordiffuse="FFFFDEB3">special://xbmc/system/hades/shapes/place.png</textureslidernibdisabled>
+							<info>Player.Progress</info>
+							<orientation>horizontal</orientation>
+						</control>
 						<control type="label">
-							<left>1080</left>
-							<top>40</top>
+							<left>1056</left>
+							<top>41</top>
 							<width>68</width>
-							<height>28</height>
+							<height>24</height>
 							<aligny>center</aligny>
-							<font>HadesPanelSmall</font>
+							<font>HadesScopeTick</font>
 							<textcolor>FFA3A8B2</textcolor>
 							<label>$NUMBER[4000]</label>
 							<align>left</align>
@@ -5079,12 +5340,12 @@
 							<scrollspeed>40</scrollspeed>
 						</control>
 						<control type="label">
-							<left>1080</left>
-							<top>64</top>
+							<left>1056</left>
+							<top>61</top>
 							<width>68</width>
-							<height>28</height>
+							<height>24</height>
 							<aligny>center</aligny>
-							<font>HadesPanelSmall</font>
+							<font>HadesScopeTick</font>
 							<textcolor>FFA3A8B2</textcolor>
 							<label>$NUMBER[1000]</label>
 							<align>left</align>
@@ -5094,12 +5355,12 @@
 							<scrollspeed>40</scrollspeed>
 						</control>
 						<control type="label">
-							<left>1080</left>
-							<top>104</top>
+							<left>1056</left>
+							<top>93</top>
 							<width>68</width>
-							<height>28</height>
+							<height>24</height>
 							<aligny>center</aligny>
-							<font>HadesPanelSmall</font>
+							<font>HadesScopeTick</font>
 							<textcolor>FFA3A8B2</textcolor>
 							<label>$NUMBER[100]</label>
 							<align>left</align>
@@ -5108,17 +5369,51 @@
 							<scroll estuary="false">true</scroll>
 							<scrollspeed>40</scrollspeed>
 						</control>
-						<control type="progress">
-							<left>0</left>
-							<top>206</top>
-							<width>1072</width>
-							<height>4</height>
-							<texturebg colordiffuse="20FFFFFF">special://xbmc/system/hades/colors-white.png</texturebg>
-							<midtexture colordiffuse="FFFFDEB3">special://xbmc/system/hades/colors-white.png</midtexture>
-							<info>Player.Progress</info>
-							<lefttexture />
-							<righttexture />
-							<overlaytexture />
+						<control type="image">
+							<left>24</left>
+							<top>191</top>
+							<width>14</width>
+							<height>14</height>
+							<texture colordiffuse="FF8E99AD">special://xbmc/system/hades/shapes/whole.png</texture>
+							<aspectratio>stretch</aspectratio>
+						</control>
+						<control type="label">
+							<left>50</left>
+							<top>180</top>
+							<width>520</width>
+							<height>36</height>
+							<aligny>center</aligny>
+							<font>HadesPanel</font>
+							<textcolor>FFA3A8B2</textcolor>
+							<label>$ADDON[skin.estuary 55724]$INFO[Window(Home).Property(hades.l1graph.peak),  [COLOR FFF7F6F2], nits[/COLOR]]</label>
+							<align>left</align>
+							<disabledcolor>40FFFFFF</disabledcolor>
+							<selectedcolor>FFFFB70F</selectedcolor>
+							<scroll estuary="false">true</scroll>
+							<scrollspeed>40</scrollspeed>
+						</control>
+						<control type="image">
+							<left>574</left>
+							<top>191</top>
+							<width>14</width>
+							<height>14</height>
+							<texture colordiffuse="FFFFDEB3">special://xbmc/system/hades/shapes/whole.png</texture>
+							<aspectratio>stretch</aspectratio>
+						</control>
+						<control type="label">
+							<left>600</left>
+							<top>180</top>
+							<width>520</width>
+							<height>36</height>
+							<aligny>center</aligny>
+							<font>HadesPanel</font>
+							<textcolor>FFA3A8B2</textcolor>
+							<label>$ADDON[skin.estuary 55725]$INFO[Window(Home).Property(hades.l1graph.mean),  [COLOR FFF7F6F2], nits[/COLOR]]</label>
+							<align>left</align>
+							<disabledcolor>40FFFFFF</disabledcolor>
+							<selectedcolor>FFFFB70F</selectedcolor>
+							<scroll estuary="false">true</scroll>
+							<scrollspeed>40</scrollspeed>
 						</control>
 					</control>
 					<control type="group">
@@ -8253,7 +8548,7 @@
 						</control>
 						<control type="textbox">
 							<left>255</left>
-							<top>-2.5</top>
+							<top>-1.5</top>
 							<width>305</width>
 							<height min="1" max="76">auto</height>
 							<align>right</align>
@@ -8263,7 +8558,7 @@
 						</control>
 						<control type="image">
 							<left>0</left>
-							<top>-3.5</top>
+							<top>-2.5</top>
 							<width>560</width>
 							<height>1</height>
 							<texture colordiffuse="FF1E2128">special://xbmc/system/hades/colors-white.png</texture>
@@ -8323,7 +8618,7 @@
 						</control>
 						<control type="textbox">
 							<left>305</left>
-							<top>-2.5</top>
+							<top>-1.5</top>
 							<width>255</width>
 							<height min="1" max="76">auto</height>
 							<align>right</align>
@@ -8334,7 +8629,7 @@
 						</control>
 						<control type="textbox">
 							<left>305</left>
-							<top>-2.5</top>
+							<top>-1.5</top>
 							<width>255</width>
 							<height min="1" max="76">auto</height>
 							<align>right</align>
@@ -8345,7 +8640,7 @@
 						</control>
 						<control type="image">
 							<left>0</left>
-							<top>-3.5</top>
+							<top>-2.5</top>
 							<width>560</width>
 							<height>1</height>
 							<texture colordiffuse="FF1E2128">special://xbmc/system/hades/colors-white.png</texture>
@@ -8470,7 +8765,7 @@
 						</control>
 						<control type="textbox">
 							<left>190</left>
-							<top>-2.5</top>
+							<top>-1.5</top>
 							<width>370</width>
 							<height min="1" max="111">auto</height>
 							<align>right</align>
@@ -8481,7 +8776,7 @@
 						</control>
 						<control type="textbox">
 							<left>190</left>
-							<top>-2.5</top>
+							<top>-1.5</top>
 							<width>370</width>
 							<height min="1" max="111">auto</height>
 							<align>right</align>
@@ -8492,7 +8787,7 @@
 						</control>
 						<control type="image">
 							<left>0</left>
-							<top>-3.5</top>
+							<top>-2.5</top>
 							<width>560</width>
 							<height>1</height>
 							<texture colordiffuse="FF1E2128">special://xbmc/system/hades/colors-white.png</texture>
@@ -8660,7 +8955,7 @@
 						</control>
 						<control type="textbox">
 							<left>50</left>
-							<top>-2.5</top>
+							<top>-1.5</top>
 							<width>510</width>
 							<height min="1" max="76">auto</height>
 							<align>right</align>
@@ -8670,7 +8965,7 @@
 						</control>
 						<control type="image">
 							<left>0</left>
-							<top>-3.5</top>
+							<top>-2.5</top>
 							<width>560</width>
 							<height>1</height>
 							<texture colordiffuse="FF1E2128">special://xbmc/system/hades/colors-white.png</texture>
@@ -8730,7 +9025,7 @@
 						</control>
 						<control type="textbox">
 							<left>50</left>
-							<top>-2.5</top>
+							<top>-1.5</top>
 							<width>510</width>
 							<height min="1" max="76">auto</height>
 							<align>right</align>
@@ -8740,7 +9035,7 @@
 						</control>
 						<control type="image">
 							<left>0</left>
-							<top>-3.5</top>
+							<top>-2.5</top>
 							<width>560</width>
 							<height>1</height>
 							<texture colordiffuse="FF1E2128">special://xbmc/system/hades/colors-white.png</texture>
@@ -8800,7 +9095,7 @@
 						</control>
 						<control type="textbox">
 							<left>50</left>
-							<top>-2.5</top>
+							<top>-1.5</top>
 							<width>510</width>
 							<height min="1" max="76">auto</height>
 							<align>right</align>
@@ -8810,7 +9105,7 @@
 						</control>
 						<control type="image">
 							<left>0</left>
-							<top>-3.5</top>
+							<top>-2.5</top>
 							<width>560</width>
 							<height>1</height>
 							<texture colordiffuse="FF1E2128">special://xbmc/system/hades/colors-white.png</texture>
@@ -8870,7 +9165,7 @@
 						</control>
 						<control type="textbox">
 							<left>50</left>
-							<top>-2.5</top>
+							<top>-1.5</top>
 							<width>510</width>
 							<height min="1" max="76">auto</height>
 							<align>right</align>
@@ -8880,7 +9175,7 @@
 						</control>
 						<control type="image">
 							<left>0</left>
-							<top>-3.5</top>
+							<top>-2.5</top>
 							<width>560</width>
 							<height>1</height>
 							<texture colordiffuse="FF1E2128">special://xbmc/system/hades/colors-white.png</texture>
@@ -8940,7 +9235,7 @@
 						</control>
 						<control type="textbox">
 							<left>50</left>
-							<top>-2.5</top>
+							<top>-1.5</top>
 							<width>510</width>
 							<height min="1" max="76">auto</height>
 							<align>right</align>
@@ -8950,7 +9245,7 @@
 						</control>
 						<control type="image">
 							<left>0</left>
-							<top>-3.5</top>
+							<top>-2.5</top>
 							<width>560</width>
 							<height>1</height>
 							<texture colordiffuse="FF1E2128">special://xbmc/system/hades/colors-white.png</texture>
@@ -9010,7 +9305,7 @@
 						</control>
 						<control type="textbox">
 							<left>50</left>
-							<top>-2.5</top>
+							<top>-1.5</top>
 							<width>510</width>
 							<height min="1" max="76">auto</height>
 							<align>right</align>
@@ -9020,7 +9315,7 @@
 						</control>
 						<control type="image">
 							<left>0</left>
-							<top>-3.5</top>
+							<top>-2.5</top>
 							<width>560</width>
 							<height>1</height>
 							<texture colordiffuse="FF1E2128">special://xbmc/system/hades/colors-white.png</texture>
@@ -9668,7 +9963,7 @@
 						</control>
 						<control type="textbox">
 							<left>153</left>
-							<top>-3.5</top>
+							<top>-2.5</top>
 							<width>407</width>
 							<height min="1" max="218">auto</height>
 							<align>right</align>
@@ -9679,7 +9974,7 @@
 						</control>
 						<control type="textbox">
 							<left>153</left>
-							<top>-3.5</top>
+							<top>-2.5</top>
 							<width>407</width>
 							<height min="1" max="218">auto</height>
 							<align>right</align>
@@ -9690,7 +9985,7 @@
 						</control>
 						<control type="image">
 							<left>0</left>
-							<top>-4.5</top>
+							<top>-3.5</top>
 							<width>560</width>
 							<height>1</height>
 							<texture colordiffuse="FF1E2128">special://xbmc/system/hades/colors-white.png</texture>
@@ -9834,7 +10129,7 @@
 						</control>
 						<control type="textbox">
 							<left>170</left>
-							<top>-3.5</top>
+							<top>-2.5</top>
 							<width>390</width>
 							<height min="1" max="147">auto</height>
 							<align>right</align>
@@ -9845,7 +10140,7 @@
 						</control>
 						<control type="textbox">
 							<left>170</left>
-							<top>-3.5</top>
+							<top>-2.5</top>
 							<width>390</width>
 							<height min="1" max="147">auto</height>
 							<align>right</align>
@@ -9856,7 +10151,7 @@
 						</control>
 						<control type="image">
 							<left>0</left>
-							<top>-4.5</top>
+							<top>-3.5</top>
 							<width>560</width>
 							<height>1</height>
 							<texture colordiffuse="FF1E2128">special://xbmc/system/hades/colors-white.png</texture>
@@ -9916,7 +10211,7 @@
 						</control>
 						<control type="textbox">
 							<left>285</left>
-							<top>-3.5</top>
+							<top>-2.5</top>
 							<width>275</width>
 							<height min="1" max="76">auto</height>
 							<align>right</align>
@@ -9926,7 +10221,7 @@
 						</control>
 						<control type="image">
 							<left>0</left>
-							<top>-4.5</top>
+							<top>-3.5</top>
 							<width>560</width>
 							<height>1</height>
 							<texture colordiffuse="FF1E2128">special://xbmc/system/hades/colors-white.png</texture>
@@ -10007,7 +10302,7 @@
 						</control>
 						<control type="textbox">
 							<left>330</left>
-							<top>-3.5</top>
+							<top>-2.5</top>
 							<width>230</width>
 							<height min="1" max="76">auto</height>
 							<align>right</align>
@@ -10017,7 +10312,7 @@
 						</control>
 						<control type="image">
 							<left>0</left>
-							<top>-4.5</top>
+							<top>-3.5</top>
 							<width>560</width>
 							<height>1</height>
 							<texture colordiffuse="FF1E2128">special://xbmc/system/hades/colors-white.png</texture>
@@ -10055,7 +10350,7 @@
 						</control>
 						<control type="textbox">
 							<left>170</left>
-							<top>-3.5</top>
+							<top>-2.5</top>
 							<width>390</width>
 							<height min="1" max="76">auto</height>
 							<align>right</align>
@@ -10065,7 +10360,7 @@
 						</control>
 						<control type="image">
 							<left>0</left>
-							<top>-4.5</top>
+							<top>-3.5</top>
 							<width>560</width>
 							<height>1</height>
 							<texture colordiffuse="FF1E2128">special://xbmc/system/hades/colors-white.png</texture>
@@ -10168,7 +10463,7 @@
 						</control>
 						<control type="textbox">
 							<left>285</left>
-							<top>-3.5</top>
+							<top>-2.5</top>
 							<width>275</width>
 							<height min="1" max="111">auto</height>
 							<align>right</align>
@@ -10179,7 +10474,7 @@
 						</control>
 						<control type="textbox">
 							<left>285</left>
-							<top>-3.5</top>
+							<top>-2.5</top>
 							<width>275</width>
 							<height min="1" max="111">auto</height>
 							<align>right</align>
@@ -10190,7 +10485,7 @@
 						</control>
 						<control type="image">
 							<left>0</left>
-							<top>-4.5</top>
+							<top>-3.5</top>
 							<width>560</width>
 							<height>1</height>
 							<texture colordiffuse="FF1E2128">special://xbmc/system/hades/colors-white.png</texture>
@@ -10228,7 +10523,7 @@
 						</control>
 						<control type="textbox">
 							<left>170</left>
-							<top>-3.5</top>
+							<top>-2.5</top>
 							<width>390</width>
 							<height min="1" max="111">auto</height>
 							<align>right</align>
@@ -10239,7 +10534,7 @@
 						</control>
 						<control type="textbox">
 							<left>170</left>
-							<top>-3.5</top>
+							<top>-2.5</top>
 							<width>390</width>
 							<height min="1" max="111">auto</height>
 							<align>right</align>
@@ -10250,7 +10545,7 @@
 						</control>
 						<control type="image">
 							<left>0</left>
-							<top>-4.5</top>
+							<top>-3.5</top>
 							<width>560</width>
 							<height>1</height>
 							<texture colordiffuse="FF1E2128">special://xbmc/system/hades/colors-white.png</texture>
@@ -13373,7 +13668,7 @@
 						</control>
 						<control type="textbox">
 							<left>305</left>
-							<top>-2.5</top>
+							<top>-1.5</top>
 							<width>255</width>
 							<height min="1" max="76">auto</height>
 							<align>right</align>
@@ -13384,7 +13679,7 @@
 						</control>
 						<control type="textbox">
 							<left>305</left>
-							<top>-2.5</top>
+							<top>-1.5</top>
 							<width>255</width>
 							<height min="1" max="76">auto</height>
 							<align>right</align>
@@ -13395,7 +13690,7 @@
 						</control>
 						<control type="image">
 							<left>0</left>
-							<top>-3.5</top>
+							<top>-2.5</top>
 							<width>560</width>
 							<height>1</height>
 							<texture colordiffuse="FF1E2128">special://xbmc/system/hades/colors-white.png</texture>
@@ -13541,7 +13836,7 @@
 						</control>
 						<control type="textbox">
 							<left>261</left>
-							<top>-2.5</top>
+							<top>-1.5</top>
 							<width>299</width>
 							<height min="1" max="147">auto</height>
 							<align>right</align>
@@ -13552,7 +13847,7 @@
 						</control>
 						<control type="textbox">
 							<left>261</left>
-							<top>-2.5</top>
+							<top>-1.5</top>
 							<width>299</width>
 							<height min="1" max="147">auto</height>
 							<align>right</align>
@@ -13563,7 +13858,7 @@
 						</control>
 						<control type="image">
 							<left>0</left>
-							<top>-3.5</top>
+							<top>-2.5</top>
 							<width>560</width>
 							<height>1</height>
 							<texture colordiffuse="FF1E2128">special://xbmc/system/hades/colors-white.png</texture>
@@ -13601,7 +13896,7 @@
 						</control>
 						<control type="textbox">
 							<left>264</left>
-							<top>-2.5</top>
+							<top>-1.5</top>
 							<width>296</width>
 							<height min="1" max="76">auto</height>
 							<align>right</align>
@@ -13611,7 +13906,7 @@
 						</control>
 						<control type="image">
 							<left>0</left>
-							<top>-3.5</top>
+							<top>-2.5</top>
 							<width>560</width>
 							<height>1</height>
 							<texture colordiffuse="FF1E2128">special://xbmc/system/hades/colors-white.png</texture>
@@ -13649,7 +13944,7 @@
 						</control>
 						<control type="textbox">
 							<left>320</left>
-							<top>-3</top>
+							<top>-1.5</top>
 							<width>240</width>
 							<height min="1" max="78">auto</height>
 							<align>right</align>
@@ -13659,7 +13954,7 @@
 						</control>
 						<control type="image">
 							<left>0</left>
-							<top>-4</top>
+							<top>-2.5</top>
 							<width>560</width>
 							<height>1</height>
 							<texture colordiffuse="FF1E2128">special://xbmc/system/hades/colors-white.png</texture>
@@ -13889,7 +14184,7 @@
 						</control>
 						<control type="textbox">
 							<left>180</left>
-							<top>-3</top>
+							<top>-1.5</top>
 							<width>380</width>
 							<height min="1" max="78">auto</height>
 							<align>right</align>
@@ -13899,7 +14194,7 @@
 						</control>
 						<control type="image">
 							<left>0</left>
-							<top>-4</top>
+							<top>-2.5</top>
 							<width>560</width>
 							<height>1</height>
 							<texture colordiffuse="FF1E2128">special://xbmc/system/hades/colors-white.png</texture>
@@ -13959,7 +14254,7 @@
 						</control>
 						<control type="textbox">
 							<left>255</left>
-							<top>-3</top>
+							<top>-1.5</top>
 							<width>305</width>
 							<height min="1" max="78">auto</height>
 							<align>right</align>
@@ -13969,7 +14264,7 @@
 						</control>
 						<control type="image">
 							<left>0</left>
-							<top>-4</top>
+							<top>-2.5</top>
 							<width>560</width>
 							<height>1</height>
 							<texture colordiffuse="FF1E2128">special://xbmc/system/hades/colors-white.png</texture>
@@ -14029,7 +14324,7 @@
 						</control>
 						<control type="textbox">
 							<left>254</left>
-							<top>-2.5</top>
+							<top>-1.5</top>
 							<width>306</width>
 							<height min="1" max="76">auto</height>
 							<align>right</align>
@@ -14039,7 +14334,7 @@
 						</control>
 						<control type="image">
 							<left>0</left>
-							<top>-3.5</top>
+							<top>-2.5</top>
 							<width>560</width>
 							<height>1</height>
 							<texture colordiffuse="FF1E2128">special://xbmc/system/hades/colors-white.png</texture>
@@ -14099,7 +14394,7 @@
 						</control>
 						<control type="textbox">
 							<left>85</left>
-							<top>-3</top>
+							<top>-1.5</top>
 							<width>475</width>
 							<height min="1" max="78">auto</height>
 							<align>right</align>
@@ -14109,7 +14404,7 @@
 						</control>
 						<control type="image">
 							<left>0</left>
-							<top>-4</top>
+							<top>-2.5</top>
 							<width>560</width>
 							<height>1</height>
 							<texture colordiffuse="FF1E2128">special://xbmc/system/hades/colors-white.png</texture>
@@ -14147,7 +14442,7 @@
 						</control>
 						<control type="textbox">
 							<left>270</left>
-							<top>-3</top>
+							<top>-1.5</top>
 							<width>290</width>
 							<height min="1" max="78">auto</height>
 							<align>right</align>
@@ -14157,7 +14452,7 @@
 						</control>
 						<control type="image">
 							<left>0</left>
-							<top>-4</top>
+							<top>-2.5</top>
 							<width>560</width>
 							<height>1</height>
 							<texture colordiffuse="FF1E2128">special://xbmc/system/hades/colors-white.png</texture>
@@ -14195,7 +14490,7 @@
 						</control>
 						<control type="textbox">
 							<left>270</left>
-							<top>-2.5</top>
+							<top>-1.5</top>
 							<width>290</width>
 							<height min="1" max="76">auto</height>
 							<align>right</align>
@@ -14205,7 +14500,7 @@
 						</control>
 						<control type="image">
 							<left>0</left>
-							<top>-3.5</top>
+							<top>-2.5</top>
 							<width>560</width>
 							<height>1</height>
 							<texture colordiffuse="FF1E2128">special://xbmc/system/hades/colors-white.png</texture>
@@ -14275,7 +14570,7 @@
 						</control>
 						<control type="textbox">
 							<left>255</left>
-							<top>-3</top>
+							<top>-1.5</top>
 							<width>305</width>
 							<height min="1" max="78">auto</height>
 							<align>right</align>
@@ -14285,7 +14580,7 @@
 						</control>
 						<control type="image">
 							<left>0</left>
-							<top>-4</top>
+							<top>-2.5</top>
 							<width>560</width>
 							<height>1</height>
 							<texture colordiffuse="FF1E2128">special://xbmc/system/hades/colors-white.png</texture>
@@ -14323,7 +14618,7 @@
 						</control>
 						<control type="textbox">
 							<left>170</left>
-							<top>-3</top>
+							<top>-1.5</top>
 							<width>390</width>
 							<height min="1" max="78">auto</height>
 							<align>right</align>
@@ -14333,7 +14628,7 @@
 						</control>
 						<control type="image">
 							<left>0</left>
-							<top>-4</top>
+							<top>-2.5</top>
 							<width>560</width>
 							<height>1</height>
 							<texture colordiffuse="FF1E2128">special://xbmc/system/hades/colors-white.png</texture>
@@ -14371,7 +14666,7 @@
 						</control>
 						<control type="textbox">
 							<left>280</left>
-							<top>-3</top>
+							<top>-1.5</top>
 							<width>280</width>
 							<height min="1" max="78">auto</height>
 							<align>right</align>
@@ -14381,7 +14676,7 @@
 						</control>
 						<control type="image">
 							<left>0</left>
-							<top>-4</top>
+							<top>-2.5</top>
 							<width>560</width>
 							<height>1</height>
 							<texture colordiffuse="FF1E2128">special://xbmc/system/hades/colors-white.png</texture>
@@ -14419,7 +14714,7 @@
 						</control>
 						<control type="textbox">
 							<left>255</left>
-							<top>-3</top>
+							<top>-1.5</top>
 							<width>305</width>
 							<height min="1" max="78">auto</height>
 							<align>right</align>
@@ -14429,7 +14724,7 @@
 						</control>
 						<control type="image">
 							<left>0</left>
-							<top>-4</top>
+							<top>-2.5</top>
 							<width>560</width>
 							<height>1</height>
 							<texture colordiffuse="FF1E2128">special://xbmc/system/hades/colors-white.png</texture>
@@ -14508,7 +14803,7 @@
 						</control>
 						<control type="textbox">
 							<left>230</left>
-							<top>-3</top>
+							<top>-1.5</top>
 							<width>330</width>
 							<height min="1" max="78">auto</height>
 							<align>right</align>
@@ -14518,7 +14813,7 @@
 						</control>
 						<control type="image">
 							<left>0</left>
-							<top>-4</top>
+							<top>-2.5</top>
 							<width>560</width>
 							<height>1</height>
 							<texture colordiffuse="FF1E2128">special://xbmc/system/hades/colors-white.png</texture>
@@ -14556,7 +14851,7 @@
 						</control>
 						<control type="textbox">
 							<left>160</left>
-							<top>-3</top>
+							<top>-1.5</top>
 							<width>400</width>
 							<height min="1" max="78">auto</height>
 							<align>right</align>
@@ -14566,7 +14861,7 @@
 						</control>
 						<control type="image">
 							<left>0</left>
-							<top>-4</top>
+							<top>-2.5</top>
 							<width>560</width>
 							<height>1</height>
 							<texture colordiffuse="FF1E2128">special://xbmc/system/hades/colors-white.png</texture>
@@ -14626,7 +14921,7 @@
 						</control>
 						<control type="textbox">
 							<left>230</left>
-							<top>-3</top>
+							<top>-1.5</top>
 							<width>330</width>
 							<height min="1" max="78">auto</height>
 							<align>right</align>
@@ -14636,7 +14931,7 @@
 						</control>
 						<control type="image">
 							<left>0</left>
-							<top>-4</top>
+							<top>-2.5</top>
 							<width>560</width>
 							<height>1</height>
 							<texture colordiffuse="FF1E2128">special://xbmc/system/hades/colors-white.png</texture>
@@ -14696,7 +14991,7 @@
 						</control>
 						<control type="textbox">
 							<left>180</left>
-							<top>-3</top>
+							<top>-1.5</top>
 							<width>380</width>
 							<height min="1" max="78">auto</height>
 							<align>right</align>
@@ -14706,7 +15001,7 @@
 						</control>
 						<control type="image">
 							<left>0</left>
-							<top>-4</top>
+							<top>-2.5</top>
 							<width>560</width>
 							<height>1</height>
 							<texture colordiffuse="FF1E2128">special://xbmc/system/hades/colors-white.png</texture>
@@ -14744,7 +15039,7 @@
 						</control>
 						<control type="textbox">
 							<left>270</left>
-							<top>-3</top>
+							<top>-1.5</top>
 							<width>290</width>
 							<height min="1" max="78">auto</height>
 							<align>right</align>
@@ -14754,7 +15049,7 @@
 						</control>
 						<control type="image">
 							<left>0</left>
-							<top>-4</top>
+							<top>-2.5</top>
 							<width>560</width>
 							<height>1</height>
 							<texture colordiffuse="FF1E2128">special://xbmc/system/hades/colors-white.png</texture>
@@ -14792,7 +15087,7 @@
 						</control>
 						<control type="textbox">
 							<left>95</left>
-							<top>-3</top>
+							<top>-1.5</top>
 							<width>465</width>
 							<height min="1" max="78">auto</height>
 							<align>right</align>
@@ -14802,7 +15097,7 @@
 						</control>
 						<control type="image">
 							<left>0</left>
-							<top>-4</top>
+							<top>-2.5</top>
 							<width>560</width>
 							<height>1</height>
 							<texture colordiffuse="FF1E2128">special://xbmc/system/hades/colors-white.png</texture>
@@ -14840,7 +15135,7 @@
 						</control>
 						<control type="textbox">
 							<left>137</left>
-							<top>-3</top>
+							<top>-1.5</top>
 							<width>423</width>
 							<height min="1" max="78">auto</height>
 							<align>right</align>
@@ -14850,7 +15145,7 @@
 						</control>
 						<control type="image">
 							<left>0</left>
-							<top>-4</top>
+							<top>-2.5</top>
 							<width>560</width>
 							<height>1</height>
 							<texture colordiffuse="FF1E2128">special://xbmc/system/hades/colors-white.png</texture>
@@ -14888,7 +15183,7 @@
 						</control>
 						<control type="textbox">
 							<left>118</left>
-							<top>-2.5</top>
+							<top>-1.5</top>
 							<width>442</width>
 							<height min="1" max="111">auto</height>
 							<align>right</align>
@@ -14899,7 +15194,7 @@
 						</control>
 						<control type="textbox">
 							<left>118</left>
-							<top>-2.5</top>
+							<top>-1.5</top>
 							<width>442</width>
 							<height min="1" max="111">auto</height>
 							<align>right</align>
@@ -14910,7 +15205,7 @@
 						</control>
 						<control type="image">
 							<left>0</left>
-							<top>-3.5</top>
+							<top>-2.5</top>
 							<width>560</width>
 							<height>1</height>
 							<texture colordiffuse="FF1E2128">special://xbmc/system/hades/colors-white.png</texture>
@@ -15466,6 +15761,18 @@
 							<texture colordiffuse="FF1E2128">special://xbmc/system/hades/colors-white.png</texture>
 							<aspectratio>stretch</aspectratio>
 						</control>
+						<control type="progress">
+							<left>0</left>
+							<bottom>0</bottom>
+							<width>560</width>
+							<height>6</height>
+							<info>Player.CacheLevel</info>
+							<texturebg border="3" colordiffuse="20FFFFFF">special://xbmc/system/hades/shapes/thin.png</texturebg>
+							<midtexture border="3" colordiffuse="FF8E99AD">special://xbmc/system/hades/shapes/thin.png</midtexture>
+							<lefttexture />
+							<righttexture />
+							<overlaytexture />
+						</control>
 						<control type="button" id="5664">
 							<left>0</left>
 							<top>0</top>
@@ -15531,6 +15838,18 @@
 							<texture colordiffuse="FF1E2128">special://xbmc/system/hades/colors-white.png</texture>
 							<aspectratio>stretch</aspectratio>
 						</control>
+						<control type="progress">
+							<left>0</left>
+							<bottom>0</bottom>
+							<width>560</width>
+							<height>6</height>
+							<info>Player.Process(videoqueuelevel)</info>
+							<texturebg border="3" colordiffuse="20FFFFFF">special://xbmc/system/hades/shapes/thin.png</texturebg>
+							<midtexture border="3" colordiffuse="FF8E99AD">special://xbmc/system/hades/shapes/thin.png</midtexture>
+							<lefttexture />
+							<righttexture />
+							<overlaytexture />
+						</control>
 					</control>
 					<control type="group">
 						<width>560</width>
@@ -15573,6 +15892,18 @@
 							<height>1</height>
 							<texture colordiffuse="FF1E2128">special://xbmc/system/hades/colors-white.png</texture>
 							<aspectratio>stretch</aspectratio>
+						</control>
+						<control type="progress">
+							<left>0</left>
+							<bottom>0</bottom>
+							<width>560</width>
+							<height>6</height>
+							<info>Player.Process(audioqueuelevel)</info>
+							<texturebg border="3" colordiffuse="20FFFFFF">special://xbmc/system/hades/shapes/thin.png</texturebg>
+							<midtexture border="3" colordiffuse="FF8E99AD">special://xbmc/system/hades/shapes/thin.png</midtexture>
+							<lefttexture />
+							<righttexture />
+							<overlaytexture />
 						</control>
 					</control>
 					<align>left</align>
@@ -16162,13 +16493,13 @@
 				<usecontrolcoords>true</usecontrolcoords>
 				<visible>!String.IsEmpty(Player.Process(videodvoutputchoice))</visible>
 				<control type="group">
-					<width>150</width>
+					<width>158</width>
 					<height>60</height>
 					<visible>!String.IsEmpty(Window(Home).Property(hades.sys.cpu)) | !String.IsEmpty(System.CPUTemperature)</visible>
 					<control type="label">
 						<left>0</left>
 						<top>0</top>
-						<width>150</width>
+						<width>158</width>
 						<height>24</height>
 						<aligny>center</aligny>
 						<font>HadesPanelSmall</font>
@@ -16183,10 +16514,10 @@
 					<control type="label">
 						<left>0</left>
 						<top>24</top>
-						<width>150</width>
+						<width>158</width>
 						<height>34</height>
 						<aligny>center</aligny>
-						<font>HadesPanelValue</font>
+						<font>HadesPanelHead</font>
 						<textcolor>FFF7F6F2</textcolor>
 						<label>$VAR[HadesBarCpuVar]</label>
 						<align>left</align>
@@ -16221,7 +16552,7 @@
 						<width>180</width>
 						<height>34</height>
 						<aligny>center</aligny>
-						<font>HadesPanelValue</font>
+						<font>HadesPanelHead</font>
 						<textcolor>FFF7F6F2</textcolor>
 						<label>$VAR[HadesStripGpuVar]</label>
 						<align>left</align>
@@ -16256,7 +16587,7 @@
 						<width>120</width>
 						<height>34</height>
 						<aligny>center</aligny>
-						<font>HadesPanelValue</font>
+						<font>HadesPanelHead</font>
 						<textcolor>FFF7F6F2</textcolor>
 						<label>$INFO[Window(Home).Property(hades.sys.memorypct),,%]</label>
 						<align>left</align>
@@ -16291,7 +16622,7 @@
 						<width>300</width>
 						<height>34</height>
 						<aligny>center</aligny>
-						<font>HadesPanelValue</font>
+						<font>HadesPanelHead</font>
 						<textcolor>FFF7F6F2</textcolor>
 						<label>$INFO[Window(Home).Property(hades.ev.lostcount)]</label>
 						<align>left</align>
@@ -16312,7 +16643,7 @@
 					<top>0</top>
 					<width>54</width>
 					<height>30</height>
-					<texture colordiffuse="20FFFFFF">special://xbmc/system/hades/colors-white.png</texture>
+					<texture border="14" colordiffuse="20FFFFFF">special://xbmc/system/hades/shapes/r14.png</texture>
 					<aspectratio>stretch</aspectratio>
 				</control>
 				<control type="label">
@@ -16369,12 +16700,12 @@
 			</control>
 			<control type="label">
 				<left>44</left>
-				<top>706</top>
-				<width>478</width>
+				<top>690</top>
+				<width>950</width>
 				<height>30</height>
 				<font>HadesPanel</font>
 				<aligny>center</aligny>
-				<textcolor>FFF7F6F2</textcolor>
+				<textcolor>FFC6C9D0</textcolor>
 				<label>$INFO[Window(Home).Property(hades.video.scaling)]</label>
 				<visible>String.IsEqual(Window(Home).Property(HadesPlayerInfoPage),5557)</visible>
 				<align>left</align>
@@ -16384,13 +16715,13 @@
 				<scrollspeed>40</scrollspeed>
 			</control>
 			<control type="label">
-				<left>536</left>
-				<top>706</top>
-				<width>472</width>
+				<left>44</left>
+				<top>720</top>
+				<width>950</width>
 				<height>30</height>
 				<font>HadesPanel</font>
 				<aligny>center</aligny>
-				<textcolor>FFF7F6F2</textcolor>
+				<textcolor>FFC6C9D0</textcolor>
 				<label>$INFO[Window(Home).Property(hades.video.tonemap)]</label>
 				<visible>String.IsEqual(Window(Home).Property(HadesPlayerInfoPage),5557)</visible>
 				<align>left</align>
@@ -16527,11 +16858,148 @@
 					<align>left</align>
 				</control>
 			</control>
-			<control type="grouplist" id="5550">
+			<control type="grouplist">
 				<right>44</right>
-				<top>8</top>
-				<width>972</width>
-				<height>52</height>
+				<top>7</top>
+				<width>977</width>
+				<height>54</height>
+				<align>right</align>
+				<orientation>horizontal</orientation>
+				<itemgap>0</itemgap>
+				<control type="button">
+					<width min="89">auto</width>
+					<height>54</height>
+					<font>HadesScopeTab</font>
+					<textoffsetx>18.5</textoffsetx>
+					<align>center</align>
+					<aligny>center</aligny>
+					<textcolor>00FFFFFF</textcolor>
+					<disabledcolor>00FFFFFF</disabledcolor>
+					<label>$ADDON[skin.estuary 51800]</label>
+					<texturefocus />
+					<texturenofocus border="22" colordiffuse="12FFFFFF">special://xbmc/system/hades/shapes/tab-first.png</texturenofocus>
+					<enable>false</enable>
+					<visible>Player.HasVideo</visible>
+					<pulseonselect>no</pulseonselect>
+				</control>
+				<control type="button">
+					<width min="86">auto</width>
+					<height>54</height>
+					<font>HadesScopeTab</font>
+					<textoffsetx>17</textoffsetx>
+					<align>center</align>
+					<aligny>center</aligny>
+					<textcolor>00FFFFFF</textcolor>
+					<disabledcolor>00FFFFFF</disabledcolor>
+					<label>$ADDON[skin.estuary 51862]</label>
+					<texturefocus />
+					<texturenofocus border="0" colordiffuse="12FFFFFF">special://xbmc/system/hades/colors-white.png</texturenofocus>
+					<enable>false</enable>
+					<visible>Player.HasVideo</visible>
+					<pulseonselect>no</pulseonselect>
+				</control>
+				<control type="button">
+					<width min="86">auto</width>
+					<height>54</height>
+					<font>HadesScopeTab</font>
+					<textoffsetx>17</textoffsetx>
+					<align>center</align>
+					<aligny>center</aligny>
+					<textcolor>00FFFFFF</textcolor>
+					<disabledcolor>00FFFFFF</disabledcolor>
+					<label>$ADDON[skin.estuary 51650]</label>
+					<texturefocus />
+					<texturenofocus border="0" colordiffuse="12FFFFFF">special://xbmc/system/hades/colors-white.png</texturenofocus>
+					<enable>false</enable>
+					<visible>!String.IsEmpty(Player.Process(videodvoutputchoice)) | [String.IsEqual(VideoPlayer.HdrType,dolbyvision) + [!String.IsEmpty(Window(Home).Property(hades.dv.transport)) | String.IsEqual(Window(Home).Property(hades.dv.vsif),hdmi14b) | !String.IsEmpty(Window(Home).Property(hades.dv.display)) | String.IsEqual(Window(Home).Property(hades.dv.reason),unread) | String.IsEqual(Window(Home).Property(hades.dv.state),native) | String.IsEqual(Window(Home).Property(hades.dv.state),hdr10) | !String.IsEmpty(Window(Home).Property(hades.dv.passes))]]</visible>
+					<pulseonselect>no</pulseonselect>
+				</control>
+				<control type="button">
+					<width min="86">auto</width>
+					<height>54</height>
+					<font>HadesScopeTab</font>
+					<textoffsetx>17</textoffsetx>
+					<align>center</align>
+					<aligny>center</aligny>
+					<textcolor>00FFFFFF</textcolor>
+					<disabledcolor>00FFFFFF</disabledcolor>
+					<label>$ADDON[skin.estuary 51863]</label>
+					<texturefocus />
+					<texturenofocus border="0" colordiffuse="12FFFFFF">special://xbmc/system/hades/colors-white.png</texturenofocus>
+					<enable>false</enable>
+					<visible>Player.HasVideo</visible>
+					<pulseonselect>no</pulseonselect>
+				</control>
+				<control type="button">
+					<width min="89">auto</width>
+					<height>54</height>
+					<font>HadesScopeTab</font>
+					<textoffsetx>18.5</textoffsetx>
+					<align>center</align>
+					<aligny>center</aligny>
+					<textcolor>00FFFFFF</textcolor>
+					<disabledcolor>00FFFFFF</disabledcolor>
+					<label>$ADDON[skin.estuary 51863]</label>
+					<texturefocus />
+					<texturenofocus border="22" colordiffuse="12FFFFFF">special://xbmc/system/hades/shapes/tab-first.png</texturenofocus>
+					<enable>false</enable>
+					<visible>!Player.HasVideo</visible>
+					<pulseonselect>no</pulseonselect>
+				</control>
+				<control type="button">
+					<width min="86">auto</width>
+					<height>54</height>
+					<font>HadesScopeTab</font>
+					<textoffsetx>17</textoffsetx>
+					<align>center</align>
+					<aligny>center</aligny>
+					<textcolor>00FFFFFF</textcolor>
+					<disabledcolor>00FFFFFF</disabledcolor>
+					<label>$ADDON[skin.estuary 31611]</label>
+					<texturefocus />
+					<texturenofocus border="0" colordiffuse="12FFFFFF">special://xbmc/system/hades/colors-white.png</texturenofocus>
+					<enable>false</enable>
+					<visible>Player.HasVideo</visible>
+					<pulseonselect>no</pulseonselect>
+				</control>
+				<control type="button">
+					<width min="91">auto</width>
+					<height>54</height>
+					<font>HadesScopeTab</font>
+					<textoffsetx>19.5</textoffsetx>
+					<align>center</align>
+					<aligny>center</aligny>
+					<textcolor>00FFFFFF</textcolor>
+					<disabledcolor>00FFFFFF</disabledcolor>
+					<label>$ADDON[skin.estuary 31611]</label>
+					<texturefocus />
+					<texturenofocus border="22" colordiffuse="12FFFFFF">special://xbmc/system/hades/shapes/tab-last.png</texturenofocus>
+					<enable>false</enable>
+					<visible>!Player.HasVideo</visible>
+					<pulseonselect>no</pulseonselect>
+				</control>
+				<control type="button">
+					<width min="91">auto</width>
+					<height>54</height>
+					<font>HadesScopeTab</font>
+					<textoffsetx>19.5</textoffsetx>
+					<align>center</align>
+					<aligny>center</aligny>
+					<textcolor>00FFFFFF</textcolor>
+					<disabledcolor>00FFFFFF</disabledcolor>
+					<label>$ADDON[skin.estuary 61888]</label>
+					<texturefocus />
+					<texturenofocus border="22" colordiffuse="12FFFFFF">special://xbmc/system/hades/shapes/tab-last.png</texturenofocus>
+					<enable>false</enable>
+					<visible>Player.HasVideo</visible>
+					<pulseonselect>no</pulseonselect>
+				</control>
+			</control>
+			<control type="grouplist" id="5550">
+				<right>49</right>
+				<top>12</top>
+				<width>967</width>
+				<height>44</height>
 				<align>right</align>
 				<orientation>horizontal</orientation>
 				<itemgap>2</itemgap>
@@ -16546,18 +17014,18 @@
 				<ondown condition="!Control.IsVisible(5561) + !Control.IsVisible(5600) + !Control.IsVisible(5562) + !Control.IsVisible(5563) + !Control.IsVisible(5565) + !Control.IsVisible(5701) + !Control.IsVisible(5564)">Close</ondown>
 				<control type="togglebutton" id="5556">
 					<width min="84">auto</width>
-					<height>52</height>
-					<font>HadesPanelValue</font>
+					<height>44</height>
+					<font>HadesScopeTab</font>
 					<textoffsetx>16</textoffsetx>
 					<align>center</align>
 					<aligny>center</aligny>
-					<textcolor>FFC6C9D0</textcolor>
+					<textcolor>FFD9DBE0</textcolor>
 					<focusedcolor>FF0B0B0D</focusedcolor>
 					<label>$ADDON[skin.estuary 51800]</label>
 					<texturefocus border="22" colordiffuse="FFF7F6F2">special://xbmc/system/hades/shapes/r22.png</texturefocus>
 					<texturenofocus />
 					<usealttexture>String.IsEqual(Window(Home).Property(HadesPlayerInfoPage),5556)</usealttexture>
-					<alttexturenofocus border="22" colordiffuse="FF2C2E34">special://xbmc/system/hades/shapes/r22.png</alttexturenofocus>
+					<alttexturenofocus border="22" colordiffuse="26FFFFFF">special://xbmc/system/hades/shapes/r22.png</alttexturenofocus>
 					<alttexturefocus border="22" colordiffuse="FFF7F6F2">special://xbmc/system/hades/shapes/r22.png</alttexturefocus>
 					<visible>Player.HasVideo</visible>
 					<onfocus>SetProperty(HadesPlayerInfoPage,5556,Home)</onfocus>
@@ -16568,18 +17036,18 @@
 				</control>
 				<control type="togglebutton" id="5557">
 					<width min="84">auto</width>
-					<height>52</height>
-					<font>HadesPanelValue</font>
+					<height>44</height>
+					<font>HadesScopeTab</font>
 					<textoffsetx>16</textoffsetx>
 					<align>center</align>
 					<aligny>center</aligny>
-					<textcolor>FFC6C9D0</textcolor>
+					<textcolor>FFD9DBE0</textcolor>
 					<focusedcolor>FF0B0B0D</focusedcolor>
 					<label>$ADDON[skin.estuary 51862]</label>
 					<texturefocus border="22" colordiffuse="FFF7F6F2">special://xbmc/system/hades/shapes/r22.png</texturefocus>
 					<texturenofocus />
 					<usealttexture>String.IsEqual(Window(Home).Property(HadesPlayerInfoPage),5557)</usealttexture>
-					<alttexturenofocus border="22" colordiffuse="FF2C2E34">special://xbmc/system/hades/shapes/r22.png</alttexturenofocus>
+					<alttexturenofocus border="22" colordiffuse="26FFFFFF">special://xbmc/system/hades/shapes/r22.png</alttexturenofocus>
 					<alttexturefocus border="22" colordiffuse="FFF7F6F2">special://xbmc/system/hades/shapes/r22.png</alttexturefocus>
 					<visible>Player.HasVideo</visible>
 					<onfocus>SetProperty(HadesPlayerInfoPage,5557,Home)</onfocus>
@@ -16590,18 +17058,18 @@
 				</control>
 				<control type="togglebutton" id="5555">
 					<width min="84">auto</width>
-					<height>52</height>
-					<font>HadesPanelValue</font>
+					<height>44</height>
+					<font>HadesScopeTab</font>
 					<textoffsetx>16</textoffsetx>
 					<align>center</align>
 					<aligny>center</aligny>
-					<textcolor>FFC6C9D0</textcolor>
+					<textcolor>FFD9DBE0</textcolor>
 					<focusedcolor>FF0B0B0D</focusedcolor>
 					<label>$ADDON[skin.estuary 51650]</label>
 					<texturefocus border="22" colordiffuse="FFF7F6F2">special://xbmc/system/hades/shapes/r22.png</texturefocus>
 					<texturenofocus />
 					<usealttexture>String.IsEqual(Window(Home).Property(HadesPlayerInfoPage),5555)</usealttexture>
-					<alttexturenofocus border="22" colordiffuse="FF2C2E34">special://xbmc/system/hades/shapes/r22.png</alttexturenofocus>
+					<alttexturenofocus border="22" colordiffuse="26FFFFFF">special://xbmc/system/hades/shapes/r22.png</alttexturenofocus>
 					<alttexturefocus border="22" colordiffuse="FFF7F6F2">special://xbmc/system/hades/shapes/r22.png</alttexturefocus>
 					<visible>!String.IsEmpty(Player.Process(videodvoutputchoice)) | [String.IsEqual(VideoPlayer.HdrType,dolbyvision) + [!String.IsEmpty(Window(Home).Property(hades.dv.transport)) | String.IsEqual(Window(Home).Property(hades.dv.vsif),hdmi14b) | !String.IsEmpty(Window(Home).Property(hades.dv.display)) | String.IsEqual(Window(Home).Property(hades.dv.reason),unread) | String.IsEqual(Window(Home).Property(hades.dv.state),native) | String.IsEqual(Window(Home).Property(hades.dv.state),hdr10) | !String.IsEmpty(Window(Home).Property(hades.dv.passes))]]</visible>
 					<onfocus>SetProperty(HadesPlayerInfoPage,5555,Home)</onfocus>
@@ -16612,18 +17080,18 @@
 				</control>
 				<control type="togglebutton" id="5558">
 					<width min="84">auto</width>
-					<height>52</height>
-					<font>HadesPanelValue</font>
+					<height>44</height>
+					<font>HadesScopeTab</font>
 					<textoffsetx>16</textoffsetx>
 					<align>center</align>
 					<aligny>center</aligny>
-					<textcolor>FFC6C9D0</textcolor>
+					<textcolor>FFD9DBE0</textcolor>
 					<focusedcolor>FF0B0B0D</focusedcolor>
 					<label>$ADDON[skin.estuary 51863]</label>
 					<texturefocus border="22" colordiffuse="FFF7F6F2">special://xbmc/system/hades/shapes/r22.png</texturefocus>
 					<texturenofocus />
 					<usealttexture>String.IsEqual(Window(Home).Property(HadesPlayerInfoPage),5558)</usealttexture>
-					<alttexturenofocus border="22" colordiffuse="FF2C2E34">special://xbmc/system/hades/shapes/r22.png</alttexturenofocus>
+					<alttexturenofocus border="22" colordiffuse="26FFFFFF">special://xbmc/system/hades/shapes/r22.png</alttexturenofocus>
 					<alttexturefocus border="22" colordiffuse="FFF7F6F2">special://xbmc/system/hades/shapes/r22.png</alttexturefocus>
 					<onfocus>SetProperty(HadesPlayerInfoPage,5558,Home)</onfocus>
 					<onfocus>ClearProperty(HadesPanelTerm,Home)</onfocus>
@@ -16632,18 +17100,18 @@
 				</control>
 				<control type="togglebutton" id="5559">
 					<width min="84">auto</width>
-					<height>52</height>
-					<font>HadesPanelValue</font>
+					<height>44</height>
+					<font>HadesScopeTab</font>
 					<textoffsetx>16</textoffsetx>
 					<align>center</align>
 					<aligny>center</aligny>
-					<textcolor>FFC6C9D0</textcolor>
+					<textcolor>FFD9DBE0</textcolor>
 					<focusedcolor>FF0B0B0D</focusedcolor>
 					<label>$ADDON[skin.estuary 31611]</label>
 					<texturefocus border="22" colordiffuse="FFF7F6F2">special://xbmc/system/hades/shapes/r22.png</texturefocus>
 					<texturenofocus />
 					<usealttexture>String.IsEqual(Window(Home).Property(HadesPlayerInfoPage),5559)</usealttexture>
-					<alttexturenofocus border="22" colordiffuse="FF2C2E34">special://xbmc/system/hades/shapes/r22.png</alttexturenofocus>
+					<alttexturenofocus border="22" colordiffuse="26FFFFFF">special://xbmc/system/hades/shapes/r22.png</alttexturenofocus>
 					<alttexturefocus border="22" colordiffuse="FFF7F6F2">special://xbmc/system/hades/shapes/r22.png</alttexturefocus>
 					<onfocus>SetProperty(HadesPlayerInfoPage,5559,Home)</onfocus>
 					<onfocus>ClearProperty(HadesPanelTerm,Home)</onfocus>
@@ -16652,18 +17120,18 @@
 				</control>
 				<control type="togglebutton" id="5554">
 					<width min="84">auto</width>
-					<height>52</height>
-					<font>HadesPanelValue</font>
+					<height>44</height>
+					<font>HadesScopeTab</font>
 					<textoffsetx>16</textoffsetx>
 					<align>center</align>
 					<aligny>center</aligny>
-					<textcolor>FFC6C9D0</textcolor>
+					<textcolor>FFD9DBE0</textcolor>
 					<focusedcolor>FF0B0B0D</focusedcolor>
 					<label>$ADDON[skin.estuary 61888]</label>
 					<texturefocus border="22" colordiffuse="FFF7F6F2">special://xbmc/system/hades/shapes/r22.png</texturefocus>
 					<texturenofocus />
 					<usealttexture>String.IsEqual(Window(Home).Property(HadesPlayerInfoPage),5554)</usealttexture>
-					<alttexturenofocus border="22" colordiffuse="FF2C2E34">special://xbmc/system/hades/shapes/r22.png</alttexturenofocus>
+					<alttexturenofocus border="22" colordiffuse="26FFFFFF">special://xbmc/system/hades/shapes/r22.png</alttexturenofocus>
 					<alttexturefocus border="22" colordiffuse="FFF7F6F2">special://xbmc/system/hades/shapes/r22.png</alttexturefocus>
 					<visible>Player.HasVideo</visible>
 					<onfocus>SetProperty(HadesPlayerInfoPage,5554,Home)</onfocus>
