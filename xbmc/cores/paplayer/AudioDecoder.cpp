@@ -20,7 +20,9 @@
 #include "utils/URIUtils.h"
 #include "utils/log.h"
 
+#include <algorithm>
 #include <cmath>
+#include <cstring>
 #include <mutex>
 
 using namespace KODI;
@@ -35,11 +37,6 @@ CAudioDecoder::CAudioDecoder()
   m_status = STATUS_NO_FILE;
   m_canPlay = false;
   m_startThresholdBytes = 0;
-
-  // output buffer (for transferring data from the Pcm Buffer to the rest of the audio chain)
-  memset(&m_outputBuffer, 0, OUTPUT_SAMPLES * sizeof(float));
-  memset(&m_pcmInputBuffer, 0, INPUT_SIZE * sizeof(unsigned char));
-  memset(&m_inputBuffer, 0, INPUT_SAMPLES * sizeof(float));
 
   m_rawBufferSize = 0;
 }
@@ -223,67 +220,62 @@ int64_t CAudioDecoder::TotalTime()
   return 0;
 }
 
-unsigned int CAudioDecoder::GetDataSize(bool checkPktSize)
+unsigned int CAudioDecoder::GetDataSize()
 {
   if (m_status == STATUS_QUEUING || m_status == STATUS_NO_FILE)
     return 0;
 
-  if (m_codec->m_format.m_dataFormat != AE_FMT_RAW)
-  {
-    // check for end of file and end of buffer
-    if (m_status == STATUS_ENDING)
-    {
-      if (m_pcmBuffer.getMaxReadSize() == 0)
-        m_status = STATUS_ENDED;
-      else if (checkPktSize && m_pcmBuffer.getMaxReadSize() < PACKET_SIZE)
-        m_status = STATUS_ENDED;
-    }
-    const unsigned int bytesPerSample = m_codec->m_bitsPerSample >> 3;
-    if (bytesPerSample == 0)
-    {
-      CLog::Log(LOGERROR, "CAudioDecoder::GetDataSize - Codec reports {} bits per sample",
-                m_codec->m_bitsPerSample);
-      return 0;
-    }
-
-    return std::min(m_pcmBuffer.getMaxReadSize() / bytesPerSample, (unsigned int)OUTPUT_SAMPLES);
-  }
-  else
+  if (m_codec->m_format.m_dataFormat == AE_FMT_RAW)
   {
     if (m_status == STATUS_ENDING)
       m_status = STATUS_ENDED;
     return m_rawBufferSize;
   }
+
+  // An entire short track can fit in the first read. Let the output
+  // accept its last frame before declaring the decoder finished.
+  const unsigned int bytes = m_pcmBuffer.getMaxReadSize();
+  const unsigned int width = m_codec->m_bitsPerSample >> 3;
+  if (!width || width > sizeof(double))
+    return 0;
+  const unsigned int samples = bytes / width;
+  if (m_status == STATUS_ENDING && samples < m_codec->m_format.m_channelLayout.Count())
+    m_status = STATUS_ENDED;
+  return std::min<unsigned int>(samples, OUTPUT_SAMPLES);
 }
 
-void *CAudioDecoder::GetData(unsigned int samples)
+const uint8_t* CAudioDecoder::PeekData(unsigned int samples)
 {
-  unsigned int size  = samples * (m_codec->m_bitsPerSample >> 3);
-  if (size > sizeof(m_outputBuffer))
-  {
-    CLog::Log(LOGERROR, "CAudioDecoder::GetData - More data was requested then we have space to buffer!");
-    return NULL;
-  }
+  const unsigned int width = m_codec->m_bitsPerSample >> 3;
+  if (!samples || samples > OUTPUT_SAMPLES || !width || width > sizeof(double))
+    return nullptr;
 
-  if (size > m_pcmBuffer.getMaxReadSize())
-  {
-    CLog::Log(
-        LOGWARNING,
-        "CAudioDecoder::GetData() more bytes/samples ({}) requested than we have to give ({})!",
-        size, m_pcmBuffer.getMaxReadSize());
-    size = m_pcmBuffer.getMaxReadSize();
-  }
+  const unsigned int bytes = samples * width;
+  if (bytes > m_pcmBuffer.getMaxReadSize())
+    return nullptr;
 
-  if (m_pcmBuffer.ReadData((char *)m_outputBuffer, size))
-  {
-    if (m_status == STATUS_ENDING && m_pcmBuffer.getMaxReadSize() == 0)
-      m_status = STATUS_ENDED;
+  // The player owns the decoder throughout QueueData. ActiveAE copies
+  // synchronously. Only a packet crossing the ring boundary needs a copy.
+  const auto* data = reinterpret_cast<const uint8_t*>(m_pcmBuffer.getBuffer());
+  const unsigned int offset = m_pcmBuffer.getReadPtr();
+  const unsigned int tail = m_pcmBuffer.getSize() - offset;
+  if (bytes <= tail)
+    return data + offset;
 
-    return m_outputBuffer;
-  }
+  std::memcpy(m_pcmPacket, data + offset, tail);
+  std::memcpy(m_pcmPacket + tail, data, bytes - tail);
+  return m_pcmPacket;
+}
 
-  CLog::Log(LOGERROR, "CAudioDecoder::GetData() ReadBinary failed with {} samples", samples);
-  return NULL;
+bool CAudioDecoder::ConsumeData(unsigned int samples)
+{
+  const unsigned int width = m_codec->m_bitsPerSample >> 3;
+  if (samples > OUTPUT_SAMPLES || !width || width > sizeof(double) ||
+      !m_pcmBuffer.SkipBytes(samples * width))
+    return false;
+  if (m_status == STATUS_ENDING && m_pcmBuffer.getMaxReadSize() == 0)
+    m_status = STATUS_ENDED;
+  return true;
 }
 
 uint8_t *CAudioDecoder::GetRawData(int &size)
@@ -314,21 +306,25 @@ int CAudioDecoder::ReadSamples(int numsamples)
 
   if (m_codec->m_format.m_dataFormat != AE_FMT_RAW)
   {
-    // Read in more data
-    int maxsize = std::min<int>(INPUT_SAMPLES, m_pcmBuffer.getMaxWriteSize() / (m_codec->m_bitsPerSample >> 3));
-    numsamples = std::min<int>(numsamples, maxsize);
-    numsamples -= (numsamples % GetFormat().m_channelLayout.Count());  // make sure it's divisible by our number of channels
-    if (numsamples)
-    {
-      size_t readSize = 0;
-      int result = m_codec->ReadPCM(
-          m_pcmInputBuffer, static_cast<size_t>(numsamples * (m_codec->m_bitsPerSample >> 3)),
-          &readSize);
+    const unsigned int width = m_codec->m_bitsPerSample >> 3;
+    const unsigned int channels = m_codec->m_format.m_channelLayout.Count();
+    if (!width || width > sizeof(double) || !channels || channels > INPUT_SAMPLES)
+      return RET_ERROR;
 
+    const unsigned int available = m_pcmBuffer.getMaxWriteSize() / width;
+    const int limit = std::min<unsigned int>(INPUT_SAMPLES, available);
+    numsamples = std::min(numsamples, limit);
+    if (numsamples >= static_cast<int>(channels))
+    {
+      // Hand the codec only complete frames, including seven-channel PCM.
+      const size_t bytes = (numsamples - numsamples % channels) * width;
+      size_t readSize = 0;
+      const int result = m_codec->ReadPCM(m_pcmPacket, bytes, &readSize);
       if (result != READ_ERROR && readSize)
       {
-        // move it into our buffer
-        m_pcmBuffer.WriteData((char *)m_pcmInputBuffer, readSize);
+        if (readSize > bytes ||
+            !m_pcmBuffer.WriteData(reinterpret_cast<const char*>(m_pcmPacket), readSize))
+          return RET_ERROR;
 
         // Declare queued once we have a fixed amount of decoded PCM ready.
         // Time-based (not a percentage of the 2-s buffer) so startup latency is

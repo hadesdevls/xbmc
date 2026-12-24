@@ -437,7 +437,7 @@ bool PAPlayer::QueueNextFileEx(const CFileItem &file, bool fadeIn)
 
   /* decode until there is data-available */
   si->m_decoder.Start();
-  while (si->m_decoder.GetDataSize(true) == 0)
+  while (si->m_decoder.GetDataSize() == 0)
   {
     int status = si->m_decoder.GetStatus();
     if (status == STATUS_ENDED   ||
@@ -1084,7 +1084,7 @@ bool PAPlayer::QueueData(StreamInfo *si)
       return false;
 
     const unsigned int samples =
-        std::min(si->m_decoder.GetDataSize(false), space / si->m_bytesPerSample);
+        std::min(si->m_decoder.GetDataSize(), space / si->m_bytesPerSample);
     unsigned int frames = samples / channels;
     // Leave the rest of the packet in the decoder for the next song.
     if (si->m_pcmFramesLeft >= 0 && si->m_pcmFramesLeft < frames)
@@ -1092,7 +1092,7 @@ bool PAPlayer::QueueData(StreamInfo *si)
     if (!frames)
       return true;
 
-    uint8_t* data = static_cast<uint8_t*>(si->m_decoder.GetData(frames * channels));
+    const uint8_t* data = si->m_decoder.PeekData(frames * channels);
     if (!data)
     {
       CLog::Log(LOGERROR, "PAPlayer::QueueData - Failed to get data from the decoder");
@@ -1104,6 +1104,8 @@ bool PAPlayer::QueueData(StreamInfo *si)
     const ICodec* codec = si->m_decoder.GetCodec();
     ext.hasDownmix = codec && codec->GetDownmixLevels(ext.centerMixLevel, ext.surroundMixLevel);
     unsigned int added = si->m_stream->AddData(&data, 0, frames, ext.hasDownmix ? &ext : nullptr);
+    if (added > frames || (added && !si->m_decoder.ConsumeData(added * channels)))
+      return false;
     accepted = added > 0;
     si->m_framesSent += added;
     if (si->m_pcmFramesLeft >= 0)

@@ -23,9 +23,6 @@ class ICodec;
                             // using a multiple of 1, 2, 3, 4, 5, 6 to guarantee track alignment
                             // note that 7 or higher channels won't work too well.
 
-#define INPUT_SIZE PACKET_SIZE * 3      // input data size we read from the codecs at a time
-                                        // * 3 to allow 24 bit audio
-
 #define OUTPUT_SAMPLES PACKET_SIZE      // max number of output samples
 #define INPUT_SAMPLES  PACKET_SIZE      // number of input samples (distributed over channels)
 
@@ -70,8 +67,10 @@ public:
   AEAudioFormat GetFormat();
   unsigned int GetChannels();
   // Data management
-  unsigned int GetDataSize(bool checkPktSize);
-  void *GetData(unsigned int samples);
+  unsigned int GetDataSize();
+  //! Borrow PCM until the next decoder call. Only consume what the engine accepted.
+  const uint8_t* PeekData(unsigned int samples);
+  bool ConsumeData(unsigned int samples);
   uint8_t* GetRawData(int &size);
   ICodec *GetCodec() const { return m_codec; }
   float GetReplayGain(float &peakVal);
@@ -86,12 +85,9 @@ private:
   // pcm buffer
   CRingBuffer m_pcmBuffer;
 
-  // output buffer (for transferring data from the Pcm Buffer to the rest of the audio chain)
-  float m_outputBuffer[OUTPUT_SAMPLES];
-
-  // input buffer (for transferring data from the Codecs to our Pcm Ringbuffer
-  uint8_t m_pcmInputBuffer[INPUT_SIZE];
-  float m_inputBuffer[INPUT_SAMPLES];
+  // A codec read and a wrapped read from the ring are never live at
+  // the same time. PAPlayer can receive packed samples up to 64 bits.
+  alignas(double) uint8_t m_pcmPacket[PACKET_SIZE * sizeof(double)]{};
 
   uint8_t *m_rawBuffer;
   int m_rawBufferSize;
