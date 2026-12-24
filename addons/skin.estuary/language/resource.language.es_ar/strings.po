@@ -3219,11 +3219,29 @@ msgstr "HLG como Dolby Vision"
 #: system/settings/settings.xml
 #. help of setting "videoscreen.hadeshlgasdv" (core #41151)
 msgctxt "#32631"
-msgid "For a display that takes Dolby Vision. An HLG video is sent as Dolby Vision instead of as HLG. Hades converts its picture to PQ as ITU-R BT.2100 says an HLG picture is shown on its reference display (1000 cd/m² and a system gamma of 1.2), and measures the peak, the average and the darkest level of each scene from that picture, as \"HDR10 as Dolby Vision, measured\" does. This changes the picture on purpose: the display maps it with its Dolby Vision processing instead of its HLG one, so brightness and contrast will not be those of its HLG mode, and the metadata are not the studio's (an HLG video has none). Use it for an output that cannot send HLG but can carry Dolby Vision, or to see how the display shows an HLG video in Dolby Vision. HDR10, HDR10+ and Dolby Vision videos are not affected, nor is an HLG video where Dolby Vision is not available. Off: HLG plays as HLG. Applies from the next video."
-msgstr "Para una pantalla que admite Dolby Vision. Un video HLG se envía como Dolby Vision en lugar de como HLG. Hades convierte su imagen a PQ como dice la norma ITU-R BT.2100 que se ve una imagen HLG en su pantalla de referencia (1000 cd/m² y una gamma de sistema de 1,2), y mide en esa imagen el brillo máximo, el medio y el nivel más oscuro de cada escena, como hace «HDR10 como Dolby Vision, medido». Esto cambia la imagen a propósito: la pantalla la procesa con su Dolby Vision en lugar de con su HLG, así que el brillo y el contraste no van a ser los de su modo HLG, y los metadatos no son los del estudio (un video HLG no los tiene). Usalo con una salida que no puede enviar HLG pero sí Dolby Vision, o para ver cómo muestra la pantalla un video HLG en Dolby Vision. No afecta a los videos HDR10, HDR10+ ni Dolby Vision, ni a un video HLG cuando no hay Dolby Vision. Desactivado: el HLG se reproduce como HLG. Se aplica desde el siguiente video."
+msgid "For a display that takes Dolby Vision. An HLG video can be sent as Dolby Vision instead of as HLG: Hades converts its picture to PQ as ITU-R BT.2100 says an HLG picture is shown on its reference display (1000 cd/m² and a system gamma of 1.2) and measures the peak, the average and the darkest level of each scene from that picture, as \"HDR10 as Dolby Vision, measured\" does. This changes the picture on purpose: the display maps it with its Dolby Vision processing instead of its HLG one, so brightness and contrast are not those of its HLG mode, and the metadata are not the studio's (an HLG video has none). Automatic (the default): only where this output cannot send HLG at all but can carry Dolby Vision, as some Intel graphics, so that the video keeps its HDR instead of being mapped to SDR; everywhere else HLG plays as HLG. On: wherever the display takes Dolby Vision. Off: HLG always plays as HLG. HDR10, HDR10+ and Dolby Vision videos are not affected. Applies from the next video."
+msgstr "Para una pantalla que admite Dolby Vision. Un video HLG puede enviarse como Dolby Vision en lugar de como HLG: Hades convierte su imagen a PQ como dice la norma ITU-R BT.2100 que se ve una imagen HLG en su pantalla de referencia (1000 cd/m² y una gamma de sistema de 1,2) y mide en esa imagen el brillo máximo, el medio y el nivel más oscuro de cada escena, como hace «HDR10 como Dolby Vision, medido». Esto cambia la imagen a propósito: la pantalla la procesa con su Dolby Vision en lugar de con su HLG, así que el brillo y el contraste no son los de su modo HLG, y los metadatos no son los del estudio (un video HLG no los tiene). Automático (lo predeterminado): solo cuando esta salida no puede enviar HLG pero sí Dolby Vision, como algunos gráficos Intel, para que el video conserve su HDR en lugar de pasar a SDR; en cualquier otro caso el HLG se reproduce como HLG. Activado: siempre que la pantalla admita Dolby Vision. Desactivado: el HLG se reproduce siempre como HLG. No afecta a los videos HDR10, HDR10+ ni Dolby Vision. Se aplica desde el siguiente video."
 
 #: addons/skin.estuary/xml/DialogPlayerProcessInfo.xml
 #. Hades, the value of the row "RPU" on the Dolby Vision page of the player information: the metadata sent are measured by Hades from the picture of an HLG video that is converted to PQ (the setting "HLG as Dolby Vision", #41150)
 msgctxt "#32632"
 msgid "converted from HLG and measured by Hades from the picture"
 msgstr "convertido desde HLG y medido por Hades en la imagen"
+
+#: system/settings/settings.xml
+#. value of setting "videoscreen.hadeshlgasdv": automatic (core #41152)
+msgctxt "#32633"
+msgid "Automatic: only where HLG cannot be sent"
+msgstr "Automático: solo donde no se puede enviar HLG"
+
+#: system/settings/settings.xml
+#. value of setting "videoscreen.hadeshlgasdv": on (core #41153)
+msgctxt "#32634"
+msgid "On"
+msgstr "Activado"
+
+#: system/settings/settings.xml
+#. value of setting "videoscreen.hadeshlgasdv": off (core #41154)
+msgctxt "#32635"
+msgid "Off"
+msgstr "Desactivado"

@@ -442,19 +442,55 @@ constexpr bool Hdr10AsDolbyVisionFor(bool setting, OutputChoice choice, bool nat
   return native && (choice == OutputChoice::MEASURED || (choice == OutputChoice::AUTOMATIC && setting));
 }
 
+//! Hades: the values of videoscreen.hadeshlgasdv (HLG as Dolby Vision)
+enum class HlgMode
+{
+  AUTO = 0, //!< only where this output cannot send HLG and the display takes Dolby Vision (the default)
+  ON = 1, //!< wherever the display takes native Dolby Vision
+  OFF = 2, //!< never: HLG plays as HLG
+};
+
 /*!
  * \brief Hades: whether an HLG stream is sent as native Dolby Vision (DVBRIDGE::HlgAsDolbyVision(),
- *        videoscreen.hadeshlgasdv), by the setting and the choice for the video
- * \param setting videoscreen.hadeshlgasdv (off by default)
+ *        videoscreen.hadeshlgasdv), by the setting, the choice for the video and what the output sends
+ * \param mode videoscreen.hadeshlgasdv
  * \param native the display takes native Dolby Vision in a mode that carries it
+ * \param hlgSendable the output can send HLG as HLG: it has HDR metadata (HDR_OUTPUT_METADATA) and the
+ *        display declares the HLG transfer
+ * \param whenNeededAllowed <video><dvfromhdr10whenneeded> of advancedsettings.xml (true by default: the
+ *        switch that HDR10 measured as Dolby Vision, when needed, has, for a comparison)
  *
- * Only the setting turns it on, and only where the user has chosen nothing else for the video
- * (AUTOMATIC: any other choice, Kodi's own output included, keeps the HLG as it is). An HLG video
- * has no choice of its own to make (ChoiceSourceOf(): NONE), so for it the choice is AUTOMATIC.
+ * ON: wherever native output is had. AUTO: only where HLG cannot be sent and native output is had,
+ * which is the one way for the video to keep its HDR (Kodi maps it to SDR otherwise, as it does an
+ * HDR10 video: Hdr10AsDolbyVision()). Both only where the user has chosen nothing else for the
+ * video (AUTOMATIC: any other choice, Kodi's own output included, keeps the HLG as it is; an HLG
+ * video has no choice of its own to make, ChoiceSourceOf(): NONE). OFF: never.
  */
-constexpr bool HlgAsDolbyVisionFor(bool setting, OutputChoice choice, bool native)
+constexpr bool HlgAsDolbyVisionFor(HlgMode mode,
+                                   OutputChoice choice,
+                                   bool native,
+                                   bool hlgSendable,
+                                   bool whenNeededAllowed = true)
 {
-  return setting && native && choice == OutputChoice::AUTOMATIC;
+  return native && choice == OutputChoice::AUTOMATIC &&
+         (mode == HlgMode::ON || (mode == HlgMode::AUTO && !hlgSendable && whenNeededAllowed));
+}
+
+/*!
+ * \brief Hades: the transfer characteristic that a decoder gives the pictures of an HEVC stream: the
+ *        one of its VUI, or the preferred one of an alternative transfer characteristics SEI
+ *        (payload 147) where there is one that names a transfer
+ *
+ * FFmpeg 9.0.2 (hevc/hevcdec.c export_stream_params_from_sei()) sets the decoder's transfer, and so
+ * that of every picture, to the SEI's when it is one that av_color_transfer_name() names (0 to 18)
+ * and is not 2 (unspecified). An HLG stream that only says HLG there (VUI 14, BT.2020 10-bit, and
+ * the SEI 18, as DVB broadcasts do: "HLG10") is decoded as HLG, so it is HLG here too.
+ */
+constexpr int HlgTransferOf(int vuiTransfer, int alternativeTransfer)
+{
+  return alternativeTransfer >= 0 && alternativeTransfer <= 18 && alternativeTransfer != 2
+             ? alternativeTransfer
+             : vuiTransfer;
 }
 
 /*!
@@ -462,9 +498,9 @@ constexpr bool HlgAsDolbyVisionFor(bool setting, OutputChoice choice, bool nativ
  *        BT.2100 HLG says (the ARIB STD-B67 transfer, BT.2020 primaries and the BT.2020 matrix for
  *        non-constant luminance), in 10 bits and 4:2:0, in limited range, a single layer that is
  *        not interlaced (the measurement and the conversion are written for exactly that)
- * \param aribB67 the transfer characteristic of the stream is ARIB STD-B67 (18). Not BT.2020 10
- *        (14) with the HLG compatibility in an SEI, nor PQ, nor unspecified: fail-closed, they stay
- *        as they are
+ * \param aribB67 the transfer characteristic of the stream is ARIB STD-B67 (18), as the decoder
+ *        gives it (HlgTransferOf(): the VUI's, or the SEI's that says HLG for a VUI of BT.2020 10-bit).
+ *        Not PQ, nor BT.709, nor unspecified: fail-closed, they stay as they are
  * \param progressive the stream says nothing against it (not interlaced, not two views)
  */
 constexpr bool HlgDolbyVisionEligible(bool aribB67,
@@ -1299,9 +1335,9 @@ inline bool Hdr10PlusAsDolbyVisionFor(bool settingOn,
 //! output for the video, and the display takes native Dolby Vision in a mode that carries it.
 bool Hdr10AsDolbyVision();
 //! Hades: whether an HLG stream is sent as native Dolby Vision, converted to PQ and measured from the
-//! picture (videoscreen.hadeshlgasdv, off by default): the setting is on, the user chose no other
-//! output for the video, and the display takes native Dolby Vision in a mode that carries it
-//! (HlgAsDolbyVisionFor()). Said once in the log, with the reason, when it is.
+//! picture (videoscreen.hadeshlgasdv, HlgAsDolbyVisionFor()): the setting says on, or says automatic
+//! and this output cannot send HLG; the user chose no other output for the video; and the display
+//! takes native Dolby Vision in a mode that carries it. Said once in the log, with the reason.
 bool HlgAsDolbyVision();
 //! Hades: the measurement of pictures on the GPU (dvbridge_measure.h) could not be set up
 //! (CWinSystemGbmGLESContext::DVMeasureReady(), render thread); it stays so until Kodi starts again

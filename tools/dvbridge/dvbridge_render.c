@@ -1407,11 +1407,9 @@ static bool render(struct dvbridge_renderer *r, const struct pl_frame *source,
             }
     }
     bool paired = source->enhancement_layer && isfinite(el_pts) && fabs(pts - el_pts) < 0.00001;
-    /* Hades: HLG sent as Dolby Vision is a single layer, and not for Low-Latency (whose mapping to the
-     * display is made from a picture in ST 2084 and its level 1): such a picture is not drawn */
-    if (r->base_transfer == DVBRIDGE_BASE_HLG_TO_PQ && (el || r->low_latency)) {
-        r->not_drawn = el ? "a picture of HLG sent as Dolby Vision came with an enhancement layer"
-                          : "a picture of HLG sent as Dolby Vision is not drawn for Low-Latency";
+    /* Hades: HLG sent as Dolby Vision is a single layer: one with an enhancement layer is not drawn */
+    if (r->base_transfer == DVBRIDGE_BASE_HLG_TO_PQ && el) {
+        r->not_drawn = "a picture of HLG sent as Dolby Vision came with an enhancement layer";
         return false;
     }
     /* Hades: Low-Latency is drawn the composed way only (dvbridge_render_set_low_latency()) */
@@ -1513,8 +1511,15 @@ static bool render(struct dvbridge_renderer *r, const struct pl_frame *source,
     struct trim_pass trim = {0};
     if (r->low_latency) {
         struct dvbridge_level1 level1;
+        /* Hades: an HLG picture (HLG sent as Dolby Vision) is mapped by the same path, from HLG: libplacebo
+         * shows it as BT.2100 says an HLG picture is shown on a display of the peak of the target (the system
+         * gamma of the OOTF follows that peak, libplacebo's pl_color_space_infer_map()), so nothing is
+         * tone mapped and the display's peak is where HLG signal 1.0 lands. The level 1 of the metadata,
+         * measured for the display of 1000 cd/m2, is not used to guide a mapping that has nothing to map. */
         map_to_display(r, &r->ll_mapping, &image.color, &target.color, &ll_color,
-                       level1_noted(r, metadata, bytes, &level1));
+                       r->base_transfer == DVBRIDGE_BASE_HLG_TO_PQ
+                           ? NULL
+                           : level1_noted(r, metadata, bytes, &level1));
         params.color_map_params = &ll_color;
         mask.low_latency = true;
         mask.peak = pl_hdr_rescale(PL_HDR_NITS, PL_HDR_PQ, r->ll_mapping.peak);

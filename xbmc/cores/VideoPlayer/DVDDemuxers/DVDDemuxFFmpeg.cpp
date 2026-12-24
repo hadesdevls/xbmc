@@ -1644,7 +1644,7 @@ void CDVDDemuxFFmpeg::ProbeHdr10Plus(CDemuxStream* stream,
       video->masteringMetaData && video->masteringMetaData->has_luminance;
   // Hades: an HLG stream (BT.2020, ARIB STD-B67): no HDR10 or HDR10+ in it; it is sent as Dolby Vision
   // where the setting says so (ProbeHlg())
-  if (CDVHdr10Plus::Hlg(avStream->codecpar))
+  if (m_dvMeasuredHlg.count(streamIdx) || CDVHdr10Plus::Hlg(avStream->codecpar, unit.alternativeTransfer))
   {
     ProbeHlg(stream, streamIdx, CDVHdr10Plus::HlgMeasurable(unit, avStream->codecpar),
              unit.dolbyVision);
@@ -1771,9 +1771,10 @@ void CDVDDemuxFFmpeg::ProbeHlg(CDemuxStream* stream,
   if (!CDVHdr10Plus::HlgRecord(avStream->codecpar, rate, record))
     return;
   CLog::Log(LOGINFO,
-            "CDVDDemuxFFmpeg: stream {} is HLG (BT.2020, 10 bits, limited range): it is Dolby Vision "
-            "profile 8.1 from here on (HLG as Dolby Vision, videoscreen.hadeshlgasdv is on and the "
-            "display takes Dolby Vision): its picture is converted to PQ as the reference display of "
+            "CDVDDemuxFFmpeg: stream {} is HLG (BT.2020, 10 bits, limited range; as its decoder takes "
+            "it, also where only an SEI says HLG): it is Dolby Vision profile 8.1 from here on (HLG "
+            "as Dolby Vision, videoscreen.hadeshlgasdv, and the display takes Dolby Vision): its "
+            "picture is converted to PQ as the reference display of "
             "BT.2100 shows HLG (1000 cd/m2, system gamma 1.2) and its metadata are measured from that "
             "picture. This changes the picture on purpose",
             streamIdx);
