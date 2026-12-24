@@ -670,6 +670,7 @@ CActiveAE::~CActiveAE()
   m_settingsHandler.reset();
 
   Dispose();
+  delete m_encoder;
 }
 
 void CActiveAE::Dispose()
