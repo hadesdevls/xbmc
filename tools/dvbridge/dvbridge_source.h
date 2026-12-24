@@ -302,6 +302,18 @@ bool dvbridge_source_ipt_setup(struct dvbridge_source_params *ipt,
                                const struct dvbridge_source_params *src);
 /* Hades: whether the passes of the IPT tunnel were made on this GPU */
 bool dvbridge_source_can_ipt(const struct dvbridge_source_packer *packer);
+
+/* Hades: the rows of 4:2:2 of dvbridge_source_rows() made by a compute shader (OpenGL ES 3.1) that
+ * fetches the rows of 4:2:0 that a workgroup of 32 columns by 8 of its rows reads into shared memory
+ * once, about 2.5 fetches a texel of the rows where the fragments of pass 2 make 12 or 13 (the
+ * technique of the pack of YBLOD's Vulkan engine). The same integer sums of the same codes: the same
+ * bytes. Off until asked for (use); where the GL does not make it, or it fails on the GPU (it is
+ * then not tried again), pass 2. usable: it was made and has not failed; computed: the last rows
+ * made were made by it. */
+#define DVBRIDGE_SOURCE_COMPUTE_ROWS 1
+void dvbridge_source_compute_rows(struct dvbridge_source_packer *packer, bool use);
+bool dvbridge_source_compute_rows_usable(const struct dvbridge_source_packer *packer);
+bool dvbridge_source_rows_computed(const struct dvbridge_source_packer *packer);
 /* Hades: after dvbridge_source_rows() or dvbridge_source_scale() of a picture of src, its codes in
  * IPT-PQ-c2, 12 bits, in two passes: the chroma of every pixel (between the pairs, Lanczos 6 in
  * integers, the filter of the rows, DVBRIDGE_SOURCE_LANCZOS), its YCbCr through YCCtoRGB of the RPU,
