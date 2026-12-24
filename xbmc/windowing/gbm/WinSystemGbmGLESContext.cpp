@@ -3090,6 +3090,7 @@ bool CWinSystemGbmGLESContext::BeginGuiComposite(bool guiWillRender)
   DVMenusUpdate();
 #endif
   m_guiBackDrawn = false; // (Hades: EndGuiComposite())
+  m_guiFboDrawing = false; // (Hades: CaptureStateBlock())
   // (Hades: the pass 7 mask of this frame is asked for by its picture, DVTilesUpdate(): what a
   // frame before asked says nothing of this one, of HDR over the tunnel or of another video)
   m_packerTried = false;
@@ -3253,6 +3254,8 @@ bool CWinSystemGbmGLESContext::BeginGuiComposite(bool guiWillRender)
 
   if (!m_guiFbo.BeginRender())
     return false;
+  // Hades: the GUI of this frame goes into the FBO from here (what an add-on draws: CaptureStateBlock())
+  m_guiFboDrawing = true;
 
   // Clear only when the FBO holds stale content; idle frames are already clean.
   // (Hades: all of it, whatever viewport and scissor box the frame before left: in a 3D output
@@ -3270,8 +3273,34 @@ bool CWinSystemGbmGLESContext::BeginGuiComposite(bool guiWillRender)
   return true;
 }
 
+void CWinSystemGbmGLESContext::CaptureStateBlock()
+{
+  CRenderSystemGLES::CaptureStateBlock();
+  // Hades: an add-on that draws while the GUI pass draws into the FBO of the composite: the FBO under its
+  // viewport put where it may draw instead (KODI::WINDOWING::GBM::CAddonDraw)
+  m_addonDraw.Begin(m_guiFboDrawing, KODI::RENDERING::OutputFramebuffer(), m_nWidth, m_nHeight);
+}
+
+void CWinSystemGbmGLESContext::ApplyStateBlock()
+{
+  // Hades: ... and what it drew into the window's framebuffer carried into the FBO, the framebuffers of
+  // the GUI pass bound again, before the scissor test is turned on again (it would cut the copy); and a
+  // frame in which an add-on drew has a GUI to composite, whatever else is drawn (CompositeGui())
+  using Done = KODI::WINDOWING::GBM::CAddonDraw::Done;
+  const Done done =
+      m_addonDraw.End(m_guiFboDrawing, KODI::RENDERING::OutputFramebuffer(), m_nWidth, m_nHeight);
+  if (done != Done::NONE)
+    ++m_GUIElementCount;
+  if (done == Done::CARRIED && !std::exchange(m_addonCarriedTold, true))
+    CLog::Log(LOGINFO, "CWinSystemGbmGLESContext: an add-on draws into the window's framebuffer while "
+                       "the GUI is composited (HDR, or the menus in Dolby Vision): what it draws is "
+                       "carried into the GUI");
+  CRenderSystemGLES::ApplyStateBlock();
+}
+
 void CWinSystemGbmGLESContext::EndGuiComposite()
 {
+  m_guiFboDrawing = false; // (Hades: CaptureStateBlock())
   // Hades: what the GUI pass drew into the FBO, before RenderEx() draws onto the window's buffer
   // (CompositeGui())
   m_guiPassElements = m_guiWillRender ? GetGUIElementCount() : 0;
