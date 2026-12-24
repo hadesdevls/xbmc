@@ -33,6 +33,9 @@
 #if defined(HAS_FILESYSTEM_SMB) && !defined(TARGET_WINDOWS)
 #include "platform/posix/filesystem/SMBFile.h"
 #endif
+#ifdef HAS_FILESYSTEM_NFS
+#include "filesystem/NFSFile.h"
+#endif
 
 using namespace KODI;
 using namespace XFILE;
@@ -491,6 +494,10 @@ bool CDirectory::WouldWait(const CURL& url)
 #if defined(HAS_FILESYSTEM_SMB) && !defined(TARGET_WINDOWS)
   if (url.IsProtocol("smb"))
     return smb.IsBusy();
+#endif
+#ifdef HAS_FILESYSTEM_NFS
+  if (url.IsProtocol("nfs"))
+    return gNfsConnection.IsBusy();
 #endif
   return false;
 }
