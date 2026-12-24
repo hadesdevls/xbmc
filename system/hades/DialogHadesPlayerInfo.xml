@@ -4926,7 +4926,7 @@
 						<font>HadesHeading</font>
 						<textcolor>FFA3A8B2</textcolor>
 						<label>$ADDON[skin.estuary 51853]</label>
-						<visible>!String.IsEmpty(Window(Home).Property(hades.dv.l1))</visible>
+						<visible>String.IsEmpty(Window(Home).Property(hades.dv.l1))</visible>
 						<align>left</align>
 						<disabledcolor>40FFFFFF</disabledcolor>
 						<selectedcolor>FFFFB70F</selectedcolor>
@@ -4981,7 +4981,7 @@
 						<font>HadesHeading</font>
 						<textcolor>FFA3A8B2</textcolor>
 						<label>$ADDON[skin.estuary 51853]</label>
-						<visible>!String.IsEmpty(Window(Home).Property(hades.dv.source))</visible>
+						<visible>String.IsEmpty(Window(Home).Property(hades.dv.source))</visible>
 						<align>left</align>
 						<disabledcolor>40FFFFFF</disabledcolor>
 						<selectedcolor>FFFFB70F</selectedcolor>

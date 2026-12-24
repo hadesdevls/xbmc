@@ -1389,7 +1389,7 @@
 						<font>HadesHeading</font>
 						<textcolor>FFA3A8B2</textcolor>
 						<label>$ADDON[skin.estuary 51853]</label>
-						<visible>!String.IsEmpty(Window(Home).Property(hades.dv.l1))</visible>
+						<visible>String.IsEmpty(Window(Home).Property(hades.dv.l1))</visible>
 					</control>
 					<control type="image">
 						<left>1220</left>
@@ -1428,7 +1428,7 @@
 						<font>HadesHeading</font>
 						<textcolor>FFA3A8B2</textcolor>
 						<label>$ADDON[skin.estuary 51853]</label>
-						<visible>!String.IsEmpty(Window(Home).Property(hades.dv.source))</visible>
+						<visible>String.IsEmpty(Window(Home).Property(hades.dv.source))</visible>
 					</control>
 					<!-- the brightness of the film, the brightest point (line) and the average light (filled) of each moment on the PQ scale, with dotted
 					     lines at 100, 1000 and 4000 nits: of the whole film where it is on a disk of this device, of what has been played
