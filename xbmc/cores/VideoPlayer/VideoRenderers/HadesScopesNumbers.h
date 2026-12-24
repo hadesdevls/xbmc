@@ -14,6 +14,7 @@
 #include <array>
 #include <cmath>
 #include <cstdint>
+#include <optional>
 #include <vector>
 
 /*!
@@ -25,9 +26,9 @@
 namespace HADES_SCOPES
 {
 
-constexpr int SMALL_WIDTH = 480;
-constexpr int SMALL_MOST_HEIGHT = 480;
-constexpr int SMALL_TAPS = 4; //!< samples of the picture each way for each pixel of the small one
+constexpr std::array SMALL_WIDTHS{480, 960, 1440}; //!< the sizes that it is made in: a phone, a computer, all of a screen
+constexpr int SMALL_LEAST_HEIGHT = 8; //!< (and as high as it is wide, at most)
+constexpr int SMALL_TAPS = 4; //!< samples of the picture each way for each pixel of the small one, at most
 constexpr double SMALL_WHITE = 203.0; //!< cd/m2 of HDR that SDR shows as its white (BT.2408)
 constexpr double SMALL_KNEE = 0.5; //!< ... and the light from which HDR is taken down into it: 1 is that white
 
@@ -54,8 +55,9 @@ struct SmallPicture
 //! How the small picture is made from one of this signal
 struct Small
 {
-  int width = SMALL_WIDTH;
+  int width = SMALL_WIDTHS.front();
   int height = 0;
+  int taps = SMALL_TAPS;
   std::array<float, CODES> light{}; //!< of each code: 1 is the white of the small picture
   std::array<float, 9> to709{};
   float knee = 1.0f; //!< light from which it is taken down, and the greatest of the picture: both 1 in SDR
@@ -67,12 +69,16 @@ struct Small
 /*!
  * \param width, height of the picture as it is shown
  * \param peakNits the brightest the picture may have, for HDR: what is over the white of SDR is taken down into it
+ * \param size which of SMALL_WIDTHS; never wider than the picture is
  */
-inline Small SmallOf(const Signal& s, int width, int height, double peakNits)
+inline Small SmallOf(const Signal& s, int width, int height, double peakNits, size_t size = 0)
 {
   Small small;
-  small.height = std::clamp(static_cast<int>(std::lround(static_cast<double>(SMALL_WIDTH) * height / std::max(width, 1))),
-                            8, SMALL_MOST_HEIGHT);
+  small.width = std::max(SMALL_WIDTHS.front(), std::min(SMALL_WIDTHS[std::min(size, SMALL_WIDTHS.size() - 1)], width));
+  small.height = std::clamp(static_cast<int>(std::lround(static_cast<double>(small.width) * height / std::max(width, 1))),
+                            SMALL_LEAST_HEIGHT, small.width);
+  // (no more samples than the picture has there: a larger one costs little more than a small one)
+  small.taps = std::clamp((width + small.width - 1) / small.width, 1, SMALL_TAPS);
   const double white = s.Hdr() ? SMALL_WHITE : s.sdrWhite;
   for (int c = 0; c < CODES; ++c)
     small.light[static_cast<size_t>(c)] = static_cast<float>(NitsOfCode(s, c) / white);
@@ -94,6 +100,51 @@ inline Small SmallOf(const Signal& s, int width, int height, double peakNits)
   }
   return small;
 }
+
+/*!
+ * \brief Which size the picture is made in: the largest that somebody looks at, once for all of them, and a smaller one
+ *        for a while where a larger one takes time from the film. Times in microseconds of a steady clock
+ */
+class CSmallSize
+{
+public:
+  static constexpr int64_t ASKED_US = 3000000; //!< who asked goes on looking for so long
+  static constexpr int64_t REST_US = 60000000; //!< after it took time from the film; twice as long each time it does
+  static constexpr int64_t MOST_REST_US = 16 * REST_US;
+
+  void Ask(size_t size, int64_t now) { m_asked[std::min(size, m_asked.size() - 1)] = now; }
+  //! none: nobody looks at it
+  std::optional<size_t> Now(int64_t now)
+  {
+    if (m_until && now >= m_until)
+    {
+      m_most = m_asked.size() - 1;
+      m_until = 0;
+    }
+    for (size_t size = m_asked.size(); size-- > 0;)
+      if (now - m_asked[size] < ASKED_US)
+        return std::min(size, m_most);
+    return {};
+  }
+  //! One of that size took too long, or a frame came late after it. \return whether it was for its size
+  bool Costly(size_t size, int64_t now)
+  {
+    if (size == 0)
+      return false;
+    if (size > m_most) // (one that was on its way)
+      return true;
+    m_most = std::min(m_most, size - 1);
+    m_until = now + m_rest;
+    m_rest = std::min(m_rest * 2, MOST_REST_US);
+    return true;
+  }
+
+private:
+  std::array<int64_t, SMALL_WIDTHS.size()> m_asked{INT64_MIN / 2, INT64_MIN / 2, INT64_MIN / 2};
+  size_t m_most = SMALL_WIDTHS.size() - 1;
+  int64_t m_until = 0;
+  int64_t m_rest = REST_US;
+};
 
 //! The light of the brightest channel as the small picture has it: the same up to the knee, and from there on a curve
 //! that starts with the slope of what is below and takes the peak to 1

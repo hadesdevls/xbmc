@@ -141,6 +141,14 @@ public:
   static size_t ReservedBytes();
 
 private:
+  //! A buffer that is made again where it has to hold more
+  struct Room
+  {
+    unsigned int buffer = 0;
+    size_t bytes = 0;
+    void Hold(unsigned int target, size_t size, unsigned int usage);
+    void Release();
+  };
   struct Slot
   {
     unsigned int output = 0; //!< readback buffers
@@ -154,7 +162,7 @@ private:
     bool hasInput = false;
     bool hasOutput = false;
     bool hasCompare = false;
-    unsigned int small[2]{}; //!< readback buffers of the small pictures
+    Room small[2]; //!< readback buffers of the small pictures
     int smallWidth[2]{}; //!< 0: this pass has none
     int smallHeight[2]{};
     uint64_t id = 0;
@@ -186,7 +194,7 @@ private:
   unsigned int m_rgb = 0;
   unsigned int m_planes = 0;
   unsigned int m_small = 0; //!< the program of the small picture and its buffer: from when one is asked for first
-  unsigned int m_smallPixels = 0;
+  Room m_smallPixels;
   bool m_smallFailed = false;
   std::optional<Small> m_ask[2];
   unsigned int m_table = 0; //!< uniform buffer: the table of the codes

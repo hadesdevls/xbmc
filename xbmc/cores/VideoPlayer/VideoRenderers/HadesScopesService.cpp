@@ -418,7 +418,10 @@ struct Service
 {
   std::atomic<bool> open{false}; //!< for anybody (drawer.m_for)
   int64_t passAt = 0; //!< of the last pass that was started
-  std::atomic<int64_t> pictureAsked{INT64_MIN / 2}; //!< AskPicture(): when
+  std::mutex sizeLock;
+  CSmallSize size; //!< of the small picture: AskPicture() (sizeLock)
+  size_t sizeNow = 0; //!< ... of the last pass that gave it
+  uint64_t strained = 0; //!< the frames late and the costly passes that the cadence knew of when it was made
   bool pictureLast = false; //!< the last pass gave it: one of two does, where the passes are for the dialog too
   bool pictureNow = false; //!< this frame's does
   std::atomic<int64_t> lastAsked{INT64_MIN / 2}; //!< AskLastPictures(): when
@@ -545,7 +548,14 @@ bool Decide(Service& s)
   s.due = skip == Cadence::Skip::NONE;
   if (s.due)
   {
-    const bool asked = (s.drawer.m_for & AFAR) && now - s.pictureAsked < PICTURE_ASKED_US;
+    const std::lock_guard lock(s.sizeLock);
+    // (a frame that came late since the last one that was large: the film goes first)
+    if (s.sizeNow && s.cadence.Lates() != s.strained)
+      s.size.Costly(s.sizeNow, now);
+    const auto size = s.drawer.m_for & AFAR ? s.size.Now(now) : std::nullopt;
+    const bool asked = size.has_value();
+    s.strained = s.cadence.Lates();
+    s.sizeNow = size.value_or(0);
     s.pictureNow = asked && (now - s.passAt >= AFAR_EVERY_US || !s.pictureLast);
     s.pictureLast = s.pictureNow;
     s.passAt = now;
@@ -723,9 +733,11 @@ bool IsOpenAfar()
   return (Get().drawer.m_for & AFAR) != 0;
 }
 
-void AskPicture()
+void AskPicture(size_t size)
 {
-  Get().pictureAsked = NowUs();
+  Service& s = Get();
+  const std::lock_guard lock(s.sizeLock);
+  s.size.Ask(size, NowUs());
 }
 
 void AskLastPictures()
@@ -839,7 +851,16 @@ void TapOutput(CBaseRenderer& renderer, uint64_t serial, uint64_t boundary, doub
       s.gpuSum += pass.gpuUs;
       s.timed++;
     }
-    s.cadence.Cost(NowUs(), std::max(pass.gpuUs, 0.0), pass.cpuUs, PeriodUs());
+    const double cost = std::max(pass.gpuUs, 0.0) + pass.cpuUs;
+    // (a large picture that takes long is made smaller, before anything of what is measured is)
+    bool forSize = false;
+    if (cost > Cadence::COSTLY * PeriodUs() && pass.small[0].width > SMALL_WIDTHS.front())
+    {
+      const std::lock_guard lock(s.sizeLock);
+      forSize = s.size.Costly(pass.small[0].width > SMALL_WIDTHS[1] ? 2 : 1, NowUs());
+    }
+    if (!forSize)
+      s.cadence.Cost(NowUs(), std::max(pass.gpuUs, 0.0), pass.cpuUs, PeriodUs());
     const auto it = s.contexts.find(pass.id);
     if (it == s.contexts.end())
       continue;
@@ -898,7 +919,7 @@ void TapOutput(CBaseRenderer& renderer, uint64_t serial, uint64_t boundary, doub
   }
   const bool displayMaps = c.displayMaps;
   if (s.pictureNow)
-    s.engine->AskSmall(SmallOf(c.output, x1 - x0, y1 - y0, SmallPeakOf(c.limitNits)), false);
+    s.engine->AskSmall(SmallOf(c.output, x1 - x0, y1 - y0, SmallPeakOf(c.limitNits), s.sizeNow), false);
   const bool measured = s.engine->MeasureOutput(
       [&](OutputSource& out)
       {
@@ -1101,7 +1122,7 @@ bool TapAside(const AsideAsk& ask,
     in.x1 = picture.width;
     in.y1 = picture.height;
     if (drawn && !composed && s.pictureNow)
-      s.engine->AskSmall(SmallOf(signal, picture.width, picture.height, SmallPeakOf(0.0)), true);
+      s.engine->AskSmall(SmallOf(signal, picture.width, picture.height, SmallPeakOf(0.0), s.sizeNow), true);
     if (!drawn || !MeasureIn(s, in, signal, !composed))
     {
       s.engine->TimeDrop();

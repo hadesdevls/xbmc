@@ -706,6 +706,7 @@ public:
   static constexpr int64_t COOL_US = 1000000;
   static constexpr int64_t CLEAN_US = 10000000;
   static constexpr int64_t LATE_SAID_US = 1000000; //!< passes held off by late frames this long: Late()
+  static constexpr double COSTLY = 0.10; //!< of a refresh period, that a pass should not take
   static constexpr int LATE_AFTER_PASS_FRAMES = 3; //!< a late frame this soon after a pass is its
   static constexpr int STOP_AFTER = 3; //!< late frames after the lightest, rarest passes that stop it
 
@@ -767,7 +768,7 @@ public:
     if (periodUs <= 0.0)
       return;
     const double cost = gpuUs + cpuUs;
-    if (cost > 0.10 * periodUs)
+    if (cost > COSTLY * periodUs)
     {
       m_costly++;
       Lighter(now);

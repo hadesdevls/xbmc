@@ -129,8 +129,9 @@ void Close();
 void OpenAfar();
 void CloseAfar();
 bool IsOpenAfar();
-//! The next passes give the picture small too, for a few seconds
-void AskPicture();
+//! The next passes give the picture small too, for a few seconds, in that one of SMALL_WIDTHS: the largest that is asked
+//! for, and a smaller one where that takes time from the film (CSmallSize)
+void AskPicture(size_t size = 0);
 
 //! The light of each picture (HadesScopesFrames.h) is kept from now on, for a few seconds
 void AskLastPictures();
