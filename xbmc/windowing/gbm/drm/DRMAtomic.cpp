@@ -198,6 +198,7 @@ bool CDRMAtomic::DrmAtomicCommit(int fb_id, int flags, bool rendered, bool video
   {
     m_otherOutputsOff = std::chrono::steady_clock::now();
     m_otherOutputsTries = 0;
+    m_offRetry.NewMode();
   }
 
   // Hades: a commit that changes "Broadcast RGB" allows a mode set (CRgbRange::ChangesRange()).
@@ -256,6 +257,7 @@ bool CDRMAtomic::DrmAtomicCommit(int fb_id, int flags, bool rendered, bool video
     {
       m_otherOutputsOff = std::chrono::steady_clock::now() + noticeTime;
       m_otherOutputsTries = 0; // (Hades: OtherOutputsOffRefused())
+      m_offRetry.NewMode();
     }
     m_old_crtc = nullptr;
   }
@@ -637,6 +639,17 @@ CDRMAtomic::OtherOutputsOff CDRMAtomic::AddOtherOutputsOff(const AddFunction& ad
       result.kept.insert(result.kept.end(), kept.begin(), kept.end());
       continue;
     }
+    // Hades: one CRTC at a time where the driver refused them all at once (COutputsOffRetry)
+    const auto verdict = m_offAllAtOnce ? KEEP_OUTPUTS::COutputsOffRetry::Verdict::TAKE
+                                        : m_offRetry.Consider(static_cast<uint32_t>(id), result.off);
+    if (verdict == KEEP_OUTPUTS::COutputsOffRetry::Verdict::SKIP)
+      continue;
+    if (verdict == KEEP_OUTPUTS::COutputsOffRetry::Verdict::LEAVE_FOR_NEXT)
+    {
+      result.more = true;
+      continue;
+    }
+    result.onlyCrtc = static_cast<uint32_t>(id);
     result.keptOff.insert(result.keptOff.end(), kept.begin(), kept.end());
 
     for (const auto& plane : m_planes)
@@ -671,6 +684,7 @@ bool CDRMAtomic::DisableOtherOutputs(int& flags, std::optional<KEEP_OUTPUTS::Kee
   // (Hades: in the commit of a move, the output that Kodi leaves goes off as it always did; and
   // what the driver said of the last way it did not take, there as TestOutputMove() heard it)
   const bool inMove = mode.has_value();
+  m_offAllAtOnce = inMove;
   const CDRMConnector* leaving = inMove ? m_moveFrom : nullptr;
   int refusedError = inMove ? m_moveKeepError : 0;
 
@@ -729,6 +743,13 @@ bool CDRMAtomic::DisableOtherOutputs(int& flags, std::optional<KEEP_OUTPUTS::Kee
       AddOtherOutputsOff([this](CDRMObject* object, const char* name, uint64_t value)
                          { AddProperty(object, name, value); }, m_crtc, m_connector, leaving, *mode,
                          inMove && m_moveLeftKept);
+  // Hades: one at a time, the next one is asked for soon after this one (a refusal of it says so)
+  if (!inMove)
+  {
+    m_offRetry.Built(done.onlyCrtc, done.more);
+    if (m_offRetry.MoreToFollow() && done.off > 0)
+      m_otherOutputsOff = std::chrono::steady_clock::now() + std::chrono::seconds(2);
+  }
   // Hades: the CRTC and the mode of each output that goes off, for when its sound is in use later
   // (BringBack()); the blob of the mode is there until this commit is taken
   for (const auto& [name, crtc] : done.offOutputs)
@@ -821,22 +842,49 @@ void CDRMAtomic::LogKeptOutputs(const OtherOutputsOff& done,
 
 void CDRMAtomic::OtherOutputsOffRefused(int error)
 {
-  // (a mode that comes asks again on its own: the count is of the one the outputs went off with)
-  constexpr int tries = 3;
+  using Next = KEEP_OUTPUTS::COutputsOffRetry::Next;
   constexpr auto later = std::chrono::seconds(10);
-  if (++m_otherOutputsTries < tries)
+  constexpr auto soon = std::chrono::seconds(2);
+  const uint32_t alone = m_offRetry.Attempt();
+  // (a mode that comes asks again on its own: m_otherOutputsOff is set again with it)
+  switch (m_offRetry.Refused())
   {
-    m_otherOutputsOff = std::chrono::steady_clock::now() + later;
-    CLog::LogF(LOGWARNING,
-               "the commit that turns off the outputs not used by Kodi was refused ({}): it is "
-               "asked for again in {} s",
-               strerror(error), later.count());
+    case Next::SAME_LATER:
+      m_otherOutputsOff = std::chrono::steady_clock::now() + later;
+      CLog::LogF(LOGWARNING,
+                 "the commit that turns off the outputs not used by Kodi was refused ({}): it is "
+                 "asked for again in {} s",
+                 strerror(error), later.count());
+      break;
+    case Next::ONE_BY_ONE:
+      m_otherOutputsOff = std::chrono::steady_clock::now() + soon;
+      CLog::LogF(LOGWARNING,
+                 "the commit that turns off the outputs not used by Kodi was refused again ({}): "
+                 "they are turned off one CRTC at a time from now on, so that one that the driver "
+                 "refuses does not keep the others on",
+                 strerror(error));
+      break;
+    case Next::NEXT_SOON:
+      m_otherOutputsOff = std::chrono::steady_clock::now() + soon;
+      CLog::LogF(LOGWARNING,
+                 "the driver refused turning off CRTC {} alone ({}): it stays on, and the next "
+                 "one is turned off",
+                 alone, strerror(error));
+      break;
+    case Next::LEFT_ON:
+    {
+      std::string left;
+      for (const uint32_t id : m_offRetry.Skipped())
+        left += (left.empty() ? "" : ", ") + std::to_string(id);
+      CLog::LogF(LOGWARNING,
+                 "the driver refused turning off CRTC {} alone ({}): CRTC(s) {} stay on, the others "
+                 "that Kodi does not use are off",
+                 alone, strerror(error), left);
+      break;
+    }
   }
-  else
-    CLog::LogF(LOGWARNING,
-               "the commit that turns off the outputs not used by Kodi was refused {} times ({}): "
-               "they stay on",
-               tries, strerror(error));
+  // (kept for the log of older lines: how many of these commits were refused since the last mode)
+  ++m_otherOutputsTries;
 }
 
 void CDRMAtomic::FinishRequest(bool accepted)

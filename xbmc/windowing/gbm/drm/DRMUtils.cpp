@@ -1459,7 +1459,8 @@ void CDRMUtils::DecideSoundOutputs(const std::vector<KEEP_OUTPUTS::GraphicsDevic
   std::vector<KEEP_OUTPUTS::GraphicsDevice> devices{SurveyOwnDevice()};
   devices.insert(devices.end(), others.begin(), others.end());
   const KEEP_OUTPUTS::SoundDecision decision =
-      KEEP_OUTPUTS::OutputsForSound(sound, generation != 0, devices);
+      KEEP_OUTPUTS::OutputsForSound(sound, generation != 0, devices,
+                                    {m_node, m_connector ? m_connector->GetName() : std::string()});
 
   // (what is kept is what the decision says now: KEEP_OUTPUTS::NextSoundKept())
   const KEEP_OUTPUTS::SoundKeptChange change = KEEP_OUTPUTS::NextSoundKept(m_soundKept, decision);
