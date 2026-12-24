@@ -166,6 +166,10 @@ public:
   std::vector<std::string> GetConnectedOutputs() override;
   void MoveToScreen(unsigned int screenIdx) override;
 
+  // Hades: stereoscopic 3D over HDMI (see drm/DRMStereo.h)
+  bool GetStereoOutputMode(RESOLUTION res, RenderStereoMode mode, RESOLUTION_INFO& info) override;
+  RenderStereoMode GetStereoOutputArrangement(RenderStereoMode wanted) override;
+
 protected:
   void OnLostDevice();
   void OnResetDisplay();
@@ -176,6 +180,17 @@ protected:
   //! being set: the outputs are not looked at for a while after it (CDRMDisplayWatch). From
   //! the thread that draws.
   void VideoSeen();
+  //! \brief Hades: native Dolby Vision output has the output. Its transport is no picture
+  //! that the display could take as two eyes: no 3D output is chosen meanwhile.
+  virtual bool NativeDVOutputInUse() const { return false; }
+  //! \brief Hades: the window of what was to be set could not be made
+  //! \param res what was to be set
+  //! \param why for the log
+  //! \param[out] plain the resolution in use as the list has it, without a 3D output
+  //! \return whether res was a 3D output. That kind is then not chosen again while the eyes
+  //!         are drawn split, and the resolution is set once more; the window to make in its
+  //!         place is the one of plain.
+  bool StereoWindowFailed(const RESOLUTION_INFO& res, const char* why, RESOLUTION_INFO& plain);
 
   std::unique_ptr<CVideoSync> GetVideoSync(CVideoReferenceClock* clock) override;
 
@@ -230,6 +245,31 @@ protected:
   std::unique_ptr<CDRMDisplayWatch> m_displayWatch;
 
 private:
+  //! Hades, 3D over HDMI: what the display offers for each of its 2D modes, and what of it
+  //! may be used now
+  //! \param[out] reason why there is no 3D output at all, when there is none
+  //! \param drawing asked by the thread that draws, for a mode that is being set; not: by
+  //!        another thread, for the way to draw (GetStereoOutputArrangement())
+  bool GetStereoOffers(std::vector<STEREO::Offer>& offers,
+                       STEREO::Allowed& allowed,
+                       const char*& reason,
+                       bool drawing) const;
+  //! After the commit of a mode: whether the output is in the 3D mode that was asked for, or
+  //! has left the one it was in
+  void CheckStereoOutput();
+  //! A kind of 3D output cannot be used: it is not chosen again while the eyes are drawn
+  //! split. The first time, it is told and the resolution is set once more.
+  void RefuseStereoOutput(STEREO::Layout layout, const std::string& why);
+  //! Tells the log what the 3D output is, when that is something else than it was told last
+  void TellStereoOutput(const std::string& status);
+  //! (read by other threads: GetStereoOutputArrangement())
+  std::atomic<bool> m_stereoRefusedFramePacking{false};
+  std::atomic<bool> m_stereoRefusedHalfModes{false};
+  STEREO::Layout m_stereoLayout{STEREO::Layout::NONE}; //!< of the mode the output was last seen in
+  int m_stereoLeaveTries{0}; //!< times in a row that a 3D mode stayed when a 2D one was set
+  std::string m_stereoStatus; //!< see TellStereoOutput()
+  std::atomic<bool> m_stereoArrangementTold{false};
+
   static void ApplyLimitGuiSize(void* userptr);
 
   KODI::MESSAGING::ThreadMessageCallback m_limitGuiSizeCallback{ApplyLimitGuiSize, this};
