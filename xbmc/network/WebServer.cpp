@@ -252,9 +252,14 @@ void CWebServer::AfterThisRequest(std::function<void()> action)
 
 void CWebServer::RequestCompleted(void* /* cls */,
                                   struct MHD_Connection* /* connection */,
-                                  void** /* con_cls */,
+                                  void** con_cls,
                                   enum MHD_RequestTerminationCode /* toe */)
 {
+  // Hades: one that did not come whole, which HandlePartialRequest() did not end
+  if (const std::unique_ptr<ConnectionHandler> unfinished(static_cast<ConnectionHandler*>(std::exchange(*con_cls, nullptr)));
+      unfinished && unfinished->postprocessor)
+    MHD_destroy_post_processor(unfinished->postprocessor);
+
   // the response has been sent (MHD_REQUEST_TERMINATED_COMPLETED_OK) or the connection has ended:
   // what the request left is run on the application thread, where it may stop this server
   std::vector<std::function<void()>> actions;
