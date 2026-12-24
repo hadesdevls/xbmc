@@ -809,6 +809,9 @@ protected:
   XbmcThreads::EndTime<> m_syncTimer;
 
   std::optional<std::chrono::steady_clock::time_point> m_syncStartPtsWait;
+  //! Hades: the stream players that the last flush did not wait for, their stream not open
+  //! (SYNCSOURCE_AUDIO, SYNCSOURCE_VIDEO), as the log said it last (FlushBuffers())
+  unsigned int m_flushNotOpenTold{0};
 
   //! Hades: OnInputWait(), given to the input around the reads of packets (ReadPacket())
   const std::function<void(std::chrono::milliseconds)> m_inputWaitFn{
