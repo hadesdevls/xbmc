@@ -43,6 +43,12 @@
 extern "C"
 {
 #include <libavutil/pixfmt.h>
+#ifdef HAVE_DVBRIDGE
+#include "dvbridge_measure.h"
+#include "dvbridge_measured.h"
+
+#include <libavutil/dovi_meta.h>
+#endif
 }
 #include "utils/BufferObjectFactory.h"
 #include "utils/CPUInfo.h"
@@ -1252,8 +1258,9 @@ std::atomic<int> g_dvDecoderShortfall{static_cast<int>(DVBRIDGE::DecoderShortfal
 // ... and the profile and base layer compatibility of its video stream (DVBRIDGE::VideoStreamOpened())
 std::atomic<int> g_dvStreamProfile{0};
 std::atomic<int> g_dvStreamCompatibility{0};
-// ... and whether its Dolby Vision is made from its HDR10+ metadata (CDVDStreamInfo::doviFromHdr10Plus)
-std::atomic<bool> g_dvStreamFromHdr10Plus{false};
+// ... and what its Dolby Vision is made from where it is not its own: 1 its HDR10+ metadata
+// (CDVDStreamInfo::doviFromHdr10Plus), 2 the picture, measured (CDVDStreamInfo::doviMeasured)
+std::atomic<int> g_dvStreamOrigin{0};
 
 bool StreamEligible(const CDVDStreamInfo& stream, bool anyMode)
 {
@@ -1315,7 +1322,7 @@ void DVBRIDGE::NewVideo()
   g_dvOutputChoice = static_cast<int>(OutputChoice::AUTOMATIC);
   g_dvStreamProfile = 0;
   g_dvStreamCompatibility = 0;
-  g_dvStreamFromHdr10Plus = false;
+  g_dvStreamOrigin = 0;
   g_dvDecoderShortfall = static_cast<int>(DecoderShortfall::NONE);
   if (auto* window = dynamic_cast<CWinSystemGbmGLESContext*>(CServiceBroker::GetWinSystem()))
   {
@@ -1347,7 +1354,7 @@ void DVBRIDGE::VideoStreamOpened(const CDVDStreamInfo& stream)
 {
   g_dvStreamProfile = static_cast<int>(stream.dovi.dv_profile);
   g_dvStreamCompatibility = static_cast<int>(stream.dovi.dv_bl_signal_compatibility_id);
-  g_dvStreamFromHdr10Plus = stream.doviFromHdr10Plus;
+  g_dvStreamOrigin = stream.doviMeasured ? 2 : stream.doviFromHdr10Plus ? 1 : 0;
 }
 
 void DVBRIDGE::DecoderTook(bool hardware, const CDVDStreamInfo& stream)
@@ -1482,6 +1489,15 @@ DVBRIDGE::ConversionTarget DVBRIDGE::ConversionTargetOf(const CDVDStreamInfo& st
 bool DVBRIDGE::ConversionEligible(const CDVDStreamInfo& stream, int toneMapMethod)
 {
   return ConversionTargetOf(stream, toneMapMethod) != ConversionTarget::NONE;
+}
+
+bool DVBRIDGE::Hdr10AsDolbyVision()
+{
+  if (!BoolSetting(SettingsNow(), CSettings::SETTING_VIDEOSCREEN_HADESDVFROMHDR10, false) ||
+      !NativeAllowed(GetOutputChoice()))
+    return false;
+  auto* window = dynamic_cast<CWinSystemGbmGLESContext*>(CServiceBroker::GetWinSystem());
+  return window && window->SupportsNativeDVOutput(true);
 }
 
 bool DVBRIDGE::Hdr10PlusAsDolbyVision()
@@ -2298,12 +2314,126 @@ unsigned int CWinSystemGbmGLESContext::GetCaptureFramebuffer(int& width, int& he
   return m_dvBridge->GetPQFramebuffer();
 }
 
+// Hades: HDR10 measured as Dolby Vision (videoscreen.hadesdvfromhdr10, dvbridge_measured.h). The
+// pictures are measured on the GPU, ahead of their presentation where the renderer has them queued
+// (DVMeasurePicture(), from CRenderManager::Render()), and read back when the GPU has finished them,
+// without waiting; the metadata of a picture are made when it is presented, from what is measured of
+// it, of the pictures before it and of those after it that are measured already: a scene cut seen
+// there refreshes the scene on the cut's first picture. A picture not measured in time keeps what was
+// sent last; before anything is measured, the decoder's metadata (level 1 from the static metadata).
+void CWinSystemGbmGLESContext::DVMeasureFree::operator()(dvbridge_measure* m) const
+{
+  dvbridge_measure_destroy(m);
+}
+
+void CWinSystemGbmGLESContext::DVMeasuredFree::operator()(dvbridge_measured* m) const
+{
+  dvbridge_measured_destroy(m);
+}
+
+bool CWinSystemGbmGLESContext::DVMeasureReady()
+{
+  if (m_dvMeasureRestart)
+  {
+    m_dvMeasureRestart = false;
+    ++m_dvMeasureEpoch;
+    m_dvMeasureSubmitted.clear();
+    m_dvMeasuredPts = DVD_NOPTS_VALUE;
+    dvbridge_measure_reset(m_dvMeasure.get());
+    dvbridge_measured_reset(m_dvMeasured.get(), false);
+  }
+  if (!m_dvMeasured)
+    m_dvMeasured.reset(dvbridge_measured_create(nullptr));
+  if (!m_dvMeasure && !m_dvMeasureFailed)
+  {
+    m_dvMeasure.reset(dvbridge_measure_create());
+    if (!m_dvMeasure)
+    {
+      m_dvMeasureFailed = true;
+      CLog::Log(LOGERROR, "DVBridge: the measurement of HDR10 pictures could not be set up: they "
+                          "go out with the metadata of their static metadata");
+    }
+  }
+  return m_dvMeasure && m_dvMeasured;
+}
+
+bool CWinSystemGbmGLESContext::DVMeasurePicture(const CDVBridgeGLES::Layer& layer)
+{
+  if (!m_dvBridge || !m_dvState.Captured() || layer.layout != DVBRIDGE_P010 || !DVMeasureReady())
+    return false;
+  if (std::find(m_dvMeasureSubmitted.begin(), m_dvMeasureSubmitted.end(), layer.pts) !=
+      m_dvMeasureSubmitted.end())
+    return true;
+  int window[2];
+  dvbridge_measured_window(m_dvMeasured.get(), layer.width / 2, window);
+  if (!dvbridge_measure_submit(m_dvMeasure.get(), layer.planes[0].texture, layer.planes[1].texture, layer.width,
+                               layer.height, window, layer.pts, m_dvMeasureEpoch))
+    return false;
+  m_dvMeasureSubmitted.push_back(layer.pts);
+  if (m_dvMeasureSubmitted.size() > 64)
+    m_dvMeasureSubmitted.pop_front();
+  return true;
+}
+
+void CWinSystemGbmGLESContext::DVMeasuredMetadata(const CDVBridgeGLES::Layer& layer,
+                                                  CDVMetadataBuffer& metadata)
+{
+  if (!DVMeasureReady())
+    return;
+  // a jump of the video (a seek): what was measured of the pictures around it says nothing of the
+  // ones after it (the active area of the stream stays)
+  const double gap = layer.duration > 0 ? 24 * layer.duration : 0;
+  if (m_dvMeasuredPts != DVD_NOPTS_VALUE &&
+      (layer.pts < m_dvMeasuredPts || (gap > 0 && layer.pts > m_dvMeasuredPts + gap)))
+  {
+    ++m_dvMeasureEpoch;
+    m_dvMeasureSubmitted.clear();
+    dvbridge_measure_reset(m_dvMeasure.get());
+    dvbridge_measured_reset(m_dvMeasured.get(), true);
+  }
+  m_dvMeasuredPts = layer.pts;
+  // (this picture, where it was not measured ahead: what it shows comes with the pictures after it)
+  DVMeasurePicture(layer);
+  dvbridge_measure_collect(
+      m_dvMeasure.get(),
+      [](const dvbridge_measured_raw* raw, uint64_t tag, void* context)
+      {
+        auto* self = static_cast<CWinSystemGbmGLESContext*>(context);
+        dvbridge_measured_picture picture;
+        if (tag == self->m_dvMeasureEpoch &&
+            dvbridge_measured_reduce(self->m_dvMeasured.get(), raw, &picture))
+          dvbridge_measured_add(self->m_dvMeasured.get(), &picture);
+      },
+      this);
+  dvbridge_measured_l1 l1;
+  const bool measured = dvbridge_measured_take(m_dvMeasured.get(), layer.pts, &l1);
+  ++m_dvMeasureFrames;
+  m_dvMeasureLate += !measured;
+  m_dvMeasureCuts += measured && l1.refresh;
+  if (m_dvMeasureFrames % 240 == 0)
+    CLog::Log(LOGINFO,
+              "DVBridge: HDR10 measured as Dolby Vision: {} of the last 240 pictures not measured in "
+              "time, {} scene cuts; level 1 {}/{}/{}, active area {} {} {} {}",
+              m_dvMeasureLate, m_dvMeasureCuts, l1.min_pq, l1.avg_pq, l1.max_pq, l1.area[0], l1.area[1],
+              l1.area[2], l1.area[3]);
+  if (m_dvMeasureFrames % 240 == 0)
+    m_dvMeasureLate = m_dvMeasureCuts = 0;
+  if (!l1.measured || !metadata.Data())
+    return;
+  std::vector<uint8_t> copy(metadata.Data(), metadata.Data() + metadata.Size());
+  CDVMetadataBuffer made;
+  if (dvbridge_measured_apply(reinterpret_cast<AVDOVIMetadata*>(copy.data()), copy.size(), &l1) &&
+      made.Assign(copy.data(), copy.size()))
+    metadata = made;
+}
+
 bool CWinSystemGbmGLESContext::RenderDVBridge(const CDVBridgeGLES::Layer& layer,
                                             const AVFrame* enhancement,
-                                            const CDVMetadataBuffer& metadata,
+                                            CDVMetadataBuffer metadata,
                                             dvbridge_geometry geometry,
                                             unsigned int serial,
-                                            bool layerNotDecoded)
+                                            bool layerNotDecoded,
+                                            bool measuredPicture)
 {
   m_dvFrame = false;
   m_dvRepeat = false;
@@ -2316,6 +2446,9 @@ bool CWinSystemGbmGLESContext::RenderDVBridge(const CDVBridgeGLES::Layer& layer,
     m_dvShown = {};
     return false;
   }
+  // Hades: HDR10 measured as Dolby Vision: the metadata of the picture as it is presented
+  if (measuredPicture)
+    DVMeasuredMetadata(layer, metadata);
   // A frame that a capture waits for (a screenshot, the thumbnail of a bookmark) is composed
   // like one with GUI elements, so that there is a picture to read (GetCaptureFramebuffer()).
   // A request is taken up for one frame at a time, the one that is drawn now.
@@ -2794,6 +2927,8 @@ bool CWinSystemGbmGLESContext::EndDVBridge(bool tellModeset)
     m_dvRestoreRequeue = true;
   m_dvHandOver = false; // (Hades: and a move's wait for the next video, CDVModeMove)
   m_dvFrame = false;
+  // Hades: the next native output measures from the start (on the render thread, DVMeasureReady())
+  m_dvMeasureRestart = true;
   // Hades: no frame of native output is on the screen to be kept (KeepDVBridgeFrame())
   m_dvShown = {};
   m_dvPrepared = {};
@@ -3067,9 +3202,10 @@ void CWinSystemGbmGLESContext::PublishDVInfo(bool force)
     // Hades: the v4.0 part was left out for a display of display management 2 or 3
     if (d.cm29For)
       info["hades.dv.cmsent"] = std::to_string(d.cm29For);
-    // Hades: the metadata are made from the video's HDR10+ metadata (videoscreen.hadesdvfromhdr10plus)
-    if (g_dvStreamFromHdr10Plus)
-      info["hades.dv.origin"] = "hdr10plus";
+    // Hades: the metadata are made from the video's HDR10+ metadata (videoscreen.hadesdvfromhdr10plus),
+    // or measured from the picture (videoscreen.hadesdvfromhdr10)
+    if (const int origin = g_dvStreamOrigin; origin)
+      info["hades.dv.origin"] = origin == 2 ? "measured" : "hdr10plus";
     if (d.l1[0] >= 0)
       info["hades.dv.l1"] = StringUtils::Format("{:.4f} / {:.0f} / {:.0f}", PQToNits(d.l1[0]),
                                                 PQToNits(d.l1[1]), PQToNits(d.l1[2]));
@@ -4312,6 +4448,8 @@ bool CWinSystemGbmGLESContext::DestroyWindowSystem()
 {
   if (!EndDVBridge(false))
     return false;
+  // (Hades: the measurement's GL objects, with the context they were made in)
+  m_dvMeasure.reset();
   m_dvBridge.reset();
   EndDVConversion();
   return CWinSystemGbmEGLContext::DestroyWindowSystem();

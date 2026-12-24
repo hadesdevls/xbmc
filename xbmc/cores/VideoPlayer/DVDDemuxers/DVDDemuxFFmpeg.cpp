@@ -778,6 +778,7 @@ void CDVDDemuxFFmpeg::Dispose()
   m_dvProbed.clear();
   m_dvPromoted.clear();
   m_dvFromHdr10Plus.clear();
+  m_dvMeasured.clear();
   m_dvNotJoined.clear();
 #endif
 
@@ -1409,7 +1410,9 @@ void CDVDDemuxFFmpeg::ProbeDolbyVision(CDemuxStream* stream,
   if (probed >= PROBED_PACKETS)
     return;
   auto* video = static_cast<CDemuxStreamVideo*>(stream);
-  if (video->hdr_type == StreamHdrType::HDR_TYPE_DOLBYVISION || video->dovi.dv_profile)
+  // (Hades: a stream measured as Dolby Vision is looked at as it was before)
+  const bool measured = m_dvMeasured.count(streamIdx) != 0;
+  if ((video->hdr_type == StreamHdrType::HDR_TYPE_DOLBYVISION || video->dovi.dv_profile) && !measured)
   {
     probed = PROBED_PACKETS;
     return;
@@ -1422,11 +1425,13 @@ void CDVDDemuxFFmpeg::ProbeDolbyVision(CDemuxStream* stream,
                             CDVLayerMerge::LengthSize(avStream->codecpar), &probe);
   if (!probe.rpu)
   {
-    // Hades: or its HDR10+ metadata are sent as Dolby Vision
+    // Hades: or its HDR10+ metadata are sent as Dolby Vision, or it is measured
     ProbeHdr10Plus(stream, streamIdx, data, size, probed, PROBED_PACKETS);
     return;
   }
   probed = PROBED_PACKETS;
+  if (measured)
+    UnmakeMeasured(stream, streamIdx, "its packets have Dolby Vision RPUs");
 
   AVRational rate = av_guess_frame_rate(m_pFormatContext, const_cast<AVStream*>(avStream), nullptr);
   AVDOVIDecoderConfigurationRecord record{};
@@ -1464,11 +1469,41 @@ void CDVDDemuxFFmpeg::ProbeHdr10Plus(CDemuxStream* stream,
   const AVStream* avStream = m_pFormatContext->streams[streamIdx];
   const CDVHdr10Plus::AccessUnit unit = CDVHdr10Plus::Read(
       data, static_cast<size_t>(size), CDVLayerMerge::LengthSize(avStream->codecpar));
-  if (unit.t35.empty())
-    return;
   auto* video = static_cast<CDemuxStreamVideo*>(stream);
   const bool containerMastering =
       video->masteringMetaData && video->masteringMetaData->has_luminance;
+  // Hades: HDR10 measured as Dolby Vision: the first access unit that can be measured makes it so;
+  // the stream goes on being looked at, and its HDR10+ metadata or Dolby Vision give it back
+  if (m_dvMeasured.count(streamIdx))
+  {
+    if (!unit.t35.empty() || unit.dolbyVision)
+      UnmakeMeasured(stream, streamIdx,
+                     unit.dolbyVision ? "it has units of Dolby Vision" : "it has HDR10+ metadata");
+    else
+      return;
+  }
+  else if (unit.t35.empty())
+  {
+    if (!CDVHdr10Plus::Measurable(unit, avStream->codecpar, containerMastering) ||
+        !DVBRIDGE::Hdr10AsDolbyVision())
+      return;
+    AVDOVIDecoderConfigurationRecord record{};
+    const AVRational rate =
+        av_guess_frame_rate(m_pFormatContext, const_cast<AVStream*>(avStream), nullptr);
+    if (!CDVHdr10Plus::Record(avStream->codecpar, rate, record))
+      return;
+    CLog::Log(LOGINFO,
+              "CDVDDemuxFFmpeg: stream {} is HDR10: it is Dolby Vision profile 8.1 from here on, with "
+              "metadata that Hades measures from the picture (HDR10 as Dolby Vision)",
+              streamIdx);
+    m_dvPromoted[streamIdx] = record;
+    m_dvMeasured[streamIdx] = true;
+    video->doviMeasured = true;
+    PromoteDolbyVision(stream, record, nullptr);
+    return;
+  }
+  if (unit.t35.empty())
+    return;
   const CDVHdr10Plus::Verdict verdict =
       CDVHdr10Plus::Judge(unit, avStream->codecpar, containerMastering);
   if (verdict != CDVHdr10Plus::Verdict::HDR10PLUS)
@@ -1504,6 +1539,26 @@ void CDVDDemuxFFmpeg::ProbeHdr10Plus(CDemuxStream* stream,
   m_dvFromHdr10Plus[streamIdx] = true;
   video->doviFromHdr10Plus = true;
   PromoteDolbyVision(stream, record, nullptr);
+}
+
+// Hades: a stream made Dolby Vision measured from the picture that turns out to have HDR10+ metadata
+// or Dolby Vision of its own: given back as it was (VideoPlayer opens its codec again), so that its
+// own metadata are never replaced by measured ones
+void CDVDDemuxFFmpeg::UnmakeMeasured(CDemuxStream* stream, int streamIdx, const char* why)
+{
+  m_dvMeasured.erase(streamIdx);
+  m_dvPromoted.erase(streamIdx);
+  auto* video = dynamic_cast<CDemuxStreamVideo*>(stream);
+  if (!video)
+    return;
+  CLog::Log(LOGINFO,
+            "CDVDDemuxFFmpeg: stream {} is not measured as Dolby Vision after all: {}; it plays as "
+            "it is",
+            streamIdx, why);
+  video->doviMeasured = false;
+  video->dovi = {};
+  video->hdr_type = StreamHdrType::HDR_TYPE_HDR10;
+  video->changes++;
 }
 
 void CDVDDemuxFFmpeg::ReportDVLayers()
@@ -2524,6 +2579,7 @@ CDemuxStream* CDVDDemuxFFmpeg::AddStream(int streamIdx)
           st->hdr_type = StreamHdrType::HDR_TYPE_DOLBYVISION;
           st->dovi = promoted->second;
           st->doviFromHdr10Plus = m_dvFromHdr10Plus.count(streamIdx) != 0;
+          st->doviMeasured = m_dvMeasured.count(streamIdx) != 0;
         }
         // (an unverified pair is no Dolby Vision stream until its packets show it: CheckDVLayers())
         if (streamIdx == m_dvBaseIndex && m_dvVerified)

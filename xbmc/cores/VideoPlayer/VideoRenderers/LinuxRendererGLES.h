@@ -289,6 +289,10 @@ protected:
     //! doviPts); 0 when not known. A gap between presented Dolby Vision frames that is longer
     //! than 1.5 of it refreshes the scene (dvbridge_set_frame_period()).
     double doviDuration = 0.0;
+    //! Hades: the picture is of HDR10 measured as Dolby Vision (VideoPicture::doviMeasured), and it
+    //! was given to the measurement ahead of its presentation (CRendererVAAPIGLES::MeasureAhead())
+    bool doviMeasured = false;
+    bool doviMeasureQueued = false;
 #endif
   };
 

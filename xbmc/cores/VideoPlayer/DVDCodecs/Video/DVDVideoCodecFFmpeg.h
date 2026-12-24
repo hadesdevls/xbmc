@@ -129,6 +129,11 @@ protected:
   bool m_dvFromHdr10Plus{false};
   dvbridge_hdr10plus_scene* m_dvHdr10PlusScene{nullptr};
   void MakeHdr10PlusMetadata(VideoPicture* picture);
+  //! Hades: HDR10 measured as Dolby Vision (CDVDStreamInfo::doviMeasured): the metadata that each
+  //! picture carries until the window system measures it (dvbridge_measured_placeholder()), made once
+  bool m_dvMeasured{false};
+  std::vector<uint8_t> m_dvMeasuredPlaceholder;
+  void MakeMeasuredMetadata(VideoPicture* picture);
 #endif
   void Dispose();
   CDVDVideoCodec::VCReturn HandleHwFatal();

@@ -97,6 +97,8 @@ public:
   FFmpegExtraData doviELConfig;
   //! Hades: Dolby Vision made from the stream's HDR10+ metadata (CDemuxStreamVideo::doviFromHdr10Plus)
   bool doviFromHdr10Plus{false};
+  //! Hades: Dolby Vision measured from the picture (CDemuxStreamVideo::doviMeasured)
+  bool doviMeasured{false};
 #endif
 
   // Dolby Vision profile 8 compatibility IDs 1 and 4 identify HDR10 and HLG

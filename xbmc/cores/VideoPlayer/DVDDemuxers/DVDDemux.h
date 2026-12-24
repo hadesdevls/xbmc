@@ -189,6 +189,9 @@ public:
   //! Hades: the stream was HDR10+ and is Dolby Vision with metadata made from its HDR10+ metadata
   //! (CDVHdr10Plus, DVBRIDGE::Hdr10PlusAsDolbyVision())
   bool doviFromHdr10Plus = false;
+  //! Hades: the stream was HDR10 and is Dolby Vision with metadata measured from the picture
+  //! (CDVHdr10Plus, DVBRIDGE::Hdr10AsDolbyVision())
+  bool doviMeasured = false;
 #endif
 };
 
