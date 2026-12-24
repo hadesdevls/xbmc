@@ -597,34 +597,55 @@ bool CWinSystemGbmGLESContext::DestroyRenderSystem()
 #ifdef HAVE_DVBRIDGE
 namespace
 {
-bool NativeDVEligible(bool source, bool software, bool interlaced, bool stereo)
+bool NativeDVEligible(bool source, bool software, bool interlaced, bool stereo, bool anyMode)
 {
   if (!source || software)
     return false;
   auto* window = dynamic_cast<CWinSystemGbmGLESContext*>(CServiceBroker::GetWinSystem());
-  const bool available = window && window->SupportsNativeDVOutput();
+  const bool available = window && window->SupportsNativeDVOutput(anyMode);
   return DVBRIDGE::Eligible(available, available, source, software, interlaced, stereo);
+}
+
+bool StreamEligible(const CDVDStreamInfo& stream, bool anyMode)
+{
+  const bool software = (stream.codecOptions & CODEC_FORCE_SOFTWARE) != 0;
+  const bool eligible = NativeDVEligible(stream.dovi.dv_profile != 0, software, stream.interlaced,
+                                         !stream.stereo_mode.empty(), anyMode);
+  CLog::Log(LOGDEBUG,
+            "DVBridge: stream selection codec={} profile={} level={} software={} interlaced={} "
+            "stereo={} any_mode={} selected={}; selection is provisional until kernel atomic "
+            "validation",
+            static_cast<int>(stream.codec), stream.dovi.dv_profile, stream.dovi.dv_level,
+            software, stream.interlaced, !stream.stereo_mode.empty(), anyMode, eligible);
+  return eligible;
+}
+
+bool PictureEligible(const VideoPicture* picture, bool anyMode)
+{
+  return picture && NativeDVEligible(picture->doviMetadata.Data() != nullptr, false,
+                                     (picture->iFlags & DVP_FLAG_INTERLACED) != 0,
+                                     !picture->stereoMode.empty(), anyMode);
 }
 } // namespace
 
 bool DVBRIDGE::WantsNativeOutput(const CDVDStreamInfo& stream)
 {
-  const bool software = (stream.codecOptions & CODEC_FORCE_SOFTWARE) != 0;
-  const bool eligible = NativeDVEligible(stream.dovi.dv_profile != 0,
-                                        software, stream.interlaced, !stream.stereo_mode.empty());
-  CLog::Log(LOGDEBUG,
-            "DVBridge: stream selection codec={} profile={} level={} software={} interlaced={} "
-            "stereo={} selected={}; selection is provisional until kernel atomic validation",
-            static_cast<int>(stream.codec), stream.dovi.dv_profile, stream.dovi.dv_level,
-            software, stream.interlaced, !stream.stereo_mode.empty(), eligible);
-  return eligible;
+  return StreamEligible(stream, false);
 }
 
 bool DVBRIDGE::WantsNativeOutput(const VideoPicture* picture)
 {
-  return picture && NativeDVEligible(picture->doviMetadata.Data() != nullptr, false,
-                                     (picture->iFlags & DVP_FLAG_INTERLACED) != 0,
-                                     !picture->stereoMode.empty());
+  return PictureEligible(picture, false);
+}
+
+bool DVBRIDGE::WantsNativeOutputMode(const CDVDStreamInfo& stream)
+{
+  return StreamEligible(stream, true);
+}
+
+bool DVBRIDGE::WantsNativeOutputMode(const VideoPicture* picture)
+{
+  return PictureEligible(picture, true);
 }
 
 bool CWinSystemGbmGLESContext::DVBridgeRequested(const VideoPicture* picture)
