@@ -1072,6 +1072,9 @@ void CDVDInputStreamBluray::OverlayCallback(const BD_OVERLAY * const ov)
   if (ov->img && ov->cmd == BD_OVERLAY_DRAW)
   {
     SOverlay overlay = std::make_shared<CDVDOverlayImage>();
+    // Hades: the graphics of the disc's menu, as the group that carries them says; the renderer
+    // sees them one by one, without the group (CRenderer::SubtitleDepth())
+    overlay->SetDiscMenu(true);
 
     if (ov->palette)
     {
@@ -1157,6 +1160,8 @@ void CDVDInputStreamBluray::OverlayCallbackARGB(const struct bd_argb_overlay_s *
   if (ov->argb && ov->cmd == BD_ARGB_OVERLAY_DRAW)
   {
     SOverlay overlay = std::make_shared<CDVDOverlayImage>();
+    // Hades: what BD-J draws, as for the menus above
+    overlay->SetDiscMenu(true);
 
     overlay->palette.clear();
     overlay->linesize = ov->w * 4;
