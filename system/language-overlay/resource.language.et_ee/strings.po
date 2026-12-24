@@ -352,8 +352,8 @@ msgid "Ungroup"
 msgstr "Tühista rühmitus"
 
 msgctxt "#40205"
-msgid "Select scanner action for video extras in \"extras\" folder.[CR][Enabled] Scan video extras like regular videos.[CR][Disabled] Add video extras to library for associated video."
-msgstr "Vali skanneri tegevus kausta „extras” videolisamaterjalide jaoks.[CR][Lubatud] Skanni videolisamaterjale nagu tavalisi videoid.[CR][Keelatud] Lisa videolisamaterjalid meediakogusse seotud video juurde."
+msgid "Select scanner action for video extras, in an \"extras\" folder or named by a Blu-ray disc.[CR][Enabled] Leave video extras out of the library, other than those a movie's nfo records.[CR][Disabled] Add video extras to library for associated video."
+msgstr "Vali skanneri tegevus videolisamaterjalide jaoks, mis on kaustas „extras” või mida nimetab Blu-ray plaat.[CR][Lubatud] Jäta videolisamaterjalid meediakogust välja, välja arvatud need, mis on filmi nfo-failis kirjas.[CR][Keelatud] Lisa videolisamaterjalid meediakogusse seotud video juurde."
 
 msgctxt "#65800"
 msgid "176.4"

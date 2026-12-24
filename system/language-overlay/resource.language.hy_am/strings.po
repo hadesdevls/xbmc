@@ -15984,8 +15984,8 @@ msgid "Ignore video extras on scan"
 msgstr "Զննելիս անտեսել տեսանյութի լրացուցիչ նյութերը"
 
 msgctxt "#40205"
-msgid "Select scanner action for video extras in \"extras\" folder.[CR][Enabled] Scan video extras like regular videos.[CR][Disabled] Add video extras to library for associated video."
-msgstr "Ընտրեք զննիչի գործողությունը «extras» պանակի տեսանյութի լրացուցիչ նյութերի համար։[CR][Միացված] Զննել լրացուցիչ նյութերը սովորական տեսանյութերի պես։[CR][Անջատված] Ավելացնել տեսանյութի լրացուցիչ նյութերը գրադարան՝ համապատասխան տեսանյութի համար։"
+msgid "Select scanner action for video extras, in an \"extras\" folder or named by a Blu-ray disc.[CR][Enabled] Leave video extras out of the library, other than those a movie's nfo records.[CR][Disabled] Add video extras to library for associated video."
+msgstr "Ընտրեք զննիչի գործողությունը «extras» պանակում գտնվող կամ Blu-ray սկավառակի անվանած լրացուցիչ տեսանյութերի համար։[CR][Միացված] Լրացուցիչ նյութերը չավելացնել գրադարան, բացի ֆիլմի nfo-ում գրանցվածներից։[CR][Անջատված] Ավելացնել տեսանյութի լրացուցիչ նյութերը գրադարան՝ համապատասխան տեսանյութի համար։"
 
 msgctxt "#40209"
 msgid "Assets"

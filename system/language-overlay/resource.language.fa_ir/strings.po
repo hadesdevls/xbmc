@@ -6908,8 +6908,8 @@ msgid "Ignore video extras on scan"
 msgstr "نادیده گرفتن موارد جانبی ویدیو هنگام اسکن"
 
 msgctxt "#40205"
-msgid "Select scanner action for video extras in \"extras\" folder.[CR][Enabled] Scan video extras like regular videos.[CR][Disabled] Add video extras to library for associated video."
-msgstr "عملکرد اسکنر را برای موارد جانبی ویدیو در پوشه‌ی \"extras\" انتخاب کنید.[CR][فعال شده] موارد جانبی ویدیو مانند ویدیوهای معمولی اسکن می‌شوند.[CR][غیر فعال] موارد جانبی ویدیو برای ویدیوی مرتبط به کتابخانه افزوده می‌شوند."
+msgid "Select scanner action for video extras, in an \"extras\" folder or named by a Blu-ray disc.[CR][Enabled] Leave video extras out of the library, other than those a movie's nfo records.[CR][Disabled] Add video extras to library for associated video."
+msgstr "عملکرد اسکنر را برای موارد جانبی ویدیو که در پوشه‌ی \"extras\" هستند یا دیسک Blu-ray از آن‌ها نام برده است انتخاب کنید.[CR][فعال شده] موارد جانبی ویدیو به کتابخانه افزوده نمی‌شوند، مگر آن‌هایی که در nfo فیلم ثبت شده‌اند.[CR][غیر فعال] موارد جانبی ویدیو برای ویدیوی مرتبط به کتابخانه افزوده می‌شوند."
 
 msgctxt "#40209"
 msgid "Assets"

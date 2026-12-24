@@ -36,8 +36,8 @@ msgid "This option will bring you to any specific settings for your PVR backend,
 msgstr "Diese Option führt zu den spezifischen Einstellungen Ihres PVR-Backends, sofern das PVR-Addon und das Backend sie unterstützen."
 
 msgctxt "#40205"
-msgid "Select scanner action for video extras in \"extras\" folder.[CR][Enabled] Scan video extras like regular videos.[CR][Disabled] Add video extras to library for associated video."
-msgstr "Scanner-Aktion für Videoextras im Ordner „extras“ auswählen.[CR][Aktiviert] Videoextras wie normale Videos durchsuchen.[CR][Deaktiviert] Videoextras dem zugehörigen Video in der Bibliothek hinzufügen."
+msgid "Select scanner action for video extras, in an \"extras\" folder or named by a Blu-ray disc.[CR][Enabled] Leave video extras out of the library, other than those a movie's nfo records.[CR][Disabled] Add video extras to library for associated video."
+msgstr "Scanner-Aktion für Videoextras auswählen, die in einem Ordner „extras“ liegen oder von einer Blu-ray benannt werden.[CR][Aktiviert] Videoextras nicht in die Bibliothek aufnehmen, außer denen, die in der nfo eines Films stehen.[CR][Deaktiviert] Videoextras dem zugehörigen Video in der Bibliothek hinzufügen."
 
 msgctxt "#65800"
 msgid "176.4"

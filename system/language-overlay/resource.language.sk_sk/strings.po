@@ -816,8 +816,8 @@ msgid "Select the scanner action for different versions of a video.[CR][Off] Add
 msgstr "Vyberte akciu skenera pre rôzne verzie videa.[CR][Vypnuté] Pridať verzie videa do knižnice ako samostatné položky.[CR][Opýtať sa] Opýtať sa, či sa majú verzie pridať samostatne alebo zoskupiť s originálom.[CR][Automaticky] Automaticky vytvoriť ďalšie verzie a zoskupiť ich s originálom."
 
 msgctxt "#40205"
-msgid "Select scanner action for video extras in \"extras\" folder.[CR][Enabled] Scan video extras like regular videos.[CR][Disabled] Add video extras to library for associated video."
-msgstr "Vyberte akciu skenera pre extras v priečinku „extras“.[CR][Povolené] Prehľadať extras ako bežné videá.[CR][Zakázané] Pridať extras do knižnice k príslušnému videu."
+msgid "Select scanner action for video extras, in an \"extras\" folder or named by a Blu-ray disc.[CR][Enabled] Leave video extras out of the library, other than those a movie's nfo records.[CR][Disabled] Add video extras to library for associated video."
+msgstr "Vyberte akciu skenera pre extras v priečinku „extras“ alebo pomenované diskom Blu-ray.[CR][Povolené] Vynechať extras z knižnice, okrem tých, ktoré sú zapísané v nfo filmu.[CR][Zakázané] Pridať extras do knižnice k príslušnému videu."
 
 msgctxt "#40209"
 msgid "Assets"

@@ -1608,8 +1608,8 @@ msgid "Ignore video extras on scan"
 msgstr "Не зважаць на дадаткі да відэа пры сканаванні"
 
 msgctxt "#40205"
-msgid "Select scanner action for video extras in \"extras\" folder.[CR][Enabled] Scan video extras like regular videos.[CR][Disabled] Add video extras to library for associated video."
-msgstr "Абярыце дзеянне сканера для дадаткаў да відэа ў каталогу \"extras\".[CR][Уключана] Скануе дадаткі да відэа як звычайныя відэа.[CR][Адключана] Дадае дадаткі да відэа ў бібліятэку да адпаведнага відэа."
+msgid "Select scanner action for video extras, in an \"extras\" folder or named by a Blu-ray disc.[CR][Enabled] Leave video extras out of the library, other than those a movie's nfo records.[CR][Disabled] Add video extras to library for associated video."
+msgstr "Абярыце дзеянне сканера для дадаткаў да відэа ў каталогу \"extras\" або названых дыскам Blu-ray.[CR][Уключана] Не дадае дадаткі да відэа ў бібліятэку, акрамя запісаных у nfo фільма.[CR][Адключана] Дадае дадаткі да відэа ў бібліятэку да адпаведнага відэа."
 
 msgctxt "#40209"
 msgid "Assets"

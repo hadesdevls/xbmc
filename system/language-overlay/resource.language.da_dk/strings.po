@@ -1432,8 +1432,8 @@ msgid "Ignore video extras on scan"
 msgstr "Ignorer videobonusmateriale ved gennemsøgning"
 
 msgctxt "#40205"
-msgid "Select scanner action for video extras in \"extras\" folder.[CR][Enabled] Scan video extras like regular videos.[CR][Disabled] Add video extras to library for associated video."
-msgstr "Vælg scannerens handling for videobonusmateriale i mappen \"extras\".[CR][Aktiveret] Gennemsøg videobonusmateriale som almindelige videoer.[CR][Deaktiveret] Føj videobonusmateriale til biblioteket for den tilhørende video."
+msgid "Select scanner action for video extras, in an \"extras\" folder or named by a Blu-ray disc.[CR][Enabled] Leave video extras out of the library, other than those a movie's nfo records.[CR][Disabled] Add video extras to library for associated video."
+msgstr "Vælg scannerens handling for videobonusmateriale i en mappe med navnet \"extras\" eller navngivet af en Blu-ray-disk.[CR][Aktiveret] Hold videobonusmateriale ude af biblioteket, bortset fra det, der er registreret i en films nfo.[CR][Deaktiveret] Føj videobonusmateriale til biblioteket for den tilhørende video."
 
 msgctxt "#40209"
 msgid "Assets"

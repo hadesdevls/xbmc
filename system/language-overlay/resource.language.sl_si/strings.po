@@ -1156,8 +1156,8 @@ msgid "Select the scanner action for different versions of a video.[CR][Off] Add
 msgstr "Izberite dejanje iskalnika za različne različice videa.[CR][Izključeno] Različice videa dodaj v knjižnico kot ločene vnose.[CR][Vprašaj] Vprašaj, ali naj se različne različice dodajo ločeno ali združijo z izvirnikom.[CR][Samodejno] Samodejno ustvari in združi dodatne različice z izvirnikom."
 
 msgctxt "#40205"
-msgid "Select scanner action for video extras in \"extras\" folder.[CR][Enabled] Scan video extras like regular videos.[CR][Disabled] Add video extras to library for associated video."
-msgstr "Izberite dejanje iskalnika za video dodatke v mapi \"extras\".[CR][Omogočeno] Preglej video dodatke kot navadne videe.[CR][Onemogočeno] Dodaj video dodatke v knjižnico k pripadajočemu videu."
+msgid "Select scanner action for video extras, in an \"extras\" folder or named by a Blu-ray disc.[CR][Enabled] Leave video extras out of the library, other than those a movie's nfo records.[CR][Disabled] Add video extras to library for associated video."
+msgstr "Izberite dejanje iskalnika za video dodatke v mapi \"extras\" ali tiste, ki jih poimenuje disk Blu-ray.[CR][Omogočeno] Izpusti video dodatke iz knjižnice, razen tistih, ki so zapisani v nfo filma.[CR][Onemogočeno] Dodaj video dodatke v knjižnico k pripadajočemu videu."
 
 msgctxt "#40209"
 msgid "Assets"

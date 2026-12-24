@@ -2340,8 +2340,8 @@ msgid "Ignore video extras on scan"
 msgstr "スキャン時にビデオの特典映像を無視"
 
 msgctxt "#40205"
-msgid "Select scanner action for video extras in \"extras\" folder.[CR][Enabled] Scan video extras like regular videos.[CR][Disabled] Add video extras to library for associated video."
-msgstr "\"extras\" フォルダー内のビデオ特典映像に対するスキャナーの動作を選択します。[CR][有効] ビデオ特典映像を通常のビデオと同様にスキャンします。[CR][無効化] ビデオ特典映像を、関連するビデオのライブラリに追加します。"
+msgid "Select scanner action for video extras, in an \"extras\" folder or named by a Blu-ray disc.[CR][Enabled] Leave video extras out of the library, other than those a movie's nfo records.[CR][Disabled] Add video extras to library for associated video."
+msgstr "\"extras\" フォルダー内、またはブルーレイディスクで名前が付けられたビデオ特典映像に対するスキャナーの動作を選択します。[CR][有効] 映画の nfo に記録されているものを除き、ビデオ特典映像をライブラリに追加しません。[CR][無効化] ビデオ特典映像を、関連するビデオのライブラリに追加します。"
 
 msgctxt "#40209"
 msgid "Assets"

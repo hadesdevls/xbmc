@@ -2316,8 +2316,8 @@ msgid "Select the scanner action for different versions of a video.[CR][Off] Add
 msgstr "Seleccioneu l'acció de l'explorador per a les diferents versions d'un vídeo.[CR][Apagat] Afegeix les versions d'un vídeo a la biblioteca com a entrades separades.[CR][Pregunta] Pregunta si les diferents versions s'han d'afegir per separat o agrupades amb l'original.[CR][Auto] Crea i agrupa automàticament les versions addicionals amb l'original."
 
 msgctxt "#40205"
-msgid "Select scanner action for video extras in \"extras\" folder.[CR][Enabled] Scan video extras like regular videos.[CR][Disabled] Add video extras to library for associated video."
-msgstr "Seleccioneu l'acció de l'explorador per als extres de vídeo de la carpeta \"extras\".[CR][Habilitat] Explora els extres de vídeo com a vídeos normals.[CR][Inhabilitat] Afegeix els extres de vídeo a la biblioteca per al vídeo associat."
+msgid "Select scanner action for video extras, in an \"extras\" folder or named by a Blu-ray disc.[CR][Enabled] Leave video extras out of the library, other than those a movie's nfo records.[CR][Disabled] Add video extras to library for associated video."
+msgstr "Seleccioneu l'acció de l'explorador per als extres de vídeo d'una carpeta \"extras\" o anomenats per un disc Blu-ray.[CR][Habilitat] Deixa els extres de vídeo fora de la biblioteca, excepte els que consten al nfo d'una pel·lícula.[CR][Inhabilitat] Afegeix els extres de vídeo a la biblioteca per al vídeo associat."
 
 msgctxt "#40222"
 msgid "Group the different versions of videos"

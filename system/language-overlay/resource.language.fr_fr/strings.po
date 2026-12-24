@@ -792,8 +792,8 @@ msgid "Select the scanner action for different versions of a video.[CR][Off] Add
 msgstr "Sélectionnez l'action de l'analyseur pour les différentes versions d'une vidéo.[CR][Non] Ajouter les versions d'une vidéo à la médiathèque comme entrées séparées.[CR][Demander] Demander si les différentes versions doivent être ajoutées séparément ou regroupées avec l'original.[CR][Automatique] Créer automatiquement les versions supplémentaires et les regrouper avec l'original."
 
 msgctxt "#40205"
-msgid "Select scanner action for video extras in \"extras\" folder.[CR][Enabled] Scan video extras like regular videos.[CR][Disabled] Add video extras to library for associated video."
-msgstr "Sélectionnez l'action de l'analyseur pour les extras vidéo dans un dossier \"extras\".[CR][Activé] Analyser les extras vidéo comme des vidéos ordinaires.[CR][Désactivé] Ajouter les extras vidéo à la médiathèque pour la vidéo associée."
+msgid "Select scanner action for video extras, in an \"extras\" folder or named by a Blu-ray disc.[CR][Enabled] Leave video extras out of the library, other than those a movie's nfo records.[CR][Disabled] Add video extras to library for associated video."
+msgstr "Sélectionnez l'action de l'analyseur pour les extras vidéo d'un dossier \"extras\" ou nommés par un disque Blu-ray.[CR][Activé] Laisser les extras vidéo hors de la médiathèque, sauf ceux qu'enregistre le fichier nfo d'un film.[CR][Désactivé] Ajouter les extras vidéo à la médiathèque pour la vidéo associée."
 
 msgctxt "#40222"
 msgid "Group the different versions of videos"

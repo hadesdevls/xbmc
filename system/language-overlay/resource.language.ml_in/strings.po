@@ -17560,8 +17560,8 @@ msgid "Ignore video extras on scan"
 msgstr "സ്കാൻ ചെയ്യുമ്പോൾ വീഡിയോ എക്സ്ട്രാസ് അവഗണിക്കുക"
 
 msgctxt "#40205"
-msgid "Select scanner action for video extras in \"extras\" folder.[CR][Enabled] Scan video extras like regular videos.[CR][Disabled] Add video extras to library for associated video."
-msgstr "\"extras\" ഫോൾഡറിലെ വീഡിയോ എക്സ്ട്രാസിനുള്ള സ്കാനർ പ്രവർത്തനം തിരഞ്ഞെടുക്കുക.[CR][പ്രവർത്തനക്ഷമം] വീഡിയോ എക്സ്ട്രാസ് സാധാരണ വീഡിയോകൾ പോലെ സ്കാൻ ചെയ്യുക.[CR][പ്രവർത്തനരഹിതം] വീഡിയോ എക്സ്ട്രാസ് ബന്ധപ്പെട്ട വീഡിയോയ്ക്കായി ലൈബ്രറിയിൽ ചേർക്കുക."
+msgid "Select scanner action for video extras, in an \"extras\" folder or named by a Blu-ray disc.[CR][Enabled] Leave video extras out of the library, other than those a movie's nfo records.[CR][Disabled] Add video extras to library for associated video."
+msgstr "\"extras\" ഫോൾഡറിലുള്ളതോ ബ്ലൂ-റേ ഡിസ്ക് പേര് നൽകിയതോ ആയ വീഡിയോ എക്സ്ട്രാസിനുള്ള സ്കാനർ പ്രവർത്തനം തിരഞ്ഞെടുക്കുക.[CR][പ്രവർത്തനക്ഷമം] സിനിമയുടെ nfo-യിൽ രേഖപ്പെടുത്തിയവ ഒഴികെയുള്ള വീഡിയോ എക്സ്ട്രാസ് ലൈബ്രറിയിൽ ചേർക്കാതിരിക്കുക.[CR][പ്രവർത്തനരഹിതം] വീഡിയോ എക്സ്ട്രാസ് ബന്ധപ്പെട്ട വീഡിയോയ്ക്കായി ലൈബ്രറിയിൽ ചേർക്കുക."
 
 msgctxt "#40209"
 msgid "Assets"

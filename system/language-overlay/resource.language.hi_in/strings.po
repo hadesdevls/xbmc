@@ -15300,8 +15300,8 @@ msgid "Ignore video extras on scan"
 msgstr "स्कैन के समय वीडियो की अतिरिक्त सामग्री अनदेखा करें"
 
 msgctxt "#40205"
-msgid "Select scanner action for video extras in \"extras\" folder.[CR][Enabled] Scan video extras like regular videos.[CR][Disabled] Add video extras to library for associated video."
-msgstr "\"extras\" फ़ोल्डर में वीडियो की अतिरिक्त सामग्री के लिए स्कैनर की कार्रवाई चुनें।[CR][सक्रिय] वीडियो की अतिरिक्त सामग्री को सामान्य वीडियो की तरह स्कैन करें।[CR][अक्षम] वीडियो की अतिरिक्त सामग्री को संबंधित वीडियो के लिए लाइब्रेरी में जोड़ें।"
+msgid "Select scanner action for video extras, in an \"extras\" folder or named by a Blu-ray disc.[CR][Enabled] Leave video extras out of the library, other than those a movie's nfo records.[CR][Disabled] Add video extras to library for associated video."
+msgstr "\"extras\" फ़ोल्डर में मौजूद या Blu-ray डिस्क द्वारा नामित वीडियो की अतिरिक्त सामग्री के लिए स्कैनर की कार्रवाई चुनें।[CR][सक्रिय] वीडियो की अतिरिक्त सामग्री को लाइब्रेरी से बाहर रखें, सिवाय उसके जो किसी फ़िल्म की nfo में दर्ज है।[CR][अक्षम] वीडियो की अतिरिक्त सामग्री को संबंधित वीडियो के लिए लाइब्रेरी में जोड़ें।"
 
 msgctxt "#40209"
 msgid "Assets"

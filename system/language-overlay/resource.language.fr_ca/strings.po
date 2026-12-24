@@ -2872,8 +2872,8 @@ msgid "Ignore video extras on scan"
 msgstr "Ignorer les extras vidéo à l’analyse"
 
 msgctxt "#40205"
-msgid "Select scanner action for video extras in \"extras\" folder.[CR][Enabled] Scan video extras like regular videos.[CR][Disabled] Add video extras to library for associated video."
-msgstr "Sélectionnez l’action de l’analyseur pour les extras vidéo dans un dossier « extras ».[CR][Activé] Analyser les extras vidéo comme des vidéos ordinaires.[CR][Désactivé] Ajouter les extras vidéo à la médiathèque pour la vidéo associée."
+msgid "Select scanner action for video extras, in an \"extras\" folder or named by a Blu-ray disc.[CR][Enabled] Leave video extras out of the library, other than those a movie's nfo records.[CR][Disabled] Add video extras to library for associated video."
+msgstr "Sélectionnez l’action de l’analyseur pour les extras vidéo d’un dossier « extras » ou nommés par un disque Blu-ray.[CR][Activé] Laisser les extras vidéo hors de la médiathèque, sauf ceux qu’enregistre le fichier nfo d’un film.[CR][Désactivé] Ajouter les extras vidéo à la médiathèque pour la vidéo associée."
 
 msgctxt "#40209"
 msgid "Assets"

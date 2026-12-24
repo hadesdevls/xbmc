@@ -13632,8 +13632,8 @@ msgid "Ignore video extras on scan"
 msgstr "Inorar los estres de videu al escanear"
 
 msgctxt "#40205"
-msgid "Select scanner action for video extras in \"extras\" folder.[CR][Enabled] Scan video extras like regular videos.[CR][Disabled] Add video extras to library for associated video."
-msgstr "Esbilla l'aición del escáner pa los estres de videu na carpeta «extras».[CR][Activóse] Escanea los estres de videu como videos normales.[CR][Desactivóse] Amiesta los estres de videu a la biblioteca pal videu asociáu."
+msgid "Select scanner action for video extras, in an \"extras\" folder or named by a Blu-ray disc.[CR][Enabled] Leave video extras out of the library, other than those a movie's nfo records.[CR][Disabled] Add video extras to library for associated video."
+msgstr "Esbilla l'aición del escáner pa los estres de videu, nuna carpeta «extras» o nomaos por un discu Blu-ray.[CR][Activóse] Dexa los estres de videu fuera de la biblioteca, sacante los que rexistra'l nfo d'una película.[CR][Desactivóse] Amiesta los estres de videu a la biblioteca pal videu asociáu."
 
 msgctxt "#40209"
 msgid "Assets"

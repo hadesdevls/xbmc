@@ -9700,8 +9700,8 @@ msgid "Ignore video extras on scan"
 msgstr "Waihotia ngā mea taapiri ataata i te matawai"
 
 msgctxt "#40205"
-msgid "Select scanner action for video extras in \"extras\" folder.[CR][Enabled] Scan video extras like regular videos.[CR][Disabled] Add video extras to library for associated video."
-msgstr "Tīpakohia te mahi a te kaimatawai mō ngā mea taapiri ataata i te kōpaki \"mea taapiri\".[CR][Kua whakahohe] Matawaitia ngā mea taapiri ataata pēnei i ngā ataata noa.[CR][Kua mono] Tāpiria ngā mea taapiri ataata ki te wharetaonga mō te ataata e pā ana."
+msgid "Select scanner action for video extras, in an \"extras\" folder or named by a Blu-ray disc.[CR][Enabled] Leave video extras out of the library, other than those a movie's nfo records.[CR][Disabled] Add video extras to library for associated video."
+msgstr "Tīpakohia te mahi a te kaimatawai mō ngā mea taapiri ataata i roto i tētahi kōpaki \"extras\", i whakaingoatia rānei e tētahi kōpae Blu-ray.[CR][Kua whakahohe] Waiho ngā mea taapiri ataata ki waho o te wharetaonga, hāunga ērā kua tuhia ki te nfo o tētahi kiriata.[CR][Kua mono] Tāpiria ngā mea taapiri ataata ki te wharetaonga mō te ataata e pā ana."
 
 msgctxt "#40209"
 msgid "Assets"

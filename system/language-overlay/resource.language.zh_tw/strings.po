@@ -536,8 +536,8 @@ msgid "Select the scanner action for different versions of a video.[CR][Off] Add
 msgstr "選擇影片不同版本的掃描動作。[CR][關閉] 將影片的各版本分別新增為資料庫項目。[CR][詢問] 詢問要將不同版本分別新增，還是與原始版本歸為一組。[CR][自動] 自動建立額外版本並與原始版本歸為一組。"
 
 msgctxt "#40205"
-msgid "Select scanner action for video extras in \"extras\" folder.[CR][Enabled] Scan video extras like regular videos.[CR][Disabled] Add video extras to library for associated video."
-msgstr "選擇對 \"extras\" 資料夾中影片花絮的掃描動作。[CR][啟用] 將影片花絮當作一般影片掃描。[CR][停用] 將影片花絮加入相關影片的資料庫。"
+msgid "Select scanner action for video extras, in an \"extras\" folder or named by a Blu-ray disc.[CR][Enabled] Leave video extras out of the library, other than those a movie's nfo records.[CR][Disabled] Add video extras to library for associated video."
+msgstr "選擇對 \"extras\" 資料夾中或由藍光光碟命名的影片花絮的掃描動作。[CR][啟用] 不將影片花絮加入資料庫，電影 nfo 中記錄的除外。[CR][停用] 將影片花絮加入相關影片的資料庫。"
 
 msgctxt "#40222"
 msgid "Group the different versions of videos"

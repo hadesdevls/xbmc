@@ -864,8 +864,8 @@ msgid "Select the scanner action for different versions of a video.[CR][Off] Add
 msgstr "Kies die skandeerder-aksie vir verskillende weergawes van 'n video.[CR][Af] Voeg weergawes van 'n video as aparte inskrywings by die biblioteek.[CR][Vra] Vra of verskillende weergawes apart bygevoeg moet word of saam met die oorspronklike gegroepeer moet word.[CR][Outo] Skep die bykomende weergawes outomaties en groepeer dit saam met die oorspronklike."
 
 msgctxt "#40205"
-msgid "Select scanner action for video extras in \"extras\" folder.[CR][Enabled] Scan video extras like regular videos.[CR][Disabled] Add video extras to library for associated video."
-msgstr "Kies skandeerder-aksie vir video-ekstras in die \"extras\"-gids.[CR][In staat gestel] Deursoek video-ekstras soos gewone video's.[CR][Nie in staat gestel] Voeg video-ekstras by die biblioteek vir die gekoppelde video."
+msgid "Select scanner action for video extras, in an \"extras\" folder or named by a Blu-ray disc.[CR][Enabled] Leave video extras out of the library, other than those a movie's nfo records.[CR][Disabled] Add video extras to library for associated video."
+msgstr "Kies skandeerder-aksie vir video-ekstras in 'n \"extras\"-gids of dié wat deur 'n Blu-ray-skyf genoem word.[CR][In staat gestel] Hou video-ekstras uit die biblioteek, behalwe dié wat in 'n fliek se nfo aangeteken is.[CR][Nie in staat gestel] Voeg video-ekstras by die biblioteek vir die gekoppelde video."
 
 msgctxt "#40209"
 msgid "Assets"

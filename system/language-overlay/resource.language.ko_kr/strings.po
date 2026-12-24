@@ -812,8 +812,8 @@ msgid "Select the scanner action for different versions of a video.[CR][Off] Add
 msgstr "비디오의 다른 버전에 대한 스캐너 동작을 선택합니다.[CR][끄기] 비디오의 버전을 개별 항목으로 라이브러리에 추가합니다.[CR][묻기] 다른 버전을 따로 추가할지 원본과 함께 그룹화할지 묻습니다.[CR][자동] 추가 버전을 자동으로 만들어 원본과 그룹화합니다."
 
 msgctxt "#40205"
-msgid "Select scanner action for video extras in \"extras\" folder.[CR][Enabled] Scan video extras like regular videos.[CR][Disabled] Add video extras to library for associated video."
-msgstr "\"extras\" 폴더에 있는 비디오 추가 영상에 대한 스캐너 동작을 선택합니다.[CR][사용함] 비디오 추가 영상을 일반 비디오처럼 스캔합니다.[CR][사용 안 함] 비디오 추가 영상을 관련 비디오의 라이브러리에 추가합니다."
+msgid "Select scanner action for video extras, in an \"extras\" folder or named by a Blu-ray disc.[CR][Enabled] Leave video extras out of the library, other than those a movie's nfo records.[CR][Disabled] Add video extras to library for associated video."
+msgstr "\"extras\" 폴더에 있거나 블루레이 디스크가 이름을 붙인 비디오 추가 영상에 대한 스캐너 동작을 선택합니다.[CR][사용함] 영화의 nfo에 기록된 것을 제외하고 비디오 추가 영상을 라이브러리에 넣지 않습니다.[CR][사용 안 함] 비디오 추가 영상을 관련 비디오의 라이브러리에 추가합니다."
 
 msgctxt "#40222"
 msgid "Group the different versions of videos"

@@ -36,8 +36,8 @@ msgid "This option will bring you to any specific settings for your PVR backend,
 msgstr "如果 PVR 插件和后端支持，此选项将带您进入 PVR 后端的专用设置。"
 
 msgctxt "#40205"
-msgid "Select scanner action for video extras in \"extras\" folder.[CR][Enabled] Scan video extras like regular videos.[CR][Disabled] Add video extras to library for associated video."
-msgstr "选择对“extras”文件夹中视频额外内容的扫描操作。[CR][启用] 像普通视频一样扫描视频额外内容。[CR][禁用] 将视频额外内容添加到相关视频的资料库中。"
+msgid "Select scanner action for video extras, in an \"extras\" folder or named by a Blu-ray disc.[CR][Enabled] Leave video extras out of the library, other than those a movie's nfo records.[CR][Disabled] Add video extras to library for associated video."
+msgstr "选择对“extras”文件夹中或由蓝光光盘命名的视频额外内容的扫描操作。[CR][启用] 不将视频额外内容加入资料库，影片 nfo 中记录的除外。[CR][禁用] 将视频额外内容添加到相关视频的资料库中。"
 
 msgctxt "#65800"
 msgid "176.4"

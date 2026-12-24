@@ -7044,8 +7044,8 @@ msgid "Ignore video extras on scan"
 msgstr "Anwybyddu ychwanegiadau fideo wrth sganio"
 
 msgctxt "#40205"
-msgid "Select scanner action for video extras in \"extras\" folder.[CR][Enabled] Scan video extras like regular videos.[CR][Disabled] Add video extras to library for associated video."
-msgstr "Dewiswch weithred y sganiwr ar gyfer ychwanegiadau fideo yn y ffolder \"extras\".[CR][Galluogwyd] Sganio ychwanegiadau fideo fel fideos cyffredin.[CR][Analluogwyd] Ychwanegu ychwanegiadau fideo at y llyfrgell ar gyfer y fideo cysylltiedig."
+msgid "Select scanner action for video extras, in an \"extras\" folder or named by a Blu-ray disc.[CR][Enabled] Leave video extras out of the library, other than those a movie's nfo records.[CR][Disabled] Add video extras to library for associated video."
+msgstr "Dewiswch weithred y sganiwr ar gyfer ychwanegiadau fideo, mewn ffolder \"extras\" neu wedi'u henwi gan ddisg Blu-ray.[CR][Galluogwyd] Gadael ychwanegiadau fideo allan o'r llyfrgell, heblaw'r rhai a gofnodir yn nfo ffilm.[CR][Analluogwyd] Ychwanegu ychwanegiadau fideo at y llyfrgell ar gyfer y fideo cysylltiedig."
 
 msgctxt "#40209"
 msgid "Assets"

@@ -1284,8 +1284,8 @@ msgid "Select the scanner action for different versions of a video.[CR][Off] Add
 msgstr "Selecteer de scanneractie voor verschillende versies van een video.[CR][Uit] Voeg versies van een video als afzonderlijke items aan de bibliotheek toe.[CR][Vragen] Vraag of verschillende versies afzonderlijk moeten worden toegevoegd of met het origineel moeten worden gegroepeerd.[CR][Auto] Maak de extra versies automatisch aan en groepeer ze met het origineel."
 
 msgctxt "#40205"
-msgid "Select scanner action for video extras in \"extras\" folder.[CR][Enabled] Scan video extras like regular videos.[CR][Disabled] Add video extras to library for associated video."
-msgstr "Selecteer de scanneractie voor video-extra's in de map \"extras\".[CR][Geactiveerd] Scan video-extra's zoals gewone video's.[CR][Uitgeschakeld] Voeg video-extra's aan de bibliotheek toe bij de bijbehorende video."
+msgid "Select scanner action for video extras, in an \"extras\" folder or named by a Blu-ray disc.[CR][Enabled] Leave video extras out of the library, other than those a movie's nfo records.[CR][Disabled] Add video extras to library for associated video."
+msgstr "Selecteer de scanneractie voor video-extra's, in een map \"extras\" of benoemd door een Blu-ray-schijf.[CR][Geactiveerd] Laat video-extra's buiten de bibliotheek, behalve die in de nfo van een film staan.[CR][Uitgeschakeld] Voeg video-extra's aan de bibliotheek toe bij de bijbehorende video."
 
 msgctxt "#40209"
 msgid "Assets"

@@ -9388,8 +9388,8 @@ msgid "Ignore video extras on scan"
 msgstr "ஸ்கேனின்போது காணொளிக் கூடுதல் உள்ளடக்கத்தைப் புறக்கணி"
 
 msgctxt "#40205"
-msgid "Select scanner action for video extras in \"extras\" folder.[CR][Enabled] Scan video extras like regular videos.[CR][Disabled] Add video extras to library for associated video."
-msgstr "\"extras\" கோப்புறையிலுள்ள காணொளிக் கூடுதல் உள்ளடக்கத்துக்கான ஸ்கேனர் செயலைத் தேர்ந்தெடுக்கவும்.[CR][செயல்படுத்தப்பட்டுள்ளது] காணொளிக் கூடுதல் உள்ளடக்கத்தை வழக்கமான காணொளிகளைப் போல் ஸ்கேன் செய்யும்.[CR][முடக்கப்பட்டது] காணொளிக் கூடுதல் உள்ளடக்கத்தைத் தொடர்புடைய காணொளிக்கான நூலகத்தில் சேர்க்கும்."
+msgid "Select scanner action for video extras, in an \"extras\" folder or named by a Blu-ray disc.[CR][Enabled] Leave video extras out of the library, other than those a movie's nfo records.[CR][Disabled] Add video extras to library for associated video."
+msgstr "\"extras\" கோப்புறையிலுள்ள அல்லது ஒரு புளூ-ரே வட்டு பெயரிட்டுள்ள காணொளிக் கூடுதல் உள்ளடக்கத்துக்கான ஸ்கேனர் செயலைத் தேர்ந்தெடுக்கவும்.[CR][செயல்படுத்தப்பட்டுள்ளது] திரைப்படத்தின் nfo-வில் பதிவானவை தவிர, காணொளிக் கூடுதல் உள்ளடக்கத்தை நூலகத்தில் சேர்க்காது.[CR][முடக்கப்பட்டது] காணொளிக் கூடுதல் உள்ளடக்கத்தைத் தொடர்புடைய காணொளிக்கான நூலகத்தில் சேர்க்கும்."
 
 msgctxt "#40209"
 msgid "Assets"

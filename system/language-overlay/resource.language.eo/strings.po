@@ -5064,8 +5064,8 @@ msgid "Ignore video extras on scan"
 msgstr "Ignori videajn aldonaĵojn dum skanado"
 
 msgctxt "#40205"
-msgid "Select scanner action for video extras in \"extras\" folder.[CR][Enabled] Scan video extras like regular videos.[CR][Disabled] Add video extras to library for associated video."
-msgstr "Elektu la agon de la skanilo por videaj aldonaĵoj en la dosierujo \"extras\".[CR][Ŝaltita] Skani videajn aldonaĵojn kiel regulajn videaĵojn.[CR][Malŝaltita] Aldoni videajn aldonaĵojn al la biblioteko por la rilata videaĵo."
+msgid "Select scanner action for video extras, in an \"extras\" folder or named by a Blu-ray disc.[CR][Enabled] Leave video extras out of the library, other than those a movie's nfo records.[CR][Disabled] Add video extras to library for associated video."
+msgstr "Elektu la agon de la skanilo por videaj aldonaĵoj en dosierujo \"extras\" aŭ nomitaj de Blu-ray-disko.[CR][Ŝaltita] Lasi videajn aldonaĵojn ekster la biblioteko, krom tiuj registritaj en la nfo de filmo.[CR][Malŝaltita] Aldoni videajn aldonaĵojn al la biblioteko por la rilata videaĵo."
 
 msgctxt "#40209"
 msgid "Assets"

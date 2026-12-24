@@ -1232,8 +1232,8 @@ msgid "Select the scanner action for different versions of a video.[CR][Off] Add
 msgstr "Bir videonun farklı sürümleri için tarayıcı eylemini seçin.[CR][Kapalı] Bir videonun sürümlerini kitaplığa ayrı girdiler olarak ekler.[CR][Sor] Farklı sürümlerin ayrı mı eklenmesi yoksa orijinalle mi gruplanması gerektiğini sorar.[CR][Otomatik] Ek sürümleri otomatik olarak oluşturur ve orijinalle gruplar."
 
 msgctxt "#40205"
-msgid "Select scanner action for video extras in \"extras\" folder.[CR][Enabled] Scan video extras like regular videos.[CR][Disabled] Add video extras to library for associated video."
-msgstr "\"extras\" klasöründeki video ekstraları için tarayıcı eylemini seçin.[CR][Etkin] Video ekstralarını normal videolar gibi tarar.[CR][Devre dışı] Video ekstralarını ilişkili video için kitaplığa ekler."
+msgid "Select scanner action for video extras, in an \"extras\" folder or named by a Blu-ray disc.[CR][Enabled] Leave video extras out of the library, other than those a movie's nfo records.[CR][Disabled] Add video extras to library for associated video."
+msgstr "Bir \"extras\" klasöründeki veya bir Blu-ray diskin adlandırdığı video ekstraları için tarayıcı eylemini seçin.[CR][Etkin] Bir filmin nfo dosyasında kayıtlı olanlar dışında video ekstralarını kitaplığa almaz.[CR][Devre dışı] Video ekstralarını ilişkili video için kitaplığa ekler."
 
 msgctxt "#40209"
 msgid "Assets"

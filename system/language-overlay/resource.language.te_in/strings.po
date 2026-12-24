@@ -16844,8 +16844,8 @@ msgid "Ignore video extras on scan"
 msgstr "స్కాన్ సమయంలో వీడియో ఎక్స్‌ట్రాలను విస్మరించు"
 
 msgctxt "#40205"
-msgid "Select scanner action for video extras in \"extras\" folder.[CR][Enabled] Scan video extras like regular videos.[CR][Disabled] Add video extras to library for associated video."
-msgstr "\"extras\" సంచయంలోని వీడియో ఎక్స్‌ట్రాల కోసం స్కానర్ చర్యను ఎంచుకోండి.[CR][ఎనేబుల్ చెయ్యబడింది] వీడియో ఎక్స్‌ట్రాలను సాధారణ వీడియోల్లా స్కాన్ చేస్తుంది.[CR][నిలిపివేయబడింది] వీడియో ఎక్స్‌ట్రాలను సంబంధిత వీడియో కోసం లైబ్రరీకి జోడిస్తుంది."
+msgid "Select scanner action for video extras, in an \"extras\" folder or named by a Blu-ray disc.[CR][Enabled] Leave video extras out of the library, other than those a movie's nfo records.[CR][Disabled] Add video extras to library for associated video."
+msgstr "\"extras\" సంచయంలోని లేదా బ్లూ-రే డిస్క్ పేరు పెట్టిన వీడియో ఎక్స్‌ట్రాల కోసం స్కానర్ చర్యను ఎంచుకోండి.[CR][ఎనేబుల్ చెయ్యబడింది] సినిమా nfoలో నమోదైనవి తప్ప వీడియో ఎక్స్‌ట్రాలను లైబ్రరీలో చేర్చదు.[CR][నిలిపివేయబడింది] వీడియో ఎక్స్‌ట్రాలను సంబంధిత వీడియో కోసం లైబ్రరీకి జోడిస్తుంది."
 
 msgctxt "#40209"
 msgid "Assets"

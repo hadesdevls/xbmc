@@ -13328,8 +13328,8 @@ msgid "Ignore video extras on scan"
 msgstr "စကန်လုပ်စဉ် ဗွီဒီယိုထပ်ဆောင်းများကို လစ်လျူရှုမည်"
 
 msgctxt "#40205"
-msgid "Select scanner action for video extras in \"extras\" folder.[CR][Enabled] Scan video extras like regular videos.[CR][Disabled] Add video extras to library for associated video."
-msgstr "\"extras\" ဖိုလ်ဒါရှိ ဗွီဒီယိုထပ်ဆောင်းများအတွက် စကန်နာ၏ လုပ်ဆောင်ချက်ကို ရွေးပါ။[CR][ဖွင့်ထားမည်] ဗွီဒီယိုထပ်ဆောင်းများကို ပုံမှန်ဗွီဒီယိုများကဲ့သို့ စကန်လုပ်မည်။[CR][ပိတ်ထားမည်] ဗွီဒီယိုထပ်ဆောင်းများကို ဆက်စပ်ဗွီဒီယိုအတွက် Library သို့ ထည့်မည်။"
+msgid "Select scanner action for video extras, in an \"extras\" folder or named by a Blu-ray disc.[CR][Enabled] Leave video extras out of the library, other than those a movie's nfo records.[CR][Disabled] Add video extras to library for associated video."
+msgstr "\"extras\" ဖိုလ်ဒါရှိ သို့မဟုတ် Blu-ray ဒစ်က အမည်ပေးထားသော ဗွီဒီယိုထပ်ဆောင်းများအတွက် စကန်နာ၏ လုပ်ဆောင်ချက်ကို ရွေးပါ။[CR][ဖွင့်ထားမည်] ရုပ်ရှင်၏ nfo တွင် မှတ်တမ်းတင်ထားသည်များမှလွဲ၍ ဗွီဒီယိုထပ်ဆောင်းများကို Library သို့ မထည့်ပါ။[CR][ပိတ်ထားမည်] ဗွီဒီယိုထပ်ဆောင်းများကို ဆက်စပ်ဗွီဒီယိုအတွက် Library သို့ ထည့်မည်။"
 
 msgctxt "#40209"
 msgid "Assets"
