@@ -543,6 +543,8 @@ constexpr std::string_view HADES_RESET_KEPT[] = {
     "bluray.hadesbdliveclear",
     // (the editor of the picture profiles: an action)
     "videoscreen.hadesprofilesedit",
+    // (one peak brightness copied to another setting: an action)
+    "videoscreen.hadespeakcopy",
     // (the settings of LibreELEC are in its own add-on, with its own reset)
 };
 

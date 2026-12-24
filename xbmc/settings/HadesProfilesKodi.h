@@ -36,6 +36,8 @@ constexpr const char* SETTING_ON = "videoscreen.hadesprofiles";
 constexpr const char* SETTING_EDIT = "videoscreen.hadesprofilesedit";
 //! The profiles, as their text (hidden; Parse())
 constexpr const char* SETTING_TEXT = "videoscreen.hadesprofilestext";
+//! One of the peak brightnesses of the display, copied to another setting that holds one (an action)
+constexpr const char* SETTING_PEAK_COPY = "videoscreen.hadespeakcopy";
 
 /*!
  * \brief A file opens (VideoPlayer, before its streams): the profile chosen for it by hand before, if any,

@@ -914,3 +914,11 @@ msgstr "Ese permiso solo se da con el mando de la tele"
 msgctxt "#66630"
 msgid "It is still in use and was not removed"
 msgstr "Todavía está en uso y no se ha quitado"
+
+msgctxt "#66632"
+msgid "LibreELEC Hades keeps the peak brightness of your display in three settings: for Low-Latency, for tone mapping v4.0, and for HDR10 and Dolby Vision mapped to the display. This copies the value of one of them to another, and asks first. Nothing else changes."
+msgstr "LibreELEC Hades guarda el brillo máximo de tu pantalla en tres ajustes: el de Low-Latency, el del mapeo de tonos v4.0 y el de HDR10 y Dolby Vision adaptados a la pantalla. Esto copia el valor de uno de ellos en otro, y pregunta antes. No cambia nada más."
+
+msgctxt "#66633"
+msgid "There is nothing to copy: the peak brightness is already the same in all of them."
+msgstr "No hay nada que copiar: el brillo máximo ya es el mismo en todos."

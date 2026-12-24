@@ -740,9 +740,9 @@ int Choose(const std::string& heading,
   return dialog->GetSelectedItem();
 }
 
-void Tell(const std::string& text)
+void Tell(const std::string& text, const std::string& heading = Text(60570))
 {
-  HELPERS::ShowOKDialogText(CVariant{Text(60570)}, CVariant{text});
+  HELPERS::ShowOKDialogText(CVariant{heading}, CVariant{text});
 }
 
 //! What the editor says of a name that a profile cannot have: of '[' and ']', that Kodi reads them as
@@ -1406,9 +1406,19 @@ std::string PeakLabel(const CSettings& settings, const DisplayPeak& peak)
   return SettingName(settings, peak.id);
 }
 
-void CopyPeak(const Editor& editor, const std::vector<DisplayPeak>& peaks)
+//! "Copy peak brightness", beside the settings that hold one
+void CopyPeak()
 {
+  const Editor editor;
+  if (!editor.Current())
+    return;
   CSettings& settings = *editor.settings;
+  const std::vector<DisplayPeak> peaks = PeaksToCopy(settings);
+  if (peaks.empty())
+  {
+    Tell(VideoLabel(66633), FileText(60805));
+    return;
+  }
   const auto choose = [&](const std::string& title, const DisplayPeak* from) -> const DisplayPeak*
   {
     std::vector<const DisplayPeak*> choices;
@@ -1441,7 +1451,7 @@ void CopyPeak(const Editor& editor, const std::vector<DisplayPeak>& peaks)
   };
   if (!unchanged())
   {
-    Tell(Text(60653));
+    Tell(Text(60653), FileText(60805));
     return;
   }
   const std::string message = StringUtils::Format(
@@ -1453,7 +1463,7 @@ void CopyPeak(const Editor& editor, const std::vector<DisplayPeak>& peaks)
     return;
   const bool saved = unchanged() && settings.SetInt(target->id, source->nits);
   if (editor.Current() && (!saved || settings.GetInt(target->id) != source->nits))
-    Tell(Text(60653));
+    Tell(Text(60653), FileText(60805));
 }
 
 void Edit()
@@ -1478,10 +1488,6 @@ void Edit()
     const bool undo = FILES::HasBackup(BackupPath());
     if (undo)
       items.push_back(FileText(60783));
-    const auto peaks = PeaksToCopy(*editor.settings);
-    const size_t copyAt = items.size();
-    if (!peaks.empty())
-      items.push_back(FileText(60805));
     const int chosen = Choose(Text(60570), items, -1, static_cast<int>(row));
     if (chosen < 0 || static_cast<size_t>(chosen) >= items.size() || !editor.Current())
       return;
@@ -1495,8 +1501,6 @@ void Edit()
       ExportProfiles(editor, profiles);
     else if (at == profiles.size() + 2)
       ImportProfiles(editor, profiles);
-    else if (at == copyAt)
-      CopyPeak(editor, peaks);
     else if (undo)
       UndoImport(editor, profiles);
   }
@@ -1532,6 +1536,8 @@ void CProfilesSettings::OnSettingAction(const std::shared_ptr<const CSetting>& s
 {
   if (setting && setting->GetId() == SETTING_EDIT)
     Edit();
+  else if (setting && setting->GetId() == SETTING_PEAK_COPY)
+    CopyPeak();
 }
 
 } // namespace KODI::SETTINGS::PROFILES

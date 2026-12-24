@@ -807,7 +807,7 @@ void CSettings::InitializeISettingCallbacks()
   GetSettingsManager()->RegisterCallback(
       &KODI::SETTINGS::PROFILES::CProfilesSettings::GetInstance(),
       {KODI::SETTINGS::PROFILES::SETTING_ON, KODI::SETTINGS::PROFILES::SETTING_EDIT,
-       KODI::SETTINGS::PROFILES::SETTING_TEXT});
+       KODI::SETTINGS::PROFILES::SETTING_TEXT, KODI::SETTINGS::PROFILES::SETTING_PEAK_COPY});
 
   GetSettingsManager()->RegisterCallback(&g_charsetConverter, {CSettings::SETTING_SUBTITLES_CHARSET,
                                                                CSettings::SETTING_LOCALE_CHARSET});

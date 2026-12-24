@@ -4694,6 +4694,17 @@
           <formatlabel>59838</formatlabel>
         </control>
       </setting>
+      <!-- Hades: one peak brightness for the settings that hold it, copied from one to another (HadesProfilesKodi.cpp) -->
+      <setting id="videoscreen.hadespeakcopy" type="action" label="60805" help="66632">
+        <requirement>
+          <and>
+            <condition>HAVE_GBM</condition>
+            <condition>HAS_GLES</condition>
+          </and>
+        </requirement>
+        <level>3</level>
+        <control type="button" format="action" />
+      </setting>
       </group>
       <!-- Hades: what is made Dolby Vision from other videos, for a display that takes it -->
       <group id="2" label="62500">
