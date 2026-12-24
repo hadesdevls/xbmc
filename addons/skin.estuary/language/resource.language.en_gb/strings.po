@@ -3837,6 +3837,18 @@ msgctxt "#32747"
 msgid "GPU"
 msgstr ""
 
+#: addons/skin.estuary/xml/Variables.xml
+#. Hades, what to do (the converter of the board is turned off in the settings)
+msgctxt "#32748"
+msgid "Set Dolby Vision through a display converter back to Automatic in the display settings."
+msgstr ""
+
+#: addons/skin.estuary/xml/Variables.xml
+#. Hades, what to do (the converter of the board is not on the list of those seen working)
+msgctxt "#32749"
+msgid "To try it, set Dolby Vision through a display converter to On in the display settings, and back to Automatic if the picture goes."
+msgstr ""
+
 #: addons/skin.estuary/xml/DialogPlayerProcessInfo.xml
 #. Hades, footer: pictures the player dropped
 msgctxt "#32750"
