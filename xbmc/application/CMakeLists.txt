@@ -12,7 +12,8 @@ set(SOURCES AppEnvironment.cpp
             ApplicationStackHelper.cpp
             ApplicationVolumeHandling.cpp
             AppParamParser.cpp
-            AppParams.cpp)
+            AppParams.cpp
+            GUIStallWatch.cpp)
 
 set(HEADERS AppEnvironment.h
             AppInboundProtocol.h
@@ -29,6 +30,7 @@ set(HEADERS AppEnvironment.h
             ApplicationStackHelper.h
             ApplicationVolumeHandling.h
             AppParamParser.h
-            AppParams.h)
+            AppParams.h
+            GUIStallWatch.h)
 
 core_add_library(application)
