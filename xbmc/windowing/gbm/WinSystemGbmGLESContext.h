@@ -26,6 +26,7 @@
 #include "DVPathChoice.h"
 #include "DVPresentStall.h"
 #include "DVStepDown.h"
+#include "DVVerify.h"
 #include "cores/VideoPlayer/VideoRenderers/DVBridgeGLES.h"
 #include "drm/DVBridgeState.h"
 #include "utils/DVBridgeDiagnosticState.h"
@@ -516,9 +517,48 @@ private:
   //! ... within this much time
   static constexpr double DV_WARM_BUDGET_MS = 1000.0;
   //! Work that is not the frame's own went to the GPU before the next frame that is drawn (the
-  //! warm-up): when that frame is presented says nothing of whether the frames keep up
+  //! warm-up, a check): when that frame is presented says nothing of whether the frames keep up
   //! (CDVStepDown is not told). Its GPU time is its own: that work comes before the timer begins.
   bool m_dvExtraWork = false;
+
+  //! Hades: the check of the bytes of native output (video/dvverify; CDVVerify). Which refreshes
+  //! are checked, read for each native output
+  CDVVerify m_dvVerify;
+  bool m_dvVerifyRead = false;
+  //! A check of a refresh: why, and what it was of (for its result in the log)
+  struct DVVerifyCheck
+  {
+    CDVVerify::Why why = CDVVerify::Why::NONE;
+    unsigned int number = 0; //!< of the native output, from 1
+    bool direct = false;
+    bool kept = false;
+    bool residual = false;
+    bool bars = false;
+    int level = 0;
+    double pts = 0;
+  };
+  //! The check of the frame drawn this pass, whose transport is compared once it is packed
+  DVVerifyCheck m_dvVerifyFrame;
+  bool m_dvVerifyPending = false;
+  //! The checks whose results are not back, by their tag (CDVBridgeGLES::VerifyCompare())
+  std::array<DVVerifyCheck, DVBRIDGE_VERIFY_SLOTS> m_dvVerifyWaiting{};
+  //! The transport on the screen is the one the check copied last, and how its frame was drawn
+  bool m_dvVerifyShownCopied = false;
+  bool m_dvVerifyShownDirect = false;
+  //! Of this native output: identical, differing, without a result
+  unsigned int m_dvVerifyIdentical = 0;
+  unsigned int m_dvVerifyDiffering = 0;
+  unsigned int m_dvVerifyLost = 0;
+  //! Whether the check is on for this native output (made, when it is, at its first frame)
+  bool DVVerifyOn();
+  //! The check of a refresh, before it is drawn: whether it is taken
+  bool DVVerifyTake(bool kept, bool clean, bool direct, bool residual, bool bars, double pts);
+  //! The results that are back are logged (waiting for each up to timeoutMs)
+  void DVVerifyCollect(unsigned int timeoutMs);
+  //! A comparison was made of the check of this refresh
+  void DVVerifyCompared(const DVVerifyCheck& check);
+  //! The end of the native output: the results, the summary, and what the check took given back
+  void DVVerifyEnd();
   void DVGpuTimerTag(bool measured,
                      bool asked,
                      bool direct,

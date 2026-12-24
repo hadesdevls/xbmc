@@ -156,6 +156,34 @@ bool dvbridge_render_ccm_composer(const struct dvbridge_renderer *renderer);
  * by libplacebo's reshaping either way (libplacebo logs why). */
 void dvbridge_render_use_ccm_composer(struct dvbridge_renderer *renderer, bool use);
 
+/* Hades: a check of the bytes that a renderer sends (dvbridge_verify.h). The reference renderer is
+ * one of its own, made with dvbridge_renderer_create_reference(), never committed, and set up for
+ * every render it makes as a new renderer is: it keeps no frame, no hook turned off and nothing
+ * learnt of the bars written first, writes the area outside the active picture with the rest and
+ * its picture black first. dvbridge_render_reference() draws with it the picture that the other
+ * renderer (main) draws or would draw now, at its fidelity step-down level, with its composer and
+ * from its transport state (the candidate is prepared from main's context, which it does not
+ * change), into the framebuffer of a 3840x2160 RGBA8 texture, first row at the bottom as in a
+ * window. (What chooses another picture on purpose is taken from main; what is to give the same
+ * bytes as without it is off in the reference: a switch of either kind added to the renderer has
+ * to be one or the other here.) The ways:
+ *  - direct: the way that writes the transport directly (dvbridge_render_packed(), into target,
+ *    which is that texture), as main draws a frame without GUI elements when it can; the two ways
+ *    differ by a code here and there, so a check draws the way that main drew;
+ *  - else composed: the picture into the reference's own RGBA32F texture, packed by packer (one
+ *    with two fetches a pixel: dvbridge_gl_packer_create_plain()).
+ * Every pixel that the render does not write reads as no transport pixel does (0xff00ff).
+ * packets: the transport packets that the frame carries, for where its metadata bits are. */
+#define DVBRIDGE_RENDER_REFERENCE 1
+struct dvbridge_gl_packer;
+struct dvbridge_renderer *dvbridge_renderer_create_reference(pl_gpu gpu, pl_log log);
+bool dvbridge_render_reference(struct dvbridge_renderer *reference,
+                               const struct dvbridge_renderer *main, const struct pl_frame *source,
+                               const void *metadata, size_t bytes, double pts, double el_pts,
+                               struct dvbridge_geometry geometry, bool direct, pl_tex target,
+                               unsigned framebuffer, struct dvbridge_gl_packer *packer,
+                               unsigned *packets);
+
 /* Hades: the GPU programs of the ways a session can draw the frames of a stream, made ready before
  * the first one is presented, with that frame (dvbridge_render_warm()). Each program is made when a
  * frame first needs it: the first frame with GUI elements or subtitles over a picture drawn directly
