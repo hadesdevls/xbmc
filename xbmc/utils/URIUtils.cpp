@@ -16,6 +16,7 @@
 #include "Util.h"
 #ifdef HAVE_LIBBLURAY
 #include "filesystem/BlurayDirectory.h"
+#include "filesystem/HttpSourceMemory.h"
 #endif
 #include "filesystem/MultiPathDirectory.h"
 #include "filesystem/SpecialProtocol.h"
@@ -1248,7 +1249,10 @@ bool URIUtils::IsDiscImage(const std::string& file)
   if (IsContainerPath(file))
     return false;
 
-  return HasExtension(file, ".img|.iso|.nrg|.udf");
+  // Hades: or an address that only the type its server gave the file says is a disc image
+  // (XFILE::CHttpSourceMemory)
+  return HasExtension(file, ".img|.iso|.nrg|.udf") ||
+         XFILE::CHttpSourceMemory::IsKnownDiscImage(file);
 }
 
 bool URIUtils::IsDiscImageStack(const std::string& file)

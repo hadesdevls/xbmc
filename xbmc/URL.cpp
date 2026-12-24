@@ -13,6 +13,7 @@
 #include "ServiceBroker.h"
 #include "Util.h"
 #include "filesystem/File.h"
+#include "filesystem/HttpSourceMemory.h"
 #include "filesystem/StackDirectory.h"
 #include "network/Network.h"
 #include "utils/FileExtensionProvider.h"
@@ -822,7 +823,13 @@ bool CURL::IsDiscImage() const
   if (IsStack() || IsMultiPath())
     return false;
 
-  return HasExtension(".img|.iso|.nrg|.udf");
+  if (HasExtension(".img|.iso|.nrg|.udf"))
+    return true;
+
+  // Hades: an address that only the type its server gave the file says is a disc image
+  // (CApplicationPlay asked; XFILE::CHttpSourceMemory)
+  return (IsProtocol("http") || IsProtocol("https")) &&
+         XFILE::CHttpSourceMemory::IsKnownDiscImage(Get());
 }
 
 bool CURL::IsPicture() const

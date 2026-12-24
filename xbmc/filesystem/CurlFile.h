@@ -87,6 +87,23 @@ namespace XFILE
       const std::string& GetURL() const { return m_url; }
       std::string GetRedirectURL();
 
+      /*!
+       * \brief Hades: where an address leads and what the server says it is, asked once: a HEAD,
+       *        or a GET that stops at its first data where HEAD is refused, the redirects
+       *        followed (as Stat() asks). A redirect is remembered (CHttpSourceMemory).
+       * \param[out] target the address it ended at
+       * \param[out] mimeType the type the server gave the file there
+       * \param[out] fileName the name its Content-Disposition gives the file, if any
+       * \return false if the server could not be asked or answered with an error
+       */
+      bool ProbeTarget(const CURL& url,
+                       std::string& target,
+                       std::string& mimeType,
+                       std::string& fileName);
+
+      //! Hades: the file name of a Content-Disposition header ("" if it names none)
+      static std::string FileNameOfDisposition(const std::string& disposition);
+
       /* static function that will get content type of a file */
       static bool GetHttpHeader(const CURL &url, CHttpHeader &headers);
       static bool GetMimeType(const CURL &url, std::string &content, const std::string &useragent="");
