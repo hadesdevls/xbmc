@@ -292,6 +292,10 @@
 		<value condition="String.IsEqual(Window(Home).Property(hades.src.hdrtype),hdr10)">HDR10</value>
 		<value>SDR</value>
 	</variable>
+	<variable name="HadesSrcCllVar">
+		<value condition="String.IsEqual(Window(Home).Property(hades.src.cll),none)">$ADDON[skin.estuary 31834]</value>
+		<value>$INFO[Window(Home).Property(hades.src.cll),, nits]</value>
+	</variable>
 	<variable name="HadesSubtitleCodecVar">
 		<value condition="Window.IsActive(fullscreenvideo)">$MAP[HadesCodecMap, VideoPlayer.SubtitleCodec]</value>
 	</variable>
@@ -619,6 +623,7 @@
 		<param name="visible">true</param>
 		<param name="font">font10</param>
 		<param name="width">530</param>
+		<param name="flash" />
 		<definition>
 			<control type="group">
 				<width>$PARAM[width]</width>
@@ -644,6 +649,19 @@
 					<textcolor>FFEEF2F5</textcolor>
 					<wrapmultiline>true</wrapmultiline>
 					<label>$PARAM[value]</label>
+					<visible>!String.IsEqual(Window(Home).Property(hades.f.$PARAM[flash]),1)</visible>
+				</control>
+				<control type="label">
+					<left>0</left>
+					<top>30</top>
+					<width>$PARAM[width]</width>
+					<height>58</height>
+					<align>right</align>
+					<font>$PARAM[font]</font>
+					<textcolor>FF5FC6E2</textcolor>
+					<wrapmultiline>true</wrapmultiline>
+					<label>$PARAM[value]</label>
+					<visible>String.IsEqual(Window(Home).Property(hades.f.$PARAM[flash]),1)</visible>
 				</control>
 				<control type="image">
 					<left>0</left>

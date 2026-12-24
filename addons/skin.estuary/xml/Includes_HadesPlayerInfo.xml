@@ -199,6 +199,7 @@
 		<param name="visible">true</param>
 		<param name="font">font10</param>
 		<param name="width">530</param>
+		<param name="flash"></param>
 		<definition>
 			<control type="group">
 				<width>$PARAM[width]</width>
@@ -224,6 +225,19 @@
 					<textcolor>FFEEF2F5</textcolor>
 					<wrapmultiline>true</wrapmultiline>
 					<label>$PARAM[value]</label>
+					<visible>!String.IsEqual(Window(Home).Property(hades.f.$PARAM[flash]),1)</visible>
+				</control>
+				<control type="label">
+					<left>0</left>
+					<top>30</top>
+					<width>$PARAM[width]</width>
+					<height>58</height>
+					<align>right</align>
+					<font>$PARAM[font]</font>
+					<textcolor>FF5FC6E2</textcolor>
+					<wrapmultiline>true</wrapmultiline>
+					<label>$PARAM[value]</label>
+					<visible>String.IsEqual(Window(Home).Property(hades.f.$PARAM[flash]),1)</visible>
 				</control>
 				<control type="image">
 					<left>0</left>
