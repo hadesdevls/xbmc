@@ -64,6 +64,8 @@ extern "C"
 }
 
 #ifdef HAVE_DVBRIDGE
+#include "DVHdr10Plus.h"
+#include "cores/VideoPlayer/DVDCodecs/Video/DVPlaybackPolicy.h"
 #include "dvbridge_probe.h"
 #endif
 
@@ -775,6 +777,7 @@ void CDVDDemuxFFmpeg::Dispose()
   m_dvVerified = true;
   m_dvProbed.clear();
   m_dvPromoted.clear();
+  m_dvFromHdr10Plus.clear();
   m_dvNotJoined.clear();
 #endif
 
@@ -1418,7 +1421,11 @@ void CDVDDemuxFFmpeg::ProbeDolbyVision(CDemuxStream* stream,
   dvbridge_rpu_probe_packet(data, static_cast<size_t>(size),
                             CDVLayerMerge::LengthSize(avStream->codecpar), &probe);
   if (!probe.rpu)
+  {
+    // Hades: or its HDR10+ metadata are sent as Dolby Vision
+    ProbeHdr10Plus(stream, streamIdx, data, size, probed, PROBED_PACKETS);
     return;
+  }
   probed = PROBED_PACKETS;
 
   AVRational rate = av_guess_frame_rate(m_pFormatContext, const_cast<AVStream*>(avStream), nullptr);
@@ -1439,6 +1446,63 @@ void CDVDDemuxFFmpeg::ProbeDolbyVision(CDemuxStream* stream,
             streamIdx, record.dv_profile, record.el_present_flag ? "with an" : "no",
             record.dv_bl_signal_compatibility_id);
   m_dvPromoted[streamIdx] = record;
+  PromoteDolbyVision(stream, record, nullptr);
+}
+
+// Hades: a HEVC stream that no Dolby Vision record declares, whose packets bring no RPU, and whose HDR10+
+// metadata are to be sent as Dolby Vision (DVBRIDGE::Hdr10PlusAsDolbyVision(),
+// videoscreen.hadesdvfromhdr10plus): the first access unit that can make it so (CDVHdr10Plus) makes it Dolby
+// Vision of profile 8.1 from here on, and the decoder makes the metadata of each of its pictures from that
+// picture's own HDR10+ metadata. Anything else stays as it is.
+void CDVDDemuxFFmpeg::ProbeHdr10Plus(CDemuxStream* stream,
+                                     int streamIdx,
+                                     const uint8_t* data,
+                                     int size,
+                                     unsigned int& probed,
+                                     unsigned int done)
+{
+  const AVStream* avStream = m_pFormatContext->streams[streamIdx];
+  const CDVHdr10Plus::AccessUnit unit = CDVHdr10Plus::Read(
+      data, static_cast<size_t>(size), CDVLayerMerge::LengthSize(avStream->codecpar));
+  if (unit.t35.empty())
+    return;
+  auto* video = static_cast<CDemuxStreamVideo*>(stream);
+  const bool containerMastering =
+      video->masteringMetaData && video->masteringMetaData->has_luminance;
+  const CDVHdr10Plus::Verdict verdict =
+      CDVHdr10Plus::Judge(unit, avStream->codecpar, containerMastering);
+  if (verdict != CDVHdr10Plus::Verdict::HDR10PLUS)
+  {
+    // (the last access unit looked at, or one that says that it never will be: said once)
+    if (verdict != CDVHdr10Plus::Verdict::NOT_YET || probed >= done)
+    {
+      probed = done;
+      CLog::Log(LOGDEBUG, "CDVDDemuxFFmpeg: stream {} has HDR10+ metadata; not as Dolby Vision: {}",
+                streamIdx, CDVHdr10Plus::Why(unit, avStream->codecpar, containerMastering));
+    }
+    return;
+  }
+  probed = done;
+  if (!DVBRIDGE::Hdr10PlusAsDolbyVision())
+  {
+    CLog::Log(LOGDEBUG,
+              "CDVDDemuxFFmpeg: stream {} has HDR10+ metadata; not sent as Dolby Vision (the setting "
+              "is off, or the display takes HDR10+, or no native Dolby Vision)",
+              streamIdx);
+    return;
+  }
+  AVDOVIDecoderConfigurationRecord record{};
+  const AVRational rate =
+      av_guess_frame_rate(m_pFormatContext, const_cast<AVStream*>(avStream), nullptr);
+  if (!CDVHdr10Plus::Record(avStream->codecpar, rate, record))
+    return;
+  CLog::Log(LOGINFO,
+            "CDVDDemuxFFmpeg: stream {} is HDR10+ without Dolby Vision: it is Dolby Vision profile 8.1 "
+            "from here on, with metadata made from its HDR10+ metadata (HDR10+ as Dolby Vision)",
+            streamIdx);
+  m_dvPromoted[streamIdx] = record;
+  m_dvFromHdr10Plus[streamIdx] = true;
+  video->doviFromHdr10Plus = true;
   PromoteDolbyVision(stream, record, nullptr);
 }
 
@@ -2459,6 +2523,7 @@ CDemuxStream* CDVDDemuxFFmpeg::AddStream(int streamIdx)
         {
           st->hdr_type = StreamHdrType::HDR_TYPE_DOLBYVISION;
           st->dovi = promoted->second;
+          st->doviFromHdr10Plus = m_dvFromHdr10Plus.count(streamIdx) != 0;
         }
         // (an unverified pair is no Dolby Vision stream until its packets show it: CheckDVLayers())
         if (streamIdx == m_dvBaseIndex && m_dvVerified)

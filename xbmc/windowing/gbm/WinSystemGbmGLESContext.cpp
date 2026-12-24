@@ -1252,6 +1252,8 @@ std::atomic<int> g_dvDecoderShortfall{static_cast<int>(DVBRIDGE::DecoderShortfal
 // ... and the profile and base layer compatibility of its video stream (DVBRIDGE::VideoStreamOpened())
 std::atomic<int> g_dvStreamProfile{0};
 std::atomic<int> g_dvStreamCompatibility{0};
+// ... and whether its Dolby Vision is made from its HDR10+ metadata (CDVDStreamInfo::doviFromHdr10Plus)
+std::atomic<bool> g_dvStreamFromHdr10Plus{false};
 
 bool StreamEligible(const CDVDStreamInfo& stream, bool anyMode)
 {
@@ -1313,6 +1315,7 @@ void DVBRIDGE::NewVideo()
   g_dvOutputChoice = static_cast<int>(OutputChoice::AUTOMATIC);
   g_dvStreamProfile = 0;
   g_dvStreamCompatibility = 0;
+  g_dvStreamFromHdr10Plus = false;
   g_dvDecoderShortfall = static_cast<int>(DecoderShortfall::NONE);
   if (auto* window = dynamic_cast<CWinSystemGbmGLESContext*>(CServiceBroker::GetWinSystem()))
   {
@@ -1344,6 +1347,7 @@ void DVBRIDGE::VideoStreamOpened(const CDVDStreamInfo& stream)
 {
   g_dvStreamProfile = static_cast<int>(stream.dovi.dv_profile);
   g_dvStreamCompatibility = static_cast<int>(stream.dovi.dv_bl_signal_compatibility_id);
+  g_dvStreamFromHdr10Plus = stream.doviFromHdr10Plus;
 }
 
 void DVBRIDGE::DecoderTook(bool hardware, const CDVDStreamInfo& stream)
@@ -1478,6 +1482,18 @@ DVBRIDGE::ConversionTarget DVBRIDGE::ConversionTargetOf(const CDVDStreamInfo& st
 bool DVBRIDGE::ConversionEligible(const CDVDStreamInfo& stream, int toneMapMethod)
 {
   return ConversionTargetOf(stream, toneMapMethod) != ConversionTarget::NONE;
+}
+
+bool DVBRIDGE::Hdr10PlusAsDolbyVision()
+{
+  // (the setting and the choice of the video first: the display is not asked about where they say no)
+  if (!BoolSetting(SettingsNow(), CSettings::SETTING_VIDEOSCREEN_HADESDVFROMHDR10PLUS, false) ||
+      !NativeAllowed(GetOutputChoice()))
+    return false;
+  auto* window = dynamic_cast<CWinSystemGbmGLESContext*>(CServiceBroker::GetWinSystem());
+  return window && Hdr10PlusAsDolbyVisionFor(
+                       true, true, window->SupportsNativeDVOutput(true),
+                       window->GetDisplayHDRCapabilities().SupportsHDR10Plus());
 }
 
 bool DVBRIDGE::WantsConversion(const VideoPicture* picture, int toneMapMethod)
@@ -3014,7 +3030,7 @@ void CWinSystemGbmGLESContext::PublishDVInfo(bool force)
       {"hades.dv.l5sent", ""}, {"hades.dv.l5origin", ""}, {"hades.dv.depth", ""},
       {"hades.dv.depthformat", ""}, {"hades.dv.depthwhy", ""},
       {"hades.dv.transport", ""}, {"hades.dv.signal", ""}, {"hades.dv.cmsent", ""},
-      {"hades.dv.trims", ""}};
+      {"hades.dv.trims", ""}, {"hades.dv.origin", ""}};
   // Hades: the depth at which a picture rebuilt as HDR10 leaves, where the driver answered, and
   // the format, where it said it (ProbeOutputDepth()); not asked of one mapped to SDR
   if (converted && !convertedSdr)
@@ -3051,6 +3067,9 @@ void CWinSystemGbmGLESContext::PublishDVInfo(bool force)
     // Hades: the v4.0 part was left out for a display of display management 2 or 3
     if (d.cm29For)
       info["hades.dv.cmsent"] = std::to_string(d.cm29For);
+    // Hades: the metadata are made from the video's HDR10+ metadata (videoscreen.hadesdvfromhdr10plus)
+    if (g_dvStreamFromHdr10Plus)
+      info["hades.dv.origin"] = "hdr10plus";
     if (d.l1[0] >= 0)
       info["hades.dv.l1"] = StringUtils::Format("{:.4f} / {:.0f} / {:.0f}", PQToNits(d.l1[0]),
                                                 PQToNits(d.l1[1]), PQToNits(d.l1[2]));

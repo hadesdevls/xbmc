@@ -42,8 +42,10 @@ if(TARGET ${APP_NAME_LC}::Bluray)
 endif()
 
 if(ENABLE_DVBRIDGE)
-  list(APPEND SOURCES DVLayerMerge.cpp)
-  list(APPEND HEADERS DVLayerMerge.h)
+  list(APPEND SOURCES DVLayerMerge.cpp
+                      DVHdr10Plus.cpp)
+  list(APPEND HEADERS DVLayerMerge.h
+                      DVHdr10Plus.h)
 endif()
 
 core_add_library(dvddemuxers)
