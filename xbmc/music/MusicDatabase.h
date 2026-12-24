@@ -977,6 +977,8 @@ private:
 
   std::map<std::string, int, std::less<>> m_genreCache;
   std::map<std::string, int, std::less<>> m_pathCache;
+  // Largest ID of the songs that a rescan removed and may add again (SQLite)
+  int m_reservedSongId{0};
   bool m_translateBlankArtist{true};
 
   // Fields should be ordered as they

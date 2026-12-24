@@ -1174,8 +1174,16 @@ int CMusicDatabase::AddSong(const int idSong,
                "lastplayed, rating, userrating, votes, comment, mood, strReplayGain) ";
 
       if (idSong <= 0)
-        // Song ID is autoincremented and dateNew set by trigger
-        strSQL += PrepareSQL("VALUES (NULL, NULL, ");
+      {
+        // Song ID is autoincremented and dateNew set by trigger. SQLite counts from the largest ID in
+        // the table, so it could give out that of a removed song that a rescan has yet to add again.
+        if (m_reservedSongId > 0)
+          strSQL += PrepareSQL("VALUES ((SELECT CASE WHEN COALESCE(MAX(idSong), 0) < %i "
+                               "THEN %i + 1 END FROM song), NULL, ",
+                               m_reservedSongId, m_reservedSongId);
+        else
+          strSQL += PrepareSQL("VALUES (NULL, NULL, ");
+      }
       else
         //Reuse song Id and original date when the Id added
         strSQL += PrepareSQL("VALUES (%i, '%s', ", idSong, dtDateNew.GetAsDBDateTime().c_str());
@@ -4164,6 +4172,7 @@ void CMusicDatabase::EmptyCache()
 {
   m_genreCache.erase(m_genreCache.begin(), m_genreCache.end());
   m_pathCache.erase(m_pathCache.begin(), m_pathCache.end());
+  m_reservedSongId = 0;
 }
 
 bool CMusicDatabase::Search(const std::string& search, CFileItemList& items)
@@ -11321,6 +11330,8 @@ bool CMusicDatabase::RemoveSongsFromPath(const std::string& path1,
         }
         song.strThumb = GetArtForItem(song.idSong, MediaTypeSong, "thumb");
         songs.emplace_back(song);
+        if (exact && m_sqlite && song.idSong > m_reservedSongId)
+          m_reservedSongId = song.idSong;
         songIds.push_back(PrepareSQL("%i", song.idSong));
         filename = song.strFileName;
 

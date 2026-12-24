@@ -737,9 +737,10 @@ void CMusicInfoScanner::FileItemsToAlbums(
           foundsong = std::find_if(songlist->second.begin(), songlist->second.end(),
                                    [&](const CSong& song) { return disctrack == song.iTrack; });
         }
-        if (foundsong != songlist->second.end())
+        if (foundsong != songlist->second.end() && foundsong->idSong > 0)
         {
-          song.idSong = foundsong->idSong; // Reuse ID
+          // Reuse ID, once: a new cue sheet can split one song into several
+          song.idSong = std::exchange(foundsong->idSong, -1);
           song.dateNew = foundsong->dateNew; // Keep date originally created
           song.iTimesPlayed = foundsong->iTimesPlayed;
           song.lastPlayed = foundsong->lastPlayed;
