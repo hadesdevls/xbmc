@@ -775,6 +775,7 @@ void CDVDDemuxFFmpeg::Dispose()
   m_dvVerified = true;
   m_dvProbed.clear();
   m_dvPromoted.clear();
+  m_dvNotJoined.clear();
 #endif
 
   if (m_pFormatContext)
@@ -1156,6 +1157,8 @@ void CDVDDemuxFFmpeg::FindDVLayers()
               "the size of a Dolby Vision enhancement layer for the base layer of stream {}: "
               "not joined, the base layer plays alone",
               layers.enhancement, layers.base);
+  else if (layers.result == Result::NONE)
+    LogDVNotJoined(layers.reason);
 
   const bool joined = layers.result == Result::JOINED;
   const int base = joined ? layers.base : -1;
@@ -1278,6 +1281,82 @@ void CDVDDemuxFFmpeg::PromoteDolbyVision(CDemuxStream* stream,
     video->doviELConfig = FFmpegExtraData(enhancement->extradata, enhancement->extradata_size);
   // VideoPlayer opens the codec of the stream again with what it is now (CheckStreamChanges())
   video->changes++;
+}
+
+void CDVDDemuxFFmpeg::LogDVNotJoined(const char* reason)
+{
+  if (!reason || !*reason)
+    return;
+  unsigned int hevc = 0;
+  for (unsigned int i = 0; i < m_pFormatContext->nb_streams; ++i)
+  {
+    const AVCodecParameters* par = m_pFormatContext->streams[i]->codecpar;
+    hevc += par->codec_type == AVMEDIA_TYPE_VIDEO && par->codec_id == AV_CODEC_ID_HEVC &&
+            !(m_pFormatContext->streams[i]->disposition & AV_DISPOSITION_ATTACHED_PIC);
+  }
+  bool group = false;
+  for (unsigned int i = 0; i < m_pFormatContext->nb_stream_groups; ++i)
+    group |= m_pFormatContext->stream_groups[i] &&
+             m_pFormatContext->stream_groups[i]->type == AV_STREAM_GROUP_PARAMS_DOLBY_VISION;
+  if (hevc < 2 && !group)
+    return;
+
+  // each track that may be a layer: HEVC video, one with a Dolby Vision record, one of a group
+  const bool ts = strcmp(m_pFormatContext->iformat->name, "mpegts") == 0;
+  std::string tracks;
+  for (unsigned int i = 0; i < m_pFormatContext->nb_streams; ++i)
+  {
+    const AVStream* st = m_pFormatContext->streams[i];
+    const AVCodecParameters* par = st->codecpar;
+    const AVPacketSideData* sd =
+        av_packet_side_data_get(par->coded_side_data, par->nb_coded_side_data,
+                                AV_PKT_DATA_DOVI_CONF);
+    const auto* record = sd && sd->size >= sizeof(AVDOVIDecoderConfigurationRecord)
+                             ? reinterpret_cast<const AVDOVIDecoderConfigurationRecord*>(sd->data)
+                             : nullptr;
+    bool inGroup = false;
+    for (unsigned int g = 0; g < m_pFormatContext->nb_stream_groups; ++g)
+    {
+      const AVStreamGroup* sg = m_pFormatContext->stream_groups[g];
+      if (sg && sg->type == AV_STREAM_GROUP_PARAMS_DOLBY_VISION)
+        for (unsigned int j = 0; j < sg->nb_streams; ++j)
+          inGroup |= sg->streams[j] == st;
+    }
+    const bool video = par->codec_type == AVMEDIA_TYPE_VIDEO && par->codec_id == AV_CODEC_ID_HEVC;
+    if (!video && !record && !inGroup)
+      continue;
+    char tag[AV_FOURCC_MAX_STRING_SIZE] = {};
+    av_fourcc_make_string(tag, par->codec_tag);
+    const int lengthSize = CDVLayerMerge::LengthSize(par);
+    std::string line = StringUtils::Format(
+        "{}stream {} ({} {}): {} {}, {}x{}, tag {}, {}", tracks.empty() ? "" : "; ", i,
+        ts ? "PID" : "track", ts ? StringUtils::Format("0x{:x}", st->id) : std::to_string(st->id),
+        av_get_media_type_string(par->codec_type) ? av_get_media_type_string(par->codec_type)
+                                                  : "unknown",
+        avcodec_get_name(par->codec_id), par->width, par->height, tag,
+        lengthSize ? StringUtils::Format("units with {}-byte lengths", lengthSize)
+                   : std::string("start codes"));
+    if (record)
+      line += StringUtils::Format(", Dolby Vision record: profile {} level {}, RPU {}, enhancement "
+                                  "layer {}, base layer {}, compatibility {}",
+                                  record->dv_profile, record->dv_level, record->rpu_present_flag,
+                                  record->el_present_flag, record->bl_present_flag,
+                                  record->dv_bl_signal_compatibility_id);
+    else
+      line += ", no Dolby Vision record";
+    if (inGroup)
+      line += ", in a Dolby Vision group of libavformat";
+    if (st->disposition & AV_DISPOSITION_ATTACHED_PIC)
+      line += ", an attached picture";
+    tracks += line;
+  }
+  const std::string message = StringUtils::Format(
+      "CDVDDemuxFFmpeg: video tracks not joined as Dolby Vision in two tracks ({}): {}", reason,
+      tracks);
+  if (message == m_dvNotJoined)
+    return;
+  m_dvNotJoined = message;
+  CLog::Log(LOGINFO, "{}", message);
 }
 
 // A HEVC stream that no Dolby Vision record declares, and whose first packets bring an RPU: the
