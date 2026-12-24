@@ -216,6 +216,7 @@ inline constexpr size_t MOST_TEXT = 2048;
 inline constexpr size_t MOST_NAME_OF = 80; //!< bytes of a name (Arg::NAMED)
 inline constexpr size_t MOST_PIECE = 32 * 1024;
 inline constexpr uint32_t MOST_FILE = 2 * 1024 * 1024; //!< of the text of subtitles, profiles, filters...
+inline constexpr uint32_t MOST_MOMENT = 64 * 1024; //!< ... of a moment: a name and up to 40 values
 inline constexpr uint32_t MOST_LUT = 16 * 1024 * 1024; //!< ... of a calibration (a .cube of 65 points a side is of 7 to 11 MB)
 inline constexpr uint32_t MOST_ROOM = 64 * 1024 * 1024; //!< ... of the correction of a room (AERoomFile.h: MAX_BYTES)
 inline constexpr uint32_t MOST_UPLOAD = MOST_ROOM; //!< ... of any file
@@ -332,7 +333,7 @@ inline constexpr std::array RULES{
 
     Rule{Op::MOMENTS, Level::PICTURE, Arg::NONE, Needs::NOTHING},
     Rule{Op::MOMENT, Level::PICTURE, Arg::NUMBER, Needs::NOTHING, 1, INT32_MAX},
-    Rule{Op::MOMENT_SAVE, Level::PICTURE, Arg::NAMED, Needs::NOTHING, 0, 0, MOST_FILE},
+    Rule{Op::MOMENT_SAVE, Level::PICTURE, Arg::NAMED, Needs::NOTHING, 0, 0, MOST_MOMENT},
     Rule{Op::MOMENT_OUT, Level::PICTURE, Arg::NUMBER, Needs::NOTHING, 1, INT32_MAX},
 
     Rule{Op::KEYS, Level::ADMINISTER, Arg::NONE, Needs::NOTHING},
