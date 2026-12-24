@@ -93,7 +93,8 @@ constexpr std::chrono::seconds ASK_AGAIN_MAX_TIME = 120s;
 constexpr unsigned int LOOK_TRIES = 6;
 // How often Kodi is started again without anyone having said so, in one run of the system (the
 // file is in memory and goes when the system stops), and never twice for one output. (Hades: a
-// move while Kodi runs counts as one: the same rules decide when it is made.)
+// move while Kodi runs counts as one: the same rules decide when it is made. And they are counted
+// anew once someone has used Kodi: UsedSince().)
 constexpr std::size_t UNASKED_MOVES = 2;
 constexpr const char* MOVES_FILE = "/run/hades-display-moves";
 // Hades: what Kodi, started on the panel of the machine for a display that went, knows of that
@@ -209,10 +210,36 @@ struct AppCall
 
 // The functions from here to the end of this namespace run on the application thread.
 
+// Hades: since when a key counts as a use of Kodi (UsedSince()): its start, or its last move that
+// nobody asked for
+std::atomic<int64_t> movesSince{0};
+
+int64_t NowMs()
+{
+  return std::chrono::duration_cast<std::chrono::milliseconds>(
+             std::chrono::steady_clock::now().time_since_epoch())
+      .count();
+}
+
+// Hades: the moves that nobody asked for are counted anew once someone has used Kodi after them
+void ForgetMovesOnceUsed()
+{
+  const auto power = CServiceBroker::GetAppComponents().GetComponent<CApplicationPowerHandling>();
+  const int64_t now = NowMs();
+  if (!power || !UsedSince(now, power->GlobalIdleTime() * int64_t{1000}, movesSince.load()))
+    return;
+  movesSince.store(now);
+  if (unlink(MOVES_FILE) == 0)
+    CLog::LogF(LOGINFO, "Kodi was used since it was last started again or moved unasked: those "
+                        "moves are counted anew");
+}
+
 int StateNow()
 {
   if (g_application.IsStopping())
     return STATE_STOPPING;
+
+  ForgetMovesOnceUsed();
 
   int state = 0;
   const auto gui = CServiceBroker::GetGUI();
@@ -240,7 +267,7 @@ int StateNow()
 }
 
 // The outputs that Kodi was started again or moved for without anyone having said so, in this run
-// of the system
+// of the system (Hades: since Kodi was last used, ForgetMovesOnceUsed())
 std::vector<std::string> MovesMade()
 {
   std::vector<std::string> made;
@@ -267,6 +294,7 @@ bool SpendUnaskedMove(const std::string& output)
   if (!CanMoveUnasked(output))
     return false;
 
+  movesSince.store(NowMs());
   std::ofstream file(MOVES_FILE, std::ios::app);
   file << output << '\n';
   file.flush();
@@ -1035,6 +1063,7 @@ CDRMDisplayWatch::CDRMDisplayWatch(DRMOutput inUse,
     m_asked(std::move(asked)),
     m_videoSeen(Now())
 {
+  movesSince.store(Now());
   Create();
 }
 
@@ -1399,6 +1428,8 @@ bool CDRMDisplayWatch::GoneToPanel()
     m_goneQuietFrom = now;
   m_goneQuietFrom = std::max(m_goneQuietFrom, m_videoSeen.load(std::memory_order_relaxed));
   facts.quietMs = now - m_goneQuietFrom;
+  // (known before the outputs are looked at: none is probed again and again while it is so)
+  facts.spent = MovesMade().size() + 2 > UNASKED_MOVES;
   // (the lid is read only where nothing else keeps Kodi from the panel now)
   std::string lidHow = "not read";
   if (!facts.playing && !facts.asleep && !facts.busy && facts.quietMs >= GONE_PANEL_MS)

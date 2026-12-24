@@ -1081,6 +1081,9 @@ struct DRMGoneFacts
   DRMLid lid{DRMLid::UNKNOWN};
   //! how long the display has been away with nothing played and Kodi's display awake
   int64_t quietMs{0};
+  //! nobody asked for as many moves already, with no use of Kodi since, that the way to the panel and
+  //! back would not both be left (UsedSince())
+  bool spent{false};
   bool looked{false}; //!< the outputs were looked at for this: what follows is known
   bool gone{false}; //!< nothing is connected to the output in use
   bool panel{false}; //!< a panel of the machine with its display, on the device in use
@@ -1120,8 +1123,9 @@ enum class DRMGoneStep
  *   (GONE_PANEL_DIALOG_MS): it waits for an answer on a display that is not there, and would keep
  *   every display dark for good;
  * - the display that went is known by its EDID, which tells its way back from another display,
- *   and Kodi may still be started again unasked twice in this run of the system, for neither of
- *   the two outputs yet: to the panel, and back (RoomToPanelAndBack()).
+ *   and Kodi may still be started again unasked twice, for neither of the two outputs yet: to the
+ *   panel, and back (RoomToPanelAndBack()). Where it may not, a key is enough: whoever finds every
+ *   display dark presses one, and the count starts anew (UsedSince()).
  */
 inline DRMGoneStep WhenInUseGone(const DRMGoneFacts& f, const char*& why)
 {
@@ -1168,6 +1172,13 @@ inline DRMGoneStep WhenInUseGone(const DRMGoneFacts& f, const char*& why)
                    : "not away for long enough yet";
     return DRMGoneStep::WAIT;
   }
+  if (f.spent)
+  {
+    why = "Kodi was started again or moved unasked already (twice at most, once for an output) and "
+          "nobody has used it since: the way to the panel and back would not both be left; a key "
+          "takes it there";
+    return DRMGoneStep::WAIT;
+  }
   if (!f.looked)
     return DRMGoneStep::LOOK;
   if (!f.gone)
@@ -1187,6 +1198,25 @@ inline DRMGoneStep WhenInUseGone(const DRMGoneFacts& f, const char*& why)
     return DRMGoneStep::STAY;
   }
   return DRMGoneStep::PANEL;
+}
+
+//! Hades: how long after Kodi started, or moved, a key counts as a use of it (UsedSince())
+inline constexpr int64_t USED_AFTER_MS = 5000;
+
+/*!
+ * \brief Hades: whether someone has used Kodi since the last move that nobody asked for
+ * \param now, \param idle the time, and how long ago the last key was pressed (in ms)
+ * \param since the last of those moves, or the start of Kodi where that was later
+ *
+ * Kodi is started again, or moves, unasked twice at most, and once for an output, so that a display
+ * that comes and goes does not move it without end where nobody is. That was counted for the whole
+ * run of the system: AR glasses unplugged from a laptop for a second time left every display dark
+ * until they were plugged in again (issue #61). Whoever presses a key is there, and the count is of
+ * the moves since.
+ */
+inline bool UsedSince(int64_t now, int64_t idle, int64_t since)
+{
+  return now - idle > since + USED_AFTER_MS;
 }
 
 /*!
