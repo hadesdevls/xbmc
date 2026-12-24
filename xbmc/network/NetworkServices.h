@@ -59,6 +59,12 @@ public:
   bool StartWebserver();
   bool IsWebserverRunning();
   bool StopWebserver();
+  /*!
+   \brief Hades: stops the web server if it runs and starts it again with its settings, unless it
+          already runs with them. For a change of its settings made by a request of the server
+          itself, run on the application thread once that request has been answered.
+   */
+  void ApplyWebserverSettings();
 
   bool StartAirPlayServer();
   bool IsAirPlayServerRunning();
@@ -108,6 +114,21 @@ private:
   CNetworkServices const& operator=(CNetworkServices const&);
 
   bool ValidatePort(int port);
+
+  //! Hades: the check of a change of the web server's settings (OnSettingChanging())
+  bool WebserverSettingsValid(const std::string& settingId);
+
+  //! Hades: what the web server is started with (StartWebserver())
+  struct WebserverConfig
+  {
+    int port = 0;
+    bool ssl = false;
+    std::string username;
+    std::string password;
+    bool operator==(const WebserverConfig&) const = default;
+  };
+  WebserverConfig WebserverConfigOfSettings() const;
+  WebserverConfig m_webserverConfig;
 
   // Construction parameters
   std::shared_ptr<CSettings> m_settings;
