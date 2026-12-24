@@ -10,7 +10,10 @@
 
 #include "cores/VideoPlayer/MultiviewChoice.h"
 
+#include <cstddef>
 #include <cstdint>
+#include <memory>
+#include <mutex>
 #include <optional>
 #include <string>
 
@@ -29,6 +32,74 @@ namespace KODI::MULTIVIEW
  */
 const AVCodec* DecoderOfTwoViews(int codecId);
 } // namespace KODI::MULTIVIEW
+
+/*!
+ * \brief Hades: the memory that pictures of two views are joined in, kept from one to the next
+ *
+ * A picture of 2x3840x2160 in 10 bits takes 50 MB, which a new allocation would map and fault in
+ * page by page at each picture (measured as the image builds Kodi, on a Ryzen 9 7950X3D: 28.6 ms a
+ * picture at 2160p per eye, against 3.8 ms from a pool). Shared by the packer and by the pictures
+ * that are not joined yet (CMultiviewPair), which can be after it, on another thread.
+ */
+class CMultiviewPools
+{
+public:
+  CMultiviewPools() = default;
+  ~CMultiviewPools();
+  CMultiviewPools(const CMultiviewPools&) = delete;
+  CMultiviewPools& operator=(const CMultiviewPools&) = delete;
+
+  //! The planes of a frame of a format and size
+  bool Get(AVFrame& frame);
+
+private:
+  std::mutex m_lock;
+  AVBufferPool* m_pools[4]{};
+  size_t m_sizes[4]{};
+};
+
+/*!
+ * \brief Hades: a picture of two views that are still apart, where the decoder wrote them
+ *
+ * Joining two views of 4K in 10 bits reads 50 MB and writes 50 MB, and uploading what results reads
+ * them again: with a graphics card that shares the memory, 20 ms a picture at 48 pictures a second
+ * (Radeon 780M). A renderer that uploads each view to its half of the texture needs no joined
+ * picture, and a picture that is skipped for being late needs neither. Who reads the planes gets
+ * them joined then, the same bytes that CMultiviewPacker would have made.
+ *
+ * The frame of the packer holds one in place of its planes (no data, and this in the first buffer).
+ */
+class CMultiviewPair
+{
+public:
+  //! The pair that a frame holds, while it holds it; null where the frame has planes of its own
+  static CMultiviewPair* Of(const AVFrame* frame);
+
+  //! The planes of both views in one picture; joined at the first call. False: no memory
+  bool GetPlanes(uint8_t* (&planes)[3], int (&strides)[3]);
+  const AVFrame& Left() const { return *m_halves[0]; }
+  const AVFrame& Right() const { return *m_halves[1]; }
+
+private:
+  friend class CMultiviewPacker;
+  CMultiviewPair() = default;
+  ~CMultiviewPair();
+  CMultiviewPair(const CMultiviewPair&) = delete;
+  CMultiviewPair& operator=(const CMultiviewPair&) = delete;
+
+  //! Puts a pair of these halves in a frame that has its format and size but no planes
+  static bool Put(AVFrame& frame,
+                  const AVFrame* const halves[2],
+                  std::shared_ptr<CMultiviewPools> pools);
+
+  std::mutex m_lock;
+  AVFrame* m_halves[2]{};
+  AVFrame* m_joined{nullptr}; //!< the picture of the two, once asked for
+  int m_format{-1}; //!< of that picture
+  int m_width{0};
+  int m_height{0};
+  std::shared_ptr<CMultiviewPools> m_pools;
+};
 
 /*!
  * \brief Makes one picture of the two views of an access unit
@@ -54,6 +125,14 @@ public:
    *        first (MV-HEVC: KODI::MULTIVIEW::EyeOfBaseView())
    */
   explicit CMultiviewPacker(KODI::MULTIVIEW::BaseEye baseEye, bool eyeFromPictures = false);
+
+  /*!
+   * \brief (Hades) Let the views apart where nothing is done to them but putting them side by side
+   *        (planar 4:2:0 as the renderers take it, no eye moved): the picture that goes out holds a
+   *        CMultiviewPair in place of planes. Not before this is called
+   */
+  void LeaveApart() { m_leaveApart = true; }
+
   ~CMultiviewPacker();
 
   CMultiviewPacker(const CMultiviewPacker&) = delete;
@@ -136,11 +215,11 @@ public:
 
 private:
   bool Pack(const AVFrame* base, const AVFrame* other);
+  //! (Hades) Whether the views can be left apart: the copy of them side by side is all there is to do
+  static bool CanStayApart(const AVFrame* const halves[2], int packedFormat, int leftShift);
   //! (Hades) Pack(), its time measured
   bool PackTimed(const AVFrame* base, const AVFrame* other);
   void Judge(bool late, bool judged, const KODI::MULTIVIEW::PairTimes& times);
-  //! The planes of m_packed, of its format and size, from m_pools
-  bool GetBuffers();
   void Keep(AVFrame* frame, const KODI::MULTIVIEW::View& view);
   void Forget();
   Result Out(AVFrame* frame, bool packed, bool paired);
@@ -167,9 +246,9 @@ private:
   AVFrame* m_waiting{nullptr}; //!< the picture that waits for the other view of its access unit
   std::optional<KODI::MULTIVIEW::View> m_waitingView; //!< ... and what it is, when one waits
   AVFrame* m_packed{nullptr}; //!< where a picture of two views is made
-  //! ... in planes from these pools, while their size is that of the picture (GetBuffers())
-  AVBufferPool* m_pools[4]{};
-  size_t m_poolSizes[4]{};
+  //! ... in planes from these pools
+  std::shared_ptr<CMultiviewPools> m_pools{std::make_shared<CMultiviewPools>()};
+  bool m_leaveApart{false}; //!< (Hades) LeaveApart()
   std::optional<int> m_baseId; //!< the view that is the base view, once a picture named its view
   uint64_t m_paired{0}; //!< pictures of two views gone out
   uint64_t m_alone{0}; //!< base views gone out alone

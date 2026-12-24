@@ -9,6 +9,7 @@
 #include "LinuxRendererGLES.h"
 
 #include "FieldShader.h"
+#include "HalvesUploadGLES.h"
 #include "RenderFactory.h"
 #include "ServiceBroker.h"
 #include "VideoShaders/FilterExtent.h"
@@ -3893,8 +3894,19 @@ bool CLinuxRendererGLES::UploadTexture(int index)
   bool ret{false};
 
   YuvImage &dst = m_buffers[index].image;
+  // Hades: two views that are still where the decoder wrote them go each to its half of the
+  // textures, which are then the same as with both joined in memory first (HalvesUploadGLES.h)
+  VideoHalves halves;
+  const bool apart = m_buffers[index].videoBuffer->GetHalves(halves);
+  if (apart && UploadHalves(index, halves))
+  {
+    m_buffers[index].loaded = true;
+    return true;
+  }
   m_buffers[index].videoBuffer->GetPlanes(dst.plane);
   m_buffers[index].videoBuffer->GetStrides(dst.stride);
+  if (apart && !dst.plane[0]) // (no memory for the picture of both)
+    return false;
 
   if (m_format == AV_PIX_FMT_NV12)
   {
@@ -4734,6 +4746,41 @@ bool CLinuxRendererGLES::UploadPlanarYUVTexture(int source)
 
   CalculateTextureSourceRects(source, 3);
 
+  return true;
+}
+
+bool CLinuxRendererGLES::UploadHalves(int source, const VideoHalves& halves)
+{
+  CPictureBuffer& buf = m_buffers[source];
+  const YuvImage& im = buf.image;
+  if (m_pixelStoreKey == 0 || (m_format != AV_PIX_FMT_YUV420P && m_format != AV_PIX_FMT_YUV420P10) ||
+      !KODI::HALVES::Fit(halves, im.width, im.height, im.cshift_x, im.cshift_y, im.bpp))
+    return false;
+  // (a texture larger than its plane has an edge, which LoadPlane() fills)
+  for (int plane = 0; plane < 3; ++plane)
+  {
+    const CYuvPlane& texture = buf.fields[FIELD_FULL][plane];
+    if (texture.texwidth != (plane == 0 ? im.width : im.width >> im.cshift_x) ||
+        texture.texheight != (plane == 0 ? im.height : im.height >> im.cshift_y))
+      return false;
+  }
+
+  VerifyGLState();
+  glPixelStorei(GL_UNPACK_ALIGNMENT, 1);
+  for (int plane = 0; plane < 3; ++plane)
+  {
+    // (the formats of UploadPlanarYUVTexture())
+    const GLenum format = im.bpp == 2 || m_planarR8 ? GL_RED
+                          : plane == 2              ? GL_ALPHA
+                                                    : GL_LUMINANCE;
+    KODI::HALVES::UploadPlane(m_textureTarget, buf.fields[FIELD_FULL][plane].id, m_pixelStoreKey,
+                              format, im.bpp, halves, plane,
+                              plane == 0 ? im.width : im.width >> im.cshift_x,
+                              plane == 0 ? im.height : im.height >> im.cshift_y);
+  }
+  VerifyGLState();
+
+  CalculateTextureSourceRects(source, 3);
   return true;
 }
 

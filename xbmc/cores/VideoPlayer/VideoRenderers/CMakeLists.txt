@@ -67,7 +67,8 @@ if(TARGET ${APP_NAME_LC}::OpenGLES AND ("android" IN_LIST CORE_PLATFORM_NAME_LC 
                       OverlayPipGLES.cpp
                       OverlayRendererGLES.cpp
                       SubtitleBarsGLES.cpp)
-  list(APPEND HEADERS LinuxRendererGLES.h
+  list(APPEND HEADERS HalvesUploadGLES.h
+                      LinuxRendererGLES.h
                       OverlayPipGLES.h
                       OverlayRendererGLES.cpp
                       RepeatedPictureGLES.h

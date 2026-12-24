@@ -306,6 +306,66 @@ void CopyP010(uint8_t* const dst[3],
       u[x] = v[x] = neutral;
   }
 }
+/*!
+ * \brief Both views into the planes of the picture of the two, side by side
+ * \param packed the picture, with its planes, of the format PackedFormat() of that of the views
+ * \param halves the left eye and the right eye (the same view twice where it is alone)
+ * \param leftShift how far the left eye goes to the right, and the right eye to the left
+ */
+bool JoinViews(AVFrame& packed, const AVFrame* const halves[2], int leftShift)
+{
+  const AVFrame* base = halves[0];
+  const auto format = static_cast<AVPixelFormat>(base->format);
+  const auto packedFormat = static_cast<AVPixelFormat>(packed.format);
+  const AVPixFmtDescriptor* desc = av_pix_fmt_desc_get(format);
+  // (the range of the base view, whichever eye it is: the packer gave the picture its properties)
+  const bool fullRange = packed.color_range == AVCOL_RANGE_JPEG;
+  if (format == AV_PIX_FMT_YUV420P10LE && leftShift == 0 && base->width >= 3840 &&
+      base->height >= 2160)
+  {
+    return CopyLargePair(packed, *halves[0], *halves[1]);
+  }
+  for (int half = 0; half < 2; ++half)
+  {
+    const AVFrame* view = halves[half];
+    const int shift = half == 0 ? leftShift : -leftShift;
+    if (packedFormat != format)
+    {
+      // P010 into planar 10 bits: the right half starts at the width of a view in each plane
+      uint8_t* data[3] = {};
+      int linesize[3] = {};
+      for (int plane = 0; plane < 3; ++plane)
+      {
+        const int bytes = av_image_get_linesize(packedFormat, base->width, plane);
+        if (bytes <= 0 || packed.linesize[plane] < 2 * bytes ||
+            !view->data[plane < 2 ? plane : 1])
+          return false;
+        data[plane] = packed.data[plane] + half * bytes;
+        linesize[plane] = packed.linesize[plane];
+      }
+      CopyP010(data, linesize, view, base->width, base->height, shift, fullRange);
+      continue;
+    }
+    for (int plane = 0; plane < 4; ++plane)
+    {
+      if (!packed.data[plane])
+        continue;
+      // what a row of one view takes in this plane, which is where the right half starts
+      const int bytes = av_image_get_linesize(format, base->width, plane);
+      if (bytes <= 0 || !view->data[plane] || view->linesize[plane] < bytes ||
+          packed.linesize[plane] < 2 * bytes)
+        return false;
+      // the positions of a row of this plane, and how far the view goes in them
+      const bool chroma = plane > 0 && plane < 3 && !(desc->flags & AV_PIX_FMT_FLAG_RGB);
+      const int positions = chroma ? AV_CEIL_RSHIFT(base->width, desc->log2_chroma_w) : base->width;
+      const int rows = chroma ? AV_CEIL_RSHIFT(base->height, desc->log2_chroma_h) : base->height;
+      CopyPlane(*desc, plane, fullRange, packed.data[plane] + half * bytes,
+                packed.linesize[plane], view->data[plane], view->linesize[plane], bytes,
+                positions, rows, chroma ? shift >> desc->log2_chroma_w : shift);
+    }
+  }
+  return true;
+}
 } // namespace
 
 CMultiviewPacker::CMultiviewPacker(BaseEye baseEye, bool eyeFromPictures)
@@ -320,26 +380,97 @@ CMultiviewPacker::~CMultiviewPacker()
 {
   av_frame_free(&m_waiting);
   av_frame_free(&m_packed);
+}
+
+namespace
+{
+//! What says that the first buffer of a frame is a CMultiviewPair (av_buffer_get_opaque())
+char g_pairTag = 0;
+} // namespace
+
+CMultiviewPair* CMultiviewPair::Of(const AVFrame* frame)
+{
+  if (!frame || frame->data[0] || !frame->buf[0] ||
+      av_buffer_get_opaque(frame->buf[0]) != &g_pairTag)
+    return nullptr;
+  return reinterpret_cast<CMultiviewPair*>(frame->buf[0]->data);
+}
+
+CMultiviewPair::~CMultiviewPair()
+{
+  for (AVFrame*& half : m_halves)
+    av_frame_free(&half);
+  av_frame_free(&m_joined);
+}
+
+bool CMultiviewPair::Put(AVFrame& frame,
+                         const AVFrame* const halves[2],
+                         std::shared_ptr<CMultiviewPools> pools)
+{
+  auto* pair = new CMultiviewPair();
+  pair->m_pools = std::move(pools);
+  pair->m_format = frame.format;
+  pair->m_width = frame.width;
+  pair->m_height = frame.height;
+  // (references to what the decoder wrote: it writes a picture that went out no more)
+  pair->m_halves[0] = av_frame_clone(halves[0]);
+  pair->m_halves[1] = av_frame_clone(halves[1]);
+  if (pair->m_halves[0] && pair->m_halves[1])
+    frame.buf[0] = av_buffer_create(
+        reinterpret_cast<uint8_t*>(pair), sizeof(CMultiviewPair),
+        [](void*, uint8_t* data) { delete reinterpret_cast<CMultiviewPair*>(data); }, &g_pairTag,
+        AV_BUFFER_FLAG_READONLY);
+  if (!frame.buf[0])
+  {
+    delete pair;
+    return false;
+  }
+  return true;
+}
+
+bool CMultiviewPair::GetPlanes(uint8_t* (&planes)[3], int (&strides)[3])
+{
+  std::unique_lock lock(m_lock);
+  if (!m_joined)
+  {
+    AVFrame* joined = av_frame_alloc();
+    if (joined)
+    {
+      joined->format = m_format;
+      joined->width = m_width;
+      joined->height = m_height;
+    }
+    if (!joined || !m_pools->Get(*joined) || !JoinViews(*joined, m_halves, 0))
+      av_frame_free(&joined);
+    m_joined = joined;
+  }
+  for (int plane = 0; plane < 3; ++plane)
+  {
+    planes[plane] = m_joined ? m_joined->data[plane] : nullptr;
+    strides[plane] = m_joined ? m_joined->linesize[plane] : 0;
+  }
+  return m_joined != nullptr;
+}
+
+CMultiviewPools::~CMultiviewPools()
+{
   // (a pool whose buffers a picture still holds is freed when the last one comes back)
   for (AVBufferPool*& pool : m_pools)
     av_buffer_pool_uninit(&pool);
 }
 
-bool CMultiviewPacker::GetBuffers()
+bool CMultiviewPools::Get(AVFrame& frame)
 {
-  // Hades: the planes of the picture of two views come from pools that are kept while their size
-  // is: a picture of 2x3840x2160 takes 50 MB (10 bits), which a new allocation would map and
-  // fault in page by page at each picture (measured as the image builds Kodi, on a Ryzen 9
-  // 7950X3D: 28.6 ms a picture at 2160p per eye, against 3.8 ms from a pool)
-  const auto format = static_cast<AVPixelFormat>(m_packed->format);
+  std::unique_lock lock(m_lock);
+  const auto format = static_cast<AVPixelFormat>(frame.format);
   int widths[4] = {};
-  if (av_image_fill_linesizes(widths, format, m_packed->width) < 0)
+  if (av_image_fill_linesizes(widths, format, frame.width) < 0)
     return false;
   ptrdiff_t linesizes[4] = {};
   for (int plane = 0; plane < 4; ++plane)
     linesizes[plane] = (widths[plane] + 63) & ~63;
   size_t sizes[4] = {};
-  if (av_image_fill_plane_sizes(sizes, format, m_packed->height, linesizes) < 0)
+  if (av_image_fill_plane_sizes(sizes, format, frame.height, linesizes) < 0)
     return false;
   for (int plane = 0; plane < 4; ++plane)
   {
@@ -347,21 +478,21 @@ bool CMultiviewPacker::GetBuffers()
       continue;
     // (and what FFmpeg's own allocation adds at the end, for code that reads past a row)
     const size_t size = sizes[plane] + 64;
-    if (!m_pools[plane] || m_poolSizes[plane] != size)
+    if (!m_pools[plane] || m_sizes[plane] != size)
     {
       av_buffer_pool_uninit(&m_pools[plane]);
       m_pools[plane] = av_buffer_pool_init(size, nullptr);
-      m_poolSizes[plane] = size;
+      m_sizes[plane] = size;
     }
     if (!m_pools[plane])
       return false;
-    m_packed->buf[plane] = av_buffer_pool_get(m_pools[plane]);
-    if (!m_packed->buf[plane])
+    frame.buf[plane] = av_buffer_pool_get(m_pools[plane]);
+    if (!frame.buf[plane])
       return false;
-    m_packed->data[plane] = m_packed->buf[plane]->data;
-    m_packed->linesize[plane] = static_cast<int>(linesizes[plane]);
+    frame.data[plane] = frame.buf[plane]->data;
+    frame.linesize[plane] = static_cast<int>(linesizes[plane]);
   }
-  m_packed->extended_data = m_packed->data;
+  frame.extended_data = frame.data;
   return true;
 }
 
@@ -390,7 +521,7 @@ bool CMultiviewPacker::Pack(const AVFrame* base, const AVFrame* other)
   m_packed->width = size->width;
   m_packed->height = size->height;
   // the times, the flags and the colours of the picture are those of its base view
-  if (!GetBuffers() || av_frame_copy_props(m_packed, base) < 0)
+  if (av_frame_copy_props(m_packed, base) < 0)
   {
     av_frame_unref(m_packed);
     return false;
@@ -423,63 +554,13 @@ bool CMultiviewPacker::Pack(const AVFrame* base, const AVFrame* other)
   // the disparity adjustment of the stream: the left eye one way, the right eye the other
   // (KODI::MULTIVIEW::LeftEyeShift()), in whole chroma samples
   const int leftShift = LeftEyeShift(m_disparity, base->width, 1 << desc->log2_chroma_w);
-  const bool fullRange = base->color_range == AVCOL_RANGE_JPEG;
-  if (format == AV_PIX_FMT_YUV420P10LE && leftShift == 0 && base->width >= 3840 &&
-      base->height >= 2160)
+  // Hades: the copy of both views is left for who reads the picture, where it can be
+  const bool apart = m_leaveApart && CanStayApart(halves, packedFormat, leftShift);
+  if (apart ? !CMultiviewPair::Put(*m_packed, halves, m_pools)
+            : !m_pools->Get(*m_packed) || !JoinViews(*m_packed, halves, leftShift))
   {
-    if (!CopyLargePair(*m_packed, *halves[0], *halves[1]))
-    {
-      av_frame_unref(m_packed);
-      return false;
-    }
-  }
-  else
-  {
-    for (int half = 0; half < 2; ++half)
-    {
-      const AVFrame* view = halves[half];
-      const int shift = half == 0 ? leftShift : -leftShift;
-      if (packedFormat != format)
-      {
-        // P010 into planar 10 bits: the right half starts at the width of a view in each plane
-        uint8_t* data[3] = {};
-        int linesize[3] = {};
-        for (int plane = 0; plane < 3; ++plane)
-        {
-          const int bytes = av_image_get_linesize(packedFormat, base->width, plane);
-          if (bytes <= 0 || m_packed->linesize[plane] < 2 * bytes ||
-              !view->data[plane < 2 ? plane : 1])
-          {
-            av_frame_unref(m_packed);
-            return false;
-          }
-          data[plane] = m_packed->data[plane] + half * bytes;
-          linesize[plane] = m_packed->linesize[plane];
-        }
-        CopyP010(data, linesize, view, base->width, base->height, shift, fullRange);
-        continue;
-      }
-      for (int plane = 0; plane < 4; ++plane)
-      {
-        if (!m_packed->data[plane])
-          continue;
-        // what a row of one view takes in this plane, which is where the right half starts
-        const int bytes = av_image_get_linesize(format, base->width, plane);
-        if (bytes <= 0 || !view->data[plane] || view->linesize[plane] < bytes ||
-            m_packed->linesize[plane] < 2 * bytes)
-        {
-          av_frame_unref(m_packed);
-          return false;
-        }
-        // the positions of a row of this plane, and how far the view goes in them
-        const bool chroma = plane > 0 && plane < 3 && !(desc->flags & AV_PIX_FMT_FLAG_RGB);
-        const int positions = chroma ? AV_CEIL_RSHIFT(base->width, desc->log2_chroma_w) : base->width;
-        const int rows = chroma ? AV_CEIL_RSHIFT(base->height, desc->log2_chroma_h) : base->height;
-        CopyPlane(*desc, plane, fullRange, m_packed->data[plane] + half * bytes,
-                  m_packed->linesize[plane], view->data[plane], view->linesize[plane], bytes,
-                  positions, rows, chroma ? shift >> desc->log2_chroma_w : shift);
-      }
-    }
+    av_frame_unref(m_packed);
+    return false;
   }
 
   m_packed->sample_aspect_ratio = AVRational{size->sarNum, size->sarDen};
@@ -504,6 +585,25 @@ bool CMultiviewPacker::Pack(const AVFrame* base, const AVFrame* other)
     av_frame_unref(m_packed);
     return false;
   }
+  return true;
+}
+
+bool CMultiviewPacker::CanStayApart(const AVFrame* const halves[2], int packedFormat, int leftShift)
+{
+  const int format = halves[0]->format;
+  if (leftShift != 0 || format != packedFormat ||
+      (format != AV_PIX_FMT_YUV420P && format != AV_PIX_FMT_YUV420P10LE) ||
+      halves[0]->width % 2 != 0)
+    return false;
+  // (what the copy asks of the views, so that it cannot fail later for them)
+  for (int half = 0; half < 2; ++half)
+    for (int plane = 0; plane < 3; ++plane)
+    {
+      const int bytes =
+          av_image_get_linesize(static_cast<AVPixelFormat>(format), halves[0]->width, plane);
+      if (bytes <= 0 || !halves[half]->data[plane] || halves[half]->linesize[plane] < bytes)
+        return false;
+    }
   return true;
 }
 

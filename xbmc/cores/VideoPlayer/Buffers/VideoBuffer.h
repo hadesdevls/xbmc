@@ -35,6 +35,18 @@ struct YuvImage
   unsigned int bpp; // bytes per pixel
 };
 
+/*!
+ * \brief Hades: the two halves of a picture that shows two views side by side, each half in planes
+ *        of its own (CVideoBuffer::GetHalves()), planar YUV
+ */
+struct VideoHalves
+{
+  const uint8_t* plane[2][YuvImage::MAX_PLANES]{}; //!< of the left half, and of the right one
+  int stride[2][YuvImage::MAX_PLANES]{};
+  unsigned int width{0}; //!< of one half, in pixels
+  unsigned int height{0};
+};
+
 //-----------------------------------------------------------------------------
 //
 //-----------------------------------------------------------------------------
@@ -98,6 +110,13 @@ public:
   virtual uint8_t* GetMemPtr() { return nullptr; }
   virtual void GetPlanes(uint8_t* (&planes)[YuvImage::MAX_PLANES]) {}
   virtual void GetStrides(int (&strides)[YuvImage::MAX_PLANES]) {}
+  /*!
+   * \brief Hades: the halves of a picture of two views that are still apart in memory, for who can
+   *        take them so and spare the copy that puts them in one picture
+   * \return false where the picture is one (GetPlanes()). GetPlanes() gives one picture of any:
+   *         where the halves are apart it joins them then
+   */
+  virtual bool GetHalves(VideoHalves& halves) { return false; }
   virtual void SetPixelFormat(const AVPixelFormat pixFormat) {}
   virtual void SetDimensions(int width, int height, const int (&strides)[YuvImage::MAX_PLANES]) {}
   virtual void SetDimensions(int width,

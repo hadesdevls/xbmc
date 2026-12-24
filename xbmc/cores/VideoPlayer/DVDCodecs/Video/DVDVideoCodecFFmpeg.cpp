@@ -204,6 +204,7 @@ public:
   ~CVideoBufferFFmpeg() override;
   void GetPlanes(uint8_t*(&planes)[YuvImage::MAX_PLANES]) override;
   void GetStrides(int(&strides)[YuvImage::MAX_PLANES]) override;
+  bool GetHalves(VideoHalves& halves) override; // (Hades)
 
   void SetRef(AVFrame *frame);
   void Unref();
@@ -225,6 +226,13 @@ CVideoBufferFFmpeg::~CVideoBufferFFmpeg()
 
 void CVideoBufferFFmpeg::GetPlanes(uint8_t*(&planes)[YuvImage::MAX_PLANES])
 {
+  // Hades: two views still apart (CMultiviewPair): joined now, for who takes one picture
+  if (CMultiviewPair* pair = CMultiviewPair::Of(m_pFrame))
+  {
+    int strides[YuvImage::MAX_PLANES];
+    pair->GetPlanes(planes, strides);
+    return;
+  }
   planes[0] = m_pFrame->data[0];
   planes[1] = m_pFrame->data[1];
   planes[2] = m_pFrame->data[2];
@@ -232,9 +240,32 @@ void CVideoBufferFFmpeg::GetPlanes(uint8_t*(&planes)[YuvImage::MAX_PLANES])
 
 void CVideoBufferFFmpeg::GetStrides(int(&strides)[YuvImage::MAX_PLANES])
 {
+  if (CMultiviewPair* pair = CMultiviewPair::Of(m_pFrame))
+  {
+    uint8_t* planes[YuvImage::MAX_PLANES];
+    pair->GetPlanes(planes, strides);
+    return;
+  }
   strides[0] = m_pFrame->linesize[0];
   strides[1] = m_pFrame->linesize[1];
   strides[2] = m_pFrame->linesize[2];
+}
+
+bool CVideoBufferFFmpeg::GetHalves(VideoHalves& halves)
+{
+  const CMultiviewPair* pair = CMultiviewPair::Of(m_pFrame);
+  if (!pair)
+    return false;
+  const AVFrame* views[2] = {&pair->Left(), &pair->Right()};
+  for (int half = 0; half < 2; ++half)
+    for (int plane = 0; plane < YuvImage::MAX_PLANES; ++plane)
+    {
+      halves.plane[half][plane] = views[half]->data[plane];
+      halves.stride[half][plane] = views[half]->linesize[plane];
+    }
+  halves.width = static_cast<unsigned int>(views[0]->width);
+  halves.height = static_cast<unsigned int>(views[0]->height);
+  return true;
 }
 
 void CVideoBufferFFmpeg::SetRef(AVFrame *frame)
@@ -911,6 +942,8 @@ bool CDVDVideoCodecFFmpeg::Open(CDVDStreamInfo &hints, CDVDCodecOptions &options
         hints.codec == AV_CODEC_ID_HEVC);
     if (!m_multiview->IsValid())
       return OpenWithoutMultiview(hints, options, stateBefore, "there is no memory for it");
+    // (Hades: put side by side by the renderer's upload where it can, in memory by who needs that)
+    m_multiview->LeaveApart();
     // (Hades: Apple's spatial video: each eye moved by half its disparity adjustment)
     m_multiview->SetDisparityAdjustment(hints.multiviewDisparity);
     if (av_opt_set(m_pCodecContext, KODI::MULTIVIEW::DECODER_VIEWS_OPTION,
@@ -2804,7 +2837,9 @@ bool CDVDVideoCodecFFmpeg::SetPictureParams(VideoPicture* pVideoPicture)
   pVideoPicture->doviFromCpu = m_dvCpuPictures && m_pFrame->format == AV_PIX_FMT_YUV420P10 &&
                                pVideoPicture->hdrType == StreamHdrType::HDR_TYPE_DOLBYVISION;
 #endif
-  pVideoPicture->iFlags |= m_pFrame->data[0] ? 0 : DVP_FLAG_DROPPED;
+  // (Hades: the picture of two views that are still apart has its planes in them)
+  pVideoPicture->iFlags |=
+      m_pFrame->data[0] || CMultiviewPair::Of(m_pFrame) ? 0 : DVP_FLAG_DROPPED;
   // Hades: a picture of a film that its graph put back together (FieldCadence.h): it goes at the
   // pace of the film (VideoPlayerVideo)
   if (m_filmGraph && m_pFilterGraph)

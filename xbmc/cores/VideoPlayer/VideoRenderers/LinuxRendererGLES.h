@@ -182,6 +182,9 @@ protected:
   virtual bool CreateTexture(int index);
 
   bool UploadPlanarYUVTexture(int index);
+  //! Hades: the same textures, from two views that are still apart (KODI::HALVES); false where
+  //! they cannot be made so
+  bool UploadHalves(int index, const VideoHalves& halves);
   void DeletePlanarYUVTexture(int index);
   bool CreatePlanarYUVTexture(int index);
   virtual bool SkipUploadYUV(int index) { return false; }
