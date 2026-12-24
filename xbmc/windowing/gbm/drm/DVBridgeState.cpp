@@ -278,8 +278,10 @@ bool CDVBridgeState::Capture(CDRMAtomic& drm, uint64_t ownVsif, bool lowLatency,
       saved.back().original = 0;
     }
 
-    // No "Broadcast RGB" on nvidia-drm: RGB output is full range by default, and the AVI
-    // InfoFrame says so when the sink can select the RGB range (checked from the EDID).
+    // "Broadcast RGB" is not touched on nvidia-drm: RGB output is full range by default, and the
+    // AVI InfoFrame says so when the sink can select the RGB range (checked from the EDID). (Hades:
+    // with Hades' drivers the property exists, and with the Dolby VSIF in the state the kernel keeps
+    // the head in full range whatever it says, nvidia-open-kernel-modules-9056)
     // (Hades: with Low-Latency, NVKMS says YCbCr 4:2:2 there instead, nvidia-open-kernel-modules-9030)
     // (Hades: with the HDMI 1.4b signalling, NVKMS sends AVI VIC 0 in the modes of an HDMI_VIC,
     // nvidia-open-kernel-modules-9045; nvidia-drm takes that InfoFrame only with the property, 8
