@@ -350,6 +350,70 @@ constexpr bool ConversionRepeats(bool sameRun, bool showsBase)
   return sameRun || !showsBase;
 }
 
+//! Hades: what the picture of a Dolby Vision stream that is not sent natively is reconstructed for
+enum class ConversionTarget
+{
+  NONE, //!< it is not: played as Kodi plays it
+  HDR10, //!< sent as HDR10 (ConversionEligible())
+  SDR, //!< mapped to an output that takes no HDR10 (SdrConversionEligible())
+};
+
+/*!
+ * \brief Hades: whether a Dolby Vision stream is reconstructed and mapped to SDR where the output
+ *        takes no HDR10 (an SDR display, the panel of a laptop, a TV without HDR, or HDR turned
+ *        off in the settings)
+ *
+ * Only one whose base layer is no picture by itself (BaseLayerIsNoPicture(): profile 5): played as
+ * Kodi plays it, its colours are wrong (green and purple), and the reconstruction is the only
+ * picture there is. It is then mapped to that output (BT.709, the BT.1886 EOTF, with the curve and
+ * the gamut mapping of the mapping to a display; DVBRIDGE_HDR10_TARGET_SDR). Every other stream
+ * plays as before: its base layer is the version made for displays without Dolby Vision (the
+ * HDR10 one of profiles 7 and 8.1), which Kodi takes to SDR as it takes any HDR10 picture. There is
+ * no setting for it: the base layer as Kodi shows it is no picture to choose. Not where the user
+ * chose Kodi's own output for the video (OutputChoice::KODI, which is not offered for such a
+ * stream), and never what is kept from the Dolby Vision renderer anyway: software decoding,
+ * interlaced or stereoscopic video.
+ */
+constexpr bool SdrConversionEligible(OutputChoice choice,
+                                     int profile,
+                                     int compatibility,
+                                     bool softwareProbe,
+                                     bool interlaced,
+                                     bool stereo)
+{
+  return choice != OutputChoice::KODI && !softwareProbe && !interlaced && !stereo &&
+         BaseLayerIsNoPicture(profile, compatibility);
+}
+
+/*!
+ * \brief Hades: what a stream is reconstructed for, by the output and what the stream is
+ * \param hdr10Output the output takes HDR10 (Kodi's own HDR output is on and the display takes
+ *        PQ), and the reconstruction has not failed in this video
+ * \param sdrOutput the output takes no HDR10, and the reconstruction has not failed in this video
+ * \param settings what the settings say of the conversion (ConversionSettingOf()), for HDR10 only
+ */
+constexpr ConversionTarget ConversionTargetOf(bool hdr10Output,
+                                              bool sdrOutput,
+                                              ConversionSetting settings,
+                                              OutputChoice choice,
+                                              int profile,
+                                              int compatibility,
+                                              bool enhancementLayer,
+                                              bool softwareProbe,
+                                              bool interlaced,
+                                              bool stereo)
+{
+  if (hdr10Output)
+    return ConversionEligible(ConversionSettingFor(settings, choice), profile, compatibility,
+                              enhancementLayer, softwareProbe, interlaced, stereo)
+               ? ConversionTarget::HDR10
+               : ConversionTarget::NONE;
+  return sdrOutput && SdrConversionEligible(choice, profile, compatibility, softwareProbe,
+                                            interlaced, stereo)
+             ? ConversionTarget::SDR
+             : ConversionTarget::NONE;
+}
+
 //! Where such a picture goes in the window
 struct ConversionPlace
 {
@@ -422,11 +486,14 @@ inline ConversionPlace PlaceConversion(float srcX1, float srcY1, float srcX2, fl
 }
 
 //! By the stream, the settings, and whether the display takes HDR10 at all (where it does not,
-//! the stream is decoded and played as before). The decoder then keeps the Dolby Vision
-//! metadata of the pictures and the enhancement layer also without native output, and marks
-//! the pictures (VideoPicture::doviConvert).
+//! only a stream whose base layer is no picture by itself is reconstructed, and mapped to SDR:
+//! ConversionTargetOf(); every other one is decoded and played as before). The decoder then keeps
+//! the Dolby Vision metadata of the pictures and the enhancement layer also without native
+//! output, and marks the pictures (VideoPicture::doviConvert, doviConvertSdr).
+ConversionTarget ConversionTargetOf(const CDVDStreamInfo& stream);
 bool ConversionEligible(const CDVDStreamInfo& stream);
-//! The renderer's question for a picture: it is one of such a stream, and the display takes HDR10.
+//! The renderer's question for a picture: it is one of such a stream, and the output still takes
+//! what it was decoded for (HDR10, or SDR: VideoPicture::doviConvertSdr).
 bool WantsConversion(const VideoPicture* picture);
 //! Such pictures could not be shown (the renderer says so): not tried again in this video.
 void ConversionFailed(const char* reason);

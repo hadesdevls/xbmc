@@ -395,8 +395,11 @@ bool CDVDVideoCodecFFmpeg::Open(CDVDStreamInfo &hints, CDVDCodecOptions &options
   // it, also before the output switches to that mode.
   m_dvNativeOutput = DVBRIDGE::WantsNativeOutputMode(hints);
   // ... or to be reconstructed and sent as HDR10 where native output is not to be had: its
-  // pictures keep their Dolby Vision metadata, and the stream its enhancement layer.
-  m_dvConvert = DVBRIDGE::ConversionEligible(hints);
+  // pictures keep their Dolby Vision metadata, and the stream its enhancement layer. (Hades: or
+  // mapped to SDR, on an output that takes no HDR10, where its base layer is no picture by itself)
+  const DVBRIDGE::ConversionTarget target = DVBRIDGE::ConversionTargetOf(hints);
+  m_dvConvert = target != DVBRIDGE::ConversionTarget::NONE;
+  m_dvConvertSdr = target == DVBRIDGE::ConversionTarget::SDR;
   // ... and never natively, where the user chose another output for this video: its pictures say
   // so, and keep it while the output they were decoded for is still the one in use
   m_dvNoNative = !DVBRIDGE::NativeAllowed(DVBRIDGE::GetOutputChoice());
@@ -417,6 +420,8 @@ bool CDVDVideoCodecFFmpeg::Open(CDVDStreamInfo &hints, CDVDCodecOptions &options
               hints.dovi.el_present_flag ? "yes" : "no",
               hints.dovi.bl_present_flag ? "yes" : "no",
               m_dvNativeOutput ? "decoded for native output, where an output mode can carry it"
+              : m_dvConvertSdr ? "decoded to be rebuilt and mapped to SDR (the output takes no "
+                                 "HDR10, and the base layer is no picture by itself)"
               : m_dvConvert    ? (m_dvNoNative ? "decoded for output as HDR10, as the user chose "
                                                  "for this video"
                                                : "decoded for output as HDR10")
@@ -798,6 +803,7 @@ void CDVDVideoCodecFFmpeg::Dispose()
   m_dvRpuReturns = 0;
   m_dvNativeOutput = false;
   m_dvConvert = false;
+  m_dvConvertSdr = false;
   m_dvNoNative = false;
   m_dvDisplayMetadata.reset();
   m_dvLightMetadata.reset();
@@ -1137,7 +1143,10 @@ void CDVDVideoCodecFFmpeg::CheckNativeDVPicture(VideoPicture* picture)
     if (m_dvOrdinary && ++m_dvPresentRpu == m_dvRpuBack)
     {
       CLog::Log(LOGINFO, "DV: Dolby Vision metadata is back ({} consecutive pictures); {} again",
-                m_dvRpuBack, m_dvNativeOutput ? "native output" : "reconstructed for HDR10");
+                m_dvRpuBack,
+                m_dvNativeOutput ? "native output"
+                : m_dvConvertSdr ? "reconstructed and mapped to SDR"
+                                 : "reconstructed for HDR10");
       ++m_dvRpuReturns;
       m_dvOrdinary = false;
     }
@@ -1975,6 +1984,7 @@ bool CDVDVideoCodecFFmpeg::GetPictureCommon(VideoPicture* pVideoPicture)
   pVideoPicture->doviConvert = m_dvConvert;
   pVideoPicture->doviBaseIsPicture = DVBRIDGE::BaseLayerIsKnownPicture(
       m_hints.dovi.dv_profile, m_hints.dovi.dv_bl_signal_compatibility_id);
+  pVideoPicture->doviConvertSdr = m_dvConvertSdr;
   pVideoPicture->doviNoNative = m_dvNoNative;
   pVideoPicture->doviRpuRepeated = false;
   pVideoPicture->doviRpu.Reset();

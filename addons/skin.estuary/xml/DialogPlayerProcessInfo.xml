@@ -191,7 +191,7 @@
 				<include content="HadesInfoRow">
 					<param name="name" value="$LOCALIZE[31660]"/>
 					<param name="value" value="$VAR[HadesDVLayersShortVar]"/>
-					<param name="visible" value="[String.IsEqual(Window(Home).Property(hades.dv.state),native) | String.IsEqual(Window(Home).Property(hades.dv.state),hdr10)] + !String.IsEmpty(Window(Home).Property(hades.dv.layers))"/>
+					<param name="visible" value="[String.IsEqual(Window(Home).Property(hades.dv.state),native) | String.IsEqual(Window(Home).Property(hades.dv.state),hdr10) | String.IsEqual(Window(Home).Property(hades.dv.state),sdr)] + !String.IsEmpty(Window(Home).Property(hades.dv.layers))"/>
 				</include>
 				<include content="HadesInfoRow">
 					<param name="name" value="$LOCALIZE[31835]"/>
@@ -887,7 +887,7 @@
 					<label>[COLOR button_focus]$LOCALIZE[31660]:[/COLOR] $VAR[HadesDVLayersVar]</label>
 					<font>font14</font>
 					<shadowcolor>black</shadowcolor>
-					<visible>[String.IsEqual(Window(Home).Property(hades.dv.state),native) | String.IsEqual(Window(Home).Property(hades.dv.state),hdr10)] + !String.IsEmpty(Window(Home).Property(hades.dv.layers))</visible>
+					<visible>[String.IsEqual(Window(Home).Property(hades.dv.state),native) | String.IsEqual(Window(Home).Property(hades.dv.state),hdr10) | String.IsEqual(Window(Home).Property(hades.dv.state),sdr)] + !String.IsEmpty(Window(Home).Property(hades.dv.layers))</visible>
 				</control>
 				<control type="label">
 					<width>885</width>
