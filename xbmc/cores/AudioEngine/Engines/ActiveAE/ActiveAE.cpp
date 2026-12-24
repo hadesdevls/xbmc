@@ -3793,6 +3793,8 @@ bool CActiveAE::RunStages()
           {
             if (!out)
               out = tmp;
+            else
+              tmp->Return(); // The mix already has a buffer. This pause will not reach the sink.
             continue;
           }
           // Hades: a PCM stream placed at its start waits for the output to start or for a pause
