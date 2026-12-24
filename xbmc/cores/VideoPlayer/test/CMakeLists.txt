@@ -7,4 +7,8 @@ set(SOURCES TestActiveAreaZoom.cpp
             TestVideoCodecPictureFormat.cpp
             TestVideoPlayer.cpp)
 
+if(ENABLE_DVBRIDGE)
+  list(APPEND SOURCES TestDVPlaybackPolicyAv1.cpp)
+endif()
+
 core_add_test_library(videoplayer_test)

@@ -475,7 +475,7 @@ enum class ConversionSetting
   NEVER,
   //! Hades: only a stream whose base layer is no picture by itself, which has no other picture to
   //! show (videoscreen.hadesdvashdr10 off: the setting is for the streams whose base layer is a
-  //! picture); not profile 8.1 for Dolby Vision sent as HDR10+ either
+  //! picture); not profile 8.1 (nor 10.1, AV1) for Dolby Vision sent as HDR10+ either
   NO_PICTURE_ONLY,
   //! every one, whatever its profile: the picture is mapped to the display (projectors), which
   //! only a reconstructed picture can be; or the user chose it for the video that plays
@@ -781,15 +781,18 @@ constexpr bool BaseLayerIsNoPicture(int profile, int compatibility)
 
 /*!
  * \brief Hades: whether the base layer of a Dolby Vision stream is the HDR10 version of its film:
- *        profile 7 (whose base layer compatibility is 6, the HDR10 of a Blu-ray disc) and 8.1
+ *        profile 7 (whose base layer compatibility is 6, the HDR10 of a Blu-ray disc), 8.1, and 10.1
  *
  * A picture by itself, made for displays without Dolby Vision, in PQ and BT.2020. The
  * reconstruction (the RPU and, in profile 7 with a full enhancement layer, its residual) is the
- * picture as it was graded, with the metadata of each picture.
+ * picture as it was graded, with the metadata of each picture. Profile 10 is the Dolby Vision of
+ * AV1, single-layer as 8 is, with the same base layer compatibilities (Dolby Vision bitstream
+ * profiles: 10.1 HDR10, 10.2 SDR, 10.4 HLG, 10.0 none).
  */
 constexpr bool BaseLayerIsHdr10(int profile, int compatibility)
 {
-  return (profile == 7 && compatibility == 6) || (profile == 8 && compatibility == 1);
+  return (profile == 7 && compatibility == 6) ||
+         ((profile == 8 || profile == 10) && compatibility == 1);
 }
 
 /*!
@@ -883,11 +886,11 @@ enum class DualVerdict
   DISPLAY, //!< as before: the display does not take both
   BASE_LAYER, //!< as before: its base layer is not HDR10, so there is no HDR10+ picture to send
   OTHER_CHOICE, //!< as the user chose for the video: another output, which stands
-  //! HDR10+, on a display that takes HDR10+ and not native Dolby Vision: a video of profile 8.1 that
+  //! HDR10+, on a display that takes HDR10+ and not native Dolby Vision: a video of profile 8.1 (or 10.1) that
   //! the settings would rebuild for output as HDR10 (with HDR10+ measured from the picture, "Send it as
   //! HDR10+ where the display takes it"), whose own HDR10+ metadata describe its base layer as graded
   HDR10PLUS_DISPLAY,
-  //! as before, on such a display: a video of profile 8.1 that is not rebuilt, whose base layer goes to
+  //! as before, on such a display: a video of profile 8.1 (or 10.1) that is not rebuilt, whose base layer goes to
   //! the ordinary output with its own HDR10+ metadata already
   BASE_LAYER_HDR10PLUS,
   //! as before, on such a display: Dolby Vision rebuilt as HDR10 is mapped to the display
@@ -908,11 +911,11 @@ enum class DualVerdict
  * \param mapped the settings map Dolby Vision rebuilt as HDR10 to the display
  *        (videoscreen.hadesdvhdr10map)
  *
- * HDR10+ only where its base layer is HDR10 (BaseLayerIsHdr10(): profile 7 of a Blu-ray disc, 8.1), whose
+ * HDR10+ only where its base layer is HDR10 (BaseLayerIsHdr10(): profile 7 of a Blu-ray disc, 8.1, 10.1), whose
  * HDR10+ metadata describe that picture; only where the display takes both; with the output chosen for the
  * video as the settings say (AUTOMATIC) or as HDR10+. Everything else is sent as before.
  *
- * Hades: on a display that takes HDR10+ and not native Dolby Vision, a video of profile 8.1 is sent as
+ * Hades: on a display that takes HDR10+ and not native Dolby Vision, a video of profile 8.1 or 10.1 is sent as
  * the HDR10+ it also is where the settings would rebuild it ("Send it as HDR10+ where the display takes
  * it": HDR10+ measured from the rebuilt picture): its own HDR10+ metadata, made for its HDR10 base layer,
  * describe it as it was graded. Where it is not rebuilt (the default), its base layer goes out with them
@@ -936,7 +939,7 @@ constexpr DualVerdict DualVerdictOf(int setting,
     return DualVerdict::OTHER_CHOICE;
   if (!nativeDV)
   {
-    if (!hdr10Plus || profile != 8 || choice == OutputChoice::DOLBY_VISION)
+    if (!hdr10Plus || (profile != 8 && profile != 10) || choice == OutputChoice::DOLBY_VISION)
       return DualVerdict::DISPLAY;
     if (mapped)
       return DualVerdict::MAPPED;
@@ -1115,8 +1118,8 @@ constexpr bool ConversionEligible(ConversionSetting setting,
  *        takes
  *
  * hdr10Plus: the setting is on and the display takes HDR10+ (CWinSystemGbmGLESContext::
- * DVPlusPossible()). Then a stream of profile 8.1 (its base layer the HDR10 version of its film,
- * BaseLayerIsHdr10(), and no enhancement layer) is reconstructed too, so that the HDR10+ metadata
+ * DVPlusPossible()). Then a stream of profile 8.1 or 10.1 (its base layer the HDR10 version of its
+ * film, BaseLayerIsHdr10(), and no enhancement layer) is reconstructed too, so that the HDR10+ metadata
  * measured from the picture go out with it (and its scenes are those of its RPU); before, it
  * played its base layer as HDR10. A stream of profile 7 follows the setting of the enhancement
  * layer as before (ALSO_ENHANCEMENT); nothing while the conversion is off (NEVER), and never what
@@ -1133,7 +1136,8 @@ constexpr bool ConversionEligibleForHDR10Plus(bool hdr10Plus,
 {
   return hdr10Plus && setting != ConversionSetting::NEVER &&
          setting != ConversionSetting::NO_PICTURE_ONLY && !softwareProbe && !interlaced &&
-         !stereo && profile == 8 && BaseLayerIsHdr10(profile, compatibility) && !enhancementLayer;
+         !stereo && (profile == 8 || profile == 10) && BaseLayerIsHdr10(profile, compatibility) &&
+         !enhancementLayer;
 }
 
 //! Hades: what goes out with a picture of a Dolby Vision stream rebuilt for output as HDR10, and
@@ -1554,7 +1558,7 @@ enum class ConversionTarget
  * Kodi plays it, its colours are wrong (green and purple), and the reconstruction is the only
  * picture there is. And, where the tone mapping method of the video is that of a reference
  * display (IsReferenceToneMapMethod()), one whose base layer is the HDR10 version of the film
- * (BaseLayerIsHdr10(): profile 7, with a full or a minimal enhancement layer, and 8.1): that
+ * (BaseLayerIsHdr10(): profile 7, with a full or a minimal enhancement layer, 8.1 and 10.1): that
  * method maps the base layer with the static metadata of the stream, which is another grade than
  * the reconstruction and its metadata of each picture. Mapped the same way, the reconstruction is
  * the closer to the picture as it was graded (measured with the software bridge on the pictures

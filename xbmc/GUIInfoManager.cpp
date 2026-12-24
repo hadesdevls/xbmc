@@ -8098,7 +8098,7 @@ constexpr std::array<InfoMap, 3> container_str = {{
 ///                  _string_,
 ///     @return Hades: the Dolby Vision profile of the item's video with the names of p3i's
 ///     CoreELEC: profile, compatibility of its base layer and, for profile 7, its enhancement
-///     layer ("5.0"\, "7.6 FEL"\, "7.6 MEL"\, "7.6 EL" where it is not known\, "8.1"\, "8.4"),
+///     layer ("5.0"\, "7.6 FEL"\, "7.6 MEL"\, "7.6 EL" where it is not known\, "8.1"\, "8.4"\, "10.1"),
 ///     from the HDR detail that the library keeps. Empty for a video that is not Dolby Vision.
 ///     <p>
 ///   }
