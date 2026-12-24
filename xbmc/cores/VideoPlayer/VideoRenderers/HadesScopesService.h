@@ -94,6 +94,7 @@ struct Shown
   Image chart;
   Image history;
   Image marks;
+  bool clippingPending = false; //!< Keep the plots but withhold both percentages and the mask.
   bool anyMarks = false;
   //! the picture on the screen (pixels of the output, the first row the top)
   float videoX1 = 0.0f, videoY1 = 0.0f, videoX2 = 0.0f, videoY2 = 0.0f;

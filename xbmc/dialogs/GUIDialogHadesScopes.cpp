@@ -457,7 +457,7 @@ void CGUIDialogHadesScopes::Words(const Shown& shown)
         numbers += "[CR]" + Text(60769);
       if (shown.output.transfer == Transfer::PQ && shown.limitNits > 0.0)
         numbers += "[CR]" + StringUtils::Format(Text(60765), Nits(shown.limitNits));
-      if (shown.outStats.valid)
+      if (shown.outStats.valid && !shown.clippingPending)
         numbers += "[CR]" + StringUtils::Format(Text(60766),
                                                 StringUtils::Format("{:.1f}", shown.outStats.highPercent),
                                                 StringUtils::Format("{:.1f}", shown.outStats.lowPercent));

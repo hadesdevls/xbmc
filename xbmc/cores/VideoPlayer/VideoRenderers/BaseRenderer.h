@@ -173,6 +173,8 @@ public:
   //! Hades: ... and the bars are measured: for subtitles in the black bars, or for the lens memory
   //! of a projector (network/ProjectorFeed.h), or while the video analyzer is open
   bool BarsMeasured() const { return m_barsMeasured; }
+  //! True while the first active picture bounds are being checked for clipping.
+  virtual bool CheckingBars(float, float) const { return false; }
   const KODI::SUBTITLES::BARS::Bar& SubtitleBars() const { return m_subtitleBars.Now(); }
   //! Hades: ... and the bar above the picture (its rows at the top), for subtitles inside the picture
   const KODI::SUBTITLES::BARS::Bar& SubtitleBarsTop() const { return m_subtitleBarsTop.Now(); }

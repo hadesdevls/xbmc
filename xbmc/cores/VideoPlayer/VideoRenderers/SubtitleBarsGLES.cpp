@@ -144,6 +144,7 @@ void CBarsMeasureGLES::Release()
   m_pbo = m_target = m_fbo = m_vao = m_program = 0;
   m_pboBytes = m_targetRows = 0;
   m_last = {};
+  m_check = {};
 }
 
 void CBarsMeasureGLES::Fail(const char* what)
@@ -284,6 +285,7 @@ bool CBarsMeasureGLES::Tick(GLuint texture,
       // (Hades: and the bar at the top, from the same samples: subtitles inside the picture)
       if (top)
         *top = Analyse(static_cast<const uint8_t*>(data), m_rows, 2, m_height, m_black, true);
+      m_check.Read(top, out);
       read = true;
       glUnmapBuffer(GL_PIXEL_PACK_BUFFER);
     }

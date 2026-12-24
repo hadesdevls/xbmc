@@ -65,6 +65,7 @@ int64_t NowUs()
 struct Context
 {
   uint64_t serial = 0;
+  bool clippingPending = false;
   double seconds = -1.0;
   Signal output;
   Signal input;
@@ -290,7 +291,8 @@ private:
     s.history.Reset(HISTORY_WIDTH, HISTORY_HEIGHT);
     DrawHistory(s.history, m_history, c.output.Hdr() || (p.hasInput && c.input.Hdr()),
                 c.output.sdrWhite, c.output.sdrGamma);
-    s.anyMarks = DrawClipMarks(s.marks, p.outputCounts.data(), p.output);
+    s.clippingPending = c.clippingPending;
+    s.anyMarks = !s.clippingPending && DrawClipMarks(s.marks, p.outputCounts.data(), p.output);
     s.videoX1 = c.x1;
     s.videoY1 = c.y1;
     s.videoX2 = c.x2;
@@ -693,6 +695,8 @@ void TapOutput(CBaseRenderer& renderer, uint64_t serial, uint64_t boundary, doub
   if (renderer.BarsMeasured() && renderer.GetOrientation() == 0 &&
       gfx.GetStereoView() == RenderStereoView::OFF)
   {
+    // Keep this decision with the sampled frame, including when it returns after confirmation.
+    c.clippingPending = renderer.CheckingBars(c.y1, c.y2);
     ClipPicture(params, c.y1, c.y2, {source.x1, source.y1, source.x2, source.y2},
                 {dest.x1, dest.y1, dest.x2, dest.y2}, renderer.SubtitleBarsTop(), renderer.SubtitleBars());
   }

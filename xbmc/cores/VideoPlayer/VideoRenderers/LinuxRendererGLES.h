@@ -102,6 +102,12 @@ public:
   bool IsGuiLayer() override;
   bool UnderGuiComposite() override;
   bool VideoBypassesFramebuffer() override { return false; }
+  bool CheckingBars(float first, float end) const override
+  {
+    return m_barsMeasure.Checking(SubtitleBarsTop(), SubtitleBars(),
+                                  {0, m_sourceRect.y1, 0, m_sourceRect.y2},
+                                  {0, m_destRect.y1, 0, m_destRect.y2}, {0, first, 0, end});
+  }
   void ReleaseBuffer(int idx) override;
   void RenderUpdate(int index, int index2, bool clear, unsigned int flags, unsigned int alpha) override;
   void Update() override;

@@ -657,4 +657,38 @@ inline std::vector<float> ClearAbove(const std::vector<Span>& above,
   return offsets;
 }
 
+//! Candidate edges are only a reason to postpone clipping. Never use them to
+//! crop a picture or place subtitles. A zoom can already exclude either edge.
+struct EdgeCheck
+{
+  int height = 0;
+  int top = 0;
+  int bottom = 0;
+
+  void Read(const Measure* upper, const Measure& lower)
+  {
+    const auto candidate = [](const Measure& m)
+    {
+      return m.edge && m.black >= MIN_BAR_SHARE * m.height && m.black < m.height ? m.black : 0;
+    };
+    height = lower.height;
+    top = upper && upper->height == height ? candidate(*upper) : 0;
+    bottom = candidate(lower);
+  }
+
+  bool Pending(const Bar& upper,
+               const Bar& lower,
+               const Rect& source,
+               const Rect& dest,
+               const Rect& visible) const
+  {
+    if (!height)
+      return !upper.rows && !lower.rows;
+    return (top && !upper.rows &&
+            PictureTop(source, dest, visible, {height, top}) > visible.y1) ||
+           (bottom && !lower.rows &&
+            PictureBottom(source, dest, visible, {height, bottom}) < visible.y2);
+  }
+};
+
 } // namespace KODI::SUBTITLES::BARS

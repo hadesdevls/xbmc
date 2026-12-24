@@ -46,6 +46,17 @@ public:
   //! the GL objects freed (with the context of the renderer current)
   void Release();
 
+  //! A stopped or unavailable detector cannot keep the clipping readout hidden.
+  bool Checking(const Bar& top,
+                const Bar& bottom,
+                const Rect& source,
+                const Rect& dest,
+                const Rect& visible) const
+  {
+    return m_program && !m_failed && m_check.Pending(top, bottom, source, dest, visible) &&
+           std::chrono::steady_clock::now() - m_last < 2 * PERIOD;
+  }
+
   /*!
    * \brief The picture about to be drawn: its luma plane (texture, the size of the texture in texels,
    *        the size of the picture), scale (the texture's value times scale is the luma from 0 to 1 of
@@ -67,6 +78,7 @@ private:
   void Fail(const char* what);
   bool Start(GLuint texture, int width, int height, float scale);
 
+  EdgeCheck m_check;
   bool m_failed = false;
   GLuint m_program = 0;
   GLint m_locLuma = -1, m_locSize = -1, m_locScale = -1;
