@@ -133,6 +133,8 @@
 		<value condition="String.IsEqual(Window(Home).Property(hades.dv.transport),bt2020)">$ADDON[skin.estuary 32003]</value>
 	</variable>
 	<variable name="HadesInfoDVStepVar">
+		<value condition="String.IsEqual(Window(Home).Property(hades.dv.step),0) + !String.IsEmpty(Window(Home).Property(hades.dv.guiround))">$ADDON[skin.estuary 31865] · $ADDON[skin.estuary 31873]</value>
+		<value condition="!String.IsEmpty(Window(Home).Property(hades.dv.step)) + !String.IsEmpty(Window(Home).Property(hades.dv.guiround))">$ADDON[skin.estuary 31866] $INFO[Window(Home).Property(hades.dv.step)] · $ADDON[skin.estuary 31873]</value>
 		<value condition="String.IsEqual(Window(Home).Property(hades.dv.step),0)">$ADDON[skin.estuary 31865]</value>
 		<value condition="!String.IsEmpty(Window(Home).Property(hades.dv.step))">$ADDON[skin.estuary 31866] $INFO[Window(Home).Property(hades.dv.step)]</value>
 	</variable>

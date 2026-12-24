@@ -2127,6 +2127,12 @@ msgctxt "#31872"
 msgid "not used for Dolby Vision"
 msgstr ""
 
+#: /xml/Variables.xml
+#. Fidelity step-down row of the Dolby Vision page, after the level: where the frames with GUI elements of a profile 5 picture cannot keep up otherwise, the pixels that the GUI draws over it are converted back with a simplified rounding (at most 1 code apart, in values close to a half)
+msgctxt "#31873"
+msgid "simplified rounding under the GUI"
+msgstr ""
+
 #: addons/skin.estuary/xml/Variables.xml
 #. Reason on the Dolby Vision page of the player information: the TV is on a DisplayPort output (an LSPCON on the board, or a DisplayPort or USB-C adapter), not a native HDMI one
 msgctxt "#31890"
