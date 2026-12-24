@@ -59,6 +59,8 @@ public:
   void SetSelected(const std::string &strSelectedLabel);
   void SetSelected(const std::vector<int>& selectedIndexes);
   void SetSelected(const std::vector<std::string> &selectedLabels);
+  /*! \brief Hades: the row that the list opens on where none is selected, with no mark of a choice on it */
+  void SetFocusedRow(int row) { m_focusedRow = row; }
   void SetUseDetails(bool useDetails);
   void SetMultiSelection(bool multiSelection);
   void SetButtonFocus(bool buttonFocus);
@@ -91,4 +93,5 @@ private:
   std::string m_countdown;
 
   std::vector<int> m_selectedItems;
+  int m_focusedRow{0};
 };

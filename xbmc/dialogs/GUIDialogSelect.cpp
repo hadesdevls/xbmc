@@ -18,6 +18,7 @@
 #include "utils/StringUtils.h"
 #include "utils/Variant.h"
 
+#include <algorithm>
 #include <memory>
 #include <utility>
 
@@ -230,6 +231,7 @@ void CGUIDialogSelect::Reset()
   m_selectedItem = nullptr;
   m_vecList->Clear();
   m_selectedItems.clear();
+  m_focusedRow = 0;
   m_countdown.clear();
 }
 
@@ -450,8 +452,10 @@ void CGUIDialogSelect::OnInitWindow()
       SET_CONTROL_FOCUS(CONTROL_CANCEL_BUTTON, 0);
   }
 
-  // if nothing is selected, select first item
-  m_viewControl.SetSelectedItem(std::max(GetSelectedItem(), 0));
+  // if nothing is selected, select first item (Hades: or the row asked for)
+  const int selected = GetSelectedItem();
+  m_viewControl.SetSelectedItem(selected >= 0 ? selected
+                                              : std::clamp(m_focusedRow, 0, std::max(m_vecList->Size() - 1, 0)));
 }
 
 void CGUIDialogSelect::OnDeinitWindow(int nextWindowID)

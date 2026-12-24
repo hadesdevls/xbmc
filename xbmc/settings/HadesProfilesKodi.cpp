@@ -712,8 +712,12 @@ struct Editor
   }
 };
 
-//! A choice in Kodi's list dialog; -1 where none was made (the dialog closed otherwise too)
-int Choose(const std::string& heading, const std::vector<std::string>& items, int selected = -1)
+//! A choice in Kodi's list dialog; -1 where none was made (the dialog closed otherwise too). It opens on the value
+//! there is now (selected), or on a row without marking it (focused)
+int Choose(const std::string& heading,
+           const std::vector<std::string>& items,
+           int selected = -1,
+           int focused = 0)
 {
   auto* gui = CServiceBroker::GetGUI();
   auto* dialog =
@@ -726,6 +730,7 @@ int Choose(const std::string& heading, const std::vector<std::string>& items, in
     dialog->Add(item);
   if (selected >= 0)
     dialog->SetSelected(selected);
+  dialog->SetFocusedRow(focused);
   const auto directory = EditingDirectory();
   if (!directory)
     return -1;
@@ -1020,9 +1025,11 @@ bool AddSetting(const CSettings& settings, Profile& p)
   return true;
 }
 
-void EditProfile(const Editor& editor, std::vector<Profile>& profiles, size_t index)
+//! \return where the profile is now, for the list to open on it
+size_t EditProfile(const Editor& editor, std::vector<Profile>& profiles, size_t index)
 {
   CSettings& settings = *editor.settings;
+  int row = 0; // the one just used: the next change is most often beside it
   while (editor.Current() && index < profiles.size())
   {
     Profile& p = profiles[index];
@@ -1046,9 +1053,10 @@ void EditProfile(const Editor& editor, std::vector<Profile>& profiles, size_t in
       items.push_back(Text(60582));
     const int removeAt = static_cast<int>(items.size());
     items.push_back(Text(60583));
-    const int chosen = Choose(p.name, items);
+    const int chosen = Choose(p.name, items, -1, row);
     if (chosen < 0)
-      return;
+      return index;
+    row = chosen;
     Profile next = p;
     bool changed = false;
     if (chosen == 0)
@@ -1114,7 +1122,9 @@ void EditProfile(const Editor& editor, std::vector<Profile>& profiles, size_t in
       if (Save(editor, moved))
       {
         profiles = std::move(moved);
-        --index;
+        // (at the top there is nothing more to move: "Remove" is in that place then)
+        if (--index == 0)
+          row = 0;
       }
       continue;
     }
@@ -1128,7 +1138,7 @@ void EditProfile(const Editor& editor, std::vector<Profile>& profiles, size_t in
       fewer.erase(fewer.begin() + static_cast<std::ptrdiff_t>(index));
       if (Save(editor, fewer))
         profiles = std::move(fewer);
-      return;
+      return index;
     }
     if (changed)
     {
@@ -1138,6 +1148,7 @@ void EditProfile(const Editor& editor, std::vector<Profile>& profiles, size_t in
         profiles = std::move(saved);
     }
   }
+  return index;
 }
 
 //! A new profile: its videos, peak, display and first setting, then its name
@@ -1454,6 +1465,7 @@ void Edit()
   std::vector<Profile> profiles = Saved(*editor.settings, &why);
   if (!why.empty())
     Tell(Text(60660));
+  size_t row = 0;
   while (editor.Current())
   {
     std::vector<std::string> items;
@@ -1470,12 +1482,13 @@ void Edit()
     const size_t copyAt = items.size();
     if (!peaks.empty())
       items.push_back(FileText(60805));
-    const int chosen = Choose(Text(60570), items);
+    const int chosen = Choose(Text(60570), items, -1, static_cast<int>(row));
     if (chosen < 0 || static_cast<size_t>(chosen) >= items.size() || !editor.Current())
       return;
     const size_t at = static_cast<size_t>(chosen);
+    row = at;
     if (at < profiles.size())
-      EditProfile(editor, profiles, at);
+      row = EditProfile(editor, profiles, at);
     else if (at == profiles.size())
       AddProfile(editor, profiles);
     else if (at == profiles.size() + 1)
