@@ -270,6 +270,10 @@ struct dvbridge_renderer {
     /* Hades: the luma of the composer of CCM 001 is drawn in a pass of its own, not in the shader that reads it:
      * a render with it there failed on this GPU, and one without it drew (render_image()) */
     bool luma_apart;
+    /* Hades: the luma of the last picture of the source transport is made by the pass that packs it (own_luma()):
+     * from the composer's codes (own_codes), or, scaled, from its columns */
+    enum { LUMA_DRAWN, LUMA_CODES, LUMA_ROWS } own_luma;
+    struct dvbridge_source_codes own_codes;
     struct dvbridge_source_packer *source_packer;
     struct dvbridge_source_params source_params;
     /* Hades: the IPT tunnel (dvbridge_render_use_ipt()): asked for, the last picture went out so, and
@@ -1687,10 +1691,16 @@ static bool source_pack(struct dvbridge_renderer *r, unsigned layer, unsigned fr
         }
         dvbridge_source_brighter(r->source_packer, bright);
     }
-    const bool packed = luma && dvbridge_source_pack(r->source_packer, transport_params(r), luma,
-                                                     r->pack_w, r->pack_h, r->geometry.x,
-                                                     r->geometry.y, layer, margins, framebuffer,
-                                                     packets, count, flip);
+    /* Hades: (or made by that pass: render_source()) */
+    const bool packed =
+        luma && (r->own_luma ? !layer && dvbridge_source_pack_own(
+                                             r->source_packer, transport_params(r),
+                                             r->own_luma == LUMA_CODES ? &r->own_codes : NULL, r->pack_w, r->pack_h,
+                                             r->geometry.x, r->geometry.y, margins, framebuffer, packets, count, flip)
+                             : dvbridge_source_pack(r->source_packer, transport_params(r), luma,
+                                                    r->pack_w, r->pack_h, r->geometry.x,
+                                                    r->geometry.y, layer, margins, framebuffer,
+                                                    packets, count, flip));
     timer_end(r, TIMER_PACK_SOURCE);
     /* Hades: the pixels drawn over a profile 5 picture converted by the transport itself */
     if (packed && dvbridge_source_pairs_missed(r->source_packer))
@@ -1990,6 +2000,52 @@ static bool source_upscale(struct dvbridge_renderer *r, pl_tex luma, const struc
     return drawn->texture && dvbridge_source_drawn_luma_fits(drawn, g->width, g->height);
 }
 
+/* Hades: how the luma of a picture packed directly is made (the direct way draws nothing over it, and nothing reads
+ * it after): by the pass that packs it, from the composer's codes, or for a picture that is scaled from its columns
+ * (dvbridge_source_pack_own()); drawn in a pass of its own where that pass cannot make it (planes that are not one
+ * component of 16 bits; an enhancement layer that is not half the size; the IPT tunnel, whose pass 9 reads it), for
+ * the reference of a check of the bytes (all_rows), which compares the two, and where nothing is drawn for it anyway
+ * (the decoder's planes taken as the composer's). */
+static int own_luma(const struct dvbridge_renderer *r, const struct pl_frame *source, struct dvbridge_geometry g)
+{
+    if (r->all_rows || r->ipt || r->identity_taken || !dvbridge_source_can_own_luma(r->source_packer))
+        return LUMA_DRAWN;
+    if (scaled(g))
+        return LUMA_ROWS;
+#ifdef PL_DOVI_CCM_LUMA_READ
+    const pl_tex y = source->planes[0].texture;
+    const struct pl_frame *el = r->residual_drawn ? source->enhancement_layer : NULL;
+    const pl_tex e = el ? el->planes[0].texture : NULL;
+    if (y->params.format->num_components != 1 || source->planes[0].component_mapping[0] != PL_CHANNEL_Y ||
+        (el && 2 * e->params.w != y->params.w))
+        return LUMA_DRAWN;
+    return LUMA_CODES;
+#else
+    (void)source;
+    return LUMA_DRAWN;
+#endif
+}
+
+#ifdef PL_DOVI_CCM_LUMA_READ
+/* ... from what libplacebo's composer says it makes it from; false where it drew it */
+static bool own_codes_of(struct dvbridge_renderer *r, const struct pl_dovi_ccm_luma *from)
+{
+    if (!from->base || from->base_comp || from->depth != 12 || from->layer_read == PL_DOVI_CCM_LAYER_SAME)
+        return false;
+    r->own_codes = (struct dvbridge_source_codes){
+        .base = pl_opengl_unwrap(r->gpu, from->base, NULL, NULL, NULL),
+        .table = pl_opengl_unwrap(r->gpu, from->table, NULL, NULL, NULL),
+        .layer = from->layer ? pl_opengl_unwrap(r->gpu, from->layer, NULL, NULL, NULL) : 0,
+        .base_scale = from->base_scale,
+        .base_max = from->base_max,
+        .table_last = from->table_last,
+        .layer_last = from->layer_last,
+        .layer_linear = from->layer_read == PL_DOVI_CCM_LAYER_COLUMNS_LINEAR,
+    };
+    return r->own_codes.base && r->own_codes.table && (!from->layer || r->own_codes.layer);
+}
+#endif
+
 /* Hades: the source transport (dvbridge_source.h). libplacebo composes the planes into ours and
  * draws nothing else (pl_render_params.dovi_ccm_only: no scaling of the chroma to 4:4:4, no
  * decoding, nothing written to the target), with the filters of the step-down level (step_down():
@@ -2059,6 +2115,14 @@ static bool render_source(struct dvbridge_renderer *r, const struct pl_frame *so
     if (key)
         memcpy(key->margins, margins, sizeof(key->margins));
     const bool reuse = reuse_same(r, left, REUSE_SOURCE, key, metadata, bytes);
+    /* Hades: the direct way packs a picture that nothing else reads: its luma is made by that pass, not drawn for it
+     * in a pass over the whole picture (own_luma()) */
+    r->own_luma = target && !reuse ? own_luma(r, source, geometry) : LUMA_DRAWN;
+#ifdef PL_DOVI_CCM_LUMA_READ
+    struct pl_dovi_ccm_luma from = {0};
+    if (r->own_luma == LUMA_CODES)
+        params.dovi_ccm_luma = &from;
+#endif
     bool ok;
     if (reuse) {
         *composed = true;
@@ -2088,6 +2152,11 @@ static bool render_source(struct dvbridge_renderer *r, const struct pl_frame *so
     r->pack_luma = 0;
     r->pack_w = geometry.source_width;
     r->pack_h = geometry.source_height;
+#ifdef PL_DOVI_CCM_LUMA_READ
+    /* Hades: (the composer drew the luma itself where that is not a look-up of codes: a base layer in BT.1886) */
+    if (r->own_luma == LUMA_CODES && !(ok && own_codes_of(r, &from)))
+        r->own_luma = LUMA_DRAWN;
+#endif
     if (composed_luma && chroma && !reuse)
         timer_begin(r, TIMER_ROWS);
     /* Hades: a picture that is scaled is scaled here, in the composer's representation: its luma
@@ -2114,6 +2183,7 @@ static bool render_source(struct dvbridge_renderer *r, const struct pl_frame *so
             ran = false;
             dvbridge_gl_drain_errors();
         }
+        dvbridge_source_leave_luma(r->source_packer, r->own_luma == LUMA_ROWS);
         ok = dvbridge_source_scale_from(r->source_packer, &r->source_params, composed_luma, chroma,
                                         geometry.source_width, geometry.source_height, v,
                                         geometry.width, geometry.height, geometry.x, geometry.y,
@@ -2122,6 +2192,7 @@ static bool render_source(struct dvbridge_renderer *r, const struct pl_frame *so
             r->upscale_failed = true;
             ran = false;
             dvbridge_gl_drain_errors();
+            dvbridge_source_leave_luma(r->source_packer, r->own_luma == LUMA_ROWS);
             ok = dvbridge_source_scale(r->source_packer, &r->source_params, composed_luma, chroma,
                                        geometry.source_width, geometry.source_height, v,
                                        geometry.width, geometry.height, geometry.x, geometry.y,
@@ -2352,8 +2423,18 @@ static bool render(struct dvbridge_renderer *r, const struct pl_frame *source,
     if (!r->low_latency && source_possible(r, source, metadata, bytes, geometry) &&
         !gui_converts(r, packed) && source_planes(r, source)) {
         bool composed = false;
-        if (render_source(r, source, metadata, bytes, pts, geometry, mapped, packed, flip, early,
-                          &composed, key, left)) {
+        bool drawn = render_source(r, source, metadata, bytes, pts, geometry, mapped, packed, flip, early,
+                                   &composed, key, left);
+        /* Hades: the pass that makes its own luma failed on this GPU: again with the luma drawn, as every frame from
+         * now on */
+        if (!drawn && r->own_luma != LUMA_DRAWN && !dvbridge_source_can_own_luma(r->source_packer)) {
+            dvbridge_candidate_destroy(r->pending);
+            r->pending = NULL;
+            dvbridge_gl_drain_errors();
+            drawn = render_source(r, source, metadata, bytes, pts, geometry, mapped, packed, flip, early, &composed,
+                                  key, left);
+        }
+        if (drawn) {
             r->source = true;
             r->ready = true;
             reuse_leave(r, REUSE_SOURCE, key, metadata, bytes);
@@ -5415,7 +5496,7 @@ bool dvbridge_render_source(const struct dvbridge_renderer *r, const char **why)
 
 bool dvbridge_render_source_planes(const struct dvbridge_renderer *r, unsigned textures[2])
 {
-    if (!r || !r->ready || !r->source || !textures)
+    if (!r || !r->ready || !r->source || !textures || r->own_luma == LUMA_CODES)
         return false;
     for (int i = 0; i < 2; ++i)
         textures[i] = pl_opengl_unwrap(r->gpu, r->planes[i], NULL, NULL, NULL);

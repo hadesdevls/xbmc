@@ -289,6 +289,30 @@ bool dvbridge_source_pack(struct dvbridge_source_packer *packer,
                           int height, int x, int y, unsigned layer, const unsigned margins[4],
                           unsigned framebuffer, const uint32_t packets[512], unsigned count,
                           bool flip_y);
+/* Hades: dvbridge_source_pack() of a picture with nothing drawn over it (layer 0) that makes its luma as it packs
+ * it, in place of reading a texture that a pass over the whole picture wrote for it (that pass, and its texture, are
+ * then not made). codes: the composer's luma from what libplacebo's composer makes it from
+ * (pl_render_params.dovi_ccm_luma, libplacebo-9989: base, the plane of the base layer; table, its mapping in row 0
+ * and the residual in row 3; layer, 0 or the luma of the enhancement layer at the rows of the base layer, between
+ * whose columns it is filtered), with the arithmetic of the composer (clause 5.4 and annex B.3 of ETSI GS CCM 001, in
+ * integers): the same codes. NULL: the luma of the last dvbridge_source_scale_from() that left it (its rows by their
+ * weights, as the pass it does not draw makes them). can: its programs were made and no pack so failed on this GPU;
+ * false: not packed (the caller has the luma drawn). */
+#define DVBRIDGE_SOURCE_OWN_LUMA 1
+struct dvbridge_source_codes {
+    unsigned base, table, layer; /* GL textures */
+    float base_scale;
+    int base_max, table_last, layer_last;
+    bool layer_linear; /* from the two nearest columns (PL_DOVI_CCM_LAYER_COLUMNS_LINEAR) */
+};
+bool dvbridge_source_can_own_luma(const struct dvbridge_source_packer *packer);
+bool dvbridge_source_pack_own(struct dvbridge_source_packer *packer, const struct dvbridge_source_params *params,
+                              const struct dvbridge_source_codes *codes, int width, int height, int x, int y,
+                              const unsigned margins[4], unsigned framebuffer, const uint32_t packets[512],
+                              unsigned count, bool flip_y);
+/* Whether the next dvbridge_source_scale() or dvbridge_source_scale_from() leaves the rows of its luma to
+ * dvbridge_source_pack_own() (its *scaled_luma is then no luma for the other calls, only not 0); for that one only */
+void dvbridge_source_leave_luma(struct dvbridge_source_packer *packer, bool leave);
 /* Hades: the black lifted by dvbridge_source_pack() from the next call on (0 to DVBRIDGE_BLACK_LIFT_MAX;
  * 0, the default: the codes of the composer), at the code of black of the picture's representation
  * (black[0] of its parameters): dvbridge_black_lift_code() of dvbridge_gl_pack.h, on the luma of every

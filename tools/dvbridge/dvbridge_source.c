@@ -588,10 +588,9 @@ static const char SCALE_CHROMA_ROWS[] =
     "    color = uvec4(c0, c1);\n"
     "}\n";
 
-/* What passes 3 and 4 share, the same code in both: the codes of the transport at a pixel and the
- * chain of the DM header from them to PQ BT.2020 RGB. Pass 4 recomputes the picture of pass 3 where
- * something was drawn over it, so they must compute it alike. */
-#define COMMON                                                                                    \
+/* Hades: where a pixel is, for passes 3 and 4 in all their forms, and the chroma of its pair (without quad
+ * operations) */
+#define PLACE                                                                                     \
     "precision highp float;\n"                                                                    \
     "precision highp int;\n"                                                                      \
     "uniform highp sampler2D luma_plane;\n"                                                       \
@@ -599,18 +598,34 @@ static const char SCALE_CHROMA_ROWS[] =
     "uniform ivec4 picture_rect;\n" /* x, y, width, height on the raster */                       \
     "uniform ivec4 active_rect;\n"  /* x0, y0, x1, y1 of the active picture */                    \
     "uniform ivec3 black;\n"                                                                      \
+    "bool inside(int x, int y)\n"                                                                 \
+    "{\n"                                                                                         \
+    "    return x >= picture_rect.x && x < picture_rect.x + picture_rect.z &&\n"                  \
+    "           y >= picture_rect.y && y < picture_rect.y + picture_rect.w &&\n"                  \
+    "           x >= active_rect.x && x < active_rect.z && y >= active_rect.y && y < active_rect.w;\n" \
+    "}\n"
+#define PAIR_CHROMA                                                                               \
+    /* the chroma of the pair whose even pixel is ex */                                           \
+    "uvec2 pair_chroma(int ex, int y)\n"                                                          \
+    "{\n"                                                                                         \
+    "    if (!inside(ex, y))\n"                                                                   \
+    "        return uvec2(black.yz);\n"                                                           \
+    "    int r = y - picture_rect.y;\n"                                                           \
+    "    uvec4 t = texelFetch(chroma_rows, ivec2((ex - picture_rect.x) >> 1, r >> 1), 0);\n"      \
+    "    return (r & 1) != 0 ? t.ba : t.rg;\n"                                                    \
+    "}\n"
+
+/* What passes 3 and 4 share, the same code in both: the codes of the transport at a pixel and the
+ * chain of the DM header from them to PQ BT.2020 RGB. Pass 4 recomputes the picture of pass 3 where
+ * something was drawn over it, so they must compute it alike. */
+#define COMMON                                                                                    \
+    PLACE                                                                                         \
     "uniform float code_scale;\n" /* 2^bits */                                                    \
     "uniform mat3 ycc_forward, lms_forward;\n"                                                    \
     "uniform vec3 ycc_offset;\n"                                                                  \
     "uniform int affine;\n"                                                                       \
     "const float m1 = 2610.0 / 16384.0, m2 = 2523.0 / 4096.0 * 128.0;\n"                          \
     "const float c1 = 3424.0 / 4096.0, c2 = 2413.0 / 4096.0 * 32.0, c3 = 2392.0 / 4096.0 * 32.0;\n" \
-    "bool inside(int x, int y)\n"                                                                 \
-    "{\n"                                                                                         \
-    "    return x >= picture_rect.x && x < picture_rect.x + picture_rect.z &&\n"                  \
-    "           y >= picture_rect.y && y < picture_rect.y + picture_rect.w &&\n"                  \
-    "           x >= active_rect.x && x < active_rect.z && y >= active_rect.y && y < active_rect.w;\n" \
-    "}\n"                                                                                         \
     /* (Hades: in the programs with quad operations (DVBRIDGE_SOURCE_QUAD) the reads below are made    \
      * without a branch, the value outside the picture chosen after the fetch (of a clamped texel): no   \
      * invocation of a quad takes another way than the others before the quad's values are swapped     \
@@ -645,15 +660,7 @@ static const char SCALE_CHROMA_ROWS[] =
     "    return inside(p.x, p.y) ? uint(floor(texelFetch(luma_plane, p - picture_rect.xy, 0).r *\n" \
     "                                         code_scale + 0.5)) : uint(black.x);\n"             \
     "}\n"                                                                                         \
-    /* the chroma of the pair whose even pixel is ex */                                           \
-    "uvec2 pair_chroma(int ex, int y)\n"                                                          \
-    "{\n"                                                                                         \
-    "    if (!inside(ex, y))\n"                                                                   \
-    "        return uvec2(black.yz);\n"                                                           \
-    "    int r = y - picture_rect.y;\n"                                                           \
-    "    uvec4 t = texelFetch(chroma_rows, ivec2((ex - picture_rect.x) >> 1, r >> 1), 0);\n"      \
-    "    return (r & 1) != 0 ? t.ba : t.rg;\n"                                                    \
-    "}\n"                                                                                         \
+    PAIR_CHROMA                                                                                   \
     /* the codes of a pixel: its luma, the chroma of its pair, at an odd pixel halfway to the next \
      * pair's (the chroma of 4:2:2 is on the even pixels) */                                      \
     "vec3 codes_at(ivec2 p)\n"                                                                    \
@@ -1063,6 +1070,85 @@ static const char PACK[] =
     "    }\n"
     PAIR_CODES("texelFetch(drawn, ivec2(ex, p.y), 0)")
     CCM_END;
+
+/* Hades: 4 of a picture with nothing drawn over it that makes its own luma (dvbridge_source_pack_own()): LUMA
+ * defines own_luma(q), the 12-bit code of the picture's luma at its sample q, from luma_plane and what it declares.
+ * The luma was written by a pass over the whole picture, and read once a pixel by pass 4 alone. */
+#define PACK_OWN(LUMA)                                                                            \
+    "#version 300 es\n"                                                                           \
+    PLACE                                                                                         \
+    PAIR_CHROMA                                                                                   \
+    LUMA                                                                                          \
+    "uniform uvec4 metadata_words[128];\n"                                                        \
+    "uniform uint packet_count;\n"                                                                \
+    "uniform uint flip_y;\n"                                                                      \
+    "out vec4 color;\n"                                                                           \
+    CCM_HELPERS                                                                                   \
+    "void main()\n"                                                                               \
+    "{\n"                                                                                         \
+    "    ivec2 p = ivec2(gl_FragCoord.xy);\n"                                                     \
+    "    if (flip_y != 0u) p.y = 2159 - p.y;\n"                                                   \
+    "    uint y = inside(p.x, p.y) ? uint(own_luma(p - picture_rect.xy)) : uint(black.x);\n"      \
+    "    uvec2 cc = pair_chroma(p.x & ~1, p.y);\n"                                                \
+    "    uint c = (p.x & 1) != 0 ? cc.y : cc.x;\n"                                                \
+    CCM_END
+
+/* the composer's luma, ccm_luma() of libplacebo's renderer.c (libplacebo-9930): the code s of the base layer through
+ * its mapping, and with an enhancement layer (layer_plane: its luma at the rows of the base layer) the residual of
+ * its code between the columns, annex B.3; the sum v rounded to the 12 bits of the picture (5.4.3.3) */
+#define OWN_CODES                                                                                 \
+    "uniform highp sampler2D luma_table;\n"                                                       \
+    "uniform float base_scale;\n"                                                                 \
+    "uniform int base_max;\n"                                                                     \
+    "int mapped(ivec2 q)\n"                                                                       \
+    "{\n"                                                                                         \
+    "    int s = clamp(int(texelFetch(luma_plane, q, 0).r * base_scale + 0.5), 0, base_max);\n"   \
+    "    return int(texelFetch(luma_table, ivec2(s, 0), 0).r);\n"                                 \
+    "}\n"
+#define OWN_ROUND "clamp((v + 8) >> 4, 0, 4095)"
+static const char PACK_CODES[] = PACK_OWN(
+    OWN_CODES
+    "int own_luma(ivec2 q)\n"
+    "{\n"
+    "    int v = mapped(q);\n"
+    "    return " OWN_ROUND ";\n"
+    "}\n");
+static const char PACK_LAYER[] = PACK_OWN(
+    OWN_CODES
+    "uniform highp sampler2D layer_plane;\n"
+    "uniform int layer_last, layer_linear, table_last;\n"
+    "int column(int n, int y)\n"
+    "{\n"
+    "    return int(texelFetch(layer_plane, ivec2(clamp(n, 0, layer_last), y), 0).r) & 0xFFFF;\n"
+    "}\n"
+    "int own_luma(ivec2 q)\n"
+    "{\n"
+    "    int n = q.x >> 1, e;\n"
+    "    if ((q.x & 1) == 0)\n"
+    "        e = column(n, q.y);\n"
+    "    else if (layer_linear != 0)\n"
+    "        e = (column(n, q.y) + column(n + 1, q.y) + 1) >> 1;\n"
+    "    else\n"
+    "        e = clamp((22 * column(n - 3, q.y) + 94 * column(n - 2, q.y) - 524 * column(n - 1, q.y) +\n"
+    "                   2456 * column(n, q.y) + 2456 * column(n + 1, q.y) - 524 * column(n + 2, q.y) +\n"
+    "                   94 * column(n + 3, q.y) + 22 * column(n + 4, q.y) + 2048) >> 12, 0, 65535);\n"
+    "    int v = mapped(q) + int(texelFetch(luma_table, ivec2(min(e, table_last), 3), 0).r);\n"
+    "    return " OWN_ROUND ";\n"
+    "}\n");
+/* the luma of a picture that is scaled, from the columns of 1s (luma_plane): what 2s writes */
+static const char PACK_ROWS[] = PACK_OWN(
+    "uniform highp isampler2D table;\n"
+    "uniform int last_row, code_max;\n"
+    SCALE_ENTRY
+    "int own_luma(ivec2 q)\n"
+    "{\n"
+    "    int first, taps, w[12];\n"
+    "    entry(table, q.y, first, taps, w);\n"
+    "    int acc = 0;\n"
+    "    for (int i = 0; i < taps; i++)\n"
+    "        acc += w[i] * int(texelFetch(luma_plane, ivec2(q.x, clamp(first + i, 0, last_row)), 0).r);\n"
+    "    return clamp((acc + (1 << 15)) >> 16, 0, code_max);\n"
+    "}\n");
 
 /* Hades: 4 with Kodi's GUI read in place (dvbridge_source_gui_in_place()). What CompositeGui()
  * would composite over the picture of pass 3 is composited here, at each pixel, with the arithmetic
@@ -2219,6 +2305,22 @@ struct dvbridge_source_packer {
     float scale_of[18];
     int *table_data;
     struct texture luma_columns, chroma_columns, scaled_luma;
+    /* Hades: pass 4 that makes its own luma (PACK_CODES, PACK_LAYER, PACK_ROWS; all three or none, and none after a
+     * pack so failed on this GPU): its programs, their uniforms and those of each; and of a picture that is scaled,
+     * whether the next one leaves its luma (leave_luma) and the rows of the columns that the last one left so
+     * (luma_left, 0: none) */
+    GLuint own[3];
+    struct own_uniforms {
+        GLint luma, chroma, picture, active, black, words, count, flip, lift, bright;
+    } ou[3];
+    struct {
+        GLint table, base_scale, base_max, layer, layer_last, layer_linear, table_last;
+    } own_codes[2];
+    struct {
+        GLint table, last_row, code_max;
+    } own_rows;
+    bool own_failed, leave_luma;
+    int luma_left;
     /* Hades: the GUI cache (dvbridge_source_gui_cache()): asked for, its programs made (none of them
      * or all), the key of the composite of the next picture, and check. ctiles: the tiles with what
      * 7c decided (in place of tiles, of which it holds the flag); tiles_texture: the tiles that the
@@ -2607,6 +2709,33 @@ static struct dvbridge_source_packer *create_packer(bool allow_quad)
                             "made; a scaled picture goes converted, as before\n");
         }
     }
+    /* Hades: pass 4 that makes its own luma, all its forms or none (then its luma is drawn, as before) */
+    {
+        static const char *const text[3] = {PACK_CODES, PACK_LAYER, PACK_ROWS};
+        static const char *const own[] = {"luma_plane", "chroma_rows", "picture_rect", "active_rect", "black",
+            "metadata_words", "packet_count", "flip_y", "black_lift", "brighter"};
+        static const char *const codes[] = {"luma_table", "base_scale", "base_max", "layer_plane", "layer_last",
+                                            "layer_linear", "table_last"};
+        static const char *const left[] = {"table", "last_row", "code_max"};
+        _Static_assert(sizeof(p->ou[0]) == COUNT(own) * sizeof(GLint), "own luma uniforms");
+        _Static_assert(sizeof(p->own_codes[0]) == COUNT(codes) * sizeof(GLint), "own luma uniforms");
+        _Static_assert(sizeof(p->own_rows) == COUNT(left) * sizeof(GLint), "own luma uniforms");
+        bool made = true;
+        for (int i = 0; i < 3; ++i) {
+            p->own[i] = made ? link(text[i]) : 0;
+            made = made && p->own[i] && locate(p->own[i], &p->ou[i].luma, own, COUNT(own)) &&
+                   (i == 2 ? locate(p->own[i], &p->own_rows.table, left, COUNT(left))
+                           : locate(p->own[i], &p->own_codes[i].table, codes, i ? COUNT(codes) : 3));
+        }
+        if (!made) {
+            for (int i = 0; i < 3; ++i) {
+                glDeleteProgram(p->own[i]);
+                p->own[i] = 0;
+            }
+            fprintf(stderr, "DV source transport: the packing that makes its own luma could not be made; the luma "
+                            "is drawn in a pass of its own, as before\n");
+        }
+    }
     /* Hades: the programs of the GUI cache, all of them or none (then it is not made: as before) */
     {
         p->blocks_program = link(GUI_BLOCKS);
@@ -2818,6 +2947,8 @@ void dvbridge_source_packer_destroy(struct dvbridge_source_packer *p)
     glDeleteProgram(p->scale_columns);
     glDeleteProgram(p->scale_luma_rows);
     glDeleteProgram(p->scale_chroma_rows);
+    for (int i = 0; i < 3; ++i)
+        glDeleteProgram(p->own[i]);
     /* Hades: those of the IPT tunnel */
     texture_destroy(&p->ipt_luma);
     texture_destroy(&p->ipt_rows);
@@ -3242,6 +3373,11 @@ bool dvbridge_source_scale_from(struct dvbridge_source_packer *p,
 {
     if (scaled_luma)
         *scaled_luma = 0;
+    const bool leave = p && p->leave_luma && dvbridge_source_can_own_luma(p);
+    if (p) {
+        p->leave_luma = false;
+        p->luma_left = 0;
+    }
     if (!picture_fits(p, params, width, height, x, y, margins) || !luma || !chroma ||
         !scaled_luma || !p->scale_columns ||
         !dvbridge_source_scale_covers(sw, sh, view, width, height, NULL) ||
@@ -3276,18 +3412,20 @@ bool dvbridge_source_scale_from(struct dvbridge_source_packer *p,
         glUniform1f(p->sc_cols.code_top, (float)params->code_max);
         glDrawArrays(GL_TRIANGLES, 0, 3);
     }
-    /* 2s: the luma at its size */
-    if (!target(&p->scaled_luma, GL_R32F, width, height))
-        return end(&state, false);
-    glUseProgram(p->scale_luma_rows);
-    bind(p, 0, p->luma_columns.texture);
-    bind(p, 1, p->tables[1]);
-    glUniform1i(p->sc_luma.columns, 0);
-    glUniform1i(p->sc_luma.table, 1);
-    glUniform1f(p->sc_luma.code_scale, code_scale);
-    glUniform1i(p->sc_luma.last_row, lh - 1);
-    glUniform1i(p->sc_luma.code_max, params->code_max);
-    glDrawArrays(GL_TRIANGLES, 0, 3);
+    /* 2s: the luma at its size (Hades: or left to the pass that packs it, dvbridge_source_leave_luma()) */
+    if (!leave) {
+        if (!target(&p->scaled_luma, GL_R32F, width, height))
+            return end(&state, false);
+        glUseProgram(p->scale_luma_rows);
+        bind(p, 0, p->luma_columns.texture);
+        bind(p, 1, p->tables[1]);
+        glUniform1i(p->sc_luma.columns, 0);
+        glUniform1i(p->sc_luma.table, 1);
+        glUniform1f(p->sc_luma.code_scale, code_scale);
+        glUniform1i(p->sc_luma.last_row, lh - 1);
+        glUniform1i(p->sc_luma.code_max, params->code_max);
+        glDrawArrays(GL_TRIANGLES, 0, 3);
+    }
     /* 3s: the rows of 4:2:2 chroma, two to a texel as pass 2 makes them */
     if (!target(&p->chroma, GL_RGBA16UI, width / 2, (height + 1) / 2))
         return end(&state, false);
@@ -3306,7 +3444,8 @@ bool dvbridge_source_scale_from(struct dvbridge_source_packer *p,
                             (int)margins[2], (int)margins[3]};
         memcpy(p->rows_of, key, sizeof(key));
         p->rows_made = true;
-        *scaled_luma = p->scaled_luma.texture;
+        *scaled_luma = leave ? p->luma_columns.texture : p->scaled_luma.texture;
+        p->luma_left = leave ? lh : 0;
     }
     return ok;
 }
@@ -4229,6 +4368,97 @@ bool dvbridge_source_complete(struct dvbridge_source_packer *p,
     return true;
 }
 
+/* the framebuffer of the transport bound; whether it is one: linear, 8 bits a component, no multisampling */
+static bool transport_target(unsigned framebuffer)
+{
+    glBindFramebuffer(GL_FRAMEBUFFER, framebuffer);
+    GLint red = 0, green = 0, blue = 0, samples = 0, encoding = 0;
+    glGetIntegerv(GL_RED_BITS, &red);
+    glGetIntegerv(GL_GREEN_BITS, &green);
+    glGetIntegerv(GL_BLUE_BITS, &blue);
+    glGetIntegerv(GL_SAMPLES, &samples);
+    glGetFramebufferAttachmentParameteriv(GL_FRAMEBUFFER, framebuffer ? GL_COLOR_ATTACHMENT0 : GL_BACK,
+                                          GL_FRAMEBUFFER_ATTACHMENT_COLOR_ENCODING, &encoding);
+    return glCheckFramebufferStatus(GL_FRAMEBUFFER) == GL_FRAMEBUFFER_COMPLETE && red == 8 && green == 8 &&
+           blue == 8 && samples <= 1 && encoding == GL_LINEAR;
+}
+
+bool dvbridge_source_can_own_luma(const struct dvbridge_source_packer *p)
+{
+    return p && p->own[0] && !p->own_failed;
+}
+
+void dvbridge_source_leave_luma(struct dvbridge_source_packer *p, bool leave)
+{
+    if (p)
+        p->leave_luma = leave;
+}
+
+bool dvbridge_source_pack_own(struct dvbridge_source_packer *p, const struct dvbridge_source_params *params,
+                              const struct dvbridge_source_codes *codes, int width, int height, int x, int y,
+                              const unsigned margins[4], unsigned framebuffer, const uint32_t packets[512],
+                              unsigned count, bool flip_y)
+{
+    if (p) {
+        p->pairs_missed = false;
+        p->drawn_level = 0;
+        p->stats_valid = false;
+        p->cache_frame = false;
+        p->inplace = false;
+    }
+    if (!dvbridge_source_can_own_luma(p) || !picture_fits(p, params, width, height, x, y, margins) ||
+        !packets || !count || count > 16 || !rows_of(p, width, height, x, y, margins) ||
+        (codes ? !codes->base || !codes->table : !p->luma_left))
+        return false;
+    const int form = !codes ? 2 : codes->layer ? 1 : 0;
+    const struct own_uniforms *u = &p->ou[form];
+    struct dvbridge_gl_state state;
+    begin(p, &state);
+    if (!transport_target(framebuffer))
+        return end(&state, false);
+    glViewport(0, 0, 3840, 2160);
+    glUseProgram(p->own[form]);
+    bind(p, 0, codes ? codes->base : p->luma_columns.texture);
+    bind(p, 1, p->rows_ipt ? p->ipt_rows.texture : p->chroma.texture);
+    glUniform1i(u->luma, 0);
+    glUniform1i(u->chroma, 1);
+    glUniform4i(u->picture, x, y, width, height);
+    glUniform4i(u->active, (int)margins[0], (int)margins[2], 3840 - (int)margins[1], 2160 - (int)margins[3]);
+    glUniform3i(u->black, params->black[0], params->black[1], params->black[2]);
+    if (codes) {
+        bind(p, 2, codes->table);
+        glUniform1i(p->own_codes[form].table, 2);
+        glUniform1f(p->own_codes[form].base_scale, codes->base_scale);
+        glUniform1i(p->own_codes[form].base_max, codes->base_max);
+        if (form == 1) {
+            bind(p, 3, codes->layer);
+            glUniform1i(p->own_codes[1].layer, 3);
+            glUniform1i(p->own_codes[1].layer_last, codes->layer_last);
+            glUniform1i(p->own_codes[1].layer_linear, codes->layer_linear);
+            glUniform1i(p->own_codes[1].table_last, codes->table_last);
+        }
+    } else {
+        bind(p, 2, p->tables[1]);
+        glUniform1i(p->own_rows.table, 2);
+        glUniform1i(p->own_rows.last_row, p->luma_left - 1);
+        glUniform1i(p->own_rows.code_max, params->code_max);
+    }
+    glUniform4uiv(u->words, 128, packets);
+    glUniform1ui(u->count, count);
+    glUniform1ui(u->flip, flip_y);
+    glUniform1ui(u->lift, p->lift);
+    glUniform3ui(u->bright, p->bright[0], p->bright[1], p->bright[2]);
+    glDrawArrays(GL_TRIANGLES, 0, 3);
+    const bool ok = glGetError() == GL_NO_ERROR;
+    if (!ok) {
+        dvbridge_gl_drain_errors();
+        p->own_failed = true;
+        fprintf(stderr, "DV source transport: the packing that makes its own luma failed; the luma of this "
+                        "frame and of those after it is drawn in a pass of its own\n");
+    }
+    return end(&state, ok);
+}
+
 bool dvbridge_source_pack(struct dvbridge_source_packer *p,
                           const struct dvbridge_source_params *params, unsigned luma, int width,
                           int height, int x, int y, unsigned layer, const unsigned margins[4],
@@ -4251,20 +4481,8 @@ bool dvbridge_source_pack(struct dvbridge_source_packer *p,
         return false;
     struct dvbridge_gl_state state;
     begin(p, &state);
-    glBindFramebuffer(GL_FRAMEBUFFER, framebuffer);
-    {
-        GLint red = 0, green = 0, blue = 0, samples = 0, encoding = 0;
-        glGetIntegerv(GL_RED_BITS, &red);
-        glGetIntegerv(GL_GREEN_BITS, &green);
-        glGetIntegerv(GL_BLUE_BITS, &blue);
-        glGetIntegerv(GL_SAMPLES, &samples);
-        glGetFramebufferAttachmentParameteriv(GL_FRAMEBUFFER,
-            framebuffer ? GL_COLOR_ATTACHMENT0 : GL_BACK,
-            GL_FRAMEBUFFER_ATTACHMENT_COLOR_ENCODING, &encoding);
-        if (glCheckFramebufferStatus(GL_FRAMEBUFFER) != GL_FRAMEBUFFER_COMPLETE || red != 8 ||
-            green != 8 || blue != 8 || samples > 1 || encoding != GL_LINEAR)
-            return end(&state, false);
-    }
+    if (!transport_target(framebuffer))
+        return end(&state, false);
     /* Hades: pass 8, where decoding is not affine and something was drawn over the picture, in the
      * tiles that it may reach (or over the whole raster): the pixels drawn over converted back once
      * each. Where it is not drawn, pass 4 converts them itself (the same codes, more slowly). */
