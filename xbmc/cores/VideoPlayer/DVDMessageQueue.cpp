@@ -42,7 +42,7 @@ void CDVDMessageQueue::Init()
   m_bInitialized = true;
   m_TimeBack = DVD_NOPTS_VALUE;
   m_TimeFront = DVD_NOPTS_VALUE;
-  m_drain = false;
+  m_drain.reset();
 }
 
 void CDVDMessageQueue::Flush(CDVDMsg::Message type)
@@ -70,6 +70,9 @@ void CDVDMessageQueue::Abort()
   std::unique_lock lock(m_section);
 
   m_bAbortRequest = true;
+  // Wake the closing thread immediately, even if it has not begun waiting.
+  if (m_drain)
+    m_drain->Wait(0ms, SYNCSOURCE_ANY);
 
   // inform waiter for abort action
   m_hEvent.Set();
@@ -162,7 +165,8 @@ MsgQueueReturnCode CDVDMessageQueue::Put(const std::shared_ptr<CDVDMsg>& pMsg,
 MsgQueueReturnCode CDVDMessageQueue::Get(std::shared_ptr<CDVDMsg>& pMsg,
                                          std::chrono::milliseconds timeout,
                                          int& priority,
-                                         std::shared_ptr<CDVDMsgDemuxerPacket>* following)
+                                         std::shared_ptr<CDVDMsgDemuxerPacket>* following,
+                                         bool cannotDrain)
 {
   if (following)
     following->reset();
@@ -178,6 +182,13 @@ MsgQueueReturnCode CDVDMessageQueue::Get(std::shared_ptr<CDVDMsg>& pMsg,
 
   while (!m_bAbortRequest)
   {
+    if (m_drain && cannotDrain && m_prioMessages.empty())
+    {
+      // The consumer cannot play queued data and no pending control can
+      // resume it. Leave the data alone and wake the closing thread.
+      Abort();
+      return MSGQ_ABORT;
+    }
     std::list<DVDMessageListItem> &msgs = (priority > 0 || !m_prioMessages.empty()) ? m_prioMessages : m_messages;
 
     if (!msgs.empty() && (msgs.back().priority >= priority || m_drain))
@@ -352,19 +363,20 @@ bool CDVDMessageQueue::IsEmpty() const
 
 void CDVDMessageQueue::WaitUntilEmpty()
 {
-  {
-    std::unique_lock lock(m_section);
-    m_drain = true;
-  }
-
   CLog::Log(LOGINFO, "CDVDMessageQueue({})::WaitUntilEmpty", m_owner);
   auto msg = std::make_shared<CDVDMsgGeneralSynchronize>(40s, SYNCSOURCE_ANY);
-  Put(msg);
+  {
+    std::unique_lock lock(m_section);
+    if (m_bAbortRequest || Put(msg) != MSGQ_OK)
+      return;
+    m_drain = msg;
+  }
+
   msg->Wait(m_bAbortRequest, 0);
 
   {
     std::unique_lock lock(m_section);
-    m_drain = false;
+    m_drain.reset();
   }
 }
 

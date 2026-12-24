@@ -64,11 +64,13 @@ public:
    * timeout,   timeout in msec
    * priority,  minimum priority to get, outputs returned packets priority
    * following, the next queued packet of the same stream, if adjacent and playable
+   * cannotDrain, abort a closing drain if playback cannot resume from queued controls
    */
   MsgQueueReturnCode Get(std::shared_ptr<CDVDMsg>& pMsg,
                          std::chrono::milliseconds timeout,
                          int& priority,
-                         std::shared_ptr<CDVDMsgDemuxerPacket>* following = nullptr);
+                         std::shared_ptr<CDVDMsgDemuxerPacket>* following = nullptr,
+                         bool cannotDrain = false);
   MsgQueueReturnCode Get(std::shared_ptr<CDVDMsg>& pMsg, std::chrono::milliseconds timeout)
   {
     int priority = 0;
@@ -124,7 +126,7 @@ private:
 
   std::atomic<bool> m_bAbortRequest = false;
   bool m_bInitialized;
-  bool m_drain = false;
+  std::shared_ptr<CDVDMsgGeneralSynchronize> m_drain;
 
   int m_iDataSize;
   double m_TimeFront;

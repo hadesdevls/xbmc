@@ -134,7 +134,7 @@ CVideoPlayerAudio::CVideoPlayerAudio(CDVDClock* pClock,
 {
   m_pClock = pClock;
   m_audioClock = 0;
-  m_speed = DVD_PLAYSPEED_NORMAL;
+  m_speed.store(DVD_PLAYSPEED_NORMAL, std::memory_order_relaxed);
   m_stalled = true;
   m_paused = false;
   m_syncState = IDVDStreamPlayer::SYNC_STARTING;
@@ -411,6 +411,7 @@ void CVideoPlayerAudio::Close(bool bWaitForBuffers, bool end)
     // Finish the last complete unit on the audio thread, before the drain barrier.
     m_messageQueue.Put(std::make_shared<CDVDMsg>(CDVDMsg::GENERAL_EOF));
     m_messageQueue.WaitUntilEmpty();
+    bWait = !m_messageQueue.ReceivedAbortRequest();
   }
 
   // send abort message to the audio queue
@@ -528,17 +529,16 @@ void CVideoPlayerAudio::Process()
 
     // read next packet and return -1 on error
     int priority = 1;
-    //Do we want a new audio frame?
-    if (m_syncState == IDVDStreamPlayer::SYNC_STARTING ||              /* when not started */
-        m_processInfo.IsTempoAllowed(static_cast<float>(m_speed)/DVD_PLAYSPEED_NORMAL) ||
-        m_speed <  DVD_PLAYSPEED_PAUSE  || /* when rewinding */
-        (m_speed >  DVD_PLAYSPEED_NORMAL && m_audioClock < m_pClock->GetClock())) /* when behind clock in ff */
+    const int currentSpeed = m_speed;
+    const bool playable =
+        m_processInfo.IsTempoAllowed(static_cast<float>(currentSpeed) / DVD_PLAYSPEED_NORMAL);
+    if (m_syncState == IDVDStreamPlayer::SYNC_STARTING || playable ||
+        currentSpeed < DVD_PLAYSPEED_PAUSE ||
+        (currentSpeed > DVD_PLAYSPEED_NORMAL && m_audioClock < m_pClock->GetClock()))
       priority = 0;
 
-    if (m_syncState == IDVDStreamPlayer::SYNC_WAITSYNC)
-      priority = 1;
-
-    if (m_paused)
+    const bool waiting = m_paused || m_syncState == IDVDStreamPlayer::SYNC_WAITSYNC;
+    if (waiting)
       priority = 1;
 
     if (onlyPrioMsgs)
@@ -550,10 +550,15 @@ void CVideoPlayerAudio::Process()
     std::shared_ptr<CDVDMsgDemuxerPacket> following;
     const bool eac3 = m_pAudioCodec && m_streaminfo.codec == AV_CODEC_ID_EAC3 &&
                       m_pAudioCodec->NeedPassthrough();
-    MsgQueueReturnCode ret =
-        m_messageQueue.Get(pMsg, timeout, priority, eac3 && !priority ? &following : nullptr);
+    // A closing player cannot wait for the next resume or resync. Let the
+    // queue handle any such control already present before canceling the drain.
+    MsgQueueReturnCode ret = m_messageQueue.Get(
+        pMsg, timeout, priority, eac3 && !priority ? &following : nullptr, waiting || !playable);
 
-    onlyPrioMsgs = false;
+    // A priority control can arrive between EOF and the last output.
+    // Keep the drain request until the decoder gets its turn before the
+    // normal queue reaches the closing barrier.
+    onlyPrioMsgs = onlyPrioMsgs && ret == MSGQ_OK && priority > 0;
 
     if (MSGQ_IS_ERROR(ret))
     {
@@ -695,7 +700,7 @@ void CVideoPlayerAudio::Process()
       {
         m_audioSink.Pause();
       }
-      m_speed = (int)speed;
+      m_speed.store(static_cast<int>(speed), std::memory_order_relaxed);
     }
     else if (pMsg->IsType(CDVDMsg::GENERAL_STREAMCHANGE))
     {
@@ -1295,7 +1300,7 @@ void CVideoPlayerAudio::SetSpeed(int speed)
   if(m_messageQueue.IsInited())
     m_messageQueue.Put(std::make_shared<CDVDMsgInt>(CDVDMsg::PLAYER_SETSPEED, speed), 1);
   else
-    m_speed = speed;
+    m_speed.store(speed, std::memory_order_relaxed);
 }
 
 void CVideoPlayerAudio::Flush(bool sync)

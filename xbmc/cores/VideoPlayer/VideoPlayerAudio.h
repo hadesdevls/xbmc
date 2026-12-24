@@ -143,7 +143,8 @@ protected:
   //! level), read from its packets whether it passes through or is decoded
   KODI::AE::PRESENTATION::CReader m_presentation;
 
-  int m_speed;
+  //! Close reads the speed while the audio thread handles speed changes.
+  std::atomic<int> m_speed;
   bool m_stalled;
   bool m_paused;
   IDVDStreamPlayer::ESyncState m_syncState;
