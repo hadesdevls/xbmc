@@ -336,6 +336,17 @@ protected:
   BLURAY_TITLE_INFO* m_titleInfo = nullptr;
   uint32_t m_playlist = MAX_PLAYLIST_ID + 1;
   BLURAY_CLIP_INFO* m_clip = nullptr;
+  //! Hades: the audio and subtitle stream numbers that libbluray last told (its registers PSR1 and
+  //! PSR2), and whether they could not be given a stream yet because the play item they are of was
+  //! not known (a menu or a disc that chooses before it starts a playlist). They are given again as
+  //! soon as the play item is known (ProcessEvent(), BD_EVENT_PLAYITEM).
+  uint32_t m_audioStreamNumber = 0;
+  uint32_t m_pgStreamNumber = 0;
+  bool m_audioStreamPending = false;
+  bool m_pgStreamPending = false;
+  //! Hades: the stream of the clip that has this number, as the player is told it (-1: none)
+  int AudioPidOf(uint32_t number) const;
+  int PgPidOf(uint32_t number) const;
 
   //! The clip information of the play item being played, ie. every stream its m2ts carries (see
   //! GetStreamInfo). Owned, and only valid while m_clip refers to the same play item.
