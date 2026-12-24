@@ -4042,6 +4042,7 @@ const char* CWinSystemGbm::ModesInTheWay()
   }
   busy.calibrating = busy.calibrating || GetGfxContext().IsCalibrating();
   busy.stereo = GetGfxContext().GetStereoMode() != RenderStereoMode::OFF;
+  busy.twoPictures = ShowsTwoPictures();
   const auto power = components.GetComponent<CApplicationPowerHandling>();
   busy.dark = power && !power->GetRenderGUI();
   return MODELIST::InTheWay(busy);
