@@ -496,6 +496,9 @@ constexpr const int ACTION_DISC_COMMENTARY = 298;
 //! Hades: each eye of a 3D output is given the picture of the other one, until pressed again or Kodi ends
 constexpr const int ACTION_STEREO_SWAP_EYES = 297;
 
+//! Hades: a slider over the video for the depth of the whole 3D picture (videoplayer.hades3ddepth)
+constexpr const int ACTION_STEREO_PICTURE_DEPTH = 296;
+
 // Voice actions
 constexpr const int ACTION_VOICE_RECOGNIZE = 300;
 

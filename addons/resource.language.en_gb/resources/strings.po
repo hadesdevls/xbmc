@@ -34713,6 +34713,21 @@ msgctxt "#66963"
 msgid "Nothing is shown in 3D now: the eyes stay as they are"
 msgstr ""
 
+#. Hades: a setting of Player > Videos, the 3D menu of the player and the settings of the video: how near or far the whole 3D picture is seen
+msgctxt "#66964"
+msgid "Depth of the whole 3D picture"
+msgstr ""
+
+#. Hades: the help of "Depth of the whole 3D picture"
+msgctxt "#66965"
+msgid "Moves the whole picture of 3D videos nearer or farther: each step moves the pictures of the two eyes apart by a thousandth of the width, half to each eye. 0 (the default) leaves the film as it was made. Above 0 everything comes towards you; below 0 everything moves back, behind the screen, which helps where things leave the screen too much or the edges of the screen cut them. Subtitles and menus go with it. It changes where everything stands, not how much depth there is between things. Where nothing of the film would be left for one of the eyes, a thin black strip is shown at both sides, a hundredth of the width at most: nothing is made up and the picture is not enlarged. On a large screen use small steps: your eyes must never have to turn outwards. It is seen as it changes in the 3D menu and the video settings of the player, and applies to every 3D video until it is changed."
+msgstr ""
+
+#. Hades: a notification: the action StereoPictureDepth while nothing is shown in 3D
+msgctxt "#66966"
+msgid "Nothing is shown in 3D now: there is no depth to change"
+msgstr ""
+
 #. Hades, the page for a phone: the heading of the question about the safe picture
 #: xbmc/network/hadesweb/WebScreen.cpp
 msgctxt "#67000"

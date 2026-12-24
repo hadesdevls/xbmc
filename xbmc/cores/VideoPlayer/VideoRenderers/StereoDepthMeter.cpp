@@ -141,6 +141,7 @@ CStereoDepthMeter::Depths CStereoDepthMeter::Frame(const Facts& facts)
 
   const bool threeD = facts.stereoVideo && facts.mode != RenderStereoMode::OFF &&
                       facts.mode != RenderStereoMode::MONO;
+  m_pictureDepth = threeD ? facts.pictureDepth : 0.0f;
   const bool measurable = threeD && Measurable(facts);
   if (!threeD)
     m_source = DepthSource::NONE;
@@ -161,7 +162,10 @@ CStereoDepthMeter::Depths CStereoDepthMeter::Frame(const Facts& facts)
       ++m_generation;
     }
     m_measure = false;
-    return {};
+    // (not measured: only in front of a picture that was brought nearer)
+    Depths unmeasured;
+    unmeasured.guiPixels = std::max(m_pictureDepth, 0.0f) * 0.5f * facts.destWidth;
+    return unmeasured;
   }
   m_measure = true;
 
@@ -174,7 +178,8 @@ CStereoDepthMeter::Depths CStereoDepthMeter::Frame(const Facts& facts)
       m_pending.pop_front();
     if (!m_pending.empty() && m_pending.front().tag == tag)
     {
-      Submit({m_generation, m_pending.front().t, m_pending.front().area, std::move(rgba)});
+      Submit({m_generation, m_pending.front().t, m_pending.front().area,
+              m_pending.front().pictureDepth, std::move(rgba)});
       m_pending.pop_front();
     }
     rgba = {};
@@ -215,7 +220,10 @@ CStereoDepthMeter::Depths CStereoDepthMeter::Frame(const Facts& facts)
            facts.sourceWidth > 0.0f)
     subtitles = 2.0f * static_cast<float>(*facts.discOffset) / facts.sourceWidth;
 
-  depths.guiPixels = m_planner.Gui(now, facts.guiShown, subtitles) * 0.5f * facts.destWidth;
+  // the interface goes with the picture as the subtitles do, but never behind the screen
+  depths.guiPixels =
+      std::max(m_planner.Gui(now, facts.guiShown, subtitles) + m_pictureDepth, 0.0f) * 0.5f *
+      facts.destWidth;
   return depths;
 }
 
@@ -300,7 +308,7 @@ void CStereoDepthMeter::AfterVideo(
     m_broken = why;
     return;
   }
-  m_pending.push_back({m_tag, now, SubtitleArea()});
+  m_pending.push_back({m_tag, now, SubtitleArea(), m_pictureDepth});
   m_lastPicture = picture;
   m_lastCopy = now;
 }
@@ -359,6 +367,12 @@ void CStereoDepthMeter::Work()
     // is never taken as farther than that part (measured so on MV-HEVC conformance stream C)
     if (result.area && (!result.whole || *result.whole < *result.area))
       result.whole = result.area;
+    // (Hades: what was given to the whole picture is no depth of its own: the planner keeps the film's, and a
+    // change of the setting needs no new measure)
+    if (result.area)
+      *result.area -= job.pictureDepth;
+    if (result.whole)
+      *result.whole -= job.pictureDepth;
     const Signature now = SignatureOf(left);
     result.cut = IsCut(before, now);
     before = now;

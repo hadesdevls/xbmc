@@ -16,6 +16,7 @@
 #include "RenderQueueOrder.h"
 #include "SceneAhead.h"
 #include "ServiceBroker.h"
+#include "StereoPictureDepth.h"
 #include "VideoInGuiPass.h"
 #include "application/Application.h"
 #include "application/ApplicationComponents.h"
@@ -589,6 +590,7 @@ void CRenderManager::StereoDepthFrame()
   if (!m_pRenderer)
   {
     gfx.SetGuiDepthOverVideo(0.0f);
+    m_overlays.SetPictureDepth(0.0f); // (Hades: a disc's menu without a picture is in the plane of the screen)
     return;
   }
 
@@ -599,6 +601,12 @@ void CRenderManager::StereoDepthFrame()
   facts.fixedPixels = settings->GetInt(CSettings::SETTING_SUBTITLES_STEREOSCOPICDEPTH);
   facts.mode = gfx.GetStereoMode();
   facts.stereoVideo = StereoVideo(); // (Hades: under m_statelock)
+  // Hades: the depth of the whole picture, before its place is asked below
+  facts.pictureDepth =
+      facts.stereoVideo ? PictureDepth(settings->GetInt(CSettings::SETTING_VIDEOPLAYER_HADES3DDEPTH))
+                        : 0.0f;
+  m_pRenderer->SetPictureDepth(facts.pictureDepth);
+  m_overlays.SetPictureDepth(facts.pictureDepth);
   // the video of a renderer that composites the interface over it (HDR) is drawn after the
   // interface's passes (RenderEx(), for each eye: CApplication::Render()), under the interface
   facts.drawnInGuiPass = m_pRenderer->IsGuiLayer();

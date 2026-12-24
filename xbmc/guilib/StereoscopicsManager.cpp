@@ -20,10 +20,14 @@
 #include "application/ApplicationComponents.h"
 #include "application/ApplicationPlayer.h"
 #include "cores/DataCacheCore.h"
+#include "cores/VideoPlayer/VideoRenderers/StereoPictureDepth.h"
 #include "dialogs/GUIDialogKaiToast.h"
 #include "dialogs/GUIDialogSelect.h"
+#include "dialogs/GUIDialogSlider.h"
+#include "guilib/GUISliderControl.h"
 #include "guilib/GUIUtils.h"
 #include "guilib/GUIWindowManager.h"
+#include "guilib/ISliderCallback.h"
 #include "input/actions/Action.h"
 #include "input/actions/ActionIDs.h"
 #include "messaging/ApplicationMessenger.h"
@@ -42,6 +46,7 @@
 #include "utils/log.h"
 #include "windowing/WinSystem.h"
 
+#include <cmath>
 #include <stdlib.h>
 #include <utility>
 
@@ -707,6 +712,49 @@ void CStereoscopicsManager::SwapEyes()
                                         strings.Get(told));
 }
 
+namespace
+{
+//! Hades: the slider of the depth of the whole 3D picture: what it shows is what is seen
+class CPictureDepthSlider : public ISliderCallback
+{
+public:
+  void OnSliderChange(void* data, CGUISliderControl* slider) override
+  {
+    const int value = static_cast<int>(std::lround(slider->GetFloatValue()));
+    slider->SetTextValue(StringUtils::Format("{}", value));
+    const auto settings = CServiceBroker::GetSettingsComponent()->GetSettings();
+    if (settings->GetInt(CSettings::SETTING_VIDEOPLAYER_HADES3DDEPTH) != value)
+      settings->SetInt(CSettings::SETTING_VIDEOPLAYER_HADES3DDEPTH, value);
+  }
+};
+} // namespace
+
+void CStereoscopicsManager::AskPictureDepth()
+{
+  auto& strings = CServiceBroker::GetResourcesComponent().GetLocalizeStrings();
+  if (!KODI::GUILIB::STEREO_OUTPUT::TwoEyes(
+          CServiceBroker::GetWinSystem()->GetGfxContext().GetStereoMode()))
+  {
+    CGUIDialogKaiToast::QueueNotification(CGUIDialogKaiToast::Info, strings.Get(36501),
+                                          strings.Get(66966));
+    return;
+  }
+  const auto settings = CServiceBroker::GetSettingsComponent()->GetSettings();
+  const int before = settings->GetInt(CSettings::SETTING_VIDEOPLAYER_HADES3DDEPTH);
+  constexpr float LIMIT = static_cast<float>(KODI::STEREODEPTH::PICTURE_DEPTH_LIMIT);
+  CPictureDepthSlider callback;
+  CGUIDialogSlider::ShowAndGetInput(strings.Get(66964), static_cast<float>(before), -LIMIT, 1.0f,
+                                    LIMIT, &callback);
+  const int now = settings->GetInt(CSettings::SETTING_VIDEOPLAYER_HADES3DDEPTH);
+  if (now == before)
+    return;
+  settings->Save();
+  CLog::Log(LOGINFO,
+            "StereoscopicsManager: the depth of the whole 3D picture is {} thousandths of its width now "
+            "(it was {}): more is nearer",
+            now, before);
+}
+
 bool CStereoscopicsManager::EyesSwapped() const
 {
   return CServiceBroker::GetWinSystem()->GetGfxContext().EyesSwapped();
@@ -790,6 +838,11 @@ bool CStereoscopicsManager::OnAction(const CAction &action)
   else if (action.GetID() == ACTION_STEREO_SWAP_EYES) // (Hades)
   {
     SwapEyes();
+    return true;
+  }
+  else if (action.GetID() == ACTION_STEREO_PICTURE_DEPTH) // (Hades)
+  {
+    AskPictureDepth();
     return true;
   }
   else if (action.GetID() == ACTION_STEREOMODE_SET)

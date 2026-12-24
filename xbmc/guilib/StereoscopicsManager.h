@@ -84,6 +84,12 @@ public:
    *        3D is shown (on the GUI thread)
    */
   void SwapEyes();
+  /*!
+   * \brief Hades: the depth of the whole 3D picture, asked with a slider over the video, which follows it
+   *        as it moves (ACTION_STEREO_PICTURE_DEPTH); kept as the setting videoplayer.hades3ddepth when the
+   *        slider is closed. Only said, that nothing is shown in 3D, while nothing is (on the GUI thread)
+   */
+  void AskPictureDepth();
   //! Hades: whether they are swapped now
   bool EyesSwapped() const;
 

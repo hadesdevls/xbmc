@@ -217,6 +217,7 @@ constexpr auto ActionMappings = make_map<ActionName, ActionID>({
     {"togglestereomode", ACTION_STEREOMODE_TOGGLE},
     {"stereomodetomono", ACTION_STEREOMODE_TOMONO},
     {"stereoswapeyes", ACTION_STEREO_SWAP_EYES}, // Hades
+    {"stereopicturedepth", ACTION_STEREO_PICTURE_DEPTH}, // Hades
 
     // HDR display support
     {"hdrtoggle", ACTION_HDR_TOGGLE},

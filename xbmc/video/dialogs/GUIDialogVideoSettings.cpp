@@ -13,6 +13,7 @@
 #include "addons/Skin.h"
 #include "application/ApplicationComponents.h"
 #include "application/ApplicationPlayer.h"
+#include "cores/VideoPlayer/VideoRenderers/StereoPictureDepth.h"
 #include "dialogs/GUIDialogYesNo.h"
 #include "guilib/GUIComponent.h"
 #include "guilib/GUIWindowManager.h"
@@ -77,6 +78,7 @@
 #define SETTING_VIDEO_STEREOSCOPICMODE    "video.stereoscopicmode"
 #define SETTING_VIDEO_STEREOSCOPICINVERT  "video.stereoscopicinvert"
 #define SETTING_VIDEO_HADES_SWAP_EYES     "video.hadesswapeyes"
+#define SETTING_VIDEO_HADES_3D_DEPTH      "video.hades3ddepth"
 
 #define SETTING_VIDEO_MAKE_DEFAULT        "video.save"
 #define SETTING_VIDEO_CALIBRATION         "video.calibration"
@@ -268,6 +270,18 @@ void CGUIDialogVideoSettings::OnSettingChanged(const std::shared_ptr<const CSett
   // Hades: the eyes of everything that is drawn, until Kodi ends (not kept with the video)
   else if (settingId == SETTING_VIDEO_HADES_SWAP_EYES)
     CServiceBroker::GetGUI()->GetStereoscopicsManager().SwapEyes();
+  // Hades: the depth of the whole 3D picture: the setting of Player > Videos, seen as it moves
+  else if (settingId == SETTING_VIDEO_HADES_3D_DEPTH)
+    m_pictureDepthChanged |= CServiceBroker::GetSettingsComponent()->GetSettings()->SetInt(
+        CSettings::SETTING_VIDEOPLAYER_HADES3DDEPTH,
+        std::static_pointer_cast<const CSettingInt>(setting)->GetValue());
+}
+
+void CGUIDialogVideoSettings::OnDeinitWindow(int nextWindowID)
+{
+  CGUIDialogSettingsManualBase::OnDeinitWindow(nextWindowID);
+  if (std::exchange(m_pictureDepthChanged, false))
+    CServiceBroker::GetSettingsComponent()->GetSettings()->Save();
 }
 
 void CGUIDialogVideoSettings::OnSettingAction(const std::shared_ptr<const CSetting>& setting)
@@ -583,6 +597,14 @@ void CGUIDialogVideoSettings::InitializeSettings()
             KODI::GUILIB::STEREO_OUTPUT::TwoEyes(
                 CServiceBroker::GetWinSystem()->GetGfxContext().GetStereoMode()),
             66959);
+  AddSlider(groupStereoscopic, SETTING_VIDEO_HADES_3D_DEPTH, 66964, SettingLevel::Basic,
+            CServiceBroker::GetSettingsComponent()->GetSettings()->GetInt(
+                CSettings::SETTING_VIDEOPLAYER_HADES3DDEPTH),
+            "{}", -KODI::STEREODEPTH::PICTURE_DEPTH_LIMIT, 1, KODI::STEREODEPTH::PICTURE_DEPTH_LIMIT,
+            66964, usePopup, false,
+            KODI::GUILIB::STEREO_OUTPUT::TwoEyes(
+                CServiceBroker::GetWinSystem()->GetGfxContext().GetStereoMode()),
+            66965);
 
   // general settings
   AddButton(groupSaveAsDefault, SETTING_VIDEO_MAKE_DEFAULT, 12376, SettingLevel::Basic);

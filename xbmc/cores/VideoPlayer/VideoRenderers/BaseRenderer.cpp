@@ -9,6 +9,7 @@
 #include "BaseRenderer.h"
 
 #include "ServiceBroker.h"
+#include "StereoPictureDepth.h"
 #include "cores/VideoPlayer/VideoRenderers/RenderFlags.h"
 #include "guilib/GUIComponent.h"
 #include "guilib/GUIWindowManager.h"
@@ -53,9 +54,34 @@ float CBaseRenderer::GetAspectRatio() const
 
 void CBaseRenderer::GetVideoRect(CRect& source, CRect& dest, CRect& view) const
 {
-  source = m_sourceRect;
-  dest = m_destRect;
+  source = m_movedInDepth ? m_placeSource : m_sourceRect;
+  dest = m_movedInDepth ? m_placeDest : m_destRect;
   view = m_viewRect;
+}
+
+void CBaseRenderer::SetPictureDepth(float depth)
+{
+  if (depth == m_pictureDepth)
+    return;
+  m_pictureDepth = depth;
+  // (the strips at the sides too: the whole window)
+  if (CGUIComponent* gui = CServiceBroker::GetGUI())
+    gui->GetWindowManager().MarkDirty();
+}
+
+void CBaseRenderer::MoveInDepth()
+{
+  m_movedInDepth = false;
+  if (m_pictureDepth == 0.0f || m_renderOrientation != 0)
+    return;
+  auto& gfx = CServiceBroker::GetWinSystem()->GetGfxContext();
+  m_placeSource = m_sourceRect;
+  m_placeDest = m_destRect;
+  if (!KODI::STEREODEPTH::MoveEye(gfx.GetStereoMode(), gfx.GetStereoView(), m_pictureDepth,
+                                  m_sourceRect.x1, m_sourceRect.x2, m_destRect.x1, m_destRect.x2))
+    return;
+  m_movedInDepth = true;
+  ReorderDrawPoints();
 }
 
 inline void CBaseRenderer::ReorderDrawPoints()
@@ -339,6 +365,7 @@ void CBaseRenderer::ManageRenderArea()
               m_viewRect.Width(), m_viewRect.Height(), newRect.Width(), newRect.Height());
   m_viewRect = newRect;
 
+  m_movedInDepth = false; // (Hades)
   m_sourceRect.x1 = 0.0f;
   m_sourceRect.y1 = 0.0f;
   m_sourceRect.x2 = (float)m_sourceWidth;
@@ -392,10 +419,15 @@ void CBaseRenderer::ManageRenderArea()
   // Hades: the zoom to the active area of a Dolby Vision video, where it is asked and drawn
   // (ActiveAreaZoom.h); Kodi's own place otherwise, as before
   if (ZoomToActiveArea(stereo_mode, inputFrameRatio))
+  {
+    MoveInDepth(); // (Hades: ... and the depth of the whole 3D picture, of one in the shape of the screen)
     return;
+  }
   CalcNormalRenderRect(m_viewRect.x1, m_viewRect.y1, m_viewRect.Width(), m_viewRect.Height(),
                        inputFrameRatio, CDisplaySettings::GetInstance().GetZoomAmount(),
                        CDisplaySettings::GetInstance().GetVerticalShift());
+  // Hades: the depth of the whole 3D picture (StereoPictureDepth.h)
+  MoveInDepth();
 }
 
 bool CBaseRenderer::ZoomToActiveArea(unsigned int stereoMode, float inputFrameRatio)

@@ -68,11 +68,14 @@ public:
     uint64_t subtitleEvent{0};
     std::optional<CRect> subtitleArea; //!< where they were drawn, in pixels of the screen
     bool guiShown{false}; //!< the interface was drawn over the video in the frame before
+    //! the depth given to the whole picture (StereoPictureDepth.h), a share of its width, more is nearer
+    float pictureDepth{0.0f};
   };
 
   struct Depths
   {
-    //! the depth of the subtitles (a share of the width of the picture), where measured
+    //! the depth of the subtitles (a share of the width of the picture), where measured: in the picture
+    //! as the film has it, without Facts::pictureDepth, which moves them with the picture
     std::optional<float> subtitles;
     //! the shift of each eye's interface over the video, in pixels of the screen
     float guiPixels{0.0f};
@@ -109,6 +112,7 @@ private:
     uint64_t generation{0};
     double t{0.0};
     Area area;
+    float pictureDepth{0.0f}; //!< Facts::pictureDepth as it was drawn
     std::vector<uint8_t> rgba; //!< as CStereoDepthCapture::Collect() gives it
   };
   struct Result
@@ -124,6 +128,7 @@ private:
     uint64_t tag{0};
     double t{0.0};
     Area area;
+    float pictureDepth{0.0f};
   };
 
   void Work();
@@ -144,6 +149,7 @@ private:
   double m_lastPicture{-1.0};
   double m_lastCopy{-1.0};
   uint64_t m_tag{0};
+  float m_pictureDepth{0.0f};
   std::deque<Pending> m_pending;
   CRect m_copied; //!< the part of the eye's screen copied, in its pixels
   std::optional<CRect> m_subtitleArea; //!< the last place of the subtitles, in the same pixels

@@ -13,6 +13,7 @@
 #include "OverlayRendererUtil.h"
 #include "OverlayShape.h"
 #include "ServiceBroker.h"
+#include "StereoPictureDepth.h"
 #include "application/ApplicationComponents.h"
 #include "application/ApplicationPlayer.h"
 #include "cores/VideoPlayer/DVDCodecs/Overlay/DVDOverlay.h"
@@ -769,6 +770,13 @@ void CRenderer::GetRenderState(COverlay* o, SRenderState& state) const
     // all
     state.x += ACTIVEAREA::KeptInViewOffset(state.x, state.x + state.width, m_rv.x1, m_rv.x2);
     state.y += ACTIVEAREA::KeptInViewOffset(state.y, state.y + state.height, m_rv.y1, m_rv.y2);
+  }
+  // Hades: ... and everything goes where the picture of this eye was moved, for the depth of the whole of it
+  if (m_pictureDepth != 0.0f)
+  {
+    CGraphicContext& gfx{CServiceBroker::GetWinSystem()->GetGfxContext()};
+    state.x += KODI::STEREODEPTH::EyeMove(gfx.GetStereoMode(), gfx.GetStereoView(), m_pictureDepth,
+                                          m_rd.Width());
   }
 }
 

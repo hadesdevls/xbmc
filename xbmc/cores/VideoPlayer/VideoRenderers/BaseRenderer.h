@@ -139,6 +139,13 @@ public:
   \param view is the entire target rendering area for the video (including black bars)
   */
   void GetVideoRect(CRect& source, CRect& dest, CRect& view) const;
+  /*!
+   * \brief Hades: the depth of the whole 3D picture (StereoPictureDepth.h): the picture of each eye is
+   *        drawn moved to a side. GetVideoRect() goes on giving the place without it, the same for both
+   *        eyes, which is what the subtitles are laid out in (they are moved apart from it).
+   * \param depth a share of the width of the picture, more is nearer; 0 for a 2D video
+   */
+  void SetPictureDepth(float depth);
   float GetAspectRatio() const;
   unsigned int GetOrientation() const { return m_renderOrientation; }
 
@@ -237,6 +244,8 @@ protected:
   void ClipRenderRect(float offsetX, float offsetY, float width, float height);
   //! ... the cut itself
   void CutTo(const CRect& view);
+  //! Hades: SetPictureDepth(), for the eye drawn now: after the place of the picture is known
+  void MoveInDepth();
   //! Hades: the place of the zoom to the active area (ActiveAreaZoom.h), where it is asked and
   //! drawn: true with m_destRect set; false where Kodi's own place is to be computed. Logs its
   //! changes.
@@ -290,6 +299,11 @@ protected:
 
 private:
   bool m_alwaysClip = false;
+  //! Hades: SetPictureDepth(), and the place of the picture where it is moved (GetVideoRect())
+  float m_pictureDepth = 0.0f;
+  bool m_movedInDepth = false;
+  CRect m_placeSource;
+  CRect m_placeDest;
   //! Hades: the zoom to the active area (SetActiveAreaZoom()), whether the last place is it, and
   //! what the log said last (a line only when it changes)
   ACTIVEAREA::Decision m_activeArea;

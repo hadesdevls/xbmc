@@ -162,6 +162,9 @@ public:
   //! H.264 MVC) are decoded, and it is shown as a stereoscopic video (0: never, 1: where the
   //! display says that it takes 3D, 2: always; see KODI::MULTIVIEW)
   static constexpr auto SETTING_VIDEOPLAYER_HADES3DMVC = "videoplayer.hades3dmvc";
+  //! Hades: the depth of the whole 3D picture, in thousandths of its width, more is nearer; the
+  //! limits are KODI::STEREODEPTH::PICTURE_DEPTH_LIMIT (StereoPictureDepth.h)
+  static constexpr auto SETTING_VIDEOPLAYER_HADES3DDEPTH = "videoplayer.hades3ddepth";
   //! Hades: ask which edition to play when a Matroska file has several (MatroskaEditionChoice)
   static constexpr auto SETTING_VIDEOPLAYER_HADESMKVEDITIONS = "videoplayer.hadesmkveditions";
   //! Hades: the settings of films and episodes from add-ons kept by what they are (FilmMemory.h)

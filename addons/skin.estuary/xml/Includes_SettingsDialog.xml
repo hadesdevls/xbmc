@@ -376,6 +376,13 @@
 			<selected>System.StereoEyesSwapped</selected>
 			<visible>Integer.IsGreater(System.StereoscopicMode,0) + !Integer.IsEqual(System.StereoscopicMode,9)</visible>
 		</control>
+		<!-- Hades: the depth of the whole picture, with a slider over the video (ACTION_STEREO_PICTURE_DEPTH) -->
+		<control type="button" id="22105">
+			<include>DialogSettingButton</include>
+			<label>$LOCALIZE[66964]</label>
+			<onclick>StereoPictureDepth</onclick>
+			<visible>Integer.IsGreater(System.StereoscopicMode,0) + !Integer.IsEqual(System.StereoscopicMode,9)</visible>
+		</control>
 	</include>
 	<include name="SettingsDialogGameContent">
 		<control type="button" id="22101">

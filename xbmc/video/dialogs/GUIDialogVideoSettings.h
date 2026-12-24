@@ -99,6 +99,7 @@ protected:
   bool AllowResettingSettings() const override { return false; }
   bool Save() override;
   void SetupView() override;
+  void OnDeinitWindow(int nextWindowID) override; // (Hades)
 
   // specialization of CGUIDialogSettingsManualBase
   void InitializeSettings() override;
@@ -106,6 +107,7 @@ protected:
 private:
   int m_videoStream;
   bool m_viewModeChanged = false;
+  bool m_pictureDepthChanged = false; //!< Hades: videoplayer.hades3ddepth, saved as the dialog closes
   int m_dvOutput = 0; //!< Hades: the output chosen for the video (DVBRIDGE::OutputChoice)
   int m_pictureProfile = -1; //!< Hades: the picture profile chosen (-1 automatic, -2 none, or its place)
 #ifdef HAVE_DVBRIDGE

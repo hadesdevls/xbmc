@@ -178,6 +178,12 @@ namespace OVERLAY {
      */
     void SetMeasuredSubtitleDepth(std::optional<float> depth) { m_measuredDepth = depth; }
 
+    /*!
+     * \brief Hades: the depth of the whole 3D picture (StereoPictureDepth.h): all that is placed over
+     *        the video in depth is moved with it, on top of its own depth
+     */
+    void SetPictureDepth(float depth) { m_pictureDepth = depth; }
+
     //! Hades: what subtitles are on the screen, for their depth to be chosen once for each one
     struct SubtitleEvent
     {
@@ -415,6 +421,7 @@ namespace OVERLAY {
     std::optional<int> m_subtitlePlaneOffset;
     //! Hades: the depth measured from the picture (SetMeasuredSubtitleDepth())
     std::optional<float> m_measuredDepth;
+    float m_pictureDepth{0.0f}; //!< Hades: SetPictureDepth()
     //! Hades: the subtitles on screen (GetSubtitleEvent()): set by PrepareOverlays(), and their
     //! place by the drawing of the left eye (or of the one picture)
     bool m_subtitleVisible{false};

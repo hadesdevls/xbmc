@@ -3651,6 +3651,21 @@ msgctxt "#66963"
 msgid "Nothing is shown in 3D now: the eyes stay as they are"
 msgstr "Ahora no se muestra nada en 3D: los ojos se quedan como están"
 
+#. Hades: a setting of Player > Videos, the 3D menu of the player and the settings of the video: how near or far the whole 3D picture is seen
+msgctxt "#66964"
+msgid "Depth of the whole 3D picture"
+msgstr "Profundidad de toda la imagen 3D"
+
+#. Hades: the help of "Depth of the whole 3D picture"
+msgctxt "#66965"
+msgid "Moves the whole picture of 3D videos nearer or farther: each step moves the pictures of the two eyes apart by a thousandth of the width, half to each eye. 0 (the default) leaves the film as it was made. Above 0 everything comes towards you; below 0 everything moves back, behind the screen, which helps where things leave the screen too much or the edges of the screen cut them. Subtitles and menus go with it. It changes where everything stands, not how much depth there is between things. Where nothing of the film would be left for one of the eyes, a thin black strip is shown at both sides, a hundredth of the width at most: nothing is made up and the picture is not enlarged. On a large screen use small steps: your eyes must never have to turn outwards. It is seen as it changes in the 3D menu and the video settings of the player, and applies to every 3D video until it is changed."
+msgstr "Acerca o aleja toda la imagen de los videos 3D: cada paso separa las imágenes de los dos ojos una milésima del ancho, la mitad en cada ojo. 0 (de fábrica) deja la película como se hizo. Por encima de 0, todo se acerca a ti; por debajo, todo se va hacia atrás, detrás de la pantalla, lo que ayuda cuando las cosas se salen demasiado o los bordes de la pantalla las cortan. Los subtítulos y los menús van con ella. Cambia dónde está todo, no cuánta profundidad hay entre las cosas. Donde a uno de los ojos no le quedaría nada de la película se ve una tira negra delgada a los dos lados, de una centésima del ancho como máximo: no se inventa nada ni se amplía la imagen. En una pantalla grande usa pasos pequeños: los ojos nunca deben tener que girar hacia afuera. En el menú 3D y en los ajustes de video del reproductor se ve mientras cambia, y vale para todos los videos 3D hasta que lo cambies."
+
+#. Hades: a notification: the action StereoPictureDepth while nothing is shown in 3D
+msgctxt "#66966"
+msgid "Nothing is shown in 3D now: there is no depth to change"
+msgstr "Ahora no se ve nada en 3D: no hay profundidad que cambiar"
+
 msgctxt "#67000"
 msgid "Safe picture"
 msgstr "Imagen segura"
