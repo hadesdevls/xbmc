@@ -40,6 +40,16 @@ public:
   void ProcessAndAddOverlayIfValid(const std::shared_ptr<CDVDOverlay>& pPicture);
 
   VecOverlays* GetOverlays(); // get the first overlay in this fifo
+
+  /*!
+   * \brief Hades: the pictures of the picture-in-picture commentary of a disc (CDiscPip). They are
+   *        kept apart from the subtitles: they neither end one nor count as one, and a flush of the
+   *        subtitles leaves them. Empty but while a disc shows its window.
+   */
+  void AddPip(const std::shared_ptr<CDVDOverlay>& picture);
+  const VecOverlays& GetPip() const { return m_pip; }
+  void CleanUpPip(double pts); //!< those over at pts
+  void ClearPip();
   bool ContainsOverlayType(DVDOverlayType type);
 
   void Clear(); // clear the fifo and delete all overlays
@@ -114,6 +124,7 @@ private:
   }
 
   VecOverlays m_overlays;
+  VecOverlays m_pip; //!< Hades: AddPip()
   //! Hades: SetTitleShift(), NaN for none
   std::atomic<double> m_titleShift{std::numeric_limits<double>::quiet_NaN()};
   //! Hades: Changes() and Generation(), changed under the lock of the container

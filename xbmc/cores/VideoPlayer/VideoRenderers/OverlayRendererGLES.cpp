@@ -589,9 +589,9 @@ void COverlayTextureGLES::Render(SRenderState& state)
   }
 
   // Hades: what the disc draws, at a whole number of times its size, is not mixed
-  // (OverlayWholeScale.h)
-  const GLint filter = OVERLAY::ScaleWithoutMixing(m_isDiscMenu, m_pixelsWidth, m_pixelsHeight,
-                                                   rd.Width(), rd.Height())
+  // (OverlayWholeScale.h), nor its window, which has been scaled already (COverlayPipGLES)
+  const GLint filter = OVERLAY::ScaleWithoutMixing(m_isDiscMenu || m_isDiscPip, m_pixelsWidth,
+                                                   m_pixelsHeight, rd.Width(), rd.Height())
                            ? GL_NEAREST
                            : GL_LINEAR;
   glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, filter);

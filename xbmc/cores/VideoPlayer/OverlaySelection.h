@@ -93,6 +93,12 @@ inline OverlayPick PickOverlays(CDVDOverlayContainer& container,
   std::unique_lock lock(container);
   pick.changes = container.Changes();
   pick.generation = container.Generation();
+  // the window of a disc's commentary (CDiscPip), under the subtitles and the menus
+  for (const std::shared_ptr<CDVDOverlay>& overlay : container.GetPip())
+  {
+    if (OnScreenWith(container, *overlay, pts, duration, choice.delay))
+      pick.candidates.push_back(overlay);
+  }
   for (const std::shared_ptr<CDVDOverlay>& overlay : *container.GetOverlays())
   {
     if (!pgsPlacements)
@@ -190,6 +196,9 @@ inline OverlayPick PickAgain(CDVDOverlayContainer& container,
   std::stable_partition(candidates.begin(), candidates.end(),
                         [](const std::shared_ptr<CDVDOverlay>& overlay)
                         { return !overlay->IsDiscMenu(); });
+  std::stable_partition(candidates.begin(), candidates.end(),
+                        [](const std::shared_ptr<CDVDOverlay>& overlay)
+                        { return overlay->IsOverlayType(DVDOVERLAY_TYPE_PIP); });
   pick.candidates = std::move(candidates);
   return pick;
 }

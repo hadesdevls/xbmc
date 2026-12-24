@@ -28,6 +28,7 @@
 typedef struct ass_image ASS_Image;
 
 class CDVDOverlay;
+class CDVDOverlayPip;
 class CDVDOverlayLibass;
 class CDVDOverlayImage;
 class CDVDOverlaySpu;
@@ -68,6 +69,13 @@ namespace OVERLAY {
     static std::shared_ptr<COverlay> Create(const CDVDOverlayImage& o, CRect& rSource);
     static std::shared_ptr<COverlay> Create(const CDVDOverlaySpu& o);
     static std::shared_ptr<COverlay> Create(ASS_Image* images, float width, float height);
+    /*!
+     * \brief Hades: a picture of the window of a disc (only with OpenGL ES)
+     * \param painter what draws all of them, made with the first one: kept by the caller for as
+     *        long as the context of GL is
+     */
+    static std::shared_ptr<COverlay> Create(const CDVDOverlayPip& o,
+                                            std::shared_ptr<void>& painter);
 
     COverlay();
     virtual ~COverlay();
@@ -108,6 +116,8 @@ namespace OVERLAY {
     bool m_isBitmapSubtitle{false};
     //! Hades: what a Blu-ray disc draws itself (menus, BD-J): CDVDOverlay::IsDiscMenu()
     bool m_isDiscMenu{false};
+    //! Hades: the window of a disc's commentary (CDVDOverlayPip)
+    bool m_isDiscPip{false};
     unsigned int m_subtitleStream{0};
     SContentInset m_contentInset;
 
@@ -495,5 +505,8 @@ namespace OVERLAY {
     // arrival and disappearance (image/SPU have no per-frame change signal of their own, unlike
     // libass detect_change; and text subtitles that are turned off say nothing): OverlayVisibleSet.h
     CVisibleSet m_visible;
+    //! Hades: the picture of a disc's window that is on screen, and what draws them (Create())
+    const CDVDOverlay* m_pipVisible{nullptr};
+    std::shared_ptr<void> m_pipPainter;
   };
 }

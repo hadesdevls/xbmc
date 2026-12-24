@@ -18,6 +18,7 @@
 #include "cores/VideoPlayer/DVDCodecs/Overlay/DVDOverlay.h"
 #include "cores/VideoPlayer/DVDCodecs/Overlay/DVDOverlayImage.h"
 #include "cores/VideoPlayer/DVDCodecs/Overlay/DVDOverlayLibass.h"
+#include "cores/VideoPlayer/DVDCodecs/Overlay/DVDOverlayPip.h"
 #include "cores/VideoPlayer/DVDCodecs/Overlay/DVDOverlaySpu.h"
 #include "cores/VideoPlayer/DVDCodecs/Overlay/DVDOverlayStereoUtils.h"
 #include "cores/VideoPlayer/DVDSubtitles/DVDSubtitlesLibass.h"
@@ -486,6 +487,7 @@ void CRenderer::UnInit()
     CServiceBroker::GetSettingsComponent()->GetSettings()->Save();
 
   Flush();
+  m_pipPainter.reset(); // (Hades)
 }
 
 void CRenderer::Flush()
@@ -631,7 +633,7 @@ std::vector<CRenderer::SRenderItem> CRenderer::ResolveRenderItems(int idx, bool 
     CRect area{};
     for (const auto& item : items)
     {
-      if (!item.overlay->m_isDiscMenu)
+      if (!item.overlay->m_isDiscMenu && !item.overlay->m_isDiscPip)
         area.Union(GetContentRect(*item.overlay, item.state));
     }
     if (!area.IsEmpty())
@@ -758,7 +760,9 @@ void CRenderer::GetRenderState(COverlay* o, SRenderState& state) const
     state.y += lowerHalf ? before.y2 - after.y2 : before.y1 - after.y1;
   }
 
-  state.x += SubtitleDepth(*o);
+  // Hades: (the window of a disc's commentary is in the plane of the film)
+  if (!o->m_isDiscPip)
+    state.x += SubtitleDepth(*o);
 }
 
 float CRenderer::SubtitleDepth(const COverlay& o) const
@@ -1229,7 +1233,8 @@ bool CRenderer::HasVisibleOverlay(int idx) const
     // PGS/DVB and DVD SPU: ProcessOverlays inserts these into m_buffers
     // only at PTS values where the bitmap is on screen, so finding one
     // here means it is visible.
-    if (o.IsOverlayType(DVDOVERLAY_TYPE_IMAGE) || o.IsOverlayType(DVDOVERLAY_TYPE_SPU))
+    if (o.IsOverlayType(DVDOVERLAY_TYPE_IMAGE) || o.IsOverlayType(DVDOVERLAY_TYPE_SPU) ||
+        o.IsOverlayType(DVDOVERLAY_TYPE_PIP))
       return true;
 
     // libass (TEXT/SSA): the container stays in m_buffers for the whole
@@ -1603,6 +1608,7 @@ void CRenderer::PrepareOverlays(int idx)
 
   bool doMarkDirty = false;
   bool newSubtitle = false;
+  const CDVDOverlay* pip = nullptr; // (Hades: the window of a disc: no subtitle)
   m_visible.Begin();
   m_textDrawn.reset();
   for (auto& e : m_buffers[idx])
@@ -1629,6 +1635,9 @@ void CRenderer::PrepareOverlays(int idx)
         doMarkDirty = true;
       continue;
     }
+
+    if (o.IsOverlayType(DVDOVERLAY_TYPE_PIP))
+      pip = &o;
 
     if (!o.IsOverlayType(DVDOVERLAY_TYPE_TEXT) && !o.IsOverlayType(DVDOVERLAY_TYPE_SSA))
       continue;
@@ -1688,6 +1697,9 @@ void CRenderer::PrepareOverlays(int idx)
   if (newSubtitle && visible)
     ++m_subtitleEventCount;
   m_subtitleVisible = visible;
+
+  if (std::exchange(m_pipVisible, pip) != pip || (pip && pip->m_textureid == 0))
+    doMarkDirty = true;
 
   if (doMarkDirty)
     MarkDirty();
@@ -1779,6 +1791,10 @@ std::shared_ptr<COverlay> CRenderer::Convert(SElement& e)
       r->m_subtitleStream = o.GetSubtitleStream();
     }
   }
+#if defined(HAS_GLES)
+  else if (o.IsOverlayType(DVDOVERLAY_TYPE_PIP)) // (Hades)
+    r = COverlay::Create(static_cast<const CDVDOverlayPip&>(o), m_pipPainter);
+#endif
 
   m_textureCache[m_textureid] = r;
   o.m_textureid = m_textureid;

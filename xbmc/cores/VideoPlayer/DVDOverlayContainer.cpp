@@ -160,6 +160,7 @@ void CDVDOverlayContainer::Clear()
 {
   std::unique_lock lock(*this);
   m_overlays.clear();
+  m_pip.clear(); // (Hades)
   NewGeneration(); // (Hades)
 }
 
@@ -169,6 +170,33 @@ void CDVDOverlayContainer::ClearSubtitles()
   std::erase_if(m_overlays,
                 [](const std::shared_ptr<CDVDOverlay>& ov) { return !ov->IsDiscMenu(); });
   NewGeneration(); // (Hades)
+}
+
+void CDVDOverlayContainer::AddPip(const std::shared_ptr<CDVDOverlay>& picture)
+{
+  std::unique_lock lock(*this);
+  // a picture lasts until the next one, however long the stream says that it lasts
+  constexpr double GAP{0.25 * DVD_TIME_BASE};
+  if (!m_pip.empty() && picture->iPTSStartTime > m_pip.back()->iPTSStartTime &&
+      picture->iPTSStartTime - m_pip.back()->iPTSStopTime < GAP)
+    m_pip.back()->iPTSStopTime = picture->iPTSStartTime;
+  m_pip.push_back(picture);
+  ++m_changes;
+}
+
+void CDVDOverlayContainer::CleanUpPip(double pts)
+{
+  std::unique_lock lock(*this);
+  std::erase_if(m_pip, [pts](const auto& picture) { return picture->iPTSStopTime <= pts; });
+}
+
+void CDVDOverlayContainer::ClearPip()
+{
+  std::unique_lock lock(*this);
+  if (m_pip.empty())
+    return;
+  m_pip.clear();
+  NewGeneration();
 }
 
 size_t CDVDOverlayContainer::GetSize()

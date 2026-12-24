@@ -35,12 +35,15 @@ public:
   void Render(SRenderState& state) override;
 
   GLuint m_texture = 0;
-  float m_u;
-  float m_v;
-  bool m_pma; /*< is alpha in texture premultiplied in the values */
+  float m_u{1.0f};
+  float m_v{1.0f};
+  bool m_pma{false}; /*< is alpha in texture premultiplied in the values */
   //! Hades: the size of the picture in the texture, in its own pixels (OverlayWholeScale.h)
   int m_pixelsWidth{0};
   int m_pixelsHeight{0};
+
+protected:
+  COverlayTextureGLES() = default; //!< Hades: of what makes its texture itself
 };
 
 class COverlayGlyphGLES : public COverlay

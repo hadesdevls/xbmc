@@ -23,6 +23,7 @@ enum DVDOverlayType
   DVDOVERLAY_TYPE_IMAGE   = 3,
   DVDOVERLAY_TYPE_SSA     = 4,
   DVDOVERLAY_TYPE_GROUP   = 5,
+  DVDOVERLAY_TYPE_PIP     = 6, // (Hades: CDVDOverlayPip)
 };
 
 enum class DVDOverlayStereoView

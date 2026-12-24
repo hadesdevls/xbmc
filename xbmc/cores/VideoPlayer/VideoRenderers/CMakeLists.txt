@@ -64,9 +64,11 @@ if(TARGET ${APP_NAME_LC}::OpenGLES AND ("android" IN_LIST CORE_PLATFORM_NAME_LC 
                             "x11" IN_LIST CORE_PLATFORM_NAME_LC OR
                             "wayland" IN_LIST CORE_PLATFORM_NAME_LC))
   list(APPEND SOURCES LinuxRendererGLES.cpp
+                      OverlayPipGLES.cpp
                       OverlayRendererGLES.cpp
                       SubtitleBarsGLES.cpp)
   list(APPEND HEADERS LinuxRendererGLES.h
+                      OverlayPipGLES.h
                       OverlayRendererGLES.cpp
                       RepeatedPictureGLES.h
                       SubtitleBarsGLES.h)

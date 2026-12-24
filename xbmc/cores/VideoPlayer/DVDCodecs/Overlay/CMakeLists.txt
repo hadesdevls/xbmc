@@ -22,6 +22,7 @@ set(HEADERS DVDOverlay.h
             DVDOverlayCodecCCText.h
             DVDOverlayImage.h
             DVDOverlayLibass.h
+            DVDOverlayPip.h
             DVDOverlaySSA.h
             DVDOverlaySpu.h
             DVDOverlayText.h

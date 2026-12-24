@@ -1190,7 +1190,10 @@ void CVideoPlayerVideo::ProcessOverlays(const VideoPicture* pSource, double pts)
 
   // remove any overlays that are out of time
   if (m_syncState == IDVDStreamPlayer::SYNC_INSYNC)
+  {
     m_pOverlayContainer->CleanUp(matchPts - choice.delay);
+    m_pOverlayContainer->CleanUpPip(matchPts); // (Hades: CDiscPip)
+  }
 
   // Hades: those on screen with the frame, forced or not (OnScreenWith(): a line of a subtitle
   // file at the frame's time on the title), kept with what they were picked with; the frame draws
