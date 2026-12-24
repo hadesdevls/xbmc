@@ -32602,3 +32602,33 @@ msgstr ""
 msgctxt "#66641"
 msgid "You can try it: \"HDR10+ over DisplayPort\" in Settings > System > Display (Expert level)."
 msgstr ""
+
+#. Hades: title of the menu of the PCM equalizer (#65838) while the output in use plays the filters of its own. {0} is the name of the output: a television, a pair of headphones.
+#: xbmc/settings/HadesEqualizer.cpp
+msgctxt "#66650"
+msgid "Equalizer for {0}"
+msgstr ""
+
+#. Hades: title of the same menu while the output in use plays the filters that every output shares, and another output has its own
+#: xbmc/settings/HadesEqualizer.cpp
+msgctxt "#66651"
+msgid "General equalizer"
+msgstr ""
+
+#. Hades: entry of the same menu. The output in use, {0}, gets filters of its own.
+#: xbmc/settings/HadesEqualizer.cpp
+msgctxt "#66652"
+msgid "Use a separate equalizer for {0}"
+msgstr ""
+
+#. Hades: entry of the same menu, and title of the question in #66654. The output in use gives up the filters of its own.
+#: xbmc/settings/HadesEqualizer.cpp
+msgctxt "#66653"
+msgid "Go back to the general equalizer"
+msgstr ""
+
+#. Hades: question before #66653. {0} is the name of the output.
+#: xbmc/settings/HadesEqualizer.cpp
+msgctxt "#66654"
+msgid "{0} will use the general equalizer again. Its separate one will be deleted."
+msgstr ""

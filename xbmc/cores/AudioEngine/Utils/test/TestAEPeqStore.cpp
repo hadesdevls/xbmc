@@ -161,5 +161,43 @@ TEST_F(TestAEPeqStore, AFailureLeavesTheLastFile)
   EXPECT_FALSE(SaveChoice(file, Chosen("Preamp: -9 dB")));
   EXPECT_EQ(good, Bytes(file));
 }
+
+TEST_F(TestAEPeqStore, EachOutputHasItsFile)
+{
+  const std::string tv = "0123456789abcdef", phones = "fedcba9876543210";
+  EXPECT_EQ(file, OwnFile(file, ""));
+  EXPECT_EQ(folder / ("equalizer-" + tv + ".txt"), OwnFile(file, tv));
+  std::vector<std::string> damaged;
+  EXPECT_TRUE(LoadOwn(file, damaged).empty());
+
+  const auto general = Chosen("Preamp: -6 dB"), own = Chosen("Preamp: -20 dB", false);
+  ASSERT_TRUE(SaveChoice(file, general));
+  ASSERT_TRUE(SaveChoice(OwnFile(file, tv), own));
+  ASSERT_TRUE(SaveChoice(OwnFile(file, phones), general));
+  // What is not one of them is not read, whatever it holds.
+  for (const std::string name : {"equalizer-0123456789abcdeg.txt", "equalizer-0123456789ABCDEF.txt",
+                                 "equalizer-0123456789abcdef.txt.new", "equalizer-0123456789abcde.txt",
+                                 "equalizes-0123456789abcdef.txt"})
+    Put(folder / name, Bytes(file));
+  auto all = LoadOwn(file, damaged);
+  EXPECT_TRUE(damaged.empty());
+  ASSERT_EQ(2u, all.size());
+  EXPECT_EQ("Preamp: -20 dB", all.at(tv).filters->text);
+  EXPECT_FALSE(all.at(tv).on);
+  EXPECT_TRUE(all.at(phones).on);
+  EXPECT_EQ("Preamp: -6 dB", LoadChoice(file).choice.filters->text);
+
+  // One that cannot be trusted leaves the rest alone.
+  Put(OwnFile(file, tv), "Preamp: -20 dB");
+  all = LoadOwn(file, damaged);
+  EXPECT_EQ(std::vector<std::string>{OwnFile(file, tv)}, damaged);
+  EXPECT_EQ(1u, all.count(phones));
+  EXPECT_EQ(0u, all.count(tv));
+  // Back to the general one: no file, and after a restart none either.
+  ASSERT_TRUE(SaveChoice(OwnFile(file, phones), {}));
+  damaged.clear();
+  EXPECT_TRUE(LoadOwn(file, damaged).empty());
+  EXPECT_TRUE(LoadOwn("/nowhere/equalizer.txt", damaged).empty());
+}
 } // namespace
 #endif

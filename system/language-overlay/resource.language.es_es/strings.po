@@ -1118,3 +1118,23 @@ msgstr "LibreELEC Hades guarda el brillo máximo de tu pantalla en tres ajustes:
 msgctxt "#66633"
 msgid "There is nothing to copy: the peak brightness is already the same in all of them."
 msgstr "No hay nada que copiar: el brillo máximo ya es el mismo en todos."
+
+msgctxt "#66650"
+msgid "Equalizer for {0}"
+msgstr "Ecualizador de {0}"
+
+msgctxt "#66651"
+msgid "General equalizer"
+msgstr "Ecualizador general"
+
+msgctxt "#66652"
+msgid "Use a separate equalizer for {0}"
+msgstr "Usar un ecualizador aparte para {0}"
+
+msgctxt "#66653"
+msgid "Go back to the general equalizer"
+msgstr "Volver al ecualizador general"
+
+msgctxt "#66654"
+msgid "{0} will use the general equalizer again. Its separate one will be deleted."
+msgstr "{0} volverá a usar el ecualizador general. El que tenía aparte se borrará."

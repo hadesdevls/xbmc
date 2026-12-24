@@ -9,16 +9,18 @@
 #include "AEPeqStore.h"
 
 #if defined(TARGET_LINUX)
+#include "AEPeqOutput.h"
 #include "platform/posix/utils/FileHandle.h"
 
-#include <array>
 #include <cerrno>
 #include <charconv>
 #include <cmath>
 #include <cstdio>
+#include <memory>
 #include <string_view>
 #include <utility>
 
+#include <dirent.h>
 #include <fcntl.h>
 #include <sys/stat.h>
 #include <unistd.h>
@@ -36,23 +38,13 @@ constexpr std::string_view TITLE = "# LibreELEC Hades PCM equalizer 1 ";
 constexpr size_t DIGITS = 16;
 constexpr size_t MAX_LINE = 128;
 
-// A file that was cut short can still be valid filters, and much louder ones.
-std::string Checksum(std::string_view text)
-{
-  uint64_t sum = 0xcbf29ce484222325; // FNV-1a
-  for (const char c : text)
-    sum = (sum ^ static_cast<unsigned char>(c)) * 0x100000001b3;
-  std::array<char, DIGITS + 1> digits;
-  std::snprintf(digits.data(), digits.size(), "%016llx", static_cast<unsigned long long>(sum));
-  return digits.data();
-}
-
 std::optional<Choice> Parse(std::string_view text)
 {
   if (!text.starts_with(TITLE))
     return {};
   text.remove_prefix(TITLE.size());
-  if (text.size() < DIGITS || text.substr(0, DIGITS) != Checksum(text.substr(DIGITS)))
+  // A file that was cut short can still be valid filters, and much louder ones.
+  if (text.size() < DIGITS || text.substr(0, DIGITS) != Digits(text.substr(DIGITS)))
     return {};
   text.remove_prefix(DIGITS);
   const bool on = text.starts_with(" on ");
@@ -136,11 +128,39 @@ bool SaveChoice(const std::string& file, const Choice& choice)
                     choice.filters->text;
   const auto next = file + ".new";
   unlink(next.c_str());
-  if (Write(next, std::string(TITLE) + Checksum(body) + body) &&
+  if (Write(next, std::string(TITLE) + Digits(body) + body) &&
       rename(next.c_str(), file.c_str()) == 0)
     return fsync(folder) == 0;
   unlink(next.c_str());
   return false;
+}
+
+std::string OwnFile(const std::string& file, const std::string& key)
+{
+  return key.empty() ? file : file.substr(0, file.rfind('.')) + '-' + key + ".txt";
+}
+
+Control::Own LoadOwn(const std::string& file, std::vector<std::string>& damaged)
+{
+  Control::Own own;
+  const auto folder = file.substr(0, file.rfind('/') + 1);
+  const std::unique_ptr<DIR, decltype([](DIR* d) { closedir(d); })> names(opendir(folder.c_str()));
+  while (const auto* entry = names ? readdir(names.get()) : nullptr)
+  {
+    const std::string path = folder + entry->d_name;
+    if (path.size() != OwnFile(file, std::string(DIGITS, '0')).size())
+      continue;
+    const auto key = path.substr(path.size() - DIGITS - 4, DIGITS);
+    if (path != OwnFile(file, key) ||
+        key.find_first_not_of("0123456789abcdef") != std::string::npos)
+      continue;
+    auto saved = LoadChoice(path);
+    if (saved.damaged)
+      damaged.push_back(path);
+    else if (saved.choice.filters)
+      own[key] = std::move(saved.choice);
+  }
+  return own;
 }
 } // namespace AE::PEQ
 #endif

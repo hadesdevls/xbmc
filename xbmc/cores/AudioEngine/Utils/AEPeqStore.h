@@ -11,6 +11,7 @@
 #include "AEPeqControl.h"
 
 #include <string>
+#include <vector>
 
 namespace AE::PEQ
 {
@@ -28,5 +29,11 @@ struct Saved
 // All of it or nothing: until the new file is on the disk, the last one stays.
 // A damaged one is kept with another name. No filters means no file.
 [[nodiscard]] bool SaveChoice(const std::string& file, const Choice& choice);
+
+// An output that has its own has another file beside that one, by its key. No key:
+// the same file.
+[[nodiscard]] std::string OwnFile(const std::string& file, const std::string& key);
+// All of them. The files that cannot be trusted are named, and left out.
+[[nodiscard]] Control::Own LoadOwn(const std::string& file, std::vector<std::string>& damaged);
 #endif
 } // namespace AE::PEQ

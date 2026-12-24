@@ -87,16 +87,20 @@ Control* Equalizer()
   return engine ? &engine->Equalizer() : nullptr;
 }
 
-// Of the profile that is loaded now.
-std::string File()
+// Of the profile that is loaded now: the general one, or the one of an output.
+std::string File(const std::string& whose)
 {
-  return CSpecialProtocol::TranslatePath("special://profile/hades-pcm-equalizer.txt");
+  const auto file = CSpecialProtocol::TranslatePath("special://profile/hades-pcm-equalizer.txt");
+#if defined(TARGET_LINUX)
+  return OwnFile(file, whose);
+#else
+  return file;
+#endif
 }
 
 struct Dialog
 {
   std::shared_ptr<const std::string> session;
-  std::string file;
 
   Control* Engine() const { return session == Session() ? Equalizer() : nullptr; }
 
@@ -122,10 +126,20 @@ struct Dialog
         case Action::UNDO:
           items.emplace_back(Label(65843));
           break;
+        case Action::SEPARATE:
+          items.emplace_back(StringUtils::Format(Label(66652), state.place.name));
+          break;
+        case Action::GENERAL:
+          items.emplace_back(Label(66653));
+          break;
       }
     }
-    const int index = Select(
-        StringUtils::Format("{}   {}", Label(65838), Label(state.choice.on ? 16041 : 351)), items);
+    // Which one it is. Where no output has its own, there is only one.
+    const auto title = state.own      ? StringUtils::Format(Label(66650), state.place.name)
+                       : state.others ? Label(66651)
+                                      : Label(65838);
+    const int index =
+        Select(StringUtils::Format("{}   {}", title, Label(state.choice.on ? 16041 : 351)), items);
     return index < 0 ? std::nullopt : std::optional{actions[index]};
   }
 
@@ -160,15 +174,24 @@ struct Dialog
       Message(Label(65846));
   }
 
+  bool Give(const Control::State& state) const
+  {
+    return HELPERS::ShowYesNoDialogText(
+               CVariant{Label(66653)},
+               CVariant{StringUtils::Format(Label(66654), state.place.name)}) ==
+           HELPERS::DialogResponse::CHOICE_YES;
+  }
+
   void Neutral() const { Message(Label(65817)); }
   void NotSaved() const { Message(Label(65819)); }
 
   // The disk can take a while to confirm.
-  bool Save(const Choice& choice) const
+  bool Save(const Control::Change& change) const
   {
+    const auto file = File(change.whose);
     auto done = std::make_shared<bool>(false);
 #if defined(TARGET_LINUX)
-    CGUIDialogBusy::WaitDetached([path = file, choice, done](const std::atomic<bool>&)
+    CGUIDialogBusy::WaitDetached([path = file, choice = change.choice, done](const std::atomic<bool>&)
                                  { *done = SaveChoice(path, choice); },
                                  100, false);
 #endif
@@ -273,13 +296,19 @@ void ShowEqualizer()
 
   const auto settings = CServiceBroker::GetSettingsComponent();
   const auto profiles = settings ? settings->GetProfileManager() : nullptr;
-  Dialog dialog{Session(), File()};
+  Dialog dialog{Session()};
   if (!dialog.session || !profiles || profiles->GetReadyProfileId() < 0)
     return;
 #if defined(TARGET_LINUX)
-  const auto* control = dialog.Engine();
-  if (control && !control->Get().choice.filters && LoadChoice(dialog.file).damaged)
-    Message(Label(65818));
+  if (const auto* control = dialog.Engine())
+  {
+    const auto state = control->Get();
+    if (!state.own && !state.place.key.empty() && LoadChoice(File(state.place.key)).damaged)
+      HELPERS::ShowOKDialogText(CVariant{StringUtils::Format(Label(66650), state.place.name)},
+                                CVariant{Label(65818)});
+    if (!state.choice.filters && LoadChoice(File({})).damaged)
+      Message(Label(65818));
+  }
 #endif
   EDITOR::Edit(dialog);
 }
@@ -291,12 +320,24 @@ void EnterProfile()
   if (!control)
     return;
   const auto session = control->Get().session;
-  const auto file = File();
+  const auto file = File({});
   auto saved = LoadChoice(file);
+  std::vector<std::string> damaged;
+  auto own = LoadOwn(file, damaged);
   if (saved.damaged)
-    CLog::Log(LOGWARNING, "PCM equalizer: {} is damaged and is not used", file);
-  else if (saved.choice.filters && control->Restore(session, std::move(saved.choice)))
-    CLog::Log(LOGINFO, "PCM equalizer: {}", control->Get().choice.on ? "on" : "off");
+    damaged.push_back(file);
+  for (const auto& path : damaged)
+    CLog::Log(LOGWARNING, "PCM equalizer: {} is damaged and is not used", path);
+  const auto outputs = own.size();
+  if ((saved.choice.filters || outputs) &&
+      control->Restore(session, std::move(saved.choice), std::move(own)))
+  {
+    const auto state = control->Get();
+    CLog::Log(LOGINFO, "PCM equalizer: {}{}", state.choice.on ? "on" : "off",
+              outputs == 0 ? std::string()
+                           : StringUtils::Format(", {} for this output. Outputs with their own: {}",
+                                                 state.own ? "its own" : "the general one", outputs));
+  }
 #endif
 }
 

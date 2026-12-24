@@ -22,6 +22,7 @@
 #include "cores/AudioEngine/Interfaces/IAudioCallback.h"
 #include "cores/AudioEngine/Utils/AEChannelsBeyondEld.h"
 #include "cores/AudioEngine/Utils/AEPcmChannels.h"
+#include "cores/AudioEngine/Utils/AEPeqOutput.h"
 #include "cores/AudioEngine/Utils/AEStreamData.h"
 #include "cores/AudioEngine/Utils/AEStreamInfo.h"
 #include "cores/AudioEngine/Utils/AEUtil.h"
@@ -2308,7 +2309,53 @@ void CActiveAE::ConfigureEqualizer()
     for (unsigned int i = 0; i < layout.Count(); ++i)
       output->speakers.push_back(layout[i]);
   }
-  m_equalizer.Open(std::move(output), m_filters);
+  m_equalizer.Open(std::move(output), m_filters, EqualizerPlace());
+  SayEqualizer();
+}
+
+AE::PEQ::Place CActiveAE::EqualizerPlace() const
+{
+  std::string key = m_openedDriver + ':' + m_openedDevice;
+  if (m_mode != MODE_PCM || m_openedDevice.empty())
+  {
+    AESinkDevice dev = CAESinkFactory::ParseDevice(m_settings.device);
+    // (a value that names no driver, Kodi's "Default", as PublishSoundOutputs())
+    if (dev.driver.empty() || dev.name.empty())
+      dev = CAESinkFactory::ParseDevice(m_sink.FallbackOutput(false));
+    if (dev.driver.empty() || dev.name.empty())
+      return {};
+    key = dev.driver + ':' + dev.name;
+  }
+
+  // Its display, or the last one that it had: one in standby can say nothing of itself
+  std::string title;
+  KODI::UTILS::DisplayIdentity display;
+  if (const auto seen = m_soundSeen.find(key); seen != m_soundSeen.end())
+    display = seen->second.identity;
+  for (const auto& [listed, info] : m_sink.ListedOutputs())
+  {
+    if (listed != key)
+      continue;
+    title = info.GetFriendlyName();
+    if (info.m_display == CAEDeviceInfo::Display::PRESENT && info.m_displayIdentity.Known())
+      display = info.m_displayIdentity;
+  }
+  const auto played = m_played.find(key);
+  const auto [name, playedTitle] = played != m_played.end() ? played->second : AEPlayedOutput{};
+  return AE::PEQ::PlaceOf(key, title, display, name, playedTitle);
+}
+
+// (by its key, as its file: the name of some headphones can be that of a person)
+void CActiveAE::SayEqualizer()
+{
+  const std::string whose = m_equalizer.Get().Whose();
+  if (whose == m_equalizerTold)
+    return;
+  m_equalizerTold = whose;
+  if (whose.empty())
+    CLog::Log(LOGINFO, "ActiveAE - this output plays the general equalizer");
+  else
+    CLog::Log(LOGINFO, "ActiveAE - this output has its own equalizer ({})", whose);
 }
 
 bool CActiveAE::ResamplerFailed()
@@ -6803,7 +6850,12 @@ void CActiveAE::HandleDeviceCountChange(const std::string& driver, bool defaultD
       IsSameDevice(currentDriver, currentDevice, validated)};
 
   if (!INTERNAL::ShouldReconfigure(decision))
+  {
+    // Hades: the output stays open, and its display can be known only now or be another one
+    m_equalizer.Move(EqualizerPlace());
+    SayEqualizer();
     return;
+  }
 
   UnconfigureSink();
   LoadSettings();

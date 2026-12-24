@@ -25,18 +25,22 @@ enum class Action
   VIEW,
   ENABLE,
   DISABLE,
-  UNDO
+  UNDO,
+  SEPARATE, // This output gets its own.
+  GENERAL // It goes back to the general one.
 };
 
-// One visit to the equalizer, from the menu to the change. Every dialog can stay
-// open while the user signs out or Kodi closes. Ask for the engine again after
-// each one, and let it refuse a change that belongs to an earlier session.
+// From the menu to the change. Every dialog can stay open while the user signs
+// out, Kodi closes or the sound goes to another output. Ask for the engine again
+// after each one, let it refuse a change that belongs to an earlier session, and
+// change the filters that the menu showed. True: the menu has something else to
+// offer.
 template<class Dialog>
-void Edit(Dialog& dialog)
+bool Visit(Dialog& dialog)
 {
   auto* control = dialog.Engine();
   if (!control)
-    return;
+    return false;
   const auto state = control->Get();
   std::vector<Action> actions{Action::IMPORT};
   if (state.choice.filters)
@@ -46,39 +50,74 @@ void Edit(Dialog& dialog)
   }
   if (state.previous)
     actions.push_back(Action::UNDO);
+  if (state.own)
+    actions.push_back(Action::GENERAL);
+  else if (!state.place.key.empty())
+    actions.push_back(Action::SEPARATE);
   const auto action = dialog.Choose(actions, state);
   if (!action || std::find(actions.begin(), actions.end(), *action) == actions.end())
-    return;
+    return false;
 
   Choice next{state.choice.filters, *action == Action::ENABLE};
   if (*action == Action::VIEW)
   {
     dialog.Review(*next.filters, state, false);
-    return;
+    return false;
   }
-  if (*action == Action::IMPORT)
+  // An output starts with a copy of the general one, and sounds the same. If there
+  // is nothing to copy, with a file.
+  const bool copy = *action == Action::SEPARATE && state.choice.filters;
+  if (copy)
+    next = state.choice;
+  else if (*action == Action::GENERAL)
+  {
+    if (!dialog.Give(state))
+      return false;
+    next = {};
+  }
+  else if (*action == Action::IMPORT || *action == Action::SEPARATE)
   {
     const auto path = dialog.Pick();
     if (path.empty())
-      return;
+      return false;
     auto result = dialog.Load(path);
     if (!result)
-      return;
+      return false;
     auto* filters = std::get_if<Filters>(&*result);
     if (!filters)
-      return dialog.Report(*result);
+    {
+      dialog.Report(*result);
+      return false;
+    }
     if (!ChangesSound(filters->profile))
-      return dialog.Neutral();
+    {
+      dialog.Neutral();
+      return false;
+    }
     if (!dialog.Review(*filters, state, true))
-      return;
+      return false;
     next = {std::make_shared<const Filters>(std::move(*filters)), true};
   }
 
   control = dialog.Engine();
-  if (!control || !(*action == Action::UNDO ? control->Undo(state.session)
-                                            : control->Set(state.session, std::move(next))))
-    return;
-  if (!dialog.Save(control->Get().choice))
+  if (!control)
+    return false;
+  const auto whose = *action == Action::SEPARATE ? state.place.key : state.Whose();
+  const auto change = *action == Action::UNDO
+                          ? control->Undo(state.session, state.place.key)
+                          : control->Set(state.session, whose, std::move(next));
+  if (!change)
+    return false;
+  if (!dialog.Save(*change))
     dialog.NotSaved();
+  return copy;
+}
+
+template<class Dialog>
+void Edit(Dialog& dialog)
+{
+  while (Visit(dialog))
+  {
+  }
 }
 } // namespace AE::PEQ::EDITOR

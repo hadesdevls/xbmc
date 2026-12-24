@@ -530,6 +530,9 @@ protected:
                      const std::string& device);
   void Configure(AEAudioFormat *desiredFmt = NULL);
   void ConfigureEqualizer();
+  //! Hades: the output whose own filters are for its PCM, which passthrough can leave for another
+  AE::PEQ::Place EqualizerPlace() const;
+  void SayEqualizer();
   AEAudioFormat GetInputFormat(AEAudioFormat *desiredFmt = NULL);
   CActiveAEStream* CreateStream(MsgStreamNew *streamMsg);
   void DiscardStream(CActiveAEStream *stream);
@@ -732,6 +735,7 @@ protected:
   // buffers
   std::unique_ptr<CActiveAEBufferPoolResample> m_sinkBuffers;
   AE::PEQ::Control m_equalizer; //!< Hades: the filters that the user chose, and off by default
+  std::string m_equalizerTold; //!< whose they were in the log
   std::unique_ptr<AE::PEQ::Processor> m_filters; //!< those that play, of the engine thread
   std::unique_ptr<CActiveAEBufferPoolResample> m_vizBuffers;
   std::unique_ptr<CActiveAEBufferPool> m_vizBuffersInput;

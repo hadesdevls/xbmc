@@ -62,6 +62,7 @@ set(HEADERS AEResampleFactory.h
             Utils/AEPeqControl.h
             Utils/AEPeqDesign.h
             Utils/AEPeqImport.h
+            Utils/AEPeqOutput.h
             Utils/AEPeqProcessor.h
             Utils/AEPeqStore.h
             Utils/AEPeqText.h
