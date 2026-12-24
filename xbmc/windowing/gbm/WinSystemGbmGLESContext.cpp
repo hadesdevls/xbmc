@@ -7581,7 +7581,11 @@ int CWinSystemGbmGLESContext::RenderHdr10Tunnel(const CDVBridgeGLES::Layer& laye
     m_dvBridge->SetLut(LutFor(DISPLAY_LUT::Output::HDR_DISPLAY_MAPS));
   m_dvFrame = m_dvBridge && m_dvBridge->PrepareTunnel(layer, plain, view);
   LutDrawn(m_dvFrame, false, false);
-  DVGpuTimerTag(false, false, false, false, false, 0, true, false, 0, false, 0, false, false, false);
+  // Hades: a picture drawn again that took what its frame before made (CDVBridgeGLES::Reused())
+  // costs less than a picture: the guard of the tunnel does not take its time
+  const bool reused = m_dvFrame && m_dvBridge->Reused();
+  DVGpuTimerTag(false, false, false, false, false, 0, !reused, false, 0, false, 0, false, false,
+                false);
   if (!m_dvFrame)
   {
     m_dvShown = {};
