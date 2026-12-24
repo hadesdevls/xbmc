@@ -22,6 +22,7 @@
 #include "cores/AudioEngine/Encoders/AEEncoderFFmpeg.h"
 #include "cores/AudioEngine/Interfaces/IAudioCallback.h"
 #include "cores/AudioEngine/Utils/AEChannelsBeyondEld.h"
+#include "cores/AudioEngine/Utils/AEPeqProfile.h"
 #include "cores/AudioEngine/Utils/AEPcmChannels.h"
 #include "cores/AudioEngine/Utils/AEStreamData.h"
 #include "cores/AudioEngine/Utils/AEStreamInfo.h"
@@ -49,6 +50,12 @@ using namespace AE;
 using namespace ActiveAE;
 
 using namespace std::chrono_literals;
+
+void AE::PEQ::LeaveProfile()
+{
+  if (auto* engine = dynamic_cast<CActiveAE*>(CServiceBroker::GetActiveAE()))
+    engine->PcmControl().LeaveProfile();
+}
 
 namespace
 {

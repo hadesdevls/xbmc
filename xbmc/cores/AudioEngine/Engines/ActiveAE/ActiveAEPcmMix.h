@@ -77,6 +77,9 @@ public:
                AEQuality quality,
                unsigned int durationMs);
   void Withdraw();
+  // Invalidate the outgoing user even when opening the login screen leaves
+  // the same audio engine, device and master profile in place.
+  void LeaveProfile();
   bool Pending() const { return m_pending.load(std::memory_order_acquire); }
   void Transfer(std::unique_ptr<CPcmMix>& active);
 
@@ -97,9 +100,11 @@ private:
   Selection m_choice;
   std::optional<AE::PEQ::Output> m_output;
   std::shared_ptr<const Route> m_bound;
+  uint64_t m_boundSession{};
   // Shared. No allocation or waiting on the mixing path.
   mutable std::mutex m_lock;
   std::shared_ptr<const Route> m_route;
+  uint64_t m_session{1};
   std::shared_ptr<std::atomic<bool>> m_allowed;
   std::unique_ptr<CPcmMix> m_exchange;
   std::atomic<bool> m_pending{false};

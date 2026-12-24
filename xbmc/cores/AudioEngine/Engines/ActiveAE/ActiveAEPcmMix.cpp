@@ -208,6 +208,16 @@ void CPcmControl::RevokeLocked()
   m_allowed.reset();
 }
 
+void CPcmControl::LeaveProfile()
+{
+  // A pending worker does not own this lock. Reject its result even if
+  // the same user logs back in before the owner processes the callback.
+  std::lock_guard lock(m_lock);
+  RevokeLocked();
+  if (m_session)
+    ++m_session;
+}
+
 void CPcmControl::Withdraw()
 {
   std::lock_guard lock(m_lock);
@@ -245,18 +255,22 @@ std::optional<AE::PEQ::Output> CPcmControl::Bind(int account)
 {
   auto opening = m_sink.PcmOpening();
   std::shared_ptr<const Route> route;
+  uint64_t session;
   {
     std::lock_guard lock(m_lock);
     route = m_route;
+    session = m_session;
   }
-  if (account < 0 || !route || !opening || opening->sampleRate != route->device.m_sampleRate ||
+  if (account < 0 || !session || !route || !opening ||
+      opening->sampleRate != route->device.m_sampleRate ||
       opening->channels != route->device.m_channelLayout ||
       !m_sink.MatchesPcmOpening(opening->generation))
   {
     Unbind();
     return {};
   }
-  if (route == m_bound && m_output && m_output->opening == opening->generation &&
+  if (session == m_boundSession && route == m_bound && m_output &&
+      m_output->opening == opening->generation &&
       m_output->account == account)
     return m_output;
 
@@ -274,6 +288,7 @@ std::optional<AE::PEQ::Output> CPcmControl::Bind(int account)
   m_choice.Bind(target);
   m_output = std::move(target);
   m_bound = std::move(route);
+  m_boundSession = session;
   if (!Matches(account))
     Unbind();
   return m_output;
@@ -295,7 +310,8 @@ bool CPcmControl::Matches(int account) const
   if (!m_output || account != m_output->account)
     return false;
   std::lock_guard lock(m_lock);
-  return m_bound && m_route == m_bound && m_sink.MatchesPcmOpening(m_output->opening);
+  return m_bound && m_session == m_boundSession &&
+         m_route == m_bound && m_sink.MatchesPcmOpening(m_output->opening);
 }
 
 CPcmControl::Ticket CPcmControl::Begin(int account, const AE::PEQ::Limits& limits)
@@ -323,7 +339,8 @@ bool CPcmControl::Queue(const Selection& next)
       return false;
   }
   std::lock_guard lock(m_lock);
-  if (m_bound != m_route || !m_sink.MatchesPcmOpening(m_output->opening))
+  if (m_session != m_boundSession || m_bound != m_route ||
+      !m_sink.MatchesPcmOpening(m_output->opening))
     return false;
   RevokeLocked();
   if (ready)
@@ -366,7 +383,8 @@ CPcmControl::Selection::View CPcmControl::Selected(int account)
   if (!Matches(account))
     return {};
   std::lock_guard lock(m_lock);
-  if (m_route != m_bound || !m_allowed || !m_allowed->load(std::memory_order_acquire))
+  if (m_session != m_boundSession || m_route != m_bound || !m_allowed ||
+      !m_allowed->load(std::memory_order_acquire) || !m_sink.MatchesPcmOpening(m_output->opening))
     return {};
   return m_choice.Current();
 }

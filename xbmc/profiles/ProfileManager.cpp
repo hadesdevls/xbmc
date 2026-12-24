@@ -24,6 +24,7 @@
 #include "application/Application.h" //! @todo Remove me
 #include "application/ApplicationPowerHandling.h"
 #include "application/ApplicationSkinHandling.h"
+#include "cores/AudioEngine/Utils/AEPeqProfile.h"
 #include "dialogs/GUIDialogKaiToast.h"
 #include "events/EventLog.h"
 #include "events/EventLogManager.h"
@@ -280,6 +281,7 @@ bool CProfileManager::Save() const
 
 void CProfileManager::Clear()
 {
+  AE::PEQ::LeaveProfile();
   std::unique_lock lock(m_critical);
   m_usingLoginScreen = false;
   m_profileLoadedForLogin = false;
@@ -345,6 +347,7 @@ bool CProfileManager::LoadProfileInternal(unsigned int index)
   {
     CSingleExit release(m_critical);
     auto& windows = CServiceBroker::GetGUI()->GetWindowManager();
+    AE::PEQ::LeaveProfile();
     windows.BeginProfileSwitch();
     windows.ResetProfileHistory();
     PrepareLoadProfile(index);
@@ -644,6 +647,7 @@ void CProfileManager::LogOff()
 
   CNetworkBase &networkManager = CServiceBroker::GetNetwork();
 
+  AE::PEQ::LeaveProfile();
   g_application.StopPlaying();
 
   if (CMusicLibraryQueue::GetInstance().IsScanningLibrary())
@@ -882,6 +886,7 @@ bool CProfileManager::LoadLoginProfile()
   else if (m_profileDataReady &&
            !g_application.GetComponent<CApplicationSkinHandling>()->ProfileLoadFailed())
   {
+    AE::PEQ::LeaveProfile();
     if (m_pendingWindow)
       m_pendingWindow->loginOnly = true;
     else
