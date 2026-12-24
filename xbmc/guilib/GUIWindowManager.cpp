@@ -465,6 +465,7 @@ bool CGUIWindowManager::DestroyWindows()
     DestroyWindow(WINDOW_DIALOG_PLAYER_PROCESS_INFO);
     DestroyWindow(WINDOW_DIALOG_HADES_PLAYER_INFO);
     DestroyWindow(WINDOW_DIALOG_HADES_PROJECTOR);
+    DestroyWindow(WINDOW_DIALOG_HADES_PHONE);
 #ifdef HAVE_DVBRIDGE
     DestroyWindow(WINDOW_DIALOG_HADES_SCOPES);
     DestroyWindow(WINDOW_DIALOG_HADES_BADGES);
