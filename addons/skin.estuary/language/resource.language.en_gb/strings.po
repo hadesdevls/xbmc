@@ -2414,6 +2414,18 @@ msgctxt "#31927"
 msgid "the output driver cannot send DV Low-Latency"
 msgstr ""
 
+#: addons/skin.estuary/xml/DialogPlayerProcessInfo.xml
+#. Name of a row of the Dolby Vision page of the player information: how native output tells the TV that Dolby Vision comes, shown only where it is the older signalling (HDMI 1.4b)
+msgctxt "#31928"
+msgid "Signalling"
+msgstr ""
+
+#: addons/skin.estuary/xml/DialogPlayerProcessInfo.xml
+#. Its value: the HDMI vendor InfoFrame of HDMI 1.4b, which TVs of 2016 ask for, in place of the Dolby one
+msgctxt "#31929"
+msgid "HDMI 1.4b vendor InfoFrame"
+msgstr ""
+
 #: addons/skin.estuary/xml/Variables.xml
 #. Reason on the Dolby Vision page of the player information: the graphics driver does not offer something that native output needs on this output (a property of the connector, or another plane is in use); the log says what
 msgctxt "#31930"
