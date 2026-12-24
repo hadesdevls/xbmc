@@ -7248,6 +7248,19 @@ bool CWinSystemGbmGLESContext::DVAheadWanted()
     m_dvAheadMode = m_dvEngine.ahead == CDVEngineSettings::Ahead::NEVER    ? CDVAhead::Mode::NEVER
                     : m_dvEngine.ahead == CDVEngineSettings::Ahead::ALWAYS ? CDVAhead::Mode::ALWAYS
                                                                            : CDVAhead::Mode::NEEDED;
+    // Hades: on nvidia-drm, frames ahead only where frames presented the way that waits miss their
+    // refreshes again and again, measured, and not because of their GPU time
+    // (CDVAhead::SetMissesOnly()): the way that waits is the one tried on NVIDIA
+    const bool missesOnly =
+        m_dvAheadMode == CDVAhead::Mode::NEEDED && DriverName() == "nvidia-drm";
+    m_dvAhead.SetMissesOnly(missesOnly);
+    if (missesOnly && !std::exchange(m_dvAheadMissesTold, true))
+      CLog::Log(LOGINFO,
+                "DVBridge: on nvidia-drm, Dolby Vision is presented a frame ahead only where "
+                "frames presented the way that waits miss their refreshes again and again (as "
+                "measured), not because of the time that the GPU takes for them: the way that "
+                "waits is the one tried on NVIDIA (advancedsettings.xml: dvaheadalways asks for "
+                "frames ahead always)");
   }
   return m_dvAhead.Wanted(m_dvAheadMode, DVRefreshPeriodMs());
 #else
