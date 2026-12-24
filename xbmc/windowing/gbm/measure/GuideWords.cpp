@@ -89,7 +89,7 @@ unsigned int WhatOf(const std::string& word)
       One{"odd", 67185},      One{"screen", 67186},    One{"clip", 67186},        One{"way", 67087},
       One{"locked", 67188},   One{"light", 67189},     One{"position", 67190},    One{"bright", 67191},
       One{"file", 67192},     One{"unsupported", 67192}, One{"write", 67193},     One{"full", 67193},
-      One{"codes-write", 67193}, One{"codes-net", 67194}, One{"codes-bad", 67195}, One{"wrong", 67158},
+      One{"codes-write", 67193}, One{"codes-net", 67194}, One{"codes-bad", 67195}, One{"another", 67158},
   };
   const auto one = std::ranges::find(ALL, word, &One::word);
   return one == ALL.end() ? 67187 : one->text; // (all the others: the meter does not answer)
@@ -274,7 +274,7 @@ Sheet SheetOf(const State& s, const Words& w)
       break;
     case Step::UNPLUGGED:
       out.title = w(67156);
-      out.text = w(s.trouble == "wrong" ? 67158 : 67157);
+      out.text = w(s.trouble == "another" ? 67158 : 67157);
       add(Press::BACK, w(67155));
       break;
     case Step::RESULT:

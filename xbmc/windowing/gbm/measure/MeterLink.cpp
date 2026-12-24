@@ -416,7 +416,7 @@ std::string CMeterLink::Again()
   std::string wrong = Connect();
   // (another one: what was read with the first is of no use with it)
   if (wrong.empty() && m_meter.model != meter.model)
-    wrong = "wrong";
+    wrong = "another";
   if (wrong.empty() && !kind.empty())
     wrong = Choose(kind);
   if (std::string what; wrong.empty() && !file.empty())

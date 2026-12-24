@@ -83,7 +83,8 @@ public:
    * \brief The meter was unplugged: another connection, with what had been chosen on this one
    *
    * It may be asked again and again until the meter is there ("none", or "busy" while the program
-   * of the connection before is still ending): what had been chosen is kept until then.
+   * of the connection before is still ending; "another": there is one, and it is not of that kind):
+   * what had been chosen is kept until then.
    */
   std::string Again();
 
