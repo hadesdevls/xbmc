@@ -2679,7 +2679,7 @@ msgstr ""
 #: system/settings/settings.xml
 #. Setting help: Dolby Vision sent as HDR10+ (core #40927)
 msgctxt "#32101"
-msgid "For a display that takes HDR10+ and not Dolby Vision, as many Samsung TVs. A Dolby Vision video rebuilt as HDR10 is sent as HDR10+: with each scene, dynamic metadata that Hades measures from the rebuilt picture (the average and the distribution of its brightness), so that the display adapts each scene as it adapts an HDR10+ film. The scenes are those of the Dolby Vision metadata. These metadata are not the studio's, and no tone curve is sent: the display makes its own. Profile 8.1 is then rebuilt too; profile 7 as the setting above says. The first picture of a scene waits for its own measurement where it comes before the next refresh, else it goes out with the metadata of the scene before; the display may show a scene otherwise than as plain HDR10. Not while the picture is mapped to the display. Applies from the next video."
+msgid "For a display that takes HDR10+ and not Dolby Vision, as many Samsung TVs. A Dolby Vision video rebuilt as HDR10 is sent as HDR10+: with each scene, dynamic metadata that Hades measures from the rebuilt picture (the average and the distribution of its brightness), so that the display adapts each scene as it adapts an HDR10+ film. The scenes are those of the Dolby Vision metadata. These metadata are not the studio's, and no tone curve is sent: the display makes its own. Profile 8.1 is then rebuilt too; profile 7 as the setting above says. The first picture of a scene waits for its own measurement where it comes before the next refresh, else it goes out with the metadata of the scene before; the display may show a scene otherwise than as plain HDR10. Not while the picture is mapped to the display. For one video, the video settings of the player can send it as plain HDR10 or as HDR10+, whatever this setting says. Applies from the next video."
 msgstr ""
 
 #. Hades, the Dolby Vision page of the player information: a Dolby Vision picture rebuilt and sent as HDR10+, with dynamic metadata measured from it
@@ -3113,6 +3113,54 @@ msgstr ""
 #. Hades: help of setting "bluray.hadessimulate3d" (core #39893)
 msgctxt "#32341"
 msgid "For Blu-ray 3D discs that do not start, or stay on a black screen, on a display without 3D. The disc is told that the player and the display show 3D, and plays in 2D (one eye), as a 3D film plays here on such a display. A disc that would choose its 2D version may then choose the 3D one, whose menus can look different. Off: every disc is told what the display says. Where both views of 3D Blu-ray video are decoded, a disc is told so already."
+msgstr ""
+
+#: system/settings/settings.xml
+#. Hades: setting label: with Dolby Vision and HDR10+ in one video (core #40994)
+msgctxt "#32420"
+msgid "With Dolby Vision and HDR10+ in one video"
+msgstr ""
+
+#: system/settings/settings.xml
+#. Hades: setting help: with Dolby Vision and HDR10+ in one video (core #40995)
+msgctxt "#32421"
+msgid "For a video that has both Dolby Vision and HDR10+ metadata of its own, on a display that takes both. Dolby Vision (the default) plays it as before. HDR10+ sends its base layer, the HDR10 picture, with its own HDR10+ metadata, picture by picture; its Dolby Vision is left aside, the enhancement layer of a profile 7 video too. Only for videos whose base layer is HDR10 (profile 7 from a Blu-ray disc, and 8.1). On a display that does not take both, nothing changes. Applies from the next video; for one video, \"Dolby Vision output (this video)\" in its video settings can choose either."
+msgstr ""
+
+#: system/settings/settings.xml
+#. Hades: setting value: Dolby Vision, as before (core #40996)
+msgctxt "#32422"
+msgid "Dolby Vision"
+msgstr ""
+
+#: system/settings/settings.xml
+#. Hades: setting value: HDR10+ (core #40997)
+msgctxt "#32423"
+msgid "HDR10+"
+msgstr ""
+
+#: xbmc/video/dialogs/GUIDialogVideoSettings.cpp
+#. Hades: a value of "Dolby Vision output (this video)", for a video with both Dolby Vision and HDR10+: its HDR10+ (core #40998)
+msgctxt "#32424"
+msgid "HDR10+: its own metadata (its Dolby Vision left aside)"
+msgstr ""
+
+#: xbmc/video/dialogs/GUIDialogVideoSettings.cpp
+#. Hades: a value of "Dolby Vision output (this video)", for a video with both Dolby Vision and HDR10+: its Dolby Vision (core #40999)
+msgctxt "#32425"
+msgid "Dolby Vision: its own (its HDR10+ left aside)"
+msgstr ""
+
+#: xbmc/video/dialogs/GUIDialogVideoSettings.cpp
+#. Hades: a value of "Dolby Vision output (this video)": rebuilt and sent as HDR10+, whatever "Send it as HDR10+ where the display takes it" says (core #39829)
+msgctxt "#32427"
+msgid "Dolby Vision as HDR10+"
+msgstr ""
+
+#: addons/skin.estuary/xml/Variables.xml
+#. Reason on the Dolby Vision page of the player information: its own HDR10+ metadata were chosen over its Dolby Vision ("With Dolby Vision and HDR10+ in one video", or the output chosen for the video)
+msgctxt "#32426"
+msgid "its own HDR10+ was chosen over its Dolby Vision"
 msgstr ""
 
 #: system/settings/settings.xml

@@ -251,12 +251,15 @@ enum class ConversionSetting
  *
  * AUTOMATIC: as the settings say (native output where the display takes it). HDR10: never native;
  * reconstructed and sent as HDR10, whatever the stream's profile, mapped to the display where
- * that is set. KODI: never native, never reconstructed: as Kodi plays it. MEASURED (Hades): native,
- * with metadata that Hades measures from the HDR10 base layer as it plays, in place of the stream's
- * own (its RPU and its enhancement layer are left aside), as HDR10 is sent with "HDR10 as Dolby
- * Vision, measured"; only where the base layer is the HDR10 version of the film
- * (MeasuredInPlaceOfOwn()). Some Blu-ray discs carry a Dolby Vision grade with flat metadata,
- * which a user may like less than the measured one (issue #6, 2026-10-26).
+ * that is set (Hades: and as HDR10+ where "Send it as HDR10+ where the display takes it" says so:
+ * the choice of that name kept for a file before 1.0 RC7; from then the list offers REBUILT_HDR10
+ * and REBUILT_HDR10PLUS, which decide that for the video: RebuiltHdr10PlusOf()). KODI: never
+ * native, never reconstructed: as Kodi plays it. MEASURED (Hades): native, with metadata that Hades
+ * measures from the HDR10 base layer as it plays, in place of the stream's own (its RPU and its
+ * enhancement layer are left aside), as HDR10 is sent with "HDR10 as Dolby Vision, measured"; only
+ * where the base layer is the HDR10 version of the film (MeasuredInPlaceOfOwn()). Some Blu-ray
+ * discs carry a Dolby Vision grade with flat metadata, which a user may like less than the measured
+ * one (issue #6, 2026-10-26).
  *
  * Hades: the choice is also offered for an HDR10 or HDR10+ video, where the display takes native
  * Dolby Vision (ChoiceOffered()): AUTOMATIC, as the settings say; MEASURED, native Dolby Vision
@@ -276,6 +279,15 @@ enum class OutputChoice
   //! Hades: for a video with both Dolby Vision and HDR10+ metadata of its own, its HDR10+ (DualVerdictOf());
   //! for any other, as AUTOMATIC. (DOLBY_VISION, for such a video: its own Dolby Vision.)
   HDR10PLUS = 5,
+  //! Hades: never native; reconstructed and sent as plain HDR10, whatever "Send it as HDR10+ where
+  //! the display takes it" (videoscreen.hadesdvashdr10plus) says: "Dolby Vision as HDR10" in the
+  //! list from 1.0 RC7, so that it can be compared with REBUILT_HDR10PLUS. (HDR10 is that choice as
+  //! it was kept for a file before: HDR10 or HDR10+ as that setting says, as it was then.)
+  REBUILT_HDR10 = 6,
+  //! Hades: never native; reconstructed and sent as HDR10+, with dynamic metadata measured from the
+  //! rebuilt picture, whatever that setting says: "Dolby Vision as HDR10+"; offered only where the
+  //! display takes HDR10+ and the picture is not mapped to it (RebuiltHdr10PlusOffered())
+  REBUILT_HDR10PLUS = 7,
 };
 
 //! Native output may be had with this choice (Hades: HDR10PLUS leaves it aside only for a video
@@ -286,14 +298,25 @@ constexpr bool NativeAllowed(OutputChoice choice)
          choice == OutputChoice::DOLBY_VISION || choice == OutputChoice::HDR10PLUS;
 }
 
+//! Hades: a choice that reconstructs every Dolby Vision stream for output as HDR10, and never sends
+//! it natively: HDR10 (as kept for a file before 1.0 RC7), REBUILT_HDR10 and REBUILT_HDR10PLUS,
+//! which differ only in what goes out with the rebuilt picture (RebuiltHdr10PlusOf())
+constexpr bool RebuiltChoice(OutputChoice choice)
+{
+  return choice == OutputChoice::HDR10 || choice == OutputChoice::REBUILT_HDR10 ||
+         choice == OutputChoice::REBUILT_HDR10PLUS;
+}
+
 //! What decides whether a stream is reconstructed and sent as HDR10, with this choice (MEASURED:
 //! never; where native output is not to be had, its HDR10 base layer plays as Kodi plays it;
-//! DOLBY_VISION, a choice for an HDR10+ stream: as the settings say, as AUTOMATIC)
+//! DOLBY_VISION, a choice for an HDR10+ stream: as the settings say, as AUTOMATIC; Hades: every one
+//! with HDR10, REBUILT_HDR10 and REBUILT_HDR10PLUS, RebuiltChoice())
 constexpr ConversionSetting ConversionSettingFor(ConversionSetting settings, OutputChoice choice)
 {
-  return choice == OutputChoice::HDR10                                       ? ConversionSetting::EVERY
-         : choice == OutputChoice::KODI || choice == OutputChoice::MEASURED ? ConversionSetting::NEVER
-                                                                             : settings;
+  return RebuiltChoice(choice) ? ConversionSetting::EVERY
+         : choice == OutputChoice::KODI || choice == OutputChoice::MEASURED
+             ? ConversionSetting::NEVER
+             : settings;
 }
 
 //! Hades: what the video that plays is, for the choice of its output (ChoiceSourceOf())
@@ -601,6 +624,129 @@ constexpr bool ConversionEligibleForHDR10Plus(bool hdr10Plus,
   return hdr10Plus && setting != ConversionSetting::NEVER &&
          setting != ConversionSetting::NO_PICTURE_ONLY && !softwareProbe && !interlaced &&
          !stereo && profile == 8 && BaseLayerIsHdr10(profile, compatibility) && !enhancementLayer;
+}
+
+//! Hades: what goes out with a picture of a Dolby Vision stream rebuilt for output as HDR10, and
+//! why (RebuiltHdr10PlusOf())
+enum class RebuiltHdr10Plus
+{
+  SETTING, //!< HDR10+, as videoscreen.hadesdvashdr10plus says
+  CHOSEN, //!< HDR10+, as the user chose for the video (OutputChoice::REBUILT_HDR10PLUS)
+  SETTING_OFF, //!< HDR10: that setting, or videoscreen.hadesdvashdr10 that it is under, is off
+  CHOSEN_HDR10, //!< HDR10, as the user chose for the video (OutputChoice::REBUILT_HDR10)
+  DISPLAY, //!< HDR10: the display does not declare HDR10+, or its driver cannot send it
+  MAPPED, //!< HDR10: the picture is mapped to the display (HDR10+ describes it as it was mastered)
+};
+
+/*!
+ * \brief Hades: whether a picture of a Dolby Vision stream rebuilt for output as HDR10 goes out as
+ *        HDR10+ (dynamic metadata that Hades measures from the rebuilt picture, dvbridge_dvplus.h)
+ *        or as plain HDR10
+ * \param choice the output chosen for the video
+ * \param setting videoscreen.hadesdvashdr10plus is on, and so is videoscreen.hadesdvashdr10 that it
+ *        is under (the settings window greys it out while that is off)
+ * \param display the display declares HDR10+ and its driver can send it (HDR10PLUS_VSIF:
+ *        CWinSystemGbm::HDR10PlusOutputVersion())
+ * \param mapped the picture is mapped to the display (videoscreen.hadesdvhdr10map)
+ *
+ * The choice for the video stands for the setting: REBUILT_HDR10 is plain HDR10 and
+ * REBUILT_HDR10PLUS is HDR10+, whatever the setting says. Every other choice follows the setting,
+ * as before 1.0 RC7 (AUTOMATIC, and HDR10 as it was kept for a file then). HDR10+ only where the
+ * display takes it and the picture is not mapped to it: where the user chose it and it cannot be
+ * had, plain HDR10, and the log says why.
+ */
+constexpr RebuiltHdr10Plus RebuiltHdr10PlusOf(OutputChoice choice,
+                                              bool setting,
+                                              bool display,
+                                              bool mapped)
+{
+  if (choice == OutputChoice::REBUILT_HDR10)
+    return RebuiltHdr10Plus::CHOSEN_HDR10;
+  const bool chosen = choice == OutputChoice::REBUILT_HDR10PLUS;
+  if (!chosen && !setting)
+    return RebuiltHdr10Plus::SETTING_OFF;
+  if (!display)
+    return RebuiltHdr10Plus::DISPLAY;
+  if (mapped)
+    return RebuiltHdr10Plus::MAPPED;
+  return chosen ? RebuiltHdr10Plus::CHOSEN : RebuiltHdr10Plus::SETTING;
+}
+
+//! Hades: the rebuilt picture goes out as HDR10+ (RebuiltHdr10PlusOf())
+constexpr bool RebuiltHdr10PlusSent(RebuiltHdr10Plus verdict)
+{
+  return verdict == RebuiltHdr10Plus::SETTING || verdict == RebuiltHdr10Plus::CHOSEN;
+}
+
+/*!
+ * \brief Hades: whether "Dolby Vision as HDR10+" (OutputChoice::REBUILT_HDR10PLUS) is offered for a
+ *        Dolby Vision video: it can be rebuilt for output as HDR10 (the display takes HDR10, and
+ *        the reconstruction has not failed in this video), the display takes HDR10+, and the
+ *        picture is not mapped to it, where HDR10+ is never sent (RebuiltHdr10PlusOf()). Where it
+ *        is not offered, the setting cannot send HDR10+ either: "Dolby Vision as HDR10" is then
+ *        what any choice of the two would give.
+ */
+constexpr bool RebuiltHdr10PlusOffered(bool conversion, bool display, bool mapped)
+{
+  return conversion && display && !mapped;
+}
+
+/*!
+ * \brief Hades: the value that the list of "Dolby Vision output (this video)" shows a choice as
+ *
+ * The list offers REBUILT_HDR10 ("Dolby Vision as HDR10") and, where it is offered,
+ * REBUILT_HDR10PLUS ("Dolby Vision as HDR10+"). HDR10, as it was kept for a file before 1.0 RC7, is
+ * not in it: it is shown as the value that gives what it gives now (RebuiltHdr10PlusOf()):
+ * REBUILT_HDR10PLUS where that is offered and the setting is on, REBUILT_HDR10 otherwise. Every
+ * other choice is shown as itself.
+ * \param offered RebuiltHdr10PlusOffered() for the video
+ * \param setting as RebuiltHdr10PlusOf() takes it
+ */
+constexpr OutputChoice ListedOutputChoiceOf(OutputChoice choice, bool offered, bool setting)
+{
+  if (choice != OutputChoice::HDR10)
+    return choice;
+  return offered && setting ? OutputChoice::REBUILT_HDR10PLUS : OutputChoice::REBUILT_HDR10;
+}
+
+//! Hades: the verdict for the log: what goes out, and who decided it (the setting or the user, for
+//! this video)
+inline std::string RebuiltHdr10PlusText(RebuiltHdr10Plus verdict, OutputChoice choice)
+{
+  const std::string setting =
+      "\"Send it as HDR10+ where the display takes it\" (videoscreen.hadesdvashdr10plus)";
+  const std::string kept =
+      choice == OutputChoice::HDR10
+          ? " (the output kept for this file, \"Dolby Vision as HDR10\" as it was chosen "
+            "before 1.0 RC7, follows that setting)"
+          : "";
+  const std::string asked =
+      choice == OutputChoice::REBUILT_HDR10PLUS
+          ? ", although the user chose \"Dolby Vision as HDR10+\" for this video"
+          : "";
+  switch (verdict)
+  {
+    case RebuiltHdr10Plus::SETTING:
+      return "as HDR10+, as " + setting + " says" + kept;
+    case RebuiltHdr10Plus::CHOSEN:
+      return "as HDR10+, as the user chose for this video (\"Dolby Vision as HDR10+\"), whatever " +
+             setting + " says";
+    case RebuiltHdr10Plus::SETTING_OFF:
+      return "as HDR10, as the settings say: " + setting +
+             " is off, or \"Dolby Vision as HDR10 when needed\" that it is under" + kept;
+    case RebuiltHdr10Plus::CHOSEN_HDR10:
+      return "as HDR10, as the user chose for this video (\"Dolby Vision as HDR10\"), whatever " +
+             setting + " says";
+    case RebuiltHdr10Plus::DISPLAY:
+      return "as HDR10, not as HDR10+: the display does not declare HDR10+, or its driver cannot "
+             "send it (HDR10PLUS_VSIF)" +
+             asked;
+    case RebuiltHdr10Plus::MAPPED:
+      return "as HDR10, not as HDR10+: the picture is mapped to the display (System > Display), "
+             "and HDR10+ describes the picture as it was mastered" +
+             asked;
+  }
+  return "";
 }
 
 /*!
@@ -974,6 +1120,10 @@ bool WantsHdr10Adapt(const VideoPicture* picture);
 //! (VideoPicture::doviNoNative). Back to AUTOMATIC when a new file starts (NewVideo()).
 void SetOutputChoice(OutputChoice choice);
 OutputChoice GetOutputChoice();
+//! Hades: the value of the list of "Dolby Vision output (this video)" that the choice for the video
+//! that plays is shown as (ListedOutputChoiceOf(), by what the display and the settings say now):
+//! the video settings of the player
+OutputChoice ListedOutputChoice();
 //! Hades: a file is opened (VideoPlayer, after NewVideo(), before its input and streams open): the
 //! output chosen for it before, if any (DVOutputMemory.h), is the choice for it again, until its
 //! video stream says whether it still holds (KeptChoiceHolds(), in VideoStreamOpened())
@@ -996,7 +1146,9 @@ DualVerdict DualHdr10PlusFound(int profile, int compatibility);
 void VideoStreamOpened(const CDVDStreamInfo& stream);
 //! Whether a choice can be had now for the video that plays: AUTOMATIC always; HDR10 where the
 //! display takes HDR10 and the conversion has not failed in this video; KODI where the stream's
-//! base layer is a picture by itself (OutputChoiceOffered())
+//! base layer is a picture by itself (OutputChoiceOffered()). Hades: REBUILT_HDR10 as HDR10, and
+//! REBUILT_HDR10PLUS where, besides, the display takes HDR10+ and the settings do not map the
+//! picture to the display (RebuiltHdr10PlusOffered())
 bool OutputChoiceAvailable(OutputChoice choice);
 //! Native output can be had for the video that plays, in a mode that carries it (what AUTOMATIC
 //! then gives): for the player's video settings

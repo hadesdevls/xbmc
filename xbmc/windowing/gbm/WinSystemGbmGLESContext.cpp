@@ -2368,12 +2368,20 @@ void WriteDVMemory()
 const char* DVChoiceName(DVBRIDGE::OutputChoice choice)
 {
   using DVBRIDGE::OutputChoice;
-  return choice == OutputChoice::HDR10    ? "Dolby Vision as HDR10"
-         : choice == OutputChoice::KODI   ? "no Dolby Vision (as Kodi plays it)"
+  return choice == OutputChoice::HDR10
+             ? "Dolby Vision as HDR10 (as it was kept for this file before 1.0 RC7: HDR10, or "
+               "HDR10+ where \"Send it as HDR10+ where the display takes it\" says so)"
+         : choice == OutputChoice::REBUILT_HDR10
+             ? "Dolby Vision as HDR10 (plain HDR10, whatever \"Send it as HDR10+ where the display "
+               "takes it\" says)"
+         : choice == OutputChoice::REBUILT_HDR10PLUS
+             ? "Dolby Vision as HDR10+ (HDR10+ measured from the rebuilt picture, whatever \"Send "
+               "it as HDR10+ where the display takes it\" says)"
+         : choice == OutputChoice::KODI ? "no Dolby Vision (as Kodi plays it)"
          : choice == OutputChoice::MEASURED
              ? "Dolby Vision measured from the HDR10 picture (in place of its own metadata, if any)"
-         : choice == OutputChoice::DOLBY_VISION
-             ? "Dolby Vision (for an HDR10+ video, made from its HDR10+ metadata; for one with both, its own)"
+         : choice == OutputChoice::DOLBY_VISION ? "Dolby Vision (for an HDR10+ video, made from "
+                                                  "its HDR10+ metadata; for one with both, its own)"
          : choice == OutputChoice::HDR10PLUS
              ? "HDR10+, its own metadata (for a video with both: its Dolby Vision left aside)"
              : "as the settings say";
@@ -2441,19 +2449,28 @@ void DVBRIDGE::SetOutputChoice(OutputChoice choice)
   // (the user chose: what was kept for the file is replaced, KeepOutputChoice())
   g_dvChoiceKept = false;
   const int before = g_dvOutputChoice.exchange(static_cast<int>(choice));
-  if (before != static_cast<int>(choice))
-    CLog::Log(LOGINFO, "DVBridge: the user chose for this video: {}", DVChoiceName(choice));
+  if (before == static_cast<int>(choice))
+    return;
+  CLog::Log(LOGINFO, "DVBridge: the user chose for this video: {}", DVChoiceName(choice));
+  // Hades: whether a picture rebuilt for output as HDR10 goes out as HDR10 or as HDR10+ is decided
+  // again by this choice, with the next one drawn so (DVConversionHDR10Plus()): the video stream
+  // opens again with it, but the conversion may go on from one opening to the next
+  if (auto* window = dynamic_cast<CWinSystemGbmGLESContext*>(CServiceBroker::GetWinSystem()))
+    window->DVConversionChoiceChanged();
 }
 
 DVBRIDGE::OutputChoice DVBRIDGE::GetOutputChoice()
 {
   const int choice = g_dvOutputChoice;
-  return choice == static_cast<int>(OutputChoice::HDR10)          ? OutputChoice::HDR10
-         : choice == static_cast<int>(OutputChoice::KODI)         ? OutputChoice::KODI
-         : choice == static_cast<int>(OutputChoice::MEASURED)     ? OutputChoice::MEASURED
-         : choice == static_cast<int>(OutputChoice::DOLBY_VISION) ? OutputChoice::DOLBY_VISION
-         : choice == static_cast<int>(OutputChoice::HDR10PLUS)    ? OutputChoice::HDR10PLUS
-                                                                  : OutputChoice::AUTOMATIC;
+  return choice == static_cast<int>(OutputChoice::HDR10)           ? OutputChoice::HDR10
+         : choice == static_cast<int>(OutputChoice::KODI)          ? OutputChoice::KODI
+         : choice == static_cast<int>(OutputChoice::MEASURED)      ? OutputChoice::MEASURED
+         : choice == static_cast<int>(OutputChoice::DOLBY_VISION)  ? OutputChoice::DOLBY_VISION
+         : choice == static_cast<int>(OutputChoice::HDR10PLUS)     ? OutputChoice::HDR10PLUS
+         : choice == static_cast<int>(OutputChoice::REBUILT_HDR10) ? OutputChoice::REBUILT_HDR10
+         : choice == static_cast<int>(OutputChoice::REBUILT_HDR10PLUS)
+             ? OutputChoice::REBUILT_HDR10PLUS
+             : OutputChoice::AUTOMATIC;
 }
 
 void DVBRIDGE::FileOpened(const std::string& path)
@@ -2645,6 +2662,20 @@ DVBRIDGE::DecoderShortfall DVBRIDGE::DecoderShortfallNow()
                                                                       : DecoderShortfall::NONE;
 }
 
+namespace
+{
+// Hades: the settings map Dolby Vision rebuilt as HDR10 to the display
+// (videoscreen.hadesdvhdr10map), as the list of "Dolby Vision output (this video)" names it ("Dolby
+// Vision as HDR10 (N cd/m²)"): HDR10+ is never sent then (DVBRIDGE::RebuiltHdr10PlusOf())
+bool ConversionMappedBySettings()
+{
+  const auto component = CServiceBroker::GetSettingsComponent();
+  const auto settings = component ? component->GetSettings() : nullptr;
+  return settings && settings->GetSetting(CSettings::SETTING_VIDEOSCREEN_HADESDVHDR10MAP) &&
+         settings->GetInt(CSettings::SETTING_VIDEOSCREEN_HADESDVHDR10MAP) != 0;
+}
+} // namespace
+
 bool DVBRIDGE::OutputChoiceAvailable(OutputChoice choice)
 {
   // (not as Kodi plays it where that has the wrong colours: OutputChoiceOffered(); Hades: and what
@@ -2671,9 +2702,15 @@ bool DVBRIDGE::OutputChoiceAvailable(OutputChoice choice)
     DualDisplay(nativeDV, hdr10Plus);
     return nativeDV && hdr10Plus;
   }
-  if (choice != OutputChoice::HDR10)
+  if (choice != OutputChoice::HDR10 && choice != OutputChoice::REBUILT_HDR10 &&
+      choice != OutputChoice::REBUILT_HDR10PLUS)
     return true;
   const auto* window = dynamic_cast<CWinSystemGbmGLESContext*>(CServiceBroker::GetWinSystem());
+  // Hades: as HDR10+ where, besides, the display takes HDR10+ and the picture is not mapped to it
+  if (choice == OutputChoice::REBUILT_HDR10PLUS)
+    return window &&
+           RebuiltHdr10PlusOffered(window->SupportsDVConversion(), window->HDR10PlusSendable(),
+                                   ConversionMappedBySettings());
   return window && window->SupportsDVConversion();
 }
 
@@ -2753,6 +2790,13 @@ bool ConversionFineGamut()
 }
 } // namespace
 
+DVBRIDGE::OutputChoice DVBRIDGE::ListedOutputChoice()
+{
+  return ListedOutputChoiceOf(GetOutputChoice(),
+                              OutputChoiceAvailable(OutputChoice::REBUILT_HDR10PLUS),
+                              Hdr10PlusSettingOn(SettingsNow()));
+}
+
 DVBRIDGE::ConversionTarget DVBRIDGE::ConversionTargetOf(const CDVDStreamInfo& stream,
                                                         int toneMapMethod)
 {
@@ -2765,7 +2809,8 @@ DVBRIDGE::ConversionTarget DVBRIDGE::ConversionTargetOf(const CDVDStreamInfo& st
   if (!window || stream.doviHdr10PlusWins)
     return ConversionTarget::NONE;
   // (Hades: profile 8.1 too where Dolby Vision goes out as HDR10+, DVPlusPossible(); not while
-  // the conversion is mapped to the display, which rebuilds every stream anyway)
+  // the conversion is mapped to the display, which rebuilds every stream anyway, nor with the
+  // choices of the video that rebuild every stream, DVBRIDGE::RebuiltChoice())
   const ConversionSetting setting = ConversionSettingNow();
   return ConversionTargetOf(window->SupportsDVConversion(), window->SupportsDVConversionToSdr(),
                             setting, toneMapMethod == VS_TONEMAPMETHOD_BT2390,
@@ -3660,50 +3705,59 @@ std::optional<std::array<uint8_t, 27>> CWinSystemGbmGLESContext::DVConversionHDR
     double pts, const CDVMetadataBuffer& metadata)
 {
   if (m_dvPlusRestart.exchange(false))
+  {
+    // (Hades: what was sent is forgotten by DVPlusEnd(): the player information is told)
+    const bool wasSending = m_dvPlusSending;
     DVPlusEnd();
+    if (wasSending)
+      PublishDVInfo(true);
+  }
   if (m_dvPlusOn < 0)
   {
-    // decided once a video, with its first picture drawn this way
+    // decided once a video, with its first picture drawn this way, and again when the user chooses
+    // another output for it (DVConversionChoiceChanged()). Hades: the output chosen for the video
+    // stands for the setting (DVBRIDGE::RebuiltHdr10PlusOf()); the log says which one goes out, and
+    // who decided it
     m_dvPlusOn = 0;
-    if (Hdr10PlusSettingOn(SettingsNow()))
+    const DVBRIDGE::OutputChoice choice = DVBRIDGE::GetOutputChoice();
+    const DVBRIDGE::RebuiltHdr10Plus verdict =
+        DVBRIDGE::RebuiltHdr10PlusOf(choice, Hdr10PlusSettingOn(SettingsNow()),
+                                     HDR10PlusOutputVersion() >= 0, m_dvConvertMapping.enabled);
+    const std::string said = DVBRIDGE::RebuiltHdr10PlusText(verdict, choice);
+    if (!DVBRIDGE::RebuiltHdr10PlusSent(verdict))
+      CLog::Log(LOGINFO, "DVBridge: Dolby Vision rebuilt as HDR10 goes out {}", said);
+    else
     {
-      const char* why = nullptr;
-      if (HDR10PlusOutputVersion() < 0)
-        why = "the display does not declare HDR10+, or its driver cannot send it (HDR10PLUS_VSIF)";
-      else if (m_dvConvertMapping.enabled)
-        why = "the picture is mapped to the display (System > Display), and HDR10+ describes the "
-              "picture as it was mastered";
-      if (!why)
-      {
-        m_dvPlus.reset(dvbridge_dvplus_create(nullptr));
-        // (Hades: in version 1 its places of 5 and 10 % carry DistributionY99 and
-        // DistributionY100nit, whose moves count as those of what is sent: dvbridge_dvplus.h)
-        dvbridge_dvplus_set_version(m_dvPlus.get(), std::max(HDR10PlusOutputVersion(), 0));
-        if (!m_dvPlusGl)
-          m_dvPlusGl.reset(dvbridge_dvplus_gl_create());
-        if (!m_dvPlusPicture)
-          m_dvPlusPicture.reset(
-              static_cast<dvbridge_dvplus_picture*>(std::calloc(1, sizeof(dvbridge_dvplus_picture))));
-        if (!m_dvPlus || !m_dvPlusGl || !m_dvPlusPicture)
-          why = "its measurement on the GPU could not be set up";
-      }
-      m_dvPlusOn = why ? 0 : 1;
-      if (why)
-        CLog::Log(LOGINFO,
-                  "DVBridge: Dolby Vision rebuilt as HDR10 is not sent as HDR10+ in this video: {}; "
-                  "it goes out as HDR10",
-                  why);
+      m_dvPlus.reset(dvbridge_dvplus_create(nullptr));
+      // (Hades: in version 1 its places of 5 and 10 % carry DistributionY99 and
+      // DistributionY100nit, whose moves count as those of what is sent: dvbridge_dvplus.h)
+      dvbridge_dvplus_set_version(m_dvPlus.get(), std::max(HDR10PlusOutputVersion(), 0));
+      if (!m_dvPlusGl)
+        m_dvPlusGl.reset(dvbridge_dvplus_gl_create());
+      if (!m_dvPlusPicture)
+        m_dvPlusPicture.reset(
+            static_cast<dvbridge_dvplus_picture*>(std::calloc(1, sizeof(dvbridge_dvplus_picture))));
+      if (!m_dvPlus || !m_dvPlusGl || !m_dvPlusPicture)
+        CLog::Log(
+            LOGINFO,
+            "DVBridge: Dolby Vision rebuilt as HDR10 is not sent as HDR10+ in this video: its "
+            "measurement on the GPU could not be set up; it goes out as HDR10 (else it would "
+            "have gone out {})",
+            said);
       else
+      {
+        m_dvPlusOn = 1;
         CLog::Log(LOGINFO,
-                  "DVBridge: Dolby Vision rebuilt as HDR10 goes out as HDR10+: dynamic metadata "
+                  "DVBridge: Dolby Vision rebuilt as HDR10 goes out {}: dynamic metadata "
                   "measured from the rebuilt picture, per scene of its Dolby Vision metadata "
                   "(application version {}, the one the display declares; the luminance "
                   "parameters, {}; no tone mapping curve, no targeted display luminance)",
-                  std::max(HDR10PlusOutputVersion(), 0),
+                  said, std::max(HDR10PlusOutputVersion(), 0),
                   HDR10PlusOutputVersion() > 0
                       ? "the percentiles of maxRGB measured, and in the places of 5 and 10 % "
                         "DistributionY99 and DistributionY100nit measured in luminance"
                       : "every percentile of maxRGB measured");
+      }
     }
   }
   if (m_dvPlusOn != 1 || pts == DVD_NOPTS_VALUE)
