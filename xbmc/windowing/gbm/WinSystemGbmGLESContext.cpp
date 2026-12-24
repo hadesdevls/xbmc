@@ -11269,9 +11269,8 @@ bool CWinSystemGbmGLESContext::RenderDVBridge(const CDVBridgeGLES::Layer& layer,
   // that transport too: dvbridge_source_scale())
   const bool sourceWay =
       DVSourceWay(m_dvBridge->SourceTransportWanted(), m_dvBridge->LowLatency(),
-                  (geometry.width == geometry.source_width &&
-                   geometry.height == geometry.source_height) ||
-                      m_dvBridge->SourceScales(geometry));
+                  // (3.0: or a part of it at its own size: a film moved into the shape of the user's screen)
+                  dvbridge_render_own_size(geometry) || m_dvBridge->SourceScales(geometry));
   const bool direct = sourceWay ? m_dvEngine.path != CDVEngineSettings::Path::COMPOSED
                                 : m_dvPath.Now()[layered].Direct(foreseen);
   // (the two ways of drawing its load are being compared: its time says nothing of its level)

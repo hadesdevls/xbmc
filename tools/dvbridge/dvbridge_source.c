@@ -3128,9 +3128,15 @@ static bool picture_fits(const struct dvbridge_source_packer *p,
                          const struct dvbridge_source_params *params, int width, int height,
                          int x, int y, const unsigned margins[4])
 {
-    return p && params && margins && width >= 2 && height >= 2 && x >= 0 && y >= 0 && !(x & 1) &&
-           x <= 3840 - width && y <= 2160 - height && margins[0] + margins[1] < 3840 &&
-           margins[2] + margins[3] < 2160 && params->bits == 12;
+    if (!p || !params || !margins || width < 2 || height < 2 || (x & 1) || margins[0] + margins[1] >= 3840 ||
+        margins[2] + margins[3] >= 2160 || params->bits != 12)
+        return false;
+    /* (3.0) one that reaches beyond the raster is read in its active part alone, which lies on both: nothing outside
+     * active_rect is (the programs), but for the rows and columns that the filters of the chroma read next to it, which
+     * are those of the picture there and are held to its edges */
+    return (x >= 0 && y >= 0 && x <= 3840 - width && y <= 2160 - height) ||
+           ((int)margins[0] >= x && 3840 - (int)margins[1] <= x + width && (int)margins[2] >= y &&
+            2160 - (int)margins[3] <= y + height);
 }
 
 /* the rows were made for this picture */

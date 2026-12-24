@@ -1058,6 +1058,9 @@ bool dvbridge_render_complete(struct dvbridge_renderer *renderer);
  * dvbridge_render_source_scales()) */
 bool dvbridge_render_direct_fits(const struct dvbridge_renderer *renderer,
                                  struct dvbridge_geometry geometry);
+/* Hades (3.0): whether every pixel of the place of a picture of this geometry is one of its samples: the whole of it at its
+ * own size, or a part of it sample by sample, which the source transport sends as it sends the whole */
+bool dvbridge_render_own_size(struct dvbridge_geometry geometry);
 /* Hades: whether the source transport, where it is asked for, would take a picture of this geometry
  * that is not drawn at its own size: scaled up in the composer's representation
  * (dvbridge_source_scale(); the passes made on this GPU, the composer of CCM 001 on). Its metadata
