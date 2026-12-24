@@ -728,37 +728,75 @@ inline const std::vector<int>& MetadataLevels()
 }
 
 /*!
+ * \brief How a Dolby Vision picture goes out, for the levels of its metadata that Hades acts on
+ *        (LevelUsed())
+ */
+enum class LevelPath
+{
+  NONE, //!< not drawn by Hades
+  NATIVE, //!< native output, Standard: the display maps the picture
+  LOW_LATENCY, //!< native output as Low-Latency: Hades maps the picture to the display
+  LOW_LATENCY_HLG, //!< ... a picture of HLG sent so, which has nothing to map
+  AS_MASTERED, //!< rebuilt and sent as HDR10 as it was mastered: the display maps it
+  MAPPED_HDR10, //!< rebuilt and sent as HDR10, mapped to the display by Hades
+  MAPPED_SDR, //!< rebuilt and mapped to SDR by Hades
+};
+
+/*!
  * \brief Whether Hades reads the values of a level and acts on them, and does not only carry its
- *        bytes. Read from the code (dvbridge_metadata.h, dvbridge_placebo.c):
- *        native output: L1 (checked, clamped), L2 (checked; not where the settings send no
- *        trims), L5 (the active area, remade from what is drawn over the bars);
- *        a picture rebuilt as HDR10 or SDR: L1 and L3 (the content range, with its offsets) and
- *        L6 (the static values).
+ *        bytes. Read from the code (dvbridge_metadata.h, dvbridge_placebo.c, dvbridge_render.c):
+ *        native output: L1 (checked, clamped), L5 (the active area, remade from what is drawn
+ *        over the bars);
+ *        Low-Latency, and a picture rebuilt and mapped (to the display or to SDR): L1 with the
+ *        offsets of L3, which guide the mapping (map_to_display(): not for a picture of HLG,
+ *        which has nothing to map), and L5 in Low-Latency (the bars);
+ *        a picture rebuilt as HDR10: L6, the static values of its InfoFrame (as mastered; mapped,
+ *        the black of the source);
+ *        L2 where the trims are on, wherever the picture is not sent as mastered: sent to the
+ *        display (native output), or its trim pass applied where Hades maps the picture
+ *        (dvbridge_trims.h).
  *        The others (L3, L4, L8, L9, L10, L11, L254 for native output) go to the display as they
  *        are in the RPU, converted for the tunnel; L255 is the encoder's own data.
+ * \param trims the trims are on (videoscreen.hadesdvnotrims off), for this way out
  */
-inline bool LevelUsed(int level, bool native, bool converted, bool trims)
+inline bool LevelUsed(int level, LevelPath path, bool trims)
 {
-  if (native)
-    return level == 1 || level == 5 || (level == 2 && trims);
-  if (converted)
-    return level == 1 || level == 3 || level == 6;
+  if (level == 2)
+    return trims && path != LevelPath::NONE && path != LevelPath::AS_MASTERED;
+  switch (path)
+  {
+    case LevelPath::NATIVE:
+      return level == 1 || level == 5;
+    case LevelPath::LOW_LATENCY:
+      return level == 1 || level == 3 || level == 5;
+    case LevelPath::LOW_LATENCY_HLG:
+      return level == 5;
+    case LevelPath::AS_MASTERED:
+      return level == 6;
+    case LevelPath::MAPPED_HDR10:
+      return level == 1 || level == 3 || level == 6;
+    case LevelPath::MAPPED_SDR:
+      return level == 1 || level == 3;
+    case LevelPath::NONE:
+      return false;
+  }
   return false;
 }
 
 /*!
- * \brief The table of the levels as three lines of text of a monospaced font, a column of five
- *        characters for each level, "+" where it holds and "-" where it does not
+ * \brief The table of the levels as four lines of text of a monospaced font (the header and three
+ *        rows), a column of five characters for each level, "+" where it holds and "-" where it
+ *        does not
  * \param file the levels of the extension blocks of the RPU
  * \param sent the levels of the blocks that the display is sent; sentKnown false where that is not
  *        known (nothing is shown as sent then)
+ * \param path how the picture goes out, and trims whether the trims are on for it (LevelUsed())
  * \return {header, file, used, sent}
  */
 inline std::vector<std::string> LevelTable(const std::vector<int>& file,
                                            const std::vector<int>& sent,
                                            bool sentKnown,
-                                           bool native,
-                                           bool converted,
+                                           LevelPath path,
                                            bool trims)
 {
   std::string head, in, used, out;
@@ -772,7 +810,7 @@ inline std::vector<std::string> LevelTable(const std::vector<int>& file,
     const bool inSent = sentKnown && std::find(sent.begin(), sent.end(), level) != sent.end();
     head += cell(name);
     in += cell(inFile ? "+" : "-");
-    used += cell(inFile && LevelUsed(level, native, converted, trims) ? "+" : "-");
+    used += cell(inFile && LevelUsed(level, path, trims) ? "+" : "-");
     out += cell(inSent ? "+" : "-");
   }
   return {head, in, used, out};
