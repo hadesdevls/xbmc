@@ -84,7 +84,9 @@ AEDeviceType CActiveAESink::GetDeviceType(const std::string &device)
   return AE_DEVTYPE_PCM;
 }
 
-unsigned int CActiveAESink::GetMaxPcmChannels(const std::string& device) const
+bool CActiveAESink::GetDisplayAudio(const std::string& device,
+                                    AE::PCM::DisplayAudio& audio,
+                                    bool& displayThere) const
 {
   const AESinkDevice dev = CAESinkFactory::ParseDevice(device);
 
@@ -96,10 +98,15 @@ unsigned int CActiveAESink::GetMaxPcmChannels(const std::string& device) const
     for (const auto& info : sink.m_deviceInfoList)
     {
       if (info.m_deviceName == dev.name)
-        return info.m_maxPcmChannels;
+      {
+        audio = AE::PCM::DisplayAudio{};
+        audio.pcm = info.m_maxPcmChannels;
+        displayThere = info.m_display == CAEDeviceInfo::Display::PRESENT;
+        return true;
+      }
     }
   }
-  return 0;
+  return false;
 }
 
 bool CActiveAESink::HasPassthroughDevice()

@@ -112,6 +112,56 @@ TEST(TestAEPcmChannels, AnEldThatDoesNotHoldItsDescriptors)
   EXPECT_EQ(0u, MaxOfEld(name, name.size()));
 }
 
+TEST(TestAEPcmChannels, TheAudioDataOfADisplayThatIsThere)
+{
+  DisplayAudio kept;
+  EXPECT_EQ(2u, KeepWhileAway({2}, true, kept).pcm);
+  EXPECT_EQ(2u, kept.pcm);
+  // a display that is there gives what it says, also more, less, or nothing known
+  EXPECT_EQ(8u, KeepWhileAway({8}, true, kept).pcm);
+  EXPECT_EQ(6u, KeepWhileAway({6}, true, kept).pcm);
+  EXPECT_EQ(0u, KeepWhileAway({0}, true, kept).pcm);
+  EXPECT_EQ(0u, kept.pcm);
+}
+
+TEST(TestAEPcmChannels, TheAudioDataKeptWhileTheDisplayIsAway)
+{
+  // A start of 2026-10-21 on the integrated graphics: the LG C5 declared PCM
+  // in 2 channels, "Number of channels" was 7.1, and a DTS track in 5.1 was decoded. The outputs
+  // were listed when Kodi started (the TV there), then in the change of mode to the video and
+  // after it stopped, both while the codec had no valid ELD of the TV (its output "none"), and
+  // never again. Before: no limit after the second listing, and the sink opened 6 channels for the
+  // rest of the film.
+  constexpr int L2_0 = 1, L7_1 = 10;
+  DisplayAudio kept;
+  const unsigned int started = KeepWhileAway({MaxChannelsOfEld(Eld("LG TV SSCR2", LG_2).data(),
+                                                                Eld("LG TV SSCR2", LG_2).size())},
+                                             true, kept)
+                                   .pcm;
+  EXPECT_EQ(L2_0, LimitLayout(L7_1, started));
+  // the change of mode (01:25:39) and the stop (01:26:49): the output has no audio data
+  const unsigned int inTheChange = KeepWhileAway({0}, false, kept).pcm;
+  EXPECT_EQ(2u, inTheChange);
+  EXPECT_EQ(L2_0, LimitLayout(L7_1, inTheChange));
+  const unsigned int afterTheStop = KeepWhileAway({0}, false, kept).pcm;
+  EXPECT_EQ(L2_0, LimitLayout(L7_1, afterTheStop));
+  // the TV back with its sound bar's audio data (8 channels): those
+  EXPECT_EQ(L7_1, LimitLayout(L7_1, KeepWhileAway({8}, true, kept).pcm));
+  // and away again: the 8 it had last, not the 2 of before
+  EXPECT_EQ(8u, KeepWhileAway({0}, false, kept).pcm);
+}
+
+TEST(TestAEPcmChannels, NothingKeptOfAnOutputThatNeverHadAudioData)
+{
+  // an output whose display never had audio data in this run (a monitor without audio, an output
+  // with nothing on it): nothing to keep, no limit, as before
+  DisplayAudio kept;
+  EXPECT_EQ(0u, KeepWhileAway({0}, false, kept).pcm);
+  EXPECT_EQ(0u, KeepWhileAway({0}, false, kept).pcm);
+  constexpr int L7_1 = 10;
+  EXPECT_EQ(L7_1, LimitLayout(L7_1, KeepWhileAway({0}, false, kept).pcm));
+}
+
 TEST(TestAEPcmChannels, ChannelsOfTheLayouts)
 {
   const unsigned int channels[] = {1, 2, 3, 3, 4, 4, 5, 5, 6, 7, 8};
