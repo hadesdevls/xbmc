@@ -5720,12 +5720,15 @@ bool dvbridge_render_pack(struct dvbridge_renderer *r, struct dvbridge_gl_packer
      * bars (dvbridge_candidate_cover()) */
     if (cover != DVBRIDGE_COVER_NONE) {
         unsigned margins[4], edges = 0, known = 0;
+        /* (how far into the bars it is drawn; 0: not known, the whole bar) */
+        unsigned reach[4] = {0}, sub_reach[4] = {0};
         if (!dvbridge_active_area(r->pending, margins))
             return false;
         const unsigned bars = (margins[0] ? 1u : 0u) | (margins[1] ? 2u : 0u) |
                               (margins[2] ? 4u : 0u) | (margins[3] ? 8u : 0u);
         if (cover == DVBRIDGE_COVER_BOX) {
             edges = dvbridge_cover_edges(margins, r->cover_box);
+            dvbridge_cover_reach(margins, r->cover_box, reach);
             known = r->cover_supposed ? DVBRIDGE_DV_COVER_GUESS : DVBRIDGE_DV_COVER_MEASURED;
         } else if (cover == DVBRIDGE_COVER_MEASURE && r->source_packer &&
                    (r->std_gui
@@ -5733,17 +5736,22 @@ bool dvbridge_render_pack(struct dvbridge_renderer *r, struct dvbridge_gl_packer
                          * picture: measured from its texture, as its composite would draw it) */
                         ? dvbridge_source_cover_gui(r->source_packer, rgb, r->std_gui, margins,
                                                     &edges)
-                        : dvbridge_source_cover(r->source_packer, rgb, margins, &edges)))
+                        : dvbridge_source_cover(r->source_packer, rgb, margins, &edges))) {
             known = DVBRIDGE_DV_COVER_MEASURED;
-        else
+            dvbridge_source_cover_reach(r->source_packer, margins, reach);
+        } else
             edges = bars;
         /* Hades: and the edges whose bars the subtitles of this frame reach into
          * (DVBRIDGE_DV_COVER_SUBTITLES), and whether they were turned off or changed */
         const unsigned subs = r->sub_has ? dvbridge_cover_edges(margins, r->sub_box) & bars : 0u;
+        if (r->sub_has)
+            dvbridge_cover_reach(margins, r->sub_box, sub_reach);
         /* (a picture without bars: nothing to take out, and nothing supposed to let go: as before) */
-        if (!dvbridge_candidate_cover(r->pending, (edges & bars) | (bars ? known : 0u) |
-                                                      subs * DVBRIDGE_DV_COVER_SUBTITLES |
-                                                      (r->sub_gone ? DVBRIDGE_DV_SUBTITLES_GONE : 0u)))
+        if (!dvbridge_candidate_cover_reach(r->pending,
+                                            (edges & bars) | (bars ? known : 0u) |
+                                                subs * DVBRIDGE_DV_COVER_SUBTITLES |
+                                                (r->sub_gone ? DVBRIDGE_DV_SUBTITLES_GONE : 0u),
+                                            reach, sub_reach))
             return false;
         r->sub_has = false;
         subtitles_gone(r);

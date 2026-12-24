@@ -356,6 +356,12 @@ void dvbridge_source_gui_targets(const struct dvbridge_source_packer *packer, un
  * read back at once: the call waits for the GPU. False where it could not be measured. */
 bool dvbridge_source_cover(struct dvbridge_source_packer *packer, unsigned layer,
                            const unsigned margins[4], unsigned *edges);
+/* Hades: how far into the bars above and below the picture (reach[2], reach[3]: pixels of the raster from
+ * the picture outwards) something was drawn in the last measurement that dvbridge_source_cover() or
+ * dvbridge_source_cover_gui() made with these margins, to its blocks of 16 x 16; 0 where nothing was, and
+ * for the bars at the sides (dvbridge_cover_reach()). Read from what they read back: no work of the GPU. */
+void dvbridge_source_cover_reach(const struct dvbridge_source_packer *packer, const unsigned margins[4],
+                                 unsigned reach[4]);
 /* Hades: the same for a picture that nothing was drawn into for the GUI, whose GUI texture gui (Kodi's
  * GUI FBO) the packer of the converted transport composites as it packs (dvbridge_gl_pack_gui()): a
  * pixel of the bars is drawn over where the layer's alpha is not 2, or where Kodi's composite of that

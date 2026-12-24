@@ -235,6 +235,17 @@ void dvbridge_candidate_destroy(struct dvbridge_candidate *candidate);
 #define DVBRIDGE_DV_SUBTITLES_GONE 1024u
 #endif
 bool dvbridge_candidate_cover(struct dvbridge_candidate *candidate, unsigned cover);
+/* Hades: the same, and how far into the bar beyond each edge (left, right, top, bottom) what is drawn
+ * reaches, in pixels of the raster from the picture outwards (0, or NULL for the four: not known, the
+ * whole bar): the offset sent leaves the rest of the bar outside the area, in steps of
+ * DVBRIDGE_DV_REACH_STEP. drawn: of everything drawn over the picture, for the edges of cover; subs: of
+ * the subtitles among it (DVBRIDGE_DV_COVER_SUBTITLES). A bar held for subtitles that keep coming is
+ * held at the furthest of their lines, so that the area does not change with each of them. (It was the
+ * whole bar: a display that lifts the shadows inside the area lifted the black of the whole bar with
+ * one line of text in it.) */
+#define DVBRIDGE_COVER_REACH 1
+bool dvbridge_candidate_cover_reach(struct dvbridge_candidate *candidate, unsigned cover,
+                                    const unsigned drawn[4], const unsigned subs[4]);
 /* Hades: the subtitles were turned off or changed (DVBRIDGE_DV_SUBTITLES_GONE): the committed state lets
  * go of every bar held for them at once, whether the frame that says so is shown (committed) or not, so
  * that a frame dropped after its pack does not leave the bar held for 30 s. */
@@ -257,6 +268,10 @@ unsigned dvbridge_candidate_subtitle_held(const struct dvbridge_candidate *candi
  * drawn reaches into it exactly where something drawn may. An edge without bars is never one. */
 #define DVBRIDGE_COVER_EDGES 1
 unsigned dvbridge_cover_edges(const unsigned margins[4], const int box[4]);
+/* Hades: how far a rectangle of the raster reaches into the bars above and below the picture, for
+ * dvbridge_candidate_cover_reach(); 0 for those it does not reach into, and always for the bars at its
+ * sides: text is as wide as each line is, and the area would change with every line. */
+void dvbridge_cover_reach(const unsigned margins[4], const int box[4], unsigned reach[4]);
 bool dvbridge_commit(struct dvbridge_context *context, const struct dvbridge_candidate *candidate);
 /* The transport packets of the candidate: count packets of 128 bytes, as 32 words each, four bytes
  * to a word with the first in the high bits (Hades; it was a byte to a word, which left room for 4

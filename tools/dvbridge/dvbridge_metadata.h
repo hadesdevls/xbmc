@@ -145,6 +145,17 @@ struct dvbridge_dv {
     double sub_last[4];
     bool sub_seen[4], sub_was[4];
     unsigned sub_held;
+    /* Hades: how far into the bar beyond each edge the area sent is taken out, in rows or columns of the raster
+     * (DVBRIDGE_DV_REACH_ALL: the whole bar). reach_drawn, reach_subs: of what is drawn over the bars and of the
+     * subtitles among it in the frame about to be made, given with its cover (dvbridge_candidate_cover_reach()) and
+     * used up by it; 0: not given, the whole bar. held_reach: of what was drawn within DVBRIDGE_DV_COVER_HOLD
+     * (held_until), the furthest of it; held_low, the furthest of what was drawn since something reached held_reach,
+     * which takes its place once nothing has for that long (held_reach_until). guessed_reach: of what was supposed
+     * (guessed_until). sub_reach: the furthest of the lines of subtitles that come over the bar, which only grows
+     * while they do, so that the area does not change with each line (dvbridge_dv_reach()). */
+    unsigned reach_drawn[4], reach_subs[4];
+    unsigned held_reach[4], held_low[4], guessed_reach[4], sub_reach[4];
+    double held_reach_until[4];
     const char *sub_why;
     bool sub_seek;
     /* Hades: the display reads Dolby Vision display management 2 or 3 (its Dolby VSVDB says so):
@@ -369,6 +380,28 @@ struct dvbridge_dv {
  * frame, some tenths of a second where frames were dropped). Without a seek told, no gap between frames is one: the
  * times of the frames given say nothing of how they were played. */
 #define DVBRIDGE_DV_SUBTITLE_JUMP (1.0 * DVBRIDGE_PTS_PER_SECOND)
+/* Hades: how far an area taken out over a bar goes (dvbridge_dv_reach()): the whole bar; and the steps it goes in, in
+ * rows of the raster, with the rows kept clear between what is drawn and the end of the area. A line of subtitles
+ * ends a few rows lower with a letter that descends than without: the steps make them one area. */
+#define DV_MAX(a, b) ((a) > (b) ? (a) : (b))
+#define DVBRIDGE_DV_REACH_ALL 65535u
+#define DVBRIDGE_DV_REACH_STEP 32u
+#define DVBRIDGE_DV_REACH_CLEAR 8u
+/* Hades: how far the area goes over a bar for something that reaches given rows into it (0: not known, the whole
+ * bar): in whole steps, with some rows clear. */
+static inline unsigned dvbridge_dv_reach(unsigned given)
+{
+    if (!given || given >= DVBRIDGE_DV_REACH_ALL - DVBRIDGE_DV_REACH_CLEAR - DVBRIDGE_DV_REACH_STEP)
+        return DVBRIDGE_DV_REACH_ALL;
+    return (given + DVBRIDGE_DV_REACH_CLEAR + DVBRIDGE_DV_REACH_STEP - 1) / DVBRIDGE_DV_REACH_STEP *
+           DVBRIDGE_DV_REACH_STEP;
+}
+/* Hades: the offset sent for an edge with a bar of v rows whose area is taken out by reach: the rows of the bar
+ * beyond it; 0, the whole bar taken in, where less than a step would be left (reach 0: not taken out). */
+static inline unsigned dvbridge_dv_reached(unsigned v, unsigned reach)
+{
+    return !reach ? v : v > reach && v - reach >= DVBRIDGE_DV_REACH_STEP ? v - reach : 0u;
+}
 /* A check that the enclosing function makes: it returns false when x does not hold. */
 #define DV_REQUIRE(x) do { if (!(x)) return false; } while (0)
 /* Hades: the same where a frame is refused, saying why in d->refused: a fixed text, which the
@@ -819,7 +852,8 @@ static inline void dvbridge_dv_sent(const struct dvbridge_dv *d, unsigned v[4])
         v[2 * i + 1] -= v[2 * i + 1] < d->beyond[i] ? v[2 * i + 1] : d->beyond[i];
 }
 /* Hades: the level 5 block made for the raster, where the metadata have none: the place of the
- * picture (dvbridge_dv_margins() of no offsets), each edge drawn over beyond (taken) sent as 0.
+ * picture (dvbridge_dv_margins() of no offsets), each edge drawn over beyond taken out over its
+ * bar as far as taken says (dvbridge_dv_reached()).
  * Hades: where that place is the whole raster (the four margins 0), no block is made: the metadata
  * go out without a level 5 block, as the RPU has none. A display reads the active area as the whole
  * picture either way (ETSI GS CCM 001 V1.1.1, 6.2.2), but displays do not treat the two alike: with
@@ -833,7 +867,7 @@ static inline void dvbridge_dv_sent(const struct dvbridge_dv *d, unsigned v[4])
  * (taken), so that it does not come and go with subtitles or the OSD. Hades' own metadata (HDR10,
  * HDR10+ and HLG sent as Dolby Vision, the menus) have a level 5 block of their own
  * (dvbridge_profile81_metadata()), sent as before. */
-static inline bool dvbridge_dv_made_area(struct dvbridge_dv *d, unsigned taken, unsigned count_pos,
+static inline bool dvbridge_dv_made_area(struct dvbridge_dv *d, const unsigned taken[4], unsigned count_pos,
                                          const AVDOVIColorMetadata *infer)
 {
     unsigned v[4];
@@ -852,7 +886,7 @@ static inline bool dvbridge_dv_made_area(struct dvbridge_dv *d, unsigned taken, 
         return true;
     }
     for (int j = 0; j < 4; j++)
-        if (taken >> j & 1) v[j] = 0; /* Hades: taken out to what is drawn over the bars */
+        v[j] = dvbridge_dv_reached(v[j], taken[j]); /* Hades: taken out to what is drawn over the bars */
     DV_REFUSE(d->size + 13 <= DVBRIDGE_DV_MAX_PAYLOAD,
               "the content mapping v2.9 part alone is over 512 bytes");
     /* Hades: a level 5 block follows a level 1 or 2 block (6.2.2): one of the inferred values where there is none */
@@ -928,13 +962,12 @@ static inline bool dvbridge_dv_order_by_level(struct dvbridge_dv *d, unsigned co
  * offsets "specify the active area of current picture, in terms of a rectangular region", and the
  * metadata of levels 1 and 2 "shall be applied to the active area": an area that leaves out what is
  * drawn over the bars describes another picture than the one transported, and a display may leave
- * those pixels out of its mapping, or blank them. On each edge drawn over beyond, the offset sent is
- * 0, the bars of that edge taken into the area: the area then holds every pixel of the picture and
- * of what is drawn over it, and black of the bars, as the film's own does. (The smallest rectangle
- * around what is drawn would need its bounds on the CPU before the packets are made, a wait for the
- * GPU in every frame with something drawn over it; an edge each takes one of 16 areas, which
- * dvbridge_candidate_cover() makes again once the edges are known.) The blanking margins stay the
- * film's.
+ * those pixels out of its mapping, or blank them. On each edge drawn over beyond, the bar of that edge
+ * is taken into the area as far as what is drawn in it reaches (reach_drawn, given with cover; the
+ * whole bar, an offset of 0, where that is not known): the area then holds every pixel of the picture
+ * and of what is drawn over it, and the black between the two, as the film's own does; the black
+ * beyond stays outside it. (dvbridge_candidate_cover_reach() makes the payload again once that is
+ * known.) The blanking margins stay the film's.
  * Hades: an edge stays taken out for DVBRIDGE_DV_COVER_HOLD after the last frame with something
  * drawn over the bars beyond it (held_until), so that the area does not change with every line of
  * subtitles or every frame presented a frame ahead (which takes every edge that has bars). The area
@@ -987,6 +1020,7 @@ static inline void dvbridge_dv_subtitles_let_go(struct dvbridge_dv *d, const cha
     memset(d->sub_last, 0, sizeof(d->sub_last));
     memset(d->sub_seen, 0, sizeof(d->sub_seen));
     memset(d->sub_was, 0, sizeof(d->sub_was));
+    memset(d->sub_reach, 0, sizeof(d->sub_reach));
     d->sub_held = 0;
 }
 
@@ -1105,6 +1139,13 @@ static inline bool dvbridge_dv_metadata(struct dvbridge_dv *d, const AVDOVIMetad
         memset(d->held_until, 0, sizeof(d->held_until));
         memset(d->guessed_until, 0, sizeof(d->guessed_until));
     }
+    /* Hades: how far into the bars this frame is drawn over (0: the whole bar), used up here */
+    unsigned drawn[4], lines[4];
+    for (int j = 0; j < 4; j++) {
+        drawn[j] = dvbridge_dv_reach(d->reach_drawn[j]);
+        lines[j] = dvbridge_dv_reach(d->reach_subs[j]);
+        d->reach_drawn[j] = d->reach_subs[j] = 0;
+    }
     /* Hades: ... nor any held for subtitles (DVBRIDGE_DV_COVER_SUBTITLES), nor where the subtitles were
      * turned off or changed */
     const bool back = d->frames && pts < d->last_pts;
@@ -1144,13 +1185,34 @@ static inline bool dvbridge_dv_metadata(struct dvbridge_dv *d, const AVDOVIMetad
      * not held for DVBRIDGE_DV_COVER_HOLD as if something had been seen there */
     if (cover & DVBRIDGE_DV_COVER_MEASURED)
         memset(d->guessed_until, 0, sizeof(d->guessed_until));
-    unsigned taken = 0;
+    /* Hades: how far each bar is taken into the area sent (0: not at all). It was the whole bar of an edge drawn over
+     * beyond, so that a display that lifts the shadows inside the area lifted the black of the whole bar with one
+     * line of text in it: now to the end of what is drawn in it, and the black after it stays outside. */
+    unsigned taken[4] = {0};
     for (int j = 0; j < 4; j++) {
+        if (d->held_until[j] <= pts)
+            d->held_reach[j] = d->held_low[j] = 0;
+        if (d->guessed_until[j] <= pts)
+            d->guessed_reach[j] = 0;
         if (cover >> j & 1) {
-            if (cover & DVBRIDGE_DV_COVER_GUESS)
+            if (cover & DVBRIDGE_DV_COVER_GUESS) {
                 d->guessed_until[j] = pts + DVBRIDGE_DV_COVER_HOLD;
-            else
+                d->guessed_reach[j] = DV_MAX(d->guessed_reach[j], drawn[j]);
+            } else {
                 d->held_until[j] = pts + DVBRIDGE_DV_COVER_HOLD;
+                if (drawn[j] >= d->held_reach[j]) {
+                    d->held_reach[j] = drawn[j];
+                    d->held_reach_until[j] = d->held_until[j];
+                    d->held_low[j] = 0;
+                } else
+                    d->held_low[j] = DV_MAX(d->held_low[j], drawn[j]);
+            }
+        }
+        /* (the OSD gone and the subtitles still there: back to them, DVBRIDGE_DV_COVER_HOLD after it) */
+        if (d->held_low[j] && d->held_reach_until[j] <= pts) {
+            d->held_reach[j] = d->held_low[j];
+            d->held_reach_until[j] = pts + DVBRIDGE_DV_COVER_HOLD;
+            d->held_low[j] = 0;
         }
         /* Hades: subtitles over the bar of this edge: a line that comes within DVBRIDGE_DV_SUBTITLE_HOLD of
          * the last one over it holds the edge, until none has come for that long (a pause, a repeat of the
@@ -1161,6 +1223,10 @@ static inline bool dvbridge_dv_metadata(struct dvbridge_dv *d, const AVDOVIMetad
                 if (!d->sub_was[j] && d->sub_seen[j] &&
                     pts - d->sub_last[j] <= DVBRIDGE_DV_SUBTITLE_HOLD)
                     d->sub_held |= 1u << j;
+                /* (the furthest line of those that keep coming: it only grows until they stop) */
+                if (!d->sub_seen[j] || pts - d->sub_last[j] > DVBRIDGE_DV_SUBTITLE_HOLD)
+                    d->sub_reach[j] = 0;
+                d->sub_reach[j] = DV_MAX(d->sub_reach[j], lines[j]);
                 d->sub_seen[j] = true;
                 d->sub_last[j] = pts;
             }
@@ -1170,8 +1236,12 @@ static inline bool dvbridge_dv_metadata(struct dvbridge_dv *d, const AVDOVIMetad
                 d->sub_why = "no subtitle over it for 30 s";
             }
         }
-        if (d->held_until[j] > pts || d->guessed_until[j] > pts || (d->sub_held >> j & 1))
-            taken |= 1u << j;
+        if (d->held_until[j] > pts)
+            taken[j] = DV_MAX(taken[j], d->held_reach[j]);
+        if (d->guessed_until[j] > pts)
+            taken[j] = DV_MAX(taken[j], d->guessed_reach[j]);
+        if (d->sub_held >> j & 1)
+            taken[j] = DV_MAX(taken[j], d->sub_reach[j]);
     }
     d->reading.skipped = d->reading.skipped_level = 0;
     d->reading.l5_ignored = NULL;
@@ -1386,7 +1456,7 @@ static inline bool dvbridge_dv_metadata(struct dvbridge_dv *d, const AVDOVIMetad
             memcpy(d->margins, v, sizeof(d->margins));
             dvbridge_dv_sent(d, v);
             for (int j = 0; j < 4; j++)
-                if (taken >> j & 1) v[j] = 0; /* Hades: taken out to what is drawn over the bars */
+                v[j] = dvbridge_dv_reached(v[j], taken[j]); /* Hades: taken out to what is drawn over the bars */
             /* Hades: the form of the level 5 block (l5_form): none, or the RPU's as it is (the margins stay those
              * above) */
             if (d->l5_form == DVBRIDGE_DV_L5_NONE) {

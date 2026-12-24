@@ -4849,6 +4849,28 @@ bool dvbridge_source_cover_gui(struct dvbridge_source_packer *p, unsigned layer,
     return gui && cover(p, layer, gui, margins, edges);
 }
 
+void dvbridge_source_cover_reach(const struct dvbridge_source_packer *p, const unsigned margins[4],
+                                 unsigned reach[4])
+{
+    for (int i = 0; i < 4; ++i)
+        reach[i] = 0;
+    if (!p || !margins)
+        return;
+    int top = 2160, bottom = 0;
+    for (int y = 0; y < COVER_ROWS; ++y)
+        for (int x = 0; x < COVER_COLUMNS; ++x) {
+            const uint8_t *t = p->cover_read + 4 * (y * COVER_COLUMNS + x);
+            if (t[2] >= 128 && y * COVER_BLOCK < top)
+                top = y * COVER_BLOCK;
+            if (t[3] >= 128)
+                bottom = (y + 1) * COVER_BLOCK;
+        }
+    if (top < (int)margins[2])
+        reach[2] = margins[2] - (unsigned)top;
+    if (bottom > 2160 - (int)margins[3])
+        reach[3] = (unsigned)bottom - (2160 - margins[3]);
+}
+
 bool dvbridge_source_can_cover_gui(const struct dvbridge_source_packer *p)
 {
     return p && p->cover_gui;

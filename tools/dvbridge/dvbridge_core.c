@@ -38,6 +38,8 @@ struct dvbridge_candidate {
     double pts;
     int source; /* dvbridge_dv_metadata() */
     unsigned cover;
+    /* Hades: and how far into each bar it is drawn over, and its subtitles (dvbridge_candidate_cover_reach()) */
+    unsigned drawn[4], subs[4];
 };
 
 struct dvbridge_context *dvbridge_create(void)
@@ -302,16 +304,32 @@ struct dvbridge_candidate *dvbridge_prepare_why(
 
 bool dvbridge_candidate_cover(struct dvbridge_candidate *candidate, unsigned cover)
 {
+    return dvbridge_candidate_cover_reach(candidate, cover, NULL, NULL);
+}
+
+bool dvbridge_candidate_cover_reach(struct dvbridge_candidate *candidate, unsigned cover,
+                                    const unsigned drawn[4], const unsigned subs[4])
+{
+    static const unsigned whole[4] = {0};
     if (!candidate || !candidate->metadata ||
         cover >= DVBRIDGE_DV_SUBTITLES_GONE * 2u)
         return false;
-    if (cover == candidate->cover)
+    if (!drawn)
+        drawn = whole;
+    if (!subs)
+        subs = whole;
+    if (cover == candidate->cover && !memcmp(drawn, candidate->drawn, sizeof(candidate->drawn)) &&
+        !memcmp(subs, candidate->subs, sizeof(candidate->subs)))
         return true;
     struct dvbridge_dv state = candidate->before;
+    memcpy(state.reach_drawn, drawn, sizeof(state.reach_drawn));
+    memcpy(state.reach_subs, subs, sizeof(state.reach_subs));
     if (!dvbridge_dv_metadata(&state, candidate->metadata, candidate->pts, candidate->source, cover))
         return false;
     candidate->state = state;
     candidate->cover = cover;
+    memcpy(candidate->drawn, drawn, sizeof(candidate->drawn));
+    memcpy(candidate->subs, subs, sizeof(candidate->subs));
     return true;
 }
 
@@ -381,6 +399,17 @@ unsigned dvbridge_cover_edges(const unsigned margins[4], const int box[4])
     if (margins[3] && box[3] > 2160 - (int)margins[3])
         edges |= 8;
     return edges;
+}
+
+void dvbridge_cover_reach(const unsigned margins[4], const int box[4], unsigned reach[4])
+{
+    for (int i = 0; i < 4; i++)
+        reach[i] = 0;
+    const unsigned edges = dvbridge_cover_edges(margins, box);
+    if (edges & 4)
+        reach[2] = margins[2] - (unsigned)(box[1] < 0 ? 0 : box[1]);
+    if (edges & 8)
+        reach[3] = (unsigned)(box[3] > 2160 ? 2160 : box[3]) - (2160 - margins[3]);
 }
 
 bool dvbridge_candidate_reading(const struct dvbridge_candidate *candidate,
