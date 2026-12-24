@@ -106,6 +106,7 @@ bool CDRMAtomic::DrmAtomicCommit(int fb_id, int flags, bool rendered, bool video
     return false;
   };
   m_lastCommitRefused = false;
+  bool fellBack = false; // (Hades: the request before this one went out in its place)
   // Declared at function scope so the blob outlives drmModeAtomicCommit.
   // DRM requires the blob to remain alive for the duration of the commit;
   // destroying it before the commit returns leaves the atomic request
@@ -323,6 +324,7 @@ bool CDRMAtomic::DrmAtomicCommit(int fb_id, int flags, bool rendered, bool video
     m_flipRefused = m_flipRefused || tells;
     m_flipDropped = m_flipDropped || m_active;
     m_lastCommitRefused = true; // (Hades: what this request carried does not go out)
+    fellBack = true; // (Hades: ... nor the mode it carried: CCommittedMode)
     // Hades: what the driver refused, to be asked again with another buffer (RefusedForBuffer())
     if (tells)
     {
@@ -390,6 +392,9 @@ bool CDRMAtomic::DrmAtomicCommit(int fb_id, int flags, bool rendered, bool video
                m_connector->GetName());
     moved(true, 0);
   }
+  // Hades: the request assembled with a modeset carried the selected mode in MODE_ID; the one
+  // before it, which a refused test fell back to, left the mode as it was
+  m_committedMode.Accepted((flags & DRM_MODE_ATOMIC_ALLOW_MODESET) != 0 && !fellBack, m_mode);
   FinishRequest(true);
   return true;
 }

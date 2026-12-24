@@ -87,6 +87,10 @@ public:
     bool stereoBusy = false;
     bool captured = false; //!< native Dolby Vision is captured: it waits its own way
     bool timingChanges = false; //!< the mode is another one than the mode on the screen
+    //! Hades: native Dolby Vision brings the link of the connector up from scratch (a dual-mode
+    //! DisplayPort connector of nvidia-drm: NVIDIA_DUAL_MODE::LinkFromScratch()): its transport
+    //! does not go out with a change of mode, which goes out alone first
+    bool linkFromScratch = false;
   };
 
   static bool Possible(const Change& c)
@@ -108,10 +112,12 @@ public:
     return c.atomic && c.active && c.captured && c.sameWindow && !c.mode3D && c.timingChanges;
   }
 
-  //! START: a change of mode made for a video that opens is held for its output
+  //! START: a change of mode made for a video that opens is held for its output (Hades: not for
+  //! native Dolby Vision where it brings the link up from scratch: the mode goes out alone)
   static bool StartHolds(Video video, const Change& c)
   {
-    return (video == Video::HDR || video == Video::NATIVE_DV) && Possible(c);
+    return (video == Video::HDR || (video == Video::NATIVE_DV && !c.linkFromScratch)) &&
+           Possible(c);
   }
 
   //! STOP: the output of a video that ended, while the screen has HDR signalling and a change of
