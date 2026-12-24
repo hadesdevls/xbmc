@@ -1321,9 +1321,12 @@ void PAPlayer::SeekTime(int64_t iTime /*=0*/)
 
 void PAPlayer::SeekPercentage(float fPercent /*=0*/)
 {
-  if (fPercent < 0.0f  ) fPercent = 0.0f;
-  if (fPercent > 100.0f) fPercent = 100.0f;
-  SeekTime((int64_t)(fPercent * 0.01f * (float)GetTotalTime64()));
+  if (std::isnan(fPercent))
+    return;
+
+  // Keep the same track through the jump. Scale before dividing, as on open.
+  std::unique_lock lock(m_streamsLock);
+  SeekTime(AudioTime::CuePosition(0, GetTotalTime64(), std::clamp(fPercent, 0.0f, 100.0f)));
 }
 
 void PAPlayer::UpdateGUIData(StreamInfo* si, bool sameStream)
