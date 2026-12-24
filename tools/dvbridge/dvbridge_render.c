@@ -3827,6 +3827,16 @@ bool dvbridge_render_identity_planes(const struct dvbridge_renderer *r)
     return r && r->ready && r->source && r->identity_taken;
 }
 
+int dvbridge_render_pq_tables(const struct dvbridge_renderer *r)
+{
+#ifdef PL_RENDERER_PQ_TABLES
+    return r && r->renderer ? pl_renderer_pq_tables(r->renderer) : 0;
+#else
+    (void)r;
+    return 0;
+#endif
+}
+
 void dvbridge_render_allow_reuse(struct dvbridge_renderer *r, bool allow)
 {
     if (!r)
