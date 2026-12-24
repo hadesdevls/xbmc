@@ -29,6 +29,7 @@
 #include "drm/DVBridgeLink.h"
 #include "drm/DetectedProperty.h"
 #include "drm/LibdrmKms.h"
+#include "guilib/StereoOutputChoice.h"
 #ifdef HAVE_DVBRIDGE
 #include "DVEndOfStream.h"
 #include "OutputCheckVerdict.h"
@@ -1137,9 +1138,10 @@ STEREO::Arrangement CWinSystemGbm::ArrangementToChoose(RenderStereoMode drawn) c
                                      m_stereoDrawnForFramePacking, m_stereoRefusedFramePacking);
 }
 
-RenderStereoMode CWinSystemGbm::GetStereoOutputArrangement(RenderStereoMode wanted)
+RenderStereoMode CWinSystemGbm::GetStereoOutputArrangement(RenderStereoMode wanted, bool automatic)
 {
-  if (wanted != RenderStereoMode::SPLIT_VERTICAL || !m_DRM)
+  // (Hades: only side by side of the automatic mode; one that the user chose stays side by side)
+  if (!KODI::GUILIB::STEREO_OUTPUT::MayDrawForFramePacking(wanted, automatic) || !m_DRM)
   {
     m_stereoDrawnForFramePacking = false; // (Hades: ArrangementToChoose())
     return wanted;

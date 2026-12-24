@@ -16,11 +16,13 @@
 #include "GUIComponent.h"
 #include "GUIUserMessages.h"
 #include "ServiceBroker.h"
+#include "StereoOutputChoice.h"
 #include "application/ApplicationComponents.h"
 #include "application/ApplicationPlayer.h"
 #include "cores/DataCacheCore.h"
 #include "dialogs/GUIDialogKaiToast.h"
 #include "dialogs/GUIDialogSelect.h"
+#include "guilib/GUIUtils.h"
 #include "guilib/GUIWindowManager.h"
 #include "input/actions/Action.h"
 #include "input/actions/ActionIDs.h"
@@ -132,18 +134,28 @@ void CStereoscopicsManager::SetStereoMode(const RenderStereoMode mode)
     applyMode = GetStereoModeOfPlayingVideo();
 
   // Hades: a display takes frame packing, the layout that keeps every line of both eyes, only
-  // with the eyes one above the other. Asked for side by side, they are drawn one above the
-  // other where the window system says that this gives frame packing. The picture is the
-  // same: each eye is cut from the video by the layout of the video, whatever the layout it
-  // is drawn in.
-  if (applyMode == RenderStereoMode::SPLIT_VERTICAL)
-    applyMode = CServiceBroker::GetWinSystem()->GetStereoOutputArrangement(applyMode);
+  // with the eyes one above the other. Side by side of the automatic mode (the video's own) is
+  // drawn one above the other where the window system says that this gives frame packing. The
+  // picture is the same: each eye is cut from the video by the layout of the video, whatever the
+  // layout it is drawn in. A layout that the user chose is drawn and sent as chosen: side by side
+  // stays side by side, with its own HDMI signal (STEREO_OUTPUT::MayDrawForFramePacking()).
+  const RenderStereoMode wanted = applyMode;
+  applyMode = CServiceBroker::GetWinSystem()->GetStereoOutputArrangement(
+      applyMode, mode == RenderStereoMode::AUTO);
 
   if (applyMode != currentMode && applyMode >= RenderStereoMode::OFF)
   {
     if (CServiceBroker::GetRenderSystem()->SupportsStereo(applyMode))
+    {
+      // (before the setting: its change applies the mode, and says it, ApplyStereoMode())
+      m_drawnForFramePacking = KODI::GUILIB::STEREO_OUTPUT::DrawnForFramePacking(applyMode, wanted);
+      if (wanted == RenderStereoMode::SPLIT_VERTICAL && mode != RenderStereoMode::AUTO)
+        CLog::Log(LOGINFO,
+                  "StereoscopicsManager: side by side as chosen (not the automatic mode): it is "
+                  "drawn and sent side by side, also where the display takes frame packing");
       m_settings->SetInt(CSettings::SETTING_VIDEOSCREEN_STEREOSCOPICMODE,
                          static_cast<int>(applyMode));
+    }
   }
 }
 
@@ -405,6 +417,9 @@ void CStereoscopicsManager::OnSettingChanged(const std::shared_ptr<const CSettin
     CLog::Log(LOGDEBUG, "StereoscopicsManager: stereo mode setting changed to {}",
               ConvertGuiStereoModeToString(mode));
     ApplyStereoMode(mode);
+    // Hades: said once, for the mode that SetStereoMode() set; a change of the setting from
+    // anywhere else is said as the mode it is
+    m_drawnForFramePacking = false;
   }
 }
 
@@ -425,17 +440,9 @@ bool CStereoscopicsManager::OnAction(const CAction &action)
 {
   RenderStereoMode mode = GetStereoMode();
 
-  // Hades: side by side is drawn over/under where that gives frame packing (SetStereoMode()).
-  // A step from over/under to side by side would then come out as the mode in use, and the
-  // steps would never get past it: such a step goes one mode further.
-  const auto stepFrom = [this, mode](int step)
-  {
-    RenderStereoMode next = GetNextSupportedStereoMode(mode, step);
-    if (next == RenderStereoMode::SPLIT_VERTICAL && mode == RenderStereoMode::SPLIT_HORIZONTAL &&
-        CServiceBroker::GetWinSystem()->GetStereoOutputArrangement(next) == mode)
-      next = GetNextSupportedStereoMode(next, step);
-    return next;
-  };
+  // Hades: a step is a choice of the user, drawn as chosen (SetStereoMode()): from over/under
+  // drawn for frame packing, the next step is side by side, sent side by side
+  const auto stepFrom = [this, mode](int step) { return GetNextSupportedStereoMode(mode, step); };
 
   if (action.GetID() == ACTION_STEREOMODE_NEXT)
   {
@@ -544,11 +551,15 @@ void CStereoscopicsManager::ApplyStereoMode(const RenderStereoMode mode, bool no
       }
     }
 
+    // Hades: over/under drawn for frame packing is said as frame packing, what goes to the
+    // display (STEREO_OUTPUT::DrawnForFramePacking())
     if (notify)
       CGUIDialogKaiToast::QueueNotification(
           CGUIDialogKaiToast::Info,
           CServiceBroker::GetResourcesComponent().GetLocalizeStrings().Get(36501),
-          GetLabelForStereoMode(mode));
+          mode == RenderStereoMode::SPLIT_HORIZONTAL && m_drawnForFramePacking
+              ? CGUIUtils::GetHadesString(62990, 54990)
+              : GetLabelForStereoMode(mode));
   }
 }
 

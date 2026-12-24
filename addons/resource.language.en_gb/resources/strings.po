@@ -22575,6 +22575,12 @@ msgctxt "#36532"
 msgid "Same as movie"
 msgstr ""
 
+#. Hades: notification of the stereoscopic 3D mode applied, where over/under is drawn for frame packing (StereoscopicsManager.cpp); translated in Estuary (#54990)
+#: xbmc/guilib/StereoscopicsManager.cpp
+msgctxt "#62990"
+msgid "Frame packing"
+msgstr ""
+
 #. Description of setting with label #346 "Normalize levels on downmix"
 #: settings/DisplaySettings.cpp
 msgctxt "#36533"

@@ -97,4 +97,6 @@ private:
   // Stereoscopic parameters
   RenderStereoMode m_stereoModeSetByUser;
   RenderStereoMode m_lastStereoModeSetByUser;
+  //! Hades: over/under is drawn in place of side by side for frame packing (SetStereoMode())
+  bool m_drawnForFramePacking{false};
 };
