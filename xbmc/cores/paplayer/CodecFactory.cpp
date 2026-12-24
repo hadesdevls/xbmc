@@ -95,16 +95,17 @@ ICodec* CodecFactory::CreateCodecDemux(const CFileItem& file, unsigned int filec
       content == "audio/wav" ||
       content == "audio/x-wav")
   {
-    VideoPlayerCodec *dvdcodec = new VideoPlayerCodec();
-    dvdcodec->SetContentType("audio/x-spdif-compressed");
-    if (dvdcodec->Init(file, filecache))
+    // Drop the compressed probe before opening the file as ordinary PCM.
     {
-      return dvdcodec;
+      auto probe = std::make_unique<VideoPlayerCodec>();
+      probe->SetContentType("audio/x-spdif-compressed");
+      if (probe->Init(file, filecache))
+        return probe.release();
     }
 
-    dvdcodec = new VideoPlayerCodec();
-    dvdcodec->SetContentType(content);
-    return dvdcodec;
+    auto codec = std::make_unique<VideoPlayerCodec>();
+    codec->SetContentType(content);
+    return codec.release();
   }
   else
     return CreateCodec(urlFile);
