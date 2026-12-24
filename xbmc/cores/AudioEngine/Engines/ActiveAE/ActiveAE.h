@@ -15,7 +15,7 @@
 #include "cores/AudioEngine/Interfaces/AESound.h"
 #include "cores/AudioEngine/Interfaces/AEStream.h"
 #include "cores/AudioEngine/Utils/AEBackCentre.h"
-#include "cores/AudioEngine/Utils/AEPeqControl.h"
+#include "cores/AudioEngine/Utils/AEPcmChain.h"
 #include "guilib/DispResource.h"
 #include "threads/SystemClock.h"
 #include "threads/Thread.h"
@@ -244,8 +244,15 @@ public:
   //! Hades: whether the output runs, and when it last started after it stopped (SinkStops())
   bool SinkRunning(std::chrono::steady_clock::time_point& startedAt);
   //! \param shortBy Hades: how much less than a packet (s) each of them lasts (RawBuffered())
-  void AddSamples(int samples, const std::list<CActiveAEStream*>& streams, double shortBy = 0.0);
+  //! \param chainDelay Hades: SetChainDelay(), once these samples have come out of it
+  void AddSamples(int samples,
+                  const std::list<CActiveAEStream*>& streams,
+                  double shortBy = 0.0,
+                  std::optional<double> chainDelay = {});
   void GetDelay(AEDelayStatus& status);
+  //! Hades: how long (s) decoded sound takes to go through what the user does to it. It is in every
+  //! delay that the players are told, and in no level of a buffer.
+  void SetChainDelay(double delay);
   //! Hades: GetDelay() for the start of a placed stream (CActiveAE::StartError()). From then until
   //! the sink takes the packet that was measured (SinkTakes()), the sink holds the silence of its
   //! own that it would put before that packet (SinkSilenceMayStart()), which this delay has not got.
@@ -327,6 +334,7 @@ protected:
   //! Hades: GetDelayHoldingSilence(), with m_lock held
   void HoldSilence();
   void GetDelayLocked(AEDelayStatus& status);
+  double m_chainDelay{0.0}; //!< SetChainDelay()
   bool m_silenceHeld{false};
   std::chrono::steady_clock::time_point m_silenceHeldAt{};
   //! Hades: what the sink had not taken yet of what goes before the packet that was measured (samples)
@@ -375,7 +383,11 @@ public:
   bool YieldDevice() override;
   bool ReclaimDevice() override;
   void OnSettingsChange();
-  AE::PEQ::Control& Equalizer() { return m_equalizer; }
+  AE::PEQ::Control& Equalizer() { return m_chain.Equalizer(); }
+  AE::ROOM::Control& Room() { return m_chain.Room(); }
+  AE::SPEAKERS::Control& Speakers() { return m_chain.Speakers(); }
+  //! Hades: who hears that the computer cannot keep up with a room correction
+  void OnChainTrouble(AE::SOUND::Chain::Tell tell) { m_chain.OnTrouble(tell); }
 
   float GetVolume() override;
   void SetVolume(const float volume) override;
@@ -555,7 +567,36 @@ protected:
   void ConfigureEqualizer();
   //! Hades: the output whose own filters are for its PCM, which passthrough can leave for another
   AE::PEQ::Place EqualizerPlace() const;
+  //! Hades: the output with this key ("ALSA:hdmi:CARD=NVidia,DEV=0"), and the one of a setting
+  AE::PEQ::Place PlaceOfOutput(const std::string& key) const;
+  std::string KeyOfOutput(const std::string& device) const;
+  //! Hades: a program without a channel for the subwoofer gets one, for the bass of small speakers
+  void AddSubwoofer(CAEChannelInfo& layout, const AudioSettings& settings);
   void SayEqualizer();
+  //! Hades: what goes into the chain next (RunChain())
+  enum class ChainInput
+  {
+    NONE, //!< only sounds of the interface, which go round it
+    PROGRAM,
+    START, //!< of the program, which waits for its place: none of it comes out yet
+    HELD, //!< nothing new: it has sound that goes first (AE::SOUND::Chain::Surplus())
+    TAIL //!< silence, until all that the program gave has been heard
+  };
+  bool ChainHolds() const;
+  bool ChainEnded() const;
+  bool ChainTails() const;
+  bool ChainStarves();
+  void RunChain(CSampleBuffer*& out, ChainInput input, int programFrames, bool silent);
+  void UpdateChain(); //!< with what the user changed since the last time
+  size_t ChainFrames() const;
+  double ChainDelay() const;
+  void RestartChain();
+  bool AheadOfTheChain(const CActiveAEStream* stream) const;
+  double SkipChain(double ms); //!< what it left out, in ms
+  //! Hades: a pause of music fades what comes out of the chain, not what goes in: what it holds goes
+  //! on after the resume as if there had been no pause
+  bool StartChainFade(const MsgStreamFade& fade);
+  void PlayChainFade(CActiveAEStream* stream, CSoundPacket& packet);
   AEAudioFormat GetInputFormat(AEAudioFormat *desiredFmt = NULL);
   CActiveAEStream* CreateStream(MsgStreamNew *streamMsg);
   void DiscardStream(CActiveAEStream *stream);
@@ -618,6 +659,7 @@ protected:
   {
     CSampleBuffer* replacement{nullptr};
     bool silence{false};
+    bool before{false}; //!< Hades: the replacement goes before what the chain has of the stream
   };
   SyncResult SyncStream(CActiveAEStream* stream);
   bool IsTrueHDPassthrough() const;
@@ -757,9 +799,11 @@ protected:
 
   // buffers
   std::unique_ptr<CActiveAEBufferPoolResample> m_sinkBuffers;
-  AE::PEQ::Control m_equalizer; //!< Hades: the filters that the user chose, and off by default
+  AE::SOUND::Chain m_chain; //!< Hades: what the user does to decoded sound: nothing by default
   std::string m_equalizerTold; //!< whose they were in the log
-  std::unique_ptr<AE::PEQ::Processor> m_filters; //!< those that play, of the engine thread
+  std::chrono::steady_clock::time_point m_chainFed{}; //!< the last time that the program went in
+  std::optional<size_t> m_chainDry; //!< ChainFrames() where silence goes in after it (ChainStarves())
+  bool m_chainShort{false}; //!< what can come out waits for what comes next (ChainHolds())
   std::unique_ptr<CActiveAEBufferPoolResample> m_vizBuffers;
   std::unique_ptr<CActiveAEBufferPool> m_vizBuffersInput;
   std::unique_ptr<CActiveAEBufferPool>

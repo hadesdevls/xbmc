@@ -386,6 +386,26 @@ protected:
   float m_bufferedTime;
   int m_fadingSamples;
   bool m_fadeToPause{false};
+  //! Hades: a fade of what comes out of the chain instead of what goes in (CActiveAE::StartChainFade())
+  struct ChainFade
+  {
+    bool on{false};
+    bool pause{false};
+    float volume{1.0f};
+    float base{1.0f};
+    float target{1.0f};
+    int length{0};
+    int left{0};
+    bool Paused() const { return on && pause && left == 0; }
+  } m_chainFade;
+  bool m_unheard{false}; //!< Hades: since its sync started, nothing of it has gone out to be heard
+  //! Hades: its sound goes on as it comes: not while a start or a resume is being placed, nor after
+  //! the end of a fade to a pause
+  bool GoesOn() const
+  {
+    return !m_rawSilenceWait && !m_placingPcm && !m_chainFade.Paused() &&
+           !(m_fadeToPause && m_fadingSamples == 0);
+  }
   float m_fadingBase;
   float m_fadingTarget;
   int m_fadingTime;
