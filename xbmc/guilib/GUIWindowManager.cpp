@@ -1536,22 +1536,26 @@ namespace
 {
 /*!
  * \brief Hades (3.0): while it lives, what the windows draw is cut to the shape of the user's screen (windowing/ScreenShape.h):
- *        the panels that a skin makes to go over the edge of the picture would show beyond it. Nothing where there is no shape
+ *        the panels that a skin makes to go over the edge of the picture would show beyond it. The menus keep their
+ *        proportions inside a wider shape, so theirs ends where they do. Nothing where there is no shape
  */
 class CCutToScreenShape
 {
 public:
-  //! \param wanted not for the window of the video, whose picture has its own place
-  explicit CCutToScreenShape(bool wanted)
+  //! \param window not that of the video, whose picture has its own place; the others that show a picture use all the shape
+  explicit CCutToScreenShape(int window)
   {
     CGraphicContext& gfx = CServiceBroker::GetWinSystem()->GetGfxContext();
-    if (!wanted || !gfx.GetScreenShape().Any() || gfx.IsCalibrating())
+    if (window == WINDOW_FULLSCREEN_VIDEO || !gfx.GetScreenShape().Any() || gfx.IsCalibrating())
       return;
     const RESOLUTION_INFO info = gfx.GetResInfo();
+    const bool picture = window == WINDOW_SLIDESHOW || window == WINDOW_VISUALISATION || window == WINDOW_FULLSCREEN_GAME;
+    const EdgeInsets beside = picture ? EdgeInsets{} : info.guiInsets;
     m_before = gfx.GetScissors();
     CRect cut = m_before;
-    cut.Intersect(CRect(static_cast<float>(info.Overscan.left), static_cast<float>(info.Overscan.top),
-                        static_cast<float>(info.Overscan.right), static_cast<float>(info.Overscan.bottom)));
+    cut.Intersect(CRect(static_cast<float>(info.Overscan.left) + beside.left, static_cast<float>(info.Overscan.top) + beside.top,
+                        static_cast<float>(info.Overscan.right) - beside.right,
+                        static_cast<float>(info.Overscan.bottom) - beside.bottom));
     gfx.SetScissors(cut);
     m_cut = true;
   }
@@ -1570,7 +1574,7 @@ private:
 
 void DrawWindow(CGUIWindow* window)
 {
-  const CCutToScreenShape cut(window->GetID() != WINDOW_FULLSCREEN_VIDEO);
+  const CCutToScreenShape cut(window->GetID());
   window->DoRender();
 }
 } // namespace
