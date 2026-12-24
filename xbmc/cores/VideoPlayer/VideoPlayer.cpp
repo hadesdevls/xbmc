@@ -36,6 +36,7 @@
 #include "FileItem.h"
 #include "LangInfo.h"
 #include "ServiceBroker.h"
+#include "SubtitleFileTime.h"
 #include "SubtitleSpeech/SubtitleSpeechSync.h"
 #include "URL.h"
 #include "Util.h"
@@ -2132,6 +2133,7 @@ void CVideoPlayer::Prepare()
   OffsetReadAnew(); // (Hades)
   m_titleShift.Forget(); // (Hades)
   m_titleShiftTold = 0.0; // (Hades)
+  m_subtitleFilePlaced.reset(); // (Hades)
   m_CurrentAudio.lastdts = DVD_NOPTS_VALUE;
   m_CurrentVideo.lastdts = DVD_NOPTS_VALUE;
 
@@ -2526,6 +2528,8 @@ void CVideoPlayer::PlayLoop()
     // make sure we run subtitle process here
     m_VideoPlayerSubtitle->Process(m_clock.GetClock() + m_State.time_offset - m_VideoPlayerVideo->GetSubtitleDelay(), m_State.time_offset,
                                    m_titleShift.At(m_clock.GetClock())); // (Hades)
+    // Hades: and the lines of a subtitle file of pictures
+    UpdateSubtitleFileTime();
     // Hades: the lines a search after the latest seek found
     DeliverFoundSubtitles();
 
@@ -5031,8 +5035,9 @@ void CVideoPlayer::HandleMessages()
           // a subtitle file is sought with the video, as a seek in time does: else it stays where
           // it was read to, without its subtitles after a jump back, and with the old ones of
           // the chapters jumped over decoded (and flashed) after a jump forward
+          // (Hades: at the title's time of the picture, where a title tells it)
           if (m_pSubtitleDemuxer &&
-              !m_pSubtitleDemuxer->SeekTime(DVD_TIME_TO_MSEC(start), true))
+              !m_pSubtitleDemuxer->SeekTime(DVD_TIME_TO_MSEC(SubtitleFileTimeOf(start)), true))
             CLog::Log(LOGDEBUG, "failed to seek the subtitle demuxer to chapter {}", newChapter);
           const int64_t targetTime{
               m_Edl.GetTimeWithoutCuts(std::chrono::milliseconds(DVD_TIME_TO_MSEC(start))).count()};
@@ -6429,9 +6434,13 @@ bool CVideoPlayer::OpenStream(CCurrentStream& current, int64_t demuxerId, int iS
       pts = m_CurrentVideo.dts;
     if(pts == DVD_NOPTS_VALUE)
       pts = 0;
-    // Hades: with the offset that the picture shown was read with: the player reads seconds ahead,
+    // Hades: on the title's time where a title tells it (KODI::VIDEOPLAYER::SUBTITLE_FILE_TIME);
+    // else with the offset that the picture shown was read with: the player reads seconds ahead,
     // and across a jump of the times m_offset_pts is already the one after it
     // (KODI::VIDEOPLAYER::PTS_OFFSET)
+    if (m_titleShift.Told())
+      pts = SubtitleFileTimeOf(pts);
+    else
     {
       std::unique_lock lock(m_offsetMetadataSection);
       pts += m_offsetRead.At(pts);
@@ -6531,6 +6540,8 @@ bool CVideoPlayer::OpenStream(CCurrentStream& current, int64_t demuxerId, int iS
                     static_cast<int>(dovi.dv_profile));
         }
       }
+      // Hades: the lines of a subtitle file are kept on its time (KODI::VIDEOPLAYER::SUBTITLE_FILE_TIME)
+      m_VideoPlayerSubtitle->SetFromFile(STREAM_SOURCE_MASK(source) == STREAM_SOURCE_DEMUX_SUB);
       res = OpenSubtitleStream(hint);
       if (res)
         UpdateSubtitleOffsetSequence(stream);
@@ -7191,6 +7202,36 @@ std::optional<int> CVideoPlayer::GetSubtitlePlaneOffset(double pts)
   // the pictures read after it (KODI::VIDEOPLAYER::PTS_OFFSET)
   return m_offsetMetadata->GetOffset(pts + m_offsetRead.At(pts),
                                      static_cast<unsigned int>(sequence));
+}
+
+void CVideoPlayer::UpdateSubtitleFileTime()
+{
+  namespace F = KODI::VIDEOPLAYER::SUBTITLE_FILE_TIME;
+  const double clock{m_clock.GetClock()};
+  const std::optional<double> shift{m_titleShift.Told() ? std::optional<double>(m_titleShift.At(clock))
+                                                        : std::nullopt};
+  m_overlayContainer.SetTitleShift(shift);
+  if (!shift)
+    return;
+  if (m_pSubtitleDemuxer && F::Moved(m_subtitleFilePlaced, *shift))
+  {
+    const double title{clock + *shift};
+    CLog::Log(LOGINFO,
+              "CVideoPlayer - the title's time jumped by {:+.3f} s against the player's clock (another "
+              "playlist): the subtitle file is read again from {:.3f} s",
+              (*shift - *m_subtitleFilePlaced) / DVD_TIME_BASE, title / DVD_TIME_BASE);
+    m_VideoPlayerSubtitle->ReadFileAgain();
+    if (!m_pSubtitleDemuxer->SeekTime(DVD_TIME_TO_MSEC(title), true))
+      CLog::Log(LOGDEBUG, "failed to seek the subtitle demuxer to {:.3f} s", title / DVD_TIME_BASE);
+  }
+  m_subtitleFilePlaced = shift;
+}
+
+double CVideoPlayer::SubtitleFileTimeOf(double pts) const
+{
+  if (!m_titleShift.Told() || pts == DVD_NOPTS_VALUE)
+    return pts;
+  return pts + m_titleShift.At(pts);
 }
 
 void CVideoPlayer::OffsetReadAnew()

@@ -11,7 +11,10 @@
 #include "DVDCodecs/Overlay/DVDOverlay.h"
 #include "threads/CriticalSection.h"
 
+#include <atomic>
+#include <limits>
 #include <memory>
+#include <optional>
 
 class CDVDInputStreamNavigator;
 class CDVDDemuxSPU;
@@ -51,6 +54,24 @@ public:
   void Flush();
 
   void CleanUp(double pts); // validates all overlays against current pts
+
+  /*!
+   * \brief Hades: the time of the title less the player's, of the picture shown now (a Blu-ray),
+   *        or std::nullopt where no title tells one. From the player's thread.
+   */
+  void SetTitleShift(std::optional<double> shift);
+
+  /*!
+   * \brief Hades: the time an overlay is compared to, for a picture of the player's time pts: a line
+   *        of a subtitle file is on the file's time, the title's (KODI::VIDEOPLAYER::SUBTITLE_FILE_TIME);
+   *        the others are on the player's time, pts
+   */
+  double TimeFor(const CDVDOverlay& overlay, double pts) const;
+
+  /*!
+   * \brief Hades: delete the lines of a subtitle file, which is read again from elsewhere
+   */
+  void ClearFileLines();
   size_t GetSize();
   size_t GetSubtitleSize(); // number of overlays that are not disc menus
 
@@ -69,4 +90,6 @@ private:
   VecOverlays::iterator Remove(VecOverlays::iterator itOverlay); // removes a specific overlay
 
   VecOverlays m_overlays;
+  //! Hades: SetTitleShift(), NaN for none
+  std::atomic<double> m_titleShift{std::numeric_limits<double>::quiet_NaN()};
 };

@@ -1051,6 +1051,15 @@ protected:
   //! the title. On the player's thread.
   KODI::VIDEOPLAYER::PTS_OFFSET::CTitleShift m_titleShift;
   double m_titleShiftTold{0.0}; //!< Hades: the shift the log last told, for this file
+  //! Hades: the title's time less the player's when a subtitle file of pictures was read last, of
+  //! the picture shown (KODI::VIDEOPLAYER::SUBTITLE_FILE_TIME::Moved())
+  std::optional<double> m_subtitleFilePlaced;
+  //! Hades: the lines of a subtitle file of pictures follow the title's time of the picture shown;
+  //! where it jumps against the player's, the file is read again. On the player's thread.
+  void UpdateSubtitleFileTime();
+  //! Hades: the time in a subtitle file of a time of the player: on the title's time where a title
+  //! tells it (KODI::VIDEOPLAYER::SUBTITLE_FILE_TIME), else the player's time as it was
+  double SubtitleFileTimeOf(double pts) const;
   //! Hades: of a packet, the time of its title less the player's; 0 where not known
   static double TitleShiftOf(const DemuxPacket& packet)
   {

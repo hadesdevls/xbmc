@@ -73,6 +73,7 @@ set(HEADERS AudioSinkAE.h
             SeekLeftOut.h
             SourceRate.h
             StereoEyeSize.h
+            SubtitleFileTime.h
             SubtitleSeekMemory.h
             SubtitleSeekSearch.h
             VideoPlayer.h

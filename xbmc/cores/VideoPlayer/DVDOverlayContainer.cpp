@@ -10,8 +10,10 @@
 
 #include "DVDCodecs/Overlay/DVDOverlay.h"
 #include "DVDInputStreams/DVDInputStreamNavigator.h"
+#include "SubtitleFileTime.h"
 
 #include <algorithm>
+#include <cmath>
 #include <memory>
 #include <mutex>
 
@@ -78,7 +80,8 @@ void CDVDOverlayContainer::CleanUp(double pts)
     // clear takes care of removing them
     // also if stoptime = 0, it means the next subtitles will use its starttime as the stoptime
     // which means we cannot delete overlays with stoptime 0
-    if (!pOverlay->bForced && pOverlay->iPTSStopTime <= pts && pOverlay->iPTSStopTime != 0)
+    if (!pOverlay->bForced && pOverlay->iPTSStopTime <= TimeFor(*pOverlay, pts) &&
+        pOverlay->iPTSStopTime != 0)
     {
       //CLog::Log(LOGDEBUG,"CDVDOverlay::CleanUp, removing {}", (int)(pts / 1000));
       //CLog::Log(LOGDEBUG,"CDVDOverlay::CleanUp, remove, start : {}, stop : {}", (int)(pOverlay->iPTSStartTime / 1000), (int)(pOverlay->iPTSStopTime / 1000));
@@ -96,7 +99,7 @@ void CDVDOverlayContainer::CleanUp(double pts)
         // There can be multiple overlays queued at same start point.
         // Skip them to find a new start point.
         if (pOverlay2->bForced && pOverlay2->IsDiscMenu() == pOverlay->IsDiscMenu() &&
-            pOverlay2->iPTSStartTime <= pts)
+            pOverlay2->iPTSStartTime <= TimeFor(*pOverlay2, pts))
           bNewer = true;
       }
 
@@ -109,6 +112,26 @@ void CDVDOverlayContainer::CleanUp(double pts)
     ++it;
   }
 
+}
+
+void CDVDOverlayContainer::SetTitleShift(std::optional<double> shift)
+{
+  m_titleShift = shift ? *shift : std::numeric_limits<double>::quiet_NaN();
+}
+
+double CDVDOverlayContainer::TimeFor(const CDVDOverlay& overlay, double pts) const
+{
+  if (!overlay.OnFileTime() || pts == DVD_NOPTS_VALUE)
+    return pts;
+  const double shift{m_titleShift};
+  return KODI::VIDEOPLAYER::SUBTITLE_FILE_TIME::TimeFor(
+      pts, std::isnan(shift) ? std::nullopt : std::optional<double>(shift), overlay.FileOffset());
+}
+
+void CDVDOverlayContainer::ClearFileLines()
+{
+  std::unique_lock lock(*this);
+  std::erase_if(m_overlays, [](const auto& overlay) { return overlay->OnFileTime(); });
 }
 
 void CDVDOverlayContainer::Flush()

@@ -1194,8 +1194,9 @@ void CVideoPlayerVideo::ProcessOverlays(const VideoPicture* pSource, double pts)
 
       const double matchTime = pOverlay->bForced ? matchPts : matchPts - m_iSubtitleDelay;
 
+      // (Hades: a line of a subtitle file at the picture's time on the title: TimeFor())
       if (KODI::VIDEOPLAYER::OverlayShownAt(pOverlay->iPTSStartTime, pOverlay->iPTSStopTime,
-                                            matchTime))
+                                            m_pOverlayContainer->TimeFor(*pOverlay, matchTime)))
       {
         if(pOverlay->IsOverlayType(DVDOVERLAY_TYPE_GROUP))
           overlays.insert(overlays.end(),

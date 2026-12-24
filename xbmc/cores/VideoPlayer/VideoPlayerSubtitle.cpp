@@ -50,6 +50,7 @@ std::shared_ptr<CDVDOverlayGroup> InitialiseNewOverlayGroup(std::shared_ptr<CDVD
   group->bForced = overlay->bForced;
   group->replace = overlay->replace;
   group->SetOverlayContainerFlushable(overlay->IsOverlayContainerFlushable());
+  group->TakeFileTime(*overlay); // (Hades)
   group->m_overlays.emplace_back(overlay);
   return group;
 }
@@ -312,10 +313,16 @@ void CVideoPlayerSubtitle::DecodePacket(DemuxPacket* pPacket)
     if (std::shared_ptr<CDVDOverlay> overlay{m_pOverlayCodec->GetOverlay()}; overlay != nullptr)
     {
       overlay->SetSubtitleStream(m_subtitleStream);
+      // Hades: a line of a subtitle file is kept on the file's time
+      // (KODI::VIDEOPLAYER::SUBTITLE_FILE_TIME)
+      if (m_fromFile)
+        overlay->ToFileTime(pPacket->m_ptsOffset);
       auto group{InitialiseNewOverlayGroup(overlay)};
       while ((overlay = m_pOverlayCodec->GetOverlay()) != nullptr)
       {
         overlay->SetSubtitleStream(m_subtitleStream);
+        if (m_fromFile)
+          overlay->ToFileTime(pPacket->m_ptsOffset);
         if (*group->m_overlays.back() == *overlay)
           group->m_overlays.emplace_back(overlay);
         else
@@ -383,6 +390,21 @@ bool CVideoPlayerSubtitle::GiveFound(DemuxPacket* pPacket)
                           pPacket->pData, size);
   DecodePacket(pPacket);
   return true;
+}
+
+void CVideoPlayerSubtitle::SetFromFile(bool fromFile)
+{
+  std::unique_lock lock(m_section);
+  m_fromFile = fromFile;
+}
+
+void CVideoPlayerSubtitle::ReadFileAgain()
+{
+  std::unique_lock lock(m_section);
+  m_seen.Clear();
+  if (m_pOverlayCodec)
+    m_pOverlayCodec->Flush();
+  m_pOverlayContainer->ClearFileLines();
 }
 
 std::shared_ptr<CDVDSubtitlesLibass> CVideoPlayerSubtitle::GetFileLibass()
