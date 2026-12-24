@@ -85,23 +85,37 @@ struct HadesFont
   int style;
   //! In Jost, the letter of Hades, whichever the skin's is, and this heavy; 0: in the letter of the skin
   int weight = 0;
+  //! Less than 1: the lines of a text closer together than the letter has them
+  float lineSpacing = 1.0f;
 };
 constexpr const char* HADES_LETTER = "special://xbmc/addons/skin.hades/fonts/Jost-VariableFont_wght.ttf";
-constexpr std::array HADES_FONTS{HadesFont{"HadesPanel", 26, FONT_STYLE_NORMAL},
-                                 HadesFont{"HadesPanelValue", 27, FONT_STYLE_NORMAL},
-                                 HadesFont{"HadesPanelHead", 26, FONT_STYLE_BOLD},
-                                 HadesFont{"HadesPanelSmall", 20, FONT_STYLE_BOLD},
-                                 HadesFont{"HadesHeading", 35, FONT_STYLE_BOLD},
-                                 // the video analyser (system/hades/scopes/DialogHadesScopes.xml)
-                                 HadesFont{"HadesScopeTitle", 31, FONT_STYLE_NORMAL, 500},
-                                 HadesFont{"HadesScopeBig", 54, FONT_STYLE_NORMAL, 500},
-                                 HadesFont{"HadesScopeCorner", 44, FONT_STYLE_NORMAL, 500},
-                                 HadesFont{"HadesScopeSecond", 36, FONT_STYLE_NORMAL, 500},
-                                 HadesFont{"HadesScopeTab", 24, FONT_STYLE_NORMAL, 500},
-                                 HadesFont{"HadesScopeUnit", 24, FONT_STYLE_NORMAL, 400},
-                                 HadesFont{"HadesScopeSay", 23, FONT_STYLE_NORMAL, 400},
-                                 HadesFont{"HadesScopeLabel", 21, FONT_STYLE_NORMAL, 400},
-                                 HadesFont{"HadesScopeTick", 20, FONT_STYLE_NORMAL, 400}};
+constexpr std::array HADES_FONTS{
+    HadesFont{"HadesPanel", 26, FONT_STYLE_NORMAL},
+    HadesFont{"HadesPanelValue", 27, FONT_STYLE_NORMAL},
+    HadesFont{"HadesPanelHead", 26, FONT_STYLE_BOLD},
+    HadesFont{"HadesPanelSmall", 20, FONT_STYLE_BOLD},
+    HadesFont{"HadesHeading", 35, FONT_STYLE_BOLD},
+    // the video analyser (system/hades/scopes/DialogHadesScopes.xml)
+    HadesFont{"HadesScopeTitle", 31, FONT_STYLE_NORMAL, 500},
+    HadesFont{"HadesScopeBig", 54, FONT_STYLE_NORMAL, 500},
+    HadesFont{"HadesScopeCorner", 44, FONT_STYLE_NORMAL, 500},
+    HadesFont{"HadesScopeSecond", 36, FONT_STYLE_NORMAL, 500},
+    HadesFont{"HadesScopeTab", 24, FONT_STYLE_NORMAL, 500},
+    HadesFont{"HadesScopeUnit", 24, FONT_STYLE_NORMAL, 400},
+    HadesFont{"HadesScopeSay", 23, FONT_STYLE_NORMAL, 400},
+    HadesFont{"HadesScopeLabel", 21, FONT_STYLE_NORMAL, 400},
+    HadesFont{"HadesScopeTick", 20, FONT_STYLE_NORMAL, 400},
+    // the settings of the system, its first start and its Bluetooth code
+    // (service.libreelec.settings), as the skin LibreELEC Hades writes its own settings
+    HadesFont{"HadesPage", 66, FONT_STYLE_NORMAL, 600},
+    HadesFont{"HadesStep", 58, FONT_STYLE_NORMAL, 500, 0.8f},
+    HadesFont{"HadesButton", 32, FONT_STYLE_NORMAL, 500},
+    HadesFont{"HadesTab", 31, FONT_STYLE_NORMAL, 400},
+    HadesFont{"HadesRow", 31, FONT_STYLE_NORMAL, 400, 0.8f},
+    HadesFont{"HadesMeta", 29, FONT_STYLE_NORMAL, 400},
+    HadesFont{"HadesSay", 30, FONT_STYLE_NORMAL, 400, 0.91f},
+    HadesFont{"HadesTrail", 24, FONT_STYLE_NORMAL, 400},
+    HadesFont{"HadesKicker", 25, FONT_STYLE_NORMAL, 400}};
 } // unnamed namespace
 
 
@@ -436,10 +450,11 @@ CGUIFont* GUIFontManager::LoadHadesFont(const std::string& fontName)
     RESOLUTION_INFO drawnFor;
     ADDON::CSkinInfo::TranslateResolution("1080i", drawnFor);
     if (wanted->weight && CFileUtils::Exists(HADES_LETTER))
-      return LoadTTF(fontName, HADES_LETTER, 0, 0, wanted->size, wanted->style, false, 1.0f, 1.0f, &drawnFor, false,
-                     wanted->weight);
-    return LoadTTF(fontName, letter.fileName, 0, 0, wanted->size, wanted->style, false, 1.0f,
-                   letter.aspect, &drawnFor, letter.preserveAspect, letter.weight);
+      return LoadTTF(fontName, HADES_LETTER, 0, 0, wanted->size, wanted->style, false,
+                     wanted->lineSpacing, 1.0f, &drawnFor, false, wanted->weight);
+    return LoadTTF(fontName, letter.fileName, 0, 0, wanted->size, wanted->style, false,
+                   wanted->lineSpacing, letter.aspect, &drawnFor, letter.preserveAspect,
+                   letter.weight);
   }
   return nullptr;
 }
