@@ -10,6 +10,7 @@
 
 #include "HadesScopesNumbers.h"
 
+#include <array>
 #include <atomic>
 #include <cstdint>
 #include <string>
@@ -99,6 +100,9 @@ struct Shown
   bool anyMarks = false;
   //! the picture on the screen (pixels of the output, the first row the top)
   float videoX1 = 0.0f, videoY1 = 0.0f, videoX2 = 0.0f, videoY2 = 0.0f;
+  //! ... with the black bars that the video carries, in parts of the width and the height of the output: left, top, right,
+  //! bottom. What the small picture shows
+  std::array<double, 4> place{};
   double gpuMs = -1.0; //!< the last pass's time on the GPU (-1: not known)
   double cpuMs = 0.0; //!< ... and on the render thread
   int intervalMs = 250;

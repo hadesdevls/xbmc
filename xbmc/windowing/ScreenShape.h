@@ -9,6 +9,7 @@
 #pragma once
 
 #include <algorithm>
+#include <array>
 #include <cmath>
 #include <cstdint>
 
@@ -42,6 +43,8 @@ enum class At
 //! The shapes that can be set, in hundredths of the width of the screen by its height
 constexpr int MIN_SHAPE = 100;
 constexpr int MAX_SHAPE = 400;
+//! ... and those of the screens that are sold, which are offered by name
+constexpr std::array<int, 9> SOLD_SHAPES{185, 200, 220, 235, 237, 239, 240, 255, 276};
 //! The most of the frame that is left out at an edge, in thousandths of its width or height
 constexpr int MAX_EDGE = 150;
 

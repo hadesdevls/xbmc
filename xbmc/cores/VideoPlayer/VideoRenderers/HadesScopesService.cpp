@@ -78,6 +78,7 @@ struct Context
   Signal compareSignal;
   bool compareSceneKept = false;
   float x1 = 0.0f, y1 = 0.0f, x2 = 0.0f, y2 = 0.0f;
+  std::array<double, 4> place{};
   bool profilesOn = false;
   std::string profile;
   size_t profileSettings = 0;
@@ -319,6 +320,11 @@ private:
     s.profile = c.profile;
     s.profileSettings = c.profileSettings;
     s.clippingPending = c.clippingPending;
+    s.videoX1 = c.x1;
+    s.videoY1 = c.y1;
+    s.videoX2 = c.x2;
+    s.videoY2 = c.y2;
+    s.place = c.place;
     if (m_for & AFAR)
       TellAfar(p, s, epoch);
     if (!(m_for & DIALOG))
@@ -347,10 +353,6 @@ private:
     DrawHistory(s.history, m_history, c.output.Hdr() || (p.hasInput && c.input.Hdr()),
                 c.output.sdrWhite, c.output.sdrGamma);
     s.anyMarks = !s.clippingPending && DrawClipMarks(s.marks, p.outputCounts.data(), p.output);
-    s.videoX1 = c.x1;
-    s.videoY1 = c.y1;
-    s.videoX2 = c.x2;
-    s.videoY2 = c.y2;
     std::unique_lock lock(m_mutex);
     if (m_stop || epoch != m_epoch)
       return;
@@ -834,6 +836,8 @@ void TapOutput(CBaseRenderer& renderer, uint64_t serial, uint64_t boundary, doub
   // The marks belong to this pass, even if the picture changes before the counters come back.
   c.y1 = static_cast<float>(y0);
   c.y2 = static_cast<float>(y1);
+  c.place = {static_cast<double>(x0) / fbWidth, static_cast<double>(y0) / fbHeight, static_cast<double>(x1) / fbWidth,
+             static_cast<double>(y1) / fbHeight};
   if (renderer.BarsMeasured() && renderer.GetOrientation() == 0 &&
       gfx.GetStereoView() == RenderStereoView::OFF)
   {

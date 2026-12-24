@@ -762,6 +762,13 @@ CVariant Meters(int which)
   small.push_back(s.output.Hdr() ? SMALL_KNEE : 1.0);
   small.push_back(s.output.Hdr() ? SmallTop(SmallPeakOf(s.limitNits)) : 1.0);
   out["small"] = std::move(small);
+  // (... where it is in the frame, in thousandths, and how wide by its height is what is not black bars of the video)
+  const double wide = static_cast<double>(s.videoX2 - s.videoX1) / std::max(1.0, static_cast<double>(s.videoY2 - s.videoY1));
+  CVariant place(CVariant::VariantTypeArray);
+  for (const double part : s.place)
+    place.push_back(std::round(part * 1e5) / 100.0);
+  place.push_back(std::round(wide * 1e4) / 1e4);
+  out["at"] = std::move(place);
   if (which & 1)
   {
     out["hist"] = Coded(afar.numbers.histogram);

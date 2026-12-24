@@ -590,7 +590,7 @@ void CGUIDialogHadesPicture::ShapesFiller(const std::shared_ptr<const CSetting>&
                                           int& current)
 {
   // (those of the screens that are sold, and the one that was typed)
-  std::vector<int> shapes{185, 200, 220, 235, 237, 239, 240, 255, 276};
+  std::vector<int> shapes(SHAPE::SOLD_SHAPES.begin(), SHAPE::SOLD_SHAPES.end());
   if (current > 0 && SHAPE::RatioValid(current) && std::ranges::find(shapes, current) == shapes.end())
     shapes.insert(std::ranges::upper_bound(shapes, current), current);
   list.emplace_back(Strings().Get(66834), 0);
