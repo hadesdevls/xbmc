@@ -2557,6 +2557,27 @@ void CDVDInputStreamBluray::UserInput(bd_vk_key_e vk)
     TakeUserInputEvents();
 }
 
+bool CDVDInputStreamBluray::TakesColourKeys() const
+{
+  return m_bd != nullptr && m_navmode && m_title && m_title->bdj == 1;
+}
+
+bool CDVDInputStreamBluray::ColourKey(int colour)
+{
+  // libbluray names them BD_VK_RED, BD_VK_GREEN, BD_VL_YELLOW and BD_VK_BLUE (keys.h); BD-J
+  // gives them to the application as VK_COLORED_KEY_0 to _3
+  static constexpr bd_vk_key_e keys[] = {BD_VK_RED, BD_VK_GREEN, BD_VL_YELLOW, BD_VK_BLUE};
+  if (colour < 0 || colour > 3 || !TakesColourKeys())
+    return false;
+  CLog::Log(LOGDEBUG, "CDVDInputStreamBluray::ColourKey - {} to the BD-J application",
+            colour == 0   ? "red"
+            : colour == 1 ? "green"
+            : colour == 2 ? "yellow"
+                          : "blue");
+  UserInput(keys[colour]);
+  return true;
+}
+
 void CDVDInputStreamBluray::TakeUserInputEvents()
 {
   // Hades: this is the thread of the application, while the one that plays reads the disc and
