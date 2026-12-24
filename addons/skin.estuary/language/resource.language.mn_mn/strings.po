@@ -5344,6 +5344,12 @@ msgid "Speakers"
 msgstr "Чанга яригчид"
 
 #: addons/skin.estuary/xml/DialogPlayerProcessInfo.xml
+#. Hades, note where there are none
+msgctxt "#52815"
+msgid "The levels are shown while Hades uses the Dolby Vision of the video."
+msgstr "Hades видеоны Dolby Vision-г ашиглаж байх үед түвшнүүдийг харуулна."
+
+#: addons/skin.estuary/xml/DialogPlayerProcessInfo.xml
 #. Hades, value: the video is decoded by the graphics card, then its interface in brackets
 msgctxt "#52817"
 msgid "Graphics card"
@@ -7530,7 +7536,7 @@ msgstr "хараахан мэдэгдэхгүй"
 #. Hades, player information: ... it declares the format and speakers beyond the bed
 msgctxt "#54942"
 msgid "the receiver renders the objects there, heights included"
-msgstr "хүлээн авагч объектуудыг тэнд, өндрийн чанга яригчийг оролцуулан найруулна"
+msgstr "хүлээн авагч объектуудыг өндрийн чанга яригчтай нь найруулна"
 
 #: addons/skin.estuary/xml/Variables.xml
 #. Hades, player information: ... it declares the format and no speaker beyond the bed
@@ -7638,7 +7644,7 @@ msgstr "Dolby Vision болгон илгээхийн тулд доорх тов�
 #. Hades, player information, the speakers: the layout of the speakers declared follows: what the display or receiver accepts, not the speakers it has (SpeakerPlan.h)
 msgctxt "#54961"
 msgid "accepts up to"
-msgstr "хүлээн авна, хамгийн ихдээ"
+msgstr "хүлээн авах дээд нь"
 
 #: addons/skin.estuary/xml/Variables.xml
 #. Hades, player information, the speakers: the device that the PC is connected through (a sound bar, a receiver, a switch), before the name of the display it passes on (SpeakerPlan.h)

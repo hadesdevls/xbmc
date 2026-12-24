@@ -347,6 +347,18 @@ msgctxt "#13483"
 msgid "8 bit"
 msgstr "8 бита"
 
+msgctxt "#13484"
+msgid "Choose playlist ..."
+msgstr "Изберете плейлист..."
+
+msgctxt "#13485"
+msgid "and Save"
+msgstr "и записване"
+
+msgctxt "#13486"
+msgid "and Play"
+msgstr "и възпроизвеждане"
+
 msgctxt "#13518"
 msgid "When the speed change exceeds this threshold, a pitch-correction filter will be applied. This avoids the \"chipmunk voices\" that normally result from speeding up a video"
 msgstr "Когато промяната на скоростта надхвърли този праг, ще се приложи филтър за корекция на тона. Така се избягват „пискливите гласове“, които обикновено се получават при ускоряване на видео"
@@ -2223,6 +2235,34 @@ msgctxt "#40051"
 msgid "This playlist is still in use by another movie version and could not be reassigned."
 msgstr "Този плейлист още се използва от друга версия на филма и не можа да бъде зададен наново."
 
+msgctxt "#40052"
+msgid "Assign a playlist to this extra?"
+msgstr "Да се зададе ли плейлист на това допълнение?"
+
+msgctxt "#40053"
+msgid "Add an extra from this disc?"
+msgstr "Да се добави ли допълнение от този диск?"
+
+msgctxt "#40054"
+msgid "Choose a playlist from this disc?"
+msgstr "Да се избере ли плейлист от този диск?"
+
+msgctxt "#40055"
+msgid "This playlist already belongs to this movie."
+msgstr "Този плейлист вече принадлежи на този филм."
+
+msgctxt "#40056"
+msgid "The selected playlist is already assigned to another extra. Reassign it?"
+msgstr "Избраният плейлист вече е зададен на друго допълнение. Да се зададе ли наново?"
+
+msgctxt "#40057"
+msgid "Manage extras"
+msgstr "Управление на допълненията"
+
+msgctxt "#40058"
+msgid "Add another extra from this disc?"
+msgstr "Да се добави ли още едно допълнение от този диск?"
+
 msgctxt "#40202"
 msgid "Ignore different video versions on scan"
 msgstr "Игнориране на различните видео версии при сканиране"
@@ -2410,6 +2450,78 @@ msgstr "Юбилейно издание за 40 години"
 msgctxt "#40436"
 msgid "50th Anniversary Edition"
 msgstr "Юбилейно издание за 50 години"
+
+msgctxt "#40500"
+msgid "Deleted scenes"
+msgstr "Изрязани сцени"
+
+msgctxt "#40501"
+msgid "Music videos"
+msgstr "Музикални видеа"
+
+msgctxt "#40502"
+msgid "Sing-alongs"
+msgstr "Пеем заедно"
+
+msgctxt "#40503"
+msgid "Trailers"
+msgstr "Трейлъри"
+
+msgctxt "#40504"
+msgid "Commercials"
+msgstr "Реклами"
+
+msgctxt "#40505"
+msgid "Promos"
+msgstr "Промо клипове"
+
+msgctxt "#40506"
+msgid "Behind the scenes"
+msgstr "Зад кадър"
+
+msgctxt "#40507"
+msgid "Cast"
+msgstr "Актьорски състав"
+
+msgctxt "#40508"
+msgid "Play all"
+msgstr "Пусни всички"
+
+msgctxt "#40700"
+msgid "Deleted scene: {0:s}"
+msgstr "Изрязана сцена: {0:s}"
+
+msgctxt "#40701"
+msgid "Music video: {0:s}"
+msgstr "Музикално видео: {0:s}"
+
+msgctxt "#40702"
+msgid "Sing-along: {0:s}"
+msgstr "Пеем заедно: {0:s}"
+
+msgctxt "#40703"
+msgid "Trailer: {0:s}"
+msgstr "Трейлър: {0:s}"
+
+msgctxt "#40704"
+msgid "Commercial: {0:s}"
+msgstr "Реклама: {0:s}"
+
+msgctxt "#40705"
+msgid "Promo: {0:s}"
+msgstr "Промо клип: {0:s}"
+
+msgctxt "#40706"
+msgid "Behind the scenes: {0:s}"
+msgstr "Зад кадър: {0:s}"
+
+msgctxt "#40707"
+msgid "Cast: {0:s}"
+msgstr "Актьорски състав: {0:s}"
+
+msgctxt "#40708"
+msgid "{0:s} (play all)"
+msgstr "{0:s} (пусни всички)"
 
 msgctxt "#40801"
 msgid "Confirm file deletion"
@@ -2639,6 +2751,106 @@ msgctxt "#65938"
 msgid "The video is as it was before."
 msgstr "Видеото е както преди."
 
+msgctxt "#66000"
+msgid "Show on Home"
+msgstr "На началния екран"
+
+msgctxt "#66001"
+msgid "Remove from Home"
+msgstr "Премахване от началния екран"
+
+msgctxt "#66002"
+msgid "Use in Hades search"
+msgstr "Ползване в търсенето на Hades"
+
+msgctxt "#66003"
+msgid "Stop using in Hades search"
+msgstr "Спиране на ползването в търсенето на Hades"
+
+msgctxt "#66004"
+msgid "Use this folder"
+msgstr "Ползване на тази папка"
+
+msgctxt "#66005"
+msgid "Show a folder of an add-on on Home"
+msgstr "Показване на папка от добавка на началния екран"
+
+msgctxt "#66006"
+msgid "Use an add-on in Hades search"
+msgstr "Ползване на добавка в търсенето на Hades"
+
+msgctxt "#66007"
+msgid "Row of titles"
+msgstr "Ред със заглавия"
+
+msgctxt "#66008"
+msgid "Shortcut"
+msgstr "Пряк път"
+
+msgctxt "#66009"
+msgid "The add-on is taking longer than usual"
+msgstr "Добавката отнема повече време от обикновено"
+
+msgctxt "#66010"
+msgid "The add-on did not answer"
+msgstr "Добавката не отговори"
+
+msgctxt "#66011"
+msgid "There is nothing here now"
+msgstr "В момента тук няма нищо"
+
+msgctxt "#66012"
+msgid "Removed"
+msgstr "Премахнато"
+
+msgctxt "#66013"
+msgid "Search in the add-on"
+msgstr "Търсене в добавката"
+
+msgctxt "#66014"
+msgid "See all"
+msgstr "Всички резултати"
+
+msgctxt "#66015"
+msgid "Try again"
+msgstr "Опитай отново"
+
+msgctxt "#66016"
+msgid "The first search opens in the add-on. The next ones show their results here."
+msgstr "Първото търсене се отваря в добавката. Следващите показват резултатите си тук."
+
+msgctxt "#66017"
+msgid "This folder has no search box. It only opens."
+msgstr "Тази папка няма поле за търсене. Само се отваря."
+
+msgctxt "#66018"
+msgid "This folder asks what to search. Add it to Hades search instead."
+msgstr "Тази папка пита какво да търси. Вместо това я добавете в търсенето на Hades."
+
+msgctxt "#66019"
+msgid "Choose the entry that asks what to search"
+msgstr "Изберете елемента, който пита какво да търси"
+
+msgctxt "#66020"
+msgid "It could not be saved"
+msgstr "Не можа да се запази"
+
+msgctxt "#66021"
+msgid "Added to Home"
+msgstr "Добавено на началния екран"
+
+msgctxt "#66022"
+msgid "Added to Hades search"
+msgstr "Добавено в търсенето на Hades"
+
+msgctxt "#66050"
+msgid "Play the clip of moving photos"
+msgstr "Възпроизвеждане на клипа на движещите се снимки"
+
+msgctxt "#66051"
+msgid "Many phones save a clip of a few seconds with a photo (Live Photo, Motion Photo). When you look at your photos one by one, the clip plays once, with its sound. A slideshow shows the photo only. When disabled, the clip never plays, and the video of a Live Photo is listed beside its photo."
+msgstr "Много телефони записват към снимката клип от няколко секунди (Live Photo, Motion Photo). Когато разглеждате снимките си една по една, клипът се възпроизвежда веднъж, със звука си. Слайдшоуто показва само снимката. Когато е изключено, клипът никога не се възпроизвежда, а видеото на Live Photo се показва в списъка до снимката му."
+
 msgctxt "#66100"
 msgid "This device"
 msgstr "Това устройство"
@@ -2721,11 +2933,11 @@ msgstr "Изчакване на данни"
 
 msgctxt "#66123"
 msgid "Sound and picture synchronised again"
-msgstr "Звукът и картината отново синхронизирани"
+msgstr "Звук и картина отново синхронизирани"
 
 msgctxt "#66124"
 msgid "Enhancement layer briefly missing"
-msgstr "Подобряващият слой липсваше за момент"
+msgstr "Подобряващият слой липсваше кратко"
 
 msgctxt "#66128"
 msgid "Line over the video"
@@ -2919,6 +3131,3006 @@ msgctxt "#66262"
 msgid "Which system? Hades stays in {0} s"
 msgstr "Коя система? Hades остава след {0} с"
 
+msgctxt "#66300"
+msgid "Hades in your browser"
+msgstr "Hades във вашия браузър"
+
+msgctxt "#66301"
+msgid "Controls this TV from a phone, a tablet or a computer with its browser, without installing anything. Nobody gets in until you let them in here. While it is on, this system answers on port 8420 of your home network; while it is off, nothing does. With the firewall set to Public, no phone can reach it."
+msgstr "Управлява този телевизор от телефон, таблет или компютър с браузъра му, без да се инсталира нищо. Никой не влиза, докато не го пуснете оттук. Докато е включено, тази система отговаря на порт 8420 в домашната ви мрежа; докато е изключено, нищо не отговаря. При защитна стена в „Публичен режим“ никой телефон не може да стигне до нея."
+
+msgctxt "#66302"
+msgid "Let a phone in"
+msgstr "Пускане на телефон"
+
+msgctxt "#66303"
+msgid "Shows a code for the phone's camera, and then asks here what that phone may do. You can take the permission away at any time."
+msgstr "Показва код за камерата на телефона и после пита тук какво може да прави този телефон. Можете да отнемете разрешението по всяко време."
+
+msgctxt "#66304"
+msgid "Phones that can control this TV"
+msgstr "Телефони, които могат да управляват този телевизор"
+
+msgctxt "#66305"
+msgid "What each phone may do, its name and when it was last used. One that you remove can do nothing from that moment."
+msgstr "Какво може да прави всеки телефон, името му и кога е ползван за последно. Телефон, който премахнете, не може да прави нищо от този момент."
+
+msgctxt "#66306"
+msgid "Hades in your browser could not be turned on"
+msgstr "Hades във вашия браузър не можа да бъде включен"
+
+msgctxt "#66307"
+msgid "The part of the system that answers phones did not start. Restart the system and try again; the log of Kodi says why."
+msgstr "Частта от системата, която отговаря на телефоните, не стартира. Рестартирайте системата и опитайте отново; журналът на Kodi казва защо."
+
+msgctxt "#66308"
+msgid "Point the camera of your phone at the code"
+msgstr "Насочете камерата на телефона към кода"
+
+msgctxt "#66309"
+msgid "Or write this address in its browser:"
+msgstr "Или напишете този адрес в браузъра му:"
+
+msgctxt "#66310"
+msgid "Time left:"
+msgstr "Оставащо време:"
+
+msgctxt "#66311"
+msgid "This PC has no network. Connect it to the one of your phone first."
+msgstr "Този компютър няма мрежа. Първо го свържете към мрежата на телефона."
+
+msgctxt "#66312"
+msgid "Guest"
+msgstr "Гост"
+
+msgctxt "#66313"
+msgid "Remote control"
+msgstr "Дистанционно управление"
+
+msgctxt "#66314"
+msgid "Picture and sound"
+msgstr "Картина и звук"
+
+msgctxt "#66315"
+msgid "Administer"
+msgstr "Администриране"
+
+msgctxt "#66316"
+msgid "Only for today. Sees what is playing, pauses it, changes the volume and proposes a film."
+msgstr "Само за днес. Вижда какво се възпроизвежда, поставя на пауза, променя силата на звука и предлага филм."
+
+msgctxt "#66317"
+msgid "Uses the whole TV: moves around it, plays, searches and writes. It does not get into the settings or set up add-ons."
+msgstr "Ползва целия телевизор: обикаля из него, възпроизвежда, търси и пише. Не влиза в настройките и не настройва добавки."
+
+msgctxt "#66318"
+msgid "The same as the remote control, and it also adjusts the picture and the sound."
+msgstr "Същото като дистанционното управление, като освен това настройва картината и звука."
+
+msgctxt "#66319"
+msgid "All of it, and also the settings, the add-ons and the files. Only for your own phone."
+msgstr "Всичко, включително настройките, добавките и файловете. Само за вашия собствен телефон."
+
+msgctxt "#66320"
+msgid "{0:s} wants to control this TV"
+msgstr "{0:s} иска да управлява този телевизор"
+
+msgctxt "#66321"
+msgid "A phone"
+msgstr "Телефон"
+
+msgctxt "#66322"
+msgid "The phone has to show this same number. If it does not, say no."
+msgstr "Телефонът трябва да показва същото число. Ако не го показва, отговорете с „не“."
+
+msgctxt "#66323"
+msgid "No, do not let it in"
+msgstr "Не, не го пускай"
+
+msgctxt "#66324"
+msgid "{0:s} can now control this TV"
+msgstr "{0:s} вече може да управлява този телевизор"
+
+msgctxt "#66325"
+msgid "To change what it may do, or to take it away: Settings > Services > Control > Phones that can control this TV"
+msgstr "За да промените какво може да прави или да му отнемете достъпа: Настройки > Услуги > Управление > Телефони, които могат да управляват този телевизор"
+
+msgctxt "#66326"
+msgid "No phone got in: the time ran out, or the phone went away"
+msgstr "Никой телефон не влезе: времето изтече или телефонът си тръгна"
+
+msgctxt "#66327"
+msgid "Another code"
+msgstr "Нов код"
+
+msgctxt "#66328"
+msgid "This phone wrote the address instead of reading the code: compare the number well."
+msgstr "Този телефон е написал адреса, вместо да прочете кода: сравнете добре числото."
+
+msgctxt "#66329"
+msgid "No phone can control this TV yet"
+msgstr "Още никой телефон не може да управлява този телевизор"
+
+msgctxt "#66330"
+msgid "What it may do"
+msgstr "Какво може да прави"
+
+msgctxt "#66332"
+msgid "Remove this phone"
+msgstr "Премахване на този телефон"
+
+msgctxt "#66333"
+msgid "Remove all of them"
+msgstr "Премахване на всички"
+
+msgctxt "#66334"
+msgid "last used {0:s}"
+msgstr "последно ползван {0:s}"
+
+msgctxt "#66336"
+msgid "until {0:s}"
+msgstr "до {0:s}"
+
+msgctxt "#66337"
+msgid "It can do nothing until you let it in again"
+msgstr "Не може да прави нищо, докато не го пуснете отново"
+
+msgctxt "#66338"
+msgid "None of them will be able to control this TV until you let them in again."
+msgstr "Никой от тях няма да може да управлява този телевизор, докато не ги пуснете отново."
+
+msgctxt "#66339"
+msgid "Nothing changes, and that phone cannot do anything."
+msgstr "Нищо не се променя и този телефон не може да прави нищо."
+
+msgctxt "#66340"
+msgid "This phone may not install or set up add-ons"
+msgstr "Този телефон няма право да инсталира или настройва добавки"
+
+msgctxt "#66341"
+msgid "That permission can only be given on the TV, with its remote control"
+msgstr "Това разрешение може да се даде само от телевизора, с неговото дистанционно"
+
+msgctxt "#66342"
+msgid "Does the picture look right?"
+msgstr "Картината изглежда ли добре?"
+
+msgctxt "#66343"
+msgid "If nobody says so in 15 seconds, it goes back to how it was."
+msgstr "Ако никой не потвърди до 15 секунди, тя се връща както беше."
+
+msgctxt "#66344"
+msgid "It looks right"
+msgstr "Изглежда добре"
+
+msgctxt "#66345"
+msgid "Go back"
+msgstr "Назад"
+
+msgctxt "#66346"
+msgid "The PC goes to sleep in a minute. To keep watching, press any key of the remote control."
+msgstr "Компютърът ще заспи след една минута. За да продължите да гледате, натиснете кой да е бутон на дистанционното."
+
+msgctxt "#66347"
+msgid "It stays on"
+msgstr "Остава включен"
+
+msgctxt "#66348"
+msgid "Continue watching"
+msgstr "Продължи гледането"
+
+msgctxt "#66349"
+msgid "{0:s} proposes"
+msgstr "{0:s} предлага"
+
+msgctxt "#66350"
+msgid "Being tried from Hades in your browser"
+msgstr "Пробва се от Hades във вашия браузър"
+
+msgctxt "#66351"
+msgid "{1:s} asks that {0:s} may administer this TV: the settings, the add-ons and the files too. Do you allow it?"
+msgstr "{1:s} иска {0:s} да може да администрира този телевизор: и настройките, добавките и файловете. Разрешавате ли?"
+
+msgctxt "#66352"
+msgid "{0:s} asks to install LibreELEC Hades {1:s}. It is downloaded, and then the PC restarts. Install it now?"
+msgstr "{0:s} иска да инсталира LibreELEC Hades {1:s}. Той се изтегля и след това компютърът се рестартира. Да се инсталира ли сега?"
+
+msgctxt "#66353"
+msgid "{0:s} asks for a key for home automation, {1:s}. Whoever has it can do the few things chosen on that phone, and nothing else. Do you allow it?"
+msgstr "{0:s} иска ключ за домашна автоматизация, {1:s}. Който го притежава, може да прави малкото неща, избрани на този телефон, и нищо друго. Разрешавате ли?"
+
+msgctxt "#66354"
+msgid "{0:s} is on"
+msgstr "Включено: {0:s}"
+
+msgctxt "#66355"
+msgid "A key for home automation"
+msgstr "Ключ за домашна автоматизация"
+
+msgctxt "#66356"
+msgid "Remove {0:s}? What uses it will not be able to do anything on this TV."
+msgstr "Да се премахне ли {0:s}? Това, което го ползва, няма да може да прави нищо на този телевизор."
+
+msgctxt "#66357"
+msgid "They can do nothing until you let them in again"
+msgstr "Не могат да правят нищо, докато не ги пуснете отново"
+
+msgctxt "#66358"
+msgid "Picture mode"
+msgstr "Режим на картината"
+
+msgctxt "#66359"
+msgid "Light output"
+msgstr "Светлинна мощност"
+
+msgctxt "#66360"
+msgid "Laser power, by number"
+msgstr "Мощност на лазера, в число"
+
+msgctxt "#66361"
+msgid "Dynamic light control"
+msgstr "Динамично управление на светлината"
+
+msgctxt "#66362"
+msgid "Automatic aperture"
+msgstr "Автоматична бленда"
+
+msgctxt "#66363"
+msgid "Deep Black"
+msgstr "Deep Black"
+
+msgctxt "#66364"
+msgid "Clear Black"
+msgstr "Clear Black"
+
+msgctxt "#66365"
+msgid "Gamma"
+msgstr "Гама"
+
+msgctxt "#66366"
+msgid "Gamma correction"
+msgstr "Гама корекция"
+
+msgctxt "#66367"
+msgid "Colour temperature"
+msgstr "Цветна температура"
+
+msgctxt "#66368"
+msgid "Colour profile"
+msgstr "Цветови профил"
+
+msgctxt "#66369"
+msgid "HDR level"
+msgstr "Ниво на HDR"
+
+msgctxt "#66370"
+msgid "HDR processing"
+msgstr "Обработка на HDR"
+
+msgctxt "#66371"
+msgid "Type of content"
+msgstr "Вид съдържание"
+
+msgctxt "#66372"
+msgid "Auto Tone Mapping"
+msgstr "Auto Tone Mapping"
+
+msgctxt "#66373"
+msgid "Theater Optimizer"
+msgstr "Theater Optimizer"
+
+msgctxt "#66374"
+msgid "Theater Optimizer, level"
+msgstr "Theater Optimizer, ниво"
+
+msgctxt "#66375"
+msgid "e-shift (more pixels)"
+msgstr "e-shift (повече пиксели)"
+
+msgctxt "#66376"
+msgid "Graphic Mode"
+msgstr "Графичен режим"
+
+msgctxt "#66377"
+msgid "Clear Motion Drive"
+msgstr "Clear Motion Drive"
+
+msgctxt "#66378"
+msgid "Low latency"
+msgstr "Ниска латентност"
+
+msgctxt "#66379"
+msgid "Input level"
+msgstr "Входно ниво"
+
+msgctxt "#66380"
+msgid "Mask the edges"
+msgstr "Маскиране на краищата"
+
+msgctxt "#66381"
+msgid "Anamorphic mode"
+msgstr "Анаморфен режим"
+
+msgctxt "#66382"
+msgid "Lens lock"
+msgstr "Заключване на обектива"
+
+msgctxt "#66383"
+msgid "Lens test pattern"
+msgstr "Тестова картина на обектива"
+
+msgctxt "#66384"
+msgid "Hours of its light"
+msgstr "Часове на светлинния източник"
+
+msgctxt "#66385"
+msgid "Position of the aperture"
+msgstr "Положение на блендата"
+
+msgctxt "#66386"
+msgid "On"
+msgstr "Включено"
+
+msgctxt "#66387"
+msgid "Low"
+msgstr "Ниско"
+
+msgctxt "#66388"
+msgid "Medium"
+msgstr "Средно"
+
+msgctxt "#66389"
+msgid "High"
+msgstr "Високо"
+
+msgctxt "#66390"
+msgid "Normal"
+msgstr "Нормално"
+
+msgctxt "#66391"
+msgid "Automatic"
+msgstr "Автоматично"
+
+msgctxt "#66392"
+msgid "Balanced"
+msgstr "Балансирано"
+
+msgctxt "#66393"
+msgid "Standard"
+msgstr "Стандартно"
+
+msgctxt "#66394"
+msgid "Fixed"
+msgstr "Фиксирано"
+
+msgctxt "#66395"
+msgid "Frame by frame"
+msgstr "Кадър по кадър"
+
+msgctxt "#66396"
+msgid "Scene by scene"
+msgstr "Сцена по сцена"
+
+msgctxt "#66397"
+msgid "Menus"
+msgstr "Менюта"
+
+msgctxt "#66398"
+msgid "This projector does not have that."
+msgstr "Този проектор няма такова нещо."
+
+msgctxt "#66399"
+msgid "The lens is locked here. Unlock it first."
+msgstr "Обективът тук е заключен. Първо го отключете."
+
+msgctxt "#66400"
+msgid "The projector is off."
+msgstr "Проекторът е изключен."
+
+msgctxt "#66401"
+msgid "The projector is warming up or cooling down. It takes this once it is done."
+msgstr "Проекторът загрява или се охлажда. Ще приеме това, щом приключи."
+
+msgctxt "#66402"
+msgid "The projector is still busy with what you asked before."
+msgstr "Проекторът още е зает с това, което поискахте преди."
+
+msgctxt "#66403"
+msgid "The projector did not take it. It may not be available with this picture mode, or somebody has its menu open."
+msgstr "Проекторът не го прие. Може да не е достъпно в този режим на картината или някой да е отворил менюто му."
+
+msgctxt "#66404"
+msgid "The projector did not answer."
+msgstr "Проекторът не отговори."
+
+msgctxt "#66405"
+msgid "Projector controls"
+msgstr "Управление на проектора"
+
+msgctxt "#66406"
+msgid "Its light, aperture, gamma, colour, lens memories, the hours of its light and the signal that it says it receives, and which of these settings go with each kind of film. Only what your projector answers to is shown. These change the projector itself, not the picture of Hades."
+msgstr "Светлината му, блендата, гамата, цветът, паметите на обектива, часовете на светлинния източник и сигналът, който той казва, че получава, както и кои от тези настройки вървят с всеки вид филм. Показва се само това, на което вашият проектор отговаря. Тези настройки променят самия проектор, а не картината на Hades."
+
+msgctxt "#66407"
+msgid "By kind of film"
+msgstr "По вид филм"
+
+msgctxt "#66408"
+msgid "Leave it as it is"
+msgstr "Без промяна"
+
+msgctxt "#66409"
+msgid "Lens memories"
+msgstr "Памети на обектива"
+
+msgctxt "#66410"
+msgid "Turn on the projector"
+msgstr "Включване на проектора"
+
+msgctxt "#66411"
+msgid "Turn off the projector"
+msgstr "Изключване на проектора"
+
+msgctxt "#66412"
+msgid "Turn it off now? It cools down for a while, and can be turned on again once it has."
+msgstr "Да се изключи ли сега? Той се охлажда известно време и може да бъде включен отново, след като приключи."
+
+msgctxt "#66413"
+msgid "Asking the projector..."
+msgstr "Проекторът се пита..."
+
+msgctxt "#66414"
+msgid "Signal it receives"
+msgstr "Получаван сигнал"
+
+msgctxt "#66415"
+msgid "Turn off the projector too? Hades did not turn it on. It stays on if you say nothing."
+msgstr "Да се изключи ли и проекторът? Hades не го е включвал. Ако не отговорите, остава включен."
+
+msgctxt "#66416"
+msgid "{0} h"
+msgstr "{0} ч"
+
+msgctxt "#66417"
+msgid "Its light has {0} hours."
+msgstr "Светлинният му източник има {0} часа."
+
+msgctxt "#66418"
+msgid "Its light has {0} hours, close to the {1} that you entered."
+msgstr "Светлинният му източник има {0} часа, близо до въведените от вас {1}."
+
+msgctxt "#66419"
+msgid "Its light has {0} hours: it has reached the {1} that you entered."
+msgstr "Светлинният му източник има {0} часа: достигнал е въведените от вас {1}."
+
+msgctxt "#66420"
+msgid "Turn it on with the PC"
+msgstr "Включване заедно с компютъра"
+
+msgctxt "#66421"
+msgid "Turns on the projector when Hades starts, or wakes from sleep. One that is on already is left as it is. The projector must answer to the network in standby: many have a setting for it."
+msgstr "Включва проектора, когато Hades стартира или се събуди от сън. Ако вече е включен, остава както е. Проекторът трябва да отговаря по мрежата в режим на готовност: много проектори имат настройка за това."
+
+msgctxt "#66422"
+msgid "Turn it off with the PC"
+msgstr "Изключване заедно с компютъра"
+
+msgctxt "#66423"
+msgid "Turns off the projector when you turn off the PC from Hades, or put it to sleep; not when you restart it. If it was not Hades that turned the projector on, it asks at the TV first, and without an answer the projector stays on. The PC waits some seconds for it, and turns off anyway."
+msgstr "Изключва проектора, когато изключите компютъра от Hades или го приспите; не и когато го рестартирате. Ако не Hades е включил проектора, първо пита на телевизора и без отговор проекторът остава включен. Компютърът го изчаква няколко секунди и се изключва въпреки това."
+
+msgctxt "#66424"
+msgid "Notices of the hours of its light"
+msgstr "Известия за часовете на светлинния източник"
+
+msgctxt "#66425"
+msgid "Asks the projector for the hours of its lamp or laser now and then, while no video plays, and says so every 500 hours, and near the limit below if you write one."
+msgstr "Пита проектора от време на време, докато не се възпроизвежда видео, за часовете на лампата или лазера му и ги съобщава на всеки 500 часа, както и близо до ограничението по-долу, ако въведете такова."
+
+msgctxt "#66426"
+msgid "Limit of hours"
+msgstr "Ограничение на часовете"
+
+msgctxt "#66427"
+msgid "The hours at which you want to be told that it is time for a new lamp, as the manual of your projector says. Hades does not know them: enter them here. It tells you 100 hours before, and again when it gets there."
+msgstr "Часовете, при които искате да ви се каже, че е време за нова лампа, според ръководството на вашия проектор. Hades не ги знае: въведете ги тук. Казва ви 100 часа по-рано и отново, когато бъдат достигнати."
+
+msgctxt "#66428"
+msgid "{0} projector: {1}"
+msgstr "Проектор {0}: {1}"
+
+msgctxt "#66429"
+msgid "It does not say"
+msgstr "Не казва"
+
+msgctxt "#66430"
+msgid "{0} (not with this picture mode)"
+msgstr "{0} (не в този режим на картината)"
+
+msgctxt "#66431"
+msgid "Light"
+msgstr "Светлина"
+
+msgctxt "#66432"
+msgid "Picture"
+msgstr "Картина"
+
+msgctxt "#66433"
+msgid "Lens"
+msgstr "Обектив"
+
+msgctxt "#66434"
+msgid "On and off"
+msgstr "Включване и изключване"
+
+msgctxt "#66435"
+msgid "Change it with the shape of the film"
+msgstr "Смяна според формата на филма"
+
+msgctxt "#66436"
+msgid "Hades sets the lens memory that you chose for each shape in Settings > System > Projector."
+msgstr "Hades задава паметта на обектива, която сте избрали за всяка форма в Настройки > Система > Проектор."
+
+msgctxt "#66437"
+msgid "Move it by hand"
+msgstr "Ръчно преместване"
+
+msgctxt "#66438"
+msgid "Locked until you turn this on, so that nobody moves the lens by accident. It locks itself again two minutes after the last step."
+msgstr "Заключено, докато не включите това, така че никой да не премести обектива случайно. Заключва се отново две минути след последната стъпка."
+
+msgctxt "#66439"
+msgid "A film is playing, and the picture will move on the screen. Your lens memories stay as they are until you save them in the projector. Unlock the lens?"
+msgstr "Възпроизвежда се филм и картината ще се движи по екрана. Паметите на обектива остават каквито са, докато не ги запазите в проектора. Да се отключи ли обективът?"
+
+msgctxt "#66440"
+msgid "Focus"
+msgstr "Фокус"
+
+msgctxt "#66441"
+msgid "Nearer or farther"
+msgstr "По-близо или по-далеч"
+
+msgctxt "#66442"
+msgid "Size of the picture"
+msgstr "Размер на картината"
+
+msgctxt "#66443"
+msgid "Smaller or larger"
+msgstr "По-малка или по-голяма"
+
+msgctxt "#66444"
+msgid "Vertical position"
+msgstr "Вертикална позиция"
+
+msgctxt "#66445"
+msgid "Down or up"
+msgstr "Надолу или нагоре"
+
+msgctxt "#66446"
+msgid "Horizontal position"
+msgstr "Хоризонтална позиция"
+
+msgctxt "#66447"
+msgid "Left or right"
+msgstr "Наляво или надясно"
+
+msgctxt "#66448"
+msgid "Left and right move the lens one step at once. Hold the button and it goes on."
+msgstr "Наляво и надясно местят обектива с една стъпка веднага. Задръжте бутона и движението продължава."
+
+msgctxt "#66449"
+msgid "Hades sets it by itself when a film of this kind begins. What says «Leave it as it is» stays as the projector has it."
+msgstr "Hades го задава сам, когато започне филм от този вид. Това, при което пише „Без промяна“, остава както е в проектора."
+
+msgctxt "#66480"
+msgid "Configure how interface sounds are handled, such as menu navigation and important notifications. The sounds that a Blu-ray disc has for its own menu are played with the disc, unless this is \"Never\" or the audio of the disc goes out in passthrough, which nothing can be mixed into."
+msgstr "Настройва как се възпроизвеждат звуците на интерфейса, например при обхождане на менютата и при важни известия. Звуците, които Blu-ray дискът има за собственото си меню, се възпроизвеждат заедно с диска, освен ако тук не е избрано „Никога“ или звукът на диска не излиза с директно предаване, в което нищо не може да се смеси."
+
+msgctxt "#66481"
+msgid "Show on {0}"
+msgstr "Показване на {0}"
+
+msgctxt "#66482"
+msgid "Switch display"
+msgstr "Смяна на дисплея"
+
+msgctxt "#66483"
+msgid "The picture is on {0} now. Do you see it well? Without an answer it goes back to {1} in {2} seconds."
+msgstr "Картината вече е на {0}. Виждате ли я добре? Без отговор тя се връща на {1} след {2} секунди."
+
+msgctxt "#66484"
+msgid "No other display is connected to the graphics card in use."
+msgstr "Към ползваната видеокарта не е свързан друг дисплей."
+
+msgctxt "#66485"
+msgid "{0} did not take the picture. It stays on {1}."
+msgstr "{0} не прие картината. Тя остава на {1}."
+
+msgctxt "#66486"
+msgid "Nobody answered on {0}, so the picture is back on {1}."
+msgstr "Никой не отговори на {0}, затова картината отново е на {1}."
+
+msgctxt "#66487"
+msgid "What is on the screen now stays on this display. A film can switch while it plays, once it has left the menu of its disc."
+msgstr "Това, което сега е на екрана, остава на този дисплей. Филмът може да се прехвърли, докато се възпроизвежда, след като излезе от менюто на диска."
+
+msgctxt "#66488"
+msgid "A video in 3D stays on its display. Turn 3D off first, then switch."
+msgstr "Видео в 3D остава на дисплея си. Първо изключете 3D, после сменете."
+
+msgctxt "#66520"
+msgid "Smooth the bands of 8-bit SDR videos"
+msgstr "Изглаждане на ивиците в 8-битови SDR видеа"
+
+msgctxt "#66521"
+msgid "Skies, fog and dark walls of SDR videos often show steps of colour: 8 bits have few values, and compression loses some more. Automatic: Hades finds the flat areas with steps and fills in the values between them, never more than half a step away from what the video carries, so detail and grain stay as they are. It works where the screen receives 10 bits, or 8 bits with dither, and it stops by itself if the graphics cannot keep up. HDR videos and native Dolby Vision are never touched."
+msgstr "Небето, мъглата и тъмните стени в SDR видеата често показват стъпала в цветовете: 8 бита имат малко стойности, а компресията губи още някои. Автоматично: Hades намира равните области със стъпала и попълва стойностите между тях, никога на повече от половин стъпка от това, което носи видеото, така че детайлите и зърното остават каквито са. Работи, където екранът получава 10 бита или 8 бита с дитеринг, и спира само, ако графиката не смогва. HDR видеата и нативният Dolby Vision не се пипат."
+
+msgctxt "#66522"
+msgid "Cleaner colour edges"
+msgstr "По-чисти цветни ръбове"
+
+msgctxt "#66523"
+msgid "Most videos store their colour at half the size of the picture, and enlarging it can leave a faint line of another colour along the edge of saturated objects and text. On: that line is taken out, and nothing else changes; fabrics, textures and thin coloured lines stay as sharp. Dolby Vision is not touched: its specification says how its colour is enlarged. Turn it off only to compare."
+msgstr "Повечето видеа пазят цвета си с половината размер на картината и увеличаването му може да остави бледа линия от друг цвят по ръба на наситени предмети и текст. Включено: тази линия се маха и нищо друго не се променя; тъканите, текстурите и тънките цветни линии остават също толкова остри. Dolby Vision не се пипа: спецификацията му определя как се увеличава цветът му. Изключвайте го само за сравнение."
+
+msgctxt "#66524"
+msgid "Sharpness"
+msgstr "Острота"
+
+msgctxt "#66525"
+msgid "Strengthens the fine detail once the picture has the size of the screen. 0 is the picture as the video has it; with a video of the same size as the screen, any other value moves away from the original. It puts no halos around edges, and it does nothing in native Dolby Vision. It stops by itself if the graphics cannot keep up."
+msgstr "Подсилва финия детайл, след като картината достигне размера на екрана. 0 е картината, каквато я дава видеото; при видео със същия размер като екрана всяка друга стойност се отдалечава от оригинала. Не оставя ореоли по ръбовете и не прави нищо при нативен Dolby Vision. Спира само, ако графиката не смогва."
+
+msgctxt "#66526"
+msgid "With a picture stretched to fill the screen, the middle keeps a more natural shape and the sides stretch more. Not for native Dolby Vision, nor for videos whose tones Hades maps to the display."
+msgstr "При картина, разтегната да запълни екрана, средата запазва по-естествена форма, а страните се разтягат повече. Не е за нативен Dolby Vision, нито за видеа, чиито тонове Hades картографира към дисплея."
+
+msgctxt "#66527"
+msgid "SDR"
+msgstr "SDR"
+
+msgctxt "#66528"
+msgid "Bands"
+msgstr "Ивици"
+
+msgctxt "#66529"
+msgid "Colour edges"
+msgstr "Цветни ръбове"
+
+msgctxt "#66530"
+msgid "Stretch"
+msgstr "Разтягане"
+
+msgctxt "#66531"
+msgid "Smoothed"
+msgstr "Изгладени"
+
+msgctxt "#66532"
+msgid "As they are: 8 bits, no dither"
+msgstr "Каквито са: 8 бита, без дитеринг"
+
+msgctxt "#66533"
+msgid "Off: slow graphics"
+msgstr "Изкл.: бавна графика"
+
+msgctxt "#66534"
+msgid "Not on this GPU"
+msgstr "Не и с този GPU"
+
+msgctxt "#66535"
+msgid "As they are: interlaced"
+msgstr "Каквито са: презредово"
+
+msgctxt "#66536"
+msgid "Cleaned"
+msgstr "Почистени"
+
+msgctxt "#66537"
+msgid "More at the sides"
+msgstr "Повече отстрани"
+
+msgctxt "#66538"
+msgid "Not in native Dolby Vision"
+msgstr "Не в нативен Dolby Vision"
+
+msgctxt "#66539"
+msgid "Steps of colour in skies and dark walls. An 8-bit video has too few values for them; Hades fills in the ones between, never more than half a step away from the video."
+msgstr "Стъпала в цветовете на небето и тъмните стени. 8-битовото видео има твърде малко стойности за тях; Hades попълва тези между тях, никога на повече от половин стъпка от видеото."
+
+msgctxt "#66540"
+msgid "Most videos carry their colour at half the size. Enlarging it can leave a faint line along strong edges; here it is taken out, and the detail stays."
+msgstr "Повечето видеа носят цвета си с половината размер. Увеличаването му може да остави бледа линия по силните ръбове; тук тя се маха, а детайлът остава."
+
+msgctxt "#66541"
+msgid "How much the fine detail is strengthened after the picture is enlarged. 0 is the picture as the video has it."
+msgstr "Колко се подсилва финият детайл, след като картината бъде увеличена. 0 е картината, каквато я дава видеото."
+
+msgctxt "#66560"
+msgid "Room correction"
+msgstr "Корекция на стаята"
+
+msgctxt "#66561"
+msgid "Makes up for what your room does to the sound, with a file made with a microphone."
+msgstr "Компенсира това, което стаята ви прави на звука, с файл, направен с микрофон."
+
+msgctxt "#66562"
+msgid "Load a correction from a file"
+msgstr "Зареждане на корекция от файл"
+
+msgctxt "#66563"
+msgid "A WAV file from REW, or a text file for Convolver"
+msgstr "WAV файл от REW или текстов файл за Convolver"
+
+msgctxt "#66564"
+msgid "Turn on room correction"
+msgstr "Включване на корекцията на стаята"
+
+msgctxt "#66565"
+msgid "Turn off room correction"
+msgstr "Изключване на корекцията на стаята"
+
+msgctxt "#66566"
+msgid "View the current correction"
+msgstr "Преглед на текущата корекция"
+
+msgctxt "#66567"
+msgid "Remove the correction"
+msgstr "Премахване на корекцията"
+
+msgctxt "#66568"
+msgid "What do I need to make one?"
+msgstr "Какво ми трябва, за да направя такава?"
+
+msgctxt "#66569"
+msgid "A measurement microphone and REW, a free program for your computer. REW measures your room, makes the filters and exports them as a WAV file. Copy it to a USB drive and load it here. To go back, turn the correction off or remove it, and the sound is as before."
+msgstr "Измервателен микрофон и REW, безплатна програма за компютъра ви. REW измерва стаята ви, прави филтрите и ги изнася като WAV файл. Копирайте го на USB устройство и го заредете тук. За да се върнете, изключете корекцията или я премахнете и звукът е както преди."
+
+msgctxt "#66570"
+msgid "Use this correction"
+msgstr "Ползване на тази корекция"
+
+msgctxt "#66571"
+msgid "Everything plays {0} dB lower, so that nothing gets louder than before."
+msgstr "Всичко се възпроизвежда с {0} dB по-тихо, така че нищо да не стане по-силно от преди."
+
+msgctxt "#66572"
+msgid "Filter of {0} points at {1} kHz"
+msgstr "Филтър от {0} точки при {1} kHz"
+
+msgctxt "#66573"
+msgid "Plays as it is"
+msgstr "Възпроизвежда се без промяна"
+
+msgctxt "#66574"
+msgid "Adds {0} ms of delay"
+msgstr "Добавя {0} ms закъснение"
+
+msgctxt "#66575"
+msgid "Made for {0}"
+msgstr "Направена за {0}"
+
+msgctxt "#66576"
+msgid "This file cannot be read. Choose one on a local drive, up to 64 MB."
+msgstr "Този файл не може да бъде прочетен. Изберете файл на локално устройство, до 64 MB."
+
+msgctxt "#66577"
+msgid "The filters are longer than {0} seconds. Export shorter ones."
+msgstr "Филтрите са по-дълги от {0} секунди. Изнесете по-къси."
+
+msgctxt "#66578"
+msgid "This kind of WAV file cannot be used. Export it from REW as 32-bit float."
+msgstr "Този вид WAV файл не може да се ползва. Изнесете го от REW като 32-битов с плаваща запетая."
+
+msgctxt "#66579"
+msgid "The file is incomplete or damaged. Export it again."
+msgstr "Файлът е непълен или повреден. Изнесете го отново."
+
+msgctxt "#66580"
+msgid "This file is silent: there is no filter in it."
+msgstr "Този файл е тих: в него няма филтър."
+
+msgctxt "#66581"
+msgid "It is not clear which speaker each channel is for. Use a WAV file with 1, 2, 6 or 8 channels."
+msgstr "Не е ясно за кой високоговорител е всеки канал. Ползвайте WAV файл с 1, 2, 6 или 8 канала."
+
+msgctxt "#66582"
+msgid "Check line {0} of the file."
+msgstr "Проверете ред {0} на файла."
+
+msgctxt "#66583"
+msgid "The file {0}, named on line {1}, is missing or cannot be used. Keep it in the same folder."
+msgstr "Файлът {0}, посочен на ред {1}, липсва или не може да се ползва. Дръжте го в същата папка."
+
+msgctxt "#66584"
+msgid "This file has no filter for the speakers of this output."
+msgstr "Този файл няма филтър за високоговорителите на този изход."
+
+msgctxt "#66585"
+msgid "At {0} kHz it needs more than this PC can give, so the sound plays without it. Try a shorter filter."
+msgstr "При {0} kHz тя изисква повече, отколкото този компютър може да даде, затова звукът се възпроизвежда без нея. Опитайте с по-къс филтър."
+
+msgctxt "#66586"
+msgid "It is now off, because this PC could not keep up with it. Try a shorter filter."
+msgstr "Сега е изключена, защото този компютър не смогваше с нея. Опитайте с по-къс филтър."
+
+msgctxt "#66587"
+msgid "The sound stays in step with the picture"
+msgstr "Звукът остава в крачка с картината"
+
+msgctxt "#66588"
+msgid "Other sample rates are converted from these"
+msgstr "Другите честоти на дискретизация се преобразуват от тези"
+
+msgctxt "#66589"
+msgid "With the sound of: {0}"
+msgstr "Със звука на: {0}"
+
+msgctxt "#66590"
+msgid "Dolby Vision at 1080p"
+msgstr "Dolby Vision при 1080p"
+
+msgctxt "#66591"
+msgid "For a display or a connection that has Dolby Vision but no 4K mode at the rate of the video: the video goes out as Dolby Vision at 1920x1080. Where there is a 4K mode, it is used, as always. When you turn this on, a test pattern plays for a few seconds and you are asked whether you see it well. If the screen stays dark, do nothing: everything goes back by itself and this stays off. Your Yes is kept for this display only. It has not been tried on a real display yet."
+msgstr "За дисплей или връзка, които имат Dolby Vision, но нямат 4K режим при честотата на видеото: видеото излиза като Dolby Vision при 1920x1080. Където има 4K режим, се ползва той, както винаги. Когато го включите, за няколко секунди се възпроизвежда тестова картина и ви питат дали я виждате добре. Ако екранът остане тъмен, не правете нищо: всичко се връща само и това остава изключено. Вашето „Да“ се запазва само за този дисплей. Още не е пробвано на истински дисплей."
+
+msgctxt "#66592"
+msgid "A Dolby Vision test pattern will play at 1080p for a few seconds.[CR][CR]If you see it with its colours right, choose Yes when asked. If the screen stays dark or the colours look wrong, do nothing: everything goes back by itself."
+msgstr "Тестова картина в Dolby Vision ще се възпроизведе при 1080p за няколко секунди.[CR][CR]Ако я виждате с правилни цветове, изберете „Да“, когато ви попитат. Ако екранът остане тъмен или цветовете изглеждат грешни, не правете нищо: всичко се връща само."
+
+msgctxt "#66593"
+msgid "Setting up Dolby Vision at 1080p. The screen may go dark for a moment: the picture comes back by itself."
+msgstr "Настройва се Dolby Vision при 1080p. Екранът може да потъмнее за миг: картината се връща сама."
+
+msgctxt "#66594"
+msgid "Do you see the test pattern, with its colours right?[CR]Yes keeps Dolby Vision at 1080p on for this display. Without an answer, everything goes back in 15 seconds."
+msgstr "Виждате ли тестовата картина с правилни цветове?[CR]С „Да“ Dolby Vision при 1080p остава включен за този дисплей. Без отговор всичко се връща след 15 секунди."
+
+msgctxt "#66595"
+msgid "Dolby Vision at 1080p is on for this display"
+msgstr "Dolby Vision при 1080p е включен за този дисплей"
+
+msgctxt "#66596"
+msgid "It stays off, and everything is as before"
+msgstr "Остава изключено и всичко е както преди"
+
+msgctxt "#66597"
+msgid "This TV input is not offering standard Dolby Vision now, which is the kind that goes out at 1080p. On many TVs it comes back when the input leaves its game mode. Then turn this on again."
+msgstr "Този вход на телевизора сега не предлага стандартен Dolby Vision, а точно той излиза при 1080p. При много телевизори се връща, когато входът излезе от игровия си режим. Тогава включете това отново."
+
+msgctxt "#66598"
+msgid "There is no 1080p mode to use now. If the whitelist (Settings > System > Display) has modes chosen, add the 1080p ones to it and turn this on again."
+msgstr "Сега няма режим 1080p, който да се ползва. Ако в белия списък (Настройки > Система > Дисплей) има избрани режими, добавете в него тези 1080p и включете това отново."
+
+msgctxt "#66599"
+msgid "Dolby Vision at 1080p did not go out this time (the player information says: {0}). Everything is as before, and the log says more."
+msgstr "Този път Dolby Vision при 1080p не излезе (информацията за плейъра казва: {0}). Всичко е както преди, а журналът казва повече."
+
+msgctxt "#66600"
+msgid "HDR10+ over DisplayPort"
+msgstr "HDR10+ по DisplayPort"
+
+msgctxt "#66601"
+msgid "For a TV that takes HDR10+ and is connected through an adapter, a USB-C hub or the HDMI port of a mini PC: HDR10+ videos go out with their metadata for each scene. Without this they go out as HDR10, as always. When you turn this on, a test pattern plays for a few seconds and you are asked whether you see it well. If the screen stays dark, do nothing: everything goes back by itself and this stays off. Your Yes is kept for this display only. It has not been tried on a real display yet."
+msgstr "За телевизор, който приема HDR10+ и е свързан чрез адаптер, USB-C хъб или HDMI порта на мини компютър: видеата с HDR10+ излизат с метаданните си за всяка сцена. Без това излизат като HDR10, както винаги. Когато го включите, за няколко секунди се възпроизвежда тестова картина и ви питат дали я виждате добре. Ако екранът остане тъмен, не правете нищо: всичко се връща само и това остава изключено. Вашето „Да“ се запазва само за този дисплей. Още не е пробвано на истински дисплей."
+
+msgctxt "#66602"
+msgid "An HDR10+ test pattern will play for a few seconds.[CR][CR]If you see it with its colours right, choose Yes when asked. If the screen stays dark or the colours look wrong, do nothing: everything goes back by itself."
+msgstr "Тестова картина с HDR10+ ще се възпроизведе за няколко секунди.[CR][CR]Ако я виждате с правилни цветове, изберете „Да“, когато ви попитат. Ако екранът остане тъмен или цветовете изглеждат грешни, не правете нищо: всичко се връща само."
+
+msgctxt "#66603"
+msgid "Setting up HDR10+. The screen may go dark for a moment: the picture comes back by itself."
+msgstr "Настройва се HDR10+. Екранът може да потъмнее за миг: картината се връща сама."
+
+msgctxt "#66604"
+msgid "Do you see the test pattern, with its colours right? If your TV shows the kind of signal, it should say HDR10+.[CR]Yes keeps HDR10+ on for this display. Without an answer, everything goes back in 15 seconds."
+msgstr "Виждате ли тестовата картина с правилни цветове? Ако телевизорът ви показва вида на сигнала, там трябва да пише HDR10+.[CR]С „Да“ HDR10+ остава включен за този дисплей. Без отговор всичко се връща след 15 секунди."
+
+msgctxt "#66605"
+msgid "HDR10+ is on for this display"
+msgstr "HDR10+ е включен за този дисплей"
+
+msgctxt "#66606"
+msgid "The test pattern went out as HDR10, without HDR10+, so there was nothing to judge. This stays off and your HDR videos look as before. Reason, for a report: {:s}"
+msgstr "Тестовата картина излезе като HDR10, без HDR10+, така че нямаше какво да се прецени. Това остава изключено и HDR видеата ви изглеждат както преди. Причина, за доклад: {:s}"
+
+msgctxt "#66607"
+msgid "This connection sends HDR10+ by itself, or the display does not say now that it takes it. Your HDR videos go on as they are."
+msgstr "Тази връзка изпраща HDR10+ сама или дисплеят не казва сега, че го приема. HDR видеата ви продължават каквито са."
+
+msgctxt "#66608"
+msgid "Try Dolby Vision on this display"
+msgstr "Пробване на Dolby Vision на този дисплей"
+
+msgctxt "#66609"
+msgid "Your display says that it has Dolby Vision, in a form that LibreELEC Hades does not know yet. This sends it the standard form, which it may well show. When you turn this on, a test pattern plays for a few seconds and you are asked whether you see it well. If the screen stays dark, do nothing: everything goes back by itself and this stays off. Your Yes is kept for this display only, and Dolby Vision videos then go out as Dolby Vision, up to 4K at 30 Hz. It has not been tried on a real display yet."
+msgstr "Дисплеят ви казва, че има Dolby Vision, във форма, която LibreELEC Hades още не познава. Това му изпраща стандартната форма, която той много вероятно ще покаже. Когато го включите, за няколко секунди се възпроизвежда тестова картина и ви питат дали я виждате добре. Ако екранът остане тъмен, не правете нищо: всичко се връща само и това остава изключено. Вашето „Да“ се запазва само за този дисплей и тогава видеата с Dolby Vision излизат като Dolby Vision, до 4K при 30 Hz. Още не е пробвано на истински дисплей."
+
+msgctxt "#66610"
+msgid "A Dolby Vision test pattern will play on this display for a few seconds.[CR][CR]If you see it with its colours right, choose Yes when asked. If the screen stays dark or the colours look wrong, do nothing: everything goes back by itself."
+msgstr "Тестова картина в Dolby Vision ще се възпроизведе на този дисплей за няколко секунди.[CR][CR]Ако я виждате с правилни цветове, изберете „Да“, когато ви попитат. Ако екранът остане тъмен или цветовете изглеждат грешни, не правете нищо: всичко се връща само."
+
+msgctxt "#66611"
+msgid "Setting up Dolby Vision. The screen may go dark for a moment: the picture comes back by itself."
+msgstr "Настройва се Dolby Vision. Екранът може да потъмнее за миг: картината се връща сама."
+
+msgctxt "#66612"
+msgid "Do you see the test pattern, with its colours right? If your TV shows the kind of signal, it should say Dolby Vision.[CR]Yes keeps Dolby Vision on for this display. Without an answer, everything goes back in 15 seconds."
+msgstr "Виждате ли тестовата картина с правилни цветове? Ако телевизорът ви показва вида на сигнала, там трябва да пише Dolby Vision.[CR]С „Да“ Dolby Vision остава включен за този дисплей. Без отговор всичко се връща след 15 секунди."
+
+msgctxt "#66613"
+msgid "Dolby Vision is on for this display"
+msgstr "Dolby Vision е включен за този дисплей"
+
+msgctxt "#66614"
+msgid "Dolby Vision did not go out this time (the player information says: {0}). Everything is as before, and the log says more."
+msgstr "Този път Dolby Vision не излезе (информацията за плейъра казва: {0}). Всичко е както преди, а журналът казва повече."
+
+msgctxt "#66615"
+msgid "There is nothing to try now: this display already gets the Dolby Vision that it says it takes, or native Dolby Vision output is off. Your videos go on as they are."
+msgstr "Сега няма какво да се пробва: този дисплей вече получава Dolby Vision, който казва, че приема, или изходът на нативен Dolby Vision е изключен. Видеата ви продължават каквито са."
+
+msgctxt "#66616"
+msgid "It works. Do you want to save a short report, so that a later version of LibreELEC Hades can know displays like yours by itself?[CR][CR]It says the maker and the model of the display, what the display declares of Dolby Vision, your graphics driver and that you saw the pattern. It has no serial number and nothing about you. Nothing is sent: it is a file that you see next, and you decide whether to share it."
+msgstr "Работи. Искате ли да запазите кратък доклад, за да може по-късна версия на LibreELEC Hades сама да разпознава дисплеи като вашия?[CR][CR]В него пише производителят и моделът на дисплея, какво декларира дисплеят за Dolby Vision, графичният ви драйвер и че сте видели тестовата картина. В него няма сериен номер и нищо за вас. Нищо не се изпраща: това е файл, който виждате след това, и вие решавате дали да го споделите."
+
 msgctxt "#66630"
 msgid "It is still in use and was not removed"
 msgstr "Все още се използва и не беше премахнато"
+
+msgctxt "#66631"
+msgid "There is room for {0:d} folders on Home and in Hades search. Remove one to add another."
+msgstr "На началния екран и в търсенето на Hades има място за {0:d} папки. Премахнете една, за да добавите друга."
+
+msgctxt "#66634"
+msgid "HDR10, not HDR10+"
+msgstr "HDR10, не HDR10+"
+
+msgctxt "#66635"
+msgid "This display has no HDR10+, so it gets the HDR10 picture that the film also carries."
+msgstr "Този дисплей няма HDR10+, затова получава картината HDR10, която филмът също носи."
+
+msgctxt "#66636"
+msgid "This output of the PC does not send HDR10+, so the display gets the HDR10 picture that the film also carries."
+msgstr "Този изход на компютъра не изпраща HDR10+, затова дисплеят получава картината HDR10, която филмът също носи."
+
+msgctxt "#66637"
+msgid "HDR10+ is off on DisplayPort outputs, the one behind the HDMI port of many mini PCs included: the display gets HDR10."
+msgstr "HDR10+ е изключен на изходите DisplayPort, включително този зад HDMI порта на много мини компютри: дисплеят получава HDR10."
+
+msgctxt "#66638"
+msgid "NVIDIA graphics do not send HDR10+ with a 3D picture, so the display gets the HDR10 picture that the film also carries."
+msgstr "Видеокартите на NVIDIA не изпращат HDR10+ с 3D картина, затова дисплеят получава картината HDR10, която филмът също носи."
+
+msgctxt "#66639"
+msgid "This film has a later version of HDR10+ than this display, which gets the HDR10 picture that the film also carries."
+msgstr "Този филм има по-нова версия на HDR10+ от този дисплей, който получава картината HDR10, която филмът също носи."
+
+msgctxt "#66640"
+msgid "This display takes Dolby Vision, which can carry the brightness data of each scene: \"Play HDR10+ videos as Dolby Vision\"."
+msgstr "Този дисплей приема Dolby Vision, който може да носи данните за яркостта на всяка сцена: „Възпроизвеждане на HDR10+ видеата като Dolby Vision“."
+
+msgctxt "#66641"
+msgid "You can try it: \"HDR10+ over DisplayPort\" in Settings > System > Display (Expert level)."
+msgstr "Можете да го пробвате: „HDR10+ по DisplayPort“ в Настройки > Система > Дисплей (ниво „Експерт“)."
+
+msgctxt "#66650"
+msgid "Equalizer for {0}"
+msgstr "Еквалайзер за {0}"
+
+msgctxt "#66651"
+msgid "General equalizer"
+msgstr "Общ еквалайзер"
+
+msgctxt "#66652"
+msgid "Use a separate equalizer for {0}"
+msgstr "Ползване на отделен еквалайзер за {0}"
+
+msgctxt "#66653"
+msgid "Go back to the general equalizer"
+msgstr "Връщане към общия еквалайзер"
+
+msgctxt "#66654"
+msgid "{0} will use the general equalizer again. Its separate one will be deleted."
+msgstr "{0} отново ще ползва общия еквалайзер. Отделният му еквалайзер ще бъде изтрит."
+
+msgctxt "#66655"
+msgid "Use these filters"
+msgstr "Ползване на тези филтри"
+
+msgctxt "#66656"
+msgid "Import filters for {0}"
+msgstr "Импортиране на филтри за {0}"
+
+msgctxt "#66657"
+msgid "Filters: {0}   Preamp: {1} dB"
+msgstr "Филтри: {0}   Предусилване: {1} dB"
+
+msgctxt "#66658"
+msgid "The subwoofer channel plays 10 dB louder (the usual way)"
+msgstr "Каналът за субуфер свири с 10 dB по-силно (обичайният начин)"
+
+msgctxt "#66659"
+msgid "This output has no subwoofer, so every speaker keeps its bass."
+msgstr "Този изход няма субуфер, затова всеки високоговорител запазва басите си."
+
+msgctxt "#66660"
+msgid "Show picture-in-picture commentary"
+msgstr "Показване на коментара картина в картина"
+
+msgctxt "#66661"
+msgid "Some Blu-ray discs have a commentary with video: a small window over the film, with its own sound. You turn it on in the menu of the disc, or with the commentary button of the video controls. When off, the film plays without it. The change applies to the next disc that you play."
+msgstr "Някои Blu-ray дискове имат коментар с видео: малък прозорец върху филма, със собствен звук. Включва се от менюто на диска или с бутона за коментар в контролите на видеото. Когато е изключено, филмът се възпроизвежда без него. Промяната важи за следващия диск, който пуснете."
+
+msgctxt "#66662"
+msgid "Decode the film's sound to hear the commentary"
+msgstr "Декодиране на звука на филма, за да се чува коментарът"
+
+msgctxt "#66663"
+msgid "For receivers and sound bars that get the film's sound untouched (passthrough). When on, that sound is decoded here while a commentary is on, so that you hear both, and it goes untouched again when the commentary ends. When off, it always goes untouched, and only the window of the commentary is shown."
+msgstr "За ресийвъри и саундбарове, които получават звука на филма непроменен (директно предаване). Когато е включено, този звук се декодира тук, докато коментарът е пуснат, така че да чувате и двете, и отново излиза непроменен, когато коментарът свърши. Когато е изключено, той винаги излиза непроменен и се показва само прозорецът на коментара."
+
+msgctxt "#66664"
+msgid "Commentary"
+msgstr "Коментар"
+
+msgctxt "#66665"
+msgid "To hear it: Settings > Player > Discs"
+msgstr "За да го чуете: Настройки > Плейър > Дискове"
+
+msgctxt "#66666"
+msgid "Commentary: no sound"
+msgstr "Коментар: без звук"
+
+msgctxt "#66667"
+msgid "Picture-in-picture commentary"
+msgstr "Коментар картина в картина"
+
+msgctxt "#66668"
+msgid "{0:d} of {1:d}"
+msgstr "{0:d} от {1:d}"
+
+msgctxt "#66669"
+msgid "Window and sound"
+msgstr "Прозорец и звук"
+
+msgctxt "#66670"
+msgid "Window"
+msgstr "Прозорец"
+
+msgctxt "#66671"
+msgid "Sound"
+msgstr "Звук"
+
+msgctxt "#66672"
+msgid "Window, no sound (passthrough)"
+msgstr "Прозорец, без звук (директно предаване)"
+
+msgctxt "#66673"
+msgid "Sound only (to keep the film smooth)"
+msgstr "Само звук (за да върви филмът плавно)"
+
+msgctxt "#66674"
+msgid "There is none at this point of the disc"
+msgstr "В тази точка на диска няма такъв"
+
+msgctxt "#66675"
+msgid "Not allowed at this point of the disc"
+msgstr "Не е разрешено в тази точка на диска"
+
+msgctxt "#66676"
+msgid "Turn it on: Settings > Player > Discs"
+msgstr "Включете го: Настройки > Плейър > Дискове"
+
+msgctxt "#66677"
+msgid "It could not be read from the disc"
+msgstr "Не можа да бъде прочетен от диска"
+
+msgctxt "#66700"
+msgid "Equalizer, room and speakers"
+msgstr "Еквалайзер, стая и високоговорители"
+
+msgctxt "#66701"
+msgid "Tune the sound to your speakers and your room: filters, room correction, and the size, level and distance of each speaker. It works on the sound that this PC decodes. Passthrough audio reaches your receiver unchanged."
+msgstr "Настройте звука към високоговорителите и стаята си: филтри, корекция на стаята и размерът, нивото и разстоянието на всеки високоговорител. Действа върху звука, който този компютър декодира. Звукът с директно предаване стига до ресийвъра ви непроменен."
+
+msgctxt "#66702"
+msgid "Filters for each speaker, from a text file"
+msgstr "Филтри за всеки високоговорител от текстов файл"
+
+msgctxt "#66703"
+msgid "Speakers"
+msgstr "Високоговорители"
+
+msgctxt "#66704"
+msgid "Size, level and distance of each one, for when no receiver takes care of it"
+msgstr "Размер, ниво и разстояние на всеки, когато никой ресийвър не се грижи за това"
+
+msgctxt "#66705"
+msgid "When does this work?"
+msgstr "Кога действа това?"
+
+msgctxt "#66706"
+msgid "It works on the sound that this PC decodes: music, TV, and films too when passthrough is off. Dolby and DTS sound in passthrough goes to your receiver as it is. To use this with every film, turn off \"{0}\" in these settings. Dolby Atmos and DTS:X then play as surround sound, without their height effects."
+msgstr "Действа върху звука, който този компютър декодира: музика, телевизия, а също и филми, когато директното предаване е изключено. Звукът Dolby и DTS с директно предаване отива към ресийвъра ви какъвто е. За да ползвате това с всеки филм, изключете „{0}“ в тези настройки. Тогава Dolby Atmos и DTS:X се възпроизвеждат като съраунд звук, без височинните си ефекти."
+
+msgctxt "#66707"
+msgid "What plays now is in passthrough, so none of this changes it."
+msgstr "Това, което сега се възпроизвежда, е с директно предаване, затова нищо от това не го променя."
+
+msgctxt "#66708"
+msgid "Use these speaker settings"
+msgstr "Ползване на тези настройки"
+
+msgctxt "#66709"
+msgid "The saved speaker settings cannot be read. Set them again."
+msgstr "Запазените настройки на високоговорителите не могат да бъдат прочетени. Задайте ги отново."
+
+msgctxt "#66710"
+msgid "Large: it plays all of its bass"
+msgstr "Голям: свири всичките си баси"
+
+msgctxt "#66711"
+msgid "Small: the subwoofer plays below {0} Hz"
+msgstr "Малък: под {0} Hz свири субуферът"
+
+msgctxt "#66712"
+msgid "Front speakers"
+msgstr "Предни високоговорители"
+
+msgctxt "#66713"
+msgid "Centre speaker"
+msgstr "Централен високоговорител"
+
+msgctxt "#66714"
+msgid "Side speakers"
+msgstr "Странични високоговорители"
+
+msgctxt "#66715"
+msgid "Rear speakers"
+msgstr "Задни високоговорители"
+
+msgctxt "#66716"
+msgid "Level"
+msgstr "Ниво"
+
+msgctxt "#66717"
+msgid "Distance to your seat"
+msgstr "Разстояние до мястото ви"
+
+msgctxt "#66718"
+msgid "Test sound"
+msgstr "Тестов звук"
+
+msgctxt "#66719"
+msgid "Test every speaker, one after another"
+msgstr "Проба на всеки високоговорител един след друг"
+
+msgctxt "#66720"
+msgid "Stop what is playing to hear the test sound."
+msgstr "Спрете това, което се възпроизвежда, за да чуете тестовия звук."
+
+msgctxt "#66721"
+msgid "Set all speakers back to normal"
+msgstr "Връщане на всички високоговорители към нормалното"
+
+msgctxt "#66722"
+msgid "Front left"
+msgstr "Преден ляв"
+
+msgctxt "#66723"
+msgid "Front right"
+msgstr "Преден десен"
+
+msgctxt "#66724"
+msgid "Centre"
+msgstr "Център"
+
+msgctxt "#66725"
+msgid "Subwoofer"
+msgstr "Субуфер"
+
+msgctxt "#66726"
+msgid "Side left"
+msgstr "Страничен ляв"
+
+msgctxt "#66727"
+msgid "Side right"
+msgstr "Страничен десен"
+
+msgctxt "#66728"
+msgid "Rear left"
+msgstr "Заден ляв"
+
+msgctxt "#66729"
+msgid "Rear right"
+msgstr "Заден десен"
+
+msgctxt "#66730"
+msgid "The picture is SDR but goes out inside HDR: what is set for the SDR of your display is not used"
+msgstr "Картината е SDR, но излиза вътре в HDR: зададеното за SDR на вашия дисплей не се ползва"
+
+msgctxt "#66731"
+msgid "Your display, by hand"
+msgstr "Вашият дисплей, на ръка"
+
+msgctxt "#66732"
+msgid "Fine adjustment for SDR"
+msgstr "Фина настройка за SDR"
+
+msgctxt "#66733"
+msgid "Black, white, gamma, red, green, blue, temperature and tint, in finer steps than those of a TV, for the SDR that goes out: SDR films, and HDR ones on a display without HDR. It is kept for each display and is the same for every film. With all of it at 0 the picture is as Hades makes it."
+msgstr "Черно, бяло, гама, червено, зелено, синьо, температура и нюанс, на по-фини стъпки от тези на телевизора, за SDR, който излиза: SDR филми и HDR филми на дисплей без HDR. Пази се за всеки дисплей и е една и съща за всеки филм. Когато всичко е на 0, картината е такава, каквато я прави Hades."
+
+msgctxt "#66734"
+msgid "Fine adjustment for HDR"
+msgstr "Фина настройка за HDR"
+
+msgctxt "#66735"
+msgid "The same for the HDR that Hades maps to your display: a display has another mode for it, and what is right for one is not for the other. It is kept for each display. It does not act on Dolby Vision that goes out natively, nor on HDR that the TV adapts by itself: there the TV makes the picture."
+msgstr "Същото за HDR, който Hades картографира към вашия дисплей: дисплеят има друг режим за него и това, което е правилно за единия, не е за другия. Пази се за всеки дисплей. Не действа върху Dolby Vision, който излиза нативно, нито върху HDR, който телевизорът адаптира сам: там телевизорът прави картината."
+
+msgctxt "#66736"
+msgid "Table of greys for SDR"
+msgstr "Таблица на сивите за SDR"
+
+msgctxt "#66737"
+msgid "A file with a curve for red, another for green and another for blue, as a calibration program makes it with a meter: .cal, a one-dimensional .cube or a .clf. It goes after the 3D LUT, and both can be used at once. It is kept for each display."
+msgstr "Файл с крива за червено, друга за зелено и друга за синьо, както го прави програма за калибриране с измервателен уред: .cal, едномерен .cube или .clf. Прилага се след 3D LUT и двете могат да се ползват едновременно. Пази се за всеки дисплей."
+
+msgctxt "#66738"
+msgid "Table of greys for HDR"
+msgstr "Таблица на сивите за HDR"
+
+msgctxt "#66739"
+msgid "The colours of your display, measured"
+msgstr "Цветовете на дисплея ви, измерени"
+
+msgctxt "#66740"
+msgid "For a display that was measured: the x and the y of its red, green, blue and white. Where Hades maps a film, no colour then goes past what your display can show. Left empty, Hades uses the colours that its settings or the display itself give. It is kept for each display."
+msgstr "За измерен дисплей: x и y на неговите червено, зелено, синьо и бяло. Където Hades картографира филм, никой цвят тогава не надхвърля това, което дисплеят ви може да покаже. Ако е оставено празно, Hades ползва цветовете, които дават настройките му или самият дисплей. Пази се за всеки дисплей."
+
+msgctxt "#66741"
+msgid "The film, to your taste"
+msgstr "Филмът по ваш вкус"
+
+msgctxt "#66742"
+msgid "Where the highlights start to be compressed"
+msgstr "Откъде започва свиването на светлините"
+
+msgctxt "#66743"
+msgid "A film brighter than your display has to be compressed. Lower: earlier, with more detail left in the highlights and a dimmer picture. Higher: later, with the picture as bright as it was mastered up to further up, and less detail in the highlights. A scene that fits in your display is not touched."
+msgstr "Филм, по-ярък от дисплея ви, трябва да бъде свит. По-ниско: по-рано, с повече детайл в светлините и по-тъмна картина. По-високо: по-късно, с картината толкова ярка, колкото е мастерирана, до по-високо, и по-малко детайл в светлините. Сцена, която се побира в дисплея ви, не се пипа."
+
+msgctxt "#66744"
+msgid "Highlights"
+msgstr "Светлини"
+
+msgctxt "#66745"
+msgid "The light just under the maximum. Lower: the highlights are further apart from each other, with more detail. Higher: they are brighter. The maximum does not move."
+msgstr "Светлината точно под максимума. По-ниско: светлините са по-раздалечени една от друга, с повече детайл. По-високо: те са по-ярки. Максимумът не се мести."
+
+msgctxt "#66746"
+msgid "Midtones"
+msgstr "Средни тонове"
+
+msgctxt "#66747"
+msgid "The light of faces and rooms, darker or brighter. Black and the maximum do not move."
+msgstr "Светлината на лицата и стаите, по-тъмна или по-ярка. Черното и максимумът не се местят."
+
+msgctxt "#66748"
+msgid "Shadows"
+msgstr "Сенки"
+
+msgctxt "#66749"
+msgid "What is almost black, more hidden or easier to see. Black itself stays black."
+msgstr "Това, което е почти черно, по-скрито или по-лесно за виждане. Самото черно остава черно."
+
+msgctxt "#66750"
+msgid "Colour of the highlights"
+msgstr "Цвят на светлините"
+
+msgctxt "#66751"
+msgid "Lower: the brightest lights go to white, as film does. Higher: they keep more of their own colour. It acts only in the scenes that do not fit in your display."
+msgstr "По-ниско: най-ярките светлини отиват към бяло, както при лентата. По-високо: запазват повече от собствения си цвят. Действа само в сцените, които не се побират в дисплея ви."
+
+msgctxt "#66752"
+msgid "Time to follow a brighter scene"
+msgstr "Време за следване на по-ярка сцена"
+
+msgctxt "#66753"
+msgid "Within a scene of HDR10 that is measured, how long the picture takes to settle when something brighter appears. At once is the most faithful; a cut to another scene is always followed at once."
+msgstr "В рамките на HDR10 сцена, която се измерва, колко време отнема на картината да се установи, когато се появи нещо по-ярко. Веднага е най-вярното; смяната към друга сцена винаги се следва веднага."
+
+msgctxt "#66754"
+msgid "Time to follow a dimmer scene"
+msgstr "Време за следване на по-тъмна сцена"
+
+msgctxt "#66755"
+msgid "How long it takes to open up again when that light goes away within the same scene. As Hades does it, it waits for the next scene, so that nothing is seen to move."
+msgstr "Колко време отнема да се отвори отново, когато тази светлина изчезне в същата сцена. Както го прави Hades, чака следващата сцена, така че да не се вижда нищо да се движи."
+
+msgctxt "#66756"
+msgid "Maximum light of the film"
+msgstr "Максимална светлина на филма"
+
+msgctxt "#66757"
+msgid "For an HDR10 film whose data say less or more than it has. By default, what the film says, or what is measured in each scene. If less is typed than the film has, what passes it is lost."
+msgstr "За HDR10 филм, чиито данни казват по-малко или повече, отколкото има. По подразбиране – това, което казва филмът, или това, което се измерва във всяка сцена. Ако въведете по-малко, отколкото филмът има, каквото го надхвърля, се губи."
+
+msgctxt "#66758"
+msgid "Your curve"
+msgstr "Вашата крива"
+
+msgctxt "#66759"
+msgid "One of the curves drawn on the Hades page of your phone or computer. Some correct the automatic curve of each scene and others replace it. Black, the maximum of your display and the order of the lights are always kept."
+msgstr "Една от кривите, начертани на страницата на Hades на телефона или компютъра ви. Някои коригират автоматичната крива на всяка сцена, а други я заменят. Черното, максимумът на дисплея ви и редът на светлините винаги се запазват."
+
+msgctxt "#66760"
+msgid "The automatic one"
+msgstr "Автоматичната"
+
+msgctxt "#66761"
+msgid "What the film says"
+msgstr "Каквото казва филмът"
+
+msgctxt "#66762"
+msgid "At once"
+msgstr "Веднага"
+
+msgctxt "#66763"
+msgid "Not until the next scene"
+msgstr "Едва в следващата сцена"
+
+msgctxt "#66764"
+msgid "{0:.1f} s"
+msgstr "{0:.1f} s"
+
+msgctxt "#66765"
+msgid "{0:+d} %"
+msgstr "{0:+d} %"
+
+msgctxt "#66766"
+msgid "{0:+d}°"
+msgstr "{0:+d}°"
+
+msgctxt "#66767"
+msgid "Saturation"
+msgstr "Наситеност"
+
+msgctxt "#66768"
+msgid "How strong the colours of the film are, greys and whites aside: those never change. At the lowest the film is in black and white. No colour goes past what your display can show."
+msgstr "Колко силни са цветовете на филма, без сивите и белите: те никога не се променят. На най-ниското филмът е черно-бял. Никой цвят не надхвърля това, което дисплеят ви може да покаже."
+
+msgctxt "#66769"
+msgid "Hue"
+msgstr "Оттенък"
+
+msgctxt "#66770"
+msgid "It turns all the colours at once: reds towards orange and greens towards blue, or the other way round. Greys and whites do not change."
+msgstr "Завърта всички цветове наведнъж: червените към оранжево и зелените към синьо, или обратно. Сивите и белите не се променят."
+
+msgctxt "#66771"
+msgid "Saturation of the reds"
+msgstr "Наситеност на червените"
+
+msgctxt "#66772"
+msgid "Saturation of the yellows"
+msgstr "Наситеност на жълтите"
+
+msgctxt "#66773"
+msgid "Saturation of the greens"
+msgstr "Наситеност на зелените"
+
+msgctxt "#66774"
+msgid "Saturation of the cyans"
+msgstr "Наситеност на цианите"
+
+msgctxt "#66775"
+msgid "Saturation of the blues"
+msgstr "Наситеност на сините"
+
+msgctxt "#66776"
+msgid "Saturation of the magentas"
+msgstr "Наситеност на пурпурните"
+
+msgctxt "#66777"
+msgid "Only of that colour, with the ones beside it joined smoothly. Greys and whites do not change."
+msgstr "Само на този цвят, като съседните се свързват плавно. Сивите и белите не се променят."
+
+msgctxt "#66778"
+msgid "Hue of the reds"
+msgstr "Оттенък на червените"
+
+msgctxt "#66779"
+msgid "Hue of the yellows"
+msgstr "Оттенък на жълтите"
+
+msgctxt "#66780"
+msgid "Hue of the greens"
+msgstr "Оттенък на зелените"
+
+msgctxt "#66781"
+msgid "Hue of the cyans"
+msgstr "Оттенък на цианите"
+
+msgctxt "#66782"
+msgid "Hue of the blues"
+msgstr "Оттенък на сините"
+
+msgctxt "#66783"
+msgid "Hue of the magentas"
+msgstr "Оттенък на пурпурните"
+
+msgctxt "#66784"
+msgid "It takes that colour towards the ones beside it, and leaves the rest as they are."
+msgstr "Измества този цвят към съседните и оставя останалите каквито са."
+
+msgctxt "#66785"
+msgid "Black"
+msgstr "Черно"
+
+msgctxt "#66786"
+msgid "White"
+msgstr "Бяло"
+
+msgctxt "#66787"
+msgid "Gamma"
+msgstr "Гама"
+
+msgctxt "#66788"
+msgid "Red, in the light"
+msgstr "Червено в светлото"
+
+msgctxt "#66789"
+msgid "Green, in the light"
+msgstr "Зелено в светлото"
+
+msgctxt "#66790"
+msgid "Blue, in the light"
+msgstr "Синьо в светлото"
+
+msgctxt "#66791"
+msgid "Red, in the dark"
+msgstr "Червено в тъмното"
+
+msgctxt "#66792"
+msgid "Green, in the dark"
+msgstr "Зелено в тъмното"
+
+msgctxt "#66793"
+msgid "Blue, in the dark"
+msgstr "Синьо в тъмното"
+
+msgctxt "#66794"
+msgid "Temperature of the white"
+msgstr "Температура на бялото"
+
+msgctxt "#66795"
+msgid "Tint of the white"
+msgstr "Нюанс на бялото"
+
+msgctxt "#66796"
+msgid "It lifts or lowers what is almost black, for a display that hides the shadows or shows its black grey."
+msgstr "Повдига или сваля това, което е почти черно, за дисплей, който крие сенките или показва черното си сиво."
+
+msgctxt "#66797"
+msgid "How much of the maximum light is taken away. There is no more than the maximum of your display to give."
+msgstr "Колко от максималната светлина се отнема. Няма повече за даване от максимума на дисплея ви."
+
+msgctxt "#66798"
+msgid "Higher: darker midtones, as on a display with a higher gamma. Black and white do not move."
+msgstr "По-високо: по-тъмни средни тонове, както на дисплей с по-висока гама. Черното и бялото не се местят."
+
+msgctxt "#66799"
+msgid "How much of this colour there is in the bright part of the picture. More of one is less of the other two: nothing goes past the maximum."
+msgstr "Колко от този цвят има в ярката част на картината. Повече от единия е по-малко от другите два: нищо не надхвърля максимума."
+
+msgctxt "#66800"
+msgid "How much of this colour there is next to black. It fades towards white, where it does nothing."
+msgstr "Колко от този цвят има до черното. Отслабва към бялото, където не прави нищо."
+
+msgctxt "#66801"
+msgid "Lower: a warmer white. Higher: a bluer one. The white of films is 6500 K."
+msgstr "По-ниско: по-топло бяло. По-високо: по-синьо. Бялото на филмите е 6500 K."
+
+msgctxt "#66802"
+msgid "The white, greener or more magenta."
+msgstr "Бялото, по-зелено или по-пурпурно."
+
+msgctxt "#66803"
+msgid "Back to normal"
+msgstr "Връщане към нормалното"
+
+msgctxt "#66804"
+msgid "Everything in this window goes back to its centre."
+msgstr "Всичко в този прозорец се връща в средата си."
+
+msgctxt "#66805"
+msgid "Compare: the left half without it"
+msgstr "Сравнение: лявата половина без него"
+
+msgctxt "#66806"
+msgid "For 15 seconds, the left half of the film goes without the adjustments of your display. This window steps aside meanwhile: OK brings it back."
+msgstr "За 15 секунди лявата половина на филма се показва без настройките на вашия дисплей. Този прозорец отстъпва междувременно: OK го връща."
+
+msgctxt "#66807"
+msgid "Red, x"
+msgstr "Червено, x"
+
+msgctxt "#66808"
+msgid "Red, y"
+msgstr "Червено, y"
+
+msgctxt "#66809"
+msgid "Green, x"
+msgstr "Зелено, x"
+
+msgctxt "#66810"
+msgid "Green, y"
+msgstr "Зелено, y"
+
+msgctxt "#66811"
+msgid "Blue, x"
+msgstr "Синьо, x"
+
+msgctxt "#66812"
+msgid "Blue, y"
+msgstr "Синьо, y"
+
+msgctxt "#66813"
+msgid "White, x"
+msgstr "Бяло, x"
+
+msgctxt "#66814"
+msgid "White, y"
+msgstr "Бяло, y"
+
+msgctxt "#66815"
+msgid "As a meter gives it. The white of films is 0.3127 and 0.3290."
+msgstr "Както го дава измервателен уред. Бялото на филмите е 0.3127 и 0.3290."
+
+msgctxt "#66816"
+msgid "They cannot be the colours of a display, and are not used"
+msgstr "Не могат да са цветовете на дисплей и не се ползват"
+
+msgctxt "#66817"
+msgid "The film, by hand"
+msgstr "Филмът, на ръка"
+
+msgctxt "#66818"
+msgid "Your display, by hand"
+msgstr "Вашият дисплей, на ръка"
+
+msgctxt "#66819"
+msgid "The picture profile of this film sets it: it is changed in the profile."
+msgstr "Профилът на картината на този филм го задава: променя се в профила."
+
+msgctxt "#66820"
+msgid "Nothing is set"
+msgstr "Нищо не е зададено"
+
+msgctxt "#66821"
+msgid "In use"
+msgstr "В употреба"
+
+msgctxt "#66822"
+msgid "The TV makes this picture"
+msgstr "Телевизорът прави тази картина"
+
+msgctxt "#66823"
+msgid "This video is drawn without shaders (DRM PRIME)"
+msgstr "Това видео се рисува без шейдъри (DRM PRIME)"
+
+msgctxt "#66824"
+msgid "This picture is not mapped to the display"
+msgstr "Тази картина не се картографира към дисплея"
+
+msgctxt "#66825"
+msgid "The scenes of this film are not being measured"
+msgstr "Сцените на този филм не се измерват"
+
+msgctxt "#66826"
+msgid "This film says it scene by scene"
+msgstr "Този филм го казва сцена по сцена"
+
+msgctxt "#66827"
+msgid "It cannot be used"
+msgstr "Не може да се ползва"
+
+msgctxt "#66828"
+msgid "It is being read"
+msgstr "Чете се"
+
+msgctxt "#66829"
+msgid "It could not be drawn, so the picture goes without it"
+msgstr "Не можа да бъде нарисувано, затова картината се показва без него"
+
+msgctxt "#66830"
+msgid "No video is playing"
+msgstr "Не се възпроизвежда видео"
+
+msgctxt "#66831"
+msgid "The shape of your screen"
+msgstr "Формата на екрана ви"
+
+msgctxt "#66832"
+msgid "Screen shape"
+msgstr "Форма на екрана"
+
+msgctxt "#66833"
+msgid "For a projector screen wider than 16:9, or a screen whose edges are hidden. The film is fitted whole in it, as large as it can be and without the black bars it carries, and the menus, the subtitles and the photographs go inside too. It is kept for each display. Native Dolby Vision goes in too where nothing of the film is lost by it. A film that only goes in made smaller stays where it is, unless you turn on \"Make native Dolby Vision smaller\" (Expert level)."
+msgstr "За прожекционен екран, по-широк от 16:9, или екран, чиито краища са скрити. Филмът се побира целият в него, колкото се може по-голям и без черните ленти, които носи, а менютата, субтитрите и снимките също влизат вътре. Пази се за всеки дисплей. Нативният Dolby Vision също влиза, където така не се губи нищо от филма. Филм, който може да влезе само смален, остава където е, освен ако включите „Смаляване на нативния Dolby Vision“ (ниво „Експерт“)."
+
+msgctxt "#66834"
+msgid "The whole picture"
+msgstr "Цялата картина"
+
+msgctxt "#66836"
+msgid "Its place"
+msgstr "Мястото му"
+
+msgctxt "#66837"
+msgid "In the middle"
+msgstr "В средата"
+
+msgctxt "#66838"
+msgid "At the top"
+msgstr "Горе"
+
+msgctxt "#66839"
+msgid "curve by hand"
+msgstr "крива на ръка"
+
+msgctxt "#66840"
+msgid "colour by hand"
+msgstr "цвят на ръка"
+
+msgctxt "#66841"
+msgid "scenes slowed by hand"
+msgstr "сцени, забавени на ръка"
+
+msgctxt "#66842"
+msgid "film light typed"
+msgstr "въведена светлина на филма"
+
+msgctxt "#66843"
+msgid "By hand"
+msgstr "На ръка"
+
+msgctxt "#66844"
+msgid "fine adjustment"
+msgstr "фина настройка"
+
+msgctxt "#66845"
+msgid "greys"
+msgstr "сиви"
+
+msgctxt "#66846"
+msgid "colours"
+msgstr "цветове"
+
+msgctxt "#66847"
+msgid "by hand"
+msgstr "на ръка"
+
+msgctxt "#66848"
+msgid "not applied: SDR sent as HDR"
+msgstr "не е приложено: SDR, изпратен като HDR"
+
+msgctxt "#66849"
+msgid "Off for this video, so that it plays smoothly"
+msgstr "Изключено за това видео, за да върви плавно"
+
+msgctxt "#66850"
+msgid "At the bottom"
+msgstr "Долу"
+
+msgctxt "#66851"
+msgid "Where your screen is within the picture that the projector sends, when that picture is taller than the screen."
+msgstr "Къде е екранът ви в картината, която проекторът изпраща, когато тя е по-висока от екрана."
+
+msgctxt "#66852"
+msgid "Hidden at the top"
+msgstr "Скрито горе"
+
+msgctxt "#66853"
+msgid "Hidden at the bottom"
+msgstr "Скрито долу"
+
+msgctxt "#66854"
+msgid "Hidden at the left"
+msgstr "Скрито отляво"
+
+msgctxt "#66855"
+msgid "Hidden at the right"
+msgstr "Скрито отдясно"
+
+msgctxt "#66856"
+msgid "How much of the picture is not seen at this edge of your screen. Nothing is drawn there: the film becomes a little smaller and stays whole."
+msgstr "Колко от картината не се вижда в този край на екрана ви. Там не се рисува нищо: филмът става малко по-малък и остава цял."
+
+msgctxt "#66858"
+msgid "Another shape"
+msgstr "Друга форма"
+
+msgctxt "#66859"
+msgid "The width of your screen divided by its height, such as 2.37. From 1 to 4."
+msgstr "Ширината на екрана ви, разделена на височината му, например 2.37. От 1 до 4."
+
+msgctxt "#66860"
+msgid "Type a number from 1 to 4, such as 2.37"
+msgstr "Въведете число от 1 до 4, например 2.37"
+
+msgctxt "#66861"
+msgid "Adjust it over the picture"
+msgstr "Настройване върху картината"
+
+msgctxt "#66862"
+msgid "The same values in a small window. With a film behind it, you see it move as you change them."
+msgstr "Същите стойности в малък прозорец. С филм зад него го виждате как се движи, докато ги променяте."
+
+msgctxt "#66863"
+msgid "Native Dolby Vision: this film only goes in made smaller, so it stays where it is. The menus and subtitles go inside"
+msgstr "Нативен Dolby Vision: този филм влиза само смален, затова остава където е. Менютата и субтитрите влизат вътре"
+
+msgctxt "#66864"
+msgid "Not used: native Dolby Vision would have to be made smaller"
+msgstr "Не се ползва: нативният Dolby Vision трябва да бъде смален"
+
+msgctxt "#66865"
+msgid "No black bars seen yet"
+msgstr "Още не са видени черни ленти"
+
+msgctxt "#66866"
+msgid "The film is being watched to learn its black. Nothing changes yet"
+msgstr "Филмът се наблюдава, за да се научи черното му. Още нищо не се променя"
+
+msgctxt "#66867"
+msgid "This film has a true black: there is nothing to take out"
+msgstr "Този филм има истинско черно: няма какво да се маха"
+
+msgctxt "#66868"
+msgid "Leave it as it is"
+msgstr "Без промяна"
+
+msgctxt "#66869"
+msgid "Learn its black and lower it"
+msgstr "Научаване на черното му и сваляне"
+
+msgctxt "#66870"
+msgid "A film whose black is grey"
+msgstr "Филм със сиво черно"
+
+msgctxt "#66871"
+msgid "For a film made with its black too light, where no scene is ever truly dark. Its black is learned over several minutes and many scenes, never from one scene, so a scene in fog stays as it is. It then changes at a cut, and it goes back at once if a darker picture appears. It works on the HDR10 films whose scenes are measured and on the Dolby Vision films that go out as HDR10 or SDR."
+msgstr "За филм, направен с твърде светло черно, в който никоя сцена не е наистина тъмна. Черното му се научава в продължение на няколко минути и много сцени, никога от една сцена, така че сцена в мъгла остава каквато е. После се променя при смяна на кадъра и се връща веднага, ако се появи по-тъмна картина. Действа при HDR10 филмите, чиито сцени се измерват, и при филмите с Dolby Vision, които излизат като HDR10 или SDR."
+
+msgctxt "#66872"
+msgid "HDR10 scenes: leave out burnt-in subtitles"
+msgstr "HDR10 сцени: без вградените субтитри"
+
+msgctxt "#66873"
+msgid "When a subtitle that is part of the picture is the brightest thing in a scene, the scene is mapped by the film and not by the letters, so the picture does not change when a line comes and goes. The black bars do not count for the light of the scene either. It changes nothing else."
+msgstr "Когато субтитър, който е част от картината, е най-яркото нещо в сцена, сцената се картографира според филма, а не според буквите, така че картината не се променя, когато ред се появи и изчезне. Черните ленти също не се броят за светлината на сцената. Не променя нищо друго."
+
+msgctxt "#66874"
+msgid "film black lowered"
+msgstr "сваленото черно на филма"
+
+msgctxt "#66875"
+msgid "burnt-in subtitles counted"
+msgstr "броят се вградените субтитри"
+
+msgctxt "#66876"
+msgid "Make native Dolby Vision smaller"
+msgstr "Смаляване на нативния Dolby Vision"
+
+msgctxt "#66877"
+msgid "For a film in native Dolby Vision that does not fit in your screen at its own size, such as one of 16:9 on a screen of 2.35:1. On, it is made smaller to go in whole, still in Dolby Vision. Some of its finest detail is lost, as it is when it goes out in HDR10. Off, it stays where it is, with every detail, and part of it falls outside your screen. A film that fits without losing anything goes in by itself."
+msgstr "За филм в нативен Dolby Vision, който не се побира на екрана ви в собствения си размер, например 16:9 на екран 2.35:1. Включено: смалява се, за да влезе целият, все още в Dolby Vision. Част от най-финия му детайл се губи, както когато излиза в HDR10. Изключено: остава където е, с всеки детайл, а част от него излиза извън екрана ви. Филм, който се побира, без да губи нищо, влиза сам."
+
+msgctxt "#66878"
+msgid "Native Dolby Vision, made smaller to go in whole: some of its finest detail is lost"
+msgstr "Нативен Dolby Vision, смален, за да влезе целият: част от най-финия му детайл се губи"
+
+msgctxt "#66879"
+msgid "Native Dolby Vision, back in its place: made smaller, it did not play smoothly"
+msgstr "Нативен Dolby Vision, върнат на мястото си: смален не вървеше плавно"
+
+msgctxt "#66880"
+msgid "On: native Dolby Vision, moved into your screen at its own size"
+msgstr "Включено: нативен Dolby Vision, преместен в екрана ви в собствения си размер"
+
+msgctxt "#66900"
+msgid "Each picture mode of the projector keeps its own light, gamma and colours: with another one, those change too."
+msgstr "Всеки режим на картината на проектора пази собствени светлина, гама и цветове: с друг режим и те се променят."
+
+msgctxt "#66901"
+msgid "How strong its light is. With more, its fan is louder and its lamp or laser wears out sooner."
+msgstr "Колко силна е светлината му. При повече вентилаторът му е по-шумен, а лампата или лазерът се износва по-бързо."
+
+msgctxt "#66902"
+msgid "The same light, in small steps."
+msgstr "Същата светлина, на малки стъпки."
+
+msgctxt "#66903"
+msgid "It lowers its light by itself in dark scenes, for a deeper black, and raises it again in bright ones."
+msgstr "Сам намалява светлината си в тъмни сцени за по-дълбоко черно и я увеличава отново в ярки."
+
+msgctxt "#66904"
+msgid "It closes its aperture by itself in dark scenes, for a deeper black."
+msgstr "Сам затваря блендата си в тъмни сцени за по-дълбоко черно."
+
+msgctxt "#66905"
+msgid "The projector's own control for a deeper black."
+msgstr "Собственият контрол на проектора за по-дълбоко черно."
+
+msgctxt "#66906"
+msgid "The projector's own control of the contrast of dark scenes."
+msgstr "Собственият контрол на проектора за контраста на тъмните сцени."
+
+msgctxt "#66907"
+msgid "How the light goes from black to white. For SDR films in a dark room, 2.4 is the usual one."
+msgstr "Как светлината преминава от черно към бяло. За SDR филми в тъмна стая обичайната е 2.4."
+
+msgctxt "#66908"
+msgid "The curve that a gamma of your own begins from."
+msgstr "Кривата, от която тръгва ваша собствена гама."
+
+msgctxt "#66909"
+msgid "The tint of white: a lower number is warmer. Films are made for 6500 K."
+msgstr "Нюансът на бялото: по-ниско число е по-топло. Филмите са направени за 6500 K."
+
+msgctxt "#66910"
+msgid "The colours that the projector expects in the signal. With one that is not that of the film, they look dull or too strong."
+msgstr "Цветовете, които проекторът очаква в сигнала. Ако не са тези на филма, изглеждат бледи или твърде силни."
+
+msgctxt "#66911"
+msgid "How bright HDR looks as a whole."
+msgstr "Колко ярък изглежда HDR като цяло."
+
+msgctxt "#66912"
+msgid "Whether it fits HDR to its light once for the whole film, scene by scene or frame by frame."
+msgstr "Дали напасва HDR към светлината си веднъж за целия филм, сцена по сцена или кадър по кадър."
+
+msgctxt "#66913"
+msgid "What kind of video the projector takes the signal for. On Automatic, the signal says it."
+msgstr "За какъв вид видео проекторът приема сигнала. При „Автоматично“ това го казва сигналът."
+
+msgctxt "#66914"
+msgid "It sets the brightness of HDR by itself, from what the film says of its own light."
+msgstr "Сам задава яркостта на HDR според това, което филмът казва за собствената си светлина."
+
+msgctxt "#66915"
+msgid "It fits HDR to your screen, whose size and gain are written in the projector's own menu."
+msgstr "Напасва HDR към екрана ви, чиито размер и усилване се въвеждат в менюто на самия проектор."
+
+msgctxt "#66916"
+msgid "How bright HDR looks with the Theater Optimizer."
+msgstr "Колко ярък изглежда HDR с Theater Optimizer."
+
+msgctxt "#66917"
+msgid "It shows more pixels than its panels have, by moving each one very fast."
+msgstr "Показва повече пиксели, отколкото имат панелите му, като мести всеки много бързо."
+
+msgctxt "#66918"
+msgid "How it treats fine detail and edges."
+msgstr "Как обработва финия детайл и ръбовете."
+
+msgctxt "#66919"
+msgid "It makes up frames between those of the film, for a smoother movement. Off, the film stays as it was shot."
+msgstr "Създава кадри между тези на филма за по-плавно движение. Изключено: филмът остава както е заснет."
+
+msgctxt "#66920"
+msgid "Less delay between what you press and what you see, for games. A film does not need it."
+msgstr "По-малко закъснение между това, което натискате, и това, което виждате, за игри. Филмът няма нужда от това."
+
+msgctxt "#66921"
+msgid "The range from black to white that the projector expects. Automatic suits nearly every signal."
+msgstr "Диапазонът от черно до бяло, който проекторът очаква. „Автоматично“ е подходящо за почти всеки сигнал."
+
+msgctxt "#66922"
+msgid "It hides the edges of the picture."
+msgstr "Скрива краищата на картината."
+
+msgctxt "#66923"
+msgid "It stretches the picture for an anamorphic lens in front of the projector. Without one, leave it off."
+msgstr "Разтяга картината за анаморфен обектив пред проектора. Ако нямате такъв, оставете го изключено."
+
+msgctxt "#66924"
+msgid "The lock of the lens that the projector itself has."
+msgstr "Заключването на обектива, което самият проектор има."
+
+msgctxt "#66925"
+msgid "It shows the projector's own pattern to focus by, instead of the film."
+msgstr "Показва тестовата картина на самия проектор за фокусиране вместо филма."
+
+msgctxt "#66926"
+msgid "The places of the lens that you saved in the projector. It takes some seconds to get to one."
+msgstr "Положенията на обектива, които сте запазили в проектора. Стигането до едно отнема няколко секунди."
+
+msgctxt "#66927"
+msgid "The signal that reaches the projector, as the projector itself says: a way to know whether something in between changes what Hades sends."
+msgstr "Сигналът, който достига до проектора, както казва самият проектор: начин да разберете дали нещо по пътя променя това, което Hades изпраща."
+
+msgctxt "#66928"
+msgid "How long its lamp or laser has been lit, as the projector counts it."
+msgstr "Колко време е светила лампата или лазерът му, както го брои проекторът."
+
+msgctxt "#66929"
+msgid "Once off, it cools down for a while before it can be turned on again."
+msgstr "След изключване се охлажда известно време, преди да може да бъде включен отново."
+
+msgctxt "#66930"
+msgid "What few people change: it is there from the beginning where your settings are at the level Advanced or Expert."
+msgstr "Това, което малко хора променят: то е там от самото начало, когато настройките ви са на ниво „За напреднали“ или „Експерт“."
+
+msgctxt "#66931"
+msgid "A curve that is not saved yet"
+msgstr "Крива, която още не е запазена"
+
+msgctxt "#66932"
+msgid "Curve {}"
+msgstr "Крива {}"
+
+msgctxt "#66933"
+msgid "Recent searches"
+msgstr "Скорошни търсения"
+
+msgctxt "#66934"
+msgid "Clear recent searches"
+msgstr "Изчистване на скорошните търсения"
+
+msgctxt "#66935"
+msgid "Searches in"
+msgstr "Търси в"
+
+msgctxt "#66950"
+msgid "Raise the clock of the graphics card when a video falls behind"
+msgstr "Повишаване на честотата на видеокартата, когато видеото изостава"
+
+msgctxt "#66951"
+msgid "Only for AMD graphics. Some of them, above all those that are part of the processor, stay at a low clock while a demanding video plays, and pictures are lost. When Hades measures that, it raises the clock for that video, checks that it helps, and undoes it if it does not. The clock goes back to what it was when the video ends or is paused. The pictures are the same; the PC uses more power meanwhile. Nothing changes for a video that plays well."
+msgstr "Само за графика на AMD. Някои от тях, най-вече вградените в процесора, остават на ниска честота, докато се възпроизвежда взискателно видео, и се губят кадри. Когато Hades измери това, повишава честотата за това видео, проверява дали помага и отменя повишението, ако не помага. Честотата се връща към предишната, когато видеото свърши или е на пауза. Картините са същите; междувременно компютърът консумира повече. Нищо не се променя за видео, което върви добре."
+
+msgctxt "#66952"
+msgid "The graphics card does not draw all the pictures of this 3D video in time. Both views are shown."
+msgstr "Видеокартата не успява да нарисува навреме всички картини на това 3D видео. Показват се и двата изгледа."
+
+msgctxt "#66953"
+msgid "Copying the pictures of the two views of this 3D video takes longer than there is time for. Both views are shown."
+msgstr "Копирането на картините на двата изгледа на това 3D видео отнема повече време, отколкото има. Показват се и двата изгледа."
+
+msgctxt "#66954"
+msgid "This 3D video is shown with fewer pictures a second, at even distances: the graphics card does not draw them all in time."
+msgstr "Това 3D видео се показва с по-малко картини в секунда, на равни интервали: видеокартата не успява да ги нарисува всички навреме."
+
+msgctxt "#66955"
+msgid "The video is shown in a 48 Hz mode that the display does not announce. Keep it only if the whole picture is steady and its colours are right, in the video and in this window: some displays show nothing, and others a picture broken into lines or with wrong colours. Without an answer, Kodi goes back to its own choice in {0} seconds. The answer is kept for this display."
+msgstr "Видеото се показва в режим 48 Hz, който дисплеят не обявява. Запазете го само ако цялата картина е стабилна и цветовете ѝ са правилни, и във видеото, и в този прозорец: някои дисплеи не показват нищо, а други – картина, накъсана на линии или с грешни цветове. Без отговор Kodi се връща към собствения си избор след {0} секунди. Отговорът се запазва за този дисплей."
+
+msgctxt "#66956"
+msgid "Kodi is back in its own choice. The next video of 48 fps tries another form of 48 Hz on this display."
+msgstr "Kodi отново е на собствения си избор. Следващото видео с 48 кадъра/сек опитва друга форма на 48 Hz на този дисплей."
+
+msgctxt "#66957"
+msgid "Off (the default): a video of 47.952 or 48 fps plays in the mode that Kodi chooses among those that the display announces. On: where the display announces no 48 Hz mode at that size, such a video gets one made of a mode of the display's own, for that video only. Two forms are tried, one after the other: the display's 60 Hz mode at four fifths of its speed, which needs the least of the cable and the display, only where the display's own description allows it; and, with the next such video, its 24 Hz mode at twice its speed. The first time on a display, at a size and for SDR or HDR, Kodi asks whether the picture is right, and goes back to its own choice by itself after 15 seconds without an answer; the answer is kept for that display. Turning the setting off forgets every answer: turned on again, it asks again. A 3D video gets it only where the display is switched to 3D with its remote: with Switch the display to 3D (HDMI) at Automatic, keep 2160p or Off, unless the display takes that 3D by itself. Not where Kodi's choice already shows each picture the same number of times, nor with a refresh rate override of advancedsettings.xml, nor where Video at its own rate with VRR plays the video; with a whitelist, only where it has the 60 or 24 Hz mode of that size. Native Dolby Vision is not sent at 48 Hz (as in any 48 Hz mode). Risk: in a mode that it does not announce, the display may show no picture, or a wrong one: wait 15 seconds, or press Back."
+msgstr "Изключено (по подразбиране): видео с 47.952 или 48 кадъра/сек се възпроизвежда в режима, който Kodi избира измежду обявените от дисплея. Включено: когато дисплеят не обявява режим 48 Hz при този размер, такова видео получава режим, направен от собствен режим на дисплея, само за това видео. Опитват се две форми една след друга: режимът 60 Hz на дисплея при четири пети от скоростта му, който изисква най-малко от кабела и дисплея, само когато описанието на самия дисплей го позволява; и при следващото такова видео – режимът му 24 Hz при двойна скорост. Първия път на даден дисплей, при даден размер и за SDR или HDR, Kodi пита дали картината е правилна и без отговор след 15 секунди сам се връща към собствения си избор; отговорът се запазва за този дисплей. Изключването на настройката забравя всички отговори: при повторно включване пита отново. 3D видео го получава само когато дисплеят се превключва в 3D с дистанционното си: при „Превключване на дисплея в 3D (HDMI)“ на „Автоматично, запазване на 2160p“ или „Изключено“, освен ако дисплеят не приема това 3D сам. Не и когато изборът на Kodi вече показва всяка картина еднакъв брой пъти, нито при замяна на честотата на опресняване в advancedsettings.xml, нито когато „Видео със собствената му честота с VRR“ възпроизвежда видеото; с бял списък – само когато в него е режимът 60 или 24 Hz за този размер. Нативен Dolby Vision не се изпраща при 48 Hz (както във всеки режим 48 Hz). Риск: в режим, който не обявява, дисплеят може да не покаже картина или да покаже грешна: изчакайте 15 секунди или натиснете „Назад“."
+
+msgctxt "#66958"
+msgid "Swap the eyes (until Kodi is closed)"
+msgstr "Размяна на очите (до затваряне на Kodi)"
+
+msgctxt "#66959"
+msgid "For glasses that show each eye the picture of the other one. Some active glasses (DLP-Link) do it at random each time they are turned on: depth looks wrong, and what is near seems far, in every film and in the menus too. Everything goes to the other eye: the film, the subtitles and the menus. It lasts until Kodi is closed and is not kept with the film. Also with Ctrl+Shift+E on a keyboard or the blue key of a remote held down, while the video is on the screen, and as the action StereoSwapEyes for any other key."
+msgstr "За очила, които показват на всяко око картината на другото. Някои активни очила (DLP-Link) го правят на случаен принцип всеки път, когато бъдат включени: дълбочината изглежда грешна и близкото изглежда далечно, във всеки филм и в менютата. Всичко отива към другото око: филмът, субтитрите и менютата. Действа до затварянето на Kodi и не се пази към филма. Също и с Ctrl+Shift+E на клавиатура или задържане на синия бутон на дистанционното, докато видеото е на екрана, както и чрез действието StereoSwapEyes за всеки друг клавиш."
+
+msgctxt "#66960"
+msgid "For a film whose own two pictures are the wrong way round: depth looks wrong in this film, and right in the menus and in others. Only the film changes, and it is kept with it. Where every film and the menus look wrong, the glasses are the cause: use \"Swap the eyes\"."
+msgstr "За филм, чиито две собствени картини са разменени: дълбочината изглежда грешна в този филм, а правилна в менютата и в другите. Променя се само филмът и това се пази към него. Когато всеки филм и менютата изглеждат грешни, причината са очилата: ползвайте „Размяна на очите (до затваряне на Kodi)“."
+
+msgctxt "#66961"
+msgid "Eyes swapped, until Kodi is closed"
+msgstr "Очите са разменени до затваряне на Kodi"
+
+msgctxt "#66962"
+msgid "Eyes no longer swapped"
+msgstr "Очите вече не са разменени"
+
+msgctxt "#66963"
+msgid "Nothing is shown in 3D now: the eyes stay as they are"
+msgstr "Сега нищо не се показва в 3D: очите остават както са"
+
+msgctxt "#66964"
+msgid "Depth of the whole 3D picture"
+msgstr "Дълбочина на цялата 3D картина"
+
+msgctxt "#66965"
+msgid "Moves the whole picture of 3D videos nearer or farther: each step moves the pictures of the two eyes apart by a thousandth of the width, half to each eye. 0 (the default) leaves the film as it was made. Above 0 everything comes towards you; below 0 everything moves back, behind the screen, which helps where things leave the screen too much or the edges of the screen cut them. Subtitles and menus go with it. It changes where everything stands, not how much depth there is between things. Where nothing of the film would be left for one of the eyes, a thin black strip is shown at both sides, a hundredth of the width at most: nothing is made up and the picture is not enlarged. On a large screen use small steps: your eyes must never have to turn outwards. It is seen as it changes in the 3D menu and the video settings of the player, and applies to every 3D video until it is changed."
+msgstr "Мести цялата картина на 3D видеата по-близо или по-далеч: всяка стъпка раздалечава картините на двете очи с една хилядна от ширината, по половината на всяко око. 0 (по подразбиране) оставя филма, както е направен. Над 0 всичко идва към вас; под 0 всичко отива назад, зад екрана, което помага, когато нещата излизат твърде много от екрана или краищата му ги отрязват. Субтитрите и менютата се местят заедно с него. Променя се къде стои всичко, а не колко дълбочина има между нещата. Когато за едното око не остане нищо от филма, от двете страни се показва тясна черна лента, най-много една стотна от ширината: нищо не се измисля и картината не се увеличава. На голям екран ползвайте малки стъпки: очите ви никога не бива да се разделят навън. Промяната се вижда в 3D менюто и видео настройките на плейъра и важи за всяко 3D видео, докато не я промените."
+
+msgctxt "#66966"
+msgid "Nothing is shown in 3D now: there is no depth to change"
+msgstr "Сега нищо не се показва в 3D: няма дълбочина за промяна"
+
+msgctxt "#66967"
+msgid "3D: a whole picture for each eye"
+msgstr "3D: цяла картина за всяко око"
+
+msgctxt "#66968"
+msgid "Which eye sees what, how much leaks from one eye to the other, fine lines, depth, black, white and greys. 1920x1080 for each eye, as on a 3D Blu-ray."
+msgstr "Кое око какво вижда, колко преминава от едното око в другото, фини линии, дълбочина, черно, бяло и сиви. 1920x1080 за всяко око, както на 3D Blu-ray."
+
+msgctxt "#66969"
+msgid "3D: side by side, half"
+msgstr "3D: отляво / отдясно, половин"
+
+msgctxt "#66970"
+msgid "The same test pictures as in the films with both eyes side by side in one picture: half the width for each eye."
+msgstr "Същите тестови картини, както при филмите с двете очи една до друга в една картина: половината ширина за всяко око."
+
+msgctxt "#66971"
+msgid "3D: top and bottom, half"
+msgstr "3D: отгоре / отдолу, половин"
+
+msgctxt "#66972"
+msgid "The same cards as in the films with one eye above the other in one picture: half the height for each eye."
+msgstr "Същите тестови картини, както при филмите с едното око над другото в една картина: половината височина за всяко око."
+
+msgctxt "#66973"
+msgid "Which eye sees what"
+msgstr "Кое око какво вижда"
+
+msgctxt "#66974"
+msgid "Close your right eye: only an arrow to the left and an L must be left. Close the left one: only an arrow to the right and an R. If it is the other way round, the eyes are swapped: press Ctrl+Shift+E, or hold down the blue key of the remote."
+msgstr "Затворете дясното си око: трябва да останат само стрелка наляво и L. Затворете лявото: само стрелка надясно и R. Ако е обратното, очите са разменени: натиснете Ctrl+Shift+E или задръжте синия бутон на дистанционното."
+
+msgctxt "#66975"
+msgid "What leaks from one eye to the other"
+msgstr "Какво преминава от едното око в другото"
+
+msgctxt "#66976"
+msgid "Close one eye, then the other: the left eye must see pure red, and the right eye pure green. What each one sees of the other colour is light that leaks."
+msgstr "Затворете едното око, после другото: лявото трябва да вижда чисто червено, а дясното – чисто зелено. Това, което всяко вижда от другия цвят, е преминаваща светлина."
+
+msgctxt "#66977"
+msgid "How much leaks"
+msgstr "Колко преминава"
+
+msgctxt "#66978"
+msgid "Close your left eye and look at the top; then the right one, and look at the bottom. The big rectangle beside the numbers must be black. If it is grey, the patch that looks like it says how many per cent of the light leaks."
+msgstr "Затворете лявото си око и гледайте горната част; после дясното и гледайте долната. Големият правоъгълник до числата трябва да е черен. Ако е сив, полето, което прилича на него, казва колко процента от светлината преминава."
+
+msgctxt "#66979"
+msgid "Detail of each eye"
+msgstr "Детайл на всяко око"
+
+msgctxt "#66980"
+msgid "Lines 1, 2 and 4 pixels thick: upright above, lying below. Where they look like the even grey on the right, that detail is lost: above, part of the width; below, part of the height."
+msgstr "Линии с дебелина 1, 2 и 4 пиксела: изправени горе, легнали долу. Където приличат на равното сиво отдясно, този детайл се губи: горе – част от ширината; долу – част от височината."
+
+msgctxt "#66981"
+msgid "Depth"
+msgstr "Дълбочина"
+
+msgctxt "#66982"
+msgid "The boxes must come closer from 1 to 5: 1 is the farthest, 3 is on the screen and 5 is the nearest. If they move away instead, the eyes are swapped."
+msgstr "Кутиите трябва да идват по-близо от 1 до 5: 1 е най-далечна, 3 е на екрана, а 5 е най-близка. Ако вместо това се отдалечават, очите са разменени."
+
+msgctxt "#66983"
+msgid "Black in 3D"
+msgstr "Черно в 3D"
+
+msgctxt "#66984"
+msgid "With the glasses on, the bars in the middle and on the right must just show; the one on the left must not."
+msgstr "С очилата на очите лентите в средата и отдясно трябва едва да се виждат; лявата – не."
+
+msgctxt "#66985"
+msgid "White in 3D"
+msgstr "Бяло в 3D"
+
+msgctxt "#66986"
+msgid "The six bars on the left, up to white, must be told apart from one another. If they are all alike, the picture has been made brighter than it can show."
+msgstr "Шестте ленти отляво, до бялото, трябва да се различават една от друга. Ако всички изглеждат еднакви, картината е направена по-ярка, отколкото може да покаже."
+
+msgctxt "#66987"
+msgid "Greys in 3D"
+msgstr "Сиви в 3D"
+
+msgctxt "#66988"
+msgid "The ramp must be even and without colour, and each step below it must be told from the next one."
+msgstr "Преливането трябва да е равномерно и без цвят, а всяка стъпка под него да се различава от следващата."
+
+msgctxt "#66989"
+msgid "Shown in"
+msgstr "Показвано в"
+
+msgctxt "#66990"
+msgid "Brighter in 3D"
+msgstr "По-ярко в 3D"
+
+msgctxt "#66991"
+msgid "3D glasses take away more than half of the light. This raises the midtones of what is shown in 3D, for both eyes alike. Black and the brightest white stay where they are, and nothing changes in 2D. It has no effect on Dolby Vision or HDR that your display adapts by itself."
+msgstr "3D очилата отнемат повече от половината светлина. Това повдига средните тонове на показваното в 3D, еднакво за двете очи. Черното и най-ярко бялото остават където са и в 2D нищо не се променя. Няма ефект върху Dolby Vision или HDR, които дисплеят ви адаптира сам."
+
+msgctxt "#66992"
+msgid "This display takes 3D only up to {0}: it goes out there, and the display switches to 3D by itself. Each eye has {1}.[CR]At {2} each eye would have {3}. {4}"
+msgstr "Този дисплей приема 3D само до {0}: излиза така и дисплеят превключва в 3D сам. Всяко око има {1}.[CR]При {2} всяко око би имало {3}. {4}"
+
+msgctxt "#66993"
+msgid "You then switch the display to 3D yourself, with its remote control, at the start and at the end of each film."
+msgstr "Тогава вие превключвате дисплея в 3D с дистанционното му, в началото и в края на всеки филм."
+
+msgctxt "#66994"
+msgid "Hades then switches the projector to 3D over the network, and back at the end of the film."
+msgstr "Тогава Hades превключва проектора в 3D по мрежата и обратно в края на филма."
+
+msgctxt "#66995"
+msgid "Keep {0}"
+msgstr "Запазване на {0}"
+
+msgctxt "#66996"
+msgid "Stay at {0}"
+msgstr "Оставане на {0}"
+
+msgctxt "#66997"
+msgid "Switch the projector to 3D"
+msgstr "Превключване на проектора в 3D"
+
+msgctxt "#66998"
+msgid "Some 3D goes out without telling the projector, which then shows the two halves side by side: 3D at 2160p on a projector that takes 3D only up to 1080p, or at a 48 Hz it does not announce. With this on, Hades sets the projector's own 3D setting as such a film starts, and puts back what it had when it ends. Only on the JVC models that have this command; on the others nothing is sent."
+msgstr "Някои 3D излизат, без проекторът да разбере, и той показва двете половини една до друга: 3D при 2160p на проектор, който приема 3D само до 1080p, или при 48 Hz, който не обявява. Когато това е включено, Hades задава собствената 3D настройка на проектора в началото на такъв филм и връща предишната, когато свърши. Само на моделите JVC, които имат тази команда; на другите нищо не се изпраща."
+
+msgctxt "#67000"
+msgid "Safe picture"
+msgstr "Безопасна картина"
+
+msgctxt "#67001"
+msgid "A phone asked for the simplest picture there is, 1080p at 60 Hz without HDR. What you had before is kept. What do you want to do with it?"
+msgstr "Телефон поиска най-простата картина, която има: 1080p при 60 Hz без HDR. Това, което имахте преди, е запазено. Какво искате да направите с нея?"
+
+msgctxt "#67002"
+msgid "Back to mine"
+msgstr "Връщане към моята"
+
+msgctxt "#67003"
+msgid "Keep this one"
+msgstr "Запазване на тази"
+
+msgctxt "#67004"
+msgid "Decide later"
+msgstr "Решаване по-късно"
+
+msgctxt "#67005"
+msgid "Key for one phone"
+msgstr "Ключ за един телефон"
+
+msgctxt "#67006"
+msgid "This phone came in with the key that was in the boot partition: {0:s}. It can see why the TV shows nothing, take the report and ask for the safe picture, and nothing else. It ends by itself within a day. Do you want to keep it until then?"
+msgstr "Този телефон влезе с ключа, който беше в дяла за стартиране: {0:s}. Може да види защо телевизорът не показва нищо, да вземе отчета и да поиска безопасната картина, и нищо друго. Изтича сам до един ден. Искате ли да го запазите дотогава?"
+
+msgctxt "#67007"
+msgid "Keep it"
+msgstr "Запазване"
+
+msgctxt "#67008"
+msgid "Take it away"
+msgstr "Премахване"
+
+msgctxt "#67009"
+msgid "It was in the boot partition. No phone has come in with it yet."
+msgstr "Беше в дяла за стартиране. Още никой телефон не е влязъл с него."
+
+msgctxt "#67010"
+msgid "Only for a TV that shows nothing"
+msgstr "Само за телевизор, който не показва нищо"
+
+msgctxt "#67011"
+msgid "Remove this key? Nobody gets in with it any more, and nothing else changes."
+msgstr "Да се премахне ли този ключ? С него вече никой не влиза и нищо друго не се променя."
+
+msgctxt "#67040"
+msgid "Calibrate with a colour meter"
+msgstr "Калибриране с колориметър"
+
+msgctxt "#67041"
+msgid "A colour meter is a small USB device that looks at the screen and reads its light. With one plugged in, Hades shows some colours, reads what the display really gives and corrects the rest, step by step and in plain words. Nothing changes until you keep the result, and one button puts back what there was. Without a meter it says which ones work."
+msgstr "Колориметърът е малко USB устройство, което гледа екрана и чете светлината му. Когато е включен, Hades показва няколко цвята, прочита какво дава дисплеят в действителност и коригира останалото стъпка по стъпка и с прости думи. Нищо не се променя, докато не запазите резултата, а един бутон връща това, което е било. Без колориметър казва кои модели работят."
+
+msgctxt "#67042"
+msgid "The meter reads what this display really shows, and Hades corrects the rest. Nothing changes until you keep the result, and one button puts back what there was."
+msgstr "Колориметърът чете какво показва в действителност този дисплей, а Hades коригира останалото. Нищо не се променя, докато не запазите резултата, а един бутон връща това, което е било."
+
+msgctxt "#67043"
+msgid "Meter: {0:s}"
+msgstr "Колориметър: {0:s}"
+
+msgctxt "#67044"
+msgid "No colour meter is plugged in: a small USB device that reads the light of a screen. These work: {0:s}. Plug one in and this goes on."
+msgstr "Не е включен колориметър: малко USB устройство, което чете светлината на екран. Тези работят: {0:s}. Включете един и процесът продължава."
+
+msgctxt "#67045"
+msgid "It corrects SDR, and the HDR and Dolby Vision that Hades adapts to this display. Native Dolby Vision stays as it is: there the TV makes the picture."
+msgstr "Коригира SDR, както и HDR и Dolby Vision, които Hades адаптира към този дисплей. Нативният Dolby Vision остава както е: там телевизорът прави картината."
+
+msgctxt "#67046"
+msgid "Put back what there was ({0:s})"
+msgstr "Връщане на това, което беше ({0:s})"
+
+msgctxt "#67047"
+msgid "Something is playing, and it has to stop while the display is measured. You can go on with it afterwards. Stop it?"
+msgstr "Възпроизвежда се нещо и то трябва да спре, докато дисплеят се измерва. Можете да продължите с него след това. Да се спре ли?"
+
+msgctxt "#67048"
+msgid "This meter needs some codes"
+msgstr "Този колориметър изисква кодове"
+
+msgctxt "#67049"
+msgid "They come with ArgyllCMS, a free program. Download them now from Debian, which publishes it? It is a download of 7 MB, only this once, and only the codes are kept."
+msgstr "Те идват с ArgyllCMS, безплатна програма. Да се свалят ли сега от Debian, който я публикува? Свалянето е 7 MB, само този път, и се запазват единствено кодовете."
+
+msgctxt "#67050"
+msgid "Without the internet, that same file can be given to Hades from its page in a browser."
+msgstr "Без интернет същият файл може да се даде на Hades от страницата му в браузър."
+
+msgctxt "#67051"
+msgid "Downloading the codes…"
+msgstr "Кодовете се свалят…"
+
+msgctxt "#67052"
+msgid "One moment…"
+msgstr "Един момент…"
+
+msgctxt "#67053"
+msgid "Cover the meter"
+msgstr "Покрийте колориметъра"
+
+msgctxt "#67054"
+msgid "This meter reads its own dark first. Put its cap on, or lay it face down on a table, and go on."
+msgstr "Този колориметър първо чете собствената си тъмнина. Поставете му капачката или го сложете с лицето надолу на масата и продължете."
+
+msgctxt "#67055"
+msgid "Put the meter on the square"
+msgstr "Поставете колориметъра върху квадрата"
+
+msgctxt "#67056"
+msgid "Hang it over the top of the screen, with its lens flat against the grey square, and leave it still. With a projector, stand it facing the square. Turn the lights down."
+msgstr "Окачете го над горния край на екрана, с обектива плътно до сивия квадрат, и го оставете неподвижен. При проектор го поставете срещу квадрата. Намалете светлините."
+
+msgctxt "#67057"
+msgid "It reads {0:s} cd/m²"
+msgstr "Отчита {0:s} cd/m²"
+
+msgctxt "#67058"
+msgid "Its readings agree: you can go on."
+msgstr "Показанията му съвпадат: можете да продължите."
+
+msgctxt "#67059"
+msgid "Waiting for its readings to agree…"
+msgstr "Изчаква се показанията му да съвпаднат…"
+
+msgctxt "#67060"
+msgid "Check the meter"
+msgstr "Проверка на колориметъра"
+
+msgctxt "#67061"
+msgid "Measuring. There are only colours on the screen now; any button makes a pause."
+msgstr "Измерва се. Сега на екрана има само цветове; натискането на кой да е бутон прави пауза."
+
+msgctxt "#67062"
+msgid "The meter reads this display well"
+msgstr "Колориметърът чете добре този дисплей"
+
+msgctxt "#67063"
+msgid "Its readings repeat to within {0:s} %."
+msgstr "Показанията му се повтарят с точност до {0:s} %."
+
+msgctxt "#67064"
+msgid "The room is dark enough."
+msgstr "Стаята е достатъчно тъмна."
+
+msgctxt "#67065"
+msgid "Some light of the room, or of the display itself, is in its black ({0:s} cd/m²). With less light in the room the dark tones come out better."
+msgstr "Малко светлина от стаята или от самия дисплей има в черното му ({0:s} cd/m²). С по-малко светлина в стаята тъмните тонове излизат по-добре."
+
+msgctxt "#67066"
+msgid "What kind of display is it?"
+msgstr "Какъв вид дисплей е?"
+
+msgctxt "#67067"
+msgid "Each kind makes its light in its own way, and the meter reads better when it knows. It is on the box, or on the page of the shop."
+msgstr "Всеки вид прави светлината си по свой начин и колориметърът чете по-добре, когато го знае. Пише го на кутията или на страницата в магазина."
+
+msgctxt "#67068"
+msgid "LED or LCD TV (the usual kind, neither QLED nor OLED)"
+msgstr "LED или LCD телевизор (обичайният, нито QLED, нито OLED)"
+
+msgctxt "#67069"
+msgid "Wide-colour LED or LCD (its box says wide colour, or DCI-P3)"
+msgstr "LED или LCD с разширена цветова гама (на кутията пише wide colour или DCI-P3)"
+
+msgctxt "#67070"
+msgid "QLED or quantum dots (QNED, ULED, NanoCell)"
+msgstr "QLED или квантови точки (QNED, ULED, NanoCell)"
+
+msgctxt "#67071"
+msgid "Wide-colour monitor (its box says GB-LED)"
+msgstr "Монитор с разширена цветова гама (на кутията пише GB-LED)"
+
+msgctxt "#67072"
+msgid "Older LCD with a lamp (CCFL)"
+msgstr "По-стар LCD с лампа (CCFL)"
+
+msgctxt "#67073"
+msgid "Mini-LED (Neo QLED, QD-Mini LED)"
+msgstr "Mini-LED (Neo QLED, QD-Mini LED)"
+
+msgctxt "#67074"
+msgid "OLED (LG, Sony, Panasonic, Philips)"
+msgstr "OLED (LG, Sony, Panasonic, Philips)"
+
+msgctxt "#67075"
+msgid "QD-OLED (Samsung, Sony, and many monitors)"
+msgstr "QD-OLED (Samsung, Sony и много монитори)"
+
+msgctxt "#67076"
+msgid "Laser of three colours (projector or TV: RGB, Triple Laser)"
+msgstr "Лазер с три цвята (проектор или телевизор: RGB, Triple Laser)"
+
+msgctxt "#67077"
+msgid "Laser and phosphor projector (the usual laser, a blue one)"
+msgstr "Лазерен проектор с фосфор (обичайният лазер, син)"
+
+msgctxt "#67078"
+msgid "Projector with a lamp or LEDs"
+msgstr "Проектор с лампа или LED"
+
+msgctxt "#67079"
+msgid "I do not know"
+msgstr "Не знам"
+
+msgctxt "#67080"
+msgid "It goes on just the same. The colours may come out a little less exact."
+msgstr "Продължава по същия начин. Цветовете може да излязат малко по-неточни."
+
+msgctxt "#67081"
+msgid "Your own file"
+msgstr "Ваш собствен файл"
+
+msgctxt "#67082"
+msgid "What shall we measure?"
+msgstr "Какво да измерим?"
+
+msgctxt "#67083"
+msgid "Most of TV, and films in HD."
+msgstr "Повечето телевизия и филмите в HD."
+
+msgctxt "#67084"
+msgid "HDR10, HLG and Dolby Vision, where Hades adapts them to this display."
+msgstr "HDR10, HLG и Dolby Vision, където Hades ги адаптира към този дисплей."
+
+msgctxt "#67085"
+msgid "With your settings SDR goes out inside HDR, so it is corrected with HDR."
+msgstr "С вашите настройки SDR излиза вътре в HDR, затова се коригира заедно с HDR."
+
+msgctxt "#67086"
+msgid "Now this display does not say that it takes HDR. On many TVs it is turned on in the settings of its HDMI input."
+msgstr "Сега този дисплей не казва, че приема HDR. При много телевизори се включва от настройките на неговия HDMI вход."
+
+msgctxt "#67087"
+msgid "With this graphics card the picture goes out in a way that cannot be corrected."
+msgstr "С тази видеокарта картината излиза по начин, който не може да се коригира."
+
+msgctxt "#67088"
+msgid "The TV's own picture mode"
+msgstr "Режимът на картината на самия телевизор"
+
+msgctxt "#67089"
+msgid "Choose in the TV the picture mode that you watch films with, usually Cinema or Filmmaker, and turn off what changes the brightness by itself. The correction is made for that mode: if you change it, measure again."
+msgstr "Изберете в телевизора режима на картината, с който гледате филми, обикновено Cinema или Filmmaker, и изключете онова, което само променя яркостта. Корекцията се прави за този режим: ако го смените, измерете отново."
+
+msgctxt "#67090"
+msgid "How much?"
+msgstr "Колко?"
+
+msgctxt "#67091"
+msgid "About {0:s} min."
+msgstr "Около {0:s} мин."
+
+msgctxt "#67092"
+msgid "Only measure"
+msgstr "Само измерване"
+
+msgctxt "#67093"
+msgid "Writes down the real brightness, black and colours of your display. It corrects nothing."
+msgstr "Записва действителните яркост, черно и цветове на дисплея ви. Не коригира нищо."
+
+msgctxt "#67094"
+msgid "Measure and correct the greys"
+msgstr "Измерване и корекция на сивите"
+
+msgctxt "#67095"
+msgid "Whites and greys lose their tint, and shadows and lights go where they should."
+msgstr "Белите и сивите губят нюанса си, а сенките и светлините отиват там, където трябва."
+
+msgctxt "#67096"
+msgid "All of it"
+msgstr "Всичко"
+
+msgctxt "#67097"
+msgid "The greys, and the colours too."
+msgstr "Сивите, а също и цветовете."
+
+msgctxt "#67098"
+msgid "Colours that are measured"
+msgstr "Измервани цветове"
+
+msgctxt "#67099"
+msgid "Size of the square"
+msgstr "Размер на квадрата"
+
+msgctxt "#67100"
+msgid "Dolby Vision for 3D films shown in 2D"
+msgstr "Dolby Vision за 3D филми, показвани в 2D"
+
+msgctxt "#67101"
+msgid "Some 3D films are made in Dolby Vision, those for the Vision Pro for example. When one of them plays in 2D, LibreELEC Hades sends it as HDR10, rebuilt with its Dolby Vision, or as HLG where the film is made over HLG. With this on, it goes out as Dolby Vision, as any other film does. When you turn this on, a test pattern plays for a few seconds and you are asked whether you see it well. If the screen stays dark, do nothing: everything goes back by itself and this stays off. Your Yes is kept for this display only. In 3D nothing changes. It has not been tried on a real display yet."
+msgstr "Някои 3D филми са направени в Dolby Vision, например тези за Vision Pro. Когато такъв се възпроизвежда в 2D, LibreELEC Hades го изпраща като HDR10, възстановен с неговия Dolby Vision, или като HLG, когато филмът е направен върху HLG. Когато това е включено, той излиза като Dolby Vision, както всеки друг филм. Когато го включите, за няколко секунди се възпроизвежда тестова картина и ви питат дали я виждате добре. Ако екранът остане тъмен, не правете нищо: всичко се връща само и това остава изключено. Вашето „Да“ се запазва само за този дисплей. В 3D нищо не се променя. Още не е пробвано на истински дисплей."
+
+msgctxt "#67102"
+msgid "A test pattern will play for a few seconds in Dolby Vision, coded as these films are.[CR][CR]If you see it with its colours right, choose Yes when asked. If the screen stays dark or the colours look wrong, do nothing: everything goes back by itself."
+msgstr "Тестова картина в Dolby Vision, кодирана както тези филми, ще се възпроизведе за няколко секунди.[CR][CR]Ако я виждате с правилни цветове, изберете „Да“, когато ви попитат. Ако екранът остане тъмен или цветовете изглеждат грешни, не правете нищо: всичко се връща само."
+
+msgctxt "#67103"
+msgid "Do you see the test pattern, with its colours right? If your TV shows the kind of signal, it should say Dolby Vision.[CR]Yes sends 3D films shown in 2D as Dolby Vision to this display. Without an answer, everything goes back in 15 seconds."
+msgstr "Виждате ли тестовата картина с правилни цветове? Ако телевизорът ви показва вида на сигнала, там трябва да пише Dolby Vision.[CR]С „Да“ 3D филмите, показвани в 2D, се изпращат като Dolby Vision към този дисплей. Без отговор всичко се връща след 15 секунди."
+
+msgctxt "#67104"
+msgid "3D films shown in 2D go out as Dolby Vision to this display"
+msgstr "3D филмите, показвани в 2D, излизат като Dolby Vision към този дисплей"
+
+msgctxt "#67105"
+msgid "This input of the TV is not offering Dolby Vision now, or native Dolby Vision output is off. On many TVs it comes back when the input leaves its game mode. Then turn this on again. Until then these films go out as before."
+msgstr "Този вход на телевизора сега не предлага Dolby Vision или изходът на нативен Dolby Vision е изключен. При много телевизори се връща, когато входът излезе от игровия си режим. Тогава включете това отново. Дотогава тези филми излизат както преди."
+
+msgctxt "#67106"
+msgid "The data that this Dolby Vision video makes its colours with is missing from this part of the file. The colours are approximate until it comes back."
+msgstr "Данните, с които това видео в Dolby Vision прави цветовете си, липсват в тази част на файла. Цветовете са приблизителни, докато не се върнат."
+
+msgctxt "#67107"
+msgid "\"Dolby Vision for 3D films shown in 2D\" is off"
+msgstr "„Dolby Vision за 3D филми, показвани в 2D“ е изключено"
+
+msgctxt "#67108"
+msgid "this part of the file has no Dolby Vision data"
+msgstr "в тази част на файла няма данни за Dolby Vision"
+
+msgctxt "#67150"
+msgid "Ready to measure"
+msgstr "Готово за измерване"
+
+msgctxt "#67151"
+msgid "There will be only colours on the screen. Leave the meter where it is and the room dark. Any button makes a pause, and nothing changes until you keep the result."
+msgstr "На екрана ще има само цветове. Оставете колориметъра където е, а стаята тъмна. Натискането на кой да е бутон прави пауза и нищо не се променя, докато не запазите резултата."
+
+msgctxt "#67152"
+msgid "Pause"
+msgstr "Пауза"
+
+msgctxt "#67153"
+msgid "About {0:s} min left. Nothing has changed."
+msgstr "Остават около {0:s} мин. Нищо не е променено."
+
+msgctxt "#67154"
+msgid "Nothing has changed."
+msgstr "Нищо не е променено."
+
+msgctxt "#67155"
+msgid "Stop measuring"
+msgstr "Спиране на измерването"
+
+msgctxt "#67156"
+msgid "Plug the meter in again"
+msgstr "Включете колориметъра отново"
+
+msgctxt "#67157"
+msgid "It goes on where it was: nothing of what was read is lost."
+msgstr "Продължава оттам, докъдето е стигнало: нищо от прочетеното не се губи."
+
+msgctxt "#67158"
+msgid "This is another meter. Plug in the one that it began with."
+msgstr "Това е друг колориметър. Включете този, с който започна измерването."
+
+msgctxt "#67159"
+msgid "It is better with the correction"
+msgstr "С корекцията е по-добре"
+
+msgctxt "#67160"
+msgid "This display was right already"
+msgstr "Този дисплей вече беше точен"
+
+msgctxt "#67161"
+msgid "No correction made it better, so there is none."
+msgstr "Никоя корекция не го подобри, затова няма такава."
+
+msgctxt "#67162"
+msgid "This is what your display gives"
+msgstr "Ето какво дава дисплеят ви"
+
+msgctxt "#67163"
+msgid "Colours: how far off they are"
+msgstr "Цветове: колко са отклонени"
+
+msgctxt "#67164"
+msgid "Greys: how far off they are"
+msgstr "Сиви: колко са отклонени"
+
+msgctxt "#67165"
+msgid "Around 1, the eye hardly sees the difference; the lower the better."
+msgstr "Около 1 окото едва вижда разликата; колкото по-ниско, толкова по-добре."
+
+msgctxt "#67166"
+msgid "Its brightest white"
+msgstr "Най-яркото му бяло"
+
+msgctxt "#67167"
+msgid "See it, half and half"
+msgstr "Вижте го наполовина и наполовина"
+
+msgctxt "#67168"
+msgid "Leave it as it was"
+msgstr "Оставане както беше"
+
+msgctxt "#67169"
+msgid "Save a report"
+msgstr "Запазване на отчет"
+
+msgctxt "#67170"
+msgid "Saved as {0:s}, with the other files of calibration."
+msgstr "Запазено като {0:s}, заедно с другите файлове за калибриране."
+
+msgctxt "#67171"
+msgid "Let Hades adapt HDR to this display"
+msgstr "Hades да адаптира HDR към този дисплей"
+
+msgctxt "#67172"
+msgid "With what was measured. Turned off, the display does it in its own way."
+msgstr "С измереното. Изключено: дисплеят го прави по свой начин."
+
+msgctxt "#67173"
+msgid "Left: as it was. Right: corrected."
+msgstr "Вляво: както беше. Вдясно: коригирано."
+
+msgctxt "#67174"
+msgid "Another colour"
+msgstr "Друг цвят"
+
+msgctxt "#67175"
+msgid "Saved"
+msgstr "Запазено"
+
+msgctxt "#67176"
+msgid "This display is corrected from now on, with the picture mode that it has. What you had set by hand for it waits, and comes back if you undo this."
+msgstr "Този дисплей отсега нататък е коригиран, с режима на картината, който има. Това, което сте задали на ръка за него, изчаква и се връща, ако отмените това."
+
+msgctxt "#67177"
+msgid "What your display gives is written down in Your display, by hand."
+msgstr "Това, което дава дисплеят ви, е записано във „Вашият дисплей, на ръка“."
+
+msgctxt "#67178"
+msgid "As it was before"
+msgstr "Както беше преди"
+
+msgctxt "#67179"
+msgid "The picture is the one that there was before the calibration."
+msgstr "Картината е тази, която е била преди калибрирането."
+
+msgctxt "#67180"
+msgid "It stopped here"
+msgstr "Спря тук"
+
+msgctxt "#67181"
+msgid "The meter does not see the screen change. Check that its lens is against the square, with nothing in between."
+msgstr "Колориметърът не вижда екранът да се променя. Проверете дали обективът му е плътно до квадрата, без нищо между тях."
+
+msgctxt "#67182"
+msgid "The readings of one same colour do not repeat. Leave the meter still, and turn off in the TV what changes the brightness by itself."
+msgstr "Показанията за един и същ цвят не се повтарят. Оставете колориметъра неподвижен и изключете в телевизора онова, което само променя яркостта."
+
+msgctxt "#67183"
+msgid "There is light where the screen is black. Turn the lights down, and put the meter flat against the screen."
+msgstr "Има светлина там, където екранът е черен. Намалете светлините и поставете колориметъра плътно до екрана."
+
+msgctxt "#67184"
+msgid "The light changed on the way: the meter moved, or the brightness of the display did. Put the meter back in its place and try again."
+msgstr "Светлината се промени по време на измерването: колориметърът се е преместил или яркостта на дисплея се е променила. Върнете колориметъра на мястото му и опитайте отново."
+
+msgctxt "#67185"
+msgid "The display changes the picture by itself. Turn off in the TV its dynamic contrast and its colour enhancers, and try again."
+msgstr "Дисплеят сам променя картината. Изключете в телевизора динамичния контраст и усилвателите на цвета и опитайте отново."
+
+msgctxt "#67186"
+msgid "The colours could not be shown on the screen. Try again; if it is the same, start the computer again."
+msgstr "Цветовете не можаха да бъдат показани на екрана. Опитайте отново; ако пак е същото, рестартирайте компютъра."
+
+msgctxt "#67187"
+msgid "The meter does not answer. Unplug it, plug it in again and try once more, in another USB port if you can."
+msgstr "Колориметърът не отговаря. Извадете го, включете го отново и опитайте пак, в друг USB порт, ако можете."
+
+msgctxt "#67188"
+msgid "Hades does not know the code that this meter asks for. Any other of the meters that it knows will do, and nothing of your display has changed."
+msgstr "Hades не знае кода, който този колориметър изисква. Всеки друг от колориметрите, които познава, ще свърши работа и нищо по дисплея ви не е променено."
+
+msgctxt "#67189"
+msgid "Some light still gets to the lens. Cover it whole and try again."
+msgstr "До обектива все още достига малко светлина. Покрийте го изцяло и опитайте отново."
+
+msgctxt "#67190"
+msgid "The white cover of the meter is over its lens. Turn it aside and try again."
+msgstr "Белият капак на колориметъра е върху обектива му. Отместете го настрани и опитайте отново."
+
+msgctxt "#67191"
+msgid "There is more light than this meter can read. Lower the brightness of the display, or choose a smaller square in Advanced."
+msgstr "Светлината е повече, отколкото този колориметър може да чете. Намалете яркостта на дисплея или изберете по-малък квадрат в „За напреднали“."
+
+msgctxt "#67192"
+msgid "That file does not go with this meter. Choose another one, or the kind of your display."
+msgstr "Този файл не върви с този колориметър. Изберете друг или вида на дисплея си."
+
+msgctxt "#67193"
+msgid "It could not be written. The picture is still the one that was there. Check that there is free space, and try again."
+msgstr "Не можа да бъде записано. Картината все още е тази, която беше. Проверете дали има свободно място и опитайте отново."
+
+msgctxt "#67194"
+msgid "The file could not be downloaded. Check that there is internet and try again, or give it to Hades from its page in a browser."
+msgstr "Файлът не можа да бъде свален. Проверете дали има интернет и опитайте отново или го дайте на Hades от страницата му в браузър."
+
+msgctxt "#67195"
+msgid "What came is not the file that it should be, so nothing of it was used. Try again later."
+msgstr "Това, което пристигна, не е файлът, който трябва да бъде, затова нищо от него не беше ползвано. Опитайте отново по-късно."
+
+msgctxt "#67196"
+msgid "Calibrate your display with it in {0:s}"
+msgstr "Калибрирайте дисплея си с него в {0:s}"
+
+msgctxt "#67197"
+msgid "Remove the codes of the meters"
+msgstr "Премахване на кодовете на колориметрите"
+
+msgctxt "#67198"
+msgid "They are only on this computer, and can be downloaded again."
+msgstr "Те са само на този компютър и могат да бъдат свалени отново."
+
+msgctxt "#67199"
+msgid "It takes longer than others, and its brightness is a little less exact."
+msgstr "Отнема повече време от другите и яркостта му е малко по-неточна."
+
+msgctxt "#67200"
+msgid "Light"
+msgstr "Светлина"
+
+msgctxt "#67201"
+msgid "Waveform"
+msgstr "Вълна"
+
+msgctxt "#67202"
+msgid "Colours"
+msgstr "Цветове"
+
+msgctxt "#67203"
+msgid "Film"
+msgstr "Филм"
+
+msgctxt "#67204"
+msgid "All"
+msgstr "Всички"
+
+msgctxt "#67205"
+msgid "The light of this scene"
+msgstr "Светлината на тази сцена"
+
+msgctxt "#67206"
+msgid "The light, by areas"
+msgstr "Светлината по области"
+
+msgctxt "#67207"
+msgid "From left to right, as the picture. Higher is brighter."
+msgstr "Отляво надясно, както в картината. По-високо е по-ярко."
+
+msgctxt "#67208"
+msgid "The colours of this scene"
+msgstr "Цветовете на тази сцена"
+
+msgctxt "#67209"
+msgid "The light of the whole film"
+msgstr "Светлината на целия филм"
+
+msgctxt "#67210"
+msgid "In the film"
+msgstr "Във филма"
+
+msgctxt "#67211"
+msgid "On your screen"
+msgstr "На вашия екран"
+
+msgctxt "#67212"
+msgid "Brightest"
+msgstr "Най-ярко"
+
+msgctxt "#67213"
+msgid "Average"
+msgstr "Средно"
+
+msgctxt "#67214"
+msgid "Your screen reaches here"
+msgstr "Вашият екран стига дотук"
+
+msgctxt "#67215"
+msgid "At the limit: {0} % of the picture"
+msgstr "На границата: {0} % от картината"
+
+msgctxt "#67216"
+msgid "{0} % loses detail"
+msgstr "{0} % губи детайл"
+
+msgctxt "#67217"
+msgid "Hades lowers what is above {0}. The rest goes out as in the film."
+msgstr "Hades сваля това, което е над {0}. Останалото излиза както във филма."
+
+msgctxt "#67218"
+msgid "It goes out as in the film."
+msgstr "Излиза както във филма."
+
+msgctxt "#67219"
+msgid "Hades lowers all of the light."
+msgstr "Hades сваля цялата светлина."
+
+msgctxt "#67220"
+msgid "Hades raises all of the light."
+msgstr "Hades повдига цялата светлина."
+
+msgctxt "#67221"
+msgid "Hades raises what is below {0}. The rest goes out as in the film."
+msgstr "Hades повдига това, което е под {0}. Останалото излиза както във филма."
+
+msgctxt "#67222"
+msgid "Hades lowers what is below {0}. The rest goes out as in the film."
+msgstr "Hades сваля това, което е под {0}. Останалото излиза както във филма."
+
+msgctxt "#67223"
+msgid "Hades raises what is above {0}. The rest goes out as in the film."
+msgstr "Hades повдига това, което е над {0}. Останалото излиза както във филма."
+
+msgctxt "#67224"
+msgid "Hades raises some of the light and lowers some."
+msgstr "Hades повдига част от светлината и сваля друга."
+
+msgctxt "#67225"
+msgid "Dolby Vision: your TV adapts the light. This is the film, as it is sent to it."
+msgstr "Dolby Vision: телевизорът ви адаптира светлината. Това е филмът, както му се изпраща."
+
+msgctxt "#67226"
+msgid "This is the light that goes out. That of the film cannot be measured in this video."
+msgstr "Това е светлината, която излиза. Тази на филма не може да бъде измерена в това видео."
+
+msgctxt "#67227"
+msgid "The whole film, as far as you have seen it"
+msgstr "Целият филм, доколкото сте го гледали"
+
+msgctxt "#67228"
+msgid "not seen yet"
+msgstr "още не е видяно"
+
+msgctxt "#67229"
+msgid "Shadows {0} %  ·  Midtones {1} %  ·  Highlights {2} %"
+msgstr "Сенки {0} %  ·  Средни тонове {1} %  ·  Светлини {2} %"
+
+msgctxt "#67230"
+msgid "Shadows below {0}, highlights above {1}"
+msgstr "Сенки под {0}, светлини над {1}"
+
+msgctxt "#67231"
+msgid "Each point is a colour of the picture. A screen can show those inside its triangle."
+msgstr "Всяка точка е цвят от картината. Един екран може да показва тези вътре в своя триъгълник."
+
+msgctxt "#67232"
+msgid "Inside {0}: {1} %"
+msgstr "Вътре в {0}: {1} %"
+
+msgctxt "#67233"
+msgid "Left, right: view  ·  Up, down: size  ·  OK: mark the limits  ·  Back: close"
+msgstr "Наляво, надясно: изглед  ·  Нагоре, надолу: размер  ·  OK: маркиране на границите  ·  Назад: затваряне"
+
+msgctxt "#67234"
+msgid "without the profile: {0}"
+msgstr "без профила: {0}"
+
+msgctxt "#67235"
+msgid "It goes out as in the film. Your TV adapts by itself what is above {0}."
+msgstr "Излиза както във филма. Телевизорът ви сам адаптира това, което е над {0}."
+
+msgctxt "#67236"
+msgid "95, 99 and 99.9 % of the picture below:"
+msgstr "95, 99 и 99.9 % от картината под:"
+
+msgctxt "#67237"
+msgid "Scene with L3 applied"
+msgstr "Сцена с приложен L3"
+
+msgctxt "#67238"
+msgid "Red"
+msgstr "Червено"
+
+msgctxt "#67239"
+msgid "Green"
+msgstr "Зелено"
+
+msgctxt "#67240"
+msgid "Blue"
+msgstr "Синьо"
+
+msgctxt "#67241"
+msgid "Analyser: corner when small"
+msgstr "Анализатор: ъгъл, когато е малък"
+
+msgctxt "#67242"
+msgid "Where the video analyser goes when it is small. The key \"down\" moves it to the next corner too."
+msgstr "Къде отива видео анализаторът, когато е малък. Клавишът „надолу“ също го мести в следващия ъгъл."
+
+msgctxt "#67243"
+msgid "Analyser: scale of the light"
+msgstr "Анализатор: мащаб на светлината"
+
+msgctxt "#67244"
+msgid "How far the graphs of the video analyser go. As the scene: up to what the scene has, so that a dark one is seen large too; it grows at once and shrinks slowly. Always whole: up to 10,000 nits, to compare one scene with another. An SDR video always goes from 0 to 100 %."
+msgstr "Докъде стигат графиките на видео анализатора. Според сцената: до това, което има сцената, така че тъмна сцена също да се вижда голяма; расте веднага и се свива бавно. Винаги цялата: до 10 000 nits, за да се сравняват сцени помежду си. SDR видео винаги е от 0 до 100 %."
+
+msgctxt "#67245"
+msgid "As the scene"
+msgstr "Според сцената"
+
+msgctxt "#67246"
+msgid "Always whole"
+msgstr "Винаги цялата"
+
+msgctxt "#67247"
+msgid "100 % of your screen"
+msgstr "100 % на вашия екран"
+
+msgctxt "#67248"
+msgid "Sent to your TV"
+msgstr "Изпратено към телевизора ви"
+
+msgctxt "#67249"
+msgid "Shows, over the video that plays, the light of the film and that of your screen: where each brightness goes, how it is spread over the picture, its colours and how the light of the whole film has been so far. Left and right change the view, up and down the size, OK marks where the picture is at a limit, and Back closes it. It is opened with Shift+V on a keyboard, with its button in the bar of the video in Estuary and LibreELEC Hades, or from the player information (key O), which offers it even with this off. It never changes the picture nor the Dolby Vision signal, and it stops by itself where it would cost frames. Closed, it does nothing."
+msgstr "Показва върху видеото, което се възпроизвежда, светлината на филма и тази на вашия екран: къде отива всяка яркост, как е разпределена по картината, цветовете ѝ и каква е била светлината на целия филм досега. Наляво и надясно сменят изгледа, нагоре и надолу – размера, OK маркира къде картината е на граница, а „Назад“ го затваря. Отваря се с Shift+V на клавиатура, с бутона си в лентата на видеото в Estuary и LibreELEC Hades или от информацията за плейъра (клавиш O), която го предлага дори когато това е изключено. Никога не променя картината, нито сигнала Dolby Vision, и спира само, когато би струвало кадри. Затворен, не прави нищо."
+
+msgctxt "#67250"
+msgid "Hades lowers some of the light."
+msgstr "Hades сваля част от светлината."
+
+msgctxt "#67251"
+msgid "Hades raises some of the light."
+msgstr "Hades повдига част от светлината."
+
+msgctxt "#67280"
+msgid "Measure your display with a colour meter, correct it with a 3D LUT or by hand, see test patterns, adjust films to your taste, and tell Hades the shape of your screen."
+msgstr "Измерете дисплея си с колориметър, коригирайте го с 3D LUT или на ръка, вижте тестови картини, нагласете филмите по свой вкус и кажете на Hades формата на екрана си."
+
+msgctxt "#67281"
+msgid "What this meter corrects"
+msgstr "Какво коригира този колориметър"
+
+msgctxt "#67282"
+msgid "It sees whether all the greys have the same tint, and how bright each one is: that is what it corrects. Which white and which colours your display has, it cannot say: the white hardly changes, and the colours stay as they are."
+msgstr "Вижда дали всички сиви имат един и същ нюанс и колко ярка е всяка: това коригира. Какво бяло и какви цветове има вашият дисплей, не може да каже: бялото почти не се променя, а цветовете остават каквито са."
+
+msgctxt "#67283"
+msgid "With a correction file (.ccmx) made for this meter and a display like yours, it corrects all of it. You can give it to Hades from its page in a browser."
+msgstr "С файл за корекция (.ccmx), направен за този колориметър и за дисплей като вашия, коригира всичко. Можете да го дадете на Hades от страницата му в браузър."
+
+msgctxt "#67284"
+msgid "It corrects greys and brightness, and takes longer than others."
+msgstr "Коригира сивите и яркостта и отнема повече време от другите."
+
+msgctxt "#67285"
+msgid "Writes down the brightness and the black of your display. It corrects nothing."
+msgstr "Записва яркостта и черното на дисплея ви. Не коригира нищо."
+
+msgctxt "#67286"
+msgid "The greys take the tint of your display's white, and shadows and lights go where they should."
+msgstr "Сивите приемат нюанса на бялото на дисплея ви, а сенките и светлините отиват там, където трябва."
+
+msgctxt "#67287"
+msgid "Against your display's own white. Its colours are not corrected."
+msgstr "Спрямо собственото бяло на дисплея ви. Цветовете му не се коригират."
+
+msgctxt "#67288"
+msgid "That file does not go with this meter. Choose another one, or go on without it."
+msgstr "Този файл не върви с този колориметър. Изберете друг или продължете без него."
+
+msgctxt "#67289"
+msgid "You can go on: two minutes, first with a black screen."
+msgstr "Можете да продължите: две минути, първо с черен екран."
+
+msgctxt "#67401"
+msgid "Light of this scene"
+msgstr "Светлина на тази сцена"
+
+msgctxt "#67403"
+msgid "Dropped / skipped, in all"
+msgstr "Изпуснати / пропуснати, общо"
+
+msgctxt "#67404"
+msgid "See every value (L1 to L255, RPU)"
+msgstr "Всички стойности (L1 до L255, RPU)"
+
+msgctxt "#67407"
+msgid "Your sound"
+msgstr "Вашият звук"
+
+msgctxt "#67408"
+msgid ", as far as it has played"
+msgstr ", доколкото е възпроизведен"
+
+msgctxt "#67409"
+msgid "Pictures lost"
+msgstr "Изгубени кадри"
+
+msgctxt "#67410"
+msgid "Ceiling"
+msgstr "Таван"
+
+msgctxt "#67411"
+msgid "equalizer"
+msgstr "еквалайзер"
+
+msgctxt "#67412"
+msgid "room correction"
+msgstr "корекция на стаята"
+
+msgctxt "#67413"
+msgid "speakers set by hand"
+msgstr "високоговорители, зададени на ръка"
+
+msgctxt "#67414"
+msgid "volume {0:s}"
+msgstr "сила на звука {0:s}"
+
+msgctxt "#67415"
+msgid "centre {0:s}"
+msgstr "център {0:s}"
+
+msgctxt "#67416"
+msgid "centre not at the track's level"
+msgstr "център не на нивото на записа"
+
+msgctxt "#67417"
+msgid "compression {0:s}"
+msgstr "компресия {0:s}"
+
+msgctxt "#67418"
+msgid "LFE added at {0:s}"
+msgstr "LFE, добавен при {0:s}"
+
+msgctxt "#67419"
+msgid "stereo on every speaker"
+msgstr "стерео на всеки високоговорител"
+
+msgctxt "#67420"
+msgid "dialogue at 0 dB"
+msgstr "диалози на 0 dB"
+
+msgctxt "#67421"
+msgid "sound {0:s} s later"
+msgstr "звук с {0:s} s по-късно"
+
+msgctxt "#67422"
+msgid "sound {0:s} s earlier"
+msgstr "звук с {0:s} s по-рано"
+
+msgctxt "#67423"
+msgid "Draws the light of a Dolby Vision film on the Dolby Vision page of the player information (key O): the brightest frame and the average light of each moment, from the metadata of every frame. A film on a disk of this device is drawn whole: it is read once in the background, at the lowest priority and at a bounded rate, and the result is kept for the next time. One from your network or from the internet is drawn as it plays, and nothing more is read for it."
+msgstr "Изчертава светлината на филм в Dolby Vision на страницата Dolby Vision на информацията за плейъра (клавиш O): най-яркия кадър и средната светлина на всеки момент, от метаданните на всеки кадър. Филм на диск на това устройство се изчертава целият: прочита се веднъж на заден план, с най-нисък приоритет и с ограничена скорост, и резултатът се запазва за следващия път. Филм от мрежата ви или от интернет се изчертава, докато се възпроизвежда, и за него не се чете нищо допълнително."

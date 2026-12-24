@@ -2342,7 +2342,7 @@ msgstr "8-битов RGB"
 #. Depth of HDR output, after "8 bits, RGB": the link to the display carries no more
 msgctxt "#51984"
 msgid "all the link carries"
-msgstr "всичко, което връзката носи"
+msgstr "максимумът на връзката"
 
 #: addons/skin.estuary/xml/Variables.xml
 #. Depth of HDR output, after "8 bits, RGB": the user chose 8-bit RGB in the setting above
@@ -5332,6 +5332,12 @@ msgid "Speakers"
 msgstr "Високоговорители"
 
 #: addons/skin.estuary/xml/DialogPlayerProcessInfo.xml
+#. Hades, note where there are none
+msgctxt "#52815"
+msgid "The levels are shown while Hades uses the Dolby Vision of the video."
+msgstr "Нивата се показват, докато Hades ползва Dolby Vision на видеото."
+
+#: addons/skin.estuary/xml/DialogPlayerProcessInfo.xml
 #. Hades, value: the video is decoded by the graphics card, then its interface in brackets
 msgctxt "#52817"
 msgid "Graphics card"
@@ -7566,7 +7572,7 @@ msgstr "Обекти (приемник)"
 #. Hades, player information: legend: a speaker declared that gets nothing
 msgctxt "#54951"
 msgid "Declared only"
-msgstr "Само декларирани"
+msgstr "Само обявени"
 
 #: system/settings/settings.xml
 #. Hades: value of setting "videoscreen.hades3doutput" (#62873): as Automatic, but a half 3D layout keeps the lines of a 2160p mode

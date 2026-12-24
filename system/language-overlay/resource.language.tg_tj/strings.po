@@ -1775,6 +1775,18 @@ msgctxt "#13483"
 msgid "8 bit"
 msgstr "8 бит"
 
+msgctxt "#13484"
+msgid "Choose playlist ..."
+msgstr "Интихоби феҳристи пахш ..."
+
+msgctxt "#13485"
+msgid "and Save"
+msgstr "ва захира кардан"
+
+msgctxt "#13486"
+msgid "and Play"
+msgstr "ва пахш кардан"
+
 msgctxt "#13506"
 msgid "Low (fast)"
 msgstr "Паст (зуд)"
@@ -9467,6 +9479,34 @@ msgctxt "#40051"
 msgid "This playlist is still in use by another movie version and could not be reassigned."
 msgstr "Ин феҳристи пахш ҳоло ҳам аз ҷониби версияи дигари филм истифода мешавад ва аз нав таъин карда нашуд."
 
+msgctxt "#40052"
+msgid "Assign a playlist to this extra?"
+msgstr "Ба ин иловагӣ феҳристи пахш таъин карда шавад?"
+
+msgctxt "#40053"
+msgid "Add an extra from this disc?"
+msgstr "Аз ин диск иловагӣ илова карда шавад?"
+
+msgctxt "#40054"
+msgid "Choose a playlist from this disc?"
+msgstr "Аз ин диск феҳристи пахш интихоб карда шавад?"
+
+msgctxt "#40055"
+msgid "This playlist already belongs to this movie."
+msgstr "Ин феҳристи пахш аллакай ба ин филм тааллуқ дорад."
+
+msgctxt "#40056"
+msgid "The selected playlist is already assigned to another extra. Reassign it?"
+msgstr "Феҳристи пахши интихобшуда аллакай ба иловагии дигар таъин шудааст. Аз нав таъин карда шавад?"
+
+msgctxt "#40057"
+msgid "Manage extras"
+msgstr "Идоракунии иловагиҳо"
+
+msgctxt "#40058"
+msgid "Add another extra from this disc?"
+msgstr "Аз ин диск боз як иловагӣ илова карда шавад?"
+
 msgctxt "#40202"
 msgid "Ignore different video versions on scan"
 msgstr "Нодида гирифтани версияҳои гуногуни видео ҳангоми скан"
@@ -9654,6 +9694,78 @@ msgstr "Версияи солгарди 40-ум"
 msgctxt "#40436"
 msgid "50th Anniversary Edition"
 msgstr "Версияи солгарди 50-ум"
+
+msgctxt "#40500"
+msgid "Deleted scenes"
+msgstr "Саҳнаҳои нестшуда"
+
+msgctxt "#40501"
+msgid "Music videos"
+msgstr "Видеоҳои мусиқӣ"
+
+msgctxt "#40502"
+msgid "Sing-alongs"
+msgstr "Сурудхонии якҷоя"
+
+msgctxt "#40503"
+msgid "Trailers"
+msgstr "Трейлерҳо"
+
+msgctxt "#40504"
+msgid "Commercials"
+msgstr "Рекламаҳо"
+
+msgctxt "#40505"
+msgid "Promos"
+msgstr "Роликҳои таблиғотӣ"
+
+msgctxt "#40506"
+msgid "Behind the scenes"
+msgstr "Паси саҳна"
+
+msgctxt "#40507"
+msgid "Cast"
+msgstr "Ҳунарпешагон"
+
+msgctxt "#40508"
+msgid "Play all"
+msgstr "Пахш кардани ҳама"
+
+msgctxt "#40700"
+msgid "Deleted scene: {0:s}"
+msgstr "Саҳнаи нестшуда: {0:s}"
+
+msgctxt "#40701"
+msgid "Music video: {0:s}"
+msgstr "Видеои мусиқӣ: {0:s}"
+
+msgctxt "#40702"
+msgid "Sing-along: {0:s}"
+msgstr "Сурудхонии якҷоя: {0:s}"
+
+msgctxt "#40703"
+msgid "Trailer: {0:s}"
+msgstr "Трейлер: {0:s}"
+
+msgctxt "#40704"
+msgid "Commercial: {0:s}"
+msgstr "Реклама: {0:s}"
+
+msgctxt "#40705"
+msgid "Promo: {0:s}"
+msgstr "Ролики таблиғотӣ: {0:s}"
+
+msgctxt "#40706"
+msgid "Behind the scenes: {0:s}"
+msgstr "Паси саҳна: {0:s}"
+
+msgctxt "#40707"
+msgid "Cast: {0:s}"
+msgstr "Ҳунарпешагон: {0:s}"
+
+msgctxt "#40708"
+msgid "{0:s} (play all)"
+msgstr "{0:s} (пахш кардани ҳама)"
 
 msgctxt "#40801"
 msgid "Confirm file deletion"
@@ -9882,6 +9994,106 @@ msgstr "Ҳарду бо ин видео як хел тасвир медиҳан�
 msgctxt "#65938"
 msgid "The video is as it was before."
 msgstr "Видео мисли пештара аст."
+
+msgctxt "#66000"
+msgid "Show on Home"
+msgstr "Нишон додан дар «Хонагӣ»"
+
+msgctxt "#66001"
+msgid "Remove from Home"
+msgstr "Тоза кардан аз «Хонагӣ»"
+
+msgctxt "#66002"
+msgid "Use in Hades search"
+msgstr "Истифода дар ҷустуҷӯи Hades"
+
+msgctxt "#66003"
+msgid "Stop using in Hades search"
+msgstr "Қатъи истифода дар ҷустуҷӯи Hades"
+
+msgctxt "#66004"
+msgid "Use this folder"
+msgstr "Истифодаи ин ҷузвдон"
+
+msgctxt "#66005"
+msgid "Show a folder of an add-on on Home"
+msgstr "Нишон додани ҷузвдони барномаи иловагӣ дар «Хонагӣ»"
+
+msgctxt "#66006"
+msgid "Use an add-on in Hades search"
+msgstr "Истифодаи барномаи иловагӣ дар ҷустуҷӯи Hades"
+
+msgctxt "#66007"
+msgid "Row of titles"
+msgstr "Қатори сарлавҳаҳо"
+
+msgctxt "#66008"
+msgid "Shortcut"
+msgstr "Миёнбур"
+
+msgctxt "#66009"
+msgid "The add-on is taking longer than usual"
+msgstr "Барномаи иловагӣ аз маъмулӣ дертар кор мекунад"
+
+msgctxt "#66010"
+msgid "The add-on did not answer"
+msgstr "Барномаи иловагӣ ҷавоб надод"
+
+msgctxt "#66011"
+msgid "There is nothing here now"
+msgstr "Ҳоло дар ин ҷо чизе нест"
+
+msgctxt "#66012"
+msgid "Removed"
+msgstr "Тоза карда шуд"
+
+msgctxt "#66013"
+msgid "Search in the add-on"
+msgstr "Ҷустуҷӯ дар барномаи иловагӣ"
+
+msgctxt "#66014"
+msgid "See all"
+msgstr "Дидани ҳама"
+
+msgctxt "#66015"
+msgid "Try again"
+msgstr "Дубора кӯшиш кардан"
+
+msgctxt "#66016"
+msgid "The first search opens in the add-on. The next ones show their results here."
+msgstr "Ҷустуҷӯи аввал дар барномаи иловагӣ кушода мешавад. Ҷустуҷӯҳои баъдӣ натиҷаҳои худро дар ин ҷо нишон медиҳанд."
+
+msgctxt "#66017"
+msgid "This folder has no search box. It only opens."
+msgstr "Ин ҷузвдон майдони ҷустуҷӯ надорад. Он танҳо кушода мешавад."
+
+msgctxt "#66018"
+msgid "This folder asks what to search. Add it to Hades search instead."
+msgstr "Ин ҷузвдон мепурсад, ки чиро ҷустуҷӯ кунад. Онро ба ҷои ин ба ҷустуҷӯи Hades илова кунед."
+
+msgctxt "#66019"
+msgid "Choose the entry that asks what to search"
+msgstr "Банди пурсандаи матни ҷустуҷӯро интихоб кунед"
+
+msgctxt "#66020"
+msgid "It could not be saved"
+msgstr "Захира кардан имконпазир нашуд"
+
+msgctxt "#66021"
+msgid "Added to Home"
+msgstr "Ба «Хонагӣ» илова шуд"
+
+msgctxt "#66022"
+msgid "Added to Hades search"
+msgstr "Ба ҷустуҷӯи Hades илова шуд"
+
+msgctxt "#66050"
+msgid "Play the clip of moving photos"
+msgstr "Пахши клипи аксҳои ҳаракаткунанда"
+
+msgctxt "#66051"
+msgid "Many phones save a clip of a few seconds with a photo (Live Photo, Motion Photo). When you look at your photos one by one, the clip plays once, with its sound. A slideshow shows the photo only. When disabled, the clip never plays, and the video of a Live Photo is listed beside its photo."
+msgstr "Бисёр телефонҳо бо акс клипи чандсонияро низ захира мекунанд (Live Photo, Motion Photo). Вақте ки аксҳои худро як ба як тамошо мекунед, клип як бор бо садояш пахш мешавад. Слайд-шоу танҳо аксро нишон медиҳад. Ҳангоми ғайрифаъол будан клип ҳеҷ гоҳ пахш намешавад, ва видеои Live Photo дар паҳлӯи акси он номбар мешавад."
 
 msgctxt "#66100"
 msgid "This device"
@@ -10163,6 +10375,3006 @@ msgctxt "#66262"
 msgid "Which system? Hades stays in {0} s"
 msgstr "Кадом система? Hades пас аз {0} с мемонад"
 
+msgctxt "#66300"
+msgid "Hades in your browser"
+msgstr "Hades дар браузери шумо"
+
+msgctxt "#66301"
+msgid "Controls this TV from a phone, a tablet or a computer with its browser, without installing anything. Nobody gets in until you let them in here. While it is on, this system answers on port 8420 of your home network; while it is off, nothing does. With the firewall set to Public, no phone can reach it."
+msgstr "Ин ТВ-ро аз телефон, планшет ё компютер тавассути браузерашон идора мекунад, бе насби чизе. Ҳеҷ кас дохил намешавад, то шумо дар ин ҷо иҷозат надиҳед. Ҳангоми фаъол будан ин система дар порти 8420-и шабакаи хонагии шумо ҷавоб медиҳад; ҳангоми хомӯш будан ҳеҷ чиз ҷавоб намедиҳад. Агар девори оташин ба «Ҷамъиятӣ» гузошта шуда бошад, ҳеҷ телефон ба он расида наметавонад."
+
+msgctxt "#66302"
+msgid "Let a phone in"
+msgstr "Иҷозат додан ба телефон"
+
+msgctxt "#66303"
+msgid "Shows a code for the phone's camera, and then asks here what that phone may do. You can take the permission away at any time."
+msgstr "Рамзеро барои камераи телефон нишон медиҳад, ва баъд дар ин ҷо мепурсад, ки он телефон чӣ карда метавонад. Иҷозатро ҳар вақт бозпас гирифта метавонед."
+
+msgctxt "#66304"
+msgid "Phones that can control this TV"
+msgstr "Телефонҳое, ки ин ТВ-ро идора карда метавонанд"
+
+msgctxt "#66305"
+msgid "What each phone may do, its name and when it was last used. One that you remove can do nothing from that moment."
+msgstr "Ҳар телефон чӣ карда метавонад, номи он ва кай бори охир истифода шудааст. Телефоне, ки тоза мекунед, аз ҳамон лаҳза ҳеҷ кор карда наметавонад."
+
+msgctxt "#66306"
+msgid "Hades in your browser could not be turned on"
+msgstr "Hades дар браузери шуморо фаъол карда нашуд"
+
+msgctxt "#66307"
+msgid "The part of the system that answers phones did not start. Restart the system and try again; the log of Kodi says why."
+msgstr "Қисми системае, ки ба телефонҳо ҷавоб медиҳад, оғоз нашуд. Системаро бозоғоз кунед ва дубора кӯшиш кунед; сабабашро сабти Kodi мегӯяд."
+
+msgctxt "#66308"
+msgid "Point the camera of your phone at the code"
+msgstr "Камераи телефонро ба рамз равона кунед"
+
+msgctxt "#66309"
+msgid "Or write this address in its browser:"
+msgstr "Ё ин суроғаро дар браузери он нависед:"
+
+msgctxt "#66310"
+msgid "Time left:"
+msgstr "Вақти боқимонда:"
+
+msgctxt "#66311"
+msgid "This PC has no network. Connect it to the one of your phone first."
+msgstr "Ин компютер шабака надорад. Аввал онро ба шабакаи телефонатон пайваст кунед."
+
+msgctxt "#66312"
+msgid "Guest"
+msgstr "Меҳмон"
+
+msgctxt "#66313"
+msgid "Remote control"
+msgstr "Пулт"
+
+msgctxt "#66314"
+msgid "Picture and sound"
+msgstr "Тасвир ва садо"
+
+msgctxt "#66315"
+msgid "Administer"
+msgstr "Маъмурият"
+
+msgctxt "#66316"
+msgid "Only for today. Sees what is playing, pauses it, changes the volume and proposes a film."
+msgstr "Танҳо барои имрӯз. Мебинад, ки чӣ пахш мешавад, онро таваққуф медиҳад, баландии садоро тағйир медиҳад ва филм пешниҳод мекунад."
+
+msgctxt "#66317"
+msgid "Uses the whole TV: moves around it, plays, searches and writes. It does not get into the settings or set up add-ons."
+msgstr "Тамоми ТВ-ро истифода мебарад: дар он ҳаракат мекунад, пахш мекунад, ҷустуҷӯ мекунад ва менависад. Ба танзимот дохил намешавад ва барномаҳои иловагиро танзим намекунад."
+
+msgctxt "#66318"
+msgid "The same as the remote control, and it also adjusts the picture and the sound."
+msgstr "Ҳамон чизе, ки пулт мекунад, ва илова бар он тасвир ва садоро низ танзим мекунад."
+
+msgctxt "#66319"
+msgid "All of it, and also the settings, the add-ons and the files. Only for your own phone."
+msgstr "Ҳамааш, инчунин танзимот, барномаҳои иловагӣ ва файлҳо. Танҳо барои телефони худатон."
+
+msgctxt "#66320"
+msgid "{0:s} wants to control this TV"
+msgstr "{0:s} мехоҳад ин ТВ-ро идора кунад"
+
+msgctxt "#66321"
+msgid "A phone"
+msgstr "Телефон"
+
+msgctxt "#66322"
+msgid "The phone has to show this same number. If it does not, say no."
+msgstr "Телефон бояд ҳамин рақамро нишон диҳад. Агар нишон надиҳад, «не» гӯед."
+
+msgctxt "#66323"
+msgid "No, do not let it in"
+msgstr "Не, иҷозат надиҳед"
+
+msgctxt "#66324"
+msgid "{0:s} can now control this TV"
+msgstr "{0:s} акнун ин ТВ-ро идора карда метавонад"
+
+msgctxt "#66325"
+msgid "To change what it may do, or to take it away: Settings > Services > Control > Phones that can control this TV"
+msgstr "Барои тағйири он чӣ карда метавонад, ё бозпас гирифтани он: Танзимот > Хидматҳо > Идоракунӣ > Телефонҳое, ки ин ТВ-ро идора карда метавонанд"
+
+msgctxt "#66326"
+msgid "No phone got in: the time ran out, or the phone went away"
+msgstr "Ҳеҷ телефон дохил нашуд: вақт тамом шуд, ё телефон рафт"
+
+msgctxt "#66327"
+msgid "Another code"
+msgstr "Рамзи дигар"
+
+msgctxt "#66328"
+msgid "This phone wrote the address instead of reading the code: compare the number well."
+msgstr "Ин телефон ба ҷои хондани рамз суроғаро навишт: рақамро бодиққат муқоиса кунед."
+
+msgctxt "#66329"
+msgid "No phone can control this TV yet"
+msgstr "Ҳоло ягон телефон ин ТВ-ро идора карда наметавонад"
+
+msgctxt "#66330"
+msgid "What it may do"
+msgstr "Чӣ карда метавонад"
+
+msgctxt "#66332"
+msgid "Remove this phone"
+msgstr "Тоза кардани ин телефон"
+
+msgctxt "#66333"
+msgid "Remove all of them"
+msgstr "Тоза кардани ҳамаашон"
+
+msgctxt "#66334"
+msgid "last used {0:s}"
+msgstr "истифодаи охирин: {0:s}"
+
+msgctxt "#66336"
+msgid "until {0:s}"
+msgstr "то {0:s}"
+
+msgctxt "#66337"
+msgid "It can do nothing until you let it in again"
+msgstr "Он ҳеҷ кор карда наметавонад, то шумо боз иҷозат надиҳед"
+
+msgctxt "#66338"
+msgid "None of them will be able to control this TV until you let them in again."
+msgstr "Ҳеҷ кадоми онҳо ин ТВ-ро идора карда наметавонанд, то шумо боз иҷозат надиҳед."
+
+msgctxt "#66339"
+msgid "Nothing changes, and that phone cannot do anything."
+msgstr "Ҳеҷ чиз тағйир намеёбад, ва он телефон ҳеҷ кор карда наметавонад."
+
+msgctxt "#66340"
+msgid "This phone may not install or set up add-ons"
+msgstr "Ин телефон барномаҳои иловагиро насб ё танзим карда наметавонад"
+
+msgctxt "#66341"
+msgid "That permission can only be given on the TV, with its remote control"
+msgstr "Ин иҷозатро танҳо дар ТВ, бо пулти он, додан мумкин аст"
+
+msgctxt "#66342"
+msgid "Does the picture look right?"
+msgstr "Тасвир дуруст менамояд?"
+
+msgctxt "#66343"
+msgid "If nobody says so in 15 seconds, it goes back to how it was."
+msgstr "Агар дар 15 сония касе «ҳа» нагӯяд, ба ҳолати пештара бармегардад."
+
+msgctxt "#66344"
+msgid "It looks right"
+msgstr "Дуруст менамояд"
+
+msgctxt "#66345"
+msgid "Go back"
+msgstr "Бозгашт"
+
+msgctxt "#66346"
+msgid "The PC goes to sleep in a minute. To keep watching, press any key of the remote control."
+msgstr "Компютер пас аз як дақиқа ба хоб меравад. Барои идомаи тамошо ҳар тугмаи пултро пахш кунед."
+
+msgctxt "#66347"
+msgid "It stays on"
+msgstr "Фаъол мемонад"
+
+msgctxt "#66348"
+msgid "Continue watching"
+msgstr "Идомаи тамошо"
+
+msgctxt "#66349"
+msgid "{0:s} proposes"
+msgstr "{0:s} пешниҳод мекунад"
+
+msgctxt "#66350"
+msgid "Being tried from Hades in your browser"
+msgstr "Аз Hades дар браузери шумо озмуда мешавад"
+
+msgctxt "#66351"
+msgid "{1:s} asks that {0:s} may administer this TV: the settings, the add-ons and the files too. Do you allow it?"
+msgstr "{1:s} мепурсад, ки {0:s} ин ТВ-ро маъмурӣ кунад: инчунин танзимот, барномаҳои иловагӣ ва файлҳоро. Иҷозат медиҳед?"
+
+msgctxt "#66352"
+msgid "{0:s} asks to install LibreELEC Hades {1:s}. It is downloaded, and then the PC restarts. Install it now?"
+msgstr "{0:s} хоҳиш мекунад, ки LibreELEC Hades {1:s} насб карда шавад. Он боргирӣ мешавад, ва баъд компютер бозоғоз мешавад. Ҳозир насб карда шавад?"
+
+msgctxt "#66353"
+msgid "{0:s} asks for a key for home automation, {1:s}. Whoever has it can do the few things chosen on that phone, and nothing else. Do you allow it?"
+msgstr "{0:s} калиди автоматикунонии хонаро мепурсад, {1:s}. Ҳар кӣ онро дорад, танҳо чанд кори дар он телефон интихобшударо карда метавонад, ва дигар ҳеҷ чиз. Иҷозат медиҳед?"
+
+msgctxt "#66354"
+msgid "{0:s} is on"
+msgstr "{0:s} фаъол аст"
+
+msgctxt "#66355"
+msgid "A key for home automation"
+msgstr "Калиди автоматикунонии хона"
+
+msgctxt "#66356"
+msgid "Remove {0:s}? What uses it will not be able to do anything on this TV."
+msgstr "{0:s} тоза карда шавад? Чизе, ки онро истифода мебарад, дар ин ТВ ҳеҷ кор карда наметавонад."
+
+msgctxt "#66357"
+msgid "They can do nothing until you let them in again"
+msgstr "Онҳо ҳеҷ кор карда наметавонанд, то шумо боз иҷозат надиҳед"
+
+msgctxt "#66358"
+msgid "Picture mode"
+msgstr "Ҳолати тасвир"
+
+msgctxt "#66359"
+msgid "Light output"
+msgstr "Баромади нур"
+
+msgctxt "#66360"
+msgid "Laser power, by number"
+msgstr "Қувваи лазер, бо рақам"
+
+msgctxt "#66361"
+msgid "Dynamic light control"
+msgstr "Идоракунии динамикии нур"
+
+msgctxt "#66362"
+msgid "Automatic aperture"
+msgstr "Диафрагмаи худкор"
+
+msgctxt "#66363"
+msgid "Deep Black"
+msgstr "Deep Black"
+
+msgctxt "#66364"
+msgid "Clear Black"
+msgstr "Clear Black"
+
+msgctxt "#66365"
+msgid "Gamma"
+msgstr "Гамма"
+
+msgctxt "#66366"
+msgid "Gamma correction"
+msgstr "Ислоҳи гамма"
+
+msgctxt "#66367"
+msgid "Colour temperature"
+msgstr "Ҳарорати ранг"
+
+msgctxt "#66368"
+msgid "Colour profile"
+msgstr "Профили ранг"
+
+msgctxt "#66369"
+msgid "HDR level"
+msgstr "Сатҳи HDR"
+
+msgctxt "#66370"
+msgid "HDR processing"
+msgstr "Коркарди HDR"
+
+msgctxt "#66371"
+msgid "Type of content"
+msgstr "Навъи мундариҷа"
+
+msgctxt "#66372"
+msgid "Auto Tone Mapping"
+msgstr "Auto Tone Mapping"
+
+msgctxt "#66373"
+msgid "Theater Optimizer"
+msgstr "Theater Optimizer"
+
+msgctxt "#66374"
+msgid "Theater Optimizer, level"
+msgstr "Theater Optimizer, сатҳ"
+
+msgctxt "#66375"
+msgid "e-shift (more pixels)"
+msgstr "e-shift (пикселҳои бештар)"
+
+msgctxt "#66376"
+msgid "Graphic Mode"
+msgstr "Graphic Mode"
+
+msgctxt "#66377"
+msgid "Clear Motion Drive"
+msgstr "Clear Motion Drive"
+
+msgctxt "#66378"
+msgid "Low latency"
+msgstr "Таъхири паст"
+
+msgctxt "#66379"
+msgid "Input level"
+msgstr "Сатҳи вуруд"
+
+msgctxt "#66380"
+msgid "Mask the edges"
+msgstr "Пӯшонидани канорҳо"
+
+msgctxt "#66381"
+msgid "Anamorphic mode"
+msgstr "Ҳолати анаморфӣ"
+
+msgctxt "#66382"
+msgid "Lens lock"
+msgstr "Қулфи линза"
+
+msgctxt "#66383"
+msgid "Lens test pattern"
+msgstr "Тасвири озмоишии линза"
+
+msgctxt "#66384"
+msgid "Hours of its light"
+msgstr "Соатҳои нури он"
+
+msgctxt "#66385"
+msgid "Position of the aperture"
+msgstr "Мавқеи диафрагма"
+
+msgctxt "#66386"
+msgid "On"
+msgstr "Фаъол"
+
+msgctxt "#66387"
+msgid "Low"
+msgstr "Паст"
+
+msgctxt "#66388"
+msgid "Medium"
+msgstr "Миёна"
+
+msgctxt "#66389"
+msgid "High"
+msgstr "Баланд"
+
+msgctxt "#66390"
+msgid "Normal"
+msgstr "Муқаррарӣ"
+
+msgctxt "#66391"
+msgid "Automatic"
+msgstr "Худкор"
+
+msgctxt "#66392"
+msgid "Balanced"
+msgstr "Мутавозин"
+
+msgctxt "#66393"
+msgid "Standard"
+msgstr "Стандартӣ"
+
+msgctxt "#66394"
+msgid "Fixed"
+msgstr "Таъиншуда"
+
+msgctxt "#66395"
+msgid "Frame by frame"
+msgstr "Кадр ба кадр"
+
+msgctxt "#66396"
+msgid "Scene by scene"
+msgstr "Саҳна ба саҳна"
+
+msgctxt "#66397"
+msgid "Menus"
+msgstr "Менюҳо"
+
+msgctxt "#66398"
+msgid "This projector does not have that."
+msgstr "Ин проектор чунин чиз надорад."
+
+msgctxt "#66399"
+msgid "The lens is locked here. Unlock it first."
+msgstr "Линза дар ин ҷо қулф аст. Аввал онро кушоед."
+
+msgctxt "#66400"
+msgid "The projector is off."
+msgstr "Проектор хомӯш аст."
+
+msgctxt "#66401"
+msgid "The projector is warming up or cooling down. It takes this once it is done."
+msgstr "Проектор гарм шуда истодааст ё хунук мешавад. Пас аз анҷом ёфтани он инро қабул мекунад."
+
+msgctxt "#66402"
+msgid "The projector is still busy with what you asked before."
+msgstr "Проектор ҳоло ҳам бо он чизе, ки пештар хоҳиш кардед, машғул аст."
+
+msgctxt "#66403"
+msgid "The projector did not take it. It may not be available with this picture mode, or somebody has its menu open."
+msgstr "Проектор инро қабул накард. Шояд бо ин ҳолати тасвир дастрас нест, ё касе менюи онро кушодааст."
+
+msgctxt "#66404"
+msgid "The projector did not answer."
+msgstr "Проектор ҷавоб надод."
+
+msgctxt "#66405"
+msgid "Projector controls"
+msgstr "Идоракунии проектор"
+
+msgctxt "#66406"
+msgid "Its light, aperture, gamma, colour, lens memories, the hours of its light and the signal that it says it receives, and which of these settings go with each kind of film. Only what your projector answers to is shown. These change the projector itself, not the picture of Hades."
+msgstr "Нур, диафрагма, гамма, ранг, хотираҳои линза, соатҳои нури он ва сигнале, ки он мегӯяд мегирад, ва кадоме аз ин танзимот бо ҳар навъи филм меравад. Танҳо он чизе нишон дода мешавад, ки проектори шумо ба он ҷавоб медиҳад. Инҳо худи проекторро тағйир медиҳанд, на тасвири Hades-ро."
+
+msgctxt "#66407"
+msgid "By kind of film"
+msgstr "Аз рӯи навъи филм"
+
+msgctxt "#66408"
+msgid "Leave it as it is"
+msgstr "Чунон гузоред, ки ҳаст"
+
+msgctxt "#66409"
+msgid "Lens memories"
+msgstr "Хотираҳои линза"
+
+msgctxt "#66410"
+msgid "Turn on the projector"
+msgstr "Фаъол кардани проектор"
+
+msgctxt "#66411"
+msgid "Turn off the projector"
+msgstr "Хомӯш кардани проектор"
+
+msgctxt "#66412"
+msgid "Turn it off now? It cools down for a while, and can be turned on again once it has."
+msgstr "Ҳозир хомӯш карда шавад? Он муддате хунук мешавад, ва пас аз он боз фаъол кардан мумкин аст."
+
+msgctxt "#66413"
+msgid "Asking the projector..."
+msgstr "Аз проектор пурсида мешавад..."
+
+msgctxt "#66414"
+msgid "Signal it receives"
+msgstr "Сигнали қабулшаванда"
+
+msgctxt "#66415"
+msgid "Turn off the projector too? Hades did not turn it on. It stays on if you say nothing."
+msgstr "Проектор низ хомӯш карда шавад? Hades онро фаъол накардааст. Агар чизе нагӯед, он фаъол мемонад."
+
+msgctxt "#66416"
+msgid "{0} h"
+msgstr "{0} с"
+
+msgctxt "#66417"
+msgid "Its light has {0} hours."
+msgstr "Нури он {0} соат кор кардааст."
+
+msgctxt "#66418"
+msgid "Its light has {0} hours, close to the {1} that you entered."
+msgstr "Нури он {0} соат кор кардааст, наздик ба {1} соате, ки шумо ворид кардаед."
+
+msgctxt "#66419"
+msgid "Its light has {0} hours: it has reached the {1} that you entered."
+msgstr "Нури он {0} соат кор кардааст: ба {1} соате, ки шумо ворид кардаед, расид."
+
+msgctxt "#66420"
+msgid "Turn it on with the PC"
+msgstr "Бо компютер фаъол кардан"
+
+msgctxt "#66421"
+msgid "Turns on the projector when Hades starts, or wakes from sleep. One that is on already is left as it is. The projector must answer to the network in standby: many have a setting for it."
+msgstr "Проекторро ҳангоми оғоз шудани Hades ё бедор шудан аз хоб фаъол мекунад. Проектори аллакай фаъол чунон ки ҳаст, мемонад. Проектор бояд дар ҳолати омодабош ба шабака ҷавоб диҳад: бисёре аз онҳо барои ин танзим доранд."
+
+msgctxt "#66422"
+msgid "Turn it off with the PC"
+msgstr "Бо компютер хомӯш кардан"
+
+msgctxt "#66423"
+msgid "Turns off the projector when you turn off the PC from Hades, or put it to sleep; not when you restart it. If it was not Hades that turned the projector on, it asks at the TV first, and without an answer the projector stays on. The PC waits some seconds for it, and turns off anyway."
+msgstr "Проекторро ҳангоми аз Hades хомӯш кардани компютер ё ба хоб фиристодани он хомӯш мекунад; ҳангоми бозоғоз не. Агар Hades проекторро фаъол накарда бошад, аввал дар ТВ мепурсад, ва бе ҷавоб проектор фаъол мемонад. Компютер чанд сония интизор мешавад ва дар ҳар сурат хомӯш мешавад."
+
+msgctxt "#66424"
+msgid "Notices of the hours of its light"
+msgstr "Огоҳиҳо дар бораи соатҳои нури он"
+
+msgctxt "#66425"
+msgid "Asks the projector for the hours of its lamp or laser now and then, while no video plays, and says so every 500 hours, and near the limit below if you write one."
+msgstr "Гоҳ-гоҳ, вақте ки ҳеҷ видео пахш намешавад, аз проектор соатҳои чароғ ё лазерашро мепурсад, ва онро ҳар 500 соат ва наздик ба ҳадди поён мегӯяд, агар шумо яктоашро навишта бошед."
+
+msgctxt "#66426"
+msgid "Limit of hours"
+msgstr "Ҳадди соатҳо"
+
+msgctxt "#66427"
+msgid "The hours at which you want to be told that it is time for a new lamp, as the manual of your projector says. Hades does not know them: enter them here. It tells you 100 hours before, and again when it gets there."
+msgstr "Соатҳое, ки мехоҳед огоҳ шавед, ки вақти чароғи нав расидааст, чунон ки дастури проектори шумо мегӯяд. Hades онҳоро намедонад: дар ин ҷо ворид кунед. Он 100 соат пеш ва боз ҳангоми расидан огоҳ мекунад."
+
+msgctxt "#66428"
+msgid "{0} projector: {1}"
+msgstr "{0} проектор: {1}"
+
+msgctxt "#66429"
+msgid "It does not say"
+msgstr "Он намегӯяд"
+
+msgctxt "#66430"
+msgid "{0} (not with this picture mode)"
+msgstr "{0} (бо ин ҳолати тасвир не)"
+
+msgctxt "#66431"
+msgid "Light"
+msgstr "Нур"
+
+msgctxt "#66432"
+msgid "Picture"
+msgstr "Тасвир"
+
+msgctxt "#66433"
+msgid "Lens"
+msgstr "Линза"
+
+msgctxt "#66434"
+msgid "On and off"
+msgstr "Фаъол ва хомӯш кардан"
+
+msgctxt "#66435"
+msgid "Change it with the shape of the film"
+msgstr "Бо шакли филм тағйир додан"
+
+msgctxt "#66436"
+msgid "Hades sets the lens memory that you chose for each shape in Settings > System > Projector."
+msgstr "Hades хотираи линзаеро, ки барои ҳар шакл дар Танзимот > Система > Проектор интихоб кардед, таъин мекунад."
+
+msgctxt "#66437"
+msgid "Move it by hand"
+msgstr "Дастӣ ҳаракат додан"
+
+msgctxt "#66438"
+msgid "Locked until you turn this on, so that nobody moves the lens by accident. It locks itself again two minutes after the last step."
+msgstr "Қулф аст, то инро фаъол накунед, то ҳеҷ кас линзаро тасодуфан ҳаракат надиҳад. Ду дақиқа пас аз қадами охирин боз худ қулф мешавад."
+
+msgctxt "#66439"
+msgid "A film is playing, and the picture will move on the screen. Your lens memories stay as they are until you save them in the projector. Unlock the lens?"
+msgstr "Филм пахш мешавад, ва тасвир дар экран ҳаракат мекунад. Хотираҳои линзаи шумо чунон мемонанд, ки ҳастанд, то онҳоро дар проектор захира накунед. Линза кушода шавад?"
+
+msgctxt "#66440"
+msgid "Focus"
+msgstr "Фокус"
+
+msgctxt "#66441"
+msgid "Nearer or farther"
+msgstr "Наздиктар ё дуртар"
+
+msgctxt "#66442"
+msgid "Size of the picture"
+msgstr "Андозаи тасвир"
+
+msgctxt "#66443"
+msgid "Smaller or larger"
+msgstr "Хурдтар ё калонтар"
+
+msgctxt "#66444"
+msgid "Vertical position"
+msgstr "Мавқеи амудӣ"
+
+msgctxt "#66445"
+msgid "Down or up"
+msgstr "Поён ё боло"
+
+msgctxt "#66446"
+msgid "Horizontal position"
+msgstr "Мавқеи уфуқӣ"
+
+msgctxt "#66447"
+msgid "Left or right"
+msgstr "Чап ё рост"
+
+msgctxt "#66448"
+msgid "Left and right move the lens one step at once. Hold the button and it goes on."
+msgstr "Чап ва рост линзаро ҳар бор як қадам ҳаракат медиҳанд. Тугмаро нигоҳ доред, то идома ёбад."
+
+msgctxt "#66449"
+msgid "Hades sets it by itself when a film of this kind begins. What says «Leave it as it is» stays as the projector has it."
+msgstr "Hades инро худаш ҳангоми оғоз шудани филми ин навъ таъин мекунад. Он чизе, ки «Чунон гузоред, ки ҳаст» мегӯяд, чунон ки дар проектор аст, мемонад."
+
+msgctxt "#66480"
+msgid "Configure how interface sounds are handled, such as menu navigation and important notifications. The sounds that a Blu-ray disc has for its own menu are played with the disc, unless this is \"Never\" or the audio of the disc goes out in passthrough, which nothing can be mixed into."
+msgstr "Танзим кардани чӣ гуна кор бурдани садоҳои интерфейс, чун паймоиши меню ва огоҳиҳои муҳим. Садоҳое, ки диски Blu-ray барои менюи худ дорад, бо диск пахш мешаванд, магар ин «Ҳеҷ гоҳ» бошад ё садои диск тавассути passthrough мебарояд, ки ба он чизе омехта карда намешавад."
+
+msgctxt "#66481"
+msgid "Show on {0}"
+msgstr "Нишон додан дар {0}"
+
+msgctxt "#66482"
+msgid "Switch display"
+msgstr "Иваз кардани дисплей"
+
+msgctxt "#66483"
+msgid "The picture is on {0} now. Do you see it well? Without an answer it goes back to {1} in {2} seconds."
+msgstr "Тасвир ҳоло дар {0} аст. Онро хуб мебинед? Бе ҷавоб он пас аз {2} сония ба {1} бармегардад."
+
+msgctxt "#66484"
+msgid "No other display is connected to the graphics card in use."
+msgstr "Ҳеҷ дисплейи дигар ба корти графикии истифодашаванда пайваст нест."
+
+msgctxt "#66485"
+msgid "{0} did not take the picture. It stays on {1}."
+msgstr "{0} тасвирро қабул накард. Он дар {1} мемонад."
+
+msgctxt "#66486"
+msgid "Nobody answered on {0}, so the picture is back on {1}."
+msgstr "Дар {0} касе ҷавоб надод, барои ҳамин тасвир ба {1} баргашт."
+
+msgctxt "#66487"
+msgid "What is on the screen now stays on this display. A film can switch while it plays, once it has left the menu of its disc."
+msgstr "Он чизе, ки ҳоло дар экран аст, дар ин дисплей мемонад. Филм ҳангоми пахш шудан, вақте ки аз менюи диски худ баромад, гузашта метавонад."
+
+msgctxt "#66488"
+msgid "A video in 3D stays on its display. Turn 3D off first, then switch."
+msgstr "Видеои 3D дар дисплейи худ мемонад. Аввал 3D-ро хомӯш кунед, баъд иваз кунед."
+
+msgctxt "#66520"
+msgid "Smooth the bands of 8-bit SDR videos"
+msgstr "Ҳамвор кардани навбандҳои видеоҳои SDR-и 8-бита"
+
+msgctxt "#66521"
+msgid "Skies, fog and dark walls of SDR videos often show steps of colour: 8 bits have few values, and compression loses some more. Automatic: Hades finds the flat areas with steps and fills in the values between them, never more than half a step away from what the video carries, so detail and grain stay as they are. It works where the screen receives 10 bits, or 8 bits with dither, and it stops by itself if the graphics cannot keep up. HDR videos and native Dolby Vision are never touched."
+msgstr "Осмон, туман ва деворҳои торики видеоҳои SDR аксар зинаҳои ранг нишон медиҳанд: 8 бит қимматҳои кам дорад, ва фишурдасозӣ боз баъзеашро аз даст медиҳад. Худкор: Hades минтақаҳои ҳамвори зинадорро меёбад ва қимматҳои байни онҳоро пур мекунад, ҳеҷ гоҳ зиёда аз ним қадам аз он чизе, ки видео дорад, дур намешавад, барои ҳамин тафсилот ва донадорӣ чунон мемонанд. Он дар ҷое кор мекунад, ки экран 10 бит мегирад, ё 8 бит бо dither, ва агар графика наметавонад расад, худ қатъ мешавад. Ба видеоҳои HDR ва Dolby Vision-и аслӣ ҳеҷ гоҳ даст намерасонад."
+
+msgctxt "#66522"
+msgid "Cleaner colour edges"
+msgstr "Канорҳои рангии тозатар"
+
+msgctxt "#66523"
+msgid "Most videos store their colour at half the size of the picture, and enlarging it can leave a faint line of another colour along the edge of saturated objects and text. On: that line is taken out, and nothing else changes; fabrics, textures and thin coloured lines stay as sharp. Dolby Vision is not touched: its specification says how its colour is enlarged. Turn it off only to compare."
+msgstr "Бисёр видеоҳо рангро бо нисфи андозаи тасвир захира мекунанд, ва калон кардани он метавонад дар канори ашёҳои пурранг ва матн хати суфтаи ранги дигар гузорад. Фаъол: он хат тоза карда мешавад, ва дигар ҳеҷ чиз тағйир намеёбад; матоъҳо, бофтҳо ва хатҳои рангии борик ҳамон қадар тез мемонанд. Ба Dolby Vision даст намерасонад: тавсифоти он мегӯяд, ки рангаш чӣ гуна калон карда мешавад. Танҳо барои муқоиса хомӯш кунед."
+
+msgctxt "#66524"
+msgid "Sharpness"
+msgstr "Тезӣ"
+
+msgctxt "#66525"
+msgid "Strengthens the fine detail once the picture has the size of the screen. 0 is the picture as the video has it; with a video of the same size as the screen, any other value moves away from the original. It puts no halos around edges, and it does nothing in native Dolby Vision. It stops by itself if the graphics cannot keep up."
+msgstr "Тафсилоти майдаро пас аз расидани тасвир ба андозаи экран қавитар мекунад. 0 тасвир чунон аст, ки видео дорад; бо видеои ҳамандозаи экран, ҳар қимати дигар аз асл дур мекунад. Он дар атрофи канорҳо ҳола намегузорад ва дар Dolby Vision-и аслӣ ҳеҷ кор намекунад. Агар графика расида натавонад, худ қатъ мешавад."
+
+msgctxt "#66526"
+msgid "With a picture stretched to fill the screen, the middle keeps a more natural shape and the sides stretch more. Not for native Dolby Vision, nor for videos whose tones Hades maps to the display."
+msgstr "Бо тасвири кашидашуда барои пур кардани экран, миёна шакли табиитар нигоҳ медорад ва паҳлӯҳо бештар кашида мешаванд. Барои Dolby Vision-и аслӣ не, ва барои видеоҳое низ, ки оҳангҳои онҳоро Hades ба дисплей мутобиқ мекунад."
+
+msgctxt "#66527"
+msgid "SDR"
+msgstr "SDR"
+
+msgctxt "#66528"
+msgid "Bands"
+msgstr "Навбандҳо"
+
+msgctxt "#66529"
+msgid "Colour edges"
+msgstr "Канорҳои ранг"
+
+msgctxt "#66530"
+msgid "Stretch"
+msgstr "Кашиш"
+
+msgctxt "#66531"
+msgid "Smoothed"
+msgstr "Ҳамвор карда шуд"
+
+msgctxt "#66532"
+msgid "As they are: 8 bits, no dither"
+msgstr "Чунон ки ҳастанд: 8 бит, бе dither"
+
+msgctxt "#66533"
+msgid "Off: slow graphics"
+msgstr "Хомӯш: графикаи суст"
+
+msgctxt "#66534"
+msgid "Not on this GPU"
+msgstr "Дар ин GPU не"
+
+msgctxt "#66535"
+msgid "As they are: interlaced"
+msgstr "Чунон ки ҳастанд: interlaced"
+
+msgctxt "#66536"
+msgid "Cleaned"
+msgstr "Тоза карда шуд"
+
+msgctxt "#66537"
+msgid "More at the sides"
+msgstr "Бештар дар паҳлӯҳо"
+
+msgctxt "#66538"
+msgid "Not in native Dolby Vision"
+msgstr "Дар Dolby Vision-и аслӣ не"
+
+msgctxt "#66539"
+msgid "Steps of colour in skies and dark walls. An 8-bit video has too few values for them; Hades fills in the ones between, never more than half a step away from the video."
+msgstr "Зинаҳои ранг дар осмон ва деворҳои торик. Видеои 8-бита барои онҳо қимати кофӣ надорад; Hades қимматҳои байниро пур мекунад, ҳеҷ гоҳ зиёда аз ним қадам аз видео дур намешавад."
+
+msgctxt "#66540"
+msgid "Most videos carry their colour at half the size. Enlarging it can leave a faint line along strong edges; here it is taken out, and the detail stays."
+msgstr "Бисёр видеоҳо рангро бо нисфи андоза доранд. Калон кардани он метавонад дар канорҳои қавӣ хати суфта гузорад; дар ин ҷо он тоза карда мешавад, ва тафсилот мемонад."
+
+msgctxt "#66541"
+msgid "How much the fine detail is strengthened after the picture is enlarged. 0 is the picture as the video has it."
+msgstr "Тафсилоти майда пас аз калон шудани тасвир чӣ қадар қавитар мешавад. 0 тасвир чунон аст, ки видео дорад."
+
+msgctxt "#66560"
+msgid "Room correction"
+msgstr "Ислоҳи утоқ"
+
+msgctxt "#66561"
+msgid "Makes up for what your room does to the sound, with a file made with a microphone."
+msgstr "Он чиро, ки утоқи шумо бо садо мекунад, бо файле, ки бо микрофон сохта шудааст, ҷуброн мекунад."
+
+msgctxt "#66562"
+msgid "Load a correction from a file"
+msgstr "Боркунии ислоҳ аз файл"
+
+msgctxt "#66563"
+msgid "A WAV file from REW, or a text file for Convolver"
+msgstr "Файли WAV аз REW, ё файли матнӣ барои Convolver"
+
+msgctxt "#66564"
+msgid "Turn on room correction"
+msgstr "Фаъол кардани ислоҳи утоқ"
+
+msgctxt "#66565"
+msgid "Turn off room correction"
+msgstr "Хомӯш кардани ислоҳи утоқ"
+
+msgctxt "#66566"
+msgid "View the current correction"
+msgstr "Дидани ислоҳи ҷорӣ"
+
+msgctxt "#66567"
+msgid "Remove the correction"
+msgstr "Тоза кардани ислоҳ"
+
+msgctxt "#66568"
+msgid "What do I need to make one?"
+msgstr "Барои сохтани он чӣ лозим аст?"
+
+msgctxt "#66569"
+msgid "A measurement microphone and REW, a free program for your computer. REW measures your room, makes the filters and exports them as a WAV file. Copy it to a USB drive and load it here. To go back, turn the correction off or remove it, and the sound is as before."
+msgstr "Микрофони ченкунӣ ва REW, барномаи ройгон барои компютери шумо. REW утоқи шуморо чен мекунад, филтрҳо месозад ва онҳоро ҳамчун файли WAV содир мекунад. Онро ба USB нусха кунед ва дар ин ҷо бор кунед. Барои баргаштан ислоҳро хомӯш ё тоза кунед, ва садо чун пештар мешавад."
+
+msgctxt "#66570"
+msgid "Use this correction"
+msgstr "Истифодаи ин ислоҳ"
+
+msgctxt "#66571"
+msgid "Everything plays {0} dB lower, so that nothing gets louder than before."
+msgstr "Ҳама чиз {0} dB пасттар пахш мешавад, то ҳеҷ чиз аз пештар баландтар нашавад."
+
+msgctxt "#66572"
+msgid "Filter of {0} points at {1} kHz"
+msgstr "Филтри {0} нуқта дар {1} kHz"
+
+msgctxt "#66573"
+msgid "Plays as it is"
+msgstr "Чунон ки ҳаст, пахш мешавад"
+
+msgctxt "#66574"
+msgid "Adds {0} ms of delay"
+msgstr "{0} ms таъхир илова мекунад"
+
+msgctxt "#66575"
+msgid "Made for {0}"
+msgstr "Барои {0} сохта шудааст"
+
+msgctxt "#66576"
+msgid "This file cannot be read. Choose one on a local drive, up to 64 MB."
+msgstr "Ин файл хонда намешавад. Файлеро дар диски маҳаллӣ, то 64 MB, интихоб кунед."
+
+msgctxt "#66577"
+msgid "The filters are longer than {0} seconds. Export shorter ones."
+msgstr "Филтрҳо аз {0} сония дарозтаранд. Кӯтоҳтарашро содир кунед."
+
+msgctxt "#66578"
+msgid "This kind of WAV file cannot be used. Export it from REW as 32-bit float."
+msgstr "Ин навъи файли WAV истифода намешавад. Онро аз REW ҳамчун 32-bit float содир кунед."
+
+msgctxt "#66579"
+msgid "The file is incomplete or damaged. Export it again."
+msgstr "Файл нопурра ё вайрон аст. Аз нав содир кунед."
+
+msgctxt "#66580"
+msgid "This file is silent: there is no filter in it."
+msgstr "Ин файл хомӯш аст: дар он филтр нест."
+
+msgctxt "#66581"
+msgid "It is not clear which speaker each channel is for. Use a WAV file with 1, 2, 6 or 8 channels."
+msgstr "Маълум нест, ки ҳар канал барои кадом баландгӯяк аст. Файли WAV-и бо 1, 2, 6 ё 8 канал истифода баред."
+
+msgctxt "#66582"
+msgid "Check line {0} of the file."
+msgstr "Сатри {0}-и файлро санҷед."
+
+msgctxt "#66583"
+msgid "The file {0}, named on line {1}, is missing or cannot be used. Keep it in the same folder."
+msgstr "Файли {0}, ки дар сатри {1} номбар шудааст, нест ё истифода намешавад. Онро дар ҳамон ҷузвдон нигоҳ доред."
+
+msgctxt "#66584"
+msgid "This file has no filter for the speakers of this output."
+msgstr "Ин файл барои баландгӯякҳои ин баромад филтр надорад."
+
+msgctxt "#66585"
+msgid "At {0} kHz it needs more than this PC can give, so the sound plays without it. Try a shorter filter."
+msgstr "Дар {0} kHz он аз имкони ин компютер зиёдтар талаб мекунад, барои ҳамин садо бе он пахш мешавад. Филтри кӯтоҳтарро санҷед."
+
+msgctxt "#66586"
+msgid "It is now off, because this PC could not keep up with it. Try a shorter filter."
+msgstr "Он ҳоло хомӯш аст, зеро ин компютер ба он расида натавонист. Филтри кӯтоҳтарро санҷед."
+
+msgctxt "#66587"
+msgid "The sound stays in step with the picture"
+msgstr "Садо бо тасвир ҳамқадам мемонад"
+
+msgctxt "#66588"
+msgid "Other sample rates are converted from these"
+msgstr "Басомадҳои дигар аз инҳо табдил дода мешаванд"
+
+msgctxt "#66589"
+msgid "With the sound of: {0}"
+msgstr "Бо садои: {0}"
+
+msgctxt "#66590"
+msgid "Dolby Vision at 1080p"
+msgstr "Dolby Vision дар 1080p"
+
+msgctxt "#66591"
+msgid "For a display or a connection that has Dolby Vision but no 4K mode at the rate of the video: the video goes out as Dolby Vision at 1920x1080. Where there is a 4K mode, it is used, as always. When you turn this on, a test pattern plays for a few seconds and you are asked whether you see it well. If the screen stays dark, do nothing: everything goes back by itself and this stays off. Your Yes is kept for this display only. It has not been tried on a real display yet."
+msgstr "Барои дисплей ё пайвасте, ки Dolby Vision дорад, аммо дар басомади видео ҳолати 4K надорад: видео ҳамчун Dolby Vision дар 1920x1080 мебарояд. Дар ҷое ки ҳолати 4K ҳаст, чун ҳамеша он истифода мешавад. Вақте ки инро фаъол мекунед, тасвири озмоишӣ чанд сония пахш мешавад ва аз шумо мепурсанд, ки онро хуб мебинед. Агар экран торик монад, ҳеҷ кор накунед: ҳама чиз худ бармегардад ва ин хомӯш мемонад. «Ҳа»-и шумо танҳо барои ин дисплей нигоҳ дошта мешавад. Он ҳанӯз дар дисплейи воқеӣ санҷида нашудааст."
+
+msgctxt "#66592"
+msgid "A Dolby Vision test pattern will play at 1080p for a few seconds.[CR][CR]If you see it with its colours right, choose Yes when asked. If the screen stays dark or the colours look wrong, do nothing: everything goes back by itself."
+msgstr "Тасвири озмоишии Dolby Vision дар 1080p чанд сония пахш мешавад.[CR][CR]Агар онро бо рангҳои дуруст бинед, ҳангоми пурсиш «Ҳа»-ро интихоб кунед. Агар экран торик монад ё рангҳо нодуруст бошанд, ҳеҷ кор накунед: ҳама чиз худ бармегардад."
+
+msgctxt "#66593"
+msgid "Setting up Dolby Vision at 1080p. The screen may go dark for a moment: the picture comes back by itself."
+msgstr "Танзими Dolby Vision дар 1080p. Экран шояд як лаҳза торик шавад: тасвир худ бармегардад."
+
+msgctxt "#66594"
+msgid "Do you see the test pattern, with its colours right?[CR]Yes keeps Dolby Vision at 1080p on for this display. Without an answer, everything goes back in 15 seconds."
+msgstr "Тасвири озмоиширо бо рангҳои дуруст мебинед?[CR]«Ҳа» Dolby Vision-и 1080p-ро барои ин дисплей фаъол нигоҳ медорад. Бе ҷавоб ҳама чиз пас аз 15 сония бармегардад."
+
+msgctxt "#66595"
+msgid "Dolby Vision at 1080p is on for this display"
+msgstr "Dolby Vision дар 1080p барои ин дисплей фаъол аст"
+
+msgctxt "#66596"
+msgid "It stays off, and everything is as before"
+msgstr "Он хомӯш мемонад, ва ҳама чиз чун пештар аст"
+
+msgctxt "#66597"
+msgid "This TV input is not offering standard Dolby Vision now, which is the kind that goes out at 1080p. On many TVs it comes back when the input leaves its game mode. Then turn this on again."
+msgstr "Ин вуруди ТВ ҳоло Dolby Vision-и стандартиро пешниҳод намекунад, ки он навъест, ки дар 1080p мебарояд. Дар бисёр ТВ-ҳо он вақте бармегардад, ки вуруд аз ҳолати бозӣ мебарояд. Баъд инро боз фаъол кунед."
+
+msgctxt "#66598"
+msgid "There is no 1080p mode to use now. If the whitelist (Settings > System > Display) has modes chosen, add the 1080p ones to it and turn this on again."
+msgstr "Ҳоло ҳолати 1080p барои истифода нест. Агар дар Феҳристи сафед (Танзимот > Система > Дисплей) ҳолатҳо интихоб шуда бошанд, ҳолатҳои 1080p-ро ба он илова кунед ва инро боз фаъол кунед."
+
+msgctxt "#66599"
+msgid "Dolby Vision at 1080p did not go out this time (the player information says: {0}). Everything is as before, and the log says more."
+msgstr "Dolby Vision дар 1080p ин дафъа набаромад (маълумоти плеер мегӯяд: {0}). Ҳама чиз чун пештар аст, ва сабт бештар мегӯяд."
+
+msgctxt "#66600"
+msgid "HDR10+ over DisplayPort"
+msgstr "HDR10+ тавассути DisplayPort"
+
+msgctxt "#66601"
+msgid "For a TV that takes HDR10+ and is connected through an adapter, a USB-C hub or the HDMI port of a mini PC: HDR10+ videos go out with their metadata for each scene. Without this they go out as HDR10, as always. When you turn this on, a test pattern plays for a few seconds and you are asked whether you see it well. If the screen stays dark, do nothing: everything goes back by itself and this stays off. Your Yes is kept for this display only. It has not been tried on a real display yet."
+msgstr "Барои ТВ-е, ки HDR10+-ро қабул мекунад ва тавассути адаптер, хаби USB-C ё порти HDMI-и компютери хурд пайваст аст: видеоҳои HDR10+ бо метаданнони ҳар саҳна мебароянд. Бе ин онҳо чун ҳамеша ҳамчун HDR10 мебароянд. Вақте ки инро фаъол мекунед, тасвири озмоишӣ чанд сония пахш мешавад ва аз шумо мепурсанд, ки онро хуб мебинед. Агар экран торик монад, ҳеҷ кор накунед: ҳама чиз худ бармегардад ва ин хомӯш мемонад. «Ҳа»-и шумо танҳо барои ин дисплей нигоҳ дошта мешавад. Он ҳанӯз дар дисплейи воқеӣ санҷида нашудааст."
+
+msgctxt "#66602"
+msgid "An HDR10+ test pattern will play for a few seconds.[CR][CR]If you see it with its colours right, choose Yes when asked. If the screen stays dark or the colours look wrong, do nothing: everything goes back by itself."
+msgstr "Тасвири озмоишии HDR10+ чанд сония пахш мешавад.[CR][CR]Агар онро бо рангҳои дуруст бинед, ҳангоми пурсиш «Ҳа»-ро интихоб кунед. Агар экран торик монад ё рангҳо нодуруст бошанд, ҳеҷ кор накунед: ҳама чиз худ бармегардад."
+
+msgctxt "#66603"
+msgid "Setting up HDR10+. The screen may go dark for a moment: the picture comes back by itself."
+msgstr "Танзими HDR10+. Экран шояд як лаҳза торик шавад: тасвир худ бармегардад."
+
+msgctxt "#66604"
+msgid "Do you see the test pattern, with its colours right? If your TV shows the kind of signal, it should say HDR10+.[CR]Yes keeps HDR10+ on for this display. Without an answer, everything goes back in 15 seconds."
+msgstr "Тасвири озмоиширо бо рангҳои дуруст мебинед? Агар ТВ-и шумо навъи сигналро нишон диҳад, бояд HDR10+ гӯяд.[CR]«Ҳа» HDR10+-ро барои ин дисплей фаъол нигоҳ медорад. Бе ҷавоб ҳама чиз пас аз 15 сония бармегардад."
+
+msgctxt "#66605"
+msgid "HDR10+ is on for this display"
+msgstr "HDR10+ барои ин дисплей фаъол аст"
+
+msgctxt "#66606"
+msgid "The test pattern went out as HDR10, without HDR10+, so there was nothing to judge. This stays off and your HDR videos look as before. Reason, for a report: {:s}"
+msgstr "Тасвири озмоишӣ ҳамчун HDR10, бе HDR10+, баромад, барои ҳамин чизе барои баҳо додан набуд. Ин хомӯш мемонад ва видеоҳои HDR-и шумо чун пештаранд. Сабаб, барои гузориш: {:s}"
+
+msgctxt "#66607"
+msgid "This connection sends HDR10+ by itself, or the display does not say now that it takes it. Your HDR videos go on as they are."
+msgstr "Ин пайваст HDR10+-ро худаш мефиристад, ё дисплей ҳоло намегӯяд, ки онро қабул мекунад. Видеоҳои HDR-и шумо чунон ки ҳастанд, идома меёбанд."
+
+msgctxt "#66608"
+msgid "Try Dolby Vision on this display"
+msgstr "Санҷидани Dolby Vision дар ин дисплей"
+
+msgctxt "#66609"
+msgid "Your display says that it has Dolby Vision, in a form that LibreELEC Hades does not know yet. This sends it the standard form, which it may well show. When you turn this on, a test pattern plays for a few seconds and you are asked whether you see it well. If the screen stays dark, do nothing: everything goes back by itself and this stays off. Your Yes is kept for this display only, and Dolby Vision videos then go out as Dolby Vision, up to 4K at 30 Hz. It has not been tried on a real display yet."
+msgstr "Дисплейи шумо мегӯяд, ки Dolby Vision дорад, дар шакле, ки LibreELEC Hades ҳанӯз намешиносад. Ин ба он шакли стандартиро мефиристад, ки эҳтимол нишон дода метавонад. Вақте ки инро фаъол мекунед, тасвири озмоишӣ чанд сония пахш мешавад ва аз шумо мепурсанд, ки онро хуб мебинед. Агар экран торик монад, ҳеҷ кор накунед: ҳама чиз худ бармегардад ва ин хомӯш мемонад. «Ҳа»-и шумо танҳо барои ин дисплей нигоҳ дошта мешавад, ва видеоҳои Dolby Vision он гоҳ ҳамчун Dolby Vision мебароянд, то 4K дар 30 Hz. Он ҳанӯз дар дисплейи воқеӣ санҷида нашудааст."
+
+msgctxt "#66610"
+msgid "A Dolby Vision test pattern will play on this display for a few seconds.[CR][CR]If you see it with its colours right, choose Yes when asked. If the screen stays dark or the colours look wrong, do nothing: everything goes back by itself."
+msgstr "Тасвири озмоишии Dolby Vision дар ин дисплей чанд сония пахш мешавад.[CR][CR]Агар онро бо рангҳои дуруст бинед, ҳангоми пурсиш «Ҳа»-ро интихоб кунед. Агар экран торик монад ё рангҳо нодуруст бошанд, ҳеҷ кор накунед: ҳама чиз худ бармегардад."
+
+msgctxt "#66611"
+msgid "Setting up Dolby Vision. The screen may go dark for a moment: the picture comes back by itself."
+msgstr "Танзими Dolby Vision. Экран шояд як лаҳза торик шавад: тасвир худ бармегардад."
+
+msgctxt "#66612"
+msgid "Do you see the test pattern, with its colours right? If your TV shows the kind of signal, it should say Dolby Vision.[CR]Yes keeps Dolby Vision on for this display. Without an answer, everything goes back in 15 seconds."
+msgstr "Тасвири озмоиширо бо рангҳои дуруст мебинед? Агар ТВ-и шумо навъи сигналро нишон диҳад, бояд Dolby Vision гӯяд.[CR]«Ҳа» Dolby Vision-ро барои ин дисплей фаъол нигоҳ медорад. Бе ҷавоб ҳама чиз пас аз 15 сония бармегардад."
+
+msgctxt "#66613"
+msgid "Dolby Vision is on for this display"
+msgstr "Dolby Vision барои ин дисплей фаъол аст"
+
+msgctxt "#66614"
+msgid "Dolby Vision did not go out this time (the player information says: {0}). Everything is as before, and the log says more."
+msgstr "Dolby Vision ин дафъа набаромад (маълумоти плеер мегӯяд: {0}). Ҳама чиз чун пештар аст, ва сабт бештар мегӯяд."
+
+msgctxt "#66615"
+msgid "There is nothing to try now: this display already gets the Dolby Vision that it says it takes, or native Dolby Vision output is off. Your videos go on as they are."
+msgstr "Ҳоло чизе барои санҷидан нест: ин дисплей аллакай он Dolby Vision-еро мегирад, ки мегӯяд қабул мекунад, ё баромади аслии Dolby Vision хомӯш аст. Видеоҳои шумо чунон ки ҳастанд, идома меёбанд."
+
+msgctxt "#66616"
+msgid "It works. Do you want to save a short report, so that a later version of LibreELEC Hades can know displays like yours by itself?[CR][CR]It says the maker and the model of the display, what the display declares of Dolby Vision, your graphics driver and that you saw the pattern. It has no serial number and nothing about you. Nothing is sent: it is a file that you see next, and you decide whether to share it."
+msgstr "Он кор мекунад. Мехоҳед гузориши кӯтоҳ захира кунед, то версияи баъдии LibreELEC Hades дисплейҳои монанди аз они шуморо худаш шинохта тавонад?[CR][CR]Дар он истеҳсолкунанда ва модели дисплей, он чизе, ки дисплей дар бораи Dolby Vision эълон мекунад, драйвери графикии шумо ва он ки шумо тасвирро дидед, гуфта мешавад. Дар он рақами силсилавӣ ва ҳеҷ чиз дар бораи шумо нест. Ҳеҷ чиз фиристода намешавад: ин файлест, ки баъд мебинед, ва шумо қарор медиҳед, ки онро мубодила кунед ё не."
+
 msgctxt "#66630"
 msgid "It is still in use and was not removed"
 msgstr "Он ҳанӯз истифода мешавад ва ҷудо карда нашуд"
+
+msgctxt "#66631"
+msgid "There is room for {0:d} folders on Home and in Hades search. Remove one to add another."
+msgstr "Дар «Хонагӣ» ва ҷустуҷӯи Hades барои {0:d} ҷузвдон ҷой ҳаст. Барои илова кардани дигаре яктоашро тоза кунед."
+
+msgctxt "#66634"
+msgid "HDR10, not HDR10+"
+msgstr "HDR10, на HDR10+"
+
+msgctxt "#66635"
+msgid "This display has no HDR10+, so it gets the HDR10 picture that the film also carries."
+msgstr "Ин дисплей HDR10+ надорад, барои ҳамин тасвири HDR10-ро мегирад, ки филм низ дорад."
+
+msgctxt "#66636"
+msgid "This output of the PC does not send HDR10+, so the display gets the HDR10 picture that the film also carries."
+msgstr "Ин баромади компютер HDR10+ намефиристад, барои ҳамин дисплей тасвири HDR10-ро мегирад, ки филм низ дорад."
+
+msgctxt "#66637"
+msgid "HDR10+ is off on DisplayPort outputs, the one behind the HDMI port of many mini PCs included: the display gets HDR10."
+msgstr "HDR10+ дар баромадҳои DisplayPort хомӯш аст, аз ҷумла он ки паси порти HDMI-и бисёр компютерҳои хурд аст: дисплей HDR10 мегирад."
+
+msgctxt "#66638"
+msgid "NVIDIA graphics do not send HDR10+ with a 3D picture, so the display gets the HDR10 picture that the film also carries."
+msgstr "Графикаи NVIDIA HDR10+-ро бо тасвири 3D намефиристад, барои ҳамин дисплей тасвири HDR10-ро мегирад, ки филм низ дорад."
+
+msgctxt "#66639"
+msgid "This film has a later version of HDR10+ than this display, which gets the HDR10 picture that the film also carries."
+msgstr "Ин филм версияи навтари HDR10+ нисбат ба ин дисплей дорад, ки тасвири HDR10-ро мегирад, ки филм низ дорад."
+
+msgctxt "#66640"
+msgid "This display takes Dolby Vision, which can carry the brightness data of each scene: \"Play HDR10+ videos as Dolby Vision\"."
+msgstr "Ин дисплей Dolby Vision-ро қабул мекунад, ки маълумоти дурахшонии ҳар саҳнаро бурда метавонад: «Видеоҳои HDR10+-ро ҳамчун Dolby Vision пахш кардан»."
+
+msgctxt "#66641"
+msgid "You can try it: \"HDR10+ over DisplayPort\" in Settings > System > Display (Expert level)."
+msgstr "Метавонед санҷед: «HDR10+ тавассути DisplayPort» дар Танзимот > Система > Дисплей (сатҳи «Кордон»)."
+
+msgctxt "#66650"
+msgid "Equalizer for {0}"
+msgstr "Эквалайзер барои {0}"
+
+msgctxt "#66651"
+msgid "General equalizer"
+msgstr "Эквалайзери умумӣ"
+
+msgctxt "#66652"
+msgid "Use a separate equalizer for {0}"
+msgstr "Барои {0} эквалайзери алоҳида истифода бурдан"
+
+msgctxt "#66653"
+msgid "Go back to the general equalizer"
+msgstr "Бозгашт ба эквалайзери умумӣ"
+
+msgctxt "#66654"
+msgid "{0} will use the general equalizer again. Its separate one will be deleted."
+msgstr "{0} боз эквалайзери умумиро истифода мебарад. Эквалайзери алоҳидаи он нест карда мешавад."
+
+msgctxt "#66655"
+msgid "Use these filters"
+msgstr "Истифодаи ин филтрҳо"
+
+msgctxt "#66656"
+msgid "Import filters for {0}"
+msgstr "Ворид кардани филтрҳо барои {0}"
+
+msgctxt "#66657"
+msgid "Filters: {0}   Preamp: {1} dB"
+msgstr "Филтрҳо: {0}   Пешқувватдиҳӣ: {1} dB"
+
+msgctxt "#66658"
+msgid "The subwoofer channel plays 10 dB louder (the usual way)"
+msgstr "Канали сабвуфер 10 dB баландтар пахш мешавад (тарзи маъмулӣ)"
+
+msgctxt "#66659"
+msgid "This output has no subwoofer, so every speaker keeps its bass."
+msgstr "Ин баромад сабвуфер надорад, барои ҳамин ҳар баландгӯяк басси худро нигоҳ медорад."
+
+msgctxt "#66660"
+msgid "Show picture-in-picture commentary"
+msgstr "Нишон додани шарҳи «тасвир дар тасвир»"
+
+msgctxt "#66661"
+msgid "Some Blu-ray discs have a commentary with video: a small window over the film, with its own sound. You turn it on in the menu of the disc, or with the commentary button of the video controls. When off, the film plays without it. The change applies to the next disc that you play."
+msgstr "Баъзе дискҳои Blu-ray шарҳи бо видео доранд: тирезаи хурд дар болои филм, бо садои худ. Онро дар менюи диск ё бо тугмаи шарҳ дар идораи видео фаъол мекунед. Ҳангоми хомӯш будан филм бе он пахш мешавад. Тағйирот ба диски баъдие, ки пахш мекунед, татбиқ мешавад."
+
+msgctxt "#66662"
+msgid "Decode the film's sound to hear the commentary"
+msgstr "Барои шунидани шарҳ садои филмро рамзкушоӣ кардан"
+
+msgctxt "#66663"
+msgid "For receivers and sound bars that get the film's sound untouched (passthrough). When on, that sound is decoded here while a commentary is on, so that you hear both, and it goes untouched again when the commentary ends. When off, it always goes untouched, and only the window of the commentary is shown."
+msgstr "Барои ресиверҳо ва саундбарҳое, ки садои филмро бе тағйир мегиранд (passthrough). Ҳангоми фаъол будан он садо ҳангоми фаъол будани шарҳ дар ин ҷо рамзкушоӣ мешавад, то ҳардуро шунавед, ва пас аз анҷоми шарҳ боз бе тағйир меравад. Ҳангоми хомӯш будан ҳамеша бе тағйир меравад, ва танҳо тирезаи шарҳ нишон дода мешавад."
+
+msgctxt "#66664"
+msgid "Commentary"
+msgstr "Шарҳ"
+
+msgctxt "#66665"
+msgid "To hear it: Settings > Player > Discs"
+msgstr "Барои шунидани он: Танзимот > Плеер > Дискҳо"
+
+msgctxt "#66666"
+msgid "Commentary: no sound"
+msgstr "Шарҳ: бе садо"
+
+msgctxt "#66667"
+msgid "Picture-in-picture commentary"
+msgstr "Шарҳи «тасвир дар тасвир»"
+
+msgctxt "#66668"
+msgid "{0:d} of {1:d}"
+msgstr "{0:d} аз {1:d}"
+
+msgctxt "#66669"
+msgid "Window and sound"
+msgstr "Тиреза ва садо"
+
+msgctxt "#66670"
+msgid "Window"
+msgstr "Тиреза"
+
+msgctxt "#66671"
+msgid "Sound"
+msgstr "Садо"
+
+msgctxt "#66672"
+msgid "Window, no sound (passthrough)"
+msgstr "Тиреза, бе садо (passthrough)"
+
+msgctxt "#66673"
+msgid "Sound only (to keep the film smooth)"
+msgstr "Танҳо садо (то филм ҳамвор монад)"
+
+msgctxt "#66674"
+msgid "There is none at this point of the disc"
+msgstr "Дар ин нуқтаи диск он нест"
+
+msgctxt "#66675"
+msgid "Not allowed at this point of the disc"
+msgstr "Дар ин нуқтаи диск иҷозат дода намешавад"
+
+msgctxt "#66676"
+msgid "Turn it on: Settings > Player > Discs"
+msgstr "Фаъол кунед: Танзимот > Плеер > Дискҳо"
+
+msgctxt "#66677"
+msgid "It could not be read from the disc"
+msgstr "Онро аз диск хондан имконпазир нашуд"
+
+msgctxt "#66700"
+msgid "Equalizer, room and speakers"
+msgstr "Эквалайзер, утоқ ва баландгӯякҳо"
+
+msgctxt "#66701"
+msgid "Tune the sound to your speakers and your room: filters, room correction, and the size, level and distance of each speaker. It works on the sound that this PC decodes. Passthrough audio reaches your receiver unchanged."
+msgstr "Садоро ба баландгӯякҳо ва утоқи худ танзим кунед: филтрҳо, ислоҳи утоқ ва андоза, сатҳ ва масофаи ҳар баландгӯяк. Он бо садое кор мекунад, ки ин компютер рамзкушоӣ мекунад. Садои passthrough бе тағйир ба ресивери шумо мерасад."
+
+msgctxt "#66702"
+msgid "Filters for each speaker, from a text file"
+msgstr "Филтрҳо барои ҳар баландгӯяк, аз файли матнӣ"
+
+msgctxt "#66703"
+msgid "Speakers"
+msgstr "Баландгӯякҳо"
+
+msgctxt "#66704"
+msgid "Size, level and distance of each one, for when no receiver takes care of it"
+msgstr "Андоза, сатҳ ва масофаи ҳар яке, барои вақте ки ҳеҷ ресивер ба он намерасад"
+
+msgctxt "#66705"
+msgid "When does this work?"
+msgstr "Ин кай кор мекунад?"
+
+msgctxt "#66706"
+msgid "It works on the sound that this PC decodes: music, TV, and films too when passthrough is off. Dolby and DTS sound in passthrough goes to your receiver as it is. To use this with every film, turn off \"{0}\" in these settings. Dolby Atmos and DTS:X then play as surround sound, without their height effects."
+msgstr "Он бо садое кор мекунад, ки ин компютер рамзкушоӣ мекунад: мусиқӣ, ТВ ва ҳангоми хомӯш будани passthrough филмҳо низ. Садои Dolby ва DTS дар passthrough чунон ки ҳаст, ба ресивери шумо меравад. Барои истифодаи ин бо ҳар филм, «{0}»-ро дар ин танзимот хомӯш кунед. Dolby Atmos ва DTS:X он гоҳ ҳамчун садои гирдогирд, бе эффектҳои баландии худ пахш мешаванд."
+
+msgctxt "#66707"
+msgid "What plays now is in passthrough, so none of this changes it."
+msgstr "Он чизе, ки ҳоло пахш мешавад, дар passthrough аст, барои ҳамин ҳеҷ яке аз инҳо онро тағйир намедиҳад."
+
+msgctxt "#66708"
+msgid "Use these speaker settings"
+msgstr "Истифодаи ин танзимоти баландгӯяк"
+
+msgctxt "#66709"
+msgid "The saved speaker settings cannot be read. Set them again."
+msgstr "Танзимоти захирашудаи баландгӯякҳо хонда намешаванд. Аз нав таъин кунед."
+
+msgctxt "#66710"
+msgid "Large: it plays all of its bass"
+msgstr "Калон: тамоми басси худро пахш мекунад"
+
+msgctxt "#66711"
+msgid "Small: the subwoofer plays below {0} Hz"
+msgstr "Хурд: сабвуфер поёнтар аз {0} Hz пахш мекунад"
+
+msgctxt "#66712"
+msgid "Front speakers"
+msgstr "Баландгӯякҳои пеш"
+
+msgctxt "#66713"
+msgid "Centre speaker"
+msgstr "Баландгӯяки марказӣ"
+
+msgctxt "#66714"
+msgid "Side speakers"
+msgstr "Баландгӯякҳои паҳлӯӣ"
+
+msgctxt "#66715"
+msgid "Rear speakers"
+msgstr "Баландгӯякҳои қафо"
+
+msgctxt "#66716"
+msgid "Level"
+msgstr "Сатҳ"
+
+msgctxt "#66717"
+msgid "Distance to your seat"
+msgstr "Масофа то ҷои нишасти шумо"
+
+msgctxt "#66718"
+msgid "Test sound"
+msgstr "Садои озмоишӣ"
+
+msgctxt "#66719"
+msgid "Test every speaker, one after another"
+msgstr "Санҷидани ҳар баландгӯяк, яке паси дигар"
+
+msgctxt "#66720"
+msgid "Stop what is playing to hear the test sound."
+msgstr "Барои шунидани садои озмоишӣ он чиро, ки пахш мешавад, қатъ кунед."
+
+msgctxt "#66721"
+msgid "Set all speakers back to normal"
+msgstr "Ҳама баландгӯякҳо ба муқаррарӣ"
+
+msgctxt "#66722"
+msgid "Front left"
+msgstr "Пеши чап"
+
+msgctxt "#66723"
+msgid "Front right"
+msgstr "Пеши рост"
+
+msgctxt "#66724"
+msgid "Centre"
+msgstr "Марказӣ"
+
+msgctxt "#66725"
+msgid "Subwoofer"
+msgstr "Сабвуфер"
+
+msgctxt "#66726"
+msgid "Side left"
+msgstr "Паҳлӯи чап"
+
+msgctxt "#66727"
+msgid "Side right"
+msgstr "Паҳлӯи рост"
+
+msgctxt "#66728"
+msgid "Rear left"
+msgstr "Қафои чап"
+
+msgctxt "#66729"
+msgid "Rear right"
+msgstr "Қафои рост"
+
+msgctxt "#66730"
+msgid "The picture is SDR but goes out inside HDR: what is set for the SDR of your display is not used"
+msgstr "Тасвир SDR аст, аммо дар дохили HDR мебарояд: он чизе, ки барои SDR-и дисплейи шумо таъин шудааст, истифода намешавад"
+
+msgctxt "#66731"
+msgid "Your display, by hand"
+msgstr "Дисплейи шумо, дастӣ"
+
+msgctxt "#66732"
+msgid "Fine adjustment for SDR"
+msgstr "Танзими дақиқ барои SDR"
+
+msgctxt "#66733"
+msgid "Black, white, gamma, red, green, blue, temperature and tint, in finer steps than those of a TV, for the SDR that goes out: SDR films, and HDR ones on a display without HDR. It is kept for each display and is the same for every film. With all of it at 0 the picture is as Hades makes it."
+msgstr "Сиёҳ, сафед, гамма, сурх, сабз, кабуд, ҳарорат ва тобиш, бо қадамҳои майдатар аз қадамҳои ТВ, барои SDR-и баромадаистода: филмҳои SDR ва филмҳои HDR дар дисплейи бе HDR. Он барои ҳар дисплей нигоҳ дошта мешавад ва барои ҳар филм якхела аст. Бо ҳамааш дар 0 тасвир чунон аст, ки Hades месозад."
+
+msgctxt "#66734"
+msgid "Fine adjustment for HDR"
+msgstr "Танзими дақиқ барои HDR"
+
+msgctxt "#66735"
+msgid "The same for the HDR that Hades maps to your display: a display has another mode for it, and what is right for one is not for the other. It is kept for each display. It does not act on Dolby Vision that goes out natively, nor on HDR that the TV adapts by itself: there the TV makes the picture."
+msgstr "Ҳамин чиз барои HDR-е, ки Hades ба дисплейи шумо мутобиқ мекунад: дисплей барои он ҳолати дигар дорад, ва он чизе, ки барои яке дуруст аст, барои дигаре дуруст нест. Он барои ҳар дисплей нигоҳ дошта мешавад. Ба Dolby Vision-и аслии баромадаистода ва HDR-е, ки ТВ худаш мутобиқ мекунад, амал намекунад: дар он ҷо тасвирро ТВ месозад."
+
+msgctxt "#66736"
+msgid "Table of greys for SDR"
+msgstr "Ҷадвали рангҳои хокистарӣ барои SDR"
+
+msgctxt "#66737"
+msgid "A file with a curve for red, another for green and another for blue, as a calibration program makes it with a meter: .cal, a one-dimensional .cube or a .clf. It goes after the 3D LUT, and both can be used at once. It is kept for each display."
+msgstr "Файл бо каҷ барои сурх, дигаре барои сабз ва дигаре барои кабуд, чунон ки барномаи калибровка бо асбоби ченкунӣ месозад: .cal, .cube-и якченака ё .clf. Он пас аз LUT-и 3D меравад, ва ҳардуро якҷоя истифода бурдан мумкин аст. Он барои ҳар дисплей нигоҳ дошта мешавад."
+
+msgctxt "#66738"
+msgid "Table of greys for HDR"
+msgstr "Ҷадвали рангҳои хокистарӣ барои HDR"
+
+msgctxt "#66739"
+msgid "The colours of your display, measured"
+msgstr "Рангҳои дисплейи шумо, ченшуда"
+
+msgctxt "#66740"
+msgid "For a display that was measured: the x and the y of its red, green, blue and white. Where Hades maps a film, no colour then goes past what your display can show. Left empty, Hades uses the colours that its settings or the display itself give. It is kept for each display."
+msgstr "Барои дисплейи ченшуда: x ва y-и сурх, сабз, кабуд ва сафеди он. Дар ҷое ки Hades филмро мутобиқ мекунад, ҳеҷ ранг аз он чизе, ки дисплейи шумо нишон дода метавонад, берун намеравад. Агар холӣ монад, Hades рангҳоеро истифода мебарад, ки танзимоташ ё худи дисплей медиҳад. Он барои ҳар дисплей нигоҳ дошта мешавад."
+
+msgctxt "#66741"
+msgid "The film, to your taste"
+msgstr "Филм, ба салиқаи шумо"
+
+msgctxt "#66742"
+msgid "Where the highlights start to be compressed"
+msgstr "Аз куҷо фишурдани қисмҳои равшан оғоз мешавад"
+
+msgctxt "#66743"
+msgid "A film brighter than your display has to be compressed. Lower: earlier, with more detail left in the highlights and a dimmer picture. Higher: later, with the picture as bright as it was mastered up to further up, and less detail in the highlights. A scene that fits in your display is not touched."
+msgstr "Филми равшантар аз дисплейи шумо бояд фишурда шавад. Пасттар: барвақттар, бо тафсилоти бештар дар қисмҳои равшан ва тасвири хиратар. Баландтар: дертар, тасвир то болотар чунон равшан, ки мастер шудааст, ва тафсилоти камтар дар қисмҳои равшан. Ба саҳнае, ки дар дисплейи шумо меғунҷад, даст намерасад."
+
+msgctxt "#66744"
+msgid "Highlights"
+msgstr "Равшаниҳо"
+
+msgctxt "#66745"
+msgid "The light just under the maximum. Lower: the highlights are further apart from each other, with more detail. Higher: they are brighter. The maximum does not move."
+msgstr "Нури каме поёнтар аз ҳадди аксар. Пасттар: қисмҳои равшан аз ҳамдигар дуртаранд, бо тафсилоти бештар. Баландтар: онҳо равшантаранд. Ҳадди аксар тағйир намеёбад."
+
+msgctxt "#66746"
+msgid "Midtones"
+msgstr "Оҳангҳои миёна"
+
+msgctxt "#66747"
+msgid "The light of faces and rooms, darker or brighter. Black and the maximum do not move."
+msgstr "Нури чеҳраҳо ва утоқҳо, торикртар ё равшантар. Сиёҳ ва ҳадди аксар тағйир намеёбанд."
+
+msgctxt "#66748"
+msgid "Shadows"
+msgstr "Сояҳо"
+
+msgctxt "#66749"
+msgid "What is almost black, more hidden or easier to see. Black itself stays black."
+msgstr "Он чизе, ки қариб сиёҳ аст, пинҳонтар ё дидани он осонтар. Худи сиёҳ сиёҳ мемонад."
+
+msgctxt "#66750"
+msgid "Colour of the highlights"
+msgstr "Ранги қисмҳои равшан"
+
+msgctxt "#66751"
+msgid "Lower: the brightest lights go to white, as film does. Higher: they keep more of their own colour. It acts only in the scenes that do not fit in your display."
+msgstr "Пасттар: равшантарин нурҳо сафед мешаванд, чун дар плёнка. Баландтар: онҳо ранги худро бештар нигоҳ медоранд. Танҳо дар саҳнаҳое амал мекунад, ки дар дисплейи шумо намеғунҷанд."
+
+msgctxt "#66752"
+msgid "Time to follow a brighter scene"
+msgstr "Вақти мутобиқшавӣ ба саҳнаи равшантар"
+
+msgctxt "#66753"
+msgid "Within a scene of HDR10 that is measured, how long the picture takes to settle when something brighter appears. At once is the most faithful; a cut to another scene is always followed at once."
+msgstr "Дар дохили саҳнаи HDR10-е, ки чен мешавад, вақте чизи равшантар пайдо мешавад, тасвир дар чӣ қадар вақт ором мешавад. «Фавран» боэътимодтарин аст; гузариш ба саҳнаи дигар ҳамеша фавран пайравӣ мешавад."
+
+msgctxt "#66754"
+msgid "Time to follow a dimmer scene"
+msgstr "Вақти мутобиқшавӣ ба саҳнаи хиратар"
+
+msgctxt "#66755"
+msgid "How long it takes to open up again when that light goes away within the same scene. As Hades does it, it waits for the next scene, so that nothing is seen to move."
+msgstr "Вақте он нур дар ҳамон саҳна меравад, боз кушодан чӣ қадар вақт мегирад. Чунон ки Hades мекунад, то саҳнаи баъдӣ интизор мешавад, то ҳеҷ ҳаракате дида нашавад."
+
+msgctxt "#66756"
+msgid "Maximum light of the film"
+msgstr "Нури ҳадди аксари филм"
+
+msgctxt "#66757"
+msgid "For an HDR10 film whose data say less or more than it has. By default, what the film says, or what is measured in each scene. If less is typed than the film has, what passes it is lost."
+msgstr "Барои филми HDR10, ки маълумоташ камтар ё бештар аз он чизе мегӯяд, ки дорад. Бо пешфарз: он чизе, ки филм мегӯяд, ё он чизе, ки дар ҳар саҳна чен мешавад. Агар камтар аз он чизе, ки филм дорад, нависед, он чӣ аз он мегузарад, гум мешавад."
+
+msgctxt "#66758"
+msgid "Your curve"
+msgstr "Каҷи шумо"
+
+msgctxt "#66759"
+msgid "One of the curves drawn on the Hades page of your phone or computer. Some correct the automatic curve of each scene and others replace it. Black, the maximum of your display and the order of the lights are always kept."
+msgstr "Яке аз каҷҳое, ки дар саҳифаи Hades-и телефон ё компютери шумо кашида шудаанд. Баъзеашон каҷи худкори ҳар саҳнаро ислоҳ мекунанд, дигарон онро иваз мекунанд. Сиёҳ, ҳадди аксари дисплейи шумо ва тартиби нурҳо ҳамеша нигоҳ дошта мешаванд."
+
+msgctxt "#66760"
+msgid "The automatic one"
+msgstr "Худкор"
+
+msgctxt "#66761"
+msgid "What the film says"
+msgstr "Он чизе, ки филм мегӯяд"
+
+msgctxt "#66762"
+msgid "At once"
+msgstr "Фавран"
+
+msgctxt "#66763"
+msgid "Not until the next scene"
+msgstr "На пеш аз саҳнаи баъдӣ"
+
+msgctxt "#66764"
+msgid "{0:.1f} s"
+msgstr "{0:.1f} s"
+
+msgctxt "#66765"
+msgid "{0:+d} %"
+msgstr "{0:+d} %"
+
+msgctxt "#66766"
+msgid "{0:+d}°"
+msgstr "{0:+d}°"
+
+msgctxt "#66767"
+msgid "Saturation"
+msgstr "Сершавӣ"
+
+msgctxt "#66768"
+msgid "How strong the colours of the film are, greys and whites aside: those never change. At the lowest the film is in black and white. No colour goes past what your display can show."
+msgstr "Рангҳои филм чӣ қадар қавиянд, ба истиснои хокистарӣ ва сафед: онҳо ҳеҷ гоҳ тағйир намеёбанд. Дар пасттарин ҳад филм сиёҳу сафед аст. Ҳеҷ ранг аз он чизе, ки дисплейи шумо нишон дода метавонад, берун намеравад."
+
+msgctxt "#66769"
+msgid "Hue"
+msgstr "Тобиши ранг"
+
+msgctxt "#66770"
+msgid "It turns all the colours at once: reds towards orange and greens towards blue, or the other way round. Greys and whites do not change."
+msgstr "Ҳамаи рангҳоро якбора давр мезанонад: сурхро сӯи норинҷӣ ва сабзро сӯи кабуд, ё баръакс. Хокистарӣ ва сафед тағйир намеёбанд."
+
+msgctxt "#66771"
+msgid "Saturation of the reds"
+msgstr "Сершавии сурх"
+
+msgctxt "#66772"
+msgid "Saturation of the yellows"
+msgstr "Сершавии зард"
+
+msgctxt "#66773"
+msgid "Saturation of the greens"
+msgstr "Сершавии сабз"
+
+msgctxt "#66774"
+msgid "Saturation of the cyans"
+msgstr "Сершавии фирӯзаӣ"
+
+msgctxt "#66775"
+msgid "Saturation of the blues"
+msgstr "Сершавии кабуд"
+
+msgctxt "#66776"
+msgid "Saturation of the magentas"
+msgstr "Сершавии арғувонӣ"
+
+msgctxt "#66777"
+msgid "Only of that colour, with the ones beside it joined smoothly. Greys and whites do not change."
+msgstr "Танҳо ҳамон ранг, бо рангҳои ҳамсоя ҳамвор пайвастшуда. Хокистарӣ ва сафед тағйир намеёбанд."
+
+msgctxt "#66778"
+msgid "Hue of the reds"
+msgstr "Тобиши сурх"
+
+msgctxt "#66779"
+msgid "Hue of the yellows"
+msgstr "Тобиши зард"
+
+msgctxt "#66780"
+msgid "Hue of the greens"
+msgstr "Тобиши сабз"
+
+msgctxt "#66781"
+msgid "Hue of the cyans"
+msgstr "Тобиши фирӯзаӣ"
+
+msgctxt "#66782"
+msgid "Hue of the blues"
+msgstr "Тобиши кабуд"
+
+msgctxt "#66783"
+msgid "Hue of the magentas"
+msgstr "Тобиши арғувонӣ"
+
+msgctxt "#66784"
+msgid "It takes that colour towards the ones beside it, and leaves the rest as they are."
+msgstr "Он ранг онро сӯи рангҳои ҳамсоя мекашад ва боқиро чунон ки ҳаст, мегузорад."
+
+msgctxt "#66785"
+msgid "Black"
+msgstr "Сиёҳ"
+
+msgctxt "#66786"
+msgid "White"
+msgstr "Сафед"
+
+msgctxt "#66787"
+msgid "Gamma"
+msgstr "Гамма"
+
+msgctxt "#66788"
+msgid "Red, in the light"
+msgstr "Сурх, дар нур"
+
+msgctxt "#66789"
+msgid "Green, in the light"
+msgstr "Сабз, дар нур"
+
+msgctxt "#66790"
+msgid "Blue, in the light"
+msgstr "Кабуд, дар нур"
+
+msgctxt "#66791"
+msgid "Red, in the dark"
+msgstr "Сурх, дар торикӣ"
+
+msgctxt "#66792"
+msgid "Green, in the dark"
+msgstr "Сабз, дар торикӣ"
+
+msgctxt "#66793"
+msgid "Blue, in the dark"
+msgstr "Кабуд, дар торикӣ"
+
+msgctxt "#66794"
+msgid "Temperature of the white"
+msgstr "Ҳарорати сафед"
+
+msgctxt "#66795"
+msgid "Tint of the white"
+msgstr "Тобиши сафед"
+
+msgctxt "#66796"
+msgid "It lifts or lowers what is almost black, for a display that hides the shadows or shows its black grey."
+msgstr "Он чизеро, ки қариб сиёҳ аст, баланд ё паст мекунад, барои дисплее, ки сояҳоро пинҳон мекунад ё сиёҳашро хокистарӣ нишон медиҳад."
+
+msgctxt "#66797"
+msgid "How much of the maximum light is taken away. There is no more than the maximum of your display to give."
+msgstr "Чӣ қадар аз нури ҳадди аксар гирифта мешавад. Бештар аз ҳадди аксари дисплейи шумо додани чизе нест."
+
+msgctxt "#66798"
+msgid "Higher: darker midtones, as on a display with a higher gamma. Black and white do not move."
+msgstr "Баландтар: оҳангҳои миёнаи торикртар, чун дар дисплейи гаммаи баландтар. Сиёҳ ва сафед ҳаракат намекунанд."
+
+msgctxt "#66799"
+msgid "How much of this colour there is in the bright part of the picture. More of one is less of the other two: nothing goes past the maximum."
+msgstr "Дар қисми равшани тасвир аз ин ранг чӣ қадар ҳаст. Бештар аз яке камтар аз ду дигар аст: ҳеҷ чиз аз ҳадди аксар намегузарад."
+
+msgctxt "#66800"
+msgid "How much of this colour there is next to black. It fades towards white, where it does nothing."
+msgstr "Дар назди сиёҳ аз ин ранг чӣ қадар ҳаст. Он сӯи сафед кам мешавад, ки дар он ҷо ҳеҷ кор намекунад."
+
+msgctxt "#66801"
+msgid "Lower: a warmer white. Higher: a bluer one. The white of films is 6500 K."
+msgstr "Пасттар: сафеди гармтар. Баландтар: кабудтар. Сафеди филмҳо 6500 K аст."
+
+msgctxt "#66802"
+msgid "The white, greener or more magenta."
+msgstr "Сафед, сабзтар ё арғувонитар."
+
+msgctxt "#66803"
+msgid "Back to normal"
+msgstr "Бозгашт ба ҳолати муқаррарӣ"
+
+msgctxt "#66804"
+msgid "Everything in this window goes back to its centre."
+msgstr "Ҳама чиз дар ин тиреза ба марказ бармегардад."
+
+msgctxt "#66805"
+msgid "Compare: the left half without it"
+msgstr "Муқоиса: нимаи чап бе он"
+
+msgctxt "#66806"
+msgid "For 15 seconds, the left half of the film goes without the adjustments of your display. This window steps aside meanwhile: OK brings it back."
+msgstr "Дар 15 сония нимаи чапи филм бе танзимоти дисплейи шумо меравад. Ин тиреза дар ин муддат канор меистад: OK онро бармегардонад."
+
+msgctxt "#66807"
+msgid "Red, x"
+msgstr "Сурх, x"
+
+msgctxt "#66808"
+msgid "Red, y"
+msgstr "Сурх, y"
+
+msgctxt "#66809"
+msgid "Green, x"
+msgstr "Сабз, x"
+
+msgctxt "#66810"
+msgid "Green, y"
+msgstr "Сабз, y"
+
+msgctxt "#66811"
+msgid "Blue, x"
+msgstr "Кабуд, x"
+
+msgctxt "#66812"
+msgid "Blue, y"
+msgstr "Кабуд, y"
+
+msgctxt "#66813"
+msgid "White, x"
+msgstr "Сафед, x"
+
+msgctxt "#66814"
+msgid "White, y"
+msgstr "Сафед, y"
+
+msgctxt "#66815"
+msgid "As a meter gives it. The white of films is 0.3127 and 0.3290."
+msgstr "Чунон ки асбоби ченкунӣ медиҳад. Сафеди филмҳо 0.3127 ва 0.3290 аст."
+
+msgctxt "#66816"
+msgid "They cannot be the colours of a display, and are not used"
+msgstr "Онҳо рангҳои дисплей буда наметавонанд ва истифода намешаванд"
+
+msgctxt "#66817"
+msgid "The film, by hand"
+msgstr "Филм, дастӣ"
+
+msgctxt "#66818"
+msgid "Your display, by hand"
+msgstr "Дисплейи шумо, дастӣ"
+
+msgctxt "#66819"
+msgid "The picture profile of this film sets it: it is changed in the profile."
+msgstr "Профили тасвири ин филм онро таъин мекунад: он дар профил тағйир дода мешавад."
+
+msgctxt "#66820"
+msgid "Nothing is set"
+msgstr "Ҳеҷ чиз таъин нашудааст"
+
+msgctxt "#66821"
+msgid "In use"
+msgstr "Дар истифода"
+
+msgctxt "#66822"
+msgid "The TV makes this picture"
+msgstr "Ин тасвирро ТВ месозад"
+
+msgctxt "#66823"
+msgid "This video is drawn without shaders (DRM PRIME)"
+msgstr "Ин видео бе шейдерҳо кашида мешавад (DRM PRIME)"
+
+msgctxt "#66824"
+msgid "This picture is not mapped to the display"
+msgstr "Ин тасвир ба дисплей мутобиқ карда намешавад"
+
+msgctxt "#66825"
+msgid "The scenes of this film are not being measured"
+msgstr "Саҳнаҳои ин филм чен карда намешаванд"
+
+msgctxt "#66826"
+msgid "This film says it scene by scene"
+msgstr "Ин филм инро саҳна ба саҳна мегӯяд"
+
+msgctxt "#66827"
+msgid "It cannot be used"
+msgstr "Истифода намешавад"
+
+msgctxt "#66828"
+msgid "It is being read"
+msgstr "Он хонда мешавад"
+
+msgctxt "#66829"
+msgid "It could not be drawn, so the picture goes without it"
+msgstr "Онро кашидан имконпазир нашуд, барои ҳамин тасвир бе он меравад"
+
+msgctxt "#66830"
+msgid "No video is playing"
+msgstr "Ҳеҷ видео пахш намешавад"
+
+msgctxt "#66831"
+msgid "The shape of your screen"
+msgstr "Шакли экрани шумо"
+
+msgctxt "#66832"
+msgid "Screen shape"
+msgstr "Шакли экран"
+
+msgctxt "#66833"
+msgid "For a projector screen wider than 16:9, or a screen whose edges are hidden. The film is fitted whole in it, as large as it can be and without the black bars it carries, and the menus, the subtitles and the photographs go inside too. It is kept for each display. Native Dolby Vision goes in too where nothing of the film is lost by it. A film that only goes in made smaller stays where it is, unless you turn on \"Make native Dolby Vision smaller\" (Expert level)."
+msgstr "Барои экрани проектори васеътар аз 16:9, ё экране, ки канорҳояш пӯшидаанд. Филм пурра, то ҳадди имкон калон ва бе навори сиёҳе, ки дорад, дар он ҷойгир карда мешавад, ва менюҳо, зерунвонҳо ва аксҳо низ дар дохил мераванд. Он барои ҳар дисплей нигоҳ дошта мешавад. Dolby Vision-и аслӣ низ дар ҷое даромада метавонад, ки бо он аз филм чизе гум намешавад. Филме, ки танҳо хурд карда дар дохил меравад, дар ҷои худ мемонад, магар шумо «Хурд кардани Dolby Vision-и аслӣ»-ро (сатҳи «Кордон») фаъол кунед."
+
+msgctxt "#66834"
+msgid "The whole picture"
+msgstr "Тамоми тасвир"
+
+msgctxt "#66836"
+msgid "Its place"
+msgstr "Ҷои он"
+
+msgctxt "#66837"
+msgid "In the middle"
+msgstr "Дар миёна"
+
+msgctxt "#66838"
+msgid "At the top"
+msgstr "Дар боло"
+
+msgctxt "#66839"
+msgid "curve by hand"
+msgstr "каҷи дастӣ"
+
+msgctxt "#66840"
+msgid "colour by hand"
+msgstr "ранги дастӣ"
+
+msgctxt "#66841"
+msgid "scenes slowed by hand"
+msgstr "саҳнаҳо дастӣ суст карда шуданд"
+
+msgctxt "#66842"
+msgid "film light typed"
+msgstr "нури филм навишта шуд"
+
+msgctxt "#66843"
+msgid "By hand"
+msgstr "Дастӣ"
+
+msgctxt "#66844"
+msgid "fine adjustment"
+msgstr "танзими дақиқ"
+
+msgctxt "#66845"
+msgid "greys"
+msgstr "хокистариҳо"
+
+msgctxt "#66846"
+msgid "colours"
+msgstr "рангҳо"
+
+msgctxt "#66847"
+msgid "by hand"
+msgstr "дастӣ"
+
+msgctxt "#66848"
+msgid "not applied: SDR sent as HDR"
+msgstr "татбиқ нашуд: SDR ҳамчун HDR фиристода мешавад"
+
+msgctxt "#66849"
+msgid "Off for this video, so that it plays smoothly"
+msgstr "Барои ин видео хомӯш аст, то ҳамвор пахш шавад"
+
+msgctxt "#66850"
+msgid "At the bottom"
+msgstr "Дар поён"
+
+msgctxt "#66851"
+msgid "Where your screen is within the picture that the projector sends, when that picture is taller than the screen."
+msgstr "Ҷои экрани шумо дар тасвире, ки проектор мефиристад, вақте ки он тасвир аз экран баландтар аст."
+
+msgctxt "#66852"
+msgid "Hidden at the top"
+msgstr "Пӯшида дар боло"
+
+msgctxt "#66853"
+msgid "Hidden at the bottom"
+msgstr "Пӯшида дар поён"
+
+msgctxt "#66854"
+msgid "Hidden at the left"
+msgstr "Пӯшида дар чап"
+
+msgctxt "#66855"
+msgid "Hidden at the right"
+msgstr "Пӯшида дар рост"
+
+msgctxt "#66856"
+msgid "How much of the picture is not seen at this edge of your screen. Nothing is drawn there: the film becomes a little smaller and stays whole."
+msgstr "Чӣ қадар аз тасвир дар ин канори экрани шумо дида намешавад. Дар он ҷо чизе кашида намешавад: филм каме хурдтар мешавад ва пурра мемонад."
+
+msgctxt "#66858"
+msgid "Another shape"
+msgstr "Шакли дигар"
+
+msgctxt "#66859"
+msgid "The width of your screen divided by its height, such as 2.37. From 1 to 4."
+msgstr "Паҳнои экрани шумо тақсим бар баландии он, масалан 2.37. Аз 1 то 4."
+
+msgctxt "#66860"
+msgid "Type a number from 1 to 4, such as 2.37"
+msgstr "Рақами аз 1 то 4 нависед, масалан 2.37"
+
+msgctxt "#66861"
+msgid "Adjust it over the picture"
+msgstr "Танзим кардан дар болои тасвир"
+
+msgctxt "#66862"
+msgid "The same values in a small window. With a film behind it, you see it move as you change them."
+msgstr "Ҳамон қимматҳо дар тирезаи хурд. Бо филм дар пушти он, ҳангоми тағйир додан ҳаракати онро мебинед."
+
+msgctxt "#66863"
+msgid "Native Dolby Vision: this film only goes in made smaller, so it stays where it is. The menus and subtitles go inside"
+msgstr "Dolby Vision-и аслӣ: ин филм танҳо хурд карда дар дохил меравад, барои ҳамин дар ҷои худ мемонад. Менюҳо ва зерунвонҳо дар дохил мераванд"
+
+msgctxt "#66864"
+msgid "Not used: native Dolby Vision would have to be made smaller"
+msgstr "Истифода нашуд: Dolby Vision-и аслиро хурд кардан лозим мешуд"
+
+msgctxt "#66865"
+msgid "No black bars seen yet"
+msgstr "Ҳанӯз навори сиёҳ дида нашудааст"
+
+msgctxt "#66866"
+msgid "The film is being watched to learn its black. Nothing changes yet"
+msgstr "Филм тамошо мешавад, то сиёҳи он омӯхта шавад. Ҳанӯз чизе тағйир намеёбад"
+
+msgctxt "#66867"
+msgid "This film has a true black: there is nothing to take out"
+msgstr "Ин филм сиёҳи ҳақиқӣ дорад: чизе барои гирифтан нест"
+
+msgctxt "#66868"
+msgid "Leave it as it is"
+msgstr "Чунон гузоред, ки ҳаст"
+
+msgctxt "#66869"
+msgid "Learn its black and lower it"
+msgstr "Омӯхтани сиёҳи он ва паст кардани он"
+
+msgctxt "#66870"
+msgid "A film whose black is grey"
+msgstr "Филме, ки сиёҳаш хокистарӣ аст"
+
+msgctxt "#66871"
+msgid "For a film made with its black too light, where no scene is ever truly dark. Its black is learned over several minutes and many scenes, never from one scene, so a scene in fog stays as it is. It then changes at a cut, and it goes back at once if a darker picture appears. It works on the HDR10 films whose scenes are measured and on the Dolby Vision films that go out as HDR10 or SDR."
+msgstr "Барои филме, ки бо сиёҳи аз ҳад равшан сохта шудааст, ки дар он ҳеҷ саҳна ҳеҷ гоҳ воқеан торик нест. Сиёҳи он дар давоми чанд дақиқа ва саҳнаҳои бисёр омӯхта мешавад, ҳеҷ гоҳ аз як саҳна, барои ҳамин саҳна дар туман чунон ки ҳаст, мемонад. Он пас дар гузариш тағйир меёбад, ва агар тасвири торикртар пайдо шавад, фавран бармегардад. Он дар филмҳои HDR10, ки саҳнаҳояшон чен мешаванд, ва дар филмҳои Dolby Vision, ки ҳамчун HDR10 ё SDR мебароянд, кор мекунад."
+
+msgctxt "#66872"
+msgid "HDR10 scenes: leave out burnt-in subtitles"
+msgstr "Саҳнаҳои HDR10: зерунвонҳои дохили тасвирро ба ҳисоб нагирифтан"
+
+msgctxt "#66873"
+msgid "When a subtitle that is part of the picture is the brightest thing in a scene, the scene is mapped by the film and not by the letters, so the picture does not change when a line comes and goes. The black bars do not count for the light of the scene either. It changes nothing else."
+msgstr "Вақте зерунвоне, ки қисми тасвир аст, равшантарин чизи саҳна бошад, саҳна аз рӯи филм мутобиқ мешавад, на аз рӯи ҳарфҳо, барои ҳамин ҳангоми омадану рафтани сатр тасвир тағйир намеёбад. Наворҳои сиёҳ низ барои нури саҳна ҳисоб намешаванд. Он дигар ҳеҷ чизро тағйир намедиҳад."
+
+msgctxt "#66874"
+msgid "film black lowered"
+msgstr "сиёҳи филм паст карда шуд"
+
+msgctxt "#66875"
+msgid "burnt-in subtitles counted"
+msgstr "зерунвонҳои дохили тасвир ҳисоб шуданд"
+
+msgctxt "#66876"
+msgid "Make native Dolby Vision smaller"
+msgstr "Хурд кардани Dolby Vision-и аслӣ"
+
+msgctxt "#66877"
+msgid "For a film in native Dolby Vision that does not fit in your screen at its own size, such as one of 16:9 on a screen of 2.35:1. On, it is made smaller to go in whole, still in Dolby Vision. Some of its finest detail is lost, as it is when it goes out in HDR10. Off, it stays where it is, with every detail, and part of it falls outside your screen. A film that fits without losing anything goes in by itself."
+msgstr "Барои филме бо Dolby Vision-и аслӣ, ки дар андозаи худ дар экрани шумо намеғунҷад, масалан филми 16:9 дар экрани 2.35:1. Фаъол: хурд карда мешавад, то пурра даромада, ҳамоно дар Dolby Vision бошад. Қисми тафсилоти майдатаринаш гум мешавад, чун вақте ки дар HDR10 мебарояд. Хомӯш: дар ҷои худ мемонад, бо ҳар тафсилот, ва қисме аз он берун аз экрани шумо меафтад. Филме, ки бе гум кардани чизе меғунҷад, худаш дар дохил меравад."
+
+msgctxt "#66878"
+msgid "Native Dolby Vision, made smaller to go in whole: some of its finest detail is lost"
+msgstr "Dolby Vision-и аслӣ, барои пурра даромадан хурд карда шуд: қисми тафсилоти майдатаринаш гум мешавад"
+
+msgctxt "#66879"
+msgid "Native Dolby Vision, back in its place: made smaller, it did not play smoothly"
+msgstr "Dolby Vision-и аслӣ, боз дар ҷои худ: хурд карда шуда ҳамвор пахш намешуд"
+
+msgctxt "#66880"
+msgid "On: native Dolby Vision, moved into your screen at its own size"
+msgstr "Фаъол: Dolby Vision-и аслӣ, дар андозаи худ ба экрани шумо кӯчонида шуд"
+
+msgctxt "#66900"
+msgid "Each picture mode of the projector keeps its own light, gamma and colours: with another one, those change too."
+msgstr "Ҳар ҳолати тасвири проектор нур, гамма ва рангҳои худро нигоҳ медорад: бо ҳолати дигар инҳо низ тағйир меёбанд."
+
+msgctxt "#66901"
+msgid "How strong its light is. With more, its fan is louder and its lamp or laser wears out sooner."
+msgstr "Нури он чӣ қадар қавӣ аст. Бо бештар, вентиляторааш баландтар садо медиҳад ва чароғ ё лазераш зудтар фарсуда мешавад."
+
+msgctxt "#66902"
+msgid "The same light, in small steps."
+msgstr "Ҳамон нур, бо қадамҳои хурд."
+
+msgctxt "#66903"
+msgid "It lowers its light by itself in dark scenes, for a deeper black, and raises it again in bright ones."
+msgstr "Дар саҳнаҳои торик нурашро худаш паст мекунад, барои сиёҳи амиқтар, ва дар саҳнаҳои равшан боз баланд мекунад."
+
+msgctxt "#66904"
+msgid "It closes its aperture by itself in dark scenes, for a deeper black."
+msgstr "Дар саҳнаҳои торик диафрагмаашро худаш мепӯшонад, барои сиёҳи амиқтар."
+
+msgctxt "#66905"
+msgid "The projector's own control for a deeper black."
+msgstr "Идоракунии худи проектор барои сиёҳи амиқтар."
+
+msgctxt "#66906"
+msgid "The projector's own control of the contrast of dark scenes."
+msgstr "Идоракунии контрасти саҳнаҳои торик аз худи проектор."
+
+msgctxt "#66907"
+msgid "How the light goes from black to white. For SDR films in a dark room, 2.4 is the usual one."
+msgstr "Нур аз сиёҳ то сафед чӣ гуна меравад. Барои филмҳои SDR дар утоқи торик маъмулан 2.4 аст."
+
+msgctxt "#66908"
+msgid "The curve that a gamma of your own begins from."
+msgstr "Каҷе, ки гаммаи худи шумо аз он оғоз мешавад."
+
+msgctxt "#66909"
+msgid "The tint of white: a lower number is warmer. Films are made for 6500 K."
+msgstr "Тобиши сафед: рақами хурдтар гармтар аст. Филмҳо барои 6500 K сохта мешаванд."
+
+msgctxt "#66910"
+msgid "The colours that the projector expects in the signal. With one that is not that of the film, they look dull or too strong."
+msgstr "Рангҳое, ки проектор дар сигнал интизор аст. Бо ранге, ки аз филм нест, онҳо хира ё аз ҳад қавӣ менамоянд."
+
+msgctxt "#66911"
+msgid "How bright HDR looks as a whole."
+msgstr "HDR дар маҷмӯъ чӣ қадар равшан менамояд."
+
+msgctxt "#66912"
+msgid "Whether it fits HDR to its light once for the whole film, scene by scene or frame by frame."
+msgstr "Оё он HDR-ро ба нури худ як бор барои тамоми филм, саҳна ба саҳна ё кадр ба кадр мутобиқ мекунад."
+
+msgctxt "#66913"
+msgid "What kind of video the projector takes the signal for. On Automatic, the signal says it."
+msgstr "Проектор сигналро барои кадом навъи видео мегирад. Дар Худкор сигнал инро мегӯяд."
+
+msgctxt "#66914"
+msgid "It sets the brightness of HDR by itself, from what the film says of its own light."
+msgstr "Дурахшонии HDR-ро худаш, аз он чизе, ки филм дар бораи нури худ мегӯяд, таъин мекунад."
+
+msgctxt "#66915"
+msgid "It fits HDR to your screen, whose size and gain are written in the projector's own menu."
+msgstr "HDR-ро ба экрани шумо мутобиқ мекунад, ки андоза ва қувваи он дар менюи худи проектор навишта мешаванд."
+
+msgctxt "#66916"
+msgid "How bright HDR looks with the Theater Optimizer."
+msgstr "HDR бо Theater Optimizer чӣ қадар равшан менамояд."
+
+msgctxt "#66917"
+msgid "It shows more pixels than its panels have, by moving each one very fast."
+msgstr "Бо хеле тез ҳаракат додани ҳар пиксел, пикселҳои бештар аз панелҳояш нишон медиҳад."
+
+msgctxt "#66918"
+msgid "How it treats fine detail and edges."
+msgstr "Бо тафсилоти майда ва канорҳо чӣ гуна муносибат мекунад."
+
+msgctxt "#66919"
+msgid "It makes up frames between those of the film, for a smoother movement. Off, the film stays as it was shot."
+msgstr "Байни кадрҳои филм кадрҳо месозад, барои ҳаракати ҳамвортар. Хомӯш: филм чунон ки гирифта шудааст, мемонад."
+
+msgctxt "#66920"
+msgid "Less delay between what you press and what you see, for games. A film does not need it."
+msgstr "Таъхири камтар байни он чӣ пахш мекунед ва он чӣ мебинед, барои бозиҳо. Филм ба он эҳтиёҷ надорад."
+
+msgctxt "#66921"
+msgid "The range from black to white that the projector expects. Automatic suits nearly every signal."
+msgstr "Диапазони сиёҳ то сафед, ки проектор интизор аст. Худкор қариб ба ҳар сигнал мувофиқ аст."
+
+msgctxt "#66922"
+msgid "It hides the edges of the picture."
+msgstr "Канорҳои тасвирро пинҳон мекунад."
+
+msgctxt "#66923"
+msgid "It stretches the picture for an anamorphic lens in front of the projector. Without one, leave it off."
+msgstr "Тасвирро барои линзаи анаморфӣ, ки дар пеши проектор аст, мекашад. Бе он хомӯш гузоред."
+
+msgctxt "#66924"
+msgid "The lock of the lens that the projector itself has."
+msgstr "Қулфи линза, ки худи проектор дорад."
+
+msgctxt "#66925"
+msgid "It shows the projector's own pattern to focus by, instead of the film."
+msgstr "Ба ҷои филм тасвири озмоишии худи проекторро барои фокус нишон медиҳад."
+
+msgctxt "#66926"
+msgid "The places of the lens that you saved in the projector. It takes some seconds to get to one."
+msgstr "Ҷойҳои линза, ки дар проектор захира кардед. Расидан ба яке чанд сония мегирад."
+
+msgctxt "#66927"
+msgid "The signal that reaches the projector, as the projector itself says: a way to know whether something in between changes what Hades sends."
+msgstr "Сигнале, ки ба проектор мерасад, чунон ки худи проектор мегӯяд: роҳи донистани он ки чизе дар байн он чиро, ки Hades мефиристад, тағйир медиҳад ё не."
+
+msgctxt "#66928"
+msgid "How long its lamp or laser has been lit, as the projector counts it."
+msgstr "Чароғ ё лазери он чӣ қадар фурӯзон будааст, чунон ки проектор мешуморад."
+
+msgctxt "#66929"
+msgid "Once off, it cools down for a while before it can be turned on again."
+msgstr "Пас аз хомӯш шудан, пеш аз он ки боз фаъол кардан мумкин шавад, муддате хунук мешавад."
+
+msgctxt "#66930"
+msgid "What few people change: it is there from the beginning where your settings are at the level Advanced or Expert."
+msgstr "Он чизе, ки кам одамон тағйир медиҳанд: аз аввал дар ҳамон ҷост, ки сатҳи танзимоти шумо Иловагӣ ё «Кордон» бошад."
+
+msgctxt "#66931"
+msgid "A curve that is not saved yet"
+msgstr "Каҷе, ки ҳанӯз захира нашудааст"
+
+msgctxt "#66932"
+msgid "Curve {}"
+msgstr "Каҷи {}"
+
+msgctxt "#66933"
+msgid "Recent searches"
+msgstr "Ҷустуҷӯҳои охирин"
+
+msgctxt "#66934"
+msgid "Clear recent searches"
+msgstr "Тоза кардани ҷустуҷӯҳои охирин"
+
+msgctxt "#66935"
+msgid "Searches in"
+msgstr "Ҷустуҷӯ дар"
+
+msgctxt "#66950"
+msgid "Raise the clock of the graphics card when a video falls behind"
+msgstr "Ҳангоми қафо мондани видео басомади корти графикиро баланд кардан"
+
+msgctxt "#66951"
+msgid "Only for AMD graphics. Some of them, above all those that are part of the processor, stay at a low clock while a demanding video plays, and pictures are lost. When Hades measures that, it raises the clock for that video, checks that it helps, and undoes it if it does not. The clock goes back to what it was when the video ends or is paused. The pictures are the same; the PC uses more power meanwhile. Nothing changes for a video that plays well."
+msgstr "Танҳо барои графикаи AMD. Баъзеашон, махсусан онҳое, ки қисми протсессоранд, ҳангоми пахши видеои серталаб дар басомади паст мемонанд ва кадрҳо гум мешаванд. Вақте ки Hades инро чен мекунад, басомадро барои ҳамон видео баланд мекунад, месанҷад, ки кӯмак мекунад ё не, ва агар не, бозпас мегардонад. Басомад ҳангоми анҷоми видео ё таваққуф ба ҳолати пештара бармегардад. Кадрҳо ҳамонанд; компютер дар ин муддат қувваи бештар сарф мекунад. Барои видеое, ки хуб пахш мешавад, ҳеҷ чиз тағйир намеёбад."
+
+msgctxt "#66952"
+msgid "The graphics card does not draw all the pictures of this 3D video in time. Both views are shown."
+msgstr "Корти графикӣ ҳамаи кадрҳои ин видеои 3D-ро сари вақт намекашад. Ҳарду намуд нишон дода мешаванд."
+
+msgctxt "#66953"
+msgid "Copying the pictures of the two views of this 3D video takes longer than there is time for. Both views are shown."
+msgstr "Нусхабардории кадрҳои ду намуди ин видеои 3D аз вақти мавҷуда зиёдтар тӯл мекашад. Ҳарду намуд нишон дода мешаванд."
+
+msgctxt "#66954"
+msgid "This 3D video is shown with fewer pictures a second, at even distances: the graphics card does not draw them all in time."
+msgstr "Ин видеои 3D бо кадрҳои камтар дар як сония, бо фосилаҳои баробар нишон дода мешавад: корти графикӣ ҳамаашро сари вақт намекашад."
+
+msgctxt "#66955"
+msgid "The video is shown in a 48 Hz mode that the display does not announce. Keep it only if the whole picture is steady and its colours are right, in the video and in this window: some displays show nothing, and others a picture broken into lines or with wrong colours. Without an answer, Kodi goes back to its own choice in {0} seconds. The answer is kept for this display."
+msgstr "Видео дар ҳолати 48 Hz-е нишон дода мешавад, ки дисплей онро эълон намекунад. Онро танҳо агар тамоми тасвир устувор ва рангҳояш дуруст бошанд, ҳам дар видео ва ҳам дар ин тиреза, нигоҳ доред: баъзе дисплейҳо ҳеҷ чиз нишон намедиҳанд, дигарон тасвири хат-хатшуда ё бо рангҳои нодуруст. Бе ҷавоб Kodi пас аз {0} сония ба интихоби худ бармегардад. Ҷавоб барои ин дисплей нигоҳ дошта мешавад."
+
+msgctxt "#66956"
+msgid "Kodi is back in its own choice. The next video of 48 fps tries another form of 48 Hz on this display."
+msgstr "Kodi ба интихоби худ баргашт. Видеои 48 fps-и баъдӣ дар ин дисплей шакли дигари 48 Hz-ро месанҷад."
+
+msgctxt "#66957"
+msgid "Off (the default): a video of 47.952 or 48 fps plays in the mode that Kodi chooses among those that the display announces. On: where the display announces no 48 Hz mode at that size, such a video gets one made of a mode of the display's own, for that video only. Two forms are tried, one after the other: the display's 60 Hz mode at four fifths of its speed, which needs the least of the cable and the display, only where the display's own description allows it; and, with the next such video, its 24 Hz mode at twice its speed. The first time on a display, at a size and for SDR or HDR, Kodi asks whether the picture is right, and goes back to its own choice by itself after 15 seconds without an answer; the answer is kept for that display. Turning the setting off forgets every answer: turned on again, it asks again. A 3D video gets it only where the display is switched to 3D with its remote: with Switch the display to 3D (HDMI) at Automatic, keep 2160p or Off, unless the display takes that 3D by itself. Not where Kodi's choice already shows each picture the same number of times, nor with a refresh rate override of advancedsettings.xml, nor where Video at its own rate with VRR plays the video; with a whitelist, only where it has the 60 or 24 Hz mode of that size. Native Dolby Vision is not sent at 48 Hz (as in any 48 Hz mode). Risk: in a mode that it does not announce, the display may show no picture, or a wrong one: wait 15 seconds, or press Back."
+msgstr "Хомӯш (пешфарз): видеои 47.952 ё 48 fps дар ҳолате пахш мешавад, ки Kodi аз байни ҳолатҳои эълонкардаи дисплей интихоб мекунад. Фаъол: агар дисплей дар он андоза ҳолати 48 Hz эълон накунад, ба чунин видео ҳолате дода мешавад, ки аз ҳолати худи дисплей сохта шудааст, танҳо барои ҳамон видео. Ду шакл, яке паси дигар, санҷида мешаванд: ҳолати 60 Hz-и дисплей бо чор панҷуми суръаташ, ки аз кабел ва дисплей камтарин талаб мекунад, танҳо агар тавсифи худи дисплей иҷозат диҳад; ва бо видеои баъдии ҳамин навъ, ҳолати 24 Hz-и он бо ду баробари суръаташ. Бори аввал дар дисплей, дар андоза ва барои SDR ё HDR, Kodi мепурсад, ки тасвир дуруст аст ё не, ва бе ҷавоб пас аз 15 сония худаш ба интихоби худ бармегардад; ҷавоб барои ҳамон дисплей нигоҳ дошта мешавад. Хомӯш кардани танзим ҳама ҷавобҳоро фаромӯш мекунад: ҳангоми аз нав фаъол кардан боз мепурсад. Видеои 3D онро танҳо дар ҷое мегирад, ки дисплей бо пулти худ ба 3D гузаронида мешавад: бо «Дисплейро ба 3D гузарондан (HDMI)» дар «Худкор, 2160p-ро нигоҳ доштан» ё «Хомӯш», магар дисплей он 3D-ро худаш қабул кунад. Дар ҷое не, ки интихоби Kodi аллакай ҳар кадрро ҳамон миқдор маротиба нишон медиҳад, ё бо ивази басомади навсозӣ дар advancedsettings.xml, ё вақте ки «Видео бо басомади худ бо VRR» видеоро пахш мекунад; бо феҳристи сафед танҳо агар он ҳолати 60 ё 24 Hz-и он андозаро дошта бошад. Dolby Vision-и аслӣ дар 48 Hz фиристода намешавад (чун дар ҳар ҳолати 48 Hz). Хатар: дар ҳолати эълоннашуда дисплей метавонад ҳеҷ тасвир ё тасвири нодуруст нишон диҳад: 15 сония интизор шавед ё «Бозгашт»-ро пахш кунед."
+
+msgctxt "#66958"
+msgid "Swap the eyes (until Kodi is closed)"
+msgstr "Иваз кардани чашмҳо (то пӯшидани Kodi)"
+
+msgctxt "#66959"
+msgid "For glasses that show each eye the picture of the other one. Some active glasses (DLP-Link) do it at random each time they are turned on: depth looks wrong, and what is near seems far, in every film and in the menus too. Everything goes to the other eye: the film, the subtitles and the menus. It lasts until Kodi is closed and is not kept with the film. Also with Ctrl+Shift+E on a keyboard or the blue key of a remote held down, while the video is on the screen, and as the action StereoSwapEyes for any other key."
+msgstr "Барои айнакҳое, ки ба ҳар чашм тасвири чашми дигарро нишон медиҳанд. Баъзе айнакҳои фаъол (DLP-Link) инро тасодуфан ҳар дафъа ҳангоми фаъол кардан мекунанд: чуқурӣ нодуруст менамояд, ва чизи наздик дур менамояд, дар ҳар филм ва дар менюҳо низ. Ҳама чиз ба чашми дигар меравад: филм, зерунвонҳо ва менюҳо. Он то пӯшидани Kodi давом мекунад ва бо филм нигоҳ дошта намешавад. Инчунин бо Ctrl+Shift+E дар клавиатура ё нигоҳ доштани тугмаи кабуди пулт, ҳангоми дар экран будани видео, ва ҳамчун амали StereoSwapEyes барои ҳар тугмаи дигар."
+
+msgctxt "#66960"
+msgid "For a film whose own two pictures are the wrong way round: depth looks wrong in this film, and right in the menus and in others. Only the film changes, and it is kept with it. Where every film and the menus look wrong, the glasses are the cause: use \"Swap the eyes\"."
+msgstr "Барои филме, ки ду тасвири худаш баръаксанд: чуқурӣ дар ин филм нодуруст ва дар менюҳо ва дар дигарон дуруст менамояд. Танҳо филм тағйир меёбад, ва он бо филм нигоҳ дошта мешавад. Агар ҳар филм ва менюҳо нодуруст намоянд, сабаб айнакҳост: «Иваз кардани чашмҳо»-ро истифода баред."
+
+msgctxt "#66961"
+msgid "Eyes swapped, until Kodi is closed"
+msgstr "Чашмҳо то пӯшидани Kodi иваз шуданд"
+
+msgctxt "#66962"
+msgid "Eyes no longer swapped"
+msgstr "Чашмҳо дигар иваз нестанд"
+
+msgctxt "#66963"
+msgid "Nothing is shown in 3D now: the eyes stay as they are"
+msgstr "Ҳоло чизе дар 3D нишон дода намешавад: чашмҳо чунон мемонанд, ки ҳастанд"
+
+msgctxt "#66964"
+msgid "Depth of the whole 3D picture"
+msgstr "Чуқурии тамоми тасвири 3D"
+
+msgctxt "#66965"
+msgid "Moves the whole picture of 3D videos nearer or farther: each step moves the pictures of the two eyes apart by a thousandth of the width, half to each eye. 0 (the default) leaves the film as it was made. Above 0 everything comes towards you; below 0 everything moves back, behind the screen, which helps where things leave the screen too much or the edges of the screen cut them. Subtitles and menus go with it. It changes where everything stands, not how much depth there is between things. Where nothing of the film would be left for one of the eyes, a thin black strip is shown at both sides, a hundredth of the width at most: nothing is made up and the picture is not enlarged. On a large screen use small steps: your eyes must never have to turn outwards. It is seen as it changes in the 3D menu and the video settings of the player, and applies to every 3D video until it is changed."
+msgstr "Тамоми тасвири видеоҳои 3D-ро наздиктар ё дуртар мекунад: ҳар қадам тасвирҳои ду чашмро ба андозаи як ҳазорум қисми паҳно аз ҳам дур мекунад, нисфаш ба ҳар тараф. 0 (пешфарз) филмро чунон ки сохта шудааст, мегузорад. Боло аз 0 ҳама чиз сӯи шумо меояд; поён аз 0 ҳама чиз қафо, паси экран меравад, ки дар ҷое кӯмак мекунад, ки чизҳо аз экран аз ҳад зиёд мебароянд ё канорҳои экран онҳоро мебуранд. Зерунвонҳо ва менюҳо бо он мераванд. Он ҷои истодани ҳама чизро тағйир медиҳад, на он ки байни чизҳо чӣ қадар чуқурӣ ҳаст. Агар барои яке аз чашмҳо аз филм чизе намонад, дар ҳарду паҳлӯ навори сиёҳи борик нишон дода мешавад, ҳадди аксар як садуми паҳно: чизе сохта намешавад ва тасвир калон намешавад. Дар экрани калон қадамҳои хурд истифода баред: чашмҳои шумо ҳеҷ гоҳ набояд ба берун гарданд. Он ҳангоми тағйир дар менюи 3D ва танзимоти видеои плеер дида мешавад ва то тағйир дода нашавад, ба ҳар видеои 3D татбиқ мешавад."
+
+msgctxt "#66966"
+msgid "Nothing is shown in 3D now: there is no depth to change"
+msgstr "Ҳоло чизе дар 3D нишон дода намешавад: чуқурие барои тағйир додан нест"
+
+msgctxt "#66967"
+msgid "3D: a whole picture for each eye"
+msgstr "3D: тасвири пурра барои ҳар чашм"
+
+msgctxt "#66968"
+msgid "Which eye sees what, how much leaks from one eye to the other, fine lines, depth, black, white and greys. 1920x1080 for each eye, as on a 3D Blu-ray."
+msgstr "Кадом чашм чӣ мебинад, чӣ қадар аз як чашм ба дигараш мегузарад, хатҳои борик, чуқурӣ, сиёҳ, сафед ва хокистариҳо. 1920x1080 барои ҳар чашм, чун дар Blu-ray 3D."
+
+msgctxt "#66969"
+msgid "3D: side by side, half"
+msgstr "3D: паҳлӯ ба паҳлӯ, нисфӣ"
+
+msgctxt "#66970"
+msgid "The same test pictures as in the films with both eyes side by side in one picture: half the width for each eye."
+msgstr "Ҳамон тасвирҳои озмоишӣ, ки дар филмҳое, ки ҳарду чашм дар як тасвир паҳлӯ ба паҳлӯянд: нисфи паҳно барои ҳар чашм."
+
+msgctxt "#66971"
+msgid "3D: top and bottom, half"
+msgstr "3D: боло ва поён, нисфӣ"
+
+msgctxt "#66972"
+msgid "The same cards as in the films with one eye above the other in one picture: half the height for each eye."
+msgstr "Ҳамон кортҳо, ки дар филмҳое, ки як чашм болои дигарӣ дар як тасвир аст: нисфи баландӣ барои ҳар чашм."
+
+msgctxt "#66973"
+msgid "Which eye sees what"
+msgstr "Кадом чашм чӣ мебинад"
+
+msgctxt "#66974"
+msgid "Close your right eye: only an arrow to the left and an L must be left. Close the left one: only an arrow to the right and an R. If it is the other way round, the eyes are swapped: press Ctrl+Shift+E, or hold down the blue key of the remote."
+msgstr "Чашми ростро пӯшед: танҳо тир ба чап ва ҳарфи L бояд монанд. Чашми чапро пӯшед: танҳо тир ба рост ва ҳарфи R. Агар баръакс бошад, чашмҳо иваз шудаанд: Ctrl+Shift+E-ро пахш кунед, ё тугмаи кабуди пултро нигоҳ доред."
+
+msgctxt "#66975"
+msgid "What leaks from one eye to the other"
+msgstr "Он чӣ аз як чашм ба дигараш мегузарад"
+
+msgctxt "#66976"
+msgid "Close one eye, then the other: the left eye must see pure red, and the right eye pure green. What each one sees of the other colour is light that leaks."
+msgstr "Як чашмро, баъд дигарашро пӯшед: чашми чап бояд сурхи холис ва чашми рост сабзи холис бинад. Он чӣ ҳар яке аз ранги дигар мебинад, нуре аст, ки мегузарад."
+
+msgctxt "#66977"
+msgid "How much leaks"
+msgstr "Чӣ қадар мегузарад"
+
+msgctxt "#66978"
+msgid "Close your left eye and look at the top; then the right one, and look at the bottom. The big rectangle beside the numbers must be black. If it is grey, the patch that looks like it says how many per cent of the light leaks."
+msgstr "Чашми чапро пӯшед ва ба боло нигоҳ кунед; баъд рости онро, ва ба поён нигоҳ кунед. Росткунҷаи калон дар паҳлӯи рақамҳо бояд сиёҳ бошад. Агар хокистарӣ бошад, порчае, ки ба он монанд аст, мегӯяд, ки чанд фоизи нур мегузарад."
+
+msgctxt "#66979"
+msgid "Detail of each eye"
+msgstr "Тафсилоти ҳар чашм"
+
+msgctxt "#66980"
+msgid "Lines 1, 2 and 4 pixels thick: upright above, lying below. Where they look like the even grey on the right, that detail is lost: above, part of the width; below, part of the height."
+msgstr "Хатҳои ғафсиаш 1, 2 ва 4 пиксел: болои онҳо рост, поён хобида. Дар ҷое ки онҳо ба хокистарии ҳамвори рост монанданд, он тафсилот гум шудааст: дар боло қисми паҳно; дар поён қисми баландӣ."
+
+msgctxt "#66981"
+msgid "Depth"
+msgstr "Чуқурӣ"
+
+msgctxt "#66982"
+msgid "The boxes must come closer from 1 to 5: 1 is the farthest, 3 is on the screen and 5 is the nearest. If they move away instead, the eyes are swapped."
+msgstr "Қуттиҳо бояд аз 1 то 5 наздиктар шаванд: 1 дуртарин, 3 дар экран ва 5 наздиктарин аст. Агар баръакс дур шаванд, чашмҳо иваз шудаанд."
+
+msgctxt "#66983"
+msgid "Black in 3D"
+msgstr "Сиёҳ дар 3D"
+
+msgctxt "#66984"
+msgid "With the glasses on, the bars in the middle and on the right must just show; the one on the left must not."
+msgstr "Бо айнак наворҳои миёна ва рост бояд базӯр пайдо шаванд; навори чап бояд пайдо нашавад."
+
+msgctxt "#66985"
+msgid "White in 3D"
+msgstr "Сафед дар 3D"
+
+msgctxt "#66986"
+msgid "The six bars on the left, up to white, must be told apart from one another. If they are all alike, the picture has been made brighter than it can show."
+msgstr "Шаш навори чап, то сафед, бояд аз ҳамдигар фарқ карда шаванд. Агар ҳамаашон якхела бошанд, тасвир аз он чизе, ки нишон дода метавонад, равшантар карда шудааст."
+
+msgctxt "#66987"
+msgid "Greys in 3D"
+msgstr "Хокистариҳо дар 3D"
+
+msgctxt "#66988"
+msgid "The ramp must be even and without colour, and each step below it must be told from the next one."
+msgstr "Зинаи тадриҷӣ бояд ҳамвор ва бе ранг бошад, ва ҳар зинаи поёни он аз баъдӣ фарқ карда шавад."
+
+msgctxt "#66989"
+msgid "Shown in"
+msgstr "Нишон дода мешавад дар"
+
+msgctxt "#66990"
+msgid "Brighter in 3D"
+msgstr "Равшантар дар 3D"
+
+msgctxt "#66991"
+msgid "3D glasses take away more than half of the light. This raises the midtones of what is shown in 3D, for both eyes alike. Black and the brightest white stay where they are, and nothing changes in 2D. It has no effect on Dolby Vision or HDR that your display adapts by itself."
+msgstr "Айнакҳои 3D зиёда аз нисфи нурро мегиранд. Ин оҳангҳои миёнаи он чиро, ки дар 3D нишон дода мешавад, барои ҳарду чашм якхела баланд мекунад. Сиёҳ ва сафеди равшантарин дар ҷои худ мемонанд, ва дар 2D ҳеҷ чиз тағйир намеёбад. Ба Dolby Vision ё HDR-е, ки дисплейи шумо худаш мутобиқ мекунад, таъсир намерасонад."
+
+msgctxt "#66992"
+msgid "This display takes 3D only up to {0}: it goes out there, and the display switches to 3D by itself. Each eye has {1}.[CR]At {2} each eye would have {3}. {4}"
+msgstr "Ин дисплей 3D-ро танҳо то {0} қабул мекунад: он дар он ҷо мебарояд, ва дисплей худаш ба 3D мегузарад. Ҳар чашм {1} дорад.[CR]Дар {2} ҳар чашм {3} медошт. {4}"
+
+msgctxt "#66993"
+msgid "You then switch the display to 3D yourself, with its remote control, at the start and at the end of each film."
+msgstr "Шумо пас дисплейро худатон бо пулти он, дар оғоз ва анҷоми ҳар филм, ба 3D мегузаронед."
+
+msgctxt "#66994"
+msgid "Hades then switches the projector to 3D over the network, and back at the end of the film."
+msgstr "Hades пас проекторро тавассути шабака ба 3D мегузаронад, ва дар анҷоми филм бармегардонад."
+
+msgctxt "#66995"
+msgid "Keep {0}"
+msgstr "{0}-ро нигоҳ доштан"
+
+msgctxt "#66996"
+msgid "Stay at {0}"
+msgstr "Дар {0} мондан"
+
+msgctxt "#66997"
+msgid "Switch the projector to 3D"
+msgstr "Проекторро ба 3D гузарондан"
+
+msgctxt "#66998"
+msgid "Some 3D goes out without telling the projector, which then shows the two halves side by side: 3D at 2160p on a projector that takes 3D only up to 1080p, or at a 48 Hz it does not announce. With this on, Hades sets the projector's own 3D setting as such a film starts, and puts back what it had when it ends. Only on the JVC models that have this command; on the others nothing is sent."
+msgstr "Баъзе 3D бе огоҳ кардани проектор мебарояд, ки он пас ду нисфро паҳлӯ ба паҳлӯ нишон медиҳад: 3D дар 2160p дар проекторе, ки 3D-ро танҳо то 1080p қабул мекунад, ё дар 48 Hz-е, ки эълон намекунад. Бо фаъол будани ин, Hades ҳангоми оғози чунин филм танзими 3D-и худи проекторро таъин мекунад, ва пас аз анҷоми он он чиро, ки буд, бармегардонад. Танҳо дар моделҳои JVC, ки ин фармонро доранд; ба дигарон чизе фиристода намешавад."
+
+msgctxt "#67000"
+msgid "Safe picture"
+msgstr "Тасвири бехатар"
+
+msgctxt "#67001"
+msgid "A phone asked for the simplest picture there is, 1080p at 60 Hz without HDR. What you had before is kept. What do you want to do with it?"
+msgstr "Телефоне содатарин тасвири имконпазирро пурсид, 1080p дар 60 Hz бе HDR. Он чӣ пештар доштед, нигоҳ дошта шудааст. Бо он чӣ кардан мехоҳед?"
+
+msgctxt "#67002"
+msgid "Back to mine"
+msgstr "Бозгашт ба аз они худам"
+
+msgctxt "#67003"
+msgid "Keep this one"
+msgstr "Инро нигоҳ доштан"
+
+msgctxt "#67004"
+msgid "Decide later"
+msgstr "Баъдтар қарор додан"
+
+msgctxt "#67005"
+msgid "Key for one phone"
+msgstr "Калид барои як телефон"
+
+msgctxt "#67006"
+msgid "This phone came in with the key that was in the boot partition: {0:s}. It can see why the TV shows nothing, take the report and ask for the safe picture, and nothing else. It ends by itself within a day. Do you want to keep it until then?"
+msgstr "Ин телефон бо калиде, ки дар қисмати боркунӣ буд, дохил шуд: {0:s}. Он метавонад бинад, ки чаро ТВ ҳеҷ чиз нишон намедиҳад, гузоришро гирад ва тасвири бехатарро хоҳад, ва дигар ҳеҷ чиз. Он худаш дар давоми як рӯз ба охир мерасад. Мехоҳед то он вақт нигоҳ доред?"
+
+msgctxt "#67007"
+msgid "Keep it"
+msgstr "Нигоҳ доштан"
+
+msgctxt "#67008"
+msgid "Take it away"
+msgstr "Гирифтани он"
+
+msgctxt "#67009"
+msgid "It was in the boot partition. No phone has come in with it yet."
+msgstr "Он дар қисмати боркунӣ буд. Ҳанӯз ягон телефон бо он дохил нашудааст."
+
+msgctxt "#67010"
+msgid "Only for a TV that shows nothing"
+msgstr "Танҳо барои ТВ-е, ки ҳеҷ чиз нишон намедиҳад"
+
+msgctxt "#67011"
+msgid "Remove this key? Nobody gets in with it any more, and nothing else changes."
+msgstr "Ин калид тоза карда шавад? Дигар ҳеҷ кас бо он дохил намешавад, ва дигар ҳеҷ чиз тағйир намеёбад."
+
+msgctxt "#67040"
+msgid "Calibrate with a colour meter"
+msgstr "Калибровка бо асбоби ченкунии ранг"
+
+msgctxt "#67041"
+msgid "A colour meter is a small USB device that looks at the screen and reads its light. With one plugged in, Hades shows some colours, reads what the display really gives and corrects the rest, step by step and in plain words. Nothing changes until you keep the result, and one button puts back what there was. Without a meter it says which ones work."
+msgstr "Асбоби ченкунии ранг дастгоҳи хурди USB аст, ки ба экран нигоҳ мекунад ва нури онро мехонад. Бо пайваст будани яке, Hades чанд рангро нишон медиҳад, он чиро, ки дисплей воқеан медиҳад, мехонад ва боқиро ислоҳ мекунад, қадам ба қадам ва бо суханони содда. То натиҷаро нигоҳ надоред, ҳеҷ чиз тағйир намеёбад, ва як тугма он чиро, ки буд, бармегардонад. Бе асбоби ченкунӣ мегӯяд, ки кадомашон кор мекунанд."
+
+msgctxt "#67042"
+msgid "The meter reads what this display really shows, and Hades corrects the rest. Nothing changes until you keep the result, and one button puts back what there was."
+msgstr "Асбоби ченкунӣ он чиро, ки ин дисплей воқеан нишон медиҳад, мехонад, ва Hades боқиро ислоҳ мекунад. То натиҷаро нигоҳ надоред, ҳеҷ чиз тағйир намеёбад, ва як тугма он чиро, ки буд, бармегардонад."
+
+msgctxt "#67043"
+msgid "Meter: {0:s}"
+msgstr "Асбоби ченкунӣ: {0:s}"
+
+msgctxt "#67044"
+msgid "No colour meter is plugged in: a small USB device that reads the light of a screen. These work: {0:s}. Plug one in and this goes on."
+msgstr "Ҳеҷ асбоби ченкунии ранг пайваст нест: дастгоҳи хурди USB, ки нури экранро мехонад. Инҳо кор мекунанд: {0:s}. Яктоашро пайваст кунед ва ин идома меёбад."
+
+msgctxt "#67045"
+msgid "It corrects SDR, and the HDR and Dolby Vision that Hades adapts to this display. Native Dolby Vision stays as it is: there the TV makes the picture."
+msgstr "Он SDR ва HDR-у Dolby Vision-еро, ки Hades ба ин дисплей мутобиқ мекунад, ислоҳ мекунад. Dolby Vision-и аслӣ чунон ки ҳаст, мемонад: дар он ҷо тасвирро ТВ месозад."
+
+msgctxt "#67046"
+msgid "Put back what there was ({0:s})"
+msgstr "Баргардонидани он чӣ буд ({0:s})"
+
+msgctxt "#67047"
+msgid "Something is playing, and it has to stop while the display is measured. You can go on with it afterwards. Stop it?"
+msgstr "Чизе пахш мешавад, ва то чен шудани дисплей бояд қатъ шавад. Пас аз он идома дода метавонед. Қатъ карда шавад?"
+
+msgctxt "#67048"
+msgid "This meter needs some codes"
+msgstr "Ба ин асбоби ченкунӣ баъзе рамзҳо лозиманд"
+
+msgctxt "#67049"
+msgid "They come with ArgyllCMS, a free program. Download them now from Debian, which publishes it? It is a download of 7 MB, only this once, and only the codes are kept."
+msgstr "Онҳо бо ArgyllCMS, барномаи ройгон, меоянд. Ҳозир аз Debian, ки онро интишор мекунад, боргирӣ карда шавад? Ин боргирии 7 MB аст, танҳо як бор, ва танҳо рамзҳо нигоҳ дошта мешаванд."
+
+msgctxt "#67050"
+msgid "Without the internet, that same file can be given to Hades from its page in a browser."
+msgstr "Бе интернет ҳамон файлро аз саҳифаи Hades дар браузер ба он додан мумкин аст."
+
+msgctxt "#67051"
+msgid "Downloading the codes…"
+msgstr "Боргирии рамзҳо…"
+
+msgctxt "#67052"
+msgid "One moment…"
+msgstr "Як лаҳза…"
+
+msgctxt "#67053"
+msgid "Cover the meter"
+msgstr "Асбоби ченкуниро пӯшед"
+
+msgctxt "#67054"
+msgid "This meter reads its own dark first. Put its cap on, or lay it face down on a table, and go on."
+msgstr "Ин асбоби ченкунӣ аввал торикии худро мехонад. Сарпӯши онро гузоред, ё рӯяшро поён карда дар миз гузоред, ва идома диҳед."
+
+msgctxt "#67055"
+msgid "Put the meter on the square"
+msgstr "Асбоби ченкуниро ба квадрат гузоред"
+
+msgctxt "#67056"
+msgid "Hang it over the top of the screen, with its lens flat against the grey square, and leave it still. With a projector, stand it facing the square. Turn the lights down."
+msgstr "Онро аз болои экран овезон кунед, бо линзаи он ба квадрати хокистарӣ часпида, ва беҳаракат гузоред. Бо проектор онро рӯ ба рӯи квадрат гузоред. Чароғҳоро хира кунед."
+
+msgctxt "#67057"
+msgid "It reads {0:s} cd/m²"
+msgstr "Он {0:s} cd/m² мехонад"
+
+msgctxt "#67058"
+msgid "Its readings agree: you can go on."
+msgstr "Хондашавандаҳои он мувофиқат мекунанд: идома дода метавонед."
+
+msgctxt "#67059"
+msgid "Waiting for its readings to agree…"
+msgstr "Интизори мувофиқат кардани хондашавандаҳои он…"
+
+msgctxt "#67060"
+msgid "Check the meter"
+msgstr "Санҷидани асбоби ченкунӣ"
+
+msgctxt "#67061"
+msgid "Measuring. There are only colours on the screen now; any button makes a pause."
+msgstr "Чен карда мешавад. Ҳоло дар экран танҳо рангҳо ҳастанд; ҳар тугма таваққуф медиҳад."
+
+msgctxt "#67062"
+msgid "The meter reads this display well"
+msgstr "Асбоби ченкунӣ ин дисплейро хуб мехонад"
+
+msgctxt "#67063"
+msgid "Its readings repeat to within {0:s} %."
+msgstr "Хондашавандаҳои он бо дақиқии {0:s} % такрор мешаванд."
+
+msgctxt "#67064"
+msgid "The room is dark enough."
+msgstr "Утоқ кофӣ торик аст."
+
+msgctxt "#67065"
+msgid "Some light of the room, or of the display itself, is in its black ({0:s} cd/m²). With less light in the room the dark tones come out better."
+msgstr "Каме нури утоқ, ё худи дисплей, дар сиёҳи он аст ({0:s} cd/m²). Бо нури камтар дар утоқ оҳангҳои торик беҳтар мебароянд."
+
+msgctxt "#67066"
+msgid "What kind of display is it?"
+msgstr "Дисплей кадом навъ аст?"
+
+msgctxt "#67067"
+msgid "Each kind makes its light in its own way, and the meter reads better when it knows. It is on the box, or on the page of the shop."
+msgstr "Ҳар навъ нури худро бо тарзи худ месозад, ва асбоби ченкунӣ ҳангоми донистани он беҳтар мехонад. Он дар қуттӣ ё дар саҳифаи мағоза навишта шудааст."
+
+msgctxt "#67068"
+msgid "LED or LCD TV (the usual kind, neither QLED nor OLED)"
+msgstr "ТВ-и LED ё LCD (навъи муқаррарӣ, на QLED ва на OLED)"
+
+msgctxt "#67069"
+msgid "Wide-colour LED or LCD (its box says wide colour, or DCI-P3)"
+msgstr "LED ё LCD-и ранги васеъ (дар қуттиаш ранги васеъ, ё DCI-P3 навишта шудааст)"
+
+msgctxt "#67070"
+msgid "QLED or quantum dots (QNED, ULED, NanoCell)"
+msgstr "QLED ё нуқтаҳои квантӣ (QNED, ULED, NanoCell)"
+
+msgctxt "#67071"
+msgid "Wide-colour monitor (its box says GB-LED)"
+msgstr "Монитори ранги васеъ (дар қуттиаш GB-LED навишта шудааст)"
+
+msgctxt "#67072"
+msgid "Older LCD with a lamp (CCFL)"
+msgstr "LCD-и кӯҳна бо чароғ (CCFL)"
+
+msgctxt "#67073"
+msgid "Mini-LED (Neo QLED, QD-Mini LED)"
+msgstr "Mini-LED (Neo QLED, QD-Mini LED)"
+
+msgctxt "#67074"
+msgid "OLED (LG, Sony, Panasonic, Philips)"
+msgstr "OLED (LG, Sony, Panasonic, Philips)"
+
+msgctxt "#67075"
+msgid "QD-OLED (Samsung, Sony, and many monitors)"
+msgstr "QD-OLED (Samsung, Sony ва бисёр мониторҳо)"
+
+msgctxt "#67076"
+msgid "Laser of three colours (projector or TV: RGB, Triple Laser)"
+msgstr "Лазери серанга (проектор ё ТВ: RGB, Triple Laser)"
+
+msgctxt "#67077"
+msgid "Laser and phosphor projector (the usual laser, a blue one)"
+msgstr "Проектори лазер ва фосфор (лазери муқаррарӣ, кабуд)"
+
+msgctxt "#67078"
+msgid "Projector with a lamp or LEDs"
+msgstr "Проектор бо чароғ ё LED"
+
+msgctxt "#67079"
+msgid "I do not know"
+msgstr "Намедонам"
+
+msgctxt "#67080"
+msgid "It goes on just the same. The colours may come out a little less exact."
+msgstr "Он ҳамоно идома меёбад. Рангҳо шояд каме камдақиқтар бароянд."
+
+msgctxt "#67081"
+msgid "Your own file"
+msgstr "Файли худи шумо"
+
+msgctxt "#67082"
+msgid "What shall we measure?"
+msgstr "Чиро чен кунем?"
+
+msgctxt "#67083"
+msgid "Most of TV, and films in HD."
+msgstr "Аксари ТВ ва филмҳои HD."
+
+msgctxt "#67084"
+msgid "HDR10, HLG and Dolby Vision, where Hades adapts them to this display."
+msgstr "HDR10, HLG ва Dolby Vision, дар ҷое ки Hades онҳоро ба ин дисплей мутобиқ мекунад."
+
+msgctxt "#67085"
+msgid "With your settings SDR goes out inside HDR, so it is corrected with HDR."
+msgstr "Бо танзимоти шумо SDR дар дохили HDR мебарояд, барои ҳамин бо HDR ислоҳ мешавад."
+
+msgctxt "#67086"
+msgid "Now this display does not say that it takes HDR. On many TVs it is turned on in the settings of its HDMI input."
+msgstr "Ҳоло ин дисплей намегӯяд, ки HDR-ро қабул мекунад. Дар бисёр ТВ-ҳо он дар танзимоти вуруди HDMI фаъол карда мешавад."
+
+msgctxt "#67087"
+msgid "With this graphics card the picture goes out in a way that cannot be corrected."
+msgstr "Бо ин корти графикӣ тасвир бо тарзе мебарояд, ки ислоҳ карданаш мумкин нест."
+
+msgctxt "#67088"
+msgid "The TV's own picture mode"
+msgstr "Ҳолати тасвири худи ТВ"
+
+msgctxt "#67089"
+msgid "Choose in the TV the picture mode that you watch films with, usually Cinema or Filmmaker, and turn off what changes the brightness by itself. The correction is made for that mode: if you change it, measure again."
+msgstr "Дар ТВ ҳолати тасвиреро интихоб кунед, ки бо он филм тамошо мекунед, маъмулан Cinema ё Filmmaker, ва он чиро, ки дурахшониро худаш тағйир медиҳад, хомӯш кунед. Ислоҳ барои ҳамон ҳолат сохта мешавад: агар онро тағйир диҳед, аз нав чен кунед."
+
+msgctxt "#67090"
+msgid "How much?"
+msgstr "Чӣ қадар?"
+
+msgctxt "#67091"
+msgid "About {0:s} min."
+msgstr "Тақрибан {0:s} дақ."
+
+msgctxt "#67092"
+msgid "Only measure"
+msgstr "Танҳо чен кардан"
+
+msgctxt "#67093"
+msgid "Writes down the real brightness, black and colours of your display. It corrects nothing."
+msgstr "Дурахшонии воқеӣ, сиёҳ ва рангҳои дисплейи шуморо менависад. Чизеро ислоҳ намекунад."
+
+msgctxt "#67094"
+msgid "Measure and correct the greys"
+msgstr "Чен кардан ва ислоҳи хокистариҳо"
+
+msgctxt "#67095"
+msgid "Whites and greys lose their tint, and shadows and lights go where they should."
+msgstr "Сафед ва хокистариҳо тобиши худро гум мекунанд, ва сояҳо ва нурҳо ба ҷое мераванд, ки бояд."
+
+msgctxt "#67096"
+msgid "All of it"
+msgstr "Ҳамааш"
+
+msgctxt "#67097"
+msgid "The greys, and the colours too."
+msgstr "Хокистариҳо, ва рангҳо низ."
+
+msgctxt "#67098"
+msgid "Colours that are measured"
+msgstr "Рангҳое, ки чен мешаванд"
+
+msgctxt "#67099"
+msgid "Size of the square"
+msgstr "Андозаи квадрат"
+
+msgctxt "#67100"
+msgid "Dolby Vision for 3D films shown in 2D"
+msgstr "Dolby Vision барои филмҳои 3D, ки дар 2D нишон дода мешаванд"
+
+msgctxt "#67101"
+msgid "Some 3D films are made in Dolby Vision, those for the Vision Pro for example. When one of them plays in 2D, LibreELEC Hades sends it as HDR10, rebuilt with its Dolby Vision, or as HLG where the film is made over HLG. With this on, it goes out as Dolby Vision, as any other film does. When you turn this on, a test pattern plays for a few seconds and you are asked whether you see it well. If the screen stays dark, do nothing: everything goes back by itself and this stays off. Your Yes is kept for this display only. In 3D nothing changes. It has not been tried on a real display yet."
+msgstr "Баъзе филмҳои 3D дар Dolby Vision сохта шудаанд, масалан онҳое, ки барои Vision Pro ҳастанд. Вақте ки яке аз онҳо дар 2D пахш мешавад, LibreELEC Hades онро ҳамчун HDR10 мефиристад, ки бо Dolby Vision-и он аз нав сохта шудааст, ё ҳамчун HLG, агар филм дар асоси HLG сохта шуда бошад. Бо фаъол будани ин, он ҳамчун Dolby Vision мебарояд, чун ҳар филми дигар. Вақте ки инро фаъол мекунед, тасвири озмоишӣ чанд сония пахш мешавад ва аз шумо мепурсанд, ки онро хуб мебинед. Агар экран торик монад, ҳеҷ кор накунед: ҳама чиз худ бармегардад ва ин хомӯш мемонад. «Ҳа»-и шумо танҳо барои ин дисплей нигоҳ дошта мешавад. Дар 3D ҳеҷ чиз тағйир намеёбад. Он ҳанӯз дар дисплейи воқеӣ санҷида нашудааст."
+
+msgctxt "#67102"
+msgid "A test pattern will play for a few seconds in Dolby Vision, coded as these films are.[CR][CR]If you see it with its colours right, choose Yes when asked. If the screen stays dark or the colours look wrong, do nothing: everything goes back by itself."
+msgstr "Тасвири озмоишӣ чанд сония дар Dolby Vision пахш мешавад, бо рамзгузорие, ки ин филмҳо доранд.[CR][CR]Агар онро бо рангҳои дуруст бинед, ҳангоми пурсиш «Ҳа»-ро интихоб кунед. Агар экран торик монад ё рангҳо нодуруст бошанд, ҳеҷ кор накунед: ҳама чиз худ бармегардад."
+
+msgctxt "#67103"
+msgid "Do you see the test pattern, with its colours right? If your TV shows the kind of signal, it should say Dolby Vision.[CR]Yes sends 3D films shown in 2D as Dolby Vision to this display. Without an answer, everything goes back in 15 seconds."
+msgstr "Тасвири озмоиширо бо рангҳои дуруст мебинед? Агар ТВ-и шумо навъи сигналро нишон диҳад, бояд Dolby Vision гӯяд.[CR]«Ҳа» филмҳои 3D-ро, ки дар 2D нишон дода мешаванд, ҳамчун Dolby Vision ба ин дисплей мефиристад. Бе ҷавоб ҳама чиз пас аз 15 сония бармегардад."
+
+msgctxt "#67104"
+msgid "3D films shown in 2D go out as Dolby Vision to this display"
+msgstr "Филмҳои 3D, ки дар 2D нишон дода мешаванд, ба ин дисплей ҳамчун Dolby Vision мебароянд"
+
+msgctxt "#67105"
+msgid "This input of the TV is not offering Dolby Vision now, or native Dolby Vision output is off. On many TVs it comes back when the input leaves its game mode. Then turn this on again. Until then these films go out as before."
+msgstr "Ин вуруди ТВ ҳоло Dolby Vision пешниҳод намекунад, ё баромади аслии Dolby Vision хомӯш аст. Дар бисёр ТВ-ҳо он вақте бармегардад, ки вуруд аз ҳолати бозӣ мебарояд. Баъд инро боз фаъол кунед. То он вақт ин филмҳо чун пештар мебароянд."
+
+msgctxt "#67106"
+msgid "The data that this Dolby Vision video makes its colours with is missing from this part of the file. The colours are approximate until it comes back."
+msgstr "Маълумоте, ки ин видеои Dolby Vision бо он рангҳои худро месозад, дар ин қисми файл нест. Рангҳо тақрибианд, то он бармегардад."
+
+msgctxt "#67107"
+msgid "\"Dolby Vision for 3D films shown in 2D\" is off"
+msgstr "«Dolby Vision барои филмҳои 3D, ки дар 2D нишон дода мешаванд» хомӯш аст"
+
+msgctxt "#67108"
+msgid "this part of the file has no Dolby Vision data"
+msgstr "ин қисми файл маълумоти Dolby Vision надорад"
+
+msgctxt "#67150"
+msgid "Ready to measure"
+msgstr "Омода барои чен кардан"
+
+msgctxt "#67151"
+msgid "There will be only colours on the screen. Leave the meter where it is and the room dark. Any button makes a pause, and nothing changes until you keep the result."
+msgstr "Дар экран танҳо рангҳо мебошанд. Асбоби ченкуниро дар ҷояш ва утоқро торик гузоред. Ҳар тугма таваққуф медиҳад, ва то натиҷаро нигоҳ надоред, ҳеҷ чиз тағйир намеёбад."
+
+msgctxt "#67152"
+msgid "Pause"
+msgstr "Таваққуф"
+
+msgctxt "#67153"
+msgid "About {0:s} min left. Nothing has changed."
+msgstr "Тақрибан {0:s} дақ боқӣ мондааст. Ҳеҷ чиз тағйир наёфтааст."
+
+msgctxt "#67154"
+msgid "Nothing has changed."
+msgstr "Ҳеҷ чиз тағйир наёфтааст."
+
+msgctxt "#67155"
+msgid "Stop measuring"
+msgstr "Қатъи чен кардан"
+
+msgctxt "#67156"
+msgid "Plug the meter in again"
+msgstr "Асбоби ченкуниро боз пайваст кунед"
+
+msgctxt "#67157"
+msgid "It goes on where it was: nothing of what was read is lost."
+msgstr "Он аз ҳамон ҷое ки буд, идома меёбад: аз он чӣ хонда шуд, ҳеҷ чиз гум намешавад."
+
+msgctxt "#67158"
+msgid "This is another meter. Plug in the one that it began with."
+msgstr "Ин асбоби ченкунии дигар аст. Онеро пайваст кунед, ки бо он оғоз шуда буд."
+
+msgctxt "#67159"
+msgid "It is better with the correction"
+msgstr "Бо ислоҳ беҳтар аст"
+
+msgctxt "#67160"
+msgid "This display was right already"
+msgstr "Ин дисплей аллакай дуруст буд"
+
+msgctxt "#67161"
+msgid "No correction made it better, so there is none."
+msgstr "Ҳеҷ ислоҳ онро беҳтар накард, барои ҳамин ислоҳ нест."
+
+msgctxt "#67162"
+msgid "This is what your display gives"
+msgstr "Ин чизест, ки дисплейи шумо медиҳад"
+
+msgctxt "#67163"
+msgid "Colours: how far off they are"
+msgstr "Рангҳо: чӣ қадар дуранд"
+
+msgctxt "#67164"
+msgid "Greys: how far off they are"
+msgstr "Хокистариҳо: чӣ қадар дуранд"
+
+msgctxt "#67165"
+msgid "Around 1, the eye hardly sees the difference; the lower the better."
+msgstr "Тақрибан 1 бошад, чашм фарқро қариб намебинад; ҳар қадар пасттар, беҳтар."
+
+msgctxt "#67166"
+msgid "Its brightest white"
+msgstr "Сафеди равшантарини он"
+
+msgctxt "#67167"
+msgid "See it, half and half"
+msgstr "Дидани он, нисф ба нисф"
+
+msgctxt "#67168"
+msgid "Leave it as it was"
+msgstr "Чунон ки буд, гузоред"
+
+msgctxt "#67169"
+msgid "Save a report"
+msgstr "Захира кардани гузориш"
+
+msgctxt "#67170"
+msgid "Saved as {0:s}, with the other files of calibration."
+msgstr "Ҳамчун {0:s} бо дигар файлҳои калибровка захира шуд."
+
+msgctxt "#67171"
+msgid "Let Hades adapt HDR to this display"
+msgstr "Гузоред, Hades HDR-ро ба ин дисплей мутобиқ кунад"
+
+msgctxt "#67172"
+msgid "With what was measured. Turned off, the display does it in its own way."
+msgstr "Бо он чӣ чен шуд. Хомӯш: дисплей онро бо тарзи худ мекунад."
+
+msgctxt "#67173"
+msgid "Left: as it was. Right: corrected."
+msgstr "Чап: чунон ки буд. Рост: ислоҳшуда."
+
+msgctxt "#67174"
+msgid "Another colour"
+msgstr "Ранги дигар"
+
+msgctxt "#67175"
+msgid "Saved"
+msgstr "Захирашуда"
+
+msgctxt "#67176"
+msgid "This display is corrected from now on, with the picture mode that it has. What you had set by hand for it waits, and comes back if you undo this."
+msgstr "Аз ин пас ин дисплей бо ҳолати тасвире, ки дорад, ислоҳ мешавад. Он чӣ шумо дастӣ барои он таъин карда будед, интизор мешавад ва агар инро бекор кунед, бармегардад."
+
+msgctxt "#67177"
+msgid "What your display gives is written down in Your display, by hand."
+msgstr "Он чӣ дисплейи шумо медиҳад, дар «Дисплейи шумо, дастӣ» навишта шуд."
+
+msgctxt "#67178"
+msgid "As it was before"
+msgstr "Чунон ки пештар буд"
+
+msgctxt "#67179"
+msgid "The picture is the one that there was before the calibration."
+msgstr "Тасвир ҳамонест, ки пеш аз калибровка буд."
+
+msgctxt "#67180"
+msgid "It stopped here"
+msgstr "Дар ин ҷо қатъ шуд"
+
+msgctxt "#67181"
+msgid "The meter does not see the screen change. Check that its lens is against the square, with nothing in between."
+msgstr "Асбоби ченкунӣ тағйири экранро намебинад. Санҷед, ки линзааш ба квадрат часпидааст ва дар байн чизе нест."
+
+msgctxt "#67182"
+msgid "The readings of one same colour do not repeat. Leave the meter still, and turn off in the TV what changes the brightness by itself."
+msgstr "Хондашавандаҳои як ранг такрор намешаванд. Асбоби ченкуниро беҳаракат гузоред, ва дар ТВ он чиро, ки дурахшониро худаш тағйир медиҳад, хомӯш кунед."
+
+msgctxt "#67183"
+msgid "There is light where the screen is black. Turn the lights down, and put the meter flat against the screen."
+msgstr "Дар ҷое ки экран сиёҳ аст, нур ҳаст. Чароғҳоро хира кунед, ва асбоби ченкуниро ба экран ҳамвор часпонед."
+
+msgctxt "#67184"
+msgid "The light changed on the way: the meter moved, or the brightness of the display did. Put the meter back in its place and try again."
+msgstr "Нур дар роҳ тағйир ёфт: асбоби ченкунӣ ҷунбид ё дурахшонии дисплей тағйир ёфт. Асбоби ченкуниро ба ҷояш баргардонед ва дубора кӯшиш кунед."
+
+msgctxt "#67185"
+msgid "The display changes the picture by itself. Turn off in the TV its dynamic contrast and its colour enhancers, and try again."
+msgstr "Дисплей тасвирро худаш тағйир медиҳад. Дар ТВ контрасти динамикӣ ва пурқувваткунандаҳои рангро хомӯш кунед ва дубора кӯшиш кунед."
+
+msgctxt "#67186"
+msgid "The colours could not be shown on the screen. Try again; if it is the same, start the computer again."
+msgstr "Рангҳоро дар экран нишон додан имконпазир нашуд. Дубора кӯшиш кунед; агар ҳамон бошад, компютерро боз оғоз кунед."
+
+msgctxt "#67187"
+msgid "The meter does not answer. Unplug it, plug it in again and try once more, in another USB port if you can."
+msgstr "Асбоби ченкунӣ ҷавоб намедиҳад. Онро ҷудо кунед, боз пайваст кунед ва як бори дигар кӯшиш кунед, агар имкон дошта бошед, дар порти дигари USB."
+
+msgctxt "#67188"
+msgid "Hades does not know the code that this meter asks for. Any other of the meters that it knows will do, and nothing of your display has changed."
+msgstr "Hades рамзеро, ки ин асбоби ченкунӣ мепурсад, намедонад. Ҳар асбоби дигари ба он шинос мешавад, ва дар дисплейи шумо чизе тағйир наёфтааст."
+
+msgctxt "#67189"
+msgid "Some light still gets to the lens. Cover it whole and try again."
+msgstr "Ҳанӯз каме нур ба линза мерасад. Онро пурра пӯшед ва дубора кӯшиш кунед."
+
+msgctxt "#67190"
+msgid "The white cover of the meter is over its lens. Turn it aside and try again."
+msgstr "Сарпӯши сафеди асбоби ченкунӣ болои линзааш аст. Онро ба канор гардонед ва дубора кӯшиш кунед."
+
+msgctxt "#67191"
+msgid "There is more light than this meter can read. Lower the brightness of the display, or choose a smaller square in Advanced."
+msgstr "Нур аз он чӣ ин асбоб хонда метавонад, зиёдтар аст. Дурахшонии дисплейро паст кунед, ё дар «Иловагӣ» квадрати хурдтарро интихоб кунед."
+
+msgctxt "#67192"
+msgid "That file does not go with this meter. Choose another one, or the kind of your display."
+msgstr "Он файл бо ин асбоби ченкунӣ намеравад. Дигарашро интихоб кунед, ё навъи дисплейи худро."
+
+msgctxt "#67193"
+msgid "It could not be written. The picture is still the one that was there. Check that there is free space, and try again."
+msgstr "Онро навиштан имконпазир нашуд. Тасвир ҳамоно он аст, ки буд. Санҷед, ки ҷои холӣ ҳаст, ва дубора кӯшиш кунед."
+
+msgctxt "#67194"
+msgid "The file could not be downloaded. Check that there is internet and try again, or give it to Hades from its page in a browser."
+msgstr "Файлро боргирӣ кардан имконпазир нашуд. Санҷед, ки интернет ҳаст, ва дубора кӯшиш кунед, ё онро аз саҳифаи Hades дар браузер ба он диҳед."
+
+msgctxt "#67195"
+msgid "What came is not the file that it should be, so nothing of it was used. Try again later."
+msgstr "Он чӣ омад, файле нест, ки бояд бошад, барои ҳамин ҳеҷ чизи он истифода нашуд. Баъдтар дубора кӯшиш кунед."
+
+msgctxt "#67196"
+msgid "Calibrate your display with it in {0:s}"
+msgstr "Дисплейи худро бо он дар {0:s} калибровка кунед"
+
+msgctxt "#67197"
+msgid "Remove the codes of the meters"
+msgstr "Тоза кардани рамзҳои асбобҳои ченкунӣ"
+
+msgctxt "#67198"
+msgid "They are only on this computer, and can be downloaded again."
+msgstr "Онҳо танҳо дар ин компютеранд ва боз боргирӣ карда мешаванд."
+
+msgctxt "#67199"
+msgid "It takes longer than others, and its brightness is a little less exact."
+msgstr "Он аз дигарон дертар кор мекунад, ва дурахшонии он каме камдақиқтар аст."
+
+msgctxt "#67200"
+msgid "Light"
+msgstr "Нур"
+
+msgctxt "#67201"
+msgid "Waveform"
+msgstr "Мавҷнамо"
+
+msgctxt "#67202"
+msgid "Colours"
+msgstr "Рангҳо"
+
+msgctxt "#67203"
+msgid "Film"
+msgstr "Филм"
+
+msgctxt "#67204"
+msgid "All"
+msgstr "Ҳама"
+
+msgctxt "#67205"
+msgid "The light of this scene"
+msgstr "Нури ин саҳна"
+
+msgctxt "#67206"
+msgid "The light, by areas"
+msgstr "Нур, аз рӯи минтақаҳо"
+
+msgctxt "#67207"
+msgid "From left to right, as the picture. Higher is brighter."
+msgstr "Аз чап ба рост, чун тасвир. Баландтар равшантар аст."
+
+msgctxt "#67208"
+msgid "The colours of this scene"
+msgstr "Рангҳои ин саҳна"
+
+msgctxt "#67209"
+msgid "The light of the whole film"
+msgstr "Нури тамоми филм"
+
+msgctxt "#67210"
+msgid "In the film"
+msgstr "Дар филм"
+
+msgctxt "#67211"
+msgid "On your screen"
+msgstr "Дар экрани шумо"
+
+msgctxt "#67212"
+msgid "Brightest"
+msgstr "Равшантарин"
+
+msgctxt "#67213"
+msgid "Average"
+msgstr "Миёна"
+
+msgctxt "#67214"
+msgid "Your screen reaches here"
+msgstr "Экрани шумо то ин ҷо мерасад"
+
+msgctxt "#67215"
+msgid "At the limit: {0} % of the picture"
+msgstr "Дар ҳадд: {0} % тасвир"
+
+msgctxt "#67216"
+msgid "{0} % loses detail"
+msgstr "{0} % тафсилотро гум мекунад"
+
+msgctxt "#67217"
+msgid "Hades lowers what is above {0}. The rest goes out as in the film."
+msgstr "Hades он чиро, ки аз {0} боло аст, паст мекунад. Боқӣ чун дар филм мебарояд."
+
+msgctxt "#67218"
+msgid "It goes out as in the film."
+msgstr "Он чун дар филм мебарояд."
+
+msgctxt "#67219"
+msgid "Hades lowers all of the light."
+msgstr "Hades тамоми нурро паст мекунад."
+
+msgctxt "#67220"
+msgid "Hades raises all of the light."
+msgstr "Hades тамоми нурро баланд мекунад."
+
+msgctxt "#67221"
+msgid "Hades raises what is below {0}. The rest goes out as in the film."
+msgstr "Hades он чиро, ки аз {0} поён аст, баланд мекунад. Боқӣ чун дар филм мебарояд."
+
+msgctxt "#67222"
+msgid "Hades lowers what is below {0}. The rest goes out as in the film."
+msgstr "Hades он чиро, ки аз {0} поён аст, паст мекунад. Боқӣ чун дар филм мебарояд."
+
+msgctxt "#67223"
+msgid "Hades raises what is above {0}. The rest goes out as in the film."
+msgstr "Hades он чиро, ки аз {0} боло аст, баланд мекунад. Боқӣ чун дар филм мебарояд."
+
+msgctxt "#67224"
+msgid "Hades raises some of the light and lowers some."
+msgstr "Hades қисме аз нурро баланд ва қисмеро паст мекунад."
+
+msgctxt "#67225"
+msgid "Dolby Vision: your TV adapts the light. This is the film, as it is sent to it."
+msgstr "Dolby Vision: ТВ-и шумо нурро мутобиқ мекунад. Ин филм аст, чунон ки ба он фиристода мешавад."
+
+msgctxt "#67226"
+msgid "This is the light that goes out. That of the film cannot be measured in this video."
+msgstr "Ин нурест, ки мебарояд. Нури филмро дар ин видео чен кардан мумкин нест."
+
+msgctxt "#67227"
+msgid "The whole film, as far as you have seen it"
+msgstr "Тамоми филм, то ҷое ки онро дидаед"
+
+msgctxt "#67228"
+msgid "not seen yet"
+msgstr "ҳанӯз дида нашуд"
+
+msgctxt "#67229"
+msgid "Shadows {0} %  ·  Midtones {1} %  ·  Highlights {2} %"
+msgstr "Сояҳо {0} %  ·  Оҳангҳои миёна {1} %  ·  Равшаниҳо {2} %"
+
+msgctxt "#67230"
+msgid "Shadows below {0}, highlights above {1}"
+msgstr "Сояҳо поён аз {0}, равшаниҳо боло аз {1}"
+
+msgctxt "#67231"
+msgid "Each point is a colour of the picture. A screen can show those inside its triangle."
+msgstr "Ҳар нуқта ранги тасвир аст. Экран онҳоеро, ки дар дохили секунҷааш ҳастанд, нишон дода метавонад."
+
+msgctxt "#67232"
+msgid "Inside {0}: {1} %"
+msgstr "Дар дохили {0}: {1} %"
+
+msgctxt "#67233"
+msgid "Left, right: view  ·  Up, down: size  ·  OK: mark the limits  ·  Back: close"
+msgstr "Чап, рост: намуд  ·  Боло, поён: андоза  ·  OK: ҳадҳоро аломат задан  ·  Бозгашт: пӯшидан"
+
+msgctxt "#67234"
+msgid "without the profile: {0}"
+msgstr "бе профил: {0}"
+
+msgctxt "#67235"
+msgid "It goes out as in the film. Your TV adapts by itself what is above {0}."
+msgstr "Он чун дар филм мебарояд. ТВ-и шумо он чиро, ки аз {0} боло аст, худаш мутобиқ мекунад."
+
+msgctxt "#67236"
+msgid "95, 99 and 99.9 % of the picture below:"
+msgstr "95, 99 ва 99.9 % тасвир поёнтар аз:"
+
+msgctxt "#67237"
+msgid "Scene with L3 applied"
+msgstr "Саҳна бо L3-и татбиқшуда"
+
+msgctxt "#67238"
+msgid "Red"
+msgstr "Сурх"
+
+msgctxt "#67239"
+msgid "Green"
+msgstr "Сабз"
+
+msgctxt "#67240"
+msgid "Blue"
+msgstr "Кабуд"
+
+msgctxt "#67241"
+msgid "Analyser: corner when small"
+msgstr "Таҳлилгар: кунҷ ҳангоми хурд будан"
+
+msgctxt "#67242"
+msgid "Where the video analyser goes when it is small. The key \"down\" moves it to the next corner too."
+msgstr "Таҳлилгари видео ҳангоми хурд будан ба куҷо меравад. Тугмаи «поён» низ онро ба кунҷи баъдӣ мекӯчонад."
+
+msgctxt "#67243"
+msgid "Analyser: scale of the light"
+msgstr "Таҳлилгар: миқёси нур"
+
+msgctxt "#67244"
+msgid "How far the graphs of the video analyser go. As the scene: up to what the scene has, so that a dark one is seen large too; it grows at once and shrinks slowly. Always whole: up to 10,000 nits, to compare one scene with another. An SDR video always goes from 0 to 100 %."
+msgstr "Графикҳои таҳлилгари видео то куҷо мерасанд. Чун саҳна: то он чӣ саҳна дорад, то саҳнаи торик низ калон дида шавад; он фавран калон мешавад ва оҳиста хурд мешавад. Ҳамеша пурра: то 10,000 nits, барои муқоисаи як саҳна бо дигаре. Видеои SDR ҳамеша аз 0 то 100 % меравад."
+
+msgctxt "#67245"
+msgid "As the scene"
+msgstr "Чун саҳна"
+
+msgctxt "#67246"
+msgid "Always whole"
+msgstr "Ҳамеша пурра"
+
+msgctxt "#67247"
+msgid "100 % of your screen"
+msgstr "100 % экрани шумо"
+
+msgctxt "#67248"
+msgid "Sent to your TV"
+msgstr "Ба ТВ-и шумо фиристода шуд"
+
+msgctxt "#67249"
+msgid "Shows, over the video that plays, the light of the film and that of your screen: where each brightness goes, how it is spread over the picture, its colours and how the light of the whole film has been so far. Left and right change the view, up and down the size, OK marks where the picture is at a limit, and Back closes it. It is opened with Shift+V on a keyboard, with its button in the bar of the video in Estuary and LibreELEC Hades, or from the player information (key O), which offers it even with this off. It never changes the picture nor the Dolby Vision signal, and it stops by itself where it would cost frames. Closed, it does nothing."
+msgstr "Дар болои видеои пахшшаванда нури филм ва нури экрани шуморо нишон медиҳад: ҳар дурахшонӣ ба куҷо меравад, он дар тасвир чӣ гуна паҳн мешавад, рангҳояш ва нури тамоми филм то ҳол чӣ гуна буд. Чап ва рост намудро, боло ва поён андозаро тағйир медиҳанд, OK ҷоеро аломат мезанад, ки тасвир дар ҳадд аст, ва «Бозгашт» онро мепӯшад. Он бо Shift+V дар клавиатура, бо тугмааш дар навори видео дар Estuary ва LibreELEC Hades, ё аз маълумоти плеер (тугмаи O) кушода мешавад, ки онро ҳатто бо хомӯш будани ин пешниҳод мекунад. Он ҳеҷ гоҳ тасвир ва сигнали Dolby Vision-ро тағйир намедиҳад, ва дар ҷое ки кадрҳоро аз даст медод, худ қатъ мешавад. Ҳангоми пӯшида будан ҳеҷ кор намекунад."
+
+msgctxt "#67250"
+msgid "Hades lowers some of the light."
+msgstr "Hades қисме аз нурро паст мекунад."
+
+msgctxt "#67251"
+msgid "Hades raises some of the light."
+msgstr "Hades қисме аз нурро баланд мекунад."
+
+msgctxt "#67280"
+msgid "Measure your display with a colour meter, correct it with a 3D LUT or by hand, see test patterns, adjust films to your taste, and tell Hades the shape of your screen."
+msgstr "Дисплейи худро бо асбоби ченкунии ранг чен кунед, бо LUT-и 3D ё дастӣ ислоҳ кунед, тасвирҳои озмоиширо бинед, филмҳоро ба салиқаи худ танзим кунед ва шакли экрани худро ба Hades гӯед."
+
+msgctxt "#67281"
+msgid "What this meter corrects"
+msgstr "Он чӣ ин асбоби ченкунӣ ислоҳ мекунад"
+
+msgctxt "#67282"
+msgid "It sees whether all the greys have the same tint, and how bright each one is: that is what it corrects. Which white and which colours your display has, it cannot say: the white hardly changes, and the colours stay as they are."
+msgstr "Он мебинад, ки ҳамаи хокистариҳо тобиши якхела доранд ё не, ва ҳар яке чӣ қадар равшан аст: инро ислоҳ мекунад. Кадом сафед ва кадом рангҳоро дисплейи шумо дорад, он гуфта наметавонад: сафед қариб тағйир намеёбад, ва рангҳо чунон ки ҳастанд, мемонанд."
+
+msgctxt "#67283"
+msgid "With a correction file (.ccmx) made for this meter and a display like yours, it corrects all of it. You can give it to Hades from its page in a browser."
+msgstr "Бо файли ислоҳ (.ccmx), ки барои ин асбоби ченкунӣ ва дисплейи монанди аз они шумо сохта шудааст, он ҳамаашро ислоҳ мекунад. Онро аз саҳифаи Hades дар браузер ба он дода метавонед."
+
+msgctxt "#67284"
+msgid "It corrects greys and brightness, and takes longer than others."
+msgstr "Он хокистариҳо ва дурахшониро ислоҳ мекунад ва аз дигарон дертар кор мекунад."
+
+msgctxt "#67285"
+msgid "Writes down the brightness and the black of your display. It corrects nothing."
+msgstr "Дурахшонӣ ва сиёҳи дисплейи шуморо менависад. Чизеро ислоҳ намекунад."
+
+msgctxt "#67286"
+msgid "The greys take the tint of your display's white, and shadows and lights go where they should."
+msgstr "Хокистариҳо тобиши сафеди дисплейи шуморо мегиранд, ва сояҳо ва нурҳо ба ҷое мераванд, ки бояд."
+
+msgctxt "#67287"
+msgid "Against your display's own white. Its colours are not corrected."
+msgstr "Нисбат ба сафеди худи дисплейи шумо. Рангҳои он ислоҳ намешаванд."
+
+msgctxt "#67288"
+msgid "That file does not go with this meter. Choose another one, or go on without it."
+msgstr "Он файл бо ин асбоби ченкунӣ намеравад. Дигарашро интихоб кунед, ё бе он идома диҳед."
+
+msgctxt "#67289"
+msgid "You can go on: two minutes, first with a black screen."
+msgstr "Идома дода метавонед: ду дақиқа, аввал бо экрани сиёҳ."
+
+msgctxt "#67401"
+msgid "Light of this scene"
+msgstr "Нури ин саҳна"
+
+msgctxt "#67403"
+msgid "Dropped / skipped, in all"
+msgstr "Партофташуда / гузошташуда, ҳамагӣ"
+
+msgctxt "#67404"
+msgid "See every value (L1 to L255, RPU)"
+msgstr "Дидани ҳар қимат (L1 то L255, RPU)"
+
+msgctxt "#67407"
+msgid "Your sound"
+msgstr "Садои шумо"
+
+msgctxt "#67408"
+msgid ", as far as it has played"
+msgstr ", то ҷое ки пахш шуд"
+
+msgctxt "#67409"
+msgid "Pictures lost"
+msgstr "Кадрҳои гумшуда"
+
+msgctxt "#67410"
+msgid "Ceiling"
+msgstr "Шифт"
+
+msgctxt "#67411"
+msgid "equalizer"
+msgstr "эквалайзер"
+
+msgctxt "#67412"
+msgid "room correction"
+msgstr "ислоҳи утоқ"
+
+msgctxt "#67413"
+msgid "speakers set by hand"
+msgstr "баландгӯякҳо дастӣ"
+
+msgctxt "#67414"
+msgid "volume {0:s}"
+msgstr "баландии садо {0:s}"
+
+msgctxt "#67415"
+msgid "centre {0:s}"
+msgstr "марказӣ {0:s}"
+
+msgctxt "#67416"
+msgid "centre not at the track's level"
+msgstr "марказӣ на дар сатҳи роҳча"
+
+msgctxt "#67417"
+msgid "compression {0:s}"
+msgstr "фишурдасозӣ {0:s}"
+
+msgctxt "#67418"
+msgid "LFE added at {0:s}"
+msgstr "LFE бо {0:s} илова шуд"
+
+msgctxt "#67419"
+msgid "stereo on every speaker"
+msgstr "стерео дар ҳар баландгӯяк"
+
+msgctxt "#67420"
+msgid "dialogue at 0 dB"
+msgstr "муколама дар 0 dB"
+
+msgctxt "#67421"
+msgid "sound {0:s} s later"
+msgstr "садо {0:s} s дертар"
+
+msgctxt "#67422"
+msgid "sound {0:s} s earlier"
+msgstr "садо {0:s} s барвақттар"
+
+msgctxt "#67423"
+msgid "Draws the light of a Dolby Vision film on the Dolby Vision page of the player information (key O): the brightest frame and the average light of each moment, from the metadata of every frame. A film on a disk of this device is drawn whole: it is read once in the background, at the lowest priority and at a bounded rate, and the result is kept for the next time. One from your network or from the internet is drawn as it plays, and nothing more is read for it."
+msgstr "Нури филми Dolby Vision-ро дар саҳифаи Dolby Vision-и маълумоти плеер (тугмаи O) мекашад: равшантарин кадр ва нури миёнаи ҳар лаҳза, аз метаданнони ҳар кадр. Филми диски ин дастгоҳ пурра кашида мешавад: он як бор дар пасзамина, бо афзалияти пасттарин ва бо суръати маҳдуд хонда мешавад, ва натиҷа барои дафъаи оянда нигоҳ дошта мешавад. Филми аз шабакаатон ё аз интернет ҳангоми пахш кашида мешавад, ва барои он чизи дигар хонда намешавад."

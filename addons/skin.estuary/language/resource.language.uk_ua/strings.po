@@ -2348,7 +2348,7 @@ msgstr "усе, що передає лінія"
 #. Depth of HDR output, after "8 bits, RGB": the user chose 8-bit RGB in the setting above
 msgctxt "#51985"
 msgid "8-bit RGB setting"
-msgstr "налаштування 8-бітного RGB"
+msgstr "параметр 8-бітного RGB"
 
 #: addons/skin.estuary/xml/Variables.xml
 #. Depth of HDR output, after "10 bits, YCbCr 4:2:0": what the driver said the link carries
@@ -5330,6 +5330,12 @@ msgstr "власні"
 msgctxt "#52812"
 msgid "Speakers"
 msgstr "Гучномовці"
+
+#: addons/skin.estuary/xml/DialogPlayerProcessInfo.xml
+#. Hades, note where there are none
+msgctxt "#52815"
+msgid "The levels are shown while Hades uses the Dolby Vision of the video."
+msgstr "Рівні показуються, поки Hades використовує Dolby Vision цього відео."
 
 #: addons/skin.estuary/xml/DialogPlayerProcessInfo.xml
 #. Hades, value: the video is decoded by the graphics card, then its interface in brackets

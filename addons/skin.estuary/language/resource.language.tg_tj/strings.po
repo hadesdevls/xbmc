@@ -3447,7 +3447,7 @@ msgstr "Ин видеои HDR ҳамчун SDR фиристода мешавад
 #. Hades, what to do: the setting that sends an HDR video as SDR (#52590), and where it is
 msgctxt "#52597"
 msgid "To send it as HDR, set \"Play HDR videos as SDR\" to Never (Settings > System > HDR, Advanced level)."
-msgstr "Барои фиристодани он ҳамчун HDR, «Пахши видеоҳои HDR ҳамчун SDR»-ро ба «Ҳеҷ гоҳ» таъин кунед (Танзимот > Система > HDR, сатҳи мутахассис)."
+msgstr "Барои фиристодани он ҳамчун HDR, «Пахши видеоҳои HDR ҳамчун SDR»-ро ба «Ҳеҷ гоҳ» таъин кунед (Танзимот > Система > HDR, сатҳи Иловагӣ)."
 
 #: system/settings/settings.xml
 #. setting label "videoscreen.hadesdvcm40manual" (core #61120)
@@ -5342,6 +5342,12 @@ msgstr "фармоишӣ"
 msgctxt "#52812"
 msgid "Speakers"
 msgstr "Баландгӯякҳо"
+
+#: addons/skin.estuary/xml/DialogPlayerProcessInfo.xml
+#. Hades, note where there are none
+msgctxt "#52815"
+msgid "The levels are shown while Hades uses the Dolby Vision of the video."
+msgstr "Сатҳҳо ҳангоми истифодаи Dolby Vision-и видео аз ҷониби Hades нишон дода мешаванд."
 
 #: addons/skin.estuary/xml/DialogPlayerProcessInfo.xml
 #. Hades, value: the video is decoded by the graphics card, then its interface in brackets
@@ -7578,7 +7584,7 @@ msgstr "Объектҳо (ресивер)"
 #. Hades, player information: legend: a speaker declared that gets nothing
 msgctxt "#54951"
 msgid "Declared only"
-msgstr "Танҳо эълоншуда"
+msgstr "Танҳо эълон"
 
 #: system/settings/settings.xml
 #. Hades: value of setting "videoscreen.hades3doutput" (#62873): as Automatic, but a half 3D layout keeps the lines of a 2160p mode

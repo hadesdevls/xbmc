@@ -3435,7 +3435,7 @@ msgstr "Гэта відэа HDR адпраўляецца як SDR, як прос
 #. Hades, what to do: the setting that sends an HDR video as SDR (#52590), and where it is
 msgctxt "#52597"
 msgid "To send it as HDR, set \"Play HDR videos as SDR\" to Never (Settings > System > HDR, Advanced level)."
-msgstr "Каб адправіць яго як HDR, задайце \"Прайграваць відэа HDR як SDR\" на \"Ніколі\" (Налады > Сістэма > HDR, узровень Прасунуты)."
+msgstr "Каб адправіць яго як HDR, задайце \"Прайграваць відэа HDR як SDR\" на \"Ніколі\" (Налады > Сістэма > HDR, узровень Пашыраны)."
 
 #: system/settings/settings.xml
 #. setting label "videoscreen.hadesdvcm40manual" (core #61120)
@@ -5330,6 +5330,12 @@ msgstr "карыстальніцкія"
 msgctxt "#52812"
 msgid "Speakers"
 msgstr "Дынамікі"
+
+#: addons/skin.estuary/xml/DialogPlayerProcessInfo.xml
+#. Hades, note where there are none
+msgctxt "#52815"
+msgid "The levels are shown while Hades uses the Dolby Vision of the video."
+msgstr "Узроўні паказваюцца, пакуль Hades выкарыстоўвае Dolby Vision гэтага відэа."
 
 #: addons/skin.estuary/xml/DialogPlayerProcessInfo.xml
 #. Hades, value: the video is decoded by the graphics card, then its interface in brackets
