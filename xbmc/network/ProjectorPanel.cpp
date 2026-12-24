@@ -156,12 +156,21 @@ Outcome CPanel::Put(Ask ask, double now)
       if (now >= m_lensUntil)
         return Outcome::LOCKED;
       m_lensUntil = now + LENS_SECONDS;
+      // (a button that is held asks for them faster than the lens moves)
+      if (std::ranges::count_if(m_asked, [&ask](const Ask& a)
+                                { return a.what == Ask::What::LENS && a.number == ask.number; }) >= MOST_STEPS)
+        return Outcome::WAITS;
       break;
     case Ask::What::POWER:
       break;
   }
+  if (m_asked.size() >= MOST_ASKED && !(ask.what == Ask::What::SET && AsksFor(ask.item)))
+    return Outcome::BUSY;
   // (a finger that slides asks for many values: only the last one counts)
   if (ask.what == Ask::What::SET)
+  {
+    m_told.wanted[ask.item] = ask.value;
+    ++m_told.revision;
     if (const auto same = std::ranges::find_if(m_asked, [&ask](const Ask& a)
                                                { return a.what == Ask::What::SET && a.item == ask.item; });
         same != m_asked.end())
@@ -169,10 +178,22 @@ Outcome CPanel::Put(Ask ask, double now)
       *same = ask;
       return Outcome::WAITS;
     }
-  if (m_asked.size() >= MOST_ASKED)
-    return Outcome::BUSY;
+  }
   m_asked.push_back(ask);
   return Outcome::WAITS;
+}
+
+bool CPanel::AsksFor(Item item) const
+{
+  return std::ranges::any_of(m_asked, [item](const Ask& a) { return a.what == Ask::What::SET && a.item == item; });
+}
+
+std::string CPanel::Told::ValueOf(Item item) const
+{
+  if (const auto asked = wanted.find(item); asked != wanted.end())
+    return asked->second;
+  const Reading& has = items[At(item)];
+  return has.known ? has.value : "";
 }
 
 CPanel::Told CPanel::Now(double now) const
@@ -278,8 +299,10 @@ void CPanel::Unreachable(const Result& result, double now)
   m_why = result.detail;
   while (!m_asked.empty())
   {
-    Say(m_asked.front(), Outcome::SILENT, now);
+    // (first out of those that wait: Say() leaves the value of one that waits in sight)
+    const Ask ask = std::move(m_asked.front());
     m_asked.pop_front();
+    Say(ask, Outcome::SILENT, now);
   }
   // (what it was asked last is not what it is silent about: it is gone)
   if (m_suspect >= 0)
@@ -298,6 +321,12 @@ void CPanel::Say(const Ask& ask, Outcome outcome, double now)
   m_told.outcome = outcome;
   ++m_told.number;
   ++m_told.revision;
+  m_told.lately.push_back({m_told.number, ask, outcome});
+  if (m_told.lately.size() > MOST_LATELY)
+    m_told.lately.pop_front();
+  // (another value may have been asked for meanwhile)
+  if (ask.what == Ask::What::SET && !AsksFor(ask.item))
+    m_told.wanted.erase(ask.item);
   if (m_run && m_run->outcome == outcome && SameThing(m_run->ask, ask))
     m_run = Run{ask, outcome, m_run->times + 1, now};
   else
@@ -566,10 +595,9 @@ Outcome CPanel::Do(CSession& session, const Ask& ask, double now, Turned& turned
     Reading& reading = m_told.items[At(ask.item)];
     if (result.Ok())
     {
-      // (what cannot be read back is as it was set; the rest is read, as the projector may have taken another)
-      if (!CanRead(m_told.brand, model, ask.item))
-        reading = {ask.value, true};
-      else
+      // (it has it now; and it is read back, where it can be, as the projector may have taken another)
+      reading = {ask.value, true};
+      if (CanRead(m_told.brand, model, ask.item))
         m_stale[At(ask.item)] = true;
       m_told.refused.erase({ask.item, ask.value});
       if (ask.item == Item::MODE || ask.item == Item::CONTENT)

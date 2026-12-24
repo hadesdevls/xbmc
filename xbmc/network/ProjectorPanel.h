@@ -32,6 +32,7 @@
 #include <cstdint>
 #include <deque>
 #include <functional>
+#include <map>
 #include <mutex>
 #include <optional>
 #include <set>
@@ -84,6 +85,16 @@ public:
   static constexpr int ANSWER_MS = 2000;
   static constexpr double RUN_SECONDS = 2.0; //!< the same thing changed again within this is one line of the diary
   static constexpr size_t MOST_ASKED = 12;
+  static constexpr size_t MOST_LATELY = 8;
+  static constexpr int MOST_STEPS = 2; //!< of the lens to one side that wait: it stops when the button is released
+
+  //! Something that was asked, and what became of it
+  struct Done
+  {
+    unsigned int number{0};
+    Ask ask;
+    Outcome outcome{Outcome::DONE};
+  };
 
   struct Reading
   {
@@ -101,12 +112,17 @@ public:
     Failure problem{Failure::NONE}; //!< it does not answer
     std::array<Reading, ITEMS> items;
     std::set<std::pair<Item, std::string>> refused; //!< values that it did not take, with the picture mode that it has
+    std::map<Item, std::string> wanted; //!< values asked for that wait, or are being done
     double lensSeconds{0.0}; //!< the lens by hand is unlocked for this long
     bool reading{false}; //!< there is more to ask it
     unsigned int number{0}; //!< of what was asked last and is done, or is not
     Ask last;
     Outcome outcome{Outcome::DONE};
+    std::deque<Done> lately; //!< ... with the ones before it, the last one at the end
     unsigned int revision{0}; //!< another one: something above changed
+
+    //! What an item has, or will have in a moment; "": it is not known
+    std::string ValueOf(Item item) const;
   };
 
   // ---- any thread
@@ -161,6 +177,7 @@ public:
 
 private:
   bool Watched(double now) const { return now < m_watchedUntil; }
+  bool AsksFor(Item item) const; //!< it waits
   void Say(const Ask& ask, Outcome outcome, double now);
   void Stale(Item first, Item last);
   void ForgetRefused();
