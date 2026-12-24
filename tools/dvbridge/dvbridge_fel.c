@@ -1356,6 +1356,11 @@ bool dvbridge_fel_submit(struct dvbridge_fel *f, const AVPacket *packet)
     f->recent[f->submitted % BASE_TIMES_MAX].pts = packet->pts;
     f->recent[f->submitted % BASE_TIMES_MAX].seq = f->submitted;
     f->recent[f->submitted % BASE_TIMES_MAX].rpu = rpu == DVBRIDGE_RPU_NO_RESIDUAL || rpu == DVBRIDGE_RPU_RESIDUAL;
+    /* Hades: a base packet that comes while the layer is drained (the video thread squeezes the
+     * pictures out of the decoders when the stream runs dry) ends the drain by starting the layer
+     * again: said so, where the log said "unknown" */
+    if (f->draining && !f->failed && !f->reason)
+        f->reason = "a base packet came while the layer was drained (the stream had run dry)";
     if (f->failed || f->draining)
         return false;
     /* By picture order every base packet needs its time, which an enhancement picture takes.
