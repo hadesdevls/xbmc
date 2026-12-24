@@ -24,7 +24,9 @@ DEPS = ../../Makefile.include LIBDVDREAD-VERSION Makefile ../../download-files.i
                                   22-all-dvd_udf-backup-VDS-from-rvds.patch \
                                   23-all-ifo_read-avoid-large-negative-info_length.patch \
                                   24-all-ifo_read-error-if-vobu_admap-last_byte-too-small.patch \
-                                  25-all-dvd_udf-file-set-descriptor-from-the-logical-volume.patch
+                                  25-all-dvd_udf-file-set-descriptor-from-the-logical-volume.patch \
+                                  26-all-ifo_read-free-a-partly-read-command-table-once.patch \
+                                  27-all-dvd_reader-DVDReadBytes-buffer-size-in-size_t.patch
 
 MESON_BUILD_TYPE=release
 

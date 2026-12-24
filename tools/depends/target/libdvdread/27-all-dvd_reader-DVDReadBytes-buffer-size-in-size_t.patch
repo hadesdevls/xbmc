@@ -1,0 +1,31 @@
+From 1dc61295c238d3a6fee5c287ef8c51c08a7ea591 Mon Sep 17 00:00:00 2001
+From: sepro <sepro@sepr0.com>
+Date: Sat, 31 Oct 2026 21:51:41 +0100
+Subject: [PATCH] dvd_reader: compute the DVDReadBytes() buffer size in size_t
+
+The block count numsec was an unsigned int, so the buffer size
+numsec * DVD_VIDEO_LB_LEN was computed in 32 bits. Where size_t is
+64 bits, a byte_size of 4 GiB or more makes it wrap, a small buffer is
+allocated, and the block read writes past it, up to the end of the IFO
+file, or of the disc image when the file is not cached.
+
+Make numsec a size_t.
+(cherry picked from commit 1dc61295c238d3a6fee5c287ef8c51c08a7ea591)
+---
+ src/dvd_reader.c | 3 ++-
+ 1 file changed, 2 insertions(+), 1 deletion(-)
+
+diff --git a/src/dvd_reader.c b/src/dvd_reader.c
+index 4615a23..c0244a6 100644
+--- a/src/dvd_reader.c
++++ b/src/dvd_reader.c
+@@ -1980,7 +1980,8 @@ ssize_t DVDReadBytes( dvd_file_t *dvd_file, void *data, size_t byte_size )
+   dvd_reader_t *ctx = dvd_file->ctx;
+   dvd_reader_device_t *dvd = ctx->rd;
+   unsigned char *secbuf_base, *secbuf;
+-  unsigned int numsec, seek_sector, seek_byte;
++  unsigned int seek_sector, seek_byte;
++  size_t numsec;
+   int ret;
+ 
+   /* Check arguments. */

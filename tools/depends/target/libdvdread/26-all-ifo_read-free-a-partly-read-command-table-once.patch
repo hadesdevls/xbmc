@@ -1,0 +1,85 @@
+From c499e7fb77d289d1b8fd20fcb0e85faf935edb99 Mon Sep 17 00:00:00 2001
+From: sepro <sepro@sepr0.com>
+Date: Sun, 1 Nov 2026 00:03:03 +0100
+Subject: [PATCH] ifo_read: free a partly read PGC command table only in
+ ifoFree_PGC()
+
+When reading the commands of a PGC failed, ifoRead_PGC_COMMAND_TBL()
+freed the commands it had read so far but kept the pointers in the
+table. ifoRead_FP_PGC() then frees the PGC with ifoFree_PGC(), which
+freed the same commands a second time.
+
+Leave the cleanup to ifoFree_PGC(), as ifoRead_PGC() already does for
+everything else it reads. ifoRead_PGCIT_internal() freed a PGC that
+failed to read with free() and leaked what had been read of it. Free
+it with ifoFree_PGC() too.
+(cherry picked from commit c499e7fb77d289d1b8fd20fcb0e85faf935edb99)
+---
+ src/ifo_read.c | 32 ++++++--------------------------
+ 1 file changed, 6 insertions(+), 26 deletions(-)
+
+diff --git a/src/ifo_read.c b/src/ifo_read.c
+index 37b7bf2..e71a701 100644
+--- a/src/ifo_read.c
++++ b/src/ifo_read.c
+@@ -2073,46 +2073,26 @@ static int ifoRead_PGC_COMMAND_TBL(ifo_handle_t *ifofile,
+     if(!cmd_tbl->pre_cmds)
+       return 0;
+ 
+-    if(!(DVDReadBytes(ifop->file, cmd_tbl->pre_cmds, pre_cmds_size))) {
+-      free(cmd_tbl->pre_cmds);
++    if(!(DVDReadBytes(ifop->file, cmd_tbl->pre_cmds, pre_cmds_size)))
+       return 0;
+-    }
+   }
+ 
+   if(cmd_tbl->nr_of_post != 0) {
+     unsigned int post_cmds_size = cmd_tbl->nr_of_post * COMMAND_DATA_SIZE;
+     cmd_tbl->post_cmds = malloc(post_cmds_size);
+-    if(!cmd_tbl->post_cmds) {
+-      if(cmd_tbl->pre_cmds)
+-        free(cmd_tbl->pre_cmds);
++    if(!cmd_tbl->post_cmds)
+       return 0;
+-    }
+-    if(!(DVDReadBytes(ifop->file, cmd_tbl->post_cmds, post_cmds_size))) {
+-      if(cmd_tbl->pre_cmds)
+-        free(cmd_tbl->pre_cmds);
+-      free(cmd_tbl->post_cmds);
++    if(!(DVDReadBytes(ifop->file, cmd_tbl->post_cmds, post_cmds_size)))
+       return 0;
+-    }
+   }
+ 
+   if(cmd_tbl->nr_of_cell != 0) {
+     unsigned int cell_cmds_size = cmd_tbl->nr_of_cell * COMMAND_DATA_SIZE;
+     cmd_tbl->cell_cmds = malloc(cell_cmds_size);
+-    if(!cmd_tbl->cell_cmds) {
+-      if(cmd_tbl->pre_cmds)
+-        free(cmd_tbl->pre_cmds);
+-      if(cmd_tbl->post_cmds)
+-        free(cmd_tbl->post_cmds);
++    if(!cmd_tbl->cell_cmds)
+       return 0;
+-    }
+-    if(!(DVDReadBytes(ifop->file, cmd_tbl->cell_cmds, cell_cmds_size))) {
+-      if(cmd_tbl->pre_cmds)
+-        free(cmd_tbl->pre_cmds);
+-      if(cmd_tbl->post_cmds)
+-        free(cmd_tbl->post_cmds);
+-      free(cmd_tbl->cell_cmds);
++    if(!(DVDReadBytes(ifop->file, cmd_tbl->cell_cmds, cell_cmds_size)))
+       return 0;
+-    }
+   }
+ 
+   /*
+@@ -3289,7 +3269,7 @@ static int ifoRead_PGCIT_internal(ifo_handle_t *ifofile, pgcit_t *pgcit,
+                     offset + pgcit->pgci_srp[i].pgc_start_byte)) {
+       Log0(ifop->ctx, "Unable to read invalid PCG");
+       //E-One releases provide bogus PGC, ie: out of bound start_byte
+-      free(pgcit->pgci_srp[i].pgc);
++      ifoFree_PGC(pgcit->pgci_srp[i].pgc);
+       pgcit->pgci_srp[i].pgc = NULL;
+     }
+   }
