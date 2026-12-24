@@ -3444,7 +3444,7 @@ msgstr ""
 #: system/settings/settings.xml
 #. Hades, help of setting "audiooutput.hadesdialnorm"; the core string #59761
 msgctxt "#52361"
-msgid "Off (the default, as in Kodi): your receiver lowers the sound by as much as the stream's dialogue normalisation says (a Dolby stream at -27 dB plays 4 dB lower). On: in AC-3, E-AC-3 and DTS that are passed through, the dialogue normalisation says 0 dB, and the receiver does not lower the sound; nothing else of the sound changes. This is not what the stream asks for: set the volume on the receiver. Left as the stream says: Dolby Atmos in E-AC-3 (changing its frames could break its objects), TrueHD, and DTS whose encoder version cannot say 0 dB. Takes effect at once; the log says what was changed."
+msgid "Off (the default, as in Kodi): your receiver lowers the sound by as much as the stream's dialogue normalisation says (a Dolby stream at -27 dB plays 4 dB lower). On: in AC-3, E-AC-3 and DTS that are passed through, the dialogue normalisation says 0 dB, and the receiver does not lower the sound; nothing else of the sound changes. This is not what the stream asks for: set the volume on the receiver. Left as the stream says: Dolby Atmos in E-AC-3 (changing its frames could break its objects) and TrueHD. Takes effect at once; the log says what was changed."
 msgstr ""
 
 #: system/settings/settings.xml
