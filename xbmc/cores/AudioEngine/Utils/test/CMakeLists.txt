@@ -2,6 +2,7 @@ set(SOURCES TestAEBackCentre.cpp
             TestAEBitstreamPacker.cpp
             TestAEChannelLayout.cpp
             TestAEPackIEC61937.cpp
+            TestAEPcmChain.cpp
             TestAEPcmChannels.cpp
             TestAEPcmStore.cpp
             TestAEPeqControl.cpp
