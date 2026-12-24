@@ -718,7 +718,13 @@ static bool source_possible(struct dvbridge_renderer *r, const struct pl_frame *
 }
 
 /* Hades: our textures for the composed planes, of the sizes of the picture's planes and in the
- * formats that libplacebo's composer picks (pl_render_params.dovi_ccm_planes) */
+ * formats that libplacebo's composer picks (pl_render_params.dovi_ccm_planes). Hades: or, where
+ * the GPU renders to them, in 16-bit normalized ones (R16, RG16: EXT_texture_norm16 on OpenGL ES),
+ * which the source transport may take (it only composes, dovi_ccm_only): the composer's 12-bit
+ * codes are stored in them within 1/16 of a code, and every reader of the packer takes a code as
+ * floor(value * 4096 + 0.5): the same codes from half the bytes (for a 4K picture 24.9 MB
+ * written, and read by the packer, where it was 49.8: 33.2 of luma and 16.6 of chroma in 32-bit
+ * floats). */
 static bool source_planes(struct dvbridge_renderer *r, const struct pl_frame *source)
 {
     pl_tex luma = NULL;
@@ -726,13 +732,25 @@ static bool source_planes(struct dvbridge_renderer *r, const struct pl_frame *so
         for (int c = 0; c < source->planes[p].components; ++c)
             if (source->planes[p].component_mapping[c] == PL_CHANNEL_Y)
                 luma = source->planes[p].texture;
-    pl_fmt f1 = pl_find_fmt(r->gpu, PL_FMT_FLOAT, 1, 32, 32,
-                            PL_FMT_CAP_SAMPLEABLE | PL_FMT_CAP_RENDERABLE);
-    pl_fmt f2 = pl_find_fmt(r->gpu, PL_FMT_FLOAT, 2, 32, 32, PL_FMT_CAP_SAMPLEABLE |
-                            PL_FMT_CAP_RENDERABLE | PL_FMT_CAP_LINEAR);
-    if (!f2)
-        f2 = pl_find_fmt(r->gpu, PL_FMT_FLOAT, 2, 32, 32,
+    pl_fmt f1 = NULL, f2 = NULL;
+#ifdef PL_DOVI_CCM_PLANES_UNORM16
+    f1 = pl_find_fmt(r->gpu, PL_FMT_UNORM, 1, 16, 16,
+                     PL_FMT_CAP_SAMPLEABLE | PL_FMT_CAP_RENDERABLE);
+    f2 = pl_find_fmt(r->gpu, PL_FMT_UNORM, 2, 16, 16,
+                     PL_FMT_CAP_SAMPLEABLE | PL_FMT_CAP_RENDERABLE);
+    if (!f1 || !f2 || f1->component_depth[0] != 16 || f2->component_depth[0] != 16 ||
+        f2->component_depth[1] != 16)
+        f1 = f2 = NULL;
+#endif
+    if (!f1) {
+        f1 = pl_find_fmt(r->gpu, PL_FMT_FLOAT, 1, 32, 32,
                          PL_FMT_CAP_SAMPLEABLE | PL_FMT_CAP_RENDERABLE);
+        f2 = pl_find_fmt(r->gpu, PL_FMT_FLOAT, 2, 32, 32, PL_FMT_CAP_SAMPLEABLE |
+                         PL_FMT_CAP_RENDERABLE | PL_FMT_CAP_LINEAR);
+        if (!f2)
+            f2 = pl_find_fmt(r->gpu, PL_FMT_FLOAT, 2, 32, 32,
+                             PL_FMT_CAP_SAMPLEABLE | PL_FMT_CAP_RENDERABLE);
+    }
     if (!luma || !f1 || !f2 ||
         !pl_tex_recreate(r->gpu, &r->planes[0], pl_tex_params(.w = luma->params.w,
             .h = luma->params.h, .format = f1, .sampleable = true, .renderable = true)) ||
