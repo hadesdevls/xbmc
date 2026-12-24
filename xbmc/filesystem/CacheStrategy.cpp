@@ -983,7 +983,10 @@ bool CDoubleCache::Reset(int64_t iSourcePosition)
     {
       // (Hades: by turns, one that holds neither a place the reader reads nor what one of them reads
       // next; else the one whose places the reader left longest ago; never the one it reads. Its
-      // places go with what it held.)
+      // places go with what it held. On a tie, the one used longest ago, the last in m_order: after a
+      // jump of the user, a reader that takes ahead counts as gone on nowhere at first (Where()) and
+      // all zones tie. With the one used last, the new places took each other's zone at every visit,
+      // for as long as the places before the jump kept theirs: the source moved 100 times a second)
       std::unique_lock lock(m_turnsLock);
       std::array<SZoneTurn, MAX_ZONES> zones;
       size_t places = 0;
@@ -992,7 +995,8 @@ bool CDoubleCache::Reset(int64_t iSourcePosition)
       for (size_t i = 0; i < m_count; ++i)
       {
         const size_t slot = m_order[i];
-        if (slot != m_readSlot && (oldest == m_count || zones[slot].used < zones[m_order[oldest]].used))
+        if (slot != m_readSlot &&
+            (oldest == m_count || zones[slot].used <= zones[m_order[oldest]].used))
           oldest = i;
       }
       if (oldest < m_count)
