@@ -409,6 +409,15 @@ public:
   // the GUI coverage (see gles_gui_composite.frag).
   virtual bool IsHdrComposite() const { return false; }
 
+  // Hades: native Dolby Vision output draws the video in RenderEx() and puts the GUI over it from its FBO
+  // (CompositeGui()), so the FBO of the frame before is what drawing the GUI again would give wherever
+  // no control marked itself dirty: then the video window and its control need not dirty themselves
+  // in every frame, and the GUI pass may be left out (CApplication::FrameMove()). Pure: asked more
+  // than once in a frame.
+  virtual bool GuiPassReusable() const { return false; }
+  // Hades: the GUI pass of this frame is left out and the composite reads the FBO of the frame before
+  virtual bool GuiPassSkipped() const { return false; }
+
   /*!
    * \brief Gets debug info from video renderer for use in "Debug Info OSD" (Alt + O)
    *
