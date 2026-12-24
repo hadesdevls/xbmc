@@ -6574,6 +6574,8 @@ void CWinSystemGbmGLESContext::LutSay(const LutDecision& d)
       };
       auto* call = new Call{};
       call->message.userptr = call;
+      // (Hades: freed if Kodi stops before it is run)
+      call->message.discard = [](void* data) { delete static_cast<Call*>(data); };
       call->message.callback = [](void* data)
       {
         std::unique_ptr<Call> owned(static_cast<Call*>(data));
@@ -9737,6 +9739,8 @@ void CWinSystemGbmGLESContext::DVMenusKeepStep()
   };
   auto* call = new Call{};
   call->message.userptr = call;
+  // (Hades: freed if Kodi stops before it is run)
+  call->message.discard = [](void* data) { delete static_cast<Call*>(data); };
   call->message.callback = [](void* data)
   {
     std::unique_ptr<Call> owned(static_cast<Call*>(data));
