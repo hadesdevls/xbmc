@@ -33,7 +33,7 @@
 #include "guilib/guiinfo/GUIInfoUtils.h"
 #include "guilib/guiinfo/GUIInfoWindowsLock.h"
 #include "guilib/guiinfo/VideoLook.h"
-#include "jobs/IJobManager.h"
+#include "jobs/JobManager.h"
 #include "network/NetworkFileItemClassify.h"
 #include "playlists/PlayList.h"
 #include "resources/LocalizeStrings.h"

@@ -2544,13 +2544,13 @@ TEST_F(TestVideoDatabase, AMusicVideoAlbumListingIsNotDuplicatedWhenRepeated)
 
   CFileItemList items;
   ASSERT_TRUE(
-      m_db.GetMusicVideoAlbumsNav("videodb://musicvideos/albums/", items, CDatabase::Filter()));
+      m_db.GetMusicVideoAlbumsNav("videodb://musicvideos/albums/", items, -1));
   ASSERT_EQ(1, items.Size());
   EXPECT_EQ("videodb://musicvideos/albums/" + std::to_string(idVideo) + "/", items[0]->GetPath());
   EXPECT_EQ("Album", items[0]->GetLabel());
   EXPECT_TRUE(items[0]->IsFolder());
 
   ASSERT_TRUE(
-      m_db.GetMusicVideoAlbumsNav("videodb://musicvideos/albums/", items, CDatabase::Filter()));
+      m_db.GetMusicVideoAlbumsNav("videodb://musicvideos/albums/", items, -1));
   EXPECT_EQ(1, items.Size());
 }
