@@ -75,6 +75,10 @@ bool dvbridge_hdr10_mapping_valid(const struct dvbridge_hdr10_mapping *m)
         return false;
     if (m->curve != DVBRIDGE_HDR10_CURVE_SPLINE && m->curve != DVBRIDGE_HDR10_CURVE_BT2390)
         return false;
+    /* Hades: an SDR output is BT.709 (Kodi signals no other gamut there) */
+    if (m->target != DVBRIDGE_HDR10_TARGET_HDR10 &&
+        (m->target != DVBRIDGE_HDR10_TARGET_SDR || m->gamut != DVBRIDGE_HDR10_GAMUT_BT709))
+        return false;
     if (m->source_known) {
         for (int i = 0; i < 8; ++i)
             if (!(m->source_xy[i] > 0.0f && m->source_xy[i] < 1.0f))
@@ -88,10 +92,34 @@ bool dvbridge_hdr10_mapping_valid(const struct dvbridge_hdr10_mapping *m)
     return true;
 }
 
+struct dvbridge_hdr10_mapping dvbridge_sdr_mapping(const float *source_xy)
+{
+    struct dvbridge_hdr10_mapping m = {
+        .enabled = true,
+        .peak = DVBRIDGE_SDR_WHITE,
+        .gamut = DVBRIDGE_HDR10_GAMUT_BT709,
+        .curve = DVBRIDGE_HDR10_CURVE_BT2390,
+        .target = DVBRIDGE_HDR10_TARGET_SDR,
+    };
+    if (source_xy) {
+        m.source_known = true;
+        for (int i = 0; i < 8; ++i)
+            m.source_xy[i] = source_xy[i];
+        /* primaries that are no gamut are not used: then the BT.2020 of the signal */
+        if (!dvbridge_hdr10_mapping_valid(&m)) {
+            m.source_known = false;
+            for (int i = 0; i < 8; ++i)
+                m.source_xy[i] = 0.0f;
+        }
+    }
+    return m;
+}
+
 bool dvbridge_hdr10_static_mapped(struct dvbridge_hdr10_static *out, const void *metadata,
                                   size_t bytes, const struct dvbridge_hdr10_mapping *m)
 {
-    if (!out || !m || !m->enabled || !dvbridge_hdr10_mapping_valid(m))
+    if (!out || !m || !m->enabled || m->target != DVBRIDGE_HDR10_TARGET_HDR10 ||
+        !dvbridge_hdr10_mapping_valid(m))
         return false;
     struct dvbridge_hdr10_static source;
     if (!dvbridge_hdr10_static(&source, metadata, bytes))

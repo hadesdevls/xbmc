@@ -45,19 +45,41 @@ enum dvbridge_hdr10_curve {
 };
 #define DVBRIDGE_HDR10_PEAK_MIN 10.0f
 #define DVBRIDGE_HDR10_PEAK_MAX 10000.0f
+/* Hades: the signal the mapped picture is written in. HDR10 (the default, 0): PQ in BT.2020, for a
+ * display of the peak and gamut below. SDR: for an output that takes no HDR10 (an SDR display or
+ * the panel of a laptop, or HDR turned off), what every SDR picture of Kodi's is there: BT.709
+ * primaries and the BT.1886 EOTF of a reference display (black at zero, a pure 2.4 power), its
+ * white at the peak, in the gamut BT.709. That is what the picture of a stream whose base layer is
+ * no picture by itself (profile 5) needs there: without it, nothing but that base layer, in the
+ * wrong colours. */
+#define DVBRIDGE_SDR_MAPPING 1
+enum dvbridge_hdr10_target {
+    DVBRIDGE_HDR10_TARGET_HDR10 = 0,
+    DVBRIDGE_HDR10_TARGET_SDR = 1,
+};
+/* The white of an SDR output in cd/m2 of the source, for DVBRIDGE_HDR10_TARGET_SDR: the reference
+ * white of ITU-R BT.2408, which an SDR picture's white stands for in its conversions (libplacebo's
+ * PL_COLOR_SDR_WHITE). A scene that is no brighter goes out as mastered. */
+#define DVBRIDGE_SDR_WHITE 203.0f
 struct dvbridge_hdr10_mapping {
     bool enabled;
-    float peak;                      /* of the display, cd/m2 */
-    enum dvbridge_hdr10_gamut gamut; /* of the display, inside the BT.2020 signal */
+    float peak;                      /* of the display, cd/m2 (for SDR, its white) */
+    enum dvbridge_hdr10_gamut gamut; /* of the display, inside the BT.2020 signal (SDR: BT.709) */
     enum dvbridge_hdr10_curve curve;
     /* The gamut of the mastering display, when its metadata gives it (the HDR10 metadata of the
      * stream): where the colours of the picture can be at all. CIE 1931 xy of red, green, blue
      * and white. Not known: the BT.2020 of the signal. */
     bool source_known;
     float source_xy[8];
+    /* Hades: the signal of the mapped picture (0, HDR10, where nothing sets it) */
+    enum dvbridge_hdr10_target target;
 };
-/* A mapping that dvbridge_render_hdr10_mapping() takes: off, or on with values it can use. */
+/* A mapping that dvbridge_render_hdr10_mapping() takes: off, or on with values it can use (an SDR
+ * one in the gamut BT.709 only). */
 bool dvbridge_hdr10_mapping_valid(const struct dvbridge_hdr10_mapping *m);
+/* Hades: the mapping of a picture to an SDR output: on, to DVBRIDGE_SDR_WHITE, in BT.709, with the
+ * BT.2390 curve. source_xy as for any mapping (NULL: not known). */
+struct dvbridge_hdr10_mapping dvbridge_sdr_mapping(const float *source_xy);
 /* The primaries and white (CIE 1931 xy: red, green, blue, white) of a display gamut. */
 bool dvbridge_hdr10_gamut_xy(enum dvbridge_hdr10_gamut gamut, float xy[8]);
 /* What an HDR10 output is told of a picture mapped to the display (m on): the display's peak as
@@ -65,7 +87,7 @@ bool dvbridge_hdr10_gamut_xy(enum dvbridge_hdr10_gamut gamut, float xy[8]);
  * source as dvbridge_hdr10_static() gives it (black is not mapped), MaxFALL not known (the
  * mapping changes the average of each frame, which is not measured). The primaries to send are
  * those of m->gamut (dvbridge_hdr10_gamut_xy()). False where dvbridge_hdr10_static() is, or for a
- * mapping that is off or not valid. */
+ * mapping that is off, not valid, or to an SDR output (which is told no HDR metadata). */
 bool dvbridge_hdr10_static_mapped(struct dvbridge_hdr10_static *out, const void *metadata,
                                   size_t bytes, const struct dvbridge_hdr10_mapping *m);
 
