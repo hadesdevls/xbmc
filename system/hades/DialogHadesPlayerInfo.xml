@@ -10603,7 +10603,7 @@
 					<control type="group">
 						<width>530</width>
 						<height>32</height>
-						<visible>!String.IsEmpty(Player.Process(audiochannels))</visible>
+						<visible>![String.IsEmpty(VideoPlayer.AudioCodec) + String.IsEmpty(MusicPlayer.Codec)] + !String.IsEmpty(Player.Process(audiochannels))</visible>
 						<control type="label">
 							<left>0</left>
 							<top>0</top>
@@ -11059,7 +11059,7 @@
 						<orientation>vertical</orientation>
 						<itemgap>0</itemgap>
 						<usecontrolcoords>true</usecontrolcoords>
-						<visible>!String.IsEmpty(Window(Home).Property(hades.audio.decl)) | !String.IsEmpty(Window(Home).Property(hades.audio.declwhy)) | !String.IsEmpty(Window(Home).Property(hades.audio.objects))</visible>
+						<visible>![String.IsEmpty(VideoPlayer.AudioCodec) + String.IsEmpty(MusicPlayer.Codec)] + [!String.IsEmpty(Window(Home).Property(hades.audio.decl)) | !String.IsEmpty(Window(Home).Property(hades.audio.declwhy)) | !String.IsEmpty(Window(Home).Property(hades.audio.objects))]</visible>
 						<control type="group">
 							<left>0</left>
 							<top>0</top>
@@ -11157,7 +11157,7 @@
 					<control type="group">
 						<width>530</width>
 						<height>32</height>
-						<visible>!String.IsEmpty(Player.Process(audiodecoder))</visible>
+						<visible>![String.IsEmpty(VideoPlayer.AudioCodec) + String.IsEmpty(MusicPlayer.Codec)] + !String.IsEmpty(Player.Process(audiodecoder))</visible>
 						<control type="label">
 							<left>0</left>
 							<top>0</top>

@@ -2835,7 +2835,7 @@
 					<include content="HadesPanelRow">
 						<param name="name" value="$ADDON[skin.estuary 51814]"/>
 						<param name="value" value="$INFO[Player.Process(audiochannels)]"/>
-						<param name="visible" value="!String.IsEmpty(Player.Process(audiochannels))"/>
+						<param name="visible" value="![String.IsEmpty(VideoPlayer.AudioCodec) + String.IsEmpty(MusicPlayer.Codec)] + !String.IsEmpty(Player.Process(audiochannels))"/>
 						<param name="font" value="HadesPanel"/>
 						<param name="namewidth" value="215"/>
 						<param name="valuewidth" value="315"/>
@@ -2922,7 +2922,7 @@
 					<include content="HadesPanelRowText">
 						<param name="name" value="$ADDON[skin.estuary 54935]"/>
 						<param name="value" value="$VAR[HadesAudioDeclVar]"/>
-						<param name="visible" value="!String.IsEmpty(Window(Home).Property(hades.audio.decl)) | !String.IsEmpty(Window(Home).Property(hades.audio.declwhy)) | !String.IsEmpty(Window(Home).Property(hades.audio.objects))"/>
+						<param name="visible" value="![String.IsEmpty(VideoPlayer.AudioCodec) + String.IsEmpty(MusicPlayer.Codec)] + [!String.IsEmpty(Window(Home).Property(hades.audio.decl)) | !String.IsEmpty(Window(Home).Property(hades.audio.declwhy)) | !String.IsEmpty(Window(Home).Property(hades.audio.objects))]"/>
 						<param name="font" value="HadesPanel"/>
 						<param name="width" value="530"/>
 						<param name="namewidth" value="140"/>
@@ -2950,7 +2950,7 @@
 					<include content="HadesPanelRow">
 						<param name="name" value="$LOCALIZE[31599]"/>
 						<param name="value" value="$INFO[Player.Process(audiodecoder)]"/>
-						<param name="visible" value="!String.IsEmpty(Player.Process(audiodecoder))"/>
+						<param name="visible" value="![String.IsEmpty(VideoPlayer.AudioCodec) + String.IsEmpty(MusicPlayer.Codec)] + !String.IsEmpty(Player.Process(audiodecoder))"/>
 						<param name="font" value="HadesPanel"/>
 						<param name="valuewidth" value="215"/>
 						<param name="namewidth" value="315"/>
