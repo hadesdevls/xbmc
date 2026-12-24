@@ -99,7 +99,8 @@ public:
   bool Init(std::string& why);
   void Release();
   bool Initialised() const { return m_init; }
-  //! The programs are linked (made without blocking where the driver can)
+  //! The programs are linked: asked once a frame, it makes one of them for each frame that asks, without waiting for
+  //! them where the driver can say whether they are there. Where one cannot be made, everything is let go (Initialised())
   bool Ready();
   //! No pass can start: all of them in flight
   bool Busy() const;
@@ -172,7 +173,6 @@ private:
     double cpuUs = 0.0;
   };
 
-  bool MakePrograms(std::string& why);
   bool Count(unsigned int program, unsigned int counters, unsigned int readback, const Params& params);
   void SetCommon(unsigned int program, const Params& params);
   bool EnsureCopy(int width, int height);
@@ -183,7 +183,7 @@ private:
   void EndTime(int which);
 
   bool m_init = false;
-  bool m_parallel = false;
+  bool m_linked = false; //!< (Ready())
   bool m_polls = false; //!< the driver says whether a program is there without waiting for it
   bool m_timer = false;
   using QueryCounter = void (*)(unsigned int id, unsigned int target);
