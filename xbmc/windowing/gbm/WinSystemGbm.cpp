@@ -26,6 +26,7 @@
 #include "drm/DRMWake.h"
 #include "drm/DVBridgeLink.h"
 #ifdef HAVE_DVBRIDGE
+#include "DVEndOfStream.h"
 #include "cores/VideoPlayer/DVDCodecs/Video/DVPlaybackPolicy.h"
 #include "drm/DVBridgeRefused.h"
 #include "drm/DVBridgeState.h"
@@ -1915,6 +1916,22 @@ bool CWinSystemGbm::CheckDisplayChange(bool& another)
   if (changed->UhdLimitedToHdmi14() && !(info && info->UhdLimitedToHdmi14()))
     m_limitedInputPending = true;
   return back || dvChanged;
+}
+
+const char* CWinSystemGbm::DVEndOfStreamUnfit() const
+{
+  const auto drm = std::dynamic_pointer_cast<CDRMAtomic>(m_DRM);
+  const drmModeModeInfo* mode = drm ? drm->GetSelectedMode() : nullptr;
+  if (!mode)
+    return "there is no mode of an atomic output";
+  DVBRIDGE::EndOfStreamOutput out;
+  out.modeOnOutput = drm->IsSelectedModeCommitted();
+  out.transportMode = IsDVTransportMode(*mode);
+  out.windowWidth = m_nWidth;
+  out.windowHeight = m_nHeight;
+  out.sourceWidth = drm->GetResolutionWidth();
+  out.sourceHeight = drm->GetResolutionHeight();
+  return DVBRIDGE::EndOfStreamUnfit(out, DVBRIDGE::TRANSPORT_WIDTH, DVBRIDGE::TRANSPORT_HEIGHT);
 }
 
 bool CWinSystemGbm::FlipDVBridgePage(CDVBridgeState& state,
