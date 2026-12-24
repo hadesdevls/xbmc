@@ -612,6 +612,10 @@ protected:
 #ifdef HAVE_DVBRIDGE
   //! A file was prepared: its first video stream evaluates the Dolby Vision intent again
   bool m_dvNewFile = false;
+  //! Hades: the output chosen for the video (DVBRIDGE::OutputChoice) when its video stream was
+  //! opened: a choice of the user that differs from it opens that stream again (DVChoiceChanged())
+  int m_dvChoiceOpened = 0;
+  bool DVChoiceChanged() const;
 #endif
   CCurrentStream m_CurrentSubtitle;
   CCurrentStream m_CurrentTeletext;
