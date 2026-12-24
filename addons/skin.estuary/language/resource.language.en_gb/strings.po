@@ -4747,3 +4747,15 @@ msgstr ""
 msgctxt "#34143"
 msgid "Plays a video at its own frame rate with the TV's variable refresh rate (VRR), in the mode of the menus: the screen does not go black when a video starts or stops. Each picture is shown at its own time; where the frame rate is under the lowest rate of the TV's VRR, each picture is shown two or more times. Only SDR and HDR10 videos: Dolby Vision, HDR10+, HLG, 3D and any video that this cannot show exactly change the mode as before. Needs \"Adjust display refresh rate\", and VRR turned on in the TV (on an LG TV: VRR & G-Sync for NVIDIA graphics, AMD FreeSync Premium for AMD graphics); on NVIDIA, \"HDMI variable refresh rate (VRR)\" must be on. kodi.log says what was chosen for each video and how exact its pictures were. Not tried on a TV yet. Off by default."
 msgstr ""
+
+#: system/settings/settings.xml
+#. Setting label: SDR videos of BT.2020 sent as they are (core #42120)
+msgctxt "#34120"
+msgid "Keep the wide colours of SDR videos (BT.2020)"
+msgstr ""
+
+#: system/settings/settings.xml
+#. Setting help: SDR videos of BT.2020 sent as they are (core #42121)
+msgctxt "#34121"
+msgid "A few SDR videos (some Ultra HD Blu-rays and some streams) are made with the wider colours of BT.2020. Off (the default): they are converted to the ordinary colours of BT.709, as Kodi always does, and colours outside them are clipped. On: they go out as they are, with the menus and subtitles converted to match, on a display that says it takes BT.2020 (in its EDID); elsewhere they play as with this off. Other videos are not affected. kodi.log says how each such video goes out. Applies from the next video."
+msgstr ""

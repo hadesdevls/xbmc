@@ -212,6 +212,7 @@ void CAdvancedSettings::Initialize()
   m_videoDVGuiInPlace = true;
   m_videoDVGuiReuse = true;
   m_videoDVGuiScissor = true;
+  m_videoSdrBt2020Test = false;
   m_videoDVLLPattern = false;
   m_videoDVCCMComposer = true;
   m_videoDVAheadAlways = false;
@@ -748,6 +749,7 @@ void CAdvancedSettings::ParseSettingsFile(const std::string &file)
     XMLUtils::GetBoolean(pElement, "dvguiinplace", m_videoDVGuiInPlace);
     XMLUtils::GetBoolean(pElement, "dvguireuse", m_videoDVGuiReuse);
     XMLUtils::GetBoolean(pElement, "dvguiscissor", m_videoDVGuiScissor);
+    XMLUtils::GetBoolean(pElement, "sdrbt2020test", m_videoSdrBt2020Test);
     XMLUtils::GetBoolean(pElement, "dvllpattern", m_videoDVLLPattern);
     XMLUtils::GetBoolean(pElement, "dvccmcomposer", m_videoDVCCMComposer);
     XMLUtils::GetBoolean(pElement, "dvaheadalways", m_videoDVAheadAlways);

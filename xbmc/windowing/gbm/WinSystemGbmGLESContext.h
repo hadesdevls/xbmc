@@ -126,6 +126,8 @@ public:
   // (Hades: the composite into SDR of BT.2020 is none of HDR: IsGuiComposite(), IsSdrWide())
   bool IsHdrComposite() const override { return m_guiCompositing && !m_compositeSdrWide; }
   bool IsGuiComposite() const override { return m_guiCompositing; }
+  std::string SetSdrWide(const VideoPicture* picture) override;
+  bool IsSdrWide() const override { return m_guiCompositing && m_compositeSdrWide; }
   bool GuiPassReusable() const override;
   bool GuiPassSkipped() const override { return m_guiReusing; }
   bool FrameShown(bool rendered) const override

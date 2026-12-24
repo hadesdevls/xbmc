@@ -455,6 +455,15 @@ public:
   // HDR (IsHdrComposite()) or into SDR of BT.2020 primaries (SetSdrWide()): the GUI draws its
   // coverage into the alpha of the FBO, in full range (the composite encodes the range)
   virtual bool IsGuiComposite() const { return IsHdrComposite(); }
+  // Hades: an SDR video of BT.2020 primaries goes out in BT.2020 as it is, the display told so and
+  // the GUI composited over it in BT.2020 (KODI::UTILS::SDRWIDE). With a picture: sets that up and
+  // returns an empty string, or changes nothing and returns why not. With none: ends it.
+  virtual std::string SetSdrWide(const VideoPicture* picture)
+  {
+    return picture ? "the window system cannot send it" : std::string();
+  }
+  // Hades: ... and whether it is set up (the composite into SDR of BT.2020 is on)
+  virtual bool IsSdrWide() const { return false; }
 
   // Hades: native Dolby Vision output draws the video in RenderEx() and puts the GUI over it from
   // its FBO (CompositeGui()), so the FBO of the frame before is what drawing the GUI again would
