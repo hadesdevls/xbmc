@@ -60,6 +60,8 @@ constexpr int GUI_MSG_HADES_STEREO = GUI_MSG_USER + 0x7a3;
 constexpr int STEREO_STEP_WHOLE_EYES_CHOSEN = 1;
 //! the display, or the setting of side by side on AR glasses, may have changed (FollowTwoPictures())
 constexpr int STEREO_STEP_TWO_PICTURES = 2;
+//! the mode of a 3D video is to be asked (AskStereoMode())
+constexpr int STEREO_STEP_ASK = 3;
 } // namespace
 
 struct StereoModeMap
@@ -667,6 +669,15 @@ bool CStereoscopicsManager::OnMessage(CGUIMessage &message)
   case GUI_MSG_PLAYBACK_STOPPED:
   case GUI_MSG_PLAYLISTPLAYER_STOPPED:
     OnPlaybackStopped();
+    // Hades: the question about a video that is over is taken away (AskStereoMode())
+    if (m_asking)
+    {
+      m_askedOfOver = true;
+      if (CGUIComponent* gui = CServiceBroker::GetGUI())
+        if (CGUIDialogSelect* dialog =
+                gui->GetWindowManager().GetWindow<CGUIDialogSelect>(WINDOW_DIALOG_SELECT))
+          dialog->Close(true);
+    }
     break;
   // Hades: a step left to the GUI thread (GUI_MSG_HADES_STEREO)
   case GUI_MSG_HADES_STEREO:
@@ -674,6 +685,8 @@ bool CStereoscopicsManager::OnMessage(CGUIMessage &message)
       SetStereoModeByUser(RenderStereoMode::SPLIT_VERTICAL_FULL);
     else if (message.GetParam1() == STEREO_STEP_TWO_PICTURES)
       FollowTwoPictures();
+    else if (message.GetParam1() == STEREO_STEP_ASK)
+      AskStereoMode();
     return true;
   // Hades: the resolutions were made again or another one set (a display plugged in, AR glasses
   // switched to or from 3D): followed on the GUI thread, as this comes under the lock of the
@@ -998,64 +1011,11 @@ void CStereoscopicsManager::OnStreamChange()
   switch (playbackMode)
   {
   case STEREOSCOPIC_PLAYBACK_MODE_ASK: // Ask
-    {
-      // The player also sends AV changes for audio and subtitles. After Back, another
-      // notification for the same layout must not pause the movie and reopen the dialog.
-      // Consume the change before opening so a new layout during the dialog stays pending.
-      if (!CServiceBroker::GetDataCacheCore().ConsumeVideoStereoModeChange(playerMode))
-        return;
-
-      CServiceBroker::GetAppMessenger()->SendMsg(TMSG_MEDIA_PAUSE);
-
-      CGUIDialogSelect* pDlgSelect = CServiceBroker::GetGUI()->GetWindowManager().GetWindow<CGUIDialogSelect>(WINDOW_DIALOG_SELECT);
-      pDlgSelect->Reset();
-      pDlgSelect->SetHeading(
-          CVariant{CServiceBroker::GetResourcesComponent().GetLocalizeStrings().Get(36527)});
-
-      int idx_playing   = -1;
-
-      // add choices
-      // (Hades: the automatic mode, preferred or offered, says what goes out for a side-by-side video:
-      // STEREO_OUTPUT::NameOfAutomatic(), issue #33)
-      std::string preferredLabel = GetLabelForStereoMode(preferred);
-      if (preferred == RenderStereoMode::AUTO &&
-          KODI::GUILIB::STEREO_OUTPUT::NameOfAutomatic(playing, false, false) ==
-              KODI::GUILIB::STEREO_OUTPUT::AutomaticName::MOVIE_FRAME_PACKING_IF_TAKEN)
-        preferredLabel += "; " + CGUIUtils::GetHadesString(63847, 55847);
-      int idx_preferred = pDlgSelect->Add(
-          CServiceBroker::GetResourcesComponent().GetLocalizeStrings().Get(36524) // preferred
-          + " (" + preferredLabel + ")");
-
-      int idx_mono = pDlgSelect->Add(GetLabelForStereoMode(RenderStereoMode::MONO)); // mono / 2d
-
-      if (playing != RenderStereoMode::OFF && playing != preferred &&
-          preferred != RenderStereoMode::AUTO &&
-          CServiceBroker::GetRenderSystem()->SupportsStereo(playing)) // same as movie
-        idx_playing = pDlgSelect->Add(
-            CServiceBroker::GetResourcesComponent().GetLocalizeStrings().Get(36532) + " (" +
-            LabelOfAutomatic(playing, false, mode) + ")");
-
-      int idx_select =
-          pDlgSelect->Add(CServiceBroker::GetResourcesComponent().GetLocalizeStrings().Get(
-              36531)); // other / select
-
-      pDlgSelect->Open();
-
-      if (pDlgSelect->IsConfirmed())
-      {
-        int iItem = pDlgSelect->GetSelectedItem();
-        if      (iItem == idx_preferred) mode = preferred;
-        else if (iItem == idx_mono)
-          mode = RenderStereoMode::MONO;
-        else if (iItem == idx_playing)
-          mode = RenderStereoMode::AUTO;
-        else if (iItem == idx_select)    mode = GetStereoModeByUserChoice();
-
-        SetStereoModeByUser(mode);
-      }
-
-      CServiceBroker::GetAppMessenger()->SendMsg(TMSG_MEDIA_UNPAUSE);
-    }
+    // Hades: on the GUI thread. This runs on the thread of the player's events, which the end of the
+    // player waits for: with the question open in it, Stop waited for its answer for ever.
+    if (CGUIComponent* gui = CServiceBroker::GetGUI())
+      gui->GetWindowManager().SendThreadMessage(
+          CGUIMessage(GUI_MSG_HADES_STEREO, 0, 0, STEREO_STEP_ASK));
     break;
   case STEREOSCOPIC_PLAYBACK_MODE_PREFERRED: // Stereoscopic
     SetStereoMode(preferred);
@@ -1074,6 +1034,87 @@ void CStereoscopicsManager::TellShownIn3D() const
   const auto appPlayer = CServiceBroker::GetAppComponents().GetComponent<CApplicationPlayer>();
   if (appPlayer && appPlayer->IsPlayingVideo())
     KODI::SETTINGS::PROFILES::SetShownIn3D(KODI::GUILIB::STEREO_OUTPUT::TwoEyes(GetStereoMode()));
+}
+
+void CStereoscopicsManager::AskStereoMode()
+{
+  if (m_asking)
+  {
+    m_askAgain = true;
+    return;
+  }
+  const std::string playerMode = GetVideoStereoMode();
+  if (playerMode.empty() || playerMode == "mono")
+    return;
+  RenderStereoMode mode = GetStereoMode();
+  const RenderStereoMode preferred = GetPreferredPlaybackMode();
+  const RenderStereoMode playing = MovieStereoMode(playerMode);
+
+  // The player also sends AV changes for audio and subtitles. After Back, another
+  // notification for the same layout must not pause the movie and reopen the dialog.
+  // Consume the change before opening so a new layout during the dialog stays pending.
+  if (!CServiceBroker::GetDataCacheCore().ConsumeVideoStereoModeChange(playerMode))
+    return;
+
+  m_asking = true;
+  m_askedOfOver = false;
+  CServiceBroker::GetAppMessenger()->SendMsg(TMSG_MEDIA_PAUSE);
+
+  CGUIDialogSelect* pDlgSelect = CServiceBroker::GetGUI()->GetWindowManager().GetWindow<CGUIDialogSelect>(WINDOW_DIALOG_SELECT);
+  pDlgSelect->Reset();
+  pDlgSelect->SetHeading(
+      CVariant{CServiceBroker::GetResourcesComponent().GetLocalizeStrings().Get(36527)});
+
+  int idx_playing   = -1;
+
+  // add choices
+  // (Hades: the automatic mode, preferred or offered, says what goes out for a side-by-side video:
+  // STEREO_OUTPUT::NameOfAutomatic(), issue #33)
+  std::string preferredLabel = GetLabelForStereoMode(preferred);
+  if (preferred == RenderStereoMode::AUTO &&
+      KODI::GUILIB::STEREO_OUTPUT::NameOfAutomatic(playing, false, false) ==
+          KODI::GUILIB::STEREO_OUTPUT::AutomaticName::MOVIE_FRAME_PACKING_IF_TAKEN)
+    preferredLabel += "; " + CGUIUtils::GetHadesString(63847, 55847);
+  int idx_preferred = pDlgSelect->Add(
+      CServiceBroker::GetResourcesComponent().GetLocalizeStrings().Get(36524) // preferred
+      + " (" + preferredLabel + ")");
+
+  int idx_mono = pDlgSelect->Add(GetLabelForStereoMode(RenderStereoMode::MONO)); // mono / 2d
+
+  if (playing != RenderStereoMode::OFF && playing != preferred &&
+      preferred != RenderStereoMode::AUTO &&
+      CServiceBroker::GetRenderSystem()->SupportsStereo(playing)) // same as movie
+    idx_playing = pDlgSelect->Add(
+        CServiceBroker::GetResourcesComponent().GetLocalizeStrings().Get(36532) + " (" +
+        LabelOfAutomatic(playing, false, mode) + ")");
+
+  int idx_select =
+      pDlgSelect->Add(CServiceBroker::GetResourcesComponent().GetLocalizeStrings().Get(
+          36531)); // other / select
+
+  pDlgSelect->Open();
+
+  if (pDlgSelect->IsConfirmed())
+  {
+    int iItem = pDlgSelect->GetSelectedItem();
+    if      (iItem == idx_preferred) mode = preferred;
+    else if (iItem == idx_mono)
+      mode = RenderStereoMode::MONO;
+    else if (iItem == idx_playing)
+      mode = RenderStereoMode::AUTO;
+    else if (iItem == idx_select)    mode = GetStereoModeByUserChoice();
+
+    // (an answer about a video that is over is none for the next one)
+    if (!m_askedOfOver)
+      SetStereoModeByUser(mode);
+  }
+
+  m_asking = false;
+  CServiceBroker::GetAppMessenger()->SendMsg(TMSG_MEDIA_UNPAUSE);
+
+  // (another layout came meanwhile)
+  if (std::exchange(m_askAgain, false))
+    AskStereoMode();
 }
 
 void CStereoscopicsManager::OnPlaybackStopped(void)

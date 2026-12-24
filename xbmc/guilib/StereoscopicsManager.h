@@ -119,6 +119,8 @@ private:
   //! Hades: the automatic mode named for what goes out (STEREO_OUTPUT::NameOfAutomatic()): the words after
   //! "Same as movie", for a video of the layout movie, with the mode in use mode
   std::string LabelOfAutomatic(RenderStereoMode movie, bool inUse, RenderStereoMode mode) const;
+  //! Hades: asks how a 3D video that starts is to be shown (on the GUI thread), and shows it so
+  void AskStereoMode();
   void OnPlaybackStopped(void);
   //! Hades: side by side set, or left, as such a display comes or goes (on the GUI thread)
   void FollowTwoPictures();
@@ -147,6 +149,11 @@ private:
   //! resolution of the video now (CWinSystem::SetStereoWholeEyes())
   bool m_wholeEyesAsked{false};
   std::atomic<bool> m_wholeEyesShown{false};
+  //! Hades: AskStereoMode() waits for the answer; the video it asks about is over; and it is to ask
+  //! again after the answer, of another layout (on the GUI thread only)
+  bool m_asking{false};
+  bool m_askedOfOver{false};
+  bool m_askAgain{false};
   //! Hades: SetStereoMode() changes the setting of the mode (OnSettingChanged())
   bool m_settingFromHere{false};
   //! Hades: side by side is drawn because the display shows two pictures
