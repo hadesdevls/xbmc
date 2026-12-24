@@ -3196,6 +3196,22 @@
           </dependencies>
           <control type="toggle" />
         </setting>
+        <!-- Hades: a video at its own rate with VRR in the mode of the menus, without a change of mode
+             (xbmc/windowing/gbm/VrrVideo.h); off by default, shown where the output offers VRR -->
+        <setting id="videoscreen.hadesvrrvideo" type="boolean" label="42142" help="42143">
+          <requirement>
+            <and>
+              <condition>HAVE_GBM</condition>
+              <condition>HAS_GLES</condition>
+            </and>
+          </requirement>
+          <level>3</level>
+          <default>false</default>
+          <dependencies>
+            <dependency type="visible" on="property" name="supportsvrrvideo"/>
+          </dependencies>
+          <control type="toggle" />
+        </setting>
         <setting id="videoscreen.10bitsurfaces" type="integer" label="36098" help="36578">
         <requirement>HAS_DX</requirement>
           <level>3</level>

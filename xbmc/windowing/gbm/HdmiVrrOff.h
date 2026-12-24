@@ -24,7 +24,8 @@ namespace GBM
  *
  * NVKMS turns HDMI VRR on in every mode set of a display that declares it, from 50 Hz and 720 lines
  * up and from 110 % of the display's VRR minimum, and then sends the EMP of HDMI VRR with every
- * frame, whether flips use VRR or not. Kodi never flips with VRR (it never sets VRR_ENABLED): the
+ * frame, whether flips use VRR or not. Kodi flips with VRR (VRR_ENABLED) only for a video at its own
+ * rate (VrrVideo.h, off by default); otherwise the
  * refresh of the mode stays fixed, and the EMP only tells the display that VRR is on. nvidia-drm
  * gives NV_HDMI_VRR_OFF to every connector with a TMDS output of the GPU (an HDMI connector, the
  * TMDS output of a dual-mode DisplayPort one: nvidia-open-kernel-modules-9074; 9051 gave it only

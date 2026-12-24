@@ -21,6 +21,43 @@ extern "C"
 {
 #include <libdisplay-info/cta.h>
 #include <libdisplay-info/edid.h>
+
+  namespace
+  {
+  /*!
+ * \brief Hades: the range of AMD's FreeSync block in the CTA extensions of an EDID: a vendor-specific
+ *        data block with OUI 00-00-1A whose feature byte says FreeSync, its minimum and maximum
+ *        refresh rate in Hz in the bytes after it, as amdgpu reads it for an HDMI display
+ *        (parse_hdmi_amd_vsdb()); 0 and 0 without one
+ */
+  void FreeSyncRange(const std::vector<uint8_t>& edid, int& min, int& max)
+  {
+    min = max = 0;
+    for (size_t ext = 128; ext + 128 <= edid.size(); ext += 128)
+    {
+      const uint8_t* b = edid.data() + ext;
+      if (b[0] != 0x02)
+        continue;
+      const size_t end = std::min<size_t>(b[2], 127);
+      for (size_t i = 4; i < end;)
+      {
+        const unsigned int tag = b[i] >> 5;
+        const size_t length = b[i] & 0x1f;
+        if (i + 1 + length > end)
+          break;
+        // tag 3, OUI 00-00-1A (little-endian), then version, features, minimum, maximum
+        if (tag == 3 && length >= 7 && b[i + 1] == 0x1a && b[i + 2] == 0x00 && b[i + 3] == 0x00 &&
+            (b[i + 5] & 0x01) && b[i + 6] > 0 && b[i + 7] > b[i + 6])
+        {
+          min = b[i + 6];
+          max = b[i + 7];
+          return;
+        }
+        i += 1 + length;
+      }
+    }
+  }
+  } // namespace
 #include <libdisplay-info/info.h>
 }
 
@@ -478,6 +515,8 @@ CDisplayInfo::CDisplayInfo(const std::vector<uint8_t>& edid)
   m_ycbcr422 = EdidDeclaresYcbcr422(edid);
   // Hades: the HDR10+ block of any application version, 0 too (HDR10PlusVersion())
   m_hdr10PlusVersion = Hdr10PlusBlockVersion(edid);
+  // Hades: AMD's FreeSync block, read from the raw EDID (FreeSyncMin())
+  FreeSyncRange(edid, m_freeSyncMin, m_freeSyncMax);
   // Hades: and what NVIDIA's driver names 4K modes by (GetHdmiVicSink())
   m_hdmiVicSink = HdmiVicSinkOf(edid);
 }
@@ -562,12 +601,25 @@ void CDisplayInfo::Parse()
               // Hades: HDMI VRR (SupportsHdmiVrr())
               const auto* hf = di_cta_data_block_get_vendor_hdmi_forum(block);
               m_hdmiVrr |= hf && hf->scds.vrr_min_hz > 0;
+              // Hades: its range and QMS (HdmiVrrMin())
+              if (hf && hf->scds.vrr_min_hz > 0)
+              {
+                m_hdmiVrrMin = hf->scds.vrr_min_hz;
+                m_hdmiVrrMax = hf->scds.vrr_max_hz;
+              }
+              m_qms |= hf && hf->scds.supports_qms;
               break;
             }
             case DI_CTA_DATA_BLOCK_HDMI_SINK_CAP:
             {
               const auto* hf = di_cta_data_block_get_hdmi_sink_cap(block);
               m_hdmiVrr |= hf && hf->scds.vrr_min_hz > 0;
+              if (hf && hf->scds.vrr_min_hz > 0)
+              {
+                m_hdmiVrrMin = hf->scds.vrr_min_hz;
+                m_hdmiVrrMax = hf->scds.vrr_max_hz;
+              }
+              m_qms |= hf && hf->scds.supports_qms;
               break;
             }
             case DI_CTA_DATA_BLOCK_VIDEO_CAP:
@@ -674,6 +726,14 @@ void CDisplayInfo::LogInfo() const
               m_hdr10PlusVersion == 0 ? " (only metadata of version 0 go out to it)" : "");
   if (m_hdmiVrr)
     CLog::Log(LOGINFO, "[display-info] hdmi vrr: declared");
+  // Hades: what the display declares of variable refresh, which an LG TV changes with its VRR,
+  // FreeSync and QMS settings (for "Video at its own rate with VRR")
+  CLog::Log(LOGINFO, "[display-info] variable refresh: HDMI VRR {}; QMS {}; AMD FreeSync {}",
+            m_hdmiVrrMin > 0 ? StringUtils::Format("{} to {} Hz", m_hdmiVrrMin, m_hdmiVrrMax)
+                             : std::string("not declared"),
+            m_qms ? "declared" : "not declared",
+            m_freeSyncMin > 0 ? StringUtils::Format("{} to {} Hz", m_freeSyncMin, m_freeSyncMax)
+                              : std::string("not declared"));
 
   if (m_hdr_static_metadata)
   {

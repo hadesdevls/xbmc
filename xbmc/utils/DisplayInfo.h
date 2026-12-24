@@ -159,6 +159,16 @@ public:
   //! Hades: the display declares HDMI VRR: a VRRmin in its HDMI Forum block (HF-VSDB or HF-SCDB),
   //! the field NVKMS logs for HDMI VRR (nvDpyUpdateHdmiVRRCaps())
   bool SupportsHdmiVrr() const { return m_hdmiVrr; }
+  //! Hades: the VRR range of that HDMI Forum block, in Hz (0 and 0 where it declares none), whether
+  //! it declares QMS, and the range of AMD's FreeSync block (vendor data block, OUI 00-00-1A: amdgpu
+  //! takes the VRR of an HDMI display from it alone; 0 and 0 without one). An LG TV changes them with
+  //! its VRR, FreeSync and QMS settings. For "Video at its own rate with VRR"
+  //! (windowing/gbm/VrrVideo.h)
+  int HdmiVrrMin() const { return m_hdmiVrrMin; }
+  int HdmiVrrMax() const { return m_hdmiVrrMax; }
+  bool DeclaresQms() const { return m_qms; }
+  int FreeSyncMin() const { return m_freeSyncMin; }
+  int FreeSyncMax() const { return m_freeSyncMax; }
   //! Hades: what decides whether NVIDIA's driver names a 4K mode by an HDMI VIC and puts its CTA VIC in the
   //! AVI InfoFrame with HDR10+ (KODI::UTILS::NvkmsAviCtaVicWithHdr10Plus()), read from the raw EDID
   const HdmiVicSink& GetHdmiVicSink() const { return m_hdmiVicSink; }
@@ -289,6 +299,11 @@ private:
   bool m_dolbyVision = false;
   int m_hdr10PlusVersion{-1}; //!< Hades: see HDR10PlusVersion()
   bool m_hdmiVrr = false; //!< Hades: see SupportsHdmiVrr()
+  int m_hdmiVrrMin = 0; //!< Hades: see HdmiVrrMin()
+  int m_hdmiVrrMax = 0;
+  bool m_qms = false;
+  int m_freeSyncMin = 0;
+  int m_freeSyncMax = 0;
   bool m_ycbcr422 = false; //!< Hades: see SupportsYCbCr422()
   HdmiVicSink m_hdmiVicSink; //!< Hades: see GetHdmiVicSink()
   DolbyVideoBlock m_dolbyVideo; //!< read from the raw EDID, see the constructor
