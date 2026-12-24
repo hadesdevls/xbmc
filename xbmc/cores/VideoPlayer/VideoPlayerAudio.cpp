@@ -107,12 +107,14 @@ public:
   CDVDMsgAudioCodecChange(const CDVDStreamInfo& hints,
                           std::unique_ptr<CDVDAudioCodec> codec,
                           bool livePassthrough,
-                          const LIVEAUDIO::SETTINGS::SGenerations& settings)
+                          const LIVEAUDIO::SETTINGS::SGenerations& settings,
+                          uint64_t ticket)
     : CDVDMsg(GENERAL_STREAMCHANGE),
       m_codec(std::move(codec)),
       m_hints(hints),
       m_livePassthrough(livePassthrough),
-      m_settings(settings)
+      m_settings(settings),
+      m_ticket(ticket)
   {}
   ~CDVDMsgAudioCodecChange() override = default;
 
@@ -120,6 +122,7 @@ public:
   CDVDStreamInfo  m_hints;
   bool m_livePassthrough; //!< Hades: see CVideoPlayerAudio::m_livePassthrough
   LIVEAUDIO::SETTINGS::SGenerations m_settings; //!< Hades: see CVideoPlayerAudio::m_settingsSeen
+  const uint64_t m_ticket;
 };
 
 CVideoPlayerAudio::CVideoPlayerAudio(CDVDClock* pClock,
@@ -301,6 +304,8 @@ bool CVideoPlayerAudio::OpenStream(CDVDStreamInfo hints)
                                     : std::string("the passthrough decoder could not open it"));
   }
 
+  // Retire the previous stream now. Frames still in its queue cannot claim the new output.
+  const uint64_t ticket = CServiceBroker::GetDataCacheCore().BeginVideoAudio();
   if(m_messageQueue.IsInited())
   {
     {
@@ -308,11 +313,12 @@ bool CVideoPlayerAudio::OpenStream(CDVDStreamInfo hints)
       m_streamChange = true;
     }
     m_messageQueue.Put(std::make_shared<CDVDMsgAudioCodecChange>(hints, std::move(codec),
-                                                                 livePassthrough, settings),
+                                                                 livePassthrough, settings, ticket),
                        0);
   }
   else
   {
+    m_outputTicket = ticket;
     OpenStream(hints, std::move(codec), livePassthrough, settings);
     m_messageQueue.Init();
     CLog::Log(LOGINFO, "Creating audio thread");
@@ -333,6 +339,7 @@ void CVideoPlayerAudio::OpenStream(CDVDStreamInfo& hints,
   m_surroundLevelSaid = -1.0;
 
   m_processInfo.ResetAudioCodecInfo();
+  m_outputReported = false;
   m_streamInfoSaid = false;
   m_streamInfoSaidAgain = false;
 
@@ -447,6 +454,7 @@ void CVideoPlayerAudio::Close(bool bWaitForBuffers, bool end)
   // sounds of the interface (PCM 2.0); a stream that is not the end waits 1 s more, for the one
   // that follows: of the same format, it plays on the output as it is (a receiver locks on to
   // nothing new); of another, the output is opened once, for it
+  ReportOutput(false);
   m_audioSink.Destroy(end);
   m_outputWorks = false;
   m_outputFailed = false;
@@ -705,6 +713,7 @@ void CVideoPlayerAudio::Process()
     else if (pMsg->IsType(CDVDMsg::GENERAL_STREAMCHANGE))
     {
       auto msg = std::static_pointer_cast<CDVDMsgAudioCodecChange>(pMsg);
+      m_outputTicket = msg->m_ticket;
       OpenStream(msg->m_hints, std::move(msg->m_codec), msg->m_livePassthrough, msg->m_settings);
       msg->m_codec = NULL;
     }
@@ -910,6 +919,7 @@ bool CVideoPlayerAudio::ProcessDecoderOutput(DVDAudioFrame &audioframe)
       else
       {
         // not now (see m_outputWorks), but an output of another format is never fed
+        ReportOutput(false);
         m_audioSink.Destroy(false);
         m_outputWorks = false;
       }
@@ -998,6 +1008,7 @@ bool CVideoPlayerAudio::ProcessDecoderOutput(DVDAudioFrame &audioframe)
       if (!m_outputFailingSince)
         CLog::Log(LOGERROR, "{} - the audio engine has no sink for the stream", __FUNCTION__);
       m_outputAccepted = true;
+      ReportOutput(false);
       m_audioSink.Destroy(false);
       OutputNotWorking();
     }
@@ -1040,6 +1051,7 @@ bool CVideoPlayerAudio::ProcessDecoderOutput(DVDAudioFrame &audioframe)
 
     if (framesOutput > 0)
     {
+      ReportOutput(true);
       m_outputWorks = true;
       m_outputAccepted = false;
       m_outputFailingSince.reset();
@@ -1174,11 +1186,21 @@ void CVideoPlayerAudio::HoldForDtsProfile(const std::shared_ptr<CDVDMsg>& msg)
   m_dtsHeld.clear();
 }
 
+void CVideoPlayerAudio::ReportOutput(bool started)
+{
+  if (m_outputReported != started)
+  {
+    m_outputReported = started;
+    CServiceBroker::GetDataCacheCore().SetVideoAudioStarted(m_outputTicket, started);
+  }
+}
+
 void CVideoPlayerAudio::SetupOutput(const DVDAudioFrame& audioframe)
 {
   if (m_speed)
     m_audioSink.Drain();
 
+  ReportOutput(false);
   m_audioSink.Destroy(false);
   m_outputWorks = false;
 

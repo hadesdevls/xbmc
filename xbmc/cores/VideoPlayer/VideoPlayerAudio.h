@@ -23,6 +23,7 @@
 
 #include <atomic>
 #include <chrono>
+#include <cstdint>
 #include <list>
 #include <memory>
 #include <mutex>
@@ -107,6 +108,7 @@ protected:
   bool OutputRetryDue() const;
   //! \brief The output could not be created, or the engine has no sink for it.
   void OutputNotWorking();
+  void ReportOutput(bool started);
   //! Hades: tells the player information what the stream is (its layout, rate, bits, decoder)
   void PublishStreamInfo(const DVDAudioFrame& audioframe);
   //! Hades: tells it again where the audio engine cleared it (see m_streamInfoSaid)
@@ -194,6 +196,9 @@ protected:
   // - otherwise (an engine that is suspended while the display changes its mode, or busy
   //   opening its sink, or without it for an instant) the frame waits, as before.
   // An output that has worked is left to the engine, as before.
+  // Reporting is per stream even when playback reuses a working output.
+  uint64_t m_outputTicket{0};
+  bool m_outputReported{false};
   bool m_outputWorks = false; //!< the output has taken data of this stream
   bool m_outputFailed = false; //!< the player was told
   //! the engine accepted the stream and then had no sink for it: it is the stream (its device,

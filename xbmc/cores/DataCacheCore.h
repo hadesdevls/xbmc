@@ -13,6 +13,7 @@
 
 #include <atomic>
 #include <chrono>
+#include <cstdint>
 #include <optional>
 #include <string>
 #include <vector>
@@ -87,6 +88,12 @@ public:
    * @return True if interlaced, otherwise false
    */
   bool IsVideoInterlaced();
+
+  // Hades: a sink may stay open for silence, interface sounds or the previous video.
+  // The ticket belongs to the selected stream, including while its codec change is queued.
+  uint64_t BeginVideoAudio();
+  void SetVideoAudioStarted(uint64_t ticket, bool started);
+  uint64_t StartedVideoAudio();
 
   // player audio info
   void SetAudioDecoderName(std::string name);
@@ -293,6 +300,8 @@ protected:
   } m_playerVideoInfo;
 
   CCriticalSection m_audioPlayerSection;
+  uint64_t m_videoAudioTicket{0};
+  bool m_videoAudioStarted{false};
   struct SPlayerAudioInfo
   {
     std::string decoderName;

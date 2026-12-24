@@ -321,7 +321,7 @@
 	</variable>
 	<variable name="HadesOvAudioOutVar">
 		<value condition="String.IsEqual(Window(Home).Property(hades.audio.path),pcm)">$ADDON[skin.estuary 51821]</value>
-		<value>$VAR[HadesAudioOutVar]</value>
+		<value condition="!String.IsEmpty(Window(Home).Property(hades.audio.path))">$VAR[HadesAudioOutVar]</value>
 	</variable>
 	<variable name="HadesOvDVOutVar">
 		<value condition="String.IsEqual(Window(Home).Property(hades.dv.state),native) + String.IsEqual(Window(Home).Property(hades.dv.transport),lowlatency)">$ADDON[skin.estuary 52860]</value>

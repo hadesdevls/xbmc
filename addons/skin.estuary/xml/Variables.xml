@@ -1079,7 +1079,7 @@
 	     audio page in full -->
 	<variable name="HadesOvAudioOutVar">
 		<value condition="String.IsEqual(Window(Home).Property(hades.audio.path),pcm)">$ADDON[skin.estuary 51821]</value>
-		<value>$VAR[HadesAudioOutVar]</value>
+		<value condition="!String.IsEmpty(Window(Home).Property(hades.audio.path))">$VAR[HadesAudioOutVar]</value>
 	</variable>
 	<variable name="HadesAudioOutVar">
 		<value condition="String.IsEqual(Window(Home).Property(hades.audio.path),none)">$ADDON[skin.estuary 51822]</value>

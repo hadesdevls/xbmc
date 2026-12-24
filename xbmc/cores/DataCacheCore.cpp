@@ -29,6 +29,7 @@ CDataCacheCore& CDataCacheCore::GetInstance()
 
 void CDataCacheCore::Reset()
 {
+  BeginVideoAudio();
   {
     std::unique_lock lock(m_stateSection);
     m_stateInfo = {};
@@ -50,6 +51,28 @@ void CDataCacheCore::Reset()
   m_timeInfo = {};
 }
 
+uint64_t CDataCacheCore::BeginVideoAudio()
+{
+  std::unique_lock lock(m_audioPlayerSection);
+  m_videoAudioStarted = false;
+  return ++m_videoAudioTicket;
+}
+
+void CDataCacheCore::SetVideoAudioStarted(uint64_t ticket, bool started)
+{
+  std::unique_lock lock(m_audioPlayerSection);
+  if (ticket == m_videoAudioTicket)
+    m_videoAudioStarted = started;
+}
+
+uint64_t CDataCacheCore::StartedVideoAudio()
+{
+  std::unique_lock lock(m_audioPlayerSection);
+  return m_videoAudioStarted ? m_videoAudioTicket : 0;
+}
+
+// ActiveAE can clear the format when reopening its sink for the same stream.
+// The stream still owns its ticket, including while playback is paused.
 void CDataCacheCore::ResetAudioCache()
 {
   {
