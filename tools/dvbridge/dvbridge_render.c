@@ -5030,6 +5030,14 @@ static void subtitles_gone(struct dvbridge_renderer *r)
     r->sub_gone = false;
 }
 
+/* (to the state committed, which the next frame is prepared from; a renderer that serializes from another's state,
+ * for a reference, changes nothing of it) */
+void dvbridge_render_seeked(struct dvbridge_renderer *r)
+{
+    if (r && !r->serializer)
+        dvbridge_seeked(r->context);
+}
+
 bool dvbridge_render_pack(struct dvbridge_renderer *r, struct dvbridge_gl_packer *packer,
                           unsigned framebuffer, int width, int height, bool flip, int cover)
 {

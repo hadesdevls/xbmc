@@ -902,6 +902,11 @@ void dvbridge_render_set_cover_box(struct dvbridge_renderer *renderer, const int
  * coming over stays in the level 5 area sent (DVBRIDGE_DV_COVER_SUBTITLES, issue #40). */
 #define DVBRIDGE_RENDER_SUBTITLES 1
 void dvbridge_render_set_subtitles(struct dvbridge_renderer *renderer, const int box[4], unsigned stream);
+/* Hades: the renderer's queue was emptied (a seek, a chapter, another stream), told before the frame after it is
+ * drawn: a bar held for subtitles that the seek lets go is armed again from the frame of the seek
+ * (dvbridge_seeked()). */
+#define DVBRIDGE_RENDER_SEEKED 1
+void dvbridge_render_seeked(struct dvbridge_renderer *renderer);
 struct dvbridge_gl_packer;
 bool dvbridge_render_pack(struct dvbridge_renderer *renderer, struct dvbridge_gl_packer *packer,
                           unsigned framebuffer, int width, int height, bool flip_y, int cover);

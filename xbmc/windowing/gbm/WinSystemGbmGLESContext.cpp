@@ -9209,6 +9209,9 @@ bool CWinSystemGbmGLESContext::RenderDVBridge(const CDVBridgeGLES::Layer& layer,
       step.Seeked();
     m_dvGuiLevel.Seeked();
     m_dvGuiStep.Seeked();
+    // (and a bar held for subtitles: armed again from the frame of the seek while they stay on,
+    // told before this frame is drawn: issue #40, dvbridge_seeked())
+    m_dvBridge->Seeked();
   }
   // The fidelity step-down level of this frame, by its format and by the levels that change
   // anything for it: the way of drawing it is chosen, and its time measured, with it
