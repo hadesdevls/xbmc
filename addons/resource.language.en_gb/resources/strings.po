@@ -36003,6 +36003,10 @@ msgctxt "#67288"
 msgid "That file does not go with this meter. Choose another one, or go on without it."
 msgstr ""
 
+msgctxt "#67289"
+msgid "You can go on: two minutes, first with a black screen."
+msgstr ""
+
 msgctxt "#67411"
 msgid "equalizer"
 msgstr ""

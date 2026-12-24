@@ -3852,6 +3852,10 @@ msgctxt "#67288"
 msgid "That file does not go with this meter. Choose another one, or go on without it."
 msgstr "Ese archivo no va con este medidor. Elige otro, o sigue sin él."
 
+msgctxt "#67289"
+msgid "You can go on: two minutes, first with a black screen."
+msgstr "Puedes seguir: dos minutos, y primero la pantalla en negro."
+
 msgctxt "#67411"
 msgid "equalizer"
 msgstr "ecualizador"

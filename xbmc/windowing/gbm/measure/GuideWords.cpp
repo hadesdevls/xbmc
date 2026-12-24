@@ -94,6 +94,12 @@ unsigned int WhyNot(const std::string& word)
 {
   return word == "as-hdr" ? 67085 : word == "none" ? 67086 : 67087;
 }
+
+//! These read what is dark for up to 19 seconds, and that is how the check begins
+bool IsSlow(const std::string& meter)
+{
+  return meter == "Spyder3" || meter == "Spyder4" || meter == "Spyder5";
+}
 } // namespace
 
 std::string Models()
@@ -177,7 +183,11 @@ Sheet SheetOf(const State& s, const Words& w, char mark)
         add(Press::NEXT, w(RESUME));
       else
       {
-        out.note = s.light < 0.0 ? w(67059) : Put(w(67057), light(s.light)) + "\n" + w(s.steady ? 67058 : 67059);
+        out.note = s.light < 0.0 ? w(67059)
+                                 : Put(w(67057), light(s.light)) + "\n" +
+                                       w(!s.steady         ? 67059
+                                         : IsSlow(s.meter) ? 67289
+                                                           : 67058);
         add(Press::NEXT, w(67060));
       }
       add(Press::BACK, w(s.from == Step::UNPLUGGED ? 67155 : PREVIOUS));
