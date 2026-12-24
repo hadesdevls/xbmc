@@ -587,7 +587,25 @@ bool CWinSystemGbm::GetStereoOffers(std::vector<STEREO::Offer>& offers,
   allowed.framePacking = !m_stereoRefusedFramePacking;
   allowed.halfModes = !m_stereoRefusedHalfModes;
   allowed.infoFrame = !m_stereoRefusedInfoFrame;
+  // With a whitelist of modes, a timing of another size than the one Kodi chose is taken only
+  // where the whitelist has its 2D mode
   allowed.otherSize = !CResolutionUtils::HasWhitelist();
+  if (!allowed.otherSize)
+  {
+    for (const auto& listed : settings->GetList(CSettings::SETTING_VIDEOSCREEN_WHITELIST))
+    {
+      const RESOLUTION_INFO info = CDisplaySettings::GetInstance().GetResolutionInfo(
+          CDisplaySettings::GetInstance().GetResFromString(listed.asString()));
+      if (info.strId.empty())
+        continue;
+      const int index = std::atoi(info.strId.c_str());
+      for (STEREO::Offer& offer : offers)
+      {
+        if (offer.base == index)
+          offer.whitelisted = true;
+      }
+    }
+  }
 
   // A driver that takes the HDMI vendor InfoFrame from its user (nvidia-drm) can tell the
   // display of a half layout in the 2D mode, for the timings that the display's EDID says it
