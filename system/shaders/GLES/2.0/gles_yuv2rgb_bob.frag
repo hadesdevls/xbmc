@@ -21,6 +21,8 @@
 #version 100
 
 precision highp float;
+// Hades: the samples at full precision too (a lowp sample may be a 16-bit float)
+precision highp sampler2D;
 uniform sampler2D m_sampY;
 uniform sampler2D m_sampU;
 uniform sampler2D m_sampV;

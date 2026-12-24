@@ -21,6 +21,8 @@
 #version 100
 
 precision highp float;
+// Hades: the picture's samples and the weights at full precision too (a lowp sample may be a 16-bit float)
+precision highp sampler2D;
 
 uniform sampler2D img;
 uniform vec2 stepxy;
