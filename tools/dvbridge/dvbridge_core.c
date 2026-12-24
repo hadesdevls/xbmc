@@ -119,6 +119,12 @@ void dvbridge_set_form(struct dvbridge_context *context, int l5, unsigned form)
     context->state.l3_neutral = (form & DVBRIDGE_FORM_L3_NEUTRAL) != 0;
 }
 
+void dvbridge_set_black_step(struct dvbridge_context *context, int step)
+{
+    if (context)
+        context->state.black_step = step < -2048 ? -2048 : step > 2047 ? 2047 : step;
+}
+
 void dvbridge_set_cm40_video(struct dvbridge_context *context, unsigned video, bool menus,
                              const struct dvbridge_cm40_decision *known)
 {
@@ -344,6 +350,11 @@ bool dvbridge_candidate_reading(const struct dvbridge_candidate *candidate,
     reading->level_order = r->level_order;
     reading->l3_added = r->l3_added;
     reading->l254_zeroed = r->l254_zeroed;
+    reading->black_step = candidate->state.black_step;
+    reading->black_l2 = r->black_l2;
+    reading->black_l8 = r->black_l8;
+    reading->black_clamped = r->black_clamped;
+    reading->black_l2_added = r->black_l2_added;
     reading->cm40_auto = candidate->state.cm40_auto && candidate->state.cm40_auto_on;
     reading->cm40_auto_source = candidate->state.cm40_auto_source;
     reading->cm40_auto_revoked = candidate->state.cm40_auto_revoked;

@@ -605,6 +605,8 @@ public:
   static constexpr auto SETTING_VIDEOSCREEN_HADESDVLEVELORDER = "videoscreen.hadesdvlevelorder";
   static constexpr auto SETTING_VIDEOSCREEN_HADESDVL254ZERO = "videoscreen.hadesdvl254zero";
   static constexpr auto SETTING_VIDEOSCREEN_HADESDVL3NEUTRAL = "videoscreen.hadesdvl3neutral";
+  //! Hades: the black adjustment of standard (TV-led) Dolby Vision output (dvbridge_metadata.h, black_step)
+  static constexpr auto SETTING_VIDEOSCREEN_HADESDVBLACKSTEP = "videoscreen.hadesdvblackstep";
   static constexpr auto SETTING_VIDEOSCREEN_HADESDVAVIBT2020 = "videoscreen.hadesdvavibt2020";
   static constexpr auto SETTING_VIDEOSCREEN_HADESDVGAMUTFINE = "videoscreen.hadesdvgamutfine";
   //! ... and whether a picture on the screen is kept there instead of being drawn again
