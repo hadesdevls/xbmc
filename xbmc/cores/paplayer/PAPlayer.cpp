@@ -243,7 +243,15 @@ bool PAPlayer::OpenFile(const CFileItem& file, const CPlayerOptions &options)
   {
     CloseAllStreams(!m_isPaused);
     StopThread();
-    m_isPaused = false; // Make sure to reset the pause state
+    if (m_isPaused)
+    {
+      // The old player thread has stopped. A fresh stream starts at
+      // normal speed even when the caller reuses a paused player.
+      m_isPaused = false;
+      m_signalSpeedChange.store(false, std::memory_order_relaxed);
+      m_playbackSpeed = 1;
+      CDataCacheCore::GetInstance().SetSpeed(1.0, 1.0);
+    }
   }
 
   {
