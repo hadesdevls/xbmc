@@ -20,6 +20,7 @@
 #include "utils/ModeChangeTime.h"
 #include "utils/StringUtils.h"
 #include "utils/log.h"
+#include "windowing/gbm/FrlKeep.h"
 #include "windowing/gbm/FrlModeChange.h"
 #include "windowing/gbm/HDR10PlusOutput.h"
 #include "windowing/gbm/HdmiVrrOff.h"
@@ -418,6 +419,9 @@ bool CDRMAtomic::DrmAtomicCommit(int fb_id, int flags, bool rendered, bool video
         CHDR10PlusOutput::Without(m_req->Value(m_connector, CHDR10PlusOutput::PROPERTY));
     const auto withoutVrrOff =
         CHdmiVrrOff::Without(m_req->Value(m_connector, CHdmiVrrOff::PROPERTY));
+    // (and the modes of videos kept on HDMI FRL, FrlKeep.h: the link as the driver chooses it)
+    const auto withoutFrlKeep =
+        FRL_KEEP::Without(m_req->Value(m_connector, FRL_KEEP::PROPERTY));
     bool again = false;
     if (without && m_req->AddProperty(m_connector, CHDR10PlusOutput::PROPERTY, *without))
     {
@@ -426,11 +430,21 @@ bool CDRMAtomic::DrmAtomicCommit(int fb_id, int flags, bool rendered, bool video
     }
     if (withoutVrrOff && m_req->AddProperty(m_connector, CHdmiVrrOff::PROPERTY, *withoutVrrOff))
       again = true;
+    if (withoutFrlKeep &&
+        m_req->AddProperty(m_connector, FRL_KEEP::PROPERTY, *withoutFrlKeep))
+    {
+      again = true;
+      CLog::LogF(LOGWARNING,
+                 "HDMI FRL: the driver refused the test of a change of mode with {} 1 ({}): "
+                 "it is tested again with the link as the driver chooses it",
+                 FRL_KEEP::PROPERTY, strerror(error));
+    }
     if (again)
     {
-      CLog::LogF(LOGDEBUG, "test commit failed: ({}) - testing it again without {}{}",
+      CLog::LogF(LOGDEBUG, "test commit failed: ({}) - testing it again without {}{}{}",
                  strerror(error), without ? CHDR10PlusOutput::PROPERTY : "",
-                 withoutVrrOff ? (without ? " and HDMI VRR off" : "HDMI VRR off") : "");
+                 withoutVrrOff ? (without ? " and HDMI VRR off" : "HDMI VRR off") : "",
+                 withoutFrlKeep ? " and the link kept on FRL" : "");
       ret = drmModeAtomicCommit(m_fd, m_req->Get(), flags | DRM_MODE_ATOMIC_TEST_ONLY, nullptr);
     }
   }
