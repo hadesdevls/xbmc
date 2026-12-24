@@ -124,6 +124,11 @@ protected:
     return m_connectors;
   }
   const std::vector<std::unique_ptr<CDRMCrtc>>& GetCrtcs() const { return m_crtcs; }
+  //! Whether a graphics device that Kodi does not use drives a display
+  bool HasOtherDevices() const { return !m_otherDeviceNodes.empty(); }
+  //! Turns the outputs of those devices off. The devices are then kept open until
+  //! DestroyDrm(): the kernel turns the displays of a device on again when it is closed.
+  void DisableOtherDevices();
 
   int m_fd{-1};
   CDRMConnector* m_connector{nullptr};
@@ -162,6 +167,10 @@ private:
   //! The outputs of the other graphics devices that Kodi could use, as they were when this one
   //! was chosen: the settings offer the connected ones after those of this device.
   std::vector<std::vector<DRMOutput>> m_otherOutputs;
+  //! The primary nodes of the graphics devices that Kodi does not use and that drive a display
+  std::vector<std::string> m_otherDeviceNodes;
+  //! Those devices, held open once their outputs were turned off
+  std::vector<int> m_otherDeviceFds;
   std::vector<std::unique_ptr<CDRMConnector>> m_connectors;
   std::vector<std::unique_ptr<CDRMEncoder>> m_encoders;
   std::vector<std::unique_ptr<CDRMCrtc>> m_crtcs;
