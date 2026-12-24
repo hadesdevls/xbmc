@@ -204,6 +204,16 @@ struct dvbridge_hdr10_mapping {
      * value of the picture. DVBRIDGE_TRIMS_OFF_UNSAID where nothing sets it: nothing looked for,
      * nothing said, as before, bit for bit. */
     int trims_off;
+    /* Hades: brighter than mastered (DVBRIDGE_EXPAND_*), a choice that is not the most faithful: a scene whose
+     * brightest is below the display's peak is taken up towards it (dvbridge_display_mapping()), for an HDR10
+     * target. DVBRIDGE_EXPAND_OFF where nothing sets it: as before, bit for bit; another value counts as it. */
+    int expand;
+};
+/* Hades: dvbridge_hdr10_mapping::expand */
+enum {
+    DVBRIDGE_EXPAND_OFF = 0,
+    DVBRIDGE_EXPAND_HIGHLIGHTS = 1, /* from halfway between the scene's average and its brightest, in PQ */
+    DVBRIDGE_EXPAND_MIDTONES = 2,   /* from 10 cd/m2: the mid-tones too */
 };
 /* Hades: why the trim pass of a mapping is not drawn (dvbridge_hdr10_mapping::trims_off) */
 enum {
@@ -231,7 +241,7 @@ static inline bool dvbridge_hdr10_mapping_same(const struct dvbridge_hdr10_mappi
     if (a->peak != b->peak || a->gamut != b->gamut || a->curve != b->curve ||
         a->target != b->target || a->source_known != b->source_known || a->black != b->black ||
         a->gamma22 != b->gamma22 || a->gamma != b->gamma || a->trims != b->trims ||
-        a->trims_off != b->trims_off)
+        a->trims_off != b->trims_off || a->expand != b->expand)
         return false;
     for (int i = 0; i < 8; ++i)
         if ((a->source_known && a->source_xy[i] != b->source_xy[i]) ||
