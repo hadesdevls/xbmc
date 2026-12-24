@@ -235,12 +235,12 @@ bool CRenderManager::Configure(const VideoPicture& picture,
     m_lookAhead = lookAhead;
     m_renderState = STATE_CONFIGURING;
     m_stateEvent.Reset();
-    m_clockSync.Reset();
-    m_dvdClock.SetVsyncAdjust(0);
     m_pConfigPicture = std::make_unique<VideoPicture>();
     m_pConfigPicture->CopyRef(picture);
 
     std::unique_lock lock2(m_presentlock);
+    m_clockSync.Reset();
+    m_dvdClock.SetVsyncAdjust(0);
     m_presentstep = PRESENT_READY;
     m_presentevent.notifyAll();
   }
@@ -477,6 +477,10 @@ void CRenderManager::FrameMove()
       UpdateLatencyTweak();
       firstFrame = true;
       FrameWait(50ms);
+      // The video thread can change the rate or request another configuration while we wait.
+      lock.lock();
+      if (m_renderState != STATE_CONFIGURED)
+        return;
     }
 
     CheckEnableClockSync();
