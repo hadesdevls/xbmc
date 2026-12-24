@@ -692,6 +692,9 @@ std::string CGUIDialogSettingsBase::GetLocalizedString(uint32_t labelId) const
   // the depth of HDR on the link (NVIDIA): label, help, values
   if (labelId >= 39873 && labelId <= 39876)
     return CGUIUtils::GetHadesString(labelId, 32114 + (labelId - 39873));
+  // HDR at more than 8 bits where the card sends RGB at 8 (NVIDIA): label, help
+  if (labelId == 41011 || labelId == 41012)
+    return CGUIUtils::GetHadesString(labelId, 32510 + (labelId - 41011));
   // native output, and Dolby Vision as HDR10 mapped to the display: labels, help, values
   if (labelId >= 39830 && labelId <= 39847)
     return CGUIUtils::GetHadesString(labelId, 31770 + (labelId - 39830));
