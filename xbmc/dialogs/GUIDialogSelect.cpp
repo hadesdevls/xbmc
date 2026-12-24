@@ -397,8 +397,31 @@ void CGUIDialogSelect::OnWindowLoaded()
   m_viewControl.AddView(GetControl(CONTROL_DETAILED_LIST));
 }
 
+namespace
+{
+//! Hades: whether what a row says under its name is sure to take one line, so that a skin can put both in the middle
+bool TakesOneLine(const std::string& text)
+{
+  constexpr size_t MOST = 56;
+  size_t size = 0;
+  for (const unsigned char c : text)
+  {
+    if (c == '\n')
+      return false;
+    // (the letters of three bytes or more can be twice as wide)
+    if ((c & 0xC0) != 0x80)
+      size += c >= 0xE0 ? 2 : 1;
+  }
+  return size <= MOST && text.find("[CR]") == std::string::npos;
+}
+} // namespace
+
 void CGUIDialogSelect::OnInitWindow()
 {
+  if (m_useDetails)
+    for (const auto& item : *m_vecList)
+      item->SetProperty("hades.oneline", TakesOneLine(item->GetLabel2()));
+
   m_viewControl.SetItems(*m_vecList);
   m_selectedItems.clear();
   for(int i = 0 ; i < m_vecList->Size(); i++)
