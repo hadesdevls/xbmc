@@ -676,6 +676,9 @@ std::string CGUIDialogSettingsBase::GetLocalizedString(uint32_t labelId) const
   // the help of the preferred 3D mode (System > Display), with the outputs of 1.3
   if (labelId == 63532)
     return CGUIUtils::GetHadesString(63532, 55532);
+  // side by side on AR glasses (System > Display): label, help
+  if (labelId == 63533 || labelId == 63534)
+    return CGUIUtils::GetHadesString(labelId, 55534 + (labelId - 63533));
   // the engine of native Dolby Vision output (System > Display): the group, labels, help, values
   if (labelId >= 59964 && labelId <= 59977)
     return CGUIUtils::GetHadesString(labelId, 51900 + (labelId - 59964));

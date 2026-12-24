@@ -91,6 +91,11 @@ private:
   //! each eye whole), for the notification
   std::string LabelOfOutput(RenderStereoMode mode) const;
   void OnPlaybackStopped(void);
+  //! Hades: the display shows two pictures side by side (CWinSystem::ShowsTwoPictures(): AR glasses
+  //! in 3D), and the setting lets the interface follow it (videoscreen.hadestwopictures)
+  bool TwoPicturesFollowed() const;
+  //! Hades: side by side set, or left, as such a display comes or goes (on the GUI thread)
+  void FollowTwoPictures();
 
   /**
    * @brief will convert a string representation into a GUI stereo mode
@@ -118,4 +123,9 @@ private:
   std::atomic<bool> m_wholeEyesShown{false};
   //! Hades: SetStereoMode() changes the setting of the mode (OnSettingChanged())
   bool m_settingFromHere{false};
+  //! Hades: side by side is drawn because the display shows two pictures
+  //! (STEREO_OUTPUT::OnTwoPictureDisplay()), for the mode asked then (m_twoPicturesAsked), which is set
+  //! again when such a display goes (FollowTwoPictures())
+  std::atomic<bool> m_twoPicturesInUse{false};
+  std::atomic<RenderStereoMode> m_twoPicturesAsked{RenderStereoMode::OFF};
 };
