@@ -18,6 +18,8 @@
 #include <string>
 #include <vector>
 
+class IPlayer;
+
 class CDataCacheCore
 {
 public:
@@ -25,6 +27,8 @@ public:
   virtual ~CDataCacheCore();
   static CDataCacheCore& GetInstance();
   void Reset();
+  void SetPlayerOwner(const IPlayer* player);
+  bool ResetForPlayer(const IPlayer* player);
   void ResetAudioCache();
   bool HasAVInfoChanges();
   void SignalVideoInfoChange();
@@ -91,9 +95,9 @@ public:
 
   // Hades: a sink may stay open for silence, interface sounds or the previous video.
   // The ticket belongs to the selected stream, including while its codec change is queued.
-  uint64_t BeginVideoAudio();
-  void SetVideoAudioStarted(uint64_t ticket, bool started);
-  uint64_t StartedVideoAudio();
+  uint64_t BeginPlayerAudio(bool syncToDisplay = false);
+  void SetPlayerAudioStarted(uint64_t ticket, bool started);
+  uint64_t StartedPlayerAudio(bool* syncToDisplay = nullptr);
 
   // player audio info
   void SetAudioDecoderName(std::string name);
@@ -299,9 +303,12 @@ protected:
     int queueDataLevel;
   } m_playerVideoInfo;
 
+  CCriticalSection m_ownerSection;
+  const IPlayer* m_playerOwner{nullptr};
   CCriticalSection m_audioPlayerSection;
-  uint64_t m_videoAudioTicket{0};
-  bool m_videoAudioStarted{false};
+  uint64_t m_audioTicket{0};
+  bool m_audioStarted{false};
+  bool m_audioSyncToDisplay{false};
   struct SPlayerAudioInfo
   {
     std::string decoderName;

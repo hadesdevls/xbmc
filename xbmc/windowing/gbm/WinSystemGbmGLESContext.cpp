@@ -161,7 +161,6 @@ extern "C"
 #include "DVEndOfStream.h"
 #include "DVLatency.h"
 #include "DVPassTimes.h"
-#include "cores/VideoPlayer/LivePassthrough.h"
 #include "cores/VideoPlayer/DVDCodecs/Video/DVOutputMemory.h"
 #include "cores/VideoPlayer/DVDCodecs/Video/DVPlaybackPolicy.h"
 #include "cores/VideoPlayer/DVDStreamInfo.h"
@@ -196,6 +195,7 @@ struct PlayingSound
 {
   AudioStreamInfo track;
   uint64_t ticket{0};
+  bool syncToDisplay{false};
   bool missing{false};
   bool ready{false};
   AEAudioFormat sink;
@@ -206,12 +206,11 @@ struct PlayingSound
   int bitrate{0};
 };
 
-PlayingSound ReadPlayingSound(const CApplicationPlayer& player, bool video)
+PlayingSound ReadPlayingSound(const CApplicationPlayer& player)
 {
   auto& cache = CServiceBroker::GetDataCacheCore();
   PlayingSound sound;
-  if (video)
-    sound.ticket = cache.StartedVideoAudio();
+  sound.ticket = cache.StartedPlayerAudio(&sound.syncToDisplay);
   player.GetAudioStreamInfo(CURRENT_STREAM, sound.track);
   if (!sound.track.valid)
     return {};
@@ -220,22 +219,22 @@ PlayingSound ReadPlayingSound(const CApplicationPlayer& player, bool video)
   if (ae && !ae->IsSuspended())
   {
     sound.missing = ae->HasNoSink();
-    if (!sound.missing && (!video || sound.ticket))
+    if (!sound.missing && sound.ticket)
       sound.ready = ae->GetCurrentSinkFormat(sound.sink) &&
                     sound.sink.m_dataFormat != AE_FMT_INVALID && sound.sink.m_sampleRate &&
                     sound.sink.m_channelLayout.Count();
   }
 
-  // Music uses its own player. For video, the decoder can report a source format
-  // even when every frame has had to be dropped for lack of an output.
-  if (!video || sound.ticket)
+  // A decoder may have reported its format before the output started. Music can
+  // also switch tracks with the same output while the player information is read.
+  if (sound.ticket)
   {
     sound.presentation = cache.GetAudioPresentation();
     sound.channels = cache.GetAudioChannels();
     sound.rate = cache.GetAudioSampleRate();
     sound.bits = cache.GetAudioBitsPerSample();
     sound.bitrate = cache.GetAudioLiveBitRate();
-    if (video && sound.ticket != cache.StartedVideoAudio())
+    if (sound.ticket != cache.StartedPlayerAudio())
       return {};
   }
   return sound;
@@ -14200,7 +14199,7 @@ void CWinSystemGbmGLESContext::PublishPlaybackSummary(const std::map<std::string
         m_stereo3dSignal.load(std::memory_order_relaxed),
         m_stereo3dBy.load(std::memory_order_relaxed),
         StringUtils::Format("{}x{}", cache.GetVideoWidth(), cache.GetVideoHeight()));
-    const auto sound = ReadPlayingSound(*player, true);
+    const auto sound = ReadPlayingSound(*player);
     const auto& format = sound.sink;
     std::string sink = sound.missing ? "none" : "unknown";
     if (sound.ready)
@@ -16987,7 +16986,7 @@ void CWinSystemGbmGLESContext::PublishPlayerInfo(bool summary)
   const auto player = CServiceBroker::GetAppComponents().GetComponent<CApplicationPlayer>();
   const bool videoPlaying = shown && player && player->IsPlayingVideo();
   const auto sound = shown && player && (videoPlaying || player->IsPlayingAudio())
-                         ? ReadPlayingSound(*player, videoPlaying)
+                         ? ReadPlayingSound(*player)
                          : PlayingSound{};
   double modeHz = 0.0; // the refresh rate of the mode that is set
   if (shown)
@@ -17345,7 +17344,7 @@ void CWinSystemGbmGLESContext::PublishPlayerInfo(bool summary)
         {
           info["hades.audio.path"] = "pcm";
           // (Hades: "Sync playback to display" keeps it from passing through: as Kodi does it)
-          if (LIVEAUDIO::SyncToDisplayKeepsPassthroughNow())
+          if (sound.syncToDisplay)
             info["hades.audio.why"] = "syncdisplay";
           info["hades.audio.bits"] =
               sink.m_dataFormat == AE_FMT_FLOAT || sink.m_dataFormat == AE_FMT_DOUBLE ||

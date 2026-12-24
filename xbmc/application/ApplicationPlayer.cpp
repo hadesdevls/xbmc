@@ -71,6 +71,8 @@ std::shared_ptr<IPlayer> CApplicationPlayer::LetGoOfPlayer()
   // 2 s for this thread (CRenderManager::UnInit()), which that thread's caller waits for. Such a
   // player is kept until nothing else holds it, and destroyed then by FrameMove(). The caller
   // holds m_playerLock, and destroys what this returns once it has let go of the lock.
+  if (m_pPlayer)
+    CDataCacheCore::GetInstance().SetPlayerOwner(nullptr);
   std::shared_ptr<IPlayer> player = std::move(m_pPlayer);
   m_pPlayer.reset();
   if (player && player.use_count() > 1)
@@ -121,6 +123,7 @@ void CApplicationPlayer::CreatePlayer(const CPlayerCoreFactory &factory, const s
   {
     CDataCacheCore::GetInstance().Reset();
     m_pPlayer = factory.CreatePlayer(player, callback);
+    CDataCacheCore::GetInstance().SetPlayerOwner(m_pPlayer.get());
   }
 }
 

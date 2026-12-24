@@ -160,22 +160,6 @@ CVideoPlayerAudio::CVideoPlayerAudio(CDVDClock* pClock,
       &LIVEAUDIO::SETTINGS::CWatch::Get(), LIVEAUDIO::SETTINGS::CWatch::Settings());
 }
 
-namespace
-{
-// Hades: LIVEAUDIO::SyncToDisplayKeepsPassthrough() for the audio stream that plays
-std::atomic<bool> g_syncToDisplayKeepsPassthrough{false};
-} // namespace
-
-void LIVEAUDIO::SetSyncToDisplayKeepsPassthrough(bool keeps)
-{
-  g_syncToDisplayKeepsPassthrough = keeps;
-}
-
-bool LIVEAUDIO::SyncToDisplayKeepsPassthroughNow()
-{
-  return g_syncToDisplayKeepsPassthrough;
-}
-
 CVideoPlayerAudio::~CVideoPlayerAudio()
 {
   StopThread();
@@ -275,7 +259,6 @@ bool CVideoPlayerAudio::OpenStream(CDVDStreamInfo hints)
   // (as Kodi does it; the player information says it too)
   const bool syncKeeps = LIVEAUDIO::SyncToDisplayKeepsPassthrough(
       syncToDisplay, streamType != CAEStreamInfo::STREAM_TYPE_NULL);
-  LIVEAUDIO::SetSyncToDisplayKeepsPassthrough(syncKeeps);
   if (syncKeeps)
     CLog::Log(LOGINFO,
               "CVideoPlayerAudio: this audio is decoded to PCM, not passed through: \"Sync playback "
@@ -305,7 +288,7 @@ bool CVideoPlayerAudio::OpenStream(CDVDStreamInfo hints)
   }
 
   // Retire the previous stream now. Frames still in its queue cannot claim the new output.
-  const uint64_t ticket = CServiceBroker::GetDataCacheCore().BeginVideoAudio();
+  const uint64_t ticket = CServiceBroker::GetDataCacheCore().BeginPlayerAudio(syncKeeps);
   if(m_messageQueue.IsInited())
   {
     {
@@ -1191,7 +1174,7 @@ void CVideoPlayerAudio::ReportOutput(bool started)
   if (m_outputReported != started)
   {
     m_outputReported = started;
-    CServiceBroker::GetDataCacheCore().SetVideoAudioStarted(m_outputTicket, started);
+    CServiceBroker::GetDataCacheCore().SetPlayerAudioStarted(m_outputTicket, started);
   }
 }
 

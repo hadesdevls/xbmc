@@ -76,9 +76,4 @@ constexpr bool SyncToDisplayKeepsPassthrough(bool syncToDisplay, bool wouldPassT
 {
   return syncToDisplay && wouldPassThrough;
 }
-
-//! ... for the audio stream that plays (CVideoPlayerAudio, when its codec is made), for the player
-//! information (hades.audio.why)
-void SetSyncToDisplayKeepsPassthrough(bool keeps);
-bool SyncToDisplayKeepsPassthroughNow();
 } // namespace LIVEAUDIO

@@ -586,7 +586,7 @@ bool PAPlayer::CloseFile(bool reopen)
   m_jobs.WaitForNone();
   // no decoder reads now: the next file of this player reads as usual
   m_abortReads = false;
-  CServiceBroker::GetDataCacheCore().Reset();
+  CServiceBroker::GetDataCacheCore().ResetForPlayer(this);
   return true;
 }
 
@@ -817,6 +817,8 @@ inline bool PAPlayer::ProcessStream(StreamInfo *si, double &freeBufferTime)
     si->m_stream->RegisterAudioCallback(m_audioCallback);
     if (!si->m_isSlaved)
       si->m_stream->Resume();
+    if (si->m_outputAccepted)
+      CServiceBroker::GetDataCacheCore().SetPlayerAudioStarted(si->m_outputTicket, true);
     si->m_stream->FadeVolume(0.0f, 1.0f, m_upcomingCrossfadeMS);
     if (m_signalStarted)
       m_callback.OnPlayBackStartedOf(m_openId, *si->m_fileItem);
@@ -956,6 +958,7 @@ inline bool PAPlayer::ProcessStream(StreamInfo *si, double &freeBufferTime)
 bool PAPlayer::QueueData(StreamInfo *si)
 {
   unsigned int space = si->m_stream->GetSpace();
+  bool accepted = false;
 
   if (si->m_audioFormat.m_dataFormat != AE_FMT_RAW)
   {
@@ -979,6 +982,7 @@ bool PAPlayer::QueueData(StreamInfo *si)
     const ICodec* codec = si->m_decoder.GetCodec();
     ext.hasDownmix = codec && codec->GetDownmixLevels(ext.centerMixLevel, ext.surroundMixLevel);
     unsigned int added = si->m_stream->AddData(&data, 0, frames, ext.hasDownmix ? &ext : nullptr);
+    accepted = added > 0;
     si->m_framesSent += added;
   }
   else
@@ -997,9 +1001,19 @@ bool PAPlayer::QueueData(StreamInfo *si)
         return false;
       }
 
+      accepted = added > 0;
       si->m_framesSent += si->m_audioFormat.m_streamInfo.GetDuration() / 1000 *
                           si->m_audioFormat.m_streamInfo.m_sampleRate;
     }
+  }
+
+  // A seek also changes m_framesSent. Only AddData can establish that the stream
+  // has taken audio. A queued song waits until it becomes the one playing.
+  if (accepted && !si->m_outputAccepted)
+  {
+    si->m_outputAccepted = true;
+    if (si->m_started && si->m_outputTicket)
+      CServiceBroker::GetDataCacheCore().SetPlayerAudioStarted(si->m_outputTicket, true);
   }
 
   const ICodec* codec = si->m_decoder.GetCodec();
@@ -1156,9 +1170,13 @@ void PAPlayer::GetAudioStreamInfo(int index, AudioStreamInfo& info) const
 {
   std::unique_lock lock(m_streamsLock);
 
-  const StreamInfo* si = PlayingStream();
+  // A prepared track is available to the stream list, but its decoder is not playing yet.
+  const StreamInfo* si = index == CURRENT_STREAM ? m_currentStream : PlayingStream();
   if (!si)
+  {
+    info = {};
     return;
+  }
 
   if (index == CURRENT_STREAM)
     index = si->m_audioStream;
@@ -1168,6 +1186,23 @@ void PAPlayer::GetAudioStreamInfo(int index, AudioStreamInfo& info) const
 
   if (index != si->m_audioStream)
     return;
+
+  // A numbered query can also name a prepared track, including a file whose
+  // decoder supplies no stream list. Its format is not in the GUI cache yet.
+  if (si != m_currentStream || !si->m_outputTicket)
+  {
+    if (const ICodec* codec = si->m_decoder.GetCodec())
+    {
+      info.valid = true;
+      info.bitrate = codec->m_bitRate;
+      info.channels = si->m_audioFormat.m_channelLayout.Count();
+      info.codecName = codec->m_CodecName;
+      info.samplerate = si->m_audioFormat.m_sampleRate;
+      info.bitspersample = codec->m_bitsPerCodedSample ? codec->m_bitsPerCodedSample
+                                                     : si->m_bytesPerSample << 3;
+    }
+    return;
+  }
 
   // For the stream being decoded prefer the values the codec reports
   info.valid = true;
@@ -1274,6 +1309,7 @@ void PAPlayer::UpdateGUIData(StreamInfo *si)
   // objects. Of the bit rate, this player knows the file's average (MusicPlayer.BitRate); it has
   // no queue of packets to fill.
   CDataCacheCore& dataCache = CServiceBroker::GetDataCacheCore();
+  si->m_outputTicket = dataCache.BeginPlayerAudio();
   dataCache.SetAudioDecoderName(codec ? codec->m_CodecName : std::string());
   dataCache.SetAudioChannels(si->m_audioFormat.m_channelLayout);
   dataCache.SetAudioSampleRate(si->m_audioFormat.m_sampleRate);
@@ -1283,6 +1319,8 @@ void PAPlayer::UpdateGUIData(StreamInfo *si)
   dataCache.SetAudioQueueDataLevel(0);
   dataCache.SetAudioPresentation({});
   dataCache.SetAudioDialnormSent(std::nullopt);
+  if (si->m_started && si->m_outputAccepted)
+    dataCache.SetPlayerAudioStarted(si->m_outputTicket, true);
 
   CServiceBroker::GetDataCacheCore().SignalAudioInfoChange();
 }
@@ -1641,6 +1679,10 @@ void PAPlayer::ProcessAudioStreamChange(std::unique_lock<CCriticalSection>& lock
     return;
   }
 
+  // RecreateStream drops the lock while filling the replacement.
+  CServiceBroker::GetDataCacheCore().SetPlayerAudioStarted(si->m_outputTicket, false);
+  si->m_outputTicket = 0;
+  si->m_outputAccepted = false;
   si->m_audioStream = iStream;
   m_preferredAudioStream = iStream;
 
@@ -1707,6 +1749,8 @@ void PAPlayer::ProcessAudioStreamChange(std::unique_lock<CCriticalSection>& lock
     CLog::Log(LOGERROR, "PAPlayer::ProcessAudioStreamChange - Failed to recreate IAEStream");
     if (!si->m_stream)
       DropStream(si);
+    else
+      UpdateGUIData(si); // ProcessStream starts this replacement on its next pass.
     return;
   }
 

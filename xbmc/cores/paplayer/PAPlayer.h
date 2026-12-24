@@ -85,6 +85,8 @@ private:
     int64_t m_startOffset;               /* the stream start offset */
     int64_t m_endOffset;                 /* the stream end offset */
     int64_t m_decoderTotal = 0;
+    uint64_t m_outputTicket{0};
+    bool m_outputAccepted{false};
     int m_audioStream = 0; /* the audio stream being decoded */
     AEAudioFormat m_audioFormat;
     unsigned int m_bytesPerSample;       /* number of bytes per audio sample */

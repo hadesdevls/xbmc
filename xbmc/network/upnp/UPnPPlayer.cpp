@@ -514,11 +514,11 @@ bool CUPnPPlayer::CloseFile(bool reopen)
   }
 
   StopThread(true);
-  CServiceBroker::GetDataCacheCore().Reset();
+  CServiceBroker::GetDataCacheCore().ResetForPlayer(this);
   return true;
 failed:
   m_logger->error("CloseFile - unable to stop playback");
-  CServiceBroker::GetDataCacheCore().Reset();
+  CServiceBroker::GetDataCacheCore().ResetForPlayer(this);
   return false;
 }
 

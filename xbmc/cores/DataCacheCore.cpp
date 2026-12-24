@@ -29,7 +29,26 @@ CDataCacheCore& CDataCacheCore::GetInstance()
 
 void CDataCacheCore::Reset()
 {
-  BeginVideoAudio();
+  ResetForPlayer(nullptr);
+}
+
+void CDataCacheCore::SetPlayerOwner(const IPlayer* player)
+{
+  std::unique_lock lock(m_ownerSection);
+  // Non-owning identity only. The application clears it before giving up its reference.
+  m_playerOwner = player;
+}
+
+bool CDataCacheCore::ResetForPlayer(const IPlayer* player)
+{
+  // A player held by a second thread closes again in its destructor. By then another
+  // player may already have filled this cache, including the first audio packet.
+  std::unique_lock ownerLock(m_ownerSection);
+  if (player && m_playerOwner && player != m_playerOwner)
+    return false;
+
+  BeginPlayerAudio();
+  ResetAudioCache();
   {
     std::unique_lock lock(m_stateSection);
     m_stateInfo = {};
@@ -49,26 +68,32 @@ void CDataCacheCore::Reset()
     m_contentInfo.Reset();
   }
   m_timeInfo = {};
+  return true;
 }
 
-uint64_t CDataCacheCore::BeginVideoAudio()
+uint64_t CDataCacheCore::BeginPlayerAudio(bool syncToDisplay)
 {
   std::unique_lock lock(m_audioPlayerSection);
-  m_videoAudioStarted = false;
-  return ++m_videoAudioTicket;
+  m_audioStarted = false;
+  m_audioSyncToDisplay = syncToDisplay;
+  if (++m_audioTicket == 0)
+    ++m_audioTicket; // zero always means that no stream owns the output
+  return m_audioTicket;
 }
 
-void CDataCacheCore::SetVideoAudioStarted(uint64_t ticket, bool started)
+void CDataCacheCore::SetPlayerAudioStarted(uint64_t ticket, bool started)
 {
   std::unique_lock lock(m_audioPlayerSection);
-  if (ticket == m_videoAudioTicket)
-    m_videoAudioStarted = started;
+  if (ticket == m_audioTicket)
+    m_audioStarted = started;
 }
 
-uint64_t CDataCacheCore::StartedVideoAudio()
+uint64_t CDataCacheCore::StartedPlayerAudio(bool* syncToDisplay)
 {
   std::unique_lock lock(m_audioPlayerSection);
-  return m_videoAudioStarted ? m_videoAudioTicket : 0;
+  if (syncToDisplay)
+    *syncToDisplay = m_audioStarted && m_audioSyncToDisplay;
+  return m_audioStarted ? m_audioTicket : 0;
 }
 
 // ActiveAE can clear the format when reopening its sink for the same stream.
