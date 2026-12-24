@@ -284,6 +284,13 @@ static int PlayerControl(const std::vector<std::string>& params)
   {
     CGUIDialogVideoSettings::SelectDVOutput();
   }
+  // Hades: the upscaler of the videos of the kind of the one that plays (1080p and above, below
+  // 1080p, animation), a setting for all of them, chosen from a list (the Video page of the player
+  // information has a button for it)
+  else if (paramlow == "hadesupscaler")
+  {
+    CGUIDialogVideoSettings::SelectUpscaler();
+  }
 #endif
   else if (StringUtils::StartsWithNoCase(params[0], "partymode"))
   {
