@@ -9,6 +9,7 @@
 #pragma once
 
 #include "DRMCommittedMode.h"
+#include "DRMModesetRetry.h"
 #include "DRMUtils.h"
 #include "DVFrameTest.h"
 #include "utils/log.h"
@@ -63,7 +64,14 @@ public:
   bool TakeFlipRefused() override { return std::exchange(m_flipRefused, false); }
   bool TakeFlipDropped() override { return std::exchange(m_flipDropped, false); }
   FloatRefusal RefusedForBuffer(struct gbm_bo* bo) override;
-  void AllowModeset() override { m_need_modeset = true; }
+  void AllowModeset() override
+  {
+    m_need_modeset = true;
+    m_modesetRetry.Asked();
+  }
+  //! Hades: a change of mode that the driver kept refusing was given up since the last question
+  //! (CModesetRetry)
+  bool TakeModesetGivenUp() override { return std::exchange(m_modesetGivenUp, false); }
   //! Hades: the next commit would carry more than a framebuffer: properties added since the last
   //! one, or a modeset that is pending
   bool HasPendingRequest() const { return m_need_modeset || (m_req && !m_req->Empty()); }
@@ -177,6 +185,11 @@ private:
   std::vector<std::string> m_dvRefused; //!< see DVRefused()
 
   bool m_need_modeset{true};
+  //! Hades: a change of mode that the driver refused, asked for again (CModesetRetry), and
+  //! whether one was given up (TakeModesetGivenUp())
+  CModesetRetry m_modesetRetry;
+  bool m_modesetGivenUp = false;
+  void SettleModeset(bool accepted, CModesetRetry::Clock::time_point now);
   //! Hades: the mode that the commits put on the CRTC (IsSelectedModeCommitted())
   CCommittedMode<drmModeModeInfo> m_committedMode;
   //! Hades: which commits are tested first, and what the frames of native output took

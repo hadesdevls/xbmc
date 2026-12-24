@@ -775,6 +775,11 @@ void CDRMAtomic::FlipPage(struct gbm_bo* bo, bool rendered, bool videoLayer, boo
 {
   struct drm_fb* drm_fb = nullptr;
   uint32_t flags = 0;
+  // Hades: ... or a change of mode that the driver refused, asked for again (CModesetRetry). The
+  // flag of a pending modeset is cleared as before: what waits for it (ModesetPending(), the
+  // frames of native output, FlipPageTransactional()) sees no modeset pending between the retries.
+  const auto now = CModesetRetry::Clock::now();
+  const bool modeset = CommitsModeset(m_need_modeset, m_active, m_modesetRetry, now);
 
   if (rendered)
   {
@@ -789,18 +794,58 @@ void CDRMAtomic::FlipPage(struct gbm_bo* bo, bool rendered, bool videoLayer, boo
       return;
     }
 
-    if (async && !m_need_modeset)
+    if (async && !modeset)
       flags |= DRM_MODE_ATOMIC_NONBLOCK;
   }
 
-  if (m_need_modeset)
+  if (modeset)
   {
     flags |= DRM_MODE_ATOMIC_ALLOW_MODESET;
     m_need_modeset = false;
     CLog::LogF(LOGDEBUG, "Execute modeset at next commit");
   }
 
-  DrmAtomicCommit(!drm_fb ? 0 : drm_fb->fb_id, flags, rendered, videoLayer);
+  const bool accepted = DrmAtomicCommit(!drm_fb ? 0 : drm_fb->fb_id, flags, rendered, videoLayer);
+  if (modeset)
+    SettleModeset(accepted, now);
+}
+
+void CDRMAtomic::SettleModeset(bool accepted, CModesetRetry::Clock::time_point now)
+{
+  // (an output that is meant to be off shows no mode: nothing to ask for again)
+  if (!m_active || !m_mode)
+  {
+    m_modesetRetry.Forget();
+    return;
+  }
+  const auto outcome = m_modesetRetry.Result(accepted && SelectedModeOnOutput(), now);
+  const unsigned int refusals = m_modesetRetry.Refusals();
+  switch (outcome)
+  {
+    case CModesetRetry::Outcome::TAKEN:
+      if (refusals)
+        CLog::LogF(LOGINFO, "the driver took the mode {}x{} {} Hz after {} refusal(s)",
+                   m_mode->hdisplay, m_mode->vdisplay, m_mode->vrefresh, refusals);
+      break;
+    case CModesetRetry::Outcome::AGAIN:
+      if (refusals == 1)
+        CLog::LogF(LOGWARNING,
+                   "the driver refused the change to the mode {}x{} {} Hz: the output stays in the "
+                   "mode it has; the change is asked for again with the next {} frames, then every "
+                   "{} s, {} times in all",
+                   m_mode->hdisplay, m_mode->vdisplay, m_mode->vrefresh, CModesetRetry::QUICK,
+                   CModesetRetry::SPACING.count() / 1000, CModesetRetry::ATTEMPTS);
+      break;
+    case CModesetRetry::Outcome::GIVEN_UP:
+      CLog::LogF(LOGERROR,
+                 "the driver refused the change to the mode {}x{} {} Hz {} times: given up, the "
+                 "output keeps the mode it has; the display is told as lost and back",
+                 m_mode->hdisplay, m_mode->vdisplay, m_mode->vrefresh, refusals);
+      m_modesetGivenUp = true;
+      break;
+    case CModesetRetry::Outcome::NONE:
+      break;
+  }
 }
 
 bool CDRMAtomic::InitDrm()
@@ -913,6 +958,7 @@ std::optional<bool> CDRMAtomic::SelectedModeOnCrtc() const
 bool CDRMAtomic::SetVideoMode(const RESOLUTION_INFO& res, struct gbm_bo* bo)
 {
   m_need_modeset = true;
+  m_modesetRetry.Asked(); // (Hades)
 
   return true;
 }
@@ -920,6 +966,7 @@ bool CDRMAtomic::SetVideoMode(const RESOLUTION_INFO& res, struct gbm_bo* bo)
 bool CDRMAtomic::SetActive(bool active)
 {
   m_need_modeset = true;
+  m_modesetRetry.Asked(); // (Hades)
   m_active = active;
 
   return true;

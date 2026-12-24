@@ -2540,6 +2540,20 @@ bool CWinSystemGbm::FlipHeldGui()
   return false;
 }
 
+void CWinSystemGbm::AnnounceModesetGivenUp()
+{
+  // Hades: the output keeps the mode it had (CModesetRetry). What waits for a change of mode (the
+  // renderer, the audio of the display) is told of a loss and of the return of the display, as
+  // SetFullScreen() tells of a change, so that it looks again at the mode that is on the output.
+  OnLostDevice();
+  const auto delay =
+      std::chrono::milliseconds(CServiceBroker::GetSettingsComponent()->GetSettings()->GetInt(
+                                    "videoscreen.delayrefreshchange") *
+                                100);
+  if (delay > 0ms)
+    m_dispResetTimer.Set(delay);
+}
+
 void CWinSystemGbm::AnnounceHeldModeChange(bool transport)
 {
   if (!m_modeAnnounce.Before(transport))
@@ -2991,6 +3005,9 @@ void CWinSystemGbm::FlipPage(bool rendered, bool videoLayer, bool async)
   // Hades: ... and Kodi's limited range asked of the driver, in a commit with a mode set (CRgbRange)
   StageRgbRange();
   m_DRM->FlipPage(bo, rendered, videoLayer, async);
+  // Hades: a change of mode that the driver kept refusing was given up (CModesetRetry)
+  if (m_DRM->TakeModesetGivenUp())
+    AnnounceModesetGivenUp();
   // Hades: whether the driver took the HDR10+ metadata that the request carried
   HDR10PlusCommitted();
   HdmiVrrOffCommitted();
