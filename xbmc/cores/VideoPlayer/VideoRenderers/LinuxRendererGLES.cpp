@@ -524,7 +524,8 @@ bool CLinuxRendererGLES::DVGeometry(dvbridge_geometry& geometry) const
   // raster. Hades: zoom (a cropped source), stretching, pixels that are not square or a shift out
   // of the raster draw the part of the picture that Kodi shows where Kodi draws it, natively too
   // (a view in the geometry: DVBRIDGE::ViewGeometry()); they kept the ordinary output.
-  if (m_sourceWidth == 0 || m_sourceHeight == 0 || m_sourceWidth > 3840 || m_sourceHeight > 2160)
+  if (m_sourceWidth == 0 || m_sourceHeight == 0 ||
+      !DVBRIDGE::SourceFitsRaster(static_cast<int>(m_sourceWidth), static_cast<int>(m_sourceHeight)))
     return false;
   const double aspect = static_cast<double>(m_sourceHeight) / m_sourceWidth;
   if (m_sourceRect.x1 != 0 || m_sourceRect.y1 != 0 || m_sourceRect.Width() != m_sourceWidth ||
@@ -591,8 +592,8 @@ const char* CLinuxRendererGLES::DVCpuWhyNot(const VideoPicture& picture) const
   // for a VAAPI surface.
   if (picture.videoBuffer->GetFormat() != AV_PIX_FMT_YUV420P10)
     return "its pixel format is not 10-bit 4:2:0";
-  if (picture.iWidth < 2 || picture.iHeight < 2 || picture.iWidth > 3840 || picture.iHeight > 2160)
-    return "it is larger than 3840x2160";
+  if (picture.iWidth < 2 || picture.iHeight < 2 || !DVBRIDGE::SourceFitsRaster(static_cast<int>(picture.iWidth), static_cast<int>(picture.iHeight)))
+    return "it is larger than 4096x2304";
   if (picture.iWidth % 2 || picture.iHeight % 2)
     return "it is of an odd width or height";
   if (m_textureTarget != GL_TEXTURE_2D || m_renderOrientation != 0)
