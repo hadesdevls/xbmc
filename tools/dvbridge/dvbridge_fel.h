@@ -26,8 +26,8 @@ bool dvbridge_fel_drain(struct dvbridge_fel *fel);
  * random-access picture to start at again, or it is a leading picture of the one it started at,
  * whose picture does not come. It goes out without the layer, as with 2, with that metadata.
  * Also, where the answer would be 2, for a base picture whose enhancement access unit the module
- * knows (the stream gave its time, or it was given to the decoder): with the RPU of that access
- * unit, as coded, and the metadata that the base
+ * knows (the stream gave its time, or it was given to the decoder, or its place was known once
+ * the layer started): with the RPU of that access unit, as coded, and the metadata that the base
  * decoder made of it (dvbridge_fel_base_metadata()). So a base picture that goes out without its
  * enhancement picture has the metadata it has with it, also where the layers are coded in
  * different picture order and the RPU carried with the base picture is the one of another
@@ -134,4 +134,20 @@ int dvbridge_fel_layer_rpu(struct dvbridge_fel *fel, int64_t pts, AVFrame **fram
  * their own enhancement access unit (answers 4 of dvbridge_fel_take() that are not of a MEL, and
  * dvbridge_fel_layer_rpu()). */
 unsigned dvbridge_fel_own_rpus(const struct dvbridge_fel *fel);
+/* Hades, for the log: the times that the layer started, by picture order, at a random-access
+ * picture of its own whose place was counted from one of the base layer (where the base layer
+ * reorders its pictures, or the two layers do not have theirs in the same packets with the same
+ * picture order count). */
+unsigned dvbridge_fel_ranked(const struct dvbridge_fel *fel);
+/* Hades, for the log: what the layer met since it last started to wait for a picture to start at (since the last
+ * dvbridge_fel_reset(), with dvbridge_fel_preroll_packets()) */
+struct dvbridge_fel_wait {
+    unsigned unreadable; /* enhancement access units whose picture order could not be read */
+    unsigned layer_keys; /* random-access pictures of the layer */
+    unsigned base_keys;  /* by picture order, random-access pictures of the base layer */
+    unsigned counted;    /* by picture order, random-access pictures of the layer whose place was counted */
+    unsigned given_up;   /* ... and the count given up (a packet without one picture of each layer, a place that
+                            could not be read in time) */
+};
+void dvbridge_fel_wait_counts(const struct dvbridge_fel *fel, struct dvbridge_fel_wait *out);
 #endif
