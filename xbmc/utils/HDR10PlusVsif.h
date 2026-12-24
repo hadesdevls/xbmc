@@ -11,6 +11,7 @@
 extern "C"
 {
 #include <libavutil/hdr_dynamic_metadata.h>
+#include <libavutil/pixfmt.h>
 }
 
 #include <algorithm>
@@ -392,6 +393,20 @@ private:
 };
 
 /*!
+ * \brief Hades: the HDR10+ metadata that a picture drawn natively takes to the bridge, which maps it by their tone
+ *        curve in Dolby Vision Low-Latency (CDVBridgeGLES::Layer::hdr10plus): those that it holds
+ *        (VideoPicture::hdr10PlusDynamic, CMetadataHold: its own, or the last picture's over a gap of fewer than
+ *        MISSING_MAX), where its Dolby Vision metadata are made from them (HDR10+ sent as Dolby Vision,
+ *        VideoPicture::doviFromHdr10Plus) and it is in PQ (HDR10+ is of SMPTE ST 2084); none for a picture whose
+ *        Dolby Vision is its own (its HDR10+ beside it are left aside, as in Dolby Vision Standard) or that holds
+ *        none
+ */
+inline const AVDynamicHDRPlus* ForDolbyVision(bool doviFromHdr10Plus, int transfer, const AVDynamicHDRPlus* held)
+{
+  return doviFromHdr10Plus && transfer == AVCOL_TRC_SMPTE2084 ? held : nullptr;
+}
+
+/*!
  * \brief Hades: the tone curve that the HDR10+ metadata of a picture carry (ST 2094-40 8.7, of its first
  *        processing window) and the display it is for (7.1, TargetedSystemDisplayMaximumLuminance), for
  *        the log: what the output of the video does with them (CurveTold())
@@ -431,8 +446,12 @@ enum class CurveWay
   //! the display", or the tone mapping method "Reference (BT.2390)" on an SDR output); its tone curve
   //! is applied where it is one the bridge takes, and the bridge's own note says how
   MAPPED,
-  //! sent as Dolby Vision made from its HDR10+ statistics ("Play HDR10+ videos as Dolby Vision")
+  //! sent as Dolby Vision made from its HDR10+ statistics ("Play HDR10+ videos as Dolby Vision"), Standard: the
+  //! display maps the picture
   DOLBY_VISION,
+  //! Hades: ... in Dolby Vision Low-Latency, where Hades maps the picture: by its tone curve where it carries one
+  //! that the bridge takes, else from the level 1 made from its statistics
+  LOW_LATENCY,
   //! passed through as HDR10 with the HDR10+ InfoFrame of each picture
   INFOFRAME,
   //! passed through as HDR10 without HDR10+ (the display or its driver takes none, or the InfoFrame
@@ -491,10 +510,28 @@ inline std::string CurveTold(const Curve& c, CurveWay way, const char* refused =
       text += std::string("; Dolby Vision has no place for ") + (c.curve ? "a tone curve" : "it") +
               ", so it is not carried: each scene goes out with level 1 made from the HDR10+ "
               "statistics (the highest MaxSCL and the percentiles of maxRGB), and the TV maps it "
-              "by its own curve (in Low-Latency, Hades maps it from that level 1). "
-              "With \"Play HDR10+ videos as Dolby Vision\" off, \"HDR10 and HDR10+ adapted to the "
+              "by its own curve (in Low-Latency, Hades maps the picture itself: " +
+              (c.curve ? "by this curve, where it is one the bridge takes" : "from that level 1") +
+              "). With \"Play HDR10+ videos as Dolby Vision\" off, \"HDR10 and HDR10+ adapted to the "
               "display\" has Hades map it by " +
               (c.curve ? "this curve" : "its HDR10+ statistics");
+      break;
+    case CurveWay::LOW_LATENCY:
+      // Hades: in Low-Latency the curve is applied within Dolby Vision (the bridge's line says how)
+      if (c.curve && !refused)
+        text += "; in Dolby Vision Low-Latency Hades maps the picture to the display itself, and maps it "
+                "by this curve, scene by scene, without leaving Dolby Vision (the bridge's line says how; "
+                "a scene whose metadata carry no curve is mapped from the level 1 made from its HDR10+ "
+                "statistics)";
+      else if (c.curve)
+        text += std::string("; in Dolby Vision Low-Latency Hades maps the picture to the display itself, "
+                            "and this curve is not used: ") +
+                refused +
+                "; each scene is mapped from the level 1 made from its HDR10+ statistics (the highest "
+                "MaxSCL and the percentiles of maxRGB)";
+      else
+        text += "; in Dolby Vision Low-Latency Hades maps each scene to the display from the level 1 made "
+                "from its HDR10+ statistics (the highest MaxSCL and the percentiles of maxRGB)";
       break;
     case CurveWay::INFOFRAME:
       if (c.curve)
