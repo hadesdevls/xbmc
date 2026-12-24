@@ -195,7 +195,12 @@ bool CDRMObject::SetProperty(std::string_view name, uint64_t value)
   if (property != m_propsInfo.end())
   {
     if (drmModeObjectSetProperty(m_fd, m_id, m_type, property->get()->prop_id, value))
+    {
+      // (Hades: said, with what the kernel said)
+      CLog::LogF(LOGWARNING, "the {} {} could not set its property {} to {}: {}", GetTypeName(),
+                 m_id, name, value, strerror(errno));
       return false;
+    }
     return CachePropertyValue(property->get()->prop_id, value);
   }
 
@@ -292,7 +297,10 @@ std::optional<bool> CDRMObject::IsPropertyImmutable(std::string_view name) const
   if (property == m_propsInfo.end())
     return {};
 
-  return static_cast<bool>(drm_property_type_is(property->get(), DRM_MODE_PROP_IMMUTABLE));
+  // Hades: immutable is a flag of a property, not a type: drm_property_type_is() compares the type
+  // alone (the legacy and extended type bits of its flags) and was never true for it. An immutable
+  // zpos (i915's planes, amdgpu's primary and cursor planes) was taken as one that Kodi may set.
+  return (property->get()->flags & DRM_MODE_PROP_IMMUTABLE) != 0;
 }
 
 bool CDRMObject::SupportsProperty(std::string_view name)
