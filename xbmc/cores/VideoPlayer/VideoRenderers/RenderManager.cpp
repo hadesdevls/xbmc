@@ -2010,7 +2010,9 @@ void CRenderManager::PrepareNextRender()
                     static_cast<int64_t>(
                         (m_latencyTweak - static_cast<double>(m_videoDelay) - measuredMs) * 1e6)
               : 0;
-      dvWindow->VideoFrameChosen(dueNs, soundNs, modelNs);
+      // (Hades: ... with the settings of the user that the A/V offset has in it, the model not)
+      dvWindow->VideoFrameChosen(dueNs, soundNs, modelNs,
+                                 {static_cast<double>(m_videoDelay), m_latencyTweak});
     }
   };
 #endif

@@ -73,6 +73,32 @@ public:
     w.maxMs = std::max(w.maxMs, ms);
   }
 
+  //! Hades: the settings of the user that move the picture against its sound, in ms: the audio
+  //! offset of the video's settings (CVideoSettings::m_AudioDelay) and the video latency of
+  //! advancedsettings.xml for the refresh rate (CAdvancedSettings::GetLatencyTweak()). The render
+  //! manager chooses the frames that much later (the offset) and earlier (the latency) than the
+  //! display latency says, and a sound measured where the audio engine plays it does not move with
+  //! them: an A/V offset counted with them has them in it (AvText())
+  struct AvSettings
+  {
+    double audioOffsetMs = 0.0;
+    double latencyMs = 0.0;
+    bool operator==(const AvSettings&) const = default;
+  };
+
+  //! An A/V offset (soundNs for dueNs), with the settings in effect for its frame
+  void Add(Way way, int64_t dueNs, int64_t flipNs, const AvSettings& settings)
+  {
+    const unsigned int before = Count(way);
+    Add(way, dueNs, flipNs);
+    if (Count(way) == before)
+      return; // (left out)
+    if (m_settingsSeen && !(settings == m_settings))
+      m_settingsChanged = true;
+    m_settings = settings;
+    m_settingsSeen = true;
+  }
+
   unsigned int Count(Way way) const { return m_ways[static_cast<size_t>(way)].count; }
   double AverageMs(Way way) const
   {
@@ -130,12 +156,32 @@ public:
     }
     if (text.empty())
       return text;
-    return "the picture went out against its sound by " + text +
+    text = "the picture went out against its sound by " + text +
            " (positive: after it; at the output of this computer, before the display; the sound "
            "where the audio engine measured it)";
+    // Hades: ... and what the settings of the user move it by: an offset set for a display or a
+    // receiver is in it, and is no fault of the sync
+    if (m_settingsSeen)
+    {
+      char settings[256];
+      std::snprintf(settings, sizeof(settings),
+                    "; in it: the audio offset of the video's settings, %+.3f s, and the video "
+                    "latency of advancedsettings.xml, %.0f ms, which move it by %+.1f ms%s",
+                    m_settings.audioOffsetMs / 1000.0, m_settings.latencyMs,
+                    m_settings.audioOffsetMs - m_settings.latencyMs,
+                    m_settingsChanged ? " (as they are at the end: they changed in this time)" : "");
+      text += settings;
+    }
+    return text;
   }
 
-  void Reset() { m_ways = {}; }
+  void Reset()
+  {
+    m_ways = {};
+    m_settings = {};
+    m_settingsSeen = false;
+    m_settingsChanged = false;
+  }
 
 private:
   struct Stats
@@ -146,6 +192,11 @@ private:
     double maxMs = 0.0;
   };
   std::array<Stats, static_cast<size_t>(Way::COUNT)> m_ways{};
+  //! Hades: the settings of the last offset counted with them, whether one was, and whether they
+  //! were not the same for all (Add() with AvSettings)
+  AvSettings m_settings;
+  bool m_settingsSeen = false;
+  bool m_settingsChanged = false;
 };
 
 } // namespace GBM
