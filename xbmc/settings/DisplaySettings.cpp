@@ -348,6 +348,7 @@ constexpr std::string_view HADES_RESET[] = {
     // System > Dolby Vision
     "videoscreen.hadesdvnative",
     "videoscreen.hadesdvmenus",
+    "videoscreen.hadesdvmenuskept",
     "videoscreen.hadesdvsdrvideo",
     "videoscreen.hadesdvsdrexpand",
     "videoscreen.hadesdvlowlatency",
