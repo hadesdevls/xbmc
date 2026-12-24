@@ -20,6 +20,7 @@
  * else comes. The demuxer and the film know nothing of it.
  */
 
+#include "BlurayPipPackets.h"
 #include "threads/CriticalSection.h"
 
 #include <algorithm>
@@ -38,8 +39,6 @@ namespace KODI::BLURAYPIP
 class CTail
 {
 public:
-  //! 4 bytes with the time that it arrives, and 188 of MPEG-TS
-  static constexpr size_t PACKET{192};
   static constexpr uint16_t FIRST_PID{0x1B00}; //!< the secondary video streams
   static constexpr uint16_t LAST_PID{0x1B1F};
 
@@ -53,25 +52,13 @@ public:
   //! What was read from the disc, in its order. A read may end inside a packet
   void Read(std::span<const uint8_t> data)
   {
-    if (!m_rest.empty())
-    {
-      const size_t size{std::min(PACKET - m_rest.size(), data.size())};
-      m_rest.insert(m_rest.end(), data.begin(), data.begin() + static_cast<std::ptrdiff_t>(size));
-      data = data.subspan(size);
-      if (m_rest.size() < PACKET)
-        return;
-      ReadPacket(m_rest);
-      m_rest.clear();
-    }
-    for (; data.size() >= PACKET; data = data.subspan(PACKET))
-      ReadPacket(data.first(PACKET));
-    m_rest.assign(data.begin(), data.end());
+    m_packets.Read(data, [this](std::span<const uint8_t> packet) { ReadPacket(packet); });
   }
 
   //! The bytes that follow are of another place, where a packet begins
   void Clear()
   {
-    m_rest.clear();
+    m_packets.Clear();
     std::unique_lock lock(m_section);
     m_streams.clear();
   }
@@ -122,9 +109,7 @@ private:
 
   void ReadPacket(std::span<const uint8_t> packet)
   {
-    if (packet[4] != 0x47)
-      return;
-    const uint16_t pid{static_cast<uint16_t>((packet[5] & 0x1F) << 8 | packet[6])};
+    const uint16_t pid{PidOf(packet)};
     if (pid >= FIRST_PID && pid <= LAST_PID)
     {
       std::unique_lock lock(m_section);
@@ -138,12 +123,6 @@ private:
     return (static_cast<uint32_t>(packet[0]) << 24 | static_cast<uint32_t>(packet[1]) << 16 |
             static_cast<uint32_t>(packet[2]) << 8 | packet[3]) &
            ARRIVAL_MASK;
-  }
-
-  static int64_t Time(std::span<const uint8_t> at)
-  {
-    return static_cast<int64_t>(at[0] >> 1 & 7) << 30 | static_cast<int64_t>(at[1]) << 22 |
-           static_cast<int64_t>(at[2] >> 1) << 15 | static_cast<int64_t>(at[3]) << 7 | at[4] >> 1;
   }
 
   //! Whether a packet has bytes that are there only to fill it
@@ -170,35 +149,25 @@ private:
   static void Take(std::deque<Kept>& kept, std::span<const uint8_t> packet)
   {
     const uint32_t arrival{Arrival(packet)};
-    const bool begins{(packet[5] & 0x40) != 0};
-    const unsigned int control{packet[7] >> 4 & 3u};
-    size_t from{8};
-    if (control & 2)
-      from += 1 + packet[8];
-    if (!(control & 1) || from >= PACKET)
+    std::span<const uint8_t> payload{PayloadOf(packet)};
+    if (payload.empty())
       return;
-    std::span<const uint8_t> payload{packet.subspan(from)};
-    if (begins)
+    if (Begins(packet))
     {
-      if (payload.size() < 9 || payload[0] != 0 || payload[1] != 0 || payload[2] != 1 ||
-          payload.size() < 9u + payload[8])
+      const std::optional<UnitHeader> header{ReadUnitHeader(payload)};
+      if (!header)
       {
         kept.clear();
         return;
       }
-      Kept next;
-      const size_t length{static_cast<size_t>(payload[4]) << 8 | payload[5]};
-      const size_t header{payload[8]};
-      next.bounded = length > 3 + header;
-      next.missing = next.bounded ? length - 3 - header : 0;
-      if (payload[7] & 0x80 && header >= 5)
-        next.picture.pts = Time(payload.subspan(9));
-      if (payload[7] & 0x40 && header >= 10)
-        next.picture.dts = Time(payload.subspan(14));
-      kept.push_back(std::move(next));
+      kept.push_back({{{}, header->pts, header->dts},
+                      header->length.value_or(0),
+                      header->length.has_value(),
+                      false,
+                      0});
       if (kept.size() > MOST)
         kept.pop_front();
-      payload = payload.subspan(9 + header);
+      payload = payload.subspan(header->size);
     }
     if (kept.empty())
       return;
@@ -245,7 +214,7 @@ private:
     return since > QUIET && since < ARRIVAL_MASK / 2;
   }
 
-  std::vector<uint8_t> m_rest; //!< the beginning of a packet, of the read before
+  CPackets m_packets;
   mutable CCriticalSection m_section;
   std::map<uint16_t, std::deque<Kept>> m_streams;
   std::atomic<uint32_t> m_now{0};

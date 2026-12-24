@@ -57,6 +57,10 @@ struct Stream
   uint16_t pid{0};
   uint8_t coding{0};
   std::vector<uint8_t> audio; //!< of a video: the secondary audio streams (from 1) that go with it
+  std::vector<uint8_t> text; //!< of a video: its subtitles, as numbers of TextOf()
+  uint8_t format{0}; //!< of a video: how large its picture is, and its rate
+  std::string language; //!< of subtitles
+  bool readable{true}; //!< there is a clip to read it from
 
   //! Whether it is read with the film, in its clip
   bool WithFilm() const { return where != static_cast<uint8_t>(Where::SUB_PATH); }
@@ -70,11 +74,13 @@ struct Item
   uint64_t start{0}; //!< where it starts in the playlist
   std::vector<Stream> video; //!< the secondary video streams, in the disc's order
   std::vector<Stream> audio; //!< the secondary audio streams
+  std::vector<Stream> filmText; //!< the subtitles of the film
+  std::vector<Stream> text; //!< those of the secondary videos
 };
 
 struct SubItem
 {
-  std::string clip;
+  std::vector<std::string> clips; //!< the same time in several of them: a stream says which
   uint32_t in{0};
   uint32_t out{0};
   uint16_t syncItem{0};
@@ -118,6 +124,8 @@ struct Block
 };
 
 constexpr uint8_t TIMELINE_MAIN = 1;
+constexpr uint8_t TIMELINE_SUB_PATH = 2;
+constexpr uint8_t SUB_PATH_SYNC_PIP = 5;
 constexpr uint8_t SUB_PATH_ASYNC_PIP = 6;
 constexpr uint8_t SUB_PATH_IN_CLIP_PIP = 7;
 
@@ -195,6 +203,10 @@ inline Stream ReadStream(CReader& r)
   end = r.Get(1);
   end += r.Pos();
   s.coding = static_cast<uint8_t>(r.Get(1));
+  if (s.coding == 0x90) // subtitles made of pictures
+    s.language = r.Text(3);
+  else
+    s.format = static_cast<uint8_t>(r.Get(1));
   r.Seek(end);
   return s;
 }
@@ -233,8 +245,14 @@ inline Item ReadItem(CReader& r)
   for (uint32_t& c : count)
     c = r.Get(1);
   r.Skip(4);
-  // video, audio, subtitles with those of the picture-in-picture, menus
-  for (uint32_t n = count[0] + count[1] + count[2] + count[6] + count[3]; n > 0 && r.Ok(); --n)
+  // video, audio, subtitles, those of the picture-in-picture, menus
+  for (uint32_t n = count[0] + count[1]; n > 0 && r.Ok(); --n)
+    ReadStream(r);
+  for (uint32_t n = 0; n < count[2] && r.Ok(); ++n)
+    item.filmText.push_back(ReadStream(r));
+  for (uint32_t n = 0; n < count[6] && r.Ok(); ++n)
+    item.text.push_back(ReadStream(r));
+  for (uint32_t n = 0; n < count[3] && r.Ok(); ++n)
     ReadStream(r);
   for (uint32_t n = 0; n < count[4] && r.Ok(); ++n)
   {
@@ -245,7 +263,7 @@ inline Item ReadItem(CReader& r)
   {
     item.video.push_back(ReadStream(r));
     item.video.back().audio = ReadReferences(r);
-    ReadReferences(r); // its subtitles
+    item.video.back().text = ReadReferences(r);
   }
   r.Seek(end);
   return item;
@@ -265,12 +283,30 @@ inline SubPath ReadSubPath(CReader& r)
     SubItem item;
     const size_t itemLength{r.Get(2)};
     const size_t itemEnd{r.Pos() + itemLength};
-    item.clip = r.Text(5);
-    r.Skip(4 + 4 + 1);
+    item.clips.push_back(r.Text(5));
+    r.Skip(4); // "M2TS"
+    const bool more{(r.Get(4) & 1) != 0};
+    r.Skip(1); // the clock of the clip
     item.in = r.Get(4);
     item.out = r.Get(4);
     item.syncItem = static_cast<uint16_t>(r.Get(2));
     item.syncTime = r.Get(4);
+    if (more)
+    {
+      // the others: a clip, "M2TS" and its clock each, at the end of the item (what is between
+      // their count and them is not used)
+      const uint32_t count{std::max(r.Get(1), 1u)};
+      const size_t size{(count - 1) * size_t{10}};
+      if (r.Ok() && r.Pos() + size <= itemEnd)
+      {
+        r.Seek(itemEnd - size);
+        for (uint32_t c = 1; c < count && r.Ok(); ++c)
+        {
+          item.clips.push_back(r.Text(5));
+          r.Skip(4 + 1);
+        }
+      }
+    }
     path.items.push_back(std::move(item));
     r.Seek(itemEnd);
   }
@@ -315,6 +351,18 @@ inline std::vector<Block> ReadBlocks(std::span<const uint8_t> data)
   }
   return blocks;
 }
+
+//! Whether a stream that is in a clip of its own has one that can be read
+inline bool Readable(const std::vector<SubPath>& paths, const Stream& s)
+{
+  if (s.WithFilm())
+    return true;
+  return s.subPath < paths.size() &&
+         (paths[s.subPath].type == SUB_PATH_SYNC_PIP ||
+          paths[s.subPath].type == SUB_PATH_ASYNC_PIP) &&
+         std::ranges::any_of(paths[s.subPath].items, [&](const SubItem& item)
+                             { return s.subClip < item.clips.size() && item.out > item.in; });
+}
 } // namespace DETAIL
 
 //! A playlist (.mpls) of the disc, or nothing where the bytes are not one
@@ -346,6 +394,14 @@ inline std::optional<Playlist> Parse(std::span<const uint8_t> data)
     playlist.subPaths.push_back(DETAIL::ReadSubPath(r));
   if (!r.Ok())
     return std::nullopt;
+  for (Item& item : playlist.items)
+  {
+    for (auto* streams : {&item.video, &item.audio, &item.text})
+    {
+      for (Stream& s : *streams)
+        s.readable = DETAIL::Readable(playlist.subPaths, s);
+    }
+  }
 
   // the extension data: only its entry 1.1, the metadata of the picture-in-picture. Broken, the
   // playlist still has its streams (a window with no place is not shown)
@@ -406,6 +462,89 @@ inline const Place* PlaceAt(const Block& block, uint32_t time)
       place = &p;
   }
   return place;
+}
+
+/*!
+ * \brief The place of the window for a picture, by the clock that its block names
+ * \param filmTime the time of the film then, on the clock of the clip of its play item
+ * \param pathTime of a window with a clock of its own: the time on that of its own clip
+ */
+inline const Place* PlaceOf(const Block& block,
+                            uint32_t filmTime,
+                            std::optional<uint32_t> pathTime = std::nullopt)
+{
+  if (block.timeline == TIMELINE_MAIN)
+    return PlaceAt(block, filmTime);
+  // it begins when it is turned on, and not at the first of these times: it has a place from then
+  const Place* place{
+      PlaceAt(block, block.timeline == TIMELINE_SUB_PATH ? pathTime.value_or(filmTime) : filmTime)};
+  return place || block.places.empty() ? place : &block.places.front();
+}
+
+//! Whose clock a commentary goes by
+enum class Clock : uint8_t
+{
+  FILM, //!< it is shown with a moment of the film
+  OWN, //!< it begins when it is turned on, wherever the film is
+};
+
+inline Clock ClockOf(const Playlist& playlist, size_t item, const Stream& stream)
+{
+  if (stream.WithFilm() || stream.subPath >= playlist.subPaths.size() ||
+      playlist.subPaths[stream.subPath].type != SUB_PATH_ASYNC_PIP)
+    return Clock::FILM;
+  // (a window of that sub-path may say that it goes with the film all the same)
+  if (item < playlist.items.size())
+  {
+    const std::vector<Stream>& videos{playlist.items[item].video};
+    for (size_t v = 0; v < videos.size(); ++v)
+    {
+      if (videos[v].WithFilm() || videos[v].subPath != stream.subPath)
+        continue;
+      if (const Block* block{BlockOf(playlist, item, static_cast<unsigned int>(v + 1))};
+          block && block->timeline == TIMELINE_MAIN)
+        return Clock::FILM;
+    }
+  }
+  return Clock::OWN;
+}
+
+//! A part of a commentary that is in a file of its own
+struct Segment
+{
+  std::string clip;
+  uint32_t in{0}; //!< on the clock of the clip
+  uint32_t out{0};
+  int64_t at{0}; //!< where that is: on the playlist, or on the clock of the commentary
+
+  int64_t End() const { return at + (static_cast<int64_t>(out) - in); }
+
+  bool operator==(const Segment&) const = default;
+};
+
+//! The parts of a stream that is in a file of its own, one after another
+inline std::vector<Segment> SegmentsOf(const Playlist& playlist, const Stream& stream, Clock clock)
+{
+  std::vector<Segment> segments;
+  if (stream.WithFilm() || !stream.readable || stream.subPath >= playlist.subPaths.size())
+    return segments;
+  int64_t end{0};
+  for (const SubItem& item : playlist.subPaths[stream.subPath].items)
+  {
+    if (stream.subClip >= item.clips.size() || item.out <= item.in)
+      continue;
+    Segment segment{item.clips[stream.subClip], item.in, item.out, end};
+    if (clock == Clock::FILM)
+    {
+      if (item.syncItem >= playlist.items.size())
+        continue;
+      const Item& with{playlist.items[item.syncItem]};
+      segment.at = static_cast<int64_t>(with.start) + item.syncTime - with.in;
+    }
+    end = segment.End();
+    segments.push_back(std::move(segment));
+  }
+  return segments;
 }
 
 struct Rect
@@ -472,14 +611,41 @@ struct Choice
   bool operator==(const Choice&) const = default;
 };
 
-//! The secondary stream that a choice names in a play item, where it is one that comes with the
-//! film
+//! The secondary stream that a choice names in a play item, where it is one that can be read
 inline const Stream* Chosen(const std::vector<Stream>& streams, bool on, unsigned int number)
 {
   if (!on || number < 1 || number > streams.size())
     return nullptr;
   const Stream& s{streams[number - 1]};
-  return s.WithFilm() ? &s : nullptr;
+  return s.readable ? &s : nullptr;
+}
+
+/*!
+ * \brief The subtitles of a window by the number of PSR 2 or of the table of the play item, where
+ *        those of the film come first: one more than theirs is the first one
+ *
+ * A number that is one of the film's is taken as if it counted only the others: nothing says to
+ * a player that another reading of it was meant.
+ */
+inline const Stream* TextOf(const Item& item, unsigned int number)
+{
+  if (number > item.filmText.size())
+    number -= static_cast<unsigned int>(item.filmText.size());
+  const Stream* text{Chosen(item.text, true, number)};
+  return text && text->coding == 0x90 ? text : nullptr;
+}
+
+//! The subtitles that go with a window (from 1) in a language, as a number of PSR 2; 0: none
+inline unsigned int TextFor(const Item& item, unsigned int video, const std::string& language)
+{
+  if (video < 1 || video > item.video.size())
+    return 0;
+  for (const uint8_t number : item.video[video - 1].text)
+  {
+    if (const Stream* text{TextOf(item, number)}; text && text->language == language)
+      return static_cast<unsigned int>(item.filmText.size() + (text - item.text.data()) + 1);
+  }
+  return 0;
 }
 
 //! A commentary that can be turned on in a play item: a window, a sound (0: none), from 1
@@ -498,7 +664,7 @@ inline std::vector<Offer> Offers(const Item& item, unsigned int chosenAudio)
   std::vector<Offer> offers;
   for (size_t v = 0; v < item.video.size(); ++v)
   {
-    if (!item.video[v].WithFilm())
+    if (!item.video[v].readable)
       continue;
     Offer offer{static_cast<unsigned int>(v + 1), 0};
     for (const uint8_t number : item.video[v].audio)
@@ -511,7 +677,7 @@ inline std::vector<Offer> Offers(const Item& item, unsigned int chosenAudio)
   const bool soundAlone{offers.empty()};
   for (size_t a = 0; a < item.audio.size(); ++a)
   {
-    if (soundAlone && item.audio[a].WithFilm())
+    if (soundAlone && item.audio[a].readable)
       offers.push_back({0, static_cast<unsigned int>(a + 1)});
   }
   return offers;

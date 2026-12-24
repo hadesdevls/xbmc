@@ -10,7 +10,9 @@
 
 #include <cstdint>
 #include <memory>
+#include <string>
 #include <string_view>
+#include <utility>
 #include <vector>
 
 #include <gtest/gtest.h>
@@ -46,8 +48,12 @@ Bytes Sized(const Bytes& what, size_t bytes)
   return b;
 }
 
-Bytes StreamEntry(
-    uint8_t where, uint16_t pid, uint8_t coding, uint8_t subPath = 0, uint8_t subClip = 0)
+Bytes StreamEntry(uint8_t where,
+                  uint16_t pid,
+                  uint8_t coding,
+                  uint8_t subPath = 0,
+                  uint8_t subClip = 0,
+                  const Bytes& more = {})
 {
   Bytes entry;
   Put(entry, where, 1);
@@ -59,35 +65,39 @@ Bytes StreamEntry(
   entry.resize(9);
   Bytes attributes;
   Put(attributes, coding, 1);
+  Put(attributes, more);
   attributes.resize(5);
   Bytes b{Sized(entry, 1)};
   Put(b, Sized(attributes, 1));
   return b;
 }
 
-//! Two play items; the second one has a window inside its clip (1) and one in a clip of its own (2)
+//! Two play items; the second one has a window inside its clip (1) and one in a clip of its own
+//! (2), the second one of its sub-path, with subtitles
 Bytes Mpls()
 {
   Bytes items;
   for (const bool pip : {false, true})
   {
     Bytes streams;
-    for (const int count : {1, 1, 0, 0, pip ? 1 : 0, pip ? 2 : 0, 0, 0})
+    for (const int count : {1, 1, pip ? 1 : 0, 0, pip ? 1 : 0, pip ? 2 : 0, pip ? 2 : 0, 0})
       Put(streams, count, 1);
     Put(streams, 0, 4);
     Put(streams, StreamEntry(1, 0x1011, 0x1B));
     Put(streams, StreamEntry(1, 0x1100, 0x83));
     if (pip)
     {
+      Put(streams, StreamEntry(1, 0x1200, 0x90, 0, 0, {'e', 'n', 'g'}));
+      Put(streams, StreamEntry(2, 0x1201, 0x90, 1, 1, {'s', 'p', 'a'}));
+      Put(streams, StreamEntry(2, 0x1202, 0x90, 1, 1, {'e', 'n', 'g'}));
       Put(streams, StreamEntry(3, 0x1A00, 0xA1, 0));
       Put(streams, 0x01000100, 4); // with the first sound of the film, and a byte to make them even
-      for (const auto& entry :
-           {StreamEntry(3, 0x1B00, 0x1B, 0), StreamEntry(2, 0x1B01, 0xEA, 1, 0)})
-      {
-        Put(streams, entry);
-        Put(streams, 0x01000100, 4); // with the first commentary
-        Put(streams, 0x0000, 2); // with no subtitles
-      }
+      Put(streams, StreamEntry(3, 0x1B00, 0x1B, 0));
+      Put(streams, 0x01000100, 4); // with the first commentary
+      Put(streams, 0x0000, 2); // with no subtitles
+      Put(streams, StreamEntry(2, 0x1B01, 0xEA, 1, 1, {0x34}));
+      Put(streams, 0x01000100, 4);
+      Put(streams, 0x02000203, 4); // with those, after the ones of the film
     }
     Bytes item;
     Put(item, pip ? "00002" : "00001");
@@ -108,11 +118,20 @@ Bytes Mpls()
     Bytes sub;
     Put(sub, "00003");
     Put(sub, "M2TS");
-    Put(sub, 0, 5);
+    Put(sub, type == 6 ? 1 : 0, 4); // whether there are more clips
+    Put(sub, 0, 1);
     Put(sub, 1000, 4);
     Put(sub, 2000, 4);
     Put(sub, 1, 2);
     Put(sub, 123456, 4);
+    if (type == 6)
+    {
+      Put(sub, 2, 1);
+      Put(sub, 0, 1);
+      Put(sub, "00004");
+      Put(sub, "M2TS");
+      Put(sub, 0, 1);
+    }
     Bytes path;
     Put(path, 0, 1);
     Put(path, type, 1);
@@ -201,9 +220,18 @@ TEST(TestBlurayPip, StreamsAndSubPaths)
   ASSERT_EQ(playlist->subPaths[1].items.size(), 1u);
   EXPECT_EQ(playlist->subPaths[1].items[0].syncItem, 1);
   EXPECT_EQ(playlist->subPaths[1].items[0].syncTime, 123456u);
+  EXPECT_EQ(playlist->subPaths[0].items[0].clips, std::vector<std::string>{"00003"});
+  EXPECT_EQ(playlist->subPaths[1].items[0].clips, (std::vector<std::string>{"00003", "00004"}));
+  EXPECT_EQ(playlist->items[1].video[1].format, 0x34);
+  EXPECT_EQ(playlist->items[1].video[1].coding, 0xEA);
+  ASSERT_EQ(playlist->items[1].filmText.size(), 1u);
+  EXPECT_EQ(playlist->items[1].filmText[0].pid, 0x1200);
+  ASSERT_EQ(playlist->items[1].text.size(), 2u);
+  EXPECT_EQ(playlist->items[1].text[0].pid, 0x1201);
+  EXPECT_EQ(playlist->items[1].text[0].language, "spa");
 }
 
-TEST(TestBlurayPip, OnlyTheStreamsThatComeWithTheFilmAreChosen)
+TEST(TestBlurayPip, OnlyTheStreamsThatCanBeReadAreChosen)
 {
   const auto playlist{Parse(Mpls())};
   ASSERT_TRUE(playlist);
@@ -211,9 +239,78 @@ TEST(TestBlurayPip, OnlyTheStreamsThatComeWithTheFilmAreChosen)
   ASSERT_NE(Chosen(video, true, 1), nullptr);
   EXPECT_EQ(Chosen(video, true, 1)->pid, 0x1B00);
   EXPECT_EQ(Chosen(video, false, 1), nullptr);
-  EXPECT_EQ(Chosen(video, true, 2), nullptr); // in a file of its own
+  ASSERT_NE(Chosen(video, true, 2), nullptr); // in a file of its own
+  EXPECT_FALSE(Chosen(video, true, 2)->WithFilm());
   EXPECT_EQ(Chosen(video, true, 0), nullptr);
   EXPECT_EQ(Chosen(video, true, 3), nullptr);
+
+  Playlist other{*playlist};
+  Stream stream{video[1]};
+  EXPECT_TRUE(DETAIL::Readable(other.subPaths, stream));
+  stream.subClip = 2; // the sub-path has two
+  EXPECT_FALSE(DETAIL::Readable(other.subPaths, stream));
+  stream.subClip = 1;
+  stream.subPath = 2;
+  EXPECT_FALSE(DETAIL::Readable(other.subPaths, stream));
+  stream.subPath = 1;
+  other.subPaths[1].type = 5;
+  EXPECT_TRUE(DETAIL::Readable(other.subPaths, stream));
+  other.subPaths[1].type = 2; // of something else
+  EXPECT_FALSE(DETAIL::Readable(other.subPaths, stream));
+}
+
+TEST(TestBlurayPip, TheClockOfEach)
+{
+  Playlist playlist{*Parse(Mpls())};
+  const Stream with{playlist.items[1].video[0]};
+  const Stream apart{playlist.items[1].video[1]};
+  EXPECT_EQ(ClockOf(playlist, 1, with), Clock::FILM);
+  EXPECT_EQ(ClockOf(playlist, 1, apart), Clock::OWN);
+  // the places of its window go by the film: so does it
+  playlist.blocks[1].timeline = TIMELINE_MAIN;
+  EXPECT_EQ(ClockOf(playlist, 1, apart), Clock::FILM);
+  playlist.blocks[1].timeline = TIMELINE_SUB_PATH;
+  playlist.subPaths[1].type = SUB_PATH_SYNC_PIP;
+  EXPECT_EQ(ClockOf(playlist, 1, apart), Clock::FILM);
+}
+
+TEST(TestBlurayPip, PartsOfAFileOfItsOwn)
+{
+  Playlist playlist{*Parse(Mpls())};
+  const Stream apart{playlist.items[1].video[1]};
+  EXPECT_TRUE(SegmentsOf(playlist, playlist.items[1].video[0], Clock::FILM).empty());
+  std::vector<SubItem>& items{playlist.subPaths[1].items};
+  items.push_back({{"00005", "00006"}, 5000, 9000, 1, 90000 + 45000 * 3});
+  items.push_back({{"00007"}, 5000, 9000, 1, 90000 + 45000 * 9}); // not in the clip it wants
+  items[0].syncTime = 90000 + 45000;
+
+  // with the film: where the moment of the film that each one goes with is, on the playlist
+  EXPECT_EQ(SegmentsOf(playlist, apart, Clock::FILM),
+            (std::vector<Segment>{{"00004", 1000, 2000, 450000 + 45000},
+                                  {"00006", 5000, 9000, 450000 + 45000 * 3}}));
+  // with a clock of its own: one after another
+  EXPECT_EQ(SegmentsOf(playlist, apart, Clock::OWN),
+            (std::vector<Segment>{{"00004", 1000, 2000, 0}, {"00006", 5000, 9000, 1000}}));
+  items[1].syncItem = 7;
+  EXPECT_EQ(SegmentsOf(playlist, apart, Clock::FILM).size(), 1u);
+}
+
+TEST(TestBlurayPip, SubtitlesOfTheWindow)
+{
+  const auto playlist{Parse(Mpls())};
+  ASSERT_TRUE(playlist);
+  const Item& item{playlist->items[1]};
+  ASSERT_NE(TextOf(item, 2), nullptr);
+  EXPECT_EQ(TextOf(item, 2)->pid, 0x1201);
+  EXPECT_EQ(TextOf(item, 3)->pid, 0x1202);
+  EXPECT_EQ(TextOf(item, 1)->pid, 0x1201); // the number is one of the film's: as if only of these
+  EXPECT_EQ(TextOf(item, 4), nullptr);
+  EXPECT_EQ(TextOf(item, 0), nullptr);
+  EXPECT_EQ(TextFor(item, 2, "eng"), 3u);
+  EXPECT_EQ(TextFor(item, 2, "spa"), 2u);
+  EXPECT_EQ(TextFor(item, 2, "fra"), 0u);
+  EXPECT_EQ(TextFor(item, 1, "eng"), 0u); // they do not go with that window
+  EXPECT_EQ(TextFor(item, 3, "eng"), 0u);
 }
 
 TEST(TestBlurayPip, WhatCanBeTurnedOn)
@@ -223,9 +320,9 @@ TEST(TestBlurayPip, WhatCanBeTurnedOn)
   state.playlist = std::make_shared<const Playlist>(*Parse(Mpls()));
   EXPECT_TRUE(state.OffersNow().empty()); // nothing in the first play item
   state.item = 1;
-  // the one in a file of its own is not one of them
+  // the one in a file of its own is one of them
   EXPECT_EQ(state.playlist->items[1].video[1].audio, std::vector<uint8_t>{1});
-  EXPECT_EQ(state.OffersNow(), (std::vector<Offer>{{1, 1}}));
+  EXPECT_EQ(state.OffersNow(), (std::vector<Offer>{{1, 1}, {2, 1}}));
   EXPECT_EQ(state.ChosenNow(), 0u);
   state.choice.video = 1;
   EXPECT_EQ(state.ChosenNow(), 0u);
@@ -235,10 +332,17 @@ TEST(TestBlurayPip, WhatCanBeTurnedOn)
   // each window with a sound of those that go with it: the one that is chosen, where it is one
   Item item;
   const uint8_t with{static_cast<uint8_t>(Where::SAME_CLIP)};
-  item.video = {
-      {with, 0, 0, 0x1B00, 2, {1, 3}}, {with, 0, 0, 0x1B01, 2, {2}}, {with, 0, 0, 0x1B02, 2, {}}};
-  item.audio = {
-      {with, 0, 0, 0x1A00, 0xA1, {}}, {2, 0, 0, 0x1A01, 0xA1, {}}, {with, 0, 0, 0x1A02, 0xA1, {}}};
+  const auto video{[&](uint16_t pid, std::vector<uint8_t> audio)
+                   {
+                     Stream s;
+                     s.where = with;
+                     s.pid = pid;
+                     s.audio = std::move(audio);
+                     return s;
+                   }};
+  item.video = {video(0x1B00, {1, 3}), video(0x1B01, {2}), video(0x1B02, {})};
+  item.audio = {video(0x1A00, {}), video(0x1A01, {}), video(0x1A02, {})};
+  item.audio[1].readable = false;
   EXPECT_EQ(Offers(item, 0), (std::vector<Offer>{{1, 1}, {2, 0}, {3, 0}}));
   EXPECT_EQ(Offers(item, 3), (std::vector<Offer>{{1, 3}, {2, 0}, {3, 0}}));
   // a commentary of sound alone
@@ -272,6 +376,17 @@ TEST(TestBlurayPip, PlacesByTime)
   EXPECT_EQ(PlaceAt(*block, at->time)->y, 60);
   EXPECT_EQ(PlaceAt(*block, 90000 + 45000 * 9 - 1)->x, 1200);
   EXPECT_EQ(PlaceAt(*block, 90000 + 45000 * 9)->x, 100);
+
+  // by the film where the block says so, and otherwise by its own clip, from when it is turned on
+  EXPECT_EQ(PlaceOf(*block, at->time), PlaceAt(*block, at->time));
+  EXPECT_EQ(PlaceOf(*block, at->time - 1), nullptr);
+  Block own{*block};
+  own.timeline = TIMELINE_SUB_PATH;
+  EXPECT_EQ(PlaceOf(own, at->time, 90000 + 45000 * 9), &own.places[1]);
+  EXPECT_EQ(PlaceOf(own, at->time, 0), &own.places[0]);
+  EXPECT_EQ(PlaceOf(own, at->time), &own.places[0]);
+  own.places.clear();
+  EXPECT_EQ(PlaceOf(own, at->time, 0), nullptr);
   EXPECT_FALSE(AtTime(*playlist, -1));
   EXPECT_FALSE(AtTime(*playlist, 450000 + 45000 * 60));
 }
