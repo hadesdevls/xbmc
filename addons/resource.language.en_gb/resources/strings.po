@@ -25332,7 +25332,13 @@ msgctxt "#39826"
 msgid "Not possible for this video now"
 msgstr ""
 
-#empty strings from id 39827 to 39829
+#. Hades: value of Kodi's tone mapping method (#36553): that of a reference display, the mapping of the bridge (ITU-R BT.2390); translated in Estuary (#31714)
+#: xbmc/video/dialogs/GUIDialogVideoSettings.cpp
+msgctxt "#39827"
+msgid "Reference (BT.2390)"
+msgstr ""
+
+#empty strings from id 39828 to 39829
 
 #. Hades: label of setting "videoscreen.hadesdvnative"; translated in Estuary (#31770)
 #: system/settings/settings.xml

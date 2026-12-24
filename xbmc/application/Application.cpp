@@ -77,6 +77,7 @@
 #include "guilib/GUIComponent.h"
 #include "guilib/GUIControlProfiler.h"
 #include "guilib/GUIFontManager.h"
+#include "guilib/GUIUtils.h"
 #include "guilib/GUIWindowManager.h"
 #include "guilib/StereoscopicsManager.h"
 #include "guilib/TextureManager.h"
@@ -1123,13 +1124,19 @@ bool CApplication::OnAction(const CAction &action)
         case VS_TONEMAPMETHOD_HABLE:
           code = 36558;
           break;
+        case VS_TONEMAPMETHOD_BT2390:
+          code = 39827;
+          break;
         default:
           throw std::logic_error("Tonemapping method not found. Did you forget to add a mapping?");
       }
       CGUIDialogKaiToast::QueueNotification(
           CGUIDialogKaiToast::Info,
           CServiceBroker::GetResourcesComponent().GetLocalizeStrings().Get(34224),
-          CServiceBroker::GetResourcesComponent().GetLocalizeStrings().Get(code), 1000, false, 500);
+          // (Hades: its own string translated in Estuary)
+          code == 39827 ? CGUIUtils::GetHadesString(39827, 31714)
+                        : CServiceBroker::GetResourcesComponent().GetLocalizeStrings().Get(code),
+          1000, false, 500);
     }
     return true;
   }
