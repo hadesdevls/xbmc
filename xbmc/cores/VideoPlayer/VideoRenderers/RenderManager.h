@@ -323,6 +323,9 @@ protected:
   //! clock runs from the first picture ready, and the output may show its first frame some
   //! refreshes later (a change of mode, the renderer set up for it); not counted in m_QueueSkip
   KODI::RENDERQUEUE::CStartSkips m_startSkips;
+  //! Hades: queued pictures were discarded (a seek, a decoder reset) since the last pass of
+  //! FrameMove(), which takes what was measured of the display latency (CMeasuredLatency)
+  std::atomic<bool> m_latencyDiscarded{false};
 
   struct SPresent
   {
