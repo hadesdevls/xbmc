@@ -648,7 +648,7 @@ int CDVDVideoCodecFFmpeg::ReceiveMultiviewFrame(int result)
   {
     CMultiviewPacker::Result made = CMultiviewPacker::Result::NONE;
     if (result == 0)
-      made = m_multiview->Add(m_pDecodedFrame, m_pCodecContext);
+      made = m_multiview->Add(m_pDecodedFrame);
     else if (result == AVERROR_EOF)
       made = m_multiview->Flush(m_pDecodedFrame);
     else
