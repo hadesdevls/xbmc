@@ -12,6 +12,7 @@
 #include "BlurayGraphicsRange.h"
 #include "BlurayJoin.h"
 #include "BlurayMenuState.h"
+#include "BlurayStillWait.h"
 #include "DVDCodecs/Overlay/DVDOverlay.h"
 #include "DVDCodecs/Overlay/DVDOverlayImage.h"
 #include "DVDInputStreamBlurayFile.h"
@@ -722,6 +723,12 @@ void CDVDInputStreamBluray::TellUserChoice()
 }
 
 void CDVDInputStreamBluray::ProcessEvent() {
+
+  // Hades (point 32): a change of what plays ends a still also where its event is taken here, by
+  // NextStream(), GetBdjWaitState() or SkipStill(), and not by a read (Read() ends it so): the input
+  // stayed held at the still for good, and NextStream() never said OPEN (BlurayStillWait.h)
+  if (m_hold == HOLD_STILL && KODI::VIDEOPLAYER::BLURAY_STILL::EndsStill(m_event.event))
+    m_hold = HOLD_HELD;
 
   int pid = -1;
   switch (m_event.event) {
@@ -2487,6 +2494,12 @@ int CDVDInputStreamBluray::GetBdjWaitState(bool drain)
 #else
   return 0;
 #endif
+}
+
+bool CDVDInputStreamBluray::IsBdjStill()
+{
+  std::unique_lock lock(m_eventLock);
+  return m_bd != nullptr && m_navmode && !m_aborted && m_hold == HOLD_STILL && IsBdjTitle();
 }
 
 void CDVDInputStreamBluray::StampBdjPending()

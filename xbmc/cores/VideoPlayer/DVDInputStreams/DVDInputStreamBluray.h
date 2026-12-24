@@ -344,6 +344,8 @@ public:
    *         but not started; 0 with a libbluray without the query. Player thread only.
    */
   int GetBdjWaitState(bool drain);
+  //! Hades (point 32): a BD-J title held at a still (BlurayStillWait.h)
+  bool IsBdjStill();
 
   //! Hades: the playlist being played (above MAX_PLAYLIST_ID while there is none). Read on the
   //! thread of the player, which handles the events of the disc.

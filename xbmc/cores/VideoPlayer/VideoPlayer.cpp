@@ -16,13 +16,14 @@
 #include "DVDDemuxers/DVDDemux.h"
 #include "DVDDemuxers/DVDDemuxCC.h"
 #include "DVDDemuxers/DVDDemuxFFmpeg.h"
-#include "MatroskaEditionChoice.h"
 #include "DVDDemuxers/DVDDemuxUtils.h"
 #include "DVDDemuxers/DVDDemuxVobsub.h"
 #include "DVDDemuxers/DVDFactoryDemuxer.h"
 #include "DVDInputStreams/BluraySecondaryStreams.h"
+#include "DVDInputStreams/BlurayStillWait.h"
 #include "DVDInputStreams/DVDFactoryInputStream.h"
 #include "DVDInputStreams/DVDInputStream.h"
+#include "MatroskaEditionChoice.h"
 #include "network/NetworkFileItemClassify.h"
 #if defined(HAVE_LIBBLURAY)
 #include "DVDInputStreams/DVDInputStreamBluray.h"
@@ -1255,6 +1256,7 @@ bool CVideoPlayer::OpenDemuxStream()
   m_subtitleTracks.Reset();
 
   CLog::Log(LOGINFO, "Creating Demuxer");
+  m_bdjStillWait = false;
 
   int attempts = 10;
   while (!m_bStop && attempts-- > 0)
@@ -1267,8 +1269,20 @@ bool CVideoPlayer::OpenDemuxStream()
     {
       continue;
     }
-    else if(!m_pDemuxer && m_pInputStream->NextStream() != CDVDInputStream::NEXTSTREAM_NONE)
+    else if (!m_pDemuxer)
     {
+      const CDVDInputStream::ENextStream next = m_pInputStream->NextStream();
+      if (next == CDVDInputStream::NEXTSTREAM_NONE)
+        break;
+      // Hades (point 32): a BD-J title held at a still has nothing to demux until the disc plays
+      // again: the main loop waits for it (BlurayStillWait.h), the probes are not spent
+      if (next == CDVDInputStream::NEXTSTREAM_RETRY && DiscStillWait())
+      {
+        CLog::Log(LOGINFO, "VideoPlayer: the BD-J title of the disc holds a still with nothing to "
+                           "play: the demuxer is opened when the disc plays again");
+        m_bdjStillWait = true;
+        return false;
+      }
       CLog::Log(LOGDEBUG, "{} - New stream available from input, retry open", __FUNCTION__);
       continue;
     }
@@ -2050,14 +2064,19 @@ void CVideoPlayer::Prepare()
   // menu over its background plane). Probing a demuxer then would keep this thread in the input
   // stream's idle loop, where no key reaches the disc and nothing is shown, until the disc
   // starts a playlist. The main loop opens the demuxer then (SamuriHL's design).
-  const bool deferDemux = DiscWaitState(false) != 0;
+  bool deferDemux = DiscWaitState(false) != 0;
   if (deferDemux)
     CLog::Log(LOGINFO, "VideoPlayer: the disc shows a screen with no playlist, the demuxer is "
                        "opened when it starts one");
   else if (!OpenDemuxStream())
   {
-    PrepareFailed();
-    return;
+    if (!m_bdjStillWait)
+    {
+      PrepareFailed();
+      return;
+    }
+    // (Hades, point 32: a BD-J title held at a still: the main loop opens it, as above)
+    deferDemux = true;
   }
 
 #ifdef HAVE_DVBRIDGE
@@ -2294,7 +2313,30 @@ void CVideoPlayer::PlayLoop()
       }
       m_menuOnlyCandidateSince = {};
 
-      if (m_pInputStream->NextStream() == CDVDInputStream::NEXTSTREAM_NONE)
+      // Hades (point 32): a BD-J title held at a still with nothing to play: wait until the disc
+      // plays again (NextStream() says OPEN), the still's deadline applied, no demuxer probed
+      bool playsAgain = false;
+      if (m_bdjStillWait)
+      {
+        using namespace KODI::VIDEOPLAYER::BLURAY_STILL;
+        const WaitStep step = StillWaitStep(m_pInputStream->NextStream());
+        if (step == WaitStep::WAIT)
+        {
+          if (m_playSpeed != DVD_PLAYSPEED_PAUSE)
+            SkipStillAtDeadline();
+          UpdatePlayState(200);
+          CThread::Sleep(100ms);
+          continue;
+        }
+        m_bdjStillWait = false;
+        if (step == WaitStep::END)
+          break;
+        playsAgain = true;
+        CLog::Log(LOGINFO, "VideoPlayer: the disc plays again after the still: the demuxer is "
+                           "opened");
+      }
+
+      if (!playsAgain && m_pInputStream->NextStream() == CDVDInputStream::NEXTSTREAM_NONE)
         break;
 
       if (m_pInputStream->IsEOF())
@@ -2302,6 +2344,9 @@ void CVideoPlayer::PlayLoop()
 
       if (OpenDemuxStream() == false)
       {
+        // (Hades, point 32: a still again with nothing to play: waited for, as above)
+        if (m_bdjStillWait)
+          continue;
         m_bAbortRequest = true;
         break;
       }
@@ -2440,28 +2485,10 @@ void CVideoPlayer::PlayLoop()
         continue;
       }
 
-      // check for a still frame state
-      if (std::shared_ptr<CDVDInputStream::IMenus> pStream = std::dynamic_pointer_cast<CDVDInputStream::IMenus>(m_pInputStream))
-      {
-        // stills will be skipped
-        if(m_dvd.state == DVDSTATE_STILL)
-        {
-          if (m_dvd.iDVDStillTime > 0ms)
-          {
-            const auto now = std::chrono::steady_clock::now();
-            const auto duration = now - m_dvd.iDVDStillStartTime;
-
-            if (duration >= m_dvd.iDVDStillTime)
-            {
-              m_dvd.iDVDStillTime = 0ms;
-              m_dvd.iDVDStillStartTime = {};
-              m_dvd.state = DVDSTATE_NORMAL;
-              pStream->SkipStill();
-              continue;
-            }
-          }
-        }
-      }
+      // check for a still frame state (Hades: SkipStillAtDeadline(), which the wait of a BD-J
+      // title held at a still applies too)
+      if (SkipStillAtDeadline())
+        continue;
 
       // if there is another stream available, reopen demuxer
       CDVDInputStream::ENextStream next = m_pInputStream->NextStream();
@@ -5199,6 +5226,32 @@ void CVideoPlayer::SignalStreamsReady()
   const unsigned int openId = m_playerOptions.openId; // (Hades)
   m_outboundEvents->Submit([=]() { cb->OnAVStartedOf(openId, fileItem); });
   m_State.streamsReady = true;
+}
+
+bool CVideoPlayer::DiscStillWait()
+{
+#if defined(HAVE_LIBBLURAY)
+  if (const auto bluray = std::dynamic_pointer_cast<CDVDInputStreamBluray>(m_pInputStream))
+    return bluray->IsBdjStill();
+#endif
+  return false;
+}
+
+bool CVideoPlayer::SkipStillAtDeadline()
+{
+  // stills will be skipped
+  const auto pStream = std::dynamic_pointer_cast<CDVDInputStream::IMenus>(m_pInputStream);
+  if (!pStream || m_dvd.state != DVDSTATE_STILL || m_dvd.iDVDStillTime <= 0ms)
+    return false;
+  const auto now = std::chrono::steady_clock::now();
+  const auto duration = now - m_dvd.iDVDStillStartTime;
+  if (duration < m_dvd.iDVDStillTime)
+    return false;
+  m_dvd.iDVDStillTime = 0ms;
+  m_dvd.iDVDStillStartTime = {};
+  m_dvd.state = DVDSTATE_NORMAL;
+  pStream->SkipStill();
+  return true;
 }
 
 int CVideoPlayer::DiscWaitState(bool drain)
