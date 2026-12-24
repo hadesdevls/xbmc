@@ -1,0 +1,31 @@
+From a8c799c5b57d566a6bfcd440a7ff194d58f0942e Mon Sep 17 00:00:00 2001
+From: Hades <15710513+hadesdevls@users.noreply.github.com>
+Date: Wed, 2 Dec 2026 08:55:22 +0000
+Subject: [PATCH 1/2] vm: a failed VM copy frees only what the copy owns
+
+vm_new_copy() makes a copy of the VM that shares the dvd reader and the
+VMG IFO with the VM it copies, and reads its own VTS IFO. When it failed
+after making the copy, it released the copy with vm_free_vm(), which
+also closes what the copy only shares. It now releases it with
+vm_free_copy(), as the searches and dvdnav_free_dup() release theirs.
+
+Found by matthane (CoreELEC Canary, fb0cb57d632f).
+---
+ src/vm/vm.c | 3 ++-
+ 1 file changed, 2 insertions(+), 1 deletion(-)
+
+diff --git a/src/vm/vm.c b/src/vm/vm.c
+index 9276c91..49e3969 100644
+--- a/src/vm/vm.c
++++ b/src/vm/vm.c
+@@ -525,8 +525,9 @@ vm_t *vm_new_copy(vm_t *source) {
+   return target;
+ 
+ fail:
++  /* the copy shares the dvd reader and the VMG with the source: free only what it owns */
+   if (target != NULL)
+-    vm_free_vm(target);
++    vm_free_copy(target);
+ 
+   return NULL;
+ }
