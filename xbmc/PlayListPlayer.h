@@ -12,6 +12,7 @@
 #include "messaging/IMessageTarget.h"
 #include "playlists/PlayListTypes.h"
 
+#include <atomic>
 #include <chrono>
 #include <map>
 #include <memory>
@@ -192,8 +193,9 @@ protected:
   bool m_bPlaybackStarted;
   int m_iFailedSongs;
   std::chrono::time_point<std::chrono::steady_clock> m_failedSongsStart;
-  int m_iCurrentSong;
-  Id m_iCurrentPlayList{Id::TYPE_NONE};
+  // changed on the main thread, read on others too (xbmc.PlayList, GUI info of an add-on)
+  std::atomic<int> m_iCurrentSong{-1};
+  std::atomic<Id> m_iCurrentPlayList{Id::TYPE_NONE};
   CPlayList* m_PlaylistMusic;
   CPlayList* m_PlaylistVideo;
   CPlayList* m_PlaylistEmpty;

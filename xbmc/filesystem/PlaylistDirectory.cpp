@@ -34,11 +34,13 @@ bool CPlaylistDirectory::GetDirectory(const CURL& url, CFileItemList &items)
     return false;
 
   const PLAYLIST::CPlayList& playlist = CServiceBroker::GetPlaylistPlayer().GetPlaylist(playlistId);
-  items.Reserve(playlist.size());
+  // the items as they are at one moment: the playlist can change on another thread meanwhile
+  const std::vector<CFileItemPtr> entries = playlist.GetItems();
+  items.Reserve(entries.size());
 
-  for (int i = 0; i < playlist.size(); ++i)
+  for (int i = 0; i < static_cast<int>(entries.size()); ++i)
   {
-    CFileItemPtr item = playlist[i];
+    const CFileItemPtr& item = entries[i];
     item->SetProperty("playlistposition", i);
     item->SetProperty("playlisttype", static_cast<int>(playlistId));
     //item->SetProgramCount(i); // the programCount is set as items are added!

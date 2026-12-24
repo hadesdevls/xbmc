@@ -146,9 +146,9 @@ public:
     const PLAYLIST::CPlayList& playlist =
         CServiceBroker::GetPlaylistPlayer().GetPlaylist(PLAYLIST::Id::TYPE_MUSIC);
 
-    for (int i = 0; i < playlist.size(); ++i)
+    // this job runs on its own thread: the items as they are at one moment
+    for (const CFileItemPtr& songitem : playlist.GetItems())
     {
-      CFileItemPtr songitem = playlist[i];
       if (HasSongExtraArtChanged(songitem, type, itemID, db))
       {
         songitem->ClearArt(); // Art gets reloaded when the current playlist is shown
