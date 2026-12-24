@@ -285,7 +285,27 @@ bool CDRMAtomic::DrmAtomicCommit(int fb_id, int flags, bool rendered, bool video
     return reject();
   }
 
-  auto ret = drmModeAtomicCommit(m_fd, m_req->Get(), flags | DRM_MODE_ATOMIC_TEST_ONLY, nullptr);
+  // Hades: a commit of native output that changes nothing but the picture is made without its test
+  // (CDVFrameTest), but for the first ones after a modeset of it, whose tests are timed
+  const bool modeset = (flags & DRM_MODE_ATOMIC_ALLOW_MODESET) != 0;
+  const bool frame = strict && !modeset;
+  int ret = 0;
+  if (m_dvFrameTest.Tests(strict, modeset))
+  {
+    const auto testStart = std::chrono::steady_clock::now();
+    ret = drmModeAtomicCommit(m_fd, m_req->Get(), flags | DRM_MODE_ATOMIC_TEST_ONLY, nullptr);
+    if (frame)
+    {
+      const double ms =
+          std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - testStart)
+              .count();
+      m_dvFrameIoctls.tested++;
+      m_dvFrameIoctls.testSumMs += ms;
+      m_dvFrameIoctls.testMaxMs = std::max(m_dvFrameIoctls.testMaxMs, ms);
+    }
+  }
+  else
+    m_dvFrameIoctls.untested++;
   // Hades: an HDR10+ InfoFrame that the driver refuses takes nothing else of the request with it:
   // the request is tested again without it (CHDR10PlusOutput::Without())
   if (ret < 0 && !strict && m_connector)
@@ -350,7 +370,21 @@ bool CDRMAtomic::DrmAtomicCommit(int fb_id, int flags, bool rendered, bool video
                   { AddProperty(object, name, value); });
   }
 
+  const auto commitStart = std::chrono::steady_clock::now();
   ret = drmModeAtomicCommit(m_fd, m_req->Get(), flags, nullptr);
+  // Hades: (the time of a commit that does not wait for its flip is the time of the ioctl; one that
+  // waits takes the rest of the refresh)
+  if (frame && (flags & DRM_MODE_ATOMIC_NONBLOCK))
+  {
+    const int error = errno;
+    const double ms =
+        std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - commitStart)
+            .count();
+    m_dvFrameIoctls.quick++;
+    m_dvFrameIoctls.quickSumMs += ms;
+    m_dvFrameIoctls.quickMaxMs = std::max(m_dvFrameIoctls.quickMaxMs, ms);
+    errno = error;
+  }
   if (ret < 0)
   {
     const int error = errno;
@@ -395,6 +429,7 @@ bool CDRMAtomic::DrmAtomicCommit(int fb_id, int flags, bool rendered, bool video
   // Hades: the request assembled with a modeset carried the selected mode in MODE_ID; the one
   // before it, which a refused test fell back to, left the mode as it was
   m_committedMode.Accepted((flags & DRM_MODE_ATOMIC_ALLOW_MODESET) != 0 && !fellBack, m_mode);
+  m_dvFrameTest.Accepted(strict, modeset);
   FinishRequest(true);
   return true;
 }
