@@ -104,6 +104,8 @@ public:
 
   RESOLUTION GetResolution();
   void UpdateResolution();
+  //! Hades: the video is 3D (its stereo mode, read under m_statelock)
+  bool StereoVideo() const;
   void TriggerUpdateResolution(float fps, int width, int height, std::string &stereomode,
                                bool nativeDV = false, bool progressive = false);
   //! A new stream is for native Dolby Vision output: its display mode is a transport mode for
@@ -257,7 +259,11 @@ protected:
   mutable CCriticalSection m_statelock;
   CCriticalSection m_presentlock;
   CCriticalSection m_datalock;
-  bool m_bTriggerUpdateResolution = false;
+  //! Hades: the requests for a choice of the display mode (TriggerUpdateResolution(), Configure()),
+  //! counted on any thread, and the count that the last choice was made for (UpdateResolution(), on
+  //! the interface's thread): a request that comes while a choice is made is not lost
+  std::atomic<unsigned int> m_resolutionAsked{0};
+  unsigned int m_resolutionChosen{0};
   std::atomic_bool m_nativeDVRate{false};
   //! Hades: m_nativeDVRate as the stream of the current file said it (0 or 1), or -1 while it
   //! has not: one value, read once, for the choice that must not be made with the intent of
@@ -373,7 +379,8 @@ protected:
 
   VideoPicture m_picture{};
 
-  float m_fps = 0.0;
+  //! (Hades: atomic: the player's threads write it, the interface's and the renderer's read it)
+  std::atomic<float> m_fps{0.0f};
   unsigned int m_orientation = 0;
   int m_NumberBuffers = 0;
   int m_lateframes = -1;
