@@ -2319,7 +2319,7 @@ bool CActiveAE::HoldRawStream(CActiveAEStream* stream)
     if (buffer->pkt->nb_samples > 0)
       memcpy(copy->pkt->data[0], buffer->pkt->data[0], buffer->pkt->nb_samples);
     // (a pause of the engine has no time of its own: it is not measured)
-    copy->timestamp = ofStream(buffer) ? buffer->timestamp : 0;
+    copy->timestamp = ofStream(buffer) ? buffer->timestamp : std::nullopt;
     copy->pkt_start_offset = buffer->pkt_start_offset;
     copy->centerMixLevel = buffer->centerMixLevel;
     hold.packets.push_back(copy);
@@ -3031,7 +3031,9 @@ bool CActiveAE::RunStages()
       {
         AEDelayStatus status;
         m_stats.GetDelay(status);
-        double pts = buf->timestamp - (buf->pkt_start_offset * 1000 / buf->pkt->config.sample_rate);
+        // (Hades: in fractions of a ms; the offset in whole ms was up to 1 ms off in PCM)
+        double pts = *buf->timestamp - static_cast<double>(buf->pkt_start_offset) * 1000 /
+                                           buf->pkt->config.sample_rate;
         double delay = status.GetDelay() * 1000;
         double playingPts = pts - delay;
         double maxError = ((*it)->m_syncState == CAESyncInfo::SYNC_INSYNC) ? 1000 : 5000;
@@ -3316,12 +3318,12 @@ bool CActiveAE::RunStages()
             int64_t now = std::chrono::duration_cast<std::chrono::milliseconds>(
                               std::chrono::steady_clock::now().time_since_epoch())
                               .count();
-            int64_t timestamp = now + status.GetDelay() * 1000;
+            const double timestamp = now + status.GetDelay() * 1000;
             busy |= m_vizBuffers->ResampleBuffers(timestamp);
             while(!m_vizBuffers->m_outputSamples.empty())
             {
               CSampleBuffer *buf = m_vizBuffers->m_outputSamples.front();
-              if ((now - buf->timestamp) < 0)
+              if (buf->timestamp && now < *buf->timestamp)
                 break;
               else
               {
