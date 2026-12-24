@@ -344,6 +344,8 @@ protected:
   //! Hades: whether a plane shows anything: an image with a palette (HDMV) always, an ARGB one
   //! (BD-J) only with a pixel that is not fully transparent
   static bool PlaneShows(const SPlane& plane);
+  //! Hades: whether an image draws anything (PlaneShows(), for one image)
+  static bool ImageShows(const CDVDOverlayImage& image);
   //! Hades: (player thread) the range of the disc's graphics (BlurayGraphicsRange.h) from the video
   //! of the play item being played, else of the playlist's first one; kept as it was without either
   void UpdateGraphicsRange();
