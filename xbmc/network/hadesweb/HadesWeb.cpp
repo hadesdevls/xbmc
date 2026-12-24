@@ -608,6 +608,8 @@ void CHadesWeb::Perform(uint64_t ticket, Level level, const Order& order)
     return PARTS::Pc(order, answer);
   if (in(Op::KEYS, Op::KEY_OUT))
     return PARTS::Pc(order, answer);
+  if (in(Op::PROJECTOR, Op::PROJECTOR_KIND))
+    return PARTS::Projector(order, answer);
   if (in(Op::MOMENTS, Op::MOMENT_OUT))
     return PARTS::Moments(order, answer);
   const char* key = KeyOf(order.op);
@@ -900,6 +902,7 @@ void CHadesWeb::Gather()
   PARTS::TellSound(tell);
   PARTS::TellPc(tell);
   PARTS::TellMoments(tell);
+  PARTS::TellProjector(tell);
 
   m_service.Looked(
       [sections = std::move(sections)](CChannel& channel, int64_t)

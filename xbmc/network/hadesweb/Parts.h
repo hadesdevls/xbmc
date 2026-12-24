@@ -133,6 +133,10 @@ void Pc(const Order& order, const CAnswer& answer);
 void TellPc(const Tell& tell);
 void StopPc();
 
+// ---- the projector: its own controls, and what goes with each kind of film (WebProjector.cpp)
+void Projector(const Order& order, const CAnswer& answer);
+void TellProjector(const Tell& tell);
+
 // ---- several values at once, by hand or at an hour (WebMoments.cpp)
 void StartMoments();
 void Moments(const Order& order, const CAnswer& answer);

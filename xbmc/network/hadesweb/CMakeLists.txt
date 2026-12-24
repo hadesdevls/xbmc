@@ -9,6 +9,7 @@ set(SOURCES Channel.cpp
             WebMoments.cpp
             WebPc.cpp
             WebPicture.cpp
+            WebProjector.cpp
             WebSettings.cpp
             WebSound.cpp)
 

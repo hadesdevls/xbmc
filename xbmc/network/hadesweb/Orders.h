@@ -142,6 +142,12 @@ enum class Op : uint8_t
   PHONE_OUT = 166,
   UPDATE = 167, //!< 0 looks for one, 1 installs it: with a yes at the TV
 
+  // the projector (network/ProjectorPanel.h)
+  PROJECTOR = 168, //!< how it is, what it has, and what it says it receives; it is asked while a page looks
+  PROJECTOR_SET = 169, //!< something that it has, to a value
+  PROJECTOR_DO = 170, //!< "memory" n, "lens" a step, "unlock" the lens by hand, "power" 1 or 0
+  PROJECTOR_KIND = 171, //!< what goes with a kind of film: "hdr10.light", and the value; none: it is left as it is
+
   // several values at once
   MOMENTS = 176,
   MOMENT = 177,
@@ -281,6 +287,11 @@ inline constexpr std::array RULES{
     Rule{Op::PHONE_OUT, Level::ADMINISTER, Arg::NAMED, Needs::NOTHING},
     Rule{Op::UPDATE, Level::ADMINISTER, Arg::NUMBER, Needs::NOTHING, 0, 1},
 
+    Rule{Op::PROJECTOR, Level::PICTURE, Arg::NONE, Needs::NOTHING},
+    Rule{Op::PROJECTOR_SET, Level::PICTURE, Arg::NAMED, Needs::NOTHING},
+    Rule{Op::PROJECTOR_DO, Level::PICTURE, Arg::NAMED, Needs::NOTHING},
+    Rule{Op::PROJECTOR_KIND, Level::PICTURE, Arg::NAMED, Needs::NOTHING},
+
     Rule{Op::MOMENTS, Level::PICTURE, Arg::NONE, Needs::NOTHING},
     Rule{Op::MOMENT, Level::PICTURE, Arg::NUMBER, Needs::NOTHING, 1, INT32_MAX},
     Rule{Op::MOMENT_SAVE, Level::PICTURE, Arg::NAMED, Needs::NOTHING, 0, 0, true},
@@ -405,14 +416,15 @@ inline std::optional<Order> ParseOrder(View message)
   return order;
 }
 
-//! What only asks how things are: a page that is left open does not keep the TV awake
+//! What only asks how things are, or says again that a page looks at them: one that is left open does not keep the TV
+//! awake
 inline bool OnlyLooks(Op op)
 {
   constexpr std::array LOOKS{Op::COVER,  Op::MORE,   Op::SETTINGS,     Op::SETTINGS_FIND, Op::ROWS, Op::ART,
                              Op::CARD,   Op::FIND,   Op::CARD_ART,     Op::METERS,        Op::LOOK, Op::PROFILES,
                              Op::SIGNAL, Op::PAST,   Op::PROFILES_OUT, Op::EQUALIZER,     Op::PC,   Op::LOG,
                              Op::REPORT, Op::PHONES, Op::REPORT_PART,  Op::MOMENTS,
-                             Op::KEYS};
+                             Op::KEYS,   Op::PROJECTOR};
   return std::ranges::find(LOOKS, op) != LOOKS.end();
 }
 
