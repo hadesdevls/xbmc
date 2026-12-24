@@ -98,6 +98,9 @@ private:
   bool m_bInited{false};
   bool m_bCanSeek{false};
 
+  //! An end of input was passed to the codec. Read any remaining bursts once.
+  bool m_rawEnded{false};
+
   //! \brief Hades: the frames of the stream as samples of m_format, each by its own format
   CPcmFrameConverter m_converter;
   DVDAudioFrame m_audioFrame{};

@@ -174,6 +174,9 @@ public:
   int GetPreferredVideoStream() const override { return m_preferredVideo; }
 #endif
 
+  //! After a null Read(), distinguish the demuxer's normal end from a read failure.
+  bool ReadEnded();
+
   bool Aborted();
 
   /*!

@@ -13,6 +13,7 @@
 #include "cores/AudioEngine/Utils/AEUtil.h"
 #include "cores/AudioEngine/Utils/DownmixLevels.h"
 #include "cores/VideoPlayer/DVDCodecs/DVDFactoryCodec.h"
+#include "cores/VideoPlayer/DVDDemuxers/DVDDemuxFFmpeg.h"
 #include "cores/VideoPlayer/DVDDemuxers/DVDDemuxUtils.h"
 #include "cores/VideoPlayer/DVDDemuxers/DVDFactoryDemuxer.h"
 #include "cores/VideoPlayer/DVDInputStreams/DVDFactoryInputStream.h"
@@ -340,6 +341,7 @@ bool VideoPlayerCodec::InitFormatFromStream(CDemuxStreamAudio* stream, bool allo
   m_nDecodedLen = 0;
   m_audioFrame = {};
   m_pAudioCodec->Reset();
+  m_rawEnded = false;
 
   return true;
 }
@@ -381,6 +383,7 @@ bool VideoPlayerCodec::Seek(int64_t iSeekTime)
 
   bool ret = m_pDemuxer->SeekTime((int)iSeekTime, seekback);
   m_pAudioCodec->Reset();
+  m_rawEnded = false;
   m_converter.Reset();
 
   m_nDecodedLen = 0;
@@ -507,50 +510,63 @@ int VideoPlayerCodec::ReadPCM(uint8_t* pBuffer, size_t size, size_t* actualsize)
   return READ_SUCCESS;
 }
 
-int VideoPlayerCodec::ReadRaw(uint8_t **pBuffer, int *bufferSize)
+int VideoPlayerCodec::ReadRaw(uint8_t** pBuffer, int* bufferSize)
 {
-  DemuxPacket* pPacket = nullptr;
-
   m_nDecodedLen = 0;
-  DVDAudioFrame audioframe;
+  *pBuffer = nullptr;
+  *bufferSize = 0;
 
-  m_pAudioCodec->GetData(audioframe);
-  if (audioframe.nb_frames)
+  // One demuxer packet can contain several complete bursts. Return the next
+  // one before asking for more input, even after the last packet.
+  m_pAudioCodec->GetData(m_audioFrame);
+  if (!m_audioFrame.nb_frames)
   {
-    return READ_SUCCESS;
+    if (m_rawEnded)
+      return READ_EOF;
+
+    DemuxPacket* packet = nullptr;
+    do
+    {
+      if (packet)
+        CDVDDemuxUtils::FreeDemuxPacket(packet);
+      packet = m_pDemuxer->Read();
+      if (packet && packet->iStreamId == -1 && !packet->m_inputDropped && !packet->iSize)
+      {
+        // FFmpeg would like a retry. Yield to the player instead of waiting
+        // for another read with its stream lock held.
+        CDVDDemuxUtils::FreeDemuxPacket(packet);
+        return READ_SUCCESS;
+      }
+    } while (packet && (packet->iStreamId != m_nAudioStream || PacketIsBeforeSeek(*packet)));
+
+    if (packet)
+    {
+      packet->pts = DVD_NOPTS_VALUE;
+      packet->dts = DVD_NOPTS_VALUE;
+      const bool accepted = m_pAudioCodec->AddData(*packet);
+      CDVDDemuxUtils::FreeDemuxPacket(packet);
+      if (!accepted)
+        return READ_ERROR;
+    }
+    else
+    {
+      // A null packet alone can also mean a read error. Only a confirmed
+      // end may finish an incomplete MAT burst or the final sync frame.
+      if ((m_readAbort && *m_readAbort) || m_pInputStream->Aborted())
+        return READ_EOF;
+      auto* ffmpeg = dynamic_cast<CDVDDemuxFFmpeg*>(m_pDemuxer);
+      if (!(ffmpeg ? ffmpeg->ReadEnded() : m_pInputStream->IsEOF()))
+        return READ_EOF;
+      m_rawEnded = true;
+      m_pAudioCodec->EndOfStream();
+    }
+    m_pAudioCodec->GetData(m_audioFrame);
+    if (!m_audioFrame.nb_frames)
+      return m_rawEnded ? READ_EOF : READ_SUCCESS;
   }
 
-  do
-  {
-    if (pPacket)
-      CDVDDemuxUtils::FreeDemuxPacket(pPacket);
-    pPacket = m_pDemuxer->Read();
-  } while (pPacket && (pPacket->iStreamId != m_nAudioStream || PacketIsBeforeSeek(*pPacket)));
-
-  if (!pPacket)
-  {
-    return READ_EOF;
-  }
-  pPacket->pts = DVD_NOPTS_VALUE;
-  pPacket->dts = DVD_NOPTS_VALUE;
-  int ret = m_pAudioCodec->AddData(*pPacket);
-  CDVDDemuxUtils::FreeDemuxPacket(pPacket);
-  if (ret < 0)
-  {
-    return READ_ERROR;
-  }
-
-  m_pAudioCodec->GetData(audioframe);
-  if (audioframe.nb_frames)
-  {
-    *bufferSize = audioframe.nb_frames;
-    *pBuffer = audioframe.data[0];
-  }
-  else
-  {
-    *bufferSize = 0;
-  }
-
+  *bufferSize = m_audioFrame.nb_frames;
+  *pBuffer = m_audioFrame.data[0];
   return READ_SUCCESS;
 }
 

@@ -3313,6 +3313,18 @@ DemuxPacket* CDVDDemuxFFmpeg::Read()
   return ReadInternal(false);
 }
 
+bool CDVDDemuxFFmpeg::ReadEnded()
+{
+  std::unique_lock lock(m_critSection);
+  if (!m_pFormatContext || m_pkt.result != AVERROR_EOF || Aborted())
+    return false;
+
+  // A demuxer may translate a failed read into EOF. Keep a lower-level
+  // I/O error distinct from reaching the last packet in the container.
+  const AVIOContext* io = m_pFormatContext->pb;
+  return !io || !io->error || io->error == AVERROR_EOF;
+}
+
 bool CDVDDemuxFFmpeg::GetMatroskaStream(int streamId, MatroskaStream& out)
 {
   std::unique_lock lock(m_critSection);
