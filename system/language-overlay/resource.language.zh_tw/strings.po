@@ -15,6 +15,18 @@ msgctxt "#13364"
 msgid "Stop refreshing"
 msgstr "停止重新整理"
 
+msgctxt "#13484"
+msgid "Choose playlist ..."
+msgstr "選擇播放清單…"
+
+msgctxt "#13485"
+msgid "and Save"
+msgstr "並儲存"
+
+msgctxt "#13486"
+msgid "and Play"
+msgstr "並播放"
+
 msgctxt "#16298"
 msgid "Built-in"
 msgstr "內建"
@@ -531,6 +543,34 @@ msgctxt "#40051"
 msgid "This playlist is still in use by another movie version and could not be reassigned."
 msgstr "此播放列表仍被另一個電影版本使用，無法重新指派。"
 
+msgctxt "#40052"
+msgid "Assign a playlist to this extra?"
+msgstr "要將播放清單指派給此花絮嗎？"
+
+msgctxt "#40053"
+msgid "Add an extra from this disc?"
+msgstr "要從此光碟新增花絮嗎？"
+
+msgctxt "#40054"
+msgid "Choose a playlist from this disc?"
+msgstr "要從此光碟選擇播放清單嗎？"
+
+msgctxt "#40055"
+msgid "This playlist already belongs to this movie."
+msgstr "此播放清單已屬於這部電影。"
+
+msgctxt "#40056"
+msgid "The selected playlist is already assigned to another extra. Reassign it?"
+msgstr "所選的播放清單已指派給另一個花絮。要重新指派嗎？"
+
+msgctxt "#40057"
+msgid "Manage extras"
+msgstr "管理花絮"
+
+msgctxt "#40058"
+msgid "Add another extra from this disc?"
+msgstr "要從此光碟再新增一個花絮嗎？"
+
 msgctxt "#40203"
 msgid "Select the scanner action for different versions of a video.[CR][Off] Add versions of a video to the library as separate entries.[CR][Ask] Prompt if different versions should be added separately or grouped with the original.[CR][Auto] Automatically create and group the additional versions with the original."
 msgstr "選擇影片不同版本的掃描動作。[CR][關閉] 將影片的各版本分別新增為資料庫項目。[CR][詢問] 詢問要將不同版本分別新增，還是與原始版本歸為一組。[CR][自動] 自動建立額外版本並與原始版本歸為一組。"
@@ -574,6 +614,78 @@ msgstr "展開電影版本"
 msgctxt "#40230"
 msgid "Turn on to show individual versions in the movies view, turn off to group them"
 msgstr "開啟後在電影檢視中顯示各個版本，關閉則歸為一組"
+
+msgctxt "#40500"
+msgid "Deleted scenes"
+msgstr "刪除片段"
+
+msgctxt "#40501"
+msgid "Music videos"
+msgstr "音樂影片"
+
+msgctxt "#40502"
+msgid "Sing-alongs"
+msgstr "跟唱版"
+
+msgctxt "#40503"
+msgid "Trailers"
+msgstr "預告片"
+
+msgctxt "#40504"
+msgid "Commercials"
+msgstr "廣告"
+
+msgctxt "#40505"
+msgid "Promos"
+msgstr "宣傳片"
+
+msgctxt "#40506"
+msgid "Behind the scenes"
+msgstr "幕後花絮"
+
+msgctxt "#40507"
+msgid "Cast"
+msgstr "演員"
+
+msgctxt "#40508"
+msgid "Play all"
+msgstr "全部播放"
+
+msgctxt "#40700"
+msgid "Deleted scene: {0:s}"
+msgstr "刪除片段：{0:s}"
+
+msgctxt "#40701"
+msgid "Music video: {0:s}"
+msgstr "音樂影片：{0:s}"
+
+msgctxt "#40702"
+msgid "Sing-along: {0:s}"
+msgstr "跟唱版：{0:s}"
+
+msgctxt "#40703"
+msgid "Trailer: {0:s}"
+msgstr "預告片：{0:s}"
+
+msgctxt "#40704"
+msgid "Commercial: {0:s}"
+msgstr "廣告：{0:s}"
+
+msgctxt "#40705"
+msgid "Promo: {0:s}"
+msgstr "宣傳片：{0:s}"
+
+msgctxt "#40706"
+msgid "Behind the scenes: {0:s}"
+msgstr "幕後花絮：{0:s}"
+
+msgctxt "#40707"
+msgid "Cast: {0:s}"
+msgstr "演員：{0:s}"
+
+msgctxt "#40708"
+msgid "{0:s} (play all)"
+msgstr "{0:s}（全部播放）"
 
 msgctxt "#40803"
 msgid "Monitor change may require restart."
@@ -794,6 +906,106 @@ msgstr "對此影片，兩者的畫面相同。"
 msgctxt "#65938"
 msgid "The video is as it was before."
 msgstr "影片已恢復原樣。"
+
+msgctxt "#66000"
+msgid "Show on Home"
+msgstr "顯示於首頁"
+
+msgctxt "#66001"
+msgid "Remove from Home"
+msgstr "從首頁移除"
+
+msgctxt "#66002"
+msgid "Use in Hades search"
+msgstr "用於 Hades 搜尋"
+
+msgctxt "#66003"
+msgid "Stop using in Hades search"
+msgstr "停止用於 Hades 搜尋"
+
+msgctxt "#66004"
+msgid "Use this folder"
+msgstr "使用此資料夾"
+
+msgctxt "#66005"
+msgid "Show a folder of an add-on on Home"
+msgstr "在首頁顯示附加元件的資料夾"
+
+msgctxt "#66006"
+msgid "Use an add-on in Hades search"
+msgstr "在 Hades 搜尋中使用附加元件"
+
+msgctxt "#66007"
+msgid "Row of titles"
+msgstr "作品列"
+
+msgctxt "#66008"
+msgid "Shortcut"
+msgstr "捷徑"
+
+msgctxt "#66009"
+msgid "The add-on is taking longer than usual"
+msgstr "附加元件花費的時間比平常久"
+
+msgctxt "#66010"
+msgid "The add-on did not answer"
+msgstr "附加元件沒有回應"
+
+msgctxt "#66011"
+msgid "There is nothing here now"
+msgstr "這裡目前沒有任何內容"
+
+msgctxt "#66012"
+msgid "Removed"
+msgstr "已移除"
+
+msgctxt "#66013"
+msgid "Search in the add-on"
+msgstr "在附加元件中搜尋"
+
+msgctxt "#66014"
+msgid "See all"
+msgstr "查看全部"
+
+msgctxt "#66015"
+msgid "Try again"
+msgstr "再試一次"
+
+msgctxt "#66016"
+msgid "The first search opens in the add-on. The next ones show their results here."
+msgstr "第一次搜尋會在附加元件中開啟，之後的搜尋結果會顯示在這裡。"
+
+msgctxt "#66017"
+msgid "This folder has no search box. It only opens."
+msgstr "此資料夾沒有搜尋框，只會開啟。"
+
+msgctxt "#66018"
+msgid "This folder asks what to search. Add it to Hades search instead."
+msgstr "此資料夾會詢問要搜尋什麼。請改為將它加入 Hades 搜尋。"
+
+msgctxt "#66019"
+msgid "Choose the entry that asks what to search"
+msgstr "選擇會詢問要搜尋什麼的項目"
+
+msgctxt "#66020"
+msgid "It could not be saved"
+msgstr "無法儲存"
+
+msgctxt "#66021"
+msgid "Added to Home"
+msgstr "已加入首頁"
+
+msgctxt "#66022"
+msgid "Added to Hades search"
+msgstr "已加入 Hades 搜尋"
+
+msgctxt "#66050"
+msgid "Play the clip of moving photos"
+msgstr "播放動態照片的短片"
+
+msgctxt "#66051"
+msgid "Many phones save a clip of a few seconds with a photo (Live Photo, Motion Photo). When you look at your photos one by one, the clip plays once, with its sound. A slideshow shows the photo only. When disabled, the clip never plays, and the video of a Live Photo is listed beside its photo."
+msgstr "許多手機會隨照片儲存一段幾秒鐘的短片（Live Photo、Motion Photo）。逐張檢視照片時，短片會連同聲音播放一次。幻燈片只顯示照片。停用時，短片永遠不會播放，Live Photo 的影片會列在其照片旁。"
 
 msgctxt "#66100"
 msgid "This device"
@@ -1075,6 +1287,3006 @@ msgctxt "#66262"
 msgid "Which system? Hades stays in {0} s"
 msgstr "使用哪個系統？{0} 秒後繼續使用 Hades"
 
+msgctxt "#66300"
+msgid "Hades in your browser"
+msgstr "瀏覽器中的 Hades"
+
+msgctxt "#66301"
+msgid "Controls this TV from a phone, a tablet or a computer with its browser, without installing anything. Nobody gets in until you let them in here. While it is on, this system answers on port 8420 of your home network; while it is off, nothing does. With the firewall set to Public, no phone can reach it."
+msgstr "透過手機、平板或電腦的瀏覽器控制這台電視，無需安裝任何東西。在您於此處允許之前，任何人都無法進入。開啟時，本系統會在家用網路的連接埠 8420 上回應；關閉時則完全不回應。防火牆設為公開時，任何手機都無法連到它。"
+
+msgctxt "#66302"
+msgid "Let a phone in"
+msgstr "允許手機連入"
+
+msgctxt "#66303"
+msgid "Shows a code for the phone's camera, and then asks here what that phone may do. You can take the permission away at any time."
+msgstr "顯示供手機相機掃描的代碼，接著在此詢問該手機可以做什麼。您可以隨時收回權限。"
+
+msgctxt "#66304"
+msgid "Phones that can control this TV"
+msgstr "可控制這台電視的手機"
+
+msgctxt "#66305"
+msgid "What each phone may do, its name and when it was last used. One that you remove can do nothing from that moment."
+msgstr "每支手機可以做什麼、它的名稱以及上次使用時間。移除的手機從那一刻起就無法做任何事。"
+
+msgctxt "#66306"
+msgid "Hades in your browser could not be turned on"
+msgstr "無法開啟瀏覽器中的 Hades"
+
+msgctxt "#66307"
+msgid "The part of the system that answers phones did not start. Restart the system and try again; the log of Kodi says why."
+msgstr "系統中負責回應手機的部分沒有啟動。請重新啟動系統後再試一次；Kodi 的記錄檔會說明原因。"
+
+msgctxt "#66308"
+msgid "Point the camera of your phone at the code"
+msgstr "將手機的相機對準代碼"
+
+msgctxt "#66309"
+msgid "Or write this address in its browser:"
+msgstr "或在手機的瀏覽器中輸入此位址："
+
+msgctxt "#66310"
+msgid "Time left:"
+msgstr "剩餘時間："
+
+msgctxt "#66311"
+msgid "This PC has no network. Connect it to the one of your phone first."
+msgstr "這台電腦沒有網路。請先將它連到與手機相同的網路。"
+
+msgctxt "#66312"
+msgid "Guest"
+msgstr "訪客"
+
+msgctxt "#66313"
+msgid "Remote control"
+msgstr "遙控器"
+
+msgctxt "#66314"
+msgid "Picture and sound"
+msgstr "畫面與聲音"
+
+msgctxt "#66315"
+msgid "Administer"
+msgstr "管理"
+
+msgctxt "#66316"
+msgid "Only for today. Sees what is playing, pauses it, changes the volume and proposes a film."
+msgstr "僅限今天。可查看正在播放的內容、暫停播放、調整音量，以及推薦一部影片。"
+
+msgctxt "#66317"
+msgid "Uses the whole TV: moves around it, plays, searches and writes. It does not get into the settings or set up add-ons."
+msgstr "使用整台電視：四處瀏覽、播放、搜尋和輸入文字。無法進入設定，也無法設定附加元件。"
+
+msgctxt "#66318"
+msgid "The same as the remote control, and it also adjusts the picture and the sound."
+msgstr "與遙控器相同，另外還可調整畫面與聲音。"
+
+msgctxt "#66319"
+msgid "All of it, and also the settings, the add-ons and the files. Only for your own phone."
+msgstr "全部功能，包括設定、附加元件和檔案。僅供您自己的手機使用。"
+
+msgctxt "#66320"
+msgid "{0:s} wants to control this TV"
+msgstr "{0:s} 想要控制這台電視"
+
+msgctxt "#66321"
+msgid "A phone"
+msgstr "一支手機"
+
+msgctxt "#66322"
+msgid "The phone has to show this same number. If it does not, say no."
+msgstr "手機上必須顯示相同的號碼。如果不同，請拒絕。"
+
+msgctxt "#66323"
+msgid "No, do not let it in"
+msgstr "否，不允許連入"
+
+msgctxt "#66324"
+msgid "{0:s} can now control this TV"
+msgstr "{0:s} 現在可以控制這台電視"
+
+msgctxt "#66325"
+msgid "To change what it may do, or to take it away: Settings > Services > Control > Phones that can control this TV"
+msgstr "要變更它可以做什麼或收回權限：設定 > 服務 > 控制 > 可控制這台電視的手機"
+
+msgctxt "#66326"
+msgid "No phone got in: the time ran out, or the phone went away"
+msgstr "沒有手機連入：時間已到，或手機已離開"
+
+msgctxt "#66327"
+msgid "Another code"
+msgstr "另一組代碼"
+
+msgctxt "#66328"
+msgid "This phone wrote the address instead of reading the code: compare the number well."
+msgstr "這支手機是輸入位址而非掃描代碼：請仔細比對號碼。"
+
+msgctxt "#66329"
+msgid "No phone can control this TV yet"
+msgstr "目前還沒有手機可以控制這台電視"
+
+msgctxt "#66330"
+msgid "What it may do"
+msgstr "它可以做什麼"
+
+msgctxt "#66332"
+msgid "Remove this phone"
+msgstr "移除這支手機"
+
+msgctxt "#66333"
+msgid "Remove all of them"
+msgstr "全部移除"
+
+msgctxt "#66334"
+msgid "last used {0:s}"
+msgstr "上次使用：{0:s}"
+
+msgctxt "#66336"
+msgid "until {0:s}"
+msgstr "至 {0:s} 為止"
+
+msgctxt "#66337"
+msgid "It can do nothing until you let it in again"
+msgstr "在您再次允許之前，它無法做任何事"
+
+msgctxt "#66338"
+msgid "None of them will be able to control this TV until you let them in again."
+msgstr "在您再次允許之前，它們都無法控制這台電視。"
+
+msgctxt "#66339"
+msgid "Nothing changes, and that phone cannot do anything."
+msgstr "不做任何變更，該手機無法做任何事。"
+
+msgctxt "#66340"
+msgid "This phone may not install or set up add-ons"
+msgstr "這支手機不得安裝或設定附加元件"
+
+msgctxt "#66341"
+msgid "That permission can only be given on the TV, with its remote control"
+msgstr "該權限只能在電視上用電視的遙控器授予"
+
+msgctxt "#66342"
+msgid "Does the picture look right?"
+msgstr "畫面看起來正確嗎？"
+
+msgctxt "#66343"
+msgid "If nobody says so in 15 seconds, it goes back to how it was."
+msgstr "如果 15 秒內沒有人確認，就會恢復原狀。"
+
+msgctxt "#66344"
+msgid "It looks right"
+msgstr "看起來正確"
+
+msgctxt "#66345"
+msgid "Go back"
+msgstr "返回"
+
+msgctxt "#66346"
+msgid "The PC goes to sleep in a minute. To keep watching, press any key of the remote control."
+msgstr "電腦將在一分鐘後進入睡眠。若要繼續觀看，請按遙控器上的任意鍵。"
+
+msgctxt "#66347"
+msgid "It stays on"
+msgstr "保持開機"
+
+msgctxt "#66348"
+msgid "Continue watching"
+msgstr "繼續觀看"
+
+msgctxt "#66349"
+msgid "{0:s} proposes"
+msgstr "{0:s} 推薦"
+
+msgctxt "#66350"
+msgid "Being tried from Hades in your browser"
+msgstr "正在從瀏覽器中的 Hades 試用"
+
+msgctxt "#66351"
+msgid "{1:s} asks that {0:s} may administer this TV: the settings, the add-ons and the files too. Do you allow it?"
+msgstr "{1:s} 要求讓 {0:s} 可以管理這台電視：包括設定、附加元件和檔案。您要允許嗎？"
+
+msgctxt "#66352"
+msgid "{0:s} asks to install LibreELEC Hades {1:s}. It is downloaded, and then the PC restarts. Install it now?"
+msgstr "{0:s} 要求安裝 LibreELEC Hades {1:s}。下載後電腦會重新啟動。要現在安裝嗎？"
+
+msgctxt "#66353"
+msgid "{0:s} asks for a key for home automation, {1:s}. Whoever has it can do the few things chosen on that phone, and nothing else. Do you allow it?"
+msgstr "{0:s} 要求取得家庭自動化金鑰 {1:s}。持有它的人只能做在該手機上選定的少數事情，其他一概不能。您要允許嗎？"
+
+msgctxt "#66354"
+msgid "{0:s} is on"
+msgstr "{0:s} 已啟用"
+
+msgctxt "#66355"
+msgid "A key for home automation"
+msgstr "家庭自動化金鑰"
+
+msgctxt "#66356"
+msgid "Remove {0:s}? What uses it will not be able to do anything on this TV."
+msgstr "要移除 {0:s} 嗎？使用它的項目將無法再對這台電視做任何事。"
+
+msgctxt "#66357"
+msgid "They can do nothing until you let them in again"
+msgstr "在您再次允許之前，它們無法做任何事"
+
+msgctxt "#66358"
+msgid "Picture mode"
+msgstr "畫面模式"
+
+msgctxt "#66359"
+msgid "Light output"
+msgstr "光輸出"
+
+msgctxt "#66360"
+msgid "Laser power, by number"
+msgstr "雷射功率（數值）"
+
+msgctxt "#66361"
+msgid "Dynamic light control"
+msgstr "動態光源控制"
+
+msgctxt "#66362"
+msgid "Automatic aperture"
+msgstr "自動光圈"
+
+msgctxt "#66363"
+msgid "Deep Black"
+msgstr "Deep Black"
+
+msgctxt "#66364"
+msgid "Clear Black"
+msgstr "Clear Black"
+
+msgctxt "#66365"
+msgid "Gamma"
+msgstr "Gamma"
+
+msgctxt "#66366"
+msgid "Gamma correction"
+msgstr "Gamma 校正"
+
+msgctxt "#66367"
+msgid "Colour temperature"
+msgstr "色溫"
+
+msgctxt "#66368"
+msgid "Colour profile"
+msgstr "色彩設定檔"
+
+msgctxt "#66369"
+msgid "HDR level"
+msgstr "HDR 等級"
+
+msgctxt "#66370"
+msgid "HDR processing"
+msgstr "HDR 處理"
+
+msgctxt "#66371"
+msgid "Type of content"
+msgstr "內容類型"
+
+msgctxt "#66372"
+msgid "Auto Tone Mapping"
+msgstr "自動色調映射"
+
+msgctxt "#66373"
+msgid "Theater Optimizer"
+msgstr "Theater Optimizer"
+
+msgctxt "#66374"
+msgid "Theater Optimizer, level"
+msgstr "Theater Optimizer 等級"
+
+msgctxt "#66375"
+msgid "e-shift (more pixels)"
+msgstr "e-shift（更多像素）"
+
+msgctxt "#66376"
+msgid "Graphic Mode"
+msgstr "圖形模式"
+
+msgctxt "#66377"
+msgid "Clear Motion Drive"
+msgstr "Clear Motion Drive"
+
+msgctxt "#66378"
+msgid "Low latency"
+msgstr "低延遲"
+
+msgctxt "#66379"
+msgid "Input level"
+msgstr "輸入位準"
+
+msgctxt "#66380"
+msgid "Mask the edges"
+msgstr "遮蔽邊緣"
+
+msgctxt "#66381"
+msgid "Anamorphic mode"
+msgstr "變形寬銀幕模式"
+
+msgctxt "#66382"
+msgid "Lens lock"
+msgstr "鏡頭鎖定"
+
+msgctxt "#66383"
+msgid "Lens test pattern"
+msgstr "鏡頭測試圖案"
+
+msgctxt "#66384"
+msgid "Hours of its light"
+msgstr "光源使用時數"
+
+msgctxt "#66385"
+msgid "Position of the aperture"
+msgstr "光圈位置"
+
+msgctxt "#66386"
+msgid "On"
+msgstr "開啟"
+
+msgctxt "#66387"
+msgid "Low"
+msgstr "低"
+
+msgctxt "#66388"
+msgid "Medium"
+msgstr "中"
+
+msgctxt "#66389"
+msgid "High"
+msgstr "高"
+
+msgctxt "#66390"
+msgid "Normal"
+msgstr "一般"
+
+msgctxt "#66391"
+msgid "Automatic"
+msgstr "自動"
+
+msgctxt "#66392"
+msgid "Balanced"
+msgstr "平衡"
+
+msgctxt "#66393"
+msgid "Standard"
+msgstr "標準"
+
+msgctxt "#66394"
+msgid "Fixed"
+msgstr "固定"
+
+msgctxt "#66395"
+msgid "Frame by frame"
+msgstr "逐影格"
+
+msgctxt "#66396"
+msgid "Scene by scene"
+msgstr "逐場景"
+
+msgctxt "#66397"
+msgid "Menus"
+msgstr "選單"
+
+msgctxt "#66398"
+msgid "This projector does not have that."
+msgstr "這台投影機沒有此功能。"
+
+msgctxt "#66399"
+msgid "The lens is locked here. Unlock it first."
+msgstr "鏡頭在此已鎖定。請先解除鎖定。"
+
+msgctxt "#66400"
+msgid "The projector is off."
+msgstr "投影機已關閉。"
+
+msgctxt "#66401"
+msgid "The projector is warming up or cooling down. It takes this once it is done."
+msgstr "投影機正在暖機或冷卻。完成後才會接受此操作。"
+
+msgctxt "#66402"
+msgid "The projector is still busy with what you asked before."
+msgstr "投影機仍在處理您先前要求的事項。"
+
+msgctxt "#66403"
+msgid "The projector did not take it. It may not be available with this picture mode, or somebody has its menu open."
+msgstr "投影機未接受。在此畫面模式下可能無法使用，或有人正開著它的選單。"
+
+msgctxt "#66404"
+msgid "The projector did not answer."
+msgstr "投影機沒有回應。"
+
+msgctxt "#66405"
+msgid "Projector controls"
+msgstr "投影機控制"
+
+msgctxt "#66406"
+msgid "Its light, aperture, gamma, colour, lens memories, the hours of its light and the signal that it says it receives, and which of these settings go with each kind of film. Only what your projector answers to is shown. These change the projector itself, not the picture of Hades."
+msgstr "它的光源、光圈、Gamma、色彩、鏡頭記憶、光源使用時數、它回報收到的訊號，以及哪些設定搭配各類影片。只顯示您的投影機有回應的項目。這些變更的是投影機本身，而非 Hades 的畫面。"
+
+msgctxt "#66407"
+msgid "By kind of film"
+msgstr "依影片類型"
+
+msgctxt "#66408"
+msgid "Leave it as it is"
+msgstr "保持原樣"
+
+msgctxt "#66409"
+msgid "Lens memories"
+msgstr "鏡頭記憶"
+
+msgctxt "#66410"
+msgid "Turn on the projector"
+msgstr "開啟投影機"
+
+msgctxt "#66411"
+msgid "Turn off the projector"
+msgstr "關閉投影機"
+
+msgctxt "#66412"
+msgid "Turn it off now? It cools down for a while, and can be turned on again once it has."
+msgstr "要現在關閉嗎？它會冷卻一段時間，完成後才能再次開啟。"
+
+msgctxt "#66413"
+msgid "Asking the projector..."
+msgstr "正在詢問投影機…"
+
+msgctxt "#66414"
+msgid "Signal it receives"
+msgstr "收到的訊號"
+
+msgctxt "#66415"
+msgid "Turn off the projector too? Hades did not turn it on. It stays on if you say nothing."
+msgstr "要一併關閉投影機嗎？它不是由 Hades 開啟的。若您不作答，它會保持開啟。"
+
+msgctxt "#66416"
+msgid "{0} h"
+msgstr "{0} 小時"
+
+msgctxt "#66417"
+msgid "Its light has {0} hours."
+msgstr "光源已使用 {0} 小時。"
+
+msgctxt "#66418"
+msgid "Its light has {0} hours, close to the {1} that you entered."
+msgstr "光源已使用 {0} 小時，接近您輸入的 {1} 小時。"
+
+msgctxt "#66419"
+msgid "Its light has {0} hours: it has reached the {1} that you entered."
+msgstr "光源已使用 {0} 小時：已達到您輸入的 {1} 小時。"
+
+msgctxt "#66420"
+msgid "Turn it on with the PC"
+msgstr "隨電腦開啟"
+
+msgctxt "#66421"
+msgid "Turns on the projector when Hades starts, or wakes from sleep. One that is on already is left as it is. The projector must answer to the network in standby: many have a setting for it."
+msgstr "Hades 啟動或從睡眠喚醒時開啟投影機。已開啟的投影機維持原狀。投影機必須在待機時回應網路要求：許多投影機有相應的設定。"
+
+msgctxt "#66422"
+msgid "Turn it off with the PC"
+msgstr "隨電腦關閉"
+
+msgctxt "#66423"
+msgid "Turns off the projector when you turn off the PC from Hades, or put it to sleep; not when you restart it. If it was not Hades that turned the projector on, it asks at the TV first, and without an answer the projector stays on. The PC waits some seconds for it, and turns off anyway."
+msgstr "當您從 Hades 關閉電腦或讓它睡眠時關閉投影機；重新啟動時不會。若投影機不是由 Hades 開啟的，會先在電視上詢問，未作答時投影機保持開啟。電腦會等待幾秒鐘，之後照樣關閉。"
+
+msgctxt "#66424"
+msgid "Notices of the hours of its light"
+msgstr "光源使用時數通知"
+
+msgctxt "#66425"
+msgid "Asks the projector for the hours of its lamp or laser now and then, while no video plays, and says so every 500 hours, and near the limit below if you write one."
+msgstr "在沒有播放影片時，不時向投影機詢問燈泡或雷射的使用時數，每滿 500 小時告知一次；若您在下方輸入了上限，接近上限時也會告知。"
+
+msgctxt "#66426"
+msgid "Limit of hours"
+msgstr "時數上限"
+
+msgctxt "#66427"
+msgid "The hours at which you want to be told that it is time for a new lamp, as the manual of your projector says. Hades does not know them: enter them here. It tells you 100 hours before, and again when it gets there."
+msgstr "投影機說明書上指出該更換新燈泡、您希望收到通知的時數。Hades 不知道這個數字：請在此輸入。它會在到達前 100 小時通知您，到達時再通知一次。"
+
+msgctxt "#66428"
+msgid "{0} projector: {1}"
+msgstr "{0} 投影機：{1}"
+
+msgctxt "#66429"
+msgid "It does not say"
+msgstr "投影機未回報"
+
+msgctxt "#66430"
+msgid "{0} (not with this picture mode)"
+msgstr "{0}（此畫面模式下無法使用）"
+
+msgctxt "#66431"
+msgid "Light"
+msgstr "光源"
+
+msgctxt "#66432"
+msgid "Picture"
+msgstr "畫面"
+
+msgctxt "#66433"
+msgid "Lens"
+msgstr "鏡頭"
+
+msgctxt "#66434"
+msgid "On and off"
+msgstr "開啟與關閉"
+
+msgctxt "#66435"
+msgid "Change it with the shape of the film"
+msgstr "依影片畫面比例切換"
+
+msgctxt "#66436"
+msgid "Hades sets the lens memory that you chose for each shape in Settings > System > Projector."
+msgstr "Hades 會為每種畫面比例設定您在「設定 > 系統 > 投影機」中選擇的鏡頭記憶。"
+
+msgctxt "#66437"
+msgid "Move it by hand"
+msgstr "手動移動"
+
+msgctxt "#66438"
+msgid "Locked until you turn this on, so that nobody moves the lens by accident. It locks itself again two minutes after the last step."
+msgstr "開啟此項前保持鎖定，以免有人不小心移動鏡頭。最後一次操作兩分鐘後會再次自動鎖定。"
+
+msgctxt "#66439"
+msgid "A film is playing, and the picture will move on the screen. Your lens memories stay as they are until you save them in the projector. Unlock the lens?"
+msgstr "影片正在播放，畫面會在螢幕上移動。在您於投影機中儲存前，鏡頭記憶保持不變。要解除鏡頭鎖定嗎？"
+
+msgctxt "#66440"
+msgid "Focus"
+msgstr "對焦"
+
+msgctxt "#66441"
+msgid "Nearer or farther"
+msgstr "調近或調遠"
+
+msgctxt "#66442"
+msgid "Size of the picture"
+msgstr "畫面大小"
+
+msgctxt "#66443"
+msgid "Smaller or larger"
+msgstr "縮小或放大"
+
+msgctxt "#66444"
+msgid "Vertical position"
+msgstr "垂直位置"
+
+msgctxt "#66445"
+msgid "Down or up"
+msgstr "向下或向上"
+
+msgctxt "#66446"
+msgid "Horizontal position"
+msgstr "水平位置"
+
+msgctxt "#66447"
+msgid "Left or right"
+msgstr "向左或向右"
+
+msgctxt "#66448"
+msgid "Left and right move the lens one step at once. Hold the button and it goes on."
+msgstr "按左右鍵可讓鏡頭移動一步。按住按鍵則持續移動。"
+
+msgctxt "#66449"
+msgid "Hades sets it by itself when a film of this kind begins. What says «Leave it as it is» stays as the projector has it."
+msgstr "此類影片開始時，Hades 會自動設定。標示「保持原樣」的項目保持投影機原有的設定。"
+
+msgctxt "#66480"
+msgid "Configure how interface sounds are handled, such as menu navigation and important notifications. The sounds that a Blu-ray disc has for its own menu are played with the disc, unless this is \"Never\" or the audio of the disc goes out in passthrough, which nothing can be mixed into."
+msgstr "設定介面音效的處理方式，例如選單瀏覽和重要通知。Blu-ray 光碟自身選單的音效會隨光碟播放，除非此項設為「永不」，或光碟音訊以直通方式輸出（直通中無法混入任何聲音）。"
+
+msgctxt "#66481"
+msgid "Show on {0}"
+msgstr "顯示於 {0}"
+
+msgctxt "#66482"
+msgid "Switch display"
+msgstr "切換顯示器"
+
+msgctxt "#66483"
+msgid "The picture is on {0} now. Do you see it well? Without an answer it goes back to {1} in {2} seconds."
+msgstr "畫面現在位於 {0}。您看得清楚嗎？若未作答，{2} 秒後會回到 {1}。"
+
+msgctxt "#66484"
+msgid "No other display is connected to the graphics card in use."
+msgstr "使用中的顯示卡沒有連接其他顯示器。"
+
+msgctxt "#66485"
+msgid "{0} did not take the picture. It stays on {1}."
+msgstr "{0} 未接受畫面，畫面仍在 {1}。"
+
+msgctxt "#66486"
+msgid "Nobody answered on {0}, so the picture is back on {1}."
+msgstr "{0} 上無人回應，因此畫面回到 {1}。"
+
+msgctxt "#66487"
+msgid "What is on the screen now stays on this display. A film can switch while it plays, once it has left the menu of its disc."
+msgstr "目前螢幕上的內容會留在此顯示器。影片離開光碟選單後，播放中即可切換。"
+
+msgctxt "#66488"
+msgid "A video in 3D stays on its display. Turn 3D off first, then switch."
+msgstr "3D 影片會留在其顯示器上。請先關閉 3D，再切換。"
+
+msgctxt "#66520"
+msgid "Smooth the bands of 8-bit SDR videos"
+msgstr "平滑 8 位元 SDR 影片的色帶"
+
+msgctxt "#66521"
+msgid "Skies, fog and dark walls of SDR videos often show steps of colour: 8 bits have few values, and compression loses some more. Automatic: Hades finds the flat areas with steps and fills in the values between them, never more than half a step away from what the video carries, so detail and grain stay as they are. It works where the screen receives 10 bits, or 8 bits with dither, and it stops by itself if the graphics cannot keep up. HDR videos and native Dolby Vision are never touched."
+msgstr "SDR 影片的天空、霧氣和暗牆常出現色階斷層：8 位元的數值很少，壓縮又會再損失一些。自動：Hades 找出有色階的平坦區域，填入其間的數值，與影片所含內容的差距絕不超過半階，因此細節和顆粒維持原樣。在螢幕接收 10 位元，或帶抖色的 8 位元時有效；若顯示卡負荷不了會自行停用。HDR 影片和原生 Dolby Vision 絕不更動。"
+
+msgctxt "#66522"
+msgid "Cleaner colour edges"
+msgstr "更乾淨的色彩邊緣"
+
+msgctxt "#66523"
+msgid "Most videos store their colour at half the size of the picture, and enlarging it can leave a faint line of another colour along the edge of saturated objects and text. On: that line is taken out, and nothing else changes; fabrics, textures and thin coloured lines stay as sharp. Dolby Vision is not touched: its specification says how its colour is enlarged. Turn it off only to compare."
+msgstr "多數影片以畫面一半的解析度儲存色彩，放大後可能在飽和物件和文字的邊緣留下淡淡的異色線條。開啟：移除該線條，其他一切不變；布料、紋理和彩色細線維持同樣銳利。Dolby Vision 不受影響：其規格已規定色彩的放大方式。僅在比較時關閉。"
+
+msgctxt "#66524"
+msgid "Sharpness"
+msgstr "銳利度"
+
+msgctxt "#66525"
+msgid "Strengthens the fine detail once the picture has the size of the screen. 0 is the picture as the video has it; with a video of the same size as the screen, any other value moves away from the original. It puts no halos around edges, and it does nothing in native Dolby Vision. It stops by itself if the graphics cannot keep up."
+msgstr "在畫面放大到螢幕尺寸後加強細部。0 為影片原本的畫面；影片尺寸與螢幕相同時，任何其他值都會偏離原始畫面。它不會在邊緣產生光暈，且在原生 Dolby Vision 中不作用。若顯示卡負荷不了會自行停用。"
+
+msgctxt "#66526"
+msgid "With a picture stretched to fill the screen, the middle keeps a more natural shape and the sides stretch more. Not for native Dolby Vision, nor for videos whose tones Hades maps to the display."
+msgstr "畫面拉伸填滿螢幕時，中央保持較自然的形狀，兩側拉伸較多。不適用於原生 Dolby Vision，也不適用於 Hades 將色調對應到顯示器的影片。"
+
+msgctxt "#66527"
+msgid "SDR"
+msgstr "SDR"
+
+msgctxt "#66528"
+msgid "Bands"
+msgstr "色帶"
+
+msgctxt "#66529"
+msgid "Colour edges"
+msgstr "色彩邊緣"
+
+msgctxt "#66530"
+msgid "Stretch"
+msgstr "拉伸"
+
+msgctxt "#66531"
+msgid "Smoothed"
+msgstr "已平滑"
+
+msgctxt "#66532"
+msgid "As they are: 8 bits, no dither"
+msgstr "維持原樣：8 位元，無抖色"
+
+msgctxt "#66533"
+msgid "Off: slow graphics"
+msgstr "已停用：顯示卡太慢"
+
+msgctxt "#66534"
+msgid "Not on this GPU"
+msgstr "此 GPU 不支援"
+
+msgctxt "#66535"
+msgid "As they are: interlaced"
+msgstr "維持原樣：交錯掃描"
+
+msgctxt "#66536"
+msgid "Cleaned"
+msgstr "已清理"
+
+msgctxt "#66537"
+msgid "More at the sides"
+msgstr "兩側較多"
+
+msgctxt "#66538"
+msgid "Not in native Dolby Vision"
+msgstr "原生 Dolby Vision 中不適用"
+
+msgctxt "#66539"
+msgid "Steps of colour in skies and dark walls. An 8-bit video has too few values for them; Hades fills in the ones between, never more than half a step away from the video."
+msgstr "天空和暗牆上的色階斷層。8 位元影片的數值太少，無法呈現；Hades 填入中間值，與影片的差距絕不超過半階。"
+
+msgctxt "#66540"
+msgid "Most videos carry their colour at half the size. Enlarging it can leave a faint line along strong edges; here it is taken out, and the detail stays."
+msgstr "多數影片以一半的解析度攜帶色彩。放大後可能在強烈邊緣留下淡淡的線條；在此移除，細節保留。"
+
+msgctxt "#66541"
+msgid "How much the fine detail is strengthened after the picture is enlarged. 0 is the picture as the video has it."
+msgstr "畫面放大後加強細部的程度。0 為影片原本的畫面。"
+
+msgctxt "#66560"
+msgid "Room correction"
+msgstr "空間校正"
+
+msgctxt "#66561"
+msgid "Makes up for what your room does to the sound, with a file made with a microphone."
+msgstr "以用麥克風製作的檔案，補償您的房間對聲音造成的影響。"
+
+msgctxt "#66562"
+msgid "Load a correction from a file"
+msgstr "從檔案載入校正"
+
+msgctxt "#66563"
+msgid "A WAV file from REW, or a text file for Convolver"
+msgstr "REW 匯出的 WAV 檔，或供 Convolver 使用的文字檔"
+
+msgctxt "#66564"
+msgid "Turn on room correction"
+msgstr "開啟空間校正"
+
+msgctxt "#66565"
+msgid "Turn off room correction"
+msgstr "關閉空間校正"
+
+msgctxt "#66566"
+msgid "View the current correction"
+msgstr "檢視目前的校正"
+
+msgctxt "#66567"
+msgid "Remove the correction"
+msgstr "移除校正"
+
+msgctxt "#66568"
+msgid "What do I need to make one?"
+msgstr "製作校正需要什麼？"
+
+msgctxt "#66569"
+msgid "A measurement microphone and REW, a free program for your computer. REW measures your room, makes the filters and exports them as a WAV file. Copy it to a USB drive and load it here. To go back, turn the correction off or remove it, and the sound is as before."
+msgstr "一支量測麥克風，以及您電腦上的免費程式 REW。REW 會量測您的房間、製作濾波器，並匯出為 WAV 檔。將它複製到 USB 磁碟機並在此載入。若要復原，請關閉或移除校正，聲音便與先前相同。"
+
+msgctxt "#66570"
+msgid "Use this correction"
+msgstr "使用此校正"
+
+msgctxt "#66571"
+msgid "Everything plays {0} dB lower, so that nothing gets louder than before."
+msgstr "所有聲音都以降低 {0} dB 播放，使任何部分都不會比先前更大聲。"
+
+msgctxt "#66572"
+msgid "Filter of {0} points at {1} kHz"
+msgstr "{1} kHz 下的 {0} 點濾波器"
+
+msgctxt "#66573"
+msgid "Plays as it is"
+msgstr "維持原樣播放"
+
+msgctxt "#66574"
+msgid "Adds {0} ms of delay"
+msgstr "增加 {0} ms 延遲"
+
+msgctxt "#66575"
+msgid "Made for {0}"
+msgstr "適用於 {0}"
+
+msgctxt "#66576"
+msgid "This file cannot be read. Choose one on a local drive, up to 64 MB."
+msgstr "無法讀取此檔案。請選擇本機磁碟上不超過 64 MB 的檔案。"
+
+msgctxt "#66577"
+msgid "The filters are longer than {0} seconds. Export shorter ones."
+msgstr "濾波器長度超過 {0} 秒。請匯出較短的濾波器。"
+
+msgctxt "#66578"
+msgid "This kind of WAV file cannot be used. Export it from REW as 32-bit float."
+msgstr "無法使用此類 WAV 檔。請從 REW 以 32 位元浮點格式匯出。"
+
+msgctxt "#66579"
+msgid "The file is incomplete or damaged. Export it again."
+msgstr "檔案不完整或已損毀。請重新匯出。"
+
+msgctxt "#66580"
+msgid "This file is silent: there is no filter in it."
+msgstr "此檔案沒有聲音：其中沒有濾波器。"
+
+msgctxt "#66581"
+msgid "It is not clear which speaker each channel is for. Use a WAV file with 1, 2, 6 or 8 channels."
+msgstr "無法判斷各聲道對應哪個喇叭。請使用 1、2、6 或 8 聲道的 WAV 檔。"
+
+msgctxt "#66582"
+msgid "Check line {0} of the file."
+msgstr "請檢查檔案的第 {0} 行。"
+
+msgctxt "#66583"
+msgid "The file {0}, named on line {1}, is missing or cannot be used. Keep it in the same folder."
+msgstr "第 {1} 行指定的檔案 {0} 遺失或無法使用。請將它放在同一資料夾中。"
+
+msgctxt "#66584"
+msgid "This file has no filter for the speakers of this output."
+msgstr "此檔案沒有適用於此輸出喇叭的濾波器。"
+
+msgctxt "#66585"
+msgid "At {0} kHz it needs more than this PC can give, so the sound plays without it. Try a shorter filter."
+msgstr "在 {0} kHz 下所需的效能超出此電腦的能力，因此聲音在不套用它的情況下播放。請嘗試較短的濾波器。"
+
+msgctxt "#66586"
+msgid "It is now off, because this PC could not keep up with it. Try a shorter filter."
+msgstr "已關閉，因為此電腦處理不及。請嘗試較短的濾波器。"
+
+msgctxt "#66587"
+msgid "The sound stays in step with the picture"
+msgstr "聲音與畫面保持同步"
+
+msgctxt "#66588"
+msgid "Other sample rates are converted from these"
+msgstr "其他取樣率由這些轉換而來"
+
+msgctxt "#66589"
+msgid "With the sound of: {0}"
+msgstr "含以下喇叭的聲音：{0}"
+
+msgctxt "#66590"
+msgid "Dolby Vision at 1080p"
+msgstr "1080p 的 Dolby Vision"
+
+msgctxt "#66591"
+msgid "For a display or a connection that has Dolby Vision but no 4K mode at the rate of the video: the video goes out as Dolby Vision at 1920x1080. Where there is a 4K mode, it is used, as always. When you turn this on, a test pattern plays for a few seconds and you are asked whether you see it well. If the screen stays dark, do nothing: everything goes back by itself and this stays off. Your Yes is kept for this display only. It has not been tried on a real display yet."
+msgstr "適用於支援 Dolby Vision 但在影片的更新頻率下沒有 4K 模式的顯示器或連線：影片以 1920x1080 的 Dolby Vision 送出。有 4K 模式時，一律使用 4K。開啟此項時，會播放幾秒鐘的測試圖樣，並詢問您是否看得清楚。若螢幕保持黑暗，請不要做任何事：一切會自行復原，此項保持關閉。您的「是」僅針對此顯示器保存。尚未在實際顯示器上試過。"
+
+msgctxt "#66592"
+msgid "A Dolby Vision test pattern will play at 1080p for a few seconds.[CR][CR]If you see it with its colours right, choose Yes when asked. If the screen stays dark or the colours look wrong, do nothing: everything goes back by itself."
+msgstr "將以 1080p 播放幾秒鐘的 Dolby Vision 測試圖樣。[CR][CR]若看到的色彩正確，請在詢問時選擇「是」。若螢幕保持黑暗或色彩看起來不對，請不要做任何事：一切會自行復原。"
+
+msgctxt "#66593"
+msgid "Setting up Dolby Vision at 1080p. The screen may go dark for a moment: the picture comes back by itself."
+msgstr "正在設定 1080p 的 Dolby Vision。螢幕可能會暫時變黑：畫面會自行恢復。"
+
+msgctxt "#66594"
+msgid "Do you see the test pattern, with its colours right?[CR]Yes keeps Dolby Vision at 1080p on for this display. Without an answer, everything goes back in 15 seconds."
+msgstr "您是否看到測試圖樣，且色彩正確？[CR]選擇「是」會對此顯示器保持開啟 1080p 的 Dolby Vision。若未作答，15 秒後一切復原。"
+
+msgctxt "#66595"
+msgid "Dolby Vision at 1080p is on for this display"
+msgstr "此顯示器已開啟 1080p 的 Dolby Vision"
+
+msgctxt "#66596"
+msgid "It stays off, and everything is as before"
+msgstr "保持關閉，一切與先前相同"
+
+msgctxt "#66597"
+msgid "This TV input is not offering standard Dolby Vision now, which is the kind that goes out at 1080p. On many TVs it comes back when the input leaves its game mode. Then turn this on again."
+msgstr "此電視輸入端目前未提供標準 Dolby Vision，而以 1080p 送出的正是這種。許多電視在該輸入端離開遊戲模式後就會恢復。屆時請再次開啟此項。"
+
+msgctxt "#66598"
+msgid "There is no 1080p mode to use now. If the whitelist (Settings > System > Display) has modes chosen, add the 1080p ones to it and turn this on again."
+msgstr "目前沒有可用的 1080p 模式。若白名單（設定 > 系統 > 顯示器）已選定模式，請將 1080p 模式加入其中，然後再次開啟此項。"
+
+msgctxt "#66599"
+msgid "Dolby Vision at 1080p did not go out this time (the player information says: {0}). Everything is as before, and the log says more."
+msgstr "這次未以 1080p 送出 Dolby Vision（播放器資訊顯示：{0}）。一切與先前相同，記錄檔有更多資訊。"
+
+msgctxt "#66600"
+msgid "HDR10+ over DisplayPort"
+msgstr "透過 DisplayPort 傳送 HDR10+"
+
+msgctxt "#66601"
+msgid "For a TV that takes HDR10+ and is connected through an adapter, a USB-C hub or the HDMI port of a mini PC: HDR10+ videos go out with their metadata for each scene. Without this they go out as HDR10, as always. When you turn this on, a test pattern plays for a few seconds and you are asked whether you see it well. If the screen stays dark, do nothing: everything goes back by itself and this stays off. Your Yes is kept for this display only. It has not been tried on a real display yet."
+msgstr "適用於支援 HDR10+ 且透過轉接器、USB-C 集線器或迷你電腦的 HDMI 連接埠連接的電視：HDR10+ 影片連同各場景的中繼資料送出。未開啟時，一如往常以 HDR10 送出。開啟此項時，會播放幾秒鐘的測試圖樣，並詢問您是否看得清楚。若螢幕保持黑暗，請不要做任何事：一切會自行復原，此項保持關閉。您的「是」僅針對此顯示器保存。尚未在實際顯示器上試過。"
+
+msgctxt "#66602"
+msgid "An HDR10+ test pattern will play for a few seconds.[CR][CR]If you see it with its colours right, choose Yes when asked. If the screen stays dark or the colours look wrong, do nothing: everything goes back by itself."
+msgstr "將播放幾秒鐘的 HDR10+ 測試圖樣。[CR][CR]若看到的色彩正確，請在詢問時選擇「是」。若螢幕保持黑暗或色彩看起來不對，請不要做任何事：一切會自行復原。"
+
+msgctxt "#66603"
+msgid "Setting up HDR10+. The screen may go dark for a moment: the picture comes back by itself."
+msgstr "正在設定 HDR10+。螢幕可能會暫時變黑：畫面會自行恢復。"
+
+msgctxt "#66604"
+msgid "Do you see the test pattern, with its colours right? If your TV shows the kind of signal, it should say HDR10+.[CR]Yes keeps HDR10+ on for this display. Without an answer, everything goes back in 15 seconds."
+msgstr "您是否看到測試圖樣，且色彩正確？若您的電視會顯示訊號種類，應顯示 HDR10+。[CR]選擇「是」會對此顯示器保持開啟 HDR10+。若未作答，15 秒後一切復原。"
+
+msgctxt "#66605"
+msgid "HDR10+ is on for this display"
+msgstr "此顯示器已開啟 HDR10+"
+
+msgctxt "#66606"
+msgid "The test pattern went out as HDR10, without HDR10+, so there was nothing to judge. This stays off and your HDR videos look as before. Reason, for a report: {:s}"
+msgstr "測試圖樣以 HDR10 送出，不含 HDR10+，因此無從判斷。此項保持關閉，您的 HDR 影片外觀與先前相同。回報問題時請附上原因：{:s}"
+
+msgctxt "#66607"
+msgid "This connection sends HDR10+ by itself, or the display does not say now that it takes it. Your HDR videos go on as they are."
+msgstr "此連線會自行傳送 HDR10+，或顯示器目前未表示支援 HDR10+。您的 HDR 影片維持原狀。"
+
+msgctxt "#66608"
+msgid "Try Dolby Vision on this display"
+msgstr "在此顯示器上試用 Dolby Vision"
+
+msgctxt "#66609"
+msgid "Your display says that it has Dolby Vision, in a form that LibreELEC Hades does not know yet. This sends it the standard form, which it may well show. When you turn this on, a test pattern plays for a few seconds and you are asked whether you see it well. If the screen stays dark, do nothing: everything goes back by itself and this stays off. Your Yes is kept for this display only, and Dolby Vision videos then go out as Dolby Vision, up to 4K at 30 Hz. It has not been tried on a real display yet."
+msgstr "您的顯示器宣稱支援 Dolby Vision，但其形式 LibreELEC Hades 尚不認得。此項會傳送標準形式給它，它很可能能夠顯示。開啟此項時，會播放幾秒鐘的測試圖樣，並詢問您是否看得清楚。若螢幕保持黑暗，請不要做任何事：一切會自行復原，此項保持關閉。您的「是」僅針對此顯示器保存，之後 Dolby Vision 影片會以 Dolby Vision 送出，最高 4K 30 Hz。尚未在實際顯示器上試過。"
+
+msgctxt "#66610"
+msgid "A Dolby Vision test pattern will play on this display for a few seconds.[CR][CR]If you see it with its colours right, choose Yes when asked. If the screen stays dark or the colours look wrong, do nothing: everything goes back by itself."
+msgstr "將在此顯示器上播放幾秒鐘的 Dolby Vision 測試圖樣。[CR][CR]若看到的色彩正確，請在詢問時選擇「是」。若螢幕保持黑暗或色彩看起來不對，請不要做任何事：一切會自行復原。"
+
+msgctxt "#66611"
+msgid "Setting up Dolby Vision. The screen may go dark for a moment: the picture comes back by itself."
+msgstr "正在設定 Dolby Vision。螢幕可能會暫時變黑：畫面會自行恢復。"
+
+msgctxt "#66612"
+msgid "Do you see the test pattern, with its colours right? If your TV shows the kind of signal, it should say Dolby Vision.[CR]Yes keeps Dolby Vision on for this display. Without an answer, everything goes back in 15 seconds."
+msgstr "您是否看到測試圖樣，且色彩正確？若您的電視會顯示訊號種類，應顯示 Dolby Vision。[CR]選擇「是」會對此顯示器保持開啟 Dolby Vision。若未作答，15 秒後一切復原。"
+
+msgctxt "#66613"
+msgid "Dolby Vision is on for this display"
+msgstr "此顯示器已開啟 Dolby Vision"
+
+msgctxt "#66614"
+msgid "Dolby Vision did not go out this time (the player information says: {0}). Everything is as before, and the log says more."
+msgstr "這次未送出 Dolby Vision（播放器資訊顯示：{0}）。一切與先前相同，記錄檔有更多資訊。"
+
+msgctxt "#66615"
+msgid "There is nothing to try now: this display already gets the Dolby Vision that it says it takes, or native Dolby Vision output is off. Your videos go on as they are."
+msgstr "目前沒有可試用的項目：此顯示器已收到它宣稱支援的 Dolby Vision，或原生 Dolby Vision 輸出已關閉。您的影片維持原狀。"
+
+msgctxt "#66616"
+msgid "It works. Do you want to save a short report, so that a later version of LibreELEC Hades can know displays like yours by itself?[CR][CR]It says the maker and the model of the display, what the display declares of Dolby Vision, your graphics driver and that you saw the pattern. It has no serial number and nothing about you. Nothing is sent: it is a file that you see next, and you decide whether to share it."
+msgstr "可以正常運作。要儲存一份簡短報告，讓之後版本的 LibreELEC Hades 能自行辨識像您這樣的顯示器嗎？[CR][CR]報告包含顯示器的製造商與型號、顯示器對 Dolby Vision 的宣告內容、您的顯示驅動程式，以及您看到了測試圖樣。不含序號，也不含任何關於您的資料。不會傳送任何內容：它是一個您接著會看到的檔案，由您決定是否分享。"
+
 msgctxt "#66630"
 msgid "It is still in use and was not removed"
 msgstr "仍在使用中，未移除"
+
+msgctxt "#66631"
+msgid "There is room for {0:d} folders on Home and in Hades search. Remove one to add another."
+msgstr "首頁和 Hades 搜尋中可容納 {0:d} 個資料夾。請移除一個才能再新增。"
+
+msgctxt "#66634"
+msgid "HDR10, not HDR10+"
+msgstr "HDR10，非 HDR10+"
+
+msgctxt "#66635"
+msgid "This display has no HDR10+, so it gets the HDR10 picture that the film also carries."
+msgstr "此顯示器不支援 HDR10+，因此收到影片同時攜帶的 HDR10 畫面。"
+
+msgctxt "#66636"
+msgid "This output of the PC does not send HDR10+, so the display gets the HDR10 picture that the film also carries."
+msgstr "電腦的此輸出不傳送 HDR10+，因此顯示器收到影片同時攜帶的 HDR10 畫面。"
+
+msgctxt "#66637"
+msgid "HDR10+ is off on DisplayPort outputs, the one behind the HDMI port of many mini PCs included: the display gets HDR10."
+msgstr "DisplayPort 輸出（包括許多迷你電腦 HDMI 連接埠背後的 DisplayPort）上的 HDR10+ 已關閉：顯示器收到 HDR10。"
+
+msgctxt "#66638"
+msgid "NVIDIA graphics do not send HDR10+ with a 3D picture, so the display gets the HDR10 picture that the film also carries."
+msgstr "NVIDIA 顯示卡不會隨 3D 畫面傳送 HDR10+，因此顯示器收到影片同時攜帶的 HDR10 畫面。"
+
+msgctxt "#66639"
+msgid "This film has a later version of HDR10+ than this display, which gets the HDR10 picture that the film also carries."
+msgstr "這部影片使用的 HDR10+ 版本比此顯示器支援的新，因此顯示器收到影片同時攜帶的 HDR10 畫面。"
+
+msgctxt "#66640"
+msgid "This display takes Dolby Vision, which can carry the brightness data of each scene: \"Play HDR10+ videos as Dolby Vision\"."
+msgstr "此顯示器支援 Dolby Vision，而 Dolby Vision 可攜帶各場景的亮度資料：「以 Dolby Vision 播放 HDR10+ 影片」。"
+
+msgctxt "#66641"
+msgid "You can try it: \"HDR10+ over DisplayPort\" in Settings > System > Display (Expert level)."
+msgstr "您可以試試：「設定 > 系統 > 顯示器」（專家層級）中的「透過 DisplayPort 傳送 HDR10+」。"
+
+msgctxt "#66650"
+msgid "Equalizer for {0}"
+msgstr "{0} 的等化器"
+
+msgctxt "#66651"
+msgid "General equalizer"
+msgstr "通用等化器"
+
+msgctxt "#66652"
+msgid "Use a separate equalizer for {0}"
+msgstr "為 {0} 使用獨立的等化器"
+
+msgctxt "#66653"
+msgid "Go back to the general equalizer"
+msgstr "改回通用等化器"
+
+msgctxt "#66654"
+msgid "{0} will use the general equalizer again. Its separate one will be deleted."
+msgstr "{0} 將再次使用通用等化器。它的獨立等化器將被刪除。"
+
+msgctxt "#66655"
+msgid "Use these filters"
+msgstr "使用這些濾波器"
+
+msgctxt "#66656"
+msgid "Import filters for {0}"
+msgstr "匯入 {0} 的濾波器"
+
+msgctxt "#66657"
+msgid "Filters: {0}   Preamp: {1} dB"
+msgstr "濾波器：{0}　前級放大：{1} dB"
+
+msgctxt "#66658"
+msgid "The subwoofer channel plays 10 dB louder (the usual way)"
+msgstr "重低音聲道以高 10 dB 播放（一般做法）"
+
+msgctxt "#66659"
+msgid "This output has no subwoofer, so every speaker keeps its bass."
+msgstr "此輸出沒有重低音喇叭，因此每個喇叭保留自己的低音。"
+
+msgctxt "#66660"
+msgid "Show picture-in-picture commentary"
+msgstr "顯示子母畫面評論"
+
+msgctxt "#66661"
+msgid "Some Blu-ray discs have a commentary with video: a small window over the film, with its own sound. You turn it on in the menu of the disc, or with the commentary button of the video controls. When off, the film plays without it. The change applies to the next disc that you play."
+msgstr "部分 Blu-ray 光碟附有影像評論：影片上方的小視窗，有自己的聲音。請在光碟選單中或用影片控制列的評論按鈕開啟。關閉時，影片播放時不含評論。此變更套用於您播放的下一張光碟。"
+
+msgctxt "#66662"
+msgid "Decode the film's sound to hear the commentary"
+msgstr "解碼影片聲音以聽到評論"
+
+msgctxt "#66663"
+msgid "For receivers and sound bars that get the film's sound untouched (passthrough). When on, that sound is decoded here while a commentary is on, so that you hear both, and it goes untouched again when the commentary ends. When off, it always goes untouched, and only the window of the commentary is shown."
+msgstr "適用於接收未經處理之影片聲音（直通）的接收器和聲霸。開啟時，評論播放期間，該聲音會在此解碼，讓您兩者都能聽到，評論結束後又恢復原樣送出。關閉時，聲音一律原樣送出，只顯示評論視窗。"
+
+msgctxt "#66664"
+msgid "Commentary"
+msgstr "評論"
+
+msgctxt "#66665"
+msgid "To hear it: Settings > Player > Discs"
+msgstr "要聽到它：設定 > 播放器 > 光碟"
+
+msgctxt "#66666"
+msgid "Commentary: no sound"
+msgstr "評論：沒有聲音"
+
+msgctxt "#66667"
+msgid "Picture-in-picture commentary"
+msgstr "子母畫面評論"
+
+msgctxt "#66668"
+msgid "{0:d} of {1:d}"
+msgstr "{1:d} 個中的第 {0:d} 個"
+
+msgctxt "#66669"
+msgid "Window and sound"
+msgstr "視窗與聲音"
+
+msgctxt "#66670"
+msgid "Window"
+msgstr "視窗"
+
+msgctxt "#66671"
+msgid "Sound"
+msgstr "聲音"
+
+msgctxt "#66672"
+msgid "Window, no sound (passthrough)"
+msgstr "視窗，無聲音（直通）"
+
+msgctxt "#66673"
+msgid "Sound only (to keep the film smooth)"
+msgstr "僅聲音（以保持影片流暢）"
+
+msgctxt "#66674"
+msgid "There is none at this point of the disc"
+msgstr "光碟此處沒有評論"
+
+msgctxt "#66675"
+msgid "Not allowed at this point of the disc"
+msgstr "光碟此處不允許"
+
+msgctxt "#66676"
+msgid "Turn it on: Settings > Player > Discs"
+msgstr "開啟方式：設定 > 播放器 > 光碟"
+
+msgctxt "#66677"
+msgid "It could not be read from the disc"
+msgstr "無法從光碟讀取"
+
+msgctxt "#66700"
+msgid "Equalizer, room and speakers"
+msgstr "等化器、空間與喇叭"
+
+msgctxt "#66701"
+msgid "Tune the sound to your speakers and your room: filters, room correction, and the size, level and distance of each speaker. It works on the sound that this PC decodes. Passthrough audio reaches your receiver unchanged."
+msgstr "依您的喇叭和房間調整聲音：濾波器、空間校正，以及每個喇叭的大小、音量和距離。它作用於此電腦解碼的聲音。直通音訊會原封不動地送達您的接收器。"
+
+msgctxt "#66702"
+msgid "Filters for each speaker, from a text file"
+msgstr "從文字檔為每個喇叭設定濾波器"
+
+msgctxt "#66703"
+msgid "Speakers"
+msgstr "喇叭"
+
+msgctxt "#66704"
+msgid "Size, level and distance of each one, for when no receiver takes care of it"
+msgstr "各喇叭的大小、音量和距離，供沒有接收器處理時使用"
+
+msgctxt "#66705"
+msgid "When does this work?"
+msgstr "何時會生效？"
+
+msgctxt "#66706"
+msgid "It works on the sound that this PC decodes: music, TV, and films too when passthrough is off. Dolby and DTS sound in passthrough goes to your receiver as it is. To use this with every film, turn off \"{0}\" in these settings. Dolby Atmos and DTS:X then play as surround sound, without their height effects."
+msgstr "它作用於此電腦解碼的聲音：音樂、電視，以及直通關閉時的影片。直通的 Dolby 和 DTS 聲音會原樣送到您的接收器。若要在每部影片上使用，請在這些設定中關閉「{0}」。屆時 Dolby Atmos 和 DTS:X 會以環繞聲播放，沒有高度聲道效果。"
+
+msgctxt "#66707"
+msgid "What plays now is in passthrough, so none of this changes it."
+msgstr "目前播放的內容為直通，因此以上設定都不會改變它。"
+
+msgctxt "#66708"
+msgid "Use these speaker settings"
+msgstr "使用這些喇叭設定"
+
+msgctxt "#66709"
+msgid "The saved speaker settings cannot be read. Set them again."
+msgstr "無法讀取已儲存的喇叭設定。請重新設定。"
+
+msgctxt "#66710"
+msgid "Large: it plays all of its bass"
+msgstr "大型：播放自己的全部低音"
+
+msgctxt "#66711"
+msgid "Small: the subwoofer plays below {0} Hz"
+msgstr "小型：{0} Hz 以下由重低音喇叭播放"
+
+msgctxt "#66712"
+msgid "Front speakers"
+msgstr "前置喇叭"
+
+msgctxt "#66713"
+msgid "Centre speaker"
+msgstr "中置喇叭"
+
+msgctxt "#66714"
+msgid "Side speakers"
+msgstr "側邊喇叭"
+
+msgctxt "#66715"
+msgid "Rear speakers"
+msgstr "後方喇叭"
+
+msgctxt "#66716"
+msgid "Level"
+msgstr "音量"
+
+msgctxt "#66717"
+msgid "Distance to your seat"
+msgstr "到您座位的距離"
+
+msgctxt "#66718"
+msgid "Test sound"
+msgstr "測試音"
+
+msgctxt "#66719"
+msgid "Test every speaker, one after another"
+msgstr "依序測試每個喇叭"
+
+msgctxt "#66720"
+msgid "Stop what is playing to hear the test sound."
+msgstr "請停止目前播放的內容，才能聽到測試音。"
+
+msgctxt "#66721"
+msgid "Set all speakers back to normal"
+msgstr "將所有喇叭恢復預設"
+
+msgctxt "#66722"
+msgid "Front left"
+msgstr "左前"
+
+msgctxt "#66723"
+msgid "Front right"
+msgstr "右前"
+
+msgctxt "#66724"
+msgid "Centre"
+msgstr "中置"
+
+msgctxt "#66725"
+msgid "Subwoofer"
+msgstr "重低音喇叭"
+
+msgctxt "#66726"
+msgid "Side left"
+msgstr "左側"
+
+msgctxt "#66727"
+msgid "Side right"
+msgstr "右側"
+
+msgctxt "#66728"
+msgid "Rear left"
+msgstr "左後"
+
+msgctxt "#66729"
+msgid "Rear right"
+msgstr "右後"
+
+msgctxt "#66730"
+msgid "The picture is SDR but goes out inside HDR: what is set for the SDR of your display is not used"
+msgstr "畫面是 SDR 但以 HDR 容器送出：您為顯示器 SDR 所做的設定未使用"
+
+msgctxt "#66731"
+msgid "Your display, by hand"
+msgstr "您的顯示裝置（手動）"
+
+msgctxt "#66732"
+msgid "Fine adjustment for SDR"
+msgstr "SDR 微調"
+
+msgctxt "#66733"
+msgid "Black, white, gamma, red, green, blue, temperature and tint, in finer steps than those of a TV, for the SDR that goes out: SDR films, and HDR ones on a display without HDR. It is kept for each display and is the same for every film. With all of it at 0 the picture is as Hades makes it."
+msgstr "針對送出的 SDR（SDR 影片，以及在不支援 HDR 的顯示器上的 HDR 影片），以比電視更細的級距調整黑位、白位、Gamma、紅、綠、藍、色溫和色調。依每台顯示器保存，且每部影片相同。全部為 0 時，畫面即 Hades 的原始結果。"
+
+msgctxt "#66734"
+msgid "Fine adjustment for HDR"
+msgstr "HDR 微調"
+
+msgctxt "#66735"
+msgid "The same for the HDR that Hades maps to your display: a display has another mode for it, and what is right for one is not for the other. It is kept for each display. It does not act on Dolby Vision that goes out natively, nor on HDR that the TV adapts by itself: there the TV makes the picture."
+msgstr "相同功能，適用於 Hades 對應到您顯示器的 HDR：顯示器對它使用另一種模式，適合其中一種的設定未必適合另一種。依每台顯示器保存。不作用於以原生方式送出的 Dolby Vision，也不作用於由電視自行調整的 HDR：那時畫面由電視產生。"
+
+msgctxt "#66736"
+msgid "Table of greys for SDR"
+msgstr "SDR 灰階表"
+
+msgctxt "#66737"
+msgid "A file with a curve for red, another for green and another for blue, as a calibration program makes it with a meter: .cal, a one-dimensional .cube or a .clf. It goes after the 3D LUT, and both can be used at once. It is kept for each display."
+msgstr "一個包含紅、綠、藍三條曲線的檔案，由校色軟體搭配量測儀器製作：.cal、一維 .cube 或 .clf。它在 3D LUT 之後套用，兩者可同時使用。依每台顯示器保存。"
+
+msgctxt "#66738"
+msgid "Table of greys for HDR"
+msgstr "HDR 灰階表"
+
+msgctxt "#66739"
+msgid "The colours of your display, measured"
+msgstr "您顯示器的實測色彩"
+
+msgctxt "#66740"
+msgid "For a display that was measured: the x and the y of its red, green, blue and white. Where Hades maps a film, no colour then goes past what your display can show. Left empty, Hades uses the colours that its settings or the display itself give. It is kept for each display."
+msgstr "適用於已量測的顯示器：其紅、綠、藍和白的 x 與 y。Hades 對應影片時，任何色彩都不會超出您顯示器所能呈現的範圍。留空時，Hades 使用其設定或顯示器本身提供的色彩。依每台顯示器保存。"
+
+msgctxt "#66741"
+msgid "The film, to your taste"
+msgstr "依您喜好調整影片"
+
+msgctxt "#66742"
+msgid "Where the highlights start to be compressed"
+msgstr "高光開始壓縮的位置"
+
+msgctxt "#66743"
+msgid "A film brighter than your display has to be compressed. Lower: earlier, with more detail left in the highlights and a dimmer picture. Higher: later, with the picture as bright as it was mastered up to further up, and less detail in the highlights. A scene that fits in your display is not touched."
+msgstr "比您顯示器亮的影片必須壓縮。較低：較早開始，高光保留較多細節，畫面較暗。較高：較晚開始，畫面亮度維持母帶原樣到更高處，高光細節較少。能容納在您顯示器內的場景不受影響。"
+
+msgctxt "#66744"
+msgid "Highlights"
+msgstr "高光"
+
+msgctxt "#66745"
+msgid "The light just under the maximum. Lower: the highlights are further apart from each other, with more detail. Higher: they are brighter. The maximum does not move."
+msgstr "略低於最大值的亮部。較低：高光彼此差異更大，細節更多。較高：高光更亮。最大值不變。"
+
+msgctxt "#66746"
+msgid "Midtones"
+msgstr "中間調"
+
+msgctxt "#66747"
+msgid "The light of faces and rooms, darker or brighter. Black and the maximum do not move."
+msgstr "人臉和室內的亮度，調暗或調亮。黑位和最大值不變。"
+
+msgctxt "#66748"
+msgid "Shadows"
+msgstr "暗部"
+
+msgctxt "#66749"
+msgid "What is almost black, more hidden or easier to see. Black itself stays black."
+msgstr "讓接近黑色的部分更隱沒或更容易看清。純黑仍是純黑。"
+
+msgctxt "#66750"
+msgid "Colour of the highlights"
+msgstr "高光色彩"
+
+msgctxt "#66751"
+msgid "Lower: the brightest lights go to white, as film does. Higher: they keep more of their own colour. It acts only in the scenes that do not fit in your display."
+msgstr "較低：最亮的光線趨於白色，如同膠片。較高：保留更多自身色彩。僅作用於超出您顯示器範圍的場景。"
+
+msgctxt "#66752"
+msgid "Time to follow a brighter scene"
+msgstr "跟上較亮場景的時間"
+
+msgctxt "#66753"
+msgid "Within a scene of HDR10 that is measured, how long the picture takes to settle when something brighter appears. At once is the most faithful; a cut to another scene is always followed at once."
+msgstr "在經量測的 HDR10 場景內，出現更亮的內容時，畫面穩定下來所需的時間。立即最忠實；切換到另一個場景時一律立即跟上。"
+
+msgctxt "#66754"
+msgid "Time to follow a dimmer scene"
+msgstr "跟上較暗場景的時間"
+
+msgctxt "#66755"
+msgid "How long it takes to open up again when that light goes away within the same scene. As Hades does it, it waits for the next scene, so that nothing is seen to move."
+msgstr "在同一場景內該光線消失時，重新放開所需的時間。依 Hades 的做法，它會等到下一個場景，讓人看不出任何變動。"
+
+msgctxt "#66756"
+msgid "Maximum light of the film"
+msgstr "影片最大亮度"
+
+msgctxt "#66757"
+msgid "For an HDR10 film whose data say less or more than it has. By default, what the film says, or what is measured in each scene. If less is typed than the film has, what passes it is lost."
+msgstr "適用於資料標示值低於或高於實際值的 HDR10 影片。預設使用影片所標示的值，或每個場景實測值。若輸入的值低於影片實際值，超出的部分會遺失。"
+
+msgctxt "#66758"
+msgid "Your curve"
+msgstr "您的曲線"
+
+msgctxt "#66759"
+msgid "One of the curves drawn on the Hades page of your phone or computer. Some correct the automatic curve of each scene and others replace it. Black, the maximum of your display and the order of the lights are always kept."
+msgstr "您在手機或電腦的 Hades 頁面上繪製的其中一條曲線。有些用於修正每個場景的自動曲線，有些則取代它。黑位、您顯示器的最大值和亮度順序一律保持。"
+
+msgctxt "#66760"
+msgid "The automatic one"
+msgstr "自動曲線"
+
+msgctxt "#66761"
+msgid "What the film says"
+msgstr "影片所標示的值"
+
+msgctxt "#66762"
+msgid "At once"
+msgstr "立即"
+
+msgctxt "#66763"
+msgid "Not until the next scene"
+msgstr "到下一個場景才變更"
+
+msgctxt "#66764"
+msgid "{0:.1f} s"
+msgstr "{0:.1f} 秒"
+
+msgctxt "#66765"
+msgid "{0:+d} %"
+msgstr "{0:+d} %"
+
+msgctxt "#66766"
+msgid "{0:+d}°"
+msgstr "{0:+d}°"
+
+msgctxt "#66767"
+msgid "Saturation"
+msgstr "飽和度"
+
+msgctxt "#66768"
+msgid "How strong the colours of the film are, greys and whites aside: those never change. At the lowest the film is in black and white. No colour goes past what your display can show."
+msgstr "影片色彩的濃淡，灰色和白色除外：它們永不改變。最低時影片呈黑白。任何色彩都不會超出您顯示器所能呈現的範圍。"
+
+msgctxt "#66769"
+msgid "Hue"
+msgstr "色相"
+
+msgctxt "#66770"
+msgid "It turns all the colours at once: reds towards orange and greens towards blue, or the other way round. Greys and whites do not change."
+msgstr "讓所有色彩同時旋轉：紅偏向橙、綠偏向藍，或反之。灰色和白色不變。"
+
+msgctxt "#66771"
+msgid "Saturation of the reds"
+msgstr "紅色飽和度"
+
+msgctxt "#66772"
+msgid "Saturation of the yellows"
+msgstr "黃色飽和度"
+
+msgctxt "#66773"
+msgid "Saturation of the greens"
+msgstr "綠色飽和度"
+
+msgctxt "#66774"
+msgid "Saturation of the cyans"
+msgstr "青色飽和度"
+
+msgctxt "#66775"
+msgid "Saturation of the blues"
+msgstr "藍色飽和度"
+
+msgctxt "#66776"
+msgid "Saturation of the magentas"
+msgstr "洋紅飽和度"
+
+msgctxt "#66777"
+msgid "Only of that colour, with the ones beside it joined smoothly. Greys and whites do not change."
+msgstr "僅調整該色彩，與相鄰色彩平滑銜接。灰色和白色不變。"
+
+msgctxt "#66778"
+msgid "Hue of the reds"
+msgstr "紅色色相"
+
+msgctxt "#66779"
+msgid "Hue of the yellows"
+msgstr "黃色色相"
+
+msgctxt "#66780"
+msgid "Hue of the greens"
+msgstr "綠色色相"
+
+msgctxt "#66781"
+msgid "Hue of the cyans"
+msgstr "青色色相"
+
+msgctxt "#66782"
+msgid "Hue of the blues"
+msgstr "藍色色相"
+
+msgctxt "#66783"
+msgid "Hue of the magentas"
+msgstr "洋紅色相"
+
+msgctxt "#66784"
+msgid "It takes that colour towards the ones beside it, and leaves the rest as they are."
+msgstr "讓該色彩偏向相鄰的色彩，其餘維持原樣。"
+
+msgctxt "#66785"
+msgid "Black"
+msgstr "黑位"
+
+msgctxt "#66786"
+msgid "White"
+msgstr "白位"
+
+msgctxt "#66787"
+msgid "Gamma"
+msgstr "Gamma"
+
+msgctxt "#66788"
+msgid "Red, in the light"
+msgstr "亮部紅色"
+
+msgctxt "#66789"
+msgid "Green, in the light"
+msgstr "亮部綠色"
+
+msgctxt "#66790"
+msgid "Blue, in the light"
+msgstr "亮部藍色"
+
+msgctxt "#66791"
+msgid "Red, in the dark"
+msgstr "暗部紅色"
+
+msgctxt "#66792"
+msgid "Green, in the dark"
+msgstr "暗部綠色"
+
+msgctxt "#66793"
+msgid "Blue, in the dark"
+msgstr "暗部藍色"
+
+msgctxt "#66794"
+msgid "Temperature of the white"
+msgstr "白色色溫"
+
+msgctxt "#66795"
+msgid "Tint of the white"
+msgstr "白色色調"
+
+msgctxt "#66796"
+msgid "It lifts or lowers what is almost black, for a display that hides the shadows or shows its black grey."
+msgstr "提高或降低接近黑色的部分，適用於吃掉暗部或讓黑色呈灰色的顯示器。"
+
+msgctxt "#66797"
+msgid "How much of the maximum light is taken away. There is no more than the maximum of your display to give."
+msgstr "從最大亮度中扣除的量。最多只能到您顯示器的最大值。"
+
+msgctxt "#66798"
+msgid "Higher: darker midtones, as on a display with a higher gamma. Black and white do not move."
+msgstr "較高：中間調較暗，如同 Gamma 較高的顯示器。黑位和白位不變。"
+
+msgctxt "#66799"
+msgid "How much of this colour there is in the bright part of the picture. More of one is less of the other two: nothing goes past the maximum."
+msgstr "畫面亮部中此色彩的分量。某一色增加，另外兩色便減少：任何部分都不會超出最大值。"
+
+msgctxt "#66800"
+msgid "How much of this colour there is next to black. It fades towards white, where it does nothing."
+msgstr "緊鄰黑色處此色彩的分量。往白色方向逐漸淡出，在白色處不起作用。"
+
+msgctxt "#66801"
+msgid "Lower: a warmer white. Higher: a bluer one. The white of films is 6500 K."
+msgstr "較低：白色偏暖。較高：白色偏藍。電影的白色為 6500 K。"
+
+msgctxt "#66802"
+msgid "The white, greener or more magenta."
+msgstr "讓白色偏綠或偏洋紅。"
+
+msgctxt "#66803"
+msgid "Back to normal"
+msgstr "恢復預設"
+
+msgctxt "#66804"
+msgid "Everything in this window goes back to its centre."
+msgstr "此視窗中的所有項目回到中央值。"
+
+msgctxt "#66805"
+msgid "Compare: the left half without it"
+msgstr "比較：左半邊不套用"
+
+msgctxt "#66806"
+msgid "For 15 seconds, the left half of the film goes without the adjustments of your display. This window steps aside meanwhile: OK brings it back."
+msgstr "在 15 秒內，影片左半邊不套用您顯示器的調整。此視窗期間會讓開：按 OK 喚回。"
+
+msgctxt "#66807"
+msgid "Red, x"
+msgstr "紅色 x"
+
+msgctxt "#66808"
+msgid "Red, y"
+msgstr "紅色 y"
+
+msgctxt "#66809"
+msgid "Green, x"
+msgstr "綠色 x"
+
+msgctxt "#66810"
+msgid "Green, y"
+msgstr "綠色 y"
+
+msgctxt "#66811"
+msgid "Blue, x"
+msgstr "藍色 x"
+
+msgctxt "#66812"
+msgid "Blue, y"
+msgstr "藍色 y"
+
+msgctxt "#66813"
+msgid "White, x"
+msgstr "白色 x"
+
+msgctxt "#66814"
+msgid "White, y"
+msgstr "白色 y"
+
+msgctxt "#66815"
+msgid "As a meter gives it. The white of films is 0.3127 and 0.3290."
+msgstr "依量測儀器給出的數值。電影的白色為 0.3127 和 0.3290。"
+
+msgctxt "#66816"
+msgid "They cannot be the colours of a display, and are not used"
+msgstr "這些數值不可能是顯示器的色彩，因此未使用"
+
+msgctxt "#66817"
+msgid "The film, by hand"
+msgstr "手動調整影片"
+
+msgctxt "#66818"
+msgid "Your display, by hand"
+msgstr "手動調整顯示器"
+
+msgctxt "#66819"
+msgid "The picture profile of this film sets it: it is changed in the profile."
+msgstr "由此影片的畫面設定檔設定：請在設定檔中變更。"
+
+msgctxt "#66820"
+msgid "Nothing is set"
+msgstr "未設定任何項目"
+
+msgctxt "#66821"
+msgid "In use"
+msgstr "使用中"
+
+msgctxt "#66822"
+msgid "The TV makes this picture"
+msgstr "此畫面由電視產生"
+
+msgctxt "#66823"
+msgid "This video is drawn without shaders (DRM PRIME)"
+msgstr "此影片以不使用著色器的方式繪製 (DRM PRIME)"
+
+msgctxt "#66824"
+msgid "This picture is not mapped to the display"
+msgstr "此畫面未對應到顯示器"
+
+msgctxt "#66825"
+msgid "The scenes of this film are not being measured"
+msgstr "未量測此影片的場景"
+
+msgctxt "#66826"
+msgid "This film says it scene by scene"
+msgstr "此影片逐場景自行標示"
+
+msgctxt "#66827"
+msgid "It cannot be used"
+msgstr "無法使用"
+
+msgctxt "#66828"
+msgid "It is being read"
+msgstr "正在讀取"
+
+msgctxt "#66829"
+msgid "It could not be drawn, so the picture goes without it"
+msgstr "無法繪製，因此畫面不套用它"
+
+msgctxt "#66830"
+msgid "No video is playing"
+msgstr "沒有影片在播放"
+
+msgctxt "#66831"
+msgid "The shape of your screen"
+msgstr "您的銀幕形狀"
+
+msgctxt "#66832"
+msgid "Screen shape"
+msgstr "銀幕形狀"
+
+msgctxt "#66833"
+msgid "For a projector screen wider than 16:9, or a screen whose edges are hidden. The film is fitted whole in it, as large as it can be and without the black bars it carries, and the menus, the subtitles and the photographs go inside too. It is kept for each display. Native Dolby Vision goes in too where nothing of the film is lost by it. A film that only goes in made smaller stays where it is, unless you turn on \"Make native Dolby Vision smaller\" (Expert level)."
+msgstr "適用於寬於 16:9 的投影銀幕，或邊緣被遮住的螢幕。影片會完整放入其中，盡可能大且不含自身攜帶的黑邊，選單、字幕和照片也放在其內。依每台顯示器保存。只要影片不因此損失任何內容，原生 Dolby Vision 也會放入。只有縮小才能放入的影片會留在原位，除非您開啟「縮小原生 Dolby Vision」（專家層級）。"
+
+msgctxt "#66834"
+msgid "The whole picture"
+msgstr "整個畫面"
+
+msgctxt "#66836"
+msgid "Its place"
+msgstr "位置"
+
+msgctxt "#66837"
+msgid "In the middle"
+msgstr "置中"
+
+msgctxt "#66838"
+msgid "At the top"
+msgstr "靠上"
+
+msgctxt "#66839"
+msgid "curve by hand"
+msgstr "手動曲線"
+
+msgctxt "#66840"
+msgid "colour by hand"
+msgstr "手動色彩"
+
+msgctxt "#66841"
+msgid "scenes slowed by hand"
+msgstr "手動放慢場景"
+
+msgctxt "#66842"
+msgid "film light typed"
+msgstr "手動輸入影片亮度"
+
+msgctxt "#66843"
+msgid "By hand"
+msgstr "手動"
+
+msgctxt "#66844"
+msgid "fine adjustment"
+msgstr "微調"
+
+msgctxt "#66845"
+msgid "greys"
+msgstr "灰階"
+
+msgctxt "#66846"
+msgid "colours"
+msgstr "色彩"
+
+msgctxt "#66847"
+msgid "by hand"
+msgstr "手動"
+
+msgctxt "#66848"
+msgid "not applied: SDR sent as HDR"
+msgstr "未套用：SDR 以 HDR 送出"
+
+msgctxt "#66849"
+msgid "Off for this video, so that it plays smoothly"
+msgstr "此影片已停用，以確保播放流暢"
+
+msgctxt "#66850"
+msgid "At the bottom"
+msgstr "靠下"
+
+msgctxt "#66851"
+msgid "Where your screen is within the picture that the projector sends, when that picture is taller than the screen."
+msgstr "當投影機送出的畫面比銀幕高時，銀幕在該畫面中的位置。"
+
+msgctxt "#66852"
+msgid "Hidden at the top"
+msgstr "上方遮住"
+
+msgctxt "#66853"
+msgid "Hidden at the bottom"
+msgstr "下方遮住"
+
+msgctxt "#66854"
+msgid "Hidden at the left"
+msgstr "左側遮住"
+
+msgctxt "#66855"
+msgid "Hidden at the right"
+msgstr "右側遮住"
+
+msgctxt "#66856"
+msgid "How much of the picture is not seen at this edge of your screen. Nothing is drawn there: the film becomes a little smaller and stays whole."
+msgstr "畫面在銀幕此邊緣看不到的分量。該處不繪製任何內容：影片會稍微縮小並保持完整。"
+
+msgctxt "#66858"
+msgid "Another shape"
+msgstr "其他形狀"
+
+msgctxt "#66859"
+msgid "The width of your screen divided by its height, such as 2.37. From 1 to 4."
+msgstr "銀幕寬度除以高度，例如 2.37。範圍 1 至 4。"
+
+msgctxt "#66860"
+msgid "Type a number from 1 to 4, such as 2.37"
+msgstr "請輸入 1 至 4 的數字，例如 2.37"
+
+msgctxt "#66861"
+msgid "Adjust it over the picture"
+msgstr "在畫面上直接調整"
+
+msgctxt "#66862"
+msgid "The same values in a small window. With a film behind it, you see it move as you change them."
+msgstr "相同的數值顯示於小視窗中。背後有影片時，您調整數值時可看到它移動。"
+
+msgctxt "#66863"
+msgid "Native Dolby Vision: this film only goes in made smaller, so it stays where it is. The menus and subtitles go inside"
+msgstr "原生 Dolby Vision：此影片只能縮小才能放入，因此留在原位。選單和字幕放在其內"
+
+msgctxt "#66864"
+msgid "Not used: native Dolby Vision would have to be made smaller"
+msgstr "未使用：原生 Dolby Vision 必須縮小"
+
+msgctxt "#66865"
+msgid "No black bars seen yet"
+msgstr "尚未發現黑邊"
+
+msgctxt "#66866"
+msgid "The film is being watched to learn its black. Nothing changes yet"
+msgstr "正在觀察影片以了解其黑位。目前尚無任何變更"
+
+msgctxt "#66867"
+msgid "This film has a true black: there is nothing to take out"
+msgstr "此影片具有真正的黑色：沒有需要去除的"
+
+msgctxt "#66868"
+msgid "Leave it as it is"
+msgstr "保持原樣"
+
+msgctxt "#66869"
+msgid "Learn its black and lower it"
+msgstr "了解其黑位並壓低"
+
+msgctxt "#66870"
+msgid "A film whose black is grey"
+msgstr "黑位偏灰的影片"
+
+msgctxt "#66871"
+msgid "For a film made with its black too light, where no scene is ever truly dark. Its black is learned over several minutes and many scenes, never from one scene, so a scene in fog stays as it is. It then changes at a cut, and it goes back at once if a darker picture appears. It works on the HDR10 films whose scenes are measured and on the Dolby Vision films that go out as HDR10 or SDR."
+msgstr "適用於黑位做得太亮、沒有任何場景真正全暗的影片。其黑位是經過數分鐘、許多場景才得知的，絕不依單一場景，因此霧中場景維持原樣。之後在剪接點變更，若出現更暗的畫面則立即復原。適用於會量測場景的 HDR10 影片，以及以 HDR10 或 SDR 送出的 Dolby Vision 影片。"
+
+msgctxt "#66872"
+msgid "HDR10 scenes: leave out burnt-in subtitles"
+msgstr "HDR10 場景：排除內嵌字幕"
+
+msgctxt "#66873"
+msgid "When a subtitle that is part of the picture is the brightest thing in a scene, the scene is mapped by the film and not by the letters, so the picture does not change when a line comes and goes. The black bars do not count for the light of the scene either. It changes nothing else."
+msgstr "當屬於畫面一部分的字幕是場景中最亮的內容時，該場景依影片而非文字對應，因此台詞出現和消失時畫面不會改變。黑邊也不計入場景亮度。其他一切不變。"
+
+msgctxt "#66874"
+msgid "film black lowered"
+msgstr "影片黑位已壓低"
+
+msgctxt "#66875"
+msgid "burnt-in subtitles counted"
+msgstr "內嵌字幕已計入"
+
+msgctxt "#66876"
+msgid "Make native Dolby Vision smaller"
+msgstr "縮小原生 Dolby Vision"
+
+msgctxt "#66877"
+msgid "For a film in native Dolby Vision that does not fit in your screen at its own size, such as one of 16:9 on a screen of 2.35:1. On, it is made smaller to go in whole, still in Dolby Vision. Some of its finest detail is lost, as it is when it goes out in HDR10. Off, it stays where it is, with every detail, and part of it falls outside your screen. A film that fits without losing anything goes in by itself."
+msgstr "適用於以原本尺寸放不進銀幕的原生 Dolby Vision 影片，例如 2.35:1 銀幕上的 16:9 影片。開啟：縮小後完整放入，仍為 Dolby Vision。部分最精細的細節會損失，如同以 HDR10 送出時。關閉：留在原位，保留每一處細節，部分畫面超出銀幕。不損失任何內容即可放入的影片會自行放入。"
+
+msgctxt "#66878"
+msgid "Native Dolby Vision, made smaller to go in whole: some of its finest detail is lost"
+msgstr "原生 Dolby Vision 已縮小以完整放入：部分最精細的細節會損失"
+
+msgctxt "#66879"
+msgid "Native Dolby Vision, back in its place: made smaller, it did not play smoothly"
+msgstr "原生 Dolby Vision 已回到原位：縮小後播放不流暢"
+
+msgctxt "#66880"
+msgid "On: native Dolby Vision, moved into your screen at its own size"
+msgstr "開啟：原生 Dolby Vision，以原本尺寸移入您的銀幕"
+
+msgctxt "#66900"
+msgid "Each picture mode of the projector keeps its own light, gamma and colours: with another one, those change too."
+msgstr "投影機的每種畫面模式各有自己的光源、Gamma 和色彩：切換模式時，這些也會改變。"
+
+msgctxt "#66901"
+msgid "How strong its light is. With more, its fan is louder and its lamp or laser wears out sooner."
+msgstr "光源的強度。越強，風扇越吵，燈泡或雷射也耗損得越快。"
+
+msgctxt "#66902"
+msgid "The same light, in small steps."
+msgstr "相同的光源，以小級距調整。"
+
+msgctxt "#66903"
+msgid "It lowers its light by itself in dark scenes, for a deeper black, and raises it again in bright ones."
+msgstr "在暗場景自動降低光源以獲得更深的黑色，在亮場景再提高。"
+
+msgctxt "#66904"
+msgid "It closes its aperture by itself in dark scenes, for a deeper black."
+msgstr "在暗場景自動縮小光圈以獲得更深的黑色。"
+
+msgctxt "#66905"
+msgid "The projector's own control for a deeper black."
+msgstr "投影機本身用於加深黑色的控制。"
+
+msgctxt "#66906"
+msgid "The projector's own control of the contrast of dark scenes."
+msgstr "投影機本身用於控制暗場景對比的功能。"
+
+msgctxt "#66907"
+msgid "How the light goes from black to white. For SDR films in a dark room, 2.4 is the usual one."
+msgstr "亮度由黑到白的變化方式。在暗室中觀看 SDR 影片，通常使用 2.4。"
+
+msgctxt "#66908"
+msgid "The curve that a gamma of your own begins from."
+msgstr "自訂 Gamma 所依據的起始曲線。"
+
+msgctxt "#66909"
+msgid "The tint of white: a lower number is warmer. Films are made for 6500 K."
+msgstr "白色的色調：數值越低越暖。電影以 6500 K 製作。"
+
+msgctxt "#66910"
+msgid "The colours that the projector expects in the signal. With one that is not that of the film, they look dull or too strong."
+msgstr "投影機預期訊號中的色彩。若與影片的不符，色彩會顯得黯淡或過濃。"
+
+msgctxt "#66911"
+msgid "How bright HDR looks as a whole."
+msgstr "HDR 整體看起來的亮度。"
+
+msgctxt "#66912"
+msgid "Whether it fits HDR to its light once for the whole film, scene by scene or frame by frame."
+msgstr "是整部影片一次、逐場景或逐影格地將 HDR 適配到它的光源。"
+
+msgctxt "#66913"
+msgid "What kind of video the projector takes the signal for. On Automatic, the signal says it."
+msgstr "投影機將訊號視為何種影片。設為「自動」時，由訊號決定。"
+
+msgctxt "#66914"
+msgid "It sets the brightness of HDR by itself, from what the film says of its own light."
+msgstr "依影片自身標示的亮度自動設定 HDR 亮度。"
+
+msgctxt "#66915"
+msgid "It fits HDR to your screen, whose size and gain are written in the projector's own menu."
+msgstr "將 HDR 適配到您的銀幕，銀幕的尺寸和增益寫在投影機本身的選單中。"
+
+msgctxt "#66916"
+msgid "How bright HDR looks with the Theater Optimizer."
+msgstr "使用 Theater Optimizer 時 HDR 看起來的亮度。"
+
+msgctxt "#66917"
+msgid "It shows more pixels than its panels have, by moving each one very fast."
+msgstr "藉由高速移動每個像素，顯示比面板本身更多的像素。"
+
+msgctxt "#66918"
+msgid "How it treats fine detail and edges."
+msgstr "對細部和邊緣的處理方式。"
+
+msgctxt "#66919"
+msgid "It makes up frames between those of the film, for a smoother movement. Off, the film stays as it was shot."
+msgstr "在影片畫格之間生成中間影格，讓動作更流暢。關閉時，影片維持拍攝原樣。"
+
+msgctxt "#66920"
+msgid "Less delay between what you press and what you see, for games. A film does not need it."
+msgstr "讓按下按鍵到看到畫面的延遲更短，供遊戲使用。看電影不需要。"
+
+msgctxt "#66921"
+msgid "The range from black to white that the projector expects. Automatic suits nearly every signal."
+msgstr "投影機預期的黑到白範圍。「自動」適合幾乎所有訊號。"
+
+msgctxt "#66922"
+msgid "It hides the edges of the picture."
+msgstr "遮住畫面邊緣。"
+
+msgctxt "#66923"
+msgid "It stretches the picture for an anamorphic lens in front of the projector. Without one, leave it off."
+msgstr "為投影機前的變形寬銀幕鏡頭拉伸畫面。沒有這種鏡頭時請關閉。"
+
+msgctxt "#66924"
+msgid "The lock of the lens that the projector itself has."
+msgstr "投影機本身的鏡頭鎖。"
+
+msgctxt "#66925"
+msgid "It shows the projector's own pattern to focus by, instead of the film."
+msgstr "以投影機自身的對焦圖案取代影片。"
+
+msgctxt "#66926"
+msgid "The places of the lens that you saved in the projector. It takes some seconds to get to one."
+msgstr "您在投影機中儲存的鏡頭位置。移到某一位置需要幾秒鐘。"
+
+msgctxt "#66927"
+msgid "The signal that reaches the projector, as the projector itself says: a way to know whether something in between changes what Hades sends."
+msgstr "投影機自己回報的接收訊號：藉此得知中間是否有東西改變了 Hades 送出的內容。"
+
+msgctxt "#66928"
+msgid "How long its lamp or laser has been lit, as the projector counts it."
+msgstr "投影機計算的燈泡或雷射累計點亮時間。"
+
+msgctxt "#66929"
+msgid "Once off, it cools down for a while before it can be turned on again."
+msgstr "關閉後會冷卻一段時間，才能再次開啟。"
+
+msgctxt "#66930"
+msgid "What few people change: it is there from the beginning where your settings are at the level Advanced or Expert."
+msgstr "很少人會變更的項目：當您的設定層級為「進階」或「專家」時，一開始就會顯示。"
+
+msgctxt "#66931"
+msgid "A curve that is not saved yet"
+msgstr "尚未儲存的曲線"
+
+msgctxt "#66932"
+msgid "Curve {}"
+msgstr "曲線 {}"
+
+msgctxt "#66933"
+msgid "Recent searches"
+msgstr "最近搜尋"
+
+msgctxt "#66934"
+msgid "Clear recent searches"
+msgstr "清除最近搜尋"
+
+msgctxt "#66935"
+msgid "Searches in"
+msgstr "搜尋範圍"
+
+msgctxt "#66950"
+msgid "Raise the clock of the graphics card when a video falls behind"
+msgstr "影片跟不上時提高顯示卡時脈"
+
+msgctxt "#66951"
+msgid "Only for AMD graphics. Some of them, above all those that are part of the processor, stay at a low clock while a demanding video plays, and pictures are lost. When Hades measures that, it raises the clock for that video, checks that it helps, and undoes it if it does not. The clock goes back to what it was when the video ends or is paused. The pictures are the same; the PC uses more power meanwhile. Nothing changes for a video that plays well."
+msgstr "僅適用於 AMD 顯示卡。其中有些，尤其是內建於處理器的，在播放吃重的影片時仍停在低時脈，造成掉格。當 Hades 量測到這種情況，會為該影片提高時脈，確認有幫助，若沒有則復原。影片結束或暫停時，時脈恢復原狀。畫面相同，期間電腦耗電較多。播放順暢的影片不受任何影響。"
+
+msgctxt "#66952"
+msgid "The graphics card does not draw all the pictures of this 3D video in time. Both views are shown."
+msgstr "顯示卡無法及時繪製此 3D 影片的所有畫面。兩個視角都會顯示。"
+
+msgctxt "#66953"
+msgid "Copying the pictures of the two views of this 3D video takes longer than there is time for. Both views are shown."
+msgstr "複製此 3D 影片兩個視角的畫面所需時間超過可用時間。兩個視角都會顯示。"
+
+msgctxt "#66954"
+msgid "This 3D video is shown with fewer pictures a second, at even distances: the graphics card does not draw them all in time."
+msgstr "此 3D 影片以較少的每秒畫面數顯示，間隔均勻：顯示卡無法及時繪製全部畫面。"
+
+msgctxt "#66955"
+msgid "The video is shown in a 48 Hz mode that the display does not announce. Keep it only if the whole picture is steady and its colours are right, in the video and in this window: some displays show nothing, and others a picture broken into lines or with wrong colours. Without an answer, Kodi goes back to its own choice in {0} seconds. The answer is kept for this display."
+msgstr "影片以顯示器未宣告的 48 Hz 模式顯示。只有當整個畫面穩定、色彩正確時（影片中和此視窗中皆然）才保留：有些顯示器什麼都不顯示，有些則出現線條破碎或色彩錯誤的畫面。若未作答，Kodi 將在 {0} 秒後回到自己的選擇。您的回答會依此顯示器保存。"
+
+msgctxt "#66956"
+msgid "Kodi is back in its own choice. The next video of 48 fps tries another form of 48 Hz on this display."
+msgstr "Kodi 已回到自己的選擇。下一部 48 fps 影片會在此顯示器上嘗試另一種 48 Hz 形式。"
+
+msgctxt "#66957"
+msgid "Off (the default): a video of 47.952 or 48 fps plays in the mode that Kodi chooses among those that the display announces. On: where the display announces no 48 Hz mode at that size, such a video gets one made of a mode of the display's own, for that video only. Two forms are tried, one after the other: the display's 60 Hz mode at four fifths of its speed, which needs the least of the cable and the display, only where the display's own description allows it; and, with the next such video, its 24 Hz mode at twice its speed. The first time on a display, at a size and for SDR or HDR, Kodi asks whether the picture is right, and goes back to its own choice by itself after 15 seconds without an answer; the answer is kept for that display. Turning the setting off forgets every answer: turned on again, it asks again. A 3D video gets it only where the display is switched to 3D with its remote: with Switch the display to 3D (HDMI) at Automatic, keep 2160p or Off, unless the display takes that 3D by itself. Not where Kodi's choice already shows each picture the same number of times, nor with a refresh rate override of advancedsettings.xml, nor where Video at its own rate with VRR plays the video; with a whitelist, only where it has the 60 or 24 Hz mode of that size. Native Dolby Vision is not sent at 48 Hz (as in any 48 Hz mode). Risk: in a mode that it does not announce, the display may show no picture, or a wrong one: wait 15 seconds, or press Back."
+msgstr "關閉（預設）：47.952 或 48 fps 的影片以 Kodi 從顯示器宣告的模式中選出的模式播放。開啟：若顯示器在該尺寸未宣告 48 Hz 模式，此類影片會取得由顯示器自身模式製成的模式，僅用於該影片。會依序嘗試兩種形式：顯示器的 60 Hz 模式以五分之四的速度運作，這對線材和顯示器要求最低，且僅在顯示器自身的描述允許時使用；下一部此類影片則使用它的 24 Hz 模式以兩倍速度運作。在某顯示器上、某尺寸且為 SDR 或 HDR 時首次使用時，Kodi 會詢問畫面是否正確，15 秒未回答即自行回到自己的選擇；回答會依該顯示器保存。關閉此設定會忘記所有回答：重新開啟時會再次詢問。3D 影片僅在顯示器需用遙控器切換為 3D 時取得此模式：「將顯示器切換為 3D (HDMI)」設為「自動，維持 2160p」或「關閉」，除非顯示器會自行接受該 3D。若 Kodi 的選擇已讓每個畫面顯示次數相同、advancedsettings.xml 中有更新頻率覆寫，或由「以 VRR 依影片自身頻率播放」播放該影片，則不使用；有白名單時，僅在白名單含該尺寸的 60 或 24 Hz 模式時使用。原生 Dolby Vision 不以 48 Hz 送出（任何 48 Hz 模式皆同）。風險：在未宣告的模式下，顯示器可能沒有畫面或畫面錯誤：請等 15 秒，或按返回。"
+
+msgctxt "#66958"
+msgid "Swap the eyes (until Kodi is closed)"
+msgstr "左右眼互換（直到關閉 Kodi）"
+
+msgctxt "#66959"
+msgid "For glasses that show each eye the picture of the other one. Some active glasses (DLP-Link) do it at random each time they are turned on: depth looks wrong, and what is near seems far, in every film and in the menus too. Everything goes to the other eye: the film, the subtitles and the menus. It lasts until Kodi is closed and is not kept with the film. Also with Ctrl+Shift+E on a keyboard or the blue key of a remote held down, while the video is on the screen, and as the action StereoSwapEyes for any other key."
+msgstr "適用於讓每隻眼睛看到另一眼畫面的眼鏡。部分主動式眼鏡 (DLP-Link) 每次開啟時會隨機如此：深度看起來不對，近的像遠的，每部影片和選單中都一樣。一切都送到另一隻眼睛：影片、字幕和選單。持續到 Kodi 關閉為止，不隨影片保存。影片顯示在螢幕上時，也可按鍵盤的 Ctrl+Shift+E 或長按遙控器藍色鍵，其他按鍵則可設定為 StereoSwapEyes 動作。"
+
+msgctxt "#66960"
+msgid "For a film whose own two pictures are the wrong way round: depth looks wrong in this film, and right in the menus and in others. Only the film changes, and it is kept with it. Where every film and the menus look wrong, the glasses are the cause: use \"Swap the eyes\"."
+msgstr "適用於自身兩個畫面左右相反的影片：此影片深度看起來不對，但選單和其他影片正常。只改變此影片，並隨它保存。若每部影片和選單看起來都不對，原因在眼鏡：請使用「左右眼互換」。"
+
+msgctxt "#66961"
+msgid "Eyes swapped, until Kodi is closed"
+msgstr "左右眼已互換，直到關閉 Kodi"
+
+msgctxt "#66962"
+msgid "Eyes no longer swapped"
+msgstr "左右眼不再互換"
+
+msgctxt "#66963"
+msgid "Nothing is shown in 3D now: the eyes stay as they are"
+msgstr "目前沒有以 3D 顯示的內容：左右眼維持原樣"
+
+msgctxt "#66964"
+msgid "Depth of the whole 3D picture"
+msgstr "整個 3D 畫面的深度"
+
+msgctxt "#66965"
+msgid "Moves the whole picture of 3D videos nearer or farther: each step moves the pictures of the two eyes apart by a thousandth of the width, half to each eye. 0 (the default) leaves the film as it was made. Above 0 everything comes towards you; below 0 everything moves back, behind the screen, which helps where things leave the screen too much or the edges of the screen cut them. Subtitles and menus go with it. It changes where everything stands, not how much depth there is between things. Where nothing of the film would be left for one of the eyes, a thin black strip is shown at both sides, a hundredth of the width at most: nothing is made up and the picture is not enlarged. On a large screen use small steps: your eyes must never have to turn outwards. It is seen as it changes in the 3D menu and the video settings of the player, and applies to every 3D video until it is changed."
+msgstr "將 3D 影片的整個畫面移近或移遠：每一級讓兩眼的畫面相距增加寬度的千分之一，各眼一半。0（預設）保持影片原樣。大於 0 時，一切向您靠近；小於 0 時，一切向後退到螢幕之後，有助於改善物體出屏過多或被螢幕邊緣裁切的情況。字幕和選單隨之移動。它改變的是各物體所在位置，而非物體之間的深度。當某一眼已沒有影片內容可顯示時，兩側會顯示細黑條，寬度最多為百分之一：不會憑空生成內容，畫面也不放大。大螢幕請用小級距：您的眼睛絕不應需要向外轉。在播放器的 3D 選單和影片設定中變更時即時可見，並套用於每部 3D 影片直到變更為止。"
+
+msgctxt "#66966"
+msgid "Nothing is shown in 3D now: there is no depth to change"
+msgstr "目前沒有以 3D 顯示的內容：沒有可變更的深度"
+
+msgctxt "#66967"
+msgid "3D: a whole picture for each eye"
+msgstr "3D：每隻眼睛完整畫面"
+
+msgctxt "#66968"
+msgid "Which eye sees what, how much leaks from one eye to the other, fine lines, depth, black, white and greys. 1920x1080 for each eye, as on a 3D Blu-ray."
+msgstr "哪隻眼睛看到什麼、一眼漏到另一眼的程度、細線、深度、黑、白和灰階。每隻眼睛 1920x1080，如同 3D Blu-ray。"
+
+msgctxt "#66969"
+msgid "3D: side by side, half"
+msgstr "3D：左右並排，半寬"
+
+msgctxt "#66970"
+msgid "The same test pictures as in the films with both eyes side by side in one picture: half the width for each eye."
+msgstr "與影片中相同的測試畫面，雙眼左右並排於一幅畫面：每隻眼睛寬度減半。"
+
+msgctxt "#66971"
+msgid "3D: top and bottom, half"
+msgstr "3D：上下，半高"
+
+msgctxt "#66972"
+msgid "The same cards as in the films with one eye above the other in one picture: half the height for each eye."
+msgstr "與影片中相同的測試卡，一眼在另一眼之上：每隻眼睛高度減半。"
+
+msgctxt "#66973"
+msgid "Which eye sees what"
+msgstr "哪隻眼睛看到什麼"
+
+msgctxt "#66974"
+msgid "Close your right eye: only an arrow to the left and an L must be left. Close the left one: only an arrow to the right and an R. If it is the other way round, the eyes are swapped: press Ctrl+Shift+E, or hold down the blue key of the remote."
+msgstr "閉上右眼：應只剩向左箭頭和一個 L。閉上左眼：應只剩向右箭頭和一個 R。若相反，表示左右眼互換了：請按 Ctrl+Shift+E，或長按遙控器藍色鍵。"
+
+msgctxt "#66975"
+msgid "What leaks from one eye to the other"
+msgstr "一眼漏到另一眼的部分"
+
+msgctxt "#66976"
+msgid "Close one eye, then the other: the left eye must see pure red, and the right eye pure green. What each one sees of the other colour is light that leaks."
+msgstr "閉上一眼，再閉另一眼：左眼應看到純紅，右眼應看到純綠。各眼看到另一色的部分即是漏光。"
+
+msgctxt "#66977"
+msgid "How much leaks"
+msgstr "漏了多少"
+
+msgctxt "#66978"
+msgid "Close your left eye and look at the top; then the right one, and look at the bottom. The big rectangle beside the numbers must be black. If it is grey, the patch that looks like it says how many per cent of the light leaks."
+msgstr "閉上左眼看上方；再閉右眼看下方。數字旁的大矩形應為黑色。若呈灰色，與它相似的色塊即表示漏了百分之多少的光。"
+
+msgctxt "#66979"
+msgid "Detail of each eye"
+msgstr "各眼的細部"
+
+msgctxt "#66980"
+msgid "Lines 1, 2 and 4 pixels thick: upright above, lying below. Where they look like the even grey on the right, that detail is lost: above, part of the width; below, part of the height."
+msgstr "1、2、4 像素粗的線：上方為直線，下方為橫線。若它們看起來像右側的均勻灰色，表示該細節已遺失：上方為寬度方向的部分，下方為高度方向的部分。"
+
+msgctxt "#66981"
+msgid "Depth"
+msgstr "深度"
+
+msgctxt "#66982"
+msgid "The boxes must come closer from 1 to 5: 1 is the farthest, 3 is on the screen and 5 is the nearest. If they move away instead, the eyes are swapped."
+msgstr "方框應由 1 到 5 越來越近：1 最遠，3 在螢幕上，5 最近。若反而遠離，表示左右眼互換了。"
+
+msgctxt "#66983"
+msgid "Black in 3D"
+msgstr "3D 中的黑色"
+
+msgctxt "#66984"
+msgid "With the glasses on, the bars in the middle and on the right must just show; the one on the left must not."
+msgstr "戴上眼鏡時，中間和右側的色條應隱約可見；左側的則看不到。"
+
+msgctxt "#66985"
+msgid "White in 3D"
+msgstr "3D 中的白色"
+
+msgctxt "#66986"
+msgid "The six bars on the left, up to white, must be told apart from one another. If they are all alike, the picture has been made brighter than it can show."
+msgstr "左側直到白色的六條色條應可彼此區分。若全部看起來一樣，表示畫面已被調得亮過其顯示能力。"
+
+msgctxt "#66987"
+msgid "Greys in 3D"
+msgstr "3D 中的灰階"
+
+msgctxt "#66988"
+msgid "The ramp must be even and without colour, and each step below it must be told from the next one."
+msgstr "漸層應均勻且無色偏，其下方的每一階應可與下一階區分。"
+
+msgctxt "#66989"
+msgid "Shown in"
+msgstr "顯示方式"
+
+msgctxt "#66990"
+msgid "Brighter in 3D"
+msgstr "3D 增亮"
+
+msgctxt "#66991"
+msgid "3D glasses take away more than half of the light. This raises the midtones of what is shown in 3D, for both eyes alike. Black and the brightest white stay where they are, and nothing changes in 2D. It has no effect on Dolby Vision or HDR that your display adapts by itself."
+msgstr "3D 眼鏡會吸收超過一半的光。此項提高以 3D 顯示內容的中間調，兩眼一致。黑位和最亮的白維持原狀，2D 中無任何變化。對 Dolby Vision 或由顯示器自行調整的 HDR 不起作用。"
+
+msgctxt "#66992"
+msgid "This display takes 3D only up to {0}: it goes out there, and the display switches to 3D by itself. Each eye has {1}.[CR]At {2} each eye would have {3}. {4}"
+msgstr "此顯示器最高只接受 {0} 的 3D：以該解析度送出，顯示器自行切換為 3D。每隻眼睛有 {1}。[CR]在 {2} 下，每隻眼睛可有 {3}。{4}"
+
+msgctxt "#66993"
+msgid "You then switch the display to 3D yourself, with its remote control, at the start and at the end of each film."
+msgstr "屆時您需在每部影片開始和結束時，用遙控器自行將顯示器切換為 3D。"
+
+msgctxt "#66994"
+msgid "Hades then switches the projector to 3D over the network, and back at the end of the film."
+msgstr "屆時 Hades 會透過網路將投影機切換為 3D，影片結束時再切回。"
+
+msgctxt "#66995"
+msgid "Keep {0}"
+msgstr "維持 {0}"
+
+msgctxt "#66996"
+msgid "Stay at {0}"
+msgstr "停留在 {0}"
+
+msgctxt "#66997"
+msgid "Switch the projector to 3D"
+msgstr "將投影機切換為 3D"
+
+msgctxt "#66998"
+msgid "Some 3D goes out without telling the projector, which then shows the two halves side by side: 3D at 2160p on a projector that takes 3D only up to 1080p, or at a 48 Hz it does not announce. With this on, Hades sets the projector's own 3D setting as such a film starts, and puts back what it had when it ends. Only on the JVC models that have this command; on the others nothing is sent."
+msgstr "有些 3D 送出時不會告知投影機，投影機便將兩半並排顯示：只支援 1080p 3D 的投影機上的 2160p 3D，或其未宣告的 48 Hz。開啟此項時，Hades 會在此類影片開始時設定投影機本身的 3D 設定，結束時恢復原值。僅適用於具有此指令的 JVC 機型；其他機型不會傳送任何指令。"
+
+msgctxt "#67000"
+msgid "Safe picture"
+msgstr "安全畫面"
+
+msgctxt "#67001"
+msgid "A phone asked for the simplest picture there is, 1080p at 60 Hz without HDR. What you had before is kept. What do you want to do with it?"
+msgstr "手機要求使用最簡單的畫面：1080p 60 Hz 且不含 HDR。您先前的設定已保留。要如何處理？"
+
+msgctxt "#67002"
+msgid "Back to mine"
+msgstr "回到我的設定"
+
+msgctxt "#67003"
+msgid "Keep this one"
+msgstr "保留這個"
+
+msgctxt "#67004"
+msgid "Decide later"
+msgstr "稍後決定"
+
+msgctxt "#67005"
+msgid "Key for one phone"
+msgstr "單一手機金鑰"
+
+msgctxt "#67006"
+msgid "This phone came in with the key that was in the boot partition: {0:s}. It can see why the TV shows nothing, take the report and ask for the safe picture, and nothing else. It ends by itself within a day. Do you want to keep it until then?"
+msgstr "這支手機使用開機分割區中的金鑰連入：{0:s}。它只能查看電視為何沒有畫面、取得報告和要求安全畫面，其他一概不能。它會在一天內自行失效。要保留到那時嗎？"
+
+msgctxt "#67007"
+msgid "Keep it"
+msgstr "保留"
+
+msgctxt "#67008"
+msgid "Take it away"
+msgstr "收回"
+
+msgctxt "#67009"
+msgid "It was in the boot partition. No phone has come in with it yet."
+msgstr "它曾位於開機分割區中。目前尚無手機用它連入。"
+
+msgctxt "#67010"
+msgid "Only for a TV that shows nothing"
+msgstr "僅供沒有任何畫面的電視使用"
+
+msgctxt "#67011"
+msgid "Remove this key? Nobody gets in with it any more, and nothing else changes."
+msgstr "要移除此金鑰嗎？之後任何人都無法再用它連入，其他一切不變。"
+
+msgctxt "#67040"
+msgid "Calibrate with a colour meter"
+msgstr "使用色度計校準"
+
+msgctxt "#67041"
+msgid "A colour meter is a small USB device that looks at the screen and reads its light. With one plugged in, Hades shows some colours, reads what the display really gives and corrects the rest, step by step and in plain words. Nothing changes until you keep the result, and one button puts back what there was. Without a meter it says which ones work."
+msgstr "色度計是一種小型 USB 裝置，用來觀察螢幕並讀取其光線。插入後，Hades 會顯示一些色彩、讀取顯示器的實際表現，並以淺白的說明逐步修正其餘部分。在您保留結果前不會有任何變更，一個按鈕即可恢復原狀。沒有色度計時，會說明哪些型號可用。"
+
+msgctxt "#67042"
+msgid "The meter reads what this display really shows, and Hades corrects the rest. Nothing changes until you keep the result, and one button puts back what there was."
+msgstr "色度計讀取此顯示器實際呈現的結果，Hades 再修正其餘部分。在您保留結果前不會有任何變更，一個按鈕即可恢復原狀。"
+
+msgctxt "#67043"
+msgid "Meter: {0:s}"
+msgstr "色度計：{0:s}"
+
+msgctxt "#67044"
+msgid "No colour meter is plugged in: a small USB device that reads the light of a screen. These work: {0:s}. Plug one in and this goes on."
+msgstr "沒有插入色度計：一種讀取螢幕光線的小型 USB 裝置。以下型號可用：{0:s}。插入任一個即可繼續。"
+
+msgctxt "#67045"
+msgid "It corrects SDR, and the HDR and Dolby Vision that Hades adapts to this display. Native Dolby Vision stays as it is: there the TV makes the picture."
+msgstr "它會修正 SDR，以及 Hades 適配到此顯示器的 HDR 和 Dolby Vision。原生 Dolby Vision 維持原樣：那時畫面由電視產生。"
+
+msgctxt "#67046"
+msgid "Put back what there was ({0:s})"
+msgstr "恢復原狀（{0:s}）"
+
+msgctxt "#67047"
+msgid "Something is playing, and it has to stop while the display is measured. You can go on with it afterwards. Stop it?"
+msgstr "目前正在播放內容，量測顯示器時必須停止。之後可以繼續播放。要停止嗎？"
+
+msgctxt "#67048"
+msgid "This meter needs some codes"
+msgstr "此色度計需要一些代碼"
+
+msgctxt "#67049"
+msgid "They come with ArgyllCMS, a free program. Download them now from Debian, which publishes it? It is a download of 7 MB, only this once, and only the codes are kept."
+msgstr "這些代碼隨免費程式 ArgyllCMS 提供。要現在從發行它的 Debian 下載嗎？下載量為 7 MB，只需這一次，且只保留代碼。"
+
+msgctxt "#67050"
+msgid "Without the internet, that same file can be given to Hades from its page in a browser."
+msgstr "沒有網際網路時，可從瀏覽器中的 Hades 頁面將同一個檔案交給 Hades。"
+
+msgctxt "#67051"
+msgid "Downloading the codes…"
+msgstr "正在下載代碼…"
+
+msgctxt "#67052"
+msgid "One moment…"
+msgstr "請稍候…"
+
+msgctxt "#67053"
+msgid "Cover the meter"
+msgstr "蓋住色度計"
+
+msgctxt "#67054"
+msgid "This meter reads its own dark first. Put its cap on, or lay it face down on a table, and go on."
+msgstr "此色度計會先讀取自身的全黑狀態。請蓋上蓋子，或將它正面朝下放在桌上，然後繼續。"
+
+msgctxt "#67055"
+msgid "Put the meter on the square"
+msgstr "將色度計放在方塊上"
+
+msgctxt "#67056"
+msgid "Hang it over the top of the screen, with its lens flat against the grey square, and leave it still. With a projector, stand it facing the square. Turn the lights down."
+msgstr "將它掛在螢幕上緣，鏡頭平貼灰色方塊，保持不動。使用投影機時，將它面向方塊架好。調暗燈光。"
+
+msgctxt "#67057"
+msgid "It reads {0:s} cd/m²"
+msgstr "讀數為 {0:s} cd/m²"
+
+msgctxt "#67058"
+msgid "Its readings agree: you can go on."
+msgstr "讀數一致：可以繼續。"
+
+msgctxt "#67059"
+msgid "Waiting for its readings to agree…"
+msgstr "正在等待讀數一致…"
+
+msgctxt "#67060"
+msgid "Check the meter"
+msgstr "檢查色度計"
+
+msgctxt "#67061"
+msgid "Measuring. There are only colours on the screen now; any button makes a pause."
+msgstr "量測中。螢幕上現在只有色彩；按任意按鍵可暫停。"
+
+msgctxt "#67062"
+msgid "The meter reads this display well"
+msgstr "色度計能良好讀取此顯示器"
+
+msgctxt "#67063"
+msgid "Its readings repeat to within {0:s} %."
+msgstr "讀數的重複性在 {0:s} % 以內。"
+
+msgctxt "#67064"
+msgid "The room is dark enough."
+msgstr "房間夠暗。"
+
+msgctxt "#67065"
+msgid "Some light of the room, or of the display itself, is in its black ({0:s} cd/m²). With less light in the room the dark tones come out better."
+msgstr "黑色中含有房間或顯示器本身的部分光線（{0:s} cd/m²）。房間光線越少，暗部層次越好。"
+
+msgctxt "#67066"
+msgid "What kind of display is it?"
+msgstr "這是哪種顯示裝置？"
+
+msgctxt "#67067"
+msgid "Each kind makes its light in its own way, and the meter reads better when it knows. It is on the box, or on the page of the shop."
+msgstr "每種顯示器以不同方式產生光線，知道類型時色度計讀得更準。外盒或商店頁面上會標示。"
+
+msgctxt "#67068"
+msgid "LED or LCD TV (the usual kind, neither QLED nor OLED)"
+msgstr "LED 或 LCD 電視（一般款，非 QLED 也非 OLED）"
+
+msgctxt "#67069"
+msgid "Wide-colour LED or LCD (its box says wide colour, or DCI-P3)"
+msgstr "廣色域 LED 或 LCD（外盒標示廣色域或 DCI-P3）"
+
+msgctxt "#67070"
+msgid "QLED or quantum dots (QNED, ULED, NanoCell)"
+msgstr "QLED 或量子點（QNED、ULED、NanoCell）"
+
+msgctxt "#67071"
+msgid "Wide-colour monitor (its box says GB-LED)"
+msgstr "廣色域螢幕（外盒標示 GB-LED）"
+
+msgctxt "#67072"
+msgid "Older LCD with a lamp (CCFL)"
+msgstr "較舊的燈管式 LCD (CCFL)"
+
+msgctxt "#67073"
+msgid "Mini-LED (Neo QLED, QD-Mini LED)"
+msgstr "Mini-LED（Neo QLED、QD-Mini LED）"
+
+msgctxt "#67074"
+msgid "OLED (LG, Sony, Panasonic, Philips)"
+msgstr "OLED（LG、Sony、Panasonic、Philips）"
+
+msgctxt "#67075"
+msgid "QD-OLED (Samsung, Sony, and many monitors)"
+msgstr "QD-OLED（Samsung、Sony 及許多螢幕）"
+
+msgctxt "#67076"
+msgid "Laser of three colours (projector or TV: RGB, Triple Laser)"
+msgstr "三色雷射（投影機或電視：RGB、Triple Laser）"
+
+msgctxt "#67077"
+msgid "Laser and phosphor projector (the usual laser, a blue one)"
+msgstr "雷射螢光粉投影機（常見雷射，藍色雷射）"
+
+msgctxt "#67078"
+msgid "Projector with a lamp or LEDs"
+msgstr "燈泡或 LED 投影機"
+
+msgctxt "#67079"
+msgid "I do not know"
+msgstr "我不知道"
+
+msgctxt "#67080"
+msgid "It goes on just the same. The colours may come out a little less exact."
+msgstr "一樣可以繼續。色彩可能稍微不那麼精確。"
+
+msgctxt "#67081"
+msgid "Your own file"
+msgstr "您自己的檔案"
+
+msgctxt "#67082"
+msgid "What shall we measure?"
+msgstr "要量測什麼？"
+
+msgctxt "#67083"
+msgid "Most of TV, and films in HD."
+msgstr "大多數電視節目和 HD 影片。"
+
+msgctxt "#67084"
+msgid "HDR10, HLG and Dolby Vision, where Hades adapts them to this display."
+msgstr "Hades 適配到此顯示器的 HDR10、HLG 和 Dolby Vision。"
+
+msgctxt "#67085"
+msgid "With your settings SDR goes out inside HDR, so it is corrected with HDR."
+msgstr "依您的設定，SDR 以 HDR 容器送出，因此隨 HDR 一起修正。"
+
+msgctxt "#67086"
+msgid "Now this display does not say that it takes HDR. On many TVs it is turned on in the settings of its HDMI input."
+msgstr "目前此顯示器未宣稱支援 HDR。許多電視需在其 HDMI 輸入的設定中開啟。"
+
+msgctxt "#67087"
+msgid "With this graphics card the picture goes out in a way that cannot be corrected."
+msgstr "使用此顯示卡時，畫面的送出方式無法修正。"
+
+msgctxt "#67088"
+msgid "The TV's own picture mode"
+msgstr "電視本身的畫面模式"
+
+msgctxt "#67089"
+msgid "Choose in the TV the picture mode that you watch films with, usually Cinema or Filmmaker, and turn off what changes the brightness by itself. The correction is made for that mode: if you change it, measure again."
+msgstr "請在電視中選擇您看電影時使用的畫面模式，通常是「電影」或 Filmmaker，並關閉會自動改變亮度的功能。修正是針對該模式製作的：若變更模式，請重新量測。"
+
+msgctxt "#67090"
+msgid "How much?"
+msgstr "要做多少？"
+
+msgctxt "#67091"
+msgid "About {0:s} min."
+msgstr "約 {0:s} 分鐘。"
+
+msgctxt "#67092"
+msgid "Only measure"
+msgstr "僅量測"
+
+msgctxt "#67093"
+msgid "Writes down the real brightness, black and colours of your display. It corrects nothing."
+msgstr "記錄顯示器的實際亮度、黑位和色彩。不修正任何內容。"
+
+msgctxt "#67094"
+msgid "Measure and correct the greys"
+msgstr "量測並修正灰階"
+
+msgctxt "#67095"
+msgid "Whites and greys lose their tint, and shadows and lights go where they should."
+msgstr "白色和灰色消除色偏，暗部和亮部回到應有位置。"
+
+msgctxt "#67096"
+msgid "All of it"
+msgstr "全部"
+
+msgctxt "#67097"
+msgid "The greys, and the colours too."
+msgstr "灰階以及色彩。"
+
+msgctxt "#67098"
+msgid "Colours that are measured"
+msgstr "量測的色彩數量"
+
+msgctxt "#67099"
+msgid "Size of the square"
+msgstr "方塊大小"
+
+msgctxt "#67100"
+msgid "Dolby Vision for 3D films shown in 2D"
+msgstr "以 2D 顯示的 3D 影片使用 Dolby Vision"
+
+msgctxt "#67101"
+msgid "Some 3D films are made in Dolby Vision, those for the Vision Pro for example. When one of them plays in 2D, LibreELEC Hades sends it as HDR10, rebuilt with its Dolby Vision, or as HLG where the film is made over HLG. With this on, it goes out as Dolby Vision, as any other film does. When you turn this on, a test pattern plays for a few seconds and you are asked whether you see it well. If the screen stays dark, do nothing: everything goes back by itself and this stays off. Your Yes is kept for this display only. In 3D nothing changes. It has not been tried on a real display yet."
+msgstr "有些 3D 影片以 Dolby Vision 製作，例如供 Vision Pro 使用的影片。這類影片以 2D 播放時，LibreELEC Hades 會依其 Dolby Vision 重建為 HDR10 送出，若影片以 HLG 為基礎則送出 HLG。開啟此項時，改以 Dolby Vision 送出，如同其他影片。開啟此項時，會播放幾秒鐘的測試圖樣，並詢問您是否看得清楚。若螢幕保持黑暗，請不要做任何事：一切會自行復原，此項保持關閉。您的「是」僅針對此顯示器保存。3D 模式下沒有任何變化。尚未在實際顯示器上試過。"
+
+msgctxt "#67102"
+msgid "A test pattern will play for a few seconds in Dolby Vision, coded as these films are.[CR][CR]If you see it with its colours right, choose Yes when asked. If the screen stays dark or the colours look wrong, do nothing: everything goes back by itself."
+msgstr "將以 Dolby Vision 播放幾秒鐘的測試圖樣，編碼方式與這類影片相同。[CR][CR]若看到的色彩正確，請在詢問時選擇「是」。若螢幕保持黑暗或色彩看起來不對，請不要做任何事：一切會自行復原。"
+
+msgctxt "#67103"
+msgid "Do you see the test pattern, with its colours right? If your TV shows the kind of signal, it should say Dolby Vision.[CR]Yes sends 3D films shown in 2D as Dolby Vision to this display. Without an answer, everything goes back in 15 seconds."
+msgstr "您是否看到測試圖樣，且色彩正確？若您的電視會顯示訊號種類，應顯示 Dolby Vision。[CR]選擇「是」會將以 2D 顯示的 3D 影片以 Dolby Vision 送到此顯示器。若未作答，15 秒後一切復原。"
+
+msgctxt "#67104"
+msgid "3D films shown in 2D go out as Dolby Vision to this display"
+msgstr "以 2D 顯示的 3D 影片會以 Dolby Vision 送到此顯示器"
+
+msgctxt "#67105"
+msgid "This input of the TV is not offering Dolby Vision now, or native Dolby Vision output is off. On many TVs it comes back when the input leaves its game mode. Then turn this on again. Until then these films go out as before."
+msgstr "此電視輸入端目前未提供 Dolby Vision，或原生 Dolby Vision 輸出已關閉。許多電視在該輸入端離開遊戲模式後就會恢復。屆時請再次開啟此項。在此之前，這些影片照舊送出。"
+
+msgctxt "#67106"
+msgid "The data that this Dolby Vision video makes its colours with is missing from this part of the file. The colours are approximate until it comes back."
+msgstr "檔案的這一段缺少此 Dolby Vision 影片用來產生色彩的資料。在資料恢復前，色彩為近似值。"
+
+msgctxt "#67107"
+msgid "\"Dolby Vision for 3D films shown in 2D\" is off"
+msgstr "「以 2D 顯示的 3D 影片使用 Dolby Vision」已關閉"
+
+msgctxt "#67108"
+msgid "this part of the file has no Dolby Vision data"
+msgstr "檔案的這一段沒有 Dolby Vision 資料"
+
+msgctxt "#67150"
+msgid "Ready to measure"
+msgstr "準備量測"
+
+msgctxt "#67151"
+msgid "There will be only colours on the screen. Leave the meter where it is and the room dark. Any button makes a pause, and nothing changes until you keep the result."
+msgstr "螢幕上只會有色彩。請讓色度計留在原位、房間保持昏暗。按任意按鍵可暫停，在您保留結果前不會有任何變更。"
+
+msgctxt "#67152"
+msgid "Pause"
+msgstr "暫停"
+
+msgctxt "#67153"
+msgid "About {0:s} min left. Nothing has changed."
+msgstr "約剩 {0:s} 分鐘。尚未有任何變更。"
+
+msgctxt "#67154"
+msgid "Nothing has changed."
+msgstr "尚未有任何變更。"
+
+msgctxt "#67155"
+msgid "Stop measuring"
+msgstr "停止量測"
+
+msgctxt "#67156"
+msgid "Plug the meter in again"
+msgstr "請重新插入色度計"
+
+msgctxt "#67157"
+msgid "It goes on where it was: nothing of what was read is lost."
+msgstr "會從中斷處繼續：已讀取的資料不會遺失。"
+
+msgctxt "#67158"
+msgid "This is another meter. Plug in the one that it began with."
+msgstr "這是另一個色度計。請插入一開始使用的那個。"
+
+msgctxt "#67159"
+msgid "It is better with the correction"
+msgstr "修正後效果更好"
+
+msgctxt "#67160"
+msgid "This display was right already"
+msgstr "此顯示器原本就正確"
+
+msgctxt "#67161"
+msgid "No correction made it better, so there is none."
+msgstr "沒有任何修正能讓它更好，因此不套用修正。"
+
+msgctxt "#67162"
+msgid "This is what your display gives"
+msgstr "您顯示器的實際表現"
+
+msgctxt "#67163"
+msgid "Colours: how far off they are"
+msgstr "色彩：偏差程度"
+
+msgctxt "#67164"
+msgid "Greys: how far off they are"
+msgstr "灰階：偏差程度"
+
+msgctxt "#67165"
+msgid "Around 1, the eye hardly sees the difference; the lower the better."
+msgstr "約 1 時，肉眼幾乎看不出差異；越低越好。"
+
+msgctxt "#67166"
+msgid "Its brightest white"
+msgstr "最亮的白色"
+
+msgctxt "#67167"
+msgid "See it, half and half"
+msgstr "左右各半比較"
+
+msgctxt "#67168"
+msgid "Leave it as it was"
+msgstr "維持原狀"
+
+msgctxt "#67169"
+msgid "Save a report"
+msgstr "儲存報告"
+
+msgctxt "#67170"
+msgid "Saved as {0:s}, with the other files of calibration."
+msgstr "已儲存為 {0:s}，與其他校準檔案放在一起。"
+
+msgctxt "#67171"
+msgid "Let Hades adapt HDR to this display"
+msgstr "讓 Hades 將 HDR 適配到此顯示器"
+
+msgctxt "#67172"
+msgid "With what was measured. Turned off, the display does it in its own way."
+msgstr "依量測結果。關閉時，由顯示器以自己的方式處理。"
+
+msgctxt "#67173"
+msgid "Left: as it was. Right: corrected."
+msgstr "左：原狀。右：修正後。"
+
+msgctxt "#67174"
+msgid "Another colour"
+msgstr "另一種色彩"
+
+msgctxt "#67175"
+msgid "Saved"
+msgstr "已儲存"
+
+msgctxt "#67176"
+msgid "This display is corrected from now on, with the picture mode that it has. What you had set by hand for it waits, and comes back if you undo this."
+msgstr "從現在起，此顯示器在目前的畫面模式下會套用修正。您先前手動為它設定的內容暫時保留，復原此次校準時會回來。"
+
+msgctxt "#67177"
+msgid "What your display gives is written down in Your display, by hand."
+msgstr "顯示器的實際表現已記錄在「您的顯示裝置（手動）」中。"
+
+msgctxt "#67178"
+msgid "As it was before"
+msgstr "恢復為先前狀態"
+
+msgctxt "#67179"
+msgid "The picture is the one that there was before the calibration."
+msgstr "畫面為校準之前的狀態。"
+
+msgctxt "#67180"
+msgid "It stopped here"
+msgstr "在此停止"
+
+msgctxt "#67181"
+msgid "The meter does not see the screen change. Check that its lens is against the square, with nothing in between."
+msgstr "色度計沒有看到螢幕變化。請確認鏡頭貼著方塊，中間沒有任何東西。"
+
+msgctxt "#67182"
+msgid "The readings of one same colour do not repeat. Leave the meter still, and turn off in the TV what changes the brightness by itself."
+msgstr "同一色彩的讀數無法重複。請讓色度計保持不動，並關閉電視中會自動改變亮度的功能。"
+
+msgctxt "#67183"
+msgid "There is light where the screen is black. Turn the lights down, and put the meter flat against the screen."
+msgstr "螢幕呈黑色處仍有光線。請調暗燈光，並讓色度計平貼螢幕。"
+
+msgctxt "#67184"
+msgid "The light changed on the way: the meter moved, or the brightness of the display did. Put the meter back in its place and try again."
+msgstr "過程中光線改變了：色度計移動了，或顯示器亮度改變了。請將色度計放回原位後再試一次。"
+
+msgctxt "#67185"
+msgid "The display changes the picture by itself. Turn off in the TV its dynamic contrast and its colour enhancers, and try again."
+msgstr "顯示器會自行改變畫面。請關閉電視的動態對比和色彩增強功能後再試一次。"
+
+msgctxt "#67186"
+msgid "The colours could not be shown on the screen. Try again; if it is the same, start the computer again."
+msgstr "色彩無法顯示在螢幕上。請再試一次；若仍相同，請重新啟動電腦。"
+
+msgctxt "#67187"
+msgid "The meter does not answer. Unplug it, plug it in again and try once more, in another USB port if you can."
+msgstr "色度計沒有回應。請拔下後重新插入再試一次，可能的話換另一個 USB 連接埠。"
+
+msgctxt "#67188"
+msgid "Hades does not know the code that this meter asks for. Any other of the meters that it knows will do, and nothing of your display has changed."
+msgstr "Hades 不知道此色度計要求的代碼。它認得的其他色度計均可使用，您的顯示器沒有任何變更。"
+
+msgctxt "#67189"
+msgid "Some light still gets to the lens. Cover it whole and try again."
+msgstr "仍有光線照到鏡頭。請完全蓋住後再試一次。"
+
+msgctxt "#67190"
+msgid "The white cover of the meter is over its lens. Turn it aside and try again."
+msgstr "色度計的白色遮蓋擋住了鏡頭。請轉開後再試一次。"
+
+msgctxt "#67191"
+msgid "There is more light than this meter can read. Lower the brightness of the display, or choose a smaller square in Advanced."
+msgstr "光線超過此色度計可讀取的範圍。請降低顯示器亮度，或在「進階」中選擇較小的方塊。"
+
+msgctxt "#67192"
+msgid "That file does not go with this meter. Choose another one, or the kind of your display."
+msgstr "該檔案與此色度計不符。請選擇另一個，或選擇您的顯示器類型。"
+
+msgctxt "#67193"
+msgid "It could not be written. The picture is still the one that was there. Check that there is free space, and try again."
+msgstr "無法寫入。畫面仍維持原本的狀態。請確認有可用空間後再試一次。"
+
+msgctxt "#67194"
+msgid "The file could not be downloaded. Check that there is internet and try again, or give it to Hades from its page in a browser."
+msgstr "無法下載檔案。請確認有網際網路後再試一次，或從瀏覽器中的 Hades 頁面交給 Hades。"
+
+msgctxt "#67195"
+msgid "What came is not the file that it should be, so nothing of it was used. Try again later."
+msgstr "收到的不是應有的檔案，因此未使用其中任何內容。請稍後再試。"
+
+msgctxt "#67196"
+msgid "Calibrate your display with it in {0:s}"
+msgstr "在 {0:s} 中用它校準您的顯示器"
+
+msgctxt "#67197"
+msgid "Remove the codes of the meters"
+msgstr "移除色度計的代碼"
+
+msgctxt "#67198"
+msgid "They are only on this computer, and can be downloaded again."
+msgstr "代碼只存在此電腦上，可以再次下載。"
+
+msgctxt "#67199"
+msgid "It takes longer than others, and its brightness is a little less exact."
+msgstr "所需時間比其他型號長，且亮度略欠精確。"
+
+msgctxt "#67200"
+msgid "Light"
+msgstr "亮度"
+
+msgctxt "#67201"
+msgid "Waveform"
+msgstr "波形"
+
+msgctxt "#67202"
+msgid "Colours"
+msgstr "色彩"
+
+msgctxt "#67203"
+msgid "Film"
+msgstr "影片"
+
+msgctxt "#67204"
+msgid "All"
+msgstr "全部"
+
+msgctxt "#67205"
+msgid "The light of this scene"
+msgstr "此場景的亮度"
+
+msgctxt "#67206"
+msgid "The light, by areas"
+msgstr "各區域的亮度"
+
+msgctxt "#67207"
+msgid "From left to right, as the picture. Higher is brighter."
+msgstr "由左到右，如同畫面。越高越亮。"
+
+msgctxt "#67208"
+msgid "The colours of this scene"
+msgstr "此場景的色彩"
+
+msgctxt "#67209"
+msgid "The light of the whole film"
+msgstr "整部影片的亮度"
+
+msgctxt "#67210"
+msgid "In the film"
+msgstr "影片中"
+
+msgctxt "#67211"
+msgid "On your screen"
+msgstr "您的螢幕上"
+
+msgctxt "#67212"
+msgid "Brightest"
+msgstr "最亮"
+
+msgctxt "#67213"
+msgid "Average"
+msgstr "平均"
+
+msgctxt "#67214"
+msgid "Your screen reaches here"
+msgstr "您的螢幕上限在此"
+
+msgctxt "#67215"
+msgid "At the limit: {0} % of the picture"
+msgstr "達上限：畫面的 {0} %"
+
+msgctxt "#67216"
+msgid "{0} % loses detail"
+msgstr "{0} % 失去細節"
+
+msgctxt "#67217"
+msgid "Hades lowers what is above {0}. The rest goes out as in the film."
+msgstr "Hades 將 {0} 以上調低。其餘依影片原樣送出。"
+
+msgctxt "#67218"
+msgid "It goes out as in the film."
+msgstr "依影片原樣送出。"
+
+msgctxt "#67219"
+msgid "Hades lowers all of the light."
+msgstr "Hades 將全部亮度調低。"
+
+msgctxt "#67220"
+msgid "Hades raises all of the light."
+msgstr "Hades 將全部亮度調高。"
+
+msgctxt "#67221"
+msgid "Hades raises what is below {0}. The rest goes out as in the film."
+msgstr "Hades 將 {0} 以下調高。其餘依影片原樣送出。"
+
+msgctxt "#67222"
+msgid "Hades lowers what is below {0}. The rest goes out as in the film."
+msgstr "Hades 將 {0} 以下調低。其餘依影片原樣送出。"
+
+msgctxt "#67223"
+msgid "Hades raises what is above {0}. The rest goes out as in the film."
+msgstr "Hades 將 {0} 以上調高。其餘依影片原樣送出。"
+
+msgctxt "#67224"
+msgid "Hades raises some of the light and lowers some."
+msgstr "Hades 將部分亮度調高、部分調低。"
+
+msgctxt "#67225"
+msgid "Dolby Vision: your TV adapts the light. This is the film, as it is sent to it."
+msgstr "Dolby Vision：由您的電視調整亮度。這是傳送給它的影片原樣。"
+
+msgctxt "#67226"
+msgid "This is the light that goes out. That of the film cannot be measured in this video."
+msgstr "這是送出的亮度。此影片無法量測影片本身的亮度。"
+
+msgctxt "#67227"
+msgid "The whole film, as far as you have seen it"
+msgstr "整部影片，僅到您觀看過的部分"
+
+msgctxt "#67228"
+msgid "not seen yet"
+msgstr "尚未觀看"
+
+msgctxt "#67229"
+msgid "Shadows {0} %  ·  Midtones {1} %  ·  Highlights {2} %"
+msgstr "暗部 {0} %  ·  中間調 {1} %  ·  高光 {2} %"
+
+msgctxt "#67230"
+msgid "Shadows below {0}, highlights above {1}"
+msgstr "暗部低於 {0}，高光高於 {1}"
+
+msgctxt "#67231"
+msgid "Each point is a colour of the picture. A screen can show those inside its triangle."
+msgstr "每個點代表畫面中的一個色彩。螢幕可顯示其三角形內的色彩。"
+
+msgctxt "#67232"
+msgid "Inside {0}: {1} %"
+msgstr "{0} 內：{1} %"
+
+msgctxt "#67233"
+msgid "Left, right: view  ·  Up, down: size  ·  OK: mark the limits  ·  Back: close"
+msgstr "左、右：檢視  ·  上、下：大小  ·  OK：標示上限  ·  返回：關閉"
+
+msgctxt "#67234"
+msgid "without the profile: {0}"
+msgstr "不使用設定檔時：{0}"
+
+msgctxt "#67235"
+msgid "It goes out as in the film. Your TV adapts by itself what is above {0}."
+msgstr "依影片原樣送出。超過 {0} 的部分由您的電視自行調整。"
+
+msgctxt "#67236"
+msgid "95, 99 and 99.9 % of the picture below:"
+msgstr "畫面的 95、99 和 99.9 % 低於："
+
+msgctxt "#67237"
+msgid "Scene with L3 applied"
+msgstr "套用 L3 後的場景"
+
+msgctxt "#67238"
+msgid "Red"
+msgstr "紅"
+
+msgctxt "#67239"
+msgid "Green"
+msgstr "綠"
+
+msgctxt "#67240"
+msgid "Blue"
+msgstr "藍"
+
+msgctxt "#67241"
+msgid "Analyser: corner when small"
+msgstr "分析儀：縮小時的角落"
+
+msgctxt "#67242"
+msgid "Where the video analyser goes when it is small. The key \"down\" moves it to the next corner too."
+msgstr "影片分析儀縮小時放置的位置。按「下」鍵也會移到下一個角落。"
+
+msgctxt "#67243"
+msgid "Analyser: scale of the light"
+msgstr "分析儀：亮度刻度"
+
+msgctxt "#67244"
+msgid "How far the graphs of the video analyser go. As the scene: up to what the scene has, so that a dark one is seen large too; it grows at once and shrinks slowly. Always whole: up to 10,000 nits, to compare one scene with another. An SDR video always goes from 0 to 100 %."
+msgstr "影片分析儀圖表的範圍。依場景：到場景實際的最大值，讓暗場景也能放大觀看；範圍立即擴大、緩慢縮小。一律完整：到 10,000 nits，便於比較不同場景。SDR 影片一律為 0 到 100 %。"
+
+msgctxt "#67245"
+msgid "As the scene"
+msgstr "依場景"
+
+msgctxt "#67246"
+msgid "Always whole"
+msgstr "一律完整"
+
+msgctxt "#67247"
+msgid "100 % of your screen"
+msgstr "您螢幕的 100 %"
+
+msgctxt "#67248"
+msgid "Sent to your TV"
+msgstr "傳送到您的電視"
+
+msgctxt "#67249"
+msgid "Shows, over the video that plays, the light of the film and that of your screen: where each brightness goes, how it is spread over the picture, its colours and how the light of the whole film has been so far. Left and right change the view, up and down the size, OK marks where the picture is at a limit, and Back closes it. It is opened with Shift+V on a keyboard, with its button in the bar of the video in Estuary and LibreELEC Hades, or from the player information (key O), which offers it even with this off. It never changes the picture nor the Dolby Vision signal, and it stops by itself where it would cost frames. Closed, it does nothing."
+msgstr "在播放中的影片上顯示影片與您螢幕的亮度：每種亮度去向何處、在畫面上的分布、色彩，以及整部影片至今的亮度變化。左右切換檢視，上下調整大小，OK 標示畫面達到上限的位置，返回鍵關閉。以鍵盤 Shift+V、Estuary 與 LibreELEC Hades 影片控制列中的按鈕，或播放器資訊（O 鍵）開啟；即使此項關閉，播放器資訊中仍提供。它絕不改變畫面或 Dolby Vision 訊號，若會造成掉格則自行停止。關閉時不做任何事。"
+
+msgctxt "#67250"
+msgid "Hades lowers some of the light."
+msgstr "Hades 將部分亮度調低。"
+
+msgctxt "#67251"
+msgid "Hades raises some of the light."
+msgstr "Hades 將部分亮度調高。"
+
+msgctxt "#67280"
+msgid "Measure your display with a colour meter, correct it with a 3D LUT or by hand, see test patterns, adjust films to your taste, and tell Hades the shape of your screen."
+msgstr "用色度計量測顯示器、以 3D LUT 或手動修正、觀看測試圖樣、依喜好調整影片，並告訴 Hades 您的螢幕形狀。"
+
+msgctxt "#67281"
+msgid "What this meter corrects"
+msgstr "此色度計可修正的項目"
+
+msgctxt "#67282"
+msgid "It sees whether all the greys have the same tint, and how bright each one is: that is what it corrects. Which white and which colours your display has, it cannot say: the white hardly changes, and the colours stay as they are."
+msgstr "它能看出所有灰階是否有相同的色偏，以及各自的亮度：它修正的就是這些。您顯示器的白色和色彩是什麼，它無法得知：白色幾乎不變，色彩維持原樣。"
+
+msgctxt "#67283"
+msgid "With a correction file (.ccmx) made for this meter and a display like yours, it corrects all of it. You can give it to Hades from its page in a browser."
+msgstr "有針對此色度計和與您相似的顯示器製作的校正檔 (.ccmx) 時，它能修正全部。可從瀏覽器中的 Hades 頁面將該檔交給 Hades。"
+
+msgctxt "#67284"
+msgid "It corrects greys and brightness, and takes longer than others."
+msgstr "它修正灰階和亮度，所需時間比其他型號長。"
+
+msgctxt "#67285"
+msgid "Writes down the brightness and the black of your display. It corrects nothing."
+msgstr "記錄顯示器的亮度和黑位。不修正任何內容。"
+
+msgctxt "#67286"
+msgid "The greys take the tint of your display's white, and shadows and lights go where they should."
+msgstr "灰階採用您顯示器白色的色調，暗部和亮部回到應有位置。"
+
+msgctxt "#67287"
+msgid "Against your display's own white. Its colours are not corrected."
+msgstr "以您顯示器自身的白色為準。其色彩不作修正。"
+
+msgctxt "#67288"
+msgid "That file does not go with this meter. Choose another one, or go on without it."
+msgstr "該檔案與此色度計不符。請選擇另一個，或不使用它繼續。"
+
+msgctxt "#67289"
+msgid "You can go on: two minutes, first with a black screen."
+msgstr "可以繼續：需兩分鐘，一開始為全黑畫面。"
+
+msgctxt "#67401"
+msgid "Light of this scene"
+msgstr "此場景的亮度"
+
+msgctxt "#67403"
+msgid "Dropped / skipped, in all"
+msgstr "捨棄／略過的總數"
+
+msgctxt "#67404"
+msgid "See every value (L1 to L255, RPU)"
+msgstr "查看所有數值（L1 至 L255、RPU）"
+
+msgctxt "#67407"
+msgid "Your sound"
+msgstr "您的聲音"
+
+msgctxt "#67408"
+msgid ", as far as it has played"
+msgstr "，截至已播放部分"
+
+msgctxt "#67409"
+msgid "Pictures lost"
+msgstr "遺失的畫面"
+
+msgctxt "#67410"
+msgid "Ceiling"
+msgstr "上限"
+
+msgctxt "#67411"
+msgid "equalizer"
+msgstr "等化器"
+
+msgctxt "#67412"
+msgid "room correction"
+msgstr "空間校正"
+
+msgctxt "#67413"
+msgid "speakers set by hand"
+msgstr "手動設定的喇叭"
+
+msgctxt "#67414"
+msgid "volume {0:s}"
+msgstr "音量 {0:s}"
+
+msgctxt "#67415"
+msgid "centre {0:s}"
+msgstr "中置 {0:s}"
+
+msgctxt "#67416"
+msgid "centre not at the track's level"
+msgstr "中置非曲目原音量"
+
+msgctxt "#67417"
+msgid "compression {0:s}"
+msgstr "壓縮 {0:s}"
+
+msgctxt "#67418"
+msgid "LFE added at {0:s}"
+msgstr "以 {0:s} 加入 LFE"
+
+msgctxt "#67419"
+msgid "stereo on every speaker"
+msgstr "所有喇叭播放立體聲"
+
+msgctxt "#67420"
+msgid "dialogue at 0 dB"
+msgstr "對白 0 dB"
+
+msgctxt "#67421"
+msgid "sound {0:s} s later"
+msgstr "聲音延後 {0:s} 秒"
+
+msgctxt "#67422"
+msgid "sound {0:s} s earlier"
+msgstr "聲音提前 {0:s} 秒"
+
+msgctxt "#67423"
+msgid "Draws the light of a Dolby Vision film on the Dolby Vision page of the player information (key O): the brightest frame and the average light of each moment, from the metadata of every frame. A film on a disk of this device is drawn whole: it is read once in the background, at the lowest priority and at a bounded rate, and the result is kept for the next time. One from your network or from the internet is drawn as it plays, and nothing more is read for it."
+msgstr "在播放器資訊（O 鍵）的 Dolby Vision 頁面上，依每一影格的中繼資料繪製 Dolby Vision 影片的亮度：每個時刻的最亮影格和平均亮度。本裝置磁碟上的影片會完整繪製：以最低優先順序和有限速率在背景讀取一次，結果保留供下次使用。來自網路或網際網路的影片則邊播放邊繪製，不會為此多讀任何資料。"

@@ -315,6 +315,18 @@ msgctxt "#13483"
 msgid "8 bit"
 msgstr "8 ビット"
 
+msgctxt "#13484"
+msgid "Choose playlist ..."
+msgstr "プレイリストを選択..."
+
+msgctxt "#13485"
+msgid "and Save"
+msgstr "して保存"
+
+msgctxt "#13486"
+msgid "and Play"
+msgstr "して再生"
+
 msgctxt "#13518"
 msgid "When the speed change exceeds this threshold, a pitch-correction filter will be applied. This avoids the \"chipmunk voices\" that normally result from speeding up a video"
 msgstr "速度変化がこのしきい値を超えると、ピッチ補正フィルターが適用されます。これにより、ビデオを高速再生したときに通常発生する「チップマンクボイス」を避けられます"
@@ -2327,6 +2339,34 @@ msgctxt "#40051"
 msgid "This playlist is still in use by another movie version and could not be reassigned."
 msgstr "このプレイリストは別のムービーバージョンでまだ使用中のため、割り当て直せませんでした。"
 
+msgctxt "#40052"
+msgid "Assign a playlist to this extra?"
+msgstr "この特典映像にプレイリストを割り当てますか？"
+
+msgctxt "#40053"
+msgid "Add an extra from this disc?"
+msgstr "このディスクから特典映像を追加しますか？"
+
+msgctxt "#40054"
+msgid "Choose a playlist from this disc?"
+msgstr "このディスクからプレイリストを選択しますか？"
+
+msgctxt "#40055"
+msgid "This playlist already belongs to this movie."
+msgstr "このプレイリストはすでにこの映画に属しています。"
+
+msgctxt "#40056"
+msgid "The selected playlist is already assigned to another extra. Reassign it?"
+msgstr "選択したプレイリストはすでに別の特典映像に割り当てられています。割り当て直しますか？"
+
+msgctxt "#40057"
+msgid "Manage extras"
+msgstr "特典映像を管理"
+
+msgctxt "#40058"
+msgid "Add another extra from this disc?"
+msgstr "このディスクから別の特典映像を追加しますか？"
+
 msgctxt "#40202"
 msgid "Ignore different video versions on scan"
 msgstr "スキャン時に別のビデオバージョンを無視"
@@ -2510,6 +2550,78 @@ msgstr "40周年記念版"
 msgctxt "#40436"
 msgid "50th Anniversary Edition"
 msgstr "50周年記念版"
+
+msgctxt "#40500"
+msgid "Deleted scenes"
+msgstr "未公開シーン"
+
+msgctxt "#40501"
+msgid "Music videos"
+msgstr "ミュージックビデオ"
+
+msgctxt "#40502"
+msgid "Sing-alongs"
+msgstr "シング・アロング"
+
+msgctxt "#40503"
+msgid "Trailers"
+msgstr "予告編"
+
+msgctxt "#40504"
+msgid "Commercials"
+msgstr "コマーシャル"
+
+msgctxt "#40505"
+msgid "Promos"
+msgstr "プロモーション映像"
+
+msgctxt "#40506"
+msgid "Behind the scenes"
+msgstr "メイキング"
+
+msgctxt "#40507"
+msgid "Cast"
+msgstr "出演者"
+
+msgctxt "#40508"
+msgid "Play all"
+msgstr "すべて再生"
+
+msgctxt "#40700"
+msgid "Deleted scene: {0:s}"
+msgstr "未公開シーン: {0:s}"
+
+msgctxt "#40701"
+msgid "Music video: {0:s}"
+msgstr "ミュージックビデオ: {0:s}"
+
+msgctxt "#40702"
+msgid "Sing-along: {0:s}"
+msgstr "シング・アロング: {0:s}"
+
+msgctxt "#40703"
+msgid "Trailer: {0:s}"
+msgstr "予告編: {0:s}"
+
+msgctxt "#40704"
+msgid "Commercial: {0:s}"
+msgstr "コマーシャル: {0:s}"
+
+msgctxt "#40705"
+msgid "Promo: {0:s}"
+msgstr "プロモーション映像: {0:s}"
+
+msgctxt "#40706"
+msgid "Behind the scenes: {0:s}"
+msgstr "メイキング: {0:s}"
+
+msgctxt "#40707"
+msgid "Cast: {0:s}"
+msgstr "出演者: {0:s}"
+
+msgctxt "#40708"
+msgid "{0:s} (play all)"
+msgstr "{0:s} (すべて再生)"
 
 msgctxt "#40801"
 msgid "Confirm file deletion"
@@ -2738,6 +2850,106 @@ msgstr "この映像では、どちらも同じ画になります。"
 msgctxt "#65938"
 msgid "The video is as it was before."
 msgstr "映像は元の状態です。"
+
+msgctxt "#66000"
+msgid "Show on Home"
+msgstr "ホームに表示"
+
+msgctxt "#66001"
+msgid "Remove from Home"
+msgstr "ホームから削除"
+
+msgctxt "#66002"
+msgid "Use in Hades search"
+msgstr "Hadesの検索で使う"
+
+msgctxt "#66003"
+msgid "Stop using in Hades search"
+msgstr "Hadesの検索で使うのをやめる"
+
+msgctxt "#66004"
+msgid "Use this folder"
+msgstr "このフォルダーを使う"
+
+msgctxt "#66005"
+msgid "Show a folder of an add-on on Home"
+msgstr "アドオンのフォルダーをホームに表示"
+
+msgctxt "#66006"
+msgid "Use an add-on in Hades search"
+msgstr "Hadesの検索でアドオンを使う"
+
+msgctxt "#66007"
+msgid "Row of titles"
+msgstr "タイトルの列"
+
+msgctxt "#66008"
+msgid "Shortcut"
+msgstr "ショートカット"
+
+msgctxt "#66009"
+msgid "The add-on is taking longer than usual"
+msgstr "アドオンの応答に通常より時間がかかっています"
+
+msgctxt "#66010"
+msgid "The add-on did not answer"
+msgstr "アドオンが応答しませんでした"
+
+msgctxt "#66011"
+msgid "There is nothing here now"
+msgstr "今はここに何もありません"
+
+msgctxt "#66012"
+msgid "Removed"
+msgstr "削除しました"
+
+msgctxt "#66013"
+msgid "Search in the add-on"
+msgstr "アドオン内で検索"
+
+msgctxt "#66014"
+msgid "See all"
+msgstr "すべて見る"
+
+msgctxt "#66015"
+msgid "Try again"
+msgstr "もう一度試す"
+
+msgctxt "#66016"
+msgid "The first search opens in the add-on. The next ones show their results here."
+msgstr "最初の検索はアドオンで開きます。次からは結果がここに表示されます。"
+
+msgctxt "#66017"
+msgid "This folder has no search box. It only opens."
+msgstr "このフォルダーには検索欄がありません。開くだけです。"
+
+msgctxt "#66018"
+msgid "This folder asks what to search. Add it to Hades search instead."
+msgstr "このフォルダーは検索する語句を尋ねます。代わりにHadesの検索に追加してください。"
+
+msgctxt "#66019"
+msgid "Choose the entry that asks what to search"
+msgstr "検索する語句を尋ねる項目を選択してください"
+
+msgctxt "#66020"
+msgid "It could not be saved"
+msgstr "保存できませんでした"
+
+msgctxt "#66021"
+msgid "Added to Home"
+msgstr "ホームに追加しました"
+
+msgctxt "#66022"
+msgid "Added to Hades search"
+msgstr "Hadesの検索に追加しました"
+
+msgctxt "#66050"
+msgid "Play the clip of moving photos"
+msgstr "動く写真のクリップを再生"
+
+msgctxt "#66051"
+msgid "Many phones save a clip of a few seconds with a photo (Live Photo, Motion Photo). When you look at your photos one by one, the clip plays once, with its sound. A slideshow shows the photo only. When disabled, the clip never plays, and the video of a Live Photo is listed beside its photo."
+msgstr "多くのスマートフォンは、写真と一緒に数秒のクリップを保存します (Live Photo、Motion Photo)。写真を1枚ずつ見るときは、クリップが音声付きで1回再生されます。スライドショーでは写真だけを表示します。無効にするとクリップは再生されず、Live Photoの映像は写真の横に一覧表示されます。"
 
 msgctxt "#66100"
 msgid "This device"
@@ -3019,6 +3231,3006 @@ msgctxt "#66262"
 msgid "Which system? Hades stays in {0} s"
 msgstr "どのシステムを使いますか？ {0} 秒後に Hades のまま続けます"
 
+msgctxt "#66300"
+msgid "Hades in your browser"
+msgstr "ブラウザーでHades"
+
+msgctxt "#66301"
+msgid "Controls this TV from a phone, a tablet or a computer with its browser, without installing anything. Nobody gets in until you let them in here. While it is on, this system answers on port 8420 of your home network; while it is off, nothing does. With the firewall set to Public, no phone can reach it."
+msgstr "スマートフォン、タブレット、パソコンのブラウザーから、何もインストールせずにこのテレビを操作します。ここで許可するまで、誰も接続できません。オンの間、このシステムはホームネットワークのポート8420で応答します。オフの間は何も応答しません。ファイアウォールがパブリックに設定されていると、どのスマートフォンからも接続できません。"
+
+msgctxt "#66302"
+msgid "Let a phone in"
+msgstr "スマートフォンを接続"
+
+msgctxt "#66303"
+msgid "Shows a code for the phone's camera, and then asks here what that phone may do. You can take the permission away at any time."
+msgstr "スマートフォンのカメラで読むコードを表示し、続けてそのスマートフォンに何を許可するかをここで尋ねます。許可はいつでも取り消せます。"
+
+msgctxt "#66304"
+msgid "Phones that can control this TV"
+msgstr "このテレビを操作できるスマートフォン"
+
+msgctxt "#66305"
+msgid "What each phone may do, its name and when it was last used. One that you remove can do nothing from that moment."
+msgstr "各スマートフォンに許可されていること、名前、最後に使った日時です。削除したスマートフォンは、その瞬間から何もできなくなります。"
+
+msgctxt "#66306"
+msgid "Hades in your browser could not be turned on"
+msgstr "ブラウザーでHadesをオンにできませんでした"
+
+msgctxt "#66307"
+msgid "The part of the system that answers phones did not start. Restart the system and try again; the log of Kodi says why."
+msgstr "スマートフォンに応答する部分が起動しませんでした。システムを再起動して、もう一度お試しください。理由はKodiのログに記録されています。"
+
+msgctxt "#66308"
+msgid "Point the camera of your phone at the code"
+msgstr "スマートフォンのカメラをコードに向けてください"
+
+msgctxt "#66309"
+msgid "Or write this address in its browser:"
+msgstr "または、ブラウザーに次のアドレスを入力してください:"
+
+msgctxt "#66310"
+msgid "Time left:"
+msgstr "残り時間:"
+
+msgctxt "#66311"
+msgid "This PC has no network. Connect it to the one of your phone first."
+msgstr "このPCはネットワークに接続されていません。先にスマートフォンと同じネットワークに接続してください。"
+
+msgctxt "#66312"
+msgid "Guest"
+msgstr "ゲスト"
+
+msgctxt "#66313"
+msgid "Remote control"
+msgstr "リモコン"
+
+msgctxt "#66314"
+msgid "Picture and sound"
+msgstr "映像と音声"
+
+msgctxt "#66315"
+msgid "Administer"
+msgstr "管理者"
+
+msgctxt "#66316"
+msgid "Only for today. Sees what is playing, pauses it, changes the volume and proposes a film."
+msgstr "今日だけ有効です。再生中のものを見て、一時停止し、音量を変え、映画を提案できます。"
+
+msgctxt "#66317"
+msgid "Uses the whole TV: moves around it, plays, searches and writes. It does not get into the settings or set up add-ons."
+msgstr "テレビ全体を使えます: 画面の移動、再生、検索、文字入力。設定に入ったり、アドオンを構成したりはできません。"
+
+msgctxt "#66318"
+msgid "The same as the remote control, and it also adjusts the picture and the sound."
+msgstr "リモコンと同じことに加え、映像と音声の調整もできます。"
+
+msgctxt "#66319"
+msgid "All of it, and also the settings, the add-ons and the files. Only for your own phone."
+msgstr "すべての操作に加え、設定、アドオン、ファイルも扱えます。自分のスマートフォンにだけ許可してください。"
+
+msgctxt "#66320"
+msgid "{0:s} wants to control this TV"
+msgstr "{0:s} がこのテレビの操作を求めています"
+
+msgctxt "#66321"
+msgid "A phone"
+msgstr "スマートフォン"
+
+msgctxt "#66322"
+msgid "The phone has to show this same number. If it does not, say no."
+msgstr "スマートフォンにもこれと同じ番号が表示されているはずです。違う場合は「いいえ」と答えてください。"
+
+msgctxt "#66323"
+msgid "No, do not let it in"
+msgstr "いいえ、接続させない"
+
+msgctxt "#66324"
+msgid "{0:s} can now control this TV"
+msgstr "{0:s} がこのテレビを操作できるようになりました"
+
+msgctxt "#66325"
+msgid "To change what it may do, or to take it away: Settings > Services > Control > Phones that can control this TV"
+msgstr "許可の内容を変えるか取り消すには: 設定 > サービス > コントロール > このテレビを操作できるスマートフォン"
+
+msgctxt "#66326"
+msgid "No phone got in: the time ran out, or the phone went away"
+msgstr "接続したスマートフォンはありません: 時間切れか、スマートフォンが離れました"
+
+msgctxt "#66327"
+msgid "Another code"
+msgstr "別のコード"
+
+msgctxt "#66328"
+msgid "This phone wrote the address instead of reading the code: compare the number well."
+msgstr "このスマートフォンはコードを読み取らず、アドレスを入力して接続しました: 番号をよく見比べてください。"
+
+msgctxt "#66329"
+msgid "No phone can control this TV yet"
+msgstr "このテレビを操作できるスマートフォンはまだありません"
+
+msgctxt "#66330"
+msgid "What it may do"
+msgstr "許可する内容"
+
+msgctxt "#66332"
+msgid "Remove this phone"
+msgstr "このスマートフォンを削除"
+
+msgctxt "#66333"
+msgid "Remove all of them"
+msgstr "すべて削除"
+
+msgctxt "#66334"
+msgid "last used {0:s}"
+msgstr "最後の使用 {0:s}"
+
+msgctxt "#66336"
+msgid "until {0:s}"
+msgstr "{0:s} まで"
+
+msgctxt "#66337"
+msgid "It can do nothing until you let it in again"
+msgstr "もう一度接続を許可するまで、何もできなくなります"
+
+msgctxt "#66338"
+msgid "None of them will be able to control this TV until you let them in again."
+msgstr "もう一度接続を許可するまで、どれもこのテレビを操作できなくなります。"
+
+msgctxt "#66339"
+msgid "Nothing changes, and that phone cannot do anything."
+msgstr "何も変わらず、そのスマートフォンは何もできません。"
+
+msgctxt "#66340"
+msgid "This phone may not install or set up add-ons"
+msgstr "このスマートフォンには、アドオンのインストールや構成は許可されていません"
+
+msgctxt "#66341"
+msgid "That permission can only be given on the TV, with its remote control"
+msgstr "この権限は、テレビでリモコンを使ってのみ与えられます"
+
+msgctxt "#66342"
+msgid "Does the picture look right?"
+msgstr "映像は正しく表示されていますか？"
+
+msgctxt "#66343"
+msgid "If nobody says so in 15 seconds, it goes back to how it was."
+msgstr "15秒以内に「はい」の回答がなければ、元の状態に戻ります。"
+
+msgctxt "#66344"
+msgid "It looks right"
+msgstr "正しく表示されている"
+
+msgctxt "#66345"
+msgid "Go back"
+msgstr "戻す"
+
+msgctxt "#66346"
+msgid "The PC goes to sleep in a minute. To keep watching, press any key of the remote control."
+msgstr "1分後にPCがスリープします。視聴を続けるには、リモコンのいずれかのキーを押してください。"
+
+msgctxt "#66347"
+msgid "It stays on"
+msgstr "起動したままにします"
+
+msgctxt "#66348"
+msgid "Continue watching"
+msgstr "続きを視聴"
+
+msgctxt "#66349"
+msgid "{0:s} proposes"
+msgstr "{0:s} からの提案"
+
+msgctxt "#66350"
+msgid "Being tried from Hades in your browser"
+msgstr "ブラウザーでHadesから試用中"
+
+msgctxt "#66351"
+msgid "{1:s} asks that {0:s} may administer this TV: the settings, the add-ons and the files too. Do you allow it?"
+msgstr "{1:s} が、{0:s} にこのテレビの管理 (設定、アドオン、ファイルも含む) を許可するよう求めています。許可しますか？"
+
+msgctxt "#66352"
+msgid "{0:s} asks to install LibreELEC Hades {1:s}. It is downloaded, and then the PC restarts. Install it now?"
+msgstr "{0:s} がLibreELEC Hades {1:s} のインストールを求めています。ダウンロードした後、PCが再起動します。今すぐインストールしますか？"
+
+msgctxt "#66353"
+msgid "{0:s} asks for a key for home automation, {1:s}. Whoever has it can do the few things chosen on that phone, and nothing else. Do you allow it?"
+msgstr "{0:s} がホームオートメーション用のキー「{1:s}」を求めています。このキーを持つ人は、そのスマートフォンで選んだいくつかの操作だけを実行でき、それ以外は何もできません。許可しますか？"
+
+msgctxt "#66354"
+msgid "{0:s} is on"
+msgstr "{0:s} がオンになりました"
+
+msgctxt "#66355"
+msgid "A key for home automation"
+msgstr "ホームオートメーション用のキー"
+
+msgctxt "#66356"
+msgid "Remove {0:s}? What uses it will not be able to do anything on this TV."
+msgstr "{0:s} を削除しますか？このキーを使うものは、このテレビで何もできなくなります。"
+
+msgctxt "#66357"
+msgid "They can do nothing until you let them in again"
+msgstr "もう一度接続を許可するまで、何もできなくなります"
+
+msgctxt "#66358"
+msgid "Picture mode"
+msgstr "映像モード"
+
+msgctxt "#66359"
+msgid "Light output"
+msgstr "光出力"
+
+msgctxt "#66360"
+msgid "Laser power, by number"
+msgstr "レーザー出力 (数値指定)"
+
+msgctxt "#66361"
+msgid "Dynamic light control"
+msgstr "ダイナミックライトコントロール"
+
+msgctxt "#66362"
+msgid "Automatic aperture"
+msgstr "オートアイリス"
+
+msgctxt "#66363"
+msgid "Deep Black"
+msgstr "ディープブラック"
+
+msgctxt "#66364"
+msgid "Clear Black"
+msgstr "クリアブラック"
+
+msgctxt "#66365"
+msgid "Gamma"
+msgstr "ガンマ"
+
+msgctxt "#66366"
+msgid "Gamma correction"
+msgstr "ガンマ補正"
+
+msgctxt "#66367"
+msgid "Colour temperature"
+msgstr "色温度"
+
+msgctxt "#66368"
+msgid "Colour profile"
+msgstr "カラープロファイル"
+
+msgctxt "#66369"
+msgid "HDR level"
+msgstr "HDRレベル"
+
+msgctxt "#66370"
+msgid "HDR processing"
+msgstr "HDR処理"
+
+msgctxt "#66371"
+msgid "Type of content"
+msgstr "コンテンツの種類"
+
+msgctxt "#66372"
+msgid "Auto Tone Mapping"
+msgstr "自動トーンマッピング"
+
+msgctxt "#66373"
+msgid "Theater Optimizer"
+msgstr "シアターオプティマイザー"
+
+msgctxt "#66374"
+msgid "Theater Optimizer, level"
+msgstr "シアターオプティマイザーのレベル"
+
+msgctxt "#66375"
+msgid "e-shift (more pixels)"
+msgstr "e-shift (画素数の向上)"
+
+msgctxt "#66376"
+msgid "Graphic Mode"
+msgstr "グラフィックモード"
+
+msgctxt "#66377"
+msgid "Clear Motion Drive"
+msgstr "クリアモーションドライブ"
+
+msgctxt "#66378"
+msgid "Low latency"
+msgstr "低遅延"
+
+msgctxt "#66379"
+msgid "Input level"
+msgstr "入力レベル"
+
+msgctxt "#66380"
+msgid "Mask the edges"
+msgstr "端をマスク"
+
+msgctxt "#66381"
+msgid "Anamorphic mode"
+msgstr "アナモフィックモード"
+
+msgctxt "#66382"
+msgid "Lens lock"
+msgstr "レンズロック"
+
+msgctxt "#66383"
+msgid "Lens test pattern"
+msgstr "レンズ調整パターン"
+
+msgctxt "#66384"
+msgid "Hours of its light"
+msgstr "光源の使用時間"
+
+msgctxt "#66385"
+msgid "Position of the aperture"
+msgstr "絞りの位置"
+
+msgctxt "#66386"
+msgid "On"
+msgstr "オン"
+
+msgctxt "#66387"
+msgid "Low"
+msgstr "低"
+
+msgctxt "#66388"
+msgid "Medium"
+msgstr "中"
+
+msgctxt "#66389"
+msgid "High"
+msgstr "高"
+
+msgctxt "#66390"
+msgid "Normal"
+msgstr "標準"
+
+msgctxt "#66391"
+msgid "Automatic"
+msgstr "自動"
+
+msgctxt "#66392"
+msgid "Balanced"
+msgstr "バランス"
+
+msgctxt "#66393"
+msgid "Standard"
+msgstr "スタンダード"
+
+msgctxt "#66394"
+msgid "Fixed"
+msgstr "固定"
+
+msgctxt "#66395"
+msgid "Frame by frame"
+msgstr "フレームごと"
+
+msgctxt "#66396"
+msgid "Scene by scene"
+msgstr "シーンごと"
+
+msgctxt "#66397"
+msgid "Menus"
+msgstr "メニュー"
+
+msgctxt "#66398"
+msgid "This projector does not have that."
+msgstr "このプロジェクターにはその機能がありません。"
+
+msgctxt "#66399"
+msgid "The lens is locked here. Unlock it first."
+msgstr "レンズはここでロックされています。先にロックを解除してください。"
+
+msgctxt "#66400"
+msgid "The projector is off."
+msgstr "プロジェクターの電源はオフです。"
+
+msgctxt "#66401"
+msgid "The projector is warming up or cooling down. It takes this once it is done."
+msgstr "プロジェクターはウォームアップ中かクールダウン中です。終わってから受け付けます。"
+
+msgctxt "#66402"
+msgid "The projector is still busy with what you asked before."
+msgstr "プロジェクターは前の操作をまだ処理しています。"
+
+msgctxt "#66403"
+msgid "The projector did not take it. It may not be available with this picture mode, or somebody has its menu open."
+msgstr "プロジェクターが受け付けませんでした。この映像モードでは使えないか、誰かがプロジェクターのメニューを開いている可能性があります。"
+
+msgctxt "#66404"
+msgid "The projector did not answer."
+msgstr "プロジェクターが応答しませんでした。"
+
+msgctxt "#66405"
+msgid "Projector controls"
+msgstr "プロジェクターの操作"
+
+msgctxt "#66406"
+msgid "Its light, aperture, gamma, colour, lens memories, the hours of its light and the signal that it says it receives, and which of these settings go with each kind of film. Only what your projector answers to is shown. These change the projector itself, not the picture of Hades."
+msgstr "光源、絞り、ガンマ、色、レンズメモリー、光源の使用時間、受信していると報告する信号、そして映画の種類ごとに適用する設定です。お使いのプロジェクターが応答する項目だけを表示します。ここでの変更はプロジェクター本体に対するもので、Hadesの映像は変わりません。"
+
+msgctxt "#66407"
+msgid "By kind of film"
+msgstr "映画の種類ごと"
+
+msgctxt "#66408"
+msgid "Leave it as it is"
+msgstr "そのままにする"
+
+msgctxt "#66409"
+msgid "Lens memories"
+msgstr "レンズメモリー"
+
+msgctxt "#66410"
+msgid "Turn on the projector"
+msgstr "プロジェクターの電源を入れる"
+
+msgctxt "#66411"
+msgid "Turn off the projector"
+msgstr "プロジェクターの電源を切る"
+
+msgctxt "#66412"
+msgid "Turn it off now? It cools down for a while, and can be turned on again once it has."
+msgstr "今すぐ電源を切りますか？しばらくクールダウンし、終われば再び電源を入れられます。"
+
+msgctxt "#66413"
+msgid "Asking the projector..."
+msgstr "プロジェクターに問い合わせています..."
+
+msgctxt "#66414"
+msgid "Signal it receives"
+msgstr "受信している信号"
+
+msgctxt "#66415"
+msgid "Turn off the projector too? Hades did not turn it on. It stays on if you say nothing."
+msgstr "プロジェクターの電源も切りますか？Hadesが入れたものではありません。何も答えなければ、電源は入ったままになります。"
+
+msgctxt "#66416"
+msgid "{0} h"
+msgstr "{0}時間"
+
+msgctxt "#66417"
+msgid "Its light has {0} hours."
+msgstr "光源の使用時間は{0}時間です。"
+
+msgctxt "#66418"
+msgid "Its light has {0} hours, close to the {1} that you entered."
+msgstr "光源の使用時間は{0}時間で、入力した{1}時間に近づいています。"
+
+msgctxt "#66419"
+msgid "Its light has {0} hours: it has reached the {1} that you entered."
+msgstr "光源の使用時間は{0}時間で、入力した{1}時間に達しました。"
+
+msgctxt "#66420"
+msgid "Turn it on with the PC"
+msgstr "PCと一緒に電源を入れる"
+
+msgctxt "#66421"
+msgid "Turns on the projector when Hades starts, or wakes from sleep. One that is on already is left as it is. The projector must answer to the network in standby: many have a setting for it."
+msgstr "Hadesの起動時やスリープからの復帰時にプロジェクターの電源を入れます。すでに入っている場合はそのままにします。プロジェクターはスタンバイ中にネットワークへ応答する必要があります。多くの機種にはそのための設定があります。"
+
+msgctxt "#66422"
+msgid "Turn it off with the PC"
+msgstr "PCと一緒に電源を切る"
+
+msgctxt "#66423"
+msgid "Turns off the projector when you turn off the PC from Hades, or put it to sleep; not when you restart it. If it was not Hades that turned the projector on, it asks at the TV first, and without an answer the projector stays on. The PC waits some seconds for it, and turns off anyway."
+msgstr "HadesからPCの電源を切るかスリープにするときに、プロジェクターの電源も切ります。再起動では切りません。Hadesが電源を入れたのではない場合は先にテレビ画面で尋ね、応答がなければプロジェクターは入ったままになります。PCは数秒だけ待ってから電源を切ります。"
+
+msgctxt "#66424"
+msgid "Notices of the hours of its light"
+msgstr "光源の使用時間の通知"
+
+msgctxt "#66425"
+msgid "Asks the projector for the hours of its lamp or laser now and then, while no video plays, and says so every 500 hours, and near the limit below if you write one."
+msgstr "映像を再生していないときに、ランプやレーザーの使用時間を時々プロジェクターに問い合わせ、500時間ごとに知らせます。下に上限を入力すると、上限が近づいたときにも知らせます。"
+
+msgctxt "#66426"
+msgid "Limit of hours"
+msgstr "使用時間の上限"
+
+msgctxt "#66427"
+msgid "The hours at which you want to be told that it is time for a new lamp, as the manual of your projector says. Hades does not know them: enter them here. It tells you 100 hours before, and again when it gets there."
+msgstr "プロジェクターの説明書に従って、ランプ交換の時期を知らせてほしい使用時間を指定します。Hadesはその値を知らないので、ここに入力してください。100時間前と、到達したときに知らせます。"
+
+msgctxt "#66428"
+msgid "{0} projector: {1}"
+msgstr "{0} プロジェクター: {1}"
+
+msgctxt "#66429"
+msgid "It does not say"
+msgstr "報告なし"
+
+msgctxt "#66430"
+msgid "{0} (not with this picture mode)"
+msgstr "{0} (この映像モードでは不可)"
+
+msgctxt "#66431"
+msgid "Light"
+msgstr "光源"
+
+msgctxt "#66432"
+msgid "Picture"
+msgstr "映像"
+
+msgctxt "#66433"
+msgid "Lens"
+msgstr "レンズ"
+
+msgctxt "#66434"
+msgid "On and off"
+msgstr "電源"
+
+msgctxt "#66435"
+msgid "Change it with the shape of the film"
+msgstr "映画の画面比に合わせて切り替える"
+
+msgctxt "#66436"
+msgid "Hades sets the lens memory that you chose for each shape in Settings > System > Projector."
+msgstr "Hadesは、設定 > システム > プロジェクターで画面比ごとに選んだレンズメモリーに切り替えます。"
+
+msgctxt "#66437"
+msgid "Move it by hand"
+msgstr "手動で動かす"
+
+msgctxt "#66438"
+msgid "Locked until you turn this on, so that nobody moves the lens by accident. It locks itself again two minutes after the last step."
+msgstr "誤ってレンズを動かさないように、オンにするまでロックされています。最後の操作から2分後に再びロックされます。"
+
+msgctxt "#66439"
+msgid "A film is playing, and the picture will move on the screen. Your lens memories stay as they are until you save them in the projector. Unlock the lens?"
+msgstr "映画を再生中のため、画面上の映像が動きます。レンズメモリーは、プロジェクターで保存しない限り変わりません。レンズのロックを解除しますか？"
+
+msgctxt "#66440"
+msgid "Focus"
+msgstr "フォーカス"
+
+msgctxt "#66441"
+msgid "Nearer or farther"
+msgstr "手前または奥"
+
+msgctxt "#66442"
+msgid "Size of the picture"
+msgstr "画面サイズ"
+
+msgctxt "#66443"
+msgid "Smaller or larger"
+msgstr "小さくまたは大きく"
+
+msgctxt "#66444"
+msgid "Vertical position"
+msgstr "垂直位置"
+
+msgctxt "#66445"
+msgid "Down or up"
+msgstr "下または上"
+
+msgctxt "#66446"
+msgid "Horizontal position"
+msgstr "水平位置"
+
+msgctxt "#66447"
+msgid "Left or right"
+msgstr "左または右"
+
+msgctxt "#66448"
+msgid "Left and right move the lens one step at once. Hold the button and it goes on."
+msgstr "左右のボタンでレンズが1段階ずつ動きます。押し続けると動き続けます。"
+
+msgctxt "#66449"
+msgid "Hades sets it by itself when a film of this kind begins. What says «Leave it as it is» stays as the projector has it."
+msgstr "この種類の映画が始まると、Hadesが自動で設定します。「そのままにする」となっている項目はプロジェクターの状態のままです。"
+
+msgctxt "#66480"
+msgid "Configure how interface sounds are handled, such as menu navigation and important notifications. The sounds that a Blu-ray disc has for its own menu are played with the disc, unless this is \"Never\" or the audio of the disc goes out in passthrough, which nothing can be mixed into."
+msgstr "メニュー操作や重要な通知など、インターフェースの音の扱いを設定します。Blu-rayディスクが独自のメニュー用に持つ音は、この設定が「しない」であるか、ディスクの音声がパススルー (何も混ぜられません) で出力される場合を除き、ディスクと一緒に再生されます。"
+
+msgctxt "#66481"
+msgid "Show on {0}"
+msgstr "{0} に表示"
+
+msgctxt "#66482"
+msgid "Switch display"
+msgstr "ディスプレイの切り替え"
+
+msgctxt "#66483"
+msgid "The picture is on {0} now. Do you see it well? Without an answer it goes back to {1} in {2} seconds."
+msgstr "映像は現在 {0} に表示されています。正しく見えますか？応答がない場合、{2} 秒後に {1} に戻ります。"
+
+msgctxt "#66484"
+msgid "No other display is connected to the graphics card in use."
+msgstr "使用中のグラフィックスカードに、ほかのディスプレイは接続されていません。"
+
+msgctxt "#66485"
+msgid "{0} did not take the picture. It stays on {1}."
+msgstr "{0} は映像を受け付けませんでした。{1} に表示し続けます。"
+
+msgctxt "#66486"
+msgid "Nobody answered on {0}, so the picture is back on {1}."
+msgstr "{0} で応答がなかったため、映像は {1} に戻りました。"
+
+msgctxt "#66487"
+msgid "What is on the screen now stays on this display. A film can switch while it plays, once it has left the menu of its disc."
+msgstr "今画面に出ているものは、このディスプレイのままです。映画は、ディスクのメニューを抜ければ再生中に切り替えられます。"
+
+msgctxt "#66488"
+msgid "A video in 3D stays on its display. Turn 3D off first, then switch."
+msgstr "3Dの映像は今のディスプレイのままです。先に3Dをオフにしてから切り替えてください。"
+
+msgctxt "#66520"
+msgid "Smooth the bands of 8-bit SDR videos"
+msgstr "8ビットSDR映像の帯状の段差をなめらかにする"
+
+msgctxt "#66521"
+msgid "Skies, fog and dark walls of SDR videos often show steps of colour: 8 bits have few values, and compression loses some more. Automatic: Hades finds the flat areas with steps and fills in the values between them, never more than half a step away from what the video carries, so detail and grain stay as they are. It works where the screen receives 10 bits, or 8 bits with dither, and it stops by itself if the graphics cannot keep up. HDR videos and native Dolby Vision are never touched."
+msgstr "SDR映像の空、霧、暗い壁には、色の段差がよく現れます。8ビットは値が少なく、圧縮でさらに一部が失われるためです。自動: Hadesは段差のある平坦な部分を見つけ、映像が持つ値から半段階以上は離れない範囲で中間の値を補います。そのためディテールやグレインはそのままです。画面が10ビット、またはディザ付きの8ビットを受け取る場合に働き、グラフィックスの処理が追いつかなければ自動で停止します。HDR映像とネイティブDolby Visionには一切手を加えません。"
+
+msgctxt "#66522"
+msgid "Cleaner colour edges"
+msgstr "色の輪郭をきれいにする"
+
+msgctxt "#66523"
+msgid "Most videos store their colour at half the size of the picture, and enlarging it can leave a faint line of another colour along the edge of saturated objects and text. On: that line is taken out, and nothing else changes; fabrics, textures and thin coloured lines stay as sharp. Dolby Vision is not touched: its specification says how its colour is enlarged. Turn it off only to compare."
+msgstr "ほとんどの映像は色を画面の半分の解像度で保存していて、拡大すると、彩度の高い物や文字の縁に別の色の細い線が残ることがあります。オン: その線を取り除き、ほかは何も変えません。布地、質感、細い色の線はくっきりしたままです。Dolby Visionには手を加えません。色の拡大方法はその仕様で決められています。比較するとき以外はオフにしないでください。"
+
+msgctxt "#66524"
+msgid "Sharpness"
+msgstr "シャープネス"
+
+msgctxt "#66525"
+msgid "Strengthens the fine detail once the picture has the size of the screen. 0 is the picture as the video has it; with a video of the same size as the screen, any other value moves away from the original. It puts no halos around edges, and it does nothing in native Dolby Vision. It stops by itself if the graphics cannot keep up."
+msgstr "画面サイズに拡大した後の映像の細部を強調します。0は映像そのままです。画面と同じサイズの映像では、ほかの値はオリジナルから離れることになります。輪郭にハロー (縁取り) は出ません。ネイティブDolby Visionでは効果がありません。グラフィックスの処理が追いつかなければ自動で停止します。"
+
+msgctxt "#66526"
+msgid "With a picture stretched to fill the screen, the middle keeps a more natural shape and the sides stretch more. Not for native Dolby Vision, nor for videos whose tones Hades maps to the display."
+msgstr "画面いっぱいに引き伸ばした映像で、中央はより自然な形を保ち、左右をより大きく引き伸ばします。ネイティブDolby Visionや、Hadesがディスプレイに合わせてトーンをマッピングする映像には適用されません。"
+
+msgctxt "#66527"
+msgid "SDR"
+msgstr "SDR"
+
+msgctxt "#66528"
+msgid "Bands"
+msgstr "帯状の段差"
+
+msgctxt "#66529"
+msgid "Colour edges"
+msgstr "色の輪郭"
+
+msgctxt "#66530"
+msgid "Stretch"
+msgstr "引き伸ばし"
+
+msgctxt "#66531"
+msgid "Smoothed"
+msgstr "なめらか処理済み"
+
+msgctxt "#66532"
+msgid "As they are: 8 bits, no dither"
+msgstr "そのまま: 8ビット、ディザなし"
+
+msgctxt "#66533"
+msgid "Off: slow graphics"
+msgstr "オフ: グラフィックスが低速"
+
+msgctxt "#66534"
+msgid "Not on this GPU"
+msgstr "このGPUは非対応"
+
+msgctxt "#66535"
+msgid "As they are: interlaced"
+msgstr "そのまま: インターレース"
+
+msgctxt "#66536"
+msgid "Cleaned"
+msgstr "処理済み"
+
+msgctxt "#66537"
+msgid "More at the sides"
+msgstr "左右を多く"
+
+msgctxt "#66538"
+msgid "Not in native Dolby Vision"
+msgstr "ネイティブDolby Visionは対象外"
+
+msgctxt "#66539"
+msgid "Steps of colour in skies and dark walls. An 8-bit video has too few values for them; Hades fills in the ones between, never more than half a step away from the video."
+msgstr "空や暗い壁の色の段差です。8ビット映像は値が足りないため、Hadesは映像から半段階以上は離れない範囲で中間の値を補います。"
+
+msgctxt "#66540"
+msgid "Most videos carry their colour at half the size. Enlarging it can leave a faint line along strong edges; here it is taken out, and the detail stays."
+msgstr "ほとんどの映像は色を半分の解像度で持っています。拡大するとはっきりした輪郭に沿って細い線が残ることがあり、ここではそれを取り除き、ディテールは保ちます。"
+
+msgctxt "#66541"
+msgid "How much the fine detail is strengthened after the picture is enlarged. 0 is the picture as the video has it."
+msgstr "映像を拡大した後に細部を強調する度合いです。0は映像そのままです。"
+
+msgctxt "#66560"
+msgid "Room correction"
+msgstr "ルーム補正"
+
+msgctxt "#66561"
+msgid "Makes up for what your room does to the sound, with a file made with a microphone."
+msgstr "マイクで作成したファイルを使って、部屋が音に与える影響を補正します。"
+
+msgctxt "#66562"
+msgid "Load a correction from a file"
+msgstr "ファイルから補正を読み込む"
+
+msgctxt "#66563"
+msgid "A WAV file from REW, or a text file for Convolver"
+msgstr "REWのWAVファイル、またはConvolver用のテキストファイル"
+
+msgctxt "#66564"
+msgid "Turn on room correction"
+msgstr "ルーム補正をオンにする"
+
+msgctxt "#66565"
+msgid "Turn off room correction"
+msgstr "ルーム補正をオフにする"
+
+msgctxt "#66566"
+msgid "View the current correction"
+msgstr "現在の補正を表示"
+
+msgctxt "#66567"
+msgid "Remove the correction"
+msgstr "補正を削除"
+
+msgctxt "#66568"
+msgid "What do I need to make one?"
+msgstr "作成には何が必要ですか？"
+
+msgctxt "#66569"
+msgid "A measurement microphone and REW, a free program for your computer. REW measures your room, makes the filters and exports them as a WAV file. Copy it to a USB drive and load it here. To go back, turn the correction off or remove it, and the sound is as before."
+msgstr "測定用マイクと、パソコン用の無料プログラムREWです。REWは部屋を測定し、フィルターを作成してWAVファイルに書き出します。そのファイルをUSBドライブにコピーして、ここで読み込んでください。元に戻すには、補正をオフにするか削除すれば、音は以前のとおりになります。"
+
+msgctxt "#66570"
+msgid "Use this correction"
+msgstr "この補正を使う"
+
+msgctxt "#66571"
+msgid "Everything plays {0} dB lower, so that nothing gets louder than before."
+msgstr "以前より大きな音にならないように、全体を{0} dB下げて再生します。"
+
+msgctxt "#66572"
+msgid "Filter of {0} points at {1} kHz"
+msgstr "{0}ポイントのフィルター、{1} kHz"
+
+msgctxt "#66573"
+msgid "Plays as it is"
+msgstr "そのまま再生"
+
+msgctxt "#66574"
+msgid "Adds {0} ms of delay"
+msgstr "{0} msの遅延を追加"
+
+msgctxt "#66575"
+msgid "Made for {0}"
+msgstr "{0}用に作成"
+
+msgctxt "#66576"
+msgid "This file cannot be read. Choose one on a local drive, up to 64 MB."
+msgstr "このファイルは読み込めません。ローカルドライブにある64 MBまでのファイルを選択してください。"
+
+msgctxt "#66577"
+msgid "The filters are longer than {0} seconds. Export shorter ones."
+msgstr "フィルターが{0}秒より長すぎます。もっと短く書き出してください。"
+
+msgctxt "#66578"
+msgid "This kind of WAV file cannot be used. Export it from REW as 32-bit float."
+msgstr "この種類のWAVファイルは使えません。REWから32ビット浮動小数点で書き出してください。"
+
+msgctxt "#66579"
+msgid "The file is incomplete or damaged. Export it again."
+msgstr "ファイルが不完全か破損しています。もう一度書き出してください。"
+
+msgctxt "#66580"
+msgid "This file is silent: there is no filter in it."
+msgstr "このファイルは無音で、フィルターが入っていません。"
+
+msgctxt "#66581"
+msgid "It is not clear which speaker each channel is for. Use a WAV file with 1, 2, 6 or 8 channels."
+msgstr "各チャンネルがどのスピーカー用か分かりません。1、2、6、8チャンネルのWAVファイルを使ってください。"
+
+msgctxt "#66582"
+msgid "Check line {0} of the file."
+msgstr "ファイルの{0}行目を確認してください。"
+
+msgctxt "#66583"
+msgid "The file {0}, named on line {1}, is missing or cannot be used. Keep it in the same folder."
+msgstr "{1}行目に指定されたファイル {0} がないか、使えません。同じフォルダーに置いてください。"
+
+msgctxt "#66584"
+msgid "This file has no filter for the speakers of this output."
+msgstr "このファイルには、この出力のスピーカー用のフィルターがありません。"
+
+msgctxt "#66585"
+msgid "At {0} kHz it needs more than this PC can give, so the sound plays without it. Try a shorter filter."
+msgstr "{0} kHzではこのPCの性能を超える処理が必要なため、補正なしで再生します。短いフィルターをお試しください。"
+
+msgctxt "#66586"
+msgid "It is now off, because this PC could not keep up with it. Try a shorter filter."
+msgstr "このPCの処理が追いつかないため、オフになりました。短いフィルターをお試しください。"
+
+msgctxt "#66587"
+msgid "The sound stays in step with the picture"
+msgstr "音声と映像の同期は保たれます"
+
+msgctxt "#66588"
+msgid "Other sample rates are converted from these"
+msgstr "ほかのサンプリングレートはここから変換します"
+
+msgctxt "#66589"
+msgid "With the sound of: {0}"
+msgstr "次の音声を含む: {0}"
+
+msgctxt "#66590"
+msgid "Dolby Vision at 1080p"
+msgstr "1080pのDolby Vision"
+
+msgctxt "#66591"
+msgid "For a display or a connection that has Dolby Vision but no 4K mode at the rate of the video: the video goes out as Dolby Vision at 1920x1080. Where there is a 4K mode, it is used, as always. When you turn this on, a test pattern plays for a few seconds and you are asked whether you see it well. If the screen stays dark, do nothing: everything goes back by itself and this stays off. Your Yes is kept for this display only. It has not been tried on a real display yet."
+msgstr "Dolby Visionに対応しているものの、映像のフレームレートで出せる4Kモードがないディスプレイや接続向けです。映像を1920x1080のDolby Visionで出力します。4Kモードがある場合は、いつもどおりそれを使います。オンにすると数秒間テストパターンを再生し、正しく見えるか尋ねます。画面が暗いままなら何もしないでください。すべて自動で元に戻り、この設定はオフのままになります。「はい」の回答はこのディスプレイについてのみ保持されます。まだ実際のディスプレイでは試されていません。"
+
+msgctxt "#66592"
+msgid "A Dolby Vision test pattern will play at 1080p for a few seconds.[CR][CR]If you see it with its colours right, choose Yes when asked. If the screen stays dark or the colours look wrong, do nothing: everything goes back by itself."
+msgstr "1080pでDolby Visionのテストパターンを数秒間再生します。[CR][CR]正しい色で見えたら、尋ねられたときに「はい」を選んでください。画面が暗いままか色がおかしい場合は、何もしないでください。すべて自動で元に戻ります。"
+
+msgctxt "#66593"
+msgid "Setting up Dolby Vision at 1080p. The screen may go dark for a moment: the picture comes back by itself."
+msgstr "1080pのDolby Visionを設定しています。画面が一瞬暗くなることがありますが、映像は自動で戻ります。"
+
+msgctxt "#66594"
+msgid "Do you see the test pattern, with its colours right?[CR]Yes keeps Dolby Vision at 1080p on for this display. Without an answer, everything goes back in 15 seconds."
+msgstr "テストパターンが正しい色で見えますか？[CR]「はい」を選ぶと、このディスプレイで1080pのDolby Visionがオンのままになります。応答がない場合、15秒後にすべて元に戻ります。"
+
+msgctxt "#66595"
+msgid "Dolby Vision at 1080p is on for this display"
+msgstr "このディスプレイで1080pのDolby Visionがオンになりました"
+
+msgctxt "#66596"
+msgid "It stays off, and everything is as before"
+msgstr "オフのままです。すべて以前のとおりです"
+
+msgctxt "#66597"
+msgid "This TV input is not offering standard Dolby Vision now, which is the kind that goes out at 1080p. On many TVs it comes back when the input leaves its game mode. Then turn this on again."
+msgstr "このテレビ入力は現在、1080pで出力する標準のDolby Visionを提供していません。多くのテレビでは、入力のゲームモードを解除すると戻ります。その後、もう一度オンにしてください。"
+
+msgctxt "#66598"
+msgid "There is no 1080p mode to use now. If the whitelist (Settings > System > Display) has modes chosen, add the 1080p ones to it and turn this on again."
+msgstr "現在使える1080pのモードがありません。ホワイトリスト (設定 > システム > ディスプレイ) でモードを選んでいる場合は、1080pのモードを追加してから、もう一度オンにしてください。"
+
+msgctxt "#66599"
+msgid "Dolby Vision at 1080p did not go out this time (the player information says: {0}). Everything is as before, and the log says more."
+msgstr "今回は1080pのDolby Visionを出力できませんでした (プレーヤー情報の表示: {0})。すべて以前のとおりで、詳細はログにあります。"
+
+msgctxt "#66600"
+msgid "HDR10+ over DisplayPort"
+msgstr "DisplayPort経由のHDR10+"
+
+msgctxt "#66601"
+msgid "For a TV that takes HDR10+ and is connected through an adapter, a USB-C hub or the HDMI port of a mini PC: HDR10+ videos go out with their metadata for each scene. Without this they go out as HDR10, as always. When you turn this on, a test pattern plays for a few seconds and you are asked whether you see it well. If the screen stays dark, do nothing: everything goes back by itself and this stays off. Your Yes is kept for this display only. It has not been tried on a real display yet."
+msgstr "HDR10+に対応し、アダプター、USB-Cハブ、ミニPCのHDMI端子を介して接続されているテレビ向けです。HDR10+映像をシーンごとのメタデータ付きで出力します。オンにしない場合は、いつもどおりHDR10で出力します。オンにすると数秒間テストパターンを再生し、正しく見えるか尋ねます。画面が暗いままなら何もしないでください。すべて自動で元に戻り、この設定はオフのままになります。「はい」の回答はこのディスプレイについてのみ保持されます。まだ実際のディスプレイでは試されていません。"
+
+msgctxt "#66602"
+msgid "An HDR10+ test pattern will play for a few seconds.[CR][CR]If you see it with its colours right, choose Yes when asked. If the screen stays dark or the colours look wrong, do nothing: everything goes back by itself."
+msgstr "HDR10+のテストパターンを数秒間再生します。[CR][CR]正しい色で見えたら、尋ねられたときに「はい」を選んでください。画面が暗いままか色がおかしい場合は、何もしないでください。すべて自動で元に戻ります。"
+
+msgctxt "#66603"
+msgid "Setting up HDR10+. The screen may go dark for a moment: the picture comes back by itself."
+msgstr "HDR10+を設定しています。画面が一瞬暗くなることがありますが、映像は自動で戻ります。"
+
+msgctxt "#66604"
+msgid "Do you see the test pattern, with its colours right? If your TV shows the kind of signal, it should say HDR10+.[CR]Yes keeps HDR10+ on for this display. Without an answer, everything goes back in 15 seconds."
+msgstr "テストパターンが正しい色で見えますか？テレビが信号の種類を表示する場合は、HDR10+と出るはずです。[CR]「はい」を選ぶと、このディスプレイでHDR10+がオンのままになります。応答がない場合、15秒後にすべて元に戻ります。"
+
+msgctxt "#66605"
+msgid "HDR10+ is on for this display"
+msgstr "このディスプレイでHDR10+がオンになりました"
+
+msgctxt "#66606"
+msgid "The test pattern went out as HDR10, without HDR10+, so there was nothing to judge. This stays off and your HDR videos look as before. Reason, for a report: {:s}"
+msgstr "テストパターンはHDR10+なしのHDR10で出力されたため、判定するものがありませんでした。この設定はオフのままで、HDR映像の見え方は以前のとおりです。報告用の理由: {:s}"
+
+msgctxt "#66607"
+msgid "This connection sends HDR10+ by itself, or the display does not say now that it takes it. Your HDR videos go on as they are."
+msgstr "この接続はHDR10+を自動で送るか、ディスプレイが現在対応していると申告していません。HDR映像はこれまでどおりです。"
+
+msgctxt "#66608"
+msgid "Try Dolby Vision on this display"
+msgstr "このディスプレイでDolby Visionを試す"
+
+msgctxt "#66609"
+msgid "Your display says that it has Dolby Vision, in a form that LibreELEC Hades does not know yet. This sends it the standard form, which it may well show. When you turn this on, a test pattern plays for a few seconds and you are asked whether you see it well. If the screen stays dark, do nothing: everything goes back by itself and this stays off. Your Yes is kept for this display only, and Dolby Vision videos then go out as Dolby Vision, up to 4K at 30 Hz. It has not been tried on a real display yet."
+msgstr "お使いのディスプレイはDolby Visionに対応すると申告していますが、LibreELEC Hadesがまだ知らない形式です。この設定では標準の形式を送ります。表示できる可能性は十分あります。オンにすると数秒間テストパターンを再生し、正しく見えるか尋ねます。画面が暗いままなら何もしないでください。すべて自動で元に戻り、この設定はオフのままになります。「はい」の回答はこのディスプレイについてのみ保持され、以後Dolby Vision映像は4K 30 HzまでDolby Visionで出力されます。まだ実際のディスプレイでは試されていません。"
+
+msgctxt "#66610"
+msgid "A Dolby Vision test pattern will play on this display for a few seconds.[CR][CR]If you see it with its colours right, choose Yes when asked. If the screen stays dark or the colours look wrong, do nothing: everything goes back by itself."
+msgstr "このディスプレイでDolby Visionのテストパターンを数秒間再生します。[CR][CR]正しい色で見えたら、尋ねられたときに「はい」を選んでください。画面が暗いままか色がおかしい場合は、何もしないでください。すべて自動で元に戻ります。"
+
+msgctxt "#66611"
+msgid "Setting up Dolby Vision. The screen may go dark for a moment: the picture comes back by itself."
+msgstr "Dolby Visionを設定しています。画面が一瞬暗くなることがありますが、映像は自動で戻ります。"
+
+msgctxt "#66612"
+msgid "Do you see the test pattern, with its colours right? If your TV shows the kind of signal, it should say Dolby Vision.[CR]Yes keeps Dolby Vision on for this display. Without an answer, everything goes back in 15 seconds."
+msgstr "テストパターンが正しい色で見えますか？テレビが信号の種類を表示する場合は、Dolby Visionと出るはずです。[CR]「はい」を選ぶと、このディスプレイでDolby Visionがオンのままになります。応答がない場合、15秒後にすべて元に戻ります。"
+
+msgctxt "#66613"
+msgid "Dolby Vision is on for this display"
+msgstr "このディスプレイでDolby Visionがオンになりました"
+
+msgctxt "#66614"
+msgid "Dolby Vision did not go out this time (the player information says: {0}). Everything is as before, and the log says more."
+msgstr "今回はDolby Visionを出力できませんでした (プレーヤー情報の表示: {0})。すべて以前のとおりで、詳細はログにあります。"
+
+msgctxt "#66615"
+msgid "There is nothing to try now: this display already gets the Dolby Vision that it says it takes, or native Dolby Vision output is off. Your videos go on as they are."
+msgstr "今は試すものがありません。このディスプレイはすでに、対応すると申告するDolby Visionを受け取っているか、ネイティブDolby Vision出力がオフです。映像はこれまでどおりです。"
+
+msgctxt "#66616"
+msgid "It works. Do you want to save a short report, so that a later version of LibreELEC Hades can know displays like yours by itself?[CR][CR]It says the maker and the model of the display, what the display declares of Dolby Vision, your graphics driver and that you saw the pattern. It has no serial number and nothing about you. Nothing is sent: it is a file that you see next, and you decide whether to share it."
+msgstr "動作しました。今後のLibreELEC Hadesがお使いのようなディスプレイを自動で認識できるように、短いレポートを保存しますか？[CR][CR]レポートには、ディスプレイのメーカーと型番、ディスプレイが申告するDolby Visionの内容、グラフィックスドライバー、そしてパターンが見えたことが記載されます。シリアル番号やあなたに関する情報は含まれません。何も送信されません。次に表示されるファイルなので、共有するかどうかはご自身で決められます。"
+
 msgctxt "#66630"
 msgid "It is still in use and was not removed"
 msgstr "まだ使用中のため、取り外されませんでした"
+
+msgctxt "#66631"
+msgid "There is room for {0:d} folders on Home and in Hades search. Remove one to add another."
+msgstr "ホームとHadesの検索に置けるフォルダーは{0:d}個までです。追加するには1つ削除してください。"
+
+msgctxt "#66634"
+msgid "HDR10, not HDR10+"
+msgstr "HDR10+ではなくHDR10"
+
+msgctxt "#66635"
+msgid "This display has no HDR10+, so it gets the HDR10 picture that the film also carries."
+msgstr "このディスプレイはHDR10+に対応していないため、映画が併せ持つHDR10映像を送ります。"
+
+msgctxt "#66636"
+msgid "This output of the PC does not send HDR10+, so the display gets the HDR10 picture that the film also carries."
+msgstr "PCのこの出力はHDR10+を送らないため、映画が併せ持つHDR10映像がディスプレイに送られます。"
+
+msgctxt "#66637"
+msgid "HDR10+ is off on DisplayPort outputs, the one behind the HDMI port of many mini PCs included: the display gets HDR10."
+msgstr "DisplayPort出力 (多くのミニPCのHDMI端子の内部にあるものを含む) ではHDR10+がオフのため、ディスプレイにはHDR10が送られます。"
+
+msgctxt "#66638"
+msgid "NVIDIA graphics do not send HDR10+ with a 3D picture, so the display gets the HDR10 picture that the film also carries."
+msgstr "NVIDIAグラフィックスは3D映像ではHDR10+を送らないため、映画が併せ持つHDR10映像がディスプレイに送られます。"
+
+msgctxt "#66639"
+msgid "This film has a later version of HDR10+ than this display, which gets the HDR10 picture that the film also carries."
+msgstr "この映画のHDR10+はディスプレイより新しいバージョンのため、映画が併せ持つHDR10映像を送ります。"
+
+msgctxt "#66640"
+msgid "This display takes Dolby Vision, which can carry the brightness data of each scene: \"Play HDR10+ videos as Dolby Vision\"."
+msgstr "このディスプレイは、シーンごとの輝度データを運べるDolby Visionに対応しています:「HDR10+映像をDolby Visionで再生」。"
+
+msgctxt "#66641"
+msgid "You can try it: \"HDR10+ over DisplayPort\" in Settings > System > Display (Expert level)."
+msgstr "次を試せます: 設定 > システム > ディスプレイ (エキスパートレベル) の「DisplayPort経由のHDR10+」。"
+
+msgctxt "#66650"
+msgid "Equalizer for {0}"
+msgstr "{0} のイコライザー"
+
+msgctxt "#66651"
+msgid "General equalizer"
+msgstr "共通イコライザー"
+
+msgctxt "#66652"
+msgid "Use a separate equalizer for {0}"
+msgstr "{0} に個別のイコライザーを使う"
+
+msgctxt "#66653"
+msgid "Go back to the general equalizer"
+msgstr "共通イコライザーに戻す"
+
+msgctxt "#66654"
+msgid "{0} will use the general equalizer again. Its separate one will be deleted."
+msgstr "{0} は再び共通イコライザーを使います。個別のイコライザーは削除されます。"
+
+msgctxt "#66655"
+msgid "Use these filters"
+msgstr "このフィルターを使う"
+
+msgctxt "#66656"
+msgid "Import filters for {0}"
+msgstr "{0} のフィルターを読み込む"
+
+msgctxt "#66657"
+msgid "Filters: {0}   Preamp: {1} dB"
+msgstr "フィルター: {0}   プリアンプ: {1} dB"
+
+msgctxt "#66658"
+msgid "The subwoofer channel plays 10 dB louder (the usual way)"
+msgstr "サブウーファーチャンネルは10 dB大きく再生 (一般的な方法)"
+
+msgctxt "#66659"
+msgid "This output has no subwoofer, so every speaker keeps its bass."
+msgstr "この出力にはサブウーファーがないため、すべてのスピーカーが低音を受け持ちます。"
+
+msgctxt "#66660"
+msgid "Show picture-in-picture commentary"
+msgstr "ピクチャー・イン・ピクチャーの解説映像を表示"
+
+msgctxt "#66661"
+msgid "Some Blu-ray discs have a commentary with video: a small window over the film, with its own sound. You turn it on in the menu of the disc, or with the commentary button of the video controls. When off, the film plays without it. The change applies to the next disc that you play."
+msgstr "一部のBlu-rayディスクには映像付きの解説があります。映画の上に小さな画面が表示され、独自の音声が流れます。ディスクのメニュー、または映像操作の解説ボタンでオンにします。この設定がオフの場合、映画は解説なしで再生されます。変更は次に再生するディスクから有効になります。"
+
+msgctxt "#66662"
+msgid "Decode the film's sound to hear the commentary"
+msgstr "解説を聞くために映画の音声をデコードする"
+
+msgctxt "#66663"
+msgid "For receivers and sound bars that get the film's sound untouched (passthrough). When on, that sound is decoded here while a commentary is on, so that you hear both, and it goes untouched again when the commentary ends. When off, it always goes untouched, and only the window of the commentary is shown."
+msgstr "映画の音声を加工せず (パススルーで) 受け取るアンプやサウンドバー向けです。オンの場合、解説中はここで音声をデコードするので両方が聞こえ、解説が終わると再びそのまま出力します。オフの場合は常にそのまま出力し、解説の画面だけが表示されます。"
+
+msgctxt "#66664"
+msgid "Commentary"
+msgstr "解説"
+
+msgctxt "#66665"
+msgid "To hear it: Settings > Player > Discs"
+msgstr "聞くには: 設定 > プレーヤー > ディスク"
+
+msgctxt "#66666"
+msgid "Commentary: no sound"
+msgstr "解説: 音声なし"
+
+msgctxt "#66667"
+msgid "Picture-in-picture commentary"
+msgstr "ピクチャー・イン・ピクチャー解説"
+
+msgctxt "#66668"
+msgid "{0:d} of {1:d}"
+msgstr "{0:d} / {1:d}"
+
+msgctxt "#66669"
+msgid "Window and sound"
+msgstr "画面と音声"
+
+msgctxt "#66670"
+msgid "Window"
+msgstr "画面"
+
+msgctxt "#66671"
+msgid "Sound"
+msgstr "音声"
+
+msgctxt "#66672"
+msgid "Window, no sound (passthrough)"
+msgstr "画面のみ、音声なし (パススルー)"
+
+msgctxt "#66673"
+msgid "Sound only (to keep the film smooth)"
+msgstr "音声のみ (映画をなめらかに保つため)"
+
+msgctxt "#66674"
+msgid "There is none at this point of the disc"
+msgstr "ディスクのこの位置には解説がありません"
+
+msgctxt "#66675"
+msgid "Not allowed at this point of the disc"
+msgstr "ディスクのこの位置では使えません"
+
+msgctxt "#66676"
+msgid "Turn it on: Settings > Player > Discs"
+msgstr "オンにするには: 設定 > プレーヤー > ディスク"
+
+msgctxt "#66677"
+msgid "It could not be read from the disc"
+msgstr "ディスクから読み取れませんでした"
+
+msgctxt "#66700"
+msgid "Equalizer, room and speakers"
+msgstr "イコライザー、ルーム、スピーカー"
+
+msgctxt "#66701"
+msgid "Tune the sound to your speakers and your room: filters, room correction, and the size, level and distance of each speaker. It works on the sound that this PC decodes. Passthrough audio reaches your receiver unchanged."
+msgstr "お使いのスピーカーと部屋に合わせて音を調整します: フィルター、ルーム補正、各スピーカーのサイズ、音量、距離。このPCがデコードする音声に適用されます。パススルー音声は変更されずにアンプに届きます。"
+
+msgctxt "#66702"
+msgid "Filters for each speaker, from a text file"
+msgstr "テキストファイルから読み込む、スピーカーごとのフィルター"
+
+msgctxt "#66703"
+msgid "Speakers"
+msgstr "スピーカー"
+
+msgctxt "#66704"
+msgid "Size, level and distance of each one, for when no receiver takes care of it"
+msgstr "各スピーカーのサイズ、音量、距離。アンプが調整しない場合に使います"
+
+msgctxt "#66705"
+msgid "When does this work?"
+msgstr "どんなときに有効ですか？"
+
+msgctxt "#66706"
+msgid "It works on the sound that this PC decodes: music, TV, and films too when passthrough is off. Dolby and DTS sound in passthrough goes to your receiver as it is. To use this with every film, turn off \"{0}\" in these settings. Dolby Atmos and DTS:X then play as surround sound, without their height effects."
+msgstr "このPCがデコードする音声に適用されます: 音楽、テレビ、そしてパススルーがオフの場合は映画にも適用されます。パススルーのDolbyとDTSの音声はそのままアンプに届きます。すべての映画で使うには、この設定内の「{0}」をオフにしてください。その場合、Dolby AtmosとDTS:Xは高さの効果なしのサラウンドで再生されます。"
+
+msgctxt "#66707"
+msgid "What plays now is in passthrough, so none of this changes it."
+msgstr "現在再生中の音声はパススルーなので、これらを変えても影響しません。"
+
+msgctxt "#66708"
+msgid "Use these speaker settings"
+msgstr "このスピーカー設定を使う"
+
+msgctxt "#66709"
+msgid "The saved speaker settings cannot be read. Set them again."
+msgstr "保存されたスピーカー設定を読み込めません。もう一度設定してください。"
+
+msgctxt "#66710"
+msgid "Large: it plays all of its bass"
+msgstr "大: 低音をすべて再生する"
+
+msgctxt "#66711"
+msgid "Small: the subwoofer plays below {0} Hz"
+msgstr "小: {0} Hz以下はサブウーファーが再生"
+
+msgctxt "#66712"
+msgid "Front speakers"
+msgstr "フロントスピーカー"
+
+msgctxt "#66713"
+msgid "Centre speaker"
+msgstr "センタースピーカー"
+
+msgctxt "#66714"
+msgid "Side speakers"
+msgstr "サイドスピーカー"
+
+msgctxt "#66715"
+msgid "Rear speakers"
+msgstr "リアスピーカー"
+
+msgctxt "#66716"
+msgid "Level"
+msgstr "音量"
+
+msgctxt "#66717"
+msgid "Distance to your seat"
+msgstr "座る位置までの距離"
+
+msgctxt "#66718"
+msgid "Test sound"
+msgstr "テスト音"
+
+msgctxt "#66719"
+msgid "Test every speaker, one after another"
+msgstr "すべてのスピーカーを順にテスト"
+
+msgctxt "#66720"
+msgid "Stop what is playing to hear the test sound."
+msgstr "テスト音を聞くには、再生中のものを停止してください。"
+
+msgctxt "#66721"
+msgid "Set all speakers back to normal"
+msgstr "すべてのスピーカーを標準に戻す"
+
+msgctxt "#66722"
+msgid "Front left"
+msgstr "フロント左"
+
+msgctxt "#66723"
+msgid "Front right"
+msgstr "フロント右"
+
+msgctxt "#66724"
+msgid "Centre"
+msgstr "センター"
+
+msgctxt "#66725"
+msgid "Subwoofer"
+msgstr "サブウーファー"
+
+msgctxt "#66726"
+msgid "Side left"
+msgstr "サイド左"
+
+msgctxt "#66727"
+msgid "Side right"
+msgstr "サイド右"
+
+msgctxt "#66728"
+msgid "Rear left"
+msgstr "リア左"
+
+msgctxt "#66729"
+msgid "Rear right"
+msgstr "リア右"
+
+msgctxt "#66730"
+msgid "The picture is SDR but goes out inside HDR: what is set for the SDR of your display is not used"
+msgstr "映像はSDRですがHDRに入れて出力するため、ディスプレイのSDR用の設定は使われません"
+
+msgctxt "#66731"
+msgid "Your display, by hand"
+msgstr "お使いのディスプレイ (手動)"
+
+msgctxt "#66732"
+msgid "Fine adjustment for SDR"
+msgstr "SDRの微調整"
+
+msgctxt "#66733"
+msgid "Black, white, gamma, red, green, blue, temperature and tint, in finer steps than those of a TV, for the SDR that goes out: SDR films, and HDR ones on a display without HDR. It is kept for each display and is the same for every film. With all of it at 0 the picture is as Hades makes it."
+msgstr "出力するSDR (SDRの映画、およびHDR非対応ディスプレイでのHDRの映画) の黒、白、ガンマ、赤、緑、青、色温度、色合いを、テレビより細かい刻みで調整します。ディスプレイごとに保存され、すべての映画に共通です。すべて0なら映像はHadesが作るままです。"
+
+msgctxt "#66734"
+msgid "Fine adjustment for HDR"
+msgstr "HDRの微調整"
+
+msgctxt "#66735"
+msgid "The same for the HDR that Hades maps to your display: a display has another mode for it, and what is right for one is not for the other. It is kept for each display. It does not act on Dolby Vision that goes out natively, nor on HDR that the TV adapts by itself: there the TV makes the picture."
+msgstr "HadesがディスプレイにマッピングするHDRに対する同様の調整です。ディスプレイはHDR用に別のモードを持つため、一方に適した値がもう一方にも適するとは限りません。ディスプレイごとに保存されます。ネイティブで出力するDolby Visionや、テレビが自分で調整するHDRには作用しません。それらの映像はテレビが作ります。"
+
+msgctxt "#66736"
+msgid "Table of greys for SDR"
+msgstr "SDR用のグレーテーブル"
+
+msgctxt "#66737"
+msgid "A file with a curve for red, another for green and another for blue, as a calibration program makes it with a meter: .cal, a one-dimensional .cube or a .clf. It goes after the 3D LUT, and both can be used at once. It is kept for each display."
+msgstr "赤、緑、青それぞれのカーブを持つファイルで、測定器を使ってキャリブレーションプログラムが作成します: .cal、1次元の.cube、または.clfです。3D LUTの後に適用され、両方を同時に使えます。ディスプレイごとに保存されます。"
+
+msgctxt "#66738"
+msgid "Table of greys for HDR"
+msgstr "HDR用のグレーテーブル"
+
+msgctxt "#66739"
+msgid "The colours of your display, measured"
+msgstr "測定したディスプレイの色"
+
+msgctxt "#66740"
+msgid "For a display that was measured: the x and the y of its red, green, blue and white. Where Hades maps a film, no colour then goes past what your display can show. Left empty, Hades uses the colours that its settings or the display itself give. It is kept for each display."
+msgstr "測定済みのディスプレイ向けです: 赤、緑、青、白のxとyの値です。Hadesが映画をマッピングする際、どの色もディスプレイが表示できる範囲を超えなくなります。空欄の場合、Hadesは設定やディスプレイ自身が示す色を使います。ディスプレイごとに保存されます。"
+
+msgctxt "#66741"
+msgid "The film, to your taste"
+msgstr "映画を好みに調整"
+
+msgctxt "#66742"
+msgid "Where the highlights start to be compressed"
+msgstr "ハイライトの圧縮を始める位置"
+
+msgctxt "#66743"
+msgid "A film brighter than your display has to be compressed. Lower: earlier, with more detail left in the highlights and a dimmer picture. Higher: later, with the picture as bright as it was mastered up to further up, and less detail in the highlights. A scene that fits in your display is not touched."
+msgstr "ディスプレイより明るい映画は圧縮が必要です。低くすると: 早めに圧縮し、ハイライトのディテールが多く残る代わりに映像は暗めになります。高くすると: 遅めに圧縮し、より高い輝度まで制作時の明るさのままになりますが、ハイライトのディテールは減ります。ディスプレイに収まるシーンは変更されません。"
+
+msgctxt "#66744"
+msgid "Highlights"
+msgstr "ハイライト"
+
+msgctxt "#66745"
+msgid "The light just under the maximum. Lower: the highlights are further apart from each other, with more detail. Higher: they are brighter. The maximum does not move."
+msgstr "最大輝度のすぐ下の明るさです。低くすると: ハイライト同士の差が広がり、ディテールが増えます。高くすると: より明るくなります。最大輝度は変わりません。"
+
+msgctxt "#66746"
+msgid "Midtones"
+msgstr "中間調"
+
+msgctxt "#66747"
+msgid "The light of faces and rooms, darker or brighter. Black and the maximum do not move."
+msgstr "顔や室内の明るさを暗くまたは明るくします。黒と最大輝度は変わりません。"
+
+msgctxt "#66748"
+msgid "Shadows"
+msgstr "シャドウ"
+
+msgctxt "#66749"
+msgid "What is almost black, more hidden or easier to see. Black itself stays black."
+msgstr "ほぼ黒の部分を、より隠すか見やすくします。黒そのものは黒のままです。"
+
+msgctxt "#66750"
+msgid "Colour of the highlights"
+msgstr "ハイライトの色"
+
+msgctxt "#66751"
+msgid "Lower: the brightest lights go to white, as film does. Higher: they keep more of their own colour. It acts only in the scenes that do not fit in your display."
+msgstr "低くすると: 最も明るい光はフィルムのように白へ向かいます。高くすると: 本来の色をより保ちます。ディスプレイに収まらないシーンにだけ作用します。"
+
+msgctxt "#66752"
+msgid "Time to follow a brighter scene"
+msgstr "明るいシーンへの追従時間"
+
+msgctxt "#66753"
+msgid "Within a scene of HDR10 that is measured, how long the picture takes to settle when something brighter appears. At once is the most faithful; a cut to another scene is always followed at once."
+msgstr "測定されるHDR10のシーン内で、より明るいものが現れたときに映像が落ち着くまでの時間です。「すぐに」が最も忠実です。別のシーンへの切り替えには常に即座に追従します。"
+
+msgctxt "#66754"
+msgid "Time to follow a dimmer scene"
+msgstr "暗いシーンへの追従時間"
+
+msgctxt "#66755"
+msgid "How long it takes to open up again when that light goes away within the same scene. As Hades does it, it waits for the next scene, so that nothing is seen to move."
+msgstr "同じシーン内でその光が消えたときに、再び明るく開くまでの時間です。Hadesの標準動作では次のシーンまで待つため、変化は見えません。"
+
+msgctxt "#66756"
+msgid "Maximum light of the film"
+msgstr "映画の最大輝度"
+
+msgctxt "#66757"
+msgid "For an HDR10 film whose data say less or more than it has. By default, what the film says, or what is measured in each scene. If less is typed than the film has, what passes it is lost."
+msgstr "データが実際より小さいまたは大きいHDR10の映画向けです。初期設定では、映画が示す値、またはシーンごとの測定値を使います。映画の実際より小さい値を入力すると、それを超える部分は失われます。"
+
+msgctxt "#66758"
+msgid "Your curve"
+msgstr "自分のカーブ"
+
+msgctxt "#66759"
+msgid "One of the curves drawn on the Hades page of your phone or computer. Some correct the automatic curve of each scene and others replace it. Black, the maximum of your display and the order of the lights are always kept."
+msgstr "スマートフォンやパソコンのHadesページで描いたカーブの1つです。シーンごとの自動カーブを補正するものと、置き換えるものがあります。黒、ディスプレイの最大輝度、明るさの順序は常に保たれます。"
+
+msgctxt "#66760"
+msgid "The automatic one"
+msgstr "自動のカーブ"
+
+msgctxt "#66761"
+msgid "What the film says"
+msgstr "映画の指定どおり"
+
+msgctxt "#66762"
+msgid "At once"
+msgstr "すぐに"
+
+msgctxt "#66763"
+msgid "Not until the next scene"
+msgstr "次のシーンまで変えない"
+
+msgctxt "#66764"
+msgid "{0:.1f} s"
+msgstr "{0:.1f} 秒"
+
+msgctxt "#66765"
+msgid "{0:+d} %"
+msgstr "{0:+d} %"
+
+msgctxt "#66766"
+msgid "{0:+d}°"
+msgstr "{0:+d}°"
+
+msgctxt "#66767"
+msgid "Saturation"
+msgstr "彩度"
+
+msgctxt "#66768"
+msgid "How strong the colours of the film are, greys and whites aside: those never change. At the lowest the film is in black and white. No colour goes past what your display can show."
+msgstr "グレーと白を除く映画の色の鮮やかさです。グレーと白は変わりません。最小にすると白黒になります。どの色もディスプレイが表示できる範囲を超えません。"
+
+msgctxt "#66769"
+msgid "Hue"
+msgstr "色相"
+
+msgctxt "#66770"
+msgid "It turns all the colours at once: reds towards orange and greens towards blue, or the other way round. Greys and whites do not change."
+msgstr "すべての色を一度に回します: 赤はオレンジ寄り、緑は青寄りに、またはその逆になります。グレーと白は変わりません。"
+
+msgctxt "#66771"
+msgid "Saturation of the reds"
+msgstr "赤の彩度"
+
+msgctxt "#66772"
+msgid "Saturation of the yellows"
+msgstr "黄の彩度"
+
+msgctxt "#66773"
+msgid "Saturation of the greens"
+msgstr "緑の彩度"
+
+msgctxt "#66774"
+msgid "Saturation of the cyans"
+msgstr "シアンの彩度"
+
+msgctxt "#66775"
+msgid "Saturation of the blues"
+msgstr "青の彩度"
+
+msgctxt "#66776"
+msgid "Saturation of the magentas"
+msgstr "マゼンタの彩度"
+
+msgctxt "#66777"
+msgid "Only of that colour, with the ones beside it joined smoothly. Greys and whites do not change."
+msgstr "その色だけに作用し、隣の色とはなめらかにつながります。グレーと白は変わりません。"
+
+msgctxt "#66778"
+msgid "Hue of the reds"
+msgstr "赤の色相"
+
+msgctxt "#66779"
+msgid "Hue of the yellows"
+msgstr "黄の色相"
+
+msgctxt "#66780"
+msgid "Hue of the greens"
+msgstr "緑の色相"
+
+msgctxt "#66781"
+msgid "Hue of the cyans"
+msgstr "シアンの色相"
+
+msgctxt "#66782"
+msgid "Hue of the blues"
+msgstr "青の色相"
+
+msgctxt "#66783"
+msgid "Hue of the magentas"
+msgstr "マゼンタの色相"
+
+msgctxt "#66784"
+msgid "It takes that colour towards the ones beside it, and leaves the rest as they are."
+msgstr "その色を隣の色の方へ寄せ、ほかはそのままにします。"
+
+msgctxt "#66785"
+msgid "Black"
+msgstr "黒"
+
+msgctxt "#66786"
+msgid "White"
+msgstr "白"
+
+msgctxt "#66787"
+msgid "Gamma"
+msgstr "ガンマ"
+
+msgctxt "#66788"
+msgid "Red, in the light"
+msgstr "赤 (明部)"
+
+msgctxt "#66789"
+msgid "Green, in the light"
+msgstr "緑 (明部)"
+
+msgctxt "#66790"
+msgid "Blue, in the light"
+msgstr "青 (明部)"
+
+msgctxt "#66791"
+msgid "Red, in the dark"
+msgstr "赤 (暗部)"
+
+msgctxt "#66792"
+msgid "Green, in the dark"
+msgstr "緑 (暗部)"
+
+msgctxt "#66793"
+msgid "Blue, in the dark"
+msgstr "青 (暗部)"
+
+msgctxt "#66794"
+msgid "Temperature of the white"
+msgstr "白の色温度"
+
+msgctxt "#66795"
+msgid "Tint of the white"
+msgstr "白の色合い"
+
+msgctxt "#66796"
+msgid "It lifts or lowers what is almost black, for a display that hides the shadows or shows its black grey."
+msgstr "ほぼ黒の部分を持ち上げるか下げます。影がつぶれる、または黒がグレーに見えるディスプレイ向けです。"
+
+msgctxt "#66797"
+msgid "How much of the maximum light is taken away. There is no more than the maximum of your display to give."
+msgstr "最大輝度からどれだけ差し引くかです。ディスプレイの最大輝度を超える明るさは出せません。"
+
+msgctxt "#66798"
+msgid "Higher: darker midtones, as on a display with a higher gamma. Black and white do not move."
+msgstr "高くすると: ガンマが高いディスプレイのように、中間調が暗くなります。黒と白は変わりません。"
+
+msgctxt "#66799"
+msgid "How much of this colour there is in the bright part of the picture. More of one is less of the other two: nothing goes past the maximum."
+msgstr "映像の明るい部分に含まれるこの色の量です。1つを増やすと、ほかの2つが減ります: 最大値を超えることはありません。"
+
+msgctxt "#66800"
+msgid "How much of this colour there is next to black. It fades towards white, where it does nothing."
+msgstr "黒に近い部分に含まれるこの色の量です。白に向かって薄れ、白では作用しません。"
+
+msgctxt "#66801"
+msgid "Lower: a warmer white. Higher: a bluer one. The white of films is 6500 K."
+msgstr "低くすると: より暖かい白になります。高くすると: より青い白になります。映画の白は6500 Kです。"
+
+msgctxt "#66802"
+msgid "The white, greener or more magenta."
+msgstr "白を緑寄りまたはマゼンタ寄りにします。"
+
+msgctxt "#66803"
+msgid "Back to normal"
+msgstr "標準に戻す"
+
+msgctxt "#66804"
+msgid "Everything in this window goes back to its centre."
+msgstr "この画面のすべての項目が中央に戻ります。"
+
+msgctxt "#66805"
+msgid "Compare: the left half without it"
+msgstr "比較: 左半分を調整なしにする"
+
+msgctxt "#66806"
+msgid "For 15 seconds, the left half of the film goes without the adjustments of your display. This window steps aside meanwhile: OK brings it back."
+msgstr "15秒間、映画の左半分をディスプレイの調整なしで表示します。その間この画面は隠れ、OKで戻ります。"
+
+msgctxt "#66807"
+msgid "Red, x"
+msgstr "赤 x"
+
+msgctxt "#66808"
+msgid "Red, y"
+msgstr "赤 y"
+
+msgctxt "#66809"
+msgid "Green, x"
+msgstr "緑 x"
+
+msgctxt "#66810"
+msgid "Green, y"
+msgstr "緑 y"
+
+msgctxt "#66811"
+msgid "Blue, x"
+msgstr "青 x"
+
+msgctxt "#66812"
+msgid "Blue, y"
+msgstr "青 y"
+
+msgctxt "#66813"
+msgid "White, x"
+msgstr "白 x"
+
+msgctxt "#66814"
+msgid "White, y"
+msgstr "白 y"
+
+msgctxt "#66815"
+msgid "As a meter gives it. The white of films is 0.3127 and 0.3290."
+msgstr "測定器が示す値です。映画の白は0.3127と0.3290です。"
+
+msgctxt "#66816"
+msgid "They cannot be the colours of a display, and are not used"
+msgstr "ディスプレイの色としてあり得ない値のため、使いません"
+
+msgctxt "#66817"
+msgid "The film, by hand"
+msgstr "映画の手動調整"
+
+msgctxt "#66818"
+msgid "Your display, by hand"
+msgstr "ディスプレイの手動調整"
+
+msgctxt "#66819"
+msgid "The picture profile of this film sets it: it is changed in the profile."
+msgstr "この映画の映像プロファイルで設定されています。変更はプロファイルで行います。"
+
+msgctxt "#66820"
+msgid "Nothing is set"
+msgstr "未設定"
+
+msgctxt "#66821"
+msgid "In use"
+msgstr "使用中"
+
+msgctxt "#66822"
+msgid "The TV makes this picture"
+msgstr "この映像はテレビが作成します"
+
+msgctxt "#66823"
+msgid "This video is drawn without shaders (DRM PRIME)"
+msgstr "この映像はシェーダーなしで描画されます (DRM PRIME)"
+
+msgctxt "#66824"
+msgid "This picture is not mapped to the display"
+msgstr "この映像はディスプレイにマッピングされていません"
+
+msgctxt "#66825"
+msgid "The scenes of this film are not being measured"
+msgstr "この映画のシーンは測定されていません"
+
+msgctxt "#66826"
+msgid "This film says it scene by scene"
+msgstr "この映画はシーンごとに指定しています"
+
+msgctxt "#66827"
+msgid "It cannot be used"
+msgstr "使用できません"
+
+msgctxt "#66828"
+msgid "It is being read"
+msgstr "読み込み中です"
+
+msgctxt "#66829"
+msgid "It could not be drawn, so the picture goes without it"
+msgstr "描画できなかったため、これなしで映像を表示しています"
+
+msgctxt "#66830"
+msgid "No video is playing"
+msgstr "映像は再生されていません"
+
+msgctxt "#66831"
+msgid "The shape of your screen"
+msgstr "画面の形"
+
+msgctxt "#66832"
+msgid "Screen shape"
+msgstr "画面比"
+
+msgctxt "#66833"
+msgid "For a projector screen wider than 16:9, or a screen whose edges are hidden. The film is fitted whole in it, as large as it can be and without the black bars it carries, and the menus, the subtitles and the photographs go inside too. It is kept for each display. Native Dolby Vision goes in too where nothing of the film is lost by it. A film that only goes in made smaller stays where it is, unless you turn on \"Make native Dolby Vision smaller\" (Expert level)."
+msgstr "16:9より横長のプロジェクタースクリーンや、端が隠れる画面向けです。映画は黒帯を除き、できるだけ大きく全体が画面内に収まるように表示され、メニュー、字幕、写真も内側に表示されます。ディスプレイごとに保存されます。ネイティブDolby Visionも、映画の一部が失われない場合は内側に収めます。縮小しないと収まらない映画は、「ネイティブDolby Visionを縮小する」(エキスパートレベル) をオンにしない限り、そのままの位置になります。"
+
+msgctxt "#66834"
+msgid "The whole picture"
+msgstr "画面全体"
+
+msgctxt "#66836"
+msgid "Its place"
+msgstr "位置"
+
+msgctxt "#66837"
+msgid "In the middle"
+msgstr "中央"
+
+msgctxt "#66838"
+msgid "At the top"
+msgstr "上"
+
+msgctxt "#66839"
+msgid "curve by hand"
+msgstr "手動カーブ"
+
+msgctxt "#66840"
+msgid "colour by hand"
+msgstr "手動の色"
+
+msgctxt "#66841"
+msgid "scenes slowed by hand"
+msgstr "手動でシーン追従を遅延"
+
+msgctxt "#66842"
+msgid "film light typed"
+msgstr "映画の輝度を指定"
+
+msgctxt "#66843"
+msgid "By hand"
+msgstr "手動"
+
+msgctxt "#66844"
+msgid "fine adjustment"
+msgstr "微調整"
+
+msgctxt "#66845"
+msgid "greys"
+msgstr "グレー"
+
+msgctxt "#66846"
+msgid "colours"
+msgstr "色"
+
+msgctxt "#66847"
+msgid "by hand"
+msgstr "手動調整"
+
+msgctxt "#66848"
+msgid "not applied: SDR sent as HDR"
+msgstr "非適用: SDRをHDRで送信"
+
+msgctxt "#66849"
+msgid "Off for this video, so that it plays smoothly"
+msgstr "なめらかに再生するため、この映像ではオフ"
+
+msgctxt "#66850"
+msgid "At the bottom"
+msgstr "下"
+
+msgctxt "#66851"
+msgid "Where your screen is within the picture that the projector sends, when that picture is taller than the screen."
+msgstr "プロジェクターが送る映像が画面より縦に長い場合に、その映像内のどこに画面があるかを指定します。"
+
+msgctxt "#66852"
+msgid "Hidden at the top"
+msgstr "上で隠れる量"
+
+msgctxt "#66853"
+msgid "Hidden at the bottom"
+msgstr "下で隠れる量"
+
+msgctxt "#66854"
+msgid "Hidden at the left"
+msgstr "左で隠れる量"
+
+msgctxt "#66855"
+msgid "Hidden at the right"
+msgstr "右で隠れる量"
+
+msgctxt "#66856"
+msgid "How much of the picture is not seen at this edge of your screen. Nothing is drawn there: the film becomes a little smaller and stays whole."
+msgstr "画面のこの端で映像がどれだけ見えないかを指定します。そこには何も描画せず、映画は少し小さくなりますが全体が表示されます。"
+
+msgctxt "#66858"
+msgid "Another shape"
+msgstr "ほかの比率"
+
+msgctxt "#66859"
+msgid "The width of your screen divided by its height, such as 2.37. From 1 to 4."
+msgstr "画面の幅を高さで割った値です (例: 2.37)。1から4まで。"
+
+msgctxt "#66860"
+msgid "Type a number from 1 to 4, such as 2.37"
+msgstr "1から4までの数値を入力してください (例: 2.37)"
+
+msgctxt "#66861"
+msgid "Adjust it over the picture"
+msgstr "映像を見ながら調整"
+
+msgctxt "#66862"
+msgid "The same values in a small window. With a film behind it, you see it move as you change them."
+msgstr "同じ値を小さなウィンドウで調整します。後ろで映画を再生していれば、値を変えるにつれて動くのが分かります。"
+
+msgctxt "#66863"
+msgid "Native Dolby Vision: this film only goes in made smaller, so it stays where it is. The menus and subtitles go inside"
+msgstr "ネイティブDolby Vision: この映画は縮小しないと収まらないため、そのままの位置です。メニューと字幕は内側に表示します"
+
+msgctxt "#66864"
+msgid "Not used: native Dolby Vision would have to be made smaller"
+msgstr "不使用: ネイティブDolby Visionを縮小する必要があるため"
+
+msgctxt "#66865"
+msgid "No black bars seen yet"
+msgstr "黒帯はまだ検出されていません"
+
+msgctxt "#66866"
+msgid "The film is being watched to learn its black. Nothing changes yet"
+msgstr "映画の黒を学習するために解析中です。まだ何も変わりません"
+
+msgctxt "#66867"
+msgid "This film has a true black: there is nothing to take out"
+msgstr "この映画の黒は本当の黒です: 取り除くものはありません"
+
+msgctxt "#66868"
+msgid "Leave it as it is"
+msgstr "そのままにする"
+
+msgctxt "#66869"
+msgid "Learn its black and lower it"
+msgstr "黒を学習して下げる"
+
+msgctxt "#66870"
+msgid "A film whose black is grey"
+msgstr "黒がグレーになっている映画"
+
+msgctxt "#66871"
+msgid "For a film made with its black too light, where no scene is ever truly dark. Its black is learned over several minutes and many scenes, never from one scene, so a scene in fog stays as it is. It then changes at a cut, and it goes back at once if a darker picture appears. It works on the HDR10 films whose scenes are measured and on the Dolby Vision films that go out as HDR10 or SDR."
+msgstr "黒が明るすぎる状態で制作され、本当に暗いシーンがない映画向けです。映画の黒は数分間、多くのシーンから学習し、1つのシーンだけでは決めないため、霧のシーンはそのままです。変更はカットの切れ目で適用し、より暗い映像が現れるとすぐに元に戻します。シーンを測定するHDR10の映画と、HDR10またはSDRで出力するDolby Visionの映画に作用します。"
+
+msgctxt "#66872"
+msgid "HDR10 scenes: leave out burnt-in subtitles"
+msgstr "HDR10のシーン: 焼き込み字幕を除外"
+
+msgctxt "#66873"
+msgid "When a subtitle that is part of the picture is the brightest thing in a scene, the scene is mapped by the film and not by the letters, so the picture does not change when a line comes and goes. The black bars do not count for the light of the scene either. It changes nothing else."
+msgstr "映像に焼き込まれた字幕がシーン内で最も明るい場合、文字ではなく映画を基準にシーンをマッピングするため、字幕が出たり消えたりしても映像は変わりません。黒帯もシーンの輝度には数えません。ほかには何も変わりません。"
+
+msgctxt "#66874"
+msgid "film black lowered"
+msgstr "映画の黒を低下"
+
+msgctxt "#66875"
+msgid "burnt-in subtitles counted"
+msgstr "焼き込み字幕を含める"
+
+msgctxt "#66876"
+msgid "Make native Dolby Vision smaller"
+msgstr "ネイティブDolby Visionを縮小する"
+
+msgctxt "#66877"
+msgid "For a film in native Dolby Vision that does not fit in your screen at its own size, such as one of 16:9 on a screen of 2.35:1. On, it is made smaller to go in whole, still in Dolby Vision. Some of its finest detail is lost, as it is when it goes out in HDR10. Off, it stays where it is, with every detail, and part of it falls outside your screen. A film that fits without losing anything goes in by itself."
+msgstr "そのままの大きさでは画面に収まらないネイティブDolby Visionの映画向けです (例: 2.35:1の画面に16:9の映画)。オンにすると、Dolby Visionのまま、全体が収まるように縮小します。HDR10で出力するときと同様に、最も細かいディテールの一部は失われます。オフの場合はそのままの位置で、ディテールはすべて保たれますが、一部が画面の外に出ます。何も失わずに収まる映画は自動で内側に表示されます。"
+
+msgctxt "#66878"
+msgid "Native Dolby Vision, made smaller to go in whole: some of its finest detail is lost"
+msgstr "ネイティブDolby Vision、全体が収まるように縮小: 最も細かいディテールの一部は失われます"
+
+msgctxt "#66879"
+msgid "Native Dolby Vision, back in its place: made smaller, it did not play smoothly"
+msgstr "ネイティブDolby Vision、元の位置に戻しました: 縮小すると再生がなめらかでなかったためです"
+
+msgctxt "#66880"
+msgid "On: native Dolby Vision, moved into your screen at its own size"
+msgstr "オン: ネイティブDolby Vision、そのままの大きさで画面内に移動"
+
+msgctxt "#66900"
+msgid "Each picture mode of the projector keeps its own light, gamma and colours: with another one, those change too."
+msgstr "プロジェクターの映像モードごとに、独自の光量、ガンマ、色が保存されています: モードを変えると、それらも変わります。"
+
+msgctxt "#66901"
+msgid "How strong its light is. With more, its fan is louder and its lamp or laser wears out sooner."
+msgstr "光源の明るさです。上げるとファンの音が大きくなり、ランプやレーザーの劣化が早まります。"
+
+msgctxt "#66902"
+msgid "The same light, in small steps."
+msgstr "同じ光量を細かい刻みで調整します。"
+
+msgctxt "#66903"
+msgid "It lowers its light by itself in dark scenes, for a deeper black, and raises it again in bright ones."
+msgstr "暗いシーンでは自動で光量を下げて黒を深くし、明るいシーンでは再び上げます。"
+
+msgctxt "#66904"
+msgid "It closes its aperture by itself in dark scenes, for a deeper black."
+msgstr "暗いシーンでは自動で絞りを閉じて、黒を深くします。"
+
+msgctxt "#66905"
+msgid "The projector's own control for a deeper black."
+msgstr "黒を深くするためのプロジェクター独自の機能です。"
+
+msgctxt "#66906"
+msgid "The projector's own control of the contrast of dark scenes."
+msgstr "暗いシーンのコントラストを調整するプロジェクター独自の機能です。"
+
+msgctxt "#66907"
+msgid "How the light goes from black to white. For SDR films in a dark room, 2.4 is the usual one."
+msgstr "黒から白への明るさの変化です。暗い部屋でSDRの映画を見るときは、2.4が一般的です。"
+
+msgctxt "#66908"
+msgid "The curve that a gamma of your own begins from."
+msgstr "独自のガンマを作るときの出発点となるカーブです。"
+
+msgctxt "#66909"
+msgid "The tint of white: a lower number is warmer. Films are made for 6500 K."
+msgstr "白の色合いです: 数値が低いほど暖色になります。映画は6500 Kを基準に作られています。"
+
+msgctxt "#66910"
+msgid "The colours that the projector expects in the signal. With one that is not that of the film, they look dull or too strong."
+msgstr "プロジェクターが信号に想定する色です。映画の色と異なると、くすんだり強すぎたりして見えます。"
+
+msgctxt "#66911"
+msgid "How bright HDR looks as a whole."
+msgstr "HDR全体の明るさです。"
+
+msgctxt "#66912"
+msgid "Whether it fits HDR to its light once for the whole film, scene by scene or frame by frame."
+msgstr "HDRを光量に合わせる処理を、映画全体で1回、シーンごと、フレームごとのいずれで行うかを指定します。"
+
+msgctxt "#66913"
+msgid "What kind of video the projector takes the signal for. On Automatic, the signal says it."
+msgstr "プロジェクターが信号をどの種類の映像として扱うかです。自動の場合は信号の情報に従います。"
+
+msgctxt "#66914"
+msgid "It sets the brightness of HDR by itself, from what the film says of its own light."
+msgstr "映画が示す光の情報から、HDRの明るさを自動で設定します。"
+
+msgctxt "#66915"
+msgid "It fits HDR to your screen, whose size and gain are written in the projector's own menu."
+msgstr "プロジェクター本体のメニューに入力したスクリーンのサイズとゲインに合わせて、HDRを調整します。"
+
+msgctxt "#66916"
+msgid "How bright HDR looks with the Theater Optimizer."
+msgstr "シアターオプティマイザー使用時のHDRの明るさです。"
+
+msgctxt "#66917"
+msgid "It shows more pixels than its panels have, by moving each one very fast."
+msgstr "各画素を高速で動かすことで、パネルの画素数より多くの画素を表示します。"
+
+msgctxt "#66918"
+msgid "How it treats fine detail and edges."
+msgstr "細部と輪郭の処理方法です。"
+
+msgctxt "#66919"
+msgid "It makes up frames between those of the film, for a smoother movement. Off, the film stays as it was shot."
+msgstr "映画のフレームの間にフレームを作り、動きをなめらかにします。オフの場合は撮影されたままです。"
+
+msgctxt "#66920"
+msgid "Less delay between what you press and what you see, for games. A film does not need it."
+msgstr "ゲーム向けに、操作してから表示されるまでの遅れを減らします。映画には必要ありません。"
+
+msgctxt "#66921"
+msgid "The range from black to white that the projector expects. Automatic suits nearly every signal."
+msgstr "プロジェクターが想定する黒から白までの範囲です。ほとんどの信号には自動が適しています。"
+
+msgctxt "#66922"
+msgid "It hides the edges of the picture."
+msgstr "映像の端を隠します。"
+
+msgctxt "#66923"
+msgid "It stretches the picture for an anamorphic lens in front of the projector. Without one, leave it off."
+msgstr "プロジェクターの前のアナモフィックレンズ向けに、映像を引き伸ばします。レンズがない場合はオフのままにしてください。"
+
+msgctxt "#66924"
+msgid "The lock of the lens that the projector itself has."
+msgstr "プロジェクター本体のレンズロックです。"
+
+msgctxt "#66925"
+msgid "It shows the projector's own pattern to focus by, instead of the film."
+msgstr "映画の代わりに、ピント合わせ用のプロジェクターのパターンを表示します。"
+
+msgctxt "#66926"
+msgid "The places of the lens that you saved in the projector. It takes some seconds to get to one."
+msgstr "プロジェクターに保存したレンズ位置です。移動には数秒かかります。"
+
+msgctxt "#66927"
+msgid "The signal that reaches the projector, as the projector itself says: a way to know whether something in between changes what Hades sends."
+msgstr "プロジェクターに届いている信号を、プロジェクター自身の報告で示します: 途中の何かがHadesの送る信号を変えていないか確認できます。"
+
+msgctxt "#66928"
+msgid "How long its lamp or laser has been lit, as the projector counts it."
+msgstr "プロジェクターが数えた、ランプやレーザーの点灯時間です。"
+
+msgctxt "#66929"
+msgid "Once off, it cools down for a while before it can be turned on again."
+msgstr "電源を切ると、しばらくクールダウンしてから再び電源を入れられます。"
+
+msgctxt "#66930"
+msgid "What few people change: it is there from the beginning where your settings are at the level Advanced or Expert."
+msgstr "ほとんどの人が変更しない項目です: 設定レベルがアドバンスドまたはエキスパートの場合は、最初から表示されます。"
+
+msgctxt "#66931"
+msgid "A curve that is not saved yet"
+msgstr "まだ保存していないカーブ"
+
+msgctxt "#66932"
+msgid "Curve {}"
+msgstr "カーブ {}"
+
+msgctxt "#66933"
+msgid "Recent searches"
+msgstr "最近の検索"
+
+msgctxt "#66934"
+msgid "Clear recent searches"
+msgstr "最近の検索を消去"
+
+msgctxt "#66935"
+msgid "Searches in"
+msgstr "検索対象"
+
+msgctxt "#66950"
+msgid "Raise the clock of the graphics card when a video falls behind"
+msgstr "映像の再生が遅れたらグラフィックスカードのクロックを上げる"
+
+msgctxt "#66951"
+msgid "Only for AMD graphics. Some of them, above all those that are part of the processor, stay at a low clock while a demanding video plays, and pictures are lost. When Hades measures that, it raises the clock for that video, checks that it helps, and undoes it if it does not. The clock goes back to what it was when the video ends or is paused. The pictures are the same; the PC uses more power meanwhile. Nothing changes for a video that plays well."
+msgstr "AMDグラフィックス専用です。一部、とくにプロセッサー内蔵のものは、負荷の高い映像の再生中も低いクロックのままになり、映像のコマが失われます。Hadesはそれを測定すると、その映像の間だけクロックを上げ、効果があるか確認し、なければ元に戻します。映像が終わるか一時停止すると、クロックは元に戻ります。映像のコマは同じですが、その間のPCの消費電力は増えます。問題なく再生できる映像では何も変わりません。"
+
+msgctxt "#66952"
+msgid "The graphics card does not draw all the pictures of this 3D video in time. Both views are shown."
+msgstr "グラフィックスカードがこの3D映像のすべてのコマを時間内に描画できません。両方の視点を表示しています。"
+
+msgctxt "#66953"
+msgid "Copying the pictures of the two views of this 3D video takes longer than there is time for. Both views are shown."
+msgstr "この3D映像の2つの視点のコマのコピーに、使える時間より長くかかっています。両方の視点を表示しています。"
+
+msgctxt "#66954"
+msgid "This 3D video is shown with fewer pictures a second, at even distances: the graphics card does not draw them all in time."
+msgstr "この3D映像は1秒あたりのコマ数を減らし、等間隔で表示しています: グラフィックスカードがすべてを時間内に描画できないためです。"
+
+msgctxt "#66955"
+msgid "The video is shown in a 48 Hz mode that the display does not announce. Keep it only if the whole picture is steady and its colours are right, in the video and in this window: some displays show nothing, and others a picture broken into lines or with wrong colours. Without an answer, Kodi goes back to its own choice in {0} seconds. The answer is kept for this display."
+msgstr "ディスプレイが申告していない48 Hzモードで映像を表示しています。映像でもこのウィンドウでも、画面全体が安定して色が正しい場合にのみ維持してください。何も表示しないディスプレイや、映像が線状に崩れたり色がおかしくなったりするディスプレイもあります。応答がない場合、{0} 秒後にKodiの元の選択に戻ります。回答はこのディスプレイについて保持されます。"
+
+msgctxt "#66956"
+msgid "Kodi is back in its own choice. The next video of 48 fps tries another form of 48 Hz on this display."
+msgstr "Kodiは元の選択に戻りました。次の48 fpsの映像では、このディスプレイで別の形式の48 Hzを試します。"
+
+msgctxt "#66957"
+msgid "Off (the default): a video of 47.952 or 48 fps plays in the mode that Kodi chooses among those that the display announces. On: where the display announces no 48 Hz mode at that size, such a video gets one made of a mode of the display's own, for that video only. Two forms are tried, one after the other: the display's 60 Hz mode at four fifths of its speed, which needs the least of the cable and the display, only where the display's own description allows it; and, with the next such video, its 24 Hz mode at twice its speed. The first time on a display, at a size and for SDR or HDR, Kodi asks whether the picture is right, and goes back to its own choice by itself after 15 seconds without an answer; the answer is kept for that display. Turning the setting off forgets every answer: turned on again, it asks again. A 3D video gets it only where the display is switched to 3D with its remote: with Switch the display to 3D (HDMI) at Automatic, keep 2160p or Off, unless the display takes that 3D by itself. Not where Kodi's choice already shows each picture the same number of times, nor with a refresh rate override of advancedsettings.xml, nor where Video at its own rate with VRR plays the video; with a whitelist, only where it has the 60 or 24 Hz mode of that size. Native Dolby Vision is not sent at 48 Hz (as in any 48 Hz mode). Risk: in a mode that it does not announce, the display may show no picture, or a wrong one: wait 15 seconds, or press Back."
+msgstr "オフ (初期値): 47.952または48 fpsの映像は、ディスプレイが申告するモードの中からKodiが選んだモードで再生します。オン: そのサイズで48 Hzモードが申告されていない場合、そうした映像には、その映像の間だけディスプレイ自身のモードから作ったモードを使います。2つの形式を順に試します: まず、ディスプレイの60 Hzモードを5分の4の速度にしたもので、ケーブルとディスプレイへの負担が最も小さく、ディスプレイ自身の情報が許す場合のみ使います。次の同様の映像では、24 Hzモードを2倍の速度にしたものです。ディスプレイ、サイズ、SDRかHDRかの組み合わせで初めて使うときは、Kodiが映像が正しいか尋ね、15秒間応答がなければ自動で元の選択に戻ります。回答はそのディスプレイについて保持されます。設定をオフにするとすべての回答を忘れ、再びオンにするともう一度尋ねます。3D映像では、ディスプレイをリモコンで3Dに切り替える場合にのみ使います:「ディスプレイを3Dに切り替え (HDMI)」が「自動、2160pを維持」またはオフの場合です (ディスプレイがその3Dを自動で受け付ける場合を除く)。Kodiの選択ですでに各コマが同じ回数表示される場合、advancedsettings.xmlのリフレッシュレート上書きがある場合、「VRRで映像を本来のレートで」が映像を再生している場合は使いません。ホワイトリストがある場合は、そのサイズの60 Hzまたは24 Hzモードが含まれるときのみです。ネイティブDolby Visionは48 Hzでは送りません (どの48 Hzモードでも同じです)。注意: 申告していないモードでは、ディスプレイに何も映らないか、正しく表示されないことがあります: 15秒待つか、戻るボタンを押してください。"
+
+msgctxt "#66958"
+msgid "Swap the eyes (until Kodi is closed)"
+msgstr "左右の目を入れ替える (Kodi終了まで)"
+
+msgctxt "#66959"
+msgid "For glasses that show each eye the picture of the other one. Some active glasses (DLP-Link) do it at random each time they are turned on: depth looks wrong, and what is near seems far, in every film and in the menus too. Everything goes to the other eye: the film, the subtitles and the menus. It lasts until Kodi is closed and is not kept with the film. Also with Ctrl+Shift+E on a keyboard or the blue key of a remote held down, while the video is on the screen, and as the action StereoSwapEyes for any other key."
+msgstr "左右の目に反対の画像が映るメガネ向けです。一部のアクティブメガネ (DLP-Link) は電源を入れるたびにランダムでそうなります: どの映画でもメニューでも奥行きがおかしく、近いものが遠くに見えます。映画、字幕、メニューのすべてが反対の目に送られます。Kodiを終了するまで有効で、映画には保存されません。映像の表示中は、キーボードのCtrl+Shift+Eやリモコンの青ボタンの長押し、またほかのキーに割り当てたアクションStereoSwapEyesでも操作できます。"
+
+msgctxt "#66960"
+msgid "For a film whose own two pictures are the wrong way round: depth looks wrong in this film, and right in the menus and in others. Only the film changes, and it is kept with it. Where every film and the menus look wrong, the glasses are the cause: use \"Swap the eyes\"."
+msgstr "映画自体の2つの画像が逆になっている場合向けです: この映画では奥行きがおかしく、メニューやほかの映画では正しく見えます。変わるのはこの映画だけで、映画に保存されます。どの映画でもメニューでもおかしい場合はメガネが原因です:「左右の目を入れ替える」を使ってください。"
+
+msgctxt "#66961"
+msgid "Eyes swapped, until Kodi is closed"
+msgstr "左右の目を入れ替えました (Kodi終了まで)"
+
+msgctxt "#66962"
+msgid "Eyes no longer swapped"
+msgstr "左右の目の入れ替えを解除しました"
+
+msgctxt "#66963"
+msgid "Nothing is shown in 3D now: the eyes stay as they are"
+msgstr "現在3D表示していないため、左右の目はそのままです"
+
+msgctxt "#66964"
+msgid "Depth of the whole 3D picture"
+msgstr "3D映像全体の奥行き"
+
+msgctxt "#66965"
+msgid "Moves the whole picture of 3D videos nearer or farther: each step moves the pictures of the two eyes apart by a thousandth of the width, half to each eye. 0 (the default) leaves the film as it was made. Above 0 everything comes towards you; below 0 everything moves back, behind the screen, which helps where things leave the screen too much or the edges of the screen cut them. Subtitles and menus go with it. It changes where everything stands, not how much depth there is between things. Where nothing of the film would be left for one of the eyes, a thin black strip is shown at both sides, a hundredth of the width at most: nothing is made up and the picture is not enlarged. On a large screen use small steps: your eyes must never have to turn outwards. It is seen as it changes in the 3D menu and the video settings of the player, and applies to every 3D video until it is changed."
+msgstr "3D映像全体を手前または奥に移動します: 1段階ごとに左右の目の画像を幅の1000分の1ずつ、半分ずつ離します。0 (初期値) は映画の制作どおりです。0より大きいとすべてが手前に、0より小さいと画面の奥に下がります。飛び出しすぎや画面の端で切れる場合に役立ちます。字幕とメニューも一緒に移動します。全体の位置が変わるだけで、物と物の間の奥行きは変わりません。片方の目に映画の映像が何も残らない部分には、両端に細い黒帯を表示します。幅は最大で100分の1です: 映像を作り足すことも、拡大することもありません。大画面では小刻みに調整してください: 目が外側に開く状態にならないようにしてください。3Dメニューとプレーヤーの映像設定では変化を見ながら調整でき、変更するまですべての3D映像に適用されます。"
+
+msgctxt "#66966"
+msgid "Nothing is shown in 3D now: there is no depth to change"
+msgstr "現在3D表示していないため、変更する奥行きがありません"
+
+msgctxt "#66967"
+msgid "3D: a whole picture for each eye"
+msgstr "3D: 左右の目それぞれに全画像"
+
+msgctxt "#66968"
+msgid "Which eye sees what, how much leaks from one eye to the other, fine lines, depth, black, white and greys. 1920x1080 for each eye, as on a 3D Blu-ray."
+msgstr "どちらの目に何が見えるか、片方の目からもう片方への漏れ、細い線、奥行き、黒、白、グレーを確認します。3D Blu-rayと同じく片目1920x1080です。"
+
+msgctxt "#66969"
+msgid "3D: side by side, half"
+msgstr "3D: ハーフサイドバイサイド"
+
+msgctxt "#66970"
+msgid "The same test pictures as in the films with both eyes side by side in one picture: half the width for each eye."
+msgstr "左右の画像を1枚に並べた映画と同じ形式の同じテスト画像です: 片目あたり横幅の半分です。"
+
+msgctxt "#66971"
+msgid "3D: top and bottom, half"
+msgstr "3D: ハーフトップアンドボトム"
+
+msgctxt "#66972"
+msgid "The same cards as in the films with one eye above the other in one picture: half the height for each eye."
+msgstr "上下の画像を1枚に並べた映画と同じ形式の同じテストカードです: 片目あたり高さの半分です。"
+
+msgctxt "#66973"
+msgid "Which eye sees what"
+msgstr "どちらの目に何が見えるか"
+
+msgctxt "#66974"
+msgid "Close your right eye: only an arrow to the left and an L must be left. Close the left one: only an arrow to the right and an R. If it is the other way round, the eyes are swapped: press Ctrl+Shift+E, or hold down the blue key of the remote."
+msgstr "右目を閉じてください: 左向きの矢印とLだけが残るはずです。左目を閉じてください: 右向きの矢印とRだけになるはずです。逆の場合は左右が入れ替わっています: Ctrl+Shift+Eを押すか、リモコンの青ボタンを長押ししてください。"
+
+msgctxt "#66975"
+msgid "What leaks from one eye to the other"
+msgstr "片方の目からもう片方への漏れ"
+
+msgctxt "#66976"
+msgid "Close one eye, then the other: the left eye must see pure red, and the right eye pure green. What each one sees of the other colour is light that leaks."
+msgstr "片目ずつ閉じてください: 左目には純粋な赤、右目には純粋な緑が見えるはずです。それぞれに見えるもう一方の色が、漏れている光です。"
+
+msgctxt "#66977"
+msgid "How much leaks"
+msgstr "漏れの量"
+
+msgctxt "#66978"
+msgid "Close your left eye and look at the top; then the right one, and look at the bottom. The big rectangle beside the numbers must be black. If it is grey, the patch that looks like it says how many per cent of the light leaks."
+msgstr "左目を閉じて上を見てください。次に右目を閉じて下を見てください。数字の横の大きな長方形は黒に見えるはずです。グレーに見える場合は、それに似たパッチが漏れている光の割合 (パーセント) を示します。"
+
+msgctxt "#66979"
+msgid "Detail of each eye"
+msgstr "それぞれの目の解像度"
+
+msgctxt "#66980"
+msgid "Lines 1, 2 and 4 pixels thick: upright above, lying below. Where they look like the even grey on the right, that detail is lost: above, part of the width; below, part of the height."
+msgstr "1、2、4ピクセル幅の線です: 上は縦線、下は横線。右側の均一なグレーのように見える場合、そのディテールは失われています: 上は横幅、下は高さの一部です。"
+
+msgctxt "#66981"
+msgid "Depth"
+msgstr "奥行き"
+
+msgctxt "#66982"
+msgid "The boxes must come closer from 1 to 5: 1 is the farthest, 3 is on the screen and 5 is the nearest. If they move away instead, the eyes are swapped."
+msgstr "1から5へ、箱が近づいて見えるはずです: 1が最も遠く、3が画面上、5が最も近くです。逆に遠ざかる場合は左右が入れ替わっています。"
+
+msgctxt "#66983"
+msgid "Black in 3D"
+msgstr "3Dでの黒"
+
+msgctxt "#66984"
+msgid "With the glasses on, the bars in the middle and on the right must just show; the one on the left must not."
+msgstr "メガネをかけた状態で、中央と右のバーはかすかに見え、左のバーは見えないはずです。"
+
+msgctxt "#66985"
+msgid "White in 3D"
+msgstr "3Dでの白"
+
+msgctxt "#66986"
+msgid "The six bars on the left, up to white, must be told apart from one another. If they are all alike, the picture has been made brighter than it can show."
+msgstr "左側の白までの6本のバーは、それぞれ見分けられるはずです。すべて同じに見える場合は、表示できる以上に明るくなっています。"
+
+msgctxt "#66987"
+msgid "Greys in 3D"
+msgstr "3Dでのグレー"
+
+msgctxt "#66988"
+msgid "The ramp must be even and without colour, and each step below it must be told from the next one."
+msgstr "グラデーションは均一で色が付いていないこと、その下の各段階は隣と見分けられることを確認してください。"
+
+msgctxt "#66989"
+msgid "Shown in"
+msgstr "表示方式"
+
+msgctxt "#66990"
+msgid "Brighter in 3D"
+msgstr "3Dで明るくする"
+
+msgctxt "#66991"
+msgid "3D glasses take away more than half of the light. This raises the midtones of what is shown in 3D, for both eyes alike. Black and the brightest white stay where they are, and nothing changes in 2D. It has no effect on Dolby Vision or HDR that your display adapts by itself."
+msgstr "3Dメガネは光の半分以上を奪います。3Dで表示するものの中間調を、左右の目で同じように持ち上げます。黒と最も明るい白は変わらず、2Dでは何も変わりません。Dolby Visionや、ディスプレイが自分で調整するHDRには効果がありません。"
+
+msgctxt "#66992"
+msgid "This display takes 3D only up to {0}: it goes out there, and the display switches to 3D by itself. Each eye has {1}.[CR]At {2} each eye would have {3}. {4}"
+msgstr "このディスプレイが3Dを受け付けるのは{0}までです: その解像度で出力すると、ディスプレイは自動で3Dに切り替わります。片目あたり{1}です。[CR]{2}では片目あたり{3}になります。{4}"
+
+msgctxt "#66993"
+msgid "You then switch the display to 3D yourself, with its remote control, at the start and at the end of each film."
+msgstr "その場合は、映画の開始時と終了時に、ディスプレイのリモコンで自分で3Dに切り替えます。"
+
+msgctxt "#66994"
+msgid "Hades then switches the projector to 3D over the network, and back at the end of the film."
+msgstr "その場合は、Hadesがネットワーク経由でプロジェクターを3Dに切り替え、映画の終了時に元に戻します。"
+
+msgctxt "#66995"
+msgid "Keep {0}"
+msgstr "{0}を維持"
+
+msgctxt "#66996"
+msgid "Stay at {0}"
+msgstr "{0}のまま"
+
+msgctxt "#66997"
+msgid "Switch the projector to 3D"
+msgstr "プロジェクターを3Dに切り替える"
+
+msgctxt "#66998"
+msgid "Some 3D goes out without telling the projector, which then shows the two halves side by side: 3D at 2160p on a projector that takes 3D only up to 1080p, or at a 48 Hz it does not announce. With this on, Hades sets the projector's own 3D setting as such a film starts, and puts back what it had when it ends. Only on the JVC models that have this command; on the others nothing is sent."
+msgstr "一部の3Dはプロジェクターに通知せずに出力され、左右2つの画像が並んで表示されます: 3Dを1080pまでしか受け付けないプロジェクターで2160pの3D、または申告していない48 Hzの場合です。オンにすると、そうした映画の開始時にHadesがプロジェクター自身の3D設定を切り替え、終了時に元の値に戻します。このコマンドを持つJVCの機種のみです。ほかの機種には何も送りません。"
+
+msgctxt "#67000"
+msgid "Safe picture"
+msgstr "安全な映像"
+
+msgctxt "#67001"
+msgid "A phone asked for the simplest picture there is, 1080p at 60 Hz without HDR. What you had before is kept. What do you want to do with it?"
+msgstr "スマートフォンから、最もシンプルな映像 (1080p、60 Hz、HDRなし) が要求されました。以前の設定は保存されています。どうしますか？"
+
+msgctxt "#67002"
+msgid "Back to mine"
+msgstr "自分の設定に戻す"
+
+msgctxt "#67003"
+msgid "Keep this one"
+msgstr "このまま使う"
+
+msgctxt "#67004"
+msgid "Decide later"
+msgstr "後で決める"
+
+msgctxt "#67005"
+msgid "Key for one phone"
+msgstr "スマートフォン1台用のキー"
+
+msgctxt "#67006"
+msgid "This phone came in with the key that was in the boot partition: {0:s}. It can see why the TV shows nothing, take the report and ask for the safe picture, and nothing else. It ends by itself within a day. Do you want to keep it until then?"
+msgstr "このスマートフォンはブートパーティションにあったキーで接続しました: {0:s}。テレビに何も映らない原因の確認、レポートの取得、安全な映像の要求ができ、それ以外は何もできません。1日以内に自動で終了します。それまで維持しますか？"
+
+msgctxt "#67007"
+msgid "Keep it"
+msgstr "維持する"
+
+msgctxt "#67008"
+msgid "Take it away"
+msgstr "取り消す"
+
+msgctxt "#67009"
+msgid "It was in the boot partition. No phone has come in with it yet."
+msgstr "ブートパーティションにありました。このキーで接続したスマートフォンはまだありません。"
+
+msgctxt "#67010"
+msgid "Only for a TV that shows nothing"
+msgstr "何も映らないテレビ専用"
+
+msgctxt "#67011"
+msgid "Remove this key? Nobody gets in with it any more, and nothing else changes."
+msgstr "このキーを削除しますか？このキーでは誰も接続できなくなり、ほかは何も変わりません。"
+
+msgctxt "#67040"
+msgid "Calibrate with a colour meter"
+msgstr "カラーメーターでキャリブレーション"
+
+msgctxt "#67041"
+msgid "A colour meter is a small USB device that looks at the screen and reads its light. With one plugged in, Hades shows some colours, reads what the display really gives and corrects the rest, step by step and in plain words. Nothing changes until you keep the result, and one button puts back what there was. Without a meter it says which ones work."
+msgstr "カラーメーターは、画面を見て光を読み取る小型のUSB機器です。接続すると、Hadesがいくつかの色を表示し、ディスプレイが実際に出している値を読み取って、残りを分かりやすい言葉で一歩ずつ補正します。結果を保存するまで何も変わらず、ボタン1つで元の状態に戻せます。メーターがない場合は、使える機種を表示します。"
+
+msgctxt "#67042"
+msgid "The meter reads what this display really shows, and Hades corrects the rest. Nothing changes until you keep the result, and one button puts back what there was."
+msgstr "メーターはこのディスプレイが実際に表示している値を読み取り、Hadesが残りを補正します。結果を保存するまで何も変わらず、ボタン1つで元の状態に戻せます。"
+
+msgctxt "#67043"
+msgid "Meter: {0:s}"
+msgstr "メーター: {0:s}"
+
+msgctxt "#67044"
+msgid "No colour meter is plugged in: a small USB device that reads the light of a screen. These work: {0:s}. Plug one in and this goes on."
+msgstr "カラーメーター (画面の光を読み取る小型のUSB機器) が接続されていません。次の機種が使えます: {0:s}。接続すると先に進みます。"
+
+msgctxt "#67045"
+msgid "It corrects SDR, and the HDR and Dolby Vision that Hades adapts to this display. Native Dolby Vision stays as it is: there the TV makes the picture."
+msgstr "SDRと、HadesがこのディスプレイにあわせるHDRとDolby Visionを補正します。ネイティブDolby Visionはそのままです: その映像はテレビが作ります。"
+
+msgctxt "#67046"
+msgid "Put back what there was ({0:s})"
+msgstr "元の状態に戻す ({0:s})"
+
+msgctxt "#67047"
+msgid "Something is playing, and it has to stop while the display is measured. You can go on with it afterwards. Stop it?"
+msgstr "再生中のものがあります。ディスプレイを測定する間は停止する必要があります。後で続きから再生できます。停止しますか？"
+
+msgctxt "#67048"
+msgid "This meter needs some codes"
+msgstr "このメーターにはコードが必要です"
+
+msgctxt "#67049"
+msgid "They come with ArgyllCMS, a free program. Download them now from Debian, which publishes it? It is a download of 7 MB, only this once, and only the codes are kept."
+msgstr "コードは無料プログラムArgyllCMSに含まれています。それを公開しているDebianから今ダウンロードしますか？ダウンロードは7 MBで1回だけです。保存するのはコードだけです。"
+
+msgctxt "#67050"
+msgid "Without the internet, that same file can be given to Hades from its page in a browser."
+msgstr "インターネットがない場合は、ブラウザーのHadesのページから同じファイルをHadesに渡せます。"
+
+msgctxt "#67051"
+msgid "Downloading the codes…"
+msgstr "コードをダウンロードしています…"
+
+msgctxt "#67052"
+msgid "One moment…"
+msgstr "しばらくお待ちください…"
+
+msgctxt "#67053"
+msgid "Cover the meter"
+msgstr "メーターを覆ってください"
+
+msgctxt "#67054"
+msgid "This meter reads its own dark first. Put its cap on, or lay it face down on a table, and go on."
+msgstr "このメーターは最初に自分の暗い状態を読み取ります。キャップを付けるか、テーブルに伏せて置いてから、先に進んでください。"
+
+msgctxt "#67055"
+msgid "Put the meter on the square"
+msgstr "メーターを四角の上に置いてください"
+
+msgctxt "#67056"
+msgid "Hang it over the top of the screen, with its lens flat against the grey square, and leave it still. With a projector, stand it facing the square. Turn the lights down."
+msgstr "画面の上端から吊り下げ、レンズを灰色の四角にぴったり当てて、動かさないでください。プロジェクターの場合は、四角に向けて立てて置いてください。部屋の照明を落としてください。"
+
+msgctxt "#67057"
+msgid "It reads {0:s} cd/m²"
+msgstr "読み取り値: {0:s} cd/m²"
+
+msgctxt "#67058"
+msgid "Its readings agree: you can go on."
+msgstr "読み取り値が安定しました: 先に進めます。"
+
+msgctxt "#67059"
+msgid "Waiting for its readings to agree…"
+msgstr "読み取り値が安定するのを待っています…"
+
+msgctxt "#67060"
+msgid "Check the meter"
+msgstr "メーターを確認"
+
+msgctxt "#67061"
+msgid "Measuring. There are only colours on the screen now; any button makes a pause."
+msgstr "測定中です。画面には色だけが表示されています。いずれかのボタンで一時停止します。"
+
+msgctxt "#67062"
+msgid "The meter reads this display well"
+msgstr "メーターはこのディスプレイを正しく読み取っています"
+
+msgctxt "#67063"
+msgid "Its readings repeat to within {0:s} %."
+msgstr "読み取り値のばらつきは{0:s} %以内です。"
+
+msgctxt "#67064"
+msgid "The room is dark enough."
+msgstr "部屋は十分に暗いです。"
+
+msgctxt "#67065"
+msgid "Some light of the room, or of the display itself, is in its black ({0:s} cd/m²). With less light in the room the dark tones come out better."
+msgstr "部屋かディスプレイ自身の光が黒に混じっています ({0:s} cd/m²)。部屋の光を減らすと、暗い階調がより良くなります。"
+
+msgctxt "#67066"
+msgid "What kind of display is it?"
+msgstr "どの種類のディスプレイですか？"
+
+msgctxt "#67067"
+msgid "Each kind makes its light in its own way, and the meter reads better when it knows. It is on the box, or on the page of the shop."
+msgstr "種類ごとに光の出し方が異なり、メーターは種類が分かるとより正確に読み取れます。箱や販売店の商品ページに書かれています。"
+
+msgctxt "#67068"
+msgid "LED or LCD TV (the usual kind, neither QLED nor OLED)"
+msgstr "LEDまたはLCDテレビ (一般的な種類で、QLEDでもOLEDでもない)"
+
+msgctxt "#67069"
+msgid "Wide-colour LED or LCD (its box says wide colour, or DCI-P3)"
+msgstr "広色域のLEDまたはLCD (箱に広色域やDCI-P3の記載あり)"
+
+msgctxt "#67070"
+msgid "QLED or quantum dots (QNED, ULED, NanoCell)"
+msgstr "QLEDまたは量子ドット (QNED、ULED、NanoCell)"
+
+msgctxt "#67071"
+msgid "Wide-colour monitor (its box says GB-LED)"
+msgstr "広色域モニター (箱にGB-LEDの記載あり)"
+
+msgctxt "#67072"
+msgid "Older LCD with a lamp (CCFL)"
+msgstr "ランプ (CCFL) を使う古いLCD"
+
+msgctxt "#67073"
+msgid "Mini-LED (Neo QLED, QD-Mini LED)"
+msgstr "ミニLED (Neo QLED、QD-Mini LED)"
+
+msgctxt "#67074"
+msgid "OLED (LG, Sony, Panasonic, Philips)"
+msgstr "OLED (LG、Sony、Panasonic、Philips)"
+
+msgctxt "#67075"
+msgid "QD-OLED (Samsung, Sony, and many monitors)"
+msgstr "QD-OLED (Samsung、Sony、多くのモニター)"
+
+msgctxt "#67076"
+msgid "Laser of three colours (projector or TV: RGB, Triple Laser)"
+msgstr "3色レーザー (プロジェクターまたはテレビ: RGB、Triple Laser)"
+
+msgctxt "#67077"
+msgid "Laser and phosphor projector (the usual laser, a blue one)"
+msgstr "レーザー蛍光体プロジェクター (一般的な青色レーザー)"
+
+msgctxt "#67078"
+msgid "Projector with a lamp or LEDs"
+msgstr "ランプまたはLEDのプロジェクター"
+
+msgctxt "#67079"
+msgid "I do not know"
+msgstr "分からない"
+
+msgctxt "#67080"
+msgid "It goes on just the same. The colours may come out a little less exact."
+msgstr "そのまま先に進みます。色の正確さが少し下がる可能性があります。"
+
+msgctxt "#67081"
+msgid "Your own file"
+msgstr "自分のファイル"
+
+msgctxt "#67082"
+msgid "What shall we measure?"
+msgstr "何を測定しますか？"
+
+msgctxt "#67083"
+msgid "Most of TV, and films in HD."
+msgstr "テレビの大部分と、HDの映画です。"
+
+msgctxt "#67084"
+msgid "HDR10, HLG and Dolby Vision, where Hades adapts them to this display."
+msgstr "Hadesがこのディスプレイに合わせるHDR10、HLG、Dolby Visionです。"
+
+msgctxt "#67085"
+msgid "With your settings SDR goes out inside HDR, so it is corrected with HDR."
+msgstr "お使いの設定ではSDRをHDRに入れて出力するため、HDRと一緒に補正します。"
+
+msgctxt "#67086"
+msgid "Now this display does not say that it takes HDR. On many TVs it is turned on in the settings of its HDMI input."
+msgstr "現在このディスプレイはHDRに対応すると申告していません。多くのテレビでは、HDMI入力の設定でオンにします。"
+
+msgctxt "#67087"
+msgid "With this graphics card the picture goes out in a way that cannot be corrected."
+msgstr "このグラフィックスカードでは、補正できない方式で映像が出力されます。"
+
+msgctxt "#67088"
+msgid "The TV's own picture mode"
+msgstr "テレビの映像モード"
+
+msgctxt "#67089"
+msgid "Choose in the TV the picture mode that you watch films with, usually Cinema or Filmmaker, and turn off what changes the brightness by itself. The correction is made for that mode: if you change it, measure again."
+msgstr "テレビで映画を見るときに使う映像モード (通常はシネマかフィルムメーカー) を選び、明るさを自動で変える機能をオフにしてください。補正はそのモード向けに作成します: モードを変えたら、もう一度測定してください。"
+
+msgctxt "#67090"
+msgid "How much?"
+msgstr "どこまで行いますか？"
+
+msgctxt "#67091"
+msgid "About {0:s} min."
+msgstr "約{0:s}分。"
+
+msgctxt "#67092"
+msgid "Only measure"
+msgstr "測定のみ"
+
+msgctxt "#67093"
+msgid "Writes down the real brightness, black and colours of your display. It corrects nothing."
+msgstr "ディスプレイの実際の明るさ、黒、色を記録します。何も補正しません。"
+
+msgctxt "#67094"
+msgid "Measure and correct the greys"
+msgstr "グレーを測定して補正"
+
+msgctxt "#67095"
+msgid "Whites and greys lose their tint, and shadows and lights go where they should."
+msgstr "白とグレーの色かぶりがなくなり、暗部と明部が正しい明るさになります。"
+
+msgctxt "#67096"
+msgid "All of it"
+msgstr "すべて"
+
+msgctxt "#67097"
+msgid "The greys, and the colours too."
+msgstr "グレーに加えて色も補正します。"
+
+msgctxt "#67098"
+msgid "Colours that are measured"
+msgstr "測定する色の数"
+
+msgctxt "#67099"
+msgid "Size of the square"
+msgstr "四角の大きさ"
+
+msgctxt "#67100"
+msgid "Dolby Vision for 3D films shown in 2D"
+msgstr "2Dで表示する3D映画のDolby Vision"
+
+msgctxt "#67101"
+msgid "Some 3D films are made in Dolby Vision, those for the Vision Pro for example. When one of them plays in 2D, LibreELEC Hades sends it as HDR10, rebuilt with its Dolby Vision, or as HLG where the film is made over HLG. With this on, it goes out as Dolby Vision, as any other film does. When you turn this on, a test pattern plays for a few seconds and you are asked whether you see it well. If the screen stays dark, do nothing: everything goes back by itself and this stays off. Your Yes is kept for this display only. In 3D nothing changes. It has not been tried on a real display yet."
+msgstr "一部の3D映画 (たとえばVision Pro向け) はDolby Visionで制作されています。そうした映画を2Dで再生すると、LibreELEC HadesはDolby Visionを使って再構築したHDR10、またはHLGを基に制作された映画ではHLGとして出力します。オンにすると、ほかの映画と同じくDolby Visionで出力します。オンにすると数秒間テストパターンを再生し、正しく見えるか尋ねます。画面が暗いままなら何もしないでください。すべて自動で元に戻り、この設定はオフのままになります。「はい」の回答はこのディスプレイについてのみ保持されます。3Dでは何も変わりません。まだ実際のディスプレイでは試されていません。"
+
+msgctxt "#67102"
+msgid "A test pattern will play for a few seconds in Dolby Vision, coded as these films are.[CR][CR]If you see it with its colours right, choose Yes when asked. If the screen stays dark or the colours look wrong, do nothing: everything goes back by itself."
+msgstr "これらの映画と同じ方式で符号化したDolby Visionのテストパターンを数秒間再生します。[CR][CR]正しい色で見えたら、尋ねられたときに「はい」を選んでください。画面が暗いままか色がおかしい場合は、何もしないでください。すべて自動で元に戻ります。"
+
+msgctxt "#67103"
+msgid "Do you see the test pattern, with its colours right? If your TV shows the kind of signal, it should say Dolby Vision.[CR]Yes sends 3D films shown in 2D as Dolby Vision to this display. Without an answer, everything goes back in 15 seconds."
+msgstr "テストパターンが正しい色で見えますか？テレビが信号の種類を表示する場合は、Dolby Visionと出るはずです。[CR]「はい」を選ぶと、2Dで表示する3D映画をこのディスプレイにDolby Visionで送ります。応答がない場合、15秒後にすべて元に戻ります。"
+
+msgctxt "#67104"
+msgid "3D films shown in 2D go out as Dolby Vision to this display"
+msgstr "2Dで表示する3D映画を、このディスプレイにDolby Visionで出力します"
+
+msgctxt "#67105"
+msgid "This input of the TV is not offering Dolby Vision now, or native Dolby Vision output is off. On many TVs it comes back when the input leaves its game mode. Then turn this on again. Until then these films go out as before."
+msgstr "このテレビ入力は現在Dolby Visionを提供していないか、ネイティブDolby Vision出力がオフです。多くのテレビでは、入力のゲームモードを解除すると戻ります。その後、もう一度オンにしてください。それまで、これらの映画はこれまでどおり出力されます。"
+
+msgctxt "#67106"
+msgid "The data that this Dolby Vision video makes its colours with is missing from this part of the file. The colours are approximate until it comes back."
+msgstr "このDolby Vision映像が色を作るためのデータが、ファイルのこの部分に欠けています。戻るまでの間、色はおおよそのものになります。"
+
+msgctxt "#67107"
+msgid "\"Dolby Vision for 3D films shown in 2D\" is off"
+msgstr "「2Dで表示する3D映画のDolby Vision」がオフです"
+
+msgctxt "#67108"
+msgid "this part of the file has no Dolby Vision data"
+msgstr "ファイルのこの部分にはDolby Visionのデータがありません"
+
+msgctxt "#67150"
+msgid "Ready to measure"
+msgstr "測定の準備ができました"
+
+msgctxt "#67151"
+msgid "There will be only colours on the screen. Leave the meter where it is and the room dark. Any button makes a pause, and nothing changes until you keep the result."
+msgstr "画面には色だけが表示されます。メーターはそのままにし、部屋を暗く保ってください。いずれかのボタンで一時停止します。結果を保存するまで何も変わりません。"
+
+msgctxt "#67152"
+msgid "Pause"
+msgstr "一時停止"
+
+msgctxt "#67153"
+msgid "About {0:s} min left. Nothing has changed."
+msgstr "残り約{0:s}分。何も変更していません。"
+
+msgctxt "#67154"
+msgid "Nothing has changed."
+msgstr "何も変更していません。"
+
+msgctxt "#67155"
+msgid "Stop measuring"
+msgstr "測定を中止"
+
+msgctxt "#67156"
+msgid "Plug the meter in again"
+msgstr "メーターを接続し直してください"
+
+msgctxt "#67157"
+msgid "It goes on where it was: nothing of what was read is lost."
+msgstr "中断したところから続けます: 読み取った内容は失われません。"
+
+msgctxt "#67158"
+msgid "This is another meter. Plug in the one that it began with."
+msgstr "これは別のメーターです。最初に使ったメーターを接続してください。"
+
+msgctxt "#67159"
+msgid "It is better with the correction"
+msgstr "補正すると良くなります"
+
+msgctxt "#67160"
+msgid "This display was right already"
+msgstr "このディスプレイはすでに正確でした"
+
+msgctxt "#67161"
+msgid "No correction made it better, so there is none."
+msgstr "どの補正でも改善しなかったため、補正はありません。"
+
+msgctxt "#67162"
+msgid "This is what your display gives"
+msgstr "お使いのディスプレイの実際の性能"
+
+msgctxt "#67163"
+msgid "Colours: how far off they are"
+msgstr "色: ずれの大きさ"
+
+msgctxt "#67164"
+msgid "Greys: how far off they are"
+msgstr "グレー: ずれの大きさ"
+
+msgctxt "#67165"
+msgid "Around 1, the eye hardly sees the difference; the lower the better."
+msgstr "1前後なら目で違いはほとんど分かりません。低いほど良好です。"
+
+msgctxt "#67166"
+msgid "Its brightest white"
+msgstr "最も明るい白"
+
+msgctxt "#67167"
+msgid "See it, half and half"
+msgstr "半分ずつで比較"
+
+msgctxt "#67168"
+msgid "Leave it as it was"
+msgstr "元のままにする"
+
+msgctxt "#67169"
+msgid "Save a report"
+msgstr "レポートを保存"
+
+msgctxt "#67170"
+msgid "Saved as {0:s}, with the other files of calibration."
+msgstr "{0:s} として、ほかのキャリブレーションファイルと一緒に保存しました。"
+
+msgctxt "#67171"
+msgid "Let Hades adapt HDR to this display"
+msgstr "このディスプレイへのHDRの調整をHadesに任せる"
+
+msgctxt "#67172"
+msgid "With what was measured. Turned off, the display does it in its own way."
+msgstr "測定した値を使います。オフの場合は、ディスプレイが独自の方法で行います。"
+
+msgctxt "#67173"
+msgid "Left: as it was. Right: corrected."
+msgstr "左: 補正前。右: 補正後。"
+
+msgctxt "#67174"
+msgid "Another colour"
+msgstr "別の色"
+
+msgctxt "#67175"
+msgid "Saved"
+msgstr "保存しました"
+
+msgctxt "#67176"
+msgid "This display is corrected from now on, with the picture mode that it has. What you had set by hand for it waits, and comes back if you undo this."
+msgstr "今後このディスプレイは、現在の映像モードで補正されます。手動で設定していた値は保留され、これを取り消すと戻ります。"
+
+msgctxt "#67177"
+msgid "What your display gives is written down in Your display, by hand."
+msgstr "ディスプレイの実際の性能は「ディスプレイの手動調整」に記録されます。"
+
+msgctxt "#67178"
+msgid "As it was before"
+msgstr "以前の状態です"
+
+msgctxt "#67179"
+msgid "The picture is the one that there was before the calibration."
+msgstr "映像はキャリブレーション前の状態です。"
+
+msgctxt "#67180"
+msgid "It stopped here"
+msgstr "ここで停止しました"
+
+msgctxt "#67181"
+msgid "The meter does not see the screen change. Check that its lens is against the square, with nothing in between."
+msgstr "メーターが画面の変化を検知できません。レンズが四角に当たっていて、間に何もないことを確認してください。"
+
+msgctxt "#67182"
+msgid "The readings of one same colour do not repeat. Leave the meter still, and turn off in the TV what changes the brightness by itself."
+msgstr "同じ色の読み取り値が一致しません。メーターを動かさず、テレビで明るさを自動で変える機能をオフにしてください。"
+
+msgctxt "#67183"
+msgid "There is light where the screen is black. Turn the lights down, and put the meter flat against the screen."
+msgstr "画面が黒の部分に光があります。部屋の照明を落とし、メーターを画面にぴったり当ててください。"
+
+msgctxt "#67184"
+msgid "The light changed on the way: the meter moved, or the brightness of the display did. Put the meter back in its place and try again."
+msgstr "途中で光が変化しました: メーターが動いたか、ディスプレイの明るさが変わりました。メーターを元の位置に戻して、もう一度お試しください。"
+
+msgctxt "#67185"
+msgid "The display changes the picture by itself. Turn off in the TV its dynamic contrast and its colour enhancers, and try again."
+msgstr "ディスプレイが映像を自動で変えています。テレビのダイナミックコントラストと色の強調機能をオフにして、もう一度お試しください。"
+
+msgctxt "#67186"
+msgid "The colours could not be shown on the screen. Try again; if it is the same, start the computer again."
+msgstr "色を画面に表示できませんでした。もう一度お試しください。同じ場合は、コンピューターを再起動してください。"
+
+msgctxt "#67187"
+msgid "The meter does not answer. Unplug it, plug it in again and try once more, in another USB port if you can."
+msgstr "メーターが応答しません。一度抜いて差し直し、できれば別のUSBポートで、もう一度お試しください。"
+
+msgctxt "#67188"
+msgid "Hades does not know the code that this meter asks for. Any other of the meters that it knows will do, and nothing of your display has changed."
+msgstr "Hadesは、このメーターが要求するコードを知りません。Hadesが知っているほかのメーターなら使えます。ディスプレイは何も変更されていません。"
+
+msgctxt "#67189"
+msgid "Some light still gets to the lens. Cover it whole and try again."
+msgstr "まだレンズに光が入っています。全体を覆って、もう一度お試しください。"
+
+msgctxt "#67190"
+msgid "The white cover of the meter is over its lens. Turn it aside and try again."
+msgstr "メーターの白いカバーがレンズを覆っています。横にずらして、もう一度お試しください。"
+
+msgctxt "#67191"
+msgid "There is more light than this meter can read. Lower the brightness of the display, or choose a smaller square in Advanced."
+msgstr "このメーターで読み取れる以上の光があります。ディスプレイの明るさを下げるか、アドバンスドで小さい四角を選んでください。"
+
+msgctxt "#67192"
+msgid "That file does not go with this meter. Choose another one, or the kind of your display."
+msgstr "そのファイルはこのメーターに合いません。別のファイルか、ディスプレイの種類を選んでください。"
+
+msgctxt "#67193"
+msgid "It could not be written. The picture is still the one that was there. Check that there is free space, and try again."
+msgstr "書き込めませんでした。映像は以前のままです。空き容量を確認して、もう一度お試しください。"
+
+msgctxt "#67194"
+msgid "The file could not be downloaded. Check that there is internet and try again, or give it to Hades from its page in a browser."
+msgstr "ファイルをダウンロードできませんでした。インターネット接続を確認してもう一度お試しになるか、ブラウザーのHadesのページからファイルを渡してください。"
+
+msgctxt "#67195"
+msgid "What came is not the file that it should be, so nothing of it was used. Try again later."
+msgstr "届いたファイルは本来のものではないため、使いませんでした。後でもう一度お試しください。"
+
+msgctxt "#67196"
+msgid "Calibrate your display with it in {0:s}"
+msgstr "ディスプレイのキャリブレーションは {0:s} で行えます"
+
+msgctxt "#67197"
+msgid "Remove the codes of the meters"
+msgstr "メーターのコードを削除"
+
+msgctxt "#67198"
+msgid "They are only on this computer, and can be downloaded again."
+msgstr "コードはこのコンピューター内にのみあり、もう一度ダウンロードできます。"
+
+msgctxt "#67199"
+msgid "It takes longer than others, and its brightness is a little less exact."
+msgstr "ほかの機種より時間がかかり、明るさの正確さも少し下がります。"
+
+msgctxt "#67200"
+msgid "Light"
+msgstr "光"
+
+msgctxt "#67201"
+msgid "Waveform"
+msgstr "波形"
+
+msgctxt "#67202"
+msgid "Colours"
+msgstr "色"
+
+msgctxt "#67203"
+msgid "Film"
+msgstr "映画"
+
+msgctxt "#67204"
+msgid "All"
+msgstr "すべて"
+
+msgctxt "#67205"
+msgid "The light of this scene"
+msgstr "このシーンの光"
+
+msgctxt "#67206"
+msgid "The light, by areas"
+msgstr "領域ごとの光"
+
+msgctxt "#67207"
+msgid "From left to right, as the picture. Higher is brighter."
+msgstr "左右は映像と同じです。上ほど明るくなります。"
+
+msgctxt "#67208"
+msgid "The colours of this scene"
+msgstr "このシーンの色"
+
+msgctxt "#67209"
+msgid "The light of the whole film"
+msgstr "映画全体の光"
+
+msgctxt "#67210"
+msgid "In the film"
+msgstr "映画"
+
+msgctxt "#67211"
+msgid "On your screen"
+msgstr "画面"
+
+msgctxt "#67212"
+msgid "Brightest"
+msgstr "最大"
+
+msgctxt "#67213"
+msgid "Average"
+msgstr "平均"
+
+msgctxt "#67214"
+msgid "Your screen reaches here"
+msgstr "画面の上限"
+
+msgctxt "#67215"
+msgid "At the limit: {0} % of the picture"
+msgstr "上限: 映像の{0} %"
+
+msgctxt "#67216"
+msgid "{0} % loses detail"
+msgstr "{0} %でディテール消失"
+
+msgctxt "#67217"
+msgid "Hades lowers what is above {0}. The rest goes out as in the film."
+msgstr "Hadesは{0}より上を下げます。残りは映画のとおりに出力します。"
+
+msgctxt "#67218"
+msgid "It goes out as in the film."
+msgstr "映画のとおりに出力します。"
+
+msgctxt "#67219"
+msgid "Hades lowers all of the light."
+msgstr "Hadesは光全体を下げます。"
+
+msgctxt "#67220"
+msgid "Hades raises all of the light."
+msgstr "Hadesは光全体を上げます。"
+
+msgctxt "#67221"
+msgid "Hades raises what is below {0}. The rest goes out as in the film."
+msgstr "Hadesは{0}より下を上げます。残りは映画のとおりに出力します。"
+
+msgctxt "#67222"
+msgid "Hades lowers what is below {0}. The rest goes out as in the film."
+msgstr "Hadesは{0}より下を下げます。残りは映画のとおりに出力します。"
+
+msgctxt "#67223"
+msgid "Hades raises what is above {0}. The rest goes out as in the film."
+msgstr "Hadesは{0}より上を上げます。残りは映画のとおりに出力します。"
+
+msgctxt "#67224"
+msgid "Hades raises some of the light and lowers some."
+msgstr "Hadesは光の一部を上げ、一部を下げます。"
+
+msgctxt "#67225"
+msgid "Dolby Vision: your TV adapts the light. This is the film, as it is sent to it."
+msgstr "Dolby Vision: 光はテレビが調整します。これはテレビに送る映画そのままです。"
+
+msgctxt "#67226"
+msgid "This is the light that goes out. That of the film cannot be measured in this video."
+msgstr "これは出力する光です。この映像では映画の光は測定できません。"
+
+msgctxt "#67227"
+msgid "The whole film, as far as you have seen it"
+msgstr "映画全体 (視聴した範囲)"
+
+msgctxt "#67228"
+msgid "not seen yet"
+msgstr "未視聴"
+
+msgctxt "#67229"
+msgid "Shadows {0} %  ·  Midtones {1} %  ·  Highlights {2} %"
+msgstr "シャドウ {0} %  ·  中間調 {1} %  ·  ハイライト {2} %"
+
+msgctxt "#67230"
+msgid "Shadows below {0}, highlights above {1}"
+msgstr "シャドウは{0}未満、ハイライトは{1}超"
+
+msgctxt "#67231"
+msgid "Each point is a colour of the picture. A screen can show those inside its triangle."
+msgstr "各点は映像の色です。画面は三角形の内側の色を表示できます。"
+
+msgctxt "#67232"
+msgid "Inside {0}: {1} %"
+msgstr "{0}内: {1} %"
+
+msgctxt "#67233"
+msgid "Left, right: view  ·  Up, down: size  ·  OK: mark the limits  ·  Back: close"
+msgstr "左右: 表示  ·  上下: サイズ  ·  OK: 上限をマーク  ·  戻る: 閉じる"
+
+msgctxt "#67234"
+msgid "without the profile: {0}"
+msgstr "プロファイルなし: {0}"
+
+msgctxt "#67235"
+msgid "It goes out as in the film. Your TV adapts by itself what is above {0}."
+msgstr "映画のとおりに出力します。{0}より上はテレビが自分で調整します。"
+
+msgctxt "#67236"
+msgid "95, 99 and 99.9 % of the picture below:"
+msgstr "映像の95、99、99.9 %がこれ以下:"
+
+msgctxt "#67237"
+msgid "Scene with L3 applied"
+msgstr "L3適用後のシーン"
+
+msgctxt "#67238"
+msgid "Red"
+msgstr "赤"
+
+msgctxt "#67239"
+msgid "Green"
+msgstr "緑"
+
+msgctxt "#67240"
+msgid "Blue"
+msgstr "青"
+
+msgctxt "#67241"
+msgid "Analyser: corner when small"
+msgstr "アナライザー: 小さいときの位置"
+
+msgctxt "#67242"
+msgid "Where the video analyser goes when it is small. The key \"down\" moves it to the next corner too."
+msgstr "ビデオアナライザーを小さくしたときの表示位置です。「下」キーでも次の隅に移動します。"
+
+msgctxt "#67243"
+msgid "Analyser: scale of the light"
+msgstr "アナライザー: 光の目盛り"
+
+msgctxt "#67244"
+msgid "How far the graphs of the video analyser go. As the scene: up to what the scene has, so that a dark one is seen large too; it grows at once and shrinks slowly. Always whole: up to 10,000 nits, to compare one scene with another. An SDR video always goes from 0 to 100 %."
+msgstr "ビデオアナライザーのグラフの上限です。シーンに合わせる: シーンにある値まで表示するので、暗いシーンも大きく見えます。拡大はすぐに、縮小はゆっくり行います。常に全範囲: 10,000 nitsまで表示し、シーン同士を比較できます。SDR映像は常に0から100 %です。"
+
+msgctxt "#67245"
+msgid "As the scene"
+msgstr "シーンに合わせる"
+
+msgctxt "#67246"
+msgid "Always whole"
+msgstr "常に全範囲"
+
+msgctxt "#67247"
+msgid "100 % of your screen"
+msgstr "画面の100 %"
+
+msgctxt "#67248"
+msgid "Sent to your TV"
+msgstr "テレビへの出力"
+
+msgctxt "#67249"
+msgid "Shows, over the video that plays, the light of the film and that of your screen: where each brightness goes, how it is spread over the picture, its colours and how the light of the whole film has been so far. Left and right change the view, up and down the size, OK marks where the picture is at a limit, and Back closes it. It is opened with Shift+V on a keyboard, with its button in the bar of the video in Estuary and LibreELEC Hades, or from the player information (key O), which offers it even with this off. It never changes the picture nor the Dolby Vision signal, and it stops by itself where it would cost frames. Closed, it does nothing."
+msgstr "再生中の映像の上に、映画の光と画面の光を表示します: 各明るさがどこに出るか、画面内での分布、色、そして映画全体の光のこれまでの推移です。左右で表示を切り替え、上下でサイズを変え、OKで映像が上限に達している場所をマークし、戻るで閉じます。キーボードのShift+V、Estuary と LibreELEC Hades の映像操作バーのボタン、またはプレーヤー情報 (Oキー) から開きます。プレーヤー情報では、この設定がオフでも開けます。映像やDolby Vision信号は一切変えず、コマ落ちの原因になる場合は自動で停止します。閉じている間は何もしません。"
+
+msgctxt "#67250"
+msgid "Hades lowers some of the light."
+msgstr "Hadesは光の一部を下げます。"
+
+msgctxt "#67251"
+msgid "Hades raises some of the light."
+msgstr "Hadesは光の一部を上げます。"
+
+msgctxt "#67280"
+msgid "Measure your display with a colour meter, correct it with a 3D LUT or by hand, see test patterns, adjust films to your taste, and tell Hades the shape of your screen."
+msgstr "カラーメーターでディスプレイを測定し、3D LUTや手動で補正し、テストパターンを確認し、映画を好みに調整し、画面の形をHadesに伝えます。"
+
+msgctxt "#67281"
+msgid "What this meter corrects"
+msgstr "このメーターが補正できること"
+
+msgctxt "#67282"
+msgid "It sees whether all the greys have the same tint, and how bright each one is: that is what it corrects. Which white and which colours your display has, it cannot say: the white hardly changes, and the colours stay as they are."
+msgstr "すべてのグレーが同じ色合いかどうかと、それぞれの明るさを確認でき、それを補正します。ディスプレイの白や色がどのようなものかは分からないため、白はほとんど変わらず、色はそのままです。"
+
+msgctxt "#67283"
+msgid "With a correction file (.ccmx) made for this meter and a display like yours, it corrects all of it. You can give it to Hades from its page in a browser."
+msgstr "このメーターとお使いのようなディスプレイ向けに作られた補正ファイル (.ccmx) があれば、すべてを補正できます。ブラウザーのページからHadesに渡せます。"
+
+msgctxt "#67284"
+msgid "It corrects greys and brightness, and takes longer than others."
+msgstr "グレーと明るさを補正します。ほかの機種より時間がかかります。"
+
+msgctxt "#67285"
+msgid "Writes down the brightness and the black of your display. It corrects nothing."
+msgstr "ディスプレイの明るさと黒を記録します。何も補正しません。"
+
+msgctxt "#67286"
+msgid "The greys take the tint of your display's white, and shadows and lights go where they should."
+msgstr "グレーはディスプレイの白の色合いになり、暗部と明部が正しい明るさになります。"
+
+msgctxt "#67287"
+msgid "Against your display's own white. Its colours are not corrected."
+msgstr "ディスプレイ自身の白を基準にします。色は補正しません。"
+
+msgctxt "#67288"
+msgid "That file does not go with this meter. Choose another one, or go on without it."
+msgstr "そのファイルはこのメーターに合いません。別のファイルを選ぶか、ファイルなしで進んでください。"
+
+msgctxt "#67289"
+msgid "You can go on: two minutes, first with a black screen."
+msgstr "先に進めます: 2分間で、最初は黒い画面です。"
+
+msgctxt "#67401"
+msgid "Light of this scene"
+msgstr "このシーンの光"
+
+msgctxt "#67403"
+msgid "Dropped / skipped, in all"
+msgstr "破棄 / スキップの合計"
+
+msgctxt "#67404"
+msgid "See every value (L1 to L255, RPU)"
+msgstr "すべての値を見る (L1からL255、RPU)"
+
+msgctxt "#67407"
+msgid "Your sound"
+msgstr "お使いの音声"
+
+msgctxt "#67408"
+msgid ", as far as it has played"
+msgstr "、再生した範囲まで"
+
+msgctxt "#67409"
+msgid "Pictures lost"
+msgstr "失われたコマ"
+
+msgctxt "#67410"
+msgid "Ceiling"
+msgstr "上限"
+
+msgctxt "#67411"
+msgid "equalizer"
+msgstr "イコライザー"
+
+msgctxt "#67412"
+msgid "room correction"
+msgstr "ルーム補正"
+
+msgctxt "#67413"
+msgid "speakers set by hand"
+msgstr "スピーカーを手動設定"
+
+msgctxt "#67414"
+msgid "volume {0:s}"
+msgstr "音量 {0:s}"
+
+msgctxt "#67415"
+msgid "centre {0:s}"
+msgstr "センター {0:s}"
+
+msgctxt "#67416"
+msgid "centre not at the track's level"
+msgstr "センターがトラックの音量と異なる"
+
+msgctxt "#67417"
+msgid "compression {0:s}"
+msgstr "圧縮 {0:s}"
+
+msgctxt "#67418"
+msgid "LFE added at {0:s}"
+msgstr "LFEを{0:s}で追加"
+
+msgctxt "#67419"
+msgid "stereo on every speaker"
+msgstr "ステレオを全スピーカーに出力"
+
+msgctxt "#67420"
+msgid "dialogue at 0 dB"
+msgstr "ダイアログを0 dB"
+
+msgctxt "#67421"
+msgid "sound {0:s} s later"
+msgstr "音声を{0:s}秒遅らせる"
+
+msgctxt "#67422"
+msgid "sound {0:s} s earlier"
+msgstr "音声を{0:s}秒早める"
+
+msgctxt "#67423"
+msgid "Draws the light of a Dolby Vision film on the Dolby Vision page of the player information (key O): the brightest frame and the average light of each moment, from the metadata of every frame. A film on a disk of this device is drawn whole: it is read once in the background, at the lowest priority and at a bounded rate, and the result is kept for the next time. One from your network or from the internet is drawn as it plays, and nothing more is read for it."
+msgstr "Dolby Visionの映画の光を、プレーヤー情報 (Oキー) のDolby Visionページに描きます: 全フレームのメタデータから、各時点の最も明るいフレームと平均の光を表示します。この機器のディスクにある映画は全体を描きます: バックグラウンドで最低の優先度と制限した速度で一度だけ読み取り、結果は次回のために保存します。ネットワークやインターネット上の映画は再生に合わせて描き、このために追加で読み取ることはありません。"
