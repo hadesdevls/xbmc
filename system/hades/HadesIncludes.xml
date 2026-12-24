@@ -80,6 +80,10 @@
 		<value condition="String.IsEqual(Window(Home).Property(hades.dv.l2),0)">$ADDON[skin.estuary 31838]</value>
 		<value>$INFO[Window(Home).Property(hades.dv.l2)]$INFO[Window(Home).Property(hades.dv.l2targets),: , nits]</value>
 	</variable>
+	<variable name="HadesDVL6Var">
+		<value condition="String.IsEqual(Window(Home).Property(hades.dv.l6),none)">$ADDON[skin.estuary 31834]</value>
+		<value>$INFO[Window(Home).Property(hades.dv.l6)]</value>
+	</variable>
 	<variable name="HadesDVL9Var">
 		<value condition="String.IsEqual(Window(Home).Property(hades.dv.l9),custom)">$ADDON[skin.estuary 32811]</value>
 		<value>$INFO[Window(Home).Property(hades.dv.l9)]</value>
@@ -181,7 +185,7 @@
 	</variable>
 	<variable name="HadesOutCllVar">
 		<value condition="String.IsEqual(Window(Home).Property(hades.out.cll),none)">$ADDON[skin.estuary 31834]</value>
-		<value>$INFO[Window(Home).Property(hades.out.cll),, nits]</value>
+		<value>$INFO[Window(Home).Property(hades.out.cll)]</value>
 	</variable>
 	<variable name="HadesOutColorspaceVar">
 		<value condition="String.IsEqual(Window(Home).Property(hades.out.colorspace),Default)">$ADDON[skin.estuary 31826]</value>
@@ -294,7 +298,7 @@
 	</variable>
 	<variable name="HadesSrcCllVar">
 		<value condition="String.IsEqual(Window(Home).Property(hades.src.cll),none)">$ADDON[skin.estuary 31834]</value>
-		<value>$INFO[Window(Home).Property(hades.src.cll),, nits]</value>
+		<value>$INFO[Window(Home).Property(hades.src.cll)]</value>
 	</variable>
 	<variable name="HadesSubtitleCodecVar">
 		<value condition="Window.IsActive(fullscreenvideo)">$MAP[HadesCodecMap, VideoPlayer.SubtitleCodec]</value>

@@ -379,8 +379,8 @@ protected:
   //! when SetHDR() was given its picture: its colour (primaries, AVCOL_PRI_*, whether Kodi chose
   //! them, the range; PLAYERINFO::ColourText() says them, in the words of the interface where
   //! they are shown), its matrix, its mastering display (max / min, cd/m2) and its light levels
-  //! (MaxCLL / MaxFALL, or "none"); an empty part is not given. Nothing while no video plays
-  //! (known is false). From any thread.
+  //! (MaxCLL / MaxFALL, -1 where the video gives none: PLAYERINFO::LightLevelsText() says them); an
+  //! empty part is not given. Nothing while no video plays (known is false). From any thread.
   //! (Hades: and its transfer function as a number, AVCOL_TRC_*, -1 while no video plays, for
   //! what the video is where its stream does not say: PLAYERINFO::SourceHdrType())
   struct SourceColour
@@ -391,7 +391,8 @@ protected:
     bool fullRange = false;
     std::string matrix;
     std::string mastering;
-    std::string cll;
+    int maxCll = -1;
+    int maxFall = -1;
     int transfer = -1;
   };
   SourceColour GetSourceColour() const;

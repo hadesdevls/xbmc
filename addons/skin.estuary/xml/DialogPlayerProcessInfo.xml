@@ -659,8 +659,8 @@
 						<param name="value" value="$VAR[HadesSrcCllVar]"/>
 						<param name="visible" value="!String.IsEmpty(Window(Home).Property(hades.src.cll))"/>
 						<param name="flash" value="src.cll"/>
-						<param name="valuewidth" value="200"/>
-						<param name="namewidth" value="330"/>
+						<param name="valuewidth" value="310"/>
+						<param name="namewidth" value="220"/>
 					</include>
 					<include content="HadesPanelRow">
 						<param name="name" value="HDR10+"/>
@@ -1137,7 +1137,7 @@
 					</include>
 					<include content="HadesPanelRowFlash">
 						<param name="name" value="$LOCALIZE[31663]"/>
-						<param name="value" value="$INFO[Window(Home).Property(hades.dv.l6),, nits]"/>
+						<param name="value" value="$VAR[HadesDVL6Var]"/>
 						<param name="visible" value="!String.IsEmpty(Window(Home).Property(hades.dv.l6))"/>
 						<param name="flash" value="dv.l6"/>
 						<param name="namewidth" value="250"/>
