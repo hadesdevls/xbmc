@@ -1850,6 +1850,7 @@ struct PairTimes
   double decoderMs{0.0}; //!< in the decoder: sending it packets, asking it for pictures
   double copyMs{0.0}; //!< copying: a view out of the graphics card, both views into one picture
   double elapsedMs{0.0}; //!< from the picture before to this one, with all that is not above
+  double videoMs{0.0}; //!< and in the video, by the times of the two (0: not known; VideoMs())
 };
 
 //! Hades: the share of the time spent neither in the decoder nor in copies (it is spent waiting
@@ -1859,8 +1860,24 @@ inline constexpr double HELD_BY_DRAW_SHARE = 0.25;
 //! Hades: with less than that, the share of the time spent in the decoder from which it is the
 //! decoder, and under which it is the copies
 inline constexpr double HELD_BY_DECODER_SHARE = 0.25;
+//! Hades: the pictures come faster than those of the video by this much: a playback that is late
+//! still, for something that is over (a source that stalled, a decoder opened again), and catches up
+inline constexpr double CATCHING_UP = 0.95;
 //! Hades: a longer time between two pictures is a pause or a source that had nothing: not counted
 inline constexpr double PAIR_GAP_MS = 1000.0;
+
+/*!
+ * \brief Hades: how long the video lasts from a picture to the next one, by their times in
+ *        microseconds and not by the rate that the file declares, which can be wrong
+ * \return in milliseconds; 0 where it is not known: a jump, a time that is missing or repeated
+ */
+constexpr double VideoMs(int64_t before, int64_t now)
+{
+  if (before == INT64_MIN || now == INT64_MIN || now <= before ||
+      now - before >= static_cast<int64_t>(PAIR_GAP_MS * 1000.0))
+    return 0.0;
+  return static_cast<double>(now - before) / 1000.0;
+}
 
 /*!
  * \brief Hades: which stage holds back a playback that falls behind, by where the time went
@@ -1870,12 +1887,15 @@ inline constexpr double PAIR_GAP_MS = 1000.0;
  * picture of wait for the decoder and 28 ms from one to the next; until then such a playback was
  * put down to the processor, the stream opened again with the graphics card's decoder for the base
  * view, and there each picture took 37 ms.
- * Where the time was not measured, it is taken for the decoder.
+ * Where the time was not measured, it is taken for the decoder. Nothing holds back a playback that
+ * catches up: it is late still, and each stage is faster than the video.
  */
 inline HeldBy WhoHoldsBack(const PairTimes& times)
 {
   if (!(times.elapsedMs > 0.0))
     return HeldBy::DECODER;
+  if (times.elapsedMs < CATCHING_UP * times.videoMs)
+    return HeldBy::NOTHING;
   const double elsewhere = times.elapsedMs - times.decoderMs - times.copyMs;
   if (elsewhere >= HELD_BY_DRAW_SHARE * times.elapsedMs)
     return HeldBy::DRAW;
@@ -1935,6 +1955,7 @@ inline bool Paced(Pace& pace, bool late, bool judged, const PairTimes& times = {
     pace.window.decoderMs += times.decoderMs;
     pace.window.copyMs += times.copyMs;
     pace.window.elapsedMs += times.elapsedMs;
+    pace.window.videoMs += times.videoMs;
     ++pace.timed;
   }
   if (pace.inWindow < PACE_WINDOW)
@@ -1944,7 +1965,7 @@ inline bool Paced(Pace& pace, bool late, bool judged, const PairTimes& times = {
   pace.slowWindows = pace.heldBy == HeldBy::DECODER ? pace.slowWindows + 1 : 0;
   const double pictures = pace.timed ? pace.timed : 1.0;
   pace.said = {pace.window.decoderMs / pictures, pace.window.copyMs / pictures,
-               pace.window.elapsedMs / pictures};
+               pace.window.elapsedMs / pictures, pace.window.videoMs / pictures};
   pace.saidLate = pace.lateInWindow;
   pace.window = {};
   pace.timed = 0;

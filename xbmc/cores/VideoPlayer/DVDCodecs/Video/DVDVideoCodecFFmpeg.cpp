@@ -1124,6 +1124,8 @@ int CDVDVideoCodecFFmpeg::ReceiveMultiviewFrame(int result)
       const auto before = std::exchange(m_multiviewLast, now);
       if (before != std::chrono::steady_clock::time_point{})
         times.elapsedMs = ms(now - before);
+      const int64_t pts = m_pDecodedFrame->best_effort_timestamp;
+      times.videoMs = KODI::MULTIVIEW::VideoMs(std::exchange(m_multiviewLastPts, pts), pts);
       const double fps = m_hints.fpsrate > 0 && m_hints.fpsscale > 0
                              ? static_cast<double>(m_hints.fpsrate) / m_hints.fpsscale
                              : 0.0;
@@ -2961,6 +2963,7 @@ void CDVDVideoCodecFFmpeg::Reset()
     // out: what was found of the pace until then stands (KODI::MULTIVIEW::PaceAfterFlush())
     m_multiview->Reset((m_codecControlFlags & DVD_CODEC_CTRL_DROP_ANY) != 0);
     m_multiviewLast = {};
+    m_multiviewLastPts = AV_NOPTS_VALUE;
   }
 
   if (m_pHardware)

@@ -325,6 +325,7 @@ protected:
   std::chrono::steady_clock::duration m_multiviewCopy{};
   //! Hades: ... and when that picture went out; none after a seek
   std::chrono::steady_clock::time_point m_multiviewLast{};
+  int64_t m_multiviewLastPts{AV_NOPTS_VALUE};
   //! Hades: what was last said to hold the playback back (CDataCacheCore::SetVideoViewsHeldBy())
   KODI::MULTIVIEW::HeldBy m_multiviewHeldTold{KODI::MULTIVIEW::HeldBy::NOTHING};
   bool m_multiviewNvdecLost = false;
