@@ -4744,9 +4744,6 @@ std::optional<double> CActiveAE::StartError(CActiveAEStream* stream)
   const CSampleBuffer* buf = stream->m_processingBuffers->m_outputSamples.front();
   if (!buf->timestamp)
     return std::nullopt;
-  AEDelayStatus status;
-  // (Hades: no period of the sink's own silence goes before the packet after this measure)
-  m_stats.GetDelayHoldingSilence(status);
   const double speed = stream->GetSyncSpeed();
   const double pts = *buf->timestamp - static_cast<double>(buf->pkt_start_offset) * 1000 /
                                            buf->pkt->config.sample_rate * buf->mediaSpeed;
@@ -4758,18 +4755,26 @@ std::optional<double> CActiveAE::StartError(CActiveAEStream* stream)
   // late by that much, and 16 frames were left out that were not late, the sound ahead by them for
   // the whole film. A read that took more than half a sample is taken again, a few times at most,
   // and the closest is used.
+  // The delay is taken again with it: it is told down to nothing and no further, so one from before
+  // a stop of the thread that is longer than what the device held then is no delay any more. After
+  // a pause for lack of data the device holds little, and a stop of 120 ms there put passthrough
+  // 20 ms and more off, with nothing after it that measures it again.
   const int64_t halfSample = CurrentHostFrequency() / (2 * buf->pkt->config.sample_rate);
   std::optional<double> error;
   int64_t closest = 0;
   for (int i = 0; i < START_CLOCK_READS_MAX; ++i)
   {
+    const int64_t asked = CurrentHostCounter();
+    // (no period of the sink's own silence goes before the packet after this measure)
+    AEDelayStatus status;
+    m_stats.GetDelayHoldingSilence(status);
     const int64_t before = CurrentHostCounter();
     const double clock = stream->m_pClock->GetClock();
     const int64_t after = CurrentHostCounter();
-    if (!error || after - before < closest)
+    if (!error || after - asked < closest)
     {
-      closest = after - before;
-      error = pts - DelayAt(status, before + closest / 2) * 1000 * speed - clock;
+      closest = after - asked;
+      error = pts - DelayAt(status, before + (after - before) / 2) * 1000 * speed - clock;
     }
     if (closest <= halfSample)
       break;
