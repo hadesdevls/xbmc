@@ -1774,3 +1774,27 @@ msgstr "Sænk forforstærkerens gain for at undgå klipning."
 msgctxt "#65849"
 msgid "Audio output changed. Open the equalizer again."
 msgstr "Lydudgangen er ændret. Åbn equalizeren igen."
+
+msgctxt "#65850"
+msgid "Confirm this picture profile?"
+msgstr "Bekræft denne billedprofil?"
+
+msgctxt "#65851"
+msgid "Profile {0:d} is for this movie only. Your saved settings won’t change."
+msgstr "Profil {0:d} gælder kun for denne film. Dine gemte indstillinger ændres ikke."
+
+msgctxt "#65852"
+msgid "Press Enter on a USB keyboard or OK on a remote with a USB receiver."
+msgstr "Tryk på Enter på et USB-tastatur eller OK på en fjernbetjening med USB-modtager."
+
+msgctxt "#65853"
+msgid "Compare again"
+msgstr "Sammenlign igen"
+
+msgctxt "#65854"
+msgid "Confirm"
+msgstr "Bekræft"
+
+msgctxt "#65855"
+msgid "End comparison"
+msgstr "Afslut"

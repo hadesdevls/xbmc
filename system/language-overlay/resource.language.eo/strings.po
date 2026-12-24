@@ -5362,3 +5362,27 @@ msgstr "Malpliigu la amplifon de la antaŭamplifilo por eviti fortranĉon de la 
 msgctxt "#65849"
 msgid "Audio output changed. Open the equalizer again."
 msgstr "La soneligo ŝanĝiĝis. Remalfermu la ekvalizilon."
+
+msgctxt "#65850"
+msgid "Confirm this picture profile?"
+msgstr "Ĉu konfirmi ĉi tiun bildprofilon?"
+
+msgctxt "#65851"
+msgid "Profile {0:d} is for this movie only. Your saved settings won’t change."
+msgstr "Profilo {0:d} validas nur por ĉi tiu filmo. Viaj konservitaj agordoj ne ŝanĝiĝos."
+
+msgctxt "#65852"
+msgid "Press Enter on a USB keyboard or OK on a remote with a USB receiver."
+msgstr "Premu Enter sur USB-klavaro aŭ OK sur teleregilo kun USB-ricevilo."
+
+msgctxt "#65853"
+msgid "Compare again"
+msgstr "Kompari denove"
+
+msgctxt "#65854"
+msgid "Confirm"
+msgstr "Konfirmi"
+
+msgctxt "#65855"
+msgid "End comparison"
+msgstr "Fini komparon"

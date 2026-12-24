@@ -14190,7 +14190,12 @@ void CWinSystemGbmGLESContext::PublishDVInfo(bool force)
   if (outputEpoch && *outputEpoch)
   {
     if (m_profileOwner)
-      m_profileOwner->Interrupt();
+    {
+      if (force)
+        m_profileOwner->Interrupt();
+      else
+        m_profileOwner->StartPublication();
+    }
     home->FinishPlayerInfo(*outputEpoch, false);
   }
   // Details use the source and output just published. Complete them before
@@ -17857,7 +17862,7 @@ void CWinSystemGbmGLESContext::PublishPlayerInfo(bool summary, std::optional<boo
   // when the last reader has left or while the video is changing.
 #ifdef HAVE_DVBRIDGE
   if (m_profileOwner)
-    m_profileOwner->Interrupt();
+    m_profileOwner->StartPublication();
 #endif
   const uint64_t detailsEpoch = home->BeginPlayerInfo();
   if (detailsEpoch != m_detailsHomeEpoch)

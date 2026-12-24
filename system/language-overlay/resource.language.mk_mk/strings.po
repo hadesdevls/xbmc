@@ -8290,3 +8290,27 @@ msgstr "Намалете го засилувањето на предзасилу
 msgctxt "#65849"
 msgid "Audio output changed. Open the equalizer again."
 msgstr "Аудиоизлезот е променет. Отворете го еквилајзерот повторно."
+
+msgctxt "#65850"
+msgid "Confirm this picture profile?"
+msgstr "Да се потврди овој профил на сликата?"
+
+msgctxt "#65851"
+msgid "Profile {0:d} is for this movie only. Your saved settings won’t change."
+msgstr "Профилот {0:d} е само за овој филм. Зачуваните поставки нема да се променат."
+
+msgctxt "#65852"
+msgid "Press Enter on a USB keyboard or OK on a remote with a USB receiver."
+msgstr "Притиснете Enter на USB тастатура или OK на далечински управувач со USB приемник."
+
+msgctxt "#65853"
+msgid "Compare again"
+msgstr "Спореди пак"
+
+msgctxt "#65854"
+msgid "Confirm"
+msgstr "Потврди"
+
+msgctxt "#65855"
+msgid "End comparison"
+msgstr "Заврши споредба"

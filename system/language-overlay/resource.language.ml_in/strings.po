@@ -17906,3 +17906,27 @@ msgstr "ക്ലിപ്പിങ് ഒഴിവാക്കാൻ പ്ര�
 msgctxt "#65849"
 msgid "Audio output changed. Open the equalizer again."
 msgstr "ഓഡിയോ ഔട്ട്‌പുട്ട് മാറി. ഇക്വലൈസർ വീണ്ടും തുറക്കുക."
+
+msgctxt "#65850"
+msgid "Confirm this picture profile?"
+msgstr "ഈ ചിത്ര പ്രൊഫൈൽ സ്ഥിരീകരിക്കണോ?"
+
+msgctxt "#65851"
+msgid "Profile {0:d} is for this movie only. Your saved settings won’t change."
+msgstr "പ്രൊഫൈൽ {0:d} ഈ സിനിമയ്ക്ക് മാത്രം. സംരക്ഷിച്ച ക്രമീകരണങ്ങൾ മാറില്ല."
+
+msgctxt "#65852"
+msgid "Press Enter on a USB keyboard or OK on a remote with a USB receiver."
+msgstr "USB കീബോർഡിൽ Enter അല്ലെങ്കിൽ USB റിസീവറുള്ള റിമോട്ടിൽ OK അമർത്തുക."
+
+msgctxt "#65853"
+msgid "Compare again"
+msgstr "വീണ്ടും താരതമ്യം ചെയ്യുക"
+
+msgctxt "#65854"
+msgid "Confirm"
+msgstr "സ്ഥിരീകരിക്കുക"
+
+msgctxt "#65855"
+msgid "End comparison"
+msgstr "താരതമ്യം അവസാനിപ്പിക്കുക"

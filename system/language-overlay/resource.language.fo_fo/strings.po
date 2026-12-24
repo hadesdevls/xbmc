@@ -12010,3 +12010,27 @@ msgstr "Minka um styrkingina í forstyrkjaranum, so topparnir á ljóðmerkinum 
 msgctxt "#65849"
 msgid "Audio output changed. Open the equalizer again."
 msgstr "Ljóðúttakið er broytt. Lat javnaran upp aftur."
+
+msgctxt "#65850"
+msgid "Confirm this picture profile?"
+msgstr "Vátta henda myndaprofilin?"
+
+msgctxt "#65851"
+msgid "Profile {0:d} is for this movie only. Your saved settings won’t change."
+msgstr "Profilur {0:d} er bara til henda filmin. Goymdu stillingarnar broytast ikki."
+
+msgctxt "#65852"
+msgid "Press Enter on a USB keyboard or OK on a remote with a USB receiver."
+msgstr "Trýst á Enter á einum USB-knappaborði ella OK á eini fjarstýring við USB-móttakara."
+
+msgctxt "#65853"
+msgid "Compare again"
+msgstr "Samanber aftur"
+
+msgctxt "#65854"
+msgid "Confirm"
+msgstr "Vátta"
+
+msgctxt "#65855"
+msgid "End comparison"
+msgstr "Enda samanbering"

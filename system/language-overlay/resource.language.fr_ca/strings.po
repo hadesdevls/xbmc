@@ -3218,3 +3218,27 @@ msgstr "Réduisez le gain du préamplificateur pour éviter l’écrêtage."
 msgctxt "#65849"
 msgid "Audio output changed. Open the equalizer again."
 msgstr "La sortie audio a changé. Ouvrez de nouveau l’égaliseur."
+
+msgctxt "#65850"
+msgid "Confirm this picture profile?"
+msgstr "Confirmer ce profil d’image?"
+
+msgctxt "#65851"
+msgid "Profile {0:d} is for this movie only. Your saved settings won’t change."
+msgstr "Le profil {0:d} s’applique seulement à ce film. Vos réglages enregistrés restent inchangés."
+
+msgctxt "#65852"
+msgid "Press Enter on a USB keyboard or OK on a remote with a USB receiver."
+msgstr "Appuyez sur la touche Enter d’un clavier USB ou sur OK avec une télécommande à récepteur USB."
+
+msgctxt "#65853"
+msgid "Compare again"
+msgstr "Comparer encore"
+
+msgctxt "#65854"
+msgid "Confirm"
+msgstr "Confirmer"
+
+msgctxt "#65855"
+msgid "End comparison"
+msgstr "Terminer"

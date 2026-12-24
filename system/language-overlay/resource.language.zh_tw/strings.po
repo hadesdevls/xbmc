@@ -738,3 +738,27 @@ msgstr "請降低前級擴大機的增益，以免發生削波。"
 msgctxt "#65849"
 msgid "Audio output changed. Open the equalizer again."
 msgstr "音訊輸出已變更。請重新開啟等化器。"
+
+msgctxt "#65850"
+msgid "Confirm this picture profile?"
+msgstr "確認此畫面設定檔？"
+
+msgctxt "#65851"
+msgid "Profile {0:d} is for this movie only. Your saved settings won’t change."
+msgstr "設定檔 {0:d} 僅用於這部影片。已儲存的設定不會變更。"
+
+msgctxt "#65852"
+msgid "Press Enter on a USB keyboard or OK on a remote with a USB receiver."
+msgstr "按 USB 鍵盤上的 Enter 鍵，或按配有 USB 接收器的遙控器上的 OK 鍵。"
+
+msgctxt "#65853"
+msgid "Compare again"
+msgstr "重新比較"
+
+msgctxt "#65854"
+msgid "Confirm"
+msgstr "確認"
+
+msgctxt "#65855"
+msgid "End comparison"
+msgstr "結束比較"

@@ -10,6 +10,8 @@
 
 #include "settings/HadesProfilePreview.h"
 
+class CGUIDialogYesNo;
+
 namespace KODI::SETTINGS::PROFILES::PREVIEW
 {
 //! A private, in-process owner on the TV thread. The TV supplies the movie,
@@ -89,12 +91,26 @@ public:
     return true;
   }
 
-  //! A changed output or a new detail pass invalidates the previously
-  //! displayed controls until the next complete, matching publication.
-  void Interrupt()
+  //! Do not allow any answer while the display fields are changing. A
+  //! regular synchronous pass will supply its matching receipt before
+  //! the next UI frame, even while video is paused.
+  void StartPublication()
   {
     if (m_state)
+    {
       m_state->complete = false;
+      if (m_state->offer)
+        m_state->offer->stamp = 0;
+    }
+  }
+
+  //! A forced change or a failed publication must also invalidate a
+  //! gesture that straddled it, even if the next frame settles again.
+  void Interrupt()
+  {
+    StartPublication();
+    if (m_state && m_state->offer)
+      ++m_state->offer->interruptions;
   }
 
   //! Only called with a receipt from Home, immediately after finishing the
@@ -104,16 +120,15 @@ public:
     if (!Valid(now) || !m_state->grant)
       return;
     auto& s = *m_state;
-    s.complete = false;
     if (receipt.revision <= s.grant->previous || receipt.stamp < s.wait)
-      return;
+      return Interrupt();
     auto next = s.picture;
     next.sample = next.revision = receipt.revision;
     next.settled = true;
     next.processing = receipt.processing;
     next.signal = "dv"; // only a confirmed TV-led frame ever gets a receipt
     if (!next.Bind(receipt))
-      return;
+      return Interrupt();
     const auto view = s.started ? Observe(next, now) : Begin(next, s.slot, now);
     if (!view && !Owns(s.grant))
     {
@@ -123,6 +138,12 @@ public:
     s.picture = next;
     s.started = true;
     s.complete = view.has_value();
+    if (s.offer)
+    {
+      if (!view || !view->pending || view->action != s.offer->action)
+        return Interrupt();
+      s.offer->stamp = next.stamp;
+    }
   }
 
   std::optional<View> Read(const Client& client, uint64_t now)
@@ -147,25 +168,21 @@ public:
       return 0;
     auto& s = *m_state;
     if (what == Action::PROPOSE)
-      return Propose(s.picture, now, action);
+    {
+      const auto proposed = Propose(s.picture, now, action);
+      if (proposed)
+        s.offer = std::make_shared<Offer>(Offer{proposed, s.picture.stamp});
+      return proposed;
+    }
     if (what != Action::PREVIEW && what != Action::RESTORE)
       return 0;
     const auto ticket = Switch(s.picture, now, action, what == Action::PREVIEW);
     if (ticket)
+    {
+      s.offer.reset();
       s.complete = false;
+    }
     return ticket;
-  }
-
-  //! Separate TV decision. Hand the exact movie choice back once. This owner
-  //! never writes settings or a movie or folder preference.
-  std::optional<Confirmed> ConfirmOnTV(uint64_t action, uint64_t now)
-  {
-    if (!Valid(now) || !m_state->complete)
-      return {};
-    auto accepted = AcceptOnTV(m_state->picture, now, action);
-    if (accepted)
-      Close();
-    return accepted;
   }
 
   void Disconnect(const Client& client)
@@ -185,6 +202,29 @@ public:
   void CancelOnTV() { Close(); }
 
 private:
+  friend class ::CGUIDialogYesNo;
+
+  // Lifetime belongs exclusively to this proposal on the TV thread. A
+  // modal dialog only observes it and cannot keep a canceled offer alive.
+  struct Offer
+  {
+    uint64_t action{};
+    uint64_t stamp{};
+    uint64_t interruptions{};
+  };
+
+  //! Separate TV decision. Hand the exact movie choice back once. This owner
+  //! never writes settings or a movie or folder preference.
+  std::optional<Confirmed> ConfirmOnTV(uint64_t action, uint64_t now)
+  {
+    if (!Valid(now) || !m_state->complete)
+      return {};
+    auto accepted = AcceptOnTV(m_state->picture, now, action);
+    if (accepted)
+      Close();
+    return accepted;
+  }
+
   bool Close()
   {
     if (m_state && m_state->grant)
@@ -198,6 +238,7 @@ private:
     std::weak_ptr<const Viewer> viewer;
     std::shared_ptr<const UTILS::PLAYERINFO::ScopedRequest> reader;
     std::shared_ptr<const Comparison::Grant> grant;
+    std::shared_ptr<Offer> offer;
     Comparison::Reading picture;
     uint64_t sequence{};
     uint64_t step{};

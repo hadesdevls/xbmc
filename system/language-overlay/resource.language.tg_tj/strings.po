@@ -9826,3 +9826,27 @@ msgstr "Барои пешгирӣ аз бурида шудани қуллаҳо�
 msgctxt "#65849"
 msgid "Audio output changed. Open the equalizer again."
 msgstr "Баромади садо тағйир ёфт. Эквалайзерро аз нав кушоед."
+
+msgctxt "#65850"
+msgid "Confirm this picture profile?"
+msgstr "Ин профили тасвирро тасдиқ мекунед?"
+
+msgctxt "#65851"
+msgid "Profile {0:d} is for this movie only. Your saved settings won’t change."
+msgstr "Профили {0:d} танҳо барои ҳамин филм аст. Танзимоти захирашуда тағйир намеёбад."
+
+msgctxt "#65852"
+msgid "Press Enter on a USB keyboard or OK on a remote with a USB receiver."
+msgstr "Дар клавиатураи USB тугмаи Enter ё дар пулти дорои қабулкунаки USB тугмаи OK-ро пахш кунед."
+
+msgctxt "#65853"
+msgid "Compare again"
+msgstr "Боз муқоиса кунед"
+
+msgctxt "#65854"
+msgid "Confirm"
+msgstr "Тасдиқ"
+
+msgctxt "#65855"
+msgid "End comparison"
+msgstr "Анҷоми муқоиса"

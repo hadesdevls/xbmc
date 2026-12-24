@@ -16890,3 +16890,27 @@ msgstr "Siqnalın zirvələrinin kəsilməməsi üçün ilkin gücləndiricinin 
 msgctxt "#65849"
 msgid "Audio output changed. Open the equalizer again."
 msgstr "Səs çıxışı dəyişdi. Ekvalayzeri yenidən açın."
+
+msgctxt "#65850"
+msgid "Confirm this picture profile?"
+msgstr "Bu görüntü profili təsdiqlənsin?"
+
+msgctxt "#65851"
+msgid "Profile {0:d} is for this movie only. Your saved settings won’t change."
+msgstr "{0:d} nömrəli profil yalnız bu film üçündür. Saxlanmış parametrləriniz dəyişməyəcək."
+
+msgctxt "#65852"
+msgid "Press Enter on a USB keyboard or OK on a remote with a USB receiver."
+msgstr "USB klaviaturasında Enter və ya USB qəbuledicili pultda OK düyməsini basın."
+
+msgctxt "#65853"
+msgid "Compare again"
+msgstr "Təkrar müqayisə"
+
+msgctxt "#65854"
+msgid "Confirm"
+msgstr "Təsdiqlə"
+
+msgctxt "#65855"
+msgid "End comparison"
+msgstr "Müqayisəni bitir"

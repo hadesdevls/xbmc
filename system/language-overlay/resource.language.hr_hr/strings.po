@@ -1014,3 +1014,27 @@ msgstr "Smanjite pojačanje pretpojačala kako biste izbjegli odsijecanje vrhova
 msgctxt "#65849"
 msgid "Audio output changed. Open the equalizer again."
 msgstr "Zvučni izlaz se promijenio. Ponovno otvorite ekvilizator."
+
+msgctxt "#65850"
+msgid "Confirm this picture profile?"
+msgstr "Potvrditi ovaj profil slike?"
+
+msgctxt "#65851"
+msgid "Profile {0:d} is for this movie only. Your saved settings won’t change."
+msgstr "Profil {0:d} vrijedi samo za ovaj film. Spremljene postavke neće se promijeniti."
+
+msgctxt "#65852"
+msgid "Press Enter on a USB keyboard or OK on a remote with a USB receiver."
+msgstr "Pritisnite Enter na USB tipkovnici ili OK na daljinskom upravljaču s USB prijamnikom."
+
+msgctxt "#65853"
+msgid "Compare again"
+msgstr "Usporedi ponovo"
+
+msgctxt "#65854"
+msgid "Confirm"
+msgstr "Potvrdi"
+
+msgctxt "#65855"
+msgid "End comparison"
+msgstr "Završi usporedbu"

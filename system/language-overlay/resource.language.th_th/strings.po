@@ -5326,3 +5326,27 @@ msgstr "ลดเกนของปรีแอมป์เพื่อป้อ
 msgctxt "#65849"
 msgid "Audio output changed. Open the equalizer again."
 msgstr "เอาต์พุตเสียงเปลี่ยนไปแล้ว โปรดเปิดอีควอไลเซอร์อีกครั้ง"
+
+msgctxt "#65850"
+msgid "Confirm this picture profile?"
+msgstr "ยืนยันโปรไฟล์ภาพนี้ไหม"
+
+msgctxt "#65851"
+msgid "Profile {0:d} is for this movie only. Your saved settings won’t change."
+msgstr "โปรไฟล์ {0:d} ใช้กับภาพยนตร์เรื่องนี้เท่านั้น การตั้งค่าที่บันทึกไว้จะไม่เปลี่ยนแปลง"
+
+msgctxt "#65852"
+msgid "Press Enter on a USB keyboard or OK on a remote with a USB receiver."
+msgstr "กด Enter บนแป้นพิมพ์ USB หรือ OK บนรีโมตที่มีตัวรับสัญญาณ USB"
+
+msgctxt "#65853"
+msgid "Compare again"
+msgstr "เปรียบเทียบอีกครั้ง"
+
+msgctxt "#65854"
+msgid "Confirm"
+msgstr "ยืนยัน"
+
+msgctxt "#65855"
+msgid "End comparison"
+msgstr "จบการเปรียบเทียบ"

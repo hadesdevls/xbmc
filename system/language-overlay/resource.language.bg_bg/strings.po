@@ -2582,3 +2582,27 @@ msgstr "Намалете усилването на предусилвателя,
 msgctxt "#65849"
 msgid "Audio output changed. Open the equalizer again."
 msgstr "Аудиоизходът се промени. Отворете еквалайзера отново."
+
+msgctxt "#65850"
+msgid "Confirm this picture profile?"
+msgstr "Потвърждавате ли този профил на картината?"
+
+msgctxt "#65851"
+msgid "Profile {0:d} is for this movie only. Your saved settings won’t change."
+msgstr "Профил {0:d} е само за този филм. Запазените настройки няма да се променят."
+
+msgctxt "#65852"
+msgid "Press Enter on a USB keyboard or OK on a remote with a USB receiver."
+msgstr "Натиснете Enter на USB клавиатура или OK на дистанционно с USB приемник."
+
+msgctxt "#65853"
+msgid "Compare again"
+msgstr "Сравни отново"
+
+msgctxt "#65854"
+msgid "Confirm"
+msgstr "Потвърди"
+
+msgctxt "#65855"
+msgid "End comparison"
+msgstr "Спри сравнението"

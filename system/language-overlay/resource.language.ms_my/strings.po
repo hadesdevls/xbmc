@@ -3282,3 +3282,27 @@ msgstr "Kurangkan gandaan prapenguat untuk mengelakkan puncak isyarat terpotong.
 msgctxt "#65849"
 msgid "Audio output changed. Open the equalizer again."
 msgstr "Output audio telah berubah. Buka semula penyama audio."
+
+msgctxt "#65850"
+msgid "Confirm this picture profile?"
+msgstr "Sahkan profil gambar ini?"
+
+msgctxt "#65851"
+msgid "Profile {0:d} is for this movie only. Your saved settings won’t change."
+msgstr "Profil {0:d} hanya untuk filem ini. Tetapan yang disimpan tidak akan berubah."
+
+msgctxt "#65852"
+msgid "Press Enter on a USB keyboard or OK on a remote with a USB receiver."
+msgstr "Tekan Enter pada papan kekunci USB atau OK pada alat kawalan jauh dengan penerima USB."
+
+msgctxt "#65853"
+msgid "Compare again"
+msgstr "Bandingkan lagi"
+
+msgctxt "#65854"
+msgid "Confirm"
+msgstr "Sahkan"
+
+msgctxt "#65855"
+msgid "End comparison"
+msgstr "Tamatkan"

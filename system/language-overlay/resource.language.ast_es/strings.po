@@ -13978,3 +13978,27 @@ msgstr "Baxa la ganancia del preamplificador pa evitar que se recorten los picos
 msgctxt "#65849"
 msgid "Audio output changed. Open the equalizer again."
 msgstr "Camudó la salida d’audiu. Vuelve abrir l’ecualizador."
+
+msgctxt "#65850"
+msgid "Confirm this picture profile?"
+msgstr "¿Confirmar esti perfil d’imaxe?"
+
+msgctxt "#65851"
+msgid "Profile {0:d} is for this movie only. Your saved settings won’t change."
+msgstr "El perfil {0:d} ye namás pa esta película. Los axustes guardaos nun van cambiar."
+
+msgctxt "#65852"
+msgid "Press Enter on a USB keyboard or OK on a remote with a USB receiver."
+msgstr "Primi Enter nun tecláu USB o OK nun mandu con receptor USB."
+
+msgctxt "#65853"
+msgid "Compare again"
+msgstr "Volver comparar"
+
+msgctxt "#65854"
+msgid "Confirm"
+msgstr "Confirmar"
+
+msgctxt "#65855"
+msgid "End comparison"
+msgstr "Finar"

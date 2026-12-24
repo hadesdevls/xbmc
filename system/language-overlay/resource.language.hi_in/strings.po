@@ -15646,3 +15646,27 @@ msgstr "क्लिपिंग से बचने के लिए प्र�
 msgctxt "#65849"
 msgid "Audio output changed. Open the equalizer again."
 msgstr "ऑडियो आउटपुट बदल गया है। इक्वलाइज़र फिर से खोलें।"
+
+msgctxt "#65850"
+msgid "Confirm this picture profile?"
+msgstr "इस चित्र प्रोफ़ाइल की पुष्टि करें?"
+
+msgctxt "#65851"
+msgid "Profile {0:d} is for this movie only. Your saved settings won’t change."
+msgstr "प्रोफ़ाइल {0:d} केवल इस फ़िल्म के लिए है। सहेजी गई सेटिंग नहीं बदलेंगी।"
+
+msgctxt "#65852"
+msgid "Press Enter on a USB keyboard or OK on a remote with a USB receiver."
+msgstr "USB कीबोर्ड पर Enter या USB रिसीवर वाले रिमोट पर OK दबाएँ।"
+
+msgctxt "#65853"
+msgid "Compare again"
+msgstr "फिर तुलना करें"
+
+msgctxt "#65854"
+msgid "Confirm"
+msgstr "पुष्टि करें"
+
+msgctxt "#65855"
+msgid "End comparison"
+msgstr "तुलना समाप्त करें"

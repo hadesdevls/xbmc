@@ -1470,3 +1470,27 @@ msgstr "Sinyalin kırpılmasını önlemek için ön yükseltecin kazancını az
 msgctxt "#65849"
 msgid "Audio output changed. Open the equalizer again."
 msgstr "Ses çıkışı değişti. Ekolayzeri yeniden açın."
+
+msgctxt "#65850"
+msgid "Confirm this picture profile?"
+msgstr "Bu görüntü profili onaylansın mı?"
+
+msgctxt "#65851"
+msgid "Profile {0:d} is for this movie only. Your saved settings won’t change."
+msgstr "{0:d} numaralı profil yalnızca bu film içindir. Kayıtlı ayarlarınız değişmez."
+
+msgctxt "#65852"
+msgid "Press Enter on a USB keyboard or OK on a remote with a USB receiver."
+msgstr "USB klavyede Enter tuşuna veya USB alıcılı kumandada OK tuşuna basın."
+
+msgctxt "#65853"
+msgid "Compare again"
+msgstr "Yeniden karşılaştır"
+
+msgctxt "#65854"
+msgid "Confirm"
+msgstr "Onayla"
+
+msgctxt "#65855"
+msgid "End comparison"
+msgstr "Karşılaştırmayı bitir"

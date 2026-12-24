@@ -1070,3 +1070,27 @@ msgstr "Verlaag die voorversterker se versterking om piekafkapping te voorkom."
 msgctxt "#65849"
 msgid "Audio output changed. Open the equalizer again."
 msgstr "Die oudio-uitvoer het verander. Maak die gelykmaker weer oop."
+
+msgctxt "#65850"
+msgid "Confirm this picture profile?"
+msgstr "Bevestig hierdie beeldprofiel?"
+
+msgctxt "#65851"
+msgid "Profile {0:d} is for this movie only. Your saved settings won’t change."
+msgstr "Profiel {0:d} is net vir hierdie fliek. Jou gestoorde instellings bly dieselfde."
+
+msgctxt "#65852"
+msgid "Press Enter on a USB keyboard or OK on a remote with a USB receiver."
+msgstr "Druk Enter op ’n USB-sleutelbord of OK op ’n afstandbeheer met ’n USB-ontvanger."
+
+msgctxt "#65853"
+msgid "Compare again"
+msgstr "Vergelyk weer"
+
+msgctxt "#65854"
+msgid "Confirm"
+msgstr "Bevestig"
+
+msgctxt "#65855"
+msgid "End comparison"
+msgstr "Sluit vergelyking"

@@ -2246,3 +2246,27 @@ msgstr "Kad nebūtų nukirptos signalo viršūnės, sumažinkite pirminio stipri
 msgctxt "#65849"
 msgid "Audio output changed. Open the equalizer again."
 msgstr "Pasikeitė garso išvestis. Dar kartą atverkite ekvalaizerį."
+
+msgctxt "#65850"
+msgid "Confirm this picture profile?"
+msgstr "Patvirtinti šį vaizdo profilį?"
+
+msgctxt "#65851"
+msgid "Profile {0:d} is for this movie only. Your saved settings won’t change."
+msgstr "Profilis {0:d} skirtas tik šiam filmui. Įrašytos nuostatos nepasikeis."
+
+msgctxt "#65852"
+msgid "Press Enter on a USB keyboard or OK on a remote with a USB receiver."
+msgstr "USB klaviatūroje spauskite Enter arba pultelyje su USB imtuvu spauskite OK."
+
+msgctxt "#65853"
+msgid "Compare again"
+msgstr "Palyginti dar kartą"
+
+msgctxt "#65854"
+msgid "Confirm"
+msgstr "Patvirtinti"
+
+msgctxt "#65855"
+msgid "End comparison"
+msgstr "Baigti palyginimą"

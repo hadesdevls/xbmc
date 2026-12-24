@@ -31051,3 +31051,39 @@ msgstr ""
 msgctxt "#65849"
 msgid "Audio output changed. Open the equalizer again."
 msgstr ""
+
+#. Hades: Confirm a picture profile on this TV
+#: xbmc/dialogs/GUIDialogYesNo.cpp
+msgctxt "#65850"
+msgid "Confirm this picture profile?"
+msgstr ""
+
+#. Hades: The number is the picture profile shown in Player Information. Keep {0:d}.
+#: xbmc/dialogs/GUIDialogYesNo.cpp
+msgctxt "#65851"
+msgid "Profile {0:d} is for this movie only. Your saved settings won’t change."
+msgstr ""
+
+#. Hades: Use a physical USB keyboard or a remote with a USB receiver. Keep Enter, OK and USB.
+#: xbmc/dialogs/GUIDialogYesNo.cpp
+msgctxt "#65852"
+msgid "Press Enter on a USB keyboard or OK on a remote with a USB receiver."
+msgstr ""
+
+#. Hades: Restore the original picture and continue the comparison.
+#: xbmc/dialogs/GUIDialogYesNo.cpp
+msgctxt "#65853"
+msgid "Compare again"
+msgstr ""
+
+#. Hades: Confirm the proposed profile on the TV. This does not save a setting.
+#: xbmc/dialogs/GUIDialogYesNo.cpp
+msgctxt "#65854"
+msgid "Confirm"
+msgstr ""
+
+#. Hades: Restore the original picture and leave the comparison.
+#: xbmc/dialogs/GUIDialogYesNo.cpp
+msgctxt "#65855"
+msgid "End comparison"
+msgstr ""

@@ -1014,3 +1014,27 @@ msgstr "Turunkan gain preamp untuk mencegah clipping."
 msgctxt "#65849"
 msgid "Audio output changed. Open the equalizer again."
 msgstr "Keluaran audio berubah. Buka kembali ekualiser."
+
+msgctxt "#65850"
+msgid "Confirm this picture profile?"
+msgstr "Konfirmasi profil gambar ini?"
+
+msgctxt "#65851"
+msgid "Profile {0:d} is for this movie only. Your saved settings won’t change."
+msgstr "Profil {0:d} hanya untuk film ini. Pengaturan yang tersimpan tidak berubah."
+
+msgctxt "#65852"
+msgid "Press Enter on a USB keyboard or OK on a remote with a USB receiver."
+msgstr "Tekan Enter pada papan ketik USB atau OK pada remote dengan penerima USB."
+
+msgctxt "#65853"
+msgid "Compare again"
+msgstr "Bandingkan lagi"
+
+msgctxt "#65854"
+msgid "Confirm"
+msgstr "Konfirmasi"
+
+msgctxt "#65855"
+msgid "End comparison"
+msgstr "Selesai"

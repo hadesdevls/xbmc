@@ -16330,3 +16330,27 @@ msgstr "Նվազեցրեք նախաուժեղացուցիչի ուժեղացու
 msgctxt "#65849"
 msgid "Audio output changed. Open the equalizer again."
 msgstr "Ձայնային ելքը փոխվել է։ Կրկին բացեք հավասարիչը։"
+
+msgctxt "#65850"
+msgid "Confirm this picture profile?"
+msgstr "Հաստատե՞լ պատկերի այս պրոֆիլը։"
+
+msgctxt "#65851"
+msgid "Profile {0:d} is for this movie only. Your saved settings won’t change."
+msgstr "Թիվ {0:d} պրոֆիլը միայն այս ֆիլմի համար է։ Պահված կարգավորումները չեն փոխվի։"
+
+msgctxt "#65852"
+msgid "Press Enter on a USB keyboard or OK on a remote with a USB receiver."
+msgstr "Սեղմեք Enter՝ USB ստեղնաշարի վրա, կամ OK՝ USB ընդունիչով հեռակառավարման վահանակի վրա։"
+
+msgctxt "#65853"
+msgid "Compare again"
+msgstr "Կրկին համեմատել"
+
+msgctxt "#65854"
+msgid "Confirm"
+msgstr "Հաստատել"
+
+msgctxt "#65855"
+msgid "End comparison"
+msgstr "Ավարտել"

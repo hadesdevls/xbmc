@@ -5422,3 +5422,27 @@ msgstr "Bajá la ganancia del preamplificador para evitar que se recorten los pi
 msgctxt "#65849"
 msgid "Audio output changed. Open the equalizer again."
 msgstr "Cambió la salida de audio. Volvé a abrir el ecualizador."
+
+msgctxt "#65850"
+msgid "Confirm this picture profile?"
+msgstr "¿Querés confirmar este perfil de imagen?"
+
+msgctxt "#65851"
+msgid "Profile {0:d} is for this movie only. Your saved settings won’t change."
+msgstr "El perfil {0:d} es solo para esta película. Tus ajustes guardados no cambian."
+
+msgctxt "#65852"
+msgid "Press Enter on a USB keyboard or OK on a remote with a USB receiver."
+msgstr "Presioná Enter en un teclado USB u OK en un control remoto con receptor USB."
+
+msgctxt "#65853"
+msgid "Compare again"
+msgstr "Volver a comparar"
+
+msgctxt "#65854"
+msgid "Confirm"
+msgstr "Confirmar"
+
+msgctxt "#65855"
+msgid "End comparison"
+msgstr "Dejar de comparar"

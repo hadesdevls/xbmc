@@ -7254,3 +7254,27 @@ msgstr "برای جلوگیری از برش قله‌های سیگنال، به�
 msgctxt "#65849"
 msgid "Audio output changed. Open the equalizer again."
 msgstr "خروجی صدا تغییر کرد. اکولایزر را دوباره باز کنید."
+
+msgctxt "#65850"
+msgid "Confirm this picture profile?"
+msgstr "این نمایهٔ تصویر تأیید شود؟"
+
+msgctxt "#65851"
+msgid "Profile {0:d} is for this movie only. Your saved settings won’t change."
+msgstr "نمایهٔ {0:d} فقط برای این فیلم است. تنظیمات ذخیره‌شدهٔ شما تغییر نمی‌کند."
+
+msgctxt "#65852"
+msgid "Press Enter on a USB keyboard or OK on a remote with a USB receiver."
+msgstr "روی صفحه‌کلید USB کلید Enter یا روی کنترل دارای گیرندهٔ USB دکمهٔ OK را فشار دهید."
+
+msgctxt "#65853"
+msgid "Compare again"
+msgstr "مقایسهٔ دوباره"
+
+msgctxt "#65854"
+msgid "Confirm"
+msgstr "تأیید"
+
+msgctxt "#65855"
+msgid "End comparison"
+msgstr "پایان مقایسه"

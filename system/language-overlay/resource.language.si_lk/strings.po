@@ -13818,3 +13818,27 @@ msgstr "සංඥාවේ මුදුන් කැපී යාම වැළ�
 msgctxt "#65849"
 msgid "Audio output changed. Open the equalizer again."
 msgstr "ශ්‍රව්‍ය ප්‍රතිදානය වෙනස් වී ඇත. ඉක්වලයිසරය නැවත විවෘත කරන්න."
+
+msgctxt "#65850"
+msgid "Confirm this picture profile?"
+msgstr "මෙම රූප පැතිකඩ තහවුරු කරන්නද?"
+
+msgctxt "#65851"
+msgid "Profile {0:d} is for this movie only. Your saved settings won’t change."
+msgstr "පැතිකඩ {0:d} මෙම චිත්‍රපටයට පමණයි. සුරැකි සැකසුම් වෙනස් නොවේ."
+
+msgctxt "#65852"
+msgid "Press Enter on a USB keyboard or OK on a remote with a USB receiver."
+msgstr "USB යතුරුපුවරුවේ Enter හෝ USB ග්‍රාහකයක් සහිත දුරස්ථ පාලකයේ OK ඔබන්න."
+
+msgctxt "#65853"
+msgid "Compare again"
+msgstr "නැවත සසඳන්න"
+
+msgctxt "#65854"
+msgid "Confirm"
+msgstr "තහවුරු කරන්න"
+
+msgctxt "#65855"
+msgid "End comparison"
+msgstr "සැසඳීම අවසන් කරන්න"

@@ -1754,3 +1754,27 @@ msgstr "خفّض كسب المضخم الأولي لتجنب قصّ قمم ال�
 msgctxt "#65849"
 msgid "Audio output changed. Open the equalizer again."
 msgstr "تغيّر مخرج الصوت. افتح معادل الصوت من جديد."
+
+msgctxt "#65850"
+msgid "Confirm this picture profile?"
+msgstr "هل تريد تأكيد ملف تعريف الصورة هذا؟"
+
+msgctxt "#65851"
+msgid "Profile {0:d} is for this movie only. Your saved settings won’t change."
+msgstr "ملف التعريف {0:d} لهذا الفيلم فقط. لن تتغير إعداداتك المحفوظة."
+
+msgctxt "#65852"
+msgid "Press Enter on a USB keyboard or OK on a remote with a USB receiver."
+msgstr "اضغط على Enter في لوحة مفاتيح USB أو على OK في جهاز تحكم عن بُعد مزوّد بمستقبِل USB."
+
+msgctxt "#65853"
+msgid "Compare again"
+msgstr "قارن مجددًا"
+
+msgctxt "#65854"
+msgid "Confirm"
+msgstr "تأكيد"
+
+msgctxt "#65855"
+msgid "End comparison"
+msgstr "إنهاء المقارنة"

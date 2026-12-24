@@ -1522,3 +1522,27 @@ msgstr "Verlaag de voorversterking om clipping te voorkomen."
 msgctxt "#65849"
 msgid "Audio output changed. Open the equalizer again."
 msgstr "De audio-uitgang is gewijzigd. Open de equalizer opnieuw."
+
+msgctxt "#65850"
+msgid "Confirm this picture profile?"
+msgstr "Dit beeldprofiel bevestigen?"
+
+msgctxt "#65851"
+msgid "Profile {0:d} is for this movie only. Your saved settings won’t change."
+msgstr "Profiel {0:d} geldt alleen voor deze film. Je opgeslagen instellingen blijven ongewijzigd."
+
+msgctxt "#65852"
+msgid "Press Enter on a USB keyboard or OK on a remote with a USB receiver."
+msgstr "Druk op Enter op een USB-toetsenbord of op OK op een afstandsbediening met USB-ontvanger."
+
+msgctxt "#65853"
+msgid "Compare again"
+msgstr "Weer vergelijken"
+
+msgctxt "#65854"
+msgid "Confirm"
+msgstr "Bevestigen"
+
+msgctxt "#65855"
+msgid "End comparison"
+msgstr "Stop vergelijken"

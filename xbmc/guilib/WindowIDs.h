@@ -67,6 +67,8 @@
 #define WINDOW_DIALOG_HADES_PLAYER_INFO 10199
 //! Hades: the video analyser (CGUIDialogHadesScopes); an id that Kodi does not use
 #define WINDOW_DIALOG_HADES_SCOPES 10198
+//! Hades: local confirmation of a picture comparison, separate from add-on questions
+#define WINDOW_DIALOG_HADES_PROFILE_CONFIRM 10197
 #define WINDOW_DIALOG_MUSIC_OSD           10120
 #define WINDOW_DIALOG_VIS_SETTINGS        10121
 #define WINDOW_DIALOG_VIS_PRESET_LIST     10122

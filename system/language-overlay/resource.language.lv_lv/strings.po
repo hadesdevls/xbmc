@@ -4658,3 +4658,27 @@ msgstr "Lai novērstu signāla maksimumu apgriešanu, samaziniet priekšpastipri
 msgctxt "#65849"
 msgid "Audio output changed. Open the equalizer again."
 msgstr "Audio izvade ir mainījusies. Vēlreiz atveriet ekvalaizeru."
+
+msgctxt "#65850"
+msgid "Confirm this picture profile?"
+msgstr "Vai apstiprināt šo attēla profilu?"
+
+msgctxt "#65851"
+msgid "Profile {0:d} is for this movie only. Your saved settings won’t change."
+msgstr "Profils {0:d} ir tikai šai filmai. Saglabātie iestatījumi nemainīsies."
+
+msgctxt "#65852"
+msgid "Press Enter on a USB keyboard or OK on a remote with a USB receiver."
+msgstr "Nospiediet Enter uz USB tastatūras vai OK uz pults ar USB uztvērēju."
+
+msgctxt "#65853"
+msgid "Compare again"
+msgstr "Salīdzināt vēlreiz"
+
+msgctxt "#65854"
+msgid "Confirm"
+msgstr "Apstiprināt"
+
+msgctxt "#65855"
+msgid "End comparison"
+msgstr "Beigt salīdzināšanu"

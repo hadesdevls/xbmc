@@ -7390,3 +7390,27 @@ msgstr "Gostyngwch y mwyhad yn y rhagfwyhadur i osgoi clipio’r signal."
 msgctxt "#65849"
 msgid "Audio output changed. Open the equalizer again."
 msgstr "Mae’r allbwn sain wedi newid. Agorwch y cyfartalwr eto."
+
+msgctxt "#65850"
+msgid "Confirm this picture profile?"
+msgstr "Cadarnhau’r proffil llun hwn?"
+
+msgctxt "#65851"
+msgid "Profile {0:d} is for this movie only. Your saved settings won’t change."
+msgstr "Mae proffil {0:d} ar gyfer y ffilm hon yn unig. Ni fydd eich gosodiadau wedi’u cadw yn newid."
+
+msgctxt "#65852"
+msgid "Press Enter on a USB keyboard or OK on a remote with a USB receiver."
+msgstr "Pwyswch Enter ar fysellfwrdd USB neu OK ar declyn rheoli â derbynnydd USB."
+
+msgctxt "#65853"
+msgid "Compare again"
+msgstr "Cymharu eto"
+
+msgctxt "#65854"
+msgid "Confirm"
+msgstr "Cadarnhau"
+
+msgctxt "#65855"
+msgid "End comparison"
+msgstr "Gorffen cymharu"

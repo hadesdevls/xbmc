@@ -10594,3 +10594,27 @@ msgstr "Ulni përforcimin e parapërforcuesit për të shmangur prerjen e majave
 msgctxt "#65849"
 msgid "Audio output changed. Open the equalizer again."
 msgstr "Dalja e audios ka ndryshuar. Hapeni sërish barazuesin."
+
+msgctxt "#65850"
+msgid "Confirm this picture profile?"
+msgstr "Të konfirmohet ky profil i figurës?"
+
+msgctxt "#65851"
+msgid "Profile {0:d} is for this movie only. Your saved settings won’t change."
+msgstr "Profili {0:d} vlen vetëm për këtë film. Cilësimet e ruajtura nuk do të ndryshojnë."
+
+msgctxt "#65852"
+msgid "Press Enter on a USB keyboard or OK on a remote with a USB receiver."
+msgstr "Shtypni Enter në një tastierë USB ose OK në një telekomandë me marrës USB."
+
+msgctxt "#65853"
+msgid "Compare again"
+msgstr "Krahaso sërish"
+
+msgctxt "#65854"
+msgid "Confirm"
+msgstr "Konfirmo"
+
+msgctxt "#65855"
+msgid "End comparison"
+msgstr "Mbyll krahasimin"

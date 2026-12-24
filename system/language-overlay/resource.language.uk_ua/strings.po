@@ -194,3 +194,27 @@ msgstr "Зменште підсилення попереднього підси�
 msgctxt "#65849"
 msgid "Audio output changed. Open the equalizer again."
 msgstr "Аудіовихід змінився. Знову відкрийте еквалайзер."
+
+msgctxt "#65850"
+msgid "Confirm this picture profile?"
+msgstr "Підтвердити цей профіль зображення?"
+
+msgctxt "#65851"
+msgid "Profile {0:d} is for this movie only. Your saved settings won’t change."
+msgstr "Профіль {0:d} лише для цього фільму. Збережені налаштування не зміняться."
+
+msgctxt "#65852"
+msgid "Press Enter on a USB keyboard or OK on a remote with a USB receiver."
+msgstr "Натисніть Enter на USB-клавіатурі або OK на пульті з USB-приймачем."
+
+msgctxt "#65853"
+msgid "Compare again"
+msgstr "Порівняти знову"
+
+msgctxt "#65854"
+msgid "Confirm"
+msgstr "Підтвердити"
+
+msgctxt "#65855"
+msgid "End comparison"
+msgstr "Кінець порівняння"

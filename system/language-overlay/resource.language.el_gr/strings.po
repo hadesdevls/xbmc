@@ -5694,3 +5694,27 @@ msgstr "Μειώστε την απολαβή του προενισχυτή γι�
 msgctxt "#65849"
 msgid "Audio output changed. Open the equalizer again."
 msgstr "Η έξοδος ήχου άλλαξε. Ανοίξτε ξανά τον ισοσταθμιστή."
+
+msgctxt "#65850"
+msgid "Confirm this picture profile?"
+msgstr "Να επιβεβαιωθεί αυτό το προφίλ εικόνας;"
+
+msgctxt "#65851"
+msgid "Profile {0:d} is for this movie only. Your saved settings won’t change."
+msgstr "Το προφίλ {0:d} αφορά μόνο αυτή την ταινία. Οι αποθηκευμένες ρυθμίσεις δεν θα αλλάξουν."
+
+msgctxt "#65852"
+msgid "Press Enter on a USB keyboard or OK on a remote with a USB receiver."
+msgstr "Πατήστε Enter σε πληκτρολόγιο USB ή OK σε τηλεχειριστήριο με δέκτη USB."
+
+msgctxt "#65853"
+msgid "Compare again"
+msgstr "Νέα σύγκριση"
+
+msgctxt "#65854"
+msgid "Confirm"
+msgstr "Επιβεβαίωση"
+
+msgctxt "#65855"
+msgid "End comparison"
+msgstr "Τέλος σύγκρισης"

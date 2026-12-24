@@ -17190,3 +17190,27 @@ msgstr "క్లిప్పింగ్‌ను నివారించడ�
 msgctxt "#65849"
 msgid "Audio output changed. Open the equalizer again."
 msgstr "ఆడియో అవుట్‌పుట్ మారింది. ఈక్వలైజర్‌ను మళ్లీ తెరవండి."
+
+msgctxt "#65850"
+msgid "Confirm this picture profile?"
+msgstr "ఈ చిత్ర ప్రొఫైల్‌ను నిర్ధారించాలా?"
+
+msgctxt "#65851"
+msgid "Profile {0:d} is for this movie only. Your saved settings won’t change."
+msgstr "ప్రొఫైల్ {0:d} ఈ సినిమాకు మాత్రమే. సేవ్ చేసిన సెట్టింగ్‌లు మారవు."
+
+msgctxt "#65852"
+msgid "Press Enter on a USB keyboard or OK on a remote with a USB receiver."
+msgstr "USB కీబోర్డ్‌పై Enter లేదా USB రిసీవర్ ఉన్న రిమోట్‌పై OK నొక్కండి."
+
+msgctxt "#65853"
+msgid "Compare again"
+msgstr "మళ్లీ పోల్చు"
+
+msgctxt "#65854"
+msgid "Confirm"
+msgstr "నిర్ధారించు"
+
+msgctxt "#65855"
+msgid "End comparison"
+msgstr "పోలిక ముగించు"

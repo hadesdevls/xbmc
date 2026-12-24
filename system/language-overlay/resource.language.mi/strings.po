@@ -10046,3 +10046,27 @@ msgstr "Whakahekea te whakakaha o te pūwhakakaha tōmua kia kore ai e tapahia n
 msgctxt "#65849"
 msgid "Audio output changed. Open the equalizer again."
 msgstr "Kua huri te putanga oro. Whakatuwheratia anō te kaiwhārite oro."
+
+msgctxt "#65850"
+msgid "Confirm this picture profile?"
+msgstr "Me whakaū tēnei profile whakaahua?"
+
+msgctxt "#65851"
+msgid "Profile {0:d} is for this movie only. Your saved settings won’t change."
+msgstr "Mō tēnei kiriata anake te profile {0:d}. E kore ō tautuhinga kua tiakina e huri."
+
+msgctxt "#65852"
+msgid "Press Enter on a USB keyboard or OK on a remote with a USB receiver."
+msgstr "Pēhia te Enter i te papapātuhi USB, te OK rānei i te pūmana mamao whai pūwhiwhi USB."
+
+msgctxt "#65853"
+msgid "Compare again"
+msgstr "Whakataurite anō"
+
+msgctxt "#65854"
+msgid "Confirm"
+msgstr "Whakaū"
+
+msgctxt "#65855"
+msgid "End comparison"
+msgstr "Whakamutua"

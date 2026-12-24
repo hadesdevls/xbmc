@@ -2522,3 +2522,27 @@ msgstr "Abaixeu el guany del preamplificador per evitar que es retallin els pics
 msgctxt "#65849"
 msgid "Audio output changed. Open the equalizer again."
 msgstr "La sortida d’àudio ha canviat. Torneu a obrir l’equalitzador."
+
+msgctxt "#65850"
+msgid "Confirm this picture profile?"
+msgstr "Voleu confirmar aquest perfil d’imatge?"
+
+msgctxt "#65851"
+msgid "Profile {0:d} is for this movie only. Your saved settings won’t change."
+msgstr "El perfil {0:d} és només per a aquesta pel·lícula. Els ajustos desats no canviaran."
+
+msgctxt "#65852"
+msgid "Press Enter on a USB keyboard or OK on a remote with a USB receiver."
+msgstr "Premeu Enter en un teclat USB o OK en un comandament amb receptor USB."
+
+msgctxt "#65853"
+msgid "Compare again"
+msgstr "Torna a comparar"
+
+msgctxt "#65854"
+msgid "Confirm"
+msgstr "Confirma"
+
+msgctxt "#65855"
+msgid "End comparison"
+msgstr "Fi de la comparació"
