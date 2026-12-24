@@ -1,4 +1,5 @@
 add_subdirectory(drm)
+add_subdirectory(measure)
 
 set(SOURCES OptionalsReg.cpp
             BootOptions.cpp
