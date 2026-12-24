@@ -24,6 +24,8 @@
  *   Check()      that the meter reads this screen, how much its readings dance, how long the
  *                display takes to change and how much light there is in the room. It changes
  *                nothing.
+ *   Look()       the light, the black and the colours that the display has, and how far some colours
+ *                of films are from what they should be. It changes nothing either.
  *   Calibrate()  the light, the black and the colours that the display has; the table of greys,
  *                measured again and again until it gets no better; the colours, by a model of the
  *                display (DisplayModel.h) that some readings of its own result put right; and
@@ -133,6 +135,8 @@ struct Facts
   double fade = 1.0; //!< and when it is darker
   Noise noise; //!< of the meter, on it
   double seconds = 0.0; //!< that a reading of its black takes
+  //! of its greys, as it is (the power that takes a signal to its light); 0: not known, or PQ
+  double gamma = 0.0;
   bool turns = false; //!< it turns the colours of the signal into its own ones
   double drift = 0.0; //!< the most that the light of any of the three changed while it was read
 };
@@ -180,6 +184,7 @@ public:
   explicit CCalibration(IBench& bench) : m_bench(bench) {}
 
   Result Check(const Wanted& wanted);
+  Result Look(const Wanted& wanted);
   Result Calibrate(const Wanted& wanted);
 
   //! What a result says to who reads it: words and numbers, and nothing of who has it
@@ -219,7 +224,8 @@ private:
   void Prepare(bool all);
   void MakeGreys();
   void MakeColours();
-  void Prove();
+  void Prove(bool look);
+  Result Run(const Wanted& wanted, const std::function<void()>& steps);
 
   void Show(const Patch& patch);
   void Dark();

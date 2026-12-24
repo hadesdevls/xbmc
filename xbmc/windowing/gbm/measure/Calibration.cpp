@@ -828,9 +828,9 @@ Cube CCalibration::MakeCube(const CDisplayModel& model, const CTarget& target) c
 
 // --------------------------------------------------------------------------------------- the proof
 
-void CCalibration::Prove()
+void CCalibration::Prove(bool look)
 {
-  const Facts& facts = m_result.facts;
+  Facts& facts = m_result.facts;
   const CTarget with = Target(m_result.white), without = Target(facts.white);
   const Mat from709 = MatrixOf(BT709), to = Inverse(MatrixOf(m_wanted.gamut));
   std::vector<Vec> signals;
@@ -868,7 +868,9 @@ void CCalibration::Prove()
                        PqSignal(light[2] * m_result.white)});
   }
 
-  std::vector<With> ways{With::NOTHING, With::GREYS};
+  std::vector<With> ways{With::NOTHING};
+  if (!look)
+    ways.push_back(With::GREYS);
   if (m_result.correction.cube.side)
     ways.push_back(With::ALL);
   const int of = static_cast<int>(signals.size() * ways.size());
@@ -891,9 +893,31 @@ void CCalibration::Prove()
     if (which < greys)
       grey[way].push_back(one);
   }
+  if (!pq)
+  {
+    // (of the middle: near black it is the light of the room, and near white there is nothing to see)
+    double sum = 0.0;
+    int many = 0;
+    for (size_t i = 0; i < greys; ++i)
+    {
+      const double signal = signals[i][1];
+      const double light = (Straight(read[i * ways.size()], now)[1] - facts.black[1]) /
+                           (facts.white - facts.black[1]);
+      if (signal < 0.25 || signal > 0.85 || !(light > 0.0) || !(light < 1.0))
+        continue;
+      sum += std::log(light) / std::log(signal);
+      ++many;
+    }
+    facts.gamma = many ? sum / many : 0.0;
+  }
   m_result.before = ErrorOf(away[0]);
-  m_result.afterGreys = ErrorOf(away[1]);
   m_result.greysBefore = ErrorOf(grey[0]);
+  if (look)
+  {
+    m_result.before2000 = ErrorOf(known[0]);
+    return;
+  }
+  m_result.afterGreys = ErrorOf(away[1]);
   m_result.greysAfter = ErrorOf(grey[1]);
   m_result.after = m_result.before;
   m_result.before2000 = m_result.after2000 = ErrorOf(known[0]);
@@ -918,27 +942,7 @@ void CCalibration::Prove()
 
 // --------------------------------------------------------------------------------------- all of it
 
-Result CCalibration::Check(const Wanted& wanted)
-{
-  m_wanted = wanted;
-  m_result = Result{};
-  m_start = m_bench.Clock();
-  try
-  {
-    Prepare(false);
-    Dark();
-  }
-  catch (const Stop& stop)
-  {
-    m_result.why = stop.why;
-    m_result.error = stop.error;
-    m_bench.Show(Of({}, With::NOTHING));
-  }
-  m_result.seconds = m_bench.Clock() - m_start;
-  return m_result;
-}
-
-Result CCalibration::Calibrate(const Wanted& wanted)
+Result CCalibration::Run(const Wanted& wanted, const std::function<void()>& steps)
 {
   m_wanted = wanted;
   m_result = Result{};
@@ -947,11 +951,7 @@ Result CCalibration::Calibrate(const Wanted& wanted)
   m_start = m_bench.Clock();
   try
   {
-    Prepare(true);
-    MakeGreys();
-    if (m_wanted.colours > 0)
-      MakeColours();
-    Prove();
+    steps();
   }
   catch (const Stop& stop)
   {
@@ -964,9 +964,44 @@ Result CCalibration::Calibrate(const Wanted& wanted)
     m_result.correction.cube = Cube{};
   if (!m_result.greys)
     m_result.correction.greys = Greys{};
-  m_bench.Take(m_result.correction);
   m_result.seconds = m_bench.Clock() - m_start;
   return m_result;
+}
+
+Result CCalibration::Check(const Wanted& wanted)
+{
+  return Run(wanted,
+             [this]
+             {
+               Prepare(false);
+               Dark();
+             });
+}
+
+Result CCalibration::Look(const Wanted& wanted)
+{
+  return Run(wanted,
+             [this]
+             {
+               Prepare(true);
+               m_result.white = m_result.facts.white;
+               Prove(true);
+             });
+}
+
+Result CCalibration::Calibrate(const Wanted& wanted)
+{
+  Result result = Run(wanted,
+                      [this]
+                      {
+                        Prepare(true);
+                        MakeGreys();
+                        if (m_wanted.colours > 0)
+                          MakeColours();
+                        Prove(false);
+                      });
+  m_bench.Take(result.correction);
+  return result;
 }
 
 std::string CCalibration::Report(const Result& result, const Wanted& wanted,
@@ -1011,21 +1046,35 @@ std::string CCalibration::Report(const Result& result, const Wanted& wanted,
     out += "\nColours that nothing was made with (BT.2124; 1 is about the least that is seen, side by "
            "side)\n";
     error("without a correction", result.before);
-    error("with the table of greys", result.afterGreys);
+    // (measured, and nothing made)
+    const bool looked = !(result.afterGreys.mean > 0.0);
+    if (!looked)
+      error("with the table of greys", result.afterGreys);
     if (result.afterAll.mean > 0.0)
       error("... and with the 3D LUT", result.afterAll);
     error("the greys, without", result.greysBefore);
-    error("the greys, with", result.greysAfter);
-    if (wanted.transfer != Transfer::PQ)
+    if (!looked)
+      error("the greys, with", result.greysAfter);
+    if (f.gamma > 0.0)
+      put("  Its greys are those of a gamma of %.2f", f.gamma);
+    if (looked)
+    {
+      if (wanted.transfer != Transfer::PQ)
+        put("  In CIEDE2000: %.2f on average and %.2f the worst", result.before2000.mean,
+            result.before2000.worst);
+      out += "  Measured alone: no correction was asked for\n";
+    }
+    else if (wanted.transfer != Transfer::PQ)
       put("  In CIEDE2000: %.2f on average and %.2f the worst, and with what was kept %.2f and "
           "%.2f",
           result.before2000.mean, result.before2000.worst, result.after2000.mean,
           result.after2000.worst);
-    put("  Kept: %s. White with it: %.1f cd/m2",
-        result.cube    ? "the table of greys and the 3D LUT"
-        : result.greys ? "the table of greys"
-                       : "nothing: it was not better",
-        result.Better() ? result.white : f.white);
+    if (!looked)
+      put("  Better: %s. White with it: %.1f cd/m2",
+          result.cube    ? "the table of greys and the 3D LUT"
+          : result.greys ? "the table of greys"
+                         : "nothing",
+          result.Better() ? result.white : f.white);
   }
   out += "\nReadings: seconds, what was over the colour, red, green and blue of the signal, X, Y, Z in "
          "cd/m2\n";
