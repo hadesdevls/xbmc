@@ -12,6 +12,7 @@
 #endif
 
 #include "DVDCodecs/DVDCodecUtils.h"
+#include "DVDCodecs/Overlay/PgsRange.h"
 #include "DVDDemuxers/DVDDemux.h"
 #include "DVDDemuxers/DVDDemuxCC.h"
 #include "DVDDemuxers/DVDDemuxFFmpeg.h"
@@ -5140,6 +5141,21 @@ bool CVideoPlayer::OpenStream(CCurrentStream& current, int64_t demuxerId, int iS
         hint.colorSpace = m_CurrentVideo.hint.colorSpace;
         hint.colorPrimaries = m_CurrentVideo.hint.colorPrimaries;
         hint.colorTransferCharacteristic = m_CurrentVideo.hint.colorTransferCharacteristic;
+        // Hades: a Dolby Vision video whose base layer says nothing of its colours (profile 5,
+        // and 10 with no other base layer: IPT-PQ-c2) is a PQ video in BT.2020 for its subtitles,
+        // as the other profiles say of themselves
+        const auto& dovi = m_CurrentVideo.hint.dovi;
+        if (KODI::SUBTITLES::IptPQVideo(dovi.dv_profile, dovi.dv_bl_signal_compatibility_id) &&
+            hint.colorTransferCharacteristic == AVCOL_TRC_UNSPECIFIED)
+        {
+          hint.colorSpace = AVCOL_SPC_BT2020_NCL;
+          hint.colorPrimaries = AVCOL_PRI_BT2020;
+          hint.colorTransferCharacteristic = AVCOL_TRC_SMPTE2084;
+          CLog::Log(LOGINFO,
+                    "CVideoPlayer::OpenStream - PGS of a Dolby Vision profile {} video, which says "
+                    "nothing of its colours: taken as PQ in BT.2020",
+                    static_cast<int>(dovi.dv_profile));
+        }
       }
       res = OpenSubtitleStream(hint);
       if (res)
