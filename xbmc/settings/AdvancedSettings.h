@@ -560,6 +560,7 @@ class CAdvancedSettings : public ISettingCallback, public ISettingsHandler
 
     bool m_jsonOutputCompact;
     unsigned int m_jsonTcpPort;
+    std::vector<std::string> m_jsonAllowOrigins; //!< Hades: pages of other sites that may use JSON-RPC (WebOrigin.h)
 
     bool m_enableMultimediaKeys;
     std::vector<std::string> m_settingsFiles;

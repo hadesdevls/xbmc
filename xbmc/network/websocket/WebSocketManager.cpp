@@ -11,11 +11,14 @@
 #include "WebSocket.h"
 #include "WebSocketV13.h"
 #include "WebSocketV8.h"
+#include "network/WebOrigin.h"
 #include "utils/HttpParser.h"
 #include "utils/HttpResponse.h"
 #include "utils/log.h"
 
+#include <optional>
 #include <string>
+#include <utility>
 
 #define WS_HTTP_METHOD          "GET"
 #define WS_HTTP_TAG             "HTTP/"
@@ -49,6 +52,23 @@ CWebSocket* CWebSocketManager::Handle(const char* data, unsigned int length, std
   {
     CLog::Log(LOGINFO, "WebSocket: missing Sec-WebSocket-Version");
     CHttpResponse httpResponse(HTTP::Get, HTTP::BadRequest, HTTP::Version1_1);
+    response = httpResponse.Create();
+
+    return NULL;
+  }
+
+  // Hades: a browser lets any page open one of these to any address, and says of which page it is
+  const auto said = [&header](const char* name)
+  {
+    const char* text = header.getValue(name);
+    return text ? std::optional<std::string>(text) : std::nullopt;
+  };
+  std::optional<std::string> origin = said("origin");
+  if (!origin)
+    origin = said("sec-websocket-origin"); // (version 8)
+  if (!KODI::NETWORK::MayAsk({.origin = std::move(origin), .host = said("host").value_or(""), .forwarded = {}}))
+  {
+    CHttpResponse httpResponse(HTTP::Get, HTTP::Forbidden, HTTP::Version1_1);
     response = httpResponse.Create();
 
     return NULL;

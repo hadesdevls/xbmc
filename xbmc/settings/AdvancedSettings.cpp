@@ -608,6 +608,7 @@ void CAdvancedSettings::Initialize()
 
   m_jsonOutputCompact = true;
   m_jsonTcpPort = 9090;
+  m_jsonAllowOrigins.clear();
 
   m_enableMultimediaKeys = false;
 
@@ -1158,6 +1159,14 @@ void CAdvancedSettings::ParseSettingsFile(const std::string &file)
   {
     XMLUtils::GetBoolean(pElement, "compactoutput", m_jsonOutputCompact);
     XMLUtils::GetUInt(pElement, "tcpport", m_jsonTcpPort);
+    // Hades: as browsers say it, "https://name:port"
+    for (auto* one = pElement->FirstChildElement("alloworigin"); one; one = one->NextSiblingElement("alloworigin"))
+      if (const char* text = one->GetText())
+      {
+        std::string origin(text);
+        if (!StringUtils::Trim(origin).empty())
+          m_jsonAllowOrigins.push_back(std::move(origin));
+      }
   }
 
   pElement = pRootElement->FirstChildElement("samba");

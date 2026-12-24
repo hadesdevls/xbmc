@@ -16,6 +16,7 @@ set(SOURCES DNSNameCache.cpp
             TCPServer.cpp
             UdpClient.cpp
             WakeOnAccess.cpp
+            WebOrigin.cpp
             ZeroconfBrowser.cpp
             Zeroconf.cpp)
 
@@ -39,6 +40,7 @@ set(HEADERS DNSNameCache.h
             TCPServer.h
             UdpClient.h
             WakeOnAccess.h
+            WebOrigin.h
             Zeroconf.h
             ZeroconfBrowser.h)
 
