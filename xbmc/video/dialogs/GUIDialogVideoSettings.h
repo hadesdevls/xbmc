@@ -11,6 +11,10 @@
 #include "cores/VideoPlayer/Interface/StreamInfo.h"
 #include "settings/dialogs/GUIDialogSettingsManualBase.h"
 
+#ifdef HAVE_DVBRIDGE
+#include "settings/HadesProfiles.h"
+#endif
+
 #include <string>
 #include <utility>
 #include <vector>
@@ -84,9 +88,6 @@ protected:
   //! Hades: the picture profile of the video that plays, chosen by hand and kept for the film
   //! (settings/HadesProfilesKodi.h); only with the picture profiles used and some kept
   void AddPictureProfile(const std::shared_ptr<CSettingGroup>& group);
-  static void PictureProfileFiller(const std::shared_ptr<const CSetting>& setting,
-                                   std::vector<IntegerSettingOption>& list,
-                                   int& current);
   void ChoosePictureProfile(int value);
 #endif
 
@@ -103,5 +104,7 @@ private:
   bool m_viewModeChanged = false;
   int m_dvOutput = 0; //!< Hades: the output chosen for the video (DVBRIDGE::OutputChoice)
   int m_pictureProfile = -1; //!< Hades: the picture profile chosen (-1 automatic, -2 none, or its place)
-  std::vector<std::string> m_pictureProfileNames; //!< ... of these, as the list showed them
+#ifdef HAVE_DVBRIDGE
+  std::vector<KODI::SETTINGS::PROFILES::Chosen> m_pictureProfiles;
+#endif
 };

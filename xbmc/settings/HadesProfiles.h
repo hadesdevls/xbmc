@@ -944,7 +944,12 @@ struct Chosen
 {
   bool none = false; //!< no profile
   std::string name; //!< else the profile of this name
-  bool operator==(const Chosen& other) const { return none == other.none && name == other.name; }
+  std::string variant{}; //!< only when different profiles share this name
+
+  bool operator==(const Chosen& other) const
+  {
+    return none == other.none && name == other.name && variant == other.variant;
+  }
 };
 
 /*!
@@ -952,23 +957,54 @@ struct Chosen
  *        (this video)"), or nothing where it is to be chosen by the conditions of the profiles; and why
  *        not, where the profile chosen is no longer there
  * A profile is kept by its name, not its place: moved in the list, it is still the one chosen; renamed
- * or removed, the video is decided by the conditions again.
+ * or removed, the video is decided by the conditions again. A name alone keeps its original first
+ * match. For an explicit choice between namesakes, require the same profile even after reordering.
  */
 inline int ForcedOf(const std::optional<Chosen>& chosen,
                     const std::vector<Profile>& profiles,
-                    std::string* why = nullptr)
+                    std::string* why = nullptr,
+                    std::string (*variantOf)(const Profile&) = nullptr)
 {
   if (!chosen)
     return -1;
   if (chosen->none)
     return NO_PROFILE;
   for (size_t i = 0; i < profiles.size(); ++i)
-    if (profiles[i].name == chosen->name)
+    if (profiles[i].name == chosen->name &&
+        (chosen->variant.empty() || (variantOf && variantOf(profiles[i]) == chosen->variant)))
       return static_cast<int>(i);
   if (why)
     *why = "the profile chosen for it by hand, \"" + chosen->name +
            "\", is no longer there: it is decided by the conditions of the profiles";
   return -1;
+}
+
+//! Build the list and its selection together. Repeated copies of one rule have one menu entry.
+inline std::vector<Chosen> ManualChoices(const std::vector<Profile>& profiles,
+                                         const std::optional<Chosen>& chosen,
+                                         std::string (*variantOf)(const Profile&),
+                                         int& current)
+{
+  const int forced = ForcedOf(chosen, profiles, nullptr, variantOf);
+  current = forced == NO_PROFILE ? NO_PROFILE : -1;
+  std::vector<Chosen> choices;
+  choices.reserve(profiles.size());
+  for (size_t i = 0; i < profiles.size(); ++i)
+  {
+    const Profile& p = profiles[i];
+    Chosen option{false, p.name};
+    if (std::count_if(profiles.begin(), profiles.end(),
+                      [&p](const Profile& other) { return p.name == other.name; }) > 1)
+    {
+      option.variant = variantOf(p);
+      if (std::find(choices.begin(), choices.end(), option) != choices.end())
+        continue;
+    }
+    if (forced == static_cast<int>(i))
+      current = static_cast<int>(choices.size());
+    choices.push_back(std::move(option));
+  }
+  return choices;
 }
 
 /*!
@@ -977,7 +1013,8 @@ inline int ForcedOf(const std::optional<Chosen>& chosen,
  * A film is named by a key, the SHA-256 of its path (or of what it is, for a film that keeps its
  * settings by what it is) in hexadecimal: the paths, which name films, are written nowhere. One line
  * per film, the most recent first: "<key> -" for no profile, "<key> =<name>" for the profile of that
- * name, written as in the text of the profiles (DETAIL::Encode(), one way only). What is not such a
+ * name, or "<key> @<variant>=<name>" to distinguish namesakes. The variant is the 64 lowercase hex
+ * digits of the digest of the serialized profile. Names use DETAIL::Encode(). What is not such a
  * line, and a key that comes again, is left out; past LIMIT films the oldest are forgotten.
  */
 class CChosenMemory
@@ -1008,10 +1045,18 @@ public:
       if (line.size() < 66 || line[64] != ' ')
         continue;
       const std::string_view key = line.substr(0, 64);
-      const std::string_view what = line.substr(65);
+      std::string_view what = line.substr(65);
       if (!ValidKey(key) || Find(key))
         continue;
       Chosen chosen;
+      if (what.size() > 66 && what.front() == '@' && what[65] == '=')
+      {
+        const auto variant = what.substr(1, 64);
+        if (!ValidKey(variant))
+          continue;
+        chosen.variant = variant;
+        what.remove_prefix(65);
+      }
       if (what == "-")
         chosen.none = true;
       else if (what.size() > 1 && what[0] == '=')
@@ -1032,7 +1077,12 @@ public:
   {
     std::string text;
     for (const auto& [key, chosen] : m_entries)
-      text += key + (chosen.none ? " -" : " =" + DETAIL::Encode(chosen.name)) + "\n";
+    {
+      text += key + " ";
+      if (!chosen.variant.empty())
+        text += "@" + chosen.variant;
+      text += chosen.none ? "-\n" : "=" + DETAIL::Encode(chosen.name) + "\n";
+    }
     return text;
   }
 
@@ -1053,7 +1103,8 @@ public:
    */
   bool Keep(std::string_view key, const std::optional<Chosen>& chosen)
   {
-    if (!ValidKey(key) || (chosen && !chosen->none && !ValidName(chosen->name)))
+    if (!ValidKey(key) || (chosen && !chosen->none && !ValidName(chosen->name)) ||
+        (chosen && !chosen->variant.empty() && (chosen->none || !ValidKey(chosen->variant))))
       return false;
     if (chosen && !m_entries.empty() && m_entries.front().first == key &&
         m_entries.front().second == *chosen)

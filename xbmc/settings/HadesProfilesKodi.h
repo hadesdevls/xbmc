@@ -58,8 +58,8 @@ std::optional<Chosen> ChosenForFile();
  */
 void ChooseForFile(const std::optional<Chosen>& chosen);
 
-//! The names of the profiles kept, where they are used (the switch on); none otherwise
-std::vector<std::string> NamesInUse();
+//! The choices in display order and the selected row. Empty when profiles are off.
+std::vector<Chosen> ChoicesInUse(int& current);
 
 /*!
  * \brief Decides the profile of a video and says it in kodi.log (the video thread, with the first picture

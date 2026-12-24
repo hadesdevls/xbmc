@@ -85,7 +85,7 @@ private:
     if (!XFILE::CFile::Exists(m_path, false))
       return true;
 
-    // The larger list holds at most 1,000 entries of about 190 bytes each. Check the size before
+    // The larger list holds at most 1,000 entries of at most 252 bytes each. Check the size before
     // allocating. A failed open or short read must never count as a new, empty list.
     XFILE::CFile file;
     if (!file.Open(m_path))

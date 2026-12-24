@@ -79,6 +79,13 @@ std::string ChosenText(const std::optional<Chosen>& chosen)
                         : "the profile \"" + chosen->name + "\"";
 }
 
+// Only namesakes need an identity beyond the name. Serialize this rule alone so changes to
+// the order, file format or contents of the other rules do not change what the viewer chose.
+std::string VariantOf(const Profile& profile)
+{
+  return KODI::UTILITY::CDigest::Calculate(KODI::UTILITY::CDigest::Type::SHA256, Serialize({profile}));
+}
+
 std::shared_ptr<CSettings> SettingsNow()
 {
   const auto component = CServiceBroker::GetSettingsComponent();
@@ -150,7 +157,7 @@ void DecideFor(unsigned int video, const Facts& facts)
       generation = g_chosenGeneration;
     }
     std::string gone;
-    const int forced = on ? ForcedOf(chosen, profiles, &gone) : -1;
+    const int forced = on ? ForcedOf(chosen, profiles, &gone, VariantOf) : -1;
     if (!gone.empty())
       CLog::Log(LOGINFO, "Picture profiles: {}", gone);
     decision = std::make_shared<const Decision>(Decide(
@@ -250,15 +257,12 @@ void ChooseForFile(const std::optional<Chosen>& chosen)
     DecideFor(video, facts);
 }
 
-std::vector<std::string> NamesInUse()
+std::vector<Chosen> ChoicesInUse(int& current)
 {
-  std::vector<std::string> names;
   const auto settings = SettingsNow();
   if (!settings || !settings->GetSetting(SETTING_ON) || !settings->GetBool(SETTING_ON))
-    return names;
-  for (const Profile& p : Saved(*settings, nullptr))
-    names.push_back(p.name);
-  return names;
+    return {};
+  return ManualChoices(Saved(*settings, nullptr), ChosenForFile(), VariantOf, current);
 }
 
 std::shared_ptr<const Decision> DecisionOf(unsigned int video)

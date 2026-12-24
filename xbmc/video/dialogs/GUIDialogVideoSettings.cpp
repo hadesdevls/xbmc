@@ -669,33 +669,25 @@ void CGUIDialogVideoSettings::AddPictureProfile(const std::shared_ptr<CSettingGr
   const auto appPlayer = components.GetComponent<CApplicationPlayer>();
   if (!group || !appPlayer || !appPlayer->IsPlayingVideo())
     return;
-  m_pictureProfileNames = KODI::SETTINGS::PROFILES::NamesInUse();
-  if (m_pictureProfileNames.empty())
+  m_pictureProfiles = KODI::SETTINGS::PROFILES::ChoicesInUse(m_pictureProfile);
+  if (m_pictureProfiles.empty())
     return;
-  const auto chosen = KODI::SETTINGS::PROFILES::ChosenForFile();
-  m_pictureProfile = PROFILE_AUTOMATIC;
-  if (chosen && chosen->none)
-    m_pictureProfile = PROFILE_NONE;
-  else if (chosen)
-  {
-    for (size_t i = 0; i < m_pictureProfileNames.size(); ++i)
-      if (m_pictureProfileNames[i] == chosen->name)
-        m_pictureProfile = static_cast<int>(i);
-  }
-  AddList(group, SETTING_VIDEO_HADES_PICTURE_PROFILE, 60800, SettingLevel::Basic, m_pictureProfile,
-          PictureProfileFiller, 60800);
-}
 
-void CGUIDialogVideoSettings::PictureProfileFiller(const std::shared_ptr<const CSetting>& /*setting*/,
-                                                   std::vector<IntegerSettingOption>& list,
-                                                   int& /*current*/)
-{
-  // (the strings of Hades are translated in Estuary: CGUIUtils::GetHadesString())
+  // Keep the labels and the values on the same snapshot while the dialog is open.
+  IntegerSettingOptions list;
   list.emplace_back(CGUIUtils::GetHadesString(60801, 60801), PROFILE_AUTOMATIC);
-  const std::vector<std::string> names = KODI::SETTINGS::PROFILES::NamesInUse();
-  for (size_t i = 0; i < names.size(); ++i)
-    list.emplace_back(names[i], static_cast<int>(i));
+  // Number all entries together so a name like "2. Night" cannot imitate another row.
+  const bool number = std::any_of(m_pictureProfiles.begin(), m_pictureProfiles.end(),
+                                  [](const auto& item) { return !item.variant.empty(); });
+  for (size_t i = 0; i < m_pictureProfiles.size(); ++i)
+  {
+    const auto& choice = m_pictureProfiles[i];
+    const auto label = number ? std::to_string(i + 1) + ". " + choice.name : choice.name;
+    list.emplace_back(label, static_cast<int>(i));
+  }
   list.emplace_back(CGUIUtils::GetHadesString(60802, 60802), PROFILE_NONE);
+  AddList(group, SETTING_VIDEO_HADES_PICTURE_PROFILE, 60800, SettingLevel::Basic, m_pictureProfile,
+          list, 60800);
 }
 
 void CGUIDialogVideoSettings::ChoosePictureProfile(int value)
@@ -704,8 +696,10 @@ void CGUIDialogVideoSettings::ChoosePictureProfile(int value)
   std::optional<Chosen> chosen;
   if (value == PROFILE_NONE)
     chosen = Chosen{true, {}};
-  else if (value >= 0 && static_cast<size_t>(value) < m_pictureProfileNames.size())
-    chosen = Chosen{false, m_pictureProfileNames[static_cast<size_t>(value)]};
+  else if (value >= 0 && static_cast<size_t>(value) < m_pictureProfiles.size())
+    chosen = m_pictureProfiles[static_cast<size_t>(value)];
+  else if (value != PROFILE_AUTOMATIC)
+    return;
   m_pictureProfile = value;
   // kept for the file, and the video that plays decided again with it: what is read for each picture
   // takes it from the next one, and what native Dolby Vision output read when it started is read again
