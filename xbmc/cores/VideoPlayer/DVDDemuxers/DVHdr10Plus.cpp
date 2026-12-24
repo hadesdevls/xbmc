@@ -118,6 +118,14 @@ const char* CDVHdr10Plus::Why(const AccessUnit& unit,
   return "";
 }
 
+bool CDVHdr10Plus::WithoutStatistics(const AccessUnit& unit,
+                                     const AVCodecParameters* parameters,
+                                     bool containerMastering)
+{
+  return unit.picture && !unit.dolbyVision && !unit.t35.empty() && Pq(parameters) &&
+         (containerMastering || unit.mastering) && !MakesLevel1(unit.t35);
+}
+
 bool CDVHdr10Plus::Measurable(const AccessUnit& unit,
                               const AVCodecParameters* parameters,
                               bool containerMastering)

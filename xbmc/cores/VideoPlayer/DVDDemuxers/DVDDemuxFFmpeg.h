@@ -244,6 +244,9 @@ protected:
   //! Hades: ... or measured from the picture (HDR10 measured as Dolby Vision): the streams made so,
   //! which the probe goes on looking at (their HDR10+ metadata or Dolby Vision give them back)
   std::map<int, bool> m_dvMeasured;
+  //! Hades: the access units of a stream looked at whose HDR10+ metadata give no level 1 block, of
+  //! one that is otherwise HDR10+ to be sent as Dolby Vision (CDVHdr10Plus::WithoutStatistics())
+  std::map<int, unsigned int> m_dvWithoutStatistics;
   void UnmakeMeasured(CDemuxStream* stream, int streamIdx, const char* why);
   void ProbeHdr10Plus(CDemuxStream* stream,
                       int streamIdx,
