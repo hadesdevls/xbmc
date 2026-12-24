@@ -311,6 +311,9 @@ public:
     //! Hades: transport 3 (Low-Latency), a picture of HDR10+ sent as Dolby Vision mapped by the tone curve of its
     //! HDR10+ metadata (dvbridge_render_hdr10plus_curve())
     bool hdr10PlusCurve = false;
+    //! Hades: ... a curve that mapped nothing: the display holds the scene, whose brightness goes out as mastered
+    //! (dvbridge_render_hdr10plus_fits())
+    bool hdr10PlusFits = false;
     LevelDetail levelDetail; //!< Hades: what all its extension blocks say
   };
   const PresentedDetail& GetPresentedDetail() const { return m_presentedDetail; }

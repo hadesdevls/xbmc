@@ -11568,10 +11568,12 @@ void CWinSystemGbmGLESContext::PublishDVInfo(bool force)
                            ? 2
                            : 0;
     // (Hades: measured because this output cannot send HDR10: DVBRIDGE::Hdr10AsDolbyVision())
-    // (Hades: made from HDR10+, and in Low-Latency mapped by the tone curve of the picture's HDR10+ metadata)
+    // (Hades: made from HDR10+, and in Low-Latency mapped by the tone curve of the picture's HDR10+ metadata;
+    // or given that curve, which maps nothing: the display holds the scene)
     if (origin)
       info["hades.dv.origin"] = origin == 3   ? "measuredhlg"
                                 : origin == 2 ? (g_dvHdr10Needed ? "measuredauto" : "measured")
+                                : d.hdr10PlusFits  ? "hdr10plusfits"
                                 : d.hdr10PlusCurve ? "hdr10pluscurve"
                                                    : "hdr10plus";
     if (d.l1[0] >= 0)

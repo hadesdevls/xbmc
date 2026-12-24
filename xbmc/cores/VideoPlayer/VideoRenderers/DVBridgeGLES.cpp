@@ -920,6 +920,8 @@ bool CDVBridgeGLES::Prepare(const Layer& base, const Layer* enhancement,
     m_pendingDetail.signalColorSpace = av_dovi_get_color(parsed)->signal_color_space;
     m_pendingDetail.ipt = sourceTransport && dvbridge_render_ipt(m_renderer);
     m_pendingDetail.hdr10PlusCurve = m_lowLatencyOn && dvbridge_render_hdr10plus_curve(m_renderer);
+    m_pendingDetail.hdr10PlusFits =
+        m_pendingDetail.hdr10PlusCurve && dvbridge_render_hdr10plus_fits(m_renderer);
     if (!sourceTransport && m_sourceWanted && why && why != m_sourceWhyLogged)
     {
       CLog::Log(LOGINFO,
@@ -1451,15 +1453,24 @@ void CDVBridgeGLES::LogNotes()
                     "brighter display (a scene that fits is not mapped), towards a clip for a "
                     "darker one",
                     peak > target ? "higher" : "lower");
+      // (Hades: the first picture's scene held by the display: the curve maps nothing in it,
+      // dvbridge_render_hdr10plus_fits())
+      const std::string first =
+          notes.hdr10plus_fits
+              ? StringUtils::Format("; the display holds the first picture's scene ({:.0f} cd/m2 at "
+                                    "its brightest): the curve maps nothing in it, and its "
+                                    "brightness goes out as mastered",
+                                    brightest)
+              : std::string();
       CLog::Log(LOGINFO,
                 "DVBridge: this video's HDR10+ tone curve maps its pictures to {}: the curve of "
                 "SMPTE ST 2094-40 8.7.4 for a display of {:.0f} cd/m2 (knee point {:.4f}, {:.4f}; "
                 "{} Bezier curve anchors), on the maxRGB of each pixel over the brightest of its "
                 "scene (the highest MaxSCL, {:.0f} cd/m2 in the first picture), by libplacebo's "
-                "pl_tone_map_st2094_40; {}. Scene by scene, from each picture's own HDR10+ "
+                "pl_tone_map_st2094_40; {}{}. Scene by scene, from each picture's own HDR10+ "
                 "metadata (the first picture that has them){}",
                 to, target, static_cast<double>(h.knee_x), static_cast<double>(h.knee_y),
-                h.anchors, brightest, fit,
+                h.anchors, brightest, fit, first,
                 notes.hdr10plus_ll
                     ? ". In Low-Latency Hades maps the picture and the display shows it as it comes: "
                       "the studio's curve is applied without leaving Dolby Vision; a scene whose "
