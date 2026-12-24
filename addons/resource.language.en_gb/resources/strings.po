@@ -26546,14 +26546,14 @@ msgstr ""
 #. Hades: help of setting "videoscreen.hadesdvlowlatency"; translated in Estuary (#51921)
 #: system/settings/settings.xml
 msgctxt "#59871"
-msgid "Dolby Vision comes in two forms. Standard: the TV maps the picture to its screen itself, with Dolby's processing; most Dolby Vision TVs take it, and Hades uses it wherever it can. Low-Latency: the source maps the picture, and the TV shows it as it comes; some TV inputs offer only this form (their game mode). With this on, Hades sends Low-Latency to such an input and does that mapping itself, with its own method and not Dolby's, to the peak and colours the TV gives for it. Off by default: such an input then gets the video as HDR10 (see 'Show Dolby Vision as HDR10 when the display cannot'), and Hades shows a notice. On some TVs, turning off the game mode brings back Standard. Where the peak and colours the TV gives for Low-Latency cannot be used, it gets HDR10 as well; 'Low-Latency: peak and colours set here' sets them by hand. Takes effect from the next video."
+msgid "Dolby Vision comes in two forms. Standard: the TV maps the picture to its screen itself, with Dolby's processing; most Dolby Vision TVs take it, and Hades uses it wherever it can. Low-Latency: the source maps the picture, and the TV shows it as it comes; some TV inputs offer only this form (their game mode). With this on, Hades sends Low-Latency to such an input and does that mapping itself, with its own method and not Dolby's, to the peak and colours the TV gives for it. Off by default: such an input then gets the video as HDR10 (see 'Show Dolby Vision as HDR10 when the display cannot'), and Hades shows a notice. On some TVs, turning off the game mode brings back Standard (LG: Game Optimizer; where it is off already, turn it on and off again). Where the peak and colours the TV gives for Low-Latency cannot be used, it gets HDR10 as well; 'Low-Latency: peak and colours set here' sets them by hand. Takes effect from the next video."
 msgstr ""
 
 #. Hades: notification for a Dolby Vision video on a display that offers Low-Latency only, where the
 #. output driver can send it (one sentence: the details are in the log); translated in Estuary (#51922)
 #: xbmc/windowing/gbm/WinSystemGbm.cpp
 msgctxt "#59872"
-msgid "The display takes Dolby Vision only as Low-Latency, as a TV input does in its game mode. Turn off the game settings of that input for Dolby Vision as the TV's own player shows it, or turn on Dolby Vision for TVs in game mode (Low-Latency) in System > Dolby Vision to use Low-Latency."
+msgid "The display takes Dolby Vision only as Low-Latency, as a TV input does in its game mode. Turn off the game settings of that input (LG: Game Optimizer; if it is off already, turn it on and off again) for Dolby Vision as the TV's own player shows it, or turn on Dolby Vision for TVs in game mode (Low-Latency) in System > Dolby Vision to use Low-Latency."
 msgstr ""
 
 #. Hades: label of the setting of the depth of the link for HDR10 and HLG (NVIDIA)
@@ -27003,7 +27003,7 @@ msgstr ""
 #. does not send it (one sentence: the details are in the log); translated in Estuary (#51689)
 #: xbmc/windowing/gbm/WinSystemGbm.cpp
 msgctxt "#59999"
-msgid "The display takes only Dolby Vision Low-Latency: turn off the game settings of the TV input for native Dolby Vision."
+msgid "The display takes only Dolby Vision Low-Latency: turn off the game settings of the TV input for native Dolby Vision (LG: Game Optimizer; if it is off already, turn it on and off again)."
 msgstr ""
 
 #. Hades: label of setting "videoscreen.hadesdvnotrims" (group "Dolby Vision")
@@ -29238,7 +29238,7 @@ msgstr ""
 #. (#55401)
 #: xbmc/windowing/gbm/WinSystemGbm.cpp
 msgctxt "#63401"
-msgid "This TV input takes Dolby Vision only as Low-Latency (its game mode), so Hades adapts the picture to the TV. To have the TV adapt it itself, as its own player does, turn off the game settings of that input."
+msgid "This TV input takes Dolby Vision only as Low-Latency (its game mode), so Hades adapts the picture to the TV. To have the TV adapt it itself, as its own player does, turn off the game settings of that input (LG: Game Optimizer; if it is off already, turn it on and off again)."
 msgstr ""
 
 #. Hades: label of setting "subtitles.hadesspeechsync" (Player > Subtitles) and of its toggle for one video in the subtitle settings of the player; translated in Estuary (#55600)
