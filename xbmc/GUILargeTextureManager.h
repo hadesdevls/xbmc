@@ -27,6 +27,12 @@ class CTexture;
 
  Used by the CGUILargeTextureManager to perform asynchronous loading of textures.
 
+ Hades: an image is loaded by up to two jobs. The first (at CJob::PRIORITY_NORMAL) loads it from the
+ texture cache, or, without the cache, from a file that is not remote; where it would have to fetch
+ it (from where it is, into the cache), it does not, and says so (NeedsFetch()). The second
+ (FetchJob(), at CJob::PRIORITY_FETCH, which has an allowance of its own) fetches it. So a cached
+ image never waits behind a fetch, and no more images are fetched at once than before.
+
  \sa CGUILargeTextureManager and CJob
  */
 class CImageLoader : public CJob
@@ -44,6 +50,18 @@ public:
    */
   bool DoWork() override;
 
+  /*!
+   \brief Hades: whether the image is to be fetched by a job of its own (FetchJob()), this one having
+          loaded nothing
+   */
+  bool NeedsFetch() const { return m_needsFetch; }
+
+  /*!
+   \brief Hades: the job that fetches the image this one did not (NeedsFetch()), at the same size,
+          to be given to the job manager at CJob::PRIORITY_FETCH
+   */
+  std::unique_ptr<CImageLoader> FetchJob() const;
+
   bool          m_use_cache; ///< Whether or not to use any caching with this image
   std::string    m_path; ///< path of image to load
   std::unique_ptr<CTexture> m_texture; ///< Texture object to load the image into \sa CTexture.
@@ -52,6 +70,14 @@ private:
   unsigned int m_targetWidth; ///< target width of the image
   unsigned int m_targetHeight; ///< target height of the image
   CAspectRatio::AspectRatio m_aspectRatio; ///< aspect ratio mode of the image
+  //! Hades: this job fetches the image (FetchJob())
+  bool m_fetch{false};
+  //! Hades: ... and its copy in the cache did not load, so it is not tried again
+  bool m_cachedFailed{false};
+  //! Hades: the path of the image as the texture manager gives it, once known
+  std::string m_texturePath;
+  //! Hades: this job would have had to fetch the image, and did not (NeedsFetch())
+  bool m_needsFetch{false};
 };
 
 /*!
