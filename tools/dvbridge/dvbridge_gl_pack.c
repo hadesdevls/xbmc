@@ -2,6 +2,7 @@
 /* Pack transport bytes with isolated GL state; never apply ordinary RGB color processing. */
 #include "dvbridge_gl_pack.h"
 #include <GLES3/gl31.h>
+#include <math.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -321,13 +322,71 @@ void dvbridge_gl_state_restore(const struct dvbridge_gl_state *s)
 bool dvbridge_gl_copy(struct dvbridge_gl_copier *c, unsigned texture, unsigned framebuffer,
                      int width, int height, int x, int y, int w, int h, bool flip, bool limited)
 {
-    if (!c || !texture || width < 1 || height < 1 || w < 1 || h < 1 || x < 0 || y < 0 ||
-        x > width - w || y > height - h)
+    const struct dvbridge_gl_rect picture = {x, y, w, h};
+    return dvbridge_gl_copy_area(c, texture, framebuffer, width, height, &picture, &picture, flip,
+                                 limited);
+}
+
+/* Hades: a rectangle of at least a pixel within a framebuffer of that size */
+static bool rect_within(const struct dvbridge_gl_rect *r, int width, int height)
+{
+    return r && r->width >= 1 && r->height >= 1 && r->x >= 0 && r->y >= 0 &&
+           r->x <= width - r->width && r->y <= height - r->height;
+}
+
+/* Hades: the value that the copy writes for 0 (COPY_FRAGMENT, with the same levels and range, and
+ * the same 1/256 of a step above the level, for a framebuffer that cuts off what it is given) */
+static float copy_black(float levels, bool limited)
+{
+    float black = 0.0f;
+    if (limited && levels > 0.0f && levels != 1023.0f)
+        black = 16.0f * ((levels + 1.0f) / 256.0f) / levels;
+    else if (limited)
+        black = 64.0f / 1023.0f;
+    if (levels > 0.0f)
+        black = (floorf(black * levels + 0.5f) + 0.00390625f) / levels;
+    return black;
+}
+
+bool dvbridge_gl_copy_area(struct dvbridge_gl_copier *c, unsigned texture, unsigned framebuffer,
+                          int width, int height, const struct dvbridge_gl_rect *picture,
+                          const struct dvbridge_gl_rect *area, bool flip, bool limited)
+{
+    if (!c || !texture || width < 1 || height < 1 || !rect_within(picture, width, height) ||
+        !rect_within(area, width, height))
         return false;
+    /* the part of the picture within the area, and the bands of the area around it (above and
+     * below it across the area, then left and right of it) */
+    const int x0 = picture->x > area->x ? picture->x : area->x;
+    const int y0 = picture->y > area->y ? picture->y : area->y;
+    const int x1 = picture->x + picture->width < area->x + area->width
+                       ? picture->x + picture->width
+                       : area->x + area->width;
+    const int y1 = picture->y + picture->height < area->y + area->height
+                       ? picture->y + picture->height
+                       : area->y + area->height;
+    const bool shown = x1 > x0 && y1 > y0;
+    struct dvbridge_gl_rect bands[4];
+    int count = 0;
+    if (!shown)
+        bands[count++] = *area;
+    else {
+        const int right = area->x + area->width, bottom = area->y + area->height;
+        if (y0 > area->y)
+            bands[count++] = (struct dvbridge_gl_rect){area->x, area->y, area->width, y0 - area->y};
+        if (bottom > y1)
+            bands[count++] = (struct dvbridge_gl_rect){area->x, y1, area->width, bottom - y1};
+        if (x0 > area->x)
+            bands[count++] = (struct dvbridge_gl_rect){area->x, y0, x0 - area->x, y1 - y0};
+        if (right > x1)
+            bands[count++] = (struct dvbridge_gl_rect){x1, y0, right - x1, y1 - y0};
+    }
     for (int i = 0; i < 16 && glGetError() != GL_NO_ERROR; ++i)
         ;
     struct dvbridge_gl_state state;
     dvbridge_gl_state_save(&state);
+    GLfloat clear[4] = {0};
+    glGetFloatv(GL_COLOR_CLEAR_VALUE, clear);
     for (unsigned i = 0; i < sizeof(STATE_CAPS) / sizeof(*STATE_CAPS); ++i)
         glDisable(STATE_CAPS[i]);
     glActiveTexture(GL_TEXTURE0);
@@ -351,19 +410,33 @@ bool dvbridge_gl_copy(struct dvbridge_gl_copier *c, unsigned texture, unsigned f
         goto restore;
     glViewport(0, 0, width, height);
     glEnable(GL_SCISSOR_TEST);
-    glScissor(x, flip ? height - y - h : y, w, h);
     glColorMask(GL_TRUE, GL_TRUE, GL_TRUE, GL_TRUE);
-    glUseProgram(c->program);
-    glBindVertexArray(c->vao);
-    glBindSampler(0, c->sampler);
-    glBindTexture(GL_TEXTURE_2D, texture);
-    glUniform1i(c->picture, 0);
-    glUniform1i(c->flip_height, flip ? height : 0);
-    glUniform1f(c->levels, floating || red > 12 ? 0.0f : (float)((1u << red) - 1));
-    glUniform1i(c->limited, limited);
-    glDrawArrays(GL_TRIANGLES, 0, 3);
+    const float levels = floating || red > 12 ? 0.0f : (float)((1u << red) - 1);
+    /* Hades: the bands of the area that the picture does not cover, black */
+    if (count) {
+        const float black = copy_black(levels, limited);
+        glClearColor(black, black, black, 1.0f);
+        for (int i = 0; i < count; ++i) {
+            glScissor(bands[i].x, flip ? height - bands[i].y - bands[i].height : bands[i].y,
+                      bands[i].width, bands[i].height);
+            glClear(GL_COLOR_BUFFER_BIT);
+        }
+    }
+    if (shown) {
+        glScissor(x0, flip ? height - y1 : y0, x1 - x0, y1 - y0);
+        glUseProgram(c->program);
+        glBindVertexArray(c->vao);
+        glBindSampler(0, c->sampler);
+        glBindTexture(GL_TEXTURE_2D, texture);
+        glUniform1i(c->picture, 0);
+        glUniform1i(c->flip_height, flip ? height : 0);
+        glUniform1f(c->levels, levels);
+        glUniform1i(c->limited, limited);
+        glDrawArrays(GL_TRIANGLES, 0, 3);
+    }
     ok = glGetError() == GL_NO_ERROR;
 restore:
+    glClearColor(clear[0], clear[1], clear[2], clear[3]);
     dvbridge_gl_state_restore(&state);
     return ok && glGetError() == GL_NO_ERROR;
 }

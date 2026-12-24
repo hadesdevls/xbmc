@@ -1744,9 +1744,16 @@ int CWinSystemGbmGLESContext::RenderDVConversion(const CDVBridgeGLES::Layer& lay
   // ... or the picture before it, when this one could not be reconstructed and that one is
   // still whole: in the same run of the stream, or where the caller cannot show this one's base
   // layer instead (Hades: DVBRIDGE::ConversionRepeats())
+  // Hades: into the place of this frame, all of it, and nowhere else: Kodi draws black around it
+  // (CLinuxRendererGLES::DrawBlackBars(), around a destination in whole pixels in full screen,
+  // CBaseRenderer::CalcDestRect()). A picture shown again for one that could not be reconstructed
+  // may be of another place (the view changed in between): it is cut to this one, and what of this
+  // one it does not cover is made black. It was copied at its own place: over the bars where that
+  // place was the larger, and with what the buffer held before around it where it was the smaller.
+  const dvbridge_gl_rect area{place.dstX, place.dstY, place.dstWidth, place.dstHeight};
   if ((!reconstructed && !DVBRIDGE::ConversionRepeats(
                              m_dvConvertBridge->ConvertedEpoch() == epoch, showsBase)) ||
-      !m_dvConvertBridge->CopyConversion(0, m_nWidth, m_nHeight, UseLimitedColor()))
+      !m_dvConvertBridge->CopyConversion(0, m_nWidth, m_nHeight, UseLimitedColor(), &area))
   {
     // (Hades: nothing reconstructed in this frame, for the player information)
     m_dvConvertBridge->ConversionNotShown();

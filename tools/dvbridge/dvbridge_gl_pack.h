@@ -37,6 +37,20 @@ void dvbridge_gl_copier_destroy(struct dvbridge_gl_copier *copier);
 bool dvbridge_gl_copy(struct dvbridge_gl_copier *copier, unsigned texture, unsigned framebuffer,
                      int width, int height, int x, int y, int w, int h, bool flip_y,
                      bool limited);
+/* Hades: as dvbridge_gl_copy(), with the area of the framebuffer that the picture is given (from
+ * the top left, within the framebuffer): the picture is written where its rectangle is within the
+ * area, and the rest of the area is made black, the black that the copy writes for a value of 0
+ * (of the limited range, where limited). Nothing outside the area is written. The caller draws
+ * around the area itself (Kodi's black bars); its pixels are then all written, also where the
+ * rectangle does not cover them (a picture kept from another place). */
+#define DVBRIDGE_GL_COPY_AREA 1
+struct dvbridge_gl_rect {
+    int x, y, width, height;
+};
+bool dvbridge_gl_copy_area(struct dvbridge_gl_copier *copier, unsigned texture,
+                          unsigned framebuffer, int width, int height,
+                          const struct dvbridge_gl_rect *picture,
+                          const struct dvbridge_gl_rect *area, bool flip_y, bool limited);
 /* Hades: the GL state that a caller goes on drawing with when a picture is reconstructed in the
  * middle of its frame, as it is for output as HDR10: Kodi draws its GUI over the video
  * afterwards, with client-side vertex arrays and the viewport of the window. libplacebo leaves
