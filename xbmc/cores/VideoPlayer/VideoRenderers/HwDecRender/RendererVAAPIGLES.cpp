@@ -137,12 +137,12 @@ bool CRendererVAAPIGLES::ConfigChanged(const VideoPicture& picture)
   if (DVBridgeConfigChanged(picture))
     return true;
 #endif
-  CVaapiRenderPicture *pic = dynamic_cast<CVaapiRenderPicture*>(picture.videoBuffer);
-  if ((pic->procPic.videoSurface != VA_INVALID_ID && !m_isVAAPIBuffer) ||
-      (pic->procPic.videoSurface == VA_INVALID_ID && m_isVAAPIBuffer))
+  const auto* pic = dynamic_cast<const CVaapiRenderPicture*>(picture.videoBuffer);
+  if (!pic)
     return true;
 
-  return false;
+  const bool vaapi = pic->procPic.videoSurface != VA_INVALID_ID;
+  return vaapi != m_isVAAPIBuffer || (vaapi && pic->procPic.fourcc != m_vaapiFourcc);
 }
 
 EShaderFormat CRendererVAAPIGLES::GetShaderFormat()
@@ -150,12 +150,9 @@ EShaderFormat CRendererVAAPIGLES::GetShaderFormat()
   if (!m_isVAAPIBuffer)
     return SHADER_NV12;
 
-  // Per-fourcc sampling path. Semi-planar 4:2:0 surfaces (NV12 / P010 /
-  // P012 / P016) all share SHADER_NV12_RRG; Mesa imports their DMA-BUF as
-  // GL_R16 / GL_RG16 textures whose normalized 0..1 sampled floats span
-  // the full range regardless of underlying bit depth, so one shader
-  // covers all 4:2:0 bit depths. Packed 4:2:2 and 4:4:4 each have their
-  // own shader because their channel layouts differ.
+  // NV12 and P010/P012/P016 share the same channel layout. For P010 and
+  // P012, SetColParams accounts for the padding in the 16-bit samples.
+  // Packed 4:2:2 and 4:4:4 need their own layouts.
   switch (m_vaapiFourcc)
   {
     case VA_FOURCC_NV12:

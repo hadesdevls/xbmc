@@ -197,9 +197,7 @@ struct CVaapiConfig
   VAConfigAttrib attrib;
   CProcessInfo* processInfo;
   int bitDepth;
-  // VA fourcc requested for the surface pool. Carried through to processed
-  // pictures so the renderer can pick its sampling path per-fourcc without
-  // re-inspecting the surface.
+  // Decoder surfaces. A video processor can have a different target.
   std::int32_t pixelFormat{};
 };
 
@@ -250,13 +248,12 @@ struct CVaapiProcessedPicture
   };
 
   VideoPicture DVDPic;
-  VASurfaceID videoSurface;
-  AVFrame *frame;
-  int id;
+  VASurfaceID videoSurface{VA_INVALID_SURFACE};
+  AVFrame* frame{nullptr};
+  int id{};
   CPostproc *source = nullptr;
   bool crop = false;
-  // VA fourcc of the underlying surface. Set by COutput from
-  // CVaapiConfig::pixelFormat.
+  // The producer sets the fourcc of the surface it actually hands to the renderer.
   std::int32_t fourcc{};
 };
 
@@ -719,8 +716,12 @@ public:
   void Discard(COutput *output, ReadyToDispose cb) override;
 protected:
   bool CheckSuccess(VAStatus status, const std::string& function);
+  bool OpenTarget(std::int32_t fourcc, SDiMethods* methods);
+  bool OpenFallback();
   void Dispose();
   void Advance();
+  std::int32_t m_targetFourcc{};
+  std::int32_t m_fallbackFourcc{};
   VAConfigID m_configId = VA_INVALID_ID;
   VAContextID m_contextId = VA_INVALID_ID;
   CVideoSurfaces m_videoSurfaces;

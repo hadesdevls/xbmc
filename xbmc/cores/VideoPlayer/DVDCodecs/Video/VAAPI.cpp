@@ -2411,13 +2411,9 @@ void COutput::InitCycle()
         m_pp = new CVppPostproc();
         m_config.stats->SetVpp(true);
       }
-      if (m_pp->PreInit(m_config))
+      if (!m_pp->PreInit(m_config) || !m_pp->Init(method))
       {
-        m_pp->Init(method);
-      }
-      else
-      {
-        CLog::Log(LOGERROR, "VAAPI output: Postproc preinit failed");
+        CLog::Log(LOGERROR, "VAAPI output: Postprocessor initialization failed");
         delete m_pp;
         m_pp = nullptr;
       }
@@ -2453,13 +2449,9 @@ void COutput::InitCycle()
         CLog::Log(LOGDEBUG, LOGVIDEO, "VAAPI output: Initializing skip postproc");
         m_pp = new CSkipPostproc();
       }
-      if (m_pp->PreInit(m_config))
+      if (!m_pp->PreInit(m_config) || !m_pp->Init(method))
       {
-        m_pp->Init(method);
-      }
-      else
-      {
-        CLog::Log(LOGERROR, "VAAPI output: Postproc preinit failed");
+        CLog::Log(LOGERROR, "VAAPI output: Postprocessor initialization failed");
         delete m_pp;
         m_pp = nullptr;
       }
@@ -2481,10 +2473,6 @@ CVaapiRenderPicture* COutput::ProcessPicture(CVaapiProcessedPicture &pic)
   retPic = m_bufferPool->GetVaapi();
   retPic->DVDPic.SetParams(pic.DVDPic);
 
-  // Stamp the surface fourcc so renderers can dispatch sampling per-fourcc
-  // (NV12/P010/P012/P016 semi-planar vs YUY2/Y210 packed).
-  pic.fourcc = m_config.pixelFormat;
-
   if (!pic.source)
   {
     CLog::Log(LOGERROR, "VAAPI::ProcessPicture - pic has no source");
@@ -2504,7 +2492,9 @@ CVaapiRenderPicture* COutput::ProcessPicture(CVaapiProcessedPicture &pic)
   {
     av_frame_move_ref(retPic->avFrame, pic.frame);
     pic.source->ClearRef(pic);
-    retPic->procPic.videoSurface = VA_INVALID_ID;
+    retPic->procPic.videoSurface = VA_INVALID_SURFACE;
+    retPic->procPic.fourcc = 0;
+    retPic->procPic.source = nullptr;
   }
 
   retPic->DVDPic.dts = DVD_NOPTS_VALUE;
@@ -2549,7 +2539,10 @@ void COutput::ProcessReturnPicture(CVaapiRenderPicture *pic)
   if (pic->avFrame)
     av_frame_unref(pic->avFrame);
 
-  ProcessReturnProcPicture(pic->procPic.id);
+  // A software frame released its producer in ProcessPicture. Its slot can
+  // still have the id of a different hardware frame that has yet to return.
+  if (pic->procPic.videoSurface != VA_INVALID_SURFACE)
+    ProcessReturnProcPicture(pic->procPic.id);
   pic->valid = false;
 }
 
@@ -2631,6 +2624,7 @@ bool CSkipPostproc::Filter(CVaapiProcessedPicture &outPic)
     return false;
   outPic.DVDPic.SetParams(m_pic.DVDPic);
   outPic.videoSurface = m_pic.videoSurface;
+  outPic.fourcc = m_config.pixelFormat;
   m_refsToSurfaces++;
   outPic.source = this;
   outPic.DVDPic.iFlags &= ~(DVP_FLAG_TOP_FIELD_FIRST |
@@ -2696,6 +2690,35 @@ CVppPostproc::~CVppPostproc()
 bool CVppPostproc::PreInit(CVaapiConfig &config, SDiMethods *methods)
 {
   m_config = config;
+  // Keep the existing capability probe at decoder startup. A Main 10 profile
+  // can carry 8-bit video, and other profiles can need more than 8 bits.
+  m_fallbackFourcc = config.profile == VAProfileHEVCMain10 ? VA_FOURCC_P010 : VA_FOURCC_NV12;
+  if (methods)
+    return OpenTarget(m_fallbackFourcc, methods);
+
+  // Only try the decoder layout when deinterlacing is actually requested.
+  return OpenTarget(config.pixelFormat, nullptr) || OpenFallback();
+}
+
+bool CVppPostproc::OpenFallback()
+{
+  if (!m_targetFourcc || m_targetFourcc == m_fallbackFourcc)
+    return false;
+
+  CLog::Log(LOGINFO, "VAAPI/vpp: target {:#x} unavailable, trying {:#x}", m_targetFourcc,
+            m_fallbackFourcc);
+  Dispose();
+  return OpenTarget(m_fallbackFourcc, nullptr);
+}
+
+bool CVppPostproc::OpenTarget(std::int32_t fourcc, SDiMethods* methods)
+{
+  const auto target = std::find_if(
+      std::begin(kVaFormatTable), std::end(kVaFormatTable),
+      [fourcc](const VaFormatEntry& entry)
+      { return entry.vaFourcc == static_cast<std::uint32_t>(fourcc); });
+  if (target == std::end(kVaFormatTable))
+    return false;
 
   // create config
   if (!CheckSuccess(
@@ -2707,31 +2730,20 @@ bool CVppPostproc::PreInit(CVaapiConfig &config, SDiMethods *methods)
     return false;
   }
 
-  VASurfaceAttrib attribs[1], *attrib;
-  attrib = attribs;
-  attrib->flags = VA_SURFACE_ATTRIB_SETTABLE;
-  attrib->type = VASurfaceAttribPixelFormat;
-  attrib->value.type = VAGenericValueTypeInteger;
-  attrib->value.value.i = VA_FOURCC_NV12;
+  m_targetFourcc = fourcc;
+  VASurfaceAttrib attrib{};
+  attrib.flags = VA_SURFACE_ATTRIB_SETTABLE;
+  attrib.type = VASurfaceAttribPixelFormat;
+  attrib.value.type = VAGenericValueTypeInteger;
+  attrib.value.value.i = fourcc;
 
-  // create surfaces
-  VASurfaceID surfaces[32];
-  unsigned int format = VA_RT_FORMAT_YUV420;
-  if (m_config.profile == VAProfileHEVCMain10)
-  {
-    format = VA_RT_FORMAT_YUV420_10BPP;
-    attrib->value.value.i = VA_FOURCC_P010;
-  }
-  int nb_surfaces = NUM_RENDER_PICS;
-  if (!CheckSuccess(
-      vaCreateSurfaces(m_config.dpy, format, m_config.surfaceWidth, m_config.surfaceHeight,
-          surfaces, nb_surfaces,
-          attribs, 1), "vaCreateSurfaces"))
-  {
-    CLog::Log(LOGDEBUG, LOGVIDEO, "CVppPostproc::PreInit  - VPP init failed in vaCreateSurfaces");
-
+  VASurfaceID surfaces[NUM_RENDER_PICS];
+  constexpr int nb_surfaces = NUM_RENDER_PICS;
+  if (!CheckSuccess(vaCreateSurfaces(m_config.dpy, target->vaRtFormat, m_config.surfaceWidth,
+                                     m_config.surfaceHeight, surfaces, nb_surfaces, &attrib, 1),
+                    "vaCreateSurfaces"))
     return false;
-  }
+
   for (int i=0; i<nb_surfaces; i++)
   {
     m_videoSurfaces.AddSurface(surfaces[i]);
@@ -2763,6 +2775,7 @@ bool CVppPostproc::PreInit(CVaapiConfig &config, SDiMethods *methods)
   if (filtersStatus == VA_STATUS_ERROR_UNIMPLEMENTED ||
       filtersStatus == VA_STATUS_ERROR_UNSUPPORTED_ENTRYPOINT)
   {
+    m_targetFourcc = 0; // A different target cannot add video processing to this driver.
     static std::atomic<bool> told{false};
     const char* vendor = vaQueryVendorString(m_config.dpy);
     CLog::Log(told.exchange(true) ? LOGDEBUG : LOGINFO,
@@ -2823,9 +2836,17 @@ bool CVppPostproc::Init(EINTERLACEMETHOD method)
   m_frameCount = 0;
   m_vppMethod = VS_INTERLACEMETHOD_AUTO;
 
+  if (UpdateDeintMethod(method))
+    return true;
+
+  // A driver can allocate a surface but reject that layout for the filter.
+  // No picture has been submitted yet. Never replace a pool with frames in flight.
+  if (!OpenFallback())
+    return false;
+
+  m_vppMethod = VS_INTERLACEMETHOD_AUTO;
   return UpdateDeintMethod(method);
 }
-
 
 bool CVppPostproc::UpdateDeintMethod(EINTERLACEMETHOD method)
 {
@@ -2881,11 +2902,20 @@ bool CVppPostproc::UpdateDeintMethod(EINTERLACEMETHOD method)
     return false;
   }
 
-  VAProcPipelineCaps pplCaps;
+  VAProcPipelineCaps pplCaps{};
   if (!CheckSuccess(vaQueryVideoProcPipelineCaps(m_config.dpy, m_contextId, &m_filter, 1, &pplCaps),
       "vaQueryVideoProcPipelineCaps"))
   {
     return false;
+  }
+
+  // Some drivers list output formats. An absent list says nothing about support.
+  if (pplCaps.output_pixel_format && pplCaps.num_output_pixel_formats)
+  {
+    const auto* first = pplCaps.output_pixel_format;
+    const auto* last = first + pplCaps.num_output_pixel_formats;
+    if (std::find(first, last, static_cast<std::uint32_t>(m_targetFourcc)) == last)
+      return false;
   }
 
   m_forwardRefs = pplCaps.num_forward_references;
@@ -3128,6 +3158,13 @@ bool CVppPostproc::Filter(CVaapiProcessedPicture &outPic)
 
   m_step++;
   outPic.videoSurface = m_videoSurfaces.GetFree(surf);
+  outPic.fourcc = m_targetFourcc;
+  if (m_targetFourcc != m_config.pixelFormat)
+  {
+    const bool tenBit = m_targetFourcc == VA_FOURCC_P010;
+    outPic.DVDPic.colorBits = tenBit ? 10 : 8;
+    outPic.DVDPic.pixelFormat = tenBit ? AV_PIX_FMT_P010 : AV_PIX_FMT_NV12;
+  }
   outPic.source = this;
   outPic.DVDPic.iFlags &= ~(DVP_FLAG_TOP_FIELD_FIRST |
                             DVP_FLAG_REPEAT_TOP_FIELD |
