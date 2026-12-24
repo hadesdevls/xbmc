@@ -26,6 +26,7 @@
 #include "rendering/gles/RenderSystemGLES.h"
 #include "settings/AdvancedSettings.h"
 #include "settings/DisplaySettings.h"
+#include "settings/HadesProfilesKodi.h"
 #include "settings/MediaSettings.h"
 #include "settings/PictureDefaultsSetting.h"
 #include "settings/Settings.h"
@@ -869,14 +870,20 @@ void CLinuxRendererGLES::LogPictureSettings(const VideoPicture& picture,
     return;
   const auto component = CServiceBroker::GetSettingsComponent();
   const auto settings = component ? component->GetSettings() : nullptr;
+  // (Hades: with the values that the picture profile of the video gives some of them:
+  // settings/HadesProfilesKodi.h)
+  unsigned int video = 0;
+#ifdef HAVE_DVBRIDGE
+  video = picture.doviVideo ? picture.doviVideo : DVBRIDGE::VideoNumber();
+#endif
   const std::vector<PIC::Changed> changed =
       PIC::ChangedFor(scope,
-                      [&settings](const char* id) -> std::optional<PIC::Value>
+                      [&settings, video](const char* id) -> std::optional<PIC::Value>
                       {
                         const auto s = settings ? settings->GetSetting(id) : nullptr;
                         if (!s)
                           return std::nullopt;
-                        return PIC::ValueOf(*s);
+                        return KODI::SETTINGS::PROFILES::EffectiveValueOf(*s, video);
                       });
   const std::string line = PIC::LogLine(PIC::KindName(scope), changed);
   static std::map<unsigned, std::string> said; // (the thread that configures the renderer)
