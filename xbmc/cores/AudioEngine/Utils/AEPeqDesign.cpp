@@ -147,7 +147,7 @@ DesignResult Prepare(std::string_view text,
 {
   if (stop.stop_requested())
     return DesignError{Reason::CANCELLED, AE_CH_NULL, 0};
-  auto read = Read(text, layout, sampleRate, limits);
+  auto read = Read(text, layout, sampleRate, limits, Syntax::EQUALIZER_APO);
   if (auto* error = std::get_if<Failure>(&read))
     return *error;
 

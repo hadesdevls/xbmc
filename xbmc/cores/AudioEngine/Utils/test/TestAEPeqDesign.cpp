@@ -32,6 +32,40 @@ double Gain(const Path& path, double frequency, unsigned int rate)
   return 20 * std::log10(std::abs(value));
 }
 
+TEST(TestAEPeqDesign, ImportsPerSpeakerOffsetsAndRepeatedPeaksInFileOrder)
+{
+  constexpr auto text = "Preamp: -14 dB\n"
+                        "Filter 1: ON PK Fc 1000 Hz Gain 3 dB Q 2\n"
+                        "Channel: L\n"
+                        "Preamp: +0.75 dB\n"
+                        "Filter 1: ON PEQ Fc 1000 Hz Gain -2 dB Q 3\n"
+                        "Channel: LFE\n"
+                        "Preamp: -1.5 dB";
+  const auto result = Prepare(text, LAYOUT, 48000, LIMITS);
+  const auto* preview = std::get_if<Preview>(&result);
+  ASSERT_NE(nullptr, preview);
+  ASSERT_EQ(3u, preview->paths.size());
+  ASSERT_EQ(1u, preview->paths[0].sections.size());
+  ASSERT_EQ(2u, preview->paths[1].sections.size());
+  ASSERT_EQ(1u, preview->paths[2].sections.size());
+  EXPECT_NEAR(-11., Gain(preview->paths[0], 1000., 48000), 1.e-9);
+  EXPECT_NEAR(-12.25, Gain(preview->paths[1], 1000., 48000), 1.e-9);
+  EXPECT_NEAR(-12.5, Gain(preview->paths[2], 1000., 48000), 1.e-9);
+  EXPECT_EQ(preview->paths[0].sections.front(), preview->paths[1].sections.front());
+}
+
+TEST(TestAEPeqDesign, RejectsExcessiveCombinedGainOnOnlyOneSpeaker)
+{
+  const auto result = Prepare("Preamp: -14 dB\n"
+                              "Filter 1: ON PK Fc 1000 Hz Gain 3 dB Q 2\n"
+                              "Channel: L\nPreamp: 13 dB",
+                              LAYOUT, 48000, LIMITS);
+  const auto* error = std::get_if<DesignError>(&result);
+  ASSERT_NE(nullptr, error);
+  EXPECT_EQ(Reason::INSUFFICIENT_HEADROOM, error->reason);
+  EXPECT_EQ(AE_CH_FL, error->speaker);
+}
+
 TEST(TestAEPeqDesign, PreservesTheFullPreviewAndOnlyBuildsActiveStages)
 {
   const auto result = Prepare("Channel: L\nPreamp: -18 dB\n"

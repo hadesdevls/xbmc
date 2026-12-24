@@ -190,6 +190,69 @@ TEST(TestAEPeqText, RevalidatesTheActualOutputAndCallerLimits)
   EXPECT_TRUE(std::holds_alternative<Failure>(Read(LEFT_FILTER, STEREO, 48000, limits)));
 }
 
+TEST(TestAEPeqText, KeepsEachPreampAndFilterInTheSelectedSpeakersOnly)
+{
+  constexpr AEChannel layout[]{AE_CH_SL, AE_CH_BC, AE_CH_BL};
+  constexpr auto text = "Preamp: +0.75 dB\n"
+                        "Channel: RC SL\n"
+                        "Preamp: -2 dB\n"
+                        "Filter 1: ON PEQ Fc 100 Hz Gain 2 dB Q 1\n"
+                        "Channel: ALL\n"
+                        "Preamp: -10 dB\n"
+                        "Filter 1: OFF Modal Fc 120 Hz Gain 2 dB Q 2\n";
+  const auto read = Read(text, layout, 48000, LIMITS, Syntax::EQUALIZER_APO);
+  const auto* profile = std::get_if<Profile>(&read);
+  ASSERT_NE(nullptr, profile);
+  ASSERT_EQ(3u, profile->channels.size());
+  for (const auto& channel : profile->channels)
+  {
+    const bool rearLeft = channel.speaker == AE_CH_BL;
+    EXPECT_EQ(rearLeft ? -9.25 : -11.25, channel.preDb);
+    ASSERT_EQ(rearLeft ? 2u : 3u, channel.adjustments.size());
+    EXPECT_EQ(1u, channel.adjustments.front().line);
+    EXPECT_EQ(0.75, channel.adjustments.front().db);
+    EXPECT_EQ(6u, channel.adjustments.back().line);
+    EXPECT_EQ(-10, channel.adjustments.back().db);
+    ASSERT_EQ(rearLeft ? 1u : 2u, channel.effects.size());
+    if (!rearLeft)
+    {
+      EXPECT_EQ(3u, channel.adjustments[1].line);
+      EXPECT_EQ(-2, channel.adjustments[1].db);
+      EXPECT_TRUE(channel.effects.front().on);
+      EXPECT_EQ(1u, channel.effects.front().number);
+      EXPECT_EQ(4u, channel.effects.front().line);
+    }
+    EXPECT_FALSE(channel.effects.back().on);
+    EXPECT_EQ(1u, channel.effects.back().number);
+    EXPECT_EQ(7u, channel.effects.back().line);
+  }
+}
+
+TEST(TestAEPeqText, ChecksEverySpeakerAndEveryLineInAnApoImport)
+{
+  auto reject = [](std::string_view text, Code code, size_t line) {
+    const auto read = Read(text, STEREO, 48000, LIMITS, Syntax::EQUALIZER_APO);
+    const auto* error = std::get_if<Failure>(&read);
+    ASSERT_NE(nullptr, error) << text;
+    EXPECT_EQ(code, error->code);
+    EXPECT_EQ(line, error->line);
+  };
+  reject("Preamp: -2 dB\nChannel: R\nPreamp: 2.1 dB", Code::INVALID_PREAMP, 3);
+  reject("Preamp: -60 dB\nChannel: L\nPreamp: -0.1 dB", Code::INVALID_PREAMP, 3);
+  reject("Preamp: 0.5 dB\nChannel: L\nPreamp: -2 dB", Code::INVALID_PREAMP, 1);
+  reject("Preamp: -60 dB\nPreamp: 61 dB\nPreamp: -2 dB", Code::INVALID_PREAMP, 2);
+  reject("Preamp: -2 dB\nChannel: RC\nPreamp: -1 dB", Code::MISSING_CHANNEL, 2);
+  reject("Preamp: -2 dB\nChannel: 1\nPreamp: -1 dB", Code::INVALID_CHANNEL, 2);
+  reject("Preamp: -2 dB\nInclude: more.txt", Code::UNKNOWN_DIRECTIVE, 2);
+  reject("Preamp: -2 dB\nDevice: any", Code::UNKNOWN_DIRECTIVE, 2);
+  reject("Preamp: -2 dB\nFilter: ON PEQ Fc 60 Hz Gain 3 dB BW Oct 2", Code::QUALITY, 2);
+  reject("Preamp: -2 dB\nFilter: ON LS Fc 60 Hz Gain 3 dB", Code::UNSUPPORTED_FILTER, 2);
+  std::string text;
+  for (unsigned int i = 0; i <= LIMITS.maxBands; ++i)
+    text += "Filter 1: ON PK Fc 100 Hz Gain 1 dB Q 2\n";
+  reject(text, Code::TOO_MANY_FILTERS, LIMITS.maxBands + 1);
+}
+
 TEST(TestAEPeqText, NeverAcceptsATruncatedProfile)
 {
   const std::string line = "Filter: OFF PK Fc 100 Hz Gain 1 dB Q 1\n";

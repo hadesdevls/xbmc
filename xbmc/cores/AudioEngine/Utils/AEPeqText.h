@@ -51,12 +51,25 @@ struct Band
   unsigned int number{}; // zero for an unnumbered filter
 };
 
+enum class Syntax
+{
+  UNIQUE,
+  EQUALIZER_APO
+};
+
+struct Adjustment
+{
+  double db;
+  size_t line;
+};
+
 struct Channel
 {
   AEChannel speaker;
   double preDb{};
   size_t preampLine{}; // zero for the default unity gain
   std::vector<Band> effects;
+  std::vector<Adjustment> adjustments{};
 };
 
 struct Profile
@@ -124,7 +137,7 @@ inline AEChannel Speaker(std::string_view name)
       {"L", AE_CH_FL},   {"R", AE_CH_FR},   {"C", AE_CH_FC},   {"SUB", AE_CH_LFE},
       {"RL", AE_CH_BL},  {"RR", AE_CH_BR},  {"SL", AE_CH_SL},  {"SR", AE_CH_SR},
       {"FL", AE_CH_FL},  {"FR", AE_CH_FR},  {"FC", AE_CH_FC},  {"LFE", AE_CH_LFE},
-      {"BL", AE_CH_BL},  {"BR", AE_CH_BR},  {"BC", AE_CH_BC}};
+      {"BL", AE_CH_BL},  {"BR", AE_CH_BR},  {"BC", AE_CH_BC},  {"RC", AE_CH_BC}};
   for (const auto& [label, speaker] : names)
     if (label == name)
       return speaker;
@@ -137,8 +150,10 @@ inline AEChannel Speaker(std::string_view name)
 [[nodiscard]] inline Result Read(std::string_view text,
                                  std::span<const AEChannel> layout,
                                  unsigned int sampleRate,
-                                 const Limits& limits)
+                                 const Limits& limits,
+                                 Syntax syntax = Syntax::UNIQUE)
 {
+  const bool apo = syntax == Syntax::EQUALIZER_APO;
   using namespace detail;
   if (text.size() > MAX_BYTES)
   {
@@ -229,16 +244,22 @@ inline AEChannel Speaker(std::string_view name)
     if (command == "Preamp" && id.empty())
     {
       double db;
-      if (!Decimal(Next(args), db) || db < limits.minPreamp || db > limits.maxPreamp ||
+      // Equalizer APO sums the offsets for each selected speaker in dB. Bound
+      // individual offsets too, but check the net gain after all groups are known.
+      const double ceiling = apo ? std::max(-limits.minPreamp, limits.maxPreamp) : limits.maxPreamp;
+      if (!Decimal(Next(args), db) || db < limits.minPreamp || db > ceiling ||
           Next(args) != "dB" || !Next(args).empty())
         return Failure{Code::INVALID_PREAMP, number};
       for (auto& channel : profile.channels)
       {
         if (!selected[channel.speaker])
           continue;
-        if (channel.preampLine)
+        if (!apo && channel.preampLine)
           return Failure{Code::DUPLICATE_PREAMP, number};
-        channel.preDb = db;
+        channel.preDb += db;
+        if (!std::isfinite(channel.preDb))
+          return Failure{Code::INVALID_PREAMP, number};
+        channel.adjustments.push_back({db, number});
         channel.preampLine = number;
       }
       continue;
@@ -259,7 +280,8 @@ inline AEChannel Speaker(std::string_view name)
     if (enabled != "ON" && enabled != "OFF")
       return Failure{Code::INVALID_FILTER, number};
     band.on = enabled == "ON";
-    if (Next(args) != "PK")
+    const auto type = Next(args);
+    if (type != "PK" && !(apo && (type == "PEQ" || type == "Modal")))
       return Failure{Code::UNSUPPORTED_FILTER, number};
     if (Next(args) != "Fc" || !Decimal(Next(args), band.frequency) ||
         band.frequency < limits.minFrequency || band.frequency >= sampleRate * 0.5 ||
@@ -278,8 +300,10 @@ inline AEChannel Speaker(std::string_view name)
         continue;
       if (channel.effects.size() >= limits.maxBands)
         return Failure{Code::TOO_MANY_FILTERS, number};
-      if (band.number && std::any_of(channel.effects.begin(), channel.effects.end(),
-                                     [&](const Band& b) { return b.number == band.number; }))
+      // In Equalizer APO the number is a label. Repeated labels add stages in order.
+      if (!apo && band.number &&
+          std::any_of(channel.effects.begin(), channel.effects.end(),
+                      [&](const Band& b) { return b.number == band.number; }))
         return Failure{Code::DUPLICATE_FILTER, number};
       channel.effects.push_back(band);
     }
@@ -289,6 +313,9 @@ inline AEChannel Speaker(std::string_view name)
     return Failure{Code::EMPTY_SECTION, emptySection};
   if (!found)
     return Failure{Code::EMPTY, 1};
+  for (const auto& channel : profile.channels)
+    if (channel.preDb < limits.minPreamp || channel.preDb > limits.maxPreamp)
+      return Failure{Code::INVALID_PREAMP, channel.preampLine};
   return profile;
 }
 } // namespace AE::PEQ
