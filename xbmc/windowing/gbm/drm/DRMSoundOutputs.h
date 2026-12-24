@@ -45,6 +45,8 @@ struct GraphicsOutput
   bool lit{false};
   //! Its display, by its EDID (KODI::UTILS::IdentityOfEdid(), EdidDisplayName()); maker 0: none
   UTILS::DisplayIdentity identity;
+  //! Hades: its EDID, while connected (for the speakers of a receiver on it: SpeakerPlan.h)
+  std::vector<uint8_t> edid;
 };
 
 //! Hades: a graphics device, as OutputsForSound() needs to know it

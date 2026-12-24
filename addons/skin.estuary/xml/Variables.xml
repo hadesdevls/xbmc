@@ -1022,11 +1022,16 @@
 		<value>$INFO[Window(Home).Property(hades.audio.sent)]$INFO[Window(Home).Property(hades.audio.fold),; ,]$INFO[Window(Home).Property(hades.audio.folddrop),; , $ADDON[skin.estuary 54948]]</value>
 	</variable>
 	<variable name="HadesAudioDeclVar">
-		<value condition="!String.IsEmpty(Window(Home).Property(hades.audio.decl))">$INFO[Window(Home).Property(hades.audio.decl)]$INFO[Window(Home).Property(hades.audio.declby), (,)]$VAR[HadesAudioObjectsSaidVar]</value>
+		<value condition="!String.IsEmpty(Window(Home).Property(hades.audio.decl))">$INFO[Window(Home).Property(hades.audio.decl)]$INFO[Window(Home).Property(hades.audio.declby), (,)]$VAR[HadesAudioDeclFromVar]$VAR[HadesAudioObjectsSaidVar]</value>
 		<value condition="String.IsEqual(Window(Home).Property(hades.audio.declwhy),none)">$ADDON[skin.estuary 54937]$VAR[HadesAudioObjectsSaidVar]</value>
 		<value condition="String.IsEqual(Window(Home).Property(hades.audio.declwhy),other)">$ADDON[skin.estuary 54938]$VAR[HadesAudioObjectsSaidVar]</value>
 		<value condition="String.IsEqual(Window(Home).Property(hades.audio.declwhy),otherdisplay)">$ADDON[skin.estuary 54939]$VAR[HadesAudioObjectsSaidVar]</value>
 		<value condition="String.IsEqual(Window(Home).Property(hades.audio.declwhy),notknown)">$ADDON[skin.estuary 54940]$VAR[HadesAudioObjectsSaidVar]</value>
+	</variable>
+	<!-- (Hades: where the speakers declared come from the ELD of the output alone, which carries no heights:
+	     no output of the graphics cards has that display, SpeakerPlan.h) -->
+	<variable name="HadesAudioDeclFromVar">
+		<value condition="String.IsEqual(Window(Home).Property(hades.audio.declfrom),eld)">; $ADDON[skin.estuary 54953]</value>
 	</variable>
 	<!-- (what becomes of the objects of Atmos or DTS:X passed through, after the speakers declared) -->
 	<variable name="HadesAudioObjectsSaidVar">
