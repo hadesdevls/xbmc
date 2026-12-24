@@ -615,7 +615,8 @@ CActiveAE::CActiveAE() :
   CThread("ActiveAE"),
   m_controlPort("OutputControlPort", &m_inMsgEvent, &m_outMsgEvent),
   m_dataPort("OutputDataPort", &m_inMsgEvent, &m_outMsgEvent),
-  m_sink(&m_outMsgEvent)
+  m_sink(&m_outMsgEvent),
+  m_pcmControl(std::make_unique<CPcmControl>(m_sink))
 {
   m_volume = 1.0;
   m_volumeScaled = 1.0;
@@ -652,6 +653,7 @@ CActiveAE::~CActiveAE()
 
 void CActiveAE::Dispose()
 {
+  m_pcmControl->Withdraw();
   if (m_isWinSysReg)
   {
     CWinSystemBase *winsystem = CServiceBroker::GetWinSystem();
@@ -2161,6 +2163,11 @@ void CActiveAE::Configure(AEAudioFormat *desiredFmt)
 
   // (Hades: every caller of Configure() goes to AE_TOP_ERROR on m_extError)
   ResamplerFailed();
+  if (m_mode == MODE_PCM && !m_extError)
+    m_pcmControl->Publish(m_internalFormat, m_sinkFormat, m_settings.resampleQuality,
+                          static_cast<unsigned int>(MAX_WATER_LEVEL * 1000));
+  else
+    m_pcmControl->Withdraw();
 }
 
 bool CActiveAE::ResamplerFailed()
@@ -3576,6 +3583,7 @@ void CActiveAE::DrainSink()
 
 void CActiveAE::UnconfigureSink()
 {
+  m_pcmControl->Withdraw();
   // send message to sink
   Message *reply;
   if (m_sink.m_controlPort.SendOutMessageSync(CSinkControlProtocol::UNCONFIGURE, &reply, 2s))
@@ -3671,6 +3679,9 @@ bool CActiveAE::LimitPauseFade(CActiveAEStream* stream)
 
 bool CActiveAE::RunStages()
 {
+  if (m_pcmControl->Pending())
+    m_pcmControl->Transfer(m_pcmMix);
+
   bool busy = false;
 
   // serve input streams

@@ -12,6 +12,7 @@
 
 #include <atomic>
 #include <cstdint>
+#include <functional>
 #include <iosfwd>
 #include <memory>
 #include <optional>
@@ -101,9 +102,12 @@ public:
   [[nodiscard]] Ticket Begin(const Limits& limits);
   bool Pending(const Ticket& ticket) const;
   bool Cancel(const Ticket& ticket);
-  bool Confirm(const Import::Candidate& candidate);
+  // The owner may need to reserve an output stage. Leave both the current
+  // and the previous choice intact if that fails, including during Undo.
+  using Accept = std::function<bool(const Selection&)>;
+  bool Confirm(const Import::Candidate& candidate, const Accept& accept = {});
   bool Disable();
-  bool Undo();
+  bool Undo(const Accept& accept = {});
   bool CanUndo() const { return m_canUndo; }
   View Current() const { return m_current; }
 

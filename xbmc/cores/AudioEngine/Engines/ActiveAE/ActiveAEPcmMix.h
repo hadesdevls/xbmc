@@ -12,6 +12,7 @@
 #include "cores/AudioEngine/Utils/AEPeqProcessor.h"
 
 #include <atomic>
+#include <mutex>
 
 namespace ActiveAE
 {
@@ -27,7 +28,7 @@ public:
                                          unsigned int durationMs);
   ~CPcmMix() override;
   bool AllowsPcm(uint64_t opening) const override;
-  void Revoke() { m_active.store(false, std::memory_order_release); }
+  void Revoke() { m_active->store(false, std::memory_order_release); }
   void Discontinuity() { m_processor->Discontinuity(); }
   CSoundPacket* Render(const CSoundPacket& original,
                        int programFrames,
@@ -44,6 +45,65 @@ private:
   std::unique_ptr<AE::PEQ::Processor> m_processor;
   std::unique_ptr<IAEResample> m_convert;
   std::unique_ptr<CSoundPacket> m_work;
-  std::atomic<bool> m_active{true};
+  friend class CPcmControl;
+  const std::shared_ptr<std::atomic<bool>> m_active{std::make_shared<std::atomic<bool>>(true)};
+};
+
+class CActiveAESink;
+
+// Account and import operations belong to the local profile owner. Only the
+// immutable import ticket may leave it. The mixer never reads the selection.
+class CPcmControl
+{
+public:
+  explicit CPcmControl(const CActiveAESink& sink) : m_sink(sink) {}
+  using Selection = AE::PEQ::Selection;
+  using Ticket = Selection::Ticket;
+
+  std::optional<AE::PEQ::Output> Bind(int account);
+  void Unbind();
+  Ticket Begin(int account, const AE::PEQ::Limits& limits);
+  bool Cancel(const Ticket& ticket) { return m_choice.Cancel(ticket); }
+  bool Confirm(int account, const Ticket& ticket, const AE::PEQ::Import::Candidate& candidate);
+  bool Disable(int account);
+  bool Undo(int account);
+  bool CanUndo(int account);
+  Selection::View Selected(int account);
+
+  // Engine only. Publish after configuring the sink and withdraw before
+  // releasing it. Accept a prepared revision between two batches of samples.
+  void Publish(const AEAudioFormat& input,
+               const AEAudioFormat& device,
+               AEQuality quality,
+               unsigned int durationMs);
+  void Withdraw();
+  bool Pending() const { return m_pending.load(std::memory_order_acquire); }
+  void Transfer(std::unique_ptr<CPcmMix>& active);
+
+private:
+  struct Route
+  {
+    AEAudioFormat input;
+    AEAudioFormat device;
+    AEQuality quality;
+    unsigned int durationMs;
+  };
+  void RevokeLocked();
+  bool Matches(int account) const;
+  bool Queue(const Selection& next);
+  const CActiveAESink& m_sink;
+
+  // Owner thread.
+  Selection m_choice;
+  std::optional<AE::PEQ::Output> m_output;
+  std::shared_ptr<const Route> m_bound;
+  // Shared. No allocation or waiting on the mixing path.
+  mutable std::mutex m_lock;
+  std::shared_ptr<const Route> m_route;
+  std::shared_ptr<std::atomic<bool>> m_allowed;
+  std::unique_ptr<CPcmMix> m_exchange;
+  std::atomic<bool> m_pending{false};
+  // Engine only. Keep a previous pool alive until the last write returns.
+  std::unique_ptr<CPcmMix> m_previous;
 };
 } // namespace ActiveAE

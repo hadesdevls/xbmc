@@ -44,6 +44,7 @@ namespace ActiveAE
 
 class CActiveAESound;
 class CPcmMix;
+class CPcmControl;
 class CActiveAEStream;
 class CActiveAESettings;
 
@@ -326,6 +327,7 @@ public:
   bool YieldDevice() override;
   bool ReclaimDevice() override;
   void OnSettingsChange();
+  CPcmControl& PcmControl() { return *m_pcmControl; }
 
   float GetVolume() override;
   void SetVolume(const float volume) override;
@@ -686,6 +688,7 @@ protected:
   // buffers
   std::unique_ptr<CActiveAEBufferPoolResample> m_sinkBuffers;
   std::unique_ptr<CPcmMix> m_pcmMix;
+  std::unique_ptr<CPcmControl> m_pcmControl;
   std::unique_ptr<CActiveAEBufferPoolResample> m_vizBuffers;
   std::unique_ptr<CActiveAEBufferPool> m_vizBuffersInput;
   std::unique_ptr<CActiveAEBufferPool>

@@ -8,6 +8,8 @@
 
 #include "ActiveAEPcmMix.h"
 
+#include "ActiveAESink.h"
+
 #include "cores/AudioEngine/AEResampleFactory.h"
 #include "cores/AudioEngine/Utils/AEUtil.h"
 
@@ -110,7 +112,7 @@ std::unique_ptr<CPcmMix> CPcmMix::Prepare(const AE::PEQ::Selection& selection,
 
 bool CPcmMix::AllowsPcm(uint64_t opening) const
 {
-  return opening == Opening() && m_active.load(std::memory_order_acquire);
+  return opening == Opening() && m_active->load(std::memory_order_acquire);
 }
 
 CSoundPacket* CPcmMix::Render(const CSoundPacket& original,
@@ -197,5 +199,193 @@ void CPcmMix::Finish(CSampleBuffer& original)
   }
   packet.nb_samples = frames;
   original.PairPcm(*next);
+}
+
+void CPcmControl::RevokeLocked()
+{
+  if (m_allowed)
+    m_allowed->store(false, std::memory_order_release);
+  m_allowed.reset();
+}
+
+void CPcmControl::Withdraw()
+{
+  std::lock_guard lock(m_lock);
+  RevokeLocked();
+  m_route.reset();
+}
+
+void CPcmControl::Publish(const AEAudioFormat& input,
+                          const AEAudioFormat& device,
+                          AEQuality quality,
+                          unsigned int durationMs)
+{
+  if ((input.m_dataFormat != AE_FMT_FLOAT && input.m_dataFormat != AE_FMT_FLOATP) ||
+      device.m_dataFormat == AE_FMT_RAW || device.m_dataFormat == AE_FMT_INVALID ||
+      !input.m_sampleRate || input.m_sampleRate != device.m_sampleRate ||
+      !input.m_frames || input.m_frames != device.m_frames || !durationMs)
+    return Withdraw();
+
+  std::lock_guard lock(m_lock);
+  if (m_route && m_route->input == input && m_route->device == device &&
+      m_route->quality == quality && m_route->durationMs == durationMs)
+    return;
+  RevokeLocked();
+  try
+  {
+    m_route = std::make_shared<const Route>(input, device, quality, durationMs);
+  }
+  catch (const std::bad_alloc&)
+  {
+    m_route.reset();
+  }
+}
+
+std::optional<AE::PEQ::Output> CPcmControl::Bind(int account)
+{
+  auto opening = m_sink.PcmOpening();
+  std::shared_ptr<const Route> route;
+  {
+    std::lock_guard lock(m_lock);
+    route = m_route;
+  }
+  if (account < 0 || !route || !opening || opening->sampleRate != route->device.m_sampleRate ||
+      opening->channels != route->device.m_channelLayout ||
+      !m_sink.MatchesPcmOpening(opening->generation))
+  {
+    Unbind();
+    return {};
+  }
+  if (route == m_bound && m_output && m_output->opening == opening->generation &&
+      m_output->account == account)
+    return m_output;
+
+  Unbind();
+  AE::PEQ::Output target{account, opening->generation, opening->sampleRate, {}};
+  const auto& layout = route->input.m_channelLayout;
+  if (!layout.Count() || layout.Count() > MAX_PLANES)
+    return {};
+  for (unsigned int i = 0; i < layout.Count(); ++i)
+  {
+    if (!opening->channels.HasChannel(layout[i]))
+      return {};
+    target.layout.push_back(layout[i]);
+  }
+  m_choice.Bind(target);
+  m_output = std::move(target);
+  m_bound = std::move(route);
+  if (!Matches(account))
+    Unbind();
+  return m_output;
+}
+
+void CPcmControl::Unbind()
+{
+  {
+    std::lock_guard lock(m_lock);
+    RevokeLocked();
+  }
+  m_choice.Bind({});
+  m_output.reset();
+  m_bound.reset();
+}
+
+bool CPcmControl::Matches(int account) const
+{
+  if (!m_output || account != m_output->account)
+    return false;
+  std::lock_guard lock(m_lock);
+  return m_bound && m_route == m_bound && m_sink.MatchesPcmOpening(m_output->opening);
+}
+
+CPcmControl::Ticket CPcmControl::Begin(int account, const AE::PEQ::Limits& limits)
+{
+  return Matches(account) ? m_choice.Begin(limits) : Ticket{};
+}
+
+bool CPcmControl::Queue(const Selection& next)
+{
+  // Prepare without the handoff lock. A reopen, even with the same format,
+  // must invalidate the work between the last UI read and this handoff.
+  std::unique_ptr<CPcmMix> ready;
+  if (next.Current())
+  {
+    try
+    {
+      ready = CPcmMix::Prepare(next, m_bound->input, m_bound->device, m_bound->quality,
+                               m_bound->durationMs);
+    }
+    catch (const std::bad_alloc&)
+    {
+      return false;
+    }
+    if (!ready)
+      return false;
+  }
+  std::lock_guard lock(m_lock);
+  if (m_bound != m_route || !m_sink.MatchesPcmOpening(m_output->opening))
+    return false;
+  RevokeLocked();
+  if (ready)
+    m_allowed = ready->m_active;
+  m_exchange.swap(ready);
+  m_pending.store(true, std::memory_order_release);
+  return true;
+}
+
+bool CPcmControl::Confirm(int account,
+                         const Ticket& ticket,
+                         const AE::PEQ::Import::Candidate& candidate)
+{
+  return Matches(account) && m_choice.Pending(ticket) &&
+         m_choice.Confirm(candidate, [this](const Selection& next) { return Queue(next); });
+}
+
+bool CPcmControl::Disable(int account)
+{
+  if (!Matches(account) || !m_choice.Current())
+    return false;
+  if (!Queue(Selection{}))
+    return false;
+  return m_choice.Disable();
+}
+
+bool CPcmControl::Undo(int account)
+{
+  return Matches(account) &&
+         m_choice.Undo([this](const Selection& next) { return Queue(next); });
+}
+
+bool CPcmControl::CanUndo(int account)
+{
+  return Matches(account) && m_choice.CanUndo();
+}
+
+CPcmControl::Selection::View CPcmControl::Selected(int account)
+{
+  if (!Matches(account))
+    return {};
+  std::lock_guard lock(m_lock);
+  if (m_route != m_bound || !m_allowed || !m_allowed->load(std::memory_order_acquire))
+    return {};
+  return m_choice.Current();
+}
+
+void CPcmControl::Transfer(std::unique_ptr<CPcmMix>& active)
+{
+  // Only the mixer touches the pool lists. Wait for queued packets by
+  // deferring a swap, never by blocking playback. A withdrawn version has
+  // already stopped at the point of delivery. The owner collects a free
+  // pool on its next change, so repeated edits cannot grow a discard list.
+  if (m_previous && m_previous->m_freeSamples.size() != m_previous->m_allSamples.size())
+    return;
+  std::unique_lock lock(m_lock, std::try_to_lock);
+  if (!lock.owns_lock() || !Pending())
+    return;
+  if (m_exchange && !m_sink.MatchesPcmOpening(m_exchange->Opening()))
+    m_exchange->Revoke();
+  m_previous.swap(active);
+  active.swap(m_exchange);
+  m_pending.store(false, std::memory_order_release);
 }
 } // namespace ActiveAE

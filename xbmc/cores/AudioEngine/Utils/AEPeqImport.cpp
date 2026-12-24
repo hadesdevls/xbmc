@@ -273,10 +273,18 @@ bool Selection::Cancel(const Ticket& ticket)
   return true;
 }
 
-bool Selection::Confirm(const Import::Candidate& candidate)
+bool Selection::Confirm(const Import::Candidate& candidate, const Accept& accept)
 {
   if (!m_pending || !candidate.m_view || m_pending->m_cancel.get_token() != candidate.m_token)
     return false;
+  if (accept)
+  {
+    Selection next;
+    next.m_output = m_output;
+    next.m_current = candidate.m_view;
+    if (!accept(next))
+      return false;
+  }
   Cancel();
   m_previous = std::move(m_current);
   m_current = candidate.m_view;
@@ -294,11 +302,22 @@ bool Selection::Disable()
   return true;
 }
 
-bool Selection::Undo()
+bool Selection::Undo(const Accept& accept)
 {
-  Cancel();
   if (!m_canUndo)
+  {
+    Cancel();
     return false;
+  }
+  if (accept)
+  {
+    Selection next;
+    next.m_output = m_output;
+    next.m_current = m_previous;
+    if (!accept(next))
+      return false;
+  }
+  Cancel();
   m_current = std::move(m_previous);
   m_canUndo = false;
   return true;
