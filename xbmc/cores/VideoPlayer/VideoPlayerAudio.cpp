@@ -541,6 +541,15 @@ void CVideoPlayerAudio::Process()
     }
     else if (ret == MSGQ_TIMEOUT)
     {
+      // Hades: while the stream is paused for a speed without sound (a pause, fast forward or
+      // rewind; SETSPEED pauses it), the frames of the decoder are not output: the paused stream
+      // takes nothing, and AddPackets() waited for it up to its delay and 2 s more, this thread
+      // hearing no order meanwhile (the resume among them: the sound came back that late). They
+      // go out once it plays again; the packets are left out in that state below, as before.
+      if (!m_processInfo.IsTempoAllowed(static_cast<float>(m_speed) / DVD_PLAYSPEED_NORMAL) &&
+          m_syncState == IDVDStreamPlayer::SYNC_INSYNC)
+        continue;
+
       if (ProcessDecoderOutput(audioframe))
       {
         onlyPrioMsgs = true;
