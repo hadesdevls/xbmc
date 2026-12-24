@@ -1147,7 +1147,11 @@ static bool source_possible(struct dvbridge_renderer *r, const struct pl_frame *
  * single layer with a band of GUI over 14 % of the raster 91.0 ms a frame in the source transport,
  * 72.9 converted (zink 107.7 and 88.5), with a panel over half of it 124.6 and 82.5 (147.5 and
  * 98.4); without GUI elements 53.5 in the source transport and 69.2 converted, which is why only
- * the frames with GUI elements go so. What it changes, on ten pictures of an HDR10+ stream against
+ * the frames with GUI elements go so. Hades: with the decoder's planes taken as the composer's
+ * (identity_planes()) those HDR10+ frames cost less in the source transport: the band 71.9 ms
+ * against 73.4 converted (nothing saved, and the caller's measured level leaves it: CDVGuiLevel's
+ * NO_GAIN), the panel 105.1 against 83.1, without GUI elements 35.1; a profile 7 picture drawn
+ * without its layer (its mapping is not the identity) 83.0 against 68.3 with the band. What it changes, on ten pictures of an HDR10+ stream against
  * the decoded picture: the luma of 99.95 % of the pixels the same, 0.045 % one code of 4095 apart,
  * 0.0015 % more (36 at most, colours that BT.2020 RGB clamps), and the chroma of the rows it is
  * sited on the same but in 49 of 41 million samples (3 codes at most); the rows between them

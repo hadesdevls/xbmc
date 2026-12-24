@@ -43,7 +43,9 @@ namespace GBM
  * converted back), the frames without GUI elements less: only the frames with GUI elements go so,
  * and only where they are measured not to keep up, as here. What it changes and saves, measured: see
  * gui_converts() in dvbridge_render.c (on ten HDR10+ pictures the luma the same in 99.95 % of the
- * pixels; with a panel over half of the raster 34 % less time on a software renderer). A picture
+ * pixels; on a software renderer, with the player information over half of an HDR10+ picture 21 %
+ * less time, with subtitles over a profile 7 picture drawn without its layer 18 % less, and with
+ * subtitles over an HDR10+ picture nothing, which NO_GAIN then leaves). A picture
  * with the residual drawn steps those frames down its ladder instead (CDVGuiStep).
  *
  * The frames measured are those with GUI elements whose picture the bridge can draw above level 0
