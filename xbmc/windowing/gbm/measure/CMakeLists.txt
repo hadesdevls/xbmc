@@ -15,4 +15,13 @@ set(HEADERS Calibration.h
             Kept.h
             MeterLink.h)
 
+if(ENABLE_DVBRIDGE)
+  list(APPEND SOURCES Picture.cpp)
+  list(APPEND HEADERS Picture.h)
+endif()
+
 core_add_library(windowing_gbm_measure)
+if(ENABLE_DVBRIDGE)
+  target_link_libraries(${CORE_LIBRARY} PRIVATE dvbridge_core)
+  target_compile_definitions(${CORE_LIBRARY} PRIVATE HAVE_DVBRIDGE=1)
+endif()

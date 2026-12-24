@@ -75,6 +75,7 @@
 #include "cores/VideoPlayer/VideoRenderers/UpscalerChoice.h"
 #include "drm/DVBridgeLink.h"
 #include "drm/OutputHandover.h"
+#include "measure/Picture.h"
 #include "dvbridge_film_black.h"
 #include "dvbridge_scene_map.h"
 #include "settings/HadesProfiles.h"
@@ -590,6 +591,22 @@ public:
   const dvbridge_lut_chain* LutFor(DISPLAY_LUT::Output output,
                                    DISPLAY_LUT::Gamut sdrOutput = DISPLAY_LUT::GAMUT_BT709,
                                    unsigned int video = 0);
+  /*!
+   * \brief Hades (3.0): a display is being measured with a colour meter (measure/Picture.h): what is given is drawn in
+   *        place of the video, which is black, and of every correction and colour that LutFor() would give; and HDR10 is
+   *        adapted to the display, which is where Hades corrects it. nullptr: no longer (any thread). No setting changes:
+   *        whatever happens to this program, the picture is the one of before
+   */
+  void Measure(std::shared_ptr<const MEASURE::Picture> picture);
+  //! ... what became of it (any thread)
+  struct Measured
+  {
+    unsigned int number = 0; //!< the Picture::number of the one in the last frame that was presented
+    bool failed = false; //!< this GPU could not draw it
+    //! NONE: the video goes out in a way that Hades corrects, of its kind; else why the picture is not drawn
+    DISPLAY_LUT::Reason why = DISPLAY_LUT::Reason::NONE;
+  };
+  Measured MeasuredNow() const;
   //! Hades (3.0): the adjustment of the display for SDR is the one of what goes out now (else, the one for HDR)
   bool OutputTakesSdrAdjustment() const;
   //! Hades: an SDR picture is being drawn into the framebuffer that is converted into HDR (HDR10, or Dolby Vision with
@@ -1566,6 +1583,21 @@ private:
   float m_sceneOwnLight = -1.0f; //!< the brightest of the picture presented now, PQ (SceneOf(), LightOfCurve())
   unsigned int m_handMeasured = 0; //!< ... and the one whose scenes are measured (SceneOf())
   std::atomic<int64_t> m_lutHalfUntil{0}; //!< ShowLutHalf(): the steady clock's
+  // Hades (3.0): Measure()
+  mutable std::mutex m_measureLock;
+  std::shared_ptr<const MEASURE::Picture> m_measure;
+  Measured m_measureTold;
+  std::atomic<bool> m_measuring{false}; //!< there is one
+  std::atomic<bool> m_measuringHdr{false}; //!< ... of HDR10
+  //! (the render thread's) the one that LutFor() gave last, kept until another is given; what draws it; and whether it
+  //! is in the frame that is to be presented
+  std::shared_ptr<const MEASURE::Picture> m_measureGiven;
+  std::shared_ptr<dvbridge_lut> m_measureWindow;
+  dvbridge_lut_chain m_measureChain{};
+  unsigned int m_measureDrawn = 0;
+  //! What LutFor() gives while a display is measured; std::nullopt: none is
+  std::optional<const dvbridge_lut_chain*> MeasureFor(DISPLAY_LUT::Output output);
+  void MeasurePresented();
   std::string m_lutTold;
   std::set<std::string> m_lutNoticed;
   //! the user was asked to turn the DRM PRIME decoder off for the LUT, in this run of Kodi (LutAskPrime())

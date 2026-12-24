@@ -690,6 +690,8 @@ void CWinSystemGbmGLESContext::PresentRender(bool rendered, bool videoLayer)
     return;
   // Hades: GL_GPU_DISJOINT_EXT is read again by the first reader of GPU times after this (CGpuDisjoint)
   m_gpuDisjoint.Frame();
+  // Hades (3.0): the colour that a meter waits for is in this frame (Measure())
+  MeasurePresented();
   // Hades: a picture of Kodi's renderer in this pass whose refresh is counted (KodiPictureDrawn()); -1: none
   const int kodiDrawn = std::exchange(m_kodiFlipDrawn, -1);
   // Hades: a frame whose GUI pass was left out (CDVGuiReuse) where the picture and the GUI over it
@@ -5276,7 +5278,9 @@ HDR10_ADAPT::CState::Snapshot CWinSystemGbmGLESContext::Hdr10AdaptDecide(const V
   const int mode = settings && settings->GetSetting(CSettings::SETTING_VIDEOSCREEN_HADESHDR10ADAPT)
                        ? settings->GetInt(CSettings::SETTING_VIDEOSCREEN_HADESHDR10ADAPT)
                        : 0;
-  s.mode = mode == 1 ? A::Mode::ALWAYS : mode == 2 ? A::Mode::AUTOMATIC : A::Mode::OFF;
+  // (Hades 3.0: a display being measured in HDR10, by the only way in which Hades corrects it: Measure())
+  const bool measuring = m_measuringHdr;
+  s.mode = mode == 1 || measuring ? A::Mode::ALWAYS : mode == 2 ? A::Mode::AUTOMATIC : A::Mode::OFF;
   {
     A::Picture p;
     p.pq = picture.color_transfer == AVCOL_TRC_SMPTE2084;
@@ -5299,6 +5303,8 @@ HDR10_ADAPT::CState::Snapshot CWinSystemGbmGLESContext::Hdr10AdaptDecide(const V
     d.peakSet = mapSet;
     d.peak = mapSet ? settings->GetInt(CSettings::SETTING_VIDEOSCREEN_HADESDVHDR10PEAK)
                     : DisplayHdrPeak();
+    if (measuring && !A::Usable(d.peak))
+      d.peak = 1000.0;
     peakSet = d.peakSet;
     s.decision = A::Decide(s.mode, p, d);
   }
@@ -7923,6 +7929,8 @@ const dvbridge_lut_chain* CWinSystemGbmGLESContext::LutFor(DISPLAY_LUT::Output o
                                                            unsigned int video)
 {
   using namespace DISPLAY_LUT;
+  if (const auto measured = MeasureFor(output))
+    return *measured;
   const auto now = std::chrono::steady_clock::now();
   const auto given = [this]() { return dvbridge_lut_chain_empty(&m_handChain) ? nullptr : &m_handChain; };
   // (the mapping that makes the picture, where one does: the light that its steps work on)
@@ -8106,6 +8114,78 @@ const dvbridge_lut_chain* CWinSystemGbmGLESContext::LutFor(DISPLAY_LUT::Output o
   hand.failed = m_handNow.failed && m_handNow.output == output;
   m_handNow = std::move(hand);
   return given();
+}
+
+void CWinSystemGbmGLESContext::Measure(std::shared_ptr<const MEASURE::Picture> picture)
+{
+  m_measuringHdr = picture && picture->hdr;
+  {
+    std::unique_lock lock(m_measureLock);
+    if (!picture || !m_measure || picture->hdr != m_measure->hdr)
+      m_measureTold = {};
+    m_measure = std::move(picture);
+    m_measuring = m_measure != nullptr;
+  }
+  // (what LutFor() decided before is not that of now)
+  m_handChanges.fetch_add(1, std::memory_order_relaxed);
+}
+
+CWinSystemGbmGLESContext::Measured CWinSystemGbmGLESContext::MeasuredNow() const
+{
+  std::unique_lock lock(m_measureLock);
+  return m_measureTold;
+}
+
+std::optional<const dvbridge_lut_chain*> CWinSystemGbmGLESContext::MeasureFor(DISPLAY_LUT::Output output)
+{
+  if (!m_measuring && !m_measureGiven)
+    return std::nullopt;
+  std::shared_ptr<const MEASURE::Picture> picture;
+  {
+    std::unique_lock lock(m_measureLock);
+    picture = m_measure;
+  }
+  if (picture != m_measureGiven)
+  {
+    // (the bridges let go of the one of before, before it goes; and what the user's settings give is decided again)
+    m_handChain = {};
+    m_measureChain = {};
+    if (m_dvBridge)
+      m_dvBridge->SetLuts(nullptr);
+    if (m_dvConvertBridge)
+      m_dvConvertBridge->SetLuts(nullptr);
+    m_measureGiven = picture;
+    std::unique_lock lock(m_lutLock);
+    m_lutNow = {};
+    m_handNow = {};
+  }
+  if (!picture)
+  {
+    m_measureWindow.reset();
+    return std::nullopt;
+  }
+  const DISPLAY_LUT::Take take = DISPLAY_LUT::TakeOf(output);
+  const bool kind = (take.kind == DISPLAY_LUT::Kind::HDR) == picture->hdr;
+  {
+    std::unique_lock lock(m_measureLock);
+    m_measureTold.why = !take.lut ? take.why : kind ? DISPLAY_LUT::Reason::NONE : DISPLAY_LUT::Reason::OTHER_KIND;
+  }
+  if (!m_measureWindow)
+    m_measureWindow = MEASURE::MakeWindow();
+  if (!take.lut || !kind || !m_measureWindow)
+    return nullptr;
+  MEASURE::PlaceWindow(*m_measureWindow, picture->patch, m_nWidth, m_nHeight);
+  MEASURE::ChainOf(*picture, *m_measureWindow, m_measureChain);
+  return &m_measureChain;
+}
+
+void CWinSystemGbmGLESContext::MeasurePresented()
+{
+  if (const unsigned int drawn = std::exchange(m_measureDrawn, 0))
+  {
+    std::unique_lock lock(m_measureLock);
+    m_measureTold.number = drawn;
+  }
 }
 
 BY_HAND::Facts CWinSystemGbmGLESContext::HandFacts(const LutDecision& file,
@@ -8343,6 +8423,16 @@ std::string CWinSystemGbmGLESContext::HandLine() const
 void CWinSystemGbmGLESContext::LutDrawn(bool drawn, bool applied, bool failed, bool pending)
 {
   using DISPLAY_LUT::Reason;
+  // Hades (3.0): a display is being measured: what it is asked for is on the picture once all of it is
+  if (m_measureGiven)
+  {
+    if (!drawn)
+      return;
+    m_measureDrawn = applied && !failed && !pending ? m_measureGiven->number : 0;
+    std::unique_lock lock(m_measureLock);
+    m_measureTold.failed = failed;
+    return;
+  }
   LutDecision d;
   {
     std::unique_lock lock(m_lutLock);
