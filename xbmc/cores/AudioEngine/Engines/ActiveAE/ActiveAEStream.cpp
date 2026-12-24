@@ -221,7 +221,10 @@ double CActiveAEStream::CalcResampleRatio(double error)
   //reset the integral on big errors, failsafe
   if (fabs(error) > 1000)
     m_resampleIntegral = 0;
-  else if (fabs(error) > 5)
+  // Hades: nor does it take in the errors that the proportional part alone brings back (it leaves
+  // no more than 80 ms of what MAX_RESAMPLE_INTEGRAL can make up for): that sum was still there
+  // once they were gone, and took the sound as far past the video on the other side
+  else if (fabs(error) > 5 && fabs(error) < 100)
   {
     // Limit the correction sum to +/-0.04 to prevent over-correction during large fixes
     // This stops the system from swinging too far the other way after a big sync gap.
