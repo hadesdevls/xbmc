@@ -11,6 +11,7 @@
 #include "utils/log.h"
 
 #include <algorithm>
+#include <chrono>
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
@@ -517,6 +518,7 @@ void CMultiviewPacker::Reset()
   // (the pace is judged anew after a seek, from its grace on)
   m_pace = {};
   m_work = {};
+  m_workSpan = {};
   m_workWindows = 0;
 }
 
@@ -526,36 +528,36 @@ void CMultiviewPacker::Paced(bool late, bool judged, double busyMs, double fps)
     return;
   const unsigned int inWindow = m_work.inWindow;
   const bool slow = KODI::MULTIVIEW::Worked(m_work, busyMs, fps, judged);
-  // Hades: how fast the decoder of both views is, said now and then (where its base view comes
-  // from the graphics card too: KODI::MULTIVIEW::HybridBase)
-  // (Hades: as the time that the player waited a picture, which is what is measured: SayWork())
-  if (inWindow + 1 == KODI::MULTIVIEW::WORK_WINDOW && m_work.inWindow == 0 &&
-      (++m_workWindows <= 3 || m_workWindows % 30 == 0))
+  const auto elapsed = m_workSpan.Advance(m_work, judged && fps > 0.0,
+                                          [] { return std::chrono::steady_clock::now(); });
+  if (inWindow + 1 == WORK_WINDOW && m_work.inWindow == 0)
   {
-    const KODI::MULTIVIEW::WorkSaid said = KODI::MULTIVIEW::SayWork(m_work, fps);
-    CLog::Log(LOGINFO,
-              "CMultiviewPacker: the player waited {:.2f} ms a picture for the decoder of both "
-              "views (window {} of {} pictures since the start or a seek), against {:.2f} ms a "
-              "picture of the video ({:.3f} a second): {}",
-              said.waitedMs, m_workWindows, KODI::MULTIVIEW::WORK_WINDOW, said.pictureMs, fps,
-              said.holdsBack
-                  ? "the decoder holds the playback back"
-                  : "the decoder keeps ahead (its threads, and the graphics card where it decodes "
-                    "the base view, work while the player waits for other things: this is the "
-                    "time it waited, not the time a picture takes to decode)");
-  }
-  if (slow)
-  {
-    m_slow = true;
     const auto said = KODI::MULTIVIEW::SayWork(m_work, fps);
-    char text[320];
-    std::snprintf(text, sizeof(text),
-                  "decoder wait exceeded the limit in %u consecutive windows of %u pictures "
-                  "(last window %.2f ms per picture, video %.3f fps)",
-                  WORK_SLOW_WINDOWS, WORK_WINDOW, said.waitedMs, fps);
-    m_slowText = text;
-    Fail(m_slowText.c_str());
-    return;
+    if (++m_workWindows <= 3 || m_workWindows % 30 == 0)
+    {
+      char span[128] = "elapsed time unavailable";
+      if (elapsed)
+        std::snprintf(span, sizeof(span), "%.1f ms elapsed for %.1f ms of video (all waits included)",
+                      *elapsed, WORK_WINDOW * said.pictureMs);
+      CLog::Log(LOGINFO,
+                "CMultiviewPacker: the player waited {:.2f} ms a picture for the decoder of both "
+                "views (window {} of {} pictures since the start or a seek), against {:.2f} ms a "
+                "picture of the video ({:.3f} a second): {}, {}",
+                said.waitedMs, m_workWindows, WORK_WINDOW, said.pictureMs, fps,
+                said.holdsBack ? "decoder wait above limit" : "decoder wait within limit", span);
+    }
+    if (slow)
+    {
+      m_slow = true;
+      char text[320];
+      std::snprintf(text, sizeof(text),
+                    "decoder wait exceeded the limit in %u consecutive windows of %u pictures "
+                    "(last window %.2f ms per picture, video %.3f fps)",
+                    WORK_SLOW_WINDOWS, WORK_WINDOW, said.waitedMs, fps);
+      m_slowText = text;
+      Fail(m_slowText.c_str());
+      return;
+    }
   }
   Paced(late, judged);
 }

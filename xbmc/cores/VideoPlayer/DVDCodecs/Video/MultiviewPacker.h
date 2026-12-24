@@ -139,8 +139,8 @@ private:
   bool m_sizeTold{false}; //!< what the eyes are was said in the log
   KODI::MULTIVIEW::Pace m_pace;
   KODI::MULTIVIEW::Work m_work;
-  //! (Hades) the windows of the work of the decoder measured since the start or a seek (its rate
-  //! is said in the log for the first three and every 30th)
+  KODI::MULTIVIEW::WorkSpan m_workSpan;
+  //! (Hades) count windows since the start or a seek. Log the first three and every 30th.
   unsigned int m_workWindows{0};
   //! Storage for either timing diagnostic. Fail() retains its address.
   std::string m_slowText;

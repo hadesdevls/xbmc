@@ -9,6 +9,7 @@
 #pragma once
 
 #include <algorithm>
+#include <chrono>
 #include <cstddef>
 #include <cstdint>
 #include <limits>
@@ -1915,12 +1916,42 @@ inline bool Worked(Work& work, double busyMs, double fps, bool judged)
   return work.slowWindows >= WORK_SLOW_WINDOWS;
 }
 
+//! Time between pairs at the edges of a decoder work window, including waits elsewhere
+//! in the player. For the log only. Neither a display rate nor a reason to leave 3D.
+class WorkSpan
+{
+public:
+  // Called after Worked(). The last pair of the grace period starts the first interval.
+  // A skipped sample breaks the interval even if Worked() carries on with the same window.
+  template<typename Now>
+  std::optional<double> Advance(const Work& work, bool eligible, Now now)
+  {
+    if (!eligible)
+    {
+      m_start.reset();
+      return std::nullopt;
+    }
+    if (work.skipped != WORK_SKIP || work.inWindow != 0)
+      return std::nullopt;
+
+    const auto end = now();
+    const auto start = m_start;
+    m_start = end;
+    if (!start || end <= *start)
+      return std::nullopt;
+    return std::chrono::duration<double, std::milli>(end - *start).count();
+  }
+
+private:
+  std::optional<std::chrono::steady_clock::time_point> m_start;
+};
+
 //! Hades: what the last window of Worked() measured, as the log says it (CMultiviewPacker::Paced())
 struct WorkSaid
 {
   double waitedMs{0.0}; //!< the time the player waited for the decoder, a picture on average
   double pictureMs{0.0}; //!< the time of a picture of the video
-  bool holdsBack{false}; //!< a slow window: the decoder holds the playback back (Worked())
+  bool holdsBack{false}; //!< the wait exceeds the threshold of Worked()
 };
 
 /*!
@@ -1932,9 +1963,8 @@ struct WorkSaid
  * that a decoder that keeps up keeps the player waiting a fraction of a millisecond. Said as a rate
  * ("pictures of two views a second of its work"), that went from 74 to 17000 a second from one
  * window to the next, and was read as the speed of the decoder of the processor alone, without the
- * graphics card's share. As a time a picture next to the time of a picture of the video, it says
- * what it is: only where the player waits longer than that (a slow window) is the decoder what holds
- * the playback back, and only then is the time that of its work.
+ * graphics card's share. Compare this wait with the time budget and the elapsed interval
+ * (WorkSpan) separately. A short wait cannot establish that playback is keeping up.
  */
 inline WorkSaid SayWork(const Work& work, double fps)
 {
