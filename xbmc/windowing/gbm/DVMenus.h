@@ -32,6 +32,13 @@ namespace GBM
  * before its picture, and the menus go out in Dolby Vision again once nothing is left of it. That is two
  * changes of the TV's picture mode more for each such video: why it is a setting.
  *
+ * Hades: they go out in the Dolby Vision signal that a video would go out in now (NativeDVSignal()):
+ * Standard, and the HDMI 1.4b signalling (the same tunnel, which the TV maps), with the metadata above;
+ * Low-Latency, which the display shows as it is sent, with none: the GUI as it is drawn, its white within
+ * the peak of the display's Low-Latency target (LowLatencyWhite()). A video, or an SDR video that they
+ * carry, takes the output from them only in the signal that they hold it in; one in another signal (its
+ * settings are read again as it starts) ends them, and they come back in its signal after it.
+ *
  * An SDR video (no HDR, not 3D, not of BT.2020 primaries) may go out with them as well
  * (videoscreen.hadesdvsdrvideo, Expert, off by default; CarriesSdr()): Kodi's GLES renderer draws its pictures
  * under their GUI, into a framebuffer of 10 bits a component, and each frame of the menus converts that as it
@@ -55,7 +62,7 @@ public:
     SETTING, //!< the setting is off
     NATIVE_OFF, //!< native Dolby Vision output is turned off (videoscreen.hadesdvnative)
     DISABLED, //!< native output is disabled after a failure of a video, until a later video
-    SIGNAL, //!< the display is sent Low-Latency or the HDMI 1.4b signalling, not the Standard mode
+    SIGNAL, //!< the display is sent Low-Latency, and its Low-Latency target cannot be used for them
     WINDOW, //!< the menus are not 3840x2160 in an 8-bit surface with OpenGL ES 3
     DISPLAY, //!< native output is not possible here now (display, output, mode, rate, range)
     VIDEO, //!< a video or a game plays, or one opens
@@ -73,7 +80,9 @@ public:
     bool setting = false;
     bool nativeOff = false;
     bool disabled = false;
-    bool standard = false; //!< the display is sent the Standard mode (not Low-Latency, not HDMI 1.4b)
+    //! the signal that a video would go out in now carries them: Standard, the HDMI 1.4b signalling, or
+    //! Low-Latency with a target that can be used
+    bool signal = false;
     bool window = false; //!< 3840x2160, an 8-bit surface, OpenGL ES 3
     bool possible = false; //!< native output is possible in the mode on the output now
     bool video = false;
@@ -110,7 +119,7 @@ public:
       return Why::STEREO;
     if (!s.window)
       return Why::WINDOW;
-    if (!s.standard)
+    if (!s.signal)
       return Why::SIGNAL;
     if (!s.possible)
       return Why::DISPLAY;
@@ -151,7 +160,9 @@ public:
   {
     bool setting = false;
     bool nativeOff = false;
-    bool standard = false; //!< the video's output was the Standard mode
+    //! the video's output was in the signal that they go out in now (Low-Latency: with a target that can be
+    //! used for them), not HDR over the tunnel
+    bool signal = false;
     bool live = false; //!< its transport is on the output
     bool window = false; //!< 3840x2160 in an 8-bit surface: the video's, which the menus keep
     //! the mode that Kodi goes back to after the video (or the mode on the output, where none is set)
@@ -165,7 +176,7 @@ public:
   //! Whether a native video that ends hands the output back to the menus, instead of restoring it
   static bool AfterVideo(const After& a, bool waiting)
   {
-    return a.setting && !a.nativeOff && a.standard && a.live && a.window && a.modeAfter && !a.asleep &&
+    return a.setting && !a.nativeOff && a.signal && a.live && a.window && a.modeAfter && !a.asleep &&
            !a.regions && !a.hotplug && !waiting;
   }
 
@@ -174,9 +185,9 @@ public:
   struct Sdr
   {
     bool open = false; //!< they go out, and videoscreen.hadesdvsdrvideo is on
-    //! the display is sent the Standard mode for this video, as the settings read when it started say: not
-    //! Low-Latency nor the HDMI 1.4b signalling, in which the menus never go out (Start())
-    bool standard = false;
+    //! the video goes out in the signal that they hold the output in, as the settings read when it started say
+    //! (another one ends them: the video goes out on its own)
+    bool signal = false;
     //! the picture is SDR: no HDR type, neither PQ nor HLG, and it does not ask for Dolby Vision
     bool sdr = false;
     //! ... of primaries that Kodi's shaders draw in BT.709 as they are (not BT.2020: such a video goes out as
@@ -203,7 +214,7 @@ public:
     return std::max(25, std::min(white, most));
   }
   //! Whether a picture may go out with them, as its renderer asks before its output is set up
-  static bool SdrPicture(const Sdr& v) { return v.open && v.sdr && v.primaries && v.mono && v.standard; }
+  static bool SdrPicture(const Sdr& v) { return v.open && v.sdr && v.primaries && v.mono && v.signal; }
 
   //! Whether they carry an SDR video whose output is set up now (SetVideoOutput()): else they end, as for any
   //! other video
@@ -255,8 +266,8 @@ public:
       case Why::DISABLED:
         return "native Dolby Vision output is disabled after a failure of a video";
       case Why::SIGNAL:
-        return "the display is sent Dolby Vision Low-Latency or the HDMI 1.4b signalling, for which the "
-               "player maps the picture: only the Standard mode carries the menus";
+        return "the display is sent Dolby Vision Low-Latency, and the peak and primaries of its Low-Latency "
+               "target (the display's, or those set by hand) cannot be used";
       case Why::WINDOW:
         return "the menus are not at 3840x2160 (System > Display > Resolution), in an 8-bit window with "
                "OpenGL ES 3";
