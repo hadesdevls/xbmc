@@ -693,6 +693,9 @@ std::string CGUIDialogSettingsBase::GetLocalizedString(uint32_t labelId) const
   // options
   if (labelId >= 42040 && labelId <= 42050)
     return CGUIUtils::GetHadesString(labelId, 34040 + (labelId - 42040));
+  // Hades: Kodi's own player information in place of the pages of Hades: label, help
+  if (labelId == 42200 || labelId == 42201)
+    return CGUIUtils::GetHadesString(labelId, 34200 + (labelId - 42200));
   // Hades: HDMI VRR left to the driver or left off in Kodi's mode sets (System > Display): label, help
   if (labelId == 42140 || labelId == 42141)
     return CGUIUtils::GetHadesString(labelId, 34140 + (labelId - 42140));

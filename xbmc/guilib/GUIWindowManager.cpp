@@ -24,8 +24,8 @@
 #include "application/ApplicationComponents.h"
 #include "application/ApplicationPlayer.h"
 #include "events/windows/GUIWindowEventLog.h"
-#include "filesystem/File.h"
 #include "favourites/GUIWindowFavourites.h"
+#include "filesystem/File.h"
 #include "input/actions/Action.h"
 #include "input/actions/ActionIDs.h"
 #include "messaging/ApplicationMessenger.h"
@@ -41,6 +41,7 @@
 #include "profiles/windows/GUIWindowSettingsProfile.h"
 #include "programs/GUIWindowPrograms.h"
 #include "settings/AdvancedSettings.h"
+#include "settings/Settings.h"
 #include "settings/SettingsComponent.h"
 #include "settings/windows/GUIWindowSettings.h"
 #include "settings/windows/GUIWindowSettingsCategory.h"
@@ -229,9 +230,19 @@ void CGUIWindowManager::Initialize()
   // (PreloadForVideo()), in the order that they are most often opened. Not the categories of the
   // settings (a window each, of the same skin file), nor the player information of Hades of its own
   // (a skin with its own pages has no use for it), nor what opens seldom over a video.
-  m_preload.Reset({WINDOW_DIALOG_VIDEO_OSD, WINDOW_DIALOG_PLAYER_PROCESS_INFO, WINDOW_SETTINGS_MENU,
-                   WINDOW_DIALOG_VIDEO_OSD_SETTINGS, WINDOW_DIALOG_AUDIO_OSD_SETTINGS,
-                   WINDOW_DIALOG_SUBTITLE_OSD_SETTINGS, WINDOW_DIALOG_FULLSCREEN_INFO});
+  std::vector<int> preload{WINDOW_DIALOG_VIDEO_OSD,
+                           WINDOW_DIALOG_PLAYER_PROCESS_INFO,
+                           WINDOW_SETTINGS_MENU,
+                           WINDOW_DIALOG_VIDEO_OSD_SETTINGS,
+                           WINDOW_DIALOG_AUDIO_OSD_SETTINGS,
+                           WINDOW_DIALOG_SUBTITLE_OSD_SETTINGS,
+                           WINDOW_DIALOG_FULLSCREEN_INFO};
+  // ... and the pages of Hades in their own dialog where the player information is Kodi's own
+  // (videoscreen.hadeskodiplayerinfo): the second press of the player information opens them
+  const auto settings = CServiceBroker::GetSettingsComponent()->GetSettings();
+  if (settings && settings->GetBool(CSettings::SETTING_VIDEOSCREEN_HADESKODIPLAYERINFO))
+    preload.push_back(WINDOW_DIALOG_HADES_PLAYER_INFO);
+  m_preload.Reset(std::move(preload));
 
   CServiceBroker::GetAppMessenger()->RegisterReceiver(this);
 }

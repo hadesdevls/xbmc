@@ -27970,3 +27970,15 @@ msgstr ""
 msgctxt "#42194"
 msgid "sRGB (Kodi)"
 msgstr ""
+
+#: system/settings/settings.xml
+#. Hades: Setting label: Kodi's own player information, setting "videoscreen.hadeskodiplayerinfo"; translated in Estuary (#34200)
+msgctxt "#42200"
+msgid "Kodi's original player information"
+msgstr ""
+
+#: system/settings/settings.xml
+#. Hades: Setting help: Kodi's own player information, setting "videoscreen.hadeskodiplayerinfo"; translated in Estuary (#34201)
+msgctxt "#42201"
+msgid "Shows the player information (the O key on a keyboard, Info on a remote) as Kodi shows it: one short panel with the decoders, the picture, the sound and the system. The pages of LibreELEC Hades then open with a second press. Off: the pages of LibreELEC Hades open first."
+msgstr ""

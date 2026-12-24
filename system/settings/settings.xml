@@ -3601,6 +3601,19 @@
         <default>false</default>
         <control type="toggle" />
       </setting>
+      <!-- Hades: Kodi's own player information in place of the pages of Hades
+           (CGUIDialogPlayerProcessInfo::AllocResources()) -->
+      <setting id="videoscreen.hadeskodiplayerinfo" type="boolean" label="42200" help="42201">
+        <requirement>
+          <and>
+            <condition>HAVE_GBM</condition>
+            <condition>HAS_GLES</condition>
+          </and>
+        </requirement>
+        <level>2</level>
+        <default>false</default>
+        <control type="toggle" />
+      </setting>
       <!-- Hades: taken over by videoscreen.hadesdvaheadmode; kept, hidden, as earlier builds read it -->
       <setting id="videoscreen.hadesdvahead" type="boolean">
         <requirement>

@@ -9,13 +9,18 @@
 #include "GUIDialogPlayerProcessInfo.h"
 
 #include "ServiceBroker.h"
+#include "addons/Skin.h"
 #include "application/ApplicationComponents.h"
 #include "application/ApplicationPlayer.h"
+#include "filesystem/File.h"
 #include "guilib/GUIComponent.h"
 #include "guilib/GUIWindowManager.h"
 #include "input/actions/Action.h"
 #include "input/actions/ActionIDs.h"
+#include "settings/Settings.h"
+#include "settings/SettingsComponent.h"
 #include "utils/XBMCTinyXML.h"
+#include "utils/log.h"
 
 CGUIDialogPlayerProcessInfo::CGUIDialogPlayerProcessInfo(void)
     : CGUIDialog(WINDOW_DIALOG_PLAYER_PROCESS_INFO, "DialogPlayerProcessInfo.xml")
@@ -39,6 +44,38 @@ bool CGUIDialogPlayerProcessInfo::OnAction(const CAction &action)
     return true;
   }
   return CGUIDialog::OnAction(action);
+}
+
+namespace
+{
+constexpr const char* HADES_FILE = "DialogPlayerProcessInfo.xml";
+constexpr const char* KODI_FILE = "DialogPlayerProcessInfoKodi.xml";
+} // namespace
+
+void CGUIDialogPlayerProcessInfo::AllocResources(bool forceLoad /* = false */)
+{
+  // Hades: the file of the skin to show. Kodi's own dialog is a file of its own in Estuary, so that
+  // the setting chooses one or the other whole, and each loads as any window does: ahead while the
+  // menus are idle (CWindowPreload), or at its first open after the setting changed (once; kodi.log
+  // says it, CGUIWindow). A skin without that file keeps its own dialog: the second press of the
+  // player information then opens the pages of Hades in their own dialog (OnAction()).
+  std::string wanted = HADES_FILE;
+  const auto settings = CServiceBroker::GetSettingsComponent()->GetSettings();
+  const auto skin = CServiceBroker::GetGUI()->GetSkinInfo();
+  if (settings && skin && settings->GetBool(CSettings::SETTING_VIDEOSCREEN_HADESKODIPLAYERINFO) &&
+      XFILE::CFile::Exists(skin->GetSkinPath(KODI_FILE)))
+    wanted = KODI_FILE;
+  if (GetProperty("xmlfile").asString() != wanted)
+  {
+    if (m_windowLoaded)
+      CLog::Log(LOGINFO,
+                "CGUIDialogPlayerProcessInfo: the player information is {} from now on ({}), "
+                "loaded again",
+                wanted == KODI_FILE ? "Kodi's own" : "that of LibreELEC Hades", wanted);
+    SetProperty("xmlfile", wanted);
+    forceLoad = true;
+  }
+  CGUIDialog::AllocResources(forceLoad);
 }
 
 void CGUIDialogPlayerProcessInfo::OnWindowLoaded()
