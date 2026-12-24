@@ -70,6 +70,13 @@ void PAPlayer::SoftStart(bool wait/* = false */)
     // gapless handoff or the scheduled crossfade.
     if (!si->m_started || si->m_fadeOutTriggered)
       continue;
+    if (si->m_pausedSeek >= 0)
+    {
+      if (si->m_seekFrame >= 0)
+        continue;
+      // An audio stream change has already primed the new stream here.
+      si->m_pausedSeek = -1;
+    }
 
     // Queue the ramp first. The mixer can run as soon as it sees Resume.
     si->m_stream->FadeVolume(0.0f, 1.0f, FAST_XFADE_TIME);
@@ -950,6 +957,13 @@ inline bool PAPlayer::ProcessStream(StreamInfo *si, double &freeBufferTime)
 
     si->m_decoder.Seek(time);
     si->SetPcmInterval(time);
+    if (si->m_pausedSeek >= 0)
+    {
+      si->m_pausedSeek = -1;
+      si->m_stream->Flush();
+      si->m_stream->FadeVolume(0.0f, 1.0f, FAST_XFADE_TIME);
+      si->m_stream->Resume();
+    }
   }
 
   // A short song may be entirely in the priming buffer, or have no
@@ -1174,12 +1188,18 @@ void PAPlayer::SetSpeed(float speed)
   // still fading. (Set before the speed: the thread never sees a pause without it.)
   if (static_cast<int>(speed) == 0 && !m_isPaused)
     m_fadingToPause = true;
+  // Publish the new speed and choose which streams to restart together.
+  // Otherwise the player thread can finish a seek before SoftStart sees it.
+  std::unique_lock resumeLock(m_streamsLock, std::defer_lock);
+  if (static_cast<int>(speed) != 0 && m_isPaused)
+    resumeLock.lock();
   m_playbackSpeed = static_cast<int>(speed);
   CDataCacheCore::GetInstance().SetSpeed(1.0, speed);
-  if (m_playbackSpeed != 0 && m_isPaused)
+  if (resumeLock.owns_lock())
   {
     m_isPaused = false;
     SoftStart();
+    resumeLock.unlock();
     m_callback.OnPlayBackResumed();
   }
   else if (m_playbackSpeed == 0 && !m_isPaused)
@@ -1197,6 +1217,9 @@ int64_t PAPlayer::GetTimeInternal()
   std::unique_lock lock(m_streamsLock);
   if (!m_currentStream || !m_currentStream->m_audioFormat.m_sampleRate)
     return 0;
+
+  if (m_currentStream->m_pausedSeek >= 0)
+    return m_currentStream->m_pausedSeek;
 
   const double delay = m_currentStream->m_stream ? m_currentStream->m_stream->GetDelay() : 0.0;
   const double time = AudioTime::Milliseconds(m_currentStream->m_framesSent,
@@ -1364,8 +1387,16 @@ void PAPlayer::SeekTime(int64_t iTime /*=0*/)
 
   const int64_t seekOffset = iTime - GetTimeInternal();
 
-  if (m_playbackSpeed != 1)
+  if (m_playbackSpeed != 0 && m_playbackSpeed != 1)
     SetSpeed(1);
+  if (m_playbackSpeed == 0 || m_currentStream->m_pausedSeek >= 0)
+  {
+    // Show the new track position now. Keep the last request until
+    // playback resumes or a replacement stream needs to be primed.
+    m_currentStream->m_pausedSeek = iTime;
+    m_playerGUIData.m_time = iTime;
+    CDataCacheCore::GetInstance().SetPlayTimes(0, iTime, 0, m_playerGUIData.m_totalTime);
+  }
 
   m_currentStream->m_seekFrame = frame;
   m_callback.OnPlayBackSeek(iTime, seekOffset);
@@ -1438,11 +1469,14 @@ void PAPlayer::CloseFileCB(StreamInfo &si)
   const int64_t total = AudioTime::TrackDuration(
       si.m_startOffset, si.m_endOffset ? si.m_endOffset : si.m_decoderTotal);
   bookmark.totalTimeInSeconds = total / 1000.0;
-  bookmark.timeInSeconds = (static_cast<double>(si.m_framesSent) /
-                            static_cast<double>(si.m_audioFormat.m_sampleRate));
-
-  if (si.m_stream)
-    bookmark.timeInSeconds -= si.m_stream->GetDelay();
+  if (si.m_pausedSeek >= 0)
+    bookmark.timeInSeconds = si.m_pausedSeek / 1000.0;
+  else
+  {
+    bookmark.timeInSeconds = static_cast<double>(si.m_framesSent) / si.m_audioFormat.m_sampleRate;
+    if (si.m_stream)
+      bookmark.timeInSeconds -= si.m_stream->GetDelay();
+  }
   bookmark.player = m_name;
   bookmark.playerState = GetPlayerState();
   CServiceBroker::GetJobManager()->Submit([=]() { cb->OnPlayerCloseFile(fileItem, bookmark); },
@@ -1574,7 +1608,7 @@ inline PAPlayer::RecreateResult PAPlayer::RecreateStream(StreamInfo* si,
     si->m_slavedTo = nullptr;
 
     // Paused playback stays paused
-    if (!m_isPaused)
+    if (m_playbackSpeed != 0 && !m_fadingToPause && si->m_pausedSeek < 0)
       si->m_stream->Resume();
   }
 
@@ -1756,6 +1790,9 @@ void PAPlayer::ProcessAudioStreamChange(std::unique_lock<CCriticalSection>& lock
     currentTime = std::max(currentTime, si->m_startOffset);
   }
 
+  if (si->m_pausedSeek >= 0)
+    currentTime = si->m_startOffset + si->m_pausedSeek;
+
   if (!si->m_decoder.SetStream(iStream))
   {
     // A failed switch either left the stream that was playing restored, in which case the track
@@ -1811,6 +1848,8 @@ void PAPlayer::ProcessAudioStreamChange(std::unique_lock<CCriticalSection>& lock
       AudioTime::FrameForPosition(currentTime - si->m_startOffset, si->m_audioFormat.m_sampleRate);
   si->m_seekFrame = -1;
   si->m_seekNextAtFrame = 0;
+  if (m_playbackSpeed != 0)
+    si->m_pausedSeek = -1;
   si->SetPcmInterval(currentTime);
 
   // Recalculate trigger points for the new sample rate.

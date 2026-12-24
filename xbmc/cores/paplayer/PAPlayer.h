@@ -104,6 +104,7 @@ private:
     bool m_playNextTriggered;            /* if this stream has started the next one */
     bool m_fadeOutTriggered;             /* if the stream has been told to fade out */
     int64_t m_seekNextAtFrame;           /* the FF/RR sample to seek at */
+    int64_t m_pausedSeek{-1}; // Track time in ms until playback resumes.
     int64_t m_seekFrame;                 /* the exact position to seek too, -1 for none */
 
     IAE::StreamPtr m_stream; /* the playback stream */
