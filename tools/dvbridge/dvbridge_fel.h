@@ -25,6 +25,15 @@ bool dvbridge_fel_drain(struct dvbridge_fel *fel);
  * was not decoded: its RPU can carry a residual and the layer, not decoded, waited for its next
  * random-access picture to start at again, or it is a leading picture of the one it started at,
  * whose picture does not come. It goes out without the layer, as with 2, with that metadata.
+ * Also, where the answer would be 2, for a base picture whose enhancement access unit the module
+ * knows (the stream gave its time, or it was given to the decoder): with the RPU of that access
+ * unit, as coded, and the metadata that the base
+ * decoder made of it (dvbridge_fel_base_metadata()). So a base picture that goes out without its
+ * enhancement picture has the metadata it has with it, also where the layers are coded in
+ * different picture order and the RPU carried with the base picture is the one of another
+ * picture. 0 is also the answer while that access unit, or the base picture that brought its
+ * RPU, may still come (dvbridge_fel_base_picture()); 2, with the RPU carried with the base
+ * picture, where the module does not know it.
  * Hades: exact to the unit of the time base; in a stream that gives the times of its
  * enhancement pictures (DVBRIDGE_FEL_LAYER_TIME), to the half millisecond that a time may lose
  * on its way here. In such a stream 2 is also the answer for a base picture whose enhancement
@@ -111,4 +120,18 @@ void dvbridge_fel_layer_skip_counts(const struct dvbridge_fel *fel,
  * (dvbridge_fel_take()). */
 void dvbridge_fel_base_metadata(struct dvbridge_fel *fel, const uint8_t *coded, size_t coded_size,
                                 const uint8_t *parsed, size_t parsed_size);
+/* Hades: a base picture came out of the base decoder, at this time (each one, before
+ * dvbridge_fel_base_metadata() for it): the base decoder gives its pictures in the order they are
+ * presented, so the module knows which base pictures are still to come. */
+void dvbridge_fel_base_picture(struct dvbridge_fel *fel, int64_t pts);
+/* Hades: for a base picture that goes out without its enhancement picture for a reason of the
+ * caller (it is late, the base layer ended, the layer starts again): 1, with a frame such as an
+ * answer 4 of dvbridge_fel_take() carries, when the module knows the enhancement access unit of
+ * the picture of time pts and the metadata that the base decoder made of its RPU; 0 otherwise. It
+ * never waits. */
+int dvbridge_fel_layer_rpu(struct dvbridge_fel *fel, int64_t pts, AVFrame **frame);
+/* Hades, for the log: base pictures that went out without their enhancement picture with the RPU of
+ * their own enhancement access unit (answers 4 of dvbridge_fel_take() that are not of a MEL, and
+ * dvbridge_fel_layer_rpu()). */
+unsigned dvbridge_fel_own_rpus(const struct dvbridge_fel *fel);
 #endif

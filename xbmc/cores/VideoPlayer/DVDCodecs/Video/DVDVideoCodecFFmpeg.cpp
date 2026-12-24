@@ -744,15 +744,18 @@ void CDVDVideoCodecFFmpeg::Dispose()
     m_multiview.reset();
   }
 #ifdef HAVE_DVBRIDGE
-  // The pictures that went out without their enhancement picture kept the metadata carried with
-  // their base picture, which in such a stream is the one of a neighbouring picture.
-  if (m_dvLayerRpu)
+  // The pictures that went out without their enhancement picture took the metadata of their own
+  // enhancement access unit where the module knew it (Hades); the others kept the metadata carried
+  // with their base picture, which in such a stream is the one of a neighbouring picture.
+  const unsigned int ownRpu = dvbridge_fel_own_rpus(m_dvFel.get());
+  if (m_dvLayerRpu || ownRpu)
     CLog::Log(LOGINFO,
-              "DV FEL: {} of {} paired pictures took the Dolby Vision metadata of their "
-              "enhancement picture, another than the one carried with their base picture; {} "
-              "pictures went out without their enhancement picture and kept the one carried "
-              "with their base picture",
-              m_dvLayerRpu, m_dvPaired, m_dvUnpaired);
+              "DV FEL: {} pictures took the Dolby Vision metadata of their enhancement access "
+              "unit, another than the one carried with their base picture ({} were paired with "
+              "their enhancement picture); {} pictures went out without their enhancement "
+              "picture, {} of them with the metadata of their own enhancement access unit and the "
+              "others with the one carried with their base picture",
+              m_dvLayerRpu, m_dvPaired, m_dvUnpaired, ownRpu);
   if (const unsigned int untimed = dvbridge_fel_untimed(m_dvFel.get()))
     CLog::Log(LOGINFO,
               "DV FEL: {} enhancement access units came without their presentation time in a "
@@ -1210,6 +1213,8 @@ CDVDVideoCodec::VCReturn CDVDVideoCodecFFmpeg::GetPairedPicture(VideoPicture* pV
                             base->doviSourceTimed && (!timed || base->doviSourceEpoch == m_dvEpoch);
       int result =
           pairable ? dvbridge_fel_take(m_dvFel.get(), base->doviSourcePts, &enhancement) : 2;
+      // Hades: the picture has the metadata of its own enhancement access unit (answer 4)
+      bool layerMetadata = false;
       if (result == 3)
       {
         // Hades: its enhancement picture was not decoded: the RPUs of the stream say that the
@@ -1243,8 +1248,12 @@ CDVDVideoCodec::VCReturn CDVDVideoCodecFFmpeg::GetPairedPicture(VideoPicture* pV
         // is a leading picture of the one it started at (dvbridge_mel.h). It goes out without the
         // layer, as one whose enhancement picture is missing, with the metadata that picture
         // would have brought.
+        // (Hades: and so does a picture whose enhancement picture does not come, when the module
+        // knows its enhancement access unit: the layer waits for a picture to start at, the picture
+        // is a leading picture of the one it started at, or its enhancement picture was not decoded.)
         UseLayerDVMetadata(*base, enhancement, false);
         av_frame_free(&enhancement);
+        layerMetadata = true;
         result = 2;
       }
       if (result == 0 && baseEnded)
@@ -1293,6 +1302,17 @@ CDVDVideoCodec::VCReturn CDVDVideoCodecFFmpeg::GetPairedPicture(VideoPicture* pV
                     "enhancement packets passed over while the layer waited for a picture it "
                     "can start at)",
                     WITHOUT_LAYER_LOGGED, dvbridge_fel_preroll_packets(m_dvFel.get()));
+        // Hades: one that goes out without it for a reason of its own here (late, the base layer
+        // ended, the layer starts again) takes the metadata of its own enhancement access unit too,
+        // when the module knows it; otherwise it keeps the one carried with it, as before. Not one
+        // that could not be paired: its time is not known to be its own.
+        if (!layerMetadata && pairable)
+        {
+          AVFrame* own = nullptr;
+          if (dvbridge_fel_layer_rpu(m_dvFel.get(), base->doviSourcePts, &own) == 1)
+            UseLayerDVMetadata(*base, own, false);
+          av_frame_free(&own);
+        }
         ++m_dvUnpaired;
         pVideoPicture->CopyRef(*base);
         m_dvPending.pop_front();
@@ -1350,8 +1370,11 @@ CDVDVideoCodec::VCReturn CDVDVideoCodecFFmpeg::GetPairedPicture(VideoPicture* pV
                               "layer needs VAAPI and is not decoded");
         m_dvSoftware = true;
       }
-      // Hades: its RPU and metadata, for a picture whose enhancement access unit brought the same
-      // RPU and was not decoded (MEL)
+      // Hades: that it came (a picture that waits for the RPU it brought waits no longer than that),
+      // and its RPU and metadata, for a picture whose enhancement access unit brought the same RPU
+      // and was not decoded (MEL), or whose enhancement picture does not come
+      if (base->doviSourceTimed)
+        dvbridge_fel_base_picture(m_dvFel.get(), base->doviSourcePts);
       if (base->doviRpu.Size() && base->doviMetadata.Data())
         dvbridge_fel_base_metadata(m_dvFel.get(), base->doviRpu.Data(), base->doviRpu.Size(),
                                    base->doviMetadata.Data(), base->doviMetadata.Size());
