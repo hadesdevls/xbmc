@@ -1534,44 +1534,84 @@ void CLinuxRendererGLES::Lut3dTake()
     m_lut3dRefused = true;
     lut = nullptr;
   }
-  // its table on the GPU, once for each LUT
-  if (lut && !(m_lut3d.Valid() && lut == m_lut3dOf && lut->pl.signature == m_lut3dSig))
+  // its table on the GPU, once for each LUT, a part in each frame (LUT_PART_BYTES at most) and straight from the LUT
+  // (no copy of it is made): the pictures go without it until all of it is there, and the player information says it
+  // is loading
+  m_lut3dPending = false;
+  std::string why;
+  if (lut && !(m_lut3d.Started() && lut == m_lut3dOf && lut->pl.signature == m_lut3dSig))
   {
-    const auto start = std::chrono::steady_clock::now();
+    m_lut3d.Release();
+    m_lut3dOf = nullptr;
+    m_lut3dSig = 0;
     GLint maxSize = 0;
     glGetIntegerv(GL_MAX_TEXTURE_SIZE, &maxSize);
-    dvbridge_lut_atlas atlas{};
     char atlasWhy[256] = {};
-    std::string why;
-    if (!dvbridge_lut_atlas_make(lut, maxSize, &atlas, atlasWhy, sizeof(atlasWhy)))
+    dvbridge_lut_atlas layout{};
+    if (!dvbridge_lut_atlas_layout(lut, maxSize, &layout, atlasWhy, sizeof(atlasWhy)))
       why = atlasWhy;
-    else if (m_lut3d.Upload(atlas.rgb, atlas.width, atlas.height, why))
+    else if (m_lut3d.Begin(layout.width, layout.height, why))
     {
-      std::copy(std::begin(atlas.grid), std::end(atlas.grid), m_lut3d.m_grid);
-      std::copy(std::begin(atlas.in), std::end(atlas.in), m_lut3d.m_in);
-      std::copy(std::begin(atlas.shaper), std::end(atlas.shaper), m_lut3d.m_shaper);
-      std::copy(std::begin(atlas.out), std::end(atlas.out), m_lut3d.m_out);
+      std::copy(std::begin(layout.grid), std::end(layout.grid), m_lut3d.m_grid);
+      std::copy(std::begin(layout.in), std::end(layout.in), m_lut3d.m_in);
+      std::copy(std::begin(layout.shaper), std::end(layout.shaper), m_lut3d.m_shaper);
+      std::copy(std::begin(layout.out), std::end(layout.out), m_lut3d.m_out);
+      m_lut3dSize = layout.size;
+      m_lut3dCols = layout.cols;
+      m_lut3dWidth = layout.width;
+      m_lut3dHeight = layout.height;
       m_lut3dOf = lut;
       m_lut3dSig = lut->pl.signature;
-      CLog::Log(LOGINFO,
-                "3D LUT: the table of {} points a side on the GPU for Kodi's renderer in {:.0f} ms: {}x{} texels of "
-                "32-bit floats ({} MB), {} slices a row",
-                atlas.size,
-                std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - start).count(),
-                atlas.width, atlas.height, m_lut3d.Bytes() >> 20, atlas.cols);
-    }
-    dvbridge_lut_atlas_free(&atlas);
-    if (!m_lut3d.Valid())
-    {
-      CLog::Log(LOGWARNING, "3D LUT: Kodi's renderer cannot apply it: {}; the pictures are drawn without it", why);
-      m_lut3dFailedOf = lut;
-      m_lut3dFailedSig = lut->pl.signature;
-      m_lut3dRefused = true;
-      lut = nullptr;
+      m_lut3dPart = 0;
+      m_lut3dFrames = 0;
+      m_lut3dMs = 0;
     }
   }
-  const bool want = lut != nullptr;
-  if (!want && m_lut3d.Valid())
+  if (lut && m_lut3d.Started() && !m_lut3d.Valid())
+  {
+    // the next slices of blue, each straight from the LUT
+    const auto start = std::chrono::steady_clock::now();
+    dvbridge_lut_atlas layout{};
+    layout.size = m_lut3dSize;
+    layout.cols = m_lut3dCols;
+    const int n = m_lut3dSize;
+    const size_t slice = static_cast<size_t>(n) * static_cast<size_t>(n) * 3 * sizeof(float);
+    size_t put = 0;
+    while (m_lut3dPart < n && (put == 0 || put + slice <= LUT_PART_BYTES))
+    {
+      int x0 = 0, y0 = 0;
+      dvbridge_lut_atlas_slice(&layout, m_lut3dPart, &x0, &y0);
+      if (!m_lut3d.Put(dvbridge_lut_atlas_slice_data(lut, m_lut3dPart), x0, y0, n, n, why))
+        break;
+      put += slice;
+      ++m_lut3dPart;
+    }
+    ++m_lut3dFrames;
+    m_lut3dMs += std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - start).count();
+    if (m_lut3d.Started() && m_lut3dPart == n)
+    {
+      m_lut3d.Ready();
+      CLog::Log(LOGINFO,
+                "3D LUT: the table of {} points a side on the GPU for Kodi's renderer in {} frames ({:.0f} ms in all, "
+                "{} MB at most a frame): {}x{} texels of 32-bit floats ({} MB), {} slices a row",
+                n, m_lut3dFrames, m_lut3dMs, LUT_PART_BYTES >> 20, m_lut3dWidth, m_lut3dHeight,
+                m_lut3d.Bytes() >> 20, m_lut3dCols);
+    }
+    else if (m_lut3d.Started())
+      m_lut3dPending = true;
+  }
+  if (lut && !m_lut3d.Started())
+  {
+    CLog::Log(LOGWARNING, "3D LUT: Kodi's renderer cannot apply it: {}; the pictures are drawn without it", why);
+    m_lut3dFailedOf = lut;
+    m_lut3dFailedSig = lut->pl.signature;
+    m_lut3dRefused = true;
+    m_lut3dOf = nullptr;
+    m_lut3dSig = 0;
+    lut = nullptr;
+  }
+  const bool want = lut != nullptr && m_lut3d.Valid();
+  if (!lut && m_lut3d.Started())
   {
     m_lut3d.Release();
     m_lut3dOf = nullptr;
@@ -1618,7 +1658,7 @@ void CLinuxRendererGLES::Lut3dDrawn()
     Lut3dShaderFailed("the shader that drew the picture");
     failed = true;
   }
-  window->LutDrawn(true, applied, failed);
+  window->LutDrawn(true, applied, failed, m_lut3dPending);
 }
 
 const CLut3dGLES* CLinuxRendererGLES::Lut3dShaders() const

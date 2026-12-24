@@ -32,6 +32,7 @@
 #ifdef HAVE_DVBRIDGE
 #include "DVAhead.h"
 #include "DisplayLut.h"
+#include "DisplayLutLoader.h"
 #include "DVConvertStep.h"
 #include "DVEngineSettings.h"
 #include "DVGuiLevel.h"
@@ -408,8 +409,9 @@ public:
   bool KodiFlipsKnown() const;
   //! Hades: ... after the picture is drawn (drawn: a picture went out): whether the renderer applied the LUT, and whether
   //! it failed on this GPU; said in kodi.log, and on the screen where a LUT that is chosen cannot be applied (a file
-  //! that cannot be read, a LUT made for another kind of picture, a GPU that cannot draw it), once each
-  void LutDrawn(bool drawn, bool applied, bool failed);
+  //! that cannot be read, a LUT made for another kind of picture, a GPU that cannot draw it), once each. pending: the
+  //! renderer is still putting its table on the GPU (Kodi's own renderer, a part in each frame): loading, not a failure
+  void LutDrawn(bool drawn, bool applied, bool failed, bool pending = false);
   //! Hades: HDR10 mapped by its own scene, measured (videoscreen.hadeshdr10scenes,
   //! dvbridge_scene_map.h), as the setting was when the video started (any thread)
   bool SceneMappingWanted() const { return m_sceneWanted.load(std::memory_order_relaxed); }
@@ -974,23 +976,22 @@ private:
   std::atomic<int> m_upscaleMethod{0};
   std::atomic<bool> m_upscaleDisabled{false};
   std::string m_upscaleTold;
-  // Hades: the 3D LUT of the display (LutFor()): each kind's LUT as read (its file, the range it was read with, the
-  // LUT, or why it could not be read); the decision for the picture drawn last (none since the output of this video
-  // was set up, SetVideoOutput(), until its renderer draws a picture: a bridge, Kodi's own renderer, or the DRM PRIME
-  // decoder's, which says that it does not apply it); what was said of it in kodi.log, and the notices shown (once for
-  // each file and reason)
-  struct LutFree
-  {
-    void operator()(dvbridge_lut* lut) const;
-  };
-  struct LoadedLut
+  // Hades: the 3D LUT of the display (LutFor()): each kind's LUT read and converted off the render thread (CLutLoader:
+  // one table of each kind, one file read at a time; made with the first LUT asked for), and the file and range of each
+  // kind last asked for (the bridges let go of a table before it goes); the decision for the picture drawn last (none
+  // since the output of this video was set up, SetVideoOutput(), until its renderer draws a picture: a bridge, Kodi's
+  // own renderer, or the DRM PRIME decoder's, which says that it does not apply it); what was said of it in kodi.log,
+  // and the notices shown (once for each file and reason)
+  std::unique_ptr<DISPLAY_LUT::CLutLoader<dvbridge_lut>> m_lutLoader;
+  struct LutAsked
   {
     std::string path;
     int range = -1;
-    std::unique_ptr<dvbridge_lut, LutFree> lut;
-    std::string why;
   };
-  LoadedLut m_luts[2];
+  LutAsked m_lutAsked[2];
+  //! a file read and converted (the loader's thread): the table, or null and why; the bytes of the file go before it
+  //! returns
+  static std::shared_ptr<dvbridge_lut> ReadLutFile(const std::string& path, int range, std::string& why);
   struct LutDecision
   {
     bool made = false; //!< a renderer decided, for a picture of this video
@@ -1000,6 +1001,7 @@ private:
     DISPLAY_LUT::Reason why = DISPLAY_LUT::Reason::NONE;
     std::string detail; //!< (OTHER_KIND, UNREADABLE: why, in English)
     std::chrono::steady_clock::time_point when;
+    const dvbridge_lut* table = nullptr; //!< APPLIED: the table given (the loader keeps it until LutFor() changes it)
   };
   mutable std::mutex m_lutLock; //!< m_lutNow: decided on the render thread, read by the player information
   LutDecision m_lutNow;
@@ -1007,8 +1009,8 @@ private:
   std::set<std::string> m_lutNoticed;
   //! the user was asked to turn the DRM PRIME decoder off for the LUT, in this run of Kodi (LutAskPrime())
   std::atomic<bool> m_lutPrimeAsked{false};
-  //! the file of a kind read into l (render thread)
-  void LoadLut(LoadedLut& l, const std::string& path, int range);
+  //! what kodi.log says of a LUT read
+  static void LutReadSay(const std::string& path, int range, const dvbridge_lut& lut, double ms);
   //! what kodi.log and the screen are told of the decision of now, where it changed
   void LutSay(const LutDecision& d);
   //! the question whether to turn the DRM PRIME decoder off, whose videos no pass of Kodi's video shaders draws (the

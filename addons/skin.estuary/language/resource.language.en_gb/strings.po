@@ -6422,3 +6422,9 @@ msgstr ""
 msgctxt "#54820"
 msgid "The 3D LUT for SDR is not applied to the videos of the DRM PRIME decoder: their pictures go on a plane of the display, or through a renderer of their own, without Kodi's video shaders, which apply it. Turn the DRM PRIME decoder off, so that the LUT is applied from the next video?"
 msgstr ""
+
+#: system/settings/settings.xml
+#. Hades: the 3D LUT in the player information: its file is being read, or its table put on the GPU, and the picture goes without it until it is ready (core #62821)
+msgctxt "#54821"
+msgid "loading"
+msgstr ""
