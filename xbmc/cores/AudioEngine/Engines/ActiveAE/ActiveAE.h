@@ -254,6 +254,12 @@ public:
   void RemoveStream(unsigned int streamid);
   void UpdateStream(CActiveAEStream *stream);
   void GetDelay(AEDelayStatus& status, CActiveAEStream *stream);
+  //! Hades: the stream is resampled to its clock (CActiveAEStream::SetResampleMode())
+  void SetFollowsClock(unsigned int streamid, bool follows);
+  //! Hades: how far the clock of the stream moves on until the next sound added to it is heard (s):
+  //! its time, which a clock at a tempo runs through at another speed than time
+  //! \param speed what the clock runs at
+  double GetClockDelay(CActiveAEStream* stream, double speed);
   void GetSyncInfo(CAESyncInfo& info, CActiveAEStream *stream);
   float GetCacheTime(CActiveAEStream *stream);
   float GetCacheTotal();
@@ -302,6 +308,7 @@ protected:
     double m_syncError;
     unsigned int m_errorTime;
     CAESyncInfo::AESyncState m_syncState;
+    bool m_followsClock{false}; //!< Hades: SetFollowsClock()
   };
   std::vector<StreamStats> m_streamStats;
 };
@@ -375,6 +382,10 @@ protected:
   static uint8_t **AllocSoundSample(SampleConfig &config, int &samples, int &bytes_per_sample, int &planes, int &linesize);
   static void FreeSoundSample(uint8_t **data);
   void GetDelay(AEDelayStatus& status, CActiveAEStream *stream) { m_stats.GetDelay(status, stream); }
+  double GetClockDelay(CActiveAEStream* stream, double speed) // (Hades)
+  {
+    return m_stats.GetClockDelay(stream, speed);
+  }
   void GetSyncInfo(CAESyncInfo& info, CActiveAEStream *stream) { m_stats.GetSyncInfo(info, stream); }
   float GetCacheTime(CActiveAEStream *stream) { return m_stats.GetCacheTime(stream); }
   float GetCacheTotal() { return m_stats.GetCacheTotal(); }

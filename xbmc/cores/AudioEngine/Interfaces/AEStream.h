@@ -90,6 +90,8 @@ public:
   /**
    * Returns the time in seconds that it will take
    * for the next added packet to be heard from the speakers.
+   * Hades: for a stream that is resampled to its clock (SetResampleMode()), in the time of that
+   * clock, which runs faster or slower than time at a tempo.
    * @return seconds
    */
   virtual double GetDelay() = 0;

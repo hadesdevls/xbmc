@@ -520,6 +520,35 @@ void CEngineStats::GetDelay(AEDelayStatus& status, CActiveAEStream *stream)
   }
 }
 
+void CEngineStats::SetFollowsClock(unsigned int streamid, bool follows)
+{
+  std::unique_lock lock(m_lock);
+  for (auto& str : m_streamStats)
+    if (str.m_streamId == streamid)
+      str.m_followsClock = follows;
+}
+
+double CEngineStats::GetClockDelay(CActiveAEStream* stream, double speed)
+{
+  std::unique_lock lock(m_lock);
+  AEDelayStatus status;
+  GetDelay(status, stream);
+  const double delay = status.GetDelay();
+  for (const auto& str : m_streamStats)
+  {
+    if (str.m_streamId == stream->m_id && str.m_followsClock)
+    {
+      // What the stream has queued is time of its clock as it is: delay has it at the ratio that it
+      // is resampled at, which is not known before the stream has started. The rest is what the
+      // output has before it, and the clock runs on at its speed until that has played.
+      std::unique_lock streamLock(stream->m_statsLock);
+      const float queued = static_cast<float>(str.m_bufferedTime) + stream->m_bufferedTime;
+      return delay * speed + static_cast<double>(queued) * (1.0 - str.m_resampleRatio * speed);
+    }
+  }
+  return delay;
+}
+
 // this is used to sync a/v so we need to add sink latency here
 void CEngineStats::GetSyncInfo(CAESyncInfo& info, CActiveAEStream *stream)
 {
@@ -760,6 +789,7 @@ void CActiveAE::StateMachine(int signal, Protocol *port, Message *msg)
           {
             par->stream->m_resampleMode = par->parameter.int_par;
             par->stream->m_resampleIntegral = 0.0;
+            m_stats.SetFollowsClock(par->stream->m_id, par->parameter.int_par != 0); // (Hades)
           }
           ConfigureLowLatency();
           return;

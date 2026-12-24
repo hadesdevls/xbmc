@@ -438,9 +438,9 @@ unsigned int CActiveAEStream::AddData(const uint8_t* const *data, unsigned int o
 
 double CActiveAEStream::GetDelay()
 {
-  AEDelayStatus status;
-  m_activeAE->GetDelay(status, this);
-  return status.GetDelay();
+  // (Hades: of its clock, where it is resampled to one: the player starts its clock this far before
+  // the next sound that it gives, and was off by the time in the output at another speed than 1)
+  return m_activeAE->GetClockDelay(this, GetForwardClockSpeed());
 }
 
 CAESyncInfo CActiveAEStream::GetSyncInfo()
