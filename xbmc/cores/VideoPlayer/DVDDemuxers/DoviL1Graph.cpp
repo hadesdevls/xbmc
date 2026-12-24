@@ -50,8 +50,9 @@ namespace KODI::DOVI
 namespace
 {
 constexpr const char* SETTING = "videoplayer.hadesbrightnessgraph";
-constexpr int WIDTH = 1200;
-constexpr int HEIGHT = 240;
+// (twice what the player information gives it, 1024x132 of 1080p: sharp on a display of 2160p too)
+constexpr int WIDTH = 2048;
+constexpr int HEIGHT = 264;
 constexpr size_t IO_BUFFER = 1 << 20;
 //! packets of the file's HEVC streams read without finding an RPU, after which it is not Dolby Vision
 constexpr int PACKETS_WITHOUT_RPU = 2000;
