@@ -1219,6 +1219,94 @@ inline bool UsedSince(int64_t now, int64_t idle, int64_t since)
   return now - idle > since + USED_AFTER_MS;
 }
 
+//! Hades: how long after a USB device came or went the display in use is looked at (CUsbLook), and how
+//! long after such a look the next one is taken at the earliest
+inline constexpr int64_t USB_LOOK_MS = 4000;
+inline constexpr int64_t USB_LOOK_AGAIN_MS = 15000;
+
+/*!
+ * \brief Hades: when the display in use is looked at although its driver told of nothing
+ *
+ * Kodi looks at a display again after a hot-plug event of the graphics driver, and only then: where
+ * the event of a USB-C port does not come, a display that went leaves every display dark, and nobody
+ * can be asked anything (issue #61). AR glasses, and many monitors on such a port, are USB devices on
+ * the same plug: one that comes or goes is a second word of it. The driver's own event, heard shortly
+ * before it or until the look is due, makes the look needless.
+ */
+class CUsbLook
+{
+public:
+  //! Where it is done: what the panel of the machine takes over for (WhenInUseGone())
+  static bool Applies(const std::string& driver, const std::string& type)
+  {
+    return (driver == "i915" || driver == "xe") && type == "DP";
+  }
+  //! A USB device came or went (times in ms, never 0)
+  void Usb(int64_t now)
+  {
+    if (m_heard != 0 && now - m_heard < USB_LOOK_MS)
+      return;
+    m_due = std::max(now + USB_LOOK_MS, m_looked != 0 ? m_looked + USB_LOOK_AGAIN_MS : 0);
+  }
+  //! A hot-plug event of the graphics device in use was heard
+  void Heard(int64_t now)
+  {
+    m_heard = now;
+    m_due = 0;
+  }
+  bool Due(int64_t now) const { return m_due != 0 && now >= m_due; }
+  //! It cannot be taken now
+  void Later(int64_t at) { m_due = at; }
+  void Looked(int64_t now)
+  {
+    m_looked = now;
+    m_due = 0;
+  }
+
+private:
+  int64_t m_heard{0};
+  int64_t m_due{0};
+  int64_t m_looked{0};
+};
+
+/*!
+ * \return Hades: what tells the display of an output from another one, as a look found it; empty
+ *         where that look does not have it
+ */
+inline std::string EdidInLook(const DRMLook& look, const std::string& node, const std::string& name)
+{
+  for (std::size_t i = 0; i < look.nodes.size() && i < look.outputs.size() && i < look.read.size();
+       ++i)
+  {
+    if (look.nodes[i] != node || !look.read[i])
+      continue;
+    for (const DRMOutput& output : look.outputs[i])
+    {
+      if (output.name == name)
+        return output.connected ? output.edid : "";
+    }
+  }
+  return "";
+}
+
+/*!
+ * \brief Hades: whether a look at the display in use (CUsbLook) finds it other than Kodi knows it
+ * \param connected as ConnectedInLook() gives it, \param gone its output was turned off because it
+ *        went (CDRMDisplayWatch::InUseGone())
+ * \param edid as the look found it, and \param last as last seen (EdidSum())
+ */
+inline bool OtherThanKnown(int connected,
+                           bool gone,
+                           const std::string& edid,
+                           const std::string& last)
+{
+  if (connected < 0)
+    return false;
+  if ((connected == 0) != gone)
+    return true;
+  return connected == 1 && !edid.empty() && !last.empty() && edid != last;
+}
+
 /*!
  * \brief Hades: whether Kodi may still be started again unasked to the panel and back
  * \param made the outputs that Kodi was started again or moved for unasked in this run of the

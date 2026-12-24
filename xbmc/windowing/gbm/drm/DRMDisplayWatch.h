@@ -195,6 +195,10 @@ private:
   //! on the panel of the machine where that is so (WhenInUseGone(), DRMOutputChoice.h)
   //! \return whether Kodi is being started again
   bool GoneToPanel();
+  //! Hades: a USB device came or went and the graphics driver told of nothing (CUsbLook): the
+  //! display in use is looked at, once no video plays and the display is awake
+  //! \return whether it is other than Kodi knows it, which counts as a hot-plug event then
+  bool LookForUsb();
   //! Hades: what tells the display in use from another, as a look found it
   void RememberInUseDisplay(const DRMLook& look);
   //! Hades: Kodi was started on the panel for a display that went (GoneToPanel()): what tells that
@@ -223,6 +227,7 @@ private:
   std::atomic<int> m_inUseDolbyVision{-1}; //!< see SetInUseDolbyVision(); -1: nothing new
   //! Hades: see InUseGone(); when the display went, 0 while it is not away
   std::atomic<int64_t> m_goneAt{0};
+  CUsbLook m_usbLook; //!< see LookForUsb()
   int64_t m_goneFor{0}; //!< the m_goneAt that the following are of
   int64_t m_goneQuietFrom{0}; //!< what its time away counts from (nothing played, awake)
   int64_t m_goneCheckAt{0}; //!< when it is asked again

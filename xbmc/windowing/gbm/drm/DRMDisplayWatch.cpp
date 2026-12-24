@@ -1530,6 +1530,54 @@ bool CDRMDisplayWatch::GoneToPanel()
   }
 }
 
+bool CDRMDisplayWatch::LookForUsb()
+{
+  const int64_t afterVideo =
+      std::chrono::duration_cast<std::chrono::milliseconds>(AFTER_VIDEO_TIME).count();
+  const int64_t retry = std::chrono::duration_cast<std::chrono::milliseconds>(RETRY_TIME).count();
+  if (const int64_t sinceVideo = Now() - m_videoSeen.load(); sinceVideo < afterVideo)
+  {
+    m_usbLook.Later(Now() + afterVideo - sinceVideo);
+    return false;
+  }
+  if (CDRMUtils::OtherDevicesPending())
+  {
+    m_usbLook.Later(Now() + retry);
+    return false;
+  }
+  const int state = CallApp([] { return StateNow(); }, 5s);
+  if (m_bStop)
+    return false;
+  if (state >= 0 && (state & STATE_VIDEO))
+    m_videoSeen.store(Now());
+  // (nor while Kodi has put its display to sleep: a monitor whose USB hub sleeps with it is not to be
+  // woken by being asked)
+  if (state < 0 || (state & (STATE_STOPPING | STATE_VIDEO | STATE_DARK)))
+  {
+    m_usbLook.Later(Now() + ((state < 0 || (state & STATE_STOPPING)) ? retry : afterVideo));
+    return false;
+  }
+
+  const DRMLook look = CDRMUtils::LookAtOutputs();
+  m_usbLook.Looked(Now());
+  const int connected = ConnectedInLook(look, m_node, m_inUse.name);
+  const bool gone = m_goneAt.load(std::memory_order_acquire) != 0;
+  if (!OtherThanKnown(connected, gone, EdidInLook(look, m_node, m_inUse.name), m_inUseEdid))
+  {
+    CLog::LogF(LOGDEBUG, "a USB device came or went: the display of {} is as it was", m_inUse.name);
+    return false;
+  }
+  CLog::LogF(LOGINFO,
+             "a USB device came or went and the graphics driver told of nothing: {}, which counts as "
+             "a hot-plug event of {}",
+             connected == 0 ? "the display in use has gone"
+             : gone         ? "the display that had gone is there again"
+                            : "the display in use is another one, or has other modes",
+             m_inUse.name);
+  RememberInUseDisplay(look);
+  return true;
+}
+
 void CDRMDisplayWatch::Process()
 {
   try
@@ -1561,6 +1609,12 @@ void CDRMDisplayWatch::Watch()
       udev_unref(udev);
     return;
   }
+
+  // Hades: ... and the USB devices, which AR glasses and many monitors on a USB-C port are too
+  // (CUsbLook). Without them it is as before.
+  if (udev_monitor_filter_add_match_subsystem_devtype(monitor, "usb", "usb_device") < 0 ||
+      udev_monitor_filter_update(monitor) < 0)
+    CLog::LogF(LOGDEBUG, "the USB devices cannot be listened to");
 
   // What a later look is compared with: the outputs as the start saw them. Where that is not
   // known, a first look is taken here: at once where Kodi shows itself on no output (nothing
@@ -1636,6 +1690,18 @@ void CDRMDisplayWatch::Watch()
       // (the socket does not block: this ends when nothing more is queued)
       while (struct udev_device* device = udev_monitor_receive_device(monitor))
       {
+        // Hades: a USB device that came or went
+        if (const char* subsystem = udev_device_get_subsystem(device);
+            subsystem && strcmp(subsystem, "usb") == 0)
+        {
+          const char* action = udev_device_get_action(device);
+          if (action && (strcmp(action, "add") == 0 || strcmp(action, "remove") == 0) &&
+              CUsbLook::Applies(DriverOfDevice(m_inUse.device), m_inUse.type))
+            m_usbLook.Usb(Now());
+          udev_device_unref(device);
+          continue;
+        }
+
         const char* hotplug = udev_device_get_property_value(device, "HOTPLUG");
         if (hotplug && strcmp(hotplug, "1") == 0)
         {
@@ -1648,6 +1714,7 @@ void CDRMDisplayWatch::Watch()
             // (its time first: whoever sees the event counted sees when it came)
             m_lastHotplug.store(Now(), std::memory_order_relaxed);
             m_hotplugs.fetch_add(1, std::memory_order_release);
+            m_usbLook.Heard(Now());
             // (the kernel looked at the display before it sent the event: what it wrote then of
             // the converter behind the port is read again when it is asked next)
             CDetectedProperty::DisplayLooked();
@@ -1687,6 +1754,16 @@ void CDRMDisplayWatch::Watch()
     // Hades: the display of the output in use has stayed away: Kodi on the panel of the machine
     if (GoneToPanel())
       break;
+
+    // Hades: a USB device came or went, and the display of the output in use with it, of which the
+    // graphics driver told nothing: as after an event of its own
+    if (m_usbLook.Due(Now()) && LookForUsb())
+    {
+      pending = true;
+      m_lastHotplug.store(Now(), std::memory_order_relaxed);
+      m_hotplugs.fetch_add(1, std::memory_order_release);
+      CDetectedProperty::DisplayLooked();
+    }
 
     // What there is to tell, once the interface is there to tell it
     if (!notice.empty() && now >= noticeNext)
