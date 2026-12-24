@@ -103,10 +103,17 @@ public:
    *        converted transport (BT.2020 YCbCr) with the static metadata of a GUI whose white is whitePercent of
    *        203 cd/m2 (dvbridge_graphics.h). Then Presented(), as for a picture.
    * \param newScene the first frame of graphics with this white: its metadata start a scene
+   * \param expand Hades: an SDR video drawn under the GUI is expanded to HDR (videoscreen.hadesdvsdrexpand):
+   *        1 its highlights, 2 its highlights and mid-tones, by the curve of dvbridge_graphics_range_expanded()
+   *        with the display's peak of UseContentMapping(), and the metadata describe that picture; 0 none.
+   *        GraphicsRangeInUse() says what was taken: the caller expands the video by that curve, and only where
+   *        its top is not 0.
    */
-  bool PrepareGraphics(int whitePercent, bool newScene);
-  //! ... what those metadata say (for the log)
-  static bool GraphicsRange(int whitePercent, dvbridge_graphics_range& range);
+  bool PrepareGraphics(int whitePercent, bool newScene, int expand = 0);
+  //! ... what the metadata of the last frame of graphics prepared say (for the log; the curve of an SDR video
+  //! expanded under the GUI: top 0 where none), and why an expansion asked for was not taken (nullptr: it was)
+  const dvbridge_graphics_range& GraphicsRangeInUse() const { return m_graphicsRange; }
+  const char* GraphicsExpandRefused() const { return m_graphicsWhy; }
   //! Hades: enhancement, the enhancement layer of the picture; with layerWithoutResidual it is left
   //! aside (its RPU says that it carries no residual) and only told of in the log (ReportLayers())
   bool PrepareHardware(const Layer& base, const AVFrame* enhancement,
@@ -904,5 +911,11 @@ private:
   size_t m_graphicsSize = 0;
   int m_graphicsWhite = 0;
   bool m_graphicsScene = false;
+  //! ... the expansion of an SDR video under the GUI that they were made for, with the display's peak, what they
+  //! say, and why an expansion asked for was not taken
+  int m_graphicsExpand = 0;
+  unsigned int m_graphicsPeak = 0;
+  dvbridge_graphics_range m_graphicsRange{};
+  const char* m_graphicsWhy = nullptr;
   double m_graphicsPts = 0;
 };

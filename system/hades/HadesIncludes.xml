@@ -205,6 +205,7 @@
 	</variable>
 	<variable name="HadesInfoDVMenusVar">
 		<value condition="String.IsEqual(Window(Home).Property(hades.dv.menus),dv)">$ADDON[skin.estuary 52193]</value>
+		<value condition="String.IsEqual(Window(Home).Property(hades.dv.menus),sdrhdr)">$ADDON[skin.estuary 60439]</value>
 		<value condition="String.IsEqual(Window(Home).Property(hades.dv.menus),sdrdv)">$ADDON[skin.estuary 60432]</value>
 		<value condition="String.IsEqual(Window(Home).Property(hades.dv.menus),own)">$ADDON[skin.estuary 52194]</value>
 		<value condition="String.IsEqual(Window(Home).Property(hades.dv.menus),sdr)">$ADDON[skin.estuary 52195]</value>

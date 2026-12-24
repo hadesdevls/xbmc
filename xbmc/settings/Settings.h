@@ -548,6 +548,7 @@ public:
   static constexpr auto SETTING_VIDEOSCREEN_HADESDVHDMI14B = "videoscreen.hadesdvhdmi14b";
   static constexpr auto SETTING_VIDEOSCREEN_HADESDVMENUS = "videoscreen.hadesdvmenus";
   static constexpr auto SETTING_VIDEOSCREEN_HADESDVSDRVIDEO = "videoscreen.hadesdvsdrvideo";
+  static constexpr auto SETTING_VIDEOSCREEN_HADESDVSDREXPAND = "videoscreen.hadesdvsdrexpand";
   //! Hades: a short notice with the mode a video plays in, when it has started; off by default
   //! Hades: Kodi's own player information (DialogPlayerProcessInfoKodi.xml) in place of the pages of
   //! Hades (CGUIDialogPlayerProcessInfo::AllocResources())

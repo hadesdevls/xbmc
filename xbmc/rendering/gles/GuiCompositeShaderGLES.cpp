@@ -91,6 +91,7 @@ void CGuiCompositeShaderGLES::OnCompiledAndLinked()
   m_hHlgWhite = glGetUniformLocation(ProgramHandle(), "u_hlgWhite");
   m_hSdrWide = glGetUniformLocation(ProgramHandle(), "u_sdrWide");
   m_hGuiGamma = glGetUniformLocation(ProgramHandle(), "u_guiGamma");
+  m_hExpand = glGetUniformLocation(ProgramHandle(), "u_expand");
   glUseProgram(ProgramHandle());
   glUniform1i(m_hSamp, 0);
   glUniform1i(m_hLutDegamma, 1);
@@ -112,6 +113,8 @@ bool CGuiCompositeShaderGLES::OnEnabled()
     glUniform1f(m_hSdrWide, static_cast<float>(m_sdrContainer));
   if (m_hGuiGamma >= 0)
     glUniform1f(m_hGuiGamma, m_gamma);
+  if (m_hExpand >= 0)
+    glUniform3f(m_hExpand, m_expand[0], m_expand[1], m_expand[2]);
 
   glActiveTexture(GL_TEXTURE1);
   glBindTexture(GL_TEXTURE_2D, m_lutDegammaTexId);
@@ -200,6 +203,13 @@ std::vector<float> CGuiCompositeShaderGLES::GeneratePQLUT(float sdrPeak)
     lut[i] = ForwardPQ(L);
   }
   return lut;
+}
+
+void CGuiCompositeShaderGLES::SetExpansion(unsigned int knee, unsigned int white, unsigned int top)
+{
+  m_expand[0] = static_cast<float>(knee) / 4095.0f;
+  m_expand[1] = static_cast<float>(white) / 4095.0f;
+  m_expand[2] = static_cast<float>(top) / 4095.0f;
 }
 
 bool CGuiCompositeShaderGLES::CreateLUTs(int colorTransfer, int referenceWhite, float gamma)

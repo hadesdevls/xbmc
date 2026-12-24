@@ -1118,11 +1118,13 @@
 	     Hades: hades.dv.step is the level of the frames without GUI elements; where the frames with
 	     them are drawn at another one, hades.dv.guistep, that one too: "level 0, 2 with GUI") -->
 	<!-- Hades: Dolby Vision for the menus (hades.dv.menus): this video took the output from the menus in
-	     Dolby Vision (dv), it is an SDR video that goes out with them (sdrdv: SDR videos in Dolby Vision too),
+	     Dolby Vision (dv), it is an SDR video that goes out with them (sdrdv: SDR videos in Dolby Vision too;
+	     sdrhdr: and expanded to HDR),
 	     they were in it and this video goes out in its own format (own), or they were not (sdr); nothing while
 	     the setting is off -->
 	<variable name="HadesInfoDVMenusVar">
 		<value condition="String.IsEqual(Window(Home).Property(hades.dv.menus),dv)">$ADDON[skin.estuary 52193]</value>
+		<value condition="String.IsEqual(Window(Home).Property(hades.dv.menus),sdrhdr)">$ADDON[skin.estuary 60439]</value>
 		<value condition="String.IsEqual(Window(Home).Property(hades.dv.menus),sdrdv)">$ADDON[skin.estuary 60432]</value>
 		<value condition="String.IsEqual(Window(Home).Property(hades.dv.menus),own)">$ADDON[skin.estuary 52194]</value>
 		<value condition="String.IsEqual(Window(Home).Property(hades.dv.menus),sdr)">$ADDON[skin.estuary 52195]</value>
