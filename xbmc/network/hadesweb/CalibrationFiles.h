@@ -29,12 +29,12 @@ inline constexpr size_t MOST_FILE_NAME = 80; //!< bytes of a name that is given 
 inline constexpr size_t MOST_SHOWN = 64; //!< files of the folder that are told, also of those that somebody copied there
 
 //! What the names of the files end in (the setting takes the same ones)
-inline constexpr std::array<std::string_view, 4> ENDS{".cube", ".3dl", ".3dlut", ".cal"};
+inline constexpr std::array<std::string_view, 5> ENDS{".cube", ".3dl", ".3dlut", ".cal", ".clf"};
 
 //! ... by the format that was found in it (dvbridge_lut.h: DVBRIDGE_LUT_*)
 inline constexpr std::string_view EndOf(int format)
 {
-  return format == 2 ? ".3dl" : format == 3 ? ".3dlut" : format == 4 ? ".cal" : ".cube";
+  return format == 2 ? ".3dl" : format == 3 ? ".3dlut" : format == 4 ? ".cal" : format == 5 ? ".clf" : ".cube";
 }
 
 inline bool EndsIn(std::string_view name, std::string_view end)
