@@ -207,6 +207,10 @@ class CAdvancedSettings : public ISettingCallback, public ISettingsHandler
     //! restored (video/dveos; DVBRIDGE::EndOfStreamFrame()): a comparison for a display. Off, the
     //! default: the output is restored as before, with no such frame
     bool m_videoDVEndOfStream;
+    //! Hades: the composer of ETSI GS CCM 001 maps the chroma by MMR with a table for each of its three
+    //! samples (video/dvmmrtable; dvbridge_render_use_mmr_table()): the same pictures, bit for bit, to
+    //! measure on a GPU whether it is faster. Off, the default
+    bool m_videoDVMmrTable;
     //! Hades: the GPU programs of the ways a native Dolby Vision session can draw its frames are
     //! made ready before its first frame (video/dvwarmup; dvbridge_render_warm()). Off to have each
     //! made when a frame first needs it, as before

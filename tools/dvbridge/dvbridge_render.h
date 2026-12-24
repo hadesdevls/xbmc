@@ -268,6 +268,18 @@ bool dvbridge_render_ccm_composer(const struct dvbridge_renderer *renderer);
  * reshaping, as before, to compare on hardware. A picture outside the clause's scope is composed
  * by libplacebo's reshaping either way (libplacebo logs why). */
 void dvbridge_render_use_ccm_composer(struct dvbridge_renderer *renderer, bool use);
+/* Hades: whether the composer of ETSI GS CCM 001 maps the chroma by MMR with a table for each of its
+ * three samples (libplacebo's pl_render_params.dovi_ccm_mmr_table, libplacebo-9977): the terms of one
+ * sample alone summed on the CPU for every code of it, read from a texture, the others evaluated in
+ * the shader. The same composed planes, bit for bit (measured on Mesa's zink); whether it is faster
+ * depends on the GPU, so it is off by default, an expert switch for a measurement on hardware
+ * (advancedsettings.xml, <video><dvmmrtable>true</dvmmrtable></video>): the composer's chroma pass
+ * then has a name of its own in the GPU time of each pass ("DV composer: chroma (CCM 001 5.4, MMR
+ * table)", dvbridge_render_time_passes()). The reference of a check of the bytes
+ * (dvbridge_render_reference()) always evaluates every term: a check with it on compares the two.
+ * Without libplacebo's switch it does nothing. */
+void dvbridge_render_use_mmr_table(struct dvbridge_renderer *renderer, bool use);
+bool dvbridge_render_mmr_table(const struct dvbridge_renderer *renderer);
 /* Hades: how the picture of the last render was composed, which is not always what was asked for
  * (dvbridge_render_use_ccm_composer()): DVBRIDGE_COMPOSED_CCM as the composer of ETSI GS CCM 001
  * composes it; DVBRIDGE_COMPOSED_RESHAPING by libplacebo's own reshaping, which the setting asks for,
