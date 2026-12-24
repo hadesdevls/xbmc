@@ -2239,6 +2239,8 @@ bool CDVBridgeGLES::SetTunnel(bool on)
   if (m_tunnelOn != was)
   {
     m_tunnelDrawn = 0;
+    m_tunnelAtOnceFailed = 0;
+    m_tunnelAtOnceSaid = false;
     CLog::Log(LOGINFO, "DVBridge: native output {}",
               m_tunnelOn ? "carries HDR over the tunnel (YCbCr 4:2:2 at 12 bits in the RGB 8 bpc "
                            "transport, no Dolby Vision)"
@@ -2250,7 +2252,8 @@ bool CDVBridgeGLES::SetTunnel(bool on)
 bool CDVBridgeGLES::PrepareTunnel(const Layer& base,
                                   const dvbridge_plain& plain,
                                   dvbridge_view view,
-                                  unsigned int tunnelSerial)
+                                  unsigned int tunnelSerial,
+                                  bool atOnce)
 {
   m_prepared = m_packed = false;
   m_direct = false;
@@ -2265,9 +2268,30 @@ bool CDVBridgeGLES::PrepareTunnel(const Layer& base,
   if (!dvbridge_gl_frame_import(&bl, m_gl->gpu, base.layout, base.width, base.height, base.planes,
                                 base.chroma))
     return Fail("tunnel-picture-import");
+  // Hades (3.0): packed as it is drawn; the first picture both ways, so that the program of this one is
+  // compiled before the first frame goes out and not in the middle of the film
+  if ((atOnce || !m_tunnelDrawn) && m_tunnelAtOnceFailed < 3 && m_scanout &&
+      dvbridge_render_plain_packs(m_renderer, view))
+  {
+    const bool packed = dvbridge_render_plain_packed(m_renderer, &bl.frame, &plain, view, m_scanout, true);
+    m_direct = packed && atOnce;
+    if (!packed)
+    {
+      const char* why = dvbridge_render_not_drawn(m_renderer);
+      if (++m_tunnelAtOnceFailed == 3)
+        CLog::Log(LOGINFO,
+                  "DVBridge: the pictures of HDR over the tunnel are drawn and then packed from here on: three "
+                  "could not be packed as they were drawn (the last: {})",
+                  why ? why : "no reason given");
+      dvbridge_renderer_recover(m_renderer);
+    }
+    else if (atOnce && !std::exchange(m_tunnelAtOnceSaid, true))
+      CLog::Log(LOGINFO, "DVBridge: the pictures of HDR over the tunnel are packed as they are drawn while nothing "
+                         "is over them (the same bytes, one pass less)");
+  }
   // (the raster of the output: the bridge refuses any other size)
   dvbridge_render_set_picture(m_renderer, tunnelSerial);
-  const bool drawn = dvbridge_render_plain(m_renderer, &bl.frame, &plain, view, 3840, 2160);
+  const bool drawn = m_direct || dvbridge_render_plain(m_renderer, &bl.frame, &plain, view, 3840, 2160);
   LogNotes();
   // Hades: the same picture drawn again, taken as its frame before made it (said once)
   if (drawn && dvbridge_render_reused(m_renderer) && !m_reusedSaid)

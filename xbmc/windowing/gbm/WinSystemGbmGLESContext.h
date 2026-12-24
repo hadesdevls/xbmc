@@ -1804,6 +1804,13 @@ private:
   //! they did not keep
   //! up (not tried again in this session), and what was told
   KODI::WINDOWING::GBM::HDR10_TUNNEL::CHdr10TunnelGuard m_hdr10TunnelGuard;
+  //! Hades (3.0): ... and which of its pictures are packed as they are drawn
+  KODI::WINDOWING::GBM::HDR10_TUNNEL::CHdr10TunnelAtOnce m_hdr10TunnelAtOnce;
+  //! Hades: a capture (a screenshot, the thumbnail of a bookmark) waits for the frame that is drawn now
+  static bool FrameCaptured();
+  //! Hades: nothing is drawn over the picture of the frame that is drawn now: no element of the GUI, no
+  //! subtitle, and no capture, which needs a picture to read
+  bool PictureAlone(bool captured) const;
   std::set<uint64_t> m_hdr10TunnelSlow;
   bool m_hdr10TunnelSlowTold = false;
   bool m_hdr10TunnelNoTimerTold = false;

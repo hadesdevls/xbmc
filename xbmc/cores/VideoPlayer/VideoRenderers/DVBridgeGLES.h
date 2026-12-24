@@ -490,10 +490,14 @@ public:
   //! its source that `view` gives to the place that it gives in the 3840x2160 raster; false
   //! (nothing
   //! drawn, the reason in the log) where it cannot be: the frame is then not presented
+  //! Hades (3.0): atOnce: packed as it is drawn, into the output (dvbridge_render_plain_packed()), where nothing is
+  //! drawn over it: the same bytes. Where that cannot be, it is drawn the other way; after three failures of it,
+  //! always
   bool PrepareTunnel(const Layer& base,
                      const dvbridge_plain& plain,
                      dvbridge_view view,
-                     unsigned int tunnelSerial);
+                     unsigned int tunnelSerial,
+                     bool atOnce);
   //! Hades: the version of Dolby Vision display management that the display reads (from its
   //! Dolby VSVDB; 0 not known): with 2 or 3 the frames carry the content mapping v2.9 part of their
   //! metadata only. Logged when that starts or stops.
@@ -946,6 +950,9 @@ private:
   //! Hades: see SetTunnel()
   bool m_tunnelOn = false;
   unsigned int m_tunnelDrawn = 0;
+  //! Hades (3.0): pictures that could not be packed as they were drawn, and whether one that was is in the log
+  unsigned int m_tunnelAtOnceFailed = 0;
+  bool m_tunnelAtOnceSaid = false;
   //! Hades: see SetLowLatency()
   bool m_lowLatencyOn = false;
   bool m_llPattern = false;

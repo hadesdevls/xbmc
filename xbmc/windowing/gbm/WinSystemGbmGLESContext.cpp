@@ -9840,6 +9840,24 @@ void CWinSystemGbmGLESContext::SetHDR10Plus(const std::optional<std::array<uint8
   CWinSystemGbm::SetHDR10Plus(payload);
 }
 
+bool CWinSystemGbmGLESContext::FrameCaptured()
+{
+  // A request is taken up for one frame at a time, the one that is drawn now.
+  using KODI::RENDERING::CAPTURE::CaptureContent;
+  const auto captures = CServiceBroker::GetCaptureService();
+  return captures && (!captures->TakeActive(CaptureContent::COMPOSITE).empty() ||
+                      !captures->TakeActive(CaptureContent::VIDEO).empty());
+}
+
+bool CWinSystemGbmGLESContext::PictureAlone(bool captured) const
+{
+  // Hades: a frame whose GUI pass was left out has the GUI of the frame before (m_guiFboClean says
+  // if it was empty: it is set where the frame was composited, from the count of its elements)
+  const bool guiEmpty =
+      m_guiWillRender ? GetGUIElementCount() == 0 : (m_guiReusing && m_guiFboClean);
+  return (m_guiWillRender || m_guiReusing) && guiEmpty && !m_dvOverlays && !captured;
+}
+
 int CWinSystemGbmGLESContext::RenderHdr10Tunnel(const CDVBridgeGLES::Layer& layer,
                                                 const dvbridge_plain& plain,
                                                 const CRect& source,
@@ -9895,7 +9913,10 @@ int CWinSystemGbmGLESContext::RenderHdr10Tunnel(const CDVBridgeGLES::Layer& laye
   // Hades: the 3D LUT of the display: none for HDR that the display maps itself (DisplayLut.h)
   if (m_dvBridge)
     m_dvBridge->SetLuts(LutFor(DISPLAY_LUT::Output::HDR_DISPLAY_MAPS));
-  m_dvFrame = m_dvBridge && m_dvBridge->PrepareTunnel(layer, plain, view, serial);
+  // Hades (3.0): packed as it is drawn, the same bytes in a pass less, where nothing is over the picture
+  // (CHdr10TunnelAtOnce)
+  const bool atOnce = m_hdr10TunnelAtOnce.Takes(serial, PictureAlone(FrameCaptured()), m_hdr10TunnelGuard.KeepsUp());
+  m_dvFrame = m_dvBridge && m_dvBridge->PrepareTunnel(layer, plain, view, serial, atOnce);
   LutDrawn(m_dvFrame, false, false);
   // Hades: a picture drawn again that took what its frame before made (CDVBridgeGLES::Reused())
   // costs less than a picture: the guard of the tunnel does not take its time
@@ -9933,6 +9954,7 @@ void CWinSystemGbmGLESContext::DVNativeOutputBegins()
   m_dvShown = {};
   m_dvRepeatFlipPending = false;
   m_hdr10TunnelGuard.Reset();
+  m_hdr10TunnelAtOnce = {};
   m_hdr10TunnelSlowTold = false;
   // (a picture profile chosen by hand for the video before now is in what is read here)
   m_dvProfileChanged = false;
@@ -11025,17 +11047,8 @@ bool CWinSystemGbmGLESContext::RenderDVBridge(const CDVBridgeGLES::Layer& layer,
     DVMeasuredMetadata(layer, metadata);
   // A frame that a capture waits for (a screenshot, the thumbnail of a bookmark) is composed
   // like one with GUI elements, so that there is a picture to read (GetCaptureFramebuffer()).
-  // A request is taken up for one frame at a time, the one that is drawn now.
-  using KODI::RENDERING::CAPTURE::CaptureContent;
-  const auto captures = CServiceBroker::GetCaptureService();
-  const bool captured = captures && (!captures->TakeActive(CaptureContent::COMPOSITE).empty() ||
-                                     !captures->TakeActive(CaptureContent::VIDEO).empty());
-  // Hades: a frame whose GUI pass was left out has the GUI of the frame before (m_guiFboClean says
-  // if it was empty: it is set where the frame was composited, from the count of its elements)
-  const bool guiEmpty =
-      m_guiWillRender ? GetGUIElementCount() == 0 : (m_guiReusing && m_guiFboClean);
-  const bool overlayFree =
-      (m_guiWillRender || m_guiReusing) && guiEmpty && !m_dvOverlays && !captured;
+  const bool captured = FrameCaptured();
+  const bool overlayFree = PictureAlone(captured);
   // Hades: GUI elements over the picture (not subtitles alone, nor a capture): the frames whose
   // pixels drawn over can be converted above level 0 (CDVGuiLevel)
   const bool guiElements =

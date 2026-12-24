@@ -114,6 +114,8 @@ public:
     m_hold.Reset();
     return true;
   }
+  //! A whole window of frames was counted, and they keep up
+  bool KeepsUp() const { return m_count == WINDOW && !m_tripped; }
   const Numbers& Last() const { return m_numbers; }
 
 private:
@@ -154,6 +156,42 @@ private:
   std::array<bool, WINDOW> m_lateFlag{};
   Numbers m_numbers;
   CLOCK_FIRST::CHold m_hold;
+};
+
+/*!
+ * \brief Hades (3.0): which pictures of the tunnel are packed as they are drawn
+ *
+ * dvbridge_render_plain_packed() makes the same bytes without the picture of floats between the two, 127 MB
+ * written and read again for each. That picture is what the GUI and the subtitles are drawn over, and what a
+ * refresh that shows the same picture again takes instead of drawing it. So a picture is packed as it is drawn
+ * where:
+ * - nothing is over it;
+ * - each picture is on the screen for one refresh, as the one before it was: a picture that stays for more of them
+ *   (24 a second at 60 Hz, a pause) costs the GPU less drawn once and taken again;
+ * - the guard has counted a window of frames drawn the other way, which keep up: a graphics processor that is fast
+ *   enough only while nothing is over the video would lose the tunnel, with a change of the output, the first time
+ *   that the OSD or a subtitle came.
+ */
+class CHdr10TunnelAtOnce
+{
+public:
+  //! A picture about to be drawn (serial: which one, 0 not known): whether it is packed as it is drawn
+  bool Takes(unsigned int serial, bool alone, bool keepsUp)
+  {
+    if (serial && serial == m_serial)
+    {
+      m_once = false;
+      return false;
+    }
+    const bool one = m_serial && m_once;
+    m_serial = serial;
+    m_once = true;
+    return serial && one && alone && keepsUp;
+  }
+
+private:
+  unsigned int m_serial = 0;
+  bool m_once = false; //!< the picture of m_serial was drawn for one refresh
 };
 
 } // namespace KODI::WINDOWING::GBM::HDR10_TUNNEL
