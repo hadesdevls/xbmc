@@ -29,6 +29,7 @@ set(HEADERS Actions.h
             Orders.h
             Parts.h
             Phones.h
+            SentFiles.h
             Service.h
             SettingsList.h
             SoundCurve.h

@@ -9,6 +9,7 @@
 #include "FileItem.h"
 #include "FileItemList.h"
 #include "Parts.h"
+#include "SentFiles.h"
 #include "ServiceBroker.h"
 #include "URL.h"
 #include "addons/AddonManager.h"
@@ -268,8 +269,12 @@ void AddSubtitle(const Order& order, const CAnswer& answer)
     return answer(Result::NOTHING);
   const bool good = write(fd, text.data(), text.size()) == static_cast<ssize_t>(text.size());
   close(fd);
+  static CSentFiles sent;
   if (good)
+  {
     Player()->AddSubtitle(path);
+    sent.Add(path);
+  }
   else
     unlink(path.c_str());
   answer(good ? Result::DONE : Result::NOTHING);
