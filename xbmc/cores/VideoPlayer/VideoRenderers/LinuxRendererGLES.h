@@ -45,6 +45,10 @@ struct dvbridge_geometry;
 struct dvbridge_gl_plane;
 struct dvbridge_plain;
 struct dvbridge_plain_hdr10plus;
+namespace HADES_SCOPES
+{
+struct InputSource;
+}
 #endif
 
 class CRenderSystemGLES;
@@ -383,6 +387,12 @@ protected:
   //! goes out as (none for HDR passed through to the display), its table on the GPU, and the shaders made again where
   //! the LUT comes or goes. A picture drawn elsewhere than into the window (a capture) takes none and says nothing.
   void Lut3dTake();
+  //! Hades: the planes of a picture that these shaders draw, to the video analyser while it is open
+  void TapScopesInput(int index);
+  //! Hades: how the textures that UploadTexture() filled hold the picture, for the video analyser (its
+  //! layout, bits and shift); false: a layout it does not read. A renderer that fills them otherwise
+  //! (CRendererVAAPIGLES) says its own
+  virtual bool ScopesPlanes(HADES_SCOPES::InputSource& in) const;
   //! After it is drawn: whether the shader that wrote it to the window applied the LUT, to the window system
   //! (CWinSystemGbmGLESContext::LutDrawn(): kodi.log and the player information)
   void Lut3dDrawn();

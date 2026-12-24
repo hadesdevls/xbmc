@@ -406,6 +406,9 @@ public:
                          const CRect& source,
                          const CRect& dest,
                          unsigned int serial);
+  //! Hades: the video analyser closed: the pictures that the bridges drew aside for it are let go (render
+  //! thread: HADES_SCOPES::TapAside())
+  void ScopesAsideRelease();
   /*!
    * \brief Hades: the bridge that draws the pictures of the mapping taken last is set up now, where
    *        the renderer is configured for them (render thread), rather than by the first of them:
@@ -502,7 +505,7 @@ public:
   //! Hades: the trades of the mapping of a plain HDR10 picture that the user asked for, none of them the most
   //! faithful (videoscreen.hadeshdr10brightness, videoscreen.hadeshdr10highlights), as the settings were when the
   //! video started, into a mapping (any thread)
-  void SceneTrades(dvbridge_hdr10_mapping& mapping) const;
+  void SceneTrades(dvbridge_hdr10_mapping& mapping, unsigned int video, bool* profiled = nullptr) const;
   //! Hades: ... and the share of the brightest places of each picture that its measurement leaves out
   //! (videoscreen.hadeshdr10specks; 0: none)
   float SceneLeaveOut() const;
@@ -1125,6 +1128,15 @@ private:
   //! and whether one was taken yet; render thread
   dvbridge_hdr10_mapping m_dvConvertMapping{};
   bool m_dvConvertMappingSet = false;
+  //! Hades: a mapping as the settings saved give it, where the picture profile of the video changed it (profiled),
+  //! for the video analyser's comparison (ScopesAside()); render thread
+  struct WithoutProfile
+  {
+    bool profiled = false;
+    dvbridge_hdr10_mapping mapping{};
+  };
+  //! ... of m_dvConvertMapping (TakeDVConversionMapping(), TakeHdr10AdaptMapping())
+  WithoutProfile m_dvConvertWithout;
   bool m_dvConvertMappingPlain = false; //!< ... for a picture that is not reconstructed
   std::atomic<bool> m_plainDisabled{false}; //!< see SupportsPlainMapping()
   //! Hades: videoscreen.hadeshdrassdr as it was when the video started (DVBRIDGE::HdrAsSdr; NEVER
@@ -1312,7 +1324,41 @@ private:
   //! Hades: the target of Low-Latency, of the display's Dolby Vision block dv or set by hand (manual,
   //! videoscreen.hadesdvllmanual), without what the picture adds to the mapping (the gamut of its
   //! mastering display): the part of TakeDVLowLatencyMapping() that DVLowLatencyTargetUsable() judges
-  dvbridge_hdr10_mapping DVLowLatencyTarget(const UTILS::DolbyVideoBlock& dv, bool& manual) const;
+  //! Hades: the mapping of TakeDVConversionMapping() as the picture profile of the video gives its settings
+  //! (profiled: set where it gave any), or with the settings saved (saved)
+  dvbridge_hdr10_mapping DVConversionMappingOf(const VideoPicture& picture,
+                                               bool sdr,
+                                               bool plain,
+                                               bool libplaceboKnee,
+                                               int sdrContainer,
+                                               bool saved,
+                                               bool* profiled) const;
+  /*!
+   * \brief Hades: the pictures that the video analyser measures aside, while it is open (HADES_SCOPES::TapAside()),
+   *        drawn by bridge (CDVBridgeGLES::DrawAside()) outside the time of the frame's own work: of a picture
+   *        of Dolby Vision that Hades maps (metadata given), the picture as composed, its input; of a picture
+   *        whose mapping (mapping) the picture profile of the video changed (without), the picture as the
+   *        settings saved map it. Nothing of the frame's picture changes.
+   * \param view the part of the picture shown and its size on the output (its place there is not read)
+   * \param afterInput HADES_SCOPES::TapInput() was asked for this picture before, in this frame
+   * \return true where anything was drawn aside (work of the GPU that is not the frame's own)
+   */
+  bool ScopesAside(CDVBridgeGLES& bridge,
+                   const CDVBridgeGLES::Layer& layer,
+                   const AVFrame* enhancement,
+                   const CDVMetadataBuffer* metadata,
+                   const dvbridge_plain* plain,
+                   const dvbridge_view& view,
+                   const dvbridge_hdr10_mapping& mapping,
+                   const WithoutProfile& without,
+                   bool lowLatency,
+                   bool afterInput);
+  //! (saved: with the settings saved, not those that the picture profile gives; profiled: set where the
+  //! profile gave any)
+  dvbridge_hdr10_mapping DVLowLatencyTarget(const UTILS::DolbyVideoBlock& dv,
+                                            bool& manual,
+                                            bool saved = false,
+                                            bool* profiled = nullptr) const;
   //! Hades: DVLowLatencyTargetUsable(), and what it was decided for (the video, and the values of
   //! the block); any thread
   mutable std::mutex m_dvLlTargetLock;
@@ -1361,6 +1407,8 @@ private:
   //! taken yet; render thread
   dvbridge_hdr10_mapping m_dvLowLatencyMapping{};
   bool m_dvLowLatencyMappingSet = false;
+  //! Hades: ... and as the settings saved give it, where the picture profile changed it (ScopesAside())
+  WithoutProfile m_dvLowLatencyWithout;
   /*!
    * Hades: the depth at which HDR (PQ or HLG) leaves, and such a picture with it, as the driver
    * answers a question about the output in use (ProbeOutputDepth()): its HDR10 depth guard

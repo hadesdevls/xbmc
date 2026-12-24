@@ -22,7 +22,9 @@ class CBaseRenderer;
  * Closed, nothing of it exists: CRenderManager::Render() asks IsActive(), one load of an atomic,
  * and goes on. Open (the dialog), the render thread measures the video after it is drawn and before
  * anything is drawn over it (TapOutput(), where the captures of the video are served), and the
- * picture that the bridge maps, where it maps one (TapInput(), HadesScopesInput.h), when Cadence
+ * picture that the bridge maps, where it maps one (TapInput(), HadesScopesInput.h), or the picture of
+ * Dolby Vision that it composes and the picture as the settings saved would map it where a picture
+ * profile changed them (TapAside()), or the planes of Kodi's own renderer (TapKodiInput()), when Cadence
  * says so; a thread of its own, alive only while it is open, makes the numbers and the pictures of
  * the graphs that the dialog takes (Take()). Nothing here draws into the video or changes how it is
  * drawn.
@@ -47,6 +49,16 @@ constexpr int WAVEFORM_HEIGHT = 288;
 constexpr int CHART_WIDTH = 256;
 constexpr int CHART_HEIGHT = 288;
 
+//! How the picture as the settings saved would map it compares, where a picture profile changed the
+//! settings of the mapping of this picture (Shown::compare)
+enum class Compare
+{
+  NONE, //!< nothing to compare: no profile changes how Hades maps this picture
+  MEASURED, //!< drawn aside and measured: Shown::compareStats
+  SAME, //!< the profile gives the values that are saved: the same picture
+  SCENE //!< the profile changes only how the scenes are measured, which a picture drawn aside cannot undo
+};
+
 //! What the dialog shows
 enum class State
 {
@@ -66,7 +78,13 @@ struct Shown
   Signal input;
   bool hasInput = false;
   bool displayMaps = false; //!< native Dolby Vision: the display maps the picture sent
+  bool lowLatency = false; //!< ... but Dolby Vision Low-Latency, which Hades maps to the display
   bool dolbyVisionMapped = false; //!< Hades maps a Dolby Vision picture: its input is not measured here
+  bool inputComposed = false; //!< the input is the picture of Dolby Vision as composed (TapAside())
+  Compare compare = Compare::NONE;
+  Signal compareSignal;
+  Stats compareStats; //!< (Compare::MEASURED)
+  bool compareSceneKept = false; //!< (Compare::MEASURED) the profile's measurement of the scenes kept
   Stats outStats;
   Stats inStats;
   double limitNits = 0.0; //!< the display's peak where it is known (PQ)
@@ -103,5 +121,15 @@ bool Take(Shown& shown, uint64_t generation);
 
 //! The render thread, after the video is drawn and nothing over it (CRenderManager::Render())
 void TapOutput(CBaseRenderer& renderer);
+
+struct InputSource;
+/*!
+ * \brief The render thread, where Kodi's own renderer draws the picture (CLinuxRendererGLES, a picture
+ *        that does not go through the bridge): its planes, before it draws them. Nothing where the
+ *        analyser is closed (the caller asks IsActive() first); nothing of the planes changes.
+ * \param colorSpace, primaries, transfer the colour of the picture as FFmpeg numbers it (AVColorSpace,
+ *        AVColorPrimaries, AVColorTransferCharacteristic), as the renderer takes it
+ */
+void TapKodiInput(const InputSource& source, int colorSpace, int primaries, int transfer);
 
 } // namespace HADES_SCOPES
