@@ -24,6 +24,7 @@
 #include "guilib/GUIComponent.h"
 #include "guilib/GUIKeyboardFactory.h"
 #include "guilib/GUIWindowManager.h"
+#include "interfaces/generic/ScriptText.h"
 #include "messaging/ApplicationMessenger.h"
 #include "messaging/helpers/DialogOKHelper.h"
 #include "music/dialogs/GUIDialogMusicInfo.h"
@@ -388,7 +389,22 @@ namespace XBMCAddon
 
     String Dialog::input(const String& heading, const String& defaultt, int type, int option, int autoclose)
     {
+      // Who asks can only be read while this thread holds the interpreter.
+      const bool waiting = languageHook && CScriptText::Waiting() &&
+                           (type == INPUT_ALPHANUM || type == INPUT_PASSWORD);
+      const String addonId = waiting ? languageHook->GetAddonId() : emptyString;
+      const long scriptId = waiting ? languageHook->GetInvokerId() : -1;
+
       DelayedCallGuard dcguard(languageHook);
+      if (waiting)
+      {
+        std::string written;
+        const bool hidden = type == INPUT_PASSWORD || (option & ALPHANUM_HIDE_INPUT) != 0;
+        const auto reply = CScriptText::Answer(addonId, scriptId, hidden, written);
+        if (reply != CScriptText::Reply::KEYBOARD)
+          return written; // empty when declined, as a closed keyboard is
+      }
+
       std::string value(defaultt);
       KODI::TIME::SystemTime timedate;
       KODI::TIME::GetLocalTime(&timedate);

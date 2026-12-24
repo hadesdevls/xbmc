@@ -23,6 +23,9 @@ protected:
   virtual bool IsSuccessful() const = 0;
   virtual bool IsCancelled() const = 0;
 
+  //! \brief The script of RunScript() has started with this id, or could not (a negative one).
+  virtual void OnScriptStarted(int scriptId) {}
+
   ADDON::AddonPtr GetAddon() const;
 
   bool RunScript(const ADDON::AddonPtr& addon, const CURL& url, int handle, bool resume);

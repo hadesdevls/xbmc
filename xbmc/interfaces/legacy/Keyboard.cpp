@@ -10,6 +10,7 @@
 
 #include "LanguageHook.h"
 #include "guilib/GUIKeyboardFactory.h"
+#include "interfaces/generic/ScriptText.h"
 #include "messaging/ApplicationMessenger.h"
 #include "utils/Variant.h"
 
@@ -29,7 +30,24 @@ namespace XBMCAddon
 
     void Keyboard::doModal(int autoclose)
     {
+      // Who asks can only be read while this thread holds the interpreter.
+      const bool waiting = languageHook && CScriptText::Waiting();
+      const String addonId = waiting ? languageHook->GetAddonId() : emptyString;
+      const long scriptId = waiting ? languageHook->GetInvokerId() : -1;
+
       DelayedCallGuard dg(languageHook);
+      if (waiting)
+      {
+        std::string written;
+        const auto reply = CScriptText::Answer(addonId, scriptId, bHidden, written);
+        if (reply != CScriptText::Reply::KEYBOARD)
+        {
+          bConfirmed = reply == CScriptText::Reply::TEXT;
+          strText = bConfirmed ? written : strDefault;
+          return;
+        }
+      }
+
       // using keyboardfactory method to get native keyboard if there is.
       strText = strDefault;
       std::string text(strDefault);

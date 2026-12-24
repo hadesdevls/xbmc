@@ -97,6 +97,7 @@ bool CScriptRunner::RunScriptInternal(
   m_addon = addon;
 
   int scriptId = ExecuteScript(addon, url, handle, resume);
+  OnScriptStarted(scriptId);
   if (scriptId < 0)
     return false;
 

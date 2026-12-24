@@ -19,6 +19,7 @@
 #include "addons/PluginSource.h"
 #include "addons/addoninfo/AddonType.h"
 #include "interfaces/generic/RunningScriptObserver.h"
+#include "interfaces/generic/ScriptText.h"
 #include "messaging/ApplicationMessenger.h"
 #include "settings/Settings.h"
 #include "settings/SettingsComponent.h"
@@ -71,6 +72,12 @@ CPluginDirectory::~CPluginDirectory(void)
 {
 }
 
+void CPluginDirectory::OnScriptStarted(int scriptId)
+{
+  if (m_text)
+    m_text->Started(scriptId);
+}
+
 bool CPluginDirectory::StartScript(const CURL& url, bool resume)
 {
   ADDON::AddonPtr addon;
@@ -111,8 +118,13 @@ bool CPluginDirectory::StartScript(const CURL& url, bool resume)
   if (path.empty() || (m_videoRow && !*m_videoRow))
     return false;
 
-  // run the script
-  return RunScript(this, addon, url, resume);
+  // run the script, with the text that the user already gave for it, if any
+  m_text = CScriptText::Take(path);
+  CScriptText::Starting(addon->ID(), m_text);
+  const bool success = RunScript(this, addon, url, resume);
+  if (m_text)
+    m_text->End();
+  return success;
 }
 
 bool CPluginDirectory::GetResolvedPluginResult(CFileItem& resultItem)
@@ -512,7 +524,13 @@ bool CPluginDirectory::RunScriptWithParams(const CURL& url, bool resume)
     return false;
   }
 
-  return ExecuteScript(addon, url, resume) >= 0;
+  // Nobody waits for this one: its text ends with the next run, or at its time limit.
+  const auto text = CScriptText::Take(url.Get());
+  CScriptText::Starting(addon->ID(), text);
+  const int scriptId = ExecuteScript(addon, url, resume);
+  if (text)
+    text->Started(scriptId);
+  return scriptId >= 0;
 }
 
 void CPluginDirectory::SetResolvedUrl(int handle, bool success, const CFileItem *resultItem)
