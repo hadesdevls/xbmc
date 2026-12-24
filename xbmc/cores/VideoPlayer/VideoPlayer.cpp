@@ -979,6 +979,7 @@ bool CVideoPlayer::OpenFile(const CFileItem& file, const CPlayerOptions &options
   std::unique_lock itemLock(m_itemSection);
   m_item = file;
   m_hadesPatterns = IsHadesPatterns(m_item);
+  m_hadesStillsDrained = false;
   m_playerOptions = options;
   itemLock.unlock();
   m_supersede = false;
@@ -2544,6 +2545,13 @@ void CVideoPlayer::PlayLoop()
       // handled meanwhile), and then ends as any file does.
       if (m_hadesPatterns)
       {
+        // (once after each seek, as at the end of any file: the decoder gives the pictures that it
+        // keeps back, its frame threads' among them; ending is what waits)
+        if (!m_hadesStillsDrained && m_CurrentVideo.inited)
+        {
+          m_VideoPlayerVideo->SendMessage(std::make_shared<CDVDMsg>(CDVDMsg::VIDEO_DRAIN));
+          m_hadesStillsDrained = true;
+        }
         double now = 0;
         double end = 0;
         {
@@ -7276,6 +7284,8 @@ void CVideoPlayer::DeliverFoundSubtitles()
 
 void CVideoPlayer::FlushBuffers(double pts, bool accurate, bool sync)
 {
+  // Hades: the end of a file of the test patterns drains its decoder again after this
+  m_hadesStillsDrained = false;
   m_syncStartPtsWait.reset();
 #ifdef HAVE_DVBRIDGE
   // Hades: nothing read before the flush is read again after it

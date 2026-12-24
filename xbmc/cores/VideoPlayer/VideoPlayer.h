@@ -746,6 +746,8 @@ protected:
   //! Hades: the item is one of the test patterns (/usr/share/hades/patterns): its pictures stay an hour each, and
   //! a chapter back is the pattern before (CheckContinuity(), GetPreviousChapter())
   std::atomic<bool> m_hadesPatterns{false};
+  //! Hades: the decoder of the test patterns was drained at the end of the input since the last flush
+  bool m_hadesStillsDrained{false};
   CPlayerOptions m_playerOptions;
   bool m_bAbortRequest;
   bool m_error;
