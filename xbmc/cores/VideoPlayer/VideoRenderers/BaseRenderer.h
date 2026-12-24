@@ -118,6 +118,10 @@ public:
   virtual void RenderUpdate(
       int index, int index2, bool clear, unsigned int flags, unsigned int alpha) = 0;
   virtual bool ConfigChanged(const VideoPicture &picture) = 0;
+  //! The display is told the HDR static metadata of each picture as it is drawn (Hades:
+  //! CWinSystemBase::SetHDRFrame()): a picture that differs only in them is not another
+  //! configuration.
+  virtual bool SupportsLiveHDRMetadata() const { return false; }
 
   // Feature support
   virtual bool SupportsMultiPassRendering() = 0;

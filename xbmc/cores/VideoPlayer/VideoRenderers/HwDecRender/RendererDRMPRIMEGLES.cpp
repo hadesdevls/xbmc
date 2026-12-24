@@ -472,6 +472,11 @@ bool CRendererDRMPRIMEGLES::ConfigChanged(const VideoPicture& picture)
   return fourcc != m_sourceFourcc && CDRMPRIMETextureYUV::SupportsFormat(fourcc);
 }
 
+bool CRendererDRMPRIMEGLES::SupportsLiveHDRMetadata() const
+{
+  return m_passthroughHDR && CServiceBroker::GetWinSystem()->SupportsLiveHDRMetadata();
+}
+
 bool CRendererDRMPRIMEGLES::Render(unsigned int flags, int index)
 {
   BUFFER& buf = m_buffers[index];

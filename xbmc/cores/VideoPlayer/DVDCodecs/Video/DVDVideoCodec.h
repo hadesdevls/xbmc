@@ -60,7 +60,11 @@ public:
   VideoPicture& CopyRef(const VideoPicture &pic);
   VideoPicture& SetParams(const VideoPicture &pic);
   void Reset(); // reinitialize members, videoBuffer will be released if set!
-  bool IsSameParams(const VideoPicture& pic) const;
+  /*!
+   * \param liveHDRMetadata the renderer gives the display the HDR static metadata of each picture
+   * (CBaseRenderer::SupportsLiveHDRMetadata()): another mastering display is no other format
+   */
+  bool IsSameParams(const VideoPicture& pic, bool liveHDRMetadata = false) const;
 
   /*!
    * \brief Whether a picture of \p format is full range when its stream gives \p range. RGB with

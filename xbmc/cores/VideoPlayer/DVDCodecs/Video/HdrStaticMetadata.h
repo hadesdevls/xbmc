@@ -27,7 +27,8 @@ namespace VIDEOPLAYER::HDR_STATIC
  *        that come without it
  *
  * Whether two pictures have the same mastering display decides whether the renderer is made again
- * (VideoPicture::IsSameParams(), CRenderManager::Configure()), which sets the output up again: the
+ * (VideoPicture::IsSameParams(), CRenderManager::Configure(); but for a renderer that tells the
+ * display that of each picture, SupportsLiveHDRMetadata()), which sets the output up again: the
  * display is told the new metadata, and native Dolby Vision output ends and starts again. The same
  * mastering display comes in more than one form: the SEI of HEVC and H.264 codes its luminances in
  * steps of 0.0001 cd/m2 and its chromaticities in steps of 0.00002, which FFmpeg gives as fractions

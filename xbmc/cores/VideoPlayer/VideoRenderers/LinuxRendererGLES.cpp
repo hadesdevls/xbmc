@@ -1061,6 +1061,17 @@ bool CLinuxRendererGLES::ConfigChanged(const VideoPicture &picture)
   return false;
 }
 
+bool CLinuxRendererGLES::SupportsLiveHDRMetadata() const
+{
+#ifdef HAVE_DVBRIDGE
+  // Hades: only a picture that goes out as it is (DrawFrame()). Native Dolby Vision, HDR over the
+  // tunnel, and what the bridge rebuilds or maps are set up from the mastering display.
+  if (m_dvRequested || m_dvConvert || m_plainMap)
+    return false;
+#endif
+  return m_passthroughHDR && CServiceBroker::GetWinSystem()->SupportsLiveHDRMetadata();
+}
+
 #ifdef HAVE_DVBRIDGE
 bool CLinuxRendererGLES::WantsDVBridge(const VideoPicture& picture) const
 {

@@ -155,8 +155,11 @@ bool CRenderManager::Configure(const VideoPicture& picture,
     if (!m_bRenderGUI)
       return true;
 
-    if (m_pRenderer != nullptr && m_picture.IsSameParams(picture) && m_orientation == orientation &&
-        m_NumberBuffers == buffers && m_lookAhead == lookAhead &&
+    // (Hades: m_picture keeps the mastering display that the renderer was set up with: where the
+    // output does not take another one live, the next picture asks for the renderer again)
+    if (m_pRenderer != nullptr &&
+        m_picture.IsSameParams(picture, m_pRenderer->SupportsLiveHDRMetadata()) &&
+        m_orientation == orientation && m_NumberBuffers == buffers && m_lookAhead == lookAhead &&
         !m_pRenderer->ConfigChanged(picture))
     {
       const bool fpsChanged = m_fps != fps;

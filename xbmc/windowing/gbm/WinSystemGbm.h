@@ -329,6 +329,7 @@ public:
   //! the video after it.
   void NoteSourceColour(const VideoPicture* picture);
   void SetHDRFrame(const KODI::WINDOWING::HDRFrame& frame) override;
+  bool SupportsLiveHDRMetadata() const override { return m_liveHdrMetadata; }
   void SetHDR10Plus(const std::optional<std::array<uint8_t, 27>>& payload) override;
   bool IsHDRDisplay() override;
   CHDRCapabilities GetDisplayHDRCapabilities() const override;
@@ -515,6 +516,8 @@ protected:
   //! thread that draws.
   void SettleHDR();
   void SetHDRLight(const KODI::WINDOWING::HDRLight& light, bool tunnel);
+  //! Hades: the output stays with the mastering display of the picture before
+  void MasteringKept();
   //! \brief Hades: what the output signals as its transfer function, as the driver holds it: the
   //! EOTF of the blob of HDR_OUTPUT_METADATA, read once for each id of the blob (CHDROutputRead),
   //! not what Kodi asked for (GetEotf()). From the thread that draws.
@@ -1491,7 +1494,10 @@ private:
   KODI::MESSAGING::ThreadMessageCallback m_limitGuiSizeCallback{ApplyLimitGuiSize, this};
 
   CDRMPropertyBlob m_hdrBlob;
-  //! Hades: follow the two content light levels within one playback configuration. The
+  //! Hades: SupportsLiveHDRMetadata(): no longer once the driver refused another mastering display
+  //! that came with a picture, so that the renderer is made for it again, with a modeset
+  std::atomic<bool> m_liveHdrMetadata{true};
+  //! Hades: follow the static metadata of the pictures within one playback configuration. The
   //! active blob stays alive until the kernel confirms the replacement, as in SetHDR().
   struct FrameLight
   {

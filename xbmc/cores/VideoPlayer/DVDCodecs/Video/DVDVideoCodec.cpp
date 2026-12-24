@@ -135,7 +135,7 @@ bool VideoPicture::CompareDisplayMetadata(const VideoPicture& pic) const
                                                        pic.hasDisplayMetadata, pic.displayMetadata);
 }
 
-bool VideoPicture::IsSameParams(const VideoPicture& pic) const
+bool VideoPicture::IsSameParams(const VideoPicture& pic, bool liveHDRMetadata) const
 {
   return this->iWidth == pic.iWidth && this->iHeight == pic.iHeight &&
          this->iDisplayWidth == pic.iDisplayWidth && this->iDisplayHeight == pic.iDisplayHeight &&
@@ -147,5 +147,5 @@ bool VideoPicture::IsSameParams(const VideoPicture& pic) const
          // when neither picture needs a mapping pass in the renderer.
          this->hdrAsSdrChosen == pic.hdrAsSdrChosen &&
 #endif
-         CompareDisplayMetadata(pic);
+         (liveHDRMetadata || CompareDisplayMetadata(pic));
 }

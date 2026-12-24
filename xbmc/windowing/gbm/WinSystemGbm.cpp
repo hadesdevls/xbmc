@@ -8101,62 +8101,37 @@ bool CWinSystemGbm::SetHDR(const VideoPicture* videoPicture)
 
     if (hdr_metadata.hdmi_metadata_type1.eotf)
     {
-      const AVMasteringDisplayMetadata* mdmd =
-          KODI::UTILS::GetMasteringDisplayMetadata(*videoPicture);
-      if (mdmd && mdmd->has_primaries)
+      // Hades: in the codes that a change of them while the video plays takes too (SetHDRLight())
+      m_frameLight.source = HDRLight::Of(*videoPicture);
+      auto& frame = hdr_metadata.hdmi_metadata_type1;
+      m_frameLight.source.Fill(frame);
+      if (m_frameLight.source.display.primaries)
       {
-        // Convert to unsigned 16-bit values in units of 0.00002,
-        // where 0x0000 represents zero and 0xC350 represents 1.0000
         for (int i = 0; i < 3; i++)
         {
-          hdr_metadata.hdmi_metadata_type1.display_primaries[i].x =
-              std::round(av_q2d(mdmd->display_primaries[i][0]) * 50000.0);
-          hdr_metadata.hdmi_metadata_type1.display_primaries[i].y =
-              std::round(av_q2d(mdmd->display_primaries[i][1]) * 50000.0);
-
           CLog::Log(LOGDEBUG, LOGVIDEO, "CWinSystemGbm::{} - display_primaries[{}].x: {}",
-                    __FUNCTION__, i, hdr_metadata.hdmi_metadata_type1.display_primaries[i].x);
+                    __FUNCTION__, i, frame.display_primaries[i].x);
           CLog::Log(LOGDEBUG, LOGVIDEO, "CWinSystemGbm::{} - display_primaries[{}].y: {}",
-                    __FUNCTION__, i, hdr_metadata.hdmi_metadata_type1.display_primaries[i].y);
+                    __FUNCTION__, i, frame.display_primaries[i].y);
         }
-        hdr_metadata.hdmi_metadata_type1.white_point.x =
-            std::round(av_q2d(mdmd->white_point[0]) * 50000.0);
-        hdr_metadata.hdmi_metadata_type1.white_point.y =
-            std::round(av_q2d(mdmd->white_point[1]) * 50000.0);
-
         CLog::Log(LOGDEBUG, LOGVIDEO, "CWinSystemGbm::{} - white_point.x: {}", __FUNCTION__,
-                  hdr_metadata.hdmi_metadata_type1.white_point.x);
+                  frame.white_point.x);
         CLog::Log(LOGDEBUG, LOGVIDEO, "CWinSystemGbm::{} - white_point.y: {}", __FUNCTION__,
-                  hdr_metadata.hdmi_metadata_type1.white_point.y);
+                  frame.white_point.y);
       }
-      if (mdmd && mdmd->has_luminance)
+      if (m_frameLight.source.display.luminance)
       {
-        // Convert to unsigned 16-bit value in units of 1 cd/m2,
-        // where 0x0001 represents 1 cd/m2 and 0xFFFF represents 65535 cd/m2
-        hdr_metadata.hdmi_metadata_type1.max_display_mastering_luminance =
-            std::round(av_q2d(mdmd->max_luminance));
-
-        // Convert to unsigned 16-bit value in units of 0.0001 cd/m2,
-        // where 0x0001 represents 0.0001 cd/m2 and 0xFFFF represents 6.5535 cd/m2
-        hdr_metadata.hdmi_metadata_type1.min_display_mastering_luminance =
-            std::round(av_q2d(mdmd->min_luminance) * 10000.0);
-
         CLog::Log(LOGDEBUG, LOGVIDEO, "CWinSystemGbm::{} - max_display_mastering_luminance: {}",
-                  __FUNCTION__, hdr_metadata.hdmi_metadata_type1.max_display_mastering_luminance);
+                  __FUNCTION__, frame.max_display_mastering_luminance);
         CLog::Log(LOGDEBUG, LOGVIDEO, "CWinSystemGbm::{} - min_display_mastering_luminance: {}",
-                  __FUNCTION__, hdr_metadata.hdmi_metadata_type1.min_display_mastering_luminance);
+                  __FUNCTION__, frame.min_display_mastering_luminance);
       }
-
-      if (KODI::UTILS::GetContentLightMetadata(*videoPicture))
+      if (m_frameLight.source.given)
       {
-        m_frameLight.source = HDRLight::Of(*videoPicture);
-        hdr_metadata.hdmi_metadata_type1.max_cll = m_frameLight.source.cll;
-        hdr_metadata.hdmi_metadata_type1.max_fall = m_frameLight.source.fall;
-
         CLog::Log(LOGDEBUG, LOGVIDEO, "CWinSystemGbm::{} - max_cll: {}", __FUNCTION__,
-                  hdr_metadata.hdmi_metadata_type1.max_cll);
+                  frame.max_cll);
         CLog::Log(LOGDEBUG, LOGVIDEO, "CWinSystemGbm::{} - max_fall: {}", __FUNCTION__,
-                  hdr_metadata.hdmi_metadata_type1.max_fall);
+                  frame.max_fall);
       }
       // Hades: the luminance told to the display limited (videoscreen.hadeshdr10limiton), for a
       // projector, or a display that adapts its picture to those values: the peak of the mastering
@@ -8305,11 +8280,17 @@ void CWinSystemGbm::SetHDRLight(const KODI::WINDOWING::HDRLight& light, bool tun
   {
     // The source and captures describe the pixels, before any projector limit. Absence
     // matters too, even if it follows a clip with the same mastering display.
+    const bool display = light.display != levels.source.display;
     levels.source = light;
     {
       std::unique_lock lock(m_sourceColourLock);
       m_sourceColour.maxCll = light.given ? light.cll : -1;
       m_sourceColour.maxFall = light.given ? light.fall : -1;
+      if (display)
+        m_sourceColour.mastering =
+            light.display.luminance
+                ? StringUtils::Format("{:.4f} / {}", light.display.min / 10000.0, light.display.max)
+                : "";
     }
     {
       std::unique_lock lock(m_outputHdrLock);
@@ -8319,6 +8300,21 @@ void CWinSystemGbm::SetHDRLight(const KODI::WINDOWING::HDRLight& light, bool tun
         m_outputHdr->lightRemoved = !light.given;
         m_outputHdr->light.MaxCLL = light.cll;
         m_outputHdr->light.MaxFALL = light.fall;
+        if (display)
+        {
+          const HDRMastering& from = light.display;
+          AVMasteringDisplayMetadata& to = m_outputHdr->display;
+          m_outputHdr->hasDisplay = from.primaries || from.luminance;
+          to = {};
+          to.has_primaries = from.primaries;
+          to.has_luminance = from.luminance;
+          for (int i = 0; i < 4; ++i)
+            for (int j = 0; j < 2; ++j)
+              (i < 3 ? to.display_primaries[i][j] : to.white_point[j]) =
+                  AVRational{from.xy[2 * i + j], 50000};
+          to.max_luminance = AVRational{from.max, 1};
+          to.min_luminance = AVRational{from.min, 10000};
+        }
       }
     }
   }
@@ -8349,20 +8345,35 @@ void CWinSystemGbm::SetHDRLight(const KODI::WINDOWING::HDRLight& light, bool tun
 
   hdr_output_metadata metadata{};
   memcpy(&metadata, levels.metadata.data(), sizeof(metadata));
-  metadata.hdmi_metadata_type1.max_cll = want.cll;
-  metadata.hdmi_metadata_type1.max_fall = want.fall;
+  want.Fill(metadata.hdmi_metadata_type1);
+  const bool display = want.display != levels.sent.display;
   CDRMPropertyBlob made(drm->GetFileDescriptor(), &metadata, sizeof(metadata));
   if (!made.IsValid() || !drm->TryFrameLight(made.Get(), levels.id))
   {
     CLog::Log(LOGWARNING, "HDR: could not queue the new light levels. The previous ones stay");
+    if (display)
+      MasteringKept();
     return;
   }
+  if (display)
+    CLog::Log(LOGDEBUG,
+              "HDR: the video goes on in one mastered on another display: {:.4f} / {} -> "
+              "{:.4f} / {} cd/m2",
+              levels.sent.display.min / 10000.0, levels.sent.display.max,
+              want.display.min / 10000.0, want.display.max);
 
   levels.pending = want;
   levels.next = made.Get();
   m_hdrBefore.emplace(m_eotf, std::move(m_hdrBlob), m_queuedHdrMetadata, drm->RequestGeneration());
   m_queuedHdrMetadata = made.Get();
   m_hdrBlob = std::move(made);
+}
+
+void CWinSystemGbm::MasteringKept()
+{
+  if (m_liveHdrMetadata.exchange(false))
+    CLog::Log(LOGWARNING, "HDR: the output did not take another mastering display in the middle of a "
+                          "video: from now on the output is set up again for each");
 }
 
 void CWinSystemGbm::NoteOutputHdrMetadata(const VideoPicture* picture, bool sent)
@@ -9160,6 +9171,10 @@ void CWinSystemGbm::SettleHDR()
       m_frameLight.sent = m_frameLight.pending;
       m_frameLight.refusalTold = false;
     }
+    // (the light levels alone never set the output up again; a mastering display does, as before)
+    else if (settled == CHDRSignal::Settled::REFUSED &&
+             m_frameLight.pending.display != m_frameLight.sent.display)
+      MasteringKept();
     m_frameLight.next = 0;
   }
   const auto name = [](KODI::UTILS::Eotf eotf)

@@ -311,6 +311,11 @@ bool CRendererDRMPRIME::ConfigChanged(const VideoPicture& picture)
   return false;
 }
 
+bool CRendererDRMPRIME::SupportsLiveHDRMetadata() const
+{
+  return m_hdr10PlusPassthrough && CServiceBroker::GetWinSystem()->SupportsLiveHDRMetadata();
+}
+
 bool CRendererDRMPRIME::Supports(ERENDERFEATURE feature) const
 {
   switch (feature)
