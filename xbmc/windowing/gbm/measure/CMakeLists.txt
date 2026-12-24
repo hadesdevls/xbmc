@@ -1,5 +1,6 @@
 set(SOURCES Calibration.cpp
             DisplayModel.cpp
+            Kept.cpp
             MeterLink.cpp)
 
 set(HEADERS Calibration.h
@@ -7,6 +8,7 @@ set(HEADERS Calibration.h
             Correction.h
             Curve.h
             DisplayModel.h
+            Kept.h
             MeterLink.h)
 
 core_add_library(windowing_gbm_measure)
