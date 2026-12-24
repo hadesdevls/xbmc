@@ -9,7 +9,9 @@
 #pragma once
 
 #include <algorithm>
+#include <chrono>
 #include <cstdint>
+#include <future>
 #include <optional>
 #include <string>
 #include <utility>
@@ -85,6 +87,49 @@ constexpr int64_t SPACING_MS = 30000;
 constexpr int64_t SCRAMBLED_ABOVE_KHZ = 340000;
 //! ... and above this one TMDS cannot carry it: HDMI 2.1 sends it over FRL
 constexpr int64_t TMDS_MAX_KHZ = 600000;
+//! a probe of the outputs after an event (on a thread of its own: OffFrame) that took this long or
+//! longer, about a frame at 24 Hz (41.7 ms), is said at INFO where it took longer than any before;
+//! the others at DEBUG
+constexpr int64_t PROBE_TELL_MS = 40;
+
+/*!
+ * Work of the look after a hot-plug event that can block (the probe of the outputs, which
+ * nvidia-drm answers by asking each display for its state and EDID again, tens of milliseconds a
+ * display; the read of the display's SCDC over its DDC bus), done on a thread of its own: a later
+ * frame takes its answer once it is there, and no frame waits for it. The thread that draws starts
+ * it and takes its answer; nothing else touches it.
+ */
+template<typename T>
+class OffFrame
+{
+public:
+  //! Starts work() on a thread of its own (std::system_error where none can be started: nothing
+  //! is in flight then)
+  template<typename F>
+  void Start(F&& work)
+  {
+    m_at = std::chrono::steady_clock::now();
+    m_answer = std::async(std::launch::async, std::forward<F>(work));
+  }
+  //! Whether work was started and its answer not taken yet
+  bool InFlight() const { return m_answer.valid(); }
+  //! Its answer once it is there, and how long it took; nothing while it is not there or nothing
+  //! is in flight (it never waits)
+  std::optional<T> Take(int64_t& tookMs)
+  {
+    if (!m_answer.valid() ||
+        m_answer.wait_for(std::chrono::seconds(0)) != std::future_status::ready)
+      return std::nullopt;
+    tookMs = std::chrono::duration_cast<std::chrono::milliseconds>(
+                 std::chrono::steady_clock::now() - m_at)
+                 .count();
+    return m_answer.get();
+  }
+
+private:
+  std::future<T> m_answer;
+  std::chrono::steady_clock::time_point m_at{};
+};
 
 //! The DDC addresses and SCDC registers that are read (HDMI 2.0 and 2.1)
 constexpr uint8_t EDID_ADDRESS = 0x50;
