@@ -8,6 +8,7 @@
 
 #include "GUIWindowManager.h"
 
+#include "ClosingWatch.h"
 #include "GUIAudioManager.h"
 #include "GUIDialog.h"
 #include "GUIInfoManager.h"
@@ -76,6 +77,10 @@ namespace
 {
 // buffers older than this are fully redrawn
 constexpr int MAX_BUFFER_AGE = 10;
+
+// Hades: the modal dialog that makes Kodi discard actions while it closes (there is one window
+// manager; only the application thread uses it)
+CClosingWatch s_closingWatch;
 } // namespace
 
 // Dialog includes
@@ -1275,6 +1280,27 @@ bool CGUIWindowManager::HandleAction(CAction const& action) const
         }
         return false;
       }
+      // Hades: a closing that does not end would leave Kodi deaf to every action (CClosingWatch)
+      if (CServiceBroker::GetAppMessenger()->IsProcessThread())
+      {
+        const auto verdict =
+            s_closingWatch.Ignored(dialog->GetID(), CClosingWatch::Clock::now());
+        if (verdict.close)
+        {
+          CLog::Log(LOGWARNING,
+                    "CGUIWindowManager - {} - window {} ({}) was still closing {} ms after the "
+                    "first action that it made Kodi ignore, {} actions ignored; meanwhile the "
+                    "interface was processed {} and drawn {} times: {}. It is closed now, so that "
+                    "action {} and those after it reach Kodi",
+                    __FUNCTION__, dialog->GetID(), dialog->GetProperty("xmlfile").asString(),
+                    verdict.ms, verdict.ignored, verdict.processed, verdict.drawn, verdict.Why(),
+                    action.GetID());
+          dialog->Close(true);
+          lock.lock();
+          topmost = m_activeDialogs.size(); // look again from the top
+          continue;
+        }
+      }
       CLog::Log(LOGWARNING,
                 "CGUIWindowManager - {} - ignoring action {}, because topmost modal dialog closing "
                 "animation is running",
@@ -1337,6 +1363,15 @@ void CGUIWindowManager::Process(unsigned int currentTime)
 
   for (auto& itr : m_dirtyregions)
     m_tracker.MarkDirtyRegion(itr);
+
+  // Hades: CClosingWatch (the dialog that it watches may have closed or opened again)
+  s_closingWatch.Processed();
+  if (const int watched = s_closingWatch.Watched(); watched != CClosingWatch::NONE)
+  {
+    CGUIWindow* dialog = GetWindow(watched);
+    if (!dialog || !dialog->IsDialogRunning() || !dialog->IsAnimating(ANIM_TYPE_WINDOW_CLOSE))
+      s_closingWatch.NotClosing(watched);
+  }
 }
 
 void CGUIWindowManager::MarkDirty()
@@ -1521,6 +1556,7 @@ bool CGUIWindowManager::Render()
 
 void CGUIWindowManager::AfterRender()
 {
+  s_closingWatch.Drawn(); // Hades: CClosingWatch
   CServiceBroker::GetWinSystem()->GetGfxContext().ResetDepth();
   CGUIWindow* pWindow = GetWindow(GetActiveWindow());
   if (pWindow)
