@@ -193,6 +193,7 @@ kab	Kabila
 kac	Kaĉina
 kbd	Kabarda
 kea	Kaboverda kreola
+kha	Kasia
 khk	Mongola
 ki	Kikuja
 kj	Kuanjama

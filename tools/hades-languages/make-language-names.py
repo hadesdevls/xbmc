@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """make-language-names.py <system/language-names>: what each language of the interface calls the languages of a film.
 
-The names are those of Unicode's CLDR, read with ICU 78 (libicui18n.so.78, CLDR 48; Ubuntu 26.04), each as it begins a
-text. One file for each language that the interface can have but English, whose names Kodi has already: <language
+The names are those of Unicode's CLDR, read with ICU 79 (libicui18n.so.79, CLDR 49; built from the sources of its
+release 79.1, with its folder in LD_LIBRARY_PATH), each as it begins a text. One file for each language that the interface can have but English, whose names Kodi has already: <language
 add-on>.txt, with a line for each language, its BCP 47 tag, a tab and its name. The names that CLDR lacks in a language
 are left out: Kodi's English name stands then.
 
@@ -12,7 +12,7 @@ import ctypes
 import pathlib
 import sys
 
-ICU = "78"
+ICU = "79"
 i18n = ctypes.CDLL(f"libicui18n.so.{ICU}")
 uc = ctypes.CDLL(f"libicuuc.so.{ICU}")
 HERE = pathlib.Path(__file__).resolve().parent

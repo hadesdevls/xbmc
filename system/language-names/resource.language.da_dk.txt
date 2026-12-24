@@ -345,6 +345,7 @@ phn	Fønikisk
 pi	Pali
 pl	Polsk
 pl-PL	Polsk (Polen)
+pms	Piemontesisk
 pon	Ponape
 prg	Preussisk
 pro	Oldprovencalsk

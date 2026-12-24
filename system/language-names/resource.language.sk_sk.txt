@@ -341,6 +341,7 @@ phn	Feničtina
 pi	Pálí
 pl	Poľština
 pl-PL	Poľština (Poľsko)
+pms	Piedmončina
 pon	Pohnpeiština
 prg	Pruština
 pro	Stará okcitánčina

@@ -345,6 +345,7 @@ phn	Fenicio
 pi	Pali
 pl	Polaco
 pl-PL	Polaco (Polonia)
+pms	Piamontés
 pon	Pohnpeiano
 prg	Prusiano
 pro	Provenzal antiguo

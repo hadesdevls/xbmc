@@ -296,7 +296,7 @@ mr-IN	Marathi (Índia)
 ms	Malai
 ms-MY	Malai (Malàisia)
 mt	Maltès
-mul	Llengües vàries
+mul	Diverses llengües
 mus	Creek
 mwl	Mirandès
 my	Birmà

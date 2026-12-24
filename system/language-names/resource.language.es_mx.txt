@@ -345,18 +345,19 @@ phn	Fenicio
 pi	Pali
 pl	Polaco
 pl-PL	Polaco (Polonia)
+pms	Piamontés
 pon	Pohnpeiano
-prg	Prusiano antiguo
+prg	Prusiano
 pro	Provenzal antiguo
 ps	Pastún
 pt	Portugués
 pt-BR	Portugués de Brasil
 pt-PT	Portugués de Portugal
 qu	Quechua
-raj	Rajasthani
+raj	Rayastani
 rap	Rapanui
 rar	Rarotongano
-rm	Retorrománico
+rm	Romanche
 rn	Kirundi
 ro	Rumano
 ro-MD	Moldavo
@@ -375,7 +376,7 @@ sat	Santali
 sc	Sardo
 scn	Siciliano
 sco	Escocés
-sd	Sindhi
+sd	Sindi
 se	Sami septentrional
 sg	Sango
 sga	Irlandés antiguo

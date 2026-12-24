@@ -78,8 +78,8 @@ da-DK	Danski (Danska)
 dak	Dakota
 dar	Darginski
 de	Nemački
-de-AT	Austrijski nemački
-de-CH	Švajcarski visoki nemački
+de-AT	Nemački (Austrija)
+de-CH	Standardni nemački (Švajcarska)
 de-DE	Nemački (Nemačka)
 den	Slejvi
 doi	Dogri
@@ -146,8 +146,8 @@ fj	Fidžijski
 fo	Farski
 fr	Francuski
 fr-BE	Francuski (Belgija)
-fr-CA	Kanadski francuski
-fr-CH	Švajcarski francuski
+fr-CA	Francuski (Kanada)
+fr-CH	Francuski (Švajcarska)
 fr-FR	Francuski (Francuska)
 frm	Srednjefrancuski
 fro	Starofrancuski
@@ -341,6 +341,7 @@ phn	Feničanski
 pi	Pali
 pl	Poljski
 pl-PL	Poljski (Poljska)
+pms	Pijemontski
 pon	Ponpejski
 prg	Pruski
 pro	Starooksitanski

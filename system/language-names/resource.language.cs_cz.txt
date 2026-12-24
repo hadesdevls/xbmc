@@ -251,7 +251,7 @@ kv	Komijština
 kw	Kornština
 ky	Kyrgyzština
 la	Latina
-lad	Ladinština
+lad	Ladino
 lb	Lucemburština
 lez	Lezginština
 lg	Gandština

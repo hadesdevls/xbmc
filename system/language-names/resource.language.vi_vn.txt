@@ -208,9 +208,9 @@ inh	Tiếng Ingush
 io	Tiếng Ido
 is	Tiếng Iceland
 is-IS	Tiếng Iceland (Iceland)
-it	Tiếng Italy
-it-CH	Tiếng Italy (Thụy Sĩ)
-it-IT	Tiếng Italy (Italy)
+it	Tiếng Ý
+it-CH	Tiếng Ý (Thụy Sĩ)
+it-IT	Tiếng Ý (Italy)
 iu	Tiếng Inuktitut
 ja	Tiếng Nhật
 ja-JP	Tiếng Nhật (Nhật Bản)
@@ -348,6 +348,7 @@ phn	Tiếng Phoenicia
 pi	Tiếng Pali
 pl	Tiếng Ba Lan
 pl-PL	Tiếng Ba Lan (Ba Lan)
+pms	Tiếng Piemonte
 pon	Tiếng Pohnpeian
 prg	Tiếng Prussia
 pro	Tiếng Provençal cổ

@@ -78,7 +78,7 @@ dak	Dakota
 dar	Darqva
 de	Alman
 de-AT	Avstriya almancası
-de-CH	Alman (İsveçrə)
+de-CH	İsveçrə yüksək almancası
 de-DE	Alman (Almaniya)
 den	Slavey
 doi	Doqri
@@ -343,6 +343,7 @@ phn	Foyenik
 pi	Pali
 pl	Polyak
 pl-PL	Polyak (Polşa)
+pms	Pyemont
 pon	Ponpey
 prg	Pruss
 pro	Qədim provansal

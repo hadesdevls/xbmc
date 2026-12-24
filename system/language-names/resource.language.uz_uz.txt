@@ -298,6 +298,7 @@ pau	Palau
 pcm	Kreol (Nigeriya)
 pl	Polyakcha
 pl-PL	Polyakcha (Polsha)
+pms	Pyemont
 prg	Pruss
 ps	Pushtu
 pt	Portugalcha

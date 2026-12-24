@@ -343,6 +343,7 @@ phn	Funisia
 pi	Pali
 pl	Polski
 pl-PL	Polski (Polandia)
+pms	Piemonte
 pon	Pohnpeia
 prg	Prusia
 pro	Provencal Lama

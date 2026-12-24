@@ -341,6 +341,7 @@ phn	Fönikíska
 pi	Palí
 pl	Pólska
 pl-PL	Pólska (Pólland)
+pms	Piedmontíska
 pon	Ponpeiska
 prg	Prússneska
 pro	Fornpróvensalska

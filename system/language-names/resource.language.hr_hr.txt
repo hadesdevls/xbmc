@@ -345,6 +345,7 @@ phn	Fenički
 pi	Pali
 pl	Poljski
 pl-PL	Poljski (Poljska)
+pms	Pijemontski
 pon	Pohnpeian
 prg	Pruski
 pro	Staroprovansalski

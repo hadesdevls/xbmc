@@ -342,6 +342,7 @@ phn	Feniķiešu
 pi	Pāli
 pl	Poļu
 pl-PL	Poļu (Polija)
+pms	Pjemontiešu
 pon	Ponapiešu
 prg	Prūšu
 pro	Senprovansiešu

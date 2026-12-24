@@ -62,8 +62,8 @@ chr	Cseroki
 chy	Csejen
 ckb	Közép-ázsiai kurd
 cmn	Kínai
-cmn-Hans	Kínai (Egyszerűsített)
-cmn-Hant	Kínai (Hagyományos)
+cmn-Hans	Kínai (egyszerűsített)
+cmn-Hant	Kínai (hagyományos)
 co	Korzikai
 cop	Kopt
 cr	Krí
@@ -346,6 +346,7 @@ phn	Főniciai
 pi	Pali
 pl	Lengyel
 pl-PL	Lengyel (Lengyelország)
+pms	Piemonti
 pon	Pohnpei
 prg	Porosz
 pro	Óprovánszi
@@ -398,8 +399,8 @@ so	Szomáli
 sog	Sogdien
 sq	Albán
 sr	Szerb
-sr-Cyrl	Szerb (Cirill)
-sr-Latn	Szerb (Latin)
+sr-Cyrl	Szerb (cirill)
+sr-Latn	Szerb (latin)
 sr-RS	Szerb (Szerbia)
 srn	Szranai tongó
 srr	Szerer
@@ -479,8 +480,8 @@ yap	Japi
 yi	Jiddis
 yo	Joruba
 yue	Kantoni
-yue-Hans	Kantoni (Egyszerűsített)
-yue-Hant	Kantoni (Hagyományos)
+yue-Hans	Kantoni (egyszerűsített)
+yue-Hant	Kantoni (hagyományos)
 yue-HK	Kantoni (Hongkong KKT)
 za	Zsuang
 zap	Zapoték
@@ -489,10 +490,10 @@ zgh	Marokkói tamazight
 zh	Kínai
 zh-CN	Kínai (Kína)
 zh-Hans	Egyszerűsített kínai
-zh-Hans-CN	Kínai (Egyszerűsített, Kína)
+zh-Hans-CN	Kínai (egyszerűsített, Kína)
 zh-Hant	Hagyományos kínai
-zh-Hant-HK	Kínai (Hagyományos, Hongkong KKT)
-zh-Hant-TW	Kínai (Hagyományos, Tajvan)
+zh-Hant-HK	Kínai (hagyományos, Hongkong KKT)
+zh-Hant-TW	Kínai (hagyományos, Tajvan)
 zh-HK	Kínai (Hongkong KKT)
 zh-SG	Kínai (Szingapúr)
 zh-TW	Kínai (Tajvan)

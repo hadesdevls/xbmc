@@ -11,7 +11,7 @@ ang	Vanainglise
 ann	Obolo
 apc	Levandi araabia
 ar	Araabia
-ar-001	Tänapäeva araabia kirjakeel
+ar-001	Araabia kirjakeel
 ar-AE	Araabia (Araabia Ühendemiraadid)
 ar-EG	Araabia (Egiptus)
 ar-LB	Araabia (Liibanon)

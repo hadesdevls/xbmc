@@ -345,6 +345,7 @@ phn	Feniciană
 pi	Pali
 pl	Poloneză
 pl-PL	Poloneză (Polonia)
+pms	Piemonteză
 pon	Pohnpeiană
 prg	Prusacă
 pro	Provensală veche

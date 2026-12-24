@@ -301,6 +301,7 @@ pau	Palauera
 pcm	Nigeriako pidgina
 pl	Poloniera
 pl-PL	Poloniera (Polonia)
+pms	Piemontera
 prg	Prusiera
 ps	Paxtunera
 pt	Portugesa

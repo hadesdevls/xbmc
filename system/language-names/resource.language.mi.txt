@@ -37,7 +37,7 @@ bla	Hihika
 bm	Pāpara
 bn	Pākara
 bn-BD	Pākara (Pākaratēhi)
-bn-IN	Pākara (Inia)
+bn-IN	Pākara (Īnia)
 bo	Tipete
 br	Peretana
 brx	Pōto
@@ -82,14 +82,14 @@ en-CA	Ingarihi Kānata
 en-GB	Ingarihi Piritene
 en-HK	Ingarihi (Hongipua Haina)
 en-IE	Ingarihi (Airani)
-en-IN	Ingarihi (Inia)
+en-IN	Ingarihi (Īnia)
 en-NZ	Ingarihi (Aotearoa)
 en-SG	Ingarihi (Hingapoa)
 en-US	Ingarihi Amerikana
 en-ZA	Ingarihi (Āwherika ki te Tonga)
 eo	Eheperāto
 es	Pāniora
-es-419	Pāniora o Amerika Rātini
+es-419	Pāniora Amerika Rātini
 es-AR	Pāniora (Āketina)
 es-BO	Pāniora (Poriwia)
 es-CL	Pāniora (Hiri)
@@ -145,7 +145,7 @@ gl-ES	Karīhia (Peina)
 gn	Kuaranī
 gsw	Tiamana Huiterangi
 gu	Kutarāti
-gu-IN	Kutarāti (Inia)
+gu-IN	Kutarāti (Īnia)
 gv	Manaki
 gwi	Kuitīna
 ha	Hauha
@@ -153,7 +153,7 @@ haw	Wāhu
 he	Hīperu
 he-IL	Hīperu (Iharaira)
 hi	Hīni
-hi-IN	Hīni (Inia)
+hi-IN	Hīni (Īnia)
 hil	Hirikaina
 hmn	Mōnga
 hr	Koroātiana
@@ -196,7 +196,7 @@ kk	Kahāka
 kl	Kararīhutu
 km	Kimēra
 kn	Kanara
-kn-IN	Kanara (Inia)
+kn-IN	Kanara (Īnia)
 ko	Kōreana
 ko-KR	Kōreana (Kōrea ki te Tonga)
 kok	Kōkani
@@ -242,13 +242,13 @@ min	Minākapao
 mk	Makerōnia
 mk-MK	Makerōnia (Makerōnia ki te Raki)
 ml	Mareiārama
-ml-IN	Mareiārama (Inia)
+ml-IN	Mareiārama (Īnia)
 mn	Mongōria
 mni	Manipuri
 moh	Mauhōka
 mos	Mohi
 mr	Marati
-mr-IN	Marati (Inia)
+mr-IN	Marati (Īnia)
 ms	Marei
 ms-MY	Marei (Mareia)
 mt	Mārata
@@ -285,7 +285,7 @@ om	Ōromo
 or	Ōtia
 os	Ōtītiki
 pa	Punutapi
-pa-IN	Punutapi (Inia)
+pa-IN	Punutapi (Īnia)
 pag	Pāngahina
 pam	Pamapaka
 pap	Papiamēto
@@ -295,8 +295,8 @@ pl	Pōrihi
 pl-PL	Pōrihi (Pōrana)
 ps	Pāhitō
 pt	Pōtukīhi
-pt-BR	Pōtukīhi Parahi
-pt-PT	Pōtukīhi Uropi
+pt-BR	Pōtukīhi Parīhi
+pt-PT	Pōtukīhi Potukara
 qu	Kētua
 raj	Ratiahitani
 rap	Rapanui
@@ -349,10 +349,10 @@ sw	Wāhīri
 swb	Komōriana
 syr	Hīriaka
 ta	Tamira
-ta-IN	Tamira (Inia)
+ta-IN	Tamira (Īnia)
 ta-LK	Tamira (Hiri Rānaka)
 te	Teruku
-te-IN	Teruku (Inia)
+te-IN	Teruku (Īnia)
 tem	Tīmene
 tet	Tetumu
 tg	Tāhiki
@@ -383,7 +383,7 @@ uk-UA	Ukareinga (Ukareinga)
 umb	Ūpunu
 und	Reo Tē Mōhiotia
 ur	Ūrutu
-ur-IN	Ūrutu (Inia)
+ur-IN	Ūrutu (Īnia)
 ur-PK	Ūrutu (Pakitāne)
 uz	Ūpeke
 vai	Wai

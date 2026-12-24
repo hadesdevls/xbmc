@@ -23,7 +23,7 @@ ast	Asturiano
 av	Avar
 awa	Awadhi
 ay	Aimará
-az	Acerbaixano
+az	Azerí
 ba	Baxkir
 ban	Balinés
 bas	Basaa
@@ -302,6 +302,7 @@ pau	Palauano
 pcm	Pidgin nixeriano
 pl	Polaco
 pl-PL	Polaco (Polonia)
+pms	Piemontés
 prg	Prusiano
 ps	Paxto
 pt	Portugués

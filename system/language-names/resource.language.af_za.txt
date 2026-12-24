@@ -309,6 +309,7 @@ pcm	Nigeriese Pidgin
 phn	Fenisies
 pl	Pools
 pl-PL	Pools (Pole)
+pms	Piëmontees
 prg	Pruisies
 ps	Pasjtoe
 pt	Portugees

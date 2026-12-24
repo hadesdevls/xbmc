@@ -342,6 +342,7 @@ phn	Feničanščina
 pi	Palijščina
 pl	Poljščina
 pl-PL	Poljščina (Poljska)
+pms	Piemontščina
 pon	Ponpejščina
 prg	Stara pruščina
 pro	Stara provansalščina

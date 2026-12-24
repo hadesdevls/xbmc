@@ -309,6 +309,7 @@ pau	Palauan
 pcm	Nigerian Pidgin
 pl	Poland
 pl-PL	Poland (Poland)
+pms	Piedmont
 prg	Prusia
 ps	Pashto
 pt	Portugis

@@ -299,6 +299,7 @@ pau	Paluanisht
 pcm	Pixhinishte nigeriane
 pl	Polonisht
 pl-PL	Polonisht (Poloni)
+pms	Piedmontezisht
 prg	Prusisht
 ps	Pashtoisht
 pt	Portugalisht

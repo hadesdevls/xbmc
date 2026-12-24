@@ -345,6 +345,7 @@ phn	Fenício
 pi	Páli
 pl	Polonês
 pl-PL	Polonês (Polônia)
+pms	Piemontês
 pon	Pohnpeiano
 prg	Prussiano
 pro	Provençal arcaico
