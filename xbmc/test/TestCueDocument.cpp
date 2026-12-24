@@ -85,3 +85,77 @@ TEST(TestCueDocument, LoadTracks)
     EXPECT_EQ(scannedItems[i]->GetMusicInfoTag()->GetDuration(), duration[i]);
   }
 }
+
+namespace
+{
+const std::string separateFiles = R"(FILE "a.flac" WAVE
+  TRACK 01 AUDIO
+    TITLE "First"
+    INDEX 01 00:00:00
+FILE "b.flac" WAVE
+  TRACK 02 AUDIO
+    TITLE "Second"
+    INDEX 01 00:10:00)";
+
+void SetFileTags(CFileItem& item)
+{
+  auto& tag = *item.GetMusicInfoTag();
+  tag.SetAlbum("Live");
+  tag.SetArtist("Artist");
+  tag.SetTitle("Full recording");
+  tag.SetLoaded(true);
+}
+} // namespace
+
+TEST(TestCueDocument, KeepTrackTitlesInAnEmbeddedCue)
+{
+  CFileItem item("album.flac", false);
+  SetFileTags(item);
+  item.GetMusicInfoTag()->SetCueSheet(separateFiles);
+  item.LoadEmbeddedCue();
+
+  CFileItemList tracks;
+  ASSERT_TRUE(item.LoadTracksFromCueDocument(tracks));
+  ASSERT_EQ(tracks.Size(), 2U);
+  EXPECT_EQ(tracks[0]->GetMusicInfoTag()->GetTitle(), "First");
+  EXPECT_EQ(tracks[1]->GetMusicInfoTag()->GetTitle(), "Second");
+  EXPECT_EQ(tracks[0]->GetPath(), item.GetPath());
+  EXPECT_EQ(tracks[1]->GetPath(), item.GetPath());
+  EXPECT_EQ(tracks[1]->GetStartOffset(), 10000);
+  EXPECT_EQ(tracks[1]->GetMusicInfoTag()->GetAlbum(), "Live");
+}
+
+TEST(TestCueDocument, PreferFileTagsForASeparateTrack)
+{
+  CCueDocument doc;
+  ASSERT_TRUE(doc.ParseTag(separateFiles));
+  CFileItemList tracks;
+  CFileItem other("other.flac", false);
+  SetFileTags(other);
+  EXPECT_FALSE(doc.LoadTracks(tracks, other));
+  EXPECT_EQ(tracks.Size(), 0U);
+
+  CFileItem item("a.flac", false);
+  SetFileTags(item);
+  ASSERT_TRUE(doc.LoadTracks(tracks, item));
+  ASSERT_EQ(tracks.Size(), 1U);
+  EXPECT_EQ(tracks[0]->GetMusicInfoTag()->GetTitle(), "Full recording");
+
+  CFileItem second("b.flac", false);
+  ASSERT_TRUE(doc.LoadTracks(tracks, second));
+  ASSERT_EQ(tracks.Size(), 2U);
+  EXPECT_EQ(tracks[1]->GetMusicInfoTag()->GetTitle(), "Second");
+  EXPECT_EQ(tracks[1]->GetPath(), second.GetPath());
+}
+
+TEST(TestCueDocument, ForgetFileLayoutWhenReusingDocument)
+{
+  CCueDocument doc;
+  ASSERT_TRUE(doc.ParseTag(separateFiles));
+  EXPECT_TRUE(doc.IsOneFilePerTrack());
+  ASSERT_TRUE(doc.ParseTag(input));
+  EXPECT_FALSE(doc.IsOneFilePerTrack());
+  ASSERT_TRUE(doc.ParseTag(separateFiles));
+  EXPECT_FALSE(doc.ParseTag(""));
+  EXPECT_FALSE(doc.IsOneFilePerTrack());
+}

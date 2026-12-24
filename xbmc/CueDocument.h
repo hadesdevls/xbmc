@@ -48,6 +48,7 @@ public:
   bool LoadTracks(CFileItemList& scannedItems, const CFileItem& item);
 
 private:
+  void AppendSongs(std::vector<CSong>& songs, const std::string* media) const;
   void Clear();
   bool Parse(CueReader& reader, const std::string& strFile = std::string());
 

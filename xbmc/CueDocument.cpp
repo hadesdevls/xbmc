@@ -58,6 +58,7 @@
 
 #include <algorithm>
 #include <cstdlib>
+#include <ranges>
 #include <set>
 
 using namespace XFILE;
@@ -169,11 +170,19 @@ bool CCueDocument::ParseTag(const std::string &strContent)
 //////////////////////////////////////////////////////////////////////////////////
 void CCueDocument::GetSongs(std::vector<CSong>& songs)
 {
+  AppendSongs(songs, nullptr);
+}
+
+void CCueDocument::AppendSongs(std::vector<CSong>& songs, const std::string* media) const
+{
   const auto separator =
       CServiceBroker::GetSettingsComponent()->GetAdvancedSettings()->m_musicItemSeparator;
 
+  // Select by the resolved path before copying album data and building each song.
+  auto selected = m_tracks | std::views::filter([media](const CCueTrack& track)
+                                               { return !media || track.strFile == *media; });
   std::ranges::transform(
-      m_tracks, std::back_inserter(songs),
+      selected, std::back_inserter(songs),
       [&artist = m_strArtist, &album = m_strAlbum, &replayGain = m_albumReplayGain,
        disc = m_iDiscNumber, year = StringUtils::Format("{:04}", m_iYear),
        artists = StringUtils::Split(m_strArtist, separator),
@@ -257,6 +266,7 @@ void CCueDocument::Clear()
   m_iTrack = 0;
   m_iDiscNumber = 0;
   m_albumReplayGain = ReplayGain::Info();
+  m_bOneFilePerTrack = false;
   m_tracks.clear();
 }
 ////////////////////////////////////////////////////////////////////////////////////
@@ -376,8 +386,7 @@ bool CCueDocument::Parse(CueReader& reader, const std::string& strFile)
   else
     CLog::Log(LOGERROR, "No INDEX 01 tags in CUE file!");
 
-  if ( totalTracks == numberFiles )
-    m_bOneFilePerTrack = true;
+  m_bOneFilePerTrack = totalTracks >= 0 && totalTracks == numberFiles;
 
   return (totalTracks >= 0);
 }
@@ -478,59 +487,51 @@ bool CCueDocument::ResolvePath(std::string &strPath, const std::string &strBase)
 
 bool CCueDocument::LoadTracks(CFileItemList& scannedItems, const CFileItem& item)
 {
-  const auto& tag = *item.GetMusicInfoTag();
-
   std::vector<CSong> tracks;
-  this->GetSongs(tracks);
+  AppendSongs(tracks, &item.GetPath());
+  if (tracks.empty())
+    return false;
 
-  bool oneFilePerTrack = this->IsOneFilePerTrack();
-
-  int tracksFound = 0;
+  const auto* tag = item.GetMusicInfoTag();
+  const bool loaded = tag && tag->Loaded();
+  // An embedded cue can resolve several FILE entries to this same recording.
+  // Its file tag must not replace the individual track titles in that case.
+  const bool preferFileTags = loaded && IsOneFilePerTrack() && tracks.size() == 1 &&
+                              !tag->GetAlbum().empty() && !tag->GetArtist().empty() &&
+                              !tag->GetTitle().empty();
   for (auto& song : tracks)
   {
-    if (song.strFileName == item.GetPath())
+    if (loaded)
     {
-      if (tag.Loaded())
-      {
-        if (song.strAlbum.empty() && !tag.GetAlbum().empty())
-          song.strAlbum = tag.GetAlbum();
-        //Pass album artist to final MusicInfoTag object via setting song album artist vector.
-        if (song.GetAlbumArtist().empty() && !tag.GetAlbumArtist().empty())
-          song.SetAlbumArtist(tag.GetAlbumArtist());
-        if (song.genre.empty() && !tag.GetGenre().empty())
-          song.genre = tag.GetGenre();
-        //Pass artist to final MusicInfoTag object via setting song artist description string only.
-        //Artist credits not used during loading from cue sheet.
-        if (song.strArtistDesc.empty() && !tag.GetArtistString().empty())
-          song.strArtistDesc = tag.GetArtistString();
-        if (tag.GetDiscNumber())
-          song.iTrack |= (tag.GetDiscNumber() << 16); // see CMusicInfoTag::GetDiscNumber()
-        if (!tag.GetCueSheet().empty())
-          song.strCueSheet = tag.GetCueSheet();
+      if (song.strAlbum.empty() && !tag->GetAlbum().empty())
+        song.strAlbum = tag->GetAlbum();
+      if (song.GetAlbumArtist().empty() && !tag->GetAlbumArtist().empty())
+        song.SetAlbumArtist(tag->GetAlbumArtist());
+      if (song.genre.empty() && !tag->GetGenre().empty())
+        song.genre = tag->GetGenre();
+      // Cue sheets carry an artist description without individual artist credits.
+      if (song.strArtistDesc.empty() && !tag->GetArtistString().empty())
+        song.strArtistDesc = tag->GetArtistString();
+      if (tag->GetDiscNumber())
+        song.iTrack |= (tag->GetDiscNumber() << 16); // see CMusicInfoTag::GetDiscNumber()
+      if (!tag->GetCueSheet().empty())
+        song.strCueSheet = tag->GetCueSheet();
 
-        if (tag.GetYear())
-          song.strReleaseDate = tag.GetReleaseDate();
-        if (song.embeddedArt.Empty() && !tag.GetCoverArtInfo().Empty())
-          song.embeddedArt = tag.GetCoverArtInfo();
-      }
-
-      if (!song.iDuration && tag.GetDuration() > 0)
-      { // must be the last song
-        song.iDuration = CUtil::ConvertMilliSecsToSecsIntRounded(
-            CUtil::ConvertSecsToMilliSecs(tag.GetDuration()) - song.iStartOffset);
-      }
-      if (tag.Loaded() && oneFilePerTrack &&
-          !(tag.GetAlbum().empty() || tag.GetArtist().empty() || tag.GetTitle().empty()))
-      {
-        // If there are multiple files in a cue file, the tags from the files should be preferred if they exist.
-        scannedItems.Add(std::make_shared<CFileItem>(song, tag));
-      }
-      else
-      {
-        scannedItems.Add(std::make_shared<CFileItem>(song));
-      }
-      ++tracksFound;
+      if (tag->GetYear())
+        song.strReleaseDate = tag->GetReleaseDate();
+      if (song.embeddedArt.Empty() && !tag->GetCoverArtInfo().Empty())
+        song.embeddedArt = tag->GetCoverArtInfo();
     }
+
+    if (!song.iDuration && tag && tag->GetDuration() > 0)
+    {
+      song.iDuration = CUtil::ConvertMilliSecsToSecsIntRounded(
+          CUtil::ConvertSecsToMilliSecs(tag->GetDuration()) - song.iStartOffset);
+    }
+    if (preferFileTags)
+      scannedItems.Add(std::make_shared<CFileItem>(song, *tag));
+    else
+      scannedItems.Add(std::make_shared<CFileItem>(song));
   }
-  return tracksFound != 0;
+  return true;
 }
