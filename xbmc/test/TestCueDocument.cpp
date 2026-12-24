@@ -430,3 +430,54 @@ TEST(TestCueDocument, RejectAmbiguousClocksWithoutDroppingTracks)
     EXPECT_EQ(CCueDocument::GetTrackIndices(*tracks[1]).start, -1);
   }
 }
+
+TEST(TestCueDocument, KeepTheGainOfEachTrack)
+{
+  CCueDocument doc;
+  ASSERT_TRUE(doc.ParseTag(R"(REM REPLAYGAIN_ALBUM_GAIN -6.00 dB
+REM REPLAYGAIN_ALBUM_PEAK 0.950000
+FILE "disc.flac" WAVE
+  TRACK 01 AUDIO
+    REM REPLAYGAIN_TRACK_GAIN -3.50 dB
+    REM REPLAYGAIN_TRACK_PEAK 0.750000
+    INDEX 01 00:00:00
+  TRACK 02 AUDIO
+    REM REPLAYGAIN_TRACK_GAIN -8.25 dB
+    REM REPLAYGAIN_TRACK_PEAK 0.950000
+    INDEX 01 01:00:00
+  TRACK 03 AUDIO
+    INDEX 01 02:00:00)"));
+  CFileItemList tracks;
+  ASSERT_TRUE(doc.LoadTracks(tracks, CFileItem("disc.flac", false)));
+  ASSERT_EQ(tracks.Size(), 3U);
+
+  // The file has a gain of its own, as a single track an hour long.
+  ReplayGain file;
+  file.SetGain(ReplayGain::TRACK, -9.0f);
+  file.SetPeak(ReplayGain::TRACK, 1.0f);
+  const auto gain = [&](int track, bool part = true)
+  {
+    const auto& song = tracks[track]->GetMusicInfoTag()->GetReplayGain();
+    return ReplayGain::OfSong(file, song, part);
+  };
+  EXPECT_FLOAT_EQ(gain(0).Get(ReplayGain::TRACK).Gain(), -3.5f);
+  EXPECT_FLOAT_EQ(gain(0).Get(ReplayGain::TRACK).Peak(), 0.75f);
+  EXPECT_FLOAT_EQ(gain(1).Get(ReplayGain::TRACK).Gain(), -8.25f);
+  EXPECT_FLOAT_EQ(gain(2).Get(ReplayGain::TRACK).Gain(), -9.0f);
+  EXPECT_FLOAT_EQ(gain(0, false).Get(ReplayGain::TRACK).Gain(), -9.0f);
+  for (const int track : {0, 1, 2})
+    EXPECT_FLOAT_EQ(gain(track).Get(ReplayGain::ALBUM).Gain(), -6.0f);
+  EXPECT_FLOAT_EQ(gain(0).GetOrOther(ReplayGain::TRACK).Gain(), -3.5f);
+  EXPECT_FLOAT_EQ(gain(0).GetOrOther(ReplayGain::ALBUM).Gain(), -6.0f);
+  EXPECT_FLOAT_EQ(file.GetOrOther(ReplayGain::ALBUM).Gain(), -9.0f);
+
+  // A sheet without the gain of the album: that of the file, not one of each song.
+  ReplayGain song;
+  song.SetGain(ReplayGain::TRACK, -3.5f);
+  song.SetPeak(ReplayGain::TRACK, 0.75f);
+  EXPECT_FLOAT_EQ(ReplayGain::OfSong(file, song, true).GetOrOther(ReplayGain::ALBUM).Gain(), -9.0f);
+
+  file.SetGain(ReplayGain::ALBUM, -7.0f);
+  file.SetPeak(ReplayGain::ALBUM, 1.0f);
+  EXPECT_FLOAT_EQ(gain(0).Get(ReplayGain::ALBUM).Gain(), -7.0f);
+}

@@ -39,6 +39,8 @@ public:
     float m_peak = REPLAY_GAIN_NO_PEAK;   // 1.0 == full digital scale
   };
   const Info& Get(Type aType) const;
+  //! the gain of the album or of the track, or the other one where there is only that
+  const Info& GetOrOther(Type type) const;
   void Set(Type aType, const Info& aInfo);
   void ParseGain(Type aType, const std::string& aStrGain);
   void SetGain(Type aType, float aGain);
@@ -46,6 +48,11 @@ public:
   void SetPeak(Type aType, float aPeak);
   std::string Get() const;
   void Set(const std::string& strReplayGain);
+  /*!
+   * \brief The gain of a song: what the tags of its file say, or else its own entry (a cue sheet)
+   * \param part the song is one of several in the file, whose track gain is then of them all
+   */
+  static ReplayGain OfSong(const ReplayGain& file, const ReplayGain& song, bool part);
 private:
   Info m_data[TRACK];
 };

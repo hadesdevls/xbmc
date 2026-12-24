@@ -31,6 +31,38 @@
 
 using namespace KODI;
 
+namespace
+{
+// The tags of the file and, for a cue sheet, those of the song
+ReplayGain SongReplayGain(const ICodec& codec, const CFileItem& file)
+{
+  const ReplayGain& own = codec.m_tag.GetReplayGain();
+  if (!file.HasMusicInfoTag())
+    return own;
+
+  const bool part = file.GetEndOffset() > 0 || file.GetProperty("item_start").asInteger(0) > 0;
+  return ReplayGain::OfSong(own, file.GetMusicInfoTag()->GetReplayGain(), part);
+}
+
+// What the settings ask for, in dB, and the peak that goes with it
+float ReplayGainDecibels(const ReplayGain& info, float& peak)
+{
+  peak = 1.0f;
+  const auto volume = CServiceBroker::GetAppComponents().GetComponent<CApplicationVolumeHandling>();
+  const auto& settings = volume->GetReplayGainSettings();
+  if (settings.m_type != ReplayGain::ALBUM && settings.m_type != ReplayGain::TRACK)
+    return settings.m_type == ReplayGain::NONE ? 0.0f : settings.m_noGainPreAmp;
+
+  const auto& chosen = info.GetOrOther(settings.m_type);
+  if (!chosen.HasGain())
+    return settings.m_noGainPreAmp;
+
+  if (chosen.HasPeak())
+    peak = chosen.Peak();
+  return settings.m_preAmp + chosen.Gain();
+}
+} // namespace
+
 CAudioDecoder::CAudioDecoder()
 {
   m_codec = NULL;
@@ -119,25 +151,8 @@ bool CAudioDecoder::Create(const CFileItem& file,
     // set total time from the given tag
     if (file.GetMusicInfoTag()->GetDuration())
       m_codec->SetTotalTime(file.GetMusicInfoTag()->GetDuration());
-
-    // update ReplayGain from the given tag if it's better then original (cuesheet)
-    ReplayGain rgInfo = m_codec->m_tag.GetReplayGain();
-    bool anySet = false;
-    if (!rgInfo.Get(ReplayGain::ALBUM).Valid()
-      && file.GetMusicInfoTag()->GetReplayGain().Get(ReplayGain::ALBUM).Valid())
-    {
-      rgInfo.Set(ReplayGain::ALBUM, file.GetMusicInfoTag()->GetReplayGain().Get(ReplayGain::ALBUM));
-      anySet = true;
-    }
-    if (!rgInfo.Get(ReplayGain::TRACK).Valid()
-      && file.GetMusicInfoTag()->GetReplayGain().Get(ReplayGain::TRACK).Valid())
-    {
-      rgInfo.Set(ReplayGain::TRACK, file.GetMusicInfoTag()->GetReplayGain().Get(ReplayGain::TRACK));
-      anySet = true;
-    }
-    if (anySet)
-      m_codec->m_tag.SetReplayGain(rgInfo);
   }
+  m_replayGain = SongReplayGain(*m_codec, file);
 
   // Selecting a stream probes it, which consumes packets, so seek back
   if (seekOffset || streamIndex > 0)
@@ -236,6 +251,10 @@ void CAudioDecoder::PrepareCue(const CFileItem& file, int64_t position)
 void CAudioDecoder::ContinueCue(const CFileItem& file, int64_t& remaining)
 {
   m_cue.Continue(CCueDocument::GetTrackIndices(file), file.GetEndOffset(), remaining);
+
+  std::unique_lock lock(m_critSection);
+  if (m_codec)
+    m_replayGain = SongReplayGain(*m_codec, file);
 }
 
 int64_t CAudioDecoder::Seek(int64_t time)
@@ -461,57 +480,28 @@ bool CAudioDecoder::CanSeek()
 
 float CAudioDecoder::GetReplayGain(float &peakVal)
 {
-  auto& components = CServiceBroker::GetAppComponents();
-  const auto appVolume = components.GetComponent<CApplicationVolumeHandling>();
-
-  const auto& replayGainSettings = appVolume->GetReplayGainSettings();
-  if (replayGainSettings.m_type == ReplayGain::NONE)
-    return 1.0f;
-
-  // Compute amount of gain
-  float replaydB = replayGainSettings.m_noGainPreAmp;
-  float peak = 1.0f;
-  const ReplayGain& rgInfo = m_codec->m_tag.GetReplayGain();
-  if (replayGainSettings.m_type == ReplayGain::ALBUM)
-  {
-    if (rgInfo.Get(ReplayGain::ALBUM).HasGain())
-    {
-      replaydB = replayGainSettings.m_preAmp + rgInfo.Get(ReplayGain::ALBUM).Gain();
-      if (rgInfo.Get(ReplayGain::ALBUM).HasPeak())
-        peak = rgInfo.Get(ReplayGain::ALBUM).Peak();
-    }
-    else if (rgInfo.Get(ReplayGain::TRACK).HasGain())
-    {
-      replaydB = replayGainSettings.m_preAmp + rgInfo.Get(ReplayGain::TRACK).Gain();
-      if (rgInfo.Get(ReplayGain::TRACK).HasPeak())
-        peak = rgInfo.Get(ReplayGain::TRACK).Peak();
-    }
-  }
-  else if (replayGainSettings.m_type == ReplayGain::TRACK)
-  {
-    if (rgInfo.Get(ReplayGain::TRACK).HasGain())
-    {
-      replaydB = replayGainSettings.m_preAmp + rgInfo.Get(ReplayGain::TRACK).Gain();
-      if (rgInfo.Get(ReplayGain::TRACK).HasPeak())
-        peak = rgInfo.Get(ReplayGain::TRACK).Peak();
-    }
-    else if (rgInfo.Get(ReplayGain::ALBUM).HasGain())
-    {
-      replaydB = replayGainSettings.m_preAmp + rgInfo.Get(ReplayGain::ALBUM).Gain();
-      if (rgInfo.Get(ReplayGain::ALBUM).HasPeak())
-        peak = rgInfo.Get(ReplayGain::ALBUM).Peak();
-    }
-  }
+  const float replaydB = ReplayGainDecibels(m_replayGain, peakVal);
   // convert to a gain type
-  float replaygain = std::pow(10.0f, replaydB * 0.05f);
+  const float replaygain = std::pow(10.0f, replaydB * 0.05f);
 
   CLog::Log(LOGDEBUG,
             "AudioDecoder::GetReplayGain - Final Replaygain applied: {:f} ({:.2f} dB), "
             "Peak {:f}",
-            replaygain, replaydB, peak);
+            replaygain, replaydB, peakVal);
 
-  peakVal = peak;
   return replaygain;
+}
+
+bool CAudioDecoder::HasSameReplayGain(const CFileItem& file) const
+{
+  std::unique_lock lock(m_critSection);
+  if (!m_codec)
+    return false;
+
+  float peak;
+  float nextPeak;
+  const float gain = ReplayGainDecibels(m_replayGain, peak);
+  return gain == ReplayGainDecibels(SongReplayGain(*m_codec, file), nextPeak) && peak == nextPeak;
 }
 
 int CAudioDecoder::GetStreamCount() const

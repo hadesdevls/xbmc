@@ -382,6 +382,7 @@ bool PAPlayer::QueueNextFileEx(const CFileItem& file, bool fadeIn, bool reopenCu
 
   // The player can hand off or retire this decoder while a playlist job
   // runs. Decide whether to share it under the same lock as ProcessStreams.
+  bool follows = false; // it goes on in the same file, without a fade
   {
     std::unique_lock lock(m_streamsLock);
     if (reopenCue && (m_abortReads || m_bStop || !m_streams.empty()))
@@ -391,10 +392,13 @@ bool PAPlayer::QueueNextFileEx(const CFileItem& file, bool fadeIn, bool reopenCu
       // Consecutive songs can share a decoder only for the same source. The file name
       // alone omits the server, while a library path can differ for songs in one file.
       const auto& nextPath = file.GetDynPath();
-      if (!(cuePercent && percent > 0) && m_currentStream->m_prepareTriggered &&
-          !m_currentStream->m_playNextTriggered && file.GetStartOffset() &&
-          file.GetStartOffset() == m_currentStream->m_fileItem->GetEndOffset() &&
-          !nextPath.empty() && nextPath == m_currentStream->m_fileItem->GetDynPath())
+      follows = !(cuePercent && percent > 0) && m_currentStream->m_prepareTriggered &&
+                !m_currentStream->m_playNextTriggered && file.GetStartOffset() &&
+                file.GetStartOffset() == m_currentStream->m_fileItem->GetEndOffset() &&
+                !nextPath.empty() && nextPath == m_currentStream->m_fileItem->GetDynPath();
+      // A stream has one ReplayGain. A song with another one needs a stream of its own.
+      if (follows && (m_currentStream->m_audioFormat.m_dataFormat == AE_FMT_RAW ||
+                      m_currentStream->m_decoder.HasSameReplayGain(file)))
       {
         m_currentStream->m_nextFileItem = std::make_unique<CFileItem>(file);
         m_upcomingCrossfadeMS = 0;
@@ -485,6 +489,8 @@ bool PAPlayer::QueueNextFileEx(const CFileItem& file, bool fadeIn, bool reopenCu
 
   // set m_upcomingCrossfadeMS depending on type of file and user settings
   UpdateCrossfadeTime(*si->m_fileItem);
+  if (follows)
+    m_upcomingCrossfadeMS = 0;
 
   /* init the streaminfo struct */
   si->m_audioStream = si->m_decoder.GetStreamIndex();

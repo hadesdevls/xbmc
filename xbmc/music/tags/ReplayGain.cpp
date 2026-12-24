@@ -35,6 +35,11 @@ const ReplayGain::Info& ReplayGain::Get(Type aType) const
   return invalid;
 }
 
+const ReplayGain::Info& ReplayGain::GetOrOther(Type type) const
+{
+  return Get(type).HasGain() ? Get(type) : Get(type == ALBUM ? TRACK : ALBUM);
+}
+
 void ReplayGain::Set(Type aType, const Info& aInfo)
 {
   if (TypeIsValid(aType))
@@ -92,6 +97,18 @@ void ReplayGain::Set(const std::string& strReplayGain)
     ParseGain(TRACK, values[2]);
     ParsePeak(TRACK, values[3]);
   }
+}
+
+ReplayGain ReplayGain::OfSong(const ReplayGain& file, const ReplayGain& song, bool part)
+{
+  ReplayGain gain = file;
+  if (song.Get(ALBUM).Valid() && !file.Get(ALBUM).Valid())
+    gain.Set(ALBUM, song.Get(ALBUM));
+  else if (part && !file.Get(ALBUM).HasGain())
+    gain.Set(ALBUM, file.Get(TRACK));
+  if (song.Get(TRACK).Valid() && (part || !file.Get(TRACK).Valid()))
+    gain.Set(TRACK, song.Get(TRACK));
+  return gain;
 }
 
 ///////////////////////////////////////////////////////////////

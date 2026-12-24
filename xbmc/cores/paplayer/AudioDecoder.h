@@ -8,6 +8,7 @@
 
 #pragma once
 
+#include "music/tags/ReplayGain.h"
 #include "threads/CriticalSection.h"
 #include "utils/AudioCueCut.h"
 #include "utils/RingBuffer.h"
@@ -82,6 +83,8 @@ public:
   uint8_t* GetRawData(int &size);
   ICodec *GetCodec() const { return m_codec; }
   float GetReplayGain(float &peakVal);
+  //! whether this song of the same file (a cue sheet) plays with the gain of the current one
+  bool HasSameReplayGain(const CFileItem& file) const;
 
   int GetStreamCount() const;
   int GetStreamIndex() const;
@@ -122,6 +125,9 @@ private:
 
   // the codec we're using
   ICodec* m_codec;
+
+  // the gain of the current song, which the tags of its file or its own entry give
+  ReplayGain m_replayGain;
 
   // current stream
   int m_streamIndex = 0;
