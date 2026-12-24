@@ -1956,6 +1956,20 @@ void CDVDDemuxFFmpeg::ConvertBlurayTimestamps(DemuxPacket* packet, const AVStrea
 }
 #endif
 
+void CDVDDemuxFFmpeg::LogReadTimeout() const
+{
+  // the position libavformat has read up to, as it is kept (avio_tell() could call the seek of the
+  // input), and the length of the input: a position far from the end is not an end of the file
+  const int64_t position =
+      m_pFormatContext && m_pFormatContext->pb ? m_pFormatContext->pb->pos : -1;
+  CLog::Log(LOGERROR,
+            "CDVDDemuxFFmpeg: no packet could be read from {} within 20 s, with the read at byte "
+            "{} of {}: the source stopped delivering data, this is not the end of the file; the "
+            "player will take it for the end of the stream",
+            CURL::GetRedacted(m_pInput ? m_pInput->GetFileName() : std::string()), position,
+            m_pInput ? m_pInput->GetLength() : -1);
+}
+
 DemuxPacket* CDVDDemuxFFmpeg::ReadInternal(bool keep)
 {
   DemuxPacket* pPacket = NULL;
@@ -1982,6 +1996,10 @@ DemuxPacket* CDVDDemuxFFmpeg::ReadInternal(bool keep)
         // timeout reads after 100ms
         m_timeout.Set(20s);
         m_pkt.result = ReadFrame(&m_pkt.pkt);
+        // Hades: the 20 s ended the read, nobody asked for it (Abort(), SetCancelCheck())
+        if (m_pkt.result == AVERROR_EXIT && !m_abortRequested && m_timeout.IsTimePast() &&
+            !(m_cancelCheck && m_cancelCheck()))
+          LogReadTimeout();
         m_timeout.SetInfinite();
 #ifdef HAVE_DVBRIDGE
         m_dvLayerChecked = false;
