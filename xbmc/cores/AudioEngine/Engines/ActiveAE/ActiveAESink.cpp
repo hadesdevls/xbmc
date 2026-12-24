@@ -368,6 +368,7 @@ void CActiveAESink::StateMachine(int signal, Protocol *port, Message *msg)
             SinkReply reply;
             reply.format = m_sinkFormat;
             reply.device = &m_device;
+            reply.played = &m_played;
             //! @todo
             //! use max raw packet size, for now use max size of an IEC packed packet
             //! maxIECPpacket > maxRawPacket
@@ -1699,6 +1700,7 @@ void CActiveAESink::OpenSink(bool drain)
   {
     const AESinkDevice opened = CAESinkFactory::ParseDevice(device);
     m_device = DeviceExist(opened.driver, opened.name) ? device : asked;
+    m_played = m_sink->GetPlayedOutput();
   }
 
   m_sink->SetVolume(m_volume);

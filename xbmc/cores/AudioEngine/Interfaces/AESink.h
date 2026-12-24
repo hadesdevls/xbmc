@@ -15,6 +15,13 @@
 #include <stdint.h>
 #include <string>
 
+//! Hades: an output by the name that its driver gives it and by the one that people see
+struct AEPlayedOutput
+{
+  std::string name;
+  std::string title;
+};
+
 class IAESink
 {
 public:
@@ -92,6 +99,14 @@ public:
    * @return the frames taken back, the newest ones (0: none)
    */
   virtual unsigned int TakeBack(unsigned int frames) { return 0; }
+
+  /*!
+   * @brief Hades: the output that plays, where the name of the device does not say it: PulseAudio's
+   * "Default" is some headphones today and a speaker tomorrow. Called by the sink thread after
+   * Initialize().
+   * @return empty where the name of the device says it
+   */
+  virtual AEPlayedOutput GetPlayedOutput() const { return {}; }
 
   /*
     Indicates if sink can handle volume control.

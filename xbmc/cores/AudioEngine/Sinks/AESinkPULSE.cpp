@@ -369,6 +369,8 @@ struct SinkInfoStruct
   bool device_found{false};
   int samplerate{0};
   pa_channel_map map{};
+  std::string name; // Hades
+  std::string title; // Hades
 
   SinkInfoStruct() { pa_channel_map_init(&map); }
 };
@@ -394,6 +396,8 @@ static void SinkInfoCallback(pa_context*, const pa_sink_info* i, int, void* user
   sink->samplerate = i->sample_spec.rate;
   sink->device_found = true;
   sink->map = i->channel_map;
+  sink->name = i->name;
+  sink->title = i->description ? i->description : i->name;
 }
 
 static AEChannel PAChannelToAEChannel(pa_channel_position_t channel)
@@ -805,6 +809,7 @@ bool CAESinkPULSE::Initialize(AEAudioFormat &format, std::string &device)
   m_Stream = NULL;
   m_Context = NULL;
   m_periodSize = 0;
+  m_played = {};
 
   if (!SetupContext(NULL, "KodiSink", &m_Context, &m_MainLoop))
   {
@@ -1001,6 +1006,22 @@ bool CAESinkPULSE::Initialize(AEAudioFormat &format, std::string &device)
 
     format.m_frames = packetSize / frameSize;
     m_maxLatency = static_cast<double>(m_BufferSize) / m_BytesPerSecond;
+  }
+
+  // Hades: who plays, where only "the default one" was asked for. PulseAudio puts the stream on the
+  // sink that it chose, which its rules can make another one than the default.
+  if (isDefaultDevice)
+  {
+    const char* const playing = pa_stream_get_device_name(m_Stream);
+    if (playing && sinkStruct.name != playing)
+    {
+      const std::string name = playing;
+      sinkStruct.name.clear();
+      WaitForOperation(
+          pa_context_get_sink_info_by_name(m_Context, name.c_str(), SinkInfoCallback, &sinkStruct),
+          m_MainLoop, "Get Sink Info");
+    }
+    m_played = {sinkStruct.name, sinkStruct.title};
   }
 
   {

@@ -725,6 +725,7 @@ protected:
   std::string m_currDevice;
   std::string m_openedDevice;
   std::string m_openedDriver;
+  std::map<std::string, AEPlayedOutput> m_played; //!< Hades: IAESink::GetPlayedOutput(), by device
   bool m_currentDeviceFollowsDefault{false};
   std::unique_ptr<CActiveAESettings> m_settingsHandler;
 

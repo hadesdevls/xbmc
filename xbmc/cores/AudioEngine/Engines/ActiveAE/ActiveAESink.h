@@ -48,6 +48,7 @@ struct SinkReply
 {
   AEAudioFormat format;
   const std::string* device;
+  const AEPlayedOutput* played; //!< Hades: what plays, where the device does not say it
   float cacheTotal;
   float latency;
   bool hasVolume;
@@ -373,6 +374,7 @@ protected:
 
   std::string m_deviceFriendlyName;
   std::string m_device;
+  AEPlayedOutput m_played; //!< Hades: IAESink::GetPlayedOutput() of the sink that is open
   //! Hades: the outputs of every driver as the last enumeration found them (EnumerateSinkList()),
   //! published whole and never changed after it: a reader takes the list of the moment
   //! (SinkInfo()) and reads it with no lock held, while an enumeration makes the next one apart.

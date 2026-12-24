@@ -44,6 +44,7 @@ public:
   double GetCacheTotal() override;
   unsigned int AddPackets(uint8_t **data, unsigned int frames, unsigned int offset) override;
   void Drain() override;
+  AEPlayedOutput GetPlayedOutput() const override { return m_played; } // Hades
 
   bool HasVolume() override { return true; }
   void SetVolume(float volume) override;
@@ -72,6 +73,7 @@ private:
   pa_cvolume m_Volume;
   bool m_volume_needs_update;
   uint32_t m_periodSize;
+  AEPlayedOutput m_played; // Hades
 
   // Protected by the PulseAudio mainloop lock while the loop is running.
   size_t m_requestedBytes{0};

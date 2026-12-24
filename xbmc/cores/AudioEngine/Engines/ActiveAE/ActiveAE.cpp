@@ -3836,6 +3836,8 @@ bool CActiveAE::InitSink()
         const AESinkDevice openedDevice = CAESinkFactory::ParseDevice(*data->device);
         m_openedDriver = openedDevice.driver;
         m_openedDevice = openedDevice.name;
+        if (data->played)
+          m_played[m_openedDriver + ':' + m_openedDevice] = *data->played; // (Hades)
         // Hades: ... which the windowing system keeps on for the sound
         PublishSoundOutputs();
       }
