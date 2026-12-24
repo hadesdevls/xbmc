@@ -79,6 +79,18 @@ msgctxt "#13483"
 msgid "8 bit"
 msgstr "8 biți"
 
+msgctxt "#13484"
+msgid "Choose playlist ..."
+msgstr "Alege lista de redare..."
+
+msgctxt "#13485"
+msgid "and Save"
+msgstr "și salvează"
+
+msgctxt "#13486"
+msgid "and Play"
+msgstr "și redă"
+
 msgctxt "#13558"
 msgid "Maximum smooth fast-forward speed"
 msgstr "Viteza maximă de derulare rapidă înainte netezită"
@@ -1139,6 +1151,34 @@ msgctxt "#40051"
 msgid "This playlist is still in use by another movie version and could not be reassigned."
 msgstr "Această listă de redare este încă folosită de altă versiune a filmului și nu a putut fi reatribuită."
 
+msgctxt "#40052"
+msgid "Assign a playlist to this extra?"
+msgstr "Atribuiți o listă de redare acestui material?"
+
+msgctxt "#40053"
+msgid "Add an extra from this disc?"
+msgstr "Adăugați un material suplimentar de pe disc?"
+
+msgctxt "#40054"
+msgid "Choose a playlist from this disc?"
+msgstr "Alegeți o listă de redare de pe acest disc?"
+
+msgctxt "#40055"
+msgid "This playlist already belongs to this movie."
+msgstr "Această listă de redare aparține deja acestui film."
+
+msgctxt "#40056"
+msgid "The selected playlist is already assigned to another extra. Reassign it?"
+msgstr "Lista de redare selectată este deja atribuită altui material suplimentar. O reatribuiți?"
+
+msgctxt "#40057"
+msgid "Manage extras"
+msgstr "Gestionează extra"
+
+msgctxt "#40058"
+msgid "Add another extra from this disc?"
+msgstr "Adăugați încă un material suplimentar de pe acest disc?"
+
 msgctxt "#40203"
 msgid "Select the scanner action for different versions of a video.[CR][Off] Add versions of a video to the library as separate entries.[CR][Ask] Prompt if different versions should be added separately or grouped with the original.[CR][Auto] Automatically create and group the additional versions with the original."
 msgstr "Selectați acțiunea extractorului pentru diferitele versiuni ale unui video.[CR][Oprit] Adaugă versiunile unui video în mediatecă ca intrări separate.[CR][Întreabă] Întreabă dacă versiunile diferite trebuie adăugate separat sau grupate cu originalul.[CR][Automat] Creează automat versiunile suplimentare și le grupează cu originalul."
@@ -1202,6 +1242,78 @@ msgstr "Netezește versiunile filmelor"
 msgctxt "#40230"
 msgid "Turn on to show individual versions in the movies view, turn off to group them"
 msgstr "Activați pentru a afișa versiunile individuale în vizualizarea filmelor, dezactivați pentru a le grupa"
+
+msgctxt "#40500"
+msgid "Deleted scenes"
+msgstr "Scene șterse"
+
+msgctxt "#40501"
+msgid "Music videos"
+msgstr "Videoclipuri muzicale"
+
+msgctxt "#40502"
+msgid "Sing-alongs"
+msgstr "Cântați și voi"
+
+msgctxt "#40503"
+msgid "Trailers"
+msgstr "Trailere"
+
+msgctxt "#40504"
+msgid "Commercials"
+msgstr "Reclame"
+
+msgctxt "#40505"
+msgid "Promos"
+msgstr "Promouri"
+
+msgctxt "#40506"
+msgid "Behind the scenes"
+msgstr "Din culise"
+
+msgctxt "#40507"
+msgid "Cast"
+msgstr "Distribuție"
+
+msgctxt "#40508"
+msgid "Play all"
+msgstr "Redă tot"
+
+msgctxt "#40700"
+msgid "Deleted scene: {0:s}"
+msgstr "Scenă ștearsă: {0:s}"
+
+msgctxt "#40701"
+msgid "Music video: {0:s}"
+msgstr "Videoclip muzical: {0:s}"
+
+msgctxt "#40702"
+msgid "Sing-along: {0:s}"
+msgstr "Cântați și voi: {0:s}"
+
+msgctxt "#40703"
+msgid "Trailer: {0:s}"
+msgstr "Trailer: {0:s}"
+
+msgctxt "#40704"
+msgid "Commercial: {0:s}"
+msgstr "Reclamă: {0:s}"
+
+msgctxt "#40705"
+msgid "Promo: {0:s}"
+msgstr "Promo: {0:s}"
+
+msgctxt "#40706"
+msgid "Behind the scenes: {0:s}"
+msgstr "Din culise: {0:s}"
+
+msgctxt "#40707"
+msgid "Cast: {0:s}"
+msgstr "Distribuție: {0:s}"
+
+msgctxt "#40708"
+msgid "{0:s} (play all)"
+msgstr "{0:s} (redă tot)"
 
 msgctxt "#40803"
 msgid "Monitor change may require restart."
@@ -1422,6 +1534,106 @@ msgstr "Ambele dau aceeași imagine cu acest videoclip."
 msgctxt "#65938"
 msgid "The video is as it was before."
 msgstr "Videoclipul este ca înainte."
+
+msgctxt "#66000"
+msgid "Show on Home"
+msgstr "Afișează pe Acasă"
+
+msgctxt "#66001"
+msgid "Remove from Home"
+msgstr "Elimină de pe Acasă"
+
+msgctxt "#66002"
+msgid "Use in Hades search"
+msgstr "Folosește în căutarea Hades"
+
+msgctxt "#66003"
+msgid "Stop using in Hades search"
+msgstr "Nu mai folosi în căutarea Hades"
+
+msgctxt "#66004"
+msgid "Use this folder"
+msgstr "Folosește acest dosar"
+
+msgctxt "#66005"
+msgid "Show a folder of an add-on on Home"
+msgstr "Afișează pe Acasă un dosar al unui supliment"
+
+msgctxt "#66006"
+msgid "Use an add-on in Hades search"
+msgstr "Folosește un supliment în căutarea Hades"
+
+msgctxt "#66007"
+msgid "Row of titles"
+msgstr "Rând de titluri"
+
+msgctxt "#66008"
+msgid "Shortcut"
+msgstr "Scurtătură"
+
+msgctxt "#66009"
+msgid "The add-on is taking longer than usual"
+msgstr "Suplimentul durează mai mult decât de obicei"
+
+msgctxt "#66010"
+msgid "The add-on did not answer"
+msgstr "Suplimentul nu a răspuns"
+
+msgctxt "#66011"
+msgid "There is nothing here now"
+msgstr "Acum nu este nimic aici"
+
+msgctxt "#66012"
+msgid "Removed"
+msgstr "Eliminat"
+
+msgctxt "#66013"
+msgid "Search in the add-on"
+msgstr "Caută în supliment"
+
+msgctxt "#66014"
+msgid "See all"
+msgstr "Vezi tot"
+
+msgctxt "#66015"
+msgid "Try again"
+msgstr "Încearcă din nou"
+
+msgctxt "#66016"
+msgid "The first search opens in the add-on. The next ones show their results here."
+msgstr "Prima căutare se deschide în supliment. Următoarele își afișează rezultatele aici."
+
+msgctxt "#66017"
+msgid "This folder has no search box. It only opens."
+msgstr "Acest dosar nu are casetă de căutare. Doar se deschide."
+
+msgctxt "#66018"
+msgid "This folder asks what to search. Add it to Hades search instead."
+msgstr "Acest dosar întreabă ce să caute. Adăugați-l în schimb la căutarea Hades."
+
+msgctxt "#66019"
+msgid "Choose the entry that asks what to search"
+msgstr "Alegeți intrarea care întreabă ce să caute"
+
+msgctxt "#66020"
+msgid "It could not be saved"
+msgstr "Nu a putut fi salvat"
+
+msgctxt "#66021"
+msgid "Added to Home"
+msgstr "Adăugat pe Acasă"
+
+msgctxt "#66022"
+msgid "Added to Hades search"
+msgstr "Adăugat la căutarea Hades"
+
+msgctxt "#66050"
+msgid "Play the clip of moving photos"
+msgstr "Redă clipul fotografiilor în mișcare"
+
+msgctxt "#66051"
+msgid "Many phones save a clip of a few seconds with a photo (Live Photo, Motion Photo). When you look at your photos one by one, the clip plays once, with its sound. A slideshow shows the photo only. When disabled, the clip never plays, and the video of a Live Photo is listed beside its photo."
+msgstr "Multe telefoane salvează împreună cu fotografia un clip de câteva secunde (Live Photo, Motion Photo). Când vă uitați la fotografii una câte una, clipul este redat o dată, cu sunet. O prezentare de diapozitive afișează doar fotografia. Când este dezactivat, clipul nu este redat niciodată, iar videoclipul unei Live Photo apare în listă lângă fotografia sa."
 
 msgctxt "#66100"
 msgid "This device"
@@ -1703,6 +1915,3006 @@ msgctxt "#66262"
 msgid "Which system? Hades stays in {0} s"
 msgstr "Ce sistem? Hades rămâne în {0} s"
 
+msgctxt "#66300"
+msgid "Hades in your browser"
+msgstr "Hades în browser"
+
+msgctxt "#66301"
+msgid "Controls this TV from a phone, a tablet or a computer with its browser, without installing anything. Nobody gets in until you let them in here. While it is on, this system answers on port 8420 of your home network; while it is off, nothing does. With the firewall set to Public, no phone can reach it."
+msgstr "Controlează acest TV de pe un telefon, o tabletă sau un calculator, cu browserul acestuia, fără a instala nimic. Nimeni nu intră până nu îl lăsați dvs. de aici. Cât este pornită, acest sistem răspunde pe portul 8420 al rețelei de acasă; cât este oprită, nimic nu răspunde. Cu firewallul setat pe Public, niciun telefon nu poate ajunge la el."
+
+msgctxt "#66302"
+msgid "Let a phone in"
+msgstr "Lasă un telefon să intre"
+
+msgctxt "#66303"
+msgid "Shows a code for the phone's camera, and then asks here what that phone may do. You can take the permission away at any time."
+msgstr "Afișează un cod pentru camera telefonului, apoi întreabă aici ce are voie să facă acel telefon. Puteți retrage permisiunea oricând."
+
+msgctxt "#66304"
+msgid "Phones that can control this TV"
+msgstr "Telefoane care pot controla acest TV"
+
+msgctxt "#66305"
+msgid "What each phone may do, its name and when it was last used. One that you remove can do nothing from that moment."
+msgstr "Ce are voie să facă fiecare telefon, numele lui și când a fost folosit ultima dată. Unul pe care îl eliminați nu mai poate face nimic din acel moment."
+
+msgctxt "#66306"
+msgid "Hades in your browser could not be turned on"
+msgstr "Hades în browser nu a putut fi pornit"
+
+msgctxt "#66307"
+msgid "The part of the system that answers phones did not start. Restart the system and try again; the log of Kodi says why."
+msgstr "Partea sistemului care răspunde telefoanelor nu a pornit. Reporniți sistemul și încercați din nou; jurnalul Kodi spune de ce."
+
+msgctxt "#66308"
+msgid "Point the camera of your phone at the code"
+msgstr "Îndreptați camera telefonului spre cod"
+
+msgctxt "#66309"
+msgid "Or write this address in its browser:"
+msgstr "Sau scrieți această adresă în browserul lui:"
+
+msgctxt "#66310"
+msgid "Time left:"
+msgstr "Timp rămas:"
+
+msgctxt "#66311"
+msgid "This PC has no network. Connect it to the one of your phone first."
+msgstr "Acest PC nu are rețea. Conectați-l mai întâi la rețeaua telefonului."
+
+msgctxt "#66312"
+msgid "Guest"
+msgstr "Oaspete"
+
+msgctxt "#66313"
+msgid "Remote control"
+msgstr "Telecomandă"
+
+msgctxt "#66314"
+msgid "Picture and sound"
+msgstr "Imagine și sunet"
+
+msgctxt "#66315"
+msgid "Administer"
+msgstr "Administrare"
+
+msgctxt "#66316"
+msgid "Only for today. Sees what is playing, pauses it, changes the volume and proposes a film."
+msgstr "Doar pentru azi. Vede ce se redă, pune pauză, schimbă volumul și propune un film."
+
+msgctxt "#66317"
+msgid "Uses the whole TV: moves around it, plays, searches and writes. It does not get into the settings or set up add-ons."
+msgstr "Folosește tot TV-ul: navighează, redă, caută și scrie. Nu intră în setări și nu configurează suplimente."
+
+msgctxt "#66318"
+msgid "The same as the remote control, and it also adjusts the picture and the sound."
+msgstr "La fel ca telecomanda, și în plus reglează imaginea și sunetul."
+
+msgctxt "#66319"
+msgid "All of it, and also the settings, the add-ons and the files. Only for your own phone."
+msgstr "Totul, inclusiv setările, suplimentele și fișierele. Doar pentru telefonul dvs."
+
+msgctxt "#66320"
+msgid "{0:s} wants to control this TV"
+msgstr "{0:s} vrea să controleze acest TV"
+
+msgctxt "#66321"
+msgid "A phone"
+msgstr "Un telefon"
+
+msgctxt "#66322"
+msgid "The phone has to show this same number. If it does not, say no."
+msgstr "Telefonul trebuie să arate același număr. Dacă nu îl arată, refuzați."
+
+msgctxt "#66323"
+msgid "No, do not let it in"
+msgstr "Nu, nu îl lăsa să intre"
+
+msgctxt "#66324"
+msgid "{0:s} can now control this TV"
+msgstr "{0:s} poate controla acum acest TV"
+
+msgctxt "#66325"
+msgid "To change what it may do, or to take it away: Settings > Services > Control > Phones that can control this TV"
+msgstr "Pentru a schimba ce are voie să facă sau pentru a-i retrage permisiunea: Setări > Servicii > Control > Telefoane care pot controla acest TV"
+
+msgctxt "#66326"
+msgid "No phone got in: the time ran out, or the phone went away"
+msgstr "Niciun telefon nu a intrat: timpul a expirat sau telefonul a plecat"
+
+msgctxt "#66327"
+msgid "Another code"
+msgstr "Alt cod"
+
+msgctxt "#66328"
+msgid "This phone wrote the address instead of reading the code: compare the number well."
+msgstr "Acest telefon a scris adresa în loc să citească codul: comparați bine numărul."
+
+msgctxt "#66329"
+msgid "No phone can control this TV yet"
+msgstr "Niciun telefon nu poate controla încă acest TV"
+
+msgctxt "#66330"
+msgid "What it may do"
+msgstr "Ce are voie să facă"
+
+msgctxt "#66332"
+msgid "Remove this phone"
+msgstr "Elimină acest telefon"
+
+msgctxt "#66333"
+msgid "Remove all of them"
+msgstr "Elimină-le pe toate"
+
+msgctxt "#66334"
+msgid "last used {0:s}"
+msgstr "folosit ultima dată: {0:s}"
+
+msgctxt "#66336"
+msgid "until {0:s}"
+msgstr "până la {0:s}"
+
+msgctxt "#66337"
+msgid "It can do nothing until you let it in again"
+msgstr "Nu mai poate face nimic până nu îl lăsați din nou să intre"
+
+msgctxt "#66338"
+msgid "None of them will be able to control this TV until you let them in again."
+msgstr "Niciunul nu va mai putea controla acest TV până nu îl lăsați din nou să intre."
+
+msgctxt "#66339"
+msgid "Nothing changes, and that phone cannot do anything."
+msgstr "Nimic nu se schimbă, iar acel telefon nu poate face nimic."
+
+msgctxt "#66340"
+msgid "This phone may not install or set up add-ons"
+msgstr "Acest telefon nu are voie să instaleze sau să configureze suplimente"
+
+msgctxt "#66341"
+msgid "That permission can only be given on the TV, with its remote control"
+msgstr "Această permisiune se poate da doar pe TV, cu telecomanda lui"
+
+msgctxt "#66342"
+msgid "Does the picture look right?"
+msgstr "Imaginea arată bine?"
+
+msgctxt "#66343"
+msgid "If nobody says so in 15 seconds, it goes back to how it was."
+msgstr "Dacă nimeni nu confirmă în 15 secunde, revine cum era."
+
+msgctxt "#66344"
+msgid "It looks right"
+msgstr "Arată bine"
+
+msgctxt "#66345"
+msgid "Go back"
+msgstr "Înapoi"
+
+msgctxt "#66346"
+msgid "The PC goes to sleep in a minute. To keep watching, press any key of the remote control."
+msgstr "PC-ul intră în repaus într-un minut. Ca să vizionați în continuare, apăsați orice tastă a telecomenzii."
+
+msgctxt "#66347"
+msgid "It stays on"
+msgstr "Rămâne pornit"
+
+msgctxt "#66348"
+msgid "Continue watching"
+msgstr "Continuă vizionarea"
+
+msgctxt "#66349"
+msgid "{0:s} proposes"
+msgstr "{0:s} propune"
+
+msgctxt "#66350"
+msgid "Being tried from Hades in your browser"
+msgstr "Se încearcă din Hades în browser"
+
+msgctxt "#66351"
+msgid "{1:s} asks that {0:s} may administer this TV: the settings, the add-ons and the files too. Do you allow it?"
+msgstr "{1:s} cere ca {0:s} să poată administra acest TV: inclusiv setările, suplimentele și fișierele. Permiteți?"
+
+msgctxt "#66352"
+msgid "{0:s} asks to install LibreELEC Hades {1:s}. It is downloaded, and then the PC restarts. Install it now?"
+msgstr "{0:s} cere instalarea LibreELEC Hades {1:s}. Se descarcă, apoi PC-ul repornește. Instalați acum?"
+
+msgctxt "#66353"
+msgid "{0:s} asks for a key for home automation, {1:s}. Whoever has it can do the few things chosen on that phone, and nothing else. Do you allow it?"
+msgstr "{0:s} cere o cheie pentru automatizarea casei, {1:s}. Cine o are poate face puținele lucruri alese pe acel telefon și nimic altceva. Permiteți?"
+
+msgctxt "#66354"
+msgid "{0:s} is on"
+msgstr "{0:s} este pornit"
+
+msgctxt "#66355"
+msgid "A key for home automation"
+msgstr "O cheie pentru automatizarea casei"
+
+msgctxt "#66356"
+msgid "Remove {0:s}? What uses it will not be able to do anything on this TV."
+msgstr "Eliminați {0:s}? Ce o folosește nu va mai putea face nimic pe acest TV."
+
+msgctxt "#66357"
+msgid "They can do nothing until you let them in again"
+msgstr "Nu mai pot face nimic până nu îi lăsați din nou să intre"
+
+msgctxt "#66358"
+msgid "Picture mode"
+msgstr "Mod de imagine"
+
+msgctxt "#66359"
+msgid "Light output"
+msgstr "Flux luminos"
+
+msgctxt "#66360"
+msgid "Laser power, by number"
+msgstr "Puterea laserului, numeric"
+
+msgctxt "#66361"
+msgid "Dynamic light control"
+msgstr "Control dinamic al luminii"
+
+msgctxt "#66362"
+msgid "Automatic aperture"
+msgstr "Diafragmă automată"
+
+msgctxt "#66363"
+msgid "Deep Black"
+msgstr "Deep Black"
+
+msgctxt "#66364"
+msgid "Clear Black"
+msgstr "Clear Black"
+
+msgctxt "#66365"
+msgid "Gamma"
+msgstr "Gamma"
+
+msgctxt "#66366"
+msgid "Gamma correction"
+msgstr "Corecție gamma"
+
+msgctxt "#66367"
+msgid "Colour temperature"
+msgstr "Temperatura de culoare"
+
+msgctxt "#66368"
+msgid "Colour profile"
+msgstr "Profil de culoare"
+
+msgctxt "#66369"
+msgid "HDR level"
+msgstr "Nivel HDR"
+
+msgctxt "#66370"
+msgid "HDR processing"
+msgstr "Procesare HDR"
+
+msgctxt "#66371"
+msgid "Type of content"
+msgstr "Tip de conținut"
+
+msgctxt "#66372"
+msgid "Auto Tone Mapping"
+msgstr "Auto Tone Mapping"
+
+msgctxt "#66373"
+msgid "Theater Optimizer"
+msgstr "Theater Optimizer"
+
+msgctxt "#66374"
+msgid "Theater Optimizer, level"
+msgstr "Theater Optimizer, nivel"
+
+msgctxt "#66375"
+msgid "e-shift (more pixels)"
+msgstr "e-shift (mai mulți pixeli)"
+
+msgctxt "#66376"
+msgid "Graphic Mode"
+msgstr "Graphic Mode"
+
+msgctxt "#66377"
+msgid "Clear Motion Drive"
+msgstr "Clear Motion Drive"
+
+msgctxt "#66378"
+msgid "Low latency"
+msgstr "Latență redusă"
+
+msgctxt "#66379"
+msgid "Input level"
+msgstr "Nivel de intrare"
+
+msgctxt "#66380"
+msgid "Mask the edges"
+msgstr "Mascarea marginilor"
+
+msgctxt "#66381"
+msgid "Anamorphic mode"
+msgstr "Mod anamorfic"
+
+msgctxt "#66382"
+msgid "Lens lock"
+msgstr "Blocarea obiectivului"
+
+msgctxt "#66383"
+msgid "Lens test pattern"
+msgstr "Imagine de test pentru obiectiv"
+
+msgctxt "#66384"
+msgid "Hours of its light"
+msgstr "Orele sursei de lumină"
+
+msgctxt "#66385"
+msgid "Position of the aperture"
+msgstr "Poziția diafragmei"
+
+msgctxt "#66386"
+msgid "On"
+msgstr "Pornit"
+
+msgctxt "#66387"
+msgid "Low"
+msgstr "Mic"
+
+msgctxt "#66388"
+msgid "Medium"
+msgstr "Mediu"
+
+msgctxt "#66389"
+msgid "High"
+msgstr "Mare"
+
+msgctxt "#66390"
+msgid "Normal"
+msgstr "Normal"
+
+msgctxt "#66391"
+msgid "Automatic"
+msgstr "Automat"
+
+msgctxt "#66392"
+msgid "Balanced"
+msgstr "Echilibrat"
+
+msgctxt "#66393"
+msgid "Standard"
+msgstr "Standard"
+
+msgctxt "#66394"
+msgid "Fixed"
+msgstr "Fix"
+
+msgctxt "#66395"
+msgid "Frame by frame"
+msgstr "Cadru cu cadru"
+
+msgctxt "#66396"
+msgid "Scene by scene"
+msgstr "Scenă cu scenă"
+
+msgctxt "#66397"
+msgid "Menus"
+msgstr "Meniuri"
+
+msgctxt "#66398"
+msgid "This projector does not have that."
+msgstr "Acest proiector nu are așa ceva."
+
+msgctxt "#66399"
+msgid "The lens is locked here. Unlock it first."
+msgstr "Obiectivul este blocat aici. Deblocați-l mai întâi."
+
+msgctxt "#66400"
+msgid "The projector is off."
+msgstr "Proiectorul este oprit."
+
+msgctxt "#66401"
+msgid "The projector is warming up or cooling down. It takes this once it is done."
+msgstr "Proiectorul se încălzește sau se răcește. Va accepta asta după ce termină."
+
+msgctxt "#66402"
+msgid "The projector is still busy with what you asked before."
+msgstr "Proiectorul este încă ocupat cu ce i-ați cerut înainte."
+
+msgctxt "#66403"
+msgid "The projector did not take it. It may not be available with this picture mode, or somebody has its menu open."
+msgstr "Proiectorul nu a acceptat. Poate nu este disponibil cu acest mod de imagine sau cineva are meniul lui deschis."
+
+msgctxt "#66404"
+msgid "The projector did not answer."
+msgstr "Proiectorul nu a răspuns."
+
+msgctxt "#66405"
+msgid "Projector controls"
+msgstr "Comenzi proiector"
+
+msgctxt "#66406"
+msgid "Its light, aperture, gamma, colour, lens memories, the hours of its light and the signal that it says it receives, and which of these settings go with each kind of film. Only what your projector answers to is shown. These change the projector itself, not the picture of Hades."
+msgstr "Lumina, diafragma, gamma, culoarea, memoriile obiectivului, orele sursei de lumină și semnalul pe care spune că îl primește, plus care dintre aceste setări merg cu fiecare tip de film. Se afișează doar ce răspunde proiectorul dvs. Acestea modifică proiectorul în sine, nu imaginea Hades."
+
+msgctxt "#66407"
+msgid "By kind of film"
+msgstr "După tipul de film"
+
+msgctxt "#66408"
+msgid "Leave it as it is"
+msgstr "Lasă cum este"
+
+msgctxt "#66409"
+msgid "Lens memories"
+msgstr "Memorii obiectiv"
+
+msgctxt "#66410"
+msgid "Turn on the projector"
+msgstr "Pornește proiectorul"
+
+msgctxt "#66411"
+msgid "Turn off the projector"
+msgstr "Oprește proiectorul"
+
+msgctxt "#66412"
+msgid "Turn it off now? It cools down for a while, and can be turned on again once it has."
+msgstr "Îl opriți acum? Se răcește o vreme și poate fi pornit din nou după aceea."
+
+msgctxt "#66413"
+msgid "Asking the projector..."
+msgstr "Se întreabă proiectorul..."
+
+msgctxt "#66414"
+msgid "Signal it receives"
+msgstr "Semnalul primit"
+
+msgctxt "#66415"
+msgid "Turn off the projector too? Hades did not turn it on. It stays on if you say nothing."
+msgstr "Opriți și proiectorul? Nu Hades l-a pornit. Rămâne pornit dacă nu spuneți nimic."
+
+msgctxt "#66416"
+msgid "{0} h"
+msgstr "{0} h"
+
+msgctxt "#66417"
+msgid "Its light has {0} hours."
+msgstr "Sursa de lumină are {0} ore."
+
+msgctxt "#66418"
+msgid "Its light has {0} hours, close to the {1} that you entered."
+msgstr "Sursa de lumină are {0} ore, aproape de cele {1} pe care le-ați introdus."
+
+msgctxt "#66419"
+msgid "Its light has {0} hours: it has reached the {1} that you entered."
+msgstr "Sursa de lumină are {0} ore: a ajuns la cele {1} pe care le-ați introdus."
+
+msgctxt "#66420"
+msgid "Turn it on with the PC"
+msgstr "Pornește-l odată cu PC-ul"
+
+msgctxt "#66421"
+msgid "Turns on the projector when Hades starts, or wakes from sleep. One that is on already is left as it is. The projector must answer to the network in standby: many have a setting for it."
+msgstr "Pornește proiectorul când pornește Hades sau se trezește din repaus. Unul deja pornit este lăsat cum este. Proiectorul trebuie să răspundă în rețea în standby: multe au o setare pentru asta."
+
+msgctxt "#66422"
+msgid "Turn it off with the PC"
+msgstr "Oprește-l odată cu PC-ul"
+
+msgctxt "#66423"
+msgid "Turns off the projector when you turn off the PC from Hades, or put it to sleep; not when you restart it. If it was not Hades that turned the projector on, it asks at the TV first, and without an answer the projector stays on. The PC waits some seconds for it, and turns off anyway."
+msgstr "Oprește proiectorul când opriți PC-ul din Hades sau îl puneți în repaus; nu și când îl reporniți. Dacă nu Hades a pornit proiectorul, întreabă mai întâi pe TV, iar fără răspuns proiectorul rămâne pornit. PC-ul îl așteaptă câteva secunde și se oprește oricum."
+
+msgctxt "#66424"
+msgid "Notices of the hours of its light"
+msgstr "Anunțuri despre orele sursei de lumină"
+
+msgctxt "#66425"
+msgid "Asks the projector for the hours of its lamp or laser now and then, while no video plays, and says so every 500 hours, and near the limit below if you write one."
+msgstr "Întreabă din când în când proiectorul câte ore are lampa sau laserul, cât timp nu se redă niciun videoclip, și le anunță la fiecare 500 de ore și aproape de limita de mai jos, dacă scrieți una."
+
+msgctxt "#66426"
+msgid "Limit of hours"
+msgstr "Limita de ore"
+
+msgctxt "#66427"
+msgid "The hours at which you want to be told that it is time for a new lamp, as the manual of your projector says. Hades does not know them: enter them here. It tells you 100 hours before, and again when it gets there."
+msgstr "Numărul de ore la care vreți să fiți anunțat că e timpul pentru o lampă nouă, așa cum spune manualul proiectorului. Hades nu îl cunoaște: introduceți-l aici. Vă anunță cu 100 de ore înainte și din nou când ajunge acolo."
+
+msgctxt "#66428"
+msgid "{0} projector: {1}"
+msgstr "Proiector {0}: {1}"
+
+msgctxt "#66429"
+msgid "It does not say"
+msgstr "Nu spune"
+
+msgctxt "#66430"
+msgid "{0} (not with this picture mode)"
+msgstr "{0} (nu cu acest mod de imagine)"
+
+msgctxt "#66431"
+msgid "Light"
+msgstr "Lumină"
+
+msgctxt "#66432"
+msgid "Picture"
+msgstr "Imagine"
+
+msgctxt "#66433"
+msgid "Lens"
+msgstr "Obiectiv"
+
+msgctxt "#66434"
+msgid "On and off"
+msgstr "Pornire și oprire"
+
+msgctxt "#66435"
+msgid "Change it with the shape of the film"
+msgstr "Schimbă odată cu forma filmului"
+
+msgctxt "#66436"
+msgid "Hades sets the lens memory that you chose for each shape in Settings > System > Projector."
+msgstr "Hades setează memoria obiectivului pe care ați ales-o pentru fiecare formă în Setări > Sistem > Proiector."
+
+msgctxt "#66437"
+msgid "Move it by hand"
+msgstr "Mută-l manual"
+
+msgctxt "#66438"
+msgid "Locked until you turn this on, so that nobody moves the lens by accident. It locks itself again two minutes after the last step."
+msgstr "Blocat până activați aceasta, ca nimeni să nu miște obiectivul din greșeală. Se blochează singur din nou la două minute după ultimul pas."
+
+msgctxt "#66439"
+msgid "A film is playing, and the picture will move on the screen. Your lens memories stay as they are until you save them in the projector. Unlock the lens?"
+msgstr "Se redă un film, iar imaginea se va mișca pe ecran. Memoriile obiectivului rămân cum sunt până le salvați în proiector. Deblocați obiectivul?"
+
+msgctxt "#66440"
+msgid "Focus"
+msgstr "Focalizare"
+
+msgctxt "#66441"
+msgid "Nearer or farther"
+msgstr "Mai aproape sau mai departe"
+
+msgctxt "#66442"
+msgid "Size of the picture"
+msgstr "Dimensiunea imaginii"
+
+msgctxt "#66443"
+msgid "Smaller or larger"
+msgstr "Mai mică sau mai mare"
+
+msgctxt "#66444"
+msgid "Vertical position"
+msgstr "Poziție verticală"
+
+msgctxt "#66445"
+msgid "Down or up"
+msgstr "În jos sau în sus"
+
+msgctxt "#66446"
+msgid "Horizontal position"
+msgstr "Poziție orizontală"
+
+msgctxt "#66447"
+msgid "Left or right"
+msgstr "Stânga sau dreapta"
+
+msgctxt "#66448"
+msgid "Left and right move the lens one step at once. Hold the button and it goes on."
+msgstr "Stânga și dreapta mută obiectivul câte un pas. Țineți butonul apăsat și continuă."
+
+msgctxt "#66449"
+msgid "Hades sets it by itself when a film of this kind begins. What says «Leave it as it is» stays as the projector has it."
+msgstr "Hades o setează singur când începe un film de acest tip. Unde scrie «Lasă cum este», rămâne cum are proiectorul."
+
+msgctxt "#66480"
+msgid "Configure how interface sounds are handled, such as menu navigation and important notifications. The sounds that a Blu-ray disc has for its own menu are played with the disc, unless this is \"Never\" or the audio of the disc goes out in passthrough, which nothing can be mixed into."
+msgstr "Configurează cum sunt redate sunetele interfeței, precum navigarea prin meniuri și notificările importante. Sunetele pe care un disc Blu-ray le are pentru propriul meniu se redau odată cu discul, în afară de cazul în care aceasta este „Niciodată” sau audio-ul discului iese prin passthrough, în care nu se poate mixa nimic."
+
+msgctxt "#66481"
+msgid "Show on {0}"
+msgstr "Afișează pe {0}"
+
+msgctxt "#66482"
+msgid "Switch display"
+msgstr "Schimbă ecranul"
+
+msgctxt "#66483"
+msgid "The picture is on {0} now. Do you see it well? Without an answer it goes back to {1} in {2} seconds."
+msgstr "Imaginea este acum pe {0}. O vedeți bine? Fără răspuns, revine pe {1} în {2} secunde."
+
+msgctxt "#66484"
+msgid "No other display is connected to the graphics card in use."
+msgstr "Niciun alt ecran nu este conectat la placa grafică folosită."
+
+msgctxt "#66485"
+msgid "{0} did not take the picture. It stays on {1}."
+msgstr "{0} nu a acceptat imaginea. Rămâne pe {1}."
+
+msgctxt "#66486"
+msgid "Nobody answered on {0}, so the picture is back on {1}."
+msgstr "Nu a răspuns nimeni pe {0}, deci imaginea este din nou pe {1}."
+
+msgctxt "#66487"
+msgid "What is on the screen now stays on this display. A film can switch while it plays, once it has left the menu of its disc."
+msgstr "Ce este acum pe ecran rămâne pe acest ecran. Un film poate fi mutat în timp ce rulează, după ce a ieșit din meniul discului."
+
+msgctxt "#66488"
+msgid "A video in 3D stays on its display. Turn 3D off first, then switch."
+msgstr "Un videoclip 3D rămâne pe ecranul lui. Opriți mai întâi 3D, apoi schimbați."
+
+msgctxt "#66520"
+msgid "Smooth the bands of 8-bit SDR videos"
+msgstr "Netezește benzile din videoclipurile SDR pe 8 biți"
+
+msgctxt "#66521"
+msgid "Skies, fog and dark walls of SDR videos often show steps of colour: 8 bits have few values, and compression loses some more. Automatic: Hades finds the flat areas with steps and fills in the values between them, never more than half a step away from what the video carries, so detail and grain stay as they are. It works where the screen receives 10 bits, or 8 bits with dither, and it stops by itself if the graphics cannot keep up. HDR videos and native Dolby Vision are never touched."
+msgstr "Cerul, ceața și pereții întunecați din videoclipurile SDR arată adesea trepte de culoare: 8 biți au puține valori, iar compresia mai pierde din ele. Automat: Hades găsește zonele uniforme cu trepte și completează valorile dintre ele, niciodată la mai mult de o jumătate de treaptă de ce transportă videoclipul, așa că detaliile și granulația rămân cum sunt. Funcționează unde ecranul primește 10 biți sau 8 biți cu dithering și se oprește singur dacă placa grafică nu face față. Videoclipurile HDR și Dolby Vision nativ nu sunt atinse niciodată."
+
+msgctxt "#66522"
+msgid "Cleaner colour edges"
+msgstr "Margini de culoare mai curate"
+
+msgctxt "#66523"
+msgid "Most videos store their colour at half the size of the picture, and enlarging it can leave a faint line of another colour along the edge of saturated objects and text. On: that line is taken out, and nothing else changes; fabrics, textures and thin coloured lines stay as sharp. Dolby Vision is not touched: its specification says how its colour is enlarged. Turn it off only to compare."
+msgstr "Majoritatea videoclipurilor stochează culoarea la jumătate din dimensiunea imaginii, iar mărirea ei poate lăsa o linie slabă de altă culoare de-a lungul marginii obiectelor și textului saturate. Pornit: linia este scoasă și nimic altceva nu se schimbă; țesăturile, texturile și liniile colorate subțiri rămân la fel de clare. Dolby Vision nu este atins: specificația lui spune cum se mărește culoarea. Opriți-o doar pentru comparație."
+
+msgctxt "#66524"
+msgid "Sharpness"
+msgstr "Claritate"
+
+msgctxt "#66525"
+msgid "Strengthens the fine detail once the picture has the size of the screen. 0 is the picture as the video has it; with a video of the same size as the screen, any other value moves away from the original. It puts no halos around edges, and it does nothing in native Dolby Vision. It stops by itself if the graphics cannot keep up."
+msgstr "Întărește detaliile fine după ce imaginea are dimensiunea ecranului. 0 este imaginea așa cum o are videoclipul; la un videoclip de aceeași dimensiune cu ecranul, orice altă valoare se îndepărtează de original. Nu pune halouri în jurul marginilor și nu face nimic în Dolby Vision nativ. Se oprește singură dacă placa grafică nu face față."
+
+msgctxt "#66526"
+msgid "With a picture stretched to fill the screen, the middle keeps a more natural shape and the sides stretch more. Not for native Dolby Vision, nor for videos whose tones Hades maps to the display."
+msgstr "La o imagine întinsă pe tot ecranul, mijlocul păstrează o formă mai naturală, iar lateralele se întind mai mult. Nu pentru Dolby Vision nativ și nici pentru videoclipurile ale căror tonuri Hades le mapează la ecran."
+
+msgctxt "#66527"
+msgid "SDR"
+msgstr "SDR"
+
+msgctxt "#66528"
+msgid "Bands"
+msgstr "Benzi"
+
+msgctxt "#66529"
+msgid "Colour edges"
+msgstr "Margini de culoare"
+
+msgctxt "#66530"
+msgid "Stretch"
+msgstr "Întindere"
+
+msgctxt "#66531"
+msgid "Smoothed"
+msgstr "Netezite"
+
+msgctxt "#66532"
+msgid "As they are: 8 bits, no dither"
+msgstr "Cum sunt: 8 biți, fără dithering"
+
+msgctxt "#66533"
+msgid "Off: slow graphics"
+msgstr "Oprit: placă grafică lentă"
+
+msgctxt "#66534"
+msgid "Not on this GPU"
+msgstr "Nu pe acest GPU"
+
+msgctxt "#66535"
+msgid "As they are: interlaced"
+msgstr "Cum sunt: întrețesut"
+
+msgctxt "#66536"
+msgid "Cleaned"
+msgstr "Curățate"
+
+msgctxt "#66537"
+msgid "More at the sides"
+msgstr "Mai mult în lateral"
+
+msgctxt "#66538"
+msgid "Not in native Dolby Vision"
+msgstr "Nu în Dolby Vision nativ"
+
+msgctxt "#66539"
+msgid "Steps of colour in skies and dark walls. An 8-bit video has too few values for them; Hades fills in the ones between, never more than half a step away from the video."
+msgstr "Trepte de culoare în cer și pe pereții întunecați. Un videoclip pe 8 biți are prea puține valori pentru ele; Hades le completează pe cele dintre, niciodată la mai mult de o jumătate de treaptă de videoclip."
+
+msgctxt "#66540"
+msgid "Most videos carry their colour at half the size. Enlarging it can leave a faint line along strong edges; here it is taken out, and the detail stays."
+msgstr "Majoritatea videoclipurilor transportă culoarea la jumătate din dimensiune. Mărirea ei poate lăsa o linie slabă de-a lungul marginilor puternice; aici este scoasă, iar detaliile rămân."
+
+msgctxt "#66541"
+msgid "How much the fine detail is strengthened after the picture is enlarged. 0 is the picture as the video has it."
+msgstr "Cât de mult sunt întărite detaliile fine după mărirea imaginii. 0 este imaginea așa cum o are videoclipul."
+
+msgctxt "#66560"
+msgid "Room correction"
+msgstr "Corecția camerei"
+
+msgctxt "#66561"
+msgid "Makes up for what your room does to the sound, with a file made with a microphone."
+msgstr "Compensează ce îi face camera sunetului, cu un fișier creat cu un microfon."
+
+msgctxt "#66562"
+msgid "Load a correction from a file"
+msgstr "Încarcă o corecție dintr-un fișier"
+
+msgctxt "#66563"
+msgid "A WAV file from REW, or a text file for Convolver"
+msgstr "Un fișier WAV din REW sau un fișier text pentru Convolver"
+
+msgctxt "#66564"
+msgid "Turn on room correction"
+msgstr "Activează corecția camerei"
+
+msgctxt "#66565"
+msgid "Turn off room correction"
+msgstr "Dezactivează corecția camerei"
+
+msgctxt "#66566"
+msgid "View the current correction"
+msgstr "Vezi corecția curentă"
+
+msgctxt "#66567"
+msgid "Remove the correction"
+msgstr "Elimină corecția"
+
+msgctxt "#66568"
+msgid "What do I need to make one?"
+msgstr "De ce am nevoie ca să fac una?"
+
+msgctxt "#66569"
+msgid "A measurement microphone and REW, a free program for your computer. REW measures your room, makes the filters and exports them as a WAV file. Copy it to a USB drive and load it here. To go back, turn the correction off or remove it, and the sound is as before."
+msgstr "Un microfon de măsurare și REW, un program gratuit pentru calculator. REW vă măsoară camera, face filtrele și le exportă ca fișier WAV. Copiați-l pe o unitate USB și încărcați-l aici. Pentru a reveni, dezactivați sau eliminați corecția, iar sunetul este ca înainte."
+
+msgctxt "#66570"
+msgid "Use this correction"
+msgstr "Folosește această corecție"
+
+msgctxt "#66571"
+msgid "Everything plays {0} dB lower, so that nothing gets louder than before."
+msgstr "Totul se redă cu {0} dB mai încet, ca nimic să nu sune mai tare decât înainte."
+
+msgctxt "#66572"
+msgid "Filter of {0} points at {1} kHz"
+msgstr "Filtru de {0} puncte la {1} kHz"
+
+msgctxt "#66573"
+msgid "Plays as it is"
+msgstr "Redă cum este"
+
+msgctxt "#66574"
+msgid "Adds {0} ms of delay"
+msgstr "Adaugă o întârziere de {0} ms"
+
+msgctxt "#66575"
+msgid "Made for {0}"
+msgstr "Făcut pentru {0}"
+
+msgctxt "#66576"
+msgid "This file cannot be read. Choose one on a local drive, up to 64 MB."
+msgstr "Acest fișier nu poate fi citit. Alegeți unul de pe o unitate locală, de cel mult 64 MB."
+
+msgctxt "#66577"
+msgid "The filters are longer than {0} seconds. Export shorter ones."
+msgstr "Filtrele sunt mai lungi de {0} secunde. Exportați unele mai scurte."
+
+msgctxt "#66578"
+msgid "This kind of WAV file cannot be used. Export it from REW as 32-bit float."
+msgstr "Acest tip de fișier WAV nu poate fi folosit. Exportați-l din REW ca float pe 32 de biți."
+
+msgctxt "#66579"
+msgid "The file is incomplete or damaged. Export it again."
+msgstr "Fișierul este incomplet sau deteriorat. Exportați-l din nou."
+
+msgctxt "#66580"
+msgid "This file is silent: there is no filter in it."
+msgstr "Acest fișier este mut: nu conține niciun filtru."
+
+msgctxt "#66581"
+msgid "It is not clear which speaker each channel is for. Use a WAV file with 1, 2, 6 or 8 channels."
+msgstr "Nu este clar pentru ce difuzor este fiecare canal. Folosiți un fișier WAV cu 1, 2, 6 sau 8 canale."
+
+msgctxt "#66582"
+msgid "Check line {0} of the file."
+msgstr "Verificați linia {0} a fișierului."
+
+msgctxt "#66583"
+msgid "The file {0}, named on line {1}, is missing or cannot be used. Keep it in the same folder."
+msgstr "Fișierul {0}, numit pe linia {1}, lipsește sau nu poate fi folosit. Țineți-l în același dosar."
+
+msgctxt "#66584"
+msgid "This file has no filter for the speakers of this output."
+msgstr "Acest fișier nu are filtru pentru difuzoarele acestei ieșiri."
+
+msgctxt "#66585"
+msgid "At {0} kHz it needs more than this PC can give, so the sound plays without it. Try a shorter filter."
+msgstr "La {0} kHz are nevoie de mai mult decât poate da acest PC, așa că sunetul se redă fără ea. Încercați un filtru mai scurt."
+
+msgctxt "#66586"
+msgid "It is now off, because this PC could not keep up with it. Try a shorter filter."
+msgstr "Acum este dezactivată, pentru că acest PC nu a făcut față. Încercați un filtru mai scurt."
+
+msgctxt "#66587"
+msgid "The sound stays in step with the picture"
+msgstr "Sunetul rămâne sincronizat cu imaginea"
+
+msgctxt "#66588"
+msgid "Other sample rates are converted from these"
+msgstr "Alte frecvențe de eșantionare sunt convertite din acestea"
+
+msgctxt "#66589"
+msgid "With the sound of: {0}"
+msgstr "Cu sunetul de la: {0}"
+
+msgctxt "#66590"
+msgid "Dolby Vision at 1080p"
+msgstr "Dolby Vision la 1080p"
+
+msgctxt "#66591"
+msgid "For a display or a connection that has Dolby Vision but no 4K mode at the rate of the video: the video goes out as Dolby Vision at 1920x1080. Where there is a 4K mode, it is used, as always. When you turn this on, a test pattern plays for a few seconds and you are asked whether you see it well. If the screen stays dark, do nothing: everything goes back by itself and this stays off. Your Yes is kept for this display only. It has not been tried on a real display yet."
+msgstr "Pentru un ecran sau o conexiune care are Dolby Vision, dar niciun mod 4K la frecvența videoclipului: videoclipul iese ca Dolby Vision la 1920x1080. Unde există un mod 4K, se folosește acela, ca întotdeauna. Când activați aceasta, se redă câteva secunde o imagine de test și sunteți întrebat dacă o vedeți bine. Dacă ecranul rămâne negru, nu faceți nimic: totul revine singur, iar aceasta rămâne dezactivată. „Da” este păstrat doar pentru acest ecran. Nu a fost încă încercată pe un ecran real."
+
+msgctxt "#66592"
+msgid "A Dolby Vision test pattern will play at 1080p for a few seconds.[CR][CR]If you see it with its colours right, choose Yes when asked. If the screen stays dark or the colours look wrong, do nothing: everything goes back by itself."
+msgstr "O imagine de test Dolby Vision va fi redată la 1080p câteva secunde.[CR][CR]Dacă o vedeți cu culorile corecte, alegeți Da când sunteți întrebat. Dacă ecranul rămâne negru sau culorile par greșite, nu faceți nimic: totul revine singur."
+
+msgctxt "#66593"
+msgid "Setting up Dolby Vision at 1080p. The screen may go dark for a moment: the picture comes back by itself."
+msgstr "Se configurează Dolby Vision la 1080p. Ecranul se poate înnegri o clipă: imaginea revine singură."
+
+msgctxt "#66594"
+msgid "Do you see the test pattern, with its colours right?[CR]Yes keeps Dolby Vision at 1080p on for this display. Without an answer, everything goes back in 15 seconds."
+msgstr "Vedeți imaginea de test, cu culorile corecte?[CR]Da păstrează Dolby Vision la 1080p activat pentru acest ecran. Fără răspuns, totul revine în 15 secunde."
+
+msgctxt "#66595"
+msgid "Dolby Vision at 1080p is on for this display"
+msgstr "Dolby Vision la 1080p este activat pentru acest ecran"
+
+msgctxt "#66596"
+msgid "It stays off, and everything is as before"
+msgstr "Rămâne dezactivat și totul este ca înainte"
+
+msgctxt "#66597"
+msgid "This TV input is not offering standard Dolby Vision now, which is the kind that goes out at 1080p. On many TVs it comes back when the input leaves its game mode. Then turn this on again."
+msgstr "Această intrare a TV-ului nu oferă acum Dolby Vision standard, tipul care iese la 1080p. La multe TV-uri revine când intrarea iese din modul de joc. Apoi activați din nou aceasta."
+
+msgctxt "#66598"
+msgid "There is no 1080p mode to use now. If the whitelist (Settings > System > Display) has modes chosen, add the 1080p ones to it and turn this on again."
+msgstr "Acum nu există niciun mod 1080p de folosit. Dacă lista albă (Setări > Sistem > Ecran) are moduri alese, adăugați-le pe cele 1080p și activați din nou aceasta."
+
+msgctxt "#66599"
+msgid "Dolby Vision at 1080p did not go out this time (the player information says: {0}). Everything is as before, and the log says more."
+msgstr "Dolby Vision la 1080p nu a ieșit de data aceasta (informațiile despre player spun: {0}). Totul este ca înainte, iar jurnalul spune mai multe."
+
+msgctxt "#66600"
+msgid "HDR10+ over DisplayPort"
+msgstr "HDR10+ prin DisplayPort"
+
+msgctxt "#66601"
+msgid "For a TV that takes HDR10+ and is connected through an adapter, a USB-C hub or the HDMI port of a mini PC: HDR10+ videos go out with their metadata for each scene. Without this they go out as HDR10, as always. When you turn this on, a test pattern plays for a few seconds and you are asked whether you see it well. If the screen stays dark, do nothing: everything goes back by itself and this stays off. Your Yes is kept for this display only. It has not been tried on a real display yet."
+msgstr "Pentru un TV care acceptă HDR10+ și este conectat printr-un adaptor, un hub USB-C sau portul HDMI al unui mini PC: videoclipurile HDR10+ ies cu metadatele lor pentru fiecare scenă. Fără aceasta ies ca HDR10, ca întotdeauna. Când activați aceasta, se redă câteva secunde o imagine de test și sunteți întrebat dacă o vedeți bine. Dacă ecranul rămâne negru, nu faceți nimic: totul revine singur, iar aceasta rămâne dezactivată. „Da” este păstrat doar pentru acest ecran. Nu a fost încă încercată pe un ecran real."
+
+msgctxt "#66602"
+msgid "An HDR10+ test pattern will play for a few seconds.[CR][CR]If you see it with its colours right, choose Yes when asked. If the screen stays dark or the colours look wrong, do nothing: everything goes back by itself."
+msgstr "O imagine de test HDR10+ va fi redată câteva secunde.[CR][CR]Dacă o vedeți cu culorile corecte, alegeți Da când sunteți întrebat. Dacă ecranul rămâne negru sau culorile par greșite, nu faceți nimic: totul revine singur."
+
+msgctxt "#66603"
+msgid "Setting up HDR10+. The screen may go dark for a moment: the picture comes back by itself."
+msgstr "Se configurează HDR10+. Ecranul se poate înnegri o clipă: imaginea revine singură."
+
+msgctxt "#66604"
+msgid "Do you see the test pattern, with its colours right? If your TV shows the kind of signal, it should say HDR10+.[CR]Yes keeps HDR10+ on for this display. Without an answer, everything goes back in 15 seconds."
+msgstr "Vedeți imaginea de test, cu culorile corecte? Dacă TV-ul arată tipul semnalului, ar trebui să scrie HDR10+.[CR]Da păstrează HDR10+ activat pentru acest ecran. Fără răspuns, totul revine în 15 secunde."
+
+msgctxt "#66605"
+msgid "HDR10+ is on for this display"
+msgstr "HDR10+ este activat pentru acest ecran"
+
+msgctxt "#66606"
+msgid "The test pattern went out as HDR10, without HDR10+, so there was nothing to judge. This stays off and your HDR videos look as before. Reason, for a report: {:s}"
+msgstr "Imaginea de test a ieșit ca HDR10, fără HDR10+, deci nu era nimic de apreciat. Aceasta rămâne dezactivată, iar videoclipurile HDR arată ca înainte. Motivul, pentru un raport: {:s}"
+
+msgctxt "#66607"
+msgid "This connection sends HDR10+ by itself, or the display does not say now that it takes it. Your HDR videos go on as they are."
+msgstr "Această conexiune trimite HDR10+ singură sau ecranul nu spune acum că îl acceptă. Videoclipurile HDR continuă cum sunt."
+
+msgctxt "#66608"
+msgid "Try Dolby Vision on this display"
+msgstr "Încearcă Dolby Vision pe acest ecran"
+
+msgctxt "#66609"
+msgid "Your display says that it has Dolby Vision, in a form that LibreELEC Hades does not know yet. This sends it the standard form, which it may well show. When you turn this on, a test pattern plays for a few seconds and you are asked whether you see it well. If the screen stays dark, do nothing: everything goes back by itself and this stays off. Your Yes is kept for this display only, and Dolby Vision videos then go out as Dolby Vision, up to 4K at 30 Hz. It has not been tried on a real display yet."
+msgstr "Ecranul dvs. spune că are Dolby Vision, într-o formă pe care LibreELEC Hades nu o cunoaște încă. Aceasta îi trimite forma standard, pe care s-ar putea să o afișeze. Când activați aceasta, se redă câteva secunde o imagine de test și sunteți întrebat dacă o vedeți bine. Dacă ecranul rămâne negru, nu faceți nimic: totul revine singur, iar aceasta rămâne dezactivată. „Da” este păstrat doar pentru acest ecran, iar videoclipurile Dolby Vision ies apoi ca Dolby Vision, până la 4K la 30 Hz. Nu a fost încă încercată pe un ecran real."
+
+msgctxt "#66610"
+msgid "A Dolby Vision test pattern will play on this display for a few seconds.[CR][CR]If you see it with its colours right, choose Yes when asked. If the screen stays dark or the colours look wrong, do nothing: everything goes back by itself."
+msgstr "O imagine de test Dolby Vision va fi redată pe acest ecran câteva secunde.[CR][CR]Dacă o vedeți cu culorile corecte, alegeți Da când sunteți întrebat. Dacă ecranul rămâne negru sau culorile par greșite, nu faceți nimic: totul revine singur."
+
+msgctxt "#66611"
+msgid "Setting up Dolby Vision. The screen may go dark for a moment: the picture comes back by itself."
+msgstr "Se configurează Dolby Vision. Ecranul se poate înnegri o clipă: imaginea revine singură."
+
+msgctxt "#66612"
+msgid "Do you see the test pattern, with its colours right? If your TV shows the kind of signal, it should say Dolby Vision.[CR]Yes keeps Dolby Vision on for this display. Without an answer, everything goes back in 15 seconds."
+msgstr "Vedeți imaginea de test, cu culorile corecte? Dacă TV-ul arată tipul semnalului, ar trebui să scrie Dolby Vision.[CR]Da păstrează Dolby Vision activat pentru acest ecran. Fără răspuns, totul revine în 15 secunde."
+
+msgctxt "#66613"
+msgid "Dolby Vision is on for this display"
+msgstr "Dolby Vision este activat pentru acest ecran"
+
+msgctxt "#66614"
+msgid "Dolby Vision did not go out this time (the player information says: {0}). Everything is as before, and the log says more."
+msgstr "Dolby Vision nu a ieșit de data aceasta (informațiile despre player spun: {0}). Totul este ca înainte, iar jurnalul spune mai multe."
+
+msgctxt "#66615"
+msgid "There is nothing to try now: this display already gets the Dolby Vision that it says it takes, or native Dolby Vision output is off. Your videos go on as they are."
+msgstr "Acum nu e nimic de încercat: acest ecran primește deja Dolby Vision pe care spune că îl acceptă sau ieșirea Dolby Vision nativă este dezactivată. Videoclipurile continuă cum sunt."
+
+msgctxt "#66616"
+msgid "It works. Do you want to save a short report, so that a later version of LibreELEC Hades can know displays like yours by itself?[CR][CR]It says the maker and the model of the display, what the display declares of Dolby Vision, your graphics driver and that you saw the pattern. It has no serial number and nothing about you. Nothing is sent: it is a file that you see next, and you decide whether to share it."
+msgstr "Funcționează. Vreți să salvați un raport scurt, ca o versiune viitoare de LibreELEC Hades să poată recunoaște singură ecrane ca al dvs.?[CR][CR]Conține producătorul și modelul ecranului, ce declară ecranul despre Dolby Vision, driverul grafic și faptul că ați văzut imaginea de test. Nu conține niciun număr de serie și nimic despre dvs. Nu se trimite nimic: este un fișier pe care îl vedeți apoi și dvs. hotărâți dacă îl partajați."
+
 msgctxt "#66630"
 msgid "It is still in use and was not removed"
 msgstr "Este încă în uz și nu a fost eliminat"
+
+msgctxt "#66631"
+msgid "There is room for {0:d} folders on Home and in Hades search. Remove one to add another."
+msgstr "Este loc pentru {0:d} dosare pe Acasă și în căutarea Hades. Eliminați unul ca să adăugați altul."
+
+msgctxt "#66634"
+msgid "HDR10, not HDR10+"
+msgstr "HDR10, nu HDR10+"
+
+msgctxt "#66635"
+msgid "This display has no HDR10+, so it gets the HDR10 picture that the film also carries."
+msgstr "Acest ecran nu are HDR10+, așa că primește imaginea HDR10 pe care o conține și filmul."
+
+msgctxt "#66636"
+msgid "This output of the PC does not send HDR10+, so the display gets the HDR10 picture that the film also carries."
+msgstr "Această ieșire a PC-ului nu trimite HDR10+, așa că ecranul primește imaginea HDR10 pe care o conține și filmul."
+
+msgctxt "#66637"
+msgid "HDR10+ is off on DisplayPort outputs, the one behind the HDMI port of many mini PCs included: the display gets HDR10."
+msgstr "HDR10+ este dezactivat pe ieșirile DisplayPort, inclusiv cea din spatele portului HDMI al multor mini PC-uri: ecranul primește HDR10."
+
+msgctxt "#66638"
+msgid "NVIDIA graphics do not send HDR10+ with a 3D picture, so the display gets the HDR10 picture that the film also carries."
+msgstr "Plăcile grafice NVIDIA nu trimit HDR10+ cu o imagine 3D, așa că ecranul primește imaginea HDR10 pe care o conține și filmul."
+
+msgctxt "#66639"
+msgid "This film has a later version of HDR10+ than this display, which gets the HDR10 picture that the film also carries."
+msgstr "Acest film are o versiune HDR10+ mai nouă decât a acestui ecran, care primește imaginea HDR10 pe care o conține și filmul."
+
+msgctxt "#66640"
+msgid "This display takes Dolby Vision, which can carry the brightness data of each scene: \"Play HDR10+ videos as Dolby Vision\"."
+msgstr "Acest ecran acceptă Dolby Vision, care poate transporta datele de luminozitate ale fiecărei scene: „Redă videoclipurile HDR10+ ca Dolby Vision”."
+
+msgctxt "#66641"
+msgid "You can try it: \"HDR10+ over DisplayPort\" in Settings > System > Display (Expert level)."
+msgstr "Puteți încerca: „HDR10+ prin DisplayPort” în Setări > Sistem > Ecran (nivel Expert)."
+
+msgctxt "#66650"
+msgid "Equalizer for {0}"
+msgstr "Egalizator pentru {0}"
+
+msgctxt "#66651"
+msgid "General equalizer"
+msgstr "Egalizator general"
+
+msgctxt "#66652"
+msgid "Use a separate equalizer for {0}"
+msgstr "Folosește un egalizator separat pentru {0}"
+
+msgctxt "#66653"
+msgid "Go back to the general equalizer"
+msgstr "Revino la egalizatorul general"
+
+msgctxt "#66654"
+msgid "{0} will use the general equalizer again. Its separate one will be deleted."
+msgstr "{0} va folosi din nou egalizatorul general. Cel separat va fi șters."
+
+msgctxt "#66655"
+msgid "Use these filters"
+msgstr "Folosește aceste filtre"
+
+msgctxt "#66656"
+msgid "Import filters for {0}"
+msgstr "Importă filtre pentru {0}"
+
+msgctxt "#66657"
+msgid "Filters: {0}   Preamp: {1} dB"
+msgstr "Filtre: {0}   Preamplificare: {1} dB"
+
+msgctxt "#66658"
+msgid "The subwoofer channel plays 10 dB louder (the usual way)"
+msgstr "Canalul subwooferului sună cu 10 dB mai tare (modul obișnuit)"
+
+msgctxt "#66659"
+msgid "This output has no subwoofer, so every speaker keeps its bass."
+msgstr "Această ieșire nu are subwoofer, așa că fiecare difuzor își păstrează bașii."
+
+msgctxt "#66660"
+msgid "Show picture-in-picture commentary"
+msgstr "Afișează comentariul picture-in-picture"
+
+msgctxt "#66661"
+msgid "Some Blu-ray discs have a commentary with video: a small window over the film, with its own sound. You turn it on in the menu of the disc, or with the commentary button of the video controls. When off, the film plays without it. The change applies to the next disc that you play."
+msgstr "Unele discuri Blu-ray au un comentariu cu video: o fereastră mică peste film, cu sunetul ei. Îl porniți din meniul discului sau cu butonul de comentariu din comenzile video. Când este dezactivat, filmul se redă fără el. Modificarea se aplică de la următorul disc redat."
+
+msgctxt "#66662"
+msgid "Decode the film's sound to hear the commentary"
+msgstr "Decodează sunetul filmului pentru a auzi comentariul"
+
+msgctxt "#66663"
+msgid "For receivers and sound bars that get the film's sound untouched (passthrough). When on, that sound is decoded here while a commentary is on, so that you hear both, and it goes untouched again when the commentary ends. When off, it always goes untouched, and only the window of the commentary is shown."
+msgstr "Pentru receivere și bare de sunet care primesc sunetul filmului neatins (passthrough). Când este activat, sunetul acela se decodează aici cât timp un comentariu este pornit, ca să le auziți pe amândouă, și iese din nou neatins când comentariul se termină. Când este dezactivat, iese mereu neatins și se arată doar fereastra comentariului."
+
+msgctxt "#66664"
+msgid "Commentary"
+msgstr "Comentariu"
+
+msgctxt "#66665"
+msgid "To hear it: Settings > Player > Discs"
+msgstr "Pentru a-l auzi: Setări > Redator > Discuri"
+
+msgctxt "#66666"
+msgid "Commentary: no sound"
+msgstr "Comentariu: fără sunet"
+
+msgctxt "#66667"
+msgid "Picture-in-picture commentary"
+msgstr "Comentariu picture-in-picture"
+
+msgctxt "#66668"
+msgid "{0:d} of {1:d}"
+msgstr "{0:d} din {1:d}"
+
+msgctxt "#66669"
+msgid "Window and sound"
+msgstr "Fereastră și sunet"
+
+msgctxt "#66670"
+msgid "Window"
+msgstr "Fereastră"
+
+msgctxt "#66671"
+msgid "Sound"
+msgstr "Sunet"
+
+msgctxt "#66672"
+msgid "Window, no sound (passthrough)"
+msgstr "Fereastră, fără sunet (passthrough)"
+
+msgctxt "#66673"
+msgid "Sound only (to keep the film smooth)"
+msgstr "Doar sunet (ca filmul să ruleze lin)"
+
+msgctxt "#66674"
+msgid "There is none at this point of the disc"
+msgstr "Nu există niciunul în acest punct al discului"
+
+msgctxt "#66675"
+msgid "Not allowed at this point of the disc"
+msgstr "Nu este permis în acest punct al discului"
+
+msgctxt "#66676"
+msgid "Turn it on: Settings > Player > Discs"
+msgstr "Porniți-l: Setări > Redator > Discuri"
+
+msgctxt "#66677"
+msgid "It could not be read from the disc"
+msgstr "Nu a putut fi citit de pe disc"
+
+msgctxt "#66700"
+msgid "Equalizer, room and speakers"
+msgstr "Egalizator, cameră și difuzoare"
+
+msgctxt "#66701"
+msgid "Tune the sound to your speakers and your room: filters, room correction, and the size, level and distance of each speaker. It works on the sound that this PC decodes. Passthrough audio reaches your receiver unchanged."
+msgstr "Reglați sunetul după difuzoare și cameră: filtre, corecția camerei și mărimea, nivelul și distanța fiecărui difuzor. Acționează asupra sunetului pe care îl decodează acest PC. Sunetul în passthrough ajunge neschimbat la receiver."
+
+msgctxt "#66702"
+msgid "Filters for each speaker, from a text file"
+msgstr "Filtre pentru fiecare difuzor, dintr-un fișier text"
+
+msgctxt "#66703"
+msgid "Speakers"
+msgstr "Difuzoare"
+
+msgctxt "#66704"
+msgid "Size, level and distance of each one, for when no receiver takes care of it"
+msgstr "Mărimea, nivelul și distanța fiecăruia, pentru când niciun receiver nu se ocupă de ele"
+
+msgctxt "#66705"
+msgid "When does this work?"
+msgstr "Când funcționează?"
+
+msgctxt "#66706"
+msgid "It works on the sound that this PC decodes: music, TV, and films too when passthrough is off. Dolby and DTS sound in passthrough goes to your receiver as it is. To use this with every film, turn off \"{0}\" in these settings. Dolby Atmos and DTS:X then play as surround sound, without their height effects."
+msgstr "Acționează asupra sunetului pe care îl decodează acest PC: muzică, TV și filme, când passthrough este oprit. Sunetul Dolby și DTS în passthrough ajunge la receiver așa cum este. Ca să folosiți asta la fiecare film, dezactivați „{0}” în aceste setări. Dolby Atmos și DTS:X se redau atunci ca sunet surround, fără efectele de înălțime."
+
+msgctxt "#66707"
+msgid "What plays now is in passthrough, so none of this changes it."
+msgstr "Ce se redă acum este în passthrough, deci nimic de aici nu îl schimbă."
+
+msgctxt "#66708"
+msgid "Use these speaker settings"
+msgstr "Folosește aceste setări ale difuzoarelor"
+
+msgctxt "#66709"
+msgid "The saved speaker settings cannot be read. Set them again."
+msgstr "Setările difuzoarelor salvate nu pot fi citite. Setați-le din nou."
+
+msgctxt "#66710"
+msgid "Large: it plays all of its bass"
+msgstr "Mare: își redă toți bașii"
+
+msgctxt "#66711"
+msgid "Small: the subwoofer plays below {0} Hz"
+msgstr "Mic: subwooferul redă sub {0} Hz"
+
+msgctxt "#66712"
+msgid "Front speakers"
+msgstr "Difuzoare frontale"
+
+msgctxt "#66713"
+msgid "Centre speaker"
+msgstr "Difuzor central"
+
+msgctxt "#66714"
+msgid "Side speakers"
+msgstr "Difuzoare laterale"
+
+msgctxt "#66715"
+msgid "Rear speakers"
+msgstr "Difuzoare spate"
+
+msgctxt "#66716"
+msgid "Level"
+msgstr "Nivel"
+
+msgctxt "#66717"
+msgid "Distance to your seat"
+msgstr "Distanța până la locul dvs."
+
+msgctxt "#66718"
+msgid "Test sound"
+msgstr "Sunet de test"
+
+msgctxt "#66719"
+msgid "Test every speaker, one after another"
+msgstr "Testează fiecare difuzor, pe rând"
+
+msgctxt "#66720"
+msgid "Stop what is playing to hear the test sound."
+msgstr "Opriți redarea ca să auziți sunetul de test."
+
+msgctxt "#66721"
+msgid "Set all speakers back to normal"
+msgstr "Readu toate difuzoarele la normal"
+
+msgctxt "#66722"
+msgid "Front left"
+msgstr "Față stânga"
+
+msgctxt "#66723"
+msgid "Front right"
+msgstr "Față dreapta"
+
+msgctxt "#66724"
+msgid "Centre"
+msgstr "Centru"
+
+msgctxt "#66725"
+msgid "Subwoofer"
+msgstr "Subwoofer"
+
+msgctxt "#66726"
+msgid "Side left"
+msgstr "Lateral stânga"
+
+msgctxt "#66727"
+msgid "Side right"
+msgstr "Lateral dreapta"
+
+msgctxt "#66728"
+msgid "Rear left"
+msgstr "Spate stânga"
+
+msgctxt "#66729"
+msgid "Rear right"
+msgstr "Spate dreapta"
+
+msgctxt "#66730"
+msgid "The picture is SDR but goes out inside HDR: what is set for the SDR of your display is not used"
+msgstr "Imaginea este SDR, dar iese în interiorul HDR: ce este setat pentru SDR-ul ecranului nu se folosește"
+
+msgctxt "#66731"
+msgid "Your display, by hand"
+msgstr "Ecranul dvs., manual"
+
+msgctxt "#66732"
+msgid "Fine adjustment for SDR"
+msgstr "Reglaj fin pentru SDR"
+
+msgctxt "#66733"
+msgid "Black, white, gamma, red, green, blue, temperature and tint, in finer steps than those of a TV, for the SDR that goes out: SDR films, and HDR ones on a display without HDR. It is kept for each display and is the same for every film. With all of it at 0 the picture is as Hades makes it."
+msgstr "Negru, alb, gamma, roșu, verde, albastru, temperatură și nuanță, în trepte mai fine decât cele ale unui TV, pentru SDR-ul care iese: filme SDR și filme HDR pe un ecran fără HDR. Se păstrează pentru fiecare ecran și este același pentru orice film. Cu totul la 0, imaginea este cum o face Hades."
+
+msgctxt "#66734"
+msgid "Fine adjustment for HDR"
+msgstr "Reglaj fin pentru HDR"
+
+msgctxt "#66735"
+msgid "The same for the HDR that Hades maps to your display: a display has another mode for it, and what is right for one is not for the other. It is kept for each display. It does not act on Dolby Vision that goes out natively, nor on HDR that the TV adapts by itself: there the TV makes the picture."
+msgstr "Același lucru pentru HDR-ul pe care Hades îl mapează la ecran: un ecran are alt mod pentru el, iar ce e potrivit pentru unul nu e pentru celălalt. Se păstrează pentru fiecare ecran. Nu acționează asupra Dolby Vision care iese nativ și nici asupra HDR-ului pe care TV-ul îl adaptează singur: acolo TV-ul face imaginea."
+
+msgctxt "#66736"
+msgid "Table of greys for SDR"
+msgstr "Tabel de griuri pentru SDR"
+
+msgctxt "#66737"
+msgid "A file with a curve for red, another for green and another for blue, as a calibration program makes it with a meter: .cal, a one-dimensional .cube or a .clf. It goes after the 3D LUT, and both can be used at once. It is kept for each display."
+msgstr "Un fișier cu o curbă pentru roșu, alta pentru verde și alta pentru albastru, așa cum îl face un program de calibrare cu un aparat de măsură: .cal, un .cube unidimensional sau un .clf. Se aplică după 3D LUT și ambele pot fi folosite deodată. Se păstrează pentru fiecare ecran."
+
+msgctxt "#66738"
+msgid "Table of greys for HDR"
+msgstr "Tabel de griuri pentru HDR"
+
+msgctxt "#66739"
+msgid "The colours of your display, measured"
+msgstr "Culorile ecranului dvs., măsurate"
+
+msgctxt "#66740"
+msgid "For a display that was measured: the x and the y of its red, green, blue and white. Where Hades maps a film, no colour then goes past what your display can show. Left empty, Hades uses the colours that its settings or the display itself give. It is kept for each display."
+msgstr "Pentru un ecran care a fost măsurat: x și y ale roșului, verdelui, albastrului și albului lui. Unde Hades mapează un film, nicio culoare nu mai depășește ce poate arăta ecranul. Dacă rămân goale, Hades folosește culorile date de setările lui sau de ecran. Se păstrează pentru fiecare ecran."
+
+msgctxt "#66741"
+msgid "The film, to your taste"
+msgstr "Filmul, după gustul dvs."
+
+msgctxt "#66742"
+msgid "Where the highlights start to be compressed"
+msgstr "De unde începe comprimarea luminilor puternice"
+
+msgctxt "#66743"
+msgid "A film brighter than your display has to be compressed. Lower: earlier, with more detail left in the highlights and a dimmer picture. Higher: later, with the picture as bright as it was mastered up to further up, and less detail in the highlights. A scene that fits in your display is not touched."
+msgstr "Un film mai luminos decât ecranul dvs. trebuie comprimat. Mai jos: mai devreme, cu mai multe detalii în luminile puternice și o imagine mai întunecată. Mai sus: mai târziu, cu imaginea la fel de luminoasă ca la masterizare până mai sus și mai puține detalii în luminile puternice. O scenă care încape în ecran nu este atinsă."
+
+msgctxt "#66744"
+msgid "Highlights"
+msgstr "Luminile puternice"
+
+msgctxt "#66745"
+msgid "The light just under the maximum. Lower: the highlights are further apart from each other, with more detail. Higher: they are brighter. The maximum does not move."
+msgstr "Lumina chiar sub maxim. Mai jos: luminile puternice sunt mai depărtate între ele, cu mai multe detalii. Mai sus: sunt mai luminoase. Maximul nu se mișcă."
+
+msgctxt "#66746"
+msgid "Midtones"
+msgstr "Tonuri medii"
+
+msgctxt "#66747"
+msgid "The light of faces and rooms, darker or brighter. Black and the maximum do not move."
+msgstr "Lumina fețelor și a camerelor, mai întunecată sau mai luminoasă. Negrul și maximul nu se mișcă."
+
+msgctxt "#66748"
+msgid "Shadows"
+msgstr "Umbre"
+
+msgctxt "#66749"
+msgid "What is almost black, more hidden or easier to see. Black itself stays black."
+msgstr "Ce este aproape negru, mai ascuns sau mai ușor de văzut. Negrul rămâne negru."
+
+msgctxt "#66750"
+msgid "Colour of the highlights"
+msgstr "Culoarea luminilor puternice"
+
+msgctxt "#66751"
+msgid "Lower: the brightest lights go to white, as film does. Higher: they keep more of their own colour. It acts only in the scenes that do not fit in your display."
+msgstr "Mai jos: cele mai puternice lumini devin albe, ca pe peliculă. Mai sus: își păstrează mai mult din culoarea lor. Acționează doar în scenele care nu încap în ecran."
+
+msgctxt "#66752"
+msgid "Time to follow a brighter scene"
+msgstr "Timpul de urmărire a unei scene mai luminoase"
+
+msgctxt "#66753"
+msgid "Within a scene of HDR10 that is measured, how long the picture takes to settle when something brighter appears. At once is the most faithful; a cut to another scene is always followed at once."
+msgstr "Într-o scenă HDR10 măsurată, cât durează până se așază imaginea când apare ceva mai luminos. „Imediat” este cel mai fidel; o trecere la altă scenă este urmărită mereu imediat."
+
+msgctxt "#66754"
+msgid "Time to follow a dimmer scene"
+msgstr "Timpul de urmărire a unei scene mai întunecate"
+
+msgctxt "#66755"
+msgid "How long it takes to open up again when that light goes away within the same scene. As Hades does it, it waits for the next scene, so that nothing is seen to move."
+msgstr "Cât durează până se deschide din nou imaginea când acea lumină dispare în aceeași scenă. Cum face Hades, așteaptă scena următoare, ca să nu se vadă nimic mișcându-se."
+
+msgctxt "#66756"
+msgid "Maximum light of the film"
+msgstr "Lumina maximă a filmului"
+
+msgctxt "#66757"
+msgid "For an HDR10 film whose data say less or more than it has. By default, what the film says, or what is measured in each scene. If less is typed than the film has, what passes it is lost."
+msgstr "Pentru un film HDR10 ale cărui date spun mai puțin sau mai mult decât are. Implicit, ce spune filmul sau ce se măsoară în fiecare scenă. Dacă scrieți mai puțin decât are filmul, ce trece peste se pierde."
+
+msgctxt "#66758"
+msgid "Your curve"
+msgstr "Curba dvs."
+
+msgctxt "#66759"
+msgid "One of the curves drawn on the Hades page of your phone or computer. Some correct the automatic curve of each scene and others replace it. Black, the maximum of your display and the order of the lights are always kept."
+msgstr "Una dintre curbele desenate în pagina Hades de pe telefon sau calculator. Unele corectează curba automată a fiecărei scene, altele o înlocuiesc. Negrul, maximul ecranului și ordinea luminilor se păstrează mereu."
+
+msgctxt "#66760"
+msgid "The automatic one"
+msgstr "Cea automată"
+
+msgctxt "#66761"
+msgid "What the film says"
+msgstr "Ce spune filmul"
+
+msgctxt "#66762"
+msgid "At once"
+msgstr "Imediat"
+
+msgctxt "#66763"
+msgid "Not until the next scene"
+msgstr "Abia la scena următoare"
+
+msgctxt "#66764"
+msgid "{0:.1f} s"
+msgstr "{0:.1f} s"
+
+msgctxt "#66765"
+msgid "{0:+d} %"
+msgstr "{0:+d} %"
+
+msgctxt "#66766"
+msgid "{0:+d}°"
+msgstr "{0:+d}°"
+
+msgctxt "#66767"
+msgid "Saturation"
+msgstr "Saturație"
+
+msgctxt "#66768"
+msgid "How strong the colours of the film are, greys and whites aside: those never change. At the lowest the film is in black and white. No colour goes past what your display can show."
+msgstr "Cât de puternice sunt culorile filmului, în afară de griuri și alburi: acelea nu se schimbă niciodată. La minim filmul este alb-negru. Nicio culoare nu depășește ce poate arăta ecranul."
+
+msgctxt "#66769"
+msgid "Hue"
+msgstr "Nuanță"
+
+msgctxt "#66770"
+msgid "It turns all the colours at once: reds towards orange and greens towards blue, or the other way round. Greys and whites do not change."
+msgstr "Rotește toate culorile deodată: roșurile spre portocaliu și verdele spre albastru sau invers. Griurile și alburile nu se schimbă."
+
+msgctxt "#66771"
+msgid "Saturation of the reds"
+msgstr "Saturația roșurilor"
+
+msgctxt "#66772"
+msgid "Saturation of the yellows"
+msgstr "Saturația galbenului"
+
+msgctxt "#66773"
+msgid "Saturation of the greens"
+msgstr "Saturația verdelui"
+
+msgctxt "#66774"
+msgid "Saturation of the cyans"
+msgstr "Saturația cianului"
+
+msgctxt "#66775"
+msgid "Saturation of the blues"
+msgstr "Saturația albastrului"
+
+msgctxt "#66776"
+msgid "Saturation of the magentas"
+msgstr "Saturația magentei"
+
+msgctxt "#66777"
+msgid "Only of that colour, with the ones beside it joined smoothly. Greys and whites do not change."
+msgstr "Doar a acelei culori, îmbinată lin cu cele de alături. Griurile și alburile nu se schimbă."
+
+msgctxt "#66778"
+msgid "Hue of the reds"
+msgstr "Nuanța roșurilor"
+
+msgctxt "#66779"
+msgid "Hue of the yellows"
+msgstr "Nuanța galbenului"
+
+msgctxt "#66780"
+msgid "Hue of the greens"
+msgstr "Nuanța verdelui"
+
+msgctxt "#66781"
+msgid "Hue of the cyans"
+msgstr "Nuanța cianului"
+
+msgctxt "#66782"
+msgid "Hue of the blues"
+msgstr "Nuanța albastrului"
+
+msgctxt "#66783"
+msgid "Hue of the magentas"
+msgstr "Nuanța magentei"
+
+msgctxt "#66784"
+msgid "It takes that colour towards the ones beside it, and leaves the rest as they are."
+msgstr "Duce acea culoare spre cele de alături și lasă restul cum sunt."
+
+msgctxt "#66785"
+msgid "Black"
+msgstr "Negru"
+
+msgctxt "#66786"
+msgid "White"
+msgstr "Alb"
+
+msgctxt "#66787"
+msgid "Gamma"
+msgstr "Gamma"
+
+msgctxt "#66788"
+msgid "Red, in the light"
+msgstr "Roșu, în lumină"
+
+msgctxt "#66789"
+msgid "Green, in the light"
+msgstr "Verde, în lumină"
+
+msgctxt "#66790"
+msgid "Blue, in the light"
+msgstr "Albastru, în lumină"
+
+msgctxt "#66791"
+msgid "Red, in the dark"
+msgstr "Roșu, în întuneric"
+
+msgctxt "#66792"
+msgid "Green, in the dark"
+msgstr "Verde, în întuneric"
+
+msgctxt "#66793"
+msgid "Blue, in the dark"
+msgstr "Albastru, în întuneric"
+
+msgctxt "#66794"
+msgid "Temperature of the white"
+msgstr "Temperatura albului"
+
+msgctxt "#66795"
+msgid "Tint of the white"
+msgstr "Nuanța albului"
+
+msgctxt "#66796"
+msgid "It lifts or lowers what is almost black, for a display that hides the shadows or shows its black grey."
+msgstr "Ridică sau coboară ce este aproape negru, pentru un ecran care ascunde umbrele sau își arată negrul cenușiu."
+
+msgctxt "#66797"
+msgid "How much of the maximum light is taken away. There is no more than the maximum of your display to give."
+msgstr "Cât se ia din lumina maximă. Nu se poate da mai mult decât maximul ecranului."
+
+msgctxt "#66798"
+msgid "Higher: darker midtones, as on a display with a higher gamma. Black and white do not move."
+msgstr "Mai sus: tonuri medii mai întunecate, ca pe un ecran cu gamma mai mare. Negrul și albul nu se mișcă."
+
+msgctxt "#66799"
+msgid "How much of this colour there is in the bright part of the picture. More of one is less of the other two: nothing goes past the maximum."
+msgstr "Cât este din această culoare în partea luminoasă a imaginii. Mai mult din una înseamnă mai puțin din celelalte două: nimic nu depășește maximul."
+
+msgctxt "#66800"
+msgid "How much of this colour there is next to black. It fades towards white, where it does nothing."
+msgstr "Cât este din această culoare lângă negru. Se estompează spre alb, unde nu face nimic."
+
+msgctxt "#66801"
+msgid "Lower: a warmer white. Higher: a bluer one. The white of films is 6500 K."
+msgstr "Mai jos: un alb mai cald. Mai sus: unul mai albăstrui. Albul filmelor este 6500 K."
+
+msgctxt "#66802"
+msgid "The white, greener or more magenta."
+msgstr "Albul, mai verzui sau mai magenta."
+
+msgctxt "#66803"
+msgid "Back to normal"
+msgstr "Înapoi la normal"
+
+msgctxt "#66804"
+msgid "Everything in this window goes back to its centre."
+msgstr "Tot ce este în această fereastră revine la centru."
+
+msgctxt "#66805"
+msgid "Compare: the left half without it"
+msgstr "Compară: jumătatea stângă fără"
+
+msgctxt "#66806"
+msgid "For 15 seconds, the left half of the film goes without the adjustments of your display. This window steps aside meanwhile: OK brings it back."
+msgstr "Timp de 15 secunde, jumătatea stângă a filmului iese fără reglajele ecranului. Între timp fereastra se dă la o parte: OK o aduce înapoi."
+
+msgctxt "#66807"
+msgid "Red, x"
+msgstr "Roșu, x"
+
+msgctxt "#66808"
+msgid "Red, y"
+msgstr "Roșu, y"
+
+msgctxt "#66809"
+msgid "Green, x"
+msgstr "Verde, x"
+
+msgctxt "#66810"
+msgid "Green, y"
+msgstr "Verde, y"
+
+msgctxt "#66811"
+msgid "Blue, x"
+msgstr "Albastru, x"
+
+msgctxt "#66812"
+msgid "Blue, y"
+msgstr "Albastru, y"
+
+msgctxt "#66813"
+msgid "White, x"
+msgstr "Alb, x"
+
+msgctxt "#66814"
+msgid "White, y"
+msgstr "Alb, y"
+
+msgctxt "#66815"
+msgid "As a meter gives it. The white of films is 0.3127 and 0.3290."
+msgstr "Cum îl dă un aparat de măsură. Albul filmelor este 0,3127 și 0,3290."
+
+msgctxt "#66816"
+msgid "They cannot be the colours of a display, and are not used"
+msgstr "Nu pot fi culorile unui ecran și nu se folosesc"
+
+msgctxt "#66817"
+msgid "The film, by hand"
+msgstr "Filmul, manual"
+
+msgctxt "#66818"
+msgid "Your display, by hand"
+msgstr "Ecranul dvs., manual"
+
+msgctxt "#66819"
+msgid "The picture profile of this film sets it: it is changed in the profile."
+msgstr "Profilul de imagine al acestui film o stabilește: se modifică în profil."
+
+msgctxt "#66820"
+msgid "Nothing is set"
+msgstr "Nimic setat"
+
+msgctxt "#66821"
+msgid "In use"
+msgstr "În uz"
+
+msgctxt "#66822"
+msgid "The TV makes this picture"
+msgstr "Imaginea o face TV-ul"
+
+msgctxt "#66823"
+msgid "This video is drawn without shaders (DRM PRIME)"
+msgstr "Acest videoclip este desenat fără shadere (DRM PRIME)"
+
+msgctxt "#66824"
+msgid "This picture is not mapped to the display"
+msgstr "Această imagine nu este mapată la ecran"
+
+msgctxt "#66825"
+msgid "The scenes of this film are not being measured"
+msgstr "Scenele acestui film nu sunt măsurate"
+
+msgctxt "#66826"
+msgid "This film says it scene by scene"
+msgstr "Acest film o spune scenă cu scenă"
+
+msgctxt "#66827"
+msgid "It cannot be used"
+msgstr "Nu poate fi folosit"
+
+msgctxt "#66828"
+msgid "It is being read"
+msgstr "Se citește"
+
+msgctxt "#66829"
+msgid "It could not be drawn, so the picture goes without it"
+msgstr "Nu a putut fi desenat, deci imaginea iese fără el"
+
+msgctxt "#66830"
+msgid "No video is playing"
+msgstr "Nu se redă niciun videoclip"
+
+msgctxt "#66831"
+msgid "The shape of your screen"
+msgstr "Forma ecranului de proiecție"
+
+msgctxt "#66832"
+msgid "Screen shape"
+msgstr "Forma ecranului"
+
+msgctxt "#66833"
+msgid "For a projector screen wider than 16:9, or a screen whose edges are hidden. The film is fitted whole in it, as large as it can be and without the black bars it carries, and the menus, the subtitles and the photographs go inside too. It is kept for each display. Native Dolby Vision goes in too where nothing of the film is lost by it. A film that only goes in made smaller stays where it is, unless you turn on \"Make native Dolby Vision smaller\" (Expert level)."
+msgstr "Pentru un ecran de proiecție mai lat decât 16:9 sau un ecran cu marginile ascunse. Filmul este încadrat întreg în el, cât de mare se poate și fără benzile negre pe care le poartă, iar meniurile, subtitrările și fotografiile intră și ele înăuntru. Se păstrează pentru fiecare ecran. Dolby Vision nativ intră și el unde nu se pierde nimic din film. Un film care intră doar micșorat rămâne unde este, dacă nu activați „Micșorează Dolby Vision nativ” (nivel Expert)."
+
+msgctxt "#66834"
+msgid "The whole picture"
+msgstr "Toată imaginea"
+
+msgctxt "#66836"
+msgid "Its place"
+msgstr "Locul lui"
+
+msgctxt "#66837"
+msgid "In the middle"
+msgstr "La mijloc"
+
+msgctxt "#66838"
+msgid "At the top"
+msgstr "Sus"
+
+msgctxt "#66839"
+msgid "curve by hand"
+msgstr "curbă manuală"
+
+msgctxt "#66840"
+msgid "colour by hand"
+msgstr "culoare manuală"
+
+msgctxt "#66841"
+msgid "scenes slowed by hand"
+msgstr "scene încetinite manual"
+
+msgctxt "#66842"
+msgid "film light typed"
+msgstr "lumina filmului scrisă"
+
+msgctxt "#66843"
+msgid "By hand"
+msgstr "Manual"
+
+msgctxt "#66844"
+msgid "fine adjustment"
+msgstr "reglaj fin"
+
+msgctxt "#66845"
+msgid "greys"
+msgstr "griuri"
+
+msgctxt "#66846"
+msgid "colours"
+msgstr "culori"
+
+msgctxt "#66847"
+msgid "by hand"
+msgstr "manual"
+
+msgctxt "#66848"
+msgid "not applied: SDR sent as HDR"
+msgstr "neaplicat: SDR trimis ca HDR"
+
+msgctxt "#66849"
+msgid "Off for this video, so that it plays smoothly"
+msgstr "Oprit pentru acest videoclip, ca să ruleze lin"
+
+msgctxt "#66850"
+msgid "At the bottom"
+msgstr "Jos"
+
+msgctxt "#66851"
+msgid "Where your screen is within the picture that the projector sends, when that picture is taller than the screen."
+msgstr "Unde se află ecranul dvs. în imaginea trimisă de proiector, când imaginea este mai înaltă decât ecranul."
+
+msgctxt "#66852"
+msgid "Hidden at the top"
+msgstr "Ascuns sus"
+
+msgctxt "#66853"
+msgid "Hidden at the bottom"
+msgstr "Ascuns jos"
+
+msgctxt "#66854"
+msgid "Hidden at the left"
+msgstr "Ascuns în stânga"
+
+msgctxt "#66855"
+msgid "Hidden at the right"
+msgstr "Ascuns în dreapta"
+
+msgctxt "#66856"
+msgid "How much of the picture is not seen at this edge of your screen. Nothing is drawn there: the film becomes a little smaller and stays whole."
+msgstr "Cât din imagine nu se vede la această margine a ecranului. Acolo nu se desenează nimic: filmul devine puțin mai mic și rămâne întreg."
+
+msgctxt "#66858"
+msgid "Another shape"
+msgstr "Altă formă"
+
+msgctxt "#66859"
+msgid "The width of your screen divided by its height, such as 2.37. From 1 to 4."
+msgstr "Lățimea ecranului împărțită la înălțime, de exemplu 2,37. De la 1 la 4."
+
+msgctxt "#66860"
+msgid "Type a number from 1 to 4, such as 2.37"
+msgstr "Scrieți un număr de la 1 la 4, de exemplu 2,37"
+
+msgctxt "#66861"
+msgid "Adjust it over the picture"
+msgstr "Reglează peste imagine"
+
+msgctxt "#66862"
+msgid "The same values in a small window. With a film behind it, you see it move as you change them."
+msgstr "Aceleași valori într-o fereastră mică. Cu un film în spate, îl vedeți mișcându-se pe măsură ce le schimbați."
+
+msgctxt "#66863"
+msgid "Native Dolby Vision: this film only goes in made smaller, so it stays where it is. The menus and subtitles go inside"
+msgstr "Dolby Vision nativ: acest film intră doar micșorat, deci rămâne unde este. Meniurile și subtitrările intră înăuntru"
+
+msgctxt "#66864"
+msgid "Not used: native Dolby Vision would have to be made smaller"
+msgstr "Nefolosit: Dolby Vision nativ ar trebui micșorat"
+
+msgctxt "#66865"
+msgid "No black bars seen yet"
+msgstr "Nu s-au văzut încă benzi negre"
+
+msgctxt "#66866"
+msgid "The film is being watched to learn its black. Nothing changes yet"
+msgstr "Filmul este urmărit ca să i se învețe negrul. Nimic nu se schimbă încă"
+
+msgctxt "#66867"
+msgid "This film has a true black: there is nothing to take out"
+msgstr "Acest film are negru adevărat: nu e nimic de scos"
+
+msgctxt "#66868"
+msgid "Leave it as it is"
+msgstr "Lasă cum este"
+
+msgctxt "#66869"
+msgid "Learn its black and lower it"
+msgstr "Învață negrul lui și coboară-l"
+
+msgctxt "#66870"
+msgid "A film whose black is grey"
+msgstr "Un film cu negrul cenușiu"
+
+msgctxt "#66871"
+msgid "For a film made with its black too light, where no scene is ever truly dark. Its black is learned over several minutes and many scenes, never from one scene, so a scene in fog stays as it is. It then changes at a cut, and it goes back at once if a darker picture appears. It works on the HDR10 films whose scenes are measured and on the Dolby Vision films that go out as HDR10 or SDR."
+msgstr "Pentru un film făcut cu negrul prea deschis, în care nicio scenă nu este cu adevărat întunecată. Negrul lui este învățat în câteva minute și din multe scene, niciodată dintr-una singură, așa că o scenă în ceață rămâne cum este. Apoi se schimbă la o tăietură de montaj și revine imediat dacă apare o imagine mai întunecată. Funcționează la filmele HDR10 ale căror scene sunt măsurate și la filmele Dolby Vision care ies ca HDR10 sau SDR."
+
+msgctxt "#66872"
+msgid "HDR10 scenes: leave out burnt-in subtitles"
+msgstr "Scene HDR10: ignoră subtitrările arse în imagine"
+
+msgctxt "#66873"
+msgid "When a subtitle that is part of the picture is the brightest thing in a scene, the scene is mapped by the film and not by the letters, so the picture does not change when a line comes and goes. The black bars do not count for the light of the scene either. It changes nothing else."
+msgstr "Când o subtitrare care face parte din imagine este cel mai luminos lucru dintr-o scenă, scena este mapată după film și nu după litere, deci imaginea nu se schimbă când apare și dispare un rând. Nici benzile negre nu contează pentru lumina scenei. Nu schimbă nimic altceva."
+
+msgctxt "#66874"
+msgid "film black lowered"
+msgstr "negrul filmului coborât"
+
+msgctxt "#66875"
+msgid "burnt-in subtitles counted"
+msgstr "subtitrările arse numărate"
+
+msgctxt "#66876"
+msgid "Make native Dolby Vision smaller"
+msgstr "Micșorează Dolby Vision nativ"
+
+msgctxt "#66877"
+msgid "For a film in native Dolby Vision that does not fit in your screen at its own size, such as one of 16:9 on a screen of 2.35:1. On, it is made smaller to go in whole, still in Dolby Vision. Some of its finest detail is lost, as it is when it goes out in HDR10. Off, it stays where it is, with every detail, and part of it falls outside your screen. A film that fits without losing anything goes in by itself."
+msgstr "Pentru un film în Dolby Vision nativ care nu încape pe ecran la mărimea lui, de exemplu unul 16:9 pe un ecran 2.35:1. Pornit: este micșorat ca să intre întreg, tot în Dolby Vision. Se pierde ceva din cele mai fine detalii, ca atunci când iese în HDR10. Oprit: rămâne unde este, cu toate detaliile, iar o parte iese în afara ecranului. Un film care încape fără să piardă nimic intră singur."
+
+msgctxt "#66878"
+msgid "Native Dolby Vision, made smaller to go in whole: some of its finest detail is lost"
+msgstr "Dolby Vision nativ, micșorat ca să intre întreg: se pierde ceva din cele mai fine detalii"
+
+msgctxt "#66879"
+msgid "Native Dolby Vision, back in its place: made smaller, it did not play smoothly"
+msgstr "Dolby Vision nativ, înapoi la locul lui: micșorat, nu rula lin"
+
+msgctxt "#66880"
+msgid "On: native Dolby Vision, moved into your screen at its own size"
+msgstr "Pornit: Dolby Vision nativ, mutat în ecranul dvs. la mărimea lui"
+
+msgctxt "#66900"
+msgid "Each picture mode of the projector keeps its own light, gamma and colours: with another one, those change too."
+msgstr "Fiecare mod de imagine al proiectorului își păstrează lumina, gamma și culorile: cu altul, se schimbă și ele."
+
+msgctxt "#66901"
+msgid "How strong its light is. With more, its fan is louder and its lamp or laser wears out sooner."
+msgstr "Cât de puternică este lumina lui. Cu mai mult, ventilatorul se aude mai tare, iar lampa sau laserul se uzează mai repede."
+
+msgctxt "#66902"
+msgid "The same light, in small steps."
+msgstr "Aceeași lumină, în pași mici."
+
+msgctxt "#66903"
+msgid "It lowers its light by itself in dark scenes, for a deeper black, and raises it again in bright ones."
+msgstr "Își coboară singur lumina în scenele întunecate, pentru un negru mai adânc, și o ridică din nou în cele luminoase."
+
+msgctxt "#66904"
+msgid "It closes its aperture by itself in dark scenes, for a deeper black."
+msgstr "Își închide singur diafragma în scenele întunecate, pentru un negru mai adânc."
+
+msgctxt "#66905"
+msgid "The projector's own control for a deeper black."
+msgstr "Controlul propriu al proiectorului pentru un negru mai adânc."
+
+msgctxt "#66906"
+msgid "The projector's own control of the contrast of dark scenes."
+msgstr "Controlul propriu al proiectorului pentru contrastul scenelor întunecate."
+
+msgctxt "#66907"
+msgid "How the light goes from black to white. For SDR films in a dark room, 2.4 is the usual one."
+msgstr "Cum trece lumina de la negru la alb. Pentru filme SDR într-o cameră întunecată, 2,4 este cel obișnuit."
+
+msgctxt "#66908"
+msgid "The curve that a gamma of your own begins from."
+msgstr "Curba de la care pornește o gamma proprie."
+
+msgctxt "#66909"
+msgid "The tint of white: a lower number is warmer. Films are made for 6500 K."
+msgstr "Nuanța albului: un număr mai mic este mai cald. Filmele sunt făcute pentru 6500 K."
+
+msgctxt "#66910"
+msgid "The colours that the projector expects in the signal. With one that is not that of the film, they look dull or too strong."
+msgstr "Culorile pe care proiectorul le așteaptă în semnal. Cu altele decât ale filmului, par șterse sau prea tari."
+
+msgctxt "#66911"
+msgid "How bright HDR looks as a whole."
+msgstr "Cât de luminos arată HDR în ansamblu."
+
+msgctxt "#66912"
+msgid "Whether it fits HDR to its light once for the whole film, scene by scene or frame by frame."
+msgstr "Dacă adaptează HDR la lumina lui o dată pentru tot filmul, scenă cu scenă sau cadru cu cadru."
+
+msgctxt "#66913"
+msgid "What kind of video the projector takes the signal for. On Automatic, the signal says it."
+msgstr "Drept ce fel de videoclip ia proiectorul semnalul. Pe Automat, o spune semnalul."
+
+msgctxt "#66914"
+msgid "It sets the brightness of HDR by itself, from what the film says of its own light."
+msgstr "Stabilește singur luminozitatea HDR, din ce spune filmul despre propria lumină."
+
+msgctxt "#66915"
+msgid "It fits HDR to your screen, whose size and gain are written in the projector's own menu."
+msgstr "Adaptează HDR la ecranul dvs., a cărui mărime și câștig se scriu în meniul propriu al proiectorului."
+
+msgctxt "#66916"
+msgid "How bright HDR looks with the Theater Optimizer."
+msgstr "Cât de luminos arată HDR cu Theater Optimizer."
+
+msgctxt "#66917"
+msgid "It shows more pixels than its panels have, by moving each one very fast."
+msgstr "Afișează mai mulți pixeli decât au panourile lui, mișcându-l pe fiecare foarte repede."
+
+msgctxt "#66918"
+msgid "How it treats fine detail and edges."
+msgstr "Cum tratează detaliile fine și marginile."
+
+msgctxt "#66919"
+msgid "It makes up frames between those of the film, for a smoother movement. Off, the film stays as it was shot."
+msgstr "Creează cadre între cele ale filmului, pentru o mișcare mai fluidă. Oprit, filmul rămâne cum a fost filmat."
+
+msgctxt "#66920"
+msgid "Less delay between what you press and what you see, for games. A film does not need it."
+msgstr "Mai puțină întârziere între ce apăsați și ce vedeți, pentru jocuri. Un film nu are nevoie."
+
+msgctxt "#66921"
+msgid "The range from black to white that the projector expects. Automatic suits nearly every signal."
+msgstr "Intervalul de la negru la alb pe care îl așteaptă proiectorul. Automat se potrivește aproape oricărui semnal."
+
+msgctxt "#66922"
+msgid "It hides the edges of the picture."
+msgstr "Ascunde marginile imaginii."
+
+msgctxt "#66923"
+msgid "It stretches the picture for an anamorphic lens in front of the projector. Without one, leave it off."
+msgstr "Întinde imaginea pentru o lentilă anamorfică din fața proiectorului. Fără una, lăsați-o oprită."
+
+msgctxt "#66924"
+msgid "The lock of the lens that the projector itself has."
+msgstr "Blocarea obiectivului pe care o are proiectorul însuși."
+
+msgctxt "#66925"
+msgid "It shows the projector's own pattern to focus by, instead of the film."
+msgstr "Afișează modelul propriu al proiectorului pentru focalizare, în loc de film."
+
+msgctxt "#66926"
+msgid "The places of the lens that you saved in the projector. It takes some seconds to get to one."
+msgstr "Pozițiile obiectivului pe care le-ați salvat în proiector. Durează câteva secunde să ajungă la una."
+
+msgctxt "#66927"
+msgid "The signal that reaches the projector, as the projector itself says: a way to know whether something in between changes what Hades sends."
+msgstr "Semnalul care ajunge la proiector, așa cum spune proiectorul: un mod de a afla dacă ceva de pe parcurs schimbă ce trimite Hades."
+
+msgctxt "#66928"
+msgid "How long its lamp or laser has been lit, as the projector counts it."
+msgstr "De cât timp este aprinsă lampa sau laserul, cum numără proiectorul."
+
+msgctxt "#66929"
+msgid "Once off, it cools down for a while before it can be turned on again."
+msgstr "După oprire, se răcește o vreme înainte de a putea fi pornit din nou."
+
+msgctxt "#66930"
+msgid "What few people change: it is there from the beginning where your settings are at the level Advanced or Expert."
+msgstr "Ce schimbă puțini: este de la început unde setările dvs. sunt la nivelul Avansat sau Expert."
+
+msgctxt "#66931"
+msgid "A curve that is not saved yet"
+msgstr "O curbă care nu este încă salvată"
+
+msgctxt "#66932"
+msgid "Curve {}"
+msgstr "Curba {}"
+
+msgctxt "#66933"
+msgid "Recent searches"
+msgstr "Căutări recente"
+
+msgctxt "#66934"
+msgid "Clear recent searches"
+msgstr "Șterge căutările recente"
+
+msgctxt "#66935"
+msgid "Searches in"
+msgstr "Caută în"
+
+msgctxt "#66950"
+msgid "Raise the clock of the graphics card when a video falls behind"
+msgstr "Crește frecvența plăcii grafice când un videoclip rămâne în urmă"
+
+msgctxt "#66951"
+msgid "Only for AMD graphics. Some of them, above all those that are part of the processor, stay at a low clock while a demanding video plays, and pictures are lost. When Hades measures that, it raises the clock for that video, checks that it helps, and undoes it if it does not. The clock goes back to what it was when the video ends or is paused. The pictures are the same; the PC uses more power meanwhile. Nothing changes for a video that plays well."
+msgstr "Doar pentru plăci grafice AMD. Unele, mai ales cele integrate în procesor, rămân la o frecvență mică în timp ce se redă un videoclip solicitant și se pierd imagini. Când Hades măsoară asta, crește frecvența pentru acel videoclip, verifică dacă ajută și anulează dacă nu. Frecvența revine la cum era când videoclipul se termină sau e pus pe pauză. Imaginile sunt aceleași; PC-ul consumă între timp mai mult curent. La un videoclip care se redă bine nu se schimbă nimic."
+
+msgctxt "#66952"
+msgid "The graphics card does not draw all the pictures of this 3D video in time. Both views are shown."
+msgstr "Placa grafică nu desenează la timp toate imaginile acestui videoclip 3D. Se afișează ambele vederi."
+
+msgctxt "#66953"
+msgid "Copying the pictures of the two views of this 3D video takes longer than there is time for. Both views are shown."
+msgstr "Copierea imaginilor celor două vederi ale acestui videoclip 3D durează mai mult decât timpul disponibil. Se afișează ambele vederi."
+
+msgctxt "#66954"
+msgid "This 3D video is shown with fewer pictures a second, at even distances: the graphics card does not draw them all in time."
+msgstr "Acest videoclip 3D este afișat cu mai puține imagini pe secundă, la intervale egale: placa grafică nu le desenează pe toate la timp."
+
+msgctxt "#66955"
+msgid "The video is shown in a 48 Hz mode that the display does not announce. Keep it only if the whole picture is steady and its colours are right, in the video and in this window: some displays show nothing, and others a picture broken into lines or with wrong colours. Without an answer, Kodi goes back to its own choice in {0} seconds. The answer is kept for this display."
+msgstr "Videoclipul este afișat într-un mod de 48 Hz pe care ecranul nu îl anunță. Păstrați-l doar dacă toată imaginea este stabilă și culorile sunt corecte, în videoclip și în această fereastră: unele ecrane nu arată nimic, altele o imagine ruptă în linii sau cu culori greșite. Fără răspuns, Kodi revine la alegerea proprie în {0} secunde. Răspunsul este păstrat pentru acest ecran."
+
+msgctxt "#66956"
+msgid "Kodi is back in its own choice. The next video of 48 fps tries another form of 48 Hz on this display."
+msgstr "Kodi a revenit la alegerea proprie. Următorul videoclip de 48 fps încearcă altă formă de 48 Hz pe acest ecran."
+
+msgctxt "#66957"
+msgid "Off (the default): a video of 47.952 or 48 fps plays in the mode that Kodi chooses among those that the display announces. On: where the display announces no 48 Hz mode at that size, such a video gets one made of a mode of the display's own, for that video only. Two forms are tried, one after the other: the display's 60 Hz mode at four fifths of its speed, which needs the least of the cable and the display, only where the display's own description allows it; and, with the next such video, its 24 Hz mode at twice its speed. The first time on a display, at a size and for SDR or HDR, Kodi asks whether the picture is right, and goes back to its own choice by itself after 15 seconds without an answer; the answer is kept for that display. Turning the setting off forgets every answer: turned on again, it asks again. A 3D video gets it only where the display is switched to 3D with its remote: with Switch the display to 3D (HDMI) at Automatic, keep 2160p or Off, unless the display takes that 3D by itself. Not where Kodi's choice already shows each picture the same number of times, nor with a refresh rate override of advancedsettings.xml, nor where Video at its own rate with VRR plays the video; with a whitelist, only where it has the 60 or 24 Hz mode of that size. Native Dolby Vision is not sent at 48 Hz (as in any 48 Hz mode). Risk: in a mode that it does not announce, the display may show no picture, or a wrong one: wait 15 seconds, or press Back."
+msgstr "Oprit (implicit): un videoclip de 47,952 sau 48 fps se redă în modul pe care Kodi îl alege dintre cele anunțate de ecran. Pornit: unde ecranul nu anunță niciun mod de 48 Hz la acea dimensiune, un asemenea videoclip primește unul făcut dintr-un mod propriu al ecranului, doar pentru el. Se încearcă două forme, una după alta: modul de 60 Hz al ecranului la patru cincimi din viteză, care cere cel mai puțin de la cablu și ecran, doar unde descrierea proprie a ecranului o permite; apoi, la următorul asemenea videoclip, modul lui de 24 Hz la viteză dublă. Prima dată pe un ecran, la o dimensiune și pentru SDR sau HDR, Kodi întreabă dacă imaginea este corectă și revine singur la alegerea proprie după 15 secunde fără răspuns; răspunsul este păstrat pentru acel ecran. Oprirea setării uită toate răspunsurile: repornită, întreabă din nou. Un videoclip 3D îl primește doar unde ecranul este trecut în 3D cu telecomanda lui: cu Comută ecranul în 3D (HDMI) pe Automat, păstrează 2160p sau Oprit, dacă ecranul nu preia singur acel 3D. Nu unde alegerea Kodi arată deja fiecare imagine de același număr de ori, nici cu o suprascriere a frecvenței de reîmprospătare din advancedsettings.xml, nici unde Videoclip la ritmul propriu cu VRR redă videoclipul; cu o listă albă, doar unde aceasta are modul de 60 sau 24 Hz de acea dimensiune. Dolby Vision nativ nu se trimite la 48 Hz (ca în orice mod de 48 Hz). Risc: într-un mod pe care nu îl anunță, ecranul poate să nu arate nimic sau să arate greșit: așteptați 15 secunde sau apăsați Înapoi."
+
+msgctxt "#66958"
+msgid "Swap the eyes (until Kodi is closed)"
+msgstr "Inversează ochii (până la închiderea Kodi)"
+
+msgctxt "#66959"
+msgid "For glasses that show each eye the picture of the other one. Some active glasses (DLP-Link) do it at random each time they are turned on: depth looks wrong, and what is near seems far, in every film and in the menus too. Everything goes to the other eye: the film, the subtitles and the menus. It lasts until Kodi is closed and is not kept with the film. Also with Ctrl+Shift+E on a keyboard or the blue key of a remote held down, while the video is on the screen, and as the action StereoSwapEyes for any other key."
+msgstr "Pentru ochelari care arată fiecărui ochi imaginea celuilalt. Unii ochelari activi (DLP-Link) o fac la întâmplare de fiecare dată când sunt porniți: adâncimea pare greșită, iar ce e aproape pare departe, în orice film și în meniuri. Totul trece la celălalt ochi: filmul, subtitrările și meniurile. Durează până la închiderea Kodi și nu se păstrează cu filmul. Și cu Ctrl+Shift+E pe tastatură sau cu butonul albastru al telecomenzii ținut apăsat, cât videoclipul e pe ecran, și ca acțiunea StereoSwapEyes pentru orice altă tastă."
+
+msgctxt "#66960"
+msgid "For a film whose own two pictures are the wrong way round: depth looks wrong in this film, and right in the menus and in others. Only the film changes, and it is kept with it. Where every film and the menus look wrong, the glasses are the cause: use \"Swap the eyes\"."
+msgstr "Pentru un film ale cărui două imagini sunt inversate: adâncimea pare greșită în acest film și corectă în meniuri și în altele. Se schimbă doar filmul, iar asta se păstrează cu el. Unde orice film și meniurile arată greșit, cauza sunt ochelarii: folosiți „Inversează ochii”."
+
+msgctxt "#66961"
+msgid "Eyes swapped, until Kodi is closed"
+msgstr "Ochi inversați, până la închiderea Kodi"
+
+msgctxt "#66962"
+msgid "Eyes no longer swapped"
+msgstr "Ochii nu mai sunt inversați"
+
+msgctxt "#66963"
+msgid "Nothing is shown in 3D now: the eyes stay as they are"
+msgstr "Acum nu se afișează nimic în 3D: ochii rămân cum sunt"
+
+msgctxt "#66964"
+msgid "Depth of the whole 3D picture"
+msgstr "Adâncimea întregii imagini 3D"
+
+msgctxt "#66965"
+msgid "Moves the whole picture of 3D videos nearer or farther: each step moves the pictures of the two eyes apart by a thousandth of the width, half to each eye. 0 (the default) leaves the film as it was made. Above 0 everything comes towards you; below 0 everything moves back, behind the screen, which helps where things leave the screen too much or the edges of the screen cut them. Subtitles and menus go with it. It changes where everything stands, not how much depth there is between things. Where nothing of the film would be left for one of the eyes, a thin black strip is shown at both sides, a hundredth of the width at most: nothing is made up and the picture is not enlarged. On a large screen use small steps: your eyes must never have to turn outwards. It is seen as it changes in the 3D menu and the video settings of the player, and applies to every 3D video until it is changed."
+msgstr "Aduce mai aproape sau mai departe toată imaginea videoclipurilor 3D: fiecare pas depărtează imaginile celor doi ochi cu o miime din lățime, jumătate pentru fiecare ochi. 0 (implicit) lasă filmul cum a fost făcut. Peste 0 totul vine spre dvs.; sub 0 totul se retrage, în spatele ecranului, ceea ce ajută unde lucrurile ies prea mult din ecran sau sunt tăiate de margini. Subtitrările și meniurile merg cu el. Schimbă unde stă totul, nu câtă adâncime este între lucruri. Unde unui ochi nu i-ar rămâne nimic din film, se afișează o bandă neagră subțire pe ambele laturi, de cel mult o sutime din lățime: nu se inventează nimic și imaginea nu este mărită. Pe un ecran mare folosiți pași mici: ochii nu trebuie să fie nevoiți niciodată să se întoarcă în afară. Se vede cum se schimbă în meniul 3D și în setările video ale playerului și se aplică tuturor videoclipurilor 3D până la modificare."
+
+msgctxt "#66966"
+msgid "Nothing is shown in 3D now: there is no depth to change"
+msgstr "Acum nu se afișează nimic în 3D: nu există adâncime de schimbat"
+
+msgctxt "#66967"
+msgid "3D: a whole picture for each eye"
+msgstr "3D: o imagine întreagă pentru fiecare ochi"
+
+msgctxt "#66968"
+msgid "Which eye sees what, how much leaks from one eye to the other, fine lines, depth, black, white and greys. 1920x1080 for each eye, as on a 3D Blu-ray."
+msgstr "Ce ochi vede ce, cât trece de la un ochi la altul, linii fine, adâncime, negru, alb și griuri. 1920x1080 pentru fiecare ochi, ca pe un Blu-ray 3D."
+
+msgctxt "#66969"
+msgid "3D: side by side, half"
+msgstr "3D: cadru lângă cadru, jumătate"
+
+msgctxt "#66970"
+msgid "The same test pictures as in the films with both eyes side by side in one picture: half the width for each eye."
+msgstr "Aceleași imagini de test ca în filmele cu ambii ochi unul lângă altul într-o imagine: jumătate din lățime pentru fiecare ochi."
+
+msgctxt "#66971"
+msgid "3D: top and bottom, half"
+msgstr "3D: deasupra și dedesubt, jumătate"
+
+msgctxt "#66972"
+msgid "The same cards as in the films with one eye above the other in one picture: half the height for each eye."
+msgstr "Aceleași cartele ca în filmele cu un ochi deasupra celuilalt într-o imagine: jumătate din înălțime pentru fiecare ochi."
+
+msgctxt "#66973"
+msgid "Which eye sees what"
+msgstr "Ce ochi vede ce"
+
+msgctxt "#66974"
+msgid "Close your right eye: only an arrow to the left and an L must be left. Close the left one: only an arrow to the right and an R. If it is the other way round, the eyes are swapped: press Ctrl+Shift+E, or hold down the blue key of the remote."
+msgstr "Închideți ochiul drept: trebuie să rămână doar o săgeată spre stânga și un L. Închideți stângul: doar o săgeată spre dreapta și un R. Dacă e invers, ochii sunt inversați: apăsați Ctrl+Shift+E sau țineți apăsat butonul albastru al telecomenzii."
+
+msgctxt "#66975"
+msgid "What leaks from one eye to the other"
+msgstr "Ce trece de la un ochi la celălalt"
+
+msgctxt "#66976"
+msgid "Close one eye, then the other: the left eye must see pure red, and the right eye pure green. What each one sees of the other colour is light that leaks."
+msgstr "Închideți un ochi, apoi pe celălalt: ochiul stâng trebuie să vadă roșu pur, iar cel drept verde pur. Ce vede fiecare din cealaltă culoare este lumină care trece."
+
+msgctxt "#66977"
+msgid "How much leaks"
+msgstr "Cât trece"
+
+msgctxt "#66978"
+msgid "Close your left eye and look at the top; then the right one, and look at the bottom. The big rectangle beside the numbers must be black. If it is grey, the patch that looks like it says how many per cent of the light leaks."
+msgstr "Închideți ochiul stâng și priviți sus; apoi dreptul și priviți jos. Dreptunghiul mare de lângă numere trebuie să fie negru. Dacă e gri, pătratul care îi seamănă spune ce procent din lumină trece."
+
+msgctxt "#66979"
+msgid "Detail of each eye"
+msgstr "Detaliile fiecărui ochi"
+
+msgctxt "#66980"
+msgid "Lines 1, 2 and 4 pixels thick: upright above, lying below. Where they look like the even grey on the right, that detail is lost: above, part of the width; below, part of the height."
+msgstr "Linii de 1, 2 și 4 pixeli grosime: verticale sus, orizontale jos. Unde arată ca griul uniform din dreapta, acel detaliu se pierde: sus, o parte din lățime; jos, o parte din înălțime."
+
+msgctxt "#66981"
+msgid "Depth"
+msgstr "Adâncime"
+
+msgctxt "#66982"
+msgid "The boxes must come closer from 1 to 5: 1 is the farthest, 3 is on the screen and 5 is the nearest. If they move away instead, the eyes are swapped."
+msgstr "Cutiile trebuie să se apropie de la 1 la 5: 1 este cea mai îndepărtată, 3 este pe ecran și 5 cea mai apropiată. Dacă se depărtează, ochii sunt inversați."
+
+msgctxt "#66983"
+msgid "Black in 3D"
+msgstr "Negrul în 3D"
+
+msgctxt "#66984"
+msgid "With the glasses on, the bars in the middle and on the right must just show; the one on the left must not."
+msgstr "Cu ochelarii pe ochi, barele din mijloc și din dreapta trebuie abia să se vadă; cea din stânga nu."
+
+msgctxt "#66985"
+msgid "White in 3D"
+msgstr "Albul în 3D"
+
+msgctxt "#66986"
+msgid "The six bars on the left, up to white, must be told apart from one another. If they are all alike, the picture has been made brighter than it can show."
+msgstr "Cele șase bare din stânga, până la alb, trebuie să se deosebească între ele. Dacă sunt toate la fel, imaginea a fost făcută mai luminoasă decât poate arăta."
+
+msgctxt "#66987"
+msgid "Greys in 3D"
+msgstr "Griurile în 3D"
+
+msgctxt "#66988"
+msgid "The ramp must be even and without colour, and each step below it must be told from the next one."
+msgstr "Degradeul trebuie să fie uniform și fără culoare, iar fiecare treaptă de sub el trebuie să se deosebească de următoarea."
+
+msgctxt "#66989"
+msgid "Shown in"
+msgstr "Afișat în"
+
+msgctxt "#66990"
+msgid "Brighter in 3D"
+msgstr "Mai luminos în 3D"
+
+msgctxt "#66991"
+msgid "3D glasses take away more than half of the light. This raises the midtones of what is shown in 3D, for both eyes alike. Black and the brightest white stay where they are, and nothing changes in 2D. It has no effect on Dolby Vision or HDR that your display adapts by itself."
+msgstr "Ochelarii 3D opresc mai mult de jumătate din lumină. Aceasta ridică tonurile medii ale celor afișate în 3D, la fel pentru ambii ochi. Negrul și cel mai strălucitor alb rămân unde sunt, iar în 2D nu se schimbă nimic. Nu are efect asupra Dolby Vision sau HDR pe care ecranul le adaptează singur."
+
+msgctxt "#66992"
+msgid "This display takes 3D only up to {0}: it goes out there, and the display switches to 3D by itself. Each eye has {1}.[CR]At {2} each eye would have {3}. {4}"
+msgstr "Acest ecran acceptă 3D doar până la {0}: iese acolo, iar ecranul trece singur în 3D. Fiecare ochi are {1}.[CR]La {2} fiecare ochi ar avea {3}. {4}"
+
+msgctxt "#66993"
+msgid "You then switch the display to 3D yourself, with its remote control, at the start and at the end of each film."
+msgstr "Treceți apoi dvs. ecranul în 3D, cu telecomanda lui, la începutul și la sfârșitul fiecărui film."
+
+msgctxt "#66994"
+msgid "Hades then switches the projector to 3D over the network, and back at the end of the film."
+msgstr "Hades trece atunci proiectorul în 3D prin rețea și înapoi la sfârșitul filmului."
+
+msgctxt "#66995"
+msgid "Keep {0}"
+msgstr "Păstrează {0}"
+
+msgctxt "#66996"
+msgid "Stay at {0}"
+msgstr "Rămâi la {0}"
+
+msgctxt "#66997"
+msgid "Switch the projector to 3D"
+msgstr "Treci proiectorul în 3D"
+
+msgctxt "#66998"
+msgid "Some 3D goes out without telling the projector, which then shows the two halves side by side: 3D at 2160p on a projector that takes 3D only up to 1080p, or at a 48 Hz it does not announce. With this on, Hades sets the projector's own 3D setting as such a film starts, and puts back what it had when it ends. Only on the JVC models that have this command; on the others nothing is sent."
+msgstr "Unele semnale 3D ies fără să anunțe proiectorul, care atunci arată cele două jumătăți una lângă alta: 3D la 2160p pe un proiector care acceptă 3D doar până la 1080p sau la un 48 Hz pe care nu îl anunță. Cu aceasta pornită, Hades stabilește setarea 3D proprie a proiectorului când începe un asemenea film și pune la loc ce era când se termină. Doar la modelele JVC care au această comandă; celorlalte nu li se trimite nimic."
+
+msgctxt "#67000"
+msgid "Safe picture"
+msgstr "Imagine sigură"
+
+msgctxt "#67001"
+msgid "A phone asked for the simplest picture there is, 1080p at 60 Hz without HDR. What you had before is kept. What do you want to do with it?"
+msgstr "Un telefon a cerut cea mai simplă imagine posibilă, 1080p la 60 Hz fără HDR. Ce aveați înainte este păstrat. Ce vreți să faceți cu ea?"
+
+msgctxt "#67002"
+msgid "Back to mine"
+msgstr "Înapoi la a mea"
+
+msgctxt "#67003"
+msgid "Keep this one"
+msgstr "Păstrează-o pe aceasta"
+
+msgctxt "#67004"
+msgid "Decide later"
+msgstr "Decide mai târziu"
+
+msgctxt "#67005"
+msgid "Key for one phone"
+msgstr "Cheie pentru un telefon"
+
+msgctxt "#67006"
+msgid "This phone came in with the key that was in the boot partition: {0:s}. It can see why the TV shows nothing, take the report and ask for the safe picture, and nothing else. It ends by itself within a day. Do you want to keep it until then?"
+msgstr "Acest telefon a intrat cu cheia care era în partiția de pornire: {0:s}. Poate vedea de ce TV-ul nu arată nimic, poate lua raportul și cere imaginea sigură, nimic altceva. Se încheie singur într-o zi. Vreți să o păstrați până atunci?"
+
+msgctxt "#67007"
+msgid "Keep it"
+msgstr "Păstreaz-o"
+
+msgctxt "#67008"
+msgid "Take it away"
+msgstr "Retrage-o"
+
+msgctxt "#67009"
+msgid "It was in the boot partition. No phone has come in with it yet."
+msgstr "Era în partiția de pornire. Niciun telefon nu a intrat încă cu ea."
+
+msgctxt "#67010"
+msgid "Only for a TV that shows nothing"
+msgstr "Doar pentru un TV care nu arată nimic"
+
+msgctxt "#67011"
+msgid "Remove this key? Nobody gets in with it any more, and nothing else changes."
+msgstr "Eliminați această cheie? Nimeni nu mai intră cu ea și nimic altceva nu se schimbă."
+
+msgctxt "#67040"
+msgid "Calibrate with a colour meter"
+msgstr "Calibrare cu un colorimetru"
+
+msgctxt "#67041"
+msgid "A colour meter is a small USB device that looks at the screen and reads its light. With one plugged in, Hades shows some colours, reads what the display really gives and corrects the rest, step by step and in plain words. Nothing changes until you keep the result, and one button puts back what there was. Without a meter it says which ones work."
+msgstr "Un colorimetru este un mic dispozitiv USB care privește ecranul și îi citește lumina. Cu unul conectat, Hades afișează câteva culori, citește ce dă de fapt ecranul și corectează restul, pas cu pas și în cuvinte simple. Nimic nu se schimbă până nu păstrați rezultatul, iar un singur buton pune la loc ce era. Fără colorimetru, spune care funcționează."
+
+msgctxt "#67042"
+msgid "The meter reads what this display really shows, and Hades corrects the rest. Nothing changes until you keep the result, and one button puts back what there was."
+msgstr "Colorimetrul citește ce arată cu adevărat acest ecran, iar Hades corectează restul. Nimic nu se schimbă până nu păstrați rezultatul, iar un singur buton pune la loc ce era."
+
+msgctxt "#67043"
+msgid "Meter: {0:s}"
+msgstr "Colorimetru: {0:s}"
+
+msgctxt "#67044"
+msgid "No colour meter is plugged in: a small USB device that reads the light of a screen. These work: {0:s}. Plug one in and this goes on."
+msgstr "Niciun colorimetru nu este conectat: un mic dispozitiv USB care citește lumina unui ecran. Acestea funcționează: {0:s}. Conectați unul și se continuă."
+
+msgctxt "#67045"
+msgid "It corrects SDR, and the HDR and Dolby Vision that Hades adapts to this display. Native Dolby Vision stays as it is: there the TV makes the picture."
+msgstr "Corectează SDR, precum și HDR și Dolby Vision pe care Hades le adaptează la acest ecran. Dolby Vision nativ rămâne cum este: acolo TV-ul face imaginea."
+
+msgctxt "#67046"
+msgid "Put back what there was ({0:s})"
+msgstr "Pune la loc ce era ({0:s})"
+
+msgctxt "#67047"
+msgid "Something is playing, and it has to stop while the display is measured. You can go on with it afterwards. Stop it?"
+msgstr "Se redă ceva și trebuie oprit cât se măsoară ecranul. Puteți continua apoi. Îl opriți?"
+
+msgctxt "#67048"
+msgid "This meter needs some codes"
+msgstr "Acest colorimetru are nevoie de niște coduri"
+
+msgctxt "#67049"
+msgid "They come with ArgyllCMS, a free program. Download them now from Debian, which publishes it? It is a download of 7 MB, only this once, and only the codes are kept."
+msgstr "Vin cu ArgyllCMS, un program gratuit. Le descărcați acum de la Debian, care îl publică? Este o descărcare de 7 MB, doar o dată, și se păstrează doar codurile."
+
+msgctxt "#67050"
+msgid "Without the internet, that same file can be given to Hades from its page in a browser."
+msgstr "Fără internet, același fișier poate fi dat lui Hades din pagina lui din browser."
+
+msgctxt "#67051"
+msgid "Downloading the codes…"
+msgstr "Se descarcă codurile…"
+
+msgctxt "#67052"
+msgid "One moment…"
+msgstr "Un moment…"
+
+msgctxt "#67053"
+msgid "Cover the meter"
+msgstr "Acoperiți colorimetrul"
+
+msgctxt "#67054"
+msgid "This meter reads its own dark first. Put its cap on, or lay it face down on a table, and go on."
+msgstr "Acest colorimetru își citește mai întâi propriul întuneric. Puneți-i capacul sau așezați-l cu fața în jos pe o masă, apoi continuați."
+
+msgctxt "#67055"
+msgid "Put the meter on the square"
+msgstr "Puneți colorimetrul pe pătrat"
+
+msgctxt "#67056"
+msgid "Hang it over the top of the screen, with its lens flat against the grey square, and leave it still. With a projector, stand it facing the square. Turn the lights down."
+msgstr "Atârnați-l peste partea de sus a ecranului, cu lentila lipită de pătratul gri, și lăsați-l nemișcat. La un proiector, așezați-l cu fața spre pătrat. Reduceți luminile."
+
+msgctxt "#67057"
+msgid "It reads {0:s} cd/m²"
+msgstr "Citește {0:s} cd/m²"
+
+msgctxt "#67058"
+msgid "Its readings agree: you can go on."
+msgstr "Citirile concordă: puteți continua."
+
+msgctxt "#67059"
+msgid "Waiting for its readings to agree…"
+msgstr "Se așteaptă ca citirile să concorde…"
+
+msgctxt "#67060"
+msgid "Check the meter"
+msgstr "Verifică colorimetrul"
+
+msgctxt "#67061"
+msgid "Measuring. There are only colours on the screen now; any button makes a pause."
+msgstr "Se măsoară. Acum pe ecran sunt doar culori; orice buton face o pauză."
+
+msgctxt "#67062"
+msgid "The meter reads this display well"
+msgstr "Colorimetrul citește bine acest ecran"
+
+msgctxt "#67063"
+msgid "Its readings repeat to within {0:s} %."
+msgstr "Citirile se repetă cu o abatere de cel mult {0:s} %."
+
+msgctxt "#67064"
+msgid "The room is dark enough."
+msgstr "Camera este destul de întunecată."
+
+msgctxt "#67065"
+msgid "Some light of the room, or of the display itself, is in its black ({0:s} cd/m²). With less light in the room the dark tones come out better."
+msgstr "Puțină lumină din cameră sau de la ecran este în negrul lui ({0:s} cd/m²). Cu mai puțină lumină în cameră, tonurile întunecate ies mai bine."
+
+msgctxt "#67066"
+msgid "What kind of display is it?"
+msgstr "Ce fel de ecran este?"
+
+msgctxt "#67067"
+msgid "Each kind makes its light in its own way, and the meter reads better when it knows. It is on the box, or on the page of the shop."
+msgstr "Fiecare fel își face lumina în alt mod, iar colorimetrul citește mai bine când îl știe. Scrie pe cutie sau în pagina magazinului."
+
+msgctxt "#67068"
+msgid "LED or LCD TV (the usual kind, neither QLED nor OLED)"
+msgstr "TV LED sau LCD (cel obișnuit, nici QLED, nici OLED)"
+
+msgctxt "#67069"
+msgid "Wide-colour LED or LCD (its box says wide colour, or DCI-P3)"
+msgstr "LED sau LCD cu gamă largă (pe cutie scrie wide colour sau DCI-P3)"
+
+msgctxt "#67070"
+msgid "QLED or quantum dots (QNED, ULED, NanoCell)"
+msgstr "QLED sau puncte cuantice (QNED, ULED, NanoCell)"
+
+msgctxt "#67071"
+msgid "Wide-colour monitor (its box says GB-LED)"
+msgstr "Monitor cu gamă largă (pe cutie scrie GB-LED)"
+
+msgctxt "#67072"
+msgid "Older LCD with a lamp (CCFL)"
+msgstr "LCD mai vechi cu lampă (CCFL)"
+
+msgctxt "#67073"
+msgid "Mini-LED (Neo QLED, QD-Mini LED)"
+msgstr "Mini-LED (Neo QLED, QD-Mini LED)"
+
+msgctxt "#67074"
+msgid "OLED (LG, Sony, Panasonic, Philips)"
+msgstr "OLED (LG, Sony, Panasonic, Philips)"
+
+msgctxt "#67075"
+msgid "QD-OLED (Samsung, Sony, and many monitors)"
+msgstr "QD-OLED (Samsung, Sony și multe monitoare)"
+
+msgctxt "#67076"
+msgid "Laser of three colours (projector or TV: RGB, Triple Laser)"
+msgstr "Laser în trei culori (proiector sau TV: RGB, Triple Laser)"
+
+msgctxt "#67077"
+msgid "Laser and phosphor projector (the usual laser, a blue one)"
+msgstr "Proiector cu laser și fosfor (laserul obișnuit, unul albastru)"
+
+msgctxt "#67078"
+msgid "Projector with a lamp or LEDs"
+msgstr "Proiector cu lampă sau LED-uri"
+
+msgctxt "#67079"
+msgid "I do not know"
+msgstr "Nu știu"
+
+msgctxt "#67080"
+msgid "It goes on just the same. The colours may come out a little less exact."
+msgstr "Se continuă oricum. Culorile pot ieși puțin mai puțin exacte."
+
+msgctxt "#67081"
+msgid "Your own file"
+msgstr "Fișierul dvs."
+
+msgctxt "#67082"
+msgid "What shall we measure?"
+msgstr "Ce măsurăm?"
+
+msgctxt "#67083"
+msgid "Most of TV, and films in HD."
+msgstr "Majoritatea televiziunii și filmele în HD."
+
+msgctxt "#67084"
+msgid "HDR10, HLG and Dolby Vision, where Hades adapts them to this display."
+msgstr "HDR10, HLG și Dolby Vision, unde Hades le adaptează la acest ecran."
+
+msgctxt "#67085"
+msgid "With your settings SDR goes out inside HDR, so it is corrected with HDR."
+msgstr "Cu setările dvs., SDR iese în interiorul HDR, deci se corectează odată cu HDR."
+
+msgctxt "#67086"
+msgid "Now this display does not say that it takes HDR. On many TVs it is turned on in the settings of its HDMI input."
+msgstr "Acest ecran nu spune acum că acceptă HDR. La multe TV-uri se activează în setările intrării HDMI."
+
+msgctxt "#67087"
+msgid "With this graphics card the picture goes out in a way that cannot be corrected."
+msgstr "Cu această placă grafică imaginea iese într-un mod care nu poate fi corectat."
+
+msgctxt "#67088"
+msgid "The TV's own picture mode"
+msgstr "Modul de imagine propriu al TV-ului"
+
+msgctxt "#67089"
+msgid "Choose in the TV the picture mode that you watch films with, usually Cinema or Filmmaker, and turn off what changes the brightness by itself. The correction is made for that mode: if you change it, measure again."
+msgstr "Alegeți în TV modul de imagine cu care vă uitați la filme, de obicei Cinema sau Filmmaker, și opriți ce schimbă singur luminozitatea. Corecția se face pentru acel mod: dacă îl schimbați, măsurați din nou."
+
+msgctxt "#67090"
+msgid "How much?"
+msgstr "Cât de mult?"
+
+msgctxt "#67091"
+msgid "About {0:s} min."
+msgstr "Circa {0:s} min."
+
+msgctxt "#67092"
+msgid "Only measure"
+msgstr "Doar măsoară"
+
+msgctxt "#67093"
+msgid "Writes down the real brightness, black and colours of your display. It corrects nothing."
+msgstr "Notează luminozitatea reală, negrul și culorile ecranului. Nu corectează nimic."
+
+msgctxt "#67094"
+msgid "Measure and correct the greys"
+msgstr "Măsoară și corectează griurile"
+
+msgctxt "#67095"
+msgid "Whites and greys lose their tint, and shadows and lights go where they should."
+msgstr "Albul și griurile își pierd nuanța, iar umbrele și luminile ajung unde trebuie."
+
+msgctxt "#67096"
+msgid "All of it"
+msgstr "Tot"
+
+msgctxt "#67097"
+msgid "The greys, and the colours too."
+msgstr "Griurile și culorile."
+
+msgctxt "#67098"
+msgid "Colours that are measured"
+msgstr "Culorile care se măsoară"
+
+msgctxt "#67099"
+msgid "Size of the square"
+msgstr "Mărimea pătratului"
+
+msgctxt "#67100"
+msgid "Dolby Vision for 3D films shown in 2D"
+msgstr "Dolby Vision pentru filme 3D afișate în 2D"
+
+msgctxt "#67101"
+msgid "Some 3D films are made in Dolby Vision, those for the Vision Pro for example. When one of them plays in 2D, LibreELEC Hades sends it as HDR10, rebuilt with its Dolby Vision, or as HLG where the film is made over HLG. With this on, it goes out as Dolby Vision, as any other film does. When you turn this on, a test pattern plays for a few seconds and you are asked whether you see it well. If the screen stays dark, do nothing: everything goes back by itself and this stays off. Your Yes is kept for this display only. In 3D nothing changes. It has not been tried on a real display yet."
+msgstr "Unele filme 3D sunt făcute în Dolby Vision, de exemplu cele pentru Vision Pro. Când unul dintre ele se redă în 2D, LibreELEC Hades îl trimite ca HDR10, reconstruit cu Dolby Vision-ul lui, sau ca HLG unde filmul este făcut peste HLG. Cu aceasta pornită, iese ca Dolby Vision, ca orice alt film. Când activați aceasta, se redă câteva secunde o imagine de test și sunteți întrebat dacă o vedeți bine. Dacă ecranul rămâne negru, nu faceți nimic: totul revine singur, iar aceasta rămâne dezactivată. „Da” este păstrat doar pentru acest ecran. În 3D nu se schimbă nimic. Nu a fost încă încercată pe un ecran real."
+
+msgctxt "#67102"
+msgid "A test pattern will play for a few seconds in Dolby Vision, coded as these films are.[CR][CR]If you see it with its colours right, choose Yes when asked. If the screen stays dark or the colours look wrong, do nothing: everything goes back by itself."
+msgstr "O imagine de test va fi redată câteva secunde în Dolby Vision, codată ca aceste filme.[CR][CR]Dacă o vedeți cu culorile corecte, alegeți Da când sunteți întrebat. Dacă ecranul rămâne negru sau culorile par greșite, nu faceți nimic: totul revine singur."
+
+msgctxt "#67103"
+msgid "Do you see the test pattern, with its colours right? If your TV shows the kind of signal, it should say Dolby Vision.[CR]Yes sends 3D films shown in 2D as Dolby Vision to this display. Without an answer, everything goes back in 15 seconds."
+msgstr "Vedeți imaginea de test, cu culorile corecte? Dacă TV-ul arată tipul semnalului, ar trebui să scrie Dolby Vision.[CR]Da trimite filmele 3D afișate în 2D ca Dolby Vision pe acest ecran. Fără răspuns, totul revine în 15 secunde."
+
+msgctxt "#67104"
+msgid "3D films shown in 2D go out as Dolby Vision to this display"
+msgstr "Filmele 3D afișate în 2D ies ca Dolby Vision pe acest ecran"
+
+msgctxt "#67105"
+msgid "This input of the TV is not offering Dolby Vision now, or native Dolby Vision output is off. On many TVs it comes back when the input leaves its game mode. Then turn this on again. Until then these films go out as before."
+msgstr "Această intrare a TV-ului nu oferă acum Dolby Vision sau ieșirea Dolby Vision nativă este dezactivată. La multe TV-uri revine când intrarea iese din modul de joc. Apoi activați din nou aceasta. Până atunci, aceste filme ies ca înainte."
+
+msgctxt "#67106"
+msgid "The data that this Dolby Vision video makes its colours with is missing from this part of the file. The colours are approximate until it comes back."
+msgstr "Datele cu care acest videoclip Dolby Vision își face culorile lipsesc din această parte a fișierului. Culorile sunt aproximative până revin."
+
+msgctxt "#67107"
+msgid "\"Dolby Vision for 3D films shown in 2D\" is off"
+msgstr "„Dolby Vision pentru filme 3D afișate în 2D” este dezactivată"
+
+msgctxt "#67108"
+msgid "this part of the file has no Dolby Vision data"
+msgstr "această parte a fișierului nu are date Dolby Vision"
+
+msgctxt "#67150"
+msgid "Ready to measure"
+msgstr "Gata de măsurat"
+
+msgctxt "#67151"
+msgid "There will be only colours on the screen. Leave the meter where it is and the room dark. Any button makes a pause, and nothing changes until you keep the result."
+msgstr "Pe ecran vor fi doar culori. Lăsați colorimetrul unde este și camera întunecată. Orice buton face o pauză și nimic nu se schimbă până nu păstrați rezultatul."
+
+msgctxt "#67152"
+msgid "Pause"
+msgstr "Pauză"
+
+msgctxt "#67153"
+msgid "About {0:s} min left. Nothing has changed."
+msgstr "Au mai rămas circa {0:s} min. Nimic nu s-a schimbat."
+
+msgctxt "#67154"
+msgid "Nothing has changed."
+msgstr "Nimic nu s-a schimbat."
+
+msgctxt "#67155"
+msgid "Stop measuring"
+msgstr "Oprește măsurarea"
+
+msgctxt "#67156"
+msgid "Plug the meter in again"
+msgstr "Conectați din nou colorimetrul"
+
+msgctxt "#67157"
+msgid "It goes on where it was: nothing of what was read is lost."
+msgstr "Continuă de unde era: nimic din ce s-a citit nu se pierde."
+
+msgctxt "#67158"
+msgid "This is another meter. Plug in the one that it began with."
+msgstr "Acesta este alt colorimetru. Conectați-l pe cel cu care a început."
+
+msgctxt "#67159"
+msgid "It is better with the correction"
+msgstr "Este mai bine cu corecția"
+
+msgctxt "#67160"
+msgid "This display was right already"
+msgstr "Acest ecran era deja corect"
+
+msgctxt "#67161"
+msgid "No correction made it better, so there is none."
+msgstr "Nicio corecție nu l-a îmbunătățit, așa că nu există niciuna."
+
+msgctxt "#67162"
+msgid "This is what your display gives"
+msgstr "Asta dă ecranul dvs."
+
+msgctxt "#67163"
+msgid "Colours: how far off they are"
+msgstr "Culori: cât de departe sunt"
+
+msgctxt "#67164"
+msgid "Greys: how far off they are"
+msgstr "Griuri: cât de departe sunt"
+
+msgctxt "#67165"
+msgid "Around 1, the eye hardly sees the difference; the lower the better."
+msgstr "În jur de 1, ochiul abia vede diferența; cu cât mai mic, cu atât mai bine."
+
+msgctxt "#67166"
+msgid "Its brightest white"
+msgstr "Cel mai luminos alb al lui"
+
+msgctxt "#67167"
+msgid "See it, half and half"
+msgstr "Vezi, jumătate și jumătate"
+
+msgctxt "#67168"
+msgid "Leave it as it was"
+msgstr "Lasă cum era"
+
+msgctxt "#67169"
+msgid "Save a report"
+msgstr "Salvează un raport"
+
+msgctxt "#67170"
+msgid "Saved as {0:s}, with the other files of calibration."
+msgstr "Salvat ca {0:s}, împreună cu celelalte fișiere de calibrare."
+
+msgctxt "#67171"
+msgid "Let Hades adapt HDR to this display"
+msgstr "Lasă Hades să adapteze HDR la acest ecran"
+
+msgctxt "#67172"
+msgid "With what was measured. Turned off, the display does it in its own way."
+msgstr "Cu ce s-a măsurat. Dezactivată, o face ecranul în felul lui."
+
+msgctxt "#67173"
+msgid "Left: as it was. Right: corrected."
+msgstr "Stânga: cum era. Dreapta: corectat."
+
+msgctxt "#67174"
+msgid "Another colour"
+msgstr "Altă culoare"
+
+msgctxt "#67175"
+msgid "Saved"
+msgstr "Salvat"
+
+msgctxt "#67176"
+msgid "This display is corrected from now on, with the picture mode that it has. What you had set by hand for it waits, and comes back if you undo this."
+msgstr "De acum acest ecran este corectat, cu modul de imagine pe care îl are. Ce setaseră manual pentru el așteaptă și revine dacă anulați aceasta."
+
+msgctxt "#67177"
+msgid "What your display gives is written down in Your display, by hand."
+msgstr "Ce dă ecranul dvs. este notat în Ecranul dvs., manual."
+
+msgctxt "#67178"
+msgid "As it was before"
+msgstr "Cum era înainte"
+
+msgctxt "#67179"
+msgid "The picture is the one that there was before the calibration."
+msgstr "Imaginea este cea de dinainte de calibrare."
+
+msgctxt "#67180"
+msgid "It stopped here"
+msgstr "S-a oprit aici"
+
+msgctxt "#67181"
+msgid "The meter does not see the screen change. Check that its lens is against the square, with nothing in between."
+msgstr "Colorimetrul nu vede ecranul schimbându-se. Verificați ca lentila lui să fie lipită de pătrat, fără nimic între ele."
+
+msgctxt "#67182"
+msgid "The readings of one same colour do not repeat. Leave the meter still, and turn off in the TV what changes the brightness by itself."
+msgstr "Citirile aceleiași culori nu se repetă. Lăsați colorimetrul nemișcat și opriți în TV ce schimbă singur luminozitatea."
+
+msgctxt "#67183"
+msgid "There is light where the screen is black. Turn the lights down, and put the meter flat against the screen."
+msgstr "Este lumină unde ecranul e negru. Reduceți luminile și lipiți colorimetrul de ecran."
+
+msgctxt "#67184"
+msgid "The light changed on the way: the meter moved, or the brightness of the display did. Put the meter back in its place and try again."
+msgstr "Lumina s-a schimbat pe parcurs: colorimetrul s-a mișcat sau luminozitatea ecranului. Puneți colorimetrul la loc și încercați din nou."
+
+msgctxt "#67185"
+msgid "The display changes the picture by itself. Turn off in the TV its dynamic contrast and its colour enhancers, and try again."
+msgstr "Ecranul schimbă singur imaginea. Opriți în TV contrastul dinamic și îmbunătățirile de culoare, apoi încercați din nou."
+
+msgctxt "#67186"
+msgid "The colours could not be shown on the screen. Try again; if it is the same, start the computer again."
+msgstr "Culorile nu au putut fi afișate pe ecran. Încercați din nou; dacă se întâmplă la fel, reporniți calculatorul."
+
+msgctxt "#67187"
+msgid "The meter does not answer. Unplug it, plug it in again and try once more, in another USB port if you can."
+msgstr "Colorimetrul nu răspunde. Scoateți-l, conectați-l din nou și mai încercați o dată, în alt port USB dacă puteți."
+
+msgctxt "#67188"
+msgid "Hades does not know the code that this meter asks for. Any other of the meters that it knows will do, and nothing of your display has changed."
+msgstr "Hades nu cunoaște codul pe care îl cere acest colorimetru. Merge oricare altul dintre cele pe care le cunoaște, iar nimic din ecranul dvs. nu s-a schimbat."
+
+msgctxt "#67189"
+msgid "Some light still gets to the lens. Cover it whole and try again."
+msgstr "Încă ajunge lumină la lentilă. Acoperiți-o complet și încercați din nou."
+
+msgctxt "#67190"
+msgid "The white cover of the meter is over its lens. Turn it aside and try again."
+msgstr "Capacul alb al colorimetrului este peste lentilă. Dați-l deoparte și încercați din nou."
+
+msgctxt "#67191"
+msgid "There is more light than this meter can read. Lower the brightness of the display, or choose a smaller square in Advanced."
+msgstr "Este mai multă lumină decât poate citi acest colorimetru. Reduceți luminozitatea ecranului sau alegeți un pătrat mai mic în Avansat."
+
+msgctxt "#67192"
+msgid "That file does not go with this meter. Choose another one, or the kind of your display."
+msgstr "Acel fișier nu merge cu acest colorimetru. Alegeți altul sau tipul ecranului dvs."
+
+msgctxt "#67193"
+msgid "It could not be written. The picture is still the one that was there. Check that there is free space, and try again."
+msgstr "Nu a putut fi scris. Imaginea este tot cea care era. Verificați să fie spațiu liber și încercați din nou."
+
+msgctxt "#67194"
+msgid "The file could not be downloaded. Check that there is internet and try again, or give it to Hades from its page in a browser."
+msgstr "Fișierul nu a putut fi descărcat. Verificați să fie internet și încercați din nou sau dați-l lui Hades din pagina lui din browser."
+
+msgctxt "#67195"
+msgid "What came is not the file that it should be, so nothing of it was used. Try again later."
+msgstr "Ce a venit nu este fișierul care trebuia, așa că nu s-a folosit nimic din el. Încercați mai târziu."
+
+msgctxt "#67196"
+msgid "Calibrate your display with it in {0:s}"
+msgstr "Calibrați ecranul cu el în {0:s}"
+
+msgctxt "#67197"
+msgid "Remove the codes of the meters"
+msgstr "Elimină codurile colorimetrelor"
+
+msgctxt "#67198"
+msgid "They are only on this computer, and can be downloaded again."
+msgstr "Sunt doar pe acest calculator și pot fi descărcate din nou."
+
+msgctxt "#67199"
+msgid "It takes longer than others, and its brightness is a little less exact."
+msgstr "Durează mai mult decât altele, iar luminozitatea lui e puțin mai puțin exactă."
+
+msgctxt "#67200"
+msgid "Light"
+msgstr "Lumină"
+
+msgctxt "#67201"
+msgid "Waveform"
+msgstr "Formă de undă"
+
+msgctxt "#67202"
+msgid "Colours"
+msgstr "Culori"
+
+msgctxt "#67203"
+msgid "Film"
+msgstr "Film"
+
+msgctxt "#67204"
+msgid "All"
+msgstr "Toate"
+
+msgctxt "#67205"
+msgid "The light of this scene"
+msgstr "Lumina acestei scene"
+
+msgctxt "#67206"
+msgid "The light, by areas"
+msgstr "Lumina, pe zone"
+
+msgctxt "#67207"
+msgid "From left to right, as the picture. Higher is brighter."
+msgstr "De la stânga la dreapta, ca imaginea. Mai sus înseamnă mai luminos."
+
+msgctxt "#67208"
+msgid "The colours of this scene"
+msgstr "Culorile acestei scene"
+
+msgctxt "#67209"
+msgid "The light of the whole film"
+msgstr "Lumina întregului film"
+
+msgctxt "#67210"
+msgid "In the film"
+msgstr "În film"
+
+msgctxt "#67211"
+msgid "On your screen"
+msgstr "Pe ecranul dvs."
+
+msgctxt "#67212"
+msgid "Brightest"
+msgstr "Maxim"
+
+msgctxt "#67213"
+msgid "Average"
+msgstr "Medie"
+
+msgctxt "#67214"
+msgid "Your screen reaches here"
+msgstr "Ecranul dvs. ajunge până aici"
+
+msgctxt "#67215"
+msgid "At the limit: {0} % of the picture"
+msgstr "La limită: {0} % din imagine"
+
+msgctxt "#67216"
+msgid "{0} % loses detail"
+msgstr "{0} % pierde detalii"
+
+msgctxt "#67217"
+msgid "Hades lowers what is above {0}. The rest goes out as in the film."
+msgstr "Hades coboară ce este peste {0}. Restul iese ca în film."
+
+msgctxt "#67218"
+msgid "It goes out as in the film."
+msgstr "Iese ca în film."
+
+msgctxt "#67219"
+msgid "Hades lowers all of the light."
+msgstr "Hades coboară toată lumina."
+
+msgctxt "#67220"
+msgid "Hades raises all of the light."
+msgstr "Hades ridică toată lumina."
+
+msgctxt "#67221"
+msgid "Hades raises what is below {0}. The rest goes out as in the film."
+msgstr "Hades ridică ce este sub {0}. Restul iese ca în film."
+
+msgctxt "#67222"
+msgid "Hades lowers what is below {0}. The rest goes out as in the film."
+msgstr "Hades coboară ce este sub {0}. Restul iese ca în film."
+
+msgctxt "#67223"
+msgid "Hades raises what is above {0}. The rest goes out as in the film."
+msgstr "Hades ridică ce este peste {0}. Restul iese ca în film."
+
+msgctxt "#67224"
+msgid "Hades raises some of the light and lowers some."
+msgstr "Hades ridică o parte din lumină și coboară alta."
+
+msgctxt "#67225"
+msgid "Dolby Vision: your TV adapts the light. This is the film, as it is sent to it."
+msgstr "Dolby Vision: TV-ul adaptează lumina. Acesta este filmul, cum îi este trimis."
+
+msgctxt "#67226"
+msgid "This is the light that goes out. That of the film cannot be measured in this video."
+msgstr "Aceasta este lumina care iese. Cea a filmului nu poate fi măsurată în acest videoclip."
+
+msgctxt "#67227"
+msgid "The whole film, as far as you have seen it"
+msgstr "Tot filmul, cât ați văzut din el"
+
+msgctxt "#67228"
+msgid "not seen yet"
+msgstr "încă nevăzut"
+
+msgctxt "#67229"
+msgid "Shadows {0} %  ·  Midtones {1} %  ·  Highlights {2} %"
+msgstr "Umbre {0} %  ·  Tonuri medii {1} %  ·  Lumini puternice {2} %"
+
+msgctxt "#67230"
+msgid "Shadows below {0}, highlights above {1}"
+msgstr "Umbre sub {0}, lumini puternice peste {1}"
+
+msgctxt "#67231"
+msgid "Each point is a colour of the picture. A screen can show those inside its triangle."
+msgstr "Fiecare punct este o culoare a imaginii. Un ecran le poate arăta pe cele din triunghiul lui."
+
+msgctxt "#67232"
+msgid "Inside {0}: {1} %"
+msgstr "În {0}: {1} %"
+
+msgctxt "#67233"
+msgid "Left, right: view  ·  Up, down: size  ·  OK: mark the limits  ·  Back: close"
+msgstr "Stânga, dreapta: vedere  ·  Sus, jos: mărime  ·  OK: marchează limitele  ·  Înapoi: închide"
+
+msgctxt "#67234"
+msgid "without the profile: {0}"
+msgstr "fără profil: {0}"
+
+msgctxt "#67235"
+msgid "It goes out as in the film. Your TV adapts by itself what is above {0}."
+msgstr "Iese ca în film. TV-ul adaptează singur ce este peste {0}."
+
+msgctxt "#67236"
+msgid "95, 99 and 99.9 % of the picture below:"
+msgstr "95, 99 și 99,9 % din imagine sub:"
+
+msgctxt "#67237"
+msgid "Scene with L3 applied"
+msgstr "Scenă cu L3 aplicat"
+
+msgctxt "#67238"
+msgid "Red"
+msgstr "Roșu"
+
+msgctxt "#67239"
+msgid "Green"
+msgstr "Verde"
+
+msgctxt "#67240"
+msgid "Blue"
+msgstr "Albastru"
+
+msgctxt "#67241"
+msgid "Analyser: corner when small"
+msgstr "Analizor: colțul când e mic"
+
+msgctxt "#67242"
+msgid "Where the video analyser goes when it is small. The key \"down\" moves it to the next corner too."
+msgstr "Unde ajunge analizorul video când e mic. Și tasta „jos” îl mută în colțul următor."
+
+msgctxt "#67243"
+msgid "Analyser: scale of the light"
+msgstr "Analizor: scara luminii"
+
+msgctxt "#67244"
+msgid "How far the graphs of the video analyser go. As the scene: up to what the scene has, so that a dark one is seen large too; it grows at once and shrinks slowly. Always whole: up to 10,000 nits, to compare one scene with another. An SDR video always goes from 0 to 100 %."
+msgstr "Până unde ajung graficele analizorului video. După scenă: până la ce are scena, ca și una întunecată să se vadă mare; crește imediat și se micșorează lent. Mereu întreagă: până la 10.000 nits, ca să comparați o scenă cu alta. Un videoclip SDR merge mereu de la 0 la 100 %."
+
+msgctxt "#67245"
+msgid "As the scene"
+msgstr "După scenă"
+
+msgctxt "#67246"
+msgid "Always whole"
+msgstr "Mereu întreagă"
+
+msgctxt "#67247"
+msgid "100 % of your screen"
+msgstr "100 % din ecranul dvs."
+
+msgctxt "#67248"
+msgid "Sent to your TV"
+msgstr "Trimis la TV"
+
+msgctxt "#67249"
+msgid "Shows, over the video that plays, the light of the film and that of your screen: where each brightness goes, how it is spread over the picture, its colours and how the light of the whole film has been so far. Left and right change the view, up and down the size, OK marks where the picture is at a limit, and Back closes it. It is opened with Shift+V on a keyboard, with its button in the bar of the video in Estuary and LibreELEC Hades, or from the player information (key O), which offers it even with this off. It never changes the picture nor the Dolby Vision signal, and it stops by itself where it would cost frames. Closed, it does nothing."
+msgstr "Arată, peste videoclipul redat, lumina filmului și cea a ecranului: unde ajunge fiecare luminozitate, cum e răspândită pe imagine, culorile ei și cum a fost până acum lumina întregului film. Stânga și dreapta schimbă vederea, sus și jos mărimea, OK marchează unde imaginea e la o limită, iar Înapoi îl închide. Se deschide cu Shift+V pe tastatură, cu butonul lui din bara videoclipului în Estuary și LibreELEC Hades sau din informațiile despre player (tasta O), care îl oferă chiar și cu aceasta oprită. Nu schimbă niciodată imaginea sau semnalul Dolby Vision și se oprește singur unde ar costa cadre. Închis, nu face nimic."
+
+msgctxt "#67250"
+msgid "Hades lowers some of the light."
+msgstr "Hades coboară o parte din lumină."
+
+msgctxt "#67251"
+msgid "Hades raises some of the light."
+msgstr "Hades ridică o parte din lumină."
+
+msgctxt "#67280"
+msgid "Measure your display with a colour meter, correct it with a 3D LUT or by hand, see test patterns, adjust films to your taste, and tell Hades the shape of your screen."
+msgstr "Măsurați ecranul cu un colorimetru, corectați-l cu un 3D LUT sau manual, vedeți imagini de test, ajustați filmele după gust și spuneți-i lui Hades forma ecranului de proiecție."
+
+msgctxt "#67281"
+msgid "What this meter corrects"
+msgstr "Ce corectează acest colorimetru"
+
+msgctxt "#67282"
+msgid "It sees whether all the greys have the same tint, and how bright each one is: that is what it corrects. Which white and which colours your display has, it cannot say: the white hardly changes, and the colours stay as they are."
+msgstr "Vede dacă toate griurile au aceeași nuanță și cât de luminos e fiecare: asta corectează. Ce alb și ce culori are ecranul dvs. nu poate spune: albul abia se schimbă, iar culorile rămân cum sunt."
+
+msgctxt "#67283"
+msgid "With a correction file (.ccmx) made for this meter and a display like yours, it corrects all of it. You can give it to Hades from its page in a browser."
+msgstr "Cu un fișier de corecție (.ccmx) făcut pentru acest colorimetru și un ecran ca al dvs., corectează tot. Îl puteți da lui Hades din pagina lui din browser."
+
+msgctxt "#67284"
+msgid "It corrects greys and brightness, and takes longer than others."
+msgstr "Corectează griurile și luminozitatea și durează mai mult decât altele."
+
+msgctxt "#67285"
+msgid "Writes down the brightness and the black of your display. It corrects nothing."
+msgstr "Notează luminozitatea și negrul ecranului. Nu corectează nimic."
+
+msgctxt "#67286"
+msgid "The greys take the tint of your display's white, and shadows and lights go where they should."
+msgstr "Griurile iau nuanța albului ecranului dvs., iar umbrele și luminile ajung unde trebuie."
+
+msgctxt "#67287"
+msgid "Against your display's own white. Its colours are not corrected."
+msgstr "Față de albul propriu al ecranului. Culorile lui nu sunt corectate."
+
+msgctxt "#67288"
+msgid "That file does not go with this meter. Choose another one, or go on without it."
+msgstr "Acel fișier nu merge cu acest colorimetru. Alegeți altul sau continuați fără el."
+
+msgctxt "#67289"
+msgid "You can go on: two minutes, first with a black screen."
+msgstr "Puteți continua: două minute, mai întâi cu ecran negru."
+
+msgctxt "#67401"
+msgid "Light of this scene"
+msgstr "Lumina acestei scene"
+
+msgctxt "#67403"
+msgid "Dropped / skipped, in all"
+msgstr "Abandonate / sărite, în total"
+
+msgctxt "#67404"
+msgid "See every value (L1 to L255, RPU)"
+msgstr "Vezi toate valorile (L1 până la L255, RPU)"
+
+msgctxt "#67407"
+msgid "Your sound"
+msgstr "Sunetul dvs."
+
+msgctxt "#67408"
+msgid ", as far as it has played"
+msgstr ", cât s-a redat"
+
+msgctxt "#67409"
+msgid "Pictures lost"
+msgstr "Imagini pierdute"
+
+msgctxt "#67410"
+msgid "Ceiling"
+msgstr "Tavan"
+
+msgctxt "#67411"
+msgid "equalizer"
+msgstr "egalizator"
+
+msgctxt "#67412"
+msgid "room correction"
+msgstr "corecția camerei"
+
+msgctxt "#67413"
+msgid "speakers set by hand"
+msgstr "difuzoare setate manual"
+
+msgctxt "#67414"
+msgid "volume {0:s}"
+msgstr "volum {0:s}"
+
+msgctxt "#67415"
+msgid "centre {0:s}"
+msgstr "central {0:s}"
+
+msgctxt "#67416"
+msgid "centre not at the track's level"
+msgstr "central diferit de nivelul pistei"
+
+msgctxt "#67417"
+msgid "compression {0:s}"
+msgstr "compresie {0:s}"
+
+msgctxt "#67418"
+msgid "LFE added at {0:s}"
+msgstr "LFE adăugat la {0:s}"
+
+msgctxt "#67419"
+msgid "stereo on every speaker"
+msgstr "stereo pe toate difuzoarele"
+
+msgctxt "#67420"
+msgid "dialogue at 0 dB"
+msgstr "dialog la 0 dB"
+
+msgctxt "#67421"
+msgid "sound {0:s} s later"
+msgstr "sunet cu {0:s} s mai târziu"
+
+msgctxt "#67422"
+msgid "sound {0:s} s earlier"
+msgstr "sunet cu {0:s} s mai devreme"
+
+msgctxt "#67423"
+msgid "Draws the light of a Dolby Vision film on the Dolby Vision page of the player information (key O): the brightest frame and the average light of each moment, from the metadata of every frame. A film on a disk of this device is drawn whole: it is read once in the background, at the lowest priority and at a bounded rate, and the result is kept for the next time. One from your network or from the internet is drawn as it plays, and nothing more is read for it."
+msgstr "Desenează lumina unui film Dolby Vision în pagina Dolby Vision din informațiile despre player (tasta O): cel mai luminos cadru și lumina medie din fiecare moment, din metadatele fiecărui cadru. Un film de pe un disc al acestui dispozitiv este desenat întreg: se citește o dată în fundal, la prioritatea cea mai mică și cu o viteză limitată, iar rezultatul este păstrat pentru data viitoare. Unul din rețea sau de pe internet este desenat pe măsură ce se redă și nu se citește nimic în plus pentru el."
