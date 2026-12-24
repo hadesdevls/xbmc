@@ -55,7 +55,8 @@ namespace OUTPUT_STATE
  *    commit; a value that its own property would refuse (not in the enum, outside the range) is
  *    never part of it.
  *  - NoteRefusal tests the plan change by change (the driver's TEST_ONLY) when the commit of it was
- *    refused, and leaves out what the driver would not take, with the error it gave.
+ *    refused, and leaves out what the driver would not take, with the error it gave: the signals
+ *    of the transport never (PartOf()), a setting that it made neutral by staying at its value.
  *  - Verify reads the output back, and says which property is not as captured.
  *  - Serialize and Parse are the form in which the transport that is on the output is kept outside
  *    the process, for a Kodi that ends in the middle of it.
@@ -256,6 +257,82 @@ inline const char* Exclusion(Role role, std::string_view name, const Policy& pol
   return nullptr;
 }
 
+/*!
+ * \brief What a property that the transport sets is to the end of native output
+ *
+ *  - SIGNAL: what tells the display that the transport is on (the flag of the tunnel of the kernel,
+ *    the Dolby vendor InfoFrame of nvidia-drm, and the signalling that goes with them). It goes
+ *    back in every attempt, whatever else the driver refuses: the end of native output is the end
+ *    of these.
+ *  - SETTING: a setting of the output that the transport makes neutral (the depth of the link, the
+ *    range, the colorimetry, the dithering, the colour processing of the CRTC and the plane, HDMI
+ *    VRR): a choice of the user or a state of Kodi, none of it Dolby Vision. What was found goes
+ *    back where the driver takes it; where it does not, the property stays at the transport's
+ *    value, with which the menus show as they are, and Kodi asks for its own again with its next
+ *    change of mode (StageOutputFormat(), StageRgbRange(), QueueLinkDepth(), SetHDR()).
+ *  - MODE_SETTING: such a setting whose value depends on the mode or on the display (the colour
+ *    format that the user chose: amdgpu takes YCbCr 4:2:0 only in the modes that the display lists
+ *    for it; the HDR metadata of a video: only an EOTF that the display declares). Besides, it is
+ *    the first to stay at the transport's value when the commit that gives the output back keeps
+ *    being refused while its plan alone is taken: what the driver refuses is then the change of
+ *    mode that goes with it, which its tests do not carry.
+ *
+ * A property that is not named here is a signal: it always goes back.
+ */
+enum class Part
+{
+  SIGNAL,
+  SETTING,
+  MODE_SETTING,
+};
+
+inline Part PartOf(Role role, std::string_view name)
+{
+  struct Row
+  {
+    Role role;
+    const char* name;
+    Part part;
+  };
+  static const Row rows[] = {
+      {Role::CONNECTOR, "color format", Part::MODE_SETTING},
+      {Role::CONNECTOR, "NV_CONNECTOR_COLOR_FORMAT", Part::MODE_SETTING},
+      {Role::CONNECTOR, "HDR_OUTPUT_METADATA", Part::MODE_SETTING},
+      {Role::CONNECTOR, "max bpc", Part::SETTING},
+      {Role::CONNECTOR, "Broadcast RGB", Part::SETTING},
+      {Role::CONNECTOR, "Colorspace", Part::SETTING},
+      {Role::CONNECTOR, "dithering mode", Part::SETTING},
+      {Role::CONNECTOR, "NV_HDMI_VRR_OFF", Part::SETTING},
+      {Role::CRTC, "CTM", Part::SETTING},
+      {Role::CRTC, "GAMMA_LUT", Part::SETTING},
+      {Role::CRTC, "DEGAMMA_LUT", Part::SETTING},
+      {Role::CRTC, "VRR_ENABLED", Part::SETTING},
+      {Role::CRTC, "NV_CRTC_REGAMMA_TF", Part::SETTING},
+      {Role::CRTC, "NV_CRTC_REGAMMA_LUT", Part::SETTING},
+      {Role::CRTC, "NV_CRTC_REGAMMA_DIVISOR", Part::SETTING},
+      {Role::CRTC, "NV_CRTC_COLOR_PASSTHROUGH", Part::SETTING},
+      {Role::PLANE, "rotation", Part::SETTING},
+      {Role::PLANE, "alpha", Part::SETTING},
+      {Role::PLANE, "COLOR_PIPELINE", Part::SETTING},
+      {Role::PLANE, "pixel blend mode", Part::SETTING},
+      {Role::PLANE, "NV_INPUT_COLORSPACE", Part::SETTING},
+      {Role::PLANE, "NV_HDR_STATIC_METADATA", Part::SETTING},
+      {Role::PLANE, "NV_PLANE_LMS_CTM", Part::SETTING},
+      {Role::PLANE, "NV_PLANE_LMS_TO_ITP_CTM", Part::SETTING},
+      {Role::PLANE, "NV_PLANE_ITP_TO_LMS_CTM", Part::SETTING},
+      {Role::PLANE, "NV_PLANE_BLEND_CTM", Part::SETTING},
+      {Role::PLANE, "NV_PLANE_DEGAMMA_LUT", Part::SETTING},
+      {Role::PLANE, "NV_PLANE_TMO_LUT", Part::SETTING},
+      {Role::PLANE, "NV_PLANE_DEGAMMA_TF", Part::SETTING},
+      {Role::PLANE, "NV_PLANE_DEGAMMA_MULTIPLIER", Part::SETTING},
+      {Role::PLANE, "NV_PLANE_COLOR_PASSTHROUGH", Part::SETTING},
+  };
+  for (const auto& row : rows)
+    if (row.role == role && name == row.name)
+      return row.part;
+  return Part::SIGNAL;
+}
+
 //! Whether the output that the window system uses now is the one that was captured
 struct Identity
 {
@@ -326,9 +403,21 @@ struct Entry
   //! one meanwhile): it goes in place of the value found (CSnapshot::SetIntents())
   bool hasIntent{false};
   uint64_t intent{0};
+  //! What it is to the end of native output (PartOf(); a property that the transport does not set
+  //! is none of these, and SIGNAL is not asked of it)
+  Part part{Part::SIGNAL};
+  //! A setting that the driver did not take back: it stays at the transport's value for the rest of
+  //! this capture (CSnapshot::NoteRefusal())
+  bool atTransport{false};
 
-  //! What goes back: what the settings ask now, or what was found
-  uint64_t Target() const { return hasIntent ? intent : TargetFound(); }
+  //! What goes back: the transport's value of a setting that stays at it, what the settings ask
+  //! now, or what was found
+  uint64_t Target() const
+  {
+    if (atTransport)
+      return transportValue;
+    return hasIntent ? intent : TargetFound();
+  }
   //! ... what was found (an InfoFrame that was not the output's to keep: nothing)
   uint64_t TargetFound() const { return leaveEmpty ? 0 : (copy ? copy : original); }
   std::string Label() const { return std::string(RoleName(role)) + " \"" + info.name + "\""; }
@@ -422,6 +511,7 @@ public:
         entry.object = object.id;
         entry.info = info;
         entry.original = value->second;
+        entry.part = PartOf(object.role, info.name);
         if (info.kind == Kind::BLOB && entry.original != 0)
         {
           const auto data = kms.BlobData(entry.original);
@@ -589,18 +679,26 @@ public:
     std::vector<std::string> inPlace; //!< already as found
     std::vector<std::string> notRestorable; //!< its value is not one that its property takes
     std::vector<std::string> left; //!< left for a later attempt (refused, or not essential)
+    //! settings that stay at the transport's value (the driver did not take them back)
+    std::vector<std::string> atTransport;
   };
 
-  //! After this many refusals of the commit that gives the output back, while the driver would take
-  //! what the transport sets by itself (so the display is not refusing everything), only what the
-  //! transport set is asked: the colour policy and the signals always go, in every attempt
+  //! After this many refusals of the commit that gives the output back, while the driver takes its
+  //! plan in the tests (so the display is not refusing everything, and the change of mode that goes
+  //! with the plan is what it refuses), the settings that depend on the mode or the display
+  //! (Part::MODE_SETTING) stay at the transport's value
+  static constexpr unsigned int MODE_SETTINGS_AFTER = 2;
+  //! ... and after this many, every setting does, and what the transport did not set is left as it
+  //! is: only the signals are asked, which always go, in every attempt
   static constexpr unsigned int ESSENTIAL_ONLY_AFTER = 5;
 
   /*!
    * \brief What the settings of Kodi say now of the properties that they own (the colour range, the
    *        colour format): at the end the output has that, and not what was found when the user has
    *        changed a setting during native output. Replaces what was said before; a property
-   *        whose intent the driver refused is not given one again. Connector properties only.
+   *        whose intent the driver refused is not given one again, nor one that stays at the
+   *        transport's value (Kodi asks for its own with its next change of mode). Connector
+   *        properties only.
    */
   void SetIntents(const std::vector<std::pair<std::string, uint64_t>>& intents)
   {
@@ -609,8 +707,8 @@ public:
     for (const auto& [name, value] : intents)
       for (auto& entry : m_entries)
         if (entry.role == Role::CONNECTOR && entry.info.name == name && entry.restorable &&
-            !entry.leaveEmpty && entry.info.kind != Kind::BLOB && entry.info.Accepts(value) &&
-            !m_intentRefused.count(entry.Key()))
+            !entry.leaveEmpty && !entry.atTransport && entry.info.kind != Kind::BLOB &&
+            entry.info.Accepts(value) && !m_intentRefused.count(entry.Key()))
         {
           entry.hasIntent = true;
           entry.intent = value;
@@ -638,6 +736,15 @@ public:
         plan.notRestorable.push_back(entry.Label());
         continue;
       }
+      if (entry.atTransport)
+      {
+        // (it has the transport's value, as the transport left it: nothing to ask)
+        if (Matches(kms, entry, Current(kms, reads, entry)))
+          plan.atTransport.push_back(entry.Label());
+        else
+          plan.changes.push_back(ChangeOf(entry, entry.Target()));
+        continue;
+      }
       if (m_dropped.count(entry.Key()) ||
           (m_refusals >= ESSENTIAL_ONLY_AFTER && m_baseAccepted && !entry.transport))
       {
@@ -658,18 +765,24 @@ public:
 
   struct Refusal
   {
-    bool baseRefused{false}; //!< what the transport cannot do without was refused too
+    bool baseRefused{false}; //!< the signals of the transport were refused by themselves
     int baseError{0};
     std::vector<std::pair<std::string, int>> dropped; //!< left out, with the error of the driver
+    //! settings that stay at the transport's value from now on, with the error of the driver; 0:
+    //! the commit was refused again while its plan was taken in the tests (MODE_SETTINGS_AFTER,
+    //! ESSENTIAL_ONLY_AFTER)
+    std::vector<std::pair<std::string, int>> atTransport;
   };
 
   /*!
-   * \brief The commit that gives the output back was refused: the plan is tested again, what the
-   *        transport set first (the signals that go off and the colour policy: never left out, so
-   *        that every attempt carries all of it) and each of the rest on top of what was taken;
-   *        what the driver would not take is left out from now on. When what the transport set is
-   *        refused by itself, nothing is left out: the display is refusing, and the commit is made
-   *        again as it is.
+   * \brief The commit that gives the output back was refused: the plan is tested again, the
+   *        signals of the transport first (never left out: every attempt carries them) and each of
+   *        the rest on top of what was taken. A setting that the driver would not take back stays
+   *        at the transport's value (Part); anything else that it would not take is left out from
+   *        now on. When the signals are refused by themselves, nothing is left out: the display is
+   *        refusing, and the commit is made again as it is. When nothing is refused in the tests,
+   *        the settings stay at the transport's value after MODE_SETTINGS_AFTER and
+   *        ESSENTIAL_ONLY_AFTER refusals.
    */
   Refusal NoteRefusal(IKms& kms)
   {
@@ -682,12 +795,14 @@ public:
     m_refusals = 0;
     const Plan plan = PlanRestore(kms);
     m_refusals = refusals;
+    // (the base: the signals of the transport; the settings that it made neutral are tested one by
+    // one on top of it, with what it did not set)
     std::vector<Change> taken;
     std::vector<const Change*> rest;
     for (const auto& change : plan.changes)
     {
       const Entry* entry = Find(change.role, change.name);
-      if (entry && entry->transport)
+      if (entry && entry->transport && entry->part == Part::SIGNAL)
         taken.push_back(change);
       else
         rest.push_back(&change);
@@ -758,16 +873,54 @@ public:
       }
       if (error)
       {
-        const Entry* entry = Find(change->role, change->name);
+        Entry* entry = FindEntry(change->role, change->name);
+        if (entry && entry->transport)
+        {
+          // (a setting: it stays at the transport's value, which the output has)
+          entry->atTransport = true;
+          entry->hasIntent = false;
+          refusal.atTransport.emplace_back(entry->Label(), error);
+          continue;
+        }
         m_dropped.insert(entry ? entry->Key() : change->name);
         refusal.dropped.emplace_back(entry ? entry->Label() : change->name, error);
       }
       else
         taken = std::move(trial);
     }
+    // Refused again while the driver takes the plan in its tests: what it refuses is not in them,
+    // the change of mode that goes with the plan. The settings that depend on the mode go first,
+    // and then every setting, so that the end of native output is never kept waiting by a choice of
+    // the user or a state of Kodi (the signals go in every attempt).
+    if (refusal.dropped.empty() && refusal.atTransport.empty())
+    {
+      for (const auto& change : plan.changes)
+      {
+        Entry* entry = FindEntry(change.role, change.name);
+        if (!entry || !entry->transport || entry->atTransport || entry->part == Part::SIGNAL)
+          continue;
+        const bool goes = m_refusals >= ESSENTIAL_ONLY_AFTER ||
+                          (m_refusals >= MODE_SETTINGS_AFTER && entry->part == Part::MODE_SETTING);
+        if (!goes)
+          continue;
+        entry->atTransport = true;
+        entry->hasIntent = false;
+        refusal.atTransport.emplace_back(entry->Label(), 0);
+      }
+    }
     return refusal;
   }
   unsigned int Refusals() const { return m_refusals; }
+
+  //! The settings that stay at the transport's value, each with that value, for the log
+  std::vector<std::string> AtTransport() const
+  {
+    std::vector<std::string> list;
+    for (const auto& entry : m_entries)
+      if (entry.atTransport)
+        list.push_back(entry.Label() + " " + ValueText(entry, entry.transportValue));
+    return list;
+  }
 
   struct Mismatch
   {
@@ -1093,6 +1246,14 @@ public:
 private:
   using Reads = std::map<std::pair<int, uint32_t>, std::optional<std::map<uint32_t, uint64_t>>>;
 
+  Entry* FindEntry(Role role, std::string_view name)
+  {
+    for (auto& entry : m_entries)
+      if (entry.role == role && entry.info.name == name)
+        return &entry;
+    return nullptr;
+  }
+
   static const std::optional<std::map<uint32_t, uint64_t>>& Values(IKms& kms,
                                                                    Reads& reads,
                                                                    Role role,
@@ -1126,6 +1287,9 @@ private:
   {
     if (!now)
       return false;
+    // (a setting that stays at the transport's value: the transport set it, a number or nothing)
+    if (entry.atTransport)
+      return *now == entry.transportValue;
     if (entry.leaveEmpty)
       return *now == 0;
     if (entry.hasIntent)
