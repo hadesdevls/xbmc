@@ -6372,8 +6372,10 @@ bool CWinSystemGbm::SetHDR(const VideoPicture* videoPicture)
     }
   } request{*this, *drm, *connector, hdr_metadata, *settings};
 
-  // (Hades: whether HDR is signalled before this request, for the depth of the link below)
-  const bool signalledBefore = m_queuedHdrMetadata.value_or(0) != 0;
+  // (Hades: whether HDR is signalled before this request, for the depth of the link below; the HDR
+  // InfoFrame that says SDR is none, SetSdrSignal())
+  const bool sdrSignalBefore = SdrSignalQueued();
+  const bool signalledBefore = m_queuedHdrMetadata.value_or(0) != 0 && !sdrSignalBefore;
   const CHDRSignal::Outcome outcome =
       CHDRSignal::Request(m_eotf, m_hdrBlob, m_queuedHdrMetadata, want, display, !videoPicture,
                           request, &m_hdrBefore, drm->RequestGeneration());
@@ -6388,7 +6390,9 @@ bool CWinSystemGbm::SetHDR(const VideoPicture* videoPicture)
   m_hdrNotSent.store(want && !outcome.Sent() ? static_cast<int>(outcome.reason) + 1 : 0,
                      std::memory_order_relaxed);
   if (outcome.cleared)
-    CLog::Log(LOGINFO, "HDR output: the HDR metadata of the video before is taken away");
+    CLog::Log(LOGINFO, "HDR output: {} is taken away",
+              sdrSignalBefore ? "the HDR InfoFrame that said SDR (SDR in BT.2020)"
+                              : "the HDR metadata of the video before");
   if (outcome.kept)
     CLog::Log(LOGWARNING, "HDR output: the HDR metadata queued before could not be taken away "
                           "(HDR_OUTPUT_METADATA was not added to the request): the output keeps "
@@ -6400,7 +6404,7 @@ bool CWinSystemGbm::SetHDR(const VideoPicture* videoPicture)
   // signalling on or off, or with the change of mode that waits for it, which set the head again
   // anyway.
   QueuePictureLinkDepth(videoPicture, outcome.Sent(), signalledBefore,
-                        m_queuedHdrMetadata.value_or(0) != 0);
+                        m_queuedHdrMetadata.value_or(0) != 0 && !SdrSignalQueued());
 
   // Hades: the metadata of the picture whose HDR this signals, for a capture mapped to SDR
   NoteOutputHdrMetadata(videoPicture, outcome.Sent());
@@ -6441,6 +6445,75 @@ bool CWinSystemGbm::FillCaptureHdrMetadata(KODI::RENDERING::CAPTURE::CaptureResu
   result.hasLightMetadata = m_outputHdr->hasLight;
   result.lightMetadata = m_outputHdr->light;
   return true;
+}
+
+void CWinSystemGbm::SetSdrSignal(bool on)
+{
+  auto drm = std::dynamic_pointer_cast<CDRMAtomic>(m_DRM);
+  auto* connector = drm ? drm->GetConnector() : nullptr;
+  if (!connector || !connector->SupportsProperty("HDR_OUTPUT_METADATA"))
+    return;
+  // (from what the kernel has, where a change before this one is not settled yet)
+  SettleHDR();
+
+  // the request, as CHDRSignal::Request() uses it: nothing goes along with it
+  struct SdrRequest
+  {
+    CDRMAtomic& drm;
+    CDRMConnector& connector;
+    const hdr_output_metadata& metadata;
+
+    CDRMPropertyBlob Make() const
+    {
+      return CDRMPropertyBlob(drm.GetFileDescriptor(), &metadata, sizeof(metadata));
+    }
+    bool Queue(uint64_t value) const
+    {
+      return drm.AddProperty(&connector, "HDR_OUTPUT_METADATA", value);
+    }
+    void Modeset() const { drm.SetActive(true); }
+    void Along() const {}
+  };
+  hdr_output_metadata sdr = {};
+  sdr.metadata_type = KODI::UTILS::HDMI_STATIC_METADATA_TYPE1;
+  sdr.hdmi_metadata_type1.metadata_type = KODI::UTILS::HDMI_STATIC_METADATA_TYPE1;
+  sdr.hdmi_metadata_type1.eotf = static_cast<uint8_t>(KODI::UTILS::Eotf::TRADITIONAL_SDR);
+  SdrRequest request{*drm, *connector, sdr};
+
+  CHDRSignal::Display display;
+  display.property = true;
+  CHDRSignal::SdrFacts facts;
+  if (on)
+  {
+    const auto component = CServiceBroker::GetSettingsComponent();
+    const auto settings = component ? component->GetSettings() : nullptr;
+    facts.hdrDisplay = settings && settings->GetBool(SETTING_WINSYSTEM_IS_HDR_DISPLAY);
+    facts.driverTells = m_DRM->DriverName() == "nvidia-drm";
+    const auto info = DisplayInfo();
+    display.info = info != nullptr;
+    display.staticHdr = info && info->SupportsHDRStaticMetadataType1();
+    display.eotf = info && info->SupportsEOTF(KODI::UTILS::Eotf::TRADITIONAL_SDR);
+  }
+  const bool was = SdrSignalQueued();
+  const char* why =
+      CHDRSignal::SdrSignal(on, m_eotf, m_hdrBlob, m_queuedHdrMetadata, m_sdrSignalId, facts,
+                            display, request, &m_hdrBefore, drm->RequestGeneration());
+  if (why)
+  {
+    // why the display is not told SDR, once until it is
+    if (why != m_sdrSignalTold)
+      CLog::Log(LOGINFO, "SDR in BT.2020: the display is not told SDR by an HDR InfoFrame: {}", why);
+    m_sdrSignalTold = why;
+    return;
+  }
+  m_sdrSignalTold.clear();
+  if (!was && SdrSignalQueued())
+    CLog::Log(LOGINFO, "SDR in BT.2020: the display is told SDR by an HDR InfoFrame of the EOTF of "
+                       "SDR (traditional gamma), its metadata otherwise zero, while the picture goes "
+                       "out in BT.2020: a display that keeps the gamut of HDR10 is not left in PQ");
+  else if (was && !SdrSignalQueued())
+    CLog::Log(LOGINFO, "HDR output: the HDR InfoFrame that said SDR is taken away: no SDR picture "
+                       "goes out in BT.2020 now");
 }
 
 void CWinSystemGbm::QueuePictureLinkDepth(const VideoPicture* picture,
@@ -6757,7 +6830,8 @@ void CWinSystemGbm::ReadLinkDepthOutput(CDRMConnector& connector)
 
 LinkContent CWinSystemGbm::CurrentLinkContent() const
 {
-  if (m_queuedHdrMetadata.value_or(0) != 0)
+  // (Hades: the HDR InfoFrame that says SDR is no HDR: SetSdrSignal())
+  if (m_queuedHdrMetadata.value_or(0) != 0 && !SdrSignalQueued())
     return LinkContent::HDR;
   return OutputBufferDeep() ? LinkContent::SDR_DEEP : LinkContent::SDR;
 }
@@ -7051,6 +7125,9 @@ void CWinSystemGbm::SettleHDR()
               "HDR output: the connector has other HDR metadata than Kodi asked for ({}): the state "
               "of Kodi is what it has ({})",
               name(asked), name(m_eotf));
+  // (Hades: the HDR InfoFrame that says SDR is gone for good once neither the request nor what
+  // waits for it holds it: SetSdrSignal())
+  CHDRSignal::SdrSignalSettled(m_sdrSignalId, m_hdrBefore.has_value(), m_queuedHdrMetadata);
   // Hades: the end of the HDR signalling, refused, is asked for again (AskHDREndAgain())
   switch (m_hdrEndRetry.Found(settled, askedValue, m_queuedHdrMetadata,
                               CHDRSignal::EndRetry::Clock::now()))
