@@ -19,8 +19,10 @@
 #include "threads/Thread.h"
 #include "utils/ActorProtocol.h"
 
+#include <atomic>
 #include <memory>
 #include <utility>
+#include <vector>
 
 class CAEBitstreamPacker;
 
@@ -189,7 +191,18 @@ protected:
 
   std::string m_deviceFriendlyName;
   std::string m_device;
-  std::vector<AE::AESinkInfo> m_sinkInfoList;
+  //! Hades: the outputs of every driver as the last enumeration found them (EnumerateSinkList()),
+  //! published whole and never changed after it: a reader takes the list of the moment
+  //! (SinkInfo()) and reads it with no lock held, while an enumeration makes the next one apart.
+  //! The list used to be made again in place (cleared, then filled by the drivers, which may take
+  //! seconds and try again) while other threads read it: the settings and JSON-RPC
+  //! (EnumerateOutputDevices(), the settings that ask what an output takes), the thread of the
+  //! sink (OpenSink()), and the output of the display that is looked for when a display comes or
+  //! goes (OutputOfTheDisplay()), which is when the engine enumerates again.
+  using SinkInfoList = std::vector<AE::AESinkInfo>;
+  std::atomic<std::shared_ptr<const SinkInfoList>> m_sinkInfo{
+      std::make_shared<const SinkInfoList>()};
+  std::shared_ptr<const SinkInfoList> SinkInfo() const;
   std::unique_ptr<IAESink> m_sink;
   AEAudioFormat m_sinkFormat, m_requestedFormat;
   CEngineStats *m_stats;
