@@ -52,6 +52,7 @@ private:
 
   int m_subtitleStream;
   bool m_subtitleVisible;
+  bool m_speechSyncShown{false}; //!< Hades: the speech sync of subtitles is in the dialog
   std::shared_ptr<CSettingInt> m_subtitleStreamSetting;
 
   std::vector<IPlayerSubtitleCaps> m_subtitleCapabilities;

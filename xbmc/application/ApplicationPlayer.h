@@ -114,6 +114,10 @@ public:
   std::string GetPlayerState();
   KODI::PLAYLIST::Id GetPreferredPlaylist() const;
   int GetSubtitleDelay() const;
+  //! Hades: the speech sync of subtitles from a file: on or off for this video, and what it does,
+  //! in words; false if the player has none
+  bool GetSubtitleSpeechSync(bool& on, std::string& status) const;
+  void SetSubtitleSpeechSync(bool on);
   int GetSubtitle();
   void GetSubtitleCapabilities(std::vector<IPlayerSubtitleCaps>& caps) const;
   int GetSubtitleCount() const;
