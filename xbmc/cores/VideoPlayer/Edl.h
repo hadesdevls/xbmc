@@ -33,10 +33,11 @@ public:
   /*!
    * \brief Hades: add cuts that do not come from an edit decision list file (the parts that an
    *        ordered Matroska edition leaves out). Each goes through AddEdit(), which refuses one that
-   *        overlaps an edit already in the list; only Action::CUT is taken.
+   *        overlaps an edit already in the list (an identical one too); only Action::CUT is taken.
+   * \param added if given, the cuts that AddEdit() took, in the order given
    * \return the number of cuts added
    */
-  size_t AddCuts(const std::vector<EDL::Edit>& cuts);
+  size_t AddCuts(const std::vector<EDL::Edit>& cuts, std::vector<EDL::Edit>* added = nullptr);
 
   /*!
    * @brief Check if there are any parsed edits in EDL for the current item

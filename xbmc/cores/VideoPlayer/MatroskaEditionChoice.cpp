@@ -160,6 +160,12 @@ int ProbeInterrupt(void* opaque)
 void ReadFile(Reading& reading)
 {
   ReadOutcome& out = reading.outcome;
+  // here, on the thread of the reading: for a server named with dots this can ask DNS
+  if (!URIUtils::IsLocalOrLAN(reading.path))
+  {
+    out.why = "not on this device or the local network, and not over HTTP: not read";
+    return;
+  }
   Probe probe;
   probe.reading = &reading;
   if (!probe.file.Open(reading.path, XFILE::READ_TRUNCATED) || reading.Stopped())
@@ -407,15 +413,17 @@ std::optional<CFileItem> AskBeforePlayback(const CFileItem& item)
               CURL::GetRedacted(path));
     return std::nullopt;
   }
+  // Nothing here resolves a name: on this thread that would hold the interface, before the busy
+  // dialog. URIUtils::IsInternetStream() looks at the protocol only; whether a file server is on
+  // the local network (URIUtils::IsLocalOrLAN(), which can ask DNS) is asked by the reading.
   if (protocol == "http" || protocol == "https")
     how = How::HTTP;
-  else if (!URIUtils::IsLocalOrLAN(path))
+  else if (URIUtils::IsInternetStream(path))
   {
-    CLog::Log(
-        LOGINFO,
-        "MKV editions: {} is not on this device, on the local network or over HTTP: it is not "
-        "read before playback, and plays as it is stored",
-        CURL::GetRedacted(path));
+    CLog::Log(LOGINFO,
+              "MKV editions: {} is a stream of a protocol that is not read before playback: it "
+              "plays as it is stored",
+              CURL::GetRedacted(path));
     return std::nullopt;
   }
 
