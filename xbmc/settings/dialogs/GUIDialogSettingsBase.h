@@ -12,6 +12,7 @@
 #include "settings/SettingControl.h"
 #include "settings/SettingsContainer.h"
 #include "settings/lib/ISettingCallback.h"
+#include "settings/lib/SettingLevel.h"
 #include "threads/Timer.h"
 #include "utils/ILocalizer.h"
 
@@ -89,6 +90,11 @@ protected:
 
   // new virtual methods
   virtual bool AllowResettingSettings() const { return true; }
+  //! Hades: whether a category is listed at that level (all are, unless a window says otherwise)
+  virtual bool ShowCategory(const CSettingCategory& category, SettingLevel level) const
+  {
+    return true;
+  }
   virtual int GetSettingLevel() const { return 0; }
   virtual std::shared_ptr<CSettingSection> GetSection() = 0;
   virtual std::shared_ptr<CSetting> GetSetting(const std::string& settingId) = 0;

@@ -19,6 +19,7 @@
 #include "settings/DisplaySettings.h"
 #include "settings/Settings.h"
 #include "settings/SettingsComponent.h"
+#include "settings/lib/Setting.h"
 #include "settings/lib/SettingSection.h"
 #include "settings/windows/GUIControlSettings.h"
 #include "utils/log.h"
@@ -237,6 +238,22 @@ void CGUIWindowSettingsCategory::OnWindowLoaded()
 {
   SET_CONTROL_LABEL(CONTROL_BTN_LEVELS, 10036 + (int)CViewStateSettings::GetInstance().GetSettingLevel());
   CGUIDialogSettingsManagerBase::OnWindowLoaded();
+}
+
+bool CGUIWindowSettingsCategory::ShowCategory(const CSettingCategory& category,
+                                              SettingLevel level) const
+{
+  // Hades: a category none of whose settings is shown here (they are for a display that this one
+  // is not, at a level below Expert) is left out of the list, rather than shown empty
+  for (const auto& group : category.GetGroups(level))
+  {
+    for (const auto& setting : group->GetSettings(level))
+    {
+      if (setting->IsVisible())
+        return true;
+    }
+  }
+  return false;
 }
 
 int CGUIWindowSettingsCategory::GetSettingLevel() const
