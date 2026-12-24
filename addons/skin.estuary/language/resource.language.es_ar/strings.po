@@ -5954,6 +5954,18 @@ msgid "{0} did not answer in time."
 msgstr "{0} no respondió a tiempo."
 
 #: xbmc/network/ProjectorControl.cpp
+#. Hades, the projector control: the test of the connection: the text of its progress, which the user can cancel (core #62770)
+msgctxt "#54770"
+msgid "Asking the projector. A projector that is moving its lens answers once the lens has stopped, up to a minute later."
+msgstr "Preguntando al proyector. Un proyector que está moviendo su lente responde cuando la lente se detiene, hasta un minuto después."
+
+#: xbmc/network/ProjectorControl.cpp
+#. Hades, the projector control: the test of the connection, not answered in time: {0} the protocol, {1} the seconds waited (core #62771)
+msgctxt "#54771"
+msgid "{0} did not answer within {1} seconds. It may still be moving its lens: try again in a minute."
+msgstr "{0} no respondió en {1} segundos. Puede que siga moviendo su lente: volvé a intentarlo en un minuto."
+
+#: xbmc/network/ProjectorControl.cpp
 #. Hades, the projector control: label of the row of the projector control
 msgctxt "#54780"
 msgid "Projector"

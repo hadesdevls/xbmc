@@ -28621,6 +28621,18 @@ msgctxt "#62769"
 msgid "{0} did not answer in time."
 msgstr ""
 
+#: xbmc/network/ProjectorControl.cpp
+#. Hades: the projector control: the test of the connection: the text of its progress, which the user can cancel; translated in Estuary (#54770)
+msgctxt "#62770"
+msgid "Asking the projector. A projector that is moving its lens answers once the lens has stopped, up to a minute later."
+msgstr ""
+
+#: xbmc/network/ProjectorControl.cpp
+#. Hades: the projector control: the test of the connection, not answered in time: {0} the protocol, {1} the seconds waited; translated in Estuary (#54771)
+msgctxt "#62771"
+msgid "{0} did not answer within {1} seconds. It may still be moving its lens: try again in a minute."
+msgstr ""
+
 #: system/settings/settings.xml
 #. Hades: label of the setting "videoplayer.hadesfilmmemory" (Player > Videos); translated in Estuary (#54650)
 msgctxt "#62650"
