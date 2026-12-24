@@ -60,6 +60,7 @@
 #include "utils/log.h"
 
 #include <algorithm>
+#include <optional>
 #include <string_view>
 #include <utility>
 
@@ -138,13 +139,13 @@ void CMusicInfoScanner::Process()
         {
           /*
            * Note that this will skip scanning (if m_bClean is disabled) if the directory really
-           * doesn't exist. Since the music scanner is fed with a list of existing paths from the DB
-           * and cleans out all songs under that path as its first step before re-adding files, if
-           * the entire source is offline we totally empty the music database in one go.
+           * doesn't exist. With m_bClean, DoScan() tells a folder that was removed from a source
+           * that is offline, whose songs have to stay in the library.
            */
           CLog::Log(LOGWARNING, "{} directory '{}' does not exist - skipping scan.", __FUNCTION__,
                     it);
-          m_seenPaths.insert(it);
+          m_seenPaths.try_emplace(it, DirectoryState::Entered);
+          RetryLater(it);
           continue;
         }
 
@@ -306,14 +307,24 @@ void CMusicInfoScanner::Start(const std::string& strDirectory, int flags)
   m_albumsAdded.clear();
   m_flags = flags;
 
-  m_musicDatabase.Open();
+  if (!m_musicDatabase.Open())
+  {
+    CLog::LogF(LOGERROR, "cannot open the music library");
+    return;
+  }
   // Check db sources match xml file and update if they don't
   m_musicDatabase.UpdateSources();
 
   if (strDirectory.empty())
   { // Scan all paths in the database.  We do this by scanning all paths in the
     // db, and crossing them off the list as we go.
-    m_musicDatabase.GetPaths(m_pathsToScan);
+    // No folders at all means that the library only needs cleaning, so a failed read has to stop here.
+    if (!m_musicDatabase.GetPaths(m_pathsToScan))
+    {
+      m_musicDatabase.Close();
+      CLog::LogF(LOGERROR, "cannot read the folders of the music library");
+      return;
+    }
     m_idSourcePath = -1;
   }
   else
@@ -489,11 +500,10 @@ std::pair<CInfoScanner::ScanComplete, CInfoScanner::ContentFound> CMusicInfoScan
     m_handle->SetText(Prettify(strDirectory));
   }
 
-  std::set<std::string>::const_iterator it = m_seenPaths.find(strDirectory);
-  if (it != m_seenPaths.end())
+  const auto [visited, firstVisit] =
+      m_seenPaths.try_emplace(strDirectory, DirectoryState::Entered);
+  if (!firstVisit)
     return std::make_pair(ScanComplete::Completed, ContentFound::None);
-
-  m_seenPaths.insert(strDirectory);
 
   // Discard all excluded files defined by m_musicExcludeRegExps
   const std::vector<std::string> &regexps = CServiceBroker::GetSettingsComponent()->GetAdvancedSettings()->m_audioExcludeFromScanRegExps;
@@ -506,7 +516,29 @@ std::pair<CInfoScanner::ScanComplete, CInfoScanner::ContentFound> CMusicInfoScan
 
   // load subfolder
   CFileItemList items;
-  CDirectory::GetDirectory(strDirectory, items, CServiceBroker::GetFileExtensionProvider().GetMusicExtensions() + "|.jpg|.tbn|.lrc|.cdg", DIR_FLAG_DEFAULTS);
+  const bool listed = CDirectory::GetDirectory(
+      strDirectory, items,
+      CServiceBroker::GetFileExtensionProvider().GetMusicExtensions() + "|.jpg|.tbn|.lrc|.cdg",
+      DIR_FLAG_DEFAULTS);
+  if (!listed)
+  {
+    // The share may be offline. A folder was only removed when its parent was read whole, does not
+    // have it, and can still be reached.
+    const auto parent = m_seenPaths.find(URIUtils::GetParentPath(strDirectory));
+    if (m_bStop || !m_bClean || parent == m_seenPaths.end() ||
+        parent->second == DirectoryState::Entered || URIUtils::IsMultiPath(strDirectory) ||
+        CDirectory::Exists(strDirectory, false) ||
+        (parent->second == DirectoryState::Listed && !CDirectory::Exists(parent->first, false)) ||
+        m_bStop)
+    {
+      CLog::Log(LOGWARNING, "{} Cannot read dir '{}', its songs are kept", __FUNCTION__,
+                CURL::GetRedacted(strDirectory));
+      RetryLater(strDirectory);
+      return std::make_pair(m_bStop ? ScanComplete::Stopped : ScanComplete::Completed,
+                            ContentFound::None);
+    }
+    items.Clear();
+  }
 
   // sort and get the path hash.  Note that we don't filter .cue sheet items here as we want
   // to detect changes in the .cue sheet as well.  The .cue sheet items only need filtering
@@ -518,7 +550,8 @@ std::pair<CInfoScanner::ScanComplete, CInfoScanner::ContentFound> CMusicInfoScan
   // check whether we need to rescan or not
   ContentFound foundContent{ContentFound::None};
   std::string dbHash;
-  if ((m_flags & SCAN_RESCAN) || !m_musicDatabase.GetPathHash(strDirectory, dbHash) || !StringUtils::EqualsNoCase(dbHash, hash))
+  if (!listed || (m_flags & SCAN_RESCAN) || !m_musicDatabase.GetPathHash(strDirectory, dbHash) ||
+      !StringUtils::EqualsNoCase(dbHash, hash))
   { // path has changed - rescan
     if (dbHash.empty())
       CLog::Log(LOGDEBUG, "{} Scanning dir '{}' as not in the database", __FUNCTION__,
@@ -536,15 +569,19 @@ std::pair<CInfoScanner::ScanComplete, CInfoScanner::ContentFound> CMusicInfoScan
     items.Sort(SortBy::LABEL, SortOrder::ASCENDING);
 
     // and then scan in the new information from tags
-    if (RetrieveMusicInfo(strDirectory, items) > 0)
+    const std::optional<int> added = RetrieveMusicInfo(strDirectory, items);
+    if (added.value_or(0) > 0)
     {
       if (m_handle)
         OnDirectoryScanned(strDirectory);
       foundContent = ContentFound::NewContentFound;
     }
 
-    // save information about this folder
-    m_musicDatabase.SetPathHash(strDirectory, hash);
+    // save information about this folder. Without a new hash the next scan reads it again
+    if (!added)
+      RetryLater(strDirectory);
+    else
+      m_musicDatabase.SetPathHash(strDirectory, hash);
   }
   else
   { // path is the same - no need to rescan
@@ -578,7 +615,15 @@ std::pair<CInfoScanner::ScanComplete, CInfoScanner::ContentFound> CMusicInfoScan
         foundContent = ContentFound::NewContentFound;
     }
   }
+  visited->second = listed ? DirectoryState::Listed : DirectoryState::Removed;
   return std::make_pair(m_bStop ? ScanComplete::Stopped : ScanComplete::Completed, foundContent);
+}
+
+void CMusicInfoScanner::RetryLater(const std::string& strDirectory)
+{
+  // An update of the library only visits the folders that it knows. Add the one that was asked for.
+  if (!m_bStop && m_idSourcePath > 0 && m_pathsToScan.contains(strDirectory))
+    m_musicDatabase.AddPath(strDirectory);
 }
 
 CInfoScanner::InfoRet CMusicInfoScanner::ScanTags(const CFileItemList& items,
@@ -586,6 +631,7 @@ CInfoScanner::InfoRet CMusicInfoScanner::ScanTags(const CFileItemList& items,
 {
   std::vector<std::string> regexps =
       CServiceBroker::GetSettingsComponent()->GetAdvancedSettings()->m_audioExcludeFromScanRegExps;
+  bool unread = false;
 
   for (int i = 0; i < items.Size(); ++i)
   {
@@ -614,7 +660,10 @@ CInfoScanner::InfoRet CMusicInfoScanner::ScanTags(const CFileItemList& items,
     {
       std::unique_ptr<IMusicInfoTagLoader> pLoader (CMusicInfoTagLoaderFactory::CreateLoader(*pItem));
       if (nullptr != pLoader)
+      {
         pLoader->Load(pItem->GetPath(), tag);
+        unread |= !tag.Loaded();
+      }
     }
 
     if (m_handle && m_itemCount>0)
@@ -635,6 +684,17 @@ CInfoScanner::InfoRet CMusicInfoScanner::ScanTags(const CFileItemList& items,
       pItem->LoadTracksFromCueDocument(scannedItems);
     else
       scannedItems.Add(pItem);
+  }
+
+  // Without its share every file looks like one without tags
+  CFileItemList reachable;
+  if (unread && !CDirectory::GetDirectory(items.GetPath(), reachable, "",
+                                          DIR_FLAG_NO_FILE_DIRS | DIR_FLAG_NO_FILE_INFO |
+                                              DIR_FLAG_BYPASS_CACHE))
+  {
+    CLog::Log(LOGWARNING, "{} - Lost dir '{}' while reading its tags", __FUNCTION__,
+              CURL::GetRedacted(items.GetPath()));
+    return InfoRet::NOT_FOUND;
   }
   return InfoRet::ADDED;
 }
@@ -936,16 +996,21 @@ CInfoScanner::InfoRet CMusicInfoScanner::UpdateArtistInfo(CArtist& artist,
   return result;
 }
 
-int CMusicInfoScanner::RetrieveMusicInfo(const std::string& strDirectory, CFileItemList& items)
+std::optional<int> CMusicInfoScanner::RetrieveMusicInfo(const std::string& strDirectory,
+                                                        CFileItemList& items)
 {
+  // The library keeps the songs of this folder until all its tags were read
+  CFileItemList scannedItems;
+  if (ScanTags(items, scannedItems) != InfoRet::ADDED)
+    return std::nullopt;
+
   std::map<std::string, std::vector<CSong>> songsMap;
 
   // get all information for all files in current directory from database, and remove them
   if (m_musicDatabase.RemoveSongsFromPath(strDirectory, songsMap))
     m_needsCleanup = true;
 
-  CFileItemList scannedItems;
-  if (ScanTags(items, scannedItems) == InfoRet::CANCELLED || scannedItems.Size() == 0)
+  if (scannedItems.IsEmpty())
     return 0;
 
   std::vector<CAlbum> albums;
@@ -984,12 +1049,10 @@ int CMusicInfoScanner::RetrieveMusicInfo(const std::string& strDirectory, CFileI
 
   int numAdded = 0;
 
-  // Add all albums to the library, and hence any new song or album artists or other contributors
+  // Add all albums to the library, and hence any new song or album artists or other contributors.
+  // Not even a stop leaves some out: their play counts and ratings are only in songsMap by now
   for (auto& album : albums)
   {
-    if (m_bStop)
-      break;
-
     // mark albums without a title as singles
     if (album.strAlbum.empty())
       album.releaseType = AudioType::Type::Single;

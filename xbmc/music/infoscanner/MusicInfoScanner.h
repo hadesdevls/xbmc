@@ -15,6 +15,8 @@
 #include "utils/RegExp.h"
 
 #include <atomic>
+#include <map>
+#include <optional>
 #include <string>
 
 class CAlbum;
@@ -244,10 +246,17 @@ protected:
    and populate a new FileItemList with the files that were successfully scanned.
    Add album to library, populate a list of album ids added for possible scraping later.
    Any files which couldn't be scanned (no/bad tags) are discarded in the process.
+   \param strDirectory [in] the folder of the items
    \param items [in] list of FileItems to scan
-   \param scannedItems [in] list to populate with the scannedItems
+   \return the number of songs added, or nothing when the folder could not be read whole. The library
+   is then as it was
    */
-  int RetrieveMusicInfo(const std::string& strDirectory, CFileItemList& items);
+  std::optional<int> RetrieveMusicInfo(const std::string& strDirectory, CFileItemList& items);
+
+  /*! \brief Have the next update of the library visit a requested folder that could not be read
+   \param strDirectory [in] the folder
+   */
+  void RetryLater(const std::string& strDirectory);
 
   void RetrieveLocalArt();
   void ScrapeInfoAddedAlbums();
@@ -258,6 +267,7 @@ protected:
    Any files which couldn't be scanned (no/bad tags) are discarded in the process.
    \param items [in] list of FileItems to scan
    \param scannedItems [in] list to populate with the scannedItems
+   \return ADDED when all were read, CANCELLED after a stop, NOT_FOUND when the folder is gone
    */
   InfoRet ScanTags(const CFileItemList& items, CFileItemList& scannedItems);
   int GetPathHash(const CFileItemList &items, std::string &hash);
@@ -288,7 +298,13 @@ protected:
 
   std::set<int> m_albumsAdded;
 
-  std::set<std::string> m_seenPaths;
+  enum class DirectoryState
+  {
+    Entered, //!< its contents are not known, or not yet
+    Listed, //!< read with all its folders
+    Removed, //!< missing from a parent that was read
+  };
+  std::map<std::string, DirectoryState> m_seenPaths;
   int m_flags;
   CThread m_fileCountReader;
   mutable KODI::REGEXP::RegExpCache m_regexpCache;
