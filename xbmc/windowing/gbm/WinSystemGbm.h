@@ -8,6 +8,7 @@
 
 #pragma once
 
+#include "HDR10PlusOutput.h"
 #include "HDRSignal.h"
 #include "VideoLayerBridge.h"
 #ifdef HAVE_DVBRIDGE
@@ -25,6 +26,7 @@
 
 #include "platform/linux/input/LibInputHandler.h"
 
+#include <array>
 #include <atomic>
 #include <memory>
 #include <optional>
@@ -189,6 +191,7 @@ public:
   KODI::UTILS::Colorimetry GetColorimetry() const override { return m_colorimetry; }
   KODI::UTILS::Eotf GetEotf() const override { return m_eotf; }
   bool SetHDR(const VideoPicture* videoPicture) override;
+  void SetHDR10Plus(const std::optional<std::array<uint8_t, 27>>& payload) override;
   bool IsHDRDisplay() override;
   CHDRCapabilities GetDisplayHDRCapabilities() const override;
   bool SupportsHDRYCbCr420Choice() const override { return m_hdrYCbCr420Choice; }
@@ -469,6 +472,16 @@ private:
   std::optional<CHDRSignal::Reason> m_hdrTold;
   //! Hades: the state before a change of it that is not known to have gone out (SettleHDR())
   std::optional<CHDRSignal::Before<CDRMPropertyBlob>> m_hdrBefore;
+  //! Hades: HDR10+ (SetHDR10Plus()): what is queued, and the blobs of the last payloads, kept
+  //! while a request that falls back may still name them
+  CHDR10PlusOutput m_hdr10Plus;
+  std::array<CDRMPropertyBlob, 4> m_hdr10PlusBlobs;
+  std::size_t m_hdr10PlusNextBlob = 0;
+  unsigned int m_hdr10PlusTold = 0; //!< HDR10PlusTold bits written in this video
+  //! Hades: HDR10+ starts again for a video (SetHDR()): what is queued is taken away
+  void ResetHDR10Plus();
+  //! ... a commit was made (FlipPage())
+  void HDR10PlusCommitted();
   KODI::UTILS::Colorimetry m_colorimetry = KODI::UTILS::Colorimetry::DEFAULT;
 
   //! The display information from its EDID at Kodi's start, as in Kodi: HDR and colorimetry

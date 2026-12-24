@@ -289,6 +289,7 @@ void CRendererDRMPRIMEGLES::AddVideoPicture(const VideoPicture& picture, int ind
   }
   buf.videoBuffer = picture.videoBuffer;
   buf.videoBuffer->Acquire();
+  buf.hdr10PlusVsif = picture.hdr10PlusVsif;
 
   // CDVDVideoCodecDRMPRIME fills its buffers at decode; CVideoBufferDMA arrives unfilled
   auto* drmBuffer = dynamic_cast<CVideoBufferDRMPRIME*>(picture.videoBuffer);
@@ -408,6 +409,11 @@ void CRendererDRMPRIMEGLES::RenderUpdate(
 {
   if (!m_configured)
     return;
+
+  // Hades: the HDR10+ metadata of this picture goes out with this frame where HDR passes through
+  CServiceBroker::GetWinSystem()->SetHDR10Plus(m_passthroughHDR && index >= 0 && index < NUM_BUFFERS
+                                                   ? m_buffers[index].hdr10PlusVsif
+                                                   : std::nullopt);
 
   ManageRenderArea();
 

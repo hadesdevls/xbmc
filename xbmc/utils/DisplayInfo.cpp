@@ -284,6 +284,14 @@ void CDisplayInfo::Parse()
               m_dolbyVision |= di_cta_data_block_get_dolby_video(block) != nullptr;
               break;
             }
+            case DI_CTA_DATA_BLOCK_HDR10PLUS:
+            {
+              // Hades: the highest application version that a block declares (SupportsHDR10Plus())
+              const auto* hdr10Plus = di_cta_data_block_get_hdr10plus(block);
+              if (hdr10Plus && hdr10Plus->version > m_hdr10PlusVersion)
+                m_hdr10PlusVersion = hdr10Plus->version;
+              break;
+            }
             case DI_CTA_DATA_BLOCK_VIDEO_CAP:
             {
               const auto* cap = di_cta_data_block_get_video_cap(block);
