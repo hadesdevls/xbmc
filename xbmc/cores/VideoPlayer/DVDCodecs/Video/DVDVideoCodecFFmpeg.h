@@ -59,8 +59,9 @@ public:
 #ifdef HAVE_DVBRIDGE
   bool NeedsDVEnhancement() const
   {
+    // (Hades: not where it is measured in place of its own metadata, OutputChoice::MEASURED)
     return (m_dvNativeOutput || m_dvConvert) && m_hints.dovi.dv_profile == 7 &&
-           m_hints.dovi.el_present_flag;
+           m_hints.dovi.el_present_flag && !m_dvMeasuredInPlace;
   }
 #endif
 
@@ -132,6 +133,11 @@ protected:
   //! Hades: HDR10 measured as Dolby Vision (CDVDStreamInfo::doviMeasured): the metadata that each
   //! picture carries until the window system measures it (dvbridge_measured_placeholder()), made once
   bool m_dvMeasured{false};
+  //! Hades: ... in place of the stream's own Dolby Vision metadata, as the user chose for the video
+  //! (DVBRIDGE::OutputChoice::MEASURED): its RPU and its enhancement layer are left aside
+  bool m_dvMeasuredInPlace{false};
+  //! ... and it was said that it cannot be (MakeMeasuredMetadata())
+  bool m_dvMeasuredPlaceholderTold{false};
   std::vector<uint8_t> m_dvMeasuredPlaceholder;
   void MakeMeasuredMetadata(VideoPicture* picture);
 #endif

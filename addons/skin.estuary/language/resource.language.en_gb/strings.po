@@ -2626,3 +2626,9 @@ msgstr ""
 msgctxt "#32117"
 msgid "8 bits"
 msgstr ""
+
+#: xbmc/video/dialogs/GUIDialogVideoSettings.cpp
+#. Value of the output of the Dolby Vision video that plays: measured from its HDR10 picture in place of its own metadata (core #39877)
+msgctxt "#32118"
+msgid "Dolby Vision measured from the HDR10 picture"
+msgstr ""
