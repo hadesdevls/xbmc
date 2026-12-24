@@ -565,10 +565,15 @@ void CChannel::Stream(uint32_t exchange, View box, int64_t now)
   session->told.clear();
   session->me.clear();
   session->said = now;
-  if (session->stranger)
-    Say(*session, "{\"asked\":true}", now);
-  else
-    Update(*session, now);
+  if (!session->stranger)
+    return Update(*session, now);
+  Say(*session, "{\"asked\":true}", now);
+  // (with a key there is nobody who takes his time: the answer comes at once, and it is there to hear it)
+  if (m_window && m_window->byKey && m_window->sid == session->sid && !m_window->asked)
+  {
+    m_window->asked = true;
+    m_host.Ask(*m_window->candidate);
+  }
 }
 
 void CChannel::Tell(std::string_view section, Level least, std::string json, std::optional<std::pair<Level, std::string>> more)
@@ -671,6 +676,19 @@ std::optional<std::array<uint8_t, 16>> CChannel::OpenWindow(int64_t now)
   return m_window->secret;
 }
 
+bool CChannel::OpenWindow(const std::array<uint8_t, 16>& secret)
+{
+  CloseWindow();
+  if (!m_phones.HasKey() && !m_phones.MakeKey())
+    return false;
+  Window window;
+  window.secret = secret;
+  window.byKey = true;
+  m_window = window;
+  CRYPTO::Wipe(window.secret);
+  return true;
+}
+
 void CChannel::CloseWindow()
 {
   if (!m_window)
@@ -689,12 +707,20 @@ int64_t CChannel::WindowLeft(int64_t now) const
   return m_window ? std::max<int64_t>(0, m_window->until - now) : 0;
 }
 
-//! The phone that asked went away: one try for each time that the window is opened
+//! The phone that asked went away: one try for each time that the window is opened. Of who tries again with a key there is
+//! nothing to be afraid of: its secret is not a number of six digits
 void CChannel::DropCandidate()
 {
   if (!m_window || !m_window->candidate)
     return;
-  CloseWindow();
+  if (m_window->byKey)
+  {
+    m_window->candidate.reset();
+    m_window->asked = false;
+    Drop(SessionId(m_window->sid), "no");
+  }
+  else
+    CloseWindow();
   m_host.CandidateGone();
 }
 
@@ -702,7 +728,7 @@ void CChannel::Meet(uint32_t exchange, View box, bool scanned, int64_t now)
 {
   // One phone for each time the window is opened; but who read the code on the TV goes before who only wrote the
   // address, which anybody in the network could.
-  if (!m_window || (m_window->candidate && (m_window->candidate->scanned || !scanned)))
+  if (!m_window || (m_window->byKey && !scanned) || (m_window->candidate && (m_window->candidate->scanned || !scanned)))
     return Refuse(exchange, Refusal::CLOSED);
   if (!scanned && !HandshakeAllowed(m_numbers, now))
     return Refuse(exchange, Refusal::BUSY);
@@ -794,12 +820,13 @@ void CChannel::Compare(Session& session, uint32_t exchange, View message, int64_
     return Refuse(exchange, Refusal::FORM);
   session.compared = true;
   m_window->candidate->number = NumberOf(session.keys.hash, message.subspan(1), session.ownNonce);
-  m_window->asked = true;
+  m_window->asked = !m_window->byKey;
   m_window->until = now + WINDOW_MS;
   Bytes plain{'n'};
   plain.insert(plain.end(), session.ownNonce.begin(), session.ownNonce.end());
   Answer(session, exchange, plain);
-  m_host.Ask(*m_window->candidate);
+  if (m_window->asked)
+    m_host.Ask(*m_window->candidate);
 }
 
 bool CChannel::Answer(uint64_t serial, std::optional<Level> level)
@@ -868,6 +895,12 @@ void CChannel::Remove(const PhoneId& id)
   DropPhone(PhoneId(id), "removed");
 }
 
+void CChannel::RemoveAll(const char* why)
+{
+  while (!m_phones.All().empty())
+    DropPhone(PhoneId(m_phones.All().front().id), why);
+}
+
 void CChannel::SetLevel(const PhoneId& id, Level level)
 {
   if (!m_phones.SetLevel(id, level, m_host.Time()))
@@ -894,7 +927,7 @@ void CChannel::Tick(int64_t now)
     // who asks has to go on, and to stay: without its stream it is not there
     if (m_window->candidate && (!session || (session->stream == NO_EXCHANGE && now - session->used >= HANDSHAKE_MS)))
       DropCandidate();
-    else if (now >= m_window->until)
+    else if (!m_window->byKey && now >= m_window->until)
     {
       const bool asked = m_window->candidate.has_value();
       CloseWindow();
@@ -937,7 +970,7 @@ std::optional<int64_t> CChannel::NextTick(int64_t now) const
 {
   std::optional<int64_t> next;
   const auto by = [&next](int64_t when) { next = next ? std::min(*next, when) : when; };
-  if (m_window)
+  if (m_window && !m_window->byKey)
     by(m_window->until);
   for (const Meeting& m : m_meetings)
     by(m.since + HANDSHAKE_MS);

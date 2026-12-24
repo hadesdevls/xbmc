@@ -99,8 +99,9 @@ class CPhones
 public:
   static constexpr size_t MOST = 16;
 
+  //! \param byKey the phones are those that came with a key, and no others (rescue/Key.h)
   //! \return false: the text is not one that Text() made; there are no phones and no key then
-  bool Read(std::string_view text);
+  bool Read(std::string_view text, bool byKey = false);
   std::string Text() const;
 
   bool HasKey() const { return m_hasKey; }

@@ -150,7 +150,7 @@ bool CNewKeys::Tells(std::string_view id, const PhoneId& phone, int64_t now) con
                              { return one.id == id && one.by == phone && now - one.at < TOLD_FOR_MS; });
 }
 
-bool CPhones::Read(std::string_view text)
+bool CPhones::Read(std::string_view text, bool byKey)
 {
   *this = CPhones();
   CPhones read;
@@ -187,10 +187,11 @@ bool CPhones::Read(std::string_view text)
     Phone phone;
     int level = 0;
     if (Take(line, ' ') != "phone" || !Unhex(Take(line, ' '), phone.pub) || !Number(Take(line, ' '), level) ||
-        !AsLevel(level) || !Number(Take(line, ' '), phone.since) || !Number(Take(line, ' '), phone.used) ||
+        !(byKey ? level == static_cast<int>(Level::RESCUE) : AsLevel(level).has_value()) ||
+        !Number(Take(line, ' '), phone.since) || !Number(Take(line, ' '), phone.used) ||
         read.m_phones.size() == MOST)
       return no();
-    phone.level = *AsLevel(level);
+    phone.level = static_cast<Level>(level);
     phone.saved = phone.used;
     phone.id = IdOf(phone.pub);
     phone.name = CleanName(line);

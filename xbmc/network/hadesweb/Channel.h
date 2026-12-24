@@ -130,6 +130,14 @@ public:
   //! Opens the window to let one phone in, which closes the one before. \return the secret for the code on the TV; none:
   //! it could not be made
   std::optional<std::array<uint8_t, 16>> OpenWindow(int64_t now);
+  /*!
+   * \brief ... with the secret of a key that was made on another computer (rescue/Key.h)
+   *
+   * Nobody is at the TV to compare a number, so only a phone that has the secret is talked to. It stays open until one is
+   * in: a phone that is lost on the way does not spend the key. It is asked about (IHost::Ask()) once it listens.
+   * \return false: there is no key of this side, and none could be made
+   */
+  bool OpenWindow(const std::array<uint8_t, 16>& secret);
   void CloseWindow();
   bool WindowOpen() const { return m_window.has_value(); }
   int64_t WindowLeft(int64_t now) const;
@@ -152,6 +160,8 @@ public:
   void Done(uint64_t ticket, Result result, Bytes&& given = {}, What what = What::PICTURE);
 
   void Remove(const PhoneId& id);
+  //! All of them; why: what they are told
+  void RemoveAll(const char* why);
   void SetLevel(const PhoneId& id, Level level);
   void SetName(const PhoneId& id, std::string_view name);
   bool AddKey(const ActionKey& key);
@@ -198,6 +208,7 @@ private:
     SessionId sid{}; //!< of the candidate
     Key pub{};
     bool asked{false};
+    bool byKey{false}; //!< its secret is of a key that was made on another computer
   };
   struct Section
   {

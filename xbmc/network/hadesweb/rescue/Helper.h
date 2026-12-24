@@ -30,6 +30,8 @@ namespace HADESWEB::HELPER
 {
 
 inline constexpr const char* SOCKET = "/run/hades-rescue/do.sock";
+//! ... of a phone that came with a key (Key.h), where only SAFE, REPORT and PART are words
+inline constexpr const char* KEY_SOCKET = "/run/hades-key/do.sock";
 
 inline constexpr std::string_view RESTART_KODI = "kodi";
 inline constexpr std::string_view RESTART = "restart";

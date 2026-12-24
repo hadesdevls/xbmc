@@ -27,6 +27,8 @@ namespace HADESWEB
 //! What a phone is allowed; each one may do what the one before it may. The numbers are saved (CPhones).
 enum class Level : uint8_t
 {
+  RESCUE = 0, //!< it came with a key made on another computer, to a TV that shows nothing (rescue/Key.h): below all the
+              //!< others, it may only what BY_KEY has. Kodi neither gives it nor takes it from the file of its phones
   GUEST = 1, //!< sees what plays; pauses it and turns the volume
   REMOTE = 2, //!< a remote control: uses everything, sets up nothing
   PICTURE = 3, //!< and the picture and the sound
@@ -485,9 +487,14 @@ inline bool OnlyLooks(Op op)
   return std::ranges::find(LOOKS, op) != LOOKS.end();
 }
 
+//! All that a phone that came with a key may ask for (Level::RESCUE). What the order may say is still that of RULES
+inline constexpr std::array BY_KEY{Op::SCREEN, Op::PICTURE_SAFE, Op::REPORT, Op::REPORT_PART, Op::MORE};
+
 inline bool May(Level level, Op op)
 {
   const Rule* rule = FindRule(static_cast<uint8_t>(op));
+  if (level == Level::RESCUE)
+    return rule && std::ranges::find(BY_KEY, op) != BY_KEY.end();
   return rule && level >= rule->level;
 }
 

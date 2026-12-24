@@ -21,6 +21,10 @@
  * phone sends, and can ask the kernel for little (Confine.h). What takes root are the fixed
  * words of Helper.h. It is there from the first phone that comes with Kodi away until a minute after the last one leaves.
  *
+ * Called "hades-rescue key" it is the lock of the one phone that comes with a key made on another computer (Key.h), at a
+ * door of its own (hades-key-rescue.service) and whether Kodi answers or not: that one is Level::RESCUE, which may do
+ * less than any other, and the phones that Kodi let in are nobody there.
+ *
  * packages/mediacenter/kodi of LibreELEC Hades builds it, of these files and no others of Kodi: Noise.cpp, Phones.cpp,
  * Channel.cpp, Service.cpp and this one.
  */
@@ -29,6 +33,7 @@
 #include "../Service.h"
 #include "Confine.h"
 #include "Helper.h"
+#include "Key.h"
 
 #include <atomic>
 #include <chrono>
@@ -62,6 +67,8 @@ constexpr int64_t STARTS_S = 45; //!< Kodi may take this long to answer: it star
 constexpr int64_t BETWEEN_MS = 15 * 1000; //!< ... and there may be this long between one Kodi and the next
 constexpr int64_t PART = 1024 * 1024; //!< of the report, as rescue-do gives it
 constexpr const char* PORTER = "hadesweb";
+constexpr int DOOR = 3; //!< what systemd gives: the socket of the porter
+constexpr int LOCK = 4; //!< ... and the file of the key (Key.h)
 
 #ifdef HADES_RESCUE_TEST
 const std::string ROOT = std::getenv("HADES_RESCUE_ROOT") ? std::getenv("HADES_RESCUE_ROOT") : "";
@@ -78,6 +85,22 @@ std::string TextOf(const std::string& path)
 {
   std::ifstream file(path, std::ios::binary);
   return std::string(std::istreambuf_iterator<char>(file), {});
+}
+
+//! The file of the key, which is there open: this program could not open it
+std::string LockText()
+{
+  std::string text(KEY::MOST_BYTES + 1, '\0');
+  const ssize_t size = pread(LOCK, text.data(), text.size(), 0);
+  text.resize(size > 0 ? static_cast<size_t>(size) : 0);
+  return text;
+}
+
+//! In its place, so that nothing of what was there before is left
+bool WriteLock(const std::string& text)
+{
+  return pwrite(LOCK, text.data(), text.size(), 0) == static_cast<ssize_t>(text.size()) &&
+         ftruncate(LOCK, static_cast<off_t>(text.size())) == 0 && fsync(LOCK) == 0;
 }
 
 std::optional<int64_t> NumberOf(const std::string& path)
@@ -102,16 +125,17 @@ std::optional<int64_t> Uptime()
 class CRescue : public IApplication
 {
 public:
-  bool Start(const std::string& phones);
+  explicit CRescue(bool byKey) : m_byKey(byKey) {}
+  //! given: the folder of what systemd hands over
+  bool Start(const std::string& given);
   void UntilUnused();
   void Stop();
 
 private:
   void Carry(uint64_t ticket, Level level, const Order& order) override;
-  void Ask(const Candidate&) override {}
+  void Ask(const Candidate& candidate) override;
   void CandidateGone() override {}
-  // (when a phone was used is noted by Kodi, which has the file: nothing is written here)
-  void Save(const std::string&) override {}
+  void Save(const std::string& phones) override;
   int64_t Time() override
   {
     return std::chrono::duration_cast<std::chrono::seconds>(std::chrono::system_clock::now().time_since_epoch()).count();
@@ -132,16 +156,23 @@ private:
   void Words(uint64_t ticket, std::string_view word);
   void Done(uint64_t ticket, Result result, Bytes&& given = {});
   void MakeReport();
+  bool KeyEnded() const;
+  std::string Helper() const { return ROOT + (m_byKey ? HELPER::KEY_SOCKET : HELPER::SOCKET); }
 
   std::string KodiJson();
   std::string ReportJson();
   static std::string ScreenJson();
+
+  const bool m_byKey;
+  std::atomic<bool> m_in{false}; //!< the phone of the key is in, or was
+  int64_t m_until{0}; //!< the key: up to when, as Uptime()
 
   CService m_service{*this};
   Worker m_words, m_reports;
   std::atomic<int64_t> m_looked{Now()}; //!< when somebody listened
   int64_t m_downSince{0};
   std::atomic<bool> m_safe{false}; //!< the safe picture was asked for: Kodi puts it when it starts
+  std::atomic<int64_t> m_safeAt{0};
 
   std::mutex m_mutex;
   struct Report
@@ -152,14 +183,34 @@ private:
   } m_report;
 };
 
-bool CRescue::Start(const std::string& phones)
+bool CRescue::Start(const std::string& given)
 {
-  // (nobody gets in without them, and a phone would take it as that it was put out: better nobody at all)
-  CPhones known;
-  if (!known.Read(phones) || !known.HasKey() || known.All().empty())
+  std::string phones;
+  std::optional<KEY::Secret> secret;
+  if (m_byKey)
   {
-    Log("there are no phones that were let in, or they could not be read");
-    return false;
+    const auto lock = KEY::Read(LockText());
+    m_until = NumberOf(given + "/until").value_or(0);
+    if (!lock || (!lock->secret && lock->phones.All().empty()) || KeyEnded())
+    {
+      Log("there is no key for a phone, or it ended");
+      return false;
+    }
+    secret = lock->secret;
+    m_in = !secret;
+    if (m_in)
+      phones = lock->phones.Text();
+  }
+  else
+  {
+    // (nobody gets in without them, and a phone would take it as that it was put out: better nobody at all)
+    phones = TextOf(given + "/phones");
+    CPhones known;
+    if (!known.Read(phones) || !known.HasKey() || known.All().empty())
+    {
+      Log("there are no phones that were let in, or they could not be read");
+      return false;
+    }
   }
 #ifdef HADES_RESCUE_TEST
   const passwd* user = getpwuid(getuid());
@@ -167,25 +218,67 @@ bool CRescue::Start(const std::string& phones)
   const passwd* user = getpwnam(PORTER);
 #endif
   const char* fds = std::getenv("LISTEN_FDS");
-  if (!user || !fds || std::string_view(fds) != "1")
+  if (!user || !fds || std::string_view(fds) != (m_byKey ? "2" : "1"))
   {
     Log("it is started by its socket, for the porter of the page");
     return false;
   }
   // (the library of the keys reads what it needs of the system the first time that it is used)
   Key first{};
-  if (!CRYPTO::Random(first) || !RESCUE::Confine(-1))
+  if (!CRYPTO::Random(first) || !RESCUE::Confine(m_byKey ? LOCK : -1))
   {
     Log("it cannot be confined, and does not answer anybody without that");
     return false;
   }
-  return m_service.Start({"", user->pw_uid, user->pw_gid, 3}, phones);
+  return m_service.Start({"", user->pw_uid, user->pw_gid, DOOR}, phones, m_byKey, secret);
 }
 
 void CRescue::UntilUnused()
 {
-  while (m_words.works || m_reports.works || Now() - m_looked < UNUSED_MS)
+  while ((m_words.works || m_reports.works || Now() - m_looked < UNUSED_MS) && !(m_byKey && KeyEnded()))
     std::this_thread::sleep_for(std::chrono::seconds(2));
+  if (!m_byKey || !KeyEnded())
+    return;
+  m_service.Run([](CChannel& channel, int64_t) { channel.RemoveAll("ended"); });
+  std::this_thread::sleep_for(std::chrono::seconds(1));
+}
+
+// ---------------------------------------------------------------------------------------------- the key
+
+//! The time that it lasts is of the PC turned on: a clock that is not set, or that somebody sets, changes nothing of it
+bool CRescue::KeyEnded() const
+{
+  const auto up = Uptime();
+  return !up || *up >= m_until;
+}
+
+//! A phone that has the key, and listens: it is in, as the only one that will be
+void CRescue::Ask(const Candidate& candidate)
+{
+  if (!m_byKey)
+    return;
+  m_service.Run(
+      [this, serial = candidate.serial](CChannel& channel, int64_t)
+      {
+        if (!m_in && !KeyEnded() && channel.Answer(serial, Level::RESCUE))
+        {
+          m_in = true;
+          Log("a phone came in with the key, which is spent");
+        }
+      });
+}
+
+/*!
+ * \brief The phones changed. Of those of Kodi nothing is written here: when one was used is noted by Kodi, which has the
+ *        file. The one of the key is written over the key itself, before the phone is told that it is in (CService): if
+ *        that cannot be, it never was
+ */
+void CRescue::Save(const std::string& phones)
+{
+  if (!m_byKey || !m_in || WriteLock(KEY::Text(phones)))
+    return;
+  Log("the phone of the key could not be written down: it is not in");
+  _exit(1);
 }
 
 void CRescue::Stop()
@@ -230,9 +323,12 @@ void CRescue::Words(uint64_t ticket, std::string_view word)
   Later(ticket, m_words,
         [this, word]() -> std::pair<Result, Bytes>
         {
-          const bool done = HELPER::Do(word, (ROOT + HELPER::SOCKET).c_str());
+          const bool done = HELPER::Do(word, Helper().c_str());
           if (done && word == HELPER::SAFE)
+          {
+            m_safeAt = Now();
             m_safe = true;
+          }
           return {done ? Result::DONE : Result::NOTHING, {}};
         });
 }
@@ -240,7 +336,8 @@ void CRescue::Words(uint64_t ticket, std::string_view word)
 /*!
  * \brief The whole of what a phone can have done here. CChannel has looked at what the phone may (Orders.h); a key for
  *        home automation (Actions.h) is of a program and not of a person who looks at a dark screen, and none of its
- *        orders is in the list.
+ *        orders is in the list. Of a phone that came with a key only what BY_KEY has gets here, and the script that does
+ *        it looks again (rescue-do).
  */
 void CRescue::Carry(uint64_t ticket, Level level, const Order& order)
 {
@@ -249,9 +346,9 @@ void CRescue::Carry(uint64_t ticket, Level level, const Order& order)
   const auto given = [this, ticket](std::string word, size_t most, int seconds)
   {
     Later(ticket, m_words,
-          [word = std::move(word), most, seconds]() -> std::pair<Result, Bytes>
+          [this, word = std::move(word), most, seconds]() -> std::pair<Result, Bytes>
           {
-            const auto said = HELPER::Ask(word, most + 3, seconds, (ROOT + HELPER::SOCKET).c_str());
+            const auto said = HELPER::Ask(word, most + 3, seconds, Helper().c_str());
             if (!said || !said->starts_with("ok\n") || said->size() == 3)
               return {Result::NOTHING, {}};
             return {Result::DONE, Bytes(said->begin() + 3, said->end())};
@@ -302,7 +399,7 @@ void CRescue::MakeReport()
       [this]
       {
         // "ok<tab><files><tab><bytes><tab><name>", or "no <exit status of report.sh>"
-        const std::string said = HELPER::Ask(HELPER::REPORT, 4096, 300, (ROOT + HELPER::SOCKET).c_str()).value_or("");
+        const std::string said = HELPER::Ask(HELPER::REPORT, 4096, 300, Helper().c_str()).value_or("");
         std::vector<std::string> parts;
         for (size_t from = 0; from <= said.size();)
         {
@@ -333,7 +430,8 @@ void CRescue::MakeReport()
 // ---------------------------------------------------------------------------------------------- what it tells
 
 /*!
- * \brief What Kodi does, as systemd and kodi-failed-notice of LibreELEC Hades leave it written
+ * \brief What Kodi does, as systemd and kodi-failed-notice of LibreELEC Hades leave it written. (A phone that came with a
+ *        key is here also with a Kodi that is well, and whether it answers is not known: it only "runs")
  */
 std::string CRescue::KodiJson()
 {
@@ -347,8 +445,11 @@ std::string CRescue::KodiJson()
     m_downSince = 0;
   else if (!m_downSince)
     m_downSince = now;
+  // (one that started since then has it, and asks at the TV)
+  if (runs && ran >= STARTS_S && ran * 1000 < now - m_safeAt)
+    m_safe = false;
   const char* state = failed > 0                                            ? "failing"
-                      : runs && (ran < 0 || ran >= STARTS_S)                ? "silent"
+                      : runs && (ran < 0 || ran >= STARTS_S)                ? (m_byKey ? "runs" : "silent")
                       : runs || now - m_downSince < BETWEEN_MS || !started ? "starting"
                                                                             : "stopped";
   std::string out = std::string("{\"state\":\"") + state + "\"";
@@ -356,6 +457,9 @@ std::string CRescue::KodiJson()
     out += ",\"n\":" + std::to_string(failed);
   if (m_safe)
     out += ",\"safe\":true";
+  // (how long the key lasts, in hours: it does not change at each look)
+  if (m_byKey)
+    out += ",\"key\":" + std::to_string(std::max<int64_t>(0, m_until - up.value_or(m_until) + 3599) / 3600);
   return out + "}";
 }
 
@@ -387,25 +491,25 @@ void CRescue::Look()
 {
   m_looked = Now();
   m_service.Looked(
-      [kodi = KodiJson(), report = ReportJson()](CChannel& channel, int64_t)
+      [byKey = m_byKey, kodi = KodiJson(), report = ReportJson()](CChannel& channel, int64_t)
       {
-        channel.Tell("rescue", Level::GUEST, kodi);
-        channel.Tell("pc", Level::ADMINISTER, report);
+        channel.Tell("rescue", byKey ? Level::RESCUE : Level::GUEST, kodi);
+        channel.Tell("pc", byKey ? Level::RESCUE : Level::ADMINISTER, report);
       });
 }
 } // namespace
 
-int main()
+int main(int argc, char** argv)
 {
   // (it is the first process of its own system of processes, that no signal ends by itself. Nothing of it is left
   // half done: what it asked for goes on without it)
   std::signal(SIGTERM, [](int) { _exit(0); });
   const char* given = std::getenv("CREDENTIALS_DIRECTORY");
-  CRescue rescue;
-  if (!given || !rescue.Start(TextOf(std::string(given) + "/phones")))
+  CRescue rescue(argc == 2 && std::string_view(argv[1]) == "key");
+  if (!given || !rescue.Start(given))
   {
     // (the porter that waits at the door is told that nobody is here, and it tells the phones)
-    if (const int line = accept4(3, nullptr, nullptr, SOCK_CLOEXEC); line >= 0)
+    if (const int line = accept4(DOOR, nullptr, nullptr, SOCK_CLOEXEC); line >= 0)
       close(line);
     return 1;
   }

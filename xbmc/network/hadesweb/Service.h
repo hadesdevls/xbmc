@@ -10,6 +10,7 @@
 
 #include "Channel.h"
 
+#include <array>
 #include <atomic>
 #include <cstdint>
 #include <deque>
@@ -77,8 +78,13 @@ public:
     int64_t after{0}; //!< ms until it is made: nobody is answered before (Come())
   };
 
-  //! phones: what was saved last (empty: nothing). \return false: there is no socket; nothing was started
-  bool Start(const Porter& porter, const std::string& phones);
+  //! phones: what was saved last (empty: nothing); byKey: as CPhones::Read(); secret: of the key that a phone may come
+  //! with, as CChannel::OpenWindow(). Whoever waits already is heard after that. \return false: there is no socket;
+  //! nothing was started
+  bool Start(const Porter& porter,
+             const std::string& phones,
+             bool byKey = false,
+             const std::optional<std::array<uint8_t, 16>>& secret = {});
   void Stop();
   bool Running() const { return m_thread.joinable(); }
   /*!

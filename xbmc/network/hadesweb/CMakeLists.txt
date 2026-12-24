@@ -36,7 +36,8 @@ set(HEADERS Actions.h
             Told.h
             Windows.h
             rescue/Confine.h
-            rescue/Helper.h)
+            rescue/Helper.h
+            rescue/Key.h)
 
 core_add_library(network_hadesweb)
 

@@ -64,12 +64,15 @@ int Listen(const CService::Porter& porter, std::string& why)
 }
 } // namespace
 
-bool CService::Start(const Porter& porter, const std::string& phones)
+bool CService::Start(const Porter& porter,
+                     const std::string& phones,
+                     bool byKey,
+                     const std::optional<std::array<uint8_t, 16>>& secret)
 {
   Stop();
   // (what was saved is what counts: where there is nothing, nobody is in, whoever was before)
   m_phones = CPhones();
-  if (!phones.empty() && !m_phones.Read(phones))
+  if (!phones.empty() && !m_phones.Read(phones, byKey))
     m_app.Log("the phones that were let in could not be read: none is, and each one can be let in again");
   std::string why;
   m_porter = porter;
@@ -83,6 +86,8 @@ bool CService::Start(const Porter& porter, const std::string& phones)
     return false;
   }
   m_stop = false;
+  if (secret)
+    m_channel.OpenWindow(*secret);
   m_thread = std::thread(&CService::Process, this);
   return true;
 }
