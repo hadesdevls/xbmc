@@ -1230,9 +1230,14 @@ void CLinuxRendererGLES::ManageRenderArea()
   const bool split = !KODI::UTILS::STEREO3D::NativeOutputTakes(
       CServiceBroker::GetWinSystem()->GetGfxContext().GetStereoMode());
   m_dvGeometryUsable = !split && DVGeometry(geometry);
-  // Hades: for the upscalers (WantsUpscale(), on the player thread): the size the picture is drawn at
-  m_upscaleDestWidth = m_destRect.Width();
-  m_upscaleDestHeight = m_destRect.Height();
+  // Hades: for the upscalers (WantsUpscale(), on the player thread): the size the picture is drawn at, the largest of
+  // those drawn lately (2.0: a skin can draw the video at two sizes in a frame, KODI::UPSCALER::CDrawnSize)
+  m_upscaleDrawn.Drawn(m_destRect.Width(), m_destRect.Height(),
+                       std::chrono::duration_cast<std::chrono::milliseconds>(
+                           std::chrono::steady_clock::now().time_since_epoch())
+                           .count());
+  m_upscaleDestWidth = m_upscaleDrawn.Width();
+  m_upscaleDestHeight = m_upscaleDrawn.Height();
   // Hades: for the player information, when it is a view setting of the user (zoom, stretch,
   // shift) that keeps a picture that asks for native Dolby Vision output on the ordinary
   // output. Not when the geometry is not usable with the view as it comes (a stream whose

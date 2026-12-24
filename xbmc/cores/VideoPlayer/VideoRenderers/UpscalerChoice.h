@@ -24,6 +24,8 @@
 #include <algorithm>
 #include <atomic>
 #include <cctype>
+#include <cstdint>
+#include <mutex>
 #include <string>
 #include <vector>
 
@@ -114,6 +116,48 @@ inline int Choose(const Settings& s, int width, int height, bool animation, floa
     *from = hd ? From::HD : From::SD;
   return hd ? s.hd : s.sd;
 }
+
+//! (2.0) The size a video is drawn at, for the choice of its upscaler (ShadersRun(); CLinuxRendererGLES, from
+//! ManageRenderArea()): the largest size drawn in the last HOLD_MS. The GUI can draw a video at two sizes in each frame
+//! (a skin's video window in a dialog over the video in full screen). The player asks for the choice with each
+//! picture: one that followed whichever size was drawn last would set the renderer up again, picture after picture,
+//! and leave the video in full screen without its upscaler while the dialog is open. A size drawn in every frame
+//! holds; a larger one no longer drawn gives way HOLD_MS after it last was; a larger one is taken at once. Drawn()
+//! and the reads may come from two threads (the render thread, and the player's when the renderer is configured).
+class CDrawnSize
+{
+public:
+  static constexpr int64_t HOLD_MS = 500;
+
+  //! A draw at that size, at that time (milliseconds of a steady clock)
+  void Drawn(float width, float height, int64_t nowMs)
+  {
+    std::unique_lock lock(m_lock);
+    const bool same = width == m_width && height == m_height;
+    if (same || width * height > m_width * m_height || nowMs - m_atMs > HOLD_MS)
+    {
+      m_width = width;
+      m_height = height;
+      m_atMs = nowMs;
+    }
+  }
+  float Width() const
+  {
+    std::unique_lock lock(m_lock);
+    return m_width;
+  }
+  float Height() const
+  {
+    std::unique_lock lock(m_lock);
+    return m_height;
+  }
+
+private:
+  mutable std::mutex m_lock;
+  float m_width = 0.0f;
+  float m_height = 0.0f;
+  int64_t m_atMs = 0;
+};
 
 //! Whether two sets of the settings are the same
 inline bool SameSettings(const Settings& a, const Settings& b)
