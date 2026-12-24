@@ -12,6 +12,7 @@
 #include "DVDDemuxUtils.h"
 #include "DVDInputStreams/DVDInputStream.h"
 #include "DVDInputStreams/DVDInputStreamNavigator.h"
+#include "FieldCadenceProbe.h"
 #include "Mpeg2SoftTelecine.h"
 #ifdef HAVE_LIBBLURAY
 #include "DVDInputStreams/BluraySecondaryStreams.h"
@@ -2092,19 +2093,33 @@ void CDVDDemuxFFmpeg::ApplyDiscSoftTelecine(CDemuxStream* stream)
   const auto navigator = std::dynamic_pointer_cast<CDVDInputStreamNavigator>(m_pInput);
   if (!navigator)
     return;
+  using KODI::FIELDCADENCE::Cadence;
   unsigned int generation = 0;
-  int film = navigator->GetSoftTelecine(generation, std::chrono::milliseconds(0));
+  KODI::DISC::FilmFields fields;
+  int film = navigator->GetSoftTelecine(generation, std::chrono::milliseconds(0), &fields);
   if (generation == m_discSoftTelecineGeneration)
     return;
   if (film < 0)
   {
     // not read yet: wait a little, once for this title (the reading goes on in the background)
-    film = navigator->GetSoftTelecine(generation, std::chrono::milliseconds(1500));
+    film = navigator->GetSoftTelecine(generation, std::chrono::milliseconds(1500), &fields);
   }
   m_discSoftTelecineGeneration = generation;
   const bool wanted = film == 1;
-  if (wanted == video->softTelecine)
+  // (Hades: a film in the fields of interlaced video, CDiscSoftTelecineScan; a soft telecine wins)
+  Cadence cadence = fields.cadence;
+  if (wanted || !FilmCadenceWanted())
+    cadence = Cadence::UNKNOWN;
+  if (wanted == video->softTelecine && cadence == video->filmCadence)
     return;
+  if (m_discStream.saved)
+  {
+    video->iFpsRate = m_discStream.fpsRate;
+    video->iFpsScale = m_discStream.fpsScale;
+    video->interlaced = m_discStream.interlaced;
+  }
+  video->softTelecine = false;
+  video->filmCadence = Cadence::UNKNOWN;
   if (wanted)
   {
     m_discStream = {true, video->iFpsRate, video->iFpsScale, video->interlaced};
@@ -2118,18 +2133,51 @@ void CDVDDemuxFFmpeg::ApplyDiscSoftTelecine(CDemuxStream* stream)
         "film at 23.976 that carry the flags to be shown at 29.97, as read before it started): "
         "each is shown once, at the pace of the film");
   }
-  else
+  else if (cadence != Cadence::UNKNOWN)
   {
-    if (m_discStream.saved)
-    {
-      video->iFpsRate = m_discStream.fpsRate;
-      video->iFpsScale = m_discStream.fpsScale;
-      video->interlaced = m_discStream.interlaced;
-    }
-    video->softTelecine = false;
-    CLog::Log(LOGDEBUG, "CDVDDemuxFFmpeg: this title is shown as the stream says");
+    m_discStream = {true, video->iFpsRate, video->iFpsScale, video->interlaced};
+    if (ApplyFilmCadence(*video, cadence, fields.codedRate, fields.codedScale))
+      CLog::Log(LOGINFO,
+                "CDVDDemuxFFmpeg: this DVD title is a {} (as places of it decoded before it "
+                "started showed): its pictures are put back together and shown at {:.3f}",
+                KODI::FIELDCADENCE::NameOf(cadence),
+                static_cast<double>(video->iFpsRate) / video->iFpsScale);
+    else
+      m_discStream.saved = false;
   }
+  else
+    CLog::Log(LOGDEBUG, "CDVDDemuxFFmpeg: this title is shown as the stream says");
   ++video->changes;
+}
+
+// Hades: whether films in the fields of interlaced video are put back together
+// (videoplayer.hadesfilmfields, on by default)
+bool CDVDDemuxFFmpeg::FilmCadenceWanted()
+{
+  const auto settings = CServiceBroker::GetSettingsComponent();
+  return settings && settings->GetSettings() &&
+         settings->GetSettings()->GetBool(CSettings::SETTING_VIDEOPLAYER_HADESFILMFIELDS);
+}
+
+// Hades: what a stream that is a film in its fields says of itself: the rate of the film, not
+// interlaced; false (and nothing changed) where the rate of its coded frames is not one the
+// cadence is of
+bool CDVDDemuxFFmpeg::ApplyFilmCadence(CDemuxStreamVideo& video,
+                                       KODI::FIELDCADENCE::Cadence cadence,
+                                       int codedRate,
+                                       int codedScale)
+{
+  int rate = 0;
+  int scale = 0;
+  if (!KODI::FIELDCADENCE::FilmRateOf(cadence, codedRate, codedScale, rate, scale))
+    return false;
+  video.iFpsRate = rate;
+  video.iFpsScale = scale;
+  video.codedFpsRate = codedRate;
+  video.codedFpsScale = codedScale;
+  video.interlaced = false;
+  video.filmCadence = cadence;
+  return true;
 }
 
 void CDVDDemuxFFmpeg::ClearPrefetched()
@@ -2204,6 +2252,75 @@ KODI::MPEG2::CSoftTelecineDetector::Verdict SampleForSoftTelecine(
   said += StringUtils::Format(" ({} KiB read in {} ms)", samples.bytes / 1024, ms);
   return verdict;
 }
+
+// Hades: the points of a file further on (KODI::MPEG2::SAMPLE_POINTS: 50, 10 and 75 % of its
+// length), each decoded for the cadence of its fields (KODI::FIELDCADENCE::CProbe): 2 MiB of the
+// file at each, read with a handle of their own, its video taken out of the packets of a program
+// or transport stream or the blocks of a Matroska file, or the bytes as they are for an
+// elementary stream. All three are read: a film is only told where they agree
+// (KODI::FIELDCADENCE::Decide()). Not over the internet; 1.5 s at the most, a point not read
+// tells nothing.
+std::vector<KODI::FIELDCADENCE::Cadence> SampleForFieldCadence(
+    const std::string& path,
+    const std::string& format,
+    std::string& said,
+    const std::function<bool()>& aborted)
+{
+  using namespace KODI::FIELDCADENCE;
+  static constexpr auto MAX_TIME = std::chrono::milliseconds(1500);
+  static constexpr size_t POINT_BYTES = 2 * 1024 * 1024;
+  std::vector<Cadence> points;
+  if (URIUtils::IsInternetStream(path))
+    return points;
+  XFILE::CFile file;
+  if (!file.Open(path, XFILE::READ_TRUNCATED | XFILE::READ_NO_CACHE))
+    return points;
+  const int64_t length = file.GetLength();
+  const auto begin = std::chrono::steady_clock::now();
+  size_t bytes = 0;
+  for (const double point : KODI::MPEG2::SAMPLE_POINTS)
+  {
+    Cadence verdict = Cadence::UNKNOWN;
+    const int64_t offset = static_cast<int64_t>(static_cast<double>(length) * point);
+    std::vector<uint8_t> raw(POINT_BYTES);
+    size_t got = 0;
+    if (length > 0 && file.Seek(offset, SEEK_SET) == offset)
+    {
+      while (got < raw.size() && std::chrono::steady_clock::now() - begin < MAX_TIME &&
+             !aborted())
+      {
+        const ssize_t r = file.Read(raw.data() + got, std::min<size_t>(256 * 1024, raw.size() - got));
+        if (r <= 0)
+          break;
+        got += static_cast<size_t>(r);
+      }
+    }
+    raw.resize(got);
+    bytes += got;
+    if (!raw.empty() && std::chrono::steady_clock::now() - begin < MAX_TIME && !aborted())
+    {
+      CProbe probe;
+      if (format == "mpeg")
+        probe.AddStretch(KODI::MPEG2::ProgramStreamVideo(raw.data(), raw.size()));
+      else if (format == "mpegts")
+        probe.AddStretch(TransportStreamVideo(raw.data(), raw.size()));
+      else if (format.starts_with("matroska"))
+        probe.AddStretch(MatroskaVideo(raw.data(), raw.size()));
+      else
+        probe.AddStretch(raw);
+      verdict = probe.Finish();
+      said += StringUtils::Format("; at {:.0f} %: {} ({} pictures)", point * 100.0, NameOf(verdict),
+                                  probe.Pictures());
+    }
+    points.push_back(verdict);
+  }
+  file.Close();
+  said += StringUtils::Format(" ({} KiB read and decoded in {} ms)", bytes / 1024,
+                              std::chrono::duration_cast<std::chrono::milliseconds>(
+                                  std::chrono::steady_clock::now() - begin)
+                                  .count());
+  return points;
+}
 } // namespace
 
 // Hades: a film on a DVD or from one is MPEG-2 with soft telecine: pictures coded at 23.976 per
@@ -2250,6 +2367,18 @@ void CDVDDemuxFFmpeg::PrefetchForSoftTelecine()
   bool progressiveSequence = false;
   std::vector<PictureFlags> pictures;
   size_t bytes = 0;
+  // Hades: and a film in the fields of interlaced video (FieldCadence.h): the first pictures are
+  // decoded too, for a stream whose frames are at 25, 29.97 or 30 (frame_rate_code 3 to 5)
+  const bool wantFields = FilmCadenceWanted();
+  const auto fieldRate = [&detector]
+  {
+    const int code = detector.FrameRateCode();
+    return code == 0 || (code >= 3 && code <= 5);
+  };
+  // (its decoder only where the setting is on)
+  std::unique_ptr<KODI::FIELDCADENCE::CProbe> fields;
+  if (wantFields)
+    fields = std::make_unique<KODI::FIELDCADENCE::CProbe>();
   const auto begin = std::chrono::steady_clock::now();
   m_timeout.Set(2s);
   while (m_prefetched.size() < MAX_PACKETS && bytes < MAX_BYTES &&
@@ -2272,7 +2401,11 @@ void CDVDDemuxFFmpeg::PrefetchForSoftTelecine()
     CSoftTelecineDetector::Verdict verdict = detector.GetVerdict();
     for (const PictureFlags& picture : pictures)
       verdict = detector.Add(picture);
-    if (verdict != CSoftTelecineDetector::Verdict::UNKNOWN)
+    const bool decoding = fields && fields->IsOpen() && fieldRate();
+    if (decoding && !fields->Enough())
+      fields->AddPacket(packet->data, static_cast<size_t>(std::max(packet->size, 0)));
+    if (verdict != CSoftTelecineDetector::Verdict::UNKNOWN &&
+        (verdict == CSoftTelecineDetector::Verdict::FILM || !decoding || fields->Enough()))
       break;
   }
   m_timeout.SetInfinite();
@@ -2312,7 +2445,47 @@ void CDVDDemuxFFmpeg::PrefetchForSoftTelecine()
               "CDVDDemuxFFmpeg: stream {} is MPEG-2 video that does not show soft telecine (its "
               "first {} pictures: {}{}): shown as the stream says",
               index, detector.Count(), VerdictName(start), points);
+    PrefetchForFieldCadence(*video, index, fields.get(), fieldRate());
   }
+}
+
+// Hades: a film whose pictures are in the fields of interlaced video (3:2 pulldown, 2:2) or
+// repeated in its frames (a film at 25 in 29.97): told from its start, decoded as it was read ahead
+// (PrefetchForSoftTelecine()), and from points further on (SampleForFieldCadence()), before the
+// streams are given to the player. Where they agree, the stream says the rate of the film, and the
+// decoder puts each picture back together (CDVDVideoCodecFFmpeg::SetFilters()): the mode is chosen
+// once, for the whole file, and is the film's.
+void CDVDDemuxFFmpeg::PrefetchForFieldCadence(CDemuxStreamVideo& video,
+                                              int index,
+                                              KODI::FIELDCADENCE::CProbe* fields,
+                                              bool rateOfFields)
+{
+  using namespace KODI::FIELDCADENCE;
+  if (!fields || !rateOfFields || !fields->IsOpen())
+    return;
+  const Cadence start = fields->Finish();
+  const Evidence evidence = fields->GetEvidence();
+  int codedRate = 0;
+  int codedScale = 0;
+  if (!fields->CodedRate(codedRate, codedScale))
+    return;
+  std::string said;
+  const std::vector<Cadence> points = SampleForFieldCadence(
+      m_pInput->GetFileName(), m_pFormatContext->iformat->name, said,
+      [this] { return m_abortRequested || (m_cancelCheck && m_cancelCheck()); });
+  const Cadence cadence = Decide(start, points);
+  if (cadence != Cadence::UNKNOWN && ApplyFilmCadence(video, cadence, codedRate, codedScale))
+    CLog::Log(LOGINFO,
+              "CDVDDemuxFFmpeg: stream {} is a {} at {:.3f} coded frames a second (its start: {} "
+              "after {} pictures{}): its pictures are put back together and shown at {:.3f}",
+              index, NameOf(cadence), static_cast<double>(codedRate) / codedScale, NameOf(start),
+              fields->Pictures(), said, static_cast<double>(video.iFpsRate) / video.iFpsScale);
+  else
+    CLog::Log(LOGDEBUG,
+              "CDVDDemuxFFmpeg: stream {} is not told to be a film in its fields (its start: {} "
+              "after {} pictures, {} of them moving, {} combing both ways{}): shown as the stream "
+              "says",
+              index, NameOf(start), fields->Pictures(), evidence.moving, evidence.neither, said);
 }
 
 int CDVDDemuxFFmpeg::ReadFrame(AVPacket* packet)

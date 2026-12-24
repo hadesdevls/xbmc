@@ -366,8 +366,14 @@ bool CDVDInputStreamNavigator::Open()
   }
   else
   {
+    // (Hades: and, with videoplayer.hadesfilmfields, which are films in the fields of interlaced
+    // video: FieldCadence.h)
+    const auto settings = CServiceBroker::GetSettingsComponent();
+    const bool fields =
+        settings && settings->GetSettings() &&
+        settings->GetSettings()->GetBool(CSettings::SETTING_VIDEOPLAYER_HADESFILMFIELDS);
     m_softTelecineScan =
-        std::make_unique<CDiscSoftTelecineScan>(m_item, path, m_item.IsDiscImage());
+        std::make_unique<CDiscSoftTelecineScan>(m_item, path, m_item.IsDiscImage(), fields);
     m_softTelecineScan->Start();
   }
 
@@ -375,12 +381,15 @@ bool CDVDInputStreamNavigator::Open()
 }
 
 int CDVDInputStreamNavigator::GetSoftTelecine(unsigned int& generation,
-                                              std::chrono::milliseconds wait)
+                                              std::chrono::milliseconds wait,
+                                              KODI::DISC::FilmFields* fields)
 {
   generation = m_softTelecineGeneration;
+  if (fields)
+    *fields = {};
   if (!m_softTelecineScan || m_iTitle <= 0 || m_bInMenu)
     return 0;
-  switch (m_softTelecineScan->Get(m_iTitle, wait))
+  switch (m_softTelecineScan->Get(m_iTitle, wait, fields))
   {
     case CDiscSoftTelecineScan::State::FILM:
       return 1;

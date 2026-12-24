@@ -9,6 +9,7 @@
 #pragma once
 
 #include "cores/VideoPlayer/DVDDemuxers/Mpeg2SoftTelecine.h"
+#include "cores/VideoPlayer/FieldCadence.h"
 
 #include <algorithm>
 #include <atomic>
@@ -82,9 +83,31 @@ private:
   uint8_t m_id = 0;
 };
 
+/*!
+ * \brief (Hades) Whether the video of a title is a film in its fields (FieldCadence.h), and the
+ *        rate of its coded frames
+ */
+struct FilmFields
+{
+  FIELDCADENCE::Cadence cadence = FIELDCADENCE::Cadence::UNKNOWN;
+  int codedRate = 0;
+  int codedScale = 0;
+};
+
+//! \brief No look at the fields: what ScanTitle() takes where they are not wanted
+struct NoFields
+{
+  FilmFields operator()(const std::vector<uint8_t>&) const { return {}; }
+};
+
 //! \brief What was found of a title
 struct TitleResult
 {
+  //! what the fields of its video say, from its start and the points further on
+  //! (FIELDCADENCE::Decide()), where they were looked at
+  FilmFields fields;
+  FIELDCADENCE::Cadence fieldsStart = FIELDCADENCE::Cadence::UNKNOWN;
+  std::vector<FIELDCADENCE::Cadence> fieldsPoints;
   //! what the title is: its points by majority, else its start (MPEG2::MajorityOf())
   MPEG2::CSoftTelecineDetector::Verdict verdict = MPEG2::CSoftTelecineDetector::Verdict::UNKNOWN;
   //! what its start says
@@ -128,12 +151,20 @@ inline MPEG2::CSoftTelecineDetector::Verdict VerdictOfVideo(const std::vector<ui
  *         else for an event that does not matter; `void Skip()`; `bool Seek(double part)` to a
  *         part of the title (0 its start, 1 its end), false where it cannot.
  * \param stop called often: true to give up (the disc is closed)
+ * \param fields (Hades) where the title is no soft telecine: what a stretch of its video says of
+ *        its fields (FieldCadence.h; Kodi decodes it, FIELDCADENCE::CProbe), called for its start
+ *        and for each of the three points further on, of FIELD_BYTES of video each (all three are
+ *        read: a film is told only where they agree, FIELDCADENCE::Decide())
+ * \param wantFields whether to look at the fields
  */
-template<class Nav, class Stop>
-TitleResult ScanTitle(Nav& nav, int title, Stop&& stop)
+template<class Nav, class Stop, class Fields = NoFields>
+TitleResult ScanTitle(
+    Nav& nav, int title, Stop&& stop, Fields&& fields = Fields{}, bool wantFields = false)
 {
   static constexpr size_t MAX_VIDEO_BYTES = 3 * 1024 * 1024; //!< of video read at the start
   static constexpr size_t MAX_POINT_BYTES = 2 * 1024 * 1024; //!< ... at each point further on
+  //! of video that the fields are looked at in, at the start and at each point (some 2 s of a DVD)
+  static constexpr size_t FIELD_BYTES = 2 * 1024 * 1024;
   static constexpr size_t CHECK_EVERY = 256 * 1024;
   static constexpr unsigned MAX_EVENTS = 4000; //!< that are not sectors (a menu that never ends)
   static constexpr auto MAX_TIME = std::chrono::seconds(4); //!< for the start, and for each point
@@ -179,32 +210,72 @@ TitleResult ScanTitle(Nav& nav, int title, Stop&& stop)
     }
   };
 
+  // (with the fields: the soft telecine told, and enough video for the fields unless it is one)
+  const auto enough = [wantFields](Verdict soft, size_t bytes)
+  {
+    return soft != Verdict::UNKNOWN &&
+           (!wantFields || soft == Verdict::FILM || bytes >= FIELD_BYTES);
+  };
   CVideoCollector start;
   result.outOfBudget = !read(start, MAX_VIDEO_BYTES,
-                             [](const std::vector<uint8_t>& v) { return VerdictOfVideo(v); });
+                             [&enough](const std::vector<uint8_t>& v)
+                             {
+                               const Verdict soft = VerdictOfVideo(v);
+                               return enough(soft, v.size()) ? soft : Verdict::UNKNOWN;
+                             });
   result.videoBytes = start.Video().size();
   result.start = VerdictOfVideo(start.Video(), &result.pictures);
   if (result.start != Verdict::UNKNOWN)
     result.outOfBudget = false;
+  // (Hades: the fields, where the start is no soft telecine)
+  const bool withFields = wantFields && result.start != Verdict::FILM;
+  if (withFields && !stop())
+  {
+    const FilmFields f = fields(start.Video());
+    result.fieldsStart = f.cadence;
+    result.fields.codedRate = f.codedRate;
+    result.fields.codedScale = f.codedScale;
+  }
 
   for (const double point : MPEG2::SAMPLE_POINTS)
   {
-    if (stop() || MPEG2::FirstPointAgrees(result.start, result.points))
+    const bool soft = !MPEG2::FirstPointAgrees(result.start, result.points);
+    if (stop() || (!soft && !withFields))
       break;
     Verdict verdict = Verdict::UNKNOWN;
+    FIELDCADENCE::Cadence cadence = FIELDCADENCE::Cadence::UNKNOWN;
     if (nav.Seek(point))
     {
       // (from the first sequence header or group of pictures on: MPEG2::SampleVerdict())
       CVideoCollector at;
       int film = 0;
       read(at, MAX_POINT_BYTES,
-           [&film](const std::vector<uint8_t>& v) { return MPEG2::SampleVerdict(v, 0, film); });
+           [&film, &enough, withFields](const std::vector<uint8_t>& v)
+           {
+             const Verdict told = MPEG2::SampleVerdict(v, 0, film);
+             return !withFields || enough(told, v.size()) ? told : Verdict::UNKNOWN;
+           });
       result.videoBytes += at.Video().size();
       verdict = MPEG2::SampleVerdict(at.Video(), 0, film);
+      if (withFields && !stop())
+      {
+        const FilmFields f = fields(at.Video());
+        cadence = f.cadence;
+        if (result.fields.codedRate == 0)
+        {
+          result.fields.codedRate = f.codedRate;
+          result.fields.codedScale = f.codedScale;
+        }
+      }
     }
-    result.points.push_back(verdict);
+    if (soft)
+      result.points.push_back(verdict);
+    if (withFields)
+      result.fieldsPoints.push_back(cadence);
   }
   result.verdict = MPEG2::MajorityOf(result.start, result.points);
+  if (withFields && result.verdict != Verdict::FILM)
+    result.fields.cadence = FIELDCADENCE::Decide(result.fieldsStart, result.fieldsPoints);
   return result;
 }
 
@@ -324,11 +395,12 @@ public:
     m_planned = true;
     m_changed.notify_all();
   }
-  //! \brief (the thread) what was found for a title
-  void Set(int title, State state)
+  //! \brief (the thread) what was found for a title (Hades: and of its fields)
+  void Set(int title, State state, const FilmFields& fields = {})
   {
     std::lock_guard lock(m_mutex);
     m_results[title] = state;
+    m_fields[title] = fields;
     m_changed.notify_all();
   }
   //! \brief (the thread) it ends: nothing more is to come
@@ -362,8 +434,9 @@ public:
   /*!
    * \brief (the owner) what was found for a title
    * \param wait how long to wait, at the most, if the title has not been read yet but will be
+   * \param fields (Hades) set to what was found of its fields, where not null
    */
-  State Get(int title, std::chrono::milliseconds wait)
+  State Get(int title, std::chrono::milliseconds wait, FilmFields* fields = nullptr)
   {
     std::unique_lock lock(m_mutex);
     const auto known = [&] { return m_results.contains(title) || m_finished || m_stop; };
@@ -371,9 +444,13 @@ public:
     if (!known() && expected() && wait.count() > 0)
       m_changed.wait_for(lock, wait,
                          [&] { return known() || (m_planned && !m_plan.contains(title)); });
+    if (fields)
+      *fields = {};
     if (m_stop)
       return State::UNKNOWN;
     const auto it = m_results.find(title);
+    if (fields && it != m_results.end())
+      *fields = m_fields[title];
     return it == m_results.end() ? State::UNKNOWN : it->second;
   }
 
@@ -385,6 +462,7 @@ private:
   bool m_finished = false;
   std::set<int> m_plan;
   std::map<int, State> m_results;
+  std::map<int, FilmFields> m_fields;
 };
 
 /*!
