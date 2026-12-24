@@ -73,11 +73,14 @@ public:
   /*!
    * \brief Whether the mode sets that Kodi makes leave HDMI VRR to the driver: "HDMI variable
    *        refresh rate (VRR)" is on, or "Video at its own rate with VRR" is (it needs VRR in the
-   *        mode of the menus, VrrVideo.h). Both are off by default.
+   *        mode of the menus, VrrVideo.h). Both are off by default. And a display that declares VRR
+   *        and has no mode of the rate of films at the resolution of the menus (autoDisplay,
+   *        VRR_VIDEO::AutoForDisplay()), where a video goes at its own rate on its own: there the
+   *        menus keep VRR, as the driver gives it (and as LibreELEC and Hades 1.0 left it).
    */
-  static constexpr bool Allowed(bool hdmiVrrSetting, bool vrrVideoSetting)
+  static constexpr bool Allowed(bool hdmiVrrSetting, bool vrrVideoSetting, bool autoDisplay = false)
   {
-    return hdmiVrrSetting || vrrVideoSetting;
+    return hdmiVrrSetting || vrrVideoSetting || autoDisplay;
   }
 
   /*!

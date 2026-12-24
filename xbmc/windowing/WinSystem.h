@@ -118,13 +118,16 @@ public:
   virtual bool SupportsVrrVideoChoice() const { return false; }
   //! \brief Hades: whether a video goes at its own rate with VRR in the mode of the menus, which
   //! gui is then set to: Kodi's choice of a mode ends there (CResolutionUtils::ChooseBestResolution()).
+  //! Asked before Kodi's choice (automatic false: the setting) and after it, with gui Kodi's choice
+  //! (automatic true: a display without a mode at the video's rate, VRR_VIDEO::Automatic()).
   //! Any thread.
   virtual bool TakeVideoAtOwnRate(float fps,
                                   bool is3D,
                                   bool nativeDV,
                                   bool progressive,
                                   KODI::WINDOWING::WholeMultipleVideo video,
-                                  RESOLUTION& gui)
+                                  RESOLUTION& gui,
+                                  bool automatic)
   {
     return false;
   }

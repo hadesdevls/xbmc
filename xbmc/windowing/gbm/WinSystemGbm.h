@@ -304,7 +304,8 @@ public:
                           bool nativeDV,
                           bool progressive,
                           KODI::WINDOWING::WholeMultipleVideo video,
-                          RESOLUTION& gui) override;
+                          RESOLUTION& gui,
+                          bool automatic) override;
   void EndVideoAtOwnRate() override;
   float VideoRefreshOverride() const override { return m_vrrRefresh.load(); }
   //! Hades: the times of the flips of a video at its own rate, where Kodi times them
@@ -537,6 +538,10 @@ protected:
   bool m_hdmiVrrChoice = false;
   //! ... the setting: true (on, the default, or where it cannot be read) leaves HDMI VRR to the driver
   bool HdmiVrrAllowedBySetting() const;
+  //! Hades: the refresh rates of the modes at the resolution of the menus, progressive and 2D
+  std::vector<double> MenusRefreshes(const RESOLUTION_INFO& menus) const;
+  //! Hades: VRR_VIDEO::AutoForDisplay() of the display in use and the resolution of the menus
+  bool AutoVrrDisplay() const;
   //! Hades: "Video at its own rate with VRR" (VrrVideo.h). What TakeVideoAtOwnRate() decided (any
   //! thread, under m_vrrLock), and the presentation on the thread of the window (PaceVrrVideo(),
   //! VrrVideoFlipped()): the rate, how its time is kept, the times of the flips, and how exact they
