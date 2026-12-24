@@ -645,8 +645,32 @@ bool CGUIWindowVideoBase::ShowInfoAndRefresh(const CFileItemPtr& item,
                                               listedDetails ? &*listedDetails : nullptr)))
       {
         const int selectedItem{m_viewControl.GetSelectedItem()};
-        if (Refresh(true) && m_profileGeneration == profileGeneration && IsActive())
-          m_viewControl.SetSelectedItem(selectedItem);
+        const std::string directory{m_vecItems->GetPath()};
+        std::string selectedPath;
+        std::string historyKey;
+        // Leave shares and segments of the same file to the directory history.
+        if (const auto selected{m_vecItems->Get(selectedItem)};
+            selected && !selected->IsShareOrDrive() &&
+            (selected->GetStartOffset() == STARTOFFSET_RESUME ||
+             selected->GetEndOffset() <= selected->GetStartOffset()))
+        {
+          selectedPath = selected->GetPath();
+          GetDirectoryHistoryString(selected.get(), historyKey);
+        }
+
+        if (Refresh(true) && m_profileGeneration == profileGeneration && IsActive() &&
+            !selectedPath.empty() && directory == m_vecItems->GetPath() &&
+            m_history.GetSelectedItem(directory) == historyKey)
+        {
+          // A rating can move a title. Use the old slot only for the same item,
+          // including a repeated entry in a playlist. Refresh normally finds the
+          // item. A view default such as first unwatched can move it again.
+          if (const auto sameSlot{m_vecItems->Get(selectedItem)};
+              sameSlot && sameSlot->GetPath() == selectedPath)
+            m_viewControl.SetSelectedItem(selectedItem);
+          else if (m_viewControl.GetSelectedItemPath() != selectedPath)
+            m_viewControl.SetSelectedItem(selectedPath);
+        }
       }
       return true;
     }
