@@ -9,8 +9,11 @@
 #include "HadesProfilesKodi.h"
 
 #include "ServiceBroker.h"
+#include "XBDateTime.h"
+#include "dialogs/GUIDialogFileBrowser.h"
 #include "dialogs/GUIDialogNumeric.h"
 #include "dialogs/GUIDialogSelect.h"
+#include "filesystem/SpecialProtocol.h"
 #include "guilib/GUIComponent.h"
 #include "guilib/GUIKeyboardFactory.h"
 #include "guilib/GUIUtils.h"
@@ -20,11 +23,13 @@
 #include "messaging/helpers/DialogOKHelper.h"
 #include "resources/LocalizeStrings.h"
 #include "resources/ResourcesComponent.h"
+#include "settings/HadesProfilesFile.h"
 #include "settings/PictureDefaultsSetting.h"
 #include "settings/Settings.h"
 #include "settings/SettingsComponent.h"
 #include "settings/dialogs/GUIDialogSettingsBase.h"
 #include "settings/lib/Setting.h"
+#include "storage/MediaManager.h"
 #include "utils/DisplayIdentity.h"
 #include "utils/StringUtils.h"
 #include "utils/Variant.h"
@@ -577,6 +582,159 @@ void AddProfile(CSettings& settings, std::vector<Profile>& profiles)
     profiles = std::move(more);
 }
 
+// ---- the profiles in a file of their own (settings/HadesProfilesFile.h)
+
+//! A string of the profiles in a file (the same number in Estuary)
+std::string FileText(uint32_t id)
+{
+  return CGUIUtils::GetHadesString(id, id);
+}
+
+//! The copy of the profiles before the last import, in the profile folder of Kodi (in /storage)
+std::string BackupPath()
+{
+  return CSpecialProtocol::TranslatePath(std::string("special://profile/") + FILES::BACKUP_NAME);
+}
+
+//! The places a file is chosen in: the local ones (the folders of /storage, which Samba shares where it
+//! is on) and the removable drives; not the network, where a link cannot be told from a file
+std::vector<CMediaSource> LocalShares()
+{
+  std::vector<CMediaSource> shares;
+  CServiceBroker::GetMediaManager().GetLocalDrives(shares);
+  CServiceBroker::GetMediaManager().GetRemovableDrives(shares);
+  return shares;
+}
+
+//! A question whose answer is no unless yes is chosen: no, back, and the dialog closed by anything else
+FILES::Answer AskYesNo(const std::string& text)
+{
+  return HELPERS::ShowYesNoDialogText(CVariant{Text(60570)}, CVariant{text}) ==
+                 HELPERS::DialogResponse::CHOICE_YES
+             ? FILES::Answer::YES
+             : FILES::Answer::NO;
+}
+
+std::string RefusalText(FILES::Refusal refusal)
+{
+  switch (refusal)
+  {
+    case FILES::Refusal::TOO_LARGE:
+      return FileText(60789);
+    case FILES::Refusal::LINK:
+      return FileText(60790);
+    case FILES::Refusal::NOT_REGULAR:
+      return FileText(60791);
+    case FILES::Refusal::NOT_PROFILES:
+      return FileText(60793);
+    case FILES::Refusal::EMPTY:
+      return FileText(60794);
+    default:
+      return FileText(60792);
+  }
+}
+
+FILES::Valid ValidIn(const CSettings& settings)
+{
+  return [&settings](const std::string& id, int value) { return ValidFor(settings, id, value); };
+}
+
+void ExportProfiles(const std::vector<Profile>& profiles)
+{
+  if (profiles.empty())
+  {
+    Tell(FileText(60799));
+    return;
+  }
+  std::string folder;
+  if (!CGUIDialogFileBrowser::ShowAndGetDirectory(LocalShares(), FileText(60784), folder, true))
+    return;
+  const std::string local = CSpecialProtocol::TranslatePath(folder);
+  const CDateTime now = CDateTime::GetCurrentDateTime();
+  const FILES::Result result =
+      FILES::Export(local, profiles, now.GetYear(), now.GetMonth(), now.GetDay());
+  if (result.outcome != FILES::Outcome::DONE)
+  {
+    CLog::Log(LOGWARNING, "Picture profiles: they could not be exported to {}", local);
+    Tell(FileText(60786));
+    return;
+  }
+  CLog::Log(LOGINFO, "Picture profiles: {} exported to {}", profiles.size(), result.path);
+  Tell(StringUtils::Format(FileText(60785), result.path));
+}
+
+void ImportProfiles(CSettings& settings, std::vector<Profile>& profiles)
+{
+  std::string path;
+  if (!CGUIDialogFileBrowser::ShowAndGetFile(LocalShares(), ".txt", FileText(60787), path))
+    return;
+  const std::string local = CSpecialProtocol::TranslatePath(path);
+  const std::string current =
+      settings.GetSetting(SETTING_TEXT) ? settings.GetString(SETTING_TEXT) : std::string();
+  const size_t before = profiles.size();
+  const FILES::Result result = FILES::Import(
+      local, BackupPath(), current, ValidIn(settings),
+      [before](const std::vector<Profile>& read)
+      {
+        // what the file brings, each profile as the list of the editor says it
+        std::string list;
+        for (const Profile& p : read)
+          list += "[CR]" + Summary(p);
+        return AskYesNo(StringUtils::Format(FileText(60795), before, read.size(), list));
+      },
+      [&settings](const std::vector<Profile>& read) { return Save(settings, read); });
+  switch (result.outcome)
+  {
+    case FILES::Outcome::REFUSED:
+      CLog::Log(LOGWARNING, "Picture profiles: {} is not imported: {}", local, result.read.why);
+      Tell(StringUtils::Format(FileText(60788), RefusalText(result.read.refusal)));
+      break;
+    case FILES::Outcome::DECLINED:
+      CLog::Log(LOGINFO, "Picture profiles: the {} profiles of {} were not taken (not confirmed)",
+                result.read.profiles.size(), local);
+      break;
+    case FILES::Outcome::DONE:
+      profiles = result.read.profiles;
+      CLog::Log(LOGINFO,
+                "Picture profiles: {} profiles imported from {} in place of {}; those are kept in {} "
+                "until they are brought back or another import replaces them",
+                profiles.size(), local, before, BackupPath());
+      Tell(FileText(60796));
+      break;
+    case FILES::Outcome::FAILED:
+      CLog::Log(LOGWARNING, "Picture profiles: the profiles of {} could not be taken; nothing changed",
+                local);
+      if (!result.notSaved)
+        Tell(FileText(60786));
+      break;
+  }
+}
+
+void UndoImport(CSettings& settings, std::vector<Profile>& profiles)
+{
+  const FILES::Result result = FILES::Undo(
+      BackupPath(), ValidIn(settings),
+      [](const std::vector<Profile>& kept)
+      { return AskYesNo(StringUtils::Format(FileText(60797), kept.size())); },
+      [&settings](const std::vector<Profile>& kept) { return Save(settings, kept); });
+  switch (result.outcome)
+  {
+    case FILES::Outcome::REFUSED:
+      CLog::Log(LOGWARNING, "Picture profiles: the copy before the last import is not read ({})",
+                result.read.why);
+      Tell(StringUtils::Format(FileText(60788), RefusalText(result.read.refusal)));
+      break;
+    case FILES::Outcome::DONE:
+      profiles = result.read.profiles;
+      CLog::Log(LOGINFO, "Picture profiles: the {} profiles before the last import are back",
+                profiles.size());
+      Tell(FileText(60798));
+      break;
+    default:
+      break;
+  }
+}
+
 void Edit()
 {
   const auto settings = SettingsNow();
@@ -592,13 +750,26 @@ void Edit()
     for (const Profile& p : profiles)
       items.push_back(Summary(p));
     items.push_back(Text(60575));
+    // Hades (2.0): the profiles in a file of their own (HadesProfilesFile.h)
+    items.push_back(FileText(60781));
+    items.push_back(FileText(60782));
+    const bool undo = FILES::HasBackup(BackupPath());
+    if (undo)
+      items.push_back(FileText(60783));
     const int chosen = Choose(Text(60570), items);
     if (chosen < 0)
       return;
-    if (static_cast<size_t>(chosen) == profiles.size())
+    const size_t at = static_cast<size_t>(chosen);
+    if (at < profiles.size())
+      EditProfile(*settings, profiles, at);
+    else if (at == profiles.size())
       AddProfile(*settings, profiles);
-    else
-      EditProfile(*settings, profiles, static_cast<size_t>(chosen));
+    else if (at == profiles.size() + 1)
+      ExportProfiles(profiles);
+    else if (at == profiles.size() + 2)
+      ImportProfiles(*settings, profiles);
+    else if (undo)
+      UndoImport(*settings, profiles);
   }
 }
 } // namespace
