@@ -1220,12 +1220,17 @@ bool CWinSystemGbm::SupportsNativeDVOutput(bool anyMode) const
                CDVBridgeState::Backend::NONE &&
            connector->GetType() == "DP")
   {
-    // Hades: a TV with Dolby Vision Standard on a DisplayPort output is behind a converter
-    // (an LSPCON on the board, as on many Intel desktops, or a DisplayPort or USB-C adapter):
-    // the tunnel is an HDMI one, and only a native HDMI output of the graphics card has it.
+    // Hades: a TV with Dolby Vision Standard on a connector that the driver calls DisplayPort is
+    // behind a converter (an LSPCON on the board, as on many Intel desktops, or a DisplayPort or
+    // USB-C adapter), or on a dual-mode port that the graphics card drives as HDMI itself: the
+    // HDMI port of an HP ZBook 17 G6 is one (nvidia-drm names the connector after the port of the
+    // card, and gives its HDMI properties, the vendor InfoFrame and "max bpc", to HDMI connectors
+    // only). The tunnel is an HDMI one, and it is offered only where the driver has an HDMI
+    // connector.
     code = "converter";
-    reason = "the display is on a DisplayPort output, through a converter (an LSPCON on the board, "
-             "or a DisplayPort or USB-C to HDMI adapter); native output needs a native HDMI output";
+    reason = "the display is on a connector that the driver calls DisplayPort (a converter or a "
+             "dual-mode port on the board, or a DisplayPort or USB-C to HDMI adapter); native "
+             "output needs one that it calls HDMI";
   }
   else if (backend == CDVBridgeState::Backend::NONE)
   {
