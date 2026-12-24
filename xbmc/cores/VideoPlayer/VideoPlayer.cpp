@@ -1343,6 +1343,11 @@ bool CVideoPlayer::OpenInputStream()
   }
   SetInputForAbort(m_pInputStream.get());
 
+  // Hades: stopped meanwhile. With a server that does not answer, each step of the open is a wait,
+  // and the interface waits for this thread
+  if (m_bAbortRequest)
+    return false;
+
   if (!m_pInputStream->Open())
   {
     CLog::Log(LOGERROR, "CVideoPlayer::OpenInputStream - error opening [{}]",
