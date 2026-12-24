@@ -24,6 +24,7 @@ namespace
 using Clock = std::chrono::steady_clock;
 
 std::atomic<bool> g_barsWanted{false};
+std::atomic<bool> g_gamutWanted{false};
 std::atomic<unsigned int> g_video{1};
 
 std::mutex g_lock;
@@ -37,6 +38,9 @@ struct
   Signal signal = Signal::NONE;
   Clock::time_point signalAt{};
   bool signalSeen = false;
+  int gamut = 0;
+  Clock::time_point gamutAt{};
+  bool gamutSeen = false;
 } g_fed;
 } // namespace
 
@@ -48,6 +52,16 @@ void SetBarsWanted(bool wanted)
 bool BarsWanted()
 {
   return g_barsWanted.load(std::memory_order_relaxed);
+}
+
+void SetGamutWanted(bool wanted)
+{
+  g_gamutWanted.store(wanted, std::memory_order_relaxed);
+}
+
+bool GamutWanted()
+{
+  return g_gamutWanted.load(std::memory_order_relaxed);
 }
 
 void FeedNewVideo()
@@ -97,6 +111,15 @@ void FeedSignal(const std::string& source, const std::string& output, bool stere
   g_fed.signalSeen = true;
 }
 
+void FeedGamut(int gamut)
+{
+  // (at each picture presented: a store under the lock, as FeedPicture() makes)
+  std::lock_guard lock(g_lock);
+  g_fed.gamut = gamut;
+  g_fed.gamutAt = Clock::now();
+  g_fed.gamutSeen = true;
+}
+
 Fed Read()
 {
   const auto now = Clock::now();
@@ -106,6 +129,9 @@ Fed Read()
   fed.how = g_fed.how;
   fed.howKind = g_fed.howKind;
   fed.signal = g_fed.signal;
+  fed.gamut = g_fed.gamut;
+  if (g_fed.gamutSeen)
+    fed.gamutAge = std::chrono::duration<double>(now - g_fed.gamutAt).count();
   if (g_fed.pictureSeen)
     fed.pictureAge = std::chrono::duration<double>(now - g_fed.pictureAt).count();
   if (g_fed.signalSeen)

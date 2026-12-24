@@ -585,6 +585,8 @@ void CSettings::InitializeOptionFillers()
   // Hades: the picture modes and lens memories of the projector chosen (network/ProjectorControl.h)
   GetSettingsManager()->RegisterSettingOptionsFiller("hadesprojectormodes",
                                                      PROJECTOR::CProjectorControl::ModesFiller);
+  GetSettingsManager()->RegisterSettingOptionsFiller(
+      "hadesprojectormodesorsdr", PROJECTOR::CProjectorControl::ModesOrSdrFiller);
   GetSettingsManager()->RegisterSettingOptionsFiller("hadesprojectormemories",
                                                      PROJECTOR::CProjectorControl::MemoriesFiller);
   GetSettingsManager()->RegisterSettingOptionsFiller(
@@ -648,6 +650,7 @@ void CSettings::UninitializeOptionFillers()
   GetSettingsManager()->UnregisterSettingOptionsFiller("playerqueuedatasizes");
   GetSettingsManager()->UnregisterSettingOptionsFiller("playerfastforwardspeeds");
   GetSettingsManager()->UnregisterSettingOptionsFiller("hadesprojectormodes");
+  GetSettingsManager()->UnregisterSettingOptionsFiller("hadesprojectormodesorsdr");
   GetSettingsManager()->UnregisterSettingOptionsFiller("hadesprojectormemories");
   GetSettingsManager()->UnregisterSettingOptionsFiller("hadesprojectormemoriesornone");
   GetSettingsManager()->UnregisterSettingOptionsFiller("hadesprojectoranamorphic");

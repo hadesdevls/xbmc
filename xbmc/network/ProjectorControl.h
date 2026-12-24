@@ -21,7 +21,8 @@
  *    the anamorphic mode of each class too, where the user set one (after the memory, which recalls
  *    an anamorphic mode of its own);
  *  - selects the picture mode that the user chose for the kind of signal (SDR, HDR10, HLG, Dolby
- *    Vision, 3D), when the kind changes.
+ *    Vision, 3D; and, where the user gave them one, the menus and SDR in BT.2020 or DCI-P3), when the
+ *    kind changes.
  * What to ask of it: ProjectorPolicy.h; the protocols: ProjectorLink.h; what the player tells it:
  * ProjectorFeed.h.
  *
@@ -74,6 +75,11 @@ public:
   static void ModesFiller(const std::shared_ptr<const CSetting>& setting,
                           IntegerSettingOptions& list,
                           int& current);
+  //! Hades: the same with "As for SDR video" first, for the menus and SDR in a wide gamut
+  //! ("hadesprojectormodesorsdr")
+  static void ModesOrSdrFiller(const std::shared_ptr<const CSetting>& setting,
+                               IntegerSettingOptions& list,
+                               int& current);
   //! its lens memories ("hadesprojectormemories"), and the same with "None" first
   //! ("hadesprojectormemoriesornone")
   static void MemoriesFiller(const std::shared_ptr<const CSetting>& setting,
@@ -102,8 +108,9 @@ private:
     std::string confirmed;
     bool lens = false;
     LensSettings lensSettings;
-    //! the picture mode of each kind of signal (Signal), -1: leave it
-    int modes[6] = {-1, -1, -1, -1, -1, -1};
+    //! the picture mode of each kind of signal (Signal), -1: leave it (Hades: AS_SDR_VIDEO, the menus
+    //! and SDR in a wide gamut: the mode of SDR video)
+    int modes[SIGNAL_KINDS] = {-1, -1, -1, -1, -1, -1, AS_SDR_VIDEO, AS_SDR_VIDEO, AS_SDR_VIDEO};
     bool SameLink(const Config& o) const
     {
       return brand == o.brand && address == o.address && password == o.password &&
