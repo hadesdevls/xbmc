@@ -3663,6 +3663,13 @@ void CWinSystemGbmGLESContext::DVPlusMidVideo(bool wasSending, bool sends)
                 "moment at that change, the picture is the same",
                 what);
       break;
+    case CDVPlusModeStart::MidVideo::CTA_VIC_KEPT:
+      CLog::Log(LOGINFO,
+                "DVBridge: HDR10+ starts again in the middle of the video (the output chosen for "
+                "it), with a flip: the AVI InfoFrame names this mode by its CTA VIC already ({}: "
+                "HDR10+ went out at it, and no mode was set since), so nothing else changes",
+                what);
+      break;
     case CDVPlusModeStart::MidVideo::FLIP:
       CLog::Log(LOGINFO,
                 "DVBridge: HDR10+ starts in the middle of the video (the output chosen for it), "
