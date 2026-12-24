@@ -1393,6 +1393,7 @@
 	</variable>
 	<variable name="HadesOvDecodingVar">
 		<value condition="String.IsEqual(Window(Home).Property(hades.video.decoding),hw)">$ADDON[skin.estuary 52817]$INFO[Window(Home).Property(hades.video.api), (,)]</value>
+		<value condition="String.IsEqual(Window(Home).Property(hades.video.decoding),mixed)">$ADDON[skin.estuary 54954]</value>
 		<value condition="String.IsEqual(Window(Home).Property(hades.video.decoding),sw)">$ADDON[skin.estuary 52818]</value>
 	</variable>
 	<variable name="HadesOvFilmFormatVar">

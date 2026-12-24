@@ -13911,8 +13911,10 @@ void CWinSystemGbmGLESContext::PublishPlayerInfo()
     if (!cache.GetVideoDecoderName().empty())
     {
       const bool hardware = cache.IsVideoHwDecoder();
-      info["hades.video.decoding"] = hardware ? "hw" : "sw";
-      if (hardware)
+      // (Hades: the base view of MV-HEVC by the card, the second by the processor: both)
+      const bool mixed = DecoderMixed(cache.GetVideoDecoderName());
+      info["hades.video.decoding"] = mixed ? "mixed" : hardware ? "hw" : "sw";
+      if (hardware || mixed)
         info["hades.video.api"] = DecoderApi(cache.GetVideoDecoderName());
     }
     info["hades.play.dropped"] = std::to_string(cache.GetVideoDropped());

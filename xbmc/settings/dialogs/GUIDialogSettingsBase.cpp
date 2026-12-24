@@ -602,6 +602,9 @@ std::string CGUIDialogSettingsBase::GetLocalizedString(uint32_t labelId) const
     return CGUIUtils::GetHadesString(labelId, 54370 + (labelId - 62350));
   if (labelId == 59960 || labelId == 59961)
     return CGUIUtils::GetHadesString(labelId, 51721 + (labelId - 59960));
+  // the graphics card's decoder for the base view of MV-HEVC (Player > Videos): label, help, value
+  if (labelId >= 62874 && labelId <= 62876)
+    return CGUIUtils::GetHadesString(labelId, 54955 + (labelId - 62874));
   if (labelId == 59978 || labelId == 59979)
     return CGUIUtils::GetHadesString(labelId, 51711 + (59979 - labelId));
   // ... its value "Automatic, keep 2160p"

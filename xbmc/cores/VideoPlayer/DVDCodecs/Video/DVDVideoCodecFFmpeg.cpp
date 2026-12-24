@@ -31,6 +31,9 @@
 #include "utils/XTimeUtils.h"
 #include "utils/HDR10PlusVsif.h"
 #include "utils/log.h"
+#if defined(HAVE_GBM)
+#include "windowing/gbm/WinSystemGbm.h"
+#endif
 
 #include <chrono>
 #include <fstream>
@@ -135,6 +138,39 @@ bool HevcHardwareAllowed()
       return false;
   }
   return true;
+}
+
+// Hades: a VAAPI device of the graphics card that drives the display, for the decoder of the base
+// view of MV-HEVC (KODI::MULTIVIEW::HybridBase): FFmpeg opens a VA display of its own on that
+// card's render node (the node the DRM PRIME decoder takes); nothing of Kodi's VAAPI decoder or
+// renderer is shared. Null where there is none; node says which it is.
+AVBufferRef* DisplayVaapiDevice(std::string& node)
+{
+#if defined(HAVE_GBM)
+  auto* winSystem =
+      dynamic_cast<KODI::WINDOWING::GBM::CWinSystemGbm*>(CServiceBroker::GetWinSystem());
+  const auto drm = winSystem ? winSystem->GetDrm() : nullptr;
+  const char* path = drm ? drm->GetRenderDevicePath() : nullptr;
+  if (!path)
+    return nullptr;
+  node = path;
+  AVBufferRef* device = nullptr;
+  if (av_hwdevice_ctx_create(&device, AV_HWDEVICE_TYPE_VAAPI, path, nullptr, 0) < 0)
+    return nullptr;
+  return device;
+#else
+  (void)node;
+  return nullptr;
+#endif
+}
+
+// Hades: when the graphics card's decoder gives the base view of MV-HEVC
+// (videoplayer.hades3dmvcbase, KODI::MULTIVIEW::HYBRID_*)
+int HybridSetting()
+{
+  const auto settings = CServiceBroker::GetSettingsComponent()->GetSettings();
+  constexpr const char* name = "videoplayer.hades3dmvcbase";
+  return settings->GetSetting(name) ? settings->GetInt(name) : KODI::MULTIVIEW::HYBRID_DEFAULT;
 }
 } // namespace
 
@@ -736,6 +772,42 @@ bool CDVDVideoCodecFFmpeg::Open(CDVDStreamInfo &hints, CDVDCodecOptions &options
                 "processor decodes them",
                 KODI::MULTIVIEW::NvdecWhyNot(nvdec));
 
+    // Hades: where NVDEC is not, the base view by the graphics card's own decoder (VAAPI) and the
+    // second view by the processor (KODI::MULTIVIEW::HybridBase): FFmpeg's decoder of both views
+    // with a second decoder of its own on that card's device (the option, below), whose pictures
+    // it uses once they are found the same as its own
+    m_multiviewHybrid = false;
+    m_multiviewHybridLost = false;
+    m_hybridState = {};
+    // (as the setting says: by default only where the processor alone did not keep up with this
+    // stream, LeaveMultiview(); the processor decodes both views of any other, as before)
+    const bool processorSlow = m_multiviewHybridTried || StillWantsHybrid(hints);
+    KODI::MULTIVIEW::HybridBase hybrid = KODI::MULTIVIEW::HybridBaseForTwoViews(
+        hints.codec == AV_CODEC_ID_HEVC, (hints.codecOptions & CODEC_FORCE_SOFTWARE) != 0,
+        HevcHardwareAllowed(), m_multiviewHybridFailed, m_multiviewNvdec, HybridSetting(),
+        processorSlow, true);
+    std::string node;
+    if (hybrid == KODI::MULTIVIEW::HybridBase::ASKED)
+    {
+      AVBufferRef* device = DisplayVaapiDevice(node);
+      if (device)
+      {
+        m_pCodecContext->hw_device_ctx = device;
+        m_multiviewHybrid = true;
+      }
+      else
+        hybrid = KODI::MULTIVIEW::HybridBase::NO_DEVICE;
+    }
+    if (hints.codec == AV_CODEC_ID_HEVC)
+      CLog::Log(
+          LOGINFO,
+          "CDVDVideoCodecFFmpeg::Open() the graphics card's decoder for the base view: {}{}{}",
+          m_multiviewHybrid ? "VAAPI on " : KODI::MULTIVIEW::HybridBaseWhyNot(hybrid),
+          m_multiviewHybrid ? node : std::string(),
+          !m_multiviewHybrid ? ""
+          : processorSlow    ? " (the processor alone did not decode both views in time)"
+                             : " (the setting says always)");
+
     // otherwise no hardware decoder gives the second view: both are decoded by the processor,
     // with threads
     // (Hades: 24 at most, KODI::MULTIVIEW::MULTIVIEW_THREADS)
@@ -831,6 +903,16 @@ bool CDVDVideoCodecFFmpeg::Open(CDVDStreamInfo &hints, CDVDCodecOptions &options
                    KODI::MULTIVIEW::DECODER_ALL_VIEWS, AV_OPT_SEARCH_CHILDREN) < 0)
       return OpenWithoutMultiview(hints, options, stateBefore,
                                   "it does not take the option that asks for all views");
+    if (m_multiviewHybrid &&
+        av_opt_set(m_pCodecContext, KODI::MULTIVIEW::BASE_LAYER_OPTION,
+                   KODI::MULTIVIEW::BASE_LAYER_SEPARATE, AV_OPT_SEARCH_CHILDREN) < 0)
+    {
+      // (an FFmpeg without ffmpeg-9976: the processor decodes both views, as before)
+      CLog::Log(LOGINFO, "CDVDVideoCodecFFmpeg::Open() this FFmpeg has no decoder of the base "
+                         "view of its own: the processor decodes both views");
+      av_buffer_unref(&m_pCodecContext->hw_device_ctx);
+      m_multiviewHybrid = false;
+    }
   }
 
   if (avcodec_open2(m_pCodecContext, pCodec, nullptr) < 0)
@@ -846,8 +928,10 @@ bool CDVDVideoCodecFFmpeg::Open(CDVDStreamInfo &hints, CDVDCodecOptions &options
               "CDVDVideoCodecFFmpeg::Open() both views of this stream are decoded ({}, by {}) "
               "and go on as one picture, side by side; the base view is the {} eye",
               MultiviewDecoderName(),
-              m_multiviewNvdec ? "NVIDIA's decoder, NVDEC, the views copied from the card"
-                               : "the processor",
+              m_multiviewNvdec    ? "NVIDIA's decoder, NVDEC, the views copied from the card"
+              : m_multiviewHybrid ? "the processor, the base view by the graphics card's decoder "
+                                    "once its first pictures are found the same as the processor's"
+                                  : "the processor",
               hints.multiviewBaseRight ? "right" : "left");
 
   m_pFrame = av_frame_alloc();
@@ -953,6 +1037,12 @@ int CDVDVideoCodecFFmpeg::ReceiveMultiviewFrame(int result)
       m_multiview->Fail("a view could not be copied from the graphics card");
       return AVERROR(EAGAIN);
     }
+    // Hades: what the picture says of its base view, where the graphics card's decoder gives it
+    if (result == 0 && m_multiviewHybrid && !HybridSaw(m_pDecodedFrame))
+    {
+      av_frame_unref(m_pDecodedFrame);
+      return AVERROR(EAGAIN);
+    }
     if (result == 0)
       made = m_multiview->Add(m_pDecodedFrame);
     else if (result == AVERROR_EOF)
@@ -1025,6 +1115,58 @@ CDVDVideoCodec::VCReturn CDVDVideoCodecFFmpeg::LeaveNvdec(const char* reason)
   return VC_REOPEN;
 }
 
+bool CDVDVideoCodecFFmpeg::HybridSaw(const AVFrame* frame)
+{
+  const AVDictionaryEntry* mode =
+      av_dict_get(frame->metadata, KODI::MULTIVIEW::BASE_LAYER_KEY, nullptr, 0);
+  const AVDictionaryEntry* error =
+      av_dict_get(frame->metadata, KODI::MULTIVIEW::BASE_LAYER_ERROR_KEY, nullptr, 0);
+  const AVDictionaryEntry* checks =
+      av_dict_get(frame->metadata, KODI::MULTIVIEW::BASE_LAYER_CHECKS_KEY, nullptr, 0);
+  switch (
+      KODI::MULTIVIEW::HybridSaw(m_hybridState, mode ? mode->value : "", error ? error->value : ""))
+  {
+    case KODI::MULTIVIEW::HybridStep::FIRST_SEPARATE:
+      CLog::Log(LOGINFO,
+                "CDVDVideoCodecFFmpeg: the graphics card's decoder (VAAPI) gives the base view of "
+                "this stream from here on, the processor decodes the second view: its pictures "
+                "were the same as the processor's, bit for bit, in {} of them (FFmpeg compares 4 "
+                "more about every 480 pictures)",
+                checks ? checks->value : "?");
+      UpdateName();
+      return true;
+    case KODI::MULTIVIEW::HybridStep::GIVEN_UP:
+      CLog::Log(LOGINFO,
+                "CDVDVideoCodecFFmpeg: the graphics card's decoder of the base view is not used "
+                "for this stream ({}): the processor decodes both views, as before",
+                error ? error->value : "");
+      m_multiviewHybridFailed = true;
+      return true;
+    case KODI::MULTIVIEW::HybridStep::REOPEN:
+      m_multiviewHybridWhy = error ? error->value : "";
+      m_multiviewHybridLost = true;
+      return false;
+    case KODI::MULTIVIEW::HybridStep::NONE:
+      break;
+  }
+  return true;
+}
+
+CDVDVideoCodec::VCReturn CDVDVideoCodecFFmpeg::LeaveHybrid()
+{
+  CLog::Log(LOGWARNING,
+            "CDVDVideoCodecFFmpeg: the graphics card's decoder of the base view is given up for "
+            "this stream ({}): the stream is opened again, the processor decoding both views from "
+            "its last key frame (a picture from here on might not be the processor's own)",
+            m_multiviewHybridWhy);
+  av_frame_unref(m_pDecodedFrame);
+  m_multiviewHybridFailed = true;
+  // (KODI::MULTIVIEW::HybridBase::FAILED_BEFORE; the player sends the packets since the last key
+  // frame again)
+  m_decoderState = STATE_NONE;
+  return VC_REOPEN;
+}
+
 const char* CDVDVideoCodecFFmpeg::MultiviewDecoderName() const
 {
   return m_hints.codec == AV_CODEC_ID_HEVC ? KODI::MULTIVIEW::HEVC_DECODER_NAME
@@ -1036,6 +1178,9 @@ namespace
 // Hades: the stream whose two views the processor did not decode in time (KODI::MULTIVIEW::SlowStream)
 std::mutex g_slowLock;
 KODI::MULTIVIEW::SlowStream g_slow;
+// Hades: ... and the one opened again for it with the graphics card's decoder for the base view,
+// so that it opens so again while its file plays (KODI::MULTIVIEW::HybridInsteadOf2D())
+KODI::MULTIVIEW::SlowStream g_hybrid;
 } // namespace
 
 bool CDVDVideoCodecFFmpeg::StillSlow(const CDVDStreamInfo& hints)
@@ -1045,6 +1190,20 @@ bool CDVDVideoCodecFFmpeg::StillSlow(const CDVDStreamInfo& hints)
   if (g_slow.file != hints.filename)
     g_slow = {};
   return KODI::MULTIVIEW::StillSlow(g_slow, hints.filename, hints.width, hints.height);
+}
+
+bool CDVDVideoCodecFFmpeg::StillWantsHybrid(const CDVDStreamInfo& hints)
+{
+  std::unique_lock lock(g_slowLock);
+  if (g_hybrid.file != hints.filename)
+    g_hybrid = {};
+  return KODI::MULTIVIEW::StillSlow(g_hybrid, hints.filename, hints.width, hints.height);
+}
+
+void CDVDVideoCodecFFmpeg::KeepHybrid(const CDVDStreamInfo& hints)
+{
+  std::unique_lock lock(g_slowLock);
+  g_hybrid = {hints.filename, hints.width, hints.height};
 }
 
 void CDVDVideoCodecFFmpeg::KeepSlow(const CDVDStreamInfo& hints)
@@ -1059,6 +1218,27 @@ CDVDVideoCodec::VCReturn CDVDVideoCodecFFmpeg::LeaveMultiview()
   // would be slower), the processor tries them before the base view plays alone
   if (m_multiviewNvdec && !m_multiview->Slow())
     return LeaveNvdec(m_multiview->Reason());
+  // Hades: the processor alone did not keep up: the graphics card's decoder for the base view,
+  // where it can be had and was not tried for this stream, before the base view plays alone
+  // (KODI::MULTIVIEW::HybridInsteadOf2D())
+  if (m_multiview->Slow() && !m_multiviewNvdec &&
+      KODI::MULTIVIEW::HybridInsteadOf2D(
+          m_multiviewHybrid, m_multiviewHybridTried,
+          KODI::MULTIVIEW::HybridBaseForTwoViews(
+              m_hints.codec == AV_CODEC_ID_HEVC, (m_hints.codecOptions & CODEC_FORCE_SOFTWARE) != 0,
+              HevcHardwareAllowed(), m_multiviewHybridFailed, false, HybridSetting(), true, true)))
+  {
+    CLog::Log(LOGINFO,
+              "CDVDVideoCodecFFmpeg: {}: the stream is opened again with the graphics card's "
+              "decoder for the base view and the processor for the second; where that does not "
+              "keep up either, its base view plays alone",
+              m_multiview->Reason());
+    m_multiviewHybridTried = true;
+    KeepHybrid(m_hints);
+    av_frame_unref(m_pDecodedFrame);
+    m_decoderState = STATE_NONE;
+    return VC_REOPEN;
+  }
   CLog::Log(LOGINFO,
             "CDVDVideoCodecFFmpeg: the decoder of both views is given up for this stream ({}): "
             "its base view plays, as before",
@@ -1219,6 +1399,9 @@ void CDVDVideoCodecFFmpeg::Dispose()
   av_frame_free(&m_viewDownload); // Hades
   m_multiviewNvdec = false; // Hades (m_multiviewNvdecFailed outlives it)
   m_multiviewNvdecLost = false;
+  m_multiviewHybrid = false; // Hades (m_multiviewHybridFailed outlives it)
+  m_multiviewHybridLost = false;
+  m_hybridState = {};
   avcodec_free_context(&m_pCodecContext);
 
   if (m_pHardware)
@@ -1308,6 +1491,10 @@ void CDVDVideoCodecFFmpeg::UpdateName()
   // Hades: both views of MV-HEVC by NVDEC (the player information says hardware)
   if (m_multiviewNvdec)
     m_name += "-nvdec";
+  // Hades: the base view by the graphics card's decoder, the second by the processor, once its
+  // pictures are used (HybridSaw()); the player information says both
+  if (m_multiviewHybrid && m_hybridState.separate && !m_hybridState.givenUp)
+    m_name += "-vaapi+cpu";
 
   m_processInfo.SetVideoDecoderName(m_name, m_pHardware || m_multiviewNvdec);
 
@@ -2302,6 +2489,8 @@ CDVDVideoCodec::VCReturn CDVDVideoCodecFFmpeg::GetBasePicture(VideoPicture* pVid
     if (m_multiviewNvdecLost)
       return LeaveNvdec("FFmpeg could not start it for this stream: its driver refused it, or it "
                         "needs more decode surfaces than the card has");
+    if (m_multiviewHybridLost)
+      return LeaveHybrid();
     if (ret != AVERROR_EOF && m_multiview->GivenUp())
       return LeaveMultiview();
   }
