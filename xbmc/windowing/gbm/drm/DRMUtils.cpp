@@ -1402,7 +1402,11 @@ KEEP_OUTPUTS::GraphicsDevice CDRMUtils::SurveyDevice(int fd, const std::string& 
     output.sound = type && KEEP_OUTPUTS::CarriesSound(type);
     output.connected = connector->connection == DRM_MODE_CONNECTED;
     if (output.connected)
-      output.identity = IdentityOf(EdidOf(fd, *connector), output.name);
+    {
+      const std::vector<uint8_t> edid = EdidOf(fd, *connector);
+      output.identity = IdentityOf(edid, output.name);
+      output.audio = KODI::UTILS::EdidCarriesAudio(edid);
+    }
     const std::optional<uint64_t> atomicCrtc =
         atomic ? AtomicCrtcOf(fd, connector->connector_id) : std::nullopt;
     uint32_t encoderCrtc = 0;
@@ -1434,7 +1438,11 @@ KEEP_OUTPUTS::GraphicsDevice CDRMUtils::SurveyOwnDevice() const
     output.sound = KEEP_OUTPUTS::CarriesSound(connector->GetType());
     output.connected = connector->IsConnected();
     if (output.connected)
-      output.identity = IdentityOf(connector->GetEDID(), output.name);
+    {
+      const std::vector<uint8_t> edid = connector->GetEDID();
+      output.identity = IdentityOf(edid, output.name);
+      output.audio = KODI::UTILS::EdidCarriesAudio(edid);
+    }
     output.lit = connector->GetPropertyValue("CRTC_ID").value_or(0) != 0;
     device.outputs.push_back(std::move(output));
   }

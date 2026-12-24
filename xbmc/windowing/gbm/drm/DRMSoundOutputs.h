@@ -37,6 +37,10 @@ struct GraphicsOutput
   //! An HDMI, DisplayPort or DVI output, which can carry sound (an eDP, LVDS or VGA one cannot)
   bool sound{false};
   bool connected{false};
+  //! Its display can take sound at all, by its EDID (KODI::UTILS::EdidCarriesAudio(); true where
+  //! that is not known): an output whose display cannot is never kept on for sound that is not
+  //! certain to be its own, because no sound can be played to it
+  bool audio{true};
   //! It drives a CRTC now (for whoever comes back to it; OutputsForSound() does not ask)
   bool lit{false};
   //! Its display, by its EDID (KODI::UTILS::IdentityOfEdid(), EdidDisplayName()); maker 0: none
@@ -140,7 +144,10 @@ struct SoundDecision
  * the same display (two displays of one model) are both kept. Wherever it is not certain which
  * output carries the sound, every output that can carry sound and has a display connected is
  * kept, of the graphics device of the card where that is known and of all of them where it is
- * not: that is what Kodi did before this build turned unused outputs off. An audio output that no
+ * not: that is what Kodi did before this build turned unused outputs off. Only a display that can
+ * take sound counts then (GraphicsOutput::audio): a monitor whose EDID has no audio descriptors
+ * has no ELD and cannot carry what is not certain to be its own, and would stay on as a black
+ * screen for nothing. An audio output that no
  * graphics output carries (analog, S/PDIF, USB) keeps nothing.
  */
 inline SoundDecision OutputsForSound(const std::vector<UTILS::SoundOutput>& sound,
@@ -161,7 +168,7 @@ inline SoundDecision OutputsForSound(const std::vector<UTILS::SoundOutput>& soun
     if (std::ranges::find(it->why, why) == it->why.end())
       it->why.push_back(why);
   };
-  // (every output that can carry sound and has a display, of these devices)
+  // (every output that can carry sound and has a display that takes sound, of these devices)
   const auto keepAll = [&](const std::vector<const GraphicsDevice*>& among, const std::string& why)
   {
     unsigned int kept = 0;
@@ -169,7 +176,7 @@ inline SoundDecision OutputsForSound(const std::vector<UTILS::SoundOutput>& soun
     {
       for (const GraphicsOutput& output : device->outputs)
       {
-        if (output.sound && output.connected)
+        if (output.sound && output.connected && output.audio)
         {
           keep(*device, output, why);
           ++kept;
