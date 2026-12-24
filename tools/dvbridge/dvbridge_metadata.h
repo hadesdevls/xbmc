@@ -350,14 +350,21 @@ static inline bool dvbridge_dv_l5_ignored(const struct dvbridge_dv *d)
  * framing of the film: an encode cropped on both axes or re-framed from its master, a picture "open matte" with the
  * RPU of the letterboxed one), every way of native output loses those rows of the picture: the transport is black
  * outside the active area (dvbridge_source.h), the converted transport is masked there (mask_active_area()), and the
- * display is told that they are bars. Once a video, so that the area does not come and go with its scenes. */
-static inline void dvbridge_dv_ignore_l5(struct dvbridge_dv *d, const char *why)
+ * display is told that they are bars. Once a video, so that the area does not come and go with its scenes.
+ * dvbridge_dv_ignore_l5_of(): of the video given (dvbridge_cm40_video_of()), which may be one whose frames come
+ * later (a measurement of the picture decides after it was drawn: dvbridge_l5check.h). */
+static inline void dvbridge_dv_ignore_l5_of(struct dvbridge_dv *d, unsigned video, const char *why)
 {
-    if (dvbridge_dv_l5_ignored(d))
+    if (d->l5_ignored && d->l5_ignored_video == video)
         return;
     d->l5_ignored = true;
-    d->l5_ignored_video = d->cm40_video;
+    d->l5_ignored_video = video;
     d->l5_ignored_why = why;
+}
+/* (the same for the video of now) */
+static inline void dvbridge_dv_ignore_l5(struct dvbridge_dv *d, const char *why)
+{
+    dvbridge_dv_ignore_l5_of(d, d->cm40_video, why);
 }
 /* Hades: the blanking margins of a frame and the level 5 values sent from its level 5 offsets, as
  * dvbridge_dv_margins() reads them; or, where they are left aside for its video, from the place of its picture, as for
@@ -401,23 +408,6 @@ static inline bool dvbridge_dv_picture_bars(const struct dvbridge_dv *d, unsigne
                              : (unsigned)lround((double)in[i] * (i < 2 ? d->source_w : d->source_h) /
                                                 (i < 2 ? d->dest_w : d->dest_h));
     return true;
-}
-/* Hades: whether what was measured of a picture says that its level 5 offsets cannot be right: content (blocks above
- * the black level: dvbridge_measured_reduce(), whose active rows and columns are of 2x2 blocks: here in samples) in
- * more than half of a bar of 8 samples or more. bars: as dvbridge_dv_picture_bars() gives them; active: the measured
- * rows [0], [1) and columns [2], [3) of the w x h picture that hold content. A picture without content, a dark one, or
- * a dirty edge of a few rows at the edge of a bar is no contradiction; the picture of an "open matte" encode is, and
- * so are the lines of subtitles burnt into a bar (which the active area would blank). */
-static inline bool dvbridge_dv_l5_contradicted(const unsigned bars[4], const int active[4], int w, int h)
-{
-    if (!bars || !active || w <= 0 || h <= 0 || active[0] >= active[1] || active[2] >= active[3])
-        return false;
-    const long into[4] = {(long)bars[0] - active[2], active[3] - ((long)w - bars[1]), (long)bars[2] - active[0],
-                          active[1] - ((long)h - bars[3])};
-    for (int i = 0; i < 4; i++)
-        if (bars[i] >= 8 && 2 * into[i] > (long)bars[i])
-            return true;
-    return false;
 }
 /* Whether the enhancement layer of a stream that does not set disable_residual_flag adds nothing to
  * the picture (a MEL, as a profile 7 stream may carry), by libplacebo's criterion: the non-linear
