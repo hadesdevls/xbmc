@@ -191,6 +191,7 @@ protected:
   CDeclaredFrameRate m_declaredFrameRate; //!< Hades: see TakeDeclaredFrameRate()
   std::list<DVDMessageListItem> m_packets;
   CDroppingStats m_droppingStats;
+  double m_longPictureSaid = DVD_NOPTS_VALUE; //!< Hades: what waits for one that lasts (BufferWait.h)
   CRenderManager& m_renderManager;
   VideoPicture m_picture;
 

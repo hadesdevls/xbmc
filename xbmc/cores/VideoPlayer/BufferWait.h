@@ -16,6 +16,8 @@
 // of the display's mode (the start of a video), or a reset of the display: waits that Hades makes
 // on purpose. Those are said as information, with their cause; only a wait that none of them
 // explains stays a warning.
+// A picture may last longer than the wait too: a slide of one, or the black under the colours of a
+// colour meter (windowing/gbm/measure), an hour each. That is no wait in vain, and it is said once.
 
 #include <cstdint>
 #include <string>
@@ -35,6 +37,7 @@ struct BufferWaitFacts
       -1; //!< the thread that presents began its last pass this long ago (-1: never)
   int64_t longPassMs =
       -1; //!< ... a pass of it that took this long ended within the wait (-1: none)
+  int64_t nextInMs = -1; //!< the next picture is to be presented in this long (-1: not known)
   int queued = 0; //!< pictures queued to be presented
   int discard = 0; //!< ... and to be given back
 };
@@ -45,12 +48,16 @@ enum class BufferWaitCause
   NOT_CONFIGURED,
   MODE_CHANGE,
   PRESENTER_HELD,
+  LONG_PICTURE,
   UNEXPLAINED,
 };
 
 //! a pass of the thread that presents the pictures this long holds the buffers by itself (pictures
 //! of 24 to 60 Hz are taken every 17 to 42 ms)
 constexpr int64_t PRESENTER_HELD_MS = 200;
+
+//! a picture that has this long left is one that lasts (one of 1 Hz has it at some of the waits)
+constexpr int64_t LONG_PICTURE_MS = 200;
 
 inline BufferWaitCause WhyNoBuffer(const BufferWaitFacts& f)
 {
@@ -62,6 +69,8 @@ inline BufferWaitCause WhyNoBuffer(const BufferWaitFacts& f)
     return BufferWaitCause::MODE_CHANGE;
   if (f.sincePassMs >= PRESENTER_HELD_MS || f.longPassMs >= PRESENTER_HELD_MS)
     return BufferWaitCause::PRESENTER_HELD;
+  if (f.nextInMs >= LONG_PICTURE_MS)
+    return BufferWaitCause::LONG_PICTURE;
   return BufferWaitCause::UNEXPLAINED;
 }
 
@@ -89,6 +98,9 @@ inline std::string DescribeBufferWait(const BufferWaitFacts& f, BufferWaitCause 
       return waited + "the thread that presents the pictures was in one pass for " +
              std::to_string(f.longPassMs >= PRESENTER_HELD_MS ? f.longPassMs : f.sincePassMs) +
              " ms" + kept;
+    case BufferWaitCause::LONG_PICTURE:
+      return waited + "the picture on the screen lasts, the next one goes in " +
+             std::to_string(f.nextInMs) + " ms" + kept;
     case BufferWaitCause::UNEXPLAINED:
       break;
   }

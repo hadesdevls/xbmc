@@ -1500,8 +1500,14 @@ CVideoPlayerVideo::EOutputState CVideoPlayerVideo::OutputPicture(const VideoPict
       facts.clockPaused = m_pClock->IsPaused();
       m_renderManager.PresenterFacts(facts);
       const auto cause = KODI::VIDEOPLAYER::WhyNoBuffer(facts);
-      CLog::Log(cause == KODI::VIDEOPLAYER::BufferWaitCause::UNEXPLAINED ? LOGWARNING : LOGINFO,
-                "{} - {}", __FUNCTION__, KODI::VIDEOPLAYER::DescribeBufferWait(facts, cause));
+      // (one that lasts is said once, and not twice a second for as long as it does)
+      const bool again = cause == KODI::VIDEOPLAYER::BufferWaitCause::LONG_PICTURE &&
+                         m_longPictureSaid == pPicture->pts;
+      if (cause == KODI::VIDEOPLAYER::BufferWaitCause::LONG_PICTURE)
+        m_longPictureSaid = pPicture->pts;
+      if (!again)
+        CLog::Log(cause == KODI::VIDEOPLAYER::BufferWaitCause::UNEXPLAINED ? LOGWARNING : LOGINFO,
+                  "{} - {}", __FUNCTION__, KODI::VIDEOPLAYER::DescribeBufferWait(facts, cause));
     }
 
     return OUTPUT_AGAIN;

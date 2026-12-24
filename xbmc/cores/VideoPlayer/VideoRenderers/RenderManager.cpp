@@ -422,6 +422,8 @@ void CRenderManager::PresenterFacts(KODI::VIDEOPLAYER::BufferWaitFacts& f)
   std::unique_lock lock(m_presentlock);
   f.queued = static_cast<int>(m_queued.size());
   f.discard = static_cast<int>(m_discard.size());
+  if (!m_queued.empty() && m_dvdClock.GetClockSpeed() > 0)
+    f.nextInMs = DVD_TIME_TO_MSEC(m_Queue[m_queued.front()].pts - m_dvdClock.GetClock());
 }
 
 bool CRenderManager::IsConfigured() const
