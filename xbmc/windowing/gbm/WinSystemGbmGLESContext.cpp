@@ -9554,7 +9554,7 @@ KODI::SETTINGS::PROFILES::COMPARE::Route CWinSystemGbmGLESContext::PictureProfil
   if (m_playSummary.GetState() != KODI::UTILS::PLAYBACK_SUMMARY::State::READY)
     return Route::UNKNOWN;
   if (m_outputHandover.HeldHdr10Tunnel())
-    return Route::AS_IT_IS;
+    return Route::HDR_TUNNEL;
   if (m_dvSignalling && !m_dvMenus)
     return m_outputHandover.HeldLowLatency() ? Route::DV_LOW_LATENCY : Route::DV_STANDARD;
   // (the bridge that draws into the window ends with its renderer: without it, Kodi draws the pictures)

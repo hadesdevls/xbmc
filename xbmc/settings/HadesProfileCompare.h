@@ -32,6 +32,7 @@ enum class Route
 {
   UNKNOWN, //!< not known yet: any setting may
   AS_IT_IS, //!< Kodi or the bridge draws it as it is: the display maps it
+  HDR_TUNNEL, //!< HDR as it is in the transport of Dolby Vision, bit for bit
   DV_STANDARD, //!< native Dolby Vision that the TV maps
   DV_LOW_LATENCY, //!< native Dolby Vision that Hades maps
   DV_AS_HDR10, //!< rebuilt and mapped to an HDR10 display
@@ -48,6 +49,9 @@ enum class Route
  */
 inline bool Reaches(Route route, std::string_view setting)
 {
+  // (how a 4:3 video fills the screen is the place of the picture, whatever goes out)
+  if (setting == "videoplayer.stretch43")
+    return true;
   if (!setting.starts_with("videoscreen."))
     return false;
   setting.remove_prefix(12);
@@ -63,6 +67,8 @@ inline bool Reaches(Route route, std::string_view setting)
     case Route::UNKNOWN:
       return true;
     case Route::AS_IT_IS:
+      return one({"hadeschromaedges", "hadesdeband", "hadessharpness"});
+    case Route::HDR_TUNNEL:
       return false;
     case Route::DV_STANDARD:
       return one({"hadesdvcm40", "hadesdvnotrims", "hadesdvblacklift", "hadesdvbrighter",
@@ -72,14 +78,15 @@ inline bool Reaches(Route route, std::string_view setting)
                   "hadesdvbrighterstart", "hadesdvbrighteramount", "hadesdvllcurve"});
     case Route::DV_AS_HDR10:
       return one({"hadesdvnotrims", "hadesdvtrimpasshdr", "hadesdvexpand", "hadesdvbrighterstart",
-                  "hadesdvbrighteramount", "hadesdvhdr10curve"});
+                  "hadesdvbrighteramount", "hadesdvhdr10curve", "hadessharpness"});
     case Route::DV_AS_SDR:
-      return one({"hadesdvnotrims", "hadesdvtrimpass", "hadesdvsdrcurve"});
+      return one({"hadesdvnotrims", "hadesdvtrimpass", "hadesdvsdrcurve", "hadessharpness"});
     case Route::HDR10_ADAPTED:
       return one({"hadesdvhdr10curve", "hadeshdr10brightness", "hadeshdr10highlights",
-                  "hadeshdr10specks"});
+                  "hadeshdr10specks", "hadeschromaedges", "hadessharpness"});
     case Route::HDR_AS_SDR:
-      return one({"hadeshdr10brightness", "hadeshdr10highlights", "hadeshdr10specks"});
+      return one({"hadeshdr10brightness", "hadeshdr10highlights", "hadeshdr10specks",
+                  "hadeschromaedges", "hadessharpness"});
   }
   return true;
 }

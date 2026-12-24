@@ -45,7 +45,7 @@ constexpr std::string_view VERSION = "v1";
 constexpr std::string_view PICTURE_VERSION = "v2";
 //! At most this many profiles, settings in a profile, bytes of a name and bytes of the text
 constexpr size_t MAX_PROFILES = 16;
-constexpr size_t MAX_SETTINGS = 15; // (every one of Settings(), once)
+constexpr size_t MAX_SETTINGS = 19; // (every one of Settings(), once)
 constexpr size_t MAX_NAME = 40;
 constexpr size_t MAX_TEXT = 16384;
 //! Decide(): no profile for the video, chosen for it by hand ("None" in the video settings of the
@@ -61,9 +61,12 @@ constexpr int NO_PROFILE = -2;
  * standard Dolby Vision, which the TV maps), with (2.0) where the curve that takes a scene up starts
  * and how much of its rise it gives; the curves of Low-Latency, of Dolby Vision as HDR10 (also
  * of HDR10 adapted to the display) and (2.0) of Dolby Vision as SDR; and the three trades of HDR10
- * adapted to the display, none of them the most faithful. What carries the picture is not of a profile
- * (the transport of HDR, its depth, the menus and SDR videos in Dolby Vision): it changes how a video
- * goes out, not how it looks; nor is what SDR videos alone take, as no profile is for an SDR video.
+ * adapted to the display, none of them the most faithful. (3.0) And what a picture is given besides being
+ * drawn as it is, SDR ones too (VideoRenderers/PictureExtras.h): the edges of its colour cleaned, the bands
+ * of 8-bit SDR smoothed, its sharpness (in %, which the video settings keep for each video; the setting is
+ * only here), and how a 4:3 one fills the screen, more stretched at its sides among others. What carries the
+ * picture is not of a profile (the transport of HDR, its depth, the menus and SDR videos in Dolby Vision): it
+ * changes how a video goes out, not how it looks.
  */
 inline const std::vector<std::string>& Settings()
 {
@@ -75,7 +78,9 @@ inline const std::vector<std::string>& Settings()
       "videoscreen.hadesdvbrighteramount", "videoscreen.hadesdvllcurve",
       "videoscreen.hadesdvhdr10curve",     "videoscreen.hadesdvsdrcurve",
       "videoscreen.hadeshdr10brightness",  "videoscreen.hadeshdr10highlights",
-      "videoscreen.hadeshdr10specks",
+      "videoscreen.hadeshdr10specks",      "videoscreen.hadeschromaedges",
+      "videoscreen.hadesdeband",           "videoscreen.hadessharpness",
+      "videoplayer.stretch43",
   };
   return settings;
 }
@@ -99,6 +104,7 @@ enum class Format
   HDR10, //!< HDR10 without HDR10+ metadata
   HDR10PLUS, //!< HDR10+
   HLG, //!< HLG
+  SDR, //!< not HDR
 };
 
 //! The formats in the order of the editor, with the key of the text
@@ -120,6 +126,7 @@ inline const std::vector<FormatKey>& Formats()
       {Format::HDR10, "hdr10", "HDR10"},
       {Format::HDR10PLUS, "hdr10plus", "HDR10+"},
       {Format::HLG, "hlg", "HLG"},
+      {Format::SDR, "sdr", "SDR"},
   };
   return formats;
 }
@@ -135,7 +142,7 @@ inline const FormatKey& KeyOf(Format format)
 //! What a video is, as a profile's format is matched against it
 enum class Kind
 {
-  SDR, //!< not HDR: no profile is for it
+  SDR, //!< not HDR
   DV5,
   DV7,
   DV8,
@@ -165,6 +172,8 @@ inline bool FormatMatches(Format format, Kind kind)
       return kind == Kind::HDR10PLUS;
     case Format::HLG:
       return kind == Kind::HLG;
+    case Format::SDR:
+      return kind == Kind::SDR;
   }
   return false;
 }
@@ -867,6 +876,7 @@ inline std::string ProfileReason(const Decision& d, const Word& word)
     case Format::HDR10: text += " · HDR10"; break;
     case Format::HDR10PLUS: text += " · HDR10+"; break;
     case Format::HLG: text += " · HLG"; break;
+    case Format::SDR: text += " · SDR"; break;
   }
   const VideoSpec& v = d.matched;
   if (v.width || v.height)

@@ -614,6 +614,8 @@ std::string FormatName(Format format)
       {Format::ANY_HDR, 60586}, {Format::DV, 60587},    {Format::DV5, 60588},
       {Format::DV7, 60589},     {Format::DV8, 60636},   {Format::HDR10, 60637},
       {Format::HDR10PLUS, 60638}, {Format::HLG, 60639}};
+  if (format == Format::SDR)
+    return CServiceBroker::GetResourcesComponent().GetLocalizeStrings().Get(66527);
   for (const auto& [f, id] : names)
     if (f == format)
       return Text(id);
