@@ -29,6 +29,19 @@ constexpr int SMALL_WIDTH = 480;
 constexpr int SMALL_MOST_HEIGHT = 480;
 constexpr int SMALL_TAPS = 4; //!< samples of the picture each way for each pixel of the small one
 constexpr double SMALL_WHITE = 203.0; //!< cd/m2 of HDR that SDR shows as its white (BT.2408)
+constexpr double SMALL_KNEE = 0.5; //!< ... and the light from which HDR is taken down into it: 1 is that white
+
+//! The brightest that the small picture leaves room for, cd/m2: what the display gives, where it is known. The same in
+//! every frame, or it would change with each scene
+inline double SmallPeakOf(double limitNits)
+{
+  return limitNits > 0.0 ? std::clamp(limitNits, 600.0, 4000.0) : 1000.0;
+}
+//! ... where 1 is its white
+inline double SmallTop(double peakNits)
+{
+  return std::max(peakNits, SMALL_WHITE * 1.5) / SMALL_WHITE;
+}
 
 //! Red, green, blue and nothing of each pixel, the first row the top; empty where there is none
 struct SmallPicture
@@ -76,8 +89,8 @@ inline Small SmallOf(const Signal& s, int width, int height, double peakNits)
     }
   if (s.Hdr())
   {
-    small.peak = static_cast<float>(std::max(peakNits, SMALL_WHITE * 1.5) / SMALL_WHITE);
-    small.knee = 0.5f;
+    small.peak = static_cast<float>(SmallTop(peakNits));
+    small.knee = static_cast<float>(SMALL_KNEE);
   }
   return small;
 }

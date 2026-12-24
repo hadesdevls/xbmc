@@ -569,13 +569,6 @@ bool MeasureIn(Service& s, const InputSource& in, const Signal& signal, bool com
       in, ParamsOf(signal, density, RowsFor(density, in.x1 - in.x0, in.y1 - in.y0), 0.0), compare);
 }
 
-//! The brightest that the small picture leaves room for: what the display gives, where it is known. The same in every
-//! frame, or it would change with each scene
-double SmallPeakOf(double limitNits)
-{
-  return limitNits > 0.0 ? std::clamp(limitNits, 600.0, 4000.0) : 1000.0;
-}
-
 Signal OutputSignal(CWinSystemBase& ws, double& limitNits)
 {
   const ImageColorMetadata color = KODI::RENDERING::CAPTURE::GetOutputColorMetadata(ws);

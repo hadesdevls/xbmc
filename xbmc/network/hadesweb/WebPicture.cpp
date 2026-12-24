@@ -729,6 +729,12 @@ CVariant Meters(int which)
   out["marks"] = std::move(marks);
   if (s.output.Hdr() && s.limitNits > 0.0)
     out["top"] = CodeOfNits(s.output, s.limitNits) / 1023.0;
+  // (what a pixel of the small picture is of the light of the display, for who points at one of them: Op::LOOK)
+  CVariant small(CVariant::VariantTypeArray);
+  small.push_back(s.output.Hdr() ? SMALL_WHITE : s.output.sdrWhite);
+  small.push_back(s.output.Hdr() ? SMALL_KNEE : 1.0);
+  small.push_back(s.output.Hdr() ? SmallTop(SmallPeakOf(s.limitNits)) : 1.0);
+  out["small"] = std::move(small);
   if (which & 1)
   {
     out["hist"] = Coded(afar.numbers.histogram);
