@@ -255,6 +255,8 @@ bool CWinSystemGbm::InitWindowSystem()
   if (auto drm = std::dynamic_pointer_cast<CDRMAtomic>(m_DRM))
     CDVBridgeState::ClearLeftover(*drm);
 #endif
+  if (auto drm = std::dynamic_pointer_cast<CDRMAtomic>(m_DRM))
+    ClearForeignOutputState(*drm);
 
   CDRMConnector* connector = m_DRM->GetConnector();
   // Hades: the driver of this output takes the choice of HDR in YCbCr 4:2:0 (SetHDR())
@@ -3609,6 +3611,7 @@ void CWinSystemGbm::AdoptOutput()
   // ... and what a session before may have left on this connector, as at start
   CDVBridgeState::ClearLeftover(*drm);
 #endif
+  ClearForeignOutputState(*drm);
   SetStereoEdid(edid);
 
   // The colorimetry and the HDR signalling of the interface, on this connector
@@ -4455,6 +4458,40 @@ void CWinSystemGbm::QueuePictureLinkDepth(const VideoPicture* picture,
                  picture ? "with the output of the video" : "as the video goes");
 }
 
+// Hades: what a program that had the display before Kodi left on the CRTC and Kodi never sets
+// (ForeignOutputState.h), put back with the first commit on the output; the depth of the link
+// ("max bpc") is the business of QueueLinkDepth(), the HDR metadata and the colorimetry that of
+// SetHDR() and SetColorimetry() (each of them sets its own with the first commit, never from what
+// was read), and the range that of CRgbRange (which reads what the kernel has)
+void CWinSystemGbm::ClearForeignOutputState(CDRMAtomic& drm)
+{
+  CDRMCrtc* crtc = drm.GetCrtc();
+  CDRMConnector* connector = drm.GetConnector();
+  if (!crtc || !connector)
+    return;
+  FOREIGN_STATE::CrtcValues found;
+  for (size_t i = 0; i < found.size(); ++i)
+    found[i] = crtc->GetPropertyValue(FOREIGN_STATE::CRTC_PROPERTIES[i]);
+  std::string told;
+  for (const auto name : FOREIGN_STATE::ToClear(found))
+  {
+    const std::string property(name);
+    if (!drm.AddProperty(crtc, property.c_str(), 0))
+    {
+      CLog::Log(LOGWARNING, "Output state: {} could not be added to the request on {}: it stays",
+                property, connector->GetName());
+      continue;
+    }
+    told += (told.empty() ? "" : ", ") + property;
+  }
+  if (!told.empty())
+    CLog::Log(LOGWARNING,
+              "Output state: {} set on the CRTC of {} when Kodi took the output (a program that "
+              "had it before, such as a Wayland session, left it): cleared with the first mode "
+              "set, so that it does not change the picture",
+              told, connector->GetName());
+}
+
 // Hades: what Kodi does with the depth of the link of this output (LinkDepth.h), read when it takes
 // the output, as m_hdrDepthChoice is
 void CWinSystemGbm::ReadLinkDepthOutput(CDRMConnector& connector)
@@ -4492,6 +4529,10 @@ void CWinSystemGbm::ReadLinkDepthOutput(CDRMConnector& connector)
     m_linkDepth.sdrAt8 = true;
   }
   m_linkDepth.maximum = limits->second;
+  // (the drivers that give a connector the top of its range of "max bpc" and keep it there: what a
+  // program that had the output before Kodi left lower is put back with the first commit, as
+  // QueueLinkDepth() does)
+  m_linkDepth.defaultsToMaximum = driver == "amdgpu" || driver == "i915" || driver == "xe";
   const auto value = connector.ReadPropertyValue("max bpc");
   if (!m_linkDepth.managed)
     CLog::Log(LOGINFO, "Output depth: {} ({}): \"max bpc\" is left as the driver has it ({})",
@@ -4536,14 +4577,15 @@ void CWinSystemGbm::QueueLinkDepth(LinkContent content,
   }
   const auto drm = std::dynamic_pointer_cast<CDRMAtomic>(m_DRM);
   CDRMConnector* connector = drm ? drm->GetConnector() : nullptr;
-  if (!connector || !m_linkDepth.managed)
+  if (!connector || (!m_linkDepth.managed && !m_linkDepth.defaultsToMaximum))
     return;
   // (native Dolby Vision stages the depth of its transport with each frame, and puts back the one
   // it found: the renderer of its video that goes, SetHDR(nullptr), does not change it meanwhile)
   if (NativeDVOutputInUse() && !transportEnds)
     return;
   // (the first commit on an output sets its head again: the one at Kodi's start, or after a move)
-  setsHead = setsHead || std::exchange(m_linkNewOutput, false);
+  const bool firstCommit = std::exchange(m_linkNewOutput, false);
+  setsHead = setsHead || firstCommit;
   // (a dual-mode DisplayPort connector of nvidia-drm is driven as HDMI or as DisplayPort by what is
   // plugged into it)
   if (m_hdrDepthChoice && connector->GetType() == "DP")
@@ -4561,7 +4603,8 @@ void CWinSystemGbm::QueueLinkDepth(LinkContent content,
   const uint64_t current =
       drm->RequestValue(connector, "max bpc")
           .value_or(connector->GetPropertyValue("max bpc").value_or(m_linkDepth.maximum));
-  const LinkDepthStep step = LinkDepthFor(m_linkDepth, content, hdrSetting, current, setsHead);
+  const LinkDepthStep step =
+      LinkDepthFor(m_linkDepth, content, hdrSetting, current, setsHead, firstCommit);
   const char* const what = content == LinkContent::HDR  ? "HDR"
                            : content == LinkContent::DV ? "native Dolby Vision"
                                                         : "SDR";
@@ -4591,7 +4634,14 @@ void CWinSystemGbm::QueueLinkDepth(LinkContent content,
     heldAt8 = LinkHeldAt8(*step.maxBpc);
     if (step.raises)
       drm->AllowModeset();
-    if (content == LinkContent::HDR && hdrSetting == 8)
+    if (step.restores)
+      CLog::Log(LOGWARNING,
+                "Output depth: \"max bpc\" was {} on {} when Kodi took the output (the driver gives "
+                "{}: a program that had the output before Kodi, such as a Wayland session, left it "
+                "lower, which holds HDR at RGB of 8 bits): it is put back to {} with the first mode "
+                "set",
+                current, connector->GetName(), m_linkDepth.maximum, *step.maxBpc);
+    else if (content == LinkContent::HDR && hdrSetting == 8)
       CLog::Log(LOGINFO, "HDR output: the link is held at 8 bits for HDR, as the setting \"HDR "
                          "output depth\" asks");
     else if (heldAt8)
