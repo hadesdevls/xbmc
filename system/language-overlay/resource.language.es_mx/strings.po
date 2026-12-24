@@ -75,6 +75,18 @@ msgctxt "#13483"
 msgid "8 bit"
 msgstr "8 bits"
 
+msgctxt "#13484"
+msgid "Choose playlist ..."
+msgstr "Elegir lista de reproducción..."
+
+msgctxt "#13485"
+msgid "and Save"
+msgstr "y guardar"
+
+msgctxt "#13486"
+msgid "and Play"
+msgstr "y reproducir"
+
 msgctxt "#13558"
 msgid "Maximum smooth fast-forward speed"
 msgstr "Velocidad máxima de avance rápido suave"
@@ -831,6 +843,34 @@ msgctxt "#40051"
 msgid "This playlist is still in use by another movie version and could not be reassigned."
 msgstr "Esta lista de reproducción sigue en uso por otra versión de película y no se pudo reasignar."
 
+msgctxt "#40052"
+msgid "Assign a playlist to this extra?"
+msgstr "¿Asignar una lista de reproducción a este extra?"
+
+msgctxt "#40053"
+msgid "Add an extra from this disc?"
+msgstr "¿Agregar un extra de este disco?"
+
+msgctxt "#40054"
+msgid "Choose a playlist from this disc?"
+msgstr "¿Elegir una lista de reproducción de este disco?"
+
+msgctxt "#40055"
+msgid "This playlist already belongs to this movie."
+msgstr "Esta lista de reproducción ya es de esta película."
+
+msgctxt "#40056"
+msgid "The selected playlist is already assigned to another extra. Reassign it?"
+msgstr "La lista de reproducción elegida ya está asignada a otro extra. ¿Reasignarla?"
+
+msgctxt "#40057"
+msgid "Manage extras"
+msgstr "Administrar extras"
+
+msgctxt "#40058"
+msgid "Add another extra from this disc?"
+msgstr "¿Agregar otro extra de este disco?"
+
 msgctxt "#40203"
 msgid "Select the scanner action for different versions of a video.[CR][Off] Add versions of a video to the library as separate entries.[CR][Ask] Prompt if different versions should be added separately or grouped with the original.[CR][Auto] Automatically create and group the additional versions with the original."
 msgstr "Selecciona la acción del escáner para las distintas versiones de un video.[CR][Apagado] Agrega las versiones de un video a la biblioteca como entradas separadas.[CR][Preguntar] Pregunta si las distintas versiones se deben agregar por separado o agrupadas con el original.[CR][Auto] Crea y agrupa automáticamente las versiones adicionales con el original."
@@ -874,6 +914,78 @@ msgstr "Simplificar versiones de películas"
 msgctxt "#40230"
 msgid "Turn on to show individual versions in the movies view, turn off to group them"
 msgstr "Actívalo para mostrar las versiones individuales en la vista de películas, desactívalo para agruparlas"
+
+msgctxt "#40500"
+msgid "Deleted scenes"
+msgstr "Escenas eliminadas"
+
+msgctxt "#40501"
+msgid "Music videos"
+msgstr "Videos musicales"
+
+msgctxt "#40502"
+msgid "Sing-alongs"
+msgstr "Para cantar"
+
+msgctxt "#40503"
+msgid "Trailers"
+msgstr "Avances"
+
+msgctxt "#40504"
+msgid "Commercials"
+msgstr "Comerciales"
+
+msgctxt "#40505"
+msgid "Promos"
+msgstr "Promociones"
+
+msgctxt "#40506"
+msgid "Behind the scenes"
+msgstr "Detrás de las cámaras"
+
+msgctxt "#40507"
+msgid "Cast"
+msgstr "Elenco"
+
+msgctxt "#40508"
+msgid "Play all"
+msgstr "Reproducir todo"
+
+msgctxt "#40700"
+msgid "Deleted scene: {0:s}"
+msgstr "Escena eliminada: {0:s}"
+
+msgctxt "#40701"
+msgid "Music video: {0:s}"
+msgstr "Video musical: {0:s}"
+
+msgctxt "#40702"
+msgid "Sing-along: {0:s}"
+msgstr "Para cantar: {0:s}"
+
+msgctxt "#40703"
+msgid "Trailer: {0:s}"
+msgstr "Avance: {0:s}"
+
+msgctxt "#40704"
+msgid "Commercial: {0:s}"
+msgstr "Comercial: {0:s}"
+
+msgctxt "#40705"
+msgid "Promo: {0:s}"
+msgstr "Promoción: {0:s}"
+
+msgctxt "#40706"
+msgid "Behind the scenes: {0:s}"
+msgstr "Detrás de las cámaras: {0:s}"
+
+msgctxt "#40707"
+msgid "Cast: {0:s}"
+msgstr "Elenco: {0:s}"
+
+msgctxt "#40708"
+msgid "{0:s} (play all)"
+msgstr "{0:s} (reproducir todo)"
 
 msgctxt "#40803"
 msgid "Monitor change may require restart."
@@ -1106,6 +1218,106 @@ msgstr "Los dos dan la misma imagen con este video."
 msgctxt "#65938"
 msgid "The video is as it was before."
 msgstr "El video está como antes."
+
+msgctxt "#66000"
+msgid "Show on Home"
+msgstr "Mostrar en la pantalla de inicio"
+
+msgctxt "#66001"
+msgid "Remove from Home"
+msgstr "Quitar de la pantalla de inicio"
+
+msgctxt "#66002"
+msgid "Use in Hades search"
+msgstr "Usar en la búsqueda de Hades"
+
+msgctxt "#66003"
+msgid "Stop using in Hades search"
+msgstr "Dejar de usar en la búsqueda de Hades"
+
+msgctxt "#66004"
+msgid "Use this folder"
+msgstr "Usar esta carpeta"
+
+msgctxt "#66005"
+msgid "Show a folder of an add-on on Home"
+msgstr "Mostrar una carpeta de un complemento en la pantalla de inicio"
+
+msgctxt "#66006"
+msgid "Use an add-on in Hades search"
+msgstr "Usar un complemento en la búsqueda de Hades"
+
+msgctxt "#66007"
+msgid "Row of titles"
+msgstr "Fila de títulos"
+
+msgctxt "#66008"
+msgid "Shortcut"
+msgstr "Acceso directo"
+
+msgctxt "#66009"
+msgid "The add-on is taking longer than usual"
+msgstr "El complemento tarda más de lo normal"
+
+msgctxt "#66010"
+msgid "The add-on did not answer"
+msgstr "El complemento no respondió"
+
+msgctxt "#66011"
+msgid "There is nothing here now"
+msgstr "Ahora no hay nada aquí"
+
+msgctxt "#66012"
+msgid "Removed"
+msgstr "Se quitó"
+
+msgctxt "#66013"
+msgid "Search in the add-on"
+msgstr "Buscar en el complemento"
+
+msgctxt "#66014"
+msgid "See all"
+msgstr "Ver todo"
+
+msgctxt "#66015"
+msgid "Try again"
+msgstr "Reintentar"
+
+msgctxt "#66016"
+msgid "The first search opens in the add-on. The next ones show their results here."
+msgstr "La primera búsqueda se abre en el complemento. Las siguientes muestran aquí sus resultados."
+
+msgctxt "#66017"
+msgid "This folder does not ask what to search. It only opens."
+msgstr "Esta carpeta no pregunta qué buscar. Solo se abre."
+
+msgctxt "#66018"
+msgid "This folder asks what to search. Add it to Hades search instead."
+msgstr "Esta carpeta pregunta qué buscar. Va en la búsqueda de Hades, no en la pantalla de inicio."
+
+msgctxt "#66019"
+msgid "Choose the entry that asks what to search"
+msgstr "Elegir la entrada que pregunta qué buscar"
+
+msgctxt "#66020"
+msgid "It could not be saved"
+msgstr "No se pudo guardar"
+
+msgctxt "#66021"
+msgid "Added to Home"
+msgstr "Agregado a la pantalla de inicio"
+
+msgctxt "#66022"
+msgid "Added to Hades search"
+msgstr "Agregado a la búsqueda de Hades"
+
+msgctxt "#66050"
+msgid "Play the clip of moving photos"
+msgstr "Reproducir el video de las fotos con movimiento"
+
+msgctxt "#66051"
+msgid "Many phones save a clip of a few seconds with a photo (Live Photo, Motion Photo). When you look at your photos one by one, the clip plays once, with its sound. A slideshow shows the photo only. When disabled, the clip never plays, and the video of a Live Photo is listed beside its photo."
+msgstr "Muchos celulares guardan con la foto un video de unos segundos (Live Photo, Motion Photo). Al ver las fotos de una en una, el video se reproduce una vez, con su sonido. En una presentación solo se ve la foto. Si se desactiva, el video no se reproduce nunca, y el de una Live Photo aparece en la lista junto a su foto."
 
 msgctxt "#66100"
 msgid "This device"
