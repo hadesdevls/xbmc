@@ -4207,6 +4207,12 @@ void DVBRIDGE::PictureProfileChanged()
     window->DVProfileChanged();
 }
 
+std::optional<uint32_t> DVBRIDGE::PictureByHandRefused()
+{
+  const auto* window = dynamic_cast<CWinSystemGbmGLESContext*>(CServiceBroker::GetWinSystem());
+  return window ? window->PictureByHandRefused() : std::nullopt;
+}
+
 KODI::SETTINGS::PROFILES::COMPARE::Route DVBRIDGE::PictureProfileRoute()
 {
   const auto* window = dynamic_cast<CWinSystemGbmGLESContext*>(CServiceBroker::GetWinSystem());
@@ -8012,6 +8018,9 @@ const dvbridge_lut_chain* CWinSystemGbmGLESContext::LutFor(DISPLAY_LUT::Output o
     hand.why[static_cast<size_t>(part)] = HandWhy(part, hand, video);
   if (!take.lut)
     dvbridge_fine_centre(&fine);
+  // (what is shown in 3D, for the glasses: of the film, so an SDR one that goes out inside HDR has it too)
+  const int raised = take.lut || output == Output::SDR_IN_HDR ? BY_HAND::BrighterIn3D(video) : 0;
+  BY_HAND::RaiseFor3D(fine, raised);
   if ((!take.lut && output != Output::SDR_IN_HDR) || m_handColourOut)
     colour = {};
   if (!dvbridge_fine_neutral(&fine) || !dvbridge_colour_neutral(&colour) || m_handSteps.Fine() || m_handSteps.Colour())
@@ -8024,8 +8033,9 @@ const dvbridge_lut_chain* CWinSystemGbmGLESContext::LutFor(DISPLAY_LUT::Output o
       m_handSteps.Make(fine, colour, signal);
       const std::string fineText = BY_HAND::FineText(fine);
       const std::string colourText = BY_HAND::ColourText(colour);
-      CLog::Log(LOGINFO, "Picture by hand: on the picture as it goes out: the fine adjustment of {}: {}; its colour: {}",
+      CLog::Log(LOGINFO, "Picture by hand: on the picture as it goes out: the fine adjustment of {}: {}{}; its colour: {}",
                 take.kind == Kind::SDR ? "SDR" : "HDR", fineText.empty() ? "none" : fineText,
+                raised ? StringUtils::Format(" (its midtones raised for 3D, {} %)", raised) : std::string(),
                 colourText.empty() ? "as it is" : colourText);
     }
     chain.part[DVBRIDGE_LUT_PART_FINE] = m_handSteps.Fine();
@@ -8111,6 +8121,23 @@ std::string CWinSystemGbmGLESContext::HandWhy(BY_HAND::Part part, const HandDeci
     default:
       return {};
   }
+}
+
+std::optional<uint32_t> CWinSystemGbmGLESContext::PictureByHandRefused() const
+{
+  using namespace BY_HAND;
+  std::unique_lock lock(m_lutLock);
+  if (!m_handNow.made)
+    return {};
+  // (as if there were something to apply: it goes where the film's own colour does)
+  Facts facts = m_handNow.facts;
+  facts.parts[static_cast<size_t>(Part::COLOUR)] = {true, false, false};
+  facts.colourOut = false;
+  facts.steps = true;
+  facts.failed = m_handNow.failed;
+  const State state = StateOf(Part::COLOUR, facts);
+  return state == State::APPLIED || state == State::NO_VIDEO ? std::nullopt
+                                                             : std::optional<uint32_t>(StateWord(state));
 }
 
 std::array<CWinSystemGbmGLESContext::HandTold, BY_HAND::PARTS> CWinSystemGbmGLESContext::HandNow() const

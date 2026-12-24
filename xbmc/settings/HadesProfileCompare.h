@@ -57,6 +57,9 @@ inline bool Reaches(Route route, std::string_view setting)
     return route != Route::HDR_TUNNEL;
   if (setting == "videoplayer.hqscalers")
     return route == Route::UNKNOWN || route == Route::AS_IT_IS;
+  // (the light of 3D, where the film's own colour goes)
+  if (setting == "videoplayer.hades3dbrighter")
+    return route != Route::HDR_TUNNEL && route != Route::DV_STANDARD;
   if (!setting.starts_with("videoscreen."))
     return false;
   setting.remove_prefix(12);

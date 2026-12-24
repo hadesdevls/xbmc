@@ -160,6 +160,23 @@ inline std::string FineText(dvbridge_fine fine)
   return text;
 }
 
+//! The gamma that all of "Brighter in 3D" takes away from that of the display: the light of a grey in the middle of the
+//! signal grows by some 40 %
+constexpr float RAISE_3D = 0.5f;
+
+/*!
+ * \brief The midtones of a picture shown in 3D raised for the glasses, by a share of RAISE_3D (percent), over the fine
+ *        adjustment of the display: the black and the peak stay where they are, and each eye has the same. Both together
+ *        keep the limits of the fine adjustment
+ */
+inline void RaiseFor3D(dvbridge_fine& fine, int percent)
+{
+  if (percent <= 0)
+    return;
+  fine.gamma -= RAISE_3D * static_cast<float>(std::min(percent, 100)) / 100.0f;
+  dvbridge_fine_hold(&fine);
+}
+
 //! What a colour changes, for kodi.log
 inline std::string ColourText(const dvbridge_colour& colour)
 {

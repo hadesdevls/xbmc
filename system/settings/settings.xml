@@ -624,6 +624,18 @@
           </constraints>
           <control type="slider" format="integer" />
         </setting>
+        <!-- Hades: the midtones of what is shown in 3D raised, for the glasses (BY_HAND::RaiseFor3D(), PictureByHand.h):
+             0 leaves them as they are -->
+        <setting id="videoplayer.hades3dbrighter" type="integer" label="66990" help="66991">
+          <level>2</level>
+          <default>0</default>
+          <constraints>
+            <minimum>0</minimum>
+            <step>5</step>
+            <maximum>100</maximum>
+          </constraints>
+          <control type="slider" format="percentage" />
+        </setting>
         <setting id="videoplayer.hades3dmvc" type="integer" label="59960" help="59961">
           <level>3</level>
           <default>1</default> <!-- automatic -->

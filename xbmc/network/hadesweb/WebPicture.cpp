@@ -334,6 +334,7 @@ CVariant Told(const Profile& p)
     v["h"] = p.video.height;
     v["r"] = p.video.milliFps;
     v["s"] = static_cast<int>(p.video.scan);
+    v["e"] = static_cast<int>(p.video.views);
     out["v"] = std::move(v);
   }
   CVariant sets(CVariant::VariantTypeArray);
@@ -473,14 +474,17 @@ std::optional<Profile> Read(const std::string& text, const Profile& before)
   }
   else if (display != "same")
     p.display = {};
-  p.video = {};
+  // (whether it is shown in 3D: as it was where the page says nothing of it)
+  p.video = {.views = p.video.views};
   if (in.isMember("v"))
   {
     const auto w = number(in["v"]["w"], MAX_PIXELS), h = number(in["v"]["h"], MAX_PIXELS), r = number(in["v"]["r"], 120000),
                s = number(in["v"]["s"], 2);
-    if (!w || !h || !r || !s || std::ranges::find(PLAYBACK_RATES, *r) == PLAYBACK_RATES.end())
+    const auto e = in["v"].isMember("e") ? number(in["v"]["e"], 2) : std::optional<int>(static_cast<int>(p.video.views));
+    if (!w || !h || !r || !s || !e || std::ranges::find(PLAYBACK_RATES, *r) == PLAYBACK_RATES.end())
       return std::nullopt;
-    p.video = {static_cast<unsigned int>(*w), static_cast<unsigned int>(*h), *r, static_cast<Scan>(*s)};
+    p.video = {static_cast<unsigned int>(*w), static_cast<unsigned int>(*h), *r, static_cast<Scan>(*s),
+               static_cast<Views>(*e)};
   }
   p.sets.clear();
   if (!in["s"].isObject() || in["s"].size() > MAX_SETTINGS)

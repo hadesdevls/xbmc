@@ -47,7 +47,7 @@ constexpr std::string_view PICTURE_VERSION = "v2";
 constexpr std::string_view STEREO_VERSION = "v3";
 //! At most this many profiles, settings in a profile, bytes of a name and bytes of the text
 constexpr size_t MAX_PROFILES = 16;
-constexpr size_t MAX_SETTINGS = 49; // (every one of Settings(), once)
+constexpr size_t MAX_SETTINGS = 50; // (every one of Settings(), once)
 constexpr size_t MAX_NAME = 40;
 constexpr size_t MAX_TEXT = 49152; // (3.0: 16384 before it; sixteen profiles with every setting are some 40000)
 //! Decide(): no profile for the video, chosen for it by hand ("None" in the video settings of the
@@ -71,8 +71,8 @@ constexpr int NO_PROFILE = -2;
  * own good scalers take it. What carries the picture is not of a profile (the transport of HDR, its depth, the menus
  * and SDR videos in Dolby Vision): it changes how a video goes out, not how it looks. (3.0) And the picture by hand
  * (windowing/gbm/PictureByHand.h): the shape of the curve, the times of the scenes, the peak of the film, a curve that the
- * user drew (by its number) and the colour. The list only grows, at its
- * end: every profile that was kept is still read.
+ * user drew (by its number) and the colour. And the light that a video has more of while it is shown in 3D, for the
+ * glasses. The list only grows, at its end: every profile that was kept is still read.
  */
 inline const std::vector<std::string>& Settings()
 {
@@ -114,6 +114,7 @@ inline const std::vector<std::string>& Settings()
       "videoscreen.hadeshuemagenta",
       "videoscreen.hadesraisedblack",
       "videoscreen.hadesburntsubs",
+      "videoplayer.hades3dbrighter",
   };
   return settings;
 }

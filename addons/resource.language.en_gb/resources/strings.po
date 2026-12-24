@@ -34865,6 +34865,16 @@ msgctxt "#66989"
 msgid "Shown in"
 msgstr ""
 
+#. Hades: setting, and a row of the video settings of the player: the midtones of what is shown in 3D raised, for the glasses
+msgctxt "#66990"
+msgid "Brighter in 3D"
+msgstr ""
+
+#. Hades: help of "Brighter in 3D"
+msgctxt "#66991"
+msgid "3D glasses take away more than half of the light. This raises the midtones of what is shown in 3D, for both eyes alike. Black and the brightest white stay where they are, and nothing changes in 2D. It has no effect on Dolby Vision or HDR that your display adapts by itself."
+msgstr ""
+
 #. Hades, the page for a phone: the heading of the question about the safe picture
 #: xbmc/network/hadesweb/WebScreen.cpp
 msgctxt "#67000"

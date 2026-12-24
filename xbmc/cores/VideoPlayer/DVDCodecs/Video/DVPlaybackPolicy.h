@@ -8,6 +8,7 @@
 #include <cstdio>
 #include <initializer_list>
 #include <memory>
+#include <optional>
 #include <string>
 #include <vector>
 
@@ -544,6 +545,10 @@ bool RequestSdrAction(unsigned int video, SdrAction action);
 //! content mapping v4.0) is read again with its next frame, and so are the mappings that Hades made with the
 //! video (any thread)
 void PictureProfileChanged();
+
+//! Hades: why the light and the colour of the film cannot be changed in the picture that plays (a string of
+//! strings.po: the display makes it, it is drawn without shaders...); nothing where they can
+std::optional<uint32_t> PictureByHandRefused();
 //! Hades: how the picture of the video of now goes out, for which settings of a picture profile reach it (the
 //! application thread)
 KODI::SETTINGS::PROFILES::COMPARE::Route PictureProfileRoute();

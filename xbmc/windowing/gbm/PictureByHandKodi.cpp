@@ -78,6 +78,13 @@ dvbridge_fine Fine(DISPLAY_LUT::Kind kind, bool* bad)
   return fine.value_or(centre);
 }
 
+int BrighterIn3D(unsigned int video)
+{
+  if (!KODI::SETTINGS::PROFILES::ShownIn3D(video))
+    return 0;
+  return std::clamp(OfFilm(Settings(), CSettings::SETTING_VIDEOPLAYER_HADES3DBRIGHTER, video, nullptr), 0, 100);
+}
+
 std::string Greys(DISPLAY_LUT::Kind kind)
 {
   return Text(Settings(), kind == DISPLAY_LUT::Kind::SDR ? CSettings::SETTING_VIDEOSCREEN_HADESGREYSDR

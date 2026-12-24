@@ -79,6 +79,7 @@
 #define SETTING_VIDEO_STEREOSCOPICINVERT  "video.stereoscopicinvert"
 #define SETTING_VIDEO_HADES_SWAP_EYES     "video.hadesswapeyes"
 #define SETTING_VIDEO_HADES_3D_DEPTH      "video.hades3ddepth"
+#define SETTING_VIDEO_HADES_3D_BRIGHTER   "video.hades3dbrighter"
 
 #define SETTING_VIDEO_MAKE_DEFAULT        "video.save"
 #define SETTING_VIDEO_CALIBRATION         "video.calibration"
@@ -272,15 +273,20 @@ void CGUIDialogVideoSettings::OnSettingChanged(const std::shared_ptr<const CSett
     CServiceBroker::GetGUI()->GetStereoscopicsManager().SwapEyes();
   // Hades: the depth of the whole 3D picture: the setting of Player > Videos, seen as it moves
   else if (settingId == SETTING_VIDEO_HADES_3D_DEPTH)
-    m_pictureDepthChanged |= CServiceBroker::GetSettingsComponent()->GetSettings()->SetInt(
+    m_stereoSettingChanged |= CServiceBroker::GetSettingsComponent()->GetSettings()->SetInt(
         CSettings::SETTING_VIDEOPLAYER_HADES3DDEPTH,
+        std::static_pointer_cast<const CSettingInt>(setting)->GetValue());
+  // Hades: ... and the light of what is shown in 3D
+  else if (settingId == SETTING_VIDEO_HADES_3D_BRIGHTER)
+    m_stereoSettingChanged |= CServiceBroker::GetSettingsComponent()->GetSettings()->SetInt(
+        CSettings::SETTING_VIDEOPLAYER_HADES3DBRIGHTER,
         std::static_pointer_cast<const CSettingInt>(setting)->GetValue());
 }
 
 void CGUIDialogVideoSettings::OnDeinitWindow(int nextWindowID)
 {
   CGUIDialogSettingsManualBase::OnDeinitWindow(nextWindowID);
-  if (std::exchange(m_pictureDepthChanged, false))
+  if (std::exchange(m_stereoSettingChanged, false))
     CServiceBroker::GetSettingsComponent()->GetSettings()->Save();
 }
 
@@ -605,6 +611,23 @@ void CGUIDialogVideoSettings::InitializeSettings()
             KODI::GUILIB::STEREO_OUTPUT::TwoEyes(
                 CServiceBroker::GetWinSystem()->GetGfxContext().GetStereoMode()),
             66965);
+#ifdef HAVE_DVBRIDGE
+  {
+    // Hades: more light in 3D: not where the display makes the picture, and what the picture profile of the video
+    // gives it is changed in the profile (it is shown, and says so)
+    const auto given = KODI::SETTINGS::PROFILES::Override(CSettings::SETTING_VIDEOPLAYER_HADES3DBRIGHTER,
+                                                          DVBRIDGE::VideoNumber());
+    const auto refused = DVBRIDGE::PictureByHandRefused();
+    AddSlider(groupStereoscopic, SETTING_VIDEO_HADES_3D_BRIGHTER, 66990, SettingLevel::Basic,
+              given.value_or(CServiceBroker::GetSettingsComponent()->GetSettings()->GetInt(
+                  CSettings::SETTING_VIDEOPLAYER_HADES3DBRIGHTER)),
+              "{} %", 0, 5, 100, 66990, usePopup, false,
+              !given && !refused &&
+                  KODI::GUILIB::STEREO_OUTPUT::TwoEyes(
+                      CServiceBroker::GetWinSystem()->GetGfxContext().GetStereoMode()),
+              given ? 66819 : refused ? static_cast<int>(*refused) : 66991);
+  }
+#endif
 
   // general settings
   AddButton(groupSaveAsDefault, SETTING_VIDEO_MAKE_DEFAULT, 12376, SettingLevel::Basic);

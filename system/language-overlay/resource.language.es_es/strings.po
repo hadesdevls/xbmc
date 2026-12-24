@@ -2959,6 +2959,16 @@ msgctxt "#66989"
 msgid "Shown in"
 msgstr "Se ve en"
 
+#. Hades: setting, and a row of the video settings of the player: the midtones of what is shown in 3D raised, for the glasses
+msgctxt "#66990"
+msgid "Brighter in 3D"
+msgstr "Más luz en 3D"
+
+#. Hades: help of "Brighter in 3D"
+msgctxt "#66991"
+msgid "3D glasses take away more than half of the light. This raises the midtones of what is shown in 3D, for both eyes alike. Black and the brightest white stay where they are, and nothing changes in 2D. It has no effect on Dolby Vision or HDR that your display adapts by itself."
+msgstr "Las gafas 3D quitan más de la mitad de la luz. Esto sube los medios tonos de lo que se ve en 3D, igual en los dos ojos. El negro y el blanco más brillante no se mueven, y en 2D no cambia nada. No actúa en el Dolby Vision ni en el HDR que tu pantalla adapta por su cuenta."
+
 msgctxt "#67000"
 msgid "Safe picture"
 msgstr "Imagen segura"

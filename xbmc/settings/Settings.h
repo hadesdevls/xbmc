@@ -165,6 +165,7 @@ public:
   //! Hades: the depth of the whole 3D picture, in thousandths of its width, more is nearer; the
   //! limits are KODI::STEREODEPTH::PICTURE_DEPTH_LIMIT (StereoPictureDepth.h)
   static constexpr auto SETTING_VIDEOPLAYER_HADES3DDEPTH = "videoplayer.hades3ddepth";
+  static constexpr auto SETTING_VIDEOPLAYER_HADES3DBRIGHTER = "videoplayer.hades3dbrighter";
   //! Hades: ask which edition to play when a Matroska file has several (MatroskaEditionChoice)
   static constexpr auto SETTING_VIDEOPLAYER_HADESMKVEDITIONS = "videoplayer.hadesmkveditions";
   //! Hades: the settings of films and episodes from add-ons kept by what they are (FilmMemory.h)

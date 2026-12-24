@@ -635,6 +635,8 @@ public:
     std::string detail; //!< NOT_USABLE: why, in English
   };
   std::array<HandTold, BY_HAND::PARTS> HandNow() const;
+  //! Hades: DVBRIDGE::PictureByHandRefused()
+  std::optional<uint32_t> PictureByHandRefused() const;
   //! Hades: HDR10 mapped by its own scene, measured (videoscreen.hadeshdr10scenes,
   //! dvbridge_scene_map.h), as the setting was when the video started (any thread)
   bool SceneMappingWanted() const { return m_sceneWanted.load(std::memory_order_relaxed); }

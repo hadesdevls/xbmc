@@ -44,6 +44,10 @@ std::shared_ptr<CSettings> Settings();
 
 //! The fine adjustment of the display for a kind of picture; bad: its text cannot be read (it counts as its centre)
 dvbridge_fine Fine(DISPLAY_LUT::Kind kind, bool* bad = nullptr);
+
+//! How much the midtones of a video are raised while it is shown in 3D (videoplayer.hades3dbrighter, or its profile's), in
+//! percent: 0 for one that is not
+int BrighterIn3D(unsigned int video);
 //! The file of the greys of the display for a kind of picture; empty: none
 std::string Greys(DISPLAY_LUT::Kind kind);
 //! The colours that the user measured of the display; none where nothing is typed, or it cannot be read (bad)

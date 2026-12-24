@@ -324,13 +324,17 @@ static void ViewsChanged(std::optional<bool> twoViews, std::optional<bool> stere
     return;
   const bool on = settings->GetSetting(SETTING_ON) && settings->GetBool(SETTING_ON);
   const bool decided = on && ViewsMatter(Saved(*settings, nullptr));
-  if (!decided)
-    return;
-  CLog::Log(LOGINFO, "Picture profiles: the video is {} shown in 3D: it is decided again",
-            facts.video.views == Views::IN_3D ? "now" : "no longer");
-  DecideProfile(video, facts, generation);
+  if (decided)
+  {
+    CLog::Log(LOGINFO, "Picture profiles: the video is {} shown in 3D: it is decided again",
+              facts.video.views == Views::IN_3D ? "now" : "no longer");
+    DecideProfile(video, facts, generation);
+  }
 #ifdef HAVE_DVBRIDGE
-  DVBRIDGE::PictureProfileChanged();
+  // (nothing is read again where nothing depends on it)
+  if (decided || Override(CSettings::SETTING_VIDEOPLAYER_HADES3DBRIGHTER, video)
+                         .value_or(CurrentOf(*settings, CSettings::SETTING_VIDEOPLAYER_HADES3DBRIGHTER).value_or(0)) > 0)
+    DVBRIDGE::PictureProfileChanged();
 #endif
 }
 
@@ -342,6 +346,15 @@ void SetTwoViews(bool twoViews)
 void SetShownIn3D(bool shown)
 {
   ViewsChanged(std::nullopt, shown);
+}
+
+bool ShownIn3D(unsigned int video)
+{
+  std::unique_lock lock(g_lock);
+  for (const Kept& k : g_kept)
+    if (k.decision && k.video == video)
+      return k.facts.video.views == Views::IN_3D;
+  return false;
 }
 
 void FileOpened(const std::string& path,

@@ -194,6 +194,8 @@ namespace
 //! Hades (3.0): the settings of the picture by hand (PictureByHandKodi.h), which act on the picture that is on the screen
 bool IsPictureByHand(std::string_view id)
 {
+  if (id == CSettings::SETTING_VIDEOPLAYER_HADES3DBRIGHTER)
+    return true;
   constexpr std::string_view section = "videoscreen.hades";
   if (!id.starts_with(section))
     return false;

@@ -98,7 +98,7 @@ public:
   bool StartsIn3D() const;
 
   //! Hades: whether 3D is shown, told to what is made for the video that plays and depends on it (the picture
-  //! profiles for 3D): after the mode was set, and after OnStreamChange(), whatever it did
+  //! profiles for 3D, the light of 3D): after the mode was set, and after OnStreamChange(), whatever it did
   void TellShownIn3D() const;
 
 private:
