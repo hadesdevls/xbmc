@@ -36,6 +36,9 @@ public:
   //! The name of the folders that this one uses until Commit()
   const std::string& GetName() const { return m_name; }
 
+  //! The one of them with the new files, before Replace()
+  static std::string GetStagedName(const std::string& name);
+
   //! Whether the add-on has files that this one is going to replace
   bool HasPrevious() const;
 

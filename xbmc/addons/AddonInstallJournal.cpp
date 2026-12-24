@@ -21,11 +21,16 @@
 #include "utils/log.h"
 
 #include <charconv>
+#include <filesystem>
 #include <set>
 
 #if defined(TARGET_LINUX) && !defined(TARGET_ANDROID)
 #include <fcntl.h>
+#include <sys/ioctl.h>
 #include <unistd.h>
+#if __has_include(<linux/ext4.h>)
+#include <linux/ext4.h>
+#endif
 #endif
 
 using namespace XFILE;
@@ -64,14 +69,69 @@ bool IsName(std::string_view name)
          name.find_first_of("/\\ ") == std::string_view::npos;
 }
 
+#if defined(TARGET_LINUX) && !defined(TARGET_ANDROID)
+// ext4 with a journal. To sync one of its folders commits all that was changed before: names, sizes
+// and places, of any file.
+bool HasJournal(int folder)
+{
+#ifdef EXT4_IOC_CHECKPOINT_FLAG_DRY_RUN
+  __u32 flags = EXT4_IOC_CHECKPOINT_FLAG_DRY_RUN; // nothing is done, only whether it could be
+  return ioctl(folder, EXT4_IOC_CHECKPOINT, &flags) == 0;
+#else
+  return false;
+#endif
+}
+
+// What is in the files below a folder
+bool SyncData(const std::string& folder, unsigned int how)
+{
+  std::error_code error;
+  std::filesystem::recursive_directory_iterator it(folder, error);
+  for (; !error && it != std::filesystem::end(it); it.increment(error))
+  {
+    if (!std::filesystem::is_regular_file(it->symlink_status(error)))
+      continue;
+    const int fd = open(it->path().c_str(), O_RDONLY | O_NOFOLLOW | O_CLOEXEC);
+    const bool synced = fd >= 0 && sync_file_range(fd, 0, 0, how) == 0;
+    if (fd >= 0)
+      close(fd);
+    if (!synced)
+      return false;
+  }
+  return !error;
+}
+
+// To sync the whole disk waits for all that is being copied to it, which can be gigabytes, and to
+// sync each file takes seconds for an add-on of thousands.
+bool SyncOnlyThese(int temp, const std::vector<CAddonInstallJournal::Entry>& entries)
+{
+  if (!HasJournal(temp))
+    return false;
+  // All are started before any is waited for
+  for (const unsigned int how :
+       {SYNC_FILE_RANGE_WRITE,
+        SYNC_FILE_RANGE_WAIT_BEFORE | SYNC_FILE_RANGE_WRITE | SYNC_FILE_RANGE_WAIT_AFTER})
+  {
+    for (const auto& entry : entries)
+    {
+      if (!SyncData(CSpecialProtocol::TranslatePath(FOLDER) +
+                        CFilesystemInstaller::GetStagedName(entry.name),
+                    how))
+        return false;
+    }
+  }
+  return fsync(temp) == 0;
+}
+#endif
+
 // The name of a file may reach the disk long before what is in it. The old files of an add-on are
 // deleted once it is installed, so the new ones have to be there by then.
-void SyncFiles()
+void SyncFiles(const std::vector<CAddonInstallJournal::Entry>& entries)
 {
 #if defined(TARGET_LINUX) && !defined(TARGET_ANDROID)
   const int fd =
       open(CSpecialProtocol::TranslatePath(FOLDER).c_str(), O_RDONLY | O_DIRECTORY | O_CLOEXEC);
-  if (fd < 0 || syncfs(fd) != 0)
+  if (fd < 0 || (!SyncOnlyThese(fd, entries) && syncfs(fd) != 0))
     CLog::Log(LOGWARNING, "Can't make sure that the files of an add-on are on the disk");
   if (fd >= 0)
     close(fd);
@@ -142,7 +202,7 @@ bool CAddonInstallJournal::Write(
     const std::vector<Entry>& entries,
     const std::vector<std::pair<std::string, AddonDisabledReason>>& disabled)
 {
-  SyncFiles();
+  SyncFiles(entries);
 
   std::string text = StringUtils::Format("{}{}\n", DATABASE, GetDatabaseFolder());
   for (const auto& [id, reason] : disabled)

@@ -71,7 +71,7 @@ bool CFilesystemInstaller::Prepare(const std::string& archive, const std::string
     return false;
   m_destination = URIUtils::AddFileToFolder(m_addonFolder, addonId);
   m_name = StringUtils::CreateUUID();
-  const auto path = URIUtils::AddFileToFolder(m_tempFolder, m_name + STAGED);
+  const auto path = URIUtils::AddFileToFolder(m_tempFolder, GetStagedName(m_name));
   if (CDirectory::Exists(path) || !CDirectory::Create(path))
     return false;
   m_staged = path;
@@ -140,6 +140,11 @@ void CFilesystemInstaller::Commit()
   m_previous.clear();
 }
 
+std::string CFilesystemInstaller::GetStagedName(const std::string& name)
+{
+  return name + STAGED;
+}
+
 bool CFilesystemInstaller::HasPrevious() const
 {
   return CDirectory::Exists(m_destination);
@@ -151,7 +156,7 @@ bool CFilesystemInstaller::Undo(const std::string& addonId,
 {
   const CFilesystemInstaller folders;
   const auto destination = URIUtils::AddFileToFolder(folders.m_addonFolder, addonId);
-  const auto staged = URIUtils::AddFileToFolder(folders.m_tempFolder, name + STAGED);
+  const auto staged = URIUtils::AddFileToFolder(folders.m_tempFolder, GetStagedName(name));
   const auto previous = URIUtils::AddFileToFolder(folders.m_tempFolder, name + PREVIOUS);
 
   // The previous one has not been moved, or is back
