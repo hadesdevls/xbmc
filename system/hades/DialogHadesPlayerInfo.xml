@@ -160,12 +160,28 @@
 				<aligny>center</aligny>
 				<font>font10</font>
 				<textcolor>FF8C93A1</textcolor>
-				<label>+ $INFO[Window(Home).Property(hades.sum.more)] $ADDON[skin.estuary 52737]</label>
+				<scroll>true</scroll>
+				<label>+ $INFO[Window(Home).Property(hades.sum.more)] $ADDON[skin.estuary 52737]$INFO[Window(Home).Property(hades.pic.reason),  ·  $ADDON[skin.estuary 52576]  ,]$INFO[Window(Home).Property(hades.pic.profile),  ·  ,]</label>
 				<visible>String.IsEmpty(Window(Home).Property(hades.sum.todo)) + String.IsEmpty(Window(Home).Property(hades.pic.changed)) + !String.IsEmpty(Window(Home).Property(hades.sum.more)) + !String.IsEqual(Window(Home).Property(hades.sum.more),0)</visible>
 				<align>left</align>
 				<disabledcolor>40FFFFFF</disabledcolor>
 				<selectedcolor>FFFFB70F</selectedcolor>
-				<scroll estuary="false">true</scroll>
+				<scrollspeed>40</scrollspeed>
+			</control>
+			<control type="label">
+				<left>100</left>
+				<top>104</top>
+				<width>1616</width>
+				<height>30</height>
+				<aligny>center</aligny>
+				<font>font10</font>
+				<textcolor>FFA9B6CC</textcolor>
+				<scroll>true</scroll>
+				<label>$ADDON[skin.estuary 52576]  $INFO[Window(Home).Property(hades.pic.reason)]$INFO[Window(Home).Property(hades.pic.profile),  ·  ,]</label>
+				<visible>String.IsEmpty(Window(Home).Property(hades.sum.todo)) + String.IsEmpty(Window(Home).Property(hades.pic.changed)) + [String.IsEmpty(Window(Home).Property(hades.sum.more)) | String.IsEqual(Window(Home).Property(hades.sum.more),0)] + !String.IsEmpty(Window(Home).Property(hades.pic.reason))</visible>
+				<align>left</align>
+				<disabledcolor>40FFFFFF</disabledcolor>
+				<selectedcolor>FFFFB70F</selectedcolor>
 				<scrollspeed>40</scrollspeed>
 			</control>
 			<control type="label">
@@ -177,7 +193,7 @@
 				<font>font10</font>
 				<textcolor>FFFFDEB3</textcolor>
 				<scroll>true</scroll>
-				<label>$ADDON[skin.estuary 54448] $INFO[Window(Home).Property(hades.pic.changed)]$INFO[Window(Home).Property(hades.pic.profile), ($ADDON[skin.estuary 52576]: ,)]</label>
+				<label>$ADDON[skin.estuary 54448] $INFO[Window(Home).Property(hades.pic.changed)]$INFO[Window(Home).Property(hades.pic.profile), ($ADDON[skin.estuary 52576]: ,)]$INFO[Window(Home).Property(hades.pic.reason),  ·  ,]</label>
 				<visible>String.IsEmpty(Window(Home).Property(hades.sum.todo)) + !String.IsEmpty(Window(Home).Property(hades.pic.changed))</visible>
 				<align>left</align>
 				<disabledcolor>40FFFFFF</disabledcolor>

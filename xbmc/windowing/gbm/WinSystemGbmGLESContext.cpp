@@ -16949,7 +16949,8 @@ void CWinSystemGbmGLESContext::PublishPlayerInfo(bool summary)
       {"hades.pic.changed", ""},
       {"hades.pic.count", ""},
       {"hades.pic.ids", ""},
-      {"hades.pic.profile", ""}};
+      {"hades.pic.profile", ""},
+      {"hades.pic.reason", ""}};
   const auto player = CServiceBroker::GetAppComponents().GetComponent<CApplicationPlayer>();
   const bool videoPlaying = shown && player && player->IsPlayingVideo();
   const auto sound = shown && player && (videoPlaying || player->IsPlayingAudio())
@@ -17682,6 +17683,17 @@ void CWinSystemGbmGLESContext::PublishPlayerInfo(bool summary)
       info["hades.pic.ids"] = ids;
       const auto decision = KODI::SETTINGS::PROFILES::DecisionOf(video);
       info["hades.pic.profile"] = decision && decision->profile >= 0 ? decision->name : "";
+      if (decision)
+      {
+        const auto word = [](uint32_t id, const std::string& english)
+        {
+          if (id != 413)
+            return EstuaryWord(id, english);
+          const auto& label = CServiceBroker::GetResourcesComponent().GetLocalizeStrings().Get(id);
+          return label.empty() ? english : label;
+        };
+        info["hades.pic.reason"] = KODI::SETTINGS::PROFILES::ProfileReason(*decision, word);
+      }
     }
   }
   // Hades: the keys of the playback summary (utils/PlaybackSummary.h) are the video's while one

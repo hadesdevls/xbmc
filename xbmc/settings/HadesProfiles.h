@@ -758,6 +758,9 @@ struct Decision
   bool forced = false; //!< chosen for the video by hand, not by its conditions
   bool checkedVideo = false; //!< a first-picture condition was evaluated
   VideoSpec matched; //!< the first-picture conditions of the winning automatic rule
+  Format format = Format::ANY_HDR;
+  PeakRange peak;
+  bool display = false; //!< the rule required a particular display
   std::vector<Applied> applied; //!< the settings it sets
   std::vector<std::string> notApplied; //!< those of its settings that it does not set, and why
 };
@@ -809,6 +812,9 @@ inline Decision Decide(const Facts& facts,
         {
           d.profile = static_cast<int>(i);
           d.matched = p.video;
+          d.format = p.format;
+          d.peak = p.peak;
+          d.display = !p.display.any;
         }
       }
     }
@@ -829,6 +835,63 @@ inline Decision Decide(const Facts& facts,
       d.applied.push_back({s.setting, s.value, *now});
   }
   return d;
+}
+
+//! The short explanation in player information. Describe the winning conditions, never a
+//! condition the profile did not require or the name of the display it was made for.
+//! A manual choice bypasses the rules, including a request to use no profile.
+template<typename Word>
+inline std::string ProfileReason(const Decision& d, const Word& word)
+{
+  if (!d.on || (!d.count && !d.forced))
+    return {};
+
+  const std::string mode = d.forced ? word(413, "Manual") : word(52116, "Automatic");
+  if (d.profile < 0)
+    return mode + " · " + word(54740, "None");
+
+  std::string text = std::to_string(d.profile + 1) + "/" + std::to_string(d.count) + " · " + mode;
+  if (d.forced)
+    return text;
+
+  switch (d.format)
+  {
+    case Format::ANY_HDR: text += " · HDR"; break;
+    case Format::DV: text += " · DV"; break;
+    case Format::DV5: text += " · DV P5"; break;
+    case Format::DV7: text += " · DV P7"; break;
+    case Format::DV8: text += " · DV P8"; break;
+    case Format::HDR10: text += " · HDR10"; break;
+    case Format::HDR10PLUS: text += " · HDR10+"; break;
+    case Format::HLG: text += " · HLG"; break;
+  }
+  const VideoSpec& v = d.matched;
+  if (v.width || v.height)
+    text += " · " + (v.width ? std::to_string(v.width) : "*") + "×" +
+            (v.height ? std::to_string(v.height) : "*");
+  if (v.scan != Scan::UNSPECIFIED)
+  {
+    if (!v.height)
+      text += " · ";
+    text += v.scan == Scan::PROGRESSIVE ? "p" : "i";
+  }
+  if (v.milliFps)
+    text += " · " + RateText(v.milliFps) + " fps";
+  if (!d.peak.any)
+  {
+    std::string bounds;
+    if (d.peak.above)
+      bounds = ">" + std::to_string(d.peak.above);
+    if (d.peak.upTo)
+      bounds += std::string(bounds.empty() ? "≤" : ", ≤") + std::to_string(d.peak.upTo);
+    std::string peak = word(52579, "Mastering peak: {0}");
+    const auto slot = peak.find("{0}");
+    if (slot != std::string::npos)
+      text += " · " + peak.replace(slot, 3, bounds + " cd/m²");
+  }
+  if (d.display)
+    text += " · " + word(51667, "Display");
+  return text;
 }
 
 //! The value that the profile of a video gives a setting, or nothing
