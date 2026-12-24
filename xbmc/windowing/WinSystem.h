@@ -395,6 +395,11 @@ public:
   virtual void SwitchDisplay() {}
   //! Hades: the entry of the power menu for it, which names that display; empty where there is none
   virtual std::string SwitchDisplayLabel() { return {}; }
+  /*!
+   * \brief Hades: the signal is sent to the display again, with what plays: the output off for a
+   *        moment and on again (ACTION_RESEND_SIGNAL; on the thread that draws)
+   */
+  virtual void ResendSignal() {}
 
   // OS System screensaver
   /*!

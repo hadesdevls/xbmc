@@ -787,6 +787,8 @@ void CWinSystemGbmGLESContext::PresentRender(bool rendered, bool videoLayer)
   AskFrameForCommit(rendered || videoLayer);
   // Hades: ... and its link, where it came back on a scrambled HDMI link of nvidia-drm
   LookForRelink();
+  // Hades: ... or because somebody asked for the signal to be sent again (nothing otherwise)
+  LookForLinkAgain();
   // Hades: ... and whether the display locked onto HDR of more than 8 bits that the parameters of
   // nvidia-modeset made (HdrMoreBits.h)
   LookForHdrLock();
@@ -2698,6 +2700,122 @@ void CWinSystemGbmGLESContext::RelinkDecide(HOTPLUG_RELINK::Facts facts,
             "Hot-plug: the output of {} could not be turned on again: it is asked to again, after "
             "1 s and then less often",
             name);
+  drm->AllowModeset();
+  OutputLeftOff();
+}
+
+void CWinSystemGbmGLESContext::ResendSignal()
+{
+  if (!std::dynamic_pointer_cast<CDRMAtomic>(m_DRM))
+  {
+    CLog::Log(LOGWARNING, "Signal sent again: asked for, and not possible with this graphics driver "
+                          "(it takes no atomic commits)");
+    return;
+  }
+  if (m_linkAgain.Ask(LINK_AGAIN::NowMs()))
+    CLog::Log(LOGINFO, "Signal sent again: asked for");
+}
+
+// Hades: the signal sent to the display again because somebody asked for it (LinkAgain.h). As for a
+// change of mode, the player and the audio engine are told that the display is lost and that it is
+// back: the film waits where it is, and its sound is set up again with the picture.
+void CWinSystemGbmGLESContext::LookForLinkAgain()
+{
+  if (!m_linkAgain.Asked())
+    return;
+  const auto drm = std::dynamic_pointer_cast<CDRMAtomic>(m_DRM);
+  if (!drm)
+    return;
+  using LINK_AGAIN::Step;
+  const auto now = std::chrono::steady_clock::now();
+  const auto sinceMs = [&now](std::chrono::steady_clock::time_point at)
+  { return std::chrono::duration_cast<std::chrono::milliseconds>(now - at).count(); };
+  LINK_AGAIN::Facts facts;
+  facts.on = drm->IsActive();
+  facts.busy = drm->ModesetPending() || DisplaySwitching() || m_flipOutputOff;
+  if (const auto at = drm->LastModesetAt())
+    facts.sinceChangeMs = sinceMs(*at);
+  if (m_relinkDone && (facts.sinceChangeMs < 0 || sinceMs(m_relinkAt) < facts.sinceChangeMs))
+    facts.sinceChangeMs = sinceMs(m_relinkAt);
+#ifdef HAVE_DVBRIDGE
+  facts.busy = facts.busy || LinkAgainBusy();
+  facts.native = m_outputHandover.HoldsOutput();
+#endif
+  const Step step = m_linkAgain.Next(facts, LINK_AGAIN::NowMs());
+  if (step == Step::NOTHING)
+    return;
+  if (step == Step::ASLEEP || step == Step::GIVEN_UP)
+  {
+    CLog::Log(LOGINFO, "Signal sent again: not done: {}",
+              step == Step::ASLEEP
+                  ? "the display is asleep, and turning it on sets its link up"
+                  : "something else was changing the output all this time, which sets it up too");
+    return;
+  }
+  const drmModeModeInfo* mode = drm->GetSelectedMode();
+  CLog::Log(LOGINFO,
+            "Signal sent again: the output of {} ({}, {}x{} @ {} Hz) is turned off for {} ms and on "
+            "again{}",
+            drm->GetConnector() ? drm->GetConnector()->GetName() : "none", DriverName(),
+            mode ? mode->hdisplay : 0, mode ? mode->vdisplay : 0, mode ? mode->vrefresh : 0,
+            LINK_AGAIN::OFF.count(),
+            step == Step::NATIVE ? ": native output leaves for it, and enters again after it" : "");
+  // (the display's hot-plug that may follow is its answer to this: LookForRelink())
+  m_relinkDone = true;
+  m_relinkAt = now;
+#ifdef HAVE_DVBRIDGE
+  if (step == Step::NATIVE)
+  {
+    // The one of a video goes on as after a display that lost the link (CNativeRelink). The menus
+    // in Dolby Vision start again by themselves, a few seconds later, as after a sleep
+    if (m_dvMenus)
+    {
+      DVMenusStop("the signal is sent again");
+      m_wokeAt = now;
+    }
+    else
+    {
+      const bool restored = EndDVBridge();
+      DVRelinkTried(restored);
+    }
+    m_linkAgain.Done(LINK_AGAIN::NowMs());
+    return;
+  }
+  // (the menus in HDR10, and in SDR carried by it, end and start again the same way)
+  DVMenusStop("the signal is sent again");
+  m_wokeAt = now;
+#endif
+  const auto active = [&drm]
+  { return drm->GetCrtc() && drm->GetCrtc()->ReadPropertyValue("ACTIVE").value_or(0) != 0; };
+  Hide();
+  const bool off = !drm->LastCommitRefused() && !active();
+  if (off)
+  {
+    OnLostDevice();
+    KODI::TIME::Sleep(LINK_AGAIN::OFF);
+  }
+  Show(true);
+  m_linkAgain.Done(LINK_AGAIN::NowMs());
+  if (!off)
+  {
+    CLog::Log(LOGWARNING, "Signal sent again: the driver refused to turn the output off: it stays as "
+                          "it was");
+    return;
+  }
+  StartDisplayReset();
+  if (active())
+  {
+    // (HDR of more than 8 bits that the parameters made is looked at again: HdrMoreBits.h)
+    if (m_hdrOnOutput != HDR_MORE_BITS::Made::NOTHING)
+    {
+      m_hdrLockArmed = true;
+      m_hdrLockAt = std::chrono::steady_clock::now();
+    }
+    return;
+  }
+  // (as in RelinkDecide(): it is asked again with the frames after it, after 1 s and less often then)
+  CLog::Log(LOGERROR, "Signal sent again: the output could not be turned on again: it is asked to "
+                      "again, after 1 s and then less often");
   drm->AllowModeset();
   OutputLeftOff();
 }
@@ -10265,7 +10383,9 @@ int CWinSystemGbmGLESContext::RenderHdr10Tunnel(const CDVBridgeGLES::Layer& laye
   m_dvStepFrame = {};
   m_dvGpuTimerFrame = -1;
   m_dvDrawnOver = false;
-  if (!BeginDVBridge(true, m_compositeTransfer))
+  // (Hades: not while the output is left for the link, as native Dolby Vision: CNativeRelink)
+  if (m_dvNativeRelink.Holds(SteadyNowNs() / 1000000, m_dispReset) ||
+      !BeginDVBridge(true, m_compositeTransfer))
   {
     m_dvShown = {};
     return -1;
@@ -12133,6 +12253,16 @@ bool CWinSystemGbmGLESContext::OutputMoveBlocked() const
   return CWinSystemGbm::OutputMoveBlocked() || m_dvEndDeferred || m_dvMovePending ||
          m_dvHandOver || m_dvStartWaits || g_modeChangeOutput != 0 || m_guiCompositing ||
          m_flipOutputOff;
+}
+
+bool CWinSystemGbmGLESContext::LinkAgainBusy() const
+{
+  // (a change of mode held for the video that opens, and what native output waits with on its way in
+  // or out: none of it is cut in two)
+  return m_modeHold.Holding() != CModeChangeHold::Kind::NONE || m_dvEndDeferred ||
+         m_dvMovePending || m_dvHandOver || m_dvStartWaits || g_modeChangeOutput != 0 ||
+         m_dvNativeRelink.Holds(NowMs(), m_dispReset) ||
+         (m_outputHandover.HoldsOutput() && !m_dvRendererNative && !m_dvMenus);
 }
 
 bool CWinSystemGbmGLESContext::HoldsModeForVideo(const RESOLUTION_INFO& res)

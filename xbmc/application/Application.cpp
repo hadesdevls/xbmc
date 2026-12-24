@@ -1201,6 +1201,12 @@ bool CApplication::OnAction(const CAction &action)
     CServiceBroker::GetWinSystem()->SwitchDisplay();
     return true;
   }
+  // Hades: ... and the signal of the one in use sent again
+  if (action.GetID() == ACTION_RESEND_SIGNAL)
+  {
+    CServiceBroker::GetWinSystem()->ResendSignal();
+    return true;
+  }
   // Tone Mapping : switch to next tone map method
   if (action.GetID() == ACTION_CYCLE_TONEMAP_METHOD)
   {

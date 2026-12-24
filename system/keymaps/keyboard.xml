@@ -220,6 +220,9 @@
       <k mod="ctrl,shift">ReloadKeymaps</k>
       <d mod="ctrl,shift">ToggleDebug</d>
       <r mod="ctrl,shift">ToggleDirtyRegionVisualization</r>
+      <!-- Hades: the output off for a moment and on again, with what plays, for a display or an AV receiver that shows
+           no picture after a change of mode -->
+      <l mod="ctrl,shift">ResendSignal</l>
       <f11>HDRToggle</f11>
     </keyboard>
   </global>
@@ -456,6 +459,9 @@
            turned on): each eye is given the picture of the other one, until pressed again or Kodi ends -->
       <e mod="ctrl,shift">StereoSwapEyes</e>
       <blue mod="longpress">StereoSwapEyes</blue>
+      <!-- Hades: the green key held sends the signal to the display again (the output off for a moment and on again), for a
+           display or an AV receiver that shows no picture after a change of mode; a short press does what it did -->
+      <green mod="longpress">ResendSignal</green>
       <text>ActivateWindow(Teletext)</text>
       <up mod="ctrl">SubtitleShiftUp</up>
       <down mod="ctrl">SubtitleShiftDown</down>

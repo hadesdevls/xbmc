@@ -47,6 +47,7 @@
 #include "windowing/gbm/DisplayLut.h"
 #include "windowing/gbm/DisplayModeMemory.h"
 #include "windowing/gbm/DisplaySwitch.h"
+#include "windowing/gbm/LinkAgain.h"
 #include "windowing/gbm/DisplayValues.h"
 #include "windowing/gbm/DisplayWait.h"
 #include "windowing/gbm/VrrVideo.h"
@@ -1001,6 +1002,10 @@ protected:
   //! queues again, after the output state of before the video, the colorimetry and the HDR
   //! metadata that Kodi asked for last, which the renderer that went cleared meanwhile
   bool m_dvRestoreRequeue = false;
+  //! Hades: the signal sent to the display again because somebody asked for it (LinkAgain.h):
+  //! LookForLinkAgain() of the GLES context, and FlipDVBridgePage() for how long the output is off
+  //! as native output leaves and enters for it
+  KODI::WINDOWING::GBM::LINK_AGAIN::CLinkAgain m_linkAgain;
   std::atomic<bool> m_limitedInputPending{false}; //!< see NotifyLimitedInput()
 #ifdef HAVE_DVBRIDGE
   //! Looks at the display again (DVNewVideo), every display, as CDisplayLook decides: probed (the

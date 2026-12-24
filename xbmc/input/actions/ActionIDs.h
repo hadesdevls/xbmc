@@ -499,6 +499,10 @@ constexpr const int ACTION_STEREO_SWAP_EYES = 297;
 //! Hades: a slider over the video for the depth of the whole 3D picture (videoplayer.hades3ddepth)
 constexpr const int ACTION_STEREO_PICTURE_DEPTH = 296;
 
+//! Hades: the signal is sent to the display again, with what plays: for a display or an AV receiver
+//! that shows no picture after a change of mode
+constexpr const int ACTION_RESEND_SIGNAL = 295;
+
 // Voice actions
 constexpr const int ACTION_VOICE_RECOGNIZE = 300;
 

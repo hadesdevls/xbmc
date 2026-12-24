@@ -909,6 +909,8 @@ protected:
                                  RESOLUTION_IN_PLACE::Facts& facts) override;
 #ifdef HAVE_DVBRIDGE
   int VideoOutputBitDepth(const VideoPicture* picture) const override;
+  //! Hades: the action resendsignal (LinkAgain.h)
+  void ResendSignal() override;
   bool NativeDVOutputInUse() const override { return m_outputHandover.HoldsOutput(); }
   //! Hades: Dolby Vision sent as HDR10+ is on for the video (its first payload comes once its first
   //! picture is measured: CHdmiVrrOff wants to know in the commit of the mode)
@@ -1036,6 +1038,9 @@ private:
   void RelinkOutputFacts(HOTPLUG_RELINK::Facts& facts, int& bpc);
   //! ... what the facts call for, done: the log, and the output turned off and on
   void RelinkDecide(HOTPLUG_RELINK::Facts facts, int bpc, const std::string& scdc);
+  //! Hades: the output turned off and on, with what plays, because somebody asked for the signal to
+  //! be sent again (ResendSignal(), LinkAgain.h); any driver, any connector
+  void LookForLinkAgain();
   //! ... the read of the display's SCDC, made on a thread of its own (a frame never waits for
   //! it), the facts that it is for, and when it began
   std::future<HOTPLUG_RELINK::ScdcRead> m_relinkRead;
@@ -1912,6 +1917,8 @@ private:
   //! Hades: native output left and entered again for a display that lost the link, and what the try
   //! to leave it came to (restored, or refused by the driver)
   HOTPLUG_RELINK::CNativeRelink m_dvNativeRelink;
+  //! Hades: native output, or a change of mode for a video, is on its way in or out (LookForLinkAgain())
+  bool LinkAgainBusy() const;
   void DVRelinkTried(bool restored);
   //! Hades: the frame that marks the end of the signal went (or was tried) before the restoration
   //! that is pending (PresentDVEndOfStream(), video/dveos)

@@ -4316,15 +4316,21 @@ bool CWinSystemGbm::FlipDVBridgePage(COutputHandover& state,
   // CModeChangeHold::DVRestoreInNewWindow(). The decision: NVIDIA_DUAL_MODE::RestoreRestarts(),
   // which a test builds on the host.)
   const bool fromScratch = withMode && state.HeldLinkFromScratch() && ModeFromScratch();
+  // Hades: ... and with every driver where somebody asked for the signal to be sent again, with the
+  // output off for as long as that takes (LinkAgain.h)
+  const auto leaveOff = restore ? m_linkAgain.LeaveOff() : std::chrono::milliseconds::zero();
   if (valid && restore &&
-      NVIDIA_DUAL_MODE::RestoreRestarts(withMode, fromScratch, drm->IsActive(),
-                                        state.HeldDriver() == COutputHandover::Driver::NVIDIA_DRM))
+      NVIDIA_DUAL_MODE::RestoreRestarts(
+          withMode, fromScratch, drm->IsActive(),
+          state.HeldDriver() == COutputHandover::Driver::NVIDIA_DRM || leaveOff.count() > 0))
   {
     drm->SetActive(false);
     const bool off = drm->FlipPageTransactional(stage(true) ? bo : nullptr, true);
     drm->SetActive(true);
     if (off)
     {
+      if (leaveOff.count() > 0)
+        KODI::TIME::Sleep(leaveOff);
       // If turning it on is refused, the head stays off with the original properties until the
       // retry of EndDVBridge() (once a second) repeats this: the in-place restore would be the
       // same commit.
@@ -4413,6 +4419,32 @@ bool CWinSystemGbm::FlipDVBridgePage(COutputHandover& state,
                               "refused; entering in place");
     }
   }
+  // Hades: native output that enters again after somebody asked for the signal to be sent again
+  // (LinkAgain.h): this entry is the signal that the display has to take in the end, so the output
+  // is off for as long before it too. Only the drivers whose entry sets the output up again anyway:
+  // nvidia-drm changes a running head, and enters as it does for every video. Turned on by the
+  // commit below, the one of every entry.
+  if (valid && !restore && inPlace && !accepted && !state.TransportOn() && drm->IsActive() &&
+      state.HeldDriver() != COutputHandover::Driver::NVIDIA_DRM &&
+      !(state.HeldHdr10Tunnel() && ((flip && !flip->entryReady) || m_hdr10Plus.RetryNeeded())))
+  {
+    const auto entryOff = m_linkAgain.EntryOff(LINK_AGAIN::NowMs());
+    if (entryOff.count() > 0)
+    {
+      drm->SetActive(false);
+      const bool off = drm->FlipPageTransactional(stage(false) ? bo : nullptr, true);
+      drm->SetActive(true);
+      if (off)
+        KODI::TIME::Sleep(entryOff);
+      CLog::Log(LOGINFO,
+                "Signal sent again: {}",
+                off ? StringUtils::Format("the output is off for {} ms before native output "
+                                          "enters",
+                                          entryOff.count())
+                    : std::string("the driver refused to turn the output off before native output "
+                                  "enters, which enters as always"));
+    }
+  }
   if (!accepted && inPlace)
   {
     const bool tunnel = state.HeldHdr10Tunnel();
@@ -4473,6 +4505,7 @@ bool CWinSystemGbm::FlipDVBridgePage(COutputHandover& state,
   surface.CompleteTransactionalBuffer(accepted, accepted && ahead);
   if (accepted && restore)
   {
+    m_linkAgain.Left(LINK_AGAIN::NowMs());
     surface.EndTransactionalMode();
     // Hades: the output is read back, and what is not as it was found is set again
     // (COutputHandover::Finish()), which lets the capture go

@@ -85,6 +85,8 @@
 #define SETTING_VIDEO_CALIBRATION         "video.calibration"
 // Hades: saves the frame of the video alone (CScreenShot::TakeVideoFrame())
 #define SETTING_VIDEO_HADES_SAVE_FRAME    "video.hadessaveframe"
+// Hades: the signal sent to the display again (CWinSystemBase::ResendSignal(), as the action resendsignal)
+#define SETTING_VIDEO_HADES_RESEND_SIGNAL "video.hadesresendsignal"
 // Hades: opens the projector's own controls (CGUIDialogHadesProjector), where there is one
 #define SETTING_VIDEO_HADES_PROJECTOR     "video.hadesprojector"
 #define SETTING_VIDEO_STREAM              "video.stream"
@@ -300,6 +302,8 @@ void CGUIDialogVideoSettings::OnSettingAction(const std::shared_ptr<const CSetti
   const std::string &settingId = setting->GetId();
   if (settingId == SETTING_VIDEO_HADES_SAVE_FRAME)
     CScreenShot::TakeVideoFrame();
+  else if (settingId == SETTING_VIDEO_HADES_RESEND_SIGNAL)
+    CServiceBroker::GetWinSystem()->ResendSignal();
   else if (settingId == SETTING_VIDEO_HADES_PROJECTOR)
   {
     // (in its place, over the same video, once this one is closed)
@@ -634,6 +638,9 @@ void CGUIDialogVideoSettings::InitializeSettings()
   AddButton(groupSaveAsDefault, SETTING_VIDEO_CALIBRATION, 214, SettingLevel::Basic);
   // Hades: the frame of the video, as Shift+Print Screen saves it (no menu, and so not this one, is in it)
   AddButton(groupSaveAsDefault, SETTING_VIDEO_HADES_SAVE_FRAME, 62866, SettingLevel::Basic);
+  // Hades: the output off for a moment and on again, for a display that shows no picture or a wrong one
+  AddButton(groupSaveAsDefault, SETTING_VIDEO_HADES_RESEND_SIGNAL, 64905, SettingLevel::Basic, "", false, true,
+            64906);
 }
 
 void CGUIDialogVideoSettings::AddVideoStreams(const std::shared_ptr<CSettingGroup>& group,
