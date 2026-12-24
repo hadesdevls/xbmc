@@ -423,6 +423,7 @@ bool CGUIDialogHadesScopes::LoadXML(const std::string& strPath, const std::strin
 void CGUIDialogHadesScopes::OnWindowLoaded()
 {
   CGUIDialog::OnWindowLoaded();
+  m_aside = Aside::NO; // (its groups are new, and seen)
   m_places.clear();
   for (const auto& [graph, controls] : PLACES)
     for (const int id : controls)
@@ -487,6 +488,7 @@ void CGUIDialogHadesScopes::OnInitWindow()
   m_arranged = false;
   m_wordsAt = 0;
   m_hintUntil = Now() + HINT_MS;
+  MakeWay();
   // the words that do not change
   for (int i = 0; i < 5; ++i)
     Set(StringUtils::Format("hades.scopes.tab{}", i + 1).c_str(), Text(67200 + i));
@@ -527,7 +529,7 @@ void CGUIDialogHadesScopes::Changed()
 {
   static constexpr std::array<const char*, 5> VIEWS{"light", "wave", "colours", "film", "all"};
   Set("hades.scopes.view", VIEWS[static_cast<size_t>(TabOf(m_view))]);
-  Set("hades.scopes.size", SIZE_NAMES[static_cast<size_t>(m_size)]);
+  Set("hades.scopes.size", SIZE_NAMES[static_cast<size_t>(Shape())]);
   Set("hades.scopes.mode", m_view == View::WAVE_LUMA ? "luma" : m_view == View::WAVE_APART ? "apart" : "rgb");
   Words();
   m_arranged = false;
@@ -655,6 +657,7 @@ void CGUIDialogHadesScopes::FrameMove()
     CGUIDialog::FrameMove();
     return;
   }
+  MakeWay();
   const unsigned int now = Now();
   Shown shown;
   if (HADES_SCOPES::Take(shown, m_generation))
@@ -841,14 +844,14 @@ void CGUIDialogHadesScopes::Words()
   Set("hades.scopes.lost", lost);
   Set("hades.scopes.painted", m_paint && measured && !limit.empty() ? "yes" : "");
   // (the views that have no room for the sentence: why nothing is measured, here)
-  const bool untold = (m_view == View::ALL || m_size == Size::SMALL) && (!measured || s.late);
+  const bool untold = (m_view == View::ALL || Shape() == Size::SMALL) && (!measured || s.late);
   Set("hades.scopes.pill", m_paint && measured
                                ? (limit.empty()  ? Text(60780)
                                   : lost.empty() ? limit
                                                  : limit + "   [COLOR FFFFDEB3]·[/COLOR]   " + lost)
-                           : untold                               ? Sentence()
-                           : m_hintUntil && m_size != Size::SMALL ? Text(67233)
-                                                                  : std::string());
+                           : untold                                ? Sentence()
+                           : m_hintUntil && Shape() != Size::SMALL ? Text(67233)
+                                                                   : std::string());
   std::string shares, cuts;
   if (measured && s.shares.valid)
   {
@@ -930,9 +933,10 @@ bool CGUIDialogHadesScopes::MakesRoom() const
          bar->GetRenderRegion().y2 > 0.6f * static_cast<float>(CServiceBroker::GetWinSystem()->GetGfxContext().GetHeight());
 }
 
-void CGUIDialogHadesScopes::Arrange()
+//! What the place of the plate depends on: whether it goes at the top, how far inside the picture, and the rows of the
+//! screen that the picture is between
+std::array<float, 4> CGUIDialogHadesScopes::Around() const
 {
-  const bool top = MakesRoom();
   // (inside the picture of a scope film on a screen of its shape: hades.osd.insetsteps, docs/skins.md)
   float inset = 0.0f;
   if (const auto* home = CServiceBroker::GetGUI()->GetWindowManager().GetWindow(WINDOW_HOME))
@@ -940,28 +944,115 @@ void CGUIDialogHadesScopes::Arrange()
       inset += static_cast<float>(std::atoi(step.c_str()));
   const float unit = 1080.0f / std::max(1.0f, static_cast<float>(CServiceBroker::GetWinSystem()->GetGfxContext().GetHeight()));
   const float first = m_video.IsEmpty() ? 0.0f : m_video.y1 * unit, last = m_video.IsEmpty() ? 1080.0f : m_video.y2 * unit;
-  const std::array<float, 4> by{top ? 1.0f : 0.0f, inset, first, last};
+  return {MakesRoom() ? 1.0f : 0.0f, inset, first, last};
+}
+
+CRect CGUIDialogHadesScopes::PlateAt(const std::array<float, 4>& by) const
+{
+  const float tall = m_size == Size::LARGE || TabOf(m_view) == 4 ? PLATE_LARGE
+                     : TabOf(m_view) == 2                         ? PLATE_COLOURS
+                                                                  : PLATE_TALL;
+  const float top = by[0] > 0.0f ? MARGIN + by[1] : 1080.0f - MARGIN - by[1] - tall;
+  return {PLATE_LEFT, top, PLATE_LEFT + PLATE_WIDE, top + tall};
+}
+
+//! In a corner: inside the picture, and out of the way of what is at its bottom
+CRect CGUIDialogHadesScopes::CornerAt(int corner, const std::array<float, 4>& by)
+{
+  const bool right = corner == 2 || corner == 4, foot = corner >= 3 && by[0] == 0.0f;
+  const float in = std::max(by[1], 0.0f), left = right ? 1920.0f - MARGIN - CORNER_WIDE : MARGIN;
+  const float top = foot ? std::min(by[3], 1080.0f - in) - 32.0f - CORNER_TALL : std::max(by[2], in) + 32.0f;
+  return {left, top, left + CORNER_WIDE, top + CORNER_TALL};
+}
+
+//! What is seen of a window, of those of its controls that are of a part of the screen: a skin may darken all of it behind
+//! one, with a button there that closes it
+CRect CGUIDialogHadesScopes::SeenOf(const CGUIControlGroup& group, const CRect& screen)
+{
+  CRect seen;
+  for (const CGUIControl* child : group.Children())
+  {
+    if (!child->IsVisible())
+      continue;
+    const CRect region =
+        child->IsGroup() ? SeenOf(static_cast<const CGUIControlGroup&>(*child), screen) : child->GetRenderRegion();
+    if (!region.IsEmpty() && (region.Width() < screen.Width() || region.Height() < screen.Height()))
+      seen.Union(region);
+  }
+  return seen;
+}
+
+//! Another window is open over the video: its settings, the picture by hand, a list. The plate gives it its place and goes
+//! on in a corner that is free, where what is changed there is seen; where none is, and under the player information, which
+//! takes the screen, it is not drawn until that window closes. What the user chose stays as it is
+void CGUIDialogHadesScopes::MakeWay()
+{
+  const auto& windows = CServiceBroker::GetGUI()->GetWindowManager();
+  const auto& gfx = CServiceBroker::GetWinSystem()->GetGfxContext();
+  const CRect screen(0.0f, 0.0f, std::max(1.0f, static_cast<float>(gfx.GetWidth())),
+                     std::max(1.0f, static_cast<float>(gfx.GetHeight())));
+  const float across = 1920.0f / screen.Width(), down = 1080.0f / screen.Height();
+  bool everything = false;
+  std::vector<CRect> taken;
+  for (const int id : windows.GetActiveDialogs())
+  {
+    // (the bar of the video has MakesRoom(), and what turns while something is waited for is no window to read)
+    if (id == WINDOW_DIALOG_HADES_SCOPES || id == WINDOW_DIALOG_VIDEO_OSD || id == WINDOW_DIALOG_BUSY ||
+        id == WINDOW_DIALOG_BUSY_NOCANCEL)
+      continue;
+    everything |= id == WINDOW_DIALOG_PLAYER_PROCESS_INFO || id == WINDOW_DIALOG_HADES_PLAYER_INFO;
+    const auto* other = windows.GetWindow(id);
+    if (!other || !other->IsModalDialog())
+      continue;
+    if (const CRect region = SeenOf(*other, screen); !region.IsEmpty())
+      taken.emplace_back(region.x1 * across, region.y1 * down, region.x2 * across, region.y2 * down);
+  }
+  Aside aside = everything ? Aside::HIDDEN : Aside::NO;
+  int corner = m_corner;
+  if (!everything && !taken.empty())
+  {
+    const std::array<float, 4> by = Around();
+    const auto free = [&taken](const CRect& place)
+    {
+      return std::ranges::none_of(taken, [&place](const CRect& other)
+                                  { return place.x1 < other.x2 && other.x1 < place.x2 && place.y1 < other.y2 && other.y1 < place.y2; });
+    };
+    if (!free(m_size == Size::SMALL ? CornerAt(m_corner, by) : PlateAt(by)))
+    {
+      const std::array<int, 5> corners{m_corner, 1, 3, 2, 4};
+      const auto* place = std::ranges::find_if(corners, [&](int at) { return free(CornerAt(at, by)); });
+      aside = place == corners.end() ? Aside::HIDDEN : Aside::SMALL;
+      if (aside == Aside::SMALL)
+        corner = *place;
+    }
+  }
+  if (aside == m_aside && corner == m_asideCorner)
+    return;
+  m_aside = aside;
+  m_asideCorner = corner;
+  for (const int control : {PLATE, CORNER, PILL})
+    if (CGUIControl* c = GetControl(control))
+      c->SetVisible(m_aside != Aside::HIDDEN);
+  Changed();
+}
+
+void CGUIDialogHadesScopes::Arrange()
+{
+  const std::array<float, 4> by = Around();
   if (m_arranged && by == m_placed)
     return;
   m_arranged = true;
   m_placed = by;
   m_changed = true;
-  const float tall = m_size == Size::LARGE || TabOf(m_view) == 4 ? PLATE_LARGE
-                     : TabOf(m_view) == 2                         ? PLATE_COLOURS
-                                                                  : PLATE_TALL;
-  const float plate = top ? MARGIN + inset : 1080.0f - MARGIN - inset - tall;
-  Move(PLATE, PLATE_LEFT, plate);
+  const CRect plate = PlateAt(by), small = CornerAt(Corner(), by);
+  Move(PLATE, plate.x1, plate.y1);
   if (CGUIControl* back = GetControl(PLATE_BACK))
-    back->SetHeight(tall);
+    back->SetHeight(plate.Height());
   if (TabOf(m_view) == 4)
     Move(NUMBERS, 1384.0f, 88.0f);
   else
     Move(NUMBERS, 36.0f, 154.0f);
-  // in a corner: inside the picture, and out of the way of what is at its bottom
-  const bool right = m_corner == 2 || m_corner == 4, foot = m_corner >= 3 && !top;
-  const float in = std::max(inset, 0.0f);
-  Move(CORNER, right ? 1920.0f - MARGIN - CORNER_WIDE : MARGIN,
-       foot ? std::min(last, 1080.0f - in) - 32.0f - CORNER_TALL : std::max(first, in) + 32.0f);
+  Move(CORNER, small.x1, small.y1);
   ArrangeTabs();
   ArrangeNames();
   ArrangeWords();
@@ -1072,12 +1163,12 @@ void CGUIDialogHadesScopes::ArrangePill()
   const float wide = std::min(first + WideOf(words->GetLabelInfo().font, plain) + PILL_EDGE, PLATE_WIDE);
   words->SetPosition(first, words->GetYPosition());
   back->SetWidth(wide);
-  if (m_size == Size::SMALL)
+  if (Shape() == Size::SMALL)
   {
     const auto* corner = GetControl(CORNER);
     if (!corner)
       return;
-    const bool right = m_corner == 2 || m_corner == 4, above = corner->GetYPosition() > 540.0f;
+    const bool right = Corner() == 2 || Corner() == 4, above = corner->GetYPosition() > 540.0f;
     Move(PILL, right ? 1920.0f - MARGIN - wide : MARGIN,
          above ? corner->GetYPosition() - PILL_GAP - PILL_TALL : corner->GetYPosition() + CORNER_TALL + PILL_GAP);
     return;
@@ -1253,7 +1344,7 @@ void CGUIDialogHadesScopes::AskFor()
       const CRect region = RegionOf(place->control);
       want.Of(graph) = {static_cast<int>(std::lround(region.Width())), static_cast<int>(std::lround(region.Height()))};
     }
-  if (m_paint && !m_video.IsEmpty())
+  if (Paints())
     want.Of(Graph::MARKS) = {std::clamp(static_cast<int>(m_video.Width() / 2.0f), 1, 960),
                              std::clamp(static_cast<int>(m_video.Height() / 2.0f), 1, 540)};
   want.mode = m_view == View::WAVE_LUMA ? WaveMode::LUMA : m_view == View::WAVE_APART ? WaveMode::PARADE : WaveMode::RGB;
@@ -1279,9 +1370,10 @@ void CGUIDialogHadesScopes::DoProcess(unsigned int currentTime, CDirtyRegionList
   for (const int control : {PLATE_BACK, CORNER, PILL_BACK})
     if (const CRect region = RegionOf(control); !region.IsEmpty())
       dirtyregions.emplace_back(region);
-  if (m_size == Size::SMALL)
+  if (Shape() == Size::SMALL)
     if (const Place* place = Shows(Graph::LIGHT))
       dirtyregions.emplace_back(RegionOf(place->control));
+  // (also as it goes under another window: what it painted goes with it)
   if (m_paint && !m_video.IsEmpty())
     dirtyregions.emplace_back(m_video);
 }
@@ -1425,7 +1517,7 @@ void CGUIDialogHadesScopes::Render()
   // (faded with the window as it opens and closes)
   const uint32_t alpha = gfx.MergeAlpha(0xFFFFFFFF) >> 24;
   // where the picture is at a limit: on it, in the pixels of the output (as the interface's), and under the window
-  if (blends && m_paint && m_marks.texture && !m_video.IsEmpty() && m_shown.state == State::MEASURED && m_shown.outStats.valid)
+  if (blends && Paints() && m_marks.texture && m_shown.state == State::MEASURED && m_shown.outStats.valid)
   {
     whole();
     // (each stroke with its shade beside it: seen on the brightest of a picture too, which is where most of them are)

@@ -31,6 +31,9 @@ class CTexture;
  * over the picture where it is at a limit, and Back closes. As a plate in a corner it takes only up, down (the next corner)
  * and Back: the rest stays with the player. The view, the size and the corner are remembered.
  *
+ * Another window over the video has its place: beside the settings of the picture it goes on as a plate in a corner that is
+ * free, so that what they change is seen, and under the player information it is not drawn. It is back as it was with them.
+ *
  * An expert setting allows it, off by default (videoplayer.hadesscopes, Player > Videos); with it off nothing of this is
  * seen and nothing of it runs. On, PlayerControl(HadesScopes) (Shift+V on a keyboard, a button of the video OSD of
  * Estuary) opens it and closes it; the player information (the key O) has a button that opens it for one time with the
@@ -135,6 +138,11 @@ private:
 
   void Arrange();
   bool MakesRoom() const;
+  void MakeWay();
+  std::array<float, 4> Around() const;
+  CRect PlateAt(const std::array<float, 4>& by) const;
+  static CRect CornerAt(int corner, const std::array<float, 4>& by);
+  static CRect SeenOf(const CGUIControlGroup& group, const CRect& screen);
   void ArrangeTabs();
   void ArrangeLegend(float end);
   std::array<bool, 3> NamedIn(int chart);
@@ -143,6 +151,7 @@ private:
   void ArrangeWords();
   const Place* Shows(HADES_SCOPES::Graph graph);
   CRect RegionOf(int control);
+  bool Paints() const { return m_paint && m_aside != Aside::HIDDEN && !m_video.IsEmpty(); }
   void AskFor();
   void Move(int control, float x, float y);
 
@@ -163,6 +172,17 @@ private:
   Size m_size = Size::NORMAL;
   int m_corner = 2;
   bool m_paint = false; //!< where the picture is at a limit is painted over it
+  //! While another window is over the video (MakeWay()): as the user has it, small in a corner that is free, or not drawn
+  enum class Aside
+  {
+    NO,
+    SMALL,
+    HIDDEN
+  };
+  Aside m_aside = Aside::NO;
+  int m_asideCorner = 2;
+  Size Shape() const { return m_aside == Aside::SMALL ? Size::SMALL : m_size; }
+  int Corner() const { return m_aside == Aside::SMALL ? m_asideCorner : m_corner; }
   std::string m_measurement;
 
   std::vector<Place> m_places;
