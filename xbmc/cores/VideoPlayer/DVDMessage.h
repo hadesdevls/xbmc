@@ -12,6 +12,8 @@
 #include "cores/IPlayer.h"
 
 #include <atomic>
+#include <chrono>
+#include <memory>
 #include <string.h>
 #include <string>
 
@@ -217,6 +219,9 @@ public:
   {}
   ~CDVDMsgPlayerSeek() override = default;
 
+  //! Hades: when the seek was asked for, by the steady clock in ns (CSeekTrace)
+  int64_t AskedNs() const { return m_askedNs; }
+
   double GetTime() { return m_mode.time; }
   bool GetRelative() { return m_mode.relative; }
   bool GetBackward() { return m_mode.backward; }
@@ -227,6 +232,9 @@ public:
 
 private:
   CMode m_mode;
+  int64_t m_askedNs = std::chrono::duration_cast<std::chrono::nanoseconds>(
+                          std::chrono::steady_clock::now().time_since_epoch())
+                          .count();
 };
 
 class CDVDMsgPlayerSeekChapter : public CDVDMsg
