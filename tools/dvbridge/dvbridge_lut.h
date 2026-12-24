@@ -1,0 +1,128 @@
+/*
+ *  Copyright (C) 2026 Hades
+ *  This file is part of LibreELEC Hades. It is not in Kodi as Team Kodi publishes it.
+ *
+ *  SPDX-License-Identifier: GPL-2.0-or-later
+ *  See LICENSES/README.md for more information.
+ */
+#ifndef DVBRIDGE_LUT_H
+#define DVBRIDGE_LUT_H
+
+/*
+ * Hades: a 3D LUT of the user's (a calibration of a display), read from a file, applied by the bridge as the last
+ * colour step of what it draws for a display that it maps to (dvbridge_render_set_lut()).
+ *
+ * The formats, each read here exactly as its file says or refused with the reason:
+ *   - .cube (Adobe / Resolve): LUT_3D_SIZE, TITLE, DOMAIN_MIN 0 0 0, DOMAIN_MAX 1 1 1, LUT_3D_INPUT_RANGE 0 1;
+ *     red fastest. A 1D LUT, another domain or input range, or any other keyword is refused: libplacebo's
+ *     pl_lut_parse_cube() passes unknown keywords over with a warning, reads a file with both a 1D and a 3D size
+ *     as one of them, scales the output values by the domain and takes a first data line that starts with a
+ *     space for a header line; the values of a LUT that it reads are the same as here.
+ *   - .3dl (Autodesk Lustre / Nuke): optional "3DMESH" and "Mesh <in bits> <out bits>", then the shaper line
+ *     (the input codes of the grid) and the integer outputs, blue fastest. The shaper of a uniform grid (code
+ *     i (max) / (N - 1), rounded) and the shaper of Nuke and Flame (codes i 2^bits / (N - 1), the last one the
+ *     maximum: 0, 64, ..., 960, 1023) are read exactly (the second as a shaper of two slopes in the shader);
+ *     any other is refused. The output depth is "Mesh"'s, else the smallest of 10, 12, 14 and 16 bits that holds
+ *     the largest value.
+ *   - .3dlut (madVR's format, as Kodi's CColorManager reads it: the "3DLT" header, version 1, RGB in and out,
+ *     16-bit output, no compression): its parameters say the range of its input and output (Input_Range and
+ *     Output_Range, on the scale of 0 to 255; video levels, 16 to 235, where it says none, as madVR and Kodi take
+ *     it), its primaries (Input_Primaries) and its transfer (Input_Transfer_Function: PQ, HLG or another).
+ *
+ * The values are kept as the file has them (scaled to [0, 1] where they are integers), on a uniform grid of N
+ * points per axis, red fastest: libplacebo's pl_custom_lut, which pl_shader_custom_lut() interpolates
+ * tetrahedrally from a 3D texture of 32-bit floats (on OpenGL ES 3, sh_lut() takes RGBA32F, the first float format
+ * that is not emulated): at its grid points it gives the values of the file, to the bit.
+ */
+
+#include <libplacebo/shaders.h>
+#include <libplacebo/shaders/lut.h>
+#include <stdbool.h>
+#include <stddef.h>
+#include <stdint.h>
+
+/* the formats */
+enum dvbridge_lut_format {
+    DVBRIDGE_LUT_NONE = 0,
+    DVBRIDGE_LUT_CUBE = 1,
+    DVBRIDGE_LUT_3DL = 2,
+    DVBRIDGE_LUT_MADVR = 3,
+};
+
+/* what a file says it was made for: its signal (UNKNOWN where it does not say: .cube and .3dl) */
+enum dvbridge_lut_signal {
+    DVBRIDGE_LUT_SIGNAL_UNKNOWN = 0,
+    DVBRIDGE_LUT_SIGNAL_SDR = 1, /* a gamma (BT.1886, a power, sRGB) */
+    DVBRIDGE_LUT_SIGNAL_PQ = 2,
+    DVBRIDGE_LUT_SIGNAL_HLG = 3,
+};
+
+/* ... and its gamut (UNKNOWN where it does not say, or where it is none of these) */
+enum dvbridge_lut_gamut {
+    DVBRIDGE_LUT_GAMUT_UNKNOWN = 0,
+    DVBRIDGE_LUT_GAMUT_BT709 = 1,
+    DVBRIDGE_LUT_GAMUT_P3_D65 = 2,
+    DVBRIDGE_LUT_GAMUT_BT2020 = 3,
+};
+
+/* the range of the values of the input or output of a LUT: full (0 to 1 of the signal), or the levels of video
+ * (lo to hi on the scale of 0 to 255: 16 to 235) */
+struct dvbridge_lut_range {
+    float lo, hi; /* 0 and 255: full */
+};
+
+/* the largest grid that is read (256: madVR's LUTs; 268 MB of 32-bit floats on the GPU) */
+#define DVBRIDGE_LUT_MAX_SIZE 256
+/* the largest file that is read */
+#define DVBRIDGE_LUT_MAX_BYTES ((size_t)256 << 20)
+
+struct dvbridge_lut {
+    /* the LUT as libplacebo takes it: size (N, N, N), data (N^3 RGB floats, red fastest), signature (of the
+     * file's bytes and how it is read) */
+    struct pl_custom_lut pl;
+    float *data;
+    enum dvbridge_lut_format format;
+    int size;
+    struct dvbridge_lut_range in, out;
+    /* the range was said by the file (madVR's parameters), not taken from the caller */
+    bool range_declared;
+    /* a .3dl of Nuke's shaper: the grid's last interval is shorter; the code where it starts (shaper_knee, of
+     * [0, 1] of the input) */
+    bool shaper_two;
+    float shaper_knee;
+    enum dvbridge_lut_signal signal;
+    enum dvbridge_lut_gamut gamut;
+    /* the depth of the integers of a .3dl's output, or of madVR's (16); 0: floats */
+    int out_bits;
+    char title[128]; /* TITLE of a .cube; empty where none */
+};
+
+/*
+ * Reads a LUT from the bytes of its file. name: the file's name (its extension says the format where its bytes
+ * do not: a madVR LUT by its header, a .cube by its keywords, a .3dl by its shaper line). range: the range of the
+ * input and output of a .cube or .3dl (which say none): full (0, 255) or video levels (16, 235).
+ * NULL where the file is not one of these formats or cannot be read exactly: why says why (a fixed text and what
+ * was found, at most why_size bytes).
+ */
+struct dvbridge_lut *dvbridge_lut_parse(const void *bytes, size_t size, const char *name,
+                                        struct dvbridge_lut_range range, char *why, size_t why_size);
+void dvbridge_lut_free(struct dvbridge_lut **lut);
+
+/* The name of a format and of a signal, for the log */
+const char *dvbridge_lut_format_name(enum dvbridge_lut_format format);
+const char *dvbridge_lut_signal_name(enum dvbridge_lut_signal signal);
+const char *dvbridge_lut_gamut_name(enum dvbridge_lut_gamut gamut);
+
+/*
+ * Appends the LUT to a shader whose colour is the signal in full range within [0, 1] (the output of the bridge's
+ * last pass): the input taken to the LUT's range and grid (its shaper), the LUT (pl_shader_custom_lut(), with
+ * state, the GPU object that holds its table: the caller's, destroyed with pl_shader_obj_destroy()), the output
+ * taken back from its range and held within [0, 1]. False where the shader could not take it (nothing then is
+ * to be drawn with this shader).
+ */
+bool dvbridge_lut_shader(pl_shader sh, const struct dvbridge_lut *lut, pl_shader_obj *state);
+
+/* The value of the LUT at grid point (r, g, b), as the file gives it (for the tests) */
+void dvbridge_lut_point(const struct dvbridge_lut *lut, int r, int g, int b, float rgb[3]);
+
+#endif
