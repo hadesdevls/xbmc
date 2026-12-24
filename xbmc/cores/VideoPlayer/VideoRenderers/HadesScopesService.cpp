@@ -288,7 +288,8 @@ private:
     s.chart.Reset(CHART_WIDTH, CHART_HEIGHT);
     DrawChromaticity(s.chart, p.outputCounts.data(), p.hasInput ? p.inputCounts.data() : nullptr);
     s.history.Reset(HISTORY_WIDTH, HISTORY_HEIGHT);
-    DrawHistory(s.history, m_history, c.output.Hdr() || (p.hasInput && c.input.Hdr()), c.output.sdrWhite);
+    DrawHistory(s.history, m_history, c.output.Hdr() || (p.hasInput && c.input.Hdr()),
+                c.output.sdrWhite, c.output.sdrGamma);
     s.anyMarks = DrawClipMarks(s.marks, p.outputCounts.data(), p.output);
     s.videoX1 = c.x1;
     s.videoY1 = c.y1;
@@ -488,6 +489,16 @@ Signal OutputSignal(CWinSystemBase& ws, double& limitNits)
                                                           : Transfer::SDR;
   limitNits = 0.0;
 #ifdef HAVE_DVBRIDGE
+  // SDR figures in IRE use the codes as before. A history shared with HDR and a profile
+  // comparison also need the light those codes represent, from this picture's conversion.
+  if (s.transfer == Transfer::SDR)
+  {
+    if (ws.GetColorimetry() == KODI::UTILS::Colorimetry::DCI_P3_RGB_D65)
+      s.primaries = Primaries::P3D65;
+    if (const auto* gbm = dynamic_cast<const KODI::WINDOWING::GBM::CWinSystemGbmGLESContext*>(&ws))
+      if (const auto target = gbm->DrawnSdrTarget())
+        s.SetSdrTarget(target->first, target->second);
+  }
   // the peak the display declares (its HDR static metadata), as the player information has it
   if (s.transfer == Transfer::PQ)
     if (const auto* gbm = dynamic_cast<const KODI::WINDOWING::GBM::CWinSystemGbm*>(&ws))

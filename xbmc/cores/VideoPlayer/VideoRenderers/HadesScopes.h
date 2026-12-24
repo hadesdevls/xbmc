@@ -15,7 +15,7 @@
  * Everything here is plain arithmetic, with no GL and nothing of Kodi, so that the host tests can
  * run it with known pictures (tools/regress/kodi-host, stage scopes):
  * - the layout of the counters that a pass fills (one array of 32-bit words: an SSBO on the GPU);
- * - the curves of the signals (PQ, HLG, SDR in BT.1886) and their primaries;
+ * - the curves of the signals (PQ, HLG, SDR at its mapped display gamma or BT.1886) and their primaries;
  * - Accumulate(): what the compute shader of HadesScopesGL.cpp does with every sample, written
  *   once more for the CPU, the reference that the tests hold the shader to;
  * - the numbers read from the counters (peak, percentiles, average, clipped parts), the history of a film;
@@ -78,7 +78,7 @@ constexpr size_t BYTES = WORDS * sizeof(uint32_t);
 
 enum class Transfer
 {
-  SDR, //!< BT.1886 (gamma 2.4, black at 0)
+  SDR, //!< BT.1886 (gamma 2.4, black at 0) unless the picture was made for another gamma
   PQ, //!< SMPTE ST 2084
   HLG //!< ARIB STD-B67 / BT.2100, for a display of 1000 cd/m2
 };
@@ -106,10 +106,27 @@ struct Signal
   Primaries primaries = Primaries::BT709;
   bool limited = false; //!< codes 64-940 (black to white); else 0-1023
   double sdrWhite = 100.0; //!< cd/m2 of SDR white, for its nits
+  double sdrGamma = 2.4;
+
+  //! A conversion has a known target. An ordinary SDR video keeps the reference scale.
+  void SetSdrTarget(float white, float gamma)
+  {
+    if (transfer != Transfer::SDR || !std::isfinite(white) || !std::isfinite(gamma) ||
+        white <= 0.0f || gamma <= 0.0f)
+      return;
+    // The bridge selects 1.8 through 2.8 in 0.2 steps. Keep exactly the same double as
+    // the reference 2.4, including after changing to or from a custom target.
+    const double power = std::round(static_cast<double>(gamma) * 10.0) / 10.0;
+    if (power <= 0.0)
+      return;
+    sdrWhite = white;
+    sdrGamma = power;
+  }
+
   bool operator==(const Signal& o) const
   {
     return transfer == o.transfer && primaries == o.primaries && limited == o.limited &&
-           sdrWhite == o.sdrWhite;
+           sdrWhite == o.sdrWhite && sdrGamma == o.sdrGamma;
   }
   bool operator!=(const Signal& o) const { return !(*this == o); }
   bool Hdr() const { return transfer != Transfer::SDR; }
@@ -191,7 +208,7 @@ inline double LinearOfNorm(const Signal& s, double v)
     case Transfer::HLG:
       return HlgToScene(v);
     default:
-      return std::pow(v, 2.4);
+      return std::pow(v, s.sdrGamma);
   }
 }
 
@@ -205,7 +222,7 @@ inline double NormOfLinear(const Signal& s, double linear)
     case Transfer::HLG:
       return SceneToHlg(linear);
     default:
-      return std::pow(std::clamp(linear, 0.0, 1.0), 1.0 / 2.4);
+      return std::pow(std::clamp(linear, 0.0, 1.0), 1.0 / s.sdrGamma);
   }
 }
 
@@ -1133,11 +1150,16 @@ inline void DrawChromaticity(Image& img, const uint32_t* output, const uint32_t*
  *        measured, the newest on the right; up, the scale of PQ in cd/m2 where any of it is HDR,
  *        else IRE
  */
-inline void DrawHistory(Image& img, const History& h, bool hdr, double sdrWhite)
+inline void DrawHistory(Image& img,
+                        const History& h,
+                        bool hdr,
+                        double sdrWhite,
+                        double sdrGamma = 2.4)
 {
   Signal axis;
   axis.transfer = hdr ? Transfer::PQ : Transfer::SDR;
   axis.sdrWhite = sdrWhite;
+  axis.sdrGamma = sdrGamma;
   const auto yOfNorm = [&](double v)
   { return std::clamp(img.height - 1 - static_cast<int>(v * (img.height - 1)), 0, img.height - 1); };
   const auto yOf = [&](double nits)

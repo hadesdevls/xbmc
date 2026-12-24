@@ -474,6 +474,8 @@ public:
   bool UpscalerUsable() const { return !m_upscaleDisabled.load(std::memory_order_relaxed); }
   //! The renderer fell back to Kodi for the current picture.
   void ClearConversionInfo() { m_conversionCopied = false; }
+  //! White (cd/m2) and display gamma of the current SDR conversion, if any. Render thread only.
+  std::optional<std::pair<float, float>> DrawnSdrTarget() const;
   //! Hades (V11): the upscaler of a video of native Dolby Vision (TakeUpscaler() with native) on the native
   //! bridge, or none; one that cannot be loaded is turned off for the video. The method on the bridge
   //! (0: none). Render thread.

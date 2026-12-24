@@ -6826,6 +6826,9 @@ HADES_SCOPES::Signal AsideSignalOf(const dvbridge_hdr10_mapping& mapping)
   if (mapping.target == DVBRIDGE_HDR10_TARGET_SDR)
   {
     signal.transfer = HADES_SCOPES::Transfer::SDR;
+    if (mapping.enabled)
+      signal.SetSdrTarget(mapping.peak, mapping.gamma != 0.0f ? mapping.gamma
+                                                             : mapping.gamma22 ? 2.2f : 2.4f);
     signal.primaries = mapping.gamut == DVBRIDGE_HDR10_GAMUT_BT2020   ? HADES_SCOPES::Primaries::BT2020
                        : mapping.gamut == DVBRIDGE_HDR10_GAMUT_P3_D65 ? HADES_SCOPES::Primaries::P3D65
                                                                       : HADES_SCOPES::Primaries::BT709;
@@ -7048,6 +7051,17 @@ static_assert(KODI::UPSCALER::OFF == DVBRIDGE_UPSCALE_OFF &&
                   KODI::UPSCALER::ARTCNN == DVBRIDGE_UPSCALE_ARTCNN &&
                   KODI::UPSCALER::ACNET == DVBRIDGE_UPSCALE_ACNET,
               "the settings, UpscalerChoice.h and dvbridge_upscale.h number the upscalers alike");
+
+std::optional<std::pair<float, float>> CWinSystemGbmGLESContext::DrawnSdrTarget() const
+{
+  if (!m_conversionCopied || !m_dvConvertBridge || (m_dvSignalling && !m_dvMenus) ||
+      m_outputHandover.HeldHdr10Tunnel())
+    return std::nullopt;
+  const auto* picture = m_dvConvertBridge->DrawnPictureInfo();
+  if (!picture || !picture->mapped || !(picture->sdr_white > 0.0f && picture->sdr_gamma > 0.0f))
+    return std::nullopt;
+  return std::pair{picture->sdr_white, picture->sdr_gamma};
+}
 
 // Read the last successful picture only while the panel is open. This never queries the GPU.
 void CWinSystemGbmGLESContext::VideoProcessing(std::map<std::string, std::string>& info) const
