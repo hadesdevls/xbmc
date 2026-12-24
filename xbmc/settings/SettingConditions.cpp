@@ -612,6 +612,10 @@ void CSettingConditions::Initialize()
 #ifdef HAS_WEB_SERVER
   m_simpleConditions.emplace("has_web_server");
 #endif
+#ifdef HAVE_DVBRIDGE
+  // Hades: the page in a phone's browser (CHadesWeb) comes with the build that has the bridge
+  m_simpleConditions.emplace("has_hades_web");
+#endif
 #ifdef HAS_FILESYSTEM_SMB
   m_simpleConditions.emplace("has_filesystem_smb");
 #endif

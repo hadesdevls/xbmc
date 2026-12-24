@@ -1370,3 +1370,163 @@ msgstr "SDR > HDR10, más brillante"
 msgctxt "#66235"
 msgid "Spline, shadows kept"
 msgstr "Spline, con las sombras conservadas"
+
+msgctxt "#66300"
+msgid "Hades in your browser"
+msgstr "Hades en el navegador"
+
+msgctxt "#66301"
+msgid "Controls this TV from a phone, a tablet or a computer with its browser, without installing anything. Nobody gets in until you let them in here. While it is on, this system answers on port 8420 of your home network; while it is off, nothing does. With the firewall set to Public, no phone can reach it."
+msgstr "Maneja esta tele desde un celular, una tableta o una computadora con su navegador, sin instalar nada. Nadie entra hasta que tú le dejes aquí. Mientras está encendido, este sistema responde en el puerto 8420 de la red de tu casa; apagado, no responde nada. Con el cortafuegos en Público, ningún celular puede llegar."
+
+msgctxt "#66302"
+msgid "Let a phone in"
+msgstr "Añadir un teléfono"
+
+msgctxt "#66303"
+msgid "Shows a code for the phone's camera, and then asks here what that phone may do. You can take the permission away at any time."
+msgstr "Enseña un código para la cámara del celular y después pregunta aquí qué puede hacer ese celular. Puedes quitarle el permiso cuando quieras."
+
+msgctxt "#66304"
+msgid "Phones that can control this TV"
+msgstr "Teléfonos que pueden manejar esta tele"
+
+msgctxt "#66305"
+msgid "What each phone may do, its name and when it was last used. One that you remove can do nothing from that moment."
+msgstr "Qué puede hacer cada teléfono, su nombre y cuándo se usó por última vez. El que quites deja de poder hacer nada en ese momento."
+
+msgctxt "#66306"
+msgid "Hades in your browser could not be turned on"
+msgstr "No se ha podido encender Hades en el navegador"
+
+msgctxt "#66307"
+msgid "The part of the system that answers phones did not start. Restart the system and try again; the log of Kodi says why."
+msgstr "La parte del sistema que responde a los teléfonos no ha arrancado. Reinicia el sistema y vuelve a probar; el registro de Kodi dice por qué."
+
+msgctxt "#66308"
+msgid "Point the camera of your phone at the code"
+msgstr "Apunta con la cámara del celular al código"
+
+msgctxt "#66309"
+msgid "Or write this address in its browser:"
+msgstr "O escribe esta dirección en su navegador:"
+
+msgctxt "#66310"
+msgid "Time left:"
+msgstr "Tiempo que queda:"
+
+msgctxt "#66311"
+msgid "This PC has no network. Connect it to the one of your phone first."
+msgstr "Este PC no tiene red. Conéctalo antes a la misma que tu celular."
+
+msgctxt "#66312"
+msgid "Guest"
+msgstr "Invitado"
+
+msgctxt "#66313"
+msgid "Remote control"
+msgstr "Control remoto"
+
+msgctxt "#66314"
+msgid "Picture and sound"
+msgstr "Imagen y sonido"
+
+msgctxt "#66315"
+msgid "Administer"
+msgstr "Administrar"
+
+msgctxt "#66316"
+msgid "Only for today. Sees what is playing, pauses it and changes the volume."
+msgstr "Solo por hoy. Ve lo que suena, lo pausa y cambia el volumen."
+
+msgctxt "#66317"
+msgid "Uses the whole TV: moves around it, plays, searches and writes. It does not get into the settings or set up add-ons."
+msgstr "Maneja toda la tele: se mueve por ella, pone cosas, busca y escribe. No entra en los ajustes ni configura complementos."
+
+msgctxt "#66318"
+msgid "The same as the remote control, and it also adjusts the picture and the sound."
+msgstr "Lo mismo que el control remoto, y además ajusta la imagen y el sonido."
+
+msgctxt "#66319"
+msgid "All of it, and also the settings, the add-ons and the files. Only for your own phone."
+msgstr "Todo, y además los ajustes, los complementos y los archivos. Solo para tu propio celular."
+
+msgctxt "#66320"
+msgid "{0:s} wants to control this TV"
+msgstr "{0:s} quiere manejar esta tele"
+
+msgctxt "#66321"
+msgid "A phone"
+msgstr "Un teléfono"
+
+msgctxt "#66322"
+msgid "The phone has to show this same number. If it does not, say no."
+msgstr "El celular tiene que enseñar este mismo número. Si no es así, di que no."
+
+msgctxt "#66323"
+msgid "No, do not let it in"
+msgstr "No, no le dejes entrar"
+
+msgctxt "#66324"
+msgid "{0:s} can now control this TV"
+msgstr "{0:s} ya puede manejar esta tele"
+
+msgctxt "#66325"
+msgid "To change what it may do, or to take it away: Settings > Services > Control > Phones that can control this TV"
+msgstr "Para cambiar lo que puede hacer, o quitárselo: Ajustes > Servicios > Control > Teléfonos que pueden manejar esta tele"
+
+msgctxt "#66326"
+msgid "No phone got in: the time ran out, or the phone went away"
+msgstr "No ha entrado ningún teléfono: se acabó el tiempo, o el celular se fue"
+
+msgctxt "#66327"
+msgid "Another code"
+msgstr "Otro código"
+
+msgctxt "#66328"
+msgid "This phone wrote the address instead of reading the code: compare the number well."
+msgstr "Este teléfono ha escrito la dirección en vez de leer el código: compara bien el número."
+
+msgctxt "#66329"
+msgid "No phone can control this TV yet"
+msgstr "Todavía no hay ningún teléfono que pueda manejar esta tele"
+
+msgctxt "#66330"
+msgid "What it may do"
+msgstr "Qué puede hacer"
+
+msgctxt "#66332"
+msgid "Remove this phone"
+msgstr "Quitar este teléfono"
+
+msgctxt "#66333"
+msgid "Remove all of them"
+msgstr "Quitarlos todos"
+
+msgctxt "#66334"
+msgid "last used {0:s}"
+msgstr "usado por última vez el {0:s}"
+
+msgctxt "#66336"
+msgid "until {0:s}"
+msgstr "hasta el {0:s}"
+
+msgctxt "#66337"
+msgid "It can do nothing until you let it in again"
+msgstr "No puede hacer nada hasta que le dejes entrar otra vez"
+
+msgctxt "#66338"
+msgid "None of them will be able to control this TV until you let them in again."
+msgstr "Ninguno podrá manejar esta tele hasta que les dejes entrar otra vez."
+
+msgctxt "#66339"
+msgid "Nothing changes, and that phone cannot do anything."
+msgstr "No cambia nada, y ese celular no puede hacer nada."
+
+msgctxt "#66340"
+msgid "This phone may not install or set up add-ons"
+msgstr "Este teléfono no puede instalar ni configurar complementos"
+
+msgctxt "#66341"
+msgid "That permission is only given with the remote control of the TV"
+msgstr "Ese permiso solo se da con el control remoto de la tele"

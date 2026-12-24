@@ -75,12 +75,14 @@ if(ENABLE_DVBRIDGE)
                       GUIDialogHadesCompare.cpp
                       GUIDialogHadesMiniInfo.cpp
                       GUIDialogHadesOverlay.cpp
+                      GUIDialogHadesPhone.cpp
                       GUIDialogHadesScopes.cpp
                       HadesPanelActions.cpp)
   list(APPEND HEADERS GUIDialogHadesBadges.h
                       GUIDialogHadesCompare.h
                       GUIDialogHadesMiniInfo.h
                       GUIDialogHadesOverlay.h
+                      GUIDialogHadesPhone.h
                       GUIDialogHadesScopes.h
                       HadesPanelActions.h)
 endif()

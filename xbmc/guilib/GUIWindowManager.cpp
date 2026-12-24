@@ -133,6 +133,7 @@ void DiscardPayload(KODI::MESSAGING::ThreadMessage& msg)
 #include "dialogs/GUIDialogHadesBadges.h"
 #include "dialogs/GUIDialogHadesCompare.h"
 #include "dialogs/GUIDialogHadesMiniInfo.h"
+#include "dialogs/GUIDialogHadesPhone.h"
 #include "dialogs/GUIDialogHadesScopes.h"
 #endif
 #include "dialogs/GUIDialogPlayerProcessInfo.h"
@@ -313,6 +314,7 @@ void CGUIWindowManager::CreateWindows()
   Add(new CGUIDialogHadesBadges);
   Add(new CGUIDialogHadesCompare);
   Add(new CGUIDialogHadesMiniInfo);
+  Add(new CGUIDialogHadesPhone);
 #endif
   Add(new CGUIDialogSlider);
   Add(new CGUIDialogMusicOSD);
@@ -2010,6 +2012,15 @@ int CGUIWindowManager::GetActiveWindowOrDialog() const
 
   // get the currently active window
   return GetActiveWindow() & WINDOW_ID_MASK;
+}
+
+std::vector<int> CGUIWindowManager::GetActiveDialogs() const
+{
+  std::unique_lock lock(CServiceBroker::GetWinSystem()->GetGfxContext());
+  std::vector<int> ids;
+  for (const auto& window : m_activeDialogs)
+    ids.push_back(window->GetID());
+  return ids;
 }
 
 bool CGUIWindowManager::IsWindowActive(int id, bool ignoreClosing /* = true */) const

@@ -251,6 +251,8 @@ public:
   bool IsModalDialogTopmost(int id) const;
   bool IsModalDialogTopmost(const std::string &xmlFile) const;
   bool IsWindowActive(int id, bool ignoreClosing = true) const;
+  //! Hades: the ids of the dialogs that are open, the first one opened first
+  std::vector<int> GetActiveDialogs() const;
   bool IsWindowVisible(int id) const;
   bool IsWindowActive(const std::string &xmlFile, bool ignoreClosing = true) const;
   bool IsWindowVisible(const std::string &xmlFile) const;

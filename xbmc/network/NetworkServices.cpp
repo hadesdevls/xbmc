@@ -19,6 +19,11 @@
 #include "network/EventServer.h"
 #include "network/Network.h"
 #include "network/TCPServer.h"
+#ifdef HAVE_DVBRIDGE
+#include "dialogs/GUIDialogHadesPhone.h"
+#include "guilib/WindowIDs.h"
+#include "network/hadesweb/HadesWeb.h"
+#endif
 #include "resources/LocalizeStrings.h"
 #include "resources/ResourcesComponent.h"
 #include "settings/AdvancedSettings.h"
@@ -132,6 +137,9 @@ CNetworkServices::CNetworkServices()
              CSettings::SETTING_SERVICES_UPNPSERVER,
              CSettings::SETTING_SERVICES_UPNPRENDERER,
              CSettings::SETTING_SERVICES_UPNPCONTROLLER,
+             CSettings::SETTING_SERVICES_HADESWEB,
+             CSettings::SETTING_SERVICES_HADESWEBADD,
+             CSettings::SETTING_SERVICES_HADESWEBPHONES,
              CSettings::SETTING_SERVICES_ESENABLED,
              CSettings::SETTING_SERVICES_ESPORT,
              CSettings::SETTING_SERVICES_ESALLINTERFACES,
@@ -393,6 +401,21 @@ bool CNetworkServices::OnSettingChanging(const std::shared_ptr<const CSetting>& 
   else
 #endif // HAS_UPNP
 
+#ifdef HAVE_DVBRIDGE
+  // Hades: the page in a phone's browser. The port is there only from here on, and while it is on
+  if (settingId == CSettings::SETTING_SERVICES_HADESWEB)
+  {
+    if (!std::static_pointer_cast<const CSettingBool>(setting)->GetValue())
+      CHadesWeb::Get().Stop();
+    else if (!CHadesWeb::Get().Start())
+    {
+      HELPERS::ShowOKDialogText(CVariant{66306}, CVariant{66307});
+      return false;
+    }
+    return true;
+  }
+#endif
+
   if (settingId == CSettings::SETTING_SERVICES_ESENABLED)
   {
     if (std::static_pointer_cast<const CSettingBool>(setting)->GetValue())
@@ -537,9 +560,31 @@ bool CNetworkServices::OnSettingUpdate(const std::shared_ptr<CSetting>& setting,
   return false;
 }
 
+void CNetworkServices::OnSettingAction(const std::shared_ptr<const CSetting>& setting)
+{
+#ifdef HAVE_DVBRIDGE
+  if (setting && setting->GetId() == CSettings::SETTING_SERVICES_HADESWEBADD)
+  {
+    if (auto* dialog =
+            CServiceBroker::GetGUI()->GetWindowManager().GetWindow<CGUIDialogHadesPhone>(WINDOW_DIALOG_HADES_PHONE))
+      dialog->Open();
+  }
+  else if (setting && setting->GetId() == CSettings::SETTING_SERVICES_HADESWEBPHONES)
+    CGUIDialogHadesPhone::ShowPhones();
+#endif
+}
+
 void CNetworkServices::Start()
 {
   StartZeroconf();
+#ifdef HAVE_DVBRIDGE
+  // Hades: the page in a phone's browser
+  if (m_settings->GetBool(CSettings::SETTING_SERVICES_HADESWEB) && !CHadesWeb::Get().Start())
+    CGUIDialogKaiToast::QueueNotification(
+        CGUIDialogKaiToast::Warning,
+        CServiceBroker::GetResourcesComponent().GetLocalizeStrings().Get(66306),
+        CServiceBroker::GetResourcesComponent().GetLocalizeStrings().Get(66307));
+#endif
   if (m_settings->GetBool(CSettings::SETTING_SERVICES_UPNP))
     StartUPnP();
   if (m_settings->GetBool(CSettings::SETTING_SERVICES_ESENABLED) && !StartEventServer())
@@ -595,6 +640,9 @@ void CNetworkServices::Start()
 
 void CNetworkServices::Stop(bool bWait)
 {
+#ifdef HAVE_DVBRIDGE
+  CHadesWeb::Get().Stop();
+#endif
   if (bWait)
   {
     StopUPnP(bWait);

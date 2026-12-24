@@ -31930,3 +31930,243 @@ msgstr ""
 msgctxt "#66235"
 msgid "Spline, shadows kept"
 msgstr ""
+
+#. Hades: the name of the function: a phone, tablet or computer controls the TV with its browser
+#: system/settings/settings.xml
+msgctxt "#66300"
+msgid "Hades in your browser"
+msgstr ""
+
+#. Hades: help of the setting above
+#: system/settings/settings.xml
+msgctxt "#66301"
+msgid "Controls this TV from a phone, a tablet or a computer with its browser, without installing anything. Nobody gets in until you let them in here. While it is on, this system answers on port 8420 of your home network; while it is off, nothing does. With the firewall set to Public, no phone can reach it."
+msgstr ""
+
+#. Hades: a button: shows the code that lets one phone in
+#: system/settings/settings.xml
+msgctxt "#66302"
+msgid "Let a phone in"
+msgstr ""
+
+#. Hades: help of the button above
+#: system/settings/settings.xml
+msgctxt "#66303"
+msgid "Shows a code for the phone's camera, and then asks here what that phone may do. You can take the permission away at any time."
+msgstr ""
+
+#. Hades: a button, and the title of the list that it opens
+#: system/settings/settings.xml
+msgctxt "#66304"
+msgid "Phones that can control this TV"
+msgstr ""
+
+#. Hades: help of the button above
+#: system/settings/settings.xml
+msgctxt "#66305"
+msgid "What each phone may do, its name and when it was last used. One that you remove can do nothing from that moment."
+msgstr ""
+
+#. Hades: an error, over the text 66307
+#: xbmc/network/NetworkServices.cpp
+msgctxt "#66306"
+msgid "Hades in your browser could not be turned on"
+msgstr ""
+
+#. Hades: the error above explained
+#: xbmc/network/NetworkServices.cpp
+msgctxt "#66307"
+msgid "The part of the system that answers phones did not start. Restart the system and try again; the log of Kodi says why."
+msgstr ""
+
+#. Hades: the window that lets a phone in, next to a QR code
+#: system/hades/overlays/DialogHadesPhone.xml
+msgctxt "#66308"
+msgid "Point the camera of your phone at the code"
+msgstr ""
+
+#. Hades: the window that lets a phone in, over an address
+#: system/hades/overlays/DialogHadesPhone.xml
+msgctxt "#66309"
+msgid "Or write this address in its browser:"
+msgstr ""
+
+#. Hades: the window that lets a phone in, before a countdown such as 1:45
+#: system/hades/overlays/DialogHadesPhone.xml
+msgctxt "#66310"
+msgid "Time left:"
+msgstr ""
+
+#. Hades: the window that lets a phone in, where there is no network
+#: system/hades/overlays/DialogHadesPhone.xml
+msgctxt "#66311"
+msgid "This PC has no network. Connect it to the one of your phone first."
+msgstr ""
+
+#. Hades: a permission of a phone: sees what plays, pauses it and changes the volume
+#: xbmc/dialogs/GUIDialogHadesPhone.cpp
+msgctxt "#66312"
+msgid "Guest"
+msgstr ""
+
+#. Hades: a permission of a phone: a remote control
+#: xbmc/dialogs/GUIDialogHadesPhone.cpp
+msgctxt "#66313"
+msgid "Remote control"
+msgstr ""
+
+#. Hades: a permission of a phone: a remote control that also adjusts the picture and the sound
+#: xbmc/dialogs/GUIDialogHadesPhone.cpp
+msgctxt "#66314"
+msgid "Picture and sound"
+msgstr ""
+
+#. Hades: a permission of a phone: everything, the settings and the add-ons too
+#: xbmc/dialogs/GUIDialogHadesPhone.cpp
+msgctxt "#66315"
+msgid "Administer"
+msgstr ""
+
+#. Hades: the permission Guest explained
+#: xbmc/dialogs/GUIDialogHadesPhone.cpp
+msgctxt "#66316"
+msgid "Only for today. Sees what is playing, pauses it and changes the volume."
+msgstr ""
+
+#. Hades: the permission Remote control explained
+#: xbmc/dialogs/GUIDialogHadesPhone.cpp
+msgctxt "#66317"
+msgid "Uses the whole TV: moves around it, plays, searches and writes. It does not get into the settings or set up add-ons."
+msgstr ""
+
+#. Hades: the permission Picture and sound explained
+#: xbmc/dialogs/GUIDialogHadesPhone.cpp
+msgctxt "#66318"
+msgid "The same as the remote control, and it also adjusts the picture and the sound."
+msgstr ""
+
+#. Hades: the permission Administer explained
+#: xbmc/dialogs/GUIDialogHadesPhone.cpp
+msgctxt "#66319"
+msgid "All of it, and also the settings, the add-ons and the files. Only for your own phone."
+msgstr ""
+
+#. Hades: {0:s} is the name of a phone
+#: xbmc/dialogs/GUIDialogHadesPhone.cpp
+msgctxt "#66320"
+msgid "{0:s} wants to control this TV"
+msgstr ""
+
+#. Hades: a phone that said no name
+#: xbmc/dialogs/GUIDialogHadesPhone.cpp
+msgctxt "#66321"
+msgid "A phone"
+msgstr ""
+
+#. Hades: under a number of six digits that the phone shows too
+#: system/hades/overlays/DialogHadesPhone.xml
+msgctxt "#66322"
+msgid "The phone has to show this same number. If it does not, say no."
+msgstr ""
+
+#. Hades: a button, the answer no: the phone is not let in
+#: system/hades/overlays/DialogHadesPhone.xml
+msgctxt "#66323"
+msgid "No, do not let it in"
+msgstr ""
+
+#. Hades: {0:s} is the name of a phone
+#: xbmc/dialogs/GUIDialogHadesPhone.cpp
+msgctxt "#66324"
+msgid "{0:s} can now control this TV"
+msgstr ""
+
+#. Hades: where to change it later: the names are those of Kodi's settings
+#: system/hades/overlays/DialogHadesPhone.xml
+msgctxt "#66325"
+msgid "To change what it may do, or to take it away: Settings > Services > Control > Phones that can control this TV"
+msgstr ""
+
+#. Hades: the window that lets a phone in: it is over without one
+#: system/hades/overlays/DialogHadesPhone.xml
+msgctxt "#66326"
+msgid "No phone got in: the time ran out, or the phone went away"
+msgstr ""
+
+#. Hades: a button: a new code
+#: system/hades/overlays/DialogHadesPhone.xml
+msgctxt "#66327"
+msgid "Another code"
+msgstr ""
+
+#. Hades: a phone that did not read the code with its camera
+#: system/hades/overlays/DialogHadesPhone.xml
+msgctxt "#66328"
+msgid "This phone wrote the address instead of reading the code: compare the number well."
+msgstr ""
+
+#. Hades: the list of phones is empty
+#: xbmc/dialogs/GUIDialogHadesPhone.cpp
+msgctxt "#66329"
+msgid "No phone can control this TV yet"
+msgstr ""
+
+#. Hades: in the menu of a phone
+#: xbmc/dialogs/GUIDialogHadesPhone.cpp
+msgctxt "#66330"
+msgid "What it may do"
+msgstr ""
+
+#. Hades: in the menu of a phone
+#: xbmc/dialogs/GUIDialogHadesPhone.cpp
+msgctxt "#66332"
+msgid "Remove this phone"
+msgstr ""
+
+#. Hades: under the list of phones
+#: xbmc/dialogs/GUIDialogHadesPhone.cpp
+msgctxt "#66333"
+msgid "Remove all of them"
+msgstr ""
+
+#. Hades: {0:s} is a date
+#: xbmc/dialogs/GUIDialogHadesPhone.cpp
+msgctxt "#66334"
+msgid "last used {0:s}"
+msgstr ""
+
+#. Hades: {0:s} is a date and a time
+#: xbmc/dialogs/GUIDialogHadesPhone.cpp
+msgctxt "#66336"
+msgid "until {0:s}"
+msgstr ""
+
+#. Hades: under Remove this phone and Remove all of them
+#: xbmc/dialogs/GUIDialogHadesPhone.cpp
+msgctxt "#66337"
+msgid "It can do nothing until you let it in again"
+msgstr ""
+
+#. Hades: a question
+#: xbmc/dialogs/GUIDialogHadesPhone.cpp
+msgctxt "#66338"
+msgid "None of them will be able to control this TV until you let them in again."
+msgstr ""
+
+#. Hades: the answer no explained
+#: system/hades/overlays/DialogHadesPhone.xml
+msgctxt "#66339"
+msgid "Nothing changes, and that phone cannot do anything."
+msgstr ""
+
+#. Hades: a notice
+#: xbmc/network/hadesweb/HadesWeb.cpp
+msgctxt "#66340"
+msgid "This phone may not install or set up add-ons"
+msgstr ""
+
+#. Hades: a notice: the permission Administer
+#: xbmc/dialogs/GUIDialogHadesPhone.cpp
+msgctxt "#66341"
+msgid "That permission is only given with the remote control of the TV"
+msgstr ""

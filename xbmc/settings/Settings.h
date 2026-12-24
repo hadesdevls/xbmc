@@ -412,6 +412,10 @@ public:
   static constexpr auto SETTING_SERVICES_WEBSERVERPASSWORD = "services.webserverpassword";
   static constexpr auto SETTING_SERVICES_WEBSERVERSSL = "services.webserverssl";
   static constexpr auto SETTING_SERVICES_WEBSKIN = "services.webskin";
+  // Hades: the page in a phone's browser (CHadesWeb)
+  static constexpr auto SETTING_SERVICES_HADESWEB = "services.hadesweb";
+  static constexpr auto SETTING_SERVICES_HADESWEBADD = "services.hadeswebadd";
+  static constexpr auto SETTING_SERVICES_HADESWEBPHONES = "services.hadeswebphones";
   static constexpr auto SETTING_SERVICES_ESENABLED = "services.esenabled";
   static constexpr auto SETTING_SERVICES_ESPORT = "services.esport";
   static constexpr auto SETTING_SERVICES_ESPORTRANGE = "services.esportrange";

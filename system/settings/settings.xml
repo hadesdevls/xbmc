@@ -2869,6 +2869,29 @@
       </group>
     </category>
     <category id="control" label="14223" help="36327">
+      <!-- Hades: the TV controlled from a page in a phone's browser (CHadesWeb) -->
+      <group id="4" label="66300">
+        <requirement>HAS_HADES_WEB</requirement>
+        <setting id="services.hadesweb" type="boolean" label="66300" help="66301">
+          <level>0</level>
+          <default>false</default>
+          <control type="toggle" />
+        </setting>
+        <setting id="services.hadeswebadd" parent="services.hadesweb" type="action" label="66302" help="66303">
+          <level>0</level>
+          <dependencies>
+            <dependency type="enable" setting="services.hadesweb">true</dependency>
+          </dependencies>
+          <control type="button" format="action" />
+        </setting>
+        <setting id="services.hadeswebphones" parent="services.hadesweb" type="action" label="66304" help="66305">
+          <level>0</level>
+          <dependencies>
+            <dependency type="enable" setting="services.hadesweb">true</dependency>
+          </dependencies>
+          <control type="button" format="action" />
+        </setting>
+      </group>
       <group id="1" label="33101">
         <requirement>HAS_WEB_SERVER</requirement>
         <setting id="services.webserver" type="boolean" label="263" help="36328">
