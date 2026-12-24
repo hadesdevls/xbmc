@@ -2355,7 +2355,7 @@ void CWinSystemGbmGLESContext::DVPathRecall()
     return std::string(value ? reinterpret_cast<const char*>(value) : "");
   };
   // ... and what advancedsettings.xml can turn off or force to measure it (video/dvearlymask,
-  // video/dvstepdown).
+  // video/dvstepdown), or change (video/dvccmcomposer: the composer, whose work is not the same).
   const std::string renderer = text(GL_RENDERER);
   const auto component = CServiceBroker::GetSettingsComponent();
   const auto settings = component ? component->GetSettings() : nullptr;
@@ -2368,7 +2368,8 @@ void CWinSystemGbmGLESContext::DVPathRecall()
                           (advanced && !advanced->m_videoDVEarlyMask ? "\nno early mask" : "") +
                           (advanced && advanced->m_videoDVStepDown > 0
                                ? "\nstep-down " + std::to_string(advanced->m_videoDVStepDown)
-                               : std::string()));
+                               : std::string()) +
+                          (advanced && !advanced->m_videoDVCCMComposer ? "\nlibplacebo composer" : ""));
   m_dvPathNamed = true;
   // ... and the fidelity step-down levels found for the picture formats (CDVStepDown), kept the
   // same way in a setting of their own
