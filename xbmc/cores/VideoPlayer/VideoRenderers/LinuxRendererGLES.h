@@ -196,6 +196,10 @@ protected:
   //! reference display (DVBRIDGE::WantsPlainMapping()), and this renderer can draw it so
   bool WantsPlainMapping(const VideoPicture& picture) const;
   std::atomic<bool> m_plainMap{false};
+  //! Hades: ... or an HDR10 or HDR10+ picture adapted to the display by the bridge
+  //! (DVBRIDGE::WantsHdr10Adapt()), drawn the same way to an HDR10 output, and this renderer can
+  bool WantsHdr10Adapt(const VideoPicture& picture) const;
+  bool m_plainAdapt = false; //!< m_plainMap is that
   //! pictures in a row that could not be mapped, and the last of them
   unsigned int m_plainFailures = 0;
   unsigned int m_plainFailedSerial = 0;

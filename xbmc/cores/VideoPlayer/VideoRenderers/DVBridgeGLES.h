@@ -444,6 +444,21 @@ public:
    * \return true: nothing of it is taken from the picture's Dolby Vision metadata
    */
   static bool ConversionOutputSdr(const VideoPicture& picture, VideoPicture& output);
+  /*!
+   * \brief Hades: what an HDR10 output is told of an HDR10 or HDR10+ picture that is not
+   *        reconstructed, adapted to the display (mapping: its peak and gamut, DVBRIDGE_HDR10_TARGET_
+   *        HDR10)
+   * \param[out] output the picture as it is sent: PQ, BT.2020, at the depth of the stream; where the
+   *             curve takes its peak (the mastering display's, else MaxCLL: as libplacebo takes it)
+   *             above that of the display, the peak of the display as the mastering maximum and as
+   *             MaxCLL (MaxCLL kept where it is lower), MaxFALL not known (the mapping changes the
+   *             average of a frame); else the values of the video; the primaries of the gamut it is
+   *             mapped into; never HDR10+ (its dynamic metadata describe the picture as mastered)
+   * \return false where the mapping is no adaptation to a display (off, or to SDR)
+   */
+  static bool ConversionOutputAdapted(const VideoPicture& picture,
+                                      VideoPicture& output,
+                                      const dvbridge_hdr10_mapping& mapping);
 
 private:
   bool Fail(const char* stage);
