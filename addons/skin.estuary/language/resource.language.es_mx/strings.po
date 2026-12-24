@@ -3169,3 +3169,27 @@ msgstr "HDR en pantallas sin Dolby Vision, y proyectores"
 msgctxt "#32510"
 msgid "HDR at more than 8 bits where the card sends RGB at 8 (NVIDIA)"
 msgstr "HDR a más de 8 bits donde la tarjeta envía RGB a 8 (NVIDIA)"
+
+#: system/settings/settings.xml
+#. setting label "videoscreen.hadesdvcm40manual" (core #41120)
+msgctxt "#32600"
+msgid "Tone mapping v4.0: set the TV's peak by hand"
+msgstr "Mapeo de tonos v4.0: fijar a mano el brillo máximo de la tele"
+
+#: system/settings/settings.xml
+#. help of setting "videoscreen.hadesdvcm40manual" (core #41121)
+msgctxt "#32601"
+msgid "Some TVs declare a wrong peak brightness in the information they give Hades. The automatic choices of the tone mapping (v4.0) then judge wrongly whether a video is brighter than the TV. Turn this on and set the real peak below. It changes nothing while the tone mapping (v4.0) is \"As in the video\". Applies from the next video."
+msgstr "Algunas teles declaran un brillo máximo equivocado en la información que dan a Hades, y las opciones automáticas del mapeo de tonos (v4.0) juzgan mal si un video es más brillante que la tele. Actívalo y fija abajo el brillo máximo real. No cambia nada mientras el mapeo de tonos (v4.0) esté en «Como en el video». Se aplica desde el siguiente video."
+
+#: system/settings/settings.xml
+#. setting label "videoscreen.hadesdvcm40peak" (core #41122)
+msgctxt "#32602"
+msgid "Tone mapping v4.0: peak brightness of the TV"
+msgstr "Mapeo de tonos v4.0: brillo máximo de la tele"
+
+#: system/settings/settings.xml
+#. help of setting "videoscreen.hadesdvcm40peak" (core #41123)
+msgctxt "#32603"
+msgid "The peak brightness of the TV in cd/m², as measured or as its maker states it. Used only while \"Tone mapping v4.0: set the TV's peak by hand\" is on. Applies from the next video."
+msgstr "El brillo máximo de la tele en cd/m², medido o el que da su fabricante. Solo se usa mientras «Mapeo de tonos v4.0: fijar a mano el brillo máximo de la tele» esté activado. Se aplica desde el siguiente video."

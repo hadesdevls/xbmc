@@ -3314,3 +3314,27 @@ msgstr ""
 msgctxt "#32510"
 msgid "HDR at more than 8 bits where the card sends RGB at 8 (NVIDIA)"
 msgstr ""
+
+#: system/settings/settings.xml
+#. setting label "videoscreen.hadesdvcm40manual" (core #41120)
+msgctxt "#32600"
+msgid "Tone mapping v4.0: set the TV's peak by hand"
+msgstr ""
+
+#: system/settings/settings.xml
+#. help of setting "videoscreen.hadesdvcm40manual" (core #41121)
+msgctxt "#32601"
+msgid "Some TVs declare a wrong peak brightness in the information they give Hades. The automatic choices of the tone mapping (v4.0) then judge wrongly whether a video is brighter than the TV. Turn this on and set the real peak below. It changes nothing while the tone mapping (v4.0) is \"As in the video\". Applies from the next video."
+msgstr ""
+
+#: system/settings/settings.xml
+#. setting label "videoscreen.hadesdvcm40peak" (core #41122)
+msgctxt "#32602"
+msgid "Tone mapping v4.0: peak brightness of the TV"
+msgstr ""
+
+#: system/settings/settings.xml
+#. help of setting "videoscreen.hadesdvcm40peak" (core #41123)
+msgctxt "#32603"
+msgid "The peak brightness of the TV in cd/m², as measured or as its maker states it. Used only while \"Tone mapping v4.0: set the TV's peak by hand\" is on. Applies from the next video."
+msgstr ""

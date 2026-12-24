@@ -626,6 +626,9 @@ std::string CGUIDialogSettingsBase::GetLocalizedString(uint32_t labelId) const
   // the black of the display for Dolby Vision Low-Latency (System > Display): label, help
   if (labelId >= 40980 && labelId <= 40983)
     return CGUIUtils::GetHadesString(labelId, 32276 + (labelId - 40980));
+  // the peak of the content mapping v4.0 set by hand (System > Display): labels, help
+  if (labelId >= 41120 && labelId <= 41123)
+    return CGUIUtils::GetHadesString(labelId, 32600 + (labelId - 41120));
   // the help of the Monitor setting (System > Display), in place of Kodi's #40803
   if (labelId == 39853)
     return CGUIUtils::GetHadesString(39853, 31724);
