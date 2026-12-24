@@ -969,16 +969,25 @@ bool NamesDisplayOutput(const AESinkDevice& dev)
 // stream reloads the settings and opened the device that is not there, which left the engine
 // without a sink (a report of 2026-10-17: no sound in a whole session, with the TV on the only
 // HDMI output that had a display). The decision is ActiveAE::INTERNAL::FollowedDisplayOutput().
+//
+// Hades: before that, by the displays (ActiveAE::INTERNAL::OutputForDisplayInUse(), when displays
+// is given): the output of the display that the setting was chosen with, whatever its number now,
+// and, where only the display in use is lit, the output of that display in place of an output of
+// another display.
 std::string CActiveAESink::FollowDisplay(const std::string& device,
                                          const std::string& followed,
                                          bool passthrough,
                                          bool* missing,
-                                         bool* familyListed) const
+                                         bool* familyListed,
+                                         const INTERNAL::SoundDisplays* displays,
+                                         INTERNAL::DisplayInUseChoice* choice) const
 {
   if (missing)
     *missing = false;
   if (familyListed)
     *familyListed = false;
+  if (choice)
+    *choice = INTERNAL::DisplayInUseChoice::NONE;
   const AESinkDevice dev = CAESinkFactory::ParseDevice(device);
   const auto sinks = SinkInfo();
   if (dev.driver.empty() || dev.name.empty())
@@ -1004,6 +1013,7 @@ std::string CActiveAESink::FollowDisplay(const std::string& device,
                               : FollowCandidate::Display::UNKNOWN;
       candidate.usable = IsUsableFor(d, passthrough);
       candidate.family = INTERNAL::OutputFamily(d.m_deviceName, d.GetFriendlyName());
+      candidate.identity = d.m_displayIdentity;
       outputs.push_back(std::move(candidate));
       there = there || d.m_deviceName == dev.name;
     }
@@ -1011,9 +1021,17 @@ std::string CActiveAESink::FollowDisplay(const std::string& device,
     // (only an output of the same driver is followed to)
     const AESinkDevice was = CAESinkFactory::ParseDevice(followed);
     const std::string family = INTERNAL::OutputFamily(dev.name, dev.friendlyName);
-    const int other = INTERNAL::FollowedDisplayOutput(
-        outputs, dev.name, NamesDisplayOutput(dev),
-        was.driver == sink.m_sinkName ? was.name : std::string(), family);
+    INTERNAL::DisplayInUseChoice decided = INTERNAL::DisplayInUseChoice::NONE;
+    int other = displays ? INTERNAL::OutputForDisplayInUse(
+                               outputs, dev.name, NamesDisplayOutput(dev), displays->remembered,
+                               displays->driven, displays->lightOthers, decided)
+                         : -1;
+    if (other < 0)
+      other = INTERNAL::FollowedDisplayOutput(
+          outputs, dev.name, NamesDisplayOutput(dev),
+          was.driver == sink.m_sinkName ? was.name : std::string(), family);
+    if (choice)
+      *choice = decided;
     if (missing)
       *missing = !there;
     if (familyListed)

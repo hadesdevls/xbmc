@@ -3777,6 +3777,18 @@ msgid "For an NVIDIA graphics card that sends the sound to the TV or the receive
 msgstr ""
 
 #: system/settings/settings.xml
+#. Hades: label of setting "audiooutput.hadeslightforsound" (core #41852)
+msgctxt "#32952"
+msgid "Keep the display of the audio output on"
+msgstr ""
+
+#: system/settings/settings.xml
+#. Hades: help of setting "audiooutput.hadeslightforsound" (core #41853)
+msgctxt "#32953"
+msgid "Hades lights only the display that shows the picture (System > Display > Monitor), and the sound goes to the audio output of that display, whatever number that output has today. Turn this on only if the sound goes to a device on another output of the graphics card, such as an AV receiver on its own HDMI output: the display of the audio output chosen above is then kept on, black, for its sound, and if it was off, it comes on with the next video that changes the display mode. Off by default."
+msgstr ""
+
+#: system/settings/settings.xml
 #. Hades: label of setting "videoscreen.hadeshdrgmp" (core #41090)
 msgctxt "#32970"
 msgid "HDR over HDMI on this Intel graphics"

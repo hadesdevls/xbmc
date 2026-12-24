@@ -153,11 +153,23 @@ using OutputKey = std::pair<std::string, std::string>;
  * could have carried it, and the display its ELD names), and the user can keep outputs on with
  * hades-keep-outputs. An audio output that no
  * graphics output carries (analog, S/PDIF, USB) keeps nothing.
+ *
+ * \param lightOthers the Expert setting "Keep the display of the audio output on"
+ *        (audiooutput.hadeslightforsound). Off, its default: only the display in use is lit, and
+ *        nothing is kept on for any sound, not even the output with the picture, which is on
+ *        anyway (so that a move of Kodi to another output leaves no output on behind it). The audio
+ *        engine sends the sound to the output of the display in use
+ *        (ActiveAE::INTERNAL::OutputForDisplayInUse()); what would have been kept goes to the log,
+ *        with every output that could carry sound and its display, once for each change. A session
+ *        of 2026-11-12 (three displays on an RTX 4080 SUPER) had the monitor whose number was in
+ *        the settings lit again at each return from a video, its sound taken for a moment, and the
+ *        notification "The sound of ... comes back" at every start.
  */
 inline SoundDecision OutputsForSound(const std::vector<UTILS::SoundOutput>& sound,
                                      bool published,
                                      const std::vector<GraphicsDevice>& devices,
-                                     const OutputKey& picture = {})
+                                     const OutputKey& picture = {},
+                                     bool lightOthers = true)
 {
   SoundDecision decision;
   const auto keep = [&decision](const GraphicsDevice& device, const GraphicsOutput& output,
@@ -234,6 +246,32 @@ inline SoundDecision OutputsForSound(const std::vector<UTILS::SoundOutput>& soun
   for (const GraphicsDevice& device : devices)
     all.push_back(&device);
 
+  // (lightOthers off: nothing is kept on for its sound, and what would have been is said)
+  const auto finish = [&]()
+  {
+    if (lightOthers)
+      return;
+    for (const SoundKeep& k : decision.keep)
+    {
+      if (k.node == picture.first && k.output == picture.second)
+        continue;
+      std::string why;
+      for (const std::string& w : k.why)
+        why += (why.empty() ? "" : "; ") + w;
+      decision.notes.push_back(
+          k.node + ": " + k.output + " (" +
+          (k.display.Known() ? k.display.Describe() : std::string("no display known")) +
+          ") is not the display in use, and is not kept on for " + why +
+          " (\"Keep the display of the audio output on\" is off: only the display in use is lit, "
+          "and the sound goes to its own output)");
+    }
+    decision.keep.clear();
+    if (published)
+      decision.notes.push_back("only the display in use is lit (" + pictureText +
+                               "); the outputs that could carry sound, each with its display: " +
+                               candidates(all));
+  };
+
   if (!published)
   {
     keepPicture(all, "the audio engine has not said which output it uses: not certain");
@@ -242,6 +280,7 @@ inline SoundDecision OutputsForSound(const std::vector<UTILS::SoundOutput>& soun
         "picture (" +
         pictureText +
         ") stays on until it has; the outputs that could carry its sound: " + candidates(all));
+    finish();
     return decision;
   }
 
@@ -307,6 +346,7 @@ inline SoundDecision OutputsForSound(const std::vector<UTILS::SoundOutput>& soun
     for (const auto& [device, output] : matches)
       keep(*device, *output, how);
   }
+  finish();
   return decision;
 }
 
