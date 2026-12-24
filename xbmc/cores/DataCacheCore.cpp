@@ -135,7 +135,11 @@ void CDataCacheCore::SetVideoStereoMode(std::string mode)
 {
   std::unique_lock lock(m_videoPlayerSection);
 
-  m_playerVideoInfo.stereoMode = std::move(mode);
+  if (m_playerVideoInfo.stereoMode != mode)
+  {
+    m_playerVideoInfo.stereoMode = std::move(mode);
+    m_playerVideoInfo.stereoModeChanged = true;
+  }
 }
 
 std::string CDataCacheCore::GetVideoStereoMode()
@@ -143,6 +147,13 @@ std::string CDataCacheCore::GetVideoStereoMode()
   std::unique_lock lock(m_videoPlayerSection);
 
   return m_playerVideoInfo.stereoMode;
+}
+
+bool CDataCacheCore::ConsumeVideoStereoModeChange(const std::string& mode)
+{
+  std::unique_lock lock(m_videoPlayerSection);
+  return m_playerVideoInfo.stereoMode == mode &&
+         std::exchange(m_playerVideoInfo.stereoModeChanged, false);
 }
 
 void CDataCacheCore::SetVideoSecondView(std::string why)
