@@ -247,6 +247,13 @@ public:
   //! (again after what native output depends on changes, or after a restart), instead of a silent
   //! fallback. Not while the display's information may be old (EDID not read, display gone).
   void DVStreamWithoutNativeOutput();
+  //! Hades: native output sends Dolby Vision Low-Latency because the display offers no other form (a TV input
+  //! in its game mode, CDisplayInfo::SupportsLowLatencyDolbyVisionOnly()), not because the user asked for it:
+  //! a notification tells the user, once while Kodi runs, that Hades maps the picture there and that, with
+  //! the game settings of that input off, the TV maps it itself (Standard), as its own player does. The
+  //! notification of DVStreamWithoutNativeOutput() covers the case where Low-Latency is not sent; nothing told
+  //! a user whose video went out as Low-Latency that the TV's own mapping was one setting away (issue #8).
+  void DVLowLatencyOnlyUsed();
   //! Short code of the reason why native Dolby Vision output is unavailable, from the last
   //! SupportsNativeDVOutput() verdict: settings (turned off by the user), failed, edid, invalid,
   //! legacy, display, output, range, rate or mode; empty if available. Hades: also converter (the
@@ -1062,6 +1069,8 @@ protected:
   std::atomic<unsigned int> m_dvDisplayGeneration{0};
   //! The m_dvDisplayGeneration the Low-Latency notification was shown for, none yet
   std::atomic<unsigned int> m_dvLowLatencyTold{~0u};
+  //! Hades: DVLowLatencyOnlyUsed() has told the user, while Kodi runs
+  std::atomic<bool> m_dvLowLatencyUsedTold{false};
 #endif
   //! Hades: the connector has DVBRIDGE_HDR_YCBCR420 (i915 and amdgpu with the Hades patches), and
   //! the setting for it is shown (SupportsHDRYCbCr420Choice()); read when the output is chosen

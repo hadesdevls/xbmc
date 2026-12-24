@@ -2207,8 +2207,14 @@ msgstr "El Dolby Vision tiene dos formas. Standard: la tele adapta ella misma la
 #: xbmc/windowing/gbm/WinSystemGbm.cpp
 #. Hades: notification for a Dolby Vision video on a display that offers Low-Latency only, where the output driver can send it; one sentence, the details are in the log (core #59872)
 msgctxt "#51922"
-msgid "The display takes Dolby Vision only as Low-Latency, which some displays do and a TV input does in its game mode. Turn on Dolby Vision for TVs in game mode (Low-Latency) in System > Display to use it."
-msgstr "La pantalla admite Dolby Vision solo como Low-Latency, como hacen algunas pantallas y una entrada de TV en su modo juego. Activa «Dolby Vision para teles en modo juego (Low-Latency)» en Sistema > Pantalla para usarlo."
+msgid "The display takes Dolby Vision only as Low-Latency, as a TV input does in its game mode. Turn off the game settings of that input for Dolby Vision as the TV's own player shows it, or turn on Dolby Vision for TVs in game mode (Low-Latency) in System > Display to use Low-Latency."
+msgstr "La pantalla admite Dolby Vision solo como Low-Latency, como una entrada de TV en su modo juego. Desactiva los ajustes de juego de esa entrada para tener Dolby Vision como lo muestra el reproductor de la propia TV, o activa «Dolby Vision para teles en modo juego (Low-Latency)» en Sistema > Pantalla para usar Low-Latency."
+
+#: xbmc/windowing/gbm/WinSystemGbm.cpp
+#. Hades: notification when native output sends Dolby Vision Low-Latency because the display offers no other form (a TV input in its game mode); once while Kodi runs, the details are in the log (core #63401)
+msgctxt "#55401"
+msgid "This TV input takes Dolby Vision only as Low-Latency (its game mode), so Hades adapts the picture to the TV. To have the TV adapt it itself, as its own player does, turn off the game settings of that input."
+msgstr "Esta entrada de la TV solo admite Dolby Vision como Low-Latency (su modo juego), así que Hades adapta la imagen a la TV. Para que la adapte la propia TV, como hace su reproductor, desactiva los ajustes de juego de esa entrada."
 
 #: system/settings/settings.xml
 #. Hades: label of setting "videoscreen.hadesdvhdmi14b" (core #59878)
