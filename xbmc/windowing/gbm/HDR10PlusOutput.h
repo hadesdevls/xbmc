@@ -8,6 +8,7 @@
 
 #pragma once
 
+#include <algorithm>
 #include <array>
 #include <cstddef>
 #include <cstdint>
@@ -35,9 +36,10 @@ namespace GBM
  *
  * The payload of a frame goes out only while the HDR of its video is signalled as PQ (HDR10:
  * HDR10+ is HDR10 and its metadata), the display declares HDR10+ (its HDR10+ vendor-specific
- * video data block, application version 1 or later) and the connector has HDR10PLUS_VSIF.
- * Otherwise, and for a frame without HDR10+ metadata, what was queued is taken away: the output
- * is plain HDR10, exactly as without this. The decoder gives a picture without metadata of its
+ * video data block, of any application version: Hades reads one of version 0 too) with an
+ * application version that takes the payload's (VersionFits()), and the connector has
+ * HDR10PLUS_VSIF. Otherwise, and for a frame without HDR10+ metadata, what was queued is taken
+ * away: the output is plain HDR10, exactly as without this. The decoder gives a picture without metadata of its
  * own the InfoFrame of the last one that had it, over fewer than 12 in a row
  * (KODI::UTILS::HDR10PLUS::CGap). The HDR InfoFrame is never touched here.
  *
@@ -78,7 +80,9 @@ public:
   struct Output
   {
     bool pq = false; //!< the HDR of the video is signalled, as PQ
-    bool display = false; //!< the display declares HDR10+
+    bool display = false; //!< the display declares HDR10+ (a block of any application version)
+    //! Hades: the application version of the display's block, -1 without one (VersionFits())
+    int receiverVersion = -1;
     bool driver = false; //!< the connector has HDR10PLUS_VSIF
     //! the request of the frame carries no change of the HDR signalling and no modeset. A payload
     //! is never queued with one: a driver that refuses it would take the HDR10 or the mode of the
@@ -90,11 +94,29 @@ public:
     bool withMode = false;
   };
 
+  //! Hades: the application version of a payload (PB4, bits 7 and 6)
+  static int PayloadVersion(const Payload& payload) { return payload[3] >> 6; }
+
+  /*!
+   * \brief Hades: whether a payload goes out to a display whose block declares receiverVersion
+   *        (-1: none): only of a version not above that one, and not above 1, the highest that
+   *        Kodi codes (KODI::UTILS::HDR10PLUS::MakeVsif()). Metadata of version 1 do not go to a
+   *        display of version 0: in version 1 the places of 5 and 10 % of the distribution are not
+   *        what a display of version 0 reads there (percentiles), and a payload is never given
+   *        another version than its own. The display then gets HDR10, as Amlogic does it
+   *        ("HDR10+ not supported, treat as hdr10", for any display that is not of version 1).
+   *        Metadata of version 0 go to a display of version 1 as they are.
+   */
+  static bool VersionFits(const Payload& payload, int receiverVersion)
+  {
+    return receiverVersion >= 0 && PayloadVersion(payload) <= std::min(receiverVersion, 1);
+  }
+
   //! What to queue for a frame (payload: its HDR10+ metadata, nothing without)
   Step Next(const Output& output, const std::optional<Payload>& payload) const
   {
     const bool on = output.pq && output.display && output.driver && !m_refused;
-    if (on && payload)
+    if (on && payload && VersionFits(*payload, output.receiverVersion))
       return m_queued == payload || !(output.alone || output.withMode) ? Step::NOTHING : Step::SEND;
     return m_queued ? Step::CLEAR : Step::NOTHING;
   }
