@@ -170,6 +170,11 @@ class CAdvancedSettings : public ISettingCallback, public ISettingsHandler
     //! Hades: the Dolby Vision renderer makes the picture that the GUI is drawn over only where the
     //! GUI reaches (video/dvdrawntiles; the same bytes). Off for a measurement of what that saves
     bool m_videoDVDrawnTiles;
+    //! Hades: the Dolby Vision renderer copies the packed bytes of the GUI where it is opaque and
+    //! did not change, instead of converting it again (video/dvguicache; the same bytes). Off for a
+    //! measurement of what that saves; video/dvguicachecheck packs those again and compares them
+    bool m_videoDVGuiCache;
+    bool m_videoDVGuiCacheCheck;
     //! Hades: native Dolby Vision Low-Latency shows a test pattern in place of the picture
     //! (video/dvllpattern), for a first look at a display (dvbridge_render_set_ll_pattern())
     bool m_videoDVLLPattern;
