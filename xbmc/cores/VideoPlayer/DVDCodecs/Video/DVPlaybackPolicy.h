@@ -16,6 +16,24 @@ constexpr bool Eligible(bool standardDVDisplay, bool transportAvailable,
          !softwareProbe && !interlaced && !stereo;
 }
 
+/*!
+ * \brief Hades: whether the Dolby Vision metadata that FFmpeg attached to a picture may be that
+ *        of an earlier picture, because the access unit of this one carried none
+ * \param hevc the stream is HEVC
+ * \param codedRpu the picture also came with its RPU as coded (AV_FRAME_DATA_DOVI_RPU_BUFFER)
+ *
+ * FFmpeg's HEVC decoder attaches the last RPU it parsed to every picture, and the RPU as coded
+ * only to the picture whose access unit carried one. Its AV1 decoders attach what they parsed
+ * from the metadata OBU of the picture's own temporal unit and nothing to a picture without
+ * one, and no decoder but the HEVC one attaches the RPU as coded: there the metadata of a
+ * picture is its own. (But for a payload of a kind that FFmpeg does not parse: either decoder
+ * then attaches what it has from before, the HEVC one with the RPU as coded.)
+ */
+constexpr bool RpuRepeated(bool hevc, bool codedRpu)
+{
+  return hevc && !codedRpu;
+}
+
 // Native Dolby Vision Standard output is sent as 3840x2160 progressive at a CTA rate from 23.976
 // to 60 Hz (VICs 93 to 97 and their 1000/1001 variants): Dolby Vision Standard over HDMI goes up
 // to 60 Hz, and the kernel backends accept only these timings.
