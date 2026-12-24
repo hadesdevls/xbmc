@@ -132,6 +132,10 @@ public:
 
   bool SupportsColorimetry(Colorimetry colorimetry) const;
 
+  //! Hades: the maker and the model that the EDID gives ("unknown" when it gives none)
+  const std::string& GetMake() const { return m_make; }
+  const std::string& GetModel() const { return m_model; }
+
 private:
   explicit CDisplayInfo(const std::vector<uint8_t>& edid);
 

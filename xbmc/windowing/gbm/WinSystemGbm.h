@@ -134,6 +134,9 @@ public:
   //! older version only), lowlatency (DV without the Standard interface), none, or empty without
   //! display information.
   std::string DisplayDolbyVisionSupport() const;
+  //! Hades: the display's model as its EDID names it (its maker when it names no model), from
+  //! the same display information; empty when there is none, or the EDID names neither
+  std::string DisplayModel() const;
   //! The display takes native Dolby Vision output at this refresh rate: at 2160p up to 30 Hz only
   //! with a version 1 Dolby Vision block that does not advertise 2160p60.
   bool NativeDVTakesRate(double refresh) const;

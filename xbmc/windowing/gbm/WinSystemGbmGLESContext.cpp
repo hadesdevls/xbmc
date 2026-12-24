@@ -14,6 +14,10 @@
 #include "cores/RetroPlayer/rendering/VideoRenderers/RPRendererDMAOpenGLES.h"
 #include "cores/RetroPlayer/rendering/VideoRenderers/RPRendererFBO.h"
 #include "cores/RetroPlayer/rendering/VideoRenderers/RPRendererOpenGLES.h"
+#include "cores/AudioEngine/Interfaces/AE.h"
+#include "cores/AudioEngine/Utils/AEAudioFormat.h"
+#include "cores/AudioEngine/Utils/AEUtil.h"
+#include "cores/DataCacheCore.h"
 #include "cores/VideoPlayer/DVDCodecs/DVDFactoryCodec.h"
 #include "cores/VideoPlayer/DVDCodecs/Video/DVDVideoCodecDRMPRIME.h"
 #include "cores/VideoPlayer/Process/gbm/ProcessInfoGBM.h"
@@ -38,9 +42,11 @@ extern "C"
 #include <libavutil/pixfmt.h>
 }
 #include "utils/BufferObjectFactory.h"
+#include "utils/CPUInfo.h"
 #include "utils/DMAHeapBufferObject.h"
 #include "utils/DumbBufferObject.h"
 #include "utils/GBMBufferObject.h"
+#include "utils/MemUtils.h"
 #include "utils/UDMABufferObject.h"
 #include "utils/StringUtils.h"
 #include "utils/SystemInfo.h"
@@ -55,6 +61,16 @@ extern "C"
 #include <mutex>
 #include <cstdlib>
 #include <cstring>
+#include <fstream>
+#include <map>
+#include <memory>
+#include <optional>
+#include <string>
+#include <utility>
+
+#include <drm_fourcc.h>
+#include <xf86drm.h>
+#include <xf86drmMode.h>
 #ifdef HAVE_DVBRIDGE
 #include "cores/VideoPlayer/DVDCodecs/Video/DVPlaybackPolicy.h"
 #include "cores/VideoPlayer/DVDStreamInfo.h"
@@ -282,6 +298,7 @@ void CWinSystemGbmGLESContext::PresentRender(bool rendered, bool videoLayer)
     return;
 
   NotifyLimitedInput();
+  PublishPlayerInfo();
 
 #ifdef HAVE_DVBRIDGE
   PublishDVInfo(false);
@@ -1497,6 +1514,32 @@ std::string DVStepText(int low, int high, bool forced)
                       : StringUtils::Format("levels {} to {}", low, high)) +
          (forced ? " (forced)" : "");
 }
+
+// Hades: how many extension blocks of each level there are among these
+std::map<unsigned int, unsigned int> CountLevels(const uint8_t* levels, unsigned int count)
+{
+  std::map<unsigned int, unsigned int> counts;
+  for (unsigned int i = 0; i < count; ++i)
+    counts[levels[i]]++;
+  return counts;
+}
+
+// ... in the player information: "L1 L2×3 L5 L254", by level
+std::string DescribeLevels(const std::map<unsigned int, unsigned int>& counts)
+{
+  std::string text;
+  for (const auto& [level, count] : counts)
+  {
+    if (!count)
+      continue;
+    if (!text.empty())
+      text += ' ';
+    text += "L" + std::to_string(level);
+    if (count > 1)
+      text += "\xc3\x97" + std::to_string(count); // ×
+  }
+  return text;
+}
 } // namespace
 
 void CWinSystemGbmGLESContext::PublishDVInfo(bool force)
@@ -1528,7 +1571,11 @@ void CWinSystemGbmGLESContext::PublishDVInfo(bool force)
       {"hades.dv.l5", ""}, {"hades.dv.l6", ""}, {"hades.dv.mode", ""}, {"hades.dv.shown", ""},
       {"hades.dv.notshown", ""}, {"hades.dv.gap", ""}, {"hades.dv.l1changes", ""},
       {"hades.dv.fel", ""}, {"hades.dv.gpu", ""}, {"hades.dv.headroom", ""},
-      {"hades.dv.path", ""}, {"hades.dv.ahead", ""}, {"hades.dv.step", ""}};
+      {"hades.dv.path", ""}, {"hades.dv.ahead", ""}, {"hades.dv.step", ""},
+      // Hades: for the overview page of the player information
+      {"hades.dv.l1pq", ""}, {"hades.dv.source", ""}, {"hades.dv.l2targets", ""},
+      {"hades.dv.blocks", ""}, {"hades.dv.sent", ""}, {"hades.dv.notsent", ""},
+      {"hades.dv.l5sent", ""}, {"hades.dv.l5origin", ""}};
   if (native && m_dvBridge && m_dvBridge->GetPresentedDetail().valid)
   {
     const auto& d = m_dvBridge->GetPresentedDetail();
@@ -1546,6 +1593,43 @@ void CWinSystemGbmGLESContext::PublishDVInfo(bool force)
           StringUtils::Format("{} / {} / {} / {}", d.l5[0], d.l5[1], d.l5[2], d.l5[3]);
     if (d.l6[0] >= 0)
       info["hades.dv.l6"] = StringUtils::Format("{} / {}", d.l6[0], d.l6[1]);
+    // Hades: the same L1 as the 12-bit PQ codes of the RPU; the source display of the RPU (min /
+    // max nits); the targets of its L2 trims; its blocks and, as the display is sent them, the
+    // blocks of the metadata of the frame
+    if (d.l1[0] >= 0)
+      info["hades.dv.l1pq"] = StringUtils::Format("{} / {} / {}", d.l1[0], d.l1[1], d.l1[2]);
+    if (d.source[0] >= 0)
+      info["hades.dv.source"] = StringUtils::Format("{:.4f} / {:.0f}", PQToNits(d.source[0]),
+                                                    PQToNits(d.source[1]));
+    std::string targets;
+    const int trims = std::min(d.l2Trims, static_cast<int>(CDVBridgeGLES::PresentedDetail::MAX_BLOCKS));
+    for (int i = 0; i < trims; ++i)
+      targets += StringUtils::Format("{}{:.0f}", i ? " \xc2\xb7 " : "", PQToNits(d.l2Targets[i])); // ·
+    info["hades.dv.l2targets"] = targets;
+    const auto rpu = CountLevels(d.levels, d.levelCount);
+    info["hades.dv.blocks"] = DescribeLevels(rpu);
+    if (d.sentCount >= 0)
+    {
+      const auto sent = CountLevels(d.sent, static_cast<unsigned int>(d.sentCount));
+      info["hades.dv.sent"] = DescribeLevels(sent);
+      // what of the RPU the display is not sent, the one against the other (the serializer
+      // leaves out L6, the static fallback, and L255, the encoder's own data); "none" when it
+      // is sent all of it
+      std::map<unsigned int, unsigned int> held;
+      for (const auto& [level, count] : rpu)
+      {
+        const auto it = sent.find(level);
+        const unsigned int out = it == sent.end() ? 0 : it->second;
+        if (count > out)
+          held[level] = count - out;
+      }
+      info["hades.dv.notsent"] = held.empty() ? "none" : DescribeLevels(held);
+      info["hades.dv.l5sent"] = StringUtils::Format("{} / {} / {} / {}", d.sentL5[0],
+                                                    d.sentL5[1], d.sentL5[2], d.sentL5[3]);
+      // the active area that the display is sent: from the RPU's L5, or made from the place of
+      // the picture when the RPU has none
+      info["hades.dv.l5origin"] = d.l5[0] >= 0 ? "rpu" : "picture";
+    }
   }
   if (converted)
     info["hades.dv.layers"] = m_dvConvertBridge->ConversionLayers();
@@ -2163,4 +2247,375 @@ bool CWinSystemGbmGLESContext::CreateContext()
     return false;
   }
   return true;
+}
+
+namespace
+{
+// Hades: a DRM pixel format by its four letters ("XR30")
+std::string FourccName(uint32_t format)
+{
+  std::string name;
+  for (int i = 0; i < 4; ++i)
+  {
+    const char c = static_cast<char>((format >> (8 * i)) & 0xff);
+    if (c > ' ' && c < 0x7f)
+      name += c;
+  }
+  return name;
+}
+
+// ... and the depth of each of its RGB components, for the formats of a picture that Kodi scans
+// out: "8", "10", "16f" (half float); empty for another one
+const char* FourccDepth(uint32_t format)
+{
+  switch (format)
+  {
+    case DRM_FORMAT_XRGB8888:
+    case DRM_FORMAT_ARGB8888:
+    case DRM_FORMAT_XBGR8888:
+    case DRM_FORMAT_ABGR8888:
+      return "8";
+    case DRM_FORMAT_XRGB2101010:
+    case DRM_FORMAT_ARGB2101010:
+    case DRM_FORMAT_XBGR2101010:
+    case DRM_FORMAT_ABGR2101010:
+      return "10";
+    case DRM_FORMAT_XRGB16161616F:
+    case DRM_FORMAT_ARGB16161616F:
+    case DRM_FORMAT_XBGR16161616F:
+    case DRM_FORMAT_ABGR16161616F:
+      return "16f";
+    default:
+      return "";
+  }
+}
+
+// The primaries and the white point of the mastering display in HDR static metadata (CTA-861.3,
+// in units of 0.00002) as one of the standard ones: "p3" (P3 with the D65 white point), "bt2020",
+// "bt709"; "other"; empty when the metadata gives none. The order of the three primaries is
+// not taken for granted.
+std::string MasteringPrimaries(const hdr_metadata_infoframe& m)
+{
+  bool given = m.white_point.x || m.white_point.y;
+  for (const auto& p : m.display_primaries)
+    given = given || p.x || p.y;
+  if (!given)
+    return "";
+  const auto near = [](uint16_t value, double reference)
+  { return std::abs(value / 50000.0 - reference) <= 0.002; };
+  if (!near(m.white_point.x, 0.3127) || !near(m.white_point.y, 0.3290))
+    return "other";
+  struct Space
+  {
+    const char* name;
+    double xy[3][2];
+  };
+  static constexpr Space spaces[] = {
+      {"p3", {{0.680, 0.320}, {0.265, 0.690}, {0.150, 0.060}}},
+      {"bt2020", {{0.708, 0.292}, {0.170, 0.797}, {0.131, 0.046}}},
+      {"bt709", {{0.640, 0.330}, {0.300, 0.600}, {0.150, 0.060}}}};
+  for (const auto& space : spaces)
+  {
+    bool all = true;
+    for (const auto& reference : space.xy)
+    {
+      bool found = false;
+      for (const auto& p : m.display_primaries)
+        found = found || (near(p.x, reference[0]) && near(p.y, reference[1]));
+      all = all && found;
+    }
+    if (all)
+      return space.name;
+  }
+  return "other";
+}
+
+// The most bits per colour at which NVKMS drives an output, by nvidia-modeset's parameters as
+// nvkms_max_output_color_bpc() takes max_output_color_depth (6, 8 or 12; anything else is 10)
+// and nvkms-hdmi.c takes hdmi_deepcolor (without it, HDMI stays at 8); 0 when they cannot be
+// read. They are read once: they are fixed when the module loads (permission 0444).
+int NvidiaOutputDepthLimit(bool hdmi)
+{
+  static const std::pair<int, bool> parameters = []
+  {
+    std::string depth;
+    std::string deepColour;
+    std::ifstream depthFile("/sys/module/nvidia_modeset/parameters/max_output_color_depth");
+    std::ifstream deepColourFile("/sys/module/nvidia_modeset/parameters/hdmi_deepcolor");
+    if (!(depthFile >> depth) || !(deepColourFile >> deepColour))
+      return std::make_pair(0, true);
+    const int value = std::atoi(depth.c_str());
+    return std::make_pair(value == 6 || value == 8 || value == 12 ? value : 10, deepColour != "N");
+  }();
+  if (!parameters.first)
+    return 0;
+  return hdmi && !parameters.second ? std::min(parameters.first, 8) : parameters.first;
+}
+
+// A sample rate in kHz: "48", "44.1"
+std::string KiloHertz(unsigned int rate)
+{
+  return rate % 1000 ? StringUtils::Format("{:.1f}", rate / 1000.0) : std::to_string(rate / 1000);
+}
+
+// The kind of bitstream that an audio output is sent, as the player information names it
+const char* BitstreamName(CAEStreamInfo::DataType type)
+{
+  switch (type)
+  {
+    case CAEStreamInfo::STREAM_TYPE_AC3:
+      return "ac3";
+    case CAEStreamInfo::STREAM_TYPE_EAC3:
+      return "eac3";
+    case CAEStreamInfo::STREAM_TYPE_TRUEHD:
+      return "truehd";
+    case CAEStreamInfo::STREAM_TYPE_MLP:
+      return "mlp";
+    case CAEStreamInfo::STREAM_TYPE_DTS_512:
+    case CAEStreamInfo::STREAM_TYPE_DTS_1024:
+    case CAEStreamInfo::STREAM_TYPE_DTS_2048:
+    case CAEStreamInfo::STREAM_TYPE_DTSHD_CORE:
+      return "dts";
+    case CAEStreamInfo::STREAM_TYPE_DTSHD:
+      return "dtshd";
+    case CAEStreamInfo::STREAM_TYPE_DTSHD_MA:
+      return "dtshd_ma";
+    default:
+      return "";
+  }
+}
+} // namespace
+
+void CWinSystemGbmGLESContext::PublishPlayerInfo()
+{
+  auto* gui = CServiceBroker::GetGUI();
+  if (!gui)
+    return;
+  auto& windows = gui->GetWindowManager();
+  const bool shown = windows.IsWindowVisible(WINDOW_DIALOG_PLAYER_PROCESS_INFO);
+  if (!shown && !m_playerInfoShown)
+    return;
+  const auto now = std::chrono::steady_clock::now();
+  if (shown && m_playerInfoShown && now - m_playerInfoTime < std::chrono::milliseconds(500))
+    return;
+  m_playerInfoShown = shown;
+  m_playerInfoTime = now;
+  CGUIWindow* home = windows.GetWindow(WINDOW_HOME);
+  if (!home)
+    return;
+
+  // Every key is always set, empty when it does not apply or is not known; all of them once the
+  // dialog closes.
+  std::map<std::string, std::string> info{
+      {"hades.out.display", ""},   {"hades.out.connector", ""}, {"hades.out.driver", ""},
+      {"hades.out.mode", ""},      {"hades.out.signal", ""},    {"hades.out.colorspace", ""},
+      {"hades.out.depthkind", ""}, {"hades.out.depth", ""},     {"hades.out.plane", ""},
+      {"hades.out.fbformat", ""},  {"hades.out.fbdepth", ""},   {"hades.out.mastering", ""},
+      {"hades.out.primaries", ""}, {"hades.out.cll", ""},       {"hades.audio.path", ""},
+      {"hades.audio.format", ""},  {"hades.audio.channels", ""}, {"hades.audio.rate", ""},
+      {"hades.audio.bits", ""},    {"hades.audio.srcrate", ""}, {"hades.audio.srcbits", ""},
+      {"hades.audio.bitrate", ""}, {"hades.video.size", ""},    {"hades.video.bitrate", ""},
+      {"hades.sys.cpu", ""},       {"hades.sys.memory", ""}};
+  if (shown)
+  {
+    // The display and the output: the mode that is set, and the properties of the connector as
+    // the kernel took them with the last commit that it accepted (CDRMAtomic keeps them then:
+    // asking the kernel would take all its mode-setting locks from the thread that draws), with
+    // the content of the HDR metadata blob, when there is one
+    CDRMConnector* connector = m_DRM ? m_DRM->GetConnector() : nullptr;
+    const int fd = m_DRM ? m_DRM->GetFileDescriptor() : -1;
+#ifdef HAVE_DVBRIDGE
+    info["hades.out.display"] = DisplayModel();
+    const bool native = m_dvSignalling;
+#else
+    const bool native = false;
+#endif
+    if (fd >= 0 && m_playerInfoDriver.empty())
+    {
+      if (drmVersionPtr version = drmGetVersion(fd))
+      {
+        m_playerInfoDriver = version->name ? version->name : "";
+        drmFreeVersion(version);
+      }
+    }
+    info["hades.out.driver"] = m_playerInfoDriver;
+    if (const auto* mode = m_DRM ? m_DRM->GetSelectedMode() : nullptr;
+        mode && mode->htotal && mode->vtotal)
+    {
+      // as the kernel takes the refresh rate of a mode (drm_mode_vrefresh()): in fields for an
+      // interlaced one
+      const bool interlaced = (mode->flags & DRM_MODE_FLAG_INTERLACE) != 0;
+      const double refresh = mode->clock * 1000.0 /
+                             (static_cast<double>(mode->htotal) * mode->vtotal) *
+                             (interlaced ? 2 : 1);
+      info["hades.out.mode"] = StringUtils::Format("{}x{}{} @ {:.3f} Hz", mode->hdisplay,
+                                                   mode->vdisplay, interlaced ? "i" : "", refresh);
+    }
+    if (connector && fd >= 0)
+    {
+      info["hades.out.connector"] = connector->GetName();
+      const auto value = [&](const char* name) { return connector->GetPropertyValue(name); };
+      if (const auto colorspace = value("Colorspace"))
+        info["hades.out.colorspace"] =
+            connector->GetPropertyEnumName("Colorspace", *colorspace).value_or("");
+      // The bits per colour on the link are not reported by any of the drivers: what is known is
+      // what they may choose from. "max bpc" is an upper limit on amdgpu, i915 and xe, which
+      // choose the most that the display and the link take up to it. On nvidia-drm (Hades' own
+      // property, nvidia-open-kernel-modules-9000) a value below 10 drives the output at exactly
+      // 8 bpc, and 10 or more leaves it to NVKMS, at most nvidia-modeset's
+      // max_output_color_depth (10 unless set; 8 on HDMI without hdmi_deepcolor).
+      const auto bpc = value("max bpc");
+      if (m_playerInfoDriver == "nvidia-drm")
+      {
+        if (bpc && *bpc < 10)
+        {
+          info["hades.out.depthkind"] = "fixed";
+          info["hades.out.depth"] = "8";
+        }
+        else if (const int most = NvidiaOutputDepthLimit(connector->GetType() == "HDMI-A"))
+        {
+          info["hades.out.depthkind"] = "upto";
+          info["hades.out.depth"] = std::to_string(most);
+        }
+        else
+          info["hades.out.depthkind"] = "driver";
+      }
+      else if (bpc)
+      {
+        info["hades.out.depthkind"] = "upto";
+        info["hades.out.depth"] = std::to_string(*bpc);
+      }
+      // What the display is told of the picture: native Dolby Vision, or the EOTF of the HDR
+      // static metadata InfoFrame that the driver has, with its mastering display and light
+      // levels; no such metadata: SDR. Only where the connector has that property: elsewhere
+      // it is not known.
+      if (native)
+        info["hades.out.signal"] = "dv";
+      if (const auto hdr = value("HDR_OUTPUT_METADATA"))
+      {
+        if (!native)
+          info["hades.out.signal"] = "sdr";
+        std::unique_ptr<drmModePropertyBlobRes, decltype(&drmModeFreePropertyBlob)> blob(
+            *hdr ? drmModeGetPropertyBlob(fd, static_cast<uint32_t>(*hdr)) : nullptr,
+            &drmModeFreePropertyBlob);
+        hdr_output_metadata metadata{};
+        if (blob && blob->data && blob->length >= sizeof(metadata))
+        {
+          std::memcpy(&metadata, blob->data, sizeof(metadata));
+          // (metadata type 0: HDMI static metadata type 1, the only one there is)
+          if (metadata.metadata_type == 0)
+          {
+            const auto& frame = metadata.hdmi_metadata_type1;
+            if (!native)
+            {
+              switch (frame.eotf)
+              {
+                case 0:
+                  info["hades.out.signal"] = "sdr";
+                  break;
+                case 1:
+                  info["hades.out.signal"] = "hdrgamma";
+                  break;
+                case 2:
+                  info["hades.out.signal"] = "pq";
+                  break;
+                case 3:
+                  info["hades.out.signal"] = "hlg";
+                  break;
+                default:
+                  info["hades.out.signal"] = "";
+                  break;
+              }
+            }
+            // max in cd/m2, min in 0.0001 cd/m2; 0 is "not given" (CTA-861.3)
+            if (frame.max_display_mastering_luminance)
+              info["hades.out.mastering"] =
+                  StringUtils::Format("{} / {:.4f}", frame.max_display_mastering_luminance,
+                                      frame.min_display_mastering_luminance / 10000.0);
+            info["hades.out.primaries"] = MasteringPrimaries(frame);
+            info["hades.out.cll"] = frame.max_cll || frame.max_fall
+                                        ? StringUtils::Format("{} / {}", frame.max_cll,
+                                                              frame.max_fall)
+                                        : "none";
+          }
+        }
+      }
+    }
+    // The picture that is scanned out: the window's framebuffer, unless a renderer has the
+    // video on a plane of its own
+    if (GetVideoLayerBridge())
+      info["hades.out.plane"] = "video";
+    else if (const CDRMPlane* plane = m_DRM ? m_DRM->GetGuiPlane() : nullptr)
+    {
+      info["hades.out.fbformat"] = FourccName(plane->GetFormat());
+      info["hades.out.fbdepth"] = FourccDepth(plane->GetFormat());
+    }
+
+    // The audio output: what the audio engine's sink was opened with. A bitstream (passthrough,
+    // or Kodi's own AC-3 encoding) has its kind in it; PCM has none.
+    if (IAE* ae = CServiceBroker::GetActiveAE())
+    {
+      AEAudioFormat sink;
+      if (ae->HasNoSink())
+        info["hades.audio.path"] = "none";
+      else if (ae->GetCurrentSinkFormat(sink) && sink.m_dataFormat != AE_FMT_INVALID &&
+               sink.m_sampleRate)
+      {
+        info["hades.audio.channels"] = std::to_string(sink.m_channelLayout.Count());
+        info["hades.audio.rate"] = KiloHertz(sink.m_sampleRate);
+        if (sink.m_streamInfo.m_type != CAEStreamInfo::STREAM_TYPE_NULL)
+        {
+          info["hades.audio.path"] = "bitstream";
+          info["hades.audio.format"] = BitstreamName(sink.m_streamInfo.m_type);
+        }
+        else
+        {
+          info["hades.audio.path"] = "pcm";
+          info["hades.audio.bits"] =
+              sink.m_dataFormat == AE_FMT_FLOAT || sink.m_dataFormat == AE_FMT_DOUBLE ||
+                      sink.m_dataFormat == AE_FMT_FLOATP || sink.m_dataFormat == AE_FMT_DOUBLEP
+                  ? "float"
+                  : std::to_string(CAEUtil::DataFormatToUsedBits(sink.m_dataFormat));
+        }
+      }
+    }
+
+    // The numbers of the stream as Kodi's player information computes them (same source, same
+    // units: Kb/s of 1024 bits, Mb/s of 1048576), without the thousands separator that
+    // StringUtils::FormatNumber() puts in by the region: next to the decimals of the page,
+    // which Kodi writes with a point in every language ({:.3f} of Player.Process(videofps)), a
+    // "5.421" or "5,421" could be read as a decimal. No number on the page has one.
+    auto& cache = CServiceBroker::GetDataCacheCore();
+    if (cache.GetVideoWidth() > 0 && cache.GetVideoHeight() > 0)
+      info["hades.video.size"] =
+          StringUtils::Format("{}x{}", cache.GetVideoWidth(), cache.GetVideoHeight());
+    if (const int rate = cache.GetAudioSampleRate(); rate > 0)
+      info["hades.audio.srcrate"] = std::to_string(rate);
+    if (const int bits = cache.GetAudioBitsPerSample(); bits > 0)
+      info["hades.audio.srcbits"] = std::to_string(bits);
+    if (const int bitrate = cache.GetAudioLiveBitRate(); bitrate > 0)
+      info["hades.audio.bitrate"] = std::to_string(bitrate / 1024);
+    if (const int bitrate = cache.GetVideoLiveBitRate(); bitrate > 0)
+      info["hades.video.bitrate"] = StringUtils::Format("{:.1f}", bitrate / 1048576.0);
+
+    // The use of all processors, as System.CpuUsage gives it on other systems (on Linux it
+    // gives each processor); the memory in use and in all, in MB as System.Memory() has them
+    if (const auto cpu = CServiceBroker::GetCPUInfo(); cpu && cpu->SupportsCPUUsage())
+      info["hades.sys.cpu"] = std::to_string(cpu->GetUsedPercentage());
+    KODI::MEMORY::MemoryStatus memory{};
+    KODI::MEMORY::GetMemoryStatus(&memory);
+    if (memory.totalPhys)
+      info["hades.sys.memory"] = StringUtils::Format(
+          "{} / {}", static_cast<unsigned int>((memory.totalPhys - memory.availPhys) / MB),
+          static_cast<unsigned int>(memory.totalPhys / MB));
+  }
+  for (const auto& [key, value] : info)
+  {
+    auto& published = m_playerInfoPublished[key];
+    if (published != value)
+    {
+      home->SetProperty(key, value);
+      published = value;
+    }
+  }
 }
