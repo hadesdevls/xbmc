@@ -3427,6 +3427,19 @@ static bool render_hdr10(struct dvbridge_renderer *r, const struct pl_frame *sou
     bool ccm_composed = false;
     struct pl_render_params params = base_params(r, &ccm_composed, plain ? 0 : r->step);
     params.min_fbo_precision = 32;
+    /* Hades: at the last step-down level, a picture shown smaller than it is (an eye of a 3D video, a 3840x2160
+     * picture on a smaller output) is decoded and scaled down through textures of half floats instead of floats:
+     * its colour is decoded at the size of the picture into a texture that the scaler then reads twice, the most
+     * of the GPU time of such a picture (on a Radeon 780M, 3.4 + 3.5 + 1.3 ms of the 9.3 ms of a 3840x2160 eye
+     * into 960x1080), and half the bytes are written and read. Scaled in linear light as before: measured on the
+     * fidelity bench against level 3 with floats, pictures 51 and 1440 of the FEL stream with and without the
+     * layer, mapped to SDR, into 960x1080 and 1920x1080, the largest difference does not change (30 to 170 codes
+     * of 1023, the bilinear chroma of level 3), 1 to 12 % more of the pixels differ from level 0, nearly all by
+     * one code, and the PSNR against level 0 goes from 68.0-69.6 to 66.7-68.9 dB. Never at another level, nor
+     * into the tunnel, nor for a picture drawn at its size or larger. */
+    if (!plain && !tunnel && r->step >= DVBRIDGE_STEP_LEVELS - 1 &&
+        (view.dst_width < view.src_x1 - view.src_x0 || view.dst_height < view.src_y1 - view.src_y0))
+        params.min_fbo_precision = 16;
     /* (a plain picture is no Dolby Vision one: libplacebo looks at this only for one) */
     if (plain)
         params.dovi_ccm_bl_transfer = PL_COLOR_TRC_UNKNOWN;
