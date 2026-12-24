@@ -834,6 +834,8 @@ bool CDVBridgeGLES::Prepare(const Layer& base, const Layer* enhancement,
   dvbridge_render_set_hdr10plus(m_renderer, &base.hdr10plus);
   // Hades: and whether its Dolby Vision metadata are Hades' own (their level 1 maximum at most the source display's)
   dvbridge_render_set_own_metadata(m_renderer, base.ownMetadata);
+  // Hades (3.0): and whether it is made smaller for the shape of the user's screen, as the user asked
+  dvbridge_render_set_smaller(m_renderer, base.fit == KODI::WINDOWING::SCREEN_SHAPE::NativeFit::SMALLER);
   // Hades: a gap of more than 1.5 frames between presented frames refreshes the scene (a frame that
   // was not shown may have started one)
   dvbridge_render_set_frame_period(m_renderer, base.duration);
@@ -1660,6 +1662,8 @@ bool CDVBridgeGLES::VerifyDraw(const Layer& base,
   // that is drawn next, or the one kept on the screen)
   dvbridge_render_set_hdr10plus(m_renderer, &base.hdr10plus);
   dvbridge_render_set_own_metadata(m_renderer, base.ownMetadata);
+  // Hades (3.0): and whether it is made smaller for the shape of the user's screen, as the user asked
+  dvbridge_render_set_smaller(m_renderer, base.fit == KODI::WINDOWING::SCREEN_SHAPE::NativeFit::SMALLER);
   dvbridge_gl_frame bl{}, el{};
   if (!dvbridge_gl_frame_import(&bl, m_gl->gpu, base.layout, base.width, base.height, base.planes,
                                 base.chroma))
@@ -1731,6 +1735,8 @@ void CDVBridgeGLES::Warm(const Layer& base,
   dvbridge_render_set_base_transfer(m_renderer, base.baseTransfer);
   dvbridge_render_set_hdr10plus(m_renderer, &base.hdr10plus);
   dvbridge_render_set_own_metadata(m_renderer, base.ownMetadata);
+  // Hades (3.0): and whether it is made smaller for the shape of the user's screen, as the user asked
+  dvbridge_render_set_smaller(m_renderer, base.fit == KODI::WINDOWING::SCREEN_SHAPE::NativeFit::SMALLER);
   dvbridge_gl_frame bl{}, el{};
   if (!dvbridge_gl_frame_import(&bl, m_gl->gpu, base.layout, base.width, base.height, base.planes,
                                 base.chroma))

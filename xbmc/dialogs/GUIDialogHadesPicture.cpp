@@ -257,6 +257,8 @@ void CGUIDialogHadesPicture::InitializeScreen(const std::shared_ptr<CSettingGrou
   for (const auto& [id, label] : EDGES)
     AddSlider(group, id, label, SettingLevel::Basic, static_cast<float>(settings->GetNumber(id)), "{:.1f} %", 0.0f, 0.1f,
               SHAPE::MAX_EDGE / 10.0f, label, popup, false, true, 66856);
+  AddToggle(group, CSettings::SETTING_VIDEOSCREEN_HADESSCREENDV, 66876, SettingLevel::Basic,
+            settings->GetBool(CSettings::SETTING_VIDEOSCREEN_HADESSCREENDV), false, true, 66877);
 }
 
 void CGUIDialogHadesPicture::ScreenChanged(const std::shared_ptr<const CSetting>& setting)
@@ -294,6 +296,8 @@ void CGUIDialogHadesPicture::ScreenChanged(const std::shared_ptr<const CSetting>
   }
   else if (const auto part = std::dynamic_pointer_cast<const CSettingNumber>(setting))
     settings->SetNumber(id, part->GetValue());
+  else if (const auto toggle = std::dynamic_pointer_cast<const CSettingBool>(setting))
+    settings->SetBool(id, toggle->GetValue());
 }
 
 void CGUIDialogHadesPicture::InitializeFilm(const std::shared_ptr<CSettingGroup>& group, bool popup)
@@ -407,7 +411,9 @@ std::string CGUIDialogHadesPicture::StateText(const CSetting& setting) const
   {
     // (what does not move is the film of native Dolby Vision: the rest of what is drawn goes into the shape)
     const State state = Playing() ? window->HandNow()[static_cast<size_t>(Part::SCREEN)].state : State::CENTRE;
-    return state == State::STAYS || state == State::NO_BARS ? Strings().Get(BY_HAND::StateWord(state)) : "";
+    return state == State::STAYS || state == State::NO_BARS || state == State::SMALLER || state == State::STAYS_SMOOTH
+               ? Strings().Get(BY_HAND::StateWord(state))
+               : "";
   }
   Part part = Part::COLOURS;
   if (m_what == What::FILM)
@@ -539,6 +545,8 @@ void CGUIDialogHadesPicture::BackToNormal()
       settings->SetNumber(id, 0.0);
       GetSettingsManager()->SetNumber(id, 0.0);
     }
+    settings->SetBool(CSettings::SETTING_VIDEOSCREEN_HADESSCREENDV, false);
+    GetSettingsManager()->SetBool(CSettings::SETTING_VIDEOSCREEN_HADESSCREENDV, false);
   }
   else if (m_what == What::COLOURS)
   {

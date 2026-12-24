@@ -598,6 +598,7 @@ constexpr std::string_view HADES_RESET[] = {
     "videoscreen.hadesedgebottom",
     "videoscreen.hadesedgeleft",
     "videoscreen.hadesedgeright",
+    "videoscreen.hadesscreendv",
 };
 
 // The settings of Hades that the reset keeps, and why.

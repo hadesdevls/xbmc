@@ -1356,6 +1356,13 @@ bool CLinuxRendererGLES::DVGeometry(dvbridge_geometry& geometry) const
   return true;
 }
 
+bool CLinuxRendererGLES::SmallerNotSmooth() const
+{
+  const auto* window =
+      dynamic_cast<const KODI::WINDOWING::GBM::CWinSystemGbmGLESContext*>(CServiceBroker::GetWinSystem());
+  return window && window->DVSmallerNotSmooth();
+}
+
 void CLinuxRendererGLES::ManageRenderArea()
 {
   CBaseRenderer::ManageRenderArea();

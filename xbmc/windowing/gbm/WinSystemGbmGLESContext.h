@@ -63,6 +63,7 @@
 #include "GPUClockRaise.h"
 #include "GpuDisjoint.h"
 #include "DVVerify.h"
+#include "NativeFit.h"
 #include "HDR10Adapt.h"
 #include "MeasuredLatency.h"
 #include "PresentLag.h"
@@ -660,6 +661,9 @@ public:
   //! \param film the greys; \param ofPeak 0, or the other peak; none: Hades maps no picture now
   std::optional<HandCurves> HandLines(const std::vector<float>& film, float ofPeak,
                                       const std::vector<KODI::SETTINGS::PROFILES::Profile>& profiles) const;
+  //! Hades (3.0): a film of native Dolby Vision made smaller for the shape of the user's screen did not play smoothly in the
+  //! video that plays: it stays where it comes until the next one (any thread)
+  bool DVSmallerNotSmooth() const { return m_dvSmaller.NotSmooth(); }
   //! Hades: HDR10 mapped by its own scene, measured (videoscreen.hadeshdr10scenes,
   //! dvbridge_scene_map.h), as the setting was when the video started (any thread)
   bool SceneMappingWanted() const { return m_sceneWanted.load(std::memory_order_relaxed); }
@@ -2484,6 +2488,8 @@ private:
   //! else the one that Kodi chooses for the format where the GPU cannot keep up with it
   //! (CDVStepDown), unless the setting keeps the faithful picture (0)
   int DVStepLevel(bool layered, uint64_t format, unsigned int ladder);
+  //! ... and whether the frames of that format are timed for it
+  bool DVStepTimes(uint64_t format) const;
   int m_dvStepLevel = 0; //!< of the last frame that was prepared
   //! Hades: ... and the level of the frames without GUI elements of its format (CDVStepDown):
   //! m_dvStepLevel but for a frame with GUI elements that CDVGuiStep draws below it
@@ -2493,6 +2499,7 @@ private:
   bool m_dvStepRead = false; //!< ... this native output
   //! Hades (3.0): where the film of native output is with a shape of the user's screen set (Layer::fit); any thread reads it
   std::atomic<SCREEN_SHAPE::NativeFit> m_dvFit{SCREEN_SHAPE::NativeFit::NONE};
+  CNativeFit m_dvSmaller; //!< ... and whether the GPU keeps up with one made smaller for it
   bool m_dvStepLogged = false; //!< a forced level was told in the log
   bool m_dvStepOffLogged = false; //!< ... and that the setting keeps the faithful picture
   //! The levels that Kodi chooses, for frames without (0) and with (1) an enhancement layer. Kept

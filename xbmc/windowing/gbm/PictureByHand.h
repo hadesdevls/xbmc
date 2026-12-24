@@ -451,6 +451,8 @@ enum class State
   LEARNING, //!< the black of the film is not known yet
   TRUE_BLACK, //!< ... and it is a true one
   NO_BARS, //!< where the film is in its picture is not known yet: native Dolby Vision stays where it is until it is
+  SMALLER, //!< native Dolby Vision goes into the shape of the screen made smaller, as the user asked
+  STAYS_SMOOTH, //!< ... it did not play smoothly there, and stays where it is in this video
 };
 
 //! The names that the page and kodi.log use
@@ -458,7 +460,8 @@ inline const char* StateId(State state)
 {
   static constexpr const char* ids[] = {"centre", "applied", "novideo", "tv", "prime", "asitis", "inhdr",
                                         "notmeasured", "metadata", "bad", "loading", "gpu", "slow",
-                                        "stays", "learning", "trueblack", "nobars"};
+                                        "stays", "learning", "trueblack", "nobars",
+                                        "smaller", "stayssmooth"};
   return ids[static_cast<int>(state)];
 }
 
@@ -473,7 +476,7 @@ inline const char* PartId(Part part)
 inline int StateWord(State state)
 {
   static constexpr int words[] = {66820, 66821, 66830, 66822, 66823, 66824, 66730, 66825, 66826, 66827, 66828, 66829, 66849,
-                                  66863, 66866, 66867, 66865};
+                                  66863, 66866, 66867, 66865, 66878, 66879};
   return words[static_cast<int>(state)];
 }
 
@@ -531,7 +534,10 @@ inline State StateOf(Part part, const Facts& facts)
       return State::NO_VIDEO;
     if (!facts.native || facts.fit == NativeFit::THERE || facts.fit == NativeFit::MOVED || facts.fit == NativeFit::LARGER)
       return State::APPLIED;
-    return facts.fit == NativeFit::UNKNOWN ? State::NO_BARS : State::STAYS;
+    return facts.fit == NativeFit::UNKNOWN      ? State::NO_BARS
+           : facts.fit == NativeFit::SMALLER    ? State::SMALLER
+           : facts.fit == NativeFit::NOT_SMOOTH ? State::STAYS_SMOOTH
+                                                : State::STAYS;
   }
   switch (facts.way)
   {

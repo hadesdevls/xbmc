@@ -226,6 +226,7 @@ protected:
   void ManageRenderArea() override;
   //! Hades (3.0): native Dolby Vision that the display maps (not Low-Latency, which Hades maps, nor HDR over the tunnel)
   bool LeavesPictureAsItIs() const override { return m_dvRequested && !m_hdr10Tunnel && !m_dvLowLatency; }
+  bool SmallerNotSmooth() const override;
   std::atomic<bool> m_dvGeometryUsable{false};
   //! Hades: why a picture that the processor decoded of single-layer Dolby Vision cannot go to the
   //! bridge from the planes of this renderer (nullptr: it can; "" it is no such picture)

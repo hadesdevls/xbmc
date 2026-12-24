@@ -877,6 +877,11 @@ public:
   //! Whether the residual of the enhancement layer is drawn in the frames of a load
   static bool WithResidual(uint64_t load) { return (load & RESIDUAL) != 0; }
 
+  //! Hades (3.0): the load of the same frame made smaller to go into the shape of the user's screen (windowing/ScreenShape.h):
+  //! it goes out converted, which is other work, and what is found of it says nothing of the frame as it comes; not of 0
+  static uint64_t Smaller(uint64_t load) { return load != 0 ? load | SMALLER : 0; }
+  static bool IsSmaller(uint64_t load) { return (load & SMALLER) != 0; }
+
   //! For the log: how many 64ths of the picture of a load are active
   static unsigned int Active64ths(uint64_t load) { return static_cast<unsigned int>(load & 0x7f); }
 
@@ -884,6 +889,7 @@ public:
 
 private:
   static constexpr uint64_t RESIDUAL = UINT64_C(1) << 62;
+  static constexpr uint64_t SMALLER = UINT64_C(1) << 31;
   uint64_t m_kind = 0;
   uint64_t m_pixels = 0; //!< the active picture of the frame with which m_load began
   uint64_t m_load = 0;

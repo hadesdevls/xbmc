@@ -499,6 +499,16 @@ public:
     return true;
   }
 
+  //! Hades (3.0): what was found of a format, with every ladder: none of it is known any more
+  void Forget(uint64_t format)
+  {
+    for (Format& f : m_formats)
+    {
+      if (format != 0 && f.id == format)
+        f = Format();
+    }
+  }
+
   //! The level of a format, without drawing a frame (0 when it is not known): Hades, for the
   //! ladder its frames came with last, or for that ladder
   int Level(uint64_t format, unsigned int ladder = 0) const

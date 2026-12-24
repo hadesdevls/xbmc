@@ -7650,6 +7650,28 @@
           <format>{:.1f} %</format>
         </control>
       </setting>
+      <setting id="videoscreen.hadesscreendv" type="boolean" label="66876" help="66877">
+        <requirement>
+          <and>
+            <condition>HAVE_GBM</condition>
+            <condition>HAS_GLES</condition>
+          </and>
+        </requirement>
+        <dependencies>
+          <dependency type="enable">
+            <or>
+              <condition setting="videoscreen.hadesscreenshape" operator="!is">0</condition>
+              <condition setting="videoscreen.hadesedgetop" operator="gt">0</condition>
+              <condition setting="videoscreen.hadesedgebottom" operator="gt">0</condition>
+              <condition setting="videoscreen.hadesedgeleft" operator="gt">0</condition>
+              <condition setting="videoscreen.hadesedgeright" operator="gt">0</condition>
+            </or>
+          </dependency>
+        </dependencies>
+        <level>3</level>
+        <default>false</default>
+        <control type="toggle" />
+      </setting>
       <setting id="videoscreen.hadesscreenadjust" type="action" label="66861" help="66862">
         <requirement>
           <and>

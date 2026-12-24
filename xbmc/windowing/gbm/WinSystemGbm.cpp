@@ -212,7 +212,7 @@ bool IsPictureByHand(std::string_view id)
 bool IsScreenShape(std::string_view id)
 {
   return id == CSettings::SETTING_VIDEOSCREEN_HADESSCREENSHAPE || id == CSettings::SETTING_VIDEOSCREEN_HADESSCREENAT ||
-         id.starts_with("videoscreen.hadesedge");
+         id == CSettings::SETTING_VIDEOSCREEN_HADESSCREENDV || id.starts_with("videoscreen.hadesedge");
 }
 } // namespace
 
@@ -748,7 +748,9 @@ void CWinSystemGbm::ScreenShapeFollow()
                                             part(CSettings::SETTING_VIDEOSCREEN_HADESEDGETOP),
                                             part(CSettings::SETTING_VIDEOSCREEN_HADESEDGEBOTTOM),
                                             part(CSettings::SETTING_VIDEOSCREEN_HADESEDGELEFT),
-                                            part(CSettings::SETTING_VIDEOSCREEN_HADESEDGERIGHT));
+                                            part(CSettings::SETTING_VIDEOSCREEN_HADESEDGERIGHT),
+                                            settings->GetSetting(CSettings::SETTING_VIDEOSCREEN_HADESSCREENDV) &&
+                                                settings->GetBool(CSettings::SETTING_VIDEOSCREEN_HADESSCREENDV));
   if (GetGfxContext().SetScreenShape(shape))
     // (post rather than call: this can run off the main thread, as for the limit of the interface below)
     CServiceBroker::GetAppMessenger()->PostMsg(TMSG_CALLBACK, -1, -1, &m_screenShapeCallback);

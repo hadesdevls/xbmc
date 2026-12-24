@@ -42,9 +42,9 @@ struct Entry
   bool own;
 };
 
-inline const std::array<Entry, 21>& Entries()
+inline const std::array<Entry, 22>& Entries()
 {
-  static constexpr std::array<Entry, 21> entries{{
+  static constexpr std::array<Entry, 22> entries{{
       {"videoscreen.hadesfinesdr", true},
       {"videoscreen.hadesfinehdr", true},
       {"videoscreen.hadesgreysdr", true},
@@ -56,6 +56,7 @@ inline const std::array<Entry, 21>& Entries()
       {"videoscreen.hadesedgebottom", true},
       {"videoscreen.hadesedgeleft", true},
       {"videoscreen.hadesedgeright", true},
+      {"videoscreen.hadesscreendv", true},
       {"videoscreen.hadesdvhdr10peak", false},
       {"videoscreen.hadesdvhdr10black", false},
       {"videoscreen.hadesdvhdr10gamut", false},

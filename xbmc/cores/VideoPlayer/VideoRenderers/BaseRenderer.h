@@ -181,6 +181,8 @@ public:
    *        drawn over them, and for a film that goes in with nothing of it lost (IntoShape())
    */
   virtual bool LeavesPictureAsItIs() const { return false; }
+  //! ... and one that goes in made smaller, as the user asked, did not play smoothly in this video
+  virtual bool SmallerNotSmooth() const { return false; }
 
   //! Hades: subtitles in the black bars (SubtitleBars.h): the setting is on (looked at by the
   //! renderer that measures the bars), and the bar under the picture that the subtitles may go into

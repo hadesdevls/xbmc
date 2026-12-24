@@ -27,8 +27,8 @@
  * The film fits whole in the part (CBaseRenderer::ManageRenderArea(), and without the bars that it carries inside its
  * picture: VideoRenderers/ActiveAreaZoom.h). The menus keep the proportions that they have on the whole frame, at the
  * centre of the part: they are not stretched to its shape. The film of native Dolby Vision, whose codes the display maps,
- * goes in where nothing of it is lost with it (NativeFit). Pure logic: a host test runs it (tools/regress of LibreELEC,
- * kodi-host: screen_shape_test.cpp).
+ * goes in where nothing of it is lost with it, and otherwise only where the user asks (NativeFit). Pure logic: a host
+ * test runs it (tools/regress of LibreELEC, kodi-host: screen_shape_test.cpp).
  */
 namespace KODI::WINDOWING::SCREEN_SHAPE
 {
@@ -58,6 +58,8 @@ struct Shape
   int bottom = 0;
   int left = 0;
   int right = 0;
+  //! a film of native Dolby Vision that only goes in made smaller goes in so, instead of staying where it comes
+  bool smaller = false;
 
   bool Any() const { return ratio != 0 || top != 0 || bottom != 0 || left != 0 || right != 0; }
   bool operator==(const Shape&) const = default;
@@ -70,7 +72,7 @@ constexpr bool RatioValid(int ratio)
 }
 
 //! A shape of the settings, each value held within its limits
-inline Shape ShapeOf(int ratio, int at, double top, double bottom, double left, double right)
+inline Shape ShapeOf(int ratio, int at, double top, double bottom, double left, double right, bool smaller = false)
 {
   // (the edges are in hundredths of the frame, in steps of a tenth)
   const auto edge = [](double hundredths)
@@ -84,6 +86,7 @@ inline Shape ShapeOf(int ratio, int at, double top, double bottom, double left, 
   shape.bottom = edge(bottom);
   shape.left = edge(left);
   shape.right = edge(right);
+  shape.smaller = smaller;
   return shape;
 }
 
@@ -92,12 +95,12 @@ constexpr uint64_t Pack(const Shape& s)
 {
   return static_cast<uint64_t>(s.ratio) | static_cast<uint64_t>(s.at) << 10 | static_cast<uint64_t>(s.top) << 12 |
          static_cast<uint64_t>(s.bottom) << 20 | static_cast<uint64_t>(s.left) << 28 |
-         static_cast<uint64_t>(s.right) << 36;
+         static_cast<uint64_t>(s.right) << 36 | static_cast<uint64_t>(s.smaller ? 1 : 0) << 44;
 }
 constexpr Shape Unpack(uint64_t word)
 {
   const auto part = [word](int from, int bits) { return static_cast<int>(word >> from & ((1u << bits) - 1)); };
-  return {part(0, 10), static_cast<At>(part(10, 2)), part(12, 8), part(20, 8), part(28, 8), part(36, 8)};
+  return {part(0, 10), static_cast<At>(part(10, 2)), part(12, 8), part(20, 8), part(28, 8), part(36, 8), part(44, 1) != 0};
 }
 
 //! Where the film of native Dolby Vision is with a shape set, and why (VideoRenderers/ActiveAreaZoom.h: ForNative())
@@ -109,6 +112,8 @@ enum class NativeFit
   MOVED, //!< moved into it, at the size at which it comes
   LARGER, //!< in it at another size, and drawn no smaller than its samples: nothing of it is lost
   STAYS, //!< it would go in only made smaller: it stays where it comes
+  SMALLER, //!< ... and it is, as the user asked (Shape::smaller)
+  NOT_SMOOTH, //!< ... and it was, did not play smoothly, and stays where it comes in this video (gbm/NativeFit.h)
 };
 
 //! ... in kodi.log
@@ -128,6 +133,10 @@ constexpr const char* NativeWords(NativeFit fit)
       return "goes in, drawn no smaller than its samples";
     case NativeFit::STAYS:
       return "stays where it comes: it goes in only made smaller";
+    case NativeFit::SMALLER:
+      return "goes in made smaller, as the user asked";
+    case NativeFit::NOT_SMOOTH:
+      return "stays where it comes: made smaller it did not play smoothly";
   }
   return "";
 }

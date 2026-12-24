@@ -10359,6 +10359,7 @@ void CWinSystemGbmGLESContext::DVNativeOutputEnds(bool restored)
   m_dvAheadGui = -1;
   m_dvStepRead = false;
   m_dvFit = SCREEN_SHAPE::NativeFit::NONE;
+  m_dvSmaller.Ended();
   m_dvStepFrame = {};
   m_dvStepFlipFrame = {};
   m_dvPlainDirect = -1;
@@ -11211,6 +11212,9 @@ bool CWinSystemGbmGLESContext::RenderDVBridge(const CDVBridgeGLES::Layer& layer,
     foreseen = CDVFrameLoad::Residual(m_dvPathLoad[layered].Take(layer.width, layer.height, l5[0],
                                                                  l5[1], l5[2], l5[3], residual),
                                       residual && !m_dvResidualLost);
+  // Hades (3.0): a film made smaller for the shape of the user's screen is a load of its own (CNativeFit)
+  foreseen = m_dvSmaller.Frame(GetGfxContext().GetScreenShape().smaller, layer.video,
+                               layer.fit == SCREEN_SHAPE::NativeFit::SMALLER, foreseen, m_dvStep.Now()[layered]);
   // The video jumped (a seek, another stream): the frames around it say nothing of the levels
   if (const unsigned int seeks = m_dvStepSeeks.load(std::memory_order_relaxed);
       seeks != m_dvStepSeeksSeen)
@@ -14874,6 +14878,10 @@ std::string ActiveAreaZoomText(KODI::WINDOWING::SCREEN_SHAPE::NativeFit fit)
       return text(66880);
     case NativeFit::STAYS:
       return text(66864);
+    case NativeFit::SMALLER:
+      return text(66878);
+    case NativeFit::NOT_SMOOTH:
+      return text(66879);
     case NativeFit::NONE:
     case NativeFit::LARGER:
       break;
@@ -15789,6 +15797,13 @@ void CWinSystemGbmGLESContext::DVGpuTimerMark(bool begin)
   }
 }
 
+bool CWinSystemGbmGLESContext::DVStepTimes(uint64_t format) const
+{
+  // (Hades, 3.0: a film made smaller for the shape of the screen is timed also where the setting never lowers the fidelity:
+  // it is not lowered, and the film goes back to its place)
+  return m_dvStepForced < 0 && (m_dvStepAuto || CDVFrameLoad::IsSmaller(format));
+}
+
 int CWinSystemGbmGLESContext::DVStepLevel(bool layered, uint64_t format, unsigned int ladder)
 {
   // To measure on a GPU what each level saves, the setting (videoscreen.hadesdvstepmode) or
@@ -15834,11 +15849,14 @@ int CWinSystemGbmGLESContext::DVStepLevel(bool layered, uint64_t format, unsigne
   if (m_dvStepForced >= 0)
     return CDVStepDown::Effective(ladder, m_dvStepForced);
   CDVStepDown::Step step;
-  if (m_dvStepAuto && format != 0)
+  if (DVStepTimes(format) && format != 0)
   {
-    step = m_dvStep.Now()[layered].Draw(format, ladder);
+    step = m_dvStep.Now()[layered].Draw(format, CNativeFit::Ladder(format, ladder));
     DVStepReport(step, layered, format);
   }
+  // Hades (3.0): a film made smaller for the shape of the screen: the level below is the film in its place (CNativeFit)
+  if (CDVFrameLoad::IsSmaller(format))
+    return 0;
   return CDVStepDown::Chosen(m_dvStepForced, m_dvStepAuto, step.level);
 }
 
@@ -15860,8 +15878,9 @@ void CWinSystemGbmGLESContext::DVStepPresented(const DVStepFrame& frame,
                                                bool late,
                                                CDVStepDown::Pace pace)
 {
-  if (frame.valid && frame.measured && m_dvStepForced < 0 && m_dvStepAuto)
-    m_dvStep.Now()[frame.layered].Presented(frame.format, frame.level, late, pace, frame.ladder);
+  if (frame.valid && frame.measured && DVStepTimes(frame.format))
+    m_dvStep.Now()[frame.layered].Presented(frame.format, frame.level, late, pace,
+                                            CNativeFit::Ladder(frame.format, frame.ladder));
   // Hades: ... and for the level of the conversion under the GUI, a frame with GUI elements
   if (frame.valid && frame.gui && m_dvStepForced < 0 && m_dvStepAuto)
     m_dvGuiLevel.Presented(frame.format, frame.base, frame.drawn, late, pace, DVRefreshPeriodMs());
@@ -16336,6 +16355,21 @@ void CWinSystemGbmGLESContext::DVStepReport(const CDVStepDown::Step& step,
     known += ms > 0 ? StringUtils::Format(" {}: {:.1f} ms", level, ms)
                     : StringUtils::Format(" {}: not measured", level);
   }
+  // Hades (3.0): the frames of a film made smaller for the shape of the screen: nothing is lowered for them, the film goes
+  // back to its place, where it is what it was without that option
+  if (CDVFrameLoad::IsSmaller(format))
+  {
+    if (!m_dvSmaller.Found(format, step.why))
+      return;
+    CLog::Log(LOGINFO,
+              "DVBridge: the film made smaller for the shape of the screen, frames {}, does not keep up: it goes out where it "
+              "comes until the video ends, and so do from their start the videos of this kind that come after it, until the "
+              "setting is turned off and on ({})",
+              which, window);
+    if (step.changed)
+      DVStepRemember();
+    return;
+  }
   if (step.why == Why::NOTHING_KEEPS_UP)
   {
     CLog::Log(LOGINFO,
@@ -16745,11 +16779,12 @@ void CWinSystemGbmGLESContext::DVGpuTimerCollect()
     else
       m_dvPath.Now()[timer.layered].Interrupted();
     // Hades: the fidelity step-down level of its format, where Kodi chooses it
-    if (m_dvStepForced < 0 && m_dvStepAuto)
+    if (DVStepTimes(timer.load))
     {
       // (Hades: a higher clock of the GPU first, where it may help: GPUPOWER::CClockRaise)
       const auto step = m_dvStep.Now()[timer.layered].Measured(
-          timer.load, timer.step, ms, periodMs, DVStepPace(), comparing, timer.direct, timer.ladder,
+          timer.load, timer.step, ms, periodMs, DVStepPace(), comparing, timer.direct,
+          CNativeFit::Ladder(timer.load, timer.ladder),
           m_gpuPower && m_gpuPower->MayHelp());
       GpuPowerPace(step);
       DVStepReport(step, timer.layered, timer.load);

@@ -526,6 +526,7 @@ public:
   static constexpr auto SETTING_VIDEOSCREEN_HADESEDGEBOTTOM = "videoscreen.hadesedgebottom";
   static constexpr auto SETTING_VIDEOSCREEN_HADESEDGELEFT = "videoscreen.hadesedgeleft";
   static constexpr auto SETTING_VIDEOSCREEN_HADESEDGERIGHT = "videoscreen.hadesedgeright";
+  static constexpr auto SETTING_VIDEOSCREEN_HADESSCREENDV = "videoscreen.hadesscreendv"; // (native Dolby Vision, made smaller)
   static constexpr auto SETTING_VIDEOSCREEN_HADESSCREENADJUST = "videoscreen.hadesscreenadjust"; // (it opens a window)
   // ... and of the film, which a picture profile can give: the shape of the curve, the times of the scenes, the peak of
   // the film, the curve drawn by hand (and the curves that were drawn), and the colour, all of it and by six colours

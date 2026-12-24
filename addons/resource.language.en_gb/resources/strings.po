@@ -34258,7 +34258,7 @@ msgstr ""
 
 #. Hades (3.0): help of 66832
 msgctxt "#66833"
-msgid "For a projector screen wider than 16:9, or a screen whose edges are hidden. The film is fitted whole in it, as large as it can be and without the black bars it carries, and the menus, the subtitles and the photographs go inside too. It is kept for each display. Native Dolby Vision goes in too where nothing of the film is lost by it. A film that only goes in made smaller stays where it is: to fit it, choose HDR10 in \"Dolby Vision output (this video)\" while it plays."
+msgid "For a projector screen wider than 16:9, or a screen whose edges are hidden. The film is fitted whole in it, as large as it can be and without the black bars it carries, and the menus, the subtitles and the photographs go inside too. It is kept for each display. Native Dolby Vision goes in too where nothing of the film is lost by it. A film that only goes in made smaller stays where it is, unless you turn on \"Make native Dolby Vision smaller\" (Expert level)."
 msgstr ""
 
 #. Hades (3.0): a value of 66832: no shape of its own
@@ -34459,6 +34459,26 @@ msgstr ""
 #. Hades (3.0): the player information, one or two words: 66872 is off
 msgctxt "#66875"
 msgid "burnt-in subtitles counted"
+msgstr ""
+
+#. Hades (3.0): a setting of 66831
+msgctxt "#66876"
+msgid "Make native Dolby Vision smaller"
+msgstr ""
+
+#. Hades (3.0): help of 66876
+msgctxt "#66877"
+msgid "For a film in native Dolby Vision that does not fit in your screen at its own size, such as one of 16:9 on a screen of 2.35:1. On, it is made smaller to go in whole, still in Dolby Vision. Some of its finest detail is lost, as it is when it goes out in HDR10. Off, it stays where it is, with every detail, and part of it falls outside your screen. A film that fits without losing anything goes in by itself."
+msgstr ""
+
+#. Hades (3.0): what became of the shape of the screen in the film that plays, also in the player information
+msgctxt "#66878"
+msgid "Native Dolby Vision, made smaller to go in whole: some of its finest detail is lost"
+msgstr ""
+
+#. Hades (3.0): what became of the shape of the screen in the film that plays, also in the player information
+msgctxt "#66879"
+msgid "Native Dolby Vision, back in its place: made smaller, it did not play smoothly"
 msgstr ""
 
 #. Hades (3.0): the player information, of the zoom to the picture without its bars

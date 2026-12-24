@@ -134,6 +134,8 @@ struct reuse_key {
     unsigned display_peak;
     /* Hades: the edges of the chroma cleaned (dvbridge_render_set_chroma_edges()) */
     bool chroma_edges;
+    /* Hades: (3.0) dvbridge_render_set_smaller() */
+    bool smaller;
 };
 
 /* Hades: what a picture of dvbridge_render_hdr10() or dvbridge_render_plain() was drawn from, as a texture of hdr10
@@ -328,6 +330,7 @@ struct dvbridge_renderer {
     struct dvbridge_geometry geometry; /* of the last picture prepared */
     /* Hades (3.0): the raster of the output is 1920x1080 (dvbridge_render_set_raster()) */
     bool raster_1080;
+    bool smaller; /* Hades (3.0): dvbridge_render_set_smaller() */
     /* Hades: the target that wraps the window (dvbridge_render_set_window()), or NULL */
     pl_tex window;
     /* Hades: what will be drawn over the next composed picture (dvbridge_render_set_drawn()), and
@@ -1947,6 +1950,7 @@ static bool reuse_key_of(const struct dvbridge_renderer *r, const struct pl_fram
     k->brighter_held = r->brighter_held;
     k->display_peak = r->display_peak;
     k->chroma_edges = r->chroma_edges;
+    k->smaller = r->smaller;
     k->base_transfer = r->base_transfer;
     k->gui_level = r->gui_level;
     k->gamut_asked = r->gamut_asked;
@@ -2640,6 +2644,9 @@ static bool render(struct dvbridge_renderer *r, const struct pl_frame *source,
     bool ccm_composed = false;
     struct pl_render_params params = base_params(r, &ccm_composed, r->step);
     params.min_fbo_precision = 32;
+    /* Hades (3.0): a film made smaller for the shape of the user's screen (dvbridge_render_set_smaller()) */
+    if (r->smaller)
+        params.downscaler = &pl_filter_catmull_rom;
     unsigned margins[4];
     if (!dvbridge_active_area(r->pending, margins)) {
         r->not_drawn = "the active area of the prepared metadata could not be read";
@@ -4115,6 +4122,12 @@ void dvbridge_render_set_chroma_edges(struct dvbridge_renderer *r, bool on)
         r->chroma_filter.antiring = 1.0f;
         r->chroma_filter.antiring_edges = 8.0f;
     }
+}
+
+void dvbridge_render_set_smaller(struct dvbridge_renderer *r, bool smaller)
+{
+    if (r)
+        r->smaller = smaller;
 }
 
 void dvbridge_render_set_lut_half(struct dvbridge_renderer *r, bool half)

@@ -406,7 +406,7 @@ void CBaseRenderer::ManageRenderArea()
 
   const float inputFrameRatio = GetAspectRatio() * CDisplaySettings::GetInstance().GetPixelRatio();
   // Hades (3.0): in the shape of the user's screen (windowing/ScreenShape.h), which the view window has in it, but for a
-  // picture that goes out as it is and does not go in with nothing of it lost
+  // picture that goes out as it is and does not go in with nothing of it lost, or made smaller as the user asked
   const CGraphicContext& gfx = CServiceBroker::GetWinSystem()->GetGfxContext();
   const bool shape = gfx.GetScreenShape().Any() && gfx.IsFullScreenVideo() && !gfx.IsCalibrating();
   const bool asItIs = LeavesPictureAsItIs();
@@ -488,7 +488,9 @@ bool CBaseRenderer::IntoShape(float inputFrameRatio)
     m_nativeFit = place.way == NativeWay::THERE    ? NativeFit::THERE
                   : place.way == NativeWay::MOVED  ? NativeFit::MOVED
                   : place.way == NativeWay::LARGER ? NativeFit::LARGER
-                                                   : NativeFit::STAYS;
+                  : !gfx.GetScreenShape().smaller  ? NativeFit::STAYS
+                  : SmallerNotSmooth()             ? NativeFit::NOT_SMOOTH
+                                                   : NativeFit::SMALLER;
   }
   if (m_nativeFit != before || (m_nativeFit == NativeFit::MOVED && m_nativeDest != was))
   {
@@ -501,7 +503,7 @@ bool CBaseRenderer::IntoShape(float inputFrameRatio)
       CLog::Log(LOGINFO, "Screen shape: the film of native Dolby Vision {}",
                 KODI::WINDOWING::SCREEN_SHAPE::NativeWords(m_nativeFit));
   }
-  return m_nativeFit == NativeFit::LARGER;
+  return m_nativeFit == NativeFit::LARGER || m_nativeFit == NativeFit::SMALLER;
 }
 
 bool CBaseRenderer::ZoomToActiveArea(unsigned int stereoMode, float inputFrameRatio)

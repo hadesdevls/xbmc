@@ -841,6 +841,13 @@ int dvbridge_render_warm(struct dvbridge_renderer *renderer, const struct pl_fra
  * the renderer): reconstructed and converted to BT.2020 YCbCr, as before. */
 #define DVBRIDGE_RENDER_SOURCE 1
 void dvbridge_render_use_source_transport(struct dvbridge_renderer *renderer, bool use);
+/* Hades (3.0): the next pictures of native output are smaller than they come because the user wants the whole film in the
+ * shape of a screen (xbmc/windowing/ScreenShape.h). Such a picture goes out converted, as every one that is scaled down,
+ * and here it is scaled with the filter of Catmull and Rom in linear light, which keeps more of the fine detail of a film
+ * than the one of every other picture that is scaled down, and rings a little around the hardest edges, such as those of
+ * letters: for no other picture is it changed. false, the default: nothing is */
+#define DVBRIDGE_RENDER_SMALLER 1
+void dvbridge_render_set_smaller(struct dvbridge_renderer *renderer, bool smaller);
 /* Hades (3.0): the raster of the output, from the next frame on: 3840x2160 (the default), or 1920x1080 for an output that
  * has no 3840x2160 (dvbridge_set_raster()). At 1920x1080 a frame of standard Dolby Vision is composed whole, scaled
  * into the top left 1920x1080 of the picture of the transport and packed from there by the packer of that raster

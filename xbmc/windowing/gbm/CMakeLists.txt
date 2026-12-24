@@ -52,6 +52,7 @@ if(TARGET ${APP_NAME_LC}::OpenGLES)
                       DVEngineSettings.h
                       DVPathChoice.h
                       ProfileMapping.h
+                      NativeFit.h
                       PictureByHand.h
                       PictureByHandKodi.h)
 endif()
