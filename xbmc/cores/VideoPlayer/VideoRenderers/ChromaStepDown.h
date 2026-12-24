@@ -49,6 +49,17 @@ enum class Filter
 
 constexpr int FILTERS = 4;
 
+//! Hades: a filter, and with LANCZOS3 whether the overshoot that it leaves beside an edge is taken out
+//! (gles_yuv2rgb_chroma.frag, KODI_CHROMA_EDGES): there alone, not in the crests of a fine pattern
+struct Drawn
+{
+  constexpr Drawn(Filter f, bool e = false) : filter(f), edges(e && f == Filter::LANCZOS3) {}
+  bool operator==(const Drawn&) const = default;
+
+  Filter filter;
+  bool edges;
+};
+
 inline const char* Name(Filter filter)
 {
   switch (filter)
@@ -63,6 +74,11 @@ inline const char* Name(Filter filter)
       return "bilinear, taken as centred (Kodi's own)";
   }
   return "?";
+}
+
+inline const char* Name(Drawn drawn)
+{
+  return drawn.edges ? "Lanczos 3 with clean edges" : Name(drawn.filter);
 }
 
 //! Where the chroma samples are from the centres of their texels, in texels of the chroma plane, as
@@ -142,6 +158,9 @@ inline const char* LocationName(int location)
  * one: its size, its rate and the refresh rate are its own). A forced level (advancedsettings.xml)
  * never changes.
  *
+ * Hades: LANCZOS3 has a level above it, the same with its edges cleaned (Drawn::edges), where that is asked for
+ * (WantEdges()): the first that a GPU which does not keep up loses.
+ *
  * Hades: a GPU without a usable timer (no GL_EXT_disjoint_timer_query, or one whose timestamps have no bits:
  * GL_QUERY_COUNTER_BITS_EXT 0) cannot say how long its pictures take. Its pictures are then measured by the refreshes
  * that they miss (MISSED_REFRESHES), as Dolby Vision rebuilt is (CDVConvertStep: the flip of each commit that carries
@@ -188,12 +207,19 @@ public:
     m_measure = measure;
     m_forced = forced >= 0 && forced < FILTERS;
     m_filter = m_forced ? static_cast<Filter>(forced) : Filter::LANCZOS3;
+    m_edgesOut = false;
     m_windows = 0;
     m_last = {};
     Restart();
   }
 
   Filter Current() const { return m_filter; }
+  //! Whether the edges are to be cleaned where the filter is LANCZOS3 (kept from one video to the next)
+  void WantEdges(bool wanted) { m_edgesWanted = wanted; }
+  bool Edges() const { return m_edgesWanted && !m_edgesOut && m_filter == Filter::LANCZOS3; }
+  Drawn Level() const { return {m_filter, Edges()}; }
+  //! The level as a number, for what comes back after it may have changed (CFlipChain)
+  int Tag() const { return static_cast<int>(m_filter) + (Edges() ? FILTERS : 0); }
   bool Forced() const { return m_forced; }
   Measure HowMeasured() const { return m_measure; }
   //! Whether the pictures are measured at this level, one way or the other: it can still go down
@@ -275,7 +301,7 @@ public:
     m_behindBefore = w.behind;
     if (!down)
       return false;
-    m_filter = m_filter == Filter::LANCZOS3 ? Filter::SPLINE16 : Filter::SITED;
+    Down();
     Restart();
     // Finish the original window before counting the next level's warm-up.
     // A long burst at startup must not be charged to both levels.
@@ -329,12 +355,20 @@ public:
     m_behindBefore = w.behind;
     if (!down)
       return false;
-    m_filter = m_filter == Filter::LANCZOS3 ? Filter::SPLINE16 : Filter::SITED;
+    Down();
     Restart();
     return true;
   }
 
 private:
+  void Down()
+  {
+    if (Edges())
+      m_edgesOut = true;
+    else
+      m_filter = m_filter == Filter::LANCZOS3 ? Filter::SPLINE16 : Filter::SITED;
+  }
+
   void Restart()
   {
     m_skip = SKIP;
@@ -346,6 +380,8 @@ private:
   Filter m_filter = Filter::LANCZOS3;
   Measure m_measure = Measure::GPU_TIME;
   bool m_forced = false;
+  bool m_edgesWanted = false;
+  bool m_edgesOut = false;
   unsigned int m_lost = 0;
   unsigned int m_skip = SKIP;
   unsigned int m_frames = 0;

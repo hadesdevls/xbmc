@@ -265,6 +265,12 @@ bool dvbridge_render_upscaler_failed(const struct dvbridge_renderer *renderer);
  * render was not shown, the picture was drawn again without them, and the pictures are drawn without them until
  * another upscaler is set (dvbridge_render_upscaler_failed() says so as well) */
 bool dvbridge_render_upscaler_uncomposed(const struct dvbridge_renderer *renderer);
+/* Hades: the chroma of the pictures of dvbridge_render_plain(), which is scaled up with Lanczos, without the overshoot
+ * that the filter leaves beside an edge (a faint line of another colour), and with everything else as the filter gives
+ * it. Never that of a picture of Dolby Vision, however it goes out. false (the default): every picture as before, bit
+ * for bit. */
+#define DVBRIDGE_RENDER_CHROMA_EDGES 1
+void dvbridge_render_set_chroma_edges(struct dvbridge_renderer *renderer, bool on);
 /* Hades: the 3D LUT of the display (dvbridge_lut.h), the last step of the colour of the pictures that this renderer
  * maps to a display or draws as they are: those of dvbridge_render_hdr10() and dvbridge_render_plain() (not into the
  * tunnel) and those of Dolby Vision Low-Latency (dvbridge_render_set_low_latency()); never a frame of native Dolby

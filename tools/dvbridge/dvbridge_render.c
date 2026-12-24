@@ -132,6 +132,8 @@ struct reuse_key {
      * (dvbridge_render_set_brighter(), dvbridge_render_set_brighter_shape()) */
     int brighter, brighter_start, brighter_held;
     unsigned display_peak;
+    /* Hades: the edges of the chroma cleaned (dvbridge_render_set_chroma_edges()) */
+    bool chroma_edges;
 };
 
 /* Hades: what a picture of dvbridge_render_hdr10() or dvbridge_render_plain() was drawn from, as a texture of hdr10
@@ -394,6 +396,9 @@ struct dvbridge_renderer {
     const struct dvbridge_lut *lut;
     struct dvbridge_lut_state lut_state;
     bool lut_tried, lut_applied, lut_failed;
+    /* Hades: the edges of the chroma cleaned (dvbridge_render_set_chroma_edges()), and the filter that does it */
+    bool chroma_edges;
+    struct pl_filter_config chroma_filter;
     /* Hades: a render that draws the picture of the render before it again, the same way (a pause
      * with the OSD or a menu over it, a picture shown for more than one refresh with subtitles),
      * takes what that render made instead of making it again: the same inputs give the same bytes.
@@ -1841,6 +1846,7 @@ static bool reuse_key_of(const struct dvbridge_renderer *r, const struct pl_fram
     k->brighter_start = r->brighter_start;
     k->brighter_held = r->brighter_held;
     k->display_peak = r->display_peak;
+    k->chroma_edges = r->chroma_edges;
     k->base_transfer = r->base_transfer;
     k->gui_level = r->gui_level;
     k->gamut_asked = r->gamut_asked;
@@ -3878,6 +3884,21 @@ void dvbridge_render_set_lut(struct dvbridge_renderer *r, const struct dvbridge_
         r->lut_applied = false;
 }
 
+/* Hades: what Lanczos 3 leaves beside an edge of the chroma of a plain picture is taken out, there alone
+ * (pl_filter_config.antiring_edges of Hades' libplacebo). The value: a pattern with steps on its calmer side of 1/8 of
+ * those of the other or more is left as it is. Kodi's own shaders do the same (gles_yuv2rgb_chroma.frag). */
+void dvbridge_render_set_chroma_edges(struct dvbridge_renderer *r, bool on)
+{
+    if (!r)
+        return;
+    r->chroma_edges = on;
+    if (on) {
+        r->chroma_filter = pl_filter_lanczos;
+        r->chroma_filter.antiring = 1.0f;
+        r->chroma_filter.antiring_edges = 8.0f;
+    }
+}
+
 bool dvbridge_render_lut_applied(const struct dvbridge_renderer *r)
 {
     return r && r->lut_applied;
@@ -4259,6 +4280,10 @@ static bool render_hdr10(struct dvbridge_renderer *r, const struct pl_frame *sou
     /* (a plain picture is no Dolby Vision one: libplacebo looks at this only for one) */
     if (plain)
         params.dovi_ccm_bl_transfer = PL_COLOR_TRC_UNKNOWN;
+    /* Hades: the edges of its chroma cleaned (dvbridge_render_set_chroma_edges()). Never those of a picture of Dolby
+     * Vision, whose chroma ETSI GS CCM 001 says how to scale up before it is composed */
+    if (plain && r->chroma_edges)
+        params.plane_upscaler = &r->chroma_filter;
     if (sdr)
         params.color_map_params = &sdr_map;
     /* Hades: the 3D LUT of the display (dvbridge_render_set_lut()), the last step of the colour of what is mapped to

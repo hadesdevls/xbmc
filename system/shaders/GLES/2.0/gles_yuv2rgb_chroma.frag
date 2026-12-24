@@ -88,6 +88,26 @@ void KodiChromaWeights(KODI_CHROMA_P float f, out KODI_CHROMA_P float w[4])
 }
 #endif
 
+#if defined(KODI_CHROMA_EDGES)
+// Lanczos 3 overshoots beside an edge: a faint line of another colour along it. Clamping the result to the two samples
+// around it, as anti-ringing does, takes the line out, and cuts the crests of a fine pattern with it, whose true value is
+// beyond both samples, by an amount that changes as the pattern moves. An edge has flat ground on one side of those two
+// samples; a crest has the pattern on both: the clamp is made as far as the steps between the samples of the calmer side
+// are small beside those of the other, from whole where it is flat to none at 1/8 of them. What is less than a code of 8
+// bits beyond is left, up to two codes in part. As pl_filter_config.antiring_edges of Hades' libplacebo, which draws the
+// chroma of the pictures of the bridge.
+uniform KODI_CHROMA_P float m_chromaCodes; // the codes of 8 bits that 1.0 of the chroma textures is
+
+KODI_CHROMA_P vec2 KodiChromaEdges(KODI_CHROMA_P vec2 v, KODI_CHROMA_P vec2 t[6])
+{
+  KODI_CHROMA_P vec2 l = max(abs(t[1] - t[0]), abs(t[2] - t[1]));
+  KODI_CHROMA_P vec2 r = max(abs(t[4] - t[3]), abs(t[5] - t[4]));
+  KODI_CHROMA_P vec2 keep = 8.0 * min(l, r) / max(max(l, r), 1e-9);
+  KODI_CHROMA_P vec2 d = clamp(v, min(t[2], t[3]), max(t[2], t[3])) - v;
+  return v + d * clamp(1.0 - keep, 0.0, 1.0) * clamp(abs(d) * m_chromaCodes - 1.0, 0.0, 1.0);
+}
+#endif
+
 #if defined(KODI_CHROMA_TAPS)
 // the chroma at the place of a texture coordinate, from KODI_CHROMA_TAPS x KODI_CHROMA_TAPS samples
 // around it, each read at the centre of its texel (the renderer gives the chroma textures the
@@ -106,6 +126,24 @@ KODI_CHROMA_P vec2 KodiChroma(KODI_CHROMA_P vec2 coord)
   // the centre of the first texel of the window
   KODI_CHROMA_P vec2 first = (base - float(KODI_CHROMA_TAPS / 2 - 1) + 0.5) * m_chromaSize.zw;
   KODI_CHROMA_P vec2 sum = vec2(0.0);
+#if defined(KODI_CHROMA_EDGES)
+  // (each row, and then the column of their results, as a scaler of two passes would)
+  KODI_CHROMA_P vec2 rows[6];
+  for (int j = 0; j < 6; ++j)
+  {
+    KODI_CHROMA_P vec2 taps[6];
+    KODI_CHROMA_P vec2 row = vec2(0.0);
+    KODI_CHROMA_P float y = first.y + float(j) * m_chromaSize.w;
+    for (int i = 0; i < 6; ++i)
+    {
+      taps[i] = KODI_CHROMA_FETCH(vec2(first.x + float(i) * m_chromaSize.z, y));
+      row += wx[i] * taps[i];
+    }
+    rows[j] = KodiChromaEdges(row, taps);
+    sum += wy[j] * rows[j];
+  }
+  return KodiChromaEdges(sum, rows);
+#else
   for (int j = 0; j < KODI_CHROMA_TAPS; ++j)
   {
     KODI_CHROMA_P vec2 row = vec2(0.0);
@@ -115,6 +153,7 @@ KODI_CHROMA_P vec2 KodiChroma(KODI_CHROMA_P vec2 coord)
     sum += wy[j] * row;
   }
   return sum;
+#endif
 }
 #else
 // the chroma at the place of a texture coordinate, the texture's filter (bilinear) between its samples

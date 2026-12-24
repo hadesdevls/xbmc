@@ -157,6 +157,7 @@ void BaseYUV2RGBGLSLShader::OnCompiledAndLinked()
   m_hRangeAfter = glGetUniformLocation(ProgramHandle(), "m_rangeAfter");
   m_hChromaSize = glGetUniformLocation(ProgramHandle(), "m_chromaSize");
   m_hChromaShift = glGetUniformLocation(ProgramHandle(), "m_chromaShift");
+  m_hChromaCodes = glGetUniformLocation(ProgramHandle(), "m_chromaCodes");
 
   if (m_dither)
   {
@@ -194,6 +195,8 @@ bool BaseYUV2RGBGLSLShader::OnEnabled()
                 static_cast<float>(m_chromaHeight), 1.0f / m_chromaWidth, 1.0f / m_chromaHeight);
   if (m_hChromaShift >= 0)
     glUniform2f(m_hChromaShift, m_chromaShift.x, m_chromaShift.y);
+  if (m_hChromaCodes >= 0)
+    glUniform1f(m_hChromaCodes, m_chromaCodes);
 
   // Hades: the conversion alone takes the signal in full range, and the limited range of the output
   // is applied after it (m_rangeAfter): applied before, as for the rest, its black of 16 went
@@ -336,22 +339,25 @@ void BaseYUV2RGBGLSLShader::InsertLut3d(const std::string& marker)
     m_lut3d = nullptr;
 }
 
-bool BaseYUV2RGBGLSLShader::AddChromaDefines(KODI::CHROMA::Filter filter)
+bool BaseYUV2RGBGLSLShader::AddChromaDefines(KODI::CHROMA::Drawn drawn)
 {
+  using KODI::CHROMA::Drawn;
   using KODI::CHROMA::Filter;
   // (the formats whose chroma planes are 4:2:0: in one texture, NV12 and NV12_RRG, or two)
   const bool planar420 = m_format == SHADER_YV12 || m_format == SHADER_NV12 ||
                          m_format == SHADER_NV12_RRG || m_format == SHADER_YV12_9 ||
                          m_format == SHADER_YV12_10 || m_format == SHADER_YV12_12 ||
                          m_format == SHADER_YV12_14 || m_format == SHADER_YV12_16;
-  m_chromaFilter = planar420 ? filter : Filter::KODI;
-  if (m_chromaFilter == Filter::KODI)
+  m_chroma = planar420 ? drawn : Drawn(Filter::KODI);
+  if (m_chroma.filter == Filter::KODI)
     return false;
   m_defines += "#define KODI_CHROMA\n";
-  if (m_chromaFilter == Filter::LANCZOS3)
+  if (m_chroma.filter == Filter::LANCZOS3)
     m_defines += "#define KODI_CHROMA_LANCZOS3\n";
-  else if (m_chromaFilter == Filter::SPLINE16)
+  else if (m_chroma.filter == Filter::SPLINE16)
     m_defines += "#define KODI_CHROMA_SPLINE16\n";
+  if (m_chroma.edges)
+    m_defines += "#define KODI_CHROMA_EDGES\n";
   return true;
 }
 
@@ -375,6 +381,10 @@ void BaseYUV2RGBGLSLShader::SetColParams(AVColorSpace colSpace, int bits, bool l
       .SetSourceBitDepth(bits)
       .SetSourceLimitedRange(limited)
       .SetSourceTextureBitDepth(textureBits, high ? Packing::HIGH_BITS : Packing::NORMALIZED);
+  // Hades: (samples in the low bits of their texture fill a part of its range)
+  m_chromaCodes = textureBits > bits && !high
+                      ? 256.0f * static_cast<float>((1 << textureBits) - 1) / static_cast<float>((1 << bits) - 1)
+                      : 256.0f;
 }
 
 void BaseYUV2RGBGLSLShader::SetDisplayMetadata(bool hasDisplayMetadata,
@@ -399,7 +409,7 @@ YUV2RGBProgressiveShader::YUV2RGBProgressiveShader(EShaderFormat format,
                                                    bool toneMap,
                                                    ETONEMAPMETHOD toneMapMethod,
                                                    bool dither,
-                                                   KODI::CHROMA::Filter chroma,
+                                                   KODI::CHROMA::Drawn chroma,
                                                    const CLut3dGLES* lut3d)
   : BaseYUV2RGBGLSLShader(format, dstPrimaries, srcPrimaries, toneMap, toneMapMethod, dither, lut3d)
 {
@@ -470,7 +480,7 @@ YUV2RGBFilterShader::YUV2RGBFilterShader(EShaderFormat format,
                                          ETONEMAPMETHOD toneMapMethod,
                                          ESCALINGMETHOD method,
                                          bool dither,
-                                         KODI::CHROMA::Filter chroma,
+                                         KODI::CHROMA::Drawn chroma,
                                          const CLut3dGLES* lut3d)
   : BaseYUV2RGBGLSLShader(format, dstPrimaries, srcPrimaries, toneMap, toneMapMethod, dither, lut3d)
 {
