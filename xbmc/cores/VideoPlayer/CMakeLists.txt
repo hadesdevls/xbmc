@@ -41,6 +41,7 @@ set(HEADERS AudioSinkAE.h
             DVDStreamInfo.h
             DeclaredFrameRate.h
             DecoderDrain.h
+            PtsOffsetHistory.h
             TimelineMap.h
             DrainProgress.h
             Edl.h
