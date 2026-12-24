@@ -729,6 +729,7 @@
 				<textcolor>$PARAM[color]</textcolor>
 				<label>$PARAM[label]</label>
 				<visible>$PARAM[visible]</visible>
+				<scroll>true</scroll>
 			</control>
 		</definition>
 	</include>
@@ -802,6 +803,7 @@
 						<font>HadesPanel</font>
 						<textcolor>FFA3A8B2</textcolor>
 						<label>$PARAM[time]</label>
+						<scroll>true</scroll>
 					</control>
 				</control>
 				<control type="textbox">
@@ -845,6 +847,7 @@
 					<font>HadesScopeLabel</font>
 					<textcolor>FFA3A8B2</textcolor>
 					<label>$PARAM[name]</label>
+					<scroll>true</scroll>
 				</control>
 				<control type="grouplist">
 					<left>0</left>
@@ -860,6 +863,7 @@
 						<font>HadesScopeSecond</font>
 						<textcolor>FFF7F6F2</textcolor>
 						<label>$PARAM[value]</label>
+						<scroll>true</scroll>
 					</control>
 					<control type="label">
 						<width min="1" max="80">auto</width>
@@ -868,6 +872,7 @@
 						<font>HadesScopeUnit</font>
 						<textcolor>FFA3A8B2</textcolor>
 						<label>$PARAM[unit]</label>
+						<scroll>true</scroll>
 					</control>
 				</control>
 			</control>
@@ -892,6 +897,7 @@
 					<font>HadesPanelHead</font>
 					<textcolor>FFFFDEB3</textcolor>
 					<label>$PARAM[label]</label>
+					<scroll>true</scroll>
 				</control>
 				<control type="image">
 					<left>0</left>
@@ -928,7 +934,7 @@
 		<param name="namewidth">250</param>
 		<param name="valuewidth">280</param>
 		<param name="height">36</param>
-		<param name="scroll">false</param>
+		<param name="scroll">true</param>
 		<param name="barred">false</param>
 		<param name="bar" />
 		<param name="explained">false</param>
@@ -952,6 +958,7 @@
 					<font>HadesPanel</font>
 					<textcolor>FFA3A8B2</textcolor>
 					<label>$PARAM[name]</label>
+					<scroll>true</scroll>
 				</control>
 				<control type="label">
 					<left>$PARAM[namewidth]</left>
@@ -1014,7 +1021,7 @@
 		<param name="valuewidth">280</param>
 		<param name="height">36</param>
 		<param name="flash" />
-		<param name="scroll">false</param>
+		<param name="scroll">true</param>
 		<param name="explained">false</param>
 		<param name="id">0</param>
 		<param name="term" />
@@ -1036,6 +1043,7 @@
 					<font>HadesPanel</font>
 					<textcolor>FFA3A8B2</textcolor>
 					<label>$PARAM[name]</label>
+					<scroll>true</scroll>
 				</control>
 				<control type="label">
 					<left>$PARAM[namewidth]</left>
@@ -1125,6 +1133,7 @@
 						<font>HadesPanel</font>
 						<textcolor>FFA3A8B2</textcolor>
 						<label>$PARAM[name]</label>
+						<scroll>true</scroll>
 					</control>
 					<include content="HadesPanelTerm" condition="$PARAM[explained]">
 						<param name="id" value="$PARAM[id]" />
@@ -1210,6 +1219,7 @@
 						<font>HadesPanel</font>
 						<textcolor>FFA3A8B2</textcolor>
 						<label>$PARAM[name]</label>
+						<scroll>true</scroll>
 					</control>
 					<include content="HadesPanelTerm" condition="$PARAM[explained]">
 						<param name="id" value="$PARAM[id]" />
@@ -1335,6 +1345,7 @@
 						<font>$PARAM[font]</font>
 						<textcolor>FF15171C</textcolor>
 						<label>$PARAM[label]</label>
+						<scroll>true</scroll>
 					</control>
 				</control>
 				<control type="group">
@@ -1363,6 +1374,7 @@
 						<font>$PARAM[font]</font>
 						<textcolor>FFFFDEB3</textcolor>
 						<label>$PARAM[label]</label>
+						<scroll>true</scroll>
 					</control>
 				</control>
 				<control type="group">
@@ -1391,6 +1403,7 @@
 						<font>$PARAM[font]</font>
 						<textcolor>FFB8BEC9</textcolor>
 						<label>$PARAM[label]</label>
+						<scroll>true</scroll>
 					</control>
 				</control>
 				<control type="group">
@@ -1419,6 +1432,7 @@
 						<font>$PARAM[font]</font>
 						<textcolor>FF6C7482</textcolor>
 						<label>$PARAM[label]</label>
+						<scroll>true</scroll>
 					</control>
 				</control>
 			</control>
