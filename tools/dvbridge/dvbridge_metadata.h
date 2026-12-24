@@ -3,6 +3,7 @@
  */
 #ifndef MPV_DVBRIDGE_DV_H
 #define MPV_DVBRIDGE_DV_H
+#include "dvbridge_ipt.h"
 #include <stdint.h>
 #include <stdbool.h>
 #include <string.h>
@@ -422,8 +423,10 @@ static inline bool dvbridge_dv_made_area(struct dvbridge_dv *d, unsigned taken, 
  * target lift). What is left is what an RPU without trims carries: the content range of level 1
  * and the rest, which the display maps from itself. dovi_tool's "safe" CM v4.0 default is such a
  * set as well (levels 3, 9, 11 and 254, without 8 and 10). */
+/* Hades: source: 0 the picture converted to BT.2020, 1 the composer's picture as it is, 2 the
+ * composer's YCbCr picture in IPT-PQ-c2 (dvbridge_source_to_ipt(), dvbridge_ipt.h) */
 static inline bool dvbridge_dv_metadata(struct dvbridge_dv *d, const AVDOVIMetadata *m, double pts,
-                                        bool source, unsigned cover)
+                                        int source, unsigned cover)
 {
     d->refused = NULL;
     DV_REFUSE(m && isfinite(pts), "no metadata, or no time of presentation");
@@ -492,6 +495,25 @@ static inline bool dvbridge_dv_metadata(struct dvbridge_dv *d, const AVDOVIMetad
         }
         depth = hd->vdr_bit_depth;
         space = c->signal_color_space;
+        if (source == 2) {
+            /* Hades: the IPT tunnel: a picture in YCbCr whose RGBtoLMS is that of BT.2020, sent in
+             * IPT-PQ-c2 with the matrices of the RPUs of profile 5 and signal_color_space 2 */
+            static const int ycc_ipt[9] = DVBRIDGE_IPT_YCC, lms_ipt[9] = DVBRIDGE_IPT_LMS,
+                             lms_2020[9] = DVBRIDGE_LMS_2020;
+            static const unsigned off_ipt[3] = DVBRIDGE_IPT_OFFSETS;
+            bool ycc2020 = space == 0;
+            for (int i = 0; i < 9; i++)
+                ycc2020 = ycc2020 && lms[i] == lms_2020[i];
+            DV_REFUSE(ycc2020, "the IPT tunnel for a picture that is not YCbCr with the RGBtoLMS of "
+                               "BT.2020");
+            for (int i = 0; i < 9; i++) {
+                matrix[i] = ycc_ipt[i];
+                lms[i] = lms_ipt[i];
+            }
+            for (int i = 0; i < 3; i++)
+                offsets[i] = off_ipt[i];
+            space = 2;
+        }
     }
     for (int i = 0; i < 9; i++) dvbridge_dv_u16(d, (uint16_t)matrix[i]);
     for (int i = 0; i < 3; i++) dvbridge_dv_u32(d, offsets[i]);

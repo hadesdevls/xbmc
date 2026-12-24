@@ -5,8 +5,9 @@
  *  SPDX-License-Identifier: GPL-3.0-or-later
  *  See LICENSES/README.md for more information.
  */
-/* Hades: the Dolby Vision signal as a certified source device sends it (ETSI GS CCM 001 V1.1.1,
- * clause 6). The picture of the tunnel is the output picture of the composer (clause 5.4) as it is,
+/* Hades: the Dolby Vision signal as clause 6 of ETSI GS CCM 001 V1.1.1 describes it for the output
+ * of the composer, or in IPT-PQ-c2 (dvbridge_source_to_ipt(), below), as licensed players are
+ * reported to send it. As composed, the picture of the tunnel is the output picture of the composer (clause 5.4) as it is,
  * in the colour representation that its RPU describes (YCbCr for profiles 7 and 8, IPT-PQ-c2 in
  * the places of Y, Cb and Cr for profile 5, clause 5.2.1 note), 12-bit 4:2:2, and the DM header
  * describes that picture (clause 6.2.2: the YCCtoRGB matrix and offsets, RGBtoLMS, signal_bit_depth
@@ -96,8 +97,8 @@ void dvbridge_source_filter_a(double phase, int a, int weights[DVBRIDGE_SOURCE_T
 
 /* Hades: a picture drawn at another size than its own (an HD stream on the 3840x2160 raster), or a
  * part of it drawn (the view of dvbridge_geometry: zoom, a shift out of the raster, stretching), is
- * scaled in the representation of the composer's planes, as a certified source device scales the
- * composer's output picture: clause 6.2.2 has the DM header describe the picture that is sent (its
+ * scaled in the representation of the composer's planes, as the composer's output picture is
+ * scaled: clause 6.2.2 has the DM header describe the picture that is sent (its
  * YCCtoRGB, signal_color_space), and nothing in clause 6 ties that picture to the composer's size
  * (clause 4, note 1, and annex B resample only the layers before composing). The converted
  * transport decodes the picture to BT.2020 R'G'B', scales that, and sends it as BT.2020 YCbCr: three
@@ -277,6 +278,30 @@ bool dvbridge_source_gui_cache_tiles(struct dvbridge_source_packer *packer, unsi
 /* (for tests) the tiles that the passes of the last picture decided to copy [0] and to pack into
  * the cache [1], read back */
 bool dvbridge_source_gui_cache_read(struct dvbridge_source_packer *packer, unsigned counts[2]);
+
+/* Hades: the tunnel in IPT-PQ-c2 (dvbridge_ipt.h) for a composer's picture in YCbCr whose RGBtoLMS is
+ * that of BT.2020 (src->affine: profiles 7 and 8, an AV1 stream of profile 10 with such a base
+ * layer). ipt: the parameters of that transport, as dvbridge_source_setup() makes them for an RPU of
+ * profile 5 (not affine: the calls below then convert what is drawn over as for profile 5), with the
+ * filters and the chroma place of src; false where src is not such a picture. */
+bool dvbridge_source_ipt_setup(struct dvbridge_source_params *ipt,
+                               const struct dvbridge_source_params *src);
+/* Hades: whether the passes of the IPT tunnel were made on this GPU */
+bool dvbridge_source_can_ipt(const struct dvbridge_source_packer *packer);
+/* Hades: after dvbridge_source_rows() or dvbridge_source_scale() of a picture of src, its codes in
+ * IPT-PQ-c2, 12 bits, in two passes: the chroma of every pixel (between the pairs, Lanczos 6 in
+ * integers, the filter of the rows, DVBRIDGE_SOURCE_LANCZOS), its YCbCr through YCCtoRGB of the RPU,
+ * the PQ EOTF, RGBtoLMS of BT.2020, the crosstalk of profile 5 undone, the PQ OETF and the inverse of
+ * YCCtoRGB of profile 5, in floats; I of every pixel, P and T of each pair from its even pixel (where
+ * the chroma of the composer is, so that those samples are the composer's colour exactly). luma: the
+ * luma that the calls above would take (the composed one, or *scaled_luma), at width x height;
+ * *ipt_luma: the one that they take instead, with the parameters of dvbridge_source_ipt_setup(). The
+ * rows of the packer are those of IPT until the next dvbridge_source_rows() or
+ * dvbridge_source_scale(). */
+bool dvbridge_source_to_ipt(struct dvbridge_source_packer *packer,
+                            const struct dvbridge_source_params *src, unsigned luma, int width,
+                            int height, int x, int y, const unsigned margins[4],
+                            unsigned *ipt_luma);
 
 #ifdef __cplusplus
 }

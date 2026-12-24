@@ -113,6 +113,10 @@ struct dvbridge_renderer {
     pl_tex planes[2];
     struct dvbridge_source_packer *source_packer;
     struct dvbridge_source_params source_params;
+    /* Hades: the IPT tunnel (dvbridge_render_use_ipt()): asked for, the last picture went out so, and
+     * the parameters of that transport (dvbridge_source_ipt_setup()) */
+    bool ipt_wanted, ipt;
+    struct dvbridge_source_params ipt_params;
     /* Hades: the luma that the packer takes for the last picture of the source transport, and the
      * size it takes it at: the composed luma at the picture's own size, or the packer's luma of a
      * picture that is scaled (dvbridge_source_scale()) at the size it is drawn at */
@@ -918,6 +922,13 @@ static void timer_end(struct dvbridge_renderer *r, int which)
     }
 }
 
+/* Hades: the parameters of the transport of the last picture of the source transport: those of the
+ * IPT tunnel, or the composer's */
+static const struct dvbridge_source_params *transport_params(const struct dvbridge_renderer *r)
+{
+    return r->ipt ? &r->ipt_params : &r->source_params;
+}
+
 /* Hades: the transport of the composed planes (and of the picture drawn over, layer) into a framebuffer */
 static bool source_pack(struct dvbridge_renderer *r, unsigned layer, unsigned framebuffer, bool flip)
 {
@@ -929,7 +940,7 @@ static bool source_pack(struct dvbridge_renderer *r, unsigned layer, unsigned fr
     const unsigned luma = r->pack_luma;
     if (luma)
         timer_begin(r, TIMER_PACK_SOURCE);
-    const bool packed = luma && dvbridge_source_pack(r->source_packer, &r->source_params, luma,
+    const bool packed = luma && dvbridge_source_pack(r->source_packer, transport_params(r), luma,
                                                      r->pack_w, r->pack_h, r->geometry.x,
                                                      r->geometry.y, layer, margins, framebuffer,
                                                      packets, count, flip);
@@ -957,12 +968,18 @@ static bool render_source(struct dvbridge_renderer *r, const struct pl_frame *so
 {
     *composed = false;
     const char *why = NULL;
+    /* Hades: in IPT-PQ-c2 where it is asked for, the picture is YCbCr with the RGBtoLMS of BT.2020
+     * (profiles 7 and 8), the passes were made, and the fidelity step-down is below level 3, which
+     * sends the composer's YCbCr (dvbridge_render_step_levels()) */
+    r->ipt = r->ipt_wanted && r->step < 3 && dvbridge_source_can_ipt(r->source_packer) &&
+             dvbridge_source_ipt_setup(&r->ipt_params, &r->source_params);
     r->pending = dvbridge_prepare_why(r->serializer ? r->serializer : r->context, metadata,
                                       bytes, pts, geometry,
-                                      r->residual_drawn || r->residual_omitted, true, &why);
+                                      r->residual_drawn || r->residual_omitted, r->ipt ? 2 : 1,
+                                      &why);
     if (!r->pending) {
         /* Hades: the frame then goes out converted, where its metadata take that (the log says why
-         * it does not go out as certified source devices send it) */
+         * it does not go out in the source transport) */
         r->source_why = why;
         return false;
     }
@@ -1026,6 +1043,15 @@ static bool render_source(struct dvbridge_renderer *r, const struct pl_frame *so
              dvbridge_source_rows(r->source_packer, &r->source_params, chroma,
                                   geometry.source_width, geometry.source_height, geometry.x,
                                   geometry.y, margins, r->all_rows);
+    /* Hades: the codes of the IPT tunnel (pass 9 of dvbridge_source.c), timed with the rows */
+    if (ok && r->ipt) {
+        unsigned ipt_luma = 0;
+        ok = dvbridge_source_to_ipt(r->source_packer, &r->source_params, luma, r->pack_w,
+                                    r->pack_h, geometry.x, geometry.y, margins, &ipt_luma);
+        luma = ipt_luma;
+        if (!ok)
+            r->source_why = "the codes of the IPT tunnel could not be made";
+    }
     timer_end(r, TIMER_ROWS);
     if (ok)
         r->pack_luma = luma;
@@ -1049,7 +1075,7 @@ static bool render_source(struct dvbridge_renderer *r, const struct pl_frame *so
         dvbridge_source_drawn_key(r->source_packer, r->drawn_gui ? r->drawn_key : 0);
         if (fbo)
             timer_begin(r, TIMER_PICTURE);
-        ok = fbo && dvbridge_source_picture(r->source_packer, &r->source_params, r->pack_luma,
+        ok = fbo && dvbridge_source_picture(r->source_packer, transport_params(r), r->pack_luma,
                                             r->pack_w, r->pack_h, geometry.x, geometry.y,
                                             margins, fbo);
         timer_end(r, TIMER_PICTURE);
@@ -1106,7 +1132,7 @@ static bool render(struct dvbridge_renderer *r, const struct pl_frame *source,
     if (!map_layers(r, &mapped, source, metadata, bytes, &paired))
         return false;
     r->residual_drawn = paired && mapped.dovi.nlq_active;
-    /* Hades: the transport of this picture: as certified source devices send it, where that
+    /* Hades: the transport of this picture: the source transport (the composer's picture), where that
      * covers the picture (render_source()); else converted to BT.2020, below (always so for
      * Low-Latency: the picture is the one mapped to the display) */
     r->geometry = geometry;
@@ -1978,11 +2004,17 @@ unsigned int dvbridge_render_step_levels(const struct dvbridge_renderer *r, bool
      * (whatever level it is drawn at, so that its ladder stays one) */
     if (r && r->scaled_source)
         return residual ? 0xfu : 0xbu;
+    /* Hades: the IPT tunnel, whose level 3 sends the composer's YCbCr instead (no conversion of
+     * its pixels): the last of the levels, the largest change where a display interpolates the
+     * chroma between the pairs (measured: up to 9 to 120 codes of I on pictures of a profile 7
+     * stream with linear interpolation, against at most 15 at level 2) */
+    const bool ipt = r && r->source && r->ipt_wanted && dvbridge_source_can_ipt(r->source_packer) &&
+                     r->source_params.affine;
     if (residual)
-        return r && r->source ? 0x7u : 0xfu;
+        return r && r->source ? (ipt ? 0xfu : 0x7u) : 0xfu;
     /* Hades: the source transport scales up no composed plane (its last picture went out so) */
     if (r && r->source)
-        return 0x1u;
+        return ipt ? 0x9u : 0x1u;
     return r && !r->legacy_composer ? 0x9u : 0x3u;
 }
 
@@ -2078,11 +2110,12 @@ bool dvbridge_render_reference(struct dvbridge_renderer *ref, const struct dvbri
     ref->mmr_table = false;
     /* (Hades: the transfer of the base layer: as main's pictures have it) */
     ref->base_transfer = main->base_transfer;
-    /* the transport: as certified source devices send it, or converted (it changes the bytes on
+    /* the transport: the source transport, or converted (it changes the bytes on
      * purpose). The source transport's switches that are to give the same bytes are off: the rows
      * of the bars left out of the composition (with Opt1: early_off) and the chroma rows and
      * columns that the transport does not read (all_rows). */
     ref->source_wanted = main->source_wanted;
+    ref->ipt_wanted = main->ipt_wanted;
     ref->all_rows = true;
     ref->serializer = main->context;
     /* Hades: Low-Latency and its pattern change the picture on purpose: as main has them */
@@ -2337,6 +2370,17 @@ void dvbridge_render_use_source_transport(struct dvbridge_renderer *r, bool use)
         r->source_wanted = use;
 }
 
+void dvbridge_render_use_ipt(struct dvbridge_renderer *r, bool use)
+{
+    if (r)
+        r->ipt_wanted = use;
+}
+
+bool dvbridge_render_ipt(const struct dvbridge_renderer *r)
+{
+    return r && r->ready && r->source && r->ipt;
+}
+
 void dvbridge_render_send_trims(struct dvbridge_renderer *r, bool send)
 {
     if (r)
@@ -2408,7 +2452,7 @@ bool dvbridge_render_complete(struct dvbridge_renderer *r)
     pl_opengl_unwrap(r->gpu, r->rgb, NULL, NULL, &fbo);
     /* (Hades: the luma at the size it is packed at, render_source()) */
     return fbo && r->pack_luma &&
-           dvbridge_source_complete(r->source_packer, &r->source_params, r->pack_luma,
+           dvbridge_source_complete(r->source_packer, transport_params(r), r->pack_luma,
                                     r->pack_w, r->pack_h, r->geometry.x, r->geometry.y, margins,
                                     fbo);
 }
@@ -2437,7 +2481,7 @@ void dvbridge_render_gui_level(struct dvbridge_renderer *r, int level)
 
 int dvbridge_render_gui_top(const struct dvbridge_renderer *r)
 {
-    return r && r->ready && r->source && !r->source_params.affine
+    return r && r->ready && r->source && !transport_params(r)->affine
                ? dvbridge_source_gui_top(r->source_packer)
                : 0;
 }
