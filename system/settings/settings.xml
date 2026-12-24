@@ -5572,6 +5572,23 @@
         <default>false</default>
         <control type="toggle" />
       </setting>
+      <!-- Hades (2.0): HDR as RGB at 12 bits from Kodi's own buffers of 16-bit components, on amdgpu
+           where the link carries RGB at 12 bits (windowing/gbm/DeepRgb.h): off, because what it gains
+           is below what can be seen and it has not been seen on hardware -->
+      <setting id="videoscreen.hadeshdrrgb12" type="boolean" label="60492" help="60493">
+        <requirement>
+          <and>
+            <condition>HAVE_GBM</condition>
+            <condition>HAS_GLES</condition>
+          </and>
+        </requirement>
+        <dependencies>
+          <dependency type="visible" on="property" name="supportsdeeprgb"/>
+        </dependencies>
+        <level>3</level>
+        <default>false</default>
+        <control type="toggle" />
+      </setting>
       <setting id="videoscreen.hadeshdr420" type="integer" label="59848" help="59849">
         <requirement>
           <and>

@@ -220,6 +220,15 @@ bool SupportsHdr10TunnelChoice(const std::string& /*condition*/,
   return winSystem && winSystem->SupportsHdr10TunnelChoice();
 }
 
+// Hades (2.0): the setting of HDR as RGB at 12 bits, where the output may have it (DeepRgb.h)
+bool SupportsDeepRgbChoice(const std::string& /*condition*/,
+                           const std::string& /*value*/,
+                           const SettingConstPtr& /*setting*/)
+{
+  const auto* winSystem = CServiceBroker::GetWinSystem();
+  return winSystem && winSystem->SupportsDeepRgbChoice();
+}
+
 // Hades: the setting of Dolby Vision through the converter of the board, where the output has one
 bool SupportsDVConverterChoice(const std::string& /*condition*/,
                                const std::string& /*value*/,
@@ -674,6 +683,7 @@ void CSettingConditions::Initialize()
   m_complexConditions.try_emplace("offerspconaudio", OffersBootOptionPconAudio);
   m_complexConditions.try_emplace("supportsoutputformat", SupportsOutputFormatChoice);
   m_complexConditions.try_emplace("supportshdr10tunnel", SupportsHdr10TunnelChoice);
+  m_complexConditions.try_emplace("supportsdeeprgb", SupportsDeepRgbChoice);
   m_complexConditions.try_emplace("supportsmaxbits", SupportsMaxBitsChoice);
   m_complexConditions.try_emplace("supportshdmivrroff", SupportsHdmiVrrChoice);
   m_complexConditions.try_emplace("supportscontenttype", SupportsContentTypeChoice);

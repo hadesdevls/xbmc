@@ -167,8 +167,11 @@ bool CWinSystemGbmEGLContext::ChooseEGLConfig(EGLint renderableType, int bitDept
                        {
                          if (!format.active)
                            return false;
+                         // (Hades, 2.0: those of 16-bit components are for Kodi's own
+                         // buffers alone, DeepRgb.h)
                          if (bitDepth > 8)
-                           return format.bpp >= 10 && format.bpp <= bitDepth;
+                           return format.bpp >= 10 && format.bpp <= bitDepth &&
+                                  !COwnScanout::IsUnorm16(format.drm);
                          return format.bpp <= 8;
                        });
   // Among formats of the same depth keep the order of the list (RGB before BGR).
@@ -218,13 +221,19 @@ bool CWinSystemGbmEGLContext::CreateNewWindow(const std::string& name,
   // again during that video: the renderer is configured (SetVideoOutput()) before the mode of the
   // video is chosen (CRenderManager::UpdateResolution(), which only updates the renderer), and the
   // GUI resolution set during a video changes the window too.
-  const int ownDepth = OwnScanoutOn() ? m_ownDepth : 0;
+  const int ownDepth = OwnScanoutOn() && !m_ownDeepRgb ? m_ownDepth : 0;
   if (ownDepth)
     OwnScanoutStop("the window is made again, for another mode", false);
   // Hades: ... and those of a frame-packed mode go with its window: a new frame-packed mode asks for
   // them again (FramePackedOwnStart(), below)
   else if (OwnScanoutOn() && m_ownFramePacked)
     OwnScanoutStop("the window is made again, for another mode", false);
+  // Hades (2.0): ... and those of 16-bit components too: asked again once what the link of the new
+  // mode carries is known (DeepRgbFollow())
+  else if (OwnScanoutOn() && m_ownDeepRgb)
+    OwnScanoutStop("the window is made again, for another mode: RGB at 12 bits is asked again once "
+                   "what its link carries is known",
+                   false);
 
   if (!DestroyWindow())
   {
@@ -725,6 +734,8 @@ bool CWinSystemGbmEGLContext::SetVideoOutput(const VideoPicture* videoPicture)
   // across the rebuild, no shader-rebuild. The next flip forces a modeset
   // when needed (amdgpu), on other drivers it is a fast flip."
   const int bitDepth = VideoOutputBitDepth(videoPicture);
+  // (Hades, 2.0: for DeepRgbFollow())
+  m_videoBits = bitDepth;
 
   // Another video has started since this was last here (VideoStarted(); a renderer is also made
   // again within a video). A half-float output that showed the last video and did not fail in
@@ -763,6 +774,13 @@ bool CWinSystemGbmEGLContext::SetVideoOutput(const VideoPicture* videoPicture)
   // Hades: a frame-packed mode that goes out through Kodi's own buffers keeps them, of 8 bits, as its
   // window has 8 bits (CreateNewWindow()): they go with the window of the next mode
   if (OwnScanoutOn() && m_ownFramePacked)
+    return CWinSystemGbm::SetVideoOutput(videoPicture);
+
+  // Hades (2.0): buffers of 16-bit components stay for the next video of more than 8 bits, or the
+  // renderer made again within this one, and DeepRgb.h is asked again for it once the depth
+  // question has its answer (DeepRgbAsk(): what it says then decides whether they stay)
+  m_deepRgbAsked = false;
+  if (OwnScanoutOn() && m_ownDeepRgb && bitDepth > 8)
     return CWinSystemGbm::SetVideoOutput(videoPicture);
 
   // Hades: video of more than 8 bits through buffers that Kodi allocates itself, where the planes
@@ -873,6 +891,7 @@ bool CWinSystemGbmEGLContext::DestroyWindowSystem()
   m_ownRetired.clear();
   m_ownBits = 0;
   m_ownFramePacked = false;
+  m_ownDeepRgb = false;
   CDVDFactoryCodec::ClearHWAccels();
   VIDEOPLAYER::CRendererFactory::ClearRenderer();
   m_eglContext.Destroy();
@@ -915,7 +934,7 @@ bool CWinSystemGbmEGLContext::OwnScanoutWanted(int bitDepth)
   return !window;
 }
 
-bool CWinSystemGbmEGLContext::OwnScanoutStart(int bitDepth)
+bool CWinSystemGbmEGLContext::OwnScanoutStart(int bitDepth, bool deepRgb)
 {
 #if defined(HAS_GLES)
   if (OwnScanoutOn())
@@ -932,14 +951,31 @@ bool CWinSystemGbmEGLContext::OwnScanoutStart(int bitDepth)
   const bool flipOnGpu = !CDRMUtils::CanReflectY(plane);
 
   std::vector<const outputformat*> candidates;
-  for (const auto& format : m_DRM->GetOutputFormats())
-    if (format.active && format.bpp >= 10 && format.bpp <= bitDepth &&
-        COwnScanout::Bits(format.drm) == 10)
-      candidates.push_back(&format);
-  if (FloatOutputUsable())
+  // Hades (2.0): those of 16-bit components alone, for RGB at 12 bits (DeepRgb.h)
+  if (deepRgb)
+  {
     for (const auto& format : m_DRM->GetOutputFormats())
-      if (format.active && COwnScanout::IsFloat(format.drm))
+      if (format.active && COwnScanout::IsUnorm16(format.drm))
         candidates.push_back(&format);
+    if (candidates.empty())
+    {
+      if (m_ownFailedKeys.insert("no-formats-16").second)
+        CLog::LogF(LOGINFO, "HDR output: no plane takes a buffer of 16-bit components: HDR goes "
+                            "out from the window's buffer of 10 bits");
+      return false;
+    }
+  }
+  else
+  {
+    for (const auto& format : m_DRM->GetOutputFormats())
+      if (format.active && format.bpp >= 10 && format.bpp <= bitDepth &&
+          COwnScanout::Bits(format.drm) == 10)
+        candidates.push_back(&format);
+    if (FloatOutputUsable())
+      for (const auto& format : m_DRM->GetOutputFormats())
+        if (format.active && COwnScanout::IsFloat(format.drm))
+          candidates.push_back(&format);
+  }
   if (candidates.empty())
   {
     if (m_ownFailedKeys.insert("no-formats").second)
@@ -1001,6 +1037,7 @@ bool CWinSystemGbmEGLContext::OwnScanoutStart(int bitDepth)
     m_ownFloat = own->Floating();
     m_ownBits = own->OutputBits();
     m_ownDepth = bitDepth;
+    m_ownDeepRgb = deepRgb;
     plane->SetFormat(own->Format());
     plane->SetModifier(own->Modifier());
     BindOwnBack();
@@ -1019,14 +1056,18 @@ bool CWinSystemGbmEGLContext::OwnScanoutStart(int bitDepth)
                "HDR output: video of more than 8 bits goes out at {} bits through {} buffers of {} "
                "(modifier {}) that Kodi allocates itself and draws into, {}x{}, {}: {}; checked "
                "before use (values of more than 8 bits written and read back, {})",
-               own->OutputBits() == 16 ? "more than 10" : "10", COwnScanout::BUFFERS,
-               DRMHELPERS::FourCCToString(own->Format()),
+               deepRgb                   ? "12"
+               : own->OutputBits() == 16 ? "more than 10"
+                                         : "10",
+               COwnScanout::BUFFERS, DRMHELPERS::FourCCToString(own->Format()),
                DRMHELPERS::ModifierToString(own->Modifier()), m_nWidth, m_nHeight,
                flipOnGpu ? "flipped from top to bottom by the GPU when each frame is swapped (the "
                            "plane cannot reflect them)"
                          : "reflected from top to bottom by the plane",
-               m_floatOutputSupported ? "the EGL of nvidia-drm offers no window of that depth"
-                                      : "asked for in advancedsettings.xml (hdrownbuffersalways)",
+               deepRgb ? "the link carries RGB at 12 bits, and the setting \"HDR as RGB at 12 "
+                         "bits\" is on (DeepRgb.h)"
+               : m_floatOutputSupported ? "the EGL of nvidia-drm offers no window of that depth"
+                                        : "asked for in advancedsettings.xml (hdrownbuffersalways)",
                flipOnGpu ? "a frame flipped by the GPU and read back, and a test commit"
                          : "and a test commit with the reflection");
     return true;
@@ -1034,6 +1075,25 @@ bool CWinSystemGbmEGLContext::OwnScanoutStart(int bitDepth)
   return false;
 #else
   return false;
+#endif
+}
+
+void CWinSystemGbmEGLContext::DeepRgbFollow(bool wanted, const char* why)
+{
+#if defined(HAS_GLES)
+  if (!wanted)
+  {
+    if (OwnScanoutOn() && m_ownDeepRgb)
+      OwnScanoutStop(std::string("RGB at 12 bits is not asked for any more (") + why +
+                         "): back to the window's buffer of 10 bits",
+                     false);
+    return;
+  }
+  // (the video of more than 8 bits goes on in the window's buffer of 10 bits where Kodi's own of 16
+  // bits cannot be made, or fail their checks: OwnScanoutStart() says why, and does not try them
+  // again in this mode on this display)
+  if (!OwnScanoutOn() && m_DRM && m_DRM->GetCrtc())
+    OwnScanoutStart(m_videoBits, true);
 #endif
 }
 
@@ -1051,6 +1111,7 @@ void CWinSystemGbmEGLContext::OwnScanoutStop(const std::string& why, bool failed
   m_ownBits = 0;
   m_ownFloat = false;
   m_ownDepth = 0;
+  m_ownDeepRgb = false;
   m_ownFullFrames = COwnScanout::BUFFERS + 1;
   COwnScanout::UnbindAll();
   if (CDRMPlane* plane = m_DRM->GetGuiPlane() ? m_DRM->GetGuiPlane() : m_DRM->GetVideoPlane())
