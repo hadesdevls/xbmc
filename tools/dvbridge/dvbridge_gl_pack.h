@@ -109,34 +109,78 @@ static inline unsigned dvbridge_dv_nits_code(double nits)
     const double y = pow(nits < 0.0 ? 0.0 : nits > 10000.0 ? 1.0 : nits / 10000.0, m1);
     return (unsigned)(4095.0 * pow((c1 + c2 * y) / (1.0 + c3 * y), m2) + 0.5);
 }
+/* Hades: where more brightness starts and how much of its rise it gives: the shape of the curve below that the user
+ * can set (videoscreen.hadesdvbrighterstart and videoscreen.hadesdvbrighteramount, Expert), one for every path of
+ * it: dvbridge_brighter_curve_shaped() here and expand_inverse() of dvbridge_placebo.c. start: the brightest that a
+ * scene can have and be left as it is, in cd/m2, from DVBRIDGE_BRIGHTER_START_MIN (the default; 0 where nothing sets
+ * it) to _MAX in steps of _STEP, the rise growing from there to the whole of it at four times that (from 100 to
+ * 400 cd/m2 by default). held: the percent of the rise held back, from 0 (the default: all of it) to 100 (none of it)
+ * in steps of DVBRIDGE_BRIGHTER_HELD_STEP. A value between two steps is taken to the nearer one (halfway: the one
+ * above), one outside them to the nearer end. Neither takes a scene higher than the default does: a later start
+ * gives every scene a smaller share of its rise ((S - start) / (3 start) is smaller for every S), and what is held
+ * back lowers the rise itself; with both at their default the curve is the one before them, the most it gives. */
+#define DVBRIDGE_BRIGHTER_START_MIN 100
+#define DVBRIDGE_BRIGHTER_START_MAX 1000
+#define DVBRIDGE_BRIGHTER_START_STEP 50
+#define DVBRIDGE_BRIGHTER_START_STEPS 19 /* (_MAX - _MIN) / _STEP + 1 */
+#define DVBRIDGE_BRIGHTER_HELD_STEP 5
+#define DVBRIDGE_BRIGHTER_HELD_STEPS 21 /* 100 / _STEP + 1 */
+/* ... the step of a start, 0 (the default) to DVBRIDGE_BRIGHTER_START_STEPS - 1 */
+static inline unsigned dvbridge_brighter_start_step(int start)
+{
+    if (start <= DVBRIDGE_BRIGHTER_START_MIN)
+        return 0u;
+    if (start >= DVBRIDGE_BRIGHTER_START_MAX)
+        return DVBRIDGE_BRIGHTER_START_STEPS - 1u;
+    return (unsigned)(start - DVBRIDGE_BRIGHTER_START_MIN + DVBRIDGE_BRIGHTER_START_STEP / 2) /
+           DVBRIDGE_BRIGHTER_START_STEP;
+}
+/* ... and of a share held back, 0 (the default) to DVBRIDGE_BRIGHTER_HELD_STEPS - 1 (all of it) */
+static inline unsigned dvbridge_brighter_held_step(int held)
+{
+    if (held <= 0)
+        return 0u;
+    if (held >= 100)
+        return DVBRIDGE_BRIGHTER_HELD_STEPS - 1u;
+    return (unsigned)(held + DVBRIDGE_BRIGHTER_HELD_STEP / 2) / DVBRIDGE_BRIGHTER_HELD_STEP;
+}
 /* Hades: the curve of more brightness of a scene, that of "Brighter than mastered" (expand_inverse() of
  * dvbridge_placebo.c): one definition for a video in standard output (dvbridge_dv_brighter() of dvbridge_metadata.h)
  * and for an SDR video expanded to HDR under the menus (dvbridge_graphics_range_expanded() of dvbridge_graphics.h).
- * For a scene whose brightest is S and whose average is A (12-bit PQ codes) on a display whose peak is P (12-bit PQ):
- *  - T = S + s (P - S) in cd/m2, s the smoothstep of S from 100 to 400 cd/m2: a scene whose brightest is at most
- *    100 cd/m2, a night or a dark room, is left as it is, and one from 400 cd/m2 on goes to the peak; T at most P
- *    and at most limit, the maximum of the display the scene was mastered on (what is above it is outside what the
- *    metadata of the scene describe; 4095: none);
+ * For a scene whose brightest is S and whose average is A (12-bit PQ codes) on a display whose peak is P (12-bit PQ),
+ * with the shape start, held above (L the start in cd/m2, h the share held back):
+ *  - T = S + (1 - h) s (P - S) in cd/m2, s the smoothstep of S from L to 4 L (by default from 100 to 400 cd/m2): a
+ *    scene whose brightest is at most L, a night or a dark room, is left as it is, and one from 4 L on goes all the
+ *    way to the peak (with nothing held back); T at most P and at most limit, the maximum of the display the scene was
+ *    mastered on (what is above it is outside what the metadata of the scene describe; 4095: none);
  *  - K halfway between A (10 cd/m2 at least, S at most) and S in codes, or 10 cd/m2 with midtones (the mid-tones
  *    taken up too).
  * NULL where the scene is taken up, its curve in *knee and *top (the codes of its pixels: dvbridge_brighter_code(y,
- * K, S, T)); where it is not, why: the peak not known (0), S at the peak or above it, S at most 100 cd/m2, S at
- * limit or above it (or less than 2 codes below it), or a curve that would move its codes by less than 2 (T less
- * than 2 codes above S or S less than 2 above K; from 2, the codes of every transport move:
- * dvbridge_brighter_code_of()). */
-static inline const char *dvbridge_brighter_curve_of(bool midtones, unsigned s, unsigned a, unsigned peak,
-                                                     unsigned limit, unsigned *knee, unsigned *top)
+ * K, S, T)); where it is not, why: the peak not known (0), S at the peak or above it, S at most L, all of the rise
+ * held back, S at limit or above it (or less than 2 codes below it), or a curve that would move its codes by less
+ * than 2 (T less than 2 codes above S or S less than 2 above K; from 2, the codes of every transport move:
+ * dvbridge_brighter_code_of()). With the shape at its default (0, 0) the codes and the reasons are those of the
+ * curve before the shape, bit for bit: L is 100.0, 3 L 300.0 and 1 - h 1.0, all exact. */
+static inline const char *dvbridge_brighter_curve_shaped(bool midtones, int start, int held, unsigned s, unsigned a,
+                                                         unsigned peak, unsigned limit, unsigned *knee, unsigned *top)
 {
     if (!peak)
         return "the display's peak is not known";
     const double s_nits = dvbridge_dv_pq_nits(s / 4095.0), p_nits = dvbridge_dv_pq_nits(peak / 4095.0);
     if (s_nits >= p_nits - 0.01)
         return "the scene's brightest is at the display's peak or above it";
-    if (s_nits <= 100.0)
-        return "the scene's brightest is at most 100 cd/m2 (a night or a dark room is left as it is)";
-    double f = (s_nits - 100.0) / 300.0;
+    const unsigned from_step = dvbridge_brighter_start_step(start), held_step = dvbridge_brighter_held_step(held);
+    const double from = DVBRIDGE_BRIGHTER_START_MIN + (double)(from_step * DVBRIDGE_BRIGHTER_START_STEP);
+    if (s_nits <= from)
+        return from_step ? "the scene's brightest is at most where more brightness starts (a night or a dark room is "
+                           "left as it is)"
+                         : "the scene's brightest is at most 100 cd/m2 (a night or a dark room is left as it is)";
+    if (held_step == DVBRIDGE_BRIGHTER_HELD_STEPS - 1u)
+        return "all of the rise of more brightness is held back";
+    double f = (s_nits - from) / (3.0 * from);
     f = f > 1.0 ? 1.0 : f;
     f = f * f * (3.0 - 2.0 * f);
+    f *= (100 - (int)(held_step * DVBRIDGE_BRIGHTER_HELD_STEP)) / 100.0;
     unsigned t = dvbridge_dv_nits_code(s_nits + f * (p_nits - s_nits));
     if (t > peak)
         t = peak;
@@ -156,6 +200,12 @@ static inline const char *dvbridge_brighter_curve_of(bool midtones, unsigned s, 
     *knee = k;
     *top = t;
     return NULL;
+}
+/* ... with the shape at its default: the curve as it was before the shape */
+static inline const char *dvbridge_brighter_curve_of(bool midtones, unsigned s, unsigned a, unsigned peak,
+                                                     unsigned limit, unsigned *knee, unsigned *top)
+{
+    return dvbridge_brighter_curve_shaped(midtones, 0, 0, s, a, peak, limit, knee, top);
 }
 /* Hades: the curve of more brightness of dvbridge_gl_pack() from now on: knee, s, t as luma codes
  * (dvbridge_brighter_code(); NULL or t <= s: none, the default); never that of the packings without metadata

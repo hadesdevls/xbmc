@@ -1570,6 +1570,10 @@ private:
   int m_dvMenusWhite = 0; //!< ... the GUI white (percent) of the metadata of the last frame, 0: none yet
   //! ... the expansion of the SDR video under them asked for with that frame (videoscreen.hadesdvsdrexpand), 0 none
   int m_dvMenusExpand = 0;
+  //! ... and where its curve starts and the percent of its rise held back (videoscreen.hadesdvbrighterstart and
+  //! videoscreen.hadesdvbrighteramount; 0, 0 at their defaults)
+  int m_dvMenusStart = 0;
+  int m_dvMenusHeld = 0;
   bool m_dvMenusTarget = false; //!< ... the GUI of this frame is drawn into the GUI's FBO for them
   bool m_dvMenusPrepareFailed = false; //!< ... the frame of this pass could not be prepared
   std::chrono::steady_clock::time_point m_dvMenusAsked{}; //!< ... when CDVMenus::Start() was last asked
@@ -1597,6 +1601,8 @@ private:
   //! ... expanded to HDR (videoscreen.hadesdvsdrexpand, read when it is taken: 1 highlights, 2 and mid-tones, 0 not),
   //! and whether the last frame of them expanded it (the player information, any thread)
   int m_dvMenusSdrExpand = 0;
+  int m_dvMenusSdrStart = 0; //!< ... where its curve starts and the percent of its rise held back, read with it
+  int m_dvMenusSdrHeld = 0;
   std::atomic<bool> m_dvMenusSdrExpanded{false};
   void DVMenusCarrySdr(const VideoPicture& picture);
   //! ... its picture converted into the frame of the menus, expanded by the curve of expand where not nullptr

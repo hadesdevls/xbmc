@@ -179,6 +179,12 @@ void dvbridge_set_black_step(struct dvbridge_context *context, int step);
 #define DVBRIDGE_BRIGHTER_HIGHLIGHTS 1 /* from halfway between the scene's average and its brightest, in PQ */
 #define DVBRIDGE_BRIGHTER_MIDTONES 2   /* from 10 cd/m2: the mid-tones too */
 void dvbridge_set_brighter(struct dvbridge_context *context, int mode);
+/* Hades: where more brightness starts and how much of its rise it gives (videoscreen.hadesdvbrighterstart and
+ * videoscreen.hadesdvbrighteramount): start in cd/m2 and held, the percent of the rise held back, the shape of
+ * dvbridge_brighter_curve_shaped() of dvbridge_gl_pack.h, never a curve above the default's. 0, 0, the default: the
+ * curve as before, the metadata byte for byte. */
+#define DVBRIDGE_BRIGHTER_SHAPE 1
+void dvbridge_set_brighter_shape(struct dvbridge_context *context, int start, int held);
 /* Hades: the curve that more brightness takes the scene of a prepared frame up by, as 12-bit PQ codes: the knee, the
  * scene's brightest and the level 1 maximum sent in its place (dvbridge_brighter_code() of dvbridge_gl_pack.h takes
  * the pixels by it); false, and 0 0 0, where the frame is not taken up */

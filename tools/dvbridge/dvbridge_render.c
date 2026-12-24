@@ -126,8 +126,9 @@ struct reuse_key {
     uintptr_t upscaler;
     /* Hades: the black lifted (dvbridge_render_set_black_lift()) */
     unsigned black_lift;
-    /* Hades: more brightness and the display's peak that its curve is made with (dvbridge_render_set_brighter()) */
-    int brighter;
+    /* Hades: more brightness, its shape and the display's peak that its curve is made with
+     * (dvbridge_render_set_brighter(), dvbridge_render_set_brighter_shape()) */
+    int brighter, brighter_start, brighter_held;
     unsigned display_peak;
 };
 
@@ -199,9 +200,9 @@ struct dvbridge_renderer {
     bool tunnel, tunnel_frame;
     /* Hades: the black lifted in the pixels of standard output (dvbridge_render_set_black_lift()) */
     unsigned black_lift;
-    /* Hades: more brightness (dvbridge_render_set_brighter()) and the display's peak (dvbridge_render_set_cm40()), the
-     * serializer's, kept here for the reuse key */
-    int brighter;
+    /* Hades: more brightness and its shape (dvbridge_render_set_brighter(), dvbridge_render_set_brighter_shape()) and
+     * the display's peak (dvbridge_render_set_cm40()), the serializer's, kept here for the reuse key */
+    int brighter, brighter_start, brighter_held;
     unsigned display_peak;
     struct dvbridge_context *context;
     struct dvbridge_candidate *pending;
@@ -1735,6 +1736,8 @@ static bool reuse_key_of(const struct dvbridge_renderer *r, const struct pl_fram
     k->step = r->step;
     k->black_lift = r->black_lift;
     k->brighter = r->brighter;
+    k->brighter_start = r->brighter_start;
+    k->brighter_held = r->brighter_held;
     k->display_peak = r->display_peak;
     k->base_transfer = r->base_transfer;
     k->gui_level = r->gui_level;
@@ -4549,6 +4552,8 @@ bool dvbridge_render_reference(struct dvbridge_renderer *ref, const struct dvbri
     ref->upscale_uncomposed = main->upscale_uncomposed;
     /* (Hades: and more brightness, whose curve comes with main's metadata, for the reuse key) */
     ref->brighter = main->brighter;
+    ref->brighter_start = main->brighter_start;
+    ref->brighter_held = main->brighter_held;
     ref->display_peak = main->display_peak;
     dvbridge_gl_drain_errors();
     struct dvbridge_gl_state state;
@@ -4945,6 +4950,7 @@ void dvbridge_render_set_black_lift(struct dvbridge_renderer *r, int lift)
 static void brighter_to_serializer(struct dvbridge_renderer *r)
 {
     dvbridge_set_brighter(r->context, r->low_latency ? DVBRIDGE_BRIGHTER_OFF : r->brighter);
+    dvbridge_set_brighter_shape(r->context, r->brighter_start, r->brighter_held);
 }
 
 void dvbridge_render_set_brighter(struct dvbridge_renderer *r, int mode)
@@ -4953,6 +4959,19 @@ void dvbridge_render_set_brighter(struct dvbridge_renderer *r, int mode)
         return;
     r->brighter = mode == DVBRIDGE_BRIGHTER_HIGHLIGHTS || mode == DVBRIDGE_BRIGHTER_MIDTONES ? mode
                                                                                          : DVBRIDGE_BRIGHTER_OFF;
+    brighter_to_serializer(r);
+}
+
+void dvbridge_render_set_brighter_shape(struct dvbridge_renderer *r, int start, int held)
+{
+    if (!r)
+        return;
+    /* (as steps, so that two values of one step are one key: dvbridge_brighter_start_step()) */
+    r->brighter_start = DVBRIDGE_BRIGHTER_START_MIN +
+                        (int)dvbridge_brighter_start_step(start) * DVBRIDGE_BRIGHTER_START_STEP;
+    r->brighter_held = (int)dvbridge_brighter_held_step(held) * DVBRIDGE_BRIGHTER_HELD_STEP;
+    if (r->brighter_start == DVBRIDGE_BRIGHTER_START_MIN)
+        r->brighter_start = 0;
     brighter_to_serializer(r);
 }
 

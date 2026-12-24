@@ -3890,6 +3890,30 @@ msgctxt "#57846"
 msgid "Dolby Vision Low-Latency: measured as it is sent; Hades maps it to the display"
 msgstr "Dolby Vision Low-Latency: se mide tal como se envía; Hades lo mapea a la pantalla"
 
+#: system/settings/settings.xml
+#. Hades (2.0): Setting label (core #63960)
+msgctxt "#57880"
+msgid "Brighter than mastered: where it starts"
+msgstr "Más brillante que el máster: dónde empieza"
+
+#: system/settings/settings.xml
+#. Hades (2.0): Setting help of #63960 (core #63961)
+msgctxt "#57881"
+msgid "For experts. For the three settings that take a scene up towards your TV's peak: 'Brighter than mastered', 'Brighter than mastered, standard Dolby Vision' and 'SDR videos expanded to HDR'. A scene whose brightest part is at or below this level is left as it was mastered; brighter scenes are taken up more and more, and fully from four times this level. 100 cd/m2, the default and the lowest, is the curve as it has always been: from 100 to 400 cd/m2. Raise it to leave more scenes as they were mastered and to take the others up less; it never takes anything higher than the default does. Shown only while one of the three is on. Takes effect from the next video."
+msgstr "Para expertos. Para los tres ajustes que suben una escena hacia el pico de tu tele: 'Más brillante que el máster', 'Más brillante que el máster, Dolby Vision estándar' y 'Videos SDR ampliados a HDR'. Una escena cuya parte más brillante no pasa de este nivel queda como se masterizó; las más brillantes se suben cada vez más, y del todo desde cuatro veces este nivel. 100 cd/m2, lo predeterminado y lo mínimo, es la curva de siempre: de 100 a 400 cd/m2. Súbelo para dejar más escenas como se masterizaron y subir menos las demás; nunca sube nada más que lo predeterminado. Solo se ve con uno de los tres activado. Se aplica desde el siguiente video."
+
+#: system/settings/settings.xml
+#. Hades (2.0): Setting label (core #63962)
+msgctxt "#57882"
+msgid "Brighter than mastered: how much it rises"
+msgstr "Más brillante que el máster: cuánto sube"
+
+#: system/settings/settings.xml
+#. Hades (2.0): Setting help of #63962 (core #63963)
+msgctxt "#57883"
+msgid "For experts. For the same three settings: how much of the rise towards your TV's peak a scene is given. 100 %, the default and the most, is the rise as it has always been; at 50 % every scene goes up half as far; at 0 % nothing is taken up. Black, the darkest tones and scenes brighter than your TV stay as they are, and nothing ever goes higher than at the default. Shown only while one of the three is on. Takes effect from the next video."
+msgstr "Para expertos. Para los mismos tres ajustes: cuánto de la subida hacia el pico de tu tele recibe una escena. 100 %, lo predeterminado y lo máximo, es la subida de siempre; con 50 % cada escena sube la mitad; con 0 % no se sube nada. El negro, los tonos más oscuros y las escenas más brillantes que tu tele quedan como están, y nada sube nunca más que con lo predeterminado. Solo se ve con uno de los tres activado. Se aplica desde el siguiente video."
+
 #: addons/skin.estuary/xml/Variables.xml
 #. Reason on the Dolby Vision page of the player information: the display needs Dolby Vision Low-Latency or the older HDMI 1.4b signalling, and it is behind a DisplayPort to HDMI converter, through which only the Standard form goes
 msgctxt "#57860"

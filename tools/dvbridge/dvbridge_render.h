@@ -797,6 +797,12 @@ void dvbridge_render_set_black_lift(struct dvbridge_renderer *renderer, int lift
  * menus. From the next frame prepared; DVBRIDGE_BRIGHTER_OFF, the default: the same bytes as without it. */
 #define DVBRIDGE_RENDER_BRIGHTER 1
 void dvbridge_render_set_brighter(struct dvbridge_renderer *renderer, int mode);
+/* Hades: where more brightness starts and how much of its rise it gives (videoscreen.hadesdvbrighterstart and
+ * videoscreen.hadesdvbrighteramount; dvbridge_set_brighter_shape() of dvbridge_core.h: start in cd/m2, held the
+ * percent of the rise held back), from the next frame prepared; 0, 0, the default: the curve as before, the same
+ * bytes */
+#define DVBRIDGE_RENDER_BRIGHTER_SHAPE 1
+void dvbridge_render_set_brighter_shape(struct dvbridge_renderer *renderer, int start, int held);
 /* Hades: whether a frame whose RPU has no content mapping v4.0 part is sent with dovi_tool's default one
  * (dvbridge_set_cm40_default()); false by default */
 void dvbridge_render_add_cm40_default(struct dvbridge_renderer *renderer, bool add);

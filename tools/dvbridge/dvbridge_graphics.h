@@ -69,6 +69,12 @@ AVDOVIMetadata *dvbridge_graphics_metadata(double white_nits, bool scene_refresh
  * range of dvbridge_graphics_range_of() (top 0) and why in *why (NULL where it does). */
 bool dvbridge_graphics_range_expanded(double white_nits, bool midtones, unsigned peak_pq,
                                       struct dvbridge_graphics_range *range, const char **why);
+/* Hades: the same, with the curve's shape: where it starts (start, cd/m2) and the percent of its rise held back
+ * (held), as dvbridge_brighter_curve_shaped() of dvbridge_gl_pack.h takes them; 0, 0: the range of
+ * dvbridge_graphics_range_expanded(), bit for bit */
+#define DVBRIDGE_GRAPHICS_RANGE_SHAPED 1
+bool dvbridge_graphics_range_expanded_shaped(double white_nits, bool midtones, int start, int held, unsigned peak_pq,
+                                             struct dvbridge_graphics_range *range, const char **why);
 
 /* Hades: the 12-bit PQ code of a luminance (cd/m2, within 0 to 10000), as the codes of a range are made: the peak of
  * the display that an SDR video under the GUI is expanded to in Dolby Vision Low-Latency (the peak of its target) */

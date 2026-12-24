@@ -657,6 +657,10 @@ public:
   static constexpr auto SETTING_VIDEOSCREEN_HADESDVBLACKLIFT = "videoscreen.hadesdvblacklift";
   //! Hades: brighter than mastered in standard (TV-led) Dolby Vision output (dvbridge_metadata.h, brighter)
   static constexpr auto SETTING_VIDEOSCREEN_HADESDVBRIGHTER = "videoscreen.hadesdvbrighter";
+  //! Hades: where brighter than mastered starts and how much of its rise it gives, for the three settings that take a
+  //! scene up on its curve (dvbridge_gl_pack.h, dvbridge_brighter_curve_shaped())
+  static constexpr auto SETTING_VIDEOSCREEN_HADESDVBRIGHTERSTART = "videoscreen.hadesdvbrighterstart";
+  static constexpr auto SETTING_VIDEOSCREEN_HADESDVBRIGHTERAMOUNT = "videoscreen.hadesdvbrighteramount";
   static constexpr auto SETTING_VIDEOSCREEN_HADESDVAVIBT2020 = "videoscreen.hadesdvavibt2020";
   static constexpr auto SETTING_VIDEOSCREEN_HADESDVGAMUTFINE = "videoscreen.hadesdvgamutfine";
   //! ... and whether a picture on the screen is kept there instead of being drawn again

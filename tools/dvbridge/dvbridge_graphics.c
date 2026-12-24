@@ -69,13 +69,20 @@ unsigned dvbridge_graphics_pq_code(double nits)
 bool dvbridge_graphics_range_expanded(double white_nits, bool midtones, unsigned peak_pq,
                                       struct dvbridge_graphics_range *range, const char **why)
 {
+    return dvbridge_graphics_range_expanded_shaped(white_nits, midtones, 0, 0, peak_pq, range, why);
+}
+
+bool dvbridge_graphics_range_expanded_shaped(double white_nits, bool midtones, int start, int held, unsigned peak_pq,
+                                             struct dvbridge_graphics_range *range, const char **why)
+{
     if (why)
         *why = NULL;
     if (!dvbridge_graphics_range_of(white_nits, range))
         return false;
     unsigned knee = 0, top = 0;
     /* (the scene: the GUI's white its brightest; no display it was mastered on that limits it: 4095) */
-    const char *no = dvbridge_brighter_curve_of(midtones, range->white, range->avg, peak_pq, 4095u, &knee, &top);
+    const char *no = dvbridge_brighter_curve_shaped(midtones, start, held, range->white, range->avg, peak_pq, 4095u,
+                                                    &knee, &top);
     if (no) {
         if (why)
             *why = no;
