@@ -28,6 +28,7 @@
 #include "windowing/gbm/WinSystemGbm.h"
 #endif
 
+#include <algorithm>
 #include <atomic>
 #include <cstdlib>
 #include <limits>
@@ -586,6 +587,20 @@ void CResolutionUtils::FindResolutionFromWhitelist(float fps,
   CLog::Log(LOGDEBUG, "[WHITELIST] Searching for a desktop resolution with an exact refresh rate");
 
   const RESOLUTION_INFO desktop_info = CServiceBroker::GetWinSystem()->GetGfxContext().GetResInfo(CDisplaySettings::GetInstance().GetCurrentResolution());
+
+  // Hades: the searches from here on take the first mode as wide as the one of the menus, whatever
+  // its height, and Linux lists the larger modes first: menus at 1920x1080 went to 1920x1440 on a
+  // monitor that has both. The modes of the menus' own height go first, the rest as they were.
+  std::stable_partition(indexList.begin(), indexList.end(),
+                        [&desktop_info](const CVariant& mode)
+                        {
+                          const RESOLUTION i =
+                              CDisplaySettings::GetInstance().GetResFromString(mode.asString());
+                          return CServiceBroker::GetWinSystem()
+                                     ->GetGfxContext()
+                                     .GetResInfo(i)
+                                     .iScreenHeight == desktop_info.iScreenHeight;
+                        });
 
   for (const auto& mode : indexList)
   {
