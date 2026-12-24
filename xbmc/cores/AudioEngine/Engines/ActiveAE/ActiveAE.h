@@ -219,6 +219,10 @@ public:
   void UpdateSinkDelay(const AEDelayStatus& status, int samples, double ownPending = 0.0);
   //! Hades: the sink is writing this much (s) of its own sound (m_sinkOwnPending)
   void SinkWrites(double ownPending);
+  //! The device delay and the gap yet to write. Measuring the gap does not start a stopped device.
+  void SinkGap(const AEDelayStatus& status, double ownPending);
+  //! A failed write stops the output. Retire only the engine samples that will not be retried.
+  void SinkFailed(int samples);
   //! Hades: the output stopped (idle) or closed (suspended, not configured): the sink puts this
   //! much (s) of its own silence before the next packet that it takes (m_sinkPrimes), and the
   //! output starts again when the sink writes (CActiveAESink::CountPriming())

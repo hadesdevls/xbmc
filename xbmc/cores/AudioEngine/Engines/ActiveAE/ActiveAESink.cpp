@@ -576,6 +576,16 @@ void CActiveAESink::StateMachine(int signal, Protocol *port, Message *msg)
           CSampleBuffer *samples;
           samples = *((CSampleBuffer**)msg->data);
           CThread::Sleep(PacketDuration(*samples->pkt));
+          // An output that could not reopen will be configured again. Retire this packet now,
+          // without starting the clock or clearing the samples still queued ahead of the reset.
+          if (m_stats && samples->pool)
+          {
+            const auto& packet = *samples->pkt;
+            const bool raw = m_requestedFormat.m_dataFormat == AE_FMT_RAW;
+            m_stats->SinkFailed(raw ? (packet.nb_samples > 0 || packet.pause_burst_ms > 0)
+                                    : packet.nb_samples);
+            m_stats->ReleaseSilence();
+          }
           msg->Reply(CSinkDataProtocol::RETURNSAMPLE, &samples, sizeof(CSampleBuffer*));
           m_extTimeout = 0ms;
           return;
@@ -677,6 +687,12 @@ void CActiveAESink::StateMachine(int signal, Protocol *port, Message *msg)
               OutputResumeGap();
             else
               OutputResumeGapPcm();
+            if (m_extError)
+            {
+              RetryPendingSample();
+              return;
+            }
+            m_resumeGap.reset();
           }
           delay = OutputSamples(samples);
           msg->Reply(CSinkDataProtocol::RETURNSAMPLE, &samples, sizeof(CSampleBuffer*));
@@ -728,21 +744,9 @@ void CActiveAESink::StateMachine(int signal, Protocol *port, Message *msg)
           m_extError = false;
           OpenSink();
           if (!m_extError)
-          {
-            OutputSamples(&m_sampleOfSilence);
-            m_state = S_TOP_CONFIGURED_PLAY;
-            m_extTimeout = 0ms;
-            m_bStateMachineSelfTrigger = true;
-          }
+            PrimePendingSample();
           else
-          {
-            // Hades: the packet goes back to its pool as any other does in that state (it was lost),
-            // and the engine hears that there is no output: it went on giving packets to nothing,
-            // and the stream stayed silent until something else opened the output
-            m_state = S_TOP_UNCONFIGURED;
-            m_bStateMachineSelfTrigger = true;
-            m_dataPort.SendInMessage(CSinkDataProtocol::OPENFAILED);
-          }
+            NoOutputForSample();
           return;
         case CSinkDataProtocol::DRAIN:
           msg->Reply(CSinkDataProtocol::ACC);
@@ -770,10 +774,7 @@ void CActiveAESink::StateMachine(int signal, Protocol *port, Message *msg)
         switch (signal)
         {
         case CSinkDataProtocol::SAMPLE:
-          OutputSamples(&m_sampleOfSilence);
-          m_state = S_TOP_CONFIGURED_PLAY;
-          m_extTimeout = 0ms;
-          m_bStateMachineSelfTrigger = true;
+          PrimePendingSample();
           return;
         default:
           break;
@@ -1486,7 +1487,69 @@ void CActiveAESink::GetDeviceFriendlyName(const std::string& device)
   }
 }
 
-void CActiveAESink::OpenSink()
+void CActiveAESink::PrimePendingSample()
+{
+  OutputSamples(&m_sampleOfSilence);
+  if (m_extError)
+  {
+    RetryPendingSample();
+    return;
+  }
+  m_state = S_TOP_CONFIGURED_PLAY;
+  m_extTimeout = 0ms;
+  m_bStateMachineSelfTrigger = true;
+}
+
+// Only our own silence has been attempted. Keep the same SAMPLE ahead of the rest of the queue,
+// reopen once and account for the time spent doing so. Never retry the application's write:
+// the device may already have taken part of it.
+void CActiveAESink::RetryPendingSample()
+{
+  const AEAudioFormat format = m_sinkFormat;
+  const bool iec = m_needIecPack;
+  m_state = S_TOP_CONFIGURED_SUSPEND;
+  m_primingState = -1; // even when the failed write was the first after a suspension
+  CountPriming();
+  m_extError = false;
+  OpenSink(false);
+  if (!m_extError && (!(m_sinkFormat == format) || m_needIecPack != iec ||
+                      m_sinkFormat.m_streamInfo.m_dtsPeriod != format.m_streamInfo.m_dtsPeriod))
+  {
+    // Only the engine can rebuild the queue for a different format.
+    CLog::LogF(LOGWARNING, "the output format changed on retry");
+    m_extError = true;
+  }
+  if (!m_extError)
+    OutputSamples(&m_sampleOfSilence);
+  if (!m_extError && m_resumeGap)
+  {
+    if (m_requestedFormat.m_dataFormat == AE_FMT_RAW)
+      OutputResumeGap();
+    else if (!m_holdWanted)
+      OutputResumeGapPcm();
+  }
+  if (m_extError)
+  {
+    CloseSink(false);
+    NoOutputForSample();
+    return;
+  }
+  m_resumeGap.reset();
+  m_state = S_TOP_CONFIGURED_PLAY;
+  m_extTimeout = 0ms;
+  m_bStateMachineSelfTrigger = true;
+}
+
+void CActiveAESink::NoOutputForSample()
+{
+  // Return the packet through the unconfigured state and tell the engine to reconfigure.
+  m_resumeGap.reset();
+  m_state = S_TOP_UNCONFIGURED;
+  m_bStateMachineSelfTrigger = true;
+  m_dataPort.SendInMessage(CSinkDataProtocol::OPENFAILED);
+}
+
+void CActiveAESink::OpenSink(bool drain)
 {
   bool passthrough = (m_requestedFormat.m_dataFormat == AE_FMT_RAW);
   const auto sinks = SinkInfo();
@@ -1511,7 +1574,7 @@ void CActiveAESink::OpenSink()
   CLog::LogF(LOGINFO, "initialize sink");
 
   m_reopening = true;
-  CloseSink();
+  CloseSink(drain);
   m_reopening = false;
   // Hades: (an output opened anew holds nothing: also where it went without CloseSink(), after an
   // error)
@@ -1831,8 +1894,7 @@ std::optional<std::chrono::milliseconds> CActiveAESink::PlacedStartWait()
 
 void CActiveAESink::OutputResumeGap()
 {
-  const SinkResumeGap gap = *m_resumeGap;
-  m_resumeGap.reset();
+  const SinkResumeGap& gap = *m_resumeGap;
   if (!m_sink || m_requestedFormat.m_dataFormat != AE_FMT_RAW || !m_needIecPack)
     return;
 
@@ -1868,7 +1930,7 @@ void CActiveAESink::OutputResumeGap()
   // here, the device as it is and the whole gap that is still to be written. Each piece is taken
   // off as the device holds it (OutputSamples()), and the gap is all counted while it is written.
   m_ownAfter = gapMs / 1000.0;
-  m_stats->UpdateSinkDelay(status, 0, m_ownAfter);
+  m_stats->SinkGap(status, m_ownAfter);
   for (size_t i = 0; i < pieces.size() && !m_extError; ++i)
   {
     m_ownAfter -= pieces[i] / 1000.0;
@@ -1967,8 +2029,7 @@ void CActiveAESink::HoldPcm(Message* msg)
 // kept alive, or opened again with a period of it) is taken back (PcmPause.h, ResumeGapFrames())
 void CActiveAESink::OutputResumeGapPcm()
 {
-  const SinkResumeGap gap = *m_resumeGap;
-  m_resumeGap.reset();
+  const SinkResumeGap& gap = *m_resumeGap;
   if (!m_sink || m_sinkFormat.m_sampleRate == 0 || !m_sampleOfSilence.pkt)
     return;
 
@@ -2002,7 +2063,7 @@ void CActiveAESink::OutputResumeGapPcm()
     // (counted while it is written, as the gap of passthrough: OutputResumeGap())
     const int whole = m_sampleOfSilence.pkt->max_nb_samples;
     m_ownAfter = static_cast<double>(frames) / rate;
-    m_stats->UpdateSinkDelay(status, 0, m_ownAfter);
+    m_stats->SinkGap(status, m_ownAfter);
     for (long left = frames; left > 0 && !m_extError && !m_holdWanted;)
     {
       const int piece = static_cast<int>(std::min<long>(left, whole));
@@ -2017,7 +2078,7 @@ void CActiveAESink::OutputResumeGapPcm()
   else
   {
     m_sink->GetDelay(status);
-    m_stats->UpdateSinkDelay(status, 0);
+    m_stats->SinkGap(status, 0.0);
   }
 }
 
@@ -2169,11 +2230,10 @@ unsigned int CActiveAESink::OutputSamples(CSampleBuffer* samples)
       {
         m_extError = true;
         CLog::Log(LOGERROR, "CActiveAESink::OutputSamples - failed");
-        status.SetDelay(0);
         framesOrPackets = frames;
         if (m_requestedFormat.m_dataFormat == AE_FMT_RAW)
           framesOrPackets = 1;
-        m_stats->UpdateSinkDelay(status, samples->pool ? framesOrPackets : 0);
+        m_stats->SinkFailed(samples->pool ? framesOrPackets : 0);
         return 0;
       }
       else
@@ -2183,11 +2243,10 @@ unsigned int CActiveAESink::OutputSamples(CSampleBuffer* samples)
     {
       m_extError = true;
       CLog::Log(LOGERROR, "CActiveAESink::OutputSamples - sink returned error");
-      status.SetDelay(0);
       framesOrPackets = frames;
       if (m_requestedFormat.m_dataFormat == AE_FMT_RAW)
         framesOrPackets = 1;
-      m_stats->UpdateSinkDelay(status, samples->pool ? framesOrPackets : 0);
+      m_stats->SinkFailed(samples->pool ? framesOrPackets : 0);
       return 0;
     }
     if (keeps)

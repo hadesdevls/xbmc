@@ -234,7 +234,10 @@ protected:
   void StateMachine(int signal, Protocol* port, Message* msg);
   void PrintSinks(std::string& driver);
   void GetDeviceFriendlyName(const std::string& device);
-  void OpenSink();
+  void OpenSink(bool drain = true);
+  void PrimePendingSample();
+  void RetryPendingSample();
+  void NoOutputForSample();
   void CloseSink(bool drain = true);
   //! \param unwritten (Hades) given back as RETURNUNWRITTEN, for a pause that keeps them (HOLD)
   void ReturnBuffers(bool unwritten = false);

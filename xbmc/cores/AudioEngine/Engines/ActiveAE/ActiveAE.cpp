@@ -188,6 +188,27 @@ void CEngineStats::UpdateSinkDelay(const AEDelayStatus& status, int samples, dou
     m_bufferedSamples -= samples;
 }
 
+void CEngineStats::SinkGap(const AEDelayStatus& status, double ownPending)
+{
+  std::unique_lock lock(m_lock);
+  m_sinkDelay = status;
+  m_sinkOwnPending = ownPending;
+  m_sinkPrimes = 0.0;
+}
+
+void CEngineStats::SinkFailed(int samples)
+{
+  std::unique_lock lock(m_lock);
+  m_sinkDelay.SetDelay(0);
+  m_sinkOwnPending = 0.0;
+  m_sinkPrimes = 0.0;
+  m_sinkStopped = true;
+  if (samples > m_bufferedSamples)
+    CLog::Log(LOGERROR, "CEngineStats::SinkFailed - inconsistency in buffer time");
+  else
+    m_bufferedSamples -= samples;
+}
+
 // Hades: the sink writes its own sound (its silence while a stream is paused or none sends, the
 // gap before a resumed stream) as the engine's: the write waits for room in the device, for as
 // long as the sound lasts. Meanwhile the delay that the sink said last has not got it, nor has
