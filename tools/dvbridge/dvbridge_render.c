@@ -817,6 +817,24 @@ static const char ll_pattern_header[] =
     "    return vec3(r, (y0 - 0.2627 * r - 0.0593 * b) / 0.6780, b);\n"
     "}\n";
 
+/* Hades: the black level lift of the EETF of ITU-R BT.2390 (5.4.1: E3 = E2 + b (1 - E2)^4, b the display's
+ * minimum on the scale of the range) on each of R', G' and B' of the mapped picture, in PQ over [0, the peak],
+ * where the mapping has the display's black: of a picture of Low-Latency (mask_low_latency()) and of one that goes
+ * out as HDR10 (clamp_to_display()), after libplacebo's mapping and not as its target's black (that turns its tone
+ * mapping on for a scene that fits the display, and changes saturated highlights: mask_low_latency()). The black of
+ * the source goes to the display's black, what is above it rises less the brighter it is, the peak stays.
+ * The slope at black is 1 - 4 b: with b above a quarter of the range (a display of 60 cd/m2 whose black is 0.5, both
+ * set by hand) the curve went down there, and a dark grey came out darker than black. The power is then 1 / b, as
+ * libplacebo's bt2390() takes it, with which the slope starts at 0; up to a quarter, the same bytes as before. */
+#define DISPLAY_BLACK_LIFT                                                                 \
+    "{\n"                                                                                  \
+    "    vec3 e = clamp(color.rgb / dvbridge_peak, 0.0, 1.0);\n"                           \
+    "    vec3 f = 1.0 - e;\n"                                                              \
+    "    vec3 rise = dvbridge_black > 0.25 ? dvbridge_black * pow(f, vec3(1.0 / dvbridge_black))\n" \
+    "                                      : dvbridge_black * f * f * f * f;\n"             \
+    "    color.rgb = (e + rise) * dvbridge_peak;\n"                                        \
+    "}\n"
+
 /* Hades: the output hook of a Low-Latency render (dvbridge_render_set_low_latency()): the area outside
  * the active picture black, as mask_active_area() writes it; the test pattern in place of the picture
  * where it is asked for; and nothing above the peak of the display (in PQ), as the picture that goes out
@@ -849,11 +867,7 @@ static struct pl_hook_res mask_low_latency(struct active_mask *mask, const struc
                 "gl_FragCoord.y < dvbridge_active.y || gl_FragCoord.y >= dvbridge_active.w;\n"
                 "if(dvbridge_bar) color = vec4(0.0, 0.0, 0.0, 1.0);\n"
                 "if(dvbridge_pattern != 0u) color.rgb = dvbridge_ll_pattern(gl_FragCoord.xy, dvbridge_peak);\n"
-                "if(dvbridge_black > 0.0 && (!dvbridge_bar || dvbridge_pattern != 0u)) {\n"
-                "    vec3 e = clamp(color.rgb / dvbridge_peak, 0.0, 1.0);\n"
-                "    vec3 f = 1.0 - e;\n"
-                "    color.rgb = (e + dvbridge_black * f * f * f * f) * dvbridge_peak;\n"
-                "}\n"
+                "if(dvbridge_black > 0.0 && (!dvbridge_bar || dvbridge_pattern != 0u))\n" DISPLAY_BLACK_LIFT
                 "color = vec4(min(clamp(color.rgb, 0.0, 1.0), vec3(dvbridge_peak)), " PICTURE_ALPHA ");",
         .variables = vars, .num_variables = 4,
         .description = "DV Low-Latency picture within the display's peak"};
@@ -2855,19 +2869,6 @@ struct display_clamp {
     const struct dvbridge_lut *lut;
     struct dvbridge_lut_state *lut_state;
 };
-
-/* Hades: the black level lift of the EETF of ITU-R BT.2390 (5.4.1: E3 = E2 + b (1 - E2)^4, b the display's
- * minimum on the scale of the range) on each of R', G' and B' of the mapped picture, in PQ over [0, the peak],
- * where the mapping has the display's black: as mask_low_latency() lifts a picture of Low-Latency, after
- * libplacebo's mapping and not as its target's black (that turns its tone mapping on for a scene that fits the
- * display, and changes saturated highlights: mask_low_latency()). The black of the source goes to the display's
- * black, what is above it rises less the brighter it is, the peak stays. */
-#define DISPLAY_BLACK_LIFT                                                     \
-    "{\n"                                                                      \
-    "    vec3 e = clamp(color.rgb / dvbridge_peak, 0.0, 1.0);\n"               \
-    "    vec3 f = 1.0 - e;\n"                                                  \
-    "    color.rgb = (e + dvbridge_black * f * f * f * f) * dvbridge_peak;\n" \
-    "}\n"
 
 static struct pl_hook_res clamp_to_display(void *priv, const struct pl_hook_params *p)
 {
