@@ -4962,10 +4962,22 @@ void CWinSystemGbmGLESContext::DVCheckL5(const CDVBridgeGLES::Layer& layer,
   if (!layer.video)
     return;
   dvbridge_l5check_video(&m_dvL5Check, layer.video);
-  unsigned int bars[4];
+  unsigned int bars[4], offsets[4];
   if (!m_dvFrame || skip || layer.layout != DVBRIDGE_P010 || m_dvL5MeasureFailed || !m_dvBridge ||
-      !m_dvBridge->PreparedPictureBars(bars))
+      !m_dvBridge->PreparedPictureBars(bars, offsets))
     return;
+  // (another value of the offsets: a count of its own, and the decision of the one before ends)
+  unsigned int before[4];
+  std::copy(m_dvL5Check.offsets, m_dvL5Check.offsets + 4, before);
+  if (dvbridge_l5check_value(&m_dvL5Check, offsets))
+  {
+    m_dvBridge->IgnoreL5(m_dvL5Check.video, before, nullptr);
+    CLog::Log(
+        LOGINFO,
+        "DVBridge: the level 5 offsets of this video changed ({} {} {} {} to {} {} {} {}): the "
+        "ones left aside are no longer, and the new ones are checked on their own",
+        before[0], before[1], before[2], before[3], offsets[0], offsets[1], offsets[2], offsets[3]);
+  }
   const auto* dovi = reinterpret_cast<const AVDOVIMetadata*>(metadata.Data());
   const bool refresh = dovi && metadata.Size() >= sizeof(AVDOVIMetadata) &&
                        av_dovi_get_color(dovi)->scene_refresh_flag;
@@ -4975,11 +4987,9 @@ void CWinSystemGbmGLESContext::DVCheckL5(const CDVBridgeGLES::Layer& layer,
   if (!m_dvL5Measure)
   {
     m_dvL5Measure.reset(dvbridge_measure_create());
-    m_dvL5Reduce.reset(dvbridge_measured_create(nullptr));
-    if (!m_dvL5Measure || !m_dvL5Reduce)
+    if (!m_dvL5Measure)
     {
       m_dvL5MeasureFailed = true;
-      m_dvL5Measure.reset();
       CLog::Log(LOGWARNING,
                 "DVBridge: the measurement of Dolby Vision pictures against their level 5 "
                 "offsets could not be set up: the offsets are taken as they are (as before)");
@@ -4997,23 +5007,34 @@ void CWinSystemGbmGLESContext::DVCheckL5(const CDVBridgeGLES::Layer& layer,
 
 void CWinSystemGbmGLESContext::DVL5Measured(const dvbridge_measured_raw* raw, uint64_t tag)
 {
-  dvbridge_measured_picture picture;
-  if (!raw || tag != m_dvL5Check.video ||
-      !dvbridge_measured_reduce(m_dvL5Reduce.get(), raw, &picture) ||
-      !dvbridge_l5check_result(&m_dvL5Check, raw->pts, raw->pts / DVD_TIME_BASE, &picture))
+  if (!raw || tag != m_dvL5Check.video)
+    return;
+  const int change = dvbridge_l5check_result(&m_dvL5Check, raw, raw->pts, raw->pts / DVD_TIME_BASE);
+  if (!change || !m_dvBridge)
     return;
   const dvbridge_l5check& c = m_dvL5Check;
-  CLog::Log(
-      LOGWARNING,
-      "DVBridge: the level 5 offsets of this video make bars of {} {} {} {} samples (left, right, "
-      "top, bottom) in its {}x{} picture, and {} of the {} pictures measured have content there "
-      "({:.1f} s to {:.1f} s; the last one in rows {} to {} and columns {} to {}): they are left "
-      "aside for the rest of the video",
-      c.last_bars[0], c.last_bars[1], c.last_bars[2], c.last_bars[3], c.width, c.height,
-      c.contradicted, c.measured, c.contradicted_first, c.contradicted_last, c.last_active[0],
-      c.last_active[1], c.last_active[2], c.last_active[3]);
-  if (m_dvBridge)
-    m_dvBridge->IgnoreL5(c.video, "measured pictures have content where they say bars");
+  if (change > 0)
+    CLog::Log(
+        LOGWARNING,
+        "DVBridge: the level 5 offsets of this video ({} {} {} {}) make bars of {} {} {} {} "
+        "samples "
+        "(left, right, top, bottom) in its {}x{} picture, and {} of the {} pictures measured with "
+        "them have picture across a band ({:.1f} s to {:.1f} s; in the last one, rows or columns "
+        "of "
+        "the picture in each band: {}/{} {}/{} {}/{} {}/{}): they are left aside while they come",
+        c.offsets[0], c.offsets[1], c.offsets[2], c.offsets[3], c.last_bars[0], c.last_bars[1],
+        c.last_bars[2], c.last_bars[3], c.width, c.height, c.contradicted, c.measured,
+        c.contradicted_first, c.contradicted_last, c.last_rows[0], c.last_rows[1], c.last_rows[2],
+        c.last_rows[3], c.last_rows[4], c.last_rows[5], c.last_rows[6], c.last_rows[7]);
+  else
+    CLog::Log(
+        LOGINFO,
+        "DVBridge: the level 5 offsets of this video ({} {} {} {}) are taken again: {} of the {} "
+        "pictures measured with them have picture across a band, half or fewer",
+        c.offsets[0], c.offsets[1], c.offsets[2], c.offsets[3], c.contradicted, c.measured);
+  m_dvBridge->IgnoreL5(c.video, c.offsets,
+                       change > 0 ? "measured pictures have picture across a band that they make"
+                                  : nullptr);
 }
 
 bool CWinSystemGbmGLESContext::DVMeasurePicture(const CDVBridgeGLES::Layer& layer)

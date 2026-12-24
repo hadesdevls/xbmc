@@ -1836,19 +1836,21 @@ void CDVBridgeGLES::Cm40Video(unsigned int picture, bool menus)
                                      : nullptr);
   // Hades: and the level 5 offsets left aside for this video, also by a renderer made again within it
   if (!menus && m_l5Why && m_l5Video == video)
-    dvbridge_render_ignore_l5(m_renderer, video, m_l5Why);
+    dvbridge_render_ignore_l5(m_renderer, video, m_l5Offsets, m_l5Why);
 }
 
-bool CDVBridgeGLES::PreparedPictureBars(unsigned int bars[4]) const
+bool CDVBridgeGLES::PreparedPictureBars(unsigned int bars[4], unsigned int offsets[4]) const
 {
-  return m_renderer && dvbridge_candidate_picture_bars(dvbridge_render_candidate(m_renderer), bars);
+  return m_renderer &&
+         dvbridge_candidate_picture_bars(dvbridge_render_candidate(m_renderer), bars, offsets);
 }
 
-void CDVBridgeGLES::IgnoreL5(unsigned int picture, const char* why)
+void CDVBridgeGLES::IgnoreL5(unsigned int picture, const unsigned int offsets[4], const char* why)
 {
   m_l5Video = dvbridge_cm40_video_of(picture, g_cm40Video.load());
+  std::copy(offsets, offsets + 4, m_l5Offsets);
   m_l5Why = why;
-  dvbridge_render_ignore_l5(m_renderer, m_l5Video, why);
+  dvbridge_render_ignore_l5(m_renderer, m_l5Video, m_l5Offsets, why);
 }
 
 void CDVBridgeGLES::KeepCm40Decision()
