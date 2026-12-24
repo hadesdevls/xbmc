@@ -16,9 +16,10 @@
  * messages (Channel.h, Noise.h). It lets nobody in and changes nothing of the phones, and it has a list of its own of
  * what it carries out (Carry()): all the rest is answered that there is nothing to do it to, whatever the phone may.
  *
- * It is a program of its own with no rights (hades-rescue.service): it sees neither the drives nor the network, and has
- * the phones as systemd gives them to it. What takes root are the fixed words of Helper.h. It is there from the first
- * phone that comes with Kodi away until a minute after the last one leaves.
+ * It is a program of its own with no rights (hades-rescue.service): it sees neither the drives nor the network, has
+ * the phones as systemd gives them to it, without the keys for home automation (Phones.h InTwo()), keeps no file that a
+ * phone sends, and can ask the kernel for little (Confine.h). What takes root are the fixed
+ * words of Helper.h. It is there from the first phone that comes with Kodi away until a minute after the last one leaves.
  *
  * packages/mediacenter/kodi of LibreELEC Hades builds it, of these files and no others of Kodi: Noise.cpp, Phones.cpp,
  * Channel.cpp, Service.cpp and this one.
@@ -26,6 +27,7 @@
 
 #include "../Displays.h"
 #include "../Service.h"
+#include "Confine.h"
 #include "Helper.h"
 
 #include <atomic>
@@ -168,6 +170,13 @@ bool CRescue::Start(const std::string& phones)
   if (!user || !fds || std::string_view(fds) != "1")
   {
     Log("it is started by its socket, for the porter of the page");
+    return false;
+  }
+  // (the library of the keys reads what it needs of the system the first time that it is used)
+  Key first{};
+  if (!CRYPTO::Random(first) || !RESCUE::Confine(-1))
+  {
+    Log("it cannot be confined, and does not answer anybody without that");
     return false;
   }
   return m_service.Start({"", user->pw_uid, user->pw_gid, 3}, phones);

@@ -35,6 +35,7 @@ set(HEADERS Actions.h
             SoundCurve.h
             Told.h
             Windows.h
+            rescue/Confine.h
             rescue/Helper.h)
 
 core_add_library(network_hadesweb)
