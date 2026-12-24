@@ -1312,7 +1312,11 @@ struct HybridState
  * next key frame, but a picture before that may not be (it is then marked corrupt, or not
  * decoded): the stream is opened again at once, the processor decoding both views, and the player
  * sends the packets since the last key frame again (as where NVDEC is given up). (FFmpeg marks a
- * picture corrupt for this only after it gave the card up, so the error says it first.)
+ * picture corrupt for this only after it gave the card up, so the error says it first.) A picture
+ * whose base view the card gave and that says the error was set up before the card's decoder was
+ * given up and returned after (FFmpeg marks it as it is returned): it may hold the card's wrong
+ * picture, so it is not shown either, and the stream is opened again, also where it is the first
+ * picture of the card that Kodi sees.
  */
 inline HybridStep HybridSaw(HybridState& state, std::string_view mode, std::string_view error)
 {
@@ -1321,7 +1325,7 @@ inline HybridStep HybridSaw(HybridState& state, std::string_view mode, std::stri
   if (!error.empty())
   {
     state.givenUp = true;
-    return state.separate ? HybridStep::REOPEN : HybridStep::GIVEN_UP;
+    return state.separate || mode == "separate" ? HybridStep::REOPEN : HybridStep::GIVEN_UP;
   }
   if (mode == "separate" && !state.separate)
   {
