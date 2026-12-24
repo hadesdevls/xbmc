@@ -25,6 +25,7 @@
 #include "guilib/Shader.h"
 #include "RenderFlags.h"
 #include "RenderInfo.h"
+#include "RepeatedPictureGLES.h"
 #include "VideoShaders/Lut3dGLES.h"
 #include "windowing/GraphicContext.h"
 
@@ -180,6 +181,9 @@ protected:
   // renderers
   void RenderToFBO(int index, int field);
   void RenderFromFBO();
+  //! Hades: what a showing of this picture by the two passes is drawn with (KODI::REPEAT): false where it is
+  //! not one that is copied exactly; it is then drawn again
+  bool RepeatKeyOf(int index, KODI::REPEAT::RepeatKey& key);
   void RenderSinglePass(int index, int field); // single pass glsl renderer
 
   // hooks for HwDec rendering
@@ -499,6 +503,17 @@ protected:
   //! the last picture was drawn another way, or not drawn (CaptureVideoOwnSize())
   int m_ownDrawn{-1};
   bool m_ownDrawnMultiPass{false};
+  //! Hades: a picture of the two passes shown again with nothing changed, copied from what its last showing
+  //! drew (KODI::REPEAT, RepeatKeyOf()): when to keep it, the copy, the colour settings it was drawn with (and
+  //! how many times they changed), the pictures counted, and whether the log said so for this renderer
+  KODI::REPEAT::CRepeatCadence m_repeatCadence;
+  KODI::REPEAT::CRepeatCopyGLES m_repeatCopy;
+  CVideoSettings m_repeatSettings;
+  uint64_t m_repeatSettingsChanges{0};
+  uint64_t m_repeatSerials{0};
+  //! (the picture that the first pass last drew into m_fbo, where it was one that can be copied; 0 for none)
+  uint64_t m_repeatFboPicture{0};
+  bool m_repeatTold{false};
   int m_NumYUVBuffers{0};
 
   bool m_bConfigured{false};
@@ -547,6 +562,8 @@ protected:
 
     CVideoBuffer *videoBuffer{nullptr};
     bool loaded{false};
+    //! Hades: the picture, counted by this renderer (KODI::REPEAT): never 0 for one it was given
+    uint64_t repeatSerial{0};
 
     AVColorPrimaries m_srcPrimaries;
     AVColorSpace m_srcColSpace;

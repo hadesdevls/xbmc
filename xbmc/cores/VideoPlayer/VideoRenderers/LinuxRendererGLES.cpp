@@ -2122,6 +2122,7 @@ void CLinuxRendererGLES::AddVideoPicture(const VideoPicture &picture, int index)
   buf.videoBuffer = picture.videoBuffer;
   buf.videoBuffer->Acquire();
   buf.loaded = false;
+  buf.repeatSerial = ++m_repeatSerials;
   buf.doviMetadata = picture.doviMetadata;
 #ifdef HAVE_DVBRIDGE
   buf.doviEnhancement = picture.doviEnhancement;
@@ -2354,6 +2355,9 @@ bool CLinuxRendererGLES::Flush(bool saveBuffers)
 
   glFinish();
   m_fbo.fbo.Cleanup();
+  // Hades: what a showing kept is not shown again (KODI::REPEAT)
+  m_repeatCopy.Reset();
+  m_repeatCadence.Reset();
 
   return saveBuffers;
 }
@@ -2705,6 +2709,8 @@ void CLinuxRendererGLES::UpdateVideoFilter()
   }
 
   m_fbo.fbo.Cleanup();
+  // Hades: a showing kept was drawn with the scaler that goes (KODI::REPEAT)
+  m_repeatCopy.Reset();
 
   VerifyGLState();
 
@@ -2925,6 +2931,8 @@ void CLinuxRendererGLES::UpdateVideoFilter()
 void CLinuxRendererGLES::LoadShaders(int field)
 {
   m_reloadShaders = false;
+  // Hades: a showing kept was drawn with the shaders that go (KODI::REPEAT)
+  m_repeatCopy.Reset();
 
   if (!LoadShadersHook())
   {
@@ -3243,6 +3251,10 @@ void CLinuxRendererGLES::UnInit()
 
   // cleanup framebuffer object if it was in use
   m_fbo.fbo.Cleanup();
+  // Hades: and the copy of a showing (KODI::REPEAT)
+  m_repeatCopy.Release();
+  m_repeatCopy.Reset();
+  m_repeatCadence.Reset();
   m_bValidated = false;
   m_bConfigured = false;
 }
@@ -3485,11 +3497,28 @@ bool CLinuxRendererGLES::Render(unsigned int flags, int index)
     Lut3dTake();
 #endif
     UpdateVideoFilter();
+    // Hades: a picture of the two passes shown again with nothing changed is copied from what its last
+    // showing drew, the same bytes (KODI::REPEAT, RepeatKeyOf()), where the framebuffer of the first pass
+    // still has that picture (CaptureVideoOwnSize() reads it); what a showing draws is kept where the
+    // picture is shown again or the one before it was
+    KODI::REPEAT::RepeatKey repeatKey;
+    const bool repeatable = m_renderQuality == RQ_MULTIPASS && RepeatKeyOf(index, repeatKey);
+    const bool repeatKeep = repeatable && m_repeatCadence.Keep(repeatKey.picture);
+    const bool repeated =
+        repeatable && m_repeatFboPicture == repeatKey.picture && m_repeatCopy.Restore(repeatKey);
+    if (repeated && !m_repeatTold)
+    {
+      m_repeatTold = true;
+      CLog::Log(LOGINFO,
+                "GLES: a picture shown again with nothing changed is copied from its last showing "
+                "({}x{} pixels), not drawn again by the two passes",
+                repeatKey.rect[2] - repeatKey.rect[0], repeatKey.rect[3] - repeatKey.rect[1]);
+    }
     // Hades: the GPU time of a progressive picture drawn with a chroma filter of more than one
-    // sample, for its step-down (what came back of the pictures before it, first)
+    // sample, for its step-down (what came back of the pictures before it, first); not of a copy
     ChromaTimerCollect();
-    const bool chromaTimed = m_currentField == FIELD_FULL && m_chroma.Timing() && m_pYUVProgShader &&
-                             m_pYUVProgShader->ChromaFilter() == m_chroma.Current();
+    const bool chromaTimed = !repeated && m_currentField == FIELD_FULL && m_chroma.Timing() &&
+                             m_pYUVProgShader && m_pYUVProgShader->ChromaFilter() == m_chroma.Current();
     if (chromaTimed)
       ChromaTimerMark(true);
     switch(m_renderQuality)
@@ -3503,9 +3532,19 @@ bool CLinuxRendererGLES::Render(unsigned int flags, int index)
     }
     case RQ_MULTIPASS:
     {
+      if (repeated)
+      {
+        // (the state that the two passes leave, RenderFromFBO(); the viewport and the scissor box as the
+        // first pass leaves them were set by RepeatKeyOf())
+        glActiveTexture(GL_TEXTURE0);
+        glBindTexture(GL_TEXTURE_2D, 0);
+        glUseProgram(0);
+        break;
+      }
       RenderToFBO(index, m_currentField);
       RenderFromFBO();
       VerifyGLState();
+      m_repeatFboPicture = repeatable ? repeatKey.picture : 0;
       break;
     }
     default:
@@ -3522,10 +3561,19 @@ bool CLinuxRendererGLES::Render(unsigned int flags, int index)
     }
     if (chromaTimed)
       ChromaTimerMark(false);
+    // Hades: what a showing that can be copied drew, kept for the next where it is likely to be shown again
+    // (after the GPU time of the chroma is measured: the copy is not the chroma's) (KODI::REPEAT)
+    if (repeatable && !repeated)
+    {
+      if (repeatKeep)
+        m_repeatCopy.Keep(repeatKey);
+      else
+        m_repeatCopy.Drop();
+    }
 #ifdef HAVE_DVBRIDGE
     // Hades: ... or, on a GPU without a timer, the refresh that the commit of this pass makes or misses with it
     // (CFlipChain), told with its level
-    if (m_currentField == FIELD_FULL && m_chroma.CountingRefreshes() && m_pYUVProgShader &&
+    if (!repeated && m_currentField == FIELD_FULL && m_chroma.CountingRefreshes() && m_pYUVProgShader &&
         m_pYUVProgShader->ChromaFilter() == m_chroma.Current())
       if (auto* window = dynamic_cast<KODI::WINDOWING::GBM::CWinSystemGbmGLESContext*>(
               CServiceBroker::GetWinSystem()))
@@ -3649,6 +3697,74 @@ void CLinuxRendererGLES::RenderSinglePass(int index, int field)
   glDisableVertexAttribArray(Vloc);
 
   VerifyGLState();
+}
+
+bool CLinuxRendererGLES::RepeatKeyOf(int index, KODI::REPEAT::RepeatKey& key)
+{
+  const CPictureBuffer& buf = m_buffers[index];
+  auto& gfx = CServiceBroker::GetWinSystem()->GetGfxContext();
+  // a whole picture, into the window, opaque, in 2D, on OpenGL ES 3 (glBlitFramebuffer())
+  if (m_currentField != FIELD_FULL || buf.repeatSerial == 0 || !m_pYUVProgShader || !m_pYUVProgShader->OK() ||
+      !m_pVideoFilterShader || gfx.GetStereoMode() != RenderStereoMode::OFF || StereoPacking() != 0 ||
+      glIsEnabled(GL_BLEND))
+    return false;
+  unsigned int major = 0;
+  unsigned int minor = 0;
+  m_renderSystem->GetRenderVersion(major, minor);
+  if (major < 3)
+    return false;
+  GLint draw = 0;
+  glGetIntegerv(GL_FRAMEBUFFER_BINDING, &draw);
+  if (static_cast<GLuint>(draw) != KODI::RENDERING::OutputFramebuffer())
+    return false;
+  // what the first pass checks before it draws: where it changes, the picture is drawn again
+  CheckVideoParameters(index);
+  if (m_reloadShaders || !m_fbo.fbo.IsValid())
+    return false;
+  key.format = KODI::REPEAT::CRepeatCopyGLES::KeptFormat();
+  if (key.format == 0)
+    return false;
+  // where the second pass draws it (RenderFromFBO()), with the viewport and the scissor box that the first pass
+  // leaves (RenderToFBO(), set here as it sets them): the pixels whose centres it covers
+  CRect viewRect;
+  m_renderSystem->GetViewPort(viewRect);
+  m_renderSystem->SetViewPort(viewRect);
+  GLint viewport[4];
+  glGetIntegerv(GL_VIEWPORT, viewport);
+  GLint scissor[4];
+  const bool scissorOn = glIsEnabled(GL_SCISSOR_TEST);
+  if (scissorOn)
+    glGetIntegerv(GL_SCISSOR_BOX, scissor);
+  float x[4];
+  float y[4];
+  for (int i = 0; i < 4; ++i)
+  {
+    float z = 0.0f;
+    if (!CMatrixGL::Project(m_rotatedDestCoords[i].x, m_rotatedDestCoords[i].y, 0.0f, glMatrixModview.Get(),
+                            glMatrixProject.Get(), viewport, &x[i], &y[i], &z))
+      return false;
+  }
+  if (!KODI::REPEAT::CoveredPixels(x, y, viewport, scissorOn ? scissor : nullptr, key.rect))
+    return false;
+  // what it is drawn with
+  if (m_videoSettings != m_repeatSettings)
+  {
+    m_repeatSettings = m_videoSettings;
+    ++m_repeatSettingsChanges;
+  }
+  key.picture = buf.repeatSerial;
+  key.inputs.Clear();
+  key.inputs.Add(m_sourceRect.x1).Add(m_sourceRect.y1).Add(m_sourceRect.x2).Add(m_sourceRect.y2);
+  key.inputs.Add(m_sourceWidth).Add(m_sourceHeight).Add(m_renderOrientation);
+  key.inputs.Add(m_repeatSettingsChanges);
+  key.inputs.Add(static_cast<int>(m_scalingMethod)).Add(m_pYUVProgShader).Add(m_pVideoFilterShader);
+  key.inputs.Add(static_cast<int>(m_pYUVProgShader->ChromaFilter())).Add(static_cast<int>(m_chroma.Current()));
+  key.inputs.Add(m_fullRange).Add(m_toneMap).Add(m_passthroughHDR).Add(m_sdrWide);
+  key.inputs.Add(static_cast<int>(m_intermediateFormat)).Add(m_fbo.fbo.Texture());
+#ifdef HAVE_DVBRIDGE
+  key.inputs.Add(m_lut3dOf).Add(m_lut3dSig).Add(m_lut3dShaders).Add(m_lut3d.Valid());
+#endif
+  return true;
 }
 
 void CLinuxRendererGLES::RenderToFBO(int index, int field)
