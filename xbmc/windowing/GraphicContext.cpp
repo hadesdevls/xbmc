@@ -383,7 +383,12 @@ void CGraphicContext::SetFullScreenVideo(bool bOnOff)
                            "3D off, in one change of mode");
         m_stereoMode = RenderStereoMode::OFF;
         m_nextStereoMode = RenderStereoMode::OFF;
-        SetVideoResolution(targetResolutionOnStop, false);
+        // (forced, as a change of the stereo mode is in Flip(): the sizes of the
+        // view are those of an eye until the resolution is set again, and the menus' resolution is
+        // often the one the video played in, 2160p60 for a film of 48 frames a second, which a
+        // change that is not forced leaves as it is: the menus were drawn into the left half,
+        // stretched by a display still in 3D, the left eye alone)
+        SetVideoResolution(targetResolutionOnStop, true);
         CServiceBroker::GetGUI()->GetWindowManager().SendMessage(GUI_MSG_NOTIFY_ALL, 0, 0,
                                                                  GUI_MSG_RENDERER_RESET);
       }
