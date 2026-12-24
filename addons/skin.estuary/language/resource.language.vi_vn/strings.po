@@ -7839,8 +7839,8 @@ msgstr "Máy chiếu"
 
 #. Hades, help of the category "projector" (core #63705)
 msgctxt "#55705"
-msgid "Control of a home-cinema projector over the network: the lens memory by the shape of the picture, and the picture mode by the kind of video."
-msgstr "Điều khiển máy chiếu rạp hát gia đình qua mạng: bộ nhớ ống kính theo hình dạng của hình ảnh, và chế độ hình ảnh theo loại video."
+msgid "Control of a home-cinema projector over the network: its light, its picture and its lens, by hand or by itself with each film, and turning it on and off."
+msgstr "Điều khiển máy chiếu rạp hát gia đình qua mạng: ánh sáng, hình ảnh và ống kính của máy, bằng tay hoặc tự động theo từng phim, cùng việc bật và tắt máy."
 
 #. Hades, label of the category "picturecalibration" (System) (core #63706)
 msgctxt "#55706"

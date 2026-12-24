@@ -7839,8 +7839,8 @@ msgstr "Skjávarpi"
 
 #. Hades, help of the category "projector" (core #63705)
 msgctxt "#55705"
-msgid "Control of a home-cinema projector over the network: the lens memory by the shape of the picture, and the picture mode by the kind of video."
-msgstr "Stjórnun heimabíóskjávarpa yfir netið: linsuminnið eftir lögun myndarinnar og myndhamurinn eftir tegund myndskeiðsins."
+msgid "Control of a home-cinema projector over the network: its light, its picture and its lens, by hand or by itself with each film, and turning it on and off."
+msgstr "Stjórnun heimabíóskjávarpa yfir netið: ljósið, myndin og linsan, í höndunum eða af sjálfu sér með hverri mynd, og að kveikja og slökkva á honum."
 
 #. Hades, label of the category "picturecalibration" (System) (core #63706)
 msgctxt "#55706"

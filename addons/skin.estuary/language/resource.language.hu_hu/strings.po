@@ -7839,8 +7839,8 @@ msgstr "Kivetítő"
 
 #. Hades, help of the category "projector" (core #63705)
 msgctxt "#55705"
-msgid "Control of a home-cinema projector over the network: the lens memory by the shape of the picture, and the picture mode by the kind of video."
-msgstr "Házimozi-kivetítő vezérlése a hálózaton át: a lencsememória a kép alakja szerint, és a képmód a videó fajtája szerint."
+msgid "Control of a home-cinema projector over the network: its light, its picture and its lens, by hand or by itself with each film, and turning it on and off."
+msgstr "Házimozi-kivetítő vezérlése a hálózaton át: a fénye, a képe és a lencséje, kézzel vagy magától minden filmmel, valamint a be- és kikapcsolása."
 
 #. Hades, label of the category "picturecalibration" (System) (core #63706)
 msgctxt "#55706"

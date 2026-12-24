@@ -7839,8 +7839,8 @@ msgstr "投影仪"
 
 #. Hades, help of the category "projector" (core #63705)
 msgctxt "#55705"
-msgid "Control of a home-cinema projector over the network: the lens memory by the shape of the picture, and the picture mode by the kind of video."
-msgstr "通过网络控制家庭影院投影仪：按画面形状切换镜头记忆，按视频种类切换画面模式。"
+msgid "Control of a home-cinema projector over the network: its light, its picture and its lens, by hand or by itself with each film, and turning it on and off."
+msgstr "通过网络控制家庭影院投影仪：它的光、画面和镜头，可手动调整，也可随每部影片自动切换，还能开机和关机。"
 
 #. Hades, label of the category "picturecalibration" (System) (core #63706)
 msgctxt "#55706"

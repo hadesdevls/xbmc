@@ -7797,8 +7797,8 @@ msgstr "Proyector"
 
 #. Hades, help of the category "projector" (core #63705)
 msgctxt "#55705"
-msgid "Control of a home-cinema projector over the network: the lens memory by the shape of the picture, and the picture mode by the kind of video."
-msgstr "Control de un proyector de cine en casa por la red: la memoria de lente según la forma de la imagen y el modo de imagen según el tipo de video."
+msgid "Control of a home-cinema projector over the network: its light, its picture and its lens, by hand or by itself with each film, and turning it on and off."
+msgstr "Control de un proyector de cine en casa por la red: su luz, su imagen y su lente, a mano o solo con cada película, y encenderlo y apagarlo."
 
 #. Hades, label of the category "picturecalibration" (System) (core #63706)
 msgctxt "#55706"
