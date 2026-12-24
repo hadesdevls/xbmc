@@ -4871,10 +4871,6 @@ msgctxt "#65838"
 msgid "PCM equalizer"
 msgstr "Bộ cân bằng âm thanh PCM"
 
-msgctxt "#65839"
-msgid "Review the filters for each speaker. They are saved in your profile. Passthrough audio stays unchanged."
-msgstr "Xem các bộ lọc của từng loa. Chúng được lưu trong hồ sơ của bạn. Âm thanh truyền thẳng vẫn giữ nguyên."
-
 msgctxt "#65840"
 msgid "Import filters from a text file"
 msgstr "Nhập bộ lọc từ tệp văn bản"
@@ -4890,10 +4886,6 @@ msgstr "Tắt bộ cân bằng âm thanh"
 msgctxt "#65843"
 msgid "Undo last change"
 msgstr "Hoàn tác thay đổi gần nhất"
-
-msgctxt "#65844"
-msgid "Apply these filters?"
-msgstr "Áp dụng các bộ lọc này?"
 
 msgctxt "#65845"
 msgid "Turn on equalizer"

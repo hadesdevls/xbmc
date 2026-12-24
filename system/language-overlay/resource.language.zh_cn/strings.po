@@ -163,10 +163,6 @@ msgctxt "#65838"
 msgid "PCM equalizer"
 msgstr "PCM 均衡器"
 
-msgctxt "#65839"
-msgid "Review the filters for each speaker. They are saved in your profile. Passthrough audio stays unchanged."
-msgstr "查看每个扬声器的滤波器。它们保存在您的配置文件中。直通音频不受影响。"
-
 msgctxt "#65840"
 msgid "Import filters from a text file"
 msgstr "从文本文件导入滤波器"
@@ -182,10 +178,6 @@ msgstr "关闭均衡器"
 msgctxt "#65843"
 msgid "Undo last change"
 msgstr "撤销上次更改"
-
-msgctxt "#65844"
-msgid "Apply these filters?"
-msgstr "应用这些滤波器吗？"
 
 msgctxt "#65845"
 msgid "Turn on equalizer"

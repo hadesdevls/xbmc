@@ -2,6 +2,10 @@ set(SOURCES AdvancedSettings.cpp
             DisplaySettings.cpp
             GameSettings.cpp
             HadesEqualizer.cpp
+            HadesPcmMenu.cpp
+            HadesPcmSound.cpp
+            HadesRoom.cpp
+            HadesSpeakers.cpp
             HadesProfilesKodi.cpp
             LibExportSettings.cpp
             MediaSettings.cpp
@@ -30,6 +34,10 @@ set(HEADERS AdvancedSettings.h
             GameSettings.h
             HadesEqualizer.h
             HadesPcmEditor.h
+            HadesPcmMenu.h
+            HadesPcmSound.h
+            HadesRoom.h
+            HadesSpeakers.h
             HadesProfileCompare.h
             HadesProfileTrial.h
             HadesProfiles.h

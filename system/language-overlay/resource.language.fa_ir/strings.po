@@ -7223,10 +7223,6 @@ msgctxt "#65838"
 msgid "PCM equalizer"
 msgstr "اکولایزر PCM"
 
-msgctxt "#65839"
-msgid "Review the filters for each speaker. They are saved in your profile. Passthrough audio stays unchanged."
-msgstr "فیلترهای هر بلندگو را پیش از اعمال مرور کنید. آن‌ها در نمایهٔ شما ذخیره می‌شوند. صدایی که مستقیم منتقل می‌شود، تغییری نمی‌کند."
-
 msgctxt "#65840"
 msgid "Import filters from a text file"
 msgstr "وارد کردن فیلترها از فایل متنی"
@@ -7242,10 +7238,6 @@ msgstr "خاموش کردن اکولایزر"
 msgctxt "#65843"
 msgid "Undo last change"
 msgstr "لغو آخرین تغییر"
-
-msgctxt "#65844"
-msgid "Apply these filters?"
-msgstr "این فیلترها اعمال شوند؟"
 
 msgctxt "#65845"
 msgid "Turn on equalizer"

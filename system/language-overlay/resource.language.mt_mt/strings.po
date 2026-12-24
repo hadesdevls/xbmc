@@ -7299,10 +7299,6 @@ msgctxt "#65838"
 msgid "PCM equalizer"
 msgstr "Ekwalizzatur PCM"
 
-msgctxt "#65839"
-msgid "Review the filters for each speaker. They are saved in your profile. Passthrough audio stays unchanged."
-msgstr "Ara l-filtri għal kull lawdspiker. Jiġu ssejvjati fil-profil tiegħek. L-awdjo li jgħaddi direttament jibqa’ l-istess."
-
 msgctxt "#65840"
 msgid "Import filters from a text file"
 msgstr "Importa filtri minn fajl tat-test"
@@ -7318,10 +7314,6 @@ msgstr "Itfi l-ekwalizzatur"
 msgctxt "#65843"
 msgid "Undo last change"
 msgstr "Ħassar l-aħħar bidla"
-
-msgctxt "#65844"
-msgid "Apply these filters?"
-msgstr "Tapplika dawn il-filtri?"
 
 msgctxt "#65845"
 msgid "Turn on equalizer"

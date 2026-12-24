@@ -3187,10 +3187,6 @@ msgctxt "#65838"
 msgid "PCM equalizer"
 msgstr "Égaliseur PCM"
 
-msgctxt "#65839"
-msgid "Review the filters for each speaker. They are saved in your profile. Passthrough audio stays unchanged."
-msgstr "Vérifiez les filtres de chaque haut-parleur avant de les appliquer. Ils sont enregistrés dans votre profil. Le son transmis en mode direct reste inchangé."
-
 msgctxt "#65840"
 msgid "Import filters from a text file"
 msgstr "Importer des filtres d’un fichier texte"
@@ -3206,10 +3202,6 @@ msgstr "Désactiver l’égaliseur"
 msgctxt "#65843"
 msgid "Undo last change"
 msgstr "Annuler le dernier changement"
-
-msgctxt "#65844"
-msgid "Apply these filters?"
-msgstr "Appliquer ces filtres?"
 
 msgctxt "#65845"
 msgid "Turn on equalizer"

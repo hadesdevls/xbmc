@@ -143,7 +143,7 @@
 #include "resources/ResourcesComponent.h"
 #include "settings/AdvancedSettings.h"
 #include "settings/DisplaySettings.h"
-#include "settings/HadesEqualizer.h"
+#include "settings/HadesPcmSound.h"
 #include "settings/MediaSettings.h"
 #include "settings/Settings.h"
 #include "settings/SettingsComponent.h"
@@ -869,7 +869,7 @@ bool CApplication::Initialize()
 
   if (!profileManager->UsingLoginScreen())
   {
-    AE::PEQ::EnterProfile();
+    AE::SOUND::EnterProfile();
     UpdateLibraries();
     SetLoggingIn(false);
   }

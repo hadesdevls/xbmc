@@ -3367,10 +3367,6 @@ msgctxt "#65838"
 msgid "PCM equalizer"
 msgstr "PCM ekualizadorea"
 
-msgctxt "#65839"
-msgid "Review the filters for each speaker. They are saved in your profile. Passthrough audio stays unchanged."
-msgstr "Begiratu bozgorailu bakoitzaren iragazkiak aplikatu aurretik. Zure profilean gordetzen dira. Zuzenean bidaltzen den audioa ez da aldatzen."
-
 msgctxt "#65840"
 msgid "Import filters from a text file"
 msgstr "Inportatu iragazkiak testu-fitxategi batetik"
@@ -3386,10 +3382,6 @@ msgstr "Desaktibatu ekualizadorea"
 msgctxt "#65843"
 msgid "Undo last change"
 msgstr "Desegin azken aldaketa"
-
-msgctxt "#65844"
-msgid "Apply these filters?"
-msgstr "Iragazki hauek aplikatu nahi dituzu?"
 
 msgctxt "#65845"
 msgid "Turn on equalizer"

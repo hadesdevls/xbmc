@@ -163,10 +163,6 @@ msgctxt "#65838"
 msgid "PCM equalizer"
 msgstr "Korektor PCM"
 
-msgctxt "#65839"
-msgid "Review the filters for each speaker. They are saved in your profile. Passthrough audio stays unchanged."
-msgstr "Przejrzyj filtry dla każdego głośnika. Są zapisywane w Twoim profilu. Dźwięk przesyłany bezpośrednio pozostaje bez zmian."
-
 msgctxt "#65840"
 msgid "Import filters from a text file"
 msgstr "Importuj filtry z pliku tekstowego"
@@ -182,10 +178,6 @@ msgstr "Wyłącz korektor"
 msgctxt "#65843"
 msgid "Undo last change"
 msgstr "Cofnij ostatnią zmianę"
-
-msgctxt "#65844"
-msgid "Apply these filters?"
-msgstr "Zastosować te filtry?"
 
 msgctxt "#65845"
 msgid "Turn on equalizer"

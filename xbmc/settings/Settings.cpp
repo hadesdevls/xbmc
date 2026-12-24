@@ -37,7 +37,7 @@
 #include "powermanagement/PowerTypes.h"
 #include "profiles/ProfileManager.h"
 #include "settings/DisplaySettings.h"
-#include "settings/HadesEqualizer.h"
+#include "settings/HadesPcmSound.h"
 #include "settings/HadesProfilesKodi.h"
 #include "settings/MediaSettings.h"
 #include "settings/MediaSourceSettings.h"
@@ -803,8 +803,8 @@ void CSettings::InitializeISettingCallbacks()
        CSettings::SETTING_VIDEOSCREEN_HADESDV1080,
        CSettings::SETTING_VIDEOSCREEN_HADESDVTRYDISPLAY,
        CSettings::SETTING_VIDEOSCREEN_HADESHDR10PLUSDP});
-  GetSettingsManager()->RegisterCallback(&AE::PEQ::CEqualizerSettings::GetInstance(),
-                                         {AE::PEQ::SETTING});
+  GetSettingsManager()->RegisterCallback(&AE::SOUND::CPcmSoundSettings::GetInstance(),
+                                         {AE::SOUND::SETTING});
   // Hades: the picture profiles: their text is read before it is kept, and their editor opens
   // (settings/HadesProfilesKodi.h)
   GetSettingsManager()->RegisterCallback(
@@ -862,7 +862,7 @@ void CSettings::UninitializeISettingCallbacks()
   GetSettingsManager()->UnregisterCallback(&CDisplaySettings::GetInstance());
   GetSettingsManager()->UnregisterCallback(
       &KODI::SETTINGS::PROFILES::CProfilesSettings::GetInstance());
-  GetSettingsManager()->UnregisterCallback(&AE::PEQ::CEqualizerSettings::GetInstance());
+  GetSettingsManager()->UnregisterCallback(&AE::SOUND::CPcmSoundSettings::GetInstance());
   GetSettingsManager()->UnregisterCallback(&g_charsetConverter);
   GetSettingsManager()->UnregisterCallback(&g_langInfo);
   GetSettingsManager()->UnregisterCallback(&g_passwordManager);

@@ -5663,10 +5663,6 @@ msgctxt "#65838"
 msgid "PCM equalizer"
 msgstr "Ισοσταθμιστής PCM"
 
-msgctxt "#65839"
-msgid "Review the filters for each speaker. They are saved in your profile. Passthrough audio stays unchanged."
-msgstr "Δείτε τα φίλτρα κάθε ηχείου πριν τα εφαρμόσετε. Αποθηκεύονται στο προφίλ σας. Ο ήχος που μεταδίδεται απευθείας παραμένει αμετάβλητος."
-
 msgctxt "#65840"
 msgid "Import filters from a text file"
 msgstr "Εισαγωγή φίλτρων από αρχείο κειμένου"
@@ -5682,10 +5678,6 @@ msgstr "Απενεργοποίηση ισοσταθμιστή"
 msgctxt "#65843"
 msgid "Undo last change"
 msgstr "Αναίρεση τελευταίας αλλαγής"
-
-msgctxt "#65844"
-msgid "Apply these filters?"
-msgstr "Να εφαρμοστούν αυτά τα φίλτρα;"
 
 msgctxt "#65845"
 msgid "Turn on equalizer"

@@ -3251,10 +3251,6 @@ msgctxt "#65838"
 msgid "PCM equalizer"
 msgstr "Penyama audio PCM"
 
-msgctxt "#65839"
-msgid "Review the filters for each speaker. They are saved in your profile. Passthrough audio stays unchanged."
-msgstr "Semak penapis bagi setiap pembesar suara. Penapis disimpan dalam profil anda. Audio yang disalurkan secara terus tidak berubah."
-
 msgctxt "#65840"
 msgid "Import filters from a text file"
 msgstr "Import penapis daripada fail teks"
@@ -3270,10 +3266,6 @@ msgstr "Matikan penyama audio"
 msgctxt "#65843"
 msgid "Undo last change"
 msgstr "Buat asal perubahan terakhir"
-
-msgctxt "#65844"
-msgid "Apply these filters?"
-msgstr "Gunakan penapis ini?"
 
 msgctxt "#65845"
 msgid "Turn on equalizer"

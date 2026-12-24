@@ -42,7 +42,7 @@
 #include "pvr/PVRManager.h" //! @todo Remove me
 #include "resources/LocalizeStrings.h"
 #include "resources/ResourcesComponent.h"
-#include "settings/HadesEqualizer.h"
+#include "settings/HadesPcmSound.h"
 #include "settings/Settings.h"
 #include "settings/SettingsComponent.h"
 #include "settings/lib/SettingsManager.h"
@@ -281,7 +281,7 @@ bool CProfileManager::Save() const
 
 void CProfileManager::Clear()
 {
-  AE::PEQ::LeaveProfile();
+  AE::SOUND::LeaveProfile();
   std::unique_lock lock(m_critical);
   m_usingLoginScreen = false;
   m_profileLoadedForLogin = false;
@@ -347,7 +347,7 @@ bool CProfileManager::LoadProfileInternal(unsigned int index)
   {
     CSingleExit release(m_critical);
     auto& windows = CServiceBroker::GetGUI()->GetWindowManager();
-    AE::PEQ::LeaveProfile();
+    AE::SOUND::LeaveProfile();
     windows.BeginProfileSwitch();
     windows.ResetProfileHistory();
     PrepareLoadProfile(index);
@@ -608,7 +608,7 @@ void CProfileManager::FinishProfileWindow(bool skinAvailable)
   auto& windows = CServiceBroker::GetGUI()->GetWindowManager();
   windows.EndProfileSwitch();
   if (!loginOnly)
-    AE::PEQ::EnterProfile();
+    AE::SOUND::EnterProfile();
   if (loginOnly || !skinAvailable)
   {
     // Leave a way back to the profile picker if settings are locked or
@@ -651,7 +651,7 @@ void CProfileManager::LogOff()
 
   // Without its preamp the sound could be much louder until it stops.
   g_application.StopPlaying();
-  AE::PEQ::LeaveProfile();
+  AE::SOUND::LeaveProfile();
 
   if (CMusicLibraryQueue::GetInstance().IsScanningLibrary())
     CMusicLibraryQueue::GetInstance().StopLibraryScanning();
@@ -898,7 +898,7 @@ bool CProfileManager::LoadLoginProfile()
   else if (m_profileDataReady &&
            !g_application.GetComponent<CApplicationSkinHandling>()->ProfileLoadFailed())
   {
-    AE::PEQ::LeaveProfile();
+    AE::SOUND::LeaveProfile();
     if (m_pendingWindow)
       m_pendingWindow->loginOnly = true;
     else

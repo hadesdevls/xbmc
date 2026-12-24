@@ -10015,10 +10015,6 @@ msgctxt "#65838"
 msgid "PCM equalizer"
 msgstr "Kaiwhārite oro PCM"
 
-msgctxt "#65839"
-msgid "Review the filters for each speaker. They are saved in your profile. Passthrough audio stays unchanged."
-msgstr "Tirohia ngā tātari mō ia tukuoro. Ka tiakina ki tō kōtaha. E kore e rerekē te oro ka tukuna tōtikatia atu."
-
 msgctxt "#65840"
 msgid "Import filters from a text file"
 msgstr "Kawemai i ngā tātari mai i tētahi kōnae kuputuhi"
@@ -10034,10 +10030,6 @@ msgstr "Whakawetohia te kaiwhārite oro"
 msgctxt "#65843"
 msgid "Undo last change"
 msgstr "Wetekina te huringa whakamutunga"
-
-msgctxt "#65844"
-msgid "Apply these filters?"
-msgstr "Hoatu ēnei tātari?"
 
 msgctxt "#65845"
 msgid "Turn on equalizer"

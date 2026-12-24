@@ -7028,7 +7028,7 @@
           </constraints>
           <control type="list" format="integer" />
         </setting>
-        <setting id="audiooutput.hadesequalizer" type="action" label="65838" help="65839">
+        <setting id="audiooutput.hadesequalizer" type="action" label="66700" help="66701">
           <requirement>HAVE_GBM</requirement>
           <level>2</level>
           <control type="button" format="action" />

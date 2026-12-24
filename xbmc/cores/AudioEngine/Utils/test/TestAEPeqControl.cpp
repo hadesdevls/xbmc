@@ -71,6 +71,14 @@ TEST_F(TestAEPeqControl, OneChoiceServesEveryOutput)
   // The same curve needs other numbers at another rate.
   EXPECT_NE(first[0], first[1]);
   EXPECT_NE(0.5f, first[1]);
+
+  // The same if it is chosen while that output plays.
+  const Choice choice = control.Get().choice;
+  ASSERT_TRUE(control.Set(Session(), {choice.filters, false}));
+  control.Open(Output{96000, STEREO.speakers}, active);
+  EXPECT_EQ(0.5f, Play());
+  ASSERT_TRUE(control.Set(Session(), choice));
+  EXPECT_EQ(first[1], Play());
 }
 
 TEST_F(TestAEPeqControl, TheSameOutputKeepsWhatPlays)

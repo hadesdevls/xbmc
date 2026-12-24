@@ -275,10 +275,6 @@ msgctxt "#65838"
 msgid "PCM equalizer"
 msgstr "Ecualizador PCM"
 
-msgctxt "#65839"
-msgid "Review the filters for each speaker. They are saved in your profile. Passthrough audio stays unchanged."
-msgstr "Revisa los filtros de cada altavoz antes de aplicarlos. Se guardan en tu perfil. En modo de paso directo, el audio no cambia."
-
 msgctxt "#65840"
 msgid "Import filters from a text file"
 msgstr "Importar filtros de un archivo de texto"
@@ -294,10 +290,6 @@ msgstr "Desactivar el ecualizador"
 msgctxt "#65843"
 msgid "Undo last change"
 msgstr "Deshacer el último cambio"
-
-msgctxt "#65844"
-msgid "Apply these filters?"
-msgstr "¿Quieres aplicar estos filtros?"
 
 msgctxt "#65845"
 msgid "Turn on equalizer"
@@ -1339,6 +1331,126 @@ msgctxt "#66541"
 msgid "How much the fine detail is strengthened after the picture is enlarged. 0 is the picture as the video has it."
 msgstr "Cuánto se refuerza el detalle fino después de ampliar la imagen. 0 es la imagen tal como viene en el vídeo."
 
+msgctxt "#66560"
+msgid "Room correction"
+msgstr "Corrección de sala"
+
+msgctxt "#66561"
+msgid "Makes up for what your room does to the sound, with a file made with a microphone."
+msgstr "Compensa lo que tu sala le hace al sonido, con un archivo hecho con un micrófono."
+
+msgctxt "#66562"
+msgid "Load a correction from a file"
+msgstr "Cargar una corrección de un archivo"
+
+msgctxt "#66563"
+msgid "A WAV file from REW, or a text file for Convolver"
+msgstr "Un archivo WAV de REW, o uno de texto para Convolver"
+
+msgctxt "#66564"
+msgid "Turn on room correction"
+msgstr "Activar la corrección de sala"
+
+msgctxt "#66565"
+msgid "Turn off room correction"
+msgstr "Desactivar la corrección de sala"
+
+msgctxt "#66566"
+msgid "View the current correction"
+msgstr "Ver la corrección actual"
+
+msgctxt "#66567"
+msgid "Remove the correction"
+msgstr "Quitar la corrección"
+
+msgctxt "#66568"
+msgid "What do I need to make one?"
+msgstr "¿Qué necesito para hacer una?"
+
+msgctxt "#66569"
+msgid "A measurement microphone and REW, a free program for your computer. REW measures your room, makes the filters and exports them as a WAV file. Copy it to a USB drive and load it here. To go back, turn the correction off or remove it, and the sound is as before."
+msgstr "Un micrófono de medición y REW, un programa gratuito para tu ordenador. REW mide tu sala, crea los filtros y los exporta como archivo WAV. Cópialo a una memoria USB y cárgalo aquí. Para volver atrás, desactiva la corrección o quítala, y el sonido queda como antes."
+
+msgctxt "#66570"
+msgid "Use this correction"
+msgstr "Usar esta corrección"
+
+msgctxt "#66571"
+msgid "Everything plays {0} dB lower, so that nothing gets louder than before."
+msgstr "Todo suena {0} dB más bajo, para que nada suene más fuerte que antes."
+
+msgctxt "#66572"
+msgid "Filter of {0} points at {1} kHz"
+msgstr "Filtro de {0} puntos a {1} kHz"
+
+msgctxt "#66573"
+msgid "Plays as it is"
+msgstr "Suena tal cual"
+
+msgctxt "#66574"
+msgid "Adds {0} ms of delay"
+msgstr "Añade {0} ms de retardo"
+
+msgctxt "#66575"
+msgid "Made for {0}"
+msgstr "Hecha para {0}"
+
+msgctxt "#66576"
+msgid "This file cannot be read. Choose one on a local drive, up to 64 MB."
+msgstr "No se puede leer este archivo. Elige uno de un disco local, de hasta 64 MB."
+
+msgctxt "#66577"
+msgid "The filters are longer than {0} seconds. Export shorter ones."
+msgstr "Los filtros duran más de {0} segundos. Expórtalos más cortos."
+
+msgctxt "#66578"
+msgid "This kind of WAV file cannot be used. Export it from REW as 32-bit float."
+msgstr "Este tipo de WAV no se puede usar. Expórtalo desde REW como 32-bit float."
+
+msgctxt "#66579"
+msgid "The file is incomplete or damaged. Export it again."
+msgstr "El archivo está incompleto o dañado. Vuelve a exportarlo."
+
+msgctxt "#66580"
+msgid "This file is silent: there is no filter in it."
+msgstr "Este archivo está en silencio: no tiene ningún filtro."
+
+msgctxt "#66581"
+msgid "It is not clear which speaker each channel is for. Use a WAV file with 1, 2, 6 or 8 channels."
+msgstr "No se sabe de qué altavoz es cada canal. Usa un archivo WAV de 1, 2, 6 u 8 canales."
+
+msgctxt "#66582"
+msgid "Check line {0} of the file."
+msgstr "Revisa la línea {0} del archivo."
+
+msgctxt "#66583"
+msgid "The file {0}, named on line {1}, is missing or cannot be used. Keep it in the same folder."
+msgstr "El archivo {0}, que está en la línea {1}, falta o no se puede usar. Déjalo en la misma carpeta."
+
+msgctxt "#66584"
+msgid "This file has no filter for the speakers of this output."
+msgstr "Este archivo no tiene filtros para los altavoces de esta salida."
+
+msgctxt "#66585"
+msgid "At {0} kHz it needs more than this PC can give, so the sound plays without it. Try a shorter filter."
+msgstr "A {0} kHz necesita más de lo que este PC puede dar, así que el sonido va sin ella. Prueba un filtro más corto."
+
+msgctxt "#66586"
+msgid "It is now off, because this PC could not keep up with it. Try a shorter filter."
+msgstr "Se ha desactivado porque este PC no llegaba a tiempo. Prueba un filtro más corto."
+
+msgctxt "#66587"
+msgid "The sound stays in step with the picture"
+msgstr "El sonido sigue a la par de la imagen"
+
+msgctxt "#66588"
+msgid "Other sample rates are converted from these"
+msgstr "Las demás frecuencias de muestreo se convierten a partir de estas"
+
+msgctxt "#66589"
+msgid "With the sound of: {0}"
+msgstr "Con el sonido de: {0}"
+
 msgctxt "#66590"
 msgid "Dolby Vision at 1080p"
 msgstr "Dolby Vision a 1080p"
@@ -1515,6 +1627,26 @@ msgctxt "#66654"
 msgid "{0} will use the general equalizer again. Its separate one will be deleted."
 msgstr "{0} volverá a usar el ecualizador general. El que tenía aparte se borrará."
 
+msgctxt "#66655"
+msgid "Use these filters"
+msgstr "Usar estos filtros"
+
+msgctxt "#66656"
+msgid "Import filters for {0}"
+msgstr "Importar filtros para {0}"
+
+msgctxt "#66657"
+msgid "Filters: {0}   Preamp: {1} dB"
+msgstr "Filtros: {0}   Preamplificador: {1} dB"
+
+msgctxt "#66658"
+msgid "The subwoofer channel plays 10 dB louder (the usual way)"
+msgstr "El canal del subwoofer suena 10 dB más fuerte (lo habitual)"
+
+msgctxt "#66659"
+msgid "This output has no subwoofer, so every speaker keeps its bass."
+msgstr "Esta salida no tiene subwoofer, así que cada altavoz conserva sus graves."
+
 msgctxt "#66660"
 msgid "Show picture-in-picture commentary"
 msgstr "Mostrar el comentario en recuadro"
@@ -1582,3 +1714,123 @@ msgstr "El disco no lo permite en este punto"
 msgctxt "#66676"
 msgid "Turn it on: Settings > Player > Discs"
 msgstr "Actívalo en Ajustes > Reproductor > Discos"
+
+msgctxt "#66700"
+msgid "Equalizer, room and speakers"
+msgstr "Ecualizador, sala y altavoces"
+
+msgctxt "#66701"
+msgid "Tune the sound to your speakers and your room: filters, room correction, and the size, level and distance of each speaker. It works on the sound that this PC decodes. Passthrough audio reaches your receiver unchanged."
+msgstr "Adapta el sonido a tus altavoces y a tu sala: filtros, corrección de sala, y el tamaño, el nivel y la distancia de cada altavoz. Actúa sobre el sonido que decodifica este PC. El audio en paso directo llega a tu receptor sin cambios."
+
+msgctxt "#66702"
+msgid "Filters for each speaker, from a text file"
+msgstr "Filtros para cada altavoz, de un archivo de texto"
+
+msgctxt "#66703"
+msgid "Speakers"
+msgstr "Altavoces"
+
+msgctxt "#66704"
+msgid "Size, level and distance of each one, for when no receiver takes care of it"
+msgstr "Tamaño, nivel y distancia de cada uno, para cuando no hay un receptor que se encargue"
+
+msgctxt "#66705"
+msgid "When does this work?"
+msgstr "¿Cuándo funciona esto?"
+
+msgctxt "#66706"
+msgid "It works on the sound that this PC decodes: music, TV, and films too when passthrough is off. Dolby and DTS sound in passthrough goes to your receiver as it is. To use this with every film, turn off \"{0}\" in these settings. Dolby Atmos and DTS:X then play as surround sound, without their height effects."
+msgstr "Actúa sobre el sonido que decodifica este PC: la música, la televisión, y también las películas cuando el paso directo está desactivado. El sonido Dolby y DTS en paso directo va a tu receptor tal cual. Para usar esto con todas las películas, desactiva «{0}» en estos ajustes. Dolby Atmos y DTS:X suenan entonces como sonido envolvente, sin sus efectos de altura."
+
+msgctxt "#66707"
+msgid "What plays now is in passthrough, so none of this changes it."
+msgstr "Lo que suena ahora va en paso directo, así que nada de esto lo cambia."
+
+msgctxt "#66708"
+msgid "Use these speaker settings"
+msgstr "Usar estos ajustes de altavoces"
+
+msgctxt "#66709"
+msgid "The saved speaker settings cannot be read. Set them again."
+msgstr "No se pueden leer los ajustes de altavoces guardados. Vuelve a ponerlos."
+
+msgctxt "#66710"
+msgid "Large: it plays all of its bass"
+msgstr "Grande: reproduce todos sus graves"
+
+msgctxt "#66711"
+msgid "Small: the subwoofer plays below {0} Hz"
+msgstr "Pequeño: por debajo de {0} Hz suena el subwoofer"
+
+msgctxt "#66712"
+msgid "Front speakers"
+msgstr "Altavoces delanteros"
+
+msgctxt "#66713"
+msgid "Center speaker"
+msgstr "Altavoz central"
+
+msgctxt "#66714"
+msgid "Side speakers"
+msgstr "Altavoces laterales"
+
+msgctxt "#66715"
+msgid "Back speakers"
+msgstr "Altavoces traseros"
+
+msgctxt "#66716"
+msgid "Level"
+msgstr "Nivel"
+
+msgctxt "#66717"
+msgid "Distance to your seat"
+msgstr "Distancia a tu asiento"
+
+msgctxt "#66718"
+msgid "Test sound"
+msgstr "Sonido de prueba"
+
+msgctxt "#66719"
+msgid "Test every speaker, one after another"
+msgstr "Probar todos los altavoces, uno tras otro"
+
+msgctxt "#66720"
+msgid "Stop what is playing to hear the test sound."
+msgstr "Detén lo que está sonando para oír el sonido de prueba."
+
+msgctxt "#66721"
+msgid "Set all speakers back to normal"
+msgstr "Dejar todos los altavoces como al principio"
+
+msgctxt "#66722"
+msgid "Front left"
+msgstr "Delantero izquierdo"
+
+msgctxt "#66723"
+msgid "Front right"
+msgstr "Delantero derecho"
+
+msgctxt "#66724"
+msgid "Center"
+msgstr "Central"
+
+msgctxt "#66725"
+msgid "Subwoofer"
+msgstr "Subwoofer"
+
+msgctxt "#66726"
+msgid "Side left"
+msgstr "Lateral izquierdo"
+
+msgctxt "#66727"
+msgid "Side right"
+msgstr "Lateral derecho"
+
+msgctxt "#66728"
+msgid "Back left"
+msgstr "Trasero izquierdo"
+
+msgctxt "#66729"
+msgid "Back right"
+msgstr "Trasero derecho"

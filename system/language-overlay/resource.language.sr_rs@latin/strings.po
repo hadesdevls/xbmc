@@ -983,10 +983,6 @@ msgctxt "#65838"
 msgid "PCM equalizer"
 msgstr "PCM ekvilajzer"
 
-msgctxt "#65839"
-msgid "Review the filters for each speaker. They are saved in your profile. Passthrough audio stays unchanged."
-msgstr "Pregledajte filtere za svaki zvučnik. Čuvaju se u vašem profilu. Zvuk koji se direktno prosleđuje ostaje nepromenjen."
-
 msgctxt "#65840"
 msgid "Import filters from a text file"
 msgstr "Uvezi filtere iz tekstualne datoteke"
@@ -1002,10 +998,6 @@ msgstr "Isključi ekvilajzer"
 msgctxt "#65843"
 msgid "Undo last change"
 msgstr "Opozovi poslednju promenu"
-
-msgctxt "#65844"
-msgid "Apply these filters?"
-msgstr "Primeniti ove filtere?"
 
 msgctxt "#65845"
 msgid "Turn on equalizer"

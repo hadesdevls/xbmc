@@ -16859,10 +16859,6 @@ msgctxt "#65838"
 msgid "PCM equalizer"
 msgstr "PCM ekvalayzeri"
 
-msgctxt "#65839"
-msgid "Review the filters for each speaker. They are saved in your profile. Passthrough audio stays unchanged."
-msgstr "Hər dinamik üçün filtrlərə əvvəlcədən baxın. Onlar profilinizdə saxlanılır. Birbaşa ötürülən səs dəyişmir."
-
 msgctxt "#65840"
 msgid "Import filters from a text file"
 msgstr "Mətn faylından filtrləri idxal et"
@@ -16878,10 +16874,6 @@ msgstr "Ekvalayzeri söndür"
 msgctxt "#65843"
 msgid "Undo last change"
 msgstr "Son dəyişikliyi geri al"
-
-msgctxt "#65844"
-msgid "Apply these filters?"
-msgstr "Bu filtrlər tətbiq edilsin?"
 
 msgctxt "#65845"
 msgid "Turn on equalizer"

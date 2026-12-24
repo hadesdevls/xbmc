@@ -1439,10 +1439,6 @@ msgctxt "#65838"
 msgid "PCM equalizer"
 msgstr "PCM ekolayzeri"
 
-msgctxt "#65839"
-msgid "Review the filters for each speaker. They are saved in your profile. Passthrough audio stays unchanged."
-msgstr "Her hoparlörün filtrelerini gözden geçirin. Filtreler profilinize kaydedilir. Doğrudan iletilen ses değişmez."
-
 msgctxt "#65840"
 msgid "Import filters from a text file"
 msgstr "Metin dosyasından filtreleri içe aktar"
@@ -1458,10 +1454,6 @@ msgstr "Ekolayzeri kapat"
 msgctxt "#65843"
 msgid "Undo last change"
 msgstr "Son değişikliği geri al"
-
-msgctxt "#65844"
-msgid "Apply these filters?"
-msgstr "Bu filtreler uygulansın mı?"
 
 msgctxt "#65845"
 msgid "Turn on equalizer"

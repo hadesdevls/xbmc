@@ -17159,10 +17159,6 @@ msgctxt "#65838"
 msgid "PCM equalizer"
 msgstr "PCM ఈక్వలైజర్"
 
-msgctxt "#65839"
-msgid "Review the filters for each speaker. They are saved in your profile. Passthrough audio stays unchanged."
-msgstr "ఒక్కో స్పీకర్‌కు సంబంధించిన ఫిల్టర్‌లను చూడండి. అవి మీ ప్రొఫైల్‌లో సేవ్ అవుతాయి. నేరుగా పంపే ఆడియోలో మార్పు ఉండదు."
-
 msgctxt "#65840"
 msgid "Import filters from a text file"
 msgstr "టెక్స్ట్ ఫైల్ నుంచి ఫిల్టర్‌లను దిగుమతి చేయి"
@@ -17178,10 +17174,6 @@ msgstr "ఈక్వలైజర్‌ను ఆఫ్ చేయి"
 msgctxt "#65843"
 msgid "Undo last change"
 msgstr "చివరి మార్పును రద్దు చేయి"
-
-msgctxt "#65844"
-msgid "Apply these filters?"
-msgstr "ఈ ఫిల్టర్‌లను వర్తింపజేయాలా?"
 
 msgctxt "#65845"
 msgid "Turn on equalizer"

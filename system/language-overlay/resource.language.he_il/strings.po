@@ -1839,10 +1839,6 @@ msgctxt "#65838"
 msgid "PCM equalizer"
 msgstr "אקולייזר PCM"
 
-msgctxt "#65839"
-msgid "Review the filters for each speaker. They are saved in your profile. Passthrough audio stays unchanged."
-msgstr "אפשר לעיין במסננים של כל רמקול לפני החלתם. הם נשמרים בפרופיל שלך. שמע בהעברה ישירה נשאר ללא שינוי."
-
 msgctxt "#65840"
 msgid "Import filters from a text file"
 msgstr "ייבוא מסננים מקובץ טקסט"
@@ -1858,10 +1854,6 @@ msgstr "כיבוי האקולייזר"
 msgctxt "#65843"
 msgid "Undo last change"
 msgstr "ביטול השינוי האחרון"
-
-msgctxt "#65844"
-msgid "Apply these filters?"
-msgstr "להחיל את המסננים האלה?"
 
 msgctxt "#65845"
 msgid "Turn on equalizer"

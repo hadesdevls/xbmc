@@ -31232,12 +31232,6 @@ msgstr ""
 
 #. Hades: PCM equalizer
 #: xbmc/settings/HadesEqualizer.cpp
-msgctxt "#65839"
-msgid "Review the filters for each speaker. They are saved in your profile. Passthrough audio stays unchanged."
-msgstr ""
-
-#. Hades: PCM equalizer
-#: xbmc/settings/HadesEqualizer.cpp
 msgctxt "#65840"
 msgid "Import filters from a text file"
 msgstr ""
@@ -31258,12 +31252,6 @@ msgstr ""
 #: xbmc/settings/HadesEqualizer.cpp
 msgctxt "#65843"
 msgid "Undo last change"
-msgstr ""
-
-#. Hades: PCM equalizer
-#: xbmc/settings/HadesEqualizer.cpp
-msgctxt "#65844"
-msgid "Apply these filters?"
 msgstr ""
 
 #. Hades: PCM equalizer
@@ -32883,6 +32871,186 @@ msgctxt "#66541"
 msgid "How much the fine detail is strengthened after the picture is enlarged. 0 is the picture as the video has it."
 msgstr ""
 
+#. Hades: a filter for each speaker that makes up for what the room does to its sound. Name of the part of the menu #66700
+#: xbmc/settings/HadesRoom.cpp
+msgctxt "#66560"
+msgid "Room correction"
+msgstr ""
+
+#. Hades: what #66560 is, under its name
+#: xbmc/settings/HadesPcmSound.cpp
+msgctxt "#66561"
+msgid "Makes up for what your room does to the sound, with a file made with a microphone."
+msgstr ""
+
+#. Hades: room correction, in the menu #66700.
+#: xbmc/settings/HadesRoom.cpp
+msgctxt "#66562"
+msgid "Load a correction from a file"
+msgstr ""
+
+#. Hades: room correction, in the menu #66700. Under #66562. REW and Convolver are the names of two programs
+#: xbmc/settings/HadesRoom.cpp
+msgctxt "#66563"
+msgid "A WAV file from REW, or a text file for Convolver"
+msgstr ""
+
+#. Hades: room correction, in the menu #66700.
+#: xbmc/settings/HadesRoom.cpp
+msgctxt "#66564"
+msgid "Turn on room correction"
+msgstr ""
+
+#. Hades: room correction, in the menu #66700.
+#: xbmc/settings/HadesRoom.cpp
+msgctxt "#66565"
+msgid "Turn off room correction"
+msgstr ""
+
+#. Hades: room correction, in the menu #66700. The name of its file is under it
+#: xbmc/settings/HadesRoom.cpp
+msgctxt "#66566"
+msgid "View the current correction"
+msgstr ""
+
+#. Hades: room correction, in the menu #66700.
+#: xbmc/settings/HadesRoom.cpp
+msgctxt "#66567"
+msgid "Remove the correction"
+msgstr ""
+
+#. Hades: room correction, in the menu #66700. Title of #66569
+#: xbmc/settings/HadesRoom.cpp
+msgctxt "#66568"
+msgid "What do I need to make one?"
+msgstr ""
+
+#. Hades: room correction, in the menu #66700. Under #66568
+#: xbmc/settings/HadesRoom.cpp
+msgctxt "#66569"
+msgid "A measurement microphone and REW, a free program for your computer. REW measures your room, makes the filters and exports them as a WAV file. Copy it to a USB drive and load it here. To go back, turn the correction off or remove it, and the sound is as before."
+msgstr ""
+
+#. Hades: room correction, in the menu #66700.
+#: xbmc/settings/HadesRoom.cpp
+msgctxt "#66570"
+msgid "Use this correction"
+msgstr ""
+
+#. Hades: room correction and speakers. The number is in dB, like 3.5
+#: xbmc/settings/HadesRoom.cpp
+msgctxt "#66571"
+msgid "Everything plays {0} dB lower, so that nothing gets louder than before."
+msgstr ""
+
+#. Hades: room correction, in the menu #66700. What a speaker plays. {0} is a number of points (65536) and {1} a sample rate (48)
+#: xbmc/settings/HadesRoom.cpp
+msgctxt "#66572"
+msgid "Filter of {0} points at {1} kHz"
+msgstr ""
+
+#. Hades: room correction, in the menu #66700. What a speaker without a filter does
+#: xbmc/settings/HadesRoom.cpp
+msgctxt "#66573"
+msgid "Plays as it is"
+msgstr ""
+
+#. Hades: room correction, in the menu #66700.
+#: xbmc/settings/HadesRoom.cpp
+msgctxt "#66574"
+msgid "Adds {0} ms of delay"
+msgstr ""
+
+#. Hades: room correction, in the menu #66700. {0} is one sample rate or more: 44.1 kHz, 48 kHz
+#: xbmc/settings/HadesRoom.cpp
+msgctxt "#66575"
+msgid "Made for {0}"
+msgstr ""
+
+#. Hades: room correction, in the menu #66700.
+#: xbmc/settings/HadesRoom.cpp
+msgctxt "#66576"
+msgid "This file cannot be read. Choose one on a local drive, up to 64 MB."
+msgstr ""
+
+#. Hades: room correction, in the menu #66700.
+#: xbmc/settings/HadesRoom.cpp
+msgctxt "#66577"
+msgid "The filters are longer than {0} seconds. Export shorter ones."
+msgstr ""
+
+#. Hades: room correction, in the menu #66700. REW is the name of a program
+#: xbmc/settings/HadesRoom.cpp
+msgctxt "#66578"
+msgid "This kind of WAV file cannot be used. Export it from REW as 32-bit float."
+msgstr ""
+
+#. Hades: room correction, in the menu #66700.
+#: xbmc/settings/HadesRoom.cpp
+msgctxt "#66579"
+msgid "The file is incomplete or damaged. Export it again."
+msgstr ""
+
+#. Hades: room correction, in the menu #66700.
+#: xbmc/settings/HadesRoom.cpp
+msgctxt "#66580"
+msgid "This file is silent: there is no filter in it."
+msgstr ""
+
+#. Hades: room correction, in the menu #66700.
+#: xbmc/settings/HadesRoom.cpp
+msgctxt "#66581"
+msgid "It is not clear which speaker each channel is for. Use a WAV file with 1, 2, 6 or 8 channels."
+msgstr ""
+
+#. Hades: room correction, in the menu #66700. The number is a line of the selected file
+#: xbmc/settings/HadesRoom.cpp
+msgctxt "#66582"
+msgid "Check line {0} of the file."
+msgstr ""
+
+#. Hades: room correction, in the menu #66700. {0} is the name of a file and {1} a line of the selected one
+#: xbmc/settings/HadesRoom.cpp
+msgctxt "#66583"
+msgid "The file {0}, named on line {1}, is missing or cannot be used. Keep it in the same folder."
+msgstr ""
+
+#. Hades: room correction, in the menu #66700.
+#: xbmc/settings/HadesRoom.cpp
+msgctxt "#66584"
+msgid "This file has no filter for the speakers of this output."
+msgstr ""
+
+#. Hades: room correction, in the menu #66700. The number is a sample rate (192)
+#: xbmc/settings/HadesPcmSound.cpp
+msgctxt "#66585"
+msgid "At {0} kHz it needs more than this PC can give, so the sound plays without it. Try a shorter filter."
+msgstr ""
+
+#. Hades: room correction, in the menu #66700.
+#: xbmc/settings/HadesPcmSound.cpp
+msgctxt "#66586"
+msgid "It is now off, because this PC could not keep up with it. Try a shorter filter."
+msgstr ""
+
+#. Hades: room correction, in the menu #66700. Under #66574. The delay is taken into account
+#: xbmc/settings/HadesRoom.cpp
+msgctxt "#66587"
+msgid "The sound stays in step with the picture"
+msgstr ""
+
+#. Hades: room correction, in the menu #66700. Under #66575
+#: xbmc/settings/HadesRoom.cpp
+msgctxt "#66588"
+msgid "Other sample rates are converted from these"
+msgstr ""
+
+#. Hades: room correction, in the menu #66700. {0} is a list of speakers whose sound the filter of another one mixes in
+#: xbmc/settings/HadesRoom.cpp
+msgctxt "#66589"
+msgid "With the sound of: {0}"
+msgstr ""
+
 #. Hades: label of setting "videoscreen.hadesdv1080", and the heading of its trial
 #: system/settings/settings.xml
 msgctxt "#66590"
@@ -33229,4 +33397,214 @@ msgstr ""
 #. Hades: notice: the button was pressed and the setting 66660 is off
 msgctxt "#66676"
 msgid "Turn it on: Settings > Player > Discs"
+msgstr ""
+
+#. Hades: PCM equalizer, first entry of the filters that were read from a file
+#: xbmc/settings/HadesEqualizer.cpp
+msgctxt "#66655"
+msgid "Use these filters"
+msgstr ""
+
+#. Hades: PCM equalizer, title of the list of files. {0} is the name of the output
+#: xbmc/settings/HadesEqualizer.cpp
+msgctxt "#66656"
+msgid "Import filters for {0}"
+msgstr ""
+
+#. Hades: PCM equalizer, what the filters of a speaker are. {0} is how many and {1} is in dB, like -3
+#: xbmc/settings/HadesEqualizer.cpp
+msgctxt "#66657"
+msgid "Filters: {0}   Preamp: {1} dB"
+msgstr ""
+
+#. Hades: speakers. Receivers, and most subwoofers for films, play the subwoofer channel 10 dB louder than the others. On or Off is under it
+#: xbmc/settings/HadesSpeakers.cpp
+msgctxt "#66658"
+msgid "The subwoofer channel plays 10 dB louder (the usual way)"
+msgstr ""
+
+#. Hades: speakers
+#: xbmc/settings/HadesSpeakers.cpp
+msgctxt "#66659"
+msgid "This output has no subwoofer, so every speaker keeps its bass."
+msgstr ""
+
+#. Hades: setting and title of its menu: the equalizer (#65838), the room correction (#66560) and the speakers (#66703)
+#: system/settings/settings.xml
+msgctxt "#66700"
+msgid "Equalizer, room and speakers"
+msgstr ""
+
+#. Hades: help of #66700
+#: system/settings/settings.xml
+msgctxt "#66701"
+msgid "Tune the sound to your speakers and your room: filters, room correction, and the size, level and distance of each speaker. It works on the sound that this PC decodes. Passthrough audio reaches your receiver unchanged."
+msgstr ""
+
+#. Hades: what the PCM equalizer (#65838) is, under its name
+#: xbmc/settings/HadesPcmSound.cpp
+msgctxt "#66702"
+msgid "Filters for each speaker, from a text file"
+msgstr ""
+
+#. Hades: part of the menu #66700
+#: xbmc/settings/HadesSpeakers.cpp
+msgctxt "#66703"
+msgid "Speakers"
+msgstr ""
+
+#. Hades: what #66703 is, under its name
+#: xbmc/settings/HadesPcmSound.cpp
+msgctxt "#66704"
+msgid "Size, level and distance of each one, for when no receiver takes care of it"
+msgstr ""
+
+#. Hades: last entry of the menu #66700, and title of #66706
+#: xbmc/settings/HadesPcmSound.cpp
+msgctxt "#66705"
+msgid "When does this work?"
+msgstr ""
+
+#. Hades: answer to #66705. {0} is the name of the setting #348
+#: xbmc/settings/HadesPcmSound.cpp
+msgctxt "#66706"
+msgid "It works on the sound that this PC decodes: music, TV, and films too when passthrough is off. Dolby and DTS sound in passthrough goes to your receiver as it is. To use this with every film, turn off \"{0}\" in these settings. Dolby Atmos and DTS:X then play as surround sound, without their height effects."
+msgstr ""
+
+#. Hades: under #66705 while the sound that plays is not decoded
+#: xbmc/settings/HadesPcmSound.cpp
+msgctxt "#66707"
+msgid "What plays now is in passthrough, so none of this changes it."
+msgstr ""
+
+#. Hades: speakers. On or Off is under it
+#: xbmc/settings/HadesSpeakers.cpp
+msgctxt "#66708"
+msgid "Use these speaker settings"
+msgstr ""
+
+#. Hades: speakers
+#: xbmc/settings/HadesSpeakers.cpp
+msgctxt "#66709"
+msgid "The saved speaker settings cannot be read. Set them again."
+msgstr ""
+
+#. Hades: speakers, size of one
+#: xbmc/settings/HadesSpeakers.cpp
+msgctxt "#66710"
+msgid "Large: it plays all of its bass"
+msgstr ""
+
+#. Hades: speakers, size of one. The number is a frequency, like 80
+#: xbmc/settings/HadesSpeakers.cpp
+msgctxt "#66711"
+msgid "Small: the subwoofer plays below {0} Hz"
+msgstr ""
+
+#. Hades: speakers, a pair of them
+#: xbmc/settings/HadesSpeakers.cpp
+msgctxt "#66712"
+msgid "Front speakers"
+msgstr ""
+
+#. Hades: speakers
+#: xbmc/settings/HadesSpeakers.cpp
+msgctxt "#66713"
+msgid "Center speaker"
+msgstr ""
+
+#. Hades: speakers, a pair of them, beside the listener
+#: xbmc/settings/HadesSpeakers.cpp
+msgctxt "#66714"
+msgid "Side speakers"
+msgstr ""
+
+#. Hades: speakers, a pair of them, behind the listener
+#: xbmc/settings/HadesSpeakers.cpp
+msgctxt "#66715"
+msgid "Back speakers"
+msgstr ""
+
+#. Hades: speakers, volume of one
+#: xbmc/settings/HadesSpeakers.cpp
+msgctxt "#66716"
+msgid "Level"
+msgstr ""
+
+#. Hades: speakers
+#: xbmc/settings/HadesSpeakers.cpp
+msgctxt "#66717"
+msgid "Distance to your seat"
+msgstr ""
+
+#. Hades: speakers
+#: xbmc/settings/HadesSpeakers.cpp
+msgctxt "#66718"
+msgid "Test sound"
+msgstr ""
+
+#. Hades: speakers
+#: xbmc/settings/HadesSpeakers.cpp
+msgctxt "#66719"
+msgid "Test every speaker, one after another"
+msgstr ""
+
+#. Hades: speakers
+#: xbmc/settings/HadesSpeakers.cpp
+msgctxt "#66720"
+msgid "Stop what is playing to hear the test sound."
+msgstr ""
+
+#. Hades: speakers
+#: xbmc/settings/HadesSpeakers.cpp
+msgctxt "#66721"
+msgid "Set all speakers back to normal"
+msgstr ""
+
+#. Hades: name of a speaker
+#: xbmc/settings/HadesPcmMenu.cpp
+msgctxt "#66722"
+msgid "Front left"
+msgstr ""
+
+#. Hades: name of a speaker
+#: xbmc/settings/HadesPcmMenu.cpp
+msgctxt "#66723"
+msgid "Front right"
+msgstr ""
+
+#. Hades: name of a speaker
+#: xbmc/settings/HadesPcmMenu.cpp
+msgctxt "#66724"
+msgid "Center"
+msgstr ""
+
+#. Hades: name of a speaker
+#: xbmc/settings/HadesPcmMenu.cpp
+msgctxt "#66725"
+msgid "Subwoofer"
+msgstr ""
+
+#. Hades: name of a speaker
+#: xbmc/settings/HadesPcmMenu.cpp
+msgctxt "#66726"
+msgid "Side left"
+msgstr ""
+
+#. Hades: name of a speaker
+#: xbmc/settings/HadesPcmMenu.cpp
+msgctxt "#66727"
+msgid "Side right"
+msgstr ""
+
+#. Hades: name of a speaker
+#: xbmc/settings/HadesPcmMenu.cpp
+msgctxt "#66728"
+msgid "Back left"
+msgstr ""
+
+#. Hades: name of a speaker
+#: xbmc/settings/HadesPcmMenu.cpp
+msgctxt "#66729"
+msgid "Back right"
 msgstr ""

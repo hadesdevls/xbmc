@@ -171,10 +171,6 @@ msgctxt "#65838"
 msgid "PCM equalizer"
 msgstr "PCM-equalizer"
 
-msgctxt "#65839"
-msgid "Review the filters for each speaker. They are saved in your profile. Passthrough audio stays unchanged."
-msgstr "Granska filtren för varje högtalare. De sparas i din profil. Ljud som skickas vidare direkt påverkas inte."
-
 msgctxt "#65840"
 msgid "Import filters from a text file"
 msgstr "Importera filter från en textfil"
@@ -190,10 +186,6 @@ msgstr "Stäng av equalizern"
 msgctxt "#65843"
 msgid "Undo last change"
 msgstr "Ångra senaste ändringen"
-
-msgctxt "#65844"
-msgid "Apply these filters?"
-msgstr "Använda dessa filter?"
 
 msgctxt "#65845"
 msgid "Turn on equalizer"

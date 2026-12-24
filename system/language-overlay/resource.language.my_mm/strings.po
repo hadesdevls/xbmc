@@ -13643,10 +13643,6 @@ msgctxt "#65838"
 msgid "PCM equalizer"
 msgstr "PCM အသံညှိကိရိယာ"
 
-msgctxt "#65839"
-msgid "Review the filters for each speaker. They are saved in your profile. Passthrough audio stays unchanged."
-msgstr "စပီကာတစ်လုံးစီအတွက် ဖီလ်တာများကို ကြည့်ရှုပါ။ ၎င်းတို့ကို သင့်ပရိုဖိုင်တွင် သိမ်းဆည်းပါသည်။ တိုက်ရိုက်ပို့လွှတ်သည့် အသံမှာ ပြောင်းလဲမည်မဟုတ်ပါ။"
-
 msgctxt "#65840"
 msgid "Import filters from a text file"
 msgstr "စာသားဖိုင်မှ ဖီလ်တာများကို ထည့်သွင်းရန်"
@@ -13662,10 +13658,6 @@ msgstr "အသံညှိကိရိယာကို ပိတ်ရန်"
 msgctxt "#65843"
 msgid "Undo last change"
 msgstr "နောက်ဆုံး ပြောင်းလဲမှုကို ပြန်ဖျက်ရန်"
-
-msgctxt "#65844"
-msgid "Apply these filters?"
-msgstr "ဤဖီလ်တာများကို အသုံးပြုမလား။"
 
 msgctxt "#65845"
 msgid "Turn on equalizer"

@@ -17875,10 +17875,6 @@ msgctxt "#65838"
 msgid "PCM equalizer"
 msgstr "PCM ഇക്വലൈസർ"
 
-msgctxt "#65839"
-msgid "Review the filters for each speaker. They are saved in your profile. Passthrough audio stays unchanged."
-msgstr "ഓരോ സ്പീക്കറിനുമുള്ള ഫിൽട്ടറുകൾ പരിശോധിക്കുക. അവ നിങ്ങളുടെ പ്രൊഫൈലിൽ സേവ് ചെയ്യപ്പെടുന്നു. പാസ്‌ത്രൂ ഓഡിയോയ്ക്ക് മാറ്റമുണ്ടാകില്ല."
-
 msgctxt "#65840"
 msgid "Import filters from a text file"
 msgstr "ടെക്സ്റ്റ് ഫയലിൽ നിന്ന് ഫിൽട്ടറുകൾ ഇംപോർട്ട് ചെയ്യുക"
@@ -17894,10 +17890,6 @@ msgstr "ഇക്വലൈസർ ഓഫാക്കുക"
 msgctxt "#65843"
 msgid "Undo last change"
 msgstr "അവസാനം വരുത്തിയ മാറ്റം റദ്ദാക്കുക"
-
-msgctxt "#65844"
-msgid "Apply these filters?"
-msgstr "ഈ ഫിൽട്ടറുകൾ പ്രയോഗിക്കണോ?"
 
 msgctxt "#65845"
 msgid "Turn on equalizer"

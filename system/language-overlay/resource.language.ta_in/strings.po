@@ -9703,10 +9703,6 @@ msgctxt "#65838"
 msgid "PCM equalizer"
 msgstr "PCM ஒலிச் சமநிலைப்படுத்தி"
 
-msgctxt "#65839"
-msgid "Review the filters for each speaker. They are saved in your profile. Passthrough audio stays unchanged."
-msgstr "ஒவ்வொரு ஒலிபெருக்கிக்குமான வடிகட்டிகளைப் பாருங்கள். அவை உங்கள் சுயவிவரத்தில் சேமிக்கப்படும். நேரடியாக அனுப்பப்படும் ஒலி மாறாது."
-
 msgctxt "#65840"
 msgid "Import filters from a text file"
 msgstr "உரைக் கோப்பிலிருந்து வடிகட்டிகளை இறக்குமதி செய்"
@@ -9722,10 +9718,6 @@ msgstr "ஒலிச் சமநிலைப்படுத்தியை அ�
 msgctxt "#65843"
 msgid "Undo last change"
 msgstr "கடைசி மாற்றத்தைச் செயல்தவிர்"
-
-msgctxt "#65844"
-msgid "Apply these filters?"
-msgstr "இந்த வடிகட்டிகளைப் பயன்படுத்தவா?"
 
 msgctxt "#65845"
 msgid "Turn on equalizer"

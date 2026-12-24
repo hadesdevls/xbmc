@@ -32,6 +32,7 @@
 #include "guilib/GUIWindowManager.h"
 #include "resources/LocalizeStrings.h"
 #include "resources/ResourcesComponent.h"
+#include "settings/HadesPcmSound.h"
 #include "settings/MediaSourceSettings.h"
 #include "settings/SettingAddon.h"
 #include "settings/SettingControl.h"
@@ -1125,6 +1126,9 @@ void CGUIControlButtonSetting::Update(bool fromControl, bool updateDisplayOnly)
           // Note: This can be removed once all settings use a proper control & format combination.
           // CSettingAction is strictly speaking not designed to have a label2, it does not even have a value.
           strText = m_pButton->GetLabel2();
+          // Hades: what the user has put in the way of the sound says if it is on.
+          if (m_pSetting->GetId() == AE::SOUND::SETTING)
+            strText = AE::SOUND::PcmSoundState();
 
           break;
         }
