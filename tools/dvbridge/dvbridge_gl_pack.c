@@ -7,6 +7,12 @@
 #include <stdlib.h>
 #include <string.h>
 
+void dvbridge_gl_drain_errors(void)
+{
+    for (int i = 0; i < 16 && glGetError() != GL_NO_ERROR; ++i)
+        ;
+}
+
 struct dvbridge_gl_packer {
     GLuint program, vao, sampler;
     GLint input, words, count, flip;
@@ -49,8 +55,7 @@ static GLuint compile(GLenum type, const char *source, const char *first, bool q
  * with the default vertex array or with the filtering of the texture. */
 static bool make_objects(GLuint *vao, GLuint *sampler)
 {
-    for (int i = 0; i < 16 && glGetError() != GL_NO_ERROR; ++i)
-        ;
+    dvbridge_gl_drain_errors();
     glGenVertexArrays(1, vao);
     glGenSamplers(1, sampler);
     if (*sampler) {
@@ -83,8 +88,7 @@ static bool fragment_quad(void)
         glGetIntegerv(0x9534 /* GL_SUBGROUP_SUPPORTED_FEATURES_KHR */, &features);
     }
     /* (errors of these queries are not left for libplacebo, which takes any it finds as its own) */
-    for (int i = 0; i < 16 && glGetError() != GL_NO_ERROR; ++i)
-        ;
+    dvbridge_gl_drain_errors();
     return size >= 4 && size <= 128 && !(size & (size - 1)) && (stages & GL_FRAGMENT_SHADER_BIT) &&
            (features & 0x81) == 0x81; /* basic and quad */
 }
@@ -372,8 +376,7 @@ static int bound_levels(unsigned framebuffer)
 
 int dvbridge_gl_copy_levels(unsigned framebuffer)
 {
-    for (int i = 0; i < 16 && glGetError() != GL_NO_ERROR; ++i)
-        ;
+    dvbridge_gl_drain_errors();
     GLint bound = 0;
     glGetIntegerv(GL_FRAMEBUFFER_BINDING, &bound);
     glBindFramebuffer(GL_FRAMEBUFFER, framebuffer);
@@ -415,8 +418,7 @@ bool dvbridge_gl_copy_area(struct dvbridge_gl_copier *c, unsigned texture, unsig
         if (right > x1)
             bands[count++] = (struct dvbridge_gl_rect){x1, y0, right - x1, y1 - y0};
     }
-    for (int i = 0; i < 16 && glGetError() != GL_NO_ERROR; ++i)
-        ;
+    dvbridge_gl_drain_errors();
     struct dvbridge_gl_state state;
     dvbridge_gl_state_save(&state);
     GLfloat clear[4] = {0};
@@ -489,8 +491,7 @@ static bool pack(struct dvbridge_gl_packer *p, unsigned texture, unsigned frameb
 {
     /* Errors left by earlier, unrelated GL work are not ours: clear them (bounded), so that the
      * checks below see only what the pack raised. */
-    for (int i = 0; i < 16 && glGetError() != GL_NO_ERROR; ++i)
-        ;
+    dvbridge_gl_drain_errors();
     /* Hades: the state that the pack changes, kept and put back as the copier and the source
      * transport keep it (dvbridge_gl_state_save()). It kept its own part of it, the same part:
      * program, vertex array, framebuffers, viewport, colour mask, the texture and sampler of unit
