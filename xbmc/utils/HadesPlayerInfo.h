@@ -343,7 +343,7 @@ inline std::string DecoderApi(const std::string& name)
  *
  * The stream's HDR type is the demuxer's, from the transfer function that the container or the
  * stream says when it opens (VideoPlayer.HdrType). A stream that says none there, as an add-on's
- * stream of YouTube in HLG may, was named SDR while its pictures are HLG (ARIB STD-B67), and the
+ * HLG stream may, was named SDR while its pictures are HLG (ARIB STD-B67), and the
  * display was sent HLG for them (CWinSystemGbm::SetHDR() goes by the picture). The transfer
  * function of the decoded picture names it then: HLG, or PQ (HDR10, or HDR10+ while its frames
  * carry that metadata). Not a stream with a Dolby Vision configuration record, nor one that says
