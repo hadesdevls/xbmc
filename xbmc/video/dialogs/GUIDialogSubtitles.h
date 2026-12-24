@@ -22,6 +22,7 @@ enum SUBTITLE_STORAGEMODE
 
 class CFileItem;
 class CFileItemList;
+class CURL;
 
 class CGUIDialogSubtitles : public CGUIDialog, CJobQueue
 {
@@ -30,6 +31,21 @@ public:
   ~CGUIDialogSubtitles(void) override;
   bool OnMessage(CGUIMessage& message) override;
   void OnInitWindow() override;
+
+  /*!
+   \brief Hades: what an add-on that finds subtitles is asked, for the video that plays
+   \param service the id of the add-on
+   \param search what to look for, or empty: the video itself
+  */
+  static CURL SearchUrl(const std::string& service, const std::string& search);
+
+  /*!
+   \brief Hades: keeps the subtitles that an add-on brought where the settings say, and shows them with the video
+   \param items what the add-on brought
+   \param language the name of their language
+   \return whether one was kept
+  */
+  static bool Keep(const CFileItemList& items, const std::string& language);
 
 protected:
   void Process(unsigned int currentTime, CDirtyRegionList &dirtyregions) override;
@@ -58,7 +74,7 @@ protected:
   */
   void OnSubtitleServiceContextMenu(int itemIdx);
 
-  void SetSubtitles(const std::string &subtitle);
+  static void SetSubtitles(const std::string& subtitle);
 
   CCriticalSection m_critsection;
   CFileItemList* m_subtitles;

@@ -354,7 +354,12 @@ void CGUIDialogSubtitles::Search(const std::string &search/*=""*/)
   UpdateStatus(SEARCHING);
   ClearSubtitles();
 
-  CURL url("plugin://" + m_currentService + "/");
+  AddJob(new CSubtitlesJob(SearchUrl(m_currentService, search), ""));
+}
+
+CURL CGUIDialogSubtitles::SearchUrl(const std::string& service, const std::string& search)
+{
+  CURL url("plugin://" + service + "/");
   if (!search.empty())
   {
     url.SetOption("action", "manualsearch");
@@ -393,8 +398,7 @@ void CGUIDialogSubtitles::Search(const std::string &search/*=""*/)
     preferredLanguage = g_langInfo.GetEnglishLanguageName();
 
   url.SetOption("preferredlanguage", preferredLanguage);
-
-  AddJob(new CSubtitlesJob(url, ""));
+  return url;
 }
 
 void CGUIDialogSubtitles::OnJobComplete(unsigned int jobID, bool success, CJob *job)
@@ -548,6 +552,19 @@ void CGUIDialogSubtitles::OnDownloadComplete(const CFileItemList *items, const s
     return;
   }
 
+  Keep(*items, language);
+
+  // Notify window manager that a subtitle was downloaded
+  CGUIMessage msg(GUI_MSG_SUBTITLE_DOWNLOADED, 0, 0);
+  CServiceBroker::GetGUI()->GetWindowManager().SendThreadMessage(msg);
+
+  // Close the window
+  Close();
+}
+
+bool CGUIDialogSubtitles::Keep(const CFileItemList& items, const std::string& language)
+{
+  bool kept = false;
   SUBTITLE_STORAGEMODE storageMode = (SUBTITLE_STORAGEMODE) CServiceBroker::GetSettingsComponent()->GetSettings()->GetInt(CSettings::SETTING_SUBTITLES_STORAGEMODE);
 
   // Get (unstacked) path
@@ -580,11 +597,11 @@ void CGUIDialogSubtitles::OnDownloadComplete(const CFileItemList *items, const s
       strCurrentFilePath = URIUtils::GetDirectory(strCurrentFile);
 
     // Handle stacks
-    if (g_application.CurrentFileItem().IsStack() && items->Size() > 1)
+    if (g_application.CurrentFileItem().IsStack() && items.Size() > 1)
     {
       CStackDirectory::GetPaths(g_application.CurrentFileItem().GetDynPath(), vecFiles);
       // Make sure (stack) size is the same as the size of the items handed to us, else fallback to single item
-      if (items->Size() != (int) vecFiles.size())
+      if (items.Size() != static_cast<int>(vecFiles.size()))
       {
         vecFiles.clear();
         vecFiles.push_back(strCurrentFile);
@@ -611,9 +628,9 @@ void CGUIDialogSubtitles::OnDownloadComplete(const CFileItemList *items, const s
   CLangCodeExpander::ConvertToISO6391(language, strSubLang);
 
   // Iterate over all items to transfer
-  for (unsigned int i = 0; i < vecFiles.size() && i < (unsigned int) items->Size(); i++)
+  for (unsigned int i = 0; i < vecFiles.size() && i < static_cast<unsigned int>(items.Size()); i++)
   {
-    std::string strUrl = items->Get(i)->GetPath();
+    std::string strUrl = items.Get(i)->GetPath();
     std::string strFileName = URIUtils::GetFileName(vecFiles[i]);
     URIUtils::RemoveExtension(strFileName);
 
@@ -635,6 +652,7 @@ void CGUIDialogSubtitles::OnDownloadComplete(const CFileItemList *items, const s
     }
     else
     {
+      kept = true;
       if (strDestPath != strDownloadPath)
       {
         // Handle URL encoding:
@@ -683,13 +701,7 @@ void CGUIDialogSubtitles::OnDownloadComplete(const CFileItemList *items, const s
         SetSubtitles(strDestFile);
     }
   }
-
-  // Notify window manager that a subtitle was downloaded
-  CGUIMessage msg(GUI_MSG_SUBTITLE_DOWNLOADED, 0, 0);
-  CServiceBroker::GetGUI()->GetWindowManager().SendThreadMessage(msg);
-
-  // Close the window
-  Close();
+  return kept;
 }
 
 void CGUIDialogSubtitles::ClearSubtitles()
