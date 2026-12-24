@@ -17191,7 +17191,8 @@ void CWinSystemGbmGLESContext::PublishPlayerInfo(bool summary)
         info["hades.out.signal"] = "dv";
       if (const auto hdr = value("HDR_OUTPUT_METADATA"))
       {
-        if (!native)
+        // A nonzero blob can be unreadable. Only an empty property implies SDR before parsing.
+        if (!native && *hdr == 0)
           info["hades.out.signal"] = "sdr";
         std::unique_ptr<drmModePropertyBlobRes, decltype(&drmModeFreePropertyBlob)> blob(
             *hdr ? drmModeGetPropertyBlob(fd, static_cast<uint32_t>(*hdr)) : nullptr,
