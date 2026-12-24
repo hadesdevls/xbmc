@@ -58,7 +58,8 @@ set(HEADERS AEResampleFactory.h
             Utils/DialnormOverride.h
             Utils/DownmixLevels.h
             Utils/GpuClockHold.h
-            Utils/PackerMAT.h)
+            Utils/PackerMAT.h
+            Utils/TrueHDSyncScale.h)
 
 if(TARGET ${APP_NAME_LC}::Alsa)
   list(APPEND SOURCES Sinks/AESinkALSA.cpp
