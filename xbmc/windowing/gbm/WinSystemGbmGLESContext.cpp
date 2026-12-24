@@ -636,6 +636,7 @@ void CWinSystemGbmGLESContext::PresentRender(bool rendered, bool videoLayer)
           const auto& detail = m_dvBridge->GetPresentedDetail();
           m_dvStats.fel += detail.fel ? 1 : 0;
           m_dvStats.felWithoutLayer += detail.felWithoutLayer ? 1 : 0;
+          m_dvStats.reshaped += detail.composed == DVBRIDGE_COMPOSED_RESHAPING ? 1 : 0;
         }
       }
       else
@@ -3639,6 +3640,7 @@ void CWinSystemGbmGLESContext::PublishDVInfo(bool force)
       {"hades.dv.l5sent", ""}, {"hades.dv.l5origin", ""}, {"hades.dv.depth", ""},
       {"hades.dv.depthformat", ""}, {"hades.dv.depthwhy", ""},
       {"hades.dv.transport", ""}, {"hades.dv.signal", ""}, {"hades.dv.cmsent", ""},
+      {"hades.dv.composer", ""},
       {"hades.dv.trims", ""}, {"hades.dv.origin", ""}, {"hades.dv.hdr10plus", ""}};
   // Hades: a picture rebuilt as HDR10 goes out with HDR10+ metadata measured from it
   // (DVConversionHDR10Plus())
@@ -3744,6 +3746,9 @@ void CWinSystemGbmGLESContext::PublishDVInfo(bool force)
       // the picture when the RPU has none
       info["hades.dv.l5origin"] = d.sentL5Drawn ? "drawn" : d.l5[0] >= 0 ? "rpu" : "picture";
     }
+    // Hades: how the picture was composed, where it was not as CCM 001 composes it
+    if (d.composed == DVBRIDGE_COMPOSED_RESHAPING)
+      info["hades.dv.composer"] = "reshaping";
     // Hades: how the signal is sent
     info["hades.dv.transport"] = d.transport == 0   ? "source"
                                  : d.transport == 1 ? "bt2020"
@@ -4905,6 +4910,7 @@ void CWinSystemGbmGLESContext::KeepDVBridgeFrame()
     const auto& detail = m_dvBridge->GetPresentedDetail();
     m_dvStats.fel += detail.fel ? 1 : 0;
     m_dvStats.felWithoutLayer += detail.felWithoutLayer ? 1 : 0;
+    m_dvStats.reshaped += detail.composed == DVBRIDGE_COMPOSED_RESHAPING ? 1 : 0;
   }
   if (m_dvSignalling && end - m_dvStats.start >= std::chrono::seconds(10))
     LogDVStats("last 10 s");
@@ -5061,6 +5067,12 @@ void CWinSystemGbmGLESContext::LogDVStats(const char* period)
   // Hades: when the flips came against the player's clock, per way (CPresentLag)
   if (const std::string lag = m_dvLag.Text(LagLatencyMs()); !lag.empty())
     ioctls += "; " + lag;
+  // Hades: pictures that the composer of CCM 001 did not compose (libplacebo logs why)
+  if (m_dvStats.reshaped)
+    ioctls = StringUtils::Format("; {} presentations of pictures composed by libplacebo's reshaping, "
+                                 "not as ETSI GS CCM 001 composes them",
+                                 m_dvStats.reshaped) +
+             ioctls;
   m_dvLag.Reset();
   // Hades: the GPU time of each pass, where advancedsettings.xml asks for it (dvpasstimes)
   std::vector<dvbridge_pass_time> passes;

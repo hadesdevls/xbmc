@@ -641,6 +641,7 @@ bool CDVBridgeGLES::Prepare(const Layer& base, const Layer* enhancement,
     m_pendingDetail.layerNotDecoded = !enhancement && m_layerNotDecoded;
     m_pendingDetail.fel = fel;
     m_pendingDetail.felWithoutLayer = omitted;
+    m_pendingDetail.composed = dvbridge_render_composed(m_renderer);
     // Hades: how it goes out; why it goes out converted where the other is asked for, once for each
     // reason (a scaled picture, one that libplacebo does not compose as CCM 001 does...)
     const char* why = nullptr;
@@ -1448,6 +1449,8 @@ bool CDVBridgeGLES::PrepareConversion(const Layer& base,
     const bool omitted = dvbridge_render_residual_omitted(m_renderer);
     const bool fel = layered && dvbridge_render_residual_drawn(m_renderer);
     m_convertEpoch = epoch;
+    m_convertComposed = dvbridge_render_composed(m_renderer);
+    m_convertedReshaped += m_convertComposed == DVBRIDGE_COMPOSED_RESHAPING ? 1 : 0;
     m_convertView = view;
     m_convertWidth = width;
     m_convertHeight = height;
@@ -1608,12 +1611,13 @@ void CDVBridgeGLES::LogConversion() const
   if (m_converted || m_convertFailed)
     CLog::Log(LOGINFO,
               "DVBridge: {} pictures were reconstructed for output {}, {} of them with the "
-              "residual of their enhancement layer; {} could not be",
+              "residual of their enhancement layer, {} composed by libplacebo's reshaping (not as "
+              "ETSI GS CCM 001 composes them); {} could not be",
               m_converted,
               m_convertMapping.enabled && m_convertMapping.target == DVBRIDGE_HDR10_TARGET_SDR
                   ? "as SDR"
                   : "as HDR10",
-              m_convertedFel, m_convertFailed);
+              m_convertedFel, m_convertedReshaped, m_convertFailed);
 }
 
 void CDVBridgeGLES::SetConversionTarget(unsigned int framebuffer, bool limited)
