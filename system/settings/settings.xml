@@ -3370,10 +3370,10 @@
           <dependency type="visible" on="property" name="supportshdrycbcr420"/>
         </dependencies>
         <level>3</level>
-        <default>0</default> <!-- 10-bit YCbCr 4:2:0 -->
+        <default>0</default> <!-- YCbCr at 10 bits or more (4:2:2 or 4:2:0) -->
         <constraints>
           <options>
-            <option label="39850">0</option> <!-- 10-bit YCbCr 4:2:0 -->
+            <option label="39850">0</option> <!-- YCbCr at 10 bits or more (4:2:2 or 4:2:0) -->
             <option label="39851">1</option> <!-- 8-bit RGB -->
           </options>
         </constraints>
