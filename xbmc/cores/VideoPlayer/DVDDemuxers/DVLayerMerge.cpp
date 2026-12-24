@@ -360,6 +360,59 @@ void CDVLayerMerge::Configure(const Layers& layers)
   m_fromPresentation = !layers.decodingTimes;
 }
 
+// The early packets of the enhancement track (Waiting::early): when the first one after them has
+// its time, they are the access units just before it, in order, and so are the base packets just
+// before the base packet of that time. Those that the base track does not have (it starts later,
+// or they went out) stay without a time, and are dropped. True while that has to be waited for:
+// the track may still start, or the time of its first packet or the base packet of it is still
+// to come.
+bool CDVLayerMerge::Backfill()
+{
+  std::deque<Waiting>& layer = m_enhancement.waiting;
+  if (!m_fromPresentation || layer.empty() || !layer.front().early)
+    return false;
+
+  size_t first = 0;
+  while (first < layer.size() && layer[first].early)
+    ++first;
+  const auto resolve = [&layer, first]()
+  {
+    for (size_t k = 0; k < first; ++k)
+      layer[k].early = false;
+    return false;
+  };
+  if (first == layer.size() || layer[first].pending || layer[first].time == AV_NOPTS_VALUE)
+  {
+    // the track has not started, or its first time is still to come
+    if (!m_enhancement.started && m_enhancement.unstarted >= m_silentAfter)
+      return resolve();
+    return true;
+  }
+
+  std::deque<Waiting>& base = m_base.waiting;
+  const Waiting& start = layer[first];
+  const auto it = std::find_if(base.begin(), base.end(), [&start](const Waiting& b)
+                               { return SameUnit(b, start); });
+  if (it == base.end())
+  {
+    // a base packet with a time after it: the base packet of it is gone, or never came
+    const bool past = std::any_of(base.begin(), base.end(), [&start](const Waiting& b)
+                                  { return After(b, start); });
+    return past ? resolve() : true;
+  }
+  size_t k = first;
+  for (auto b = it; k > 0 && b != base.begin();)
+  {
+    --b;
+    if (b->pending || b->time == AV_NOPTS_VALUE)
+      break;
+    --k;
+    layer[k].time = b->time;
+    layer[k].slack = b->slack;
+  }
+  return resolve();
+}
+
 void CDVLayerMerge::Clear()
 {
   Forget(m_base);
@@ -429,6 +482,7 @@ bool CDVLayerMerge::Queue(Track& track, AVPacket* packet, bool enhancement)
                                    track.lengthSize);
     if (!track.started && track.unstarted < std::numeric_limits<unsigned int>::max())
       ++track.unstarted;
+    waiting.early = enhancement && !track.started;
     const int64_t pts = enhancement ? ToBase(packet->pts) : packet->pts;
     if (track.started && pts != AV_NOPTS_VALUE)
     {
@@ -769,6 +823,10 @@ bool CDVLayerMerge::Pop(AVPacket* packet, bool end)
   Waiting base = m_base.waiting.front();
   // its time comes with the packets of its track that follow it
   if (base.pending)
+    return false;
+  // the enhancement track starts: its first packets get their times from the base track
+  const bool starting = Backfill();
+  if (starting && !end && m_base.waiting.size() < MAX_WAITING)
     return false;
 
   const auto match =
