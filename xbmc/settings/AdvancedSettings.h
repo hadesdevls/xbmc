@@ -167,6 +167,9 @@ class CAdvancedSettings : public ISettingCallback, public ISettingsHandler
     //! Hades: the Dolby Vision renderer writes the bars of a letterboxed picture before it
     //! reconstructs the picture (video/dvearlymask). Off for a measurement of what that saves
     bool m_videoDVEarlyMask;
+    //! Hades: native Dolby Vision frames are presented a frame ahead wherever that can be done,
+    //! not only where the GPU needs it (video/dvaheadalways). To try it on a fast GPU
+    bool m_videoDVAheadAlways;
     bool m_videoSmoothPercentToTimeSeeking;
     int m_videoTimeSeekForward;
     int m_videoTimeSeekBackward;

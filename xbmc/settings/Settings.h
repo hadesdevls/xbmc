@@ -406,6 +406,9 @@ public:
   static constexpr auto SETTING_VIDEOSCREEN_HADESDVASHDR10 = "videoscreen.hadesdvashdr10";
   //! ... and also when it has an enhancement layer (profile 7)
   static constexpr auto SETTING_VIDEOSCREEN_HADESDVASHDR10FEL = "videoscreen.hadesdvashdr10fel";
+  //! Native Dolby Vision frames are presented a frame ahead where the GPU needs most of a
+  //! refresh period for each (see CDVAhead)
+  static constexpr auto SETTING_VIDEOSCREEN_HADESDVAHEAD = "videoscreen.hadesdvahead";
   //! Not shown: which way of drawing a Dolby Vision frame is the faster one, as found with each
   //! GPU, driver and build (see CDVPathMemory). Emptied, it is found again.
   static constexpr auto SETTING_VIDEOSCREEN_HADESDVPATH = "videoscreen.hadesdvpath";
