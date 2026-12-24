@@ -158,7 +158,12 @@ DRMOutput Describe(CDRMConnector& connector,
   // Hades: the name of its display, which the settings show it by (read without the rest of
   // the EDID, and without a word in the log)
   if (output.connected)
-    output.model = EdidDisplayName(connector.GetEDID());
+  {
+    const std::vector<uint8_t> edid = connector.GetEDID();
+    output.model = EdidDisplayName(edid);
+    // (... and what tells the display from another: CDRMDisplayWatch::GoneToPanel())
+    output.edid = EdidSum(edid);
+  }
   // (only where it can make a difference)
   if (display && (later ? output.connected : output.usable) && output.type == "HDMI-A" &&
       !output.nonDesktop)
@@ -2511,6 +2516,7 @@ std::vector<DRMOutput> CDRMUtils::OwnOutputs(bool now, bool dolbyVision)
       output.connected = false;
       output.usable = false;
       output.model.clear();
+      output.edid.clear();
     }
     else if (current)
     {
@@ -2530,6 +2536,7 @@ std::vector<DRMOutput> CDRMUtils::OwnOutputs(bool now, bool dolbyVision)
       }
       drmModeFreeConnector(current);
       output.model = EdidDisplayName(edid);
+      output.edid = EdidSum(edid);
     }
     else if (output.connected && dolbyVision)
       edid = connector->GetEDID();
