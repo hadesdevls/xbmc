@@ -46,7 +46,9 @@
 #include "utils/log.h"
 
 #include <algorithm>
+#include <array>
 #include <set>
+#include <string_view>
 
 using namespace XFILE;
 using namespace ADDON;
@@ -75,6 +77,18 @@ bool LoadXMLData(const std::string& filepath, CXBMCTinyXML& xmlDoc)
   }
   return true;
 }
+//! Hades: the fonts of its windows, as Estuary defines them (addons/skin.estuary/xml/Font.xml)
+struct HadesFont
+{
+  std::string_view name;
+  int size;
+  int style;
+};
+constexpr std::array<HadesFont, 5> HADES_FONTS{{{"HadesPanel", 23, FONT_STYLE_NORMAL},
+                                                {"HadesPanelValue", 25, FONT_STYLE_NORMAL},
+                                                {"HadesPanelHead", 23, FONT_STYLE_BOLD},
+                                                {"HadesPanelSmall", 18, FONT_STYLE_BOLD},
+                                                {"HadesHeading", 33, FONT_STYLE_BOLD}}};
 } // unnamed namespace
 
 
@@ -378,10 +392,39 @@ CGUIFont* GUIFontManager::GetFont(const std::string& strFontName, bool fallback 
       return pFont;
   }
 
+  if (!fallback || strFontName.empty())
+    return nullptr;
+
+  if (CGUIFont* const font = LoadHadesFont(strFontName))
+    return font;
+
   // fall back to "font13" if we have none
-  if (fallback && !strFontName.empty() && !StringUtils::EqualsNoCase(strFontName, "font13"))
+  if (!StringUtils::EqualsNoCase(strFontName, "font13"))
     return GetFont("font13");
 
+  return nullptr;
+}
+
+CGUIFont* GUIFontManager::LoadHadesFont(const std::string& fontName)
+{
+  const auto wanted =
+      std::ranges::find_if(HADES_FONTS, [&fontName](const HadesFont& font)
+                           { return StringUtils::EqualsNoCase(fontName, std::string(font.name)); });
+  if (wanted == HADES_FONTS.end())
+    return nullptr;
+
+  for (size_t i = 0; i < m_vecFonts.size(); ++i)
+  {
+    if (!StringUtils::EqualsNoCase(m_vecFonts[i]->GetFontName(), "font13"))
+      continue;
+
+    // (a copy: LoadTTF() adds to the list)
+    const OrigFontInfo letter = m_vecFontInfo[i];
+    RESOLUTION_INFO drawnFor;
+    ADDON::CSkinInfo::TranslateResolution("1080i", drawnFor);
+    return LoadTTF(fontName, letter.fileName, 0, 0, wanted->size, wanted->style, false, 1.0f,
+                   letter.aspect, &drawnFor, letter.preserveAspect, letter.weight);
+  }
   return nullptr;
 }
 

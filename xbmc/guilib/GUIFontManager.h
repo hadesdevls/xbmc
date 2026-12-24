@@ -145,6 +145,14 @@ protected:
   bool m_canReload{true};
 
 private:
+  /*!
+   * \brief Hades: a font of the windows of Hades (system/hades), for a skin that does not define it
+   *
+   * It is made of the letter of the skin's font13, at the size those windows are drawn for, the
+   * first time that it is asked for: a skin that never shows them loads nothing.
+   * \return nullptr if it is no such font, or if the skin has no font13
+   */
+  CGUIFont* LoadHadesFont(const std::string& fontName);
   void LoadUserFonts();
   //! \param resolveIncludes run the active skin's include resolver over the file; never
   //! for an add-on's Font.xml, whose includes would mutate the skin's global state
