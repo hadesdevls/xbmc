@@ -450,6 +450,9 @@ public:
   static constexpr auto SETTING_VIDEOSCREEN_HADESHDR10SCENES = "videoscreen.hadeshdr10scenes";
   //! Hades: SDR video of BT.2020 primaries sent in BT.2020 as it is (KODI::UTILS::SDRWIDE)
   static constexpr auto SETTING_VIDEOSCREEN_HADESSDRBT2020 = "videoscreen.hadessdrbt2020";
+  //! Hades: the container of the SDR output of HDR mapped to SDR: 0 BT.709 (the default, as Kodi), 1 BT.2020,
+  //! 2 DCI-P3 (D65) (KODI::UTILS::SDRWIDE::Container)
+  static constexpr auto SETTING_VIDEOSCREEN_HADESSDRHDRGAMUT = "videoscreen.hadessdrhdrgamut";
   //! Hades: HDR where RGB would be 8 bits: 0 in YCbCr 4:2:0 at 10 bits (the default), 1 in RGB
   //! at 8 bits (the connector property DVBRIDGE_HDR_YCBCR420 of i915 and amdgpu)
   static constexpr auto SETTING_VIDEOSCREEN_HADESHDR420 = "videoscreen.hadeshdr420";

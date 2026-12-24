@@ -2402,7 +2402,58 @@ bool CWinSystemGbmGLESContext::CompositeLimited()
       ;
 }
 
-std::string CWinSystemGbmGLESContext::SetSdrWide(const VideoPicture* picture)
+KODI::UTILS::SDRWIDE::Facts CWinSystemGbmGLESContext::SdrWideFacts(bool mapped, int container) const
+{
+  namespace SDRWIDE = KODI::UTILS::SDRWIDE;
+  SDRWIDE::Facts f;
+  const auto component = CServiceBroker::GetSettingsComponent();
+  const auto settings = component ? component->GetSettings() : nullptr;
+  f.mapped = mapped;
+  if (mapped)
+  {
+    // (Hades: an HDR picture mapped to SDR, in the container asked for: videoscreen.hadessdrhdrgamut)
+    f.container = static_cast<SDRWIDE::Container>(container);
+    f.setting = f.container != SDRWIDE::Container::BT709;
+  }
+  else
+    f.setting = settings && settings->GetBool(CSettings::SETTING_VIDEOSCREEN_HADESSDRBT2020);
+  const auto advanced = component ? component->GetAdvancedSettings() : nullptr;
+  f.test = advanced && advanced->m_videoSdrBt2020Test;
+  f.display = DisplayDeclaresBt2020Rgb();
+  f.driver = ConnectorOffersBt2020Rgb();
+  f.displayP3 = DisplayDeclaresP3Rgb();
+  f.driverP3 = ConnectorOffersP3Rgb();
+#ifdef HAVE_DVBRIDGE
+  f.nativeDV = m_outputHandover.HoldsOutput() || m_dvMenus;
+#endif
+  f.stereo = const_cast<CWinSystemGbmGLESContext*>(this)->GetGfxContext().GetStereoMode() !=
+             RenderStereoMode::OFF;
+  return f;
+}
+
+int CWinSystemGbmGLESContext::SdrMappedContainer(std::string* why) const
+{
+  namespace SDRWIDE = KODI::UTILS::SDRWIDE;
+  const auto component = CServiceBroker::GetSettingsComponent();
+  const auto settings = component ? component->GetSettings() : nullptr;
+  const SDRWIDE::Container asked = SDRWIDE::ContainerOfSetting(
+      settings && settings->GetSetting(CSettings::SETTING_VIDEOSCREEN_HADESSDRHDRGAMUT)
+          ? settings->GetInt(CSettings::SETTING_VIDEOSCREEN_HADESSDRHDRGAMUT)
+          : 0);
+  if (asked == SDRWIDE::Container::BT709)
+    return 0;
+  const SDRWIDE::Why w = SDRWIDE::Check(SdrWideFacts(true, static_cast<int>(asked)));
+  if (w == SDRWIDE::Why::NONE)
+    return static_cast<int>(asked);
+  if (why)
+    *why = StringUtils::Format("{} was asked for, and {}", SDRWIDE::ContainerName(asked),
+                               SDRWIDE::Text(w, true));
+  return 0;
+}
+
+std::string CWinSystemGbmGLESContext::SetSdrWide(const VideoPicture* picture,
+                                                 int container,
+                                                 bool mapped)
 {
   namespace SDRWIDE = KODI::UTILS::SDRWIDE;
   if (!picture)
@@ -2414,45 +2465,44 @@ std::string CWinSystemGbmGLESContext::SetSdrWide(const VideoPicture* picture)
     return {};
   }
 
-  SDRWIDE::Facts f;
-  const auto component = CServiceBroker::GetSettingsComponent();
-  const auto settings = component ? component->GetSettings() : nullptr;
-  f.setting = settings && settings->GetBool(CSettings::SETTING_VIDEOSCREEN_HADESSDRBT2020);
-  const auto advanced = component ? component->GetAdvancedSettings() : nullptr;
-  f.test = advanced && advanced->m_videoSdrBt2020Test;
-  f.display = DisplayDeclaresBt2020Rgb();
-  f.driver = ConnectorOffersBt2020Rgb();
-#ifdef HAVE_DVBRIDGE
-  f.nativeDV = m_outputHandover.HoldsOutput() || m_dvMenus;
-#endif
-  f.stereo = GetGfxContext().GetStereoMode() != RenderStereoMode::OFF;
+  // (Hades: an SDR video of BT.2020 goes out in BT.2020; an HDR picture mapped to SDR in the container asked for)
+  const SDRWIDE::Facts f = SdrWideFacts(mapped, mapped ? container : 1);
+  const bool p3 = f.container == SDRWIDE::Container::P3_D65;
+  const char* const name = SDRWIDE::ContainerName(f.container);
 
   const SDRWIDE::Why why = SDRWIDE::Check(f);
   if (why != SDRWIDE::Why::NONE)
-    return SDRWIDE::Text(why);
-  if (!SetGuiCompositing(CGuiCompositeShaderGLES::SDR_BT2020))
-    return "the GUI composite into BT.2020 could not be set up (the line of the log before says "
-           "why)";
+    return SDRWIDE::Text(why, mapped);
+  if (!SetGuiCompositing(p3 ? CGuiCompositeShaderGLES::SDR_P3_D65
+                            : CGuiCompositeShaderGLES::SDR_BT2020))
+    return StringUtils::Format("the GUI composite into {} could not be set up (the line of the log "
+                               "before says why)",
+                               name);
   // the display is told BT.2020 (GetColorimetry(): BT2020_YCC, sent as BT2020_RGB: Kodi scans out
-  // RGB), where the driver can tell it (a test may go on without)
-  if (f.driver)
+  // RGB), where the driver can tell it (a test may go on without) (Hades: or DCI-P3 RGB (D65))
+  if (p3 ? f.driverP3 : f.driver)
   {
-    VideoPicture told{};
-    told.color_space = AVCOL_SPC_BT2020_NCL;
-    told.iWidth = picture->iWidth;
-    told.iHeight = picture->iHeight;
-    SetColorimetry(&told);
+    if (p3)
+      SetColorimetryP3D65();
+    else
+    {
+      VideoPicture told{};
+      told.color_space = AVCOL_SPC_BT2020_NCL;
+      told.iWidth = picture->iWidth;
+      told.iHeight = picture->iHeight;
+      SetColorimetry(&told);
+    }
     // ... and SDR, where an HDR10 picture before it may have left the display in PQ at the same
     // gamut (SetSdrSignal())
     SetSdrSignal(true);
   }
   if (f.test)
     CLog::Log(LOGWARNING,
-              "SDR in BT.2020: for a test (advancedsettings.xml <video><sdrbt2020test>): the "
+              "SDR in {}: for a test (advancedsettings.xml <video><sdrbt2020test>): the "
               "display ({}) and the driver ({}) were not asked{}",
-              f.display ? "declares BT.2020 RGB" : "does not declare BT.2020 RGB",
-              f.driver ? "offers BT2020_RGB" : "offers no BT2020_RGB",
-              f.driver ? "" : ", and the display is told nothing");
+              name, (p3 ? f.displayP3 : f.display) ? "declares it" : "does not declare it",
+              (p3 ? f.driverP3 : f.driver) ? "offers it" : "does not offer it",
+              (p3 ? f.driverP3 : f.driver) ? "" : ", and the display is told nothing");
   return {};
 }
 
@@ -2620,8 +2670,10 @@ bool CWinSystemGbmGLESContext::BeginGuiComposite(bool guiWillRender)
     else if (now - m_guiHdrLogAt >= std::chrono::seconds(10))
     {
       m_guiHdrLogAt = now;
-      if (const std::string line =
-              m_dvGuiReuse.HdrLine(m_compositeSdrWide ? "SDR BT.2020 GUI" : "HDR GUI");
+      if (const std::string line = m_dvGuiReuse.HdrLine(
+              !m_compositeSdrWide                                              ? "HDR GUI"
+              : m_compositeShader && m_compositeShader->GetSdrContainer() == 2 ? "SDR DCI-P3 GUI"
+                                                                               : "SDR BT.2020 GUI");
           !line.empty())
         CLog::Log(LOGINFO, "{}", line);
     }
@@ -5742,7 +5794,7 @@ void CWinSystemGbmGLESContext::SceneOf(const CDVBridgeGLES::Layer& layer, dvbrid
 }
 
 dvbridge_hdr10_mapping CWinSystemGbmGLESContext::TakeDVConversionMapping(
-    const VideoPicture& picture, bool sdr, bool plain, bool libplaceboKnee)
+    const VideoPicture& picture, bool sdr, bool plain, bool libplaceboKnee, int sdrContainer)
 {
   dvbridge_hdr10_mapping mapping{};
   mapping.enabled = false;
@@ -5788,6 +5840,13 @@ dvbridge_hdr10_mapping CWinSystemGbmGLESContext::TakeDVConversionMapping(
     // that one (VS_TONEMAPMETHOD_BT2390_LIBPLACEBO)
     if (libplaceboKnee)
       mapping.curve = DVBRIDGE_HDR10_CURVE_BT2390_LIBPLACEBO;
+    // Hades: in the container of the SDR output where it is wider than BT.709 (videoscreen.hadessdrhdrgamut, where
+    // the display and the driver take it: SdrMappedContainer()): the picture is mapped into it
+    // (DVBRIDGE_SDR_CONTAINERS)
+    if (sdrContainer == static_cast<int>(KODI::UTILS::SDRWIDE::Container::BT2020))
+      mapping.gamut = DVBRIDGE_HDR10_GAMUT_BT2020;
+    else if (sdrContainer == static_cast<int>(KODI::UTILS::SDRWIDE::Container::P3_D65))
+      mapping.gamut = DVBRIDGE_HDR10_GAMUT_P3_D65;
   }
   else if (settings && settings->GetSetting(CSettings::SETTING_VIDEOSCREEN_HADESDVHDR10MAP) &&
       settings->GetInt(CSettings::SETTING_VIDEOSCREEN_HADESDVHDR10MAP) != 0 &&
@@ -5853,7 +5912,7 @@ dvbridge_hdr10_mapping CWinSystemGbmGLESContext::TakeDVConversionMapping(
       CLog::Log(
           LOGINFO,
           "DVBridge: an HDR picture (HDR10, HDR10+ or HLG) is mapped to {}: to its SDR signal "
-          "(BT.709, {}, its white at {} cd/m2 of the source), with "
+          "({}, {}, its white at {} cd/m2 of the source), with "
           "the {} curve, guided by the stream's HDR10 metadata (an HDR10+ one by its "
           "HDR10+ metadata scene by scene, and by its own tone curve where it carries one "
           "that can be used: the lines of its first picture say); the colours of the source "
@@ -5866,19 +5925,21 @@ dvbridge_hdr10_mapping CWinSystemGbmGLESContext::TakeDVConversionMapping(
                 "SDR\")"
               : "SDR on an output that takes HDR, as the user chose "
                 "(videoscreen.hadeshdrassdr)",
-          SdrEotfText(mapping), mapping.peak, dvbridge_hdr10_curve_name(mapping.curve),
+          gamuts[mapping.gamut], SdrEotfText(mapping), mapping.peak,
+          dvbridge_hdr10_curve_name(mapping.curve),
           mapping.source_known ? "the gamut of its mastering display"
                                : "BT.2020 (its mastering display is not known)");
     else if (mapping.enabled && mapping.target == DVBRIDGE_HDR10_TARGET_SDR)
       CLog::Log(LOGINFO,
                 "DVBridge: Dolby Vision is rebuilt and mapped to {}: to "
-                "its SDR signal (BT.709, {}, its white at {} cd/m2 of the source), with the "
+                "its SDR signal ({}, {}, its white at {} cd/m2 of the source), with the "
                 "{} curve, guided by each scene's level 1 metadata; the colours of the source "
                 "within {}",
                 m_dvConvertSdr ? "an output that takes no HDR10"
                                : "SDR on an output that takes HDR, as the user chose for this "
                                  "video (\"As SDR\")",
-                SdrEotfText(mapping), mapping.peak, dvbridge_hdr10_curve_name(mapping.curve),
+                gamuts[mapping.gamut], SdrEotfText(mapping), mapping.peak,
+                dvbridge_hdr10_curve_name(mapping.curve),
                 mapping.source_known ? "the gamut of its mastering display"
                                      : "BT.2020 (its mastering display is not known)");
     else if (mapping.enabled)

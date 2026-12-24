@@ -4340,6 +4340,27 @@
         </constraints>
         <control type="spinner" format="string" />
       </setting>
+      <!-- Hades: the gamut of the SDR output of HDR mapped to SDR (Dolby Vision rebuilt, HDR10, HDR10+ and HLG, by the
+           bridge or by Kodi's own tone mapping): BT.709 by default, as every SDR picture; BT.2020 or DCI-P3 (D65) for a
+           display that takes SDR in it and says so in its EDID (KODI::UTILS::SDRWIDE) -->
+      <setting id="videoscreen.hadessdrhdrgamut" type="integer" label="62470" help="62471">
+        <requirement>
+          <and>
+            <condition>HAVE_GBM</condition>
+            <condition>HAS_GLES</condition>
+          </and>
+        </requirement>
+        <level>3</level>
+        <default>0</default>
+        <constraints>
+          <options>
+            <option label="59843">0</option> <!-- BT.709 -->
+            <option label="59841">1</option> <!-- BT.2020 -->
+            <option label="59842">2</option> <!-- DCI-P3 (D65) -->
+          </options>
+        </constraints>
+        <control type="spinner" format="string" />
+      </setting>
       <!-- Hades: HDR videos sent as SDR to a display that takes HDR, by choice (a TV whose HLG mode is worse than
            its SDR one, a projector): never by default; greyed out while Kodi's HDR output is off, which sends
            every one as SDR -->
