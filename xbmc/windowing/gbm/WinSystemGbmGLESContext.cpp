@@ -2896,7 +2896,7 @@ bool CWinSystemGbmGLESContext::SetGuiCompositing(int colorTransfer)
     m_compositeWhiteFailed = 0;
     m_compositeGammaFailed = -1.0f;
     ++m_compositeRevision;
-    if (!m_compositeShader->CreateLUTs(colorTransfer, GuiReferenceWhite(), GuiToneGamma()))
+    if (!m_compositeShader->CreateLUTs(colorTransfer, GuiWhiteForOutput(), GuiToneGamma()))
     {
       CLog::Log(LOGERROR, "CWinSystemGbmGLESContext: failed to create LUTs");
       m_compositeShader.reset();
@@ -3099,11 +3099,28 @@ void CWinSystemGbmGLESContext::TellGuiComposite()
   m_compositeToldPQ = pq;
   m_compositeToldWhite = white;
   m_compositeToldGamma = gamma;
+  // Hades: (below the setting: within the display's peak in Low-Latency, GuiWhiteForOutput())
+  const int asked = GuiReferenceWhite();
   CLog::Log(LOGINFO,
             "CWinSystemGbmGLESContext: the GUI goes out in {} with its white at {:.0f} cd/m2 "
             "({}% of the reference white of ITU-R BT.2408) and the tone curve {} "
-            "(videoscreen.hadesguiwhite, videoscreen.hadesguicurve)",
-            pq ? "PQ" : "HLG", 2.03 * white, white, CGuiCompositeShaderGLES::CurveName(gamma));
+            "(videoscreen.hadesguiwhite, videoscreen.hadesguicurve){}",
+            pq ? "PQ" : "HLG", 2.03 * white, white, CGuiCompositeShaderGLES::CurveName(gamma),
+            white < asked && m_dvBridge && m_dvBridge->LowLatency()
+                ? StringUtils::Format(": the setting asks for {:.0f} cd/m2, above the peak of the "
+                                      "display's Dolby Vision Low-Latency target ({:.0f} cd/m2), "
+                                      "which shows the picture as it is sent; the whole GUI is "
+                                      "scaled to it",
+                                      2.03 * asked, m_dvBridge->LowLatencyPeak())
+                : std::string());
+}
+
+int CWinSystemGbmGLESContext::GuiWhiteForOutput() const
+{
+  const int white = GuiReferenceWhite();
+  if (!m_dvBridge || !m_dvBridge->LowLatency() || !m_outputHandover.HeldLowLatency())
+    return white;
+  return CDVMenus::LowLatencyWhite(white, m_dvBridge->LowLatencyPeak());
 }
 
 bool CWinSystemGbmGLESContext::BeginGuiComposite(bool guiWillRender)
@@ -3140,7 +3157,7 @@ bool CWinSystemGbmGLESContext::BeginGuiComposite(bool guiWillRender)
   // (Hades: not into SDR of BT.2020, whose GUI white is the code of white)
   if (m_compositeShader && !m_compositeSdrWide)
   {
-    const int white = GuiReferenceWhite();
+    const int white = GuiWhiteForOutput();
     const float gamma = GuiToneGamma();
     if (white == m_compositeShader->GetReferenceWhite() && gamma == m_compositeShader->GetGamma())
     {

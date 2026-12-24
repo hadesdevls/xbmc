@@ -1086,8 +1086,8 @@ msgstr "Brillo de la interfaz y los subtítulos en HDR"
 #: system/settings/settings.xml
 #. Setting help of #51690
 msgctxt "#51691"
-msgid "How bright the menus, the on-screen controls and the text subtitles are while the TV is in HDR or Dolby Vision. 100 % is the standard level (white at 203 nits). Lower it if they look too bright on your TV. The video itself never changes, and image subtitles made for HDR keep their own levels."
-msgstr "Qué tan brillantes se ven los menús, los controles en pantalla y los subtítulos de texto mientras la tele está en HDR o Dolby Vision. 100 % es el nivel estándar (blanco a 203 nits). Bájalo si se ven demasiado brillantes en tu tele. El video en sí nunca cambia, y los subtítulos de imagen hechos para HDR conservan sus propios niveles."
+msgid "How bright the menus, the on-screen controls and the text subtitles are while the TV is in HDR or Dolby Vision. 100 % is the standard level (white at 203 nits). Lower it if they look too bright on your TV. The video itself never changes, and image subtitles made for HDR keep their own levels. In Dolby Vision Low-Latency, where the display shows the picture as it is sent, the white never goes above the display's peak."
+msgstr "Qué tan brillantes se ven los menús, los controles en pantalla y los subtítulos de texto mientras la tele está en HDR o Dolby Vision. 100 % es el nivel estándar (blanco a 203 nits). Bájalo si se ven demasiado brillantes en tu tele. El video en sí nunca cambia, y los subtítulos de imagen hechos para HDR conservan sus propios niveles. En Dolby Vision Low-Latency, donde la pantalla muestra la imagen tal como se envía, el blanco nunca pasa del pico de la pantalla."
 
 #: xbmc/cores/VideoPlayer/VideoPlayer.cpp
 #. Notification: there is no audio output and the video plays without sound
