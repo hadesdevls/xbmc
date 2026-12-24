@@ -329,7 +329,8 @@ void CGUIDialogHadesPicture::InitializeFilm(const std::shared_ptr<CSettingGroup>
     if (!now)
       continue;
     // (what a profile gives the film that plays is changed in the profile: moved here, it would do nothing)
-    const std::optional<int> given = KODI::SETTINGS::PROFILES::Override(id, 0);
+    const std::optional<int> given =
+        Playing() ? KODI::SETTINGS::PROFILES::Override(id, DVBRIDGE::VideoNumber()) : std::nullopt;
     const int value = given.value_or(now->GetValue());
     const int help = given ? 66819 : now->GetHelp();
     std::shared_ptr<CSetting> made;
