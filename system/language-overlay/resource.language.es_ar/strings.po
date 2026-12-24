@@ -7673,8 +7673,8 @@ msgid "Screen shape"
 msgstr "Forma de la pantalla"
 
 msgctxt "#66833"
-msgid "For a projector screen wider than 16:9, or a screen whose edges are hidden. The film is fitted whole in it, as large as it can be and without the black bars it carries, and the menus, the subtitles and the photographs go inside too. It is kept for each display. Native Dolby Vision goes out as it is, so that film stays where it is: to fit it as well, choose HDR10 in \"Dolby Vision output (this video)\" while it plays."
-msgstr "Para una pantalla de proyector más ancha que 16:9, o una con los bordes tapados. La película se encaja entera en ella, lo más grande posible y sin las franjas negras que trae, y los menús, los subtítulos y las fotos van dentro también. Se guarda para cada pantalla. Dolby Vision nativo sale tal cual, así que esa película no se mueve: para encajarla también, elige HDR10 en «Salida Dolby Vision (este video)» mientras se reproduce."
+msgid "For a projector screen wider than 16:9, or a screen whose edges are hidden. The film is fitted whole in it, as large as it can be and without the black bars it carries, and the menus, the subtitles and the photographs go inside too. It is kept for each display. Native Dolby Vision goes in too where nothing of the film is lost by it. A film that only goes in made smaller stays where it is: to fit it, choose HDR10 in \"Dolby Vision output (this video)\" while it plays."
+msgstr "Para una pantalla de proyector más ancha que 16:9, o una con los bordes tapados. La película se encaja entera en ella, lo más grande posible y sin las franjas negras que trae, y los menús, los subtítulos y las fotos van dentro también. Se guarda para cada pantalla. Dolby Vision nativo entra también cuando no se pierde nada de la película. La que solo cabe encogida se queda donde está: para encajarla, elige HDR10 en «Salida Dolby Vision (este video)» mientras se reproduce."
 
 msgctxt "#66834"
 msgid "The whole picture"
@@ -7796,12 +7796,12 @@ msgid "The same values in a small window. With a film behind it, you see it move
 msgstr "Los mismos valores en una ventana pequeña. Con una película detrás, la ves moverse mientras los cambias."
 
 msgctxt "#66863"
-msgid "Native Dolby Vision: the film stays where it is, and the menus and subtitles go inside"
-msgstr "Dolby Vision nativo: la película se queda donde está, y los menús y subtítulos van dentro"
+msgid "Native Dolby Vision: this film only goes in made smaller, so it stays where it is. The menus and subtitles go inside"
+msgstr "Dolby Vision nativo: esta película solo cabe encogida, así que se queda donde está. Los menús y subtítulos van dentro"
 
 msgctxt "#66864"
-msgid "Not used: native Dolby Vision goes out as it is"
-msgstr "No se usa: Dolby Vision nativo sale tal cual"
+msgid "Not used: native Dolby Vision would have to be made smaller"
+msgstr "No se usa: habría que encoger Dolby Vision nativo"
 
 msgctxt "#66865"
 msgid "No black bars seen yet"
@@ -7846,6 +7846,10 @@ msgstr "negro bajado"
 msgctxt "#66875"
 msgid "burnt-in subtitles counted"
 msgstr "subtítulos incrustados contados"
+
+msgctxt "#66880"
+msgid "On: native Dolby Vision, moved into your screen at its own size"
+msgstr "Activo: Dolby Vision nativo, movido a tu pantalla sin cambiar su tamaño"
 
 msgctxt "#66900"
 msgid "Each picture mode of the projector keeps its own light, gamma and colours: with another one, those change too."

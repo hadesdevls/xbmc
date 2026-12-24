@@ -252,6 +252,49 @@ CRect AsWide(const CRect& fitted, const CRect& view, double ratio, int rows)
   return CRect(view.x1, view.y1 - more, view.x2, view.y2 + more);
 }
 
+NativePlace ForNative(const CRect& comes,
+                      const CRect& fits,
+                      const CRect& view,
+                      const CRect& frame,
+                      const CRect& picture,
+                      const CRect& film,
+                      bool own)
+{
+  NativePlace place;
+  if (!(picture.Width() > 0.0f) || !(picture.Height() > 0.0f) || !(film.Width() > 0.0f) || !(film.Height() > 0.0f))
+    return place;
+  // pixels of the frame for a sample of the picture: as it comes, and in the screen
+  const double cx = static_cast<double>(comes.Width()) / static_cast<double>(picture.Width());
+  const double cy = static_cast<double>(comes.Height()) / static_cast<double>(picture.Height());
+  const double sx = static_cast<double>(fits.Width()) / static_cast<double>(film.Width());
+  const double sy = static_cast<double>(fits.Height()) / static_cast<double>(film.Height());
+  const auto same = [](double a, double b) { return a <= b * 1.01 && b <= a * 1.01; };
+  if (own && same(sx, cx) && same(sy, cy))
+  {
+    // how far one edge of the film and the other are from those of the screen, the same; even, and within the frame
+    const auto move = [](double at, double size, double from, double to, double first, double last)
+    {
+      double by = 2.0 * std::round((from + to - 2.0 * at - size) / 4.0);
+      if (at + size + by > last)
+        by = 2.0 * std::floor((last - at - size) / 2.0);
+      if (at + by < first)
+        by = 2.0 * std::ceil((first - at) / 2.0);
+      return static_cast<float>(by);
+    };
+    const float x = move(static_cast<double>(comes.x1) + static_cast<double>(film.x1 - picture.x1) * cx,
+                         static_cast<double>(film.Width()) * cx, view.x1, view.x2, frame.x1, frame.x2);
+    const float y = move(static_cast<double>(comes.y1) + static_cast<double>(film.y1 - picture.y1) * cy,
+                         static_cast<double>(film.Height()) * cy, view.y1, view.y2, frame.y1, frame.y2);
+    place.dest = CRect(comes.x1 + x, comes.y1 + y, comes.x2 + x, comes.y2 + y);
+    place.way = x == 0.0f && y == 0.0f ? NativeWay::THERE : NativeWay::MOVED;
+    return place;
+  }
+  // (a hair for the numbers of CRect)
+  const auto enough = [](double in, double as) { return in >= std::min(1.0, as) * (1.0 - 2e-6); };
+  place.way = enough(sx, cx) && enough(sy, cy) ? NativeWay::LARGER : NativeWay::SMALLER;
+  return place;
+}
+
 bool PlaceForArea(const CRect& areaDest,
                   const CRect& wholeDest,
                   int width,

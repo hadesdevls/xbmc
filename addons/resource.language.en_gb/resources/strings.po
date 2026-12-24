@@ -34258,7 +34258,7 @@ msgstr ""
 
 #. Hades (3.0): help of 66832
 msgctxt "#66833"
-msgid "For a projector screen wider than 16:9, or a screen whose edges are hidden. The film is fitted whole in it, as large as it can be and without the black bars it carries, and the menus, the subtitles and the photographs go inside too. It is kept for each display. Native Dolby Vision goes out as it is, so that film stays where it is: to fit it as well, choose HDR10 in \"Dolby Vision output (this video)\" while it plays."
+msgid "For a projector screen wider than 16:9, or a screen whose edges are hidden. The film is fitted whole in it, as large as it can be and without the black bars it carries, and the menus, the subtitles and the photographs go inside too. It is kept for each display. Native Dolby Vision goes in too where nothing of the film is lost by it. A film that only goes in made smaller stays where it is: to fit it, choose HDR10 in \"Dolby Vision output (this video)\" while it plays."
 msgstr ""
 
 #. Hades (3.0): a value of 66832: no shape of its own
@@ -34398,12 +34398,12 @@ msgstr ""
 
 #. Hades (3.0): what became of the shape of the screen in the film that plays
 msgctxt "#66863"
-msgid "Native Dolby Vision: the film stays where it is, and the menus and subtitles go inside"
+msgid "Native Dolby Vision: this film only goes in made smaller, so it stays where it is. The menus and subtitles go inside"
 msgstr ""
 
 #. Hades (3.0): the player information, of the zoom to the picture without its bars
 msgctxt "#66864"
-msgid "Not used: native Dolby Vision goes out as it is"
+msgid "Not used: native Dolby Vision would have to be made smaller"
 msgstr ""
 
 #. Hades (3.0): the player information, of the zoom to the picture without its bars
@@ -34459,6 +34459,11 @@ msgstr ""
 #. Hades (3.0): the player information, one or two words: 66872 is off
 msgctxt "#66875"
 msgid "burnt-in subtitles counted"
+msgstr ""
+
+#. Hades (3.0): the player information, of the zoom to the picture without its bars
+msgctxt "#66880"
+msgid "On: native Dolby Vision, moved into your screen at its own size"
 msgstr ""
 
 #. Hades, the projector: help of 66358

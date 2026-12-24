@@ -55,8 +55,8 @@
 // 3.0: where the user said the shape of the screen (videoscreen.hadesscreenshape, windowing/ScreenShape.h), the same
 // zoom is part of it, for every video, 3D ones too (each eye): the film of 2.39:1 whose bars are inside a picture of 16:9
 // fills a screen of 2.39:1. What is zoomed to is then the level 5 area where the video has one, and otherwise what the
-// black rows measured on its pictures leave (SubtitleBars.h: ForShape()). Native Dolby Vision goes out as it is: only the
-// setting above moves it.
+// black rows measured on its pictures leave (SubtitleBars.h: ForShape()). Native Dolby Vision, which the display maps, goes
+// in where nothing of the film is lost with it, and otherwise only where the user asks (ForNative()).
 
 #include "utils/Geometry.h"
 
@@ -218,6 +218,43 @@ Decision ForShape(const Decision& metadata, int width, int height, int top, int 
  * \param rows the rows of the area
  */
 CRect AsWide(const CRect& fitted, const CRect& view, double ratio, int rows);
+
+//! How the film of native Dolby Vision goes into the shape of the screen (3.0)
+enum class NativeWay
+{
+  THERE, //!< it is in it already, where it comes
+  MOVED, //!< at the size at which it comes, elsewhere: each of its pixels is the one that it was
+  LARGER, //!< at another size, and no smaller than its samples or than it comes: nothing of it is lost
+  SMALLER, //!< only smaller than that
+};
+
+struct NativePlace
+{
+  NativeWay way = NativeWay::THERE;
+  CRect dest; //!< where the whole picture falls where it is MOVED
+};
+
+/*!
+ * \brief How the film of native Dolby Vision goes into the shape of the screen (3.0). It goes out in the codes of its own
+ *        composer, for the display to map, so its size is kept where that is a matter of a hundredth: a film of 2.39:1 on a
+ *        screen of 2.40:1 has four rows too many at each side, which fall on the edge of the screen, and is not made of
+ *        other pixels for them. It is moved by an even number of pixels, as the chroma of 4:2:2 goes, and never out of the
+ *        frame. Otherwise it is as large as the screen takes it, as any other film
+ * \param comes where the whole picture falls as it comes
+ * \param fits where the film falls as large as the screen takes it (Kodi's place for a picture of its shape)
+ * \param view the screen
+ * \param frame all that goes out
+ * \param picture the part of the picture that is drawn, in its samples
+ * \param film ... and the film in it
+ * \param own the size at which it comes is Kodi's, not that of a view mode of the user's, which is given for the screen
+ */
+NativePlace ForNative(const CRect& comes,
+                      const CRect& fits,
+                      const CRect& view,
+                      const CRect& frame,
+                      const CRect& picture,
+                      const CRect& film,
+                      bool own);
 
 //! Where the whole picture of width x height samples is drawn so that its area lands at areaDest
 //! (Kodi's place for a picture of the area's shape, CBaseRenderer::CalcDestRect()), on whole

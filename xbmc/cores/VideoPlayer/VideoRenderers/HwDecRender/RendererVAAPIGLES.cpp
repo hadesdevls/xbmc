@@ -562,6 +562,7 @@ bool CRendererVAAPIGLES::RenderDVBridge(int idx)
   DVHdr10Plus(idx, layer.hdr10plus);
   // Hades: Dolby Vision metadata that Hades made (from HDR10+, or measured), not an RPU of the video
   layer.ownMetadata = buffer.doviFromHdr10Plus || buffer.doviMeasured;
+  layer.fit = NativeFit();
   dvbridge_geometry geometry{};
   if (!DVGeometry(geometry))
     return DVFrameRejected("geometry");

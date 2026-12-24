@@ -892,8 +892,7 @@ void CLinuxRendererGLES::SubtitleBarsTick(int index)
     m_subtitleBarsOn = on;
     m_subtitlesInPicture = inPicture;
     // (Hades, 3.0: or the shape of the user's screen, which the film without its bars goes into)
-    const CGraphicContext& gfx = CServiceBroker::GetWinSystem()->GetGfxContext();
-    const bool shape = gfx.GetScreenShape().Any() && !LeavesPictureAsItIs();
+    const bool shape = CServiceBroker::GetWinSystem()->GetGfxContext().GetScreenShape().Any();
     m_barsMeasure.SetPeriod(shape ? BARS::CBarsMeasureGLES::PERIOD_SHAPE : BARS::CBarsMeasureGLES::PERIOD);
     m_barsForPlayback = on || PROJECTOR::BarsWanted() || shape;
   }
@@ -1499,6 +1498,7 @@ bool CLinuxRendererGLES::RenderDVBridge(int idx)
   DVHdr10Plus(idx, layer.hdr10plus);
   // Hades: Dolby Vision metadata that Hades made (from HDR10+, or measured), not an RPU of the video
   layer.ownMetadata = buffer.doviFromHdr10Plus || buffer.doviMeasured;
+  layer.fit = NativeFit();
   dvbridge_geometry geometry{};
   if (!DVGeometry(geometry))
     return DVCpuRejected("geometry");

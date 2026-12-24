@@ -13,6 +13,7 @@
 #include "DVConversionWay.h"
 #include "cores/VideoPlayer/DVDCodecs/Video/DVMetadataBuffer.h"
 #include "utils/DVBridgeDiagnosticState.h"
+#include "windowing/ScreenShape.h"
 
 #include <array>
 #include <atomic>
@@ -76,6 +77,8 @@ public:
     //! picture kept for a place is shown again only for the same view: with the eyes swapped while the video
     //! is paused, the place holds the picture of the other one
     int view = 0;
+    //! Hades (3.0): where the film is with a shape of the user's screen set (windowing/ScreenShape.h)
+    KODI::WINDOWING::SCREEN_SHAPE::NativeFit fit = KODI::WINDOWING::SCREEN_SHAPE::NativeFit::NONE;
   };
 
   CDVBridgeGLES() = default;

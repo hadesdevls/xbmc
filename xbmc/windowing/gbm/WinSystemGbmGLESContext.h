@@ -2491,6 +2491,8 @@ private:
   int m_dvStepForced = -1; //!< the settings, read for ...
   bool m_dvStepAuto = true; //!< (videoscreen.hadesdvstepmode) ...
   bool m_dvStepRead = false; //!< ... this native output
+  //! Hades (3.0): where the film of native output is with a shape of the user's screen set (Layer::fit); any thread reads it
+  std::atomic<SCREEN_SHAPE::NativeFit> m_dvFit{SCREEN_SHAPE::NativeFit::NONE};
   bool m_dvStepLogged = false; //!< a forced level was told in the log
   bool m_dvStepOffLogged = false; //!< ... and that the setting keeps the faithful picture
   //! The levels that Kodi chooses, for frames without (0) and with (1) an enhancement layer. Kept

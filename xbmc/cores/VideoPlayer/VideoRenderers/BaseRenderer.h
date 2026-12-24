@@ -17,6 +17,7 @@
 #include "cores/VideoPlayer/Buffers/VideoBuffer.h"
 #include "cores/VideoPlayer/ContainerCrop.h"
 #include "utils/Geometry.h"
+#include "windowing/ScreenShape.h"
 
 #include <string>
 #include <utility>
@@ -177,7 +178,7 @@ public:
   /*!
    * \brief Hades (3.0): the pictures go out as they are, and nothing but a setting of the user's view moves them: native
    *        Dolby Vision that the display maps. The shape of the user's screen (windowing/ScreenShape.h) is then for what is
-   *        drawn over them
+   *        drawn over them, and for a film that goes in with nothing of it lost (IntoShape())
    */
   virtual bool LeavesPictureAsItIs() const { return false; }
 
@@ -227,6 +228,8 @@ public:
   virtual DEBUG_INFO_VIDEO GetDebugInfo(int idx) { return {}; }
 
 protected:
+  //! Hades (3.0): where the film of native Dolby Vision is with a shape of the user's screen set (LeavesPictureAsItIs())
+  KODI::WINDOWING::SCREEN_SHAPE::NativeFit NativeFit() const { return m_nativeFit; }
   //! Hades: how a 4:3 video fills the screen (videoplayer.stretch43), for SetViewMode()
   virtual int Stretch43();
   void CalcDestRect(float offsetX,
@@ -250,6 +253,11 @@ protected:
   //! drawn: true with m_destRect set; false where Kodi's own place is to be computed. Logs its
   //! changes.
   bool ZoomToActiveArea(unsigned int stereoMode, float inputFrameRatio);
+  //! Hades (3.0): the film in a picture of width x height, for the shape of the user's screen (ActiveAreaZoom.h: ForShape())
+  ACTIVEAREA::Decision FilmForShape(unsigned int stereoMode, int width, int height) const;
+  //! Hades (3.0): native Dolby Vision in that shape: into m_nativeFit where its film is and why, and into m_nativeDest where
+  //! the whole picture falls where it is moved. Logs its changes. \return the film goes in as every other film
+  bool IntoShape(float inputFrameRatio);
   void CalculateFrameAspectRatio(unsigned int desired_width, unsigned int desired_height);
   virtual void ManageRenderArea();
   virtual void ReorderDrawPoints();
@@ -310,6 +318,9 @@ private:
   bool m_activeAreaMenu = false;
   bool m_activeAreaOn = false;
   bool m_shaped = false; //!< (3.0) the film goes into the shape of the user's screen (windowing/ScreenShape.h)
+  //! Hades (3.0): IntoShape()
+  KODI::WINDOWING::SCREEN_SHAPE::NativeFit m_nativeFit = KODI::WINDOWING::SCREEN_SHAPE::NativeFit::NONE;
+  CRect m_nativeDest;
   struct
   {
     bool said = false;

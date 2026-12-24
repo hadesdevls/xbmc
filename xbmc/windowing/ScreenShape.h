@@ -26,7 +26,8 @@
  *
  * The film fits whole in the part (CBaseRenderer::ManageRenderArea(), and without the bars that it carries inside its
  * picture: VideoRenderers/ActiveAreaZoom.h). The menus keep the proportions that they have on the whole frame, at the
- * centre of the part: they are not stretched to its shape. Pure logic: a host test runs it (tools/regress of LibreELEC,
+ * centre of the part: they are not stretched to its shape. The film of native Dolby Vision, whose codes the display maps,
+ * goes in where nothing of it is lost with it (NativeFit). Pure logic: a host test runs it (tools/regress of LibreELEC,
  * kodi-host: screen_shape_test.cpp).
  */
 namespace KODI::WINDOWING::SCREEN_SHAPE
@@ -97,6 +98,38 @@ constexpr Shape Unpack(uint64_t word)
 {
   const auto part = [word](int from, int bits) { return static_cast<int>(word >> from & ((1u << bits) - 1)); };
   return {part(0, 10), static_cast<At>(part(10, 2)), part(12, 8), part(20, 8), part(28, 8), part(36, 8)};
+}
+
+//! Where the film of native Dolby Vision is with a shape set, and why (VideoRenderers/ActiveAreaZoom.h: ForNative())
+enum class NativeFit
+{
+  NONE, //!< there is no such film, or no shape
+  UNKNOWN, //!< where the film is in its picture is not known yet: it stays where it comes
+  THERE, //!< it is in the shape already, where it comes
+  MOVED, //!< moved into it, at the size at which it comes
+  LARGER, //!< in it at another size, and drawn no smaller than its samples: nothing of it is lost
+  STAYS, //!< it would go in only made smaller: it stays where it comes
+};
+
+//! ... in kodi.log
+constexpr const char* NativeWords(NativeFit fit)
+{
+  switch (fit)
+  {
+    case NativeFit::NONE:
+      break;
+    case NativeFit::UNKNOWN:
+      return "stays where it comes: where the film is in its picture is not known yet";
+    case NativeFit::THERE:
+      return "is in it where it comes";
+    case NativeFit::MOVED:
+      return "goes in at the size at which it comes";
+    case NativeFit::LARGER:
+      return "goes in, drawn no smaller than its samples";
+    case NativeFit::STAYS:
+      return "stays where it comes: it goes in only made smaller";
+  }
+  return "";
 }
 
 /*!

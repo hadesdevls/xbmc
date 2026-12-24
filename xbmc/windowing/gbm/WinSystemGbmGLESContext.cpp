@@ -8232,6 +8232,7 @@ std::array<CWinSystemGbmGLESContext::HandTold, BY_HAND::PARTS> CWinSystemGbmGLES
   // (what changes with no change of the settings of the picture)
   facts.parts[static_cast<size_t>(Part::SCREEN)].set =
       CServiceBroker::GetWinSystem()->GetGfxContext().GetScreenShape().Any();
+  facts.fit = m_dvFit.load(std::memory_order_relaxed);
   facts.black = m_filmBlackNow.load(std::memory_order_relaxed);
   for (int part = 0; part < PARTS; ++part)
   {
@@ -10357,6 +10358,7 @@ void CWinSystemGbmGLESContext::DVNativeOutputEnds(bool restored)
   m_dvAheadModeRead = false;
   m_dvAheadGui = -1;
   m_dvStepRead = false;
+  m_dvFit = SCREEN_SHAPE::NativeFit::NONE;
   m_dvStepFrame = {};
   m_dvStepFlipFrame = {};
   m_dvPlainDirect = -1;
@@ -11147,6 +11149,7 @@ bool CWinSystemGbmGLESContext::RenderDVBridge(const CDVBridgeGLES::Layer& layer,
   m_dvStepFrame = {};
   m_dvGpuTimerFrame = -1;
   m_dvDrawnOver = false; // (Hades: nothing drawn over this frame's picture yet)
+  m_dvFit = layer.fit;
   // Hades (3.0): the black of a film that Hades maps itself, as its own level 1 says it
   if (!hdr10Plus && !measuredPicture && NativeDVLowLatency())
   {
@@ -14850,14 +14853,31 @@ const char* StereoShownCode(STEREO::Shown shown)
 // ActiveAreaZoom.h), in the words of the player information: what it does now, or why it does
 // nothing; empty with the setting off. It reads what the renderer said last (ACTIVEAREA::GetShown()):
 // nothing is computed on the way of a picture.
-std::string ActiveAreaZoomText()
+std::string ActiveAreaZoomText(KODI::WINDOWING::SCREEN_SHAPE::NativeFit fit)
 {
+  using KODI::WINDOWING::SCREEN_SHAPE::NativeFit;
   const auto component = CServiceBroker::GetSettingsComponent();
   const auto settings = component ? component->GetSettings() : nullptr;
   // (3.0: or the shape of the user's screen: ACTIVEAREA::ForShape())
   if (!settings || (!settings->GetBool(CSettings::SETTING_VIDEOPLAYER_HADESACTIVEAREAZOOM) &&
                     !CServiceBroker::GetWinSystem()->GetGfxContext().GetScreenShape().Any()))
     return "";
+  // (native Dolby Vision in that shape, where it does not go in as any other film)
+  const auto text = [](uint32_t id) { return CServiceBroker::GetResourcesComponent().GetLocalizeStrings().Get(id); };
+  switch (fit)
+  {
+    case NativeFit::UNKNOWN:
+      return text(66865);
+    case NativeFit::THERE:
+      return EstuaryWord(54285, "Not needed: the screen already shows it as large as it can");
+    case NativeFit::MOVED:
+      return text(66880);
+    case NativeFit::STAYS:
+      return text(66864);
+    case NativeFit::NONE:
+    case NativeFit::LARGER:
+      break;
+  }
   const ACTIVEAREA::Shown shown = ACTIVEAREA::GetShown();
   if (!shown.asked)
     return "";
@@ -19294,7 +19314,7 @@ void CWinSystemGbmGLESContext::PublishPlayerInfo(bool summary, std::optional<boo
             PictureArea(width, height, area[0], width - area[2], area[1], height - area[3]);
     }
     // Hades: the zoom to the active area, what it does now or why it does nothing
-    info["hades.video.zoom"] = ActiveAreaZoomText();
+    info["hades.video.zoom"] = ActiveAreaZoomText(m_dvFit);
     // Hades: the control of a projector over the network, while it is on: what it selected, or what
     // stands in the way (network/ProjectorControl.h)
     info["hades.video.projector"] = PROJECTOR::PlayerInfoText();

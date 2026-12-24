@@ -13,7 +13,6 @@
 #include "addons/Skin.h"
 #include "application/ApplicationComponents.h"
 #include "application/ApplicationPlayer.h"
-#include "cores/VideoPlayer/VideoRenderers/ActiveAreaZoom.h"
 #include "guilib/GUIComponent.h"
 #include "guilib/GUIWindowManager.h"
 #include "guilib/WindowIDs.h"
@@ -407,10 +406,8 @@ std::string CGUIDialogHadesPicture::StateText(const CSetting& setting) const
   if (m_what == What::SCREEN)
   {
     // (what does not move is the film of native Dolby Vision: the rest of what is drawn goes into the shape)
-    const auto shown = ACTIVEAREA::GetShown();
-    return Playing() && shown.asked && !shown.on && ACTIVEAREA::WhyOf(shown.off, nullptr) == ACTIVEAREA::Why::AS_IT_IS
-               ? Strings().Get(66863)
-               : "";
+    const State state = Playing() ? window->HandNow()[static_cast<size_t>(Part::SCREEN)].state : State::CENTRE;
+    return state == State::STAYS || state == State::NO_BARS ? Strings().Get(BY_HAND::StateWord(state)) : "";
   }
   Part part = Part::COLOURS;
   if (m_what == What::FILM)

@@ -15,6 +15,8 @@ extern "C"
 #include "dvbridge_shape.h"
 }
 
+#include "windowing/ScreenShape.h"
+
 #include <algorithm>
 #include <array>
 #include <charconv>
@@ -448,6 +450,7 @@ enum class State
   STAYS, //!< native Dolby Vision stays where it is; the menus and the subtitles go into the shape of the screen
   LEARNING, //!< the black of the film is not known yet
   TRUE_BLACK, //!< ... and it is a true one
+  NO_BARS, //!< where the film is in its picture is not known yet: native Dolby Vision stays where it is until it is
 };
 
 //! The names that the page and kodi.log use
@@ -455,7 +458,7 @@ inline const char* StateId(State state)
 {
   static constexpr const char* ids[] = {"centre", "applied", "novideo", "tv", "prime", "asitis", "inhdr",
                                         "notmeasured", "metadata", "bad", "loading", "gpu", "slow",
-                                        "stays", "learning", "trueblack"};
+                                        "stays", "learning", "trueblack", "nobars"};
   return ids[static_cast<int>(state)];
 }
 
@@ -470,7 +473,7 @@ inline const char* PartId(Part part)
 inline int StateWord(State state)
 {
   static constexpr int words[] = {66820, 66821, 66830, 66822, 66823, 66824, 66730, 66825, 66826, 66827, 66828, 66829, 66849,
-                                  66863, 66866, 66867};
+                                  66863, 66866, 66867, 66865};
   return words[static_cast<int>(state)];
 }
 
@@ -511,6 +514,7 @@ struct Facts
   bool hdr10 = false; //!< an HDR10 picture: its light is that of its static metadata, or is measured
   bool measured = false; //!< ... its scenes are measured
   bool native = false; //!< native Dolby Vision, whose picture goes out as it is
+  SCREEN_SHAPE::NativeFit fit = SCREEN_SHAPE::NativeFit::NONE; //!< ... and where its film is in the shape of the screen
   FilmBlack black = FilmBlack::NOT_MEASURED;
 };
 
@@ -521,7 +525,14 @@ inline State StateOf(Part part, const Facts& facts)
     return State::CENTRE;
   // (where the picture goes, whoever makes its light)
   if (part == Part::SCREEN)
-    return facts.way == Way::NONE ? State::NO_VIDEO : facts.native ? State::STAYS : State::APPLIED;
+  {
+    using SCREEN_SHAPE::NativeFit;
+    if (facts.way == Way::NONE)
+      return State::NO_VIDEO;
+    if (!facts.native || facts.fit == NativeFit::THERE || facts.fit == NativeFit::MOVED || facts.fit == NativeFit::LARGER)
+      return State::APPLIED;
+    return facts.fit == NativeFit::UNKNOWN ? State::NO_BARS : State::STAYS;
+  }
   switch (facts.way)
   {
     case Way::NONE:

@@ -354,17 +354,6 @@ void CBaseRenderer::CalculateFrameAspectRatio(unsigned int desired_width, unsign
 
 void CBaseRenderer::ManageRenderArea()
 {
-  // Hades (3.0): in the shape of the user's screen (windowing/ScreenShape.h), which the view window has in it, but for a
-  // picture that goes out as it is
-  const CGraphicContext& gfx = CServiceBroker::GetWinSystem()->GetGfxContext();
-  const bool shape = gfx.GetScreenShape().Any() && gfx.IsFullScreenVideo() && !gfx.IsCalibrating();
-  m_shaped = shape && !LeavesPictureAsItIs();
-  const CRect newRect = shape && !m_shaped ? gfx.GetWholeViewWindow() : gfx.GetViewWindow();
-  if (newRect.Width() != m_viewRect.Width() || newRect.Height() != m_viewRect.Height())
-    CLog::Log(LOGDEBUG, "CBaseRenderer::ManageRenderArea: viewRect {:.0f}x{:.0f} -> {:.0f}x{:.0f}",
-              m_viewRect.Width(), m_viewRect.Height(), newRect.Width(), newRect.Height());
-  m_viewRect = newRect;
-
   m_movedInDepth = false; // (Hades)
   m_sourceRect.x1 = 0.0f;
   m_sourceRect.y1 = 0.0f;
@@ -416,6 +405,27 @@ void CBaseRenderer::ManageRenderArea()
   }
 
   const float inputFrameRatio = GetAspectRatio() * CDisplaySettings::GetInstance().GetPixelRatio();
+  // Hades (3.0): in the shape of the user's screen (windowing/ScreenShape.h), which the view window has in it, but for a
+  // picture that goes out as it is and does not go in with nothing of it lost
+  const CGraphicContext& gfx = CServiceBroker::GetWinSystem()->GetGfxContext();
+  const bool shape = gfx.GetScreenShape().Any() && gfx.IsFullScreenVideo() && !gfx.IsCalibrating();
+  const bool asItIs = LeavesPictureAsItIs();
+  if (!shape || !asItIs || stereo_mode != 0)
+    m_nativeFit = KODI::WINDOWING::SCREEN_SHAPE::NativeFit::NONE;
+  m_shaped = shape && (!asItIs || (stereo_mode == 0 && IntoShape(inputFrameRatio)));
+  const CRect newRect = shape && !m_shaped ? gfx.GetWholeViewWindow() : gfx.GetViewWindow();
+  if (newRect.Width() != m_viewRect.Width() || newRect.Height() != m_viewRect.Height())
+    CLog::Log(LOGDEBUG, "CBaseRenderer::ManageRenderArea: viewRect {:.0f}x{:.0f} -> {:.0f}x{:.0f}",
+              m_viewRect.Width(), m_viewRect.Height(), newRect.Width(), newRect.Height());
+  m_viewRect = newRect;
+  if (m_nativeFit == KODI::WINDOWING::SCREEN_SHAPE::NativeFit::MOVED)
+  {
+    m_activeAreaOn = false;
+    m_destRect = m_nativeDest;
+    CutTo(m_viewRect);
+    ReorderDrawPoints();
+    return;
+  }
   // Hades: the zoom to the active area of a Dolby Vision video, where it is asked and drawn
   // (ActiveAreaZoom.h); Kodi's own place otherwise, as before
   if (ZoomToActiveArea(stereo_mode, inputFrameRatio))
@@ -428,6 +438,70 @@ void CBaseRenderer::ManageRenderArea()
                        CDisplaySettings::GetInstance().GetVerticalShift());
   // Hades: the depth of the whole 3D picture (StereoPictureDepth.h)
   MoveInDepth();
+}
+
+ACTIVEAREA::Decision CBaseRenderer::FilmForShape(unsigned int stereoMode, int width, int height) const
+{
+  const auto free = [this](const KODI::SUBTITLES::BARS::CBarsHysteresis& bars)
+  { return m_barsMeasured && bars.Now().height == static_cast<int>(m_sourceHeight) ? bars.Free() : -1; };
+  return ACTIVEAREA::ForShape(stereoMode != 0 ? ACTIVEAREA::Decision{} : m_activeArea, width, height,
+                              free(m_subtitleBarsTop), free(m_subtitleBars));
+}
+
+bool CBaseRenderer::IntoShape(float inputFrameRatio)
+{
+  using ACTIVEAREA::NativeWay;
+  using KODI::WINDOWING::SCREEN_SHAPE::NativeFit;
+  const CGraphicContext& gfx = CServiceBroker::GetWinSystem()->GetGfxContext();
+  const CDisplaySettings& display = CDisplaySettings::GetInstance();
+  const NativeFit before = m_nativeFit;
+  const CRect was = m_nativeDest;
+  const CRect view = gfx.GetViewWindow(), frame = gfx.GetWholeViewWindow();
+  const bool own = m_videoSettings.m_ViewMode == ViewModeNormal && display.GetZoomAmount() == 1.0f &&
+                   display.GetPixelRatio() == 1.0f && display.GetVerticalShift() == 0.0f && !display.IsNonLinearStretched();
+  // the film in its picture, as for every other one; and all of the picture with a view mode of the user's, with a disc
+  // menu over it, and where the file itself says what is shown of it
+  CRect film = m_sourceRect;
+  bool known = m_renderOrientation == 0 && view.Width() > 0.0f && view.Height() > 0.0f;
+  if (known && own && !m_activeAreaMenu && !m_cropShown.Any())
+  {
+    const ACTIVEAREA::Decision found =
+        FilmForShape(0, static_cast<int>(m_sourceWidth), static_cast<int>(m_sourceHeight));
+    if (found.Zoom())
+      film = CRect(static_cast<float>(found.area.x1), static_cast<float>(found.area.y1),
+                   static_cast<float>(found.area.x2), static_cast<float>(found.area.y2));
+    else
+      known = ACTIVEAREA::WhyOf(found.why, nullptr) == ACTIVEAREA::Why::WHOLE;
+  }
+  if (!known)
+    m_nativeFit = NativeFit::UNKNOWN;
+  else
+  {
+    CRect comes, fits;
+    CalcDestRect(frame.x1, frame.y1, frame.Width(), frame.Height(), inputFrameRatio, display.GetZoomAmount(),
+                 display.GetVerticalShift(), comes);
+    CalcDestRect(view.x1, view.y1, view.Width(), view.Height(),
+                 inputFrameRatio * (film.Width() / m_sourceRect.Width()) / (film.Height() / m_sourceRect.Height()),
+                 display.GetZoomAmount(), display.GetVerticalShift(), fits);
+    const ACTIVEAREA::NativePlace place = ACTIVEAREA::ForNative(comes, fits, view, frame, m_sourceRect, film, own);
+    m_nativeDest = place.dest;
+    m_nativeFit = place.way == NativeWay::THERE    ? NativeFit::THERE
+                  : place.way == NativeWay::MOVED  ? NativeFit::MOVED
+                  : place.way == NativeWay::LARGER ? NativeFit::LARGER
+                                                   : NativeFit::STAYS;
+  }
+  if (m_nativeFit != before || (m_nativeFit == NativeFit::MOVED && m_nativeDest != was))
+  {
+    if (m_nativeFit == NativeFit::MOVED)
+      CLog::Log(LOGINFO,
+                "Screen shape: the film of native Dolby Vision goes in at the size at which it comes: its picture is drawn "
+                "{}x{} at {},{}",
+                m_nativeDest.Width(), m_nativeDest.Height(), m_nativeDest.x1, m_nativeDest.y1);
+    else
+      CLog::Log(LOGINFO, "Screen shape: the film of native Dolby Vision {}",
+                KODI::WINDOWING::SCREEN_SHAPE::NativeWords(m_nativeFit));
+  }
+  return m_nativeFit == NativeFit::LARGER;
 }
 
 bool CBaseRenderer::ZoomToActiveArea(unsigned int stereoMode, float inputFrameRatio)
@@ -446,10 +520,7 @@ bool CBaseRenderer::ZoomToActiveArea(unsigned int stereoMode, float inputFrameRa
       width = static_cast<int>(m_sourceRect.Width());
       height = static_cast<int>(m_sourceRect.Height());
     }
-    const auto free = [this](const KODI::SUBTITLES::BARS::CBarsHysteresis& bars)
-    { return m_barsMeasured && bars.Now().height == static_cast<int>(m_sourceHeight) ? bars.Free() : -1; };
-    zoom = ACTIVEAREA::ForShape(stereoMode != 0 ? ACTIVEAREA::Decision{} : m_activeArea, width, height,
-                                free(m_subtitleBarsTop), free(m_subtitleBars));
+    zoom = FilmForShape(stereoMode, width, height);
   }
   else if (zoom.byShape && !LeavesPictureAsItIs())
     // (a video beside the menus, which are in the shape themselves)
