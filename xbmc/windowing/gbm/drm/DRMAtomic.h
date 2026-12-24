@@ -190,19 +190,25 @@ private:
     bool changes{false}; //!< whether anything is asked at all
     std::vector<std::string> kept; //!< outputs the user keeps on that stay on
     std::vector<std::string> keptOff; //!< outputs the user keeps on that go off (KeepMode::OFF)
+    //! Hades: the output that Kodi leaves in a move, kept on for its sound, when it goes off all
+    //! the same (KEEP_OUTPUTS::LeftOutputStays()); empty otherwise
+    std::string leftOff;
   };
   using AddFunction = std::function<void(CDRMObject*, const char*, uint64_t)>;
   /*!
    * \brief Hades: gives add what turns off the outputs that Kodi does not use: every CRTC that is
    *        on but except, with its planes and the outputs on it but exceptConnector. A CRTC that
    *        drives an output that the user keeps on (hades-keep-outputs) is left as mode says.
-   * \param leaving the output that Kodi leaves in a move, which is never one kept on (nullptr)
+   * \param leaving the output that Kodi leaves in a move (nullptr)
+   * \param leavingKept (Hades) that output is kept on for its sound and keeps its own CRTC: it
+   *        stays on as KEEP_OUTPUTS::LeftOutputStays() says, and goes off otherwise
    */
   OtherOutputsOff AddOtherOutputsOff(const AddFunction& add,
                                      const CDRMCrtc* except,
                                      const CDRMConnector* exceptConnector,
                                      const CDRMConnector* leaving,
-                                     KEEP_OUTPUTS::KeepMode mode) const;
+                                     KEEP_OUTPUTS::KeepMode mode,
+                                     bool leavingKept = false) const;
   //! Hades: the commit that carried the turning off of those outputs was refused: it is asked for
   //! again a while later, three times at most for a mode
   void OtherOutputsOffRefused(int error);
@@ -253,6 +259,9 @@ private:
   //! the driver takes it
   std::optional<KEEP_OUTPUTS::KeepMode> m_moveKeepMode;
   int m_moveKeepError{0}; //!< Hades: what the driver said of the last way it did not take there
+  //! Hades: the output that the next move leaves is kept on for its sound and keeps its own CRTC
+  //! (TestOutputMove(); it stays on as KEEP_OUTPUTS::LeftOutputStays() says)
+  bool m_moveLeftKept{false};
   //! Hades: what LogKeptOutputs() said last
   std::string m_keptLogged;
 
