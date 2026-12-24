@@ -25344,43 +25344,47 @@ msgctxt "#39231"
 msgid "For experts. Where a picture is mapped to the display or to SDR (Dolby Vision or HDR10 on an SDR output, Dolby Vision as HDR10 mapped to the display, Low-Latency), the colours that the display cannot show are mapped through a table. On: a table about three times as fine in brightness and in saturation, closer to the mapping computed exactly (in test pictures the errors of 99.9 % of the pixels are about a third as large, the largest about half), which takes about 201 MB of the graphics card's memory instead of 25 MB and longer to make when a video starts (a third of a second on a fast processor, a few seconds on a slow one). Where it cannot be made, the standard one is used; the log says which one is in use. Applies from the next video."
 msgstr ""
 
-#empty strings from id 39232 to 39819
+#empty strings from id 39232 to 39804
 
-#. Hades: label of the setting that asks which edition of a Matroska file to play
+#. Hades: label of the setting that asks which edition of a Matroska file to play; translated in Estuary (#32286)
 #: system/settings/settings.xml
 msgctxt "#39805"
 msgid "Ask which edition when a file has several"
 msgstr ""
 
-#. Hades: help of the setting #39805
+#. Hades: help of the setting #39805; translated in Estuary (#32287)
 #: system/settings/settings.xml
 msgctxt "#39806"
 msgid "Some Matroska files hold several editions of the film, such as the theatrical cut and the extended cut. When a file has two or more that can be played, ask which one when it starts. An edition that leaves parts of the file out skips them with a jump, as an edit list does. Off, or if the question is closed without a choice, the file plays from start to end, as it is stored."
 msgstr ""
 
-#. Hades: heading of the question which edition of a Matroska file to play
+#. Hades: heading of the question which edition of a Matroska file to play; translated in Estuary (#32288)
 #: xbmc/cores/VideoPlayer/MatroskaEditionChoice.cpp
 msgctxt "#39807"
 msgid "Choose the edition"
 msgstr ""
 
-#. Hades: name of an edition of a Matroska file that has none; {0:d} is its number in the file
+#. Hades: name of an edition of a Matroska file that has none; {0:d} is its number in the file; translated in Estuary (#32289)
 #: xbmc/cores/VideoPlayer/MatroskaEditionChoice.cpp
 msgctxt "#39808"
 msgid "Edition {0:d}"
 msgstr ""
 
-#. Hades: setting label: a refresh rate that is a whole-number multiple of the frame rate of a video keeps the mode the display is in (System > Display, the whitelist); translated in Estuary (#32265)
+#empty strings from id 39809 to 39814
+
+#. Hades: setting label: a refresh rate that is a whole-number multiple of the frame rate of a video keeps the mode the display is in (System > Display, the whitelist); translated in Estuary (#32245)
 #: system/settings/settings.xml
 msgctxt "#39815"
 msgid "Allow whole-number multiples of the frame rate (e.g. 24 fps at 120 Hz)"
 msgstr ""
 
-#. Hades: setting help of #39815; translated in Estuary (#32266)
+#. Hades: setting help of #39815; translated in Estuary (#32246)
 #: system/settings/settings.xml
 msgctxt "#39816"
 msgid "When the whitelist has no mode at the exact frame rate of a video, the display stays in the mode it is in if that mode is in the whitelist and its refresh rate is a whole-number multiple of the frame rate (23.976 fps at 119.88 Hz, 24 fps at 120 Hz, 25 fps at 100 Hz): each picture is shown the same number of times, without judder and without a change of mode. A whitelisted mode at the exact frame rate is still taken where there is one. Only for SDR and HDR10 video known to be progressive: never for Dolby Vision, HDR10+, HLG or interlaced video. HDR10 stays only where the graphics driver has said that the link carries 10 bits in that mode (most Intel and AMD graphics answer before the video; NVIDIA once HDR10 has gone out in that mode): otherwise the mode changes as without this setting."
 msgstr ""
+
+#empty strings from id 39817 to 39819
 
 #. Hades: label and heading of the choice of the output of the Dolby Vision video that plays, for that video only; translated in Estuary (#31762)
 #: xbmc/video/dialogs/GUIDialogVideoSettings.cpp
@@ -26999,6 +27003,8 @@ msgstr ""
 #: system/settings/settings.xml
 msgctxt "#40981"
 msgid "The black that the display really has, in cd/m², measured on it: Dolby Vision Low-Latency then takes the black of the film to it, with the black level lift of ITU-R BT.2390, so that what is just above black does not sink into the black of the display. The darkest parts rise the most, the brighter ones less, and the peak not at all. Measured on a test film with 0.05 cd/m²: its darkest parts come out at 0.06 cd/m², a shadow of 0.27 cd/m² at 0.54, one of 2 cd/m² at 2.5, mid tones of 22 cd/m² at 23, and the highlights do not change; with 0.0005 cd/m² (an OLED) the darkest parts come out at 0.0017 cd/m² and the rest nearly as before. Too high a value greys the blacks. 0 keeps the black of the film, as before. Applies from the next video."
+msgstr ""
+
 #. Hades: label of setting "videoscreen.hadeshdr10adapt"; translated in Estuary (#32280)
 #: system/settings/settings.xml
 msgctxt "#40984"
