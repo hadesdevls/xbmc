@@ -48,6 +48,7 @@ public:
     double landedMs = NAN; //!< where the stream got to (NAN: the stream could not seek there)
     bool relative = false; //!< asked for as a step from the time of the playback
     bool paused = false; //!< the playback was paused
+    bool audioResync = false; //!< the player requested a resync at a reported audio level of 0%
   };
 
   //! The player handled a seek; the frames added after number `added` are after it. Returns the
@@ -97,12 +98,20 @@ public:
     return text;
   }
 
+  static std::string Request(const Seek& seek)
+  {
+    std::string line = "Seek: from " + Time(seek.fromMs) + " to " + Time(seek.toMs);
+    if (seek.audioResync)
+      line += " (audio resync at 0% queue level)";
+    return line;
+  }
+
   static std::string Line(const Seek& seek, int64_t shownNs, const char* noFrame)
   {
     const auto ms = [](int64_t from, int64_t to)
     { return static_cast<double>(to - from) / 1e6; };
     char text[160];
-    std::string line = "Seek: from " + Time(seek.fromMs) + " to " + Time(seek.toMs);
+    std::string line = Request(seek);
     if (seek.relative)
     {
       std::snprintf(text, sizeof(text), " (a step of %+.1f s)", (seek.toMs - seek.fromMs) / 1000.0);

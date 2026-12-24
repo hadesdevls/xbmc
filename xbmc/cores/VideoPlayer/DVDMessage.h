@@ -223,6 +223,7 @@ public:
     bool sync = true;
     bool restore = true;
     bool trickplay = false;
+    bool audioResync = false; //!< Log the reason only if this request is handled.
   };
 
   explicit CDVDMsgPlayerSeek(CDVDMsgPlayerSeek::CMode mode) : CDVDMsg(PLAYER_SEEK),
@@ -249,6 +250,7 @@ public:
   bool GetRestore() { return m_mode.restore; }
   bool GetTrickPlay() { return m_mode.trickplay; }
   bool GetSync() { return m_mode.sync; }
+  bool IsAudioResync() const { return m_mode.audioResync; }
 
 private:
   CMode m_mode;

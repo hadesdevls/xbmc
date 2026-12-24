@@ -3635,6 +3635,7 @@ void CVideoPlayer::HandlePlaySpeed()
             mode.backward = false;
             mode.accurate = true;
             mode.sync = true;
+            mode.audioResync = true;
             m_messenger.Put(std::make_shared<CDVDMsgPlayerSeek>(mode));
           }
         }
@@ -4908,13 +4909,13 @@ void CVideoPlayer::HandleMessages()
       trace.handledNs = SeekTraceNowNs();
       trace.fromMs = m_State.time;
       trace.relative = msg.GetRelative();
+      trace.audioResync = msg.IsAudioResync();
       trace.paused = m_playSpeed == DVD_PLAYSPEED_PAUSE;
       trace.toMs = msg.GetRelative() ? m_State.time + msg.GetTime() : msg.GetTime();
       const auto leftOut = [&](const char* why)
       {
         if (!msg.GetTrickPlay())
-          CLog::Log(LOGINFO, "Seek: from {} to {}: left out, {}", CSeekTrace::Time(trace.fromMs),
-                    CSeekTrace::Time(trace.toMs), why);
+          CLog::Log(LOGINFO, "{}: left out, {}", CSeekTrace::Request(trace), why);
       };
 
       if (!m_State.canseek)
