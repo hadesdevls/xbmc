@@ -1396,6 +1396,26 @@ void CWinSystemGbm::RefuseStereoOutput(std::atomic<bool>& refused,
       TMSG_SETVIDEORESOLUTION, static_cast<int>(GetGfxContext().GetVideoResolution()), 1);
 }
 
+bool CWinSystemGbm::RetryRefusedStereoOutput()
+{
+  std::string what;
+  const auto again = [&what](std::atomic<bool>& refused, const char* name)
+  {
+    if (refused.exchange(false))
+      what += (what.empty() ? "" : ", ") + std::string(name);
+  };
+  again(m_stereoRefusedFramePacking, "frame packing");
+  again(m_stereoRefusedHalfModes, "the modes of a half layout");
+  again(m_stereoRefusedInfoFrame, "the HDMI vendor InfoFrame of a half layout");
+  if (what.empty())
+    return false;
+  CLog::Log(LOGINFO,
+            "3D output: a 3D mode was chosen by the user: what the driver refused before for this "
+            "video ({}) is tried again",
+            what);
+  return true;
+}
+
 bool CWinSystemGbm::StereoWindowFailed(const RESOLUTION_INFO& res,
                                        const char* why,
                                        RESOLUTION_INFO& plain)

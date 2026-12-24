@@ -68,14 +68,39 @@ constexpr bool KeptForFramePacking(bool drawnForFramePacking, bool fromSetStereo
  * output): the video is side by side. "Over / Under" preselected made a side-by-side video look
  * detected as over/under (issue #33), and picked, or kept by closing the list, it turned the
  * automatic mode into a choice of over/under by the user. Every other mode is its own entry.
+ * (Hades, 1.3.1) So is every mode that the automatic mode set: where the driver refused frame
+ * packing, the automatic mode draws a side-by-side video side by side, and the list preselected
+ * "Left/Right" (issue #33, Khazar321): the automatic mode looked replaced by a choice, and "Same as
+ * movie" picked there changed nothing. It is the entry preselected now, named with the output and
+ * with the refusal (CStereoscopicsManager::GetStereoModeByUserChoice()), and picking it tries
+ * frame packing again (CWinSystem::RetryRefusedStereoOutput()).
  * \param inUse the mode in use (the setting of the mode)
  * \param drawnForFramePacking it is over/under drawn for frame packing
+ * \param automatic it is the mode that the automatic mode set (SetStereoMode() with AUTO), and
+ *        nothing set the setting since
  */
-constexpr RenderStereoMode EntryOfModeInUse(RenderStereoMode inUse, bool drawnForFramePacking)
+constexpr RenderStereoMode EntryOfModeInUse(RenderStereoMode inUse,
+                                            bool drawnForFramePacking,
+                                            bool automatic = false)
 {
-  return inUse == RenderStereoMode::SPLIT_HORIZONTAL && drawnForFramePacking
+  return automatic || (inUse == RenderStereoMode::SPLIT_HORIZONTAL && drawnForFramePacking)
              ? RenderStereoMode::AUTO
              : inUse;
+}
+
+/*!
+ * \brief (Hades) Whether a choice of a 3D mode by the user tries again what the driver refused for
+ *        the 3D output (frame packing, a half layout's mode or InfoFrame): every choice of a 3D
+ *        mode, the automatic one too; not 2D, nor off
+ *
+ * A refusal lasts until the eyes are next drawn other than split (CWinSystemGbm::CheckStereoOutput()),
+ * so that a video does not try again what was refused every time its resolution is set; a choice of
+ * the user is a reason to try again (issue #33).
+ */
+constexpr bool ChoiceRetriesRefused(RenderStereoMode chosen)
+{
+  return chosen != RenderStereoMode::OFF && chosen != RenderStereoMode::MONO &&
+         chosen != RenderStereoMode::UNDEFINED;
 }
 
 /*!

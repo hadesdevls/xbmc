@@ -403,6 +403,19 @@ public:
   }
 
   /*!
+   * \brief Hades: the driver refused frame packing for the 3D output of this video
+   *        (CStereoscopicsManager: said next to the automatic mode in the list of 3D modes)
+   */
+  virtual bool StereoFramePackingRefused() const { return false; }
+
+  /*!
+   * \brief Hades: what the driver refused for the 3D output of this video is tried again
+   *        (STEREO_OUTPUT::ChoiceRetriesRefused(): a 3D mode chosen by the user)
+   * \return something had been refused, and is tried again when the resolution is set next
+   */
+  virtual bool RetryRefusedStereoOutput() { return false; }
+
+  /*!
    * \brief Hades: side by side with each eye whole (RenderStereoMode::SPLIT_VERTICAL_FULL) is offered:
    *        the window system can set a mode twice as wide as a picture for it (GetStereoOutputMode())
    */
