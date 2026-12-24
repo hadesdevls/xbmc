@@ -152,6 +152,20 @@ void CUDevProvider::GetDisks(std::vector<CMediaSource>& disks, bool removable)
       continue;
     }
 
+    // LE: filter out Libreelec specific mounts
+    if (strstr(mountpoint, "/flash"))
+    {
+      udev_device_unref(device);
+      continue;
+    }
+
+    if (strstr(mountpoint, "/storage"))
+    {
+      udev_device_unref(device);
+      continue;
+    }
+    // OE
+
     // look for devices on the usb bus, or mounted on */media/ (sdcards), or optical devices
     const char *bus = udev_device_get_property_value(device, "ID_BUS");
     const char *optical = udev_device_get_property_value(device, "ID_CDROM"); // matches also DVD, Blu-ray
@@ -211,7 +225,7 @@ bool CUDevProvider::Eject(const std::string& mountpath)
   // Single quoted, as the mount point can be named after a volume label the shell must not expand
   std::string quotedPath{mountpath};
   StringUtils::Replace(quotedPath, "'", "'\\''");
-  std::string cmd = "umount '" + quotedPath + "'";
+  std::string cmd = "udevil umount '" + quotedPath + "'";
   int status = system(cmd.c_str());
 
   if (status == 0)
