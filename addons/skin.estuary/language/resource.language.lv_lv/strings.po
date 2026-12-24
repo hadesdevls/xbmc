@@ -466,7 +466,7 @@ msgstr "Atvērt pielikumu pārlūku"
 
 msgctxt "#31119"
 msgid "You do not have any add-ons installed yet. Visit our add-on browser to browse through our collection and improve your experience."
-msgstr ""
+msgstr "Jums vēl nav instalēts neviens papildinājums. Apmeklējiet mūsu papildinājumu pārlūku, lai aplūkotu mūsu kolekciju un uzlabotu savu pieredzi."
 
 msgctxt "#31120"
 msgid "You did not set up a weather provider yet. In order to view weather information, choose a weather provider and set up your location."

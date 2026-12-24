@@ -382,7 +382,7 @@ msgstr "Kanal seçimləri"
 
 msgctxt "#31098"
 msgid "Select your user profile[CR]to login and continue"
-msgstr ""
+msgstr "Daxil olub davam etmək üçün[CR]istifadəçi profilinizi seçin"
 
 #. viewtype name
 msgctxt "#31099"
@@ -474,7 +474,7 @@ msgstr "Əlavələr brauzerinə daxil ol"
 
 msgctxt "#31119"
 msgid "You do not have any add-ons installed yet. Visit our add-on browser to browse through our collection and improve your experience."
-msgstr ""
+msgstr "Hələ heç bir əlavə quraşdırmamısınız. Kolleksiyamıza göz atmaq və təcrübənizi yaxşılaşdırmaq üçün əlavə bələdçimizə baxın."
 
 msgctxt "#31120"
 msgid "You did not set up a weather provider yet. In order to view weather information, choose a weather provider and set up your location."

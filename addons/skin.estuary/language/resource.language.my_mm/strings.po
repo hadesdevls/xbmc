@@ -382,7 +382,7 @@ msgstr "ချယ်နယ် ရွေးချယ်စရာများ"
 
 msgctxt "#31098"
 msgid "Select your user profile[CR]to login and continue"
-msgstr ""
+msgstr "ဝင်ရောက်ပြီး ဆက်လုပ်ရန်[CR]သင်၏ အသုံးပြုသူ ပရိုဖိုင်ကို ရွေးပါ"
 
 #. viewtype name
 msgctxt "#31099"
@@ -474,7 +474,7 @@ msgstr "Add-on browser သို့ ဝင်မည်"
 
 msgctxt "#31119"
 msgid "You do not have any add-ons installed yet. Visit our add-on browser to browse through our collection and improve your experience."
-msgstr ""
+msgstr "သင် အက်ဒ်အွန် တစ်ခုမျှ မထည့်သွင်းရသေးပါ။ ကျွန်ုပ်တို့၏ စုစည်းမှုကို ကြည့်ရှုပြီး သင်၏ အသုံးပြုမှုအတွေ့အကြုံ ပိုကောင်းစေရန် အက်ဒ်အွန် ဘရောက်ဇာသို့ သွားပါ။"
 
 msgctxt "#31120"
 msgid "You did not set up a weather provider yet. In order to view weather information, choose a weather provider and set up your location."

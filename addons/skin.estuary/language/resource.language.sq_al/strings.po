@@ -382,7 +382,7 @@ msgstr "Opsionet e kanalit"
 
 msgctxt "#31098"
 msgid "Select your user profile[CR]to login and continue"
-msgstr ""
+msgstr "Zgjidhni profilin tuaj të përdoruesit[CR]për të hyrë dhe vazhduar"
 
 #. viewtype name
 msgctxt "#31099"
@@ -474,7 +474,7 @@ msgstr "Hyni te shfletuesi i shtesave"
 
 msgctxt "#31119"
 msgid "You do not have any add-ons installed yet. Visit our add-on browser to browse through our collection and improve your experience."
-msgstr ""
+msgstr "Nuk keni ende asnjë shtesë të instaluar. Vizitoni shfletuesin tonë të shtesave për të parë koleksionin tonë dhe për të përmirësuar përvojën tuaj."
 
 msgctxt "#31120"
 msgid "You did not set up a weather provider yet. In order to view weather information, choose a weather provider and set up your location."

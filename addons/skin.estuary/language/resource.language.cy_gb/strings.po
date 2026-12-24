@@ -382,7 +382,7 @@ msgstr "Dewisiadau sianel"
 
 msgctxt "#31098"
 msgid "Select your user profile[CR]to login and continue"
-msgstr ""
+msgstr "Dewiswch eich proffil defnyddiwr[CR]i fewngofnodi a pharhau"
 
 #. viewtype name
 msgctxt "#31099"
@@ -474,7 +474,7 @@ msgstr "Mynd i borwr yr ychwanegion"
 
 msgctxt "#31119"
 msgid "You do not have any add-ons installed yet. Visit our add-on browser to browse through our collection and improve your experience."
-msgstr ""
+msgstr "Nid oes gennych unrhyw ychwanegion wedi'u gosod eto. Ewch i'n porwr ychwanegion i bori drwy ein casgliad a gwella'ch profiad."
 
 msgctxt "#31120"
 msgid "You did not set up a weather provider yet. In order to view weather information, choose a weather provider and set up your location."

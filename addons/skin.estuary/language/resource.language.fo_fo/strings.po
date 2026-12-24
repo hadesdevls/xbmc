@@ -382,7 +382,7 @@ msgstr "Møguleikar fyri rás"
 
 msgctxt "#31098"
 msgid "Select your user profile[CR]to login and continue"
-msgstr ""
+msgstr "Vel tín brúkaravanga[CR]fyri at rita inn og halda fram"
 
 #. viewtype name
 msgctxt "#31099"
@@ -474,7 +474,7 @@ msgstr "Far inn í víðkanarbrúsaran"
 
 msgctxt "#31119"
 msgid "You do not have any add-ons installed yet. Visit our add-on browser to browse through our collection and improve your experience."
-msgstr ""
+msgstr "Tú hevur ikki lagt nøkur ískoytisforrit inn enn. Vitja ískoytiskagaran hjá okkum fyri at kaga í okkara savni og betra um tína uppliving."
 
 msgctxt "#31120"
 msgid "You did not set up a weather provider yet. In order to view weather information, choose a weather provider and set up your location."

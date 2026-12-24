@@ -382,7 +382,7 @@ msgstr "Ngā kōwhiringa hongere"
 
 msgctxt "#31098"
 msgid "Select your user profile[CR]to login and continue"
-msgstr ""
+msgstr "Kōwhiria tō kōtaha kaiwhakamahi[CR]ki te takiuru, ki te haere tonu"
 
 #. viewtype name
 msgctxt "#31099"
@@ -474,7 +474,7 @@ msgstr "Tomo ki te pūtirotiro tāpiri-ake"
 
 msgctxt "#31119"
 msgid "You do not have any add-ons installed yet. Visit our add-on browser to browse through our collection and improve your experience."
-msgstr ""
+msgstr "Kāore anō kia tāutahia tētahi tāpiri. Toroa tā mātou pūtirotiro tāpiri ki te tirotiro i tā mātou kohinga me te whakapai ake i tō wheako."
 
 msgctxt "#31120"
 msgid "You did not set up a weather provider yet. In order to view weather information, choose a weather provider and set up your location."

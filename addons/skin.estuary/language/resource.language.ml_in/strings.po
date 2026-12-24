@@ -382,7 +382,7 @@ msgstr "ചാനൽ ഓപ്ഷനുകൾ"
 
 msgctxt "#31098"
 msgid "Select your user profile[CR]to login and continue"
-msgstr ""
+msgstr "ലോഗിൻ ചെയ്ത് തുടരാൻ[CR]നിങ്ങളുടെ ഉപയോക്തൃ പ്രൊഫൈൽ തിരഞ്ഞെടുക്കുക"
 
 #. viewtype name
 msgctxt "#31099"
@@ -474,7 +474,7 @@ msgstr "ആഡ്-ഓൺ ബ്രൗസറിലേക്ക് പോകുക
 
 msgctxt "#31119"
 msgid "You do not have any add-ons installed yet. Visit our add-on browser to browse through our collection and improve your experience."
-msgstr ""
+msgstr "നിങ്ങൾ ഇതുവരെ ആഡ്-ഓണുകളൊന്നും ഇൻസ്റ്റാൾ ചെയ്തിട്ടില്ല. ഞങ്ങളുടെ ശേഖരം പരിശോധിക്കാനും നിങ്ങളുടെ അനുഭവം മെച്ചപ്പെടുത്താനും ഞങ്ങളുടെ ആഡ്-ഓൺ ബ്രൗസർ സന്ദർശിക്കുക."
 
 msgctxt "#31120"
 msgid "You did not set up a weather provider yet. In order to view weather information, choose a weather provider and set up your location."

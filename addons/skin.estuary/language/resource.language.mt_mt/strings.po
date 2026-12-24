@@ -381,7 +381,7 @@ msgstr "Għażliet tal-istazzjon"
 
 msgctxt "#31098"
 msgid "Select your user profile[CR]to login and continue"
-msgstr ""
+msgstr "Agħżel il-profil tal-utent tiegħek[CR]biex tidħol u tkompli"
 
 #. viewtype name
 msgctxt "#31099"
@@ -473,7 +473,7 @@ msgstr "Idħol fil-browser tal-add-ons"
 
 msgctxt "#31119"
 msgid "You do not have any add-ons installed yet. Visit our add-on browser to browse through our collection and improve your experience."
-msgstr ""
+msgstr "Għad m'għandek l-ebda add-on installat. Żur il-brawżer tal-add-ons tagħna biex tfittex fil-kollezzjoni tagħna u ttejjeb l-esperjenza tiegħek."
 
 msgctxt "#31120"
 msgid "You did not set up a weather provider yet. In order to view weather information, choose a weather provider and set up your location."

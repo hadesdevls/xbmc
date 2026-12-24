@@ -374,7 +374,7 @@ msgstr "Опции за каналот"
 
 msgctxt "#31098"
 msgid "Select your user profile[CR]to login and continue"
-msgstr ""
+msgstr "Изберете го вашиот кориснички профил[CR]за да се најавите и да продолжите"
 
 #. viewtype name
 msgctxt "#31099"
@@ -466,7 +466,7 @@ msgstr "Влези во прегледувачот на addon-и"
 
 msgctxt "#31119"
 msgid "You do not have any add-ons installed yet. Visit our add-on browser to browse through our collection and improve your experience."
-msgstr ""
+msgstr "Сè уште немате инсталирано додатоци. Посетете го нашиот прелистувач на додатоци за да ја разгледате нашата колекција и да го подобрите вашето искуство."
 
 msgctxt "#31120"
 msgid "You did not set up a weather provider yet. In order to view weather information, choose a weather provider and set up your location."

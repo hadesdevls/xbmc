@@ -382,7 +382,7 @@ msgstr "Имконоти шабака"
 
 msgctxt "#31098"
 msgid "Select your user profile[CR]to login and continue"
-msgstr ""
+msgstr "Барои ворид шудан ва идома додан[CR]профили корбарии худро интихоб кунед"
 
 #. viewtype name
 msgctxt "#31099"
@@ -474,7 +474,7 @@ msgstr "Ворид шудан ба браузери барномаҳои ило�
 
 msgctxt "#31119"
 msgid "You do not have any add-ons installed yet. Visit our add-on browser to browse through our collection and improve your experience."
-msgstr ""
+msgstr "Шумо ҳоло ягон илова насб накардаед. Барои дидани маҷмӯаи мо ва беҳтар кардани таҷрибаи худ ба браузери иловаҳои мо ташриф оред."
 
 msgctxt "#31120"
 msgid "You did not set up a weather provider yet. In order to view weather information, choose a weather provider and set up your location."

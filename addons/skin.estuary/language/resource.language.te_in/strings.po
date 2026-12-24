@@ -382,7 +382,7 @@ msgstr "ఛానెల్ ఎంపికలు"
 
 msgctxt "#31098"
 msgid "Select your user profile[CR]to login and continue"
-msgstr ""
+msgstr "లాగిన్ అయి కొనసాగడానికి[CR]మీ వినియోగదారు ప్రొఫైల్‌ను ఎంచుకోండి"
 
 #. viewtype name
 msgctxt "#31099"
@@ -474,7 +474,7 @@ msgstr "యాడ్-ఆన్ బ్రౌజర్‌లోకి వెళ్
 
 msgctxt "#31119"
 msgid "You do not have any add-ons installed yet. Visit our add-on browser to browse through our collection and improve your experience."
-msgstr ""
+msgstr "మీరు ఇంకా ఏ యాడ్-ఆన్‌లనూ ఇన్‌స్టాల్ చేయలేదు. మా సేకరణను చూసి మీ అనుభవాన్ని మెరుగుపరచుకోవడానికి మా యాడ్-ఆన్ బ్రౌజర్‌ను సందర్శించండి."
 
 msgctxt "#31120"
 msgid "You did not set up a weather provider yet. In order to view weather information, choose a weather provider and set up your location."

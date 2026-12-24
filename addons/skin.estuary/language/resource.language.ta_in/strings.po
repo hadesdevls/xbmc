@@ -382,7 +382,7 @@ msgstr "சேனல் விருப்பங்கள்"
 
 msgctxt "#31098"
 msgid "Select your user profile[CR]to login and continue"
-msgstr ""
+msgstr "உள்நுழைந்து தொடர[CR]உங்கள் பயனர் சுயவிவரத்தைத் தேர்ந்தெடுக்கவும்"
 
 #. viewtype name
 msgctxt "#31099"
@@ -474,7 +474,7 @@ msgstr "இடை செருகி உலாவிக்குச் செல
 
 msgctxt "#31119"
 msgid "You do not have any add-ons installed yet. Visit our add-on browser to browse through our collection and improve your experience."
-msgstr ""
+msgstr "நீங்கள் இன்னும் எந்தத் துணைநிரலையும் நிறுவவில்லை. எங்கள் தொகுப்பைப் பார்வையிட்டு உங்கள் அனுபவத்தை மேம்படுத்த, எங்கள் துணைநிரல் உலாவிக்குச் செல்லவும்."
 
 msgctxt "#31120"
 msgid "You did not set up a weather provider yet. In order to view weather information, choose a weather provider and set up your location."

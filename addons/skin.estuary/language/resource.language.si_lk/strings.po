@@ -382,7 +382,7 @@ msgstr "නාලිකා විකල්ප"
 
 msgctxt "#31098"
 msgid "Select your user profile[CR]to login and continue"
-msgstr ""
+msgstr "ඇතුල් වී ඉදිරියට යාමට[CR]ඔබගේ පරිශීලක පැතිකඩ තෝරන්න"
 
 #. viewtype name
 msgctxt "#31099"
@@ -474,7 +474,7 @@ msgstr "විස්තාරණ බ්‍රවුසරයට ඇතුළු 
 
 msgctxt "#31119"
 msgid "You do not have any add-ons installed yet. Visit our add-on browser to browse through our collection and improve your experience."
-msgstr ""
+msgstr "ඔබ තවමත් කිසිදු ඇඩෝනයක් ස්ථාපනය කර නැත. අපගේ එකතුව පිරික්සීමට සහ ඔබේ අත්දැකීම වැඩිදියුණු කිරීමට අපගේ ඇඩෝන බ්‍රවුසරය වෙත පිවිසෙන්න."
 
 msgctxt "#31120"
 msgid "You did not set up a weather provider yet. In order to view weather information, choose a weather provider and set up your location."
