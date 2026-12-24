@@ -2228,3 +2228,21 @@ msgstr ""
 msgctxt "#31983"
 msgid "8-bit RGB"
 msgstr ""
+
+#: addons/skin.estuary/xml/Variables.xml
+#. Depth of HDR output, after "8 bits, RGB": the link to the display carries no more
+msgctxt "#31984"
+msgid "the link carries no more"
+msgstr ""
+
+#: addons/skin.estuary/xml/Variables.xml
+#. Depth of HDR output, after "8 bits, RGB": the user chose 8-bit RGB in the setting above
+msgctxt "#31985"
+msgid "8-bit RGB set in System > Display"
+msgstr ""
+
+#: addons/skin.estuary/xml/Variables.xml
+#. Depth of HDR output, after "10 bits, YCbCr 4:2:0": what the driver said the link carries
+msgctxt "#31986"
+msgid "as the driver says"
+msgstr ""

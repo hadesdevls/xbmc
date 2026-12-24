@@ -817,8 +817,14 @@
 		<value condition="String.IsEqual(Window(Home).Property(hades.dv.reason),software)">$LOCALIZE[31919]</value>
 		<value>$LOCALIZE[31659]</value>
 	</variable>
+	<!-- (Hades: with the format, where the driver said what the link carries: "HDR10, 10 bits,
+	     YCbCr 4:2:0"; and at 8 bits, why: the link, or 8-bit RGB chosen in the settings) -->
 	<variable name="HadesDVDepthVar">
+		<value condition="!String.IsEmpty(Window(Home).Property(hades.dv.depthformat)) + String.IsEqual(Window(Home).Property(hades.dv.depthwhy),setting)">HDR10, $INFO[Window(Home).Property(hades.dv.depth)] bits, $INFO[Window(Home).Property(hades.dv.depthformat)] ($LOCALIZE[31985])</value>
+		<value condition="!String.IsEmpty(Window(Home).Property(hades.dv.depthformat)) + String.IsEqual(Window(Home).Property(hades.dv.depthwhy),link)">HDR10, $INFO[Window(Home).Property(hades.dv.depth)] bits, $INFO[Window(Home).Property(hades.dv.depthformat)] ($LOCALIZE[31984])</value>
+		<value condition="!String.IsEmpty(Window(Home).Property(hades.dv.depthformat))">HDR10, $INFO[Window(Home).Property(hades.dv.depth)] bits, $INFO[Window(Home).Property(hades.dv.depthformat)]</value>
 		<value condition="String.IsEqual(Window(Home).Property(hades.dv.depth),10)">$LOCALIZE[31897]</value>
+		<value condition="String.IsEqual(Window(Home).Property(hades.dv.depth),8) + String.IsEqual(Window(Home).Property(hades.dv.depthwhy),setting)">HDR10, 8 bits ($LOCALIZE[31985])</value>
 		<value condition="String.IsEqual(Window(Home).Property(hades.dv.depth),8)">$LOCALIZE[31898]</value>
 	</variable>
 	<variable name="HadesDVLayersVar">
@@ -875,8 +881,12 @@
 		<value>$LOCALIZE[31853]</value>
 	</variable>
 	<!-- (the bits per colour of the link are reported by no driver: "fixed", exactly that many;
-	     "upto", at most that many, the driver chooses; "driver", the driver chooses) -->
+	     "upto", at most that many, the driver chooses; "driver", the driver chooses. Hades: "link",
+	     exactly that many in that format, as i915 and amdgpu said of HDR output, and at 8 bits why) -->
 	<variable name="HadesOutDepthVar">
+		<value condition="String.IsEqual(Window(Home).Property(hades.out.depthkind),link) + String.IsEqual(Window(Home).Property(hades.out.depthwhy),setting)">$INFO[Window(Home).Property(hades.out.depth)] bits, $INFO[Window(Home).Property(hades.out.linkformat)] ($LOCALIZE[31985])</value>
+		<value condition="String.IsEqual(Window(Home).Property(hades.out.depthkind),link) + String.IsEqual(Window(Home).Property(hades.out.depthwhy),link)">$INFO[Window(Home).Property(hades.out.depth)] bits, $INFO[Window(Home).Property(hades.out.linkformat)] ($LOCALIZE[31984])</value>
+		<value condition="String.IsEqual(Window(Home).Property(hades.out.depthkind),link)">$INFO[Window(Home).Property(hades.out.depth)] bits, $INFO[Window(Home).Property(hades.out.linkformat)] ($LOCALIZE[31986])</value>
 		<value condition="String.IsEqual(Window(Home).Property(hades.out.depthkind),fixed)">$INFO[Window(Home).Property(hades.out.depth)] bits ($LOCALIZE[31867])</value>
 		<value condition="String.IsEqual(Window(Home).Property(hades.out.depthkind),upto)">$LOCALIZE[31868] $INFO[Window(Home).Property(hades.out.depth)] bits; $LOCALIZE[31869]</value>
 		<value condition="String.IsEqual(Window(Home).Property(hades.out.depthkind),driver)">$LOCALIZE[31869]</value>
