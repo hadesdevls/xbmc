@@ -7441,17 +7441,26 @@ void CWinSystemGbmGLESContext::DVGuiLevelReport(const CDVGuiLevel::Step& step,
                                 "of {} refreshes missed",
                                 step.over, step.frames, step.budgetMs, step.lost, step.presented);
   // the targets of the levels are freed when no format needs them
-  const bool freed = step.change == Change::DOWN && step.to == 0 && !m_dvGuiLevel.Above();
+  const bool freed = (step.change == Change::DOWN || step.change == Change::NO_GAIN) &&
+                     step.to == 0 && !m_dvGuiLevel.Above();
   if (freed && m_dvBridge)
     m_dvBridge->ReleaseGui();
-  if (step.change == Change::UP && step.to == 1)
+  if (step.change == Change::NO_GAIN)
+    CLog::Log(LOGINFO,
+              "DVBridge: P5 frames with GUI elements: level {} took {:.1f} ms of {:.1f} ms, not "
+              "less than level {} had taken ({:.1f} ms): it saves nothing, and the conversion under "
+              "the GUI is at level {} again{} ({}; {})",
+              step.from, step.averageMs, step.periodMs, step.to, step.estimateMs, step.to,
+              freed ? ", and the targets of the conversion are freed" : "", which, window);
+  else if (step.change == Change::UP && step.to == 1)
     CLog::Log(LOGINFO,
               "DVBridge: P5 frames with GUI elements: {:.1f} ms of {:.1f} ms, the conversion under "
               "the GUI takes the picture under each pixel from its own pass from now on (the same "
               "bytes, 132.7 MB more) ({}; {})",
               step.averageMs, step.periodMs, which, window);
   else if (step.change == Change::UP)
-    CLog::Log(LOGINFO,
+    // (a warning: from here the bytes under the GUI are not those of the exact conversion)
+    CLog::Log(LOGWARNING,
               "DVBridge: P5 frames with GUI elements: {:.1f} ms of {:.1f} ms, the rounding of the "
               "conversion under the GUI is simplified (at most 1 code in near-ties) from now on; "
               "the frames without GUI elements and the pixels not drawn over are as before ({}; "
