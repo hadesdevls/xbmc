@@ -1150,6 +1150,22 @@ void CWinSystemGbm::PrepareStereoInfoFrame(const RESOLUTION_INFO& res)
   const STEREO::Mode mode = m_DRM->GetSelectedStereoMode();
   const bool plain =
       m_DRM->GetSelectedMode() && STEREO::LayoutOf(mode.flags) == STEREO::Layout::NONE;
+
+  // Hades: nvidia-drm refuses a mode with a 3D layout while the connector holds a vendor InfoFrame
+  // of anyone, which would take the place of the one it tells the display of that layout with
+  // (nv_drm_crtc_atomic_check_frame_packed(), issue #33). Kodi's own 3D one is taken away by the
+  // step below; one that is not Kodi's own (left there by a Dolby Vision output, or by a Kodi
+  // before this one) goes with this commit too.
+  if (!plain && m_DRM->GetSelectedMode())
+  {
+    const uint64_t held = connector->GetPropertyValue("NV_HDMI_VSIF_METADATA").value_or(0);
+    if (STEREO::TakeAwayHeldInfoFrame(true, held,
+                                      m_stereoInfoFrame.IsValid() ? m_stereoInfoFrame.Get() : 0) &&
+        drm->AddProperty(connector, "NV_HDMI_VSIF_METADATA", 0))
+      CLog::Log(LOGINFO, "3D output: the HDMI vendor InfoFrame that the driver holds, which is not "
+                         "Kodi's own 3D one, is taken away with the mode of a 3D layout: the "
+                         "driver tells the display of that layout itself");
+  }
   STEREO::Layout wanted = STEREO::Layout::NONE;
   if (split && plain && !res.strId.empty())
   {
