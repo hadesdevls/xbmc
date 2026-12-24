@@ -8,8 +8,10 @@
 
 #pragma once
 
+#include <algorithm>
 #include <cstdint>
 #include <string>
+#include <string_view>
 #include <utility>
 #include <vector>
 
@@ -50,16 +52,45 @@ public:
     }
     else
       m_changes.push_back(std::move(change));
-    while (m_changes.size() > MOST)
+    Ends(now);
+  }
+
+  //! Several that one finger moves at once, as it does with a colour on a wheel: a step, and the same one as the last
+  //! where they are those of it and follow at once
+  void DidTogether(std::vector<Change> changes, int64_t now)
+  {
+    const auto still = [](const Change& c) { return c.before == c.after; };
+    m_changes.resize(m_at);
+    const size_t n = changes.size(), from = m_at - std::min(n, m_at);
+    const auto last = m_changes.begin() + static_cast<std::ptrdiff_t>(from);
+    if (n && now - m_when < SAME_MS && last != m_changes.end() && last->batch && Steps(from, m_at) == 1 &&
+        (!from || m_changes[from - 1].batch != last->batch) &&
+        std::equal(last, m_changes.end(), changes.begin(), changes.end(),
+                   [](const Change& a, const Change& b) { return a.id == b.id && a.tried == b.tried; }))
     {
-      // (never half of what was changed together)
-      const int batch = m_changes.front().batch;
-      do
-        m_changes.erase(m_changes.begin());
-      while (batch && !m_changes.empty() && m_changes.front().batch == batch);
+      for (size_t i = 0; i < n; ++i)
+        m_changes[from + i].after = std::move(changes[i].after);
+      if (std::all_of(last, m_changes.end(), still))
+        m_changes.erase(last, m_changes.end());
     }
-    m_at = m_changes.size();
-    m_when = now;
+    else if (!std::ranges::all_of(changes, still))
+    {
+      const int batch = Batch();
+      for (Change& change : changes)
+      {
+        change.batch = batch;
+        m_changes.push_back(std::move(change));
+      }
+    }
+    Ends(now);
+  }
+
+  //! What comes next is a change of its own, also where it is of the same and follows at once
+  void Apart() { m_when = NEVER; }
+  //! Whether one can still go back, or again, to that value of it
+  bool Names(std::string_view id, std::string_view value) const
+  {
+    return std::ranges::any_of(m_changes, [&](const Change& c) { return c.id == id && (c.before == value || c.after == value); });
   }
 
   //! For the next of those that are changed together
@@ -105,6 +136,19 @@ public:
   }
 
 private:
+  void Ends(int64_t now)
+  {
+    while (m_changes.size() > MOST)
+    {
+      // (never half of what was changed together)
+      const int batch = m_changes.front().batch;
+      do
+        m_changes.erase(m_changes.begin());
+      while (batch && !m_changes.empty() && m_changes.front().batch == batch);
+    }
+    m_at = m_changes.size();
+    m_when = now;
+  }
   size_t Steps(size_t from, size_t to) const
   {
     size_t steps = 0;

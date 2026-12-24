@@ -183,6 +183,8 @@ enum class Op : uint8_t
   SCREEN_SEEN = 191, //!< whether the picture is seen: 1 yes, 0 no; it answers what the TV asks of that too
   RESTART_KODI = 192, //!< Kodi alone, also when it does not answer
   START_CLEAN = 193, //!< 1 the PC again, with Kodi as it comes and what there is kept aside; 0 back to it
+
+  TRY_MANY = 214, //!< "id=value;id=value...": several values at once, that are undone together
 };
 
 enum class Arg : uint8_t
@@ -349,6 +351,8 @@ inline constexpr std::array RULES{
     Rule{Op::SCREEN_SEEN, Level::PICTURE, Arg::NUMBER, Needs::NOTHING, 0, 1},
     Rule{Op::RESTART_KODI, Level::REMOTE, Arg::NONE, Needs::NOTHING},
     Rule{Op::START_CLEAN, Level::ADMINISTER, Arg::NUMBER, Needs::NOTHING, 0, 1},
+
+    Rule{Op::TRY_MANY, Level::PICTURE, Arg::WORDS, Needs::NOTHING},
 };
 
 // A permission that is left out would be 0, which every phone has: each order says one, and once

@@ -707,6 +707,8 @@ void CHadesWeb::Perform(uint64_t ticket, Level level, const Order& order)
     return PARTS::Projector(order, answer);
   if (in(Op::CALIBRATION, Op::CALIBRATION_OUT) || order.op == Op::CALIBRATION_HALF)
     return PARTS::Calibration(order, answer);
+  if (order.op == Op::TRY_MANY)
+    return PARTS::Picture(order, answer);
   if (in(Op::MOMENTS, Op::MOMENT_OUT))
     return PARTS::Moments(order, answer);
   const char* key = KeyOf(order.op);

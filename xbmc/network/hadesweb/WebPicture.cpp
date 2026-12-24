@@ -194,10 +194,16 @@ Result Try(const std::vector<Set>& values, bool remember)
   if (!TRIAL::Put(values))
     return Result::NOT_THAT;
   ++g_changes;
-  if (remember)
-    for (const auto& [set, was] : before)
-      if (was)
-        History().Did({0, true, set.setting, std::to_string(*was), std::to_string(set.value)}, Clock());
+  if (!remember)
+    return Result::DONE;
+  std::vector<Change> did;
+  for (const auto& [set, was] : before)
+    if (was)
+      did.push_back({0, true, set.setting, std::to_string(*was), std::to_string(set.value)});
+  if (did.size() == 1)
+    History().Did(std::move(did.front()), Clock());
+  else
+    History().DidTogether(std::move(did), Clock());
   return Result::DONE;
 }
 
@@ -215,6 +221,24 @@ std::optional<int> Whole(const std::string& text)
       text == "-")
     return std::nullopt;
   return std::stoi(text);
+}
+
+//! "id=value;id=value...", each of them once
+Result TryMany(const std::string& text)
+{
+  std::vector<Set> values;
+  for (const std::string& one : StringUtils::Split(text, ';'))
+  {
+    const size_t at = one.find('=');
+    const auto value = at == std::string::npos ? std::nullopt : Whole(one.substr(at + 1));
+    Set set;
+    set.setting = one.substr(0, at);
+    if (!value || !IsProfileSetting(set.setting) || std::ranges::find(values, set.setting, &Set::setting) != values.end())
+      return Result::NOT_THAT;
+    set.value = *value;
+    values.push_back(std::move(set));
+  }
+  return Try(values, true);
 }
 
 void EndTrial(const char* why)
@@ -971,6 +995,8 @@ void Picture(const Order& order, const CAnswer& answer)
       const auto value = Whole(order.text);
       return answer(value && IsProfileSetting(order.name) ? TryOne(order.name, *value, true) : Result::NOT_THAT);
     }
+    case Op::TRY_MANY:
+      return answer(TryMany(order.text));
     case Op::TRY_SAVE:
       return Save(order, answer);
     case Op::TRY_DROP:
