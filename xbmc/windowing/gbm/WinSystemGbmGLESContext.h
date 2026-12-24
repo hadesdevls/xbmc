@@ -476,9 +476,19 @@ private:
   unsigned m_tilesGen{0};
   bool m_tilesPending{false};
   bool m_tilesUse{false};
-  //! ... the mask of the packer's pass 7 (native Dolby Vision output), or of the GUI texture itself
-  //! (the HDR10/HLG composite: dvbridge_guimask.h), which only the path it was made for may use
-  bool m_tilesNative{true};
+  //! ... the mask of the packer's pass 7 (TILES_PACKER: native Dolby Vision output in the source
+  //! transport), or of the GUI texture itself (dvbridge_guimask.h): for the composite of the Dolby
+  //! Vision frames that have no pass 7 (the converted transport) with its rows turned over, as the
+  //! composite turns the texture over there (TILES_GUI_DV), or for the HDR10/HLG composite as it is
+  //! (TILES_GUI_HDR). Only the composite it was made for may use it.
+  static constexpr int TILES_PACKER = 1;
+  static constexpr int TILES_GUI_DV = 2;
+  static constexpr int TILES_GUI_HDR = 3;
+  int m_tilesKind{0};
+  //! ... this frame's pass 7 mask was asked for, or came (the GUI texture's is not made then)
+  bool m_packerTried{false};
+  //! ... the mask of the GUI texture that waits is for the Dolby Vision composite
+  bool m_hdrMaskDv{false};
   std::vector<dvbridge_tile_rect> m_tilesRects;
   void DVTilesUpdate(bool wanted);
   struct dvbridge_guimask* m_guiMask{nullptr};
@@ -486,7 +496,7 @@ private:
   std::vector<uint8_t> m_hdrTiles;
   //! Hades: the HDR composite: the mask of the GUI texture, once for each content of it that stays
   //! for a frame (HdrTilesUpdate(): asked for at the first frame whose GUI pass was left out)
-  void HdrTilesUpdate();
+  void HdrTilesUpdate(bool dolbyVision);
   std::chrono::steady_clock::time_point m_guiHdrLogAt{};
   CDVGuiReuse m_dvGuiReuse;
   CDVGuiReuse::Facts GuiReuseFacts() const;
