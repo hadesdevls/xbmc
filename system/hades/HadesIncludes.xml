@@ -120,6 +120,8 @@
 		<value condition="String.IsEqual(Window(Home).Property(hades.dv.reason),sdrbase)">$ADDON[skin.estuary 31874]</value>
 		<value condition="String.IsEqual(Window(Home).Property(hades.dv.reason),hlgbase)">$ADDON[skin.estuary 31875]</value>
 		<value condition="String.IsEqual(Window(Home).Property(hades.dv.reason),converter)">$ADDON[skin.estuary 31890]</value>
+		<value condition="String.IsEqual(Window(Home).Property(hades.dv.reason),converteroff)">$ADDON[skin.estuary 32905]</value>
+		<value condition="String.IsEqual(Window(Home).Property(hades.dv.reason),converterunlisted)">$ADDON[skin.estuary 32906]</value>
 		<value condition="String.IsEqual(Window(Home).Property(hades.dv.reason),sink)">$ADDON[skin.estuary 31891]</value>
 		<value condition="String.IsEqual(Window(Home).Property(hades.dv.reason),frl)">$ADDON[skin.estuary 31892]</value>
 		<value condition="String.IsEqual(Window(Home).Property(hades.dv.reason),link)">$ADDON[skin.estuary 31893]</value>
