@@ -128,6 +128,16 @@ inline const char* InTheWay(const Busy& busy)
   return nullptr;
 }
 
+//! Whether a dialog is all that stands in the way of a look at the modes (DialogSeen() then says
+//! whether it is waited for)
+inline bool OnlyDialogInTheWay(Busy busy)
+{
+  if (!busy.dialog || busy.stopping)
+    return false;
+  busy.dialog = false;
+  return InTheWay(busy) == nullptr;
+}
+
 //! When the display in use is looked at for its modes
 enum class When
 {
@@ -221,6 +231,36 @@ inline int64_t LookAgainMs(unsigned int looks)
 inline bool TakesBack(bool released, Found found)
 {
   return released && found != Found::NOT_CONNECTED && found != Found::NO_EDID;
+}
+
+/*!
+ * \brief Whether the user can still see a dialog that is open after a hot-plug event of the device
+ *        in use, and so close it: a look at the modes waits for that (InTheWay()). Where nobody can,
+ *        it waits for nothing.
+ * \param released the output was turned off for a display that went (HoldsGonePort())
+ * \param connected, \param edidRead, \param sameEdid what a look found, as for Of()
+ * \param holdsPort HoldsGonePort()
+ * \param modeListed the display takes the mode that the output sends
+ *
+ * A dialog that was open as AR glasses were switched from 3D to 2D, or unplugged, held back all
+ * that gives the picture back: the look that turns the output off so that the driver finds the
+ * glasses again, their new modes, and Kodi on the panel of the laptop. It could only be closed on a
+ * display that no longer showed it, and the PC had to be switched off (issue #61, with the settings
+ * of LibreELEC open, which are a dialog).
+ *
+ * It is waited for, as before, where the display is the one that shows it, or may be: the same EDID
+ * (also with other modes, which the driver offers as it assesses the link again), no EDID that can
+ * be read (a display that wakes up), another display that takes the mode of the output, and a
+ * display that is not connected on any other output, for which a look does nothing.
+ */
+inline bool DialogSeen(
+    bool released, bool connected, bool edidRead, bool sameEdid, bool holdsPort, bool modeListed)
+{
+  if (released)
+    return false;
+  if (!connected)
+    return !holdsPort;
+  return !edidRead || sameEdid || modeListed;
 }
 
 //! Two modes are one where they are the same timing (what the output sends)

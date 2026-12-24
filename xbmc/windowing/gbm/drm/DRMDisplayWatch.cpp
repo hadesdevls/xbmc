@@ -348,12 +348,18 @@ int PutNotice(const std::vector<std::string>& outputs)
 //
 // Hades: where Kodi takes the display while it runs (take, HowToTake()), the question does not
 // say that it restarts, and an answer moves it there (TakeDisplay()).
+//
+// Hades: where the display that Kodi shows itself on has gone (\param unseen), nobody sees the
+// question, nor a dialog that is open: it is as with a display that sleeps.
 int PutQuestion(const std::string& output,
                 const std::string& qualified,
                 DRMTake take,
-                const CDRMDisplayWatch::LiveMover& mover)
+                const CDRMDisplayWatch::LiveMover& mover,
+                bool unseen)
 {
-  const int state = StateNow();
+  int state = StateNow();
+  if (unseen)
+    state = (state & ~STATE_MODAL) | STATE_DARK;
   if (state & STATE_STOPPING)
     return ANSWER_STOPPING;
   if (!(state & STATE_UP) || (state & (STATE_VIDEO | STATE_MODAL)))
@@ -479,14 +485,16 @@ int RestartUnasked(const std::string& qualified)
 // Hades: Kodi is started again, which takes the panel of the machine, for a display that has
 // stayed away (CDRMDisplayWatch::GoneToPanel()): never under something that plays, a dialog or a
 // display that sleeps, and only where its way back is left too. What tells the display is noted
-// down first: without it, its way back would be a question.
-int MoveToPanel(const DRMGoneNote& note)
+// down first: without it, its way back would be a question. \param dialog a dialog was open as that
+// was decided, which nobody sees (GONE_PANEL_DIALOG_MS): it is not in the way
+int MoveToPanel(const DRMGoneNote& note, bool dialog)
 {
   const int state = StateNow();
   if (state & STATE_STOPPING)
     return GONE_STOPPING;
   if (!(state & STATE_UP) ||
-      (state & (STATE_PLAYING | STATE_VIDEO | STATE_MODAL | STATE_BUSY | STATE_DARK)))
+      (state & (STATE_PLAYING | STATE_VIDEO | STATE_BUSY | STATE_DARK)) ||
+      (!dialog && (state & STATE_MODAL)))
     return GONE_LATER;
   if (!RoomToPanelAndBack(MovesMade(), UNASKED_MOVES, note.panel, note.gone))
     return GONE_SPENT;
@@ -1218,8 +1226,9 @@ int CDRMDisplayWatch::Offer(const DRMOutput& output, DRMTake take, const char* w
                name, m_inUse.name, how);
 
   const LiveMover mover = m_moveLive;
-  const int answer =
-      CallApp([plain, name, take, mover] { return PutQuestion(plain, name, take, mover); }, 30s);
+  const bool unseen = m_goneAt.load(std::memory_order_acquire) != 0;
+  const int answer = CallApp([plain, name, take, mover, unseen]
+                             { return PutQuestion(plain, name, take, mover, unseen); }, 30s);
   if (m_bStop)
     return settled(OFFER_SETTLED);
 
@@ -1383,7 +1392,8 @@ bool CDRMDisplayWatch::GoneToPanel()
   }
   facts.playing = (state & (STATE_PLAYING | STATE_VIDEO)) != 0;
   facts.asleep = (state & STATE_DARK) != 0;
-  facts.busy = !(state & STATE_UP) || (state & (STATE_MODAL | STATE_BUSY)) != 0;
+  facts.busy = !(state & STATE_UP) || (state & STATE_BUSY) != 0;
+  facts.dialog = (state & STATE_MODAL) != 0;
   // (the time away counts from the end of what played, and from the waking of the display)
   if (facts.playing || facts.asleep)
     m_goneQuietFrom = now;
@@ -1450,7 +1460,8 @@ bool CDRMDisplayWatch::GoneToPanel()
   }
 
   const DRMGoneNote note{QualifiedOutputName(panel), QualifiedOutputName(inUse), m_inUseEdid};
-  const int result = CallApp([note] { return MoveToPanel(note); }, 5s);
+  const bool dialog = facts.dialog;
+  const int result = CallApp([note, dialog] { return MoveToPanel(note, dialog); }, 5s);
   if (m_bStop)
     return false;
 
@@ -1702,9 +1713,12 @@ void CDRMDisplayWatch::Watch()
       continue;
     }
 
-    // (with no output there is no interface to wait for, and no dialog that anyone sees)
+    // (with no output there is no interface to wait for, and no dialog that anyone sees; Hades: nor
+    // where the display of the output in use has gone)
+    const bool unseen = m_goneAt.load(std::memory_order_acquire) != 0;
     if (state < 0 || (state & STATE_STOPPING) ||
-        (!m_inUse.name.empty() && (!(state & STATE_UP) || (state & STATE_MODAL))))
+        (!m_inUse.name.empty() &&
+         (!(state & STATE_UP) || ((state & STATE_MODAL) && !unseen))))
     {
       notBefore = now + RETRY_TIME;
       continue;

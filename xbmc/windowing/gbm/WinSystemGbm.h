@@ -1393,10 +1393,15 @@ private:
   //! else the one of the mode on the screen, as at a start
   void MakeResolutions(const RESOLUTION_INFO* desktop);
   //! Hades: what stands in the way of a look at the modes now (MODELIST::InTheWay()); nullptr:
-  //! nothing
-  const char* ModesInTheWay();
-  //! Hades: the hot-plug events of the device in use that the last look at the modes was for
+  //! nothing. \param[out] onlyDialog whether that is a dialog and nothing else
+  const char* ModesInTheWay(bool* onlyDialog = nullptr);
+  //! Hades: whether the display may still show a dialog that is open, looked at with a probe
+  //! (MODELIST::DialogSeen())
+  bool DialogStillSeen();
+  //! Hades: the hot-plug events of the device in use that the last look at the modes was for, and
+  //! the ones that the last look under a dialog was for
   unsigned int m_modesHotplugs{0};
+  unsigned int m_modesDialogHotplugs{0};
   //! Hades: the EDID of the display that the resolutions were made with
   std::vector<uint8_t> m_modesEdid;
   //! Hades: an EDID whose modes could not be matched, which the user was told of

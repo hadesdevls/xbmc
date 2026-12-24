@@ -1060,6 +1060,9 @@ inline DRMOutput PanelOfDevice(const DRMLook& look, const std::string& node)
  *        the panel of the machine (WhenInUseGone())
  */
 inline constexpr int64_t GONE_PANEL_MS = 10000;
+//! ... and while a dialog is open, which nobody sees by then: longer, as it may be the one of
+//! something that goes on by itself (a stream that is being opened)
+inline constexpr int64_t GONE_PANEL_DIALOG_MS = 30000;
 
 /*!
  * \brief Hades: what decides whether Kodi shows itself on the panel of the machine while the
@@ -1072,9 +1075,9 @@ struct DRMGoneFacts
   bool knownDisplay{false}; //!< what tells the display that went from another is known (EdidSum())
   bool playing{false}; //!< something plays, or a video is being set up
   bool asleep{false}; //!< Kodi has put its display to sleep
-  //! the interface is not up, a dialog waits for the user, a library is being updated, a
-  //! recording runs or is about to
+  //! the interface is not up, a library is being updated, a recording runs or is about to
   bool busy{false};
+  bool dialog{false}; //!< a dialog is open that waits for the user
   DRMLid lid{DRMLid::UNKNOWN};
   //! how long the display has been away with nothing played and Kodi's display awake
   int64_t quietMs{0};
@@ -1113,7 +1116,9 @@ enum class DRMGoneStep
  *   open);
  * - away for GONE_PANEL_MS with nothing played: never while something plays, the time counting
  *   from its end and from the waking of a display that Kodi put to sleep; never while Kodi is busy
- *   (a dialog that waits for the user, a library that is updated, a recording);
+ *   (a library that is updated, a recording). A dialog that is open only makes it longer
+ *   (GONE_PANEL_DIALOG_MS): it waits for an answer on a display that is not there, and would keep
+ *   every display dark for good;
  * - the display that went is known by its EDID, which tells its way back from another display,
  *   and Kodi may still be started again unasked twice in this run of the system, for neither of
  *   the two outputs yet: to the panel, and back (RoomToPanelAndBack()).
@@ -1149,8 +1154,7 @@ inline DRMGoneStep WhenInUseGone(const DRMGoneFacts& f, const char*& why)
   }
   if (f.busy)
   {
-    why = "Kodi is busy (a dialog waits for the user, a library is being updated, a recording, or "
-          "the interface is not up)";
+    why = "Kodi is busy (a library is being updated, a recording, or the interface is not up)";
     return DRMGoneStep::WAIT;
   }
   if (f.lid == DRMLid::CLOSED)
@@ -1158,9 +1162,10 @@ inline DRMGoneStep WhenInUseGone(const DRMGoneFacts& f, const char*& why)
     why = "the lid of the machine is closed";
     return DRMGoneStep::WAIT;
   }
-  if (f.quietMs < GONE_PANEL_MS)
+  if (f.quietMs < (f.dialog ? GONE_PANEL_DIALOG_MS : GONE_PANEL_MS))
   {
-    why = "not away for long enough yet";
+    why = f.dialog ? "not away for long enough yet, with a dialog open"
+                   : "not away for long enough yet";
     return DRMGoneStep::WAIT;
   }
   if (!f.looked)

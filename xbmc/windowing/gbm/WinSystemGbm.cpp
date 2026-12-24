@@ -4360,7 +4360,7 @@ void PostModesLook()
 }
 } // namespace
 
-const char* CWinSystemGbm::ModesInTheWay()
+const char* CWinSystemGbm::ModesInTheWay(bool* onlyDialog)
 {
   MODELIST::Busy busy;
   busy.stopping = g_application.IsStopping();
@@ -4389,7 +4389,33 @@ const char* CWinSystemGbm::ModesInTheWay()
   busy.twoPictures = ShowsTwoPictures();
   const auto power = components.GetComponent<CApplicationPowerHandling>();
   busy.dark = power && !power->GetRenderGUI();
+  if (onlyDialog)
+    *onlyDialog = MODELIST::OnlyDialogInTheWay(busy);
   return MODELIST::InTheWay(busy);
+}
+
+bool CWinSystemGbm::DialogStillSeen()
+{
+  if (m_goneReleased)
+    return false;
+  const auto drm = std::dynamic_pointer_cast<CDRMAtomic>(m_DRM);
+  CDRMConnector* connector = drm ? drm->GetConnector() : nullptr;
+  if (!connector)
+    return true;
+  drmModeConnector* probed =
+      drmModeGetConnector(drm->GetFileDescriptor(), *connector->GetConnectorId());
+  if (!probed)
+    return true;
+  const std::vector<uint8_t> edid =
+      EdidOfProbed(drm->GetFileDescriptor(), *probed, connector->GetPropertyId("EDID"));
+  const std::vector<drmModeModeInfo> modes(probed->modes, probed->modes + probed->count_modes);
+  const bool connected = probed->connection == DRM_MODE_CONNECTED;
+  drmModeFreeConnector(probed);
+  const drmModeModeInfo* screen = drm->GetSelectedMode();
+  return MODELIST::DialogSeen(
+      false, connected, !edid.empty(), !edid.empty() && edid == m_modesEdid,
+      MODELIST::HoldsGonePort(drm->DriverName(), connector->GetType() == "DP") && drm->IsActive(),
+      !screen || MODELIST::PlaceOf(modes, *screen) != -1);
 }
 
 void CWinSystemGbm::AskFrameForCommit(bool frameComes)
@@ -4427,14 +4453,19 @@ void CWinSystemGbm::LookAtModes()
     return;
   m_modesNext = now + std::chrono::seconds(1);
 
-  const char* inTheWay = ModesInTheWay();
+  bool onlyDialog = false;
+  const char* inTheWay = ModesInTheWay(&onlyDialog);
+  // Hades: a dialog is waited for only while the display shows it: a look is taken under it, once
+  // for each event, and as often as one is due at a display that went (DialogStillSeen())
+  const bool underDialog = onlyDialog && (hotplugs != m_modesDialogHotplugs || GoneLookDue());
   if (MODELIST::WhenToLook(true, m_displayWatch->SinceHotplugMs(), m_displayWatch->SinceVideoMs(),
-                           inTheWay) != MODELIST::When::NOW)
+                           underDialog ? nullptr : inTheWay) != MODELIST::When::NOW)
   {
     if (inTheWay && m_modesWaitTold != inTheWay)
     {
       m_modesWaitTold = inTheWay;
-      CLog::Log(LOGDEBUG,
+      // (without debug logging: a display that stays dark is asked about with the log at hand)
+      CLog::Log(LOGINFO,
                 "Modes: a hot-plug event of the device came: the display is looked at for its "
                 "modes once nothing is in the way ({})",
                 inTheWay);
@@ -4593,8 +4624,20 @@ void CWinSystemGbm::RefreshModes()
     return;
   const unsigned int hotplugs = m_displayWatch->Hotplugs();
   // (what came between the post and now is looked at again by a later frame)
-  if ((hotplugs == m_modesHotplugs && !GoneLookDue()) || ModesInTheWay())
+  bool onlyDialog = false;
+  const char* inTheWay = ModesInTheWay(&onlyDialog);
+  if ((hotplugs == m_modesHotplugs && !GoneLookDue()) || (inTheWay && !onlyDialog))
     return;
+  // Hades: under a dialog, the look goes on only where the display no longer shows it, so that
+  // nobody could close it (MODELIST::DialogSeen()); else it is owed until the dialog closes
+  if (onlyDialog)
+  {
+    m_modesDialogHotplugs = hotplugs;
+    if (DialogStillSeen())
+      return;
+    CLog::Log(LOGINFO, "Modes: a dialog is open that the display no longer shows after a hot-plug "
+                       "event: it is not waited for");
+  }
   m_modesHotplugs = hotplugs;
 
   // Hades (issue #43): the other outputs of the device first, each probed: a display plugged into
@@ -5572,6 +5615,7 @@ void CWinSystemGbm::AdoptOutput()
   m_modesEdid = edid;
   m_modesRefusedEdid.clear();
   m_modesHotplugs = m_displayWatch ? m_displayWatch->Hotplugs() : 0;
+  m_modesDialogHotplugs = m_modesHotplugs;
 #ifdef HAVE_DVBRIDGE
   // Another display: as when a video finds the display changed (DVNewVideo()), and a failure of
   // native output on the display before counts no more (under the lock of the looks at the
