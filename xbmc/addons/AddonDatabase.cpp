@@ -386,16 +386,14 @@ void CAddonDatabase::UpdateTables(int version)
   }
 }
 
-void CAddonDatabase::SyncInstalled(const std::set<std::string, std::less<>>& ids,
+bool CAddonDatabase::SyncInstalled(const std::set<std::string, std::less<>>& ids,
                                    const std::set<std::string, std::less<>>& system,
                                    const std::set<std::string, std::less<>>& optional)
 {
   try
   {
-    if (!m_pDB)
-      return;
-    if (!m_pDS)
-      return;
+    if (!m_pDB || !m_pDS)
+      return false;
 
     std::set<std::string, std::less<>> db;
     m_pDS->query(PrepareSQL("SELECT addonID FROM installed"));
@@ -419,6 +417,8 @@ void CAddonDatabase::SyncInstalled(const std::set<std::string, std::less<>>& ids
 
     std::string now = CDateTime::GetCurrentDateTime().GetAsDBDateTime();
     BeginTransaction();
+    if (!InTransaction())
+      return false;
     for (const auto& id : added)
     {
       int enable = 0;
@@ -433,7 +433,11 @@ void CAddonDatabase::SyncInstalled(const std::set<std::string, std::less<>>& ids
     for (const auto& id : removed)
     {
       m_pDS->exec(PrepareSQL("DELETE FROM installed WHERE addonID='%s'", id.c_str()));
-      RemoveAllUpdateRulesForAddon(id);
+      if (!RemoveAllUpdateRulesForAddon(id))
+      {
+        RollbackTransaction();
+        return false;
+      }
       DeleteRepository(id);
     }
 
@@ -452,13 +456,16 @@ void CAddonDatabase::SyncInstalled(const std::set<std::string, std::less<>>& ids
                              id.c_str()));
     }
 
-    CommitTransaction();
+    if (CommitTransaction())
+      return true;
   }
   catch (...)
   {
     CLog::LogF(LOGERROR, "failed");
-    RollbackTransaction();
   }
+  if (InTransaction())
+    RollbackTransaction();
+  return false;
 }
 
 bool CAddonDatabase::SetLastUpdated(const std::string& addonId, const CDateTime& dateTime)
@@ -1186,7 +1193,11 @@ void CAddonDatabase::OnPostUnInstall(const std::string& addonId)
 {
   RemoveAllUpdateRulesForAddon(addonId);
   DeleteRepository(addonId);
+  RemoveInstalledRecord(addonId);
+}
 
+void CAddonDatabase::RemoveInstalledRecord(const std::string& addonId)
+{
   //! @todo should be done before uninstall to avoid any race conditions
   try
   {
@@ -1202,19 +1213,20 @@ void CAddonDatabase::OnPostUnInstall(const std::string& addonId)
   }
 }
 
-void CAddonDatabase::GetInstallData(const AddonInfoPtr& addon)
+bool CAddonDatabase::GetInstallData(const AddonInfoPtr& addon, bool allowMissing)
 {
   try
   {
     if (!m_pDB)
-      return;
+      return false;
     if (!m_pDS)
-      return;
+      return false;
 
     m_pDS->query(PrepareSQL("SELECT addonID, installDate, lastUpdated, lastUsed, "
                             "origin FROM installed WHERE addonID='%s'",
                             addon->ID().c_str()));
-    if (!m_pDS->eof())
+    const bool found = !m_pDS->eof();
+    if (found)
     {
       CAddonInfoBuilder::SetInstallData(
           addon, CDateTime::FromDBDateTime(m_pDS->fv("installDate").get_asString()),
@@ -1223,16 +1235,20 @@ void CAddonDatabase::GetInstallData(const AddonInfoPtr& addon)
           m_pDS->fv("origin").get_asString());
     }
     m_pDS->close();
+    return found || allowMissing;
   }
   catch (...)
   {
     CLog::LogF(LOGERROR, "failed");
+    return false;
   }
 }
 
 bool CAddonDatabase::AddInstalledAddon(const std::shared_ptr<CAddonInfo>& addon,
-                                       const std::string& origin)
+                                       const std::string& origin,
+                                       bool& inserted)
 {
+  inserted = false;
   try
   {
     if (!m_pDB)
@@ -1249,6 +1265,7 @@ bool CAddonDatabase::AddInstalledAddon(const std::shared_ptr<CAddonInfo>& addon,
       m_pDS->exec(PrepareSQL("INSERT INTO installed(addonID, enabled, installDate, origin) "
                              "VALUES('%s', 1, '%s', '%s')",
                              addon->ID().c_str(), now.c_str(), origin.c_str()));
+      inserted = true;
     }
   }
   catch (...)

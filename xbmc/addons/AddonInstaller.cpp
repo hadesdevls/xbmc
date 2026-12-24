@@ -104,8 +104,7 @@ public:
 private:
   void OnPreInstall();
   void OnPostInstall();
-  bool Install(const std::string& installFrom,
-               const ADDON::RepositoryPtr& repo = ADDON::RepositoryPtr());
+  bool InstallDependencies(const ADDON::RepositoryPtr& repo);
   bool DownloadPackage(const std::string& path, const std::string& dest);
 
   bool DoFileOperation(FileAction action,
@@ -870,27 +869,44 @@ bool CAddonInstallJob::DoWork()
 
   m_currentType = CAddonInstallJob::TYPE_INSTALL;
 
-  // run any pre-install functions
+  // Resolve dependencies and unpack before taking a running add-on offline.
+  if (!InstallDependencies(m_repo))
+    return false;
+
+  CFilesystemInstaller files;
+  if (!files.Prepare(installFrom, m_addon->ID()))
+  {
+    ReportInstallError(m_addon->ID(), m_addon->ID());
+    return false;
+  }
+
+  if (ShouldCancel(0, 1))
+    return false;
+
+  auto& manager = CServiceBroker::GetAddonMgr();
+  const std::string id = m_addon->ID();
   ADDON::OnPreInstall(m_addon);
 
-  if (!CServiceBroker::GetAddonMgr().UnloadAddon(m_addon->ID()))
+  if (!manager.UnloadAddon(id))
   {
-    CLog::Log(LOGERROR, "CAddonInstallJob[{}]: failed to unload addon.", m_addon->ID());
+    CLog::Log(LOGERROR, "CAddonInstallJob[{}]: failed to unload addon.", id);
     return false;
   }
 
-  // perform install
-  if (!Install(installFrom, m_repo))
-    return false;
-
-  // Load new installed and if succeeded replace defined m_addon here with new one
-  if (!CServiceBroker::GetAddonMgr().LoadAddon(m_addon->ID(), m_addon->Origin(),
-                                               m_addon->Version()) ||
-      !CServiceBroker::GetAddonMgr().GetAddon(m_addon->ID(), m_addon, OnlyEnabled::CHOICE_YES))
+  AddonPtr installed;
+  if (!files.Replace() ||
+      !manager.LoadAddon(id, m_addon->Origin(), m_addon->Version(), &installed))
   {
-    CLog::Log(LOGERROR, "CAddonInstallJob[{}]: failed to reload addon", m_addon->ID());
+    const bool restored = files.Restore();
+    manager.CancelAddonChange(id, restored);
+    CLog::Log(LOGERROR, "CAddonInstallJob[{}]: failed to replace or load add-on", id);
+    ReportInstallError(id, id);
     return false;
   }
+  files.Commit();
+  SetProgress(100);
+
+  m_addon = std::move(installed);
 
   CServiceBroker::GetResourcesComponent().GetLocalizeStrings().LoadAddonStrings(
       URIUtils::AddFileToFolder(m_addon->Path(), "resources/language/"),
@@ -1103,7 +1119,7 @@ bool CAddonInstallJob::DoFileOperation(FileAction action, CFileItemList &items, 
   return result;
 }
 
-bool CAddonInstallJob::Install(const std::string &installFrom, const RepositoryPtr& repo)
+bool CAddonInstallJob::InstallDependencies(const RepositoryPtr& repo)
 {
   const auto& deps = m_addon->GetDependencies();
 
@@ -1246,15 +1262,6 @@ bool CAddonInstallJob::Install(const std::string &installFrom, const RepositoryP
   SetText(CServiceBroker::GetResourcesComponent().GetLocalizeStrings().Get(24086));
   SetProgress(100.0f * (static_cast<float>(totalSteps) - 1.0f) / static_cast<float>(totalSteps));
 
-  CFilesystemInstaller fsInstaller;
-  if (!fsInstaller.InstallToFilesystem(installFrom, m_addon->ID()))
-  {
-    ReportInstallError(m_addon->ID(), m_addon->ID());
-    return false;
-  }
-
-  SetProgress(100);
-
   return true;
 }
 
@@ -1319,6 +1326,7 @@ bool CAddonUnInstallJob::DoWork()
   CFilesystemInstaller fsInstaller;
   if (!fsInstaller.UnInstallFromFilesystem(m_addon->Path()))
   {
+    CServiceBroker::GetAddonMgr().CancelAddonChange(m_addon->ID(), true);
     CLog::Log(LOGERROR, "CAddonUnInstallJob[{}]: could not delete addon data.", m_addon->ID());
     return false;
   }

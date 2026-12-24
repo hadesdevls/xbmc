@@ -240,6 +240,9 @@ public:
      */
   bool UnloadAddon(const std::string& addonId);
 
+  //! End an interrupted operation once the old files are back in place.
+  void CancelAddonChange(const std::string& id, bool restored);
+
   /*!
      * @note: should only be called by AddonInstaller
      *
@@ -247,7 +250,8 @@ public:
      */
   bool LoadAddon(const std::string& addonId,
                  const std::string& origin,
-                 const CAddonVersion& addonVersion);
+                 const CAddonVersion& addonVersion,
+                 AddonPtr* active = nullptr);
 
   /*! @note: should only be called by AddonInstaller
      *
@@ -686,6 +690,23 @@ private:
   std::set<std::string, std::less<>> m_systemAddons;
   std::set<std::string, std::less<>> m_optionalSystemAddons;
   AddonInfoMap m_installedAddons;
+  // A rescan enumerates directories outside the manager lock. A package may
+  // be missing from disk temporarily or have changed since enumeration.
+  AddonInfoMap m_changing;
+  uint64_t m_latestScan{0};
+  uint64_t m_publishedScan{0};
+  std::map<std::string, uint64_t, std::less<>> m_changedThrough;
+  struct PendingLoad
+  {
+    AddonPtr addon;
+    bool inserted{false};
+    bool disabled{false};
+  };
+  bool RegisterAddon(const std::string& addonId,
+                     const std::string& origin,
+                     const CAddonVersion& addonVersion,
+                     PendingLoad* load);
+  void FinishChange(const std::string& id);
 
   // Temporary path given to add-ons, whose content is deleted when Kodi is stopped
   const std::string m_tempAddonBasePath = "special://temp/addons";

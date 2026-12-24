@@ -53,44 +53,86 @@ CFilesystemInstaller::CFilesystemInstaller()
 {
 }
 
-bool CFilesystemInstaller::InstallToFilesystem(const std::string& archive,
-                                               const std::string& addonId) const
+CFilesystemInstaller::~CFilesystemInstaller()
 {
-  const std::string addonFolder = URIUtils::AddFileToFolder(m_addonFolder, addonId);
-  const std::string newAddonData =
-      URIUtils::AddFileToFolder(m_tempFolder, StringUtils::CreateUUID());
-  const std::string oldAddonData =
-      URIUtils::AddFileToFolder(m_tempFolder, StringUtils::CreateUUID());
+  // Only the new, unpacked files are disposable. A failed restore may
+  // have left the user's previous version in m_previous.
+  if (!m_staged.empty() && !m_replaced && !CDirectory::RemoveRecursive(m_staged))
+    CLog::Log(LOGWARNING, "Failed to remove staged add-on files in '{}'", m_staged);
+}
 
-  if (!CDirectory::Create(newAddonData))
+bool CFilesystemInstaller::Prepare(const std::string& archive, const std::string& addonId)
+{
+  if (!m_staged.empty())
     return false;
-
-  if (!UnpackArchive(archive, newAddonData))
-  {
-    CLog::Log(LOGERROR, "Failed to unpack archive '{}' to '{}'", archive, newAddonData);
+  m_destination = URIUtils::AddFileToFolder(m_addonFolder, addonId);
+  const auto path = URIUtils::AddFileToFolder(m_tempFolder, StringUtils::CreateUUID());
+  if (CDirectory::Exists(path) || !CDirectory::Create(path))
     return false;
-  }
-
-  const bool hasOldData = CDirectory::Exists(addonFolder);
-  if (hasOldData && !CFile::Rename(addonFolder, oldAddonData))
+  m_staged = path;
+  if (!UnpackArchive(archive, m_staged))
   {
-    CLog::Log(LOGERROR, "Failed to move old addon files from '{}' to '{}'", addonFolder,
-              oldAddonData);
+    CLog::Log(LOGERROR, "Failed to unpack archive '{}' to '{}'", archive, m_staged);
     return false;
   }
-
-  if (!CFile::Rename(newAddonData, addonFolder))
-  {
-    CLog::Log(LOGERROR, "Failed to move new addon files from '{}' to '{}'", newAddonData,
-              addonFolder);
-    return false;
-  }
-
-  if (hasOldData && !CDirectory::RemoveRecursive(oldAddonData))
-  {
-    CLog::Log(LOGWARNING, "Failed to delete old addon files in '{}'", oldAddonData);
-  }
+  m_ready = true;
   return true;
+}
+
+bool CFilesystemInstaller::Replace()
+{
+  if (!m_ready)
+    return false;
+  m_ready = false;
+  if (CDirectory::Exists(m_destination))
+  {
+    const auto previous = URIUtils::AddFileToFolder(m_tempFolder, StringUtils::CreateUUID());
+    if (CDirectory::Exists(previous) || !CFile::Rename(m_destination, previous))
+    {
+      CLog::Log(LOGERROR, "Failed to move old add-on files from '{}' to '{}'", m_destination,
+                previous);
+      return false;
+    }
+    m_previous = previous;
+  }
+  if (!CFile::Rename(m_staged, m_destination))
+  {
+    CLog::Log(LOGERROR, "Failed to move new add-on files from '{}' to '{}'", m_staged,
+              m_destination);
+    return false;
+  }
+  m_replaced = true;
+  return true;
+}
+
+bool CFilesystemInstaller::Restore()
+{
+  if (m_replaced && (CDirectory::Exists(m_staged) || !CFile::Rename(m_destination, m_staged)))
+  {
+    CLog::Log(LOGERROR, "Cannot move rejected add-on '{}' aside. Previous files at '{}'",
+              m_destination, m_previous);
+    return false;
+  }
+  m_replaced = false;
+  if (!m_previous.empty() &&
+      (CDirectory::Exists(m_destination) || !CFile::Rename(m_previous, m_destination)))
+  {
+    CLog::Log(LOGERROR, "Cannot restore '{}' from '{}'", m_destination, m_previous);
+    return false;
+  }
+  m_previous.clear();
+  return true;
+}
+
+void CFilesystemInstaller::Commit()
+{
+  if (!m_replaced)
+    return;
+  m_staged.clear();
+  m_replaced = false;
+  if (!m_previous.empty() && !CDirectory::RemoveRecursive(m_previous))
+    CLog::Log(LOGWARNING, "Failed to delete old add-on files in '{}'", m_previous);
+  m_previous.clear();
 }
 
 bool CFilesystemInstaller::UnInstallFromFilesystem(const std::string& addonFolder) const

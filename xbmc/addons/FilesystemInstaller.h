@@ -16,19 +16,26 @@
 class CFilesystemInstaller
 {
 public:
-
   CFilesystemInstaller();
+  ~CFilesystemInstaller();
+  CFilesystemInstaller(const CFilesystemInstaller&) = delete;
+  CFilesystemInstaller& operator=(const CFilesystemInstaller&) = delete;
 
-  /*!
-   * @param archive Absolute path to zip file to install.
-   * @param addonId
-   * @return true on success, otherwise false.
-   */
-  bool InstallToFilesystem(const std::string& archive, const std::string& addonId) const;
+  //! Prepare the replacement while the old add-on is still available.
+  bool Prepare(const std::string& archive, const std::string& addonId);
+  //! Swap folders. Keep the previous one until the new add-on has loaded.
+  bool Replace();
+  bool Restore();
+  void Commit();
 
   bool UnInstallFromFilesystem(const std::string& addonPath) const;
 
 private:
   std::string m_addonFolder;
   std::string m_tempFolder;
+  std::string m_destination;
+  std::string m_staged;
+  std::string m_previous;
+  bool m_ready{false};
+  bool m_replaced{false};
 };

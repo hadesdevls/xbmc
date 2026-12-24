@@ -214,7 +214,7 @@ public:
   /*! Clear internal fields that shouldn't be kept around indefinitely */
   void OnPostUnInstall(const std::string& addonId);
 
-  void SyncInstalled(const std::set<std::string, std::less<>>& ids,
+  bool SyncInstalled(const std::set<std::string, std::less<>>& ids,
                      const std::set<std::string, std::less<>>& system,
                      const std::set<std::string, std::less<>>& optional);
 
@@ -222,14 +222,20 @@ public:
   bool SetOrigin(const std::string& addonId, const std::string& origin);
   bool SetLastUsed(const std::string& addonId, const CDateTime& dateTime);
 
-  void GetInstallData(const ADDON::AddonInfoPtr& addon);
+  bool GetInstallData(const ADDON::AddonInfoPtr& addon, bool allowMissing = false);
 
   /*! \brief Add dataset for a new installed addon to the database
    *  \param addon the addon to insert
    *  \param origin the origin it was installed from
+   *  \param inserted True if this call created the record.
    *  \return true on success, false otherwise
    */
-  bool AddInstalledAddon(const std::shared_ptr<CAddonInfo>& addon, const std::string& origin);
+  bool AddInstalledAddon(const std::shared_ptr<CAddonInfo>& addon,
+                         const std::string& origin,
+                         bool& inserted);
+
+  //! Undo an insertion without removing repository or update settings.
+  void RemoveInstalledRecord(const std::string& addonId);
 
   /*!
    * @brief Check the passed in list of images if used in this database. Used to clean the image cache.

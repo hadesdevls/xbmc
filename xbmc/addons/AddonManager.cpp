@@ -30,6 +30,7 @@
 #include "events/NotificationEvent.h"
 #include "filesystem/Directory.h"
 #include "filesystem/SpecialProtocol.h"
+#include "guilib/GUIComponent.h"
 #include "jobs/JobManager.h"
 #include "resources/LocalizeStrings.h"
 #include "resources/ResourcesComponent.h"
@@ -148,7 +149,8 @@ bool CAddonMgr::Init()
     return false;
   }
 
-  FindAddons();
+  if (!FindAddons())
+    return false;
 
   //Ensure required add-ons are installed and enabled
   for (const auto& id : m_systemAddons)
@@ -677,6 +679,14 @@ bool CAddonMgr::FindAddon(const std::string& addonId,
                           const std::string& origin,
                           const CAddonVersion& addonVersion)
 {
+  return RegisterAddon(addonId, origin, addonVersion, nullptr);
+}
+
+bool CAddonMgr::RegisterAddon(const std::string& addonId,
+                              const std::string& origin,
+                              const CAddonVersion& addonVersion,
+                              PendingLoad* load)
+{
   AddonInfoMap installedAddons;
   FindAddons(installedAddons, "special://xbmcbin/addons");
   // Confirm special://xbmcbin/addons and special://xbmc/addons are not the same
@@ -690,15 +700,45 @@ bool CAddonMgr::FindAddon(const std::string& addonId,
 
   std::unique_lock lock(m_critSection);
 
-  m_database->GetInstallData(it->second);
+  // A first install has no record yet.
+  if (!m_database->GetInstallData(it->second, true))
+    return false;
   CLog::Log(LOGINFO, "Addon Manager: Found addon: '{} v{}'", addonId, addonVersion.asString());
 
-  m_installedAddons[addonId] = it->second; // insert/replace entry
-  m_database->AddInstalledAddon(it->second, origin);
+  if (load)
+  {
+    // Creating an instance may call other services. The installer still owns
+    // this ID and a rescan cannot publish it in the meantime.
+    if (!m_changing.contains(addonId))
+      return false;
+    lock.unlock();
+    load->addon = CAddonBuilder::Generate(it->second, AddonType::UNKNOWN);
+    if (!load->addon)
+      return false;
+    if (auto running = load->addon->GetRunningInstance())
+    {
+      if (running->Version() != addonVersion)
+        return false;
+      load->addon = std::move(running);
+    }
+    lock.lock();
+  }
 
-  // Reload caches
   std::map<std::string, AddonDisabledReason, std::less<>> tmpDisabled;
-  m_database->GetDisabled(tmpDisabled);
+  if (!m_database->GetDisabled(tmpDisabled))
+    return false;
+  bool inserted = false;
+  if (!m_database->AddInstalledAddon(it->second, origin, inserted))
+    return false;
+
+  m_installedAddons[addonId] = it->second;
+  if (load)
+  {
+    load->disabled = tmpDisabled.contains(addonId);
+    load->inserted = inserted;
+  }
+  else
+    FinishChange(addonId);
   m_disabled = std::move(tmpDisabled);
 
   m_updateRules->RefreshRulesMap(*m_database);
@@ -707,6 +747,9 @@ bool CAddonMgr::FindAddon(const std::string& addonId,
 
 bool CAddonMgr::FindAddons()
 {
+  std::unique_lock lock(m_critSection);
+  const uint64_t scan = ++m_latestScan;
+  lock.unlock();
   AddonInfoMap installedAddons;
 
   FindAddons(installedAddons, "special://xbmcbin/addons");
@@ -716,25 +759,71 @@ bool CAddonMgr::FindAddons()
   FindAddons(installedAddons, "special://home/addons");
 
   std::set<std::string, std::less<>> installed;
-  for (const auto& [_, addon] : installedAddons)
-    installed.insert(addon->ID());
+  // The map already visits the IDs in the order used by the database set.
+  for (const auto& [id, _] : installedAddons)
+    installed.emplace_hint(installed.end(), id);
 
-  std::unique_lock lock(m_critSection);
+  lock.lock();
+  // A newer complete scan may already have finished.
+  if (scan <= m_publishedScan)
+    return true;
+
+  // Keep entries changed after this scan began, including newly installed
+  // and removed add-ons. Do not rewrite data on a live CAddonInfo.
+  AddonInfoMap retained;
+  for (const auto& [id, through] : m_changedThrough)
+  {
+    if (through < scan || m_changing.contains(id))
+      continue;
+    installedAddons.erase(id);
+    if (const auto current = m_installedAddons.find(id); current != m_installedAddons.end())
+    {
+      retained.emplace(id, current->second);
+      installed.insert(id);
+    }
+    else
+      installed.erase(id);
+  }
+
+  // While an add-on is unloaded, keep its database row, origin and
+  // update rules. A first install has no row to keep.
+  for (const auto& [id, previous] : m_changing)
+  {
+    installedAddons.erase(id);
+    // A load callback may rescan while activation is still pending.
+    if (const auto current = m_installedAddons.find(id); current != m_installedAddons.end())
+    {
+      retained.emplace(id, current->second);
+      installed.insert(id);
+      continue;
+    }
+    if (previous)
+      installed.insert(id);
+    else
+      installed.erase(id);
+  }
 
   // Sync with db
-  m_database->SyncInstalled(installed, m_systemAddons, m_optionalSystemAddons);
+  if (!m_database->SyncInstalled(installed, m_systemAddons, m_optionalSystemAddons))
+    return false;
   for (const auto& [_, addon] : installedAddons)
   {
-    m_database->GetInstallData(addon);
+    if (!m_database->GetInstallData(addon))
+      return false;
     CLog::Log(LOGINFO, "Addon Manager: Found addon: '{} v{}'", addon->ID(),
               addon->Version().asString());
   }
 
-  m_installedAddons = std::move(installedAddons);
-
-  // Reload caches
+  // A failed read must never turn disabled entries into enabled ones.
   std::map<std::string, AddonDisabledReason, std::less<>> tmpDisabled;
-  m_database->GetDisabled(tmpDisabled);
+  if (!m_database->GetDisabled(tmpDisabled))
+    return false;
+
+  installedAddons.merge(retained);
+  m_installedAddons = std::move(installedAddons);
+  m_publishedScan = scan;
+  std::erase_if(m_changedThrough, [scan](const auto& item) { return item.second <= scan; });
+
   m_disabled = std::move(tmpDisabled);
 
   m_updateRules->RefreshRulesMap(*m_database);
@@ -742,23 +831,65 @@ bool CAddonMgr::FindAddons()
   return true;
 }
 
+void CAddonMgr::FinishChange(const std::string& id)
+{
+  // Called under m_critSection. Only scans already in progress can be stale.
+  m_changing.erase(id);
+  if (m_latestScan > m_publishedScan)
+    m_changedThrough[id] = m_latestScan;
+}
+
+void CAddonMgr::CancelAddonChange(const std::string& id, bool restored)
+{
+  std::unique_lock lock(m_critSection);
+  const auto pending = m_changing.find(id);
+  if (pending == m_changing.end())
+    return;
+
+  const bool reload = restored && pending->second;
+  if (reload)
+    m_installedAddons[id] = pending->second;
+  FinishChange(id);
+  lock.unlock();
+
+  if (reload)
+  {
+    AddonEvents::Load event(id);
+    m_unloadEvents.HandleEvent(event);
+
+    // OnPreInstall can take the active skin down before the file swap.
+    // Restore it only if it is still selected and no other skin is active.
+    AddonPtr skin;
+    if (GetAddon(id, skin, AddonType::SKIN, OnlyEnabled::CHOICE_YES) && skin->IsInUse())
+    {
+      const auto gui = CServiceBroker::GetGUI();
+      if (gui && !gui->GetSkinInfo())
+        skin->OnPostInstall(true, true);
+    }
+  }
+}
+
 bool CAddonMgr::UnloadAddon(const std::string& addonId)
 {
   std::unique_lock lock(m_critSection);
 
-  if (!IsAddonInstalled(addonId))
-    return true;
+  if (m_changing.contains(addonId))
+    return false;
 
   AddonPtr localAddon;
-  // can't unload an binary addon that is in use
-  if (GetAddon(addonId, localAddon, AddonType::UNKNOWN, OnlyEnabled::CHOICE_NO) &&
-      localAddon->IsBinary() && localAddon->IsInUse())
+  const bool installed =
+      GetAddon(addonId, localAddon, AddonType::UNKNOWN, OnlyEnabled::CHOICE_NO);
+  if (installed && localAddon->IsBinary() && localAddon->IsInUse())
   {
     CLog::LogF(LOGERROR, "could not unload binary add-on {}, as is in use", addonId);
     return false;
   }
 
+  m_changing.emplace(addonId, GetAddonInfo(addonId, AddonType::UNKNOWN));
   m_installedAddons.erase(addonId);
+  if (!installed)
+    return true;
+
   CLog::LogF(LOGDEBUG, "{} unloaded", addonId);
 
   lock.unlock();
@@ -770,48 +901,56 @@ bool CAddonMgr::UnloadAddon(const std::string& addonId)
 
 bool CAddonMgr::LoadAddon(const std::string& addonId,
                           const std::string& origin,
-                          const CAddonVersion& addonVersion)
+                          const CAddonVersion& addonVersion,
+                          AddonPtr* active)
 {
-  std::unique_lock lock(m_critSection);
-
-  AddonPtr addon;
-  if (GetAddon(addonId, addon, AddonType::UNKNOWN, OnlyEnabled::CHOICE_NO))
+  PendingLoad load;
+  if (!RegisterAddon(addonId, origin, addonVersion, &load))
   {
-    return true;
-  }
-
-  if (!FindAddon(addonId, origin, addonVersion))
-  {
-    CLog::Log(LOGERROR, "CAddonMgr: could not reload add-on {}. FindAddon failed.", addonId);
-    return false;
-  }
-
-  if (!GetAddon(addonId, addon, AddonType::UNKNOWN, OnlyEnabled::CHOICE_NO))
-  {
-    CLog::Log(LOGERROR, "CAddonMgr: could not load add-on {}. No add-on with that ID is installed.",
+    CLog::Log(LOGERROR, "CAddonMgr: could not load version {} of add-on {}", addonVersion.asString(),
               addonId);
     return false;
   }
 
-  lock.unlock();
-
-  AddonEvents::Load event(addon->ID());
+  AddonEvents::Load event(addonId);
   m_unloadEvents.HandleEvent(event);
 
-  if (IsAddonDisabled(addon->ID()))
-  {
-    EnableAddon(addon->ID());
-    return true;
-  }
+  // EnableAddon may accept the request even when enabling the add-on fails.
+  // Do not undo a new disable request made while handling the load event.
+  if (load.disabled)
+    EnableAddon(addonId);
+  if (auto running = load.addon->GetRunningInstance())
+    load.addon = std::move(running);
 
-  m_events.Publish(AddonEvents::ReInstalled(addon->ID()));
-  CLog::Log(LOGDEBUG, "CAddonMgr: {} successfully loaded", addon->ID());
+  std::unique_lock lock(m_critSection);
+  if (m_disabled.contains(addonId) || load.addon->Version() != addonVersion)
+  {
+    m_installedAddons.erase(addonId);
+    if (load.inserted)
+    {
+      m_database->RemoveInstalledRecord(addonId);
+      m_disabled.erase(addonId);
+    }
+    lock.unlock();
+    AddonEvents::Unload unload(addonId);
+    m_unloadEvents.HandleEvent(unload);
+    return false;
+  }
+  FinishChange(addonId);
+  lock.unlock();
+
+  if (active)
+    *active = std::move(load.addon);
+  if (!load.disabled)
+    m_events.Publish(AddonEvents::ReInstalled(addonId));
+  CLog::Log(LOGDEBUG, "CAddonMgr: {} successfully loaded", addonId);
   return true;
 }
 
 void CAddonMgr::OnPostUnInstall(const std::string& id)
 {
   std::unique_lock lock(m_critSection);
+  FinishChange(id);
   m_disabled.erase(id);
   RemoveAllUpdateRulesFromList(id);
   CServiceBroker::GetResourcesComponent().GetLocalizeStrings().ClearAddonStrings(id);
