@@ -8527,3 +8527,95 @@ msgstr "Brak (każde ustawienie takie, jakie jest)"
 #~ msgctxt "#31138"
 #~ msgid "Player process info"
 #~ msgstr "Właściwości odtwarzania"
+
+msgctxt "#57713"
+msgid "Test interrupted. The previous result is unchanged."
+msgstr "Test został przerwany. Poprzedni wynik pozostaje bez zmian."
+
+msgctxt "#64564"
+msgid "SDR menus in BT.2020"
+msgstr "Menu SDR w przestrzeni BT.2020"
+
+msgctxt "#64565"
+msgid "Use this if your display expects SDR in BT.2020. Hades converts the menu colors when the display and the driver support BT.2020 RGB. Turn off Dolby Vision and HDR10 for the menus first. Video and its controls keep their own settings."
+msgstr "Włącz tę opcję, jeśli ekran oczekuje sygnału SDR w przestrzeni BT.2020. Hades przelicza kolory menu, gdy ekran i sterownik obsługują BT.2020 RGB. Najpierw wyłącz Dolby Vision i HDR10 dla menu. Wideo i elementy sterowania odtwarzaniem zachowają własne ustawienia."
+
+msgctxt "#64566"
+msgid "Hades upscaler off"
+msgstr "Skalowanie w górę w systemie Hades wyłączone"
+
+msgctxt "#64567"
+msgid "Upscaler stopped (slow or failed)"
+msgstr "Skalowanie w górę zatrzymane (opóźnienie lub błąd)"
+
+msgctxt "#64568"
+msgid "Scaling"
+msgstr "Skalowanie"
+
+msgctxt "#64569"
+msgid "Upscaler skipped (too little zoom)"
+msgstr "Bez skalowania w górę (za małe zbliżenie)"
+
+msgctxt "#64570"
+msgid "No upscaler over the HDR tunnel"
+msgstr "Bez skalowania w górę w tunelu HDR"
+
+msgctxt "#64571"
+msgid "Upscaler unused for this picture"
+msgstr "Ten obraz nie jest skalowany w górę"
+
+msgctxt "#64572"
+msgid "Waiting for picture data"
+msgstr "Oczekiwanie na dane obrazu"
+
+msgctxt "#64573"
+msgid "Tones mapped by TV (TV-led DV)"
+msgstr "Tony mapuje telewizor (TV-led DV)"
+
+msgctxt "#64574"
+msgid "No Hades tone curve"
+msgstr "Bez krzywej tonalnej systemu Hades"
+
+msgctxt "#64575"
+msgid "HDR mapped by the display"
+msgstr "HDR mapuje ekran"
+
+msgctxt "#64576"
+msgid "HDR10+ within display range"
+msgstr "HDR10+ w zakresie ekranu"
+
+msgctxt "#64577"
+msgid "Tone curve from HDR10+ metadata"
+msgstr "Krzywa tonalna z metadanych HDR10+"
+
+msgctxt "#64578"
+msgid "Curve (video)"
+msgstr "Krzywa (wideo)"
+
+msgctxt "#64579"
+msgid "Curve (profile)"
+msgstr "Krzywa (profil)"
+
+msgctxt "#64580"
+msgid "Tone curve"
+msgstr "Krzywa tonalna"
+
+msgctxt "#64581"
+msgid "Do the menu colors look right? Keep SDR menus in BT.2020? Without a Yes, the menus return to BT.709 in {0} seconds."
+msgstr "Czy kolory menu wyglądają prawidłowo? Zachować menu SDR w przestrzeni BT.2020? Jeśli nie wybierzesz „Tak”, menu wróci do BT.709 za {0} s."
+
+msgctxt "#64582"
+msgid "Enter a value from {0} to {1} in steps of {2}."
+msgstr "Wprowadź wartość od {0} do {1} z krokiem {2}."
+
+msgctxt "#64583"
+msgid "Use Dolby Vision for this video"
+msgstr "Użyj Dolby Vision dla tego wideo"
+
+msgctxt "#64584"
+msgid "Return to SDR for this video"
+msgstr "Wróć do SDR dla tego wideo"
+
+msgctxt "#64585"
+msgid "Dolby Vision is unavailable for this video on the current display."
+msgstr "Na tym ekranie Dolby Vision jest niedostępne dla tego wideo."

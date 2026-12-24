@@ -8491,3 +8491,95 @@ msgstr "ఆటోమేటిక్ (ప్రొఫైల్‌ల షరతు
 msgctxt "#60802"
 msgid "None (each setting as it is)"
 msgstr "ఏదీ లేదు (ప్రతి అమరిక ఉన్నట్లే)"
+
+msgctxt "#57713"
+msgid "Test interrupted. The previous result is unchanged."
+msgstr "పరీక్ష మధ్యలో ఆగిపోయింది. మునుపటి ఫలితం మారలేదు."
+
+msgctxt "#64564"
+msgid "SDR menus in BT.2020"
+msgstr "BT.2020 లో SDR మెనూలు"
+
+msgctxt "#64565"
+msgid "Use this if your display expects SDR in BT.2020. Hades converts the menu colors when the display and the driver support BT.2020 RGB. Turn off Dolby Vision and HDR10 for the menus first. Video and its controls keep their own settings."
+msgstr "మీ డిస్‌ప్లేకు BT.2020 లో SDR సిగ్నల్ అవసరమైతే దీన్ని ఆన్ చేయండి. డిస్‌ప్లే, డ్రైవర్ రెండూ BT.2020 RGB కి మద్దతిస్తే Hades మెనూల రంగులను మారుస్తుంది. ముందుగా మెనూలకు Dolby Vision, HDR10 ఆఫ్ చేయండి. వీడియోకు, దాని నియంత్రణలకు వాటి సొంత సెట్టింగ్‌లే వర్తిస్తాయి."
+
+msgctxt "#64566"
+msgid "Hades upscaler off"
+msgstr "Hades అప్‌స్కేలర్ ఆఫ్‌లో ఉంది"
+
+msgctxt "#64567"
+msgid "Upscaler stopped (slow or failed)"
+msgstr "అప్‌స్కేలర్ ఆగింది (జాప్యం లేదా లోపం)"
+
+msgctxt "#64568"
+msgid "Scaling"
+msgstr "స్కేలింగ్"
+
+msgctxt "#64569"
+msgid "Upscaler skipped (too little zoom)"
+msgstr "అప్‌స్కేలర్ వాడలేదు (జూమ్ తక్కువ)"
+
+msgctxt "#64570"
+msgid "No upscaler over the HDR tunnel"
+msgstr "HDR టన్నెల్‌లో అప్‌స్కేలర్ పనిచేయదు"
+
+msgctxt "#64571"
+msgid "Upscaler unused for this picture"
+msgstr "ఈ చిత్రానికి అప్‌స్కేలర్ వాడటం లేదు"
+
+msgctxt "#64572"
+msgid "Waiting for picture data"
+msgstr "చిత్రం డేటా కోసం వేచి ఉంది"
+
+msgctxt "#64573"
+msgid "Tones mapped by TV (TV-led DV)"
+msgstr "టీవీ టోన్‌లను మ్యాప్ చేస్తుంది (TV-led DV)"
+
+msgctxt "#64574"
+msgid "No Hades tone curve"
+msgstr "Hades టోన్ కర్వ్ లేదు"
+
+msgctxt "#64575"
+msgid "HDR mapped by the display"
+msgstr "డిస్‌ప్లే HDR ను మ్యాప్ చేస్తుంది"
+
+msgctxt "#64576"
+msgid "HDR10+ within display range"
+msgstr "HDR10+ డిస్‌ప్లే పరిధిలో ఉంది"
+
+msgctxt "#64577"
+msgid "Tone curve from HDR10+ metadata"
+msgstr "HDR10+ మెటాడేటా నుంచి టోన్ కర్వ్"
+
+msgctxt "#64578"
+msgid "Curve (video)"
+msgstr "కర్వ్ (వీడియో)"
+
+msgctxt "#64579"
+msgid "Curve (profile)"
+msgstr "కర్వ్ (ప్రొఫైల్)"
+
+msgctxt "#64580"
+msgid "Tone curve"
+msgstr "టోన్ కర్వ్"
+
+msgctxt "#64581"
+msgid "Do the menu colors look right? Keep SDR menus in BT.2020? Without a Yes, the menus return to BT.709 in {0} seconds."
+msgstr "మెనూల రంగులు సరిగ్గా కనిపిస్తున్నాయా? SDR మెనూలను BT.2020 లోనే ఉంచాలా? మీరు “అవును” ఎంచుకోకపోతే {0} సెకన్లలో మెనూలు తిరిగి BT.709 కి మారతాయి."
+
+msgctxt "#64582"
+msgid "Enter a value from {0} to {1} in steps of {2}."
+msgstr "{0} నుంచి {1} వరకు {2} చొప్పున పెరిగే విలువల్లో ఒకదాన్ని నమోదు చేయండి."
+
+msgctxt "#64583"
+msgid "Use Dolby Vision for this video"
+msgstr "ఈ వీడియోకు Dolby Vision వాడండి"
+
+msgctxt "#64584"
+msgid "Return to SDR for this video"
+msgstr "ఈ వీడియోకు తిరిగి SDR వాడండి"
+
+msgctxt "#64585"
+msgid "Dolby Vision is unavailable for this video on the current display."
+msgstr "ప్రస్తుత డిస్‌ప్లేలో ఈ వీడియోకు Dolby Vision అందుబాటులో లేదు."

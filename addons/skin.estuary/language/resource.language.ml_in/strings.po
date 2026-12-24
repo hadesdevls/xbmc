@@ -8491,3 +8491,95 @@ msgstr "ഓട്ടോമാറ്റിക് (പ്രൊഫൈലുകള�
 msgctxt "#60802"
 msgid "None (each setting as it is)"
 msgstr "ഒന്നുമില്ല (ഓരോ ക്രമീകരണവും ഉള്ളതുപോലെ)"
+
+msgctxt "#57713"
+msgid "Test interrupted. The previous result is unchanged."
+msgstr "പരിശോധന തടസ്സപ്പെട്ടു. മുമ്പത്തെ ഫലത്തിന് മാറ്റമില്ല."
+
+msgctxt "#64564"
+msgid "SDR menus in BT.2020"
+msgstr "BT.2020-ൽ SDR മെനുകൾ"
+
+msgctxt "#64565"
+msgid "Use this if your display expects SDR in BT.2020. Hades converts the menu colors when the display and the driver support BT.2020 RGB. Turn off Dolby Vision and HDR10 for the menus first. Video and its controls keep their own settings."
+msgstr "ഡിസ്‌പ്ലേയ്ക്ക് BT.2020-ൽ SDR സിഗ്നൽ ആവശ്യമെങ്കിൽ ഇത് ഉപയോഗിക്കുക. ഡിസ്‌പ്ലേയും ഡ്രൈവറും BT.2020 RGB പിന്തുണയ്ക്കുമ്പോൾ Hades മെനുവിലെ നിറങ്ങൾ പരിവർത്തനം ചെയ്യും. ആദ്യം മെനുകൾക്കായി Dolby Vision, HDR10 എന്നിവ ഓഫാക്കുക. വീഡിയോയ്ക്കും അതിന്റെ നിയന്ത്രണങ്ങൾക്കും അവയുടെ സ്വന്തം ക്രമീകരണങ്ങൾ തുടരും."
+
+msgctxt "#64566"
+msgid "Hades upscaler off"
+msgstr "Hades അപ്‌സ്‌കെയിലർ ഓഫ്"
+
+msgctxt "#64567"
+msgid "Upscaler stopped (slow or failed)"
+msgstr "അപ്‌സ്‌കെയിലർ നിർത്തി (വേഗക്കുറവോ തകരാറോ)"
+
+msgctxt "#64568"
+msgid "Scaling"
+msgstr "സ്‌കെയിലിങ്"
+
+msgctxt "#64569"
+msgid "Upscaler skipped (too little zoom)"
+msgstr "അപ്‌സ്‌കെയിലർ ഒഴിവാക്കി (സൂം കുറവ്)"
+
+msgctxt "#64570"
+msgid "No upscaler over the HDR tunnel"
+msgstr "HDR ടണലിൽ അപ്‌സ്‌കെയിലർ ഇല്ല"
+
+msgctxt "#64571"
+msgid "Upscaler unused for this picture"
+msgstr "ഈ ചിത്രത്തിന് അപ്‌സ്‌കെയിലർ ഉപയോഗിച്ചില്ല"
+
+msgctxt "#64572"
+msgid "Waiting for picture data"
+msgstr "ചിത്രത്തിന്റെ ഡാറ്റയ്ക്കായി കാത്തിരിക്കുന്നു"
+
+msgctxt "#64573"
+msgid "Tones mapped by TV (TV-led DV)"
+msgstr "ടിവി ടോണുകൾ ക്രമീകരിക്കുന്നു (TV-led DV)"
+
+msgctxt "#64574"
+msgid "No Hades tone curve"
+msgstr "Hades ടോൺ കർവ് ഇല്ല"
+
+msgctxt "#64575"
+msgid "HDR mapped by the display"
+msgstr "ഡിസ്‌പ്ലേ HDR ക്രമീകരിക്കുന്നു"
+
+msgctxt "#64576"
+msgid "HDR10+ within display range"
+msgstr "HDR10+ ഡിസ്‌പ്ലേയുടെ പരിധിയിൽ"
+
+msgctxt "#64577"
+msgid "Tone curve from HDR10+ metadata"
+msgstr "HDR10+ മെറ്റാഡാറ്റയിൽ നിന്നുള്ള ടോൺ കർവ്"
+
+msgctxt "#64578"
+msgid "Curve (video)"
+msgstr "കർവ് (വീഡിയോ)"
+
+msgctxt "#64579"
+msgid "Curve (profile)"
+msgstr "കർവ് (പ്രൊഫൈൽ)"
+
+msgctxt "#64580"
+msgid "Tone curve"
+msgstr "ടോൺ കർവ്"
+
+msgctxt "#64581"
+msgid "Do the menu colors look right? Keep SDR menus in BT.2020? Without a Yes, the menus return to BT.709 in {0} seconds."
+msgstr "മെനുവിലെ നിറങ്ങൾ ശരിയായി കാണുന്നുണ്ടോ? SDR മെനുകൾ BT.2020-ൽ നിലനിർത്തണോ? അതെ എന്ന് തിരഞ്ഞെടുത്തില്ലെങ്കിൽ {0} സെക്കൻഡിനകം മെനുകൾ BT.709-ലേക്ക് മടങ്ങും."
+
+msgctxt "#64582"
+msgid "Enter a value from {0} to {1} in steps of {2}."
+msgstr "{0} മുതൽ {1} വരെ {2} വീതം കൂടുന്ന മൂല്യങ്ങളിൽ ഒന്ന് നൽകുക."
+
+msgctxt "#64583"
+msgid "Use Dolby Vision for this video"
+msgstr "ഈ വീഡിയോയ്ക്ക് Dolby Vision ഉപയോഗിക്കുക"
+
+msgctxt "#64584"
+msgid "Return to SDR for this video"
+msgstr "ഈ വീഡിയോയ്ക്ക് SDR-ലേക്ക് മടങ്ങുക"
+
+msgctxt "#64585"
+msgid "Dolby Vision is unavailable for this video on the current display."
+msgstr "നിലവിലെ ഡിസ്‌പ്ലേയിൽ ഈ വീഡിയോയ്ക്ക് Dolby Vision ലഭ്യമല്ല."

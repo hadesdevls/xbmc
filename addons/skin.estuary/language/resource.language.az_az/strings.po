@@ -8491,3 +8491,95 @@ msgstr "Avtomatik (profillərin şərtlərinə görə)"
 msgctxt "#60802"
 msgid "None (each setting as it is)"
 msgstr "Yoxdur (hər parametr olduğu kimi)"
+
+msgctxt "#57713"
+msgid "Test interrupted. The previous result is unchanged."
+msgstr "Sınaq yarımçıq dayandırıldı. Əvvəlki nəticə dəyişməyib."
+
+msgctxt "#64564"
+msgid "SDR menus in BT.2020"
+msgstr "BT.2020 rəng məkanında SDR menyuları"
+
+msgctxt "#64565"
+msgid "Use this if your display expects SDR in BT.2020. Hades converts the menu colors when the display and the driver support BT.2020 RGB. Turn off Dolby Vision and HDR10 for the menus first. Video and its controls keep their own settings."
+msgstr "Ekranınız SDR siqnalını BT.2020 rəng məkanında gözləyirsə, bu seçimi aktivləşdirin. Ekran və sürücü BT.2020 RGB dəstəkləyirsə, Hades menyu rənglərini çevirir. Əvvəlcə menyular üçün Dolby Vision və HDR10 funksiyalarını söndürün. Video və onun idarəetmə elementləri öz parametrlərini saxlayır."
+
+msgctxt "#64566"
+msgid "Hades upscaler off"
+msgstr "Hades böyüdücüsü sönülüdür"
+
+msgctxt "#64567"
+msgid "Upscaler stopped (slow or failed)"
+msgstr "Böyüdücü dayandı (lənglik və ya xəta)"
+
+msgctxt "#64568"
+msgid "Scaling"
+msgstr "Miqyaslama"
+
+msgctxt "#64569"
+msgid "Upscaler skipped (too little zoom)"
+msgstr "Böyüdücü ötürüldü (artım çox azdır)"
+
+msgctxt "#64570"
+msgid "No upscaler over the HDR tunnel"
+msgstr "HDR tunelində böyüdücü yoxdur"
+
+msgctxt "#64571"
+msgid "Upscaler unused for this picture"
+msgstr "Bu təsvir üçün böyüdücü istifadə edilmir"
+
+msgctxt "#64572"
+msgid "Waiting for picture data"
+msgstr "Təsvir məlumatları gözlənilir"
+
+msgctxt "#64573"
+msgid "Tones mapped by TV (TV-led DV)"
+msgstr "Tonları televizor uyğunlaşdırır (TV-led DV)"
+
+msgctxt "#64574"
+msgid "No Hades tone curve"
+msgstr "Hades ton əyrisi yoxdur"
+
+msgctxt "#64575"
+msgid "HDR mapped by the display"
+msgstr "HDR siqnalını ekran uyğunlaşdırır"
+
+msgctxt "#64576"
+msgid "HDR10+ within display range"
+msgstr "HDR10+ ekranın diapazonundadır"
+
+msgctxt "#64577"
+msgid "Tone curve from HDR10+ metadata"
+msgstr "Ton əyrisi HDR10+ metadatasından alınıb"
+
+msgctxt "#64578"
+msgid "Curve (video)"
+msgstr "Əyri (video)"
+
+msgctxt "#64579"
+msgid "Curve (profile)"
+msgstr "Əyri (profil)"
+
+msgctxt "#64580"
+msgid "Tone curve"
+msgstr "Ton əyrisi"
+
+msgctxt "#64581"
+msgid "Do the menu colors look right? Keep SDR menus in BT.2020? Without a Yes, the menus return to BT.709 in {0} seconds."
+msgstr "Menyu rəngləri düzgün görünür? SDR menyuları BT.2020 rəng məkanında qalsın? «Bəli» seçməsəniz, menyular {0} saniyədən sonra BT.709 rəng məkanına qayıdacaq."
+
+msgctxt "#64582"
+msgid "Enter a value from {0} to {1} in steps of {2}."
+msgstr "{0} ilə {1} arasında {2} addımı ilə dəyər daxil edin."
+
+msgctxt "#64583"
+msgid "Use Dolby Vision for this video"
+msgstr "Bu video üçün Dolby Vision istifadə et"
+
+msgctxt "#64584"
+msgid "Return to SDR for this video"
+msgstr "Bu video üçün SDR rejiminə qayıt"
+
+msgctxt "#64585"
+msgid "Dolby Vision is unavailable for this video on the current display."
+msgstr "Hazırkı ekranda bu video üçün Dolby Vision əlçatan deyil."

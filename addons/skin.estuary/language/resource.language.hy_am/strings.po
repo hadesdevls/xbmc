@@ -8491,3 +8491,95 @@ msgstr "Ավտոմատ (ըստ պրոֆիլների պայմանների)"
 msgctxt "#60802"
 msgid "None (each setting as it is)"
 msgstr "Չկա (յուրաքանչյուր կարգավորում ինչպես կա)"
+
+msgctxt "#57713"
+msgid "Test interrupted. The previous result is unchanged."
+msgstr "Փորձարկումն ընդհատվեց։ Նախորդ արդյունքը չի փոխվել։"
+
+msgctxt "#64564"
+msgid "SDR menus in BT.2020"
+msgstr "SDR ընտրացանկեր BT.2020 գունային տարածքում"
+
+msgctxt "#64565"
+msgid "Use this if your display expects SDR in BT.2020. Hades converts the menu colors when the display and the driver support BT.2020 RGB. Turn off Dolby Vision and HDR10 for the menus first. Video and its controls keep their own settings."
+msgstr "Միացրեք այս ընտրանքը, եթե ձեր էկրանն ակնկալում է SDR ազդանշան BT.2020 գունային տարածքում։ Եթե էկրանն ու դրայվերն աջակցում են BT.2020 RGB-ին, Hades-ը փոխակերպում է ընտրացանկերի գույները։ Նախ անջատեք Dolby Vision-ը և HDR10-ը ընտրացանկերի համար։ Տեսանյութն ու դրա կառավարման տարրերը պահպանում են իրենց կարգավորումները։"
+
+msgctxt "#64566"
+msgid "Hades upscaler off"
+msgstr "Hades-ի խոշորացումն անջատված է"
+
+msgctxt "#64567"
+msgid "Upscaler stopped (slow or failed)"
+msgstr "Խոշորացումը կանգ է առել (դանդաղում կամ սխալ)"
+
+msgctxt "#64568"
+msgid "Scaling"
+msgstr "Մասշտաբավորում"
+
+msgctxt "#64569"
+msgid "Upscaler skipped (too little zoom)"
+msgstr "Խոշորացումը բաց է թողնվել (չափի աճը չնչին է)"
+
+msgctxt "#64570"
+msgid "No upscaler over the HDR tunnel"
+msgstr "Առանց խոշորացման HDR թունելում"
+
+msgctxt "#64571"
+msgid "Upscaler unused for this picture"
+msgstr "Այս պատկերի համար խոշորացում չի կիրառվում"
+
+msgctxt "#64572"
+msgid "Waiting for picture data"
+msgstr "Սպասում է պատկերի տվյալներին"
+
+msgctxt "#64573"
+msgid "Tones mapped by TV (TV-led DV)"
+msgstr "Երանգները հարմարեցնում է հեռուստացույցը (TV-led DV)"
+
+msgctxt "#64574"
+msgid "No Hades tone curve"
+msgstr "Առանց Hades-ի երանգների կորի"
+
+msgctxt "#64575"
+msgid "HDR mapped by the display"
+msgstr "HDR-ը հարմարեցնում է էկրանը"
+
+msgctxt "#64576"
+msgid "HDR10+ within display range"
+msgstr "HDR10+ ազդանշանն էկրանի տիրույթում է"
+
+msgctxt "#64577"
+msgid "Tone curve from HDR10+ metadata"
+msgstr "Երանգների կորը՝ HDR10+ մետատվյալներից"
+
+msgctxt "#64578"
+msgid "Curve (video)"
+msgstr "Կոր (տեսանյութ)"
+
+msgctxt "#64579"
+msgid "Curve (profile)"
+msgstr "Կոր (պրոֆիլ)"
+
+msgctxt "#64580"
+msgid "Tone curve"
+msgstr "Երանգների կոր"
+
+msgctxt "#64581"
+msgid "Do the menu colors look right? Keep SDR menus in BT.2020? Without a Yes, the menus return to BT.709 in {0} seconds."
+msgstr "Ընտրացանկերի գույները ճի՞շտ են երևում։ Պահե՞լ SDR ընտրացանկերը BT.2020 գունային տարածքում։ Եթե չընտրեք «Այո», ընտրացանկերը {0} վայրկյանից կվերադառնան BT.709 գունային տարածք։"
+
+msgctxt "#64582"
+msgid "Enter a value from {0} to {1} in steps of {2}."
+msgstr "Մուտքագրեք արժեք {0}-ից մինչև {1}՝ {2} քայլով։"
+
+msgctxt "#64583"
+msgid "Use Dolby Vision for this video"
+msgstr "Այս տեսանյութի համար օգտագործել Dolby Vision"
+
+msgctxt "#64584"
+msgid "Return to SDR for this video"
+msgstr "Այս տեսանյութի համար վերադառնալ SDR ռեժիմի"
+
+msgctxt "#64585"
+msgid "Dolby Vision is unavailable for this video on the current display."
+msgstr "Ընթացիկ էկրանին Dolby Vision-ը հասանելի չէ այս տեսանյութի համար։"

@@ -8515,3 +8515,95 @@ msgstr "Geen (elke instelling zoals ze is)"
 #~ msgctxt "#31138"
 #~ msgid "Player process info"
 #~ msgstr "Voortgangsinfo speler"
+
+msgctxt "#57713"
+msgid "Test interrupted. The previous result is unchanged."
+msgstr "Test onderbroken. Het vorige resultaat blijft ongewijzigd."
+
+msgctxt "#64564"
+msgid "SDR menus in BT.2020"
+msgstr "SDR-menu’s in BT.2020"
+
+msgctxt "#64565"
+msgid "Use this if your display expects SDR in BT.2020. Hades converts the menu colors when the display and the driver support BT.2020 RGB. Turn off Dolby Vision and HDR10 for the menus first. Video and its controls keep their own settings."
+msgstr "Gebruik deze optie als je scherm SDR in BT.2020 verwacht. Hades zet de menukleuren om als het scherm en het stuurprogramma BT.2020 RGB ondersteunen. Schakel eerst Dolby Vision en HDR10 uit voor de menu’s. De video en de bijbehorende bedieningselementen behouden hun eigen instellingen."
+
+msgctxt "#64566"
+msgid "Hades upscaler off"
+msgstr "Hades-upscaler uit"
+
+msgctxt "#64567"
+msgid "Upscaler stopped (slow or failed)"
+msgstr "Upscaler gestopt (te traag of fout)"
+
+msgctxt "#64568"
+msgid "Scaling"
+msgstr "Schalen"
+
+msgctxt "#64569"
+msgid "Upscaler skipped (too little zoom)"
+msgstr "Upscaler overgeslagen (te weinig zoom)"
+
+msgctxt "#64570"
+msgid "No upscaler over the HDR tunnel"
+msgstr "Geen upscaler in de HDR-tunnel"
+
+msgctxt "#64571"
+msgid "Upscaler unused for this picture"
+msgstr "Geen upscaler voor dit beeld"
+
+msgctxt "#64572"
+msgid "Waiting for picture data"
+msgstr "Wachten op beeldgegevens"
+
+msgctxt "#64573"
+msgid "Tones mapped by TV (TV-led DV)"
+msgstr "Tv past de tinten aan (TV-led DV)"
+
+msgctxt "#64574"
+msgid "No Hades tone curve"
+msgstr "Geen tooncurve van Hades"
+
+msgctxt "#64575"
+msgid "HDR mapped by the display"
+msgstr "Scherm past HDR aan"
+
+msgctxt "#64576"
+msgid "HDR10+ within display range"
+msgstr "HDR10+ binnen het bereik van het scherm"
+
+msgctxt "#64577"
+msgid "Tone curve from HDR10+ metadata"
+msgstr "Tooncurve uit HDR10+-metadata"
+
+msgctxt "#64578"
+msgid "Curve (video)"
+msgstr "Tooncurve (video)"
+
+msgctxt "#64579"
+msgid "Curve (profile)"
+msgstr "Tooncurve (profiel)"
+
+msgctxt "#64580"
+msgid "Tone curve"
+msgstr "Tooncurve"
+
+msgctxt "#64581"
+msgid "Do the menu colors look right? Keep SDR menus in BT.2020? Without a Yes, the menus return to BT.709 in {0} seconds."
+msgstr "Zien de menukleuren er goed uit? SDR-menu’s in BT.2020 behouden? Als je niet voor Ja kiest, schakelen de menu’s over {0} seconden terug naar BT.709."
+
+msgctxt "#64582"
+msgid "Enter a value from {0} to {1} in steps of {2}."
+msgstr "Voer een waarde van {0} tot {1} in met stappen van {2}."
+
+msgctxt "#64583"
+msgid "Use Dolby Vision for this video"
+msgstr "Dolby Vision gebruiken voor deze video"
+
+msgctxt "#64584"
+msgid "Return to SDR for this video"
+msgstr "Terug naar SDR voor deze video"
+
+msgctxt "#64585"
+msgid "Dolby Vision is unavailable for this video on the current display."
+msgstr "Dolby Vision is voor deze video niet beschikbaar op het huidige scherm."

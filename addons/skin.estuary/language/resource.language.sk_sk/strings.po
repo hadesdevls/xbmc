@@ -8511,3 +8511,95 @@ msgstr "Žiadny (každé nastavenie, ako je)"
 #~ msgctxt "#31138"
 #~ msgid "Player process info"
 #~ msgstr "Informácie o procese prehrávača"
+
+msgctxt "#57713"
+msgid "Test interrupted. The previous result is unchanged."
+msgstr "Test bol prerušený. Predchádzajúci výsledok sa nezmenil."
+
+msgctxt "#64564"
+msgid "SDR menus in BT.2020"
+msgstr "Ponuky SDR vo farebnom priestore BT.2020"
+
+msgctxt "#64565"
+msgid "Use this if your display expects SDR in BT.2020. Hades converts the menu colors when the display and the driver support BT.2020 RGB. Turn off Dolby Vision and HDR10 for the menus first. Video and its controls keep their own settings."
+msgstr "Túto možnosť zapnite, ak váš displej očakáva signál SDR vo farebnom priestore BT.2020. Hades prevedie farby ponúk, ak displej aj ovládač podporujú BT.2020 RGB. Najprv pre ponuky vypnite Dolby Vision a HDR10. Video a jeho ovládacie prvky si zachovajú vlastné nastavenia."
+
+msgctxt "#64566"
+msgid "Hades upscaler off"
+msgstr "Zvyšovanie rozlíšenia v systéme Hades vypnuté"
+
+msgctxt "#64567"
+msgid "Upscaler stopped (slow or failed)"
+msgstr "Zvyšovanie zastavené (oneskorenie či chyba)"
+
+msgctxt "#64568"
+msgid "Scaling"
+msgstr "Zmena mierky"
+
+msgctxt "#64569"
+msgid "Upscaler skipped (too little zoom)"
+msgstr "Rozlíšenie nezvýšené (malé priblíženie)"
+
+msgctxt "#64570"
+msgid "No upscaler over the HDR tunnel"
+msgstr "Bez zvýšenia rozlíšenia v tuneli HDR"
+
+msgctxt "#64571"
+msgid "Upscaler unused for this picture"
+msgstr "Rozlíšenie tohto obrazu sa nezvyšuje"
+
+msgctxt "#64572"
+msgid "Waiting for picture data"
+msgstr "Čaká sa na obrazové údaje"
+
+msgctxt "#64573"
+msgid "Tones mapped by TV (TV-led DV)"
+msgstr "Tóny mapuje televízor (TV-led DV)"
+
+msgctxt "#64574"
+msgid "No Hades tone curve"
+msgstr "Bez tónovej krivky systému Hades"
+
+msgctxt "#64575"
+msgid "HDR mapped by the display"
+msgstr "HDR mapuje displej"
+
+msgctxt "#64576"
+msgid "HDR10+ within display range"
+msgstr "HDR10+ v rozsahu displeja"
+
+msgctxt "#64577"
+msgid "Tone curve from HDR10+ metadata"
+msgstr "Tónová krivka z metadát HDR10+"
+
+msgctxt "#64578"
+msgid "Curve (video)"
+msgstr "Krivka (video)"
+
+msgctxt "#64579"
+msgid "Curve (profile)"
+msgstr "Krivka (profil)"
+
+msgctxt "#64580"
+msgid "Tone curve"
+msgstr "Tónová krivka"
+
+msgctxt "#64581"
+msgid "Do the menu colors look right? Keep SDR menus in BT.2020? Without a Yes, the menus return to BT.709 in {0} seconds."
+msgstr "Vyzerajú farby ponúk správne? Ponechať ponuky SDR vo farebnom priestore BT.2020? Ak nevyberiete možnosť „Áno“, ponuky sa o {0} s vrátia k BT.709."
+
+msgctxt "#64582"
+msgid "Enter a value from {0} to {1} in steps of {2}."
+msgstr "Zadajte hodnotu od {0} do {1} s krokom {2}."
+
+msgctxt "#64583"
+msgid "Use Dolby Vision for this video"
+msgstr "Použiť Dolby Vision pre toto video"
+
+msgctxt "#64584"
+msgid "Return to SDR for this video"
+msgstr "Vrátiť sa pri tomto videu k SDR"
+
+msgctxt "#64585"
+msgid "Dolby Vision is unavailable for this video on the current display."
+msgstr "Na tomto displeji nie je pre toto video k dispozícii Dolby Vision."

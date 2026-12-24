@@ -8491,3 +8491,95 @@ msgstr "Sjálvvirkandi (eftir treytum profilanna)"
 msgctxt "#60802"
 msgid "None (each setting as it is)"
 msgstr "Eingin (hvørt stilling, sum hon er)"
+
+msgctxt "#57713"
+msgid "Test interrupted. The previous result is unchanged."
+msgstr "Royndin varð avbrotin. Fyrra úrslitið er óbroytt."
+
+msgctxt "#64564"
+msgid "SDR menus in BT.2020"
+msgstr "SDR-valmyndir í BT.2020"
+
+msgctxt "#64565"
+msgid "Use this if your display expects SDR in BT.2020. Hades converts the menu colors when the display and the driver support BT.2020 RGB. Turn off Dolby Vision and HDR10 for the menus first. Video and its controls keep their own settings."
+msgstr "Brúka hetta, um skíggin væntar SDR í BT.2020. Hades umroknar litirnar í valmyndunum, tá ið skíggin og drívarin stuðla BT.2020 RGB. Sløkk fyrst fyri Dolby Vision og HDR10 í valmyndunum. Sjónbandið og stýriknapparnir varðveita sínar egnu stillingar."
+
+msgctxt "#64566"
+msgid "Hades upscaler off"
+msgstr "Uppskalering í Hades sløkt"
+
+msgctxt "#64567"
+msgid "Upscaler stopped (slow or failed)"
+msgstr "Uppskalering steðgað (sein ella feilur)"
+
+msgctxt "#64568"
+msgid "Scaling"
+msgstr "Skalering"
+
+msgctxt "#64569"
+msgid "Upscaler skipped (too little zoom)"
+msgstr "Uppskalering lopin um (ov lítil størking)"
+
+msgctxt "#64570"
+msgid "No upscaler over the HDR tunnel"
+msgstr "Eingin uppskalering í HDR-tunlinum"
+
+msgctxt "#64571"
+msgid "Upscaler unused for this picture"
+msgstr "Eingin uppskalering av hesi myndini"
+
+msgctxt "#64572"
+msgid "Waiting for picture data"
+msgstr "Bíðar eftir myndardátum"
+
+msgctxt "#64573"
+msgid "Tones mapped by TV (TV-led DV)"
+msgstr "Sjónvarpið lagar tónarnar til (TV-led DV)"
+
+msgctxt "#64574"
+msgid "No Hades tone curve"
+msgstr "Eingin tónakurva frá Hades"
+
+msgctxt "#64575"
+msgid "HDR mapped by the display"
+msgstr "Skíggin lagar HDR til"
+
+msgctxt "#64576"
+msgid "HDR10+ within display range"
+msgstr "HDR10+ innan fyri økið hjá skíggjanum"
+
+msgctxt "#64577"
+msgid "Tone curve from HDR10+ metadata"
+msgstr "Tónakurva úr HDR10+-metadátum"
+
+msgctxt "#64578"
+msgid "Curve (video)"
+msgstr "Kurva (sjónband)"
+
+msgctxt "#64579"
+msgid "Curve (profile)"
+msgstr "Kurva (profilur)"
+
+msgctxt "#64580"
+msgid "Tone curve"
+msgstr "Tónakurva"
+
+msgctxt "#64581"
+msgid "Do the menu colors look right? Keep SDR menus in BT.2020? Without a Yes, the menus return to BT.709 in {0} seconds."
+msgstr "Síggja litirnir í valmyndunum rættir út? Varðveita SDR-valmyndirnar í BT.2020? Velur tú ikki Ja, fara valmyndirnar aftur til BT.709 um {0} sekund."
+
+msgctxt "#64582"
+msgid "Enter a value from {0} to {1} in steps of {2}."
+msgstr "Skriva eitt virði frá {0} til {1} í stigum á {2}."
+
+msgctxt "#64583"
+msgid "Use Dolby Vision for this video"
+msgstr "Brúka Dolby Vision til hetta sjónbandið"
+
+msgctxt "#64584"
+msgid "Return to SDR for this video"
+msgstr "Far aftur til SDR fyri hetta sjónbandið"
+
+msgctxt "#64585"
+msgid "Dolby Vision is unavailable for this video on the current display."
+msgstr "Dolby Vision er ikki tøkt til hetta sjónbandið á hesum skíggjanum."

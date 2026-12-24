@@ -8515,3 +8515,95 @@ msgstr "Puudub (iga säte nii, nagu on)"
 #~ msgctxt "#31138"
 #~ msgid "Player process info"
 #~ msgstr "Pleieri protsesside teave"
+
+msgctxt "#57713"
+msgid "Test interrupted. The previous result is unchanged."
+msgstr "Test katkestati. Eelmine tulemus jäi muutmata."
+
+msgctxt "#64564"
+msgid "SDR menus in BT.2020"
+msgstr "SDR-menüüd värviruumis BT.2020"
+
+msgctxt "#64565"
+msgid "Use this if your display expects SDR in BT.2020. Hades converts the menu colors when the display and the driver support BT.2020 RGB. Turn off Dolby Vision and HDR10 for the menus first. Video and its controls keep their own settings."
+msgstr "Lülita sisse, kui ekraan eeldab SDR-signaali värviruumis BT.2020. Hades teisendab menüüde värvid, kui ekraan ja draiver toetavad värviruumi BT.2020 RGB. Esmalt lülita menüüde jaoks välja Dolby Vision ja HDR10. Videole ja selle juhtnuppudele jäävad nende enda sätted."
+
+msgctxt "#64566"
+msgid "Hades upscaler off"
+msgstr "Hadesi suurendus on välja lülitatud"
+
+msgctxt "#64567"
+msgid "Upscaler stopped (slow or failed)"
+msgstr "Suurendamine peatati (aeglus või tõrge)"
+
+msgctxt "#64568"
+msgid "Scaling"
+msgstr "Skaleerimine"
+
+msgctxt "#64569"
+msgid "Upscaler skipped (too little zoom)"
+msgstr "Suurendamine jäeti vahele (liiga väike suum)"
+
+msgctxt "#64570"
+msgid "No upscaler over the HDR tunnel"
+msgstr "HDR-tunnelis suurendamist ei kasutata"
+
+msgctxt "#64571"
+msgid "Upscaler unused for this picture"
+msgstr "Seda pilti ei suurendata"
+
+msgctxt "#64572"
+msgid "Waiting for picture data"
+msgstr "Pildiandmete ootel"
+
+msgctxt "#64573"
+msgid "Tones mapped by TV (TV-led DV)"
+msgstr "Toone teisendab teler (TV-led DV)"
+
+msgctxt "#64574"
+msgid "No Hades tone curve"
+msgstr "Ilma Hadesi toonikõverata"
+
+msgctxt "#64575"
+msgid "HDR mapped by the display"
+msgstr "HDR-i teisendab ekraan"
+
+msgctxt "#64576"
+msgid "HDR10+ within display range"
+msgstr "HDR10+ jääb ekraani vahemikku"
+
+msgctxt "#64577"
+msgid "Tone curve from HDR10+ metadata"
+msgstr "Toonikõver HDR10+ metaandmetest"
+
+msgctxt "#64578"
+msgid "Curve (video)"
+msgstr "Kõver (video)"
+
+msgctxt "#64579"
+msgid "Curve (profile)"
+msgstr "Kõver (profiil)"
+
+msgctxt "#64580"
+msgid "Tone curve"
+msgstr "Toonikõver"
+
+msgctxt "#64581"
+msgid "Do the menu colors look right? Keep SDR menus in BT.2020? Without a Yes, the menus return to BT.709 in {0} seconds."
+msgstr "Kas menüüde värvid on õiged? Kas jätta SDR-menüüd värviruumi BT.2020? Kui sa ei vali „Jah“, taastatakse menüüdes BT.709 {0} sekundi pärast."
+
+msgctxt "#64582"
+msgid "Enter a value from {0} to {1} in steps of {2}."
+msgstr "Sisesta väärtus vahemikus {0} kuni {1} sammuga {2}."
+
+msgctxt "#64583"
+msgid "Use Dolby Vision for this video"
+msgstr "Kasuta selle video jaoks Dolby Visionit"
+
+msgctxt "#64584"
+msgid "Return to SDR for this video"
+msgstr "Kasuta selle video jaoks uuesti SDR-i"
+
+msgctxt "#64585"
+msgid "Dolby Vision is unavailable for this video on the current display."
+msgstr "Sellel ekraanil pole Dolby Vision selle video jaoks saadaval."

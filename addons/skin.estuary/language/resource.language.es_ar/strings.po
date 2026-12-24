@@ -8529,3 +8529,15 @@ msgstr "¿Se ven bien los colores del menú? ¿Mantener los menús SDR en BT.202
 msgctxt "#64582"
 msgid "Enter a value from {0} to {1} in steps of {2}."
 msgstr "Escribe un valor entre {0} y {1} en incrementos de {2}."
+
+msgctxt "#64583"
+msgid "Use Dolby Vision for this video"
+msgstr "Usar Dolby Vision para este video"
+
+msgctxt "#64584"
+msgid "Return to SDR for this video"
+msgstr "Volver a SDR para este video"
+
+msgctxt "#64585"
+msgid "Dolby Vision is unavailable for this video on the current display."
+msgstr "Dolby Vision no está disponible para este video en la pantalla actual."

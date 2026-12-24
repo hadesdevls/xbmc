@@ -8503,3 +8503,95 @@ msgstr "ไม่มี (แต่ละการตั้งค่าตาม�
 #~ msgctxt "#31138"
 #~ msgid "Player process info"
 #~ msgstr "ข้อมูลการดำเนินการของตัวเล่น"
+
+msgctxt "#57713"
+msgid "Test interrupted. The previous result is unchanged."
+msgstr "การทดสอบหยุดชะงัก ผลการทดสอบครั้งก่อนยังคงเดิม"
+
+msgctxt "#64564"
+msgid "SDR menus in BT.2020"
+msgstr "เมนู SDR ในปริภูมิสี BT.2020"
+
+msgctxt "#64565"
+msgid "Use this if your display expects SDR in BT.2020. Hades converts the menu colors when the display and the driver support BT.2020 RGB. Turn off Dolby Vision and HDR10 for the menus first. Video and its controls keep their own settings."
+msgstr "ใช้ตัวเลือกนี้หากจอแสดงผลต้องการสัญญาณ SDR ในปริภูมิสี BT.2020 หากจอแสดงผลและไดรเวอร์รองรับ BT.2020 RGB ระบบ Hades จะแปลงสีของเมนู ให้ปิด Dolby Vision และ HDR10 สำหรับเมนูก่อน วิดีโอและส่วนควบคุมการเล่นจะยังคงใช้การตั้งค่าของตนเอง"
+
+msgctxt "#64566"
+msgid "Hades upscaler off"
+msgstr "ปิดตัวเพิ่มความละเอียดของ Hades อยู่"
+
+msgctxt "#64567"
+msgid "Upscaler stopped (slow or failed)"
+msgstr "ตัวเพิ่มความละเอียดหยุดทำงาน (ช้าหรือทำงานล้มเหลว)"
+
+msgctxt "#64568"
+msgid "Scaling"
+msgstr "การปรับขนาด"
+
+msgctxt "#64569"
+msgid "Upscaler skipped (too little zoom)"
+msgstr "ข้ามการเพิ่มความละเอียด (ซูมน้อยเกินไป)"
+
+msgctxt "#64570"
+msgid "No upscaler over the HDR tunnel"
+msgstr "ไม่เพิ่มความละเอียดในโหมดอุโมงค์ HDR"
+
+msgctxt "#64571"
+msgid "Upscaler unused for this picture"
+msgstr "ไม่ได้ใช้ตัวเพิ่มความละเอียดกับภาพนี้"
+
+msgctxt "#64572"
+msgid "Waiting for picture data"
+msgstr "กำลังรอข้อมูลภาพ"
+
+msgctxt "#64573"
+msgid "Tones mapped by TV (TV-led DV)"
+msgstr "ทีวีปรับโทนภาพ (TV-led DV)"
+
+msgctxt "#64574"
+msgid "No Hades tone curve"
+msgstr "ไม่มีเส้นโค้งโทนภาพของ Hades"
+
+msgctxt "#64575"
+msgid "HDR mapped by the display"
+msgstr "จอแสดงผลปรับโทนภาพ HDR"
+
+msgctxt "#64576"
+msgid "HDR10+ within display range"
+msgstr "HDR10+ อยู่ในช่วงที่จอแสดงผลรองรับ"
+
+msgctxt "#64577"
+msgid "Tone curve from HDR10+ metadata"
+msgstr "เส้นโค้งโทนภาพจากเมทาดาทา HDR10+"
+
+msgctxt "#64578"
+msgid "Curve (video)"
+msgstr "เส้นโค้ง (วิดีโอ)"
+
+msgctxt "#64579"
+msgid "Curve (profile)"
+msgstr "เส้นโค้ง (โปรไฟล์)"
+
+msgctxt "#64580"
+msgid "Tone curve"
+msgstr "เส้นโค้งโทนภาพ"
+
+msgctxt "#64581"
+msgid "Do the menu colors look right? Keep SDR menus in BT.2020? Without a Yes, the menus return to BT.709 in {0} seconds."
+msgstr "สีของเมนูดูถูกต้องหรือไม่ ต้องการให้เมนู SDR ใช้ BT.2020 ต่อไปหรือไม่ หากไม่เลือก “ใช่” เมนูจะกลับไปใช้ BT.709 ในอีก {0} วินาที"
+
+msgctxt "#64582"
+msgid "Enter a value from {0} to {1} in steps of {2}."
+msgstr "ป้อนค่าตั้งแต่ {0} ถึง {1} โดยเพิ่มทีละ {2}"
+
+msgctxt "#64583"
+msgid "Use Dolby Vision for this video"
+msgstr "ใช้ Dolby Vision สำหรับวิดีโอนี้"
+
+msgctxt "#64584"
+msgid "Return to SDR for this video"
+msgstr "กลับไปใช้ SDR สำหรับวิดีโอนี้"
+
+msgctxt "#64585"
+msgid "Dolby Vision is unavailable for this video on the current display."
+msgstr "จอแสดงผลปัจจุบันไม่รองรับ Dolby Vision สำหรับวิดีโอนี้"

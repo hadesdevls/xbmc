@@ -8491,3 +8491,95 @@ msgstr "အလိုအလျောက် (ပရိုဖိုင်မျာ�
 msgctxt "#60802"
 msgid "None (each setting as it is)"
 msgstr "မရှိ (ဆက်တင်တစ်ခုစီ ရှိသည့်အတိုင်း)"
+
+msgctxt "#57713"
+msgid "Test interrupted. The previous result is unchanged."
+msgstr "စမ်းသပ်မှု ရပ်တန့်သွားပါသည်။ ယခင်ရလဒ် မပြောင်းလဲပါ။"
+
+msgctxt "#64564"
+msgid "SDR menus in BT.2020"
+msgstr "SDR မီနူးများကို BT.2020 ဖြင့် ပြရန်"
+
+msgctxt "#64565"
+msgid "Use this if your display expects SDR in BT.2020. Hades converts the menu colors when the display and the driver support BT.2020 RGB. Turn off Dolby Vision and HDR10 for the menus first. Video and its controls keep their own settings."
+msgstr "သင့်မျက်နှာပြင်က BT.2020 အရောင်စနစ်ဖြင့် SDR အချက်ပြမှုကို လိုအပ်လျှင် ဤရွေးချယ်မှုကို သုံးပါ။ မျက်နှာပြင်နှင့် ဒရိုင်ဘာ နှစ်ခုလုံးက BT.2020 RGB ကို ပံ့ပိုးလျှင် Hades က မီနူးအရောင်များကို ပြောင်းပေးပါသည်။ မီနူးများအတွက် Dolby Vision နှင့် HDR10 ကို ဦးစွာ ပိတ်ပါ။ ဗီဒီယိုနှင့် ဖွင့်ကြည့်မှုထိန်းချုပ်ခလုတ်များက မူလဆက်တင်များကို ဆက်သုံးပါမည်။"
+
+msgctxt "#64566"
+msgid "Hades upscaler off"
+msgstr "Hades ရုပ်ထွက်မြှင့်စနစ် ပိတ်ထားသည်"
+
+msgctxt "#64567"
+msgid "Upscaler stopped (slow or failed)"
+msgstr "ရုပ်ထွက်မြှင့်စနစ် ရပ်သွားသည် (နှေး သို့မဟုတ် ချို့ယွင်း)"
+
+msgctxt "#64568"
+msgid "Scaling"
+msgstr "အရွယ်အစား ချိန်ညှိမှု"
+
+msgctxt "#64569"
+msgid "Upscaler skipped (too little zoom)"
+msgstr "ရုပ်ထွက်မမြှင့်ပါ (ပုံချဲ့နှုန်း နည်းလွန်းသည်)"
+
+msgctxt "#64570"
+msgid "No upscaler over the HDR tunnel"
+msgstr "HDR ဥမင်စနစ်တွင် ရုပ်ထွက်မမြှင့်ပါ"
+
+msgctxt "#64571"
+msgid "Upscaler unused for this picture"
+msgstr "ဤပုံအတွက် ရုပ်ထွက်မြှင့်စနစ် မသုံးပါ"
+
+msgctxt "#64572"
+msgid "Waiting for picture data"
+msgstr "ပုံဒေတာကို စောင့်နေသည်"
+
+msgctxt "#64573"
+msgid "Tones mapped by TV (TV-led DV)"
+msgstr "တီဗီက အလင်းအမှောင် ချိန်ညှိသည် (TV-led DV)"
+
+msgctxt "#64574"
+msgid "No Hades tone curve"
+msgstr "Hades အလင်းအမှောင်မျဉ်းကွေး မရှိပါ"
+
+msgctxt "#64575"
+msgid "HDR mapped by the display"
+msgstr "မျက်နှာပြင်က HDR ကို ချိန်ညှိသည်"
+
+msgctxt "#64576"
+msgid "HDR10+ within display range"
+msgstr "HDR10+ ကို မျက်နှာပြင်က အပြည့်ပြသနိုင်သည်"
+
+msgctxt "#64577"
+msgid "Tone curve from HDR10+ metadata"
+msgstr "HDR10+ မက်တာဒေတာမှ အလင်းအမှောင်မျဉ်းကွေး"
+
+msgctxt "#64578"
+msgid "Curve (video)"
+msgstr "မျဉ်းကွေး (ဗီဒီယို)"
+
+msgctxt "#64579"
+msgid "Curve (profile)"
+msgstr "မျဉ်းကွေး (ပရိုဖိုင်)"
+
+msgctxt "#64580"
+msgid "Tone curve"
+msgstr "အလင်းအမှောင်မျဉ်းကွေး"
+
+msgctxt "#64581"
+msgid "Do the menu colors look right? Keep SDR menus in BT.2020? Without a Yes, the menus return to BT.709 in {0} seconds."
+msgstr "မီနူးအရောင်များ မှန်ကန်ပါသလား။ SDR မီနူးများကို BT.2020 ဖြင့် ဆက်ပြမလား။ “ဟုတ်ကဲ့” ကို မရွေးပါက {0} စက္ကန့်အကြာတွင် မီနူးများသည် BT.709 သို့ ပြန်ပြောင်းသွားပါမည်။"
+
+msgctxt "#64582"
+msgid "Enter a value from {0} to {1} in steps of {2}."
+msgstr "{0} မှ {1} အတွင်း {2} စီ တိုးသည့် တန်ဖိုးတစ်ခုကို ထည့်ပါ။"
+
+msgctxt "#64583"
+msgid "Use Dolby Vision for this video"
+msgstr "ဤဗီဒီယိုအတွက် Dolby Vision သုံးရန်"
+
+msgctxt "#64584"
+msgid "Return to SDR for this video"
+msgstr "ဤဗီဒီယိုအတွက် SDR သို့ ပြန်ပြောင်းရန်"
+
+msgctxt "#64585"
+msgid "Dolby Vision is unavailable for this video on the current display."
+msgstr "လက်ရှိမျက်နှာပြင်တွင် ဤဗီဒီယိုအတွက် Dolby Vision ကို အသုံးပြု၍ မရပါ။"

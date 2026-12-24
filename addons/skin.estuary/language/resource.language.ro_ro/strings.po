@@ -8507,3 +8507,95 @@ msgstr "Niciunul (fiecare setare cum este)"
 #~ msgctxt "#31138"
 #~ msgid "Player process info"
 #~ msgstr "Informații de procesare player"
+
+msgctxt "#57713"
+msgid "Test interrupted. The previous result is unchanged."
+msgstr "Test întrerupt. Rezultatul anterior rămâne neschimbat."
+
+msgctxt "#64564"
+msgid "SDR menus in BT.2020"
+msgstr "Meniuri SDR în BT.2020"
+
+msgctxt "#64565"
+msgid "Use this if your display expects SDR in BT.2020. Hades converts the menu colors when the display and the driver support BT.2020 RGB. Turn off Dolby Vision and HDR10 for the menus first. Video and its controls keep their own settings."
+msgstr "Folosește această opțiune dacă ecranul așteaptă un semnal SDR în BT.2020. Hades convertește culorile meniurilor dacă ecranul și driverul acceptă BT.2020 RGB. Dezactivează mai întâi Dolby Vision și HDR10 pentru meniuri. Videoclipul și comenzile sale își păstrează propriile setări."
+
+msgctxt "#64566"
+msgid "Hades upscaler off"
+msgstr "Suprascalare Hades dezactivată"
+
+msgctxt "#64567"
+msgid "Upscaler stopped (slow or failed)"
+msgstr "Suprascalare oprită (prea lentă sau eșuată)"
+
+msgctxt "#64568"
+msgid "Scaling"
+msgstr "Scalare"
+
+msgctxt "#64569"
+msgid "Upscaler skipped (too little zoom)"
+msgstr "Suprascalare omisă (zoom insuficient)"
+
+msgctxt "#64570"
+msgid "No upscaler over the HDR tunnel"
+msgstr "Fără suprascalare în tunelul HDR"
+
+msgctxt "#64571"
+msgid "Upscaler unused for this picture"
+msgstr "Fără suprascalare pentru această imagine"
+
+msgctxt "#64572"
+msgid "Waiting for picture data"
+msgstr "Se așteaptă datele imaginii"
+
+msgctxt "#64573"
+msgid "Tones mapped by TV (TV-led DV)"
+msgstr "Tonuri adaptate de televizor (TV-led DV)"
+
+msgctxt "#64574"
+msgid "No Hades tone curve"
+msgstr "Fără curbă tonală Hades"
+
+msgctxt "#64575"
+msgid "HDR mapped by the display"
+msgstr "HDR adaptat de ecran"
+
+msgctxt "#64576"
+msgid "HDR10+ within display range"
+msgstr "HDR10+ în limitele ecranului"
+
+msgctxt "#64577"
+msgid "Tone curve from HDR10+ metadata"
+msgstr "Curbă tonală din metadatele HDR10+"
+
+msgctxt "#64578"
+msgid "Curve (video)"
+msgstr "Curbă (video)"
+
+msgctxt "#64579"
+msgid "Curve (profile)"
+msgstr "Curbă (profil)"
+
+msgctxt "#64580"
+msgid "Tone curve"
+msgstr "Curbă tonală"
+
+msgctxt "#64581"
+msgid "Do the menu colors look right? Keep SDR menus in BT.2020? Without a Yes, the menus return to BT.709 in {0} seconds."
+msgstr "Culorile meniurilor arată bine? Păstrezi meniurile SDR în BT.2020? Dacă nu alegi Da, meniurile vor reveni la BT.709 în {0} secunde."
+
+msgctxt "#64582"
+msgid "Enter a value from {0} to {1} in steps of {2}."
+msgstr "Introdu o valoare între {0} și {1}, în pași de {2}."
+
+msgctxt "#64583"
+msgid "Use Dolby Vision for this video"
+msgstr "Folosește Dolby Vision pentru acest videoclip"
+
+msgctxt "#64584"
+msgid "Return to SDR for this video"
+msgstr "Revino la SDR pentru acest videoclip"
+
+msgctxt "#64585"
+msgid "Dolby Vision is unavailable for this video on the current display."
+msgstr "Dolby Vision nu este disponibil pentru acest videoclip pe ecranul actual."
