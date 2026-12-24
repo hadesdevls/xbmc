@@ -419,6 +419,10 @@ public:
   //! Hades: native output as Dolby Vision Low-Latency where the display offers no other (its game
   //! mode), mapped to the display by Hades; from the next video
   static constexpr auto SETTING_VIDEOSCREEN_HADESDVLOWLATENCY = "videoscreen.hadesdvlowlatency";
+  //! Hades: native Dolby Vision is sent without the trims of its metadata (levels 2 and 8, and
+  //! 10, the targets of level 8), for displays that map it better without them (some
+  //! projectors); from the next video (CDVEngineSettings::trims)
+  static constexpr auto SETTING_VIDEOSCREEN_HADESDVNOTRIMS = "videoscreen.hadesdvnotrims";
   //! Hades: Dolby Vision sent as HDR10 is mapped to the display (0: no, as mastered; 1: to the
   //! peak and gamut below), for displays that map HDR10 poorly (dvbridge_hdr10_mapping)
   static constexpr auto SETTING_VIDEOSCREEN_HADESDVHDR10MAP = "videoscreen.hadesdvhdr10map";

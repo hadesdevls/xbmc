@@ -2236,3 +2236,15 @@ msgstr "v2.9 (TV con gestión de pantalla 2)"
 msgctxt "#32052"
 msgid "v2.9 (TV with display management 3)"
 msgstr "v2.9 (TV con gestión de pantalla 3)"
+
+#: addons/skin.estuary/xml/DialogPlayerProcessInfo.xml
+#. Hades, row on the Dolby Vision page of the player information: the trims of the RPU (levels 2 and 8) that the display is not sent, because the setting "Dolby Vision: leave out the trims" (#40920) says so
+msgctxt "#32090"
+msgid "Trims"
+msgstr "Trims"
+
+#: addons/skin.estuary/xml/DialogPlayerProcessInfo.xml
+#. Hades, the value of the row #32090
+msgctxt "#32091"
+msgid "left out, as the settings say"
+msgstr "omitidos, como dicen los ajustes"
