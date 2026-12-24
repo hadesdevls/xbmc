@@ -76,8 +76,11 @@ void PAPlayer::SoftStart(bool wait/* = false */)
       continue;
     if (si->m_pausedSeek >= 0)
     {
-      if (si->m_seekFrame >= 0)
+      if (si->m_seekFrame >= 0 && !si->m_decoderLost)
         continue;
+      // Without a decoder nothing can seek, and a paused stream never drains.
+      if (si->m_decoderLost)
+        si->m_stream->Flush();
       // An audio stream change has already primed the new stream here.
       si->m_pausedSeek = -1;
     }
