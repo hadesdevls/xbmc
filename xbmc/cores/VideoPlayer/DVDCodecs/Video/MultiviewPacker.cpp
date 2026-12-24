@@ -106,6 +106,12 @@ bool CMultiviewPacker::Pack(const AVFrame* base, const AVFrame* other)
     av_frame_unref(m_packed);
     return false;
   }
+  // The picture is shown at the presentation time of its base view, the time that the two
+  // views were paired by. Kodi shows a picture at the time that the decoder guesses for it,
+  // and for this decoder the guess is not that time everywhere: it takes a time that comes
+  // twice, once for each view, for a fault of the stream, and may then go by decoding times.
+  if (base->pts != AV_NOPTS_VALUE)
+    m_packed->best_effort_timestamp = base->pts;
 
   // a base view that goes out alone is what both eyes see
   const AVFrame* second = other ? other : base;
