@@ -62,7 +62,12 @@ public:
   // Each of these returns an empty string, or the word of what happened: one of hades-meter's
   // ("none", "gone", "misread"...), "absent" (there is no such program), "stopped" (Cancel()) or
   // "nonsense" (it said what it should not)
-  std::string Open(); //!< nothing of what had been chosen before is of this one
+  /*!
+   * \brief The meter; nothing of what had been chosen before is of this one
+   * \param codes those that some meters ask for before they do anything (Codes.h). The program is told them only if
+   *        this one asks. "codes": it does, and there are none; "locked": none of them is its own
+   */
+  std::string Open(std::string_view codes = {});
   /*!
    * \brief The kind of display that it looks at: a word of KINDS, or "any"
    *
@@ -97,6 +102,7 @@ public:
 
 private:
   std::string Connect();
+  std::string Greet(bool codes);
   std::string Say(std::string_view line, std::string_view data = {});
   std::string Hear(std::string& line);
   std::string Ask(std::string_view line, std::string_view first, std::string& rest,
@@ -111,6 +117,7 @@ private:
   std::vector<Type> m_types;
   std::string m_chosen;
   std::string m_file;
+  std::string m_codes;
   std::atomic<bool> m_cancelled{false};
 };
 

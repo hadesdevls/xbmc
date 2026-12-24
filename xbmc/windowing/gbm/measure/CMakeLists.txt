@@ -1,4 +1,7 @@
+find_package(LibLZMA REQUIRED)
+
 set(SOURCES Calibration.cpp
+            Codes.cpp
             DisplayModel.cpp
             Guide.cpp
             GuideWords.cpp
@@ -6,6 +9,7 @@ set(SOURCES Calibration.cpp
             MeterLink.cpp)
 
 set(HEADERS Calibration.h
+            Codes.h
             Colour.h
             Correction.h
             Curve.h
@@ -21,6 +25,7 @@ if(ENABLE_DVBRIDGE)
 endif()
 
 core_add_library(windowing_gbm_measure)
+target_link_libraries(${CORE_LIBRARY} PRIVATE LibLZMA::LibLZMA)
 if(ENABLE_DVBRIDGE)
   target_link_libraries(${CORE_LIBRARY} PRIVATE dvbridge_core)
   target_compile_definitions(${CORE_LIBRARY} PRIVATE HAVE_DVBRIDGE=1)

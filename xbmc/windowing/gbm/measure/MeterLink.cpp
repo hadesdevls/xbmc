@@ -16,6 +16,7 @@
 #include <cmath>
 #include <cstring>
 #include <iterator>
+#include <thread>
 #include <utility>
 
 #include <poll.h>
@@ -210,9 +211,9 @@ std::string CMeterLink::Ask(std::string_view line, std::string_view first, std::
   const std::string_view word = Word(left);
   if (word == "error")
   {
-    static constexpr std::array<std::string_view, 15> ERRORS{
-        "none",     "busy",   "wrong",   "locked",     "gone",        "silent", "black",   "light",
-        "position", "bright", "misread", "impossible", "unsupported", "file",   "internal"};
+    static constexpr std::array<std::string_view, 16> ERRORS{
+        "none",   "busy",     "wrong",  "codes",   "locked",     "gone",        "silent", "black",
+        "light",  "position", "bright", "misread", "impossible", "unsupported", "file",   "internal"};
     const std::string error(Word(left));
     if (std::ranges::find(ERRORS, error) == ERRORS.end())
       return Nonsense();
@@ -225,14 +226,31 @@ std::string CMeterLink::Ask(std::string_view line, std::string_view first, std::
   return {};
 }
 
-std::string CMeterLink::Open()
+std::string CMeterLink::Open(std::string_view codes)
 {
   m_chosen.clear();
   m_file.clear();
+  m_codes = codes;
   return Connect();
 }
 
 std::string CMeterLink::Connect()
+{
+  std::string wrong = Greet(false);
+  if (wrong != "codes" || m_codes.empty())
+    return wrong;
+  // (each connection has a program of its own, and the one that said it may still be ending)
+  for (int i = 0; i < 40; ++i)
+  {
+    wrong = Greet(true);
+    if (wrong != "busy" || m_cancelled)
+      break;
+    std::this_thread::sleep_for(std::chrono::milliseconds(100));
+  }
+  return wrong;
+}
+
+std::string CMeterLink::Greet(bool codes)
 {
   Close();
   m_types.clear();
@@ -256,10 +274,15 @@ std::string CMeterLink::Connect()
   if (line != "hades-meter 1")
     return Nonsense();
 
-  if (std::string wrong = Ask("open", "ok", line); !wrong.empty())
+  std::string refused;
+  if (codes)
+    refused = Ask("codes " + std::to_string(m_codes.size()), "ok", line, m_codes);
+  if (refused.empty())
+    refused = Ask("open", "ok", line);
+  if (!refused.empty())
   {
     Close();
-    return wrong;
+    return refused;
   }
   std::string_view rest = line, model, black, ambient, lights, version;
   if (!Value(rest, "model", model) || !IsWord(model) || !Value(rest, "black", black) ||
