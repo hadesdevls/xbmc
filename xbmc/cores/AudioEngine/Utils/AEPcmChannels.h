@@ -206,6 +206,7 @@ enum class DolbyWhy
   NO_PASSTHROUGH, //!< passthrough, or Dolby Digital passthrough, is off
   NO_DOLBY, //!< the display declares no Dolby Digital (Plus) in more than 2 channels
   NO_ENCODER, //!< no encoder of what the display takes opens
+  NO_OUTPUT, //!< the passthrough output takes neither at the rate it needs (CActiveAESink::SupportsFormat())
 };
 
 struct DolbyChoice
@@ -224,6 +225,11 @@ struct StereoDisplayCase
   bool ac3Passthrough{false};
   bool eac3Passthrough{false};
   DisplayAudio display; //!< of the passthrough output
+  //! the passthrough output takes Dolby Digital Plus, and Dolby Digital, as they go out (2.0 at
+  //! 48 kHz, packed: E-AC-3 at 192 kHz), as CActiveAESink::SupportsFormat() says; Kodi's own
+  //! transcode asks the same of E-AC-3
+  bool eac3OutputTakes{true};
+  bool ac3OutputTakes{true};
 };
 
 /*!
@@ -236,9 +242,12 @@ struct StereoDisplayCase
  * 2 channels of PCM, a multichannel track that Kodi decodes is encoded to Dolby Digital Plus 5.1
  * (where the display declares it in more than 2 channels and its passthrough is on), else to Dolby
  * Digital 5.1 (where the display declares it in more than 2 channels), and passed through, as
- * "Enable Dolby Digital transcoding" does for "Number of channels" at 2.0. Fail closed: nothing
- * declared, passthrough or Dolby Digital passthrough off, or no encoder that opens, and it is mixed
- * down to stereo PCM as before. A display that takes the channels of the setting in PCM gets PCM.
+ * "Enable Dolby Digital transcoding" does for "Number of channels" at 2.0. Each only where the
+ * passthrough output takes it: E-AC-3 is packed at 192 kHz, which an HDMI output limited to the
+ * rates of a display that declares less does not open. Fail closed: nothing declared, passthrough
+ * or Dolby Digital passthrough off, an output that takes neither, or no encoder that opens, and it is
+ * mixed down to stereo PCM as before. A display that takes the channels of the setting in PCM gets
+ * PCM.
  *
  * \param eac3Opens, ac3Opens whether the encoder of each opens (CActiveAE::EncoderOpens())
  */
@@ -252,10 +261,14 @@ constexpr DolbyChoice DolbyForStereoDisplay(const StereoDisplayCase& c, bool eac
   if (!c.passthrough || !c.ac3Passthrough)
     return {DolbyEncode::NONE, DolbyWhy::NO_PASSTHROUGH};
 
-  const bool eac3 = c.eac3Passthrough && c.display.eac3 > 2;
-  const bool ac3 = c.display.ac3 > 2;
-  if (!eac3 && !ac3)
+  const bool eac3Declared = c.eac3Passthrough && c.display.eac3 > 2;
+  const bool ac3Declared = c.display.ac3 > 2;
+  if (!eac3Declared && !ac3Declared)
     return {DolbyEncode::NONE, DolbyWhy::NO_DOLBY};
+  const bool eac3 = eac3Declared && c.eac3OutputTakes;
+  const bool ac3 = ac3Declared && c.ac3OutputTakes;
+  if (!eac3 && !ac3)
+    return {DolbyEncode::NONE, DolbyWhy::NO_OUTPUT};
   if (eac3 && eac3Opens)
     return {DolbyEncode::EAC3, DolbyWhy::ENCODED};
   if (ac3 && ac3Opens)
