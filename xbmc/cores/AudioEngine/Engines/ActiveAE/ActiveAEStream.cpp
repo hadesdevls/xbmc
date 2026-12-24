@@ -450,6 +450,11 @@ double CActiveAEStream::GetDelay()
   return m_activeAE->GetClockDelay(this, GetForwardClockSpeed());
 }
 
+double CActiveAEStream::GetStartDelay()
+{
+  return m_activeAE->GetClockDelay(this, GetForwardClockSpeed(), true);
+}
+
 CAESyncInfo CActiveAEStream::GetSyncInfo()
 {
   CAESyncInfo info;

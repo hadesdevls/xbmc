@@ -97,6 +97,14 @@ public:
   virtual double GetDelay() = 0;
 
   /**
+   * Hades: GetDelay() of a stream that waits paused, for the start of its clock: the clock is
+   * started from this reading, and Resume() follows at once. The output puts no silence of its own
+   * before the first sound of the stream after it, or makes up for what it had to put.
+   * @return seconds
+   */
+  virtual double GetStartDelay() { return GetDelay(); }
+
+  /**
    * Returns info about audio to clock synchronization
    * @return CAESyncInfo
    */

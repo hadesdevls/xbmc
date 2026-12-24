@@ -495,13 +495,18 @@ bool CEngineStats::GetDelayHoldingSilence(AEDelayStatus& status)
 {
   std::unique_lock lock(m_lock);
   const bool anew = !m_silenceHeld || m_sinkSlipped != 0.0;
-  // (what slipped in before counts as any other sound that the output has)
-  m_sinkSlipped = 0.0;
+  HoldSilence();
   GetDelayLocked(status);
+  return anew;
+}
+
+void CEngineStats::HoldSilence()
+{
+  // (m_lock held. What slipped in before counts as any other sound that the output has.)
+  m_sinkSlipped = 0.0;
   m_silenceHeld = true;
   m_silenceHeldAt = std::chrono::steady_clock::now();
   m_beforeMeasured = m_bufferedSamples;
-  return anew;
 }
 
 void CEngineStats::ReleaseSilence()
@@ -671,9 +676,18 @@ void CEngineStats::SetFollowsClock(unsigned int streamid, bool follows)
       str.m_followsClock = follows;
 }
 
-double CEngineStats::GetClockDelay(CActiveAEStream* stream, double speed)
+// The player starts its clock from what a stream that waits paused tells (GetDelay()), and resumes
+// it. An output that is kept alive takes a period of the sink's silence after another meanwhile, and
+// one that started between that reading and the time that the sink heard of the resume was in no
+// count: the sound started a period late (50 ms of PCM, 3 starts of 18 on the simulated device, on a
+// loaded host; left to the player, it stays so), or passthrough left its first packet out for it. The
+// reading that a clock is started from (CActiveAEStream::GetStartDelay()) holds that silence, as the
+// measure of a placed start does.
+double CEngineStats::GetClockDelay(CActiveAEStream* stream, double speed, bool holdSilence)
 {
   std::unique_lock lock(m_lock);
+  if (holdSilence)
+    HoldSilence();
   AEDelayStatus status;
   GetDelay(status, stream);
   const double delay = status.GetDelay();

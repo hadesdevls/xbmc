@@ -278,7 +278,9 @@ public:
   //! Hades: how far the clock of the stream moves on until the next sound added to it is heard (s):
   //! its time, which a clock at a tempo runs through at another speed than time
   //! \param speed what the clock runs at
-  double GetClockDelay(CActiveAEStream* stream, double speed);
+  //! \param holdSilence for a clock that starts now: from this reading until the first packet of the
+  //!        stream, the sink holds its silence, as with GetDelayHoldingSilence()
+  double GetClockDelay(CActiveAEStream* stream, double speed, bool holdSilence = false);
   void GetSyncInfo(CAESyncInfo& info, CActiveAEStream *stream);
   float GetCacheTime(CActiveAEStream *stream);
   float GetCacheTotal();
@@ -323,6 +325,7 @@ protected:
   bool m_sinkStopped{false};
   std::chrono::steady_clock::time_point m_sinkStartedAt{};
   //! Hades: GetDelayHoldingSilence(), with m_lock held
+  void HoldSilence();
   void GetDelayLocked(AEDelayStatus& status);
   bool m_silenceHeld{false};
   std::chrono::steady_clock::time_point m_silenceHeldAt{};
@@ -424,9 +427,9 @@ protected:
   static uint8_t **AllocSoundSample(SampleConfig &config, int &samples, int &bytes_per_sample, int &planes, int &linesize);
   static void FreeSoundSample(uint8_t **data);
   void GetDelay(AEDelayStatus& status, CActiveAEStream *stream) { m_stats.GetDelay(status, stream); }
-  double GetClockDelay(CActiveAEStream* stream, double speed) // (Hades)
+  double GetClockDelay(CActiveAEStream* stream, double speed, bool holdSilence = false) // (Hades)
   {
-    return m_stats.GetClockDelay(stream, speed);
+    return m_stats.GetClockDelay(stream, speed, holdSilence);
   }
   void GetSyncInfo(CAESyncInfo& info, CActiveAEStream *stream) { m_stats.GetSyncInfo(info, stream); }
   float GetCacheTime(CActiveAEStream *stream) { return m_stats.GetCacheTime(stream); }

@@ -298,6 +298,7 @@ public:
   unsigned int GetSpace() override;
   unsigned int AddData(const uint8_t* const *data, unsigned int offset, unsigned int frames, ExtData *extData) override;
   double GetDelay() override;
+  double GetStartDelay() override; // (Hades)
   CAESyncInfo GetSyncInfo() override;
   bool IsBuffering() override;
   double GetCacheTime() override;
