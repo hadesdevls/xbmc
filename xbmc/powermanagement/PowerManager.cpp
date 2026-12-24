@@ -266,6 +266,15 @@ void CPowerManager::OnWake()
 #endif
   }
   appPower->ResetScreenSaver();
+#else
+  // Hades: the screen saver that was on when the system went to sleep (the dimmer, black) is taken
+  // off, and a display that Kodi turned off (not by hand) is turned on: the system woke, most often
+  // by a key or a command that Kodi does not see (the one that woke the PC, a command of CEC). As a
+  // key of the user would: a screen saver with a lock asks for it. Its timer, stopped by OnSleep(),
+  // starts again from zero: with a paused video the screen saver comes back after its time, as it
+  // would have before the sleep, never at once.
+  appPower->WakeUpScreenSaverAndDPMS();
+  appPower->ResetScreenSaver();
 #endif
 
   CServiceBroker::GetActiveAE()->Resume();
