@@ -5614,12 +5614,17 @@ void CDVDDemuxFFmpeg::ChooseTwoViews(AVStream* pStream, CDemuxStreamVideo* st, b
     return;
   }
 
+  // Hades: MV-HEVC of which one eye is decoded is a 2D video, also in Matroska (OneViewIs2D()); not
+  // H.264, whose 3D Blu-ray copies keep the ways they have
+  const bool plays2D = hevcViews && KODI::MULTIVIEW::OneViewIs2D(containerMode);
+  if (plays2D)
+    st->stereo_mode.clear();
   // (Hades: a Dolby Vision 3D video kept to one view says so to the player information)
   st->multiviewKeptToOne = keptToOne && track.allowed && track.decoder && setsThere;
   CLog::Log(
       LOGINFO,
       "CDVDDemuxFFmpeg::AddStream - stream {}: {}{} that is not decoded ({}); its base "
-      "view plays, as before",
+      "view plays, {}",
       pStream->index, kind, declaredBy.empty() ? declaredBy : declaredBy + ",",
       !track.allowed && setting == KODI::MULTIVIEW::SETTING_AUTOMATIC
           ? "the setting is on automatic, and the display does not say that it takes 3D nor "
@@ -5634,7 +5639,8 @@ void CDVDDemuxFFmpeg::ChooseTwoViews(AVStream* pStream, CDemuxStreamVideo* st, b
           ? "Dolby Vision profile 20 whose base layer is in IPT-PQ-c2, which cannot be rebuilt "
             "a view at a time here (OpenGL ES 3.2 or GL_EXT_copy_image): one view is "
             "rebuilt with its Dolby Vision metadata, in 2D"
-          : "the container names another layout, or one eye only");
+          : "the container names another layout, or one eye only",
+      plays2D ? "as the 2D video it is (its container says \"" + containerMode + "\")" : "as before");
 }
 
 void CDVDDemuxFFmpeg::LookForSecondViewSets(CDemuxStream* stream, const DemuxPacket& packet)
@@ -5647,6 +5653,16 @@ void CDVDDemuxFFmpeg::LookForSecondViewSets(CDemuxStream* stream, const DemuxPac
   m_inBandSearch.reset();
   AVStream* pStream = m_pFormatContext->streams[m_inBandStream];
   auto* video = dynamic_cast<CDemuxStreamVideo*>(stream);
+  // ... and one that plays its base view alone after all is the 2D video that ChooseTwoViews() makes of
+  // it: opened again as that, before this packet is decoded
+  const auto playsAs2D = [video]
+  {
+    if (video && KODI::MULTIVIEW::OneViewIs2D(video->stereo_mode))
+    {
+      video->stereo_mode.clear();
+      video->changes++;
+    }
+  };
   if (found == KODI::MULTIVIEW::InBand::NOT_THERE || !video)
   {
     CLog::Log(LOGINFO,
@@ -5654,6 +5670,7 @@ void CDVDDemuxFFmpeg::LookForSecondViewSets(CDemuxStream* stream, const DemuxPac
               "packets before the first picture of that view ({} packets looked through): it "
               "plays as 2D, its base view, as before",
               m_inBandStream, search.packets);
+    playsAs2D();
     return;
   }
   std::vector<uint8_t> record = KODI::MULTIVIEW::HvccWithSets(
@@ -5668,6 +5685,7 @@ void CDVDDemuxFFmpeg::LookForSecondViewSets(CDemuxStream* stream, const DemuxPac
               "CDVDDemuxFFmpeg: stream {}: the parameter sets of the second view found in its "
               "packets cannot be added to its private data: it plays as 2D, as before",
               m_inBandStream);
+    playsAs2D();
     return;
   }
   std::memcpy(extradata, record.data(), record.size());

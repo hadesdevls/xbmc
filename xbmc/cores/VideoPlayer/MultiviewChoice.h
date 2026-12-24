@@ -1466,6 +1466,21 @@ inline std::optional<BaseEye> TwoViews(const Track& track)
   return std::nullopt;
 }
 
+/*!
+ * \brief Hades: whether a track of two views that plays its base view alone is a 2D video, though its
+ *        container names a stereo mode
+ *
+ * Matroska says "both eyes laced in one block" of a track whose eyes are not within its picture
+ * ("block_lr", "block_rl"). With one of them decoded, nothing of the picture is 3D: taken for 3D, it
+ * had the output, the mode and the signal of a 3D video, and never native Dolby Vision, where the same
+ * film in MP4, whose stereo mode Kodi does not read, plays as the 2D video it is. Any other name is of
+ * a layout within the picture, and stays.
+ */
+constexpr bool OneViewIs2D(std::string_view stereoMode)
+{
+  return stereoMode == "block_lr" || stereoMode == "block_rl";
+}
+
 //! @}
 
 /*!

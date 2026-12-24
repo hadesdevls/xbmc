@@ -26,6 +26,7 @@
 #include "FileBitRate.h"
 #include "ForcedSubtitleStandIn.h"
 #include "MatroskaEditionChoice.h"
+#include "MultiviewChoice.h"
 #include "network/NetworkFileItemClassify.h"
 #if defined(HAVE_LIBBLURAY)
 #include "DVDInputStreams/DVDInputStreamBluray.h"
@@ -3297,6 +3298,11 @@ void CVideoPlayer::CheckStreamChanges(CCurrentStream& current, CDemuxStream* str
       // from now on (CDVDDemuxFFmpeg::ProbeDualHdr10Plus(), videoscreen.hadesdualhdr)
       if (current.type == StreamType::VIDEO && current.stream == static_cast<void*>(stream) &&
           current.hint.doviHdr10PlusWins != CDVDStreamInfo(*stream, true).doviHdr10PlusWins)
+        m_dvNewFile = true;
+      // Hades: ... or one taken for 3D that plays one view (CDVDDemuxFFmpeg::LookForSecondViewSets())
+      if (current.type == StreamType::VIDEO && current.stream == static_cast<void*>(stream) &&
+          KODI::MULTIVIEW::OneViewIs2D(current.hint.stereo_mode) &&
+          CDVDStreamInfo(*stream, true).stereo_mode.empty())
         m_dvNewFile = true;
 #endif
       m_SelectionStreams.Clear(StreamType::NONE, STREAM_SOURCE_DEMUX);
