@@ -585,6 +585,9 @@ bool CDVBridgeGLES::Initialize(bool allowSoftware)
   UseGamutAheadSetting();
   if (m_renderer)
     TimePasses(everyFrame);
+  // Hades: the 3D LUT of the display, where one is set (SetLut(); Low-Latency only)
+  if (m_renderer)
+    dvbridge_render_set_lut(m_renderer, m_lut);
   // To measure on hardware what it saves, advancedsettings.xml can turn off the writing of the
   // bars before the reconstruction: <video><dvearlymask>false</dvearlymask></video>
   if (const auto settings = CServiceBroker::GetSettingsComponent();
@@ -2535,6 +2538,9 @@ bool CDVBridgeGLES::InitializeConversion(bool allowSoftware)
   m_renderer = dvbridge_renderer_create_hdr10(m_gl->gpu, m_log);
   if (m_renderer)
     TimePasses(everyFrame);
+  // Hades: the 3D LUT of the display, where one is set (SetLut())
+  if (m_renderer)
+    dvbridge_render_set_lut(m_renderer, m_lut);
   UseGamutAheadSetting();
   UseComposerSetting();
   UseGamutSetting();
@@ -2776,6 +2782,17 @@ bool CDVBridgeGLES::PreparePlain(const Layer& base,
     m_failures.Reset();
   m_convertDrawn = true;
   return true;
+}
+
+void CDVBridgeGLES::SetLut(const dvbridge_lut* lut)
+{
+  if (lut == m_lut)
+    return;
+  m_lut = lut;
+  if (m_renderer)
+    dvbridge_render_set_lut(m_renderer, lut);
+  // a picture that is asked for again is drawn again, with it or without it
+  m_convertSerial = 0;
 }
 
 bool CDVBridgeGLES::SetUpscaler(int method, std::string& why)
