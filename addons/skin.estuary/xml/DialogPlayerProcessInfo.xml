@@ -2705,7 +2705,7 @@
 					</include>
 					<include content="HadesPanelRow">
 						<param name="name" value="$ADDON[skin.estuary 51819]"/>
-						<param name="value" value="$INFO[VideoPlayer.SubtitlesLanguage]$VAR[SubtitleCodecVar, (,)]"/>
+						<param name="value" value="$VAR[HadesOvSubtitlesVar]"/>
 						<param name="visible" value="VideoPlayer.HasSubtitles + VideoPlayer.SubtitlesEnabled"/>
 						<param name="valuewidth" value="350"/>
 						<param name="namewidth" value="180"/>

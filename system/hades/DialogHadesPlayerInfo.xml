@@ -9232,7 +9232,7 @@
 							<aligny>center</aligny>
 							<font>font10</font>
 							<textcolor>FFEEF1F6</textcolor>
-							<label>$INFO[VideoPlayer.SubtitlesLanguage]$VAR[HadesSubtitleCodecVar, (,)]</label>
+							<label>$VAR[HadesOvSubtitlesVar]</label>
 							<scroll estuary="false">true</scroll>
 							<disabledcolor>40FFFFFF</disabledcolor>
 							<selectedcolor>FFFFB70F</selectedcolor>
