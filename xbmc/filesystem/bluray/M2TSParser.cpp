@@ -1401,7 +1401,13 @@ bool ParseH265SPS(const std::span<std::byte>& buffer, TSVideoStreamInfo* streamI
   streamInfo->bitDepth = br.ReadUE() + 8;
 
   br.SkipUE(); // bit_depth_chroma_minus8
-  br.SkipUE(); // log2_max_pic_order_cnt_lsb_minus4
+  const unsigned int log2_max_pic_order_cnt_lsb{br.ReadUE() + 4};
+  if (log2_max_pic_order_cnt_lsb > 16)
+  {
+    // Not a valid SPS (H.265 7.4.3.2.1): the frame size and bit depth read above still stand
+    streamInfo->completed = true;
+    return true;
+  }
 
   // sps_sub_layer_ordering_info_present_flag
   bool sps_sub_layer_ordering_info_present_flag{br.ReadBits(1) == 1};
@@ -1453,9 +1459,15 @@ bool ParseH265SPS(const std::span<std::byte>& buffer, TSVideoStreamInfo* streamI
   if (br.ReadBits(1) == 1) // long_term_ref_pics_present_flag
   {
     unsigned int num_long_term_ref_pics_sps{br.ReadUE()};
+    if (num_long_term_ref_pics_sps > 32)
+    {
+      // Not a valid SPS (H.265 7.4.3.2.1): the VUI can no longer be located
+      streamInfo->completed = true;
+      return true;
+    }
     for (unsigned int i = 0; i < num_long_term_ref_pics_sps; i++)
     {
-      br.SkipUE(); // lt_ref_pic_poc_lsb_sps
+      br.SkipBits(log2_max_pic_order_cnt_lsb); // lt_ref_pic_poc_lsb_sps, u(v)
       br.SkipBits(1); // used_by_curr_pic_lt_sps_flag
     }
   }
