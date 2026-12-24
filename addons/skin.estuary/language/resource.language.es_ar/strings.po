@@ -811,6 +811,24 @@ msgctxt "#31615"
 msgid "Subtitle language"
 msgstr ""
 
+#: xbmc/cores/VideoPlayer/VideoPlayer.cpp
+#. Notification heading: the network source of a video stopped sending
+msgctxt "#31616"
+msgid "Connection interrupted"
+msgstr "Conexión interrumpida"
+
+#: xbmc/cores/VideoPlayer/VideoPlayer.cpp
+#. Notification: a video waits for its network source; {} is the number of seconds
+msgctxt "#31617"
+msgid "Nothing received for {} s. Playback resumes by itself when the connection is back."
+msgstr "No se recibe nada desde hace {} s. La reproducción se reanuda sola cuando vuelva la conexión."
+
+#: xbmc/cores/VideoPlayer/VideoPlayer.cpp
+#. Notification: playback stopped because its network source was given up on
+msgctxt "#31618"
+msgid "The source stopped sending and could not be reached again, so playback stopped. Its position is kept."
+msgstr "La fuente dejó de enviar y no se pudo volver a conectar, así que la reproducción se detuvo. Su posición se guarda."
+
 #: /xml/DialogPlayerProcessInfo.xml
 #. Label of the Dolby Vision page of the player information
 msgctxt "#31650"
