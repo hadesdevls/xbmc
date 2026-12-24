@@ -266,6 +266,9 @@ void ShowHadesPatterns()
       {"hades-patterns-sdr.mkv", 63803, 63804},
       {"hades-patterns-hdr10.mkv", 63805, 63806},
       {"hades-patterns-dv81.mkv", 63807, 63808},
+      // (the black of Dolby Vision, mastered for 4000 cd/m2 so that a TV maps it and the black
+      // adjustment acts: videoscreen.hadesdvblackstep, issue #37)
+      {"hades-patterns-dv81-black.mkv", 63844, 63845},
   };
   static constexpr const char* FOLDER = "/usr/share/hades/patterns/";
   const auto str = [](uint32_t id) { return CGUIUtils::GetHadesString(id, 55800 + (id - 63800)); };
