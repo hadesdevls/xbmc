@@ -330,6 +330,15 @@ public:
   //! the picture. False (and Low-Latency off) for a mapping the renderer does not take.
   bool SetLowLatency(const dvbridge_hdr10_mapping* mapping);
   bool LowLatency() const { return m_lowLatencyOn; }
+  //! Hades: HDR over the tunnel (dvbridge_render_set_tunnel()): the pictures of PrepareTunnel() are drawn as
+  //! they are into the picture of the transport that the GUI is drawn over, and packed with no metadata
+  //! (Pack()). False where the renderer cannot (nothing is changed); off by default.
+  bool SetTunnel(bool on);
+  bool Tunnel() const { return m_tunnelOn; }
+  //! Hades: the picture (HDR10, HLG, HDR10+) drawn as it is, BT.2020 with its transfer, from the part of
+  //! its source that `view` gives to the place that it gives in the 3840x2160 raster; false (nothing
+  //! drawn, the reason in the log) where it cannot be: the frame is then not presented
+  bool PrepareTunnel(const Layer& base, const dvbridge_plain& plain, dvbridge_view view);
   //! Hades: the version of Dolby Vision display management that the display reads (from its
   //! Dolby VSVDB; 0 not known): with 2 or 3 the frames carry the content mapping v2.9 part of their
   //! metadata only. Logged when that starts or stops.
@@ -613,6 +622,9 @@ private:
   unsigned m_guiCacheFrames = 0;
   unsigned long long m_guiCacheTiles[3] = {0, 0, 0};
   bool m_guiCacheDiffered = false;
+  //! Hades: see SetTunnel()
+  bool m_tunnelOn = false;
+  unsigned int m_tunnelDrawn = 0;
   //! Hades: see SetLowLatency()
   bool m_lowLatencyOn = false;
   bool m_llPattern = false;
