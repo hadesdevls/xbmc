@@ -2469,7 +2469,7 @@ void CDVDDemuxFFmpeg::PrefetchForSoftTelecine()
 // from its parameter sets (PROGRESSIVE_VIDEO::Check()): FFmpeg's decoder marks a picture as
 // interlaced where the pic_struct of its picture timing SEI says a field. Kodi then never gave it a
 // mode at its own rate (25 Hz for 25p), and "Video at its own rate with VRR" never took it (the
-// HDR10+ film of the Samsung Odyssey G60SD of the test of 2026-11-18). The picture timing of its
+// HDR10+ film on a Samsung Odyssey G60SD). The picture timing of its
 // first access units is read here, without decoding, before the streams are given to the player,
 // so that the first choice of a mode has it (no second change of mode): progressive where
 // CPictureTimingProof says so. As PrefetchForSoftTelecine(), only a file read from its start by a

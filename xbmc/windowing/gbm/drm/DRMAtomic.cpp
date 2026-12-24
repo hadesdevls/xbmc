@@ -587,7 +587,7 @@ bool CDRMAtomic::DrmAtomicCommit(int fb_id, int flags, bool rendered, bool video
     // Hades: ... and how soon after the change of mode before it, where that was less than 10 s
     // ago: two in a row reach the display while it still sets itself up for the first (the LG C5
     // sends its hot-plug about 2.3 s after each), as at the end of native Dolby Vision on
-    // 2026-11-19 10:04:06-07, after which the TV stayed black
+    // an LG C5, after which the TV stayed black
     std::string after;
     if (m_lastModesetAt)
     {
