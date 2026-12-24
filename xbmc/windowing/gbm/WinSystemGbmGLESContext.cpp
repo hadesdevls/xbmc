@@ -97,6 +97,14 @@ extern "C"
 #include <sys/stat.h>
 #include <xf86drm.h>
 #include <xf86drmMode.h>
+
+#include <dirent.h>
+#include <fcntl.h>
+#include <linux/i2c-dev.h>
+#include <linux/i2c.h>
+#include <sys/ioctl.h>
+#include <sys/sysmacros.h>
+#include <unistd.h>
 #ifdef HAVE_DVBRIDGE
 #include "DVEndOfStream.h"
 #include "DVLatency.h"
@@ -1277,6 +1285,139 @@ std::map<uint32_t, std::pair<bool, std::vector<uint8_t>>> OutputsOfDevice(int fd
   drmModeFreeResources(resources);
   return outputs;
 }
+
+// Hades: the i2c adapters that the NVIDIA kernel module registers for the I2C ports of the GPU of a
+// DRM device (nv-i2c.c: "NVIDIA i2c adapter <port> at <bus>:<slot>.<function>", a child of the PCI
+// device; the adapters over DisplayPort AUX are named so too, and give no SCDC): their numbers, the
+// N of /dev/i2c-N
+std::vector<int> NvidiaI2cAdapters(int drmFd)
+{
+  std::vector<int> adapters;
+  struct stat st = {};
+  if (fstat(drmFd, &st) != 0 || !S_ISCHR(st.st_mode))
+    return adapters;
+  const std::string link = StringUtils::Format("/sys/dev/char/{}:{}/device", major(st.st_rdev),
+                                               minor(st.st_rdev));
+  char* real = realpath(link.c_str(), nullptr);
+  if (!real)
+    return adapters;
+  const std::string device = real;
+  free(real);
+  DIR* dir = opendir("/sys/bus/i2c/devices");
+  if (!dir)
+    return adapters;
+  while (const dirent* entry = readdir(dir))
+  {
+    int number = -1;
+    char tail = 0;
+    if (std::sscanf(entry->d_name, "i2c-%d%c", &number, &tail) != 1 || number < 0)
+      continue;
+    const std::string path = std::string("/sys/bus/i2c/devices/") + entry->d_name;
+    char* adapter = realpath(path.c_str(), nullptr);
+    if (!adapter)
+      continue;
+    const std::string where = adapter;
+    free(adapter);
+    const auto slash = where.rfind('/');
+    if (slash == std::string::npos || where.compare(0, slash, device) != 0 ||
+        slash != device.size())
+      continue;
+    std::ifstream file(path + "/name");
+    std::string name;
+    std::getline(file, name);
+    if (name.rfind("NVIDIA i2c adapter ", 0) == 0)
+      adapters.push_back(number);
+  }
+  closedir(dir);
+  std::sort(adapters.begin(), adapters.end());
+  return adapters;
+}
+
+// Hades: reads through /dev/i2c-N, and nothing else: a byte at an offset (SMBus "read byte data":
+// the offset written to the register pointer of the device, then the byte read), or 32 bytes from
+// one (SMBus "I2C block read"). The NVIDIA module makes each transfer under the locks of its
+// resource manager (rm_i2c_transfer()), as its own reads of the display.
+class CI2cRead
+{
+public:
+  explicit CI2cRead(int adapter)
+  {
+    const std::string path = StringUtils::Format("/dev/i2c-{}", adapter);
+    m_fd = open(path.c_str(), O_RDWR | O_CLOEXEC);
+    unsigned long funcs = 0;
+    if (m_fd < 0 || ioctl(m_fd, I2C_FUNCS, &funcs) != 0)
+      m_error = errno;
+    else
+      m_funcs = funcs;
+  }
+  ~CI2cRead()
+  {
+    if (m_fd >= 0)
+      close(m_fd);
+  }
+  CI2cRead(const CI2cRead&) = delete;
+  CI2cRead& operator=(const CI2cRead&) = delete;
+
+  bool Byte(uint8_t address, uint8_t offset, uint8_t& value)
+  {
+    if (!(m_funcs & I2C_FUNC_SMBUS_READ_BYTE_DATA))
+      return Refused();
+    i2c_smbus_data data = {};
+    if (!Transfer(address, offset, I2C_SMBUS_BYTE_DATA, data))
+      return false;
+    value = data.byte;
+    return true;
+  }
+  bool Block32(uint8_t address, uint8_t offset, uint8_t* out)
+  {
+    if (!(m_funcs & I2C_FUNC_SMBUS_READ_I2C_BLOCK))
+      return Refused();
+    i2c_smbus_data data = {};
+    data.block[0] = 32;
+    if (!Transfer(address, offset, I2C_SMBUS_I2C_BLOCK_DATA, data))
+      return false;
+    if (data.block[0] != 32)
+    {
+      m_error = EIO;
+      return false;
+    }
+    std::memcpy(out, &data.block[1], 32);
+    return true;
+  }
+  int Error() const { return m_error; }
+
+private:
+  bool Refused()
+  {
+    if (!m_error)
+      m_error = EOPNOTSUPP;
+    return false;
+  }
+  bool Transfer(uint8_t address, uint8_t offset, int size, i2c_smbus_data& data)
+  {
+    if (m_fd < 0)
+      return false;
+    if (ioctl(m_fd, I2C_SLAVE, static_cast<unsigned long>(address)) != 0)
+    {
+      m_error = errno;
+      return false;
+    }
+    i2c_smbus_ioctl_data args = {};
+    args.read_write = I2C_SMBUS_READ;
+    args.command = offset;
+    args.size = size;
+    args.data = &data;
+    if (ioctl(m_fd, I2C_SMBUS, &args) != 0)
+    {
+      m_error = errno;
+      return false;
+    }
+    return true;
+  }
+  int m_fd = -1;
+  unsigned long m_funcs = 0;
+  int m_error = 0;
+};
 } // namespace
 
 void CWinSystemGbmGLESContext::LookForRelink()
@@ -1370,14 +1511,23 @@ void CWinSystemGbmGLESContext::LookForRelink()
   facts.nativeDV = m_dvState.Captured() && !m_dvMenus;
 #endif
 
+  // What the display's SCDC says, where it can change the verdict: the output is turned off and
+  // on only where the display lost the setup, or where that cannot be known (ReadScdc())
+  std::string scdc;
+  if (HOTPLUG_RELINK::ScdcWanted(HOTPLUG_RELINK::Decide(facts)))
+  {
+    const auto ownNow = m_relinkOutputs.find(own);
+    facts.sink = ReadScdc(
+        fd, ownNow != m_relinkOutputs.end() ? ownNow->second.second : std::vector<uint8_t>{}, scdc);
+  }
   const HOTPLUG_RELINK::Verdict verdict = HOTPLUG_RELINK::Decide(facts);
   const std::string name = connector->GetName();
   if (verdict != HOTPLUG_RELINK::Verdict::RELINK)
   {
     if (const char* why = HOTPLUG_RELINK::Why(verdict))
       CLog::Log(HOTPLUG_RELINK::TellsAtInfo(verdict) ? LOGINFO : LOGDEBUG,
-                "Hot-plug: after the event, the output of {} is not turned off and on again: {}",
-                name, why);
+                "Hot-plug: after the event, the output of {} is not turned off and on again: {}{}",
+                name, why, scdc.empty() ? std::string() : " (" + scdc + ")");
     return;
   }
 
@@ -1385,9 +1535,9 @@ void CWinSystemGbmGLESContext::LookForRelink()
             "Hot-plug: the display of {} is there again after the event, with the output on in "
             "{}x{} @ {} Hz, whose HDMI link is scrambled (TMDS {} kHz at {} bpc): the output is "
             "turned off and on again once, so that the driver sets the link up from scratch and "
-            "tells the display the scrambling again (nvidia-drm does not after a hot-plug event; "
-            "advancedsettings.xml: hotplugrelink)",
-            name, mode->hdisplay, mode->vdisplay, mode->vrefresh, facts.tmdsKHz, bpc);
+            "tells the display the scrambling again ({}; nvidia-drm does not after a hot-plug "
+            "event; advancedsettings.xml: hotplugrelink)",
+            name, mode->hdisplay, mode->vdisplay, mode->vrefresh, facts.tmdsKHz, bpc, scdc);
   m_relinkDone = true;
   m_relinkAt = now;
   // As when the screen is blanked and woken (and as FlipStalled() does): Hide() ends the menus in
@@ -1416,6 +1566,82 @@ void CWinSystemGbmGLESContext::LookForRelink()
             name);
   drm->AllowModeset();
   OutputLeftOff();
+}
+
+HOTPLUG_RELINK::Sink CWinSystemGbmGLESContext::ReadScdc(int fd,
+                                                         const std::vector<uint8_t>& edid,
+                                                         std::string& said)
+{
+  using namespace HOTPLUG_RELINK;
+  const char* const unknown = "so whether the display lost the setup is not known";
+  // The adapter of the connector: the one whose DDC port gives the display's EDID; found again
+  // where the EDID is another, or after a read that failed
+  if (m_relinkAdapter < 0 || m_relinkAdapterEdid != edid)
+  {
+    m_relinkAdapter = -1;
+    m_relinkAdapterEdid.clear();
+    const std::vector<int> adapters = NvidiaI2cAdapters(fd);
+    if (adapters.empty())
+    {
+      said = StringUtils::Format(
+          "its SCDC could not be read: the NVIDIA kernel module registered no i2c adapter for this "
+          "graphics card, {}",
+          unknown);
+      return Sink::UNKNOWN;
+    }
+    std::vector<std::pair<int, std::vector<uint8_t>>> reads;
+    for (const int adapter : adapters)
+    {
+      CI2cRead i2c(adapter);
+      std::vector<uint8_t> bytes(128);
+      bool read = true;
+      for (int offset = 0; read && offset < 128; offset += 32)
+        read = i2c.Block32(EDID_ADDRESS, static_cast<uint8_t>(offset), bytes.data() + offset);
+      if (read)
+        reads.emplace_back(adapter, std::move(bytes));
+    }
+    m_relinkAdapter = AdapterOfEdid(reads, edid);
+    if (m_relinkAdapter < 0)
+    {
+      const auto same = std::count_if(
+          reads.begin(), reads.end(),
+          [&edid](const auto& one)
+          {
+            return edid.size() >= 128 &&
+                   std::equal(one.second.begin(), one.second.begin() + 128, edid.begin());
+          });
+      said = StringUtils::Format(
+          "its SCDC could not be read: of the {} i2c adapters of the graphics card, {} gave an "
+          "EDID and {} gave this display's, so the one of its DDC port is not known, {}",
+          adapters.size(), reads.size(), same, unknown);
+      return Sink::UNKNOWN;
+    }
+    m_relinkAdapterEdid = edid;
+  }
+  CI2cRead i2c(m_relinkAdapter);
+  uint8_t config = 0;
+  if (!i2c.Byte(SCDC_ADDRESS, SCDC_TMDS_CONFIG, config))
+  {
+    said = StringUtils::Format("its SCDC could not be read through i2c-{} ({}), {}",
+                               m_relinkAdapter, std::strerror(i2c.Error()), unknown);
+    m_relinkAdapter = -1;
+    return Sink::UNKNOWN;
+  }
+  uint8_t status = 0;
+  uint8_t flags = 0;
+  const bool more = i2c.Byte(SCDC_ADDRESS, SCDC_SCRAMBLER_STATUS, status) &&
+                    i2c.Byte(SCDC_ADDRESS, SCDC_STATUS_FLAGS_0, flags);
+  const Sink sink = SinkOf(config);
+  said = StringUtils::Format(
+      "SCDC of the display, read through i2c-{}: TMDS_Config {:#04x}{}: the display {} the "
+      "scrambling setup",
+      m_relinkAdapter, static_cast<unsigned int>(config),
+      more ? StringUtils::Format(", Scrambler_Status {:#04x}, Status_Flags_0 {:#04x}",
+                                 static_cast<unsigned int>(status),
+                                 static_cast<unsigned int>(flags))
+           : std::string(", the other registers not read"),
+      sink == Sink::KEPT ? "has" : "lost");
+  return sink;
 }
 
 bool CWinSystemGbmGLESContext::SetGuiCompositing(int colorTransfer)
