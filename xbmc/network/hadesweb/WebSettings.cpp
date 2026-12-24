@@ -326,12 +326,19 @@ CVariant Pattern(const std::shared_ptr<CSetting>& setting, double low, double hi
     const auto of = [whole](double n) { return whole ? CVariant{static_cast<int>(n)} : CVariant{n}; };
     return CGUIControlSliderSetting::GetText(setting, of(v), of(low), of(step), of(high), nullptr);
   };
+  // (a value of both signs may be written with its plus: "+25 %", and "-25 %")
+  bool plus = false;
   const auto parts = [&](double v) -> std::optional<std::tuple<std::string, std::string, int>>
   {
-    const std::string text = say(v);
-    const size_t from = text.find_first_of("-0123456789");
+    std::string text = say(v);
+    size_t from = text.find_first_of("-0123456789");
     if (from == std::string::npos)
       return std::nullopt;
+    if (low < 0 && from && text[from - 1] == '+')
+    {
+      text.erase(--from, 1);
+      plus = true;
+    }
     size_t to = from + 1;
     while (to < text.size() && (std::isdigit(static_cast<unsigned char>(text[to])) || text[to] == '.'))
       ++to;
@@ -349,6 +356,8 @@ CVariant Pattern(const std::shared_ptr<CSetting>& setting, double low, double hi
   out.push_back(std::get<0>(*a));
   out.push_back(std::get<1>(*a));
   out.push_back(std::get<2>(*a));
+  if (plus)
+    out.push_back(true);
   return out;
 }
 
