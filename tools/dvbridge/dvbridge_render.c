@@ -1216,18 +1216,20 @@ static bool render(struct dvbridge_renderer *r, const struct pl_frame *source,
     }
     time_render(r, &params);
     r->ready = pl_render_image(r->renderer, &image, &target, &params) && mask.called && !mask.failed;
-    /* (Hades: a picture over HLG whose RPU declares PQ may be drawn by libplacebo's reshaping) */
-    r->base_refused = r->base_transfer && !ccm_composed && !r->ready ? r->base_transfer
-                                                                    : DVBRIDGE_BASE_PQ;
-    r->composed = !r->ready      ? DVBRIDGE_COMPOSED_NONE
-                  : ccm_composed ? DVBRIDGE_COMPOSED_CCM
-                                 : DVBRIDGE_COMPOSED_RESHAPING;
     /* An EL sampling failure can otherwise return a successfully rendered BL-only frame. A composer of
      * ETSI GS CCM 001 that failed on this GPU is not one: libplacebo composed the picture by its own
      * reshaping, as with it turned off, and said so in the log. */
     struct pl_render_errors errors = pl_renderer_get_errors(r->renderer);
     r->ready = r->ready && !(errors.errors & ~PL_RENDER_ERR_DOVI_COMPOSER) &&
                !errors.num_disabled_hooks;
+    /* (Hades: a picture over HLG whose RPU declares PQ may be drawn by libplacebo's reshaping.) What
+     * the render composed, and why a base layer that is not in PQ was not composed, are of the render
+     * as its errors leave it, as render_hdr10() has them: a render that they fail composed nothing. */
+    r->base_refused = r->base_transfer && !ccm_composed && !r->ready ? r->base_transfer
+                                                                    : DVBRIDGE_BASE_PQ;
+    r->composed = !r->ready      ? DVBRIDGE_COMPOSED_NONE
+                  : ccm_composed ? DVBRIDGE_COMPOSED_CCM
+                                 : DVBRIDGE_COMPOSED_RESHAPING;
     r->early_mask = mask.early_mask;
     if (!packed && (whole || !r->ready))
         r->rgb_clean = false;
