@@ -1,0 +1,1212 @@
+# The translations of Kodi's core strings that LibreELEC Hades brings for this language, used only where the language
+# add-on has none made from the English of this build (system/language-overlay/README.txt)
+msgid ""
+msgstr ""
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Language: ro_ro\n"
+
+msgctxt "#295"
+msgid "Low latency mode"
+msgstr "Mod cu latență redusă"
+
+msgctxt "#641"
+msgid "Preamp for files with ReplayGain information"
+msgstr "Preamplificare pentru fișiere cu informații ReplayGain"
+
+msgctxt "#642"
+msgid "Preamp for files without ReplayGain information"
+msgstr "Preamplificare pentru fișiere fără informații ReplayGain"
+
+msgctxt "#667"
+msgid "Enable Dolby Digital transcoding"
+msgstr "Activează transcodarea Dolby Digital"
+
+msgctxt "#1020"
+msgid "Enter path..."
+msgstr "Introduceți calea..."
+
+msgctxt "#1451"
+msgid "Restart playback after waking up"
+msgstr "Repornește redarea după trezire"
+
+msgctxt "#12023"
+msgid "Resume from"
+msgstr "Reia de la"
+
+msgctxt "#13019"
+msgid "Mounted optical disc"
+msgstr "Disc optic montat"
+
+msgctxt "#13202"
+msgid "Reload profile '{0:s}'?"
+msgstr "Reîncărcați profilul „{0:s}”?"
+
+msgctxt "#13363"
+msgid "Refresh all content"
+msgstr "Actualizează tot conținutul"
+
+msgctxt "#13364"
+msgid "Stop refreshing"
+msgstr "Oprește actualizarea"
+
+msgctxt "#13477"
+msgid "2 bit"
+msgstr "2 biți"
+
+msgctxt "#13478"
+msgid "3 bit"
+msgstr "3 biți"
+
+msgctxt "#13479"
+msgid "4 bit"
+msgstr "4 biți"
+
+msgctxt "#13480"
+msgid "5 bit"
+msgstr "5 biți"
+
+msgctxt "#13481"
+msgid "6 bit"
+msgstr "6 biți"
+
+msgctxt "#13482"
+msgid "7 bit"
+msgstr "7 biți"
+
+msgctxt "#13483"
+msgid "8 bit"
+msgstr "8 biți"
+
+msgctxt "#13558"
+msgid "Maximum smooth fast-forward speed"
+msgstr "Viteza maximă de derulare rapidă înainte netezită"
+
+msgctxt "#13559"
+msgid "{0:d}x"
+msgstr "{0:d}x"
+
+msgctxt "#14085"
+msgid "Video disc insert action"
+msgstr "Acțiune la introducerea unui disc video"
+
+msgctxt "#16298"
+msgid "Built-in"
+msgstr "Integrate"
+
+msgctxt "#16315"
+msgid "Lanczos3 - Fast"
+msgstr "Lanczos3 - Rapid"
+
+msgctxt "#16323"
+msgid "Spline36 - Fast"
+msgstr "Spline36 - Rapid"
+
+msgctxt "#19196"
+msgid "PVR client specific actions"
+msgstr "Acțiuni specifice clientului PVR"
+
+msgctxt "#19280"
+msgid "Client specific settings"
+msgstr "Setări specifice clientului"
+
+msgctxt "#19347"
+msgid "None of the active PVR clients provide client-specific settings."
+msgstr "Niciunul dintre clienții PVR activi nu oferă setări specifice clientului."
+
+msgctxt "#19357"
+msgid "Delete recording"
+msgstr "Șterge înregistrarea"
+
+msgctxt "#20475"
+msgid "Has multiple versions"
+msgstr "Are mai multe versiuni"
+
+msgctxt "#20476"
+msgid "Has video extras"
+msgstr "Are materiale video suplimentare"
+
+msgctxt "#20477"
+msgid "Do you want to create the new profile in a custom directory?"
+msgstr "Doriți să creați noul profil într-un director personalizat?"
+
+msgctxt "#20478"
+msgid "DV profile"
+msgstr "Profil DV"
+
+msgctxt "#20479"
+msgid "Watched Mode"
+msgstr "Mod vizionat"
+
+msgctxt "#21348"
+msgid "Special {0:d} - {1:s}"
+msgstr "Special {0:d} - {1:s}"
+
+msgctxt "#21349"
+msgid "Episode {0:d} - {1:s}"
+msgstr "Episodul {0:d} - {1:s}"
+
+msgctxt "#21350"
+msgid "Special"
+msgstr "Special"
+
+msgctxt "#21398"
+msgid "between"
+msgstr "între"
+
+msgctxt "#21486"
+msgid "Episode {0:d}"
+msgstr "Episodul {0:d}"
+
+msgctxt "#21487"
+msgid "Episodes {0:d}-{1:d}"
+msgstr "Episoadele {0:d}-{1:d}"
+
+msgctxt "#21488"
+msgid "Season {0:d} Episode {1:d}"
+msgstr "Sezonul {0:d} Episodul {1:d}"
+
+msgctxt "#21489"
+msgid "Season {0:d} Episodes {1:d}-{2:d}"
+msgstr "Sezonul {0:d} Episoadele {1:d}-{2:d}"
+
+msgctxt "#21490"
+msgid "Specials"
+msgstr "Speciale"
+
+msgctxt "#24186"
+msgid "Connecting to database - please wait"
+msgstr "Se conectează la baza de date - vă rugăm așteptați"
+
+msgctxt "#24187"
+msgid "Failed to initialise databases - exiting in {} seconds."
+msgstr "Inițializarea bazelor de date a eșuat - ieșire în {} secunde."
+
+msgctxt "#25016"
+msgid "No valid movie playlist has been found."
+msgstr "Nu a fost găsită nicio listă de redare validă pentru film."
+
+msgctxt "#25017"
+msgid "No valid episode playlist has been found."
+msgstr "Nu a fost găsită nicio listă de redare validă pentru episod."
+
+msgctxt "#25018"
+msgid "Automatic menu selection"
+msgstr "Selectare automată a meniului"
+
+msgctxt "#25019"
+msgid "Kb/s"
+msgstr "Kb/s"
+
+msgctxt "#25020"
+msgid "Mb/s"
+msgstr "Mb/s"
+
+msgctxt "#25021"
+msgid "used by {0:s}"
+msgstr "utilizat de {0:s}"
+
+msgctxt "#25022"
+msgid "used by movie"
+msgstr "utilizat de film"
+
+msgctxt "#25023"
+msgid "used by extra"
+msgstr "utilizat de material suplimentar"
+
+msgctxt "#34008"
+msgid "When you need to enter some text, Kodi virtual keyboard will show up instead of the built-in tvOS keyboard"
+msgstr "Când trebuie să introduceți text, va apărea tastatura virtuală Kodi în locul tastaturii tvOS integrate"
+
+msgctxt "#35202"
+msgid "Run the game in step with the display when their rates are close, and resample its sound to match. This avoids repeated frames and lowers input lag."
+msgstr "Rulează jocul în pas cu ecranul când frecvențele lor sunt apropiate și reeșantionează sunetul pentru a se potrivi. Astfel se evită repetarea cadrelor și se reduce întârzierea comenzilor."
+
+msgctxt "#35217"
+msgid "The savestate can only be loaded with \"{0:s}\". Erase savestate and continue?"
+msgstr "Starea salvată poate fi încărcată doar cu „{0:s}”. Ștergeți starea salvată și continuați?"
+
+msgctxt "#35218"
+msgid "Erase savestate"
+msgstr "Șterge starea salvată"
+
+msgctxt "#35237"
+msgid "Square pixels"
+msgstr "Pixeli pătrați"
+
+msgctxt "#35238"
+msgid "Integer"
+msgstr "Întreg"
+
+msgctxt "#35239"
+msgid "Integer (square pixels)"
+msgstr "Întreg (pixeli pătrați)"
+
+msgctxt "#35240"
+msgid "The emulator \"{0:s}\" couldn't find {1:s}."
+msgstr "Emulatorul „{0:s}” nu a găsit {1:s}."
+
+msgctxt "#35241"
+msgid "The emulator \"{0:s}\" couldn't find files it needs, such as BIOS files."
+msgstr "Emulatorul „{0:s}” nu a găsit fișierele de care are nevoie, precum fișierele BIOS."
+
+msgctxt "#35242"
+msgid "Maximum speed change"
+msgstr "Modificare maximă a vitezei"
+
+msgctxt "#35243"
+msgid "How far a game's own rate may be from the display's and still run in step with it. Its speed and sound change by up to this much."
+msgstr "Cât de mult poate diferi frecvența proprie a jocului de cea a ecranului pentru a rula totuși în pas cu acesta. Viteza și sunetul se modifică cu cel mult atât."
+
+msgctxt "#35272"
+msgid "Disc menu"
+msgstr "Meniul discului"
+
+msgctxt "#35273"
+msgid "Disc selection"
+msgstr "Selectarea discului"
+
+msgctxt "#35274"
+msgid "No disc"
+msgstr "Niciun disc"
+
+msgctxt "#35275"
+msgid "Eject"
+msgstr "Scoate"
+
+msgctxt "#35276"
+msgid "Insert"
+msgstr "Introdu"
+
+msgctxt "#35277"
+msgid "Resume game"
+msgstr "Reia jocul"
+
+msgctxt "#35278"
+msgid "The disc can't be ejected right now."
+msgstr "Discul nu poate fi scos în acest moment."
+
+msgctxt "#35279"
+msgid "The disc can't be inserted right now."
+msgstr "Discul nu poate fi introdus în acest moment."
+
+msgctxt "#35280"
+msgid "Select disc"
+msgstr "Selectați discul"
+
+msgctxt "#35281"
+msgid "Achievement Unlocked"
+msgstr "Realizare deblocată"
+
+msgctxt "#35282"
+msgid "Game mastered"
+msgstr "Joc stăpânit"
+
+msgctxt "#35283"
+msgid "Game completed"
+msgstr "Joc terminat"
+
+msgctxt "#35284"
+msgid "{0:d} of {1:d} achievements unlocked"
+msgstr "{0:d} din {1:d} realizări deblocate"
+
+msgctxt "#35285"
+msgid "Log in to RetroAchievements in Settings to use this feature."
+msgstr "Autentificați-vă la RetroAchievements din Setări pentru a utiliza această funcție."
+
+msgctxt "#35286"
+msgid "This game doesn't support RetroAchievements"
+msgstr "Acest joc nu acceptă RetroAchievements"
+
+msgctxt "#35287"
+msgid "Achievements"
+msgstr "Realizări"
+
+msgctxt "#35288"
+msgid "{0:d}% complete"
+msgstr "{0:d}% finalizat"
+
+msgctxt "#35289"
+msgid "Unlocked {0:s}"
+msgstr "Deblocat {0:s}"
+
+msgctxt "#35290"
+msgid "Common"
+msgstr "Comună"
+
+msgctxt "#35291"
+msgid "Uncommon"
+msgstr "Mai puțin comună"
+
+msgctxt "#35292"
+msgid "Rare"
+msgstr "Rară"
+
+msgctxt "#35293"
+msgid "Ultra rare"
+msgstr "Ultra rară"
+
+msgctxt "#35294"
+msgid "{0:d} pts"
+msgstr "{0:d} pct."
+
+msgctxt "#35295"
+msgid "Logged in as {0:s}"
+msgstr "Autentificat ca {0:s}"
+
+msgctxt "#35296"
+msgid "Unlocks will be submitted when the connection returns."
+msgstr "Realizările deblocate vor fi trimise când revine conexiunea."
+
+msgctxt "#35297"
+msgid "Pending unlocks have been submitted."
+msgstr "Realizările deblocate în așteptare au fost trimise."
+
+msgctxt "#35298"
+msgid "This savestate is compressed and can't be loaded by this version of Kodi."
+msgstr "Această stare salvată este comprimată și nu poate fi încărcată de această versiune de Kodi."
+
+msgctxt "#35299"
+msgid "Still looking this game up..."
+msgstr "Se caută încă acest joc..."
+
+msgctxt "#35300"
+msgid "Kodi couldn't initialize {0:s} rendering for this game. This display supports {1:s}."
+msgstr "Kodi nu a putut inițializa redarea {0:s} pentru acest joc. Acest ecran acceptă {1:s}."
+
+msgctxt "#35301"
+msgid "Kodi couldn't initialize {0:s} rendering for this game on this display."
+msgstr "Kodi nu a putut inițializa redarea {0:s} pentru acest joc pe acest ecran."
+
+msgctxt "#35302"
+msgid "Earn achievements worth double points. Rewind, loading save states, slow motion and cheats are unavailable while this is on, and turning it on restarts the game."
+msgstr "Câștigați realizări care valorează dublu puncte. Derularea înapoi, încărcarea stărilor salvate, mișcarea lentă și trișările sunt indisponibile cât timp este activ, iar activarea repornește jocul."
+
+msgctxt "#35303"
+msgid "Encore mode"
+msgstr "Mod bis"
+
+msgctxt "#35304"
+msgid "Allow achievements you have already earned to be triggered again."
+msgstr "Permite declanșarea din nou a realizărilor deja câștigate."
+
+msgctxt "#35305"
+msgid "{0:s} is not available"
+msgstr "{0:s} nu este disponibil"
+
+msgctxt "#35306"
+msgid "Hardcore mode turned off. Achievements will be earned in casual mode."
+msgstr "Modul hardcore a fost dezactivat. Realizările vor fi câștigate în modul obișnuit."
+
+msgctxt "#35307"
+msgid "Subset completed"
+msgstr "Subset finalizat"
+
+msgctxt "#35308"
+msgid "Loading save states"
+msgstr "Încărcarea stărilor salvate"
+
+msgctxt "#35309"
+msgid "Rewind"
+msgstr "Derulează înapoi"
+
+msgctxt "#35310"
+msgid "Manual"
+msgstr "Manual"
+
+msgctxt "#35320"
+msgid "Cheats"
+msgstr "Trișări"
+
+msgctxt "#35321"
+msgid "Cheats folder"
+msgstr "Dosar pentru trișări"
+
+msgctxt "#35322"
+msgid "Set a custom folder containing libretro cheats, or install cheats in the Add-on Manager."
+msgstr "Setați un dosar personalizat care conține trișări libretro sau instalați trișări din Managerul de suplimente."
+
+msgctxt "#35323"
+msgid "No cheats found for this game"
+msgstr "Nu s-au găsit trișări pentru acest joc"
+
+msgctxt "#35324"
+msgid "Cheat pack..."
+msgstr "Pachet de trișări..."
+
+msgctxt "#35325"
+msgid "Multiple cheat packs match this game. Choose one to load its cheats."
+msgstr "Mai multe pachete de trișări se potrivesc cu acest joc. Alegeți unul pentru a-i încărca trișările."
+
+msgctxt "#35326"
+msgid "1 cheat enabled"
+msgstr "1 trișare activată"
+
+msgctxt "#35327"
+msgid "{0:d} cheats enabled"
+msgstr "{0:d} trișări activate"
+
+msgctxt "#35328"
+msgid "0 cheats available"
+msgstr "0 trișări disponibile"
+
+msgctxt "#35331"
+msgid "Leaderboards"
+msgstr "Clasamente"
+
+msgctxt "#35332"
+msgid "Leaderboards are read-only until this emulator is approved for hardcore mode"
+msgstr "Clasamentele sunt doar pentru citire până când acest emulator este aprobat pentru modul hardcore"
+
+msgctxt "#35333"
+msgid "Sign in to RetroAchievements to see leaderboards"
+msgstr "Autentificați-vă la RetroAchievements pentru a vedea clasamentele"
+
+msgctxt "#35334"
+msgid "This game has no leaderboards"
+msgstr "Acest joc nu are clasamente"
+
+msgctxt "#35335"
+msgid "Fastest time"
+msgstr "Cel mai bun timp"
+
+msgctxt "#35336"
+msgid "Longest time"
+msgstr "Cel mai lung timp"
+
+msgctxt "#35337"
+msgid "Lowest score"
+msgstr "Cel mai mic scor"
+
+msgctxt "#35338"
+msgid "Highest score"
+msgstr "Cel mai mare scor"
+
+msgctxt "#35339"
+msgid "{0:d} entries"
+msgstr "{0:d} înscrieri"
+
+msgctxt "#35340"
+msgid "Your rank: {0:d}"
+msgstr "Locul dvs.: {0:d}"
+
+msgctxt "#35341"
+msgid "Not ranked"
+msgstr "Neclasat"
+
+msgctxt "#35342"
+msgid "Loading standings..."
+msgstr "Se încarcă clasamentul..."
+
+msgctxt "#35343"
+msgid "The standings could not be loaded"
+msgstr "Clasamentul nu a putut fi încărcat"
+
+msgctxt "#35344"
+msgid "Rank"
+msgstr "Loc"
+
+msgctxt "#35345"
+msgid "Score"
+msgstr "Scor"
+
+msgctxt "#35346"
+msgid "Yesterday"
+msgstr "Ieri"
+
+msgctxt "#35347"
+msgid "{0:d} days ago"
+msgstr "Acum {0:d} zile"
+
+msgctxt "#35348"
+msgid "{0:d} months ago"
+msgstr "Acum {0:d} luni"
+
+msgctxt "#35349"
+msgid "{0:d} years ago"
+msgstr "Acum {0:d} ani"
+
+msgctxt "#35350"
+msgid "Your best"
+msgstr "Cel mai bun al dvs."
+
+msgctxt "#35352"
+msgid "Last month"
+msgstr "Luna trecută"
+
+msgctxt "#35353"
+msgid "Last year"
+msgstr "Anul trecut"
+
+msgctxt "#35354"
+msgid "Leaderboard attempt started"
+msgstr "Încercare de clasament începută"
+
+msgctxt "#35355"
+msgid "Leaderboard attempt failed"
+msgstr "Încercare de clasament eșuată"
+
+msgctxt "#35356"
+msgid "Leaderboard attempt submitted"
+msgstr "Încercare de clasament trimisă"
+
+msgctxt "#35357"
+msgid "Your rank: {0:d} of {1:d}"
+msgstr "Locul dvs.: {0:d} din {1:d}"
+
+msgctxt "#35358"
+msgid "Your best is still {0:s}"
+msgstr "Cel mai bun al dvs. rămâne {0:s}"
+
+msgctxt "#35364"
+msgid "Challenge indicator"
+msgstr "Indicator de provocare"
+
+msgctxt "#35365"
+msgid "Indicator"
+msgstr "Indicator"
+
+msgctxt "#35366"
+msgid "Show a challenge indicator in the corner of the screen while an achievement attempt is active."
+msgstr "Afișează un indicator de provocare în colțul ecranului cât timp o încercare de realizare este activă."
+
+msgctxt "#35367"
+msgid "Scan to create a free RetroAchievements account"
+msgstr "Scanați pentru a crea un cont RetroAchievements gratuit"
+
+msgctxt "#35368"
+msgid "Earn achievements, track your progress and compare with other players."
+msgstr "Câștigați realizări, urmăriți-vă progresul și comparați-vă cu alți jucători."
+
+msgctxt "#35369"
+msgid "Nobody has submitted an entry to this leaderboard yet"
+msgstr "Nimeni nu a trimis încă o înscriere în acest clasament"
+
+msgctxt "#35370"
+msgid "The leaderboards could not be loaded"
+msgstr "Clasamentele nu au putut fi încărcate"
+
+msgctxt "#35371"
+msgid "Create a free account"
+msgstr "Creează un cont gratuit"
+
+msgctxt "#35372"
+msgid "{0} entry"
+msgstr "{0} înscriere"
+
+msgctxt "#35373"
+msgid "{0} entries"
+msgstr "{0} înscrieri"
+
+msgctxt "#35374"
+msgid "Your entry"
+msgstr "Înscrierea dvs."
+
+msgctxt "#35375"
+msgid "Submitted"
+msgstr "Trimis"
+
+msgctxt "#35376"
+msgid "Not submitted"
+msgstr "Netrimis"
+
+msgctxt "#35377"
+msgid "You:"
+msgstr "Dvs.:"
+
+msgctxt "#35510"
+msgid "Default emulator"
+msgstr "Emulator implicit"
+
+msgctxt "#35511"
+msgid "Current"
+msgstr "Curent"
+
+msgctxt "#35700"
+msgid "Hardcore mode"
+msgstr "Mod hardcore"
+
+msgctxt "#35701"
+msgid "Slow motion"
+msgstr "Mișcare lentă"
+
+msgctxt "#35702"
+msgid "Starting a hardcore session restarts the game. Any unsaved progress will be lost."
+msgstr "Pornirea unei sesiuni hardcore repornește jocul. Progresul nesalvat se va pierde."
+
+msgctxt "#35703"
+msgid "Hardcore mode: {0:d} of {1:d} achievements unlocked"
+msgstr "Mod hardcore: {0:d} din {1:d} realizări deblocate"
+
+msgctxt "#35710"
+msgid "Missable"
+msgstr "Ratabilă"
+
+msgctxt "#35711"
+msgid "Achievement set"
+msgstr "Set de realizări"
+
+msgctxt "#35712"
+msgid "Beaten"
+msgstr "Învins"
+
+msgctxt "#35713"
+msgid "{0:d} of {1:d} to beat"
+msgstr "{0:d} din {1:d} pentru a învinge"
+
+msgctxt "#35714"
+msgid "Turned off"
+msgstr "Dezactivat"
+
+msgctxt "#35715"
+msgid "Main Set"
+msgstr "Setul principal"
+
+msgctxt "#35718"
+msgid "Attempt active"
+msgstr "Încercare activă"
+
+msgctxt "#35719"
+msgid "Applies the next time you load the game."
+msgstr "Se aplică la următoarea încărcare a jocului."
+
+msgctxt "#36054"
+msgid "Remote button double press timeout (ms) (0 = off)"
+msgstr "Timp de expirare pentru apăsarea dublă a butonului telecomenzii (ms) (0 = oprit)"
+
+msgctxt "#36055"
+msgid "Always"
+msgstr "Întotdeauna"
+
+msgctxt "#36056"
+msgid "Unless media is playing"
+msgstr "Cu excepția redării media"
+
+msgctxt "#36057"
+msgid "Send volume commands over CEC"
+msgstr "Trimite comenzi de volum prin CEC"
+
+msgctxt "#36058"
+msgid "Automatic"
+msgstr "Automat"
+
+msgctxt "#36177"
+msgid "Toggle between [Choose], [Play] (default), [Show information] and [Queue item].[CR][Choose] will open a context menu to select an item, e.g. show information.[CR][Play] will play videos as defined by the setting 'Default play action'.[CR][Show information] will open the video's information dialog.[CR][Queue item] will append the video to the video playlist."
+msgstr "Comută între [Alegere], [Redă] (implicit), [Arată informații] și [Adaugă în lista de redare].[CR][Alegere] va deschide un meniu contextual pentru selectarea unei opțiuni, de ex. afișarea informațiilor.[CR][Redă] va reda videoclipurile conform setării „Acțiune de redare implicită”.[CR][Arată informații] va deschide fereastra cu informații despre video.[CR][Adaugă în lista de redare] va adăuga videoclipul la lista de redare video."
+
+msgctxt "#36204"
+msgid "Toggle between [Ask if resumable] (default), [Resume] and [Play from beginning].[CR][Ask if resumable] will ask whether to play from beginning or to resume (if a resume point is present).[CR][Resume] will automatically resume playback from the last position that you were viewing them. If no resume point is set, playback will automatically start from the beginning.[CR][Play from beginning] will automatically start playback from beginning, ignoring any existing resume positions."
+msgstr "Comută între [Întreabă dacă este reluabil] (implicit), [Reia] și [Redă de la început].[CR][Întreabă dacă este reluabil] va întreba dacă să redea de la început sau să reia (dacă există un punct de reluare).[CR][Reia] va relua automat redarea de la ultima poziție vizionată. Dacă nu este setat niciun punct de reluare, redarea va începe automat de la început.[CR][Redă de la început] va începe automat redarea de la început, ignorând orice poziții de reluare existente."
+
+msgctxt "#36252"
+msgid "This option will bring you to any specific settings for your PVR backend, if supported by the PVR add-on and backend."
+msgstr "Această opțiune vă duce la setările specifice furnizorului din spatele PVR, dacă sunt acceptate de suplimentul PVR și de furnizor."
+
+msgctxt "#36268"
+msgid "Preamplification level to use for files with encoded ReplayGain information."
+msgstr "Nivelul de preamplificare utilizat pentru fișierele cu informații ReplayGain codificate."
+
+msgctxt "#36269"
+msgid "Preamplification level to use for files without encoded ReplayGain information."
+msgstr "Nivelul de preamplificare utilizat pentru fișierele fără informații ReplayGain codificate."
+
+msgctxt "#36297"
+msgid "Choose a time in seconds after which PVR reminder popups will be automatically closed."
+msgstr "Alegeți un interval în secunde după care ferestrele cu memento PVR se închid automat."
+
+msgctxt "#36298"
+msgid "If enabled, a recording for the programme to remind will be scheduled when auto-closing the reminder popup, if supported by the PVR add-on and backend."
+msgstr "Dacă este activat, la închiderea automată a ferestrei cu memento se va programa o înregistrare a programului de reamintit, dacă este acceptat de suplimentul PVR și de furnizor."
+
+msgctxt "#36301"
+msgid "No 'Movie set information folder' is configured to store movie set images so they will not be exported. Do you want to proceed?"
+msgstr "Nu este configurat niciun „Dosar informații colecție de filme artistice” pentru stocarea imaginilor colecției, așa că acestea nu vor fi exportate. Doriți să continuați?"
+
+msgctxt "#36308"
+msgid "When enabled, shows all performers in the artist list for music videos, not just the main artist"
+msgstr "Când este activat, afișează toți interpreții în lista de artiști pentru videoclipuri muzicale, nu doar artistul principal"
+
+msgctxt "#36328"
+msgid "Enable remote users to control this application through the built-in web server. Never expose the web server port to the Internet."
+msgstr "Permite utilizatorilor de la distanță să controleze această aplicație prin serverul web integrat. Nu expuneți niciodată portul serverului web la Internet."
+
+msgctxt "#36334"
+msgid "Allow programs on this device to control this application via the JSON-RPC over WebSocket, JSON-RPC over TCP, or EventServer protocol, without authentication."
+msgstr "Permite programelor de pe acest dispozitiv să controleze această aplicație prin JSON-RPC peste WebSocket, JSON-RPC peste TCP sau protocolul EventServer, fără autentificare."
+
+msgctxt "#36338"
+msgid "Allow programs on the network to control this application via the JSON-RPC over WebSocket, JSON-RPC over TCP, or EventServer protocol, without authentication. It allows anyone with access to the network to completely control this application and, therefore, this device. Never expose these interfaces to the Internet."
+msgstr "Permite programelor din rețea să controleze această aplicație prin JSON-RPC peste WebSocket, JSON-RPC peste TCP sau protocolul EventServer, fără autentificare. Oricine are acces la rețea poate controla complet această aplicație și, prin urmare, acest dispozitiv. Nu expuneți niciodată aceste interfețe la Internet."
+
+msgctxt "#36356"
+msgid "This category contains the settings for how the NFS client is handled."
+msgstr "Această categorie conține setările pentru modul în care este gestionat clientul NFS."
+
+msgctxt "#36358"
+msgid "Allow using channel numbering from multiple backends. Note that the All channels group can contain multiple of the same channel number if using this option. This means that jump to channel number may not work correctly for the All channels group."
+msgstr "Permite utilizarea numerotării canalelor de la mai multe servere. Rețineți că grupul Toate canalele poate conține același număr de canal de mai multe ori dacă folosiți această opțiune. Aceasta înseamnă că salturile la numărul unui canal pot să nu funcționeze corect pentru grupul Toate canalele."
+
+msgctxt "#36416"
+msgid "Restarts playback of the last played file when woken up."
+msgstr "Repornește redarea ultimului fișier redat la trezire."
+
+msgctxt "#36418"
+msgid "Reduces audio processing latency. Improves playback start, unpause and seek (the audio returns sooner).\nYou can disable this setting if you experience audio issues."
+msgstr "Reduce latența procesării audio. Îmbunătățește pornirea redării, reluarea după pauză și derularea (sunetul revine mai repede).\nPuteți dezactiva această setare dacă întâmpinați probleme audio."
+
+msgctxt "#36423"
+msgid "By default, add-ons from official repositories will be prevented from being auto-updated from private repositories. For cases such as updating from an add-ons beta repository this option can be switched to [Any repositories] (bear in mind this is a less secure option and enabling it could cause incompatibility and crashes)."
+msgstr "Implicit, suplimentele din depozitele oficiale nu vor fi actualizate automat din depozite private. Pentru cazuri precum actualizarea dintr-un depozit beta de suplimente, această opțiune poate fi comutată pe [Oricare depozit] (rețineți că este o opțiune mai puțin sigură și activarea ei poate cauza incompatibilități și blocări)."
+
+msgctxt "#36429"
+msgid "Select this if the audio out connection only supports multichannel audio as Dolby Digital 5.1 (AC-3), such as a S/PDIF connection. When E-AC3 passthrough is also enabled, Dolby Digital Plus (E-AC3) is used for higher quality. If your system supports PCM multichannel audio via HDMI, leave this disabled."
+msgstr "Selectați această opțiune dacă conexiunea de ieșire audio acceptă doar audio multicanal ca Dolby Digital 5.1 (AC-3), precum o conexiune S/PDIF. Când este activat și passthrough E-AC3, se folosește Dolby Digital Plus (E-AC3) pentru o calitate mai bună. Dacă sistemul dvs. acceptă audio multicanal PCM prin HDMI, lăsați această opțiune dezactivată."
+
+msgctxt "#36435"
+msgid "Sort channel groups by the order supplied by the backend(s). If enabled, groups cannot be reordered in the Group manager"
+msgstr "Sortează grupurile de canale în ordinea furnizată de server(e). Dacă este activat, grupurile nu pot fi reordonate în Gestionarul de grupuri"
+
+msgctxt "#36439"
+msgid "Enable automatic playback of the next programme when playing past programmes (catchup) or for Video On Demand (VOD) channels. Please note that catchup and VOD only work if supported by the channel provider."
+msgstr "Activează redarea automată a următorului program la redarea programelor trecute (catchup) sau pentru canalele Video la cerere (VOD). Rețineți că catchup și VOD funcționează doar dacă sunt acceptate de furnizorul canalului."
+
+msgctxt "#36440"
+msgid "Action to take when a video disc is inserted."
+msgstr "Acțiunea de efectuat la introducerea unui disc video."
+
+msgctxt "#36441"
+msgid "Action to take when an audio CD is inserted."
+msgstr "Acțiunea de efectuat la introducerea unui CD audio."
+
+msgctxt "#36443"
+msgid "Whitelisted modes give the user the control to choose which display modes are allowed or not allowed to be used"
+msgstr "Modurile din lista albă îi dau utilizatorului controlul asupra modurilor de afișare permise sau nepermise"
+
+msgctxt "#36444"
+msgid "Select this option to allow using 3:2 pulldown refresh rates (playing 23.976 FPS video on a 59.94 Hz monitor or playing 24 FPS video on a 60 Hz monitor). You may want to use this option if your monitor doesn't have a 23.976 Hz or 24 Hz mode."
+msgstr "Selectați această opțiune pentru a permite frecvențe de reîmprospătare 3:2 pulldown (redarea video de 23.976 FPS pe un monitor de 59.94 Hz sau a video de 24 FPS pe un monitor de 60 Hz). S-ar putea să doriți această opțiune dacă monitorul nu are un mod de 23.976 Hz sau 24 Hz."
+
+msgctxt "#36445"
+msgid "Select this option to allow using double refresh rates (playing 29.97 FPS video on a 59.94 Hz monitor or playing 30 FPS video on a 60 Hz monitor). You may want to use this option if your monitor doesn't have a 29.97 Hz or 30 Hz mode."
+msgstr "Selectați această opțiune pentru a permite frecvențe de reîmprospătare duble (redarea video de 29.97 FPS pe un monitor de 59.94 Hz sau a video de 30 FPS pe un monitor de 60 Hz). S-ar putea să doriți această opțiune dacă monitorul nu are un mod de 29.97 Hz sau 30 Hz."
+
+msgctxt "#36446"
+msgid "Sorted"
+msgstr "Sortate"
+
+msgctxt "#36447"
+msgid "Video file stream display order"
+msgstr "Ordinea de afișare a fluxurilor fișierelor video"
+
+msgctxt "#36448"
+msgid "Video files only: display order in the stream selection dialogs. [Media] stream order in the media, [Sorted] sorted using the stream attributes[CR]"
+msgstr "Doar fișiere video: ordinea de afișare în ferestrele de selectare a fluxurilor. [Media] ordinea fluxurilor în media, [Sortate] sortate după atributele fluxurilor[CR]"
+
+msgctxt "#36547"
+msgid "Sets the peak luminance level for GUI elements while the display is in HDR PQ mode. This affects all OSD, subtitles and graphics that are SDR in origin."
+msgstr "Stabilește nivelul luminanței maxime pentru elementele interfeței cât timp ecranul este în modul HDR PQ. Afectează tot OSD-ul, subtitrările și grafica de origine SDR."
+
+msgctxt "#36599"
+msgid "Video dithering output precision in bits. Auto enables dithering only when beneficial (limited- / full-range mismatch, bit depth reduction, downscaling, or HDR tone mapping) and uses 8- or 10-bit depth based on what the display supports. Lower settings are available for testing purposes only."
+msgstr "Precizia de ieșire în biți a oscilării video. Automat activează oscilarea doar când este benefică (nepotrivire între gama limitată și cea completă, reducerea adâncimii de biți, reducerea scării sau maparea tonurilor HDR) și folosește adâncimea de 8 sau 10 biți în funcție de ce acceptă ecranul. Setările mai mici sunt disponibile doar pentru testare."
+
+msgctxt "#36633"
+msgid "These services offer neither authentication nor encryption. Anyone who can connect to them will be able to completely control this application and, therefore, this device, so they should never be exposed to the Internet. Proceed?"
+msgstr "Aceste servicii nu oferă nici autentificare, nici criptare. Oricine se poate conecta la ele va putea controla complet această aplicație și, prin urmare, acest dispozitiv, așa că nu trebuie expuse niciodată la Internet. Continuați?"
+
+msgctxt "#36634"
+msgid "Anyone who has access to the web interface will be able to completely control this application and, therefore, this device, so it should be secured by a password. Are you sure you want to disable authentication?"
+msgstr "Oricine are acces la interfața web va putea controla complet această aplicație și, prin urmare, acest dispozitiv, așa că ar trebui securizată cu o parolă. Sigur doriți să dezactivați autentificarea?"
+
+msgctxt "#37102"
+msgid "This category contains settings that configure caching of local and network files, and internet streams."
+msgstr "Această categorie conține setări care configurează prestocarea fișierelor locale și de rețea și a fluxurilor de pe internet."
+
+msgctxt "#37104"
+msgid "Configure the media content to buffer."
+msgstr "Configurați conținutul media de preîncărcat."
+
+msgctxt "#37106"
+msgid "The size of the memory buffer in Mbytes. Setting zero (0) forces buffering to disk, which is not recommend on flash storage devices (eMMC, SD cards, SSD)."
+msgstr "Dimensiunea memoriei tampon în MB. Setarea la zero (0) forțează preîncărcarea pe disc, ceea ce nu este recomandat pe dispozitive de stocare flash (eMMC, carduri SD, SSD)."
+
+msgctxt "#37108"
+msgid "Determines cache fill rate in terms of avg. bitrate of stream x Read Factor. Increasing this multiple, cache fills faster. Large multiples may cause CPU spikes on some devices, saturate the connection and worsen performance.[CR][Adaptive] Uses dynamically calculated Read Factor based on cache level."
+msgstr "Stabilește viteza de umplere a stocării în avans în funcție de rata medie de biți a fluxului x Factor de citire. Prin creșterea acestui multiplu, stocarea în avans se umple mai repede. Multipli mari pot cauza vârfuri de utilizare a CPU pe unele dispozitive, pot satura conexiunea și înrăutăți performanța.[CR][Adaptiv] Folosește un Factor de citire calculat dinamic în funcție de nivelul stocării în avans."
+
+msgctxt "#37109"
+msgid "The data chunk size to use when a filesystem or protocol does not force the value, e.g. NFS will override this with its own value."
+msgstr "Dimensiunea bucății de date de folosit când un sistem de fișiere sau un protocol nu impune valoarea, de ex. NFS o va înlocui cu propria valoare."
+
+msgctxt "#37111"
+msgid "Only buffer true internet streams: HTTP, HTTPS, etc."
+msgstr "Preîncarcă doar fluxurile reale de pe internet: HTTP, HTTPS etc."
+
+msgctxt "#37112"
+msgid "Buffer all internet filesystems, including: FTP, WebDAV, etc."
+msgstr "Preîncarcă toate sistemele de fișiere de pe internet, inclusiv: FTP, WebDAV etc."
+
+msgctxt "#37113"
+msgid "Buffer all network filesystems, including: SMB, NFS, etc."
+msgstr "Preîncarcă toate sistemele de fișiere din rețea, inclusiv: SMB, NFS etc."
+
+msgctxt "#37117"
+msgid "Cutoff of the analog fast-forward mode that shows every picture. Some hardware may not be able to keep up with the higher demand of the higher speeds."
+msgstr "Limita modului analogic de derulare rapidă înainte care afișează fiecare imagine. Unele componente pot să nu facă față cerințelor mai mari ale vitezelor superioare."
+
+msgctxt "#38074"
+msgid "Boxsets"
+msgstr "Seturi de filme"
+
+msgctxt "#38106"
+msgid "This category contains the settings for audio / subtitles language and accessibility"
+msgstr "Această categorie conține setările pentru limba audio / subtitrări și accesibilitate"
+
+msgctxt "#38112"
+msgid "Automatically go to the visualisation window when audio playback starts"
+msgstr "Trece automat la fereastra de vizualizare când începe redarea audio"
+
+msgctxt "#39004"
+msgid "This category provides access to the windows for source management and library management facilities"
+msgstr "Această categorie oferă acces la ferestrele pentru gestionarea surselor și funcțiile de gestionare a mediatecii"
+
+msgctxt "#39028"
+msgid "Add-on: {0:s}[CR]Origin: {1:s}[CR]Version: {2:s}[CR]- will be uninstalled and replaced. Would you like to proceed?"
+msgstr "Supliment: {0:s}[CR]Origine: {1:s}[CR]Versiune: {2:s}[CR]- va fi dezinstalat și înlocuit. Doriți să continuați?"
+
+msgctxt "#39126"
+msgid "Verbose logging for the [B]Bluray[/B] component"
+msgstr "Jurnalizare detaliată pentru componenta [B]Bluray[/B]"
+
+msgctxt "#39128"
+msgid "All image files located alongside the media files are picked up as artwork during library scan, with the file name as the art type."
+msgstr "Toate fișierele de imagine aflate lângă fișierele media sunt preluate ca ilustrații la scanarea mediatecii, cu numele fișierului ca tip de imagine."
+
+msgctxt "#39130"
+msgid "Use the first of each art type of the remote artwork in scraper results to fill any missing art not populated with local art."
+msgstr "Folosește prima imagine din fiecare tip de imagine la distanță din rezultatele extractorului pentru a completa orice imagine lipsă care nu a fost obținută local."
+
+msgctxt "#39131"
+msgid "Artist art types whitelist"
+msgstr "Listă albă de tipuri de imagini pentru artiști"
+
+msgctxt "#39132"
+msgid "Limit the artist artwork fetched locally or applied from scraper remote art results to just those art types in the whitelist"
+msgstr "Limitează ilustrațiile artiștilor obținute local sau aplicate din rezultatele imaginilor la distanță ale extractorului doar la tipurile de imagini din lista albă"
+
+msgctxt "#39133"
+msgid "Album art types whitelist"
+msgstr "Listă albă de tipuri de imagini pentru albume"
+
+msgctxt "#39134"
+msgid "Limit the album artwork fetched locally or applied from scraper remote art results to just those art types in the whitelist"
+msgstr "Limitează ilustrațiile albumelor obținute local sau aplicate din rezultatele imaginilor la distanță ale extractorului doar la tipurile de imagini din lista albă"
+
+msgctxt "#39136"
+msgid "The names of files that contain primary artwork (thumbnails), generally square and used both full and in reduced size to visually identify a folder, artist, album or song"
+msgstr "Numele fișierelor care conțin ilustrația principală (miniaturile), în general pătrate și folosite atât la dimensiune completă, cât și redusă pentru a identifica vizual un dosar, un artist, un album sau o melodie"
+
+msgctxt "#39138"
+msgid "The amount of artwork automatically selected - [Maximum] all local images and remote art; [Basic] save space on limited devices or when using a simple skin; [Custom] configured by user for detailed control; [None] no art"
+msgstr "Cantitatea de ilustrații selectate automat - [Maximă] toate imaginile locale și cele la distanță; [De bază] economisește spațiu pe dispozitive limitate sau la folosirea unei teme simple; [Particularizat] configurat de utilizator pentru control detaliat; [Niciuna] fără imagini"
+
+msgctxt "#39143"
+msgid "Movie art types whitelist"
+msgstr "Listă albă de tipuri de imagini pentru filme artistice"
+
+msgctxt "#39144"
+msgid "Limit the movie and movie set artwork fetched locally or applied from scraper remote art results to just those art types in the whitelist"
+msgstr "Limitează ilustrațiile filmelor artistice și ale colecțiilor obținute local sau aplicate din rezultatele imaginilor la distanță ale extractorului doar la tipurile de imagini din lista albă"
+
+msgctxt "#39145"
+msgid "TV show art types whitelist"
+msgstr "Listă albă de tipuri de imagini pentru filme seriale"
+
+msgctxt "#39146"
+msgid "Limit the TV show and season artwork fetched locally or applied from scraper remote art results to just those art types in the whitelist"
+msgstr "Limitează ilustrațiile filmelor seriale și ale sezoanelor obținute local sau aplicate din rezultatele imaginilor la distanță ale extractorului doar la tipurile de imagini din lista albă"
+
+msgctxt "#39147"
+msgid "Episode art types whitelist"
+msgstr "Listă albă de tipuri de imagini pentru episoade"
+
+msgctxt "#39148"
+msgid "Limit the episode artwork fetched locally or applied from scraper remote art results to just those art types in the whitelist"
+msgstr "Limitează ilustrațiile episoadelor obținute local sau aplicate din rezultatele imaginilor la distanță ale extractorului doar la tipurile de imagini din lista albă"
+
+msgctxt "#39149"
+msgid "Music video art types whitelist"
+msgstr "Listă albă de tipuri de imagini pentru videoclipuri muzicale"
+
+msgctxt "#39150"
+msgid "Limit the music video artwork fetched locally or applied from scraper remote art results to just those art types in the whitelist"
+msgstr "Limitează ilustrațiile videoclipurilor muzicale obținute local sau aplicate din rezultatele imaginilor la distanță ale extractorului doar la tipurile de imagini din lista albă"
+
+msgctxt "#39183"
+msgid "Allows you to add a margin in top and bottom aligned text. Changing this setting will affect also subtitle position set with the Video calibration."
+msgstr "Vă permite să adăugați o margine textului aliniat sus și jos. Modificarea acestei setări afectează și poziția subtitrărilor setată cu Calibrarea video."
+
+msgctxt "#39187"
+msgid "Closed caption subtitles"
+msgstr "Subtitrări pentru surzi (closed caption)"
+
+msgctxt "#39190"
+msgid "[ON] The brightness of the GUI in HDR mode follows the system's setting. This affects all OSD, subtitles and graphics that are SDR in origin.[CR][OFF] Set the max brightness manually."
+msgstr "[Pornită] Luminozitatea interfeței în modul HDR urmează setarea sistemului. Afectează tot OSD-ul, subtitrările și grafica de origine SDR.[CR][Oprită] Setați manual luminozitatea maximă."
+
+msgctxt "#39194"
+msgid "Enables advanced DXVA upscaler using NVIDIA \"RTX Video Super Resolution\" or \"Intel Video Super Resolution\".[CR]Used when the video source is 2560x1440 or less and the source resolution is lower than the display resolution.[CR]Only available on specific hardware: NVIDIA RTX and Intel Arc."
+msgstr "Activează amplificatorul avansat DXVA folosind NVIDIA „RTX Video Super Resolution” sau „Intel Video Super Resolution”.[CR]Folosit când sursa video este de 2560x1440 sau mai mică și rezoluția sursei este mai mică decât cea a ecranului.[CR]Disponibil doar pe componente specifice: NVIDIA RTX și Intel Arc."
+
+msgctxt "#39203"
+msgid "Adjust the space between lines of text. Setting a value too low may cause boxes to overlap when the \"Background type\" setting is used."
+msgstr "Reglează spațiul dintre rândurile de text. O valoare prea mică poate face casetele să se suprapună când este folosită setarea „Tipul fundalului”."
+
+msgctxt "#39204"
+msgid "Set CC subtitles only for the hearing impaired"
+msgstr "Setează subtitrările CC doar pentru persoanele cu deficiențe de auz"
+
+msgctxt "#39205"
+msgid "By enabling it, CC subtitles will be labeled for the hearing impaired; this will affect the automatic selection of subtitles, which unless otherwise specified will not be displayed by default."
+msgstr "Dacă este activat, subtitrările CC vor fi etichetate pentru persoanele cu deficiențe de auz; aceasta afectează selectarea automată a subtitrărilor, care, dacă nu se specifică altfel, nu vor fi afișate implicit."
+
+msgctxt "#39206"
+msgid "CC"
+msgstr "CC"
+
+msgctxt "#39207"
+msgid "Use Starfish decoder"
+msgstr "Folosește decodorul Starfish"
+
+msgctxt "#39208"
+msgid "Starfish is the hardware video decoder for LG's webOS. Disable it for troubleshooting or testing."
+msgstr "Starfish este decodorul video hardware pentru webOS de la LG. Dezactivați-l pentru depanare sau testare."
+
+msgctxt "#39209"
+msgid "Dolby Vision: Override level 5 metadata to zero"
+msgstr "Dolby Vision: suprascrie metadatele de nivel 5 cu zero"
+
+msgctxt "#39210"
+msgid "If enabled, Dolby Vision files will have level 5 (active area) metadata overridden to zero offsets. Enable if your display has issues with incorrectly cropped image in Dolby Vision playback."
+msgstr "Dacă este activat, fișierele Dolby Vision vor avea metadatele de nivel 5 (zona activă) suprascrise cu decalaje zero. Activați dacă ecranul dvs. are probleme cu imaginea decupată incorect la redarea Dolby Vision."
+
+msgctxt "#39211"
+msgid "Don't show subtitles matching the audio language"
+msgstr "Nu afișa subtitrările care corespund limbii audio"
+
+msgctxt "#39212"
+msgid "Do not turn on subtitles that are in the same language as the audio being played. Forced subtitles in that language are turned on instead, where the video has them."
+msgstr "Nu activa subtitrările în aceeași limbă cu sunetul redat. În schimb sunt activate subtitrările forțate în acea limbă, dacă video le are."
+
+msgctxt "#39213"
+msgid "Language details to display"
+msgstr "Detalii de limbă de afișat"
+
+msgctxt "#39214"
+msgid "Which audio stream the language, codec and channel count shown against an item describe.[CR][Player][Default] The language that will normally be played.[CR][Media default] The default language for the media. If not set, then the best audio stream is shown.[CR][Best] The best audio stream as determined by codec quality and channel count."
+msgstr "Ce flux audio descriu limba, codecul și numărul de canale afișate lângă un element.[CR][Redator][Implicit] Limba care va fi redată în mod normal.[CR][Pista implicită] Limba implicită a media. Dacă nu este setată, se afișează cel mai bun flux audio.[CR][Cel mai bun] Cel mai bun flux audio, stabilit după calitatea codecului și numărul de canale."
+
+msgctxt "#39215"
+msgid "Player"
+msgstr "Redator"
+
+msgctxt "#39216"
+msgid "Media default"
+msgstr "Pista implicită"
+
+msgctxt "#39217"
+msgid "Best"
+msgstr "Cel mai bun"
+
+msgctxt "#39218"
+msgid "Use Dolby Vision extensions"
+msgstr "Folosește extensiile Dolby Vision"
+
+msgctxt "#39219"
+msgid "Use the system Dolby Vision extensions to correctly display Dolby Vision profile 5, 7 (excludes FEL reconstruction), 8 and 10 video."
+msgstr "Folosește extensiile Dolby Vision ale sistemului pentru a afișa corect videoclipurile Dolby Vision de profil 5, 7 (fără reconstrucția FEL), 8 și 10."
+
+msgctxt "#39900"
+msgid "{0} and {1}"
+msgstr "{0} și {1}"
+
+msgctxt "#39901"
+msgid "{0}, {1}"
+msgstr "{0}, {1}"
+
+msgctxt "#39902"
+msgid "{0}, {1}"
+msgstr "{0}, {1}"
+
+msgctxt "#39903"
+msgid "{0}, and {1}"
+msgstr "{0} și {1}"
+
+msgctxt "#39910"
+msgid "{0} or {1}"
+msgstr "{0} sau {1}"
+
+msgctxt "#39911"
+msgid "{0}, or {1}"
+msgstr "{0} sau {1}"
+
+msgctxt "#40020"
+msgid "Are you sure to remove version \"{0:s}\" from the library?"
+msgstr "Sigur doriți să eliminați versiunea „{0:s}” din mediatecă?"
+
+msgctxt "#40026"
+msgid "The selected video already is the \"{0:s}\" extra of the movie."
+msgstr "Videoclipul selectat este deja materialul suplimentar „{0:s}” al filmului."
+
+msgctxt "#40027"
+msgid "The selected video is the \"{0:s}\" extra of the movie \"{1:s}\". Would you like to move the extra to this movie?"
+msgstr "Videoclipul selectat este materialul suplimentar „{0:s}” al filmului „{1:s}”. Doriți să mutați materialul suplimentar la acest film?"
+
+msgctxt "#40033"
+msgid "Add another version from this disc?"
+msgstr "Adăugați o altă versiune de pe acest disc?"
+
+msgctxt "#40034"
+msgid "The default version of a movie with multiple versions cannot be added as an extra to another movie. Please move or remove the other versions first."
+msgstr "Versiunea implicită a unui film cu mai multe versiuni nu poate fi adăugată ca material suplimentar la alt film. Mutați sau eliminați mai întâi celelalte versiuni."
+
+msgctxt "#40035"
+msgid "You are about to convert a movie extra into a movie version. Are you sure?"
+msgstr "Sunteți pe cale să convertiți un material suplimentar al filmului într-o versiune a filmului. Sigur?"
+
+msgctxt "#40036"
+msgid "You are about to convert a movie version into a movie extra. Are you sure?"
+msgstr "Sunteți pe cale să convertiți o versiune a filmului într-un material suplimentar al filmului. Sigur?"
+
+msgctxt "#40037"
+msgid "The movie to be added has multiple versions.[CR]The type of the default version will be selected in the next dialog. The other versions will keep their current type.[CR]Do you want to continue?"
+msgstr "Filmul de adăugat are mai multe versiuni.[CR]Tipul versiunii implicite va fi selectat în fereastra următoare. Celelalte versiuni își vor păstra tipul actual.[CR]Doriți să continuați?"
+
+msgctxt "#40038"
+msgid "The default version of a movie with multiple versions cannot be added to another movie. Please move or remove the other versions first."
+msgstr "Versiunea implicită a unui film cu mai multe versiuni nu poate fi adăugată la alt film. Mutați sau eliminați mai întâi celelalte versiuni."
+
+msgctxt "#40039"
+msgid "Remove video extra"
+msgstr "Elimină materialul suplimentar video"
+
+msgctxt "#40040"
+msgid "Are you sure to remove the extra \"{0:s}\"?"
+msgstr "Sigur doriți să eliminați materialul suplimentar „{0:s}”?"
+
+msgctxt "#40041"
+msgid "Assign playlist to current movie version?"
+msgstr "Atribuiți lista de redare versiunii curente a filmului?"
+
+msgctxt "#40042"
+msgid "Found a different version of the movie \"{0:s}\" in playlist {1:s} of {2:s} - length {3:s}. Would you like to convert it into an additional version of the original?"
+msgstr "S-a găsit o versiune diferită a filmului „{0:s}” în lista de redare {1:s} din {2:s} - durată {3:s}. Doriți să o convertiți într-o versiune suplimentară a originalului?"
+
+msgctxt "#40043"
+msgid "Ungroup video version"
+msgstr "Dezgrupează versiunea video"
+
+msgctxt "#40044"
+msgid "The default version of a movie cannot be ungrouped. Set a different default version and try again."
+msgstr "Versiunea implicită a unui film nu poate fi dezgrupată. Setați o altă versiune implicită și încercați din nou."
+
+msgctxt "#40045"
+msgid "Are you sure to ungroup version \"{0:s}\"?[CR]It will be turned into a library movie entry."
+msgstr "Sigur doriți să dezgrupați versiunea „{0:s}”?[CR]Va deveni o intrare de film în mediatecă."
+
+msgctxt "#40046"
+msgid "Ungroup"
+msgstr "Dezgrupează"
+
+msgctxt "#40047"
+msgid "This playlist already belongs to another version of this movie."
+msgstr "Această listă de redare aparține deja altei versiuni a acestui film."
+
+msgctxt "#40048"
+msgid "The selected playlist is already assigned to another episode. Reassign it?"
+msgstr "Lista de redare selectată este deja atribuită altui episod. O reatribuiți?"
+
+msgctxt "#40049"
+msgid "The selected playlist is already assigned to another movie version. Reassign it?"
+msgstr "Lista de redare selectată este deja atribuită altei versiuni a filmului. O reatribuiți?"
+
+msgctxt "#40050"
+msgid "The selected playlist is shared by several episodes. Use it for this item as well?"
+msgstr "Lista de redare selectată este partajată de mai multe episoade. O folosiți și pentru acest element?"
+
+msgctxt "#40051"
+msgid "This playlist is still in use by another movie version and could not be reassigned."
+msgstr "Această listă de redare este încă folosită de altă versiune a filmului și nu a putut fi reatribuită."
+
+msgctxt "#40203"
+msgid "Select the scanner action for different versions of a video.[CR][Off] Add versions of a video to the library as separate entries.[CR][Ask] Prompt if different versions should be added separately or grouped with the original.[CR][Auto] Automatically create and group the additional versions with the original."
+msgstr "Selectați acțiunea extractorului pentru diferitele versiuni ale unui video.[CR][Oprit] Adaugă versiunile unui video în mediatecă ca intrări separate.[CR][Întreabă] Întreabă dacă versiunile diferite trebuie adăugate separat sau grupate cu originalul.[CR][Automat] Creează automat versiunile suplimentare și le grupează cu originalul."
+
+msgctxt "#40204"
+msgid "Ignore video extras on scan"
+msgstr "Ignoră materialele video suplimentare la scanare"
+
+msgctxt "#40205"
+msgid "Select scanner action for video extras in \"extras\" folder.[CR][Enabled] Scan video extras like regular videos.[CR][Disabled] Add video extras to library for associated video."
+msgstr "Selectați acțiunea extractorului pentru materialele video suplimentare din dosarul „extras”.[CR][Activat] Scanează materialele video suplimentare ca videoclipurile obișnuite.[CR][Dezactivat] Adaugă materialele video suplimentare în mediatecă pentru videoclipul asociat."
+
+msgctxt "#40209"
+msgid "Assets"
+msgstr "Resurse"
+
+msgctxt "#40211"
+msgid "Extras"
+msgstr "Materiale suplimentare"
+
+msgctxt "#40218"
+msgid "Choose extra name"
+msgstr "Alegeți numele materialului suplimentar"
+
+msgctxt "#40220"
+msgid "New extra name"
+msgstr "Numele nou al materialului suplimentar"
+
+msgctxt "#40222"
+msgid "Group the different versions of videos"
+msgstr "Grupează diferitele versiuni ale videoclipurilor"
+
+msgctxt "#40223"
+msgid "Make the most recent version the default version"
+msgstr "Fă din cea mai recentă versiune versiunea implicită"
+
+msgctxt "#40224"
+msgid "Make the most recently scanned version of a movie the movie's default version.[CR]Helps identify new movie versions as recently added and locate them when the \"Unwatched\" filter of the library is turned on."
+msgstr "Face din versiunea scanată cel mai recent a unui film versiunea implicită a filmului.[CR]Ajută la identificarea noilor versiuni de film ca adăugate recent și la găsirea lor când filtrul „nevăzute” al mediatecii este activat."
+
+msgctxt "#40225"
+msgid "Retrieve art"
+msgstr "Preia imaginile"
+
+msgctxt "#40226"
+msgid "Determines whether art is retrieved synchronously during scrape or in the background afterwards.[CR][During scrape] Art is retrieved synchronously during scrape. This significantly extends time taken to scrape.[CR][After scrape][Default] Art is retrieved in the background after scrape. Actor thumbnails may take a while to appear."
+msgstr "Stabilește dacă imaginile sunt preluate sincron în timpul extragerii sau în fundal după aceea.[CR][În timpul extragerii] Imaginile sunt preluate sincron în timpul extragerii. Aceasta prelungește semnificativ durata extragerii.[CR][După extragere][Implicit] Imaginile sunt preluate în fundal după extragere. Miniaturile actorilor pot dura să apară."
+
+msgctxt "#40227"
+msgid "During scrape"
+msgstr "În timpul extragerii"
+
+msgctxt "#40228"
+msgid "After scrape"
+msgstr "După extragere"
+
+msgctxt "#40229"
+msgid "Flatten movie versions"
+msgstr "Netezește versiunile filmelor"
+
+msgctxt "#40230"
+msgid "Turn on to show individual versions in the movies view, turn off to group them"
+msgstr "Activați pentru a afișa versiunile individuale în vizualizarea filmelor, dezactivați pentru a le grupa"
+
+msgctxt "#40803"
+msgid "Monitor change may require restart."
+msgstr "Schimbarea monitorului poate necesita repornire."
+
+msgctxt "#40804"
+msgid "{0:.1f} dB"
+msgstr "{0:.1f} dB"
