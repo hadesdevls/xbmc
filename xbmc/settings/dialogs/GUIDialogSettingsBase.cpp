@@ -714,6 +714,10 @@ std::string CGUIDialogSettingsBase::GetLocalizedString(uint32_t labelId) const
   // the tone mapping method of a reference display (the video settings of the player)
   if (labelId == 39827)
     return CGUIUtils::GetHadesString(39827, 31714);
+  // ... and the same mapping with libplacebo's knee (a method of the player, and a value of
+  // videoscreen.hadesdvhdr10curve)
+  if (labelId == 41460)
+    return CGUIUtils::GetHadesString(41460, 33460);
   // the question which edition of a Matroska file to play (Player > Videos): label, help
   if (labelId == 39805 || labelId == 39806)
     return CGUIUtils::GetHadesString(labelId, 32286 + (labelId - 39805));

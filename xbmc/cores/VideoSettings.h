@@ -164,8 +164,18 @@ enum ETONEMAPMETHOD
   //! white), the bridge's mapping to an SDR output; where the bridge does not draw a picture,
   //! Kodi draws it with Hable
   VS_TONEMAPMETHOD_BT2390 = 4,
+  //! Hades: the same mapping with libplacebo's knee of the BT.2390 curve (KS = 2 maxLum - 1 instead
+  //! of the report's 1.5 maxLum - 0.5): the middle tones darker, more room for the highlights
+  VS_TONEMAPMETHOD_BT2390_LIBPLACEBO = 5,
   VS_TONEMAPMETHOD_MAX
 };
+
+//! Hades: a method of a reference display, the bridge's mapping (with either knee of its BT.2390
+//! curve)
+constexpr bool IsReferenceToneMapMethod(int method)
+{
+  return method == VS_TONEMAPMETHOD_BT2390 || method == VS_TONEMAPMETHOD_BT2390_LIBPLACEBO;
+}
 
 template<>
 struct fmt::formatter<ETONEMAPMETHOD> : fmt::formatter<std::string_view>
@@ -194,6 +204,7 @@ private:
       {VS_TONEMAPMETHOD_ACES, "aces"},
       {VS_TONEMAPMETHOD_HABLE, "hable"},
       {VS_TONEMAPMETHOD_BT2390, "bt2390"},
+      {VS_TONEMAPMETHOD_BT2390_LIBPLACEBO, "bt2390libplacebo"},
   });
 
   static_assert(VS_TONEMAPMETHOD_MAX == tonemapMethodMap.size(),

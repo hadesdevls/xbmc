@@ -37,17 +37,18 @@ bool dvbridge_hdr10_static(struct dvbridge_hdr10_static *out, const void *metada
 
 /* Hades: the picture for output as HDR10 mapped to the display it goes to, for displays that map
  * HDR10 poorly (projectors above all). Off (the default): the picture as it was mastered, which
- * the display maps; nothing of this is used. On: libplacebo's own tone mapping (the BT.2390 EETF,
- * or its spline) guided scene by scene by the level 1 metadata of the picture (the maximum and the
- * average of the shot, in PQ), and its perceptual gamut mapping, to the peak and the gamut of the
- * display, with nothing above that peak. The black of the source is kept (that of the display is
- * not known). How the tones below the peak change depends on the curve; and libplacebo lowers a
- * whole shot a little when its brightest is above the peak (to a virtual target between the two),
- * more when its average is bright too. The creative trims of the metadata: level 2 is applied as
- * SMPTE ST 2094-10 and ETSI TS 103 572 publish it, for a display of the target that a level 2 block
- * is
- * for (dvbridge_hdr10_mapping::trims, dvbridge_trims.h); level 8 is not: no public document defines
- * what it does. */
+ * the display maps; nothing of this is used. On: libplacebo's own tone mapping (the BT.2390 EETF
+ * with the knee of the report, or with libplacebo's knee where the user chooses it, or libplacebo's
+ * spline) guided scene by scene by the level 1 metadata of the picture (the maximum and the average
+ * of the shot, in PQ), and its perceptual gamut mapping, to the peak and the gamut of the display,
+ * with nothing above that peak. The black of the source is kept, or taken to the display's where
+ * that is set (dvbridge_hdr10_mapping::black). How the tones below the peak change depends on the
+ * curve (BT.2390 with the report's knee: not at all below the knee); libplacebo's lowering of a
+ * whole shot whose brightest is above the peak (a virtual target between the two) is not asked for
+ * (pl_color_map_params::dynamic_target, libplacebo-9943). The creative trims of the metadata:
+ * level 2 is applied as SMPTE ST 2094-10 and ETSI TS 103 572 publish it, for a display of the
+ * target that a level 2 block is for (dvbridge_hdr10_mapping::trims, dvbridge_trims.h); level 8
+ * is not: no public document defines what it does. */
 enum dvbridge_hdr10_gamut {
     DVBRIDGE_HDR10_GAMUT_BT2020 = 0,
     DVBRIDGE_HDR10_GAMUT_P3_D65 = 1,
@@ -59,12 +60,35 @@ enum dvbridge_hdr10_gamut {
 enum dvbridge_hdr10_curve {
     DVBRIDGE_HDR10_CURVE_SPLINE = 0, /* libplacebo's default tone mapping */
     DVBRIDGE_HDR10_CURVE_BT2390 = 1, /* the EETF of ITU-R BT.2390 */
+    /* Hades: the same curve with libplacebo's default knee (KS = 2 maxLum - 1 instead of the
+     * report's 1.5 maxLum - 0.5): what the display could show as mastered comes out darker, and
+     * what is above its peak keeps more of its gradation. A choice of the user, never a default. */
+    DVBRIDGE_HDR10_CURVE_BT2390_LIBPLACEBO = 2,
 };
 /* Hades: the knee of the BT.2390 curve, where the EETF of ITU-R BT.2390 puts it: KS = 1.5 maxLum - 0.5 (Report
  * ITU-R BT.2408-9 (03/2026) Annex 5, step 2, the text that BT.2390-12 now refers to for display mapping). It is the
  * knee offset of libplacebo's pl_tone_map_bt2390, whose KS is (1 + offset) maxLum - offset; libplacebo's own
  * default offset is 1.0 (KS = 2 maxLum - 1), which its header says differs from the spec. */
 #define DVBRIDGE_BT2390_KNEE_OFFSET 0.5f
+/* Hades: this bridge has DVBRIDGE_HDR10_CURVE_BT2390_LIBPLACEBO (for whoever builds against it) */
+#define DVBRIDGE_HDR10_CURVE_LIBPLACEBO_KNEE 1
+/* Hades: the curves as the log names them */
+static inline const char *dvbridge_hdr10_curve_name(enum dvbridge_hdr10_curve curve)
+{
+    return curve == DVBRIDGE_HDR10_CURVE_BT2390 ? "BT.2390"
+           : curve == DVBRIDGE_HDR10_CURVE_BT2390_LIBPLACEBO
+               ? "BT.2390 (with libplacebo's knee, KS = 2 maxLum - 1, as chosen)"
+               : "spline";
+}
+/* Hades: the curve of the setting videoscreen.hadesdvhdr10curve: 1 BT.2390 (the report's knee),
+ * 2 BT.2390 with libplacebo's knee, any other value the spline (as before: anything but 1 was the
+ * spline) */
+static inline enum dvbridge_hdr10_curve dvbridge_hdr10_curve_of_setting(int value)
+{
+    return value == 1   ? DVBRIDGE_HDR10_CURVE_BT2390
+           : value == 2 ? DVBRIDGE_HDR10_CURVE_BT2390_LIBPLACEBO
+                        : DVBRIDGE_HDR10_CURVE_SPLINE;
+}
 #define DVBRIDGE_HDR10_PEAK_MIN 10.0f
 #define DVBRIDGE_HDR10_PEAK_MAX 10000.0f
 /* Hades: the signal the mapped picture is written in. HDR10 (the default, 0): PQ in BT.2020, for a

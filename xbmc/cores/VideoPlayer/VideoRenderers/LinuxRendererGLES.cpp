@@ -288,7 +288,8 @@ bool CLinuxRendererGLES::Configure(const VideoPicture &picture, float fps, unsig
     // Hades: mapped to the display where the settings say so (always, to SDR); taken here, for
     // what the output is told and for how the pictures are drawn until the renderer is configured
     // again
-    const dvbridge_hdr10_mapping mapping = dvWindow->TakeDVConversionMapping(picture, sdr);
+    const dvbridge_hdr10_mapping mapping =
+        dvWindow->TakeDVConversionMapping(picture, sdr, false, LibplaceboKneeWanted());
     m_dvConvertDescribed = CDVBridgeGLES::ConversionOutput(picture, hdr10, &mapping);
     // Hades: its gamut mapping table made ahead, while the first picture is decoded
     dvWindow->DVConversionAhead(true);
@@ -305,7 +306,7 @@ bool CLinuxRendererGLES::Configure(const VideoPicture &picture, float fps, unsig
   bool plain = !convert && dvWindow && !WantsDVBridge(picture) && WantsPlainMapping(picture);
   if (plain)
   {
-    dvWindow->TakeDVConversionMapping(picture, true, true);
+    dvWindow->TakeDVConversionMapping(picture, true, true, LibplaceboKneeWanted());
     CDVBridgeGLES::ConversionOutputSdr(picture, hdr10);
     dvWindow->DVConversionAhead(false);
   }
@@ -466,6 +467,7 @@ bool CLinuxRendererGLES::Configure(const VideoPicture &picture, float fps, unsig
   m_plainFailedSerial = 0;
   m_dvConvert = convert;
   m_dvConvertSdr = convert && sdr;
+  m_dvLibplaceboKnee = LibplaceboKneeWanted();
   m_dvConvertFailures = 0;
   m_dvConvertFailedSerial = 0;
   const int transfer = convert ? hdr10.color_transfer : picture.color_transfer;
@@ -539,7 +541,11 @@ bool CLinuxRendererGLES::DVBridgeConfigChanged(const VideoPicture& picture) cons
            (!m_dvConvert &&
             (WantsPlainMapping(picture) || WantsHdr10Adapt(picture)) != m_plainMap) ||
            (m_dvConvert && picture.doviConvertSdr != m_dvConvertSdr) ||
-           (m_dvConvert && !m_dvConvertDescribed && picture.doviMetadata.Data() != nullptr);
+           (m_dvConvert && !m_dvConvertDescribed && picture.doviMetadata.Data() != nullptr) ||
+           // (Hades: and when the knee of the BT.2390 curve of a mapping to SDR is no longer the
+           // one the method of the video asks for: the method changed while it plays)
+           (((m_dvConvert && m_dvConvertSdr) || (m_plainMap && !m_plainAdapt)) &&
+            LibplaceboKneeWanted() != m_dvLibplaceboKnee);
   // Hades: and when the first picture comes for which the user chose another output for the
   // video (VideoPicture::doviNoNative: the video stream was opened again for it)
   // Hades: HDR over the tunnel ends when the verdict of its rule is no (a failure, the setting, the
@@ -574,6 +580,11 @@ bool CLinuxRendererGLES::WantsDVConversion(const VideoPicture& picture) const
   // (never natively when the user chose another output for the video: VideoPicture::doviNoNative)
   return window && !(window->SupportsNativeDVOutput() && !picture.doviNoNative &&
                      CanRenderDVBridge(picture));
+}
+
+bool CLinuxRendererGLES::LibplaceboKneeWanted() const
+{
+  return m_videoSettings.m_ToneMapMethod == VS_TONEMAPMETHOD_BT2390_LIBPLACEBO;
 }
 
 bool CLinuxRendererGLES::WantsPlainMapping(const VideoPicture& picture) const
