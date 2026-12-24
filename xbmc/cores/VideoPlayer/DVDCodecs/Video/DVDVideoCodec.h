@@ -235,6 +235,13 @@ public:
   virtual unsigned GetAllowedReferences() { return 0; }
 
   /**
+   * Hades: the frame rate that the bitstream declares (the timing of an H.264 or HEVC VUI, an
+   * MPEG-2 sequence header), 0 when the decoder knows none. A declaration, not a measurement:
+   * see CDeclaredFrameRate.
+   */
+  virtual double GetDeclaredFrameRate() { return 0.0; }
+
+  /**
    * For calculation of dropping requirements player asks for some information.
    * - pts : right after decoder, used to detect gaps (dropped frames in decoder)
    * - droppedFrames : indicates if decoder has dropped a frame

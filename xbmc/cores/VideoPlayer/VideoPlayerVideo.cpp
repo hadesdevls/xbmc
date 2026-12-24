@@ -721,6 +721,11 @@ bool CVideoPlayerVideo::ProcessDecoderOutput(double &frametime, double &pts)
   {
     bool hasTimestamp = true;
 
+    // Hades: a stream whose demuxer gave no frame rate takes the one it declares as soon as the
+    // timestamps of its pictures confirm it (each with its own timestamp, not one made up below)
+    if (m_bFpsInvalid)
+      TakeDeclaredFrameRate(m_picture.pts);
+
     m_picture.iDuration = frametime;
 
     // validate picture timing,
@@ -1057,8 +1062,30 @@ int CVideoPlayerVideo::GetVideoBitrate()
   return (int)m_videoStats.GetBitrate();
 }
 
+void CVideoPlayerVideo::TakeDeclaredFrameRate(double pts)
+{
+  // As CalcFrameRate(): videofpsdetect 0 asks for the rate of the container only. Without this,
+  // the renderer is configured with no frame rate, and the rate measured from some 150 pictures
+  // changes the refresh rate of the display a few seconds into the video.
+  if (CServiceBroker::GetSettingsComponent()->GetAdvancedSettings()->m_videoFpsDetect == 0)
+    return;
+
+  const double rate = m_declaredFrameRate.Add(pts, m_pVideoCodec->GetDeclaredFrameRate());
+  if (rate == 0.0)
+    return;
+
+  m_fFrameRate = DVD_TIME_BASE / CDVDCodecUtils::NormalizeFrameduration(DVD_TIME_BASE / rate);
+  m_bFpsInvalid = false;
+  m_processInfo.SetVideoFps(static_cast<float>(m_fFrameRate));
+  CLog::Log(LOGINFO,
+            "CVideoPlayerVideo - no frame rate from the demuxer: {:.3f} fps, which the stream "
+            "declares and the timestamps of {} pictures in a row confirm",
+            m_fFrameRate, CDeclaredFrameRate::RUN + 1);
+}
+
 void CVideoPlayerVideo::ResetFrameRateCalc()
 {
+  m_declaredFrameRate.Reset();
   m_fStableFrameRate = 0.0;
   m_iFrameRateCount = 0;
   m_iFrameRateLength = 1;
