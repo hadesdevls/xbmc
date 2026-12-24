@@ -25288,7 +25288,117 @@ msgctxt "#39219"
 msgid "Use the system Dolby Vision extensions to correctly display Dolby Vision profile 5, 7 (excludes FEL reconstruction), 8 and 10 video."
 msgstr ""
 
-#empty strings from id 39220 to 39899
+#empty strings from id 39220 to 39829
+
+#. Hades: label of setting "videoscreen.hadesdvnative"; translated in Estuary (#31770)
+#: system/settings/settings.xml
+msgctxt "#39830"
+msgid "Native Dolby Vision output"
+msgstr ""
+
+#. Hades: help of setting "videoscreen.hadesdvnative"; translated in Estuary (#31771)
+#: system/settings/settings.xml
+msgctxt "#39831"
+msgid "Sends Dolby Vision as such to a display that takes it (Dolby Vision Standard over HDMI). Off: Dolby Vision videos play as on a display without it: rebuilt and sent as HDR10 where \"Dolby Vision as HDR10 when needed\" says so, else with their HDR10 picture, as Kodi plays them; the Dolby Vision page of the player information says that it is turned off. Applies from the next video."
+msgstr ""
+
+#. Hades: label of setting "videoscreen.hadesdvhdr10map"; translated in Estuary (#31772)
+#: system/settings/settings.xml
+msgctxt "#39832"
+msgid "Dolby Vision as HDR10: map to the display"
+msgstr ""
+
+#. Hades: help of setting "videoscreen.hadesdvhdr10map"; translated in Estuary (#31773)
+#: system/settings/settings.xml
+msgctxt "#39833"
+msgid "For projectors and HDR10 displays that adapt HDR10 poorly. Off: the picture is sent as it was mastered and the display adapts it, as before. To this display: the picture rebuilt from its Dolby Vision data is adapted here to the peak and the colours of the display below, shot by shot with the brightness data of each shot (Dolby Vision level 1), with libplacebo's tone and gamut mapping, and the display is told that the picture now fits it. While \"Dolby Vision as HDR10 when needed\" is on, every Dolby Vision video that is not sent natively is then sent this way, whatever its kind. Turn off the display's own dynamic tone mapping for HDR10. The creative trims of Dolby Vision (levels 2 and 8) are not applied. Applies from the next video."
+msgstr ""
+
+#. Hades: value of setting "videoscreen.hadesdvhdr10map"; translated in Estuary (#31774)
+#: system/settings/settings.xml
+msgctxt "#39834"
+msgid "Off (as mastered)"
+msgstr ""
+
+#. Hades: value of setting "videoscreen.hadesdvhdr10map"; translated in Estuary (#31775)
+#: system/settings/settings.xml
+msgctxt "#39835"
+msgid "To this display"
+msgstr ""
+
+#. Hades: label of setting "videoscreen.hadesdvhdr10peak"; translated in Estuary (#31776)
+#: system/settings/settings.xml
+msgctxt "#39836"
+msgid "Peak brightness of the display"
+msgstr ""
+
+#. Hades: help of setting "videoscreen.hadesdvhdr10peak"; translated in Estuary (#31777)
+#: system/settings/settings.xml
+msgctxt "#39837"
+msgid "The brightest white the display shows in its HDR mode, in cd/m² (nits), as measured or as its specification gives it: about 50 to 300 for a projector, 400 to 4000 for a TV. Nothing brighter is sent."
+msgstr ""
+
+#. Hades: format of the value of setting "videoscreen.hadesdvhdr10peak"; translated in Estuary (#31778)
+#: system/settings/settings.xml
+msgctxt "#39838"
+msgid "{0:d} cd/m²"
+msgstr ""
+
+#. Hades: label of setting "videoscreen.hadesdvhdr10gamut"; translated in Estuary (#31779)
+#: system/settings/settings.xml
+msgctxt "#39839"
+msgid "Colour gamut of the display"
+msgstr ""
+
+#. Hades: help of setting "videoscreen.hadesdvhdr10gamut"; translated in Estuary (#31780)
+#: system/settings/settings.xml
+msgctxt "#39840"
+msgid "The colours the display can show. Colours of the picture outside them are brought inside gently (perceptual gamut mapping) instead of being clipped. DCI-P3 (D65) suits most HDR projectors and TVs."
+msgstr ""
+
+#. Hades: value of setting "videoscreen.hadesdvhdr10gamut"; translated in Estuary (#31781)
+#: system/settings/settings.xml
+msgctxt "#39841"
+msgid "BT.2020"
+msgstr ""
+
+#. Hades: value of setting "videoscreen.hadesdvhdr10gamut"; translated in Estuary (#31782)
+#: system/settings/settings.xml
+msgctxt "#39842"
+msgid "DCI-P3 (D65)"
+msgstr ""
+
+#. Hades: value of setting "videoscreen.hadesdvhdr10gamut"; translated in Estuary (#31783)
+#: system/settings/settings.xml
+msgctxt "#39843"
+msgid "BT.709"
+msgstr ""
+
+#. Hades: label of setting "videoscreen.hadesdvhdr10curve"; translated in Estuary (#31784)
+#: system/settings/settings.xml
+msgctxt "#39844"
+msgid "Tone mapping curve"
+msgstr ""
+
+#. Hades: help of setting "videoscreen.hadesdvhdr10curve"; translated in Estuary (#31785)
+#: system/settings/settings.xml
+msgctxt "#39845"
+msgid "BT.2390: the curve of ITU-R BT.2390, which keeps what is well below the display's peak nearly as it was mastered and compresses only the brightest part. Spline: libplacebo's own default, which also darkens the middle tones of a shot to keep its contrast, more the brighter the shot is than the display. With either, a shot brighter than the display can show is made a little darker as a whole, to keep room for its highlights."
+msgstr ""
+
+#. Hades: value of setting "videoscreen.hadesdvhdr10curve"; translated in Estuary (#31786)
+#: system/settings/settings.xml
+msgctxt "#39846"
+msgid "Spline (libplacebo)"
+msgstr ""
+
+#. Hades: value of setting "videoscreen.hadesdvhdr10curve"; translated in Estuary (#31787)
+#: system/settings/settings.xml
+msgctxt "#39847"
+msgid "BT.2390 (ITU-R)"
+msgstr ""
+
+#empty strings from id 39848 to 39899
 
 #. List formatting: pattern used to join a list of exactly two items, e.g. "A and B"
 #. STR_LIST_AND_TWO
