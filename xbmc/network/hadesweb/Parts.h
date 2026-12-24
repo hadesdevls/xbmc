@@ -111,4 +111,16 @@ std::string PictureName(const CFileItem& item);
 //! It, as a small JPEG, away from the application thread. \param wide the one that lies down, if there is
 void GivePicture(const CFileItem& item, bool wide, uint32_t most, const CAnswer& answer);
 
+// ---- the picture: what is tried, the profiles, the analyser, the signal (WebPicture.cpp)
+void Picture(const Order& order, const CAnswer& answer);
+void TellPicture(const Tell& tell);
+void StopPicture();
+//! What was tried and undone, or the other way round
+Result TryAgain(const std::string& id, const std::string& value);
+//! In History(), the text of all the profiles before and after
+constexpr const char* PROFILES_CHANGED = "videoscreen.hadesprofilestext";
+Result ProfilesAgain(const std::string& text);
+//! The profile with that name for the video that plays; empty: as the rules say
+Result ChooseProfile(const std::string& name);
+
 } // namespace HADESWEB::PARTS

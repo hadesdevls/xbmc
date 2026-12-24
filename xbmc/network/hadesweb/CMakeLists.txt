@@ -6,6 +6,7 @@ set(SOURCES Channel.cpp
             Service.cpp
             WebFilm.cpp
             WebLibrary.cpp
+            WebPicture.cpp
             WebSettings.cpp)
 
 set(HEADERS Actions.h

@@ -148,6 +148,10 @@ void Step(int way, const CAnswer& answer)
   std::vector<std::pair<std::string, std::string>> to;
   for (const Change& change : changes)
     to.emplace_back(change.id, way < 0 ? change.before : change.after);
+  if (changes.front().tried)
+    return answer(TryAgain(to.front().first, to.front().second));
+  if (to.front().first == PROFILES_CHANGED)
+    return answer(ProfilesAgain(to.front().second));
   const Result can = CheckSettings(to);
   answer(can);
   if (can == Result::DONE)
