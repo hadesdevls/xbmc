@@ -231,6 +231,16 @@ void CWinSystemGbmGLESContext::PresentRender(bool rendered, bool videoLayer)
         LogDVStats("last 10 s");
       DVBridgeFrameShown(presented, m_dvFramePts);
     }
+    else
+    {
+      // Nothing was prepared this pass (before the first frame, after a flush): no buffer swap
+      // paces the loop, so wait as the ordinary path does when nothing is rendered.
+      KODI::TIME::Sleep(10ms);
+    }
+    // A mode switch while native output is captured (refresh-rate adjustment, GUI resolution)
+    // must still tell VideoPlayer and the audio engine that the display is back, or playback
+    // stays paused by OnLostDisplay().
+    SendDisplayReset();
     return;
   }
 #endif
@@ -279,6 +289,11 @@ void CWinSystemGbmGLESContext::PresentRender(bool rendered, bool videoLayer)
     KODI::TIME::Sleep(10ms);
   }
 
+  SendDisplayReset();
+}
+
+void CWinSystemGbmGLESContext::SendDisplayReset()
+{
   if (m_dispReset && m_dispResetTimer.IsTimePast())
   {
     m_dispReset = false;
