@@ -230,3 +230,15 @@ msgstr "Megerősítés"
 msgctxt "#65855"
 msgid "End comparison"
 msgstr "Befejezés"
+
+msgctxt "#65900"
+msgid "Wait for this display"
+msgstr "Várakozás erre a kijelzőre"
+
+msgctxt "#65901"
+msgid "For a projector or receiver that takes seconds to show the picture after a change of refresh rate or HDR mode: the video waits this long to start. OK or Play starts it at once. Only for this display on this connection."
+msgstr "Olyan projektorhoz vagy erősítőhöz, amely a képfrissítés vagy a HDR mód váltása után csak másodpercek múlva mutatja a képet: a videó ennyit vár az indulással. Az OK vagy a Lejátszás azonnal elindítja. Csak ehhez a kijelzőhöz, ezen a csatlakozáson."
+
+msgctxt "#65902"
+msgid "The video starts in {0} s. Press OK to start it now."
+msgstr "A videó {0} mp múlva indul. Az azonnali indításhoz nyomja meg az OK gombot."

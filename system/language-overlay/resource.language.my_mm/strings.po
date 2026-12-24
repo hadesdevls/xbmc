@@ -13710,3 +13710,15 @@ msgstr "အတည်ပြုရန်"
 msgctxt "#65855"
 msgid "End comparison"
 msgstr "နှိုင်းယှဉ်မှုရပ်ရန်"
+
+msgctxt "#65900"
+msgid "Wait for this display"
+msgstr "ဤမျက်နှာပြင်ကို စောင့်ရန်"
+
+msgctxt "#65901"
+msgid "For a projector or receiver that takes seconds to show the picture after a change of refresh rate or HDR mode: the video waits this long to start. OK or Play starts it at once. Only for this display on this connection."
+msgstr "ပြန်လည်ဆန်းသစ်နှုန်း သို့မဟုတ် HDR မုဒ် ပြောင်းပြီးနောက် ပုံပြရန် စက္ကန့်အနည်းငယ်ကြာသော ပရိုဂျက်တာ သို့မဟုတ် လက်ခံစက်အတွက်ဖြစ်သည်- ဗီဒီယိုသည် မစတင်မီ ဤမျှကြာအောင် စောင့်သည်။ OK သို့မဟုတ် ဖွင့်ရန် နှိပ်လျှင် ချက်ချင်းစတင်သည်။ ဤချိတ်ဆက်မှုရှိ ဤမျက်နှာပြင်အတွက်သာ။"
+
+msgctxt "#65902"
+msgid "The video starts in {0} s. Press OK to start it now."
+msgstr "ဗီဒီယိုသည် {0} စက္ကန့်အတွင်း စတင်မည်။ ယခုစတင်ရန် OK ကိုနှိပ်ပါ။"

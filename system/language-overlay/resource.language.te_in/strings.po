@@ -17226,3 +17226,15 @@ msgstr "నిర్ధారించు"
 msgctxt "#65855"
 msgid "End comparison"
 msgstr "పోలిక ముగించు"
+
+msgctxt "#65900"
+msgid "Wait for this display"
+msgstr "ఈ డిస్‌ప్లే కోసం వేచి ఉండు"
+
+msgctxt "#65901"
+msgid "For a projector or receiver that takes seconds to show the picture after a change of refresh rate or HDR mode: the video waits this long to start. OK or Play starts it at once. Only for this display on this connection."
+msgstr "రిఫ్రెష్ రేటు లేదా HDR మోడ్ మారిన తర్వాత చిత్రాన్ని చూపడానికి కొన్ని సెకన్లు తీసుకునే ప్రొజెక్టర్ లేదా రిసీవర్ కోసం: వీడియో ప్రారంభం కావడానికి ఇంతసేపు వేచి ఉంటుంది. OK లేదా ప్లే వెంటనే ప్రారంభిస్తుంది. ఈ కనెక్షన్‌లోని ఈ డిస్‌ప్లేకు మాత్రమే."
+
+msgctxt "#65902"
+msgid "The video starts in {0} s. Press OK to start it now."
+msgstr "వీడియో {0} సె.లో ప్రారంభమవుతుంది. ఇప్పుడే ప్రారంభించడానికి OK నొక్కండి."

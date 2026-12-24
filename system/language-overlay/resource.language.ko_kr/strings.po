@@ -1050,3 +1050,15 @@ msgstr "확정"
 msgctxt "#65855"
 msgid "End comparison"
 msgstr "비교 종료"
+
+msgctxt "#65900"
+msgid "Wait for this display"
+msgstr "이 디스플레이 기다리기"
+
+msgctxt "#65901"
+msgid "For a projector or receiver that takes seconds to show the picture after a change of refresh rate or HDR mode: the video waits this long to start. OK or Play starts it at once. Only for this display on this connection."
+msgstr "주사율이나 HDR 모드가 바뀐 뒤 화면이 나오기까지 몇 초가 걸리는 프로젝터나 리시버용입니다. 비디오가 이 시간만큼 기다린 뒤 시작합니다. OK 또는 재생을 누르면 바로 시작합니다. 이 연결의 이 디스플레이에만 적용됩니다."
+
+msgctxt "#65902"
+msgid "The video starts in {0} s. Press OK to start it now."
+msgstr "비디오가 {0}초 후 시작합니다. 지금 시작하려면 OK를 누르십시오."

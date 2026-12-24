@@ -56,6 +56,9 @@ public:
                                 std::string_view supersedeGroup = {});
   static void QueueNotification(const std::string& aCaption, const std::string& aDescription);
   static void QueueNotification(const std::string& aImageFile, const std::string& aCaption, const std::string& aDescription, unsigned int displayTime = TOAST_DISPLAY_TIME, bool withSound = true, unsigned int messageTime = TOAST_MESSAGE_TIME);
+  //! \brief Hades: take away the notifications of a group (supersedeGroup): the one on display and those that wait for it.
+  //! From the application thread.
+  static void CloseGroup(std::string_view group);
   bool DoWork();
 
   bool OnMessage(CGUIMessage& message) override;

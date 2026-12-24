@@ -3318,3 +3318,15 @@ msgstr "Sahkan"
 msgctxt "#65855"
 msgid "End comparison"
 msgstr "Tamatkan"
+
+msgctxt "#65900"
+msgid "Wait for this display"
+msgstr "Tunggu paparan ini"
+
+msgctxt "#65901"
+msgid "For a projector or receiver that takes seconds to show the picture after a change of refresh rate or HDR mode: the video waits this long to start. OK or Play starts it at once. Only for this display on this connection."
+msgstr "Untuk projektor atau penerima yang mengambil masa beberapa saat untuk menunjukkan gambar selepas pertukaran kadar segar semula atau mod HDR: video menunggu selama ini sebelum bermula. OK atau Main memulakannya serta-merta. Hanya untuk paparan ini pada sambungan ini."
+
+msgctxt "#65902"
+msgid "The video starts in {0} s. Press OK to start it now."
+msgstr "Video bermula dalam {0} s. Tekan OK untuk memulakannya sekarang."

@@ -195,6 +195,10 @@ public:
   virtual std::string ScreenModeFor(const std::string& setting) { return setting; }
   //! \brief Hades: the mode of the settings was set while the display in use shows Kodi
   virtual void ScreenModeChosen(const std::string& mode) {}
+  //! \brief Hades: a video that waits for a display slow to show its picture (videoscreen.hadesdisplaywait) starts now.
+  //! From the application thread.
+  //! \return false where none waits
+  virtual bool EndDisplayWait() { return false; }
   //! \brief Hades: the refresh rate of a video at its own rate while it goes out, 0 otherwise
   //! (CGraphicContext::GetFPS()). Any thread.
   virtual float VideoRefreshOverride() const { return 0.0f; }

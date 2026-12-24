@@ -13854,3 +13854,15 @@ msgstr "තහවුරු කරන්න"
 msgctxt "#65855"
 msgid "End comparison"
 msgstr "සැසඳීම අවසන් කරන්න"
+
+msgctxt "#65900"
+msgid "Wait for this display"
+msgstr "මෙම දර්ශකය එනතුරු රැඳෙන්න"
+
+msgctxt "#65901"
+msgid "For a projector or receiver that takes seconds to show the picture after a change of refresh rate or HDR mode: the video waits this long to start. OK or Play starts it at once. Only for this display on this connection."
+msgstr "නැවුම් වේගය හෝ HDR ප්‍රකාරය වෙනස් වූ පසු රූපය පෙන්වීමට තත්පර කිහිපයක් ගන්නා ප්‍රක්ෂේපකයක් හෝ ග්‍රාහකයක් සඳහා: ආරම්භ වීමට පෙර වීඩියෝව මෙපමණ රැඳේ. OK හෝ වාදනය එය වහාම ආරම්භ කරයි. මෙම සම්බන්ධතාවයේ මෙම දර්ශකයට පමණි."
+
+msgctxt "#65902"
+msgid "The video starts in {0} s. Press OK to start it now."
+msgstr "වීඩියෝව තත්. {0} කින් ආරම්භ වේ. දැන් ආරම්භ කිරීමට OK ඔබන්න."

@@ -16926,3 +16926,15 @@ msgstr "Təsdiqlə"
 msgctxt "#65855"
 msgid "End comparison"
 msgstr "Müqayisəni bitir"
+
+msgctxt "#65900"
+msgid "Wait for this display"
+msgstr "Bu ekranı gözlə"
+
+msgctxt "#65901"
+msgid "For a projector or receiver that takes seconds to show the picture after a change of refresh rate or HDR mode: the video waits this long to start. OK or Play starts it at once. Only for this display on this connection."
+msgstr "Yenilənmə tezliyi və ya HDR rejimi dəyişəndən sonra şəkli göstərməsi saniyələr çəkən proyektor və ya resiver üçün: video başlamaq üçün bu qədər gözləyir. OK və ya Oynat onu dərhal başladır. Yalnız bu qoşulmada bu ekran üçün."
+
+msgctxt "#65902"
+msgid "The video starts in {0} s. Press OK to start it now."
+msgstr "Video {0} s sonra başlayır. İndi başlatmaq üçün OK basın."

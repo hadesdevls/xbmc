@@ -1103,6 +1103,14 @@ bool CApplication::OnAction(const CAction &action)
     CGUIDialogVideoBookmarks::OnAddBookmark();
   }
 
+  // Hades: OK or Play while a video waits for a display that is slow to show its picture starts it now
+  // (videoscreen.hadesdisplaywait); a question on the screen keeps its OK
+  if ((action.GetID() == ACTION_SHOW_OSD || action.GetID() == ACTION_SELECT_ITEM ||
+       action.GetID() == ACTION_PLAYER_PLAY || action.GetID() == ACTION_PLAYER_PLAYPAUSE) &&
+      !CServiceBroker::GetGUI()->GetWindowManager().HasModalDialog(true) &&
+      CServiceBroker::GetWinSystem()->EndDisplayWait())
+    return true;
+
   // The action PLAYPAUSE behaves as ACTION_PAUSE if we are currently
   // playing or ACTION_PLAYER_PLAY if we are seeking (FF/RW) or not playing.
   if (action.GetID() == ACTION_PLAYER_PLAYPAUSE)

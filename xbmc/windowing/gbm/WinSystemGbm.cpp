@@ -191,7 +191,7 @@ CWinSystemGbm::CWinSystemGbm()
   CServiceBroker::GetSettingsComponent()->GetSettings()->GetSettingsManager()->RegisterCallback(
       this, {SETTING_VIDEOSCREEN_LIMITGUISIZE, CSettings::SETTING_VIDEOSCREEN_HADESLUT3DSDR,
              CSettings::SETTING_VIDEOSCREEN_HADESLUT3DHDR,
-             AVI_UNDERSCAN::SETTING});
+             CSettings::SETTING_VIDEOSCREEN_HADESDISPLAYWAIT, AVI_UNDERSCAN::SETTING});
 }
 
 CWinSystemGbm::~CWinSystemGbm()
@@ -612,6 +612,24 @@ void CWinSystemGbm::OnSettingChanged(const std::shared_ptr<const CSetting>& sett
     m_displayLutsShown = key;
     return;
   }
+  // Hades: the wait chosen in the settings is that of the display in use, on its connection (DisplayWait.h); not
+  // while the settings are set to that of another (ShowDisplayWait())
+  if (setting && setting->GetId() == CSettings::SETTING_VIDEOSCREEN_HADESDISPLAYWAIT)
+  {
+    const int seconds = std::static_pointer_cast<const CSettingInt>(setting)->GetValue();
+    const std::string key = DisplayWaitKey();
+    std::unique_lock lock(m_displayWaitsLock);
+    if (m_displayWaitShowing || key.empty())
+      return;
+    ReadDisplayWaits();
+    m_displayWaitShown = key;
+    if (DISPLAY_WAIT::SecondsOf(m_displayWaits, key) == seconds)
+      return;
+    m_displayWaits.Remember(key, std::to_string(seconds));
+    WriteDisplayWaits();
+    CLog::Log(LOGINFO, "Display wait: {} s after a change of mode, for {}", seconds, key);
+    return;
+  }
   if (!setting || setting->GetId() != SETTING_VIDEOSCREEN_LIMITGUISIZE)
     return;
 
@@ -794,12 +812,7 @@ bool CWinSystemGbm::SetFullScreen(bool fullScreen, RESOLUTION_INFO& res, bool bl
   CheckStereoInfoFrame();
   CheckStereoOutput();
 
-  auto delay =
-      std::chrono::milliseconds(CServiceBroker::GetSettingsComponent()->GetSettings()->GetInt(
-                                    "videoscreen.delayrefreshchange") *
-                                100);
-  if (delay > 0ms)
-    m_dispResetTimer.Set(delay);
+  StartDisplayReset();
 
   return result;
 }
@@ -4163,12 +4176,7 @@ void CWinSystemGbm::AnnounceModesetGivenUp()
   // renderer, the audio of the display) is told of a loss and of the return of the display, as
   // SetFullScreen() tells of a change, so that it looks again at the mode that is on the output.
   OnLostDevice();
-  const auto delay =
-      std::chrono::milliseconds(CServiceBroker::GetSettingsComponent()->GetSettings()->GetInt(
-                                    "videoscreen.delayrefreshchange") *
-                                100);
-  if (delay > 0ms)
-    m_dispResetTimer.Set(delay);
+  StartDisplayReset();
 }
 
 void CWinSystemGbm::AnnounceHeldModeChange(bool transport)
@@ -4180,12 +4188,7 @@ void CWinSystemGbm::AnnounceHeldModeChange(bool transport)
   CLog::Log(LOGDEBUG, "The other subsystems are told of the change of mode that was held, with "
                       "the commit that makes it");
   OnLostDevice();
-  const auto delay =
-      std::chrono::milliseconds(CServiceBroker::GetSettingsComponent()->GetSettings()->GetInt(
-                                    "videoscreen.delayrefreshchange") *
-                                100);
-  if (delay > 0ms)
-    m_dispResetTimer.Set(delay);
+  StartDisplayReset();
 }
 
 void CWinSystemGbm::HeldModeChangeCommitted(bool accepted, bool transport, bool fellBack)
@@ -5633,8 +5636,9 @@ void CWinSystemGbm::WriteDisplayModes()
 std::string CWinSystemGbm::ScreenModeFor(const std::string& setting)
 {
   const std::string key = DisplayModeKey();
-  // Hades: the settings show the 3D LUTs of this display (DisplayLut.h)
+  // Hades: the settings show the 3D LUTs of this display (DisplayLut.h), and its wait (DisplayWait.h)
   DisplayLutsFollow(key);
+  DisplayWaitFollow();
   if (key.empty())
     return setting;
   std::unique_lock lock(m_displayModesLock);
@@ -5767,6 +5771,152 @@ void CWinSystemGbm::ShowDisplayLuts(void* userptr)
   std::unique_lock lock(winSystem->m_displayLutsLock);
   winSystem->m_displayLutsShowing = false;
   winSystem->m_displayLutsShown = key;
+}
+
+namespace
+{
+constexpr const char* DISPLAY_WAITS_FILE = "special://profile/hades-display-waits.txt";
+//! The notice of the wait (CGUIDialogKaiToast's group)
+constexpr const char* DISPLAY_WAIT_NOTICE = "hadesdisplaywait";
+
+int64_t SteadyMs()
+{
+  return std::chrono::duration_cast<std::chrono::milliseconds>(
+             std::chrono::steady_clock::now().time_since_epoch())
+      .count();
+}
+
+// Whether a video plays or opens (one that opens has no stream yet)
+bool VideoOpen()
+{
+  const auto player = CServiceBroker::GetAppComponents().GetComponent<CApplicationPlayer>();
+  return player && player->IsPlaying() && !player->IsPlayingAudio();
+}
+} // namespace
+
+std::string CWinSystemGbm::DisplayWaitKey() const
+{
+  CDRMConnector* connector = m_DRM ? m_DRM->GetConnector() : nullptr;
+  return connector ? DISPLAY_WAIT::Key(connector->GetName(), DisplayModeKey()) : std::string();
+}
+
+void CWinSystemGbm::ReadDisplayWaits()
+{
+  if (std::exchange(m_displayWaitsRead, true))
+    return;
+  XFILE::CFile file;
+  std::vector<uint8_t> data;
+  if (XFILE::CFile::Exists(DISPLAY_WAITS_FILE, false) &&
+      file.LoadFile(DISPLAY_WAITS_FILE, data) >= 0 && data.size() < 64 * 1024)
+    m_displayWaits.Parse(std::string(data.begin(), data.end()));
+}
+
+void CWinSystemGbm::WriteDisplayWaits()
+{
+  const std::string text = m_displayWaits.Text();
+  const std::string temporary = std::string(DISPLAY_WAITS_FILE) + ".new";
+  XFILE::CFile file;
+  bool written = file.OpenForWrite(temporary, true) &&
+                 file.Write(text.data(), text.size()) == static_cast<ssize_t>(text.size());
+  file.Close();
+  written = written && XFILE::CFile::Rename(temporary, DISPLAY_WAITS_FILE);
+  if (!written)
+    CLog::Log(LOGWARNING, "Display wait: the wait of each display could not be written ({})",
+              DISPLAY_WAITS_FILE);
+}
+
+int CWinSystemGbm::DisplayWaitMs()
+{
+  const std::string key = DisplayWaitKey();
+  std::unique_lock lock(m_displayWaitsLock);
+  ReadDisplayWaits();
+  return DISPLAY_WAIT::SecondsOf(m_displayWaits, key) * 1000;
+}
+
+void CWinSystemGbm::DisplayWaitFollow()
+{
+  const std::string key = DisplayWaitKey();
+  {
+    std::unique_lock lock(m_displayWaitsLock);
+    if (key.empty() || key == m_displayWaitShown)
+      return;
+  }
+  // (posted, as for the 3D LUTs: DisplayLutsFollow())
+  CServiceBroker::GetAppMessenger()->PostMsg(TMSG_CALLBACK, -1, -1, &m_displayWaitCallback);
+}
+
+void CWinSystemGbm::ShowDisplayWait(void* userptr)
+{
+  auto* winSystem = static_cast<CWinSystemGbm*>(userptr);
+  const std::string key = winSystem->DisplayWaitKey();
+  int seconds = 0;
+  {
+    std::unique_lock lock(winSystem->m_displayWaitsLock);
+    if (key.empty() || key == winSystem->m_displayWaitShown)
+      return;
+    winSystem->ReadDisplayWaits();
+    seconds = DISPLAY_WAIT::SecondsOf(winSystem->m_displayWaits, key);
+    winSystem->m_displayWaitShowing = true;
+  }
+  CServiceBroker::GetSettingsComponent()->GetSettings()->SetInt(
+      CSettings::SETTING_VIDEOSCREEN_HADESDISPLAYWAIT, seconds);
+  std::unique_lock lock(winSystem->m_displayWaitsLock);
+  winSystem->m_displayWaitShowing = false;
+  winSystem->m_displayWaitShown = key;
+}
+
+void CWinSystemGbm::StartDisplayReset()
+{
+  const int delay = CServiceBroker::GetSettingsComponent()->GetSettings()->GetInt(
+                        "videoscreen.delayrefreshchange") *
+                    100;
+  const int wait = DisplayWaitMs();
+  m_displayWait.Start(SteadyMs(), delay, wait);
+  if (wait > delay)
+    CLog::Log(LOGINFO, "Display wait: {:.1f} s for {} after this change, for a video", wait / 1000.0,
+              DisplayWaitKey());
+}
+
+bool CWinSystemGbm::DisplayResetDue(unsigned int video)
+{
+  const int64_t now = SteadyMs();
+  // The display was sent another kind of signal with no change of mode (CSignalChange): a loss as that
+  // of a change of mode, only where the person set a wait for this display
+  if (m_signalChange.Changed(NativeDVOutputInUse() ? -1 : static_cast<int>(m_eotf)) &&
+      DisplayWaitMs() > 0 && VideoOpen() && m_signalChange.FirstOf(video))
+  {
+    OnLostDevice();
+    StartDisplayReset();
+  }
+  if (!m_dispReset || !m_displayWait.Over(now, false))
+    return false;
+  const bool holds = m_displayWait.Holds(now, true) && VideoOpen();
+  if (holds == m_displayWaitTold)
+    return !holds;
+  // (Kodi's own delay is over, and only the wait of this display holds the video back; or it ended)
+  m_displayWaitTold = holds;
+  if (holds)
+  {
+    const auto& strings = CServiceBroker::GetResourcesComponent().GetLocalizeStrings();
+    const int left = m_displayWait.Left(now);
+    CGUIDialogKaiToast::QueueNotification(
+        CGUIDialogKaiToast::Info, strings.Get(65900),
+        StringUtils::Format(strings.Get(65902), left), left * 1000, false,
+        TOAST_MESSAGE_TIME, DISPLAY_WAIT_NOTICE);
+  }
+  else
+    CGUIDialogKaiToast::CloseGroup(DISPLAY_WAIT_NOTICE);
+  return !holds;
+}
+
+bool CWinSystemGbm::EndDisplayWait()
+{
+  if (!m_dispReset || !m_displayWait.Holds(SteadyMs(), true) || !VideoOpen())
+    return false;
+  CLog::Log(LOGINFO, "Display wait: ended by the person {} s before its time",
+            m_displayWait.Left(SteadyMs()));
+  m_displayWait.End();
+  return true;
 }
 
 void CWinSystemGbm::ScreenModeChosen(const std::string& mode)

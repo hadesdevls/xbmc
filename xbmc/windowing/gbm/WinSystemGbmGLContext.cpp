@@ -169,7 +169,7 @@ void CWinSystemGbmGLContext::PresentRender(bool rendered, bool videoLayer)
     KODI::TIME::Sleep(10ms);
   }
 
-  if (m_dispReset && m_dispResetTimer.IsTimePast())
+  if (DisplayResetDue(0))
   {
     m_dispReset = false;
     CWinSystemGbm::OnResetDisplay();

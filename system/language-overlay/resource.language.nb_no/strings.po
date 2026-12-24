@@ -2886,3 +2886,15 @@ msgstr "Bekreft"
 msgctxt "#65855"
 msgid "End comparison"
 msgstr "Avslutt"
+
+msgctxt "#65900"
+msgid "Wait for this display"
+msgstr "Vent på denne skjermen"
+
+msgctxt "#65901"
+msgid "For a projector or receiver that takes seconds to show the picture after a change of refresh rate or HDR mode: the video waits this long to start. OK or Play starts it at once. Only for this display on this connection."
+msgstr "For en projektor eller mottaker som bruker sekunder på å vise bildet etter bytte av oppdateringsfrekvens eller HDR-modus: videoen venter så lenge med å starte. OK eller Spill av starter den med en gang. Bare for denne skjermen på denne tilkoblingen."
+
+msgctxt "#65902"
+msgid "The video starts in {0} s. Press OK to start it now."
+msgstr "Videoen starter om {0} s. Trykk OK for å starte nå."

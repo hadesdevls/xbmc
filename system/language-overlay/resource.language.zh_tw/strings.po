@@ -774,3 +774,15 @@ msgstr "確認"
 msgctxt "#65855"
 msgid "End comparison"
 msgstr "結束比較"
+
+msgctxt "#65900"
+msgid "Wait for this display"
+msgstr "等待此顯示器"
+
+msgctxt "#65901"
+msgid "For a projector or receiver that takes seconds to show the picture after a change of refresh rate or HDR mode: the video waits this long to start. OK or Play starts it at once. Only for this display on this connection."
+msgstr "適用於切換更新率或 HDR 模式後需要幾秒才能顯示畫面的投影機或擴大機：影片會等待這麼久再開始。按 OK 或播放可立即開始。僅用於此連接上的此顯示器。"
+
+msgctxt "#65902"
+msgid "The video starts in {0} s. Press OK to start it now."
+msgstr "影片將在 {0} 秒後開始。按 OK 立即開始。"

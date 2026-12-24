@@ -1402,3 +1402,15 @@ msgstr "Confirmați"
 msgctxt "#65855"
 msgid "End comparison"
 msgstr "Opriți comparația"
+
+msgctxt "#65900"
+msgid "Wait for this display"
+msgstr "Așteaptă acest ecran"
+
+msgctxt "#65901"
+msgid "For a projector or receiver that takes seconds to show the picture after a change of refresh rate or HDR mode: the video waits this long to start. OK or Play starts it at once. Only for this display on this connection."
+msgstr "Pentru un proiector sau receiver căruia îi trebuie secunde ca să arate imaginea după o schimbare a ratei de reîmprospătare sau a modului HDR: videoclipul așteaptă atât înainte să înceapă. OK sau Redare îl pornește imediat. Numai pentru acest ecran pe această conexiune."
+
+msgctxt "#65902"
+msgid "The video starts in {0} s. Press OK to start it now."
+msgstr "Videoclipul începe în {0} s. Apasă OK ca să înceapă acum."

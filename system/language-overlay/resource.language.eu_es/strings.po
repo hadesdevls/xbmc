@@ -3434,3 +3434,15 @@ msgstr "Berretsi"
 msgctxt "#65855"
 msgid "End comparison"
 msgstr "Amaitu alderaketa"
+
+msgctxt "#65900"
+msgid "Wait for this display"
+msgstr "Itxaron pantaila honi"
+
+msgctxt "#65901"
+msgid "For a projector or receiver that takes seconds to show the picture after a change of refresh rate or HDR mode: the video waits this long to start. OK or Play starts it at once. Only for this display on this connection."
+msgstr "Freskatze-maiztasuna edo HDR modua aldatu ondoren irudia erakusteko segundoak behar dituen proiektore edo hargailu baterako: bideoak hainbeste itxaroten du hasteko. OK edo Erreproduzitu sakatuta berehala hasten da. Pantaila honetarako bakarrik, konexio honetan."
+
+msgctxt "#65902"
+msgid "The video starts in {0} s. Press OK to start it now."
+msgstr "Bideoa {0} s barru hasiko da. Sakatu OK orain hasteko."

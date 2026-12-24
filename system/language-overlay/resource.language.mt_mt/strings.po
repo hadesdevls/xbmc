@@ -7366,3 +7366,15 @@ msgstr "Ikkonferma"
 msgctxt "#65855"
 msgid "End comparison"
 msgstr "Temm it-tqabbil"
+
+msgctxt "#65900"
+msgid "Wait for this display"
+msgstr "Stenna din l-iskrin"
+
+msgctxt "#65901"
+msgid "For a projector or receiver that takes seconds to show the picture after a change of refresh rate or HDR mode: the video waits this long to start. OK or Play starts it at once. Only for this display on this connection."
+msgstr "Għal proġettur jew riċevitur li jieħu s-sekondi biex juri l-istampa wara bidla fir-rata ta' aġġornament jew fil-modalità HDR: il-vidjo jistenna daqshekk biex jibda. OK jew Ilgħab jibdieh mill-ewwel. Għal din l-iskrin biss fuq din il-konnessjoni."
+
+msgctxt "#65902"
+msgid "The video starts in {0} s. Press OK to start it now."
+msgstr "Il-vidjo jibda fi {0} s. Agħfas OK biex jibda issa."

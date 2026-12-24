@@ -349,6 +349,7 @@ constexpr std::string_view HADES_RESET[] = {
     "videoscreen.hadesamdhdr10plusvrr",
     "videoscreen.hadescontenttype",
     "videoscreen.hadeswholemultiple",
+    "videoscreen.hadesdisplaywait", // (that of the display that is connected)
     "videoscreen.hadestry48hz",
     "videoscreen.hades3doutput",
     "videoscreen.hades3dcolour",

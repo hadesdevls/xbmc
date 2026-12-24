@@ -10918,3 +10918,15 @@ msgstr "አረጋግጥ"
 msgctxt "#65855"
 msgid "End comparison"
 msgstr "ማወዳደሩን ጨርስ"
+
+msgctxt "#65900"
+msgid "Wait for this display"
+msgstr "ይህን ማሳያ ጠብቅ"
+
+msgctxt "#65901"
+msgid "For a projector or receiver that takes seconds to show the picture after a change of refresh rate or HDR mode: the video waits this long to start. OK or Play starts it at once. Only for this display on this connection."
+msgstr "የማደሻ መጠን ወይም የHDR ሁነታ ከተቀየረ በኋላ ምስሉን ለማሳየት ሰከንዶች ለሚወስድ ፕሮጀክተር ወይም ተቀባይ፦ ቪዲዮው ለመጀመር ይህን ያህል ይጠብቃል። OK ወይም አጫውት ወዲያውኑ ያስጀምረዋል። ለዚህ ማሳያ በዚህ ግንኙነት ብቻ።"
+
+msgctxt "#65902"
+msgid "The video starts in {0} s. Press OK to start it now."
+msgstr "ቪዲዮው በ{0} ሰ ውስጥ ይጀምራል። አሁን ለመጀመር OK ይጫኑ።"

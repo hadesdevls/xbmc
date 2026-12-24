@@ -488,6 +488,8 @@ public:
   // Hades: the 3D LUT of a display (windowing/gbm/DisplayLut.h)
   static constexpr auto SETTING_VIDEOSCREEN_HADESLUT3D = "videoscreen.hadeslut3d";
   static constexpr auto SETTING_VIDEOSCREEN_HADESLUT3DSDR = "videoscreen.hadeslut3dsdr";
+  // Hades: the wait for a slow display after a change of mode (windowing/gbm/DisplayWait.h)
+  static constexpr auto SETTING_VIDEOSCREEN_HADESDISPLAYWAIT = "videoscreen.hadesdisplaywait";
   static constexpr auto SETTING_VIDEOSCREEN_HADESLUT3DHDR = "videoscreen.hadeslut3dhdr";
   static constexpr auto SETTING_VIDEOSCREEN_HADESLUT3DRANGE = "videoscreen.hadeslut3drange";
   static constexpr auto SETTING_VIDEOSCREEN_HADESLUT3DSDRGAMUT = "videoscreen.hadeslut3dsdrgamut";

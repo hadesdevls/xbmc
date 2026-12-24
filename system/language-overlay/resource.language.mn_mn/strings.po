@@ -15634,3 +15634,15 @@ msgstr "Баталгаажуулах"
 msgctxt "#65855"
 msgid "End comparison"
 msgstr "Харьцуулж дуусах"
+
+msgctxt "#65900"
+msgid "Wait for this display"
+msgstr "Энэ дэлгэцийг хүлээх"
+
+msgctxt "#65901"
+msgid "For a projector or receiver that takes seconds to show the picture after a change of refresh rate or HDR mode: the video waits this long to start. OK or Play starts it at once. Only for this display on this connection."
+msgstr "Сэргээх давтамж эсвэл HDR горим өөрчлөгдсөний дараа зургийг харуулахад хэдэн секунд болдог проектор эсвэл ресиверт: видео эхлэхээс өмнө ийм удаан хүлээнэ. OK эсвэл Тоглуулах нь шууд эхлүүлнэ. Зөвхөн энэ холболт дээрх энэ дэлгэцэд."
+
+msgctxt "#65902"
+msgid "The video starts in {0} s. Press OK to start it now."
+msgstr "Видео {0} с-ийн дараа эхэлнэ. Одоо эхлүүлэхийн тулд OK дарна уу."

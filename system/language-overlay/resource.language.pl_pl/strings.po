@@ -230,3 +230,15 @@ msgstr "Potwierdź"
 msgctxt "#65855"
 msgid "End comparison"
 msgstr "Koniec porównania"
+
+msgctxt "#65900"
+msgid "Wait for this display"
+msgstr "Czekaj na ten ekran"
+
+msgctxt "#65901"
+msgid "For a projector or receiver that takes seconds to show the picture after a change of refresh rate or HDR mode: the video waits this long to start. OK or Play starts it at once. Only for this display on this connection."
+msgstr "Dla projektora lub amplitunera, który po zmianie częstotliwości odświeżania lub trybu HDR potrzebuje sekund, by pokazać obraz: wideo czeka tyle z rozpoczęciem. OK lub Odtwórz rozpoczyna je od razu. Tylko dla tego ekranu na tym połączeniu."
+
+msgctxt "#65902"
+msgid "The video starts in {0} s. Press OK to start it now."
+msgstr "Wideo zacznie się za {0} s. Naciśnij OK, aby zacząć teraz."

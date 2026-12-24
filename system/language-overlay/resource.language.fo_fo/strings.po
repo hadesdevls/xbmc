@@ -12046,3 +12046,15 @@ msgstr "Vátta"
 msgctxt "#65855"
 msgid "End comparison"
 msgstr "Enda samanbering"
+
+msgctxt "#65900"
+msgid "Wait for this display"
+msgstr "Bíða eftir hesum skíggjanum"
+
+msgctxt "#65901"
+msgid "For a projector or receiver that takes seconds to show the picture after a change of refresh rate or HDR mode: the video waits this long to start. OK or Play starts it at once. Only for this display on this connection."
+msgstr "Til ein projektor ella móttakara, sum tekur sekund um at vísa myndina eftir broyting av endurnýggingartítteika ella HDR-støðu: videoin bíðar so leingi við at byrja. OK ella Spæl byrjar hana beinanvegin. Bara til henda skíggjan á hesum sambandinum."
+
+msgctxt "#65902"
+msgid "The video starts in {0} s. Press OK to start it now."
+msgstr "Videoin byrjar um {0} s. Trýst OK fyri at byrja nú."

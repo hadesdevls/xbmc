@@ -10082,3 +10082,15 @@ msgstr "Whakaū"
 msgctxt "#65855"
 msgid "End comparison"
 msgstr "Whakamutua"
+
+msgctxt "#65900"
+msgid "Wait for this display"
+msgstr "Tatari ki tēnei mata"
+
+msgctxt "#65901"
+msgid "For a projector or receiver that takes seconds to show the picture after a change of refresh rate or HDR mode: the video waits this long to start. OK or Play starts it at once. Only for this display on this connection."
+msgstr "Mō te pūrere tuku whakaahua, te kaiwhiwhi rānei he hēkona te roa ki te whakaatu i te pikitia whai muri i te panoni o te auau whakahou, o te aratau HDR rānei: ka tatari te ataata mō tēnei roa i mua i te tīmata. Mā te OK, mā te Tākaro rānei e tīmata tonu. Mō tēnei mata anake i tēnei hononga."
+
+msgctxt "#65902"
+msgid "The video starts in {0} s. Press OK to start it now."
+msgstr "Ka tīmata te ataata i roto i te {0} hēk. Pēhia OK kia tīmata ināianei."

@@ -1050,3 +1050,15 @@ msgstr "Konfirmasi"
 msgctxt "#65855"
 msgid "End comparison"
 msgstr "Selesai"
+
+msgctxt "#65900"
+msgid "Wait for this display"
+msgstr "Tunggu layar ini"
+
+msgctxt "#65901"
+msgid "For a projector or receiver that takes seconds to show the picture after a change of refresh rate or HDR mode: the video waits this long to start. OK or Play starts it at once. Only for this display on this connection."
+msgstr "Untuk proyektor atau penerima yang perlu beberapa detik untuk menampilkan gambar setelah perubahan laju penyegaran atau mode HDR: video menunggu selama ini sebelum mulai. OK atau Putar langsung memulainya. Hanya untuk layar ini pada sambungan ini."
+
+msgctxt "#65902"
+msgid "The video starts in {0} s. Press OK to start it now."
+msgstr "Video dimulai dalam {0} dtk. Tekan OK untuk memulainya sekarang."

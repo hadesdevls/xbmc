@@ -259,7 +259,7 @@ public:
   //! on the Internet); the player that stops ends it at once
   static constexpr int64_t WAIT_MS = 10000;
   //! Hades: the longest delay after a change of the refresh rate that the user can set
-  //! (videoscreen.delayrefreshchange: 20 s), and a margin
+  //! (videoscreen.delayrefreshchange and DISPLAY_WAIT::MAX_SECONDS: 20 s), and a margin
   static constexpr int64_t DISPLAY_WAIT_MS = 25000;
   //! Videos in a row that did not take it
   static constexpr unsigned int NOT_TAKEN_LIMIT = 2;

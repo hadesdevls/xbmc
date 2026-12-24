@@ -18282,7 +18282,6 @@ msgctxt "#34118"
 msgid "100%"
 msgstr ""
 
-
 #empty strings from id 34114 to 34119
 #34119 reserved for future use
 
@@ -30269,7 +30268,6 @@ msgctxt "#63721"
 msgid "Draws the light of a whole Dolby Vision film on the Dolby Vision page of the player information (key O): the brightest frame and the average light of each moment, from the metadata of every frame. Only for a film on a disk of this device: it is read once in the background, at the lowest priority and at a bounded rate, and the result is kept for the next time. Films from the network or from streaming add-ons are not read."
 msgstr ""
 
-
 # Hades: the test patterns (settings/DisplaySettings.cpp, ShowHadesPatterns())
 #: system/settings/settings.xml
 msgctxt "#63800"
@@ -31150,6 +31148,24 @@ msgstr ""
 #: xbmc/dialogs/GUIDialogYesNo.cpp
 msgctxt "#65855"
 msgid "End comparison"
+msgstr ""
+
+#. Hades: videoscreen.hadesdisplaywait
+#: system/settings/settings.xml
+msgctxt "#65900"
+msgid "Wait for this display"
+msgstr ""
+
+#. Hades: videoscreen.hadesdisplaywait
+#: system/settings/settings.xml
+msgctxt "#65901"
+msgid "For a projector or receiver that takes seconds to show the picture after a change of refresh rate or HDR mode: the video waits this long to start. OK or Play starts it at once. Only for this display on this connection."
+msgstr ""
+
+#. Hades: the notice while a video waits for the display ({0}: seconds)
+#: xbmc/windowing/gbm/WinSystemGbm.cpp
+msgctxt "#65902"
+msgid "The video starts in {0} s. Press OK to start it now."
 msgstr ""
 
 #. Hades: Context menu of a folder of a video add-on. Puts it on the Home screen.

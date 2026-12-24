@@ -10630,3 +10630,15 @@ msgstr "Konfirmo"
 msgctxt "#65855"
 msgid "End comparison"
 msgstr "Mbyll krahasimin"
+
+msgctxt "#65900"
+msgid "Wait for this display"
+msgstr "Prit këtë ekran"
+
+msgctxt "#65901"
+msgid "For a projector or receiver that takes seconds to show the picture after a change of refresh rate or HDR mode: the video waits this long to start. OK or Play starts it at once. Only for this display on this connection."
+msgstr "Për një projektor ose marrës që i duhen sekonda për ta shfaqur figurën pas ndryshimit të shpejtësisë së rifreskimit ose të mënyrës HDR: videoja pret kaq para se të fillojë. OK ose Luaj e nis menjëherë. Vetëm për këtë ekran në këtë lidhje."
+
+msgctxt "#65902"
+msgid "The video starts in {0} s. Press OK to start it now."
+msgstr "Videoja fillon pas {0} s. Shtyp OK për ta nisur tani."

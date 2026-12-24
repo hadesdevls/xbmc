@@ -1536,7 +1536,12 @@ void CWinSystemGbmGLESContext::ClearStereoGap()
 
 void CWinSystemGbmGLESContext::SendDisplayReset()
 {
-  if (m_dispReset && m_dispResetTimer.IsTimePast())
+#ifdef HAVE_DVBRIDGE
+  const bool due = DisplayResetDue(DVBRIDGE::VideoNumber());
+#else
+  const bool due = DisplayResetDue(0);
+#endif
+  if (due)
   {
     m_dispReset = false;
 #ifdef HAVE_DVBRIDGE
@@ -1641,12 +1646,7 @@ bool CWinSystemGbmGLESContext::FlipStalled()
       m_flipOutputWait = 1s;
       drm->AllowModeset();
     }
-    const auto delay =
-        std::chrono::milliseconds(CServiceBroker::GetSettingsComponent()->GetSettings()->GetInt(
-                                      "videoscreen.delayrefreshchange") *
-                                  100);
-    if (delay > 0ms)
-      m_dispResetTimer.Set(delay);
+    StartDisplayReset();
   }
   return true;
 }

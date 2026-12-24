@@ -1106,3 +1106,15 @@ msgstr "Bevestig"
 msgctxt "#65855"
 msgid "End comparison"
 msgstr "Sluit vergelyking"
+
+msgctxt "#65900"
+msgid "Wait for this display"
+msgstr "Wag vir hierdie skerm"
+
+msgctxt "#65901"
+msgid "For a projector or receiver that takes seconds to show the picture after a change of refresh rate or HDR mode: the video waits this long to start. OK or Play starts it at once. Only for this display on this connection."
+msgstr "Vir 'n projektor of ontvanger wat sekondes neem om die beeld te wys ná 'n verandering van verversingstempo of HDR-modus: die video wag so lank om te begin. OK of Speel begin dit dadelik. Net vir hierdie skerm op hierdie verbinding."
+
+msgctxt "#65902"
+msgid "The video starts in {0} s. Press OK to start it now."
+msgstr "Die video begin oor {0} s. Druk OK om nou te begin."

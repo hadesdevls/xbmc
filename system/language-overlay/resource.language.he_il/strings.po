@@ -1906,3 +1906,15 @@ msgstr "אישור"
 msgctxt "#65855"
 msgid "End comparison"
 msgstr "סיום ההשוואה"
+
+msgctxt "#65900"
+msgid "Wait for this display"
+msgstr "המתנה לתצוגה זו"
+
+msgctxt "#65901"
+msgid "For a projector or receiver that takes seconds to show the picture after a change of refresh rate or HDR mode: the video waits this long to start. OK or Play starts it at once. Only for this display on this connection."
+msgstr "למקרן או למגבר שלוקח לו שניות להציג את התמונה אחרי שינוי של קצב הרענון או של מצב HDR: הסרטון ממתין זמן זה לפני שהוא מתחיל. OK או ניגון מתחילים אותו מיד. רק לתצוגה זו בחיבור זה."
+
+msgctxt "#65902"
+msgid "The video starts in {0} s. Press OK to start it now."
+msgstr "הסרטון מתחיל בעוד {0} שנ'. יש ללחוץ OK כדי להתחיל עכשיו."

@@ -4694,3 +4694,15 @@ msgstr "Apstiprināt"
 msgctxt "#65855"
 msgid "End comparison"
 msgstr "Beigt salīdzināšanu"
+
+msgctxt "#65900"
+msgid "Wait for this display"
+msgstr "Gaidīt šo ekrānu"
+
+msgctxt "#65901"
+msgid "For a projector or receiver that takes seconds to show the picture after a change of refresh rate or HDR mode: the video waits this long to start. OK or Play starts it at once. Only for this display on this connection."
+msgstr "Projektoram vai uztvērējam, kam pēc atsvaidzes intensitātes vai HDR režīma maiņas vajag vairākas sekundes, lai parādītu attēlu: video tik ilgi gaida, pirms sākas. OK vai Atskaņot to sāk uzreiz. Tikai šim ekrānam šajā savienojumā."
+
+msgctxt "#65902"
+msgid "The video starts in {0} s. Press OK to start it now."
+msgstr "Video sāksies pēc {0} s. Nospiediet OK, lai sāktu tūlīt."

@@ -546,3 +546,15 @@ msgstr "Kinnita"
 msgctxt "#65855"
 msgid "End comparison"
 msgstr "Lõpeta võrdlus"
+
+msgctxt "#65900"
+msgid "Wait for this display"
+msgstr "Oota seda ekraani"
+
+msgctxt "#65901"
+msgid "For a projector or receiver that takes seconds to show the picture after a change of refresh rate or HDR mode: the video waits this long to start. OK or Play starts it at once. Only for this display on this connection."
+msgstr "Projektorile või ressiiverile, millel kulub pärast värskendussageduse või HDR-režiimi vahetust pildi näitamiseks sekundeid: video ootab alguseni nii kaua. OK või Esita käivitab selle kohe. Ainult selle ekraani jaoks sellel ühendusel."
+
+msgctxt "#65902"
+msgid "The video starts in {0} s. Press OK to start it now."
+msgstr "Video algab {0} s pärast. Kohe alustamiseks vajuta OK."

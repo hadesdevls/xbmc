@@ -43,6 +43,7 @@
 #include "windowing/WinSystem.h"
 #include "windowing/gbm/DisplayLut.h"
 #include "windowing/gbm/DisplayModeMemory.h"
+#include "windowing/gbm/DisplayWait.h"
 #include "windowing/gbm/VrrVideo.h"
 
 #include "platform/linux/input/LibInputHandler.h"
@@ -363,6 +364,7 @@ public:
   KODI::WINDOWING::VIDEO_SIZE::VrrLink VideoModeLink() const override;
   std::string ScreenModeFor(const std::string& setting) override;
   void ScreenModeChosen(const std::string& mode) override;
+  bool EndDisplayWait() override;
   //! Hades: the 3D LUT of a kind of the display in use (DisplayLut.h): the one noted for it, or, where the display is
   //! not known by its EDID, the setting's (given). Any thread.
   std::string DisplayLutPath(KODI::WINDOWING::GBM::DISPLAY_LUT::Kind kind, const std::string& setting);
@@ -702,6 +704,25 @@ protected:
   void DisplayLutsFollow(const std::string& key);
   static void ShowDisplayLuts(void* userptr);
   KODI::MESSAGING::ThreadMessageCallback m_displayLutsCallback{ShowDisplayLuts, this};
+  //! Hades: the wait of each display on each connection after a change of mode (DisplayWait.h,
+  //! videoscreen.hadesdisplaywait): noted, and shown in the settings, as the 3D LUTs are
+  std::mutex m_displayWaitsLock;
+  KODI::WINDOWING::GBM::DISPLAY_MODES::CDisplayModeMemory m_displayWaits;
+  bool m_displayWaitsRead = false;
+  std::string m_displayWaitShown; //!< the display whose wait the setting shows (its key)
+  bool m_displayWaitShowing = false; //!< ShowDisplayWait() sets the setting (main thread)
+  std::string DisplayWaitKey() const;
+  void ReadDisplayWaits(); //!< (with m_displayWaitsLock)
+  void WriteDisplayWaits(); //!< (with m_displayWaitsLock)
+  //! The wait of the display in use, in ms (0: none)
+  int DisplayWaitMs();
+  void DisplayWaitFollow();
+  static void ShowDisplayWait(void* userptr);
+  KODI::MESSAGING::ThreadMessageCallback m_displayWaitCallback{ShowDisplayWait, this};
+  //! ... the one that is on (the thread that draws)
+  KODI::WINDOWING::GBM::DISPLAY_WAIT::CDisplayWait m_displayWait;
+  KODI::WINDOWING::GBM::DISPLAY_WAIT::CSignalChange m_signalChange;
+  bool m_displayWaitTold = false; //!< its notice is up
   //! Hades: the refresh rates of all the modes of the display, progressive and 2D
   std::vector<double> DisplayRefreshes() const;
   //! Hades: VRR_VIDEO::AutoForDisplay() of the display in use
@@ -1283,7 +1304,15 @@ protected:
   }
   //! The window's buffer has more than 8 bits per component (the EGL context)
   virtual bool OutputBufferDeep() const { return false; }
-  XbmcThreads::EndTime<> m_dispResetTimer;
+  //! Hades: the resources of the display were told of a loss just now: when it is back, after Kodi's own delay and the
+  //! wait of this display (DisplayWait.h)
+  void StartDisplayReset();
+  /*!
+   * \brief Hades: whether the resources of the display are to be told now that it is back. After every frame, from the
+   *        thread that draws.
+   * \param video the number of the video that plays (CSignalChange)
+   */
+  bool DisplayResetDue(unsigned int video);
   //! Hades: see LookForWake()
   DRMWAKE::CSleepWatch m_sleepWatch;
   std::unique_ptr<CLibInputHandler> m_libinput;

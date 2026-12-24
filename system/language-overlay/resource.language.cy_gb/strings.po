@@ -7426,3 +7426,15 @@ msgstr "Cadarnhau"
 msgctxt "#65855"
 msgid "End comparison"
 msgstr "Gorffen cymharu"
+
+msgctxt "#65900"
+msgid "Wait for this display"
+msgstr "Aros am y sgrin hon"
+
+msgctxt "#65901"
+msgid "For a projector or receiver that takes seconds to show the picture after a change of refresh rate or HDR mode: the video waits this long to start. OK or Play starts it at once. Only for this display on this connection."
+msgstr "Ar gyfer taflunydd neu dderbynnydd sy'n cymryd eiliadau i ddangos y llun ar ôl newid cyfradd adnewyddu neu fodd HDR: mae'r fideo'n aros cyhyd â hyn cyn dechrau. Mae OK neu Chwarae yn ei ddechrau ar unwaith. Dim ond i'r sgrin hon ar y cysylltiad hwn."
+
+msgctxt "#65902"
+msgid "The video starts in {0} s. Press OK to start it now."
+msgstr "Mae'r fideo'n dechrau mewn {0} e. Pwyswch OK i'w ddechrau nawr."

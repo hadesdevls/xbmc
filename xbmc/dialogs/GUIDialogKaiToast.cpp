@@ -9,8 +9,10 @@
 #include "GUIDialogKaiToast.h"
 
 #include "ServiceBroker.h"
+#include "guilib/GUIComponent.h"
 #include "guilib/GUIFadeLabelControl.h"
 #include "guilib/GUIMessage.h"
+#include "guilib/GUIWindowManager.h"
 #include "peripherals/Peripherals.h"
 #include "utils/TimeUtils.h"
 #include "windowing/WinSystem.h"
@@ -129,6 +131,20 @@ void CGUIDialogKaiToast::AddToQueue(const std::string& aImageFile,
   std::erase_if(m_notifications,
                 [&toast](const Notification& queued) { return Supersedes(toast, queued); });
   m_notifications.push_back(toast);
+}
+
+void CGUIDialogKaiToast::CloseGroup(std::string_view group)
+{
+  {
+    std::unique_lock lock(m_critical);
+    std::erase_if(m_notifications, [group](const Notification& queued)
+                  { return queued.supersedeGroup == group; });
+  }
+  auto* gui = CServiceBroker::GetGUI();
+  auto* toast = gui ? gui->GetWindowManager().GetWindow<CGUIDialogKaiToast>(WINDOW_DIALOG_KAI_TOAST)
+                    : nullptr;
+  if (toast && toast->IsDialogRunning() && toast->m_currentNotification.supersedeGroup == group)
+    toast->Close();
 }
 
 bool CGUIDialogKaiToast::DoWork()

@@ -16366,3 +16366,15 @@ msgstr "Հաստատել"
 msgctxt "#65855"
 msgid "End comparison"
 msgstr "Ավարտել"
+
+msgctxt "#65900"
+msgid "Wait for this display"
+msgstr "Սպասել այս էկրանին"
+
+msgctxt "#65901"
+msgid "For a projector or receiver that takes seconds to show the picture after a change of refresh rate or HDR mode: the video waits this long to start. OK or Play starts it at once. Only for this display on this connection."
+msgstr "Պրոյեկտորի կամ ընդունիչի համար, որին թարմացման հաճախականության կամ HDR ռեժիմի փոփոխությունից հետո վայրկյաններ են պետք պատկերը ցույց տալու համար. տեսանյութն այսքան սպասում է սկսվելուց առաջ։ OK-ը կամ Նվագարկելը անմիջապես սկսում է այն։ Միայն այս էկրանի համար՝ այս միացմամբ։"
+
+msgctxt "#65902"
+msgid "The video starts in {0} s. Press OK to start it now."
+msgstr "Տեսանյութը կսկսվի {0} վ-ից։ Սեղմեք OK՝ հիմա սկսելու համար։"
