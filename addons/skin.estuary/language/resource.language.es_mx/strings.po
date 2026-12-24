@@ -3912,6 +3912,30 @@ msgid "frames could not be shown in the last 10 seconds."
 msgstr "fotogramas no se pudieron mostrar en los últimos 10 segundos."
 
 #: addons/skin.estuary/xml/DialogPlayerProcessInfo.xml
+#. Hades, sentence, after a number of frames: those that Kodi's video player dropped in steady playback (frames_dropped)
+msgctxt "#52752"
+msgid "frames were dropped by the player in the last 30 seconds of steady playback."
+msgstr "fotogramas fueron descartados por el reproductor en los últimos 30 segundos de reproducción estable."
+
+#: addons/skin.estuary/xml/DialogPlayerProcessInfo.xml
+#. Hades, sentence, after a number of frames: those that came too late for their refresh in steady playback (frames_skipped)
+msgctxt "#52753"
+msgid "frames came too late for the display in the last 30 seconds of steady playback."
+msgstr "fotogramas llegaron tarde a la pantalla en los últimos 30 segundos de reproducción estable."
+
+#: addons/skin.estuary/xml/DialogPlayerProcessInfo.xml
+#. Hades, sentence, after frames late, with the graphics busy, before the percent they are in use (frames_gpu)
+msgctxt "#52755"
+msgid "Frames come too late for the display: the graphics are busy, in use at"
+msgstr "Hay fotogramas que llegan tarde a la pantalla: la gráfica está ocupada, en uso al"
+
+#: addons/skin.estuary/xml/DialogPlayerProcessInfo.xml
+#. Hades, sentence, after frames lost while the stream buffered (frames_buffering)
+msgctxt "#52757"
+msgid "Frames were lost while the video was buffering: the network or the source cannot keep up."
+msgstr "Se perdieron fotogramas mientras el video se cargaba: la red o el origen no dan abasto."
+
+#: addons/skin.estuary/xml/DialogPlayerProcessInfo.xml
 #. Hades, sentence: fidelity step-down
 msgctxt "#52715"
 msgid "Your graphics card cannot draw every frame at full precision: the drawing is simplified (see System)."
