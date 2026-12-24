@@ -31,6 +31,7 @@ extern "C"
 #include <libavfilter/avfilter.h>
 #include <libavformat/avformat.h>
 #include <libavutil/avutil.h>
+#include <libavutil/dovi_meta.h>
 #include <libswscale/swscale.h>
 }
 
@@ -121,6 +122,14 @@ protected:
   bool m_dvNoNative{false};
   //! Hades: whether the pictures of this stream come from VAAPI was told (DVBRIDGE::DecoderTook())
   bool m_dvDecoderTold{false};
+  //! Hades: a base layer in HLG (profile 8.4): whether its picture's RPU declares its HDR picture in
+  //! SMPTE ST 2084 (DVBRIDGE::BaseLayerComposable()) sets VideoPicture::doviBaseRefused; what the RPU
+  //! declares was told (m_dvBaseTold), and what (m_dvBaseDeclaredPq)
+  void CheckDVBaseLayer(VideoPicture* picture,
+                        const AVDOVIRpuDataHeader& header,
+                        const AVDOVIColorMetadata& color);
+  bool m_dvBaseTold{false};
+  bool m_dvBaseDeclaredPq{false};
   //! The last HDR10 static metadata that the stream carried in band (see GetPictureCommon())
   std::optional<AVMasteringDisplayMetadata> m_dvDisplayMetadata;
   std::optional<AVContentLightMetadata> m_dvLightMetadata;

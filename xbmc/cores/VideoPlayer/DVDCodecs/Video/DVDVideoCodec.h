@@ -104,9 +104,14 @@ public:
   //! (DVBRIDGE::BaseLayerIsKnownPicture(): not profile 5), which may be shown where nothing
   //! reconstructed can be (DVBRIDGE::ConversionShowsBase())
   bool doviBaseIsPicture = false;
-  //! Hades: the base layer of the stream is SDR, in BT.1886 (DVBRIDGE::BaseLayerIsSdr(): profile
-  //! 8.2), which the bridge composes as ETSI GS CCM 001 clause 5.5 says
-  bool doviBaseSdr = false;
+  //! Hades: the transfer of the base layer of the stream (DVBRIDGE::BaseLayerTransferOf(): SDR in
+  //! BT.1886 for profile 8.2, HLG for profile 8.4, else PQ), which the bridge composes as ETSI GS
+  //! CCM 001 says, or not at all
+  int doviBaseTransfer = 0;
+  //! Hades: the base layer is in HLG and the RPU of this picture does not declare its HDR picture
+  //! in SMPTE ST 2084 (DVBRIDGE::BaseLayerComposable()): nothing says how it is composed. Never
+  //! drawn natively nor reconstructed for output as HDR10: Kodi plays it from its base layer, as HLG
+  bool doviBaseRefused = false;
   //! the picture is of a stream for which the user chose an output other than native (the video
   //! settings of the player, DVBRIDGE::OutputChoice): it is never drawn natively. Set by the
   //! decoder when it opens, so that the pictures decoded before a change keep the output they had
