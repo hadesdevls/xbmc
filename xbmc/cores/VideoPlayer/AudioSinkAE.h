@@ -82,6 +82,8 @@ protected:
   bool m_bPassthrough;
   CAEChannelInfo m_channelLayout;
   CAEStreamInfo::DataType m_dataType;
+  //! Hades: the DTS repetition period of the stream passed through (CAEStreamInfo::m_dtsPeriod)
+  unsigned int m_dtsPeriod{0};
   bool m_bPaused;
 
   std::atomic_bool m_bAbort;
