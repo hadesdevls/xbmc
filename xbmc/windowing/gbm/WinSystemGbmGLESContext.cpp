@@ -10847,7 +10847,7 @@ bool CWinSystemGbmGLESContext::DVStartSignal(const RESOLUTION_INFO& res)
     AnnounceHeldModeChange(true);
     presented = FlipDVBridgePage(m_outputHandover, false);
     HeldModeChangeCommitted(presented, true);
-    failed = "its commit was refused";
+    failed = "its buffer could not be presented";
   }
   m_dvBridge->StartSignalPresented(presented);
   const auto sent = std::chrono::steady_clock::now();
@@ -13158,9 +13158,10 @@ void CWinSystemGbmGLESContext::PresentDVEndOfStream()
     // a transport frame like the others, in a commit that waits for its flip; the restoration
     // follows it
     glFinish();
-    shown = SwapOutputBuffers() && FlipDVBridgePage(m_outputHandover, false);
+    const bool swapped = SwapOutputBuffers();
+    shown = swapped && FlipDVBridgePage(m_outputHandover, false);
     if (!shown)
-      why = "its commit was refused";
+      why = swapped ? "its buffer could not be presented" : "its buffer could not be swapped";
   }
   if (shown)
     CLog::Log(LOGINFO,
