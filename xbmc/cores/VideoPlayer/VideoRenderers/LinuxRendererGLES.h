@@ -368,6 +368,13 @@ protected:
   //! (GL_EXT_disjoint_timer_query): around their drawing, and what has come back, to the step-down
   void ChromaTimerMark(bool begin);
   void ChromaTimerCollect();
+  //! Hades: how the pictures of a video are measured for the step-down: their GPU time where the GPU has a usable
+  //! timer, else the refreshes that their commits miss where the window system reads the flips, else not at all
+  KODI::CHROMA::CStepDown::Measure ChromaMeasure() const;
+  //! Hades: ... on a GPU without a timer, the refreshes that came back (CFlipChain), to the step-down
+  void ChromaFlipsCollect();
+  //! Hades: ... what the log says of the step-down of this video
+  std::string ChromaStepSaid() const;
   void ReleaseChromaTimers();
   KODI::CHROMA::CStepDown m_chroma;
   int m_chromaLocation{0}; //!< VideoPicture::chroma_position of the video
