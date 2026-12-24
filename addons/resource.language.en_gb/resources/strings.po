@@ -31341,6 +31341,18 @@ msgctxt "#66022"
 msgid "Added to Hades search"
 msgstr ""
 
+#. Hades: Settings - Media - Pictures. A moving photo: a photo that a phone saved with a clip of a few seconds.
+#: system/settings/settings.xml
+msgctxt "#66050"
+msgid "Play the clip of moving photos"
+msgstr ""
+
+#. Hades: Description of setting #66050 "Play the clip of moving photos". Live Photo and Motion Photo are the names that Apple and Google give them.
+#: system/settings/settings.xml
+msgctxt "#66051"
+msgid "Many phones save a clip of a few seconds with a photo (Live Photo, Motion Photo). When you look at your photos one by one, the clip plays once, with its sound. A slideshow shows the photo only. When disabled, the clip never plays, and the video of a Live Photo is listed beside its photo."
+msgstr ""
+
 #. Hades: the player information, page Playback, where the video comes from
 #: xbmc/utils/PlaybackWatch.cpp
 msgctxt "#66100"

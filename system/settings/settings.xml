@@ -2285,6 +2285,12 @@
           <default>true</default>
           <control type="toggle" />
         </setting>
+        <!-- Hades: the clips of Live Photos and Motion Photos (xbmc/pictures/MotionPhoto.h) -->
+        <setting id="pictures.hadesmotionphotos" type="boolean" label="66050" help="66051">
+          <level>0</level>
+          <default>true</default>
+          <control type="toggle" />
+        </setting>
         <setting id="pictures.displayresolution" type="integer" label="169" help="36310">
           <visible>false</visible> <!-- not properly respected -->
           <level>0</level>

@@ -383,6 +383,8 @@ public:
   static constexpr auto SETTING_PICTURES_USETAGS = "pictures.usetags";
   static constexpr auto SETTING_PICTURES_GENERATETHUMBS = "pictures.generatethumbs";
   static constexpr auto SETTING_PICTURES_SHOWVIDEOS = "pictures.showvideos";
+  //! Hades: the clips of Live Photos and Motion Photos (pictures/MotionPhoto.h); on by default
+  static constexpr auto SETTING_PICTURES_HADESMOTIONPHOTOS = "pictures.hadesmotionphotos";
   static constexpr auto SETTING_PICTURES_DISPLAYRESOLUTION = "pictures.displayresolution";
   static constexpr auto SETTING_SLIDESHOW_STAYTIME = "slideshow.staytime";
   static constexpr auto SETTING_SLIDESHOW_DISPLAYEFFECTS = "slideshow.displayeffects";

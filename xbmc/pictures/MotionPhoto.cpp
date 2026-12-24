@@ -16,6 +16,9 @@
 #include "filesystem/File.h"
 #include "filesystem/SpecialProtocol.h"
 #include "messaging/ApplicationMessenger.h"
+#include "settings/Settings.h"
+#include "settings/SettingsComponent.h"
+#include "threads/CriticalSection.h"
 #include "threads/IRunnable.h"
 #include "utils/Crc32.h"
 #include "utils/StringUtils.h"
@@ -28,7 +31,10 @@
 #include <charconv>
 #include <cstdint>
 #include <map>
+#include <mutex>
+#include <optional>
 #include <string_view>
+#include <unordered_map>
 #include <utility>
 #include <vector>
 
@@ -119,20 +125,74 @@ uint64_t GetClipSize(std::string_view xmp)
 }
 
 /*!
- * \brief Whether a picture is the still of an Apple Live Photo
+ * \brief Hades: whether the clips of photos play (Settings - Media - Pictures)
  */
-bool IsLivePhotoStill(const std::string& path)
+bool MotionPhotosOn()
+{
+  const auto component = CServiceBroker::GetSettingsComponent();
+  const auto settings = component ? component->GetSettings() : nullptr;
+  return !settings || settings->GetBool(CSettings::SETTING_PICTURES_HADESMOTIONPHOTOS);
+}
+
+/*!
+ * \brief Hades: what the photos of Live Photos said of themselves, while Kodi runs
+ *
+ * A folder of a phone has a pair for each photo, and all of them are opened to know: on a network
+ * share that is a wait each time the folder is opened, and each time it is left for another and
+ * come back to. A photo that has not changed is asked once.
+ */
+class CLivePhotoMemory
+{
+public:
+  //! Empty for a photo whose listing says neither its size nor its date: it could be another by now
+  static std::string KeyOf(const CFileItem& item)
+  {
+    if (item.GetSize() <= 0 && !item.GetDateTime().IsValid())
+      return {};
+    return StringUtils::Format("{}|{}|{}", item.GetPath(), item.GetSize(),
+                               item.GetDateTime().GetAsDBDateTime());
+  }
+
+  std::optional<bool> Find(const std::string& key) const
+  {
+    std::unique_lock lock(m_section);
+    const auto photo = m_photos.find(key);
+    return photo != m_photos.end() ? std::optional(photo->second) : std::nullopt;
+  }
+
+  void Keep(const std::string& key, bool livePhoto)
+  {
+    if (key.empty())
+      return;
+    std::unique_lock lock(m_section);
+    if (m_photos.size() >= MAX_PHOTOS)
+      m_photos.clear();
+    m_photos[key] = livePhoto;
+  }
+
+private:
+  static constexpr size_t MAX_PHOTOS = 20000;
+  mutable CCriticalSection m_section;
+  std::unordered_map<std::string, bool> m_photos;
+};
+
+CLivePhotoMemory livePhotoMemory;
+
+/*!
+ * \brief Whether a picture is the still of an Apple Live Photo, or nothing if it can't be read
+ */
+std::optional<bool> IsLivePhotoStill(const std::string& path)
 {
   CFile file;
   if (!file.Open(path))
-    return false;
+    return {};
 
   const int64_t fileSize = file.GetLength();
   if (fileSize < 0)
-    return false;
+    return {};
   std::string head(static_cast<size_t>(std::min(fileSize, MAKER_NOTE_SEARCH_SIZE)), '\0');
   if (head.empty() || file.Read(head.data(), head.size()) != static_cast<ssize_t>(head.size()))
-    return false;
+    return {};
 
   // "Apple iOS", a version and the byte order, then the tags
   const size_t note = head.find(std::string_view("Apple iOS\0", 10));
@@ -160,7 +220,13 @@ bool IsLivePhotoStill(const std::string& path)
 class CLivePhotoCheck : public IRunnable
 {
 public:
-  explicit CLivePhotoCheck(std::vector<std::string> pictures)
+  struct Picture
+  {
+    std::string path;
+    std::string key; //!< Hades: of CLivePhotoMemory
+  };
+
+  explicit CLivePhotoCheck(std::vector<Picture> pictures)
     : m_pictures(std::move(pictures)),
       m_isLivePhoto(m_pictures.size(), false)
   {
@@ -169,7 +235,12 @@ public:
   void Run() override
   {
     for (size_t i = 0; i < m_pictures.size() && !m_cancelled; ++i)
-      m_isLivePhoto[i] = IsLivePhotoStill(m_pictures[i]);
+    {
+      const std::optional<bool> livePhoto = IsLivePhotoStill(m_pictures[i].path);
+      if (livePhoto)
+        livePhotoMemory.Keep(m_pictures[i].key, *livePhoto);
+      m_isLivePhoto[i] = livePhoto.value_or(false);
+    }
   }
 
   void Cancel() override { m_cancelled = true; }
@@ -177,7 +248,7 @@ public:
   bool IsLivePhoto(size_t i) const { return m_isLivePhoto[i]; }
 
 private:
-  const std::vector<std::string> m_pictures;
+  const std::vector<Picture> m_pictures;
   std::vector<bool> m_isLivePhoto;
   std::atomic<bool> m_cancelled{false};
 };
@@ -195,6 +266,9 @@ namespace KODI::PICTURE
 {
 void GroupLivePhotos(CFileItemList& items)
 {
+  if (!MotionPhotosOn())
+    return;
+
   std::map<std::string, std::shared_ptr<CFileItem>, std::less<>> pictures;
   for (const auto& item : items)
   {
@@ -207,7 +281,7 @@ void GroupLivePhotos(CFileItemList& items)
 
   // Clips paired with a picture by name, last first so they can be removed by index
   std::vector<std::pair<int, std::shared_ptr<CFileItem>>> clips;
-  std::vector<std::string> paths;
+  std::vector<CLivePhotoCheck::Picture> ask;
   for (int i = items.Size() - 1; i >= 0; --i)
   {
     const std::shared_ptr<CFileItem> item = items[i];
@@ -219,25 +293,36 @@ void GroupLivePhotos(CFileItemList& items)
       continue;
 
     clips.emplace_back(i, picture->second);
-    paths.emplace_back(picture->second->GetPath());
+    // (Hades: only what is not known yet)
+    std::string key = CLivePhotoMemory::KeyOf(*picture->second);
+    if (!livePhotoMemory.Find(key))
+      ask.push_back({picture->second->GetPath(), std::move(key)});
   }
 
   if (clips.empty())
     return;
 
-  // Reading the pictures can take a while on a network share
-  CLivePhotoCheck check(std::move(paths));
-  if (CServiceBroker::GetGUI() && CServiceBroker::GetAppMessenger()->IsProcessThread())
-    CGUIDialogBusy::Wait(&check, 100, true);
-  else
-    check.Run();
-
-  for (size_t i = 0; i < clips.size(); ++i)
+  std::map<std::string, bool, std::less<>> asked;
+  if (!ask.empty())
   {
-    if (!check.IsLivePhoto(i))
+    // Reading the pictures can take a while on a network share
+    CLivePhotoCheck check(ask);
+    if (CServiceBroker::GetGUI() && CServiceBroker::GetAppMessenger()->IsProcessThread())
+      CGUIDialogBusy::Wait(&check, 100, true);
+    else
+      check.Run();
+    for (size_t i = 0; i < ask.size(); ++i)
+      asked[ask[i].path] = check.IsLivePhoto(i);
+  }
+
+  for (const auto& [index, picture] : clips)
+  {
+    const auto answer = asked.find(picture->GetPath());
+    if (answer != asked.end()
+            ? !answer->second
+            : !livePhotoMemory.Find(CLivePhotoMemory::KeyOf(*picture)).value_or(false))
       continue;
 
-    const auto& [index, picture] = clips[i];
     picture->SetProperty("motionclip", items[index]->GetPath());
     items.Remove(index);
   }
@@ -246,6 +331,10 @@ void GroupLivePhotos(CFileItemList& items)
 std::string ExtractMotionPhotoClip(const std::string& path)
 {
   if (!URIUtils::HasExtension(path, ".jpg|.jpeg"))
+    return {};
+
+  // Hades: nor a picture of the internet, which an add-on shows: it would be asked for twice
+  if (!MotionPhotosOn() || URIUtils::IsInternetStream(path))
     return {};
 
   CFile file;
