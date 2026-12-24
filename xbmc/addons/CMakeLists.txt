@@ -2,6 +2,7 @@ set(SOURCES Addon.cpp
             AddonBuilder.cpp
             BinaryAddonCache.cpp
             AddonDatabase.cpp
+            AddonDependencies.cpp
             AddonInstaller.cpp
             AddonManager.cpp
             AddonRepos.cpp
@@ -39,6 +40,7 @@ set(HEADERS Addon.h
             AddonRepoInfo.h
             BinaryAddonCache.h
             AddonDatabase.h
+            AddonDependencies.h
             AddonInstaller.h
             AddonManager.h
             AddonProvider.h

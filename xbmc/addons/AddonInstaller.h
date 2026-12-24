@@ -153,27 +153,6 @@ public:
   /*! Uninstall an addon, remove addon data if requested */
   bool UnInstall(const ADDON::AddonPtr& addon, bool removeData);
 
-  /*! \brief Check whether dependencies of an addon exist or are installable.
-  Iterates through the addon's dependencies, checking they're installed or installable.
-  Each dependency must also satisfies CheckDependencies in turn.
-  \param addon the addon to check
-  \param database the database instance to update. Defaults to NULL.
-  \return true if dependencies are available, false otherwise.
-  */
-  bool CheckDependencies(const ADDON::AddonPtr& addon, CAddonDatabase* database = nullptr);
-
-  /*! \brief Check whether dependencies of an addon exist or are installable.
-   Iterates through the addon's dependencies, checking they're installed or installable.
-   Each dependency must also satisfies CheckDependencies in turn.
-   \param addon the addon to check
-   \param failedDep Dependency addon that isn't available
-   \param database the database instance to update. Defaults to NULL.
-   \return true if dependencies are available, false otherwise.
-   */
-  bool CheckDependencies(const ADDON::AddonPtr& addon,
-                         std::pair<std::string, std::string>& failedDep,
-                         CAddonDatabase* database = nullptr);
-
   /*! \brief Check if an installation job for a given add-on is already queued up
    *  \param ID The ID of the add-on
    *  \return true if a job exists, false otherwise
@@ -221,17 +200,6 @@ private:
                  AutoUpdateJob autoUpdate,
                  DependencyJob dependsInstall,
                  AllowCheckForUpdates allowCheckForUpdates);
-
-  /*! \brief Check whether dependencies of an addon exist or are installable.
-   Iterates through the addon's dependencies, checking they're installed or installable.
-   Each dependency must also satisfies CheckDependencies in turn.
-   \param addon the addon to check
-   \param preDeps previous dependencies encountered during recursion. aids in avoiding infinite recursion
-   \param database database instance to update
-   \param failedDep Dependency addon that isn't available
-   \return true if dependencies are available, false otherwise.
-   */
-  bool CheckDependencies(const ADDON::AddonPtr &addon, std::vector<std::string>& preDeps, CAddonDatabase &database, std::pair<std::string, std::string> &failedDep);
 
   mutable CCriticalSection m_critSection;
   JobMap m_downloadJobs;
