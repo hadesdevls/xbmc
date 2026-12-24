@@ -174,6 +174,9 @@ protected:
   //! its format) that it cannot play
   bool m_outputAccepted = false;
   std::optional<std::chrono::steady_clock::time_point> m_outputFailingSince; //!< no output since
+  //! Hades: the output failed because the audio engine was suspended, setting its outputs up again:
+  //! it is tried again sooner (OUTPUT_RETRY_SUSPENDED), and its failure was no error
+  bool m_outputSuspendedWait = false;
   //! the engine says without interruption that it has no sink since
   std::optional<std::chrono::steady_clock::time_point> m_noSinkSeen;
   //! the output fails for want of a sink since (an engine that has a sink only until it gets
