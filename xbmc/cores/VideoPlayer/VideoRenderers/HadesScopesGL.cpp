@@ -150,7 +150,7 @@ uniform ivec3 uGrid; // width, height, density
 uniform vec3 uWeights;
 uniform mat3 uToXyz;
 uniform float uChartMin;
-uniform ivec4 uClip; // high, low, first row, end row
+uniform ivec4 uClip; // high, low, first row of the picture, end row
 uniform ivec2 uBlackWhite; // the codes the luminance is coded between
 #ifdef INPUT
 uniform highp sampler2D uPlane0;
@@ -279,16 +279,19 @@ void main()
     float lum = uWeights.x * lr + uWeights.y * lg + uWeights.z * lb;
     int yc = codeOf(lum);
     int mc = max(c.r, max(c.g, c.b));
+    atomicAdd(sWave[yc >> 2], 1u);
+    atomicAdd(sWave[256 + (c.r >> 2)], 1u);
+    atomicAdd(sWave[512 + (c.g >> 2)], 1u);
+    atomicAdd(sWave[768 + (c.b >> 2)], 1u);
+    // the black bars of a film: in the waveform, and in no number
+    if (y < uClip.z || y >= uClip.w)
+      continue;
     total += 1u;
     maxM = max(maxM, uint(mc));
     minInv = max(minInv, uint(1023 - mc));
     maxY = max(maxY, uint(yc));
     atomicAdd(sHistY[yc], 1u);
     atomicAdd(sHistM[mc], 1u);
-    atomicAdd(sWave[yc >> 2], 1u);
-    atomicAdd(sWave[256 + (c.r >> 2)], 1u);
-    atomicAdd(sWave[512 + (c.g >> 2)], 1u);
-    atomicAdd(sWave[768 + (c.b >> 2)], 1u);
     if (((x + 5 * y) & 7) == 0 && lum > uChartMin)
     {
       vec3 xyz = uToXyz * vec3(lr, lg, lb);
@@ -309,14 +312,7 @@ void main()
         chart += 1u;
       }
     }
-#ifdef INPUT
-    int row = y * 72 / height;
-#else
-    // Measure every sample for the graphs. Test clipping only in the picture.
-    if (y < uClip.z || y >= uClip.w)
-      continue;
     int row = (y - uClip.z) * 72 / (uClip.w - uClip.z);
-#endif
     if (mc >= uClip.x)
     {
       atomicAdd(sHigh[row], 1u);
@@ -366,7 +362,7 @@ void main()
     atomicAdd(acc[5], sStat[5]);
     atomicAdd(acc[6], sStat[6]);
     if (column == 0)
-      acc[7] = uint(uGrid.x * (uClip.w - uClip.z));
+      acc[7] = uint(uGrid.x * uGrid.y);
   }
 }
 )";

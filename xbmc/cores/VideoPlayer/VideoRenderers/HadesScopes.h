@@ -60,14 +60,14 @@ constexpr int GROUP_SIZE = 64; //!< invocations of a work group (one waveform co
 
 enum Word : uint32_t
 {
-  W_TOTAL = 0, //!< samples counted
+  W_TOTAL = 0, //!< samples of the picture, without the black bars of a film: of every number and of the chart
   W_MAX_CODE = 1, //!< the greatest code of the brightest channel
   W_MIN_CODE_INV = 2, //!< 1023 less the smallest code of the brightest channel
   W_MAX_Y = 3, //!< the greatest code of the luminance
   W_CIE_TOTAL = 4, //!< samples that went to the chart
   W_HIGH_TOTAL = 5, //!< samples at the limit of the highlights
   W_LOW_TOTAL = 6, //!< samples at black
-  W_CLIP_TOTAL = 7, //!< samples between the bars, for the two percentages only
+  W_GRID_TOTAL = 7, //!< samples of the waveform, which shows the bars too
   HEADER_WORDS = 16
 };
 constexpr uint32_t OFF_HIST_Y = HEADER_WORDS; //!< histogram of the luminance, CODES words
@@ -452,7 +452,7 @@ struct Params
   float chartMin = 0.0f; //!< the least luminance (units of the table) that goes to the chart
   int highCode = 1023; //!< a sample whose brightest channel is at this code or above is at the limit
   int lowCode = 0; //!< ... and one at this code or below is black
-  int clipFirst = 0, clipEnd = 1; //!< rows in the clipping test, first inclusive, end exclusive
+  int clipFirst = 0, clipEnd = 1; //!< rows of the picture, between its black bars, first inclusive, end exclusive
   int black = 0; //!< the codes of black and white: the luminance is coded between them
   int white = 1023;
 };
@@ -512,17 +512,21 @@ inline void AccumulateSample(uint32_t* acc, const Params& p, int x, int y, int r
   const int yc = CodeOfLinear(p.table, lum, p.black, p.white);
   const int mc = std::max(r, std::max(g, b));
   const int column = ColumnOf(p, x);
+  acc[W_GRID_TOTAL]++;
+  const uint32_t wave = OFF_WAVE + static_cast<uint32_t>(column) * WAVE_LEVELS;
+  acc[wave + 0 * WAVE_COLUMNS * WAVE_LEVELS + (yc >> 2)]++;
+  acc[wave + 1 * WAVE_COLUMNS * WAVE_LEVELS + (r >> 2)]++;
+  acc[wave + 2 * WAVE_COLUMNS * WAVE_LEVELS + (g >> 2)]++;
+  acc[wave + 3 * WAVE_COLUMNS * WAVE_LEVELS + (b >> 2)]++;
+  // the bars are no part of the film: only the waveform, which shows where they are, has them
+  if (y < p.clipFirst || y >= p.clipEnd)
+    return;
   acc[W_TOTAL]++;
   acc[W_MAX_CODE] = std::max<uint32_t>(acc[W_MAX_CODE], static_cast<uint32_t>(mc));
   acc[W_MIN_CODE_INV] = std::max<uint32_t>(acc[W_MIN_CODE_INV], static_cast<uint32_t>(1023 - mc));
   acc[W_MAX_Y] = std::max<uint32_t>(acc[W_MAX_Y], static_cast<uint32_t>(yc));
   acc[OFF_HIST_Y + yc]++;
   acc[OFF_HIST_MAX + mc]++;
-  const uint32_t wave = OFF_WAVE + static_cast<uint32_t>(column) * WAVE_LEVELS;
-  acc[wave + 0 * WAVE_COLUMNS * WAVE_LEVELS + (yc >> 2)]++;
-  acc[wave + 1 * WAVE_COLUMNS * WAVE_LEVELS + (r >> 2)]++;
-  acc[wave + 2 * WAVE_COLUMNS * WAVE_LEVELS + (g >> 2)]++;
-  acc[wave + 3 * WAVE_COLUMNS * WAVE_LEVELS + (b >> 2)]++;
   if (ToChart(x, y) && lum > p.chartMin)
   {
     const float cx = p.toXyz[0] * lr + p.toXyz[1] * lg + p.toXyz[2] * lb;
@@ -537,9 +541,6 @@ inline void AccumulateSample(uint32_t* acc, const Params& p, int x, int y, int r
       acc[W_CIE_TOTAL]++;
     }
   }
-  if (y < p.clipFirst || y >= p.clipEnd)
-    return;
-  acc[W_CLIP_TOTAL]++;
   const int cell = ClipRowOf(p, y) * CLIP_COLUMNS + (column >> 1);
   if (mc >= p.highCode)
   {
@@ -627,11 +628,8 @@ inline Stats StatsOf(const uint32_t* acc, const Signal& s)
   st.valid = true;
   st.averageNits = sumNits / st.samples;
   st.averageIre = sumIre / st.samples;
-  if (const auto tested = acc[W_CLIP_TOTAL])
-  {
-    st.highPercent = 100.0 * acc[W_HIGH_TOTAL] / tested;
-    st.lowPercent = 100.0 * acc[W_LOW_TOTAL] / tested;
-  }
+  st.highPercent = 100.0 * acc[W_HIGH_TOTAL] / st.samples;
+  st.lowPercent = 100.0 * acc[W_LOW_TOTAL] / st.samples;
   return st;
 }
 

@@ -33,6 +33,7 @@
 #include <memory>
 #include <mutex>
 #include <thread>
+#include <utility>
 
 extern "C"
 {
@@ -273,8 +274,11 @@ private:
           (!c.output.Hdr() && (hadInput && old.input.Hdr()) != (p.hasInput && c.input.Hdr())))
         m_history.Clear();
       else
-        replace = c.serial != 0 && c.serial == old.serial;
+        replace = c.serial != 0 && c.serial == old.serial && !old.clippingPending;
     }
+    // (bars seen and not yet sure: the averages have them in)
+    if (c.clippingPending)
+      return;
     HistoryPoint point;
     point.outPeak = static_cast<float>(m_outStats.peakNits);
     point.outAverage = static_cast<float>(m_outStats.averageNits);
@@ -439,6 +443,8 @@ struct Service
   int64_t frameStart = 0; //!< the time of the render thread spent on this frame's pass
   double inputUs = 0.0;
   Signal inputSignal;
+  //! PictureShown() of the last frame shown: the input is measured before its own frame says it
+  std::pair<double, double> picture{0.0, 1.0};
   //! of this frame (TapAside()): the input is the picture of Dolby Vision as composed; the comparison;
   //! Low-Latency
   bool inputComposed = false;
@@ -592,12 +598,33 @@ void LetGo(Service& s)
 }
 
 //! The input of this frame from its planes (or a picture drawn aside: compare, into the comparison's
-//! counters), in the part of it shown; false: nothing measured
+//! counters), in the part of it shown, without the black bars that the output of the frame before had;
+//! false: nothing measured
 bool MeasureIn(Service& s, const InputSource& in, const Signal& signal, bool compare)
 {
   const int density = std::min(s.cadence.Density(), MaxDensityFor(in.x1 - in.x0));
-  return s.engine->MeasureInput(
-      in, ParamsOf(signal, density, RowsFor(density, in.x1 - in.x0, in.y1 - in.y0), 0.0), compare);
+  Params p = ParamsOf(signal, density, RowsFor(density, in.x1 - in.x0, in.y1 - in.y0), 0.0);
+  ClipShown(p, s.picture.first, s.picture.second);
+  return s.engine->MeasureInput(in, p, compare);
+}
+
+//! Where the picture is between its black bars, from 0 to 1 of the rows of it that are shown
+std::pair<double, double> PictureShown(CBaseRenderer& renderer, CGraphicContext& gfx)
+{
+  CRect source, dest, view;
+  renderer.GetVideoRect(source, dest, view);
+  const float y0 = std::max(0.0f, std::floor(dest.y1 + 0.5f));
+  const float y1 = std::min(static_cast<float>(gfx.GetHeight()), std::floor(dest.y2 + 0.5f));
+  if (!(y1 > y0) || !renderer.BarsMeasured() || renderer.GetOrientation() != 0 ||
+      gfx.GetStereoView() != RenderStereoView::OFF)
+    return {0.0, 1.0};
+  Params p;
+  p.height = static_cast<int>(y1 - y0);
+  float first = y0, end = y1;
+  ClipPicture(p, first, end, {source.x1, source.y1, source.x2, source.y2}, {dest.x1, dest.y1, dest.x2, dest.y2},
+              renderer.SubtitleBarsTop(), renderer.SubtitleBars());
+  const auto shown = [&](float y) { return static_cast<double>((y - y0) / (y1 - y0)); };
+  return {shown(first), shown(end)};
 }
 
 //! The light of the picture that was just drawn, once each, while somebody looks at them one by one
@@ -876,6 +903,15 @@ void TapOutput(CBaseRenderer& renderer, uint64_t serial, uint64_t boundary, doub
     return;
   }
   KeepLight(s, *ws, serial, seconds);
+  // bars found or gone in this very frame: its input was measured with those of the one before
+  const auto picture = PictureShown(renderer, gfx);
+  const bool moved = picture != std::exchange(s.picture, picture);
+  if (moved && (s.inputMeasured || s.compare == Compare::MEASURED))
+  {
+    s.engine->Abandon();
+    EndFrame(s);
+    return;
+  }
   if (!Decide(s))
   {
     s.engine->Abandon();

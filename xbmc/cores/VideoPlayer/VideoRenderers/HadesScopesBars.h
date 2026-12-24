@@ -13,9 +13,22 @@
 
 namespace HADES_SCOPES
 {
+//! The rows of the picture where it takes [first, end) of what is shown (0 to 1): those with their center there
+inline bool ClipShown(Params& p, double first, double end)
+{
+  const auto row = [&](double at) { return static_cast<int>(std::ceil(at * p.height - 0.5)); };
+  const int a = std::max(row(first), 0);
+  const int b = std::min(row(end), p.height);
+  if (b <= a)
+    return false;
+  p.clipFirst = a;
+  p.clipEnd = b;
+  return true;
+}
+
 // The frame already excludes bars outside the destination. Map the bars inside the source through
-// the part actually shown, including a crop or zoom. The graph grid stays in the original frame.
-// The clip grid spans just the active picture, with sample centers in [first, end).
+// the part actually shown, including a crop or zoom. The grid of the waveform stays in the original frame.
+// Everything else is counted in the active picture alone, with sample centers in [first, end).
 inline void ClipPicture(Params& p,
                         float& first,
                         float& end,
@@ -36,18 +49,13 @@ inline void ClipPicture(Params& p,
   const float y1 = bottom.rows > 0 ? BARS::PictureBottom(source, dest, visible, bottom) : end;
   if (!(y1 > y0) || !std::isfinite(y0) || !std::isfinite(y1))
     return;
-  const auto row = [&](float y)
+  const auto at = [&](float y)
   {
-    const double offset = static_cast<double>(y) - static_cast<double>(first);
     const double span = static_cast<double>(end) - static_cast<double>(first);
-    return static_cast<int>(std::ceil(offset * p.height / span - 0.5));
+    return (static_cast<double>(y) - static_cast<double>(first)) / span;
   };
-  const int a = row(y0);
-  const int b = row(y1);
-  if (b <= a)
+  if (!ClipShown(p, at(y0), at(y1)))
     return;
-  p.clipFirst = a;
-  p.clipEnd = b;
   first = y0;
   end = y1;
 }

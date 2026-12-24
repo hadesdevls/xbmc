@@ -261,7 +261,7 @@ inline std::vector<std::array<float, 2>> CurveNumbers(const uint32_t* in, const 
 inline std::vector<uint8_t> WaveNumbers(const uint32_t* acc, int planes)
 {
   constexpr int across = WAVE_COLUMNS / NUMBER_COLUMNS, up = WAVE_LEVELS / NUMBER_LEVELS;
-  const double samples = std::max<double>(acc[W_TOTAL], 1.0) / NUMBER_COLUMNS;
+  const double samples = std::max<double>(acc[W_GRID_TOTAL], 1.0) / NUMBER_COLUMNS;
   std::vector<uint8_t> out(static_cast<size_t>(planes) * NUMBER_COLUMNS * NUMBER_LEVELS / 2);
   size_t at = 0;
   for (int p = 0; p < planes; ++p)
