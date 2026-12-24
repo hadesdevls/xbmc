@@ -26,6 +26,7 @@
 #include <list>
 #include <map>
 #include <memory>
+#include <mutex>
 #include <queue>
 #include <string>
 #include <utility>
@@ -269,8 +270,17 @@ public:
   float GetWaterLevel();
   void SetSuspended(bool state);
   void SetCurrentSinkFormat(const AEAudioFormat& SinkFormat);
-  void SetSinkCacheTotal(float time) { m_sinkCacheTotal = time; }
-  void SetSinkLatency(float time) { m_sinkLatency = time; }
+  // (Hades: under the lock: the threads of the streams ask for both, GetSyncInfo(), GetMaxDelay())
+  void SetSinkCacheTotal(float time)
+  {
+    std::unique_lock lock(m_lock);
+    m_sinkCacheTotal = time;
+  }
+  void SetSinkLatency(float time)
+  {
+    std::unique_lock lock(m_lock);
+    m_sinkLatency = time;
+  }
   void SetSinkNeedIec(bool needIEC) { m_sinkNeedIecPack = needIEC; }
   //! Hades: the sink packs passthrough into IEC 61937 itself (set and read on the engine's thread)
   bool SinkNeedsIecPack() const { return m_sinkNeedIecPack; }
@@ -306,7 +316,7 @@ protected:
   AEAudioFormat m_sinkFormat;
   bool m_pcmOutput;
   bool m_sinkNeedIecPack{false};
-  CCriticalSection m_lock;
+  mutable CCriticalSection m_lock;
   struct StreamStats
   {
     unsigned int m_streamId;
