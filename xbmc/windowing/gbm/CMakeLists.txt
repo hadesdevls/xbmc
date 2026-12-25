@@ -20,6 +20,7 @@ set(HEADERS OptionalsReg.h
             GBMUtils.h
             WinSystemGbmEGLContext.h
             GBMDPMSSupport.h
+            RefreshGrid.h
             StereoLines.h
             FramePackedOwn.h
             FramePackingCheck.h

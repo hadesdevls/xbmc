@@ -13,6 +13,7 @@
 #include <cmath>
 #include <cstdio>
 #include <string>
+#include <utility>
 
 /*!
  * \file
@@ -117,7 +118,9 @@ private:
  * renderer's rule). That has two causes, which kodi.log tells apart: the output showed no new
  * picture for longer than a refresh and a half before this choice (a pass of the interface, a
  * change of mode, a seek, the render thread held up: the time since the picture before was chosen
- * says it), or the pictures were already late when they came (the decoder, the player). Up to 1.2.3 the
+ * says it), or the pictures were already late when they came (the decoder, the player). A third since
+ * 3.0.1: the clock itself was moved ahead between the two choices, to follow its sound
+ * (CDVDClock::ErrorAdjust()), and the pictures were in time. Up to 1.2.3 the
  * player information counted them without a word in kodi.log. MOST lines a video, then one that
  * says the rest are counted only.
  */
@@ -133,6 +136,7 @@ public:
     m_told = 0;
     m_chosen = {};
     m_first = {};
+    m_clock = 0.0;
   }
 
   /*!
@@ -141,13 +145,24 @@ public:
    * \param skipped the pictures this choice counted as skipped (0: none)
    * \param lateUs how late the picture chosen is by the clock (DVD_TIME_BASE)
    * \param periodMs the refresh period
+   * \param pictureMs the time between two pictures of the video, where it is longer
    * \param total the pictures counted as skipped in this video, these included
+   * \param clockUs the player's clock at this choice (DVD_TIME_BASE)
+   * \param speed how fast that clock runs (1: as the video is)
    * \return the line of kodi.log, empty where nothing is told
    */
-  std::string Chosen(Clock::time_point now, int skipped, double lateUs, double periodMs, int total)
+  std::string Chosen(Clock::time_point now,
+                     int skipped,
+                     double lateUs,
+                     double periodMs,
+                     double pictureMs,
+                     int total,
+                     double clockUs,
+                     double speed)
   {
     const Clock::time_point before = m_chosen;
     m_chosen = now;
+    const double clockMs = (clockUs - std::exchange(m_clock, clockUs)) / 1000.0;
     if (m_first == Clock::time_point{})
       m_first = now;
     if (skipped <= 0 || m_told > MOST)
@@ -161,8 +176,15 @@ public:
             : std::chrono::duration<double, std::milli>(now - before).count();
     const double sinceFirstS = std::chrono::duration<double>(now - m_first).count();
     const double lateMs = std::max(lateUs, 0.0) / 1000.0;
-    const bool stalled = sinceMs >= 0 && periodMs > 0 && sinceMs > 1.5 * periodMs;
-    char text[512];
+    const bool stalled = sinceMs >= 0 && periodMs > 0 && sinceMs > 1.5 * std::max(periodMs, pictureMs);
+    // (half a period: the clock is moved by whole pictures, and runs a little unevenly otherwise)
+    const double movedMs = clockMs - sinceMs * speed;
+    char moved[160];
+    std::snprintf(moved, sizeof(moved),
+                  "the clock was moved %.1f ms ahead meanwhile, to follow its sound; the pictures "
+                  "came in time",
+                  movedMs);
+    char text[640];
     std::snprintf(
         text, sizeof(text),
         "%d picture%s skipped as late while the video plays (%d in this video, %.1f s after its "
@@ -172,6 +194,8 @@ public:
         periodMs > 0 ? std::max(sinceMs, 0.0) / periodMs : 0.0,
         stalled ? "the output showed no new picture meanwhile (a pass of the interface, a change "
                   "of mode, a seek, the render thread held up)"
+        : sinceMs >= 0 && periodMs > 0 && movedMs > 0.5 * periodMs
+            ? moved
                 : "the pictures were late when they came (the decoder, the player)");
     return text;
   }
@@ -180,6 +204,7 @@ private:
   int m_told = 0;
   Clock::time_point m_chosen{};
   Clock::time_point m_first{};
+  double m_clock = 0.0;
 };
 
 } // namespace KODI::RENDERQUEUE

@@ -756,6 +756,33 @@ bool PlayerInfoPageVisible(const CGUIWindowManager& windows)
 }
 } // namespace
 
+#ifdef HAVE_DVBRIDGE
+void CWinSystemGbmGLESContext::NoteRefresh()
+{
+  const auto atomic = std::dynamic_pointer_cast<CDRMAtomic>(m_DRM);
+  if (!atomic)
+    return;
+  if (!m_refreshNoVBlank)
+  {
+    if (const int64_t ns = DVPlusLastVBlankNs(); ns > 0)
+    {
+      atomic->RefreshGrid().Refreshed(ns, atomic->RefreshPeriodNs());
+      return;
+    }
+    // (none with this driver, for good; other errors pass, as while the mode changes)
+    m_refreshNoVBlank =
+        m_dvPlusVBlankSeqError == EOPNOTSUPP && m_dvPlusVBlankLegacyError == EOPNOTSUPP;
+  }
+  atomic->ReadRefreshFence();
+}
+
+std::optional<CRefreshGrid::Refresh> CWinSystemGbmGLESContext::LastRefresh() const
+{
+  const auto atomic = std::dynamic_pointer_cast<CDRMAtomic>(m_DRM);
+  return atomic ? atomic->RefreshGrid().Last(SteadyNowNs()) : std::nullopt;
+}
+#endif
+
 void CWinSystemGbmGLESContext::PresentRender(bool rendered, bool videoLayer)
 {
   if (!m_bRenderCreated)
@@ -767,6 +794,12 @@ void CWinSystemGbmGLESContext::PresentRender(bool rendered, bool videoLayer)
   {
     ~CCount() { HADES_SCOPES::Delivered(); }
   } count;
+  // Hades (3.0.1): ... and when the output refreshed last, for the player's clock (RefreshGrid.h)
+  struct CRefreshed
+  {
+    CWinSystemGbmGLESContext& window;
+    ~CRefreshed() { window.NoteRefresh(); }
+  } refreshed{*this};
 #endif
   // Hades: GL_GPU_DISJOINT_EXT is read again by the first reader of GPU times after this (CGpuDisjoint)
   m_gpuDisjoint.Frame();
@@ -1316,6 +1349,14 @@ void CWinSystemGbmGLESContext::PresentRender(bool rendered, bool videoLayer)
               return;
             }
             m_dvRestoreRetry = now;
+          }
+          // Hades (3.0.1): nothing is drawn until the video takes the output, and no frame tells when
+          // it refreshes: the picture on the screen is committed once more, and its flip tells it,
+          // for the player's clock to start in step (RefreshGrid.h)
+          else if (!m_dvStartRefreshAsked && !LastRefresh())
+          {
+            m_dvStartRefreshAsked = true;
+            FlipDVBridgeAgain(m_outputHandover);
           }
         }
         // Hades: the output kept, in the mode it moved into, for a video whose renderer is not
@@ -12452,6 +12493,7 @@ bool CWinSystemGbmGLESContext::DVStartSignal(const RESOLUTION_INFO& res)
   }
   m_dvStart.Sent(NowMs());
   m_dvStartWaits = true;
+  m_dvStartRefreshAsked = false;
   m_dvStartAt = sent;
   m_dvStartFirstFrame = true;
   m_dvStartReset = true;

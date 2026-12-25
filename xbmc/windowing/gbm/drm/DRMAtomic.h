@@ -15,6 +15,7 @@
 #include "DVFrameTest.h"
 #include "utils/log.h"
 #include "utils/DVBridgeDiagnosticState.h"
+#include "windowing/gbm/RefreshGrid.h"
 
 #include <chrono>
 #include <cstdint>
@@ -39,7 +40,7 @@ class CDRMAtomic : public CDRMUtils
 {
 public:
   CDRMAtomic() = default;
-  ~CDRMAtomic() override = default;
+  ~CDRMAtomic() override;
   void FlipPage(struct gbm_bo* bo, bool rendered, bool videoLayer, bool async) override;
   bool SetVideoMode(const RESOLUTION_INFO& res, struct gbm_bo* bo) override;
   bool SetActive(bool active) override;
@@ -158,6 +159,12 @@ public:
   {
     return m_lastModesetAt;
   }
+  //! Hades: when the output refreshed last (RefreshGrid.h). Read from any thread
+  CRefreshGrid& RefreshGrid() { return m_refreshGrid; }
+  //! Hades: ... with the flip of the last commit that did not wait, once it came. Main thread
+  void ReadRefreshFence();
+  //! Hades: the refresh period of the mode in ns (0: no mode)
+  int64_t RefreshPeriodNs() const;
   //! Hades: the error (an errno) of the last test that the driver refused while the request
   //! carried an HDR10+ InfoFrame, which was then tested again without it; nothing since it was
   //! asked last
@@ -346,6 +353,11 @@ private:
   bool m_flipDropped = false; //!< see TakeFlipDropped(); kept until it is asked
   bool m_lastCommitRefused = false; //!< Hades: see LastCommitRefused()
   std::optional<std::chrono::steady_clock::time_point> m_lastModesetAt; //!< Hades: LastModesetAt()
+  //! Hades: the refresh that a commit taken by the driver went out with (RefreshGrid.h): the flip
+  //! of one that waits, now; of one that does not, when its fence (a copy) tells it
+  void NoteRefresh(int flags, bool rendered);
+  KODI::WINDOWING::GBM::CRefreshGrid m_refreshGrid;
+  int m_refreshFence{-1};
   bool m_bufferTaken = true; //!< Hades: see LastBufferTaken()
   std::optional<int> m_hdr10PlusTestError; //!< Hades: see TakeHDR10PlusTestError()
   //! Hades: a request that changes the colour tag of the output to BT.2020 (Colorspace

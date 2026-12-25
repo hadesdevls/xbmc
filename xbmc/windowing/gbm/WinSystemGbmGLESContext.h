@@ -68,6 +68,7 @@
 #include "HDR10Adapt.h"
 #include "MeasuredLatency.h"
 #include "PresentLag.h"
+#include "RefreshGrid.h"
 #include "cores/VideoPlayer/Interface/TimingConstants.h"
 #include "cores/VideoPlayer/VideoRenderers/DVBridgeGLES.h"
 #include "cores/VideoPlayer/VideoRenderers/HadesScopesFrames.h"
@@ -867,6 +868,8 @@ public:
   //! the clock sync, half a period less (CMeasuredLatency::Later()). Nothing where nothing was
   //! measured. Told in the log once a video, and when it changes. Main thread.
   double MeasuredLatencyMs(bool clockSync);
+  //! Hades (3.0.1): when the output refreshed last, where it is known (RefreshGrid.h). Any thread
+  std::optional<CRefreshGrid::Refresh> LastRefresh() const;
   /*!
    * \brief Hades: the render manager chose a picture of a video that plays at its own speed: how
    * many it skipped for it, and how many wait after it. Where the drawing does not keep up and the
@@ -1812,6 +1815,10 @@ private:
   //! where the vblanks are: the vblank ioctl, else the last flip (PresentRender() gives it the
   //! flips, while Dolby Vision goes out as HDR10+)
   CDVPlusClock m_dvPlusClock;
+  //! Hades (3.0.1): when the output refreshed last, told after each pass (RefreshGrid.h)
+  void NoteRefresh();
+  bool m_refreshNoVBlank{false}; //!< the driver has no vblanks
+  bool m_dvStartRefreshAsked{false}; //!< a commit was made for it since m_dvStartWaits
   //! the period of the mode now, ns (0: not known)
   int64_t DVPlusPeriodNs() const;
   //! Hades: the values that go out, for the log

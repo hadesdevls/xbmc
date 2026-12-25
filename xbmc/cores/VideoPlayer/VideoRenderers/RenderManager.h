@@ -199,6 +199,16 @@ public:
    */
   void SetDiscMenuWithoutPicture(std::shared_ptr<CDVDOverlay> group);
   void ShowVideo(bool enable);
+  /*!
+   * \brief Hades: how far to set the player's clock back so that the pictures come due with the
+   *        refreshes of the output (ClockAlign.h). Called by the player just before the clock runs
+   * \param clock what the clock is to be
+   * \param pts the time of a picture; none: of one that the renderer holds
+   * \param again the clock starts again (a start, a seek), and its offset from the refreshes with
+   *        it; else it goes on (a pause), with the offset it had
+   * \return none where it is left as it is: the rates do not fit, or no refresh is known
+   */
+  std::optional<double> AlignClock(double clock, std::optional<double> pts, bool again);
 
   /*!
    * \brief True if any subtitle/overlay is visible on the current presented
@@ -283,6 +293,8 @@ protected:
   //! ms (KODI::UTILS::ChooseLipSync()), with the display latency of advancedsettings.xml
   int LipSyncMs(float manualMs);
   void CheckEnableClockSync();
+  //! Hades: whether the refresh rate is a whole multiple of the frame rate, or the other way round
+  bool ClockSyncFits();
 
   CBaseRenderer *m_pRenderer = nullptr;
   //! Owns the video tap's private FBO; render-thread only, reset in UnInit
@@ -358,7 +370,8 @@ protected:
 
   /// Display latency tweak value from AdvancedSettings for the current refresh rate
   /// in milliseconds
-  double m_latencyTweak = 0.0;
+  //! (Hades: atomic: the player's thread reads it, AlignClock())
+  std::atomic<double> m_latencyTweak = 0.0;
   /// Display latency updated in PrepareNextRender in DVD clock units, includes m_latencyTweak
   std::atomic<double> m_displayLatency = 0.0;
   std::atomic_int m_videoDelay = {};

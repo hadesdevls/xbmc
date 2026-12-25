@@ -482,6 +482,10 @@ protected:
 
   void Prepare();
   bool ShouldDeferSync(bool ready, std::chrono::steady_clock::time_point now);
+  //! Hades: a clock that stands is about to run at this speed: in step with the refreshes of the
+  //! output again (CRenderManager::AlignClock())
+  void AlignResume(int speed);
+  bool m_clockAligned{false}; //!< Hades: the clock was put in step a moment ago, and told to the players
   bool ShouldWaitForSync(std::chrono::steady_clock::time_point now);
   bool OpenStream(CCurrentStream& current, int64_t demuxerId, int iStream, int source, bool reset = true);
   bool OpenAudioStream(CDVDStreamInfo& hint, bool reset = true);

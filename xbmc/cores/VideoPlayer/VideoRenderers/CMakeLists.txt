@@ -26,6 +26,7 @@ set(HEADERS ActiveAreaZoom.h
             RenderFlags.h
             RenderQueueOrder.h
             SceneAhead.h
+            ClockAlign.h
             StartSkips.h
             SubtitleBars.h
             SubtitleKeptPosition.h

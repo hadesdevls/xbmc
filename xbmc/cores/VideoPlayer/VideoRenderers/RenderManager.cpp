@@ -8,6 +8,8 @@
 
 #include "RenderManager.h"
 
+#include "ClockAlign.h"
+
 /* to use the same as player */
 #include "../VideoPlayer/DVDClock.h"
 #include "FileModeChoice.h"
@@ -2286,7 +2288,7 @@ void CRenderManager::PrepareNextRender()
               : nowNs + static_cast<int64_t>(dvWindow->LagLatencyMs() * 1e6);
       // (Hades: ... with the settings of the user that the A/V offset has in it, the model not)
       dvWindow->VideoFrameChosen(dueNs, soundNs, modelNs,
-                                 {static_cast<double>(m_videoDelay), m_latencyTweak});
+                                 {static_cast<double>(m_videoDelay), m_latencyTweak.load()});
     }
   };
 #endif
@@ -2347,7 +2349,8 @@ void CRenderManager::PrepareNextRender()
     if (const auto told = m_skipsTold.Chosen(std::chrono::steady_clock::now(),
                                              m_QueueSkip - skippedBefore,
                                              renderPts - m_Queue[idx].pts, frametime / 1000.0,
-                                             m_QueueSkip);
+                                             m_fps > 0.0f ? 1000.0 / static_cast<double>(m_fps) : 0.0, m_QueueSkip,
+                                             frameOnScreen, m_dvdClock.GetClockSpeed());
         !told.empty())
       CLog::Log(LOGINFO, "CRenderManager: {}", told);
     m_presentstep = PRESENT_FLIP;
@@ -2370,7 +2373,9 @@ void CRenderManager::PrepareNextRender()
     m_presentstep = PRESENT_FLIP;
     if (const auto said = m_startSkips.Shown(renderPts - m_Queue[m_queued.front()].pts); !said.empty())
       CLog::Log(LOGINFO, "CRenderManager: {}", said);
-    m_skipsTold.Chosen(std::chrono::steady_clock::now(), 0, 0.0, frametime / 1000.0, m_QueueSkip);
+    m_skipsTold.Chosen(std::chrono::steady_clock::now(), 0, 0.0, frametime / 1000.0,
+                       m_fps > 0.0f ? 1000.0 / static_cast<double>(m_fps) : 0.0, m_QueueSkip, frameOnScreen,
+                       m_dvdClock.GetClockSpeed());
     m_presentsourcePast = m_presentsource;
     m_presentsource = m_queued.front();
     SideDataChosen(m_presentsource);
@@ -2429,7 +2434,76 @@ bool CRenderManager::GetStats(int &lateframes, double &pts, int &queued, int &di
   return true;
 }
 
+std::optional<double> CRenderManager::AlignClock(double clock,
+                                                 std::optional<double> pts,
+                                                 bool again)
+{
+#ifdef HAVE_DVBRIDGE
+  const auto* window =
+      dynamic_cast<KODI::WINDOWING::GBM::CWinSystemGbmGLESContext*>(CServiceBroker::GetWinSystem());
+  if (!window || !ClockSyncFits())
+    return std::nullopt;
+  const auto refresh = window->LastRefresh();
+  if (!refresh)
+    return std::nullopt;
+  const auto& gfx = CServiceBroker::GetWinSystem()->GetGfxContext();
+  const double period = DVD_TIME_BASE / static_cast<double>(gfx.GetFPS());
+  // (the mode on the output is not the one that the pictures are paced by)
+  if (std::abs(static_cast<double>(refresh->period) / 1000.0 - period) > 0.01 * period)
+    return std::nullopt;
+  // (a video faster than its mode: two of its pictures are less than a refresh apart)
+  if (static_cast<double>(m_fps) > 1.01 * static_cast<double>(gfx.GetFPS()))
+    return std::nullopt;
+
+  std::unique_lock lock(m_presentlock);
+  if (!pts)
+  {
+    // (any picture of the video tells it: they are whole periods apart)
+    if (m_queued.empty() && !m_startSkips.FirstShown())
+      return std::nullopt;
+    pts = m_Queue[m_queued.empty() ? m_presentsource : m_queued.front()].pts;
+  }
+  if (*pts == DVD_NOPTS_VALUE)
+    return std::nullopt;
+  if (again)
+  {
+    m_clockSync.m_phase.Reset();
+    m_clockSync.m_syncOffset = 0;
+    m_dvdClock.SetVsyncAdjust(0);
+  }
+  // (as PrepareNextRender(), without what is always whole periods: the way of presenting native
+  // output and what was measured of the latency)
+  const double latency = DVD_MSEC_TO_TIME(
+      m_latencyTweak + static_cast<double>(gfx.GetDisplayLatency()) - m_videoDelay);
+  const double sinceRefresh =
+      static_cast<double>(std::chrono::duration_cast<std::chrono::nanoseconds>(
+                              std::chrono::steady_clock::now().time_since_epoch())
+                              .count() -
+                          refresh->ns) /
+      1000.0;
+  return KODI::RENDERQUEUE::ClockBackBy(clock, sinceRefresh, latency, *pts,
+                                        m_clockSync.m_syncOffset, period);
+#else
+  return std::nullopt;
+#endif
+}
+
 void CRenderManager::CheckEnableClockSync()
+{
+  if (ClockSyncFits())
+  {
+    m_clockSync.m_enabled = true;
+  }
+  else
+  {
+    m_clockSync.m_enabled = false;
+    m_dvdClock.SetVsyncAdjust(0);
+  }
+
+  m_playerPort->UpdateClockSync(m_clockSync.m_enabled);
+}
+
+bool CRenderManager::ClockSyncFits()
 {
   // refresh rate can be a multiple of video fps
   double diff = 1.0;
@@ -2452,15 +2526,5 @@ void CRenderManager::CheckEnableClockSync()
     diff = std::abs(std::round(diff) - diff);
   }
 
-  if (diff < 0.0005)
-  {
-    m_clockSync.m_enabled = true;
-  }
-  else
-  {
-    m_clockSync.m_enabled = false;
-    m_dvdClock.SetVsyncAdjust(0);
-  }
-
-  m_playerPort->UpdateClockSync(m_clockSync.m_enabled);
+  return diff < 0.0005;
 }

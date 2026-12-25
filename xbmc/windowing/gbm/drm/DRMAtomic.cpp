@@ -43,6 +43,9 @@
 #include <drm_fourcc.h>
 #include <drm_mode.h>
 #include <fcntl.h>
+#include <linux/sync_file.h>
+#include <poll.h>
+#include <sys/ioctl.h>
 #include <sys/mman.h>
 #include <unistd.h>
 
@@ -798,12 +801,64 @@ bool CDRMAtomic::DrmAtomicCommit(int fb_id, int flags, bool rendered, bool video
   // Hades: when a change of mode went out (FRL_MODE_CHANGE::Fallback())
   if (modeset && !fellBack)
     m_lastModesetAt = std::chrono::steady_clock::now();
+  NoteRefresh(flags, rendered);
   m_dvFrameTest.Accepted(strict, modeset);
   // Hades: a colour tag went out: a later refusal of the BT.2020 one is told again
   if (!fellBack && m_req->Value(m_connector, "Colorspace"))
     m_bt2020RefusalSaid = false;
   FinishRequest(true);
   return true;
+}
+
+CDRMAtomic::~CDRMAtomic()
+{
+  if (m_refreshFence >= 0)
+    close(m_refreshFence);
+}
+
+void CDRMAtomic::NoteRefresh(int flags, bool rendered)
+{
+  if (m_refreshFence >= 0)
+  {
+    ReadRefreshFence();
+    if (m_refreshFence >= 0)
+      close(std::exchange(m_refreshFence, -1));
+  }
+  if (flags & DRM_MODE_ATOMIC_ALLOW_MODESET)
+    m_refreshGrid.Lost();
+  else if (rendered && !(flags & DRM_MODE_ATOMIC_NONBLOCK))
+    m_refreshGrid.Refreshed(std::chrono::duration_cast<std::chrono::nanoseconds>(
+                                std::chrono::steady_clock::now().time_since_epoch())
+                                .count(),
+                            RefreshPeriodNs());
+  else if (rendered && m_outFenceFd >= 0)
+    m_refreshFence = fcntl(m_outFenceFd, F_DUPFD_CLOEXEC, 0);
+}
+
+void CDRMAtomic::ReadRefreshFence()
+{
+  if (m_refreshFence < 0)
+    return;
+  struct pollfd waited = {m_refreshFence, POLLIN, 0};
+  if (poll(&waited, 1, 0) <= 0)
+    return;
+  struct sync_fence_info fence = {};
+  struct sync_file_info info = {};
+  info.num_fences = 1;
+  info.sync_fence_info = static_cast<__u64>(reinterpret_cast<uintptr_t>(&fence));
+  // (status 1: signalled; an error is below 0)
+  if ((waited.revents & POLLIN) && ioctl(m_refreshFence, SYNC_IOC_FILE_INFO, &info) == 0 &&
+      info.num_fences == 1 && fence.status == 1)
+    m_refreshGrid.Refreshed(static_cast<int64_t>(fence.timestamp_ns), RefreshPeriodNs());
+  close(std::exchange(m_refreshFence, -1));
+}
+
+int64_t CDRMAtomic::RefreshPeriodNs() const
+{
+  return m_mode && m_mode->clock && m_mode->htotal && m_mode->vtotal
+             ? static_cast<int64_t>(1e9 * m_mode->htotal * m_mode->vtotal /
+                                    (m_mode->clock * 1000.0))
+             : 0;
 }
 
 void CDRMAtomic::TellBt2020Refused(int refused, int flags)

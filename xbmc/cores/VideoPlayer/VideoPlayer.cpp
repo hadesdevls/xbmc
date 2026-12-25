@@ -3588,6 +3588,23 @@ bool CVideoPlayer::ShouldDeferSync(bool ready, std::chrono::steady_clock::time_p
   return true;
 }
 
+void CVideoPlayer::AlignResume(int speed)
+{
+  if (m_clockAligned || speed != DVD_PLAYSPEED_NORMAL || !m_clock.IsPaused() || m_CurrentVideo.id < 0 ||
+      (m_pInputStream && m_pInputStream->IsRealtime()))
+    return;
+  // The sound that resumes is placed by the clock: it waits as long as the picture does.
+  const auto back = m_renderManager.AlignClock(m_clock.GetClock(), std::nullopt, false);
+  if (back && *back > 0.0)
+  {
+    m_clock.Advance(-*back);
+    CLog::Log(LOGDEBUG,
+              "VideoPlayer: the clock goes on {:.1f} ms back, in step with the refreshes of the "
+              "output",
+              *back / 1000.0);
+  }
+}
+
 bool CVideoPlayer::ShouldWaitForSync(std::chrono::steady_clock::time_point now)
 {
   // a resync that HandlePlaySpeed deferred ends within its own bound
@@ -4073,6 +4090,23 @@ void CVideoPlayer::HandlePlaySpeed()
       }
 
       m_syncStartPtsWait.reset();
+      // Hades (3.0.1): in step with the refreshes of the output, before any sound is placed by it
+      if (m_playSpeed == DVD_PLAYSPEED_NORMAL && !m_pInputStream->IsRealtime() &&
+          m_CurrentVideo.id >= 0 && m_CurrentVideo.packets > 0 &&
+          m_CurrentVideo.starttime != DVD_NOPTS_VALUE)
+      {
+        if (const auto back = m_renderManager.AlignClock(clock, m_CurrentVideo.starttime, true))
+        {
+          clock -= *back;
+          CLog::Log(LOGINFO,
+                    "VideoPlayer: the clock starts {:.1f} ms back, in step with the refreshes of "
+                    "the output",
+                    *back / 1000.0);
+        }
+        else
+          CLog::Log(LOGINFO, "VideoPlayer: the clock starts as it comes: the pictures are not shown "
+                             "for whole refreshes of this mode, or no refresh of it is known yet");
+      }
       m_clock.Discontinuity(clock);
       m_CurrentAudio.syncState = IDVDStreamPlayer::SYNC_INSYNC;
       m_CurrentAudio.avsync = CCurrentStream::AV_SYNC_NONE;
@@ -4083,7 +4117,9 @@ void CVideoPlayer::HandlePlaySpeed()
           std::make_shared<CDVDMsgDouble>(CDVDMsg::GENERAL_RESYNC, clock), 1);
       m_VideoPlayerVideo->SendMessage(
           std::make_shared<CDVDMsgDouble>(CDVDMsg::GENERAL_RESYNC, clock), 1);
+      m_clockAligned = true; // (Hades: what was told is not changed by the end of the wait for data)
       SetCaching(CACHESTATE_DONE);
+      m_clockAligned = false;
       UpdatePlayState(0);
 
       m_syncTimer.Set(3000ms);
@@ -5930,6 +5966,7 @@ void CVideoPlayer::HandleMessages()
       m_playSpeed = speed;
 
       m_caching = CACHESTATE_DONE;
+      AlignResume(speed); // (Hades)
       m_clock.SetSpeed(speed);
       m_VideoPlayerAudio->SetSpeed(speed);
       m_VideoPlayerVideo->SetSpeed(speed);
@@ -6092,6 +6129,7 @@ void CVideoPlayer::SetCaching(ECacheState state)
   if (state == CACHESTATE_PLAY ||
      (state == CACHESTATE_DONE && m_caching != CACHESTATE_PLAY))
   {
+    AlignResume(m_playSpeed); // (Hades)
     m_clock.SetSpeed(m_playSpeed);
     m_VideoPlayerAudio->SetSpeed(m_playSpeed);
     m_VideoPlayerVideo->SetSpeed(m_playSpeed);
